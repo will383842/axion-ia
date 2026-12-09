@@ -46,6 +46,8 @@ export const JAMAIS_AU_MODELE: readonly string[] = [
   "secteur_1_nom",
   "secteur_2_nom",
   "secteur_3_nom",
+  "secteur_4_nom",
+  "secteur_5_nom",
   "terrain_phrase",
   "terrain_temps_perdu",
   "terrain_comprendre",

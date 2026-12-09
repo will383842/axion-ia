@@ -75,6 +75,8 @@ export const SECTIONS_PAGE: readonly SectionPageDef[] = [
       "secteur_2_phrase",
       "secteur_3_nom",
       "secteur_3_phrase",
+      "secteur_4_nom",
+      "secteur_5_nom",
     ],
     ameliorable: true,
     questionsNonAmeliorables: [
@@ -83,6 +85,8 @@ export const SECTIONS_PAGE: readonly SectionPageDef[] = [
       "secteur_1_nom",
       "secteur_2_nom",
       "secteur_3_nom",
+      "secteur_4_nom",
+      "secteur_5_nom",
     ],
   },
   {

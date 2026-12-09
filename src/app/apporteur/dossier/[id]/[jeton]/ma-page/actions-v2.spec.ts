@@ -17,6 +17,7 @@ const m = vi.hoisted(() => ({
   actif: vi.fn(),
   demander: vi.fn(),
   enregistrer: vi.fn(),
+  lireBrouillon: vi.fn(),
   lirePhoto: vi.fn(),
   vider: vi.fn(),
   vue: vi.fn(),
@@ -39,6 +40,7 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-ma-page-v2", () => ({
 vi.mock("@/features/apporteurs-reseau/page-equipe", () => ({ demanderMaPage: m.demander }));
 vi.mock("@/features/apporteurs-reseau/page-equipe-brouillon", () => ({
   enregistrerBrouillon: m.enregistrer,
+  lireBrouillon: m.lireBrouillon,
   lirePhotoBrouillon: m.lirePhoto,
   viderBrouillon: m.vider,
   codePhoto: (e: string) =>
@@ -110,6 +112,7 @@ beforeEach(() => {
   m.actif.mockResolvedValue(true);
   m.rate.mockResolvedValue({ allowed: true });
   m.enregistrer.mockResolvedValue({ ok: true });
+  m.lireBrouillon.mockResolvedValue(null);
   m.lirePhoto.mockResolvedValue(Buffer.from("photo"));
   m.vue.mockResolvedValue({ eligible: true, etat: "aucune", aUnePhoto: false });
   m.demander.mockResolvedValue({
@@ -124,6 +127,32 @@ beforeEach(() => {
 });
 
 describe("enregistrerBrouillonAction", () => {
+  it("brouillon ancien -> sauvegarde -> secteurs conservés", async () => {
+    m.lireBrouillon.mockResolvedValue({
+      reponses: { secteur_1_nom: "Bâtiment", secteur_2_nom: "Santé" },
+    });
+    const { q_secteur_1_nom: _a, ...sans } = COMPLET;
+    await destination(enregistrerBrouillonAction(fd(sans)));
+    expect(m.enregistrer.mock.calls[0]![1].reponses).toMatchObject({
+      secteur_1_nom: "Bâtiment",
+      secteur_2_nom: "Santé",
+    });
+  });
+  it("5 secteurs cochés -> secteur_1..5_nom ; Autre décoché -> secteur_autre vidé", async () => {
+    const f = fd({ ...COMPLET, q_secteur_autre: "Pêche" });
+    for (const s of [
+      "Bâtiment et travaux publics",
+      "Industrie et fabrication",
+      "Commerce de détail",
+      "Transport et logistique",
+      "Santé : cabinets médicaux et paramédicaux",
+    ])
+      f.append("q_secteurs_choix", s);
+    await destination(enregistrerBrouillonAction(f));
+    const r = m.enregistrer.mock.calls[0]![1].reponses;
+    expect(r["secteur_5_nom"]).toBe("Santé : cabinets médicaux et paramédicaux");
+    expect(r["secteur_autre"]).toBeUndefined();
+  });
   it("enregistre et redirige vers ?ok=brouillon", async () => {
     expect(await destination(enregistrerBrouillonAction(fd()))).toBe(`${BASE}?ok=brouillon`);
     expect(m.enregistrer).toHaveBeenCalledTimes(1);

@@ -26,7 +26,7 @@ export function BoutonCopier({
       type="button"
       onClick={copier}
       aria-live="polite"
-      className="border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta mt-3 inline-flex min-h-[48px] items-center justify-center rounded-2xl border-2 px-5 text-[17px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid"
+      className="border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta mt-3 inline-flex min-h-[48px] items-center justify-center rounded-2xl border-2 px-5 text-[18px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid"
     >
       {fait ? copie : libelle}
     </button>

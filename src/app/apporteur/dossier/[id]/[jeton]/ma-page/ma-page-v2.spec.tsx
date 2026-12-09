@@ -97,7 +97,7 @@ describe("Ma page v2", () => {
     }
     for (const id of ORDRE_AFFICHAGE_MA_PAGE_V2) {
       // Le nom d'un secteur n'est plus saisi : il vient des cases cochées.
-      if (/^secteur_[123]_nom$/.test(id)) expect(html).not.toContain(`id="q-${id}"`);
+      if (/^secteur_[1-5]_nom$/.test(id)) expect(html).not.toContain(`id="q-${id}"`);
       else expect(html).toContain(`id="q-${id}"`);
     }
     const toutes = [...QUESTIONS_COMMUNES_APPORTEUR_V2, ...QUESTIONS_APPORTEUR_V2];

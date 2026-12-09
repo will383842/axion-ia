@@ -422,11 +422,11 @@ export function joindreSecteurs(coches: readonly string[]): string {
 
 /** Nom affiché d'un secteur coché : « Autre » prend la précision de la personne. */
 function nomDuSecteur(secteur: string, autre: string | undefined): string {
-  return secteur === "Autre" ? (autre ?? "").trim() || "Autre secteur" : secteur;
+  return secteur === "Autre" ? (autre ?? "").trim() : secteur;
 }
 
 /**
- * Remplit `secteur_1..3_nom` depuis les cases cochées (les trois premières, dans l'ordre de la liste) : tout ce
+ * Remplit `secteur_1..5_nom` depuis les cases cochées (tous, dans l'ordre de la liste) : tout ce
  * qui lit déjà `secteur_N_nom` continue de fonctionner. Sans case cochée, les anciennes réponses libres sont
  * gardées telles quelles.
  */
@@ -434,9 +434,12 @@ export function deriverSecteurs(reponses: Record<string, string>): Record<string
   const coches = secteursCoches(reponses["secteurs_choix"]);
   if (coches.length === 0) return reponses;
   const sortie = { ...reponses };
-  for (let n = 1; n <= 3; n += 1) {
+  // « Autre » décoché : la précision n'a plus lieu d'être.
+  if (!coches.includes("Autre")) delete sortie["secteur_autre"];
+  for (let n = 1; n <= 5; n += 1) {
     const s = coches[n - 1];
-    if (s) sortie[`secteur_${n}_nom`] = nomDuSecteur(s, reponses["secteur_autre"]);
+    const nom = s ? nomDuSecteur(s, sortie["secteur_autre"]) : "";
+    if (nom) sortie[`secteur_${n}_nom`] = nom;
     else delete sortie[`secteur_${n}_nom`];
   }
   return sortie;
@@ -476,7 +479,7 @@ export const GROUPES_MA_PAGE_V2: Record<GroupeMaPage, { titre: string; aide?: st
   },
   secteurs: {
     titre: "Les secteurs que vous connaissez le mieux (de 2 à 5)",
-    aide: "Cochez de 2 à 5 secteurs. Puis dites en une ou deux phrases ce que vous connaissez des trois premiers cochés (au moins le premier).",
+    aide: "Cochez de 2 à 5 secteurs. Puis dites en une ou deux phrases ce que vous connaissez des trois premiers de la liste, dans l'ordre de la liste (au moins le premier). Tous les secteurs cochés apparaissent sur votre page.",
   },
   ia: { titre: "L'IA et Axion-IA.com" },
   region: { titre: "Votre région" },
@@ -576,6 +579,8 @@ export const QUESTIONS_APPORTEUR_V2: readonly Question[] = [
   ...secteurV2(1),
   ...secteurV2(2),
   ...secteurV2(3),
+  qv2("secteur_4_nom", "secteurs", "Secteur", {}, { max: 60, section: "secteurs" }),
+  qv2("secteur_5_nom", "secteurs", "Secteur", {}, { max: 60, section: "secteurs" }),
   qv2(
     "chemin_ia",
     "ia",
@@ -691,6 +696,8 @@ export const ORDRE_AFFICHAGE_MA_PAGE_V2: readonly string[] = [
   "secteur_2_phrase",
   "secteur_3_nom",
   "secteur_3_phrase",
+  "secteur_4_nom",
+  "secteur_5_nom",
   "chemin_ia",
   "pourquoi_axion",
   "region_aime",
@@ -846,11 +853,17 @@ export function controlerGroupesV2(categorie: Record<string, string | undefined>
     }
   };
   groupe("etape", 4, ["periode", "texte"], "etape");
-  groupe("secteur", 3, ["nom", "phrase"], "secteur");
+  // Secteur 1 : nom + phrase nécessaires. Secteurs 2 et 3 : la phrase est facultative (le nom vient des cases).
+  const nom1 = estRemplie(categorie["secteur_1_nom"]);
+  const phrase1 = estRemplie(categorie["secteur_1_phrase"]);
+  if (!(nom1 && phrase1)) codes.push("secteur");
   if (!codes.includes("secteur")) {
     const coches = secteursCoches(categorie["secteurs_choix"]);
     const ancien = estRemplie(categorie["secteur_1_nom"]) && coches.length === 0;
     // Anciennes réponses libres (sans case cochée) : tolérées. Sinon, de 2 à 5 secteurs.
+    if (coches.includes("Autre") && !estRemplie(categorie["secteur_autre"])) {
+      codes.push("secteur_autre");
+    }
     if (!ancien && (coches.length < SECTEURS_MIN_V2 || coches.length > SECTEURS_MAX_V2)) {
       codes.push("secteur");
     }

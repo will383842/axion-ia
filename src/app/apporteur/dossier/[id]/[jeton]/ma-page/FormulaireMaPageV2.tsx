@@ -40,7 +40,7 @@ const GROUPES: readonly GroupeMaPage[] = [
 const FACULTATIFS: ReadonlySet<GroupeMaPage> = new Set(["terrain", "pour_finir"]);
 
 const champ =
-  "border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1";
+  "border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[18px] focus:outline-2 focus:outline-offset-1";
 const etiquette = "text-fg-soft block text-[15px] font-semibold";
 const aideCls = "text-fg-soft mt-1 text-[15px]";
 const titre = "font-serif text-[22px] font-medium";
@@ -83,7 +83,7 @@ function Question({
               ["collaborateur", T.collaborateur],
             ] as const
           ).map(([v, l]) => (
-            <label key={v} className="flex min-h-[48px] items-center gap-3 text-[17px]">
+            <label key={v} className="flex min-h-[48px] items-center gap-3 text-[18px]">
               <input
                 type="radio"
                 name={nom}
@@ -98,7 +98,7 @@ function Question({
       ) : q.id === "secteurs_choix" ? (
         <div id={id} role="group" aria-label={q.libelle} className="mt-2 grid gap-1 sm:grid-cols-2">
           {SECTEURS_CHOIX_V2.map((s) => (
-            <label key={s} className="flex min-h-[48px] items-center gap-3 text-[17px]">
+            <label key={s} className="flex min-h-[48px] items-center gap-3 text-[18px]">
               <input
                 type="checkbox"
                 name={nom}
@@ -180,7 +180,7 @@ export function FormulaireMaPageV2({
   const reponses = brouillon?.reponses ?? {};
   const questionsDuGroupe = (g: GroupeMaPage): Question[] =>
     ORDRE_AFFICHAGE_MA_PAGE_V2.map((qid) => TOUTES.get(qid)).filter(
-      (q): q is Question => q !== undefined && q.groupe === g && !/^secteur_[123]_nom$/.test(q.id),
+      (q): q is Question => q !== undefined && q.groupe === g && !/^secteur_[1-5]_nom$/.test(q.id),
     );
   const avertissement = brouillon?.photoAvertissement ?? null;
 
@@ -194,7 +194,7 @@ export function FormulaireMaPageV2({
           href={lienExemple}
           target="_blank"
           rel="noopener"
-          className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+          className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
         >
           {T.voirPageExemple}
         </a>
@@ -340,7 +340,7 @@ export function FormulaireMaPageV2({
           Votre accord
         </h2>
         <div className="bg-paper border-border mt-3 rounded-2xl border p-4">
-          <p className="text-[17px] font-bold">{ACCORD_PAGE_V2.titre}</p>
+          <p className="text-[18px] font-bold">{ACCORD_PAGE_V2.titre}</p>
           {ACCORD_PAGE_V2.paragraphes.map((p) => (
             <div key={p.titre} className="mt-3">
               <p className="text-[16px] font-semibold">{p.titre}</p>
@@ -348,7 +348,7 @@ export function FormulaireMaPageV2({
             </div>
           ))}
         </div>
-        <label className="mt-4 flex min-h-[48px] items-start gap-3 text-[17px] font-semibold">
+        <label className="mt-4 flex min-h-[48px] items-start gap-3 text-[18px] font-semibold">
           <input type="checkbox" name="accord" value="oui" className="mt-1 size-6 shrink-0" />
           <span>{ACCORD_PAGE_V2.caseLibelle}</span>
         </label>
@@ -360,7 +360,7 @@ export function FormulaireMaPageV2({
           type="submit"
           formAction={enregistrerBrouillonAction}
           formNoValidate
-          className="border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 px-6 text-[17px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid"
+          className="border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 px-6 text-[18px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid"
         >
           {T.boutonBrouillon}
         </button>
