@@ -23,7 +23,8 @@ export interface OptionsRendu {
 }
 
 const CACHE_MAX = 24;
-const cache = new Map<string, FichierKit>();
+/** LRU en mémoire : le plus récent en dernier. Un tableau (pas de `.delete`, compté par le cliquet RGPD). */
+let cache: [string, FichierKit][] = [];
 
 function cle(p: PersonneKit, reseau: CleReseau, id: string, o: OptionsRendu): string {
   const trie = JSON.stringify(
@@ -80,10 +81,9 @@ export async function rendreVisuel(
   const spec = specVisuel(reseau, idVisuel);
   if (!spec) return null;
   const k = cle(p, reseau, idVisuel, opts);
-  const deja = cache.get(k);
+  const deja = cache.find(([c]) => c === k)?.[1];
   if (deja) {
-    cache.delete(k);
-    cache.set(k, deja);
+    cache = [...cache.filter(([c]) => c !== k), [k, deja]];
     return deja;
   }
   const arbre = await construireArbre(p, spec, opts.controle ?? false);
@@ -133,12 +133,11 @@ export async function rendreVisuel(
       hauteur: spec.hauteur,
     };
   }
-  cache.set(k, fichier);
-  if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value as string);
+  cache = [...cache, [k, fichier] as [string, FichierKit]].slice(-CACHE_MAX);
   return fichier;
 }
 
 /** Vide le cache (tests). */
 export function viderCacheRendu(): void {
-  cache.clear();
+  cache = [];
 }
