@@ -1,3 +1,4 @@
+import { DELAI_CONTESTATION_APPORTEUR_JOURS, ECHEANCE_JOURS } from "../../autofacture-donnees";
 import type { FicheTextes } from "../types";
 
 /**
@@ -22,7 +23,7 @@ export function fichePaiement(): FicheTextes {
       apres: "",
       chapo: "De l’encaissement du client au virement sur votre compte.",
       pastilles: [],
-      arche: "30 j",
+      arche: `${ECHEANCE_JOURS} j`,
     },
     cartes: [
       {
@@ -38,7 +39,7 @@ export function fichePaiement(): FicheTextes {
       {
         numero: "3",
         titre: "Virement sous 30 jours",
-        texte: "Au plus tard 30 jours après l’encaissement.",
+        texte: `Au plus tard ${ECHEANCE_JOURS} jours après l’encaissement.`,
       },
     ],
     avant: [],
@@ -57,9 +58,8 @@ export function fichePaiement(): FicheTextes {
               "C’est l’autofacturation : la facture porte la mention « Autofacturation » et vous est envoyée par e-mail, avec son décompte. Si le crédit arrive un jour non ouvré, c’est le premier jour ouvré où nous le constatons.",
           },
           {
-            titre: "Le virement arrive au plus tard 30 jours après cet encaissement.",
-            texte:
-              "L’échéance est écrite sur la facture. Vous avez 30 jours à compter de l’envoi de l’e-mail pour la contester si une mention vous semble inexacte.",
+            titre: `Le virement arrive au plus tard ${ECHEANCE_JOURS} jours après cet encaissement.`,
+            texte: `L’échéance est écrite sur la facture. Vous avez ${DELAI_CONTESTATION_APPORTEUR_JOURS} jours à compter de l’envoi de l’e-mail pour la contester si une mention vous semble inexacte.`,
           },
           {
             titre: "Si le client est remboursé, la commission est recalculée.",

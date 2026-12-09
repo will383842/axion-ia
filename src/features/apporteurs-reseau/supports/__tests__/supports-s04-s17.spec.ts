@@ -15,6 +15,7 @@ import { CATALOGUE_FICHES } from "../catalogue";
 import { textesDeLaFiche } from "../fiches";
 import { DATE_VERIFICATION_LOI_IA, MENTION_LOI_IA, ficheLoiIa } from "../fiches/loi-ia";
 import { LOI_IA_NOTE_MARQUAGE } from "../fiches/loi-ia-faits";
+import { DELAI_CONTESTATION_APPORTEUR_JOURS, ECHEANCE_JOURS } from "../../autofacture-donnees";
 import { fichePaiement } from "../fiches/paiement";
 import {
   BORD_IMPRIMEUR,
@@ -217,6 +218,11 @@ describe("S17 · comment je suis payé (apporteur seul)", () => {
     expect(f.bandeau).toBe("Pour vous seul · à ne jamais remettre à un client");
     expect(f.appel).toBeUndefined();
     expect(texte).not.toMatch(/Diagnostic|scann|QR|\/c\//i);
+  });
+  it("les délais (échéance, contestation) viennent de l'autofacture, pas d'un « 30 » en dur", () => {
+    expect(texte).toContain(`${ECHEANCE_JOURS} jours après l’encaissement`);
+    expect(texte).toContain(`${DELAI_CONTESTATION_APPORTEUR_JOURS} jours à compter`);
+    expect(f.hero.arche).toBe(`${ECHEANCE_JOURS} j`);
   });
   it("catalogue : catégorie « Pour moi », bureau seulement, jamais chez l'imprimeur", () => {
     const c = CATALOGUE_FICHES.find((x) => x.cle === "paiement");
