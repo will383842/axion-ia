@@ -204,7 +204,7 @@
           }
         },
         {
-          "//": "2026-12-09 (audit ZA, W4) — /fr/equipe AJOUTEE aux URLs mesurees après déploiement, TOUT en WARN faute de ligne de base (jamais mesurée ; aucune fiche collaborateur réelle n'est encore publiée : ajouter une fiche réelle après la 1re publication). Le CSS du hub est une feuille mise en cache (plus en ligne dans le HTML) : LCP et CLS ne doivent pas bouger. A FAIRE : lire les valeurs imprimées sur 2-3 déploiements, puis passer en error au contrat (LCP 1800, CLS 0,05, TBT 150) ou à un cliquet calé sur la mesure.",
+          "//": "2026-12-09 (audit ZA, W4) — /fr/equipe AJOUTEE aux URLs mesurees après déploiement, TOUT en WARN faute de ligne de base (jamais mesurée ; aucune fiche collaborateur réelle n'est encore publiée : ajouter une fiche réelle après la 1re publication). Le CSS du hub est ENCORE en ligne dans le HTML : l'externalisation en feuille mise en cache (W3) n'est pas faite, elle est reportée. L'entrée est en WARN pour mesurer l'état actuel, avant W3. A FAIRE : lire les valeurs imprimées sur 2-3 déploiements, puis passer en error au contrat (LCP 1800, CLS 0,05, TBT 150) ou à un cliquet calé sur la mesure.",
           "matchingUrlPattern": ".*/fr/equipe/?$",
           "assertions": {
             "categories:performance": [
