@@ -167,7 +167,15 @@ export type ActeEngageant =
    * 🔴 RÈGLE DU DIRIGEANT : le rôle le plus élevé, `super_admin` SEUL. `admin` ne voit ni le
    * formulaire ni le bouton « Attribuer ».
    */
-  | "affecter_de_force";
+  | "affecter_de_force"
+  /**
+   * Publier un challenge d'apporteurs, ou l'archiver (fiche R-06). Publier fige le règlement et
+   * ouvre un droit à prime : de l'argent ; archiver clôt ce droit.
+   *
+   * 🔴 RÈGLE DU DIRIGEANT : le rôle le plus élevé, `super_admin` SEUL. Écrire ou modifier un
+   * brouillon reste sous `facturer` (admin y compris) : un brouillon n'engage rien.
+   */
+  | "publier_challenge";
 
 /**
  * Les rôles du produit, du plus au moins étendu.
@@ -348,6 +356,7 @@ export const HABILITATIONS: Readonly<Record<ActeEngageant, ReadonlyArray<RoleAdm
   decider_annonce: ["super_admin"],
   ajouter_cartes_affiche: ["super_admin"],
   affecter_de_force: ["super_admin"],
+  publier_challenge: ["super_admin"],
 };
 
 /**
@@ -401,6 +410,9 @@ export const MOTIF_REFUS: Readonly<Record<ActeEngageant, string>> = {
     "acte réservé au rôle le plus élevé (super administrateur).",
   affecter_de_force:
     "Attribuer une entreprise à un collaborateur ouvre droit à une commission : " +
+    "acte réservé au rôle le plus élevé (super administrateur).",
+  publier_challenge:
+    "Publier ou archiver un challenge fige son règlement et engage une prime : " +
     "acte réservé au rôle le plus élevé (super administrateur).",
 };
 

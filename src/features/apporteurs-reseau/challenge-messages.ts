@@ -17,7 +17,7 @@ export const MESSAGES_RETOUR = {
 export const MESSAGES_ERREUR = {
   eteint: "Les challenges sont éteints.",
   session: "Session expirée : reconnectez-vous.",
-  role: "Seul un administrateur peut gérer les challenges.",
+  role: "Gérer les brouillons est réservé aux administrateurs ; publier ou archiver un challenge, au rôle le plus élevé (super administrateur).",
   inconnu: "Challenge inconnu.",
   role_annonce: "Annoncer un challenge est réservé au rôle le plus élevé (super administrateur).",
   annonce_deja_decidee: "La décision d'annoncer ce challenge est déjà prise : rien n'est modifié.",

@@ -27,6 +27,7 @@ const ACTES_SUPER_ADMIN_SEUL: ReadonlyArray<ActeEngageant> = [
   "affecter_de_force",
   "ajouter_cartes_affiche",
   "decider_annonce",
+  "publier_challenge",
   "valider_changement_iban",
   "valider_prime",
 ];
@@ -155,6 +156,7 @@ describe("matrice d'habilitation — invariants de structure", () => {
       "facturer",
       "habiliter_formateur",
       "piloter_interrupteurs",
+      "publier_challenge",
       "remunerer_formateur",
       "revoquer_signature",
       "rouvrir_dossier",

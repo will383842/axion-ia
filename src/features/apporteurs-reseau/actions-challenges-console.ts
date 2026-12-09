@@ -1,7 +1,8 @@
 // Challenges d'apporteurs (invitation libre) — actions de la console.
 //
-// Écrire un challenge engage de l'argent (une prime) : même garde que la facturation
-// (`peutEngager(role, "facturer")`, super-admin et admin). Écran éteint (interrupteur) = refus.
+// Écrire un brouillon : même garde que la facturation (`peutEngager(role, "facturer")`, super-admin
+// et admin). PUBLIER et ARCHIVER engagent une prime : acte `publier_challenge`, super-admin seul.
+// Écran éteint (interrupteur) = refus.
 // Chaque geste est tracé au journal d'audit (qui, quand, quoi), sans jamais bloquer le geste.
 // Aucun e-mail, aucun message à un apporteur ne part d'ici : la publication DÉCIDE de l'annonce
 // (colonne `annonce_decision`), le worker l'envoie.
@@ -51,17 +52,19 @@ const CHAMPS_CHALLENGE = [
   ...Object.keys(CARTES_PROPRES).map((k) => `carte_${k}`),
 ] as const;
 
-type Session = { ok: true; adminId: string } | { ok: false; code: CodeErreur; message: string };
+type Session =
+  { ok: true; adminId: string; role: string } | { ok: false; code: CodeErreur; message: string };
 
-async function sessionArgent(): Promise<Session> {
+async function sessionArgent(
+  acte: "facturer" | "publier_challenge" = "facturer",
+): Promise<Session> {
   if (!challengesConsoleActifs())
     return { ok: false, code: "eteint", message: MESSAGES_ERREUR.eteint };
   const session = await auth();
   if (!session?.user?.id) return { ok: false, code: "session", message: MESSAGES_ERREUR.session };
   const role = (session.user as { role?: string }).role;
-  if (!peutEngager(role, "facturer"))
-    return { ok: false, code: "role", message: MESSAGES_ERREUR.role };
-  return { ok: true, adminId: session.user.id };
+  if (!peutEngager(role, acte)) return { ok: false, code: "role", message: MESSAGES_ERREUR.role };
+  return { ok: true, adminId: session.user.id, role: role as string };
 }
 
 function texte(fd: FormData, cle: string): string {
@@ -134,13 +137,16 @@ export async function publierChallengeAction(fd: FormData): Promise<void> {
   const id = texte(fd, "id");
   const retourne = (code: CodeErreur): never =>
     redirect(`${liste()}/${UUID.test(id) ? id : ""}?erreur=${code}`);
-  const s = await sessionArgent();
+  const s = await sessionArgent("publier_challenge");
   if (!s.ok) return retourne(s.code);
   if (!UUID.test(id)) return redirect(`${liste()}?erreur=inconnu`);
   if (!["case1", "case2", "case3"].every((k) => texte(fd, k) === "oui")) return retourne("cases");
   // L'annonce par e-mail est décidée ICI, côté serveur (jamais d'après le navigateur) : les deux
   // interrupteurs allumés ET la case cochée. Un interrupteur éteint : publié, décision vide.
-  const annonceAutorisee = challengesAnnonceActifs() && challengesEspaceActifs();
+  // La décision d'annoncer n'est prise que si le rôle détient l'acte `decider_annonce` ; sinon la
+  // case est ignorée et rien n'est annoncé.
+  const annonceAutorisee =
+    challengesAnnonceActifs() && challengesEspaceActifs() && peutEngager(s.role, "decider_annonce");
   if (annonceAutorisee && texte(fd, "case5") !== "oui") return retourne("cases");
   // Le `redirect` lève une exception : il reste HORS du `try`, sinon le `catch` l'avalerait.
   let code: CodeErreur | null = null;
@@ -173,7 +179,7 @@ export async function archiverChallengeAction(fd: FormData): Promise<void> {
   const id = texte(fd, "id");
   const vers = (cle: "erreur" | "retour", code: string, avecId = false): never =>
     redirect(`${liste()}${avecId ? `/${id}` : ""}?${cle}=${code}`);
-  const s = await sessionArgent();
+  const s = await sessionArgent("publier_challenge");
   if (!s.ok) return vers("erreur", s.code);
   if (!UUID.test(id) || texte(fd, "confirmer") !== "oui")
     return vers("erreur", "confirmer_archivage");
