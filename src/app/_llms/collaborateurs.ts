@@ -11,6 +11,31 @@ import { fichesSitemapEquipe } from "@/lib/equipe/hub";
 import { titreFiche } from "@/lib/equipe/reponse-courte";
 import { fichePublique } from "@/lib/equipe";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
+
+/** F2 : un hub par type indexable (N ≥ 2), pour `llms.txt`. */
+export interface HubTypeLlms {
+  readonly hubSlug: string;
+  readonly titre: string;
+  readonly phrase: string;
+}
+
+/**
+ * Hubs par type indexables : sous `equipe.llms_collaborateurs` ET `equipe.hubs_par_type` (le second est lu
+ * par `lireHubsIndexables`). Jamais un hub `noindex` (N = 1). Base muette : `[]`.
+ */
+export async function hubsTypePourLlms(): Promise<HubTypeLlms[]> {
+  try {
+    if (!(await interrupteurEquipeActif("equipe.llms_collaborateurs"))) return [];
+    return (await lireHubsIndexables()).map((h) => ({
+      hubSlug: h.hubSlug,
+      titre: h.type.titreHub,
+      phrase: h.type.phraseHub,
+    }));
+  } catch {
+    return [];
+  }
+}
 
 export interface CollaborateurLlms {
   readonly slug: string;
@@ -58,8 +83,13 @@ export function sectionCollaborateursLlms(
   liste: readonly CollaborateurLlms[],
   siteUrl: string,
   max: number,
+  hubs: readonly HubTypeLlms[] = [],
 ): string {
   if (liste.length === 0) return "";
+  const lignesHubs = hubs.map(
+    (h) =>
+      `- [${h.titre}](${siteUrl}/fr/equipe/${h.hubSlug}): ${h.phrase || "la liste et la carte de ces collaborateurs d’Axion-IA.com."}`,
+  );
   const personnes = liste
     .slice(0, max)
     .map(
@@ -70,6 +100,7 @@ export function sectionCollaborateursLlms(
     "## Collaborateurs du réseau",
     "",
     `- [Les collaborateurs d’Axion-IA.com](${siteUrl}/fr/equipe): le réseau de collaborateurs d’Axion-IA.com, partout en France, avec la carte.`,
+    ...lignesHubs,
     ...personnes,
     "",
     "",

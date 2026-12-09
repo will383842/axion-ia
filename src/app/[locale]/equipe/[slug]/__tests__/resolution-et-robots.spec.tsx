@@ -12,6 +12,7 @@ vi.mock("@/components/equipe/TransparenceIaAuteur", () => ({ TransparenceIaAuteu
 vi.mock("@/components/marketing/JsonLd", () => ({ JsonLd: () => null }));
 vi.mock("@/components/marketing/JsonLdGraph", () => ({ JsonLdGraph: () => null }));
 vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
+vi.mock("@/components/equipe/hub-type/PageHubType", () => ({ PageHubType: () => null }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");

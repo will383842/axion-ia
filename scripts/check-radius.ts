@@ -53,6 +53,9 @@ for (const root of ROOTS) {
       file.endsWith("fiche-williams-css.ts")
     )
       continue;
+    // Hub équipe : arches, pilules et grands arrondis de la maquette validée (gabarit/final/maquette-hub.html).
+    // Décision de Will du 08/12/2026 : les maquettes validées font foi, y compris sur les rayons.
+    if (file.endsWith("hub-maquette.css") || file.endsWith("hub-maquette-css.ts")) continue;
 
     const lines = fs.readFileSync(file, "utf-8").split(/\r?\n/);
     lines.forEach((line, idx) => {

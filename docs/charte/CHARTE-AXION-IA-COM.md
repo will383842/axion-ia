@@ -273,6 +273,45 @@ S'applique aux pages `/fr/equipe/williams` et « Rejoindre l'équipe » (jetons 
 
 ---
 
+### 5.5 Jetons du hub (maquette validée du 08/12/2026)
+
+La maquette du hub (`final/maquette-hub.html`) emploie des teintes qui ne sont pas dans le socle. Elles vivent dans `src/app/globals.css` sous le nom `--color-hm-*` (« hm » = hub maquette), **sans aucun hex dans la feuille du hub**. Tout nouveau jeton s'ajoute ici d'abord (§ 17). Le bleu en est absent.
+
+**Règle de texte** : la plupart servent de **décor** (aplats, dégradés) et ne portent jamais de texte. Cinq servent de **couleur de texte**, et seulement sur le fond indiqué : `ivoire-doux`, `corail-clair`, `peche-claire`, `sable-clair` (fond sombre : mocha `#2a2520`, `carte-region`) et `vert-lien` (fond clair).
+
+| Jeton                      | Valeur    | Usage                                                             | Nature                       |
+| -------------------------- | --------- | ----------------------------------------------------------------- | ---------------------------- |
+| `--color-hm-braise-vive`   | `#e2491a` | fin du dégradé du soleil (arrière-plan) et de la pastille d'angle | décor                        |
+| `--color-hm-brique-pale`   | `#f9c4a8` | début du dégradé d'une tuile de rôle claire                       | décor                        |
+| `--color-hm-carte-bas`     | `#241f1b` | bas du fond sombre de la carte de France                          | décor                        |
+| `--color-hm-carte-haut`    | `#3b312a` | centre éclairé du fond sombre de la carte de France               | décor                        |
+| `--color-hm-carte-region`  | `#352e28` | fond de la liste par région (sur mocha)                           | décor                        |
+| `--color-hm-corail-clair`  | `#ffb08f` | liens de la liste par région, sur `carte-region` (≈ 7,5:1)        | texte, fond sombre seulement |
+| `--color-hm-peche-chaude`  | `#f5b08f` | début du dégradé du galet chaud (variante douce)                  | décor                        |
+| `--color-hm-france-bas`    | `#f7cfb4` | bas du dégradé de la silhouette de la France                      | décor                        |
+| `--color-hm-france-haut`   | `#fffdf8` | haut du dégradé de la silhouette de la France                     | décor                        |
+| `--color-hm-france-milieu` | `#fdeadb` | milieu du dégradé de la silhouette de la France                   | décor                        |
+| `--color-hm-ivoire-doux`   | `#e6dfd2` | texte courant et règle de la maquette, sur mocha ou carte sombre  | texte, fond sombre seulement |
+| `--color-hm-jaune-pale`    | `#fff0bd` | début du dégradé de la tuile safran                               | décor                        |
+| `--color-hm-mocha-clair`   | `#4a4038` | haut des arches « mocha » de la mosaïque                          | décor                        |
+| `--color-hm-mocha-tuile`   | `#3a322b` | début du dégradé des tuiles sombres                               | décor                        |
+| `--color-hm-ocre-brun`     | `#744300` | milieu du dégradé des arches ocre                                 | décor                        |
+| `--color-hm-ocre-fonce`    | `#8a5000` | début du dégradé des arches ocre                                  | décor                        |
+| `--color-hm-ocre-nuit`     | `#4f2e00` | fin du dégradé des arches ocre                                    | décor                        |
+| `--color-hm-ocre-sombre`   | `#33220a` | début du dégradé de la tuile ocre sombre                          | décor                        |
+| `--color-hm-orange-pale`   | `#ffe2c2` | début du dégradé des galets orange                                | décor                        |
+| `--color-hm-orange-vif`    | `#ff7a1a` | fin du dégradé des galets orange ; accent `--ma-vif`              | décor                        |
+| `--color-hm-peche-claire`  | `#ffe3c9` | intitulé de fonction des cartes de direction, sur mocha           | texte, fond sombre seulement |
+| `--color-hm-rose-pale`     | `#ffd3de` | début du dégradé de la tuile framboise                            | décor                        |
+| `--color-hm-sable-clair`   | `#d8cfc0` | valeur secondaire de la liste par région, sur mocha               | texte, fond sombre seulement |
+| `--color-hm-vert-lien`     | `#0d5538` | texte des liens de la tuile « développement », sur fond clair     | texte, fond clair seulement  |
+| `--color-hm-vert-nuit`     | `#0a3f2c` | fin du dégradé des arches vertes                                  | décor                        |
+| `--color-hm-vert-profond`  | `#0f5c40` | milieu du dégradé des arches vertes                               | décor                        |
+| `--color-hm-vert-sombre`   | `#0f2a20` | début du dégradé de la tuile verte sombre                         | décor                        |
+| `--color-hm-violet-nuit`   | `#4e1a62` | fin du dégradé des arches violettes                               | décor                        |
+| `--color-hm-violet-sombre` | `#2b1433` | début du dégradé de la tuile violette sombre                      | décor                        |
+| `--color-hm-violet-vif`    | `#9a3bbd` | début du dégradé des arches violettes                             | décor                        |
+
 ## 6. Règles d'usage et proportions
 
 - **Proportion par page** : 60 % de fonds du socle ; 25 % d'orange brique et de texte ; **15 % de couleurs d'appoint au plus**, avec **deux aplats de section d'appoint au plus**.
