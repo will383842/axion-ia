@@ -98,7 +98,7 @@ export async function GET(
     // `?sortie=imprimeur` (A4 + 3 mm de fond perdu) ou `?sortie=bureau` (A4 exact, défaut).
     const sortie = sortieDe(q.get("sortie"));
     const octets = await rendreFichePdf(modele, sortie);
-    return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", sortie);
+    return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", sortie, fiche.format);
   } catch (err) {
     // Neutre pour la personne (404), mais pas muet pour l'exploitation : le NOM de l'erreur et la clé de fiche
     // (catalogue public) seulement — ni jeton, ni identifiant de dossier ou de personne.

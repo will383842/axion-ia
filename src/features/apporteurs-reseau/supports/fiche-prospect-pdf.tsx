@@ -61,6 +61,15 @@ export const TAILLE_FICHE_IMPRIMEUR: [number, number] = [
   (PAGE_A4_MM.imprimeur[0] * 72) / 25.4,
   (PAGE_A4_MM.imprimeur[1] * 72) / 25.4,
 ];
+/** A5 fini 148 × 210 mm ; avec 3 mm de fond perdu : 154 × 216 mm (S10, « pack de départ » ×50). */
+const L5 = 148; // mm
+const H5 = 210; // mm
+export const PAGE_A5_MM = { bureau: [L5, H5], imprimeur: [L5 + 2 * FP, H5 + 2 * FP] } as const;
+export const TAILLE_FICHE_A5: [number, number] = [(L5 * 72) / 25.4, (H5 * 72) / 25.4];
+export const TAILLE_FICHE_A5_IMPRIMEUR: [number, number] = [
+  (PAGE_A5_MM.imprimeur[0] * 72) / 25.4,
+  (PAGE_A5_MM.imprimeur[1] * 72) / 25.4,
+];
 // Le fond perdu de la sortie en cours (0 pour « bureau ») est passé en PROP `fp` à chaque bloc qui va jusqu'au
 // bord : pas de contexte React, ce module serveur n'est pas un composant client.
 export const MARGE = 14; // mm, depuis le bord FINI (donc ≥ 8 mm du bord de la page dans les deux sorties)
@@ -105,6 +114,12 @@ interface Theme {
 }
 
 function theme(m: ModeleFiche): Theme {
+  const base = themeDeBase(m);
+  const h = m.textes.hero.hauteur;
+  return h === undefined ? base : { ...base, hauteurHero: h };
+}
+
+function themeDeBase(m: ModeleFiche): Theme {
   if (m.textes.carteStyle === "tuiles") {
     return {
       contactFond: C.brique,
@@ -297,7 +312,7 @@ function Hero({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
           style={{
             flexDirection: "row",
             flexWrap: "wrap",
-            marginTop: mm(3.5),
+            marginTop: hero.pastilles.length > 0 ? mm(3.5) : 0,
             gap: mm(1.8),
             width: mm(138),
           }}
@@ -326,6 +341,7 @@ function Hero({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
 }
 
 function Arche({ texte, hauteurHero, fp }: { texte: string; hauteurHero: number; fp: number }) {
+  if (!texte) return null;
   const w = mm(40);
   const h = mm(54);
   const r = w / 2;
@@ -505,9 +521,18 @@ function Etapes({ m, fp }: { m: ModeleFiche; fp: number }) {
 
 function Tuiles({ m, fp }: { m: ModeleFiche; fp: number }) {
   const douce = m.cle === "neutre" ? C.papier : m.couleurs.carteDouce;
-  const fonds = [douce, C.mocha, C.miel, douce];
-  const carte = 30;
-  const hauteur = 2 * carte + 4 + 12;
+  const fonds = [douce, C.mocha, C.miel, douce, douce, C.miel];
+  const nb = m.textes.cartes.length;
+  // Quatre tuiles : deux rangées de 30 mm (S02). Six tuiles : trois rangées de 23 mm (S07), corps inchangé.
+  const rangees = Math.max(2, Math.ceil(nb / 2));
+  // Six tuiles : une rangée dont un titre passe sur deux lignes est plus haute (le titre ne chevauche pas le texte).
+  const hauteurRangee = (r: number): number => {
+    if (nb <= 4) return 30;
+    const deux = m.textes.cartes.slice(2 * r, 2 * r + 2).some((c) => c.titre.length > 30);
+    return deux ? 28 : 21;
+  };
+  const hauteurs = Array.from({ length: rangees }, (_, r) => hauteurRangee(r));
+  const hauteur = hauteurs.reduce((a, b) => a + b, 0) + (rangees - 1) * 4 + 12;
   return (
     <View style={{ height: mm(hauteur), width: mm(L + 2 * fp) }}>
       <FondBande hauteur={hauteur} fp={fp} />
@@ -527,7 +552,7 @@ function Tuiles({ m, fp }: { m: ModeleFiche; fp: number }) {
               key={c.numero}
               style={{
                 width: mm((L - 2 * MARGE - 4) / 2),
-                height: mm(carte),
+                height: mm(hauteurs[Math.floor(i / 2)] ?? 30),
                 borderRadius: mm(6),
                 backgroundColor: fonds[i] ?? C.miel,
                 paddingVertical: mm(3.5),
@@ -604,11 +629,13 @@ function FondArrondi({
   hauteur,
   fond,
   disque,
+  rayon = 21,
 }: {
   largeur: number;
   hauteur: number;
   fond: string;
   disque: string | null;
+  rayon?: number;
 }) {
   const W = mm(largeur);
   const HH = mm(hauteur);
@@ -624,7 +651,7 @@ function FondArrondi({
       </Defs>
       <Rect x={0} y={0} width={W} height={HH} rx={mm(7)} fill={fond} />
       {disque ? (
-        <Circle cx={W} cy={HH + mm(2)} r={mm(21)} fill={disque} clipPath="url(#clipArrondi)" />
+        <Circle cx={W} cy={HH + mm(2)} r={mm(rayon)} fill={disque} clipPath="url(#clipArrondi)" />
       ) : null}
     </Svg>
   );
@@ -796,25 +823,41 @@ function MiseEnAvant({
   t,
   suite,
   fp,
+  largeur = LARGEUR_BLOC,
+  hauteur = 26,
+  marge = MARGE,
 }: {
   fp: number;
   b: Extract<BlocFiche, { type: "mise-en-avant" }>;
   t: Theme;
   /** Phrase ajoutée au texte (le QR de l'appel à l'action). */
   suite?: string;
+  /** Largeur et hauteur du bloc (mm), marge gauche depuis le bord fini : A4 par défaut, A5 pour S10. */
+  largeur?: number;
+  hauteur?: number;
+  marge?: number;
 }) {
-  const hauteur = 26;
   const e = t.miseEnAvant;
+  const petit = largeur < LARGEUR_BLOC;
+  const colonne = petit ? 30 : 34;
+  const gauche = petit ? 3 : 6;
+  const debutTexte = petit ? 36 : 44;
   return (
-    <View style={{ width: mm(LARGEUR_BLOC), height: mm(hauteur), marginLeft: mm(MARGE + fp) }}>
-      <FondArrondi largeur={LARGEUR_BLOC} hauteur={hauteur} fond={e.fond} disque={e.disque} />
+    <View style={{ width: mm(largeur), height: mm(hauteur), marginLeft: mm(marge + fp) }}>
+      <FondArrondi
+        largeur={largeur}
+        hauteur={hauteur}
+        fond={e.fond}
+        disque={e.disque}
+        rayon={petit ? 13 : 21}
+      />
       <View
         style={{
           position: "absolute",
-          left: mm(6),
+          left: mm(gauche),
           top: 0,
           bottom: 0,
-          width: mm(34),
+          width: mm(colonne),
           justifyContent: "center",
           alignItems: "center",
         }}
@@ -829,10 +872,10 @@ function MiseEnAvant({
       <View
         style={{
           position: "absolute",
-          left: mm(44),
+          left: mm(debutTexte),
           top: 0,
           bottom: 0,
-          width: mm(122),
+          width: mm(largeur - debutTexte - (petit ? 9 : 4)),
           justifyContent: "center",
         }}
       >
@@ -865,7 +908,109 @@ function MiseEnAvant({
   );
 }
 
+/** Un paragraphe : attaque en gras, puis le texte ; pastille facultative à droite (« Sur devis »). */
+function Note({
+  b,
+  fp,
+  largeur = LARGEUR_BLOC,
+  marge = MARGE,
+}: {
+  b: Extract<BlocFiche, { type: "note" }>;
+  fp: number;
+  largeur?: number;
+  marge?: number;
+}) {
+  return (
+    <View
+      style={{
+        width: mm(largeur),
+        marginLeft: mm(marge + fp),
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: mm(3),
+      }}
+    >
+      <Text
+        style={{ fontFamily: F.sans, fontSize: 10.5, lineHeight: 1.3, color: C.texte, flex: 1 }}
+      >
+        {b.titre ? (
+          <Text style={{ fontFamily: F.sans, fontWeight: GRAS, color: C.briqueFoncee }}>
+            {txt(b.titre)}
+          </Text>
+        ) : null}
+        {txt(b.texte)}
+      </Text>
+      {b.pastille ? (
+        <View
+          style={{
+            backgroundColor: C.encre,
+            borderRadius: 99,
+            paddingVertical: mm(0.8),
+            paddingHorizontal: mm(3),
+          }}
+        >
+          <Text
+            style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 10.5, color: C.ivoireClair }}
+          >
+            {txt(b.pastille)}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** Des traits à remplir à la main, sur une carte blanche (S10). */
+function Lignes({
+  b,
+  fp,
+  largeur,
+  marge,
+}: {
+  b: Extract<BlocFiche, { type: "lignes" }>;
+  fp: number;
+  largeur: number;
+  marge: number;
+}) {
+  return (
+    <View
+      style={{
+        width: mm(largeur),
+        marginLeft: mm(marge + fp),
+        backgroundColor: "#ffffff",
+        borderRadius: mm(5),
+        paddingTop: mm(4),
+        paddingBottom: mm(2),
+        paddingHorizontal: mm(5),
+      }}
+    >
+      <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 13, color: C.texte }}>
+        {txt(b.titre)}
+        <Text
+          style={{
+            fontFamily: F.serif,
+            fontStyle: "italic",
+            fontWeight: "normal",
+            color: C.briqueFoncee,
+          }}
+        >
+          {txt(b.accent)}
+        </Text>
+      </Text>
+      {Array.from({ length: b.nombre }, (_, i) => (
+        <View
+          key={i}
+          style={{ height: mm(7), borderBottomWidth: mm(0.4), borderBottomColor: C.texteDoux }}
+        />
+      ))}
+    </View>
+  );
+}
+
 function Bloc({ b, m, t, fp }: { b: BlocFiche; m: ModeleFiche; t: Theme; fp: number }) {
+  if (b.type === "note") return <Note b={b} fp={fp} largeur={b.largeur ?? LARGEUR_BLOC} />;
+  if (b.type === "lignes") return <Lignes b={b} fp={fp} largeur={LARGEUR_BLOC} marge={MARGE} />;
   if (b.type === "vedette") return <Vedette b={b} fp={fp} />;
   if (b.type === "garantie") return <Garantie b={b} m={m} fp={fp} />;
   return <MiseEnAvant b={b} t={t} fp={fp} />;
@@ -901,12 +1046,30 @@ const HAUTEUR_CONTACT = 47; // mm
 /** Hauteur du pied, bord FINI (le fond perdu s'y ajoute) : deux lignes de 9 pt, ≥ 5 mm sous la dernière. */
 const HAUTEUR_PIED = 16; // mm
 
-function Contact({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
+function Contact({
+  m,
+  t,
+  fp,
+  l = L,
+  marge = MARGE,
+  hauteur = HAUTEUR_CONTACT,
+}: {
+  m: ModeleFiche;
+  t: Theme;
+  fp: number;
+  /** Largeur FINIE de la fiche, marge latérale, hauteur de la bande (mm) : A4 par défaut. */
+  l?: number;
+  marge?: number;
+  hauteur?: number;
+}) {
   // Sur le fond brique de S02, le titre reste blanc (contraste) ; sur mocha, il prend la couleur de la personne.
   const contactTitre = t.carteStyle === "tuiles" ? C.papier : m.couleurs.contactTitre;
-  const W = mm(L + 2 * fp);
-  const HH = mm(HAUTEUR_CONTACT);
+  const W = mm(l + 2 * fp);
+  const HH = mm(hauteur);
   const cote = geometrieQr(m.urlQr).cote;
+  // A5 : la colonne du nom est plus étroite (≈ 93 mm) : le corps baisse avec la plus longue ligne du nom.
+  const plusLongue = Math.max(...m.nomLignes.map((x) => x.length));
+  const tailleNom = l < L ? (plusLongue <= 16 ? 20 : plusLongue <= 22 ? 16 : 13) : m.tailleNom;
   return (
     <View style={{ width: W, height: HH }}>
       <Svg
@@ -941,9 +1104,9 @@ function Contact({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
       <View
         style={{
           position: "absolute",
-          left: mm(MARGE + fp),
+          left: mm(marge + fp),
           top: mm(4.5),
-          width: mm(L - 2 * MARGE - cote - 6),
+          width: mm(l - 2 * marge - cote - 6),
         }}
       >
         <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 15, color: contactTitre }}>
@@ -956,7 +1119,7 @@ function Contact({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
               style={{
                 fontFamily: F.sans,
                 fontWeight: GRAS,
-                fontSize: m.tailleNom,
+                fontSize: tailleNom,
                 color: C.papier,
                 lineHeight: 1.1,
               }}
@@ -1009,7 +1172,7 @@ function Contact({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
       <View
         style={{
           position: "absolute",
-          right: mm(MARGE + fp - 3),
+          right: mm(marge + fp - 3),
           top: mm(5),
           width: mm(cote),
           alignItems: "center",
@@ -1034,20 +1197,32 @@ function Contact({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
 }
 
 /** Le pied : le statut dit une fois (charte B20), qui fait quoi, la raison sociale. 9 pt gras sur fond foncé. */
-function Pied({ t, fp }: { t: Theme; fp: number }) {
+function Pied({
+  t,
+  fp,
+  l = L,
+  hauteur = HAUTEUR_PIED,
+}: {
+  t: Theme;
+  fp: number;
+  l?: number;
+  hauteur?: number;
+}) {
   const style = { fontFamily: F.sans, fontWeight: GRAS, fontSize: 9, color: C.papier } as const;
+  const centre = [style, { textAlign: "center" as const }];
   return (
     <View
       style={{
-        width: mm(L + 2 * fp),
-        height: mm(HAUTEUR_PIED + fp),
+        width: mm(l + 2 * fp),
+        height: mm(hauteur + fp),
         backgroundColor: t.pied,
         alignItems: "center",
         paddingTop: mm(2.4),
+        paddingHorizontal: mm(l < L ? 5 : 0),
       }}
     >
-      <Text style={style}>{txt(PHRASE_STATUT)}</Text>
-      <Text style={style}>{txt(`${PHRASE_MISSION} · Axion-IA.com · AXION IA SAS`)}</Text>
+      <Text style={centre}>{txt(PHRASE_STATUT)}</Text>
+      <Text style={centre}>{txt(`${PHRASE_MISSION} · Axion-IA.com · AXION IA SAS`)}</Text>
     </View>
   );
 }
@@ -1116,6 +1291,143 @@ function Fiche({ m, fp }: { m: ModeleFiche; fp: number }) {
   );
 }
 
+/** Marge latérale de la fiche A5 (mm, depuis le bord FINI) : 10 mm, donc 13 mm du bord de la page imprimeur. */
+const MARGE5 = 10;
+const LARGEUR_BLOC5 = L5 - 2 * MARGE5;
+const HAUTEUR_HERO5 = 53;
+const HAUTEUR_CONTACT5 = 51;
+const HAUTEUR_PIED5 = 17;
+
+/** Le bandeau sombre de la fiche A5 : logo, titre, accroche (même fond que l'A4, à l'échelle). */
+function HeroA5({ m, fp }: { m: ModeleFiche; fp: number }) {
+  const W = mm(L5 + 2 * fp);
+  const HH = mm(HAUTEUR_HERO5 + fp);
+  const { hero } = m.textes;
+  return (
+    <View style={{ width: W, height: HH }}>
+      <Svg
+        viewBox={`0 0 ${W} ${HH}`}
+        style={{ position: "absolute", left: 0, top: 0, width: W, height: HH }}
+      >
+        <Defs>
+          <LinearGradient id="hero5" x1="0" y1="0" x2="0.35" y2="1">
+            <Stop offset="0" stopColor={C.encre} />
+            <Stop offset="1" stopColor={C.mocha} />
+          </LinearGradient>
+          <RadialGradient id="coin5" cx="0.5" cy="0.5" r="0.5">
+            <Stop offset="0" stopColor={C.brique} stopOpacity={0.9} />
+            <Stop offset="1" stopColor={C.brique} stopOpacity={0} />
+          </RadialGradient>
+          <ClipPath id="clipHero5">
+            <Rect x={0} y={0} width={W} height={HH} />
+          </ClipPath>
+        </Defs>
+        <Rect x={0} y={0} width={W} height={HH} fill="url(#hero5)" />
+        <Circle
+          cx={W - mm(14)}
+          cy={mm(8)}
+          r={mm(60)}
+          fill="url(#coin5)"
+          clipPath="url(#clipHero5)"
+        />
+        <Circle
+          cx={W - mm(16)}
+          cy={mm(14)}
+          r={mm(32)}
+          fill="none"
+          stroke={C.miel}
+          strokeOpacity={0.55}
+          strokeWidth={mm(2.5)}
+          clipPath="url(#clipHero5)"
+        />
+        {m.couleurs.liseré ? (
+          <Rect x={0} y={HH - mm(2)} width={W} height={mm(2)} fill={m.couleurs.liseré} />
+        ) : null}
+      </Svg>
+      <View style={{ position: "absolute", left: mm(MARGE5 + fp), top: mm(6 + fp) }}>
+        <Logo hauteur={9} />
+      </View>
+      <View
+        style={{ position: "absolute", left: mm(MARGE5 + fp), top: mm(18 + fp), width: mm(112) }}
+      >
+        <Text
+          style={{
+            fontFamily: F.sans,
+            fontWeight: GRAS,
+            fontSize: 28,
+            lineHeight: 1.04,
+            color: C.ivoireClair,
+          }}
+        >
+          {txt(hero.avant)}
+          <Text
+            style={{
+              fontFamily: F.serif,
+              fontStyle: "italic",
+              fontWeight: "normal",
+              color: C.miel,
+              textDecoration: "underline",
+              textDecorationColor: C.braise,
+            }}
+          >
+            {txt(hero.accent)}
+          </Text>
+          {hero.apres ? txt(hero.apres) : ""}
+        </Text>
+        <Text
+          style={{
+            fontFamily: F.sans,
+            fontWeight: GRAS,
+            fontSize: 12,
+            lineHeight: 1.25,
+            color: C.ivoireClair,
+            marginTop: mm(2.5),
+            width: mm(100),
+          }}
+        >
+          {txt(hero.chapo)}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+/** La fiche A5 (S10) : bandeau, appel au Diagnostic, lignes à remplir, contact + QR, pied. */
+function FicheA5({ m, fp }: { m: ModeleFiche; fp: number }) {
+  const t = theme(m);
+  return (
+    <View
+      style={{
+        width: mm(L5 + 2 * fp),
+        height: mm(H5 + 2 * fp),
+        backgroundColor: C.ivoire,
+      }}
+    >
+      <HeroA5 m={m} fp={fp} />
+      <View style={{ flex: 1, justifyContent: "space-evenly" }}>
+        <MiseEnAvant
+          b={m.textes.appel}
+          t={t}
+          suite={m.phraseQr}
+          fp={fp}
+          largeur={LARGEUR_BLOC5}
+          hauteur={31}
+          marge={MARGE5}
+        />
+        {[...m.textes.avant, ...m.textes.apres].map((b, i) =>
+          b.type === "lignes" ? (
+            <Lignes key={i} b={b} fp={fp} largeur={LARGEUR_BLOC5} marge={MARGE5} />
+          ) : b.type === "note" ? (
+            <Note key={i} b={b} fp={fp} largeur={LARGEUR_BLOC5} marge={MARGE5} />
+          ) : null,
+        )}
+      </View>
+      <Contact m={m} t={t} fp={fp} l={L5} marge={MARGE5} hauteur={HAUTEUR_CONTACT5} />
+      <Pied t={t} fp={fp} l={L5} hauteur={HAUTEUR_PIED5} />
+    </View>
+  );
+}
+
 /** Les couleurs de la personne passent par la palette d'impression, comme celles de l'identité. */
 function modeleImprime(m: ModeleFiche): ModeleFiche {
   const c = m.couleurs;
@@ -1132,7 +1444,8 @@ function modeleImprime(m: ModeleFiche): ModeleFiche {
 }
 
 /** Taille de la page d'une sortie, en points. */
-export function taillePage(sortie: Sortie): [number, number] {
+export function taillePage(sortie: Sortie, format: "A4" | "A5" = "A4"): [number, number] {
+  if (format === "A5") return sortie === "imprimeur" ? TAILLE_FICHE_A5_IMPRIMEUR : TAILLE_FICHE_A5;
   return sortie === "imprimeur" ? TAILLE_FICHE_IMPRIMEUR : TAILLE_FICHE;
 }
 
@@ -1145,8 +1458,16 @@ export function DocumentFiche({
 }) {
   return (
     <Document title={modele.textes.titreDocument} author="Axion-IA.com" creator="Axion-IA.com">
-      <Page size={taillePage(sortie)} style={{ padding: 0 }} wrap={false}>
-        <Fiche m={modeleImprime(modele)} fp={sortie === "imprimeur" ? FP : 0} />
+      <Page
+        size={taillePage(sortie, modele.textes.format ?? "A4")}
+        style={{ padding: 0 }}
+        wrap={false}
+      >
+        {modele.textes.format === "A5" ? (
+          <FicheA5 m={modeleImprime(modele)} fp={sortie === "imprimeur" ? FP : 0} />
+        ) : (
+          <Fiche m={modeleImprime(modele)} fp={sortie === "imprimeur" ? FP : 0} />
+        )}
       </Page>
     </Document>
   );
@@ -1178,6 +1499,7 @@ export function reponseFichePdf(
   cle: string,
   telecharger: boolean,
   sortie: Sortie = "bureau",
+  format = "A4",
 ): Response {
   return new Response(new Uint8Array(octets), {
     status: 200,
@@ -1185,7 +1507,7 @@ export function reponseFichePdf(
       "Content-Type": "application/pdf",
       "Content-Disposition": enTeteContentDisposition(
         telecharger ? ENREGISTREMENT : CONSULTATION,
-        nomFichierFiche(cle, sortie),
+        nomFichierFiche(cle, sortie, format),
       ),
       "Cache-Control": "private, no-store",
       "X-Robots-Tag": "noindex, nofollow, noarchive",
