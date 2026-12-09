@@ -165,6 +165,7 @@ describe("lecture de la liste [E3]", () => {
             firstName: "Marie",
             locationLabel: "Lyon",
             status: "publie",
+            apporteurReseauId: "a1",
           },
         ],
       },
@@ -180,7 +181,8 @@ describe("lecture de la liste [E3]", () => {
             id: "ev1",
             status: "scheduled",
             capturedAt: paris("2026-12-08T09:00"),
-            inviteeName: "X",
+            inviteeName: "Camille Martin",
+            inviteeEmail: "camille@exemple.fr",
             utmTerm: "equipe-marie-lyon",
             utmContent: null,
             rawPayload: {
@@ -225,6 +227,15 @@ describe("lecture de la liste [E3]", () => {
       pastille: false,
       issueModifiable: false,
     });
+    // [E10b] Visio directe : de quoi ouvrir « Affecter à Marie » ; demande écrite : rien.
+    expect(visio?.affectation).toEqual({
+      evenementId: "ev1",
+      apporteurId: "a1",
+      prenom: "Marie",
+      personneNom: "Camille Martin",
+      personneEmail: "camille@exemple.fr",
+    });
+    expect(ecrite?.affectation).toBeNull();
     expect(r.nombrePastille).toBe(1);
     const json = JSON.stringify(r);
     expect(json).not.toMatch(/"(moyenne|taux|rang|delaiCollaborateur)"/);
@@ -252,6 +263,7 @@ describe("« Avant de rappeler » [E3, relecture]", () => {
       issue: "en_cours",
       creeAt,
       siren: "123456789",
+      siret: "12345678900011",
       relance1At: null,
       relance2At: null,
       relancesArreteesAt: null,
@@ -286,5 +298,7 @@ describe("« Avant de rappeler » [E3, relecture]", () => {
     };
     const f = await lireDemande("d2", new Date("2026-12-07T10:00:00Z"), db as never);
     expect(f?.anterieures.map((a) => a.texte)).toEqual(["Société Un"]);
+    // [E10b] Le SIRET de la demande sort, pour pré-remplir le formulaire d'affectation.
+    expect(f?.siret).toBe("12345678900011");
   });
 });

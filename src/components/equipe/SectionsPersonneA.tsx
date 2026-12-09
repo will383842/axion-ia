@@ -1,12 +1,16 @@
 import { Fragment } from "react";
-import { Container } from "@/components/layout/Container";
+import type { ReactNode } from "react";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
 import { nomDepartement } from "@/lib/equipe/departements";
 import { SECTIONS_PAGE, titreDeSection, type SectionPageDef } from "@/lib/equipe/sections-page";
 import type { Accord } from "@/lib/equipe/types";
+import { Ill, ParagraphesPersonne, SectionPersonne } from "./SectionPersonne";
 
-/** Sections rendues par cette brique (GAB-4a). Les autres relèvent de GAB-2, GAB-4b et GAB-5. */
-export const SECTIONS_PERSONNE_A = ["presentation", "parcours", "secteurs", "chemin_ia"] as const;
+/**
+ * Sections rendues par cette brique : « Qui est X » (qui porte aussi le texte « venue à l'IA » et « sa région »,
+ * absents de la maquette en sections propres), parcours, secteurs.
+ */
+export const SECTIONS_PERSONNE_A = ["presentation", "parcours", "secteurs"] as const;
 type IdSectionA = (typeof SECTIONS_PERSONNE_A)[number];
 
 export interface PersonneA {
@@ -16,53 +20,6 @@ export interface PersonneA {
   ville?: string | undefined;
   /** Code du département. */
   departement?: string | undefined;
-}
-
-function Section({
-  id,
-  titre,
-  fond,
-  children,
-}: {
-  id: string;
-  titre: string;
-  fond: "bg-bg" | "bg-sand";
-  children: React.ReactNode;
-}) {
-  return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-titre`}
-      data-fond="clair"
-      className={`${fond} text-fg py-16 sm:py-20 lg:py-24`}
-    >
-      <Container>
-        <h2
-          id={`${id}-titre`}
-          className="max-w-3xl font-serif text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight tracking-tight"
-        >
-          {titre}
-        </h2>
-        <div className="mt-8 max-w-3xl space-y-4 text-lg leading-relaxed lg:mt-10">{children}</div>
-      </Container>
-    </section>
-  );
-}
-
-function Paragraphes({ texte }: { texte: string }) {
-  return (
-    <>
-      {texte
-        .split(/\n\s*\n/)
-        .map((p) => p.trim())
-        .filter((p) => p !== "")
-        .map((p, i) => (
-          <p key={i} data-origine="personne">
-            {p}
-          </p>
-        ))}
-    </>
-  );
 }
 
 /** « Lyon » si la personne l'a choisie, sinon le nom du département (jamais une ville non choisie). */
@@ -76,36 +33,86 @@ function lieuDe(p: PersonneA): string | null {
  * Composant serveur. Chaque section est absente si sa réponse l'est ; l'ordre est celui de
  * `SECTIONS_PAGE`, les titres en viennent (aucun titre en dur).
  */
-export function SectionsPersonneA({ personne, v2 }: { personne: PersonneA; v2: ContenuV2 }) {
+/** Pictogramme d'un secteur d'après son nom (BTP, artisanat, commerce) ; repli : la mesure. */
+function illDeSecteur(nom: string, rang: number): string {
+  const n = nom.toLowerCase();
+  if (/b[aâ]timent|btp|chantier|plaqui|électric|menuis|second/.test(n)) return "ill-btp";
+  if (/artisan|atelier|fabric|industri/.test(n)) return "ill-rabot";
+  if (/commerce|négoce|boutique|vente|magasin/.test(n)) return "ill-store";
+  return ["ill-mesure", "ill-integrer", "ill-coach"][rang % 3] ?? "ill-mesure";
+}
+
+const FICHES_K = ["k1", "k2", "k3", "k4", "k5"] as const;
+
+export function SectionsPersonneA({
+  personne,
+  v2,
+  portrait,
+  tuiles,
+  note = "Le travail est réalisé par Axion-IA.com.",
+}: {
+  personne: PersonneA;
+  v2: ContenuV2;
+  /** Portrait rond du bloc « en bref » (photo ou initiales), posé par la page. */
+  portrait?: ReactNode;
+  /** Page du fondateur : tuiles propres (terme, valeur) à la place de Rôle / Lieu / Langues / Réseaux. */
+  tuiles?: ReadonlyArray<{ terme: string; valeur: string }>;
+  /** Phrase sous les tuiles. */
+  note?: string;
+}) {
   const { prenom, accord } = personne;
   const ordre: readonly SectionPageDef[] = SECTIONS_PAGE.filter((s) =>
     (SECTIONS_PERSONNE_A as readonly string[]).includes(s.id),
   );
   const titre = (id: IdSectionA) => titreDeSection(id, prenom, accord);
   const lieu = lieuDe(personne);
-  const rendu: Record<IdSectionA, () => React.ReactNode> = {
+  const rendu: Record<IdSectionA, () => ReactNode> = {
     presentation: () => {
-      if (!v2.presentation) return null;
+      if (!v2.presentation && !v2.cheminIa && !v2.regionAime) return null;
+      const texte = [v2.presentation, v2.cheminIa, v2.regionAime]
+        .filter((t): t is string => Boolean(t && t.trim() !== ""))
+        .join("\n\n");
       const lignes: Array<[string, string]> = [
-        ["Rôle", `${accord === "f" ? "Collaboratrice" : "Collaborateur"} du réseau Axion-IA.com`],
+        [
+          "Rôle",
+          v2.affichage?.role ??
+            `${accord === "f" ? "Collaboratrice" : "Collaborateur"} Axion-IA.com`,
+        ],
       ];
       if (lieu) lignes.push(["Lieu", lieu]);
+      if (v2.secteurs.length > 0) {
+        lignes.push(["Secteurs connus", v2.secteurs.map((s) => s.nom).join(", ")]);
+      }
       if (v2.langues.length > 0) lignes.push(["Langues", v2.langues.join(", ")]);
-      if (v2.reseaux) lignes.push(["Réseaux", v2.reseaux]);
+      if (v2.reseaux) lignes.push(["Club", v2.reseaux]);
+      if (tuiles && tuiles.length > 0) {
+        lignes.length = 0;
+        for (const t of tuiles.slice(0, 5)) lignes.push([t.terme, t.valeur]);
+      }
       return (
-        <Section id="presentation" titre={titre("presentation")} fond="bg-bg">
-          <Paragraphes texte={v2.presentation} />
-          <div className="border-border bg-paper rounded-2xl border p-5">
-            <h3 className="text-fg-muted text-xs font-semibold tracking-[0.12em] uppercase">
-              En bref
-            </h3>
-            <dl className="mt-3 space-y-2">
-              {lignes.map(([terme, valeur]) => (
-                <div key={terme} className="sm:flex sm:gap-3">
-                  <dt className="font-semibold">{terme} :</dt>
+        <SectionPersonne id="presentation" titre={titre("presentation")} fond="fond" grille="qg">
+          <div>
+            <h2 id="presentation-titre">{titre("presentation")}</h2>
+            <div className="hist rv">
+              <ParagraphesPersonne texte={texte} ouverture surligner />
+            </div>
+          </div>
+          <aside className="fk" aria-label={`${prenom} en bref`}>
+            {portrait ? (
+              <div className="med" aria-hidden="true">
+                {portrait}
+              </div>
+            ) : null}
+            <h3 className="sr">En bref</h3>
+            <dl>
+              {lignes.map(([terme, valeur], i) => (
+                <div key={terme} className={`k pose ${FICHES_K[i] ?? "k5"}`}>
+                  <dt>{terme}</dt>
                   <dd
                     data-origine={
-                      terme === "Réseaux" || terme === "Langues" ? "personne" : undefined
+                      terme === "Club" || terme === "Langues" || terme === "Secteurs connus"
+                        ? "personne"
+                        : undefined
                     }
                   >
                     {valeur}
@@ -113,63 +120,64 @@ export function SectionsPersonneA({ personne, v2 }: { personne: PersonneA; v2: C
                 </div>
               ))}
             </dl>
-          </div>
-          <p className="text-fg-muted text-base">Le travail est réalisé par Axion-IA.com.</p>
-        </Section>
+            <p className="note">{note}</p>
+          </aside>
+        </SectionPersonne>
       );
     },
     parcours: () => {
       if (v2.etapes.length === 0 && v2.anneeArrivee === undefined) return null;
+      const aEtapes = v2.etapes.length > 0;
       return (
-        <Section id="parcours" titre={titre("parcours")} fond="bg-sand">
-          {v2.etapes.length > 0 ? (
-            <>
-              <h3 className="font-serif text-2xl">Avant Axion-IA.com</h3>
-              <div className="space-y-6">
-                {v2.etapes.map((e, i) => (
-                  <div key={i}>
-                    <h4 data-origine="personne" className="text-xl font-semibold">
-                      {e.texte}
-                    </h4>
-                    <p data-origine="personne" className="text-fg-muted">
-                      {e.periode}
-                    </p>
-                  </div>
-                ))}
+        <SectionPersonne id="parcours" titre={titre("parcours")} fond="tendre">
+          <div className={aEtapes && v2.anneeArrivee !== undefined ? "pg" : "pg pg1"}>
+            {aEtapes ? (
+              <div className="rv">
+                <h3>Avant Axion-IA.com</h3>
+                <ol className="frise">
+                  {v2.etapes.map((e, i) => (
+                    <li key={i}>
+                      <span data-origine="personne" className="dt">
+                        {e.periode}
+                      </span>
+                      <h4 data-origine="personne">{e.texte}</h4>
+                    </li>
+                  ))}
+                </ol>
               </div>
-            </>
-          ) : null}
-          {v2.anneeArrivee !== undefined ? (
-            <h3 className="font-serif text-2xl">
-              Dans le réseau Axion-IA.com depuis {v2.anneeArrivee}
-            </h3>
-          ) : null}
-        </Section>
+            ) : null}
+            {v2.anneeArrivee !== undefined ? (
+              <div className="ap inc rv">
+                <svg
+                  viewBox="0 0 48 48"
+                  width="52"
+                  height="52"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="#i-q" />
+                </svg>
+                <h3>Avec Axion-IA.com depuis {v2.anneeArrivee}</h3>
+              </div>
+            ) : null}
+          </div>
+        </SectionPersonne>
       );
     },
     secteurs: () =>
       v2.secteurs.length === 0 ? null : (
-        <Section id="secteurs" titre={titre("secteurs")} fond="bg-bg">
-          <div className="space-y-6">
+        <SectionPersonne id="secteurs" titre={titre("secteurs")} fond="sol">
+          <ul className="sg">
             {v2.secteurs.map((s, i) => (
-              <div key={i}>
-                <h3 data-origine="personne" className="font-serif text-2xl">
-                  {s.nom}
-                </h3>
-                <p data-origine="personne" className="mt-2">
-                  {s.phrase}
-                </p>
-              </div>
+              <li key={i} className={`sc c${(i % 3) + 1} hv rv`}>
+                <Ill id={illDeSecteur(s.nom, i)} />
+                <h3 data-origine="personne">{s.nom}</h3>
+                <p data-origine="personne">{s.phrase}</p>
+              </li>
             ))}
-          </div>
-        </Section>
+          </ul>
+        </SectionPersonne>
       ),
-    chemin_ia: () =>
-      v2.cheminIa ? (
-        <Section id="chemin-ia" titre={titre("chemin_ia")} fond="bg-sand">
-          <Paragraphes texte={v2.cheminIa} />
-        </Section>
-      ) : null,
   };
   return (
     <>

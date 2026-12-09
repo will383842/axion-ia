@@ -12,6 +12,7 @@ const SEGMENTS: Readonly<Record<string, Onglet>> = {
   stats: "stats",
   challenge: "challenge",
   documents: "documents",
+  supports: "supports",
   factures: "factures",
   aide: "aide",
 };

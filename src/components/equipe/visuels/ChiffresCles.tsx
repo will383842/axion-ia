@@ -1,8 +1,11 @@
 import { iconeDe } from "./icones";
 
+const CARTES = ["n1", "n2", "n3"] as const;
+
 /**
- * Rangée de chiffres clés, DERNIÈRE rangée du héros (fond foncé) : ce n'est pas une section.
- * Moins de deux chiffres : rien (jamais un chiffre isolé ni inventé).
+ * Chiffres clés : grandes cartes colorées (maquette v4, `.nums`) ; ce n'est pas une section.
+ * Moins de deux chiffres : rien (jamais un chiffre isolé ni inventé). Le chiffre est dans le HTML
+ * avant son libellé et passe au-dessus par l'ordre CSS (colonne inversée).
  */
 export function ChiffresCles({
   chiffres,
@@ -10,21 +13,23 @@ export function ChiffresCles({
   chiffres: ReadonlyArray<{ valeur: string; libelle: string; icone?: string }>;
 }) {
   if (chiffres.length < 2) return null;
+  // Trois cartes au plus, comme la maquette : jamais une carte seule sur une deuxième ligne.
+  const retenus = chiffres.slice(0, 3);
   return (
     <ul
       role="list"
       aria-label="Chiffres clés"
-      className="border-border-on-mocha lg:divide-border-on-mocha mt-12 grid grid-cols-2 gap-x-6 gap-y-8 border-t pt-10 lg:grid-cols-4 lg:divide-x"
+      className={retenus.length === 2 ? "nums nums2" : "nums"}
     >
-      {chiffres.map((c) => {
+      {retenus.map((c, i) => {
         const Icone = iconeDe(c.icone);
         return (
-          <li key={c.valeur + c.libelle} className="lg:px-6 lg:first:pl-0">
-            <Icone aria-hidden="true" focusable="false" className="text-mocha-fg mb-3 h-5 w-5" />
-            <p className="text-terracotta-on-mocha font-serif [font-feature-settings:'tnum'] text-[clamp(2.5rem,5vw,4rem)] leading-none tracking-tight">
+          <li key={c.valeur + c.libelle} className={`${CARTES[i % CARTES.length]} rv`}>
+            <span className="nl">{c.libelle}</span>
+            <span className="nv">
+              <Icone aria-hidden="true" focusable="false" className="nums-ico" />
               {c.valeur}
-            </p>
-            <p className="text-mocha-fg mt-2 text-base">{c.libelle}</p>
+            </span>
           </li>
         );
       })}

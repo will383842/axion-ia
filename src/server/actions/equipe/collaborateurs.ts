@@ -17,6 +17,8 @@ import { prisma } from "@/lib/prisma";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
 import { racineSlugPage } from "@/lib/equipe/regles";
 import { estSlugRedirige, noterRedirection } from "@/lib/equipe/redirections";
+import { slugEstUnHub } from "@/server/equipe/types/slugs-hubs";
+import { categorieEquipeValide } from "@/server/equipe/types/categories-ouvertes";
 import {
   NOTE_PREUVE_MIN,
   candidatsSlug,
@@ -25,6 +27,7 @@ import {
   idSchema,
   slugSchema,
 } from "@/lib/equipe/console/schemas";
+import { cheminsHubDeCategorie } from "@/lib/equipe/hubs-type-lecture";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 import { publierFicheEquipe, signalerFicheAuxMoteurs } from "@/server/equipe/publier";
 import { pageModifieeSurLeFond } from "@/server/equipe/textes-page";
@@ -134,6 +137,8 @@ async function slugLibre(tx: Tx, slug: string, exclureId?: string): Promise<bool
   });
   if (pris) return false;
   if (await estSlugRedirige(tx, slug)) return false;
+  // F2 : l'adresse d'un hub par type (actuelle ou ancienne) n'est jamais celle d'une fiche.
+  if (await slugEstUnHub(tx, slug)) return false;
   const auteur = await tx.authorProfile.findUnique({ where: { slug }, select: { id: true } });
   return auteur === null;
 }
@@ -311,6 +316,9 @@ export async function creerCollaborateur(
     return { ok: false, erreur: "Fiche invalide.", champs: messagesZod(parse.error) };
   }
   const v = parse.data;
+  if (!(await categorieEquipeValide(v.category))) {
+    return { ok: false, erreur: "Catégorie inconnue.", champs: { category: "Catégorie inconnue" } };
+  }
   const maintenant = new Date();
   try {
     return await prisma.$transaction(async (tx) => {
@@ -427,6 +435,13 @@ export async function modifierCollaborateur(
         return {
           ok: false as const,
           erreur: "Une demande d'effacement est en cours : fiche verrouillée.",
+        };
+      }
+      if (!(await categorieEquipeValide(v.category, actuel.category))) {
+        return {
+          ok: false as const,
+          erreur: "Catégorie inconnue.",
+          champs: { category: "Catégorie inconnue" },
         };
       }
 
@@ -574,8 +589,12 @@ export async function modifierCollaborateur(
           ancienneAdresse = actuel.slug;
         }
         // L-REG : l'ancienne ET la nouvelle région / ville (le lieu a pu changer).
+        // F2 : changement de catégorie → le hub de l'ANCIEN type est purgé aussi (le nouveau l'est par la fiche).
+        const hubAncienType =
+          actuel.category !== v.category ? await cheminsHubDeCategorie(actuel.category) : [];
         extras = [
           ...new Set([
+            ...hubAncienType,
             ...cheminsZoneCollaborateur(actuel),
             ...cheminsZoneCollaborateur({ ...lieu, afficherVille: actuel.afficherVille }),
           ]),

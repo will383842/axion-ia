@@ -116,6 +116,9 @@ vi.mock("@/components/admin/contacts/PiecesJointesMessage", () => ({
 vi.mock("@/components/admin/contacts/BandeauProchaineEtape", () => ({
   BandeauProchaineEtape: () => null,
 }));
+vi.mock("@/components/admin/contacts/ApresEchangeApporteur", () => ({
+  ApresEchangeApporteur: () => null,
+}));
 vi.mock("@/components/admin/contacts/GestesApporteur", () => ({ GestesApporteur: () => null }));
 vi.mock("@/components/admin/accuse/AccuseReceptionAuto", () => ({ BlocAccuse: () => null }));
 vi.mock("../CandidatureCommercialeDetail", () => ({ CandidatureCommercialeDetail: () => null }));

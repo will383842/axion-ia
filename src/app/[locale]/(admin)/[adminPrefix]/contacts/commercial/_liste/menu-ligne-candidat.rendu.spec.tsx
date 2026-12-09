@@ -21,6 +21,12 @@ vi.mock("@/features/admin-submissions/reply-actions", () => ({
   restoreSubmissionAction: vi.fn(),
 }));
 vi.mock("@/features/admin-submissions/actions", () => ({ eraseSubmissionAction: vi.fn() }));
+const interdire = vi.fn();
+const lever = vi.fn();
+vi.mock("@/features/admin-calendly/interdictions-actions", () => ({
+  interdireAdresseAction: (...a: unknown[]) => interdire(...a),
+  leverInterdictionAction: (...a: unknown[]) => lever(...a),
+}));
 
 import { MenuLigneCandidat } from "./MenuLigneCandidat";
 
@@ -112,5 +118,112 @@ describe("menu d'une ligne", () => {
     ouvrir();
     expect(screen.queryByRole("menu")).toBeNull();
     expect(screen.queryAllByRole("menuitem")).toHaveLength(0);
+  });
+});
+
+describe("menu d'une ligne : interdire de réserver", () => {
+  const ADRESSE = "personne.test@example.com";
+  const avec = (interditId: string | null = null) => ({
+    interdiction: { adresse: ADRESSE, interditId },
+  });
+
+  beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    };
+    interdire.mockResolvedValue({
+      ok: true,
+      id: "i1",
+      annulation: { trouves: 1, annules: 1, echec: null },
+    });
+    lever.mockResolvedValue({ ok: true });
+  });
+
+  it("sans droit (pas de prop) : aucune entrée", () => {
+    monter();
+    ouvrir();
+    expect(screen.queryByRole("button", { name: /Interdire de réserver/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Lever l'interdiction/ })).toBeNull();
+  });
+
+  it("dossier ouvert (sous contrat) : l'entrée n'est pas proposée", () => {
+    monter({ dossierOuvert: true, ...avec() });
+    ouvrir();
+    expect(screen.queryByRole("button", { name: /Interdire de réserver/ })).toBeNull();
+  });
+
+  it("interdire : motif obligatoire, case cochée par défaut, action appelée, résultat dit", async () => {
+    monter(avec());
+    ouvrir();
+    fireEvent.click(screen.getByRole("button", { name: "Interdire de réserver" }));
+    const caseARetirer = screen.getByLabelText("Annuler aussi ses rendez-vous à venir");
+    expect((caseARetirer as HTMLInputElement).checked).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Interdire" }));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(interdire).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText("Motif (obligatoire)"), {
+      target: { value: "motif valable" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Interdire" }));
+    await waitFor(() => expect(interdire).toHaveBeenCalledWith(ADRESSE, "motif valable", true));
+    expect((await screen.findByRole("status")).textContent).toContain("1 rendez-vous annulé");
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("case décochée : l'action reçoit false", async () => {
+    monter(avec());
+    ouvrir();
+    fireEvent.click(screen.getByRole("button", { name: "Interdire de réserver" }));
+    fireEvent.click(screen.getByLabelText("Annuler aussi ses rendez-vous à venir"));
+    fireEvent.change(screen.getByLabelText("Motif (obligatoire)"), {
+      target: { value: "motif valable" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Interdire" }));
+    await waitFor(() => expect(interdire).toHaveBeenCalledWith(ADRESSE, "motif valable", false));
+  });
+
+  it("un refus du serveur (sous contrat) s'affiche dans le dialogue, rien n'est rafraîchi", async () => {
+    interdire.mockResolvedValue({ ok: false, error: "Cette personne est apporteur sous contrat." });
+    monter(avec());
+    ouvrir();
+    fireEvent.click(screen.getByRole("button", { name: "Interdire de réserver" }));
+    fireEvent.change(screen.getByLabelText("Motif (obligatoire)"), {
+      target: { value: "motif valable" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Interdire" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("sous contrat");
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("motif et case remis à zéro à la réouverture", () => {
+    monter(avec());
+    ouvrir();
+    fireEvent.click(screen.getByRole("button", { name: "Interdire de réserver" }));
+    fireEvent.change(screen.getByLabelText("Motif (obligatoire)"), {
+      target: { value: "abc def" },
+    });
+    fireEvent.click(screen.getByLabelText("Annuler aussi ses rendez-vous à venir"));
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    ouvrir();
+    fireEvent.click(screen.getByRole("button", { name: "Interdire de réserver" }));
+    expect((screen.getByLabelText("Motif (obligatoire)") as HTMLTextAreaElement).value).toBe("");
+    expect(
+      (screen.getByLabelText("Annuler aussi ses rendez-vous à venir") as HTMLInputElement).checked,
+    ).toBe(true);
+  });
+
+  it("adresse déjà interdite : « Lever l'interdiction » à la place, avec motif de levée", async () => {
+    monter(avec("i-actif"));
+    ouvrir();
+    expect(screen.queryByRole("button", { name: "Interdire de réserver" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Lever l'interdiction" }));
+    fireEvent.change(screen.getByLabelText("Motif de la levée (obligatoire)"), {
+      target: { value: "erreur de saisie" },
+    });
+    fireEvent.click(screen.getAllByRole("button", { name: "Lever l'interdiction" }).at(-1)!);
+    await waitFor(() => expect(lever).toHaveBeenCalledWith("i-actif", "erreur de saisie"));
+    expect(interdire).not.toHaveBeenCalled();
   });
 });
