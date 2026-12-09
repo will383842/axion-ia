@@ -40,7 +40,7 @@ const SRC_LOGO = "/images/axion-ia-logo-vectoriel-couleur.svg";
  *
  * - Fond mocha. Carte d'appel en dégradé (« Quelle tâche pourrait se faire sans vous ? »), identité (logo, signature,
  *   régions, e-mail, centre d'aide, réseaux, « Haut de la page »), quatre groupes à tuile de couleur, ligne légale.
- * - UN SEUL « Cookies » : un bouton qui rouvre le panneau de choix (`BoutonCookies`), repli `/cookies`.
+ * - UN SEUL « Cookies » : un lien `/cookies` dont le clic rouvre le panneau de choix (`BoutonCookies`).
  * - Mentions : déclaration d'activité AVEC sa phrase obligatoire (art. L.6352-12 C. trav., constantes de
  *   `legal-mentions.ts`), « Prix hors taxes. Prestations réservées aux professionnels. », © et raison sociale.
  * - ⛔ Retirés par décision de Williams : accroche « Partenaire IA des PME et TPE », badge et lien Qualiopi,
@@ -199,8 +199,8 @@ export async function Footer() {
               </a>
             </li>
           </ul>
-          {/* « Haut de la page » sans script : l'ancre `#haut` (la barre d'en-tête, tout en haut) ramène en haut. */}
-          <a className="pd-haut" href="#haut" aria-label={isFr ? "Haut de la page" : "Back to top"}>
+          {/* « Haut de la page » sans script : l'ancre `#top` (début du document) ramène en haut. */}
+          <a className="pd-haut" href="#top" aria-label={isFr ? "Haut de la page" : "Back to top"}>
             <Ico n="up" zone="pd" />
           </a>
         </div>
@@ -220,20 +220,13 @@ export async function Footer() {
           {LEGAL.map((x) => (
             <li key={x.id}>
               {x.id === "cookies" ? (
-                <>
-                  <BoutonCookies
-                    libelle={l(x)}
-                    aria={
-                      isFr ? "Cookies : choisir mes préférences" : "Cookies: choose my preferences"
-                    }
-                    repli={`/${locale}${x.href}`}
-                  />
-                  <noscript>
-                    <Link href={x.href as never} prefetch={false}>
-                      {l(x)}
-                    </Link>
-                  </noscript>
-                </>
+                <BoutonCookies
+                  libelle={l(x)}
+                  aria={
+                    isFr ? "Cookies : choisir mes préférences" : "Cookies: choose my preferences"
+                  }
+                  repli={`/${locale}${x.href}`}
+                />
               ) : // Page « à créer » (Plan du site) : tant qu'elle n'existe pas, lien brut vers le repli (le plan
               // XML, hors routage localisé : aucun préfixe de langue).
               x.repli ? (

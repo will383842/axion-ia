@@ -53,7 +53,12 @@ export async function Header() {
   const l = (x: LienNav) => libelle(x, isFr);
 
   // Seul montant de l'en-tête — source unique des prix (« 1 490 € HT »).
-  const prixJournee = formatTierPrice(JOURNEE_IA_TIER, isFr ? "fr" : "en");
+  // formatTierPrice reste la source ; l'espace fine insécable (U+202F) est remplacée par l'insécable simple
+  // (U+00A0), car le letter-spacing négatif de `.nv-price` la fait disparaître (« 1490 € HT »).
+  const prixJournee = formatTierPrice(JOURNEE_IA_TIER, isFr ? "fr" : "en").replace(
+    /\u202f/g,
+    "\u00a0",
+  );
 
   const ariaAppel = libelleAccessible(RDV, isFr);
   const ecrireLabel = isFr ? "Nous écrire" : "Email us";
@@ -101,7 +106,7 @@ export async function Header() {
   const icones = ["nv-c1i", "nv-c2i", "nv-c3i", "nv-c4i", "nv-c5i"] as const;
 
   return (
-    <header id="haut" data-chrome="entete-public" data-tone="terracotta" className="nv-hd">
+    <header data-chrome="entete-public" data-tone="terracotta" className="nv-hd">
       <SpriteEntete />
       <div className="nv-hd-shell">
         <div className="nv-hd-row">

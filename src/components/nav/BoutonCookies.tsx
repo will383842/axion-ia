@@ -4,11 +4,10 @@
 import { resetAnalyticsConsent } from "@/components/analytics/CookieConsent";
 
 /**
- * « Cookies » du pied de page : UN SEUL lien pour les cookies, et c'est un bouton qui rouvre le panneau de
- * choix (RGPD art. 7.3 : retirer son consentement doit être aussi simple que le donner).
- *
- * Il efface le choix enregistré ; le panneau (`CookieConsent`, déjà dans la page) se ré-affiche aussitôt.
- * Repli sans JavaScript : la page `/cookies` (`data-repli`), rendue juste à côté dans `<noscript>` par le pied.
+ * « Cookies » du pied de page : UN SEUL lien `<a href="/{locale}/cookies">`. Avec JavaScript, le clic est
+ * intercepté : il rouvre le panneau de choix (RGPD art. 7.3 : retirer son consentement doit être aussi simple
+ * que le donner) en effaçant le choix enregistré ; le panneau (`CookieConsent`) se ré-affiche aussitôt.
+ * Sans JavaScript, le lien suit son `href` vers la page `/cookies` : aucun `<noscript>` nécessaire.
  */
 export function BoutonCookies({
   libelle,
@@ -20,15 +19,17 @@ export function BoutonCookies({
   repli: string;
 }) {
   return (
-    <button
-      type="button"
+    <a
+      href={repli}
       className="pd-lien-btn"
       data-cookies="rouvrir"
-      data-repli={repli}
       aria-label={aria}
-      onClick={() => resetAnalyticsConsent()}
+      onClick={(e) => {
+        e.preventDefault();
+        resetAnalyticsConsent();
+      }}
     >
       {libelle}
-    </button>
+    </a>
   );
 }

@@ -252,6 +252,12 @@ describe("aucun montant autre que celui de la Journée IA", () => {
     expect(textes(enTete)).toContain(PRIX);
   });
 
+  it("🔴 le prix de l'en-tête garde une espace INSÉCABLE (U+00A0) entre « 1 » et « 490 », jamais la fine U+202F", () => {
+    // `.nv-price` porte un letter-spacing négatif qui fait disparaître l'espace fine : « 1490 € HT ».
+    expect(enTete).toContain("1\u00a0490 € HT");
+    expect(enTete).not.toContain("\u202f");
+  });
+
   it.each([
     ["en-tête", () => enTete],
     ["pied de page", () => pied],
@@ -495,7 +501,7 @@ describe("pied de page — maquette v5", () => {
         "https://www.facebook.com/axioniacom",
         "/fr/implantations",
         "/fr/centre-aide",
-        "#haut",
+        "#top",
       ]),
     );
   });
@@ -506,16 +512,16 @@ describe("pied de page — maquette v5", () => {
 
   it("🔴 UN SEUL « Cookies » : un bouton qui rouvre le panneau (repli /fr/cookies) ; « Gérer mes cookies » n'existe plus", () => {
     const doc = analyser(pied);
-    const boutons = doc.querySelectorAll("button[data-cookies='rouvrir']");
-    expect(boutons).toHaveLength(1);
-    expect(boutons[0]!.textContent?.trim()).toBe("Cookies");
-    expect(boutons[0]!.getAttribute("data-repli")).toBe("/fr/cookies");
-    expect(boutons[0]!.getAttribute("type")).toBe("button");
-    // Aucun autre lien « cookies » visible (le repli sans script est dans <noscript>).
+    const liens = doc.querySelectorAll("a[data-cookies='rouvrir']");
+    expect(liens).toHaveLength(1);
+    expect(liens[0]!.textContent?.trim()).toBe("Cookies");
+    expect(liens[0]!.getAttribute("href")).toBe("/fr/cookies");
+    // Un seul lien « cookies », et plus de <noscript> : le href suffit sans JavaScript.
     const autres = [...doc.querySelectorAll("a")].filter(
-      (a) => /cookie/i.test(a.textContent ?? "") && !a.closest("noscript"),
+      (a) => /cookie/i.test(a.textContent ?? "") && a !== liens[0],
     );
     expect(autres).toEqual([]);
+    expect(doc.querySelectorAll("noscript")).toHaveLength(0);
     expect(textes(pied)).not.toMatch(/Gérer mes cookies/i);
   });
 

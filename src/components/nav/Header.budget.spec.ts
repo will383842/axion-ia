@@ -33,6 +33,16 @@ const ONGLETS_MESURES = [
   "À propos",
 ] as const;
 
+/**
+ * Largeur MESURÉE de la rangée v5 à 1280 px (logo → bord droit de « Réserver un appel », marges latérales
+ * exclues), en px : largeur intérieure − réserve vivante (1232 − 24 = 1208, Chromium, 09/12/2026). Elle
+ * inclut l'écart de rangée de 24 px de la bande 1280. Refaire la mesure si une entrée ou un écart change.
+ */
+const ROW_NAV = 1208;
+
+/** Réserve exigée par la mesure vivante (`header-tient-dans-sa-boite.spec.ts`). */
+const RESERVE = 16;
+
 function sansCommentaires(chemin: string): string {
   // 🔴 Sans ce décapage, le test se trouverait LUI-MÊME : les fichiers documentent longuement leurs seuils.
   return readFileSync(chemin, "utf8")
@@ -84,9 +94,28 @@ describe("budget d'espace du header", () => {
     // Par défaut (téléphone, tablette) : la barre est masquée.
     expect(css).toMatch(/\.nv-nav\{display:none;/);
     expect(css).toMatch(/\.nv-right\{display:none;/);
-    // Aucune autre bascule de la barre sur un autre seuil (ni 1366, ni 1440).
-    const apres1280 = css.slice(css.indexOf("@media (min-width:1280px)"));
-    expect(apres1280.slice(0, 400)).not.toMatch(/min-width:(?:13|14|15)\d\d px/);
+    // Aucune autre bascule de la barre : hors du seuil 1280 px, aucune requête ne règle l'affichage de
+    // `.nv-nav` / `.nv-right` (ni 1366, ni 1440…). Les marges et écarts à 1440 px n'en sont pas.
+    const bascules = css
+      .split("@media ")
+      .slice(1)
+      .filter((bloc) => /^\(min-width:1[345]\d\dpx\)/.test(bloc))
+      .filter((bloc) => /\.nv-(?:nav|right)\{[^}]*display:/.test(bloc));
+    expect(bascules).toEqual([]);
+  });
+
+  it("🔴 le seuil `nav` est au-dessus de la rangée mesurée, marges latérales et réserve comprises", () => {
+    // 1280 ≥ ROW + 2×hg + RESERVE, avec `hg` lu dans la feuille (bande 1280–1439 px de `.nv-hd`).
+    const css = sansCommentaires("src/components/nav/nav-v5.css")
+      .replace(/\s+/g, " ")
+      .replace(/\s*([{};,])\s*/g, "$1")
+      .replace(/:\s+/g, ":");
+    const hg = Number(
+      /@media \(min-width:1280px\)\{\.nv-hd\{--hg:(\d+)px/.exec(css)?.[1] ?? Number.NaN,
+    );
+    expect(Number.isNaN(hg)).toBe(false);
+    const nav = lireSeuil(sansCommentaires("src/app/globals.css"), "nav");
+    expect(nav).toBeGreaterThanOrEqual(ROW_NAV + 2 * hg + RESERVE);
   });
 
   it("🔴 la bascule ne repasse pas sur des variantes Tailwind `xl`/`2xl`/`navcta`", () => {

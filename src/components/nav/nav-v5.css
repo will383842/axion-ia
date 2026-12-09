@@ -15,7 +15,6 @@
 .nv-scrim,
 .pd-pied {
   --hg: 16px;
-  --hdh: 64px;
   --gutter: 16px;
   --container: 1320px;
   --radius-card: 24px;
@@ -30,18 +29,22 @@
   --focus-ring: 3px solid var(--color-mocha);
   --focus-ring-on-dark: 3px solid var(--color-mocha-fg);
   --focus-offset: 3px;
-  --shadow-subtle: rgba(42, 37, 32, 0.04) 0 1px 2px, rgba(42, 37, 32, 0.06) 0 4px 8px;
+  --shadow-subtle:
+    color-mix(in srgb, var(--color-mocha) 4%, transparent) 0 1px 2px,
+    color-mix(in srgb, var(--color-mocha) 6%, transparent) 0 4px 8px;
   --shadow-card:
-    rgba(42, 37, 32, 0) 0 84px 24px, rgba(42, 37, 32, 0.02) 0 54px 22px,
-    rgba(42, 37, 32, 0.05) 0 30px 18px, rgba(42, 37, 32, 0.08) 0 13px 13px,
-    rgba(42, 37, 32, 0.09) 0 3px 7px;
+    color-mix(in srgb, var(--color-mocha) 0%, transparent) 0 84px 24px,
+    color-mix(in srgb, var(--color-mocha) 2%, transparent) 0 54px 22px,
+    color-mix(in srgb, var(--color-mocha) 5%, transparent) 0 30px 18px,
+    color-mix(in srgb, var(--color-mocha) 8%, transparent) 0 13px 13px,
+    color-mix(in srgb, var(--color-mocha) 9%, transparent) 0 3px 7px;
   --grad-vedette: linear-gradient(
     135deg,
     var(--color-terracotta-deep),
     var(--color-terracotta) 60%,
     var(--color-warning)
   );
-  --trait-d1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C25 2 40 13 62 7S100 3 120 8s48 5 77-3' fill='none' stroke='%23ffe3c9' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --trait-d1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C25 2 40 13 62 7S100 3 120 8s48 5 77-3' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 @media (min-width: 768px) {
   .nv-hd,
@@ -58,9 +61,10 @@
     --gutter: 48px;
   }
 }
+/* 1280–1439 px : marge latérale de 24 px (et non 32) pour garder la réserve exigée de 16 px (mesuré : 8 px à 32). */
 @media (min-width: 1280px) {
   .nv-hd {
-    --hdh: 72px;
+    --hg: 24px;
   }
 }
 @media (min-width: 1440px) {
@@ -87,7 +91,8 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  height: var(--header-h);
+  height: var(--header-total-h);
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   font-family: var(--font-sans);
@@ -198,7 +203,7 @@
 .nv-sep {
   width: 1px;
   height: 24px;
-  background: rgba(247, 243, 234, 0.35);
+  background: color-mix(in srgb, var(--color-mocha-fg) 35%, transparent);
   margin: 0 8px;
   flex: none;
 }
@@ -469,7 +474,7 @@
   height: 28px;
   padding: 0 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, var(--color-paper) 16%, transparent);
   color: var(--color-paper);
   font-style: normal;
   font-weight: 700;
@@ -622,7 +627,7 @@
 .nv-scrim {
   position: fixed;
   inset: 0;
-  background: rgba(42, 37, 32, 0.55);
+  background: color-mix(in srgb, var(--color-mocha) 55%, transparent);
   z-index: 59;
 }
 .nv-drawer {
@@ -642,7 +647,7 @@
   .nv-drawer {
     left: auto;
     width: 420px;
-    box-shadow: -20px 0 50px -20px rgba(42, 37, 32, 0.45);
+    box-shadow: -20px 0 50px -20px color-mix(in srgb, var(--color-mocha) 45%, transparent);
   }
 }
 
@@ -773,7 +778,7 @@
     var(--color-pep-jaune-clair) 0%,
     var(--color-pep-safran) 26%,
     var(--color-pep-braise) 60%,
-    rgba(255, 90, 31, 0) 74%
+    color-mix(in srgb, var(--color-pep-braise) 0%, transparent) 74%
   );
   opacity: 0.95;
 }
@@ -816,7 +821,7 @@
   height: 28px;
   padding: 0 12px;
   border-radius: 999px;
-  background: rgba(20, 16, 14, 0.24);
+  background: color-mix(in srgb, var(--color-ink) 24%, transparent);
   color: var(--color-paper);
   font-style: normal;
   font-weight: 700;
@@ -1090,7 +1095,7 @@
   flex: none;
   padding: 4px 16px calc(16px + env(safe-area-inset-bottom));
   background: var(--color-bg);
-  box-shadow: 0 -12px 24px -16px rgba(42, 37, 32, 0.35);
+  box-shadow: 0 -12px 24px -16px color-mix(in srgb, var(--color-mocha) 35%, transparent);
 }
 .nv-d-write {
   display: flex;
@@ -1308,8 +1313,21 @@
 .pd-appel-t .pd-mot {
   color: var(--color-hm-peche-claire);
   text-decoration: none;
-  background: var(--trait-d1) no-repeat 0 100%/100% 0.16em;
+  position: relative;
   padding-bottom: 0.12em;
+}
+/* Trait dessiné à la main : le dessin sert de masque, la couleur vient d'un jeton (aucune teinte en dur). */
+.pd-appel-t .pd-mot::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.16em;
+  background-color: var(--color-hm-peche-claire);
+  -webkit-mask: var(--trait-d1) no-repeat 0 100% / 100% 100%;
+  mask: var(--trait-d1) no-repeat 0 100% / 100% 100%;
+  pointer-events: none;
 }
 .pd-appel-s {
   color: var(--color-paper);
@@ -1786,7 +1804,7 @@
       var(--color-pep-jaune-clair) 0%,
       var(--color-pep-safran) 26%,
       var(--color-pep-braise) 60%,
-      rgba(255, 90, 31, 0) 74%
+      color-mix(in srgb, var(--color-pep-braise) 0%, transparent) 74%
     );
     opacity: 0.95;
   }

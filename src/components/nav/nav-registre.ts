@@ -16,6 +16,7 @@
  *    pointe vers le repli (ex. « Plan du site » → `/sitemap.xml`).
  *  - Qualiopi : volontairement ABSENT (Guide de conviction, ligne rouge 12). CodeTrendy : supprimé.
  */
+import { ROUTES } from "@/lib/routes";
 import { PRESTATIONS_NAV } from "./prestations-nav";
 
 export type IconeNav =
@@ -277,7 +278,7 @@ export const RESSOURCES_PIED: readonly LienNav[] = [
   RESSOURCES_MENU.find((l) => l.id === "blog")!,
   RESSOURCES_MENU.find((l) => l.id === "gloss")!,
   { id: "compar", href: "/comparaisons", fr: "Comparatifs", en: "Comparisons" },
-  { id: "obs", href: "/observatoire-ia", fr: "Observatoire IA", en: "AI Observatory" },
+  { id: "obs", href: ROUTES.barometre, fr: "Observatoire IA", en: "AI Observatory" },
   {
     id: "cas",
     href: "/cas-concrets",
