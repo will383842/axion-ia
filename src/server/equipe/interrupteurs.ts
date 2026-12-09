@@ -48,6 +48,8 @@ export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
 export const REGLAGES_EQUIPE = {
   /** Regard visuel de la photo ; lu seulement si `equipe.examen_pages` est allumé. */
   examenPagesVision: "equipe.examen_pages.vision",
+  /** 2e relecture d'écriture par un autre modèle ; lue seulement si `equipe.examen_pages` est allumé. */
+  examenPagesRelectureEcriture: "equipe.examen_pages.relecture_ecriture",
 } as const;
 
 export type CleReglageEquipe = (typeof REGLAGES_EQUIPE)[keyof typeof REGLAGES_EQUIPE];
@@ -155,6 +157,18 @@ export async function examenVisionActif(db: Db = prisma): Promise<boolean> {
     db,
   );
   return etats[CLES_EQUIPE.examenPages].actif && etats[REGLAGES_EQUIPE.examenPagesVision].actif;
+}
+
+/** Relecture d'écriture : vrai seulement si l'examen ET son sous-réglage sont allumés. */
+export async function relectureEcritureActive(db: Db = prisma): Promise<boolean> {
+  const etats = await lireInterrupteursEquipe(
+    [CLES_EQUIPE.examenPages, REGLAGES_EQUIPE.examenPagesRelectureEcriture],
+    db,
+  );
+  return (
+    etats[CLES_EQUIPE.examenPages].actif &&
+    etats[REGLAGES_EQUIPE.examenPagesRelectureEcriture].actif
+  );
 }
 
 /** Lit la liste brute de `{ "adminIds": [...] }` ; tout ce qui n'est pas lisible = personne. */
