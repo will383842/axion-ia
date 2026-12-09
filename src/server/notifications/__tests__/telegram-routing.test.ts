@@ -48,7 +48,16 @@ describe("telegramGroupFor", () => {
     const memo = ALL_NOTIFICATION_CATEGORIES.filter(
       (c) => telegramGroupFor(c) === "commercial-memo",
     );
-    expect(memo).toEqual(["COMMERCIAL_APPLICATION_RECEIVED", "APPORTEUR_REPLIED"]);
+    expect(memo).toEqual(["COMMERCIAL_APPLICATION_RECEIVED"]);
+  });
+
+  it("💬 Message apporteur : la réponse e-mail d'un apporteur, salon dédié qui SONNE", () => {
+    const l = ALL_NOTIFICATION_CATEGORIES.filter(
+      (c) => telegramGroupFor(c) === "messages-apporteurs",
+    );
+    expect(l).toEqual(["APPORTEUR_REPLIED"]);
+    // `info` partirait en silencieux : la sévérité doit être `warn`.
+    expect(getRouting("APPORTEUR_REPLIED").severity).toBe("warn");
   });
 
   it("📰 Presse · 💰 Investisseurs : un groupe chacun", () => {
@@ -135,6 +144,7 @@ describe("telegramGroupFor", () => {
       "candidatures",
       "monteur-video",
       "commercial-memo",
+      "messages-apporteurs",
       "presse",
       "investisseurs",
       "interventions",
@@ -242,6 +252,24 @@ describe("resolveTelegramTarget", () => {
     expect(resolveTelegramTarget("investisseurs")?.chatId).toBe("-messages");
     // L'avis tombait dans Système : on y retombe, pas dans Messages.
     expect(resolveTelegramTarget("avis")?.chatId).toBe("-systeme");
+  });
+
+  it("💬 message apporteur : repli sur commercial-memo puis Candidatures, salon dédié dès qu'il existe", () => {
+    process.env.TELEGRAM_BOT_TOKEN = "bot-principal";
+    process.env.TELEGRAM_CHAT_ID_CANDIDATURES = "-candidatures";
+    expect(resolveTelegramTarget("messages-apporteurs")?.chatId).toBe("-candidatures");
+    process.env.TELEGRAM_CHAT_ID_COMMERCIAL_MEMO = "-memo";
+    expect(resolveTelegramTarget("messages-apporteurs")).toEqual({
+      botToken: "bot-principal",
+      chatId: "-memo",
+      dedicated: false,
+    });
+    process.env.TELEGRAM_CHAT_ID_MESSAGES_APPORTEURS = "-msg-apporteurs";
+    expect(resolveTelegramTarget("messages-apporteurs")).toEqual({
+      botToken: "bot-principal",
+      chatId: "-msg-apporteurs",
+      dedicated: true,
+    });
   });
 
   it("🧲 commercial mémo : repli sur Candidatures, salon dédié dès qu'il existe", () => {

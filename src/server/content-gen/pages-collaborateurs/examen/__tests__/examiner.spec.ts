@@ -113,6 +113,7 @@ interface Scenario {
   arbitre: File;
   redaction: File;
   controle: File;
+  ecriture?: File;
 }
 const PROPRE_SPEC = JSON.stringify({ sections: {}, page: { codes: [] } });
 function specialiste(codes: Record<string, string[]>, page: string[] = []): string {
@@ -123,6 +124,7 @@ function specialiste(codes: Record<string, string[]>, page: string[] = []): stri
     page: { codes: page },
   });
 }
+const PROPRE_ECRITURE = JSON.stringify({ style: 5, naturel: 4, codes: [], precision: "" });
 const CONFIRME = JSON.stringify({ decision: "confirme", code: null, precision: "", reprise: [] });
 const reprise = (section: string, codes: string[]) =>
   JSON.stringify({ decision: "reprise", code: null, precision: "", reprise: [{ section, codes }] });
@@ -132,12 +134,13 @@ function modele(s: Scenario) {
   return vi.fn(async (a: AppelModele): Promise<ReponseModele> => {
     appels.push(a);
     let kind: keyof Scenario;
-    if (a.modele === "claude-opus-5-5") kind = "arbitre";
+    if (a.systeme.startsWith("Tu es relecteur d'écriture")) kind = "ecriture";
+    else if (a.modele === "claude-opus-5-5") kind = "arbitre";
     else if (a.systeme.startsWith("Tu es relecteur SEO")) kind = "seo";
     else if (a.systeme.startsWith("Tu es relecteur pour les réponses")) kind = "geo";
     else if (a.systeme.includes("CONSIGNES DE REPRISE")) kind = "redaction";
     else kind = "controle";
-    const file = s[kind];
+    const file = s[kind] ?? [PROPRE_ECRITURE];
     let r = file.length > 1 ? file.shift()! : file[0]!;
     if (r instanceof Error) throw r;
     if (kind === "redaction" && r === "AUTO") {
@@ -721,5 +724,54 @@ describe("regard visuel de la photo (RED-4j)", () => {
     const images = avecVision(d, codesImage([]));
     await executerExamen(EXAMEN, d);
     expect(images).toHaveLength(0);
+  });
+
+  it("8 · relecture d'écriture éteinte par défaut ⇒ aucun appel, aucun avis « ecriture »", async () => {
+    const base = fausseBase();
+    const { d, am } = deps(base, scenario(), [propre]);
+    await executerExamen(EXAMEN, d);
+    expect(appels.some((a) => a.systeme.startsWith("Tu es relecteur d'écriture"))).toBe(false);
+    expect(am).toHaveBeenCalled();
+    expect(base.avis.some((a) => a["agent"] === "ecriture")).toBe(false);
+  });
+
+  it("9 · relecture d'écriture allumée ⇒ avis écrit, verdict transmis à l'arbitre, décision inchangée", async () => {
+    const base = fausseBase();
+    const { d } = deps(
+      base,
+      scenario({
+        ecriture: [
+          JSON.stringify({
+            style: 2,
+            naturel: 3,
+            codes: ["ecr_formule_creuse"],
+            precision: "Formules creuses.",
+          }),
+        ],
+      }),
+      [propre],
+    );
+    d.relectureEcritureActive = async () => true;
+    await executerExamen(EXAMEN, d);
+    const e = appels.find((a) => a.systeme.startsWith("Tu es relecteur d'écriture"))!;
+    expect(e.modele).not.toBe("claude-sonnet-5-5");
+    const arb = appels.find((a) => a.systeme.startsWith("Tu es l'arbitre"))!;
+    expect(arb.message).toContain("<relecture_ecriture>");
+    expect(arb.message).toContain("ecr_formule_creuse");
+    const ligne = base.avis.find((a) => a["agent"] === "ecriture")!;
+    expect(ligne["rendu"]).toBe(true);
+    expect(ligne["codes"]).toEqual({ page: ["ecr_formule_creuse"] });
+    expect(base.examen["verdict"]).toBe("prete");
+  });
+
+  it("10 · panne de la relecture d'écriture ⇒ examen mené à terme sans elle", async () => {
+    const base = fausseBase();
+    const { d } = deps(base, scenario({ ecriture: [new ErreurModele("delai")] }), [propre]);
+    d.relectureEcritureActive = async () => true;
+    await executerExamen(EXAMEN, d);
+    const arb = appels.find((a) => a.systeme.startsWith("Tu es l'arbitre"))!;
+    expect(arb.message).not.toContain("<relecture_ecriture>");
+    expect(base.avis.find((a) => a["agent"] === "ecriture")!["rendu"]).toBe(false);
+    expect(base.examen["verdict"]).toBe("prete");
   });
 });

@@ -35,7 +35,7 @@ describe("échelle typographique des hubs (décision de Will, 08/12/2026)", () =
     expect(html).toContain("<style>");
     expect(html).not.toMatch(/text-\[([0-9]|1[0-4])px\]/);
     expect(CSS_HUB).toMatch(/\.hubm \.btn\s*\{[^}]*min-height:\s*5[6-9]px/);
-    expect(CSS_HUB).toMatch(/\.hubm \.reponse\s*\{[^}]*max-width:\s*52ch/);
+    expect(CSS_HUB).toMatch(/\.hubm \.reponse,[^{]*\{[^}]*max-width:\s*68ch/);
     expect(CSS_HUB).toMatch(/\.hubm \.faq summary\s*\{[^}]*min-height:\s*60px/);
   });
 });

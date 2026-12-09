@@ -443,6 +443,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Generate Prisma client
         run: pnpm prisma:generate
+      # Les tests qui lisent le PDF rendu (bord à 8 mm, fond perdu, mots interdits, décodage du QR) se
+      # sautent sans `pdftoppm` / `zbarimg` (« skipIf ») : sans ces paquets ils passaient « skipped » en CI.
+      - name: Poppler et zbar pour la lecture des PDF rendus (tests des supports)
+        run: sudo apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=120 poppler-utils zbar-tools
       - name: Vitest (with coverage) — morceau
         run: pnpm test:coverage --shard=${{ matrix.shard }}/3 --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-3.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary
       # Téléversé même si un test a échoué : le blob porte l'échec, et le job
