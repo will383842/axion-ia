@@ -5,8 +5,8 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ elig: vi.fn(), ligne: vi.fn(), allume: vi.fn() }));
-vi.mock("@/lib/prisma", () => ({ prisma: { teamPageInvitation: { findFirst: m.ligne } } }));
+const m = vi.hoisted(() => ({ elig: vi.fn(), allume: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { invitationAuto: "equipe.invitation_auto" },
   interrupteurEquipeActif: m.allume,
@@ -18,18 +18,18 @@ vi.mock("@/features/apporteurs-reseau/page-equipe-eligibilite", () => ({
 import { RELECTURES_AU_DEPART } from "../relecture-au-depart";
 
 const lecteur = RELECTURES_AU_DEPART.get("apporteur-page-invitation")!;
-const job = (payload: unknown) => ({
+const JOB_AUTO = "apporteur-page-invitation-app-1-r0-contresignature";
+const job = (payload: unknown, jobId: string = JOB_AUTO) => ({
   template: "apporteur-page-invitation",
   entityType: "ApporteurReseau",
   entityId: "app-1",
   payload,
+  jobId,
 });
 
 beforeEach(() => {
   m.elig.mockReset();
   m.elig.mockResolvedValue({ ok: true });
-  m.ligne.mockReset();
-  m.ligne.mockResolvedValue({ source: "auto" });
   m.allume.mockReset();
   m.allume.mockResolvedValue(true);
 });
@@ -82,18 +82,38 @@ describe("relecture au départ — invitation à créer sa page (rang 0)", () =>
     expect(m.allume).toHaveBeenCalledWith("equipe.invitation_auto");
   });
 
-  it.each(["console", "groupe"])(
-    "invitation %s : interrupteur automatique éteint sans effet, l'envoi part",
-    async (source) => {
-      m.ligne.mockResolvedValue({ source });
+  it.each([
+    ["console", "apporteur-page-invitation-app-1-r0-20261209"],
+    ["groupe", "apporteur-page-invitation-app-1-r0-20261210"],
+  ])(
+    "invitation %s (clé datée) : interrupteur automatique éteint sans effet, l'envoi part",
+    async (_source, jobId) => {
       m.allume.mockResolvedValue(false);
-      expect(await lecteur(job({ variante: "invitation", rappel: 0 }))).toBeNull();
+      expect(await lecteur(job({ variante: "invitation", rappel: 0 }, jobId))).toBeNull();
+      expect(m.allume).not.toHaveBeenCalled();
     },
   );
 
-  it("sans ligne de rang 0 : interrupteur non appliqué, l'envoi part", async () => {
-    m.ligne.mockResolvedValue(null);
+  it("🔴 (a) envoi console après une invitation automatique déjà partie, interrupteur éteint : le renvoi part", async () => {
+    // Une ligne de rang 0 `auto` existe déjà (l'automatique est partie) ; le job qui part est le renvoi console.
     m.allume.mockResolvedValue(false);
-    expect(await lecteur(job({ variante: "invitation", rappel: 0 }))).toBeNull();
+    const r = await lecteur(
+      job({ variante: "invitation", rappel: 0 }, "apporteur-page-invitation-app-1-r0-20261209"),
+    );
+    expect(r).toBeNull();
+  });
+
+  it("🔴 (b) envoi console pendant l'attente : l'invitation AUTOMATIQUE reste soumise à l'interrupteur éteint", async () => {
+    // Une ligne de rang 0 `console` a pu être posée entre-temps : le job automatique est retenu quand même.
+    m.allume.mockResolvedValue(false);
+    const r = await lecteur(job({ variante: "invitation", rappel: 0 }, JOB_AUTO));
+    expect(r).toContain("equipe.invitation_auto");
+  });
+
+  it("job sans identifiant : interrupteur non appliqué", async () => {
+    m.allume.mockResolvedValue(false);
+    expect(
+      await lecteur({ ...job({ variante: "invitation", rappel: 0 }), jobId: undefined }),
+    ).toBeNull();
   });
 });

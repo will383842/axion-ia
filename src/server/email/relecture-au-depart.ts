@@ -62,6 +62,8 @@ export interface JobAuDepart {
   readonly entityId?: string | undefined;
   /** Le payload du job (relances de pièces : `origineRelance`, jamais une adresse). */
   readonly payload?: unknown;
+  /** L'identifiant du job BullMQ (`job.id`) : la clé d'enfilage dit quel chemin l'a posé. */
+  readonly jobId?: string | undefined;
 }
 
 export type LecteurAuDepart = (job: JobAuDepart) => Promise<string | null>;
@@ -89,14 +91,14 @@ const relireInvitationPageRang0: LecteurAuDepart = async (job) => {
   if (job.entityType !== "ApporteurReseau" || !job.entityId) return null;
   const e = await eligibiliteInvitationPage(job.entityId);
   if (!e.ok) return `invitation à créer sa page : plus d'actualité (${e.motif})`;
-  // Interrupteur `equipe.invitation_auto` : relu au départ pour les seules invitations AUTOMATIQUES
-  // (ligne de rang 0 `source = "auto"`). Éteint pendant les 15 minutes : rien ne part. Console et groupe
-  // restent gardés par `equipe.ma_page_v2` à l'enfilage, non touchés ici. Base muette : l'erreur remonte.
-  const ligne = await prisma.teamPageInvitation.findFirst({
-    where: { apporteurId: job.entityId, rang: 0 },
-    select: { source: true },
-  });
-  if (ligne?.source === "auto" && !(await interrupteurEquipeActif(CLES_EQUIPE.invitationAuto))) {
+  // Interrupteur `equipe.invitation_auto` : relu au départ pour la seule invitation AUTOMATIQUE, reconnue à la
+  // clé du job (`-r0-contresignature`, seule clé sans date : `jobIdInvitationPage`). On ne cherche pas une ligne
+  // de rang 0 par apporteur : il peut y en avoir plusieurs (console, groupe) et elle ne dit pas quel job part.
+  // Console et groupe (clés datées) restent gardés par `equipe.ma_page_v2` à l'enfilage. Base muette : l'erreur remonte.
+  if (
+    job.jobId?.endsWith("-r0-contresignature") === true &&
+    !(await interrupteurEquipeActif(CLES_EQUIPE.invitationAuto))
+  ) {
     return "invitation à créer sa page : invitation automatique éteinte (equipe.invitation_auto)";
   }
   return null;
