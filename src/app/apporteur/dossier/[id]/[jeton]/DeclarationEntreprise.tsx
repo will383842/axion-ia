@@ -212,7 +212,7 @@ export function DeclarationEntreprise({
         {erreur ? (
           <p
             role="alert"
-            className="bg-terracotta-soft text-error rounded-xl p-3 text-[16px] font-semibold"
+            className="bg-terracotta-soft text-error rounded-xl p-3 text-[18px] font-semibold"
           >
             {erreur}
           </p>

@@ -135,13 +135,15 @@ export async function declarerEntreprise(
 
   // Doublon de l'apporteur lui-même : il a déjà déclaré CET établissement (contrat 2.6), ou une
   // déclaration couvre toute l'entreprise. Un autre établissement de l'entreprise se déclare.
+  // Pré-contrôle SANS verrou, pour le message rapide : la vérité (doublon et art. 3.4 bis) est dans
+  // `creerPresentation`, sous le verrou par SIREN. Les `terminee` n'y servent qu'au terme.
   const siennes = await prisma.presentationEntreprise.findMany({
     where: {
       apporteurId,
       siren: d.siret.slice(0, 9),
       // Contrat 2.8, art. 3.2 et 3.4 bis : les 30 jours après la fin d'une réservation ne bloquent
       // que les AUTRES ; l'apporteur peut redéclarer, sans délai d'attente.
-      statut: { in: ["reservee", "confirmee"] },
+      statut: { in: ["reservee", "confirmee", "terminee"] },
     },
     select: { id: true, statut: true, protegeeJusquAt: true, recueAt: true },
   });
@@ -150,11 +152,13 @@ export async function declarerEntreprise(
   if (
     siennes.some(
       (p) =>
+        p.statut !== "terminee" &&
         presentationOccupe(
           p,
           maintenant,
           versReservationProvisoire(p.recueAt, reservations.get(p.id)),
-        ) && memePerimetre({ siret: d.siret, entreprise: false, exclus: [] }, etabs.get(p.id)!),
+        ) &&
+        memePerimetre({ siret: d.siret, entreprise: false, exclus: [] }, etabs.get(p.id)!),
     )
   ) {
     return { ok: false, message: MESSAGE_DEJA };
@@ -205,7 +209,12 @@ export async function declarerEntreprise(
       ? { refuserSiFerme: REFUSER_SI_FERME, fenetrePage: fenetreApplicable.fenetre }
       : { refuserSiFerme: REFUSER_SI_FERME },
   );
-  if (!r.ok)
+  if (!r.ok) {
+    // Refus propres à l'apporteur lui-même (jamais un indice sur un autre, art. 3.5) : son message
+    // lui est rendu tel quel. Le refus passe AVANT `consommerSiRedeclaration` : une déclaration
+    // refusée ne consomme aucune place en file.
+    if (r.refus === "doublon") return { ok: false, message: MESSAGE_DEJA };
+    if (r.refus) return { ok: false, message: r.message };
     return {
       ok: false,
       message:
@@ -213,6 +222,7 @@ export async function declarerEntreprise(
           ? r.message
           : MESSAGE_NEUTRE,
     };
+  }
 
   if (lien) {
     // Le lien demande ↔ présentation est ce qui rend la fenêtre lisible par les contrôles ensuite.

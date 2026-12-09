@@ -51,11 +51,15 @@ export function tableAbsente(err: unknown): boolean {
  * (elle est d'avant la règle). Liste vide ou table absente : carte vide. Toute autre erreur
  * remonte.
  */
-export async function lireReservations(ids: readonly string[]): Promise<Map<string, Reservation>> {
+export async function lireReservations(
+  ids: readonly string[],
+  /** Client de la transaction appelante (lecture dans son instantané) ; à défaut, le client global. */
+  db: Pick<typeof prisma, "presentationReservation"> = prisma,
+): Promise<Map<string, Reservation>> {
   const m = new Map<string, Reservation>();
   if (ids.length === 0) return m;
   try {
-    const ls = await prisma.presentationReservation.findMany({
+    const ls = await db.presentationReservation.findMany({
       where: { presentationId: { in: [...ids] } },
       select: {
         presentationId: true,
