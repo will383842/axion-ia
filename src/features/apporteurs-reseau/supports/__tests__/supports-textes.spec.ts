@@ -156,17 +156,24 @@ describe("la mention contractuelle", () => {
 });
 
 describe("le catalogue", () => {
-  it("liste blanche : S02 et S03 validées par Will, toute autre clé refusée", () => {
+  it("liste blanche : S02 et S03 validées par Will ; S08, S09 et S11 en attente de sa validation (404)", () => {
     expect(CATALOGUE_FICHES.map((c) => [c.id, c.cle, c.valideeParWill])).toEqual([
       ["S03", "journee-ia", true],
       ["S02", "services", true],
+      ["S08", "dirigeants", false],
+      ["S09", "sites-web", false],
+      ["S11", "aide-memoire", false],
     ]);
+    for (const cle of ["dirigeants", "sites-web", "aide-memoire"])
+      expect(ficheServie(cle)).toBeNull();
     expect(ficheServie("journee-ia")?.id).toBe("S03");
     for (const cle of ["", "autre", "../carte", "S03", "loi-ia", "constructor", "__proto__"])
       expect(ficheServie(cle)).toBeNull();
   });
   it("chaque entrée du catalogue a ses textes ; une clé inconnue n'en a pas", () => {
-    for (const c of CATALOGUE_FICHES) expect(textesDeLaFiche(c.cle)?.cle).toBe(c.cle);
+    // S11 (aide-mémoire de l'apporteur) a son propre gabarit : `textesDeLaFiche` ne le sert jamais.
+    for (const c of CATALOGUE_FICHES.filter((x) => x.sortieImprimeur))
+      expect(textesDeLaFiche(c.cle)?.cle).toBe(c.cle);
     expect(textesDeLaFiche("loi-ia")).toBeNull();
   });
 });

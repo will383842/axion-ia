@@ -1,6 +1,9 @@
 import type { FicheTextes } from "../types";
+import { ficheAideMemoire } from "./aide-memoire";
+import { ficheDirigeants } from "./dirigeants";
 import { ficheJourneeIa } from "./journee-ia";
 import { ficheServices } from "./services";
+import { ficheSitesWeb } from "./sites-web";
 
 /** « 09/12/2026 », à l'heure de Paris : la date imprimée sous la Journée IA (le tarif est celui du jour). */
 export function dateDeLaFiche(maintenant: Date = new Date()): string {
@@ -16,5 +19,12 @@ export function dateDeLaFiche(maintenant: Date = new Date()): string {
 export function textesDeLaFiche(cle: string, maintenant: Date = new Date()): FicheTextes | null {
   if (cle === "journee-ia") return ficheJourneeIa(dateDeLaFiche(maintenant));
   if (cle === "services") return ficheServices();
+  if (cle === "dirigeants") return ficheDirigeants();
+  if (cle === "sites-web") return ficheSitesWeb();
   return null;
+}
+
+/** S11 : l'aide-mémoire de l'apporteur (bureau seul, aucune donnée de personne). */
+export function textesAideMemoire(maintenant: Date = new Date()) {
+  return ficheAideMemoire(dateDeLaFiche(maintenant));
 }
