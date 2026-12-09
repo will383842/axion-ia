@@ -54,6 +54,7 @@ import {
 import { idsPriseDeContactRebondie } from "./rebonds";
 import {
   contactPosterieurAuTerme,
+  jourParis,
   presentationOccupe,
   termeLePlusTardif,
   termePourNouveauContact,
@@ -382,14 +383,22 @@ export function messageApresTerme(terme: Date): string {
   return `Vous avez déjà présenté cette entreprise jusqu'au ${d}. Pour la présenter à nouveau, indiquez un nouveau contact avec elle, daté après le ${d}.`;
 }
 
+/** « AAAA-MM-JJ » : un jour qui existe au calendrier et qui n'est pas après aujourd'hui (Paris). */
+export function jourValide(jour: string, maintenant: Date): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) return false;
+  const d = new Date(`${jour}T00:00:00Z`);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== jour) return false;
+  return jour <= jourParis(maintenant);
+}
+
 /** L'e-mail ou le téléphone de la personne présentée est celui de l'apporteur lui-même. */
 export function estCoordonneeDeLApporteur(
   s: { personneEmail: string; personneTelephone: string | null },
-  apporteur: { email: string | null; telephone: string | null },
+  apporteur: { emailHash: string | null; telephone: string | null },
 ): boolean {
-  const mail = (v: string | null | undefined) => (v ?? "").trim().toLowerCase();
-  const sien = mail(decryptPii(apporteur.email));
-  if (sien && sien === mail(s.personneEmail)) return true;
+  // Par empreinte (HMAC normalisé, comme l'index de recherche) : pas de déchiffrement de l'e-mail.
+  const miens = hashEmailForLookup(s.personneEmail);
+  if (miens && apporteur.emailHash && miens === apporteur.emailHash) return true;
   const tel = (v: string | null | undefined) => {
     const t = (v ?? "").trim();
     return t ? normaliserTelephone(t) : "";
@@ -451,7 +460,7 @@ async function refusSousVerrou(e: {
     }),
   );
   if (!terme) return null;
-  const jour = e.dateEchange && /^\d{4}-\d{2}-\d{2}$/.test(e.dateEchange) ? e.dateEchange : null;
+  const jour = e.dateEchange && jourValide(e.dateEchange, e.maintenant) ? e.dateEchange : null;
   if (!jour) return { refus: MESSAGE_DATE_NOUVEAU_CONTACT, motif: "date_nouveau_contact" };
   if (!contactPosterieurAuTerme(jour, terme))
     return { refus: messageApresTerme(terme), motif: "apres_terme" };
@@ -487,7 +496,7 @@ export async function creerPresentation(
   const recueAt = maintenant;
   const apporteur = await prisma.apporteurReseau.findUnique({
     where: { id: s.apporteurId },
-    select: { statut: true, signatureApporteur: true },
+    select: { statut: true, signatureApporteur: true, emailHash: true, telephone: true },
   });
   if (!apporteur || apporteur.statut !== "signe") {
     return { ok: false, message: "Choisissez un apporteur dont le contrat est signé." };
@@ -501,11 +510,7 @@ export async function creerPresentation(
   const moi: Etablissement = { siret, entreprise: entiere, exclus: [] };
   // Anti-abus (2026-12) : on ne présente pas l'apporteur lui-même. E-mail (minuscules) ou téléphone
   // (forme normalisée) de la personne identiques à ceux de l'apporteur : refus, avant toute écriture.
-  const sesCoordonnees = await prisma.apporteurReseau.findUnique({
-    where: { id: s.apporteurId },
-    select: { email: true, telephone: true },
-  });
-  if (sesCoordonnees && estCoordonneeDeLApporteur(s, sesCoordonnees)) {
+  if (estCoordonneeDeLApporteur(s, apporteur)) {
     return { ok: false, message: MESSAGE_COORDONNEES_APPORTEUR, refus: "coordonnees_apporteur" };
   }
   // Une seule lecture du registre public par création (plan T2) : nom si champ vide, ville, état.
@@ -527,7 +532,7 @@ export async function creerPresentation(
   if (!denomination)
     return { ok: false, message: "Indiquez le nom de l'entreprise (registre muet)." };
   const dateEchange =
-    s.dateEchange && /^\d{4}-\d{2}-\d{2}$/.test(s.dateEchange)
+    s.dateEchange && jourValide(s.dateEchange, maintenant)
       ? new Date(`${s.dateEchange}T00:00:00Z`)
       : null;
   const regle = regleDe(
@@ -545,7 +550,9 @@ export async function creerPresentation(
       // en charge de la Société ne refuse plus la saisie, la file d'attente la prend.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
       // Contrôles de l'apporteur lui-même, SOUS le verrou : deux envois simultanés de la même
-      // déclaration passent l'un après l'autre, le second voit le premier (course du double envoi).
+      // déclaration sont départagés par la sérialisation (Serializable + verrou) : celui qui lit un état
+      // périmé échoue en P2034 et est REJOUÉ, et voit alors le premier. Ce n'est pas le verrou seul qui
+      // le fait voir.
       const refus = await refusSousVerrou({
         tx,
         apporteurId: s.apporteurId,

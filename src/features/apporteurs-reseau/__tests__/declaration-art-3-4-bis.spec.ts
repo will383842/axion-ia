@@ -7,7 +7,10 @@
 //
 // Mutations qui font rougir (prouvées à la main, cf. la PR) :
 //   · M1 : `dateContact > jourParis(terme)` devient `>=` (le jour du terme passerait) ;
-//   · M2 : retirer l'appel à `refusSousVerrou` (ni art. 3.4 bis, ni doublon sous verrou).
+//   · M2 : retirer l'appel à `refusSousVerrou` (ni art. 3.4 bis, ni doublon sous verrou) ;
+//   · M3 : `terminee` validée rend `null` au lieu de `protegeeJusquAt` ;
+//   · M4 : `jourParis(terme)` remplacé par le jour UTC (cas 22 h 30 UTC) ;
+//   · M5 : `termeLePlusTardif` prend le DERNIER terme de la liste au lieu du plus tardif.
 // Angle mort : la base est simulée ; la course réelle sur Postgres (deux connexions) n'est pas rejouée ici.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -47,7 +50,9 @@ vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: unknown) => v,
   encryptPii: (v: unknown) => v,
 }));
-vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: (v: string) => v }));
+vi.mock("@/lib/security/email-hash", () => ({
+  hashEmailForLookup: (v: string) => v.trim().toLowerCase(),
+}));
 vi.mock("../interrupteur-rendez-vous", () => ({ validationParRendezVousActive: () => true }));
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(),
@@ -114,7 +119,7 @@ vi.mock("@/lib/prisma", () => {
       findUnique: vi.fn(async () => ({
         statut: "signe",
         signatureApporteur: m.signature,
-        email: "apporteur@exemple.fr",
+        emailHash: "apporteur@exemple.fr",
         telephone: "06 11 22 33 44",
       })),
     },
@@ -342,20 +347,58 @@ describe("art. 3.4 bis — confirmée échue", () => {
     );
   });
 
-  it("deux précédentes : c'est le terme le plus tardif qui gouverne", async () => {
-    precedente({ statut: "terminee", recueAt: new Date("2026-03-01T10:00:00Z") }); // terme ~ 29 avril
+  it("deux précédentes : c'est le terme le plus tardif qui gouverne (le plus tardif en PREMIER)", async () => {
     precedente({
       statut: "confirmee",
       recueAt: new Date("2026-02-01T10:00:00Z"),
       protegeeJusquAt: new Date("2026-09-15T10:00:00Z"),
       valideeAt: new Date("2026-02-10T10:00:00Z"),
     });
+    precedente({ statut: "terminee", recueAt: new Date("2026-03-01T10:00:00Z") }); // terme ~ 29 avril
     expect((await creerPresentation(saisie({ dateEchange: "2026-09-15" }), MAINTENANT)).ok).toBe(
       false,
     );
     expect((await creerPresentation(saisie({ dateEchange: "2026-09-16" }), MAINTENANT)).ok).toBe(
       true,
     );
+  });
+
+  it("terme à 00 h 30 le 2 août à Paris (22 h 30 UTC le 1er) : refus le 2, acceptation le 3", async () => {
+    precedente({
+      statut: "confirmee",
+      recueAt: new Date("2026-02-01T10:00:00Z"),
+      protegeeJusquAt: new Date("2026-08-01T22:30:00Z"),
+      valideeAt: new Date("2026-02-10T10:00:00Z"),
+    });
+    expect((await creerPresentation(saisie({ dateEchange: "2026-08-02" }), MAINTENANT)).ok).toBe(
+      false,
+    );
+    expect((await creerPresentation(saisie({ dateEchange: "2026-08-03" }), MAINTENANT)).ok).toBe(
+      true,
+    );
+  });
+
+  it("précédente validée puis passée `terminee` par le balayage : la PROTECTION fait le terme", async () => {
+    precedente({
+      statut: "terminee",
+      recueAt: new Date("2026-02-01T10:00:00Z"),
+      protegeeJusquAt: new Date("2026-08-01T10:00:00Z"),
+      valideeAt: new Date("2026-02-10T10:00:00Z"),
+    });
+    expect((await creerPresentation(saisie({ dateEchange: "2026-08-01" }), MAINTENANT)).ok).toBe(
+      false,
+    );
+    expect((await creerPresentation(saisie({ dateEchange: "2026-08-02" }), MAINTENANT)).ok).toBe(
+      true,
+    );
+  });
+
+  it("date de nouveau contact inexistante ou future : traitée comme absente", async () => {
+    precedente({ statut: "terminee", recueAt: new Date("2026-03-01T10:00:00Z") });
+    for (const d of ["2026-02-30", "2026-11-06"]) {
+      const r = await creerPresentation(saisie({ dateEchange: d }), MAINTENANT);
+      expect(r).toMatchObject({ ok: false, refus: "date_nouveau_contact" });
+    }
   });
 });
 
@@ -380,13 +423,6 @@ describe("art. 3.4 bis — ce qui ne change pas", () => {
     precedente({ statut: "terminee", recueAt: recue, avecLigne: false });
     const r = await creerPresentation(saisie({ dateEchange: "2026-09-01" }), MAINTENANT);
     expect(r.ok).toBe(true);
-  });
-
-  it("précédente terminée MAIS validée (ligne validée) : pas de terme d'art. 3.4 bis ici", async () => {
-    precedente({ statut: "terminee", recueAt: recue, valideeAt: new Date("2026-09-10T10:00:00Z") });
-    expect((await creerPresentation(saisie({ dateEchange: "2026-09-01" }), MAINTENANT)).ok).toBe(
-      true,
-    );
   });
 
   it("précédente encore en cours : doublon, message de la console", async () => {

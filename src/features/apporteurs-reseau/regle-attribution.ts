@@ -198,7 +198,7 @@ export function contactPosterieurAuTerme(dateContact: string, terme: Date): bool
  * Le terme à dépasser pour redéclarer, d'après UNE présentation précédente du même apporteur, ou `null`
  * (aucun terme : la règle ne s'applique pas à elle). Elle ne s'applique qu'à une présentation qui porte
  * une ligne de réservation du contrat 2.8 (`ligne` présente) ; sans ligne (2.6) : `null`.
- *   · `terminee`, ligne non validée → `reserveeJusquAt` ;
+ *   · `terminee`, ligne non validée → `reserveeJusquAt` ; validée → `protegeeJusquAt` ;
  *   · `confirmee` échue (protection dépassée) → `protegeeJusquAt` ;
  *   · `reservee` dont la réservation est échue sans que le balayage soit passé → `reserveeJusquAt`
  *     (même chose que `terminee`, pour qu'un retard de balayage n'ouvre pas de seconde réservation).
@@ -211,7 +211,10 @@ export function termePourNouveauContact(
   maintenant: Date,
 ): Date | null {
   if (!ligne) return null;
-  if (p.statut === "terminee") return ligne.valideeAt ? null : ligne.reserveeJusquAt;
+  // Validée puis passée `terminee` par le balayage quotidien : c'est la PROTECTION qui borne, sinon le
+  // terme ne tiendrait que quelques heures (le balayage passe chaque confirmée échue en `terminee`).
+  if (p.statut === "terminee")
+    return ligne.valideeAt ? (p.protegeeJusquAt ?? null) : ligne.reserveeJusquAt;
   if (p.statut === "reservee")
     return !ligne.valideeAt && ligne.reserveeJusquAt.getTime() < maintenant.getTime()
       ? ligne.reserveeJusquAt
