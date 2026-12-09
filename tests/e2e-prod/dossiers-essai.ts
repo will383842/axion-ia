@@ -5,7 +5,7 @@
 // Une écriture ne vise JAMAIS autre chose que ces liens. Aucun lien de vraie personne ne doit y figurer.
 import { test } from "@playwright/test";
 
-import { ecritureAutorisee, MOTIF_ADRESSE_ESSAI, verifierCible } from "./garde";
+import { ecritureAutorisee, type Env, MOTIF_ADRESSE_ESSAI, verifierCible } from "./garde";
 
 export interface DossierEssai {
   readonly n: number;
@@ -17,7 +17,7 @@ export interface DossierEssai {
 
 const MOTIF_LIEN = /^\/apporteur\/dossier\/[0-9a-f-]{36}\/[A-Za-z0-9_-]{43}$/;
 
-export function dossierEssai(n: number, env: NodeJS.ProcessEnv = process.env): DossierEssai | null {
+export function dossierEssai(n: number, env: Env = process.env): DossierEssai | null {
   const brut = env[`ESSAI_${n}_LIEN`];
   if (!brut) return null;
   const origine = verifierCible(env);
@@ -51,7 +51,7 @@ export function exigerEcriture(): void {
 }
 
 /** Adresse d'essai (jeton <ADRESSE_ESSAI_n> du plan) : refusée si elle ne porte pas « +essai@ ». */
-export function adresseEssai(nom: string, env: NodeJS.ProcessEnv = process.env): string | null {
+export function adresseEssai(nom: string, env: Env = process.env): string | null {
   const v = env[nom]?.trim();
   if (!v) return null;
   if (!MOTIF_ADRESSE_ESSAI.test(v)) {
@@ -61,7 +61,7 @@ export function adresseEssai(nom: string, env: NodeJS.ProcessEnv = process.env):
 }
 
 /** Slugs déclarés publiés / retirés, pour le persona « moteur de recherche ». */
-export function listeSlugs(nom: string, env: NodeJS.ProcessEnv = process.env): string[] {
+export function listeSlugs(nom: string, env: Env = process.env): string[] {
   return (env[nom] ?? "")
     .split(",")
     .map((s) => s.trim())

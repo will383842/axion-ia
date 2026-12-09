@@ -7,7 +7,10 @@
 //   E2E_PROD_ECRITURE=1 ET ne vise que les dossiers d'essai déclarés par variables
 //   ESSAI_<N>_* (voir `dossiers-essai.ts`). Aucune adresse de vraie personne n'est jamais lue ni saisie.
 
-export function verifierCible(env: NodeJS.ProcessEnv = process.env): string {
+/** Variables lues (process.env ou un objet de test). */
+export type Env = Readonly<Record<string, string | undefined>>;
+
+export function verifierCible(env: Env = process.env): string {
   if (env["CI"] === "true" || env["GITHUB_ACTIONS"] === "true") {
     throw new Error("Essais en production refusés dans la CI : à lancer à la main par le pilote.");
   }
@@ -32,7 +35,7 @@ export function verifierCible(env: NodeJS.ProcessEnv = process.env): string {
 }
 
 /** Vrai seulement si le pilote a explicitement autorisé les écritures sur les dossiers d'essai. */
-export function ecritureAutorisee(env: NodeJS.ProcessEnv = process.env): boolean {
+export function ecritureAutorisee(env: Env = process.env): boolean {
   return env["E2E_PROD_ECRITURE"] === "1";
 }
 
