@@ -416,7 +416,7 @@ export default async function SubprocessorsPage({ params }: Props) {
       : "Exhaustive, up-to-date list of subprocessors with access to data handled by Axion-IA (GDPR art. 28).",
     dateModified: SUBPROCESSORS_LAST_UPDATED,
     lastReviewed: SUBPROCESSORS_LAST_UPDATED,
-    reviewedBy: { "@id": `${SITE_URL}/#organization` },
+    reviewedBy: { type: "Organization", name: "Axion-IA", url: SITE_URL },
     mainEntity: { "@id": listId },
     breadcrumb: { "@id": breadcrumbId },
     about: {
