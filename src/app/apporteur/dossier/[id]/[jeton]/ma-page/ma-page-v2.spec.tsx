@@ -219,7 +219,7 @@ describe("textes de « Ma page » v2", () => {
     );
     expect(m).not.toBeNull();
     expect(m![0]).toContain('target="_blank"');
-    expect(m![0]).toContain('rel="noopener"');
+    expect(m![0]).toContain('rel="noopener noreferrer"');
     expect(html.indexOf("Voir un exemple de page")).toBeLessThan(
       html.indexOf("Les groupes de questions"),
     );

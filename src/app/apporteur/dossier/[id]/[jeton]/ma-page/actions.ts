@@ -29,8 +29,13 @@ export async function demanderMaPageAction(fd: FormData): Promise<ResultatPageEq
       if (v) categorie[q.id] = v;
     }
     const fichier = fd.get("photo");
+    // La taille se teste avant la copie en mémoire ; un trop gros fichier est refusé par le serveur (5 Mo).
     const photo =
-      fichier instanceof File && fichier.size > 0 ? Buffer.from(await fichier.arrayBuffer()) : null;
+      fichier instanceof File && fichier.size > 0
+        ? fichier.size > 5 * 1024 * 1024
+          ? Buffer.alloc(5 * 1024 * 1024 + 1)
+          : Buffer.from(await fichier.arrayBuffer())
+        : null;
     const langues = txt(fd, "langues", 200)
       .split(",")
       .map((l) => l.trim())
