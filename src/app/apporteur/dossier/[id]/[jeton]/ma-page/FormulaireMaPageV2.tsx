@@ -15,11 +15,14 @@ import {
   ORDRE_AFFICHAGE_MA_PAGE_V2,
   QUESTIONS_APPORTEUR_V2,
   QUESTIONS_COMMUNES_APPORTEUR_V2,
+  SECTEURS_CHOIX_V2,
+  secteursCoches,
   type GroupeMaPage,
   type Question,
 } from "@/lib/equipe/donnees/questionnaires";
 
 import { enregistrerBrouillonAction, preparerMaPageAction } from "./actions-v2";
+import { BoutonCopier } from "./BoutonCopier";
 import { ChampPhoto } from "./ChampPhoto";
 import { TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
 
@@ -37,30 +40,39 @@ const GROUPES: readonly GroupeMaPage[] = [
 const FACULTATIFS: ReadonlySet<GroupeMaPage> = new Set(["terrain", "pour_finir"]);
 
 const champ =
-  "border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1";
-const etiquette = "text-fg-soft block text-[15px] font-semibold";
-const aideCls = "text-fg-soft mt-1 text-[15px]";
+  "border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[18px] focus:outline-2 focus:outline-offset-1";
+const etiquette = "text-fg-soft block text-[18px] font-semibold";
+const aideCls = "text-fg-soft mt-1 text-[18px]";
 const titre = "font-serif text-[22px] font-medium";
 const LIEN_PASTILLE =
-  "border-border-strong bg-paper text-fg inline-flex min-h-[44px] items-center rounded-full border px-4 text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
+  "border-border-strong bg-paper text-fg inline-flex min-h-[44px] items-center rounded-full border px-4 text-[18px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 
 const TOUTES: ReadonlyMap<string, Question> = new Map(
   [...QUESTIONS_COMMUNES_APPORTEUR_V2, ...QUESTIONS_APPORTEUR_V2].map((q) => [q.id, q]),
 );
 
-function Question({ q, valeur }: { q: Question; valeur: string }) {
-  const note = q.obligatoire ? T.necessaire : T.facultatif;
+function Question({
+  q,
+  valeur,
+  libelle,
+}: {
+  q: Question;
+  valeur: string;
+  libelle?: string | undefined;
+}) {
+  const note = q.obligatoire || q.id === "secteurs_choix" ? T.necessaire : T.facultatif;
+  const titreQ = libelle ?? q.libelle;
   const id = `q-${q.id}`;
   const nom = `q_${q.id}`;
   return (
     <div>
-      {q.id === "presenteeComme" ? (
+      {q.id === "presenteeComme" || q.id === "secteurs_choix" ? (
         <span className={etiquette}>
-          {q.libelle} ({note})
+          {titreQ} ({note})
         </span>
       ) : (
         <label htmlFor={id} className={etiquette}>
-          {q.libelle} ({note})
+          {titreQ} ({note})
         </label>
       )}
       {q.id === "presenteeComme" ? (
@@ -71,7 +83,7 @@ function Question({ q, valeur }: { q: Question; valeur: string }) {
               ["collaborateur", T.collaborateur],
             ] as const
           ).map(([v, l]) => (
-            <label key={v} className="flex min-h-[48px] items-center gap-3 text-[17px]">
+            <label key={v} className="flex min-h-[48px] items-center gap-3 text-[18px]">
               <input
                 type="radio"
                 name={nom}
@@ -80,6 +92,21 @@ function Question({ q, valeur }: { q: Question; valeur: string }) {
                 className="size-6"
               />
               <span>{l}</span>
+            </label>
+          ))}
+        </div>
+      ) : q.id === "secteurs_choix" ? (
+        <div id={id} role="group" aria-label={q.libelle} className="mt-2 grid gap-1 sm:grid-cols-2">
+          {SECTEURS_CHOIX_V2.map((s) => (
+            <label key={s} className="flex min-h-[48px] items-center gap-3 text-[18px]">
+              <input
+                type="checkbox"
+                name={nom}
+                value={s}
+                defaultChecked={secteursCoches(valeur).includes(s)}
+                className="size-6 shrink-0"
+              />
+              <span>{s}</span>
             </label>
           ))}
         </div>
@@ -106,16 +133,16 @@ function Question({ q, valeur }: { q: Question; valeur: string }) {
       {q.aide ? <p className={aideCls}>{q.aide}</p> : null}
       {q.exemple || q.aEviter ? (
         <details className="mt-2">
-          <summary className="min-h-[44px] cursor-pointer text-[16px] font-bold">
+          <summary className="min-h-[44px] cursor-pointer text-[18px] font-bold">
             {T.voirExemple}
           </summary>
           {q.exemple ? (
-            <p className="text-fg-soft mt-1 text-[16px]">
+            <p className="text-fg-soft mt-1 text-[18px]">
               {T.exemple} {q.exemple}
             </p>
           ) : null}
           {q.aEviter ? (
-            <p className="text-fg-soft mt-1 text-[16px]">
+            <p className="text-fg-soft mt-1 text-[18px]">
               {T.aEviter} {q.aEviter}
             </p>
           ) : null}
@@ -123,6 +150,20 @@ function Question({ q, valeur }: { q: Question; valeur: string }) {
       ) : null}
     </div>
   );
+}
+
+/** « Ce que vous connaissez de « X », … » : la phrase suit le N-ième secteur coché. */
+function libelleSecteurPhrase(
+  id: string,
+  choix: string | undefined,
+  autre: string | undefined,
+): string | undefined {
+  const m = /^secteur_([123])_phrase$/.exec(id);
+  if (!m) return undefined;
+  const s = secteursCoches(choix)[Number(m[1]) - 1];
+  if (!s) return undefined;
+  const nom = s === "Autre" ? (autre ?? "").trim() || "Autre secteur" : s;
+  return `Ce que vous connaissez de « ${nom} », en une ou deux phrases`;
 }
 
 export function FormulaireMaPageV2({
@@ -139,7 +180,7 @@ export function FormulaireMaPageV2({
   const reponses = brouillon?.reponses ?? {};
   const questionsDuGroupe = (g: GroupeMaPage): Question[] =>
     ORDRE_AFFICHAGE_MA_PAGE_V2.map((qid) => TOUTES.get(qid)).filter(
-      (q): q is Question => q !== undefined && q.groupe === g,
+      (q): q is Question => q !== undefined && q.groupe === g && !/^secteur_[1-5]_nom$/.test(q.id),
     );
   const avertissement = brouillon?.photoAvertissement ?? null;
 
@@ -153,7 +194,7 @@ export function FormulaireMaPageV2({
           href={lienExemple}
           target="_blank"
           rel="noopener"
-          className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+          className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
         >
           {T.voirPageExemple}
         </a>
@@ -178,30 +219,30 @@ export function FormulaireMaPageV2({
               <h2 id="titre-photo" className={titre}>
                 {infos.titre}
               </h2>
-              <p className="mt-3 text-[16px] font-semibold">{`${T.photoTitre} (${T.necessaire})`}</p>
-              <ul className="text-fg-soft mt-1 list-disc pl-5 text-[16px] leading-snug">
+              <p className="mt-3 text-[18px] font-semibold">{`${T.photoTitre} (${T.necessaire})`}</p>
+              <ul className="text-fg-soft mt-1 list-disc pl-5 text-[18px] leading-snug">
                 {CRITERES_PHOTO.map((c) => (
                   <li key={c.id}>{c.texte}</li>
                 ))}
               </ul>
               <details className="mt-3">
-                <summary className="min-h-[44px] cursor-pointer text-[16px] font-bold">
+                <summary className="min-h-[44px] cursor-pointer text-[18px] font-bold">
                   {T.exemplesPhoto}
                 </summary>
-                <ul className="text-fg-soft mt-1 list-disc pl-5 text-[16px] leading-snug">
+                <ul className="text-fg-soft mt-1 list-disc pl-5 text-[18px] leading-snug">
                   {EXEMPLES_PHOTO.map((e) => (
                     <li key={e}>{e}</li>
                   ))}
                 </ul>
-                <p className="text-fg-soft mt-2 text-[16px]">
+                <p className="text-fg-soft mt-2 text-[18px]">
                   {T.aEviter} {PHOTO_A_EVITER}
                 </p>
               </details>
               {brouillon?.aUnePhoto ? (
-                <p className="bg-sage-soft mt-4 rounded-xl p-3 text-[16px]">{T.photoEnregistree}</p>
+                <p className="bg-sage-soft mt-4 rounded-xl p-3 text-[18px]">{T.photoEnregistree}</p>
               ) : null}
               {avertissement ? (
-                <p className="bg-sand mt-3 rounded-xl p-3 text-[16px]">
+                <p className="bg-sand mt-3 rounded-xl p-3 text-[18px]">
                   {avertissement === "floue"
                     ? T.avertissementFloue
                     : avertissement === "petite"
@@ -209,6 +250,21 @@ export function FormulaireMaPageV2({
                       : `${T.avertissementFloue} ${T.avertissementPetite}`}
                 </p>
               ) : null}
+              <div className="bg-paper border-border mt-5 rounded-2xl border p-4">
+                <h3 className="text-[19px] font-bold">{T.photoOptimiserTitre}</h3>
+                <p className="mt-1 text-[18px] leading-relaxed">{T.photoOptimiserTexte}</p>
+                <p
+                  className="bg-sand mt-3 rounded-xl p-3 text-[18px] leading-relaxed"
+                  data-testid="prompt-photo"
+                >
+                  {T.photoOptimiserPrompt}
+                </p>
+                <BoutonCopier
+                  texte={T.photoOptimiserPrompt}
+                  libelle={T.photoOptimiserCopier}
+                  copie={T.photoOptimiserCopie}
+                />
+              </div>
               <ChampPhoto
                 choisir={T.photoChoisir}
                 changer={T.photoChanger}
@@ -224,10 +280,18 @@ export function FormulaireMaPageV2({
           <div className="mt-3 grid gap-5">
             {qs.map((q) => (
               <div key={q.id} className="grid gap-5">
-                <Question q={q} valeur={reponses[q.id] ?? ""} />
+                <Question
+                  q={q}
+                  valeur={reponses[q.id] ?? ""}
+                  libelle={libelleSecteurPhrase(
+                    q.id,
+                    reponses["secteurs_choix"],
+                    reponses["secteur_autre"],
+                  )}
+                />
                 {q.id === "lieu" ? (
                   <div>
-                    <label className="flex min-h-[48px] items-start gap-3 text-[16px]">
+                    <label className="flex min-h-[48px] items-start gap-3 text-[18px]">
                       <input
                         type="checkbox"
                         name="afficherVille"
@@ -276,15 +340,15 @@ export function FormulaireMaPageV2({
           Votre accord
         </h2>
         <div className="bg-paper border-border mt-3 rounded-2xl border p-4">
-          <p className="text-[17px] font-bold">{ACCORD_PAGE_V2.titre}</p>
+          <p className="text-[18px] font-bold">{ACCORD_PAGE_V2.titre}</p>
           {ACCORD_PAGE_V2.paragraphes.map((p) => (
             <div key={p.titre} className="mt-3">
-              <p className="text-[16px] font-semibold">{p.titre}</p>
-              <p className="text-fg-soft mt-1 text-[16px] leading-relaxed">{p.texte}</p>
+              <p className="text-[18px] font-semibold">{p.titre}</p>
+              <p className="text-fg-soft mt-1 text-[18px] leading-relaxed">{p.texte}</p>
             </div>
           ))}
         </div>
-        <label className="mt-4 flex min-h-[48px] items-start gap-3 text-[17px] font-semibold">
+        <label className="mt-4 flex min-h-[48px] items-start gap-3 text-[18px] font-semibold">
           <input type="checkbox" name="accord" value="oui" className="mt-1 size-6 shrink-0" />
           <span>{ACCORD_PAGE_V2.caseLibelle}</span>
         </label>
@@ -296,7 +360,7 @@ export function FormulaireMaPageV2({
           type="submit"
           formAction={enregistrerBrouillonAction}
           formNoValidate
-          className="border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 px-6 text-[17px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid"
+          className="border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 px-6 text-[18px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid"
         >
           {T.boutonBrouillon}
         </button>

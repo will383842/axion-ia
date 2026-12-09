@@ -49,6 +49,7 @@ export const COLONNES_CHIFFREES: readonly ColonneChiffree[] = [
     }),
   ),
   { modele: "apporteurMessageRecu", cle: "id", champ: "excerpt", format: "v1" },
+  { modele: "apporteurAppel", cle: "id", champ: "notes", format: "v1" },
   // Lot 39 : adresse de l'apporteur qui demande sa page « Équipe » (écrite par features/apporteurs-reseau/page-equipe.ts).
   { modele: "teamMember", cle: "id", champ: "contactEmailEnc", format: "v1", majAt: "updatedAt" },
   { modele: "pieceApporteurContenu", cle: "pieceId", champ: "octets", format: "octets" },

@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
   revalider: vi.fn(),
   actif: vi.fn(),
   ping: vi.fn(),
+  signaler: vi.fn(),
   ordre: [] as string[],
   examenAllume: false,
 }));
@@ -36,7 +37,7 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
     cle === "equipe.examen_pages" ? Promise.resolve(m.examenAllume) : m.actif(cle),
   lireAutorisesForcage: async () => [],
 }));
-vi.mock("@/lib/indexnow", () => ({ pingIndexNow: m.ping }));
+vi.mock("@/lib/indexnow", () => ({ pingIndexNow: m.ping, signalerAuxMoteurs: m.signaler }));
 vi.mock("@/lib/site-url", () => ({ SITE_URL: "https://axion-ia.com" }));
 
 import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
@@ -90,6 +91,13 @@ beforeEach(() => {
   });
   m.ping.mockImplementation(() => {
     m.ordre.push("ping");
+  });
+  m.signaler.mockImplementation(async () => {
+    m.ordre.push("ping");
+    return {
+      indexnow: { accepted: "https://api.indexnow.org", attempts: [], echecs: [] },
+      bing: null,
+    };
   });
 });
 
@@ -219,14 +227,29 @@ describe("publierFicheEquipe", () => {
     const signal = m.ev.create.mock.calls.find(
       (c) => c[0].data.action === "mise_en_ligne_signalee",
     )!;
-    expect(signal[0].data.details).toEqual({ urlsPurgees: 2, edge: true, moteurs: true });
+    expect(signal[0].data.details).toEqual({
+      urlsPurgees: 2,
+      edge: true,
+      moteurs: true,
+      indexnow: "accepte",
+      bing: "non_tente",
+    });
+    // Le plan des images des collaborateurs fait partie des URL signalées.
+    expect(m.signaler.mock.calls[0]![2]).toContain(
+      "https://axion-ia.com/sitemaps/images-equipe.xml",
+    );
   });
 
   it("interrupteur éteint : pingIndexNow jamais appelé", async () => {
     m.tm.findUnique.mockResolvedValue(fiche());
     const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
     expect(m.ping).not.toHaveBeenCalled();
+    expect(m.signaler).not.toHaveBeenCalled();
     expect(r).toMatchObject({ ok: true, moteursPrevenus: false });
+    const signal = m.ev.create.mock.calls.find(
+      (c) => c[0].data.action === "mise_en_ligne_signalee",
+    )!;
+    expect(signal[0].data.details).toMatchObject({ indexnow: "non_tente", bing: "non_tente" });
   });
 });
 
@@ -238,6 +261,7 @@ describe("signalerFicheAuxMoteurs", () => {
       [
         "https://axion-ia.com/fr/equipe/camille-lyon",
         "https://axion-ia.com/fr/equipe",
+        "https://axion-ia.com/sitemaps/images-equipe.xml",
         "https://axion-ia.com/fr/equipe/region/aura",
       ],
       "equipe",
