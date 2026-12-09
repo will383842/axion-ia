@@ -26,6 +26,15 @@ const texte = (x: string) =>
     .replace(/\s+/g, " ");
 
 describe("Mes supports : trois familles", () => {
+  it("la recherche garde le choix « accord » de la carte dans un champ caché", () => {
+    const avec = renderToStaticMarkup(
+      <VueMesSupports ctx={apporteur} q="" carte={<p>CARTE</p>} accord="f" />,
+    );
+    expect(avec).toMatch(/<input[^>]*type="hidden"[^>]*name="accord"[^>]*value="f"/);
+    const sans = renderToStaticMarkup(<VueMesSupports ctx={apporteur} q="" carte={null} />);
+    expect(sans).not.toContain('name="accord"');
+  });
+
   it("les fiches validées du catalogue, avec Quand / Pour qui / format et un seul bouton", () => {
     const html = renderToStaticMarkup(<VueMesSupports ctx={apporteur} q="" carte={<p>CARTE</p>} />);
     const t = texte(html);

@@ -88,7 +88,15 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
             accord: contexteCarte.accordPage === "n" ? choisi : contexteCarte.accordPage,
           })
         : null;
-    return cadre(MES_SUPPORTS.titre, <VueMesSupports ctx={ctx} q={q.slice(0, 80)} carte={carte} />);
+    return cadre(
+      MES_SUPPORTS.titre,
+      <VueMesSupports
+        ctx={ctx}
+        q={q.slice(0, 80)}
+        carte={carte}
+        accord={code && contexteCarte?.accordPage === "n" ? choisi : null}
+      />,
+    );
   }
   if (!code) {
     return cadre(

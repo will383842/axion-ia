@@ -22,7 +22,7 @@ const CARTE = "bg-paper border-border flex min-w-0 flex-col rounded-2xl border p
 
 function Pastille(): React.JSX.Element {
   return (
-    <span className="bg-mocha text-mocha-fg mb-2 inline-block self-start rounded-full px-3 py-1 text-[14px] font-bold">
+    <span className="bg-mocha text-mocha-fg mb-2 inline-block self-start rounded-full px-3 py-1 text-[16px] font-bold">
       {T.pourVousSeul}
     </span>
   );
@@ -61,7 +61,7 @@ function Carte({
           <span className="font-bold">{T.pourQui}</span> {pourQui}
         </p>
       ) : null}
-      <p className="text-fg-soft mt-1 text-[16px]">{format}</p>
+      <p className="text-fg-soft mt-1 text-[18px]">{format}</p>
       <div className="mt-auto">
         {lien ? (
           <a
@@ -106,9 +106,16 @@ export interface PropsVueMesSupports {
   readonly q: string;
   /** La carte de visite (aperçu et téléchargements), déjà rendue ; `null` : interrupteur éteint. */
   readonly carte: React.ReactNode | null;
+  /** Le choix « accord » de la carte (`?accord=`) : repris par la recherche, qui sinon le perdrait. */
+  readonly accord?: "m" | "f" | null;
 }
 
-export function VueMesSupports({ ctx, q, carte }: PropsVueMesSupports): React.JSX.Element {
+export function VueMesSupports({
+  ctx,
+  q,
+  carte,
+  accord = null,
+}: PropsVueMesSupports): React.JSX.Element {
   const recherche = q.trim();
   const toutes = fichesAffichables();
   const trouvees = fichesCorrespondantes(toutes, recherche);
@@ -142,6 +149,7 @@ export function VueMesSupports({ ctx, q, carte }: PropsVueMesSupports): React.JS
 
       {estConsole(ctx) ? null : (
         <form method="get" className="mt-4 flex gap-2" role="search">
+          {accord ? <input type="hidden" name="accord" value={accord} /> : null}
           <label htmlFor="q-supports" className="sr-only">
             {T.rechercheLibelle}
           </label>
@@ -230,7 +238,7 @@ export function VueMesSupports({ ctx, q, carte }: PropsVueMesSupports): React.JS
             <details className="bg-paper border-border mt-4 rounded-2xl border p-5">
               <summary className="min-h-[48px] cursor-pointer text-[20px] font-bold">
                 {T.carteResume}
-                <span className="text-fg-soft block text-[16px] font-normal">{T.carteAide}</span>
+                <span className="text-fg-soft block text-[18px] font-normal">{T.carteAide}</span>
               </summary>
               <div className="mt-2">{carte}</div>
             </details>

@@ -146,7 +146,9 @@ function LienAside({
   const libelle = libelleMenu(onglet, false);
   if (href === null) {
     return (
-      <span className="text-mocha-fg-muted flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold opacity-60">
+      <span
+        className={`text-mocha-fg-muted flex min-h-[48px] items-center gap-3 rounded-xl px-3 ${menuSimplifie() ? "text-[18px]" : "text-[16px]"} font-semibold opacity-60`}
+      >
         {icone(ICONES[onglet], "h-6 w-6")}
         <span>{libelle}</span>
       </span>
@@ -156,7 +158,7 @@ function LienAside({
     <a
       href={href}
       aria-current={actif ? "page" : undefined}
-      className={`flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold ${
+      className={`flex min-h-[48px] items-center gap-3 rounded-xl px-3 ${menuSimplifie() ? "text-[18px]" : "text-[16px]"} font-semibold ${
         actif ? "bg-terracotta text-white" : "text-mocha-fg-muted hover:bg-white/10"
       }`}
     >
@@ -231,7 +233,7 @@ function FormDeconnexion({
       <input type="hidden" name="jeton" value={jeton} />
       <button
         type="submit"
-        className="text-mocha-fg-muted flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-[15px] font-semibold hover:bg-white/10"
+        className={`text-mocha-fg-muted flex min-h-[44px] items-center gap-2 rounded-xl px-3 ${menuSimplifie() ? "text-[18px]" : "text-[15px]"} font-semibold hover:bg-white/10`}
       >
         {icone(QUITTER, "h-5 w-5")}
         <span>{court ? TEXTES_ESPACE.quitterCourt : TEXTES_ESPACE.quitter}</span>
@@ -321,7 +323,9 @@ export function EspaceCadre(p: {
             >
               {initiale}
             </span>
-            <span className="text-[15px] font-semibold">{prenom}</span>
+            <span className={`${simplifie ? "text-[18px]" : "text-[15px]"} font-semibold`}>
+              {prenom}
+            </span>
           </div>
           {enConsole ? null : <FormDeconnexion id={id} jeton={jeton} />}
         </div>
@@ -341,7 +345,7 @@ export function EspaceCadre(p: {
             <a
               href={lien("documents") ?? undefined}
               aria-current={entree === "documents" ? "page" : undefined}
-              className="flex min-h-[44px] items-center px-2 text-[15px] font-semibold underline-offset-4 aria-[current=page]:underline"
+              className="flex min-h-[44px] items-center px-2 text-[18px] font-semibold underline-offset-4 aria-[current=page]:underline"
             >
               {MENU_COURT.documents}
             </a>
@@ -396,7 +400,7 @@ export function EspaceCadre(p: {
               o.href === null ? (
                 <span
                   key={o.cle}
-                  className="border-border text-fg-soft inline-flex min-h-[48px] items-center rounded-full border px-4 text-[17px] font-semibold"
+                  className="border-border text-fg-soft inline-flex min-h-[48px] items-center rounded-full border px-4 text-[18px] font-semibold"
                 >
                   {o.libelle}
                 </span>
@@ -405,7 +409,7 @@ export function EspaceCadre(p: {
                   key={o.cle}
                   href={o.href}
                   aria-current={o.cle === actif ? "page" : undefined}
-                  className="border-border text-fg aria-[current=page]:bg-terracotta inline-flex min-h-[48px] items-center rounded-full border px-4 text-[17px] font-semibold aria-[current=page]:border-transparent aria-[current=page]:text-white"
+                  className="border-border text-fg aria-[current=page]:bg-terracotta inline-flex min-h-[48px] items-center rounded-full border px-4 text-[18px] font-semibold aria-[current=page]:border-transparent aria-[current=page]:text-white"
                 >
                   {o.libelle}
                 </a>
