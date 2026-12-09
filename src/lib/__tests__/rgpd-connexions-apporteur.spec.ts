@@ -35,7 +35,7 @@ vi.mock("@/lib/prisma", () => ({
     challengePrime: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     challengeAnnonce: { findMany: async () => [] },
     apporteurMessageRecu: { findMany: async () => [], deleteMany: async () => ({ count: 0 }) },
-    apporteurAppel: { findMany: async () => [], deleteMany: async () => ({ count: 0 }) },
+    apporteurAppel: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     declarationEnAttente: { updateMany: async () => ({ count: 0 }) },
     apporteurReseau: { findUnique: async () => apporteur, update: async () => ({}) },
     presentationEntreprise: { updateMany: async () => ({ count: 0 }), findMany: async () => [] },

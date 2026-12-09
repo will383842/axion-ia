@@ -3561,10 +3561,14 @@ export async function eraseReseauApporteurForEmail(
   await prisma.apporteurMessageRecu.deleteMany({
     where: { OR: [{ apporteurId: a.id }, { fromEmailHash: empreinte }] },
   });
-  // Appels de relance « À appeler » : notes de l'équipe sur la personne, supprimées avec elle. Table
-  // pas encore migrée (fenêtre app/worker) : rien à effacer.
+  // Appels de relance « À appeler » : « on ne purge pas les personnes ». Les notes (texte libre) et le nom
+  // de l'auteur sont neutralisés ; la ligne (date, décision, joint ou non) reste, sans donnée personnelle.
+  // Table pas encore migrée (fenêtre app/worker) : rien à neutraliser.
   try {
-    await prisma.apporteurAppel.deleteMany({ where: { apporteurId: a.id } });
+    await prisma.apporteurAppel.updateMany({
+      where: { apporteurId: a.id },
+      data: { notes: null, parNom: null },
+    });
   } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
