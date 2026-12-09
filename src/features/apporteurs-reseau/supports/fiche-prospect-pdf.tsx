@@ -8,7 +8,6 @@
 // « bureau » = A4 exact, 210 × 297 mm, sans fond perdu. Palette « impression » (oranges plus mats) : ce PDF
 // seulement. Limite connue : react-pdf sort du RVB ; la conversion en CMJN est faite par l'imprimeur.
 
-import { createContext, useContext } from "react";
 import {
   ClipPath,
   Circle,
@@ -62,9 +61,8 @@ export const TAILLE_FICHE_IMPRIMEUR: [number, number] = [
   (PAGE_A4_MM.imprimeur[0] * 72) / 25.4,
   (PAGE_A4_MM.imprimeur[1] * 72) / 25.4,
 ];
-/** Le fond perdu de la sortie en cours (0 pour « bureau ») : lu par chaque bloc qui va jusqu'au bord. */
-const FondPerdu = createContext(0);
-const useFp = (): number => useContext(FondPerdu);
+// Le fond perdu de la sortie en cours (0 pour « bureau ») est passé en PROP `fp` à chaque bloc qui va jusqu'au
+// bord : pas de contexte React, ce module serveur n'est pas un composant client.
 const MARGE = 14; // mm, depuis le bord FINI (donc ≥ 8 mm du bord de la page dans les deux sorties)
 /** Palette d'impression de l'identité : le code du PDF, jamais celui de l'écran. */
 const C = Object.fromEntries(
@@ -183,8 +181,7 @@ function CodeQr({ url }: { url: string }) {
   );
 }
 
-function Hero({ m, t }: { m: ModeleFiche; t: Theme }) {
-  const fp = useFp();
+function Hero({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
   const W = mm(L + 2 * fp);
   const HH = mm(t.hauteurHero + fp);
   const { hero } = m.textes;
@@ -325,8 +322,7 @@ function Hero({ m, t }: { m: ModeleFiche; t: Theme }) {
   );
 }
 
-function Arche({ texte, hauteurHero }: { texte: string; hauteurHero: number }) {
-  const fp = useFp();
+function Arche({ texte, hauteurHero, fp }: { texte: string; hauteurHero: number; fp: number }) {
   const w = mm(40);
   const h = mm(54);
   const r = w / 2;
@@ -374,8 +370,7 @@ function Arche({ texte, hauteurHero }: { texte: string; hauteurHero: number }) {
 }
 
 /** Fond d'une bande pleine largeur (fond perdu compris) : safran, haut et bas en biais, disque braise. */
-function FondBande({ hauteur }: { hauteur: number }) {
-  const fp = useFp();
+function FondBande({ hauteur, fp }: { hauteur: number; fp: number }) {
   const W = mm(L + 2 * fp);
   const HH = mm(hauteur);
   const b = mm(3);
@@ -437,13 +432,12 @@ function Etiquette({ c, sombre }: { c: CarteFiche; sombre: boolean }) {
   );
 }
 
-function Etapes({ m }: { m: ModeleFiche }) {
-  const fp = useFp();
+function Etapes({ m, fp }: { m: ModeleFiche; fp: number }) {
   const fonds = [m.couleurs.carteDouce, C.mocha, C.miel];
   const hauteur = 62;
   return (
     <View style={{ height: mm(hauteur), width: mm(L + 2 * fp) }}>
-      <FondBande hauteur={hauteur} />
+      <FondBande hauteur={hauteur} fp={fp} />
       <View
         style={{
           flexDirection: "row",
@@ -505,15 +499,14 @@ function Etapes({ m }: { m: ModeleFiche }) {
   );
 }
 
-function Tuiles({ m }: { m: ModeleFiche }) {
-  const fp = useFp();
+function Tuiles({ m, fp }: { m: ModeleFiche; fp: number }) {
   const douce = m.cle === "neutre" ? C.papier : m.couleurs.carteDouce;
   const fonds = [douce, C.mocha, C.miel, douce];
   const carte = 30;
   const hauteur = 2 * carte + 4 + 12;
   return (
     <View style={{ height: mm(hauteur), width: mm(L + 2 * fp) }}>
-      <FondBande hauteur={hauteur} />
+      <FondBande hauteur={hauteur} fp={fp} />
       <View
         style={{
           flexDirection: "row",
@@ -635,8 +628,7 @@ function FondArrondi({
 
 const LARGEUR_BLOC = L - 2 * MARGE;
 
-function Vedette({ b }: { b: Extract<BlocFiche, { type: "vedette" }> }) {
-  const fp = useFp();
+function Vedette({ b, fp }: { b: Extract<BlocFiche, { type: "vedette" }>; fp: number }) {
   const hauteur = b.garantie ? 52 : 30;
   return (
     <View
@@ -734,8 +726,15 @@ function Vedette({ b }: { b: Extract<BlocFiche, { type: "vedette" }> }) {
   );
 }
 
-function Garantie({ b, m }: { b: Extract<BlocFiche, { type: "garantie" }>; m: ModeleFiche }) {
-  const fp = useFp();
+function Garantie({
+  b,
+  m,
+  fp,
+}: {
+  b: Extract<BlocFiche, { type: "garantie" }>;
+  m: ModeleFiche;
+  fp: number;
+}) {
   return (
     <View
       style={{
@@ -792,13 +791,14 @@ function MiseEnAvant({
   b,
   t,
   suite,
+  fp,
 }: {
+  fp: number;
   b: Extract<BlocFiche, { type: "mise-en-avant" }>;
   t: Theme;
   /** Phrase ajoutée au texte (le QR de l'appel à l'action). */
   suite?: string;
 }) {
-  const fp = useFp();
   const hauteur = 26;
   const e = t.miseEnAvant;
   return (
@@ -861,10 +861,10 @@ function MiseEnAvant({
   );
 }
 
-function Bloc({ b, m, t }: { b: BlocFiche; m: ModeleFiche; t: Theme }) {
-  if (b.type === "vedette") return <Vedette b={b} />;
-  if (b.type === "garantie") return <Garantie b={b} m={m} />;
-  return <MiseEnAvant b={b} t={t} />;
+function Bloc({ b, m, t, fp }: { b: BlocFiche; m: ModeleFiche; t: Theme; fp: number }) {
+  if (b.type === "vedette") return <Vedette b={b} fp={fp} />;
+  if (b.type === "garantie") return <Garantie b={b} m={m} fp={fp} />;
+  return <MiseEnAvant b={b} t={t} fp={fp} />;
 }
 
 const ICONES = {
@@ -897,8 +897,7 @@ const HAUTEUR_CONTACT = 47; // mm
 /** Hauteur du pied, bord FINI (le fond perdu s'y ajoute) : deux lignes de 9 pt, ≥ 5 mm sous la dernière. */
 const HAUTEUR_PIED = 16; // mm
 
-function Contact({ m, t }: { m: ModeleFiche; t: Theme }) {
-  const fp = useFp();
+function Contact({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
   // Sur le fond brique de S02, le titre reste blanc (contraste) ; sur mocha, il prend la couleur de la personne.
   const contactTitre = t.carteStyle === "tuiles" ? C.papier : m.couleurs.contactTitre;
   const W = mm(L + 2 * fp);
@@ -1031,8 +1030,7 @@ function Contact({ m, t }: { m: ModeleFiche; t: Theme }) {
 }
 
 /** Le pied : le statut dit une fois (charte B20), qui fait quoi, la raison sociale. 9 pt gras sur fond foncé. */
-function Pied({ t }: { t: Theme }) {
-  const fp = useFp();
+function Pied({ t, fp }: { t: Theme; fp: number }) {
   const style = { fontFamily: F.sans, fontWeight: GRAS, fontSize: 9, color: C.papier } as const;
   return (
     <View
@@ -1050,10 +1048,9 @@ function Pied({ t }: { t: Theme }) {
   );
 }
 
-function Fiche({ m }: { m: ModeleFiche }) {
-  const fp = useFp();
+function Fiche({ m, fp }: { m: ModeleFiche; fp: number }) {
   const t = theme(m);
-  const bande = t.carteStyle === "etapes" ? <Etapes m={m} /> : <Tuiles m={m} />;
+  const bande = t.carteStyle === "etapes" ? <Etapes m={m} fp={fp} /> : <Tuiles m={m} fp={fp} />;
   const ligne = {
     fontFamily: F.sans,
     fontWeight: GRAS,
@@ -1068,20 +1065,20 @@ function Fiche({ m }: { m: ModeleFiche }) {
         backgroundColor: C.ivoire,
       }}
     >
-      <Hero m={m} t={t} />
+      <Hero m={m} t={t} fp={fp} />
       {m.textes.avant.length > 0 ? (
         <View style={{ paddingVertical: mm(3) }}>
           {m.textes.avant.map((b, i) => (
-            <Bloc key={`a${i}`} b={b} m={m} t={t} />
+            <Bloc key={`a${i}`} b={b} m={m} t={t} fp={fp} />
           ))}
         </View>
       ) : null}
       {bande}
       <View style={{ flex: 1, justifyContent: "space-evenly" }}>
         {m.textes.apres.map((b, i) => (
-          <Bloc key={`p${i}`} b={b} m={m} t={t} />
+          <Bloc key={`p${i}`} b={b} m={m} t={t} fp={fp} />
         ))}
-        <MiseEnAvant b={m.textes.appel} t={t} suite={m.phraseQr} />
+        <MiseEnAvant b={m.textes.appel} t={t} suite={m.phraseQr} fp={fp} />
         {m.textes.bonus ? (
           <Text
             style={{
@@ -1108,9 +1105,9 @@ function Fiche({ m }: { m: ModeleFiche }) {
           </View>
         ) : null}
       </View>
-      <Contact m={m} t={t} />
-      <Pied t={t} />
-      <Arche texte={m.textes.hero.arche} hauteurHero={t.hauteurHero} />
+      <Contact m={m} t={t} fp={fp} />
+      <Pied t={t} fp={fp} />
+      <Arche texte={m.textes.hero.arche} hauteurHero={t.hauteurHero} fp={fp} />
     </View>
   );
 }
@@ -1145,9 +1142,7 @@ export function DocumentFiche({
   return (
     <Document title={modele.textes.titreDocument} author="Axion-IA.com" creator="Axion-IA.com">
       <Page size={taillePage(sortie)} style={{ padding: 0 }} wrap={false}>
-        <FondPerdu.Provider value={sortie === "imprimeur" ? FP : 0}>
-          <Fiche m={modeleImprime(modele)} />
-        </FondPerdu.Provider>
+        <Fiche m={modeleImprime(modele)} fp={sortie === "imprimeur" ? FP : 0} />
       </Page>
     </Document>
   );
