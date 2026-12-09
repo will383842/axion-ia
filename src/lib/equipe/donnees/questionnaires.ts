@@ -363,16 +363,93 @@ function etapeV2(n: 1 | 2 | 3 | 4): Question[] {
   ];
 }
 
+/**
+ * Les 36 secteurs proposés (cases à cocher, de 2 à 5). Le libellé est la valeur enregistrée : lisible tel quel
+ * par les lecteurs en aval. Le dernier, « Autre », s'accompagne d'une précision libre (`secteur_autre`).
+ */
+export const SECTEURS_CHOIX_V2: readonly string[] = [
+  "Bâtiment et travaux publics",
+  "Artisanat du bâtiment (plomberie, électricité, menuiserie)",
+  "Immobilier et agences",
+  "Architecture et bureaux d'études",
+  "Industrie et fabrication",
+  "Agroalimentaire",
+  "Agriculture, viticulture et pêche",
+  "Commerce de détail",
+  "Commerce de gros et négoce",
+  "E-commerce et vente à distance",
+  "Hôtellerie",
+  "Restauration et métiers de bouche",
+  "Tourisme et loisirs",
+  "Transport et logistique",
+  "Automobile et garages",
+  "Énergie et environnement",
+  "Santé : cabinets médicaux et paramédicaux",
+  "Pharmacie et optique",
+  "Services à la personne et aide à domicile",
+  "Établissements médico-sociaux",
+  "Droit : avocats, notaires, huissiers",
+  "Comptabilité, expertise comptable et finance",
+  "Assurance et banque",
+  "Conseil et services aux entreprises",
+  "Ressources humaines et recrutement",
+  "Marketing, communication et publicité",
+  "Informatique et numérique",
+  "Formation et enseignement",
+  "Associations et économie sociale",
+  "Collectivités locales et administrations",
+  "Sport et bien-être",
+  "Beauté et coiffure",
+  "Culture, médias et édition",
+  "Artisanat d'art et métiers d'art",
+  "Nettoyage, sécurité et services généraux",
+  "Autre",
+];
+export const SECTEURS_MIN_V2 = 2;
+export const SECTEURS_MAX_V2 = 5;
+const SEPARATEUR_SECTEURS = " ; ";
+
+/** Les secteurs cochés (valeur enregistrée de `secteurs_choix`), dans l'ordre de la liste, sans doublon. */
+export function secteursCoches(valeur: string | undefined): string[] {
+  const voulus = new Set((valeur ?? "").split(SEPARATEUR_SECTEURS).map((v) => v.trim()));
+  return SECTEURS_CHOIX_V2.filter((s) => voulus.has(s));
+}
+
+/** Valeur enregistrée pour les cases cochées (les libellés inconnus sont écartés). */
+export function joindreSecteurs(coches: readonly string[]): string {
+  return secteursCoches(coches.join(SEPARATEUR_SECTEURS)).join(SEPARATEUR_SECTEURS);
+}
+
+/** Nom affiché d'un secteur coché : « Autre » prend la précision de la personne. */
+function nomDuSecteur(secteur: string, autre: string | undefined): string {
+  return secteur === "Autre" ? (autre ?? "").trim() : secteur;
+}
+
+/**
+ * Remplit `secteur_1..5_nom` depuis les cases cochées (tous, dans l'ordre de la liste) : tout ce
+ * qui lit déjà `secteur_N_nom` continue de fonctionner. Sans case cochée, les anciennes réponses libres sont
+ * gardées telles quelles.
+ */
+export function deriverSecteurs(reponses: Record<string, string>): Record<string, string> {
+  const coches = secteursCoches(reponses["secteurs_choix"]);
+  if (coches.length === 0) return reponses;
+  const sortie = { ...reponses };
+  // « Autre » décoché : la précision n'a plus lieu d'être.
+  if (!coches.includes("Autre")) delete sortie["secteur_autre"];
+  for (let n = 1; n <= 5; n += 1) {
+    const s = coches[n - 1];
+    const nom = s ? nomDuSecteur(s, sortie["secteur_autre"]) : "";
+    if (nom) sortie[`secteur_${n}_nom`] = nom;
+    else delete sortie[`secteur_${n}_nom`];
+  }
+  return sortie;
+}
+
 function secteurV2(n: 1 | 2 | 3): Question[] {
   const requis = n === 1;
   return [
-    qv2(
-      `secteur_${n}_nom`,
-      "secteurs",
-      "Secteur",
-      { exemple: "Artisans du bâtiment", aEviter: "Tous secteurs" },
-      { max: 60, obligatoire: requis, section: "secteurs" },
-    ),
+    // Le nom n'est plus saisi : il vient des cases cochées (`deriverSecteurs`). Ancien champ libre gardé pour les brouillons.
+    qv2(`secteur_${n}_nom`, "secteurs", "Secteur", {}, { max: 60, section: "secteurs" }),
     qv2(
       `secteur_${n}_phrase`,
       "secteurs",
@@ -400,7 +477,10 @@ export const GROUPES_MA_PAGE_V2: Record<GroupeMaPage, { titre: string; aide?: st
     titre: "Votre parcours, en une à quatre étapes datées",
     aide: "Vos métiers ou expériences d'avant, du plus ancien au plus récent. Une étape suffit pour publier.",
   },
-  secteurs: { titre: "Les secteurs que vous connaissez le mieux (un à trois)" },
+  secteurs: {
+    titre: "Les secteurs que vous connaissez le mieux (de 2 à 5)",
+    aide: "Cochez de 2 à 5 secteurs. Puis dites en une ou deux phrases ce que vous connaissez des trois premiers de la liste, dans l'ordre de la liste (au moins le premier). Tous les secteurs cochés apparaissent sur votre page.",
+  },
   ia: { titre: "L'IA et Axion-IA.com" },
   region: { titre: "Votre région" },
   terrain: { titre: "Ce que vous entendez sur le terrain (facultatif)" },
@@ -425,7 +505,7 @@ export const QUESTIONS_COMMUNES_APPORTEUR_V2: readonly Question[] = [
   qv2(
     "presenteeComme",
     "vous",
-    "Sur votre page, vous êtes présenté(e) comme :",
+    "Êtes-vous une femme ou un homme ?",
     {
       aide: "Ce choix sert à accorder les phrases de votre page et à choisir ses couleurs.",
     },
@@ -482,9 +562,25 @@ export const QUESTIONS_APPORTEUR_V2: readonly Question[] = [
   ...etapeV2(2),
   ...etapeV2(3),
   ...etapeV2(4),
+  qv2(
+    "secteurs_choix",
+    "secteurs",
+    "Vos secteurs (de 2 à 5)",
+    { aide: "Cochez au moins 2 secteurs, et 5 au plus." },
+    { max: 400, section: "secteurs" },
+  ),
+  qv2(
+    "secteur_autre",
+    "secteurs",
+    "Si vous avez coché « Autre », précisez le secteur",
+    { exemple: "Location de matériel événementiel" },
+    { max: 40, section: "secteurs" },
+  ),
   ...secteurV2(1),
   ...secteurV2(2),
   ...secteurV2(3),
+  qv2("secteur_4_nom", "secteurs", "Secteur", {}, { max: 60, section: "secteurs" }),
+  qv2("secteur_5_nom", "secteurs", "Secteur", {}, { max: 60, section: "secteurs" }),
   qv2(
     "chemin_ia",
     "ia",
@@ -592,12 +688,16 @@ export const ORDRE_AFFICHAGE_MA_PAGE_V2: readonly string[] = [
   "etape_3_texte",
   "etape_4_periode",
   "etape_4_texte",
+  "secteurs_choix",
+  "secteur_autre",
   "secteur_1_nom",
   "secteur_1_phrase",
   "secteur_2_nom",
   "secteur_2_phrase",
   "secteur_3_nom",
   "secteur_3_phrase",
+  "secteur_4_nom",
+  "secteur_5_nom",
   "chemin_ia",
   "pourquoi_axion",
   "region_aime",
@@ -753,7 +853,21 @@ export function controlerGroupesV2(categorie: Record<string, string | undefined>
     }
   };
   groupe("etape", 4, ["periode", "texte"], "etape");
-  groupe("secteur", 3, ["nom", "phrase"], "secteur");
+  // Secteur 1 : nom + phrase nécessaires. Secteurs 2 et 3 : la phrase est facultative (le nom vient des cases).
+  const nom1 = estRemplie(categorie["secteur_1_nom"]);
+  const phrase1 = estRemplie(categorie["secteur_1_phrase"]);
+  if (!(nom1 && phrase1)) codes.push("secteur");
+  if (!codes.includes("secteur")) {
+    const coches = secteursCoches(categorie["secteurs_choix"]);
+    const ancien = estRemplie(categorie["secteur_1_nom"]) && coches.length === 0;
+    // Anciennes réponses libres (sans case cochée) : tolérées. Sinon, de 2 à 5 secteurs.
+    if (coches.includes("Autre") && !estRemplie(categorie["secteur_autre"])) {
+      codes.push("secteur_autre");
+    }
+    if (!ancien && (coches.length < SECTEURS_MIN_V2 || coches.length > SECTEURS_MAX_V2)) {
+      codes.push("secteur");
+    }
+  }
   return codes;
 }
 

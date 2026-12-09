@@ -64,6 +64,7 @@ describe("cadences des tâches du lot 1 (opportunités, propositions, mesure d'e
       "coherence-plan",
       "battement",
       "inventaire-urls",
+      "inspection-hors-liste",
       "pages-temoins",
     ]);
     expect(noms.slice(0, 8)).toEqual([

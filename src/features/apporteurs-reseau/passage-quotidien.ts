@@ -51,6 +51,7 @@ import {
   annoncerAttribution,
   dateEnClair,
 } from "./attribution-annonce";
+import { etapeAAppeler } from "./a-appeler-passage";
 import { alerteInterne } from "./alerte-interne";
 import { avertirDemandesExpirees } from "./changement-iban";
 import {
@@ -375,6 +376,7 @@ type NomEtape =
   | "file-attente"
   | "relances-apres-echange"
   | "rappels-dossier"
+  | "a-appeler"
   | "chiffrement-pieces"
   | "avoirs-sans-piece"
   | "hors-grille"
@@ -531,6 +533,8 @@ async function passer(
       },
     ],
     ["rappels-dossier", () => etapeRappelsDossier(maintenant, bilan)],
+    // « À appeler » : une alerte interne par échéance (aucun e-mail à la personne).
+    ["a-appeler", async () => void (await etapeAAppeler(maintenant))],
     // Rattrapage (07/10) : les pièces déposées avant le chiffrement au repos sont chiffrées.
     ["chiffrement-pieces", async () => void (await chiffrerPiecesEnClair())],
     // Art. 4.5 bis : un avoir de neutralisation resté sans PDF est régénéré et envoyé.

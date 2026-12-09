@@ -98,6 +98,9 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-4 : inventaire des adresses connues de Google, À LA FIN (un ancien worker l'ignore : tâche
   // inconnue). Éteint par `SEO_INVENTAIRE_ENABLED`. Aucune forme de job existante n'est modifiée.
   "inventaire-urls",
+  // V2-4 b : inspection hors liste (400 par jour, quota partagé), À LA FIN (un ancien worker l'ignore :
+  // tâche inconnue). Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`.
+  "inspection-hors-liste",
   // G6 : 200 pages témoins comparées à chaque mise en ligne, À LA FIN (un ancien worker l'ignore : tâche
   // inconnue). Éteinte par `SEO_PAGES_TEMOINS_ENABLED`.
   "pages-temoins",
@@ -565,6 +568,33 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais une adresse.
       console.log(
         `[seo-pilotage-worker] inventaire-urls (${mode}) : ${b.total} adresse(s), ${b.creees} nouvelle(s), ${b.reclassees} reclassée(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "inspection-hors-liste") {
+      // Interrupteur propre `SEO_INSPECTION_HORS_LISTE_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const [{ redis }, { inspectionHorsListeActive, tacheInspectionHorsListe }, tacheInsp, quota] =
+        await Promise.all([
+          import("@/lib/redis"),
+          import("@/server/seo-pilotage/inspection/hors-liste"),
+          import("@/server/seo-pilotage/inspection/tache"),
+          import("@/server/seo-pilotage/inspection/quota"),
+        ]);
+      if (!inspectionHorsListeActive()) return { issue: "saute", motif: "eteint" };
+      const b = await tacheInspectionHorsListe({
+        prisma,
+        magasinQuota: quota.magasinQuotaRedis(redis),
+        inspecter: tacheInsp.inspecterAvecEtat,
+        attendre: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+      });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] inspection-hors-liste sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse.
+      console.log(
+        `[seo-pilotage-worker] inspection-hors-liste (${mode}) : ${b.inspectees} adresse(s) inspectée(s), ` +
+          `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), arrêt ${b.arret}`,
       );
       return { issue: "fait", tache };
     }
