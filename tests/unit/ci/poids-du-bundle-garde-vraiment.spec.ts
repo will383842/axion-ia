@@ -67,6 +67,45 @@ describe("Étape « Poids du bundle » — elle doit pouvoir rougir", () => {
   });
 });
 
+describe("Position des étapes de poids — échec rapide, juste après « Build »", () => {
+  const nomsEtapes = [...CI.matchAll(/^ {6}- name: (.+)$/gm)].map((m) => ({
+    nom: m[1] as string,
+    pos: m.index as number,
+  }));
+  const posGateB = CI.indexOf("  gate-b:\n");
+  const finGateB = CI.indexOf("\n  gate-b-verdict:");
+  const etapesGateB = nomsEtapes.filter((e) => e.pos > posGateB && e.pos < finGateB);
+  const rang = (prefixe: string) => etapesGateB.findIndex((e) => e.nom.startsWith(prefixe));
+
+  it("les deux étapes de poids suivent « Build » et précèdent le build-survécu et Playwright", () => {
+    const build = rang("Build");
+    const bundle = rang("Poids du bundle");
+    const apporteur = rang("Poids par page de l'espace apporteur");
+    const survecu = rang("Prouver que le build de production a survécu");
+    const playwright = rang("Playwright suite");
+    for (const [nom, r] of Object.entries({ build, bundle, apporteur, survecu, playwright })) {
+      expect(r, `étape « ${nom} » introuvable dans gate-b`).toBeGreaterThan(-1);
+    }
+    expect(bundle, "« Poids du bundle » doit suivre « Build »").toBeGreaterThan(build);
+    expect(apporteur, "le poids apporteur doit suivre le poids du bundle").toBeGreaterThan(bundle);
+    expect(
+      apporteur,
+      "les étapes de poids doivent précéder Playwright : sinon un dépassement de " +
+        "cliquet coûte ~20 min d'E2E avant de rougir.",
+    ).toBeLessThan(survecu);
+    expect(survecu).toBeLessThan(playwright);
+  });
+
+  it("l'étape apporteur est bloquante, comme celle du bundle", () => {
+    const depart = CI.indexOf("- name: Poids par page de l'espace apporteur");
+    expect(depart).toBeGreaterThan(-1);
+    const suite = CI.indexOf("\n      - name:", depart + 10);
+    const bloc = CI.slice(depart, suite === -1 ? CI.length : suite);
+    expect(bloc).toContain("pnpm bundle:apporteur");
+    expect(bloc).not.toMatch(/continue-on-error:\s*true/);
+  });
+});
+
 describe("Cliquet du shell partagé", () => {
   const shell = PKG["size-limit"].find((b) => b.name.startsWith("Shell partagé"));
 
