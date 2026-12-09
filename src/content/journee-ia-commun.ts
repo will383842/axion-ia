@@ -60,6 +60,32 @@ export function seuilGarantieEur(): number {
 /** Montant minimum HT, avant déduction, du devis de projet qui ouvre droit à la déduction du prix de la Journée IA (CGV art. 47.7). */
 export const SEUIL_DEVIS_DEDUCTION_EUR = 5000;
 
+/**
+ * Délai, en jours civils après le jour de la journée, dans lequel la signature du devis de projet
+ * ouvre droit à la déduction (CGV art. 47.7 : « valeur fixée au devis ; à défaut 60 jours »).
+ * Le dernier jour utile est le jour J + ce délai, inclus.
+ */
+export const DELAI_DEDUCTION_JOURS = 60;
+
+/** Libellé de la ligne de déduction imprimée sur le devis de projet (dates au format JJ/MM/AAAA). */
+export function libelleLigneDeductionJourneeIa(
+  dateJournee: string,
+  numeroDevisJournee: string,
+): string {
+  return `Déduction Journée IA du ${dateFrDepuisIso(dateJournee)} (${numeroDevisJournee}) — CGV art. 47.7`;
+}
+
+/** Mention imprimée sous les totaux d'un devis qui porte la déduction (dates au format AAAA-MM-JJ). */
+export function mentionDeductionJourneeIa(dateLimite: string): string {
+  return `Déduction accordée une seule fois, ni remboursable ni cessible ; reprise si la mise en place passe sous ${formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr")} HT, si le projet est abandonné ou si la journée est remboursée (CGV art. 47.7). Valable pour une signature au plus tard le ${dateFrDepuisIso(dateLimite)}.`;
+}
+
+/** `AAAA-MM-JJ` → `JJ/MM/AAAA` (aucun fuseau : c'est un jour civil). */
+function dateFrDepuisIso(iso: string): string {
+  const [a, m, j] = iso.split("-");
+  return `${j}/${m}/${a}`;
+}
+
 /** Plancher du coût horaire retenu pour la garantie : salaire minimum horaire brut majoré de 40 % (CGV art. 47.10 b). */
 export const MAJORATION_PLANCHER_COUT_HORAIRE_PCT = 40;
 
