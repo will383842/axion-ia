@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-const NOM = "20261208170000_seo_equipe_depenses";
+const NOM = "20261209130000_seo_equipe_depenses";
 const sqlBrut = readFileSync(
   path.join(process.cwd(), "prisma", "migrations", NOM, "migration.sql"),
   "utf8",
