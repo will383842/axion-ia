@@ -139,6 +139,37 @@ export async function generateMetadata({
 // Page Server Component
 // ──────────────────────────────────────────────────────────
 
+function FilVisible({
+  fil,
+  locale,
+  siteUrl,
+}: {
+  fil: ReadonlyArray<{ name: string; url: string }>;
+  locale: string;
+  siteUrl: string;
+}) {
+  return (
+    <nav aria-label={locale === "fr" ? "Fil d'Ariane" : "Breadcrumb"} className="mb-4">
+      <ol className="flex flex-wrap items-center gap-2 text-base text-gray-600">
+        {fil.map((niveau, i) => (
+          <Fragment key={niveau.url}>
+            {i > 0 ? <li aria-hidden="true">›</li> : null}
+            {i === fil.length - 1 ? (
+              <li aria-current="page">{niveau.name}</li>
+            ) : (
+              <li>
+                <Link href={niveau.url.replace(siteUrl, "")} className="hover:underline">
+                  {niveau.name}
+                </Link>
+              </li>
+            )}
+          </Fragment>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 export default async function GalleryIndexPage({
   params,
   searchParams,
@@ -255,24 +286,7 @@ export default async function GalleryIndexPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c") }}
       />
 
-      <nav aria-label={locale === "fr" ? "Fil d'Ariane" : "Breadcrumb"} className="mb-4">
-        <ol className="flex flex-wrap items-center gap-2 text-base text-gray-600">
-          {fil.map((niveau, i) => (
-            <Fragment key={niveau.url}>
-              {i > 0 ? <li aria-hidden="true">›</li> : null}
-              {i === fil.length - 1 ? (
-                <li aria-current="page">{niveau.name}</li>
-              ) : (
-                <li>
-                  <Link href={niveau.url.replace(siteUrl, "")} className="hover:underline">
-                    {niveau.name}
-                  </Link>
-                </li>
-              )}
-            </Fragment>
-          ))}
-        </ol>
-      </nav>
+      <FilVisible fil={fil} locale={locale} siteUrl={siteUrl} />
 
       <header className="mb-8">
         <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>
@@ -743,6 +757,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
   });
 
   const pageUrl = `${siteUrl}/${locale}/galerie`;
+  const filRepli = filGalerie({ locale, siteUrl, niveau3: null, canonique: pageUrl });
   const contenu = contenuEditorial({}, 1, locale) ?? HUB_GENERAL_FR;
   const h1 = buildHubH1({}, 1, locale);
   const graph = buildGalleryHubGraph({
@@ -754,10 +769,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
     totalImages: total,
     images: [],
     sections: sectionsJsonLd,
-    breadcrumb: [
-      { name: "Accueil", url: `${siteUrl}/${locale}` },
-      { name: "Banque d'images", url: pageUrl },
-    ],
+    breadcrumb: filRepli.map((n) => ({ name: n.name, url: n.url })),
   });
   const pageGraph = {
     ...graph,
@@ -774,6 +786,8 @@ async function pageHubEnSections(locale: "fr" | "en") {
         // Un texte de la base contenant `</script>` ne doit pas fermer la balise.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c") }}
       />
+
+      <FilVisible fil={filRepli} locale={locale} siteUrl={siteUrl} />
 
       <header className="mb-8">
         <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>

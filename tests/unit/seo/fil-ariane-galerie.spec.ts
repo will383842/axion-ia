@@ -63,4 +63,10 @@ describe("page /galerie", () => {
     expect(PAGE).toMatch(/filGalerie\(/);
     expect(PAGE).not.toMatch(/buildQueryString\(filters\)\}`\s*\}\]/);
   });
+
+  it("la branche de repli du hub (sans section) a aussi son fil visible et son JSON-LD via filGalerie", () => {
+    expect(PAGE.match(/filGalerie\(/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(PAGE).not.toMatch(/name: "Banque d'images"/);
+    expect(PAGE.match(/<nav aria-label=/g)?.length).toBeGreaterThanOrEqual(2);
+  });
 });
