@@ -3,6 +3,7 @@
 // navigateur, les liens sont de simples <a>. Les hauteurs sont fixes (h-14,
 // h-[64px]) pour un CLS nul ; aucune image ni police nouvelle.
 
+import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
 
@@ -20,6 +21,7 @@ const ICONES: Record<Onglet, string> = {
   stats: "M4 20V10M10 20V4M16 20v-7M2 20h20",
   challenge: "M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 6h3v2a3 3 0 01-3 3M7 6H4v2a3 3 0 003 3",
   documents: "M6 2h9l5 5v15H6zM14 2v6h6",
+  supports: "M3 6h18v12H3zM7 10h5M7 14h3M15 10h2v4h-2z",
   factures: "M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6",
   aide: "M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01",
 };
@@ -35,6 +37,7 @@ const SUFFIXES: Record<Onglet, string> = {
   stats: "/stats",
   challenge: "/challenge",
   documents: "/documents",
+  supports: "/supports",
   factures: "/factures",
   aide: "/aide",
 };
@@ -57,6 +60,7 @@ export function ongletsVisibles(): Onglet[] {
   if (commissions) onglets.push("commissions", "stats");
   if (challengesEspaceActifs()) onglets.push("challenge");
   onglets.push("documents");
+  if (carteVisiteActive()) onglets.push("supports");
   if (commissions) onglets.push("factures");
   onglets.push("aide");
   return onglets;
@@ -203,8 +207,11 @@ export function EspaceCadre(p: {
   const lien = (o: Onglet): string | null =>
     enConsole && ongletsSansLien.includes(o) ? null : CHEMIN[o];
   const visibles = ongletsVisibles();
-  // Les onglets du bas : tout sauf factures, aide et « Ma page » (six au plus, toujours).
-  const dansLeBas = visibles.filter((o) => o !== "factures" && o !== "aide" && o !== "mapage");
+  // Les onglets du bas : tout sauf factures, aide, « Ma page » et « Supports » (six au plus, toujours ;
+  // « Supports » vit dans la colonne d'ordinateur et se rejoint depuis « Documents » sur téléphone).
+  const dansLeBas = visibles.filter(
+    (o) => o !== "factures" && o !== "aide" && o !== "mapage" && o !== "supports",
+  );
   const DEUX_RANGEES = dansLeBas.length >= 5 ? DEUX_RANGEES_CLASSES : "";
   const initiale = prenom.trim().charAt(0).toUpperCase() || "·";
 
