@@ -111,20 +111,15 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     // l'affectation elle-même.
     re: /\bgsc(Clicks|Impressions|Ctr|Position)\s*:\s*(?!true\b)[A-Za-z_]/,
     canoniques: ["src/server/seo-pilotage/recalcul.ts"],
-    // L'ancien robot par URL écrit encore ces champs tant que le lot C9b ne l'a pas retiré.
-    dette: ["src/server/queue/workers/site-route-gsc-worker.ts"],
+    // C9b : l'ancien robot par URL est retiré ; dette vide.
+    dette: [],
   },
   {
     nom: "copie gelée des requêtes (keywordTracking.*)",
     re: /keywordTracking\./,
-    // C9a : plus aucune lecture de la chaîne éditoriale ; la table est GELÉE (lot C9b retire les
-    // derniers écrivains, puis cette dette sera vide).
+    // C9b : table GELÉE, plus aucune lecture ni écriture. Dette vide ; toute réapparition est un défaut.
     canoniques: [],
-    dette: [
-      "src/server/seo-pilotage/recalcul.ts",
-      "src/server/queue/workers/content-keyword-sync-worker.ts",
-      "src/server/queue/workers/keyword-opportunity-detector.ts",
-    ],
+    dette: [],
   },
   {
     nom: "requêtes Google par page (gscPageRequeteJour.findMany/groupBy/aggregate)",
@@ -136,7 +131,6 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
       "src/server/content-gen/chaine/reserve-besoins-io.ts",
       "src/server/seo-pilotage/rapport-donnees.ts",
       "src/server/seo-pilotage/opportunites/tache.ts",
-      "src/server/seo-pilotage/recalcul.ts",
       "src/server/seo-pilotage/ecran/lecture.ts",
       "src/server/seo-pilotage/ingestion/purge.ts",
       "src/server/seo-pilotage/equipe/dossier.ts",
