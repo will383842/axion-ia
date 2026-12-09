@@ -59,4 +59,21 @@ describe("le dialogue « Noter l'appel »", () => {
     fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
+
+  it("ok:false (autre date refusée sous 10 min) : le message s'affiche, le dialogue reste ouvert et modifiable", async () => {
+    vi.mocked(noterAppelAction).mockResolvedValueOnce({
+      ok: false,
+      message:
+        "Cet appel vient d'être noté (moins de 10 minutes) avec un rappel le 14/12 : la nouvelle date n'a pas été enregistrée. Réessayez dans quelques minutes.",
+    });
+    const onClose = vi.fn();
+    render(<DialogNoterAppel apporteurId="a" nom="Test" nombreAppels={0} onClose={onClose} />);
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer l'appel" }));
+    const alerte = await waitFor(() => screen.getByRole("alert"));
+    expect(alerte.textContent).toContain("la nouvelle date n'a pas été enregistrée");
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.queryByRole("status")).toBeNull();
+    const bouton = screen.getByRole("button", { name: "Enregistrer l'appel" }) as HTMLButtonElement;
+    expect(bouton.disabled).toBe(false);
+  });
 });
