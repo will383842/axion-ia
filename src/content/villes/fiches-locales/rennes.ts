@@ -148,7 +148,7 @@ export const FICHE_RENNES: FicheLocale = {
       "À Rennes, l’Urssaf compte 7 352 établissements employeurs privés et 84 956 salariés au 31 décembre 2025. Les activités scientifiques, techniques et administratives dominent avec 1 786 établissements et 15 726 salariés ; le commerce emploie 9 883 personnes dans 1 255 établissements. Les autres services en totalisent 1 074, l’hébergement-restauration 823 pour 6 218 salariés. L’information et la communication, 408 établissements, emploient 8 737 salariés, davantage que l’hébergement-restauration. L’agroalimentaire, 97 établissements, réunit 1 489 salariés.",
     ecosysteme:
       "Deux institutions rennaises et un pôle de compétitivité. Valorial, qui met en avant l’innovation durable en agriculture et en agroalimentaire. L’INSA Rennes, école publique d’ingénieurs située en Bretagne. L’aéroport de Rennes, celui de la métropole. Aucun partenariat, aucune entreprise citée : ces trois organismes ne servent qu’à situer la métropole, sans lien avec nos journées de travail. Ces repères relèvent de trois domaines distincts : l’agroalimentaire, la formation d’ingénieurs et le transport aérien. Aucun ne préjuge de votre manière de travailler, ni de ce qu’une journée d’audit et de formation peut vous apporter dans votre propre activité.",
-    zone: "Rennes Métropole compte 43 communes et 473 973 habitants : Cesson-Sévigné, Saint-Grégoire, Bruz, Chantepie, Pacé, Betton, Mordelles, Thorigné-Fouillard et Le Rheu figurent parmi elles. Pas de bureau rennais ; la journée se déroule dans vos locaux, au jour et à l’adresse arrêtés pendant le Diagnostic IA, une conversation gratuite de 45 minutes. L’audit occupe de 2 à 4 h, la formation 4 h, pour 15 personnes au plus.",
+    zone: "Rennes Métropole compte 43 communes et 473 973 habitants : Cesson-Sévigné, Saint-Grégoire, Bruz, Chantepie, Pacé, Betton, Mordelles, Thorigné-Fouillard et Le Rheu figurent parmi elles. Pas de bureau rennais ; la journée se déroule dans vos locaux, au jour et à l’adresse arrêtés pendant le Diagnostic IA, une conversation gratuite de 45 minutes. L’audit a lieu le matin, la formation l’après-midi, pour 15 personnes au plus.",
   },
   faqLocale: [
     {
@@ -157,7 +157,7 @@ export const FICHE_RENNES: FicheLocale = {
     },
     {
       q: "Le déroulé change-t-il à Cesson-Sévigné ou à Saint-Grégoire ?",
-      a: "Non. Dans chacune des 43 communes de Rennes Métropole, de Bruz à Pacé, la journée suit le même programme : audit le matin, formation de 4 h l’après-midi, jusqu’à 15 personnes. Aucun bureau rennais ; l’équipe vient chez vous. Le Diagnostic IA gratuit fixe la date et l’adresse en 45 minutes.",
+      a: "Non. Dans chacune des 43 communes de Rennes Métropole, de Bruz à Pacé, la journée suit le même programme : audit le matin, formation l’après-midi, jusqu’à 15 personnes. Aucun bureau rennais ; l’équipe vient chez vous. Le Diagnostic IA gratuit fixe la date et l’adresse en 45 minutes.",
     },
     {
       q: "Quels organismes rennais sont cités, et sont-ils vos partenaires ?",

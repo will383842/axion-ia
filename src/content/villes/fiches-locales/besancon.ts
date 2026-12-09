@@ -197,7 +197,7 @@ export const FICHE_BESANCON: FicheLocale = {
       "Au 31 décembre 2025, Besançon rassemble 3 626 employeurs privés (établissements) et 39 209 salariés selon l’Urssaf. Le commerce prend le premier rang par le nombre d’établissements (755) ; en effectifs, la part privée de l’administration, de l’enseignement et de la santé (8 644) devance les services scientifiques et administratifs (6 625). Le trait distinctif : 29 établissements d’équipements électriques, électroniques et informatiques pour 2 276 salariés, donc des sites de grande taille, et 76 établissements de produits industriels divers pour 2 713 salariés. Services de proximité et industrie technique cohabitent : voilà un terrain où les tâches administratives répétitives existent dans les bureaux comme à côté des ateliers, et où l’on peut gagner du temps sans toucher au savoir-faire.",
     ecosysteme:
       "Les microtechniques donnent le ton : SUPMICROTECH est l’école nationale supérieure de mécanique et des microtechniques, et l’ISIFC forme en trois ans, après bac+2, des ingénieurs spécialistes du dispositif médical. L’Université Marie & Louis Pasteur couvre Besançon et la Franche-Comté, et l’institut supérieur des beaux-arts propose un enseignement artistique, notamment en art et communication visuelle. Rien de tout cela n’implique un partenariat avec nous ; aucune entreprise n’est nommée, afin de ne pas laisser croire à une liste de références.",
-    zone: "Grand Besançon Métropole rassemble 67 communes et 197 061 habitants, dont 118 489 à Besançon. Chalezeule, Saint-Vit, Thise et Pirey appartiennent au même périmètre. Aucun bureau local de notre côté : l’audit, de 2 à 4 h selon la structuration de l’entreprise, puis la formation de 4 h, réservée à 15 personnes au maximum, se déroulent dans vos locaux. Lieu et date sont arrêtés avec vous à l’issue du Diagnostic IA gratuit, un échange court de 45 minutes.",
+    zone: "Grand Besançon Métropole rassemble 67 communes et 197 061 habitants, dont 118 489 à Besançon. Chalezeule, Saint-Vit, Thise et Pirey appartiennent au même périmètre. Aucun bureau local de notre côté : l’audit le matin, puis la formation l’après-midi, réservée à 15 personnes au maximum, se déroulent dans vos locaux. Lieu et date sont arrêtés avec vous à l’issue du Diagnostic IA gratuit, un échange court de 45 minutes.",
   },
   faqLocale: [
     {
@@ -206,7 +206,7 @@ export const FICHE_BESANCON: FicheLocale = {
     },
     {
       q: "Les communes autour de Besançon sont-elles concernées ?",
-      a: "Oui, les 67 communes de Grand Besançon Métropole, de Saint-Vit à Thise. Faute de bureau à Besançon, tout se déroule chez vous : une demi-journée d’audit, puis une formation de 4 h pour 15 personnes au plus. L’adresse et la date se fixent pendant le Diagnostic IA gratuit, avant toute réservation de la journée.",
+      a: "Oui, les 67 communes de Grand Besançon Métropole, de Saint-Vit à Thise. Faute de bureau à Besançon, tout se déroule chez vous : l’audit le matin, puis une formation l’après-midi pour 15 personnes au plus. L’adresse et la date se fixent pendant le Diagnostic IA gratuit, avant toute réservation de la journée.",
     },
     {
       q: "Quelles écoles et institutions publiques connaître à Besançon ?",
