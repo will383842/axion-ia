@@ -25,7 +25,6 @@ import { HeroBadge } from "@/components/marketing/HeroBadge";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { UnsplashCreditList } from "@/components/media/UnsplashCreditList";
 import { WhyDifferentiators } from "@/components/home/WhyDifferentiators";
-import { AudienceSegments } from "@/components/home/AudienceSegments";
 import { DerniersArticlesBlog } from "@/components/home/DerniersArticlesBlog";
 import { DATE_MISE_A_JOUR_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
 import { getIndexableRegions } from "@/content/regions";
@@ -129,7 +128,7 @@ export default async function Home({ params }: HomeProps) {
   if (locale !== "fr") permanentRedirect("/fr");
   setRequestLocale(locale);
 
-  const { heros, deuxFacons, enBref, miseEnPlace, williams, pmeTpe, secteurs, france, faq } =
+  const { heros, deuxFacons, enBref, miseEnPlace, williams, publics, secteurs, france, faq } =
     CONTENU;
   const { blocJournee: journee, blocAppel: appel } = deuxFacons;
   const regions = getIndexableRegions();
@@ -305,6 +304,12 @@ export default async function Home({ params }: HomeProps) {
                 <b>{journee.garantieTitre}</b> {journee.garantieDebut}
                 <strong className="font-bold">{journee.garantieEngagement}</strong>
                 <span className="text-mocha-fg-muted mt-1 block text-sm">{journee.condition}</span>
+                <span className="text-mocha-fg-muted mt-1 block text-sm">
+                  {journee.sousConditions} ·{" "}
+                  <Link href={journee.lienCgv.href} className="underline underline-offset-4">
+                    {journee.lienCgv.libelle}
+                  </Link>
+                </span>
               </div>
 
               <div>
@@ -518,40 +523,31 @@ export default async function Home({ params }: HomeProps) {
         </Container>
       </section>
 
-      {/* ───────────── 6. PME ET TPE · SECTEURS · FRANCE ───────────── */}
+      {/* ───────────── 6. PUBLICS · SECTEURS · FRANCE ───────────── */}
       <section id="pme-tpe" aria-labelledby="h-pme-tpe" className={`bg-terracotta-soft ${SECTION}`}>
         <Container>
           <Numero n="05" />
           <h2 id="h-pme-tpe" className={H2}>
-            {pmeTpe.titre}
+            {publics.titre}
           </h2>
-          <p className={`${CHAPEAU} mb-10`}>{pmeTpe.chapeau}</p>
-          <div className={styles.cartes}>
-            <AudienceSegments
-              segments={[
-                {
-                  id: "tpe",
-                  title: pmeTpe.tpe.titre,
-                  lead: pmeTpe.tpe.accroche,
-                  detail: pmeTpe.tpe.detail,
-                },
-                {
-                  id: "pme",
-                  title: pmeTpe.pme.titre,
-                  lead: pmeTpe.pme.accroche,
-                  detail: pmeTpe.pme.detail,
-                },
-              ]}
-              isFr
-            />
-          </div>
+          <p className={`${CHAPEAU} mb-4`}>{publics.chapeau}</p>
+          <p className={`${CHAPEAU} mb-10`}>{publics.journeeIa}</p>
+          <ul className={`${styles.cartes} grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6`}>
+            {publics.cartes.map((carte) => (
+              <li key={carte.id} className={`${styles.carte} bg-paper rounded-2xl p-6`}>
+                <h3 className="text-fg text-xl font-bold">{carte.titre}</h3>
+                <p className="text-fg mt-2 text-base font-semibold">{carte.accroche}</p>
+                <p className="text-fg-soft mt-2 text-base">{carte.detail}</p>
+              </li>
+            ))}
+          </ul>
           <p className={`${styles.filet} mt-6 text-sm`}>
             <Link href="/formations" className={LIEN}>
-              {pmeTpe.lienFormations}
+              {publics.lienFormations}
             </Link>
             {" · "}
             <Link href="/audit" className={LIEN}>
-              {pmeTpe.lienAudit}
+              {publics.lienAudit}
             </Link>
           </p>
 

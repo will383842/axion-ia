@@ -21,11 +21,19 @@ import {
   EN_BREF_ACCUEIL,
   GARANTIE_PHRASE,
   MENTION_DECLARATION_OF,
-  seuilGarantieEur,
 } from "@/content/journee-ia-commun";
-import { formatAmount } from "@/content/pricing";
 import { altSecteur } from "@/content/secteurs/alt-secteurs";
 import { EFFECTIF_CIBLE, MICRO_TEXTE_RDV } from "@/content/offre";
+import {
+  AU_DELA_EFFECTIF_FR,
+  DEROULE_PUBLIC_JOURNEE_IA_FR,
+  PUBLICS_SITE_FR,
+} from "@/content/faits-reference";
+import {
+  GARANTIE_SOUS_CONDITIONS,
+  LIEN_CGV_GARANTIE,
+  garantieSitePhrase,
+} from "@/content/garantie-site";
 import { reponseReference } from "@/content/questions-reference";
 
 /** Titre de la page : porte la marque, donc rendu tel quel (`title.absolute`). */
@@ -36,7 +44,7 @@ export const DESCRIPTION_META =
   "Transformez votre entreprise avec l’IA, de l’artisan au grand groupe : temps gagné, coûts réduits, équipes formées. Tout commence en une journée, {{PRIX}}.";
 
 /** Sous-ligne de la carte d'aperçu `/api/og`. */
-export const OG_EYEBROW = "Partenaire IA des PME et TPE";
+export const OG_EYEBROW = "Partenaire IA des entreprises et des organisations";
 
 /** Texte alternatif de la carte d'aperçu : ce qu'elle montre réellement. */
 export const OG_IMAGE_ALT = `${TITRE} · ${OG_EYEBROW}`;
@@ -50,7 +58,7 @@ if (POINT_DE_COUPURE < 0) {
 
 export const CONTENU = {
   heros: {
-    surtitre: "Pour les PME et les TPE, partout en France",
+    surtitre: "Pour les PME, et toutes les organisations, partout en France, outre-mer compris",
     // Les trois parties du h1 : IDENTIQUES aux clés `home.heroTitlePart1`,
     // `home.heroTitleEm` et `home.heroTitlePart2` de `src/messages/fr.json`
     // (verrouillé par `accueil-journee-ia.spec.ts`).
@@ -63,7 +71,7 @@ export const CONTENU = {
   },
 
   deuxFacons: {
-    titre: "Deux façons de commencer avec l’IA dans votre PME",
+    titre: "Deux façons de commencer avec l’IA dans votre entreprise",
     chapeauDebut: "Une journée chez vous",
     chapeauMilieu: ", ou ",
     chapeauFin: "45 minutes au téléphone",
@@ -75,11 +83,10 @@ export const CONTENU = {
       tuiles: [
         {
           repere: "Le matin · l’audit",
-          texte:
-            "De 2 à 4 h selon la structuration de l’entreprise. Votre entreprise est cartographiée service par service et nous faisons le point ensemble sur vos priorités : les 3 à 5 tâches au meilleur retour sur investissement et les plus rapides à mettre en place, repérées et classées par priorité pendant la journée, puis chiffrées en heures et en euros dans le rapport.",
+          texte: `${DEROULE_PUBLIC_JOURNEE_IA_FR} Votre entreprise est cartographiée service par service ; les 3 à 5 tâches au meilleur retour sur investissement sont classées par priorité, puis chiffrées en heures et en euros dans le rapport.`,
         },
         {
-          repere: "L’après-midi · 4 h de formation",
+          repere: "L’après-midi · la formation",
           texte:
             "Vos équipes, sur leurs vrais dossiers. Une attestation de formation nominative par personne.",
         },
@@ -97,7 +104,9 @@ export const CONTENU = {
       prix: "{{PRIX}}",
       prixUnite: "la journée",
       prixCadre: "Sans remise. Devis écrit, rien à payer en ligne.",
-      garantieTitre: `Garantie écrite « 3 fois le prix », soit ${formatAmount(seuilGarantieEur(), "fr")} de gains identifiés.`,
+      garantieTitre: garantieSitePhrase(),
+      sousConditions: GARANTIE_SOUS_CONDITIONS,
+      lienCgv: LIEN_CGV_GARANTIE,
       garantieDebut: GARANTIE_PHRASE.slice(0, POINT_DE_COUPURE),
       garantieEngagement: GARANTIE_PHRASE.slice(POINT_DE_COUPURE),
       condition: CONDITION_GARANTIE,
@@ -205,27 +214,53 @@ export const CONTENU = {
     },
     {
       titre: "Un prix unique.",
-      texte: "{{PRIX}}, pour une TPE comme pour une PME.",
+      texte: "{{PRIX}}, quelle que soit la taille de votre organisation.",
       slot: "why-03-couverture",
     },
   ],
 
-  pmeTpe: {
-    titre: "Nous accompagnons les PME et les TPE dans l’IA",
-    chapeau: `Axion-IA aide les PME et les TPE françaises, ${EFFECTIF_CIBLE}, à commencer avec l’IA : une journée sur place pour cartographier l’entreprise, repérer ses plus gros gains (chiffrés dans le rapport) et former les équipes, puis la mise en place.`,
-    tpe: {
-      titre: "TPE",
-      accroche: "Le dirigeant fait tout, souvent le soir.",
-      detail: "Nous commençons par ce qui vous prend le plus de temps.",
-    },
-    pme: {
-      titre: "PME",
-      accroche: "Plusieurs services, des équipes qui utilisent déjà l’IA chacune de leur côté.",
-      detail:
-        "Nous cartographions service par service, chiffrons dans le rapport et formons vos équipes sur leurs propres dossiers.",
-    },
+  publics: {
+    titre: "Nous accompagnons toutes les organisations dans l’IA",
+    chapeau: `Axion-IA aide ${PUBLICS_SITE_FR}, partout en France, à commencer avec l’IA : une journée sur place pour cartographier l’organisation, repérer ses plus gros gains (chiffrés dans le rapport) et former les équipes, puis la mise en place.`,
+    // Ordre de `PUBLICS_LISTE` : PME en premier.
+    cartes: [
+      {
+        id: "pme",
+        titre: "PME",
+        accroche: "Plusieurs services, des équipes qui utilisent déjà l’IA chacune de leur côté.",
+        detail:
+          "Nous cartographions service par service, chiffrons dans le rapport et formons vos équipes sur leurs propres dossiers.",
+      },
+      {
+        id: "tpe",
+        titre: "TPE",
+        accroche: "Le dirigeant fait tout, souvent le soir.",
+        detail: "Nous commençons par ce qui vous prend le plus de temps.",
+      },
+      {
+        id: "eti",
+        titre: "ETI",
+        accroche: "Des métiers et des sites qui avancent à des rythmes différents.",
+        detail:
+          "Nous partons d’un service ou d’un site, puis nous étendons ce qui a fait ses preuves.",
+      },
+      {
+        id: "groupes",
+        titre: "Grands groupes",
+        accroche: "Beaucoup d’équipes, peu de temps pour tout regarder.",
+        detail: "Nous intervenons par site, par service ou par équipe, avec un périmètre clair.",
+      },
+      {
+        id: "administrations",
+        titre: "Administrations et services de l’État",
+        accroche: "Des agents qui passent du temps sur des tâches répétitives.",
+        detail:
+          "Nous repérons ces tâches avec eux et formons les équipes sur leurs propres dossiers.",
+      },
+    ],
+    journeeIa: `La Journée IA s’adresse aux organisations ${EFFECTIF_CIBLE} : ${AU_DELA_EFFECTIF_FR}.`,
     lienFormations: "La formation IA en entreprise, sur vos propres tâches",
-    lienAudit: "L’audit IA pour PME et TPE",
+    lienAudit: "L’audit IA pour les organisations",
   },
 
   secteurs: {
@@ -282,7 +317,7 @@ export const CONTENU = {
   },
 
   faq: {
-    titre: "Questions fréquentes sur l’IA en PME",
+    titre: "Questions fréquentes sur l’IA en entreprise",
     chapeau: "Ce que les dirigeants nous demandent avant de se lancer.",
     questions: [
       {
@@ -293,11 +328,11 @@ export const CONTENU = {
       {
         id: "faq-garantie",
         question: "Et si l’audit trouve peu de gains ?",
-        reponse: `${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`,
+        reponse: `${GARANTIE_PHRASE} ${CONDITION_GARANTIE} ${GARANTIE_SOUS_CONDITIONS} : ${LIEN_CGV_GARANTIE.libelle}.`,
       },
       {
         id: "faq-commencer",
-        question: "Par où commencer avec l’IA dans une PME ?",
+        question: "Par où commencer avec l’IA dans une entreprise ?",
         reponse: reponseReference("ref-commencer"),
       },
       {
