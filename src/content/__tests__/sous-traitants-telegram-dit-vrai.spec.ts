@@ -159,11 +159,12 @@ describe("`D6-5-C2` — la page des sous-traitants dit vrai sur Telegram", () =>
       "JOB_APPLICATION_RECEIVED",
       "VIDEO_EDITOR_APPLICATION_RECEIVED",
       "COMMERCIAL_APPLICATION_RECEIVED",
-      "APPORTEUR_REPLIED",
       "TRAINER_DOSSIER_RECU",
     ]) {
       expect(bloc, c).toContain(`"${c}"`);
     }
+    // `APPORTEUR_REPLIED` est rallumée (2026-12-09) : salon « Message apporteur ».
+    expect(bloc).not.toContain('"APPORTEUR_REPLIED"');
     // Les deux alertes que la fiche déclare encore existent : elles ne sont PAS coupées.
     expect(bloc).not.toContain('"TRAINER_CHANGEMENT_DEMANDE"');
     expect(bloc).not.toContain('"CANDIDAT_SELF_ERASED"');
