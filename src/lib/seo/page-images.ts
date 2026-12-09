@@ -1550,10 +1550,10 @@ const MANIFESTE_BRUT: readonly PageImagesManifest[] = [
       {
         src: "/illustrations/memo-isere/territoire-corridor-grenoble-lyon-valence-die-axion-ia.avif",
         origin: "unsplash",
-        nameFr: "Un territoire de 474 communes pour le commercial Axion-IA",
+        nameFr: "Un territoire de 474 communes pour le commercial Axion-IA.com",
         nameEn: "Grenoble – Valence – Die – Lyon corridor: 474 towns",
         altFr:
-          "Vallée alpine traversée par une route et un village : le territoire du commercial Axion-IA.",
+          "Vallée alpine traversée par une route et un village : le territoire du commercial Axion-IA.com.",
         altEn:
           "An Alpine valley crossed by a road and a village: the Grenoble – Valence – Die – Lyon corridor, the Axion-IA sales rep's territory.",
         width: 1600,
@@ -1667,23 +1667,23 @@ const SRC_BANDEAU = "/illustrations/home-bandeau-team.avif";
 /** Alt FR du bandeau équipe, page par page (≤ 125 caractères). */
 const ALT_BANDEAU_PAR_PAGE: Readonly<Record<string, string>> = {
   "/cas-concrets":
-    "Collègues d'un client réunis devant un écran pour relire les résultats d'une mission IA",
+    "Collègues réunis devant un écran, en réunion de travail autour de résultats concrets",
   "/implementation/agents":
-    "Équipe devant un écran pendant le réglage d'un agent IA sur ses tâches de tous les jours",
+    "Collègues réunis devant un écran, en réunion de travail sur les tâches de tous les jours",
   "/implementation/ia-custom":
-    "Équipe devant un écran pendant la conception d'une IA sur mesure pour son métier",
+    "Collègues réunis devant un écran, en réunion de travail sur un outil adapté à leur métier",
   "/implementation/processus":
-    "Équipe réunie devant un écran pour automatiser un processus répétitif de l'entreprise",
+    "Collègues réunis devant un écran, en réunion de travail sur un processus répétitif",
   "/implementation/structuration":
-    "Équipe devant un écran pour ranger et structurer les données de l'entreprise",
+    "Collègues réunis devant un écran, en réunion de travail sur les données de l'entreprise",
   "/implementation/integrations":
-    "Équipe devant un écran pendant le branchement d'un outil d'IA à ses logiciels par API",
+    "Collègues réunis devant un écran, en réunion de travail sur leurs logiciels",
   "/implementation/documents":
-    "Équipe devant un écran pendant le tri automatique de ses documents par l'IA",
+    "Collègues réunis devant un écran, en réunion de travail sur leurs documents",
   "/implementation/crm-erp":
-    "Équipe devant un écran pendant la liaison de l'IA au logiciel de gestion de l'entreprise",
+    "Collègues réunis devant un écran, en réunion de travail sur leur logiciel de gestion",
   "/implementation/chatbot":
-    "Équipe devant un écran pendant le test d'un assistant de réponse aux clients",
+    "Collègues réunis devant un écran, en réunion de travail sur les réponses aux clients",
 };
 
 function altPropreALaPage(path: string, img: PageImage): PageImage {

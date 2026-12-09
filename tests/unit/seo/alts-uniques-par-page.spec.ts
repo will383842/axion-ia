@@ -82,7 +82,7 @@ describe("manifeste d'images — alt FR", () => {
     expect(fautifs).toEqual([]);
   });
 
-  it("aucun nom d'image ne garde le séparateur « — Axion-IA » sur le bandeau et le portrait", () => {
+  it("aucun nom d'image du bandeau et du portrait ne contient « TPE »", () => {
     const fautifs = usages
       .filter((u) => /home-bandeau-team|home-founder-william/.test(u.image.src))
       .filter((u) => u.image.nameFr.includes("TPE"))
