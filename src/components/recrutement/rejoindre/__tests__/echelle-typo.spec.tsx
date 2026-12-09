@@ -15,9 +15,7 @@ import { JETONS_TYPO } from "../echelle";
 import { composerPresenceRegions } from "@/lib/equipe/presence-par-region";
 
 describe("échelle typographique de la page Rejoindre (décision de Will, 08/12/2026)", () => {
-  const html = renderToStaticMarkup(
-    <PageRejoindre presence={composerPresenceRegions([], () => true)} />,
-  );
+  const html = renderToStaticMarkup(<PageRejoindre presence={composerPresenceRegions([])} />);
 
   it("pose les jetons agrandis sur le conteneur", () => {
     expect(JETONS_TYPO["--fs-body"]).toBe("clamp(1.125rem,1.05rem + 0.3vw,1.25rem)");

@@ -33,6 +33,8 @@ import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
 import { Aujourdhui } from "./Aujourdhui";
+import { Exploration } from "./Exploration";
+import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import { SanteFeux } from "./SanteFeux";
 import { ObjectifsTendance } from "./ObjectifsTendance";
 import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
@@ -44,6 +46,8 @@ import type { ProspectsEcran } from "@/server/seo-pilotage/ecran/prospects";
 import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
 import { VisitesIA } from "./VisitesIA";
+import { CalendrierGoogleBloc } from "./CalendrierGoogle";
+import type { CalendrierGoogle } from "@/server/seo-pilotage/lecture-unique/calendrier-google";
 import { RequeteProspect } from "./RequeteProspect";
 import type { EstimationRequeteProspect } from "@/server/seo-pilotage/lecture-unique/requete-prospect";
 import { Depenses, type DonneesDepenses } from "./Depenses";
@@ -491,6 +495,8 @@ interface Props {
   readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
+  /** Onglet « Google » : calendrier des mises à jour et baisses expliquées (`null` = illisible ou non chargé). */
+  readonly calendrier?: CalendrierGoogle | null | undefined;
   /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
   readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
   /** Onglet « Prospects » : chiffres déjà lus (`null` = illisible ou rôle sans accès). */
@@ -505,6 +511,8 @@ interface Props {
   readonly opportunitesValeur?: ReadonlyArray<OpportunitePageValeur> | null | undefined;
   /** Onglet « Santé » : objectifs chiffrés et tendance (G14) ; `null` = illisible, absent = non chargé. */
   readonly objectifs?: VueObjectifs | null | undefined;
+  /** Onglets « Exploration » et « Santé » : inventaire des adresses (`null` = illisible, absent = non chargé). */
+  readonly inventaire?: VueInventaire | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -535,15 +543,6 @@ function Section({
   );
 }
 
-function BientotDisponible({ titre }: { readonly titre: string }) {
-  return (
-    <AdminEmptyState
-      title="Bientôt disponible"
-      description={`${titre} : cet onglet sera rempli dans une prochaine mise à jour. Rien n'est perdu, rien n'est à faire ici pour l'instant.`}
-    />
-  );
-}
-
 function SuiviEteint() {
   return (
     <AdminEmptyState
@@ -568,9 +567,11 @@ export function PilotageV2({
   depensesLueLe,
   indexNowConfigure = false,
   iaBing = null,
+  calendrier = null,
   requeteProspect = null,
   opportunitesValeur,
   objectifs,
+  inventaire,
   voitLArgent = false,
   resultat,
   adminPrefix,
@@ -642,6 +643,7 @@ export function PilotageV2({
                   base={base}
                   maintenant={maintenantIso}
                   opportunites={opportunitesValeur}
+                  inventaire={inventaire}
                 />
                 <Aujourdhui vue={aujourdhui} base={base} listes={false} />
               </>
@@ -673,6 +675,9 @@ export function PilotageV2({
           <Section id="sec-resultats" titre="Résultats par type de page">
             <VueEnsemble modele={m} />
           </Section>
+          <Section id="sec-calendrier" titre="Mises à jour de Google et baisses">
+            <CalendrierGoogleBloc donnees={calendrier} />
+          </Section>
           <Section id="sec-pages" titre="Pages du site">
             <Pages lignes={m.pages} base={base} type={type} />
           </Section>
@@ -696,7 +701,9 @@ export function PilotageV2({
           </Section>
         </div>
       ) : null}
-      {actif === "exploration" ? <BientotDisponible titre="L'exploration du site" /> : null}
+      {actif === "exploration" ? (
+        <Exploration inventaire={inventaire} adminPrefix={adminPrefix} />
+      ) : null}
       {actif === "ia-bing" ? (
         <div className="space-y-8">
           <Section id="sec-citabilite" titre="Note de citabilité">

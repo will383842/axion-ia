@@ -44,8 +44,16 @@ import {
   type OngletCandidat,
   type OngletEtape,
 } from "@/lib/commercial-application/onglets-candidats-apporteurs";
+import {
+  AUCUN_APPEL,
+  echeanceAppel,
+  estAAppeler,
+  type MotifEcheance,
+  type ResumeAppels,
+} from "@/lib/commercial-application/a-appeler";
 import { ficheDeTestProbable } from "@/lib/commercial-application/fiche-de-test-probable";
 
+import { lireAppelsListe } from "./appels-relance-lecture";
 import { lireDossiersApporteurListe, lireMotifsSansLien } from "./etape-apporteur-liste";
 import { lireSuiviInvitationListe } from "./invitation-apporteur";
 import { lireInterdictionsActivesListe } from "./interdits-liste";
@@ -56,6 +64,8 @@ interface SuivisCharges {
   readonly invitations: Map<string, SuiviInvitation>;
   readonly dossiers: Map<string, DossierApporteurResume>;
   readonly motifs: Map<string, MotifSansLien>;
+  /** Appels notés, par id de dossier du réseau. */
+  readonly appels: Map<string, ResumeAppels>;
 }
 
 /** Les lectures accessoires : si l'une échoue, on le DIT (`incomplets`), la liste tient. */
@@ -64,6 +74,7 @@ async function chargerSuivis(ids: readonly string[]): Promise<SuivisCharges> {
   let invitations = new Map<string, SuiviInvitation>();
   let dossiers = new Map<string, DossierApporteurResume>();
   let motifs = new Map<string, MotifSansLien>();
+  let appels = new Map<string, ResumeAppels>();
   if (ids.length > 0) {
     try {
       invitations = await lireSuiviInvitationListe(ids);
@@ -77,6 +88,12 @@ async function chargerSuivis(ids: readonly string[]): Promise<SuivisCharges> {
       incomplets = true;
       Sentry.captureException(err, { tags: { ecran: "apporteurs", etape: "dossiers" } });
     }
+    try {
+      appels = await lireAppelsListe([...new Set([...dossiers.values()].map((d) => d.id))]);
+    } catch (err) {
+      incomplets = true;
+      Sentry.captureException(err, { tags: { ecran: "apporteurs", etape: "appels" } });
+    }
     const sansLien = ids.filter((id) => !invitations.get(id)?.invitation);
     if (sansLien.length > 0) {
       try {
@@ -87,7 +104,7 @@ async function chargerSuivis(ids: readonly string[]): Promise<SuivisCharges> {
       }
     }
   }
-  return { incomplets, invitations, dossiers, motifs };
+  return { incomplets, invitations, dossiers, motifs, appels };
 }
 
 // ── La liste par ONGLET (maquette du 2026-12-07) ───────────────────────────
@@ -128,6 +145,16 @@ export interface ListeCandidatsParOnglet {
   readonly ongletDe: ReadonlyMap<string, OngletEtape>;
   /** Retenus sans fiche candidat : montrés à part, et COMPTÉS dans « Contrat à envoyer ». */
   readonly retenusSansFiche: readonly RetenuSansFiche[];
+  /** Lignes « À appeler » (clé = id ligne) : échéance, motif, nombre d'appels déjà notés, dossier. */
+  readonly appelDe: ReadonlyMap<
+    string,
+    {
+      readonly jour: string;
+      readonly motif: MotifEcheance;
+      readonly nombre: number;
+      readonly apporteurId: string;
+    }
+  >;
   /** Lignes de la page dont l'adresse est interdite de réservation : id ligne → id interdiction. */
   readonly interdits: ReadonlyMap<string, string>;
 }
@@ -190,7 +217,13 @@ export async function listerCandidatsParOnglet(
   ]);
 
   const ids = [...new Set([...actifs, ...affichees].filter(estUnApporteur).map((p) => p.id))];
-  const { incomplets: incompletsSuivis, invitations, dossiers, motifs } = await chargerSuivis(ids);
+  const {
+    incomplets: incompletsSuivis,
+    invitations,
+    dossiers,
+    motifs,
+    appels,
+  } = await chargerSuivis(ids);
   let incomplets = incompletsSuivis;
 
   let retenusSansFiche: RetenuSansFiche[] = [];
@@ -206,6 +239,11 @@ export async function listerCandidatsParOnglet(
   const depuisDe = new Map<string, Date>();
   // « À faire » : les seules actions réelles (ni « Sans nouvelles », ni un « À noter » ancien).
   const aFaire = new Set<string>();
+  const aAppeler = new Set<string>();
+  const appelDe = new Map<
+    string,
+    { jour: string; motif: MotifEcheance; nombre: number; apporteurId: string }
+  >();
   for (const p of new Set([...actifs, ...affichees])) {
     const suivi = invitations.get(p.id) ?? null;
     const dossier = dossiers.get(p.id) ?? null;
@@ -225,6 +263,18 @@ export async function listerCandidatsParOnglet(
     ongletDe.set(p.id, ongletDeLEtape(etape, ctx));
     depuisDe.set(p.id, dateUtile(etape, ctx).depuis);
     if (ligneDansAFaire(ongletDe.get(p.id) as OngletEtape, etape, ctx)) aFaire.add(p.id);
+    // « À appeler » : calculé à la volée, jamais stocké ; compté UNE fois dans « À faire ».
+    if (dossier) {
+      const resume = appels.get(dossier.id) ?? AUCUN_APPEL;
+      if (estAAppeler(etape, resume, maintenant)) {
+        const e = echeanceAppel(etape, resume);
+        if (e) {
+          aAppeler.add(p.id);
+          aFaire.add(p.id);
+          appelDe.set(p.id, { ...e, nombre: resume.nombre, apporteurId: dossier.id });
+        }
+      }
+    }
   }
 
   const compteurs = compteursOngletsVides();
@@ -232,6 +282,7 @@ export async function listerCandidatsParOnglet(
     const o = ongletDe.get(p.id) as OngletEtape;
     compteurs[o] += 1;
     if (aFaire.has(p.id)) compteurs["a-faire"] += 1;
+    if (aAppeler.has(p.id)) compteurs["a-appeler"] += 1;
   }
   // « Contrat à envoyer » reste dans « À faire » : ses retenus sans fiche aussi.
   compteurs["contrat-a-envoyer"] += retenusSansFiche.length;
@@ -241,7 +292,11 @@ export async function listerCandidatsParOnglet(
   let retenues =
     vue === "actifs"
       ? affichees.filter((p) =>
-          options.onglet === "a-faire" ? aFaire.has(p.id) : ongletDe.get(p.id) === options.onglet,
+          options.onglet === "a-faire"
+            ? aFaire.has(p.id)
+            : options.onglet === "a-appeler"
+              ? aAppeler.has(p.id)
+              : ongletDe.get(p.id) === options.onglet,
         )
       : affichees;
   const estTest = (p: SubmissionListItem): boolean =>
@@ -250,11 +305,19 @@ export async function listerCandidatsParOnglet(
   const nombreDoublons = retenues.filter((p) => p.lignesDeLaPersonne > 1).length;
   if (options.seulementTests) retenues = retenues.filter(estTest);
   if (options.seulementDoublons) retenues = retenues.filter((p) => p.lignesDeLaPersonne > 1);
-  if (vue === "actifs" && options.onglet === "a-faire") {
+  if (vue === "actifs" && (options.onglet === "a-faire" || options.onglet === "a-appeler")) {
     retenues = [...retenues].sort((a, b) =>
       comparerAFaire(
-        { onglet: ongletDe.get(a.id) as OngletEtape, depuis: depuisDe.get(a.id) as Date },
-        { onglet: ongletDe.get(b.id) as OngletEtape, depuis: depuisDe.get(b.id) as Date },
+        {
+          onglet: ongletDe.get(a.id) as OngletEtape,
+          depuis: depuisDe.get(a.id) as Date,
+          aAppeler: aAppeler.has(a.id),
+        },
+        {
+          onglet: ongletDe.get(b.id) as OngletEtape,
+          depuis: depuisDe.get(b.id) as Date,
+          aAppeler: aAppeler.has(b.id),
+        },
       ),
     );
   }
@@ -290,5 +353,6 @@ export async function listerCandidatsParOnglet(
     etapeDe,
     ongletDe,
     retenusSansFiche,
+    appelDe,
   };
 }

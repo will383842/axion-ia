@@ -172,7 +172,7 @@ export function SectionsPersonneA({
               <li key={i} className={`sc c${(i % 3) + 1} hv rv`}>
                 <Ill id={illDeSecteur(s.nom, i)} />
                 <h3 data-origine="personne">{s.nom}</h3>
-                <p data-origine="personne">{s.phrase}</p>
+                {s.phrase ? <p data-origine="personne">{s.phrase}</p> : null}
               </li>
             ))}
           </ul>

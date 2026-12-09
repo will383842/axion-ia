@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
   chargerAujourdhui,
+  chargerCalendrierGoogle,
   chargerDecisionsSeo,
   chargerIaBing,
   chargerRequeteProspect,
@@ -24,6 +25,7 @@ import { env } from "@/env";
 import { gardePage } from "@/server/auth/garde-page";
 import { prisma } from "@/lib/prisma";
 import { lireDepenses } from "@/server/seo-pilotage/lecture-unique/depenses";
+import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import { resoudreOnglet } from "./_v2/onglets";
 import { PilotageV2 } from "./_v2/PilotageV2";
 import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
@@ -93,6 +95,10 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "equipe" && modele.etat === "actif" ? await chargerMajArticlesAValider() : null;
   const indexation =
     ouvert === "google" && modele.etat === "actif" ? await chargerIndexationSeo() : null;
+  const calendrier =
+    ouvert === "google" && modele.etat === "actif"
+      ? await chargerCalendrierGoogle().catch(() => null)
+      : null;
   // Données de personnes (demandes de contact) : administrateurs seulement, comme l'onglet Prospects.
   const requeteProspect =
     ouvert === "google" &&
@@ -112,6 +118,11 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
   const objectifs =
     ouvert === "sante" && modele.etat === "actif"
       ? await chargerObjectifs().catch(() => null)
+      : undefined;
+  // K6 : l'inventaire sert l'onglet Exploration et le feu « Écarts » de la Santé.
+  const inventaire =
+    ouvert === "exploration" || (ouvert === "sante" && modele.etat === "actif")
+      ? await lireInventaire(prisma)
       : undefined;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
   const verifications = ouvert === "sante" ? lireVerifications() : undefined;
@@ -152,9 +163,11 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       prospectsAutorise={prospectsAutorise}
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
+      calendrier={calendrier}
       requeteProspect={requeteProspect}
       opportunitesValeur={opportunitesValeur}
       objectifs={objectifs}
+      inventaire={inventaire}
       voitLArgent={voitLArgent}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
