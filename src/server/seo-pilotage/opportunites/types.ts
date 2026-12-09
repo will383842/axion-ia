@@ -24,7 +24,11 @@ export type TypePage =
 export type Action =
   "titre_meta" | "faq" | "mise_a_jour" | "lien_interne" | "nouvelle_page" | "inspection";
 
-export type CodeDetecteur = "a" | "b" | "c" | "d" | "e" | "f";
+/**
+ * `m` (V2-8, K10) : propositions de correction par motif d'exclusion, écrites par `propositions-motifs` — des
+ * lignes « À valider » seulement. Les listes de pistes et le rapport hebdomadaire les IGNORENT.
+ */
+export type CodeDetecteur = "a" | "b" | "c" | "d" | "e" | "f" | "m";
 
 /** Une requête servie par une page, agrégée sur 28 jours. */
 export interface LigneRequete {

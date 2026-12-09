@@ -1,0 +1,104 @@
+/**
+ * Lecture du bloc « Corrections d'indexation proposées » (onglet Équipe › À valider) : lecture SEULE.
+ * `null` = illisible (table absente ou panne) : jamais « aucune » à la place d'un « je ne sais pas ».
+ */
+import type { PrismaClient } from "../../../../prisma/generated/client";
+import { ACTIONS, type ActionProposee } from "./consignes";
+import { DETECTEUR_MOTIFS } from "./tache";
+
+export interface CorrectionLue {
+  readonly id: string;
+  readonly action: ActionProposee;
+  readonly motif: string;
+  readonly famille: string;
+  readonly chemin: string;
+  readonly preuves: ReadonlyArray<string>;
+  readonly cibleProposee: string | null;
+  readonly sources: ReadonlyArray<string>;
+  readonly decision: boolean;
+  readonly priorite: number;
+}
+export interface VueCorrections {
+  readonly ouvertes: ReadonlyArray<CorrectionLue>;
+  /** Adresses dont le motif a disparu depuis une proposition validée : à valider dans la Search Console (lecture seule). */
+  readonly aRevalider: ReadonlyArray<string>;
+}
+
+const LIMITE = 100;
+const REVALIDER_MAX = 20;
+
+const texte = (v: unknown): string => (typeof v === "string" ? v : "");
+const liste = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+
+function lire(id: string, priorite: number, d: unknown): CorrectionLue | null {
+  if (typeof d !== "object" || d === null || Array.isArray(d)) return null;
+  const o = d as Record<string, unknown>;
+  const action = (ACTIONS as ReadonlyArray<string>).includes(texte(o["action"]))
+    ? (o["action"] as ActionProposee)
+    : null;
+  if (!action) return null;
+  return {
+    id,
+    action,
+    motif: texte(o["motif"]),
+    famille: texte(o["famille"]),
+    chemin: texte(o["chemin"]),
+    preuves: liste(o["preuves"]),
+    cibleProposee: texte(o["cibleProposee"]) || null,
+    sources: liste(o["sources"]),
+    decision: o["decision"] === true,
+    priorite,
+  };
+}
+
+export async function lireCorrections(
+  prisma: Pick<PrismaClient, "seoOpportunite" | "seoUrlConnue">,
+): Promise<VueCorrections | null> {
+  try {
+    const derniere = await prisma.seoOpportunite.findFirst({
+      where: { detecteur: DETECTEUR_MOTIFS },
+      orderBy: { semaine: "desc" },
+      select: { semaine: true },
+    });
+    const ouvertes: CorrectionLue[] = [];
+    if (derniere) {
+      const l = await prisma.seoOpportunite.findMany({
+        where: { detecteur: DETECTEUR_MOTIFS, etat: "ouverte", semaine: derniere.semaine },
+        orderBy: { priorite: "desc" },
+        take: LIMITE,
+        select: { id: true, priorite: true, details: true },
+      });
+      for (const x of l) {
+        const c = lire(x.id, x.priorite, x.details);
+        if (c) ouvertes.push(c);
+      }
+    }
+    const validees = await prisma.seoOpportunite.findMany({
+      where: { detecteur: DETECTEUR_MOTIFS, etat: "traitee" },
+      orderBy: { misAJourLe: "desc" },
+      take: LIMITE,
+      select: { details: true },
+    });
+    const chemins = [
+      ...new Set(
+        validees
+          .map((v) => texte((v.details as Record<string, unknown> | null)?.["chemin"]))
+          .filter((c) => c.startsWith("/")),
+      ),
+    ];
+    let aRevalider: string[] = [];
+    if (chemins.length > 0) {
+      const ok = await prisma.seoUrlConnue.findMany({
+        where: { chemin: { in: chemins }, dernierCode: "indexe" },
+        orderBy: { chemin: "asc" },
+        take: REVALIDER_MAX,
+        select: { chemin: true },
+      });
+      aRevalider = ok.map((x) => x.chemin);
+    }
+    return { ouvertes, aRevalider };
+  } catch {
+    return null;
+  }
+}

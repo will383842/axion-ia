@@ -41,6 +41,10 @@ import {
   lireJournalMotifs,
   type VueMotifs,
 } from "@/server/seo-pilotage/lecture-unique/motifs";
+import {
+  lireCorrections,
+  type VueCorrections,
+} from "@/server/seo-pilotage/propositions-motifs/lecture";
 import { lireObjectifs, type VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import {
@@ -100,6 +104,12 @@ export async function chargerIndexationSeo(): Promise<IndexationEcran | null> {
 export async function chargerMotifsSeo(): Promise<VueMotifs | null> {
   await requireAdmin();
   return lireMotifs({ prisma });
+}
+
+/** Onglet « Équipe » : corrections d'indexation proposées (K10). `null` = indisponible. */
+export async function chargerCorrectionsIndexation(): Promise<VueCorrections | null> {
+  await requireAdmin();
+  return lireCorrections(prisma);
 }
 
 /** Sitemaps lus chez Google (lot 10), éteint par défaut. */

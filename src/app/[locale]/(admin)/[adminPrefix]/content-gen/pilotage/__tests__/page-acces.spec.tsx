@@ -17,6 +17,10 @@ vi.mock("@/server/actions/content-gen/prospects", () => ({
   chargerProspects: () => chargerProspects(),
 }));
 
+vi.mock("@/server/actions/content-gen/pilotage-corrections-indexation", () => ({
+  validerCorrectionIndexation: vi.fn(),
+  ecarterCorrectionIndexation: vi.fn(),
+}));
 vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   validerPropositionSeo: async () => {},
   refuserPropositionSeo: async () => {},

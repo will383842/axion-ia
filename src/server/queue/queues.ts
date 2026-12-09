@@ -23,6 +23,7 @@ import {
   PATTERN_SEO_BATTEMENT,
   PATTERN_SEO_INSPECTION_HORS_LISTE,
   PATTERN_SEO_MOTIFS_JOUR,
+  PATTERN_SEO_PROPOSITIONS_MOTIFS,
   PATTERN_SEO_INVENTAIRE,
   PATTERN_SEO_PROPOSITIONS_MAJ,
   PATTERN_SEO_LIENS,
@@ -2118,6 +2119,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       },
       // V2-3 (K5) : à la FIN (un ancien worker ignore le nom). Éteints par `SEO_MOTIFS_JOUR_ENABLED`.
       { tache: "motifs-jour", pattern: PATTERN_SEO_MOTIFS_JOUR, tz: FUSEAU_SEO_PILOTAGE },
+      // V2-8 (K10) : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_PROPOSITIONS_MOTIFS_ENABLED`.
+      {
+        tache: "propositions-motifs",
+        pattern: PATTERN_SEO_PROPOSITIONS_MOTIFS,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(

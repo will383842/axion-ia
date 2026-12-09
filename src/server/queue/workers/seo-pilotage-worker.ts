@@ -104,6 +104,9 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-3 (K5) : motifs d'exclusion par jour et alertes, À LA FIN (un ancien worker l'ignore : tâche
   // inconnue). Éteints par `SEO_MOTIFS_JOUR_ENABLED` ; l'alerte Telegram par `SEO_MOTIFS_ALERTE_ENABLED`.
   "motifs-jour",
+  // V2-8 (K10) : propositions de correction par motif « À valider », À LA FIN (un ancien worker l'ignore :
+  // tâche inconnue). Éteintes par `SEO_PROPOSITIONS_MOTIFS_ENABLED`. N'écrivent que des lignes `m`.
+  "propositions-motifs",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -592,6 +595,22 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais une adresse.
       console.log(
         `[seo-pilotage-worker] motifs-jour (${mode}) : ${b.codes} motif(s), ${b.adresses} adresse(s), alerte ${b.alerte}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "propositions-motifs") {
+      // Interrupteur propre `SEO_PROPOSITIONS_MOTIFS_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const { propositionsMotifsActif, tachePropositionsMotifs } =
+        await import("@/server/seo-pilotage/propositions-motifs");
+      if (!propositionsMotifsActif()) return { issue: "saute", motif: "eteint" };
+      const b = await tachePropositionsMotifs({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] propositions-motifs sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse.
+      console.log(
+        `[seo-pilotage-worker] propositions-motifs (${mode}) : ${b.propositions} proposition(s), ${b.decisions} décision(s)`,
       );
       return { issue: "fait", tache };
     }

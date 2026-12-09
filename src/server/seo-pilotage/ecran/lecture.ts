@@ -101,7 +101,8 @@ export async function lireModelePilotage(o: OptionsLecture): Promise<ModelePilot
 
   const opportunites = await ouNull(async () => {
     const lignes = await prisma.seoOpportunite.findMany({
-      where: { etat: "ouverte" },
+      // K10 : les corrections d'indexation (`m`) ont leur propre bloc « À valider », pas la liste des pistes.
+      where: { etat: "ouverte", detecteur: { not: "m" } },
       orderBy: { priorite: "desc" },
       take: LIMITE_OPPORTUNITES,
     });
