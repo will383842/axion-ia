@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const VIRY_CHATILLON_COPY: VilleCopy = {
   pitchFr:
-    "À Viry-Châtillon (91), commune des bords du lac et berceau de l'aviation avec Port-Aviation, premier aérodrome organisé au monde, Axion-IA accompagne les TPE et PME de cette banlieue dynamique de l'Essonne. Artisans du bâtiment, commerces de proximité, PME de construction et de transport, restauration et professions libérales : nous concevons des usages IA concrets pour automatiser devis, relances et reporting et libérer du temps aux dirigeants.",
+    "À Viry-Châtillon (91), commune des bords du lac et berceau de l'aviation avec Port-Aviation, premier aérodrome organisé au monde, Axion-IA accompagne les PME et TPE de cette banlieue dynamique de l'Essonne. Artisans du bâtiment, commerces de proximité, PME de construction et de transport, restauration et professions libérales : nous concevons des usages IA concrets pour automatiser devis, relances et reporting et libérer du temps aux dirigeants.",
   pitchEn:
-    "À Viry-Châtillon (91), commune des bords du lac et berceau de l'aviation avec Port-Aviation, premier aérodrome organisé au monde, Axion-IA accompagne les TPE et PME de cette banlieue dynamique de l'Essonne. Artisans du bâtiment, commerces de proximité, PME de construction et de transport, restauration et professions libérales : nous concevons des usages IA concrets pour automatiser devis, relances et reporting et libérer du temps aux dirigeants.",
+    "À Viry-Châtillon (91), commune des bords du lac et berceau de l'aviation avec Port-Aviation, premier aérodrome organisé au monde, Axion-IA accompagne les PME et TPE de cette banlieue dynamique de l'Essonne. Artisans du bâtiment, commerces de proximité, PME de construction et de transport, restauration et professions libérales : nous concevons des usages IA concrets pour automatiser devis, relances et reporting et libérer du temps aux dirigeants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viry-Châtillon (Essonne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les artisans du bâtiment, les commerces de proximité, les PME de construction et de transport, la restauration et les professions libérales de cette ville des bords du lac de l'Essonne. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viry-Châtillon (Essonne) auprès des PME et TPE, en priorité les PME, puis les très petites entreprises. Nous accompagnons les artisans du bâtiment, les commerces de proximité, les PME de construction et de transport, la restauration et les professions libérales de cette ville des bords du lac de l'Essonne. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viry-Châtillon (Essonne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les artisans du bâtiment, les commerces de proximité, les PME de construction et de transport, la restauration et les professions libérales de cette ville des bords du lac de l'Essonne. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viry-Châtillon (Essonne) auprès des PME et TPE, en priorité les PME, puis les très petites entreprises. Nous accompagnons les artisans du bâtiment, les commerces de proximité, les PME de construction et de transport, la restauration et les professions libérales de cette ville des bords du lac de l'Essonne. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   seoHook: "artisanat & commerce de proximité",
   ecosystemFr:
-    "Viry-Châtillon est une ville résidentielle de l'Essonne, marquée par son lac de loisirs et par une histoire aéronautique pionnière : Port-Aviation y fut le premier aérodrome organisé au monde en 1909. Son économie repose aujourd'hui sur un tissu dense de TPE et PME de proximité : artisans du bâtiment, commerces, entreprises de construction et de transport, restauration et professions libérales. Bien reliée au pôle d'emploi de l'Essonne et à Paris par le RER D, la commune offre un terrain idéal aux usages IA simples qui font gagner du temps aux petites structures.",
+    "Viry-Châtillon est une ville résidentielle de l'Essonne, marquée par son lac de loisirs et par une histoire aéronautique pionnière : Port-Aviation y fut le premier aérodrome organisé au monde en 1909. Son économie repose aujourd'hui sur un tissu dense de PME et TPE de proximité : artisans du bâtiment, commerces, entreprises de construction et de transport, restauration et professions libérales. Bien reliée au pôle d'emploi de l'Essonne et à Paris par le RER D, la commune offre un terrain idéal aux usages IA simples qui font gagner du temps aux petites structures.",
   ecosystemEn:
-    "Viry-Châtillon est une ville résidentielle de l'Essonne, marquée par son lac de loisirs et par une histoire aéronautique pionnière : Port-Aviation y fut le premier aérodrome organisé au monde en 1909. Son économie repose aujourd'hui sur un tissu dense de TPE et PME de proximité : artisans du bâtiment, commerces, entreprises de construction et de transport, restauration et professions libérales. Bien reliée au pôle d'emploi de l'Essonne et à Paris par le RER D, la commune offre un terrain idéal aux usages IA simples qui font gagner du temps aux petites structures.",
+    "Viry-Châtillon est une ville résidentielle de l'Essonne, marquée par son lac de loisirs et par une histoire aéronautique pionnière : Port-Aviation y fut le premier aérodrome organisé au monde en 1909. Son économie repose aujourd'hui sur un tissu dense de PME et TPE de proximité : artisans du bâtiment, commerces, entreprises de construction et de transport, restauration et professions libérales. Bien reliée au pôle d'emploi de l'Essonne et à Paris par le RER D, la commune offre un terrain idéal aux usages IA simples qui font gagner du temps aux petites structures.",
   distancesFr:
     "Viry-Châtillon est reliée à Paris en 30 minutes par le RER D (gare de Viry-Châtillon), via Juvisy. L'aéroport de Paris-Orly est à 10 minutes, Évry-Courcouronnes à 15 minutes et l'autoroute A6 traverse la commune.",
   distancesEn:
@@ -42,8 +42,8 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
       en: "Implémentation IA à Viry-Châtillon : automatisation des devis et factures du bâtiment, gestion de planning et de tournées, relances clients et reporting pour PME de construction et de transport.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Viry-Châtillon : sessions individuelles pour dirigeants de TPE et PME, sur chantier, en boutique ou en visio, pour exploiter l'IA dans la gestion quotidienne.",
-      en: "Accompagnement un-à-un à Viry-Châtillon : sessions individuelles pour dirigeants de TPE et PME, sur chantier, en boutique ou en visio, pour exploiter l'IA dans la gestion quotidienne.",
+      fr: "Accompagnement un-à-un à Viry-Châtillon : sessions individuelles pour dirigeants de PME et TPE, sur chantier, en boutique ou en visio, pour exploiter l'IA dans la gestion quotidienne.",
+      en: "Accompagnement un-à-un à Viry-Châtillon : sessions individuelles pour dirigeants de PME et TPE, sur chantier, en boutique ou en visio, pour exploiter l'IA dans la gestion quotidienne.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Viry-Châtillon : plateformes pour artisans, PME du bâtiment et commerces, avec demande de devis intelligente, prise de rendez-vous et suivi client automatisé.",
@@ -92,7 +92,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Site vitrine augmenté + IA de captation",
             detail:
-              "Pour les artisans du BTP, garages indépendants, commerces et professions libérales de Viry-Châtillon : site mobile-first, demande de devis intelligente, prise de RDV en ligne et relance automatisée. Devis à partir de 24-48 h selon la complexité.",
+              "Pour les artisans du BTP, garages indépendants, commerces et professions libérales de Viry-Châtillon : site mobile-first, demande de devis intelligente, prise de RDV en ligne et relance automatisée. Devis selon la complexité.",
           },
           {
             sizeLabel: "PME",
@@ -132,11 +132,11 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et combien de temps pour un devis ?",
-            a: "Hébergement en Union européenne par défaut, conforme RGPD. Pour un site ou une plateforme à Viry-Châtillon, nous remettons un devis à partir de 24-48 h selon la complexité, après un échange de cadrage qui précise le périmètre, les automatisations IA et les intégrations attendues.",
+            a: "Hébergement en Union européenne par défaut, conforme RGPD. Pour un site ou une plateforme à Viry-Châtillon, nous remettons un devis selon la complexité, après un échange de cadrage qui précise le périmètre, les automatisations IA et les intégrations attendues.",
           },
         ],
         guarantees:
-          "Engagement clair : périmètre, livrables et calendrier fixés au devis, remis à partir de 24-48 h selon la complexité. Hébergement en UE par défaut, conformité RGPD, DPO sur demande. Aucun verrou éditeur — code et CMS documentés, transférables à tout intégrateur de l'Essonne ou repris en interne. Votre équipe est formée à l'administration du site et des automatisations IA ; la maintenance reste optionnelle, jamais imposée.",
+          "Engagement clair : périmètre, livrables et calendrier fixés au devis, remis selon la complexité. Hébergement en UE par défaut, conformité RGPD, DPO sur demande. Aucun verrou éditeur — code et CMS documentés. Votre équipe est formée à l'administration du site et des automatisations IA ; la maintenance reste optionnelle, jamais imposée.",
       },
       en: {
         hero: "In Viry-Châtillon, business digital is anything but abstract: it serves the RN7 automotive corridor (avenue du Général de Gaulle) with its car dealerships, garages and vehicle inspection centres, the construction and services micro-businesses, the Seine quayside port logistics, and the subcontracting ecosystem orbiting the Renault Sport / Alpine F1 Team engine site established in the town since 1987. Axion-IA designs AI-augmented websites and SaaS platforms — custom-built, EU-hosted, no vendor lock-in — that turn a quote request or a workshop appointment into a customer actually handled.",
@@ -178,7 +178,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
             sizeLabel: "Micro-business",
             price: "Augmented brochure site + lead-capture AI",
             detail:
-              "For Viry-Châtillon construction trades, independent garages, retailers and professionals: mobile-first site, smart quote request, online booking and automated follow-up. Quote within 24-48 h depending on complexity.",
+              "For Viry-Châtillon construction trades, independent garages, retailers and professionals: mobile-first site, smart quote request, online booking and automated follow-up. Quote based on complexity.",
           },
           {
             sizeLabel: "SME",
@@ -230,7 +230,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Viry-Châtillon et en Essonne ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Viry-Châtillon et du nord de l'Essonne. Nous intervenons sur site ou en visio selon vos besoins.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Viry-Châtillon et du nord de l'Essonne. Nous intervenons sur site ou en visio selon vos besoins.",
     },
     {
       q: "Travaillez-vous avec les artisans et PME du bâtiment de Viry-Châtillon ?",

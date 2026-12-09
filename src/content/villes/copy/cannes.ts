@@ -9,9 +9,9 @@ export const CANNES_COPY: VilleCopy = {
   pitchEn:
     "Cannes (06), station mondiale Côte d'Azur célèbre pour son Festival international du film, son Palais des Festivals et la Croisette, concentre un tissu unique : hôtellerie de prestige, événementiel international, yachting et croisières, commerce de luxe, immobilier haut de gamme, et proximité immédiate du technopôle Sophia Antipolis. Axion-IA y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cannes (06). Nous accompagnons TPE et PME : hôtellerie de prestige (Croisette, Suquet), événementiel international (Festival, MIPIM, MIPCOM, Cannes Lions), yachting et brokers maritimes, retail luxe et bijouterie, immobilier haut de gamme, restaurateurs et tech entreprises proches Sophia Antipolis.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cannes (06). Nous accompagnons PME et TPE : hôtellerie de prestige (Croisette, Suquet), événementiel international (Festival, MIPIM, MIPCOM, Cannes Lions), yachting et brokers maritimes, retail luxe et bijouterie, immobilier haut de gamme, restaurateurs et tech entreprises proches Sophia Antipolis.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cannes (06). Nous accompagnons TPE et PME : hôtellerie de prestige (Croisette, Suquet), événementiel international (Festival, MIPIM, MIPCOM, Cannes Lions), yachting et brokers maritimes, retail luxe et bijouterie, immobilier haut de gamme, restaurateurs et tech entreprises proches Sophia Antipolis.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cannes (06). Nous accompagnons PME et TPE : hôtellerie de prestige (Croisette, Suquet), événementiel international (Festival, MIPIM, MIPCOM, Cannes Lions), yachting et brokers maritimes, retail luxe et bijouterie, immobilier haut de gamme, restaurateurs et tech entreprises proches Sophia Antipolis.",
   seoHook: "tourisme prestige, événementiel & yachting",
   ecosystemFr:
     "Cannes est l'une des stations balnéaires les plus prestigieuses au monde, structurée autour de la Croisette, du Palais des Festivals et du Vieux-Port. Tissu économique : hôtellerie 4/5 étoiles (Carlton, Majestic, Martinez), restauration gastronomique, événementiel B2B (12+ salons internationaux/an), yachting (Vieux-Port + Port Canto), retail luxe (rue d'Antibes), immobilier de prestige. Proximité immédiate Sophia Antipolis (15 km) — premier technopôle européen IT/biotech.",
@@ -42,8 +42,8 @@ export const CANNES_COPY: VilleCopy = {
       en: "Implémentation IA à Cannes : agents conversationnels multilingues conciergerie hôtelière, automatisation gestion événementielle, CRM yachting/retail luxe, prédiction occupation hôtelière, OCR factures gastronomie.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Cannes : sessions dans votre hôtel, agence, boutique ou en visio. Dirigeants TPE/PME tourisme prestige, événementiel, yachting et tech souhaitant maîtriser l'IA appliquée à leur métier.",
-      en: "Coaching 1-to-1 à Cannes : sessions dans votre hôtel, agence, boutique ou en visio. Dirigeants TPE/PME tourisme prestige, événementiel, yachting et tech souhaitant maîtriser l'IA appliquée à leur métier.",
+      fr: "Coaching 1-to-1 à Cannes : sessions dans votre hôtel, agence, boutique ou en visio. Dirigeants PME/TPE tourisme prestige, événementiel, yachting et tech souhaitant maîtriser l'IA appliquée à leur métier.",
+      en: "Coaching 1-to-1 à Cannes : sessions dans votre hôtel, agence, boutique ou en visio. Dirigeants PME/TPE tourisme prestige, événementiel, yachting et tech souhaitant maîtriser l'IA appliquée à leur métier.",
     },
   },
   services: {
@@ -54,7 +54,7 @@ export const CANNES_COPY: VilleCopy = {
           "Le Palais des Festivals enchaîne 79 événements professionnels et 380 000 accrédités par an : nous construisons des portails d'accréditation, billetterie et matchmaking exposants/visiteurs IA pour les organisateurs et prestataires gravitant autour de MIPIM, MIPCOM, MAPIC et ILTM, avec recherche sémantique multilingue (FR/EN/IT/AR).",
           "La filière image cannoise — Campus Georges Méliès et studios Bastide Rouge à La Bocca, 1 200 étudiants formés avec Vivendi, Canal+, Banijay et l'INA — et le World AI Film Festival font de Cannes un terrain naturel pour les plateformes SaaS de production audiovisuelle IA-native : pipelines de génération assistée, catalogues VOD, espaces de pré-vente de droits.",
           "Le yachting structure une économie B2B haut de gamme : Vieux-Port (650 anneaux dont 60 superyachts) et Port Pierre Canto (598 anneaux), brokers, chantiers de refit, crew management. Nous développons des plateformes de listing yachts, espaces clients VIP et e-commerce de services nautiques connectés à l'IA.",
-          "Le retail de luxe de la rue d'Antibes, l'hôtellerie 4/5 étoiles de la Croisette et la proximité du technopôle Sophia Antipolis (15 min) nous donnent un vivier de TPE/PME et de scale-ups tech pour qui nous livrons des boutiques e-commerce, conciergeries conversationnelles multilingues et sites vitrines à fort SEO local.",
+          "Le retail de luxe de la rue d'Antibes, l'hôtellerie 4/5 étoiles de la Croisette et la proximité du technopôle Sophia Antipolis (15 min) nous donnent un vivier de PME/TPE et de scale-ups tech pour qui nous livrons des boutiques e-commerce, conciergeries conversationnelles multilingues et sites vitrines à fort SEO local.",
         ],
         methodology: [
           {
@@ -80,7 +80,7 @@ export const CANNES_COPY: VilleCopy = {
           {
             step: "Recette, formation et transfert",
             detail:
-              "Tests d'acceptation sur site à Cannes, formation de vos équipes, remise de la documentation. Vous gardez la main complète sur le code, les modèles et l'hébergement — aucun verrou éditeur, déploiement repris en interne ou par tout intégrateur de la Côte d'Azur ou de Sophia Antipolis.",
+              "Tests d'acceptation sur site à Cannes, formation de vos équipes, remise de la documentation. Vous gardez la main complète sur le code, les modèles et l'hébergement — aucun verrou éditeur.",
           },
         ],
         pricing: [
@@ -124,7 +124,7 @@ export const CANNES_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis ?",
-            a: "Un premier devis est transmis à partir de 24 à 48 h selon la complexité du projet, après un échange de cadrage en visio ou sur site à Cannes. Pour une plateforme multi-modules connectée à vos outils existants, le chiffrage demande davantage d'analyse qu'un site vitrine.",
+            a: "Un premier devis est transmis selon la complexité du projet, après un échange de cadrage en visio ou sur site à Cannes. Pour une plateforme multi-modules connectée à vos outils existants, le chiffrage demande davantage d'analyse qu'un site vitrine.",
           },
           {
             q: "Qui héberge et maintient le site après la livraison ?",
@@ -132,7 +132,7 @@ export const CANNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code sur mesure ou CMS justifié selon votre besoin, jamais imposé. Hébergement en Union européenne par défaut, conformité RGPD vérifiée — critique pour les données nominatives des publics internationaux accrédités au Palais des Festivals. Vous gardez la maîtrise pleine du code, des modèles IA et de l'hébergement : aucun verrou éditeur, déploiement repris en interne ou par tout intégrateur de la Côte d'Azur. UX/UI, performance mobile et Web Vitals validés avant mise en production. Devis transmis à partir de 24 à 48 h selon la complexité.",
+          "Code sur mesure ou CMS justifié selon votre besoin, jamais imposé. Hébergement en Union européenne par défaut, conformité RGPD vérifiée — critique pour les données nominatives des publics internationaux accrédités au Palais des Festivals. Vous gardez la maîtrise pleine du code, des modèles IA et de l'hébergement : aucun verrou éditeur. UX/UI, performance mobile et Web Vitals validés avant mise en production. Devis transmis selon la complexité.",
       },
       en: {
         hero: "Cannes is the only French city where the audiovisual industry, global B2B trade shows and generative AI converge in one place: the Palais des Festivals hosts the six RX France markets (MIPIM, MIPTV, MIPCOM, MAPIC, ILTM) and, since 2025, the World AI Film Festival (WAIFF), co-organised by the Maison de l'IA and Institut EuropIA. Axion-IA designs AI-augmented websites and SaaS platforms for this specific ecosystem — production and post-production firms at the Bastide Rouge campus (La Bocca), accreditation and events agencies, yachting brokers and shipyards at the Vieux-Port and Port Pierre Canto, prestige Croisette hospitality — with custom code, UX/UI, mobile, multi-CMS e-commerce and EU-based GDPR-compliant hosting.",
@@ -210,7 +210,7 @@ export const CANNES_COPY: VilleCopy = {
           },
           {
             q: "How long for a quote?",
-            a: "A first quote is sent from 24 to 48 hours depending on project complexity, after a framing exchange by video or on site in Cannes. A multi-module platform connected to your existing tools requires more analysis than a showcase site.",
+            a: "A first quote is sent based on project complexity, after a framing exchange by video or on site in Cannes. A multi-module platform connected to your existing tools requires more analysis than a showcase site.",
           },
           {
             q: "Who hosts and maintains the site after delivery?",
@@ -218,7 +218,7 @@ export const CANNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Custom code or a justified CMS depending on your need, never imposed. EU hosting by default, GDPR compliance verified — critical for the personal data of the international audiences accredited at the Palais des Festivals. You keep full control of the code, AI models and hosting: no vendor lock-in, deployment taken over in-house or by any Côte d'Azur integrator. UX/UI, mobile performance and Web Vitals validated before go-live. Quote sent from 24 to 48 hours depending on complexity.",
+          "Custom code or a justified CMS depending on your need, never imposed. EU hosting by default, GDPR compliance verified — critical for the personal data of the international audiences accredited at the Palais des Festivals. You keep full control of the code, AI models and hosting: no vendor lock-in, deployment taken over in-house or by any Côte d'Azur integrator. UX/UI, mobile performance and Web Vitals validated before go-live. Quote sent based on complexity.",
       },
     },
   },

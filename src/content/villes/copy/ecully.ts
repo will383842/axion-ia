@@ -42,8 +42,8 @@ export const ECULLY_COPY: VilleCopy = {
       en: "Implémentation IA à Écully : agents conversationnels B2B haut de gamme, automatisation workflow corporate, classification documents stratégiques, CRM augmentés. Métropole de Lyon ouest.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Écully : sessions dans votre siège, cabinet, école, commerce ou en visio. Dirigeants corporate, professions libérales haut de gamme, artisans, gérants TPE/PME éculois.",
-      en: "Coaching 1-to-1 à Écully : sessions dans votre siège, cabinet, école, commerce ou en visio. Dirigeants corporate, professions libérales haut de gamme, artisans, gérants TPE/PME éculois.",
+      fr: "Coaching 1-to-1 à Écully : sessions dans votre siège, cabinet, école, commerce ou en visio. Dirigeants corporate, professions libérales haut de gamme, artisans, gérants PME/TPE éculois.",
+      en: "Coaching 1-to-1 à Écully : sessions dans votre siège, cabinet, école, commerce ou en visio. Dirigeants corporate, professions libérales haut de gamme, artisans, gérants PME/TPE éculois.",
     },
   },
   faqGeolocalisee: [

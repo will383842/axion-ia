@@ -5,10 +5,10 @@
 import type { VilleCopy } from "./types";
 
 const PITCH_FR =
-  "Axion-IA accompagne les TPE et PME de Carpentras, sous-préfecture du Vaucluse de 31 619 habitants au cœur du Comtat Venaissin. Williams intervient sur site auprès des artisans, commerçants, exploitations viticoles et entreprises agroalimentaires locales pour automatiser, en code custom, leurs tâches administratives, devis et relances clients. Aucun no-code propriétaire, pas de SaaS verrouillant : du code documenté, livré et maintenable.";
+  "Axion-IA accompagne les PME et TPE de Carpentras, sous-préfecture du Vaucluse de 31 619 habitants au cœur du Comtat Venaissin. Williams intervient sur site auprès des artisans, commerçants, exploitations viticoles et entreprises agroalimentaires locales pour automatiser, en code custom, leurs tâches administratives, devis et relances clients. Aucun no-code propriétaire, pas de SaaS verrouillant : du code documenté, livré et maintenable.";
 
 const DIRECT_ANSWER_FR =
-  "Axion-IA intervient à Carpentras pour les TPE et PME du Vaucluse : viticulteurs des AOC Ventoux et Côtes-du-Rhône, commerçants du marché provençal du vendredi (classé Site remarquable du goût), artisans BTP, professions libérales et restaurateurs. La ville est desservie par le réseau Avignon-TGV (30 km, 38 min de train). Nous intervenons partout en France, sur place ou à distance, pour cadrer le besoin, livrer du code custom Python ou TypeScript, et former l'équipe. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, accompagnement 1-à-1 {{price:intervention-dirigeants|flat}} — tarifs publics, pas de licence cachée.";
+  "Axion-IA intervient à Carpentras pour les PME et TPE du Vaucluse : viticulteurs des AOC Ventoux et Côtes-du-Rhône, commerçants du marché provençal du vendredi (classé Site remarquable du goût), artisans BTP, professions libérales et restaurateurs. La ville est desservie par le réseau Avignon-TGV (30 km, 38 min de train). Nous intervenons partout en France, sur place ou à distance, pour cadrer le besoin, livrer du code custom Python ou TypeScript, et former l'équipe. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, accompagnement 1-à-1 {{price:intervention-dirigeants|flat}} — tarifs publics, pas de licence cachée.";
 
 const ECOSYSTEM_FR =
   "Carpentras est la 4e commune du Vaucluse avec 31 619 habitants (Insee 2023, +11,69 % depuis 2017). Le tissu économique repose sur la viticulture (22,8 % de la surface communale en vignes AOC Ventoux et Côtes-du-Rhône-Villages), l'agroalimentaire (berlingot de Carpentras, truffe noire du Vaucluse, marché aux truffes hivernal), le commerce indépendant (marché hebdomadaire du vendredi matin, environ 350 forains) et les services aux entreprises. La sous-préfecture concentre administrations, professions libérales et un hôpital de bassin.";
@@ -85,7 +85,7 @@ const VILLE_COPY: VilleCopy = {
           {
             step: "Mise en ligne et transfert",
             detail:
-              "Déploiement, mesure des performances (Web Vitals, conversion), passation complète. Vous êtes propriétaire du code et des accès — maintenance reprenable en interne ou par tout prestataire, sans dépendance Axion-IA.",
+              "Déploiement, mesure des performances (Web Vitals, conversion), passation complète. Vous êtes propriétaire du code et des accès — sans dépendance Axion-IA.",
           },
         ],
         pricing: [
@@ -129,7 +129,7 @@ const VILLE_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour obtenir un devis ?",
-            a: "Un devis est établi à partir de 24-48 h selon la complexité du projet, après un premier échange de cadrage. Pour un site vitrine ou un e-commerce simple, le périmètre se chiffre rapidement ; pour une plateforme SaaS ou un portail B2B, le cadrage est plus détaillé.",
+            a: "Un devis est établi selon la complexité du projet, après un premier échange de cadrage. Pour un site vitrine ou un e-commerce simple, le périmètre se chiffre rapidement ; pour une plateforme SaaS ou un portail B2B, le cadrage est plus détaillé.",
           },
           {
             q: "Revendiquez-vous l'UX/UI, le mobile et le multi-CMS, ou seulement l'IA ?",
@@ -137,7 +137,7 @@ const VILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom documenté, livré et maintenable : vous êtes propriétaire de la plateforme et de tous les accès, sans verrou éditeur ni licence SaaS récurrente imposée. Hébergement en Union européenne par défaut, conformité RGPD (DPA, registre des traitements, pas d'entraînement de modèle externe sur vos données clients viticoles ou commerciales). Maquettes UX/UI validées avant développement, performances Web mesurées à la livraison, formation de votre équipe à Carpentras incluse. Devis établi à partir de 24-48 h selon la complexité ; maintenance reprenable en interne ou par tout prestataire local.",
+          "Code custom documenté, livré et maintenable : vous êtes propriétaire de la plateforme et de tous les accès, sans verrou éditeur ni licence SaaS récurrente imposée. Hébergement en Union européenne par défaut, conformité RGPD (DPA, registre des traitements, pas d'entraînement de modèle externe sur vos données clients viticoles ou commerciales). Maquettes UX/UI validées avant développement, performances Web mesurées à la livraison, formation de votre équipe à Carpentras incluse. Devis établi selon la complexité.",
       },
       en: {
         hero: "Axion-IA builds AI-augmented websites and SaaS platforms for businesses in Carpentras and the Comtat Venaissin, grounded in their real activity: online sales for AOC Ventoux and Côtes-du-Rhône-Villages wine estates, B2B catalogues for the agrifood players of the Bellecour / Carpensud zone (grocery, fruit and vegetables, plant-based processing), e-commerce stores for berlingot confectioners and the Friday-market traders. Custom code, bespoke UX/UI, mobile-first, multi-CMS e-commerce (Shopify, WooCommerce, headless) and AI building blocks (RAG chatbot, semantic search, product-sheet generation) — EU hosting, GDPR-compliant, zero vendor lock-in. The kick-off happens on site in Carpentras, including at the La Gare Numérique third-place.",
@@ -215,7 +215,7 @@ const VILLE_COPY: VilleCopy = {
           },
           {
             q: "How long to get a quote?",
-            a: "A quote is issued from 24-48 h depending on project complexity, after an initial framing exchange. For a showcase site or simple e-commerce, scope is costed quickly; for a SaaS platform or B2B portal, framing is more detailed.",
+            a: "A quote is issued depending on project complexity, after an initial framing exchange. For a showcase site or simple e-commerce, scope is costed quickly; for a SaaS platform or B2B portal, framing is more detailed.",
           },
           {
             q: "Do you claim UX/UI, mobile and multi-CMS, or only AI?",
@@ -223,7 +223,7 @@ const VILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Documented custom code, delivered and maintainable: you own the platform and all access, with no vendor lock-in and no imposed recurring SaaS licence. EU hosting by default, GDPR compliance (DPA, processing register, no external model training on your wine or commercial customer data). UX/UI mockups validated before development, web performance measured at delivery, training of your team in Carpentras included. Quote issued from 24-48 h depending on complexity; maintenance can be taken in-house or by any local provider.",
+          "Documented custom code, delivered and maintainable: you own the platform and all access, with no vendor lock-in and no imposed recurring SaaS licence. EU hosting by default, GDPR compliance (DPA, processing register, no external model training on your wine or commercial customer data). UX/UI mockups validated before development, web performance measured at delivery, training of your team in Carpentras included. Quote issued depending on complexity; maintenance can be taken in-house or by any local provider.",
       },
     },
   },

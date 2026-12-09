@@ -42,8 +42,8 @@ export const LIVRON_SUR_DROME_COPY: VilleCopy = {
       en: "Implémentation IA à Livron-sur-Drôme : prédiction maintenance industrielle, classification photos vergers/cultures, optimisation supply chain A7, agents conversationnels.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Livron-sur-Drôme : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME livronnaises.",
-      en: "Coaching 1-to-1 à Livron-sur-Drôme : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME livronnaises.",
+      fr: "Coaching 1-to-1 à Livron-sur-Drôme : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE livronnaises.",
+      en: "Coaching 1-to-1 à Livron-sur-Drôme : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE livronnaises.",
     },
   },
   faqGeolocalisee: [

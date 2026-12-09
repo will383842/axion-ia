@@ -42,8 +42,8 @@ export const CORBAS_COPY: VilleCopy = {
       en: "Implémentation IA à Corbas : optimisation supply chain alimentaire MIN, prédiction demande produits frais, classification photos fruits/légumes, agents conversationnels B2B grossistes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Corbas : sessions dans votre espace MIN, entrepôt, atelier agroalimentaire ou en visio. Grossistes MIN, dirigeants logistique, artisans, gérants TPE/PME corbasiens.",
-      en: "Coaching 1-to-1 à Corbas : sessions dans votre espace MIN, entrepôt, atelier agroalimentaire ou en visio. Grossistes MIN, dirigeants logistique, artisans, gérants TPE/PME corbasiens.",
+      fr: "Coaching 1-to-1 à Corbas : sessions dans votre espace MIN, entrepôt, atelier agroalimentaire ou en visio. Grossistes MIN, dirigeants logistique, artisans, gérants PME/TPE corbasiens.",
+      en: "Coaching 1-to-1 à Corbas : sessions dans votre espace MIN, entrepôt, atelier agroalimentaire ou en visio. Grossistes MIN, dirigeants logistique, artisans, gérants PME/TPE corbasiens.",
     },
   },
   faqGeolocalisee: [

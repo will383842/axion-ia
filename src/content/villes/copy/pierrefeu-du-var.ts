@@ -42,8 +42,8 @@ export const PIERREFEU_DU_VAR_COPY: VilleCopy = {
       en: "Implémentation IA à Pierrefeu-du-Var : gestion parcellaire viticole, traçabilité vendanges, marketing IA vente directe caveau, agents conversationnels œnotourisme, automatisation devis BTP. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pierrefeu-du-Var : sessions pour vignerons AOC, oléiculteurs et gérants TPE/PME artisanat et services souhaitant maîtriser l'IA dans leur quotidien.",
-      en: "Coaching 1-to-1 à Pierrefeu-du-Var : sessions pour vignerons AOC, oléiculteurs et gérants TPE/PME artisanat et services souhaitant maîtriser l'IA dans leur quotidien.",
+      fr: "Coaching 1-to-1 à Pierrefeu-du-Var : sessions pour vignerons AOC, oléiculteurs et gérants PME/TPE artisanat et services souhaitant maîtriser l'IA dans leur quotidien.",
+      en: "Coaching 1-to-1 à Pierrefeu-du-Var : sessions pour vignerons AOC, oléiculteurs et gérants PME/TPE artisanat et services souhaitant maîtriser l'IA dans leur quotidien.",
     },
   },
   faqGeolocalisee: [

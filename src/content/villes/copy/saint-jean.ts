@@ -65,7 +65,7 @@ export const SAINT_JEAN_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA individuel à Saint-Jean ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Saint-Jean. Format flexible : locaux, visio ou coworking. À partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Saint-Jean. Format flexible : locaux, visio ou coworking. À partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

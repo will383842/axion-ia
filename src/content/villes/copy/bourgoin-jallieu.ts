@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Bourgoin-Jallieu, capitale du Nord-Isère. Berceau de l'ennoblissement textile et devenu carrefour logistique de la CAPI sur l'axe A43, Berjallie concentre des prestataires de l'entreposage, du commerce de gros et de l'industrie. Nous y ancrons l'IA dans le quotidien réel : automatisation des devis, suivi des expéditions, relances clients, support administratif.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les PME et TPE de Bourgoin-Jallieu, capitale du Nord-Isère. Berceau de l'ennoblissement textile et devenu carrefour logistique de la CAPI sur l'axe A43, Berjallie concentre des prestataires de l'entreposage, du commerce de gros et de l'industrie. Nous y ancrons l'IA dans le quotidien réel : automatisation des devis, suivi des expéditions, relances clients, support administratif.",
   pitchEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Bourgoin-Jallieu, capitale du Nord-Isère. Berceau de l'ennoblissement textile et devenu carrefour logistique de la CAPI sur l'axe A43, Berjallie concentre des prestataires de l'entreposage, du commerce de gros et de l'industrie. Nous y ancrons l'IA dans le quotidien réel : automatisation des devis, suivi des expéditions, relances clients, support administratif.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les PME et TPE de Bourgoin-Jallieu, capitale du Nord-Isère. Berceau de l'ennoblissement textile et devenu carrefour logistique de la CAPI sur l'axe A43, Berjallie concentre des prestataires de l'entreposage, du commerce de gros et de l'industrie. Nous y ancrons l'IA dans le quotidien réel : automatisation des devis, suivi des expéditions, relances clients, support administratif.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourgoin-Jallieu (Nord-Isère). Nous accompagnons en priorité les TPE et PME locales — entrepôts logistiques de la CAPI, négociants en commerce de gros, ateliers d'ennoblissement textile, artisans du bâtiment, commerces et professions libérales. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourgoin-Jallieu (Nord-Isère). Nous accompagnons en priorité les PME et TPE locales — entrepôts logistiques de la CAPI, négociants en commerce de gros, ateliers d'ennoblissement textile, artisans du bâtiment, commerces et professions libérales. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourgoin-Jallieu (Nord-Isère). Nous accompagnons en priorité les TPE et PME locales — entrepôts logistiques de la CAPI, négociants en commerce de gros, ateliers d'ennoblissement textile, artisans du bâtiment, commerces et professions libérales. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourgoin-Jallieu (Nord-Isère). Nous accompagnons en priorité les PME et TPE locales — entrepôts logistiques de la CAPI, négociants en commerce de gros, ateliers d'ennoblissement textile, artisans du bâtiment, commerces et professions libérales. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   seoHook: "logistique CAPI & textile",
   ecosystemFr:
-    "Bourgoin-Jallieu, ville-centre de la CAPI (Communauté d'Agglomération Porte de l'Isère), s'est construite sur l'industrie textile et l'ennoblissement avant de devenir une grande plateforme logistique du couloir rhodanien. Le tissu local mêle entrepôts et transport, négoce de gros, sous-traitance industrielle (produits métalliques, agroalimentaire), artisanat du bâtiment et commerces de centre-ville. Ce maillage de TPE et PME, dépendant de marges serrées et de flux tendus, trouve dans l'IA opérationnelle un levier direct de productivité.",
+    "Bourgoin-Jallieu, ville-centre de la CAPI (Communauté d'Agglomération Porte de l'Isère), s'est construite sur l'industrie textile et l'ennoblissement avant de devenir une grande plateforme logistique du couloir rhodanien. Le tissu local mêle entrepôts et transport, négoce de gros, sous-traitance industrielle (produits métalliques, agroalimentaire), artisanat du bâtiment et commerces de centre-ville. Ce maillage de PME et TPE, dépendant de marges serrées et de flux tendus, trouve dans l'IA opérationnelle un levier direct de productivité.",
   ecosystemEn:
-    "Bourgoin-Jallieu, ville-centre de la CAPI (Communauté d'Agglomération Porte de l'Isère), s'est construite sur l'industrie textile et l'ennoblissement avant de devenir une grande plateforme logistique du couloir rhodanien. Le tissu local mêle entrepôts et transport, négoce de gros, sous-traitance industrielle (produits métalliques, agroalimentaire), artisanat du bâtiment et commerces de centre-ville. Ce maillage de TPE et PME, dépendant de marges serrées et de flux tendus, trouve dans l'IA opérationnelle un levier direct de productivité.",
+    "Bourgoin-Jallieu, ville-centre de la CAPI (Communauté d'Agglomération Porte de l'Isère), s'est construite sur l'industrie textile et l'ennoblissement avant de devenir une grande plateforme logistique du couloir rhodanien. Le tissu local mêle entrepôts et transport, négoce de gros, sous-traitance industrielle (produits métalliques, agroalimentaire), artisanat du bâtiment et commerces de centre-ville. Ce maillage de PME et TPE, dépendant de marges serrées et de flux tendus, trouve dans l'IA opérationnelle un levier direct de productivité.",
   distancesFr:
     "Bourgoin-Jallieu se situe sur l'A43 entre Lyon (40 km, 35 min) et l'aéroport Lyon-Saint-Exupéry (25 km, 25 min). La gare relie Lyon Part-Dieu en moins de 40 min. Nous intervenons sur place ou à distance sur tout le Nord-Isère : La Tour-du-Pin, L'Isle-d'Abeau, Villefontaine et la plaine de la CAPI.",
   distancesEn:
@@ -30,20 +30,20 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Bourgoin-Jallieu : diagnostic des flux logistiques, devis et relances dans les entrepôts CAPI, le négoce de gros et l'artisanat. ROI chiffré, priorité TPE/PME.",
-      en: "Audit IA à Bourgoin-Jallieu : diagnostic des flux logistiques, devis et relances dans les entrepôts CAPI, le négoce de gros et l'artisanat. ROI chiffré, priorité TPE/PME.",
+      fr: "Audit IA à Bourgoin-Jallieu : diagnostic des flux logistiques, devis et relances dans les entrepôts CAPI, le négoce de gros et l'artisanat. ROI chiffré, priorité PME/TPE.",
+      en: "Audit IA à Bourgoin-Jallieu : diagnostic des flux logistiques, devis et relances dans les entrepôts CAPI, le négoce de gros et l'artisanat. ROI chiffré, priorité PME/TPE.",
     },
     interventions: {
       fr: "Interventions IA sur site à Bourgoin-Jallieu : formats courts adaptés aux équipes d'entrepôt, de négoce ou de commerce. Vos collaborateurs repartent autonomes sur leurs outils.",
       en: "Interventions IA sur site à Bourgoin-Jallieu : formats courts adaptés aux équipes d'entrepôt, de négoce ou de commerce. Vos collaborateurs repartent autonomes sur leurs outils.",
     },
     implementation: {
-      fr: "Implémentation IA à Bourgoin-Jallieu : automatisation devis et suivi expéditions, agents conversationnels B2B, classification documents, relance impayés pour TPE et PME.",
-      en: "Implémentation IA à Bourgoin-Jallieu : automatisation devis et suivi expéditions, agents conversationnels B2B, classification documents, relance impayés pour TPE et PME.",
+      fr: "Implémentation IA à Bourgoin-Jallieu : automatisation devis et suivi expéditions, agents conversationnels B2B, classification documents, relance impayés pour PME et TPE.",
+      en: "Implémentation IA à Bourgoin-Jallieu : automatisation devis et suivi expéditions, agents conversationnels B2B, classification documents, relance impayés pour PME et TPE.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bourgoin-Jallieu : sessions dans votre bureau, entrepôt ou commerce, ou en visio. Pour dirigeants de TPE/PME berjalliennes qui veulent piloter l'IA eux-mêmes.",
-      en: "Coaching 1-to-1 à Bourgoin-Jallieu : sessions dans votre bureau, entrepôt ou commerce, ou en visio. Pour dirigeants de TPE/PME berjalliennes qui veulent piloter l'IA eux-mêmes.",
+      fr: "Coaching 1-to-1 à Bourgoin-Jallieu : sessions dans votre bureau, entrepôt ou commerce, ou en visio. Pour dirigeants de PME/TPE berjalliennes qui veulent piloter l'IA eux-mêmes.",
+      en: "Coaching 1-to-1 à Bourgoin-Jallieu : sessions dans votre bureau, entrepôt ou commerce, ou en visio. Pour dirigeants de PME/TPE berjalliennes qui veulent piloter l'IA eux-mêmes.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Bourgoin-Jallieu : plateformes et outils IA sur mesure pour négociants, logisticiens et commerces du Nord-Isère — portails clients, suivi de commandes, devis intelligents.",
@@ -53,7 +53,7 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Bourgoin-Jallieu des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos catalogues et fiches techniques, recherche sémantique, suivi d'expédition et automatisations. Pensé pour la réalité du Nord-Isère — logisticiens de la CAPI sur l'A43, textile technique et composites dans la lignée de Porcher Industries, négoce de gros et enseignes du Parc de la Maladière. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Bourgoin-Jallieu, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Bourgoin-Jallieu des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos catalogues et fiches techniques, recherche sémantique, suivi d'expédition et automatisations. Pensé pour la réalité du Nord-Isère — logisticiens de la CAPI sur l'A43, textile technique et composites dans la lignée de Porcher Industries, négoce de gros et enseignes du Parc de la Maladière. Devis selon la complexité, hébergement UE/RGPD. Kick-off en présentiel à Bourgoin-Jallieu, itérations à distance.",
         whyHere: [
           "Projets web & SaaS calés sur le tissu berjallien : logistique et entreposage de la CAPI (~10 000 emplois sur l'axe A43), textile technique et composites façon Porcher Industries, négoce de gros et industrie (Vicat, Thermador, Minimax, Radiall, Nemera).",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA : configurateurs produit textile/composites, portails de suivi de commande, fiches techniques structurées.",
@@ -64,7 +64,7 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
           {
             step: "Cadrage à Bourgoin-Jallieu",
             detail:
-              "Atelier sur site (votre bureau, entrepôt de la CAPI ou commerce de la Maladière) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (votre bureau, entrepôt de la CAPI ou commerce de la Maladière) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -83,8 +83,7 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
           },
           {
             step: "Livraison + autonomie",
-            detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : tout est transférable à un prestataire du Nord-Isère ou repris en interne.",
+            detail: "Code, bases et modèles livrés chez vous (hébergement UE possible).",
           },
         ],
         pricing: [
@@ -128,18 +127,18 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
           },
           {
             q: "Mes données et mon code restent-ils en Europe et chez moi ?",
-            a: "Oui. Toute la chaîne est hébergeable en UE (Hetzner Frankfurt), conforme RGPD, sans transit hors UE sans DPA. Le code source, les bases et les modèles sont livrés dans votre infrastructure : propriété totale, aucun abonnement imposé, transférable à tout prestataire du Nord-Isère.",
+            a: "Oui. Toute la chaîne est hébergeable en UE (Hetzner Frankfurt), conforme RGPD, sans transit hors UE sans DPA. Le code source, les bases et les modèles sont livrés dans votre infrastructure.",
           },
           {
             q: "Le devis est-il ferme et quel est le délai d'intervention ?",
-            a: "Après le cadrage, on remet un devis ferme en forfait fixe, à partir de 24-48 h selon la complexité. Nous intervenons partout en France, sur place ou à distance. Pas de régie ni de dérive horaire cachée.",
+            a: "Après le cadrage, on remet un devis ferme en forfait fixe, selon la complexité. Nous intervenons partout en France, sur place ou à distance. Pas de régie ni de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison logistique. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du Nord-Isère ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison logistique. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD.",
       },
       en: {
-        hero: "In Bourgoin-Jallieu, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your catalogues and technical sheets, semantic search, shipment tracking and automations. Built for the reality of the Nord-Isère — CAPI logistics operators on the A43, technical textiles and composites in the lineage of Porcher Industries, wholesale trade and the retailers of the Parc de la Maladière. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site kick-off in Bourgoin-Jallieu, remote iterations.",
+        hero: "In Bourgoin-Jallieu, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your catalogues and technical sheets, semantic search, shipment tracking and automations. Built for the reality of the Nord-Isère — CAPI logistics operators on the A43, technical textiles and composites in the lineage of Porcher Industries, wholesale trade and the retailers of the Parc de la Maladière. Quote depending on complexity, EU/GDPR hosting. On-site kick-off in Bourgoin-Jallieu, remote iterations.",
         whyHere: [
           "Web & SaaS projects tuned to the Berjallie fabric: CAPI logistics and warehousing (~10,000 jobs on the A43 axis), technical textiles and composites in the Porcher Industries tradition, wholesale trade and industry (Vicat, Thermador, Minimax, Radiall, Nemera).",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick: product configurators for textiles/composites, order-tracking portals, structured technical sheets.",
@@ -150,7 +149,7 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
           {
             step: "Scoping in Bourgoin-Jallieu",
             detail:
-              "On-site workshop (your office, a CAPI warehouse or a Maladière store): goals, user journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop (your office, a CAPI warehouse or a Maladière store): goals, user journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -218,11 +217,11 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
           },
           {
             q: "Is the quote firm and how fast can you come to Bourgoin-Jallieu?",
-            a: "After scoping, we issue a firm fixed-price quote, from 24-48 h depending on complexity. We work across France, on site or remotely, and travel across the CAPI (L'Isle-d'Abeau, Villefontaine, La Tour-du-Pin). No time-and-materials, no hidden hourly drift.",
+            a: "After scoping, we issue a firm fixed-price quote, depending on complexity. We work across France, on site or remotely, and travel across the CAPI (L'Isle-d'Abeau, Villefontaine, La Tour-du-Pin). No time-and-materials, no hidden hourly drift.",
           },
         ],
         guarantees:
-          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting an existing site, even in peak logistics season. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Nord-Isère provider or taken in-house.",
+          "Firm fixed-price quote (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting an existing site, even in peak logistics season. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Nord-Isère provider or taken in-house.",
       },
     },
   },
@@ -230,7 +229,7 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Bourgoin-Jallieu et dans la CAPI ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Bourgoin-Jallieu et de toute la CAPI (L'Isle-d'Abeau, Villefontaine, La Tour-du-Pin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Bourgoin-Jallieu et de toute la CAPI (L'Isle-d'Abeau, Villefontaine, La Tour-du-Pin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les entrepôts et logisticiens du Nord-Isère ?",
@@ -238,7 +237,7 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous le négoce de gros et l'industrie textile ?",
-      a: "Oui, négociants en commerce de gros et ateliers d'ennoblissement textile font partie de notre cible TPE/PME. Automatisation des devis, gestion des stocks et support administratif.",
+      a: "Oui, négociants en commerce de gros et ateliers d'ennoblissement textile font partie de notre cible PME/TPE. Automatisation des devis, gestion des stocks et support administratif.",
     },
     {
       q: "Quels services pour les artisans et commerces de Berjallie ?",

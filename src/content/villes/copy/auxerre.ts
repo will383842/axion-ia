@@ -7,9 +7,9 @@ import type { VilleCopy } from "./types";
 
 export const AUXERRE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Auxerre, préfecture de l'Yonne (35 097 habitants), dans l'adoption d'outils d'intelligence artificielle développés sur mesure. Principal bassin d'emploi du département, la ville concentre commerces, administrations, viticulture (proximité du vignoble de Chablis) et tourisme patrimonial autour de la cathédrale Saint-Étienne et de l'abbaye Saint-Germain. Notre cabinet code des solutions IA sur mesure, sans no-code, pour les dirigeants auxerrois cherchant à automatiser leurs processus métiers.",
+    "Axion-IA accompagne les PME et TPE d'Auxerre, préfecture de l'Yonne (35 097 habitants), dans l'adoption d'outils d'intelligence artificielle développés sur mesure. Principal bassin d'emploi du département, la ville concentre commerces, administrations, viticulture (proximité du vignoble de Chablis) et tourisme patrimonial autour de la cathédrale Saint-Étienne et de l'abbaye Saint-Germain. Notre cabinet code des solutions IA sur mesure, sans no-code, pour les dirigeants auxerrois cherchant à automatiser leurs processus métiers.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Auxerre, préfecture de l'Yonne (35 097 habitants), dans l'adoption d'outils d'intelligence artificielle développés sur mesure. Principal bassin d'emploi du département, la ville concentre commerces, administrations, viticulture (proximité du vignoble de Chablis) et tourisme patrimonial autour de la cathédrale Saint-Étienne et de l'abbaye Saint-Germain. Notre cabinet code des solutions IA sur mesure, sans no-code, pour les dirigeants auxerrois cherchant à automatiser leurs processus métiers.",
+    "Axion-IA accompagne les PME et TPE d'Auxerre, préfecture de l'Yonne (35 097 habitants), dans l'adoption d'outils d'intelligence artificielle développés sur mesure. Principal bassin d'emploi du département, la ville concentre commerces, administrations, viticulture (proximité du vignoble de Chablis) et tourisme patrimonial autour de la cathédrale Saint-Étienne et de l'abbaye Saint-Germain. Notre cabinet code des solutions IA sur mesure, sans no-code, pour les dirigeants auxerrois cherchant à automatiser leurs processus métiers.",
   directAnswerFr:
     "Axion-IA se déplace à Auxerre (Yonne, Bourgogne-Franche-Comté) pour accompagner les TPE, PME et ETI locales dans leurs projets d'intelligence artificielle. Située à 1h35 de Paris-Bercy en train et à 1h55 de Dijon, Auxerre est le principal bassin d'emploi du département, avec des activités tournées vers le commerce, l'administration publique, la viticulture (Chablis), le tourisme et l'industrie alimentaire. Nous proposons audits, interventions sur site, implémentations et accompagnements 1-to-1, avec tarifs publics affichés dès {{price:audit-flash|flat}}.",
   directAnswerEn:
@@ -33,8 +33,8 @@ export const AUXERRE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Auxerre pour TPE et PME locales — cartographie des processus automatisables dans le commerce, l'administration ou la viticulture, dès {{price:audit-flash|flat}} (Audit sur place 4 h).",
-      en: "Audit IA à Auxerre pour TPE et PME locales — cartographie des processus automatisables dans le commerce, l'administration ou la viticulture, dès {{price:audit-flash|flat}} (Audit sur place 4 h).",
+      fr: "Audit IA à Auxerre pour PME et TPE locales — cartographie des processus automatisables dans le commerce, l'administration ou la viticulture, dès {{price:audit-flash|flat}} (Audit sur place 4 h).",
+      en: "Audit IA à Auxerre pour PME et TPE locales — cartographie des processus automatisables dans le commerce, l'administration ou la viticulture, dès {{price:audit-flash|flat}} (Audit sur place 4 h).",
     },
     interventions: {
       fr: "Intervention sur site à Auxerre pour automatiser tâches répétitives (devis, relances, comptes-rendus, reporting) — Formation 4 h dès {{price:intervention-4h|flat}}.",
@@ -45,8 +45,8 @@ export const AUXERRE_COPY: VilleCopy = {
       en: "Implémentation IA à Auxerre dans le commerce, le tourisme ou l'industrie alimentaire — code custom intégré à vos outils existants, dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Accompagnement 1-to-1 à Auxerre pour dirigeants de TPE et PME — stratégie IA personnalisée selon votre secteur (commerce, viticulture, administration), dès {{price:intervention-dirigeants|flat}}.",
-      en: "Accompagnement 1-to-1 à Auxerre pour dirigeants de TPE et PME — stratégie IA personnalisée selon votre secteur (commerce, viticulture, administration), dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Accompagnement 1-to-1 à Auxerre pour dirigeants de PME et TPE — stratégie IA personnalisée selon votre secteur (commerce, viticulture, administration), dès {{price:intervention-dirigeants|flat}}.",
+      en: "Accompagnement 1-to-1 à Auxerre pour dirigeants de PME et TPE — stratégie IA personnalisée selon votre secteur (commerce, viticulture, administration), dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -83,7 +83,7 @@ export const AUXERRE_COPY: VilleCopy = {
           {
             step: "Mise en ligne et autonomie",
             detail:
-              "Déploiement, formation de vos équipes auxerroises et remise de la documentation. Vous gardez la main sur le code, les contenus et les modèles — transférable à tout intégrateur ou repris en interne, sans dépendance contractuelle Axion-IA.",
+              "Déploiement, formation de vos équipes auxerroises et remise de la documentation. Vous gardez la main sur le code, les contenus et les modèles — sans dépendance contractuelle Axion-IA.",
           },
         ],
         pricing: [
@@ -127,15 +127,11 @@ export const AUXERRE_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai démarrez-vous un projet à Auxerre ?",
-            a: "Nous fournissons un devis à partir de 24 à 48 h selon la complexité du projet. Le cadrage initial se fait par un kick-off sur site à Auxerre ou dans votre commune de l'Auxerrois, puis nous alternons développement à distance et points d'avancement réguliers.",
-          },
-          {
-            q: "Mes données et mon site restent-ils conformes au RGPD et sans verrou éditeur ?",
-            a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD, et code que vous possédez intégralement : contenus, modèles et plateforme sont transférables à tout intégrateur ou repris par vos équipes auxerroises, sans dépendance contractuelle à Axion-IA.",
+            a: "Nous fournissons un devis selon la complexité du projet. Le cadrage initial se fait par un kick-off sur site à Auxerre ou dans votre commune de l'Auxerrois, puis nous alternons développement à distance et points d'avancement réguliers.",
           },
         ],
         guarantees:
-          "Devis fourni à partir de 24 à 48 h selon la complexité. Code sur mesure que vous possédez, hébergement en Union européenne par défaut et conformité RGPD sur tous les sites et plateformes livrés. UX/UI et mobile-first, e-commerce multi-CMS et brique IA assemblés selon votre métier réel — ETI industrielle de Monéteau, domaine viticole du Chablisien, commerce du centre d'Auxerre ou nouvelle implantation d'AuxR_Parc. Aucun verrou éditeur : contenus, modèles et plateforme sont transférables à tout intégrateur ou repris en interne. Kick-off systématiquement à Auxerre ou dans l'Auxerrois.",
+          "Devis fourni selon la complexité. Code sur mesure que vous possédez, hébergement en Union européenne par défaut et conformité RGPD sur tous les sites et plateformes livrés. UX/UI et mobile-first, e-commerce multi-CMS et brique IA assemblés selon votre métier réel — ETI industrielle de Monéteau, domaine viticole du Chablisien, commerce du centre d'Auxerre ou nouvelle implantation d'AuxR_Parc. Aucun verrou éditeur : contenus. Kick-off systématiquement à Auxerre ou dans l'Auxerrois.",
       },
       en: {
         hero: "Axion-IA designs AI-augmented websites and SaaS platforms for the Auxerre business community — capital of the Yonne department and its leading employment area, with 7,536 active businesses across the Auxerrois agglomeration. We work for local industrial mid-caps (HMY France in Monéteau, a leader in store fittings and retail furniture; food groups Duc and Eurial Ultra Frais) as well as for the Chablis wine estates (Irancy, Saint-Bris-le-Vineux, Chitry) wanting to sell online, and for downtown shops and services. Custom code, UX/UI and mobile-first, multi-CMS e-commerce, an AI layer (RAG chatbot, semantic search, agents) — hosted in the European Union, GDPR-compliant, with no vendor lock-in.",
@@ -213,15 +209,11 @@ export const AUXERRE_COPY: VilleCopy = {
           },
           {
             q: "How quickly do you start a project in Auxerre?",
-            a: "We provide a quote from 24 to 48 hours depending on project complexity. Initial framing is done through an on-site kick-off in Auxerre or your Auxerrois commune, then we alternate remote development with regular progress reviews.",
-          },
-          {
-            q: "Do my data and site stay GDPR-compliant and lock-in free?",
-            a: "Yes. EU hosting by default, GDPR compliance, and code you fully own: content, models and platform are transferable to any integrator or taken over by your Auxerre teams, with no contractual dependency on Axion-IA.",
+            a: "We provide a quote based on project complexity. Initial framing is done through an on-site kick-off in Auxerre or your Auxerrois commune, then we alternate remote development with regular progress reviews.",
           },
         ],
         guarantees:
-          "Quote provided from 24 to 48 hours depending on complexity. Custom code that you own, EU hosting by default and GDPR compliance on every site and platform delivered. UX/UI and mobile-first, multi-CMS e-commerce and an AI layer assembled around your real business — Monéteau industrial mid-cap, Chablisien wine estate, downtown Auxerre shop or new AuxR_Parc arrival. No vendor lock-in: content, models and platform are transferable to any integrator or taken in-house. Kick-off always in Auxerre or the Auxerrois.",
+          "Quote provided based on complexity. Custom code that you own, EU hosting by default and GDPR compliance on every site and platform delivered. UX/UI and mobile-first, multi-CMS e-commerce and an AI layer assembled around your real business — Monéteau industrial mid-cap, Chablisien wine estate, downtown Auxerre shop or new AuxR_Parc arrival. No vendor lock-in: content, models and platform are transferable to any integrator or taken in-house. Kick-off always in Auxerre or the Auxerrois.",
       },
     },
   },
@@ -237,7 +229,7 @@ export const AUXERRE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs auxerrois Axion-IA accompagne-t-il ?",
-      a: "Nous accompagnons en priorité les TPE et PME d'Auxerre dans le commerce de détail, l'administration publique, la viticulture (Chablisien), le tourisme patrimonial et l'industrie alimentaire, secteurs dominants du bassin d'emploi de l'Yonne.",
+      a: "Nous accompagnons en priorité les PME et TPE d'Auxerre dans le commerce de détail, l'administration publique, la viticulture (Chablisien), le tourisme patrimonial et l'industrie alimentaire, secteurs dominants du bassin d'emploi de l'Yonne.",
     },
     {
       q: "Intervenez-vous dans les communes proches d'Auxerre ?",

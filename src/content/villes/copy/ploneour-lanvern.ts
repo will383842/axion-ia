@@ -42,8 +42,8 @@ export const PLONEOUR_LANVERN_COPY: VilleCopy = {
       en: "Implémentation IA à Plonéour-Lanvern : prédiction récoltes maraîchères, classification photos parcelles, automatisation traçabilité agroalimentaire, agents conversationnels, optimisation stocks. Pays Bigouden.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Plonéour-Lanvern : sessions dans votre exploitation, atelier ou en visio. Maraîchers, agriculteurs, gérants TPE/PME agroalimentaires et artisans bigoudens souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Plonéour-Lanvern : sessions dans votre exploitation, atelier ou en visio. Maraîchers, agriculteurs, gérants TPE/PME agroalimentaires et artisans bigoudens souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Plonéour-Lanvern : sessions dans votre exploitation, atelier ou en visio. Maraîchers, agriculteurs, gérants PME/TPE agroalimentaires et artisans bigoudens souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Plonéour-Lanvern : sessions dans votre exploitation, atelier ou en visio. Maraîchers, agriculteurs, gérants PME/TPE agroalimentaires et artisans bigoudens souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

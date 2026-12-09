@@ -42,8 +42,8 @@ export const LA_VERPILLIERE_COPY: VilleCopy = {
       en: "Implémentation IA à La Verpillière : optimisation tournées logistiques (Saint-Exupéry), automatisation supply chain, agents conversationnels multilingues, prédiction maintenance. Adapté CAPI / aéroport.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Verpillière : sessions dans votre entrepôt, atelier, commerce ou en visio. Dirigeants logistique aéroportuaire, industriels, artisans, gérants TPE/PME verpilliéroises souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à La Verpillière : sessions dans votre entrepôt, atelier, commerce ou en visio. Dirigeants logistique aéroportuaire, industriels, artisans, gérants TPE/PME verpilliéroises souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à La Verpillière : sessions dans votre entrepôt, atelier, commerce ou en visio. Dirigeants logistique aéroportuaire, industriels, artisans, gérants PME/TPE verpilliéroises souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à La Verpillière : sessions dans votre entrepôt, atelier, commerce ou en visio. Dirigeants logistique aéroportuaire, industriels, artisans, gérants PME/TPE verpilliéroises souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

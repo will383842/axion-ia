@@ -42,8 +42,8 @@ export const ORTHEZ_COPY: VilleCopy = {
       en: "Implémentation IA à Orthez : traçabilité agroalimentaire (filière maïs, élevage), automatisation gestion stocks commerce, optimisation planning santé, agents IA accueil et suivi patient.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Orthez : sessions dans vos locaux ou en visio. Dirigeants TPE/PME agroalimentaires, artisans, commerçants et professionnels de santé du Béarn des Gaves.",
-      en: "Coaching 1-to-1 à Orthez : sessions dans vos locaux ou en visio. Dirigeants TPE/PME agroalimentaires, artisans, commerçants et professionnels de santé du Béarn des Gaves.",
+      fr: "Coaching 1-to-1 à Orthez : sessions dans vos locaux ou en visio. Dirigeants PME/TPE agroalimentaires, artisans, commerçants et professionnels de santé du Béarn des Gaves.",
+      en: "Coaching 1-to-1 à Orthez : sessions dans vos locaux ou en visio. Dirigeants PME/TPE agroalimentaires, artisans, commerçants et professionnels de santé du Béarn des Gaves.",
     },
   },
   faqGeolocalisee: [

@@ -13,9 +13,9 @@ export const FEIGNIES_COPY: VilleCopy = {
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Feignies (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrie métallurgique et sous-traitance automobile, commerçants, services et entreprises du bassin transfrontalier Maubeuge-Val de Sambre.",
   ecosystemFr:
-    "Feignies est une commune de l'agglomération Maubeuge-Val de Sambre, proche de la frontière belge et des fortifications Vauban classées UNESCO. Tissu TPE/PME artisanat BTP, industrie métallurgique, sous-traitance automobile (filière historique Sambre-Avesnois), commerces de proximité, services. Accès N2 vers Maubeuge (5 min), Valenciennes (30 min), Mons (Belgique, 20 min).",
+    "Feignies est une commune de l'agglomération Maubeuge-Val de Sambre, proche de la frontière belge et des fortifications Vauban classées UNESCO. Tissu PME/TPE artisanat BTP, industrie métallurgique, sous-traitance automobile (filière historique Sambre-Avesnois), commerces de proximité, services. Accès N2 vers Maubeuge (5 min), Valenciennes (30 min), Mons (Belgique, 20 min).",
   ecosystemEn:
-    "Feignies est une commune de l'agglomération Maubeuge-Val de Sambre, proche de la frontière belge et des fortifications Vauban classées UNESCO. Tissu TPE/PME artisanat BTP, industrie métallurgique, sous-traitance automobile (filière historique Sambre-Avesnois), commerces de proximité, services. Accès N2 vers Maubeuge (5 min), Valenciennes (30 min), Mons (Belgique, 20 min).",
+    "Feignies est une commune de l'agglomération Maubeuge-Val de Sambre, proche de la frontière belge et des fortifications Vauban classées UNESCO. Tissu PME/TPE artisanat BTP, industrie métallurgique, sous-traitance automobile (filière historique Sambre-Avesnois), commerces de proximité, services. Accès N2 vers Maubeuge (5 min), Valenciennes (30 min), Mons (Belgique, 20 min).",
   distancesFr:
     "Maubeuge à 5 min, Mons (Belgique) à 20 min, Valenciennes à 30 min, Lille à 1h15 A2/A23, Charleroi (Belgique) à 45 min, gare de Maubeuge (TER vers Lille/Paris) à 5 min, aéroport Lille-Lesquin à 1h15, aéroport Charleroi à 50 min.",
   distancesEn:
@@ -42,8 +42,8 @@ export const FEIGNIES_COPY: VilleCopy = {
       en: "Implémentation IA à Feignies : contrôle qualité production métallurgique, traçabilité sous-traitance automobile, automatisation devis BTP, agents IA service client, outils transfrontaliers FR/BE.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Feignies : sessions dans votre atelier, chantier, commerce ou en visio. Dirigeants TPE/PME industrie, artisans BTP, commerçants et entrepreneurs du Val de Sambre transfrontalier.",
-      en: "Coaching 1-to-1 à Feignies : sessions dans votre atelier, chantier, commerce ou en visio. Dirigeants TPE/PME industrie, artisans BTP, commerçants et entrepreneurs du Val de Sambre transfrontalier.",
+      fr: "Coaching 1-to-1 à Feignies : sessions dans votre atelier, chantier, commerce ou en visio. Dirigeants PME/TPE industrie, artisans BTP, commerçants et entrepreneurs du Val de Sambre transfrontalier.",
+      en: "Coaching 1-to-1 à Feignies : sessions dans votre atelier, chantier, commerce ou en visio. Dirigeants PME/TPE industrie, artisans BTP, commerçants et entrepreneurs du Val de Sambre transfrontalier.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const FEIGNIES_COPY: VilleCopy = {
     },
     {
       q: "Quels tarifs pour un audit IA à Feignies ?",
-      a: "Audit sur place {{price:audit-flash|flat}}. Tarifs publics et transparents pour TPE/PME. ROI chiffré dès le diagnostic initial, sans engagement de suite.",
+      a: "Audit sur place {{price:audit-flash|flat}}. Tarifs publics et transparents pour PME/TPE. ROI chiffré dès le diagnostic initial, sans engagement de suite.",
     },
     {
       q: "Accompagnez-vous les PME industrie métallurgique et sous-traitance auto ?",

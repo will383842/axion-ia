@@ -36,16 +36,16 @@ export const ANTONY_COPY: VilleCopy = {
       en: "Audit IA à Antony : diagnostic pour TPE commerçantes, PME tertiaires, cabinets libéraux et établissements de santé. Audit sur place {{price:audit-flash|flat}} avec ROI chiffré sur 12 mois.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Antony : automatisation devis et relances, prise de rendez-vous médicale, gestion documentaire pour cabinets libéraux. Déplacement sur site sous 5 jours ouvrés.",
-      en: "Interventions IA sur site à Antony : automatisation devis et relances, prise de rendez-vous médicale, gestion documentaire pour cabinets libéraux. Déplacement sur site sous 5 jours ouvrés.",
+      fr: "Interventions IA sur site à Antony : automatisation devis et relances, prise de rendez-vous médicale, gestion documentaire pour cabinets libéraux. Déplacement sur site dans un délai précisé au devis.",
+      en: "Interventions IA sur site à Antony : automatisation devis et relances, prise de rendez-vous médicale, gestion documentaire pour cabinets libéraux. Déplacement sur site dans un délai précisé au devis.",
     },
     implementation: {
       fr: "Implémentation IA à Antony : code custom Python/TypeScript pour PME tertiaires, intégration CRM, workflows administratifs et facturation. Pas de no-code, pas d'outils boîte noire.",
       en: "Implémentation IA à Antony : code custom Python/TypeScript pour PME tertiaires, intégration CRM, workflows administratifs et facturation. Pas de no-code, pas d'outils boîte noire.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Antony : sessions sur site ou en visio pour dirigeants TPE/PME, gérants de cabinet et chefs d'établissement. Format pédagogique francophone adapté.",
-      en: "Coaching 1-to-1 à Antony : sessions sur site ou en visio pour dirigeants TPE/PME, gérants de cabinet et chefs d'établissement. Format pédagogique francophone adapté.",
+      fr: "Coaching 1-to-1 à Antony : sessions sur site ou en visio pour dirigeants PME/TPE, gérants de cabinet et chefs d'établissement. Format pédagogique francophone adapté.",
+      en: "Coaching 1-to-1 à Antony : sessions sur site ou en visio pour dirigeants PME/TPE, gérants de cabinet et chefs d'établissement. Format pédagogique francophone adapté.",
     },
   },
   services: {
@@ -122,11 +122,11 @@ export const ANTONY_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai pouvez-vous chiffrer un projet à Antony ?",
-            a: "Nous fournissons un devis à partir de 24-48 h selon la complexité, après un échange de cadrage. Pour un site vitrine ou un e-commerce essentiel, l'estimation est rapide ; pour un SaaS réglementé destiné à un fabricant de dispositif médical d'Antonypôle, le chiffrage intègre les exigences de conformité et de sécurité.",
+            a: "Nous fournissons un devis selon la complexité, après un échange de cadrage. Pour un site vitrine ou un e-commerce essentiel, l'estimation est rapide ; pour un SaaS réglementé destiné à un fabricant de dispositif médical d'Antonypôle, le chiffrage intègre les exigences de conformité et de sécurité.",
           },
           {
             q: "Où sont hébergées les données et le code reste-t-il à nous ?",
-            a: "Hébergement en Union européenne par défaut, conforme RGPD — un prérequis pour les acteurs santé d'Antonypôle et les cabinets libéraux. Le code source et les modèles vous appartiennent : pas de lock-in éditeur, vos équipes peuvent reprendre la main ou changer de prestataire après la mission.",
+            a: "Hébergement en Union européenne par défaut, conforme RGPD — un prérequis pour les acteurs santé d'Antonypôle et les cabinets libéraux. Pas de lock-in éditeur, vos équipes peuvent reprendre la main ou changer de prestataire après la mission.",
           },
           {
             q: "Intervenez-vous sur place à Antony et autour de La Croix-de-Berny ?",
@@ -134,7 +134,7 @@ export const ANTONY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel clair : périmètre, livrables et calendrier fixés à la signature, devis à partir de 24-48 h selon la complexité. Hébergement en UE par défaut et conformité RGPD — indispensable pour les laboratoires et fabricants de dispositifs médicaux d'Antonypôle comme pour les cabinets libéraux. Code source et modèles IA livrés et transférables : aucun lock-in éditeur, vos équipes restent autonomes après la mission. Nous revendiquons l'ensemble de la chaîne — UX/UI, développement mobile, e-commerce multi-CMS et IA — sans sous-traiter le cœur du projet.",
+          "Engagement contractuel clair : périmètre, livrables et calendrier fixés à la signature, devis selon la complexité. Hébergement en UE par défaut et conformité RGPD — indispensable pour les laboratoires et fabricants de dispositifs médicaux d'Antonypôle comme pour les cabinets libéraux. Code source et modèles IA livrés et transférables : aucun lock-in éditeur, vos équipes restent autonomes après la mission. Nous revendiquons l'ensemble de la chaîne — UX/UI, développement mobile, e-commerce multi-CMS et IA — sans sous-traiter le cœur du projet.",
       },
       en: {
         hero: "Antony (92) is not a generic tertiary commuter town: it is one of southern Île-de-France's biopharma and medical-device hubs. The Antonypôle park (61.92 ha, ~378 companies) concentrates Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria and Diasorin, and the health/biotech sector alone accounts for ~3,800 jobs (15.5% of local employment). Axion-IA designs on site AI-augmented websites and SaaS platforms for these laboratories, medical-device makers, opticians (Essilor, Atol) and tertiary SMEs around La Croix-de-Berny — custom code, EU/GDPR hosting, zero vendor lock-in.",
@@ -208,7 +208,7 @@ export const ANTONY_COPY: VilleCopy = {
           },
           {
             q: "How quickly can you quote a project in Antony?",
-            a: "We provide a quote from 24-48 h depending on complexity, after a framing exchange. For a showcase site or essential e-commerce, the estimate is fast; for a regulated SaaS for an Antonypôle medical-device maker, the quote factors in compliance and security requirements.",
+            a: "We provide a quote depending on complexity, after a framing exchange. For a showcase site or essential e-commerce, the estimate is fast; for a regulated SaaS for an Antonypôle medical-device maker, the quote factors in compliance and security requirements.",
           },
           {
             q: "Where is data hosted and do we keep the code?",
@@ -220,7 +220,7 @@ export const ANTONY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Clear contractual commitment: scope, deliverables and schedule fixed at signature, quote from 24-48 h depending on complexity. EU hosting by default and GDPR compliance — essential for Antonypôle laboratories and medical-device makers as well as private practices. Source code and AI models delivered and transferable: no vendor lock-in, your teams stay autonomous after the engagement. We own the full chain — UX/UI, mobile development, multi-CMS e-commerce and AI — without subcontracting the core of the project.",
+          "Clear contractual commitment: scope, deliverables and schedule fixed at signature, quote depending on complexity. EU hosting by default and GDPR compliance — essential for Antonypôle laboratories and medical-device makers as well as private practices. Source code and AI models delivered and transferable: no vendor lock-in, your teams stay autonomous after the engagement. We own the full chain — UX/UI, mobile development, multi-CMS e-commerce and AI — without subcontracting the core of the project.",
       },
     },
   },
@@ -240,7 +240,7 @@ export const ANTONY_COPY: VilleCopy = {
     },
     {
       q: "Quels délais d'intervention sur site à Antony ?",
-      a: "Nous intervenons sur site à Antony sous 5 jours ouvrés après validation.",
+      a: "Nous intervenons sur site à Antony dans un délai précisé au devis.",
     },
     {
       q: "Comment Axion-IA garantit la conformité RGPD à Antony ?",

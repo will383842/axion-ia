@@ -14,9 +14,9 @@ export const MARCK_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marck (62). Nous accompagnons TPE artisanales, PME logistiques et portuaires, commerçants et professions libérales du Calaisis. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "logistique transports & commerce détail",
   ecosystemFr:
-    "Marck est limitrophe de Calais, à proximité de la zone industrialo-portuaire et du terminal Eurotunnel. Économie marquée par la logistique transmanche, les transports, le commerce et l'artisanat. TPE et PME de services bénéficient du flux économique transfrontalier.",
+    "Marck est limitrophe de Calais, à proximité de la zone industrialo-portuaire et du terminal Eurotunnel. Économie marquée par la logistique transmanche, les transports, le commerce et l'artisanat. PME et TPE de services bénéficient du flux économique transfrontalier.",
   ecosystemEn:
-    "Marck est limitrophe de Calais, à proximité de la zone industrialo-portuaire et du terminal Eurotunnel. Économie marquée par la logistique transmanche, les transports, le commerce et l'artisanat. TPE et PME de services bénéficient du flux économique transfrontalier.",
+    "Marck est limitrophe de Calais, à proximité de la zone industrialo-portuaire et du terminal Eurotunnel. Économie marquée par la logistique transmanche, les transports, le commerce et l'artisanat. PME et TPE de services bénéficient du flux économique transfrontalier.",
   distancesFr:
     "Calais centre à 5 min. Terminal Eurotunnel (Coquelles) à 10 min. Boulogne-sur-Mer à 30 min A16. Gare Calais-Fréthun (Eurostar). Dunkerque à 30 min. Aéroport Lille-Lesquin à 1h20.",
   distancesEn:
@@ -42,8 +42,8 @@ export const MARCK_COPY: VilleCopy = {
       en: "Implémentation IA à Marck : optimisation chaîne logistique, automatisation documents douaniers, agents conversationnels, suivi flux transmanche.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Marck : sessions adaptées dirigeants TPE/PME logistiques, artisans et gérants de commerces du Calaisis.",
-      en: "Coaching 1-to-1 à Marck : sessions adaptées dirigeants TPE/PME logistiques, artisans et gérants de commerces du Calaisis.",
+      fr: "Coaching 1-to-1 à Marck : sessions adaptées dirigeants PME/TPE logistiques, artisans et gérants de commerces du Calaisis.",
+      en: "Coaching 1-to-1 à Marck : sessions adaptées dirigeants PME/TPE logistiques, artisans et gérants de commerces du Calaisis.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const MARCK_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Marck  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du Calaisis. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE du Calaisis. Tarifs publics.",
     },
     {
       q: "L'IA peut-elle aider les entreprises logistiques à Marck ?",
@@ -61,11 +61,11 @@ export const MARCK_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants à Marck ?",
-      a: "Oui, sessions 1-to-1 adaptées aux dirigeants TPE/PME du Calaisis. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées aux dirigeants PME/TPE du Calaisis. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour démarrer une mission à Marck ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Intervention dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

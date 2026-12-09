@@ -42,8 +42,8 @@ export const ISLE_COPY: VilleCopy = {
       en: "Implémentation IA à Isle : optimisation logistique, prédiction maintenance industrielle, automatisation devis BTP, gestion stocks, agents conversationnels. Tous secteurs agglo Limoges nord.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Isle : sessions dans votre atelier, entrepôt, exploitation, commerce ou en visio. Dirigeants TPE/PME, artisans, agriculteurs, gérants islois souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Isle : sessions dans votre atelier, entrepôt, exploitation, commerce ou en visio. Dirigeants TPE/PME, artisans, agriculteurs, gérants islois souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Isle : sessions dans votre atelier, entrepôt, exploitation, commerce ou en visio. Dirigeants PME/TPE, artisans, agriculteurs, gérants islois souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Isle : sessions dans votre atelier, entrepôt, exploitation, commerce ou en visio. Dirigeants PME/TPE, artisans, agriculteurs, gérants islois souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

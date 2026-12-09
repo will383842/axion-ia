@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const CLICHY_SOUS_BOIS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Clichy-sous-Bois, commune résidentielle de 29 354 habitants en Seine-Saint-Denis située à 11 km à l'est des portes de Paris. Le territoire ne dispose d'aucun axe autoroutier ni gare ferroviaire mais est desservi par le tramway T4 (stations Maurice Audin, Mairie de Clichy-sous-Bois, Romain Rolland, Clichy-Montfermeil) et de nombreuses lignes de bus. Nous nous déplaçons sur place pour auditer les commerces de détail, artisans du bâtiment et structures associatives locales, afin d'identifier des automatisations IA concrètes — devis, facturation, prise de rendez-vous, suivi clients — avec un code custom auditable, sans solution no-code propriétaire.",
+    "Axion-IA accompagne les PME et TPE de Clichy-sous-Bois, commune résidentielle de 29 354 habitants en Seine-Saint-Denis située à 11 km à l'est des portes de Paris. Le territoire ne dispose d'aucun axe autoroutier ni gare ferroviaire mais est desservi par le tramway T4 (stations Maurice Audin, Mairie de Clichy-sous-Bois, Romain Rolland, Clichy-Montfermeil) et de nombreuses lignes de bus. Nous nous déplaçons sur place pour auditer les commerces de détail, artisans du bâtiment et structures associatives locales, afin d'identifier des automatisations IA concrètes — devis, facturation, prise de rendez-vous, suivi clients — avec un code custom auditable, sans solution no-code propriétaire.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Clichy-sous-Bois, commune résidentielle de 29 354 habitants en Seine-Saint-Denis située à 11 km à l'est des portes de Paris. Le territoire ne dispose d'aucun axe autoroutier ni gare ferroviaire mais est desservi par le tramway T4 (stations Maurice Audin, Mairie de Clichy-sous-Bois, Romain Rolland, Clichy-Montfermeil) et de nombreuses lignes de bus. Nous nous déplaçons sur place pour auditer les commerces de détail, artisans du bâtiment et structures associatives locales, afin d'identifier des automatisations IA concrètes — devis, facturation, prise de rendez-vous, suivi clients — avec un code custom auditable, sans solution no-code propriétaire.",
+    "Axion-IA accompagne les PME et TPE de Clichy-sous-Bois, commune résidentielle de 29 354 habitants en Seine-Saint-Denis située à 11 km à l'est des portes de Paris. Le territoire ne dispose d'aucun axe autoroutier ni gare ferroviaire mais est desservi par le tramway T4 (stations Maurice Audin, Mairie de Clichy-sous-Bois, Romain Rolland, Clichy-Montfermeil) et de nombreuses lignes de bus. Nous nous déplaçons sur place pour auditer les commerces de détail, artisans du bâtiment et structures associatives locales, afin d'identifier des automatisations IA concrètes — devis, facturation, prise de rendez-vous, suivi clients — avec un code custom auditable, sans solution no-code propriétaire.",
   directAnswerFr:
     "Axion-IA se déplace à Clichy-sous-Bois (Seine-Saint-Denis, 29 354 habitants) pour accompagner en priorité les TPE puis les PME locales — artisans, commerces de proximité, associations — sur leurs cas d'usage IA opérationnels. Le tissu est principalement résidentiel, sans grande zone industrielle, ce qui oriente nos missions vers l'automatisation back-office (relances, comptabilité, planning) plutôt que vers la production. Audit sur place à {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, tarifs publics affichés sur axion-ia.com. Nous codons en propre, sans plateforme no-code, pour des solutions pérennes et conformes RGPD.",
   directAnswerEn:
@@ -31,8 +31,8 @@ export const CLICHY_SOUS_BOIS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Clichy-sous-Bois pour les TPE/PME locales — commerces de détail, artisans du bâtiment, associations — pour cibler les automatisations à fort ROI (relances, devis, planning). À partir de {{price:audit-flash|flat}}.",
-      en: "Audit IA à Clichy-sous-Bois pour les TPE/PME locales — commerces de détail, artisans du bâtiment, associations — pour cibler les automatisations à fort ROI (relances, devis, planning). À partir de {{price:audit-flash|flat}}.",
+      fr: "Audit IA à Clichy-sous-Bois pour les PME/TPE locales — commerces de détail, artisans du bâtiment, associations — pour cibler les automatisations à fort ROI (relances, devis, planning). À partir de {{price:audit-flash|flat}}.",
+      en: "Audit IA à Clichy-sous-Bois pour les PME/TPE locales — commerces de détail, artisans du bâtiment, associations — pour cibler les automatisations à fort ROI (relances, devis, planning). À partir de {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions sur site à Clichy-sous-Bois pour automatiser facturation, suivi clients et tâches administratives répétitives — code custom auditable, sans no-code. Dès {{price:intervention-4h|flat}}.",
@@ -43,25 +43,25 @@ export const CLICHY_SOUS_BOIS_COPY: VilleCopy = {
       en: "Implémentation de solutions IA mesurées à Clichy-sous-Bois pour les artisans du bâtiment et commerces — outils internes développés sur-mesure, conformes RGPD.",
     },
     unAUn: {
-      fr: "Sessions un-à-un pour les dirigeants de TPE/PME de Clichy-sous-Bois — montée en compétences IA opérationnelle, sans jargon, orientée cas concrets.",
-      en: "Sessions un-à-un pour les dirigeants de TPE/PME de Clichy-sous-Bois — montée en compétences IA opérationnelle, sans jargon, orientée cas concrets.",
+      fr: "Sessions un-à-un pour les dirigeants de PME/TPE de Clichy-sous-Bois — montée en compétences IA opérationnelle, sans jargon, orientée cas concrets.",
+      en: "Sessions un-à-un pour les dirigeants de PME/TPE de Clichy-sous-Bois — montée en compétences IA opérationnelle, sans jargon, orientée cas concrets.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Clichy-sous-Bois des sites web, boutiques en ligne et applications avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, prise de rendez-vous et automatisations. Le tissu local est en pleine recomposition — émergence d'un nouveau pôle commercial avec l'opération Clichy Cœur de Ville (ZAC du Bas-Clichy), rez-de-chaussée actifs de l'ORCOD-IN du Chêne Pointu, et arrivée des Ateliers Médicis — autant de commerces de proximité, artisans du bâtiment et porteurs de projets culturels à doter d'une vraie présence en ligne. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off sur site à Clichy-sous-Bois, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Clichy-sous-Bois des sites web, boutiques en ligne et applications avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, prise de rendez-vous et automatisations. Le tissu local est en pleine recomposition — émergence d'un nouveau pôle commercial avec l'opération Clichy Cœur de Ville (ZAC du Bas-Clichy), rez-de-chaussée actifs de l'ORCOD-IN du Chêne Pointu, et arrivée des Ateliers Médicis — autant de commerces de proximité, artisans du bâtiment et porteurs de projets culturels à doter d'une vraie présence en ligne. Devis selon la complexité, hébergement UE/RGPD. Kick-off sur site à Clichy-sous-Bois, itérations à distance.",
         whyHere: [
           "Commerces de proximité et rez-de-chaussée actifs issus de l'opération Clichy Cœur de Ville / ZAC du Bas-Clichy : site vitrine, fiche Google, click-and-collect ou e-commerce léger pour capter une clientèle de quartier en pleine recomposition.",
           "Artisans du bâtiment portés par le chantier NPNRU (démolitions/reconstructions du Chêne Pointu) : sites de devis en ligne, prise de rendez-vous et suivi de chantier automatisés, sans plateforme no-code propriétaire.",
           "Porteurs de projets culturels et associatifs gravitant autour des Ateliers Médicis (ouverture 2025) : sites d'événements, billetterie, portfolios d'artistes, formulaires d'inscription aux résidences et ateliers.",
-          "Conception UX/UI complète et e-commerce multi-CMS (WordPress, WooCommerce, Shopify, PrestaShop) — pas seulement la brique IA — avec hébergement UE strict, propriété totale du code et des données.",
+          "Conception UX/UI complète et e-commerce multi-CMS (WordPress, WooCommerce, Shopify, PrestaShop) — pas seulement la brique IA — avec hébergement UE strict.",
         ],
         methodology: [
           {
             step: "Cadrage à Clichy-sous-Bois",
             detail:
-              "Atelier sur site à Clichy-sous-Bois ou Montfermeil : objectifs, audit de l'existant et des contenus, parcours clients. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site à Clichy-sous-Bois ou Montfermeil : objectifs, audit de l'existant et des contenus, parcours clients. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -81,7 +81,7 @@ export const CLICHY_SOUS_BOIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), conformes RGPD. Aucun abonnement imposé : tout est transférable ou repris en interne.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible), conformes RGPD.",
           },
         ],
         pricing: [
@@ -113,7 +113,7 @@ export const CLICHY_SOUS_BOIS_COPY: VilleCopy = {
         faq: [
           {
             q: "Pouvez-vous équiper un commerce qui ouvre dans le nouveau centre-ville du Bas-Clichy ?",
-            a: "Oui. L'opération Clichy Cœur de Ville fait émerger un nouveau pôle commercial et des rez-de-chaussée actifs : nous livrons rapidement un site vitrine, une fiche Google optimisée, un module de click-and-collect ou une boutique e-commerce légère pour capter dès l'ouverture la clientèle de quartier. Devis à partir de 24-48 h.",
+            a: "Oui. L'opération Clichy Cœur de Ville fait émerger un nouveau pôle commercial et des rez-de-chaussée actifs : nous livrons rapidement un site vitrine, une fiche Google optimisée, un module de click-and-collect ou une boutique e-commerce légère pour capter dès l'ouverture la clientèle de quartier. Devis selon la complexité.",
           },
           {
             q: "Je suis artisan du bâtiment lié au chantier de rénovation : que pouvez-vous faire ?",
@@ -129,14 +129,14 @@ export const CLICHY_SOUS_BOIS_COPY: VilleCopy = {
           },
           {
             q: "Comment se déroule une intervention à Clichy-sous-Bois et où sont hébergées mes données ?",
-            a: "Axion IA intervient partout en France, sur site ou à distance. Vos données et votre code sont hébergeables en UE (RGPD), avec propriété totale et aucun abonnement imposé.",
+            a: "Axion IA intervient partout en France, sur site ou à distance. Vos données et votre code sont hébergeables en UE (RGPD).",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente un site existant. Web Vitals, accessibilité et référencement local (SEO/AEO) contrôlés à la livraison — un atout pour les commerces du nouveau centre-ville du Bas-Clichy et les structures culturelles des Ateliers Médicis. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de Seine-Saint-Denis ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente un site existant. Web Vitals, accessibilité et référencement local (SEO/AEO) contrôlés à la livraison — un atout pour les commerces du nouveau centre-ville du Bas-Clichy et les structures culturelles des Ateliers Médicis. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD.",
       },
       en: {
-        hero: "In Clichy-sous-Bois, Axion-IA designs and augments websites, online stores and applications with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, booking and automations. The local fabric is being reshaped — a new retail hub emerging through the Clichy Cœur de Ville operation (ZAC du Bas-Clichy), active ground floors of the Chêne Pointu ORCOD-IN, and the arrival of the Ateliers Médicis — meaning local shops, building-trade craftsmen and cultural project leaders all needing a real online presence. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site kick-off in Clichy-sous-Bois, remote iterations.",
+        hero: "In Clichy-sous-Bois, Axion-IA designs and augments websites, online stores and applications with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, booking and automations. The local fabric is being reshaped — a new retail hub emerging through the Clichy Cœur de Ville operation (ZAC du Bas-Clichy), active ground floors of the Chêne Pointu ORCOD-IN, and the arrival of the Ateliers Médicis — meaning local shops, building-trade craftsmen and cultural project leaders all needing a real online presence. Quote depending on complexity, EU/GDPR hosting. On-site kick-off in Clichy-sous-Bois, remote iterations.",
         whyHere: [
           "Local shops and active ground floors from the Clichy Cœur de Ville / ZAC du Bas-Clichy operation: showcase site, Google listing, click-and-collect or light e-commerce to capture a neighbourhood clientele in full transformation.",
           "Building-trade craftsmen driven by the NPNRU works (demolitions/reconstructions at Chêne Pointu): online quote sites, booking and automated worksite follow-up, with no proprietary no-code platform.",
@@ -147,7 +147,7 @@ export const CLICHY_SOUS_BOIS_COPY: VilleCopy = {
           {
             step: "Scoping in Clichy-sous-Bois",
             detail:
-              "On-site workshop: goals, audit of the existing site and content, customer journeys. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, audit of the existing site and content, customer journeys. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -199,7 +199,7 @@ export const CLICHY_SOUS_BOIS_COPY: VilleCopy = {
         faq: [
           {
             q: "Can you equip a shop opening in the new Bas-Clichy town centre?",
-            a: "Yes. The Clichy Cœur de Ville operation is creating a new retail hub and active ground floors: we quickly deliver a showcase site, an optimised Google listing, a click-and-collect module or a light e-commerce store to capture neighbourhood customers from day one. Quote from 24-48 h.",
+            a: "Yes. The Clichy Cœur de Ville operation is creating a new retail hub and active ground floors: we quickly deliver a showcase site, an optimised Google listing, a click-and-collect module or a light e-commerce store to capture neighbourhood customers from day one. Quote based on complexity.",
           },
           {
             q: "I am a building-trade craftsman tied to the renovation works — what can you do?",
@@ -219,7 +219,7 @@ export const CLICHY_SOUS_BOIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without service interruption when augmenting an existing site. Web Vitals, accessibility and local search (SEO/AEO) checked at delivery — an asset for shops in the new Bas-Clichy town centre and for the cultural organisations of the Ateliers Médicis. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Seine-Saint-Denis provider or brought in-house.",
+          "Firm fixed-price quote (depending on complexity): no hidden hourly drift. Go-live without service interruption when augmenting an existing site. Web Vitals, accessibility and local search (SEO/AEO) checked at delivery — an asset for shops in the new Bas-Clichy town centre and for the cultural organisations of the Ateliers Médicis. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Seine-Saint-Denis provider or brought in-house.",
       },
     },
   },

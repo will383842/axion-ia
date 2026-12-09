@@ -42,8 +42,8 @@ export const SAINT_GENEST_LERPT_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Genest-Lerpt : agents conversationnels patient/client, automatisation gestion RDV, classification dossiers, CRM augmentés. Saint-Étienne Métropole ouest.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Genest-Lerpt : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants TPE/PME genestois.",
-      en: "Coaching 1-to-1 à Saint-Genest-Lerpt : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants TPE/PME genestois.",
+      fr: "Coaching 1-to-1 à Saint-Genest-Lerpt : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants PME/TPE genestois.",
+      en: "Coaching 1-to-1 à Saint-Genest-Lerpt : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants PME/TPE genestois.",
     },
   },
   faqGeolocalisee: [

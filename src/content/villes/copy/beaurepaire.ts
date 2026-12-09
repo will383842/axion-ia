@@ -42,8 +42,8 @@ export const BEAUREPAIRE_COPY: VilleCopy = {
       en: "Implémentation IA à Beaurepaire : prédiction récoltes céréalières, optimisation irrigation, classification photos cultures, traçabilité agroalimentaire, agents conversationnels. Bas-Dauphiné agricole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Beaurepaire : sessions dans votre exploitation, atelier agroalimentaire ou en visio. Agriculteurs céréaliers, transformateurs, artisans, gérants TPE/PME beaurepairoises.",
-      en: "Coaching 1-to-1 à Beaurepaire : sessions dans votre exploitation, atelier agroalimentaire ou en visio. Agriculteurs céréaliers, transformateurs, artisans, gérants TPE/PME beaurepairoises.",
+      fr: "Coaching 1-to-1 à Beaurepaire : sessions dans votre exploitation, atelier agroalimentaire ou en visio. Agriculteurs céréaliers, transformateurs, artisans, gérants PME/TPE beaurepairoises.",
+      en: "Coaching 1-to-1 à Beaurepaire : sessions dans votre exploitation, atelier agroalimentaire ou en visio. Agriculteurs céréaliers, transformateurs, artisans, gérants PME/TPE beaurepairoises.",
     },
   },
   faqGeolocalisee: [

@@ -14,9 +14,9 @@ export const LES_ARCS_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Arcs (83). Nous accompagnons TPE viticulteurs Côtes de Provence, artisans, restaurateurs, PME logistique, tourisme et services du centre-Var autour du hub TGV. Audit sur place sur mesure.",
   seoHook: "viticulture côtes & hub tgv",
   ecosystemFr:
-    "Les Arcs est un nœud TGV stratégique du Var (gare Les Arcs-Draguignan, porte d'entrée vers la côte). Économie tirée par la viticulture Côtes de Provence (Maison des Vins du Var), l'artisanat, le commerce, les services logistiques liés au hub TGV et le tourisme rural. Tissu de TPE/PME centre-Var.",
+    "Les Arcs est un nœud TGV stratégique du Var (gare Les Arcs-Draguignan, porte d'entrée vers la côte). Économie tirée par la viticulture Côtes de Provence (Maison des Vins du Var), l'artisanat, le commerce, les services logistiques liés au hub TGV et le tourisme rural. Tissu de PME/TPE centre-Var.",
   ecosystemEn:
-    "Les Arcs est un nœud TGV stratégique du Var (gare Les Arcs-Draguignan, porte d'entrée vers la côte). Économie tirée par la viticulture Côtes de Provence (Maison des Vins du Var), l'artisanat, le commerce, les services logistiques liés au hub TGV et le tourisme rural. Tissu de TPE/PME centre-Var.",
+    "Les Arcs est un nœud TGV stratégique du Var (gare Les Arcs-Draguignan, porte d'entrée vers la côte). Économie tirée par la viticulture Côtes de Provence (Maison des Vins du Var), l'artisanat, le commerce, les services logistiques liés au hub TGV et le tourisme rural. Tissu de PME/TPE centre-Var.",
   distancesFr:
     "Draguignan à 10 min. Gare TGV Les Arcs-Draguignan en commune. Saint-Raphaël à 30 min par A8. Cannes à 50 min. Toulon à 1 h. Aéroport Nice Côte d'Azur à 1 h 10. Brignoles à 30 min.",
   distancesEn:
@@ -42,8 +42,8 @@ export const LES_ARCS_COPY: VilleCopy = {
       en: "Implémentation IA aux Arcs : gestion parcellaire viticole, vente directe et export, agents IA œnotourisme multilingues, automatisation devis artisans, marketing IA tourisme rural. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 aux Arcs : sessions pour vignerons, artisans, restaurateurs et dirigeants TPE/PME du centre-Var souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 aux Arcs : sessions pour vignerons, artisans, restaurateurs et dirigeants TPE/PME du centre-Var souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 aux Arcs : sessions pour vignerons, artisans, restaurateurs et dirigeants PME/TPE du centre-Var souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 aux Arcs : sessions pour vignerons, artisans, restaurateurs et dirigeants PME/TPE du centre-Var souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

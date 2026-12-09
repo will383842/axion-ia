@@ -42,8 +42,8 @@ export const LONGUENESSE_COPY: VilleCopy = {
       en: "Implémentation IA à Longuenesse : automatisation gestion stocks, CRM intelligent, agents conversationnels, classification documents. Tissu tertiaire audomarois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Longuenesse : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces de l'agglomération Saint-Omer.",
-      en: "Coaching 1-to-1 à Longuenesse : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces de l'agglomération Saint-Omer.",
+      fr: "Coaching 1-to-1 à Longuenesse : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces de l'agglomération Saint-Omer.",
+      en: "Coaching 1-to-1 à Longuenesse : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces de l'agglomération Saint-Omer.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const LONGUENESSE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Longuenesse  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME audomaroises. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE audomaroises. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les commerces de Longuenesse ?",
@@ -61,11 +61,11 @@ export const LONGUENESSE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants à Saint-Omer ?",
-      a: "Oui, sessions 1-to-1 adaptées aux dirigeants TPE/PME du bassin audomarois. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées aux dirigeants PME/TPE du bassin audomarois. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour démarrer une mission à Longuenesse ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
+      a: "Intervention dans un délai précisé au devis. Nos consultants se déplacent sur site.",
     },
   ],
 };

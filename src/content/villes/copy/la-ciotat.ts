@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const LA_CIOTAT_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de La Ciotat, ville des chantiers navals reconvertis dans le refit de grands yachts et berceau du cinéma des frères Lumière, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, planning et relation client au service de la filière nautique, du tourisme et des commerces locaux.",
+    "Axion-IA accompagne les PME et TPE de La Ciotat, ville des chantiers navals reconvertis dans le refit de grands yachts et berceau du cinéma des frères Lumière, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, planning et relation client au service de la filière nautique, du tourisme et des commerces locaux.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de La Ciotat, ville des chantiers navals reconvertis dans le refit de grands yachts et berceau du cinéma des frères Lumière, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, planning et relation client au service de la filière nautique, du tourisme et des commerces locaux.",
+    "Axion-IA accompagne les PME et TPE de La Ciotat, ville des chantiers navals reconvertis dans le refit de grands yachts et berceau du cinéma des frères Lumière, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, planning et relation client au service de la filière nautique, du tourisme et des commerces locaux.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de La Ciotat à intégrer l'intelligence artificielle dans leurs opérations. Sur ce territoire des Bouches-du-Rhône marqué par ses chantiers navals dédiés au refit de grands yachts, son tourisme de calanques et son héritage cinématographique Lumière, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME, les ETI restant marginales malgré la présence d'un grand pôle naval.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les PME et TPE de La Ciotat à intégrer l'intelligence artificielle dans leurs opérations. Sur ce territoire des Bouches-du-Rhône marqué par ses chantiers navals dédiés au refit de grands yachts, son tourisme de calanques et son héritage cinématographique Lumière, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME, les ETI restant marginales malgré la présence d'un grand pôle naval.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de La Ciotat à intégrer l'intelligence artificielle dans leurs opérations. Sur ce territoire des Bouches-du-Rhône marqué par ses chantiers navals dédiés au refit de grands yachts, son tourisme de calanques et son héritage cinématographique Lumière, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME, les ETI restant marginales malgré la présence d'un grand pôle naval.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les PME et TPE de La Ciotat à intégrer l'intelligence artificielle dans leurs opérations. Sur ce territoire des Bouches-du-Rhône marqué par ses chantiers navals dédiés au refit de grands yachts, son tourisme de calanques et son héritage cinématographique Lumière, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME, les ETI restant marginales malgré la présence d'un grand pôle naval.",
   seoHook: "refit naval & tourisme calanques",
   ecosystemFr:
-    "La Ciotat a transformé ses chantiers navals historiques en un pôle de réparation et de refit de grands yachts qui irrigue une filière de TPE et PME sous-traitantes : mécanique, peinture, sellerie, électronique de bord, services techniques. À cela s'ajoutent un tourisme de calanques, un hébergement saisonnier, une restauration et un commerce dynamiques, sur les traces du cinéma des frères Lumière. Ces petites structures gagnent à automatiser devis, planning d'atelier, gestion de chantier et relation client multilingue. Axion-IA cible en priorité ces TPE nautiques et touristiques, puis les PME de la sous-traitance navale.",
+    "La Ciotat a transformé ses chantiers navals historiques en un pôle de réparation et de refit de grands yachts qui irrigue une filière de PME et TPE sous-traitantes : mécanique, peinture, sellerie, électronique de bord, services techniques. À cela s'ajoutent un tourisme de calanques, un hébergement saisonnier, une restauration et un commerce dynamiques, sur les traces du cinéma des frères Lumière. Ces petites structures gagnent à automatiser devis, planning d'atelier, gestion de chantier et relation client multilingue. Axion-IA cible en priorité ces TPE nautiques et touristiques, puis les PME de la sous-traitance navale.",
   ecosystemEn:
-    "La Ciotat a transformé ses chantiers navals historiques en un pôle de réparation et de refit de grands yachts qui irrigue une filière de TPE et PME sous-traitantes : mécanique, peinture, sellerie, électronique de bord, services techniques. À cela s'ajoutent un tourisme de calanques, un hébergement saisonnier, une restauration et un commerce dynamiques, sur les traces du cinéma des frères Lumière. Ces petites structures gagnent à automatiser devis, planning d'atelier, gestion de chantier et relation client multilingue. Axion-IA cible en priorité ces TPE nautiques et touristiques, puis les PME de la sous-traitance navale.",
+    "La Ciotat a transformé ses chantiers navals historiques en un pôle de réparation et de refit de grands yachts qui irrigue une filière de PME et TPE sous-traitantes : mécanique, peinture, sellerie, électronique de bord, services techniques. À cela s'ajoutent un tourisme de calanques, un hébergement saisonnier, une restauration et un commerce dynamiques, sur les traces du cinéma des frères Lumière. Ces petites structures gagnent à automatiser devis, planning d'atelier, gestion de chantier et relation client multilingue. Axion-IA cible en priorité ces TPE nautiques et touristiques, puis les PME de la sous-traitance navale.",
   distancesFr:
     "La Ciotat est à environ 35 km de Marseille et 40 km de Toulon. Sa gare TER relie Marseille en une trentaine de minutes, la gare TGV d'Aix-en-Provence est à 60 km et l'aéroport de Marseille-Provence à 58 km. Les communes voisines comme Cassis, Aubagne et Saint-Cyr-sur-Mer sont toutes proches, ce qui facilite nos déplacements sur site.",
   distancesEn:
@@ -42,8 +42,8 @@ export const LA_CIOTAT_COPY: VilleCopy = {
       en: "Implémenter des solutions IA durables pour les PME nautiques et touristiques de La Ciotat : suivi de chantier, gestion des stocks, relation client multilingue.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE et PME de La Ciotat pour piloter sereinement leur transition vers l'IA, au rythme des saisons et des chantiers.",
-      en: "Accompagner en un-à-un les dirigeants de TPE et PME de La Ciotat pour piloter sereinement leur transition vers l'IA, au rythme des saisons et des chantiers.",
+      fr: "Accompagner en un-à-un les dirigeants de PME et TPE de La Ciotat pour piloter sereinement leur transition vers l'IA, au rythme des saisons et des chantiers.",
+      en: "Accompagner en un-à-un les dirigeants de PME et TPE de La Ciotat pour piloter sereinement leur transition vers l'IA, au rythme des saisons et des chantiers.",
     },
     sitesWeb: {
       fr: "Concevoir des sites web augmentés par l'IA pour les acteurs nautiques et touristiques de La Ciotat : devis en ligne, présentation de services, assistant client multilingue.",
@@ -56,7 +56,7 @@ export const LA_CIOTAT_COPY: VilleCopy = {
         hero: "La Ciotat a transformé ses chantiers de construction navale en premier pôle européen de refit et de maintenance de superyachts, structuré autour de La Ciotat Shipyards (SPL), de l'ascenseur à bateaux Atlas (4 300 t, yachts jusqu'à 115 m) et d'une cinquantaine d'entreprises spécialisées — MB92 La Ciotat, Monaco Marine, Nautec, et leurs sous-traitants peinture, mécanique, agencement, domotique et menuiserie marine. Axion-IA conçoit pour ces acteurs, comme pour les entreprises numériques des parcs Athélia et les commerces touristiques du port et des calanques, des sites web et plateformes SaaS augmentés par l'IA : portails de suivi de chantier de refit, configurateurs de devis multi-métiers, espaces armateurs multilingues. Code sur mesure, hébergement en Union européenne conforme RGPD, aucun verrou éditeur.",
         whyHere: [
           "La filière refit superyacht de La Ciotat Shipyards travaille pour une clientèle d'armateurs et de capitaines internationaux : un site ou un portail SaaS armateur doit être multilingue, sécurisé et capable d'agréger l'avancement d'un chantier réparti entre une cinquantaine de sous-traitants (MB92, Monaco Marine, Nautec et leurs corps de métier).",
-          "Les TPE et PME sous-traitantes du chantier — peinture marine, mécanique, sellerie, électronique de bord, agencement intérieur — perdent un temps considérable en devis et reporting manuels ; un configurateur de devis et un portail de suivi de chantier augmentés par l'IA fiabilisent leurs délais sur des refits à fort enjeu.",
+          "Les PME et TPE sous-traitantes du chantier — peinture marine, mécanique, sellerie, électronique de bord, agencement intérieur — perdent un temps considérable en devis et reporting manuels ; un configurateur de devis et un portail de suivi de chantier augmentés par l'IA fiabilisent leurs délais sur des refits à fort enjeu.",
           "Les parcs d'activités Athélia (I à V, ~400 entreprises) concentrent un tissu numérique et industriel réel, du Design Center Thales DIS (ex-Gemalto, identité numérique et cybersécurité) aux PME innovantes de l'éco-parc Athélia V, qui ont besoin de plateformes web et SaaS exigeantes en sécurité et en intégration.",
           "Le tourisme de La Ciotat — calanques du Mugel et de Figuerolles, port, plages, héritage Lumière de l'Eden Théâtre — fait vivre hôtels, restaurants et loueurs nautiques saisonniers, qui gagnent à un site de réservation et un assistant client multilingue augmentés par l'IA pour absorber les pics estivaux.",
         ],
@@ -84,7 +84,7 @@ export const LA_CIOTAT_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne & autonomie",
             detail:
-              "Recette sur vos vrais contenus, mise en ligne, formation de vos équipes à l'édition et au pilotage de l'IA. Vous repartez autonomes : code, contenus et configuration vous appartiennent, sans dépendance à Axion-IA.",
+              "Recette sur vos vrais contenus, mise en ligne, formation de vos équipes à l'édition et au pilotage de l'IA. Vous repartez autonomes : code, sans dépendance à Axion-IA.",
           },
         ],
         pricing: [
@@ -127,16 +127,12 @@ export const LA_CIOTAT_COPY: VilleCopy = {
             a: "Oui. Les parcs Athélia (I à V) regroupent environ 400 entreprises, du Design Center Thales DIS (ex-Gemalto) aux PME innovantes de l'éco-parc Athélia V. Nous concevons pour elles des sites et plateformes SaaS exigeants en sécurité et en intégration, avec briques IA (recherche sémantique, agents conversationnels, automatisation documentaire).",
           },
           {
-            q: "Faut-il payer un abonnement à Axion-IA pour faire évoluer mon site ensuite ?",
-            a: "Non. Le code, les contenus et la configuration IA vous appartiennent. Nous formons vos équipes à l'édition et au pilotage des fonctions IA, et vous restez libres de faire évoluer la plateforme en interne ou avec tout prestataire de la région. Aucun verrou éditeur, aucune dépendance imposée.",
-          },
-          {
             q: "Sous quel délai puis-je avoir un devis pour un site ou une plateforme à La Ciotat ?",
-            a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet, après un premier échange. Pour un site vitrine d'un loueur nautique du port, le cadrage est rapide ; pour un portail armateur multilingue agrégeant les intervenants d'un refit, nous prenons le temps de chiffrer précisément le périmètre.",
+            a: "Nous remettons un devis selon la complexité du projet, après un premier échange. Pour un site vitrine d'un loueur nautique du port, le cadrage est rapide ; pour un portail armateur multilingue agrégeant les intervenants d'un refit, nous prenons le temps de chiffrer précisément le périmètre.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature. Sites et plateformes SaaS hébergés en Union européenne, conformes RGPD, avec UX/UI, version mobile et e-commerce multi-CMS pris en charge en plus des briques IA. Code, contenus et configuration vous appartiennent : aucun verrou éditeur, aucun abonnement imposé, transfert possible à toute équipe interne ou prestataire régional. Pour la clientèle internationale du refit et du tourisme, multilingue et sécurité traités dès la conception.",
+          "Devis remis selon la complexité, périmètre et livrables définis avant signature. Sites et plateformes SaaS hébergés en Union européenne, conformes RGPD, avec UX/UI, version mobile et e-commerce multi-CMS pris en charge en plus des briques IA. Code, aucun verrou éditeur, transfert possible à toute équipe interne ou prestataire régional. Pour la clientèle internationale du refit et du tourisme, multilingue et sécurité traités dès la conception.",
       },
       en: {
         hero: "La Ciotat has turned its former shipbuilding yards into Europe's leading superyacht refit and maintenance hub, built around La Ciotat Shipyards (SPL), the Atlas ship lift (4,300 tonnes, yachts up to 115 m) and some fifty specialised firms — MB92 La Ciotat, Monaco Marine, Nautec and their painting, mechanics, fit-out, home-automation and marine-carpentry subcontractors. For these players, as for the digital companies of the Athélia parks and the tourism businesses around the harbour and the calanques, Axion-IA builds AI-augmented websites and SaaS platforms: refit-progress portals, multi-trade quote configurators, multilingual owner areas. Custom code, hosting in the European Union with GDPR compliance, no vendor lock-in.",
@@ -218,11 +214,11 @@ export const LA_CIOTAT_COPY: VilleCopy = {
           },
           {
             q: "How soon can I get a quote for a website or platform in La Ciotat?",
-            a: "We provide a quote from 24 to 48 hours depending on project complexity, after a first exchange. For a harbour boat-rental showcase site, scoping is quick; for a multilingual owner portal aggregating a refit's contributors, we take the time to cost the scope precisely.",
+            a: "We provide a quote based on project complexity, after a first exchange. For a harbour boat-rental showcase site, scoping is quick; for a multilingual owner portal aggregating a refit's contributors, we take the time to cost the scope precisely.",
           },
         ],
         guarantees:
-          "Quote provided from 24 to 48 hours depending on complexity, scope and deliverables defined before signature. Websites and SaaS platforms hosted in the European Union, GDPR-compliant, with UX/UI, mobile version and multi-CMS e-commerce covered alongside the AI components. Code, content and configuration are yours: no vendor lock-in, no imposed subscription, transfer possible to any in-house team or regional provider. For the international refit and tourism clientele, multilingual and security handled from the design stage.",
+          "Quote provided based on complexity, scope and deliverables defined before signature. Websites and SaaS platforms hosted in the European Union, GDPR-compliant, with UX/UI, mobile version and multi-CMS e-commerce covered alongside the AI components. Code, content and configuration are yours: no vendor lock-in, no imposed subscription, transfer possible to any in-house team or regional provider. For the international refit and tourism clientele, multilingual and security handled from the design stage.",
       },
     },
   },

@@ -42,8 +42,8 @@ export const DECHY_COPY: VilleCopy = {
       en: "Implémentation IA à Dechy : optimisation flux logistiques zone Dorignies, agents conversationnels, automatisation devis BTP, classification documents. Tous secteurs Douaisis.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Dechy : sessions dans vos locaux, atelier ou en visio. Artisans, gérants TPE/PME, commerçants et dirigeants du Douaisis souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Dechy : sessions dans vos locaux, atelier ou en visio. Artisans, gérants TPE/PME, commerçants et dirigeants du Douaisis souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Dechy : sessions dans vos locaux, atelier ou en visio. Artisans, gérants PME/TPE, commerçants et dirigeants du Douaisis souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Dechy : sessions dans vos locaux, atelier ou en visio. Artisans, gérants PME/TPE, commerçants et dirigeants du Douaisis souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

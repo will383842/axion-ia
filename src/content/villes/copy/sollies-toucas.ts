@@ -42,8 +42,8 @@ export const SOLLIES_TOUCAS_COPY: VilleCopy = {
       en: "Implémentation IA à Solliès-Toucas : gestion parcellaire arboriculture, prévisions récoltes figues AOP, traçabilité, marketing IA vente directe, automatisation devis BTP. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Solliès-Toucas : sessions pour arboriculteurs AOP, maraîchers et gérants TPE/PME artisanat et services souhaitant maîtriser l'IA dans leur quotidien.",
-      en: "Coaching 1-to-1 à Solliès-Toucas : sessions pour arboriculteurs AOP, maraîchers et gérants TPE/PME artisanat et services souhaitant maîtriser l'IA dans leur quotidien.",
+      fr: "Coaching 1-to-1 à Solliès-Toucas : sessions pour arboriculteurs AOP, maraîchers et gérants PME/TPE artisanat et services souhaitant maîtriser l'IA dans leur quotidien.",
+      en: "Coaching 1-to-1 à Solliès-Toucas : sessions pour arboriculteurs AOP, maraîchers et gérants PME/TPE artisanat et services souhaitant maîtriser l'IA dans leur quotidien.",
     },
   },
   faqGeolocalisee: [

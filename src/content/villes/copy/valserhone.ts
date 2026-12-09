@@ -42,8 +42,8 @@ export const VALSERHONE_COPY: VilleCopy = {
       en: "Implémentation IA à Valserhône : agents conversationnels multilingue FR/DE/EN (économie frontalière Genève), prédiction maintenance industrielle, automatisation workflow, classification documents.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Valserhône : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels, frontaliers, artisans, gérants TPE/PME valserhônais.",
-      en: "Coaching 1-to-1 à Valserhône : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels, frontaliers, artisans, gérants TPE/PME valserhônais.",
+      fr: "Coaching 1-to-1 à Valserhône : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels, frontaliers, artisans, gérants PME/TPE valserhônais.",
+      en: "Coaching 1-to-1 à Valserhône : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels, frontaliers, artisans, gérants PME/TPE valserhônais.",
     },
   },
   faqGeolocalisee: [

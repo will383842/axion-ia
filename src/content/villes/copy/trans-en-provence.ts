@@ -14,9 +14,9 @@ export const TRANS_EN_PROVENCE_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trans-en-Provence (83). Nous accompagnons TPE artisans, commerçants, restaurateurs et PME BTP et services de l'agglomération dracénoise et du centre-Var. Audit sur place sur mesure.",
   seoHook: "artisanat résidentiel & commerce proximité",
   ecosystemFr:
-    "Trans-en-Provence est une commune résidentielle et économique du centre-Var, intégrée à l'agglomération dracénoise (Communauté d'agglo Dracénoise). Économie tirée par les TPE artisanat, le BTP, le commerce de proximité, les services aux entreprises, la restauration et un tourisme patrimonial (cascades, vieux village). Tissu de TPE/PME local.",
+    "Trans-en-Provence est une commune résidentielle et économique du centre-Var, intégrée à l'agglomération dracénoise (Communauté d'agglo Dracénoise). Économie tirée par les TPE artisanat, le BTP, le commerce de proximité, les services aux entreprises, la restauration et un tourisme patrimonial (cascades, vieux village). Tissu de PME/TPE local.",
   ecosystemEn:
-    "Trans-en-Provence est une commune résidentielle et économique du centre-Var, intégrée à l'agglomération dracénoise (Communauté d'agglo Dracénoise). Économie tirée par les TPE artisanat, le BTP, le commerce de proximité, les services aux entreprises, la restauration et un tourisme patrimonial (cascades, vieux village). Tissu de TPE/PME local.",
+    "Trans-en-Provence est une commune résidentielle et économique du centre-Var, intégrée à l'agglomération dracénoise (Communauté d'agglo Dracénoise). Économie tirée par les TPE artisanat, le BTP, le commerce de proximité, les services aux entreprises, la restauration et un tourisme patrimonial (cascades, vieux village). Tissu de PME/TPE local.",
   distancesFr:
     "Draguignan à 5 min. Les Arcs gare TGV à 10 min. Brignoles à 30 min par A8. Saint-Raphaël à 35 min. Cannes à 50 min. Toulon à 1 h. Aéroport Nice Côte d'Azur à 1 h 10.",
   distancesEn:
@@ -42,8 +42,8 @@ export const TRANS_EN_PROVENCE_COPY: VilleCopy = {
       en: "Implémentation IA à Trans-en-Provence : automatisation devis BTP, agents IA service client multilingues, gestion stocks commerces, marketing IA local, planification chantiers. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Trans-en-Provence : sessions pour artisans, dirigeants TPE/PME BTP, commerçants et restaurateurs du centre-Var souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Trans-en-Provence : sessions pour artisans, dirigeants TPE/PME BTP, commerçants et restaurateurs du centre-Var souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Trans-en-Provence : sessions pour artisans, dirigeants PME/TPE BTP, commerçants et restaurateurs du centre-Var souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Trans-en-Provence : sessions pour artisans, dirigeants PME/TPE BTP, commerçants et restaurateurs du centre-Var souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

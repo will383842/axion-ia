@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const ROCHEFORT_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Rochefort et de l'agglomération CARO (65 000 habitants) dans leur transformation par l'intelligence artificielle. Ville arsenal fondée par Colbert en 1666, Rochefort conserve un ADN industriel exceptionnel : aéronautique de haute précision avec Stelia Aerospace (fuselages A350 du groupe Airbus) et Sabena Technics (MRO Boeing/Airbus), nautisme et activités portuaires, thermalisme (4e ville thermale française avec le Casino-Thermes) et tourisme patrimonial autour de la Corderie Royale, de l'Hermione et du Pont Transbordeur. Nous y déployons des architectures IA souveraines, conformes RGPD et AI Act, pensées pour les contraintes opérationnelles des sous-traitants aéronautiques, des acteurs du tourisme maritime et de l'agroalimentaire charentais. ETI couvertes en complément lorsque le besoin l'exige.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE de Rochefort et de l'agglomération CARO (65 000 habitants) dans leur transformation par l'intelligence artificielle. Ville arsenal fondée par Colbert en 1666, Rochefort conserve un ADN industriel exceptionnel : aéronautique de haute précision avec Stelia Aerospace (fuselages A350 du groupe Airbus) et Sabena Technics (MRO Boeing/Airbus), nautisme et activités portuaires, thermalisme (4e ville thermale française avec le Casino-Thermes) et tourisme patrimonial autour de la Corderie Royale, de l'Hermione et du Pont Transbordeur. Nous y déployons des architectures IA souveraines, conformes RGPD et AI Act, pensées pour les contraintes opérationnelles des sous-traitants aéronautiques, des acteurs du tourisme maritime et de l'agroalimentaire charentais. ETI couvertes en complément lorsque le besoin l'exige.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Rochefort et de l'agglomération CARO (65 000 habitants) dans leur transformation par l'intelligence artificielle. Ville arsenal fondée par Colbert en 1666, Rochefort conserve un ADN industriel exceptionnel : aéronautique de haute précision avec Stelia Aerospace (fuselages A350 du groupe Airbus) et Sabena Technics (MRO Boeing/Airbus), nautisme et activités portuaires, thermalisme (4e ville thermale française avec le Casino-Thermes) et tourisme patrimonial autour de la Corderie Royale, de l'Hermione et du Pont Transbordeur. Nous y déployons des architectures IA souveraines, conformes RGPD et AI Act, pensées pour les contraintes opérationnelles des sous-traitants aéronautiques, des acteurs du tourisme maritime et de l'agroalimentaire charentais. ETI couvertes en complément lorsque le besoin l'exige.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE de Rochefort et de l'agglomération CARO (65 000 habitants) dans leur transformation par l'intelligence artificielle. Ville arsenal fondée par Colbert en 1666, Rochefort conserve un ADN industriel exceptionnel : aéronautique de haute précision avec Stelia Aerospace (fuselages A350 du groupe Airbus) et Sabena Technics (MRO Boeing/Airbus), nautisme et activités portuaires, thermalisme (4e ville thermale française avec le Casino-Thermes) et tourisme patrimonial autour de la Corderie Royale, de l'Hermione et du Pont Transbordeur. Nous y déployons des architectures IA souveraines, conformes RGPD et AI Act, pensées pour les contraintes opérationnelles des sous-traitants aéronautiques, des acteurs du tourisme maritime et de l'agroalimentaire charentais. ETI couvertes en complément lorsque le besoin l'exige.",
   directAnswerFr:
-    "Axion-IA intervient à Rochefort (Charente-Maritime, 17) pour les TPE et PME du bassin CARO : sous-traitants aéronautiques de l'écosystème Stelia Aerospace et Sabena Technics, ateliers nautisme du port de commerce et de plaisance, établissements thermaux et acteurs du bien-être, opérateurs touristiques du patrimoine maritime (Corderie Royale, Hermione, Île d'Aix, Fort Boyard), PME agroalimentaires charentaises (cognac, ostréiculture Marennes-Oléron, sel de l'Île de Ré). Audits IA, interventions ciblées, implémentation d'agents métier, accompagnement un-à-un dirigeants et sites web augmentés : Williams intervient sur site. Les ETI locales (Daher, Stelia) sont prises en charge en complément.",
+    "Axion-IA intervient à Rochefort (Charente-Maritime, 17) pour les PME et TPE du bassin CARO : sous-traitants aéronautiques de l'écosystème Stelia Aerospace et Sabena Technics, ateliers nautisme du port de commerce et de plaisance, établissements thermaux et acteurs du bien-être, opérateurs touristiques du patrimoine maritime (Corderie Royale, Hermione, Île d'Aix, Fort Boyard), PME agroalimentaires charentaises (cognac, ostréiculture Marennes-Oléron, sel de l'Île de Ré). Audits IA, interventions ciblées, implémentation d'agents métier, accompagnement un-à-un dirigeants et sites web augmentés : Williams intervient sur site. Les ETI locales (Daher, Stelia) sont prises en charge en complément.",
   directAnswerEn:
-    "Axion-IA intervient à Rochefort (Charente-Maritime, 17) pour les TPE et PME du bassin CARO : sous-traitants aéronautiques de l'écosystème Stelia Aerospace et Sabena Technics, ateliers nautisme du port de commerce et de plaisance, établissements thermaux et acteurs du bien-être, opérateurs touristiques du patrimoine maritime (Corderie Royale, Hermione, Île d'Aix, Fort Boyard), PME agroalimentaires charentaises (cognac, ostréiculture Marennes-Oléron, sel de l'Île de Ré). Audits IA, interventions ciblées, implémentation d'agents métier, accompagnement un-à-un dirigeants et sites web augmentés : Williams intervient sur site. Les ETI locales (Daher, Stelia) sont prises en charge en complément.",
+    "Axion-IA intervient à Rochefort (Charente-Maritime, 17) pour les PME et TPE du bassin CARO : sous-traitants aéronautiques de l'écosystème Stelia Aerospace et Sabena Technics, ateliers nautisme du port de commerce et de plaisance, établissements thermaux et acteurs du bien-être, opérateurs touristiques du patrimoine maritime (Corderie Royale, Hermione, Île d'Aix, Fort Boyard), PME agroalimentaires charentaises (cognac, ostréiculture Marennes-Oléron, sel de l'Île de Ré). Audits IA, interventions ciblées, implémentation d'agents métier, accompagnement un-à-un dirigeants et sites web augmentés : Williams intervient sur site. Les ETI locales (Daher, Stelia) sont prises en charge en complément.",
   seoHook: "aéronautique Stelia, nautisme, thermalisme & patrimoine maritime",
   ecosystemFr:
-    "Rochefort concentre un tissu rare en France : l'arsenal historique de Colbert reconverti en pôle aéronautique de pointe (Stelia Aerospace pour les fuselages A350 d'Airbus, Sabena Technics pour la maintenance Boeing/Airbus, écosystème DGAC, École de Gendarmerie Maritime, BAN Rochefort-Soubise), un port commerce/plaisance actif sur la Charente navigable, le 4e centre thermal français (Casino-Thermes) et un patrimoine UNESCO-compatible (Corderie Royale de 374 m, Hermione, Pont Transbordeur 1900). L'agglomération CARO mutualise les zones d'activités (Béligon, Les Pertuis) et la proximité immédiate de La Rochelle (30 km), Saintes (35 km), Niort (60 km) et Bordeaux (130 km) ouvre un bassin TPE/PME élargi, complété par les ostréiculteurs de Marennes-Oléron (40 km) et les sauniers de l'Île de Ré.",
+    "Rochefort concentre un tissu rare en France : l'arsenal historique de Colbert reconverti en pôle aéronautique de pointe (Stelia Aerospace pour les fuselages A350 d'Airbus, Sabena Technics pour la maintenance Boeing/Airbus, écosystème DGAC, École de Gendarmerie Maritime, BAN Rochefort-Soubise), un port commerce/plaisance actif sur la Charente navigable, le 4e centre thermal français (Casino-Thermes) et un patrimoine UNESCO-compatible (Corderie Royale de 374 m, Hermione, Pont Transbordeur 1900). L'agglomération CARO mutualise les zones d'activités (Béligon, Les Pertuis) et la proximité immédiate de La Rochelle (30 km), Saintes (35 km), Niort (60 km) et Bordeaux (130 km) ouvre un bassin PME/TPE élargi, complété par les ostréiculteurs de Marennes-Oléron (40 km) et les sauniers de l'Île de Ré.",
   ecosystemEn:
-    "Rochefort concentre un tissu rare en France : l'arsenal historique de Colbert reconverti en pôle aéronautique de pointe (Stelia Aerospace pour les fuselages A350 d'Airbus, Sabena Technics pour la maintenance Boeing/Airbus, écosystème DGAC, École de Gendarmerie Maritime, BAN Rochefort-Soubise), un port commerce/plaisance actif sur la Charente navigable, le 4e centre thermal français (Casino-Thermes) et un patrimoine UNESCO-compatible (Corderie Royale de 374 m, Hermione, Pont Transbordeur 1900). L'agglomération CARO mutualise les zones d'activités (Béligon, Les Pertuis) et la proximité immédiate de La Rochelle (30 km), Saintes (35 km), Niort (60 km) et Bordeaux (130 km) ouvre un bassin TPE/PME élargi, complété par les ostréiculteurs de Marennes-Oléron (40 km) et les sauniers de l'Île de Ré.",
+    "Rochefort concentre un tissu rare en France : l'arsenal historique de Colbert reconverti en pôle aéronautique de pointe (Stelia Aerospace pour les fuselages A350 d'Airbus, Sabena Technics pour la maintenance Boeing/Airbus, écosystème DGAC, École de Gendarmerie Maritime, BAN Rochefort-Soubise), un port commerce/plaisance actif sur la Charente navigable, le 4e centre thermal français (Casino-Thermes) et un patrimoine UNESCO-compatible (Corderie Royale de 374 m, Hermione, Pont Transbordeur 1900). L'agglomération CARO mutualise les zones d'activités (Béligon, Les Pertuis) et la proximité immédiate de La Rochelle (30 km), Saintes (35 km), Niort (60 km) et Bordeaux (130 km) ouvre un bassin PME/TPE élargi, complété par les ostréiculteurs de Marennes-Oléron (40 km) et les sauniers de l'Île de Ré.",
   distancesFr:
     "Williams intervient sur site dans toute la Charente-Maritime, sur l'Île d'Aix, à Marennes-Oléron et sur le bassin Saintonge-Aunis. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
@@ -30,26 +30,26 @@ export const ROCHEFORT_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Auditer à Rochefort les TPE/PME aéronautiques (sous-traitance Stelia, Sabena Technics), les ateliers nautiques du port et les acteurs thermaux/touristiques — cartographier les cas d'usage IA souverains, conformes RGPD et AI Act.",
-      en: "Auditer à Rochefort les TPE/PME aéronautiques (sous-traitance Stelia, Sabena Technics), les ateliers nautiques du port et les acteurs thermaux/touristiques — cartographier les cas d'usage IA souverains, conformes RGPD et AI Act.",
+      fr: "Auditer à Rochefort les PME/TPE aéronautiques (sous-traitance Stelia, Sabena Technics), les ateliers nautiques du port et les acteurs thermaux/touristiques — cartographier les cas d'usage IA souverains, conformes RGPD et AI Act.",
+      en: "Auditer à Rochefort les PME/TPE aéronautiques (sous-traitance Stelia, Sabena Technics), les ateliers nautiques du port et les acteurs thermaux/touristiques — cartographier les cas d'usage IA souverains, conformes RGPD et AI Act.",
     },
     interventions: {
       fr: "Intervenir sur site à Rochefort, dans les ZAC Béligon et Les Pertuis comme dans l'arsenal reconverti — automatiser supply chain aéronautique, gestion ostréicole, réservations thermales et tourisme patrimonial.",
       en: "Intervenir sur site à Rochefort, dans les ZAC Béligon et Les Pertuis comme dans l'arsenal reconverti — automatiser supply chain aéronautique, gestion ostréicole, réservations thermales et tourisme patrimonial.",
     },
     implementation: {
-      fr: "Implémenter à Rochefort des agents IA métier robustes : ERP/MES aéronautique, GMAO nautisme, CRM thermalisme, billetterie patrimoine maritime — intégration sécurisée avec les SI existants des TPE/PME de la CARO.",
-      en: "Implémenter à Rochefort des agents IA métier robustes : ERP/MES aéronautique, GMAO nautisme, CRM thermalisme, billetterie patrimoine maritime — intégration sécurisée avec les SI existants des TPE/PME de la CARO.",
+      fr: "Implémenter à Rochefort des agents IA métier robustes : ERP/MES aéronautique, GMAO nautisme, CRM thermalisme, billetterie patrimoine maritime — intégration sécurisée avec les SI existants des PME/TPE de la CARO.",
+      en: "Implémenter à Rochefort des agents IA métier robustes : ERP/MES aéronautique, GMAO nautisme, CRM thermalisme, billetterie patrimoine maritime — intégration sécurisée avec les SI existants des PME/TPE de la CARO.",
     },
     unAUn: {
-      fr: "Accompagner un-à-un les dirigeants de TPE/PME à Rochefort — sessions exécutives pour les patrons de sous-traitants aéronautiques, gérants d'ateliers nautisme, directeurs thermaux et opérateurs touristiques de la Saintonge.",
-      en: "Accompagner un-à-un les dirigeants de TPE/PME à Rochefort — sessions exécutives pour les patrons de sous-traitants aéronautiques, gérants d'ateliers nautisme, directeurs thermaux et opérateurs touristiques de la Saintonge.",
+      fr: "Accompagner un-à-un les dirigeants de PME/TPE à Rochefort — sessions exécutives pour les patrons de sous-traitants aéronautiques, gérants d'ateliers nautisme, directeurs thermaux et opérateurs touristiques de la Saintonge.",
+      en: "Accompagner un-à-un les dirigeants de PME/TPE à Rochefort — sessions exécutives pour les patrons de sous-traitants aéronautiques, gérants d'ateliers nautisme, directeurs thermaux et opérateurs touristiques de la Saintonge.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Rochefort des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville arsenal fondée par Colbert en 1666, où l'aéronautique de précision (Stelia Aerospace pour les fuselages A350, Sabena Technics en MRO Boeing/Airbus), le nautisme du port de commerce, le thermalisme du Casino-Thermes et le tourisme patrimonial autour de la Corderie Royale, de l'Hermione et du Pont Transbordeur cohabitent avec un tissu dense de TPE charentaises, sous la marque de destination Rochefort Océan, au cœur de l'agglomération CARO et à 30 km de La Rochelle. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Rochefort, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Rochefort des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville arsenal fondée par Colbert en 1666, où l'aéronautique de précision (Stelia Aerospace pour les fuselages A350, Sabena Technics en MRO Boeing/Airbus), le nautisme du port de commerce, le thermalisme du Casino-Thermes et le tourisme patrimonial autour de la Corderie Royale, de l'Hermione et du Pont Transbordeur cohabitent avec un tissu dense de TPE charentaises, sous la marque de destination Rochefort Océan, au cœur de l'agglomération CARO et à 30 km de La Rochelle. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Rochefort, itérations à distance.",
         whyHere: [
           "Sous-traitance aéronautique exigeante dans l'écosystème Stelia Aerospace (fuselages A350 du groupe Airbus) et Sabena Technics (MRO Boeing/Airbus), à proximité de la BAN Rochefort et de l'École de formation des sous-officiers de l'armée de l'air : on développe des portails fournisseurs, des tableaux de bord qualité-traçabilité et des agents IA branchés sur vos ERP/MES, avec hébergement souverain compatible donneurs d'ordre.",
           "Tourisme patrimonial fort et saisonnier sous la marque Rochefort Océan (Corderie Royale de 374 m, Hermione, Pont Transbordeur de 1900, Île d'Aix, Fort Boyard) : nos sites de billetterie en ligne, moteurs de réservation et chatbots multilingues fluidifient l'achat de billets et renseignent les visiteurs internationaux en plein pic estival, sur mobile comme sur desktop.",
@@ -60,7 +60,7 @@ export const ROCHEFORT_COPY: VilleCopy = {
           {
             step: "Cadrage à Rochefort",
             detail:
-              "Atelier sur site dans l'arsenal reconverti, sur les ZAC Béligon ou Les Pertuis, ou au port de commerce : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique de Rochefort Océan. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site dans l'arsenal reconverti, sur les ZAC Béligon ou Les Pertuis, ou au port de commerce : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique de Rochefort Océan. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -80,7 +80,7 @@ export const ROCHEFORT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes de Rochefort pilotent l'outil en autonomie, sans verrou ni abonnement imposé ; transfert documenté possible vers un prestataire local de Charente-Maritime.",
+              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes de Rochefort pilotent l'outil en autonomie, transfert documenté possible vers un prestataire local de Charente-Maritime.",
           },
         ],
         pricing: [
@@ -120,7 +120,7 @@ export const ROCHEFORT_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Rochefort — dans l'arsenal reconverti, sur les ZAC Béligon ou Les Pertuis — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de démarrer.",
+            a: "Oui. Après le cadrage sur site à Rochefort — dans l'arsenal reconverti, sur les ZAC Béligon ou Les Pertuis — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de démarrer.",
           },
           {
             q: "Gérez-vous la billetterie et le multilingue pour le tourisme ?",
@@ -132,10 +132,10 @@ export const ROCHEFORT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique autour de la Corderie Royale ou en flux de production aéronautique chez Stelia et Sabena Technics. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. L'ensemble est transférable à tout prestataire local de Charente-Maritime ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique autour de la Corderie Royale ou en flux de production aéronautique chez Stelia et Sabena Technics. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Rochefort des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville arsenal fondée par Colbert en 1666, où l'aéronautique de précision (Stelia Aerospace pour les fuselages A350, Sabena Technics en MRO Boeing/Airbus), le nautisme du port de commerce, le thermalisme du Casino-Thermes et le tourisme patrimonial autour de la Corderie Royale, de l'Hermione et du Pont Transbordeur cohabitent avec un tissu dense de TPE charentaises, sous la marque de destination Rochefort Océan, au cœur de l'agglomération CARO et à 30 km de La Rochelle. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Rochefort, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Rochefort des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville arsenal fondée par Colbert en 1666, où l'aéronautique de précision (Stelia Aerospace pour les fuselages A350, Sabena Technics en MRO Boeing/Airbus), le nautisme du port de commerce, le thermalisme du Casino-Thermes et le tourisme patrimonial autour de la Corderie Royale, de l'Hermione et du Pont Transbordeur cohabitent avec un tissu dense de TPE charentaises, sous la marque de destination Rochefort Océan, au cœur de l'agglomération CARO et à 30 km de La Rochelle. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Rochefort, itérations à distance.",
         whyHere: [
           "Sous-traitance aéronautique exigeante dans l'écosystème Stelia Aerospace (fuselages A350 du groupe Airbus) et Sabena Technics (MRO Boeing/Airbus), à proximité de la BAN Rochefort et de l'École de formation des sous-officiers de l'armée de l'air : on développe des portails fournisseurs, des tableaux de bord qualité-traçabilité et des agents IA branchés sur vos ERP/MES, avec hébergement souverain compatible donneurs d'ordre.",
           "Tourisme patrimonial fort et saisonnier sous la marque Rochefort Océan (Corderie Royale de 374 m, Hermione, Pont Transbordeur de 1900, Île d'Aix, Fort Boyard) : nos sites de billetterie en ligne, moteurs de réservation et chatbots multilingues fluidifient l'achat de billets et renseignent les visiteurs internationaux en plein pic estival, sur mobile comme sur desktop.",
@@ -146,7 +146,7 @@ export const ROCHEFORT_COPY: VilleCopy = {
           {
             step: "Cadrage à Rochefort",
             detail:
-              "Atelier sur site dans l'arsenal reconverti, sur les ZAC Béligon ou Les Pertuis, ou au port de commerce : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique de Rochefort Océan. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site dans l'arsenal reconverti, sur les ZAC Béligon ou Les Pertuis, ou au port de commerce : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique de Rochefort Océan. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -166,7 +166,7 @@ export const ROCHEFORT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes de Rochefort pilotent l'outil en autonomie, sans verrou ni abonnement imposé ; transfert documenté possible vers un prestataire local de Charente-Maritime.",
+              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes de Rochefort pilotent l'outil en autonomie, transfert documenté possible vers un prestataire local de Charente-Maritime.",
           },
         ],
         pricing: [
@@ -206,7 +206,7 @@ export const ROCHEFORT_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Rochefort — dans l'arsenal reconverti, sur les ZAC Béligon ou Les Pertuis — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de démarrer.",
+            a: "Oui. Après le cadrage sur site à Rochefort — dans l'arsenal reconverti, sur les ZAC Béligon ou Les Pertuis — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de démarrer.",
           },
           {
             q: "Gérez-vous la billetterie et le multilingue pour le tourisme ?",
@@ -218,7 +218,7 @@ export const ROCHEFORT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique autour de la Corderie Royale ou en flux de production aéronautique chez Stelia et Sabena Technics. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. L'ensemble est transférable à tout prestataire local de Charente-Maritime ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique autour de la Corderie Royale ou en flux de production aéronautique chez Stelia et Sabena Technics. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
     },
   },
@@ -230,11 +230,11 @@ export const ROCHEFORT_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs spécifiques à Rochefort accompagnez-vous en priorité ?",
-      a: "Nous priorisons les TPE/PME de quatre filières structurantes à Rochefort : aéronautique (sous-traitance Stelia Aerospace pour les fuselages A350, MRO Sabena Technics), nautisme (chantiers du port et plaisance), thermalisme et bien-être (4e ville thermale française avec le Casino-Thermes), tourisme patrimonial (Corderie Royale, Hermione, Pont Transbordeur, Île d'Aix, Fort Boyard).",
+      a: "Nous priorisons les PME/TPE de quatre filières structurantes à Rochefort : aéronautique (sous-traitance Stelia Aerospace pour les fuselages A350, MRO Sabena Technics), nautisme (chantiers du port et plaisance), thermalisme et bien-être (4e ville thermale française avec le Casino-Thermes), tourisme patrimonial (Corderie Royale, Hermione, Pont Transbordeur, Île d'Aix, Fort Boyard).",
     },
     {
       q: "Travaillez-vous avec les ETI locales comme Stelia Aerospace ou Daher ?",
-      a: "Notre priorité reste les TPE et PME du bassin rochefortais, mais nous accompagnons en complément les ETI locales (Stelia Aerospace, Sabena Technics, Daher à proximité) lorsqu'elles sollicitent un regard d'experts IA seniors externe sur un cas d'usage spécifique.",
+      a: "Notre priorité reste les PME et TPE du bassin rochefortais, mais nous accompagnons en complément les ETI locales (Stelia Aerospace, Sabena Technics, Daher à proximité) lorsqu'elles sollicitent un regard d'experts IA seniors externe sur un cas d'usage spécifique.",
     },
     {
       q: "Vos architectures IA sont-elles compatibles avec les contraintes aéronautiques de Stelia et Sabena Technics ?",

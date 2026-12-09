@@ -42,8 +42,8 @@ export const PEZENAS_COPY: VilleCopy = {
       en: "Implémentation IA à Pézenas : automatisation gestion vignoble, chatbot touristique multilingue patrimoine Molière, visites augmentées, optimisation commerces centre historique.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pézenas : sessions sur site ou en visio pour artisans d'art, viticulteurs, commerçants et gérants TPE/PME du Piscénois.",
-      en: "Coaching 1-to-1 à Pézenas : sessions sur site ou en visio pour artisans d'art, viticulteurs, commerçants et gérants TPE/PME du Piscénois.",
+      fr: "Coaching 1-to-1 à Pézenas : sessions sur site ou en visio pour artisans d'art, viticulteurs, commerçants et gérants PME/TPE du Piscénois.",
+      en: "Coaching 1-to-1 à Pézenas : sessions sur site ou en visio pour artisans d'art, viticulteurs, commerçants et gérants PME/TPE du Piscénois.",
     },
   },
   faqGeolocalisee: [

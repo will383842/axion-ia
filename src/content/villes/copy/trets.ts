@@ -42,8 +42,8 @@ export const TRETS_COPY: VilleCopy = {
       en: "Implémentation IA à Trets : automatisation traçabilité viticole AOC, agents IA gestion domaine, extraction données comptables, optimisation logistique cave.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Trets : sessions pour dirigeants TPE/PME, viticulteurs et artisans de l'est aixois souhaitant intégrer l'IA dans leur activité quotidienne.",
-      en: "Coaching 1-to-1 à Trets : sessions pour dirigeants TPE/PME, viticulteurs et artisans de l'est aixois souhaitant intégrer l'IA dans leur activité quotidienne.",
+      fr: "Coaching 1-to-1 à Trets : sessions pour dirigeants PME/TPE, viticulteurs et artisans de l'est aixois souhaitant intégrer l'IA dans leur activité quotidienne.",
+      en: "Coaching 1-to-1 à Trets : sessions pour dirigeants PME/TPE, viticulteurs et artisans de l'est aixois souhaitant intégrer l'IA dans leur activité quotidienne.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const TRETS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Trets ?",
-      a: "Nos consultants interviennent sur site à Trets sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Trets dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

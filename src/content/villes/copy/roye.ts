@@ -42,8 +42,8 @@ export const ROYE_COPY: VilleCopy = {
       en: "Implémentation IA à Roye : optimisation lignes production agroalimentaire, automatisation traçabilité conserveries, prédiction rendements betteraviers, agents IA gestion logistique entrepôts.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Roye : sessions dans votre usine, exploitation ou en visio. Dirigeants TPE/PME agroalimentaires, agriculteurs, transporteurs et commerçants du Santerre souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Roye : sessions dans votre usine, exploitation ou en visio. Dirigeants TPE/PME agroalimentaires, agriculteurs, transporteurs et commerçants du Santerre souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Roye : sessions dans votre usine, exploitation ou en visio. Dirigeants PME/TPE agroalimentaires, agriculteurs, transporteurs et commerçants du Santerre souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Roye : sessions dans votre usine, exploitation ou en visio. Dirigeants PME/TPE agroalimentaires, agriculteurs, transporteurs et commerçants du Santerre souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

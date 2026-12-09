@@ -42,8 +42,8 @@ export const VINDRY_SUR_TURDINE_COPY: VilleCopy = {
       en: "Implémentation IA à Vindry-sur-Turdine : prédiction maintenance industrielle, classification photos cultures, agents conversationnels B2B, automatisation workflow.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vindry-sur-Turdine : sessions dans votre atelier, exploitation, bureau ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME.",
-      en: "Coaching 1-to-1 à Vindry-sur-Turdine : sessions dans votre atelier, exploitation, bureau ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME.",
+      fr: "Coaching 1-to-1 à Vindry-sur-Turdine : sessions dans votre atelier, exploitation, bureau ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE.",
+      en: "Coaching 1-to-1 à Vindry-sur-Turdine : sessions dans votre atelier, exploitation, bureau ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const AUSSONNE_COPY: VilleCopy = {
       en: "Implémentation IA à Aussonne : automatisation gestion clients, devis artisans, classification documents, agents conversationnels pour TPE-PME nord-ouest Toulouse.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Aussonne : sessions dirigeants TPE et PME du nord-ouest toulousain, dans vos locaux ou en visio.",
-      en: "Coaching 1-to-1 à Aussonne : sessions dirigeants TPE et PME du nord-ouest toulousain, dans vos locaux ou en visio.",
+      fr: "Coaching 1-to-1 à Aussonne : sessions dirigeants PME et TPE du nord-ouest toulousain, dans vos locaux ou en visio.",
+      en: "Coaching 1-to-1 à Aussonne : sessions dirigeants PME et TPE du nord-ouest toulousain, dans vos locaux ou en visio.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const AUSSONNE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel à Aussonne ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Aussonne. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Aussonne. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

@@ -42,8 +42,8 @@ export const CREST_COPY: VilleCopy = {
       en: "Implémentation IA à Crest : agents conversationnels visiteurs Tour de Crest multilingue, classification photos cultures bio, certification traçabilité bio, automatisation réservations tourisme.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Crest : sessions dans votre site patrimonial, exploitation bio, commerce ou en visio. Acteurs tourisme, agriculteurs bio, artisans, gérants TPE/PME crestoises.",
-      en: "Coaching 1-to-1 à Crest : sessions dans votre site patrimonial, exploitation bio, commerce ou en visio. Acteurs tourisme, agriculteurs bio, artisans, gérants TPE/PME crestoises.",
+      fr: "Coaching 1-to-1 à Crest : sessions dans votre site patrimonial, exploitation bio, commerce ou en visio. Acteurs tourisme, agriculteurs bio, artisans, gérants PME/TPE crestoises.",
+      en: "Coaching 1-to-1 à Crest : sessions dans votre site patrimonial, exploitation bio, commerce ou en visio. Acteurs tourisme, agriculteurs bio, artisans, gérants PME/TPE crestoises.",
     },
   },
   faqGeolocalisee: [

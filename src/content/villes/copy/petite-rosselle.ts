@@ -34,8 +34,8 @@ export const PETITE_ROSSELLE_COPY: VilleCopy = {
       en: "Audit IA à Petite-Rosselle : diagnostic adapté aux TPE artisans, PME industrielles et de services, commerçants et professions libérales du Bassin houiller et de l'agglomération de Forbach. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Petite-Rosselle : formations adaptées TPE/PME industrielles et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
-      en: "Interventions IA sur site à Petite-Rosselle : formations adaptées TPE/PME industrielles et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      fr: "Interventions IA sur site à Petite-Rosselle : formations adaptées PME/TPE industrielles et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      en: "Interventions IA sur site à Petite-Rosselle : formations adaptées PME/TPE industrielles et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
     },
     implementation: {
       fr: "Implémentation IA à Petite-Rosselle : automatisation devis sous-traitance industrielle, classification documents PME, agents conversationnels commerce transfrontalier (FR/DE), optimisation planning ateliers Moselle-Est.",
@@ -53,7 +53,7 @@ export const PETITE_ROSSELLE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Petite-Rosselle  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Petite-Rosselle souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE de Petite-Rosselle souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les PME industrielles à Petite-Rosselle ?",

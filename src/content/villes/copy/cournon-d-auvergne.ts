@@ -42,8 +42,8 @@ export const COURNON_D_AUVERGNE_COPY: VilleCopy = {
       en: "Implémentation IA à Cournon-d'Auvergne : agents conversationnels B2B, prédiction maintenance, automatisation workflow, classification documents. Clermont Métropole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Cournon-d'Auvergne : sessions dans votre bureau, atelier, commerce ou en visio. Tertiaires, industriels, artisans, gérants TPE/PME cournonais.",
-      en: "Coaching 1-to-1 à Cournon-d'Auvergne : sessions dans votre bureau, atelier, commerce ou en visio. Tertiaires, industriels, artisans, gérants TPE/PME cournonais.",
+      fr: "Coaching 1-to-1 à Cournon-d'Auvergne : sessions dans votre bureau, atelier, commerce ou en visio. Tertiaires, industriels, artisans, gérants PME/TPE cournonais.",
+      en: "Coaching 1-to-1 à Cournon-d'Auvergne : sessions dans votre bureau, atelier, commerce ou en visio. Tertiaires, industriels, artisans, gérants PME/TPE cournonais.",
     },
   },
   faqGeolocalisee: [

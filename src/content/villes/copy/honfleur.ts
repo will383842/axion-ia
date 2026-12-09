@@ -42,8 +42,8 @@ export const HONFLEUR_COPY: VilleCopy = {
       en: "Implémentation IA à Honfleur : agents conversationnels multilingues touristes, gestion saisonnalité hôtelière, automatisation réservations, classification avis clients, optimisation revenue management.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Honfleur : sessions dans votre hôtel, restaurant, galerie ou en visio. Hôteliers-restaurateurs, galeristes, commerçants touristiques, gérants TPE/PME estuaire.",
-      en: "Coaching 1-to-1 à Honfleur : sessions dans votre hôtel, restaurant, galerie ou en visio. Hôteliers-restaurateurs, galeristes, commerçants touristiques, gérants TPE/PME estuaire.",
+      fr: "Coaching 1-to-1 à Honfleur : sessions dans votre hôtel, restaurant, galerie ou en visio. Hôteliers-restaurateurs, galeristes, commerçants touristiques, gérants PME/TPE estuaire.",
+      en: "Coaching 1-to-1 à Honfleur : sessions dans votre hôtel, restaurant, galerie ou en visio. Hôteliers-restaurateurs, galeristes, commerçants touristiques, gérants PME/TPE estuaire.",
     },
   },
   faqGeolocalisee: [

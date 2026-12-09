@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLEBON_SUR_YVETTE_COPY: VilleCopy = {
   pitchFr:
-    "Villebon-sur-Yvette (91), commune de l'Essonne sur le plateau de Saclay, conjugue zone d'activités et centre commercial Villebon 2 (un des plus grands d'Île-de-France). Proximité immédiate Courtaboeuf, Orsay, Palaiseau. Tissu TPE/PME commerce, services aux entreprises, ingénierie, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Villebon-sur-Yvette (91), commune de l'Essonne sur le plateau de Saclay, conjugue zone d'activités et centre commercial Villebon 2 (un des plus grands d'Île-de-France). Proximité immédiate Courtaboeuf, Orsay, Palaiseau. Tissu PME/TPE commerce, services aux entreprises, ingénierie, professions libérales. Axion-IA y intervient pour tous types d'activités.",
   pitchEn:
-    "Villebon-sur-Yvette (91), commune de l'Essonne sur le plateau de Saclay, conjugue zone d'activités et centre commercial Villebon 2 (un des plus grands d'Île-de-France). Proximité immédiate Courtaboeuf, Orsay, Palaiseau. Tissu TPE/PME commerce, services aux entreprises, ingénierie, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Villebon-sur-Yvette (91), commune de l'Essonne sur le plateau de Saclay, conjugue zone d'activités et centre commercial Villebon 2 (un des plus grands d'Île-de-France). Proximité immédiate Courtaboeuf, Orsay, Palaiseau. Tissu PME/TPE commerce, services aux entreprises, ingénierie, professions libérales. Axion-IA y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villebon-sur-Yvette (91). Nous accompagnons TPE et PME : enseignes commerciales Villebon 2, PME ingénierie et services de la zone Courtaboeuf, professions libérales, artisans, indépendants du plateau de Saclay. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villebon-sur-Yvette (91). Nous accompagnons PME et TPE : enseignes commerciales Villebon 2, PME ingénierie et services de la zone Courtaboeuf, professions libérales, artisans, indépendants du plateau de Saclay. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villebon-sur-Yvette (91). Nous accompagnons TPE et PME : enseignes commerciales Villebon 2, PME ingénierie et services de la zone Courtaboeuf, professions libérales, artisans, indépendants du plateau de Saclay. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villebon-sur-Yvette (91). Nous accompagnons PME et TPE : enseignes commerciales Villebon 2, PME ingénierie et services de la zone Courtaboeuf, professions libérales, artisans, indépendants du plateau de Saclay. Audit sur place sur mesure.",
   seoHook: "commerce & ingénierie services",
   ecosystemFr:
     "Villebon-sur-Yvette est positionnée sur le plateau de Saclay, à proximité de la zone d'activités de Courtaboeuf (plus grande ZA d'Île-de-France). Le centre commercial Villebon 2 est un pôle commercial majeur. Tissu PME ingénierie, services aux entreprises, commerces, professions libérales, TPE artisans.",
@@ -42,8 +42,8 @@ export const VILLEBON_SUR_YVETTE_COPY: VilleCopy = {
       en: "Implémentation IA à Villebon-sur-Yvette : CRM commercial, automatisation supply chain retail, prédiction fréquentation, classification tickets SAV. Adapté commerce, ingénierie, TPE services.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villebon-sur-Yvette : sessions dans vos locaux Courtaboeuf, enseigne ou en visio. Dirigeants TPE/PME villebonnais, gérants commerces, responsables ingénierie.",
-      en: "Coaching 1-to-1 à Villebon-sur-Yvette : sessions dans vos locaux Courtaboeuf, enseigne ou en visio. Dirigeants TPE/PME villebonnais, gérants commerces, responsables ingénierie.",
+      fr: "Coaching 1-to-1 à Villebon-sur-Yvette : sessions dans vos locaux Courtaboeuf, enseigne ou en visio. Dirigeants PME/TPE villebonnais, gérants commerces, responsables ingénierie.",
+      en: "Coaching 1-to-1 à Villebon-sur-Yvette : sessions dans vos locaux Courtaboeuf, enseigne ou en visio. Dirigeants PME/TPE villebonnais, gérants commerces, responsables ingénierie.",
     },
   },
   faqGeolocalisee: [

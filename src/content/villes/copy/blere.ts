@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const BLERE_COPY: VilleCopy = {
   pitchFr:
-    "Bléré (37), bourg de la vallée du Cher en Indre-et-Loire, est la porte d'entrée du château de Chenonceau. Viticulture AOC Touraine, maraîchage, artisanat, commerces et TPE/PME de services. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Bléré (37), bourg de la vallée du Cher en Indre-et-Loire, est la porte d'entrée du château de Chenonceau. Viticulture AOC Touraine, maraîchage, artisanat, commerces et PME/TPE de services. Axion-IA y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Bléré (37), bourg de la vallée du Cher en Indre-et-Loire, est la porte d'entrée du château de Chenonceau. Viticulture AOC Touraine, maraîchage, artisanat, commerces et TPE/PME de services. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Bléré (37), bourg de la vallée du Cher en Indre-et-Loire, est la porte d'entrée du château de Chenonceau. Viticulture AOC Touraine, maraîchage, artisanat, commerces et PME/TPE de services. Axion-IA y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bléré (37). Nous accompagnons tous types d'activités : acteurs du tourisme patrimonial (Chenonceau, châteaux de la Loire), viticulteurs AOC Touraine, maraîchers vallée du Cher, TPE artisans, commerçants, professions libérales et PME de services du sud-tourangeau.",
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bléré (37). Nous accompagnons tous types d'activités : acteurs du tourisme patrimonial (Chenonceau, châteaux de la Loire), viticulteurs AOC Touraine, maraîchers vallée du Cher, TPE artisans, commerçants, professions libérales et PME de services du sud-tourangeau.",
   seoHook: "tourisme patrimonial & viticulture touraine",
   ecosystemFr:
-    "Bléré est un bourg de la vallée du Cher (5 352 habitants), porte d'entrée du château de Chenonceau (monument le plus visité après Versailles). Viticulture AOC Touraine, maraîchage vallée du Cher, artisanat local. Tissu TPE/PME : commerce de proximité, hébergement touristique, services aux entreprises, professions libérales. Zone d'influence sud de Tours Métropole.",
+    "Bléré est un bourg de la vallée du Cher (5 352 habitants), porte d'entrée du château de Chenonceau (monument le plus visité après Versailles). Viticulture AOC Touraine, maraîchage vallée du Cher, artisanat local. Tissu PME/TPE : commerce de proximité, hébergement touristique, services aux entreprises, professions libérales. Zone d'influence sud de Tours Métropole.",
   ecosystemEn:
-    "Bléré est un bourg de la vallée du Cher (5 352 habitants), porte d'entrée du château de Chenonceau (monument le plus visité après Versailles). Viticulture AOC Touraine, maraîchage vallée du Cher, artisanat local. Tissu TPE/PME : commerce de proximité, hébergement touristique, services aux entreprises, professions libérales. Zone d'influence sud de Tours Métropole.",
+    "Bléré est un bourg de la vallée du Cher (5 352 habitants), porte d'entrée du château de Chenonceau (monument le plus visité après Versailles). Viticulture AOC Touraine, maraîchage vallée du Cher, artisanat local. Tissu PME/TPE : commerce de proximité, hébergement touristique, services aux entreprises, professions libérales. Zone d'influence sud de Tours Métropole.",
   distancesFr:
     "Tours centre à 25 min. Château de Chenonceau à 10 min. Gare TGV Saint-Pierre-des-Corps à 20 min (Paris 1h05). Amboise à 15 min. A85 Vierzon-Angers à 10 min.",
   distancesEn:
@@ -42,8 +42,8 @@ export const BLERE_COPY: VilleCopy = {
       en: "Implémentation IA à Bléré : agents conversationnels multilingues visiteurs, automatisation réservations hébergement, prédiction récoltes viticulture, classification avis clients tourisme. Adapté vallée du Cher.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bléré : sessions dans votre domaine viticole, hébergement, commerce ou en visio. Acteurs tourisme patrimonial, viticulteurs, hébergeurs, gérants TPE/PME bléroises.",
-      en: "Coaching 1-to-1 à Bléré : sessions dans votre domaine viticole, hébergement, commerce ou en visio. Acteurs tourisme patrimonial, viticulteurs, hébergeurs, gérants TPE/PME bléroises.",
+      fr: "Coaching 1-to-1 à Bléré : sessions dans votre domaine viticole, hébergement, commerce ou en visio. Acteurs tourisme patrimonial, viticulteurs, hébergeurs, gérants PME/TPE bléroises.",
+      en: "Coaching 1-to-1 à Bléré : sessions dans votre domaine viticole, hébergement, commerce ou en visio. Acteurs tourisme patrimonial, viticulteurs, hébergeurs, gérants PME/TPE bléroises.",
     },
   },
   faqGeolocalisee: [

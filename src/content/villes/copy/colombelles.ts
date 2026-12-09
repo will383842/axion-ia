@@ -38,8 +38,8 @@ export const COLOMBELLES_COPY: VilleCopy = {
       en: "Interventions IA sur site à Colombelles : formats adaptés au bureau tertiaire, atelier industriel, espace créatif ou commerce. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Colombelles : automatisation processus tertiaires, agents conversationnels, classification documents, prédiction maintenance. Adapté reconversion TPE/PME agglo Caen.",
-      en: "Implémentation IA à Colombelles : automatisation processus tertiaires, agents conversationnels, classification documents, prédiction maintenance. Adapté reconversion TPE/PME agglo Caen.",
+      fr: "Implémentation IA à Colombelles : automatisation processus tertiaires, agents conversationnels, classification documents, prédiction maintenance. Adapté reconversion PME/TPE agglo Caen.",
+      en: "Implémentation IA à Colombelles : automatisation processus tertiaires, agents conversationnels, classification documents, prédiction maintenance. Adapté reconversion PME/TPE agglo Caen.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Colombelles : sessions dans votre bureau, atelier, espace créatif ou en visio. Dirigeants PME services, industriels, artisans BTP, gérants TPE agglomération caennaise.",

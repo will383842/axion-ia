@@ -42,8 +42,8 @@ export const JONAGE_COPY: VilleCopy = {
       en: "Implémentation IA à Jonage : agents conversationnels B2B, automatisation workflow, prédiction maintenance industrielle, classification documents. Métropole Lyon est.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Jonage : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, artisans, gérants TPE/PME jonageois.",
-      en: "Coaching 1-to-1 à Jonage : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, artisans, gérants TPE/PME jonageois.",
+      fr: "Coaching 1-to-1 à Jonage : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, artisans, gérants PME/TPE jonageois.",
+      en: "Coaching 1-to-1 à Jonage : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, artisans, gérants PME/TPE jonageois.",
     },
   },
   faqGeolocalisee: [

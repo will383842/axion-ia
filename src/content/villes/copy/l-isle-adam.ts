@@ -42,8 +42,8 @@ export const L_ISLE_ADAM_COPY: VilleCopy = {
       en: "Implémentation IA à L'Isle-Adam : agents conversationnels, automatisation workflow, classification documents, gestion réservations tourisme. Tous secteurs bords de l'Oise.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à L'Isle-Adam : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME, professions libérales, indépendants de L'Isle-Adam et bords de l'Oise.",
-      en: "Coaching 1-to-1 à L'Isle-Adam : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME, professions libérales, indépendants de L'Isle-Adam et bords de l'Oise.",
+      fr: "Coaching 1-to-1 à L'Isle-Adam : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE, professions libérales, indépendants de L'Isle-Adam et bords de l'Oise.",
+      en: "Coaching 1-to-1 à L'Isle-Adam : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE, professions libérales, indépendants de L'Isle-Adam et bords de l'Oise.",
     },
   },
   faqGeolocalisee: [

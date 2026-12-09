@@ -42,8 +42,8 @@ export const FEYZIN_COPY: VilleCopy = {
       en: "Implémentation IA à Feyzin : prédiction maintenance équipements pétrochimiques, classification incidents HSE, contrôle qualité par vision, agents conversationnels B2B sous-traitance.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Feyzin : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants sous-traitants Vallée de la Chimie, industriels, artisans, gérants TPE/PME feyzinois.",
-      en: "Coaching 1-to-1 à Feyzin : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants sous-traitants Vallée de la Chimie, industriels, artisans, gérants TPE/PME feyzinois.",
+      fr: "Coaching 1-to-1 à Feyzin : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants sous-traitants Vallée de la Chimie, industriels, artisans, gérants PME/TPE feyzinois.",
+      en: "Coaching 1-to-1 à Feyzin : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants sous-traitants Vallée de la Chimie, industriels, artisans, gérants PME/TPE feyzinois.",
     },
   },
   faqGeolocalisee: [

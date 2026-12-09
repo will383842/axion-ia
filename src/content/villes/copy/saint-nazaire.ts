@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_NAZAIRE_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Nazaire : sous-traitants des Chantiers de l'Atlantique et d'Airbus, PME de la filière naval-aéronautique, commerces et services de l'estuaire. On déploie des automatisations utiles, pas des effets d'annonce.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Saint-Nazaire : sous-traitants des Chantiers de l'Atlantique et d'Airbus, PME de la filière naval-aéronautique, commerces et services de l'estuaire. On déploie des automatisations utiles, pas des effets d'annonce.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Nazaire : sous-traitants des Chantiers de l'Atlantique et d'Airbus, PME de la filière naval-aéronautique, commerces et services de l'estuaire. On déploie des automatisations utiles, pas des effets d'annonce.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Saint-Nazaire : sous-traitants des Chantiers de l'Atlantique et d'Airbus, PME de la filière naval-aéronautique, commerces et services de l'estuaire. On déploie des automatisations utiles, pas des effets d'annonce.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Nazaire, en Loire-Atlantique, pour les TPE et PME de la ville-usine : sous-traitants des Chantiers de l'Atlantique (paquebots géants) et d'Airbus (assemblage des ailes et tronçons A320), PME de la filière naval-aéronautique et des énergies marines, commerces et services du port industriel de l'estuaire de la Loire. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, reporting qualité, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Nazaire, en Loire-Atlantique, pour les PME et TPE de la ville-usine : sous-traitants des Chantiers de l'Atlantique (paquebots géants) et d'Airbus (assemblage des ailes et tronçons A320), PME de la filière naval-aéronautique et des énergies marines, commerces et services du port industriel de l'estuaire de la Loire. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, reporting qualité, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Nazaire, en Loire-Atlantique, pour les TPE et PME de la ville-usine : sous-traitants des Chantiers de l'Atlantique (paquebots géants) et d'Airbus (assemblage des ailes et tronçons A320), PME de la filière naval-aéronautique et des énergies marines, commerces et services du port industriel de l'estuaire de la Loire. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, reporting qualité, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Nazaire, en Loire-Atlantique, pour les PME et TPE de la ville-usine : sous-traitants des Chantiers de l'Atlantique (paquebots géants) et d'Airbus (assemblage des ailes et tronçons A320), PME de la filière naval-aéronautique et des énergies marines, commerces et services du port industriel de l'estuaire de la Loire. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, reporting qualité, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
   seoHook: "naval, aéronautique & sous-traitance",
   ecosystemFr:
     "Saint-Nazaire est l'une des grandes villes industrielles de France, portée par les Chantiers de l'Atlantique, qui y construisent les plus grands paquebots du monde, et par Airbus, qui y assemble des ailes et tronçons de fuselage pour la famille A320. Autour de ces donneurs d'ordre gravite un réseau dense de sous-traitants et de PME de la filière naval-aéronautique, complété par les énergies marines, le port industriel de l'estuaire et un tissu de commerces et services. Ces petites structures, soumises aux exigences qualité de la filière, gagnent beaucoup à automatiser leur administratif avec l'IA.",
@@ -42,8 +42,8 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
       en: "L'implémentation déploie à Saint-Nazaire des assistants IA et workflows sur mesure adaptés aux exigences de la sous-traitance naval-aéronautique, avec formation des équipes et conformité RGPD dès la conception.",
     },
     unAUn: {
-      fr: "L'accompagnement un-à-un à Saint-Nazaire forme le dirigeant de TPE ou PME à piloter l'IA : cas d'usage métier de la filière industrielle, choix d'outils, prompts efficaces et gouvernance des données techniques.",
-      en: "L'accompagnement un-à-un à Saint-Nazaire forme le dirigeant de TPE ou PME à piloter l'IA : cas d'usage métier de la filière industrielle, choix d'outils, prompts efficaces et gouvernance des données techniques.",
+      fr: "L'accompagnement un-à-un à Saint-Nazaire forme le dirigeant de PME ou TPE à piloter l'IA : cas d'usage métier de la filière industrielle, choix d'outils, prompts efficaces et gouvernance des données techniques.",
+      en: "L'accompagnement un-à-un à Saint-Nazaire forme le dirigeant de PME ou TPE à piloter l'IA : cas d'usage métier de la filière industrielle, choix d'outils, prompts efficaces et gouvernance des données techniques.",
     },
     sitesWeb: {
       fr: "Nos sites web augmentés équipent les PME industrielles et de services de Saint-Nazaire d'une plateforme rapide avec chatbot, demande de devis et contenu IA, pensée pour la recherche B2B et la filière naval-aéro.",
@@ -136,7 +136,7 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis transparent à partir de 24 à 48 h selon la complexité, sans dérive horaire cachée. Conception UX/UI et mobile soignée, performances web optimisées, hébergement en Union européenne et conformité RGPD dès la conception. Vous gardez le contrôle : code, accès et données restent chez vous, exécutables par tout prestataire de la French Tech Saint-Nazaire La Baule Pornic ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
+          "Devis transparent selon la complexité, sans dérive horaire cachée. Conception UX/UI et mobile soignée, performances web optimisées, hébergement en Union européenne et conformité RGPD dès la conception. Vous gardez le contrôle : code, accès et données restent chez vous, aucun verrou éditeur, aucune dépendance contractuelle imposée.",
       },
       en: {
         hero: "In Saint-Nazaire we build AI-augmented websites and SaaS platforms for the companies of this estuary factory-city: subcontractors of Chantiers de l'Atlantique and Airbus, SMEs in the naval-aerospace supply chain, and marine-energy players around the Banc de Guérande offshore wind farm and the Nantes Saint-Nazaire seaport. Fast brochure sites, supplier portals, parts-quote configurators, multi-CMS B2B e-commerce and custom business platforms — with RAG chatbot, semantic search and content generation, owned code, careful UX/UI and mobile, EU hosting and GDPR compliance by design.",
@@ -222,7 +222,7 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Transparent quote from 24 to 48 hours depending on complexity, with no hidden hourly drift. Careful UX/UI and mobile design, optimised web performance, EU hosting and GDPR compliance by design. You stay in control: code, access and data remain with you, executable by any French Tech Saint-Nazaire La Baule Pornic provider or taken back in-house — no vendor lock-in, no imposed contractual dependency.",
+          "Transparent quote based on complexity, with no hidden hourly drift. Careful UX/UI and mobile design, optimised web performance, EU hosting and GDPR compliance by design. You stay in control: code, access and data remain with you, executable by any French Tech Saint-Nazaire La Baule Pornic provider or taken back in-house — no vendor lock-in, no imposed contractual dependency.",
       },
     },
   },

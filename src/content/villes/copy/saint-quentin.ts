@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_QUENTIN_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Quentin : PME mécaniques et industrielles héritières du passé textile, commerces du centre autour de la basilique, prestataires de la ZAC du Bois de la Chocque. On déploie des automatisations utiles, pas des effets d'annonce.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Saint-Quentin : PME mécaniques et industrielles héritières du passé textile, commerces du centre autour de la basilique, prestataires de la ZAC du Bois de la Chocque. On déploie des automatisations utiles, pas des effets d'annonce.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Quentin : PME mécaniques et industrielles héritières du passé textile, commerces du centre autour de la basilique, prestataires de la ZAC du Bois de la Chocque. On déploie des automatisations utiles, pas des effets d'annonce.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Saint-Quentin : PME mécaniques et industrielles héritières du passé textile, commerces du centre autour de la basilique, prestataires de la ZAC du Bois de la Chocque. On déploie des automatisations utiles, pas des effets d'annonce.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Quentin, dans l'Aisne, pour les TPE et PME de cette ville picarde : PME de la mécanique et de l'industrie, héritières d'un riche passé textile et métallurgique, commerces du centre historique autour de la basilique, prestataires et logisticiens de la ZAC du Bois de la Chocque. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Quentin, dans l'Aisne, pour les PME et TPE de cette ville picarde : PME de la mécanique et de l'industrie, héritières d'un riche passé textile et métallurgique, commerces du centre historique autour de la basilique, prestataires et logisticiens de la ZAC du Bois de la Chocque. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Quentin, dans l'Aisne, pour les TPE et PME de cette ville picarde : PME de la mécanique et de l'industrie, héritières d'un riche passé textile et métallurgique, commerces du centre historique autour de la basilique, prestataires et logisticiens de la ZAC du Bois de la Chocque. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Quentin, dans l'Aisne, pour les PME et TPE de cette ville picarde : PME de la mécanique et de l'industrie, héritières d'un riche passé textile et métallurgique, commerces du centre historique autour de la basilique, prestataires et logisticiens de la ZAC du Bois de la Chocque. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
   seoHook: "industrie mécanique & commerce picard",
   ecosystemFr:
     "Saint-Quentin, principale ville de l'Aisne, conserve un solide tissu industriel hérité de son histoire textile et métallurgique : on y trouve des PME de mécanique, de plasturgie et de travail des métaux, complétées par la logistique de la ZAC du Bois de la Chocque, idéalement située sur l'axe Paris-Nord. Le centre, dominé par la basilique, abrite un tissu dense de commerces et de services. Pour ces petites structures industrielles et commerciales, souvent sans service informatique, l'IA bien cadrée offre des gains de productivité rapides et tangibles.",
@@ -42,8 +42,8 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
       en: "L'implémentation déploie à Saint-Quentin des assistants IA et workflows sur mesure pour la mécanique, la plasturgie et la logistique, avec formation des équipes et conformité RGPD intégrée dès la conception.",
     },
     unAUn: {
-      fr: "L'accompagnement un-à-un à Saint-Quentin forme le dirigeant de TPE ou PME à piloter l'IA dans sa structure : cas d'usage métier, choix d'outils, prompts efficaces et gouvernance des données.",
-      en: "L'accompagnement un-à-un à Saint-Quentin forme le dirigeant de TPE ou PME à piloter l'IA dans sa structure : cas d'usage métier, choix d'outils, prompts efficaces et gouvernance des données.",
+      fr: "L'accompagnement un-à-un à Saint-Quentin forme le dirigeant de PME ou TPE à piloter l'IA dans sa structure : cas d'usage métier, choix d'outils, prompts efficaces et gouvernance des données.",
+      en: "L'accompagnement un-à-un à Saint-Quentin forme le dirigeant de PME ou TPE à piloter l'IA dans sa structure : cas d'usage métier, choix d'outils, prompts efficaces et gouvernance des données.",
     },
     sitesWeb: {
       fr: "Nos sites web augmentés équipent les PME industrielles et commerces de Saint-Quentin d'une plateforme rapide avec chatbot, demande de devis et contenu IA, optimisée pour la recherche locale et B2B.",
@@ -132,11 +132,11 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis à Saint-Quentin ?",
-            a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage.",
+            a: "Nous remettons un devis selon la complexité du projet, après un premier échange de cadrage.",
           },
         ],
         guarantees:
-          "Hébergement en Union européenne et conformité RGPD et AI Act intégrées dès la conception. Budget de performance respecté : sites rapides sur mobile (Web Vitals maîtrisés), pensés pour la recherche locale et B2B. Devis remis à partir de 24 à 48 h selon la complexité. Vous restez propriétaire de votre code, de vos données et de vos contenus, transférables à tout prestataire des Hauts-de-France ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
+          "Hébergement en Union européenne et conformité RGPD et AI Act intégrées dès la conception. Budget de performance respecté : sites rapides sur mobile (Web Vitals maîtrisés), pensés pour la recherche locale et B2B. Devis remis selon la complexité. De vos données et de vos contenus, aucun verrou éditeur, aucune dépendance contractuelle imposée.",
       },
       en: {
         hero: "Saint-Quentin concentrates an export-driven manufacturing base rare for a town in the Aisne: Yamaha Motor Manufacturing Europe (former MBK), France's last motorcycle and scooter plant, which started an electric-bike motor line in March 2024; the L'Oréal cosmetics hub with Soprocos (the CeraVe dermatological range produced for Europe, a €70m investment) and Fapagau perfumery in Gauchy; Le Creuset and its cookware foundries; Tereos in sugar and agri-industry. This fabric now leans on EuraTechnologies Saint-Quentin, an incubator dedicated to industry, robotics and digital (\"robonumérique\") on avenue Archimède. Axion-IA designs AI-augmented websites and SaaS platforms for these manufacturers, e-merchants and robonumeric startups, hosted in the European Union and GDPR-compliant.",
@@ -218,11 +218,11 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
           },
           {
             q: "How quickly can you provide a quote in Saint-Quentin?",
-            a: "We provide a quote from 24 to 48 hours depending on project complexity, after an initial framing call. The A26 and A29 motorways and the rail link to Paris-Nord let us come and launch the project on site across the Saint-Quentin area.",
+            a: "We provide a quote based on project complexity, after an initial framing call. The A26 and A29 motorways and the rail link to Paris-Nord let us come and launch the project on site across the Saint-Quentin area.",
           },
         ],
         guarantees:
-          "EU hosting and GDPR and AI Act compliance built in from the design stage. Performance budget respected: fast mobile sites (controlled Web Vitals), built for local and B2B search. Quote provided from 24 to 48 hours depending on complexity. You remain owner of your code, your data and your content, transferable to any Hauts-de-France provider or taken in-house — no vendor lock-in, no imposed contractual dependency.",
+          "EU hosting and GDPR and AI Act compliance built in from the design stage. Performance budget respected: fast mobile sites (controlled Web Vitals), built for local and B2B search. Quote provided based on complexity. You remain owner of your code, your data and your content, transferable to any Hauts-de-France provider or taken in-house — no vendor lock-in, no imposed contractual dependency.",
       },
     },
   },

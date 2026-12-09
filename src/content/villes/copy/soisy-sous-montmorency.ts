@@ -9,9 +9,9 @@ export const SOISY_SOUS_MONTMORENCY_COPY: VilleCopy = {
   pitchEn:
     "Soisy-sous-Montmorency (95), commune résidentielle de la vallée de Montmorency au nord de Paris, offre un cadre verdoyant adossé à la forêt de Montmorency. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, prestataires santé. Axion-IA y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soisy-sous-Montmorency (95). Nous accompagnons TPE et PME : commerçants et artisans centre-ville, PME services aux entreprises, professions libérales de santé, restaurateurs, prestataires bien-être vallée de Montmorency. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soisy-sous-Montmorency (95). Nous accompagnons PME et TPE : commerçants et artisans centre-ville, PME services aux entreprises, professions libérales de santé, restaurateurs, prestataires bien-être vallée de Montmorency. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soisy-sous-Montmorency (95). Nous accompagnons TPE et PME : commerçants et artisans centre-ville, PME services aux entreprises, professions libérales de santé, restaurateurs, prestataires bien-être vallée de Montmorency. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soisy-sous-Montmorency (95). Nous accompagnons PME et TPE : commerçants et artisans centre-ville, PME services aux entreprises, professions libérales de santé, restaurateurs, prestataires bien-être vallée de Montmorency. Audit sur place sur mesure.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Soisy-sous-Montmorency est une commune résidentielle de la vallée de Montmorency, adossée à la forêt éponyme, à proximité d'Enghien-les-Bains et Montmorency. Tissu TPE commerces et artisanat, PME services, professions libérales de santé, restauration, prestataires bien-être.",
@@ -42,8 +42,8 @@ export const SOISY_SOUS_MONTMORENCY_COPY: VilleCopy = {
       en: "Implémentation IA à Soisy-sous-Montmorency : CRM augmenté commerçants, automatisation gestion cabinet médical, outils réservation restauration, planning intelligent prestataires bien-être, facturation PME.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Soisy-sous-Montmorency : sessions dans votre commerce, cabinet, restaurant ou en visio. Dirigeants TPE/PME soiséens, professions libérales de santé, artisans.",
-      en: "Coaching 1-to-1 à Soisy-sous-Montmorency : sessions dans votre commerce, cabinet, restaurant ou en visio. Dirigeants TPE/PME soiséens, professions libérales de santé, artisans.",
+      fr: "Coaching 1-to-1 à Soisy-sous-Montmorency : sessions dans votre commerce, cabinet, restaurant ou en visio. Dirigeants PME/TPE soiséens, professions libérales de santé, artisans.",
+      en: "Coaching 1-to-1 à Soisy-sous-Montmorency : sessions dans votre commerce, cabinet, restaurant ou en visio. Dirigeants PME/TPE soiséens, professions libérales de santé, artisans.",
     },
   },
   faqGeolocalisee: [

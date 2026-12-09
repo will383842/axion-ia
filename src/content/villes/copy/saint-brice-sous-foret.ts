@@ -42,8 +42,8 @@ export const SAINT_BRICE_SOUS_FORET_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Brice-sous-Forêt : agents conversationnels, automatisation workflow, classification documents, prédiction besoins clients. Tous secteurs vallée Montmorency.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Brice-sous-Forêt : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME, professions libérales, gérants de la vallée de Montmorency.",
-      en: "Coaching 1-to-1 à Saint-Brice-sous-Forêt : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME, professions libérales, gérants de la vallée de Montmorency.",
+      fr: "Coaching 1-to-1 à Saint-Brice-sous-Forêt : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE, professions libérales, gérants de la vallée de Montmorency.",
+      en: "Coaching 1-to-1 à Saint-Brice-sous-Forêt : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE, professions libérales, gérants de la vallée de Montmorency.",
     },
   },
   faqGeolocalisee: [

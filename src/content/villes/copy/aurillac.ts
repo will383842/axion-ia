@@ -6,18 +6,18 @@ import type { VilleCopy } from "./types";
 
 export const AURILLAC_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Aurillac, préfecture du Cantal en Auvergne-Rhône-Alpes, dans l'automatisation de leurs processus métier grâce à du code IA sur mesure. Située à 680 mètres d'altitude au pied des monts du Cantal et comptant 26 214 habitants (2023), la ville concentre des acteurs de l'agroalimentaire (fromage de Cantal, charcuterie, distilleries), du commerce de détail et de la santé — le Centre Hospitalier Henri-Mondor emploie environ 1 800 personnes. Nous intervenons sur site pour auditer, prototyper et déployer des solutions IA adaptées aux dirigeants locaux.",
+    "Axion-IA accompagne les PME et TPE d'Aurillac, préfecture du Cantal en Auvergne-Rhône-Alpes, dans l'automatisation de leurs processus métier grâce à du code IA sur mesure. Située à 680 mètres d'altitude au pied des monts du Cantal et comptant 26 214 habitants (2023), la ville concentre des acteurs de l'agroalimentaire (fromage de Cantal, charcuterie, distilleries), du commerce de détail et de la santé — le Centre Hospitalier Henri-Mondor emploie environ 1 800 personnes. Nous intervenons sur site pour auditer, prototyper et déployer des solutions IA adaptées aux dirigeants locaux.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Aurillac, préfecture du Cantal en Auvergne-Rhône-Alpes, dans l'automatisation de leurs processus métier grâce à du code IA sur mesure. Située à 680 mètres d'altitude au pied des monts du Cantal et comptant 26 214 habitants (2023), la ville concentre des acteurs de l'agroalimentaire (fromage de Cantal, charcuterie, distilleries), du commerce de détail et de la santé — le Centre Hospitalier Henri-Mondor emploie environ 1 800 personnes. Nous intervenons sur site pour auditer, prototyper et déployer des solutions IA adaptées aux dirigeants locaux.",
+    "Axion-IA accompagne les PME et TPE d'Aurillac, préfecture du Cantal en Auvergne-Rhône-Alpes, dans l'automatisation de leurs processus métier grâce à du code IA sur mesure. Située à 680 mètres d'altitude au pied des monts du Cantal et comptant 26 214 habitants (2023), la ville concentre des acteurs de l'agroalimentaire (fromage de Cantal, charcuterie, distilleries), du commerce de détail et de la santé — le Centre Hospitalier Henri-Mondor emploie environ 1 800 personnes. Nous intervenons sur site pour auditer, prototyper et déployer des solutions IA adaptées aux dirigeants locaux.",
   directAnswerFr:
-    "Axion-IA, cabinet IA pour TPE et PME francophones, se déplace à Aurillac (Cantal, Auvergne-Rhône-Alpes) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté au tissu agroalimentaire, commerçant et hospitalier local (transformation laitière, charcuterie, distilleries, fromage de Cantal AOP, commerce de centre-ville, Centre Hospitalier Henri-Mondor). Nos tarifs publics démarrent à {{price:audit-flash|flat}} pour l'Audit sur place 4h et {{price:intervention-4h|flat}} pour la formation collective. Williams intervient sous 5 jours ouvrés.",
+    "Axion-IA, cabinet IA pour PME et TPE francophones, se déplace à Aurillac (Cantal, Auvergne-Rhône-Alpes) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté au tissu agroalimentaire, commerçant et hospitalier local (transformation laitière, charcuterie, distilleries, fromage de Cantal AOP, commerce de centre-ville, Centre Hospitalier Henri-Mondor). Nos tarifs publics démarrent à {{price:audit-flash|flat}} pour l'Audit sur place 4h et {{price:intervention-4h|flat}} pour la formation collective. Williams intervient dans un délai précisé au devis.",
   directAnswerEn:
-    "Axion-IA, cabinet IA pour TPE et PME francophones, se déplace à Aurillac (Cantal, Auvergne-Rhône-Alpes) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté au tissu agroalimentaire, commerçant et hospitalier local (transformation laitière, charcuterie, distilleries, fromage de Cantal AOP, commerce de centre-ville, Centre Hospitalier Henri-Mondor). Nos tarifs publics démarrent à {{price:audit-flash|flat}} pour l'Audit sur place 4h et {{price:intervention-4h|flat}} pour la formation collective. Williams intervient sous 5 jours ouvrés.",
+    "Axion-IA, cabinet IA pour PME et TPE francophones, se déplace à Aurillac (Cantal, Auvergne-Rhône-Alpes) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté au tissu agroalimentaire, commerçant et hospitalier local (transformation laitière, charcuterie, distilleries, fromage de Cantal AOP, commerce de centre-ville, Centre Hospitalier Henri-Mondor). Nos tarifs publics démarrent à {{price:audit-flash|flat}} pour l'Audit sur place 4h et {{price:intervention-4h|flat}} pour la formation collective. Williams intervient dans un délai précisé au devis.",
   seoHook: "agroalimentaire & commerce détail",
   ecosystemFr:
-    "Aurillac bénéficie d'un tissu économique structuré autour de la transformation agroalimentaire (fromage de Cantal AOP, charcuterie, distilleries), du commerce de détail et de l'administration publique. Le Centre Hospitalier Henri-Mondor (~1 800 emplois) constitue le premier employeur du bassin. La ville fut historiquement un pôle de la parapluierie française. Les TPE et PME aurillacoises évoluent dans une aire urbaine d'environ 33 900 habitants, avec un maillage de communes proches (Arpajon-sur-Cère, Ytrac, Naucelles, Saint-Simon, Giou-de-Mamou) bien desservies.",
+    "Aurillac bénéficie d'un tissu économique structuré autour de la transformation agroalimentaire (fromage de Cantal AOP, charcuterie, distilleries), du commerce de détail et de l'administration publique. Le Centre Hospitalier Henri-Mondor (~1 800 emplois) constitue le premier employeur du bassin. La ville fut historiquement un pôle de la parapluierie française. Les PME et TPE aurillacoises évoluent dans une aire urbaine d'environ 33 900 habitants, avec un maillage de communes proches (Arpajon-sur-Cère, Ytrac, Naucelles, Saint-Simon, Giou-de-Mamou) bien desservies.",
   ecosystemEn:
-    "Aurillac bénéficie d'un tissu économique structuré autour de la transformation agroalimentaire (fromage de Cantal AOP, charcuterie, distilleries), du commerce de détail et de l'administration publique. Le Centre Hospitalier Henri-Mondor (~1 800 emplois) constitue le premier employeur du bassin. La ville fut historiquement un pôle de la parapluierie française. Les TPE et PME aurillacoises évoluent dans une aire urbaine d'environ 33 900 habitants, avec un maillage de communes proches (Arpajon-sur-Cère, Ytrac, Naucelles, Saint-Simon, Giou-de-Mamou) bien desservies.",
+    "Aurillac bénéficie d'un tissu économique structuré autour de la transformation agroalimentaire (fromage de Cantal AOP, charcuterie, distilleries), du commerce de détail et de l'administration publique. Le Centre Hospitalier Henri-Mondor (~1 800 emplois) constitue le premier employeur du bassin. La ville fut historiquement un pôle de la parapluierie française. Les PME et TPE aurillacoises évoluent dans une aire urbaine d'environ 33 900 habitants, avec un maillage de communes proches (Arpajon-sur-Cère, Ytrac, Naucelles, Saint-Simon, Giou-de-Mamou) bien desservies.",
   distancesFr:
     "Aurillac dispose d'une gare SNCF sur la ligne Figeac-Arvant (TER vers Toulouse, Clermont-Ferrand, Brive-la-Gaillarde) et d'un aéroport municipal avec liaison régulière vers Paris-Orly via Chalair Aviation. La RN 122 relie la ville à l'A75. Distance routière approximative à Clermont-Ferrand : 160 km.",
   distancesEn:
@@ -32,8 +32,8 @@ export const AURILLAC_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4h à Aurillac pour TPE et PME du Cantal — diagnostic des processus administratifs et métiers (gestion des commandes, facturation, suivi qualité agroalimentaire). À partir de {{price:audit-flash|flat}}, livrable sous 5 jours ouvrés.",
-      en: "Audit sur place 4h à Aurillac pour TPE et PME du Cantal — diagnostic des processus administratifs et métiers (gestion des commandes, facturation, suivi qualité agroalimentaire). À partir de {{price:audit-flash|flat}}, livrable sous 5 jours ouvrés.",
+      fr: "Audit sur place 4h à Aurillac pour PME et TPE du Cantal — diagnostic des processus administratifs et métiers (gestion des commandes, facturation, suivi qualité agroalimentaire). À partir de {{price:audit-flash|flat}}, livrable dans un délai précisé au devis.",
+      en: "Audit sur place 4h à Aurillac pour PME et TPE du Cantal — diagnostic des processus administratifs et métiers (gestion des commandes, facturation, suivi qualité agroalimentaire). À partir de {{price:audit-flash|flat}}, livrable dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Formation collective sur site à Aurillac pour automatiser un goulot d'étranglement précis (saisie commandes producteurs laitiers, devis touristiques, relances clients). Tarif public à partir de {{price:intervention-4h|flat}}.",
@@ -44,14 +44,14 @@ export const AURILLAC_COPY: VilleCopy = {
       en: "Implémentation de solutions IA code-first à Aurillac : intégration API métier, agents conversationnels internes, automatisations sur mesure pour PME agroalimentaires ou commerces. À partir de {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Sessions un-à-un avec les dirigeants de TPE et PME aurillacoises pour cadrer la feuille de route IA : priorisation des cas d'usage, ROI estimé, conformité RGPD. À partir de {{price:intervention-dirigeants|flat}}.",
-      en: "Sessions un-à-un avec les dirigeants de TPE et PME aurillacoises pour cadrer la feuille de route IA : priorisation des cas d'usage, ROI estimé, conformité RGPD. À partir de {{price:intervention-dirigeants|flat}}.",
+      fr: "Sessions un-à-un avec les dirigeants de PME et TPE aurillacoises pour cadrer la feuille de route IA : priorisation des cas d'usage, ROI estimé, conformité RGPD. À partir de {{price:intervention-dirigeants|flat}}.",
+      en: "Sessions un-à-un avec les dirigeants de PME et TPE aurillacoises pour cadrer la feuille de route IA : priorisation des cas d'usage, ROI estimé, conformité RGPD. À partir de {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Aurillac des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce bassin de préfecture du Cantal (26 214 habitants, plus de 44 % des emplois du département concentrés dans l'agglomération aurillacoise) où l'économie repose sur l'agroalimentaire (fromage de Cantal AOP, charcuterie, distilleries), le commerce de centre-ville, la zone d'activité de la Tronquière et un pôle santé structurant autour du Centre Hospitalier Henri-Mondor (~1 800 emplois). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Aurillac, itérations à distance — sans verrou ni abonnement imposé.",
+        hero: "Axion-IA conçoit et augmente à Aurillac des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce bassin de préfecture du Cantal (26 214 habitants, plus de 44 % des emplois du département concentrés dans l'agglomération aurillacoise) où l'économie repose sur l'agroalimentaire (fromage de Cantal AOP, charcuterie, distilleries), le commerce de centre-ville, la zone d'activité de la Tronquière et un pôle santé structurant autour du Centre Hospitalier Henri-Mondor (~1 800 emplois). Devis selon la complexité, hébergement UE. Kick-off en présentiel à Aurillac, itérations à distance.",
         whyHere: [
           "Filière agroalimentaire dense — fromagers de Cantal AOP, charcutiers, distilleries et ateliers de transformation laitière du bassin : on construit des boutiques e-commerce sur mesure (WooCommerce, Shopify ou code) pour vendre en direct le terroir cantalien, avec gestion des lots, suivi de l'affinage, traçabilité qualité et expéditions réfrigérées intégrées au parcours d'achat et à la fiche produit.",
           "Commerce de détail de centre-ville et clientèle de passage estivale du Festival international de théâtre de rue d'Aurillac : nos vitrines mobile-first, chatbots RAG multilingues et moteurs de recherche sémantique outillent commerçants, hôtellerie-restauration et offices d'accueil face aux pics d'affluence, en captant aussi la demande hors saison sur smartphone.",
@@ -62,7 +62,7 @@ export const AURILLAC_COPY: VilleCopy = {
           {
             step: "Cadrage à Aurillac",
             detail:
-              "Atelier sur site — centre-ville, zone d'activité de la Tronquière, locaux producteurs d'Ytrac ou d'Arpajon-sur-Cère : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité commerciale. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, zone d'activité de la Tronquière, locaux producteurs d'Ytrac ou d'Arpajon-sur-Cère : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité commerciale. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const AURILLAC_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis le bassin aurillacois, sans verrou ni abonnement imposé, transférable à tout prestataire cantalien ou auvergnat.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis le bassin aurillacois.",
           },
         ],
         pricing: [
@@ -130,14 +130,14 @@ export const AURILLAC_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Aurillac — au centre-ville ou en zone d'activité de la Tronquière —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas d'abonnement imposé : vous savez exactement ce que vous payez avant de démarrer.",
+            a: "Oui. Après le cadrage sur site à Aurillac — au centre-ville ou en zone d'activité de la Tronquière —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, vous savez exactement ce que vous payez avant de démarrer.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de surprise en cours de route. Mise en ligne sans downtime quand on augmente l'existant, même en plein pic estival du Festival d'Aurillac ou pendant une saison de vente fromagère. Web Vitals, SEO/AEO et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé, transférable à tout prestataire cantalien ou auvergnat, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de surprise en cours de route. Mise en ligne sans downtime quand on augmente l'existant, même en plein pic estival du Festival d'Aurillac ou pendant une saison de vente fromagère. Web Vitals, SEO/AEO et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Aurillac des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce bassin de préfecture du Cantal (26 214 habitants, plus de 44 % des emplois du département concentrés dans l'agglomération aurillacoise) où l'économie repose sur l'agroalimentaire (fromage de Cantal AOP, charcuterie, distilleries), le commerce de centre-ville, la zone d'activité de la Tronquière et un pôle santé structurant autour du Centre Hospitalier Henri-Mondor (~1 800 emplois). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Aurillac, itérations à distance — sans verrou ni abonnement imposé.",
+        hero: "Axion-IA conçoit et augmente à Aurillac des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce bassin de préfecture du Cantal (26 214 habitants, plus de 44 % des emplois du département concentrés dans l'agglomération aurillacoise) où l'économie repose sur l'agroalimentaire (fromage de Cantal AOP, charcuterie, distilleries), le commerce de centre-ville, la zone d'activité de la Tronquière et un pôle santé structurant autour du Centre Hospitalier Henri-Mondor (~1 800 emplois). Devis selon la complexité, hébergement UE. Kick-off en présentiel à Aurillac, itérations à distance.",
         whyHere: [
           "Filière agroalimentaire dense — fromagers de Cantal AOP, charcutiers, distilleries et ateliers de transformation laitière du bassin : on construit des boutiques e-commerce sur mesure (WooCommerce, Shopify ou code) pour vendre en direct le terroir cantalien, avec gestion des lots, suivi de l'affinage, traçabilité qualité et expéditions réfrigérées intégrées au parcours d'achat et à la fiche produit.",
           "Commerce de détail de centre-ville et clientèle de passage estivale du Festival international de théâtre de rue d'Aurillac : nos vitrines mobile-first, chatbots RAG multilingues et moteurs de recherche sémantique outillent commerçants, hôtellerie-restauration et offices d'accueil face aux pics d'affluence, en captant aussi la demande hors saison sur smartphone.",
@@ -148,7 +148,7 @@ export const AURILLAC_COPY: VilleCopy = {
           {
             step: "Cadrage à Aurillac",
             detail:
-              "Atelier sur site — centre-ville, zone d'activité de la Tronquière, locaux producteurs d'Ytrac ou d'Arpajon-sur-Cère : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité commerciale. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, zone d'activité de la Tronquière, locaux producteurs d'Ytrac ou d'Arpajon-sur-Cère : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité commerciale. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -168,7 +168,7 @@ export const AURILLAC_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis le bassin aurillacois, sans verrou ni abonnement imposé, transférable à tout prestataire cantalien ou auvergnat.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis le bassin aurillacois.",
           },
         ],
         pricing: [
@@ -216,11 +216,11 @@ export const AURILLAC_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Aurillac — au centre-ville ou en zone d'activité de la Tronquière —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas d'abonnement imposé : vous savez exactement ce que vous payez avant de démarrer.",
+            a: "Oui. Après le cadrage sur site à Aurillac — au centre-ville ou en zone d'activité de la Tronquière —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, vous savez exactement ce que vous payez avant de démarrer.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de surprise en cours de route. Mise en ligne sans downtime quand on augmente l'existant, même en plein pic estival du Festival d'Aurillac ou pendant une saison de vente fromagère. Web Vitals, SEO/AEO et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé, transférable à tout prestataire cantalien ou auvergnat, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de surprise en cours de route. Mise en ligne sans downtime quand on augmente l'existant, même en plein pic estival du Festival d'Aurillac ou pendant une saison de vente fromagère. Web Vitals, SEO/AEO et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const AURILLAC_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention sur site à Aurillac ?",
-      a: "Williams intervient sur site à Aurillac sous 5 jours ouvrés après validation du devis. Pour un Audit sur place, le livrable est remis sous 5 jours après la visite. Une implémentation complète dure de 2 à 6 semaines selon le périmètre.",
+      a: "Williams intervient sur site à Aurillac dans un délai précisé au devis du devis. Pour un Audit sur place, le livrable est remis dans un délai précisé au devis après la visite. Une implémentation complète dure de 2 à 6 semaines selon le périmètre.",
     },
     {
       q: "Intervenez-vous dans les communes proches d'Aurillac ?",
@@ -244,11 +244,11 @@ export const AURILLAC_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux d'Aurillac accompagnez-vous ?",
-      a: "Nous travaillons avec les TPE et PME de l'agroalimentaire (producteurs laitiers, fromagers, charcutiers, distilleries), du commerce de détail, de la restauration, de la construction et des services à la santé du bassin aurillacois.",
+      a: "Nous travaillons avec les PME et TPE de l'agroalimentaire (producteurs laitiers, fromagers, charcutiers, distilleries), du commerce de détail, de la restauration, de la construction et des services à la santé du bassin aurillacois.",
     },
     {
       q: "Pourquoi du code IA sur mesure plutôt qu'un outil no-code à Aurillac ?",
-      a: "Le code custom Axion-IA s'intègre durablement à vos logiciels métier existants (ERP, caisse, comptabilité), reste votre propriété, évite la dépendance à un éditeur SaaS et garantit un contrôle RGPD complet — adapté aux TPE et PME aurillacoises qui veulent capitaliser, pas louer.",
+      a: "Le code custom Axion-IA s'intègre durablement à vos logiciels métier existants (ERP, caisse, comptabilité), reste votre propriété, évite la dépendance à un éditeur SaaS et garantit un contrôle RGPD complet — adapté aux PME et TPE aurillacoises qui veulent capitaliser, pas louer.",
     },
   ],
 };

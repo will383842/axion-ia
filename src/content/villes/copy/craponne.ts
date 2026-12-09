@@ -42,8 +42,8 @@ export const CRAPONNE_COPY: VilleCopy = {
       en: "Implémentation IA à Craponne : agents conversationnels patient/client, automatisation workflow, classification dossiers, CRM augmentés. Métropole de Lyon ouest.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Craponne : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants TPE/PME craponnois.",
-      en: "Coaching 1-to-1 à Craponne : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants TPE/PME craponnois.",
+      fr: "Coaching 1-to-1 à Craponne : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants PME/TPE craponnois.",
+      en: "Coaching 1-to-1 à Craponne : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants PME/TPE craponnois.",
     },
   },
   faqGeolocalisee: [

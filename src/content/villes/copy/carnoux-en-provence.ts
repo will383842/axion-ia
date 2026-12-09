@@ -42,8 +42,8 @@ export const CARNOUX_EN_PROVENCE_COPY: VilleCopy = {
       en: "Implémentation IA à Carnoux-en-Provence : automatisation gestion cabinet, rédaction assistée, classification dossiers, CRM augmentés, agents conversationnels clients. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Carnoux-en-Provence : sessions confidentielles pour professions libérales, indépendants et gérants TPE/PME de l'est marseillais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Carnoux-en-Provence : sessions confidentielles pour professions libérales, indépendants et gérants TPE/PME de l'est marseillais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Carnoux-en-Provence : sessions confidentielles pour professions libérales, indépendants et gérants PME/TPE de l'est marseillais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Carnoux-en-Provence : sessions confidentielles pour professions libérales, indépendants et gérants PME/TPE de l'est marseillais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

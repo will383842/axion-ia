@@ -34,16 +34,16 @@ export const LONGPONT_SUR_ORGE_COPY: VilleCopy = {
       en: "Audit IA à Longpont-sur-Orge : diagnostic adapté aux TPE artisanales, commerces, PME tertiaires et professions libérales du Hurepoix. Audit sur place {{price:audit-flash|flat}}, ROI documenté en chiffres.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Longpont-sur-Orge : formats adaptés aux TPE/PME. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
-      en: "Interventions IA sur site à Longpont-sur-Orge : formats adaptés aux TPE/PME. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
+      fr: "Interventions IA sur site à Longpont-sur-Orge : formats adaptés aux PME/TPE. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
+      en: "Interventions IA sur site à Longpont-sur-Orge : formats adaptés aux PME/TPE. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Longpont-sur-Orge : agents conversationnels, automatisation devis, CRM augmentés, classification documents. Adapté aux structures TPE/PME du Hurepoix.",
-      en: "Implémentation IA à Longpont-sur-Orge : agents conversationnels, automatisation devis, CRM augmentés, classification documents. Adapté aux structures TPE/PME du Hurepoix.",
+      fr: "Implémentation IA à Longpont-sur-Orge : agents conversationnels, automatisation devis, CRM augmentés, classification documents. Adapté aux structures PME/TPE du Hurepoix.",
+      en: "Implémentation IA à Longpont-sur-Orge : agents conversationnels, automatisation devis, CRM augmentés, classification documents. Adapté aux structures PME/TPE du Hurepoix.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Longpont-sur-Orge : sessions dans vos bureaux ou en visio. Indépendants, gérants TPE/PME, professions libérales longpontais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Longpont-sur-Orge : sessions dans vos bureaux ou en visio. Indépendants, gérants TPE/PME, professions libérales longpontais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Longpont-sur-Orge : sessions dans vos bureaux ou en visio. Indépendants, gérants PME/TPE, professions libérales longpontais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Longpont-sur-Orge : sessions dans vos bureaux ou en visio. Indépendants, gérants PME/TPE, professions libérales longpontais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

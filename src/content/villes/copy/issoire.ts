@@ -42,8 +42,8 @@ export const ISSOIRE_COPY: VilleCopy = {
       en: "Implémentation IA à Issoire : prédiction maintenance aéronautique, contrôle qualité par vision (pièces métallurgiques), agents conversationnels visiteurs roman multilingue, automatisation flux administratifs.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Issoire : sessions dans votre atelier, administration, site, exploitation ou en visio. Industriels aéronautique, administration, acteurs tourisme, agriculteurs, artisans, gérants TPE/PME issoiriens.",
-      en: "Coaching 1-to-1 à Issoire : sessions dans votre atelier, administration, site, exploitation ou en visio. Industriels aéronautique, administration, acteurs tourisme, agriculteurs, artisans, gérants TPE/PME issoiriens.",
+      fr: "Coaching 1-to-1 à Issoire : sessions dans votre atelier, administration, site, exploitation ou en visio. Industriels aéronautique, administration, acteurs tourisme, agriculteurs, artisans, gérants PME/TPE issoiriens.",
+      en: "Coaching 1-to-1 à Issoire : sessions dans votre atelier, administration, site, exploitation ou en visio. Industriels aéronautique, administration, acteurs tourisme, agriculteurs, artisans, gérants PME/TPE issoiriens.",
     },
   },
   faqGeolocalisee: [

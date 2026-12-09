@@ -42,8 +42,8 @@ export const GUILHERAND_GRANGES_COPY: VilleCopy = {
       en: "Implémentation IA à Guilherand-Granges : agents conversationnels B2B, prédiction maintenance, automatisation workflow, classification documents. Agglomération Valence.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Guilherand-Granges : sessions dans votre bureau, atelier, cabinet ou en visio. Tertiaires, industriels, professions libérales, artisans, gérants TPE/PME guilherandais.",
-      en: "Coaching 1-to-1 à Guilherand-Granges : sessions dans votre bureau, atelier, cabinet ou en visio. Tertiaires, industriels, professions libérales, artisans, gérants TPE/PME guilherandais.",
+      fr: "Coaching 1-to-1 à Guilherand-Granges : sessions dans votre bureau, atelier, cabinet ou en visio. Tertiaires, industriels, professions libérales, artisans, gérants PME/TPE guilherandais.",
+      en: "Coaching 1-to-1 à Guilherand-Granges : sessions dans votre bureau, atelier, cabinet ou en visio. Tertiaires, industriels, professions libérales, artisans, gérants PME/TPE guilherandais.",
     },
   },
   faqGeolocalisee: [

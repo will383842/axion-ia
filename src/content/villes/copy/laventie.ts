@@ -42,8 +42,8 @@ export const LAVENTIE_COPY: VilleCopy = {
       en: "Implementation IA a Laventie : IA predictive agriculture, automatisation gestion artisanale, agents conversationnels commerce, CRM augmentes pour PME de Flandre artesienne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 a Laventie : accompagnement personnalise exploitants agricoles, dirigeants artisans et gerants TPE/PME de la Flandre artesienne.",
-      en: "Coaching 1-to-1 a Laventie : accompagnement personnalise exploitants agricoles, dirigeants artisans et gerants TPE/PME de la Flandre artesienne.",
+      fr: "Coaching 1-to-1 a Laventie : accompagnement personnalise exploitants agricoles, dirigeants artisans et gerants PME/TPE de la Flandre artesienne.",
+      en: "Coaching 1-to-1 a Laventie : accompagnement personnalise exploitants agricoles, dirigeants artisans et gerants PME/TPE de la Flandre artesienne.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const LAVENTIE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Laventie ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les artisans BTP de Laventie ?",

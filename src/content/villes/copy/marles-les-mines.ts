@@ -42,8 +42,8 @@ export const MARLES_LES_MINES_COPY: VilleCopy = {
       en: "Implementation IA a Marles-les-Mines : automatisation gestion artisanale, agents conversationnels commerce, CRM augmentes pour PME du bassin minier.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 a Marles-les-Mines : accompagnement personnalise pour dirigeants artisans, gerants TPE/PME et commercants du bassin minier bethunois.",
-      en: "Coaching 1-to-1 a Marles-les-Mines : accompagnement personnalise pour dirigeants artisans, gerants TPE/PME et commercants du bassin minier bethunois.",
+      fr: "Coaching 1-to-1 a Marles-les-Mines : accompagnement personnalise pour dirigeants artisans, gerants PME/TPE et commercants du bassin minier bethunois.",
+      en: "Coaching 1-to-1 a Marles-les-Mines : accompagnement personnalise pour dirigeants artisans, gerants PME/TPE et commercants du bassin minier bethunois.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const MARLES_LES_MINES_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Marles-les-Mines ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les commercants de Marles-les-Mines ?",

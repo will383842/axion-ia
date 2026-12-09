@@ -38,12 +38,12 @@ export const VAISON_LA_ROMAINE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Vaison-la-Romaine : formats adaptés aux domaines viticoles, hébergements touristiques, restaurants, PME agroalimentaires et artisans. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
     },
     implementation: {
-      fr: "Implémentation IA à Vaison-la-Romaine : traçabilité parcellaire Cairanne, gestion réservations hébergements, agents conversationnels multilingues tourisme, fiches Google Business, automatisation devis artisans. Adapté TPE/PME Haut-Vaucluse.",
-      en: "Implémentation IA à Vaison-la-Romaine : traçabilité parcellaire Cairanne, gestion réservations hébergements, agents conversationnels multilingues tourisme, fiches Google Business, automatisation devis artisans. Adapté TPE/PME Haut-Vaucluse.",
+      fr: "Implémentation IA à Vaison-la-Romaine : traçabilité parcellaire Cairanne, gestion réservations hébergements, agents conversationnels multilingues tourisme, fiches Google Business, automatisation devis artisans. Adapté PME/TPE Haut-Vaucluse.",
+      en: "Implémentation IA à Vaison-la-Romaine : traçabilité parcellaire Cairanne, gestion réservations hébergements, agents conversationnels multilingues tourisme, fiches Google Business, automatisation devis artisans. Adapté PME/TPE Haut-Vaucluse.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vaison-la-Romaine : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture, tourisme, hébergement, restauration et commerce du Haut-Vaucluse.",
-      en: "Coaching 1-to-1 à Vaison-la-Romaine : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture, tourisme, hébergement, restauration et commerce du Haut-Vaucluse.",
+      fr: "Coaching 1-to-1 à Vaison-la-Romaine : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture, tourisme, hébergement, restauration et commerce du Haut-Vaucluse.",
+      en: "Coaching 1-to-1 à Vaison-la-Romaine : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture, tourisme, hébergement, restauration et commerce du Haut-Vaucluse.",
     },
   },
   faqGeolocalisee: [

@@ -34,8 +34,8 @@ export const MONTEUX_COPY: VilleCopy = {
       en: "Audit IA à Monteux : diagnostic adapté aux TPE maraîchers, PME agroalimentaires, artisans et acteurs touristiques du Comtat Venaissin. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Monteux : ateliers pour équipes TPE/PME agricoles, transformateurs, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux ou à Carpentras.",
-      en: "Interventions IA sur site à Monteux : ateliers pour équipes TPE/PME agricoles, transformateurs, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux ou à Carpentras.",
+      fr: "Interventions IA sur site à Monteux : ateliers pour équipes PME/TPE agricoles, transformateurs, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux ou à Carpentras.",
+      en: "Interventions IA sur site à Monteux : ateliers pour équipes PME/TPE agricoles, transformateurs, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux ou à Carpentras.",
     },
     implementation: {
       fr: "Implémentation IA à Monteux : prévision de récoltes, traçabilité maraîchère, automatisation devis BTP, gestion réservations parcs de loisirs, agents SAV commerces, optimisation comptabilité TPE. RGPD strict.",

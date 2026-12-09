@@ -43,8 +43,8 @@ export const PIGNAN_COPY: VilleCopy = {
       en: "Implémentation IA à Pignan : automatisation gestion parcelles vignoble AOC, devis artisans BTP, chatbot client commerce, classification documents professions libérales. Code Python/TypeScript sur mesure dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pignan : sessions sur site ou en visio pour viticulteurs AOC, artisans, commerçants et gérants TPE/PME de l'ouest montpelliérain. Cadrage stratégique IA, montée en compétence.",
-      en: "Coaching 1-to-1 à Pignan : sessions sur site ou en visio pour viticulteurs AOC, artisans, commerçants et gérants TPE/PME de l'ouest montpelliérain. Cadrage stratégique IA, montée en compétence.",
+      fr: "Coaching 1-to-1 à Pignan : sessions sur site ou en visio pour viticulteurs AOC, artisans, commerçants et gérants PME/TPE de l'ouest montpelliérain. Cadrage stratégique IA, montée en compétence.",
+      en: "Coaching 1-to-1 à Pignan : sessions sur site ou en visio pour viticulteurs AOC, artisans, commerçants et gérants PME/TPE de l'ouest montpelliérain. Cadrage stratégique IA, montée en compétence.",
     },
   },
   faqGeolocalisee: [
@@ -54,7 +54,7 @@ export const PIGNAN_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous un audit IA pour les viticulteurs AOC Languedoc ?",
-      a: "Oui, audits IA adaptés aux domaines viticoles AOC : optimisation gestion parcelles, automatisation relation client caveau, classification avis, prédiction vendanges. Audit sur place {{price:audit-flash|flat}}, restitution sous 7 jours.",
+      a: "Oui, audits IA adaptés aux domaines viticoles AOC : optimisation gestion parcelles, automatisation relation client caveau, classification avis, prédiction vendanges. Audit sur place {{price:audit-flash|flat}}, restitution dans un délai précisé au devis.",
     },
     {
       q: "Quels services pour les artisans BTP à Pignan ?",
@@ -66,7 +66,7 @@ export const PIGNAN_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'entrée et les délais à Pignan ?",
-      a: "Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Williams intervient à Pignan sous 5 jours ouvrés, sur place ou à distance. Tarifs publics, pas de devis opaque.",
+      a: "Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Williams intervient à Pignan dans un délai précisé au devis, sur place ou à distance. Tarifs publics, pas de devis opaque.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Pignan ?",

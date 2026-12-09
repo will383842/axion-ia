@@ -34,8 +34,8 @@ export const LE_THOR_COPY: VilleCopy = {
       en: "Audit IA au Thor : diagnostic adapté aux TPE artisans, maraîchers, PME agroalimentaires, négoces et commerces de la vallée de la Sorgue. Audit sur place à {{price:audit-flash|flat}}, retour sur investissement chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site au Thor : ateliers pour équipes TPE/PME agricoles, transformateurs, négoces, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
-      en: "Interventions IA sur site au Thor : ateliers pour équipes TPE/PME agricoles, transformateurs, négoces, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
+      fr: "Interventions IA sur site au Thor : ateliers pour équipes PME/TPE agricoles, transformateurs, négoces, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
+      en: "Interventions IA sur site au Thor : ateliers pour équipes PME/TPE agricoles, transformateurs, négoces, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
     },
     implementation: {
       fr: "Implémentation IA au Thor : prévision de récoltes, traçabilité parcellaire raisin de table, optimisation logistique négoces, automatisation devis BTP, agents conversationnels commerces, content marketing rural. RGPD strict.",

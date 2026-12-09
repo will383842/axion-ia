@@ -42,8 +42,8 @@ export const COUBLEVIE_COPY: VilleCopy = {
       en: "Implémentation IA à Coublevie : agents conversationnels client/patient, automatisation devis BTP, classification dossiers, CRM augmentés. Tissu péri-urbain Voironnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Coublevie : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans, gérants TPE/PME coublevitaines souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Coublevie : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans, gérants TPE/PME coublevitaines souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Coublevie : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans, gérants PME/TPE coublevitaines souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Coublevie : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans, gérants PME/TPE coublevitaines souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

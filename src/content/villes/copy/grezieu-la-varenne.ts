@@ -42,8 +42,8 @@ export const GREZIEU_LA_VARENNE_COPY: VilleCopy = {
       en: "Implémentation IA à Grézieu-la-Varenne : agents conversationnels B2B/patient, automatisation workflow, classification dossiers, CRM augmentés. Ouest lyonnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Grézieu-la-Varenne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants TPE/PME grézillons.",
-      en: "Coaching 1-to-1 à Grézieu-la-Varenne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants TPE/PME grézillons.",
+      fr: "Coaching 1-to-1 à Grézieu-la-Varenne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants PME/TPE grézillons.",
+      en: "Coaching 1-to-1 à Grézieu-la-Varenne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants PME/TPE grézillons.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const SAINT_GIRONS_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Girons : traçabilité fromages AOP, agents conversationnels tourisme multilingues, gestion saisonnalité thermalisme Aulus, automatisation exploitation agricole montagne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Girons : sessions dans vos locaux (fromagerie, exploitation, commerce, gîte) ou en visio. Dirigeants TPE/PME du Couserans et piémont pyrénéen ariégeois.",
-      en: "Coaching 1-to-1 à Saint-Girons : sessions dans vos locaux (fromagerie, exploitation, commerce, gîte) ou en visio. Dirigeants TPE/PME du Couserans et piémont pyrénéen ariégeois.",
+      fr: "Coaching 1-to-1 à Saint-Girons : sessions dans vos locaux (fromagerie, exploitation, commerce, gîte) ou en visio. Dirigeants PME/TPE du Couserans et piémont pyrénéen ariégeois.",
+      en: "Coaching 1-to-1 à Saint-Girons : sessions dans vos locaux (fromagerie, exploitation, commerce, gîte) ou en visio. Dirigeants PME/TPE du Couserans et piémont pyrénéen ariégeois.",
     },
   },
   faqGeolocalisee: [

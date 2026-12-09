@@ -42,8 +42,8 @@ export const OUTREAU_COPY: VilleCopy = {
       en: "Implémentation IA à Outreau : automatisation devis BTP, traçabilité filière halieutique, agents conversationnels tourisme, classification documents, optimisation planning. Agglo boulonnaise.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Outreau : sessions dans votre atelier, cabinet, commerce ou en visio. Dirigeants TPE/PME, artisans, gérants et professionnels de l'agglo boulonnaise souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Outreau : sessions dans votre atelier, cabinet, commerce ou en visio. Dirigeants TPE/PME, artisans, gérants et professionnels de l'agglo boulonnaise souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Outreau : sessions dans votre atelier, cabinet, commerce ou en visio. Dirigeants PME/TPE, artisans, gérants et professionnels de l'agglo boulonnaise souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Outreau : sessions dans votre atelier, cabinet, commerce ou en visio. Dirigeants PME/TPE, artisans, gérants et professionnels de l'agglo boulonnaise souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

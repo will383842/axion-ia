@@ -38,12 +38,12 @@ export const BRIGNOLES_COPY: VilleCopy = {
       en: "Interventions IA sur site à Brignoles : formats adaptés aux artisans, PME industrielles, domaines viticoles et professions libérales. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Brignoles : automatisation devis artisans, maintenance prédictive PME industrielles, traçabilité viticole, outils gestion cabinet libéral. Adapté TPE/PME centre-Var.",
-      en: "Implémentation IA à Brignoles : automatisation devis artisans, maintenance prédictive PME industrielles, traçabilité viticole, outils gestion cabinet libéral. Adapté TPE/PME centre-Var.",
+      fr: "Implémentation IA à Brignoles : automatisation devis artisans, maintenance prédictive PME industrielles, traçabilité viticole, outils gestion cabinet libéral. Adapté PME/TPE centre-Var.",
+      en: "Implémentation IA à Brignoles : automatisation devis artisans, maintenance prédictive PME industrielles, traçabilité viticole, outils gestion cabinet libéral. Adapté PME/TPE centre-Var.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Brignoles : sessions dans vos locaux ou en visio. Dirigeants TPE/PME industrie, artisanat, viticulture et professions libérales centre-Var.",
-      en: "Coaching 1-to-1 à Brignoles : sessions dans vos locaux ou en visio. Dirigeants TPE/PME industrie, artisanat, viticulture et professions libérales centre-Var.",
+      fr: "Coaching 1-to-1 à Brignoles : sessions dans vos locaux ou en visio. Dirigeants PME/TPE industrie, artisanat, viticulture et professions libérales centre-Var.",
+      en: "Coaching 1-to-1 à Brignoles : sessions dans vos locaux ou en visio. Dirigeants PME/TPE industrie, artisanat, viticulture et professions libérales centre-Var.",
     },
   },
   faqGeolocalisee: [

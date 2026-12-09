@@ -65,7 +65,7 @@ export const LUC_LA_PRIMAUBE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Luc-la-Primaube ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Luc-la-Primaube. Format flexible : dans vos locaux, en visio ou à Rodez centre. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Luc-la-Primaube. Format flexible : dans vos locaux, en visio ou à Rodez centre. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

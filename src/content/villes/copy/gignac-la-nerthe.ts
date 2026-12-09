@@ -42,8 +42,8 @@ export const GIGNAC_LA_NERTHE_COPY: VilleCopy = {
       en: "Implémentation IA à Gignac-la-Nerthe : agents conversationnels, automatisation gestion cabinet, CRM intelligent, extraction données. Sud étang de Berre.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Gignac-la-Nerthe : sessions pour dirigeants TPE/PME, artisans et professions libérales du sud étang de Berre souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Gignac-la-Nerthe : sessions pour dirigeants TPE/PME, artisans et professions libérales du sud étang de Berre souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Gignac-la-Nerthe : sessions pour dirigeants PME/TPE, artisans et professions libérales du sud étang de Berre souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Gignac-la-Nerthe : sessions pour dirigeants PME/TPE, artisans et professions libérales du sud étang de Berre souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const GIGNAC_LA_NERTHE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Gignac-la-Nerthe ?",
-      a: "Nos consultants interviennent sur site à Gignac-la-Nerthe sous 5 jours ouvrés.",
+      a: "Nos consultants interviennent sur site à Gignac-la-Nerthe dans un délai précisé au devis.",
     },
   ],
 };

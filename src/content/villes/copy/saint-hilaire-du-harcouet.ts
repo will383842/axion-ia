@@ -42,8 +42,8 @@ export const SAINT_HILAIRE_DU_HARCOUET_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Hilaire-du-Harcouët : automatisation traçabilité troupeau, prédiction rendements laitiers, gestion planning abattoir, agents IA devis BTP, CRM commerces de bourg.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Hilaire-du-Harcouët : sessions dans votre exploitation, laiterie, atelier ou en visio. Dirigeants TPE/PME, éleveurs, artisans BTP, commerçants et indépendants du bocage sud-manchois.",
-      en: "Coaching 1-to-1 à Saint-Hilaire-du-Harcouët : sessions dans votre exploitation, laiterie, atelier ou en visio. Dirigeants TPE/PME, éleveurs, artisans BTP, commerçants et indépendants du bocage sud-manchois.",
+      fr: "Coaching 1-to-1 à Saint-Hilaire-du-Harcouët : sessions dans votre exploitation, laiterie, atelier ou en visio. Dirigeants PME/TPE, éleveurs, artisans BTP, commerçants et indépendants du bocage sud-manchois.",
+      en: "Coaching 1-to-1 à Saint-Hilaire-du-Harcouët : sessions dans votre exploitation, laiterie, atelier ou en visio. Dirigeants PME/TPE, éleveurs, artisans BTP, commerçants et indépendants du bocage sud-manchois.",
     },
   },
   faqGeolocalisee: [

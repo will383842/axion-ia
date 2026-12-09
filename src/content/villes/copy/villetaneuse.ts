@@ -42,8 +42,8 @@ export const VILLETANEUSE_COPY: VilleCopy = {
       en: "Implémentation IA à Villetaneuse : automatisation gestion commerciale, agents conversationnels, classification documents, outils IA recherche. Tous secteurs nord Seine-Saint-Denis.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villetaneuse : sessions dans vos locaux ou en visio. Gérants TPE/PME, professions libérales, porteurs de projets universitaires et dirigeants nord Seine-Saint-Denis souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Villetaneuse : sessions dans vos locaux ou en visio. Gérants TPE/PME, professions libérales, porteurs de projets universitaires et dirigeants nord Seine-Saint-Denis souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Villetaneuse : sessions dans vos locaux ou en visio. Gérants PME/TPE, professions libérales, porteurs de projets universitaires et dirigeants nord Seine-Saint-Denis souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Villetaneuse : sessions dans vos locaux ou en visio. Gérants PME/TPE, professions libérales, porteurs de projets universitaires et dirigeants nord Seine-Saint-Denis souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

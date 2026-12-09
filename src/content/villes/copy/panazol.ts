@@ -42,8 +42,8 @@ export const PANAZOL_COPY: VilleCopy = {
       en: "Implémentation IA à Panazol : gestion stocks grande distribution, CRM augmenté PME, automatisation secrétariat médical, agents conversationnels, prédiction flux clients. Tous secteurs agglo Limoges est.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Panazol : sessions dans votre commerce, cabinet, bureau ou en visio. Dirigeants TPE/PME, professions libérales, commerçants panazolais souhaitant intégrer l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Panazol : sessions dans votre commerce, cabinet, bureau ou en visio. Dirigeants TPE/PME, professions libérales, commerçants panazolais souhaitant intégrer l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Panazol : sessions dans votre commerce, cabinet, bureau ou en visio. Dirigeants PME/TPE, professions libérales, commerçants panazolais souhaitant intégrer l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Panazol : sessions dans votre commerce, cabinet, bureau ou en visio. Dirigeants PME/TPE, professions libérales, commerçants panazolais souhaitant intégrer l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [

@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
   pitchFr:
-    "Brive-la-Gaillarde (19), capitale économique de la Corrèze, est réputée pour son agroalimentaire de terroir (foie gras, conserves, produits du Sud-Ouest), son marché immortalisé par Brassens, son club de rugby CABCL et sa position de carrefour logistique entre l'A20 et l'A89. Son tissu mêle TPE et PME agroalimentaires, commerciales et logistiques. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME briviste, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Brive-la-Gaillarde (19), capitale économique de la Corrèze, est réputée pour son agroalimentaire de terroir (foie gras, conserves, produits du Sud-Ouest), son marché immortalisé par Brassens, son club de rugby CABCL et sa position de carrefour logistique entre l'A20 et l'A89. Son tissu mêle PME et TPE agroalimentaires, commerciales et logistiques. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME briviste, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   pitchEn:
-    "Brive-la-Gaillarde (19), capitale économique de la Corrèze, est réputée pour son agroalimentaire de terroir (foie gras, conserves, produits du Sud-Ouest), son marché immortalisé par Brassens, son club de rugby CABCL et sa position de carrefour logistique entre l'A20 et l'A89. Son tissu mêle TPE et PME agroalimentaires, commerciales et logistiques. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME briviste, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Brive-la-Gaillarde (19), capitale économique de la Corrèze, est réputée pour son agroalimentaire de terroir (foie gras, conserves, produits du Sud-Ouest), son marché immortalisé par Brassens, son club de rugby CABCL et sa position de carrefour logistique entre l'A20 et l'A89. Son tissu mêle PME et TPE agroalimentaires, commerciales et logistiques. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME briviste, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brive-la-Gaillarde (19) auprès des TPE et PME : agroalimentaire de terroir (foie gras, conserves), commerce, artisanat, logistique du Sud-Ouest et tourisme gastronomique. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brive-la-Gaillarde (19) auprès des PME et TPE : agroalimentaire de terroir (foie gras, conserves), commerce, artisanat, logistique du Sud-Ouest et tourisme gastronomique. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brive-la-Gaillarde (19) auprès des TPE et PME : agroalimentaire de terroir (foie gras, conserves), commerce, artisanat, logistique du Sud-Ouest et tourisme gastronomique. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brive-la-Gaillarde (19) auprès des PME et TPE : agroalimentaire de terroir (foie gras, conserves), commerce, artisanat, logistique du Sud-Ouest et tourisme gastronomique. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   seoHook: "agroalimentaire terroir & logistique",
   ecosystemFr:
-    "Brive-la-Gaillarde, principal pôle économique de la Corrèze, doit sa renommée à un agroalimentaire de terroir puissant (foie gras, conserves, noix, produits fermiers) et à un marché historique chanté par Brassens. Carrefour logistique du Sud-Ouest entre l'A20 et l'A89, la ville accueille des TPE et PME de transformation alimentaire, de commerce, d'artisanat et de transport, ainsi qu'un tourisme gastronomique et le club de rugby CABCL comme marqueur identitaire. Ce tissu offre un terrain concret pour une IA appliquée à la traçabilité, à la vente et à la logistique.",
+    "Brive-la-Gaillarde, principal pôle économique de la Corrèze, doit sa renommée à un agroalimentaire de terroir puissant (foie gras, conserves, noix, produits fermiers) et à un marché historique chanté par Brassens. Carrefour logistique du Sud-Ouest entre l'A20 et l'A89, la ville accueille des PME et TPE de transformation alimentaire, de commerce, d'artisanat et de transport, ainsi qu'un tourisme gastronomique et le club de rugby CABCL comme marqueur identitaire. Ce tissu offre un terrain concret pour une IA appliquée à la traçabilité, à la vente et à la logistique.",
   ecosystemEn:
-    "Brive-la-Gaillarde, principal pôle économique de la Corrèze, doit sa renommée à un agroalimentaire de terroir puissant (foie gras, conserves, noix, produits fermiers) et à un marché historique chanté par Brassens. Carrefour logistique du Sud-Ouest entre l'A20 et l'A89, la ville accueille des TPE et PME de transformation alimentaire, de commerce, d'artisanat et de transport, ainsi qu'un tourisme gastronomique et le club de rugby CABCL comme marqueur identitaire. Ce tissu offre un terrain concret pour une IA appliquée à la traçabilité, à la vente et à la logistique.",
+    "Brive-la-Gaillarde, principal pôle économique de la Corrèze, doit sa renommée à un agroalimentaire de terroir puissant (foie gras, conserves, noix, produits fermiers) et à un marché historique chanté par Brassens. Carrefour logistique du Sud-Ouest entre l'A20 et l'A89, la ville accueille des PME et TPE de transformation alimentaire, de commerce, d'artisanat et de transport, ainsi qu'un tourisme gastronomique et le club de rugby CABCL comme marqueur identitaire. Ce tissu offre un terrain concret pour une IA appliquée à la traçabilité, à la vente et à la logistique.",
   distancesFr:
     "Brive-la-Gaillarde est au croisement de l'A20 (Paris-Toulouse) et de l'A89 (Bordeaux-Clermont). Sa gare relie Paris en 4 h, et l'aéroport Brive-Vallée de la Dordogne est à 15 min.",
   distancesEn:
@@ -38,12 +38,12 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Brive-la-Gaillarde : ateliers pratiques pour ateliers de transformation, commerces et logistique, afin de rendre vos équipes autonomes sur les outils IA.",
     },
     implementation: {
-      fr: "Implémentation IA à Brive-la-Gaillarde : traçabilité agroalimentaire, prévision de la demande, automatisation devis et expéditions, e-boutique terroir et CRM augmenté pour TPE et PME.",
-      en: "Implémentation IA à Brive-la-Gaillarde : traçabilité agroalimentaire, prévision de la demande, automatisation devis et expéditions, e-boutique terroir et CRM augmenté pour TPE et PME.",
+      fr: "Implémentation IA à Brive-la-Gaillarde : traçabilité agroalimentaire, prévision de la demande, automatisation devis et expéditions, e-boutique terroir et CRM augmenté pour PME et TPE.",
+      en: "Implémentation IA à Brive-la-Gaillarde : traçabilité agroalimentaire, prévision de la demande, automatisation devis et expéditions, e-boutique terroir et CRM augmenté pour PME et TPE.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Brive-la-Gaillarde : sessions sur site ou en visio pour dirigeants de TPE et PME agroalimentaires, commerciales et logistiques, ciblées sur vos priorités.",
-      en: "Accompagnement un-à-un à Brive-la-Gaillarde : sessions sur site ou en visio pour dirigeants de TPE et PME agroalimentaires, commerciales et logistiques, ciblées sur vos priorités.",
+      fr: "Accompagnement un-à-un à Brive-la-Gaillarde : sessions sur site ou en visio pour dirigeants de PME et TPE agroalimentaires, commerciales et logistiques, ciblées sur vos priorités.",
+      en: "Accompagnement un-à-un à Brive-la-Gaillarde : sessions sur site ou en visio pour dirigeants de PME et TPE agroalimentaires, commerciales et logistiques, ciblées sur vos priorités.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Brive-la-Gaillarde : e-boutique terroir ou vitrine avec IA intégrée (vente en ligne, recommandation, devis) pour producteurs, conserveurs et commerces.",
@@ -64,7 +64,7 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
           {
             step: "Cadrage à Brive-la-Gaillarde",
             detail:
-              "Kick-off sur site dans vos locaux brivois ou sur la Zone de La Nau / l'Escudier : nous cartographions votre objectif réel (export, vente directe, portail B2B revendeur, prise de commande grande distribution) et votre catalogue produit existant. Le devis est remis à partir de 24 à 48 h selon la complexité.",
+              "Kick-off sur site dans vos locaux brivois ou sur la Zone de La Nau / l'Escudier : nous cartographions votre objectif réel (export, vente directe, portail B2B revendeur, prise de commande grande distribution) et votre catalogue produit existant. Le devis est remis selon la complexité.",
           },
           {
             step: "Conception UX/UI et arborescence",
@@ -84,7 +84,7 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
           {
             step: "Recette, formation et passation",
             detail:
-              "Tests sur vos vraies données, formation de votre équipe à l'administration du site et des outils IA, documentation remise. Vous gardez la main complète : pas de dépendance Axion-IA, code et accès à votre nom.",
+              "Tests sur vos vraies données, formation de votre équipe à l'administration du site et des outils IA, documentation remise. Vous gardez la main complète : pas de dépendance Axion-IA.",
           },
         ],
         pricing: [
@@ -132,11 +132,11 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
           },
           {
             q: "Le site et le code restent-ils notre propriété ?",
-            a: "Oui, intégralement. Code, accès, hébergement (en UE, conforme RGPD) et comptes IA sont à votre nom. Nous formons votre équipe à l'administration du site et vous remettons la documentation : aucun verrou éditeur, aucune dépendance technique à Axion-IA après la mission.",
+            a: "Oui, intégralement. Code, accès, hébergement (en UE. Nous formons votre équipe à l'administration du site et vous remettons la documentation : aucun verrou éditeur, aucune dépendance technique à Axion-IA après la mission.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, avec grille tarifaire claire et scope défini avant signature. Sites et plateformes hébergés en UE, conformes RGPD. UX/UI sur mesure, version mobile, e-commerce multi-CMS et IA intégrée — jamais de thème recyclé. Vous conservez la propriété pleine du code et des accès, votre équipe est formée à l'administration, sans verrou éditeur ni dépendance technique.",
+          "Devis remis selon la complexité, avec grille tarifaire claire et scope défini avant signature. Sites et plateformes hébergés en UE, conformes RGPD. UX/UI sur mesure, version mobile, e-commerce multi-CMS et IA intégrée — jamais de thème recyclé. Vous conservez la propriété pleine du code et des accès, votre équipe est formée à l'administration, sans verrou éditeur ni dépendance technique.",
       },
       en: {
         hero: "In Brive-la-Gaillarde, Corrèze's leading economic hub, a website is not a decorative front: it is a sales and export tool for a regional food-processing fabric that exports (Silab, nearly €67M revenue with 60% international, from Saint-Viance), transforms and ships just-in-time (Bledina/Danone, Francep, Delvert, Fruinov, the Arcadie Sud-Ouest meat sector) from the A20/A89 crossroads. Axion-IA builds AI-augmented websites and SaaS platforms — regional e-shop, multilingual B2B catalogue, retail ordering portal, producer showcase — with bespoke UX/UI, mobile version, multi-CMS e-commerce and embedded AI (recommendation, quoting, semantic search). Code hosted in the EU, GDPR-compliant, no vendor lock-in.",
@@ -150,7 +150,7 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
           {
             step: "Framing in Brive-la-Gaillarde",
             detail:
-              "On-site kick-off at your Brive premises or on the La Nau / Escudier zone: we map your real objective (export, direct sales, B2B reseller portal, retail order intake) and your existing product catalogue. Quote delivered from 24 to 48 hours depending on complexity.",
+              "On-site kick-off at your Brive premises or on the La Nau / Escudier zone: we map your real objective (export, direct sales, B2B reseller portal, retail order intake) and your existing product catalogue. Quote delivered based on complexity.",
           },
           {
             step: "UX/UI design and structure",
@@ -222,7 +222,7 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 hours depending on complexity, with clear pricing and scope defined before signature. Sites and platforms hosted in the EU, GDPR-compliant. Bespoke UX/UI, mobile version, multi-CMS e-commerce and embedded AI — never a recycled theme. You keep full ownership of the code and access, your team is trained to administer it, with no vendor lock-in or technical dependency.",
+          "Quote delivered based on complexity, with clear pricing and scope defined before signature. Sites and platforms hosted in the EU, GDPR-compliant. Bespoke UX/UI, mobile version, multi-CMS e-commerce and embedded AI — never a recycled theme. You keep full ownership of the code and access, your team is trained to administer it, with no vendor lock-in or technical dependency.",
       },
     },
   },
@@ -234,7 +234,7 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Brive-la-Gaillarde ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}, avec une grille tarifaire publique. Il est adapté aux TPE et PME brivistes : agroalimentaire, commerce, logistique et tourisme gastronomique.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}, avec une grille tarifaire publique. Il est adapté aux PME et TPE brivistes : agroalimentaire, commerce, logistique et tourisme gastronomique.",
     },
     {
       q: "Comment l'IA aide-t-elle l'agroalimentaire de terroir ?",

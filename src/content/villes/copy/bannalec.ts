@@ -42,8 +42,8 @@ export const BANNALEC_COPY: VilleCopy = {
       en: "Implémentation IA à Bannalec : suivi sanitaire élevage avicole, contrôle qualité agroalimentaire par vision, automatisation traçabilité, agents conversationnels, optimisation logistique RN165. Est Cornouaille.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bannalec : sessions dans votre exploitation, atelier ou en visio. Éleveurs avicoles, agriculteurs, gérants TPE/PME agroalimentaires et artisans est-cornouaillais souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Bannalec : sessions dans votre exploitation, atelier ou en visio. Éleveurs avicoles, agriculteurs, gérants TPE/PME agroalimentaires et artisans est-cornouaillais souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Bannalec : sessions dans votre exploitation, atelier ou en visio. Éleveurs avicoles, agriculteurs, gérants PME/TPE agroalimentaires et artisans est-cornouaillais souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Bannalec : sessions dans votre exploitation, atelier ou en visio. Éleveurs avicoles, agriculteurs, gérants PME/TPE agroalimentaires et artisans est-cornouaillais souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

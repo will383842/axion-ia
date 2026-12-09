@@ -30,8 +30,8 @@ export const LES_HAUTS_D_ANJOU_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA aux Hauts-d'Anjou : diagnostic adapté aux exploitants agricoles, TPE artisans et PME du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA aux Hauts-d'Anjou : diagnostic adapté aux exploitants agricoles, TPE artisans et PME du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA aux Hauts-d'Anjou : diagnostic adapté aux exploitants agricoles, TPE artisans et PME du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution dans un délai précisé au devis.",
+      en: "Audit IA aux Hauts-d'Anjou : diagnostic adapté aux exploitants agricoles, TPE artisans et PME du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site aux Hauts-d'Anjou : formations pour équipes agricoles, artisanales et commerciales. Ateliers métier adaptés au contexte rural nord-angevin.",
@@ -42,14 +42,14 @@ export const LES_HAUTS_D_ANJOU_COPY: VilleCopy = {
       en: "Implémentation IA aux Hauts-d'Anjou : automatisation traçabilité agricole, gestion troupeaux, devis artisans BTP, CRM commerces de bourg. Solutions adaptées territoire rural.",
     },
     unAUn: {
-      fr: "Coaching IA 1-to-1 aux Hauts-d'Anjou : sessions pour dirigeants TPE/PME, exploitants agricoles et commerçants du nord angevin souhaitant intégrer l'IA.",
-      en: "Coaching IA 1-to-1 aux Hauts-d'Anjou : sessions pour dirigeants TPE/PME, exploitants agricoles et commerçants du nord angevin souhaitant intégrer l'IA.",
+      fr: "Coaching IA 1-to-1 aux Hauts-d'Anjou : sessions pour dirigeants PME/TPE, exploitants agricoles et commerçants du nord angevin souhaitant intégrer l'IA.",
+      en: "Coaching IA 1-to-1 aux Hauts-d'Anjou : sessions pour dirigeants PME/TPE, exploitants agricoles et commerçants du nord angevin souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il aux Hauts-d'Anjou et dans le nord angevin ?",
-      a: "Oui, Axion-IA intervient aux Hauts-d'Anjou et sur tout le nord d'Angers (Longuenée-en-Anjou, Tiercé, Soulaire-et-Bourg). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA intervient aux Hauts-d'Anjou et sur tout le nord d'Angers (Longuenée-en-Anjou, Tiercé, Soulaire-et-Bourg). Nos consultants se déplacent sur site, démarrage dans un délai précisé au devis.",
     },
     {
       q: "Quel est le tarif d'un audit IA aux Hauts-d'Anjou ?",

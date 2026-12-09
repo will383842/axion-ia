@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const AIMARGUES_COPY: VilleCopy = {
   pitchFr:
-    "Aimargues (30), commune gardoise de la Petite Camargue entre Vaunage et littoral. Tissu TPE/PME viticulture, agriculture, commerces, artisanat BTP et traditions camarguaises (courses camarguaises, manade). Axion-IA y déploie son expertise pour toutes les organisations de la Petite Camargue gardoise.",
+    "Aimargues (30), commune gardoise de la Petite Camargue entre Vaunage et littoral. Tissu PME/TPE viticulture, agriculture, commerces, artisanat BTP et traditions camarguaises (courses camarguaises, manade). Axion-IA y déploie son expertise pour toutes les organisations de la Petite Camargue gardoise.",
   pitchEn:
-    "Aimargues (30), commune gardoise de la Petite Camargue entre Vaunage et littoral. Tissu TPE/PME viticulture, agriculture, commerces, artisanat BTP et traditions camarguaises (courses camarguaises, manade). Axion-IA y déploie son expertise pour toutes les organisations de la Petite Camargue gardoise.",
+    "Aimargues (30), commune gardoise de la Petite Camargue entre Vaunage et littoral. Tissu PME/TPE viticulture, agriculture, commerces, artisanat BTP et traditions camarguaises (courses camarguaises, manade). Axion-IA y déploie son expertise pour toutes les organisations de la Petite Camargue gardoise.",
   directAnswerFr:
     "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Aimargues (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs, agriculteurs, commerçants, artisans BTP et acteurs des traditions camarguaises en Petite Camargue. Audit sur place sur mesure.",
   directAnswerEn:
@@ -30,8 +30,8 @@ export const AIMARGUES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Aimargues : diagnostic adapté aux TPE/PME viticoles, agriculteurs, commerçants et artisans de la Petite Camargue gardoise. Audit sur place {{price:audit-flash|flat}}.",
-      en: "Audit IA à Aimargues : diagnostic adapté aux TPE/PME viticoles, agriculteurs, commerçants et artisans de la Petite Camargue gardoise. Audit sur place {{price:audit-flash|flat}}.",
+      fr: "Audit IA à Aimargues : diagnostic adapté aux PME/TPE viticoles, agriculteurs, commerçants et artisans de la Petite Camargue gardoise. Audit sur place {{price:audit-flash|flat}}.",
+      en: "Audit IA à Aimargues : diagnostic adapté aux PME/TPE viticoles, agriculteurs, commerçants et artisans de la Petite Camargue gardoise. Audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions IA sur site à Aimargues : formats adaptés aux caves viticoles, exploitations agricoles, commerces et artisans Petite Camargue.",
@@ -42,8 +42,8 @@ export const AIMARGUES_COPY: VilleCopy = {
       en: "Implémentation IA à Aimargues : prédiction vendanges, automatisation traçabilité agricole, agents conversationnels commerce, gestion événements camarguais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Aimargues : sessions dirigeants TPE/PME viticoles, agriculteurs, commerçants et artisans souhaitant intégrer l'IA Petite Camargue.",
-      en: "Coaching 1-to-1 à Aimargues : sessions dirigeants TPE/PME viticoles, agriculteurs, commerçants et artisans souhaitant intégrer l'IA Petite Camargue.",
+      fr: "Coaching 1-to-1 à Aimargues : sessions dirigeants PME/TPE viticoles, agriculteurs, commerçants et artisans souhaitant intégrer l'IA Petite Camargue.",
+      en: "Coaching 1-to-1 à Aimargues : sessions dirigeants PME/TPE viticoles, agriculteurs, commerçants et artisans souhaitant intégrer l'IA Petite Camargue.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const AIMARGUES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Aimargues ?",
-      a: "Démarrage sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site à Aimargues. Possibilité de sessions visio pour les phases de cadrage et suivi.",
+      a: "Démarrage dans un délai précisé au devis. Nos consultants se déplacent sur site à Aimargues. Possibilité de sessions visio pour les phases de cadrage et suivi.",
     },
   ],
 };

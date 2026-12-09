@@ -30,8 +30,8 @@ export const CLAMART_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Clamart : diagnostic adapté aux TPE et PME — professions de santé, cabinets de conseil, services et commerces. Nous ciblons les automatisations à fort ROI, sans jargon.",
-      en: "Audit IA à Clamart : diagnostic adapté aux TPE et PME — professions de santé, cabinets de conseil, services et commerces. Nous ciblons les automatisations à fort ROI, sans jargon.",
+      fr: "Audit IA à Clamart : diagnostic adapté aux PME et TPE — professions de santé, cabinets de conseil, services et commerces. Nous ciblons les automatisations à fort ROI, sans jargon.",
+      en: "Audit IA à Clamart : diagnostic adapté aux PME et TPE — professions de santé, cabinets de conseil, services et commerces. Nous ciblons les automatisations à fort ROI, sans jargon.",
     },
     interventions: {
       fr: "Interventions IA sur site à Clamart : formats courts pour automatiser prise de rendez-vous, devis, relances et tâches administratives. Vos collaborateurs reprennent la main en autonomie.",
@@ -42,8 +42,8 @@ export const CLAMART_COPY: VilleCopy = {
       en: "Implémentation IA à Clamart : agents conversationnels, automatisation de la relation patient/client et classification documentaire pour la santé et le tertiaire. Déploiement souverain et conforme RGPD.",
     },
     unAUn: {
-      fr: "Coaching un-à-un à Clamart : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME de santé, de conseil et de commerce clamartoises.",
-      en: "Coaching un-à-un à Clamart : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME de santé, de conseil et de commerce clamartoises.",
+      fr: "Coaching un-à-un à Clamart : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE de santé, de conseil et de commerce clamartoises.",
+      en: "Coaching un-à-un à Clamart : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE de santé, de conseil et de commerce clamartoises.",
     },
     sitesWeb: {
       fr: "Sites web augmentés par l'IA à Clamart : plateformes et outils sur mesure pour professionnels de santé, cabinets de conseil et commerces du sud parisien, avec automatisations et SEO local.",
@@ -128,15 +128,15 @@ export const CLAMART_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et le code de mon site ?",
-            a: "En Union européenne, sur des infrastructures conformes RGPD. Vous restez propriétaire du code et des données. C'est un point d'attention que nous traitons systématiquement pour les acteurs réglementés du sud des Hauts-de-Seine — défense, dispositifs médicaux, santé — sans aucun verrou éditeur.",
+            a: "En Union européenne, sur des infrastructures conformes RGPD. C'est un point d'attention que nous traitons systématiquement pour les acteurs réglementés du sud des Hauts-de-Seine — défense, dispositifs médicaux, santé — sans aucun verrou éditeur.",
           },
           {
             q: "Combien de temps avant de recevoir un devis et de démarrer ?",
-            a: "Le devis est transmis à partir de 24 à 48 h selon la complexité du projet. Le démarrage a ensuite lieu sur site à Clamart : bureaux du parc Noveos, cabinet médical proche d'Antoine-Béclère ou commerce du centre.",
+            a: "Le devis est transmis selon la complexité du projet. Le démarrage a ensuite lieu sur site à Clamart : bureaux du parc Noveos, cabinet médical proche d'Antoine-Béclère ou commerce du centre.",
           },
         ],
         guarantees:
-          "Engagement contractuel : périmètre, livrables et calendrier fixés à la signature ; devis transmis à partir de 24 à 48 h selon la complexité. Hébergement des données en Union européenne, conforme RGPD, avec une attention particulière pour les acteurs réglementés de Clamart (défense Noveos, dispositifs médicaux MicroPort CRM / Audioptic, santé Antoine-Béclère). Vous gardez la pleine propriété du code, des contenus et des données, sans verrou éditeur : votre site ou plateforme reste maintenable par vos équipes ou tout intégrateur.",
+          "Engagement contractuel : périmètre, livrables et calendrier fixés à la signature ; devis transmis selon la complexité. Hébergement des données en Union européenne, conforme RGPD, avec une attention particulière pour les acteurs réglementés de Clamart (défense Noveos, dispositifs médicaux MicroPort CRM / Audioptic, santé Antoine-Béclère). Vous gardez la pleine propriété du code, des contenus et des données, sans verrou éditeur : votre site ou plateforme reste maintenable par vos équipes ou tout intégrateur.",
       },
       en: {
         hero: "Clamart (92) is more than a residential suburb in southern Hauts-de-Seine: its economic fabric centres on the Noveos business park (straddling Clamart and Antony), where the employers' club has gathered MBDA, Renault, Coca-Cola Entreprise, Optic 2000 and MicroPort CRM since 2013, alongside Schlumberger, Mondelez and Lafarge. Add a leading healthcare hub with the Antoine-Béclère hospital (AP-HP, 411 beds) and a dense fabric of service micro-businesses and SMEs (~3,500 firms, 95% under 10 staff). In Clamart, Axion-IA designs AI-augmented websites and SaaS platforms — for Noveos defence and industry, medical devices (MicroPort CRM, Audioptic), hospital healthcare, food-processing and southern Paris services.",
@@ -218,11 +218,11 @@ export const CLAMART_COPY: VilleCopy = {
           },
           {
             q: "How soon will I get a quote and start?",
-            a: "The quote is sent from 24 to 48 hours depending on project complexity. Kick-off then takes place on site in Clamart — Noveos park offices, a practice near Antoine-Béclère or a town-centre shop.",
+            a: "The quote is sent based on project complexity. Kick-off then takes place on site in Clamart — Noveos park offices, a practice near Antoine-Béclère or a town-centre shop.",
           },
         ],
         guarantees:
-          "Contractual commitment: scope, deliverables and schedule fixed at signature; quote sent from 24 to 48 hours depending on complexity. Data hosting in the European Union, GDPR-compliant, with particular care for Clamart's regulated players (Noveos defence, MicroPort CRM / Audioptic medical devices, Antoine-Béclère healthcare). You keep full ownership of code, content and data, with no vendor lock-in: your site or platform remains maintainable by your teams or any integrator.",
+          "Contractual commitment: scope, deliverables and schedule fixed at signature; quote sent based on complexity. Data hosting in the European Union, GDPR-compliant, with particular care for Clamart's regulated players (Noveos defence, MicroPort CRM / Audioptic medical devices, Antoine-Béclère healthcare). You keep full ownership of code, content and data, with no vendor lock-in: your site or platform remains maintainable by your teams or any integrator.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const CLAMART_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Clamart et dans les Hauts-de-Seine ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Clamart et des communes voisines : Issy-les-Moulineaux, Meudon, Châtillon, Fontenay-aux-Roses. Nous nous déplaçons sur site et travaillons aussi en visio.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Clamart et des communes voisines : Issy-les-Moulineaux, Meudon, Châtillon, Fontenay-aux-Roses. Nous nous déplaçons sur site et travaillons aussi en visio.",
     },
     {
       q: "Travaillez-vous avec les professions de santé et les cabinets médicaux ?",

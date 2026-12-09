@@ -42,8 +42,8 @@ export const ROUSSILLON_COPY: VilleCopy = {
       en: "Implémentation IA à Roussillon : prédiction maintenance industrielle, optimisation tournées logistiques (axe A7), classification photos vergers/cultures, automatisation devis BTP. Adapté axe rhodanien.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Roussillon : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs/arboriculteurs, artisans, gérants TPE/PME roussillonnaises souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Roussillon : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs/arboriculteurs, artisans, gérants TPE/PME roussillonnaises souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Roussillon : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs/arboriculteurs, artisans, gérants PME/TPE roussillonnaises souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Roussillon : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs/arboriculteurs, artisans, gérants PME/TPE roussillonnaises souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

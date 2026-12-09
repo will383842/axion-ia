@@ -34,16 +34,16 @@ export const ORLY_COPY: VilleCopy = {
       en: "Audit IA à Orly : diagnostic des processus pour transitaires, logisticiens et sous-traitants aéroportuaires. Nous repérons les automatisations à fort ROI dans des flux à forte contrainte de délais.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Orly : automatisation des devis, bordereaux et relances pour les TPE et PME logistiques et de services, avec montée en autonomie des équipes.",
-      en: "Interventions IA sur site à Orly : automatisation des devis, bordereaux et relances pour les TPE et PME logistiques et de services, avec montée en autonomie des équipes.",
+      fr: "Interventions IA sur site à Orly : automatisation des devis, bordereaux et relances pour les PME et TPE logistiques et de services, avec montée en autonomie des équipes.",
+      en: "Interventions IA sur site à Orly : automatisation des devis, bordereaux et relances pour les PME et TPE logistiques et de services, avec montée en autonomie des équipes.",
     },
     implementation: {
       fr: "Implémentation IA à Orly : agents conversationnels, classification de documents de transport et automatisation des flux entre WMS, transitaires et donneurs d'ordres aéroportuaires.",
       en: "Implémentation IA à Orly : agents conversationnels, classification de documents de transport et automatisation des flux entre WMS, transitaires et donneurs d'ordres aéroportuaires.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Orly : sessions dans vos entrepôts ou bureaux, ou en visio, pour les dirigeants de TPE et PME de la plateforme aéroportuaire et du Grand Paris Sud-Est.",
-      en: "Coaching 1-to-1 à Orly : sessions dans vos entrepôts ou bureaux, ou en visio, pour les dirigeants de TPE et PME de la plateforme aéroportuaire et du Grand Paris Sud-Est.",
+      fr: "Coaching 1-to-1 à Orly : sessions dans vos entrepôts ou bureaux, ou en visio, pour les dirigeants de PME et TPE de la plateforme aéroportuaire et du Grand Paris Sud-Est.",
+      en: "Coaching 1-to-1 à Orly : sessions dans vos entrepôts ou bureaux, ou en visio, pour les dirigeants de PME et TPE de la plateforme aéroportuaire et du Grand Paris Sud-Est.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Orly : plateformes sur mesure avec IA intégrée pour transitaires, logisticiens et commerces souhaitant capter et qualifier leurs clients B2B.",
@@ -53,18 +53,18 @@ export const ORLY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Orly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails B2B, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie soudée à l'aéroport Paris-Orly, deuxième plateforme de France opérée par le Groupe ADP, où s'entremêlent fret, transitaires, maintenance aéronautique et un tissu dense de TPE de services et de commerces du territoire Grand-Orly Seine Bièvre. Du quartier d'affaires Cœur d'Orly aux entrepôts de la zone SENIA, nous bâtissons des outils utiles dès le premier sprint. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Orly, itérations à distance, sans verrou ni abonnement imposé.",
+        hero: "Axion-IA conçoit et augmente à Orly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails B2B, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie soudée à l'aéroport Paris-Orly, deuxième plateforme de France opérée par le Groupe ADP, où s'entremêlent fret, transitaires, maintenance aéronautique et un tissu dense de TPE de services et de commerces du territoire Grand-Orly Seine Bièvre. Du quartier d'affaires Cœur d'Orly aux entrepôts de la zone SENIA, nous bâtissons des outils utiles dès le premier sprint. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Orly, itérations à distance.",
         whyHere: [
           "Économie aéroportuaire à forte contrainte de délais : transitaires et logisticiens autour de la plateforme Paris-Orly et de la zone fret de SOGARIS au sud francilien ont besoin de portails clients B2B, de suivis d'expédition en temps réel et d'agents qui qualifient les demandes 24/7 — exactement le type de site augmenté, branché sur le WMS, que nous construisons.",
           "Maintenance et services aéronautiques pointus : pour les sous-traitants techniques qui gravitent autour d'Air France Industries et des ateliers de la plateforme, nous bâtissons des plateformes métier sur mesure et des moteurs de recherche sémantique branchés sur la documentation, les catalogues de pièces et les procédures réglementaires.",
-          "Tissu majoritairement TPE/PME — commerces, messagerie, services aux entreprises des zones d'activités du territoire Grand-Orly Seine Bièvre et du quartier d'affaires Cœur d'Orly : on greffe l'IA sur l'existant (widget, API, plugin WordPress ou PrestaShop) ou on livre une vitrine e-commerce sur Shopify ou WooCommerce, sans refonte coûteuse imposée.",
+          "Tissu majoritairement PME/TPE — commerces, messagerie, services aux entreprises des zones d'activités du territoire Grand-Orly Seine Bièvre et du quartier d'affaires Cœur d'Orly : on greffe l'IA sur l'existant (widget, API, plugin WordPress ou PrestaShop) ou on livre une vitrine e-commerce sur Shopify ou WooCommerce, sans refonte coûteuse imposée.",
           "Flux documentaires sensibles (bordereaux, déclarations en douane, traçabilité fret) et clientèle internationale via l'aéroport, à deux pas du MIN de Rungis : nos chatbots sont multilingues par défaut, notre recherche sémantique fouille vos archives, et toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act.",
         ],
         methodology: [
           {
             step: "Cadrage à Orly",
             detail:
-              "Atelier sur site, dans vos entrepôts ou bureaux des zones d'activités proches de l'aéroport Paris-Orly — zone SENIA, Cœur d'Orly ou abords de la SOGARIS : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, dans vos entrepôts ou bureaux des zones d'activités proches de l'aéroport Paris-Orly — zone SENIA, Cœur d'Orly ou abords de la SOGARIS : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const ORLY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Orly, formation et documentation à l'appui, sans verrou ni abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne.",
+              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Orly, formation et documentation à l'appui.",
           },
         ],
         pricing: [
@@ -124,7 +124,7 @@ export const ORLY_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Orly, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de mission. Vous savez exactement ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage sur site à Orly, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de mission. Vous savez exactement ce que vous payez avant de signer.",
           },
           {
             q: "Pouvez-vous construire un portail B2B pour un transitaire ?",
@@ -136,21 +136,21 @@ export const ORLY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris sur des outils opérés en flux tendu jour et nuit autour de la plateforme Paris-Orly. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne par vos équipes orlysiennes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris sur des outils opérés en flux tendu jour et nuit autour de la plateforme Paris-Orly. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Orly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails B2B, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie soudée à l'aéroport Paris-Orly, deuxième plateforme de France opérée par le Groupe ADP, où s'entremêlent fret, transitaires, maintenance aéronautique et un tissu dense de TPE de services et de commerces du territoire Grand-Orly Seine Bièvre. Du quartier d'affaires Cœur d'Orly aux entrepôts de la zone SENIA, nous bâtissons des outils utiles dès le premier sprint. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Orly, itérations à distance, sans verrou ni abonnement imposé.",
+        hero: "Axion-IA conçoit et augmente à Orly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails B2B, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie soudée à l'aéroport Paris-Orly, deuxième plateforme de France opérée par le Groupe ADP, où s'entremêlent fret, transitaires, maintenance aéronautique et un tissu dense de TPE de services et de commerces du territoire Grand-Orly Seine Bièvre. Du quartier d'affaires Cœur d'Orly aux entrepôts de la zone SENIA, nous bâtissons des outils utiles dès le premier sprint. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Orly, itérations à distance.",
         whyHere: [
           "Économie aéroportuaire à forte contrainte de délais : transitaires et logisticiens autour de la plateforme Paris-Orly et de la zone fret de SOGARIS au sud francilien ont besoin de portails clients B2B, de suivis d'expédition en temps réel et d'agents qui qualifient les demandes 24/7 — exactement le type de site augmenté, branché sur le WMS, que nous construisons.",
           "Maintenance et services aéronautiques pointus : pour les sous-traitants techniques qui gravitent autour d'Air France Industries et des ateliers de la plateforme, nous bâtissons des plateformes métier sur mesure et des moteurs de recherche sémantique branchés sur la documentation, les catalogues de pièces et les procédures réglementaires.",
-          "Tissu majoritairement TPE/PME — commerces, messagerie, services aux entreprises des zones d'activités du territoire Grand-Orly Seine Bièvre et du quartier d'affaires Cœur d'Orly : on greffe l'IA sur l'existant (widget, API, plugin WordPress ou PrestaShop) ou on livre une vitrine e-commerce sur Shopify ou WooCommerce, sans refonte coûteuse imposée.",
+          "Tissu majoritairement PME/TPE — commerces, messagerie, services aux entreprises des zones d'activités du territoire Grand-Orly Seine Bièvre et du quartier d'affaires Cœur d'Orly : on greffe l'IA sur l'existant (widget, API, plugin WordPress ou PrestaShop) ou on livre une vitrine e-commerce sur Shopify ou WooCommerce, sans refonte coûteuse imposée.",
           "Flux documentaires sensibles (bordereaux, déclarations en douane, traçabilité fret) et clientèle internationale via l'aéroport, à deux pas du MIN de Rungis : nos chatbots sont multilingues par défaut, notre recherche sémantique fouille vos archives, et toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act.",
         ],
         methodology: [
           {
             step: "Cadrage à Orly",
             detail:
-              "Atelier sur site, dans vos entrepôts ou bureaux des zones d'activités proches de l'aéroport Paris-Orly — zone SENIA, Cœur d'Orly ou abords de la SOGARIS : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, dans vos entrepôts ou bureaux des zones d'activités proches de l'aéroport Paris-Orly — zone SENIA, Cœur d'Orly ou abords de la SOGARIS : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const ORLY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Orly, formation et documentation à l'appui, sans verrou ni abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne.",
+              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Orly, formation et documentation à l'appui.",
           },
         ],
         pricing: [
@@ -210,7 +210,7 @@ export const ORLY_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Orly, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de mission. Vous savez exactement ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage sur site à Orly, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de mission. Vous savez exactement ce que vous payez avant de signer.",
           },
           {
             q: "Pouvez-vous construire un portail B2B pour un transitaire ?",
@@ -222,7 +222,7 @@ export const ORLY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris sur des outils opérés en flux tendu jour et nuit autour de la plateforme Paris-Orly. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne par vos équipes orlysiennes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris sur des outils opérés en flux tendu jour et nuit autour de la plateforme Paris-Orly. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou.",
       },
     },
   },
@@ -237,7 +237,7 @@ export const ORLY_COPY: VilleCopy = {
       a: "Oui. La filière logistique et de fret autour de l'aéroport Paris-Orly est notre cœur de cible. Nous automatisons devis, bordereaux, relances et flux de documents de transport, dans des environnements à forte contrainte de délais.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME d'Orly en priorité ?",
+      q: "Accompagnez-vous les PME et TPE d'Orly en priorité ?",
       a: "Oui. Les TPE puis les PME sont notre public prioritaire à Orly. Nous adaptons les formats aux entrepôts, ateliers et commerces. Les ETI restent un public marginal de notre activité.",
     },
     {

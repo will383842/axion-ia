@@ -42,8 +42,8 @@ export const AYTRE_COPY: VilleCopy = {
       en: "Implémentation IA à Aytré : maintenance prédictive équipements ferroviaires, contrôle qualité pièces industrielles, traçabilité production, automatisation documentation technique et reporting.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Aytré : sessions dans vos locaux industriels, bureau ou en visio. Dirigeants TPE/PME industrielles, sous-traitants ferroviaires et artisans de l'agglomération rochelaise souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Aytré : sessions dans vos locaux industriels, bureau ou en visio. Dirigeants TPE/PME industrielles, sous-traitants ferroviaires et artisans de l'agglomération rochelaise souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Aytré : sessions dans vos locaux industriels, bureau ou en visio. Dirigeants PME/TPE industrielles, sous-traitants ferroviaires et artisans de l'agglomération rochelaise souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Aytré : sessions dans vos locaux industriels, bureau ou en visio. Dirigeants PME/TPE industrielles, sous-traitants ferroviaires et artisans de l'agglomération rochelaise souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -56,7 +56,7 @@ export const AYTRE_COPY: VilleCopy = {
       a: "Nous accompagnons les PME industrielles et sous-traitants ferroviaires d'Aytré : maintenance prédictive matériel roulant, contrôle qualité pièces, traçabilité production, automatisation documentation technique et optimisation processus fabrication.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME à Aytré ?",
+      q: "Accompagnez-vous les PME et TPE à Aytré ?",
       a: "Oui, nous accompagnons les TPE artisans, PME industrielles, commerçants et professions libérales d'Aytré : automatisation gestion administrative, agents IA relation client, optimisation processus et outils IA productivité.",
     },
     {

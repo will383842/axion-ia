@@ -42,8 +42,8 @@ export const LOUVRES_COPY: VilleCopy = {
       en: "Implémentation IA à Louvres : optimisation tournées logistiques Roissy, automatisation supply chain, agents conversationnels B2B, prédiction maintenance. Tous secteurs Pays de France.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Louvres : sessions dans votre entrepôt, bureau, cabinet ou en visio. Dirigeants logistiques, artisans, gérants TPE/PME, professions libérales du Pays de France.",
-      en: "Coaching 1-to-1 à Louvres : sessions dans votre entrepôt, bureau, cabinet ou en visio. Dirigeants logistiques, artisans, gérants TPE/PME, professions libérales du Pays de France.",
+      fr: "Coaching 1-to-1 à Louvres : sessions dans votre entrepôt, bureau, cabinet ou en visio. Dirigeants logistiques, artisans, gérants PME/TPE, professions libérales du Pays de France.",
+      en: "Coaching 1-to-1 à Louvres : sessions dans votre entrepôt, bureau, cabinet ou en visio. Dirigeants logistiques, artisans, gérants PME/TPE, professions libérales du Pays de France.",
     },
   },
   faqGeolocalisee: [

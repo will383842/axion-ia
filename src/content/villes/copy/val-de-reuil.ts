@@ -14,9 +14,9 @@ export const VAL_DE_REUIL_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Val-de-Reuil (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie pharmaceutique et chimie, logistique vallée de Seine, commerces, indépendants et services aux entreprises de l'agglomération Seine-Eure.",
   seoHook: "industrie pharmaceutique & logistique vallée",
   ecosystemFr:
-    "Val-de-Reuil est une ville nouvelle de l'Eure, conçue dans les années 1970, devenue un pôle industriel majeur de Normandie. Industrie pharmaceutique (grands sites de production), chimie, logistique vallée de Seine. Centre Gymnique national, agglomération Seine-Eure dynamique. Tissu TPE/PME en croissance, commerces et services.",
+    "Val-de-Reuil est une ville nouvelle de l'Eure, conçue dans les années 1970, devenue un pôle industriel majeur de Normandie. Industrie pharmaceutique (grands sites de production), chimie, logistique vallée de Seine. Centre Gymnique national, agglomération Seine-Eure dynamique. Tissu PME/TPE en croissance, commerces et services.",
   ecosystemEn:
-    "Val-de-Reuil est une ville nouvelle de l'Eure, conçue dans les années 1970, devenue un pôle industriel majeur de Normandie. Industrie pharmaceutique (grands sites de production), chimie, logistique vallée de Seine. Centre Gymnique national, agglomération Seine-Eure dynamique. Tissu TPE/PME en croissance, commerces et services.",
+    "Val-de-Reuil est une ville nouvelle de l'Eure, conçue dans les années 1970, devenue un pôle industriel majeur de Normandie. Industrie pharmaceutique (grands sites de production), chimie, logistique vallée de Seine. Centre Gymnique national, agglomération Seine-Eure dynamique. Tissu PME/TPE en croissance, commerces et services.",
   distancesFr:
     "Gare Val-de-Reuil (ligne Paris-Rouen). Rouen à 25 min A13. Évreux à 30 min. Paris à 1h20 train direct. Aéroport Paris-CDG à 1h40.",
   distancesEn:
@@ -42,8 +42,8 @@ export const VAL_DE_REUIL_COPY: VilleCopy = {
       en: "Implémentation IA à Val-de-Reuil : traçabilité pharma, contrôle qualité chimie, optimisation supply chain Seine, automatisation rapports réglementaires. Agglo Seine-Eure.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Val-de-Reuil : sessions dans votre site industriel, entrepôt, bureau ou en visio. Dirigeants TPE/PME pharma, chimie, logistique, artisans agglo Seine-Eure.",
-      en: "Coaching 1-to-1 à Val-de-Reuil : sessions dans votre site industriel, entrepôt, bureau ou en visio. Dirigeants TPE/PME pharma, chimie, logistique, artisans agglo Seine-Eure.",
+      fr: "Coaching 1-to-1 à Val-de-Reuil : sessions dans votre site industriel, entrepôt, bureau ou en visio. Dirigeants PME/TPE pharma, chimie, logistique, artisans agglo Seine-Eure.",
+      en: "Coaching 1-to-1 à Val-de-Reuil : sessions dans votre site industriel, entrepôt, bureau ou en visio. Dirigeants PME/TPE pharma, chimie, logistique, artisans agglo Seine-Eure.",
     },
   },
   faqGeolocalisee: [

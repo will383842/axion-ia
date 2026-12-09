@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const LOOS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Loos (59), commune de la Métropole Européenne de Lille. Adossée au pôle hospitalier régional (CHR) et à la recherche biomédicale, Loos concentre santé, services et commerces. Nous y déployons une IA opérationnelle, sobre et conforme RGPD pour les petites structures du territoire lillois.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE de Loos (59), commune de la Métropole Européenne de Lille. Adossée au pôle hospitalier régional (CHR) et à la recherche biomédicale, Loos concentre santé, services et commerces. Nous y déployons une IA opérationnelle, sobre et conforme RGPD pour les petites structures du territoire lillois.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Loos (59), commune de la Métropole Européenne de Lille. Adossée au pôle hospitalier régional (CHR) et à la recherche biomédicale, Loos concentre santé, services et commerces. Nous y déployons une IA opérationnelle, sobre et conforme RGPD pour les petites structures du territoire lillois.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE de Loos (59), commune de la Métropole Européenne de Lille. Adossée au pôle hospitalier régional (CHR) et à la recherche biomédicale, Loos concentre santé, services et commerces. Nous y déployons une IA opérationnelle, sobre et conforme RGPD pour les petites structures du territoire lillois.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loos (59), dans la Métropole Européenne de Lille. Nous accompagnons en priorité les TPE puis les PME : cabinets de santé et structures paramédicales proches du CHR, professions libérales, commerces et PME de services. Audit sur place sur site, tarifs publics, déplacement sur site partout en France. Les ETI restent un cas marginal.",
   directAnswerEn:
@@ -42,8 +42,8 @@ export const LOOS_COPY: VilleCopy = {
       en: "Implémentation IA à Loos : prise de rendez-vous intelligente, gestion documentaire, agents conversationnels et automatisation des relances pour le secteur santé et les services du territoire lillois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Loos : sessions individuelles pour praticiens et dirigeants de TPE et PME, en cabinet ou en visio, pour adopter l'IA en gardant le contrôle sur des données souvent sensibles.",
-      en: "Coaching 1-to-1 à Loos : sessions individuelles pour praticiens et dirigeants de TPE et PME, en cabinet ou en visio, pour adopter l'IA en gardant le contrôle sur des données souvent sensibles.",
+      fr: "Coaching 1-to-1 à Loos : sessions individuelles pour praticiens et dirigeants de PME et TPE, en cabinet ou en visio, pour adopter l'IA en gardant le contrôle sur des données souvent sensibles.",
+      en: "Coaching 1-to-1 à Loos : sessions individuelles pour praticiens et dirigeants de PME et TPE, en cabinet ou en visio, pour adopter l'IA en gardant le contrôle sur des données souvent sensibles.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Loos : plateformes et SaaS IA sur mesure pour cabinets et PME de services — portails patients, prise de rendez-vous, espaces sécurisés conformes RGPD.",
@@ -53,7 +53,7 @@ export const LOOS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Loos des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, portails patients, prise de rendez-vous intelligente, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de la Métropole Européenne de Lille adossée au pôle hospitalier régional (CHRU) et au parc Eurasanté — campus santé-biotech à cheval sur Lille et Loos, avec son Hub au 350 avenue Eugène Avinée et la ZAC Est Eurasanté. Le tissu local mêle cabinets de santé, structures paramédicales, professions libérales, commerces de proximité et PME de services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Loos, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Loos des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, portails patients, prise de rendez-vous intelligente, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de la Métropole Européenne de Lille adossée au pôle hospitalier régional (CHRU) et au parc Eurasanté — campus santé-biotech à cheval sur Lille et Loos, avec son Hub au 350 avenue Eugène Avinée et la ZAC Est Eurasanté. Le tissu local mêle cabinets de santé, structures paramédicales, professions libérales, commerces de proximité et PME de services. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Loos, itérations à distance.",
         whyHere: [
           "Le parc Eurasanté, campus santé-biotech à cheval sur Lille et Loos adossé au CHRU, concentre medtech, biotech et laboratoires (la ZAC Est Eurasanté à Loos, ~23 ha, accueille des dizaines d'entreprises dont Bayer Healthcare) : on y conçoit portails patients, espaces de recherche sécurisés et prise de rendez-vous, avec une chaîne IA hébergeable en UE et stricte sur les données sensibles.",
           "Professions libérales et structures paramédicales nombreuses autour du Hub Eurasanté (350 avenue Eugène Avinée) et du pôle hospitalier : nos chatbots RAG multilingues et nos automatisations de relances et de gestion documentaire allègent l'administratif des cabinets, sans jamais toucher à la confidentialité patient ni au secret médical.",
@@ -64,7 +64,7 @@ export const LOOS_COPY: VilleCopy = {
           {
             step: "Cadrage à Loos",
             detail:
-              "Atelier sur site — cabinet, locaux du parc Eurasanté ou de la ZAC Est, commerce de centre-ville rue du Maréchal Foch : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes de données de santé. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — cabinet, locaux du parc Eurasanté ou de la ZAC Est, commerce de centre-ville rue du Maréchal Foch : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes de données de santé. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const LOOS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. On forme vos équipes — secrétariat médical, gérant de commerce, responsable SI d'une PME loossoise — pour piloter l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. On forme vos équipes — secrétariat médical, gérant de commerce, responsable SI d'une PME loossoise — pour piloter l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -128,7 +128,7 @@ export const LOOS_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Loos, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple, davantage pour une plateforme métier. Pas de régie, pas de dérive horaire cachée, pas d'abonnement imposé.",
+            a: "Oui. Après le cadrage sur site à Loos, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, davantage pour une plateforme métier. Pas de régie, pas de dérive horaire cachée.",
           },
           {
             q: "Pouvez-vous gérer la confidentialité des données patients ?",
@@ -136,10 +136,10 @@ export const LOOS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas d'abonnement imposé. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre l'activité d'un cabinet du pôle Eurasanté ni d'une boutique du centre de Loos. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, HDS pour la santé), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, projet transférable à tout prestataire des Hauts-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre l'activité d'un cabinet du pôle Eurasanté ni d'une boutique du centre de Loos. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, HDS pour la santé), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Loos des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, portails patients, prise de rendez-vous intelligente, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de la Métropole Européenne de Lille adossée au pôle hospitalier régional (CHRU) et au parc Eurasanté — campus santé-biotech à cheval sur Lille et Loos, avec son Hub au 350 avenue Eugène Avinée et la ZAC Est Eurasanté. Le tissu local mêle cabinets de santé, structures paramédicales, professions libérales, commerces de proximité et PME de services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Loos, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Loos des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, portails patients, prise de rendez-vous intelligente, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de la Métropole Européenne de Lille adossée au pôle hospitalier régional (CHRU) et au parc Eurasanté — campus santé-biotech à cheval sur Lille et Loos, avec son Hub au 350 avenue Eugène Avinée et la ZAC Est Eurasanté. Le tissu local mêle cabinets de santé, structures paramédicales, professions libérales, commerces de proximité et PME de services. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Loos, itérations à distance.",
         whyHere: [
           "Le parc Eurasanté, campus santé-biotech à cheval sur Lille et Loos adossé au CHRU, concentre medtech, biotech et laboratoires (la ZAC Est Eurasanté à Loos, ~23 ha, accueille des dizaines d'entreprises dont Bayer Healthcare) : on y conçoit portails patients, espaces de recherche sécurisés et prise de rendez-vous, avec une chaîne IA hébergeable en UE et stricte sur les données sensibles.",
           "Professions libérales et structures paramédicales nombreuses autour du Hub Eurasanté (350 avenue Eugène Avinée) et du pôle hospitalier : nos chatbots RAG multilingues et nos automatisations de relances et de gestion documentaire allègent l'administratif des cabinets, sans jamais toucher à la confidentialité patient ni au secret médical.",
@@ -150,7 +150,7 @@ export const LOOS_COPY: VilleCopy = {
           {
             step: "Cadrage à Loos",
             detail:
-              "Atelier sur site — cabinet, locaux du parc Eurasanté ou de la ZAC Est, commerce de centre-ville rue du Maréchal Foch : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes de données de santé. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — cabinet, locaux du parc Eurasanté ou de la ZAC Est, commerce de centre-ville rue du Maréchal Foch : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes de données de santé. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const LOOS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. On forme vos équipes — secrétariat médical, gérant de commerce, responsable SI d'une PME loossoise — pour piloter l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. On forme vos équipes — secrétariat médical, gérant de commerce, responsable SI d'une PME loossoise — pour piloter l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -214,7 +214,7 @@ export const LOOS_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Loos, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple, davantage pour une plateforme métier. Pas de régie, pas de dérive horaire cachée, pas d'abonnement imposé.",
+            a: "Oui. Après le cadrage sur site à Loos, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, davantage pour une plateforme métier. Pas de régie, pas de dérive horaire cachée.",
           },
           {
             q: "Pouvez-vous gérer la confidentialité des données patients ?",
@@ -222,7 +222,7 @@ export const LOOS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas d'abonnement imposé. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre l'activité d'un cabinet du pôle Eurasanté ni d'une boutique du centre de Loos. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, HDS pour la santé), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, projet transférable à tout prestataire des Hauts-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre l'activité d'un cabinet du pôle Eurasanté ni d'une boutique du centre de Loos. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, HDS pour la santé), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
     },
   },
@@ -234,7 +234,7 @@ export const LOOS_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Loos ?",
-      a: "L'Audit sur place démarre à un tarif public consultable sur notre site. C'est un diagnostic court adapté aux TPE et PME de Loos, sans devis opaque ni engagement caché.",
+      a: "L'Audit sur place démarre à un tarif public consultable sur notre site. C'est un diagnostic court adapté aux PME et TPE de Loos, sans devis opaque ni engagement caché.",
     },
     {
       q: "Accompagnez-vous les cabinets de santé proches du CHR ?",

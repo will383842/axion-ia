@@ -38,8 +38,8 @@ export const LA_GARNACHE_COPY: VilleCopy = {
       en: "Interventions IA sur site à La Garnache : formats adaptés à l'exploitation agricole, l'artisan, la PME agroalimentaire ou le cabinet libéral. Vos équipes repartent autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à La Garnache : gestion troupeau et cultures, traçabilité agroalimentaire, CRM clients, automatisation devis et facturation, agents conversationnels pour les TPE/PME du nord-Vendée.",
-      en: "Implémentation IA à La Garnache : gestion troupeau et cultures, traçabilité agroalimentaire, CRM clients, automatisation devis et facturation, agents conversationnels pour les TPE/PME du nord-Vendée.",
+      fr: "Implémentation IA à La Garnache : gestion troupeau et cultures, traçabilité agroalimentaire, CRM clients, automatisation devis et facturation, agents conversationnels pour les PME/TPE du nord-Vendée.",
+      en: "Implémentation IA à La Garnache : gestion troupeau et cultures, traçabilité agroalimentaire, CRM clients, automatisation devis et facturation, agents conversationnels pour les PME/TPE du nord-Vendée.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à La Garnache : sessions dans vos locaux, à la ferme ou en visio. Dirigeants TPE artisans, exploitants agricoles, gérants PME agroalimentaires et professions libérales du bocage vendéen.",

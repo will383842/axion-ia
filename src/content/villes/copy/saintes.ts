@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINTES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Saintes, sous-préfecture de Charente-Maritime de 25 400 habitants, deuxième pôle urbain du département après La Rochelle. Le tissu local est dominé par le tertiaire (administration, banque, santé, éducation), un pôle commercial régional, le siège de Coop Atlantique (première coopérative de consommateurs de France) et quelques activités industrielles ciblées (électronique, dépôt SNCF, levage). Williams intervient sur site pour cadrer et déployer les cas d'usage IA en code custom.",
+    "Axion-IA accompagne les PME et TPE de Saintes, sous-préfecture de Charente-Maritime de 25 400 habitants, deuxième pôle urbain du département après La Rochelle. Le tissu local est dominé par le tertiaire (administration, banque, santé, éducation), un pôle commercial régional, le siège de Coop Atlantique (première coopérative de consommateurs de France) et quelques activités industrielles ciblées (électronique, dépôt SNCF, levage). Williams intervient sur site pour cadrer et déployer les cas d'usage IA en code custom.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Saintes, sous-préfecture de Charente-Maritime de 25 400 habitants, deuxième pôle urbain du département après La Rochelle. Le tissu local est dominé par le tertiaire (administration, banque, santé, éducation), un pôle commercial régional, le siège de Coop Atlantique (première coopérative de consommateurs de France) et quelques activités industrielles ciblées (électronique, dépôt SNCF, levage). Williams intervient sur site pour cadrer et déployer les cas d'usage IA en code custom.",
+    "Axion-IA accompagne les PME et TPE de Saintes, sous-préfecture de Charente-Maritime de 25 400 habitants, deuxième pôle urbain du département après La Rochelle. Le tissu local est dominé par le tertiaire (administration, banque, santé, éducation), un pôle commercial régional, le siège de Coop Atlantique (première coopérative de consommateurs de France) et quelques activités industrielles ciblées (électronique, dépôt SNCF, levage). Williams intervient sur site pour cadrer et déployer les cas d'usage IA en code custom.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'IA appliquée qui se déplace à Saintes (17100, Charente-Maritime) pour accompagner les TPE et PME locales. Williams réalise des audits de processus, prototype et implémente des solutions IA en code custom (Python/TypeScript, pas de no-code). Audits Sur place à partir de {{price:audit-flash|flat}}. Nous couvrons le tertiaire administratif et bancaire, la santé, le siège de Coop Atlantique, le pôle commercial régional, le dépôt ferroviaire SNCF et le tissu touristique gallo-romain.",
+    "Axion-IA est un cabinet d'IA appliquée qui se déplace à Saintes (17100, Charente-Maritime) pour accompagner les PME et TPE locales. Williams réalise des audits de processus, prototype et implémente des solutions IA en code custom (Python/TypeScript, pas de no-code). Audits Sur place à partir de {{price:audit-flash|flat}}. Nous couvrons le tertiaire administratif et bancaire, la santé, le siège de Coop Atlantique, le pôle commercial régional, le dépôt ferroviaire SNCF et le tissu touristique gallo-romain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'IA appliquée qui se déplace à Saintes (17100, Charente-Maritime) pour accompagner les TPE et PME locales. Williams réalise des audits de processus, prototype et implémente des solutions IA en code custom (Python/TypeScript, pas de no-code). Audits Sur place à partir de {{price:audit-flash|flat}}. Nous couvrons le tertiaire administratif et bancaire, la santé, le siège de Coop Atlantique, le pôle commercial régional, le dépôt ferroviaire SNCF et le tissu touristique gallo-romain.",
+    "Axion-IA est un cabinet d'IA appliquée qui se déplace à Saintes (17100, Charente-Maritime) pour accompagner les PME et TPE locales. Williams réalise des audits de processus, prototype et implémente des solutions IA en code custom (Python/TypeScript, pas de no-code). Audits Sur place à partir de {{price:audit-flash|flat}}. Nous couvrons le tertiaire administratif et bancaire, la santé, le siège de Coop Atlantique, le pôle commercial régional, le dépôt ferroviaire SNCF et le tissu touristique gallo-romain.",
   seoHook: "tertiaire & coopératif Charente-Maritime",
   ecosystemFr:
     "Saintes est sous-préfecture de Charente-Maritime et deuxième pôle urbain du département. L'économie repose sur le tertiaire (administration, justice, banques, éducation, santé), le commerce régional, le siège de Coop Atlantique (première coopérative de consommateurs de France), un dépôt ferroviaire SNCF et quelques industries de niche (électronique, équipements de levage). Le patrimoine gallo-romain et médiéval soutient un tissu touristique structurant.",
@@ -32,8 +32,8 @@ export const SAINTES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Saintes pour TPE/PME tertiaires, commerces, structures coopératives et acteurs touristiques. Williams intervient sur site pour cartographier les processus métiers et prioriser 3 à 5 cas d'usage IA réalistes à 90 jours.",
-      en: "Audit IA à Saintes pour TPE/PME tertiaires, commerces, structures coopératives et acteurs touristiques. Williams intervient sur site pour cartographier les processus métiers et prioriser 3 à 5 cas d'usage IA réalistes à 90 jours.",
+      fr: "Audit IA à Saintes pour PME/TPE tertiaires, commerces, structures coopératives et acteurs touristiques. Williams intervient sur site pour cartographier les processus métiers et prioriser 3 à 5 cas d'usage IA réalistes à 90 jours.",
+      en: "Audit IA à Saintes pour PME/TPE tertiaires, commerces, structures coopératives et acteurs touristiques. Williams intervient sur site pour cartographier les processus métiers et prioriser 3 à 5 cas d'usage IA réalistes à 90 jours.",
     },
     interventions: {
       fr: "Interventions ponctuelles à Saintes pour PME tertiaires, agences bancaires régionales, acteurs du tourisme patrimonial. Refonte prompts, intégration LLM via APIs, debug de pipelines IA existants.",
@@ -44,14 +44,14 @@ export const SAINTES_COPY: VilleCopy = {
       en: "Implémentation IA à Saintes en code custom (Python/TypeScript) : assistants administratifs, automatisation back-office services, outils métiers pour le commerce coopératif et le tourisme.",
     },
     unAUn: {
-      fr: "Coaching un-à-un à Saintes pour dirigeants TPE/PME : feuille de route IA, choix des outils, anticipation des coûts. 1h30 à {{price:intervention-dirigeants|flat}}, sur site Charente-Maritime ou en visio.",
-      en: "Coaching un-à-un à Saintes pour dirigeants TPE/PME : feuille de route IA, choix des outils, anticipation des coûts. 1h30 à {{price:intervention-dirigeants|flat}}, sur site Charente-Maritime ou en visio.",
+      fr: "Coaching un-à-un à Saintes pour dirigeants PME/TPE : feuille de route IA, choix des outils, anticipation des coûts. 1h30 à {{price:intervention-dirigeants|flat}}, sur site Charente-Maritime ou en visio.",
+      en: "Coaching un-à-un à Saintes pour dirigeants PME/TPE : feuille de route IA, choix des outils, anticipation des coûts. 1h30 à {{price:intervention-dirigeants|flat}}, sur site Charente-Maritime ou en visio.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Saintes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième ville de Charente-Maritime, sous-préfecture au tissu fait de tertiaire administratif et bancaire, de santé de proximité, de grande distribution coopérative autour de Coop Atlantique, d'un pôle industriel structuré sur la ZAC des Charriers (Technicentre SNCF, Saintronic, Cefam Atlas) et d'un tourisme gallo-romain (Arc de Germanicus, amphithéâtre, abbaye aux Dames). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Saintes, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Saintes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième ville de Charente-Maritime, sous-préfecture au tissu fait de tertiaire administratif et bancaire, de santé de proximité, de grande distribution coopérative autour de Coop Atlantique, d'un pôle industriel structuré sur la ZAC des Charriers (Technicentre SNCF, Saintronic, Cefam Atlas) et d'un tourisme gallo-romain (Arc de Germanicus, amphithéâtre, abbaye aux Dames). Devis selon la complexité, hébergement UE. Cadrage en présentiel à Saintes, itérations à distance.",
         whyHere: [
           "Économie tertiaire et coopérative dominante : avec le siège de Coop Atlantique, première coopérative de consommateurs de France, et un pôle commercial régional sur la rive droite de la Charente, on construit des portails adhérents, des back-offices augmentés par recherche sémantique et des boutiques e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) reliées à votre SI.",
           "Sous-préfecture dense en services administratifs, agences bancaires régionales et établissements de santé : nos chatbots RAG multilingues et agents conversationnels automatisent l'accueil, la prise de rendez-vous, l'orientation des usagers et la recherche documentaire, calibrés pour des données personnelles, médicales et financières hébergées en UE.",
@@ -62,7 +62,7 @@ export const SAINTES_COPY: VilleCopy = {
           {
             step: "Cadrage à Saintes",
             detail:
-              "Atelier sur site, en centre-ville rive droite de la Charente ou sur la ZAC des Charriers : objectifs, parcours utilisateurs, audit de la stack et des contenus, lecture de la saisonnalité touristique. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, en centre-ville rive droite de la Charente ou sur la ZAC des Charriers : objectifs, parcours utilisateurs, audit de la stack et des contenus, lecture de la saisonnalité touristique. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const SAINTES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Documentation et passation à vos équipes ou à votre prestataire de Charente-Maritime : vous pilotez l'outil en autonomie, sans verrou technique ni abonnement imposé par Axion-IA.",
+              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Documentation et passation à vos équipes ou à votre prestataire de Charente-Maritime : vous pilotez l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -130,14 +130,14 @@ export const SAINTES_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Saintes, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple, davantage pour une plateforme connectée à votre SI. Pas de régie, pas de dérive horaire cachée, pas de surprise à la facturation.",
+            a: "Oui. Après le cadrage sur site à Saintes, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, davantage pour une plateforme connectée à votre SI. Pas de régie, pas de dérive horaire cachée, pas de surprise à la facturation.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique ou commerciale. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et anticipant l'AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Solution transférable à tout prestataire de Charente-Maritime ou reprise en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique ou commerciale. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et anticipant l'AI Act : aucun verrou technique.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Saintes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième ville de Charente-Maritime, sous-préfecture au tissu fait de tertiaire administratif et bancaire, de santé de proximité, de grande distribution coopérative autour de Coop Atlantique, d'un pôle industriel structuré sur la ZAC des Charriers (Technicentre SNCF, Saintronic, Cefam Atlas) et d'un tourisme gallo-romain (Arc de Germanicus, amphithéâtre, abbaye aux Dames). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Saintes, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Saintes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième ville de Charente-Maritime, sous-préfecture au tissu fait de tertiaire administratif et bancaire, de santé de proximité, de grande distribution coopérative autour de Coop Atlantique, d'un pôle industriel structuré sur la ZAC des Charriers (Technicentre SNCF, Saintronic, Cefam Atlas) et d'un tourisme gallo-romain (Arc de Germanicus, amphithéâtre, abbaye aux Dames). Devis selon la complexité, hébergement UE. Cadrage en présentiel à Saintes, itérations à distance.",
         whyHere: [
           "Économie tertiaire et coopérative dominante : avec le siège de Coop Atlantique, première coopérative de consommateurs de France, et un pôle commercial régional sur la rive droite de la Charente, on construit des portails adhérents, des back-offices augmentés par recherche sémantique et des boutiques e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) reliées à votre SI.",
           "Sous-préfecture dense en services administratifs, agences bancaires régionales et établissements de santé : nos chatbots RAG multilingues et agents conversationnels automatisent l'accueil, la prise de rendez-vous, l'orientation des usagers et la recherche documentaire, calibrés pour des données personnelles, médicales et financières hébergées en UE.",
@@ -148,7 +148,7 @@ export const SAINTES_COPY: VilleCopy = {
           {
             step: "Cadrage à Saintes",
             detail:
-              "Atelier sur site, en centre-ville rive droite de la Charente ou sur la ZAC des Charriers : objectifs, parcours utilisateurs, audit de la stack et des contenus, lecture de la saisonnalité touristique. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, en centre-ville rive droite de la Charente ou sur la ZAC des Charriers : objectifs, parcours utilisateurs, audit de la stack et des contenus, lecture de la saisonnalité touristique. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -168,7 +168,7 @@ export const SAINTES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Documentation et passation à vos équipes ou à votre prestataire de Charente-Maritime : vous pilotez l'outil en autonomie, sans verrou technique ni abonnement imposé par Axion-IA.",
+              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Documentation et passation à vos équipes ou à votre prestataire de Charente-Maritime : vous pilotez l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -216,11 +216,11 @@ export const SAINTES_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Saintes, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple, davantage pour une plateforme connectée à votre SI. Pas de régie, pas de dérive horaire cachée, pas de surprise à la facturation.",
+            a: "Oui. Après le cadrage sur site à Saintes, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, davantage pour une plateforme connectée à votre SI. Pas de régie, pas de dérive horaire cachée, pas de surprise à la facturation.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique ou commerciale. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et anticipant l'AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Solution transférable à tout prestataire de Charente-Maritime ou reprise en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique ou commerciale. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et anticipant l'AI Act : aucun verrou technique.",
       },
     },
   },
@@ -228,7 +228,7 @@ export const SAINTES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour un audit IA à Saintes ?",
-      a: "Audits Sur place à partir de {{price:audit-flash|flat}} pour 4 heures sur site à Saintes. Tarifs publics sur axion-ia.com/tarifs. Devis personnalisé sous 48 h pour missions plus longues.",
+      a: "Audits Sur place à partir de {{price:audit-flash|flat}} pour 4 heures sur site à Saintes. Tarifs publics sur axion-ia.com/tarifs. Devis personnalisé dans un délai précisé au devis pour missions plus longues.",
     },
     {
       q: "Intervenez-vous à Saintes et dans les communes voisines ?",
@@ -236,7 +236,7 @@ export const SAINTES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Saintes ?",
-      a: "Williams intervient à Saintes dans les 5 à 7 jours ouvrés après signature du devis. L'Audit sur place débouche sur un rendu écrit sous 7 jours ouvrés post-intervention.",
+      a: "Williams intervient à Saintes dans les 5 à 7 jours ouvrés après signature du devis. L'Audit sur place débouche sur un rendu écrit dans un délai précisé au devis post-intervention.",
     },
     {
       q: "Comment Axion-IA assure-t-elle la conformité RGPD à Saintes ?",
@@ -248,7 +248,7 @@ export const SAINTES_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous des sessions 1-to-1 pour dirigeants saintais ?",
-      a: "Oui. Cible : dirigeants de TPE/PME du tertiaire, du commerce coopératif ou du tourisme souhaitant cadrer leur stratégie IA en code custom.",
+      a: "Oui. Cible : dirigeants de PME/TPE du tertiaire, du commerce coopératif ou du tourisme souhaitant cadrer leur stratégie IA en code custom.",
     },
   ],
 };

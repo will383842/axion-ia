@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Saint-Maur-des-Fossés, troisième ville du Val-de-Marne avec 76 572 habitants, située à 5 km au sud-est de Paris sur la presqu'île formée par la Marne. Notre cabinet intervient sur site auprès des commerçants, professions libérales, artisans et PME tertiaires installés à Saint-Maur-des-Fossés, de Saint-Maur – Créteil à La Varenne – Chennevières, avec du code source sur-mesure.",
+    "Axion-IA accompagne les PME et TPE de Saint-Maur-des-Fossés, troisième ville du Val-de-Marne avec 76 572 habitants, située à 5 km au sud-est de Paris sur la presqu'île formée par la Marne. Notre cabinet intervient sur site auprès des commerçants, professions libérales, artisans et PME tertiaires installés à Saint-Maur-des-Fossés, de Saint-Maur – Créteil à La Varenne – Chennevières, avec du code source sur-mesure.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Saint-Maur-des-Fossés, troisième ville du Val-de-Marne avec 76 572 habitants, située à 5 km au sud-est de Paris sur la presqu'île formée par la Marne. Notre cabinet intervient sur site auprès des commerçants, professions libérales, artisans et PME tertiaires installés à Saint-Maur-des-Fossés, de Saint-Maur – Créteil à La Varenne – Chennevières, avec du code source sur-mesure.",
+    "Axion-IA accompagne les PME et TPE de Saint-Maur-des-Fossés, troisième ville du Val-de-Marne avec 76 572 habitants, située à 5 km au sud-est de Paris sur la presqu'île formée par la Marne. Notre cabinet intervient sur site auprès des commerçants, professions libérales, artisans et PME tertiaires installés à Saint-Maur-des-Fossés, de Saint-Maur – Créteil à La Varenne – Chennevières, avec du code source sur-mesure.",
   directAnswerFr:
-    "Axion-IA se déplace à Saint-Maur-des-Fossés (Val-de-Marne, 76 572 habitants) pour auditer et automatiser les processus des TPE et PME locales. Bordée par Bonneuil-sur-Marne, Champigny-sur-Marne, Chennevières-sur-Marne, Créteil, Joinville-le-Pont, Maisons-Alfort et Sucy-en-Brie, la commune accueille un tissu dense de commerces, professions libérales, artisans et PME de services tertiaires. Nos interventions reposent sur du code source sur-mesure et respectent le RGPD, sans recours à des outils no-code.",
+    "Axion-IA se déplace à Saint-Maur-des-Fossés (Val-de-Marne, 76 572 habitants) pour auditer et automatiser les processus des PME et TPE locales. Bordée par Bonneuil-sur-Marne, Champigny-sur-Marne, Chennevières-sur-Marne, Créteil, Joinville-le-Pont, Maisons-Alfort et Sucy-en-Brie, la commune accueille un tissu dense de commerces, professions libérales, artisans et PME de services tertiaires. Nos interventions reposent sur du code source sur-mesure et respectent le RGPD, sans recours à des outils no-code.",
   directAnswerEn:
-    "Axion-IA se déplace à Saint-Maur-des-Fossés (Val-de-Marne, 76 572 habitants) pour auditer et automatiser les processus des TPE et PME locales. Bordée par Bonneuil-sur-Marne, Champigny-sur-Marne, Chennevières-sur-Marne, Créteil, Joinville-le-Pont, Maisons-Alfort et Sucy-en-Brie, la commune accueille un tissu dense de commerces, professions libérales, artisans et PME de services tertiaires. Nos interventions reposent sur du code source sur-mesure et respectent le RGPD, sans recours à des outils no-code.",
+    "Axion-IA se déplace à Saint-Maur-des-Fossés (Val-de-Marne, 76 572 habitants) pour auditer et automatiser les processus des PME et TPE locales. Bordée par Bonneuil-sur-Marne, Champigny-sur-Marne, Chennevières-sur-Marne, Créteil, Joinville-le-Pont, Maisons-Alfort et Sucy-en-Brie, la commune accueille un tissu dense de commerces, professions libérales, artisans et PME de services tertiaires. Nos interventions reposent sur du code source sur-mesure et respectent le RGPD, sans recours à des outils no-code.",
   seoHook: "commerce de proximité & professions libérales",
   ecosystemFr:
     "Le tissu économique de Saint-Maur-des-Fossés repose sur un commerce de proximité dense réparti sur les quartiers du Vieux Saint-Maur, La Varenne et Adamville, des professions libérales (santé, droit, expertise comptable), des artisans du BTP et des PME de services tertiaires. Avec 6 806 habitants au km² et quatre gares RER A, la commune offre un bassin client local solide et une accessibilité Paris en 15 minutes.",
@@ -36,8 +36,8 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
       en: "Audit sur place 4h sur site à Saint-Maur-des-Fossés pour commerçants, professions libérales et PME : cartographie des processus et plan d'automatisation, à partir de {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions ponctuelles à Saint-Maur-des-Fossés pour automatiser devis, facturation, RDV, relances et reporting des TPE et PME locales, dès {{price:intervention-4h|flat}}.",
-      en: "Interventions ponctuelles à Saint-Maur-des-Fossés pour automatiser devis, facturation, RDV, relances et reporting des TPE et PME locales, dès {{price:intervention-4h|flat}}.",
+      fr: "Interventions ponctuelles à Saint-Maur-des-Fossés pour automatiser devis, facturation, RDV, relances et reporting des PME et TPE locales, dès {{price:intervention-4h|flat}}.",
+      en: "Interventions ponctuelles à Saint-Maur-des-Fossés pour automatiser devis, facturation, RDV, relances et reporting des PME et TPE locales, dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation IA en code source à Saint-Maur-des-Fossés (intégration logiciel métier, ERP, CRM, outils de gestion cabinet) à partir de {{price:impl-poc|entry}}, hébergement RGPD France.",
@@ -82,7 +82,7 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
           {
             step: "Mise en ligne & autonomie",
             detail:
-              "Recette en présentiel, formation à la gestion du site et des outils IA, documentation remise. Vous gardez la main : le code et les accès sont à vous, transférables à tout prestataire du Val-de-Marne ou repris en interne.",
+              "Recette en présentiel, formation à la gestion du site et des outils IA, documentation remise. Vous gardez la main : le code et les accès sont à vous.",
           },
         ],
         pricing: [
@@ -122,7 +122,7 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
           },
           {
             q: "Combien de temps pour un devis ?",
-            a: "Un devis détaillé vous est remis à partir de 24-48 h selon la complexité du projet, après un premier cadrage que nous pouvons faire en présentiel dans votre boutique ou cabinet à Saint-Maur, ou en visioconférence.",
+            a: "Un devis détaillé vous est remis selon la complexité du projet, après un premier cadrage que nous pouvons faire en présentiel dans votre boutique ou cabinet à Saint-Maur, ou en visioconférence.",
           },
           {
             q: "Faites-vous le design UX/UI, le mobile et l'e-commerce, ou seulement l'IA ?",
@@ -134,7 +134,7 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité. Code source et accès intégralement à vous, transférables à tout prestataire du Val-de-Marne ou repris en interne — zéro lock-in éditeur. Hébergement en Union européenne et conformité RGPD par défaut, avec registre des traitements et durées de conservation, indispensable pour les cabinets libéraux et de santé de Saint-Maur. Design UX/UI, mobile-first, e-commerce multi-CMS et briques IA inclus dans la même mission, sans sous-traitance opaque.",
+          "Devis remis selon la complexité. Code source et accès intégralement à vous, zéro lock-in éditeur. Hébergement en Union européenne et conformité RGPD par défaut, avec registre des traitements et durées de conservation, indispensable pour les cabinets libéraux et de santé de Saint-Maur. Design UX/UI, mobile-first, e-commerce multi-CMS et briques IA inclus dans la même mission, sans sous-traitance opaque.",
       },
       en: {
         hero: "Saint-Maur-des-Fossés is a distinctly residential and service-led town: the 3rd largest in Val-de-Marne (76,572 inhabitants), it lives on independent local retail spread across Vieux Saint-Maur, La Varenne and Adamville, on liberal professions (health, law, accountancy around the Clinique Gaston Métivet) and on a record flow of sole traders — 1,854 business creations in 2024, 54% of them one-person structures. Axion-IA designs on site AI-augmented websites and SaaS platforms for this fabric: e-commerce storefronts for market traders, online booking for professional practices, sites for freelancers — custom code, EU/GDPR hosting, zero vendor lock-in.",
@@ -208,7 +208,7 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
           },
           {
             q: "How long for a quote?",
-            a: "A detailed quote is provided from 24-48 h depending on project complexity, after an initial framing we can do in person at your shop or practice in Saint-Maur, or by video call.",
+            a: "A detailed quote is provided depending on project complexity, after an initial framing we can do in person at your shop or practice in Saint-Maur, or by video call.",
           },
           {
             q: "Do you handle UX/UI design, mobile and e-commerce, or only AI?",
@@ -220,7 +220,7 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote provided from 24-48 h depending on complexity. Source code and accesses entirely yours, transferable to any Val-de-Marne provider or taken in-house — zero vendor lock-in. EU hosting and GDPR compliance by default, with processing register and retention periods, essential for Saint-Maur's liberal and health practices. UX/UI design, mobile-first, multi-CMS e-commerce and AI building blocks included in the same engagement, with no opaque subcontracting.",
+          "Quote provided depending on complexity. Source code and accesses entirely yours, transferable to any Val-de-Marne provider or taken in-house — zero vendor lock-in. EU hosting and GDPR compliance by default, with processing register and retention periods, essential for Saint-Maur's liberal and health practices. UX/UI design, mobile-first, multi-CMS e-commerce and AI building blocks included in the same engagement, with no opaque subcontracting.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA intervient-il à Saint-Maur-des-Fossés ?",
-      a: "Nous intervenons à Saint-Maur-des-Fossés sous 5 jours ouvrés après signature du devis, dans n'importe lequel des quartiers (Vieux Saint-Maur, La Varenne, Adamville). Cadrage en visioconférence possible sous 48 h.",
+      a: "Nous intervenons à Saint-Maur-des-Fossés dans un délai précisé au devis après signature du devis, dans n'importe lequel des quartiers (Vieux Saint-Maur, La Varenne, Adamville). Cadrage en visioconférence possible dans un délai précisé au devis.",
     },
     {
       q: "Axion-IA intervient-il dans les communes proches de Saint-Maur-des-Fossés ?",
@@ -244,11 +244,11 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs Axion-IA accompagne-t-il à Saint-Maur-des-Fossés ?",
-      a: "Nous accompagnons les TPE et PME du commerce de détail, des professions libérales (santé, droit, conseil), du BTP, des services aux entreprises, et de l'hébergement-restauration présents à Saint-Maur-des-Fossés.",
+      a: "Nous accompagnons les PME et TPE du commerce de détail, des professions libérales (santé, droit, conseil), du BTP, des services aux entreprises, et de l'hébergement-restauration présents à Saint-Maur-des-Fossés.",
     },
     {
       q: "Proposez-vous des formations IA sur site à Saint-Maur-des-Fossés ?",
-      a: "Oui, nous animons des ateliers en présentiel à Saint-Maur-des-Fossés (demi-journée ou journée complète) pour les équipes des TPE et PME, ainsi que des sessions 1-to-1 pour dirigeants à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, nous animons des ateliers en présentiel à Saint-Maur-des-Fossés (demi-journée ou journée complète) pour les équipes des PME et TPE, ainsi que des sessions 1-to-1 pour dirigeants à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

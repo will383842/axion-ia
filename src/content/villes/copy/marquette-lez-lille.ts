@@ -34,8 +34,8 @@ export const MARQUETTE_LEZ_LILLE_COPY: VilleCopy = {
       en: "Audit IA à Marquette-lez-Lille : diagnostic adapté aux TPE artisans, PME industrielles et logistiques, commerçants et professions libérales du nord lillois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Marquette-lez-Lille : formations adaptées TPE/PME industrielles et logistiques, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
-      en: "Interventions IA sur site à Marquette-lez-Lille : formations adaptées TPE/PME industrielles et logistiques, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      fr: "Interventions IA sur site à Marquette-lez-Lille : formations adaptées PME/TPE industrielles et logistiques, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      en: "Interventions IA sur site à Marquette-lez-Lille : formations adaptées PME/TPE industrielles et logistiques, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
     },
     implementation: {
       fr: "Implémentation IA à Marquette-lez-Lille : automatisation devis artisans BTP, optimisation flux logistiques fluviaux, maintenance prédictive industrie chimie, agents conversationnels commerce, planning PME nord Lille.",
@@ -53,7 +53,7 @@ export const MARQUETTE_LEZ_LILLE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Marquette-lez-Lille  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Marquette-lez-Lille souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE de Marquette-lez-Lille souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les PME industrielles à Marquette-lez-Lille ?",

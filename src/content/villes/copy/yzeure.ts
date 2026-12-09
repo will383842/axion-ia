@@ -42,8 +42,8 @@ export const YZEURE_COPY: VilleCopy = {
       en: "Implémentation IA à Yzeure : agents conversationnels B2B, traçabilité élevage charolais, classification photos animaux, automatisation workflow. Bourbonnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Yzeure : sessions dans votre bureau, exploitation, commerce ou en visio. Tertiaires, éleveurs/agriculteurs, industriels, artisans, gérants TPE/PME yzeuriens.",
-      en: "Coaching 1-to-1 à Yzeure : sessions dans votre bureau, exploitation, commerce ou en visio. Tertiaires, éleveurs/agriculteurs, industriels, artisans, gérants TPE/PME yzeuriens.",
+      fr: "Coaching 1-to-1 à Yzeure : sessions dans votre bureau, exploitation, commerce ou en visio. Tertiaires, éleveurs/agriculteurs, industriels, artisans, gérants PME/TPE yzeuriens.",
+      en: "Coaching 1-to-1 à Yzeure : sessions dans votre bureau, exploitation, commerce ou en visio. Tertiaires, éleveurs/agriculteurs, industriels, artisans, gérants PME/TPE yzeuriens.",
     },
   },
   faqGeolocalisee: [

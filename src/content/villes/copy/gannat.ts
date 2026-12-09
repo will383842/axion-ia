@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const GANNAT_COPY: VilleCopy = {
   pitchFr:
-    "Gannat (03), commune de 5 610 habitants (2023) sur 36,85 km² en Limagne bourbonnaise, sud de l'Allier. Siège de la Communauté de communes Saint-Pourçain Sioule Limagne (fusion 2017). À 21 km de Vichy, 51 km au nord de Clermont-Ferrand, 57 km au sud de Moulins, sur l'axe A71/A719. Tissu local : 318 entreprises principalement en commerce et services, trois zones commerciales le long de l'A719, agriculture dominante (75,6 % du sol en 2018, grandes cultures Limagne et élevage). Patrimoine : église Sainte-Croix, château médiéval, fossiles de rhinocéros oligo-miocènes. Festival international « Les Cultures du Monde » chaque juillet. Axion-IA y intervient pour TPE et PME gannatoises, en priorité commerçants, artisans BTP et exploitants agricoles.",
+    "Gannat (03), commune de 5 610 habitants (2023) sur 36,85 km² en Limagne bourbonnaise, sud de l'Allier. Siège de la Communauté de communes Saint-Pourçain Sioule Limagne (fusion 2017). À 21 km de Vichy, 51 km au nord de Clermont-Ferrand, 57 km au sud de Moulins, sur l'axe A71/A719. Tissu local : 318 entreprises principalement en commerce et services, trois zones commerciales le long de l'A719, agriculture dominante (75,6 % du sol en 2018, grandes cultures Limagne et élevage). Patrimoine : église Sainte-Croix, château médiéval, fossiles de rhinocéros oligo-miocènes. Festival international « Les Cultures du Monde » chaque juillet. Axion-IA y intervient pour PME et TPE gannatoises, en priorité commerçants, artisans BTP et exploitants agricoles.",
   pitchEn:
-    "Gannat (03), commune de 5 610 habitants (2023) sur 36,85 km² en Limagne bourbonnaise, sud de l'Allier. Siège de la Communauté de communes Saint-Pourçain Sioule Limagne (fusion 2017). À 21 km de Vichy, 51 km au nord de Clermont-Ferrand, 57 km au sud de Moulins, sur l'axe A71/A719. Tissu local : 318 entreprises principalement en commerce et services, trois zones commerciales le long de l'A719, agriculture dominante (75,6 % du sol en 2018, grandes cultures Limagne et élevage). Patrimoine : église Sainte-Croix, château médiéval, fossiles de rhinocéros oligo-miocènes. Festival international « Les Cultures du Monde » chaque juillet. Axion-IA y intervient pour TPE et PME gannatoises, en priorité commerçants, artisans BTP et exploitants agricoles.",
+    "Gannat (03), commune de 5 610 habitants (2023) sur 36,85 km² en Limagne bourbonnaise, sud de l'Allier. Siège de la Communauté de communes Saint-Pourçain Sioule Limagne (fusion 2017). À 21 km de Vichy, 51 km au nord de Clermont-Ferrand, 57 km au sud de Moulins, sur l'axe A71/A719. Tissu local : 318 entreprises principalement en commerce et services, trois zones commerciales le long de l'A719, agriculture dominante (75,6 % du sol en 2018, grandes cultures Limagne et élevage). Patrimoine : église Sainte-Croix, château médiéval, fossiles de rhinocéros oligo-miocènes. Festival international « Les Cultures du Monde » chaque juillet. Axion-IA y intervient pour PME et TPE gannatoises, en priorité commerçants, artisans BTP et exploitants agricoles.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gannat (03), siège de la CC Saint-Pourçain Sioule Limagne. Nous intervenons partout en France, sur place ou à distance. Nous accompagnons en priorité les TPE gannatoises (commerces de proximité, artisans BTP, services aux entreprises des trois ZAC A719, professions libérales) puis les PME (exploitations agricoles grandes cultures et élevage Limagne, industries locales). Code custom, pas no-code, tarifs publics.",
   directAnswerEn:
@@ -35,16 +35,16 @@ export const GANNAT_COPY: VilleCopy = {
       en: "Audit IA à Gannat : diagnostic priorisé TPE (commerces de proximité, artisans BTP, professions libérales) puis PME (exploitations agricoles grandes cultures Limagne, élevages, services tertiaires des trois ZAC A719). Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Gannat : formats adaptés à votre TPE/PME — exploitation agricole, atelier artisan, bureau ZAC A719, commerce de centre-bourg. Équipes formées et autonomes après une journée.",
-      en: "Interventions IA sur site à Gannat : formats adaptés à votre TPE/PME — exploitation agricole, atelier artisan, bureau ZAC A719, commerce de centre-bourg. Équipes formées et autonomes après une journée.",
+      fr: "Interventions IA sur site à Gannat : formats adaptés à votre PME/TPE — exploitation agricole, atelier artisan, bureau ZAC A719, commerce de centre-bourg. Équipes formées et autonomes après une journée.",
+      en: "Interventions IA sur site à Gannat : formats adaptés à votre PME/TPE — exploitation agricole, atelier artisan, bureau ZAC A719, commerce de centre-bourg. Équipes formées et autonomes après une journée.",
     },
     implementation: {
       fr: "Implémentation IA à Gannat : code custom pour prédiction récoltes Limagne, traçabilité élevage bovin, classification photos cultures, automatisation workflow commerces ZAC, devis artisans BTP. Pas no-code, propriété du code livré.",
       en: "Implémentation IA à Gannat : code custom pour prédiction récoltes Limagne, traçabilité élevage bovin, classification photos cultures, automatisation workflow commerces ZAC, devis artisans BTP. Pas no-code, propriété du code livré.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Gannat : sessions sur exploitation, atelier, bureau ZAC A719 ou visio. Agriculteurs Limagne, éleveurs, artisans, commerçants, professions libérales, gérants TPE/PME gannatois. Format souple compatible cycles agricoles.",
-      en: "Coaching 1-to-1 à Gannat : sessions sur exploitation, atelier, bureau ZAC A719 ou visio. Agriculteurs Limagne, éleveurs, artisans, commerçants, professions libérales, gérants TPE/PME gannatois. Format souple compatible cycles agricoles.",
+      fr: "Coaching 1-to-1 à Gannat : sessions sur exploitation, atelier, bureau ZAC A719 ou visio. Agriculteurs Limagne, éleveurs, artisans, commerçants, professions libérales, gérants PME/TPE gannatois. Format souple compatible cycles agricoles.",
+      en: "Coaching 1-to-1 à Gannat : sessions sur exploitation, atelier, bureau ZAC A719 ou visio. Agriculteurs Limagne, éleveurs, artisans, commerçants, professions libérales, gérants PME/TPE gannatois. Format souple compatible cycles agricoles.",
     },
   },
   faqGeolocalisee: [
@@ -58,7 +58,7 @@ export const GANNAT_COPY: VilleCopy = {
     },
     {
       q: "Quels délais d'intervention sur Gannat ?",
-      a: "Audit sur place : créneau sous 5 à 10 jours ouvrés. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage sous 3-4 semaines selon périmètre.",
+      a: "Audit sur place : créneau sous 5 à 10 jours ouvrés. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage dans un délai précisé au devis selon périmètre.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles Limagne et les éleveurs ?",

@@ -14,9 +14,9 @@ export const MERVILLE_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Merville (59). Nous accompagnons tous types d'activités : TPE exploitations agricoles maraîchage/élevage plaine de la Lys, PME agroalimentaire et services, commerçants, artisans BTP et services aux entreprises de la Flandre française entre Béthune et Hazebrouck.",
   seoHook: "agriculture & agroalimentaire transformation",
   ecosystemFr:
-    "Merville est positionnée en Flandre française sur les bords de la Lys, entre Béthune (15 min sud) et Hazebrouck (15 min nord). Pôle agricole de la plaine de la Lys structuré autour du maraîchage, élevage et grandes cultures, avec aérodrome Merville-Calonne. Tissu TPE/PME exploitations agricoles, agroalimentaire, commerces de proximité, artisans BTP, services. Accès A25 vers Lille (35 min), proche Belgique frontalière.",
+    "Merville est positionnée en Flandre française sur les bords de la Lys, entre Béthune (15 min sud) et Hazebrouck (15 min nord). Pôle agricole de la plaine de la Lys structuré autour du maraîchage, élevage et grandes cultures, avec aérodrome Merville-Calonne. Tissu PME/TPE exploitations agricoles, agroalimentaire, commerces de proximité, artisans BTP, services. Accès A25 vers Lille (35 min), proche Belgique frontalière.",
   ecosystemEn:
-    "Merville est positionnée en Flandre française sur les bords de la Lys, entre Béthune (15 min sud) et Hazebrouck (15 min nord). Pôle agricole de la plaine de la Lys structuré autour du maraîchage, élevage et grandes cultures, avec aérodrome Merville-Calonne. Tissu TPE/PME exploitations agricoles, agroalimentaire, commerces de proximité, artisans BTP, services. Accès A25 vers Lille (35 min), proche Belgique frontalière.",
+    "Merville est positionnée en Flandre française sur les bords de la Lys, entre Béthune (15 min sud) et Hazebrouck (15 min nord). Pôle agricole de la plaine de la Lys structuré autour du maraîchage, élevage et grandes cultures, avec aérodrome Merville-Calonne. Tissu PME/TPE exploitations agricoles, agroalimentaire, commerces de proximité, artisans BTP, services. Accès A25 vers Lille (35 min), proche Belgique frontalière.",
   distancesFr:
     "Béthune à 15 min, Hazebrouck à 15 min, Armentières à 20 min, Lille à 35 min A25, Dunkerque à 50 min, aéroport Lille-Lesquin à 45 min, frontière belge à 30 min. Axe A25 vers Lille / Dunkerque.",
   distancesEn:
@@ -42,8 +42,8 @@ export const MERVILLE_COPY: VilleCopy = {
       en: "Implémentation IA à Merville : agriculture de précision, prédiction rendements maraîchers, classification qualité produits agroalimentaire, automatisation devis BTP, agents IA service client.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Merville : sessions dans votre exploitation, unité agroalimentaire, commerce, atelier ou en visio. Exploitants agricoles, gérants PME agro, commerçants, artisans, dirigeants TPE/PME flamands.",
-      en: "Coaching 1-to-1 à Merville : sessions dans votre exploitation, unité agroalimentaire, commerce, atelier ou en visio. Exploitants agricoles, gérants PME agro, commerçants, artisans, dirigeants TPE/PME flamands.",
+      fr: "Coaching 1-to-1 à Merville : sessions dans votre exploitation, unité agroalimentaire, commerce, atelier ou en visio. Exploitants agricoles, gérants PME agro, commerçants, artisans, dirigeants PME/TPE flamands.",
+      en: "Coaching 1-to-1 à Merville : sessions dans votre exploitation, unité agroalimentaire, commerce, atelier ou en visio. Exploitants agricoles, gérants PME agro, commerçants, artisans, dirigeants PME/TPE flamands.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const MORNANT_COPY: VilleCopy = {
       en: "Implémentation IA à Mornant : prédiction vendanges coteaux Lyonnais, classification photos cépages, traçabilité AOC, agents conversationnels oenotourisme. SO lyonnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mornant : sessions dans votre domaine viticole, exploitation, bureau ou en visio. Viticulteurs, agriculteurs, dirigeants tertiaires, artisans, gérants TPE/PME mornantais.",
-      en: "Coaching 1-to-1 à Mornant : sessions dans votre domaine viticole, exploitation, bureau ou en visio. Viticulteurs, agriculteurs, dirigeants tertiaires, artisans, gérants TPE/PME mornantais.",
+      fr: "Coaching 1-to-1 à Mornant : sessions dans votre domaine viticole, exploitation, bureau ou en visio. Viticulteurs, agriculteurs, dirigeants tertiaires, artisans, gérants PME/TPE mornantais.",
+      en: "Coaching 1-to-1 à Mornant : sessions dans votre domaine viticole, exploitation, bureau ou en visio. Viticulteurs, agriculteurs, dirigeants tertiaires, artisans, gérants PME/TPE mornantais.",
     },
   },
   faqGeolocalisee: [

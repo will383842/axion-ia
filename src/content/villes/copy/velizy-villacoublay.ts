@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const VELIZY_VILLACOUBLAY_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Vélizy-Villacoublay, dans les Yvelines — sous-traitants de l'aéronautique et de la défense gravitant autour de Dassault Aviation et Thales, services aux entreprises et commerce. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Vélizy-Villacoublay, dans les Yvelines — sous-traitants de l'aéronautique et de la défense gravitant autour de Dassault Aviation et Thales, services aux entreprises et commerce. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Vélizy-Villacoublay, dans les Yvelines — sous-traitants de l'aéronautique et de la défense gravitant autour de Dassault Aviation et Thales, services aux entreprises et commerce. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Vélizy-Villacoublay, dans les Yvelines — sous-traitants de l'aéronautique et de la défense gravitant autour de Dassault Aviation et Thales, services aux entreprises et commerce. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vélizy-Villacoublay, pôle aéronautique et défense des Yvelines qui abrite le siège de Dassault Aviation et de grands acteurs comme Thales. Au sein du technopôle Inovel Parc et autour du centre commercial Vélizy 2, nous nous déplaçons sur site auprès des sous-traitants, bureaux d'études et prestataires de services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vélizy-Villacoublay, pôle aéronautique et défense des Yvelines qui abrite le siège de Dassault Aviation et de grands acteurs comme Thales. Au sein du technopôle Inovel Parc et autour du centre commercial Vélizy 2, nous nous déplaçons sur site auprès des sous-traitants, bureaux d'études et prestataires de services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, les ETI ne sont qu'un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vélizy-Villacoublay, pôle aéronautique et défense des Yvelines qui abrite le siège de Dassault Aviation et de grands acteurs comme Thales. Au sein du technopôle Inovel Parc et autour du centre commercial Vélizy 2, nous nous déplaçons sur site auprès des sous-traitants, bureaux d'études et prestataires de services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vélizy-Villacoublay, pôle aéronautique et défense des Yvelines qui abrite le siège de Dassault Aviation et de grands acteurs comme Thales. Au sein du technopôle Inovel Parc et autour du centre commercial Vélizy 2, nous nous déplaçons sur site auprès des sous-traitants, bureaux d'études et prestataires de services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, les ETI ne sont qu'un complément marginal de notre activité.",
   seoHook: "aéronautique, défense & tech",
   ecosystemFr:
-    "Vélizy-Villacoublay est l'un des pôles aéronautiques et de défense majeurs d'Île-de-France : siège de Dassault Aviation, forte présence de Thales et d'un dense réseau de sous-traitants et de bureaux d'études techniques au sein du technopôle Inovel Parc. Le centre commercial Vélizy 2 et un tissu de services aux entreprises complètent cette économie très qualifiée. Pour les TPE et PME qui gravitent autour de ces donneurs d'ordre, l'IA opérationnelle fiabilise les devis, la documentation technique et le suivi de projet sans surdimensionner les outils.",
+    "Vélizy-Villacoublay est l'un des pôles aéronautiques et de défense majeurs d'Île-de-France : siège de Dassault Aviation, forte présence de Thales et d'un dense réseau de sous-traitants et de bureaux d'études techniques au sein du technopôle Inovel Parc. Le centre commercial Vélizy 2 et un tissu de services aux entreprises complètent cette économie très qualifiée. Pour les PME et TPE qui gravitent autour de ces donneurs d'ordre, l'IA opérationnelle fiabilise les devis, la documentation technique et le suivi de projet sans surdimensionner les outils.",
   ecosystemEn:
-    "Vélizy-Villacoublay est l'un des pôles aéronautiques et de défense majeurs d'Île-de-France : siège de Dassault Aviation, forte présence de Thales et d'un dense réseau de sous-traitants et de bureaux d'études techniques au sein du technopôle Inovel Parc. Le centre commercial Vélizy 2 et un tissu de services aux entreprises complètent cette économie très qualifiée. Pour les TPE et PME qui gravitent autour de ces donneurs d'ordre, l'IA opérationnelle fiabilise les devis, la documentation technique et le suivi de projet sans surdimensionner les outils.",
+    "Vélizy-Villacoublay est l'un des pôles aéronautiques et de défense majeurs d'Île-de-France : siège de Dassault Aviation, forte présence de Thales et d'un dense réseau de sous-traitants et de bureaux d'études techniques au sein du technopôle Inovel Parc. Le centre commercial Vélizy 2 et un tissu de services aux entreprises complètent cette économie très qualifiée. Pour les PME et TPE qui gravitent autour de ces donneurs d'ordre, l'IA opérationnelle fiabilise les devis, la documentation technique et le suivi de projet sans surdimensionner les outils.",
   distancesFr:
     "Vélizy-Villacoublay est reliée au cœur de Paris par le tramway T6 et le réseau express régional via Massy, plaçant Paris-Montparnasse à une trentaine de minutes. L'aéroport de Paris-Orly se trouve à une vingtaine de kilomètres et les autoroutes A86 et A12 desservent l'agglomération. Nos experts se déplacent sur site dans tout le sud des Yvelines et l'ouest francilien.",
   distancesEn:
@@ -34,16 +34,16 @@ export const VELIZY_VILLACOUBLAY_COPY: VilleCopy = {
       en: "Auditer à Vélizy-Villacoublay les processus d'un sous-traitant aéronautique ou d'un bureau d'études — cartographie des tâches automatisables et feuille de route IA priorisée par retour réel.",
     },
     interventions: {
-      fr: "Intervenir sur site à Vélizy-Villacoublay pour automatiser devis, documentation technique et suivi de projet des TPE/PME, sans bouleverser les équipes.",
-      en: "Intervenir sur site à Vélizy-Villacoublay pour automatiser devis, documentation technique et suivi de projet des TPE/PME, sans bouleverser les équipes.",
+      fr: "Intervenir sur site à Vélizy-Villacoublay pour automatiser devis, documentation technique et suivi de projet des PME/TPE, sans bouleverser les équipes.",
+      en: "Intervenir sur site à Vélizy-Villacoublay pour automatiser devis, documentation technique et suivi de projet des PME/TPE, sans bouleverser les équipes.",
     },
     implementation: {
       fr: "Implémenter à Vélizy-Villacoublay des outils IA durables, intégrés aux logiciels métier et de gestion documentaire existants et documentés pour rester maîtrisés en interne.",
       en: "Implémenter à Vélizy-Villacoublay des outils IA durables, intégrés aux logiciels métier et de gestion documentaire existants et documentés pour rester maîtrisés en interne.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE/PME de Vélizy-Villacoublay pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
-      en: "Accompagner en un-à-un les dirigeants de TPE/PME de Vélizy-Villacoublay pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
+      fr: "Accompagner en un-à-un les dirigeants de PME/TPE de Vélizy-Villacoublay pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
+      en: "Accompagner en un-à-un les dirigeants de PME/TPE de Vélizy-Villacoublay pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
     },
     sitesWeb: {
       fr: "Concevoir à Vélizy-Villacoublay un site ou une plateforme web augmentée par l'IA pour une PME technique ou de services — catalogue, demandes de devis et espace client enrichis intelligemment.",
@@ -53,18 +53,18 @@ export const VELIZY_VILLACOUBLAY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Vélizy-Villacoublay des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, espace client, boutique e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique de documentation technique, agents et automatisations. Pensé pour le deuxième pôle tertiaire de France après La Défense — le technopôle Inovel Parc et ses quelque 50 000 emplois — où gravitent le siège de Dassault Aviation, Thales, Safran Landing Systems et l'éditeur Dassault Systèmes, aux côtés des sièges de Bouygues Telecom et d'Eiffage, sans oublier le commerce du centre Vélizy 2 et la base aérienne 107. Que vous soyez un sous-traitant aéronautique, un bureau d'études ou un commerce, on adapte l'outil à votre taille. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vélizy, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Vélizy-Villacoublay des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, espace client, boutique e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique de documentation technique, agents et automatisations. Pensé pour le deuxième pôle tertiaire de France après La Défense — le technopôle Inovel Parc et ses quelque 50 000 emplois — où gravitent le siège de Dassault Aviation, Thales, Safran Landing Systems et l'éditeur Dassault Systèmes, aux côtés des sièges de Bouygues Telecom et d'Eiffage, sans oublier le commerce du centre Vélizy 2 et la base aérienne 107. Que vous soyez un sous-traitant aéronautique, un bureau d'études ou un commerce, on adapte l'outil à votre taille. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Vélizy, itérations à distance.",
         whyHere: [
           "Donneurs d'ordre exigeants : autour de Dassault Aviation, de Thales et de Safran Landing Systems gravite un réseau dense de sous-traitants et de bureaux d'études techniques. Terrain idéal pour des portails de demande de devis, des espaces fournisseurs et des parcours documentaires augmentés à l'IA, qui qualifient les pièces, normes et délais et fluidifient les réponses aux appels d'offres aéronautiques.",
           "Documentation technique volumineuse : entre les éditeurs comme Dassault Systèmes et les bureaux d'études d'Inovel Parc, la matière documentaire est partout. Nos moteurs de recherche sémantique et chatbots RAG s'ancrent sur vos référentiels — cahiers des charges, normes EN/AS, fiches procédés, manuels de maintenance — pour répondre vite et juste, en français comme à l'export.",
-          "Deuxième pôle tertiaire de France : Inovel Parc concentre près de 1 000 structures et 50 000 emplois, des TPE et PME de services jusqu'aux sièges de Bouygues Telecom et d'Eiffage. On greffe l'IA sur l'existant (widget, API, plugin WordPress ou PrestaShop) sans refonte coûteuse, ou on construit une plateforme métier sur mesure branchée sur votre SI.",
+          "Deuxième pôle tertiaire de France : Inovel Parc concentre près de 1 000 structures et 50 000 emplois, des PME et TPE de services jusqu'aux sièges de Bouygues Telecom et d'Eiffage. On greffe l'IA sur l'existant (widget, API, plugin WordPress ou PrestaShop) sans refonte coûteuse, ou on construit une plateforme métier sur mesure branchée sur votre SI.",
           "Confidentialité critique en aéronautique, défense et medtech : aux côtés de la base aérienne 107 et d'acteurs comme Carmat, les données projet sont sensibles. Toute la chaîne IA est hébergeable en Europe, conforme RGPD et AI Act — vos données projet, fournisseurs, brevets et clients restent strictement maîtrisées, sans transit hors UE sans DPA.",
         ],
         methodology: [
           {
             step: "Cadrage à Vélizy",
             detail:
-              "Atelier sur site à Inovel Parc, aux abords de Vélizy 2 ou dans vos bureaux d'études du sud des Yvelines : objectifs commerciaux, parcours utilisateurs, audit de la stack existante, des contenus et des flux documentaires. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site à Inovel Parc, aux abords de Vélizy 2 ou dans vos bureaux d'études du sud des Yvelines : objectifs commerciaux, parcours utilisateurs, audit de la stack existante, des contenus et des flux documentaires. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const VELIZY_VILLACOUBLAY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. On forme vos équipes du sud des Yvelines à piloter l'outil en autonomie, avec une documentation claire et sans verrou ni abonnement imposé par un éditeur.",
+              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. On forme vos équipes du sud des Yvelines à piloter l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -124,7 +124,7 @@ export const VELIZY_VILLACOUBLAY_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Vélizy, on remet un devis ferme en forfait fixe, pas une régie ouverte. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple comme une vitrine ou un formulaire de devis intelligent. Pas de dérive horaire cachée, pas de surprise en fin de chantier.",
+            a: "Oui. Après le cadrage sur site à Vélizy, on remet un devis ferme en forfait fixe, pas une régie ouverte. Le délai dépend de la complexité comme une vitrine ou un formulaire de devis intelligent. Pas de dérive horaire cachée, pas de surprise en fin de chantier.",
           },
           {
             q: "Pouvez-vous indexer notre documentation technique pour la recherche ?",
@@ -136,21 +136,21 @@ export const VELIZY_VILLACOUBLAY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie ouverte. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine campagne d'appels d'offres. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. L'ensemble est documenté et transférable à tout prestataire des Yvelines ou de l'ouest francilien, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de régie ouverte. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine campagne d'appels d'offres. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Vélizy-Villacoublay des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, espace client, boutique e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique de documentation technique, agents et automatisations. Pensé pour le deuxième pôle tertiaire de France après La Défense — le technopôle Inovel Parc et ses quelque 50 000 emplois — où gravitent le siège de Dassault Aviation, Thales, Safran Landing Systems et l'éditeur Dassault Systèmes, aux côtés des sièges de Bouygues Telecom et d'Eiffage, sans oublier le commerce du centre Vélizy 2 et la base aérienne 107. Que vous soyez un sous-traitant aéronautique, un bureau d'études ou un commerce, on adapte l'outil à votre taille. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vélizy, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Vélizy-Villacoublay des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, espace client, boutique e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique de documentation technique, agents et automatisations. Pensé pour le deuxième pôle tertiaire de France après La Défense — le technopôle Inovel Parc et ses quelque 50 000 emplois — où gravitent le siège de Dassault Aviation, Thales, Safran Landing Systems et l'éditeur Dassault Systèmes, aux côtés des sièges de Bouygues Telecom et d'Eiffage, sans oublier le commerce du centre Vélizy 2 et la base aérienne 107. Que vous soyez un sous-traitant aéronautique, un bureau d'études ou un commerce, on adapte l'outil à votre taille. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Vélizy, itérations à distance.",
         whyHere: [
           "Donneurs d'ordre exigeants : autour de Dassault Aviation, de Thales et de Safran Landing Systems gravite un réseau dense de sous-traitants et de bureaux d'études techniques. Terrain idéal pour des portails de demande de devis, des espaces fournisseurs et des parcours documentaires augmentés à l'IA, qui qualifient les pièces, normes et délais et fluidifient les réponses aux appels d'offres aéronautiques.",
           "Documentation technique volumineuse : entre les éditeurs comme Dassault Systèmes et les bureaux d'études d'Inovel Parc, la matière documentaire est partout. Nos moteurs de recherche sémantique et chatbots RAG s'ancrent sur vos référentiels — cahiers des charges, normes EN/AS, fiches procédés, manuels de maintenance — pour répondre vite et juste, en français comme à l'export.",
-          "Deuxième pôle tertiaire de France : Inovel Parc concentre près de 1 000 structures et 50 000 emplois, des TPE et PME de services jusqu'aux sièges de Bouygues Telecom et d'Eiffage. On greffe l'IA sur l'existant (widget, API, plugin WordPress ou PrestaShop) sans refonte coûteuse, ou on construit une plateforme métier sur mesure branchée sur votre SI.",
+          "Deuxième pôle tertiaire de France : Inovel Parc concentre près de 1 000 structures et 50 000 emplois, des PME et TPE de services jusqu'aux sièges de Bouygues Telecom et d'Eiffage. On greffe l'IA sur l'existant (widget, API, plugin WordPress ou PrestaShop) sans refonte coûteuse, ou on construit une plateforme métier sur mesure branchée sur votre SI.",
           "Confidentialité critique en aéronautique, défense et medtech : aux côtés de la base aérienne 107 et d'acteurs comme Carmat, les données projet sont sensibles. Toute la chaîne IA est hébergeable en Europe, conforme RGPD et AI Act — vos données projet, fournisseurs, brevets et clients restent strictement maîtrisées, sans transit hors UE sans DPA.",
         ],
         methodology: [
           {
             step: "Cadrage à Vélizy",
             detail:
-              "Atelier sur site à Inovel Parc, aux abords de Vélizy 2 ou dans vos bureaux d'études du sud des Yvelines : objectifs commerciaux, parcours utilisateurs, audit de la stack existante, des contenus et des flux documentaires. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site à Inovel Parc, aux abords de Vélizy 2 ou dans vos bureaux d'études du sud des Yvelines : objectifs commerciaux, parcours utilisateurs, audit de la stack existante, des contenus et des flux documentaires. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const VELIZY_VILLACOUBLAY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. On forme vos équipes du sud des Yvelines à piloter l'outil en autonomie, avec une documentation claire et sans verrou ni abonnement imposé par un éditeur.",
+              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. On forme vos équipes du sud des Yvelines à piloter l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -210,7 +210,7 @@ export const VELIZY_VILLACOUBLAY_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Vélizy, on remet un devis ferme en forfait fixe, pas une régie ouverte. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple comme une vitrine ou un formulaire de devis intelligent. Pas de dérive horaire cachée, pas de surprise en fin de chantier.",
+            a: "Oui. Après le cadrage sur site à Vélizy, on remet un devis ferme en forfait fixe, pas une régie ouverte. Le délai dépend de la complexité comme une vitrine ou un formulaire de devis intelligent. Pas de dérive horaire cachée, pas de surprise en fin de chantier.",
           },
           {
             q: "Pouvez-vous indexer notre documentation technique pour la recherche ?",
@@ -222,7 +222,7 @@ export const VELIZY_VILLACOUBLAY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie ouverte. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine campagne d'appels d'offres. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. L'ensemble est documenté et transférable à tout prestataire des Yvelines ou de l'ouest francilien, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de régie ouverte. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine campagne d'appels d'offres. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
     },
   },

@@ -7,9 +7,9 @@ import type { VilleCopy } from "./types";
 
 export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Savigny-le-Temple (77176, Seine-et-Marne, 31 148 habitants en 2023), cinquième ville la plus peuplée du département et l'une des plus jeunes de France (36,2 % de moins de 20 ans). Issue du développement de la ville nouvelle de Sénart à partir des années 1970, la commune accueille des zones industrielles, logistiques et tertiaires structurées autour de la gare RER D Savigny-le-Temple-Nandy. Le tissu local est dominé à près de 79 % par les services (commerce, hôtellerie, services aux entreprises).",
+    "Axion-IA accompagne les PME et TPE de Savigny-le-Temple (77176, Seine-et-Marne, 31 148 habitants en 2023), cinquième ville la plus peuplée du département et l'une des plus jeunes de France (36,2 % de moins de 20 ans). Issue du développement de la ville nouvelle de Sénart à partir des années 1970, la commune accueille des zones industrielles, logistiques et tertiaires structurées autour de la gare RER D Savigny-le-Temple-Nandy. Le tissu local est dominé à près de 79 % par les services (commerce, hôtellerie, services aux entreprises).",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Savigny-le-Temple (77176, Seine-et-Marne, 31 148 habitants en 2023), cinquième ville la plus peuplée du département et l'une des plus jeunes de France (36,2 % de moins de 20 ans). Issue du développement de la ville nouvelle de Sénart à partir des années 1970, la commune accueille des zones industrielles, logistiques et tertiaires structurées autour de la gare RER D Savigny-le-Temple-Nandy. Le tissu local est dominé à près de 79 % par les services (commerce, hôtellerie, services aux entreprises).",
+    "Axion-IA accompagne les PME et TPE de Savigny-le-Temple (77176, Seine-et-Marne, 31 148 habitants en 2023), cinquième ville la plus peuplée du département et l'une des plus jeunes de France (36,2 % de moins de 20 ans). Issue du développement de la ville nouvelle de Sénart à partir des années 1970, la commune accueille des zones industrielles, logistiques et tertiaires structurées autour de la gare RER D Savigny-le-Temple-Nandy. Le tissu local est dominé à près de 79 % par les services (commerce, hôtellerie, services aux entreprises).",
   directAnswerFr:
     "Axion-IA se déplace à Savigny-le-Temple pour accompagner les TPE, PME et plus ponctuellement ETI dans le cadrage, le prototypage et l'industrialisation de cas d'usage IA. Nous intervenons partout en France, sur place ou à distance. Audit sur place dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:intervention-dirigeants|flat}}. Cibles prioritaires : entrepôts logistiques de Sénart, commerces de détail, restauration, services aux entreprises et artisans BTP. Livrables en code custom, conformes RGPD.",
   directAnswerEn:
@@ -32,20 +32,20 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place à Savigny-le-Temple pour les TPE/PME logistiques et tertiaires de la ville nouvelle de Sénart, dès {{price:audit-flash|flat}}.",
-      en: "Audit sur place à Savigny-le-Temple pour les TPE/PME logistiques et tertiaires de la ville nouvelle de Sénart, dès {{price:audit-flash|flat}}.",
+      fr: "Audit sur place à Savigny-le-Temple pour les PME/TPE logistiques et tertiaires de la ville nouvelle de Sénart, dès {{price:audit-flash|flat}}.",
+      en: "Audit sur place à Savigny-le-Temple pour les PME/TPE logistiques et tertiaires de la ville nouvelle de Sénart, dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Formation collective à Savigny-le-Temple pour automatiser planning, devis, facturation et relances des TPE/PME locales, dès {{price:intervention-4h|flat}}.",
-      en: "Formation collective à Savigny-le-Temple pour automatiser planning, devis, facturation et relances des TPE/PME locales, dès {{price:intervention-4h|flat}}.",
+      fr: "Formation collective à Savigny-le-Temple pour automatiser planning, devis, facturation et relances des PME/TPE locales, dès {{price:intervention-4h|flat}}.",
+      en: "Formation collective à Savigny-le-Temple pour automatiser planning, devis, facturation et relances des PME/TPE locales, dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation à Savigny-le-Temple d'agents IA en code custom reliés à vos outils logistiques, e-commerce ou CRM, dès {{price:impl-poc|entry}}.",
       en: "Implémentation à Savigny-le-Temple d'agents IA en code custom reliés à vos outils logistiques, e-commerce ou CRM, dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Sessions 1-to-1 à Savigny-le-Temple pour dirigeants de TPE/PME : feuille de route IA priorisée et plan RGPD, dès {{price:intervention-dirigeants|flat}}.",
-      en: "Sessions 1-to-1 à Savigny-le-Temple pour dirigeants de TPE/PME : feuille de route IA priorisée et plan RGPD, dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Sessions 1-to-1 à Savigny-le-Temple pour dirigeants de PME/TPE : feuille de route IA priorisée et plan RGPD, dès {{price:intervention-dirigeants|flat}}.",
+      en: "Sessions 1-to-1 à Savigny-le-Temple pour dirigeants de PME/TPE : feuille de route IA priorisée et plan RGPD, dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -130,11 +130,11 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
           },
           {
             q: "Quels sont vos délais pour un devis à Savigny-le-Temple ?",
-            a: "Un devis est remis à partir de 24-48 h selon la complexité du projet. Nous nous déplaçons sur site à Savigny-le-Temple pour le cadrage. Nous intervenons partout en France, sur place ou à distance.",
+            a: "Un devis est remis selon la complexité du projet. Nous nous déplaçons sur site à Savigny-le-Temple pour le cadrage. Nous intervenons partout en France, sur place ou à distance.",
           },
         ],
         guarantees:
-          "Code custom intégralement transférable : vous conservez le code source, les accès et la documentation, sans lock-in éditeur ni dépendance Axion-IA. Hébergement en UE par défaut et conformité RGPD, avec souveraineté renforcée pour les données logistiques, agroalimentaires et cosmétique-pharma de Sénart. Performances web tenues (vitesse, Web Vitals, accessibilité mobile) et recette d'acceptation sur site à Savigny-le-Temple. Devis à partir de 24-48 h selon la complexité, sans engagement.",
+          "Code custom intégralement transférable : vous conservez le code source, les accès et la documentation, sans lock-in éditeur ni dépendance Axion-IA. Hébergement en UE par défaut et conformité RGPD, avec souveraineté renforcée pour les données logistiques, agroalimentaires et cosmétique-pharma de Sénart. Performances web tenues (vitesse, Web Vitals, accessibilité mobile) et recette d'acceptation sur site à Savigny-le-Temple. Devis selon la complexité, sans engagement.",
       },
       en: {
         hero: "Axion-IA builds AI-augmented websites and SaaS platforms for businesses in Savigny-le-Temple, one of the largest activity hubs of the Sénart new town (Grand Paris Sud). Our ground: the warehouses of the P.A. du Bois des Saints-Pères (ID Logistics France), agri-food manufacturers (the Maîtres Laitiers du Cotentin milk-processing site, Domalait Production), Fareva's cosmetics-pharma sites at 1 rue des Sources, and the retailers of the P.A. de Savigny-le-Temple (~224 companies: Decathlon, Lidl, La Poste, GRDF). We build client portals, line-of-business platforms and AI-native applications in custom code, EU-hosted and GDPR-compliant — no no-code, no vendor lock-in.",
@@ -216,11 +216,11 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
           },
           {
             q: "What are your lead times for a quote in Savigny-le-Temple?",
-            a: "A quote is delivered from 24-48 hours depending on project complexity. We travel on site in Savigny-le-Temple for framing. We work anywhere in France, on site or remotely.",
+            a: "A quote is delivered based on project complexity. We travel on site in Savigny-le-Temple for framing. We work anywhere in France, on site or remotely.",
           },
         ],
         guarantees:
-          "Fully transferable custom code: you keep the source code, the access and the documentation, with no vendor lock-in or Axion-IA dependency. EU hosting by default and GDPR compliance, with reinforced sovereignty for Sénart logistics, agri-food and cosmetics-pharma data. Web performance held (speed, Web Vitals, mobile accessibility) and on-site acceptance in Savigny-le-Temple. Quote from 24-48 hours depending on complexity, no commitment.",
+          "Fully transferable custom code: you keep the source code, the access and the documentation, with no vendor lock-in or Axion-IA dependency. EU hosting by default and GDPR compliance, with reinforced sovereignty for Sénart logistics, agri-food and cosmetics-pharma data. Web performance held (speed, Web Vitals, mobile accessibility) and on-site acceptance in Savigny-le-Temple. Quote based on complexity, no commitment.",
       },
     },
   },

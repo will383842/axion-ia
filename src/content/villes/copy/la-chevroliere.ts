@@ -42,8 +42,8 @@ export const LA_CHEVROLIERE_COPY: VilleCopy = {
       en: "Implémentation IA à La Chevrolière : agents conversationnels B2B, automatisation workflow tertiaire, gestion exploitation maraîchère, extraction données commerciales. Sud Nantes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Chevrolière : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME du sud nantais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à La Chevrolière : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME du sud nantais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à La Chevrolière : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE du sud nantais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à La Chevrolière : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE du sud nantais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const LA_CHEVROLIERE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à La Chevrolière  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du sud nantais.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE du sud nantais.",
     },
     {
       q: "Comment se déroule une mission Axion-IA à La Chevrolière ?",

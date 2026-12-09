@@ -7,18 +7,18 @@ import type { VilleCopy } from "./types";
 
 export const LAVAL_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Laval (49 400 habitants, 53000), préfecture de la Mayenne en Pays de la Loire. À 1h10 de Paris en TGV Atlantique (huit liaisons quotidiennes via la LGV Bretagne-Pays de la Loire) et 65 km de Rennes, Le Mans et Angers, Laval s'appuie sur un bassin de vie de 144 000 personnes. Notre équipe se déplace pour automatiser les processus métiers des entreprises locales — agroalimentaire, plasturgie, automobile — avec du code custom maintenable, pas de plateforme no-code.",
+    "Axion-IA accompagne les PME et TPE de Laval (49 400 habitants, 53000), préfecture de la Mayenne en Pays de la Loire. À 1h10 de Paris en TGV Atlantique (huit liaisons quotidiennes via la LGV Bretagne-Pays de la Loire) et 65 km de Rennes, Le Mans et Angers, Laval s'appuie sur un bassin de vie de 144 000 personnes. Notre équipe se déplace pour automatiser les processus métiers des entreprises locales — agroalimentaire, plasturgie, automobile — avec du code custom maintenable, pas de plateforme no-code.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Laval (49 400 habitants, 53000), préfecture de la Mayenne en Pays de la Loire. À 1h10 de Paris en TGV Atlantique (huit liaisons quotidiennes via la LGV Bretagne-Pays de la Loire) et 65 km de Rennes, Le Mans et Angers, Laval s'appuie sur un bassin de vie de 144 000 personnes. Notre équipe se déplace pour automatiser les processus métiers des entreprises locales — agroalimentaire, plasturgie, automobile — avec du code custom maintenable, pas de plateforme no-code.",
+    "Axion-IA accompagne les PME et TPE de Laval (49 400 habitants, 53000), préfecture de la Mayenne en Pays de la Loire. À 1h10 de Paris en TGV Atlantique (huit liaisons quotidiennes via la LGV Bretagne-Pays de la Loire) et 65 km de Rennes, Le Mans et Angers, Laval s'appuie sur un bassin de vie de 144 000 personnes. Notre équipe se déplace pour automatiser les processus métiers des entreprises locales — agroalimentaire, plasturgie, automobile — avec du code custom maintenable, pas de plateforme no-code.",
   directAnswerFr:
-    "Axion-IA intervient à Laval (Mayenne, 53000) pour les TPE et PME de la préfecture mayennaise — sous-traitants agroalimentaires liés à l'écosystème laitier, ateliers de plasturgie, fournisseurs automobile, commerces et services. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant à {{price:intervention-dirigeants|flat}}, en code custom sans no-code et conformité RGPD documentée.",
+    "Axion-IA intervient à Laval (Mayenne, 53000) pour les PME et TPE de la préfecture mayennaise — sous-traitants agroalimentaires liés à l'écosystème laitier, ateliers de plasturgie, fournisseurs automobile, commerces et services. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant à {{price:intervention-dirigeants|flat}}, en code custom sans no-code et conformité RGPD documentée.",
   directAnswerEn:
-    "Axion-IA intervient à Laval (Mayenne, 53000) pour les TPE et PME de la préfecture mayennaise — sous-traitants agroalimentaires liés à l'écosystème laitier, ateliers de plasturgie, fournisseurs automobile, commerces et services. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant à {{price:intervention-dirigeants|flat}}, en code custom sans no-code et conformité RGPD documentée.",
+    "Axion-IA intervient à Laval (Mayenne, 53000) pour les PME et TPE de la préfecture mayennaise — sous-traitants agroalimentaires liés à l'écosystème laitier, ateliers de plasturgie, fournisseurs automobile, commerces et services. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant à {{price:intervention-dirigeants|flat}}, en code custom sans no-code et conformité RGPD documentée.",
   seoHook: "TPE & PME Laval · agroalimentaire, plasturgie, automobile",
   ecosystemFr:
-    "Laval, préfecture de la Mayenne, dispose d'une aire d'attraction de 144 373 habitants sur 66 communes. Le tissu économique, historiquement textile (lin), s'est restructuré autour de l'agroalimentaire (production laitière), de la plasturgie et de la sous-traitance automobile. La ville accueille aussi des activités de services, des commerces et un écosystème universitaire et numérique structuré autour de la technopole locale, avec une forte densité de TPE et PME.",
+    "Laval, préfecture de la Mayenne, dispose d'une aire d'attraction de 144 373 habitants sur 66 communes. Le tissu économique, historiquement textile (lin), s'est restructuré autour de l'agroalimentaire (production laitière), de la plasturgie et de la sous-traitance automobile. La ville accueille aussi des activités de services, des commerces et un écosystème universitaire et numérique structuré autour de la technopole locale, avec une forte densité de PME et TPE.",
   ecosystemEn:
-    "Laval, préfecture de la Mayenne, dispose d'une aire d'attraction de 144 373 habitants sur 66 communes. Le tissu économique, historiquement textile (lin), s'est restructuré autour de l'agroalimentaire (production laitière), de la plasturgie et de la sous-traitance automobile. La ville accueille aussi des activités de services, des commerces et un écosystème universitaire et numérique structuré autour de la technopole locale, avec une forte densité de TPE et PME.",
+    "Laval, préfecture de la Mayenne, dispose d'une aire d'attraction de 144 373 habitants sur 66 communes. Le tissu économique, historiquement textile (lin), s'est restructuré autour de l'agroalimentaire (production laitière), de la plasturgie et de la sous-traitance automobile. La ville accueille aussi des activités de services, des commerces et un écosystème universitaire et numérique structuré autour de la technopole locale, avec une forte densité de PME et TPE.",
   distancesFr:
     "Laval est à 300 km de Paris (1h10 en TGV Atlantique, 8 liaisons quotidiennes via la LGV Bretagne-Pays de la Loire ; 2h50 par l'A81). Rennes, Le Mans et Angers sont à environ 65 km. L'aéroport de Laval-Entrammes assure des vols privés et tourisme.",
   distancesEn:
@@ -37,22 +37,22 @@ export const LAVAL_COPY: VilleCopy = {
       en: "Auditer à Laval les flux d'un sous-traitant agroalimentaire, d'un atelier plasturgie ou d'une PME tertiaire — Audit sur place 4h dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Intervenir à Laval pour automatiser devis, ordonnancement et reporting d'une TPE/PME industrielle ou de services — Formation 4 h à partir de {{price:intervention-4h|flat}}.",
-      en: "Intervenir à Laval pour automatiser devis, ordonnancement et reporting d'une TPE/PME industrielle ou de services — Formation 4 h à partir de {{price:intervention-4h|flat}}.",
+      fr: "Intervenir à Laval pour automatiser devis, ordonnancement et reporting d'une PME/TPE industrielle ou de services — Formation 4 h à partir de {{price:intervention-4h|flat}}.",
+      en: "Intervenir à Laval pour automatiser devis, ordonnancement et reporting d'une PME/TPE industrielle ou de services — Formation 4 h à partir de {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémenter à Laval des modules IA opérationnels (extraction documents fournisseurs, classification SAV, prévision stock) — déploiement sur site dès {{price:impl-poc|entry}}.",
       en: "Implémenter à Laval des modules IA opérationnels (extraction documents fournisseurs, classification SAV, prévision stock) — déploiement sur site dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un à Laval un dirigeant TPE/PME pour cadrer une feuille de route IA réaliste sans dépendance no-code — à partir de {{price:intervention-dirigeants|flat}}.",
-      en: "Accompagner en un-à-un à Laval un dirigeant TPE/PME pour cadrer une feuille de route IA réaliste sans dépendance no-code — à partir de {{price:intervention-dirigeants|flat}}.",
+      fr: "Accompagner en un-à-un à Laval un dirigeant PME/TPE pour cadrer une feuille de route IA réaliste sans dépendance no-code — à partir de {{price:intervention-dirigeants|flat}}.",
+      en: "Accompagner en un-à-un à Laval un dirigeant PME/TPE pour cadrer une feuille de route IA réaliste sans dépendance no-code — à partir de {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Laval des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Un terrain singulier : Laval est la capitale européenne de la réalité virtuelle (Laval Virtual, Laval Virtual Center, Clarté, ESIEA) greffée sur un socle industriel agroalimentaire et automobile — Lactalis, Séché Environnement, Gruau. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Laval, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Laval des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Un terrain singulier : Laval est la capitale européenne de la réalité virtuelle (Laval Virtual, Laval Virtual Center, Clarté, ESIEA) greffée sur un socle industriel agroalimentaire et automobile — Lactalis, Séché Environnement, Gruau. Devis selon la complexité du projet, hébergement UE. Kick-off en présentiel à Laval, itérations à distance.",
         whyHere: [
           "Projets web & SaaS mayennais : sous-traitants et sites de l'écosystème laitier Lactalis (usine LNUF, ~3 M yaourts/jour), industriels comme Séché Environnement (siège à Changé) ou le carrossier Gruau (siège à Saint-Berthevin, leader européen du véhicule pro), distributeurs comme Gemy Automobiles.",
           "Un atout rare : l'écosystème XR de Laval (Laval Virtual, centre d'expertise Clarté, ESIEA et son unité de recherche VR) — nous savons interfacer un portail web/SaaS avec des briques 3D, configurateurs et expériences immersives, pas seulement du site vitrine.",
@@ -63,7 +63,7 @@ export const LAVAL_COPY: VilleCopy = {
           {
             step: "Cadrage à Laval",
             detail:
-              "Atelier sur site (zones des Touches, Saint-Berthevin, Changé ou centre-ville) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (zones des Touches, Saint-Berthevin, Changé ou centre-ville) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,8 +82,7 @@ export const LAVAL_COPY: VilleCopy = {
           },
           {
             step: "Livraison + autonomie",
-            detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : transférable à tout prestataire de Laval ou de la Mayenne, ou repris en interne.",
+            detail: "Code, bases et modèles livrés chez vous (hébergement UE possible).",
           },
         ],
         pricing: [
@@ -131,14 +130,14 @@ export const LAVAL_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à Laval, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité — à partir de 24-48 h pour un projet simple, davantage pour une plateforme métier industrielle étendue. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage à Laval, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité, davantage pour une plateforme métier industrielle étendue. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de Laval ou de la Mayenne, ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD.",
       },
       en: {
-        hero: "In Laval, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. A singular setting: Laval is Europe's capital of virtual reality (Laval Virtual, Laval Virtual Center, Clarté, ESIEA) grafted onto an agri-food and automotive industrial base — Lactalis, Séché Environnement, Gruau. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Laval kick-off, remote iterations.",
+        hero: "In Laval, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. A singular setting: Laval is Europe's capital of virtual reality (Laval Virtual, Laval Virtual Center, Clarté, ESIEA) grafted onto an agri-food and automotive industrial base — Lactalis, Séché Environnement, Gruau. Quote depending on project complexity, EU hosting. On-site Laval kick-off, remote iterations.",
         whyHere: [
           "Mayenne web & SaaS projects: subcontractors and sites of the Lactalis dairy ecosystem (LNUF plant, ~3M yogurts/day), industrial players like Séché Environnement (HQ in Changé) or vehicle-body maker Gruau (HQ in Saint-Berthevin, European leader in professional vehicles), distributors like Gemy Automobiles.",
           "A rare asset: Laval's XR ecosystem (Laval Virtual, Clarté expertise center, ESIEA and its VR research unit) — we can interface a web/SaaS portal with 3D bricks, configurators and immersive experiences, not just a showcase site.",
@@ -149,7 +148,7 @@ export const LAVAL_COPY: VilleCopy = {
           {
             step: "Scoping in Laval",
             detail:
-              "On-site workshop (Les Touches, Saint-Berthevin, Changé zones or the city centre): goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop (Les Touches, Saint-Berthevin, Changé zones or the city centre): goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -217,11 +216,11 @@ export const LAVAL_COPY: VilleCopy = {
           },
           {
             q: "Is the quote firm and the price fixed?",
-            a: "Yes. After the Laval scoping, we issue a firm fixed-price quote. Turnaround depends on complexity — from 24-48 h for a simple project, longer for an extended industrial business platform. No time-and-materials, no hidden hourly drift.",
+            a: "Yes. After the Laval scoping, we issue a firm fixed-price quote. Turnaround depends on complexity, longer for an extended industrial business platform. No time-and-materials, no hidden hourly drift.",
           },
         ],
         guarantees:
-          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting an existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any provider in Laval or the Mayenne, or taken in-house.",
+          "Firm fixed-price quote (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting an existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any provider in Laval or the Mayenne, or taken in-house.",
       },
     },
   },
@@ -229,11 +228,11 @@ export const LAVAL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont vos tarifs pour une intervention à Laval ?",
-      a: "À Laval (53000), l'Audit sur place 4h démarre à {{price:audit-flash|flat}}, la Formation 4 h à {{price:intervention-4h|flat}} et l'Implémentation à {{price:impl-poc|entry}}. Tarifs publics, sans abonnement.",
+      a: "À Laval (53000), l'Audit sur place 4h démarre à {{price:audit-flash|flat}}, la Formation 4 h à {{price:intervention-4h|flat}} et l'Implémentation à {{price:impl-poc|entry}}.",
     },
     {
       q: "Sous quel délai vous déplacez-vous à Laval ?",
-      a: "Notre équipe nationale intervient à Laval sous 5 jours ouvrés après validation.",
+      a: "Notre équipe nationale intervient à Laval dans un délai précisé au devis.",
     },
     {
       q: "Intervenez-vous aussi dans les communes proches de Laval ?",
@@ -245,7 +244,7 @@ export const LAVAL_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous principalement à Laval ?",
-      a: "TPE et PME de l'agroalimentaire (sous-traitance laitière), plasturgie, sous-traitance automobile, commerces, professions libérales et services aux entreprises — l'IA est calibrée à la taille et au métier, pas un produit standardisé ETI.",
+      a: "PME et TPE de l'agroalimentaire (sous-traitance laitière), plasturgie, sous-traitance automobile, commerces, professions libérales et services aux entreprises — l'IA est calibrée à la taille et au métier, pas un produit standardisé ETI.",
     },
     {
       q: "Faites-vous du no-code à Laval ?",

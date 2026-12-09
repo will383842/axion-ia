@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BETTON_COPY: VilleCopy = {
   pitchFr:
-    "Betton (35), commune résidentielle au nord de Rennes Métropole, bordée par le canal d'Ille-et-Rance. Tissu TPE/PME de services, artisanat, commerces de proximité et activités tertiaires périurbaines. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Betton (35), commune résidentielle au nord de Rennes Métropole, bordée par le canal d'Ille-et-Rance. Tissu PME/TPE de services, artisanat, commerces de proximité et activités tertiaires périurbaines. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Betton (35), commune résidentielle au nord de Rennes Métropole, bordée par le canal d'Ille-et-Rance. Tissu TPE/PME de services, artisanat, commerces de proximité et activités tertiaires périurbaines. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Betton (35), commune résidentielle au nord de Rennes Métropole, bordée par le canal d'Ille-et-Rance. Tissu PME/TPE de services, artisanat, commerces de proximité et activités tertiaires périurbaines. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Betton (35). Nous accompagnons tous types d'activités : TPE et PME de services, artisans, commerçants, professions libérales, indépendants et activités tertiaires du nord de la métropole rennaise.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Betton (35). Nous accompagnons tous types d'activités : PME et TPE de services, artisans, commerçants, professions libérales, indépendants et activités tertiaires du nord de la métropole rennaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Betton (35). Nous accompagnons tous types d'activités : TPE et PME de services, artisans, commerçants, professions libérales, indépendants et activités tertiaires du nord de la métropole rennaise.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Betton (35). Nous accompagnons tous types d'activités : PME et TPE de services, artisans, commerçants, professions libérales, indépendants et activités tertiaires du nord de la métropole rennaise.",
   seoHook: "professions libérales & activités tertiaires",
   ecosystemFr:
     "Betton est une commune résidentielle dynamique du nord de Rennes Métropole, traversée par le canal d'Ille-et-Rance. Tissu économique principalement tertiaire et de services, complété par TPE artisanat BTP, commerces de proximité et professions libérales. Cadre de vie attractif, population en croissance continue, bien connectée au centre de Rennes par bus et voies express.",
@@ -30,8 +30,8 @@ export const BETTON_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Betton : diagnostic adapté aux TPE et PME de services, professions libérales, artisans et commerçants du nord Rennes. ROI mesurable, audit sur place dès {{price:audit-flash|flat}} accessible.",
-      en: "Audit IA à Betton : diagnostic adapté aux TPE et PME de services, professions libérales, artisans et commerçants du nord Rennes. ROI mesurable, audit sur place dès {{price:audit-flash|flat}} accessible.",
+      fr: "Audit IA à Betton : diagnostic adapté aux PME et TPE de services, professions libérales, artisans et commerçants du nord Rennes. ROI mesurable, audit sur place dès {{price:audit-flash|flat}} accessible.",
+      en: "Audit IA à Betton : diagnostic adapté aux PME et TPE de services, professions libérales, artisans et commerçants du nord Rennes. ROI mesurable, audit sur place dès {{price:audit-flash|flat}} accessible.",
     },
     interventions: {
       fr: "Interventions IA sur site à Betton : formats adaptés aux cabinets, TPE de services, commerces. Vos équipes acquièrent l'autonomie sur les outils IA déployés.",
@@ -42,8 +42,8 @@ export const BETTON_COPY: VilleCopy = {
       en: "Implémentation IA à Betton : automatisation tâches administratives, agents conversationnels, RAG documentaire, outils productivité, gestion planning. Nord Rennes Métropole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Betton : sessions dans vos bureaux, cabinet ou en visio. Dirigeants TPE/PME, professions libérales, gérants commerces du nord Rennes Métropole.",
-      en: "Coaching 1-to-1 à Betton : sessions dans vos bureaux, cabinet ou en visio. Dirigeants TPE/PME, professions libérales, gérants commerces du nord Rennes Métropole.",
+      fr: "Coaching 1-to-1 à Betton : sessions dans vos bureaux, cabinet ou en visio. Dirigeants PME/TPE, professions libérales, gérants commerces du nord Rennes Métropole.",
+      en: "Coaching 1-to-1 à Betton : sessions dans vos bureaux, cabinet ou en visio. Dirigeants PME/TPE, professions libérales, gérants commerces du nord Rennes Métropole.",
     },
   },
   faqGeolocalisee: [

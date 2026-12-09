@@ -14,9 +14,9 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Plessis-Robinson (92). Nous accompagnons en priorité les TPE — commerces, professions libérales, indépendants, prestataires de services — puis les PME tech et sous-traitantes de l'aéronautique, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
   seoHook: "aéronautique, tech & services",
   ecosystemFr:
-    "Le Plessis-Robinson combine un centre-ville rénové très commerçant et un pôle d'activités à dominante aéronautique et haute technologie, marqué par la présence de Thales. Autour de ces grands acteurs gravite un tissu de TPE et PME — prestataires techniques, bureaux d'études, services aux entreprises, commerces et professions libérales. Ce contexte tertiaire et industriel léger produit beaucoup de tâches répétitives : propositions commerciales, documentation technique, support, reporting. Axion-IA y privilégie les TPE et PME, pour qui l'automatisation de ces flux libère un temps directement réinvesti dans le cœur de métier.",
+    "Le Plessis-Robinson combine un centre-ville rénové très commerçant et un pôle d'activités à dominante aéronautique et haute technologie, marqué par la présence de Thales. Autour de ces grands acteurs gravite un tissu de PME et TPE — prestataires techniques, bureaux d'études, services aux entreprises, commerces et professions libérales. Ce contexte tertiaire et industriel léger produit beaucoup de tâches répétitives : propositions commerciales, documentation technique, support, reporting. Axion-IA y privilégie les PME et TPE, pour qui l'automatisation de ces flux libère un temps directement réinvesti dans le cœur de métier.",
   ecosystemEn:
-    "Le Plessis-Robinson combine un centre-ville rénové très commerçant et un pôle d'activités à dominante aéronautique et haute technologie, marqué par la présence de Thales. Autour de ces grands acteurs gravite un tissu de TPE et PME — prestataires techniques, bureaux d'études, services aux entreprises, commerces et professions libérales. Ce contexte tertiaire et industriel léger produit beaucoup de tâches répétitives : propositions commerciales, documentation technique, support, reporting. Axion-IA y privilégie les TPE et PME, pour qui l'automatisation de ces flux libère un temps directement réinvesti dans le cœur de métier.",
+    "Le Plessis-Robinson combine un centre-ville rénové très commerçant et un pôle d'activités à dominante aéronautique et haute technologie, marqué par la présence de Thales. Autour de ces grands acteurs gravite un tissu de PME et TPE — prestataires techniques, bureaux d'études, services aux entreprises, commerces et professions libérales. Ce contexte tertiaire et industriel léger produit beaucoup de tâches répétitives : propositions commerciales, documentation technique, support, reporting. Axion-IA y privilégie les PME et TPE, pour qui l'automatisation de ces flux libère un temps directement réinvesti dans le cœur de métier.",
   distancesFr:
     "Tramway T6 (Châtillon-Vélizy) et bus desservent la commune ; Paris-Montparnasse atteint en ~30 min. Gare de Massy TGV à 15 km, aéroport de Paris-Orly à 12 km, Paris-Charles-de-Gaulle à 35 km. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
@@ -42,8 +42,8 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
       en: "Implémentation IA au Plessis-Robinson : automatisation des devis et du reporting, agents de support, traitement de documentation technique pour bureaux d'études et prestataires aéronautiques. Solutions RGPD-conformes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Plessis-Robinson : sessions dans vos locaux ou en visio pour dirigeants de TPE/PME, professions libérales et prestataires techniques souhaitant piloter l'IA sans dépendre d'un tiers.",
-      en: "Coaching 1-to-1 au Plessis-Robinson : sessions dans vos locaux ou en visio pour dirigeants de TPE/PME, professions libérales et prestataires techniques souhaitant piloter l'IA sans dépendre d'un tiers.",
+      fr: "Coaching 1-to-1 au Plessis-Robinson : sessions dans vos locaux ou en visio pour dirigeants de PME/TPE, professions libérales et prestataires techniques souhaitant piloter l'IA sans dépendre d'un tiers.",
+      en: "Coaching 1-to-1 au Plessis-Robinson : sessions dans vos locaux ou en visio pour dirigeants de PME/TPE, professions libérales et prestataires techniques souhaitant piloter l'IA sans dépendre d'un tiers.",
     },
     sitesWeb: {
       fr: "Sites web & SaaS IA au Plessis-Robinson : sites vitrines et portails B2B pour commerces, bureaux d'études et prestataires tech, dotés d'assistants intelligents, devis automatisés et contenus optimisés.",
@@ -53,11 +53,11 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Au Plessis-Robinson (92), l'économie locale s'organise autour d'un fait rare en proche banlieue sud : le siège mondial de MBDA, missilier européen aux ~6 000 salariés sur un site de 70 000 m², voisin du parc d'activités de La Boursidière — 16 bâtiments HQE, 60 000 m² de bureaux et près de 2 000 emplois répartis sur trois filières, défense, automobile (Renault) et recherche médicale (Actavis, ELA Medical, Orion Santé). Autour gravitent les TPE et PME du Parc Technologique et les commerces du Cœur de Ville reconstruit par François Spoerry. Axion-IA conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : portails B2B pour sous-traitants de la défense et bureaux d'études, sites e-commerce multi-CMS pour les commerces robinsonnais, applicatifs métier pour la pharma et l'automotive — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Au Plessis-Robinson (92), l'économie locale s'organise autour d'un fait rare en proche banlieue sud : le siège mondial de MBDA, missilier européen aux ~6 000 salariés sur un site de 70 000 m², voisin du parc d'activités de La Boursidière — 16 bâtiments HQE, 60 000 m² de bureaux et près de 2 000 emplois répartis sur trois filières, défense, automobile (Renault) et recherche médicale (Actavis, ELA Medical, Orion Santé). Autour gravitent les PME et TPE du Parc Technologique et les commerces du Cœur de Ville reconstruit par François Spoerry. Axion-IA conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : portails B2B pour sous-traitants de la défense et bureaux d'études, sites e-commerce multi-CMS pour les commerces robinsonnais, applicatifs métier pour la pharma et l'automotive — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Le siège mondial de MBDA et l'écosystème défense/aéronautique (ex-présence Thales) génèrent un réseau dense de sous-traitants et bureaux d'études : ils ont besoin de portails fournisseurs, d'espaces documentaires techniques et de chatbots RAG sur cahiers des charges — pas de simples sites vitrines.",
           "La Boursidière concentre des acteurs de la recherche médicale et pharma (Actavis, ELA Medical sur les dispositifs cardiaques, Orion Santé, Pharmadiem) et de l'automobile (Renault SAS, Renault Merchandising) : pour eux nous construisons des plateformes SaaS conformes, search sémantique sur documentation réglementaire et data RGPD by design.",
-          "Le Parc Technologique du Plessis-Robinson (2,5 ha, ~19 entreprises dont Compass Group France, Abiotec, AR2I, Copiver) réunit des TPE/PME de services et d'instrumentation qui gagnent à des sites B2B avec devis automatisés et assistants intelligents intégrés à leur CRM.",
+          "Le Parc Technologique du Plessis-Robinson (2,5 ha, ~19 entreprises dont Compass Group France, Abiotec, AR2I, Copiver) réunit des PME/TPE de services et d'instrumentation qui gagnent à des sites B2B avec devis automatisés et assistants intelligents intégrés à leur CRM.",
           "Le Cœur de Ville rénové (François Spoerry, ~20 commerces, marché, centre de santé) abrite commerçants et professions libérales pour qui un site e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) doublé d'un assistant de prise de rendez-vous ou de commande change l'économie quotidienne.",
         ],
         methodology: [
@@ -128,7 +128,7 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
           },
           {
             q: "Où hébergez-vous les données et le code ?",
-            a: "Hébergement en Union européenne par défaut, conformité RGPD intégrée dès la conception (data minimization, droit à l'effacement). Vous restez propriétaire du code, des contenus et des modèles IA, sans verrou éditeur — la plateforme reste reprenable par tout intégrateur ou par vos équipes.",
+            a: "Hébergement en Union européenne par défaut, conformité RGPD intégrée dès la conception (data minimization, droit à l'effacement). Des contenus et des modèles IA, sans verrou éditeur — la plateforme reste reprenable par tout intégrateur ou par vos équipes.",
           },
           {
             q: "Sous quel délai recevez-vous un devis ?",
@@ -136,7 +136,7 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité. Hébergement en UE par défaut et conformité RGPD intégrée dès la conception. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS et les briques IA (chatbot RAG, search sémantique, devis automatisés). Vous gardez la pleine propriété du code, des contenus et des modèles : aucun lock-in éditeur, aucune dépendance technique imposée.",
+          "Devis remis selon la complexité. Hébergement en UE par défaut et conformité RGPD intégrée dès la conception. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS et les briques IA (chatbot RAG, search sémantique, devis automatisés). Vous gardez la pleine propriété du code, des contenus et des modèles : aucun lock-in éditeur, aucune dépendance technique imposée.",
       },
       en: {
         hero: "In Le Plessis-Robinson (92), the local economy is built around a rare feature for the southern Paris suburbs: the global headquarters of MBDA, the European missile maker with ~6,000 staff on a 70,000 sqm site, next to the La Boursidière business park — 16 HQE-certified buildings, 60,000 sqm of offices and nearly 2,000 jobs across three sectors: defence, automotive (Renault) and medical research (Actavis, ELA Medical, Orion Santé). Around them sit the SMEs of the Technology Park and the shops of the Cœur de Ville rebuilt by architect François Spoerry. Axion-IA designs AI-augmented websites and SaaS platforms for this fabric: B2B portals for defence subcontractors and engineering offices, multi-CMS e-commerce sites for local retailers, business applications for pharma and automotive — custom code, EU/GDPR hosting, zero vendor lock-in.",
@@ -222,7 +222,7 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote provided from 24-48 h depending on complexity. EU hosting by default and GDPR compliance built in from design. We claim UX/UI, mobile-first, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, automated quotes). You keep full ownership of code, content and models: no vendor lock-in, no imposed technical dependency.",
+          "Quote provided depending on complexity. EU hosting by default and GDPR compliance built in from design. We claim UX/UI, mobile-first, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, automated quotes). You keep full ownership of code, content and models: no vendor lock-in, no imposed technical dependency.",
       },
     },
   },
@@ -242,7 +242,7 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
     },
     {
       q: "Comment garantissez-vous la conformité RGPD ?",
-      a: "Chaque déploiement intègre l'analyse RGPD (données clients, documents techniques) et nous privilégions un hébergement européen. Vous restez propriétaire de vos données, sans dépendance technique.",
+      a: "Chaque déploiement intègre l'analyse RGPD (données clients, documents techniques) et nous privilégions un hébergement européen.",
     },
     {
       q: "Quel délai pour démarrer une mission au Plessis-Robinson ?",

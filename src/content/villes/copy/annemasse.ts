@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const ANNEMASSE_COPY: VilleCopy = {
   pitchFr:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME d'Annemasse, cœur français du Grand Genève en Haute-Savoie. Sur ce territoire frontalier dynamisé par le Léman Express et l'économie transfrontalière, nous aidons commerces, artisans, sociétés de services et frontaliers entrepreneurs à transformer une envie d'IA en automatisations concrètes : devis, planning, relances, paie multi-pays. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale dans notre approche.",
+    "Architectes IA seniors, Axion-IA accompagne les PME et TPE d'Annemasse, cœur français du Grand Genève en Haute-Savoie. Sur ce territoire frontalier dynamisé par le Léman Express et l'économie transfrontalière, nous aidons commerces, artisans, sociétés de services et frontaliers entrepreneurs à transformer une envie d'IA en automatisations concrètes : devis, planning, relances, paie multi-pays. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale dans notre approche.",
   pitchEn:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME d'Annemasse, cœur français du Grand Genève en Haute-Savoie. Sur ce territoire frontalier dynamisé par le Léman Express et l'économie transfrontalière, nous aidons commerces, artisans, sociétés de services et frontaliers entrepreneurs à transformer une envie d'IA en automatisations concrètes : devis, planning, relances, paie multi-pays. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale dans notre approche.",
+    "Architectes IA seniors, Axion-IA accompagne les PME et TPE d'Annemasse, cœur français du Grand Genève en Haute-Savoie. Sur ce territoire frontalier dynamisé par le Léman Express et l'économie transfrontalière, nous aidons commerces, artisans, sociétés de services et frontaliers entrepreneurs à transformer une envie d'IA en automatisations concrètes : devis, planning, relances, paie multi-pays. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale dans notre approche.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME d'Annemasse, en Haute-Savoie, au cœur du Grand Genève. Sur ce pôle frontalier desservi par le Léman Express, où une économie franco-suisse irrigue commerces, BTP et services, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : devis, plannings, relances, gestion administrative transfrontalière. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
   directAnswerEn:
@@ -30,8 +30,8 @@ export const ANNEMASSE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Annemasse : une journée pour cartographier les tâches répétitives d'une TPE ou PME frontalière — devis, plannings, gestion administrative franco-suisse — et prioriser ce qui mérite vraiment d'être automatisé.",
-      en: "Audit IA à Annemasse : une journée pour cartographier les tâches répétitives d'une TPE ou PME frontalière — devis, plannings, gestion administrative franco-suisse — et prioriser ce qui mérite vraiment d'être automatisé.",
+      fr: "Audit IA à Annemasse : une journée pour cartographier les tâches répétitives d'une PME ou TPE frontalière — devis, plannings, gestion administrative franco-suisse — et prioriser ce qui mérite vraiment d'être automatisé.",
+      en: "Audit IA à Annemasse : une journée pour cartographier les tâches répétitives d'une PME ou TPE frontalière — devis, plannings, gestion administrative franco-suisse — et prioriser ce qui mérite vraiment d'être automatisé.",
     },
     interventions: {
       fr: "Interventions à Annemasse : nous traitons un irritant précis d'un commerce, d'une entreprise du BTP ou de services — relances, plannings de chantier, suivi client — avec une automatisation sobre, livrée vite et tenable.",
@@ -42,8 +42,8 @@ export const ANNEMASSE_COPY: VilleCopy = {
       en: "Implémentation à Annemasse : nous connectons l'IA aux outils déjà en place dans les entreprises frontalières — devis, ERP, gestion de paie multi-pays — pour un déploiement intégré, documenté et sans dépendance imposée.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Annemasse : un dirigeant de TPE ou PME, un expert IA senior, pour clarifier les usages utiles de l'IA dans un contexte frontalier exigeant et décider des priorités sans jargon.",
-      en: "Accompagnement un-à-un à Annemasse : un dirigeant de TPE ou PME, un expert IA senior, pour clarifier les usages utiles de l'IA dans un contexte frontalier exigeant et décider des priorités sans jargon.",
+      fr: "Accompagnement un-à-un à Annemasse : un dirigeant de PME ou TPE, un expert IA senior, pour clarifier les usages utiles de l'IA dans un contexte frontalier exigeant et décider des priorités sans jargon.",
+      en: "Accompagnement un-à-un à Annemasse : un dirigeant de PME ou TPE, un expert IA senior, pour clarifier les usages utiles de l'IA dans un contexte frontalier exigeant et décider des priorités sans jargon.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Annemasse : pour les commerces et services du Grand Genève, nous bâtissons des sites dopés à l'IA — prise de rendez-vous, qualification de contacts franco-suisses, contenus assistés — pensés pour convertir.",
@@ -53,7 +53,7 @@ export const ANNEMASSE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Annemasse, pôle urbain français du Grand Genève et deuxième pôle économique de l'agglomération franco-suisse après le canton de Genève, Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu très particulier : commerces et services frontaliers, PME industrielles et artisanales des ZAE Mont-Blanc, Borly/Les Érables et du Technosite Altéa, prestataires travaillant pour des clients à cheval sur deux pays. Site vitrine, e-commerce multi-CMS, plateforme métier ou portail client : nous construisons des interfaces UX/UI soignées, pensées mobile-first pour une clientèle qui bascule entre Annemasse et Genève, avec des briques IA utiles (qualification de leads frontaliers, prise de rendez-vous, assistance bilingue, génération de devis). Hébergement en Union européenne, conformité RGPD intégrée dès la conception, code et données qui vous appartiennent — zéro lock-in éditeur.",
+        hero: "À Annemasse, pôle urbain français du Grand Genève et deuxième pôle économique de l'agglomération franco-suisse après le canton de Genève, Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu très particulier : commerces et services frontaliers, PME industrielles et artisanales des ZAE Mont-Blanc, Borly/Les Érables et du Technosite Altéa, prestataires travaillant pour des clients à cheval sur deux pays. Site vitrine, e-commerce multi-CMS, plateforme métier ou portail client : nous construisons des interfaces UX/UI soignées, pensées mobile-first pour une clientèle qui bascule entre Annemasse et Genève, avec des briques IA utiles (qualification de leads frontaliers, prise de rendez-vous, assistance bilingue, génération de devis). Hébergement en Union européenne, conformité RGPD intégrée dès la conception, zéro lock-in éditeur.",
         whyHere: [
           "Le quotidien des entreprises d'Annemasse est franco-suisse : devis et factures en euros comme en francs, paie de frontaliers, clientèle qui circule par le Léman Express et le tram Annemasse-Genève. Nous bâtissons des sites et SaaS qui gèrent nativement la double tarification CHF/EUR, le bilinguisme et les flux de contacts des deux côtés de la frontière.",
           "Les ZAE du territoire concentrent ~700 entreprises et 8 300 emplois : industrie et artisanat avancés de la Z.I. du Mont-Blanc (automobile, mécanique, pharmacie, logistique), PME de services du Technosite Altéa, commerces et logistique de Borly/Les Érables. Pour elles, nous développons des portails devis, catalogues e-commerce et plateformes de suivi de chantier ou de commande connectées à leurs outils existants.",
@@ -84,7 +84,7 @@ export const ANNEMASSE_COPY: VilleCopy = {
           {
             step: "Livraison, formation et autonomie",
             detail:
-              "Mise en ligne, recette sur vos vrais cas, et formation de votre équipe pour gérer contenus, produits et briques IA en autonomie. Vous repartez avec le code, les accès et la documentation : transférable à tout prestataire de la région annemassienne ou repris en interne.",
+              "Mise en ligne, recette sur vos vrais cas, et formation de votre équipe pour gérer contenus, produits et briques IA en autonomie. Vous repartez avec le code, les accès et la documentation.",
           },
         ],
         pricing: [
@@ -132,11 +132,11 @@ export const ANNEMASSE_COPY: VilleCopy = {
           },
           {
             q: "Sur quelles technologies construisez-vous, et sommes-nous dépendants de vous ensuite ?",
-            a: "Selon votre besoin : WordPress/WooCommerce ou Shopify pour un e-commerce multi-CMS, ou code sur mesure pour une plateforme SaaS métier. Dans tous les cas, vous récupérez le code, les accès et la documentation. Le résultat est repris en interne ou par tout autre prestataire de la région d'Annemasse — aucun verrou éditeur.",
+            a: "Selon votre besoin : WordPress/WooCommerce ou Shopify pour un e-commerce multi-CMS, ou code sur mesure pour une plateforme SaaS métier. Dans tous les cas, vous récupérez le code, les accès et la documentation.",
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité, après un échange de cadrage sur site à Annemasse. UX/UI soignée et mobile-first, e-commerce multi-CMS (WooCommerce, Shopify) ou plateforme SaaS sur mesure, briques IA utiles (qualification de leads frontaliers, prise de rendez-vous, assistant bilingue, génération de devis CHF/EUR). Hébergement en Union européenne et conformité RGPD intégrée dès la conception, avec attention particulière aux flux franco-suisses. Code, accès et documentation vous appartiennent : la solution est transférable à tout prestataire de la région annemassienne ou reprise en interne, sans dépendance imposée ni lock-in éditeur.",
+          "Devis selon la complexité, après un échange de cadrage sur site à Annemasse. UX/UI soignée et mobile-first, e-commerce multi-CMS (WooCommerce, Shopify) ou plateforme SaaS sur mesure, briques IA utiles (qualification de leads frontaliers, prise de rendez-vous, assistant bilingue, génération de devis CHF/EUR). Hébergement en Union européenne et conformité RGPD intégrée dès la conception, avec attention particulière aux flux franco-suisses. Code, sans dépendance imposée ni lock-in éditeur.",
       },
       en: {
         hero: "In Annemasse, the French urban hub of Greater Geneva and the second economic pole of the Franco-Swiss conurbation after the canton of Geneva, Axion-IA designs AI-augmented websites and SaaS platforms for a very specific fabric: cross-border retailers and services, industrial and craft SMEs in the Mont-Blanc, Borly/Les Érables business zones and the Technosite Altéa, and providers serving clients straddling two countries. Showcase site, multi-CMS e-commerce, business platform or client portal: we build polished, mobile-first UX/UI interfaces for a clientele that shuttles between Annemasse and Geneva, with useful AI building blocks (cross-border lead qualification, online booking, bilingual assistance, quote generation). Hosting in the European Union, GDPR compliance built in from the design stage, code and data that belong to you — zero vendor lock-in.",
@@ -222,7 +222,7 @@ export const ANNEMASSE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24 to 48 hours depending on complexity, after an on-site framing exchange in Annemasse. Polished, mobile-first UX/UI, multi-CMS e-commerce (WooCommerce, Shopify) or custom SaaS platform, useful AI blocks (cross-border lead qualification, online booking, bilingual assistant, CHF/EUR quote generation). Hosting in the European Union and GDPR compliance built in from the design stage, with particular attention to Franco-Swiss flows. Code, access and documentation belong to you: the solution is transferable to any provider in the Annemasse area or taken in-house, with no imposed dependency or vendor lock-in.",
+          "Quote based on complexity, after an on-site framing exchange in Annemasse. Polished, mobile-first UX/UI, multi-CMS e-commerce (WooCommerce, Shopify) or custom SaaS platform, useful AI blocks (cross-border lead qualification, online booking, bilingual assistant, CHF/EUR quote generation). Hosting in the European Union and GDPR compliance built in from the design stage, with particular attention to Franco-Swiss flows. Code, access and documentation belong to you: the solution is transferable to any provider in the Annemasse area or taken in-house, with no imposed dependency or vendor lock-in.",
       },
     },
   },

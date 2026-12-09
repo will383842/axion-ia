@@ -7,18 +7,18 @@ import type { VilleCopy } from "./types";
 
 export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Aulnay-sous-Bois (93600, Seine-Saint-Denis, 87 599 habitants en 2023) dans leur transition vers une IA opérationnelle, code custom et conforme RGPD. Quatrième ville du département, Aulnay concentre un tissu mixte de PME logistiques autour de Garonor et Parinor, de commerces de gros, d'artisans du BTP et de prestataires de services tertiaires. Le Centre hospitalier Robert-Ballanger emploie plus de 2 240 personnes. La fermeture en 2014 de l'usine PSA a réorienté le territoire vers la logistique (entrepôts SEGRO) et le Grand Paris Express ligne 16.",
+    "Axion-IA accompagne les PME et TPE d'Aulnay-sous-Bois (93600, Seine-Saint-Denis, 87 599 habitants en 2023) dans leur transition vers une IA opérationnelle, code custom et conforme RGPD. Quatrième ville du département, Aulnay concentre un tissu mixte de PME logistiques autour de Garonor et Parinor, de commerces de gros, d'artisans du BTP et de prestataires de services tertiaires. Le Centre hospitalier Robert-Ballanger emploie plus de 2 240 personnes. La fermeture en 2014 de l'usine PSA a réorienté le territoire vers la logistique (entrepôts SEGRO) et le Grand Paris Express ligne 16.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Aulnay-sous-Bois (93600, Seine-Saint-Denis, 87 599 habitants en 2023) dans leur transition vers une IA opérationnelle, code custom et conforme RGPD. Quatrième ville du département, Aulnay concentre un tissu mixte de PME logistiques autour de Garonor et Parinor, de commerces de gros, d'artisans du BTP et de prestataires de services tertiaires. Le Centre hospitalier Robert-Ballanger emploie plus de 2 240 personnes. La fermeture en 2014 de l'usine PSA a réorienté le territoire vers la logistique (entrepôts SEGRO) et le Grand Paris Express ligne 16.",
+    "Axion-IA accompagne les PME et TPE d'Aulnay-sous-Bois (93600, Seine-Saint-Denis, 87 599 habitants en 2023) dans leur transition vers une IA opérationnelle, code custom et conforme RGPD. Quatrième ville du département, Aulnay concentre un tissu mixte de PME logistiques autour de Garonor et Parinor, de commerces de gros, d'artisans du BTP et de prestataires de services tertiaires. Le Centre hospitalier Robert-Ballanger emploie plus de 2 240 personnes. La fermeture en 2014 de l'usine PSA a réorienté le territoire vers la logistique (entrepôts SEGRO) et le Grand Paris Express ligne 16.",
   directAnswerFr:
     "Axion-IA intervient à Aulnay-sous-Bois auprès des TPE, PME et plus ponctuellement ETI pour cadrer, prototyper et industrialiser des cas d'usage IA en code custom (pas de no-code). Nous intervenons partout en France, sur place ou à distance. Audit sur place à partir de {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:impl-poc|entry}}. Cibles prioritaires : entrepôts logistiques de Garonor et Parinor, commerces de gros, cabinets dentaires et médicaux du secteur Robert-Ballanger, artisans BTP. Tous nos livrables intègrent un plan RGPD documenté.",
   directAnswerEn:
     "Axion-IA intervient à Aulnay-sous-Bois auprès des TPE, PME et plus ponctuellement ETI pour cadrer, prototyper et industrialiser des cas d'usage IA en code custom (pas de no-code). Nous intervenons partout en France, sur place ou à distance. Audit sur place à partir de {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:impl-poc|entry}}. Cibles prioritaires : entrepôts logistiques de Garonor et Parinor, commerces de gros, cabinets dentaires et médicaux du secteur Robert-Ballanger, artisans BTP. Tous nos livrables intègrent un plan RGPD documenté.",
   seoHook: "logistique Garonor & commerce gros",
   ecosystemFr:
-    "Aulnay-sous-Bois s'est restructurée après la fermeture de l'usine PSA en 2014 (160 hectares reconvertis). Le territoire est aujourd'hui marqué par les zones logistiques Garonor et Parinor (parmi les plus importantes d'Europe), des entrepôts SEGRO sur l'ancien site PSA, et la future gare du Grand Paris Express ligne 16 (mise en service prévue fin 2027). Le tissu local est constitué majoritairement de TPE et PME de services, de logistique et de commerce de gros, complété par le Centre hospitalier Robert-Ballanger (2 240 salariés). La ville fait partie de la Métropole du Grand Paris et de l'EPT Paris Terres d'Envol.",
+    "Aulnay-sous-Bois s'est restructurée après la fermeture de l'usine PSA en 2014 (160 hectares reconvertis). Le territoire est aujourd'hui marqué par les zones logistiques Garonor et Parinor (parmi les plus importantes d'Europe), des entrepôts SEGRO sur l'ancien site PSA, et la future gare du Grand Paris Express ligne 16 (mise en service prévue fin 2027). Le tissu local est constitué majoritairement de PME et TPE de services, de logistique et de commerce de gros, complété par le Centre hospitalier Robert-Ballanger (2 240 salariés). La ville fait partie de la Métropole du Grand Paris et de l'EPT Paris Terres d'Envol.",
   ecosystemEn:
-    "Aulnay-sous-Bois s'est restructurée après la fermeture de l'usine PSA en 2014 (160 hectares reconvertis). Le territoire est aujourd'hui marqué par les zones logistiques Garonor et Parinor (parmi les plus importantes d'Europe), des entrepôts SEGRO sur l'ancien site PSA, et la future gare du Grand Paris Express ligne 16 (mise en service prévue fin 2027). Le tissu local est constitué majoritairement de TPE et PME de services, de logistique et de commerce de gros, complété par le Centre hospitalier Robert-Ballanger (2 240 salariés). La ville fait partie de la Métropole du Grand Paris et de l'EPT Paris Terres d'Envol.",
+    "Aulnay-sous-Bois s'est restructurée après la fermeture de l'usine PSA en 2014 (160 hectares reconvertis). Le territoire est aujourd'hui marqué par les zones logistiques Garonor et Parinor (parmi les plus importantes d'Europe), des entrepôts SEGRO sur l'ancien site PSA, et la future gare du Grand Paris Express ligne 16 (mise en service prévue fin 2027). Le tissu local est constitué majoritairement de PME et TPE de services, de logistique et de commerce de gros, complété par le Centre hospitalier Robert-Ballanger (2 240 salariés). La ville fait partie de la Métropole du Grand Paris et de l'EPT Paris Terres d'Envol.",
   distancesFr:
     "Aulnay-sous-Bois est à 14 km de Notre-Dame de Paris, 8 km de l'aéroport Paris-Charles-de-Gaulle, accessible directement par le RER B (gare d'Aulnay-sous-Bois), le Transilien K, le tramway T4 et les autoroutes A1, A3 et A104 (Francilienne).",
   distancesEn:
@@ -32,8 +32,8 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place à Aulnay-sous-Bois pour les TPE/PME logistiques de Garonor et Parinor : identification des goulots d'étranglement administratifs et opérationnels, dès {{price:audit-flash|flat}}.",
-      en: "Audit sur place à Aulnay-sous-Bois pour les TPE/PME logistiques de Garonor et Parinor : identification des goulots d'étranglement administratifs et opérationnels, dès {{price:audit-flash|flat}}.",
+      fr: "Audit sur place à Aulnay-sous-Bois pour les PME/TPE logistiques de Garonor et Parinor : identification des goulots d'étranglement administratifs et opérationnels, dès {{price:audit-flash|flat}}.",
+      en: "Audit sur place à Aulnay-sous-Bois pour les PME/TPE logistiques de Garonor et Parinor : identification des goulots d'étranglement administratifs et opérationnels, dès {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Formation collective à Aulnay-sous-Bois pour automatiser devis, BL et facturation des PME de commerce de gros et de BTP, dès {{price:intervention-4h|flat}}.",
@@ -44,8 +44,8 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
       en: "Implémentation à Aulnay-sous-Bois d'agents IA reliés à vos WMS/ERP pour les entrepôts SEGRO, Garonor et Parinor, dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Sessions 1-to-1 à Aulnay-sous-Bois pour dirigeants de TPE/PME : feuille de route IA priorisée, conforme RGPD, dès {{price:intervention-dirigeants|flat}}.",
-      en: "Sessions 1-to-1 à Aulnay-sous-Bois pour dirigeants de TPE/PME : feuille de route IA priorisée, conforme RGPD, dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Sessions 1-to-1 à Aulnay-sous-Bois pour dirigeants de PME/TPE : feuille de route IA priorisée, conforme RGPD, dès {{price:intervention-dirigeants|flat}}.",
+      en: "Sessions 1-to-1 à Aulnay-sous-Bois pour dirigeants de PME/TPE : feuille de route IA priorisée, conforme RGPD, dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -122,7 +122,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis site web ou SaaS à Aulnay-sous-Bois ?",
-            a: "Le devis est établi à partir de 24-48 h selon la complexité du projet, après un premier échange de cadrage. Nous intervenons sur site à Aulnay pour comprendre vos flux avant de chiffrer.",
+            a: "Le devis est établi selon la complexité du projet, après un premier échange de cadrage. Nous intervenons sur site à Aulnay pour comprendre vos flux avant de chiffrer.",
           },
           {
             q: "Gérez-vous les contraintes de traçabilité des industriels de la ZI Les Mardelles ?",
@@ -134,7 +134,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Tous nos sites et plateformes SaaS livrés à Aulnay-sous-Bois sont en code custom, hébergés en Europe par défaut, avec un plan RGPD documenté. Devis à partir de 24-48 h selon la complexité. Vous conservez la pleine propriété du code, des contenus et des intégrations (e-commerce multi-CMS, portails logistiques, agents IA) — aucun lock-in éditeur, reprise possible en interne ou par tout intégrateur francilien. UX/UI, version mobile et conformité incluses dès la conception.",
+          "Tous nos sites et plateformes SaaS livrés à Aulnay-sous-Bois sont en code custom, hébergés en Europe par défaut, avec un plan RGPD documenté. Devis selon la complexité. Vous conservez la pleine propriété du code, des contenus et des intégrations (e-commerce multi-CMS, portails logistiques, agents IA) — aucun lock-in éditeur, reprise possible en interne ou par tout intégrateur francilien. UX/UI, version mobile et conformité incluses dès la conception.",
       },
       en: {
         hero: "In Aulnay-sous-Bois, professional web work revolves first around logistics and retail: operators at Garonor and the SEGRO Logistics Park need customer portals, shipment tracking and document agents wired into their TMS/WMS; the retailers of O'Parinor (Carrefour hypermarket, 180+ stores) want e-commerce storefronts and click-and-collect; the manufacturers of the ZI Les Mardelles, like the L'Oréal site, face regulatory traceability requirements that few agencies know how to turn into interfaces. Axion-IA builds AI-augmented websites and SaaS platforms for these players — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search — in custom code, hosted in Europe and GDPR-compliant.",
@@ -208,7 +208,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
           },
           {
             q: "What's the lead time for a website or SaaS quote in Aulnay-sous-Bois?",
-            a: "The quote is issued from 24-48 h depending on project complexity, after an initial framing exchange. Axion-IA works anywhere in France, on site or remotely, including in Aulnay, to understand your flows before pricing.",
+            a: "The quote is issued depending on project complexity, after an initial framing exchange. Axion-IA works anywhere in France, on site or remotely, including in Aulnay, to understand your flows before pricing.",
           },
           {
             q: "Do you handle the traceability constraints of ZI Les Mardelles manufacturers?",
@@ -220,7 +220,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "All websites and SaaS platforms delivered in Aulnay-sous-Bois are custom-coded, hosted in Europe by default, with a documented GDPR plan. Quote from 24-48 h depending on complexity. You keep full ownership of the code, content and integrations (multi-CMS e-commerce, logistics portals, AI agents) — no vendor lock-in, recoverable in-house or by any Île-de-France integrator. UX/UI, mobile version and compliance included from the design stage.",
+          "All websites and SaaS platforms delivered in Aulnay-sous-Bois are custom-coded, hosted in Europe by default, with a documented GDPR plan. Quote depending on complexity. You keep full ownership of the code, content and integrations (multi-CMS e-commerce, logistics portals, AI agents) — no vendor lock-in, recoverable in-house or by any Île-de-France integrator. UX/UI, mobile version and compliance included from the design stage.",
       },
     },
   },

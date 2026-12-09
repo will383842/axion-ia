@@ -42,8 +42,8 @@ export const VIZILLE_COPY: VilleCopy = {
       en: "Implémentation IA à Vizille : agents conversationnels multilingues visiteurs (château, Musée Révolution), automatisation billetterie, classification feedback, prédiction maintenance industrielle. Adapté tourisme patrimoine + industrie.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vizille : sessions dans votre site touristique, atelier, commerce ou en visio. Acteurs tourisme patrimoine, dirigeants industriels, artisans, gérants TPE/PME vizilloises.",
-      en: "Coaching 1-to-1 à Vizille : sessions dans votre site touristique, atelier, commerce ou en visio. Acteurs tourisme patrimoine, dirigeants industriels, artisans, gérants TPE/PME vizilloises.",
+      fr: "Coaching 1-to-1 à Vizille : sessions dans votre site touristique, atelier, commerce ou en visio. Acteurs tourisme patrimoine, dirigeants industriels, artisans, gérants PME/TPE vizilloises.",
+      en: "Coaching 1-to-1 à Vizille : sessions dans votre site touristique, atelier, commerce ou en visio. Acteurs tourisme patrimoine, dirigeants industriels, artisans, gérants PME/TPE vizilloises.",
     },
   },
   faqGeolocalisee: [

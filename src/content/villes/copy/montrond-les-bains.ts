@@ -42,8 +42,8 @@ export const MONTROND_LES_BAINS_COPY: VilleCopy = {
       en: "Implémentation IA à Montrond-les-Bains : agents conversationnels curistes multilingue, automatisation réservations cures/hôtel/casino, classification feedback, gestion saisonnalité.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Montrond-les-Bains : sessions dans votre établissement thermal, hôtel, casino, commerce ou en visio. Acteurs thermalisme, hôteliers, dirigeants casino, artisans, gérants TPE/PME montrondais.",
-      en: "Coaching 1-to-1 à Montrond-les-Bains : sessions dans votre établissement thermal, hôtel, casino, commerce ou en visio. Acteurs thermalisme, hôteliers, dirigeants casino, artisans, gérants TPE/PME montrondais.",
+      fr: "Coaching 1-to-1 à Montrond-les-Bains : sessions dans votre établissement thermal, hôtel, casino, commerce ou en visio. Acteurs thermalisme, hôteliers, dirigeants casino, artisans, gérants PME/TPE montrondais.",
+      en: "Coaching 1-to-1 à Montrond-les-Bains : sessions dans votre établissement thermal, hôtel, casino, commerce ou en visio. Acteurs thermalisme, hôteliers, dirigeants casino, artisans, gérants PME/TPE montrondais.",
     },
   },
   faqGeolocalisee: [

@@ -14,9 +14,9 @@ export const PACY_SUR_EURE_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pacy-sur-Eure (27). Nous accompagnons tous types d'activités : TPE artisans, PME services et commerce, exploitants agricoles vallée de l'Eure, professions libérales, indépendants et services aux entreprises du secteur Évreux-Vernon.",
   seoHook: "commerce proximité & agriculture vallée",
   ecosystemFr:
-    "Pacy-sur-Eure est un bourg de la vallée de l'Eure, entre Évreux (20 min) et Vernon (15 min), carrefour entre Normandie et Île-de-France. Tissu TPE/PME de proximité : artisans, commerces, professions libérales, services. Agriculture vallée de l'Eure (maraîchage, céréales). Cadre de vie prisé, population en croissance.",
+    "Pacy-sur-Eure est un bourg de la vallée de l'Eure, entre Évreux (20 min) et Vernon (15 min), carrefour entre Normandie et Île-de-France. Tissu PME/TPE de proximité : artisans, commerces, professions libérales, services. Agriculture vallée de l'Eure (maraîchage, céréales). Cadre de vie prisé, population en croissance.",
   ecosystemEn:
-    "Pacy-sur-Eure est un bourg de la vallée de l'Eure, entre Évreux (20 min) et Vernon (15 min), carrefour entre Normandie et Île-de-France. Tissu TPE/PME de proximité : artisans, commerces, professions libérales, services. Agriculture vallée de l'Eure (maraîchage, céréales). Cadre de vie prisé, population en croissance.",
+    "Pacy-sur-Eure est un bourg de la vallée de l'Eure, entre Évreux (20 min) et Vernon (15 min), carrefour entre Normandie et Île-de-France. Tissu PME/TPE de proximité : artisans, commerces, professions libérales, services. Agriculture vallée de l'Eure (maraîchage, céréales). Cadre de vie prisé, population en croissance.",
   distancesFr:
     "Évreux à 20 min. Vernon-Giverny à 15 min. Gare Vernon-Giverny à 20 min (TGV Paris 50 min). Paris à 1h20 A13. Mantes-la-Jolie à 30 min.",
   distancesEn:
@@ -42,8 +42,8 @@ export const PACY_SUR_EURE_COPY: VilleCopy = {
       en: "Implémentation IA à Pacy-sur-Eure : automatisation commerce, agriculture de précision vallée Eure, chatbot tourisme vert, gestion documentaire cabinet. Secteur Évreux-Vernon.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pacy-sur-Eure : sessions dans votre commerce, exploitation, atelier ou en visio. Dirigeants TPE/PME artisans, commerçants, agriculteurs, professions libérales vallée de l'Eure.",
-      en: "Coaching 1-to-1 à Pacy-sur-Eure : sessions dans votre commerce, exploitation, atelier ou en visio. Dirigeants TPE/PME artisans, commerçants, agriculteurs, professions libérales vallée de l'Eure.",
+      fr: "Coaching 1-to-1 à Pacy-sur-Eure : sessions dans votre commerce, exploitation, atelier ou en visio. Dirigeants PME/TPE artisans, commerçants, agriculteurs, professions libérales vallée de l'Eure.",
+      en: "Coaching 1-to-1 à Pacy-sur-Eure : sessions dans votre commerce, exploitation, atelier ou en visio. Dirigeants PME/TPE artisans, commerçants, agriculteurs, professions libérales vallée de l'Eure.",
     },
   },
   faqGeolocalisee: [

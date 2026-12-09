@@ -38,12 +38,12 @@ export const SAINT_SATURNIN_LES_AVIGNON_COPY: VilleCopy = {
       en: "Interventions IA sur site à Saint-Saturnin-lès-Avignon : formats adaptés aux TPE artisans, PME services, professions libérales et commerces. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
     },
     implementation: {
-      fr: "Implémentation IA à Saint-Saturnin-lès-Avignon : automatisation devis artisans, gestion administrative TPE, agents conversationnels SAV et prise de rendez-vous, fiches Google Business commerces, content marketing local. Adapté TPE/PME Grand Avignon.",
-      en: "Implémentation IA à Saint-Saturnin-lès-Avignon : automatisation devis artisans, gestion administrative TPE, agents conversationnels SAV et prise de rendez-vous, fiches Google Business commerces, content marketing local. Adapté TPE/PME Grand Avignon.",
+      fr: "Implémentation IA à Saint-Saturnin-lès-Avignon : automatisation devis artisans, gestion administrative TPE, agents conversationnels SAV et prise de rendez-vous, fiches Google Business commerces, content marketing local. Adapté PME/TPE Grand Avignon.",
+      en: "Implémentation IA à Saint-Saturnin-lès-Avignon : automatisation devis artisans, gestion administrative TPE, agents conversationnels SAV et prise de rendez-vous, fiches Google Business commerces, content marketing local. Adapté PME/TPE Grand Avignon.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Saturnin-lès-Avignon : sessions dans vos locaux ou en visio. Dirigeants TPE/PME artisanat, services, professions libérales et commerce de l'agglo Grand Avignon.",
-      en: "Coaching 1-to-1 à Saint-Saturnin-lès-Avignon : sessions dans vos locaux ou en visio. Dirigeants TPE/PME artisanat, services, professions libérales et commerce de l'agglo Grand Avignon.",
+      fr: "Coaching 1-to-1 à Saint-Saturnin-lès-Avignon : sessions dans vos locaux ou en visio. Dirigeants PME/TPE artisanat, services, professions libérales et commerce de l'agglo Grand Avignon.",
+      en: "Coaching 1-to-1 à Saint-Saturnin-lès-Avignon : sessions dans vos locaux ou en visio. Dirigeants PME/TPE artisanat, services, professions libérales et commerce de l'agglo Grand Avignon.",
     },
   },
   faqGeolocalisee: [

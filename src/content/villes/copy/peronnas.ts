@@ -10,9 +10,9 @@ export const PERONNAS_COPY: VilleCopy = {
   pitchEn:
     "Péronnas (01), 6 444 habitants, commune de l'Ain en banlieue immédiate de Bourg-en-Bresse et membre de la Communauté d'agglomération du Bassin de Bourg-en-Bresse. Voisine de Bourg-en-Bresse, Viriat, Saint-Denis-lès-Bourg, Buellas et Montagnat, elle conjugue zones urbanisées (21 % du sol) et terres agricoles bressoises. Tissu TPE artisans BTP, commerces de proximité, PME tertiaires et industrielles qu'Axion-IA accompagne.",
   directAnswerFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Péronnas (01) auprès des TPE/PME du bassin de Bourg-en-Bresse. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs, exploitants agricoles bressois et PME tertiaires ou industrielles installés à Péronnas, Bourg-en-Bresse, Viriat, Saint-Denis-lès-Bourg, Buellas et Montagnat. Audits, interventions et coaching 1-to-1 sur site ou à distance, partout en France.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Péronnas (01) auprès des PME/TPE du bassin de Bourg-en-Bresse. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs, exploitants agricoles bressois et PME tertiaires ou industrielles installés à Péronnas, Bourg-en-Bresse, Viriat, Saint-Denis-lès-Bourg, Buellas et Montagnat. Audits, interventions et coaching 1-to-1 sur site ou à distance, partout en France.",
   directAnswerEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Péronnas (01) auprès des TPE/PME du bassin de Bourg-en-Bresse. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs, exploitants agricoles bressois et PME tertiaires ou industrielles installés à Péronnas, Bourg-en-Bresse, Viriat, Saint-Denis-lès-Bourg, Buellas et Montagnat. Audits, interventions et coaching 1-to-1 sur site ou à distance, partout en France.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Péronnas (01) auprès des PME/TPE du bassin de Bourg-en-Bresse. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs, exploitants agricoles bressois et PME tertiaires ou industrielles installés à Péronnas, Bourg-en-Bresse, Viriat, Saint-Denis-lès-Bourg, Buellas et Montagnat. Audits, interventions et coaching 1-to-1 sur site ou à distance, partout en France.",
   seoHook: "TPE artisans BTP, commerces & PME bassin Bourg-en-Bresse",
   ecosystemFr:
     "Péronnas est intégrée à la Communauté d'agglomération du Bassin de Bourg-en-Bresse et combine zones urbanisées et agricoles hétérogènes (~21 % chacune). Le tissu professionnel local repose sur des TPE artisans BTP, commerces de proximité, exploitations agricoles bressoises et PME tertiaires/industrielles connectées à Bourg-en-Bresse et à Viriat. Réseau de bus Rubis (ligne 3) et Rubis'Vélo desservent la commune.",
@@ -31,20 +31,20 @@ export const PERONNAS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Péronnas : diagnostic processus métiers TPE artisans BTP, commerces, exploitations agricoles et PME bressoises. Audit sur place dès {{price:audit-flash|flat}}, livrable sous 5 jours.",
-      en: "Audit IA à Péronnas : diagnostic processus métiers TPE artisans BTP, commerces, exploitations agricoles et PME bressoises. Audit sur place dès {{price:audit-flash|flat}}, livrable sous 5 jours.",
+      fr: "Audit IA à Péronnas : diagnostic processus métiers TPE artisans BTP, commerces, exploitations agricoles et PME bressoises. Audit sur place dès {{price:audit-flash|flat}}, livrable dans un délai précisé au devis.",
+      en: "Audit IA à Péronnas : diagnostic processus métiers TPE artisans BTP, commerces, exploitations agricoles et PME bressoises. Audit sur place dès {{price:audit-flash|flat}}, livrable dans un délai précisé au devis.",
     },
     interventions: {
-      fr: "Intervention IA sur site à Péronnas : automatisation devis, relances, classification photos élevage/cultures, traçabilité et workflows pour TPE/PME du bassin de Bourg-en-Bresse. Dès {{price:intervention-4h|flat}}.",
-      en: "Intervention IA sur site à Péronnas : automatisation devis, relances, classification photos élevage/cultures, traçabilité et workflows pour TPE/PME du bassin de Bourg-en-Bresse. Dès {{price:intervention-4h|flat}}.",
+      fr: "Intervention IA sur site à Péronnas : automatisation devis, relances, classification photos élevage/cultures, traçabilité et workflows pour PME/TPE du bassin de Bourg-en-Bresse. Dès {{price:intervention-4h|flat}}.",
+      en: "Intervention IA sur site à Péronnas : automatisation devis, relances, classification photos élevage/cultures, traçabilité et workflows pour PME/TPE du bassin de Bourg-en-Bresse. Dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation IA à Péronnas : agents conversationnels B2B, maintenance prédictive, gestion exploitation et automatisation back-office pour PME tertiaires, industrielles et agricoles bressoises. Dès {{price:impl-poc|entry}}.",
       en: "Implémentation IA à Péronnas : agents conversationnels B2B, maintenance prédictive, gestion exploitation et automatisation back-office pour PME tertiaires, industrielles et agricoles bressoises. Dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Péronnas : sessions dans votre bureau, atelier, exploitation ou commerce, ou en visio, pour dirigeants TPE/PME et exploitants agricoles du bassin burgien. Dès {{price:intervention-dirigeants|flat}}.",
-      en: "Coaching 1-to-1 à Péronnas : sessions dans votre bureau, atelier, exploitation ou commerce, ou en visio, pour dirigeants TPE/PME et exploitants agricoles du bassin burgien. Dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Coaching 1-to-1 à Péronnas : sessions dans votre bureau, atelier, exploitation ou commerce, ou en visio, pour dirigeants PME/TPE et exploitants agricoles du bassin burgien. Dès {{price:intervention-dirigeants|flat}}.",
+      en: "Coaching 1-to-1 à Péronnas : sessions dans votre bureau, atelier, exploitation ou commerce, ou en visio, pour dirigeants PME/TPE et exploitants agricoles du bassin burgien. Dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   faqGeolocalisee: [
@@ -62,11 +62,11 @@ export const PERONNAS_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention sur site à Péronnas ?",
-      a: "Délai standard : 5 jours ouvrés après cadrage. Intervention rapide possible sous 48-72h en agglomération burgienne selon la disponibilité de nos consultants.",
+      a: "Délai standard : 5 jours ouvrés après cadrage. Intervention rapide possible, délai précisé au devis, en agglomération burgienne selon la disponibilité de nos consultants.",
     },
     {
       q: "Comment Axion-IA assure-t-il la conformité RGPD à Péronnas ?",
-      a: "Hébergement UE, DPA contractuel, minimisation et anonymisation des données, revue conformité RGPD/AI Act à chaque livrable auprès des TPE/PME péronnassiennes et bressoises.",
+      a: "Hébergement UE, DPA contractuel, minimisation et anonymisation des données, revue conformité RGPD/AI Act à chaque livrable auprès des PME/TPE péronnassiennes et bressoises.",
     },
     {
       q: "Travaillez-vous avec les artisans BTP et commerçants indépendants ?",

@@ -42,8 +42,8 @@ export const SAINT_ANDRE_DES_EAUX_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-André-des-Eaux : chatbot réservation hébergement, automatisation planning restauration, agents IA relation client tourisme, extraction données commerciales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-André-des-Eaux : sessions dans votre hôtel, restaurant, commerce ou en visio. Dirigeants TPE/PME du bassin La Baule souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Saint-André-des-Eaux : sessions dans votre hôtel, restaurant, commerce ou en visio. Dirigeants TPE/PME du bassin La Baule souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Saint-André-des-Eaux : sessions dans votre hôtel, restaurant, commerce ou en visio. Dirigeants PME/TPE du bassin La Baule souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Saint-André-des-Eaux : sessions dans votre hôtel, restaurant, commerce ou en visio. Dirigeants PME/TPE du bassin La Baule souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const SAINT_ANDRE_DES_EAUX_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Saint-André-des-Eaux  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du bassin La Baule.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE du bassin La Baule.",
     },
     {
       q: "Intervenez-vous en haute saison touristique ?",

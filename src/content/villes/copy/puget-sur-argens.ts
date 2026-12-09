@@ -42,8 +42,8 @@ export const PUGET_SUR_ARGENS_COPY: VilleCopy = {
       en: "Implémentation IA à Puget-sur-Argens : optimisation tournées logistiques, prévision stocks, agents IA service client multilingues, gestion campings IA, devis BTP automatisés. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Puget-sur-Argens : sessions pour dirigeants TPE/PME logistique, BTP, commerce et tourisme de l'agglomération Var-Estérel.",
-      en: "Coaching 1-to-1 à Puget-sur-Argens : sessions pour dirigeants TPE/PME logistique, BTP, commerce et tourisme de l'agglomération Var-Estérel.",
+      fr: "Coaching 1-to-1 à Puget-sur-Argens : sessions pour dirigeants PME/TPE logistique, BTP, commerce et tourisme de l'agglomération Var-Estérel.",
+      en: "Coaching 1-to-1 à Puget-sur-Argens : sessions pour dirigeants PME/TPE logistique, BTP, commerce et tourisme de l'agglomération Var-Estérel.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const CROZON_COPY: VilleCopy = {
       en: "Implémentation IA à Crozon : agents conversationnels réservation multilingues, tarification dynamique saisonnière, gestion avis clients, automatisation planning nautique. Adapté tourisme presqu'île + PNR Armorique.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Crozon : sessions dans votre hébergement, commerce, base nautique ou en visio. Dirigeants TPE/PME, hébergeurs, commerçants saisonniers et acteurs du tourisme nature de la presqu'île.",
-      en: "Coaching 1-to-1 à Crozon : sessions dans votre hébergement, commerce, base nautique ou en visio. Dirigeants TPE/PME, hébergeurs, commerçants saisonniers et acteurs du tourisme nature de la presqu'île.",
+      fr: "Coaching 1-to-1 à Crozon : sessions dans votre hébergement, commerce, base nautique ou en visio. Dirigeants PME/TPE, hébergeurs, commerçants saisonniers et acteurs du tourisme nature de la presqu'île.",
+      en: "Coaching 1-to-1 à Crozon : sessions dans votre hébergement, commerce, base nautique ou en visio. Dirigeants PME/TPE, hébergeurs, commerçants saisonniers et acteurs du tourisme nature de la presqu'île.",
     },
   },
   faqGeolocalisee: [

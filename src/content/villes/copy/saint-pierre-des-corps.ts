@@ -42,8 +42,8 @@ export const SAINT_PIERRE_DES_CORPS_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Pierre-des-Corps : maintenance prédictive ateliers ferroviaires, optimisation flux logistique, automatisation planification transport, classification documents industriels.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Pierre-des-Corps : sessions dans vos locaux industriels, ateliers ou en visio. PME logistique, sous-traitants ferroviaire, artisans, gérants TPE/PME corpopétrussiens.",
-      en: "Coaching 1-to-1 à Saint-Pierre-des-Corps : sessions dans vos locaux industriels, ateliers ou en visio. PME logistique, sous-traitants ferroviaire, artisans, gérants TPE/PME corpopétrussiens.",
+      fr: "Coaching 1-to-1 à Saint-Pierre-des-Corps : sessions dans vos locaux industriels, ateliers ou en visio. PME logistique, sous-traitants ferroviaire, artisans, gérants PME/TPE corpopétrussiens.",
+      en: "Coaching 1-to-1 à Saint-Pierre-des-Corps : sessions dans vos locaux industriels, ateliers ou en visio. PME logistique, sous-traitants ferroviaire, artisans, gérants PME/TPE corpopétrussiens.",
     },
   },
   faqGeolocalisee: [

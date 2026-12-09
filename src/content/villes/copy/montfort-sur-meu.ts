@@ -42,8 +42,8 @@ export const MONTFORT_SUR_MEU_COPY: VilleCopy = {
       en: "Implémentation IA à Montfort-sur-Meu : automatisation devis artisans, agents conversationnels tourisme patrimonial multilingue, gestion planning professions libérales, CRM augmenté PME tertiaire ouest Rennes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Montfort-sur-Meu : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans, commerçants et indépendants du pays de Montfort et ouest Rennes souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Montfort-sur-Meu : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans, commerçants et indépendants du pays de Montfort et ouest Rennes souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Montfort-sur-Meu : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans, commerçants et indépendants du pays de Montfort et ouest Rennes souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Montfort-sur-Meu : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans, commerçants et indépendants du pays de Montfort et ouest Rennes souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const MONTFORT_SUR_MEU_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Montfort-sur-Meu  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du pays de Montfort, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, transparents.",
+      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE du pays de Montfort, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, transparents.",
     },
     {
       q: "Travaillez-vous avec les TPE artisans et commerçants de Montfort ?",

@@ -61,7 +61,7 @@ export const SERRIS_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous des formations IA pour les entreprises du secteur tourisme à Serris ?",
-      a: "Oui, nos interventions IA sur site à Serris sont adaptées aux TPE et PME du tourisme, hôtellerie-restauration et loisirs. Formats demi-journée ou journée complète, vos équipes repartent autonomes.",
+      a: "Oui, nos interventions IA sur site à Serris sont adaptées aux PME et TPE du tourisme, hôtellerie-restauration et loisirs. Formats demi-journée ou journée complète, vos équipes repartent autonomes.",
     },
     {
       q: "Comment se déroule un coaching individuel IA à Serris ?",

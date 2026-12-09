@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const DIEPPE_COPY: VilleCopy = {
   pitchFr:
-    "À Dieppe, sur la côte d'Albâtre, Axion-IA accompagne les TPE et PME du tourisme, de la pêche, de l'industrie et du commerce. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à mieux gérer leur saisonnalité, sans complexité technique ni jargon inutile.",
+    "À Dieppe, sur la côte d'Albâtre, Axion-IA accompagne les PME et TPE du tourisme, de la pêche, de l'industrie et du commerce. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à mieux gérer leur saisonnalité, sans complexité technique ni jargon inutile.",
   pitchEn:
-    "À Dieppe, sur la côte d'Albâtre, Axion-IA accompagne les TPE et PME du tourisme, de la pêche, de l'industrie et du commerce. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à mieux gérer leur saisonnalité, sans complexité technique ni jargon inutile.",
+    "À Dieppe, sur la côte d'Albâtre, Axion-IA accompagne les PME et TPE du tourisme, de la pêche, de l'industrie et du commerce. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à mieux gérer leur saisonnalité, sans complexité technique ni jargon inutile.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Dieppe pour accompagner les TPE et PME locales. Entre le port de pêche et de plaisance, la liaison ferry vers Newhaven, l'usine Alpine-Renault et l'activité touristique de la côte d'Albâtre, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic sur site, sans dépendance technologique imposée.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Dieppe pour accompagner les PME et TPE locales. Entre le port de pêche et de plaisance, la liaison ferry vers Newhaven, l'usine Alpine-Renault et l'activité touristique de la côte d'Albâtre, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic sur site, sans dépendance technologique imposée.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Dieppe pour accompagner les TPE et PME locales. Entre le port de pêche et de plaisance, la liaison ferry vers Newhaven, l'usine Alpine-Renault et l'activité touristique de la côte d'Albâtre, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic sur site, sans dépendance technologique imposée.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Dieppe pour accompagner les PME et TPE locales. Entre le port de pêche et de plaisance, la liaison ferry vers Newhaven, l'usine Alpine-Renault et l'activité touristique de la côte d'Albâtre, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic sur site, sans dépendance technologique imposée.",
   seoHook: "tourisme, port & industrie auto",
   ecosystemFr:
-    "Dieppe combine une économie maritime ancienne — port de pêche, de commerce et de plaisance, liaison transmanche vers Newhaven — et un tissu industriel marqué par l'usine Alpine-Renault qui assemble les voitures de sport de la marque. Le tourisme balnéaire de la côte d'Albâtre rythme l'activité de l'hôtellerie, de la restauration et du commerce, avec une forte saisonnalité. Ce mélange de TPE et PME, souvent confrontées aux pics estivaux et à une gestion administrative lourde, trouve dans Axion-IA un partenaire concret pour automatiser et fluidifier ses opérations.",
+    "Dieppe combine une économie maritime ancienne — port de pêche, de commerce et de plaisance, liaison transmanche vers Newhaven — et un tissu industriel marqué par l'usine Alpine-Renault qui assemble les voitures de sport de la marque. Le tourisme balnéaire de la côte d'Albâtre rythme l'activité de l'hôtellerie, de la restauration et du commerce, avec une forte saisonnalité. Ce mélange de PME et TPE, souvent confrontées aux pics estivaux et à une gestion administrative lourde, trouve dans Axion-IA un partenaire concret pour automatiser et fluidifier ses opérations.",
   ecosystemEn:
-    "Dieppe combine une économie maritime ancienne — port de pêche, de commerce et de plaisance, liaison transmanche vers Newhaven — et un tissu industriel marqué par l'usine Alpine-Renault qui assemble les voitures de sport de la marque. Le tourisme balnéaire de la côte d'Albâtre rythme l'activité de l'hôtellerie, de la restauration et du commerce, avec une forte saisonnalité. Ce mélange de TPE et PME, souvent confrontées aux pics estivaux et à une gestion administrative lourde, trouve dans Axion-IA un partenaire concret pour automatiser et fluidifier ses opérations.",
+    "Dieppe combine une économie maritime ancienne — port de pêche, de commerce et de plaisance, liaison transmanche vers Newhaven — et un tissu industriel marqué par l'usine Alpine-Renault qui assemble les voitures de sport de la marque. Le tourisme balnéaire de la côte d'Albâtre rythme l'activité de l'hôtellerie, de la restauration et du commerce, avec une forte saisonnalité. Ce mélange de PME et TPE, souvent confrontées aux pics estivaux et à une gestion administrative lourde, trouve dans Axion-IA un partenaire concret pour automatiser et fluidifier ses opérations.",
   distancesFr:
     "Dieppe est reliée à Rouen, préfecture de la Seine-Maritime, en environ 1 heure par la route et par le train. Paris se situe à environ 2 heures via Rouen, et l'aéroport de Rouen-Vallée de Seine est à une heure de route. Le port assure la liaison ferry transmanche vers Newhaven, en Angleterre, en environ 4 heures. Cette position côtière facilite les déplacements de nos consultants vers les entreprises du littoral et de l'arrière-pays cauchois.",
   distancesEn:
@@ -42,8 +42,8 @@ export const DIEPPE_COPY: VilleCopy = {
       en: "L'implémentation à Dieppe déploie des solutions IA durables pour le tourisme, le commerce et l'industrie locale, avec une attention forte à la conformité RGPD et à la fiabilité en période de pic d'activité.",
     },
     unAUn: {
-      fr: "Nos sessions un-à-un à Dieppe forment les dirigeants de TPE et PME à intégrer l'IA dans leur quotidien, avec des cas pratiques issus du tourisme, du commerce ou de l'artisanat local.",
-      en: "Nos sessions un-à-un à Dieppe forment les dirigeants de TPE et PME à intégrer l'IA dans leur quotidien, avec des cas pratiques issus du tourisme, du commerce ou de l'artisanat local.",
+      fr: "Nos sessions un-à-un à Dieppe forment les dirigeants de PME et TPE à intégrer l'IA dans leur quotidien, avec des cas pratiques issus du tourisme, du commerce ou de l'artisanat local.",
+      en: "Nos sessions un-à-un à Dieppe forment les dirigeants de PME et TPE à intégrer l'IA dans leur quotidien, avec des cas pratiques issus du tourisme, du commerce ou de l'artisanat local.",
     },
     sitesWeb: {
       fr: "Pour les entreprises de Dieppe, nous concevons des sites web et plateformes augmentés par l'IA : réservation en ligne pour l'hôtellerie, devis automatisés et assistants qui qualifient les demandes des visiteurs et clients.",
@@ -84,7 +84,7 @@ export const DIEPPE_COPY: VilleCopy = {
           {
             step: "Passation et autonomie",
             detail:
-              "Formation de vos équipes dieppoises à l'administration du site, documentation remise, accès et code à votre nom. Vous restez libre de faire évoluer la plateforme en interne ou avec tout prestataire — aucune dépendance Axion-IA imposée.",
+              "Formation de vos équipes dieppoises à l'administration du site, documentation remise. Aucune dépendance Axion-IA imposée.",
           },
         ],
         pricing: [
@@ -132,11 +132,11 @@ export const DIEPPE_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis et faut-il changer mes outils actuels ?",
-            a: "Le devis est établi à partir de 24-48 h selon la complexité de votre projet. Nous nous appuyons sur vos outils existants quand c'est possible — ERP industriel, CRM, logiciel de caisse ou de gestion d'hébergement — et évitons toute dépendance imposée. Le code et les accès restent à votre nom, vous restez libre de faire évoluer la plateforme.",
+            a: "Le devis est établi selon la complexité de votre projet. Nous nous appuyons sur vos outils existants quand c'est possible — ERP industriel, CRM, logiciel de caisse ou de gestion d'hébergement — et évitons toute dépendance imposée. Vous restez libre de faire évoluer la plateforme.",
           },
         ],
         guarantees:
-          "Devis établi à partir de 24-48 h selon la complexité. Hébergement en Union européenne et conformité RGPD par défaut, du site vitrine au SaaS multi-modules. Nous réunissons UX/UI, mobile, e-commerce multi-CMS et IA dans une même prestation, avec un kick-off sur site à Dieppe. Le code, les données et les accès restent intégralement à votre nom : la plateforme est reprenable par vos équipes dieppoises ou par tout prestataire normand, sans verrou éditeur ni contrat de maintenance obligatoire.",
+          "Devis établi selon la complexité. Hébergement en Union européenne et conformité RGPD par défaut, du site vitrine au SaaS multi-modules. Nous réunissons UX/UI, mobile, e-commerce multi-CMS et IA dans une même prestation, avec un kick-off sur site à Dieppe. Le code, sans verrou éditeur ni contrat de maintenance obligatoire.",
       },
       en: {
         hero: "Dieppe brings together three economies nothing predestined to meet: the Manufacture Alpine Dieppe Jean Rédélé, where the A110 sports car is assembled (with an electric version announced for 2027); the Eurochannel Regional Business Park (78 ha across Martin-Église and Neuville-lès-Dieppe, ~70 companies and ~1,300 jobs); and the brand-new offshore wind sector, whose Dieppe-Le Tréport maintenance base was inaugurated near the port on 6 May 2026. Axion-IA builds AI-augmented websites and SaaS platforms for these companies: automotive subcontracting portals, offshore O&M applications, seasonal Côte d'Albâtre hotel booking and seafood e-commerce. UX/UI, mobile, multi-CMS e-commerce and AI in one engagement, owned code, EU/GDPR hosting, zero vendor lock-in.",
@@ -218,11 +218,11 @@ export const DIEPPE_COPY: VilleCopy = {
           },
           {
             q: "What lead time for a quote, and do I have to change my current tools?",
-            a: "The quote is issued from 24-48 h depending on project complexity. We build on your existing tools where possible — industrial ERP, CRM, POS or accommodation software — and avoid any imposed dependency. Code and access stay in your name, you remain free to evolve the platform.",
+            a: "The quote is issued depending on project complexity. We build on your existing tools where possible — industrial ERP, CRM, POS or accommodation software — and avoid any imposed dependency. Code and access stay in your name, you remain free to evolve the platform.",
           },
         ],
         guarantees:
-          "Quote issued from 24-48 h depending on complexity. EU hosting and GDPR compliance by default, from showcase site to multi-module SaaS. We combine UX/UI, mobile, multi-CMS e-commerce and AI in a single engagement, with an on-site kick-off in Dieppe. Code, data and access stay entirely in your name: the platform can be taken over by your Dieppe teams or any Normandy provider, with no vendor lock-in or mandatory maintenance contract.",
+          "Quote issued depending on complexity. EU hosting and GDPR compliance by default, from showcase site to multi-module SaaS. We combine UX/UI, mobile, multi-CMS e-commerce and AI in a single engagement, with an on-site kick-off in Dieppe. Code, data and access stay entirely in your name: the platform can be taken over by your Dieppe teams or any Normandy provider, with no vendor lock-in or mandatory maintenance contract.",
       },
     },
   },
@@ -234,7 +234,7 @@ export const DIEPPE_COPY: VilleCopy = {
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Dieppe ?",
-      a: "Nous accompagnons en priorité les TPE et PME : tourisme, hôtellerie, commerce, pêche, industrie et artisanat. Les ETI restent un cas marginal. Notre approche convient aux structures qui veulent un résultat concret et rapide.",
+      a: "Nous accompagnons en priorité les PME et TPE : tourisme, hôtellerie, commerce, pêche, industrie et artisanat. Les ETI restent un cas marginal. Notre approche convient aux structures qui veulent un résultat concret et rapide.",
     },
     {
       q: "Comment l'IA aide-t-elle face à la saisonnalité touristique de Dieppe ?",

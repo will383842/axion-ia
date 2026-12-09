@@ -42,8 +42,8 @@ export const SAINT_CYPRIEN_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Cyprien : chatbots réservation multilingues, yield management hôtelier, gestion marina portuaire, automatisation parcours golfeur. Sud Roussillon.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Cyprien : sessions dans votre établissement, marina, golf ou en visio. Dirigeants tourisme, hôteliers, restaurateurs, commerçants, gérants TPE/PME cypriannais.",
-      en: "Coaching 1-to-1 à Saint-Cyprien : sessions dans votre établissement, marina, golf ou en visio. Dirigeants tourisme, hôteliers, restaurateurs, commerçants, gérants TPE/PME cypriannais.",
+      fr: "Coaching 1-to-1 à Saint-Cyprien : sessions dans votre établissement, marina, golf ou en visio. Dirigeants tourisme, hôteliers, restaurateurs, commerçants, gérants PME/TPE cypriannais.",
+      en: "Coaching 1-to-1 à Saint-Cyprien : sessions dans votre établissement, marina, golf ou en visio. Dirigeants tourisme, hôteliers, restaurateurs, commerçants, gérants PME/TPE cypriannais.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const SAINT_CYPRIEN_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les professionnels du tourisme balnéaire premium ?",
-      a: "Oui, nous accompagnons les TPE et PME du tourisme premium : hôtels, résidences, restaurants, golf. Cas typiques : yield management, chatbots réservation multilingues, fidélisation clients par IA, gestion avis en ligne.",
+      a: "Oui, nous accompagnons les PME et TPE du tourisme premium : hôtels, résidences, restaurants, golf. Cas typiques : yield management, chatbots réservation multilingues, fidélisation clients par IA, gestion avis en ligne.",
     },
     {
       q: "Accompagnez-vous les activités de la marina et du port ?",

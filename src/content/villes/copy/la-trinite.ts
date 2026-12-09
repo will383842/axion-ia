@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const LA_TRINITE_COPY: VilleCopy = {
   pitchFr:
-    "La Trinité (06), dans la vallée du Paillon à l'est de Nice, est une commune résidentielle dynamique de la Métropole Nice Côte d'Azur. Tissu TPE/PME commerces, artisanat BTP, services aux entreprises, professions libérales et zone d'activités des Music. Axion-IA accompagne tout le tissu professionnel local.",
+    "La Trinité (06), dans la vallée du Paillon à l'est de Nice, est une commune résidentielle dynamique de la Métropole Nice Côte d'Azur. Tissu PME/TPE commerces, artisanat BTP, services aux entreprises, professions libérales et zone d'activités des Music. Axion-IA accompagne tout le tissu professionnel local.",
   pitchEn:
-    "La Trinité (06), dans la vallée du Paillon à l'est de Nice, est une commune résidentielle dynamique de la Métropole Nice Côte d'Azur. Tissu TPE/PME commerces, artisanat BTP, services aux entreprises, professions libérales et zone d'activités des Music. Axion-IA accompagne tout le tissu professionnel local.",
+    "La Trinité (06), dans la vallée du Paillon à l'est de Nice, est une commune résidentielle dynamique de la Métropole Nice Côte d'Azur. Tissu PME/TPE commerces, artisanat BTP, services aux entreprises, professions libérales et zone d'activités des Music. Axion-IA accompagne tout le tissu professionnel local.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Trinité (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME de la zone d'activités des Music et entreprises de services de la vallée du Paillon.",
   directAnswerEn:
@@ -38,12 +38,12 @@ export const LA_TRINITE_COPY: VilleCopy = {
       en: "Interventions IA sur site à La Trinité : formats adaptés au commerce, atelier artisan, cabinet ou bureau PME. Vos équipes terrain repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à La Trinité : agents conversationnels client, automatisation devis BTP, classification documents, CRM augmentés, gestion locative IA. Adapté aux TPE/PME de la vallée du Paillon.",
-      en: "Implémentation IA à La Trinité : agents conversationnels client, automatisation devis BTP, classification documents, CRM augmentés, gestion locative IA. Adapté aux TPE/PME de la vallée du Paillon.",
+      fr: "Implémentation IA à La Trinité : agents conversationnels client, automatisation devis BTP, classification documents, CRM augmentés, gestion locative IA. Adapté aux PME/TPE de la vallée du Paillon.",
+      en: "Implémentation IA à La Trinité : agents conversationnels client, automatisation devis BTP, classification documents, CRM augmentés, gestion locative IA. Adapté aux PME/TPE de la vallée du Paillon.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Trinité : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants TPE/PME trinitaires et professions libérales souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à La Trinité : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants TPE/PME trinitaires et professions libérales souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à La Trinité : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants PME/TPE trinitaires et professions libérales souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à La Trinité : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants PME/TPE trinitaires et professions libérales souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

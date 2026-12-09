@@ -7,18 +7,18 @@ import type { VilleCopy } from "./types";
 
 export const GARGES_LES_GONESSE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Garges-lès-Gonesse (41 791 habitants, Val-d'Oise), quatrième ville française de plus de 20 000 habitants pour la jeunesse de sa population. Située à 15 km au nord de Paris, membre de la communauté d'agglomération Roissy Pays de France depuis 2016, la commune est desservie par la gare Garges-Sarcelles (RER D et terminus du tramway T5). Notre cabinet national y intervient pour mener audits IA et automatisations en code custom, adaptés aux dirigeants locaux.",
+    "Axion-IA accompagne les PME et TPE de Garges-lès-Gonesse (41 791 habitants, Val-d'Oise), quatrième ville française de plus de 20 000 habitants pour la jeunesse de sa population. Située à 15 km au nord de Paris, membre de la communauté d'agglomération Roissy Pays de France depuis 2016, la commune est desservie par la gare Garges-Sarcelles (RER D et terminus du tramway T5). Notre cabinet national y intervient pour mener audits IA et automatisations en code custom, adaptés aux dirigeants locaux.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Garges-lès-Gonesse (41 791 habitants, Val-d'Oise), quatrième ville française de plus de 20 000 habitants pour la jeunesse de sa population. Située à 15 km au nord de Paris, membre de la communauté d'agglomération Roissy Pays de France depuis 2016, la commune est desservie par la gare Garges-Sarcelles (RER D et terminus du tramway T5). Notre cabinet national y intervient pour mener audits IA et automatisations en code custom, adaptés aux dirigeants locaux.",
+    "Axion-IA accompagne les PME et TPE de Garges-lès-Gonesse (41 791 habitants, Val-d'Oise), quatrième ville française de plus de 20 000 habitants pour la jeunesse de sa population. Située à 15 km au nord de Paris, membre de la communauté d'agglomération Roissy Pays de France depuis 2016, la commune est desservie par la gare Garges-Sarcelles (RER D et terminus du tramway T5). Notre cabinet national y intervient pour mener audits IA et automatisations en code custom, adaptés aux dirigeants locaux.",
   directAnswerFr:
-    "À Garges-lès-Gonesse (95140, Val-d'Oise, 41 791 habitants), Axion-IA intervient sur site auprès des TPE et PME, et complémentairement des ETI proches de la plateforme Paris-Le Bourget. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Garges-lès-Gonesse (95140, Val-d'Oise, 41 791 habitants), Axion-IA intervient sur site auprès des PME et TPE, et complémentairement des ETI proches de la plateforme Paris-Le Bourget. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   directAnswerEn:
-    "À Garges-lès-Gonesse (95140, Val-d'Oise, 41 791 habitants), Axion-IA intervient sur site auprès des TPE et PME, et complémentairement des ETI proches de la plateforme Paris-Le Bourget. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Garges-lès-Gonesse (95140, Val-d'Oise, 41 791 habitants), Axion-IA intervient sur site auprès des PME et TPE, et complémentairement des ETI proches de la plateforme Paris-Le Bourget. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   seoHook: "RER D, tramway T5 & aéroport Paris-Le Bourget",
   ecosystemFr:
-    "Garges-lès-Gonesse appartient à l'agglomération Roissy Pays de France, à proximité immédiate de l'aéroport Paris-Le Bourget et de la zone aéroportuaire de Roissy-Charles-de-Gaulle. Le tissu économique local mêle commerce de détail (hypermarché Cora historique de 1969), services logistiques et artisanat. La commune borde Sarcelles, Arnouville, Bonneuil-en-France ainsi que Dugny et Stains en Seine-Saint-Denis — autant de TPE et PME éligibles à nos accompagnements IA.",
+    "Garges-lès-Gonesse appartient à l'agglomération Roissy Pays de France, à proximité immédiate de l'aéroport Paris-Le Bourget et de la zone aéroportuaire de Roissy-Charles-de-Gaulle. Le tissu économique local mêle commerce de détail (hypermarché Cora historique de 1969), services logistiques et artisanat. La commune borde Sarcelles, Arnouville, Bonneuil-en-France ainsi que Dugny et Stains en Seine-Saint-Denis — autant de PME et TPE éligibles à nos accompagnements IA.",
   ecosystemEn:
-    "Garges-lès-Gonesse appartient à l'agglomération Roissy Pays de France, à proximité immédiate de l'aéroport Paris-Le Bourget et de la zone aéroportuaire de Roissy-Charles-de-Gaulle. Le tissu économique local mêle commerce de détail (hypermarché Cora historique de 1969), services logistiques et artisanat. La commune borde Sarcelles, Arnouville, Bonneuil-en-France ainsi que Dugny et Stains en Seine-Saint-Denis — autant de TPE et PME éligibles à nos accompagnements IA.",
+    "Garges-lès-Gonesse appartient à l'agglomération Roissy Pays de France, à proximité immédiate de l'aéroport Paris-Le Bourget et de la zone aéroportuaire de Roissy-Charles-de-Gaulle. Le tissu économique local mêle commerce de détail (hypermarché Cora historique de 1969), services logistiques et artisanat. La commune borde Sarcelles, Arnouville, Bonneuil-en-France ainsi que Dugny et Stains en Seine-Saint-Denis — autant de PME et TPE éligibles à nos accompagnements IA.",
   distancesFr:
     "Garges-lès-Gonesse est à 15 km au nord de Paris, à 12 km de l'aéroport Paris-Charles-de-Gaulle et borde l'aéroport Paris-Le Bourget ; la gare Garges-Sarcelles (RER D) relie la Gare du Nord en 18 minutes.",
   distancesEn:
@@ -32,20 +32,20 @@ export const GARGES_LES_GONESSE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA sur site à Garges-lès-Gonesse pour les TPE et PME du commerce et de la logistique péri-aéroportuaire — Audit sur place dès {{price:audit-flash|flat}}.",
-      en: "Audit IA sur site à Garges-lès-Gonesse pour les TPE et PME du commerce et de la logistique péri-aéroportuaire — Audit sur place dès {{price:audit-flash|flat}}.",
+      fr: "Audit IA sur site à Garges-lès-Gonesse pour les PME et TPE du commerce et de la logistique péri-aéroportuaire — Audit sur place dès {{price:audit-flash|flat}}.",
+      en: "Audit IA sur site à Garges-lès-Gonesse pour les PME et TPE du commerce et de la logistique péri-aéroportuaire — Audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions à Garges-lès-Gonesse pour automatiser relances, devis et suivi logistique des TPE et PME en code custom — dès {{price:intervention-4h|flat}}.",
-      en: "Interventions à Garges-lès-Gonesse pour automatiser relances, devis et suivi logistique des TPE et PME en code custom — dès {{price:intervention-4h|flat}}.",
+      fr: "Interventions à Garges-lès-Gonesse pour automatiser relances, devis et suivi logistique des PME et TPE en code custom — dès {{price:intervention-4h|flat}}.",
+      en: "Interventions à Garges-lès-Gonesse pour automatiser relances, devis et suivi logistique des PME et TPE en code custom — dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation de solutions IA à Garges-lès-Gonesse pour TPE, PME et ETI logistiques liées à Roissy et Le Bourget — dès {{price:impl-poc|entry}}.",
       en: "Implémentation de solutions IA à Garges-lès-Gonesse pour TPE, PME et ETI logistiques liées à Roissy et Le Bourget — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un des dirigeants de TPE et PME gargeoises pour cadrer leur stratégie IA — sessions dès {{price:intervention-dirigeants|flat}}.",
-      en: "Accompagnement un-à-un des dirigeants de TPE et PME gargeoises pour cadrer leur stratégie IA — sessions dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Accompagnement un-à-un des dirigeants de PME et TPE gargeoises pour cadrer leur stratégie IA — sessions dès {{price:intervention-dirigeants|flat}}.",
+      en: "Accompagnement un-à-un des dirigeants de PME et TPE gargeoises pour cadrer leur stratégie IA — sessions dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -62,7 +62,7 @@ export const GARGES_LES_GONESSE_COPY: VilleCopy = {
           {
             step: "Cadrage à Garges-lès-Gonesse",
             detail:
-              "Réunion de lancement sur site — ZA de la Muette, ZA des Doucettes ou vos bureaux — pour cartographier vos flux réels (commandes, expéditions, devis, prise de rendez-vous) et définir le périmètre du site ou de la plateforme. Devis remis à partir de 24-48 h selon la complexité.",
+              "Réunion de lancement sur site — ZA de la Muette, ZA des Doucettes ou vos bureaux — pour cartographier vos flux réels (commandes, expéditions, devis, prise de rendez-vous) et définir le périmètre du site ou de la plateforme. Devis remis selon la complexité.",
           },
           {
             step: "Conception UX/UI et architecture",
@@ -82,7 +82,7 @@ export const GARGES_LES_GONESSE_COPY: VilleCopy = {
           {
             step: "Transfert et autonomie",
             detail:
-              "Formation de vos collaborateurs à l'administration du site ou de la plateforme, remise de la documentation et des accès. Vous gardez le code et les données ; aucun verrou éditeur, reprise possible en interne ou par tout prestataire francilien.",
+              "Formation de vos collaborateurs à l'administration du site ou de la plateforme, remise de la documentation et des accès. Vous gardez le code et les données ; aucun verrou éditeur.",
           },
         ],
         pricing: [
@@ -134,7 +134,7 @@ export const GARGES_LES_GONESSE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité. Sites et plateformes en code custom, hébergés en Union européenne par défaut, conformes RGPD et AI Act ; registre des traitements et DPA sur demande. Vous restez propriétaire du code et des données, sans verrou éditeur : la solution est reprenable en interne ou par tout prestataire francilien. Nous revendiquons UX/UI, conception mobile, e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop) et briques IA — sans recourir à des plateformes no-code propriétaires.",
+          "Devis remis selon la complexité. Sites et plateformes en code custom, hébergés en Union européenne par défaut, conformes RGPD et AI Act ; registre des traitements et DPA sur demande. Nous revendiquons UX/UI, conception mobile, e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop) et briques IA — sans recourir à des plateformes no-code propriétaires.",
       },
       en: {
         hero: "Garges-lès-Gonesse (Val-d'Oise) is a logistics and retail town in the northern outer ring of Paris, structured by the Muette business zone (36.42 ha, over a thousand establishments) and the Doucettes zone, where carriers and logistics providers cluster — GIST France, Herport, IDF Logistique, SMTP, Aigle Transport & Logistique — around the Cora hypermarket on Boulevard de la Muette. Axion-IA designs and ships AI-augmented websites and SaaS platforms for these companies: shipment tracking, quotes and e-commerce, customer portals — all in custom code, hosted in the European Union and GDPR-compliant.",
@@ -148,7 +148,7 @@ export const GARGES_LES_GONESSE_COPY: VilleCopy = {
           {
             step: "Kick-off in Garges-lès-Gonesse",
             detail:
-              "On-site launch meeting — Muette zone, Doucettes zone or your offices — to map your real flows (orders, shipments, quotes, bookings) and scope the site or platform. Quote issued from 24-48 h depending on complexity.",
+              "On-site launch meeting — Muette zone, Doucettes zone or your offices — to map your real flows (orders, shipments, quotes, bookings) and scope the site or platform. Quote issued depending on complexity.",
           },
           {
             step: "UX/UI design and architecture",
@@ -220,7 +220,7 @@ export const GARGES_LES_GONESSE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote issued from 24-48 h depending on complexity. Sites and platforms in custom code, hosted in the European Union by default, compliant with GDPR and the AI Act; processing records and DPA on request. You remain owner of the code and data, with no vendor lock-in: the solution can be taken over in-house or by any Île-de-France provider. We claim UX/UI, mobile design, multi-CMS e-commerce (WooCommerce, Shopify, PrestaShop) and AI building blocks — without resorting to proprietary no-code platforms.",
+          "Quote issued depending on complexity. Sites and platforms in custom code, hosted in the European Union by default, compliant with GDPR and the AI Act; processing records and DPA on request. You remain owner of the code and data, with no vendor lock-in: the solution can be taken over in-house or by any Île-de-France provider. We claim UX/UI, mobile design, multi-CMS e-commerce (WooCommerce, Shopify, PrestaShop) and AI building blocks — without resorting to proprietary no-code platforms.",
       },
     },
   },
@@ -248,7 +248,7 @@ export const GARGES_LES_GONESSE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux de Garges-lès-Gonesse accompagnez-vous en priorité ?",
-      a: "Nous priorisons les TPE et PME du commerce de détail, du transport et de la logistique péri-aéroportuaire (Le Bourget, Roissy), de la construction et de la restauration.",
+      a: "Nous priorisons les PME et TPE du commerce de détail, du transport et de la logistique péri-aéroportuaire (Le Bourget, Roissy), de la construction et de la restauration.",
     },
   ],
 };

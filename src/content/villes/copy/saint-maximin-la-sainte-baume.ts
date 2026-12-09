@@ -38,12 +38,12 @@ export const SAINT_MAXIMIN_LA_SAINTE_BAUME_COPY: VilleCopy = {
       en: "Interventions IA sur site à Saint-Maximin-la-Sainte-Baume : formats adaptés aux artisans, PME industrielles, hôtels-restaurants et commerces. Vos équipes acquièrent l'autonomie sur les outils IA déployés.",
     },
     implementation: {
-      fr: "Implémentation IA à Saint-Maximin-la-Sainte-Baume : automatisation devis artisans, outils prédictifs PME industrielles, gestion réservations hôtelières, optimisation flux pèlerinages. Adapté TPE/PME centre-Var.",
-      en: "Implémentation IA à Saint-Maximin-la-Sainte-Baume : automatisation devis artisans, outils prédictifs PME industrielles, gestion réservations hôtelières, optimisation flux pèlerinages. Adapté TPE/PME centre-Var.",
+      fr: "Implémentation IA à Saint-Maximin-la-Sainte-Baume : automatisation devis artisans, outils prédictifs PME industrielles, gestion réservations hôtelières, optimisation flux pèlerinages. Adapté PME/TPE centre-Var.",
+      en: "Implémentation IA à Saint-Maximin-la-Sainte-Baume : automatisation devis artisans, outils prédictifs PME industrielles, gestion réservations hôtelières, optimisation flux pèlerinages. Adapté PME/TPE centre-Var.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Maximin-la-Sainte-Baume : sessions dans vos locaux ou en visio. Dirigeants TPE/PME artisanat, industrie, hôtellerie-restauration et commerce centre-Var.",
-      en: "Coaching 1-to-1 à Saint-Maximin-la-Sainte-Baume : sessions dans vos locaux ou en visio. Dirigeants TPE/PME artisanat, industrie, hôtellerie-restauration et commerce centre-Var.",
+      fr: "Coaching 1-to-1 à Saint-Maximin-la-Sainte-Baume : sessions dans vos locaux ou en visio. Dirigeants PME/TPE artisanat, industrie, hôtellerie-restauration et commerce centre-Var.",
+      en: "Coaching 1-to-1 à Saint-Maximin-la-Sainte-Baume : sessions dans vos locaux ou en visio. Dirigeants PME/TPE artisanat, industrie, hôtellerie-restauration et commerce centre-Var.",
     },
   },
   faqGeolocalisee: [

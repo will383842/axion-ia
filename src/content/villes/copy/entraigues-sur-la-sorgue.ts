@@ -34,8 +34,8 @@ export const ENTRAIGUES_SUR_LA_SORGUE_COPY: VilleCopy = {
       en: "Audit IA à Entraigues-sur-la-Sorgue : diagnostic adapté aux TPE artisans, PME logistiques, négoces, maraîchers et commerces du nord-est avignonnais. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Entraigues-sur-la-Sorgue : ateliers pour équipes TPE/PME logistique, négoces, maraîchers, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
-      en: "Interventions IA sur site à Entraigues-sur-la-Sorgue : ateliers pour équipes TPE/PME logistique, négoces, maraîchers, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
+      fr: "Interventions IA sur site à Entraigues-sur-la-Sorgue : ateliers pour équipes PME/TPE logistique, négoces, maraîchers, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
+      en: "Interventions IA sur site à Entraigues-sur-la-Sorgue : ateliers pour équipes PME/TPE logistique, négoces, maraîchers, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
     },
     implementation: {
       fr: "Implémentation IA à Entraigues-sur-la-Sorgue : optimisation tournées logistiques, gestion stocks négoces, prévision récoltes maraîchères, automatisation devis BTP, agents conversationnels SAV commerces. RGPD strict.",

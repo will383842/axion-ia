@@ -38,12 +38,12 @@ export const VILLEMANDEUR_COPY: VilleCopy = {
       en: "Interventions IA sur site à Villemandeur : formats adaptés à l'entrepôt logistique, à l'atelier industriel, au commerce ou au bureau PME. Vos équipes terrain et back-office repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Villemandeur : automatisation supply chain, prédiction maintenance industrielle, agents conversationnels client, CRM augmentés, classification documents. Adapté aux TPE/PME du Montargois.",
-      en: "Implémentation IA à Villemandeur : automatisation supply chain, prédiction maintenance industrielle, agents conversationnels client, CRM augmentés, classification documents. Adapté aux TPE/PME du Montargois.",
+      fr: "Implémentation IA à Villemandeur : automatisation supply chain, prédiction maintenance industrielle, agents conversationnels client, CRM augmentés, classification documents. Adapté aux PME/TPE du Montargois.",
+      en: "Implémentation IA à Villemandeur : automatisation supply chain, prédiction maintenance industrielle, agents conversationnels client, CRM augmentés, classification documents. Adapté aux PME/TPE du Montargois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villemandeur : sessions dans votre entrepôt, atelier, commerce ou bureau. Artisans, commerçants, gérants TPE/PME et industriels de l'agglo Montargis souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Villemandeur : sessions dans votre entrepôt, atelier, commerce ou bureau. Artisans, commerçants, gérants TPE/PME et industriels de l'agglo Montargis souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Villemandeur : sessions dans votre entrepôt, atelier, commerce ou bureau. Artisans, commerçants, gérants PME/TPE et industriels de l'agglo Montargis souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Villemandeur : sessions dans votre entrepôt, atelier, commerce ou bureau. Artisans, commerçants, gérants PME/TPE et industriels de l'agglo Montargis souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

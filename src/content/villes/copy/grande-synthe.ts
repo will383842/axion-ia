@@ -6,18 +6,18 @@ import type { VilleCopy } from "./types";
 
 export const GRANDE_SYNTHE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet de conseil en intelligence artificielle pour TPE et PME francophones, intervient à Grande-Synthe, commune de 20 239 habitants du département du Nord, située à 6 km à l'ouest de Dunkerque et intégrée au Grand Port Maritime. Nous accompagnons les sous-traitants industriels, prestataires logistiques et PME du tissu portuaire qui gravitent autour d'ArcelorMittal et des activités du port. Notre code custom automatise les flux administratifs, les bons de livraison et les relances client des structures de moins de 50 salariés. Les ETI peuvent également bénéficier de nos services, mais notre cœur de cible reste TPE et PME.",
+    "Axion-IA, cabinet de conseil en intelligence artificielle pour PME et TPE francophones, intervient à Grande-Synthe, commune de 20 239 habitants du département du Nord, située à 6 km à l'ouest de Dunkerque et intégrée au Grand Port Maritime. Nous accompagnons les sous-traitants industriels, prestataires logistiques et PME du tissu portuaire qui gravitent autour d'ArcelorMittal et des activités du port. Notre code custom automatise les flux administratifs, les bons de livraison et les relances client des structures de moins de 50 salariés. Les ETI peuvent également bénéficier de nos services, mais notre cœur de cible reste PME et TPE.",
   pitchEn:
-    "Axion-IA, cabinet de conseil en intelligence artificielle pour TPE et PME francophones, intervient à Grande-Synthe, commune de 20 239 habitants du département du Nord, située à 6 km à l'ouest de Dunkerque et intégrée au Grand Port Maritime. Nous accompagnons les sous-traitants industriels, prestataires logistiques et PME du tissu portuaire qui gravitent autour d'ArcelorMittal et des activités du port. Notre code custom automatise les flux administratifs, les bons de livraison et les relances client des structures de moins de 50 salariés. Les ETI peuvent également bénéficier de nos services, mais notre cœur de cible reste TPE et PME.",
+    "Axion-IA, cabinet de conseil en intelligence artificielle pour PME et TPE francophones, intervient à Grande-Synthe, commune de 20 239 habitants du département du Nord, située à 6 km à l'ouest de Dunkerque et intégrée au Grand Port Maritime. Nous accompagnons les sous-traitants industriels, prestataires logistiques et PME du tissu portuaire qui gravitent autour d'ArcelorMittal et des activités du port. Notre code custom automatise les flux administratifs, les bons de livraison et les relances client des structures de moins de 50 salariés. Les ETI peuvent également bénéficier de nos services, mais notre cœur de cible reste PME et TPE.",
   directAnswerFr:
-    "Axion-IA accompagne les TPE et PME de Grande-Synthe (Nord, 20 239 habitants) — sous-traitants industriels, transporteurs, entrepôts et prestataires de services gravitant autour du Grand Port Maritime de Dunkerque et d'ArcelorMittal. Nous automatisons en code custom (Python, Node.js, pas de no-code) la gestion documentaire, les bons de livraison, les relances client et la qualification de prospects. Notre équipe se déplace sur site dans un délai de 5 jours ouvrés. Les ETI sont également servies, mais notre cœur de cible reste les structures de moins de 50 salariés.",
+    "Axion-IA accompagne les PME et TPE de Grande-Synthe (Nord, 20 239 habitants) — sous-traitants industriels, transporteurs, entrepôts et prestataires de services gravitant autour du Grand Port Maritime de Dunkerque et d'ArcelorMittal. Nous automatisons en code custom (Python, Node.js, pas de no-code) la gestion documentaire, les bons de livraison, les relances client et la qualification de prospects. Notre équipe se déplace sur site dans un délai de 5 jours ouvrés. Les ETI sont également servies, mais notre cœur de cible reste les structures de moins de 50 salariés.",
   directAnswerEn:
-    "Axion-IA accompagne les TPE et PME de Grande-Synthe (Nord, 20 239 habitants) — sous-traitants industriels, transporteurs, entrepôts et prestataires de services gravitant autour du Grand Port Maritime de Dunkerque et d'ArcelorMittal. Nous automatisons en code custom (Python, Node.js, pas de no-code) la gestion documentaire, les bons de livraison, les relances client et la qualification de prospects. Notre équipe se déplace sur site dans un délai de 5 jours ouvrés. Les ETI sont également servies, mais notre cœur de cible reste les structures de moins de 50 salariés.",
+    "Axion-IA accompagne les PME et TPE de Grande-Synthe (Nord, 20 239 habitants) — sous-traitants industriels, transporteurs, entrepôts et prestataires de services gravitant autour du Grand Port Maritime de Dunkerque et d'ArcelorMittal. Nous automatisons en code custom (Python, Node.js, pas de no-code) la gestion documentaire, les bons de livraison, les relances client et la qualification de prospects. Notre équipe se déplace sur site dans un délai de 5 jours ouvrés. Les ETI sont également servies, mais notre cœur de cible reste les structures de moins de 50 salariés.",
   seoHook: "métallurgie & logistique portuaire",
   ecosystemFr:
-    "Grande-Synthe est intégrée à la Communauté urbaine de Dunkerque et abrite une partie du Grand Port Maritime de Dunkerque, troisième port français. L'écosystème économique local est dominé par la métallurgie (ArcelorMittal), les activités portuaires, la logistique et l'entreposage. Autour de ces grands donneurs d'ordres gravite un dense tissu de sous-traitants industriels, transporteurs et prestataires de services aux entreprises — autant de TPE et PME potentiellement clientes Axion-IA.",
+    "Grande-Synthe est intégrée à la Communauté urbaine de Dunkerque et abrite une partie du Grand Port Maritime de Dunkerque, troisième port français. L'écosystème économique local est dominé par la métallurgie (ArcelorMittal), les activités portuaires, la logistique et l'entreposage. Autour de ces grands donneurs d'ordres gravite un dense tissu de sous-traitants industriels, transporteurs et prestataires de services aux entreprises — autant de PME et TPE potentiellement clientes Axion-IA.",
   ecosystemEn:
-    "Grande-Synthe est intégrée à la Communauté urbaine de Dunkerque et abrite une partie du Grand Port Maritime de Dunkerque, troisième port français. L'écosystème économique local est dominé par la métallurgie (ArcelorMittal), les activités portuaires, la logistique et l'entreposage. Autour de ces grands donneurs d'ordres gravite un dense tissu de sous-traitants industriels, transporteurs et prestataires de services aux entreprises — autant de TPE et PME potentiellement clientes Axion-IA.",
+    "Grande-Synthe est intégrée à la Communauté urbaine de Dunkerque et abrite une partie du Grand Port Maritime de Dunkerque, troisième port français. L'écosystème économique local est dominé par la métallurgie (ArcelorMittal), les activités portuaires, la logistique et l'entreposage. Autour de ces grands donneurs d'ordres gravite un dense tissu de sous-traitants industriels, transporteurs et prestataires de services aux entreprises — autant de PME et TPE potentiellement clientes Axion-IA.",
   distancesFr:
     "Grande-Synthe est à 6 km de la gare de Dunkerque (TGV vers Paris en 1 h 30), à 85 km de l'aéroport de Lille-Lesquin, et à 25 km du tunnel sous la Manche via l'A16.",
   distancesEn:
@@ -44,14 +44,14 @@ export const GRANDE_SYNTHE_COPY: VilleCopy = {
       en: "Implémentation IA à Grande-Synthe dès {{price:impl-poc|entry}} : intégration sur-mesure avec ERP industriels, GMAO et systèmes de gestion documentaire portuaire, conformité RGPD.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Grande-Synthe dès {{price:intervention-dirigeants|flat}} pour dirigeants de TPE et PME industrielles ou logistiques : prise en main des outils IA, sessions sur site ou visio.",
-      en: "Accompagnement un-à-un à Grande-Synthe dès {{price:intervention-dirigeants|flat}} pour dirigeants de TPE et PME industrielles ou logistiques : prise en main des outils IA, sessions sur site ou visio.",
+      fr: "Accompagnement un-à-un à Grande-Synthe dès {{price:intervention-dirigeants|flat}} pour dirigeants de PME et TPE industrielles ou logistiques : prise en main des outils IA, sessions sur site ou visio.",
+      en: "Accompagnement un-à-un à Grande-Synthe dès {{price:intervention-dirigeants|flat}} pour dirigeants de PME et TPE industrielles ou logistiques : prise en main des outils IA, sessions sur site ou visio.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Grande-Synthe des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie portuaire et industrielle adossée au Grand Port Maritime de Dunkerque, troisième port français, et au tissu de sous-traitants qui gravite autour d'ArcelorMittal Dunkerque, d'Aluminium Dunkerque (électrolyse, 285 000 t/an) et d'Industeel. Que vous soyez un commerçant du cœur de ville, un transporteur des zones portuaires ou un sous-traitant de la sidérurgie, on construit ou on augmente votre outil web autour de vos vrais flux métier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Kick-off en présentiel à Grande-Synthe, près du Palais du Littoral, puis itérations à distance par sprints avec démos hebdomadaires.",
+        hero: "Axion-IA conçoit et augmente à Grande-Synthe des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie portuaire et industrielle adossée au Grand Port Maritime de Dunkerque, troisième port français, et au tissu de sous-traitants qui gravite autour d'ArcelorMittal Dunkerque, d'Aluminium Dunkerque (électrolyse, 285 000 t/an) et d'Industeel. Que vous soyez un commerçant du cœur de ville, un transporteur des zones portuaires ou un sous-traitant de la sidérurgie, on construit ou on augmente votre outil web autour de vos vrais flux métier. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Grande-Synthe, près du Palais du Littoral, puis itérations à distance par sprints avec démos hebdomadaires.",
         whyHere: [
           "Économie adossée au Grand Port Maritime de Dunkerque, troisième port français : pour les transporteurs, transitaires et prestataires logistiques implantés dans les zones portuaires de Grande-Synthe, on construit des portails de suivi d'expédition, des extranets clients et des bons de livraison dématérialisés augmentés à l'IA, branchés sur vos systèmes de gestion documentaire existants.",
           "Pôle métallurgie et sidérurgie de premier plan : autour d'ArcelorMittal Dunkerque, d'Aluminium Dunkerque (550 salariés, électrolyse), d'Industeel et de Bozel Europe gravite un dense réseau de sous-traitants et de maintenance industrielle. On greffe l'IA sur l'existant (widget, API, plugin) pour qualifier les demandes de devis, structurer les ordres de fabrication et automatiser les relances, sans refonte coûteuse de votre SI.",
@@ -62,7 +62,7 @@ export const GRANDE_SYNTHE_COPY: VilleCopy = {
           {
             step: "Cadrage à Grande-Synthe",
             detail:
-              "Atelier sur site (zones d'activité portuaires, parc d'entreprises, cœur de ville près du Palais du Littoral) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux métier. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (zones d'activité portuaires, parc d'entreprises, cœur de ville près du Palais du Littoral) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux métier. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const GRANDE_SYNTHE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie via une documentation claire et une session de transfert dédiée, sans verrou technique ni abonnement imposé par Axion-IA — et l'ensemble reste repris en interne ou par un prestataire local des Hauts-de-France.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie via une documentation claire et une session de transfert dédiée.",
           },
         ],
         pricing: [
@@ -130,14 +130,14 @@ export const GRANDE_SYNTHE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Grande-Synthe, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage sur site à Grande-Synthe, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de signer.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris pendant les pics d'activité portuaire ou de production sidérurgique. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. Le tout est transférable à tout prestataire local des Hauts-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris pendant les pics d'activité portuaire ou de production sidérurgique. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Grande-Synthe des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie portuaire et industrielle adossée au Grand Port Maritime de Dunkerque, troisième port français, et au tissu de sous-traitants qui gravite autour d'ArcelorMittal Dunkerque, d'Aluminium Dunkerque (électrolyse, 285 000 t/an) et d'Industeel. Que vous soyez un commerçant du cœur de ville, un transporteur des zones portuaires ou un sous-traitant de la sidérurgie, on construit ou on augmente votre outil web autour de vos vrais flux métier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Kick-off en présentiel à Grande-Synthe, près du Palais du Littoral, puis itérations à distance par sprints avec démos hebdomadaires.",
+        hero: "Axion-IA conçoit et augmente à Grande-Synthe des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie portuaire et industrielle adossée au Grand Port Maritime de Dunkerque, troisième port français, et au tissu de sous-traitants qui gravite autour d'ArcelorMittal Dunkerque, d'Aluminium Dunkerque (électrolyse, 285 000 t/an) et d'Industeel. Que vous soyez un commerçant du cœur de ville, un transporteur des zones portuaires ou un sous-traitant de la sidérurgie, on construit ou on augmente votre outil web autour de vos vrais flux métier. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Grande-Synthe, près du Palais du Littoral, puis itérations à distance par sprints avec démos hebdomadaires.",
         whyHere: [
           "Économie adossée au Grand Port Maritime de Dunkerque, troisième port français : pour les transporteurs, transitaires et prestataires logistiques implantés dans les zones portuaires de Grande-Synthe, on construit des portails de suivi d'expédition, des extranets clients et des bons de livraison dématérialisés augmentés à l'IA, branchés sur vos systèmes de gestion documentaire existants.",
           "Pôle métallurgie et sidérurgie de premier plan : autour d'ArcelorMittal Dunkerque, d'Aluminium Dunkerque (550 salariés, électrolyse), d'Industeel et de Bozel Europe gravite un dense réseau de sous-traitants et de maintenance industrielle. On greffe l'IA sur l'existant (widget, API, plugin) pour qualifier les demandes de devis, structurer les ordres de fabrication et automatiser les relances, sans refonte coûteuse de votre SI.",
@@ -148,7 +148,7 @@ export const GRANDE_SYNTHE_COPY: VilleCopy = {
           {
             step: "Cadrage à Grande-Synthe",
             detail:
-              "Atelier sur site (zones d'activité portuaires, parc d'entreprises, cœur de ville près du Palais du Littoral) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux métier. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (zones d'activité portuaires, parc d'entreprises, cœur de ville près du Palais du Littoral) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux métier. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -168,7 +168,7 @@ export const GRANDE_SYNTHE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie via une documentation claire et une session de transfert dédiée, sans verrou technique ni abonnement imposé par Axion-IA — et l'ensemble reste repris en interne ou par un prestataire local des Hauts-de-France.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie via une documentation claire et une session de transfert dédiée.",
           },
         ],
         pricing: [
@@ -216,11 +216,11 @@ export const GRANDE_SYNTHE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Grande-Synthe, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage sur site à Grande-Synthe, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de signer.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris pendant les pics d'activité portuaire ou de production sidérurgique. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. Le tout est transférable à tout prestataire local des Hauts-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris pendant les pics d'activité portuaire ou de production sidérurgique. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
     },
   },
@@ -244,7 +244,7 @@ export const GRANDE_SYNTHE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs Axion-IA cible-t-elle à Grande-Synthe ?",
-      a: "Nous accompagnons en priorité les TPE et PME de Grande-Synthe : sous-traitants métallurgie, transporteurs, entrepôts, maintenance industrielle, commerce de gros. Les ETI restent marginales.",
+      a: "Nous accompagnons en priorité les PME et TPE de Grande-Synthe : sous-traitants métallurgie, transporteurs, entrepôts, maintenance industrielle, commerce de gros. Les ETI restent marginales.",
     },
     {
       q: "Proposez-vous des solutions no-code à Grande-Synthe ?",

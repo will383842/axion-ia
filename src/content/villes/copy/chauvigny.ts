@@ -42,8 +42,8 @@ export const CHAUVIGNY_COPY: VilleCopy = {
       en: "Implémentation IA à Chauvigny : agents conversationnels visiteurs multilingue, classification photos patrimoine, optimisation flux carrières, automatisation devis BTP/pierre, CRM augmenté artisans. Est Vienne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chauvigny : sessions dans votre atelier, carrière, office de tourisme ou en visio. Dirigeants carriers, artisans pierre, acteurs tourisme, gérants TPE/PME chauvinois souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Chauvigny : sessions dans votre atelier, carrière, office de tourisme ou en visio. Dirigeants carriers, artisans pierre, acteurs tourisme, gérants TPE/PME chauvinois souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Chauvigny : sessions dans votre atelier, carrière, office de tourisme ou en visio. Dirigeants carriers, artisans pierre, acteurs tourisme, gérants PME/TPE chauvinois souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Chauvigny : sessions dans votre atelier, carrière, office de tourisme ou en visio. Dirigeants carriers, artisans pierre, acteurs tourisme, gérants PME/TPE chauvinois souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

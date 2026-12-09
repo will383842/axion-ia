@@ -42,8 +42,8 @@ export const SAINT_GENIS_LES_OLLIERES_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Genis-les-Ollières : agents conversationnels B2B/patient, automatisation workflow, classification dossiers, CRM augmentés. Ouest lyonnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Genis-les-Ollières : sessions dans votre bureau, cabinet, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants TPE/PME.",
-      en: "Coaching 1-to-1 à Saint-Genis-les-Ollières : sessions dans votre bureau, cabinet, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants TPE/PME.",
+      fr: "Coaching 1-to-1 à Saint-Genis-les-Ollières : sessions dans votre bureau, cabinet, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants PME/TPE.",
+      en: "Coaching 1-to-1 à Saint-Genis-les-Ollières : sessions dans votre bureau, cabinet, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants PME/TPE.",
     },
   },
   faqGeolocalisee: [

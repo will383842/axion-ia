@@ -42,8 +42,8 @@ export const GLEIZE_COPY: VilleCopy = {
       en: "Implémentation IA à Gleizé : prédiction vendanges, classification photos cépages, agents conversationnels B2B, automatisation workflow. Villefranche Beaujolais Saône.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Gleizé : sessions dans votre bureau, domaine viticole, commerce ou en visio. Dirigeants tertiaires, viticulteurs, artisans, gérants TPE/PME gleizéens.",
-      en: "Coaching 1-to-1 à Gleizé : sessions dans votre bureau, domaine viticole, commerce ou en visio. Dirigeants tertiaires, viticulteurs, artisans, gérants TPE/PME gleizéens.",
+      fr: "Coaching 1-to-1 à Gleizé : sessions dans votre bureau, domaine viticole, commerce ou en visio. Dirigeants tertiaires, viticulteurs, artisans, gérants PME/TPE gleizéens.",
+      en: "Coaching 1-to-1 à Gleizé : sessions dans votre bureau, domaine viticole, commerce ou en visio. Dirigeants tertiaires, viticulteurs, artisans, gérants PME/TPE gleizéens.",
     },
   },
   faqGeolocalisee: [

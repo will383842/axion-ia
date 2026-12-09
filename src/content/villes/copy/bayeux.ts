@@ -42,8 +42,8 @@ export const BAYEUX_COPY: VilleCopy = {
       en: "Implémentation IA à Bayeux : agents conversationnels multilingues visiteurs (Tapisserie, musées Débarquement), automatisation billetterie, gestion saisonnalité touristique, classification avis clients.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bayeux : sessions dans votre site touristique, hôtel, commerce ou en visio. Acteurs tourisme patrimoine, hôteliers, commerçants centre historique, gérants TPE/PME du Bessin.",
-      en: "Coaching 1-to-1 à Bayeux : sessions dans votre site touristique, hôtel, commerce ou en visio. Acteurs tourisme patrimoine, hôteliers, commerçants centre historique, gérants TPE/PME du Bessin.",
+      fr: "Coaching 1-to-1 à Bayeux : sessions dans votre site touristique, hôtel, commerce ou en visio. Acteurs tourisme patrimoine, hôteliers, commerçants centre historique, gérants PME/TPE du Bessin.",
+      en: "Coaching 1-to-1 à Bayeux : sessions dans votre site touristique, hôtel, commerce ou en visio. Acteurs tourisme patrimoine, hôteliers, commerçants centre historique, gérants PME/TPE du Bessin.",
     },
   },
   faqGeolocalisee: [

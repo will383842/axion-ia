@@ -38,8 +38,8 @@ export const BRETIGNOLLES_SUR_MER_COPY: VilleCopy = {
       en: "Interventions IA sur site à Bretignolles-sur-Mer : formats adaptés à l'hôtel, le camping, le restaurant, l'école de surf ou le cabinet libéral. Vos équipes repartent autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Bretignolles-sur-Mer : gestion réservations, yield management saisonnier, CRM clients fidèles, automatisation accueil, agents conversationnels multilingues pour les TPE/PME du littoral.",
-      en: "Implémentation IA à Bretignolles-sur-Mer : gestion réservations, yield management saisonnier, CRM clients fidèles, automatisation accueil, agents conversationnels multilingues pour les TPE/PME du littoral.",
+      fr: "Implémentation IA à Bretignolles-sur-Mer : gestion réservations, yield management saisonnier, CRM clients fidèles, automatisation accueil, agents conversationnels multilingues pour les PME/TPE du littoral.",
+      en: "Implémentation IA à Bretignolles-sur-Mer : gestion réservations, yield management saisonnier, CRM clients fidèles, automatisation accueil, agents conversationnels multilingues pour les PME/TPE du littoral.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Bretignolles-sur-Mer : sessions dans vos locaux ou en visio. Dirigeants TPE artisans, gérants hôtels, campings, restaurants, écoles de surf et professions libérales de la côte vendéenne.",
@@ -65,7 +65,7 @@ export const BRETIGNOLLES_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Bretignolles-sur-Mer ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Bretignolles-sur-Mer. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Bretignolles-sur-Mer. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

@@ -42,8 +42,8 @@ export const AURIOL_COPY: VilleCopy = {
       en: "Implémentation IA à Auriol : automatisation traçabilité viticole, agents IA gestion domaine, extraction données comptables, optimisation planning artisan.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Auriol : sessions pour dirigeants TPE/PME, viticulteurs et artisans de la vallée de l'Huveaune souhaitant intégrer l'IA dans leur activité.",
-      en: "Coaching 1-to-1 à Auriol : sessions pour dirigeants TPE/PME, viticulteurs et artisans de la vallée de l'Huveaune souhaitant intégrer l'IA dans leur activité.",
+      fr: "Coaching 1-to-1 à Auriol : sessions pour dirigeants PME/TPE, viticulteurs et artisans de la vallée de l'Huveaune souhaitant intégrer l'IA dans leur activité.",
+      en: "Coaching 1-to-1 à Auriol : sessions pour dirigeants PME/TPE, viticulteurs et artisans de la vallée de l'Huveaune souhaitant intégrer l'IA dans leur activité.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const AURIOL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Auriol ?",
-      a: "Nos consultants interviennent sur site à Auriol sous 5 jours ouvrés. Déplacement sur site.",
+      a: "Nos consultants interviennent sur site à Auriol dans un délai précisé au devis. Déplacement sur site.",
     },
   ],
 };

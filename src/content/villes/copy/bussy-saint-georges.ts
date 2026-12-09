@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const BUSSY_SAINT_GEORGES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Bussy-Saint-Georges, commune de 27 498 habitants en Seine-et-Marne (secteur 3 de Marne-la-Vallée). Notre cabinet déploie du code IA sur mesure pour les artisans, commerces et sociétés de services implantés autour du parc Gustave-Eiffel, de la ZAC du Sycomore et de la zone d'activité de la Rucherie. En complément, nos interventions répondent aux besoins d'automatisation des ETI locales du commerce de gros, du transport et de l'hébergement-restauration (652 unités légales recensées en 2019).",
+    "Axion-IA accompagne les PME et TPE de Bussy-Saint-Georges, commune de 27 498 habitants en Seine-et-Marne (secteur 3 de Marne-la-Vallée). Notre cabinet déploie du code IA sur mesure pour les artisans, commerces et sociétés de services implantés autour du parc Gustave-Eiffel, de la ZAC du Sycomore et de la zone d'activité de la Rucherie. En complément, nos interventions répondent aux besoins d'automatisation des ETI locales du commerce de gros, du transport et de l'hébergement-restauration (652 unités légales recensées en 2019).",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Bussy-Saint-Georges, commune de 27 498 habitants en Seine-et-Marne (secteur 3 de Marne-la-Vallée). Notre cabinet déploie du code IA sur mesure pour les artisans, commerces et sociétés de services implantés autour du parc Gustave-Eiffel, de la ZAC du Sycomore et de la zone d'activité de la Rucherie. En complément, nos interventions répondent aux besoins d'automatisation des ETI locales du commerce de gros, du transport et de l'hébergement-restauration (652 unités légales recensées en 2019).",
+    "Axion-IA accompagne les PME et TPE de Bussy-Saint-Georges, commune de 27 498 habitants en Seine-et-Marne (secteur 3 de Marne-la-Vallée). Notre cabinet déploie du code IA sur mesure pour les artisans, commerces et sociétés de services implantés autour du parc Gustave-Eiffel, de la ZAC du Sycomore et de la zone d'activité de la Rucherie. En complément, nos interventions répondent aux besoins d'automatisation des ETI locales du commerce de gros, du transport et de l'hébergement-restauration (652 unités légales recensées en 2019).",
   directAnswerFr:
-    "Axion-IA intervient à Bussy-Saint-Georges pour automatiser les processus métier des TPE et PME locales : devis, facturation, relances clients, gestion administrative. Notre cabinet conçoit du code IA sur mesure (pas de no-code) adapté au tissu économique de la communauté d'agglomération Marne et Gondoire. Les PME du parc Gustave-Eiffel et les commerces du centre-ville bénéficient d'un Audit sur place à {{price:audit-flash|flat}}, suivi d'interventions ciblées. Les ETI locales (transport, logistique, hébergement) sont également couvertes.",
+    "Axion-IA intervient à Bussy-Saint-Georges pour automatiser les processus métier des PME et TPE locales : devis, facturation, relances clients, gestion administrative. Notre cabinet conçoit du code IA sur mesure (pas de no-code) adapté au tissu économique de la communauté d'agglomération Marne et Gondoire. Les PME du parc Gustave-Eiffel et les commerces du centre-ville bénéficient d'un Audit sur place à {{price:audit-flash|flat}}, suivi d'interventions ciblées. Les ETI locales (transport, logistique, hébergement) sont également couvertes.",
   directAnswerEn:
-    "Axion-IA intervient à Bussy-Saint-Georges pour automatiser les processus métier des TPE et PME locales : devis, facturation, relances clients, gestion administrative. Notre cabinet conçoit du code IA sur mesure (pas de no-code) adapté au tissu économique de la communauté d'agglomération Marne et Gondoire. Les PME du parc Gustave-Eiffel et les commerces du centre-ville bénéficient d'un Audit sur place à {{price:audit-flash|flat}}, suivi d'interventions ciblées. Les ETI locales (transport, logistique, hébergement) sont également couvertes.",
+    "Axion-IA intervient à Bussy-Saint-Georges pour automatiser les processus métier des PME et TPE locales : devis, facturation, relances clients, gestion administrative. Notre cabinet conçoit du code IA sur mesure (pas de no-code) adapté au tissu économique de la communauté d'agglomération Marne et Gondoire. Les PME du parc Gustave-Eiffel et les commerces du centre-ville bénéficient d'un Audit sur place à {{price:audit-flash|flat}}, suivi d'interventions ciblées. Les ETI locales (transport, logistique, hébergement) sont également couvertes.",
   seoHook: "commerce, transport & services aux PME",
   ecosystemFr:
     "Bussy-Saint-Georges s'appuie sur le parc Gustave-Eiffel au sud de la commune et la ZAC du Sycomore, dans la communauté d'agglomération Marne et Gondoire. La zone Léonard-de-Vinci et le secteur de la Rucherie (80 hectares) prolongent l'offre foncière pour PME. En 2020, 457 entreprises ont été créées sur la commune, traduisant un tissu entrepreneurial actif autour du commerce, du transport et des services.",
@@ -31,20 +31,20 @@ export const BUSSY_SAINT_GEORGES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4h sur site à Bussy-Saint-Georges pour les TPE et PME du parc Gustave-Eiffel ou du centre-ville — {{price:audit-flash|flat}}.",
-      en: "Audit sur place 4h sur site à Bussy-Saint-Georges pour les TPE et PME du parc Gustave-Eiffel ou du centre-ville — {{price:audit-flash|flat}}.",
+      fr: "Audit sur place 4h sur site à Bussy-Saint-Georges pour les PME et TPE du parc Gustave-Eiffel ou du centre-ville — {{price:audit-flash|flat}}.",
+      en: "Audit sur place 4h sur site à Bussy-Saint-Georges pour les PME et TPE du parc Gustave-Eiffel ou du centre-ville — {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions Axion-IA à Bussy-Saint-Georges pour automatiser devis, facturation, relances et tâches administratives des TPE/PME.",
-      en: "Interventions Axion-IA à Bussy-Saint-Georges pour automatiser devis, facturation, relances et tâches administratives des TPE/PME.",
+      fr: "Interventions Axion-IA à Bussy-Saint-Georges pour automatiser devis, facturation, relances et tâches administratives des PME/TPE.",
+      en: "Interventions Axion-IA à Bussy-Saint-Georges pour automatiser devis, facturation, relances et tâches administratives des PME/TPE.",
     },
     implementation: {
       fr: "Implémentation de code IA sur mesure à Bussy-Saint-Georges pour les PME de la ZAC du Sycomore ou de la Rucherie — pas de no-code.",
       en: "Implémentation de code IA sur mesure à Bussy-Saint-Georges pour les PME de la ZAC du Sycomore ou de la Rucherie — pas de no-code.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un des dirigeants de TPE/PME à Bussy-Saint-Georges pour cadrer leur feuille de route IA.",
-      en: "Accompagnement un-à-un des dirigeants de TPE/PME à Bussy-Saint-Georges pour cadrer leur feuille de route IA.",
+      fr: "Accompagnement un-à-un des dirigeants de PME/TPE à Bussy-Saint-Georges pour cadrer leur feuille de route IA.",
+      en: "Accompagnement un-à-un des dirigeants de PME/TPE à Bussy-Saint-Georges pour cadrer leur feuille de route IA.",
     },
   },
   services: {
@@ -129,11 +129,11 @@ export const BUSSY_SAINT_GEORGES_COPY: VilleCopy = {
           },
           {
             q: "Le code et les données restent-ils chez nous ?",
-            a: "Oui. Vous récupérez l'intégralité du code source et restez propriétaire de vos données, hébergées en Union européenne et conformes RGPD. Aucun lock-in Axion-IA : votre plateforme est maintenable par vos équipes ou tout prestataire d'Île-de-France après la mission.",
+            a: "Oui. Hébergées en Union européenne et conformes RGPD.",
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, périmètre et architecture chiffrés avant signature. Code source intégralement remis, hébergement en Union européenne par défaut, conformité RGPD (minimisation, registre, sous-traitance encadrée). Nous revendiquons UX/UI et mobile, e-commerce multi-CMS et intégration IA (chatbot RAG, recherche sémantique, multilingue FR/anglais/chinois). Aucun verrou éditeur : votre plateforme reste maintenable par vos équipes ou un intégrateur tiers d'Île-de-France après la mission.",
+          "Devis selon la complexité, périmètre et architecture chiffrés avant signature. Code source intégralement remis, hébergement en Union européenne par défaut, conformité RGPD (minimisation, registre, sous-traitance encadrée). Nous revendiquons UX/UI et mobile, e-commerce multi-CMS et intégration IA (chatbot RAG, recherche sémantique, multilingue FR/anglais/chinois). Aucun verrou éditeur : votre plateforme reste maintenable par vos équipes ou un intégrateur tiers d'Île-de-France après la mission.",
       },
       en: {
         hero: "Axion-IA designs AI-augmented websites and SaaS platforms in Bussy-Saint-Georges (77), where the local economy is built around the Gustave-Eiffel logistics park (104 ha, opened late 2007: IBM, Air Liquide, TD Synnex, Toyota Material Handling, Econocom, Logistique Galeries Lafayette, SURYS of the IN Groupe), the SME-focused ZAC Léonard-de-Vinci and the Sycomore eco-district. Across this fabric of 690 employer establishments (9,456 staff), we build bespoke AI-native platforms — distribution client portals, e-commerce order tracking, RAG chatbots, semantic search — in custom code, hosted in the European Union and GDPR-compliant.",
@@ -219,7 +219,7 @@ export const BUSSY_SAINT_GEORGES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity, scope and architecture costed before signature. Full source code handed over, European Union hosting by default, GDPR compliance (minimisation, register, framed sub-processing). We deliver UX/UI and mobile, multi-CMS e-commerce and AI integration (RAG chatbot, semantic search, multilingual FR/English/Chinese). No vendor lock-in: your platform stays maintainable by your teams or a third-party Île-de-France integrator after the mission.",
+          "Quote depending on complexity, scope and architecture costed before signature. Full source code handed over, European Union hosting by default, GDPR compliance (minimisation, register, framed sub-processing). We deliver UX/UI and mobile, multi-CMS e-commerce and AI integration (RAG chatbot, semantic search, multilingual FR/English/Chinese). No vendor lock-in: your platform stays maintainable by your teams or a third-party Île-de-France integrator after the mission.",
       },
     },
   },

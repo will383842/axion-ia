@@ -7,18 +7,18 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_CHAMOND_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Chamond, 35 646 habitants dans la Loire (Auvergne-Rhône-Alpes), est la troisième commune du département, au cœur de la vallée du Gier entre Saint-Étienne (12 km) et Lyon (49 km). Capitale historique du lacet (jusqu'à 75 % de la production nationale dans les années 1920) puis bassin métallurgique (Forges et aciéries de la Marine, plus tard Creusot-Loire jusqu'en 1985), la ville garde aujourd'hui un tissu de PME industrielles, de sous-traitants mécaniques et de commerces. Axion-IA y accompagne les TPE et PME locales avec du code custom (Python/TypeScript), sans no-code.",
+    "Saint-Chamond, 35 646 habitants dans la Loire (Auvergne-Rhône-Alpes), est la troisième commune du département, au cœur de la vallée du Gier entre Saint-Étienne (12 km) et Lyon (49 km). Capitale historique du lacet (jusqu'à 75 % de la production nationale dans les années 1920) puis bassin métallurgique (Forges et aciéries de la Marine, plus tard Creusot-Loire jusqu'en 1985), la ville garde aujourd'hui un tissu de PME industrielles, de sous-traitants mécaniques et de commerces. Axion-IA y accompagne les PME et TPE locales avec du code custom (Python/TypeScript), sans no-code.",
   pitchEn:
-    "Saint-Chamond, 35 646 habitants dans la Loire (Auvergne-Rhône-Alpes), est la troisième commune du département, au cœur de la vallée du Gier entre Saint-Étienne (12 km) et Lyon (49 km). Capitale historique du lacet (jusqu'à 75 % de la production nationale dans les années 1920) puis bassin métallurgique (Forges et aciéries de la Marine, plus tard Creusot-Loire jusqu'en 1985), la ville garde aujourd'hui un tissu de PME industrielles, de sous-traitants mécaniques et de commerces. Axion-IA y accompagne les TPE et PME locales avec du code custom (Python/TypeScript), sans no-code.",
+    "Saint-Chamond, 35 646 habitants dans la Loire (Auvergne-Rhône-Alpes), est la troisième commune du département, au cœur de la vallée du Gier entre Saint-Étienne (12 km) et Lyon (49 km). Capitale historique du lacet (jusqu'à 75 % de la production nationale dans les années 1920) puis bassin métallurgique (Forges et aciéries de la Marine, plus tard Creusot-Loire jusqu'en 1985), la ville garde aujourd'hui un tissu de PME industrielles, de sous-traitants mécaniques et de commerces. Axion-IA y accompagne les PME et TPE locales avec du code custom (Python/TypeScript), sans no-code.",
   directAnswerFr:
-    "Axion-IA intervient à Saint-Chamond (Loire, 35 646 hab.) pour les TPE et PME de la vallée du Gier : ateliers mécaniques, sous-traitants industriels héritiers du bassin métallurgique, commerces du centre-ville, transporteurs, cabinets libéraux. Nous intervenons partout en France, sur place ou à distance, pour des audits, interventions et implémentations, à partir de {{price:intervention-4h|flat}} pour une intervention. Le code est livré en Python/TypeScript, versionné et documenté, sans dépendance no-code propriétaire.",
+    "Axion-IA intervient à Saint-Chamond (Loire, 35 646 hab.) pour les PME et TPE de la vallée du Gier : ateliers mécaniques, sous-traitants industriels héritiers du bassin métallurgique, commerces du centre-ville, transporteurs, cabinets libéraux. Nous intervenons partout en France, sur place ou à distance, pour des audits, interventions et implémentations, à partir de {{price:intervention-4h|flat}} pour une intervention. Le code est livré en Python/TypeScript, versionné et documenté, sans dépendance no-code propriétaire.",
   directAnswerEn:
-    "Axion-IA intervient à Saint-Chamond (Loire, 35 646 hab.) pour les TPE et PME de la vallée du Gier : ateliers mécaniques, sous-traitants industriels héritiers du bassin métallurgique, commerces du centre-ville, transporteurs, cabinets libéraux. Nous intervenons partout en France, sur place ou à distance, pour des audits, interventions et implémentations, à partir de {{price:intervention-4h|flat}} pour une intervention. Le code est livré en Python/TypeScript, versionné et documenté, sans dépendance no-code propriétaire.",
+    "Axion-IA intervient à Saint-Chamond (Loire, 35 646 hab.) pour les PME et TPE de la vallée du Gier : ateliers mécaniques, sous-traitants industriels héritiers du bassin métallurgique, commerces du centre-ville, transporteurs, cabinets libéraux. Nous intervenons partout en France, sur place ou à distance, pour des audits, interventions et implémentations, à partir de {{price:intervention-4h|flat}} pour une intervention. Le code est livré en Python/TypeScript, versionné et documenté, sans dépendance no-code propriétaire.",
   seoHook: "PME industrielles & sous-traitance mécanique",
   ecosystemFr:
-    "Saint-Chamond a hérité d'une longue tradition industrielle : capitale du lacet au tournant du XXe siècle, puis bassin métallurgique structuré par les Forges et aciéries de la Marine (devenues Creusot-Loire, fermées en 1985). Le tissu actuel est dominé par les PME de mécanique, de fonderie, de plasturgie, de transport et logistique, complété par les commerces du centre-ville et les services aux entreprises. La vallée du Gier concentre une sous-traitance industrielle dense, irriguée par l'A47 et la ligne TER Saint-Étienne–Lyon. C'est ce maillage de TPE et PME qui constitue le cœur de cible d'Axion-IA.",
+    "Saint-Chamond a hérité d'une longue tradition industrielle : capitale du lacet au tournant du XXe siècle, puis bassin métallurgique structuré par les Forges et aciéries de la Marine (devenues Creusot-Loire, fermées en 1985). Le tissu actuel est dominé par les PME de mécanique, de fonderie, de plasturgie, de transport et logistique, complété par les commerces du centre-ville et les services aux entreprises. La vallée du Gier concentre une sous-traitance industrielle dense, irriguée par l'A47 et la ligne TER Saint-Étienne–Lyon. C'est ce maillage de PME et TPE qui constitue le cœur de cible d'Axion-IA.",
   ecosystemEn:
-    "Saint-Chamond a hérité d'une longue tradition industrielle : capitale du lacet au tournant du XXe siècle, puis bassin métallurgique structuré par les Forges et aciéries de la Marine (devenues Creusot-Loire, fermées en 1985). Le tissu actuel est dominé par les PME de mécanique, de fonderie, de plasturgie, de transport et logistique, complété par les commerces du centre-ville et les services aux entreprises. La vallée du Gier concentre une sous-traitance industrielle dense, irriguée par l'A47 et la ligne TER Saint-Étienne–Lyon. C'est ce maillage de TPE et PME qui constitue le cœur de cible d'Axion-IA.",
+    "Saint-Chamond a hérité d'une longue tradition industrielle : capitale du lacet au tournant du XXe siècle, puis bassin métallurgique structuré par les Forges et aciéries de la Marine (devenues Creusot-Loire, fermées en 1985). Le tissu actuel est dominé par les PME de mécanique, de fonderie, de plasturgie, de transport et logistique, complété par les commerces du centre-ville et les services aux entreprises. La vallée du Gier concentre une sous-traitance industrielle dense, irriguée par l'A47 et la ligne TER Saint-Étienne–Lyon. C'est ce maillage de PME et TPE qui constitue le cœur de cible d'Axion-IA.",
   distancesFr:
     "Saint-Chamond est à 12 km de Saint-Étienne et 49 km de Lyon. La gare TER de Saint-Chamond relie directement Saint-Étienne Châteaucreux et Lyon Part-Dieu via la ligne du Gier. L'A47 longe la vallée et permet de rejoindre Lyon en environ 50 minutes en heures creuses. L'aéroport Lyon-Saint-Exupéry est à environ 70 km via l'A47 puis l'A46.",
   distancesEn:
@@ -128,13 +128,9 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
             q: "Intervenez-vous réellement à Saint-Chamond ?",
             a: "Oui. Le cadrage et la recette se font sur site — atelier ZI du Clos Marquet, locaux vallée du Gier ou espace Novaciéries — puis les itérations peuvent continuer à distance si vous préférez. Nous intervenons partout en France, sur place ou à distance.",
           },
-          {
-            q: "Sous quel délai obtenir un devis, et serai-je dépendant d'Axion-IA ensuite ?",
-            a: "Un devis vous est remis à partir de 24 à 48 h selon la complexité du projet. Aucune dépendance : le code est livré en Python/TypeScript, versionné et documenté, l'hébergement reste à votre nom, et l'ensemble peut être repris par votre équipe ou un prestataire local de la région stéphanoise. Pas de verrou éditeur, pas d'abonnement caché.",
-          },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Code custom Python/TypeScript versionné et documenté, livré sans dépendance no-code propriétaire et sans verrou éditeur. Hébergement en Union européenne par défaut, conformité RGPD (minimisation des données, registre des traitements, clauses de confidentialité dans chaque devis), avec option de déploiement souverain ou on-premise pour les briques IA sensibles — adapté aux acteurs industriels et de défense de Saint-Chamond. Le code et les données restent votre propriété, auditables par un tiers et reprenables en interne ou par un intégrateur de la vallée du Gier.",
+          "Devis remis selon la complexité. Code custom Python/TypeScript versionné et documenté, livré sans dépendance no-code propriétaire et sans verrou éditeur. Hébergement en Union européenne par défaut, conformité RGPD (minimisation des données, registre des traitements, clauses de confidentialité dans chaque devis), avec option de déploiement souverain ou on-premise pour les briques IA sensibles — adapté aux acteurs industriels et de défense de Saint-Chamond. Le code et les données restent votre propriété, auditables par un tiers et reprenables en interne ou par un intégrateur de la vallée du Gier.",
       },
       en: {
         hero: "Axion-IA builds AI-augmented websites and SaaS platforms for the businesses of Saint-Chamond, in the Gier valley. Here industry is anything but abstract: NBC-Sys (KNDS group, formerly GIAT) manufactures the armed forces' ARFA NRBC masks, Loire Industrie produces steel tubes and flanges on the Clos Marquet industrial estate, Agripolyane is doubling its plastics capacity, and the former Creusot-Loire wasteland is being reborn as the Novaciéries eco-district where Novasoie is relaunching technical silk. For these industrial subcontractors, metal-braiding makers heir to the Saint-Étienne lace trade, Novaciéries retailers and service SMEs, we deliver AI-native platforms — RAG chatbots over technical catalogues, product configurators, semantic part search — in custom code, EU-hosted, GDPR-compliant, with no vendor lock-in.",
@@ -216,11 +212,11 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
           },
           {
             q: "How quickly do I get a quote, and will I then depend on Axion-IA?",
-            a: "A quote is delivered from 24 to 48 hours depending on project complexity. No dependency: code is delivered in Python/TypeScript, versioned and documented, hosting stays in your name, and everything can be taken over by your team or a local Saint-Étienne-area provider. No vendor lock-in, no hidden subscription.",
+            a: "A quote is delivered based on project complexity. No dependency: code is delivered in Python/TypeScript, versioned and documented, hosting stays in your name, and everything can be taken over by your team or a local Saint-Étienne-area provider. No vendor lock-in, no hidden subscription.",
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 hours depending on complexity. Versioned, documented custom Python/TypeScript code, delivered with no proprietary no-code dependency and no vendor lock-in. EU hosting by default, GDPR compliance (data minimisation, processing register, confidentiality clauses in every quote), with the option of sovereign or on-premise deployment for sensitive AI bricks — suited to Saint-Chamond's industrial and defence players. Code and data remain your property, third-party auditable and recoverable in-house or by a Gier valley integrator.",
+          "Quote delivered based on complexity. Versioned, documented custom Python/TypeScript code, delivered with no proprietary no-code dependency and no vendor lock-in. EU hosting by default, GDPR compliance (data minimisation, processing register, confidentiality clauses in every quote), with the option of sovereign or on-premise deployment for sensitive AI bricks — suited to Saint-Chamond's industrial and defence players. Code and data remain your property, third-party auditable and recoverable in-house or by a Gier valley integrator.",
       },
     },
   },
@@ -228,7 +224,7 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour une intervention IA à Saint-Chamond ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 h), une intervention sur site à Saint-Chamond démarre à {{price:intervention-4h|flat}}. Tous nos prix sont publics sur la page Tarifs, sans abonnement caché.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 h), une intervention sur site à Saint-Chamond démarre à {{price:intervention-4h|flat}}. Tous nos prix sont publics sur la page Tarifs.",
     },
     {
       q: "Comment se déroule une intervention à Saint-Chamond ?",
@@ -240,7 +236,7 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs de Saint-Chamond accompagnez-vous le plus ?",
-      a: "Principalement les TPE et PME industrielles de la vallée du Gier — mécanique, fonderie, plasturgie, sous-traitance auto — ainsi que les transporteurs, les commerces du centre-ville et les cabinets libéraux. Les ETI peuvent aussi nous solliciter en complément, mais notre cœur de cible reste les structures de 1 à 50 salariés.",
+      a: "Principalement les PME et TPE industrielles de la vallée du Gier — mécanique, fonderie, plasturgie, sous-traitance auto — ainsi que les transporteurs, les commerces du centre-ville et les cabinets libéraux. Les ETI peuvent aussi nous solliciter en complément, mais notre cœur de cible reste les structures de 1 à 50 salariés.",
     },
     {
       q: "Comment Axion-IA gère-t-il le RGPD à Saint-Chamond ?",

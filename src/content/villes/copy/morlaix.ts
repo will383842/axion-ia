@@ -10,9 +10,9 @@ export const MORLAIX_COPY: VilleCopy = {
     "Morlaix (29), sous-préfecture du Finistère dominée par son viaduc monumental, au fond d'un estuaire ouvert sur la Manche. Tissu de TPE artisanales, PME agroalimentaires, commerces de centre-bourg, professions libérales et acteurs du tourisme culturel (Manufacture des Tabacs, maisons à pondalez). Axion-IA y intervient pour tous types d'activités.",
   seoHook: "agroalimentaire, tourisme & artisanat",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morlaix (29). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME agroalimentaires, acteurs du tourisme et professions libérales de cette sous-préfecture du nord-Finistère au pied du viaduc. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morlaix (29). Nous accompagnons PME et TPE : artisans, commerces de centre-ville, PME agroalimentaires, acteurs du tourisme et professions libérales de cette sous-préfecture du nord-Finistère au pied du viaduc. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morlaix (29). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME agroalimentaires, acteurs du tourisme et professions libérales de cette sous-préfecture du nord-Finistère au pied du viaduc. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morlaix (29). Nous accompagnons PME et TPE : artisans, commerces de centre-ville, PME agroalimentaires, acteurs du tourisme et professions libérales de cette sous-préfecture du nord-Finistère au pied du viaduc. Audit sur place sur mesure.",
   ecosystemFr:
     "Morlaix est une sous-préfecture historique du nord-Finistère, connue pour son viaduc ferroviaire à deux niveaux et son patrimoine médiéval (maisons à pondalez). La Manufacture des Tabacs reconvertie accueille un pôle culturel. L'agroalimentaire breton (légumes, produits laitiers) et le tourisme structurent l'économie locale. Communes voisines : Saint-Martin-des-Champs, Plourin-lès-Morlaix, Garlan, Sainte-Sève, Taulé.",
   ecosystemEn:
@@ -38,8 +38,8 @@ export const MORLAIX_COPY: VilleCopy = {
       en: "Interventions IA sur site à Morlaix : formats adaptés à l'atelier, au commerce, à l'hôtel ou au bureau. Vos équipes repartent autonomes sur les outils IA configurés pour leur métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Morlaix : automatisation gestion clients, traçabilité agroalimentaire, revenue management hôtelier, gestion documentaire. Solutions sur mesure pour TPE et PME du pays de Morlaix.",
-      en: "Implémentation IA à Morlaix : automatisation gestion clients, traçabilité agroalimentaire, revenue management hôtelier, gestion documentaire. Solutions sur mesure pour TPE et PME du pays de Morlaix.",
+      fr: "Implémentation IA à Morlaix : automatisation gestion clients, traçabilité agroalimentaire, revenue management hôtelier, gestion documentaire. Solutions sur mesure pour PME et TPE du pays de Morlaix.",
+      en: "Implémentation IA à Morlaix : automatisation gestion clients, traçabilité agroalimentaire, revenue management hôtelier, gestion documentaire. Solutions sur mesure pour PME et TPE du pays de Morlaix.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Morlaix : sessions dans vos locaux ou en visio. Dirigeants TPE, gérants PME, exploitants touristiques et indépendants du nord-Finistère.",

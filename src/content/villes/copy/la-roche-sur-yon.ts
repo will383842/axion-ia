@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
   pitchFr:
-    "La Roche-sur-Yon (85000, 54 849 habitants en 2023) est la préfecture de la Vendée, en région Pays de la Loire. La ville structure un bassin industriel et tertiaire majeur. Axion-IA accompagne les TPE et PME locales — sous-traitants industriels, commerces, cabinets, services aux entreprises, exploitations agroalimentaires — pour automatiser leurs processus opérationnels (devis, relances, reporting, gestion stock) avec du code custom Python/Node. Williams intervient sur site à La Roche-sur-Yon ainsi qu'à Mouilleron-le-Captif, Dompierre-sur-Yon, La Ferrière, Venansault, La Chaize-le-Vicomte ou Aubigny-Les Clouzeaux pour des interventions concrètes et mesurables.",
+    "La Roche-sur-Yon (85000, 54 849 habitants en 2023) est la préfecture de la Vendée, en région Pays de la Loire. La ville structure un bassin industriel et tertiaire majeur. Axion-IA accompagne les PME et TPE locales — sous-traitants industriels, commerces, cabinets, services aux entreprises, exploitations agroalimentaires — pour automatiser leurs processus opérationnels (devis, relances, reporting, gestion stock) avec du code custom Python/Node. Williams intervient sur site à La Roche-sur-Yon ainsi qu'à Mouilleron-le-Captif, Dompierre-sur-Yon, La Ferrière, Venansault, La Chaize-le-Vicomte ou Aubigny-Les Clouzeaux pour des interventions concrètes et mesurables.",
   pitchEn:
-    "La Roche-sur-Yon (85000, 54 849 habitants en 2023) est la préfecture de la Vendée, en région Pays de la Loire. La ville structure un bassin industriel et tertiaire majeur. Axion-IA accompagne les TPE et PME locales — sous-traitants industriels, commerces, cabinets, services aux entreprises, exploitations agroalimentaires — pour automatiser leurs processus opérationnels (devis, relances, reporting, gestion stock) avec du code custom Python/Node. Williams intervient sur site à La Roche-sur-Yon ainsi qu'à Mouilleron-le-Captif, Dompierre-sur-Yon, La Ferrière, Venansault, La Chaize-le-Vicomte ou Aubigny-Les Clouzeaux pour des interventions concrètes et mesurables.",
+    "La Roche-sur-Yon (85000, 54 849 habitants en 2023) est la préfecture de la Vendée, en région Pays de la Loire. La ville structure un bassin industriel et tertiaire majeur. Axion-IA accompagne les PME et TPE locales — sous-traitants industriels, commerces, cabinets, services aux entreprises, exploitations agroalimentaires — pour automatiser leurs processus opérationnels (devis, relances, reporting, gestion stock) avec du code custom Python/Node. Williams intervient sur site à La Roche-sur-Yon ainsi qu'à Mouilleron-le-Captif, Dompierre-sur-Yon, La Ferrière, Venansault, La Chaize-le-Vicomte ou Aubigny-Les Clouzeaux pour des interventions concrètes et mesurables.",
   directAnswerFr:
-    "Axion-IA intervient à La Roche-sur-Yon (Vendée, 85000), préfecture des Pays de la Loire à 70 km de Nantes, auprès des TPE et PME du bassin yonnais. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser un flux métier (devis, relances, reporting, gestion stock), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Code custom Python/Node, RGPD et AI Act.",
+    "Axion-IA intervient à La Roche-sur-Yon (Vendée, 85000), préfecture des Pays de la Loire à 70 km de Nantes, auprès des PME et TPE du bassin yonnais. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser un flux métier (devis, relances, reporting, gestion stock), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Code custom Python/Node, RGPD et AI Act.",
   directAnswerEn:
-    "Axion-IA intervient à La Roche-sur-Yon (Vendée, 85000), préfecture des Pays de la Loire à 70 km de Nantes, auprès des TPE et PME du bassin yonnais. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser un flux métier (devis, relances, reporting, gestion stock), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Code custom Python/Node, RGPD et AI Act.",
+    "Axion-IA intervient à La Roche-sur-Yon (Vendée, 85000), préfecture des Pays de la Loire à 70 km de Nantes, auprès des PME et TPE du bassin yonnais. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser un flux métier (devis, relances, reporting, gestion stock), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Code custom Python/Node, RGPD et AI Act.",
   seoHook: "TPE & PME Vendée · IA opérationnelle sur site",
   ecosystemFr:
     "La Roche-sur-Yon, préfecture de Vendée, concentre un tissu industriel et tertiaire dense : sous-traitants mécaniques et métalliques, industrie agroalimentaire, commerces de détail, transport terrestre, services aux entreprises et un pôle universitaire d'environ 8 000 étudiants. Les communes voisines (Mouilleron-le-Captif, Dompierre-sur-Yon, La Ferrière, Venansault, La Chaize-le-Vicomte, Nesmy, Aubigny-Les Clouzeaux, Rives-de-l'Yon) accueillent zones d'activité, artisans et PME industrielles. La proximité du littoral vendéen et de Nantes connecte le bassin yonnais à un marché régional dynamique.",
@@ -37,22 +37,22 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
       en: "Audit sur place IA à La Roche-sur-Yon dès {{price:audit-flash|flat}} — Williams intervient dans vos locaux pour cartographier vos processus en 4 heures.",
     },
     interventions: {
-      fr: "Formation collective à La Roche-sur-Yon dès {{price:intervention-4h|flat}} — automatisation d'un processus métier (devis, relances, gestion stock) pour TPE et PME vendéennes.",
-      en: "Formation collective à La Roche-sur-Yon dès {{price:intervention-4h|flat}} — automatisation d'un processus métier (devis, relances, gestion stock) pour TPE et PME vendéennes.",
+      fr: "Formation collective à La Roche-sur-Yon dès {{price:intervention-4h|flat}} — automatisation d'un processus métier (devis, relances, gestion stock) pour PME et TPE vendéennes.",
+      en: "Formation collective à La Roche-sur-Yon dès {{price:intervention-4h|flat}} — automatisation d'un processus métier (devis, relances, gestion stock) pour PME et TPE vendéennes.",
     },
     implementation: {
       fr: "Implémentation IA sur site à La Roche-sur-Yon dès {{price:impl-poc|entry}} — intégration code custom à votre ERP/CRM existant, sans dépendance no-code.",
       en: "Implémentation IA sur site à La Roche-sur-Yon dès {{price:impl-poc|entry}} — intégration code custom à votre ERP/CRM existant, sans dépendance no-code.",
     },
     unAUn: {
-      fr: "Sessions 1-to-1 dirigeant à La Roche-sur-Yon dès {{price:intervention-dirigeants|flat}} — accompagnement stratégique IA pour patrons de TPE et PME du bassin yonnais.",
-      en: "Sessions 1-to-1 dirigeant à La Roche-sur-Yon dès {{price:intervention-dirigeants|flat}} — accompagnement stratégique IA pour patrons de TPE et PME du bassin yonnais.",
+      fr: "Sessions 1-to-1 dirigeant à La Roche-sur-Yon dès {{price:intervention-dirigeants|flat}} — accompagnement stratégique IA pour patrons de PME et TPE du bassin yonnais.",
+      en: "Sessions 1-to-1 dirigeant à La Roche-sur-Yon dès {{price:intervention-dirigeants|flat}} — accompagnement stratégique IA pour patrons de PME et TPE du bassin yonnais.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à La Roche-sur-Yon des sites web, applications, e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. La préfecture vendéenne abrite un vrai pôle numérique — l'éditeur SaaS public CIRIL Group (gamme CIVIL, hébergeur Cloud) — autant qu'un socle industriel (Atlantic Industrie / Groupe SEB ex-Calor, agroalimentaire vendéen). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Roche-sur-Yon, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à La Roche-sur-Yon des sites web, applications, e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. La préfecture vendéenne abrite un vrai pôle numérique — l'éditeur SaaS public CIRIL Group (gamme CIVIL, hébergeur Cloud) — autant qu'un socle industriel (Atlantic Industrie / Groupe SEB ex-Calor, agroalimentaire vendéen). Devis selon la complexité, hébergement UE. Kick-off en présentiel à La Roche-sur-Yon, itérations à distance.",
         whyHere: [
           "Projets web & SaaS yonnais : éditeurs et hébergeurs Cloud locaux (dans la lignée de CIRIL Group, gamme CIVIL pour collectivités), industriels de l'électroménager (Atlantic Industrie / Groupe SEB, ZI des Ajoncs), agroalimentaire vendéen (Fleury Michon, Sodebo) et services aux entreprises (CER France / AGC Vendée).",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA, pour vitrines, portails clients ou applications métier.",
@@ -63,7 +63,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
           {
             step: "Cadrage à La Roche-sur-Yon",
             detail:
-              "Atelier sur site (gare TGV ou A87) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (gare TGV ou A87) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,8 +82,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
           },
           {
             step: "Livraison + autonomie",
-            detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous, repris en interne ou par un prestataire vendéen.",
+            detail: "Code, bases et modèles livrés chez vous (hébergement UE possible).",
           },
         ],
         pricing: [
@@ -127,7 +126,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à La Roche-sur-Yon, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité — à partir de 24-48 h pour un projet simple, davantage pour une plateforme SaaS métier étendue. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage à La Roche-sur-Yon, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité, davantage pour une plateforme SaaS métier étendue. Pas de régie, pas de dérive horaire cachée.",
           },
           {
             q: "Avec quelles technologies travaillez-vous ?",
@@ -135,10 +134,10 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la Vendée — de La Roche-sur-Yon à l'écosystème French Tech Vendée — ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : de La Roche-sur-Yon à l'écosystème French Tech Vendée.",
       },
       en: {
-        hero: "In La Roche-sur-Yon, Axion-IA designs and augments websites, applications, e-commerce and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. The Vendée prefecture hosts a genuine digital hub — public-sector SaaS publisher CIRIL Group (CIVIL suite, Cloud hosting) — alongside an industrial base (Atlantic Industrie / Groupe SEB ex-Calor, Vendée food processing). Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site La Roche-sur-Yon kick-off, remote iterations.",
+        hero: "In La Roche-sur-Yon, Axion-IA designs and augments websites, applications, e-commerce and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. The Vendée prefecture hosts a genuine digital hub — public-sector SaaS publisher CIRIL Group (CIVIL suite, Cloud hosting) — alongside an industrial base (Atlantic Industrie / Groupe SEB ex-Calor, Vendée food processing). Quote depending on complexity, EU hosting. On-site La Roche-sur-Yon kick-off, remote iterations.",
         whyHere: [
           "La Roche-sur-Yon web & SaaS projects: local software publishers and Cloud hosts (in the vein of CIRIL Group, CIVIL suite for local authorities), household-appliance industry (Atlantic Industrie / Groupe SEB, ZI des Ajoncs), Vendée food processing (Fleury Michon, Sodebo) and business services (CER France / AGC Vendée).",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick, for storefronts, client portals or business applications.",
@@ -149,7 +148,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
           {
             step: "Scoping in La Roche-sur-Yon",
             detail:
-              "On-site workshop (TGV station or A87): goals, user journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop (TGV station or A87): goals, user journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -213,7 +212,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
           },
           {
             q: "Is the quote firm and the price fixed?",
-            a: "Yes. After scoping in La Roche-sur-Yon, we provide a firm fixed-price quote. Turnaround depends on complexity — from 24-48 h for a simple project, longer for an extended business SaaS platform. No time-and-materials, no hidden hourly drift.",
+            a: "Yes. After scoping in La Roche-sur-Yon, we provide a firm fixed-price quote. Turnaround depends on complexity, longer for an extended business SaaS platform. No time-and-materials, no hidden hourly drift.",
           },
           {
             q: "Which technologies do you work with?",
@@ -221,7 +220,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without service interruption when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Vendée provider — from La Roche-sur-Yon to the French Tech Vendée ecosystem — or taken in-house.",
+          "Firm fixed-price quote (depending on complexity): no hidden hourly drift. Go-live without service interruption when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Vendée provider — from La Roche-sur-Yon to the French Tech Vendée ecosystem — or taken in-house.",
       },
     },
   },
@@ -245,7 +244,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous en Vendée ?",
-      a: "TPE et PME du bassin yonnais : sous-traitants industriels (métallique, mécanique), agroalimentaire, commerces, transport-logistique, artisans BTP, cabinets de services et structures intermédiaires.",
+      a: "PME et TPE du bassin yonnais : sous-traitants industriels (métallique, mécanique), agroalimentaire, commerces, transport-logistique, artisans BTP, cabinets de services et structures intermédiaires.",
     },
     {
       q: "Comment Axion-IA garantit la conformité RGPD à La Roche-sur-Yon ?",

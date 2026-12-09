@@ -38,12 +38,12 @@ export const LA_GORGUE_COPY: VilleCopy = {
       en: "Interventions IA sur site à La Gorgue : formats adaptés aux entrepôts logistique, ateliers artisans, commerces et cabinets. Vos équipes acquièrent l'autonomie sur les outils IA déployés.",
     },
     implementation: {
-      fr: "Implémentation IA à La Gorgue : automatisation flux logistique, prédiction stocks agroalimentaire, agents IA prise de RDV commerces et cabinets, classification documents. Adapté TPE/PME Lys-Flandre.",
-      en: "Implémentation IA à La Gorgue : automatisation flux logistique, prédiction stocks agroalimentaire, agents IA prise de RDV commerces et cabinets, classification documents. Adapté TPE/PME Lys-Flandre.",
+      fr: "Implémentation IA à La Gorgue : automatisation flux logistique, prédiction stocks agroalimentaire, agents IA prise de RDV commerces et cabinets, classification documents. Adapté PME/TPE Lys-Flandre.",
+      en: "Implémentation IA à La Gorgue : automatisation flux logistique, prédiction stocks agroalimentaire, agents IA prise de RDV commerces et cabinets, classification documents. Adapté PME/TPE Lys-Flandre.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Gorgue : sessions dans vos locaux (entrepôt, atelier, commerce) ou en visio. Dirigeants TPE/PME, artisans, commerçants et indépendants du bassin Lys-Flandre.",
-      en: "Coaching 1-to-1 à La Gorgue : sessions dans vos locaux (entrepôt, atelier, commerce) ou en visio. Dirigeants TPE/PME, artisans, commerçants et indépendants du bassin Lys-Flandre.",
+      fr: "Coaching 1-to-1 à La Gorgue : sessions dans vos locaux (entrepôt, atelier, commerce) ou en visio. Dirigeants PME/TPE, artisans, commerçants et indépendants du bassin Lys-Flandre.",
+      en: "Coaching 1-to-1 à La Gorgue : sessions dans vos locaux (entrepôt, atelier, commerce) ou en visio. Dirigeants PME/TPE, artisans, commerçants et indépendants du bassin Lys-Flandre.",
     },
   },
   faqGeolocalisee: [

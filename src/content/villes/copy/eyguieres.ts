@@ -14,9 +14,9 @@ export const EYGUIERES_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eyguières (13). Nous accompagnons TPE agricoles, artisans, commerçants, PME de services et acteurs du tourisme rural des Alpilles. Audit sur place sur mesure.",
   seoHook: "agriculture oliveraies & artisanat métiers",
   ecosystemFr:
-    "Eyguières est un village agricole au sud des Alpilles, à mi-chemin entre Salon-de-Provence et Cavaillon. Économie portée par l'agriculture (oliveraies AOC Vallée des Baux, vergers, maraîchage bio), l'artisanat local, le tourisme rural (gîtes, randonnées Alpilles) et un tissu de TPE/PME services.",
+    "Eyguières est un village agricole au sud des Alpilles, à mi-chemin entre Salon-de-Provence et Cavaillon. Économie portée par l'agriculture (oliveraies AOC Vallée des Baux, vergers, maraîchage bio), l'artisanat local, le tourisme rural (gîtes, randonnées Alpilles) et un tissu de PME/TPE services.",
   ecosystemEn:
-    "Eyguières est un village agricole au sud des Alpilles, à mi-chemin entre Salon-de-Provence et Cavaillon. Économie portée par l'agriculture (oliveraies AOC Vallée des Baux, vergers, maraîchage bio), l'artisanat local, le tourisme rural (gîtes, randonnées Alpilles) et un tissu de TPE/PME services.",
+    "Eyguières est un village agricole au sud des Alpilles, à mi-chemin entre Salon-de-Provence et Cavaillon. Économie portée par l'agriculture (oliveraies AOC Vallée des Baux, vergers, maraîchage bio), l'artisanat local, le tourisme rural (gîtes, randonnées Alpilles) et un tissu de PME/TPE services.",
   distancesFr:
     "Salon-de-Provence à 15 min. Aix-en-Provence à 40 min via A7. Gare TGV Aix-en-Provence à 45 min. Aéroport Marseille-Provence à 40 min. Avignon à 50 min. Accès A7 à Sénas (10 min).",
   distancesEn:
@@ -42,8 +42,8 @@ export const EYGUIERES_COPY: VilleCopy = {
       en: "Implémentation IA à Eyguières : traçabilité parcellaire, prévision rendements, automatisation commandes circuits courts, agents conversationnels agritourisme. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Eyguières : sessions confidentielles pour exploitants agricoles, artisans et gérants TPE/PME des Alpilles souhaitant intégrer l'IA dans leur quotidien.",
-      en: "Coaching 1-to-1 à Eyguières : sessions confidentielles pour exploitants agricoles, artisans et gérants TPE/PME des Alpilles souhaitant intégrer l'IA dans leur quotidien.",
+      fr: "Coaching 1-to-1 à Eyguières : sessions confidentielles pour exploitants agricoles, artisans et gérants PME/TPE des Alpilles souhaitant intégrer l'IA dans leur quotidien.",
+      en: "Coaching 1-to-1 à Eyguières : sessions confidentielles pour exploitants agricoles, artisans et gérants PME/TPE des Alpilles souhaitant intégrer l'IA dans leur quotidien.",
     },
   },
   faqGeolocalisee: [

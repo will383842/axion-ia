@@ -14,9 +14,9 @@ export const LES_ANDELYS_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Andelys (27). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et patrimoine Château-Gaillard, agriculture bords de Seine, commerces, professions libérales, indépendants et services aux entreprises de Seine Normandie Agglomération.",
   seoHook: "tourisme patrimonial & agriculture boucles",
   ecosystemFr:
-    "Les Andelys est une commune de l'Eure sur les bords de Seine, dominée par les ruines du Château-Gaillard édifié par Richard Cœur de Lion en 1196. Économie portée par le tourisme patrimonial et fluvial, l'agriculture des boucles de Seine, les commerces, les professions libérales et un tissu TPE/PME diversifié. Seine Normandie Agglomération.",
+    "Les Andelys est une commune de l'Eure sur les bords de Seine, dominée par les ruines du Château-Gaillard édifié par Richard Cœur de Lion en 1196. Économie portée par le tourisme patrimonial et fluvial, l'agriculture des boucles de Seine, les commerces, les professions libérales et un tissu PME/TPE diversifié. Seine Normandie Agglomération.",
   ecosystemEn:
-    "Les Andelys est une commune de l'Eure sur les bords de Seine, dominée par les ruines du Château-Gaillard édifié par Richard Cœur de Lion en 1196. Économie portée par le tourisme patrimonial et fluvial, l'agriculture des boucles de Seine, les commerces, les professions libérales et un tissu TPE/PME diversifié. Seine Normandie Agglomération.",
+    "Les Andelys est une commune de l'Eure sur les bords de Seine, dominée par les ruines du Château-Gaillard édifié par Richard Cœur de Lion en 1196. Économie portée par le tourisme patrimonial et fluvial, l'agriculture des boucles de Seine, les commerces, les professions libérales et un tissu PME/TPE diversifié. Seine Normandie Agglomération.",
   distancesFr:
     "Gare Gaillon-Aubevoye à 15 min. Rouen à 40 min. Évreux à 40 min. Paris à 1h30 A13. Vernon-Giverny à 20 min.",
   distancesEn:
@@ -42,8 +42,8 @@ export const LES_ANDELYS_COPY: VilleCopy = {
       en: "Implémentation IA aux Andelys : chatbot tourisme multilingue Château-Gaillard, agriculture de précision bords de Seine, automatisation comptabilité, gestion réservations. Seine Normandie Agglo.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 aux Andelys : sessions dans votre exploitation, bureau, commerce ou en visio. Dirigeants TPE/PME tourisme, agriculture, artisans, commerçants bords de Seine.",
-      en: "Coaching 1-to-1 aux Andelys : sessions dans votre exploitation, bureau, commerce ou en visio. Dirigeants TPE/PME tourisme, agriculture, artisans, commerçants bords de Seine.",
+      fr: "Coaching 1-to-1 aux Andelys : sessions dans votre exploitation, bureau, commerce ou en visio. Dirigeants PME/TPE tourisme, agriculture, artisans, commerçants bords de Seine.",
+      en: "Coaching 1-to-1 aux Andelys : sessions dans votre exploitation, bureau, commerce ou en visio. Dirigeants PME/TPE tourisme, agriculture, artisans, commerçants bords de Seine.",
     },
   },
   faqGeolocalisee: [

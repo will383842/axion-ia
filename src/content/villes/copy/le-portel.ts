@@ -53,7 +53,7 @@ export const LE_PORTEL_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA au Portel ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du littoral boulonnais. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE du littoral boulonnais. Tarifs publics.",
     },
     {
       q: "L'IA peut-elle aider les entreprises touristiques du Portel ?",
@@ -61,11 +61,11 @@ export const LE_PORTEL_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants au Portel ?",
-      a: "Oui, sessions 1-to-1 adaptées aux dirigeants TPE/PME du littoral. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées aux dirigeants PME/TPE du littoral. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour une mission au Portel ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
+      a: "Intervention dans un délai précisé au devis. Nos consultants se déplacent sur site.",
     },
   ],
 };

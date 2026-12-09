@@ -57,7 +57,7 @@ export const BRY_SUR_MARNE_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les entreprises audiovisuelles à Bry-sur-Marne ?",
-      a: "Oui, nous accompagnons les TPE et PME de l'audiovisuel et du numérique à Bry-sur-Marne sur leurs cas IA : automatisation post-production, classification archives, génération sous-titres, optimisation workflows créatifs.",
+      a: "Oui, nous accompagnons les PME et TPE de l'audiovisuel et du numérique à Bry-sur-Marne sur leurs cas IA : automatisation post-production, classification archives, génération sous-titres, optimisation workflows créatifs.",
     },
     {
       q: "Proposez-vous des formations IA pour les PME à Bry-sur-Marne ?",

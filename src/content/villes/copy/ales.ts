@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ALES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Alès, ancien bassin minier devenu pôle industriel et porte des Cévennes. Industrie, sous-traitance, BTP, commerce et tourisme vert : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE d'Alès, ancien bassin minier devenu pôle industriel et porte des Cévennes. Industrie, sous-traitance, BTP, commerce et tourisme vert : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Alès, ancien bassin minier devenu pôle industriel et porte des Cévennes. Industrie, sous-traitance, BTP, commerce et tourisme vert : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE d'Alès, ancien bassin minier devenu pôle industriel et porte des Cévennes. Industrie, sous-traitance, BTP, commerce et tourisme vert : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Alès auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons l'industrie et la sous-traitance issues de la reconversion du bassin minier, le BTP, le commerce et le tourisme cévenol. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Alès auprès des PME et TPE en priorité, des PME ensuite. Nous ciblons l'industrie et la sous-traitance issues de la reconversion du bassin minier, le BTP, le commerce et le tourisme cévenol. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Alès auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons l'industrie et la sous-traitance issues de la reconversion du bassin minier, le BTP, le commerce et le tourisme cévenol. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Alès auprès des PME et TPE en priorité, des PME ensuite. Nous ciblons l'industrie et la sous-traitance issues de la reconversion du bassin minier, le BTP, le commerce et le tourisme cévenol. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
   seoHook: "industrie & Cévennes",
   ecosystemFr:
     "Alès, ancien coeur du bassin houiller cévenol, s'est reconvertie en pôle industriel et technologique appuyé par l'École des Mines d'Alès (IMT Mines Alès) et le parc scientifique de l'Arche. Le tissu mêle PME industrielles et de sous-traitance, BTP, mécanique, plasturgie, commerce et tourisme vert au pied des Cévennes, avec un fort besoin de modernisation des process.",
@@ -42,8 +42,8 @@ export const ALES_COPY: VilleCopy = {
       en: "Implémentation IA à Alès : maintenance prédictive, contrôle qualité visuel, optimisation de production et de planning, chiffrage automatisé de devis et agents conversationnels B2B pour les PME industrielles.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Alès pour dirigeants de TPE et PME industrielles, BTP ou commerce : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
-      en: "Coaching 1-to-1 à Alès pour dirigeants de TPE et PME industrielles, BTP ou commerce : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
+      fr: "Coaching 1-to-1 à Alès pour dirigeants de PME et TPE industrielles, BTP ou commerce : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
+      en: "Coaching 1-to-1 à Alès pour dirigeants de PME et TPE industrielles, BTP ou commerce : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Alès : portails B2B, configurateurs et outils IA sur mesure pour l'industrie, la sous-traitance et le tourisme vert cévenol.",
@@ -92,7 +92,7 @@ export const ALES_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Site vitrine ou e-commerce augmenté",
             detail:
-              "Pour les indépendants, artisans, producteurs cévenols et commerces du centre-ville d'Alès : site vitrine ou boutique en ligne avec assistant IA de réponse aux clients et descriptifs produits générés. Devis à partir de 24-48 h selon la complexité.",
+              "Pour les indépendants, artisans, producteurs cévenols et commerces du centre-ville d'Alès : site vitrine ou boutique en ligne avec assistant IA de réponse aux clients et descriptifs produits générés. Devis selon la complexité.",
           },
           {
             sizeLabel: "PME",
@@ -132,11 +132,11 @@ export const ALES_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et qui garde le contrôle du site ?",
-            a: "Hébergement provisionné en Union européenne, conforme RGPD, avec sauvegardes. À la livraison, vous récupérez le code source, les accès et la documentation : vos équipes administrent le site et les outils IA en autonomie, et la maintenance peut être reprise en interne ou confiée à tout prestataire. Aucun verrou Axion-IA.",
+            a: "Hébergement provisionné en Union européenne, conforme RGPD, avec sauvegardes. À la livraison, vous récupérez le code source, les accès et la documentation : vos équipes administrent le site et les outils IA en autonomie. Aucun verrou Axion-IA.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité, sur scope écrit et tarifs clairs. Hébergement en Union européenne conforme RGPD par défaut, sauvegardes incluses. À la livraison, le code source, les accès et la documentation runbook vous appartiennent : vos équipes alésiennes administrent le site et les outils IA en autonomie, sans dépendance contractuelle ni verrou éditeur. Les performances (Web Vitals, mobile) et l'accessibilité sont contractualisées à la recette. Pour les contenus IA sensibles — fiches techniques de procédé, documentation réglementaire — une couche de validation humaine est intégrée.",
+          "Devis remis selon la complexité, sur scope écrit et tarifs clairs. Hébergement en Union européenne conforme RGPD par défaut, sauvegardes incluses. À la livraison, le code source, vos équipes alésiennes administrent le site et les outils IA en autonomie, sans dépendance contractuelle ni verrou éditeur. Les performances (Web Vitals, mobile) et l'accessibilité sont contractualisées à la recette. Pour les contenus IA sensibles — fiches techniques de procédé, documentation réglementaire — une couche de validation humaine est intégrée.",
       },
       en: {
         hero: "Axion-IA designs AI-augmented websites and SaaS platforms for businesses in Alès, a former Cévennes coal-mining basin reconverted into a hub for industrial catalysis (Axens at Salindres, the Salindres chemical platform), mechanical subcontracting and motorsport (Pôle Mécanique Alès-Cévennes). B2B portals, quote configurators, customer areas and document search engines for manufacturers, subcontractors and Cévennes green-tourism operators — custom code, RAG chatbot on your data, European Union hosting compliant with GDPR, no vendor lock-in. We cover UX/UI, mobile, multi-CMS e-commerce and end-to-end AI integration.",
@@ -178,7 +178,7 @@ export const ALES_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Showcase site or augmented e-commerce",
             detail:
-              "For freelancers, craftspeople, Cévennes producers and Alès town-centre shops: showcase site or online store with an AI customer-response assistant and generated product descriptions. Quote from 24-48 h depending on complexity.",
+              "For freelancers, craftspeople, Cévennes producers and Alès town-centre shops: showcase site or online store with an AI customer-response assistant and generated product descriptions. Quote depending on complexity.",
           },
           {
             sizeLabel: "PME",
@@ -222,7 +222,7 @@ export const ALES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24-48 h depending on complexity, on a written scope with clear pricing. European Union hosting, GDPR-compliant by default, backups included. At delivery, the source code, access and runbook documentation are yours: your Alès teams administer the site and AI tools autonomously, with no contractual dependency or vendor lock-in. Performance (Web Vitals, mobile) and accessibility are contractualised at acceptance. For sensitive AI content — process technical sheets, regulatory documentation — a human-validation layer is built in.",
+          "Quote delivered depending on complexity, on a written scope with clear pricing. European Union hosting, GDPR-compliant by default, backups included. At delivery, the source code, access and runbook documentation are yours: your Alès teams administer the site and AI tools autonomously, with no contractual dependency or vendor lock-in. Performance (Web Vitals, mobile) and accessibility are contractualised at acceptance. For sensitive AI content — process technical sheets, regulatory documentation — a human-validation layer is built in.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const ALES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA accompagne-t-il les PME industrielles d'Alès ?",
-      a: "Oui, l'industrie et la sous-traitance issues de la reconversion du bassin minier sont au coeur de notre cible alésienne, ainsi que le BTP et le commerce. Nous travaillons en priorité avec les TPE et PME, l'accompagnement des ETI restant marginal.",
+      a: "Oui, l'industrie et la sous-traitance issues de la reconversion du bassin minier sont au coeur de notre cible alésienne, ainsi que le BTP et le commerce. Nous travaillons en priorité avec les PME et TPE, l'accompagnement des ETI restant marginal.",
     },
     {
       q: "Quels gains IA pour un sous-traitant ou industriel alésien ?",

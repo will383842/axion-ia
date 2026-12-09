@@ -65,7 +65,7 @@ export const VILLENEUVE_TOLOSANE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel à Villeneuve-Tolosane ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Villeneuve-Tolosane. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Villeneuve-Tolosane. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

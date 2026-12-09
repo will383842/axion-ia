@@ -9,9 +9,9 @@ export const AMBERT_COPY: VilleCopy = {
   pitchEn:
     "Ambert (63), sous-préfecture du Puy-de-Dôme, est la capitale de la Fourme d'Ambert AOP (fromage emblématique du Livradois-Forez, mairie ronde médiévale). Tissu agroalimentaire fromager, agriculture Livradois, TPE artisanat, administration sous-préfecture, tourisme vert Livradois-Forez. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambert (63). Nous accompagnons TPE et PME : fromageries AOP Fourme, exploitants agricoles Livradois, artisans et commerçants, administration sous-préfecture, acteurs tourisme vert Livradois-Forez. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambert (63). Nous accompagnons PME et TPE : fromageries AOP Fourme, exploitants agricoles Livradois, artisans et commerçants, administration sous-préfecture, acteurs tourisme vert Livradois-Forez. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambert (63). Nous accompagnons TPE et PME : fromageries AOP Fourme, exploitants agricoles Livradois, artisans et commerçants, administration sous-préfecture, acteurs tourisme vert Livradois-Forez. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambert (63). Nous accompagnons PME et TPE : fromageries AOP Fourme, exploitants agricoles Livradois, artisans et commerçants, administration sous-préfecture, acteurs tourisme vert Livradois-Forez. Audit sur place sur mesure.",
   seoHook: "TPE & PME Puy-de-Dôme",
   ecosystemFr:
     "Ambert est la sous-préfecture du Puy-de-Dôme et la capitale de la Fourme d'Ambert AOP. Tissu agroalimentaire fromager, agriculture de montagne Livradois, TPE artisanat, administration, tourisme vert Parc Livradois-Forez.",
@@ -42,8 +42,8 @@ export const AMBERT_COPY: VilleCopy = {
       en: "Implémentation IA à Ambert : traçabilité AOP Fourme automatisée, classification qualité fromage, gestion stocks exploitations, CRM gîtes et hébergements Livradois-Forez.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ambert : sessions dans votre fromagerie, exploitation, commerce ou en visio. Dirigeants TPE/PME ambertois, gérants tourisme vert.",
-      en: "Coaching 1-to-1 à Ambert : sessions dans votre fromagerie, exploitation, commerce ou en visio. Dirigeants TPE/PME ambertois, gérants tourisme vert.",
+      fr: "Coaching 1-to-1 à Ambert : sessions dans votre fromagerie, exploitation, commerce ou en visio. Dirigeants PME/TPE ambertois, gérants tourisme vert.",
+      en: "Coaching 1-to-1 à Ambert : sessions dans votre fromagerie, exploitation, commerce ou en visio. Dirigeants PME/TPE ambertois, gérants tourisme vert.",
     },
   },
   faqGeolocalisee: [

@@ -14,9 +14,9 @@ export const CARQUEIRANNE_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carqueiranne (83). Nous accompagnons TPE pêcheurs, restaurateurs, professionnels du nautisme et PME du tourisme et de l'hôtellerie du littoral toulonnais. Audit sur place sur mesure.",
   seoHook: "pêche artisanale & nautisme port",
   ecosystemFr:
-    "Carqueiranne est une station balnéaire familiale du littoral est-toulonnais. Économie tirée par le tourisme estival, la pêche artisanale (port des Salettes), le nautisme et la plaisance, la restauration de poisson et les commerces de proximité. Tissu de TPE/PME marines et tourisme dans la rade d'Hyères.",
+    "Carqueiranne est une station balnéaire familiale du littoral est-toulonnais. Économie tirée par le tourisme estival, la pêche artisanale (port des Salettes), le nautisme et la plaisance, la restauration de poisson et les commerces de proximité. Tissu de PME/TPE marines et tourisme dans la rade d'Hyères.",
   ecosystemEn:
-    "Carqueiranne est une station balnéaire familiale du littoral est-toulonnais. Économie tirée par le tourisme estival, la pêche artisanale (port des Salettes), le nautisme et la plaisance, la restauration de poisson et les commerces de proximité. Tissu de TPE/PME marines et tourisme dans la rade d'Hyères.",
+    "Carqueiranne est une station balnéaire familiale du littoral est-toulonnais. Économie tirée par le tourisme estival, la pêche artisanale (port des Salettes), le nautisme et la plaisance, la restauration de poisson et les commerces de proximité. Tissu de PME/TPE marines et tourisme dans la rade d'Hyères.",
   distancesFr:
     "Toulon centre à 20 min. Hyères à 10 min. Aéroport Toulon-Hyères à 15 min. Le Pradet à 5 min. La Garde à 15 min. Gare SNCF Toulon à 25 min. Marseille à 1 h 15 par A57/A50.",
   distancesEn:
@@ -42,8 +42,8 @@ export const CARQUEIRANNE_COPY: VilleCopy = {
       en: "Implémentation IA à Carqueiranne : agents conversationnels réservation hôtelière multilingues, yield management saisonnier, traçabilité produits de la mer, marketing IA tourisme côtier. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Carqueiranne : sessions pour pêcheurs, restaurateurs, dirigeants TPE/PME nautisme et tourisme du littoral toulonnais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Carqueiranne : sessions pour pêcheurs, restaurateurs, dirigeants TPE/PME nautisme et tourisme du littoral toulonnais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Carqueiranne : sessions pour pêcheurs, restaurateurs, dirigeants PME/TPE nautisme et tourisme du littoral toulonnais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Carqueiranne : sessions pour pêcheurs, restaurateurs, dirigeants PME/TPE nautisme et tourisme du littoral toulonnais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

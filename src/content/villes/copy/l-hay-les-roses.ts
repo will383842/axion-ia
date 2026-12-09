@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const L_HAY_LES_ROSES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de L'Haÿ-les-Roses, ville résidentielle du Val-de-Marne mondialement connue pour sa roseraie, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, relances et gestion client au profit des commerces, artisans et services de proximité.",
+    "Axion-IA accompagne les PME et TPE de L'Haÿ-les-Roses, ville résidentielle du Val-de-Marne mondialement connue pour sa roseraie, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, relances et gestion client au profit des commerces, artisans et services de proximité.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de L'Haÿ-les-Roses, ville résidentielle du Val-de-Marne mondialement connue pour sa roseraie, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, relances et gestion client au profit des commerces, artisans et services de proximité.",
+    "Axion-IA accompagne les PME et TPE de L'Haÿ-les-Roses, ville résidentielle du Val-de-Marne mondialement connue pour sa roseraie, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, relances et gestion client au profit des commerces, artisans et services de proximité.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de L'Haÿ-les-Roses à intégrer l'intelligence artificielle dans leur quotidien. Sur cette commune résidentielle de la banlieue sud parisienne, connue pour sa roseraie historique, le tissu économique se compose surtout de commerces de proximité, d'artisans du bâtiment et de services aux particuliers. Nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils concrets, avec des tarifs publics et un démarrage rapide. Priorité aux TPE, puis aux PME, les ETI restant marginales.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les PME et TPE de L'Haÿ-les-Roses à intégrer l'intelligence artificielle dans leur quotidien. Sur cette commune résidentielle de la banlieue sud parisienne, connue pour sa roseraie historique, le tissu économique se compose surtout de commerces de proximité, d'artisans du bâtiment et de services aux particuliers. Nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils concrets, avec des tarifs publics et un démarrage rapide. Priorité aux TPE, puis aux PME, les ETI restant marginales.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de L'Haÿ-les-Roses à intégrer l'intelligence artificielle dans leur quotidien. Sur cette commune résidentielle de la banlieue sud parisienne, connue pour sa roseraie historique, le tissu économique se compose surtout de commerces de proximité, d'artisans du bâtiment et de services aux particuliers. Nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils concrets, avec des tarifs publics et un démarrage rapide. Priorité aux TPE, puis aux PME, les ETI restant marginales.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les PME et TPE de L'Haÿ-les-Roses à intégrer l'intelligence artificielle dans leur quotidien. Sur cette commune résidentielle de la banlieue sud parisienne, connue pour sa roseraie historique, le tissu économique se compose surtout de commerces de proximité, d'artisans du bâtiment et de services aux particuliers. Nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils concrets, avec des tarifs publics et un démarrage rapide. Priorité aux TPE, puis aux PME, les ETI restant marginales.",
   seoHook: "commerce de proximité & artisanat",
   ecosystemFr:
     "L'Haÿ-les-Roses est une ville résidentielle de la banlieue sud parisienne, dont la roseraie classée fait la renommée. Son économie repose sur un tissu de proximité : commerces de centre-ville, artisans du bâtiment, professions libérales, services aux particuliers et restauration. Ces TPE et petites PME, fortement sollicitées par la gestion administrative et la relation client, gagnent à automatiser devis, relances, prise de rendez-vous et planning de chantier. La proximité de Paris et des pôles d'innovation franciliens facilite l'accès aux meilleures pratiques. Axion-IA cible en priorité ces TPE, puis les PME locales.",
@@ -42,8 +42,8 @@ export const L_HAY_LES_ROSES_COPY: VilleCopy = {
       en: "Implémenter des solutions IA durables pour les PME de services de L'Haÿ-les-Roses : suivi client, devis automatisés, reporting et intégration à vos logiciels.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE et PME de L'Haÿ-les-Roses pour piloter leur adoption de l'IA en confiance et à leur rythme.",
-      en: "Accompagner en un-à-un les dirigeants de TPE et PME de L'Haÿ-les-Roses pour piloter leur adoption de l'IA en confiance et à leur rythme.",
+      fr: "Accompagner en un-à-un les dirigeants de PME et TPE de L'Haÿ-les-Roses pour piloter leur adoption de l'IA en confiance et à leur rythme.",
+      en: "Accompagner en un-à-un les dirigeants de PME et TPE de L'Haÿ-les-Roses pour piloter leur adoption de l'IA en confiance et à leur rythme.",
     },
     sitesWeb: {
       fr: "Concevoir des sites web augmentés par l'IA pour les commerces et artisans de L'Haÿ-les-Roses : prise de rendez-vous en ligne, devis instantané, assistant client.",
@@ -84,7 +84,7 @@ export const L_HAY_LES_ROSES_COPY: VilleCopy = {
           {
             step: "Mise en ligne, mesure et autonomie",
             detail:
-              "Mise en production, suivi des performances (vitesse, conversions, rendez-vous pris), formation de votre équipe et remise des accès. Vous gardez la main : aucun verrou éditeur, le site reste repris par tout prestataire francilien ou en interne.",
+              "Mise en production, suivi des performances (vitesse, conversions, rendez-vous pris), formation de votre équipe et remise des accès. Vous gardez la main : aucun verrou éditeur.",
           },
         ],
         pricing: [
@@ -128,15 +128,15 @@ export const L_HAY_LES_ROSES_COPY: VilleCopy = {
           },
           {
             q: "Quel CMS ou technologie utilisez-vous pour le e-commerce ?",
-            a: "Nous travaillons en multi-CMS : WordPress/WooCommerce, Shopify, ou développement sur mesure selon votre activité et votre volume. Nous restons neutres et choisissons selon votre intérêt, sans verrou éditeur : vous gardez la main et le site reste repris par tout prestataire.",
+            a: "Nous travaillons en multi-CMS : WordPress/WooCommerce, Shopify, ou développement sur mesure selon votre activité et votre volume. Nous restons neutres et choisissons selon votre intérêt, sans verrou éditeur.",
           },
           {
             q: "Sous combien de temps avez-vous un devis pour mon projet de site à L'Haÿ-les-Roses ?",
-            a: "Nous remettons un devis à partir de 24-48 h selon la complexité du projet. Après un échange de cadrage, généralement sur site à L'Haÿ-les-Roses ou dans le secteur gare, nous chiffrons précisément le périmètre (site vitrine, e-commerce ou SaaS) et le calendrier.",
+            a: "Nous remettons un devis selon la complexité du projet. Après un échange de cadrage, généralement sur site à L'Haÿ-les-Roses ou dans le secteur gare, nous chiffrons précisément le périmètre (site vitrine, e-commerce ou SaaS) et le calendrier.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité, périmètre et calendrier écrits avant signature. Sites et plateformes hébergés en Europe, conformes RGPD dès la conception — y compris pour les professions de santé du voisinage Gustave Roussy. UX/UI, mobile-first et e-commerce multi-CMS (WordPress/WooCommerce, Shopify ou sur mesure) maîtrisés en interne. Aucun verrou éditeur : code, contenus et accès restent chez vous, repris par tout prestataire francilien ou en interne après livraison.",
+          "Devis remis selon la complexité, périmètre et calendrier écrits avant signature. Sites et plateformes hébergés en Europe, conformes RGPD dès la conception — y compris pour les professions de santé du voisinage Gustave Roussy. UX/UI, mobile-first et e-commerce multi-CMS (WordPress/WooCommerce, Shopify ou sur mesure) maîtrisés en interne. Aucun verrou éditeur : code, contenus et accès restent chez vous.",
       },
       en: {
         hero: "Since the L'Haÿ-les-Roses station on metro line 14 opened on 24 June 2024, this residential Val-de-Marne town — world-famous for the Roseraie du Val-de-Marne, the oldest rose garden in the world, created in 1899 by Jules Gravereaux — has shifted into a new connected local economy. Around the station, the Lallier – Gare Trois Communes and Paul Hochart development zones are creating a new commercial town centre (~1,800 sqm of shops and services, a tertiary hub) that draws retailers, building trades and consumer services. Axion-IA builds them AI-augmented websites and SaaS platforms — online booking, instant quoting, customer assistant — with UX/UI, mobile and multi-CMS e-commerce, hosted in Europe and GDPR-compliant.",
@@ -218,11 +218,11 @@ export const L_HAY_LES_ROSES_COPY: VilleCopy = {
           },
           {
             q: "How soon can I get a quote for my site project in L'Haÿ-les-Roses?",
-            a: "We deliver a quote from 24-48 h depending on the complexity of the project. After a framing exchange, usually on site in L'Haÿ-les-Roses or in the station district, we precisely cost the scope (showcase site, e-commerce or SaaS) and the schedule.",
+            a: "We deliver a quote depending on the complexity of the project. After a framing exchange, usually on site in L'Haÿ-les-Roses or in the station district, we precisely cost the scope (showcase site, e-commerce or SaaS) and the schedule.",
           },
         ],
         guarantees:
-          "Quote delivered from 24-48 h depending on complexity, scope and schedule written before signature. Sites and platforms hosted in Europe, GDPR-compliant by design — including for the health professionals near Gustave Roussy. UX/UI, mobile-first and multi-CMS e-commerce (WordPress/WooCommerce, Shopify or custom) mastered in-house. No vendor lock-in: code, content and access stay with you, taken over by any Paris-region provider or in-house after delivery.",
+          "Quote delivered depending on complexity, scope and schedule written before signature. Sites and platforms hosted in Europe, GDPR-compliant by design — including for the health professionals near Gustave Roussy. UX/UI, mobile-first and multi-CMS e-commerce (WordPress/WooCommerce, Shopify or custom) mastered in-house. No vendor lock-in: code, content and access stay with you, taken over by any Paris-region provider or in-house after delivery.",
       },
     },
   },

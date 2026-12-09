@@ -42,8 +42,8 @@ export const ALLONNES_COPY: VilleCopy = {
       en: "Implémentation IA à Allonnes : maintenance prédictive automobile, automatisation processus assurance, optimisation logistique, agents conversationnels commerces et outils IA BTP.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Allonnes : sessions dans vos locaux en zone d'activités ou en visio. Dirigeants TPE/PME industrielles, assurance, artisans, commerçants, prestataires de services.",
-      en: "Coaching 1-to-1 à Allonnes : sessions dans vos locaux en zone d'activités ou en visio. Dirigeants TPE/PME industrielles, assurance, artisans, commerçants, prestataires de services.",
+      fr: "Coaching 1-to-1 à Allonnes : sessions dans vos locaux en zone d'activités ou en visio. Dirigeants PME/TPE industrielles, assurance, artisans, commerçants, prestataires de services.",
+      en: "Coaching 1-to-1 à Allonnes : sessions dans vos locaux en zone d'activités ou en visio. Dirigeants PME/TPE industrielles, assurance, artisans, commerçants, prestataires de services.",
     },
   },
   faqGeolocalisee: [

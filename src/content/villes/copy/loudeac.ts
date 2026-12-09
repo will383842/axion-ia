@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LOUDEAC_COPY: VilleCopy = {
   pitchFr:
-    "Loudéac (22), ville-centre du Centre Bretagne, pôle agroalimentaire majeur spécialisé dans les filières porcine et avicole, avec son hippodrome réputé. Tissu de TPE et PME agroalimentaires, artisans, commerces de centre-bourg, professions libérales et entreprises agricoles. Axion-IA y mène ses missions auprès des organisations locales du pays de Loudéac.",
+    "Loudéac (22), ville-centre du Centre Bretagne, pôle agroalimentaire majeur spécialisé dans les filières porcine et avicole, avec son hippodrome réputé. Tissu de PME et TPE agroalimentaires, artisans, commerces de centre-bourg, professions libérales et entreprises agricoles. Axion-IA y mène ses missions auprès des organisations locales du pays de Loudéac.",
   pitchEn:
-    "Loudéac (22), ville-centre du Centre Bretagne, pôle agroalimentaire majeur spécialisé dans les filières porcine et avicole, avec son hippodrome réputé. Tissu de TPE et PME agroalimentaires, artisans, commerces de centre-bourg, professions libérales et entreprises agricoles. Axion-IA y mène ses missions auprès des organisations locales du pays de Loudéac.",
+    "Loudéac (22), ville-centre du Centre Bretagne, pôle agroalimentaire majeur spécialisé dans les filières porcine et avicole, avec son hippodrome réputé. Tissu de PME et TPE agroalimentaires, artisans, commerces de centre-bourg, professions libérales et entreprises agricoles. Axion-IA y mène ses missions auprès des organisations locales du pays de Loudéac.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loudéac (22). Nous accompagnons TPE et PME : entreprises agroalimentaires, exploitants agricoles, artisans, commerces de centre-bourg et professions libérales de cette ville-centre du Centre Bretagne. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loudéac (22). Nous accompagnons PME et TPE : entreprises agroalimentaires, exploitants agricoles, artisans, commerces de centre-bourg et professions libérales de cette ville-centre du Centre Bretagne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loudéac (22). Nous accompagnons TPE et PME : entreprises agroalimentaires, exploitants agricoles, artisans, commerces de centre-bourg et professions libérales de cette ville-centre du Centre Bretagne. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loudéac (22). Nous accompagnons PME et TPE : entreprises agroalimentaires, exploitants agricoles, artisans, commerces de centre-bourg et professions libérales de cette ville-centre du Centre Bretagne. Audit sur place sur mesure.",
   seoHook: "agroalimentaire & agriculture filières",
   ecosystemFr:
     "Loudéac est la ville-centre du Centre Bretagne, pôle agroalimentaire majeur des Côtes-d'Armor spécialisé dans les filières porcine et avicole. Hippodrome de Loudéac réputé, marché agricole historique. Tissu économique : PME agroalimentaires, TPE artisans, exploitants agricoles, commerces de centre-bourg, professions libérales. Communes voisines : La Motte, Hémonstoir, Saint-Barnabé, Trévé, Grâce-Uzel.",
@@ -38,8 +38,8 @@ export const LOUDEAC_COPY: VilleCopy = {
       en: "Interventions IA sur site à Loudéac : formats adaptés à l'usine agroalimentaire, à l'exploitation agricole, au commerce ou au bureau. Vos équipes repartent autonomes sur les outils IA configurés pour leur métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Loudéac : automatisation traçabilité filière animale, gestion production, agents conversationnels, CRM augmenté. Solutions sur mesure pour TPE et PME du pays de Loudéac.",
-      en: "Implémentation IA à Loudéac : automatisation traçabilité filière animale, gestion production, agents conversationnels, CRM augmenté. Solutions sur mesure pour TPE et PME du pays de Loudéac.",
+      fr: "Implémentation IA à Loudéac : automatisation traçabilité filière animale, gestion production, agents conversationnels, CRM augmenté. Solutions sur mesure pour PME et TPE du pays de Loudéac.",
+      en: "Implémentation IA à Loudéac : automatisation traçabilité filière animale, gestion production, agents conversationnels, CRM augmenté. Solutions sur mesure pour PME et TPE du pays de Loudéac.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Loudéac : sessions dans vos locaux ou en visio. Dirigeants TPE, responsables production agroalimentaire, exploitants agricoles et professions libérales du Centre Bretagne.",

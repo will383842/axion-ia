@@ -42,8 +42,8 @@ export const ACHICOURT_COPY: VilleCopy = {
       en: "Implémentation IA à Achicourt : automatisation gestion documentaire, agents conversationnels, CRM intelligent, classification documents. Agglomération arrageoise.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Achicourt : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces de l'Arrageois.",
-      en: "Coaching 1-to-1 à Achicourt : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces de l'Arrageois.",
+      fr: "Coaching 1-to-1 à Achicourt : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces de l'Arrageois.",
+      en: "Coaching 1-to-1 à Achicourt : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces de l'Arrageois.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const ACHICOURT_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Achicourt  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME arrageoises. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE arrageoises. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les PME de services à Achicourt ?",
@@ -61,11 +61,11 @@ export const ACHICOURT_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants à Achicourt ?",
-      a: "Oui, sessions 1-to-1 adaptées aux dirigeants TPE/PME de l'Arrageois. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées aux dirigeants PME/TPE de l'Arrageois. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour une mission à Achicourt ?",
-      a: "Intervention sous 5 jours ouvrés. Nos consultants se déplacent sur site.",
+      a: "Intervention dans un délai précisé au devis. Nos consultants se déplacent sur site.",
     },
   ],
 };

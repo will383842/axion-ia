@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const COUDEKERQUE_BRANCHE_COPY: VilleCopy = {
   pitchFr:
-    "Coudekerque-Branche (59), commune accolée à Dunkerque dans le Nord, vit dans l'orbite du grand port industriel et de la sidérurgie du littoral des Hauts-de-France. Autour des grands sites tournent une multitude de TPE et PME : sous-traitance industrielle, maintenance, logistique portuaire, transport, BTP et commerces de proximité. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis ces PME pour automatiser les tâches répétitives et fiabiliser leurs opérations, avec des solutions concrètes et un retour sur investissement mesurable.",
+    "Coudekerque-Branche (59), commune accolée à Dunkerque dans le Nord, vit dans l'orbite du grand port industriel et de la sidérurgie du littoral des Hauts-de-France. Autour des grands sites tournent une multitude de PME et TPE : sous-traitance industrielle, maintenance, logistique portuaire, transport, BTP et commerces de proximité. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis ces PME pour automatiser les tâches répétitives et fiabiliser leurs opérations, avec des solutions concrètes et un retour sur investissement mesurable.",
   pitchEn:
-    "Coudekerque-Branche (59), commune accolée à Dunkerque dans le Nord, vit dans l'orbite du grand port industriel et de la sidérurgie du littoral des Hauts-de-France. Autour des grands sites tournent une multitude de TPE et PME : sous-traitance industrielle, maintenance, logistique portuaire, transport, BTP et commerces de proximité. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis ces PME pour automatiser les tâches répétitives et fiabiliser leurs opérations, avec des solutions concrètes et un retour sur investissement mesurable.",
+    "Coudekerque-Branche (59), commune accolée à Dunkerque dans le Nord, vit dans l'orbite du grand port industriel et de la sidérurgie du littoral des Hauts-de-France. Autour des grands sites tournent une multitude de PME et TPE : sous-traitance industrielle, maintenance, logistique portuaire, transport, BTP et commerces de proximité. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis ces PME pour automatiser les tâches répétitives et fiabiliser leurs opérations, avec des solutions concrètes et un retour sur investissement mesurable.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coudekerque-Branche (59, Nord) et dans toute l'agglomération de Dunkerque. Nous accompagnons en priorité les TPE de maintenance, transport et commerce, puis les PME de sous-traitance industrielle et de logistique gravitant autour du port et de la sidérurgie. Notre méthode : un audit ciblé des irritants, des automatisations utiles déployées sur vos outils, et la formation de vos équipes. Les grandes ETI restent une part marginale de notre clientèle.",
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coudekerque-Branche (59, Nord) et dans toute l'agglomération de Dunkerque. Nous accompagnons en priorité les TPE de maintenance, transport et commerce, puis les PME de sous-traitance industrielle et de logistique gravitant autour du port et de la sidérurgie. Notre méthode : un audit ciblé des irritants, des automatisations utiles déployées sur vos outils, et la formation de vos équipes. Les grandes ETI restent une part marginale de notre clientèle.",
   seoHook: "industrie & logistique portuaire",
   ecosystemFr:
-    "Coudekerque-Branche fait partie de la communauté urbaine de Dunkerque, premier port industriel des Hauts-de-France et grand pôle sidérurgique et énergétique du littoral. Autour des sites majeurs gravite un dense réseau de TPE et PME de sous-traitance, maintenance industrielle, logistique, transport routier et BTP, complété par un commerce de proximité actif. Ces structures, souvent dirigées par des indépendants ou de petites équipes, jonglent avec planning, devis et conformité, autant de domaines où des automatisations IA bien ciblées font gagner un temps précieux.",
+    "Coudekerque-Branche fait partie de la communauté urbaine de Dunkerque, premier port industriel des Hauts-de-France et grand pôle sidérurgique et énergétique du littoral. Autour des sites majeurs gravite un dense réseau de PME et TPE de sous-traitance, maintenance industrielle, logistique, transport routier et BTP, complété par un commerce de proximité actif. Ces structures, souvent dirigées par des indépendants ou de petites équipes, jonglent avec planning, devis et conformité, autant de domaines où des automatisations IA bien ciblées font gagner un temps précieux.",
   ecosystemEn:
-    "Coudekerque-Branche fait partie de la communauté urbaine de Dunkerque, premier port industriel des Hauts-de-France et grand pôle sidérurgique et énergétique du littoral. Autour des sites majeurs gravite un dense réseau de TPE et PME de sous-traitance, maintenance industrielle, logistique, transport routier et BTP, complété par un commerce de proximité actif. Ces structures, souvent dirigées par des indépendants ou de petites équipes, jonglent avec planning, devis et conformité, autant de domaines où des automatisations IA bien ciblées font gagner un temps précieux.",
+    "Coudekerque-Branche fait partie de la communauté urbaine de Dunkerque, premier port industriel des Hauts-de-France et grand pôle sidérurgique et énergétique du littoral. Autour des sites majeurs gravite un dense réseau de PME et TPE de sous-traitance, maintenance industrielle, logistique, transport routier et BTP, complété par un commerce de proximité actif. Ces structures, souvent dirigées par des indépendants ou de petites équipes, jonglent avec planning, devis et conformité, autant de domaines où des automatisations IA bien ciblées font gagner un temps précieux.",
   distancesFr:
     "Dunkerque centre à 5 min, port et zones industrielles à 10 min. Gare de Dunkerque à 3 km, Lille et sa gare TGV à 1h, Calais à 45 min. Bruxelles à 1h30. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
@@ -53,7 +53,7 @@ export const COUDEKERQUE_BRANCHE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Coudekerque-Branche des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de l'agglomération de Dunkerque, troisième port maritime français, qui vit dans l'orbite du grand port industriel et de la sidérurgie du littoral, avec un tissu dense de TPE et PME en sous-traitance, maintenance, logistique portuaire, transport routier et commerce de proximité. Que vous soyez un transporteur du Tonkin, un atelier de maintenance ou une boutique du centre, on greffe l'IA sur votre site ou on le rebâtit de zéro. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Coudekerque-Branche, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Coudekerque-Branche des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de l'agglomération de Dunkerque, troisième port maritime français, qui vit dans l'orbite du grand port industriel et de la sidérurgie du littoral, avec un tissu dense de PME et TPE en sous-traitance, maintenance, logistique portuaire, transport routier et commerce de proximité. Que vous soyez un transporteur du Tonkin, un atelier de maintenance ou une boutique du centre, on greffe l'IA sur votre site ou on le rebâtit de zéro. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Coudekerque-Branche, itérations à distance.",
         whyHere: [
           "Économie gravitant autour du port industriel de Dunkerque et de la sidérurgie du littoral (ArcelorMittal Dunkerque, l'un des plus grands sites sidérurgiques de France à quelques kilomètres) : pour la sous-traitance et la maintenance industrielle, on bâtit des portails clients B2B, des configurateurs de devis et des espaces de suivi d'interventions qui parlent à vos ERP et logiciels de GMAO, avec recherche sémantique sur vos catalogues de pièces.",
           "Zones d'activités du Tonkin, rue Ledru Rollin et centre d'affaires CREANOR qui regroupe une centaine d'entreprises : on greffe l'IA sur l'existant — widget, API, plugin sur WordPress, PrestaShop ou WooCommerce — ou on construit une vitrine e-commerce sur mesure avec UX/UI dédiée, sans refonte coûteuse pour une TPE accolée au pôle Flandre Dunkerque.",
@@ -64,7 +64,7 @@ export const COUDEKERQUE_BRANCHE_COPY: VilleCopy = {
           {
             step: "Cadrage à Coudekerque-Branche",
             detail:
-              "Atelier sur site (zones du Tonkin, rue Ledru Rollin, centre d'affaires CREANOR ou vos bureaux) : objectifs business, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques liés au port. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (zones du Tonkin, rue Ledru Rollin, centre d'affaires CREANOR ou vos bureaux) : objectifs business, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques liés au port. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const COUDEKERQUE_BRANCHE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). On forme vos équipes au pilotage de l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire de l'agglomération dunkerquoise ou repris en interne.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). On forme vos équipes au pilotage de l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -128,18 +128,18 @@ export const COUDEKERQUE_BRANCHE_COPY: VilleCopy = {
           },
           {
             q: "Mon commerce du centre peut-il vendre en ligne et toucher la clientèle frontalière ?",
-            a: "Oui. Pour un commerce de proximité fédéré par l'UNICC ou le club Coudekerque Entreprendre, on conçoit une boutique en ligne mobile-first sur le CMS de votre choix, avec chatbot multilingue (utile à deux pas de la frontière belge), paiement, suivi de commande et SEO local. Vous restez propriétaire du site, hébergé en UE, sans abonnement imposé.",
+            a: "Oui. Pour un commerce de proximité fédéré par l'UNICC ou le club Coudekerque Entreprendre, on conçoit une boutique en ligne mobile-first sur le CMS de votre choix, avec chatbot multilingue (utile à deux pas de la frontière belge), paiement, suivi de commande et SEO local.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site (zones du Tonkin, rue Ledru Rollin ou centre d'affaires CREANOR), on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, et un périmètre verrouillé avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site (zones du Tonkin, rue Ledru Rollin ou centre d'affaires CREANOR), on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, et un périmètre verrouillé avant le premier sprint.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, un périmètre verrouillé avant développement. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre commandes ni expéditions portuaires. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. L'ensemble reste transférable à tout prestataire des Hauts-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, un périmètre verrouillé avant développement. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre commandes ni expéditions portuaires. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Coudekerque-Branche des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de l'agglomération de Dunkerque, troisième port maritime français, qui vit dans l'orbite du grand port industriel et de la sidérurgie du littoral, avec un tissu dense de TPE et PME en sous-traitance, maintenance, logistique portuaire, transport routier et commerce de proximité. Que vous soyez un transporteur du Tonkin, un atelier de maintenance ou une boutique du centre, on greffe l'IA sur votre site ou on le rebâtit de zéro. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Coudekerque-Branche, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Coudekerque-Branche des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de l'agglomération de Dunkerque, troisième port maritime français, qui vit dans l'orbite du grand port industriel et de la sidérurgie du littoral, avec un tissu dense de PME et TPE en sous-traitance, maintenance, logistique portuaire, transport routier et commerce de proximité. Que vous soyez un transporteur du Tonkin, un atelier de maintenance ou une boutique du centre, on greffe l'IA sur votre site ou on le rebâtit de zéro. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Coudekerque-Branche, itérations à distance.",
         whyHere: [
           "Économie gravitant autour du port industriel de Dunkerque et de la sidérurgie du littoral (ArcelorMittal Dunkerque, l'un des plus grands sites sidérurgiques de France à quelques kilomètres) : pour la sous-traitance et la maintenance industrielle, on bâtit des portails clients B2B, des configurateurs de devis et des espaces de suivi d'interventions qui parlent à vos ERP et logiciels de GMAO, avec recherche sémantique sur vos catalogues de pièces.",
           "Zones d'activités du Tonkin, rue Ledru Rollin et centre d'affaires CREANOR qui regroupe une centaine d'entreprises : on greffe l'IA sur l'existant — widget, API, plugin sur WordPress, PrestaShop ou WooCommerce — ou on construit une vitrine e-commerce sur mesure avec UX/UI dédiée, sans refonte coûteuse pour une TPE accolée au pôle Flandre Dunkerque.",
@@ -150,7 +150,7 @@ export const COUDEKERQUE_BRANCHE_COPY: VilleCopy = {
           {
             step: "Cadrage à Coudekerque-Branche",
             detail:
-              "Atelier sur site (zones du Tonkin, rue Ledru Rollin, centre d'affaires CREANOR ou vos bureaux) : objectifs business, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques liés au port. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (zones du Tonkin, rue Ledru Rollin, centre d'affaires CREANOR ou vos bureaux) : objectifs business, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques liés au port. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const COUDEKERQUE_BRANCHE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). On forme vos équipes au pilotage de l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire de l'agglomération dunkerquoise ou repris en interne.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). On forme vos équipes au pilotage de l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -214,15 +214,15 @@ export const COUDEKERQUE_BRANCHE_COPY: VilleCopy = {
           },
           {
             q: "Mon commerce du centre peut-il vendre en ligne et toucher la clientèle frontalière ?",
-            a: "Oui. Pour un commerce de proximité fédéré par l'UNICC ou le club Coudekerque Entreprendre, on conçoit une boutique en ligne mobile-first sur le CMS de votre choix, avec chatbot multilingue (utile à deux pas de la frontière belge), paiement, suivi de commande et SEO local. Vous restez propriétaire du site, hébergé en UE, sans abonnement imposé.",
+            a: "Oui. Pour un commerce de proximité fédéré par l'UNICC ou le club Coudekerque Entreprendre, on conçoit une boutique en ligne mobile-first sur le CMS de votre choix, avec chatbot multilingue (utile à deux pas de la frontière belge), paiement, suivi de commande et SEO local.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site (zones du Tonkin, rue Ledru Rollin ou centre d'affaires CREANOR), on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, et un périmètre verrouillé avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site (zones du Tonkin, rue Ledru Rollin ou centre d'affaires CREANOR), on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, et un périmètre verrouillé avant le premier sprint.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, un périmètre verrouillé avant développement. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre commandes ni expéditions portuaires. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. L'ensemble reste transférable à tout prestataire des Hauts-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, un périmètre verrouillé avant développement. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre commandes ni expéditions portuaires. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
     },
   },

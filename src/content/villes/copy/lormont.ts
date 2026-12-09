@@ -8,9 +8,9 @@ import type { VilleCopy } from "./types";
 
 export const LORMONT_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Lormont, commune de 25 769 habitants située sur la rive droite de la Garonne à 6 km au nord de Bordeaux. Membre de Bordeaux Métropole, Lormont concentre une activité économique structurée autour des centres commerciaux des 4 Pavillons et de Génicart, de la logistique portuaire de Carriet et de zones industrielles couvrant environ 59,5 hectares. Notre cabinet conçoit du code IA sur mesure — pas du no-code — pour les commerces, artisans et prestataires de services locaux, avec un accès direct par les tramways A et E.",
+    "Axion-IA accompagne les PME et TPE de Lormont, commune de 25 769 habitants située sur la rive droite de la Garonne à 6 km au nord de Bordeaux. Membre de Bordeaux Métropole, Lormont concentre une activité économique structurée autour des centres commerciaux des 4 Pavillons et de Génicart, de la logistique portuaire de Carriet et de zones industrielles couvrant environ 59,5 hectares. Notre cabinet conçoit du code IA sur mesure — pas du no-code — pour les commerces, artisans et prestataires de services locaux, avec un accès direct par les tramways A et E.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Lormont, commune de 25 769 habitants située sur la rive droite de la Garonne à 6 km au nord de Bordeaux. Membre de Bordeaux Métropole, Lormont concentre une activité économique structurée autour des centres commerciaux des 4 Pavillons et de Génicart, de la logistique portuaire de Carriet et de zones industrielles couvrant environ 59,5 hectares. Notre cabinet conçoit du code IA sur mesure — pas du no-code — pour les commerces, artisans et prestataires de services locaux, avec un accès direct par les tramways A et E.",
+    "Axion-IA accompagne les PME et TPE de Lormont, commune de 25 769 habitants située sur la rive droite de la Garonne à 6 km au nord de Bordeaux. Membre de Bordeaux Métropole, Lormont concentre une activité économique structurée autour des centres commerciaux des 4 Pavillons et de Génicart, de la logistique portuaire de Carriet et de zones industrielles couvrant environ 59,5 hectares. Notre cabinet conçoit du code IA sur mesure — pas du no-code — pour les commerces, artisans et prestataires de services locaux, avec un accès direct par les tramways A et E.",
   directAnswerFr:
     "Axion-IA intervient à Lormont pour les TPE, PME et plus rarement ETI implantées sur la rive droite bordelaise. Nous réalisons des audits IA sur site, des interventions ciblées d'automatisation et des implémentations sur mesure pour les commerces des 4 Pavillons et de Génicart, les activités logistiques portuaires de Carriet et les artisans du BTP. Nos équipes couvrent également les communes limitrophes d'Artigues-près-Bordeaux, Bassens, Bordeaux, Carbon-Blanc, Cenon, Sainte-Eulalie et Yvrac via le tramway et la rocade A630.",
   directAnswerEn:
@@ -33,26 +33,26 @@ export const LORMONT_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Lormont, nos audits IA ciblent les TPE/PME des centres commerciaux des 4 Pavillons et de Génicart, ainsi que les artisans et logisticiens de la rive droite, pour prioriser 2 à 3 cas d'usage rentables.",
-      en: "À Lormont, nos audits IA ciblent les TPE/PME des centres commerciaux des 4 Pavillons et de Génicart, ainsi que les artisans et logisticiens de la rive droite, pour prioriser 2 à 3 cas d'usage rentables.",
+      fr: "À Lormont, nos audits IA ciblent les PME/TPE des centres commerciaux des 4 Pavillons et de Génicart, ainsi que les artisans et logisticiens de la rive droite, pour prioriser 2 à 3 cas d'usage rentables.",
+      en: "À Lormont, nos audits IA ciblent les PME/TPE des centres commerciaux des 4 Pavillons et de Génicart, ainsi que les artisans et logisticiens de la rive droite, pour prioriser 2 à 3 cas d'usage rentables.",
     },
     interventions: {
       fr: "Nos interventions à Lormont automatisent typiquement des tâches répétitives de PME locales : devis BTP, suivi commercial centres 4 Pavillons et Génicart, ou réponses clients commerce et restauration.",
       en: "Nos interventions à Lormont automatisent typiquement des tâches répétitives de PME locales : devis BTP, suivi commercial centres 4 Pavillons et Génicart, ou réponses clients commerce et restauration.",
     },
     implementation: {
-      fr: "Pour les TPE et PME de Lormont, nous implémentons des solutions IA en code custom intégrées aux outils existants (ERP, CRM, comptabilité), sans dépendance no-code, avec déplacement sur site.",
-      en: "Pour les TPE et PME de Lormont, nous implémentons des solutions IA en code custom intégrées aux outils existants (ERP, CRM, comptabilité), sans dépendance no-code, avec déplacement sur site.",
+      fr: "Pour les PME et TPE de Lormont, nous implémentons des solutions IA en code custom intégrées aux outils existants (ERP, CRM, comptabilité), sans dépendance no-code, avec déplacement sur site.",
+      en: "Pour les PME et TPE de Lormont, nous implémentons des solutions IA en code custom intégrées aux outils existants (ERP, CRM, comptabilité), sans dépendance no-code, avec déplacement sur site.",
     },
     unAUn: {
-      fr: "L'accompagnement un-à-un à Lormont permet aux dirigeants de TPE/PME de la rive droite bordelaise de monter en compétence IA à leur rythme, avec un référent unique sur 3 à 6 mois.",
-      en: "L'accompagnement un-à-un à Lormont permet aux dirigeants de TPE/PME de la rive droite bordelaise de monter en compétence IA à leur rythme, avec un référent unique sur 3 à 6 mois.",
+      fr: "L'accompagnement un-à-un à Lormont permet aux dirigeants de PME/TPE de la rive droite bordelaise de monter en compétence IA à leur rythme, avec un référent unique sur 3 à 6 mois.",
+      en: "L'accompagnement un-à-un à Lormont permet aux dirigeants de PME/TPE de la rive droite bordelaise de monter en compétence IA à leur rythme, avec un référent unique sur 3 à 6 mois.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Lormont des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de la rive droite bordelaise (25 769 habitants, membre de Bordeaux Métropole) où l'économie s'articule autour des centres commerciaux des 4 Pavillons et de Génicart, de la logistique portuaire de Carriet sur la Garonne et d'un tissu dense d'artisans du BTP. La commune relève aussi de la ZFU-Territoire Entrepreneur rive droite (avec Cenon, Floirac et Bordeaux), un cadre qui dynamise la création d'entreprise et l'arrivée de jeunes structures à Carriet. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Lormont, itérations à distance avec démos hebdomadaires.",
+        hero: "Axion-IA conçoit et augmente à Lormont des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de la rive droite bordelaise (25 769 habitants, membre de Bordeaux Métropole) où l'économie s'articule autour des centres commerciaux des 4 Pavillons et de Génicart, de la logistique portuaire de Carriet sur la Garonne et d'un tissu dense d'artisans du BTP. La commune relève aussi de la ZFU-Territoire Entrepreneur rive droite (avec Cenon, Floirac et Bordeaux), un cadre qui dynamise la création d'entreprise et l'arrivée de jeunes structures à Carriet. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Lormont, itérations à distance avec démos hebdomadaires.",
         whyHere: [
           "Commerce de détail structurant : les enseignes et boutiques des centres des 4 Pavillons et de Génicart drainent un flux de clientèle métropolitaine, et le réaménagement de l'ancien centre commercial de Génicart en quartier mixte (logements, commerces, équipements près du tramway) redessine les usages — terrain idéal pour des boutiques e-commerce multi-CMS, du click-and-collect et des parcours d'achat augmentés à l'IA, branchés sur la fréquentation réelle.",
           "Logistique portuaire de Carriet sur la Garonne : la requalification des quais (avec un grand hall d'activités d'environ 37 000 m² en bord de Garonne) confirme la vocation logistique et productive du secteur. Pour les transporteurs et prestataires de la rive droite, on construit des portails clients, du suivi d'expédition en temps réel et des agents qui automatisent devis, planning et réponses aux demandes entrantes.",
@@ -63,7 +63,7 @@ export const LORMONT_COPY: VilleCopy = {
           {
             step: "Cadrage à Lormont",
             detail:
-              "Atelier sur site (centres des 4 Pavillons ou de Génicart, quais de Carriet sur la Garonne, plateau de Génicart, tiers-lieu de Carriet) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centres des 4 Pavillons ou de Génicart, quais de Carriet sur la Garonne, plateau de Génicart, tiers-lieu de Carriet) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -83,7 +83,7 @@ export const LORMONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Formation des équipes et documentation remises : vos collaborateurs pilotent l'outil en autonomie depuis Lormont, sans verrou ni abonnement imposé, avec un transfert possible à tout prestataire.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Formation des équipes et documentation remises : vos collaborateurs pilotent l'outil en autonomie depuis Lormont.",
           },
         ],
         pricing: [
@@ -119,11 +119,11 @@ export const LORMONT_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos données et modèles, sans verrou ni dépendance à un prestataire unique : tout est transférable ou repris en interne quand vous le souhaitez.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos données et modèles, sans verrou ni dépendance à un prestataire unique.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Lormont, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez exactement ce que vous payez avant de lancer le développement.",
+            a: "Oui. Après le cadrage sur site à Lormont, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez exactement ce que vous payez avant de lancer le développement.",
           },
           {
             q: "Pouvez-vous outiller la logistique portuaire de Carriet ?",
@@ -135,10 +135,10 @@ export const LORMONT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en période de forte affluence aux 4 Pavillons et à Génicart. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. Tout est transférable à un autre prestataire de Bordeaux Métropole ou de Nouvelle-Aquitaine, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en période de forte affluence aux 4 Pavillons et à Génicart. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Lormont des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de la rive droite bordelaise (25 769 habitants, membre de Bordeaux Métropole) où l'économie s'articule autour des centres commerciaux des 4 Pavillons et de Génicart, de la logistique portuaire de Carriet sur la Garonne et d'un tissu dense d'artisans du BTP. La commune relève aussi de la ZFU-Territoire Entrepreneur rive droite (avec Cenon, Floirac et Bordeaux), un cadre qui dynamise la création d'entreprise et l'arrivée de jeunes structures à Carriet. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Lormont, itérations à distance avec démos hebdomadaires.",
+        hero: "Axion-IA conçoit et augmente à Lormont des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de la rive droite bordelaise (25 769 habitants, membre de Bordeaux Métropole) où l'économie s'articule autour des centres commerciaux des 4 Pavillons et de Génicart, de la logistique portuaire de Carriet sur la Garonne et d'un tissu dense d'artisans du BTP. La commune relève aussi de la ZFU-Territoire Entrepreneur rive droite (avec Cenon, Floirac et Bordeaux), un cadre qui dynamise la création d'entreprise et l'arrivée de jeunes structures à Carriet. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Lormont, itérations à distance avec démos hebdomadaires.",
         whyHere: [
           "Commerce de détail structurant : les enseignes et boutiques des centres des 4 Pavillons et de Génicart drainent un flux de clientèle métropolitaine, et le réaménagement de l'ancien centre commercial de Génicart en quartier mixte (logements, commerces, équipements près du tramway) redessine les usages — terrain idéal pour des boutiques e-commerce multi-CMS, du click-and-collect et des parcours d'achat augmentés à l'IA, branchés sur la fréquentation réelle.",
           "Logistique portuaire de Carriet sur la Garonne : la requalification des quais (avec un grand hall d'activités d'environ 37 000 m² en bord de Garonne) confirme la vocation logistique et productive du secteur. Pour les transporteurs et prestataires de la rive droite, on construit des portails clients, du suivi d'expédition en temps réel et des agents qui automatisent devis, planning et réponses aux demandes entrantes.",
@@ -149,7 +149,7 @@ export const LORMONT_COPY: VilleCopy = {
           {
             step: "Cadrage à Lormont",
             detail:
-              "Atelier sur site (centres des 4 Pavillons ou de Génicart, quais de Carriet sur la Garonne, plateau de Génicart, tiers-lieu de Carriet) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centres des 4 Pavillons ou de Génicart, quais de Carriet sur la Garonne, plateau de Génicart, tiers-lieu de Carriet) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -169,7 +169,7 @@ export const LORMONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Formation des équipes et documentation remises : vos collaborateurs pilotent l'outil en autonomie depuis Lormont, sans verrou ni abonnement imposé, avec un transfert possible à tout prestataire.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Formation des équipes et documentation remises : vos collaborateurs pilotent l'outil en autonomie depuis Lormont.",
           },
         ],
         pricing: [
@@ -205,11 +205,11 @@ export const LORMONT_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos données et modèles, sans verrou ni dépendance à un prestataire unique : tout est transférable ou repris en interne quand vous le souhaitez.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos données et modèles, sans verrou ni dépendance à un prestataire unique.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Lormont, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez exactement ce que vous payez avant de lancer le développement.",
+            a: "Oui. Après le cadrage sur site à Lormont, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez exactement ce que vous payez avant de lancer le développement.",
           },
           {
             q: "Pouvez-vous outiller la logistique portuaire de Carriet ?",
@@ -221,7 +221,7 @@ export const LORMONT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en période de forte affluence aux 4 Pavillons et à Génicart. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. Tout est transférable à un autre prestataire de Bordeaux Métropole ou de Nouvelle-Aquitaine, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en période de forte affluence aux 4 Pavillons et à Génicart. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const LORMONT_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA peut-il se déplacer à Lormont ?",
-      a: "Notre équipe intervient sur site à Lormont sous 5 jours ouvrés en moyenne après validation.",
+      a: "Notre équipe intervient sur site à Lormont dans un délai précisé au devis en moyenne après validation.",
     },
     {
       q: "Couvrez-vous les communes limitrophes de Lormont ?",
@@ -245,11 +245,11 @@ export const LORMONT_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs économiques de Lormont travaillez-vous le plus ?",
-      a: "À Lormont, nos clients sont majoritairement des TPE et PME du commerce (centres 4 Pavillons et Génicart), de la logistique portuaire (Carriet), du BTP et de la restauration. Nous accompagnons plus rarement les ETI du secteur.",
+      a: "À Lormont, nos clients sont majoritairement des PME et TPE du commerce (centres 4 Pavillons et Génicart), de la logistique portuaire (Carriet), du BTP et de la restauration. Nous accompagnons plus rarement les ETI du secteur.",
     },
     {
       q: "Proposez-vous du code custom ou du no-code à Lormont ?",
-      a: "Axion-IA conçoit exclusivement du code IA sur mesure pour les TPE/PME de Lormont. Pas de plateforme no-code : nos livrables sont des intégrations pérennes auditables et maintenables.",
+      a: "Axion-IA conçoit exclusivement du code IA sur mesure pour les PME/TPE de Lormont. Pas de plateforme no-code : nos livrables sont des intégrations pérennes auditables et maintenables.",
     },
   ],
 };

@@ -42,8 +42,8 @@ export const LESCAR_COPY: VilleCopy = {
       en: "Implémentation IA à Lescar : optimisation flux clients zone commerciale, prévision demande retail, chatbot SAV, automatisation comptabilité PME, agents IA accueil et fidélisation.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lescar : sessions dans vos locaux commerciaux ou en visio. Gérants de magasins, dirigeants TPE/PME et restaurateurs de l'agglomération paloise.",
-      en: "Coaching 1-to-1 à Lescar : sessions dans vos locaux commerciaux ou en visio. Gérants de magasins, dirigeants TPE/PME et restaurateurs de l'agglomération paloise.",
+      fr: "Coaching 1-to-1 à Lescar : sessions dans vos locaux commerciaux ou en visio. Gérants de magasins, dirigeants PME/TPE et restaurateurs de l'agglomération paloise.",
+      en: "Coaching 1-to-1 à Lescar : sessions dans vos locaux commerciaux ou en visio. Gérants de magasins, dirigeants PME/TPE et restaurateurs de l'agglomération paloise.",
     },
   },
   faqGeolocalisee: [

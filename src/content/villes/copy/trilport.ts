@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const TRILPORT_COPY: VilleCopy = {
   pitchFr:
-    "Trilport (77), commune des bords de Marne dans l'agglomération de Meaux, conjugue cadre résidentiel verdoyant et tissu local de TPE/PME. Activité économique mixte : artisanat, commerces de proximité, professions libérales, services aux entreprises, BTP. Axion-IA y mène ses missions auprès des organisations locales du Pays de Meaux.",
+    "Trilport (77), commune des bords de Marne dans l'agglomération de Meaux, conjugue cadre résidentiel verdoyant et tissu local de PME/TPE. Activité économique mixte : artisanat, commerces de proximité, professions libérales, services aux entreprises, BTP. Axion-IA y mène ses missions auprès des organisations locales du Pays de Meaux.",
   pitchEn:
-    "Trilport (77), commune des bords de Marne dans l'agglomération de Meaux, conjugue cadre résidentiel verdoyant et tissu local de TPE/PME. Activité économique mixte : artisanat, commerces de proximité, professions libérales, services aux entreprises, BTP. Axion-IA y mène ses missions auprès des organisations locales du Pays de Meaux.",
+    "Trilport (77), commune des bords de Marne dans l'agglomération de Meaux, conjugue cadre résidentiel verdoyant et tissu local de PME/TPE. Activité économique mixte : artisanat, commerces de proximité, professions libérales, services aux entreprises, BTP. Axion-IA y mène ses missions auprès des organisations locales du Pays de Meaux.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trilport (77). Nous accompagnons tous types d'activités : TPE artisans et commerçants des bords de Marne, PME tertiaires du bassin de Meaux, professions libérales, indépendants, entreprises BTP et prestataires de services locaux.",
   directAnswerEn:
@@ -42,8 +42,8 @@ export const TRILPORT_COPY: VilleCopy = {
       en: "Implémentation IA à Trilport : agents conversationnels client, automatisation devis BTP, gestion RDV professions libérales, CRM augmentés, outils logistiques. Adapté au tissu résidentiel et économique des bords de Marne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Trilport : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants TPE/PME du Pays de Meaux souhaitant maîtriser l'IA dans leur métier.",
-      en: "Coaching 1-to-1 à Trilport : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants TPE/PME du Pays de Meaux souhaitant maîtriser l'IA dans leur métier.",
+      fr: "Coaching 1-to-1 à Trilport : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants PME/TPE du Pays de Meaux souhaitant maîtriser l'IA dans leur métier.",
+      en: "Coaching 1-to-1 à Trilport : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants PME/TPE du Pays de Meaux souhaitant maîtriser l'IA dans leur métier.",
     },
   },
   faqGeolocalisee: [

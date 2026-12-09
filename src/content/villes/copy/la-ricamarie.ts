@@ -42,8 +42,8 @@ export const LA_RICAMARIE_COPY: VilleCopy = {
       en: "Implémentation IA à La Ricamarie : prédiction maintenance industrielle, agents conversationnels B2B, automatisation workflow, classification documents. Saint-Étienne Métropole sud.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Ricamarie : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels, artisans, gérants TPE/PME ricamandois.",
-      en: "Coaching 1-to-1 à La Ricamarie : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels, artisans, gérants TPE/PME ricamandois.",
+      fr: "Coaching 1-to-1 à La Ricamarie : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels, artisans, gérants PME/TPE ricamandois.",
+      en: "Coaching 1-to-1 à La Ricamarie : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels, artisans, gérants PME/TPE ricamandois.",
     },
   },
   faqGeolocalisee: [

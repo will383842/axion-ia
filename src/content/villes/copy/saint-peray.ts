@@ -42,8 +42,8 @@ export const SAINT_PERAY_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Péray : prédiction vendanges, classification photos cépages marsanne/roussanne, traçabilité AOC, agents conversationnels oenotourisme multilingue.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Péray : sessions dans votre domaine viticole, cave, bureau ou en visio. Viticulteurs AOC, acteurs oenotourisme, tertiaires, artisans, gérants TPE/PME saint-pérollais.",
-      en: "Coaching 1-to-1 à Saint-Péray : sessions dans votre domaine viticole, cave, bureau ou en visio. Viticulteurs AOC, acteurs oenotourisme, tertiaires, artisans, gérants TPE/PME saint-pérollais.",
+      fr: "Coaching 1-to-1 à Saint-Péray : sessions dans votre domaine viticole, cave, bureau ou en visio. Viticulteurs AOC, acteurs oenotourisme, tertiaires, artisans, gérants PME/TPE saint-pérollais.",
+      en: "Coaching 1-to-1 à Saint-Péray : sessions dans votre domaine viticole, cave, bureau ou en visio. Viticulteurs AOC, acteurs oenotourisme, tertiaires, artisans, gérants PME/TPE saint-pérollais.",
     },
   },
   faqGeolocalisee: [

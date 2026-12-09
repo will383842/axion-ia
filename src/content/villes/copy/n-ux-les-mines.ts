@@ -14,9 +14,9 @@ export const N_UX_LES_MINES_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nœux-les-Mines (62). Nous accompagnons tous types d'activités : TPE artisans BTP et services du bassin minier reconverti, PME industrie et sous-traitance, commerçants de proximité, acteurs du tourisme sportif (Loisinord), prestataires de l'agglomération béthunoise.",
   seoHook: "artisanat & industrie reconvertie",
   ecosystemFr:
-    "Nœux-les-Mines est intégrée à l'agglomération béthunoise, dans le bassin minier reconverti inscrit au patrimoine mondial UNESCO. La base de loisirs Loisinord (stade nautique, piste de ski synthétique) fait de la commune un pôle de tourisme sportif unique dans le nord. Tissu TPE/PME : artisanat BTP, industrie reconvertie, commerces, services. Accès A26 vers Béthune (10 min) et Lille (35 min).",
+    "Nœux-les-Mines est intégrée à l'agglomération béthunoise, dans le bassin minier reconverti inscrit au patrimoine mondial UNESCO. La base de loisirs Loisinord (stade nautique, piste de ski synthétique) fait de la commune un pôle de tourisme sportif unique dans le nord. Tissu PME/TPE : artisanat BTP, industrie reconvertie, commerces, services. Accès A26 vers Béthune (10 min) et Lille (35 min).",
   ecosystemEn:
-    "Nœux-les-Mines est intégrée à l'agglomération béthunoise, dans le bassin minier reconverti inscrit au patrimoine mondial UNESCO. La base de loisirs Loisinord (stade nautique, piste de ski synthétique) fait de la commune un pôle de tourisme sportif unique dans le nord. Tissu TPE/PME : artisanat BTP, industrie reconvertie, commerces, services. Accès A26 vers Béthune (10 min) et Lille (35 min).",
+    "Nœux-les-Mines est intégrée à l'agglomération béthunoise, dans le bassin minier reconverti inscrit au patrimoine mondial UNESCO. La base de loisirs Loisinord (stade nautique, piste de ski synthétique) fait de la commune un pôle de tourisme sportif unique dans le nord. Tissu PME/TPE : artisanat BTP, industrie reconvertie, commerces, services. Accès A26 vers Béthune (10 min) et Lille (35 min).",
   distancesFr:
     "Béthune à 10 min. Bruay-la-Buissière à 10 min. Lens à 15 min. Lille à 35 min A26/A1. Arras à 30 min. Aéroport Lille-Lesquin à 35 min. Gare TGV Lille-Europe à 40 min.",
   distancesEn:
@@ -38,8 +38,8 @@ export const N_UX_LES_MINES_COPY: VilleCopy = {
       en: "Interventions IA sur site à Nœux-les-Mines : formats adaptés à l'atelier BTP, l'usine reconvertie, le commerce, la structure de loisirs. Vos équipes repartent autonomes sur les outils IA.",
     },
     implementation: {
-      fr: "Implémentation IA à Nœux-les-Mines : automatisation devis BTP, gestion réservations loisirs, agents IA service client, optimisation planning, CRM augmentés pour TPE et PME du bassin minier.",
-      en: "Implémentation IA à Nœux-les-Mines : automatisation devis BTP, gestion réservations loisirs, agents IA service client, optimisation planning, CRM augmentés pour TPE et PME du bassin minier.",
+      fr: "Implémentation IA à Nœux-les-Mines : automatisation devis BTP, gestion réservations loisirs, agents IA service client, optimisation planning, CRM augmentés pour PME et TPE du bassin minier.",
+      en: "Implémentation IA à Nœux-les-Mines : automatisation devis BTP, gestion réservations loisirs, agents IA service client, optimisation planning, CRM augmentés pour PME et TPE du bassin minier.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Nœux-les-Mines : sessions dans votre atelier, usine, commerce ou en visio. Dirigeants TPE artisans BTP, gérants PME industrie, commerçants, responsables structures loisirs de l'agglo béthunoise.",

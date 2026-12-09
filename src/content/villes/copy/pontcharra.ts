@@ -42,8 +42,8 @@ export const PONTCHARRA_COPY: VilleCopy = {
       en: "Implémentation IA à Pontcharra : prédiction maintenance industrielle, classification photos cultures/animaux, agents conversationnels touristique (château Bayard), automatisation devis BTP.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pontcharra : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, acteurs tourisme patrimoine, gérants TPE/PME.",
-      en: "Coaching 1-to-1 à Pontcharra : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, acteurs tourisme patrimoine, gérants TPE/PME.",
+      fr: "Coaching 1-to-1 à Pontcharra : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, acteurs tourisme patrimoine, gérants PME/TPE.",
+      en: "Coaching 1-to-1 à Pontcharra : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, acteurs tourisme patrimoine, gérants PME/TPE.",
     },
   },
   faqGeolocalisee: [

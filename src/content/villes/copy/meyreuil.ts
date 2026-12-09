@@ -42,8 +42,8 @@ export const MEYREUIL_COPY: VilleCopy = {
       en: "Implémentation IA à Meyreuil : gestion parcellaire viticole, automatisation gestion cabinet, CRM augmentés, classification documents, agents conversationnels clients. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Meyreuil : sessions pour dirigeants domaines viticoles, professions libérales et gérants TPE/PME de l'est aixois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Meyreuil : sessions pour dirigeants domaines viticoles, professions libérales et gérants TPE/PME de l'est aixois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Meyreuil : sessions pour dirigeants domaines viticoles, professions libérales et gérants PME/TPE de l'est aixois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Meyreuil : sessions pour dirigeants domaines viticoles, professions libérales et gérants PME/TPE de l'est aixois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const CHARBONNIERES_LES_BAINS_COPY: VilleCopy = {
       en: "Implémentation IA à Charbonnières-les-Bains : agents conversationnels visiteurs casino/thermes multilingue, automatisation réservations, classification feedback, CRM augmentés.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Charbonnières-les-Bains : sessions dans votre hôtel, casino, bureau ou en visio. Acteurs tourisme thermal, dirigeants casino, professions libérales, artisans, gérants TPE/PME.",
-      en: "Coaching 1-to-1 à Charbonnières-les-Bains : sessions dans votre hôtel, casino, bureau ou en visio. Acteurs tourisme thermal, dirigeants casino, professions libérales, artisans, gérants TPE/PME.",
+      fr: "Coaching 1-to-1 à Charbonnières-les-Bains : sessions dans votre hôtel, casino, bureau ou en visio. Acteurs tourisme thermal, dirigeants casino, professions libérales, artisans, gérants PME/TPE.",
+      en: "Coaching 1-to-1 à Charbonnières-les-Bains : sessions dans votre hôtel, casino, bureau ou en visio. Acteurs tourisme thermal, dirigeants casino, professions libérales, artisans, gérants PME/TPE.",
     },
   },
   faqGeolocalisee: [

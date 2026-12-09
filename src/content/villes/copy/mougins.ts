@@ -42,8 +42,8 @@ export const MOUGINS_COPY: VilleCopy = {
       en: "Implémentation IA à Mougins : agents conversationnels réservation restaurant/hôtel, automatisation supply chain gastronomie, optimisation expérience client luxe, intégration IA startups Sophia Antipolis.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mougins : sessions dans votre restaurant, hôtel, startup ou en visio. Dirigeants TPE/PME mouginoises souhaitant intégrer l'IA dans leur activité gastronomique, tech ou touristique.",
-      en: "Coaching 1-to-1 à Mougins : sessions dans votre restaurant, hôtel, startup ou en visio. Dirigeants TPE/PME mouginoises souhaitant intégrer l'IA dans leur activité gastronomique, tech ou touristique.",
+      fr: "Coaching 1-to-1 à Mougins : sessions dans votre restaurant, hôtel, startup ou en visio. Dirigeants PME/TPE mouginoises souhaitant intégrer l'IA dans leur activité gastronomique, tech ou touristique.",
+      en: "Coaching 1-to-1 à Mougins : sessions dans votre restaurant, hôtel, startup ou en visio. Dirigeants PME/TPE mouginoises souhaitant intégrer l'IA dans leur activité gastronomique, tech ou touristique.",
     },
   },
   faqGeolocalisee: [

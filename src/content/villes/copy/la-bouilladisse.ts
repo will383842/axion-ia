@@ -42,8 +42,8 @@ export const LA_BOUILLADISSE_COPY: VilleCopy = {
       en: "Implémentation IA à La Bouilladisse : automatisation devis chantiers, gestion planning artisans, agents conversationnels clients, CRM augmentés. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Bouilladisse : sessions pour artisans BTP, commerçants, professions libérales et gérants TPE/PME de l'est marseillais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à La Bouilladisse : sessions pour artisans BTP, commerçants, professions libérales et gérants TPE/PME de l'est marseillais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à La Bouilladisse : sessions pour artisans BTP, commerçants, professions libérales et gérants PME/TPE de l'est marseillais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à La Bouilladisse : sessions pour artisans BTP, commerçants, professions libérales et gérants PME/TPE de l'est marseillais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

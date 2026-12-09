@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const IZON_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Izon (33), commune résidentielle du Libournais entre Bordeaux et Libourne. Vignoble bordelais, artisanat BTP en croissance, commerces et professions libérales y composent un tissu de petites entreprises. Nous y apportons une IA concrète et abordable, au service du bassin Libourne-Bordeaux.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE d'Izon (33), commune résidentielle du Libournais entre Bordeaux et Libourne. Vignoble bordelais, artisanat BTP en croissance, commerces et professions libérales y composent un tissu de petites entreprises. Nous y apportons une IA concrète et abordable, au service du bassin Libourne-Bordeaux.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Izon (33), commune résidentielle du Libournais entre Bordeaux et Libourne. Vignoble bordelais, artisanat BTP en croissance, commerces et professions libérales y composent un tissu de petites entreprises. Nous y apportons une IA concrète et abordable, au service du bassin Libourne-Bordeaux.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE d'Izon (33), commune résidentielle du Libournais entre Bordeaux et Libourne. Vignoble bordelais, artisanat BTP en croissance, commerces et professions libérales y composent un tissu de petites entreprises. Nous y apportons une IA concrète et abordable, au service du bassin Libourne-Bordeaux.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Izon (33), en Gironde. Nous accompagnons en priorité les TPE puis les PME du Libournais : vignerons, artisans BTP, commerçants, professions libérales et PME de services. Audit sur place sur site, tarifs publics, déplacement sur site partout en France. Les ETI restent un cas marginal de notre clientèle.",
   directAnswerEn:

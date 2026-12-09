@@ -42,8 +42,8 @@ export const OREE_D_ANJOU_COPY: VilleCopy = {
       en: "Implémentation IA à Orée d'Anjou : traçabilité viticole, automatisation logistique val de Loire, prédiction maintenance industrielle, agents IA commerciaux et digitalisation PME Ancenis.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Orée d'Anjou : sessions sur votre domaine, usine ou commerce. Vignerons, industriels, artisans et gérants TPE/PME du val de Loire souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Orée d'Anjou : sessions sur votre domaine, usine ou commerce. Vignerons, industriels, artisans et gérants TPE/PME du val de Loire souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Orée d'Anjou : sessions sur votre domaine, usine ou commerce. Vignerons, industriels, artisans et gérants PME/TPE du val de Loire souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Orée d'Anjou : sessions sur votre domaine, usine ou commerce. Vignerons, industriels, artisans et gérants PME/TPE du val de Loire souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

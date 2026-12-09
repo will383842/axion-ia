@@ -42,8 +42,8 @@ export const LANCON_PROVENCE_COPY: VilleCopy = {
       en: "Implémentation IA à Lançon-Provence : optimisation tournées, prédiction stocks et flux, WMS augmentés, traçabilité, automatisation back-office, agents conversationnels logistique. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lançon-Provence : sessions pour dirigeants PME logistique, transporteurs, viticulteurs et gérants TPE/PME souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Lançon-Provence : sessions pour dirigeants PME logistique, transporteurs, viticulteurs et gérants TPE/PME souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Lançon-Provence : sessions pour dirigeants PME logistique, transporteurs, viticulteurs et gérants PME/TPE souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Lançon-Provence : sessions pour dirigeants PME logistique, transporteurs, viticulteurs et gérants PME/TPE souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

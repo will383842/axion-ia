@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const ORVAULT_COPY: VilleCopy = {
   pitchFr:
-    "Orvault, ville de Loire-Atlantique (44) en banlieue nord-ouest de Nantes, mêle résidentiel familial, zones d'activités tertiaires et tissu de TPE/PME locales. Axion-IA y intervient pour les TPE, indépendants, PME tertiaires et entreprises de la zone d'activité nord nantaise.",
+    "Orvault, ville de Loire-Atlantique (44) en banlieue nord-ouest de Nantes, mêle résidentiel familial, zones d'activités tertiaires et tissu de PME/TPE locales. Axion-IA y intervient pour les TPE, indépendants, PME tertiaires et entreprises de la zone d'activité nord nantaise.",
   pitchEn:
-    "Orvault, ville de Loire-Atlantique (44) en banlieue nord-ouest de Nantes, mêle résidentiel familial, zones d'activités tertiaires et tissu de TPE/PME locales. Axion-IA y intervient pour les TPE, indépendants, PME tertiaires et entreprises de la zone d'activité nord nantaise.",
+    "Orvault, ville de Loire-Atlantique (44) en banlieue nord-ouest de Nantes, mêle résidentiel familial, zones d'activités tertiaires et tissu de PME/TPE locales. Axion-IA y intervient pour les TPE, indépendants, PME tertiaires et entreprises de la zone d'activité nord nantaise.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orvault (44) en banlieue nantaise. Nous accompagnons les TPE artisanales, indépendants, PME tertiaires orvaltaises et entreprises des zones d'activités (parc tertiaire d'Ar Mor, zone Nantes-Atlantis) sur leurs cas IA opérationnels.",
   directAnswerEn:
@@ -34,16 +34,16 @@ export const ORVAULT_COPY: VilleCopy = {
       en: "Audit IA à Orvault : diagnostic adapté aux TPE artisanales et PME tertiaires des zones d'activités nantaises. Audit sur place à {{price:audit-flash|flat}}, retour sur investissement chiffré accessible aux petites structures.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Orvault : sessions adaptées TPE/PME. Formats demi-journée à 2 jours, vos équipes (commerciaux, assistants, ouvriers BTP) repartent autonomes sur des outils IA.",
-      en: "Interventions IA sur site à Orvault : sessions adaptées TPE/PME. Formats demi-journée à 2 jours, vos équipes (commerciaux, assistants, ouvriers BTP) repartent autonomes sur des outils IA.",
+      fr: "Interventions IA sur site à Orvault : sessions adaptées PME/TPE. Formats demi-journée à 2 jours, vos équipes (commerciaux, assistants, ouvriers BTP) repartent autonomes sur des outils IA.",
+      en: "Interventions IA sur site à Orvault : sessions adaptées PME/TPE. Formats demi-journée à 2 jours, vos équipes (commerciaux, assistants, ouvriers BTP) repartent autonomes sur des outils IA.",
     },
     implementation: {
       fr: "Implémentation IA à Orvault : agents conversationnels, automatisation devis/facturation, classification documents, planification interventions. Adapté aux PME du parc Ar Mor et Atlantis.",
       en: "Implémentation IA à Orvault : agents conversationnels, automatisation devis/facturation, classification documents, planification interventions. Adapté aux PME du parc Ar Mor et Atlantis.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Orvault : sessions confidentielles dans vos bureaux ou en visio. Artisans, indépendants, gérants TPE/PME nantaises souhaitant maîtriser l'IA dans leur pilotage quotidien.",
-      en: "Coaching 1-to-1 à Orvault : sessions confidentielles dans vos bureaux ou en visio. Artisans, indépendants, gérants TPE/PME nantaises souhaitant maîtriser l'IA dans leur pilotage quotidien.",
+      fr: "Coaching 1-to-1 à Orvault : sessions confidentielles dans vos bureaux ou en visio. Artisans, indépendants, gérants PME/TPE nantaises souhaitant maîtriser l'IA dans leur pilotage quotidien.",
+      en: "Coaching 1-to-1 à Orvault : sessions confidentielles dans vos bureaux ou en visio. Artisans, indépendants, gérants PME/TPE nantaises souhaitant maîtriser l'IA dans leur pilotage quotidien.",
     },
   },
   services: {
@@ -80,7 +80,7 @@ export const ORVAULT_COPY: VilleCopy = {
           {
             step: "Mise en ligne & autonomie",
             detail:
-              "Déploiement sur hébergement UE conforme RGPD, formation de vos référents internes, remise de la documentation. Vous restez propriétaire du code et des accès — reprise possible en interne ou par tout intégrateur de Nantes Métropole.",
+              "Déploiement sur hébergement UE conforme RGPD, formation de vos référents internes, remise de la documentation. Reprise possible en interne ou par tout intégrateur de Nantes Métropole.",
           },
         ],
         pricing: [
@@ -112,7 +112,7 @@ export const ORVAULT_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous des sites e-commerce pour les enseignes de la Z.A. Le Forum à Orvault ?",
-            a: "Oui. La Z.A. Le Forum est un pôle d'équipement de la maison et de distribution (Castorama, Jardiplay, La Parqueterie-Nantes, Motorland). Nous y construisons des boutiques e-commerce multi-CMS avec recherche de catalogue par IA, configurateurs produit, fiches enrichies automatiquement et chatbot conseil — connectés à votre gestion de stock. Devis à partir de 24-48 h selon la complexité.",
+            a: "Oui. La Z.A. Le Forum est un pôle d'équipement de la maison et de distribution (Castorama, Jardiplay, La Parqueterie-Nantes, Motorland). Nous y construisons des boutiques e-commerce multi-CMS avec recherche de catalogue par IA, configurateurs produit, fiches enrichies automatiquement et chatbot conseil — connectés à votre gestion de stock. Devis selon la complexité.",
           },
           {
             q: "Pouvez-vous équiper les transporteurs et logisticiens de la Z.A. de Pentecôte ?",
@@ -128,11 +128,11 @@ export const ORVAULT_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données de mon site ou de ma plateforme ?",
-            a: "Sur des infrastructures situées dans l'Union européenne, en conformité RGPD par défaut, DPO sur demande. Pour les sites industriels orvaltais et les portails B2B logistiques manipulant des données sensibles, nous appliquons les contraintes de souveraineté dès la conception. Vous restez propriétaire du code et des accès.",
+            a: "Sur des infrastructures situées dans l'Union européenne, en conformité RGPD par défaut, DPO sur demande. Pour les sites industriels orvaltais et les portails B2B logistiques manipulant des données sensibles, nous appliquons les contraintes de souveraineté dès la conception.",
           },
         ],
         guarantees:
-          "Devis transmis à partir de 24-48 h selon la complexité, à tarif public et transparent — pas de devis opaque. Code et accès vous appartiennent : la plateforme est reprenable en interne ou par tout intégrateur de Nantes Métropole, sans verrou éditeur ni dépendance contractuelle à Axion-IA. Hébergement Union européenne conforme RGPD par défaut, DPO sur demande, contraintes de souveraineté appliquées dès la conception pour les sites industriels et portails logistiques d'Orvault. Vos référents internes sont formés et autonomes à la mise en ligne.",
+          "Devis transmis selon la complexité, à tarif public et transparent — pas de devis opaque. La plateforme est reprenable en interne ou par tout intégrateur de Nantes Métropole, sans verrou éditeur ni dépendance contractuelle à Axion-IA. Hébergement Union européenne conforme RGPD par défaut, DPO sur demande, contraintes de souveraineté appliquées dès la conception pour les sites industriels et portails logistiques d'Orvault. Vos référents internes sont formés et autonomes à la mise en ligne.",
       },
       en: {
         hero: "In Orvault (44), Axion-IA builds AI-augmented websites and SaaS platforms for a very specific local fabric: the retail and home-improvement brands of the Le Forum business zone (Castorama, Jardiplay, La Parqueterie-Nantes, Motorland), the carriers and logistics players of the Pentecôte zone (Atlantique Camion), industrial sites and HQs such as Bodet, and the digital SMEs spilling over from the neighbouring Ar Mor tertiary park (Sopra Steria, Conserto, dynaMIPS). E-commerce storefronts across multiple CMS, B2B quote/order portals, RAG chatbots, semantic catalogue search: custom code, EU GDPR-compliant hosting, zero vendor lock-in — your Orvault teams keep control of the stack after the mission.",
@@ -198,7 +198,7 @@ export const ORVAULT_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you build e-commerce sites for the Le Forum retailers in Orvault?",
-            a: "Yes. Le Forum is a home-improvement and distribution hub (Castorama, Jardiplay, La Parqueterie-Nantes, Motorland). We build multi-CMS e-commerce stores with AI catalogue search, product configurators, auto-enriched product sheets and an advisory chatbot — connected to your stock management. Quote provided from 24-48 h depending on complexity.",
+            a: "Yes. Le Forum is a home-improvement and distribution hub (Castorama, Jardiplay, La Parqueterie-Nantes, Motorland). We build multi-CMS e-commerce stores with AI catalogue search, product configurators, auto-enriched product sheets and an advisory chatbot — connected to your stock management. Quote provided depending on complexity.",
           },
           {
             q: "Can you equip the carriers and logistics players of the Pentecôte zone?",
@@ -218,7 +218,7 @@ export const ORVAULT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote provided from 24-48 h depending on complexity, at public and transparent pricing — no opaque quote game. You own the code and access: the platform can be taken over in-house or by any Nantes Métropole integrator, with no vendor lock-in or contractual dependency on Axion-IA. European Union GDPR-compliant hosting by default, DPO on request, sovereignty constraints applied from design for Orvault's industrial sites and logistics portals. Your internal leads are trained and autonomous at go-live.",
+          "Quote provided depending on complexity, at public and transparent pricing — no opaque quote game. You own the code and access: the platform can be taken over in-house or by any Nantes Métropole integrator, with no vendor lock-in or contractual dependency on Axion-IA. European Union GDPR-compliant hosting by default, DPO on request, sovereignty constraints applied from design for Orvault's industrial sites and logistics portals. Your internal leads are trained and autonomous at go-live.",
       },
     },
   },

@@ -6,18 +6,18 @@ import type { VilleCopy } from "./types";
 
 export const PANTIN_COPY: VilleCopy = {
   pitchFr:
-    "Pantin (61 929 habitants en 2023, Seine-Saint-Denis) est une commune de la première couronne parisienne, située à environ 6,4 km de Notre-Dame. Connue pour sa transformation rapide le long du canal de l'Ourcq, elle accueille à la fois de grandes implantations (BNP Paribas aux Grands Moulins de Pantin, Hermès, Chanel) et un tissu dense de TPE et PME locales — commerces, ateliers, agences, créateurs. Axion-IA y intervient en priorité auprès des petites structures, en code custom, sans no-code.",
+    "Pantin (61 929 habitants en 2023, Seine-Saint-Denis) est une commune de la première couronne parisienne, située à environ 6,4 km de Notre-Dame. Connue pour sa transformation rapide le long du canal de l'Ourcq, elle accueille à la fois de grandes implantations (BNP Paribas aux Grands Moulins de Pantin, Hermès, Chanel) et un tissu dense de PME et TPE locales — commerces, ateliers, agences, créateurs. Axion-IA y intervient en priorité auprès des petites structures, en code custom, sans no-code.",
   pitchEn:
-    "Pantin (61 929 habitants en 2023, Seine-Saint-Denis) est une commune de la première couronne parisienne, située à environ 6,4 km de Notre-Dame. Connue pour sa transformation rapide le long du canal de l'Ourcq, elle accueille à la fois de grandes implantations (BNP Paribas aux Grands Moulins de Pantin, Hermès, Chanel) et un tissu dense de TPE et PME locales — commerces, ateliers, agences, créateurs. Axion-IA y intervient en priorité auprès des petites structures, en code custom, sans no-code.",
+    "Pantin (61 929 habitants en 2023, Seine-Saint-Denis) est une commune de la première couronne parisienne, située à environ 6,4 km de Notre-Dame. Connue pour sa transformation rapide le long du canal de l'Ourcq, elle accueille à la fois de grandes implantations (BNP Paribas aux Grands Moulins de Pantin, Hermès, Chanel) et un tissu dense de PME et TPE locales — commerces, ateliers, agences, créateurs. Axion-IA y intervient en priorité auprès des petites structures, en code custom, sans no-code.",
   directAnswerFr:
-    "Axion-IA se déplace à Pantin (Seine-Saint-Denis, 61 929 habitants) pour accompagner les TPE et PME locales dans l'adoption d'une IA opérationnelle réellement utile. Si la commune est connue pour le siège BNP Paribas (Grands Moulins de Pantin) et la présence d'Hermès et Chanel, notre cœur de cible reste les petites structures du canal de l'Ourcq : commerces, ateliers d'artisans, agences créatives, cabinets, prestataires B2B. Les ETI sont accompagnées plus marginalement. Interventions sur site planifiées sous 5 jours ouvrés.",
+    "Axion-IA se déplace à Pantin (Seine-Saint-Denis, 61 929 habitants) pour accompagner les PME et TPE locales dans l'adoption d'une IA opérationnelle réellement utile. Si la commune est connue pour le siège BNP Paribas (Grands Moulins de Pantin) et la présence d'Hermès et Chanel, notre cœur de cible reste les petites structures du canal de l'Ourcq : commerces, ateliers d'artisans, agences créatives, cabinets, prestataires B2B. Les ETI sont accompagnées plus marginalement. Interventions sur site planifiées dans un délai précisé au devis.",
   directAnswerEn:
-    "Axion-IA se déplace à Pantin (Seine-Saint-Denis, 61 929 habitants) pour accompagner les TPE et PME locales dans l'adoption d'une IA opérationnelle réellement utile. Si la commune est connue pour le siège BNP Paribas (Grands Moulins de Pantin) et la présence d'Hermès et Chanel, notre cœur de cible reste les petites structures du canal de l'Ourcq : commerces, ateliers d'artisans, agences créatives, cabinets, prestataires B2B. Les ETI sont accompagnées plus marginalement. Interventions sur site planifiées sous 5 jours ouvrés.",
+    "Axion-IA se déplace à Pantin (Seine-Saint-Denis, 61 929 habitants) pour accompagner les PME et TPE locales dans l'adoption d'une IA opérationnelle réellement utile. Si la commune est connue pour le siège BNP Paribas (Grands Moulins de Pantin) et la présence d'Hermès et Chanel, notre cœur de cible reste les petites structures du canal de l'Ourcq : commerces, ateliers d'artisans, agences créatives, cabinets, prestataires B2B. Les ETI sont accompagnées plus marginalement. Interventions sur site planifiées dans un délai précisé au devis.",
   seoHook: "TPE PME canal Ourcq & reconversion tertiaire",
   ecosystemFr:
-    "Pantin (5,01 km²) connaît depuis les années 1990 une transformation accélérée, particulièrement marquée dans les années 2020. Les anciennes zones industrielles le long du canal de l'Ourcq se sont reconverties en pôles tertiaires et créatifs : BNP Paribas a installé son centre des Grands Moulins, Hermès et Chanel y ont des opérations. Autour de ces ancres, le tissu local reste majoritairement composé de TPE et PME — commerces de proximité, restaurants, ateliers d'art et de mode, agences, prestataires B2B — qui constituent notre cible principale d'accompagnement IA.",
+    "Pantin (5,01 km²) connaît depuis les années 1990 une transformation accélérée, particulièrement marquée dans les années 2020. Les anciennes zones industrielles le long du canal de l'Ourcq se sont reconverties en pôles tertiaires et créatifs : BNP Paribas a installé son centre des Grands Moulins, Hermès et Chanel y ont des opérations. Autour de ces ancres, le tissu local reste majoritairement composé de PME et TPE — commerces de proximité, restaurants, ateliers d'art et de mode, agences, prestataires B2B — qui constituent notre cible principale d'accompagnement IA.",
   ecosystemEn:
-    "Pantin (5,01 km²) connaît depuis les années 1990 une transformation accélérée, particulièrement marquée dans les années 2020. Les anciennes zones industrielles le long du canal de l'Ourcq se sont reconverties en pôles tertiaires et créatifs : BNP Paribas a installé son centre des Grands Moulins, Hermès et Chanel y ont des opérations. Autour de ces ancres, le tissu local reste majoritairement composé de TPE et PME — commerces de proximité, restaurants, ateliers d'art et de mode, agences, prestataires B2B — qui constituent notre cible principale d'accompagnement IA.",
+    "Pantin (5,01 km²) connaît depuis les années 1990 une transformation accélérée, particulièrement marquée dans les années 2020. Les anciennes zones industrielles le long du canal de l'Ourcq se sont reconverties en pôles tertiaires et créatifs : BNP Paribas a installé son centre des Grands Moulins, Hermès et Chanel y ont des opérations. Autour de ces ancres, le tissu local reste majoritairement composé de PME et TPE — commerces de proximité, restaurants, ateliers d'art et de mode, agences, prestataires B2B — qui constituent notre cible principale d'accompagnement IA.",
   distancesFr:
     "Pantin est desservie par les lignes 5 et 7 du métro, le RER E (gare de Pantin), le tramway T3b à proximité immédiate, ainsi que les RD 932 (ex-RN2) et RD 933 (ex-RN3). Notre-Dame est à environ 6,4 km, l'aéroport Paris-Charles-de-Gaulle à environ 20 km.",
   distancesEn:
@@ -32,20 +32,20 @@ export const PANTIN_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Pantin pour TPE et PME : cartographier vos process commerce, services ou ateliers et identifier les automatisations à fort ROI — Audit sur place 4h dès {{price:audit-flash|flat}}.",
-      en: "Audit IA à Pantin pour TPE et PME : cartographier vos process commerce, services ou ateliers et identifier les automatisations à fort ROI — Audit sur place 4h dès {{price:audit-flash|flat}}.",
+      fr: "Audit IA à Pantin pour PME et TPE : cartographier vos process commerce, services ou ateliers et identifier les automatisations à fort ROI — Audit sur place 4h dès {{price:audit-flash|flat}}.",
+      en: "Audit IA à Pantin pour PME et TPE : cartographier vos process commerce, services ou ateliers et identifier les automatisations à fort ROI — Audit sur place 4h dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Intervention sur site à Pantin pour TPE et PME : automatisation devis, factures, e-mails, suivi commandes ateliers — Formation 4 h dès {{price:intervention-4h|flat}}.",
-      en: "Intervention sur site à Pantin pour TPE et PME : automatisation devis, factures, e-mails, suivi commandes ateliers — Formation 4 h dès {{price:intervention-4h|flat}}.",
+      fr: "Intervention sur site à Pantin pour PME et TPE : automatisation devis, factures, e-mails, suivi commandes ateliers — Formation 4 h dès {{price:intervention-4h|flat}}.",
+      en: "Intervention sur site à Pantin pour PME et TPE : automatisation devis, factures, e-mails, suivi commandes ateliers — Formation 4 h dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation IA à Pantin : code custom intégré à vos outils existants (sans no-code), adapté aux TPE-PME du canal de l'Ourcq — dès {{price:impl-poc|entry}}.",
       en: "Implémentation IA à Pantin : code custom intégré à vos outils existants (sans no-code), adapté aux TPE-PME du canal de l'Ourcq — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Accompagnement 1-to-1 à Pantin : sessions individuelles pour dirigeants de TPE et PME souhaitant cadrer leur stratégie IA — dès {{price:intervention-dirigeants|flat}}.",
-      en: "Accompagnement 1-to-1 à Pantin : sessions individuelles pour dirigeants de TPE et PME souhaitant cadrer leur stratégie IA — dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Accompagnement 1-to-1 à Pantin : sessions individuelles pour dirigeants de PME et TPE souhaitant cadrer leur stratégie IA — dès {{price:intervention-dirigeants|flat}}.",
+      en: "Accompagnement 1-to-1 à Pantin : sessions individuelles pour dirigeants de PME et TPE souhaitant cadrer leur stratégie IA — dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -62,7 +62,7 @@ export const PANTIN_COPY: VilleCopy = {
           {
             step: "Cadrage à Pantin",
             detail:
-              "Kick-off sur site à Pantin — Magasins généraux, abords des Grands Moulins, ZAC du Port ou vos ateliers du canal de l'Ourcq — pour comprendre votre activité (atelier de mode, studio créatif, commerce, prestataire B2B), vos contraintes visuelles et vos outils existants. Devis à partir de 24-48 h selon la complexité.",
+              "Kick-off sur site à Pantin — Magasins généraux, abords des Grands Moulins, ZAC du Port ou vos ateliers du canal de l'Ourcq — pour comprendre votre activité (atelier de mode, studio créatif, commerce, prestataire B2B), vos contraintes visuelles et vos outils existants. Devis selon la complexité.",
           },
           {
             step: "Conception UX/UI et maquettes",
@@ -122,19 +122,15 @@ export const PANTIN_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis et un site à Pantin ?",
-            a: "Devis à partir de 24-48 h selon la complexité. Le kick-off se tient sur site à Pantin — Magasins généraux, abords des Grands Moulins, ZAC du Port ou votre atelier du canal de l'Ourcq. Le calendrier de réalisation est fixé ensemble au cadrage selon le périmètre (vitrine, e-commerce ou SaaS sur mesure).",
+            a: "Devis selon la complexité. Le kick-off se tient sur site à Pantin — Magasins généraux, abords des Grands Moulins, ZAC du Port ou votre atelier du canal de l'Ourcq. Le calendrier de réalisation est fixé ensemble au cadrage selon le périmètre (vitrine, e-commerce ou SaaS sur mesure).",
           },
           {
             q: "Faites-vous du design UX/UI et du mobile, ou seulement du développement ?",
             a: "Nous couvrons l'ensemble : UX/UI, design mobile-first, e-commerce multi-CMS et intégration IA. Pour les métiers de la mode et de la création pantinois, l'exigence visuelle est centrale — direction artistique, parcours produit et accessibilité sont conçus avant le développement, puis livrés en code custom.",
           },
-          {
-            q: "Où sont hébergées les données et suis-je dépendant d'Axion-IA ensuite ?",
-            a: "Hébergement en Union européenne, conformité RGPD dès la conception (privacy by design). Tout est livré en code custom, sans no-code propriétaire : code, données et accès restent chez vous. Vous pouvez reprendre la maintenance en interne ou la confier à tout prestataire — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
-          },
         ],
         guarantees:
-          "Sites et plateformes livrés en code custom, hébergement en Union européenne et conformité RGPD par défaut (privacy by design). Devis à partir de 24-48 h selon la complexité, kick-off sur site à Pantin. Aucun verrou éditeur : code, données et accès vous appartiennent, reprenables en interne ou par tout intégrateur. Nous revendiquons l'ensemble du périmètre — UX/UI, mobile, e-commerce multi-CMS et intégration IA — sans sous-traiter le cœur du métier. Devis ferme avant signature, sans frais cachés.",
+          "Sites et plateformes livrés en code custom, hébergement en Union européenne et conformité RGPD par défaut (privacy by design). Devis selon la complexité, kick-off sur site à Pantin. Aucun verrou éditeur : code, reprenables en interne ou par tout intégrateur. Nous revendiquons l'ensemble du périmètre — UX/UI, mobile, e-commerce multi-CMS et intégration IA — sans sous-traiter le cœur du métier. Devis ferme avant signature, sans frais cachés.",
       },
       en: {
         hero: "Axion-IA designs AI-augmented websites and SaaS platforms for Pantin businesses along the Ourcq Canal. The city has become a recognized fashion and craftsmanship hub — Hermès leather workshops (over 1,500 staff across ~40,000 m²), Chanel laboratories and ateliers, the ESMOD fashion school housed in the former Banque de France headquarters, Laboratoires Boiron — backed by a creative-industries cluster (BETC at Les Magasins généraux, ranked world No. 1 in the 2024 WARC Creative 100) and a financial-services base at the Grands Moulins de Pantin (BNP Paribas Securities Services). Our core focus: the micro-businesses, SMEs, craft ateliers and creative studios of the canal — suppliers to the great houses, e-merchants, agencies — needing a custom-coded site or app, hosted in the EU and GDPR-compliant.",
@@ -148,7 +144,7 @@ export const PANTIN_COPY: VilleCopy = {
           {
             step: "Framing in Pantin",
             detail:
-              "On-site kick-off in Pantin — Les Magasins généraux, around the Grands Moulins, the ZAC du Port or your Ourcq Canal ateliers — to understand your business (fashion atelier, creative studio, retail, B2B provider), your visual constraints and your existing tools. Quote within 24-48 h depending on complexity.",
+              "On-site kick-off in Pantin — Les Magasins généraux, around the Grands Moulins, the ZAC du Port or your Ourcq Canal ateliers — to understand your business (fashion atelier, creative studio, retail, B2B provider), your visual constraints and your existing tools. Quote based on complexity.",
           },
           {
             step: "UX/UI design and mockups",
@@ -208,7 +204,7 @@ export const PANTIN_COPY: VilleCopy = {
           },
           {
             q: "What turnaround for a quote and a site in Pantin?",
-            a: "Quote within 24-48 h depending on complexity. The kick-off takes place on site in Pantin — Les Magasins généraux, around the Grands Moulins, the ZAC du Port or your Ourcq Canal atelier. The build schedule is set together at framing depending on scope (showcase, e-commerce or bespoke SaaS).",
+            a: "Quote based on complexity. The kick-off takes place on site in Pantin — Les Magasins généraux, around the Grands Moulins, the ZAC du Port or your Ourcq Canal atelier. The build schedule is set together at framing depending on scope (showcase, e-commerce or bespoke SaaS).",
           },
           {
             q: "Do you do UX/UI design and mobile, or only development?",
@@ -220,7 +216,7 @@ export const PANTIN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sites and platforms delivered in custom code, hosting in the European Union and GDPR compliance by default (privacy by design). Quote within 24-48 h depending on complexity, on-site kick-off in Pantin. No vendor lock-in: code, data and access belong to you, recoverable in-house or by any integrator. We claim the full scope — UX/UI, mobile, multi-CMS e-commerce and AI integration — without sub-contracting the core craft. Firm quote before signature, no hidden fees.",
+          "Sites and platforms delivered in custom code, hosting in the European Union and GDPR compliance by default (privacy by design). Quote based on complexity, on-site kick-off in Pantin. No vendor lock-in: code, data and access belong to you, recoverable in-house or by any integrator. We claim the full scope — UX/UI, mobile, multi-CMS e-commerce and AI integration — without sub-contracting the core craft. Firm quote before signature, no hidden fees.",
       },
     },
   },
@@ -240,7 +236,7 @@ export const PANTIN_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Pantin ?",
-      a: "Priorité aux TPE et PME du commerce, des services, des ateliers de mode et d'artisanat d'art (héritage du canal de l'Ourcq), du numérique et des agences créatives. Les PME du secteur financier autour des Grands Moulins sont également accompagnées. Les ETI restent marginales dans notre activité.",
+      a: "Priorité aux PME et TPE du commerce, des services, des ateliers de mode et d'artisanat d'art (héritage du canal de l'Ourcq), du numérique et des agences créatives. Les PME du secteur financier autour des Grands Moulins sont également accompagnées. Les ETI restent marginales dans notre activité.",
     },
     {
       q: "Comment assurez-vous la conformité RGPD à Pantin ?",

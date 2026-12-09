@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const VOIRON_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA se déplace à Voiron, sous-préfecture de l'Isère de 21 847 habitants et ville-centre du Pays Voironnais (34 communes, plus de 90 000 habitants). Située en bordure du parc naturel régional de Chartreuse, Voiron accueille la production des liqueurs de Chartreuse, la chocolaterie Bonnat, les tissages Denantes et un centre hospitalier de référence. Nous y accompagnons les TPE et PME locales en code custom pour automatiser leurs processus métier.",
+    "Axion-IA se déplace à Voiron, sous-préfecture de l'Isère de 21 847 habitants et ville-centre du Pays Voironnais (34 communes, plus de 90 000 habitants). Située en bordure du parc naturel régional de Chartreuse, Voiron accueille la production des liqueurs de Chartreuse, la chocolaterie Bonnat, les tissages Denantes et un centre hospitalier de référence. Nous y accompagnons les PME et TPE locales en code custom pour automatiser leurs processus métier.",
   pitchEn:
-    "Axion-IA se déplace à Voiron, sous-préfecture de l'Isère de 21 847 habitants et ville-centre du Pays Voironnais (34 communes, plus de 90 000 habitants). Située en bordure du parc naturel régional de Chartreuse, Voiron accueille la production des liqueurs de Chartreuse, la chocolaterie Bonnat, les tissages Denantes et un centre hospitalier de référence. Nous y accompagnons les TPE et PME locales en code custom pour automatiser leurs processus métier.",
+    "Axion-IA se déplace à Voiron, sous-préfecture de l'Isère de 21 847 habitants et ville-centre du Pays Voironnais (34 communes, plus de 90 000 habitants). Située en bordure du parc naturel régional de Chartreuse, Voiron accueille la production des liqueurs de Chartreuse, la chocolaterie Bonnat, les tissages Denantes et un centre hospitalier de référence. Nous y accompagnons les PME et TPE locales en code custom pour automatiser leurs processus métier.",
   directAnswerFr:
-    "Axion-IA est un cabinet IA qui intervient à Voiron (Isère, 21 847 habitants, unité urbaine de 64 814 habitants) pour auditer, intervenir et implémenter du code custom chez les TPE et PME locales. Ville-centre de la Communauté d'agglomération du Pays Voironnais (34 communes), Voiron concentre des acteurs comme la chocolaterie Bonnat, les tissages Denantes, la production des liqueurs de Chartreuse, le tourisme lié au massif de Chartreuse et son centre hospitalier. L'audit sur place démarre à {{price:audit-flash|flat}} et les interventions à {{price:intervention-4h|flat}}.",
+    "Axion-IA est un cabinet IA qui intervient à Voiron (Isère, 21 847 habitants, unité urbaine de 64 814 habitants) pour auditer, intervenir et implémenter du code custom chez les PME et TPE locales. Ville-centre de la Communauté d'agglomération du Pays Voironnais (34 communes), Voiron concentre des acteurs comme la chocolaterie Bonnat, les tissages Denantes, la production des liqueurs de Chartreuse, le tourisme lié au massif de Chartreuse et son centre hospitalier. L'audit sur place démarre à {{price:audit-flash|flat}} et les interventions à {{price:intervention-4h|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet IA qui intervient à Voiron (Isère, 21 847 habitants, unité urbaine de 64 814 habitants) pour auditer, intervenir et implémenter du code custom chez les TPE et PME locales. Ville-centre de la Communauté d'agglomération du Pays Voironnais (34 communes), Voiron concentre des acteurs comme la chocolaterie Bonnat, les tissages Denantes, la production des liqueurs de Chartreuse, le tourisme lié au massif de Chartreuse et son centre hospitalier. L'audit sur place démarre à {{price:audit-flash|flat}} et les interventions à {{price:intervention-4h|flat}}.",
+    "Axion-IA est un cabinet IA qui intervient à Voiron (Isère, 21 847 habitants, unité urbaine de 64 814 habitants) pour auditer, intervenir et implémenter du code custom chez les PME et TPE locales. Ville-centre de la Communauté d'agglomération du Pays Voironnais (34 communes), Voiron concentre des acteurs comme la chocolaterie Bonnat, les tissages Denantes, la production des liqueurs de Chartreuse, le tourisme lié au massif de Chartreuse et son centre hospitalier. L'audit sur place démarre à {{price:audit-flash|flat}} et les interventions à {{price:intervention-4h|flat}}.",
   seoHook: "TPE & PME · agroalimentaire, textile, tourisme, santé",
   ecosystemFr:
     "Voiron est la ville-centre du Pays Voironnais (34 communes, plus de 90 000 habitants). Le tissu local mêle l'industrie agroalimentaire (chocolaterie Bonnat, production des liqueurs de Chartreuse), le textile historique (tissages Denantes), l'artisanat de petite et moyenne manufacture, le centre hospitalier et un secteur touristique porté par la proximité immédiate du parc naturel régional de Chartreuse et du monastère de la Grande Chartreuse.",
@@ -32,37 +32,37 @@ export const VOIRON_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place chez les TPE et PME du Pays Voironnais dès {{price:audit-flash|flat}} : diagnostic des process agroalimentaires, textiles, touristiques et de santé, avec plan d'automatisation priorisé.",
-      en: "Audit sur place chez les TPE et PME du Pays Voironnais dès {{price:audit-flash|flat}} : diagnostic des process agroalimentaires, textiles, touristiques et de santé, avec plan d'automatisation priorisé.",
+      fr: "Audit sur place chez les PME et TPE du Pays Voironnais dès {{price:audit-flash|flat}} : diagnostic des process agroalimentaires, textiles, touristiques et de santé, avec plan d'automatisation priorisé.",
+      en: "Audit sur place chez les PME et TPE du Pays Voironnais dès {{price:audit-flash|flat}} : diagnostic des process agroalimentaires, textiles, touristiques et de santé, avec plan d'automatisation priorisé.",
     },
     interventions: {
-      fr: "Intervention sur site à Voiron dès {{price:intervention-4h|flat}} : développement code custom pour automatiser devis, plannings, suivis de production et reportings des TPE/PME locales.",
-      en: "Intervention sur site à Voiron dès {{price:intervention-4h|flat}} : développement code custom pour automatiser devis, plannings, suivis de production et reportings des TPE/PME locales.",
+      fr: "Intervention sur site à Voiron dès {{price:intervention-4h|flat}} : développement code custom pour automatiser devis, plannings, suivis de production et reportings des PME/TPE locales.",
+      en: "Intervention sur site à Voiron dès {{price:intervention-4h|flat}} : développement code custom pour automatiser devis, plannings, suivis de production et reportings des PME/TPE locales.",
     },
     implementation: {
       fr: "Implémentation IA à Voiron : connecteurs code custom entre ERP industriels, outils de gestion hôtelière, logiciels métiers santé et CRM, sans recours au no-code.",
       en: "Implémentation IA à Voiron : connecteurs code custom entre ERP industriels, outils de gestion hôtelière, logiciels métiers santé et CRM, sans recours au no-code.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un des dirigeants de TPE et PME voironnaises : sessions de cadrage IA en face-à-face dans vos bureaux ou au siège du Pays Voironnais.",
-      en: "Accompagnement un-à-un des dirigeants de TPE et PME voironnaises : sessions de cadrage IA en face-à-face dans vos bureaux ou au siège du Pays Voironnais.",
+      fr: "Accompagnement un-à-un des dirigeants de PME et TPE voironnaises : sessions de cadrage IA en face-à-face dans vos bureaux ou au siège du Pays Voironnais.",
+      en: "Accompagnement un-à-un des dirigeants de PME et TPE voironnaises : sessions de cadrage IA en face-à-face dans vos bureaux ou au siège du Pays Voironnais.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Voiron des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la ville-centre du Pays Voironnais (34 communes, plus de 90 000 habitants), aux portes du parc naturel régional de Chartreuse, où cohabitent l'agroalimentaire d'exception (liqueurs de Chartreuse, chocolaterie Bonnat), le textile historique (tissages Denantes), l'industrie de la zone de Champfeuillet, le tourisme de montagne et la santé. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Voiron, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Voiron des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la ville-centre du Pays Voironnais (34 communes, plus de 90 000 habitants), aux portes du parc naturel régional de Chartreuse, où cohabitent l'agroalimentaire d'exception (liqueurs de Chartreuse, chocolaterie Bonnat), le textile historique (tissages Denantes), l'industrie de la zone de Champfeuillet, le tourisme de montagne et la santé. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Voiron, itérations à distance.",
         whyHere: [
           "Patrimoine agroalimentaire à forte image de marque (liqueurs de Chartreuse, chocolaterie Bonnat) : nous construisons des vitrines e-commerce premium sur WordPress, Shopify ou PrestaShop et des parcours d'achat multilingues capables de raconter l'origine et le savoir-faire, avec paiement sécurisé, fiches produits enrichies et logistique connectée à votre gestion de stock.",
           "Économie touristique adossée au massif de Chartreuse et au monastère de la Grande Chartreuse : nos chatbots RAG et moteurs de réservation directe sont multilingues par défaut, calibrés pour l'hôtellerie, les hébergements de montagne et les activités de plein air, avec UX mobile-first pour des visiteurs qui réservent depuis leur smartphone en chemin vers Saint-Pierre-de-Chartreuse.",
-          "Tissu industriel dense sur la zone de Champfeuillet (plus de 200 entreprises) et le parc technologique Centr'Alp à Moirans-Voreppe (200 sociétés, environ 6 000 emplois) : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse, ou on développe un portail de suivi de production, de devis et de reporting sur mesure pour les TPE/PME et les tissages Denantes.",
+          "Tissu industriel dense sur la zone de Champfeuillet (plus de 200 entreprises) et le parc technologique Centr'Alp à Moirans-Voreppe (200 sociétés, environ 6 000 emplois) : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse, ou on développe un portail de suivi de production, de devis et de reporting sur mesure pour les PME/TPE et les tissages Denantes.",
           "Pôle santé structurant avec le centre hospitalier de Voiron et bonne desserte TER (cadencé 20 min vers Lyon) qui irrigue l'initiative économique Econex : toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act — vos données patients, clients et de production restent maîtrisées et ne transitent jamais hors UE sans DPA.",
         ],
         methodology: [
           {
             step: "Cadrage à Voiron",
             detail:
-              "Atelier sur site (cœur de ville, zone industrielle de Champfeuillet, parcs d'activité Parvis 1 et 2, gare TER) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique de Chartreuse. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de ville, zone industrielle de Champfeuillet, parcs d'activité Parvis 1 et 2, gare TER) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique de Chartreuse. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const VOIRON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos bureaux du Voironnais, sans verrou ni abonnement imposé, avec documentation et transfert de compétences à la clé.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos bureaux du Voironnais, avec documentation et transfert de compétences à la clé.",
           },
         ],
         pricing: [
@@ -122,7 +122,7 @@ export const VOIRON_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place à Voiron, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
+            a: "Oui. Après le cadrage sur place à Voiron, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
           },
           {
             q: "Gérez-vous le multilingue pour la clientèle touristique de Chartreuse ?",
@@ -130,25 +130,25 @@ export const VOIRON_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous connecter l'IA aux outils industriels de Champfeuillet ou Centr'Alp ?",
-            a: "Oui. Pour les TPE/PME industrielles et logistiques de la zone de Champfeuillet (plus de 200 entreprises) ou du parc Centr'Alp à Moirans-Voreppe, on développe des connecteurs sur mesure entre vos ERP, vos logiciels de production et un portail web : suivi de fabrication, génération automatique de devis, reporting et recherche sémantique dans vos documents techniques, le tout en code custom maintenable.",
+            a: "Oui. Pour les PME/TPE industrielles et logistiques de la zone de Champfeuillet (plus de 200 entreprises) ou du parc Centr'Alp à Moirans-Voreppe, on développe des connecteurs sur mesure entre vos ERP, vos logiciels de production et un portail web : suivi de fabrication, génération automatique de devis, reporting et recherche sémantique dans vos documents techniques, le tout en code custom maintenable.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique de Chartreuse. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Le projet reste transférable à tout prestataire local d'Auvergne-Rhône-Alpes ou repris en interne par vos équipes du Voironnais.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique de Chartreuse. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Voiron des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la ville-centre du Pays Voironnais (34 communes, plus de 90 000 habitants), aux portes du parc naturel régional de Chartreuse, où cohabitent l'agroalimentaire d'exception (liqueurs de Chartreuse, chocolaterie Bonnat), le textile historique (tissages Denantes), l'industrie de la zone de Champfeuillet, le tourisme de montagne et la santé. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Voiron, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Voiron des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la ville-centre du Pays Voironnais (34 communes, plus de 90 000 habitants), aux portes du parc naturel régional de Chartreuse, où cohabitent l'agroalimentaire d'exception (liqueurs de Chartreuse, chocolaterie Bonnat), le textile historique (tissages Denantes), l'industrie de la zone de Champfeuillet, le tourisme de montagne et la santé. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Voiron, itérations à distance.",
         whyHere: [
           "Patrimoine agroalimentaire à forte image de marque (liqueurs de Chartreuse, chocolaterie Bonnat) : nous construisons des vitrines e-commerce premium sur WordPress, Shopify ou PrestaShop et des parcours d'achat multilingues capables de raconter l'origine et le savoir-faire, avec paiement sécurisé, fiches produits enrichies et logistique connectée à votre gestion de stock.",
           "Économie touristique adossée au massif de Chartreuse et au monastère de la Grande Chartreuse : nos chatbots RAG et moteurs de réservation directe sont multilingues par défaut, calibrés pour l'hôtellerie, les hébergements de montagne et les activités de plein air, avec UX mobile-first pour des visiteurs qui réservent depuis leur smartphone en chemin vers Saint-Pierre-de-Chartreuse.",
-          "Tissu industriel dense sur la zone de Champfeuillet (plus de 200 entreprises) et le parc technologique Centr'Alp à Moirans-Voreppe (200 sociétés, environ 6 000 emplois) : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse, ou on développe un portail de suivi de production, de devis et de reporting sur mesure pour les TPE/PME et les tissages Denantes.",
+          "Tissu industriel dense sur la zone de Champfeuillet (plus de 200 entreprises) et le parc technologique Centr'Alp à Moirans-Voreppe (200 sociétés, environ 6 000 emplois) : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse, ou on développe un portail de suivi de production, de devis et de reporting sur mesure pour les PME/TPE et les tissages Denantes.",
           "Pôle santé structurant avec le centre hospitalier de Voiron et bonne desserte TER (cadencé 20 min vers Lyon) qui irrigue l'initiative économique Econex : toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act — vos données patients, clients et de production restent maîtrisées et ne transitent jamais hors UE sans DPA.",
         ],
         methodology: [
           {
             step: "Cadrage à Voiron",
             detail:
-              "Atelier sur site (cœur de ville, zone industrielle de Champfeuillet, parcs d'activité Parvis 1 et 2, gare TER) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique de Chartreuse. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de ville, zone industrielle de Champfeuillet, parcs d'activité Parvis 1 et 2, gare TER) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique de Chartreuse. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -168,7 +168,7 @@ export const VOIRON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos bureaux du Voironnais, sans verrou ni abonnement imposé, avec documentation et transfert de compétences à la clé.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos bureaux du Voironnais, avec documentation et transfert de compétences à la clé.",
           },
         ],
         pricing: [
@@ -208,7 +208,7 @@ export const VOIRON_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place à Voiron, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
+            a: "Oui. Après le cadrage sur place à Voiron, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
           },
           {
             q: "Gérez-vous le multilingue pour la clientèle touristique de Chartreuse ?",
@@ -216,11 +216,11 @@ export const VOIRON_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous connecter l'IA aux outils industriels de Champfeuillet ou Centr'Alp ?",
-            a: "Oui. Pour les TPE/PME industrielles et logistiques de la zone de Champfeuillet (plus de 200 entreprises) ou du parc Centr'Alp à Moirans-Voreppe, on développe des connecteurs sur mesure entre vos ERP, vos logiciels de production et un portail web : suivi de fabrication, génération automatique de devis, reporting et recherche sémantique dans vos documents techniques, le tout en code custom maintenable.",
+            a: "Oui. Pour les PME/TPE industrielles et logistiques de la zone de Champfeuillet (plus de 200 entreprises) ou du parc Centr'Alp à Moirans-Voreppe, on développe des connecteurs sur mesure entre vos ERP, vos logiciels de production et un portail web : suivi de fabrication, génération automatique de devis, reporting et recherche sémantique dans vos documents techniques, le tout en code custom maintenable.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique de Chartreuse. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Le projet reste transférable à tout prestataire local d'Auvergne-Rhône-Alpes ou repris en interne par vos équipes du Voironnais.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique de Chartreuse. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const VOIRON_COPY: VilleCopy = {
     },
     {
       q: "Sous quels délais Axion-IA intervient-il à Voiron ?",
-      a: "Nous nous engageons à intervenir sur site à Voiron sous 5 jours ouvrés après validation de votre demande, dans vos locaux, comme partout en France.",
+      a: "Nous nous engageons à intervenir sur site à Voiron dans un délai précisé au devis de votre demande, dans vos locaux, comme partout en France.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Voiron ?",
@@ -240,7 +240,7 @@ export const VOIRON_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous le plus à Voiron ?",
-      a: "Principalement les TPE et PME de l'industrie agroalimentaire (héritage Chartreuse, Bonnat), de l'industrie textile (Denantes), du tourisme lié au parc naturel régional de Chartreuse, du commerce de détail, de la santé et de l'artisanat manufacturier.",
+      a: "Principalement les PME et TPE de l'industrie agroalimentaire (héritage Chartreuse, Bonnat), de l'industrie textile (Denantes), du tourisme lié au parc naturel régional de Chartreuse, du commerce de détail, de la santé et de l'artisanat manufacturier.",
     },
     {
       q: "Comment Axion-IA assure-t-il la conformité RGPD à Voiron ?",

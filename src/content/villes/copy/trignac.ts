@@ -42,8 +42,8 @@ export const TRIGNAC_COPY: VilleCopy = {
       en: "Implémentation IA à Trignac : automatisation workflow industriel, gestion qualité, agents conversationnels B2B, traçabilité et planification production PME.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Trignac : sessions dans vos locaux (atelier, bureau, entrepôt) ou en visio. Dirigeants TPE/PME industrielles et tertiaires du bassin nazairien souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Trignac : sessions dans vos locaux (atelier, bureau, entrepôt) ou en visio. Dirigeants TPE/PME industrielles et tertiaires du bassin nazairien souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Trignac : sessions dans vos locaux (atelier, bureau, entrepôt) ou en visio. Dirigeants PME/TPE industrielles et tertiaires du bassin nazairien souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Trignac : sessions dans vos locaux (atelier, bureau, entrepôt) ou en visio. Dirigeants PME/TPE industrielles et tertiaires du bassin nazairien souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

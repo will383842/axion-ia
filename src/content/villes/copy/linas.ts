@@ -9,9 +9,9 @@ export const LINAS_COPY: VilleCopy = {
   pitchEn:
     "Linas (91), commune dynamique du Hurepoix en Essonne, connue pour l'autodrome de Linas-Montlhéry. Zone d'activités, TPE artisanat, commerces de proximité, PME services, logistique locale. Axion-IA répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Linas (91). Nous accompagnons TPE et PME : entreprises zone d'activités, artisans, commerçants de proximité, prestataires de services, acteurs logistique du Hurepoix. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Linas (91). Nous accompagnons PME et TPE : entreprises zone d'activités, artisans, commerçants de proximité, prestataires de services, acteurs logistique du Hurepoix. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Linas (91). Nous accompagnons TPE et PME : entreprises zone d'activités, artisans, commerçants de proximité, prestataires de services, acteurs logistique du Hurepoix. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Linas (91). Nous accompagnons PME et TPE : entreprises zone d'activités, artisans, commerçants de proximité, prestataires de services, acteurs logistique du Hurepoix. Audit sur place sur mesure.",
   seoHook: "zone d'activités & services",
   ecosystemFr:
     "Linas est une commune du Hurepoix en Essonne, célèbre pour l'autodrome de Linas-Montlhéry. Zone d'activités économiques, TPE artisanat, commerces de proximité, PME services, logistique locale, événementiel automobile.",
@@ -42,8 +42,8 @@ export const LINAS_COPY: VilleCopy = {
       en: "Implémentation IA à Linas : automatisation gestion stocks et flux logistiques, CRM augmenté PME, facturation artisans, optimisation planning zone d'activités.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Linas : sessions dans vos locaux zone d'activités, atelier, commerce ou en visio. Dirigeants TPE/PME, artisans, prestataires du Hurepoix.",
-      en: "Coaching 1-to-1 à Linas : sessions dans vos locaux zone d'activités, atelier, commerce ou en visio. Dirigeants TPE/PME, artisans, prestataires du Hurepoix.",
+      fr: "Coaching 1-to-1 à Linas : sessions dans vos locaux zone d'activités, atelier, commerce ou en visio. Dirigeants PME/TPE, artisans, prestataires du Hurepoix.",
+      en: "Coaching 1-to-1 à Linas : sessions dans vos locaux zone d'activités, atelier, commerce ou en visio. Dirigeants PME/TPE, artisans, prestataires du Hurepoix.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const LINAS_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Linas  : quel budget prévoir ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis sous 48h après premier échange.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis dans un délai précisé au devis après premier échange.",
     },
     {
       q: "Intervenez-vous aussi à La Ville-du-Bois et Ballainvilliers ?",

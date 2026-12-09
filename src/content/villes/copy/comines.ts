@@ -34,8 +34,8 @@ export const COMINES_COPY: VilleCopy = {
       en: "Audit IA à Comines : diagnostic adapté aux TPE artisans, PME industrielles et logistiques transfrontalières, commerçants et professions libérales du nord lillois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Comines : formations adaptées TPE/PME industrielles et logistiques, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
-      en: "Interventions IA sur site à Comines : formations adaptées TPE/PME industrielles et logistiques, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      fr: "Interventions IA sur site à Comines : formations adaptées PME/TPE industrielles et logistiques, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      en: "Interventions IA sur site à Comines : formations adaptées PME/TPE industrielles et logistiques, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
     },
     implementation: {
       fr: "Implémentation IA à Comines : automatisation devis artisans, optimisation flux logistiques transfrontaliers, classification documents douaniers, agents conversationnels commerce, planning PME industrielles nord lillois.",
@@ -53,7 +53,7 @@ export const COMINES_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Comines  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Comines souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE de Comines souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les PME industrielles et logistiques à Comines ?",

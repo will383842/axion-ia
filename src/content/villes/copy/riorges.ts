@@ -42,8 +42,8 @@ export const RIORGES_COPY: VilleCopy = {
       en: "Implémentation IA à Riorges : classification photos textile (contrôle qualité), prédiction maintenance industrielle, agents conversationnels B2B, automatisation workflow. Roannais Agglomération.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Riorges : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants textile/industriels Roannais, artisans, gérants TPE/PME riorgeoises.",
-      en: "Coaching 1-to-1 à Riorges : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants textile/industriels Roannais, artisans, gérants TPE/PME riorgeoises.",
+      fr: "Coaching 1-to-1 à Riorges : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants textile/industriels Roannais, artisans, gérants PME/TPE riorgeoises.",
+      en: "Coaching 1-to-1 à Riorges : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants textile/industriels Roannais, artisans, gérants PME/TPE riorgeoises.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const SAINT_MARCEL_LES_VALENCE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Marcel-lès-Valence : agents conversationnels B2B client gare TGV, automatisation workflow, classification documents, CRM augmentés. Valence Romans Agglo.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Marcel-lès-Valence : sessions dans votre bureau, exploitation ou en visio. Dirigeants PME tertiaires, agriculteurs, artisans, gérants TPE/PME saint-marcellois.",
-      en: "Coaching 1-to-1 à Saint-Marcel-lès-Valence : sessions dans votre bureau, exploitation ou en visio. Dirigeants PME tertiaires, agriculteurs, artisans, gérants TPE/PME saint-marcellois.",
+      fr: "Coaching 1-to-1 à Saint-Marcel-lès-Valence : sessions dans votre bureau, exploitation ou en visio. Dirigeants PME tertiaires, agriculteurs, artisans, gérants PME/TPE saint-marcellois.",
+      en: "Coaching 1-to-1 à Saint-Marcel-lès-Valence : sessions dans votre bureau, exploitation ou en visio. Dirigeants PME tertiaires, agriculteurs, artisans, gérants PME/TPE saint-marcellois.",
     },
   },
   faqGeolocalisee: [

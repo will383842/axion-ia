@@ -42,8 +42,8 @@ export const SAINT_GALMIER_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Galmier : contrôle qualité par vision (embouteillage eau minérale), prédiction maintenance industrielle, agents conversationnels touristes multilingue, optimisation supply chain export.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Galmier : sessions dans votre site agroalimentaire, hôtel, casino, atelier ou en visio. Dirigeants agroalimentaires, acteurs tourisme thermal, artisans, gérants TPE/PME baldomériens.",
-      en: "Coaching 1-to-1 à Saint-Galmier : sessions dans votre site agroalimentaire, hôtel, casino, atelier ou en visio. Dirigeants agroalimentaires, acteurs tourisme thermal, artisans, gérants TPE/PME baldomériens.",
+      fr: "Coaching 1-to-1 à Saint-Galmier : sessions dans votre site agroalimentaire, hôtel, casino, atelier ou en visio. Dirigeants agroalimentaires, acteurs tourisme thermal, artisans, gérants PME/TPE baldomériens.",
+      en: "Coaching 1-to-1 à Saint-Galmier : sessions dans votre site agroalimentaire, hôtel, casino, atelier ou en visio. Dirigeants agroalimentaires, acteurs tourisme thermal, artisans, gérants PME/TPE baldomériens.",
     },
   },
   faqGeolocalisee: [

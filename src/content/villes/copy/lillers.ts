@@ -42,8 +42,8 @@ export const LILLERS_COPY: VilleCopy = {
       en: "Implémentation IA à Lillers : automatisation gestion parcelles, optimisation stocks commerces, agents conversationnels, classification documents comptables. Artois rural.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lillers : sessions adaptées dirigeants TPE/PME agricoles, artisans, gérants de commerces et professions libérales de l'Artois.",
-      en: "Coaching 1-to-1 à Lillers : sessions adaptées dirigeants TPE/PME agricoles, artisans, gérants de commerces et professions libérales de l'Artois.",
+      fr: "Coaching 1-to-1 à Lillers : sessions adaptées dirigeants PME/TPE agricoles, artisans, gérants de commerces et professions libérales de l'Artois.",
+      en: "Coaching 1-to-1 à Lillers : sessions adaptées dirigeants PME/TPE agricoles, artisans, gérants de commerces et professions libérales de l'Artois.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const LILLERS_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Lillers  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME de l'Artois. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE de l'Artois. Tarifs publics.",
     },
     {
       q: "L'IA peut-elle aider les exploitations agricoles à Lillers ?",
@@ -61,11 +61,11 @@ export const LILLERS_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants en Artois ?",
-      a: "Oui, sessions 1-to-1 adaptées aux dirigeants TPE/PME artésiennes. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées aux dirigeants PME/TPE artésiennes. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour démarrer une mission à Lillers ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Intervention dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

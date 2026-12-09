@@ -42,8 +42,8 @@ export const LA_COURONNE_COPY: VilleCopy = {
       en: "Implémentation IA à La Couronne : automatisation contrôle qualité papeterie, optimisation flux production industrielle, gestion stocks prédictive, agents conversationnels relation client.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Couronne : sessions dans vos locaux industriels, bureau ou en visio. Dirigeants TPE/PME industrielles, artisans et commerçants du sud de l'agglomération angoumoisine souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à La Couronne : sessions dans vos locaux industriels, bureau ou en visio. Dirigeants TPE/PME industrielles, artisans et commerçants du sud de l'agglomération angoumoisine souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à La Couronne : sessions dans vos locaux industriels, bureau ou en visio. Dirigeants PME/TPE industrielles, artisans et commerçants du sud de l'agglomération angoumoisine souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à La Couronne : sessions dans vos locaux industriels, bureau ou en visio. Dirigeants PME/TPE industrielles, artisans et commerçants du sud de l'agglomération angoumoisine souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

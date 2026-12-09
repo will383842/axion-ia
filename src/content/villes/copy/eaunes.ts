@@ -42,8 +42,8 @@ export const EAUNES_COPY: VilleCopy = {
       en: "Implémentation IA à Eaunes : automatisation gestion clients, devis artisans, classification documents, agents conversationnels pour TPE-PME du sud Toulouse.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Eaunes : sessions dirigeants TPE et PME du sud toulousain, dans vos locaux ou en visio.",
-      en: "Coaching 1-to-1 à Eaunes : sessions dirigeants TPE et PME du sud toulousain, dans vos locaux ou en visio.",
+      fr: "Coaching 1-to-1 à Eaunes : sessions dirigeants PME et TPE du sud toulousain, dans vos locaux ou en visio.",
+      en: "Coaching 1-to-1 à Eaunes : sessions dirigeants PME et TPE du sud toulousain, dans vos locaux ou en visio.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const EAUNES_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel à Eaunes ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Eaunes. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Eaunes. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

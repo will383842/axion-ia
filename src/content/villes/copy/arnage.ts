@@ -38,12 +38,12 @@ export const ARNAGE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Arnage : formats adaptés aux PME industrielles, sous-traitants auto, TPE artisanales. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Arnage : maintenance prédictive industrie, contrôle qualité vision, automatisation logistique, gestion stocks. Adapté TPE/PME agglo Le Mans.",
-      en: "Implémentation IA à Arnage : maintenance prédictive industrie, contrôle qualité vision, automatisation logistique, gestion stocks. Adapté TPE/PME agglo Le Mans.",
+      fr: "Implémentation IA à Arnage : maintenance prédictive industrie, contrôle qualité vision, automatisation logistique, gestion stocks. Adapté PME/TPE agglo Le Mans.",
+      en: "Implémentation IA à Arnage : maintenance prédictive industrie, contrôle qualité vision, automatisation logistique, gestion stocks. Adapté PME/TPE agglo Le Mans.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Arnage : sessions dans vos locaux industriels ou en visio. Dirigeants TPE/PME mécaniques, sous-traitants automobile, gérants commerces agglo Le Mans.",
-      en: "Coaching 1-to-1 à Arnage : sessions dans vos locaux industriels ou en visio. Dirigeants TPE/PME mécaniques, sous-traitants automobile, gérants commerces agglo Le Mans.",
+      fr: "Coaching 1-to-1 à Arnage : sessions dans vos locaux industriels ou en visio. Dirigeants PME/TPE mécaniques, sous-traitants automobile, gérants commerces agglo Le Mans.",
+      en: "Coaching 1-to-1 à Arnage : sessions dans vos locaux industriels ou en visio. Dirigeants PME/TPE mécaniques, sous-traitants automobile, gérants commerces agglo Le Mans.",
     },
   },
   faqGeolocalisee: [

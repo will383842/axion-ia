@@ -34,8 +34,8 @@ export const SCHWEIGHOUSE_SUR_MODER_COPY: VilleCopy = {
       en: "Audit IA à Schweighouse-sur-Moder : diagnostic adapté aux TPE artisans, PME industrielles et de services, commerçants et professions libérales de l'agglomération de Haguenau. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Schweighouse-sur-Moder : formations adaptées TPE/PME industrielles et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
-      en: "Interventions IA sur site à Schweighouse-sur-Moder : formations adaptées TPE/PME industrielles et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      fr: "Interventions IA sur site à Schweighouse-sur-Moder : formations adaptées PME/TPE industrielles et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      en: "Interventions IA sur site à Schweighouse-sur-Moder : formations adaptées PME/TPE industrielles et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
     },
     implementation: {
       fr: "Implémentation IA à Schweighouse-sur-Moder : automatisation devis artisans BTP, contrôle qualité PME industrielles, classification documents professions libérales, agents conversationnels commerce, optimisation planning PME Alsace du Nord.",
@@ -53,7 +53,7 @@ export const SCHWEIGHOUSE_SUR_MODER_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Schweighouse-sur-Moder  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Schweighouse-sur-Moder souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE de Schweighouse-sur-Moder souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les PME industrielles à Schweighouse-sur-Moder ?",

@@ -9,9 +9,9 @@ export const LA_RAVOIRE_COPY: VilleCopy = {
   pitchEn:
     "La Ravoire (73), 3e commune de l'agglomération de Chambéry en Savoie, est un ancien village agricole devenu pôle résidentiel au pied du Mont Peney. Tissu PME tertiaires de services, professions libérales, TPE artisanat, commerces de proximité, immobilier résidentiel. Axion-IA opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ravoire (73). Nous accompagnons TPE et PME du bassin chambérien : sociétés de services tertiaires, professions libérales, artisans, commerces de proximité, acteurs immobilier résidentiel et indépendants savoyards.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ravoire (73). Nous accompagnons PME et TPE du bassin chambérien : sociétés de services tertiaires, professions libérales, artisans, commerces de proximité, acteurs immobilier résidentiel et indépendants savoyards.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ravoire (73). Nous accompagnons TPE et PME du bassin chambérien : sociétés de services tertiaires, professions libérales, artisans, commerces de proximité, acteurs immobilier résidentiel et indépendants savoyards.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ravoire (73). Nous accompagnons PME et TPE du bassin chambérien : sociétés de services tertiaires, professions libérales, artisans, commerces de proximité, acteurs immobilier résidentiel et indépendants savoyards.",
   seoHook: "tertiaires services & immobilier résidentiel",
   ecosystemFr:
     "La Ravoire est la 3e commune de l'agglomération de Chambéry (9 300 habitants), ancien village agricole devenu résidentiel au pied du Mont Peney. Proximité immédiate de Chambéry et Challes-les-Eaux (station thermale). Tissu PME tertiaires services, professions libérales, TPE artisanat, commerces de proximité et acteurs de l'immobilier résidentiel en forte croissance.",
@@ -42,8 +42,8 @@ export const LA_RAVOIRE_COPY: VilleCopy = {
       en: "Implémentation IA à La Ravoire : automatisation gestion locative, agents conversationnels agence immobilière, classification dossiers cabinet, prédiction demande commerciale. Adapté tertiaire + immobilier savoyard.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Ravoire : sessions dans vos locaux ou en visio. Dirigeants PME services, professions libérales, agents immobilier, artisans, gérants TPE/PME du bassin chambérien.",
-      en: "Coaching 1-to-1 à La Ravoire : sessions dans vos locaux ou en visio. Dirigeants PME services, professions libérales, agents immobilier, artisans, gérants TPE/PME du bassin chambérien.",
+      fr: "Coaching 1-to-1 à La Ravoire : sessions dans vos locaux ou en visio. Dirigeants PME services, professions libérales, agents immobilier, artisans, gérants PME/TPE du bassin chambérien.",
+      en: "Coaching 1-to-1 à La Ravoire : sessions dans vos locaux ou en visio. Dirigeants PME services, professions libérales, agents immobilier, artisans, gérants PME/TPE du bassin chambérien.",
     },
   },
   faqGeolocalisee: [

@@ -38,12 +38,12 @@ export const LE_MALESHERBOIS_COPY: VilleCopy = {
       en: "Interventions IA sur site au Malesherbois : formats adaptés à l'entrepôt logistique, au bureau PME, au commerce ou à l'exploitation agricole. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA au Malesherbois : automatisation supply chain, prédiction stocks, agents conversationnels client, CRM augmentés, outils IA agricoles. Adapté aux TPE/PME du Gâtinais et navetteurs Île-de-France.",
-      en: "Implémentation IA au Malesherbois : automatisation supply chain, prédiction stocks, agents conversationnels client, CRM augmentés, outils IA agricoles. Adapté aux TPE/PME du Gâtinais et navetteurs Île-de-France.",
+      fr: "Implémentation IA au Malesherbois : automatisation supply chain, prédiction stocks, agents conversationnels client, CRM augmentés, outils IA agricoles. Adapté aux PME/TPE du Gâtinais et navetteurs Île-de-France.",
+      en: "Implémentation IA au Malesherbois : automatisation supply chain, prédiction stocks, agents conversationnels client, CRM augmentés, outils IA agricoles. Adapté aux PME/TPE du Gâtinais et navetteurs Île-de-France.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Malesherbois : sessions dans votre commerce, entrepôt, bureau ou exploitation. Artisans, commerçants, gérants TPE/PME et agriculteurs du Gâtinais souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 au Malesherbois : sessions dans votre commerce, entrepôt, bureau ou exploitation. Artisans, commerçants, gérants TPE/PME et agriculteurs du Gâtinais souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 au Malesherbois : sessions dans votre commerce, entrepôt, bureau ou exploitation. Artisans, commerçants, gérants PME/TPE et agriculteurs du Gâtinais souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 au Malesherbois : sessions dans votre commerce, entrepôt, bureau ou exploitation. Artisans, commerçants, gérants PME/TPE et agriculteurs du Gâtinais souhaitant maîtriser l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [

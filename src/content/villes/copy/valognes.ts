@@ -42,8 +42,8 @@ export const VALOGNES_COPY: VilleCopy = {
       en: "Implémentation IA à Valognes : automatisation traçabilité cidre AOC, prédiction fermentation, agents IA accueil tourisme patrimonial, gestion stocks commerces, CRM éleveurs normands.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Valognes : sessions dans votre cidrerie, commerce, exploitation ou en visio. Dirigeants TPE/PME, producteurs cidricoles, commerçants, éleveurs et indépendants du Cotentin.",
-      en: "Coaching 1-to-1 à Valognes : sessions dans votre cidrerie, commerce, exploitation ou en visio. Dirigeants TPE/PME, producteurs cidricoles, commerçants, éleveurs et indépendants du Cotentin.",
+      fr: "Coaching 1-to-1 à Valognes : sessions dans votre cidrerie, commerce, exploitation ou en visio. Dirigeants PME/TPE, producteurs cidricoles, commerçants, éleveurs et indépendants du Cotentin.",
+      en: "Coaching 1-to-1 à Valognes : sessions dans votre cidrerie, commerce, exploitation ou en visio. Dirigeants PME/TPE, producteurs cidricoles, commerçants, éleveurs et indépendants du Cotentin.",
     },
   },
   faqGeolocalisee: [

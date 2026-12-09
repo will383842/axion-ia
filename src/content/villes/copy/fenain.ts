@@ -38,12 +38,12 @@ export const FENAIN_COPY: VilleCopy = {
       en: "Interventions IA sur site à Fenain : formats adaptés aux entrepôts logistique, ateliers artisans BTP, commerces et cabinets. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Fenain : automatisation flux logistique entrepôts, prédiction maintenance équipements, agents IA prise de RDV artisans et commerces, classification documents. Adapté TPE/PME bassin minier.",
-      en: "Implémentation IA à Fenain : automatisation flux logistique entrepôts, prédiction maintenance équipements, agents IA prise de RDV artisans et commerces, classification documents. Adapté TPE/PME bassin minier.",
+      fr: "Implémentation IA à Fenain : automatisation flux logistique entrepôts, prédiction maintenance équipements, agents IA prise de RDV artisans et commerces, classification documents. Adapté PME/TPE bassin minier.",
+      en: "Implémentation IA à Fenain : automatisation flux logistique entrepôts, prédiction maintenance équipements, agents IA prise de RDV artisans et commerces, classification documents. Adapté PME/TPE bassin minier.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Fenain : sessions dans vos locaux (entrepôt, atelier, commerce) ou en visio. Dirigeants TPE/PME, artisans BTP, commerçants et indépendants du bassin minier.",
-      en: "Coaching 1-to-1 à Fenain : sessions dans vos locaux (entrepôt, atelier, commerce) ou en visio. Dirigeants TPE/PME, artisans BTP, commerçants et indépendants du bassin minier.",
+      fr: "Coaching 1-to-1 à Fenain : sessions dans vos locaux (entrepôt, atelier, commerce) ou en visio. Dirigeants PME/TPE, artisans BTP, commerçants et indépendants du bassin minier.",
+      en: "Coaching 1-to-1 à Fenain : sessions dans vos locaux (entrepôt, atelier, commerce) ou en visio. Dirigeants PME/TPE, artisans BTP, commerçants et indépendants du bassin minier.",
     },
   },
   faqGeolocalisee: [

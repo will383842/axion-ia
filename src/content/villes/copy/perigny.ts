@@ -42,8 +42,8 @@ export const PERIGNY_COPY: VilleCopy = {
       en: "Implémentation IA à Périgny : automatisation gestion administrative PME, agents conversationnels accueil client, classification documents, développement outils IA sur mesure pour PME technologiques.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Périgny : sessions dans vos locaux ou en visio. Dirigeants TPE/PME tertiaires, artisans, commerçants et professions libérales de l'agglomération rochelaise souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Périgny : sessions dans vos locaux ou en visio. Dirigeants TPE/PME tertiaires, artisans, commerçants et professions libérales de l'agglomération rochelaise souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Périgny : sessions dans vos locaux ou en visio. Dirigeants PME/TPE tertiaires, artisans, commerçants et professions libérales de l'agglomération rochelaise souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Périgny : sessions dans vos locaux ou en visio. Dirigeants PME/TPE tertiaires, artisans, commerçants et professions libérales de l'agglomération rochelaise souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

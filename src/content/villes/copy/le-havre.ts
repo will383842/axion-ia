@@ -53,7 +53,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Havre (76) sur site dans la ville et le bassin Seine Estuaire (Gonfreville-l'Orcher, Montivilliers, Harfleur, Sandouville). Nous accompagnons les TPE et PME havraises du commerce et des services, les ETI industrielles de la Zone Industrialo-Portuaire (logistique, pétrochimie, aéronautique) et les grandes entreprises du cluster HAROPA sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Havre (76) sur site dans la ville et le bassin Seine Estuaire (Gonfreville-l'Orcher, Montivilliers, Harfleur, Sandouville). Nous accompagnons les PME et TPE havraises du commerce et des services, les ETI industrielles de la Zone Industrialo-Portuaire (logistique, pétrochimie, aéronautique) et les grandes entreprises du cluster HAROPA sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
     "Axion-IA is a senior AI experts consultancy that intervenes in Le Havre (76) on site across the city and the Seine Estuaire basin (Gonfreville-l'Orcher, Montivilliers, Harfleur, Sandouville). We support Le Havre micro-businesses and SMEs in trade and services, industrial mid-caps in the Port Industrial Zone (logistics, petrochemicals, aeronautics) and large enterprises in the HAROPA cluster on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
@@ -85,7 +85,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
         hero: "L'audit IA Axion-IA au Havre cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du commerce havrais aux grandes entreprises industrielles de la Zone Industrialo-Portuaire (ZIP). Le tissu économique havrais — logistique maritime, pétrochimie, aéronautique, automobile — présente des opportunités IA spécifiques : automatisation documentaire portuaire, maintenance prédictive, optimisation supply chain. Notre diagnostic les quantifie pour vous.",
         whyHere: [
           "Le Havre concentre un tissu industriel B2B rare en France : logistique maritime (HAROPA Port, CMA CGM), pétrochimie (TotalEnergies, Yara, Chevron Oronite), aéronautique (Safran Nacelles), automobile (Renault Sandouville), emballage (Sidel) — autant de secteurs où l'IA apporte des gains mesurables sur documentation, maintenance prédictive et optimisation de flux.",
-          "Nov@log, unique pôle de compétitivité logistique en France, est basé au Havre. Ses 152 membres TPE/PME/ETI sont précisément le cœur de cible de nos audits IA : automatisation des processus logistiques, traitement documentaire portuaire, optimisation TMS.",
+          "Nov@log, unique pôle de compétitivité logistique en France, est basé au Havre. Ses 152 membres PME/TPE/ETI sont précisément le cœur de cible de nos audits IA : automatisation des processus logistiques, traitement documentaire portuaire, optimisation TMS.",
           "Le CRIANN (Centre Régional Informatique et Numérique de Normandie) offre une infrastructure calcul HPC/IA régionale — contexte favorable aux déploiements IA exigeants pour les ETI et GE du bassin.",
           "Nos consultants se déplacent en présentiel au Havre et dans le bassin Seine Estuaire (Gonfreville-l'Orcher, Montivilliers, Harfleur, Octeville-sur-Mer, Sainte-Adresse), avec kick-off et restitution toujours sur site.",
           "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
@@ -273,7 +273,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
         whyHere: [
           "Le Havre est un pôle industriel B2B à fort potentiel IA : les équipes logistiques, opérationnelles et administratives des entreprises de la ZIP et du tissu PME havrais sont régulièrement sollicitées sur des tâches documentaires chronophages (CMR, manifestes, offres de prix, reporting ERP).",
           "Toutes les zones couvertes en présentiel : ville du Havre, Zone Industrialo-Portuaire, Gonfreville-l'Orcher, Montivilliers, Harfleur, Octeville-sur-Mer, Sainte-Adresse, Saint-Romain-de-Colbosc.",
-          "Le format collectif (1 journée) est calibré pour les TPE et PME havraises de quelques personnes à une centaine de collaborateurs.",
+          "Le format collectif (1 journée) est calibré pour les PME et TPE havraises de quelques personnes à une centaine de collaborateurs.",
           "Le format Équipes permet de focaliser sur un département clé : équipe logistique, service commercial, ADV, RH, bureau d'études technique.",
           "Le format Dirigeants permet un cadrage IA en huis-clos pour les comités de direction d'ETI et grandes entreprises industrielles.",
           "Vocabulaire ajusté à votre secteur dominant : logistique maritime, pétrochimie, aéronautique, services B2B portuaires. Pas de session générique recyclée.",
@@ -811,7 +811,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente au Havre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel au Havre, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente au Havre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE. Kick-off en présentiel au Havre, itérations à distance.",
         whyHere: [
           "Projets web & SaaS havrais : logistique & portuaire (HAROPA Port, 1er port français à conteneurs), industrie (pétrochimie, aéronautique, automobile), PME et ETI de la ZIP.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -822,7 +822,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           {
             step: "Cadrage au Havre",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -841,8 +841,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           },
           {
             step: "Livraison + autonomie",
-            detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+            detail: "Code, bases et modèles livrés chez vous (hébergement UE possible).",
           },
         ],
         pricing: [
@@ -886,7 +885,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité — à partir de 24-48 h pour un projet simple, davantage pour une plateforme logistique étendue. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité, davantage pour une plateforme logistique étendue. Pas de régie, pas de dérive horaire cachée.",
           },
           {
             q: "Avec quelles technologies travaillez-vous ?",
@@ -894,10 +893,10 @@ export const LE_HAVRE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région havraise ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD.",
       },
       en: {
-        hero: "In Le Havre, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Le Havre kick-off, remote iterations.",
+        hero: "In Le Havre, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting. On-site Le Havre kick-off, remote iterations.",
         whyHere: [
           "Le Havre web & SaaS projects: logistics & port (HAROPA Port, France's leading container port), industry (petrochemicals, aeronautics, automotive), ZIP SMEs and mid-caps.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -908,7 +907,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           {
             step: "Scoping in Le Havre",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -972,7 +971,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           },
           {
             q: "Is the quote firm and the price fixed?",
-            a: "Yes. After scoping, we deliver a firm quote on a fixed package. Turnaround depends on complexity — from 24-48 h for a simple project, more for an extended logistics platform. No time-and-materials, no hidden hourly drift.",
+            a: "Yes. After scoping, we deliver a firm quote on a fixed package. Turnaround depends on complexity, more for an extended logistics platform. No time-and-materials, no hidden hourly drift.",
           },
           {
             q: "Which technologies do you work with?",
@@ -980,7 +979,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Le Havre-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Le Havre-area provider or taken in-house.",
       },
     },
   },

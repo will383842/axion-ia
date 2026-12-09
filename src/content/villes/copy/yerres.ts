@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const YERRES_COPY: VilleCopy = {
   pitchFr:
-    "À Yerres (91), ville résidentielle verte de l'Essonne célèbre pour la propriété Caillebotte, où vécut le peintre impressionniste, Axion-IA accompagne les TPE et PME locales. Commerces de centre-ville, artisans, professions libérales, acteurs du tourisme culturel autour de la maison-musée et de la vallée de l'Yerres, restauration et services : nous concevons des usages IA concrets pour alléger la gestion et valoriser l'accueil.",
+    "À Yerres (91), ville résidentielle verte de l'Essonne célèbre pour la propriété Caillebotte, où vécut le peintre impressionniste, Axion-IA accompagne les PME et TPE locales. Commerces de centre-ville, artisans, professions libérales, acteurs du tourisme culturel autour de la maison-musée et de la vallée de l'Yerres, restauration et services : nous concevons des usages IA concrets pour alléger la gestion et valoriser l'accueil.",
   pitchEn:
-    "À Yerres (91), ville résidentielle verte de l'Essonne célèbre pour la propriété Caillebotte, où vécut le peintre impressionniste, Axion-IA accompagne les TPE et PME locales. Commerces de centre-ville, artisans, professions libérales, acteurs du tourisme culturel autour de la maison-musée et de la vallée de l'Yerres, restauration et services : nous concevons des usages IA concrets pour alléger la gestion et valoriser l'accueil.",
+    "À Yerres (91), ville résidentielle verte de l'Essonne célèbre pour la propriété Caillebotte, où vécut le peintre impressionniste, Axion-IA accompagne les PME et TPE locales. Commerces de centre-ville, artisans, professions libérales, acteurs du tourisme culturel autour de la maison-musée et de la vallée de l'Yerres, restauration et services : nous concevons des usages IA concrets pour alléger la gestion et valoriser l'accueil.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Yerres (Essonne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les commerces de centre-ville, les artisans, les professions libérales, les acteurs du tourisme culturel autour de la propriété Caillebotte et la restauration de cette commune résidentielle verte. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Yerres (Essonne) auprès des PME et TPE, en priorité les PME, puis les très petites entreprises. Nous accompagnons les commerces de centre-ville, les artisans, les professions libérales, les acteurs du tourisme culturel autour de la propriété Caillebotte et la restauration de cette commune résidentielle verte. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Yerres (Essonne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les commerces de centre-ville, les artisans, les professions libérales, les acteurs du tourisme culturel autour de la propriété Caillebotte et la restauration de cette commune résidentielle verte. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Yerres (Essonne) auprès des PME et TPE, en priorité les PME, puis les très petites entreprises. Nous accompagnons les commerces de centre-ville, les artisans, les professions libérales, les acteurs du tourisme culturel autour de la propriété Caillebotte et la restauration de cette commune résidentielle verte. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   seoHook: "commerce & tourisme culturel",
   ecosystemFr:
-    "Yerres est une commune résidentielle verte de l'Essonne, traversée par la rivière du même nom et réputée pour la propriété Caillebotte, demeure du peintre impressionniste devenue maison-musée et parc fréquenté. Son économie s'appuie sur un tissu de TPE et PME de proximité : commerces de centre-ville, artisans, professions libérales et restauration, complétés par un tourisme culturel de week-end. Bien reliée à Paris par le RER D, la ville offre un cadre propice aux usages IA simples qui font gagner du temps aux petites structures et soignent la relation client.",
+    "Yerres est une commune résidentielle verte de l'Essonne, traversée par la rivière du même nom et réputée pour la propriété Caillebotte, demeure du peintre impressionniste devenue maison-musée et parc fréquenté. Son économie s'appuie sur un tissu de PME et TPE de proximité : commerces de centre-ville, artisans, professions libérales et restauration, complétés par un tourisme culturel de week-end. Bien reliée à Paris par le RER D, la ville offre un cadre propice aux usages IA simples qui font gagner du temps aux petites structures et soignent la relation client.",
   ecosystemEn:
-    "Yerres est une commune résidentielle verte de l'Essonne, traversée par la rivière du même nom et réputée pour la propriété Caillebotte, demeure du peintre impressionniste devenue maison-musée et parc fréquenté. Son économie s'appuie sur un tissu de TPE et PME de proximité : commerces de centre-ville, artisans, professions libérales et restauration, complétés par un tourisme culturel de week-end. Bien reliée à Paris par le RER D, la ville offre un cadre propice aux usages IA simples qui font gagner du temps aux petites structures et soignent la relation client.",
+    "Yerres est une commune résidentielle verte de l'Essonne, traversée par la rivière du même nom et réputée pour la propriété Caillebotte, demeure du peintre impressionniste devenue maison-musée et parc fréquenté. Son économie s'appuie sur un tissu de PME et TPE de proximité : commerces de centre-ville, artisans, professions libérales et restauration, complétés par un tourisme culturel de week-end. Bien reliée à Paris par le RER D, la ville offre un cadre propice aux usages IA simples qui font gagner du temps aux petites structures et soignent la relation client.",
   distancesFr:
     "Yerres est reliée à Paris-Gare de Lyon en 25 minutes par le RER D (gare de Yerres). L'aéroport de Paris-Orly est à 15 minutes, Brunoy et Montgeron à moins de 5 minutes, et l'autoroute A5 est accessible à proximité.",
   distancesEn:
@@ -42,8 +42,8 @@ export const YERRES_COPY: VilleCopy = {
       en: "Implémentation IA à Yerres : automatisation de la prise de rendez-vous, fidélisation client des commerces, gestion des demandes touristiques et culturelles et reporting pour professions libérales.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Yerres : sessions individuelles pour dirigeants de TPE et PME, en boutique, au cabinet ou en visio, pour adopter l'IA dans la gestion et la communication.",
-      en: "Accompagnement un-à-un à Yerres : sessions individuelles pour dirigeants de TPE et PME, en boutique, au cabinet ou en visio, pour adopter l'IA dans la gestion et la communication.",
+      fr: "Accompagnement un-à-un à Yerres : sessions individuelles pour dirigeants de PME et TPE, en boutique, au cabinet ou en visio, pour adopter l'IA dans la gestion et la communication.",
+      en: "Accompagnement un-à-un à Yerres : sessions individuelles pour dirigeants de PME et TPE, en boutique, au cabinet ou en visio, pour adopter l'IA dans la gestion et la communication.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Yerres : plateformes pour commerces, professions libérales et acteurs culturels, avec prise de rendez-vous intelligente, billetterie et contenu valorisant le patrimoine local.",
@@ -53,7 +53,7 @@ export const YERRES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Yerres (91) des sites web, boutiques en ligne et plateformes avec l'IA intégrée, pour un tissu de commerces de proximité, de restaurants, de professions libérales et d'acteurs du tourisme culturel. Concrètement : vitrine et e-commerce pour les ~106 détaillants spécialisés et les 55 restaurants de la ville, billetterie et médiation numérique autour de la Propriété Caillebotte et de la Ferme Ornée, prise de rendez-vous intelligente pour les cabinets et les artisans de la Zone Artisanale du Mont Griffon. UX/UI sur mesure, chatbot RAG ancré sur vos contenus, hébergement UE, code et données à vous. Devis à partir de 24-48 h selon la complexité ; kick-off en présentiel à Yerres, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Yerres (91) des sites web, boutiques en ligne et plateformes avec l'IA intégrée, pour un tissu de commerces de proximité, de restaurants, de professions libérales et d'acteurs du tourisme culturel. Concrètement : vitrine et e-commerce pour les ~106 détaillants spécialisés et les 55 restaurants de la ville, billetterie et médiation numérique autour de la Propriété Caillebotte et de la Ferme Ornée, prise de rendez-vous intelligente pour les cabinets et les artisans de la Zone Artisanale du Mont Griffon. UX/UI sur mesure, chatbot RAG ancré sur vos contenus, hébergement UE. Devis selon la complexité ; kick-off en présentiel à Yerres, itérations à distance.",
         whyHere: [
           "Tourisme culturel patrimonial : sites de réservation, billetterie et médiation numérique pour la Maison Caillebotte (Maison des Illustres, atelier de Gustave Caillebotte), la Ferme Ornée, l'Orangerie et le parc de 11 hectares au bord de la rivière Yerres.",
           "Commerce de proximité : vitrines et e-commerce multi-CMS pour les ~106 détaillants spécialisés, 55 restaurants et 86 commerces de bouche et services, en lien avec l'Association Commerciale Yerroise (ACY) et le marché couvert de la Place du Marché.",
@@ -64,7 +64,7 @@ export const YERRES_COPY: VilleCopy = {
           {
             step: "Cadrage à Yerres",
             detail:
-              "Atelier sur site, en boutique, au cabinet ou au centre d'affaires L'Arche du Mont Griffon : objectifs, parcours clients, audit de la stack et des contenus existants. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, en boutique, au cabinet ou au centre d'affaires L'Arche du Mont Griffon : objectifs, parcours clients, audit de la stack et des contenus existants. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -83,8 +83,7 @@ export const YERRES_COPY: VilleCopy = {
           },
           {
             step: "Livraison + autonomie",
-            detail:
-              "Code, bases et contenus livrés chez vous (hébergement UE possible). Aucun abonnement imposé : la plateforme vous appartient et reste reprenable par tout prestataire de l'Essonne.",
+            detail: "Code, bases et contenus livrés chez vous (hébergement UE possible).",
           },
         ],
         pricing: [
@@ -132,14 +131,14 @@ export const YERRES_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à Yerres, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité — à partir de 24-48 h pour un projet simple, davantage pour une plateforme métier ou une billetterie étendue. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage à Yerres, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité, davantage pour une plateforme métier ou une billetterie étendue. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente un site existant. Web Vitals, mobile et accessibilité contrôlés à la livraison. Code source, bases et contenus livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de l'Essonne ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente un site existant. Web Vitals, mobile et accessibilité contrôlés à la livraison. Code source, bases et contenus livrés dans votre infrastructure (hébergement UE possible), conformes RGPD.",
       },
       en: {
-        hero: "In Yerres (Essonne), Axion-IA designs and augments websites, online stores and platforms with built-in AI for a fabric of local retailers, restaurants, professional services and cultural-tourism players. Concretely: storefronts and e-commerce for the town's ~106 specialised retailers and 55 restaurants, ticketing and digital mediation around the Caillebotte Estate and its Ferme Ornée, smart booking for practices and craftspeople in the Mont Griffon trade zone. Bespoke UX/UI, RAG chatbot grounded in your content, EU hosting, code and data yours. Quote from 24-48 h depending on complexity; on-site Yerres kick-off, remote iterations.",
+        hero: "In Yerres (Essonne), Axion-IA designs and augments websites, online stores and platforms with built-in AI for a fabric of local retailers, restaurants, professional services and cultural-tourism players. Concretely: storefronts and e-commerce for the town's ~106 specialised retailers and 55 restaurants, ticketing and digital mediation around the Caillebotte Estate and its Ferme Ornée, smart booking for practices and craftspeople in the Mont Griffon trade zone. Bespoke UX/UI, RAG chatbot grounded in your content, EU hosting. Quote depending on complexity; on-site Yerres kick-off, remote iterations.",
         whyHere: [
           "Heritage cultural tourism: booking, ticketing and digital-mediation sites for the Caillebotte House (a labelled Maison des Illustres, home to Gustave Caillebotte's studio), the Ferme Ornée, the Orangery and the 11-hectare park along the Yerres river.",
           "Local retail: storefronts and multi-CMS e-commerce for the ~106 specialised retailers, 55 restaurants and 86 food and service shops, alongside the Yerres trade association (ACY) and the covered market on Place du Marché.",
@@ -150,7 +149,7 @@ export const YERRES_COPY: VilleCopy = {
           {
             step: "Scoping in Yerres",
             detail:
-              "On-site workshop, in your shop, practice or the L'Arche business centre in Mont Griffon: goals, customer journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop, in your shop, practice or the L'Arche business centre in Mont Griffon: goals, customer journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -218,11 +217,11 @@ export const YERRES_COPY: VilleCopy = {
           },
           {
             q: "Is the quote firm and the price fixed?",
-            a: "Yes. After scoping in Yerres, we issue a firm fixed-fee quote. The lead time depends on complexity — from 24-48 h for a simple project, longer for a business platform or extended ticketing. No time-and-materials, no hidden hour drift.",
+            a: "Yes. After scoping in Yerres, we issue a firm fixed-fee quote. The lead time depends on complexity, longer for a business platform or extended ticketing. No time-and-materials, no hidden hour drift.",
           },
         ],
         guarantees:
-          "Firm fixed-fee quote (from 24-48 h depending on complexity): no hidden hour drift. Go-live without downtime when augmenting an existing site. Web Vitals, mobile and accessibility checked at delivery. Source code, databases and content delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any provider in Essonne or taken over in-house.",
+          "Firm fixed-fee quote (depending on complexity): no hidden hour drift. Go-live without downtime when augmenting an existing site. Web Vitals, mobile and accessibility checked at delivery. Source code, databases and content delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any provider in Essonne or taken over in-house.",
       },
     },
   },
@@ -230,7 +229,7 @@ export const YERRES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Yerres et en Essonne ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Yerres, Brunoy et Montgeron. Nous intervenons sur site ou en visio selon vos besoins.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Yerres, Brunoy et Montgeron. Nous intervenons sur site ou en visio selon vos besoins.",
     },
     {
       q: "Travaillez-vous avec les commerces et artisans yerrois ?",

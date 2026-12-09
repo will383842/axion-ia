@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ANTIBES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Antibes — yachting de Port Vauban, hôtellerie-restauration du Cap d'Antibes et de Juan-les-Pins, commerces de la vieille ville, artisans du BTP de rénovation prestige et acteurs tech proches de Sophia Antipolis — avec des experts IA seniors qui interviennent sur site pour cadrer les bons cas d'usage et industrialiser des solutions concrètes, sans buzzword ni dépendance technique.",
+    "Axion-IA accompagne les PME et TPE d'Antibes — yachting de Port Vauban, hôtellerie-restauration du Cap d'Antibes et de Juan-les-Pins, commerces de la vieille ville, artisans du BTP de rénovation prestige et acteurs tech proches de Sophia Antipolis — avec des experts IA seniors qui interviennent sur site pour cadrer les bons cas d'usage et industrialiser des solutions concrètes, sans buzzword ni dépendance technique.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Antibes — yachting de Port Vauban, hôtellerie-restauration du Cap d'Antibes et de Juan-les-Pins, commerces de la vieille ville, artisans du BTP de rénovation prestige et acteurs tech proches de Sophia Antipolis — avec des experts IA seniors qui interviennent sur site pour cadrer les bons cas d'usage et industrialiser des solutions concrètes, sans buzzword ni dépendance technique.",
+    "Axion-IA accompagne les PME et TPE d'Antibes — yachting de Port Vauban, hôtellerie-restauration du Cap d'Antibes et de Juan-les-Pins, commerces de la vieille ville, artisans du BTP de rénovation prestige et acteurs tech proches de Sophia Antipolis — avec des experts IA seniors qui interviennent sur site pour cadrer les bons cas d'usage et industrialiser des solutions concrètes, sans buzzword ni dépendance technique.",
   directAnswerFr:
-    "À Antibes, Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME locales (yachting, hôtellerie-restauration, commerce, BTP prestige, tech) à passer de l'idée au déploiement. Audit sur place sur mesure pour prioriser les cas d'usage à fort ROI, interventions terrain au siège ou en bord de Port Vauban, implémentations cadrées avec ROI chiffré et conformité RGPD. Premier rendez-vous sous quelques jours.",
+    "À Antibes, Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les PME et TPE locales (yachting, hôtellerie-restauration, commerce, BTP prestige, tech) à passer de l'idée au déploiement. Audit sur place sur mesure pour prioriser les cas d'usage à fort ROI, interventions terrain au siège ou en bord de Port Vauban, implémentations cadrées avec ROI chiffré et conformité RGPD. Premier rendez-vous sous quelques jours.",
   directAnswerEn:
-    "À Antibes, Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME locales (yachting, hôtellerie-restauration, commerce, BTP prestige, tech) à passer de l'idée au déploiement. Audit sur place sur mesure pour prioriser les cas d'usage à fort ROI, interventions terrain au siège ou en bord de Port Vauban, implémentations cadrées avec ROI chiffré et conformité RGPD. Premier rendez-vous sous quelques jours.",
+    "À Antibes, Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les PME et TPE locales (yachting, hôtellerie-restauration, commerce, BTP prestige, tech) à passer de l'idée au déploiement. Audit sur place sur mesure pour prioriser les cas d'usage à fort ROI, interventions terrain au siège ou en bord de Port Vauban, implémentations cadrées avec ROI chiffré et conformité RGPD. Premier rendez-vous sous quelques jours.",
   seoHook: "yachting, hôtellerie & tech",
   ecosystemFr:
     "Antibes (75 000 habitants, 2e ville des Alpes-Maritimes) conjugue Port Vauban — premier port de plaisance d'Europe avec 1 700 anneaux dont 19 dédiés aux méga-yachts — une économie touristique premium (Juan-les-Pins, Festival de Jazz, Cap d'Antibes), un tissu dense d'artisans et de commerçants en vieille ville, et un effet de débordement direct de Sophia Antipolis, premier technopôle européen IT et biotech situé à 7 km (Amadeus, SAP, ARM, IBM, Bayer).",
@@ -30,20 +30,20 @@ export const ANTIBES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA à Antibes : un expert senior se déplace sur site (Port Vauban, vieille ville, zones Sophia) pour cartographier vos processus TPE/PME et prioriser 3 à 5 cas d'usage IA à fort ROI, sans engagement long.",
-      en: "Audit sur place IA à Antibes : un expert senior se déplace sur site (Port Vauban, vieille ville, zones Sophia) pour cartographier vos processus TPE/PME et prioriser 3 à 5 cas d'usage IA à fort ROI, sans engagement long.",
+      fr: "Audit sur place IA à Antibes : un expert senior se déplace sur site (Port Vauban, vieille ville, zones Sophia) pour cartographier vos processus PME/TPE et prioriser 3 à 5 cas d'usage IA à fort ROI, sans engagement long.",
+      en: "Audit sur place IA à Antibes : un expert senior se déplace sur site (Port Vauban, vieille ville, zones Sophia) pour cartographier vos processus PME/TPE et prioriser 3 à 5 cas d'usage IA à fort ROI, sans engagement long.",
     },
     interventions: {
       fr: "Interventions ponctuelles à Antibes pour débloquer un sujet IA précis : automatisation devis chantier BTP, traitement multilingue des demandes clients yachting, optimisation réservations hôtellerie ou tri des emails commerciaux.",
       en: "Interventions ponctuelles à Antibes pour débloquer un sujet IA précis : automatisation devis chantier BTP, traitement multilingue des demandes clients yachting, optimisation réservations hôtellerie ou tri des emails commerciaux.",
     },
     implementation: {
-      fr: "Implémentation cadrée à Antibes : nous livrons une solution IA sur mesure (assistant interne, agent métier, automatisation) chez les TPE et PME locales, avec ROI chiffré, formation des équipes et zéro lock-in technique.",
-      en: "Implémentation cadrée à Antibes : nous livrons une solution IA sur mesure (assistant interne, agent métier, automatisation) chez les TPE et PME locales, avec ROI chiffré, formation des équipes et zéro lock-in technique.",
+      fr: "Implémentation cadrée à Antibes : nous livrons une solution IA sur mesure (assistant interne, agent métier, automatisation) chez les PME et TPE locales, avec ROI chiffré, formation des équipes et zéro lock-in technique.",
+      en: "Implémentation cadrée à Antibes : nous livrons une solution IA sur mesure (assistant interne, agent métier, automatisation) chez les PME et TPE locales, avec ROI chiffré, formation des équipes et zéro lock-in technique.",
     },
     unAUn: {
-      fr: "Coaching un-à-un à Antibes pour dirigeants de TPE/PME : sessions individuelles sur site ou en visio pour monter en compétence IA opérationnelle, sans jargon, sur vos vrais sujets (yachting, hôtellerie, BTP, commerce, tech).",
-      en: "Coaching un-à-un à Antibes pour dirigeants de TPE/PME : sessions individuelles sur site ou en visio pour monter en compétence IA opérationnelle, sans jargon, sur vos vrais sujets (yachting, hôtellerie, BTP, commerce, tech).",
+      fr: "Coaching un-à-un à Antibes pour dirigeants de PME/TPE : sessions individuelles sur site ou en visio pour monter en compétence IA opérationnelle, sans jargon, sur vos vrais sujets (yachting, hôtellerie, BTP, commerce, tech).",
+      en: "Coaching un-à-un à Antibes pour dirigeants de PME/TPE : sessions individuelles sur site ou en visio pour monter en compétence IA opérationnelle, sans jargon, sur vos vrais sujets (yachting, hôtellerie, BTP, commerce, tech).",
     },
     sitesWeb: {
       fr: "Sites web & SaaS IA à Antibes : plateformes sur mesure pour brokers yachting, hôtels du Cap, restaurants de Juan-les-Pins ou artisans du BTP — multilingue, conversion optimisée, intégrations métier (PMS, CRM, agents conversationnels).",
@@ -132,11 +132,11 @@ export const ANTIBES_COPY: VilleCopy = {
           },
           {
             q: "Comment garantissez-vous la conformité RGPD pour une clientèle internationale fortunée ?",
-            a: "Toutes nos plateformes à Antibes sont hébergées en Union européenne, avec DPA signé et zéro lock-in technique. C'est essentiel pour les acteurs qui manipulent des données sensibles — clients yachting fortunés de Port Vauban, propriétaires du Cap d'Antibes, hôtellerie de luxe. Le code, les contenus et les accès restent intégralement à vous, transférables à tout prestataire.",
+            a: "Toutes nos plateformes à Antibes sont hébergées en Union européenne, avec DPA signé et zéro lock-in technique. C'est essentiel pour les acteurs qui manipulent des données sensibles — clients yachting fortunés de Port Vauban, propriétaires du Cap d'Antibes, hôtellerie de luxe. Le code, les contenus et les accès restent intégralement à vous.",
           },
         ],
         guarantees:
-          "Engagement clair : périmètre, livrables et budget fixés au devis, sans dérive horaire cachée. Devis à partir de 24 à 48 h selon la complexité. Sites et plateformes multilingues (FR/EN/IT/RU selon la clientèle internationale du port), optimisés mobile et Web Vitals pour tenir la charge en haute saison. Hébergement Union européenne par défaut, DPA et conformité RGPD, DPO sur demande. Aucun lock-in : code, contenus, accès et modèles IA restent à vous, transférables à tout intégrateur de la Côte d'Azur ou repris en interne après la mission.",
+          "Engagement clair : périmètre, livrables et budget fixés au devis, sans dérive horaire cachée. Devis selon la complexité. Sites et plateformes multilingues (FR/EN/IT/RU selon la clientèle internationale du port), optimisés mobile et Web Vitals pour tenir la charge en haute saison. Hébergement Union européenne par défaut, DPA et conformité RGPD, DPO sur demande. Aucun lock-in : code, contenus, accès et modèles IA restent à vous.",
       },
       en: {
         hero: "Antibes runs on three economic engines few cities combine: Port Vauban, Europe's largest marina (around 1,500 berths, yachts up to 160 m, a 16,000 m² refit yard, a €135M transformation by Atelier Philippe Prost), a direct IT spillover from Sophia Antipolis 7 km away (Amadeus and its 4,200-plus staff, Intel, STMicroelectronics), and premium tourism built around Juan-les-Pins and the Jazz à Juan festival. In Antibes, Axion-IA designs AI-augmented websites and SaaS platforms for these ecosystems: brokers and crew agencies of the IYCA district, hotels of the Cap and Juan-les-Pins, software publishers near the technopole, shops and artisans of the Safranier quarter. Custom code, native multilingual support, European Union GDPR hosting, zero vendor lock-in.",
@@ -222,7 +222,7 @@ export const ANTIBES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Clear commitment: scope, deliverables and budget fixed in the quote, with no hidden hourly drift. Quote from 24 to 48 hours depending on complexity. Multilingual sites and platforms (FR/EN/IT/RU per the port's international clientele), mobile- and Web-Vitals-optimized to hold the load in high season. European Union hosting by default, DPA and GDPR compliance, DPO on request. No lock-in: code, content, access and AI models remain yours, transferable to any Côte d'Azur integrator or taken in-house after the mission.",
+          "Clear commitment: scope, deliverables and budget fixed in the quote, with no hidden hourly drift. Quote based on complexity. Multilingual sites and platforms (FR/EN/IT/RU per the port's international clientele), mobile- and Web-Vitals-optimized to hold the load in high season. European Union hosting by default, DPA and GDPR compliance, DPO on request. No lock-in: code, content, access and AI models remain yours, transferable to any Côte d'Azur integrator or taken in-house after the mission.",
       },
     },
   },
@@ -234,11 +234,11 @@ export const ANTIBES_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs d'Antibes accompagnez-vous le plus ?",
-      a: "Principalement les TPE et PME du yachting et des services portuaires (Port Vauban, brokers, refit), l'hôtellerie-restauration premium du Cap d'Antibes et de Juan-les-Pins, le commerce et l'artisanat de la vieille ville, le BTP de rénovation prestige, ainsi que les acteurs tech en lien avec Sophia Antipolis.",
+      a: "Principalement les PME et TPE du yachting et des services portuaires (Port Vauban, brokers, refit), l'hôtellerie-restauration premium du Cap d'Antibes et de Juan-les-Pins, le commerce et l'artisanat de la vieille ville, le BTP de rénovation prestige, ainsi que les acteurs tech en lien avec Sophia Antipolis.",
     },
     {
       q: "Faut-il aller jusqu'à Sophia Antipolis pour vous rencontrer ?",
-      a: "Non. Nous intervenons à votre adresse à Antibes — port, vieille ville, Juan-les-Pins ou Cap d'Antibes. Notre logique : apporter l'expertise IA chez les TPE et PME locales, là où elles travaillent, sans les obliger à aller jusqu'à Sophia Antipolis.",
+      a: "Non. Nous intervenons à votre adresse à Antibes — port, vieille ville, Juan-les-Pins ou Cap d'Antibes. Notre logique : apporter l'expertise IA chez les PME et TPE locales, là où elles travaillent, sans les obliger à aller jusqu'à Sophia Antipolis.",
     },
     {
       q: "Combien coûte un accompagnement IA pour une TPE d'Antibes ?",

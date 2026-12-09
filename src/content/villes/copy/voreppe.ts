@@ -38,12 +38,12 @@ export const VOREPPE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Voreppe : formats adaptés au commerce, atelier artisan ou bureau PME. Vos équipes terrain et back-office repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Voreppe : agents conversationnels client, automatisation devis BTP, classification documents, CRM augmentés. Adapté aux TPE/PME et acteurs tourisme patrimoine Chartreuse-Vercors.",
-      en: "Implémentation IA à Voreppe : agents conversationnels client, automatisation devis BTP, classification documents, CRM augmentés. Adapté aux TPE/PME et acteurs tourisme patrimoine Chartreuse-Vercors.",
+      fr: "Implémentation IA à Voreppe : agents conversationnels client, automatisation devis BTP, classification documents, CRM augmentés. Adapté aux PME/TPE et acteurs tourisme patrimoine Chartreuse-Vercors.",
+      en: "Implémentation IA à Voreppe : agents conversationnels client, automatisation devis BTP, classification documents, CRM augmentés. Adapté aux PME/TPE et acteurs tourisme patrimoine Chartreuse-Vercors.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Voreppe : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants TPE/PME voreppines et acteurs tourisme nature souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Voreppe : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants TPE/PME voreppines et acteurs tourisme nature souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Voreppe : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants PME/TPE voreppines et acteurs tourisme nature souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Voreppe : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants PME/TPE voreppines et acteurs tourisme nature souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

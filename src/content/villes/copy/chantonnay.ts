@@ -38,12 +38,12 @@ export const CHANTONNAY_COPY: VilleCopy = {
       en: "Interventions IA sur site à Chantonnay : formats adaptés aux PME industrielles, exploitations agricoles, artisans BTP et commerces. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Chantonnay : gestion élevage prédictive, automatisation PME agroalimentaires, optimisation chaîne industrielle, outils artisans BTP. Adapté TPE/PME bocage vendéen.",
-      en: "Implémentation IA à Chantonnay : gestion élevage prédictive, automatisation PME agroalimentaires, optimisation chaîne industrielle, outils artisans BTP. Adapté TPE/PME bocage vendéen.",
+      fr: "Implémentation IA à Chantonnay : gestion élevage prédictive, automatisation PME agroalimentaires, optimisation chaîne industrielle, outils artisans BTP. Adapté PME/TPE bocage vendéen.",
+      en: "Implémentation IA à Chantonnay : gestion élevage prédictive, automatisation PME agroalimentaires, optimisation chaîne industrielle, outils artisans BTP. Adapté PME/TPE bocage vendéen.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chantonnay : sessions dans vos locaux, exploitation ou en visio. Dirigeants TPE/PME industrie, agriculture, agroalimentaire, artisanat bocage vendéen.",
-      en: "Coaching 1-to-1 à Chantonnay : sessions dans vos locaux, exploitation ou en visio. Dirigeants TPE/PME industrie, agriculture, agroalimentaire, artisanat bocage vendéen.",
+      fr: "Coaching 1-to-1 à Chantonnay : sessions dans vos locaux, exploitation ou en visio. Dirigeants PME/TPE industrie, agriculture, agroalimentaire, artisanat bocage vendéen.",
+      en: "Coaching 1-to-1 à Chantonnay : sessions dans vos locaux, exploitation ou en visio. Dirigeants PME/TPE industrie, agriculture, agroalimentaire, artisanat bocage vendéen.",
     },
   },
   faqGeolocalisee: [

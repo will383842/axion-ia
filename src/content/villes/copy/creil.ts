@@ -126,13 +126,9 @@ export const CREIL_COPY: VilleCopy = {
             q: "Sous combien de temps obtient-on un devis ?",
             a: "À partir de 24 à 48 h selon la complexité du projet. Après un premier échange de cadrage à Creil ou en visio, nous vous remettons un périmètre fonctionnel chiffré et clair — pas de devis opaque. Le calendrier de réalisation précis est calé ensuite avec vos équipes.",
           },
-          {
-            q: "À qui appartiennent le code et les données après le projet ?",
-            a: "À vous, intégralement. Code source, contenus, modèles et briques IA vous sont remis et restent reprenables en interne ou par tout intégrateur de l'Oise, sans verrou éditeur ni abonnement Axion-IA imposé. L'hébergement est provisionné en Union européenne par défaut, conforme RGPD, ce qui est essentiel pour les industriels et les acteurs du Pôle Interarmées de Creil-Senlis soumis à des exigences de souveraineté.",
-          },
         ],
         guarantees:
-          "Engagement contractuel : périmètre et livrables définis au devis, livraison dans les délais convenus à la signature. UX/UI desktop et mobile, e-commerce multi-CMS et briques IA inclus selon le scope retenu. Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande. Aucun verrou éditeur : code, contenus et briques IA vous appartiennent et sont reprenables en interne ou par tout intégrateur de l'Oise.",
+          "Engagement contractuel : périmètre et livrables définis au devis, livraison dans les délais convenus à la signature. UX/UI desktop et mobile, e-commerce multi-CMS et briques IA inclus selon le scope retenu. Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande. Aucun verrou éditeur : code.",
       },
       en: {
         hero: "Creil, sub-prefecture of the Oise and central town of the Creil Sud Oise agglomeration (ACSO), carries a fabric of more than 6,000 businesses across 26 activity zones, heir to a heavy industrial past — Marinoni then Goss printing presses, ArcelorMittal Montataire steelmaking, plastics processing and mechanics — now shifting fast toward logistics and services. Axion-IA designs and deploys AI-augmented websites and SaaS platforms for the manufacturers, logistics operators and SMEs of the Creil basin: custom code, multi-CMS e-commerce, RAG conversational agents, European Union hosting compliant with GDPR, no vendor lock-in.",

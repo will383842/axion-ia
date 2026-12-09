@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const MOUANS_SARTOUX_COPY: VilleCopy = {
   pitchFr:
-    "Mouans-Sartoux (06), pionnière nationale du 100 % bio en restauration scolaire et organisatrice du Festival international du livre, allie engagement environnemental et dynamisme culturel entre Grasse et Cannes. Tissu TPE/PME agriculture bio, commerce équitable, artisanat, services et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Mouans-Sartoux (06), pionnière nationale du 100 % bio en restauration scolaire et organisatrice du Festival international du livre, allie engagement environnemental et dynamisme culturel entre Grasse et Cannes. Tissu PME/TPE agriculture bio, commerce équitable, artisanat, services et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Mouans-Sartoux (06), pionnière nationale du 100 % bio en restauration scolaire et organisatrice du Festival international du livre, allie engagement environnemental et dynamisme culturel entre Grasse et Cannes. Tissu TPE/PME agriculture bio, commerce équitable, artisanat, services et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Mouans-Sartoux (06), pionnière nationale du 100 % bio en restauration scolaire et organisatrice du Festival international du livre, allie engagement environnemental et dynamisme culturel entre Grasse et Cannes. Tissu PME/TPE agriculture bio, commerce équitable, artisanat, services et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouans-Sartoux (06). Nous accompagnons tous types d'activités : TPE agriculture bio et commerce équitable, artisans, commerçants, professions libérales, PME services et entreprises culturelles du bassin Grasse-Cannes.",
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouans-Sartoux (06). Nous accompagnons tous types d'activités : TPE agriculture bio et commerce équitable, artisans, commerçants, professions libérales, PME services et entreprises culturelles du bassin Grasse-Cannes.",
   seoHook: "agriculture bio & commerce équitable",
   ecosystemFr:
-    "Mouans-Sartoux est une référence nationale en alimentation durable : première commune de France à servir 100 % bio dans ses cantines scolaires (régie municipale agricole). Le Festival international du livre attire 50 000 visiteurs annuels. Située entre Grasse (parfumerie) et Cannes (événementiel), la commune offre un cadre résidentiel prisé avec un tissu de TPE/PME diversifié.",
+    "Mouans-Sartoux est une référence nationale en alimentation durable : première commune de France à servir 100 % bio dans ses cantines scolaires (régie municipale agricole). Le Festival international du livre attire 50 000 visiteurs annuels. Située entre Grasse (parfumerie) et Cannes (événementiel), la commune offre un cadre résidentiel prisé avec un tissu de PME/TPE diversifié.",
   ecosystemEn:
-    "Mouans-Sartoux est une référence nationale en alimentation durable : première commune de France à servir 100 % bio dans ses cantines scolaires (régie municipale agricole). Le Festival international du livre attire 50 000 visiteurs annuels. Située entre Grasse (parfumerie) et Cannes (événementiel), la commune offre un cadre résidentiel prisé avec un tissu de TPE/PME diversifié.",
+    "Mouans-Sartoux est une référence nationale en alimentation durable : première commune de France à servir 100 % bio dans ses cantines scolaires (régie municipale agricole). Le Festival international du livre attire 50 000 visiteurs annuels. Située entre Grasse (parfumerie) et Cannes (événementiel), la commune offre un cadre résidentiel prisé avec un tissu de PME/TPE diversifié.",
   distancesFr:
     "Grasse à 10 min. Cannes à 15 min. Nice centre à 35 min (A8). Aéroport Nice-Côte d'Azur à 30 min. Sophia Antipolis à 20 min. Gare Mouans-Sartoux sur ligne Cannes-Grasse (TER).",
   distancesEn:
@@ -38,12 +38,12 @@ export const MOUANS_SARTOUX_COPY: VilleCopy = {
       en: "Interventions IA sur site à Mouans-Sartoux : formats adaptés à l'exploitation agricole, atelier artisan, commerce ou bureau PME. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Mouans-Sartoux : gestion circuits courts (traçabilité bio), agents conversationnels client, automatisation commandes, CRM augmenté, classification documents. Adapté aux TPE/PME agriculture durable et commerce équitable.",
-      en: "Implémentation IA à Mouans-Sartoux : gestion circuits courts (traçabilité bio), agents conversationnels client, automatisation commandes, CRM augmenté, classification documents. Adapté aux TPE/PME agriculture durable et commerce équitable.",
+      fr: "Implémentation IA à Mouans-Sartoux : gestion circuits courts (traçabilité bio), agents conversationnels client, automatisation commandes, CRM augmenté, classification documents. Adapté aux PME/TPE agriculture durable et commerce équitable.",
+      en: "Implémentation IA à Mouans-Sartoux : gestion circuits courts (traçabilité bio), agents conversationnels client, automatisation commandes, CRM augmenté, classification documents. Adapté aux PME/TPE agriculture durable et commerce équitable.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mouans-Sartoux : sessions dans votre exploitation, atelier, commerce ou en visio. Agriculteurs bio, artisans, commerçants et gérants TPE/PME souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Mouans-Sartoux : sessions dans votre exploitation, atelier, commerce ou en visio. Agriculteurs bio, artisans, commerçants et gérants TPE/PME souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Mouans-Sartoux : sessions dans votre exploitation, atelier, commerce ou en visio. Agriculteurs bio, artisans, commerçants et gérants PME/TPE souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Mouans-Sartoux : sessions dans votre exploitation, atelier, commerce ou en visio. Agriculteurs bio, artisans, commerçants et gérants PME/TPE souhaitant maîtriser l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [

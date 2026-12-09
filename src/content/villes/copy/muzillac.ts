@@ -42,8 +42,8 @@ export const MUZILLAC_COPY: VilleCopy = {
       en: "Implémentation IA à Muzillac : automatisation réservations tourisme littoral, gestion saisonnalité ostréicole, agents conversationnels multilingue, classification avis clients.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Muzillac : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, ostréiculteurs, hôteliers, commerçants du littoral morbihannais.",
-      en: "Coaching 1-to-1 à Muzillac : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, ostréiculteurs, hôteliers, commerçants du littoral morbihannais.",
+      fr: "Coaching 1-to-1 à Muzillac : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, ostréiculteurs, hôteliers, commerçants du littoral morbihannais.",
+      en: "Coaching 1-to-1 à Muzillac : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, ostréiculteurs, hôteliers, commerçants du littoral morbihannais.",
     },
   },
   faqGeolocalisee: [

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CRUSEILLES_COPY: VilleCopy = {
   pitchFr:
-    "Cruseilles (74), bourg dynamique du Genevois haut-savoyard situé entre Annecy et Genève, concentre un tissu de TPE/PME artisanales, commerces de proximité, professions libérales et entreprises de services transfrontaliers. Axion-IA opère pour toutes les structures économiques de la commune du bassin genevois franco-suisse.",
+    "Cruseilles (74), bourg dynamique du Genevois haut-savoyard situé entre Annecy et Genève, concentre un tissu de PME/TPE artisanales, commerces de proximité, professions libérales et entreprises de services transfrontaliers. Axion-IA opère pour toutes les structures économiques de la commune du bassin genevois franco-suisse.",
   pitchEn:
-    "Cruseilles (74), bourg dynamique du Genevois haut-savoyard situé entre Annecy et Genève, concentre un tissu de TPE/PME artisanales, commerces de proximité, professions libérales et entreprises de services transfrontaliers. Axion-IA opère pour toutes les structures économiques de la commune du bassin genevois franco-suisse.",
+    "Cruseilles (74), bourg dynamique du Genevois haut-savoyard situé entre Annecy et Genève, concentre un tissu de PME/TPE artisanales, commerces de proximité, professions libérales et entreprises de services transfrontaliers. Axion-IA opère pour toutes les structures économiques de la commune du bassin genevois franco-suisse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cruseilles (74). Nous accompagnons TPE et PME : artisans BTP, commerces du bourg, professions libérales, PME de services transfrontaliers du Genevois et entreprises touristiques du secteur Salève-Vuache.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cruseilles (74). Nous accompagnons PME et TPE : artisans BTP, commerces du bourg, professions libérales, PME de services transfrontaliers du Genevois et entreprises touristiques du secteur Salève-Vuache.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cruseilles (74). Nous accompagnons TPE et PME : artisans BTP, commerces du bourg, professions libérales, PME de services transfrontaliers du Genevois et entreprises touristiques du secteur Salève-Vuache.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cruseilles (74). Nous accompagnons PME et TPE : artisans BTP, commerces du bourg, professions libérales, PME de services transfrontaliers du Genevois et entreprises touristiques du secteur Salève-Vuache.",
   seoHook: "artisanat second & commerce proximité",
   ecosystemFr:
     "Cruseilles est un bourg-centre du Genevois haut-savoyard, positionné à mi-chemin entre Annecy (20 min) et Genève (25 min). Tissu économique diversifié : TPE artisanat BTP portées par la croissance résidentielle, commerces de proximité animant le centre-bourg, professions libérales, PME tertiaires liées à l'économie transfrontalière et activités touristiques autour du plateau des Bornes et du Salève.",
@@ -42,8 +42,8 @@ export const CRUSEILLES_COPY: VilleCopy = {
       en: "Implémentation IA à Cruseilles : agents conversationnels client bilingue FR/EN, automatisation devis BTP, CRM augmenté commerce, gestion réservation hébergement touristique, outils IA professions libérales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Cruseilles : sessions dans vos locaux, cabinet ou en visio. Dirigeants TPE/PME du Genevois souhaitant maîtriser l'IA dans leur activité artisanale, commerciale ou libérale.",
-      en: "Coaching 1-to-1 à Cruseilles : sessions dans vos locaux, cabinet ou en visio. Dirigeants TPE/PME du Genevois souhaitant maîtriser l'IA dans leur activité artisanale, commerciale ou libérale.",
+      fr: "Coaching 1-to-1 à Cruseilles : sessions dans vos locaux, cabinet ou en visio. Dirigeants PME/TPE du Genevois souhaitant maîtriser l'IA dans leur activité artisanale, commerciale ou libérale.",
+      en: "Coaching 1-to-1 à Cruseilles : sessions dans vos locaux, cabinet ou en visio. Dirigeants PME/TPE du Genevois souhaitant maîtriser l'IA dans leur activité artisanale, commerciale ou libérale.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const CRUSEILLES_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Cruseilles  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Genevois, il identifie les cas d'usage IA à fort ROI pour votre activité (artisanat, commerce, professions libérales, services transfrontaliers). Tarifs publics.",
+      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE du Genevois, il identifie les cas d'usage IA à fort ROI pour votre activité (artisanat, commerce, professions libérales, services transfrontaliers). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les professions libérales du secteur ?",

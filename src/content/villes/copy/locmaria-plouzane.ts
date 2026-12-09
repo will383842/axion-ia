@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const LOCMARIA_PLOUZANE_COPY: VilleCopy = {
   pitchFr:
-    "Locmaria-Plouzané (29), commune littorale de l'agglomération brestoise, accueille le technopôle Brest-Iroise et l'ENSTA Bretagne, pôle majeur de recherche marine et défense. TPE et PME tech, sous-traitants défense, commerces, artisans et professions libérales composent son économie. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'ouest brestois.",
+    "Locmaria-Plouzané (29), commune littorale de l'agglomération brestoise, accueille le technopôle Brest-Iroise et l'ENSTA Bretagne, pôle majeur de recherche marine et défense. PME et TPE tech, sous-traitants défense, commerces, artisans et professions libérales composent son économie. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'ouest brestois.",
   pitchEn:
-    "Locmaria-Plouzané (29), commune littorale de l'agglomération brestoise, accueille le technopôle Brest-Iroise et l'ENSTA Bretagne, pôle majeur de recherche marine et défense. TPE et PME tech, sous-traitants défense, commerces, artisans et professions libérales composent son économie. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'ouest brestois.",
+    "Locmaria-Plouzané (29), commune littorale de l'agglomération brestoise, accueille le technopôle Brest-Iroise et l'ENSTA Bretagne, pôle majeur de recherche marine et défense. PME et TPE tech, sous-traitants défense, commerces, artisans et professions libérales composent son économie. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'ouest brestois.",
   seoHook: "défense, recherche marine & tech",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Locmaria-Plouzané (29). Nous accompagnons tous types d'activités : TPE et PME tech du technopôle Brest-Iroise, sous-traitants défense, artisans, commerçants et professions libérales de l'agglomération brestoise. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Locmaria-Plouzané (29). Nous accompagnons tous types d'activités : PME et TPE tech du technopôle Brest-Iroise, sous-traitants défense, artisans, commerçants et professions libérales de l'agglomération brestoise. Audit sur place sur mesure, démarrage dans un délai précisé au devis.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Locmaria-Plouzané (29). Nous accompagnons tous types d'activités : TPE et PME tech du technopôle Brest-Iroise, sous-traitants défense, artisans, commerçants et professions libérales de l'agglomération brestoise. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Locmaria-Plouzané (29). Nous accompagnons tous types d'activités : PME et TPE tech du technopôle Brest-Iroise, sous-traitants défense, artisans, commerçants et professions libérales de l'agglomération brestoise. Audit sur place sur mesure, démarrage dans un délai précisé au devis.",
   ecosystemFr:
     "Locmaria-Plouzané est une commune littorale à l'ouest de Brest, hébergeant le technopôle Brest-Iroise, l'ENSTA Bretagne et plusieurs laboratoires de recherche marine (Ifremer, SHOM). L'économie locale mêle PME tech, sous-traitance défense navale, services aux entreprises, artisanat et commerce résidentiel. La proximité de l'École navale et du pôle océanographique en fait un territoire d'innovation.",
   ecosystemEn:
@@ -30,8 +30,8 @@ export const LOCMARIA_PLOUZANE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Locmaria-Plouzané : diagnostic adapté aux TPE/PME tech du technopôle, sous-traitants défense, artisans et commerçants de l'ouest brestois. ROI chiffré, Audit sur place {{price:audit-flash|flat}}.",
-      en: "Audit IA à Locmaria-Plouzané : diagnostic adapté aux TPE/PME tech du technopôle, sous-traitants défense, artisans et commerçants de l'ouest brestois. ROI chiffré, Audit sur place {{price:audit-flash|flat}}.",
+      fr: "Audit IA à Locmaria-Plouzané : diagnostic adapté aux PME/TPE tech du technopôle, sous-traitants défense, artisans et commerçants de l'ouest brestois. ROI chiffré, Audit sur place {{price:audit-flash|flat}}.",
+      en: "Audit IA à Locmaria-Plouzané : diagnostic adapté aux PME/TPE tech du technopôle, sous-traitants défense, artisans et commerçants de l'ouest brestois. ROI chiffré, Audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions IA sur site à Locmaria-Plouzané : formations adaptées aux équipes tech, ingénieurs R&D marine, sous-traitants défense et TPE locales. Vos équipes repartent autonomes sur les outils IA métier.",
@@ -42,8 +42,8 @@ export const LOCMARIA_PLOUZANE_COPY: VilleCopy = {
       en: "Implémentation IA à Locmaria-Plouzané : agents conversationnels, automatisation documentation technique défense, analyse données océanographiques, gestion projets R&D. Adapté au tissu tech et défense brestois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Locmaria-Plouzané : sessions individuelles pour dirigeants TPE/PME tech, responsables R&D, ingénieurs et indépendants du technopôle Brest-Iroise souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Locmaria-Plouzané : sessions individuelles pour dirigeants TPE/PME tech, responsables R&D, ingénieurs et indépendants du technopôle Brest-Iroise souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Locmaria-Plouzané : sessions individuelles pour dirigeants PME/TPE tech, responsables R&D, ingénieurs et indépendants du technopôle Brest-Iroise souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Locmaria-Plouzané : sessions individuelles pour dirigeants PME/TPE tech, responsables R&D, ingénieurs et indépendants du technopôle Brest-Iroise souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const LOCMARIA_PLOUZANE_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Locmaria-Plouzané  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME du secteur, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux PME et TPE du secteur, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Quels services IA pour les artisans et commerçants de Locmaria-Plouzané ?",
@@ -65,7 +65,7 @@ export const LOCMARIA_PLOUZANE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA à Locmaria-Plouzané ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Locmaria-Plouzané ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention dans un délai précisé au devis. Nos consultants interviennent sur site à Locmaria-Plouzané ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

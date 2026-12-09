@@ -9,9 +9,9 @@ export const LE_PORT_MARLY_COPY: VilleCopy = {
   pitchEn:
     "Le Port-Marly (78), commune des Yvelines en bord de Seine face à la forêt de Saint-Germain-en-Laye, entre Marly-le-Roi et Louveciennes. Tissu de TPE artisans et commerçants, PME de services, professions libérales, activités nautiques et restauration. Axion-IA opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Port-Marly (78). Nous accompagnons TPE et PME : artisans et commerçants du centre-ville, PME de services boucle de Seine, professions libérales, activités nautiques et restaurateurs des bords de Seine. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Port-Marly (78). Nous accompagnons PME et TPE : artisans et commerçants du centre-ville, PME de services boucle de Seine, professions libérales, activités nautiques et restaurateurs des bords de Seine. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Port-Marly (78). Nous accompagnons TPE et PME : artisans et commerçants du centre-ville, PME de services boucle de Seine, professions libérales, activités nautiques et restaurateurs des bords de Seine. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Port-Marly (78). Nous accompagnons PME et TPE : artisans et commerçants du centre-ville, PME de services boucle de Seine, professions libérales, activités nautiques et restaurateurs des bords de Seine. Audit sur place sur mesure.",
   seoHook: "commerce proximité & services aux",
   ecosystemFr:
     "Le Port-Marly est une commune résidentielle des Yvelines en bord de Seine, face à la forêt de Saint-Germain-en-Laye. Cadre prisé entre Marly-le-Roi et Louveciennes. Tissu économique : TPE artisans et commerçants, PME de services, professions libérales, activités liées au fleuve, restauration. Communes voisines : Marly-le-Roi, Louveciennes, Saint-Germain-en-Laye, Bougival.",
@@ -38,8 +38,8 @@ export const LE_PORT_MARLY_COPY: VilleCopy = {
       en: "Interventions IA sur site au Port-Marly : formats adaptés commerce, bureau, cabinet ou restaurant. Vos équipes repartent autonomes sur les outils IA configurés pour leur métier.",
     },
     implementation: {
-      fr: "Implémentation IA au Port-Marly : CRM augmenté commerçants, automatisation back-office PME, gestion cabinet, outils réservation restauration, solutions sur mesure TPE/PME.",
-      en: "Implémentation IA au Port-Marly : CRM augmenté commerçants, automatisation back-office PME, gestion cabinet, outils réservation restauration, solutions sur mesure TPE/PME.",
+      fr: "Implémentation IA au Port-Marly : CRM augmenté commerçants, automatisation back-office PME, gestion cabinet, outils réservation restauration, solutions sur mesure PME/TPE.",
+      en: "Implémentation IA au Port-Marly : CRM augmenté commerçants, automatisation back-office PME, gestion cabinet, outils réservation restauration, solutions sur mesure PME/TPE.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 au Port-Marly : sessions dans vos locaux ou en visio. Dirigeants TPE, gérants PME, professions libérales et restaurateurs bords de Seine.",

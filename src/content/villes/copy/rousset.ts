@@ -34,16 +34,16 @@ export const ROUSSET_COPY: VilleCopy = {
       en: "Audit IA à Rousset : diagnostic adapté aux PME industrielles microélectronique, sous-traitants high-tech, TPE artisans, viticulteurs Sainte-Victoire et commerces de l'est aixois. Audit sur place à {{price:audit-flash|flat}}, retour sur investissement chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Rousset : ateliers pour équipes microélectronique, sous-traitants industriels, TPE et PME locales. Outils IA configurés métier réel, dans vos locaux.",
-      en: "Interventions IA sur site à Rousset : ateliers pour équipes microélectronique, sous-traitants industriels, TPE et PME locales. Outils IA configurés métier réel, dans vos locaux.",
+      fr: "Interventions IA sur site à Rousset : ateliers pour équipes microélectronique, sous-traitants industriels, PME et TPE locales. Outils IA configurés métier réel, dans vos locaux.",
+      en: "Interventions IA sur site à Rousset : ateliers pour équipes microélectronique, sous-traitants industriels, PME et TPE locales. Outils IA configurés métier réel, dans vos locaux.",
     },
     implementation: {
       fr: "Implémentation IA à Rousset : maintenance prédictive salles blanches, contrôle qualité semi-conducteurs, optimisation supply chain microélectronique, automatisation devis BTP, agents conversationnels SAV industriel. RGPD strict.",
       en: "Implémentation IA à Rousset : maintenance prédictive salles blanches, contrôle qualité semi-conducteurs, optimisation supply chain microélectronique, automatisation devis BTP, agents conversationnels SAV industriel. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Rousset : sessions pour dirigeants TPE/PME industrielles, sous-traitants microélectronique et artisans souhaitant maîtriser l'IA opérationnelle.",
-      en: "Coaching 1-to-1 à Rousset : sessions pour dirigeants TPE/PME industrielles, sous-traitants microélectronique et artisans souhaitant maîtriser l'IA opérationnelle.",
+      fr: "Coaching 1-to-1 à Rousset : sessions pour dirigeants PME/TPE industrielles, sous-traitants microélectronique et artisans souhaitant maîtriser l'IA opérationnelle.",
+      en: "Coaching 1-to-1 à Rousset : sessions pour dirigeants PME/TPE industrielles, sous-traitants microélectronique et artisans souhaitant maîtriser l'IA opérationnelle.",
     },
   },
   faqGeolocalisee: [

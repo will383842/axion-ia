@@ -6,18 +6,18 @@ import type { VilleCopy } from "./types";
 
 export const REZE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Rezé, 4ᵉ commune la plus peuplée de Loire-Atlantique (43 556 habitants) en Pays de la Loire, intégrée à Nantes Métropole. Située rive sud de la Loire à 3 km du centre de Nantes, entre la Sèvre Nantaise et l'Ilette, Rezé concentre une activité économique soutenue autour de la zone Atout-Sud (commerciale et industrielle), la ZAC de la Jaguère et la ZAC de la Brosse qui accueille le Marché d'Intérêt National depuis 2019. Notre cabinet IA développe du code custom pour les commerces, services et structures industrielles locales.",
+    "Axion-IA accompagne les PME et TPE de Rezé, 4ᵉ commune la plus peuplée de Loire-Atlantique (43 556 habitants) en Pays de la Loire, intégrée à Nantes Métropole. Située rive sud de la Loire à 3 km du centre de Nantes, entre la Sèvre Nantaise et l'Ilette, Rezé concentre une activité économique soutenue autour de la zone Atout-Sud (commerciale et industrielle), la ZAC de la Jaguère et la ZAC de la Brosse qui accueille le Marché d'Intérêt National depuis 2019. Notre cabinet IA développe du code custom pour les commerces, services et structures industrielles locales.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Rezé, 4ᵉ commune la plus peuplée de Loire-Atlantique (43 556 habitants) en Pays de la Loire, intégrée à Nantes Métropole. Située rive sud de la Loire à 3 km du centre de Nantes, entre la Sèvre Nantaise et l'Ilette, Rezé concentre une activité économique soutenue autour de la zone Atout-Sud (commerciale et industrielle), la ZAC de la Jaguère et la ZAC de la Brosse qui accueille le Marché d'Intérêt National depuis 2019. Notre cabinet IA développe du code custom pour les commerces, services et structures industrielles locales.",
+    "Axion-IA accompagne les PME et TPE de Rezé, 4ᵉ commune la plus peuplée de Loire-Atlantique (43 556 habitants) en Pays de la Loire, intégrée à Nantes Métropole. Située rive sud de la Loire à 3 km du centre de Nantes, entre la Sèvre Nantaise et l'Ilette, Rezé concentre une activité économique soutenue autour de la zone Atout-Sud (commerciale et industrielle), la ZAC de la Jaguère et la ZAC de la Brosse qui accueille le Marché d'Intérêt National depuis 2019. Notre cabinet IA développe du code custom pour les commerces, services et structures industrielles locales.",
   directAnswerFr:
-    "À Rezé, Axion-IA propose aux TPE et PME des audits IA sur place dès {{price:audit-flash|flat}}, des interventions terrain dès {{price:intervention-4h|flat}} et des implémentations code custom dès {{price:impl-poc|entry}}. Nos consultants se déplacent sur la zone Atout-Sud (entre Trentemoult et Pont-Rousseau), la ZAC de la Brosse (MIN) et la ZAC de la Jaguère, ainsi qu'à Nantes, Vertou, Les Sorinières, Bouguenais et Pont-Saint-Martin. Spécialisés sur les flux administratifs, la gestion commerciale et la logistique des structures locales.",
+    "À Rezé, Axion-IA propose aux PME et TPE des audits IA sur place dès {{price:audit-flash|flat}}, des interventions terrain dès {{price:intervention-4h|flat}} et des implémentations code custom dès {{price:impl-poc|entry}}. Nos consultants se déplacent sur la zone Atout-Sud (entre Trentemoult et Pont-Rousseau), la ZAC de la Brosse (MIN) et la ZAC de la Jaguère, ainsi qu'à Nantes, Vertou, Les Sorinières, Bouguenais et Pont-Saint-Martin. Spécialisés sur les flux administratifs, la gestion commerciale et la logistique des structures locales.",
   directAnswerEn:
-    "À Rezé, Axion-IA propose aux TPE et PME des audits IA sur place dès {{price:audit-flash|flat}}, des interventions terrain dès {{price:intervention-4h|flat}} et des implémentations code custom dès {{price:impl-poc|entry}}. Nos consultants se déplacent sur la zone Atout-Sud (entre Trentemoult et Pont-Rousseau), la ZAC de la Brosse (MIN) et la ZAC de la Jaguère, ainsi qu'à Nantes, Vertou, Les Sorinières, Bouguenais et Pont-Saint-Martin. Spécialisés sur les flux administratifs, la gestion commerciale et la logistique des structures locales.",
+    "À Rezé, Axion-IA propose aux PME et TPE des audits IA sur place dès {{price:audit-flash|flat}}, des interventions terrain dès {{price:intervention-4h|flat}} et des implémentations code custom dès {{price:impl-poc|entry}}. Nos consultants se déplacent sur la zone Atout-Sud (entre Trentemoult et Pont-Rousseau), la ZAC de la Brosse (MIN) et la ZAC de la Jaguère, ainsi qu'à Nantes, Vertou, Les Sorinières, Bouguenais et Pont-Saint-Martin. Spécialisés sur les flux administratifs, la gestion commerciale et la logistique des structures locales.",
   seoHook: "Atout-Sud, MIN & rive sud Nantes Métropole",
   ecosystemFr:
-    "Rezé, intégrée à Nantes Métropole (24 communes, 660 000 habitants) et à l'aire urbaine de Nantes (700 000+ habitants), concentre son activité économique sur trois pôles structurants : la zone Atout-Sud (commerciale et industrielle entre Trentemoult et Pont-Rousseau), la ZAC de la Brosse qui héberge le Marché d'Intérêt National depuis mars 2019, et la ZAC de la Jaguère. Le tissu local est dominé par les TPE et PME : commerce de détail, logistique agroalimentaire (MIN), construction, restauration, services aux entreprises et transports terrestres.",
+    "Rezé, intégrée à Nantes Métropole (24 communes, 660 000 habitants) et à l'aire urbaine de Nantes (700 000+ habitants), concentre son activité économique sur trois pôles structurants : la zone Atout-Sud (commerciale et industrielle entre Trentemoult et Pont-Rousseau), la ZAC de la Brosse qui héberge le Marché d'Intérêt National depuis mars 2019, et la ZAC de la Jaguère. Le tissu local est dominé par les PME et TPE : commerce de détail, logistique agroalimentaire (MIN), construction, restauration, services aux entreprises et transports terrestres.",
   ecosystemEn:
-    "Rezé, intégrée à Nantes Métropole (24 communes, 660 000 habitants) et à l'aire urbaine de Nantes (700 000+ habitants), concentre son activité économique sur trois pôles structurants : la zone Atout-Sud (commerciale et industrielle entre Trentemoult et Pont-Rousseau), la ZAC de la Brosse qui héberge le Marché d'Intérêt National depuis mars 2019, et la ZAC de la Jaguère. Le tissu local est dominé par les TPE et PME : commerce de détail, logistique agroalimentaire (MIN), construction, restauration, services aux entreprises et transports terrestres.",
+    "Rezé, intégrée à Nantes Métropole (24 communes, 660 000 habitants) et à l'aire urbaine de Nantes (700 000+ habitants), concentre son activité économique sur trois pôles structurants : la zone Atout-Sud (commerciale et industrielle entre Trentemoult et Pont-Rousseau), la ZAC de la Brosse qui héberge le Marché d'Intérêt National depuis mars 2019, et la ZAC de la Jaguère. Le tissu local est dominé par les PME et TPE : commerce de détail, logistique agroalimentaire (MIN), construction, restauration, services aux entreprises et transports terrestres.",
   distancesFr:
     "Rezé est à ~3 km au sud de Nantes (gare TGV Nantes), ~6 km de l'aéroport Nantes-Atlantique (Bouguenais). Desservie par 2 lignes de tramway, 5 lignes de bus, le Navibus fluvial et la gare TER Rezé-Pont-Rousseau (lignes Pornic et Saint-Gilles-Croix-de-Vie).",
   distancesEn:
@@ -32,8 +32,8 @@ export const REZE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA sur place 4h à Rezé dès {{price:audit-flash|flat}} — cartographie des automatisations pour TPE/PME de la zone Atout-Sud, du MIN et des artisans locaux.",
-      en: "Audit IA sur place 4h à Rezé dès {{price:audit-flash|flat}} — cartographie des automatisations pour TPE/PME de la zone Atout-Sud, du MIN et des artisans locaux.",
+      fr: "Audit IA sur place 4h à Rezé dès {{price:audit-flash|flat}} — cartographie des automatisations pour PME/TPE de la zone Atout-Sud, du MIN et des artisans locaux.",
+      en: "Audit IA sur place 4h à Rezé dès {{price:audit-flash|flat}} — cartographie des automatisations pour PME/TPE de la zone Atout-Sud, du MIN et des artisans locaux.",
     },
     interventions: {
       fr: "Intervention sur site à Rezé dès {{price:intervention-4h|flat}} — Atout-Sud, ZAC de la Brosse, ZAC de la Jaguère, et communes limitrophes (Nantes, Vertou, Bouguenais).",
@@ -44,14 +44,14 @@ export const REZE_COPY: VilleCopy = {
       en: "Implémentation code custom à Rezé dès {{price:impl-poc|entry}} — automatisations devis, factures, stock et logistique pour commerces et structures du MIN.",
     },
     unAUn: {
-      fr: "Accompagnement 1-to-1 dirigeants TPE/PME de Rezé dès {{price:intervention-dirigeants|flat}} — feuille de route IA opérationnelle, ROI mesurable, formation des équipes en interne.",
-      en: "Accompagnement 1-to-1 dirigeants TPE/PME de Rezé dès {{price:intervention-dirigeants|flat}} — feuille de route IA opérationnelle, ROI mesurable, formation des équipes en interne.",
+      fr: "Accompagnement 1-to-1 dirigeants PME/TPE de Rezé dès {{price:intervention-dirigeants|flat}} — feuille de route IA opérationnelle, ROI mesurable, formation des équipes en interne.",
+      en: "Accompagnement 1-to-1 dirigeants PME/TPE de Rezé dès {{price:intervention-dirigeants|flat}} — feuille de route IA opérationnelle, ROI mesurable, formation des équipes en interne.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Rezé des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Que vous teniez une enseigne d'Atout-Sud, un négoce de gros au MIN Nantes-Agropolia (ZAC de la Brosse) ou un commerce de Trentemoult, on part de votre réalité rive sud de la Loire. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Rezé, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Rezé des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Que vous teniez une enseigne d'Atout-Sud, un négoce de gros au MIN Nantes-Agropolia (ZAC de la Brosse) ou un commerce de Trentemoult, on part de votre réalité rive sud de la Loire. Devis selon la complexité du projet, hébergement UE/RGPD. Kick-off en présentiel à Rezé, itérations à distance.",
         whyHere: [
           "Distribution multicanal d'Atout-Sud : pour les enseignes type E.Leclerc Atout-Sud, Leroy Merlin, Boulanger ou But, on relie site, drive, click & collect et stock magasin, avec recherche produit et recommandation IA.",
           "Grossistes du MIN Nantes-Agropolia (ZAC de la Brosse, ~100 négoces alimentaires) : portails B2B de commande, catalogues à prix variables, suivi de lots et traçabilité — 2e marché de gros de France après Rungis.",
@@ -62,7 +62,7 @@ export const REZE_COPY: VilleCopy = {
           {
             step: "Cadrage à Rezé",
             detail:
-              "Atelier sur site (Atout-Sud, MIN, Pont-Rousseau ou Trentemoult) : objectifs, parcours clients, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (Atout-Sud, MIN, Pont-Rousseau ou Trentemoult) : objectifs, parcours clients, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const REZE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous, reprenable en interne ou par un prestataire nantais.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Reprenable en interne ou par un prestataire nantais.",
           },
         ],
         pricing: [
@@ -126,7 +126,7 @@ export const REZE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple (site vitrine Trentemoult), davantage pour un portail grossiste branché ERP. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage sur site, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité (site vitrine Trentemoult), davantage pour un portail grossiste branché ERP. Pas de régie, pas de dérive horaire cachée.",
           },
           {
             q: "Avec quelles technologies travaillez-vous ?",
@@ -134,10 +134,10 @@ export const REZE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act 2026 : propriété totale, aucun abonnement imposé, transférable à tout prestataire de Nantes Métropole ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act 2026.",
       },
       en: {
-        hero: "In Rezé, Axion-IA designs and augments websites, online stores and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Whether you run a store in the Atout-Sud retail zone, a wholesale business at the MIN Nantes-Agropolia market (ZAC de la Brosse) or a shop in Trentemoult, we start from your reality on the south bank of the Loire. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site Rezé kick-off, remote iterations.",
+        hero: "In Rezé, Axion-IA designs and augments websites, online stores and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Whether you run a store in the Atout-Sud retail zone, a wholesale business at the MIN Nantes-Agropolia market (ZAC de la Brosse) or a shop in Trentemoult, we start from your reality on the south bank of the Loire. Quote depending on complexity, EU/GDPR hosting. On-site Rezé kick-off, remote iterations.",
         whyHere: [
           "Atout-Sud multichannel retail: for stores like E.Leclerc Atout-Sud, Leroy Merlin, Boulanger or But, we connect website, drive, click & collect and in-store stock, with AI product search and recommendation.",
           "MIN Nantes-Agropolia wholesalers (ZAC de la Brosse, ~100 food traders): B2B ordering portals, variable-price catalogues, lot tracking and traceability — France's 2nd wholesale market after Rungis.",
@@ -148,7 +148,7 @@ export const REZE_COPY: VilleCopy = {
           {
             step: "Scoping in Rezé",
             detail:
-              "On-site workshop (Atout-Sud, MIN, Pont-Rousseau or Trentemoult): goals, customer journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop (Atout-Sud, MIN, Pont-Rousseau or Trentemoult): goals, customer journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -212,7 +212,7 @@ export const REZE_COPY: VilleCopy = {
           },
           {
             q: "Is the quote firm and the price fixed?",
-            a: "Yes. After on-site scoping, we issue a firm fixed-price quote. The lead time depends on complexity — from 24-48 h for a simple project (Trentemoult showcase site), longer for an ERP-wired wholesale portal. No time-and-materials, no hidden hourly drift.",
+            a: "Yes. After on-site scoping, we issue a firm fixed-price quote. The lead time depends on complexity (Trentemoult showcase site), longer for an ERP-wired wholesale portal. No time-and-materials, no hidden hourly drift.",
           },
           {
             q: "Which technologies do you work with?",
@@ -220,7 +220,7 @@ export const REZE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR and AI Act 2026 compliant: full ownership, no imposed subscription, transferable to any Nantes Métropole provider or taken back in-house.",
+          "Firm fixed-price quote (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR and AI Act 2026 compliant: full ownership, no imposed subscription, transferable to any Nantes Métropole provider or taken back in-house.",
       },
     },
   },
@@ -228,7 +228,7 @@ export const REZE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs Axion-IA pour une intervention à Rezé ?",
-      a: "Audit sur place 4h dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation code custom dès {{price:impl-poc|entry}}. Grille publique disponible sur notre page Pricing, sans frais cachés ni abonnement imposé.",
+      a: "Audit sur place 4h dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation code custom dès {{price:impl-poc|entry}}. Grille publique disponible sur notre page Pricing.",
     },
     {
       q: "Intervenez-vous sur Atout-Sud, le MIN et les communes voisines ?",
@@ -236,7 +236,7 @@ export const REZE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer un projet IA à Rezé ?",
-      a: "Audit sur place réalisable sous 5 jours ouvrés. Intervention terrain sous 10 jours ouvrés. Implémentation code custom : 4 à 8 semaines selon le périmètre cadré lors de l'audit initial.",
+      a: "Audit sur place réalisable dans un délai précisé au devis. Intervention terrain dans un délai précisé au devis. Implémentation code custom : 4 à 8 semaines selon le périmètre cadré lors de l'audit initial.",
     },
     {
       q: "Comment Axion-IA garantit-il la conformité RGPD à Rezé ?",

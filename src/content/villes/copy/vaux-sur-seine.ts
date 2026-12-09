@@ -9,9 +9,9 @@ export const VAUX_SUR_SEINE_COPY: VilleCopy = {
   pitchEn:
     "Vaux-sur-Seine (78), commune résidentielle des Yvelines en bord de Seine, entre Meulan et Triel-sur-Seine. Cadre verdoyant prisé, tissu de TPE artisans et commerçants, PME de services, professions libérales, immobilier et activités liées au fleuve. Axion-IA y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaux-sur-Seine (78). Nous accompagnons TPE et PME : artisans et commerçants, PME de services, professions libérales, agences immobilières et entreprises des bords de Seine entre Meulan et Triel. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaux-sur-Seine (78). Nous accompagnons PME et TPE : artisans et commerçants, PME de services, professions libérales, agences immobilières et entreprises des bords de Seine entre Meulan et Triel. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaux-sur-Seine (78). Nous accompagnons TPE et PME : artisans et commerçants, PME de services, professions libérales, agences immobilières et entreprises des bords de Seine entre Meulan et Triel. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaux-sur-Seine (78). Nous accompagnons PME et TPE : artisans et commerçants, PME de services, professions libérales, agences immobilières et entreprises des bords de Seine entre Meulan et Triel. Audit sur place sur mesure.",
   seoHook: "commerce proximité & services aux",
   ecosystemFr:
     "Vaux-sur-Seine est une commune résidentielle des Yvelines en bord de Seine, entre Meulan-en-Yvelines et Triel-sur-Seine. Cadre verdoyant et calme prisé des familles. Tissu économique : TPE artisans bâtiment, commerces de proximité, PME de services, professions libérales, immobilier. Communes voisines : Meulan-en-Yvelines, Évecquemont, Triel-sur-Seine, Hardricourt.",
@@ -38,8 +38,8 @@ export const VAUX_SUR_SEINE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Vaux-sur-Seine : formats adaptés au commerce, à l'atelier ou au bureau. Vos équipes repartent autonomes sur les outils IA configurés pour leur métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Vaux-sur-Seine : automatisation gestion clients, CRM augmenté, outils estimation immobilière IA, gestion stocks et facturation. Solutions sur mesure pour TPE et PME locales.",
-      en: "Implémentation IA à Vaux-sur-Seine : automatisation gestion clients, CRM augmenté, outils estimation immobilière IA, gestion stocks et facturation. Solutions sur mesure pour TPE et PME locales.",
+      fr: "Implémentation IA à Vaux-sur-Seine : automatisation gestion clients, CRM augmenté, outils estimation immobilière IA, gestion stocks et facturation. Solutions sur mesure pour PME et TPE locales.",
+      en: "Implémentation IA à Vaux-sur-Seine : automatisation gestion clients, CRM augmenté, outils estimation immobilière IA, gestion stocks et facturation. Solutions sur mesure pour PME et TPE locales.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Vaux-sur-Seine : sessions dans vos locaux ou en visio. Dirigeants TPE, gérants PME, professions libérales et agents immobiliers bords de Seine.",

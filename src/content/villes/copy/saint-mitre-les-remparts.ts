@@ -42,8 +42,8 @@ export const SAINT_MITRE_LES_REMPARTS_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Mitre-les-Remparts : maintenance prédictive industrielle, traçabilité agricole, automatisation gestion commerciale, agents conversationnels tourisme. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Mitre-les-Remparts : sessions pour artisans, exploitants agricoles et dirigeants TPE/PME du bassin Fos-Berre souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Saint-Mitre-les-Remparts : sessions pour artisans, exploitants agricoles et dirigeants TPE/PME du bassin Fos-Berre souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Mitre-les-Remparts : sessions pour artisans, exploitants agricoles et dirigeants PME/TPE du bassin Fos-Berre souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Saint-Mitre-les-Remparts : sessions pour artisans, exploitants agricoles et dirigeants PME/TPE du bassin Fos-Berre souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

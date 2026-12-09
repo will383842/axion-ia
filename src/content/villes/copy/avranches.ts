@@ -22,7 +22,7 @@ export const AVRANCHES_COPY: VilleCopy = {
   distancesEn:
     "Gare d'Avranches (TER vers Caen via Granville). Granville à 25 min. Saint-Lô à 50 min. Rennes à 55 min (A84). Caen à 1 h 20. Mont-Saint-Michel à 25 min. Aéroport Rennes à 1 h 10.",
   topSectorsNaf: [
-    "TPE/PME agroalimentaire bocage (élevage, cidre, laitier)",
+    "PME/TPE agroalimentaire bocage (élevage, cidre, laitier)",
     "Tourisme Mont-Saint-Michel et patrimoine",
     "Commerce de centre-ville et artisanat",
     "Services publics sous-préfecture et santé",
@@ -42,8 +42,8 @@ export const AVRANCHES_COPY: VilleCopy = {
       en: "Implémentation IA à Avranches : automatisation traçabilité agroalimentaire, agents IA accueil tourisme, gestion réservations Mont-Saint-Michel, prédiction flux visiteurs, CRM commerce centre-ville.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Avranches : sessions dans votre entreprise, exploitation, hôtel ou en visio. Dirigeants TPE/PME, gérants agroalimentaire, prestataires tourisme, commerçants et indépendants du bocage avranchin.",
-      en: "Coaching 1-to-1 à Avranches : sessions dans votre entreprise, exploitation, hôtel ou en visio. Dirigeants TPE/PME, gérants agroalimentaire, prestataires tourisme, commerçants et indépendants du bocage avranchin.",
+      fr: "Coaching 1-to-1 à Avranches : sessions dans votre entreprise, exploitation, hôtel ou en visio. Dirigeants PME/TPE, gérants agroalimentaire, prestataires tourisme, commerçants et indépendants du bocage avranchin.",
+      en: "Coaching 1-to-1 à Avranches : sessions dans votre entreprise, exploitation, hôtel ou en visio. Dirigeants PME/TPE, gérants agroalimentaire, prestataires tourisme, commerçants et indépendants du bocage avranchin.",
     },
   },
   faqGeolocalisee: [
@@ -52,8 +52,8 @@ export const AVRANCHES_COPY: VilleCopy = {
       a: "Oui, Axion-IA intervient à Avranches et dans tout le bocage avranchin (Granville, Villedieu-les-Poêles, Pontorson, Mont-Saint-Michel). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME agroalimentaires du bocage ?",
-      a: "Oui, nous accompagnons les TPE et PME agroalimentaires du bocage avranchin : automatisation traçabilité élevage, prédiction rendements laitiers, optimisation logistique cidre, contrôle qualité. Audit sur place {{price:audit-flash|flat}}.",
+      q: "Accompagnez-vous les PME et TPE agroalimentaires du bocage ?",
+      a: "Oui, nous accompagnons les PME et TPE agroalimentaires du bocage avranchin : automatisation traçabilité élevage, prédiction rendements laitiers, optimisation logistique cidre, contrôle qualité. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
       q: "Quels services pour les prestataires tourisme Mont-Saint-Michel ?",

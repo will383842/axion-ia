@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const GUYANCOURT_COPY: VilleCopy = {
   pitchFr:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Guyancourt, pôle majeur de Saint-Quentin-en-Yvelines. Sur ce territoire d'ingénierie et de R&D structuré par le Technocentre Renault, le siège de Bouygues et la présence de Thales, nous aidons bureaux d'études, prestataires techniques, sous-traitants et sociétés de services à transformer une envie d'IA en automatisations concrètes : devis, reporting, documentation, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
+    "Architectes IA seniors, Axion-IA accompagne les PME et TPE de Guyancourt, pôle majeur de Saint-Quentin-en-Yvelines. Sur ce territoire d'ingénierie et de R&D structuré par le Technocentre Renault, le siège de Bouygues et la présence de Thales, nous aidons bureaux d'études, prestataires techniques, sous-traitants et sociétés de services à transformer une envie d'IA en automatisations concrètes : devis, reporting, documentation, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
   pitchEn:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Guyancourt, pôle majeur de Saint-Quentin-en-Yvelines. Sur ce territoire d'ingénierie et de R&D structuré par le Technocentre Renault, le siège de Bouygues et la présence de Thales, nous aidons bureaux d'études, prestataires techniques, sous-traitants et sociétés de services à transformer une envie d'IA en automatisations concrètes : devis, reporting, documentation, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
+    "Architectes IA seniors, Axion-IA accompagne les PME et TPE de Guyancourt, pôle majeur de Saint-Quentin-en-Yvelines. Sur ce territoire d'ingénierie et de R&D structuré par le Technocentre Renault, le siège de Bouygues et la présence de Thales, nous aidons bureaux d'études, prestataires techniques, sous-traitants et sociétés de services à transformer une envie d'IA en automatisations concrètes : devis, reporting, documentation, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Guyancourt, dans les Yvelines, au cœur de Saint-Quentin-en-Yvelines. Autour du Technocentre Renault, premier centre de R&D automobile d'Europe, du siège de Bouygues et de Thales, gravite un dense écosystème d'ingénierie : bureaux d'études, prestataires techniques, sous-traitants. Nous y diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : devis, reporting, documentation technique, relances. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Guyancourt, dans les Yvelines, au cœur de Saint-Quentin-en-Yvelines. Autour du Technocentre Renault, premier centre de R&D automobile d'Europe, du siège de Bouygues et de Thales, gravite un dense écosystème d'ingénierie : bureaux d'études, prestataires techniques, sous-traitants. Nous y diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : devis, reporting, documentation technique, relances. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
   seoHook: "ingénierie & R&D auto",
   ecosystemFr:
-    "Guyancourt est l'un des moteurs de Saint-Quentin-en-Yvelines, dominé par le Technocentre Renault — premier centre de recherche et développement automobile d'Europe — auquel s'ajoutent le siège de Bouygues, la présence de Thales et l'Université de Versailles Saint-Quentin-en-Yvelines. Cette concentration d'ingénierie et de R&D attire une nuée de bureaux d'études, de prestataires techniques et de sous-traitants. Ces TPE et PME affrontent des tâches répétitives — devis, reporting, documentation, veille — qui se prêtent particulièrement bien à des automatisations ciblées et rentables qu'Axion-IA priorise, l'ETI restant marginale.",
+    "Guyancourt est l'un des moteurs de Saint-Quentin-en-Yvelines, dominé par le Technocentre Renault — premier centre de recherche et développement automobile d'Europe — auquel s'ajoutent le siège de Bouygues, la présence de Thales et l'Université de Versailles Saint-Quentin-en-Yvelines. Cette concentration d'ingénierie et de R&D attire une nuée de bureaux d'études, de prestataires techniques et de sous-traitants. Ces PME et TPE affrontent des tâches répétitives — devis, reporting, documentation, veille — qui se prêtent particulièrement bien à des automatisations ciblées et rentables qu'Axion-IA priorise, l'ETI restant marginale.",
   ecosystemEn:
-    "Guyancourt est l'un des moteurs de Saint-Quentin-en-Yvelines, dominé par le Technocentre Renault — premier centre de recherche et développement automobile d'Europe — auquel s'ajoutent le siège de Bouygues, la présence de Thales et l'Université de Versailles Saint-Quentin-en-Yvelines. Cette concentration d'ingénierie et de R&D attire une nuée de bureaux d'études, de prestataires techniques et de sous-traitants. Ces TPE et PME affrontent des tâches répétitives — devis, reporting, documentation, veille — qui se prêtent particulièrement bien à des automatisations ciblées et rentables qu'Axion-IA priorise, l'ETI restant marginale.",
+    "Guyancourt est l'un des moteurs de Saint-Quentin-en-Yvelines, dominé par le Technocentre Renault — premier centre de recherche et développement automobile d'Europe — auquel s'ajoutent le siège de Bouygues, la présence de Thales et l'Université de Versailles Saint-Quentin-en-Yvelines. Cette concentration d'ingénierie et de R&D attire une nuée de bureaux d'études, de prestataires techniques et de sous-traitants. Ces PME et TPE affrontent des tâches répétitives — devis, reporting, documentation, veille — qui se prêtent particulièrement bien à des automatisations ciblées et rentables qu'Axion-IA priorise, l'ETI restant marginale.",
   distancesFr:
     "Guyancourt est reliée à Paris-Montparnasse en une trentaine de minutes via les gares de Saint-Quentin-en-Yvelines et de Versailles, et bénéficie des accès rapides de l'A12 et de la N12. La gare de Massy TGV est à une vingtaine de kilomètres et l'aéroport de Paris-Orly à une trentaine. Cette desserte permet à Axion-IA d'intervenir sur site à Guyancourt sans contrainte logistique.",
   distancesEn:
@@ -34,16 +34,16 @@ export const GUYANCOURT_COPY: VilleCopy = {
       en: "Audit IA à Guyancourt : une journée pour cartographier les tâches répétitives d'un bureau d'études ou d'un prestataire technique gravitant autour du Technocentre — devis, reporting, documentation — et prioriser ce qui mérite d'être automatisé.",
     },
     interventions: {
-      fr: "Interventions à Guyancourt : nous traitons un irritant précis d'une TPE ou PME d'ingénierie — chiffrage de devis, production de documentation, relances — avec une automatisation sobre, livrée vite et tenable.",
-      en: "Interventions à Guyancourt : nous traitons un irritant précis d'une TPE ou PME d'ingénierie — chiffrage de devis, production de documentation, relances — avec une automatisation sobre, livrée vite et tenable.",
+      fr: "Interventions à Guyancourt : nous traitons un irritant précis d'une PME ou TPE d'ingénierie — chiffrage de devis, production de documentation, relances — avec une automatisation sobre, livrée vite et tenable.",
+      en: "Interventions à Guyancourt : nous traitons un irritant précis d'une PME ou TPE d'ingénierie — chiffrage de devis, production de documentation, relances — avec une automatisation sobre, livrée vite et tenable.",
     },
     implementation: {
       fr: "Implémentation à Guyancourt : nous connectons l'IA aux outils déjà utilisés par les bureaux d'études et prestataires techniques — gestion de projet, PLM, CRM — pour un déploiement intégré, documenté et sans dépendance imposée.",
       en: "Implémentation à Guyancourt : nous connectons l'IA aux outils déjà utilisés par les bureaux d'études et prestataires techniques — gestion de projet, PLM, CRM — pour un déploiement intégré, documenté et sans dépendance imposée.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Guyancourt : un dirigeant de TPE ou PME, un expert IA senior, pour clarifier les usages réellement utiles de l'IA dans l'ingénierie et la R&D et décider des priorités sans jargon.",
-      en: "Accompagnement un-à-un à Guyancourt : un dirigeant de TPE ou PME, un expert IA senior, pour clarifier les usages réellement utiles de l'IA dans l'ingénierie et la R&D et décider des priorités sans jargon.",
+      fr: "Accompagnement un-à-un à Guyancourt : un dirigeant de PME ou TPE, un expert IA senior, pour clarifier les usages réellement utiles de l'IA dans l'ingénierie et la R&D et décider des priorités sans jargon.",
+      en: "Accompagnement un-à-un à Guyancourt : un dirigeant de PME ou TPE, un expert IA senior, pour clarifier les usages réellement utiles de l'IA dans l'ingénierie et la R&D et décider des priorités sans jargon.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Guyancourt : pour les bureaux d'études, prestataires techniques et sociétés de services, nous bâtissons des sites dopés à l'IA — qualification de contacts, documentation assistée, contenus techniques — pensés pour convertir une clientèle exigeante.",
@@ -128,7 +128,7 @@ export const GUYANCOURT_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis ?",
-            a: "Nous revenons vers vous avec un devis à partir de 24 à 48 h selon la complexité du projet. Un site vitrine augmenté pour une TPE de Guyancourt est cadré vite ; une plateforme SaaS IA-native pour une ETI d'ingénierie demande un cadrage plus approfondi, d'où la fourchette.",
+            a: "Nous revenons vers vous avec un devis selon la complexité du projet. Un site vitrine augmenté pour une TPE de Guyancourt est cadré vite ; une plateforme SaaS IA-native pour une ETI d'ingénierie demande un cadrage plus approfondi, d'où la fourchette.",
           },
           {
             q: "Où sont hébergées les données et le site ?",
@@ -136,7 +136,7 @@ export const GUYANCOURT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code sur mesure, propriété et accès intégralement remis : pas de verrou éditeur ni de dépendance Axion-IA. Hébergement dans l'Union européenne, conforme RGPD, avec minimisation et traçabilité des traitements — essentiel pour les acteurs liés à la R&D automobile du Technocentre ou aux chantiers Bouygues Construction. Sites pensés mobile-first, UX/UI et e-commerce multi-CMS, optimisés Web Vitals et SEO local Guyancourt / Saint-Quentin-en-Yvelines. Devis à partir de 24 à 48 h selon la complexité, et formation de votre équipe à la livraison pour une autonomie complète.",
+          "Code sur mesure, propriété et accès intégralement remis : pas de verrou éditeur ni de dépendance Axion-IA. Hébergement dans l'Union européenne, conforme RGPD, avec minimisation et traçabilité des traitements — essentiel pour les acteurs liés à la R&D automobile du Technocentre ou aux chantiers Bouygues Construction. Sites pensés mobile-first, UX/UI et e-commerce multi-CMS, optimisés Web Vitals et SEO local Guyancourt / Saint-Quentin-en-Yvelines. Devis selon la complexité, et formation de votre équipe à la livraison pour une autonomie complète.",
       },
       en: {
         hero: "In Guyancourt, the local economy is driven by the Renault Technocentre — 173.54 hectares, over 9,000 engineers, Europe's leading automotive R&D centre — and by the global headquarters of Bouygues Construction, the Challenger building (68,000 m², 3,200 staff, avenue Eugène Freyssinet). Around them orbits a dense fabric of engineering design offices, subcontractors and technical service providers, fed by UVSQ graduates. Axion-IA builds them AI-augmented websites and SaaS platforms: technical documentation portals, B2B lead qualification, configurators and client areas — custom code, EU GDPR-compliant hosting, no vendor lock-in.",
@@ -214,7 +214,7 @@ export const GUYANCOURT_COPY: VilleCopy = {
           },
           {
             q: "How long for a quote?",
-            a: "We come back with a quote from 24 to 48 hours depending on project complexity. An augmented showcase site for a Guyancourt micro-business is scoped quickly; an AI-native SaaS platform for an engineering mid-cap requires deeper scoping, hence the range.",
+            a: "We come back with a quote based on project complexity. An augmented showcase site for a Guyancourt micro-business is scoped quickly; an AI-native SaaS platform for an engineering mid-cap requires deeper scoping, hence the range.",
           },
           {
             q: "Where are the data and the site hosted?",
@@ -222,7 +222,7 @@ export const GUYANCOURT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Custom code, ownership and access fully handed over: no vendor lock-in, no Axion-IA dependency. Hosting in the European Union, GDPR-compliant, with data minimisation and processing traceability — essential for players tied to the Technocentre's automotive R&D or Bouygues Construction projects. Sites built mobile-first, with UX/UI and multi-CMS e-commerce, optimised for Web Vitals and Guyancourt / Saint-Quentin-en-Yvelines local SEO. Quote from 24 to 48 hours depending on complexity, and team training at delivery for full autonomy.",
+          "Custom code, ownership and access fully handed over: no vendor lock-in, no Axion-IA dependency. Hosting in the European Union, GDPR-compliant, with data minimisation and processing traceability — essential for players tied to the Technocentre's automotive R&D or Bouygues Construction projects. Sites built mobile-first, with UX/UI and multi-CMS e-commerce, optimised for Web Vitals and Guyancourt / Saint-Quentin-en-Yvelines local SEO. Quote based on complexity, and team training at delivery for full autonomy.",
       },
     },
   },

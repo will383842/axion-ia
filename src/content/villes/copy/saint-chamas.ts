@@ -42,8 +42,8 @@ export const SAINT_CHAMAS_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Chamas : automatisation gestion stocks, agents conversationnels clients, classification produits, optimisation logistique agricole. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Chamas : sessions confidentielles pour dirigeants TPE/PME, artisans, commerçants et exploitants agricoles souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Saint-Chamas : sessions confidentielles pour dirigeants TPE/PME, artisans, commerçants et exploitants agricoles souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Saint-Chamas : sessions confidentielles pour dirigeants PME/TPE, artisans, commerçants et exploitants agricoles souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Saint-Chamas : sessions confidentielles pour dirigeants PME/TPE, artisans, commerçants et exploitants agricoles souhaitant maîtriser l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [

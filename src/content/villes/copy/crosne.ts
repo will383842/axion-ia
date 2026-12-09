@@ -42,8 +42,8 @@ export const CROSNE_COPY: VilleCopy = {
       en: "Implémentation IA à Crosne : agents conversationnels client, automatisation devis BTP, classification documents, gestion RDV professions libérales, CRM augmentés pour PME est-essonniennes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Crosne : sessions dans votre commerce, cabinet, atelier ou en visio. Artisans, commerçants, professions libérales, gérants TPE/PME crosnois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Crosne : sessions dans votre commerce, cabinet, atelier ou en visio. Artisans, commerçants, professions libérales, gérants TPE/PME crosnois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Crosne : sessions dans votre commerce, cabinet, atelier ou en visio. Artisans, commerçants, professions libérales, gérants PME/TPE crosnois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Crosne : sessions dans votre commerce, cabinet, atelier ou en visio. Artisans, commerçants, professions libérales, gérants PME/TPE crosnois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const ROQUEFORT_LES_PINS_COPY: VilleCopy = {
   pitchFr:
-    "Roquefort-les-Pins (06), commune résidentielle de l'arrière-pays azuréen entre Valbonne et Vence, offre un cadre provençal boisé prisé des familles. Tissu TPE/PME artisanat BTP, commerces de proximité, professions libérales, services aux particuliers et télétravail. Axion-IA y travaille avec les organisations du territoire.",
+    "Roquefort-les-Pins (06), commune résidentielle de l'arrière-pays azuréen entre Valbonne et Vence, offre un cadre provençal boisé prisé des familles. Tissu PME/TPE artisanat BTP, commerces de proximité, professions libérales, services aux particuliers et télétravail. Axion-IA y travaille avec les organisations du territoire.",
   pitchEn:
-    "Roquefort-les-Pins (06), commune résidentielle de l'arrière-pays azuréen entre Valbonne et Vence, offre un cadre provençal boisé prisé des familles. Tissu TPE/PME artisanat BTP, commerces de proximité, professions libérales, services aux particuliers et télétravail. Axion-IA y travaille avec les organisations du territoire.",
+    "Roquefort-les-Pins (06), commune résidentielle de l'arrière-pays azuréen entre Valbonne et Vence, offre un cadre provençal boisé prisé des familles. Tissu PME/TPE artisanat BTP, commerces de proximité, professions libérales, services aux particuliers et télétravail. Axion-IA y travaille avec les organisations du territoire.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roquefort-les-Pins (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, indépendants en télétravail, PME services et entreprises de l'arrière-pays azuréen.",
   directAnswerEn:
@@ -38,12 +38,12 @@ export const ROQUEFORT_LES_PINS_COPY: VilleCopy = {
       en: "Interventions IA sur site à Roquefort-les-Pins : formats adaptés à l'atelier artisan, cabinet libéral ou bureau à domicile. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
     },
     implementation: {
-      fr: "Implémentation IA à Roquefort-les-Pins : automatisation devis BTP, agents conversationnels client, CRM augmenté, outils productivité télétravail, classification documents. Adapté aux TPE/PME et indépendants.",
-      en: "Implémentation IA à Roquefort-les-Pins : automatisation devis BTP, agents conversationnels client, CRM augmenté, outils productivité télétravail, classification documents. Adapté aux TPE/PME et indépendants.",
+      fr: "Implémentation IA à Roquefort-les-Pins : automatisation devis BTP, agents conversationnels client, CRM augmenté, outils productivité télétravail, classification documents. Adapté aux PME/TPE et indépendants.",
+      en: "Implémentation IA à Roquefort-les-Pins : automatisation devis BTP, agents conversationnels client, CRM augmenté, outils productivité télétravail, classification documents. Adapté aux PME/TPE et indépendants.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Roquefort-les-Pins : sessions dans votre atelier, cabinet, domicile ou en visio. Artisans BTP, professions libérales, indépendants et gérants TPE/PME souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Roquefort-les-Pins : sessions dans votre atelier, cabinet, domicile ou en visio. Artisans BTP, professions libérales, indépendants et gérants TPE/PME souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Roquefort-les-Pins : sessions dans votre atelier, cabinet, domicile ou en visio. Artisans BTP, professions libérales, indépendants et gérants PME/TPE souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Roquefort-les-Pins : sessions dans votre atelier, cabinet, domicile ou en visio. Artisans BTP, professions libérales, indépendants et gérants PME/TPE souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

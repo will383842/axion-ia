@@ -42,8 +42,8 @@ export const CUGES_LES_PINS_COPY: VilleCopy = {
       en: "Implémentation IA à Cuges-les-Pins : gestion parcellaire viticole, agents conversationnels tourisme, automatisation réservations, gestion stocks commerce. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Cuges-les-Pins : sessions pour exploitants agricoles, artisans, gérants TPE/PME tourisme et commerçants souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Cuges-les-Pins : sessions pour exploitants agricoles, artisans, gérants TPE/PME tourisme et commerçants souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Cuges-les-Pins : sessions pour exploitants agricoles, artisans, gérants PME/TPE tourisme et commerçants souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Cuges-les-Pins : sessions pour exploitants agricoles, artisans, gérants PME/TPE tourisme et commerçants souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

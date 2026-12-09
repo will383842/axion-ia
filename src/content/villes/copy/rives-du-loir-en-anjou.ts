@@ -42,8 +42,8 @@ export const RIVES_DU_LOIR_EN_ANJOU_COPY: VilleCopy = {
       en: "Implémentation IA à Rives-du-Loir-en-Anjou : traçabilité parcellaire, optimisation irrigation maraîchère, gestion cave viticole, automatisation devis artisans et agents conversationnels.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Rives-du-Loir-en-Anjou : sessions dans votre exploitation, cave, commerce ou en visio. Dirigeants TPE/PME agricoles, viticulteurs, artisans, gérants.",
-      en: "Coaching 1-to-1 à Rives-du-Loir-en-Anjou : sessions dans votre exploitation, cave, commerce ou en visio. Dirigeants TPE/PME agricoles, viticulteurs, artisans, gérants.",
+      fr: "Coaching 1-to-1 à Rives-du-Loir-en-Anjou : sessions dans votre exploitation, cave, commerce ou en visio. Dirigeants PME/TPE agricoles, viticulteurs, artisans, gérants.",
+      en: "Coaching 1-to-1 à Rives-du-Loir-en-Anjou : sessions dans votre exploitation, cave, commerce ou en visio. Dirigeants PME/TPE agricoles, viticulteurs, artisans, gérants.",
     },
   },
   faqGeolocalisee: [

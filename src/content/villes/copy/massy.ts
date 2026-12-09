@@ -14,9 +14,9 @@ export const MASSY_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Massy (91, Essonne). Nous accompagnons en priorité les TPE puis les PME du hub tertiaire d'Atlantis et du pôle gare Massy TGV : ESN, cabinets de conseil, agences, commerces et services aux entreprises. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   seoHook: "tertiaire & hub gare Massy TGV",
   ecosystemFr:
-    "Massy doit son dynamisme à sa position de hub : la gare Massy TGV relie province et province sans passer par Paris, croisant les RER B et C. Le quartier Atlantis et le pôle Vilgénis concentrent sièges, ESN, cabinets de conseil et activités de services aux entreprises, à proximité du plateau de Saclay. Ce tissu dense de TPE et PME tertiaires, riche en tâches administratives répétitives, se prête particulièrement bien à l'automatisation et aux agents IA métier.",
+    "Massy doit son dynamisme à sa position de hub : la gare Massy TGV relie province et province sans passer par Paris, croisant les RER B et C. Le quartier Atlantis et le pôle Vilgénis concentrent sièges, ESN, cabinets de conseil et activités de services aux entreprises, à proximité du plateau de Saclay. Ce tissu dense de PME et TPE tertiaires, riche en tâches administratives répétitives, se prête particulièrement bien à l'automatisation et aux agents IA métier.",
   ecosystemEn:
-    "Massy doit son dynamisme à sa position de hub : la gare Massy TGV relie province et province sans passer par Paris, croisant les RER B et C. Le quartier Atlantis et le pôle Vilgénis concentrent sièges, ESN, cabinets de conseil et activités de services aux entreprises, à proximité du plateau de Saclay. Ce tissu dense de TPE et PME tertiaires, riche en tâches administratives répétitives, se prête particulièrement bien à l'automatisation et aux agents IA métier.",
+    "Massy doit son dynamisme à sa position de hub : la gare Massy TGV relie province et province sans passer par Paris, croisant les RER B et C. Le quartier Atlantis et le pôle Vilgénis concentrent sièges, ESN, cabinets de conseil et activités de services aux entreprises, à proximité du plateau de Saclay. Ce tissu dense de PME et TPE tertiaires, riche en tâches administratives répétitives, se prête particulièrement bien à l'automatisation et aux agents IA métier.",
   distancesFr:
     "La gare Massy TGV met Lyon, Bordeaux ou Lille à portée directe sans passer par Paris, tandis que les RER B et C desservent la capitale en une trentaine de minutes. L'aéroport Paris-Orly est à 10 km, le plateau de Saclay et l'École polytechnique à quelques minutes. Les A6 et A10 placent Massy au croisement des grands axes du sud francilien, facilitant les interventions sur tout l'ouest de l'Essonne.",
   distancesEn:
@@ -34,16 +34,16 @@ export const MASSY_COPY: VilleCopy = {
       en: "Audit IA à Massy : diagnostic des processus pour ESN, cabinets de conseil et PME tertiaires du pôle Atlantis. Nous identifions les automatisations à fort ROI et les priorisons.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Massy : automatisation des devis, propositions commerciales et relances pour les TPE et PME de services, avec montée en autonomie des équipes.",
-      en: "Interventions IA sur site à Massy : automatisation des devis, propositions commerciales et relances pour les TPE et PME de services, avec montée en autonomie des équipes.",
+      fr: "Interventions IA sur site à Massy : automatisation des devis, propositions commerciales et relances pour les PME et TPE de services, avec montée en autonomie des équipes.",
+      en: "Interventions IA sur site à Massy : automatisation des devis, propositions commerciales et relances pour les PME et TPE de services, avec montée en autonomie des équipes.",
     },
     implementation: {
       fr: "Implémentation IA à Massy : agents conversationnels B2B, classification de documents et automatisation des flux entre CRM et outils métier des entreprises tertiaires.",
       en: "Implémentation IA à Massy : agents conversationnels B2B, classification de documents et automatisation des flux entre CRM et outils métier des entreprises tertiaires.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Massy : sessions dans vos bureaux d'Atlantis ou en visio pour les dirigeants de TPE et PME tertiaires souhaitant piloter l'IA en autonomie.",
-      en: "Coaching 1-to-1 à Massy : sessions dans vos bureaux d'Atlantis ou en visio pour les dirigeants de TPE et PME tertiaires souhaitant piloter l'IA en autonomie.",
+      fr: "Coaching 1-to-1 à Massy : sessions dans vos bureaux d'Atlantis ou en visio pour les dirigeants de PME et TPE tertiaires souhaitant piloter l'IA en autonomie.",
+      en: "Coaching 1-to-1 à Massy : sessions dans vos bureaux d'Atlantis ou en visio pour les dirigeants de PME et TPE tertiaires souhaitant piloter l'IA en autonomie.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Massy : plateformes sur mesure avec IA intégrée pour ESN, cabinets et agences souhaitant qualifier leurs leads B2B du sud francilien.",
@@ -124,7 +124,7 @@ export const MASSY_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevons-nous un devis pour un site ou un SaaS à Massy ?",
-            a: "Le devis est remis à partir de 24 à 48 heures selon la complexité du projet, après un premier échange de cadrage. Pour un SaaS métier multi-modules ou une intégration CRM/ERP lourde, nous prenons le temps de chiffrer précisément le périmètre avant de vous transmettre la proposition.",
+            a: "Le devis est remis selon la complexité du projet, après un premier échange de cadrage. Pour un SaaS métier multi-modules ou une intégration CRM/ERP lourde, nous prenons le temps de chiffrer précisément le périmètre avant de vous transmettre la proposition.",
           },
           {
             q: "Où sont hébergées les données de la plateforme ?",
@@ -136,7 +136,7 @@ export const MASSY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel : livrable mis en ligne dans les délais convenus à la signature, devis remis à partir de 24 à 48 heures selon la complexité. Conformité RGPD et hébergement en Union européenne par défaut, DPO sur demande. Aucun verrou éditeur : le code, les modèles et les contenus de votre site ou SaaS restent intégralement chez vous, repris en interne ou transférables à tout intégrateur francilien. UX/UI, mobile, e-commerce multi-CMS et briques IA sont livrés et documentés ; vos référents internes sont formés et autonomes après la mise en ligne.",
+          "Engagement contractuel : livrable mis en ligne dans les délais convenus à la signature, devis remis selon la complexité. Conformité RGPD et hébergement en Union européenne par défaut, DPO sur demande. Aucun verrou éditeur : le code, les modèles et les contenus de votre site ou SaaS restent intégralement chez vous. UX/UI, mobile, e-commerce multi-CMS et briques IA sont livrés et documentés ; vos référents internes sont formés et autonomes après la mise en ligne.",
       },
       en: {
         hero: "In Massy, the leading economic city of the Essonne (around 2,500 companies, 32,000 jobs), Axion-IA designs AI-augmented websites and SaaS platforms for the tertiary fabric of the Massy-Atlantis district and the Massy TGV station hub. This area concentrates major headquarters — Carrefour (French and global HQ), Crédit Agricole Consumer Finance / Sofinco, Orange Labs, Ericsson, CGG — and a dense ecosystem of IT services firms, consultancies and business-service providers around Atlantis (90 hectares, around 12,000 employees). For these organisations we deliver AI-native platforms: B2B portals, client areas, configurators and line-of-business SaaS with RAG chatbots, semantic search and conversational agents — custom code, polished UX/UI and mobile, multi-CMS e-commerce, EU GDPR-compliant hosting, no vendor lock-in.",
@@ -210,7 +210,7 @@ export const MASSY_COPY: VilleCopy = {
           },
           {
             q: "How soon do we get a quote for a site or SaaS in Massy?",
-            a: "The quote is provided from 24 to 48 hours depending on the complexity of the project, after an initial framing exchange. For a multi-module line-of-business SaaS or a heavy CRM/ERP integration, we take the time to scope the perimeter precisely before sending the proposal.",
+            a: "The quote is provided based on the complexity of the project, after an initial framing exchange. For a multi-module line-of-business SaaS or a heavy CRM/ERP integration, we take the time to scope the perimeter precisely before sending the proposal.",
           },
           {
             q: "Where is the platform's data hosted?",
@@ -222,7 +222,7 @@ export const MASSY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Contractual commitment: deliverable put live within the timeline agreed at signature, quote provided from 24 to 48 hours depending on complexity. GDPR compliance and EU hosting by default, DPO on request. No vendor lock-in: the code, models and content of your site or SaaS stay entirely with you, taken over in-house or transferable to any Paris-region integrator. UX/UI, mobile, multi-CMS e-commerce and AI building blocks are delivered and documented; your internal owners are trained and autonomous after go-live.",
+          "Contractual commitment: deliverable put live within the timeline agreed at signature, quote provided based on complexity. GDPR compliance and EU hosting by default, DPO on request. No vendor lock-in: the code, models and content of your site or SaaS stay entirely with you, taken over in-house or transferable to any Paris-region integrator. UX/UI, mobile, multi-CMS e-commerce and AI building blocks are delivered and documented; your internal owners are trained and autonomous after go-live.",
       },
     },
   },
@@ -237,7 +237,7 @@ export const MASSY_COPY: VilleCopy = {
       a: "Oui. Le tertiaire d'Atlantis est notre cœur de cible : ESN, cabinets de conseil, agences. Nous automatisons devis, propositions commerciales et relances, et déployons des agents conversationnels connectés à vos outils.",
     },
     {
-      q: "Travaillez-vous avec les TPE et PME de Massy en priorité ?",
+      q: "Travaillez-vous avec les PME et TPE de Massy en priorité ?",
       a: "Oui. Les TPE puis les PME sont notre public prioritaire à Massy. Nous adaptons les formats aux structures de services agiles. Les ETI restent un public marginal de notre activité.",
     },
     {

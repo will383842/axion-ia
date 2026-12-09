@@ -9,9 +9,9 @@ export const RUNGIS_COPY: VilleCopy = {
   pitchEn:
     "Rungis (94), mondialement connue pour son Marché international (MIN), est le premier pôle de logistique alimentaire d'Europe. Grossistes et négoce alimentaire, logistique frigorifique, TPE artisanat alimentaire, PME transport et distribution, restauration professionnelle. Axion-IA y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rungis (94). Nous accompagnons TPE et PME : grossistes et négociants alimentaires du MIN, entreprises de logistique frigorifique, artisans alimentaires, PME transport et distribution, restaurateurs professionnels. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rungis (94). Nous accompagnons PME et TPE : grossistes et négociants alimentaires du MIN, entreprises de logistique frigorifique, artisans alimentaires, PME transport et distribution, restaurateurs professionnels. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rungis (94). Nous accompagnons TPE et PME : grossistes et négociants alimentaires du MIN, entreprises de logistique frigorifique, artisans alimentaires, PME transport et distribution, restaurateurs professionnels. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rungis (94). Nous accompagnons PME et TPE : grossistes et négociants alimentaires du MIN, entreprises de logistique frigorifique, artisans alimentaires, PME transport et distribution, restaurateurs professionnels. Audit sur place sur mesure.",
   seoHook: "grossistes négoce & logistique frigorifique",
   ecosystemFr:
     "Rungis est le siège du Marché international de Rungis (MIN), premier marché de produits frais au monde. Tissu grossistes alimentaires, logistique frigorifique, TPE artisanat alimentaire, PME transport et distribution, restauration professionnelle.",
@@ -42,8 +42,8 @@ export const RUNGIS_COPY: VilleCopy = {
       en: "Implémentation IA à Rungis : automatisation traçabilité produits frais, gestion stocks frigorifiques, optimisation tournées livraison, prédiction demande saisonnière, facturation grossistes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Rungis : sessions dans votre pavillon MIN, entrepôt, bureau ou en visio. Dirigeants TPE/PME rungissois, grossistes, logisticiens, restaurateurs professionnels.",
-      en: "Coaching 1-to-1 à Rungis : sessions dans votre pavillon MIN, entrepôt, bureau ou en visio. Dirigeants TPE/PME rungissois, grossistes, logisticiens, restaurateurs professionnels.",
+      fr: "Coaching 1-to-1 à Rungis : sessions dans votre pavillon MIN, entrepôt, bureau ou en visio. Dirigeants PME/TPE rungissois, grossistes, logisticiens, restaurateurs professionnels.",
+      en: "Coaching 1-to-1 à Rungis : sessions dans votre pavillon MIN, entrepôt, bureau ou en visio. Dirigeants PME/TPE rungissois, grossistes, logisticiens, restaurateurs professionnels.",
     },
   },
   faqGeolocalisee: [

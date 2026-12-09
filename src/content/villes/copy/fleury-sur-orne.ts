@@ -38,8 +38,8 @@ export const FLEURY_SUR_ORNE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Fleury-sur-Orne : formats adaptés au bureau tertiaire, atelier BTP, commerce ou cabinet. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Fleury-sur-Orne : automatisation processus tertiaires, agents conversationnels service client, classification documents, gestion leads. Adapté TPE/PME agglo Caen sud.",
-      en: "Implémentation IA à Fleury-sur-Orne : automatisation processus tertiaires, agents conversationnels service client, classification documents, gestion leads. Adapté TPE/PME agglo Caen sud.",
+      fr: "Implémentation IA à Fleury-sur-Orne : automatisation processus tertiaires, agents conversationnels service client, classification documents, gestion leads. Adapté PME/TPE agglo Caen sud.",
+      en: "Implémentation IA à Fleury-sur-Orne : automatisation processus tertiaires, agents conversationnels service client, classification documents, gestion leads. Adapté PME/TPE agglo Caen sud.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Fleury-sur-Orne : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants PME services, artisans BTP, professions libérales, gérants TPE agglo Caen.",

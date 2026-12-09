@@ -14,9 +14,9 @@ export const MARNAZ_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marnaz (74). Nous accompagnons tous types d'activités : TPE artisans usineurs du décolletage, PME industrielles de précision, sous-traitants aéronautique et automobile, commerçants, indépendants et professions libérales de la vallée de l'Arve.",
   seoHook: "vallée arve",
   ecosystemFr:
-    "Marnaz est au cœur du pôle mondial du décolletage dans la vallée de l'Arve, entre Cluses et Scionzier. Concentration exceptionnelle de TPE et PME spécialisées en usinage de précision, micromécanique et sous-traitance pour l'aéronautique, l'automobile et le médical. Commerces, professions libérales et services complètent le tissu local.",
+    "Marnaz est au cœur du pôle mondial du décolletage dans la vallée de l'Arve, entre Cluses et Scionzier. Concentration exceptionnelle de PME et TPE spécialisées en usinage de précision, micromécanique et sous-traitance pour l'aéronautique, l'automobile et le médical. Commerces, professions libérales et services complètent le tissu local.",
   ecosystemEn:
-    "Marnaz est au cœur du pôle mondial du décolletage dans la vallée de l'Arve, entre Cluses et Scionzier. Concentration exceptionnelle de TPE et PME spécialisées en usinage de précision, micromécanique et sous-traitance pour l'aéronautique, l'automobile et le médical. Commerces, professions libérales et services complètent le tissu local.",
+    "Marnaz est au cœur du pôle mondial du décolletage dans la vallée de l'Arve, entre Cluses et Scionzier. Concentration exceptionnelle de PME et TPE spécialisées en usinage de précision, micromécanique et sous-traitance pour l'aéronautique, l'automobile et le médical. Commerces, professions libérales et services complètent le tissu local.",
   distancesFr:
     "Gare de Cluses à 5 min. Annecy à 50 min A41. Genève à 40 min A40. Aéroport Genève-Cointrin à 45 min. Autoroute A40 Blanche, axe stratégique vallée de l'Arve.",
   distancesEn:
@@ -61,7 +61,7 @@ export const MARNAZ_COPY: VilleCopy = {
     },
     {
       q: "L'IA peut-elle améliorer le contrôle qualité en décolletage ?",
-      a: "Oui, la vision par ordinateur permet un contrôle qualité automatisé des pièces usinées : détection défauts dimensionnels, états de surface, tri automatique. Réduction des rebuts et gain de productivité mesurables pour les TPE et PME du décolletage.",
+      a: "Oui, la vision par ordinateur permet un contrôle qualité automatisé des pièces usinées : détection défauts dimensionnels, états de surface, tri automatique. Réduction des rebuts et gain de productivité mesurables pour les PME et TPE du décolletage.",
     },
     {
       q: "Comment se déroule une intervention IA sur site à Marnaz ?",

@@ -30,8 +30,8 @@ export const ROYAN_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Royan : diagnostic adapté aux hôteliers-restaurateurs, commerçants saisonniers, professionnels du tourisme, conchyliculteurs et TPE/PME de la Côte de Beauté. Audit sur place {{price:audit-flash|flat}}.",
-      en: "Audit IA à Royan : diagnostic adapté aux hôteliers-restaurateurs, commerçants saisonniers, professionnels du tourisme, conchyliculteurs et TPE/PME de la Côte de Beauté. Audit sur place {{price:audit-flash|flat}}.",
+      fr: "Audit IA à Royan : diagnostic adapté aux hôteliers-restaurateurs, commerçants saisonniers, professionnels du tourisme, conchyliculteurs et PME/TPE de la Côte de Beauté. Audit sur place {{price:audit-flash|flat}}.",
+      en: "Audit IA à Royan : diagnostic adapté aux hôteliers-restaurateurs, commerçants saisonniers, professionnels du tourisme, conchyliculteurs et PME/TPE de la Côte de Beauté. Audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions IA sur site à Royan : formats adaptés à l'hôtel, au restaurant, au commerce saisonnier, au parc ostréicole ou au bureau. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
@@ -42,8 +42,8 @@ export const ROYAN_COPY: VilleCopy = {
       en: "Implémentation IA à Royan : automatisation yield management hôtelier, agents conversationnels accueil touristique multilingue, prédiction fréquentation plages, gestion stocks restauration saisonnière.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Royan : sessions dans votre hôtel, restaurant, commerce ou en visio. Dirigeants TPE/PME tourisme, hôteliers, restaurateurs et commerçants de la Côte de Beauté souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Royan : sessions dans votre hôtel, restaurant, commerce ou en visio. Dirigeants TPE/PME tourisme, hôteliers, restaurateurs et commerçants de la Côte de Beauté souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Royan : sessions dans votre hôtel, restaurant, commerce ou en visio. Dirigeants PME/TPE tourisme, hôteliers, restaurateurs et commerçants de la Côte de Beauté souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Royan : sessions dans votre hôtel, restaurant, commerce ou en visio. Dirigeants PME/TPE tourisme, hôteliers, restaurateurs et commerçants de la Côte de Beauté souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const LOURDES_COPY: VilleCopy = {
       en: "Implémentation IA à Lourdes : chatbots multilingues pèlerins (20+ langues), yield management hôtelier saisonnier, automatisation réservations groupes, prédiction affluence sanctuaires. Adapté tourisme religieux + hôtellerie.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lourdes : sessions dans votre hôtel, commerce, restaurant ou en visio. Dirigeants PME hôtelières, commerçants, restaurateurs, artisans, gérants TPE/PME lourdaises.",
-      en: "Coaching 1-to-1 à Lourdes : sessions dans votre hôtel, commerce, restaurant ou en visio. Dirigeants PME hôtelières, commerçants, restaurateurs, artisans, gérants TPE/PME lourdaises.",
+      fr: "Coaching 1-to-1 à Lourdes : sessions dans votre hôtel, commerce, restaurant ou en visio. Dirigeants PME hôtelières, commerçants, restaurateurs, artisans, gérants PME/TPE lourdaises.",
+      en: "Coaching 1-to-1 à Lourdes : sessions dans votre hôtel, commerce, restaurant ou en visio. Dirigeants PME hôtelières, commerçants, restaurateurs, artisans, gérants PME/TPE lourdaises.",
     },
   },
   faqGeolocalisee: [

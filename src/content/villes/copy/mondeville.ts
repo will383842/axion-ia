@@ -38,8 +38,8 @@ export const MONDEVILLE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Mondeville : formats adaptés à l'usine, atelier BTP, bureau tertiaire ou commerce. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Mondeville : automatisation processus industriels, prédiction maintenance, agents conversationnels, classification documents. Adapté reconversion économique TPE/PME.",
-      en: "Implémentation IA à Mondeville : automatisation processus industriels, prédiction maintenance, agents conversationnels, classification documents. Adapté reconversion économique TPE/PME.",
+      fr: "Implémentation IA à Mondeville : automatisation processus industriels, prédiction maintenance, agents conversationnels, classification documents. Adapté reconversion économique PME/TPE.",
+      en: "Implémentation IA à Mondeville : automatisation processus industriels, prédiction maintenance, agents conversationnels, classification documents. Adapté reconversion économique PME/TPE.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Mondeville : sessions dans votre usine, bureau, commerce ou en visio. Dirigeants industriels, PME services, artisans BTP, gérants TPE agglomération caennaise.",

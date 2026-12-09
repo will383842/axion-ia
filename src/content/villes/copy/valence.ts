@@ -14,9 +14,9 @@ export const VALENCE_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valence et dans la Drôme. Nous accompagnons en priorité les TPE puis les PME : transformateurs agroalimentaires et acteurs du terroir et du vignoble drômois, PME d'électronique et d'industrie dans la lignée de Crouzet, logistique de la vallée du Rhône, commerces, artisans et services. Nos missions couvrent l'audit du potentiel IA, l'automatisation des tâches administratives et de production, et l'accompagnement individuel des dirigeants, avec des livrables concrets et une totale transparence tarifaire.",
   seoHook: "vallée du Rhône, agro & électronique",
   ecosystemFr:
-    "Valence tire parti de sa position de carrefour de la vallée du Rhône, axe majeur entre Lyon et la Méditerranée, pour développer une économie diversifiée. L'agroalimentaire et la viticulture s'appuient sur un terroir drômois réputé, tandis qu'une tradition d'électronique et de mécanique de précision, illustrée par des acteurs comme Crouzet, ancre un savoir-faire industriel durable. La logistique, le commerce et un tertiaire en croissance complètent ce tissu de TPE et PME, pour lesquelles l'IA peut optimiser la production, la traçabilité, la gestion administrative et la relation client.",
+    "Valence tire parti de sa position de carrefour de la vallée du Rhône, axe majeur entre Lyon et la Méditerranée, pour développer une économie diversifiée. L'agroalimentaire et la viticulture s'appuient sur un terroir drômois réputé, tandis qu'une tradition d'électronique et de mécanique de précision, illustrée par des acteurs comme Crouzet, ancre un savoir-faire industriel durable. La logistique, le commerce et un tertiaire en croissance complètent ce tissu de PME et TPE, pour lesquelles l'IA peut optimiser la production, la traçabilité, la gestion administrative et la relation client.",
   ecosystemEn:
-    "Valence tire parti de sa position de carrefour de la vallée du Rhône, axe majeur entre Lyon et la Méditerranée, pour développer une économie diversifiée. L'agroalimentaire et la viticulture s'appuient sur un terroir drômois réputé, tandis qu'une tradition d'électronique et de mécanique de précision, illustrée par des acteurs comme Crouzet, ancre un savoir-faire industriel durable. La logistique, le commerce et un tertiaire en croissance complètent ce tissu de TPE et PME, pour lesquelles l'IA peut optimiser la production, la traçabilité, la gestion administrative et la relation client.",
+    "Valence tire parti de sa position de carrefour de la vallée du Rhône, axe majeur entre Lyon et la Méditerranée, pour développer une économie diversifiée. L'agroalimentaire et la viticulture s'appuient sur un terroir drômois réputé, tandis qu'une tradition d'électronique et de mécanique de précision, illustrée par des acteurs comme Crouzet, ancre un savoir-faire industriel durable. La logistique, le commerce et un tertiaire en croissance complètent ce tissu de PME et TPE, pour lesquelles l'IA peut optimiser la production, la traçabilité, la gestion administrative et la relation client.",
   distancesFr:
     "Lyon à 1h en TGV, gare de Valence TGV à 15 min, Marseille à 1h30 et Avignon à 1h. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
@@ -42,8 +42,8 @@ export const VALENCE_COPY: VilleCopy = {
       en: "Implémentation IA à Valence : automatisation de la planification de production, traçabilité agroalimentaire assistée, classification documentaire et agents conversationnels B2B.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Valence : sessions sur site ou en visio pour dirigeants de TPE/PME, producteurs, industriels, commerçants et artisans souhaitant piloter l'IA.",
-      en: "Coaching 1-to-1 à Valence : sessions sur site ou en visio pour dirigeants de TPE/PME, producteurs, industriels, commerçants et artisans souhaitant piloter l'IA.",
+      fr: "Coaching 1-to-1 à Valence : sessions sur site ou en visio pour dirigeants de PME/TPE, producteurs, industriels, commerçants et artisans souhaitant piloter l'IA.",
+      en: "Coaching 1-to-1 à Valence : sessions sur site ou en visio pour dirigeants de PME/TPE, producteurs, industriels, commerçants et artisans souhaitant piloter l'IA.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Valence : plateformes pour producteurs agroalimentaires, PME industrielles et commerces, avec recherche IA, devis automatisés et fiches produits assistées.",
@@ -58,7 +58,7 @@ export const VALENCE_COPY: VilleCopy = {
           "Valence concentre une industrie mécatronique et aéronautique exportatrice (Crouzet, Thales avionique hélicoptères, SKF Aerospace) qui a besoin de catalogues techniques multilingues, de portails de pièces et de configurateurs B2B — typiquement là où une couche IA (recherche sémantique sur références, génération de fiches) fait gagner du temps commercial.",
           "La filière agroalimentaire du bassin (≈27 % des entreprises agro de la Drôme : Agrana Fruit, Andros, Brioches Pasquier, Cafés Pivard, plus de nombreux producteurs en vente directe) demande des sites e-commerce avec fiches produits assistées, traçabilité affichée et tunnels de commande B2B/B2C que nous savons construire sur Shopify, WooCommerce ou headless.",
           "L'écoparc Rovaltain–Valence TGV (≈150 entreprises, pépinière de 1 000 m² à Alixan) et la French Tech Alpes Valence-Romans (Le Moulin Digital, Valence Romans Innov) regroupent des scale-ups et éditeurs pour qui nous développons des plateformes SaaS IA-native, pas de simples sites vitrines.",
-          "Le vivier d'ingénieurs de l'Esisar (informatique, réseaux, cybersécurité, laboratoire LCIS) impose un niveau d'exigence technique et de sécurité élevé : nos livrables sont audités, documentés et repris en interne, sans dépendance Axion-IA.",
+          "Le vivier d'ingénieurs de l'Esisar (informatique, réseaux, cybersécurité, laboratoire LCIS) impose un niveau d'exigence technique et de sécurité élevé : nos livrables sont audités, sans dépendance Axion-IA.",
         ],
         methodology: [
           {
@@ -124,7 +124,7 @@ export const VALENCE_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous développer une plateforme SaaS pour une scale-up de Rovaltain ou de la French Tech Valence-Romans ?",
-            a: "Oui. Pour les entreprises de l'écoparc Rovaltain–Valence TGV et de l'écosystème French Tech Alpes Valence-Romans, nous construisons des plateformes SaaS IA-native — chatbot RAG, agents, recherche sémantique — en code custom, avec une architecture pensée pour la sécurité et la reprise en interne.",
+            a: "Oui. Pour les entreprises de l'écoparc Rovaltain–Valence TGV et de l'écosystème French Tech Alpes Valence-Romans, nous construisons des plateformes SaaS IA-native — chatbot RAG, agents, recherche sémantique — en code custom.",
           },
           {
             q: "Faites-vous l'UX/UI et le mobile, ou seulement le développement ?",
@@ -132,11 +132,11 @@ export const VALENCE_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevons-nous un devis, et comment garantissez-vous la conformité ?",
-            a: "Devis à partir de 24-48 h selon la complexité du projet. Tous nos développements sont hébergés en Union européenne, conformes au RGPD et à l'AI Act, avec validation humaine sur les contenus sensibles (données réglementaires, traçabilité agroalimentaire) et aucun verrou éditeur.",
+            a: "Devis selon la complexité du projet. Tous nos développements sont hébergés en Union européenne, conformes au RGPD et à l'AI Act, avec validation humaine sur les contenus sensibles (données réglementaires, traçabilité agroalimentaire) et aucun verrou éditeur.",
           },
         ],
         guarantees:
-          "Devis transparent à partir de 24-48 h selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande. Code, contenus et modèles IA restent intégralement votre propriété et sont repris par vos équipes ou par tout intégrateur de la French Tech Valence-Romans, sans dépendance Axion-IA imposée. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et briques IA sous un seul interlocuteur, avec une exigence de sécurité adaptée aux secteurs industriels et réglementés du bassin valentinois.",
+          "Devis transparent selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande. Code, contenus et modèles IA restent intégralement votre propriété et sont repris par vos équipes ou par tout intégrateur de la French Tech Valence-Romans, sans dépendance Axion-IA imposée. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et briques IA sous un seul interlocuteur, avec une exigence de sécurité adaptée aux secteurs industriels et réglementés du bassin valentinois.",
       },
       en: {
         hero: "In Valence (Drôme), Axion-IA builds AI-augmented websites and SaaS platforms for the city's real economic fabric: mechatronics and aerospace manufacturers in the wake of Crouzet, Thales' helicopter avionics hub and SKF Aerospace; food-processing companies (Agrana Fruit, Andros, Brioches Pasquier, Cafés Pivard); and digital and R&D firms at the Rovaltain–Valence TGV ecopark in Alixan. Custom code, UX/UI and mobile included, multi-CMS e-commerce, RAG chatbot and semantic search — hosted in the European Union, GDPR-compliant, no vendor lock-in.",
@@ -218,11 +218,11 @@ export const VALENCE_COPY: VilleCopy = {
           },
           {
             q: "How fast do we get a quote, and how do you ensure compliance?",
-            a: "Quote from 24-48 h depending on project complexity. All our developments are hosted in the European Union, GDPR- and AI Act-compliant, with human validation on sensitive content (regulatory data, food traceability) and no vendor lock-in.",
+            a: "Quote depending on project complexity. All our developments are hosted in the European Union, GDPR- and AI Act-compliant, with human validation on sensitive content (regulatory data, food traceability) and no vendor lock-in.",
           },
         ],
         guarantees:
-          "Transparent quote from 24-48 h depending on complexity. EU hosting by default, GDPR and AI Act compliance, DPO on request. Code, content and AI models remain entirely your property and are taken over by your teams or any French Tech Valence-Romans integrator, with no imposed Axion-IA dependency. We cover UX/UI, mobile, multi-CMS e-commerce and AI building blocks under a single point of contact, with security requirements suited to the industrial and regulated sectors of the Valence area.",
+          "Transparent quote depending on complexity. EU hosting by default, GDPR and AI Act compliance, DPO on request. Code, content and AI models remain entirely your property and are taken over by your teams or any French Tech Valence-Romans integrator, with no imposed Axion-IA dependency. We cover UX/UI, mobile, multi-CMS e-commerce and AI building blocks under a single point of contact, with security requirements suited to the industrial and regulated sectors of the Valence area.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const VALENCE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Valence et dans la Drôme ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Valence, Romans-sur-Isère, Montélimar et tout le département, sur place ou à distance.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Valence, Romans-sur-Isère, Montélimar et tout le département, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec l'agroalimentaire et la viticulture drômoise ?",

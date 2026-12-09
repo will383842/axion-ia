@@ -42,8 +42,8 @@ export const LORIOL_SUR_DROME_COPY: VilleCopy = {
       en: "Implémentation IA à Loriol-sur-Drôme : optimisation supply chain A7, prédiction maintenance industrielle, classification photos vergers, automatisation devis BTP.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Loriol-sur-Drôme : sessions dans votre entrepôt, atelier, exploitation arboricole ou en visio. Dirigeants logistique, arboriculteurs, artisans, gérants TPE/PME loriolaises.",
-      en: "Coaching 1-to-1 à Loriol-sur-Drôme : sessions dans votre entrepôt, atelier, exploitation arboricole ou en visio. Dirigeants logistique, arboriculteurs, artisans, gérants TPE/PME loriolaises.",
+      fr: "Coaching 1-to-1 à Loriol-sur-Drôme : sessions dans votre entrepôt, atelier, exploitation arboricole ou en visio. Dirigeants logistique, arboriculteurs, artisans, gérants PME/TPE loriolaises.",
+      en: "Coaching 1-to-1 à Loriol-sur-Drôme : sessions dans votre entrepôt, atelier, exploitation arboricole ou en visio. Dirigeants logistique, arboriculteurs, artisans, gérants PME/TPE loriolaises.",
     },
   },
   faqGeolocalisee: [

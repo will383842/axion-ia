@@ -38,12 +38,12 @@ export const LIVAROT_PAYS_D_AUGE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Livarot-Pays-d'Auge : formats adaptés à la fromagerie, laiterie, cidrerie, exploitation agricole ou commerce. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Livarot-Pays-d'Auge : traçabilité AOP Livarot, prédiction qualité affinage, automatisation gestion troupeaux, agents conversationnels vente directe. Adapté TPE/PME Pays d'Auge.",
-      en: "Implémentation IA à Livarot-Pays-d'Auge : traçabilité AOP Livarot, prédiction qualité affinage, automatisation gestion troupeaux, agents conversationnels vente directe. Adapté TPE/PME Pays d'Auge.",
+      fr: "Implémentation IA à Livarot-Pays-d'Auge : traçabilité AOP Livarot, prédiction qualité affinage, automatisation gestion troupeaux, agents conversationnels vente directe. Adapté PME/TPE Pays d'Auge.",
+      en: "Implémentation IA à Livarot-Pays-d'Auge : traçabilité AOP Livarot, prédiction qualité affinage, automatisation gestion troupeaux, agents conversationnels vente directe. Adapté PME/TPE Pays d'Auge.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Livarot-Pays-d'Auge : sessions dans votre fromagerie, cidrerie, exploitation ou en visio. Dirigeants fromageries AOP, agriculteurs, artisans, gérants TPE/PME du Pays d'Auge.",
-      en: "Coaching 1-to-1 à Livarot-Pays-d'Auge : sessions dans votre fromagerie, cidrerie, exploitation ou en visio. Dirigeants fromageries AOP, agriculteurs, artisans, gérants TPE/PME du Pays d'Auge.",
+      fr: "Coaching 1-to-1 à Livarot-Pays-d'Auge : sessions dans votre fromagerie, cidrerie, exploitation ou en visio. Dirigeants fromageries AOP, agriculteurs, artisans, gérants PME/TPE du Pays d'Auge.",
+      en: "Coaching 1-to-1 à Livarot-Pays-d'Auge : sessions dans votre fromagerie, cidrerie, exploitation ou en visio. Dirigeants fromageries AOP, agriculteurs, artisans, gérants PME/TPE du Pays d'Auge.",
     },
   },
   faqGeolocalisee: [

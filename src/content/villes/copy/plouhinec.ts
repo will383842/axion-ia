@@ -42,8 +42,8 @@ export const PLOUHINEC_COPY: VilleCopy = {
       en: "Implémentation IA à Plouhinec : automatisation réservations campings/gîtes, agents conversationnels tourisme multilingue, traçabilité pêche et ostréiculture, optimisation saisonnalité hébergement. Adapté littoral + tourisme.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Plouhinec : sessions dans votre exploitation, camping, gîte ou en visio. Pêcheurs, ostréiculteurs, hébergeurs touristiques, artisans, gérants TPE/PME du littoral morbihannais.",
-      en: "Coaching 1-to-1 à Plouhinec : sessions dans votre exploitation, camping, gîte ou en visio. Pêcheurs, ostréiculteurs, hébergeurs touristiques, artisans, gérants TPE/PME du littoral morbihannais.",
+      fr: "Coaching 1-to-1 à Plouhinec : sessions dans votre exploitation, camping, gîte ou en visio. Pêcheurs, ostréiculteurs, hébergeurs touristiques, artisans, gérants PME/TPE du littoral morbihannais.",
+      en: "Coaching 1-to-1 à Plouhinec : sessions dans votre exploitation, camping, gîte ou en visio. Pêcheurs, ostréiculteurs, hébergeurs touristiques, artisans, gérants PME/TPE du littoral morbihannais.",
     },
   },
   faqGeolocalisee: [

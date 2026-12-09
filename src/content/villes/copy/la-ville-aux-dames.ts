@@ -1,5 +1,5 @@
 // AUTO-GENERATED 2026-05-27 — T4 batch #21 Claude Code (Will).
-// La Ville-aux-Dames (37, Indre-et-Loire) — Est Tours, résidentielle, bords Loire, ZA des Granges, tissu TPE/PME tertiaire.
+// La Ville-aux-Dames (37, Indre-et-Loire) — Est Tours, résidentielle, bords Loire, ZA des Granges, tissu PME/TPE tertiaire.
 
 import type { VilleCopy } from "./types";
 
@@ -14,9 +14,9 @@ export const LA_VILLE_AUX_DAMES_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ville-aux-Dames (37). Nous accompagnons tous types d'activités : TPE tertiaires et de services, PME de la zone d'activités des Granges, commerçants, artisans BTP, professions libérales, indépendants et entreprises de Tours Métropole est.",
   seoHook: "services aux & professions libérales",
   ecosystemFr:
-    "La Ville-aux-Dames est une commune résidentielle attractive de l'est de Tours Métropole (5 606 habitants), en bords de Loire. La zone d'activités des Granges accueille TPE et PME tertiaires. Tissu économique diversifié : services aux entreprises, commerces de proximité, artisanat BTP, professions libérales.",
+    "La Ville-aux-Dames est une commune résidentielle attractive de l'est de Tours Métropole (5 606 habitants), en bords de Loire. La zone d'activités des Granges accueille PME et TPE tertiaires. Tissu économique diversifié : services aux entreprises, commerces de proximité, artisanat BTP, professions libérales.",
   ecosystemEn:
-    "La Ville-aux-Dames est une commune résidentielle attractive de l'est de Tours Métropole (5 606 habitants), en bords de Loire. La zone d'activités des Granges accueille TPE et PME tertiaires. Tissu économique diversifié : services aux entreprises, commerces de proximité, artisanat BTP, professions libérales.",
+    "La Ville-aux-Dames est une commune résidentielle attractive de l'est de Tours Métropole (5 606 habitants), en bords de Loire. La zone d'activités des Granges accueille PME et TPE tertiaires. Tissu économique diversifié : services aux entreprises, commerces de proximité, artisanat BTP, professions libérales.",
   distancesFr:
     "Tours centre à 10 min. Gare TGV Saint-Pierre-des-Corps à 5 min (Paris 1h05). Aéroport Tours Val de Loire à 25 min. Amboise à 20 min. A10 Paris-Bordeaux à 10 min.",
   distancesEn:
@@ -38,8 +38,8 @@ export const LA_VILLE_AUX_DAMES_COPY: VilleCopy = {
       en: "Interventions IA sur site à La Ville-aux-Dames : formats adaptés au bureau tertiaire, cabinet libéral, commerce ou atelier artisan. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à La Ville-aux-Dames : automatisation administrative TPE/PME, agents conversationnels clients, classification documents, optimisation gestion cabinet libéral. Adapté tertiaire Tours Métropole.",
-      en: "Implémentation IA à La Ville-aux-Dames : automatisation administrative TPE/PME, agents conversationnels clients, classification documents, optimisation gestion cabinet libéral. Adapté tertiaire Tours Métropole.",
+      fr: "Implémentation IA à La Ville-aux-Dames : automatisation administrative PME/TPE, agents conversationnels clients, classification documents, optimisation gestion cabinet libéral. Adapté tertiaire Tours Métropole.",
+      en: "Implémentation IA à La Ville-aux-Dames : automatisation administrative PME/TPE, agents conversationnels clients, classification documents, optimisation gestion cabinet libéral. Adapté tertiaire Tours Métropole.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à La Ville-aux-Dames : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE tertiaires, gérants PME, professions libérales, commerçants de Tours Métropole est.",
@@ -52,8 +52,8 @@ export const LA_VILLE_AUX_DAMES_COPY: VilleCopy = {
       a: "Oui, Axion-IA intervient à La Ville-aux-Dames et tout l'est de Tours Métropole (Saint-Pierre-des-Corps, Montlouis-sur-Loire, Saint-Avertin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
-      q: "Quels services pour les TPE et PME de la ZA des Granges ?",
-      a: "Pour les TPE et PME de la zone d'activités des Granges, audit sur place {{price:audit-flash|flat}}, interventions formation sur site, coaching 1-to-1, implémentation IA. Cas typiques : automatisation gestion administrative, agents IA relation client, classification documents.",
+      q: "Quels services pour les PME et TPE de la ZA des Granges ?",
+      a: "Pour les PME et TPE de la zone d'activités des Granges, audit sur place {{price:audit-flash|flat}}, interventions formation sur site, coaching 1-to-1, implémentation IA. Cas typiques : automatisation gestion administrative, agents IA relation client, classification documents.",
     },
     {
       q: "Accompagnez-vous les professions libérales à La Ville-aux-Dames ?",

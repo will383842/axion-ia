@@ -42,8 +42,8 @@ export const AIFFRES_COPY: VilleCopy = {
       en: "Implémentation IA à Aiffres : agents conversationnels B2B, automatisation workflow mutuelles/assurances, classification documents, extraction données. Agglomération niortaise sud.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Aiffres : sessions dans votre bureau, commerce, cabinet ou en visio. Dirigeants TPE/PME, professions libérales, artisans et commerçants de l'agglomération niortaise souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Aiffres : sessions dans votre bureau, commerce, cabinet ou en visio. Dirigeants TPE/PME, professions libérales, artisans et commerçants de l'agglomération niortaise souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Aiffres : sessions dans votre bureau, commerce, cabinet ou en visio. Dirigeants PME/TPE, professions libérales, artisans et commerçants de l'agglomération niortaise souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Aiffres : sessions dans votre bureau, commerce, cabinet ou en visio. Dirigeants PME/TPE, professions libérales, artisans et commerçants de l'agglomération niortaise souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

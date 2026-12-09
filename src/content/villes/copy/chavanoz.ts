@@ -42,8 +42,8 @@ export const CHAVANOZ_COPY: VilleCopy = {
       en: "Implémentation IA à Chavanoz : prédiction maintenance industrielle, classification photos cultures, automatisation devis BTP, agents conversationnels. Tissu péri-urbain Lyon est.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chavanoz : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME chavanozeoises.",
-      en: "Coaching 1-to-1 à Chavanoz : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME chavanozeoises.",
+      fr: "Coaching 1-to-1 à Chavanoz : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE chavanozeoises.",
+      en: "Coaching 1-to-1 à Chavanoz : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE chavanozeoises.",
     },
   },
   faqGeolocalisee: [

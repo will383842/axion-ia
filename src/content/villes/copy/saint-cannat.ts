@@ -42,8 +42,8 @@ export const SAINT_CANNAT_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Cannat : gestion parcellaire viticole, automatisation gestion cabinet, CRM augmentés, agents conversationnels caveau, marketing digital. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Cannat : sessions pour vignerons, professions libérales et gérants TPE/PME de la plaine d'Aix souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Saint-Cannat : sessions pour vignerons, professions libérales et gérants TPE/PME de la plaine d'Aix souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Cannat : sessions pour vignerons, professions libérales et gérants PME/TPE de la plaine d'Aix souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Saint-Cannat : sessions pour vignerons, professions libérales et gérants PME/TPE de la plaine d'Aix souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -34,8 +34,8 @@ export const PERNES_LES_FONTAINES_COPY: VilleCopy = {
       en: "Audit IA à Pernes-les-Fontaines : diagnostic adapté aux TPE artisans, PME tourisme, viticulteurs, commerces et professions libérales du Comtat Venaissin. ROI mesurable, audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Pernes-les-Fontaines : ateliers pour équipes TPE/PME tourisme, viticulteurs, artisans et commerces. Outils IA configurés métier réel, dans vos locaux.",
-      en: "Interventions IA sur site à Pernes-les-Fontaines : ateliers pour équipes TPE/PME tourisme, viticulteurs, artisans et commerces. Outils IA configurés métier réel, dans vos locaux.",
+      fr: "Interventions IA sur site à Pernes-les-Fontaines : ateliers pour équipes PME/TPE tourisme, viticulteurs, artisans et commerces. Outils IA configurés métier réel, dans vos locaux.",
+      en: "Interventions IA sur site à Pernes-les-Fontaines : ateliers pour équipes PME/TPE tourisme, viticulteurs, artisans et commerces. Outils IA configurés métier réel, dans vos locaux.",
     },
     implementation: {
       fr: "Implémentation IA à Pernes-les-Fontaines : gestion réservations hôtels et gîtes, agents conversationnels multilingues touristes, automatisation cave viticole, content marketing patrimoine, fiches Google Business commerces. RGPD strict.",

@@ -9,9 +9,9 @@ export const SAINT_JEAN_DE_LA_RUELLE_COPY: VilleCopy = {
   pitchEn:
     "Saint-Jean-de-la-Ruelle (45), commune de l'ouest de l'agglomération orléanaise dans le Loiret, accueille un tissu économique diversifié entre TPE artisans, PME industrielles et de services, commerces de quartier et activités tertiaires. Axion-IA opère pour toutes les structures économiques de la commune de l'ouest orléanais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-la-Ruelle (45), dans l'agglomération d'Orléans. Nous accompagnons TPE artisans, PME industrielles et de services, commerces et professions libérales. Audit sur place sur mesure, démarrage sous 10 jours.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-la-Ruelle (45), dans l'agglomération d'Orléans. Nous accompagnons TPE artisans, PME industrielles et de services, commerces et professions libérales. Audit sur place sur mesure, démarrage dans un délai précisé au devis.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-la-Ruelle (45), dans l'agglomération d'Orléans. Nous accompagnons TPE artisans, PME industrielles et de services, commerces et professions libérales. Audit sur place sur mesure, démarrage sous 10 jours.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-la-Ruelle (45), dans l'agglomération d'Orléans. Nous accompagnons TPE artisans, PME industrielles et de services, commerces et professions libérales. Audit sur place sur mesure, démarrage dans un délai précisé au devis.",
   ecosystemFr:
     "Saint-Jean-de-la-Ruelle est une commune urbaine de l'ouest orléanais avec zones d'activités économiques, PME industrielles et tertiaires, commerces de quartier, TPE artisanat BTP et services aux entreprises. Tramway ligne B vers Orléans centre.",
   ecosystemEn:
@@ -53,7 +53,7 @@ export const SAINT_JEAN_DE_LA_RUELLE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Saint-Jean-de-la-Ruelle  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, devis détaillé gratuit, ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, devis détaillé gratuit, ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Saint-Jean-de-la-Ruelle ?",

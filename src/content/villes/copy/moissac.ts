@@ -38,8 +38,8 @@ export const MOISSAC_COPY: VilleCopy = {
       en: "Interventions IA sur site à Moissac : formats adaptés à l'exploitation fruitière, commerce de centre-ville, hébergement tourisme ou cabinet libéral. Vos équipes repartent autonomes sur outils IA.",
     },
     implementation: {
-      fr: "Implémentation IA à Moissac : traçabilité récoltes chasselas, gestion qualité AOP, CRM tourisme, automatisation réservations, agents conversationnels pour les TPE/PME du Moissagais.",
-      en: "Implémentation IA à Moissac : traçabilité récoltes chasselas, gestion qualité AOP, CRM tourisme, automatisation réservations, agents conversationnels pour les TPE/PME du Moissagais.",
+      fr: "Implémentation IA à Moissac : traçabilité récoltes chasselas, gestion qualité AOP, CRM tourisme, automatisation réservations, agents conversationnels pour les PME/TPE du Moissagais.",
+      en: "Implémentation IA à Moissac : traçabilité récoltes chasselas, gestion qualité AOP, CRM tourisme, automatisation réservations, agents conversationnels pour les PME/TPE du Moissagais.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Moissac : sessions dans vos locaux ou en visio. Dirigeants TPE arboriculteurs, gérants PME agroalimentaires, commerçants et prestataires tourisme du Moissagais.",
@@ -65,7 +65,7 @@ export const MOISSAC_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Moissac ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Moissac. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Moissac. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

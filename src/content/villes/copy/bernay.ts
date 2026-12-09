@@ -14,9 +14,9 @@ export const BERNAY_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bernay (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et agroalimentaire Pays de Bernay, commerces et antiquaires centre-ville, professions libérales, indépendants et services aux entreprises de l'Intercom Bernay Terres de Normandie.",
   seoHook: "agriculture bocage & agroalimentaire cidre",
   ecosystemFr:
-    "Bernay est une sous-préfecture de l'Eure, ville d'art et d'histoire avec son abbatiale romane du XIe siècle et ses célèbres brocantes. Économie mixte : agriculture (bocage normand, élevage, cidre), agroalimentaire, commerces de centre-ville, antiquaires et brocanteurs, professions libérales. Intercom Bernay Terres de Normandie, tissu TPE/PME rural dynamique.",
+    "Bernay est une sous-préfecture de l'Eure, ville d'art et d'histoire avec son abbatiale romane du XIe siècle et ses célèbres brocantes. Économie mixte : agriculture (bocage normand, élevage, cidre), agroalimentaire, commerces de centre-ville, antiquaires et brocanteurs, professions libérales. Intercom Bernay Terres de Normandie, tissu PME/TPE rural dynamique.",
   ecosystemEn:
-    "Bernay est une sous-préfecture de l'Eure, ville d'art et d'histoire avec son abbatiale romane du XIe siècle et ses célèbres brocantes. Économie mixte : agriculture (bocage normand, élevage, cidre), agroalimentaire, commerces de centre-ville, antiquaires et brocanteurs, professions libérales. Intercom Bernay Terres de Normandie, tissu TPE/PME rural dynamique.",
+    "Bernay est une sous-préfecture de l'Eure, ville d'art et d'histoire avec son abbatiale romane du XIe siècle et ses célèbres brocantes. Économie mixte : agriculture (bocage normand, élevage, cidre), agroalimentaire, commerces de centre-ville, antiquaires et brocanteurs, professions libérales. Intercom Bernay Terres de Normandie, tissu PME/TPE rural dynamique.",
   distancesFr:
     "Gare Bernay (ligne Paris-Cherbourg). Paris à 1h40 train. Rouen à 50 min. Évreux à 40 min. Lisieux à 25 min. A28 vers Rouen/Alençon.",
   distancesEn:
@@ -42,8 +42,8 @@ export const BERNAY_COPY: VilleCopy = {
       en: "Implémentation IA à Bernay : agriculture de précision bocage, traçabilité cidre AOP, catalogage antiquités, automatisation comptabilité. Sous-préfecture Eure.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bernay : sessions dans votre exploitation, atelier, boutique ou en visio. Dirigeants TPE/PME agriculture, agroalimentaire, artisans, antiquaires Pays de Bernay.",
-      en: "Coaching 1-to-1 à Bernay : sessions dans votre exploitation, atelier, boutique ou en visio. Dirigeants TPE/PME agriculture, agroalimentaire, artisans, antiquaires Pays de Bernay.",
+      fr: "Coaching 1-to-1 à Bernay : sessions dans votre exploitation, atelier, boutique ou en visio. Dirigeants PME/TPE agriculture, agroalimentaire, artisans, antiquaires Pays de Bernay.",
+      en: "Coaching 1-to-1 à Bernay : sessions dans votre exploitation, atelier, boutique ou en visio. Dirigeants PME/TPE agriculture, agroalimentaire, artisans, antiquaires Pays de Bernay.",
     },
   },
   faqGeolocalisee: [

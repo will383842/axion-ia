@@ -9,9 +9,9 @@ export const FONTENAY_LE_FLEURY_COPY: VilleCopy = {
   pitchEn:
     "Fontenay-le-Fleury (78), commune résidentielle des Yvelines dans la plaine de Versailles, proche du château et des zones d'activités de Vélizy-Villacoublay, allie cadre de vie et accessibilité économique. Tissu TPE commerces et artisanat, PME services et conseil, professions libérales, restauration, services à la personne. Axion-IA opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenay-le-Fleury (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME services et conseil plaine de Versailles, professions libérales, restaurateurs, prestataires services à la personne. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenay-le-Fleury (78). Nous accompagnons PME et TPE : commerçants et artisans du centre-bourg, PME services et conseil plaine de Versailles, professions libérales, restaurateurs, prestataires services à la personne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenay-le-Fleury (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME services et conseil plaine de Versailles, professions libérales, restaurateurs, prestataires services à la personne. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenay-le-Fleury (78). Nous accompagnons PME et TPE : commerçants et artisans du centre-bourg, PME services et conseil plaine de Versailles, professions libérales, restaurateurs, prestataires services à la personne. Audit sur place sur mesure.",
   seoHook: "commerce détail & services conseil",
   ecosystemFr:
     "Fontenay-le-Fleury est une commune résidentielle des Yvelines dans la plaine de Versailles, à proximité de Vélizy-Villacoublay et du château de Versailles. Tissu TPE commerces et artisanat, PME services et conseil, professions libérales, restauration, services à la personne.",
@@ -42,8 +42,8 @@ export const FONTENAY_LE_FLEURY_COPY: VilleCopy = {
       en: "Implémentation IA à Fontenay-le-Fleury : CRM augmenté commerçants, automatisation back-office PME conseil, gestion cabinet, outils réservation restauration, planification services à la personne IA.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Fontenay-le-Fleury : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants TPE/PME fontenaisiens, professions libérales, prestataires services plaine de Versailles.",
-      en: "Coaching 1-to-1 à Fontenay-le-Fleury : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants TPE/PME fontenaisiens, professions libérales, prestataires services plaine de Versailles.",
+      fr: "Coaching 1-to-1 à Fontenay-le-Fleury : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants PME/TPE fontenaisiens, professions libérales, prestataires services plaine de Versailles.",
+      en: "Coaching 1-to-1 à Fontenay-le-Fleury : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants PME/TPE fontenaisiens, professions libérales, prestataires services plaine de Versailles.",
     },
   },
   faqGeolocalisee: [

@@ -38,8 +38,8 @@ export const SENS_COPY: VilleCopy = {
       en: "Interventions IA sur site à Sens : formats adaptés au commerce, à l'agroalimentaire, à l'industrie et à la logistique. Vos équipes repartent autonomes sur les outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Sens : traçabilité agroalimentaire, gestion stocks et production industrielle, CRM commerce et négoce, automatisation facturation logistique, agents conversationnels clients pour TPE et PME sénonaises.",
-      en: "Implémentation IA à Sens : traçabilité agroalimentaire, gestion stocks et production industrielle, CRM commerce et négoce, automatisation facturation logistique, agents conversationnels clients pour TPE et PME sénonaises.",
+      fr: "Implémentation IA à Sens : traçabilité agroalimentaire, gestion stocks et production industrielle, CRM commerce et négoce, automatisation facturation logistique, agents conversationnels clients pour PME et TPE sénonaises.",
+      en: "Implémentation IA à Sens : traçabilité agroalimentaire, gestion stocks et production industrielle, CRM commerce et négoce, automatisation facturation logistique, agents conversationnels clients pour PME et TPE sénonaises.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Sens : sessions dans vos locaux ou en visio. Dirigeants TPE commerçants et artisans, gérants PME agroalimentaires et industrielles, professions libérales souhaitant intégrer l'IA.",
@@ -119,12 +119,8 @@ export const SENS_COPY: VilleCopy = {
             a: "Oui. Pour les acteurs logistiques du Sénonais, on développe des portails de suivi multimodal (fluvial via le port de Gron, ferré via l'embranchement de Salcy sur la ligne Paris-Lyon, routier A5/A6/A19), des espaces transporteurs et l'automatisation des documents (CMR, douane, facturation) avec assistants IA. Hébergement UE, intégration à vos outils existants.",
           },
           {
-            q: "Sur quels CMS travaillez-vous, et suis-je dépendant d'Axion-IA ensuite ?",
-            a: "On travaille en multi-CMS — WordPress/WooCommerce, Shopify, PrestaShop — ou en code custom Next.js selon vos besoins. Vous gardez la main : à la livraison, votre équipe sénonaise pilote le CMS, les contenus et les prompts IA. Documentation remise, code et données chez vous, aucune dépendance contractuelle imposée.",
-          },
-          {
             q: "Devez-vous vous déplacer à Sens et sous quel délai obtient-on un devis ?",
-            a: "Oui, le cadrage se fait sur site à Sens (Vauguillettes, Salcy, centre-ville, Gron). Après un premier échange, nous remettons un devis à partir de 24 à 48 h selon la complexité du projet.",
+            a: "Oui, le cadrage se fait sur site à Sens (Vauguillettes, Salcy, centre-ville, Gron). Après un premier échange, nous remettons un devis selon la complexité du projet.",
           },
           {
             q: "Le site et l'IA respectent-ils le RGPD ?",
@@ -132,7 +128,7 @@ export const SENS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Hébergement en UE, conformité RGPD, données et code portables : votre site et vos briques IA sont exécutables par tout intégrateur de l'Yonne ou repris en interne, sans verrou éditeur ni dépendance Axion-IA. On revendique l'ensemble du périmètre — UX/UI, mobile, e-commerce multi-CMS et IA — adapté au tissu réel du Sénonais (câble, plasturgie, emballage, logistique multimodale, commerce de centre-ville). Votre équipe garde la maîtrise complète du CMS et des contenus après la mise en ligne.",
+          "Devis remis selon la complexité. Hébergement en UE, conformité RGPD, données et code portables : sans verrou éditeur ni dépendance Axion-IA. On revendique l'ensemble du périmètre — UX/UI, mobile, e-commerce multi-CMS et IA — adapté au tissu réel du Sénonais (câble, plasturgie, emballage, logistique multimodale, commerce de centre-ville). Votre équipe garde la maîtrise complète du CMS et des contenus après la mise en ligne.",
       },
       en: {
         hero: "Axion-IA designs AI-augmented websites and SaaS platforms for businesses in Sens (89) and the Sénonais area. The local fabric — cable industry (Prysmian Group site in Gron), plastics and packaging (Plast'n Bio, Solodem, Plastikpack, the new Allemandou factory), multimodal logistics (Gron river port on the Yonne, rail siding on the Paris-Lyon line, the Salcy and Vauguillettes zones at the A5/A6/A19 crossroads) — shares one need: B2B portals, technical catalogues and back-offices wired to AI. We build bespoke: showcase sites, multi-CMS e-commerce, business apps, RAG chatbots on your documentation, all hosted in the EU and GDPR-compliant.",
@@ -210,7 +206,7 @@ export const SENS_COPY: VilleCopy = {
           },
           {
             q: "Do you travel to Sens, and how fast do I get a quote?",
-            a: "Yes, framing happens on site in Sens (Vauguillettes, Salcy, town centre, Gron). After a first exchange, we deliver a quote from 24 to 48 hours depending on project complexity.",
+            a: "Yes, framing happens on site in Sens (Vauguillettes, Salcy, town centre, Gron). After a first exchange, we deliver a quote based on project complexity.",
           },
           {
             q: "Are the site and the AI GDPR-compliant?",
@@ -218,7 +214,7 @@ export const SENS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 hours depending on complexity. EU hosting, GDPR compliance, portable data and code: your site and AI building blocks are executable by any Yonne integrator or taken in-house, with no vendor lock-in or Axion-IA dependency. We cover the full scope — UX/UI, mobile, multi-CMS e-commerce and AI — tailored to the real Sénonais fabric (cable, plastics, packaging, multimodal logistics, town-centre retail). Your team keeps full control of the CMS and content after go-live.",
+          "Quote delivered based on complexity. EU hosting, GDPR compliance, portable data and code: your site and AI building blocks are executable by any Yonne integrator or taken in-house, with no vendor lock-in or Axion-IA dependency. We cover the full scope — UX/UI, mobile, multi-CMS e-commerce and AI — tailored to the real Sénonais fabric (cable, plastics, packaging, multimodal logistics, town-centre retail). Your team keeps full control of the CMS and content after go-live.",
       },
     },
   },
@@ -230,7 +226,7 @@ export const SENS_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Sens ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour les TPE et PME sénonaises. Diagnostic complet des processus, cartographie IA (commerce, agroalimentaire, logistique) et plan d'action ROI chiffré.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour les PME et TPE sénonaises. Diagnostic complet des processus, cartographie IA (commerce, agroalimentaire, logistique) et plan d'action ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les PME agroalimentaires et industrielles du Sénonais ?",
@@ -242,7 +238,7 @@ export const SENS_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA garantit-elle la conformité RGPD à Sens ?",
-      a: "Nos interventions à Sens respectent strictement le RGPD : hébergement UE, minimisation des données, registre des traitements et clauses contractuelles types adaptées aux TPE et PME icaunaises.",
+      a: "Nos interventions à Sens respectent strictement le RGPD : hébergement UE, minimisation des données, registre des traitements et clauses contractuelles types adaptées aux PME et TPE icaunaises.",
     },
   ],
 };

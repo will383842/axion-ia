@@ -42,8 +42,8 @@ export const SAINT_FLOUR_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Flour : traçabilité élevage Salers/Aubrac, classification photos animaux, automatisation flux administratifs, agents conversationnels tourisme montagne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Flour : sessions dans votre administration, exploitation, commerce ou en visio. Administration, éleveurs, agriculteurs, artisans, gérants TPE/PME sanflorains.",
-      en: "Coaching 1-to-1 à Saint-Flour : sessions dans votre administration, exploitation, commerce ou en visio. Administration, éleveurs, agriculteurs, artisans, gérants TPE/PME sanflorains.",
+      fr: "Coaching 1-to-1 à Saint-Flour : sessions dans votre administration, exploitation, commerce ou en visio. Administration, éleveurs, agriculteurs, artisans, gérants PME/TPE sanflorains.",
+      en: "Coaching 1-to-1 à Saint-Flour : sessions dans votre administration, exploitation, commerce ou en visio. Administration, éleveurs, agriculteurs, artisans, gérants PME/TPE sanflorains.",
     },
   },
   faqGeolocalisee: [

@@ -30,8 +30,8 @@ export const GUIPRY_MESSAC_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Guipry-Messac : diagnostic adapté aux TPE artisans, PME agricoles et agroalimentaires, commerçants du sud rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Guipry-Messac : diagnostic adapté aux TPE artisans, PME agricoles et agroalimentaires, commerçants du sud rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Guipry-Messac : diagnostic adapté aux TPE artisans, PME agricoles et agroalimentaires, commerçants du sud rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
+      en: "Audit IA à Guipry-Messac : diagnostic adapté aux TPE artisans, PME agricoles et agroalimentaires, commerçants du sud rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site à Guipry-Messac : formations adaptées aux exploitants agricoles, TPE artisans BTP et commerçants de bourg. Ateliers pratiques, équipes autonomes en outils IA métier.",
@@ -42,8 +42,8 @@ export const GUIPRY_MESSAC_COPY: VilleCopy = {
       en: "Implémentation IA à Guipry-Messac : classification photos parcelles, traçabilité agroalimentaire, automatisation devis artisans BTP, agents conversationnels commerce, gestion stocks.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Guipry-Messac : sessions dans votre exploitation, atelier ou commerce, ou en visio. Dirigeants TPE/PME agricoles, artisans et commerçants du sud rennais souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Guipry-Messac : sessions dans votre exploitation, atelier ou commerce, ou en visio. Dirigeants TPE/PME agricoles, artisans et commerçants du sud rennais souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Guipry-Messac : sessions dans votre exploitation, atelier ou commerce, ou en visio. Dirigeants PME/TPE agricoles, artisans et commerçants du sud rennais souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Guipry-Messac : sessions dans votre exploitation, atelier ou commerce, ou en visio. Dirigeants PME/TPE agricoles, artisans et commerçants du sud rennais souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const GUIPRY_MESSAC_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Guipry-Messac  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME rurales de Guipry-Messac souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE rurales de Guipry-Messac souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les exploitants agricoles de Guipry-Messac ?",

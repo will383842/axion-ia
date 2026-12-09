@@ -42,8 +42,8 @@ export const LE_BARCARES_COPY: VilleCopy = {
       en: "Implémentation IA au Barcarès : yield management campings/résidences, chatbots réservation multilingues, prédiction affluence saisonnière, gestion école nautique. Littoral nord catalan.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Barcarès : sessions dans votre établissement, camping, commerce ou en visio. Dirigeants tourisme, hôteliers, restaurateurs, commerçants, gérants TPE/PME barcarésiens.",
-      en: "Coaching 1-to-1 au Barcarès : sessions dans votre établissement, camping, commerce ou en visio. Dirigeants tourisme, hôteliers, restaurateurs, commerçants, gérants TPE/PME barcarésiens.",
+      fr: "Coaching 1-to-1 au Barcarès : sessions dans votre établissement, camping, commerce ou en visio. Dirigeants tourisme, hôteliers, restaurateurs, commerçants, gérants PME/TPE barcarésiens.",
+      en: "Coaching 1-to-1 au Barcarès : sessions dans votre établissement, camping, commerce ou en visio. Dirigeants tourisme, hôteliers, restaurateurs, commerçants, gérants PME/TPE barcarésiens.",
     },
   },
   faqGeolocalisee: [

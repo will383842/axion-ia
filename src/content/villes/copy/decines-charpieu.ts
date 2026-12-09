@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const DECINES_CHARPIEU_COPY: VilleCopy = {
   pitchFr:
-    "À Décines-Charpieu, dans l'est lyonnais, Axion-IA accompagne les TPE et PME de l'industrie, de la logistique et de l'événementiel. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leurs tâches administratives et à fiabiliser leurs processus, du devis à la facturation, sans complexité technique.",
+    "À Décines-Charpieu, dans l'est lyonnais, Axion-IA accompagne les PME et TPE de l'industrie, de la logistique et de l'événementiel. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leurs tâches administratives et à fiabiliser leurs processus, du devis à la facturation, sans complexité technique.",
   pitchEn:
-    "À Décines-Charpieu, dans l'est lyonnais, Axion-IA accompagne les TPE et PME de l'industrie, de la logistique et de l'événementiel. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leurs tâches administratives et à fiabiliser leurs processus, du devis à la facturation, sans complexité technique.",
+    "À Décines-Charpieu, dans l'est lyonnais, Axion-IA accompagne les PME et TPE de l'industrie, de la logistique et de l'événementiel. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leurs tâches administratives et à fiabiliser leurs processus, du devis à la facturation, sans complexité technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Décines-Charpieu pour accompagner les TPE et PME locales. Autour du Groupama Stadium, du Parc d'activités de la Soie et des entreprises de l'événementiel et de la logistique, nous réalisons des audits opérationnels, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent un cas marginal. Chaque mission part d'un diagnostic terrain, sans jargon ni dépendance technologique imposée.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Décines-Charpieu pour accompagner les PME et TPE locales. Autour du Groupama Stadium, du Parc d'activités de la Soie et des entreprises de l'événementiel et de la logistique, nous réalisons des audits opérationnels, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent un cas marginal. Chaque mission part d'un diagnostic terrain, sans jargon ni dépendance technologique imposée.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Décines-Charpieu pour accompagner les TPE et PME locales. Autour du Groupama Stadium, du Parc d'activités de la Soie et des entreprises de l'événementiel et de la logistique, nous réalisons des audits opérationnels, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent un cas marginal. Chaque mission part d'un diagnostic terrain, sans jargon ni dépendance technologique imposée.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Décines-Charpieu pour accompagner les PME et TPE locales. Autour du Groupama Stadium, du Parc d'activités de la Soie et des entreprises de l'événementiel et de la logistique, nous réalisons des audits opérationnels, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent un cas marginal. Chaque mission part d'un diagnostic terrain, sans jargon ni dépendance technologique imposée.",
   seoHook: "événementiel, logistique & industrie",
   ecosystemFr:
-    "Décines-Charpieu s'inscrit dans la dynamique de l'est lyonnais, marquée par le Groupama Stadium et l'écosystème événementiel qui l'entoure, le Parc d'activités de la Soie et la proximité du quartier d'affaires de la Part-Dieu. La commune mêle PME industrielles, prestataires logistiques, artisans et commerces de proximité. Ce tissu de TPE et PME, souvent en croissance mais peu outillé en IA, trouve dans Axion-IA un partenaire pragmatique pour automatiser les tâches répétitives, structurer la relation client et gagner du temps sur l'administratif quotidien.",
+    "Décines-Charpieu s'inscrit dans la dynamique de l'est lyonnais, marquée par le Groupama Stadium et l'écosystème événementiel qui l'entoure, le Parc d'activités de la Soie et la proximité du quartier d'affaires de la Part-Dieu. La commune mêle PME industrielles, prestataires logistiques, artisans et commerces de proximité. Ce tissu de PME et TPE, souvent en croissance mais peu outillé en IA, trouve dans Axion-IA un partenaire pragmatique pour automatiser les tâches répétitives, structurer la relation client et gagner du temps sur l'administratif quotidien.",
   ecosystemEn:
-    "Décines-Charpieu s'inscrit dans la dynamique de l'est lyonnais, marquée par le Groupama Stadium et l'écosystème événementiel qui l'entoure, le Parc d'activités de la Soie et la proximité du quartier d'affaires de la Part-Dieu. La commune mêle PME industrielles, prestataires logistiques, artisans et commerces de proximité. Ce tissu de TPE et PME, souvent en croissance mais peu outillé en IA, trouve dans Axion-IA un partenaire pragmatique pour automatiser les tâches répétitives, structurer la relation client et gagner du temps sur l'administratif quotidien.",
+    "Décines-Charpieu s'inscrit dans la dynamique de l'est lyonnais, marquée par le Groupama Stadium et l'écosystème événementiel qui l'entoure, le Parc d'activités de la Soie et la proximité du quartier d'affaires de la Part-Dieu. La commune mêle PME industrielles, prestataires logistiques, artisans et commerces de proximité. Ce tissu de PME et TPE, souvent en croissance mais peu outillé en IA, trouve dans Axion-IA un partenaire pragmatique pour automatiser les tâches répétitives, structurer la relation client et gagner du temps sur l'administratif quotidien.",
   distancesFr:
     "La gare TGV Lyon Part-Dieu est à environ 12 km, soit 20 minutes par le tramway T3 qui relie directement Décines au centre lyonnais. L'aéroport Lyon-Saint-Exupéry se situe à 15 km par la Rocade Est, ce qui place la commune à moins de 25 minutes des liaisons nationales et internationales. La proximité de l'A43 et de l'A46 facilite les déplacements de nos consultants vers les zones d'activités voisines de Meyzieu, Chassieu et Vaulx-en-Velin.",
   distancesEn:
@@ -42,8 +42,8 @@ export const DECINES_CHARPIEU_COPY: VilleCopy = {
       en: "L'implémentation à Décines-Charpieu déploie des solutions IA durables pour les entreprises industrielles et logistiques de l'est lyonnais, avec une attention particulière à la traçabilité et à la conformité RGPD des données traitées.",
     },
     unAUn: {
-      fr: "Nos sessions un-à-un à Décines-Charpieu forment les dirigeants de TPE et PME à utiliser l'IA au quotidien, avec des cas concrets tirés de leur propre activité plutôt que des démonstrations génériques.",
-      en: "Nos sessions un-à-un à Décines-Charpieu forment les dirigeants de TPE et PME à utiliser l'IA au quotidien, avec des cas concrets tirés de leur propre activité plutôt que des démonstrations génériques.",
+      fr: "Nos sessions un-à-un à Décines-Charpieu forment les dirigeants de PME et TPE à utiliser l'IA au quotidien, avec des cas concrets tirés de leur propre activité plutôt que des démonstrations génériques.",
+      en: "Nos sessions un-à-un à Décines-Charpieu forment les dirigeants de PME et TPE à utiliser l'IA au quotidien, avec des cas concrets tirés de leur propre activité plutôt que des démonstrations génériques.",
     },
     sitesWeb: {
       fr: "Pour les entreprises de Décines-Charpieu, nous concevons des sites web et plateformes augmentés par l'IA : prise de rendez-vous événementiels, devis logistiques en ligne et assistants qualifiant les demandes entrantes.",
@@ -84,7 +84,7 @@ export const DECINES_CHARPIEU_COPY: VilleCopy = {
           {
             step: "Mise en ligne et transfert",
             detail:
-              "Déploiement, formation de votre équipe à l'administration du site et remise de la documentation. Vous gardez la main : la plateforme reste maintenable en interne ou par tout prestataire de la région lyonnaise.",
+              "Déploiement, formation de votre équipe à l'administration du site et remise de la documentation. Vous gardez la main.",
           },
         ],
         pricing: [
@@ -136,7 +136,7 @@ export const DECINES_CHARPIEU_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité, sans montant générique affiché. Code sur mesure, sans verrou éditeur : votre site ou plateforme reste maintenable en interne ou par tout prestataire de l'est lyonnais après notre mission. Hébergement en Union européenne par défaut et conformité RGPD intégrée dès la conception, des vitrines de commerce du Carré de Soie aux plateformes événementielles d'OL Vallée et aux portails des PME de la ZI La Rize. Nous couvrons UX/UI, web mobile, e-commerce multi-CMS et IA, avec une ambition technique calibrée sur la taille réelle de votre structure.",
+          "Devis selon la complexité, sans montant générique affiché. Code sur mesure, sans verrou éditeur. Hébergement en Union européenne par défaut et conformité RGPD intégrée dès la conception, des vitrines de commerce du Carré de Soie aux plateformes événementielles d'OL Vallée et aux portails des PME de la ZI La Rize. Nous couvrons UX/UI, web mobile, e-commerce multi-CMS et IA, avec une ambition technique calibrée sur la taille réelle de votre structure.",
       },
       en: {
         hero: "In Décines-Charpieu, Axion-IA designs AI-augmented websites and SaaS platforms for a business fabric unlike any other in eastern Lyon: on one side the events and live-entertainment ecosystem of OL Vallée — OL Groupe's headquarters on avenue Simone Veil, the Groupama Stadium and the LDLC Arena (80 to 120 events per year, the largest venue outside Paris) — on the other the town's 3,500 companies, including the industrial and logistics SMEs of the ZI La Rize and the Pivolles activity park. We cover UX/UI, mobile web, multi-CMS e-commerce and AI (RAG chatbot, semantic search, qualification agents), with bespoke code and GDPR-compliant European hosting.",
@@ -222,7 +222,7 @@ export const DECINES_CHARPIEU_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24 to 48 hours depending on complexity, with no generic amount advertised. Bespoke code, no vendor lock-in: your site or platform remains maintainable in-house or by any eastern-Lyon provider after our engagement. EU hosting by default and GDPR compliance built in from design, from Carré de Soie retail showcases to OL Vallée event platforms and the portals of ZI La Rize SMEs. We cover UX/UI, mobile web, multi-CMS e-commerce and AI, with technical ambition calibrated to the real size of your organisation.",
+          "Quote based on complexity, with no generic amount advertised. Bespoke code, no vendor lock-in: your site or platform remains maintainable in-house or by any eastern-Lyon provider after our engagement. EU hosting by default and GDPR compliance built in from design, from Carré de Soie retail showcases to OL Vallée event platforms and the portals of ZI La Rize SMEs. We cover UX/UI, mobile web, multi-CMS e-commerce and AI, with technical ambition calibrated to the real size of your organisation.",
       },
     },
   },
@@ -234,7 +234,7 @@ export const DECINES_CHARPIEU_COPY: VilleCopy = {
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Décines-Charpieu ?",
-      a: "Nous accompagnons en priorité les TPE et PME : industrie, logistique, événementiel, commerce et artisanat. Les ETI restent un cas marginal. Notre approche est calibrée pour des structures aux ressources limitées qui veulent un retour rapide.",
+      a: "Nous accompagnons en priorité les PME et TPE : industrie, logistique, événementiel, commerce et artisanat. Les ETI restent un cas marginal. Notre approche est calibrée pour des structures aux ressources limitées qui veulent un retour rapide.",
     },
     {
       q: "Par quoi commence une mission IA à Décines-Charpieu ?",

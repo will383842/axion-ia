@@ -42,8 +42,8 @@ export const LE_PELLERIN_COPY: VilleCopy = {
       en: "Implémentation IA au Pellerin : automatisation traçabilité viticole, optimisation logistique portuaire, agents IA devis artisans, digitalisation commerces et services Nantes Métropole sud.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Pellerin : sessions sur votre exploitation, atelier ou commerce. Dirigeants viticoles, artisans, gérants TPE/PME de l'estuaire nantais souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 au Pellerin : sessions sur votre exploitation, atelier ou commerce. Dirigeants viticoles, artisans, gérants TPE/PME de l'estuaire nantais souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 au Pellerin : sessions sur votre exploitation, atelier ou commerce. Dirigeants viticoles, artisans, gérants PME/TPE de l'estuaire nantais souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 au Pellerin : sessions sur votre exploitation, atelier ou commerce. Dirigeants viticoles, artisans, gérants PME/TPE de l'estuaire nantais souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

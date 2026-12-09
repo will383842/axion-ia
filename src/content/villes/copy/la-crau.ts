@@ -38,12 +38,12 @@ export const LA_CRAU_COPY: VilleCopy = {
       en: "Interventions IA sur site à La Crau : formats adaptés aux maraîchers, domaines viticoles, PME agroalimentaires et artisans. Vos équipes acquièrent l'autonomie sur les outils IA déployés.",
     },
     implementation: {
-      fr: "Implémentation IA à La Crau : automatisation devis maraîchers, traçabilité viticole Côtes de Provence, outils prédictifs PME agroalimentaires, gestion commerciale. Adapté TPE/PME agglo Toulon est.",
-      en: "Implémentation IA à La Crau : automatisation devis maraîchers, traçabilité viticole Côtes de Provence, outils prédictifs PME agroalimentaires, gestion commerciale. Adapté TPE/PME agglo Toulon est.",
+      fr: "Implémentation IA à La Crau : automatisation devis maraîchers, traçabilité viticole Côtes de Provence, outils prédictifs PME agroalimentaires, gestion commerciale. Adapté PME/TPE agglo Toulon est.",
+      en: "Implémentation IA à La Crau : automatisation devis maraîchers, traçabilité viticole Côtes de Provence, outils prédictifs PME agroalimentaires, gestion commerciale. Adapté PME/TPE agglo Toulon est.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Crau : sessions dans vos locaux ou en visio. Dirigeants TPE/PME maraîchage, viticulture, agroalimentaire et commerce de l'agglo Toulon est.",
-      en: "Coaching 1-to-1 à La Crau : sessions dans vos locaux ou en visio. Dirigeants TPE/PME maraîchage, viticulture, agroalimentaire et commerce de l'agglo Toulon est.",
+      fr: "Coaching 1-to-1 à La Crau : sessions dans vos locaux ou en visio. Dirigeants PME/TPE maraîchage, viticulture, agroalimentaire et commerce de l'agglo Toulon est.",
+      en: "Coaching 1-to-1 à La Crau : sessions dans vos locaux ou en visio. Dirigeants PME/TPE maraîchage, viticulture, agroalimentaire et commerce de l'agglo Toulon est.",
     },
   },
   faqGeolocalisee: [

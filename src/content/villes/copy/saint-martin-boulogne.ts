@@ -42,8 +42,8 @@ export const SAINT_MARTIN_BOULOGNE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Martin-Boulogne : automatisation gestion stocks, agents conversationnels clients, classification documents, CRM intelligent. Tissu tertiaire boulonnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Martin-Boulogne : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces du Boulonnais.",
-      en: "Coaching 1-to-1 à Saint-Martin-Boulogne : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces du Boulonnais.",
+      fr: "Coaching 1-to-1 à Saint-Martin-Boulogne : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces du Boulonnais.",
+      en: "Coaching 1-to-1 à Saint-Martin-Boulogne : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces du Boulonnais.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const SAINT_MARTIN_BOULOGNE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Saint-Martin-Boulogne  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin boulonnais. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE du bassin boulonnais. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les commerces de Saint-Martin-Boulogne ?",
@@ -61,11 +61,11 @@ export const SAINT_MARTIN_BOULOGNE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants dans le Boulonnais ?",
-      a: "Oui, sessions 1-to-1 adaptées aux dirigeants TPE/PME du Boulonnais. Format sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées aux dirigeants PME/TPE du Boulonnais. Format sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour démarrer une mission à Saint-Martin-Boulogne ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Intervention dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

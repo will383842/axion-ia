@@ -42,8 +42,8 @@ export const CHINON_COPY: VilleCopy = {
       en: "Implémentation IA à Chinon : agents conversationnels multilingues visiteurs (forteresse, oenotourisme), traçabilité parcellaire AOC Chinon, automatisation réservations caves, classification feedback clients. Tissu Touraine viticole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chinon : sessions dans votre domaine viticole, cave, restaurant ou en visio. Vignerons AOC, acteurs tourisme patrimoine, artisans, gérants TPE/PME chinonaises souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Chinon : sessions dans votre domaine viticole, cave, restaurant ou en visio. Vignerons AOC, acteurs tourisme patrimoine, artisans, gérants TPE/PME chinonaises souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Chinon : sessions dans votre domaine viticole, cave, restaurant ou en visio. Vignerons AOC, acteurs tourisme patrimoine, artisans, gérants PME/TPE chinonaises souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Chinon : sessions dans votre domaine viticole, cave, restaurant ou en visio. Vignerons AOC, acteurs tourisme patrimoine, artisans, gérants PME/TPE chinonaises souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

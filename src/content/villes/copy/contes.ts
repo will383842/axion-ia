@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const CONTES_COPY: VilleCopy = {
   pitchFr:
-    "Contes (06), village provençal de la vallée du Paillon dans le moyen-pays niçois, est un bourg résidentiel et commercial dynamique entre mer et montagne. Tissu TPE/PME artisanat BTP, commerces de proximité, professions libérales, services et agriculture (oléiculture). Axion-IA accompagne tout le tissu professionnel local.",
+    "Contes (06), village provençal de la vallée du Paillon dans le moyen-pays niçois, est un bourg résidentiel et commercial dynamique entre mer et montagne. Tissu PME/TPE artisanat BTP, commerces de proximité, professions libérales, services et agriculture (oléiculture). Axion-IA accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Contes (06), village provençal de la vallée du Paillon dans le moyen-pays niçois, est un bourg résidentiel et commercial dynamique entre mer et montagne. Tissu TPE/PME artisanat BTP, commerces de proximité, professions libérales, services et agriculture (oléiculture). Axion-IA accompagne tout le tissu professionnel local.",
+    "Contes (06), village provençal de la vallée du Paillon dans le moyen-pays niçois, est un bourg résidentiel et commercial dynamique entre mer et montagne. Tissu PME/TPE artisanat BTP, commerces de proximité, professions libérales, services et agriculture (oléiculture). Axion-IA accompagne tout le tissu professionnel local.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Contes (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, oléiculteurs, PME services et entreprises de la vallée du Paillon.",
   directAnswerEn:
@@ -38,12 +38,12 @@ export const CONTES_COPY: VilleCopy = {
       en: "Interventions IA sur site à Contes : formats adaptés à l'atelier artisan, commerce de village ou cabinet libéral. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Contes : automatisation devis BTP, gestion commandes agricoles, agents conversationnels client, CRM augmenté, classification documents. Adapté aux TPE/PME du moyen-pays niçois.",
-      en: "Implémentation IA à Contes : automatisation devis BTP, gestion commandes agricoles, agents conversationnels client, CRM augmenté, classification documents. Adapté aux TPE/PME du moyen-pays niçois.",
+      fr: "Implémentation IA à Contes : automatisation devis BTP, gestion commandes agricoles, agents conversationnels client, CRM augmenté, classification documents. Adapté aux PME/TPE du moyen-pays niçois.",
+      en: "Implémentation IA à Contes : automatisation devis BTP, gestion commandes agricoles, agents conversationnels client, CRM augmenté, classification documents. Adapté aux PME/TPE du moyen-pays niçois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Contes : sessions dans votre atelier, commerce, exploitation ou en visio. Artisans, commerçants, oléiculteurs et gérants TPE/PME de la vallée du Paillon souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Contes : sessions dans votre atelier, commerce, exploitation ou en visio. Artisans, commerçants, oléiculteurs et gérants TPE/PME de la vallée du Paillon souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Contes : sessions dans votre atelier, commerce, exploitation ou en visio. Artisans, commerçants, oléiculteurs et gérants PME/TPE de la vallée du Paillon souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Contes : sessions dans votre atelier, commerce, exploitation ou en visio. Artisans, commerçants, oléiculteurs et gérants PME/TPE de la vallée du Paillon souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

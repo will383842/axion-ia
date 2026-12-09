@@ -6,18 +6,18 @@ import type { VilleCopy } from "./types";
 
 export const GARDANNE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA intervient à Gardanne (21 597 habitants, Bouches-du-Rhône), commune située à 15 km au sud d'Aix-en-Provence et 25 km au nord de Marseille, intégrée à la Métropole d'Aix-Marseille-Provence. Cabinet IA dédié aux TPE et PME francophones, nous codons en custom (pas de no-code) pour le tissu industriel hérité de la mine de charbon (fermée en 2003) et de l'alumine Alteo (ex-Pechiney depuis 1893), ainsi que pour les services aux entreprises gravitant autour des zones d'activité Morandat, Bompertuis, Avon, La Palun et Novactis.",
+    "Axion-IA intervient à Gardanne (21 597 habitants, Bouches-du-Rhône), commune située à 15 km au sud d'Aix-en-Provence et 25 km au nord de Marseille, intégrée à la Métropole d'Aix-Marseille-Provence. Cabinet IA dédié aux PME et TPE francophones, nous codons en custom (pas de no-code) pour le tissu industriel hérité de la mine de charbon (fermée en 2003) et de l'alumine Alteo (ex-Pechiney depuis 1893), ainsi que pour les services aux entreprises gravitant autour des zones d'activité Morandat, Bompertuis, Avon, La Palun et Novactis.",
   pitchEn:
-    "Axion-IA intervient à Gardanne (21 597 habitants, Bouches-du-Rhône), commune située à 15 km au sud d'Aix-en-Provence et 25 km au nord de Marseille, intégrée à la Métropole d'Aix-Marseille-Provence. Cabinet IA dédié aux TPE et PME francophones, nous codons en custom (pas de no-code) pour le tissu industriel hérité de la mine de charbon (fermée en 2003) et de l'alumine Alteo (ex-Pechiney depuis 1893), ainsi que pour les services aux entreprises gravitant autour des zones d'activité Morandat, Bompertuis, Avon, La Palun et Novactis.",
+    "Axion-IA intervient à Gardanne (21 597 habitants, Bouches-du-Rhône), commune située à 15 km au sud d'Aix-en-Provence et 25 km au nord de Marseille, intégrée à la Métropole d'Aix-Marseille-Provence. Cabinet IA dédié aux PME et TPE francophones, nous codons en custom (pas de no-code) pour le tissu industriel hérité de la mine de charbon (fermée en 2003) et de l'alumine Alteo (ex-Pechiney depuis 1893), ainsi que pour les services aux entreprises gravitant autour des zones d'activité Morandat, Bompertuis, Avon, La Palun et Novactis.",
   directAnswerFr:
     "À Gardanne, Axion-IA accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) du bassin minier reconverti et de l'écosystème industriel-tech autour d'Alteo (400 salariés, 250 sous-traitants), de la centrale thermique biomasse (150 MW) et du campus École des Mines de Saint-Étienne (microélectronique). Nous concevons des outils sur mesure pour la sous-traitance industrielle, les bureaux d'études, les artisans BTP et les services tertiaires métropolitains. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}.",
   directAnswerEn:
     "À Gardanne, Axion-IA accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) du bassin minier reconverti et de l'écosystème industriel-tech autour d'Alteo (400 salariés, 250 sous-traitants), de la centrale thermique biomasse (150 MW) et du campus École des Mines de Saint-Étienne (microélectronique). Nous concevons des outils sur mesure pour la sous-traitance industrielle, les bureaux d'études, les artisans BTP et les services tertiaires métropolitains. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}.",
   seoHook: "industrie reconvertie & microélectronique",
   ecosystemFr:
-    "Gardanne combine un héritage minier-industriel (Alteo et son procédé d'alumine depuis 1893, centrale biomasse 150 MW) et une orientation tech via le campus École des Mines de Saint-Étienne dédié à la microélectronique. Cinq zones d'activité structurent le tissu local : Morandat (reconversion de l'ancien puits), Bompertuis, Avon, La Palun et Novactis. L'intégration à la Métropole Aix-Marseille-Provence ouvre l'accès à des donneurs d'ordre régionaux. Indies (mode, 50 salariés) et Traction Levage illustrent la diversification des TPE/PME locales.",
+    "Gardanne combine un héritage minier-industriel (Alteo et son procédé d'alumine depuis 1893, centrale biomasse 150 MW) et une orientation tech via le campus École des Mines de Saint-Étienne dédié à la microélectronique. Cinq zones d'activité structurent le tissu local : Morandat (reconversion de l'ancien puits), Bompertuis, Avon, La Palun et Novactis. L'intégration à la Métropole Aix-Marseille-Provence ouvre l'accès à des donneurs d'ordre régionaux. Indies (mode, 50 salariés) et Traction Levage illustrent la diversification des PME/TPE locales.",
   ecosystemEn:
-    "Gardanne combine un héritage minier-industriel (Alteo et son procédé d'alumine depuis 1893, centrale biomasse 150 MW) et une orientation tech via le campus École des Mines de Saint-Étienne dédié à la microélectronique. Cinq zones d'activité structurent le tissu local : Morandat (reconversion de l'ancien puits), Bompertuis, Avon, La Palun et Novactis. L'intégration à la Métropole Aix-Marseille-Provence ouvre l'accès à des donneurs d'ordre régionaux. Indies (mode, 50 salariés) et Traction Levage illustrent la diversification des TPE/PME locales.",
+    "Gardanne combine un héritage minier-industriel (Alteo et son procédé d'alumine depuis 1893, centrale biomasse 150 MW) et une orientation tech via le campus École des Mines de Saint-Étienne dédié à la microélectronique. Cinq zones d'activité structurent le tissu local : Morandat (reconversion de l'ancien puits), Bompertuis, Avon, La Palun et Novactis. L'intégration à la Métropole Aix-Marseille-Provence ouvre l'accès à des donneurs d'ordre régionaux. Indies (mode, 50 salariés) et Traction Levage illustrent la diversification des PME/TPE locales.",
   distancesFr:
     "Gardanne dispose de sa gare SNCF (liaisons Marseille et Aix-en-Provence). L'aéroport Marseille-Provence est à 25 minutes en voiture, la gare TGV d'Aix-en-Provence à 20 minutes. Les autoroutes A51, A8, A52 et A50 desservent le bassin minier.",
   distancesEn:
@@ -31,8 +31,8 @@ export const GARDANNE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA sur site à Gardanne dès {{price:audit-flash|flat}} : analyse des process des TPE et PME industrielles (sous-traitants Alteo, BTP, bureaux d'études microélectronique) pour cibler 3 à 5 cas d'usage prioritaires en code custom.",
-      en: "Audit sur place IA sur site à Gardanne dès {{price:audit-flash|flat}} : analyse des process des TPE et PME industrielles (sous-traitants Alteo, BTP, bureaux d'études microélectronique) pour cibler 3 à 5 cas d'usage prioritaires en code custom.",
+      fr: "Audit sur place IA sur site à Gardanne dès {{price:audit-flash|flat}} : analyse des process des PME et TPE industrielles (sous-traitants Alteo, BTP, bureaux d'études microélectronique) pour cibler 3 à 5 cas d'usage prioritaires en code custom.",
+      en: "Audit sur place IA sur site à Gardanne dès {{price:audit-flash|flat}} : analyse des process des PME et TPE industrielles (sous-traitants Alteo, BTP, bureaux d'études microélectronique) pour cibler 3 à 5 cas d'usage prioritaires en code custom.",
     },
     interventions: {
       fr: "Interventions IA à Gardanne dès {{price:intervention-4h|flat}} : automatisation devis-commandes pour la sous-traitance industrielle, outils de suivi pour artisans BTP des ZA Morandat-Bompertuis-Novactis, assistants tertiaires pour TPE métropolitaines.",
@@ -43,14 +43,14 @@ export const GARDANNE_COPY: VilleCopy = {
       en: "Implémentation IA à Gardanne dès {{price:impl-poc|entry}} : intégration d'agents codés sur mesure pour PME industrielles et tertiaires, connectés à leurs ERP/CRM existants, sans no-code, dans le bassin Aix-Marseille-Gardanne.",
     },
     unAUn: {
-      fr: "Accompagnement 1-à-1 à Gardanne dès {{price:intervention-dirigeants|flat}} pour dirigeants de TPE et PME : montée en compétences IA pratique, ancrée sur des cas réels du bassin minier reconverti et de la métropole Aix-Marseille-Provence.",
-      en: "Accompagnement 1-à-1 à Gardanne dès {{price:intervention-dirigeants|flat}} pour dirigeants de TPE et PME : montée en compétences IA pratique, ancrée sur des cas réels du bassin minier reconverti et de la métropole Aix-Marseille-Provence.",
+      fr: "Accompagnement 1-à-1 à Gardanne dès {{price:intervention-dirigeants|flat}} pour dirigeants de PME et TPE : montée en compétences IA pratique, ancrée sur des cas réels du bassin minier reconverti et de la métropole Aix-Marseille-Provence.",
+      en: "Accompagnement 1-à-1 à Gardanne dès {{price:intervention-dirigeants|flat}} pour dirigeants de PME et TPE : montée en compétences IA pratique, ancrée sur des cas réels du bassin minier reconverti et de la métropole Aix-Marseille-Provence.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Gardanne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce bassin minier reconverti où l'industrie lourde — Alteo et son alumine depuis 1893, centrale biomasse Gazel Énergie de 150 MW sur le site de Meyreuil-Gardanne — côtoie la microélectronique du campus Georges Charpak Provence de l'École des Mines de Saint-Étienne et un tissu dense de TPE-PME de la sous-traitance, du BTP et des services métropolitains répartis sur les ZA Morandat, Bompertuis, Avon, La Palun et Novactis. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Gardanne, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Gardanne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce bassin minier reconverti où l'industrie lourde — Alteo et son alumine depuis 1893, centrale biomasse Gazel Énergie de 150 MW sur le site de Meyreuil-Gardanne — côtoie la microélectronique du campus Georges Charpak Provence de l'École des Mines de Saint-Étienne et un tissu dense de TPE-PME de la sous-traitance, du BTP et des services métropolitains répartis sur les ZA Morandat, Bompertuis, Avon, La Palun et Novactis. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Gardanne, itérations à distance.",
         whyHere: [
           "Sous-traitance industrielle gravitant autour d'Alteo (alumine de spécialité depuis 1893, 400 salariés, 250 sous-traitants) et de la centrale Gazel Énergie : on construit des portails fournisseurs, configurateurs de devis et suivis de commandes augmentés à l'IA, branchés sur vos ERP/MES, pour fluidifier la chaîne donneur d'ordre et tracer chaque pièce du bassin minier reconverti.",
           "Bureaux d'études et R&D microélectronique liés au campus Georges Charpak Provence de l'École des Mines : interfaces techniques exigeantes, recherche sémantique sur documentation, brevets et data de caractérisation, et applications métier sur mesure pensées pour des équipes d'ingénieurs et de chercheurs habituées aux salles blanches et aux flux de prototypage.",
@@ -61,7 +61,7 @@ export const GARDANNE_COPY: VilleCopy = {
           {
             step: "Cadrage à Gardanne",
             detail:
-              "Atelier sur site — cœur de ville place du marché, ZA Morandat sur l'ancien puits Yvon Morandat, Bompertuis ou Novactis : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux industriels. On cartographie vos cas d'usage et on remet un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — cœur de ville place du marché, ZA Morandat sur l'ancien puits Yvon Morandat, Bompertuis ou Novactis : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux industriels. On cartographie vos cas d'usage et on remet un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -81,7 +81,7 @@ export const GARDANNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à tout prestataire régional ou le reprendre en interne.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -129,14 +129,14 @@ export const GARDANNE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Gardanne, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez et ce que vous obtenez avant de signer, qu'il s'agisse d'une vitrine ou d'une plateforme SaaS IA-native.",
+            a: "Oui. Après le cadrage sur site à Gardanne, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez et ce que vous obtenez avant de signer, qu'il s'agisse d'une vitrine ou d'une plateforme SaaS IA-native.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous savez ce que vous payez avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine production. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in, transférable à tout prestataire de la Métropole Aix-Marseille-Provence ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, vous savez ce que vous payez avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine production. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Gardanne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce bassin minier reconverti où l'industrie lourde — Alteo et son alumine depuis 1893, centrale biomasse Gazel Énergie de 150 MW sur le site de Meyreuil-Gardanne — côtoie la microélectronique du campus Georges Charpak Provence de l'École des Mines de Saint-Étienne et un tissu dense de TPE-PME de la sous-traitance, du BTP et des services métropolitains répartis sur les ZA Morandat, Bompertuis, Avon, La Palun et Novactis. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Gardanne, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Gardanne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce bassin minier reconverti où l'industrie lourde — Alteo et son alumine depuis 1893, centrale biomasse Gazel Énergie de 150 MW sur le site de Meyreuil-Gardanne — côtoie la microélectronique du campus Georges Charpak Provence de l'École des Mines de Saint-Étienne et un tissu dense de TPE-PME de la sous-traitance, du BTP et des services métropolitains répartis sur les ZA Morandat, Bompertuis, Avon, La Palun et Novactis. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Gardanne, itérations à distance.",
         whyHere: [
           "Sous-traitance industrielle gravitant autour d'Alteo (alumine de spécialité depuis 1893, 400 salariés, 250 sous-traitants) et de la centrale Gazel Énergie : on construit des portails fournisseurs, configurateurs de devis et suivis de commandes augmentés à l'IA, branchés sur vos ERP/MES, pour fluidifier la chaîne donneur d'ordre et tracer chaque pièce du bassin minier reconverti.",
           "Bureaux d'études et R&D microélectronique liés au campus Georges Charpak Provence de l'École des Mines : interfaces techniques exigeantes, recherche sémantique sur documentation, brevets et data de caractérisation, et applications métier sur mesure pensées pour des équipes d'ingénieurs et de chercheurs habituées aux salles blanches et aux flux de prototypage.",
@@ -147,7 +147,7 @@ export const GARDANNE_COPY: VilleCopy = {
           {
             step: "Cadrage à Gardanne",
             detail:
-              "Atelier sur site — cœur de ville place du marché, ZA Morandat sur l'ancien puits Yvon Morandat, Bompertuis ou Novactis : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux industriels. On cartographie vos cas d'usage et on remet un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — cœur de ville place du marché, ZA Morandat sur l'ancien puits Yvon Morandat, Bompertuis ou Novactis : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux industriels. On cartographie vos cas d'usage et on remet un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -167,7 +167,7 @@ export const GARDANNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à tout prestataire régional ou le reprendre en interne.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -215,11 +215,11 @@ export const GARDANNE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Gardanne, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez et ce que vous obtenez avant de signer, qu'il s'agisse d'une vitrine ou d'une plateforme SaaS IA-native.",
+            a: "Oui. Après le cadrage sur site à Gardanne, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez et ce que vous obtenez avant de signer, qu'il s'agisse d'une vitrine ou d'une plateforme SaaS IA-native.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous savez ce que vous payez avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine production. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in, transférable à tout prestataire de la Métropole Aix-Marseille-Provence ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, vous savez ce que vous payez avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine production. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
     },
   },
@@ -243,7 +243,7 @@ export const GARDANNE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux profitent le plus de l'IA à Gardanne ?",
-      a: "Les TPE et PME de la sous-traitance industrielle (gravitant autour d'Alteo), les artisans BTP, les bureaux d'études microélectronique liés à l'École des Mines, et les services tertiaires métropolitains gagnent le plus en automatisation IA custom.",
+      a: "Les PME et TPE de la sous-traitance industrielle (gravitant autour d'Alteo), les artisans BTP, les bureaux d'études microélectronique liés à l'École des Mines, et les services tertiaires métropolitains gagnent le plus en automatisation IA custom.",
     },
     {
       q: "Intervenez-vous à Gardanne ?",

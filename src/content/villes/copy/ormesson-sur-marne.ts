@@ -9,9 +9,9 @@ export const ORMESSON_SUR_MARNE_COPY: VilleCopy = {
   pitchEn:
     "Ormesson-sur-Marne (94), commune résidentielle verdoyante des bords de Marne, allie cadre de vie privilégié et tissu économique de proximité. TPE services et artisanat, PME conseil, commerces de centre-ville, professions libérales santé, immobilier. Axion-IA y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ormesson-sur-Marne (94). Nous accompagnons TPE et PME : prestataires de services et artisans, cabinets conseil, commerçants de centre-ville, professions libérales santé, agences immobilières. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ormesson-sur-Marne (94). Nous accompagnons PME et TPE : prestataires de services et artisans, cabinets conseil, commerçants de centre-ville, professions libérales santé, agences immobilières. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ormesson-sur-Marne (94). Nous accompagnons TPE et PME : prestataires de services et artisans, cabinets conseil, commerçants de centre-ville, professions libérales santé, agences immobilières. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ormesson-sur-Marne (94). Nous accompagnons PME et TPE : prestataires de services et artisans, cabinets conseil, commerçants de centre-ville, professions libérales santé, agences immobilières. Audit sur place sur mesure.",
   seoHook: "services artisanat & conseil",
   ecosystemFr:
     "Ormesson-sur-Marne est une commune résidentielle verdoyante des bords de Marne, entre Sucy-en-Brie et Noiseau. Tissu TPE services et artisanat, PME conseil, commerces de centre-ville, professions libérales santé, immobilier.",
@@ -42,8 +42,8 @@ export const ORMESSON_SUR_MARNE_COPY: VilleCopy = {
       en: "Implémentation IA à Ormesson-sur-Marne : automatisation gestion clients cabinets conseil, CRM augmenté commerces, prise de rendez-vous IA professions santé, estimation automatisée immobilier.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ormesson-sur-Marne : sessions dans votre cabinet, bureau, agence ou en visio. Dirigeants TPE/PME ormessonnais, consultants, commerçants, professionnels de santé.",
-      en: "Coaching 1-to-1 à Ormesson-sur-Marne : sessions dans votre cabinet, bureau, agence ou en visio. Dirigeants TPE/PME ormessonnais, consultants, commerçants, professionnels de santé.",
+      fr: "Coaching 1-to-1 à Ormesson-sur-Marne : sessions dans votre cabinet, bureau, agence ou en visio. Dirigeants PME/TPE ormessonnais, consultants, commerçants, professionnels de santé.",
+      en: "Coaching 1-to-1 à Ormesson-sur-Marne : sessions dans votre cabinet, bureau, agence ou en visio. Dirigeants PME/TPE ormessonnais, consultants, commerçants, professionnels de santé.",
     },
   },
   faqGeolocalisee: [

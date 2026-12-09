@@ -9,9 +9,9 @@ export const BEAUMONT_COPY: VilleCopy = {
   pitchEn:
     "Beaumont (63), commune résidentielle au sud de Clermont-Ferrand, fait partie de Clermont Auvergne Métropole. Tissu PME tertiaires et services, professions libérales, commerces de proximité, TPE artisanat, immobilier résidentiel. Axion-IA accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont (63). Nous accompagnons TPE et PME : cabinets professions libérales, sociétés de services tertiaires, commerçants de proximité, artisans, professionnels de l'immobilier résidentiel.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont (63). Nous accompagnons PME et TPE : cabinets professions libérales, sociétés de services tertiaires, commerçants de proximité, artisans, professionnels de l'immobilier résidentiel.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont (63). Nous accompagnons TPE et PME : cabinets professions libérales, sociétés de services tertiaires, commerçants de proximité, artisans, professionnels de l'immobilier résidentiel.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont (63). Nous accompagnons PME et TPE : cabinets professions libérales, sociétés de services tertiaires, commerçants de proximité, artisans, professionnels de l'immobilier résidentiel.",
   seoHook: "tertiaires services & professions libérales",
   ecosystemFr:
     "Beaumont est une commune résidentielle prisée au sud de Clermont-Ferrand, intégrée à Clermont Auvergne Métropole. Tissu PME tertiaires, professions libérales (santé, juridique, conseil), commerces de proximité, TPE artisanat, immobilier résidentiel dynamique.",
@@ -42,8 +42,8 @@ export const BEAUMONT_COPY: VilleCopy = {
       en: "Implémentation IA à Beaumont : automatisation secrétariat médical, gestion dossiers juridiques, CRM augmentés PME, outils prise de rendez-vous, estimations immobilières IA.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Beaumont : sessions dans votre cabinet, bureau ou en visio. Professions libérales, gérants TPE/PME, commerçants, artisans, agents immobiliers beaumontois.",
-      en: "Coaching 1-to-1 à Beaumont : sessions dans votre cabinet, bureau ou en visio. Professions libérales, gérants TPE/PME, commerçants, artisans, agents immobiliers beaumontois.",
+      fr: "Coaching 1-to-1 à Beaumont : sessions dans votre cabinet, bureau ou en visio. Professions libérales, gérants PME/TPE, commerçants, artisans, agents immobiliers beaumontois.",
+      en: "Coaching 1-to-1 à Beaumont : sessions dans votre cabinet, bureau ou en visio. Professions libérales, gérants PME/TPE, commerçants, artisans, agents immobiliers beaumontois.",
     },
   },
   faqGeolocalisee: [

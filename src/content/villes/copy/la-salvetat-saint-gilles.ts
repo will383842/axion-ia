@@ -42,8 +42,8 @@ export const LA_SALVETAT_SAINT_GILLES_COPY: VilleCopy = {
       en: "Implémentation IA à La Salvetat-Saint-Gilles : automatisation gestion clients, devis artisans, classification documents, agents conversationnels pour TPE-PME ouest Toulouse.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Salvetat-Saint-Gilles : sessions dirigeants TPE et PME de l'ouest toulousain, dans vos locaux ou en visio.",
-      en: "Coaching 1-to-1 à La Salvetat-Saint-Gilles : sessions dirigeants TPE et PME de l'ouest toulousain, dans vos locaux ou en visio.",
+      fr: "Coaching 1-to-1 à La Salvetat-Saint-Gilles : sessions dirigeants PME et TPE de l'ouest toulousain, dans vos locaux ou en visio.",
+      en: "Coaching 1-to-1 à La Salvetat-Saint-Gilles : sessions dirigeants PME et TPE de l'ouest toulousain, dans vos locaux ou en visio.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const LA_SALVETAT_SAINT_GILLES_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel à La Salvetat-Saint-Gilles ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

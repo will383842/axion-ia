@@ -1,5 +1,5 @@
 // AUTO-GENERATED 2026-05-27 — T4 batch #22 Claude Code (Will).
-// Templeuve-en-Pévèle (59, Nord) — bourg rural du pays de Pévèle entre Lille et Douai, terroir agricole et tissu TPE/PME diversifié.
+// Templeuve-en-Pévèle (59, Nord) — bourg rural du pays de Pévèle entre Lille et Douai, terroir agricole et tissu PME/TPE diversifié.
 
 import type { VilleCopy } from "./types";
 
@@ -14,9 +14,9 @@ export const TEMPLEUVE_EN_PEVELE_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Templeuve-en-Pévèle (59). Nous accompagnons tous types d'activités : TPE artisans BTP et services du pays de Pévèle, PME agroalimentaire et industrie, exploitations agricoles, commerçants et services aux entreprises de la métropole lilloise et de l'arrondissement de Lille.",
   seoHook: "artisanat & agroalimentaire",
   ecosystemFr:
-    "Templeuve-en-Pévèle est positionnée à 20 min sud-est de Lille et 20 min nord de Douai, au cœur du pays de Pévèle, terroir rural et agricole entre la métropole lilloise et le bassin minier. Tissu TPE/PME diversifié : artisanat BTP, services, agroalimentaire, exploitations agricoles, commerces, services aux entreprises. Accès A23 et A1 vers Lille, Paris et la Belgique frontalière (Tournai 30 min).",
+    "Templeuve-en-Pévèle est positionnée à 20 min sud-est de Lille et 20 min nord de Douai, au cœur du pays de Pévèle, terroir rural et agricole entre la métropole lilloise et le bassin minier. Tissu PME/TPE diversifié : artisanat BTP, services, agroalimentaire, exploitations agricoles, commerces, services aux entreprises. Accès A23 et A1 vers Lille, Paris et la Belgique frontalière (Tournai 30 min).",
   ecosystemEn:
-    "Templeuve-en-Pévèle est positionnée à 20 min sud-est de Lille et 20 min nord de Douai, au cœur du pays de Pévèle, terroir rural et agricole entre la métropole lilloise et le bassin minier. Tissu TPE/PME diversifié : artisanat BTP, services, agroalimentaire, exploitations agricoles, commerces, services aux entreprises. Accès A23 et A1 vers Lille, Paris et la Belgique frontalière (Tournai 30 min).",
+    "Templeuve-en-Pévèle est positionnée à 20 min sud-est de Lille et 20 min nord de Douai, au cœur du pays de Pévèle, terroir rural et agricole entre la métropole lilloise et le bassin minier. Tissu PME/TPE diversifié : artisanat BTP, services, agroalimentaire, exploitations agricoles, commerces, services aux entreprises. Accès A23 et A1 vers Lille, Paris et la Belgique frontalière (Tournai 30 min).",
   distancesFr:
     "Lille à 20 min A23, Douai à 20 min, Orchies à 10 min, Seclin à 15 min, Tournai (Belgique) à 30 min, Valenciennes à 35 min, aéroport Lille-Lesquin à 25 min. Axes A23 et A1.",
   distancesEn:
@@ -38,12 +38,12 @@ export const TEMPLEUVE_EN_PEVELE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Templeuve-en-Pévèle : formats adaptés à l'atelier artisan, l'exploitation agricole, le commerce, la PME. Vos équipes repartent autonomes sur les outils IA usage quotidien.",
     },
     implementation: {
-      fr: "Implémentation IA à Templeuve-en-Pévèle : automatisation devis BTP, traçabilité agroalimentaire, optimisation cultures et élevages, agents IA service client, automatisation administrative TPE/PME.",
-      en: "Implémentation IA à Templeuve-en-Pévèle : automatisation devis BTP, traçabilité agroalimentaire, optimisation cultures et élevages, agents IA service client, automatisation administrative TPE/PME.",
+      fr: "Implémentation IA à Templeuve-en-Pévèle : automatisation devis BTP, traçabilité agroalimentaire, optimisation cultures et élevages, agents IA service client, automatisation administrative PME/TPE.",
+      en: "Implémentation IA à Templeuve-en-Pévèle : automatisation devis BTP, traçabilité agroalimentaire, optimisation cultures et élevages, agents IA service client, automatisation administrative PME/TPE.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Templeuve-en-Pévèle : sessions dans votre atelier, exploitation, commerce, PME ou en visio. Dirigeants TPE/PME, exploitants agricoles, artisans, commerçants du pays de Pévèle.",
-      en: "Coaching 1-to-1 à Templeuve-en-Pévèle : sessions dans votre atelier, exploitation, commerce, PME ou en visio. Dirigeants TPE/PME, exploitants agricoles, artisans, commerçants du pays de Pévèle.",
+      fr: "Coaching 1-to-1 à Templeuve-en-Pévèle : sessions dans votre atelier, exploitation, commerce, PME ou en visio. Dirigeants PME/TPE, exploitants agricoles, artisans, commerçants du pays de Pévèle.",
+      en: "Coaching 1-to-1 à Templeuve-en-Pévèle : sessions dans votre atelier, exploitation, commerce, PME ou en visio. Dirigeants PME/TPE, exploitants agricoles, artisans, commerçants du pays de Pévèle.",
     },
   },
   faqGeolocalisee: [

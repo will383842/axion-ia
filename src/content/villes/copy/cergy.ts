@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const CERGY_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Cergy, préfecture du Val-d'Oise (70 906 habitants en 2023), dans l'intégration concrète de l'IA dans leurs opérations quotidiennes. Au sein de la communauté d'agglomération de Cergy-Pontoise, la ville rassemble un tissu dense de PME tertiaires, de services aux entreprises et de structures liées à CY Cergy Paris Université et à l'ESSEC. Nos consultants se déplacent sur site pour cadrer un audit, prototyper un automatisme métier ou former un dirigeant, en code custom et sans dépendance à une plateforme no-code.",
+    "Axion-IA accompagne les PME et TPE de Cergy, préfecture du Val-d'Oise (70 906 habitants en 2023), dans l'intégration concrète de l'IA dans leurs opérations quotidiennes. Au sein de la communauté d'agglomération de Cergy-Pontoise, la ville rassemble un tissu dense de PME tertiaires, de services aux entreprises et de structures liées à CY Cergy Paris Université et à l'ESSEC. Nos consultants se déplacent sur site pour cadrer un audit, prototyper un automatisme métier ou former un dirigeant, en code custom et sans dépendance à une plateforme no-code.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Cergy, préfecture du Val-d'Oise (70 906 habitants en 2023), dans l'intégration concrète de l'IA dans leurs opérations quotidiennes. Au sein de la communauté d'agglomération de Cergy-Pontoise, la ville rassemble un tissu dense de PME tertiaires, de services aux entreprises et de structures liées à CY Cergy Paris Université et à l'ESSEC. Nos consultants se déplacent sur site pour cadrer un audit, prototyper un automatisme métier ou former un dirigeant, en code custom et sans dépendance à une plateforme no-code.",
+    "Axion-IA accompagne les PME et TPE de Cergy, préfecture du Val-d'Oise (70 906 habitants en 2023), dans l'intégration concrète de l'IA dans leurs opérations quotidiennes. Au sein de la communauté d'agglomération de Cergy-Pontoise, la ville rassemble un tissu dense de PME tertiaires, de services aux entreprises et de structures liées à CY Cergy Paris Université et à l'ESSEC. Nos consultants se déplacent sur site pour cadrer un audit, prototyper un automatisme métier ou former un dirigeant, en code custom et sans dépendance à une plateforme no-code.",
   directAnswerFr:
-    "Axion-IA intervient à Cergy auprès des TPE et PME de la communauté d'agglomération de Cergy-Pontoise, en priorité sur les automatisations métier, l'industrialisation d'usages IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Nos tarifs sont publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un à {{price:intervention-dirigeants|flat}}.",
+    "Axion-IA intervient à Cergy auprès des PME et TPE de la communauté d'agglomération de Cergy-Pontoise, en priorité sur les automatisations métier, l'industrialisation d'usages IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Nos tarifs sont publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un à {{price:intervention-dirigeants|flat}}.",
   directAnswerEn:
-    "Axion-IA intervient à Cergy auprès des TPE et PME de la communauté d'agglomération de Cergy-Pontoise, en priorité sur les automatisations métier, l'industrialisation d'usages IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Nos tarifs sont publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un à {{price:intervention-dirigeants|flat}}.",
+    "Axion-IA intervient à Cergy auprès des PME et TPE de la communauté d'agglomération de Cergy-Pontoise, en priorité sur les automatisations métier, l'industrialisation d'usages IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Nos tarifs sont publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un à {{price:intervention-dirigeants|flat}}.",
   seoHook: "TPE & PME · Cergy-Pontoise · IA opérationnelle code custom",
   ecosystemFr:
     "Cergy concentre un écosystème tertiaire structuré autour de la préfecture du Val-d'Oise, de l'ESSEC Business School et de CY Cergy Paris Université. Le bassin emploie une majorité de PME de services, de cabinets d'expertise et d'éditeurs logiciels, irrigués par les pôles voisins de Pontoise, Osny, Vauréal et Éragny-sur-Oise au sein de la communauté d'agglomération de Cergy-Pontoise.",
@@ -32,8 +32,8 @@ export const CERGY_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Cergy, un Audit sur place sur site ({{price:audit-flash|flat}}, 4 h) permet à un dirigeant de TPE ou PME de cartographier les processus chronophages — facturation, gestion documentaire, support client — et de cadrer un plan d'automatisation chiffré.",
-      en: "À Cergy, un Audit sur place sur site ({{price:audit-flash|flat}}, 4 h) permet à un dirigeant de TPE ou PME de cartographier les processus chronophages — facturation, gestion documentaire, support client — et de cadrer un plan d'automatisation chiffré.",
+      fr: "À Cergy, un Audit sur place sur site ({{price:audit-flash|flat}}, 4 h) permet à un dirigeant de PME ou TPE de cartographier les processus chronophages — facturation, gestion documentaire, support client — et de cadrer un plan d'automatisation chiffré.",
+      en: "À Cergy, un Audit sur place sur site ({{price:audit-flash|flat}}, 4 h) permet à un dirigeant de PME ou TPE de cartographier les processus chronophages — facturation, gestion documentaire, support client — et de cadrer un plan d'automatisation chiffré.",
     },
     interventions: {
       fr: "Nos interventions à Cergy (à partir de {{price:intervention-4h|flat}}) ciblent les automatisations à fort retour : extraction de données depuis emails ou PDF, pré-remplissage CRM, génération de devis, ou agents internes branchés sur les outils existants.",
@@ -44,8 +44,8 @@ export const CERGY_COPY: VilleCopy = {
       en: "Sur les projets d'implémentation à Cergy, Axion-IA code en TypeScript, Python ou Node.js — pas de plateforme no-code captive — et raccorde les briques IA aux ERP, CRM et systèmes documentaires des PME locales.",
     },
     unAUn: {
-      fr: "L'accompagnement un-à-un à Cergy (dès {{price:intervention-dirigeants|flat}}) s'adresse aux dirigeants de TPE et PME qui veulent comprendre, prioriser et arbitrer leurs usages IA sans déléguer la décision à un prestataire technique.",
-      en: "L'accompagnement un-à-un à Cergy (dès {{price:intervention-dirigeants|flat}}) s'adresse aux dirigeants de TPE et PME qui veulent comprendre, prioriser et arbitrer leurs usages IA sans déléguer la décision à un prestataire technique.",
+      fr: "L'accompagnement un-à-un à Cergy (dès {{price:intervention-dirigeants|flat}}) s'adresse aux dirigeants de PME et TPE qui veulent comprendre, prioriser et arbitrer leurs usages IA sans déléguer la décision à un prestataire technique.",
+      en: "L'accompagnement un-à-un à Cergy (dès {{price:intervention-dirigeants|flat}}) s'adresse aux dirigeants de PME et TPE qui veulent comprendre, prioriser et arbitrer leurs usages IA sans déléguer la décision à un prestataire technique.",
     },
   },
   services: {
@@ -122,7 +122,7 @@ export const CERGY_COPY: VilleCopy = {
           },
           {
             q: "Quel est le délai pour obtenir un devis à Cergy ?",
-            a: "Nous envoyons un devis à partir de 24-48 h selon la complexité du projet (site vitrine, e-commerce multi-CMS, plateforme SaaS IA-native). Le cadrage initial se tient sur site à Cergy ou dans votre commune de l'agglomération.",
+            a: "Nous envoyons un devis selon la complexité du projet (site vitrine, e-commerce multi-CMS, plateforme SaaS IA-native). Le cadrage initial se tient sur site à Cergy ou dans votre commune de l'agglomération.",
           },
           {
             q: "Faites-vous l'UX/UI et le mobile, ou seulement la partie IA ?",
@@ -134,7 +134,7 @@ export const CERGY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité. Développement en code custom (TypeScript, Python, Node.js), hébergement Europe et conformité RGPD par défaut, sans dépendance à une plateforme no-code captive. Vous conservez la pleine propriété du code, des prompts et des intégrations, transférables à tout intégrateur d'Île-de-France ou repris en interne. UX/UI, mobile, e-commerce multi-CMS et briques IA livrés par une seule équipe, du cadrage sur site à Cergy jusqu'à la passation.",
+          "Devis selon la complexité. Développement en code custom (TypeScript, Python, Node.js), hébergement Europe et conformité RGPD par défaut, sans dépendance à une plateforme no-code captive. Vous conservez la pleine propriété du code, des prompts et des intégrations. UX/UI, mobile, e-commerce multi-CMS et briques IA livrés par une seule équipe, du cadrage sur site à Cergy jusqu'à la passation.",
       },
       en: {
         hero: "Cergy, prefecture of Val-d'Oise and heart of the Cergy-Pontoise agglomeration (~92,000 jobs, ~11,000 companies), concentrates a rare fabric: SPIE's European headquarters and the Saint-Christophe Campus (~1,800 staff across 30+ companies), the 3M / 3M Health headquarters, Louis Vuitton Malletier's largest logistics center worldwide, ESSEC and its Essec Ventures incubator, and three signature sectors — eco-mobility (Johnson Controls), cosmetics-health (Cosmetic Valley) and aerospace-security (ASTech, ~6,000 jobs). Axion-IA designs AI-augmented websites and SaaS platforms for this industry-services-retail mix, in custom code, EU hosting GDPR, with no vendor lock-in.",
@@ -208,7 +208,7 @@ export const CERGY_COPY: VilleCopy = {
           },
           {
             q: "How long to get a quote in Cergy?",
-            a: "We send a quote from 24-48 h depending on project complexity (showcase site, multi-CMS e-commerce, AI-native SaaS platform). The initial framing is held on site in Cergy or your agglomeration commune.",
+            a: "We send a quote depending on project complexity (showcase site, multi-CMS e-commerce, AI-native SaaS platform). The initial framing is held on site in Cergy or your agglomeration commune.",
           },
           {
             q: "Do you handle UX/UI and mobile, or only the AI part?",
@@ -220,7 +220,7 @@ export const CERGY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity. Development in custom code (TypeScript, Python, Node.js), EU hosting and GDPR compliance by default, with no dependency on a captive no-code platform. You keep full ownership of the code, prompts and integrations, transferable to any Île-de-France integrator or taken in-house. UX/UI, mobile, multi-CMS e-commerce and AI blocks delivered by a single team, from on-site framing in Cergy to handover.",
+          "Quote depending on complexity. Development in custom code (TypeScript, Python, Node.js), EU hosting and GDPR compliance by default, with no dependency on a captive no-code platform. You keep full ownership of the code, prompts and integrations, transferable to any Île-de-France integrator or taken in-house. UX/UI, mobile, multi-CMS e-commerce and AI blocks delivered by a single team, from on-site framing in Cergy to handover.",
       },
     },
   },
@@ -228,7 +228,7 @@ export const CERGY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs Axion-IA pour une intervention à Cergy ?",
-      a: "Nos tarifs publics s'appliquent à Cergy comme partout en France : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Aucun forfait caché, devis envoyé sous 48 h.",
+      a: "Nos tarifs publics s'appliquent à Cergy comme partout en France : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Aucun forfait caché, devis envoyé dans un délai précisé au devis.",
     },
     {
       q: "Sous quel délai un consultant Axion-IA peut-il se déplacer à Cergy ?",

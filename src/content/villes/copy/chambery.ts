@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const CHAMBERY_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Chambéry, préfecture de la Savoie et capitale historique du duché, dans leurs projets d'intelligence artificielle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site auprès des PME agroalimentaires (Beaufort, Tomme, Tipiak), des sous-traitants automobiles et mécaniques de précision, des hôteliers-restaurateurs des stations alpines et des commerçants du centre historique pour auditer, déployer et former à l'IA générative avec un ROI chiffré.",
+    "Axion-IA accompagne les PME et TPE de Chambéry, préfecture de la Savoie et capitale historique du duché, dans leurs projets d'intelligence artificielle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site auprès des PME agroalimentaires (Beaufort, Tomme, Tipiak), des sous-traitants automobiles et mécaniques de précision, des hôteliers-restaurateurs des stations alpines et des commerçants du centre historique pour auditer, déployer et former à l'IA générative avec un ROI chiffré.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Chambéry, préfecture de la Savoie et capitale historique du duché, dans leurs projets d'intelligence artificielle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site auprès des PME agroalimentaires (Beaufort, Tomme, Tipiak), des sous-traitants automobiles et mécaniques de précision, des hôteliers-restaurateurs des stations alpines et des commerçants du centre historique pour auditer, déployer et former à l'IA générative avec un ROI chiffré.",
+    "Axion-IA accompagne les PME et TPE de Chambéry, préfecture de la Savoie et capitale historique du duché, dans leurs projets d'intelligence artificielle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site auprès des PME agroalimentaires (Beaufort, Tomme, Tipiak), des sous-traitants automobiles et mécaniques de précision, des hôteliers-restaurateurs des stations alpines et des commerçants du centre historique pour auditer, déployer et former à l'IA générative avec un ROI chiffré.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Chambéry (Savoie, 60 000 habitants) et de son bassin alpin. Nous proposons un Audit sur place sur mesure, des interventions sur site, l'implémentation de solutions IA générative et du coaching un-à-un pour dirigeants. Priorité aux TPE agroalimentaires, PME industrielles de précision, hôtellerie-restauration des stations et commerces du vieux Chambéry. Engagement ROI chiffré, conformité RGPD et AI Act, pas de devis opaque.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les PME et TPE de Chambéry (Savoie, 60 000 habitants) et de son bassin alpin. Nous proposons un Audit sur place sur mesure, des interventions sur site, l'implémentation de solutions IA générative et du coaching un-à-un pour dirigeants. Priorité aux TPE agroalimentaires, PME industrielles de précision, hôtellerie-restauration des stations et commerces du vieux Chambéry. Engagement ROI chiffré, conformité RGPD et AI Act, pas de devis opaque.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Chambéry (Savoie, 60 000 habitants) et de son bassin alpin. Nous proposons un Audit sur place sur mesure, des interventions sur site, l'implémentation de solutions IA générative et du coaching un-à-un pour dirigeants. Priorité aux TPE agroalimentaires, PME industrielles de précision, hôtellerie-restauration des stations et commerces du vieux Chambéry. Engagement ROI chiffré, conformité RGPD et AI Act, pas de devis opaque.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les PME et TPE de Chambéry (Savoie, 60 000 habitants) et de son bassin alpin. Nous proposons un Audit sur place sur mesure, des interventions sur site, l'implémentation de solutions IA générative et du coaching un-à-un pour dirigeants. Priorité aux TPE agroalimentaires, PME industrielles de précision, hôtellerie-restauration des stations et commerces du vieux Chambéry. Engagement ROI chiffré, conformité RGPD et AI Act, pas de devis opaque.",
   seoHook: "agroalimentaire & industrie de précision",
   ecosystemFr:
-    "Chambéry concentre un tissu de TPE et PME unique en France : agroalimentaire savoyard sous IGP/AOP (Beaufort, Tomme des Bauges, Tipiak), sous-traitance automobile et mécanique de précision dans l'orbite Renault Trucks/Toyota/Volvo, Université Savoie Mont Blanc (12 000 étudiants), Institut National de l'Énergie Solaire (INES) sur le campus de Technolac, et porte d'entrée des stations alpines (Trois Vallées, Les Arcs, La Plagne, Tarentaise, Maurienne). Le sillon alpin structure les pôles Tenerrdis (énergie) et Minalogic (microélectronique).",
+    "Chambéry concentre un tissu de PME et TPE unique en France : agroalimentaire savoyard sous IGP/AOP (Beaufort, Tomme des Bauges, Tipiak), sous-traitance automobile et mécanique de précision dans l'orbite Renault Trucks/Toyota/Volvo, Université Savoie Mont Blanc (12 000 étudiants), Institut National de l'Énergie Solaire (INES) sur le campus de Technolac, et porte d'entrée des stations alpines (Trois Vallées, Les Arcs, La Plagne, Tarentaise, Maurienne). Le sillon alpin structure les pôles Tenerrdis (énergie) et Minalogic (microélectronique).",
   ecosystemEn:
-    "Chambéry concentre un tissu de TPE et PME unique en France : agroalimentaire savoyard sous IGP/AOP (Beaufort, Tomme des Bauges, Tipiak), sous-traitance automobile et mécanique de précision dans l'orbite Renault Trucks/Toyota/Volvo, Université Savoie Mont Blanc (12 000 étudiants), Institut National de l'Énergie Solaire (INES) sur le campus de Technolac, et porte d'entrée des stations alpines (Trois Vallées, Les Arcs, La Plagne, Tarentaise, Maurienne). Le sillon alpin structure les pôles Tenerrdis (énergie) et Minalogic (microélectronique).",
+    "Chambéry concentre un tissu de PME et TPE unique en France : agroalimentaire savoyard sous IGP/AOP (Beaufort, Tomme des Bauges, Tipiak), sous-traitance automobile et mécanique de précision dans l'orbite Renault Trucks/Toyota/Volvo, Université Savoie Mont Blanc (12 000 étudiants), Institut National de l'Énergie Solaire (INES) sur le campus de Technolac, et porte d'entrée des stations alpines (Trois Vallées, Les Arcs, La Plagne, Tarentaise, Maurienne). Le sillon alpin structure les pôles Tenerrdis (énergie) et Minalogic (microélectronique).",
   distancesFr:
     "Chambéry est un carrefour autoroutier majeur des Alpes du Nord : Lyon à 100 km (A43), Annecy à 50 km (A41 Nord), Genève à 90 km, Turin à 200 km via le tunnel du Fréjus. Gare TGV Chambéry-Challes-les-Eaux au cœur de la ville (Paris 3h, Lyon 1h, Annecy 45 min). Aéroport Chambéry-Savoie Mont Blanc desservi en saison ski par les low-cost UK et Pays-Bas. Stations à 30-90 min : Tarentaise et Maurienne.",
   distancesEn:
@@ -30,24 +30,24 @@ export const CHAMBERY_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place sur mesure à Chambéry pour TPE et PME : cartographie des cas d'usage IA chez les agroalimentaires savoyards, sous-traitants automobiles et hôteliers-restaurateurs des stations, avec ROI chiffré sur 90 jours.",
-      en: "Audit sur place sur mesure à Chambéry pour TPE et PME : cartographie des cas d'usage IA chez les agroalimentaires savoyards, sous-traitants automobiles et hôteliers-restaurateurs des stations, avec ROI chiffré sur 90 jours.",
+      fr: "Audit sur place sur mesure à Chambéry pour PME et TPE : cartographie des cas d'usage IA chez les agroalimentaires savoyards, sous-traitants automobiles et hôteliers-restaurateurs des stations, avec ROI chiffré sur 90 jours.",
+      en: "Audit sur place sur mesure à Chambéry pour PME et TPE : cartographie des cas d'usage IA chez les agroalimentaires savoyards, sous-traitants automobiles et hôteliers-restaurateurs des stations, avec ROI chiffré sur 90 jours.",
     },
     interventions: {
-      fr: "Interventions sur site à Chambéry et dans son bassin alpin (Tarentaise, Maurienne, Annecy à 50 km) pour automatiser les processus administratifs, commerciaux et industriels des TPE et PME locales.",
-      en: "Interventions sur site à Chambéry et dans son bassin alpin (Tarentaise, Maurienne, Annecy à 50 km) pour automatiser les processus administratifs, commerciaux et industriels des TPE et PME locales.",
+      fr: "Interventions sur site à Chambéry et dans son bassin alpin (Tarentaise, Maurienne, Annecy à 50 km) pour automatiser les processus administratifs, commerciaux et industriels des PME et TPE locales.",
+      en: "Interventions sur site à Chambéry et dans son bassin alpin (Tarentaise, Maurienne, Annecy à 50 km) pour automatiser les processus administratifs, commerciaux et industriels des PME et TPE locales.",
     },
     implementation: {
       fr: "Implémentation de solutions IA générative sur le campus Technolac de Chambéry et dans le sillon alpin, en lien avec les pôles Tenerrdis et Minalogic, pour les PME industrielles de précision.",
       en: "Implémentation de solutions IA générative sur le campus Technolac de Chambéry et dans le sillon alpin, en lien avec les pôles Tenerrdis et Minalogic, pour les PME industrielles de précision.",
     },
     unAUn: {
-      fr: "Coaching un-à-un à Chambéry pour dirigeants de TPE et PME savoyardes : prise en main concrète de l'IA générative appliquée à leur métier (agroalimentaire, industrie, tourisme alpin, commerce de proximité).",
-      en: "Coaching un-à-un à Chambéry pour dirigeants de TPE et PME savoyardes : prise en main concrète de l'IA générative appliquée à leur métier (agroalimentaire, industrie, tourisme alpin, commerce de proximité).",
+      fr: "Coaching un-à-un à Chambéry pour dirigeants de PME et TPE savoyardes : prise en main concrète de l'IA générative appliquée à leur métier (agroalimentaire, industrie, tourisme alpin, commerce de proximité).",
+      en: "Coaching un-à-un à Chambéry pour dirigeants de PME et TPE savoyardes : prise en main concrète de l'IA générative appliquée à leur métier (agroalimentaire, industrie, tourisme alpin, commerce de proximité).",
     },
     sitesWeb: {
-      fr: "Conception de sites web augmentés et plateformes SaaS IA sur mesure pour les TPE et PME de Chambéry : producteurs IGP/AOP, hôtels-restaurants des stations, commerçants du centre historique, sous-traitants industriels.",
-      en: "Conception de sites web augmentés et plateformes SaaS IA sur mesure pour les TPE et PME de Chambéry : producteurs IGP/AOP, hôtels-restaurants des stations, commerçants du centre historique, sous-traitants industriels.",
+      fr: "Conception de sites web augmentés et plateformes SaaS IA sur mesure pour les PME et TPE de Chambéry : producteurs IGP/AOP, hôtels-restaurants des stations, commerçants du centre historique, sous-traitants industriels.",
+      en: "Conception de sites web augmentés et plateformes SaaS IA sur mesure pour les PME et TPE de Chambéry : producteurs IGP/AOP, hôtels-restaurants des stations, commerçants du centre historique, sous-traitants industriels.",
     },
   },
   services: {
@@ -84,7 +84,7 @@ export const CHAMBERY_COPY: VilleCopy = {
           {
             step: "Recette, formation et passation",
             detail:
-              "Tests d'acceptation sur site, formation de vos équipes à l'édition et au pilotage de l'IA, remise de la documentation. Vous gardez la main complète : code, modèles et accès restent chez vous, transférables à tout prestataire de la French Tech Alpes.",
+              "Tests d'acceptation sur site, formation de vos équipes à l'édition et au pilotage de l'IA, remise de la documentation. Vous gardez la main complète : code, modèles et accès restent chez vous.",
           },
         ],
         pricing: [
@@ -132,11 +132,11 @@ export const CHAMBERY_COPY: VilleCopy = {
           },
           {
             q: "Mes données et mon code restent-ils chez moi après le projet ?",
-            a: "Toujours. Code source, modèles IA, accès d'hébergement et documentation vous sont intégralement remis. L'hébergement est en UE et conforme RGPD par défaut. Aucun verrou éditeur : vous pouvez reprendre la maintenance en interne ou la confier à tout prestataire de la French Tech in the Alps.",
+            a: "Toujours. Code source, modèles IA, accès d'hébergement et documentation vous sont intégralement remis. L'hébergement est en UE et conforme RGPD par défaut.",
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre défini à la signature. Devis à partir de 24 à 48 h selon la complexité. Hébergement en UE conforme RGPD par défaut, DPO sur demande. Aucun lock-in éditeur : code source, modèles IA, contenus et accès restent intégralement votre propriété, transférables à tout intégrateur de la French Tech Alpes ou repris par vos équipes. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée — une seule équipe pour tout votre projet sites web et SaaS à Chambéry.",
+          "Engagement contractuel sur le périmètre défini à la signature. Devis selon la complexité. Hébergement en UE conforme RGPD par défaut, DPO sur demande. Aucun lock-in éditeur : code source, modèles IA, contenus et accès restent intégralement votre propriété, transférables à tout intégrateur de la French Tech Alpes ou repris par vos équipes. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée — une seule équipe pour tout votre projet sites web et SaaS à Chambéry.",
       },
       en: {
         hero: "In Chambéry, digital is no abstraction: it clusters at the Savoie Technolac park (~230 companies, ~1,000 researchers, the INES solar-energy institute) and lives in editors born here — Pixminds (Lexip mouse, awarded at CES Las Vegas), Lunabee Studio (mobile apps), Geomap-imagis and GeoCode (GIS geo-solutions), or Resalab, the white-label booking SaaS adopted by alpine tourism offices. Axion-IA designs AI-augmented websites and SaaS platforms on site for this fabric: Technolac editors, Alpes Tourisme Lab startups, hotel-restaurants of the Tarentaise/Maurienne resorts, Savoyard brands (Opinel, Cafés Folliet) and Bissy industrials. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
@@ -222,7 +222,7 @@ export const CHAMBERY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Contractual commitment on the scope defined at signature. Quote from 24 to 48 hours depending on complexity. EU GDPR-compliant hosting by default, DPO on request. No vendor lock-in: source code, AI models, content and access remain entirely your property, transferable to any French Tech Alpes integrator or taken back in-house. We claim UX/UI, mobile, multi-CMS e-commerce and applied AI — a single team for your entire websites and SaaS project in Chambéry.",
+          "Contractual commitment on the scope defined at signature. Quote based on complexity. EU GDPR-compliant hosting by default, DPO on request. No vendor lock-in: source code, AI models, content and access remain entirely your property, transferable to any French Tech Alpes integrator or taken back in-house. We claim UX/UI, mobile, multi-CMS e-commerce and applied AI — a single team for your entire websites and SaaS project in Chambéry.",
       },
     },
   },
@@ -230,11 +230,11 @@ export const CHAMBERY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il sur site à Chambéry et dans les stations savoyardes ?",
-      a: "Oui, nos experts IA seniors interviennent à Chambéry, dans toute la Savoie et les stations de Tarentaise et Maurienne, pour auditer, intégrer et former les équipes des TPE et PME locales directement sur leur site de production.",
+      a: "Oui, nos experts IA seniors interviennent à Chambéry, dans toute la Savoie et les stations de Tarentaise et Maurienne, pour auditer, intégrer et former les équipes des PME et TPE locales directement sur leur site de production.",
     },
     {
       q: "Quels secteurs accompagnez-vous prioritairement à Chambéry ?",
-      a: "Nous priorisons les TPE et PME agroalimentaires sous IGP/AOP (Beaufort, Tomme, Tipiak), les sous-traitants automobiles et mécaniques de précision, les hôteliers-restaurateurs des stations alpines, le BTP de rénovation thermique et les commerçants du vieux Chambéry. Les ETI sont accompagnées plus marginalement.",
+      a: "Nous priorisons les PME et TPE agroalimentaires sous IGP/AOP (Beaufort, Tomme, Tipiak), les sous-traitants automobiles et mécaniques de précision, les hôteliers-restaurateurs des stations alpines, le BTP de rénovation thermique et les commerçants du vieux Chambéry. Les ETI sont accompagnées plus marginalement.",
     },
     {
       q: "Comment Axion-IA s'adapte-t-il à la saisonnalité du tourisme alpin chambérien ?",
@@ -250,7 +250,7 @@ export const CHAMBERY_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA garantit-il la conformité RGPD et AI Act à Chambéry ?",
-      a: "Oui, toutes nos interventions à Chambéry intègrent par défaut la conformité RGPD et le règlement européen AI Act. Nos experts IA seniors documentent les traitements, les fournisseurs de modèles et les risques, avec une traçabilité auditable pour les TPE et PME savoyardes.",
+      a: "Oui, toutes nos interventions à Chambéry intègrent par défaut la conformité RGPD et le règlement européen AI Act. Nos experts IA seniors documentent les traitements, les fournisseurs de modèles et les risques, avec une traçabilité auditable pour les PME et TPE savoyardes.",
     },
   ],
 };

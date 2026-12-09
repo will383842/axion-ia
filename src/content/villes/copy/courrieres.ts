@@ -14,9 +14,9 @@ export const COURRIERES_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courrières (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier lensois. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "commerce détail & professions libérales",
   ecosystemFr:
-    "Courrières est une commune du bassin minier entre Lens et Hénin-Beaumont, marquée par la catastrophe minière de 1906. Économie reconvertie vers les services, le commerce de proximité, l'artisanat BTP et les professions libérales. Tissu résidentiel avec TPE et PME de services.",
+    "Courrières est une commune du bassin minier entre Lens et Hénin-Beaumont, marquée par la catastrophe minière de 1906. Économie reconvertie vers les services, le commerce de proximité, l'artisanat BTP et les professions libérales. Tissu résidentiel avec PME et TPE de services.",
   ecosystemEn:
-    "Courrières est une commune du bassin minier entre Lens et Hénin-Beaumont, marquée par la catastrophe minière de 1906. Économie reconvertie vers les services, le commerce de proximité, l'artisanat BTP et les professions libérales. Tissu résidentiel avec TPE et PME de services.",
+    "Courrières est une commune du bassin minier entre Lens et Hénin-Beaumont, marquée par la catastrophe minière de 1906. Économie reconvertie vers les services, le commerce de proximité, l'artisanat BTP et les professions libérales. Tissu résidentiel avec PME et TPE de services.",
   distancesFr:
     "Lens à 10 min. Hénin-Beaumont à 5 min. Lille à 35 min A1. Gare de Lens (TER vers Lille et Douai). Aéroport Lille-Lesquin à 30 min. Paris-Nord à 1h10 TGV via Arras.",
   distancesEn:
@@ -42,8 +42,8 @@ export const COURRIERES_COPY: VilleCopy = {
       en: "Implémentation IA à Courrières : automatisation gestion commerciale, agents conversationnels clients, classification documents, CRM intelligent. Bassin minier lensois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Courrières : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces du bassin minier.",
-      en: "Coaching 1-to-1 à Courrières : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces du bassin minier.",
+      fr: "Coaching 1-to-1 à Courrières : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces du bassin minier.",
+      en: "Coaching 1-to-1 à Courrières : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces du bassin minier.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const COURRIERES_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Courrières  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE du bassin minier. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les artisans de Courrières ?",
@@ -61,11 +61,11 @@ export const COURRIERES_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA dans le bassin minier lensois ?",
-      a: "Oui, sessions 1-to-1 adaptées aux dirigeants TPE/PME du bassin minier. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées aux dirigeants PME/TPE du bassin minier. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour une mission à Courrières ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
+      a: "Intervention dans un délai précisé au devis. Nos consultants se déplacent sur site.",
     },
   ],
 };

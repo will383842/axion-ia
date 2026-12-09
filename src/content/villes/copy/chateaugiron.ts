@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATEAUGIRON_COPY: VilleCopy = {
   pitchFr:
-    "Châteaugiron (35), bourg historique à l'est de Rennes en Ille-et-Vilaine, conjugue patrimoine médiéval (château classé) et dynamisme économique périurbain. Tissu de TPE/PME tertiaires, artisans BTP, commerces, professions libérales et exploitants agricoles. Axion-IA opère pour toutes les structures économiques de la commune du bassin rennais est.",
+    "Châteaugiron (35), bourg historique à l'est de Rennes en Ille-et-Vilaine, conjugue patrimoine médiéval (château classé) et dynamisme économique périurbain. Tissu de PME/TPE tertiaires, artisans BTP, commerces, professions libérales et exploitants agricoles. Axion-IA opère pour toutes les structures économiques de la commune du bassin rennais est.",
   pitchEn:
-    "Châteaugiron (35), bourg historique à l'est de Rennes en Ille-et-Vilaine, conjugue patrimoine médiéval (château classé) et dynamisme économique périurbain. Tissu de TPE/PME tertiaires, artisans BTP, commerces, professions libérales et exploitants agricoles. Axion-IA opère pour toutes les structures économiques de la commune du bassin rennais est.",
+    "Châteaugiron (35), bourg historique à l'est de Rennes en Ille-et-Vilaine, conjugue patrimoine médiéval (château classé) et dynamisme économique périurbain. Tissu de PME/TPE tertiaires, artisans BTP, commerces, professions libérales et exploitants agricoles. Axion-IA opère pour toutes les structures économiques de la commune du bassin rennais est.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaugiron (35). Nous accompagnons TPE et PME : entreprises tertiaires du bassin rennais est, artisans BTP, commerçants, professions libérales, exploitants agricoles et acteurs du tourisme patrimonial de la communauté de communes autour du château médiéval.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaugiron (35). Nous accompagnons PME et TPE : entreprises tertiaires du bassin rennais est, artisans BTP, commerçants, professions libérales, exploitants agricoles et acteurs du tourisme patrimonial de la communauté de communes autour du château médiéval.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaugiron (35). Nous accompagnons TPE et PME : entreprises tertiaires du bassin rennais est, artisans BTP, commerçants, professions libérales, exploitants agricoles et acteurs du tourisme patrimonial de la communauté de communes autour du château médiéval.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaugiron (35). Nous accompagnons PME et TPE : entreprises tertiaires du bassin rennais est, artisans BTP, commerçants, professions libérales, exploitants agricoles et acteurs du tourisme patrimonial de la communauté de communes autour du château médiéval.",
   seoHook: "tertiaires services & artisanat construction",
   ecosystemFr:
     "Châteaugiron est un bourg historique à l'est de Rennes, structuré autour de son château médiéval classé. Commune périurbaine en croissance, elle accueille un tissu de PME tertiaires et services, TPE artisanat BTP portées par la pression immobilière, commerces de proximité, professions libérales et agriculture résiduelle (polyculture, élevage laitier).",
@@ -42,8 +42,8 @@ export const CHATEAUGIRON_COPY: VilleCopy = {
       en: "Implémentation IA à Châteaugiron : automatisation workflow tertiaire, agents conversationnels client, gestion devis BTP, CRM augmenté, outils IA professions libérales et gestion stocks commerce.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Châteaugiron : sessions dans vos locaux, bureau ou en visio. Dirigeants TPE/PME du bassin rennais est souhaitant maîtriser l'IA dans leur activité tertiaire, artisanale ou commerciale.",
-      en: "Coaching 1-to-1 à Châteaugiron : sessions dans vos locaux, bureau ou en visio. Dirigeants TPE/PME du bassin rennais est souhaitant maîtriser l'IA dans leur activité tertiaire, artisanale ou commerciale.",
+      fr: "Coaching 1-to-1 à Châteaugiron : sessions dans vos locaux, bureau ou en visio. Dirigeants PME/TPE du bassin rennais est souhaitant maîtriser l'IA dans leur activité tertiaire, artisanale ou commerciale.",
+      en: "Coaching 1-to-1 à Châteaugiron : sessions dans vos locaux, bureau ou en visio. Dirigeants PME/TPE du bassin rennais est souhaitant maîtriser l'IA dans leur activité tertiaire, artisanale ou commerciale.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const CHATEAUGIRON_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Châteaugiron  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du bassin rennais est, il identifie les cas d'usage IA à fort ROI pour votre activité (tertiaire, BTP, commerce, professions libérales). Tarifs publics.",
+      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE du bassin rennais est, il identifie les cas d'usage IA à fort ROI pour votre activité (tertiaire, BTP, commerce, professions libérales). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les artisans BTP de Châteaugiron ?",

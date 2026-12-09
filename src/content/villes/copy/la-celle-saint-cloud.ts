@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const LA_CELLE_SAINT_CLOUD_COPY: VilleCopy = {
   pitchFr:
-    "La Celle-Saint-Cloud, 20 460 habitants (2023), commune résidentielle des Yvelines située à 12 km de Paris en Île-de-France, est intégrée à la communauté d'agglomération Versailles Grand Parc. Desservie par le Transilien Ligne L (gare de La Châtaigneraie) et les autoroutes A13 et A86, la ville héberge un tissu de TPE/PME dans le tertiaire, l'immobilier résidentiel, les services aux entreprises et le commerce de proximité. Axion-IA, cabinet IA en code custom, intervient ici auprès des TPE et PME des Yvelines pour automatiser leurs processus, sans no-code, en conformité RGPD et AI Act.",
+    "La Celle-Saint-Cloud, 20 460 habitants (2023), commune résidentielle des Yvelines située à 12 km de Paris en Île-de-France, est intégrée à la communauté d'agglomération Versailles Grand Parc. Desservie par le Transilien Ligne L (gare de La Châtaigneraie) et les autoroutes A13 et A86, la ville héberge un tissu de PME/TPE dans le tertiaire, l'immobilier résidentiel, les services aux entreprises et le commerce de proximité. Axion-IA, cabinet IA en code custom, intervient ici auprès des PME et TPE des Yvelines pour automatiser leurs processus, sans no-code, en conformité RGPD et AI Act.",
   pitchEn:
-    "La Celle-Saint-Cloud, 20 460 habitants (2023), commune résidentielle des Yvelines située à 12 km de Paris en Île-de-France, est intégrée à la communauté d'agglomération Versailles Grand Parc. Desservie par le Transilien Ligne L (gare de La Châtaigneraie) et les autoroutes A13 et A86, la ville héberge un tissu de TPE/PME dans le tertiaire, l'immobilier résidentiel, les services aux entreprises et le commerce de proximité. Axion-IA, cabinet IA en code custom, intervient ici auprès des TPE et PME des Yvelines pour automatiser leurs processus, sans no-code, en conformité RGPD et AI Act.",
+    "La Celle-Saint-Cloud, 20 460 habitants (2023), commune résidentielle des Yvelines située à 12 km de Paris en Île-de-France, est intégrée à la communauté d'agglomération Versailles Grand Parc. Desservie par le Transilien Ligne L (gare de La Châtaigneraie) et les autoroutes A13 et A86, la ville héberge un tissu de PME/TPE dans le tertiaire, l'immobilier résidentiel, les services aux entreprises et le commerce de proximité. Axion-IA, cabinet IA en code custom, intervient ici auprès des PME et TPE des Yvelines pour automatiser leurs processus, sans no-code, en conformité RGPD et AI Act.",
   directAnswerFr:
     "Axion-IA intervient à La Celle-Saint-Cloud (Yvelines, 78170) auprès des TPE, PME puis ETI implantées dans les quartiers Élysée, Beauregard, Bois-Fontaine et les quatre centres commerciaux locaux. Notre cabinet français développe en code custom (TypeScript, Python) des automatisations IA pour services aux entreprises, immobilier, professions libérales et commerces de proximité. Audit sur place 4 h à {{price:audit-flash|flat}}, intervention à {{price:intervention-4h|flat}}, partout en France, sur site ou à distance.",
   directAnswerEn:
@@ -32,26 +32,26 @@ export const LA_CELLE_SAINT_CLOUD_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA à La Celle-Saint-Cloud (4 h, {{price:audit-flash|flat}}) pour TPE/PME des services tertiaires, professions libérales et commerces de proximité — diagnostic processus et conformité RGPD.",
-      en: "Audit sur place IA à La Celle-Saint-Cloud (4 h, {{price:audit-flash|flat}}) pour TPE/PME des services tertiaires, professions libérales et commerces de proximité — diagnostic processus et conformité RGPD.",
+      fr: "Audit sur place IA à La Celle-Saint-Cloud (4 h, {{price:audit-flash|flat}}) pour PME/TPE des services tertiaires, professions libérales et commerces de proximité — diagnostic processus et conformité RGPD.",
+      en: "Audit sur place IA à La Celle-Saint-Cloud (4 h, {{price:audit-flash|flat}}) pour PME/TPE des services tertiaires, professions libérales et commerces de proximité — diagnostic processus et conformité RGPD.",
     },
     interventions: {
-      fr: "Intervention sur site à La Celle-Saint-Cloud dès {{price:intervention-4h|flat}} pour TPE et PME — automatisation devis/factures, gestion locative immobilière, agendas professions libérales.",
-      en: "Intervention sur site à La Celle-Saint-Cloud dès {{price:intervention-4h|flat}} pour TPE et PME — automatisation devis/factures, gestion locative immobilière, agendas professions libérales.",
+      fr: "Intervention sur site à La Celle-Saint-Cloud dès {{price:intervention-4h|flat}} pour PME et TPE — automatisation devis/factures, gestion locative immobilière, agendas professions libérales.",
+      en: "Intervention sur site à La Celle-Saint-Cloud dès {{price:intervention-4h|flat}} pour PME et TPE — automatisation devis/factures, gestion locative immobilière, agendas professions libérales.",
     },
     implementation: {
       fr: "Implémentation IA à La Celle-Saint-Cloud dès {{price:impl-poc|entry}} en code custom (TypeScript/Python) pour cabinets, agences immobilières et services aux entreprises yvelinois.",
       en: "Implémentation IA à La Celle-Saint-Cloud dès {{price:impl-poc|entry}} en code custom (TypeScript/Python) pour cabinets, agences immobilières et services aux entreprises yvelinois.",
     },
     unAUn: {
-      fr: "Coaching un-à-un dirigeants TPE/PME de La Celle-Saint-Cloud dès {{price:intervention-dirigeants|flat}} — stratégie IA pour cabinets libéraux, agences et commerces des Yvelines.",
-      en: "Coaching un-à-un dirigeants TPE/PME de La Celle-Saint-Cloud dès {{price:intervention-dirigeants|flat}} — stratégie IA pour cabinets libéraux, agences et commerces des Yvelines.",
+      fr: "Coaching un-à-un dirigeants PME/TPE de La Celle-Saint-Cloud dès {{price:intervention-dirigeants|flat}} — stratégie IA pour cabinets libéraux, agences et commerces des Yvelines.",
+      en: "Coaching un-à-un dirigeants PME/TPE de La Celle-Saint-Cloud dès {{price:intervention-dirigeants|flat}} — stratégie IA pour cabinets libéraux, agences et commerces des Yvelines.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à La Celle-Saint-Cloud des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle aisée des Yvelines (20 460 habitants, revenu médian supérieur à la moyenne départementale), à 12 km de Paris, intégrée à Versailles Grand Parc, où le tissu est fait de TPE et PME du tertiaire de proximité, de l'immobilier résidentiel, des professions libérales et des commerces des quatre centres commerciaux locaux. Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Celle-Saint-Cloud — centre-ville, quartier Élysée ou abords du château de La Celle —, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à La Celle-Saint-Cloud des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle aisée des Yvelines (20 460 habitants, revenu médian supérieur à la moyenne départementale), à 12 km de Paris, intégrée à Versailles Grand Parc, où le tissu est fait de PME et TPE du tertiaire de proximité, de l'immobilier résidentiel, des professions libérales et des commerces des quatre centres commerciaux locaux. Devis ferme selon la complexité, hébergement UE. Kick-off en présentiel à La Celle-Saint-Cloud — centre-ville, quartier Élysée ou abords du château de La Celle —, itérations à distance.",
         whyHere: [
           "Forte densité de professions libérales et de cabinets (juridique, médical, comptable) soumis au secret professionnel, dans une commune au revenu médian disponible de 29 510 € supérieur à la moyenne yvelinoise : on conçoit des portails de prise de rendez-vous, des espaces clients sécurisés et des chatbots RAG dont toute la chaîne reste hébergée en UE, conforme RGPD et AI Act.",
           "Marché immobilier résidentiel structurant autour des quartiers Élysée (1 128 logements, 1963), Beauregard et Bois-Fontaine : on construit des sites d'agences avec recherche sémantique de biens, gestion locative automatisée, relances propriétaires et parcours de contact augmentés à l'IA, branchés sur vos logiciels de transaction existants.",
@@ -62,7 +62,7 @@ export const LA_CELLE_SAINT_CLOUD_COPY: VilleCopy = {
           {
             step: "Cadrage à La Celle-Saint-Cloud",
             detail:
-              "Atelier sur site (centre-ville, quartier Élysée, abords du château de La Celle ou du Pavillon du Butard) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la conformité RGPD/AI Act. Devis ferme remis à partir de 24-48 h selon la complexité du projet.",
+              "Atelier sur site (centre-ville, quartier Élysée, abords du château de La Celle ou du Pavillon du Butard) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la conformité RGPD/AI Act. Devis ferme remis selon la complexité du projet.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const LA_CELLE_SAINT_CLOUD_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Documentation et passation aux équipes : vos collaborateurs pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé. Transférable à tout prestataire des Yvelines.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Documentation et passation aux équipes : vos collaborateurs pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -130,14 +130,14 @@ export const LA_CELLE_SAINT_CLOUD_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à La Celle-Saint-Cloud, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous connaissez le périmètre et le prix avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site à La Celle-Saint-Cloud, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous connaissez le périmètre et le prix avant le premier sprint.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un cabinet ou une agence en pleine activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Solution transférable à tout prestataire des Yvelines ou de l'ouest parisien, ou reprise en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un cabinet ou une agence en pleine activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou technique.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à La Celle-Saint-Cloud des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle aisée des Yvelines (20 460 habitants, revenu médian supérieur à la moyenne départementale), à 12 km de Paris, intégrée à Versailles Grand Parc, où le tissu est fait de TPE et PME du tertiaire de proximité, de l'immobilier résidentiel, des professions libérales et des commerces des quatre centres commerciaux locaux. Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Celle-Saint-Cloud — centre-ville, quartier Élysée ou abords du château de La Celle —, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à La Celle-Saint-Cloud des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle aisée des Yvelines (20 460 habitants, revenu médian supérieur à la moyenne départementale), à 12 km de Paris, intégrée à Versailles Grand Parc, où le tissu est fait de PME et TPE du tertiaire de proximité, de l'immobilier résidentiel, des professions libérales et des commerces des quatre centres commerciaux locaux. Devis ferme selon la complexité, hébergement UE. Kick-off en présentiel à La Celle-Saint-Cloud — centre-ville, quartier Élysée ou abords du château de La Celle —, itérations à distance.",
         whyHere: [
           "Forte densité de professions libérales et de cabinets (juridique, médical, comptable) soumis au secret professionnel, dans une commune au revenu médian disponible de 29 510 € supérieur à la moyenne yvelinoise : on conçoit des portails de prise de rendez-vous, des espaces clients sécurisés et des chatbots RAG dont toute la chaîne reste hébergée en UE, conforme RGPD et AI Act.",
           "Marché immobilier résidentiel structurant autour des quartiers Élysée (1 128 logements, 1963), Beauregard et Bois-Fontaine : on construit des sites d'agences avec recherche sémantique de biens, gestion locative automatisée, relances propriétaires et parcours de contact augmentés à l'IA, branchés sur vos logiciels de transaction existants.",
@@ -148,7 +148,7 @@ export const LA_CELLE_SAINT_CLOUD_COPY: VilleCopy = {
           {
             step: "Cadrage à La Celle-Saint-Cloud",
             detail:
-              "Atelier sur site (centre-ville, quartier Élysée, abords du château de La Celle ou du Pavillon du Butard) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la conformité RGPD/AI Act. Devis ferme remis à partir de 24-48 h selon la complexité du projet.",
+              "Atelier sur site (centre-ville, quartier Élysée, abords du château de La Celle ou du Pavillon du Butard) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la conformité RGPD/AI Act. Devis ferme remis selon la complexité du projet.",
           },
           {
             step: "Conception UX/UI",
@@ -168,7 +168,7 @@ export const LA_CELLE_SAINT_CLOUD_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Documentation et passation aux équipes : vos collaborateurs pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé. Transférable à tout prestataire des Yvelines.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Documentation et passation aux équipes : vos collaborateurs pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -216,11 +216,11 @@ export const LA_CELLE_SAINT_CLOUD_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à La Celle-Saint-Cloud, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous connaissez le périmètre et le prix avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site à La Celle-Saint-Cloud, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous connaissez le périmètre et le prix avant le premier sprint.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un cabinet ou une agence en pleine activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Solution transférable à tout prestataire des Yvelines ou de l'ouest parisien, ou reprise en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un cabinet ou une agence en pleine activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou technique.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const LA_CELLE_SAINT_CLOUD_COPY: VilleCopy = {
     },
     {
       q: "Sous quels délais Axion-IA intervient-il à La Celle-Saint-Cloud ?",
-      a: "Nous intervenons sur site à La Celle-Saint-Cloud sous 5 jours ouvrés.",
+      a: "Nous intervenons sur site à La Celle-Saint-Cloud dans un délai précisé au devis.",
     },
     {
       q: "Axion-IA couvre-t-il les communes autour de La Celle-Saint-Cloud ?",
@@ -244,7 +244,7 @@ export const LA_CELLE_SAINT_CLOUD_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA garantit-elle la conformité RGPD et AI Act à La Celle-Saint-Cloud ?",
-      a: "Code custom hébergé en Union européenne, registre des traitements, DPIA et journal d'audit IA conformes RGPD et AI Act. Approche adaptée aux TPE/PME tertiaires et aux professions libérales soumises au secret professionnel.",
+      a: "Code custom hébergé en Union européenne, registre des traitements, DPIA et journal d'audit IA conformes RGPD et AI Act. Approche adaptée aux PME/TPE tertiaires et aux professions libérales soumises au secret professionnel.",
     },
     {
       q: "Axion-IA propose-t-il du no-code à La Celle-Saint-Cloud ?",

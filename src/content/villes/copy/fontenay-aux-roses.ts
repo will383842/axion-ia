@@ -1,13 +1,13 @@
 // AUTO-GENERATED 2026-05-27 — T3 batch complement Claude Code (Will).
-// Fontenay-aux-Roses (92, Hauts-de-Seine) — sud-ouest IDF, recherche CEA Fontenay-aux-Roses, résidentiel, TPE/PME mixtes.
+// Fontenay-aux-Roses (92, Hauts-de-Seine) — sud-ouest IDF, recherche CEA Fontenay-aux-Roses, résidentiel, PME/TPE mixtes.
 
 import type { VilleCopy } from "./types";
 
 export const FONTENAY_AUX_ROSES_COPY: VilleCopy = {
   pitchFr:
-    "Fontenay-aux-Roses, ville des Hauts-de-Seine (92) au sud-ouest de Paris, mêle pôle recherche (CEA Fontenay-aux-Roses, École Centrale-Supélec à proximité), résidentiel familial et tissu TPE/PME tous secteurs (artisanat BTP, commerces, professions libérales, industries périphériques). Axion-IA opère pour toutes les structures économiques de la commune fontenaysiennes.",
+    "Fontenay-aux-Roses, ville des Hauts-de-Seine (92) au sud-ouest de Paris, mêle pôle recherche (CEA Fontenay-aux-Roses, École Centrale-Supélec à proximité), résidentiel familial et tissu PME/TPE tous secteurs (artisanat BTP, commerces, professions libérales, industries périphériques). Axion-IA opère pour toutes les structures économiques de la commune fontenaysiennes.",
   pitchEn:
-    "Fontenay-aux-Roses, ville des Hauts-de-Seine (92) au sud-ouest de Paris, mêle pôle recherche (CEA Fontenay-aux-Roses, École Centrale-Supélec à proximité), résidentiel familial et tissu TPE/PME tous secteurs (artisanat BTP, commerces, professions libérales, industries périphériques). Axion-IA opère pour toutes les structures économiques de la commune fontenaysiennes.",
+    "Fontenay-aux-Roses, ville des Hauts-de-Seine (92) au sud-ouest de Paris, mêle pôle recherche (CEA Fontenay-aux-Roses, École Centrale-Supélec à proximité), résidentiel familial et tissu PME/TPE tous secteurs (artisanat BTP, commerces, professions libérales, industries périphériques). Axion-IA opère pour toutes les structures économiques de la commune fontenaysiennes.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenay-aux-Roses (92). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales (médecins, avocats), PME tertiaires fontenaysiennes, structures de recherche (CEA, école supérieure), industries périphériques et indépendants du bassin sud-ouest 92.",
   directAnswerEn:
@@ -42,25 +42,25 @@ export const FONTENAY_AUX_ROSES_COPY: VilleCopy = {
       en: "Implémentation IA à Fontenay : agents conversationnels, automatisation devis BTP/devis honoraires libéraux, classification documents recherche, CRM augmentés, gestion RDV santé. Tous secteurs.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Fontenay : sessions dans votre atelier, cabinet, laboratoire ou en visio. Artisans BTP, médecins, avocats, chercheurs, gérants TPE/PME fontenaysiennes souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Fontenay : sessions dans votre atelier, cabinet, laboratoire ou en visio. Artisans BTP, médecins, avocats, chercheurs, gérants TPE/PME fontenaysiennes souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Fontenay : sessions dans votre atelier, cabinet, laboratoire ou en visio. Artisans BTP, médecins, avocats, chercheurs, gérants PME/TPE fontenaysiennes souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Fontenay : sessions dans votre atelier, cabinet, laboratoire ou en visio. Artisans BTP, médecins, avocats, chercheurs, gérants PME/TPE fontenaysiennes souhaitant intégrer l'IA.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Fontenay-aux-Roses des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune des Hauts-de-Seine où cohabitent le centre de recherche du CEA Fontenay-aux-Roses (sciences du vivant, radiobiologie), l'IRSN devenu ASNR avenue de la Division Leclerc, la proximité de Centrale-Supélec sur le plateau de Saclay et un tissu résidentiel dense de TPE du BTP, du commerce de proximité autour de la halle du marché et des professions libérales. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Fontenay-aux-Roses, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Fontenay-aux-Roses des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune des Hauts-de-Seine où cohabitent le centre de recherche du CEA Fontenay-aux-Roses (sciences du vivant, radiobiologie), l'IRSN devenu ASNR avenue de la Division Leclerc, la proximité de Centrale-Supélec sur le plateau de Saclay et un tissu résidentiel dense de TPE du BTP, du commerce de proximité autour de la halle du marché et des professions libérales. Devis selon la complexité, hébergement UE. Kick-off sur site à Fontenay-aux-Roses, itérations à distance.",
         whyHere: [
           "Pôle de recherche et de sûreté nucléaire structurant : le CEA Fontenay-aux-Roses (sciences du vivant, radiobiologie, démantèlement) et l'IRSN-ASNR de l'avenue de la Division Leclerc, voisins de Centrale-Supélec sur le plateau de Saclay, appellent des portails documentaires augmentés à l'IA — recherche sémantique sur publications et rapports techniques, classification de documents réglementaires, agents de veille scientifique, le tout en hébergement UE conforme.",
           "Tissu résidentiel et professions libérales denses : cabinets médicaux, avocats et experts-comptables fontenaysiens, souvent installés autour du centre-ville et du quartier Scarron, gagnent à un site clair et mobile-first avec prise de RDV en ligne, chatbot de premier contact, formulaires sécurisés et automatisation des devis d'honoraires, sans complexité ni jargon inutile.",
           "Commerce de proximité rythmé par la halle du marché (mardi, jeudi, samedi) et les commerces de la rue Boucicaut : on construit des vitrines e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) avec click-and-collect, agenda et fidélité, pour que boulangers, fleuristes, librairies, opticiens et traiteurs prolongent en ligne, sur mobile, leur clientèle de quartier toute la semaine.",
-          "TPE artisanat BTP du sud-ouest 92 (plombiers, électriciens, menuisiers, peintres) très présentes sur ce territoire pavillonnaire entre Châtenay-Malabry, Le Plessis-Robinson et Sceaux : on greffe l'IA sur l'existant — automatisation des devis de chantier, agent de prise de RDV, classification des photos de chantier, suivi des plannings — sans refonte coûteuse ni abonnement imposé.",
+          "TPE artisanat BTP du sud-ouest 92 (plombiers, électriciens, menuisiers, peintres) très présentes sur ce territoire pavillonnaire entre Châtenay-Malabry, Le Plessis-Robinson et Sceaux : on greffe l'IA sur l'existant — automatisation des devis de chantier, agent de prise de RDV, classification des photos de chantier, suivi des plannings.",
         ],
         methodology: [
           {
             step: "Cadrage à Fontenay-aux-Roses",
             detail:
-              "Atelier sur site (centre-ville autour de la halle du marché, abords du CEA et de l'IRSN-ASNR avenue de la Division Leclerc, gare RER B Fontenay-aux-Roses) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des données. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville autour de la halle du marché, abords du CEA et de l'IRSN-ASNR avenue de la Division Leclerc, gare RER B Fontenay-aux-Roses) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des données. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI mobile-first",
@@ -80,7 +80,7 @@ export const FONTENAY_AUX_ROSES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes fontenaysiennes pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes fontenaysiennes pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -120,7 +120,7 @@ export const FONTENAY_AUX_ROSES_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Fontenay-aux-Roses, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route : le périmètre et le prix sont actés avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site à Fontenay-aux-Roses, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route : le périmètre et le prix sont actés avant le premier sprint.",
           },
           {
             q: "Pouvez-vous équiper un commerce de la halle du marché ?",
@@ -132,21 +132,21 @@ export const FONTENAY_AUX_ROSES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, pour ne jamais couper un cabinet ou un commerce en pleine activité. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in technique, aucun abonnement imposé. L'ensemble est transférable à tout prestataire local des Hauts-de-Seine ou repris en interne par vos équipes, documentation à l'appui.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, pour ne jamais couper un cabinet ou un commerce en pleine activité. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in technique.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Fontenay-aux-Roses des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune des Hauts-de-Seine où cohabitent le centre de recherche du CEA Fontenay-aux-Roses (sciences du vivant, radiobiologie), l'IRSN devenu ASNR avenue de la Division Leclerc, la proximité de Centrale-Supélec sur le plateau de Saclay et un tissu résidentiel dense de TPE du BTP, du commerce de proximité autour de la halle du marché et des professions libérales. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Fontenay-aux-Roses, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Fontenay-aux-Roses des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune des Hauts-de-Seine où cohabitent le centre de recherche du CEA Fontenay-aux-Roses (sciences du vivant, radiobiologie), l'IRSN devenu ASNR avenue de la Division Leclerc, la proximité de Centrale-Supélec sur le plateau de Saclay et un tissu résidentiel dense de TPE du BTP, du commerce de proximité autour de la halle du marché et des professions libérales. Devis selon la complexité, hébergement UE. Kick-off sur site à Fontenay-aux-Roses, itérations à distance.",
         whyHere: [
           "Pôle de recherche et de sûreté nucléaire structurant : le CEA Fontenay-aux-Roses (sciences du vivant, radiobiologie, démantèlement) et l'IRSN-ASNR de l'avenue de la Division Leclerc, voisins de Centrale-Supélec sur le plateau de Saclay, appellent des portails documentaires augmentés à l'IA — recherche sémantique sur publications et rapports techniques, classification de documents réglementaires, agents de veille scientifique, le tout en hébergement UE conforme.",
           "Tissu résidentiel et professions libérales denses : cabinets médicaux, avocats et experts-comptables fontenaysiens, souvent installés autour du centre-ville et du quartier Scarron, gagnent à un site clair et mobile-first avec prise de RDV en ligne, chatbot de premier contact, formulaires sécurisés et automatisation des devis d'honoraires, sans complexité ni jargon inutile.",
           "Commerce de proximité rythmé par la halle du marché (mardi, jeudi, samedi) et les commerces de la rue Boucicaut : on construit des vitrines e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) avec click-and-collect, agenda et fidélité, pour que boulangers, fleuristes, librairies, opticiens et traiteurs prolongent en ligne, sur mobile, leur clientèle de quartier toute la semaine.",
-          "TPE artisanat BTP du sud-ouest 92 (plombiers, électriciens, menuisiers, peintres) très présentes sur ce territoire pavillonnaire entre Châtenay-Malabry, Le Plessis-Robinson et Sceaux : on greffe l'IA sur l'existant — automatisation des devis de chantier, agent de prise de RDV, classification des photos de chantier, suivi des plannings — sans refonte coûteuse ni abonnement imposé.",
+          "TPE artisanat BTP du sud-ouest 92 (plombiers, électriciens, menuisiers, peintres) très présentes sur ce territoire pavillonnaire entre Châtenay-Malabry, Le Plessis-Robinson et Sceaux : on greffe l'IA sur l'existant — automatisation des devis de chantier, agent de prise de RDV, classification des photos de chantier, suivi des plannings.",
         ],
         methodology: [
           {
             step: "Cadrage à Fontenay-aux-Roses",
             detail:
-              "Atelier sur site (centre-ville autour de la halle du marché, abords du CEA et de l'IRSN-ASNR avenue de la Division Leclerc, gare RER B Fontenay-aux-Roses) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des données. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville autour de la halle du marché, abords du CEA et de l'IRSN-ASNR avenue de la Division Leclerc, gare RER B Fontenay-aux-Roses) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des données. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI mobile-first",
@@ -166,7 +166,7 @@ export const FONTENAY_AUX_ROSES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes fontenaysiennes pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes fontenaysiennes pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -206,7 +206,7 @@ export const FONTENAY_AUX_ROSES_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Fontenay-aux-Roses, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route : le périmètre et le prix sont actés avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site à Fontenay-aux-Roses, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route : le périmètre et le prix sont actés avant le premier sprint.",
           },
           {
             q: "Pouvez-vous équiper un commerce de la halle du marché ?",
@@ -218,7 +218,7 @@ export const FONTENAY_AUX_ROSES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, pour ne jamais couper un cabinet ou un commerce en pleine activité. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in technique, aucun abonnement imposé. L'ensemble est transférable à tout prestataire local des Hauts-de-Seine ou repris en interne par vos équipes, documentation à l'appui.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, pour ne jamais couper un cabinet ou un commerce en pleine activité. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in technique.",
       },
     },
   },

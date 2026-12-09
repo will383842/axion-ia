@@ -56,8 +56,8 @@ export const SAINT_CLEMENT_DE_RIVIERE_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les professions libérales et cabinets médicaux sur leurs cas IA : automatisation administrative (secrétariat, facturation), classification documents juridiques, agents conversationnels patients, optimisation planning rendez-vous.",
     },
     {
-      q: "Quels services pour les TPE et PME tertiaires saint-clémentoises ?",
-      a: "Pour les TPE et PME tertiaires à Saint-Clément-de-Rivière, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation reporting, agents IA relation client, classification emails, gestion documentaire.",
+      q: "Quels services pour les PME et TPE tertiaires saint-clémentoises ?",
+      a: "Pour les PME et TPE tertiaires à Saint-Clément-de-Rivière, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation reporting, agents IA relation client, classification emails, gestion documentaire.",
     },
     {
       q: "Accompagnez-vous le secteur viticole Pic Saint-Loup ?",

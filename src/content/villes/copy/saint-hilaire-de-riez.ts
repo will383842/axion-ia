@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_HILAIRE_DE_RIEZ_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Hilaire-de-Riez (85), station balnéaire du littoral vendéen, compte plus de 13 000 habitants. Entre corniche vendéenne et marais breton, la commune vit du tourisme, des campings, de l'hôtellerie-restauration et des commerces saisonniers. Tissu de TPE et PME touristiques. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Saint-Hilaire-de-Riez (85), station balnéaire du littoral vendéen, compte plus de 13 000 habitants. Entre corniche vendéenne et marais breton, la commune vit du tourisme, des campings, de l'hôtellerie-restauration et des commerces saisonniers. Tissu de PME et TPE touristiques. Axion-IA y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Saint-Hilaire-de-Riez (85), station balnéaire du littoral vendéen, compte plus de 13 000 habitants. Entre corniche vendéenne et marais breton, la commune vit du tourisme, des campings, de l'hôtellerie-restauration et des commerces saisonniers. Tissu de TPE et PME touristiques. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Saint-Hilaire-de-Riez (85), station balnéaire du littoral vendéen, compte plus de 13 000 habitants. Entre corniche vendéenne et marais breton, la commune vit du tourisme, des campings, de l'hôtellerie-restauration et des commerces saisonniers. Tissu de PME et TPE touristiques. Axion-IA y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Hilaire-de-Riez (85). Nous accompagnons tous types d'activités : TPE et PME touristiques, campings, hôteliers-restaurateurs, commerces saisonniers littoral vendéen, professions libérales et services de proximité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Hilaire-de-Riez (85). Nous accompagnons tous types d'activités : PME et TPE touristiques, campings, hôteliers-restaurateurs, commerces saisonniers littoral vendéen, professions libérales et services de proximité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Hilaire-de-Riez (85). Nous accompagnons tous types d'activités : TPE et PME touristiques, campings, hôteliers-restaurateurs, commerces saisonniers littoral vendéen, professions libérales et services de proximité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Hilaire-de-Riez (85). Nous accompagnons tous types d'activités : PME et TPE touristiques, campings, hôteliers-restaurateurs, commerces saisonniers littoral vendéen, professions libérales et services de proximité.",
   seoHook: "station balnéaire",
   ecosystemFr:
     "Saint-Hilaire-de-Riez est une station balnéaire majeure du littoral vendéen, entre la corniche vendéenne et le marais breton. Forte densité de campings, résidences de tourisme, hôtels-restaurants. Population multipliée par 5 en été. Saint-Jean-de-Monts à 10 min, Saint-Gilles-Croix-de-Vie à 5 min.",
@@ -38,12 +38,12 @@ export const SAINT_HILAIRE_DE_RIEZ_COPY: VilleCopy = {
       en: "Interventions IA sur site à Saint-Hilaire-de-Riez : formats adaptés aux campings, hôtels-restaurants, commerces saisonniers et activités touristiques. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Saint-Hilaire-de-Riez : pricing dynamique campings, agents réservation multilingues, prédiction affluence saisonnière, automatisation avis clients. Adapté TPE/PME tourisme vendéen.",
-      en: "Implémentation IA à Saint-Hilaire-de-Riez : pricing dynamique campings, agents réservation multilingues, prédiction affluence saisonnière, automatisation avis clients. Adapté TPE/PME tourisme vendéen.",
+      fr: "Implémentation IA à Saint-Hilaire-de-Riez : pricing dynamique campings, agents réservation multilingues, prédiction affluence saisonnière, automatisation avis clients. Adapté PME/TPE tourisme vendéen.",
+      en: "Implémentation IA à Saint-Hilaire-de-Riez : pricing dynamique campings, agents réservation multilingues, prédiction affluence saisonnière, automatisation avis clients. Adapté PME/TPE tourisme vendéen.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Hilaire-de-Riez : sessions dans votre camping, hôtel, restaurant ou en visio. Dirigeants TPE/PME tourisme, commerce saisonnier, loisirs littoral vendéen.",
-      en: "Coaching 1-to-1 à Saint-Hilaire-de-Riez : sessions dans votre camping, hôtel, restaurant ou en visio. Dirigeants TPE/PME tourisme, commerce saisonnier, loisirs littoral vendéen.",
+      fr: "Coaching 1-to-1 à Saint-Hilaire-de-Riez : sessions dans votre camping, hôtel, restaurant ou en visio. Dirigeants PME/TPE tourisme, commerce saisonnier, loisirs littoral vendéen.",
+      en: "Coaching 1-to-1 à Saint-Hilaire-de-Riez : sessions dans votre camping, hôtel, restaurant ou en visio. Dirigeants PME/TPE tourisme, commerce saisonnier, loisirs littoral vendéen.",
     },
   },
   faqGeolocalisee: [

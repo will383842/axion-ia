@@ -8,9 +8,9 @@ import type { VilleCopy } from "./types";
 
 export const DRANCY_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Drancy, commune de 72 390 habitants en Seine-Saint-Denis, dans l'adoption raisonnée de l'intelligence artificielle. Située à 14 km au nord-est de Paris, Drancy bénéficie d'une desserte RER B directe vers la Gare du Nord en 15 minutes et de la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle (8 km). Notre cabinet conçoit du code IA sur mesure — pas du no-code — pour les commerces, transporteurs, artisans du bâtiment et restaurateurs locaux, en complément des grands voisins du Bourget et de La Courneuve.",
+    "Axion-IA accompagne les PME et TPE de Drancy, commune de 72 390 habitants en Seine-Saint-Denis, dans l'adoption raisonnée de l'intelligence artificielle. Située à 14 km au nord-est de Paris, Drancy bénéficie d'une desserte RER B directe vers la Gare du Nord en 15 minutes et de la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle (8 km). Notre cabinet conçoit du code IA sur mesure — pas du no-code — pour les commerces, transporteurs, artisans du bâtiment et restaurateurs locaux, en complément des grands voisins du Bourget et de La Courneuve.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Drancy, commune de 72 390 habitants en Seine-Saint-Denis, dans l'adoption raisonnée de l'intelligence artificielle. Située à 14 km au nord-est de Paris, Drancy bénéficie d'une desserte RER B directe vers la Gare du Nord en 15 minutes et de la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle (8 km). Notre cabinet conçoit du code IA sur mesure — pas du no-code — pour les commerces, transporteurs, artisans du bâtiment et restaurateurs locaux, en complément des grands voisins du Bourget et de La Courneuve.",
+    "Axion-IA accompagne les PME et TPE de Drancy, commune de 72 390 habitants en Seine-Saint-Denis, dans l'adoption raisonnée de l'intelligence artificielle. Située à 14 km au nord-est de Paris, Drancy bénéficie d'une desserte RER B directe vers la Gare du Nord en 15 minutes et de la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle (8 km). Notre cabinet conçoit du code IA sur mesure — pas du no-code — pour les commerces, transporteurs, artisans du bâtiment et restaurateurs locaux, en complément des grands voisins du Bourget et de La Courneuve.",
   directAnswerFr:
     "Axion-IA intervient à Drancy pour les TPE, PME et plus rarement ETI implantées en Seine-Saint-Denis. Nous réalisons des audits IA sur site, des interventions ciblées d'automatisation et des implémentations sur mesure pour les commerces de détail, transporteurs terrestres et entreprises du BTP nombreuses dans le secteur. Nous intervenons partout en France, sur place ou à distance.",
   directAnswerEn:
@@ -33,20 +33,20 @@ export const DRANCY_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Drancy, nos audits IA s'adressent aux dirigeants de TPE/PME du commerce, du BTP et de la logistique souhaitant identifier 2 à 3 cas d'usage prioritaires avant tout investissement.",
-      en: "À Drancy, nos audits IA s'adressent aux dirigeants de TPE/PME du commerce, du BTP et de la logistique souhaitant identifier 2 à 3 cas d'usage prioritaires avant tout investissement.",
+      fr: "À Drancy, nos audits IA s'adressent aux dirigeants de PME/TPE du commerce, du BTP et de la logistique souhaitant identifier 2 à 3 cas d'usage prioritaires avant tout investissement.",
+      en: "À Drancy, nos audits IA s'adressent aux dirigeants de PME/TPE du commerce, du BTP et de la logistique souhaitant identifier 2 à 3 cas d'usage prioritaires avant tout investissement.",
     },
     interventions: {
       fr: "Nos interventions à Drancy ciblent typiquement les tâches répétitives des PME locales : traitement de devis BTP, suivi de tournées de livraison, ou réponses aux demandes clients commerce.",
       en: "Nos interventions à Drancy ciblent typiquement les tâches répétitives des PME locales : traitement de devis BTP, suivi de tournées de livraison, ou réponses aux demandes clients commerce.",
     },
     implementation: {
-      fr: "Pour les TPE et PME de Drancy, nous implémentons des solutions IA en code custom, intégrées aux outils existants (ERP, CRM, comptabilité), sans dépendance no-code.",
-      en: "Pour les TPE et PME de Drancy, nous implémentons des solutions IA en code custom, intégrées aux outils existants (ERP, CRM, comptabilité), sans dépendance no-code.",
+      fr: "Pour les PME et TPE de Drancy, nous implémentons des solutions IA en code custom, intégrées aux outils existants (ERP, CRM, comptabilité), sans dépendance no-code.",
+      en: "Pour les PME et TPE de Drancy, nous implémentons des solutions IA en code custom, intégrées aux outils existants (ERP, CRM, comptabilité), sans dépendance no-code.",
     },
     unAUn: {
-      fr: "L'accompagnement un-à-un à Drancy permet aux dirigeants de TPE/PME de monter en compétence IA à leur rythme, avec un référent unique sur 3 à 6 mois.",
-      en: "L'accompagnement un-à-un à Drancy permet aux dirigeants de TPE/PME de monter en compétence IA à leur rythme, avec un référent unique sur 3 à 6 mois.",
+      fr: "L'accompagnement un-à-un à Drancy permet aux dirigeants de PME/TPE de monter en compétence IA à leur rythme, avec un référent unique sur 3 à 6 mois.",
+      en: "L'accompagnement un-à-un à Drancy permet aux dirigeants de PME/TPE de monter en compétence IA à leur rythme, avec un référent unique sur 3 à 6 mois.",
     },
   },
   services: {
@@ -57,7 +57,7 @@ export const DRANCY_COPY: VilleCopy = {
           "Tissu industriel thermique et automobile dominant : elm.leblanc (chaudières gaz, site historique 1932) intégré à Bosch Thermotechnologie, Robert Bosch France et Hitachi Astemo France structurent la demande locale — portails fournisseurs, configurateurs produits, documentation technique chaudières/freinage indexée par IA.",
           "Grande distribution et distribution pharmaceutique concentrées dans la ZAC L'Avenir : Carrefour Hypermarchés, Lidl, Alliance Healthcare Répartition — des acteurs pour qui nous construisons sites e-commerce multi-CMS, suivi de commandes et moteurs de recherche produits sémantiques.",
           "Logistique aéroportuaire à 8 km de Roissy-CDG et adossée au fret du Bourget : les transporteurs et plateformes logistiques de Drancy ont besoin de portails clients, de suivi de tournées et d'agents conversationnels qui parlent leur métier, pas de vitrines génériques.",
-          "Mutation Grand Paris Express : la gare Drancy-Bobigny (ligne 15 Est, ~70 000 voyageurs/jour visés à l'ouverture) et le pôle-gare Le Bourget-Drancy amènent des programmes de bureaux neufs — un terrain de jeu pour les TPE/PME et startups qui s'y implantent et veulent une plateforme IA-native dès le départ.",
+          "Mutation Grand Paris Express : la gare Drancy-Bobigny (ligne 15 Est, ~70 000 voyageurs/jour visés à l'ouverture) et le pôle-gare Le Bourget-Drancy amènent des programmes de bureaux neufs — un terrain de jeu pour les PME/TPE et startups qui s'y implantent et veulent une plateforme IA-native dès le départ.",
         ],
         methodology: [
           {
@@ -83,7 +83,7 @@ export const DRANCY_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne & passation",
             detail:
-              "Recette sur vos vraies données, mise en production sur hébergement UE conforme RGPD, formation de votre équipe et remise de la documentation. Vous gardez le code, les modèles et la main — aucun verrou éditeur, exécutable ensuite par tout prestataire francilien ou en interne.",
+              "Recette sur vos vraies données, mise en production sur hébergement UE conforme RGPD, formation de votre équipe et remise de la documentation. Vous gardez le code, les modèles et la main — aucun verrou éditeur.",
           },
         ],
         pricing: [
@@ -131,11 +131,11 @@ export const DRANCY_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et le site conçus à Drancy ?",
-            a: "Hébergement en Union européenne par défaut, conforme RGPD : registre de traitement, minimisation des données, modèles IA exécutés sur votre infrastructure quand le cas l'exige. Vous restez propriétaire du code, des données et des modèles — aucun verrou éditeur, le projet est repris par tout prestataire francilien ou par vos équipes en interne.",
+            a: "Hébergement en Union européenne par défaut, conforme RGPD : registre de traitement, minimisation des données, modèles IA exécutés sur votre infrastructure quand le cas l'exige. Des données et des modèles — aucun verrou éditeur.",
           },
         ],
         guarantees:
-          "Devis ferme à partir de 24 à 48 h selon la complexité, scope et livrables écrits avant tout démarrage. Conception UX/UI, mobile-first, e-commerce multi-CMS et briques IA en code sur mesure — jamais de plateforme no-code imposée. Hébergement en UE conforme RGPD par défaut. Vous gardez le code, les modèles et la documentation : projet portable, exécutable par tout intégrateur d'Île-de-France ou repris en interne, sans dépendance contractuelle à Axion-IA. Performance web tenue dès la conception.",
+          "Devis ferme selon la complexité, scope et livrables écrits avant tout démarrage. Conception UX/UI, mobile-first, e-commerce multi-CMS et briques IA en code sur mesure — jamais de plateforme no-code imposée. Hébergement en UE conforme RGPD par défaut. Vous gardez le code, les modèles et la documentation : projet portable, sans dépendance contractuelle à Axion-IA. Performance web tenue dès la conception.",
       },
       en: {
         hero: "Drancy is not just another commuter town in Seine-Saint-Denis: it is the industrial birthplace of elm.leblanc, founded here in 1932, now an Industry 4.0 Competence Center of the Bosch Thermotechnology division from which most gas boilers sold in France come out. Around the ZAC L'Avenir business zone sit Robert Bosch France, automotive supplier Hitachi Astemo, pharmaceutical distributor Alliance Healthcare Répartition, Carrefour Hypermarchés and Lidl, while the future Drancy-Bobigny station on Line 15 Est (works started September 2025) and the Le Bourget-Drancy transport hub (Lines 16/17) are reshaping local office real estate. For this industrial, logistics and retail fabric, Axion-IA builds AI-augmented websites and SaaS platforms — in custom code, hosted in the EU, with no no-code lock-in.",
@@ -221,7 +221,7 @@ export const DRANCY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote from 24 to 48 hours depending on complexity, scope and deliverables written before any start. UX/UI design, mobile-first, multi-CMS e-commerce and AI building blocks in custom code — never an imposed no-code platform. GDPR-compliant EU hosting by default. You keep the code, the models and the documentation: portable project, executable by any Île-de-France integrator or taken over in-house, with no contractual dependency on Axion-IA. Web performance held from the design stage.",
+          "Firm quote based on complexity, scope and deliverables written before any start. UX/UI design, mobile-first, multi-CMS e-commerce and AI building blocks in custom code — never an imposed no-code platform. GDPR-compliant EU hosting by default. You keep the code, the models and the documentation: portable project, executable by any Île-de-France integrator or taken over in-house, with no contractual dependency on Axion-IA. Web performance held from the design stage.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const DRANCY_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA peut-il se déplacer à Drancy ?",
-      a: "Notre équipe se déplace sur site à Drancy sous 5 jours ouvrés en moyenne.",
+      a: "Notre équipe se déplace sur site à Drancy dans un délai précisé au devis en moyenne.",
     },
     {
       q: "Couvrez-vous les communes limitrophes de Drancy ?",
@@ -245,11 +245,11 @@ export const DRANCY_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs économiques de Drancy travaillez-vous le plus ?",
-      a: "À Drancy, nos clients sont majoritairement des TPE et PME du commerce de détail, du BTP, de la logistique (proximité Roissy-CDG) et de la restauration. Nous accompagnons plus rarement les ETI du secteur.",
+      a: "À Drancy, nos clients sont majoritairement des PME et TPE du commerce de détail, du BTP, de la logistique (proximité Roissy-CDG) et de la restauration. Nous accompagnons plus rarement les ETI du secteur.",
     },
     {
       q: "Proposez-vous du code custom ou du no-code à Drancy ?",
-      a: "Axion-IA conçoit exclusivement du code IA sur mesure pour les TPE/PME de Drancy. Pas de plateforme no-code : nos livrables sont des intégrations pérennes auditables et maintenables.",
+      a: "Axion-IA conçoit exclusivement du code IA sur mesure pour les PME/TPE de Drancy. Pas de plateforme no-code : nos livrables sont des intégrations pérennes auditables et maintenables.",
     },
   ],
 };

@@ -57,7 +57,7 @@ export const FOUQUIERES_LES_LENS_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Fouquieres-les-Lens ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les restaurateurs de Fouquieres-les-Lens ?",

@@ -42,8 +42,8 @@ export const TREVOUX_COPY: VilleCopy = {
       en: "Implémentation IA à Trévoux : agents conversationnels visiteurs patrimoine Dombes multilingue, automatisation workflow, classification dossiers, CRM augmentés.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Trévoux : sessions dans votre bureau, site patrimonial, commerce ou en visio. Acteurs tourisme, professions libérales, artisans, gérants TPE/PME trévoltiens.",
-      en: "Coaching 1-to-1 à Trévoux : sessions dans votre bureau, site patrimonial, commerce ou en visio. Acteurs tourisme, professions libérales, artisans, gérants TPE/PME trévoltiens.",
+      fr: "Coaching 1-to-1 à Trévoux : sessions dans votre bureau, site patrimonial, commerce ou en visio. Acteurs tourisme, professions libérales, artisans, gérants PME/TPE trévoltiens.",
+      en: "Coaching 1-to-1 à Trévoux : sessions dans votre bureau, site patrimonial, commerce ou en visio. Acteurs tourisme, professions libérales, artisans, gérants PME/TPE trévoltiens.",
     },
   },
   faqGeolocalisee: [

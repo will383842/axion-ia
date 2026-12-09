@@ -42,8 +42,8 @@ export const ERNEE_COPY: VilleCopy = {
       en: "Implémentation IA à Ernée : traçabilité laitière, maintenance prédictive agroéquipement, contrôle qualité plasturgie, automatisation gestion élevage et logistique froide.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ernée : sessions dans votre exploitation laitière, usine, commerce ou en visio. Dirigeants TPE/PME agroalimentaires, industriels, éleveurs, artisans.",
-      en: "Coaching 1-to-1 à Ernée : sessions dans votre exploitation laitière, usine, commerce ou en visio. Dirigeants TPE/PME agroalimentaires, industriels, éleveurs, artisans.",
+      fr: "Coaching 1-to-1 à Ernée : sessions dans votre exploitation laitière, usine, commerce ou en visio. Dirigeants PME/TPE agroalimentaires, industriels, éleveurs, artisans.",
+      en: "Coaching 1-to-1 à Ernée : sessions dans votre exploitation laitière, usine, commerce ou en visio. Dirigeants PME/TPE agroalimentaires, industriels, éleveurs, artisans.",
     },
   },
   faqGeolocalisee: [

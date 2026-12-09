@@ -42,8 +42,8 @@ export const VAUGNERAY_COPY: VilleCopy = {
       en: "Implémentation IA à Vaugneray : agents conversationnels B2B/patient, classification photos cultures/animaux, automatisation workflow, vente directe. Ouest lyonnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vaugneray : sessions dans votre bureau, exploitation, cabinet ou en visio. Dirigeants tertiaires, agriculteurs, professions libérales, artisans, gérants TPE/PME valnégriens.",
-      en: "Coaching 1-to-1 à Vaugneray : sessions dans votre bureau, exploitation, cabinet ou en visio. Dirigeants tertiaires, agriculteurs, professions libérales, artisans, gérants TPE/PME valnégriens.",
+      fr: "Coaching 1-to-1 à Vaugneray : sessions dans votre bureau, exploitation, cabinet ou en visio. Dirigeants tertiaires, agriculteurs, professions libérales, artisans, gérants PME/TPE valnégriens.",
+      en: "Coaching 1-to-1 à Vaugneray : sessions dans votre bureau, exploitation, cabinet ou en visio. Dirigeants tertiaires, agriculteurs, professions libérales, artisans, gérants PME/TPE valnégriens.",
     },
   },
   faqGeolocalisee: [

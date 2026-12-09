@@ -42,8 +42,8 @@ export const CARENTAN_LES_MARAIS_COPY: VilleCopy = {
       en: "Implémentation IA à Carentan-les-Marais : automatisation traçabilité laitière AOC, prédiction rendements élevage, agents IA accueil tourisme mémoriel, gestion stocks commerce, CRM prestataires D-Day.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Carentan-les-Marais : sessions dans votre exploitation, laiterie, commerce ou en visio. Dirigeants TPE/PME, éleveurs, gérants tourisme mémoriel, commerçants du Cotentin.",
-      en: "Coaching 1-to-1 à Carentan-les-Marais : sessions dans votre exploitation, laiterie, commerce ou en visio. Dirigeants TPE/PME, éleveurs, gérants tourisme mémoriel, commerçants du Cotentin.",
+      fr: "Coaching 1-to-1 à Carentan-les-Marais : sessions dans votre exploitation, laiterie, commerce ou en visio. Dirigeants PME/TPE, éleveurs, gérants tourisme mémoriel, commerçants du Cotentin.",
+      en: "Coaching 1-to-1 à Carentan-les-Marais : sessions dans votre exploitation, laiterie, commerce ou en visio. Dirigeants PME/TPE, éleveurs, gérants tourisme mémoriel, commerçants du Cotentin.",
     },
   },
   faqGeolocalisee: [

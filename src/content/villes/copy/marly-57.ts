@@ -42,8 +42,8 @@ export const MARLY_57_COPY: VilleCopy = {
       en: "Implémentation IA à Marly (57) : automatisation devis BTP/services, agents IA prise de RDV cabinets libéraux, classification documents PME tertiaires, recommandation produits commerces.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Marly (57) : sessions dans votre commerce, atelier, cabinet ou en visio. Commerçants, artisans, professions libérales, gérants TPE/PME, dirigeants tertiaires de Metz Métropole sud.",
-      en: "Coaching 1-to-1 à Marly (57) : sessions dans votre commerce, atelier, cabinet ou en visio. Commerçants, artisans, professions libérales, gérants TPE/PME, dirigeants tertiaires de Metz Métropole sud.",
+      fr: "Coaching 1-to-1 à Marly (57) : sessions dans votre commerce, atelier, cabinet ou en visio. Commerçants, artisans, professions libérales, gérants PME/TPE, dirigeants tertiaires de Metz Métropole sud.",
+      en: "Coaching 1-to-1 à Marly (57) : sessions dans votre commerce, atelier, cabinet ou en visio. Commerçants, artisans, professions libérales, gérants PME/TPE, dirigeants tertiaires de Metz Métropole sud.",
     },
   },
   faqGeolocalisee: [

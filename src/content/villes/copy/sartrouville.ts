@@ -13,7 +13,7 @@ export const SARTROUVILLE_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sartrouville (78). Nous accompagnons en priorité les TPE commerçants et artisans, puis les PME services, BTP et logistique installées sur les zones Le Prunay, Les Perriers ou Les Trembleaux, ainsi que les professions libérales de la Boucle de Seine. Les ETI restent éligibles. Audit sur place dès {{price:audit-flash|flat}}, tarifs publics consultables en ligne.",
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sartrouville (78). Nous accompagnons en priorité les TPE commerçants et artisans, puis les PME services, BTP et logistique installées sur les zones Le Prunay, Les Perriers ou Les Trembleaux, ainsi que les professions libérales de la Boucle de Seine. Les ETI restent éligibles. Audit sur place dès {{price:audit-flash|flat}}, tarifs publics consultables en ligne.",
-  seoHook: "TPE/PME services & zones industrielles Boucle de Seine",
+  seoHook: "PME/TPE services & zones industrielles Boucle de Seine",
   ecosystemFr:
     "Sartrouville, deuxième commune des Yvelines, structure une partie de l'économie de la Boucle de Seine. Ses zones industrielles du nord (Le Prunay, Les Perriers, Les Trembleaux) accueillent PME services, logistique et activités tertiaires. Héritière d'une histoire industrielle (construction navale Chantier Jouët de 1873 à 1965, hydravions CAMS dans les années 1920), la ville polarise aujourd'hui commerce de détail, services aux particuliers, BTP et professions libérales.",
   ecosystemEn:
@@ -31,8 +31,8 @@ export const SARTROUVILLE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Sartrouville : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et acteurs logistique de la Boucle de Seine. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
-      en: "Audit IA à Sartrouville : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et acteurs logistique de la Boucle de Seine. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
+      fr: "Audit IA à Sartrouville : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et acteurs logistique de la Boucle de Seine. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré dans un délai précisé au devis.",
+      en: "Audit IA à Sartrouville : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et acteurs logistique de la Boucle de Seine. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site à Sartrouville : ateliers adaptés aux commerces centre-ville, artisans BTP, PME services et cabinets libéraux. Vos équipes repartent autonomes sur outils IA métier.",
@@ -125,15 +125,11 @@ export const SARTROUVILLE_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis de site ou de plateforme à Sartrouville ?",
-            a: "Un devis chiffré est remis à partir de 24 à 48 h selon la complexité du périmètre. Nous calons ensuite le calendrier précis au kick-off sur place, dans vos locaux du Prunay, des Perriers, des Sureaux ou du centre-ville.",
-          },
-          {
-            q: "Mon site ou mon SaaS reste-t-il ma propriété après la mission ?",
-            a: "Oui, intégralement. Code custom, modèles IA, contenus et accès vous appartiennent. Vous pouvez faire évoluer la plateforme en interne ou avec tout prestataire des Yvelines — aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA. Hébergement en Europe, conforme RGPD.",
+            a: "Un devis chiffré est remis selon la complexité du périmètre. Nous calons ensuite le calendrier précis au kick-off sur place, dans vos locaux du Prunay, des Perriers, des Sureaux ou du centre-ville.",
           },
         ],
         guarantees:
-          "Devis chiffré à partir de 24 à 48 h selon la complexité, sans engagement. Sites et plateformes développés en code custom, hébergés en Europe et conformes RGPD dès la conception (minimisation des données, DPA contractuel). UX/UI desktop et mobile, e-commerce multi-CMS ou headless et modules IA (chatbot RAG, search sémantique, agents) revendiqués et livrés. Vous conservez la pleine propriété du code, des modèles et des contenus — repris en interne ou confiés à tout intégrateur des Yvelines, sans verrou éditeur ni dépendance Axion-IA.",
+          "Devis chiffré selon la complexité, sans engagement. Sites et plateformes développés en code custom, hébergés en Europe et conformes RGPD dès la conception (minimisation des données, DPA contractuel). UX/UI desktop et mobile, e-commerce multi-CMS ou headless et modules IA (chatbot RAG, search sémantique, agents) revendiqués et livrés. Vous conservez la pleine propriété du code, des modèles et des contenus — sans verrou éditeur ni dépendance Axion-IA.",
       },
       en: {
         hero: "In Sartrouville, the second-largest town in the Yvelines department within the Seine loop, more than 300 companies and nearly 3,000 jobs are concentrated across four business zones in the north of the town — Le Prunay, Les Perriers, Les Sureaux, Les Trembleaux. Precision subcontractors for aeronautics and automotive, cosmetics manufacturers such as Académie Scientifique de Beauté, industrial distributors such as Fontana Fasteners, engineering offices and wholesalers all share one need: websites and SaaS platforms that keep pace with technical B2B. Axion-IA builds bespoke AI-native sites and applications for them — custom code, EU GDPR hosting, zero vendor lock-in.",
@@ -211,7 +207,7 @@ export const SARTROUVILLE_COPY: VilleCopy = {
           },
           {
             q: "What is the lead time for a site or platform quote in Sartrouville?",
-            a: "A costed quote is delivered from 24 to 48 hours depending on the complexity of the scope. We then set the precise schedule at the on-site kick-off, at your premises in Le Prunay, Les Perriers, Les Sureaux or the town centre.",
+            a: "A costed quote is delivered based on the complexity of the scope. We then set the precise schedule at the on-site kick-off, at your premises in Le Prunay, Les Perriers, Les Sureaux or the town centre.",
           },
           {
             q: "Does my site or SaaS remain my property after the mission?",
@@ -219,7 +215,7 @@ export const SARTROUVILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Costed quote from 24 to 48 hours depending on complexity, with no commitment. Sites and platforms developed in custom code, hosted in Europe and GDPR-compliant by design (data minimization, contractual DPA). Desktop and mobile UX/UI, multi-CMS or headless e-commerce and AI modules (RAG chatbot, semantic search, agents) claimed and delivered. You keep full ownership of the code, models and content — taken in-house or entrusted to any Yvelines integrator, with no vendor lock-in or Axion-IA dependency.",
+          "Costed quote based on complexity, with no commitment. Sites and platforms developed in custom code, hosted in Europe and GDPR-compliant by design (data minimization, contractual DPA). Desktop and mobile UX/UI, multi-CMS or headless e-commerce and AI modules (RAG chatbot, semantic search, agents) claimed and delivered. You keep full ownership of the code, models and content — taken in-house or entrusted to any Yvelines integrator, with no vendor lock-in or Axion-IA dependency.",
       },
     },
   },
@@ -235,7 +231,7 @@ export const SARTROUVILLE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit IA à Sartrouville ?",
-      a: "L'Audit sur place est livré sous 5 jours ouvrés après validation de la demande. Les interventions sur site sont planifiables sous 2 à 3 semaines selon nos disponibilités.",
+      a: "L'Audit sur place est livré dans un délai précisé au devis de la demande. Les interventions sur site sont planifiables sous 2 à 3 semaines selon nos disponibilités.",
     },
     {
       q: "Accompagnez-vous les artisans BTP et commerçants de Sartrouville ?",

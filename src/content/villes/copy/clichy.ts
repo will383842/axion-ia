@@ -30,8 +30,8 @@ export const CLICHY_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Clichy : diagnostic adapté aux TPE et PME — agences de communication, cabinets de conseil, studios créatifs et commerces. Nous ciblons les automatisations à fort ROI, sans jargon.",
-      en: "Audit IA à Clichy : diagnostic adapté aux TPE et PME — agences de communication, cabinets de conseil, studios créatifs et commerces. Nous ciblons les automatisations à fort ROI, sans jargon.",
+      fr: "Audit IA à Clichy : diagnostic adapté aux PME et TPE — agences de communication, cabinets de conseil, studios créatifs et commerces. Nous ciblons les automatisations à fort ROI, sans jargon.",
+      en: "Audit IA à Clichy : diagnostic adapté aux PME et TPE — agences de communication, cabinets de conseil, studios créatifs et commerces. Nous ciblons les automatisations à fort ROI, sans jargon.",
     },
     interventions: {
       fr: "Interventions IA sur site à Clichy : formats courts pour automatiser production de contenu, devis, relances et tâches administratives. Vos collaborateurs reprennent la main en autonomie.",
@@ -42,8 +42,8 @@ export const CLICHY_COPY: VilleCopy = {
       en: "Implémentation IA à Clichy : agents conversationnels, automatisation de la production créative et marketing, classification documentaire pour les agences et le tertiaire. Déploiement conforme RGPD.",
     },
     unAUn: {
-      fr: "Coaching un-à-un à Clichy : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME d'agences, de conseil et de commerce clichoises.",
-      en: "Coaching un-à-un à Clichy : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME d'agences, de conseil et de commerce clichoises.",
+      fr: "Coaching un-à-un à Clichy : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE d'agences, de conseil et de commerce clichoises.",
+      en: "Coaching un-à-un à Clichy : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE d'agences, de conseil et de commerce clichoises.",
     },
     sitesWeb: {
       fr: "Sites web augmentés par l'IA à Clichy : plateformes et outils sur mesure pour agences créatives, cabinets de conseil et commerces de la proche couronne, avec automatisations et SEO local.",
@@ -84,7 +84,7 @@ export const CLICHY_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et transfert",
             detail:
-              "Recette sur site à Clichy, tests de charge et SEO local, mise en production puis passation : documentation, formation de votre équipe et accès remis à votre nom. Vous restez propriétaire du code et des données, sans dépendance Axion-IA.",
+              "Recette sur site à Clichy, tests de charge et SEO local, mise en production puis passation : documentation.",
           },
         ],
         pricing: [
@@ -132,11 +132,11 @@ export const CLICHY_COPY: VilleCopy = {
           },
           {
             q: "Mes données et mon site sont-ils hébergés en conformité RGPD ?",
-            a: "Oui. Hébergement en Union européenne par défaut et conformité RGPD sur toutes nos réalisations clichoises. Vous restez propriétaire du code, des contenus et des données ; à la fin de la mission, les accès sont remis à votre nom, sans verrou éditeur ni dépendance durable à Axion-IA.",
+            a: "Oui. Hébergement en Union européenne par défaut et conformité RGPD sur toutes nos réalisations clichoises. Des contenus et des données ; à la fin de la mission, sans verrou éditeur ni dépendance durable à Axion-IA.",
           },
         ],
         guarantees:
-          "Devis détaillé à partir de 24 à 48 h selon la complexité, périmètre et livrables fixés par écrit avant tout démarrage. Conception UX/UI et mobile, e-commerce multi-CMS et briques IA développées sur mesure. Hébergement en Union européenne par défaut, conformité RGPD, propriété pleine du code et des données côté client. Kick-off et recette en présentiel à Clichy (rue Martre, rue Marc Bloch, Écoquartier du Bac, incubateur Intencity) ou en proche couronne. À la livraison, votre équipe est formée et autonome — aucun verrou éditeur, aucune dépendance imposée.",
+          "Devis détaillé selon la complexité, périmètre et livrables fixés par écrit avant tout démarrage. Conception UX/UI et mobile, e-commerce multi-CMS et briques IA développées sur mesure. Hébergement en Union européenne par défaut, conformité RGPD, propriété pleine du code et des données côté client. Kick-off et recette en présentiel à Clichy (rue Martre, rue Marc Bloch, Écoquartier du Bac, incubateur Intencity) ou en proche couronne. À la livraison, votre équipe est formée et autonome — aucun verrou éditeur, aucune dépendance imposée.",
       },
       en: {
         hero: "Clichy holds a rare profile for inner-ring Paris: two head offices of international and national scale are physically based here — L'Oréal's world headquarters at 41 rue Martre (renovation led by architect Jean-Michel Wilmotte, plus 6,550 m² in the Link-It building) and Monoprix's head office at 14-16 rue Marc Bloch, which runs the Monop', Monoprix Maison and Naturalia banners. Around them sit Beaujon Hospital (AP-HP), a dense fabric of advertising and communication agencies, service micro-businesses and shops, and the conversion of former industrial land into new offices (Écoquartier du Bac, ZAC Bac d'Asnières). In Clichy, Axion-IA designs AI-augmented websites and SaaS platforms for this beauty-cosmetics, retail/distribution and communication hub, on site then remotely.",
@@ -222,7 +222,7 @@ export const CLICHY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Detailed quote from 24 to 48 hours depending on complexity, scope and deliverables set in writing before any start. UX/UI and mobile design, multi-CMS e-commerce and AI bricks built to measure. EU hosting by default, GDPR compliance, full client ownership of code and data. Kick-off and acceptance in person in Clichy (rue Martre, rue Marc Bloch, Écoquartier du Bac, Intencity incubator) or the inner ring. On delivery, your team is trained and autonomous — no vendor lock-in, no imposed dependence.",
+          "Detailed quote based on complexity, scope and deliverables set in writing before any start. UX/UI and mobile design, multi-CMS e-commerce and AI bricks built to measure. EU hosting by default, GDPR compliance, full client ownership of code and data. Kick-off and acceptance in person in Clichy (rue Martre, rue Marc Bloch, Écoquartier du Bac, Intencity incubator) or the inner ring. On delivery, your team is trained and autonomous — no vendor lock-in, no imposed dependence.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const CLICHY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Clichy et dans les Hauts-de-Seine ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Clichy et des communes voisines : Levallois-Perret, Asnières-sur-Seine, Saint-Ouen, Paris 17e. Nous nous déplaçons sur site et travaillons aussi en visio.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Clichy et des communes voisines : Levallois-Perret, Asnières-sur-Seine, Saint-Ouen, Paris 17e. Nous nous déplaçons sur site et travaillons aussi en visio.",
     },
     {
       q: "Travaillez-vous avec les agences de communication et le tertiaire ?",

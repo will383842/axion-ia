@@ -42,8 +42,8 @@ export const SAINT_ANDRE_DE_SANGONIS_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-André-de-Sangonis : automatisation gestion vignoble, devis artisans BTP, chatbot client, classification documents vallée Hérault.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-André-de-Sangonis : sessions sur site ou en visio pour viticulteurs, artisans, commerçants et gérants TPE/PME de la vallée de l'Hérault.",
-      en: "Coaching 1-to-1 à Saint-André-de-Sangonis : sessions sur site ou en visio pour viticulteurs, artisans, commerçants et gérants TPE/PME de la vallée de l'Hérault.",
+      fr: "Coaching 1-to-1 à Saint-André-de-Sangonis : sessions sur site ou en visio pour viticulteurs, artisans, commerçants et gérants PME/TPE de la vallée de l'Hérault.",
+      en: "Coaching 1-to-1 à Saint-André-de-Sangonis : sessions sur site ou en visio pour viticulteurs, artisans, commerçants et gérants PME/TPE de la vallée de l'Hérault.",
     },
   },
   faqGeolocalisee: [

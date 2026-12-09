@@ -42,8 +42,8 @@ export const LE_VAL_D_HAZEY_COPY: VilleCopy = {
       en: "Implémentation IA au Val d'Hazey : optimisation supply chain Seine A13, prédiction maintenance industrielle, agriculture de précision, automatisation comptabilité. Seine Normandie Agglo.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Val d'Hazey : sessions dans votre usine, entrepôt, exploitation ou en visio. Dirigeants TPE/PME industrie, logistique, agriculture, artisans vallée de Seine.",
-      en: "Coaching 1-to-1 au Val d'Hazey : sessions dans votre usine, entrepôt, exploitation ou en visio. Dirigeants TPE/PME industrie, logistique, agriculture, artisans vallée de Seine.",
+      fr: "Coaching 1-to-1 au Val d'Hazey : sessions dans votre usine, entrepôt, exploitation ou en visio. Dirigeants PME/TPE industrie, logistique, agriculture, artisans vallée de Seine.",
+      en: "Coaching 1-to-1 au Val d'Hazey : sessions dans votre usine, entrepôt, exploitation ou en visio. Dirigeants PME/TPE industrie, logistique, agriculture, artisans vallée de Seine.",
     },
   },
   faqGeolocalisee: [

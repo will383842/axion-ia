@@ -65,7 +65,7 @@ export const BOUC_BEL_AIR_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Bouc-Bel-Air ?",
-      a: "Nos consultants interviennent sur site à Bouc-Bel-Air sous 5 jours ouvrés.",
+      a: "Nos consultants interviennent sur site à Bouc-Bel-Air dans un délai précisé au devis.",
     },
   ],
 };

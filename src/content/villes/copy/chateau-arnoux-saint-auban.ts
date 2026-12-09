@@ -42,8 +42,8 @@ export const CHATEAU_ARNOUX_SAINT_AUBAN_COPY: VilleCopy = {
       en: "Implémentation IA à Château-Arnoux-Saint-Auban : prédiction maintenance industrielle plateforme, classification qualité chimique par vision, automatisation traçabilité production, monitoring environnemental.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Château-Arnoux-Saint-Auban : sessions dans votre atelier, usine ou en visio. Dirigeants TPE/PME industrielles et artisans de la Moyenne Durance souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Château-Arnoux-Saint-Auban : sessions dans votre atelier, usine ou en visio. Dirigeants TPE/PME industrielles et artisans de la Moyenne Durance souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Château-Arnoux-Saint-Auban : sessions dans votre atelier, usine ou en visio. Dirigeants PME/TPE industrielles et artisans de la Moyenne Durance souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Château-Arnoux-Saint-Auban : sessions dans votre atelier, usine ou en visio. Dirigeants PME/TPE industrielles et artisans de la Moyenne Durance souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

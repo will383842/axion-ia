@@ -42,8 +42,8 @@ export const L_ISLE_D_ESPAGNAC_COPY: VilleCopy = {
       en: "Implémentation IA à L'Isle-d'Espagnac : automatisation gestion stocks distribution, agents conversationnels accueil client, prédiction fréquentation zones commerciales, optimisation logistique livraison.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à L'Isle-d'Espagnac : sessions dans vos locaux commerciaux ou en visio. Dirigeants TPE/PME, responsables enseignes et commerçants de l'agglomération angoumoisine souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à L'Isle-d'Espagnac : sessions dans vos locaux commerciaux ou en visio. Dirigeants TPE/PME, responsables enseignes et commerçants de l'agglomération angoumoisine souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à L'Isle-d'Espagnac : sessions dans vos locaux commerciaux ou en visio. Dirigeants PME/TPE, responsables enseignes et commerçants de l'agglomération angoumoisine souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à L'Isle-d'Espagnac : sessions dans vos locaux commerciaux ou en visio. Dirigeants PME/TPE, responsables enseignes et commerçants de l'agglomération angoumoisine souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -56,7 +56,7 @@ export const L_ISLE_D_ESPAGNAC_COPY: VilleCopy = {
       a: "Nous accompagnons les enseignes et commerces de L'Isle-d'Espagnac : automatisation gestion stocks, agents conversationnels accueil client, prédiction fréquentation, marketing IA personnalisé et optimisation merchandising.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME à L'Isle-d'Espagnac ?",
+      q: "Accompagnez-vous les PME et TPE à L'Isle-d'Espagnac ?",
       a: "Oui, nous accompagnons les TPE artisans, PME commerciales et services de L'Isle-d'Espagnac : automatisation gestion administrative, agents IA relation client, optimisation logistique et outils IA productivité.",
     },
     {

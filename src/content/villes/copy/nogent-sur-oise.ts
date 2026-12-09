@@ -30,8 +30,8 @@ export const NOGENT_SUR_OISE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Nogent-sur-Oise : diagnostic pour les TPE et PME industrielles du bassin creillois. On cartographie les tâches chronophages — chiffrage, planning atelier, gestion documentaire — et on priorise les automatisations à fort retour.",
-      en: "Audit IA à Nogent-sur-Oise : diagnostic pour les TPE et PME industrielles du bassin creillois. On cartographie les tâches chronophages — chiffrage, planning atelier, gestion documentaire — et on priorise les automatisations à fort retour.",
+      fr: "Audit IA à Nogent-sur-Oise : diagnostic pour les PME et TPE industrielles du bassin creillois. On cartographie les tâches chronophages — chiffrage, planning atelier, gestion documentaire — et on priorise les automatisations à fort retour.",
+      en: "Audit IA à Nogent-sur-Oise : diagnostic pour les PME et TPE industrielles du bassin creillois. On cartographie les tâches chronophages — chiffrage, planning atelier, gestion documentaire — et on priorise les automatisations à fort retour.",
     },
     interventions: {
       fr: "Interventions IA sur site à Nogent-sur-Oise : ateliers pour ateliers de mécanique, entreprises de BTP et acteurs logistiques. Vos équipes deviennent autonomes sur des outils IA configurés pour leur production.",
@@ -42,8 +42,8 @@ export const NOGENT_SUR_OISE_COPY: VilleCopy = {
       en: "Implémentation IA à Nogent-sur-Oise : automatisation des devis et chiffrages industriels, suivi de production, classement documentaire et CRM augmenté pour PME mécaniques et BTP.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Nogent-sur-Oise : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME du bassin creillois souhaitant piloter leur adoption de l'IA pas à pas.",
-      en: "Accompagnement un-à-un à Nogent-sur-Oise : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME du bassin creillois souhaitant piloter leur adoption de l'IA pas à pas.",
+      fr: "Accompagnement un-à-un à Nogent-sur-Oise : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE du bassin creillois souhaitant piloter leur adoption de l'IA pas à pas.",
+      en: "Accompagnement un-à-un à Nogent-sur-Oise : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE du bassin creillois souhaitant piloter leur adoption de l'IA pas à pas.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Nogent-sur-Oise : plateforme dotée d'IA pour industriels et entreprises de services — demande de devis intelligente, espace client, réponses automatisées aux prospects.",
@@ -53,10 +53,10 @@ export const NOGENT_SUR_OISE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Nogent-sur-Oise des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, espace client, devis en ligne, chatbot RAG multilingue ancré sur vos fiches techniques, recherche sémantique de pièces et de références, agents et automatisations. Pensé pour le bassin creillois, héritier de la grande métallurgie de Montataire et Creil, où le tissu mêle TPE et PME en mécanique, chaudronnerie, sous-traitance, BTP et logistique — autour du Parc d'Activité Sud (près de 130 entreprises) et du port fluvial relié au Canal Seine-Nord Europe. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Nogent-sur-Oise, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Nogent-sur-Oise des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, espace client, devis en ligne, chatbot RAG multilingue ancré sur vos fiches techniques, recherche sémantique de pièces et de références, agents et automatisations. Pensé pour le bassin creillois, héritier de la grande métallurgie de Montataire et Creil, où le tissu mêle PME et TPE en mécanique, chaudronnerie, sous-traitance, BTP et logistique — autour du Parc d'Activité Sud (près de 130 entreprises) et du port fluvial relié au Canal Seine-Nord Europe. Devis selon la complexité, hébergement UE. Kick-off sur site à Nogent-sur-Oise, itérations à distance.",
         whyHere: [
           "Tissu industriel hérité de la métallurgie creilloise, concentré sur le Parc d'Activité Sud (72,78 ha, près de 130 établissements comme Veolia Recyclage Valorisation Hauts-de-France ou Sical Creil) : les ateliers de mécanique, de chaudronnerie et de sous-traitance travaillent encore beaucoup par e-mail et tableurs — on construit des portails de demande de devis intelligents et des catalogues de pièces avec recherche sémantique pour répondre plus vite aux donneurs d'ordre.",
-          "Forte densité de TPE et PME du BTP, de la maintenance et du négoce de matériaux (le P.A. de Saulcy accueille notamment Bricoman) : on greffe l'IA sur l'existant — espace client, suivi de chantier, relances automatiques — sans imposer de refonte lourde, ou on bâtit une vitrine e-commerce multi-CMS pour les acteurs du commerce et de l'artisanat local.",
+          "Forte densité de PME et TPE du BTP, de la maintenance et du négoce de matériaux (le P.A. de Saulcy accueille notamment Bricoman) : on greffe l'IA sur l'existant — espace client, suivi de chantier, relances automatiques — sans imposer de refonte lourde, ou on bâtit une vitrine e-commerce multi-CMS pour les acteurs du commerce et de l'artisanat local.",
           "Logistique et flux de marchandises structurés autour du port fluvial de Nogent-sur-Oise (géré par la CCI de l'Oise, atout du futur Canal Seine-Nord Europe) et de l'A1 : nos agents et automatisations connectent formulaires, ERP et messagerie pour fluidifier devis, plannings et confirmations de livraison sans embaucher, y compris pour les acteurs du recyclage et de la valorisation présents sur le bassin.",
           "Proximité immédiate de Paris (35 min depuis la gare de Creil, Roissy-CDG à 40 min par l'A1) mais ancrage local fort, du Domaine d'activités Pierre de Coubertin aux zones de Montataire : vos données de production et clients restent hébergées en UE, conformes RGPD et AI Act, sans transit hors Europe ni dépendance à un prestataire unique.",
         ],
@@ -64,7 +64,7 @@ export const NOGENT_SUR_OISE_COPY: VilleCopy = {
           {
             step: "Cadrage à Nogent-sur-Oise",
             detail:
-              "Atelier sur site — vos ateliers, vos bureaux, ou directement sur le Parc d'Activité Sud ou le P.A. de Saulcy : objectifs, parcours clients et donneurs d'ordre, audit de la stack, des contenus techniques et des process devis. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — vos ateliers, vos bureaux, ou directement sur le Parc d'Activité Sud ou le P.A. de Saulcy : objectifs, parcours clients et donneurs d'ordre, audit de la stack, des contenus techniques et des process devis. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI mobile-first",
@@ -84,7 +84,7 @@ export const NOGENT_SUR_OISE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et le projet reste transférable à tout prestataire local du bassin creillois ou des Hauts-de-France, ou repris en interne.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -132,17 +132,17 @@ export const NOGENT_SUR_OISE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Nogent-sur-Oise — dans vos ateliers ou sur le Parc d'Activité Sud —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez à l'avance ce que vous payez et ce que vous recevez.",
+            a: "Oui. Après le cadrage sur site à Nogent-sur-Oise — dans vos ateliers ou sur le Parc d'Activité Sud —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée : vous savez à l'avance ce que vous payez et ce que vous recevez.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant. Web Vitals, accessibilité et performance mobile contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé. Le projet reste transférable à tout prestataire local du bassin creillois ou des Hauts-de-France, ou repris en interne par vos équipes, qui montent en autonomie tout au long de la mission.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant. Web Vitals, accessibilité et performance mobile contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act. Qui montent en autonomie tout au long de la mission.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Nogent-sur-Oise des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, espace client, devis en ligne, chatbot RAG multilingue ancré sur vos fiches techniques, recherche sémantique de pièces et de références, agents et automatisations. Pensé pour le bassin creillois, héritier de la grande métallurgie de Montataire et Creil, où le tissu mêle TPE et PME en mécanique, chaudronnerie, sous-traitance, BTP et logistique — autour du Parc d'Activité Sud (près de 130 entreprises) et du port fluvial relié au Canal Seine-Nord Europe. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Nogent-sur-Oise, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Nogent-sur-Oise des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, espace client, devis en ligne, chatbot RAG multilingue ancré sur vos fiches techniques, recherche sémantique de pièces et de références, agents et automatisations. Pensé pour le bassin creillois, héritier de la grande métallurgie de Montataire et Creil, où le tissu mêle PME et TPE en mécanique, chaudronnerie, sous-traitance, BTP et logistique — autour du Parc d'Activité Sud (près de 130 entreprises) et du port fluvial relié au Canal Seine-Nord Europe. Devis selon la complexité, hébergement UE. Kick-off sur site à Nogent-sur-Oise, itérations à distance.",
         whyHere: [
           "Tissu industriel hérité de la métallurgie creilloise, concentré sur le Parc d'Activité Sud (72,78 ha, près de 130 établissements comme Veolia Recyclage Valorisation Hauts-de-France ou Sical Creil) : les ateliers de mécanique, de chaudronnerie et de sous-traitance travaillent encore beaucoup par e-mail et tableurs — on construit des portails de demande de devis intelligents et des catalogues de pièces avec recherche sémantique pour répondre plus vite aux donneurs d'ordre.",
-          "Forte densité de TPE et PME du BTP, de la maintenance et du négoce de matériaux (le P.A. de Saulcy accueille notamment Bricoman) : on greffe l'IA sur l'existant — espace client, suivi de chantier, relances automatiques — sans imposer de refonte lourde, ou on bâtit une vitrine e-commerce multi-CMS pour les acteurs du commerce et de l'artisanat local.",
+          "Forte densité de PME et TPE du BTP, de la maintenance et du négoce de matériaux (le P.A. de Saulcy accueille notamment Bricoman) : on greffe l'IA sur l'existant — espace client, suivi de chantier, relances automatiques — sans imposer de refonte lourde, ou on bâtit une vitrine e-commerce multi-CMS pour les acteurs du commerce et de l'artisanat local.",
           "Logistique et flux de marchandises structurés autour du port fluvial de Nogent-sur-Oise (géré par la CCI de l'Oise, atout du futur Canal Seine-Nord Europe) et de l'A1 : nos agents et automatisations connectent formulaires, ERP et messagerie pour fluidifier devis, plannings et confirmations de livraison sans embaucher, y compris pour les acteurs du recyclage et de la valorisation présents sur le bassin.",
           "Proximité immédiate de Paris (35 min depuis la gare de Creil, Roissy-CDG à 40 min par l'A1) mais ancrage local fort, du Domaine d'activités Pierre de Coubertin aux zones de Montataire : vos données de production et clients restent hébergées en UE, conformes RGPD et AI Act, sans transit hors Europe ni dépendance à un prestataire unique.",
         ],
@@ -150,7 +150,7 @@ export const NOGENT_SUR_OISE_COPY: VilleCopy = {
           {
             step: "Cadrage à Nogent-sur-Oise",
             detail:
-              "Atelier sur site — vos ateliers, vos bureaux, ou directement sur le Parc d'Activité Sud ou le P.A. de Saulcy : objectifs, parcours clients et donneurs d'ordre, audit de la stack, des contenus techniques et des process devis. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — vos ateliers, vos bureaux, ou directement sur le Parc d'Activité Sud ou le P.A. de Saulcy : objectifs, parcours clients et donneurs d'ordre, audit de la stack, des contenus techniques et des process devis. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI mobile-first",
@@ -170,7 +170,7 @@ export const NOGENT_SUR_OISE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et le projet reste transférable à tout prestataire local du bassin creillois ou des Hauts-de-France, ou repris en interne.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -218,11 +218,11 @@ export const NOGENT_SUR_OISE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Nogent-sur-Oise — dans vos ateliers ou sur le Parc d'Activité Sud —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez à l'avance ce que vous payez et ce que vous recevez.",
+            a: "Oui. Après le cadrage sur site à Nogent-sur-Oise — dans vos ateliers ou sur le Parc d'Activité Sud —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée : vous savez à l'avance ce que vous payez et ce que vous recevez.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant. Web Vitals, accessibilité et performance mobile contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé. Le projet reste transférable à tout prestataire local du bassin creillois ou des Hauts-de-France, ou repris en interne par vos équipes, qui montent en autonomie tout au long de la mission.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant. Web Vitals, accessibilité et performance mobile contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act. Qui montent en autonomie tout au long de la mission.",
       },
     },
   },
@@ -238,7 +238,7 @@ export const NOGENT_SUR_OISE_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les entreprises du BTP de Nogent-sur-Oise ?",
-      a: "Pour les TPE et PME du BTP, nous mettons en place l'automatisation des devis, la relance des clients, l'organisation du planning de chantier et des agents IA pour le premier contact prospect.",
+      a: "Pour les PME et TPE du BTP, nous mettons en place l'automatisation des devis, la relance des clients, l'organisation du planning de chantier et des agents IA pour le premier contact prospect.",
     },
     {
       q: "Comment se déroule une mission à Nogent-sur-Oise ?",

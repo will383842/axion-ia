@@ -42,8 +42,8 @@ export const TOURNON_SUR_RHONE_COPY: VilleCopy = {
       en: "Implémentation IA à Tournon-sur-Rhône : prédiction vendanges Saint-Joseph, classification photos cépages, traçabilité AOC, agents conversationnels oenotourisme multilingue.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Tournon-sur-Rhône : sessions dans votre domaine viticole, administration, commerce ou en visio. Viticulteurs AOC, acteurs tourisme, administration, artisans, gérants TPE/PME tournonais.",
-      en: "Coaching 1-to-1 à Tournon-sur-Rhône : sessions dans votre domaine viticole, administration, commerce ou en visio. Viticulteurs AOC, acteurs tourisme, administration, artisans, gérants TPE/PME tournonais.",
+      fr: "Coaching 1-to-1 à Tournon-sur-Rhône : sessions dans votre domaine viticole, administration, commerce ou en visio. Viticulteurs AOC, acteurs tourisme, administration, artisans, gérants PME/TPE tournonais.",
+      en: "Coaching 1-to-1 à Tournon-sur-Rhône : sessions dans votre domaine viticole, administration, commerce ou en visio. Viticulteurs AOC, acteurs tourisme, administration, artisans, gérants PME/TPE tournonais.",
     },
   },
   faqGeolocalisee: [

@@ -14,9 +14,9 @@ export const PLEURTUIT_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pleurtuit (35). Nous accompagnons TPE artisans, PME tourisme et hôtellerie, commerçants et entreprises de la Côte d'Émeraude, proche Saint-Malo et Dinard. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "tourisme hôtellerie-restauration & artisanat",
   ecosystemFr:
-    "Pleurtuit bénéficie de sa position stratégique sur la Côte d'Émeraude entre Saint-Malo (10 min) et Dinan (15 min), avec l'aéroport Dinard-Bretagne sur son territoire. Économie tournée vers le tourisme, l'hôtellerie-restauration, le commerce, l'artisanat BTP, les services aéroportuaires et les activités nautiques. Tissu TPE/PME dynamique porté par l'attractivité balnéaire.",
+    "Pleurtuit bénéficie de sa position stratégique sur la Côte d'Émeraude entre Saint-Malo (10 min) et Dinan (15 min), avec l'aéroport Dinard-Bretagne sur son territoire. Économie tournée vers le tourisme, l'hôtellerie-restauration, le commerce, l'artisanat BTP, les services aéroportuaires et les activités nautiques. Tissu PME/TPE dynamique porté par l'attractivité balnéaire.",
   ecosystemEn:
-    "Pleurtuit bénéficie de sa position stratégique sur la Côte d'Émeraude entre Saint-Malo (10 min) et Dinan (15 min), avec l'aéroport Dinard-Bretagne sur son territoire. Économie tournée vers le tourisme, l'hôtellerie-restauration, le commerce, l'artisanat BTP, les services aéroportuaires et les activités nautiques. Tissu TPE/PME dynamique porté par l'attractivité balnéaire.",
+    "Pleurtuit bénéficie de sa position stratégique sur la Côte d'Émeraude entre Saint-Malo (10 min) et Dinan (15 min), avec l'aéroport Dinard-Bretagne sur son territoire. Économie tournée vers le tourisme, l'hôtellerie-restauration, le commerce, l'artisanat BTP, les services aéroportuaires et les activités nautiques. Tissu PME/TPE dynamique porté par l'attractivité balnéaire.",
   distancesFr:
     "Saint-Malo à 10 min. Dinard à 5 min. Dinan à 15 min. Aéroport Dinard-Bretagne sur la commune. Gare TGV Saint-Malo à 15 min (Paris en 2h40). Rennes à 1h (RN176). Gare TGV Rennes à 1h10.",
   distancesEn:
@@ -42,8 +42,8 @@ export const PLEURTUIT_COPY: VilleCopy = {
       en: "Implémentation IA à Pleurtuit : agents conversationnels réservation hôtels, optimisation revenue management tourisme, automatisation planning saisonnier, classification avis clients, chatbots multilingues.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pleurtuit : sessions dans vos locaux Côte d'Émeraude ou en visio. Dirigeants TPE/PME tourisme, hôteliers, commerçants et artisans souhaitant intégrer l'IA dans leur activité saisonnière.",
-      en: "Coaching 1-to-1 à Pleurtuit : sessions dans vos locaux Côte d'Émeraude ou en visio. Dirigeants TPE/PME tourisme, hôteliers, commerçants et artisans souhaitant intégrer l'IA dans leur activité saisonnière.",
+      fr: "Coaching 1-to-1 à Pleurtuit : sessions dans vos locaux Côte d'Émeraude ou en visio. Dirigeants PME/TPE tourisme, hôteliers, commerçants et artisans souhaitant intégrer l'IA dans leur activité saisonnière.",
+      en: "Coaching 1-to-1 à Pleurtuit : sessions dans vos locaux Côte d'Émeraude ou en visio. Dirigeants PME/TPE tourisme, hôteliers, commerçants et artisans souhaitant intégrer l'IA dans leur activité saisonnière.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const PLEURTUIT_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Pleurtuit  : quel budget prévoir ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de la Côte d'Émeraude souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE de la Côte d'Émeraude souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les professionnels du tourisme à Pleurtuit ?",

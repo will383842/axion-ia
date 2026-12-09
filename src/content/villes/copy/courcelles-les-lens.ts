@@ -42,8 +42,8 @@ export const COURCELLES_LES_LENS_COPY: VilleCopy = {
       en: "Implémentation IA à Courcelles-lès-Lens : automatisation gestion commerciale, agents conversationnels, classification documents, CRM simplifié TPE.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Courcelles-lès-Lens : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces du bassin minier.",
-      en: "Coaching 1-to-1 à Courcelles-lès-Lens : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces du bassin minier.",
+      fr: "Coaching 1-to-1 à Courcelles-lès-Lens : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces du bassin minier.",
+      en: "Coaching 1-to-1 à Courcelles-lès-Lens : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces du bassin minier.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const COURCELLES_LES_LENS_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Courcelles-lès-Lens  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE du bassin minier. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les artisans de Courcelles-lès-Lens ?",
@@ -65,7 +65,7 @@ export const COURCELLES_LES_LENS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Courcelles-lès-Lens ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Consultants sur site.",
+      a: "Intervention dans un délai précisé au devis. Consultants sur site.",
     },
   ],
 };

@@ -38,8 +38,8 @@ export const LABRUGUIERE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Labruguière : formats adaptés à l'artisan BTP, PME industrielle, commerce de bourg ou cabinet libéral. Vos équipes repartent autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Labruguière : automatisation devis chantiers, gestion planning artisan, CRM clients, gestion documentaire, agents conversationnels pour les TPE/PME de l'agglo Castres.",
-      en: "Implémentation IA à Labruguière : automatisation devis chantiers, gestion planning artisan, CRM clients, gestion documentaire, agents conversationnels pour les TPE/PME de l'agglo Castres.",
+      fr: "Implémentation IA à Labruguière : automatisation devis chantiers, gestion planning artisan, CRM clients, gestion documentaire, agents conversationnels pour les PME/TPE de l'agglo Castres.",
+      en: "Implémentation IA à Labruguière : automatisation devis chantiers, gestion planning artisan, CRM clients, gestion documentaire, agents conversationnels pour les PME/TPE de l'agglo Castres.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Labruguière : sessions dans vos locaux ou en visio. Dirigeants TPE artisans, gérants PME, commerçants et professions libérales de l'agglomération castraise.",
@@ -65,7 +65,7 @@ export const LABRUGUIERE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Labruguière ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Labruguière. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Labruguière. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

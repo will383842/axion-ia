@@ -30,8 +30,8 @@ export const CHALONNES_SUR_LOIRE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Chalonnes-sur-Loire : diagnostic adapté aux domaines viticoles, acteurs touristiques Loire et TPE/PME chalonnaises. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
-      en: "Audit IA à Chalonnes-sur-Loire : diagnostic adapté aux domaines viticoles, acteurs touristiques Loire et TPE/PME chalonnaises. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      fr: "Audit IA à Chalonnes-sur-Loire : diagnostic adapté aux domaines viticoles, acteurs touristiques Loire et PME/TPE chalonnaises. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Chalonnes-sur-Loire : diagnostic adapté aux domaines viticoles, acteurs touristiques Loire et PME/TPE chalonnaises. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Chalonnes-sur-Loire : formations pour équipes viticoles, touristiques et commerciales. Ateliers métier adaptés au vignoble corniche angevine.",
@@ -49,7 +49,7 @@ export const CHALONNES_SUR_LOIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Chalonnes-sur-Loire ?",
-      a: "Oui, Axion-IA intervient à Chalonnes-sur-Loire et sur toute la corniche angevine (Lys-Haut-Layon, Bouchemaine, Saint-Georges-sur-Loire). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA intervient à Chalonnes-sur-Loire et sur toute la corniche angevine (Lys-Haut-Layon, Bouchemaine, Saint-Georges-sur-Loire). Nos consultants se déplacent sur site, démarrage dans un délai précisé au devis.",
     },
     {
       q: "Tarifs audit IA à Chalonnes-sur-Loire  : quel budget prévoir ?",

@@ -42,8 +42,8 @@ export const PORTES_LES_VALENCE_COPY: VilleCopy = {
       en: "Implémentation IA à Portes-lès-Valence : optimisation supply chain (A7 + ferroviaire), prédiction maintenance industrielle, classification photos cultures, automatisation devis BTP.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Portes-lès-Valence : sessions dans votre atelier, entrepôt, exploitation ou en visio. Dirigeants industriels, logistique, agriculteurs, artisans, gérants TPE/PME portois.",
-      en: "Coaching 1-to-1 à Portes-lès-Valence : sessions dans votre atelier, entrepôt, exploitation ou en visio. Dirigeants industriels, logistique, agriculteurs, artisans, gérants TPE/PME portois.",
+      fr: "Coaching 1-to-1 à Portes-lès-Valence : sessions dans votre atelier, entrepôt, exploitation ou en visio. Dirigeants industriels, logistique, agriculteurs, artisans, gérants PME/TPE portois.",
+      en: "Coaching 1-to-1 à Portes-lès-Valence : sessions dans votre atelier, entrepôt, exploitation ou en visio. Dirigeants industriels, logistique, agriculteurs, artisans, gérants PME/TPE portois.",
     },
   },
   faqGeolocalisee: [

@@ -9,9 +9,9 @@ export const AVALLON_COPY: VilleCopy = {
   pitchEn:
     "Avallon (89), sous-préfecture de l'Yonne et porte nord du parc naturel régional du Morvan, est une cité médiévale animée par le tourisme vert. TPE artisanat et hôtellerie-restauration, commerces de centre-bourg historique, PME agroalimentaires et viticoles, professions libérales, prestataires touristiques. Axion-IA opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avallon (89). Nous accompagnons TPE et PME : hôteliers et restaurateurs du Morvan, artisans et commerçants du centre-bourg médiéval, PME agroalimentaires et viticoles, professions libérales, prestataires touristiques. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avallon (89). Nous accompagnons PME et TPE : hôteliers et restaurateurs du Morvan, artisans et commerçants du centre-bourg médiéval, PME agroalimentaires et viticoles, professions libérales, prestataires touristiques. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avallon (89). Nous accompagnons TPE et PME : hôteliers et restaurateurs du Morvan, artisans et commerçants du centre-bourg médiéval, PME agroalimentaires et viticoles, professions libérales, prestataires touristiques. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avallon (89). Nous accompagnons PME et TPE : hôteliers et restaurateurs du Morvan, artisans et commerçants du centre-bourg médiéval, PME agroalimentaires et viticoles, professions libérales, prestataires touristiques. Audit sur place sur mesure.",
   seoHook: "TPE & PME Yonne",
   ecosystemFr:
     "Avallon est sous-préfecture de l'Yonne, cité médiévale perchée sur un éperon rocheux à la porte nord du parc naturel régional du Morvan. Tissu TPE hôtellerie-restauration, artisanat et commerce de centre-bourg, PME agroalimentaires et viticoles (Chablisien tout proche), professions libérales, prestataires tourisme vert.",
@@ -42,8 +42,8 @@ export const AVALLON_COPY: VilleCopy = {
       en: "Implémentation IA à Avallon : gestion réservations et avis clients tourisme, CRM augmenté hôtellerie-restauration, automatisation traçabilité agroalimentaire, outils viticulture, prise de rendez-vous IA professions libérales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Avallon : sessions dans votre établissement, commerce, cabinet ou en visio. Dirigeants TPE/PME avallonais, hôteliers-restaurateurs, viticulteurs, artisans.",
-      en: "Coaching 1-to-1 à Avallon : sessions dans votre établissement, commerce, cabinet ou en visio. Dirigeants TPE/PME avallonais, hôteliers-restaurateurs, viticulteurs, artisans.",
+      fr: "Coaching 1-to-1 à Avallon : sessions dans votre établissement, commerce, cabinet ou en visio. Dirigeants PME/TPE avallonais, hôteliers-restaurateurs, viticulteurs, artisans.",
+      en: "Coaching 1-to-1 à Avallon : sessions dans votre établissement, commerce, cabinet ou en visio. Dirigeants PME/TPE avallonais, hôteliers-restaurateurs, viticulteurs, artisans.",
     },
   },
   faqGeolocalisee: [

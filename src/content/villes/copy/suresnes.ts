@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const SURESNES_COPY: VilleCopy = {
   pitchFr:
-    "Suresnes (92, Hauts-de-Seine) compte 48 956 habitants (recensement 2023), à 12 km à l'ouest de Notre-Dame de Paris, en bordure du Bois de Boulogne. La commune fait partie de l'Établissement public territorial Paris Ouest La Défense (11 communes, environ 563 000 habitants) et de la Métropole du Grand Paris. Économie tirée par les sièges sociaux, les services aux entreprises, la programmation informatique, les activités financières et un commerce de proximité dense. Patrimoine : Mont-Valérien (mémorial national). Axion-IA accompagne TPE et PME suresnoises en code custom.",
+    "Suresnes (92, Hauts-de-Seine) compte 48 956 habitants (recensement 2023), à 12 km à l'ouest de Notre-Dame de Paris, en bordure du Bois de Boulogne. La commune fait partie de l'Établissement public territorial Paris Ouest La Défense (11 communes, environ 563 000 habitants) et de la Métropole du Grand Paris. Économie tirée par les sièges sociaux, les services aux entreprises, la programmation informatique, les activités financières et un commerce de proximité dense. Patrimoine : Mont-Valérien (mémorial national). Axion-IA accompagne PME et TPE suresnoises en code custom.",
   pitchEn:
-    "Suresnes (92, Hauts-de-Seine) compte 48 956 habitants (recensement 2023), à 12 km à l'ouest de Notre-Dame de Paris, en bordure du Bois de Boulogne. La commune fait partie de l'Établissement public territorial Paris Ouest La Défense (11 communes, environ 563 000 habitants) et de la Métropole du Grand Paris. Économie tirée par les sièges sociaux, les services aux entreprises, la programmation informatique, les activités financières et un commerce de proximité dense. Patrimoine : Mont-Valérien (mémorial national). Axion-IA accompagne TPE et PME suresnoises en code custom.",
+    "Suresnes (92, Hauts-de-Seine) compte 48 956 habitants (recensement 2023), à 12 km à l'ouest de Notre-Dame de Paris, en bordure du Bois de Boulogne. La commune fait partie de l'Établissement public territorial Paris Ouest La Défense (11 communes, environ 563 000 habitants) et de la Métropole du Grand Paris. Économie tirée par les sièges sociaux, les services aux entreprises, la programmation informatique, les activités financières et un commerce de proximité dense. Patrimoine : Mont-Valérien (mémorial national). Axion-IA accompagne PME et TPE suresnoises en code custom.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Suresnes (92) et dans tout l'ouest parisien (Paris Ouest La Défense). Nous accompagnons en priorité les TPE et PME locales (éditeurs logiciels, agences conseil, cabinets RH/financiers, commerces de proximité, artisans BTP) avec du code custom — sans no-code — adapté à votre métier. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD systématique. Accès direct via Tramway T2 et Transilien L/U.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Suresnes (92) et dans tout l'ouest parisien (Paris Ouest La Défense). Nous accompagnons en priorité les PME et TPE locales (éditeurs logiciels, agences conseil, cabinets RH/financiers, commerces de proximité, artisans BTP) avec du code custom — sans no-code — adapté à votre métier. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD systématique. Accès direct via Tramway T2 et Transilien L/U.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Suresnes (92) et dans tout l'ouest parisien (Paris Ouest La Défense). Nous accompagnons en priorité les TPE et PME locales (éditeurs logiciels, agences conseil, cabinets RH/financiers, commerces de proximité, artisans BTP) avec du code custom — sans no-code — adapté à votre métier. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD systématique. Accès direct via Tramway T2 et Transilien L/U.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Suresnes (92) et dans tout l'ouest parisien (Paris Ouest La Défense). Nous accompagnons en priorité les PME et TPE locales (éditeurs logiciels, agences conseil, cabinets RH/financiers, commerces de proximité, artisans BTP) avec du code custom — sans no-code — adapté à votre métier. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD systématique. Accès direct via Tramway T2 et Transilien L/U.",
   seoHook: "sièges sociaux, programmation & services paris ouest",
   ecosystemFr:
     "Suresnes s'inscrit dans l'EPT Paris Ouest La Défense (Puteaux, Nanterre, Courbevoie, Levallois, Neuilly...) qui regroupe environ 563 000 habitants et concentre une part majeure des sièges et fonctions tertiaires d'Île-de-France. La commune est limitrophe de Puteaux, Nanterre (nord), Saint-Cloud (sud), Rueil-Malmaison (ouest) et Paris-Bois de Boulogne (est). Économie tirée par la programmation informatique, les sièges sociaux, les services financiers, la R&D, les activités juridiques et un commerce de centre-ville actif. La proximité immédiate de La Défense (1er quartier d'affaires européen) structure le bassin.",
@@ -33,8 +33,8 @@ export const SURESNES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Suresnes : diagnostic adapté aux TPE et PME de l'ouest parisien (éditeurs logiciels, agences, cabinets conseil, commerces). Audit sur place {{price:audit-flash|flat}}, ROI quantifié sous 5 jours ouvrés.",
-      en: "Audit IA à Suresnes : diagnostic adapté aux TPE et PME de l'ouest parisien (éditeurs logiciels, agences, cabinets conseil, commerces). Audit sur place {{price:audit-flash|flat}}, ROI quantifié sous 5 jours ouvrés.",
+      fr: "Audit IA à Suresnes : diagnostic adapté aux PME et TPE de l'ouest parisien (éditeurs logiciels, agences, cabinets conseil, commerces). Audit sur place {{price:audit-flash|flat}}, ROI quantifié dans un délai précisé au devis.",
+      en: "Audit IA à Suresnes : diagnostic adapté aux PME et TPE de l'ouest parisien (éditeurs logiciels, agences, cabinets conseil, commerces). Audit sur place {{price:audit-flash|flat}}, ROI quantifié dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site à Suresnes : formats adaptés à vos bureaux ouest parisien, votre cabinet, votre boutique ou en visio. Atelier 1 journée pour vos équipes opérationnelles.",
@@ -45,8 +45,8 @@ export const SURESNES_COPY: VilleCopy = {
       en: "Implémentation IA code custom à Suresnes : assistants conversationnels métier, automatisation pipelines commerciaux, OCR factures & contrats, classification documentaire RH/juridique, dashboards décisionnels.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Suresnes : sessions dans vos bureaux, votre cabinet ou en visio. Format dédié aux gérants TPE/PME éditeurs logiciels, agences, cabinets conseil, commerces et artisans suresnois.",
-      en: "Coaching 1-to-1 à Suresnes : sessions dans vos bureaux, votre cabinet ou en visio. Format dédié aux gérants TPE/PME éditeurs logiciels, agences, cabinets conseil, commerces et artisans suresnois.",
+      fr: "Coaching 1-to-1 à Suresnes : sessions dans vos bureaux, votre cabinet ou en visio. Format dédié aux gérants PME/TPE éditeurs logiciels, agences, cabinets conseil, commerces et artisans suresnois.",
+      en: "Coaching 1-to-1 à Suresnes : sessions dans vos bureaux, votre cabinet ou en visio. Format dédié aux gérants PME/TPE éditeurs logiciels, agences, cabinets conseil, commerces et artisans suresnois.",
     },
   },
   services: {
@@ -123,7 +123,7 @@ export const SURESNES_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis sur un site ou un SaaS à Suresnes ?",
-            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet. Une visio de cadrage est possible rapidement, et le kick-off se tient ensuite dans vos locaux à Suresnes (quartier Carnot/Longchamp, abords de Foch ou centre-ville).",
+            a: "Le devis est remis selon la complexité du projet. Une visio de cadrage est possible rapidement, et le kick-off se tient ensuite dans vos locaux à Suresnes (quartier Carnot/Longchamp, abords de Foch ou centre-ville).",
           },
           {
             q: "Mes données patients, RH ou marque restent-elles confidentielles et hébergées en Europe ?",
@@ -135,7 +135,7 @@ export const SURESNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD systématique (et HDS pour les données de santé de l'écosystème Foch/Servier). Code custom sans no-code : votre site ou votre SaaS, son code et sa documentation restent intégralement entre vos mains, repris par tout intégrateur de l'ouest parisien (Paris Ouest La Défense) ou par vos équipes en interne — aucun verrou, aucune dépendance contractuelle à Axion-IA.",
+          "Devis remis selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD systématique (et HDS pour les données de santé de l'écosystème Foch/Servier). Code custom sans no-code : votre site ou votre SaaS, son code et sa documentation restent intégralement entre vos mains, repris par tout intégrateur de l'ouest parisien (Paris Ouest La Défense) ou par vos équipes en interne — aucun verrou, aucune dépendance contractuelle à Axion-IA.",
       },
       en: {
         hero: "Suresnes is no dormitory town of western Paris: it is the global headquarters of two groups — Servier (pharmaceuticals, 50 rue Carnot) and Groupe Bel (The Laughing Cow, Babybel, located on allée de Longchamp on the former Coty perfume factory site) — and home to a hospital already recognised as a French benchmark for AI in healthcare, Hôpital Foch. Axion-IA designs AI-augmented websites and SaaS platforms here, in custom code, for a fabric where nearly two thirds of companies have fewer than ten employees: software publishers and digital agencies, health and medtech practices around Foch, food players (MRS Groupe, Griffith Foods, Eat Sentive) and the strong communication-marketing-data cluster present in Suresnes.",
@@ -209,7 +209,7 @@ export const SURESNES_COPY: VilleCopy = {
           },
           {
             q: "What are the lead times for a website or SaaS quote in Suresnes?",
-            a: "The quote is delivered from 24 to 48 hours depending on project complexity. A framing video call is possible quickly, and the kick-off then takes place at your offices in Suresnes (Carnot/Longchamp area, near Foch or downtown).",
+            a: "The quote is delivered based on project complexity. A framing video call is possible quickly, and the kick-off then takes place at your offices in Suresnes (Carnot/Longchamp area, near Foch or downtown).",
           },
           {
             q: "Does my patient, HR or brand data stay confidential and hosted in Europe?",
@@ -221,7 +221,7 @@ export const SURESNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 hours depending on complexity. Hosting in the European Union by default, systematic GDPR compliance (and HDS for health data in the Foch/Servier ecosystem). Custom code, no no-code: your site or SaaS, its code and its documentation stay entirely in your hands, taken over by any western-Paris integrator (Paris Ouest La Défense) or by your in-house teams — no lock-in, no contractual dependency on Axion-IA.",
+          "Quote delivered based on complexity. Hosting in the European Union by default, systematic GDPR compliance (and HDS for health data in the Foch/Servier ecosystem). Custom code, no no-code: your site or SaaS, its code and its documentation stay entirely in your hands, taken over by any western-Paris integrator (Paris Ouest La Défense) or by your in-house teams — no lock-in, no contractual dependency on Axion-IA.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const SURESNES_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA peut-il intervenir à Suresnes ?",
-      a: "Nous intervenons généralement sous 5 jours ouvrés après signature du devis. Visio de cadrage possible sous 48h. Axion IA intervient partout en France, sur site ou à distance, y compris à Suresnes.",
+      a: "Nous intervenons généralement dans un délai précisé au devis après signature du devis. Visio de cadrage possible dans un délai précisé au devis. Axion IA intervient partout en France, sur site ou à distance, y compris à Suresnes.",
     },
     {
       q: "Couvrez-vous les communes proches comme Puteaux, Nanterre, Rueil-Malmaison ou Saint-Cloud ?",
@@ -245,7 +245,7 @@ export const SURESNES_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les éditeurs logiciels et agences conseil de Suresnes ?",
-      a: "Oui. Pour les TPE/PME programmation informatique, agences conseil, cabinets RH/financiers, nous déployons assistants IA métier, automatisation pipelines commerciaux et intégrations LLM dans vos workflows internes — toujours en code custom.",
+      a: "Oui. Pour les PME/TPE programmation informatique, agences conseil, cabinets RH/financiers, nous déployons assistants IA métier, automatisation pipelines commerciaux et intégrations LLM dans vos workflows internes — toujours en code custom.",
     },
     {
       q: "Accompagnez-vous les commerçants et artisans suresnois ?",

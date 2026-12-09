@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const HAGUENAU_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Haguenau, deuxième ville du Bas-Rhin et quatrième d'Alsace avec 36 391 habitants (aire urbaine de 61 637). Sous-préfecture intégrée à la Communauté d'agglomération de Haguenau et à la Collectivité européenne d'Alsace, la ville s'étend sur 18 259 hectares — la commune la plus vaste d'Alsace — au cœur d'un tissu industriel et tertiaire dense. Notre cabinet IA opérationnelle se déplace sur site pour automatiser les processus métier (devis, ordres de fabrication, OCR, relances), avec un focus marqué TPE-PME et un complément ETI.",
+    "Axion-IA accompagne les PME et TPE de Haguenau, deuxième ville du Bas-Rhin et quatrième d'Alsace avec 36 391 habitants (aire urbaine de 61 637). Sous-préfecture intégrée à la Communauté d'agglomération de Haguenau et à la Collectivité européenne d'Alsace, la ville s'étend sur 18 259 hectares — la commune la plus vaste d'Alsace — au cœur d'un tissu industriel et tertiaire dense. Notre cabinet IA opérationnelle se déplace sur site pour automatiser les processus métier (devis, ordres de fabrication, OCR, relances), avec un focus marqué TPE-PME et un complément ETI.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Haguenau, deuxième ville du Bas-Rhin et quatrième d'Alsace avec 36 391 habitants (aire urbaine de 61 637). Sous-préfecture intégrée à la Communauté d'agglomération de Haguenau et à la Collectivité européenne d'Alsace, la ville s'étend sur 18 259 hectares — la commune la plus vaste d'Alsace — au cœur d'un tissu industriel et tertiaire dense. Notre cabinet IA opérationnelle se déplace sur site pour automatiser les processus métier (devis, ordres de fabrication, OCR, relances), avec un focus marqué TPE-PME et un complément ETI.",
+    "Axion-IA accompagne les PME et TPE de Haguenau, deuxième ville du Bas-Rhin et quatrième d'Alsace avec 36 391 habitants (aire urbaine de 61 637). Sous-préfecture intégrée à la Communauté d'agglomération de Haguenau et à la Collectivité européenne d'Alsace, la ville s'étend sur 18 259 hectares — la commune la plus vaste d'Alsace — au cœur d'un tissu industriel et tertiaire dense. Notre cabinet IA opérationnelle se déplace sur site pour automatiser les processus métier (devis, ordres de fabrication, OCR, relances), avec un focus marqué TPE-PME et un complément ETI.",
   directAnswerFr:
     "Axion-IA intervient à Haguenau (Bas-Rhin, Collectivité européenne d'Alsace) pour les TPE, PME et ETI industrielles et tertiaires de l'agglomération. Nous nous déplaçons chez vous pour conduire un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}. Nos automatisations sont livrées en code custom (Python, Node, n8n self-host), sans no-code propriétaire, hébergées en Europe et conformes RGPD dès le cadrage.",
   directAnswerEn:
@@ -44,8 +44,8 @@ export const HAGUENAU_COPY: VilleCopy = {
       en: "Implémentation complète à Haguenau à partir de {{price:impl-poc|entry}} : code custom (Python, Node, n8n self-host) intégré à votre ERP/CRM existant, tests recette et formation interne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 dirigeant à Haguenau dès {{price:intervention-dirigeants|flat}} : feuille de route IA personnalisée pour gérant TPE-PME alsacien, choix d'outils sobres et activation d'un premier cas d'usage sous 2 semaines.",
-      en: "Coaching 1-to-1 dirigeant à Haguenau dès {{price:intervention-dirigeants|flat}} : feuille de route IA personnalisée pour gérant TPE-PME alsacien, choix d'outils sobres et activation d'un premier cas d'usage sous 2 semaines.",
+      fr: "Coaching 1-to-1 dirigeant à Haguenau dès {{price:intervention-dirigeants|flat}} : feuille de route IA personnalisée pour gérant TPE-PME alsacien, choix d'outils sobres et activation d'un premier cas d'usage dans un délai précisé au devis.",
+      en: "Coaching 1-to-1 dirigeant à Haguenau dès {{price:intervention-dirigeants|flat}} : feuille de route IA personnalisée pour gérant TPE-PME alsacien, choix d'outils sobres et activation d'un premier cas d'usage dans un délai précisé au devis.",
     },
   },
   services: {
@@ -82,7 +82,7 @@ export const HAGUENAU_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et transfert",
             detail:
-              "Tests de recette, mesure des Web Vitals, mise en ligne sur hébergement UE conforme RGPD, formation de vos équipes et remise complète du code — votre site vous appartient, sans abonnement plateforme imposé.",
+              "Tests de recette, mesure des Web Vitals, mise en ligne sur hébergement UE conforme RGPD, formation de vos équipes et remise complète du code.",
           },
         ],
         pricing: [
@@ -126,15 +126,15 @@ export const HAGUENAU_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les artisans et potiers du Pays de Haguenau ?",
-            a: "Oui. Pour les potiers de Soufflenheim, le grès de Betschdorf et les producteurs locaux, nous créons des boutiques en ligne simples, des fiches produit soignées et des réservations, optimisées mobile et sans abonnement à une plateforme propriétaire.",
+            a: "Oui. Pour les potiers de Soufflenheim, le grès de Betschdorf et les producteurs locaux, nous créons des boutiques en ligne simples, des fiches produit soignées et des réservations.",
           },
           {
             q: "Sous quel délai recevons-nous un devis pour un site à Haguenau ?",
-            a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet.",
+            a: "Nous remettons un devis selon la complexité du projet.",
           },
         ],
         guarantees:
-          "Tous nos sites et plateformes SaaS livrés à Haguenau sont développés en code custom et vous appartiennent : pas de verrou éditeur, pas d'abonnement plateforme imposé, code remis à vos équipes. Hébergement en Union européenne, conformité RGPD dès le cadrage (minimisation, registre des traitements, clauses sous-traitance signées). Devis à partir de 24 à 48 h selon la complexité, tarifs cadrés avant démarrage. Nous revendiquons UX/UI, mobile-first, e-commerce multi-CMS et briques IA, avec une mesure des Web Vitals à la livraison.",
+          "Pas de verrou éditeur, pas d'abonnement plateforme imposé, code remis à vos équipes. Hébergement en Union européenne, conformité RGPD dès le cadrage (minimisation, registre des traitements, clauses sous-traitance signées). Devis selon la complexité, tarifs cadrés avant démarrage. Nous revendiquons UX/UI, mobile-first, e-commerce multi-CMS et briques IA, avec une mesure des Web Vitals à la livraison.",
       },
       en: {
         hero: "Custom AI-augmented websites and SaaS platforms in Haguenau: Axion-IA builds sites and business applications for Alsace's densest industrial fabric, where one job in three is industrial (versus one in five regionally). We serve the Industry 4.0 manufacturers and equipment makers of the Sandlach industrial zone (SEW Usocome, Schaeffler, Siemens, Mars Wrigley), the retail chains of the Taubenhof commercial zone (Decathlon, Norauto, King Jouet, Action) and the potter-artisans of Soufflenheim and Betschdorf. Fast front-ends, multi-CMS e-commerce, ERP-connected B2B portals, RAG chatbots and semantic search — custom code, EU GDPR-compliant hosting, no vendor lock-in.",
@@ -216,11 +216,11 @@ export const HAGUENAU_COPY: VilleCopy = {
           },
           {
             q: "How quickly do we receive a quote for a site in Haguenau?",
-            a: "We deliver a quote from 24 to 48 hours depending on project complexity. Axion-IA works anywhere in France, on site or remotely, including in Haguenau, with a scoping phase before any development.",
+            a: "We deliver a quote based on project complexity. Axion-IA works anywhere in France, on site or remotely, including in Haguenau, with a scoping phase before any development.",
           },
         ],
         guarantees:
-          "Every website and SaaS platform we deliver in Haguenau is built in custom code and belongs to you: no vendor lock-in, no imposed platform subscription, code handed over to your teams. Hosting in the European Union, GDPR compliance from scoping onward (data minimisation, processing register, signed sub-processor clauses). Quote from 24 to 48 hours depending on complexity, pricing framed before kick-off. We claim UX/UI, mobile-first, multi-CMS e-commerce and AI building blocks, with Web Vitals measured at delivery.",
+          "Every website and SaaS platform we deliver in Haguenau is built in custom code and belongs to you: no vendor lock-in, no imposed platform subscription, code handed over to your teams. Hosting in the European Union, GDPR compliance from scoping onward (data minimisation, processing register, signed sub-processor clauses). Quote based on complexity, pricing framed before kick-off. We claim UX/UI, mobile-first, multi-CMS e-commerce and AI building blocks, with Web Vitals measured at delivery.",
       },
     },
   },
@@ -228,11 +228,11 @@ export const HAGUENAU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs Axion-IA pour un audit IA à Haguenau ?",
-      a: "L'Audit sur place 4h sur site à Haguenau démarre à {{price:audit-flash|flat}}. Une intervention ciblée est facturée {{price:intervention-4h|flat}}, une implémentation complète à partir de {{price:impl-poc|entry}}. Tarifs publics fixes, devis signé avant tout démarrage, sans abonnement.",
+      a: "L'Audit sur place 4h sur site à Haguenau démarre à {{price:audit-flash|flat}}. Une intervention ciblée est facturée {{price:intervention-4h|flat}}, une implémentation complète à partir de {{price:impl-poc|entry}}. Tarifs publics fixes, devis signé avant tout démarrage.",
     },
     {
       q: "Vous déplacez-vous à Haguenau ?",
-      a: "Oui. Axion IA intervient partout en France, sur site ou à distance. Williams intervient à Haguenau sous 5 jours ouvrés.",
+      a: "Oui. Axion IA intervient partout en France, sur site ou à distance. Williams intervient à Haguenau dans un délai précisé au devis.",
     },
     {
       q: "Quelles communes de l'agglomération haguenovienne couvrez-vous ?",
@@ -248,7 +248,7 @@ export const HAGUENAU_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA propose-t-il du no-code aux entreprises de Haguenau ?",
-      a: "Non. Notre cabinet livre exclusivement du code custom (Python, Node.js, n8n self-host) — vos automatisations vous appartiennent, sans abonnement plateforme imposé ni risque de migration forcée.",
+      a: "Non. Notre cabinet livre exclusivement du code custom (Python, Node.js, n8n self-host).",
     },
   ],
 };

@@ -30,8 +30,8 @@ export const BEAUFORT_EN_ANJOU_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Beaufort-en-Anjou : diagnostic adapté aux exploitants agricoles, horticulteurs et TPE/PME du Beaufortais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Beaufort-en-Anjou : diagnostic adapté aux exploitants agricoles, horticulteurs et TPE/PME du Beaufortais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Beaufort-en-Anjou : diagnostic adapté aux exploitants agricoles, horticulteurs et PME/TPE du Beaufortais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution dans un délai précisé au devis.",
+      en: "Audit IA à Beaufort-en-Anjou : diagnostic adapté aux exploitants agricoles, horticulteurs et PME/TPE du Beaufortais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site à Beaufort-en-Anjou : formations pour équipes agricoles, horticoles et commerciales. Ateliers pratiques adaptés au contexte Beaufortais.",
@@ -42,14 +42,14 @@ export const BEAUFORT_EN_ANJOU_COPY: VilleCopy = {
       en: "Implémentation IA à Beaufort-en-Anjou : automatisation traçabilité semences, gestion parcellaire, devis artisans, CRM commerces de bourg. Solutions adaptées agriculture et horticulture.",
     },
     unAUn: {
-      fr: "Coaching IA 1-to-1 à Beaufort-en-Anjou : sessions pour dirigeants TPE/PME, exploitants agricoles, horticulteurs et commerçants du Beaufortais.",
-      en: "Coaching IA 1-to-1 à Beaufort-en-Anjou : sessions pour dirigeants TPE/PME, exploitants agricoles, horticulteurs et commerçants du Beaufortais.",
+      fr: "Coaching IA 1-to-1 à Beaufort-en-Anjou : sessions pour dirigeants PME/TPE, exploitants agricoles, horticulteurs et commerçants du Beaufortais.",
+      en: "Coaching IA 1-to-1 à Beaufort-en-Anjou : sessions pour dirigeants PME/TPE, exploitants agricoles, horticulteurs et commerçants du Beaufortais.",
     },
   },
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Beaufort-en-Anjou ?",
-      a: "Oui, Axion-IA intervient à Beaufort-en-Anjou et dans le Beaufortais (Baugé-en-Anjou, Longué-Jumelles, Mazé-Milon). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA intervient à Beaufort-en-Anjou et dans le Beaufortais (Baugé-en-Anjou, Longué-Jumelles, Mazé-Milon). Nos consultants se déplacent sur site, démarrage dans un délai précisé au devis.",
     },
     {
       q: "Combien coûte un audit IA à Beaufort-en-Anjou  ?",

@@ -34,8 +34,8 @@ export const PEYROLLES_EN_PROVENCE_COPY: VilleCopy = {
       en: "Audit IA à Peyrolles-en-Provence : diagnostic adapté aux TPE artisans, PME services, agriculteurs, professions libérales et commerces de la vallée de la Durance. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Peyrolles-en-Provence : ateliers pour équipes TPE/PME, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
-      en: "Interventions IA sur site à Peyrolles-en-Provence : ateliers pour équipes TPE/PME, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
+      fr: "Interventions IA sur site à Peyrolles-en-Provence : ateliers pour équipes PME/TPE, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
+      en: "Interventions IA sur site à Peyrolles-en-Provence : ateliers pour équipes PME/TPE, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
     },
     implementation: {
       fr: "Implémentation IA à Peyrolles-en-Provence : automatisation devis BTP, optimisation gestion agricole (vigne, olive, maraîchage), agents conversationnels SAV, content marketing patrimonial (château Renaissance), gestion administrative TPE. RGPD strict.",

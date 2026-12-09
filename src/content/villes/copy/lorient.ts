@@ -14,9 +14,9 @@ export const LORIENT_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lorient (56). Nous accompagnons en priorité les TPE — pêche et mareyage, services portuaires, commerces, artisans, indépendants — puis les PME de l'agroalimentaire de la mer, du nautisme et de la course au large, et plus marginalement les ETI. Nos consultants se déplacent sur site pour auditer vos processus, former vos équipes et déployer des automatisations concrètes (traçabilité, commandes, relation client, reporting). Tarifs publics.",
   seoHook: "pêche, agro mer & course au large",
   ecosystemFr:
-    "Lorient bâtit son économie sur la mer : le port de pêche de Keroman, deuxième de France, irrigue une filière agroalimentaire (mareyage, transformation, conserverie) puissante, tandis que le Pôle Course au Large fait de la ville une référence de la voile de compétition. L'ancienne base de sous-marins, reconvertie, et le Festival Interceltique complètent ce profil singulier. Le tissu local est dominé par les TPE — pêche, mareyage, services portuaires, commerces, artisans — et des PME agroalimentaires, nautiques et événementielles. Axion-IA y privilégie les TPE et PME, pour qui automatiser traçabilité, commandes et relation client dégage un gain opérationnel concret.",
+    "Lorient bâtit son économie sur la mer : le port de pêche de Keroman, deuxième de France, irrigue une filière agroalimentaire (mareyage, transformation, conserverie) puissante, tandis que le Pôle Course au Large fait de la ville une référence de la voile de compétition. L'ancienne base de sous-marins, reconvertie, et le Festival Interceltique complètent ce profil singulier. Le tissu local est dominé par les TPE — pêche, mareyage, services portuaires, commerces, artisans — et des PME agroalimentaires, nautiques et événementielles. Axion-IA y privilégie les PME et TPE, pour qui automatiser traçabilité, commandes et relation client dégage un gain opérationnel concret.",
   ecosystemEn:
-    "Lorient bâtit son économie sur la mer : le port de pêche de Keroman, deuxième de France, irrigue une filière agroalimentaire (mareyage, transformation, conserverie) puissante, tandis que le Pôle Course au Large fait de la ville une référence de la voile de compétition. L'ancienne base de sous-marins, reconvertie, et le Festival Interceltique complètent ce profil singulier. Le tissu local est dominé par les TPE — pêche, mareyage, services portuaires, commerces, artisans — et des PME agroalimentaires, nautiques et événementielles. Axion-IA y privilégie les TPE et PME, pour qui automatiser traçabilité, commandes et relation client dégage un gain opérationnel concret.",
+    "Lorient bâtit son économie sur la mer : le port de pêche de Keroman, deuxième de France, irrigue une filière agroalimentaire (mareyage, transformation, conserverie) puissante, tandis que le Pôle Course au Large fait de la ville une référence de la voile de compétition. L'ancienne base de sous-marins, reconvertie, et le Festival Interceltique complètent ce profil singulier. Le tissu local est dominé par les TPE — pêche, mareyage, services portuaires, commerces, artisans — et des PME agroalimentaires, nautiques et événementielles. Axion-IA y privilégie les PME et TPE, pour qui automatiser traçabilité, commandes et relation client dégage un gain opérationnel concret.",
   distancesFr:
     "Gare de Lorient desservie en TGV (Paris-Montparnasse en ~3h). Aéroport de Lorient Bretagne Sud à 7 km. Vannes à 55 km, Quimper à 65 km, Rennes à 150 km. Nos consultants se déplacent sur site à Lorient et dans le pays de Lorient (Lanester, Ploemeur, Hennebont).",
   distancesEn:
@@ -42,8 +42,8 @@ export const LORIENT_COPY: VilleCopy = {
       en: "Implémentation IA à Lorient : automatisation de la traçabilité produits de la mer, gestion des commandes et de la logistique, agents de relation client, reporting pour la course au large. Solutions RGPD-conformes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lorient : sessions dans votre entreprise portuaire, atelier nautique, commerce ou en visio. Pour dirigeants de TPE/PME de la pêche, de l'agroalimentaire et du nautisme souhaitant piloter l'IA eux-mêmes.",
-      en: "Coaching 1-to-1 à Lorient : sessions dans votre entreprise portuaire, atelier nautique, commerce ou en visio. Pour dirigeants de TPE/PME de la pêche, de l'agroalimentaire et du nautisme souhaitant piloter l'IA eux-mêmes.",
+      fr: "Coaching 1-to-1 à Lorient : sessions dans votre entreprise portuaire, atelier nautique, commerce ou en visio. Pour dirigeants de PME/TPE de la pêche, de l'agroalimentaire et du nautisme souhaitant piloter l'IA eux-mêmes.",
+      en: "Coaching 1-to-1 à Lorient : sessions dans votre entreprise portuaire, atelier nautique, commerce ou en visio. Pour dirigeants de PME/TPE de la pêche, de l'agroalimentaire et du nautisme souhaitant piloter l'IA eux-mêmes.",
     },
     sitesWeb: {
       fr: "Sites web & SaaS IA à Lorient : portails B2B agroalimentaires avec traçabilité et commandes automatisées, sites vitrines nautiques et touristiques, dotés d'assistants intelligents et de contenus optimisés.",
@@ -53,7 +53,7 @@ export const LORIENT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Lorient (56) bâtit son économie sur la mer et sur les composites de haute technologie : le port de pêche de Keroman — premier port français de débarquement de poisson frais, géré par la SEM Lorient Keroman — irrigue une filière agroalimentaire dense (Cinq Degrés Ouest pour les crustacés, conserveries comme Capitaine Cook), tandis que l'ancienne base de sous-marins reconvertie en Lorient La Base abrite le Pôle Course au Large et la Bretagne Sailing Valley, où une cinquantaine d'entreprises (CDK Technologies, Multiplast, Lorima, Avel Robotics, SMM) conçoivent voiles, mâts et coques carbone. Axion-IA conçoit pour ces TPE et PME lorientaises des sites web et plateformes SaaS augmentés par l'IA : portails B2B de traçabilité des produits de la mer, e-commerce de conserveries, outils de planning et de reporting pour les teams de course au large.",
+        hero: "Lorient (56) bâtit son économie sur la mer et sur les composites de haute technologie : le port de pêche de Keroman — premier port français de débarquement de poisson frais, géré par la SEM Lorient Keroman — irrigue une filière agroalimentaire dense (Cinq Degrés Ouest pour les crustacés, conserveries comme Capitaine Cook), tandis que l'ancienne base de sous-marins reconvertie en Lorient La Base abrite le Pôle Course au Large et la Bretagne Sailing Valley, où une cinquantaine d'entreprises (CDK Technologies, Multiplast, Lorima, Avel Robotics, SMM) conçoivent voiles, mâts et coques carbone. Axion-IA conçoit pour ces PME et TPE lorientaises des sites web et plateformes SaaS augmentés par l'IA : portails B2B de traçabilité des produits de la mer, e-commerce de conserveries, outils de planning et de reporting pour les teams de course au large.",
         whyHere: [
           "Le port de pêche de Keroman, premier site français de débarquement de poisson frais, structure une filière mareyage et transformation (Cinq Degrés Ouest, conserveries Capitaine Cook) où un portail B2B avec traçabilité automatisée, prise de commande et facturation pèse plus qu'un simple site vitrine.",
           "La Bretagne Sailing Valley à Lorient La Base réunit une cinquantaine d'entreprises de composite carbone (CDK Technologies, Multiplast, Lorima, Avel Robotics, SMM) et 122 teams et skippers (IMOCA, Ultim, Ocean Fifty, Figaro) : un terrain naturel pour des plateformes de suivi de projet, de gestion d'atelier et de reporting partenaires.",
@@ -84,7 +84,7 @@ export const LORIENT_COPY: VilleCopy = {
           {
             step: "Transfert et autonomie",
             detail:
-              "Formation de vos équipes à l'administration du site ou de la plateforme, documentation remise. Vous restez propriétaire du code et des données, sans dépendance technique à Axion-IA ni verrou éditeur.",
+              "Formation de vos équipes à l'administration du site ou de la plateforme, documentation remise. Sans dépendance technique à Axion-IA ni verrou éditeur.",
           },
         ],
         pricing: [
@@ -136,7 +136,7 @@ export const LORIENT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Chaque site ou plateforme est livré avec un hébergement en Union européenne conforme RGPD, un code et des données dont vous restez intégralement propriétaire, et une documentation permettant à vos équipes ou à tout prestataire breton de reprendre la main — sans verrou éditeur ni dépendance contractuelle à Axion-IA. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA embarquée. Devis à partir de 24 à 48 h selon la complexité.",
+          "Chaque site ou plateforme est livré avec un hébergement en Union européenne conforme RGPD, un code et des données dont vous restez intégralement propriétaire, sans verrou éditeur ni dépendance contractuelle à Axion-IA. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA embarquée. Devis selon la complexité.",
       },
       en: {
         hero: "Lorient (56) builds its economy on the sea and on high-technology composites: the Keroman fishing port — France's leading landing point for fresh fish, run by the SEM Lorient Keroman — feeds a dense seafood-processing sector (Cinq Degrés Ouest for shellfish, canneries such as Capitaine Cook), while the former submarine base, converted into Lorient La Base, hosts the Offshore Racing Centre and the Bretagne Sailing Valley, where some fifty companies (CDK Technologies, Multiplast, Lorima, Avel Robotics, SMM) build carbon sails, masts and hulls. Axion-IA designs AI-augmented websites and SaaS platforms for these Lorient micro-businesses and SMEs: B2B seafood-traceability portals, cannery e-commerce, and planning and reporting tools for offshore racing teams.",
@@ -222,7 +222,7 @@ export const LORIENT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Every site or platform is delivered with European Union hosting, GDPR compliance, code and data you fully own, and documentation that lets your teams or any Breton provider take over — with no vendor lock-in and no contractual dependence on Axion-IA. We claim UX/UI, mobile, multi-CMS e-commerce and embedded AI. Quotes from 24 to 48 hours depending on complexity.",
+          "Every site or platform is delivered with European Union hosting, GDPR compliance, code and data you fully own, and documentation that lets your teams or any Breton provider take over — with no vendor lock-in and no contractual dependence on Axion-IA. We claim UX/UI, mobile, multi-CMS e-commerce and embedded AI. Quotes based on complexity.",
       },
     },
   },
@@ -246,7 +246,7 @@ export const LORIENT_COPY: VilleCopy = {
     },
     {
       q: "Comment garantissez-vous la conformité RGPD ?",
-      a: "Chaque déploiement intègre l'analyse RGPD (données clients, commandes, partenaires) et nous privilégions un hébergement européen. Vous restez propriétaire de vos données, sans dépendance technique.",
+      a: "Chaque déploiement intègre l'analyse RGPD (données clients, commandes, partenaires) et nous privilégions un hébergement européen.",
     },
     {
       q: "Quel délai pour démarrer une mission à Lorient ?",

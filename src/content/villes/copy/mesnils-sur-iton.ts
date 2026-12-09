@@ -42,8 +42,8 @@ export const MESNILS_SUR_ITON_COPY: VilleCopy = {
       en: "Implémentation IA à Mesnils-sur-Iton : automatisation processus tertiaire, agriculture de précision vallée Iton, chatbot commerce, gestion documentaire cabinet. Agglo Évreux.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mesnils-sur-Iton : sessions dans votre bureau, exploitation, atelier ou en visio. Dirigeants TPE/PME services, agriculture, artisans, professions libérales agglo Évreux.",
-      en: "Coaching 1-to-1 à Mesnils-sur-Iton : sessions dans votre bureau, exploitation, atelier ou en visio. Dirigeants TPE/PME services, agriculture, artisans, professions libérales agglo Évreux.",
+      fr: "Coaching 1-to-1 à Mesnils-sur-Iton : sessions dans votre bureau, exploitation, atelier ou en visio. Dirigeants PME/TPE services, agriculture, artisans, professions libérales agglo Évreux.",
+      en: "Coaching 1-to-1 à Mesnils-sur-Iton : sessions dans votre bureau, exploitation, atelier ou en visio. Dirigeants PME/TPE services, agriculture, artisans, professions libérales agglo Évreux.",
     },
   },
   faqGeolocalisee: [

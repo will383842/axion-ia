@@ -42,8 +42,8 @@ export const CARVIN_COPY: VilleCopy = {
       en: "Implémentation IA à Carvin : optimisation supply chain et tournées (axe A1), prédiction demande entrepôt, automatisation devis BTP, agents conversationnels, classification documents. Bassin minier.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Carvin : sessions dans votre entrepôt, atelier, commerce ou en visio. Dirigeants TPE/PME, responsables logistique, artisans, gérants et indépendants du bassin minier souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Carvin : sessions dans votre entrepôt, atelier, commerce ou en visio. Dirigeants TPE/PME, responsables logistique, artisans, gérants et indépendants du bassin minier souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Carvin : sessions dans votre entrepôt, atelier, commerce ou en visio. Dirigeants PME/TPE, responsables logistique, artisans, gérants et indépendants du bassin minier souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Carvin : sessions dans votre entrepôt, atelier, commerce ou en visio. Dirigeants PME/TPE, responsables logistique, artisans, gérants et indépendants du bassin minier souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

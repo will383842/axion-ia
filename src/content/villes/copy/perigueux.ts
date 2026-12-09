@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const PERIGUEUX_COPY: VilleCopy = {
   pitchFr:
-    "Périgueux, 29 055 habitants (2023), préfecture de la Dordogne en Nouvelle-Aquitaine, est la ville la plus peuplée du Périgord et siège de la communauté d'agglomération Le Grand Périgueux. Sa cathédrale Saint-Front est classée au patrimoine mondial de l'UNESCO (chemins de Saint-Jacques). Le Technicentre SNCF du Toulon (~600 salariés) ancre le pôle ferroviaire. Axion-IA, cabinet IA en code custom, accompagne ici les TPE et PME du tourisme patrimonial, du commerce de détail, de la santé et de la construction avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
+    "Périgueux, 29 055 habitants (2023), préfecture de la Dordogne en Nouvelle-Aquitaine, est la ville la plus peuplée du Périgord et siège de la communauté d'agglomération Le Grand Périgueux. Sa cathédrale Saint-Front est classée au patrimoine mondial de l'UNESCO (chemins de Saint-Jacques). Le Technicentre SNCF du Toulon (~600 salariés) ancre le pôle ferroviaire. Axion-IA, cabinet IA en code custom, accompagne ici les PME et TPE du tourisme patrimonial, du commerce de détail, de la santé et de la construction avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
   pitchEn:
-    "Périgueux, 29 055 habitants (2023), préfecture de la Dordogne en Nouvelle-Aquitaine, est la ville la plus peuplée du Périgord et siège de la communauté d'agglomération Le Grand Périgueux. Sa cathédrale Saint-Front est classée au patrimoine mondial de l'UNESCO (chemins de Saint-Jacques). Le Technicentre SNCF du Toulon (~600 salariés) ancre le pôle ferroviaire. Axion-IA, cabinet IA en code custom, accompagne ici les TPE et PME du tourisme patrimonial, du commerce de détail, de la santé et de la construction avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
+    "Périgueux, 29 055 habitants (2023), préfecture de la Dordogne en Nouvelle-Aquitaine, est la ville la plus peuplée du Périgord et siège de la communauté d'agglomération Le Grand Périgueux. Sa cathédrale Saint-Front est classée au patrimoine mondial de l'UNESCO (chemins de Saint-Jacques). Le Technicentre SNCF du Toulon (~600 salariés) ancre le pôle ferroviaire. Axion-IA, cabinet IA en code custom, accompagne ici les PME et TPE du tourisme patrimonial, du commerce de détail, de la santé et de la construction avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
   directAnswerFr:
     "Axion-IA intervient à Périgueux (Dordogne, 24000) auprès des TPE, PME puis ETI du Grand Périgueux — commerces du centre médiéval et Renaissance, hôteliers et restaurateurs (tourisme UNESCO), artisans du BTP, cabinets de santé, services administratifs. Notre cabinet français développe en code custom (TypeScript, Python) des automatisations IA mesurables : réservations touristiques, gestion patients, devis BTP, relances clients. Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}, accès A89 et liaison TER/Intercités.",
   directAnswerEn:
@@ -32,20 +32,20 @@ export const PERIGUEUX_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA à Périgueux (4 h, {{price:audit-flash|flat}}) pour TPE/PME du tourisme patrimonial UNESCO, de la santé et du BTP — cartographie processus et conformité RGPD.",
-      en: "Audit sur place IA à Périgueux (4 h, {{price:audit-flash|flat}}) pour TPE/PME du tourisme patrimonial UNESCO, de la santé et du BTP — cartographie processus et conformité RGPD.",
+      fr: "Audit sur place IA à Périgueux (4 h, {{price:audit-flash|flat}}) pour PME/TPE du tourisme patrimonial UNESCO, de la santé et du BTP — cartographie processus et conformité RGPD.",
+      en: "Audit sur place IA à Périgueux (4 h, {{price:audit-flash|flat}}) pour PME/TPE du tourisme patrimonial UNESCO, de la santé et du BTP — cartographie processus et conformité RGPD.",
     },
     interventions: {
-      fr: "Intervention sur site à Périgueux dès {{price:intervention-4h|flat}} pour TPE et PME — automatisation réservations hôtelières, suivi patients, devis BTP, relances administratives.",
-      en: "Intervention sur site à Périgueux dès {{price:intervention-4h|flat}} pour TPE et PME — automatisation réservations hôtelières, suivi patients, devis BTP, relances administratives.",
+      fr: "Intervention sur site à Périgueux dès {{price:intervention-4h|flat}} pour PME et TPE — automatisation réservations hôtelières, suivi patients, devis BTP, relances administratives.",
+      en: "Intervention sur site à Périgueux dès {{price:intervention-4h|flat}} pour PME et TPE — automatisation réservations hôtelières, suivi patients, devis BTP, relances administratives.",
     },
     implementation: {
       fr: "Implémentation IA à Périgueux dès {{price:impl-poc|entry}} en code custom (TypeScript/Python) pour commerces du secteur sauvegardé, professions de santé et artisans du Grand Périgueux.",
       en: "Implémentation IA à Périgueux dès {{price:impl-poc|entry}} en code custom (TypeScript/Python) pour commerces du secteur sauvegardé, professions de santé et artisans du Grand Périgueux.",
     },
     unAUn: {
-      fr: "Coaching un-à-un dirigeants TPE/PME de Périgueux dès {{price:intervention-dirigeants|flat}} — feuille de route IA pour hôteliers, restaurateurs, artisans et commerçants du Périgord.",
-      en: "Coaching un-à-un dirigeants TPE/PME de Périgueux dès {{price:intervention-dirigeants|flat}} — feuille de route IA pour hôteliers, restaurateurs, artisans et commerçants du Périgord.",
+      fr: "Coaching un-à-un dirigeants PME/TPE de Périgueux dès {{price:intervention-dirigeants|flat}} — feuille de route IA pour hôteliers, restaurateurs, artisans et commerçants du Périgord.",
+      en: "Coaching un-à-un dirigeants PME/TPE de Périgueux dès {{price:intervention-dirigeants|flat}} — feuille de route IA pour hôteliers, restaurateurs, artisans et commerçants du Périgord.",
     },
   },
   services: {
@@ -130,11 +130,11 @@ export const PERIGUEUX_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai et avec quelles garanties RGPD livrez-vous à Périgueux ?",
-            a: "Le devis est établi à partir de 24-48 h selon la complexité du projet. Tout est développé en code custom et hébergé en Union européenne, conforme RGPD et AI Act, avec registre des traitements et possibilité de DPIA — un point clé pour les acteurs touristiques (données clients) et les futurs SaaS de Digital Valley. À la livraison, le code, les modèles et les intégrations restent intégralement chez vous.",
+            a: "Le devis est établi selon la complexité du projet. Tout est développé en code custom et hébergé en Union européenne, conforme RGPD et AI Act, avec registre des traitements et possibilité de DPIA — un point clé pour les acteurs touristiques (données clients) et les futurs SaaS de Digital Valley. À la livraison, le code, les modèles et les intégrations restent intégralement chez vous.",
           },
         ],
         guarantees:
-          "Sites web et plateformes SaaS développés en code custom (TypeScript/Next.js, Python), hébergés en Union européenne, conformes RGPD et AI Act. Devis à partir de 24-48 h selon la complexité. Vous conservez la propriété intégrale du code, des modèles IA et des intégrations : le produit est repris en interne ou par tout prestataire de l'écosystème Digital Valley / Cap@cités, sans lock-in Axion-IA. Web Vitals soignés (performance mobile), UX/UI et e-commerce multi-CMS inclus.",
+          "Sites web et plateformes SaaS développés en code custom (TypeScript/Next.js, Python), hébergés en Union européenne, conformes RGPD et AI Act. Devis selon la complexité. Vous conservez la propriété intégrale du code, des modèles IA et des intégrations : sans lock-in Axion-IA. Web Vitals soignés (performance mobile), UX/UI et e-commerce multi-CMS inclus.",
       },
       en: {
         hero: "In Périgueux, capital of the Dordogne and seat of the Grand Périgueux (43 communes), Axion-IA builds AI-augmented websites and SaaS platforms for a very specific fabric: shops and hoteliers of the medieval-Renaissance conservation area around Saint-Front Cathedral (UNESCO), Périgord foie gras and truffle producers selling online, and software project founders from the emerging Digital Valley ecosystem. From the incubator launched in 2024 at the Espace Aliénor with Bordeaux Technowest to the Cré@vallée Nord business park (e-commerce and ICT cluster), we develop in custom code — UX/UI, mobile, multi-CMS e-commerce and embedded AI — hosted in the European Union and GDPR-compliant.",
@@ -216,11 +216,11 @@ export const PERIGUEUX_COPY: VilleCopy = {
           },
           {
             q: "What is the lead time and the GDPR guarantee for delivery in Périgueux?",
-            a: "A quote is issued from 24-48 h depending on project complexity. Everything is developed in custom code and hosted in the European Union, GDPR and AI Act compliant, with a processing register and possible DPIA — a key point for tourism players (customer data) and future Digital Valley SaaS. On delivery, the code, models and integrations remain entirely with you.",
+            a: "A quote is issued depending on project complexity. Everything is developed in custom code and hosted in the European Union, GDPR and AI Act compliant, with a processing register and possible DPIA — a key point for tourism players (customer data) and future Digital Valley SaaS. On delivery, the code, models and integrations remain entirely with you.",
           },
         ],
         guarantees:
-          "Websites and SaaS platforms developed in custom code (TypeScript/Next.js, Python), hosted in the European Union, GDPR and AI Act compliant. Quote from 24-48 h depending on complexity. You retain full ownership of the code, AI models and integrations: the product is taken over in-house or by any provider of the Digital Valley / Cap@cités ecosystem, with no Axion-IA lock-in. Polished Web Vitals (mobile performance), UX/UI and multi-CMS e-commerce included.",
+          "Websites and SaaS platforms developed in custom code (TypeScript/Next.js, Python), hosted in the European Union, GDPR and AI Act compliant. Quote depending on complexity. You retain full ownership of the code, AI models and integrations: the product is taken over in-house or by any provider of the Digital Valley / Cap@cités ecosystem, with no Axion-IA lock-in. Polished Web Vitals (mobile performance), UX/UI and multi-CMS e-commerce included.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const PERIGUEUX_COPY: VilleCopy = {
     },
     {
       q: "Sous quels délais Axion-IA intervient-il à Périgueux ?",
-      a: "Nous nous déplaçons à Périgueux sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous nous déplaçons à Périgueux dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Axion-IA couvre-t-il les communes autour de Périgueux ?",
@@ -248,7 +248,7 @@ export const PERIGUEUX_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA propose-t-il du no-code à Périgueux ?",
-      a: "Non. Axion-IA développe en code custom (TypeScript, Python, Next.js) pour garantir la propriété intellectuelle, la portabilité et la conformité réglementaire, essentielles pour les TPE/PME santé, hôtellerie et BTP du Périgord.",
+      a: "Non. Axion-IA développe en code custom (TypeScript, Python, Next.js) pour garantir la propriété intellectuelle, la portabilité et la conformité réglementaire, essentielles pour les PME/TPE santé, hôtellerie et BTP du Périgord.",
     },
   ],
 };

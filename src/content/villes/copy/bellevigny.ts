@@ -38,12 +38,12 @@ export const BELLEVIGNY_COPY: VilleCopy = {
       en: "Interventions IA sur site à Bellevigny : formats adaptés aux PME industrielles, artisans BTP, exploitations agricoles et commerces. Vos équipes acquièrent l'autonomie sur les outils IA déployés.",
     },
     implementation: {
-      fr: "Implémentation IA à Bellevigny : automatisation PME industrielles, gestion chantiers BTP, optimisation exploitation agricole, outils prédictifs commerces. Adapté TPE/PME agglo yonnaise.",
-      en: "Implémentation IA à Bellevigny : automatisation PME industrielles, gestion chantiers BTP, optimisation exploitation agricole, outils prédictifs commerces. Adapté TPE/PME agglo yonnaise.",
+      fr: "Implémentation IA à Bellevigny : automatisation PME industrielles, gestion chantiers BTP, optimisation exploitation agricole, outils prédictifs commerces. Adapté PME/TPE agglo yonnaise.",
+      en: "Implémentation IA à Bellevigny : automatisation PME industrielles, gestion chantiers BTP, optimisation exploitation agricole, outils prédictifs commerces. Adapté PME/TPE agglo yonnaise.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bellevigny : sessions dans vos locaux ou en visio. Dirigeants TPE/PME industrie, artisanat, agriculture et commerce agglo La Roche-sur-Yon.",
-      en: "Coaching 1-to-1 à Bellevigny : sessions dans vos locaux ou en visio. Dirigeants TPE/PME industrie, artisanat, agriculture et commerce agglo La Roche-sur-Yon.",
+      fr: "Coaching 1-to-1 à Bellevigny : sessions dans vos locaux ou en visio. Dirigeants PME/TPE industrie, artisanat, agriculture et commerce agglo La Roche-sur-Yon.",
+      en: "Coaching 1-to-1 à Bellevigny : sessions dans vos locaux ou en visio. Dirigeants PME/TPE industrie, artisanat, agriculture et commerce agglo La Roche-sur-Yon.",
     },
   },
   faqGeolocalisee: [
@@ -52,7 +52,7 @@ export const BELLEVIGNY_COPY: VilleCopy = {
       a: "Oui, Axion-IA intervient à Bellevigny et dans toute l'agglomération de La Roche-sur-Yon. Déplacements sur site couvrent l'agglo et le bocage vendéen.",
     },
     {
-      q: "Quels services IA pour les TPE et PME de Bellevigny ?",
+      q: "Quels services IA pour les PME et TPE de Bellevigny ?",
       a: "Audit sur place {{price:audit-flash|flat}}, interventions sur site, coaching 1-to-1, implémentation IA. Nous adaptons chaque mission aux PME industrielles, artisans, exploitants agricoles et commerçants.",
     },
     {

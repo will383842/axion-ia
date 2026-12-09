@@ -42,8 +42,8 @@ export const BONCHAMP_LES_LAVAL_COPY: VilleCopy = {
       en: "Implémentation IA à Bonchamp-lès-Laval : automatisation processus industriels, contrôle qualité agroalimentaire, optimisation logistique A81, agents conversationnels B2B.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bonchamp-lès-Laval : sessions dans vos locaux en zone d'activités ou en visio. Dirigeants TPE/PME industrielles, agroalimentaires, artisans, prestataires B2B.",
-      en: "Coaching 1-to-1 à Bonchamp-lès-Laval : sessions dans vos locaux en zone d'activités ou en visio. Dirigeants TPE/PME industrielles, agroalimentaires, artisans, prestataires B2B.",
+      fr: "Coaching 1-to-1 à Bonchamp-lès-Laval : sessions dans vos locaux en zone d'activités ou en visio. Dirigeants PME/TPE industrielles, agroalimentaires, artisans, prestataires B2B.",
+      en: "Coaching 1-to-1 à Bonchamp-lès-Laval : sessions dans vos locaux en zone d'activités ou en visio. Dirigeants PME/TPE industrielles, agroalimentaires, artisans, prestataires B2B.",
     },
   },
   faqGeolocalisee: [

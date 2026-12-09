@@ -42,8 +42,8 @@ export const GIGNAC_COPY: VilleCopy = {
       en: "Implémentation IA à Gignac : automatisation gestion vignoble Terrasses du Larzac, chatbot client, classification documents, optimisation commerces vallée Hérault.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Gignac : sessions sur site ou en visio pour viticulteurs, commerçants, artisans et gérants TPE/PME de la vallée de l'Hérault.",
-      en: "Coaching 1-to-1 à Gignac : sessions sur site ou en visio pour viticulteurs, commerçants, artisans et gérants TPE/PME de la vallée de l'Hérault.",
+      fr: "Coaching 1-to-1 à Gignac : sessions sur site ou en visio pour viticulteurs, commerçants, artisans et gérants PME/TPE de la vallée de l'Hérault.",
+      en: "Coaching 1-to-1 à Gignac : sessions sur site ou en visio pour viticulteurs, commerçants, artisans et gérants PME/TPE de la vallée de l'Hérault.",
     },
   },
   faqGeolocalisee: [

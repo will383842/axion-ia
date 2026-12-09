@@ -42,8 +42,8 @@ export const PUILBOREAU_COPY: VilleCopy = {
       en: "Implémentation IA à Puilboreau : automatisation gestion stocks distribution, prédiction fréquentation zone commerciale, agents conversationnels accueil client, optimisation logistique livraison et marketing IA.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Puilboreau : sessions dans vos locaux commerciaux ou en visio. Dirigeants TPE/PME, responsables enseignes et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Puilboreau : sessions dans vos locaux commerciaux ou en visio. Dirigeants TPE/PME, responsables enseignes et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Puilboreau : sessions dans vos locaux commerciaux ou en visio. Dirigeants PME/TPE, responsables enseignes et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Puilboreau : sessions dans vos locaux commerciaux ou en visio. Dirigeants PME/TPE, responsables enseignes et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -56,7 +56,7 @@ export const PUILBOREAU_COPY: VilleCopy = {
       a: "Nous accompagnons les enseignes et commerces de Puilboreau : automatisation gestion stocks, prédiction fréquentation, agents conversationnels accueil client, marketing IA personnalisé et optimisation merchandising.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME à Puilboreau ?",
+      q: "Accompagnez-vous les PME et TPE à Puilboreau ?",
       a: "Oui, nous accompagnons les TPE artisans, PME commerciales et services de Puilboreau : automatisation gestion administrative, agents IA relation client, optimisation logistique et outils IA productivité.",
     },
     {

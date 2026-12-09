@@ -42,8 +42,8 @@ export const SAINTE_PAZANNE_COPY: VilleCopy = {
       en: "Implémentation IA à Sainte-Pazanne : automatisation devis bâtiment, gestion planning chantiers, agents conversationnels prise de RDV santé, extraction données commerciales. Pays de Retz.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sainte-Pazanne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME du Pays de Retz souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Sainte-Pazanne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME du Pays de Retz souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Sainte-Pazanne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE du Pays de Retz souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Sainte-Pazanne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE du Pays de Retz souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const SAINTE_PAZANNE_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Sainte-Pazanne  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du Pays de Retz.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE du Pays de Retz.",
     },
     {
       q: "Comment se déroule une mission sur site à Sainte-Pazanne ?",

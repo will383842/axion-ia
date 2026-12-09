@@ -42,8 +42,8 @@ export const AMBAZAC_COPY: VilleCopy = {
       en: "Implémentation IA à Ambazac : automatisation gestion stocks bois, classification qualité granit, agents conversationnels tourisme vert multilingues, pilotage exploitation agricole prédictif.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ambazac : sessions dans vos locaux (scierie, atelier, exploitation, commerce) ou en visio. Dirigeants TPE/PME des Monts d'Ambazac et piémont nord-est limougeaud.",
-      en: "Coaching 1-to-1 à Ambazac : sessions dans vos locaux (scierie, atelier, exploitation, commerce) ou en visio. Dirigeants TPE/PME des Monts d'Ambazac et piémont nord-est limougeaud.",
+      fr: "Coaching 1-to-1 à Ambazac : sessions dans vos locaux (scierie, atelier, exploitation, commerce) ou en visio. Dirigeants PME/TPE des Monts d'Ambazac et piémont nord-est limougeaud.",
+      en: "Coaching 1-to-1 à Ambazac : sessions dans vos locaux (scierie, atelier, exploitation, commerce) ou en visio. Dirigeants PME/TPE des Monts d'Ambazac et piémont nord-est limougeaud.",
     },
   },
   faqGeolocalisee: [

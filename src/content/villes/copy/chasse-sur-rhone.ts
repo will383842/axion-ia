@@ -42,8 +42,8 @@ export const CHASSE_SUR_RHONE_COPY: VilleCopy = {
       en: "Implémentation IA à Chasse-sur-Rhône : optimisation supply chain A7, prédiction maintenance industrielle, classification photos vignobles, automatisation devis BTP. Axe Lyon-Vienne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chasse-sur-Rhône : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, logistique, agriculteurs, artisans, gérants TPE/PME chassérots.",
-      en: "Coaching 1-to-1 à Chasse-sur-Rhône : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, logistique, agriculteurs, artisans, gérants TPE/PME chassérots.",
+      fr: "Coaching 1-to-1 à Chasse-sur-Rhône : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, logistique, agriculteurs, artisans, gérants PME/TPE chassérots.",
+      en: "Coaching 1-to-1 à Chasse-sur-Rhône : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, logistique, agriculteurs, artisans, gérants PME/TPE chassérots.",
     },
   },
   faqGeolocalisee: [

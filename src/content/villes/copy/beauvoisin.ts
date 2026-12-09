@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const BEAUVOISIN_COPY: VilleCopy = {
   pitchFr:
-    "Beauvoisin (30), commune gardoise entre Vaunage et Petite Camargue, au carrefour agricole et résidentiel. Tissu TPE/PME viticulture, agriculture, commerces, artisanat BTP et services aux entreprises. Axion-IA y intervient pour tous types d'activités entre Vaunage et Camargue.",
+    "Beauvoisin (30), commune gardoise entre Vaunage et Petite Camargue, au carrefour agricole et résidentiel. Tissu PME/TPE viticulture, agriculture, commerces, artisanat BTP et services aux entreprises. Axion-IA y intervient pour tous types d'activités entre Vaunage et Camargue.",
   pitchEn:
-    "Beauvoisin (30), commune gardoise entre Vaunage et Petite Camargue, au carrefour agricole et résidentiel. Tissu TPE/PME viticulture, agriculture, commerces, artisanat BTP et services aux entreprises. Axion-IA y intervient pour tous types d'activités entre Vaunage et Camargue.",
+    "Beauvoisin (30), commune gardoise entre Vaunage et Petite Camargue, au carrefour agricole et résidentiel. Tissu PME/TPE viticulture, agriculture, commerces, artisanat BTP et services aux entreprises. Axion-IA y intervient pour tous types d'activités entre Vaunage et Camargue.",
   directAnswerFr:
     "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Beauvoisin (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs, agriculteurs, commerçants, artisans BTP et professions libérales entre Vaunage et Petite Camargue. Audit sur place sur mesure.",
   directAnswerEn:
@@ -30,8 +30,8 @@ export const BEAUVOISIN_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Beauvoisin : diagnostic adapté aux TPE/PME viticoles, agriculteurs, commerçants et artisans entre Vaunage et Camargue. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
-      en: "Audit IA à Beauvoisin : diagnostic adapté aux TPE/PME viticoles, agriculteurs, commerçants et artisans entre Vaunage et Camargue. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      fr: "Audit IA à Beauvoisin : diagnostic adapté aux PME/TPE viticoles, agriculteurs, commerçants et artisans entre Vaunage et Camargue. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Beauvoisin : diagnostic adapté aux PME/TPE viticoles, agriculteurs, commerçants et artisans entre Vaunage et Camargue. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Beauvoisin : formats adaptés aux caves viticoles, exploitations agricoles, commerces et artisans entre Vaunage et Camargue.",
@@ -42,8 +42,8 @@ export const BEAUVOISIN_COPY: VilleCopy = {
       en: "Implémentation IA à Beauvoisin : prédiction vendanges, automatisation traçabilité agricole, agents conversationnels commerce, optimisation devis BTP.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Beauvoisin : sessions dirigeants TPE/PME viticoles, agriculteurs, commerçants et artisans souhaitant intégrer l'IA Vaunage / Camargue.",
-      en: "Coaching 1-to-1 à Beauvoisin : sessions dirigeants TPE/PME viticoles, agriculteurs, commerçants et artisans souhaitant intégrer l'IA Vaunage / Camargue.",
+      fr: "Coaching 1-to-1 à Beauvoisin : sessions dirigeants PME/TPE viticoles, agriculteurs, commerçants et artisans souhaitant intégrer l'IA Vaunage / Camargue.",
+      en: "Coaching 1-to-1 à Beauvoisin : sessions dirigeants PME/TPE viticoles, agriculteurs, commerçants et artisans souhaitant intégrer l'IA Vaunage / Camargue.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const BEAUVOISIN_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Beauvoisin ?",
-      a: "Démarrage sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site à Beauvoisin. Possibilité de sessions visio pour les phases de cadrage et suivi.",
+      a: "Démarrage dans un délai précisé au devis. Nos consultants se déplacent sur site à Beauvoisin. Possibilité de sessions visio pour les phases de cadrage et suivi.",
     },
   ],
 };

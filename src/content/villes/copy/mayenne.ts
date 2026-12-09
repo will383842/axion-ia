@@ -42,8 +42,8 @@ export const MAYENNE_COPY: VilleCopy = {
       en: "Implémentation IA à Mayenne : contrôle qualité agroalimentaire, maintenance prédictive industrie, traçabilité élevage laitier, automatisation processus plasturgie et logistique.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mayenne : sessions dans vos locaux industriels, exploitation, commerce ou en visio. Dirigeants TPE/PME agroalimentaires, industriels, artisans, commerçants.",
-      en: "Coaching 1-to-1 à Mayenne : sessions dans vos locaux industriels, exploitation, commerce ou en visio. Dirigeants TPE/PME agroalimentaires, industriels, artisans, commerçants.",
+      fr: "Coaching 1-to-1 à Mayenne : sessions dans vos locaux industriels, exploitation, commerce ou en visio. Dirigeants PME/TPE agroalimentaires, industriels, artisans, commerçants.",
+      en: "Coaching 1-to-1 à Mayenne : sessions dans vos locaux industriels, exploitation, commerce ou en visio. Dirigeants PME/TPE agroalimentaires, industriels, artisans, commerçants.",
     },
   },
   faqGeolocalisee: [

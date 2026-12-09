@@ -30,8 +30,8 @@ export const LE_BOURGET_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA au Bourget : diagnostic adapté aux TPE prestataires, PME industrielles, sous-traitants aéronautiques et commerçants du bassin Le Bourget-Drancy-Dugny. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA au Bourget : diagnostic adapté aux TPE prestataires, PME industrielles, sous-traitants aéronautiques et commerçants du bassin Le Bourget-Drancy-Dugny. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA au Bourget : diagnostic adapté aux TPE prestataires, PME industrielles, sous-traitants aéronautiques et commerçants du bassin Le Bourget-Drancy-Dugny. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
+      en: "Audit IA au Bourget : diagnostic adapté aux TPE prestataires, PME industrielles, sous-traitants aéronautiques et commerçants du bassin Le Bourget-Drancy-Dugny. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site au Bourget : formations pratiques dans votre atelier, bureau ou local commercial. Équipes terrain et back-office repartent autonomes sur outils IA configurés pour leur métier.",
@@ -42,8 +42,8 @@ export const LE_BOURGET_COPY: VilleCopy = {
       en: "Implémentation IA au Bourget : automatisation processus industriels, agents conversationnels client, classification documents techniques, CRM augmentés. Adapté aux PME aéronautiques, prestataires logistiques et TPE du secteur.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Bourget : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, gérants sous-traitants aéronautiques, commerçants et indépendants souhaitant maîtriser l'IA opérationnelle.",
-      en: "Coaching 1-to-1 au Bourget : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, gérants sous-traitants aéronautiques, commerçants et indépendants souhaitant maîtriser l'IA opérationnelle.",
+      fr: "Coaching 1-to-1 au Bourget : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, gérants sous-traitants aéronautiques, commerçants et indépendants souhaitant maîtriser l'IA opérationnelle.",
+      en: "Coaching 1-to-1 au Bourget : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, gérants sous-traitants aéronautiques, commerçants et indépendants souhaitant maîtriser l'IA opérationnelle.",
     },
   },
   faqGeolocalisee: [

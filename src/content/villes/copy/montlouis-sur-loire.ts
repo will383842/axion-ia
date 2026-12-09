@@ -42,8 +42,8 @@ export const MONTLOUIS_SUR_LOIRE_COPY: VilleCopy = {
       en: "Implémentation IA à Montlouis-sur-Loire : traçabilité parcellaire viticole, agents conversationnels œnotourisme multilingue, automatisation réservations caves, classification retours visiteurs.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Montlouis-sur-Loire : sessions dans votre domaine viticole, cave ou en visio. Viticulteurs, gérants œnotourisme, artisans, dirigeants TPE/PME montlouisiens.",
-      en: "Coaching 1-to-1 à Montlouis-sur-Loire : sessions dans votre domaine viticole, cave ou en visio. Viticulteurs, gérants œnotourisme, artisans, dirigeants TPE/PME montlouisiens.",
+      fr: "Coaching 1-to-1 à Montlouis-sur-Loire : sessions dans votre domaine viticole, cave ou en visio. Viticulteurs, gérants œnotourisme, artisans, dirigeants PME/TPE montlouisiens.",
+      en: "Coaching 1-to-1 à Montlouis-sur-Loire : sessions dans votre domaine viticole, cave ou en visio. Viticulteurs, gérants œnotourisme, artisans, dirigeants PME/TPE montlouisiens.",
     },
   },
   faqGeolocalisee: [

@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTIGNY_LES_METZ_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Montigny-lès-Metz (21 718 habitants, Moselle), deuxième commune de l'Eurométropole de Metz située à moins de 2 km du centre messin. Notre cabinet code des solutions IA sur mesure (pas de no-code) pour les commerçants, artisans et professions libérales de la commune, ainsi que pour les PME du tertiaire et du BTP du bassin lorrain.",
+    "Axion-IA accompagne les PME et TPE de Montigny-lès-Metz (21 718 habitants, Moselle), deuxième commune de l'Eurométropole de Metz située à moins de 2 km du centre messin. Notre cabinet code des solutions IA sur mesure (pas de no-code) pour les commerçants, artisans et professions libérales de la commune, ainsi que pour les PME du tertiaire et du BTP du bassin lorrain.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Montigny-lès-Metz (21 718 habitants, Moselle), deuxième commune de l'Eurométropole de Metz située à moins de 2 km du centre messin. Notre cabinet code des solutions IA sur mesure (pas de no-code) pour les commerçants, artisans et professions libérales de la commune, ainsi que pour les PME du tertiaire et du BTP du bassin lorrain.",
+    "Axion-IA accompagne les PME et TPE de Montigny-lès-Metz (21 718 habitants, Moselle), deuxième commune de l'Eurométropole de Metz située à moins de 2 km du centre messin. Notre cabinet code des solutions IA sur mesure (pas de no-code) pour les commerçants, artisans et professions libérales de la commune, ainsi que pour les PME du tertiaire et du BTP du bassin lorrain.",
   directAnswerFr:
-    "Axion-IA se déplace à Montigny-lès-Metz (57950) pour auditer et automatiser les processus des TPE et PME locales : devis, facturation, relances clients, planning. La commune compte près de 500 commerces dont une majorité indépendants (taux de vacance commerciale de 8,4 %, 155 entreprises créées en 2018) et héberge le siège du groupe BTP Demathieu Bard. Notre Audit sur place 4 h démarre à {{price:audit-flash|flat}}, les interventions à {{price:intervention-4h|flat}}.",
+    "Axion-IA se déplace à Montigny-lès-Metz (57950) pour auditer et automatiser les processus des PME et TPE locales : devis, facturation, relances clients, planning. La commune compte près de 500 commerces dont une majorité indépendants (taux de vacance commerciale de 8,4 %, 155 entreprises créées en 2018) et héberge le siège du groupe BTP Demathieu Bard. Notre Audit sur place 4 h démarre à {{price:audit-flash|flat}}, les interventions à {{price:intervention-4h|flat}}.",
   directAnswerEn:
-    "Axion-IA se déplace à Montigny-lès-Metz (57950) pour auditer et automatiser les processus des TPE et PME locales : devis, facturation, relances clients, planning. La commune compte près de 500 commerces dont une majorité indépendants (taux de vacance commerciale de 8,4 %, 155 entreprises créées en 2018) et héberge le siège du groupe BTP Demathieu Bard. Notre Audit sur place 4 h démarre à {{price:audit-flash|flat}}, les interventions à {{price:intervention-4h|flat}}.",
+    "Axion-IA se déplace à Montigny-lès-Metz (57950) pour auditer et automatiser les processus des PME et TPE locales : devis, facturation, relances clients, planning. La commune compte près de 500 commerces dont une majorité indépendants (taux de vacance commerciale de 8,4 %, 155 entreprises créées en 2018) et héberge le siège du groupe BTP Demathieu Bard. Notre Audit sur place 4 h démarre à {{price:audit-flash|flat}}, les interventions à {{price:intervention-4h|flat}}.",
   seoHook: "commerce de proximité, BTP & tertiaire messin",
   ecosystemFr:
     "Montigny-lès-Metz est un grand centre urbain résidentiel et commerçant intégré à l'unité urbaine de Metz (42 communes, plus de 510 000 emplois dans la zone d'emploi). Le tissu local est dominé par le commerce de détail, les services aux particuliers (santé, restauration, coiffure) et les artisans du bâtiment, avec une activité tertiaire dense alimentée par la proximité immédiate du centre de Metz. Le siège du groupe Demathieu Bard (BTP, près de 3 000 collaborateurs nationalement) ancre la place industrielle locale.",
@@ -43,14 +43,14 @@ export const MONTIGNY_LES_METZ_COPY: VilleCopy = {
       en: "Implémentation de solutions IA codées sur mesure à Montigny-lès-Metz (pas de no-code) pour les PME du tertiaire et du BTP de l'Eurométropole — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Sessions 1-to-1 à Montigny-lès-Metz pour dirigeants de TPE/PME : roadmap IA, choix d'outils, conformité RGPD — dès {{price:intervention-dirigeants|flat}}.",
-      en: "Sessions 1-to-1 à Montigny-lès-Metz pour dirigeants de TPE/PME : roadmap IA, choix d'outils, conformité RGPD — dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Sessions 1-to-1 à Montigny-lès-Metz pour dirigeants de PME/TPE : roadmap IA, choix d'outils, conformité RGPD — dès {{price:intervention-dirigeants|flat}}.",
+      en: "Sessions 1-to-1 à Montigny-lès-Metz pour dirigeants de PME/TPE : roadmap IA, choix d'outils, conformité RGPD — dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Montigny-lès-Metz des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, vitrines et boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième commune de l'Eurométropole de Metz (21 718 habitants, à moins de 2 km du centre messin), où près de 500 commerces de proximité, des artisans du bâtiment et des cabinets libéraux cohabitent avec le tertiaire dense du bassin lorrain, le siège BTP du groupe Demathieu Bard et le nouveau quartier Lizé né de l'ancienne caserne d'artillerie (755 logements, environ 4 560 m² de commerces). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montigny-lès-Metz, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Montigny-lès-Metz des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, vitrines et boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième commune de l'Eurométropole de Metz (21 718 habitants, à moins de 2 km du centre messin), où près de 500 commerces de proximité, des artisans du bâtiment et des cabinets libéraux cohabitent avec le tertiaire dense du bassin lorrain, le siège BTP du groupe Demathieu Bard et le nouveau quartier Lizé né de l'ancienne caserne d'artillerie (755 logements, environ 4 560 m² de commerces). Devis selon la complexité, hébergement UE. Kick-off en présentiel à Montigny-lès-Metz, itérations à distance.",
         whyHere: [
           "Centre commerçant indépendant fédéré par l'association Montigny Entreprendre : avec une majorité de boutiques en propre rue de Pont-à-Mousson et au cœur de ville, les commerçants gagnent à une vitrine e-commerce mobile-first (click & collect, catalogue, paiement, fiche Google) plutôt qu'à un site figé qui laisse fuir le trafic vers Metz. On conçoit l'UX/UI et l'on branche la recherche sémantique sur leur catalogue.",
           "Artisans et TPE du bâtiment du bassin lorrain : on greffe sur l'existant des automatisations concrètes — formulaires de devis intelligents, suivi de chantier, relances clients, agents qui trient les demandes — sans imposer une refonte coûteuse à des équipes sans service informatique. Le tissu est nourri par les chantiers du quartier Lizé et de l'Eurométropole.",
@@ -61,7 +61,7 @@ export const MONTIGNY_LES_METZ_COPY: VilleCopy = {
           {
             step: "Cadrage à Montigny-lès-Metz",
             detail:
-              "Atelier sur site (cœur de ville rue de Pont-à-Mousson, quartier Lizé, zones d'activité de l'Eurométropole, ou vos locaux) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la concurrence messine. On formalise un cahier des charges et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de ville rue de Pont-à-Mousson, quartier Lizé, zones d'activité de l'Eurométropole, ou vos locaux) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la concurrence messine. On formalise un cahier des charges et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI mobile-first",
@@ -81,7 +81,7 @@ export const MONTIGNY_LES_METZ_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Documentation, transfert de compétences et formation des équipes pour piloter l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire lorrain ou repris en interne.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Documentation, transfert de compétences et formation des équipes pour piloter l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -129,14 +129,14 @@ export const MONTIGNY_LES_METZ_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place (cœur de ville, quartier Lizé ou vos locaux), on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas d'abonnement imposé : vous savez ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage sur place (cœur de ville, quartier Lizé ou vos locaux), on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, vous savez ce que vous payez avant de signer.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, avec plan de rollback. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. L'ensemble est documenté et transférable à tout prestataire lorrain de l'Eurométropole de Metz ou repris par vos équipes internes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, avec plan de rollback. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Montigny-lès-Metz des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, vitrines et boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième commune de l'Eurométropole de Metz (21 718 habitants, à moins de 2 km du centre messin), où près de 500 commerces de proximité, des artisans du bâtiment et des cabinets libéraux cohabitent avec le tertiaire dense du bassin lorrain, le siège BTP du groupe Demathieu Bard et le nouveau quartier Lizé né de l'ancienne caserne d'artillerie (755 logements, environ 4 560 m² de commerces). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montigny-lès-Metz, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Montigny-lès-Metz des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, vitrines et boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième commune de l'Eurométropole de Metz (21 718 habitants, à moins de 2 km du centre messin), où près de 500 commerces de proximité, des artisans du bâtiment et des cabinets libéraux cohabitent avec le tertiaire dense du bassin lorrain, le siège BTP du groupe Demathieu Bard et le nouveau quartier Lizé né de l'ancienne caserne d'artillerie (755 logements, environ 4 560 m² de commerces). Devis selon la complexité, hébergement UE. Kick-off en présentiel à Montigny-lès-Metz, itérations à distance.",
         whyHere: [
           "Centre commerçant indépendant fédéré par l'association Montigny Entreprendre : avec une majorité de boutiques en propre rue de Pont-à-Mousson et au cœur de ville, les commerçants gagnent à une vitrine e-commerce mobile-first (click & collect, catalogue, paiement, fiche Google) plutôt qu'à un site figé qui laisse fuir le trafic vers Metz. On conçoit l'UX/UI et l'on branche la recherche sémantique sur leur catalogue.",
           "Artisans et TPE du bâtiment du bassin lorrain : on greffe sur l'existant des automatisations concrètes — formulaires de devis intelligents, suivi de chantier, relances clients, agents qui trient les demandes — sans imposer une refonte coûteuse à des équipes sans service informatique. Le tissu est nourri par les chantiers du quartier Lizé et de l'Eurométropole.",
@@ -147,7 +147,7 @@ export const MONTIGNY_LES_METZ_COPY: VilleCopy = {
           {
             step: "Cadrage à Montigny-lès-Metz",
             detail:
-              "Atelier sur site (cœur de ville rue de Pont-à-Mousson, quartier Lizé, zones d'activité de l'Eurométropole, ou vos locaux) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la concurrence messine. On formalise un cahier des charges et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de ville rue de Pont-à-Mousson, quartier Lizé, zones d'activité de l'Eurométropole, ou vos locaux) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la concurrence messine. On formalise un cahier des charges et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI mobile-first",
@@ -167,7 +167,7 @@ export const MONTIGNY_LES_METZ_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Documentation, transfert de compétences et formation des équipes pour piloter l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire lorrain ou repris en interne.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Documentation, transfert de compétences et formation des équipes pour piloter l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -215,11 +215,11 @@ export const MONTIGNY_LES_METZ_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place (cœur de ville, quartier Lizé ou vos locaux), on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas d'abonnement imposé : vous savez ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage sur place (cœur de ville, quartier Lizé ou vos locaux), on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, vous savez ce que vous payez avant de signer.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, avec plan de rollback. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. L'ensemble est documenté et transférable à tout prestataire lorrain de l'Eurométropole de Metz ou repris par vos équipes internes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, avec plan de rollback. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
     },
   },
@@ -231,7 +231,7 @@ export const MONTIGNY_LES_METZ_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA peut-il intervenir à Montigny-lès-Metz ?",
-      a: "Nous intervenons à Montigny-lès-Metz sous 5 jours ouvrés en moyenne.",
+      a: "Nous intervenons à Montigny-lès-Metz dans un délai précisé au devis en moyenne.",
     },
     {
       q: "Intervenez-vous aussi à Metz, Marly ou Moulins-lès-Metz ?",

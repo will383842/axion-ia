@@ -9,9 +9,9 @@ export const CHEVREUSE_COPY: VilleCopy = {
   pitchEn:
     "Chevreuse (78), bourg historique au cœur du Parc Naturel Régional de la Haute Vallée de Chevreuse, dominé par le château de la Madeleine. Tissu de TPE artisans et commerçants, PME de services, professions libérales, tourisme vert et activités agricoles. Axion-IA accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chevreuse (78). Nous accompagnons TPE et PME : artisans et commerçants du bourg, PME de services, professions libérales, acteurs du tourisme vert et exploitants agricoles du PNR Haute Vallée de Chevreuse. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chevreuse (78). Nous accompagnons PME et TPE : artisans et commerçants du bourg, PME de services, professions libérales, acteurs du tourisme vert et exploitants agricoles du PNR Haute Vallée de Chevreuse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chevreuse (78). Nous accompagnons TPE et PME : artisans et commerçants du bourg, PME de services, professions libérales, acteurs du tourisme vert et exploitants agricoles du PNR Haute Vallée de Chevreuse. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chevreuse (78). Nous accompagnons PME et TPE : artisans et commerçants du bourg, PME de services, professions libérales, acteurs du tourisme vert et exploitants agricoles du PNR Haute Vallée de Chevreuse. Audit sur place sur mesure.",
   seoHook: "commerce proximité & tourisme vert",
   ecosystemFr:
     "Chevreuse est un bourg historique des Yvelines au cœur du PNR de la Haute Vallée de Chevreuse, dominé par le château de la Madeleine. Cadre naturel préservé, tourisme vert actif. Tissu économique : TPE artisans et commerçants, PME de services, professions libérales, hébergement touristique, agriculture et maraîchage. Communes voisines : Saint-Rémy-lès-Chevreuse, Cernay-la-Ville, Dampierre-en-Yvelines, Gif-sur-Yvette.",
@@ -60,7 +60,7 @@ export const CHEVREUSE_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les hébergeurs, gîtes et structures touristiques de Chevreuse : gestion réservations IA, CRM clients, automatisation communication, outils de pilotage activité saisonnière.",
     },
     {
-      q: "Proposez-vous des formations IA pour les TPE et PME à Chevreuse ?",
+      q: "Proposez-vous des formations IA pour les PME et TPE à Chevreuse ?",
       a: "Oui, nos interventions IA sur site à Chevreuse sont adaptées aux TPE artisans, commerçants et PME de services locales. Vos équipes repartent autonomes sur les outils IA configurés pour leur métier.",
     },
     {

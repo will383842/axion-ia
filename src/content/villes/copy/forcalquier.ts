@@ -42,8 +42,8 @@ export const FORCALQUIER_COPY: VilleCopy = {
       en: "Implémentation IA à Forcalquier : contrôle qualité cosmétique par vision, traçabilité distillation lavande, automatisation formulation produits naturels, agents e-commerce vente directe.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Forcalquier : sessions dans votre laboratoire, distillerie, exploitation ou en visio. Dirigeants TPE/PME forcalquiéraines souhaitant intégrer l'IA dans leur métier.",
-      en: "Coaching 1-to-1 à Forcalquier : sessions dans votre laboratoire, distillerie, exploitation ou en visio. Dirigeants TPE/PME forcalquiéraines souhaitant intégrer l'IA dans leur métier.",
+      fr: "Coaching 1-to-1 à Forcalquier : sessions dans votre laboratoire, distillerie, exploitation ou en visio. Dirigeants PME/TPE forcalquiéraines souhaitant intégrer l'IA dans leur métier.",
+      en: "Coaching 1-to-1 à Forcalquier : sessions dans votre laboratoire, distillerie, exploitation ou en visio. Dirigeants PME/TPE forcalquiéraines souhaitant intégrer l'IA dans leur métier.",
     },
   },
   faqGeolocalisee: [

@@ -60,7 +60,7 @@ export const REDON_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les TPE artisans BTP et commerçants de Redon sur des cas IA pratiques : automatisation devis, agents IA prise de rendez-vous, gestion stocks, optimisation planning. Audit sur place {{price:audit-flash|flat}} adapté aux petites structures.",
     },
     {
-      q: "Quels tarifs pour une TPE ou PME du Pays de Redon ?",
+      q: "Quels tarifs pour une PME ou TPE du Pays de Redon ?",
       a: "L'audit sur place s'adapte à votre périmètre, accessible aux TPE. Pour les PME industrielles et agroalimentaires, les audits Stratégiques et implémentations sont dimensionnés selon vos effectifs et cas d'usage. Tarifs publics, transparents, sans engagement longue durée.",
     },
     {

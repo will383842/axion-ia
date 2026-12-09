@@ -53,7 +53,7 @@ export const LISSES_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Lisses  ?",
-      a: "L'audit sur place IA à Lisses débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux TPE et PME des zones d'activités. ROI chiffré et plan d'action livré sous 48h.",
+      a: "L'audit sur place IA à Lisses débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux PME et TPE des zones d'activités. ROI chiffré et plan d'action livré dans un délai précisé au devis.",
     },
     {
       q: "Travaillez-vous avec les PME logistiques des ZAE de Lisses ?",

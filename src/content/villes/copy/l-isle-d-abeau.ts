@@ -42,8 +42,8 @@ export const L_ISLE_D_ABEAU_COPY: VilleCopy = {
       en: "Implémentation IA à L'Isle-d'Abeau : optimisation tournées logistiques (Saint-Exupéry), automatisation supply chain, agents conversationnels, prédiction maintenance industrielle. Tous secteurs CAPI.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à L'Isle-d'Abeau : sessions dans votre atelier, entrepôt, bureau ou en visio. Dirigeants industriels, logistique, artisans, gérants TPE/PME lilôtes souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à L'Isle-d'Abeau : sessions dans votre atelier, entrepôt, bureau ou en visio. Dirigeants industriels, logistique, artisans, gérants TPE/PME lilôtes souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à L'Isle-d'Abeau : sessions dans votre atelier, entrepôt, bureau ou en visio. Dirigeants industriels, logistique, artisans, gérants PME/TPE lilôtes souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à L'Isle-d'Abeau : sessions dans votre atelier, entrepôt, bureau ou en visio. Dirigeants industriels, logistique, artisans, gérants PME/TPE lilôtes souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

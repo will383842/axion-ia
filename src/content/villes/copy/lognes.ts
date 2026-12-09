@@ -42,8 +42,8 @@ export const LOGNES_COPY: VilleCopy = {
       en: "Implémentation IA à Lognes : automatisation processus tertiaires, agents conversationnels clients, classification documents, optimisation workflows PME services et prestataires numériques Marne-la-Vallée.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lognes : sessions dans vos locaux zone d'activités ou en visio. Dirigeants TPE/PME, prestataires numériques, professions libérales, entrepreneurs de l'est francilien.",
-      en: "Coaching 1-to-1 à Lognes : sessions dans vos locaux zone d'activités ou en visio. Dirigeants TPE/PME, prestataires numériques, professions libérales, entrepreneurs de l'est francilien.",
+      fr: "Coaching 1-to-1 à Lognes : sessions dans vos locaux zone d'activités ou en visio. Dirigeants PME/TPE, prestataires numériques, professions libérales, entrepreneurs de l'est francilien.",
+      en: "Coaching 1-to-1 à Lognes : sessions dans vos locaux zone d'activités ou en visio. Dirigeants PME/TPE, prestataires numériques, professions libérales, entrepreneurs de l'est francilien.",
     },
   },
   faqGeolocalisee: [

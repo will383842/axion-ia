@@ -9,9 +9,9 @@ export const LAMBALLE_ARMOR_COPY: VilleCopy = {
   pitchEn:
     "Lamballe-Armor (22), commune nouvelle créée en 2019 regroupant Lamballe, Meslin, Morieux et Planguenoual, est un pôle agroalimentaire et patrimonial des Côtes-d'Armor abritant le Haras national. TPE artisanat et services, PME agroalimentaires (filière porcine, volaille, transformation), commerces de centre-bourg, professions libérales, hôtellerie-restauration et tourisme littoral. Axion-IA opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lamballe-Armor (22). Nous accompagnons TPE et PME : artisans et prestataires de services, PME agroalimentaires (filière porcine, volaille, transformation), commerçants de centre-bourg, professions libérales, hôteliers-restaurateurs et acteurs du tourisme littoral. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lamballe-Armor (22). Nous accompagnons PME et TPE : artisans et prestataires de services, PME agroalimentaires (filière porcine, volaille, transformation), commerçants de centre-bourg, professions libérales, hôteliers-restaurateurs et acteurs du tourisme littoral. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lamballe-Armor (22). Nous accompagnons TPE et PME : artisans et prestataires de services, PME agroalimentaires (filière porcine, volaille, transformation), commerçants de centre-bourg, professions libérales, hôteliers-restaurateurs et acteurs du tourisme littoral. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lamballe-Armor (22). Nous accompagnons PME et TPE : artisans et prestataires de services, PME agroalimentaires (filière porcine, volaille, transformation), commerçants de centre-bourg, professions libérales, hôteliers-restaurateurs et acteurs du tourisme littoral. Audit sur place sur mesure.",
   seoHook: "agroalimentaires & artisanat",
   ecosystemFr:
     "Lamballe-Armor est une commune nouvelle des Côtes-d'Armor créée le 1er janvier 2019 (fusion Lamballe, Meslin, Morieux, Planguenoual), entre Saint-Brieuc et Dinan, avec une façade littorale baie de Saint-Brieuc. Tissu TPE artisanat et services, PME agroalimentaires (filière porcine, volaille, transformation), commerce de centre-bourg, professions libérales, hôtellerie-restauration et tourisme littoral, patrimoine équestre Haras national.",
@@ -42,8 +42,8 @@ export const LAMBALLE_ARMOR_COPY: VilleCopy = {
       en: "Implémentation IA à Lamballe-Armor : automatisation traçabilité et qualité agroalimentaire, maintenance prédictive lignes transformation, CRM augmenté hôtellerie-restauration, gestion réservations tourisme littoral, prise de rendez-vous IA professions libérales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lamballe-Armor : sessions dans votre site, exploitation, établissement, commerce, cabinet ou en visio. Dirigeants TPE/PME lamballais, industriels agroalimentaires, hôteliers-restaurateurs, artisans.",
-      en: "Coaching 1-to-1 à Lamballe-Armor : sessions dans votre site, exploitation, établissement, commerce, cabinet ou en visio. Dirigeants TPE/PME lamballais, industriels agroalimentaires, hôteliers-restaurateurs, artisans.",
+      fr: "Coaching 1-to-1 à Lamballe-Armor : sessions dans votre site, exploitation, établissement, commerce, cabinet ou en visio. Dirigeants PME/TPE lamballais, industriels agroalimentaires, hôteliers-restaurateurs, artisans.",
+      en: "Coaching 1-to-1 à Lamballe-Armor : sessions dans votre site, exploitation, établissement, commerce, cabinet ou en visio. Dirigeants PME/TPE lamballais, industriels agroalimentaires, hôteliers-restaurateurs, artisans.",
     },
   },
   faqGeolocalisee: [

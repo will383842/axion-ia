@@ -14,9 +14,9 @@ export const DIVES_SUR_MER_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dives-sur-Mer (14). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et hôtellerie Côte Fleurie, commerces Village d'Art Guillaume le Conquérant, ostréiculteurs, professionnels du nautisme, indépendants et services aux entreprises du Pays d'Auge.",
   seoHook: "tourisme balnéaire & commerce artisanat",
   ecosystemFr:
-    "Dives-sur-Mer est une commune littorale du Calvados sur la Côte Fleurie, célèbre pour son port historique d'où Guillaume le Conquérant embarqua en 1066. Économie portée par le tourisme balnéaire (Cabourg limitrophe), le Village d'Art dans les halles médiévales, l'ostréiculture, le nautisme et un tissu TPE/PME artisanal et commercial.",
+    "Dives-sur-Mer est une commune littorale du Calvados sur la Côte Fleurie, célèbre pour son port historique d'où Guillaume le Conquérant embarqua en 1066. Économie portée par le tourisme balnéaire (Cabourg limitrophe), le Village d'Art dans les halles médiévales, l'ostréiculture, le nautisme et un tissu PME/TPE artisanal et commercial.",
   ecosystemEn:
-    "Dives-sur-Mer est une commune littorale du Calvados sur la Côte Fleurie, célèbre pour son port historique d'où Guillaume le Conquérant embarqua en 1066. Économie portée par le tourisme balnéaire (Cabourg limitrophe), le Village d'Art dans les halles médiévales, l'ostréiculture, le nautisme et un tissu TPE/PME artisanal et commercial.",
+    "Dives-sur-Mer est une commune littorale du Calvados sur la Côte Fleurie, célèbre pour son port historique d'où Guillaume le Conquérant embarqua en 1066. Économie portée par le tourisme balnéaire (Cabourg limitrophe), le Village d'Art dans les halles médiévales, l'ostréiculture, le nautisme et un tissu PME/TPE artisanal et commercial.",
   distancesFr:
     "Gare Dives-Cabourg à 5 min. Caen centre à 25 min. Deauville-Trouville à 15 min. Aéroport Caen-Carpiquet à 30 min. A13 Paris à 2h.",
   distancesEn:

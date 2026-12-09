@@ -14,9 +14,9 @@ export const ORNEX_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ornex (01, Ain). Nous accompagnons en priorité les TPE puis les PME du pays de Gex et de l'économie frontalière de Genève : services aux entreprises, artisans du BTP, commerces de proximité et tertiaires transfrontaliers. Audit des processus, automatisation des devis et relances, agents conversationnels multilingues, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   seoHook: "économie frontalière & tertiaire Gex",
   ecosystemFr:
-    "Ornex appartient au pays de Gex, territoire frontalier en pleine expansion qui vit à l'heure de Genève, de son bassin d'emploi et du CERN tout proche. La forte croissance démographique alimente le BTP, l'artisanat, les commerces de proximité et un tertiaire de services tourné vers la Suisse voisine. Ces TPE et PME gessiennes, souvent multilingues et confrontées à des flux administratifs transfrontaliers, trouvent dans l'automatisation IA et les agents conversationnels FR/EN/DE un levier concret de productivité et de qualité de service.",
+    "Ornex appartient au pays de Gex, territoire frontalier en pleine expansion qui vit à l'heure de Genève, de son bassin d'emploi et du CERN tout proche. La forte croissance démographique alimente le BTP, l'artisanat, les commerces de proximité et un tertiaire de services tourné vers la Suisse voisine. Ces PME et TPE gessiennes, souvent multilingues et confrontées à des flux administratifs transfrontaliers, trouvent dans l'automatisation IA et les agents conversationnels FR/EN/DE un levier concret de productivité et de qualité de service.",
   ecosystemEn:
-    "Ornex appartient au pays de Gex, territoire frontalier en pleine expansion qui vit à l'heure de Genève, de son bassin d'emploi et du CERN tout proche. La forte croissance démographique alimente le BTP, l'artisanat, les commerces de proximité et un tertiaire de services tourné vers la Suisse voisine. Ces TPE et PME gessiennes, souvent multilingues et confrontées à des flux administratifs transfrontaliers, trouvent dans l'automatisation IA et les agents conversationnels FR/EN/DE un levier concret de productivité et de qualité de service.",
+    "Ornex appartient au pays de Gex, territoire frontalier en pleine expansion qui vit à l'heure de Genève, de son bassin d'emploi et du CERN tout proche. La forte croissance démographique alimente le BTP, l'artisanat, les commerces de proximité et un tertiaire de services tourné vers la Suisse voisine. Ces PME et TPE gessiennes, souvent multilingues et confrontées à des flux administratifs transfrontaliers, trouvent dans l'automatisation IA et les agents conversationnels FR/EN/DE un levier concret de productivité et de qualité de service.",
   distancesFr:
     "Ornex est à quelques minutes de la frontière suisse : le centre de Genève est à un quart d'heure, l'aéroport de Genève-Cointrin à 15 minutes, Ferney-Voltaire et le CERN à 5 minutes, Gex à 5 minutes également. Lyon et sa gare TGV sont à environ une heure trente par l'autoroute. Cette position frontalière unique facilite nos interventions sur tout le pays de Gex, de Saint-Genis-Pouilly à Divonne-les-Bains.",
   distancesEn:
@@ -34,16 +34,16 @@ export const ORNEX_COPY: VilleCopy = {
       en: "Audit IA à Ornex : diagnostic des processus pour PME tertiaires du pays de Gex, frontaliers de Genève et TPE artisans. Nous chiffrons les automatisations à fort ROI, y compris multilingues.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Ornex : automatisation des devis, relances et flux administratifs transfrontaliers pour les TPE et PME gessiennes, avec montée en autonomie des équipes.",
-      en: "Interventions IA sur site à Ornex : automatisation des devis, relances et flux administratifs transfrontaliers pour les TPE et PME gessiennes, avec montée en autonomie des équipes.",
+      fr: "Interventions IA sur site à Ornex : automatisation des devis, relances et flux administratifs transfrontaliers pour les PME et TPE gessiennes, avec montée en autonomie des équipes.",
+      en: "Interventions IA sur site à Ornex : automatisation des devis, relances et flux administratifs transfrontaliers pour les PME et TPE gessiennes, avec montée en autonomie des équipes.",
     },
     implementation: {
       fr: "Implémentation IA à Ornex : agents conversationnels multilingues FR/EN/DE, automatisation des workflows transfrontaliers et classification de documents pour le bassin franco-genevois.",
       en: "Implémentation IA à Ornex : agents conversationnels multilingues FR/EN/DE, automatisation des workflows transfrontaliers et classification de documents pour le bassin franco-genevois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ornex : sessions dans votre bureau, commerce ou en visio pour les dirigeants frontaliers, tertiaires et artisans de TPE et PME du pays de Gex.",
-      en: "Coaching 1-to-1 à Ornex : sessions dans votre bureau, commerce ou en visio pour les dirigeants frontaliers, tertiaires et artisans de TPE et PME du pays de Gex.",
+      fr: "Coaching 1-to-1 à Ornex : sessions dans votre bureau, commerce ou en visio pour les dirigeants frontaliers, tertiaires et artisans de PME et TPE du pays de Gex.",
+      en: "Coaching 1-to-1 à Ornex : sessions dans votre bureau, commerce ou en visio pour les dirigeants frontaliers, tertiaires et artisans de PME et TPE du pays de Gex.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Ornex : plateformes multilingues sur mesure avec IA intégrée pour services, commerces et artisans souhaitant capter la clientèle franco-genevoise.",

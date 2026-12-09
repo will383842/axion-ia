@@ -42,8 +42,8 @@ export const LONS_COPY: VilleCopy = {
       en: "Implémentation IA à Lons : prévision de la demande retail, optimisation logistique entrepôt, chatbot SAV client, analyse flux piétons zones commerciales, automatisation réapprovisionnement.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lons : sessions dans vos locaux commerciaux ou en visio. Gérants de magasins, responsables logistique, dirigeants TPE/PME de la zone nord Pau souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Lons : sessions dans vos locaux commerciaux ou en visio. Gérants de magasins, responsables logistique, dirigeants TPE/PME de la zone nord Pau souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Lons : sessions dans vos locaux commerciaux ou en visio. Gérants de magasins, responsables logistique, dirigeants PME/TPE de la zone nord Pau souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Lons : sessions dans vos locaux commerciaux ou en visio. Gérants de magasins, responsables logistique, dirigeants PME/TPE de la zone nord Pau souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

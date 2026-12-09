@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PLAISIR_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Plaisir : commerces du pôle Grand Plaisir, artisans des Gâtines, sous-traitants industriels de Saint-Quentin-en-Yvelines. On structure des automatisations concrètes, pas des promesses de plateforme.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Plaisir : commerces du pôle Grand Plaisir, artisans des Gâtines, sous-traitants industriels de Saint-Quentin-en-Yvelines. On structure des automatisations concrètes, pas des promesses de plateforme.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Plaisir : commerces du pôle Grand Plaisir, artisans des Gâtines, sous-traitants industriels de Saint-Quentin-en-Yvelines. On structure des automatisations concrètes, pas des promesses de plateforme.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Plaisir : commerces du pôle Grand Plaisir, artisans des Gâtines, sous-traitants industriels de Saint-Quentin-en-Yvelines. On structure des automatisations concrètes, pas des promesses de plateforme.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Plaisir, dans les Yvelines, auprès des TPE et PME du tissu local : enseignes du centre commercial Grand Plaisir, artisans et négoces des zones des Gâtines et de la Clef-Saint-Pierre, sous-traitants gravitant autour du bassin de Saint-Quentin-en-Yvelines. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives répétitives (devis, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés, sans devis opaque ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Plaisir, dans les Yvelines, auprès des PME et TPE du tissu local : enseignes du centre commercial Grand Plaisir, artisans et négoces des zones des Gâtines et de la Clef-Saint-Pierre, sous-traitants gravitant autour du bassin de Saint-Quentin-en-Yvelines. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives répétitives (devis, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés, sans devis opaque ; les PME en priorité après les TPE, les ETI en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Plaisir, dans les Yvelines, auprès des TPE et PME du tissu local : enseignes du centre commercial Grand Plaisir, artisans et négoces des zones des Gâtines et de la Clef-Saint-Pierre, sous-traitants gravitant autour du bassin de Saint-Quentin-en-Yvelines. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives répétitives (devis, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés, sans devis opaque ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Plaisir, dans les Yvelines, auprès des PME et TPE du tissu local : enseignes du centre commercial Grand Plaisir, artisans et négoces des zones des Gâtines et de la Clef-Saint-Pierre, sous-traitants gravitant autour du bassin de Saint-Quentin-en-Yvelines. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives répétitives (devis, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés, sans devis opaque ; les PME en priorité après les TPE, les ETI en complément.",
   seoHook: "commerce & sous-traitance industrielle",
   ecosystemFr:
     "Plaisir structure son économie autour du pôle commercial Grand Plaisir, l'un des plus vastes des Yvelines, et de ses zones d'activités des Gâtines et de la Clef-Saint-Pierre. La commune profite de la proximité immédiate de la technopole de Saint-Quentin-en-Yvelines : un tissu dense de TPE de commerce, d'artisans du bâtiment, de garages et de PME de sous-traitance mécanique et électronique. Ce maillage de petites structures, souvent sans service informatique dédié, constitue la cible naturelle d'Axion-IA pour des gains de productivité rapides et mesurables.",
@@ -42,8 +42,8 @@ export const PLAISIR_COPY: VilleCopy = {
       en: "L'implémentation déploie à Plaisir des assistants IA et workflows sur mesure pour les commerces et sous-traitants industriels, avec formation des équipes et conformité RGPD intégrée dès la conception.",
     },
     unAUn: {
-      fr: "L'accompagnement un-à-un à Plaisir forme le dirigeant de TPE ou PME à piloter l'IA dans sa structure : prompts métier, choix d'outils, cadrage des cas d'usage, gouvernance des données.",
-      en: "L'accompagnement un-à-un à Plaisir forme le dirigeant de TPE ou PME à piloter l'IA dans sa structure : prompts métier, choix d'outils, cadrage des cas d'usage, gouvernance des données.",
+      fr: "L'accompagnement un-à-un à Plaisir forme le dirigeant de PME ou TPE à piloter l'IA dans sa structure : prompts métier, choix d'outils, cadrage des cas d'usage, gouvernance des données.",
+      en: "L'accompagnement un-à-un à Plaisir forme le dirigeant de PME ou TPE à piloter l'IA dans sa structure : prompts métier, choix d'outils, cadrage des cas d'usage, gouvernance des données.",
     },
     sitesWeb: {
       fr: "Nos sites web augmentés dotent les commerces et PME de Plaisir d'une plateforme rapide intégrant chatbot, prise de rendez-vous et génération de contenu IA, optimisée pour la recherche locale.",
@@ -136,7 +136,7 @@ export const PLAISIR_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant le développement. UX/UI desktop et mobile, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Sylius) ou code sur mesure, briques IA intégrées — adaptés au commerce du Grand Plaisir, à la logistique des Gâtines comme à la sous-traitance high-tech de SQY. Hébergement dans l'Union européenne par défaut, conformité RGPD intégrée dès la conception. Aucun verrou éditeur : code, contenus et accès restent à votre nom, repris en interne ou confiés à tout prestataire des Yvelines après la mission.",
+          "Devis selon la complexité, périmètre et livrables définis avant le développement. UX/UI desktop et mobile, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Sylius) ou code sur mesure, briques IA intégrées — adaptés au commerce du Grand Plaisir, à la logistique des Gâtines comme à la sous-traitance high-tech de SQY. Hébergement dans l'Union européenne par défaut, conformité RGPD intégrée dès la conception. Aucun verrou éditeur : code.",
       },
       en: {
         hero: "In Plaisir, the local economy plays out on three fronts: the Grand Plaisir retail hub (Auchan, Decathlon, IKEA), one of the largest in the Yvelines; the Gâtines industrial estate (46.7 ha) where Zodiac aerospace, the Lenôtre culinary school and the freight operator Hesnault — established back in 1961 — sit side by side; and the adjacency to the SQY High-tech cluster, 300 hectares and around 17,000 skilled jobs in aerospace, defense and security (Airbus, Thales, Safran). Axion-IA designs AI-augmented websites and SaaS platforms for this fabric: storefronts and e-commerce for Grand Plaisir retailers, tracking portals for Gâtines logistics, business applications for SQY high-tech subcontractors. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
@@ -222,7 +222,7 @@ export const PLAISIR_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24 to 48 hours depending on complexity, with scope and deliverables defined before development. Desktop and mobile UX/UI, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop, Sylius) or custom code, integrated AI bricks — suited to Grand Plaisir retail, Gâtines logistics and SQY high-tech subcontracting alike. Hosting in the European Union by default, GDPR compliance built in from the design stage. No vendor lock-in: code, content and access stay in your name, taken back in-house or handed to any Yvelines provider after the mission.",
+          "Quote based on complexity, with scope and deliverables defined before development. Desktop and mobile UX/UI, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop, Sylius) or custom code, integrated AI bricks — suited to Grand Plaisir retail, Gâtines logistics and SQY high-tech subcontracting alike. Hosting in the European Union by default, GDPR compliance built in from the design stage. No vendor lock-in: code, content and access stay in your name, taken back in-house or handed to any Yvelines provider after the mission.",
       },
     },
   },
@@ -246,7 +246,7 @@ export const PLAISIR_COPY: VilleCopy = {
     },
     {
       q: "Faut-il déjà maîtriser l'IA pour travailler avec vous à Plaisir ?",
-      a: "Non. La plupart des TPE et PME de Plaisir partent de zéro. Notre rôle d'experts IA seniors est précisément de cadrer, vulgariser et déployer, puis de former vos équipes pour qu'elles deviennent autonomes.",
+      a: "Non. La plupart des PME et TPE de Plaisir partent de zéro. Notre rôle d'experts IA seniors est précisément de cadrer, vulgariser et déployer, puis de former vos équipes pour qu'elles deviennent autonomes.",
     },
   ],
 };

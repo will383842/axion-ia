@@ -42,8 +42,8 @@ export const FEYTIAT_COPY: VilleCopy = {
       en: "Implémentation IA à Feytiat : automatisation process R&D, CRM augmenté, agents conversationnels, gestion documentaire, prédiction maintenance. Tous secteurs agglo Limoges sud et Ester Technopole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Feytiat : sessions dans votre bureau, commerce, atelier ou en visio. Dirigeants TPE/PME, entrepreneurs tech, professions libérales, gérants feytiatois souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Feytiat : sessions dans votre bureau, commerce, atelier ou en visio. Dirigeants TPE/PME, entrepreneurs tech, professions libérales, gérants feytiatois souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Feytiat : sessions dans votre bureau, commerce, atelier ou en visio. Dirigeants PME/TPE, entrepreneurs tech, professions libérales, gérants feytiatois souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Feytiat : sessions dans votre bureau, commerce, atelier ou en visio. Dirigeants PME/TPE, entrepreneurs tech, professions libérales, gérants feytiatois souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

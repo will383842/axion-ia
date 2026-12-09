@@ -42,8 +42,8 @@ export const BELLEVIGNE_EN_LAYON_COPY: VilleCopy = {
       en: "Implémentation IA à Bellevigne-en-Layon : traçabilité parcellaire viticole, prédiction vendanges, agents conversationnels œnotourisme, automatisation gestion cave et stocks.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bellevigne-en-Layon : sessions dans votre exploitation viticole, cave, commerce ou en visio. Dirigeants TPE/PME viticoles, hébergeurs, artisans, gérants.",
-      en: "Coaching 1-to-1 à Bellevigne-en-Layon : sessions dans votre exploitation viticole, cave, commerce ou en visio. Dirigeants TPE/PME viticoles, hébergeurs, artisans, gérants.",
+      fr: "Coaching 1-to-1 à Bellevigne-en-Layon : sessions dans votre exploitation viticole, cave, commerce ou en visio. Dirigeants PME/TPE viticoles, hébergeurs, artisans, gérants.",
+      en: "Coaching 1-to-1 à Bellevigne-en-Layon : sessions dans votre exploitation viticole, cave, commerce ou en visio. Dirigeants PME/TPE viticoles, hébergeurs, artisans, gérants.",
     },
   },
   faqGeolocalisee: [

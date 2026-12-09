@@ -34,8 +34,8 @@ export const GRANS_COPY: VilleCopy = {
       en: "Audit IA à Grans : diagnostic adapté aux TPE artisans, PME services, agriculteurs (foin de Crau, oléiculteurs) et commerces de l'agglo salonaise. ROI chiffré, audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Grans : ateliers pour équipes TPE/PME, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux ou à Salon.",
-      en: "Interventions IA sur site à Grans : ateliers pour équipes TPE/PME, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux ou à Salon.",
+      fr: "Interventions IA sur site à Grans : ateliers pour équipes PME/TPE, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux ou à Salon.",
+      en: "Interventions IA sur site à Grans : ateliers pour équipes PME/TPE, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux ou à Salon.",
     },
     implementation: {
       fr: "Implémentation IA à Grans : automatisation devis BTP, optimisation gestion agricole (foin de Crau, oliveraies, élevage), agents conversationnels SAV, content marketing local, gestion administrative TPE. RGPD strict.",

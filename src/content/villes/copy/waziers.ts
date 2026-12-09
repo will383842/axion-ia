@@ -42,8 +42,8 @@ export const WAZIERS_COPY: VilleCopy = {
       en: "Implementation IA a Waziers : optimisation flux logistiques, automatisation processus industriels, agents conversationnels client, CRM augmentes pour PME du Douaisis.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 a Waziers : sessions dans votre atelier, entrepot, bureau ou commerce. Dirigeants industriels, logisticiens, artisans, gerants TPE/PME du Douaisis.",
-      en: "Coaching 1-to-1 a Waziers : sessions dans votre atelier, entrepot, bureau ou commerce. Dirigeants industriels, logisticiens, artisans, gerants TPE/PME du Douaisis.",
+      fr: "Coaching 1-to-1 a Waziers : sessions dans votre atelier, entrepot, bureau ou commerce. Dirigeants industriels, logisticiens, artisans, gerants PME/TPE du Douaisis.",
+      en: "Coaching 1-to-1 a Waziers : sessions dans votre atelier, entrepot, bureau ou commerce. Dirigeants industriels, logisticiens, artisans, gerants PME/TPE du Douaisis.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const WAZIERS_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Waziers ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "Vos interventions respectent-elles le RGPD a Waziers ?",

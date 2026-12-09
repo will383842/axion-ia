@@ -42,8 +42,8 @@ export const DIVATTE_SUR_LOIRE_COPY: VilleCopy = {
       en: "Implémentation IA à Divatte-sur-Loire : automatisation gestion parcellaire, traçabilité récoltes, agents conversationnels vente directe, extraction données commerciales. Vignoble nantais est.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Divatte-sur-Loire : sessions dans votre domaine, exploitation, commerce ou en visio. Dirigeants TPE/PME du vignoble nantais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Divatte-sur-Loire : sessions dans votre domaine, exploitation, commerce ou en visio. Dirigeants TPE/PME du vignoble nantais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Divatte-sur-Loire : sessions dans votre domaine, exploitation, commerce ou en visio. Dirigeants PME/TPE du vignoble nantais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Divatte-sur-Loire : sessions dans votre domaine, exploitation, commerce ou en visio. Dirigeants PME/TPE du vignoble nantais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const DIVATTE_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Divatte-sur-Loire  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du vignoble nantais.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE du vignoble nantais.",
     },
     {
       q: "Comment se déroule une intervention à Divatte-sur-Loire ?",

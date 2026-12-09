@@ -42,8 +42,8 @@ export const COGNAC_COPY: VilleCopy = {
       en: "Implémentation IA à Cognac : traçabilité parcelles viticoles et lots distillation, prédiction qualité eaux-de-vie, automatisation gestion stocks export, agents conversationnels accueil œnotouristique multilingue.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Cognac : sessions dans votre chai, distillerie, bureau ou en visio. Viticulteurs, distillateurs, dirigeants TPE/PME du négoce et de l'œnotourisme cognaçais souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Cognac : sessions dans votre chai, distillerie, bureau ou en visio. Viticulteurs, distillateurs, dirigeants TPE/PME du négoce et de l'œnotourisme cognaçais souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Cognac : sessions dans votre chai, distillerie, bureau ou en visio. Viticulteurs, distillateurs, dirigeants PME/TPE du négoce et de l'œnotourisme cognaçais souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Cognac : sessions dans votre chai, distillerie, bureau ou en visio. Viticulteurs, distillateurs, dirigeants PME/TPE du négoce et de l'œnotourisme cognaçais souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

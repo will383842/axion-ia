@@ -38,8 +38,8 @@ export const DOUVRES_LA_DELIVRANDE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Douvres-la-Délivrande : formats adaptés au site touristique, bureau tertiaire, commerce ou cabinet. Vos équipes acquièrent l'autonomie sur les outils IA déployés.",
     },
     implementation: {
-      fr: "Implémentation IA à Douvres-la-Délivrande : agents conversationnels tourisme patrimonial, automatisation processus tertiaires, classification documents, gestion saisonnalité. Adapté TPE/PME Côte de Nacre.",
-      en: "Implémentation IA à Douvres-la-Délivrande : agents conversationnels tourisme patrimonial, automatisation processus tertiaires, classification documents, gestion saisonnalité. Adapté TPE/PME Côte de Nacre.",
+      fr: "Implémentation IA à Douvres-la-Délivrande : agents conversationnels tourisme patrimonial, automatisation processus tertiaires, classification documents, gestion saisonnalité. Adapté PME/TPE Côte de Nacre.",
+      en: "Implémentation IA à Douvres-la-Délivrande : agents conversationnels tourisme patrimonial, automatisation processus tertiaires, classification documents, gestion saisonnalité. Adapté PME/TPE Côte de Nacre.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Douvres-la-Délivrande : sessions dans votre site touristique, bureau, commerce ou en visio. Acteurs tourisme, dirigeants PME, professions libérales, gérants TPE Côte de Nacre.",

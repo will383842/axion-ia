@@ -38,12 +38,12 @@ export const SARRIANS_COPY: VilleCopy = {
       en: "Interventions IA sur site à Sarrians : formats adaptés aux domaines viticoles muscat, maraîchers, PME agroalimentaires, coopératives et artisans. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Sarrians : traçabilité parcellaire AOC, gestion vendanges muscat, automatisation devis maraîchers, outils prédictifs coopératives, gestion commerciale B2B et oenotourisme. Adapté TPE/PME Comtat.",
-      en: "Implémentation IA à Sarrians : traçabilité parcellaire AOC, gestion vendanges muscat, automatisation devis maraîchers, outils prédictifs coopératives, gestion commerciale B2B et oenotourisme. Adapté TPE/PME Comtat.",
+      fr: "Implémentation IA à Sarrians : traçabilité parcellaire AOC, gestion vendanges muscat, automatisation devis maraîchers, outils prédictifs coopératives, gestion commerciale B2B et oenotourisme. Adapté PME/TPE Comtat.",
+      en: "Implémentation IA à Sarrians : traçabilité parcellaire AOC, gestion vendanges muscat, automatisation devis maraîchers, outils prédictifs coopératives, gestion commerciale B2B et oenotourisme. Adapté PME/TPE Comtat.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sarrians : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture, agriculture, agroalimentaire, artisanat et commerce du Comtat Venaissin.",
-      en: "Coaching 1-to-1 à Sarrians : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture, agriculture, agroalimentaire, artisanat et commerce du Comtat Venaissin.",
+      fr: "Coaching 1-to-1 à Sarrians : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture, agriculture, agroalimentaire, artisanat et commerce du Comtat Venaissin.",
+      en: "Coaching 1-to-1 à Sarrians : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture, agriculture, agroalimentaire, artisanat et commerce du Comtat Venaissin.",
     },
   },
   faqGeolocalisee: [

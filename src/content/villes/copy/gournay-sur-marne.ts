@@ -42,8 +42,8 @@ export const GOURNAY_SUR_MARNE_COPY: VilleCopy = {
       en: "Implémentation IA à Gournay-sur-Marne : automatisation gestion commerciale, agents conversationnels, outils IA immobilier et patrimoine, classification documents comptables. Tous secteurs Grand Paris est.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Gournay-sur-Marne : sessions dans vos locaux ou en visio. Commerçants, gérants TPE/PME, professions libérales et dirigeants du Grand Paris est souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Gournay-sur-Marne : sessions dans vos locaux ou en visio. Commerçants, gérants TPE/PME, professions libérales et dirigeants du Grand Paris est souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Gournay-sur-Marne : sessions dans vos locaux ou en visio. Commerçants, gérants PME/TPE, professions libérales et dirigeants du Grand Paris est souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Gournay-sur-Marne : sessions dans vos locaux ou en visio. Commerçants, gérants PME/TPE, professions libérales et dirigeants du Grand Paris est souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

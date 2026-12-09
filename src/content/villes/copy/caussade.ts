@@ -38,8 +38,8 @@ export const CAUSSADE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Caussade : formats adaptés à l'exploitation agricole, PME agroalimentaire, commerce de bourg ou cabinet libéral. Vos équipes repartent autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Caussade : traçabilité récoltes, gestion qualité, CRM clients, automatisation facturation, agents conversationnels pour les TPE/PME du Quercy blanc tarn-et-garonnais.",
-      en: "Implémentation IA à Caussade : traçabilité récoltes, gestion qualité, CRM clients, automatisation facturation, agents conversationnels pour les TPE/PME du Quercy blanc tarn-et-garonnais.",
+      fr: "Implémentation IA à Caussade : traçabilité récoltes, gestion qualité, CRM clients, automatisation facturation, agents conversationnels pour les PME/TPE du Quercy blanc tarn-et-garonnais.",
+      en: "Implémentation IA à Caussade : traçabilité récoltes, gestion qualité, CRM clients, automatisation facturation, agents conversationnels pour les PME/TPE du Quercy blanc tarn-et-garonnais.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Caussade : sessions dans vos locaux ou en visio. Dirigeants TPE artisans, gérants PME agroalimentaires, exploitants agricoles et professions libérales du Quercy blanc.",
@@ -65,7 +65,7 @@ export const CAUSSADE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Caussade ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Caussade. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Caussade. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

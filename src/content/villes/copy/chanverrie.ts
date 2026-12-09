@@ -42,8 +42,8 @@ export const CHANVERRIE_COPY: VilleCopy = {
       en: "Implémentation IA à Chanverrie : vision industrielle qualité agroalimentaire, maintenance prédictive mécanique, optimisation logistique, agents conversationnels commerces et outils IA artisanat BTP.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chanverrie : sessions dans vos locaux dans le bocage ou en visio. Dirigeants TPE/PME agroalimentaires, industries mécaniques, artisans, commerçants et prestataires.",
-      en: "Coaching 1-to-1 à Chanverrie : sessions dans vos locaux dans le bocage ou en visio. Dirigeants TPE/PME agroalimentaires, industries mécaniques, artisans, commerçants et prestataires.",
+      fr: "Coaching 1-to-1 à Chanverrie : sessions dans vos locaux dans le bocage ou en visio. Dirigeants PME/TPE agroalimentaires, industries mécaniques, artisans, commerçants et prestataires.",
+      en: "Coaching 1-to-1 à Chanverrie : sessions dans vos locaux dans le bocage ou en visio. Dirigeants PME/TPE agroalimentaires, industries mécaniques, artisans, commerçants et prestataires.",
     },
   },
   faqGeolocalisee: [

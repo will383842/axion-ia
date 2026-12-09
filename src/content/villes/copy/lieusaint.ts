@@ -42,8 +42,8 @@ export const LIEUSAINT_COPY: VilleCopy = {
       en: "Implémentation IA à Lieusaint : optimisation supply chain distribution, prédiction stocks, automatisation gestion commerciale, agents conversationnels clients. Adapté au pôle Carré Sénart et zones logistiques.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lieusaint : sessions dans vos locaux commerciaux ou en visio. Dirigeants TPE/PME distribution, gérants commerces, professions libérales, entrepreneurs du sud Seine-et-Marne.",
-      en: "Coaching 1-to-1 à Lieusaint : sessions dans vos locaux commerciaux ou en visio. Dirigeants TPE/PME distribution, gérants commerces, professions libérales, entrepreneurs du sud Seine-et-Marne.",
+      fr: "Coaching 1-to-1 à Lieusaint : sessions dans vos locaux commerciaux ou en visio. Dirigeants PME/TPE distribution, gérants commerces, professions libérales, entrepreneurs du sud Seine-et-Marne.",
+      en: "Coaching 1-to-1 à Lieusaint : sessions dans vos locaux commerciaux ou en visio. Dirigeants PME/TPE distribution, gérants commerces, professions libérales, entrepreneurs du sud Seine-et-Marne.",
     },
   },
   faqGeolocalisee: [

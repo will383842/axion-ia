@@ -30,8 +30,8 @@ export const LYS_HAUT_LAYON_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Lys-Haut-Layon : diagnostic adapté aux domaines viticoles, hébergeurs touristiques et TPE/PME des coteaux du Layon. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
-      en: "Audit IA à Lys-Haut-Layon : diagnostic adapté aux domaines viticoles, hébergeurs touristiques et TPE/PME des coteaux du Layon. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      fr: "Audit IA à Lys-Haut-Layon : diagnostic adapté aux domaines viticoles, hébergeurs touristiques et PME/TPE des coteaux du Layon. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Lys-Haut-Layon : diagnostic adapté aux domaines viticoles, hébergeurs touristiques et PME/TPE des coteaux du Layon. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Lys-Haut-Layon : formations pour équipes viticoles, touristiques et commerciales. Ateliers métier adaptés au vignoble du Layon.",
@@ -49,7 +49,7 @@ export const LYS_HAUT_LAYON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Lys-Haut-Layon et sur les coteaux du Layon ?",
-      a: "Oui, Axion-IA intervient à Lys-Haut-Layon et sur tout le vignoble des coteaux du Layon (Chalonnes-sur-Loire, Doué-en-Anjou, Brissac Loire Aubance). Démarrage sous 5 jours.",
+      a: "Oui, Axion-IA intervient à Lys-Haut-Layon et sur tout le vignoble des coteaux du Layon (Chalonnes-sur-Loire, Doué-en-Anjou, Brissac Loire Aubance). Démarrage dans un délai précisé au devis.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Lys-Haut-Layon  ?",

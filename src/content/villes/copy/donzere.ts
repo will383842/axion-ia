@@ -42,8 +42,8 @@ export const DONZERE_COPY: VilleCopy = {
       en: "Implémentation IA à Donzère : prédiction maintenance industrielle, classification photos vignobles/cultures, traçabilité AOC, agents conversationnels. Sud-Drôme Tricastin.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Donzère : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, viticulteurs, agriculteurs, artisans, gérants TPE/PME donzéroises.",
-      en: "Coaching 1-to-1 à Donzère : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, viticulteurs, agriculteurs, artisans, gérants TPE/PME donzéroises.",
+      fr: "Coaching 1-to-1 à Donzère : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, viticulteurs, agriculteurs, artisans, gérants PME/TPE donzéroises.",
+      en: "Coaching 1-to-1 à Donzère : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, viticulteurs, agriculteurs, artisans, gérants PME/TPE donzéroises.",
     },
   },
   faqGeolocalisee: [

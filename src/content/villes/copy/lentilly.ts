@@ -42,8 +42,8 @@ export const LENTILLY_COPY: VilleCopy = {
       en: "Implémentation IA à Lentilly : agents conversationnels B2B/patient, automatisation workflow, classification dossiers, CRM augmentés. NO lyonnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lentilly : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants TPE/PME lentillois.",
-      en: "Coaching 1-to-1 à Lentilly : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants TPE/PME lentillois.",
+      fr: "Coaching 1-to-1 à Lentilly : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants PME/TPE lentillois.",
+      en: "Coaching 1-to-1 à Lentilly : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants PME/TPE lentillois.",
     },
   },
   faqGeolocalisee: [

@@ -6,18 +6,18 @@ import type { VilleCopy } from "./types";
 
 export const VILLEPINTE_COPY: VilleCopy = {
   pitchFr:
-    "Villepinte, 41 470 habitants (2023), commune de Seine-Saint-Denis située à 18 km au nord-est de Paris, fait partie de la Métropole du Grand Paris et de l'EPT Paris Terres d'Envol. La ville héberge le Parc des Expositions Paris-Nord Villepinte (246 000 m² ouvert en 1982) et le Parc d'activités Paris-Nord 2, hub logistique majeur d'Île-de-France à proximité immédiate de l'aéroport Paris-Charles de Gaulle. Axion-IA, cabinet IA en code custom, accompagne les TPE et PME locales — logistique, commerce de gros, événementiel, services aux entreprises — avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
+    "Villepinte, 41 470 habitants (2023), commune de Seine-Saint-Denis située à 18 km au nord-est de Paris, fait partie de la Métropole du Grand Paris et de l'EPT Paris Terres d'Envol. La ville héberge le Parc des Expositions Paris-Nord Villepinte (246 000 m² ouvert en 1982) et le Parc d'activités Paris-Nord 2, hub logistique majeur d'Île-de-France à proximité immédiate de l'aéroport Paris-Charles de Gaulle. Axion-IA, cabinet IA en code custom, accompagne les PME et TPE locales — logistique, commerce de gros, événementiel, services aux entreprises — avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
   pitchEn:
-    "Villepinte, 41 470 habitants (2023), commune de Seine-Saint-Denis située à 18 km au nord-est de Paris, fait partie de la Métropole du Grand Paris et de l'EPT Paris Terres d'Envol. La ville héberge le Parc des Expositions Paris-Nord Villepinte (246 000 m² ouvert en 1982) et le Parc d'activités Paris-Nord 2, hub logistique majeur d'Île-de-France à proximité immédiate de l'aéroport Paris-Charles de Gaulle. Axion-IA, cabinet IA en code custom, accompagne les TPE et PME locales — logistique, commerce de gros, événementiel, services aux entreprises — avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
+    "Villepinte, 41 470 habitants (2023), commune de Seine-Saint-Denis située à 18 km au nord-est de Paris, fait partie de la Métropole du Grand Paris et de l'EPT Paris Terres d'Envol. La ville héberge le Parc des Expositions Paris-Nord Villepinte (246 000 m² ouvert en 1982) et le Parc d'activités Paris-Nord 2, hub logistique majeur d'Île-de-France à proximité immédiate de l'aéroport Paris-Charles de Gaulle. Axion-IA, cabinet IA en code custom, accompagne les PME et TPE locales — logistique, commerce de gros, événementiel, services aux entreprises — avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
   directAnswerFr:
     "Axion-IA intervient à Villepinte (Seine-Saint-Denis, 93420) auprès des TPE, PME puis ETI implantées dans le Parc d'activités Paris-Nord 2, autour du Parc des Expositions Paris-Nord Villepinte et le long de la RER B. Notre cabinet français développe en code custom (TypeScript, Python) des automatisations IA pour transporteurs, prestataires événementiels, commerçants de gros, sous-traitants aéroportuaires et services aux entreprises. Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}.",
   directAnswerEn:
     "Axion-IA intervient à Villepinte (Seine-Saint-Denis, 93420) auprès des TPE, PME puis ETI implantées dans le Parc d'activités Paris-Nord 2, autour du Parc des Expositions Paris-Nord Villepinte et le long de la RER B. Notre cabinet français développe en code custom (TypeScript, Python) des automatisations IA pour transporteurs, prestataires événementiels, commerçants de gros, sous-traitants aéroportuaires et services aux entreprises. Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}.",
   seoHook: "logistique Paris-Nord 2 & événementiel Parc Expositions",
   ecosystemFr:
-    "Villepinte est l'un des principaux pôles économiques du nord-est francilien. Le Parc des Expositions Paris-Nord Villepinte (246 000 m², 1982) et le Parc d'activités Paris-Nord 2 concentrent logistique aéroportuaire, commerce de gros, prestataires événementiels et services aux entreprises. La proximité de Paris-Charles de Gaulle structure le tissu de TPE/PME — sous-traitants aéroportuaires, transitaires, transporteurs routiers, hôteliers d'affaires. Le territoire de 10,37 km² mêle zones d'activités, forêts/parcs et zones résidentielles. EPT Paris Terres d'Envol fédère huit communes.",
+    "Villepinte est l'un des principaux pôles économiques du nord-est francilien. Le Parc des Expositions Paris-Nord Villepinte (246 000 m², 1982) et le Parc d'activités Paris-Nord 2 concentrent logistique aéroportuaire, commerce de gros, prestataires événementiels et services aux entreprises. La proximité de Paris-Charles de Gaulle structure le tissu de PME/TPE — sous-traitants aéroportuaires, transitaires, transporteurs routiers, hôteliers d'affaires. Le territoire de 10,37 km² mêle zones d'activités, forêts/parcs et zones résidentielles. EPT Paris Terres d'Envol fédère huit communes.",
   ecosystemEn:
-    "Villepinte est l'un des principaux pôles économiques du nord-est francilien. Le Parc des Expositions Paris-Nord Villepinte (246 000 m², 1982) et le Parc d'activités Paris-Nord 2 concentrent logistique aéroportuaire, commerce de gros, prestataires événementiels et services aux entreprises. La proximité de Paris-Charles de Gaulle structure le tissu de TPE/PME — sous-traitants aéroportuaires, transitaires, transporteurs routiers, hôteliers d'affaires. Le territoire de 10,37 km² mêle zones d'activités, forêts/parcs et zones résidentielles. EPT Paris Terres d'Envol fédère huit communes.",
+    "Villepinte est l'un des principaux pôles économiques du nord-est francilien. Le Parc des Expositions Paris-Nord Villepinte (246 000 m², 1982) et le Parc d'activités Paris-Nord 2 concentrent logistique aéroportuaire, commerce de gros, prestataires événementiels et services aux entreprises. La proximité de Paris-Charles de Gaulle structure le tissu de PME/TPE — sous-traitants aéroportuaires, transitaires, transporteurs routiers, hôteliers d'affaires. Le territoire de 10,37 km² mêle zones d'activités, forêts/parcs et zones résidentielles. EPT Paris Terres d'Envol fédère huit communes.",
   distancesFr:
     "Villepinte est à 18 km au nord-est de Paris, et à environ 7 km de l'aéroport Paris-Charles de Gaulle. Trois gares RER B desservent la commune : Villepinte, Parc des Expositions et Vert-Galant (Paris Châtelet-Les Halles en ~30 min). Autoroute A170 (ex-A104, Francilienne) et A1 à proximité. Gare TGV Paris Nord à environ 18 km, gare TGV Aéroport CDG 2-TGV à environ 8 km.",
   distancesEn:
@@ -32,20 +32,20 @@ export const VILLEPINTE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA à Villepinte (4 h, {{price:audit-flash|flat}}) pour TPE/PME du Parc d'activités Paris-Nord 2 et de la logistique aéroportuaire — diagnostic ROI et conformité RGPD.",
-      en: "Audit sur place IA à Villepinte (4 h, {{price:audit-flash|flat}}) pour TPE/PME du Parc d'activités Paris-Nord 2 et de la logistique aéroportuaire — diagnostic ROI et conformité RGPD.",
+      fr: "Audit sur place IA à Villepinte (4 h, {{price:audit-flash|flat}}) pour PME/TPE du Parc d'activités Paris-Nord 2 et de la logistique aéroportuaire — diagnostic ROI et conformité RGPD.",
+      en: "Audit sur place IA à Villepinte (4 h, {{price:audit-flash|flat}}) pour PME/TPE du Parc d'activités Paris-Nord 2 et de la logistique aéroportuaire — diagnostic ROI et conformité RGPD.",
     },
     interventions: {
-      fr: "Intervention sur site à Villepinte dès {{price:intervention-4h|flat}} pour TPE et PME — automatisation traçabilité colis, planification événementielle, devis prestataires, reporting transitaires.",
-      en: "Intervention sur site à Villepinte dès {{price:intervention-4h|flat}} pour TPE et PME — automatisation traçabilité colis, planification événementielle, devis prestataires, reporting transitaires.",
+      fr: "Intervention sur site à Villepinte dès {{price:intervention-4h|flat}} pour PME et TPE — automatisation traçabilité colis, planification événementielle, devis prestataires, reporting transitaires.",
+      en: "Intervention sur site à Villepinte dès {{price:intervention-4h|flat}} pour PME et TPE — automatisation traçabilité colis, planification événementielle, devis prestataires, reporting transitaires.",
     },
     implementation: {
       fr: "Implémentation IA à Villepinte dès {{price:impl-poc|entry}} en code custom (TypeScript/Python) pour transporteurs, prestataires événementiels et sous-traitants aéroportuaires.",
       en: "Implémentation IA à Villepinte dès {{price:impl-poc|entry}} en code custom (TypeScript/Python) pour transporteurs, prestataires événementiels et sous-traitants aéroportuaires.",
     },
     unAUn: {
-      fr: "Coaching un-à-un dirigeants TPE/PME de Villepinte dès {{price:intervention-dirigeants|flat}} — stratégie IA pour acteurs de la logistique, du commerce de gros et de l'événementiel.",
-      en: "Coaching un-à-un dirigeants TPE/PME de Villepinte dès {{price:intervention-dirigeants|flat}} — stratégie IA pour acteurs de la logistique, du commerce de gros et de l'événementiel.",
+      fr: "Coaching un-à-un dirigeants PME/TPE de Villepinte dès {{price:intervention-dirigeants|flat}} — stratégie IA pour acteurs de la logistique, du commerce de gros et de l'événementiel.",
+      en: "Coaching un-à-un dirigeants PME/TPE de Villepinte dès {{price:intervention-dirigeants|flat}} — stratégie IA pour acteurs de la logistique, du commerce de gros et de l'événementiel.",
     },
   },
   services: {
@@ -134,7 +134,7 @@ export const VILLEPINTE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom (TypeScript/Python) dont vous restez propriétaire, hébergement en Union européenne et conformité RGPD/AI Act par défaut, sans no-code ni verrou éditeur. Nous couvrons UX/UI, mobile et e-commerce multi-CMS, avec des fonctionnalités IA ancrées sur vos données réelles. Devis détaillé à partir de 24-48 h selon la complexité ; après mise en ligne, vos équipes de Villepinte gardent les accès, le code et la documentation — portabilité totale vers tout intégrateur francilien.",
+          "Hébergement en Union européenne et conformité RGPD/AI Act par défaut, sans no-code ni verrou éditeur. Nous couvrons UX/UI, mobile et e-commerce multi-CMS, avec des fonctionnalités IA ancrées sur vos données réelles. Devis détaillé selon la complexité ; après mise en ligne, vos équipes de Villepinte gardent les accès, le code et la documentation — portabilité totale vers tout intégrateur francilien.",
       },
       en: {
         hero: "In Villepinte (Seine-Saint-Denis, 93420), Axion-IA designs AI-augmented websites and SaaS platforms for an economic fabric with no equivalent: the Paris-Nord Villepinte Exhibition Park (≈246,000 m², France's largest exhibition venue, run by Viparis), which hosts Maison & Objet, Première Vision, Intermat and Milipol, plus the Paris-Nord 2 business park (≈550 companies, ≈22,000 jobs). For event providers, parcel and logistics firms near Roissy-CDG and B2B wholesalers of north-east Greater Paris, we build with custom code (TypeScript, Python): showcase sites, multi-CMS e-commerce, business portals and AI features (RAG chatbot, semantic search, quote generation). UX/UI, mobile and EU/GDPR hosting included.",
@@ -220,7 +220,7 @@ export const VILLEPINTE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Custom code (TypeScript/Python) that you own, EU hosting and GDPR/AI Act compliance by default, with no no-code or vendor lock-in. We cover UX/UI, mobile and multi-CMS e-commerce, with AI features grounded in your real data. Detailed quote from 24-48 h depending on complexity; after go-live, your Villepinte teams keep access, code and documentation — full portability to any Greater Paris integrator.",
+          "Custom code (TypeScript/Python) that you own, EU hosting and GDPR/AI Act compliance by default, with no no-code or vendor lock-in. We cover UX/UI, mobile and multi-CMS e-commerce, with AI features grounded in your real data. Detailed quote depending on complexity; after go-live, your Villepinte teams keep access, code and documentation — full portability to any Greater Paris integrator.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const VILLEPINTE_COPY: VilleCopy = {
     },
     {
       q: "Sous quels délais Axion-IA intervient-il à Villepinte ?",
-      a: "Nous nous déplaçons à Villepinte sous 5 jours ouvrés, y compris pendant les salons du Parc des Expositions. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous nous déplaçons à Villepinte dans un délai précisé au devis, y compris pendant les salons du Parc des Expositions. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Axion-IA couvre-t-il les communes autour de Villepinte ?",
@@ -248,7 +248,7 @@ export const VILLEPINTE_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA propose-t-il du no-code à Villepinte ?",
-      a: "Non. Axion-IA développe en code custom (TypeScript, Python, Next.js) pour garantir propriété intellectuelle, portabilité et conformité — essentielles pour les TPE/PME logistiques, événementielles et aéroportuaires de Villepinte.",
+      a: "Non. Axion-IA développe en code custom (TypeScript, Python, Next.js) pour garantir propriété intellectuelle, portabilité et conformité — essentielles pour les PME/TPE logistiques, événementielles et aéroportuaires de Villepinte.",
     },
   ],
 };

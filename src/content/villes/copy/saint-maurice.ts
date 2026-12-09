@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MAURICE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Maurice (94), commune résidentielle du Val-de-Marne en bordure du Bois de Vincennes, accueille les hôpitaux nationaux de Saint-Maurice (dont Esquirol). Tissu TPE et PME santé, professions libérales, commerces, services à la personne, restauration. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Saint-Maurice (94), commune résidentielle du Val-de-Marne en bordure du Bois de Vincennes, accueille les hôpitaux nationaux de Saint-Maurice (dont Esquirol). Tissu PME et TPE santé, professions libérales, commerces, services à la personne, restauration. Axion-IA répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Saint-Maurice (94), commune résidentielle du Val-de-Marne en bordure du Bois de Vincennes, accueille les hôpitaux nationaux de Saint-Maurice (dont Esquirol). Tissu TPE et PME santé, professions libérales, commerces, services à la personne, restauration. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Saint-Maurice (94), commune résidentielle du Val-de-Marne en bordure du Bois de Vincennes, accueille les hôpitaux nationaux de Saint-Maurice (dont Esquirol). Tissu PME et TPE santé, professions libérales, commerces, services à la personne, restauration. Axion-IA répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Maurice (94). Nous accompagnons TPE et PME : prestataires santé autour des hôpitaux nationaux, professions libérales, commerçants, restaurateurs, services à la personne en bordure du Bois de Vincennes. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Maurice (94). Nous accompagnons PME et TPE : prestataires santé autour des hôpitaux nationaux, professions libérales, commerçants, restaurateurs, services à la personne en bordure du Bois de Vincennes. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Maurice (94). Nous accompagnons TPE et PME : prestataires santé autour des hôpitaux nationaux, professions libérales, commerçants, restaurateurs, services à la personne en bordure du Bois de Vincennes. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Maurice (94). Nous accompagnons PME et TPE : prestataires santé autour des hôpitaux nationaux, professions libérales, commerçants, restaurateurs, services à la personne en bordure du Bois de Vincennes. Audit sur place sur mesure.",
   seoHook: "santé médico-social & commerce proximité",
   ecosystemFr:
     "Saint-Maurice est une commune résidentielle en bordure du Bois de Vincennes, marquée par la présence des hôpitaux nationaux de Saint-Maurice (Esquirol). Tissu économique de proximité orienté santé, professions libérales, commerces, restauration et services à la personne. Accès direct Paris 12e par le pont de Charenton.",
@@ -53,7 +53,7 @@ export const SAINT_MAURICE_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les prestataires santé autour des hôpitaux ?",
-      a: "Oui, nous accompagnons les TPE et PME du secteur santé à Saint-Maurice : automatisation prise de rendez-vous, gestion dossiers patients IA, secrétariat augmenté, facturation, conformité RGPD données de santé.",
+      a: "Oui, nous accompagnons les PME et TPE du secteur santé à Saint-Maurice : automatisation prise de rendez-vous, gestion dossiers patients IA, secrétariat augmenté, facturation, conformité RGPD données de santé.",
     },
     {
       q: "Quel est le prix d'un audit IA à Saint-Maurice ?",

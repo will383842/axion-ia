@@ -42,8 +42,8 @@ export const LA_FERTE_BERNARD_COPY: VilleCopy = {
       en: "Implémentation IA à La Ferté-Bernard : traçabilité filière volaille, contrôle qualité charcuterie/plats préparés, automatisation processus industriels, agents conversationnels commerces.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Ferté-Bernard : sessions dans vos locaux industriels, commerce, cabinet ou en visio. Dirigeants TPE/PME agroalimentaires, industriels, artisans, commerçants.",
-      en: "Coaching 1-to-1 à La Ferté-Bernard : sessions dans vos locaux industriels, commerce, cabinet ou en visio. Dirigeants TPE/PME agroalimentaires, industriels, artisans, commerçants.",
+      fr: "Coaching 1-to-1 à La Ferté-Bernard : sessions dans vos locaux industriels, commerce, cabinet ou en visio. Dirigeants PME/TPE agroalimentaires, industriels, artisans, commerçants.",
+      en: "Coaching 1-to-1 à La Ferté-Bernard : sessions dans vos locaux industriels, commerce, cabinet ou en visio. Dirigeants PME/TPE agroalimentaires, industriels, artisans, commerçants.",
     },
   },
   faqGeolocalisee: [

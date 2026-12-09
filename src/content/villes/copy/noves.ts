@@ -42,8 +42,8 @@ export const NOVES_COPY: VilleCopy = {
       en: "Implémentation IA à Noves : gestion parcellaire et irrigation prédictive, traçabilité récoltes, CRM domaines viticoles, automatisation devis artisan, marketing digital. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Noves : sessions pour exploitants agricoles, vignerons, dirigeants TPE/PME et artisans de la Petite Crau souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Noves : sessions pour exploitants agricoles, vignerons, dirigeants TPE/PME et artisans de la Petite Crau souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Noves : sessions pour exploitants agricoles, vignerons, dirigeants PME/TPE et artisans de la Petite Crau souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Noves : sessions pour exploitants agricoles, vignerons, dirigeants PME/TPE et artisans de la Petite Crau souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const NOVES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Noves ?",
-      a: "Nos consultants interviennent sur site à Noves sous 5 jours ouvrés.",
+      a: "Nos consultants interviennent sur site à Noves dans un délai précisé au devis.",
     },
   ],
 };

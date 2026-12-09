@@ -42,8 +42,8 @@ export const THONON_LES_BAINS_COPY: VilleCopy = {
       en: "Implémentation IA à Thonon-les-Bains : agents conversationnels multilingues pour la clientèle touristique, automatisation des réservations et des devis, classification documentaire.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Thonon-les-Bains : sessions sur site ou en visio pour dirigeants de TPE/PME, hôteliers, restaurateurs, artisans et gérants souhaitant piloter l'IA.",
-      en: "Coaching 1-to-1 à Thonon-les-Bains : sessions sur site ou en visio pour dirigeants de TPE/PME, hôteliers, restaurateurs, artisans et gérants souhaitant piloter l'IA.",
+      fr: "Coaching 1-to-1 à Thonon-les-Bains : sessions sur site ou en visio pour dirigeants de PME/TPE, hôteliers, restaurateurs, artisans et gérants souhaitant piloter l'IA.",
+      en: "Coaching 1-to-1 à Thonon-les-Bains : sessions sur site ou en visio pour dirigeants de PME/TPE, hôteliers, restaurateurs, artisans et gérants souhaitant piloter l'IA.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Thonon-les-Bains : plateformes multilingues pour hôtels, acteurs du tourisme et commerces, avec réservation intelligente, recherche IA et devis automatisés.",
@@ -130,13 +130,9 @@ export const THONON_LES_BAINS_COPY: VilleCopy = {
             q: "Où sont hébergées les données de mon site ou de ma plateforme ?",
             a: "En Europe par défaut, en conformité RGPD. Pour les acteurs frontaliers et les industriels manipulant des données sensibles, nous portons une attention particulière aux flux transfrontaliers vers la Suisse et appliquons la minimisation des données dès la conception.",
           },
-          {
-            q: "Suis-je dépendant d'Axion-IA après la livraison ?",
-            a: "Non. Nous livrons du code sur mesure, sans verrou éditeur, sur des socles que vous maîtrisez (e-commerce multi-CMS, headless ou SaaS custom). Vos équipes sont formées pour administrer la plateforme, et la documentation permet à tout intégrateur du Chablais ou d'ailleurs de reprendre la main.",
-          },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité, tarifs cadrés et transparents. Code sur mesure sans verrou éditeur : votre site ou plateforme SaaS est portable et reprenable par vos équipes ou tout intégrateur. Hébergement en Europe par défaut, conformité RGPD et vigilance sur les flux transfrontaliers vers la Suisse, essentielle pour les acteurs frontaliers et industriels de Thonon. UX/UI mobile-first, e-commerce multi-CMS et IA (chatbot, search sémantique, automatisation) couverts en interne — du commerce du Port de Rives à l'industriel de la ZI de Vongy.",
+          "Devis selon la complexité, tarifs cadrés et transparents. Code sur mesure sans verrou éditeur : votre site ou plateforme SaaS est portable et reprenable par vos équipes ou tout intégrateur. Hébergement en Europe par défaut, conformité RGPD et vigilance sur les flux transfrontaliers vers la Suisse, essentielle pour les acteurs frontaliers et industriels de Thonon. UX/UI mobile-first, e-commerce multi-CMS et IA (chatbot, search sémantique, automatisation) couverts en interne — du commerce du Port de Rives à l'industriel de la ZI de Vongy.",
       },
       en: {
         hero: "Axion-IA builds AI-augmented websites and SaaS platforms for the real economy of Thonon-les-Bains: the Vongy industrial estate manufacturers (Thales in electronics, the Rencast/Eurocast light-alloy aluminium foundry, VEKA PVC windows), the water and thermal sector (Eaux de Thonon, wellness establishments), and the lakeside tourism players around the Port de Rives, open to Lake Geneva and the cross-border clientele from Geneva. From product configurators to B2B portals and multilingual booking, we deliver custom code, hosted in Europe (GDPR), with no vendor lock-in — your Chablais teams stay in control.",
@@ -222,7 +218,7 @@ export const THONON_LES_BAINS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24 to 48 hours depending on complexity, with framed and transparent pricing. Custom code with no vendor lock-in: your site or SaaS platform is portable and can be taken over by your teams or any integrator. European hosting by default, GDPR compliance and vigilance on cross-border flows toward Switzerland — essential for Thonon's cross-border and industrial players. Mobile-first UX/UI, multi-CMS e-commerce and AI (chatbot, semantic search, automation) covered in-house — from the Port de Rives shop to the Vongy industrial-estate manufacturer.",
+          "Quote based on complexity, with framed and transparent pricing. Custom code with no vendor lock-in: your site or SaaS platform is portable and can be taken over by your teams or any integrator. European hosting by default, GDPR compliance and vigilance on cross-border flows toward Switzerland — essential for Thonon's cross-border and industrial players. Mobile-first UX/UI, multi-CMS e-commerce and AI (chatbot, semantic search, automation) covered in-house — from the Port de Rives shop to the Vongy industrial-estate manufacturer.",
       },
     },
   },
@@ -230,7 +226,7 @@ export const THONON_LES_BAINS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Thonon-les-Bains et dans le Chablais ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Thonon-les-Bains, Évian, Annemasse et tout le Chablais. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Thonon-les-Bains, Évian, Annemasse et tout le Chablais. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec l'hôtellerie et les acteurs du tourisme ?",

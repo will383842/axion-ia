@@ -9,9 +9,9 @@ export const SAINT_THIBAULT_DES_VIGNES_COPY: VilleCopy = {
   pitchEn:
     "Saint-Thibault-des-Vignes (77), commune résidentielle et commerciale de l'est Seine-et-Marne proche de Lagny-sur-Marne, concentre zones d'activités commerciales, TPE artisanales, PME de négoce et de services, commerçants et professions libérales. Axion-IA répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Thibault-des-Vignes (77). Nous accompagnons TPE et PME : enseignes commerciales, TPE artisanales, PME de négoce et services, professions libérales et restaurateurs du secteur Lagny–Marne-la-Vallée.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Thibault-des-Vignes (77). Nous accompagnons PME et TPE : enseignes commerciales, TPE artisanales, PME de négoce et services, professions libérales et restaurateurs du secteur Lagny–Marne-la-Vallée.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Thibault-des-Vignes (77). Nous accompagnons TPE et PME : enseignes commerciales, TPE artisanales, PME de négoce et services, professions libérales et restaurateurs du secteur Lagny–Marne-la-Vallée.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Thibault-des-Vignes (77). Nous accompagnons PME et TPE : enseignes commerciales, TPE artisanales, PME de négoce et services, professions libérales et restaurateurs du secteur Lagny–Marne-la-Vallée.",
   seoHook: "commerce détail & artisanat services",
   ecosystemFr:
     "Saint-Thibault-des-Vignes est une commune de l'est Seine-et-Marne, limitrophe de Lagny-sur-Marne et Champs-sur-Marne. Elle se distingue par ses zones commerciales dynamiques (retail, restauration, services automobiles), un tissu de TPE artisanales, des PME de négoce et de services aux entreprises, et un cœur résidentiel avec commerces de proximité. Accès direct A104 (Francilienne) et proximité Marne-la-Vallée / Val d'Europe.",
@@ -42,8 +42,8 @@ export const SAINT_THIBAULT_DES_VIGNES_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Thibault-des-Vignes : automatisation gestion stocks retail, agents conversationnels clients, CRM augmenté PME négoce, planification logistique, classification comptable.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Thibault-des-Vignes : sessions dans vos locaux ou en visio. Gérants de commerces, dirigeants TPE/PME, responsables logistique et professions libérales du secteur Marne-la-Vallée.",
-      en: "Coaching 1-to-1 à Saint-Thibault-des-Vignes : sessions dans vos locaux ou en visio. Gérants de commerces, dirigeants TPE/PME, responsables logistique et professions libérales du secteur Marne-la-Vallée.",
+      fr: "Coaching 1-to-1 à Saint-Thibault-des-Vignes : sessions dans vos locaux ou en visio. Gérants de commerces, dirigeants PME/TPE, responsables logistique et professions libérales du secteur Marne-la-Vallée.",
+      en: "Coaching 1-to-1 à Saint-Thibault-des-Vignes : sessions dans vos locaux ou en visio. Gérants de commerces, dirigeants PME/TPE, responsables logistique et professions libérales du secteur Marne-la-Vallée.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const SAINT_THIBAULT_DES_VIGNES_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Saint-Thibault-des-Vignes  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME des zones commerciales de Saint-Thibault-des-Vignes, il identifie les cas d'usage IA à fort ROI. Tarifs publics et transparents.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE des zones commerciales de Saint-Thibault-des-Vignes, il identifie les cas d'usage IA à fort ROI. Tarifs publics et transparents.",
     },
     {
       q: "Travaillez-vous avec les PME de négoce du secteur ?",

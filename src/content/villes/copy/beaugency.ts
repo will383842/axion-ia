@@ -38,12 +38,12 @@ export const BEAUGENCY_COPY: VilleCopy = {
       en: "Interventions IA sur site à Beaugency : formats adaptés au commerce de centre-ville, domaine viticole ou PME agro-alimentaire. Vos équipes terrain et back-office repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Beaugency : agents conversationnels multilingues tourisme, automatisation réservations hébergement, gestion stocks viticoles, CRM augmentés. Adapté aux TPE/PME et acteurs patrimoine Val de Loire.",
-      en: "Implémentation IA à Beaugency : agents conversationnels multilingues tourisme, automatisation réservations hébergement, gestion stocks viticoles, CRM augmentés. Adapté aux TPE/PME et acteurs patrimoine Val de Loire.",
+      fr: "Implémentation IA à Beaugency : agents conversationnels multilingues tourisme, automatisation réservations hébergement, gestion stocks viticoles, CRM augmentés. Adapté aux PME/TPE et acteurs patrimoine Val de Loire.",
+      en: "Implémentation IA à Beaugency : agents conversationnels multilingues tourisme, automatisation réservations hébergement, gestion stocks viticoles, CRM augmentés. Adapté aux PME/TPE et acteurs patrimoine Val de Loire.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Beaugency : sessions dans votre commerce, domaine viticole, hôtel ou cabinet. Commerçants, viticulteurs, hébergeurs et gérants TPE/PME balgentiennes souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Beaugency : sessions dans votre commerce, domaine viticole, hôtel ou cabinet. Commerçants, viticulteurs, hébergeurs et gérants TPE/PME balgentiennes souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Beaugency : sessions dans votre commerce, domaine viticole, hôtel ou cabinet. Commerçants, viticulteurs, hébergeurs et gérants PME/TPE balgentiennes souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Beaugency : sessions dans votre commerce, domaine viticole, hôtel ou cabinet. Commerçants, viticulteurs, hébergeurs et gérants PME/TPE balgentiennes souhaitant maîtriser l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [

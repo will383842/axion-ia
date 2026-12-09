@@ -42,14 +42,14 @@ export const LONGUENEE_EN_ANJOU_COPY: VilleCopy = {
       en: "Implémentation IA à Longuenée-en-Anjou : automatisation gestion exploitation agricole, devis artisans BTP, CRM PME tertiaires, classification documentaire. Solutions adaptées territoire nord Angers.",
     },
     unAUn: {
-      fr: "Coaching IA 1-to-1 à Longuenée-en-Anjou : sessions pour dirigeants TPE/PME, exploitants agricoles et commerçants du nord angevin souhaitant intégrer l'IA.",
-      en: "Coaching IA 1-to-1 à Longuenée-en-Anjou : sessions pour dirigeants TPE/PME, exploitants agricoles et commerçants du nord angevin souhaitant intégrer l'IA.",
+      fr: "Coaching IA 1-to-1 à Longuenée-en-Anjou : sessions pour dirigeants PME/TPE, exploitants agricoles et commerçants du nord angevin souhaitant intégrer l'IA.",
+      en: "Coaching IA 1-to-1 à Longuenée-en-Anjou : sessions pour dirigeants PME/TPE, exploitants agricoles et commerçants du nord angevin souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Longuenée-en-Anjou ?",
-      a: "Oui, Axion-IA intervient à Longuenée-en-Anjou et dans tout le nord angevin (Avrillé, Montreuil-Juigné, Les Hauts-d'Anjou). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA intervient à Longuenée-en-Anjou et dans tout le nord angevin (Avrillé, Montreuil-Juigné, Les Hauts-d'Anjou). Nos consultants se déplacent sur site, démarrage dans un délai précisé au devis.",
     },
     {
       q: "Combien coûte un audit IA à Longuenée-en-Anjou  ?",

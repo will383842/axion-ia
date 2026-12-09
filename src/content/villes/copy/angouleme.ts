@@ -7,18 +7,18 @@ import type { VilleCopy } from "./types";
 
 export const ANGOULEME_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Angoulême, préfecture de la Charente et cœur de la communauté d'agglomération GrandAngoulême (38 communes, environ 140 000 habitants). La ville bénéficie d'un tissu économique structuré autour de la papeterie historique, de l'imprimerie, de la filière image (Cité internationale de la bande dessinée et de l'image, Festival international de la BD) et des services administratifs. Notre cabinet intervient sur site pour auditer, former et déployer des outils d'intelligence artificielle pragmatiques au service des dirigeants charentais.",
+    "Axion-IA accompagne les PME et TPE d'Angoulême, préfecture de la Charente et cœur de la communauté d'agglomération GrandAngoulême (38 communes, environ 140 000 habitants). La ville bénéficie d'un tissu économique structuré autour de la papeterie historique, de l'imprimerie, de la filière image (Cité internationale de la bande dessinée et de l'image, Festival international de la BD) et des services administratifs. Notre cabinet intervient sur site pour auditer, former et déployer des outils d'intelligence artificielle pragmatiques au service des dirigeants charentais.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Angoulême, préfecture de la Charente et cœur de la communauté d'agglomération GrandAngoulême (38 communes, environ 140 000 habitants). La ville bénéficie d'un tissu économique structuré autour de la papeterie historique, de l'imprimerie, de la filière image (Cité internationale de la bande dessinée et de l'image, Festival international de la BD) et des services administratifs. Notre cabinet intervient sur site pour auditer, former et déployer des outils d'intelligence artificielle pragmatiques au service des dirigeants charentais.",
+    "Axion-IA accompagne les PME et TPE d'Angoulême, préfecture de la Charente et cœur de la communauté d'agglomération GrandAngoulême (38 communes, environ 140 000 habitants). La ville bénéficie d'un tissu économique structuré autour de la papeterie historique, de l'imprimerie, de la filière image (Cité internationale de la bande dessinée et de l'image, Festival international de la BD) et des services administratifs. Notre cabinet intervient sur site pour auditer, former et déployer des outils d'intelligence artificielle pragmatiques au service des dirigeants charentais.",
   directAnswerFr:
-    "À Angoulême, Axion-IA propose aux TPE et PME charentaises des audits d'opportunités IA, des formations sur site et des implémentations de code custom adaptées à leurs métiers. Nous travaillons avec les imprimeurs, éditeurs, studios d'animation et acteurs de la filière image présents dans l'agglomération, ainsi qu'avec les commerces, cabinets professionnels et entreprises industrielles de la Charente. Nos prestations démarrent à {{price:intervention-4h|flat}} pour une intervention et à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures, en français et avec un seul interlocuteur référent.",
+    "À Angoulême, Axion-IA propose aux PME et TPE charentaises des audits d'opportunités IA, des formations sur site et des implémentations de code custom adaptées à leurs métiers. Nous travaillons avec les imprimeurs, éditeurs, studios d'animation et acteurs de la filière image présents dans l'agglomération, ainsi qu'avec les commerces, cabinets professionnels et entreprises industrielles de la Charente. Nos prestations démarrent à {{price:intervention-4h|flat}} pour une intervention et à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures, en français et avec un seul interlocuteur référent.",
   directAnswerEn:
-    "À Angoulême, Axion-IA propose aux TPE et PME charentaises des audits d'opportunités IA, des formations sur site et des implémentations de code custom adaptées à leurs métiers. Nous travaillons avec les imprimeurs, éditeurs, studios d'animation et acteurs de la filière image présents dans l'agglomération, ainsi qu'avec les commerces, cabinets professionnels et entreprises industrielles de la Charente. Nos prestations démarrent à {{price:intervention-4h|flat}} pour une intervention et à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures, en français et avec un seul interlocuteur référent.",
+    "À Angoulême, Axion-IA propose aux PME et TPE charentaises des audits d'opportunités IA, des formations sur site et des implémentations de code custom adaptées à leurs métiers. Nous travaillons avec les imprimeurs, éditeurs, studios d'animation et acteurs de la filière image présents dans l'agglomération, ainsi qu'avec les commerces, cabinets professionnels et entreprises industrielles de la Charente. Nos prestations démarrent à {{price:intervention-4h|flat}} pour une intervention et à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures, en français et avec un seul interlocuteur référent.",
   seoHook: "imprimerie & édition",
   ecosystemFr:
-    "L'écosystème économique d'Angoulême s'appuie sur une tradition papetière remontant au XVIe siècle, une filière imprimerie-édition active, et un pôle image internationalement reconnu autour de la Cité internationale de la bande dessinée et du Festival international de la BD. La ville accueille également un centre universitaire, des services administratifs préfectoraux et des PME industrielles réparties entre Angoulême, La Couronne, Soyaux et Gond-Pontouvre. Les TPE et PME de l'agglomération opèrent dans un environnement à taille humaine, avec un accès direct à Paris et Bordeaux par la LGV Sud Europe Atlantique.",
+    "L'écosystème économique d'Angoulême s'appuie sur une tradition papetière remontant au XVIe siècle, une filière imprimerie-édition active, et un pôle image internationalement reconnu autour de la Cité internationale de la bande dessinée et du Festival international de la BD. La ville accueille également un centre universitaire, des services administratifs préfectoraux et des PME industrielles réparties entre Angoulême, La Couronne, Soyaux et Gond-Pontouvre. Les PME et TPE de l'agglomération opèrent dans un environnement à taille humaine, avec un accès direct à Paris et Bordeaux par la LGV Sud Europe Atlantique.",
   ecosystemEn:
-    "L'écosystème économique d'Angoulême s'appuie sur une tradition papetière remontant au XVIe siècle, une filière imprimerie-édition active, et un pôle image internationalement reconnu autour de la Cité internationale de la bande dessinée et du Festival international de la BD. La ville accueille également un centre universitaire, des services administratifs préfectoraux et des PME industrielles réparties entre Angoulême, La Couronne, Soyaux et Gond-Pontouvre. Les TPE et PME de l'agglomération opèrent dans un environnement à taille humaine, avec un accès direct à Paris et Bordeaux par la LGV Sud Europe Atlantique.",
+    "L'écosystème économique d'Angoulême s'appuie sur une tradition papetière remontant au XVIe siècle, une filière imprimerie-édition active, et un pôle image internationalement reconnu autour de la Cité internationale de la bande dessinée et du Festival international de la BD. La ville accueille également un centre universitaire, des services administratifs préfectoraux et des PME industrielles réparties entre Angoulême, La Couronne, Soyaux et Gond-Pontouvre. Les PME et TPE de l'agglomération opèrent dans un environnement à taille humaine, avec un accès direct à Paris et Bordeaux par la LGV Sud Europe Atlantique.",
   distancesFr:
     "Angoulême est desservie par la LGV Sud Europe Atlantique (Paris en 1h45, Bordeaux en 35 min) depuis la gare d'Angoulême. L'aéroport d'Angoulême-Cognac se trouve à environ 10 km au nord, à Brie-Champniers, et l'aéroport de Bordeaux-Mérignac à 120 km. La ville est positionnée à l'intersection des routes N10 (Paris-Bayonne) et N141 (Limoges-Saintes).",
   distancesEn:
@@ -33,8 +33,8 @@ export const ANGOULEME_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Angoulême pour TPE et PME : cartographie des processus métier (imprimerie, édition, studios image, commerces, cabinets), identification des cas d'usage à fort ROI, livrable actionnable — à partir de {{price:audit-flash|flat}}.",
-      en: "Audit IA à Angoulême pour TPE et PME : cartographie des processus métier (imprimerie, édition, studios image, commerces, cabinets), identification des cas d'usage à fort ROI, livrable actionnable — à partir de {{price:audit-flash|flat}}.",
+      fr: "Audit IA à Angoulême pour PME et TPE : cartographie des processus métier (imprimerie, édition, studios image, commerces, cabinets), identification des cas d'usage à fort ROI, livrable actionnable — à partir de {{price:audit-flash|flat}}.",
+      en: "Audit IA à Angoulême pour PME et TPE : cartographie des processus métier (imprimerie, édition, studios image, commerces, cabinets), identification des cas d'usage à fort ROI, livrable actionnable — à partir de {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions sur site à Angoulême et dans GrandAngoulême : automatisation administrative, traitement documentaire, devis intelligent, dès {{price:intervention-4h|flat}} par demi-journée.",
@@ -135,7 +135,7 @@ export const ANGOULEME_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sites et plateformes livrés en code custom ou multi-CMS, portables et exécutables par vos équipes ou tout intégrateur de Nouvelle-Aquitaine après la mission — aucun lock-in Axion-IA. Hébergement en Union européenne et conformité RGPD par défaut. Devis à partir de 24 à 48 h selon la complexité, périmètre et architecture détaillés avant toute ligne de code. Performances Web Vitals mesurées à la mise en production. Vous conservez la propriété complète du code, des modèles IA et des contenus, qu'il s'agisse d'un portfolio de studio Magelis, d'un portail industriel GrandAngoulême ou d'une boutique packaging.",
+          "Sites et plateformes livrés en code custom ou multi-CMS, portables et exécutables par vos équipes ou tout intégrateur de Nouvelle-Aquitaine après la mission — aucun lock-in Axion-IA. Hébergement en Union européenne et conformité RGPD par défaut. Devis selon la complexité, périmètre et architecture détaillés avant toute ligne de code. Performances Web Vitals mesurées à la mise en production. Vous conservez la propriété complète du code, des modèles IA et des contenus, qu'il s'agisse d'un portfolio de studio Magelis, d'un portail industriel GrandAngoulême ou d'une boutique packaging.",
       },
       en: {
         hero: "Axion-IA designs AI-augmented websites and SaaS platforms in Angoulême, where two worlds few cities combine coexist: the image industries — Pôle Image Magelis, more than 200 companies, France's second largest animation production hub, with studios such as Blue Spirit, Unique Animation, La Station Animation and FOST, and the video game studios Hibernian Workshop and Bulwark Studios — and a heavy industrial base (Leroy-Somer, Schneider Electric, Saft, Naval Group, the paper-and-board packaging sector). We build AI-native platforms for both ecosystems: animation production pipelines, studio portfolios, mechatronics industrial ERPs, packaging e-commerce sites. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
@@ -221,7 +221,7 @@ export const ANGOULEME_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sites and platforms delivered in custom code or multi-CMS, portable and runnable by your teams or any Nouvelle-Aquitaine integrator after the mission — no Axion-IA lock-in. EU hosting and GDPR compliance by default. Quote from 24 to 48 hours depending on complexity, with scope and architecture detailed before any line of code. Web Vitals performance measured at go-live. You retain full ownership of the code, AI models and content, whether it is a Magelis studio portfolio, a GrandAngoulême industrial portal or a packaging shop.",
+          "Sites and platforms delivered in custom code or multi-CMS, portable and runnable by your teams or any Nouvelle-Aquitaine integrator after the mission — no Axion-IA lock-in. EU hosting and GDPR compliance by default. Quote based on complexity, with scope and architecture detailed before any line of code. Web Vitals performance measured at go-live. You retain full ownership of the code, AI models and content, whether it is a Magelis studio portfolio, a GrandAngoulême industrial portal or a packaging shop.",
       },
     },
   },
@@ -229,11 +229,11 @@ export const ANGOULEME_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs Axion-IA à Angoulême ?",
-      a: "À Angoulême, nos tarifs publics démarrent à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures, {{price:intervention-4h|flat}} pour une intervention sur site et {{price:intervention-dirigeants|flat}} pour un accompagnement un-à-un destiné aux dirigeants de TPE et PME.",
+      a: "À Angoulême, nos tarifs publics démarrent à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures, {{price:intervention-4h|flat}} pour une intervention sur site et {{price:intervention-dirigeants|flat}} pour un accompagnement un-à-un destiné aux dirigeants de PME et TPE.",
     },
     {
       q: "Sous quel délai Axion-IA intervient-il à Angoulême ?",
-      a: "Après validation du devis, Williams et l'équipe Axion-IA se déplacent à Angoulême sous 5 jours ouvrés en moyenne pour les missions standard, et plus rapidement pour les Audits Sur place.",
+      a: "Après validation du devis, Williams et l'équipe Axion-IA se déplacent à Angoulême dans un délai précisé au devis en moyenne pour les missions standard, et plus rapidement pour les Audits Sur place.",
     },
     {
       q: "Axion-IA couvre-t-il les communes autour d'Angoulême ?",
@@ -245,7 +245,7 @@ export const ANGOULEME_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux servez-vous à Angoulême ?",
-      a: "Nous accompagnons en priorité les TPE et PME charentaises de l'imprimerie, de l'édition, de la filière image (BD, animation), du commerce de détail, des services professionnels et de l'industrie papier-carton.",
+      a: "Nous accompagnons en priorité les PME et TPE charentaises de l'imprimerie, de l'édition, de la filière image (BD, animation), du commerce de détail, des services professionnels et de l'industrie papier-carton.",
     },
     {
       q: "Proposez-vous des formations IA à Angoulême ?",

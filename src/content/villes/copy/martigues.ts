@@ -6,18 +6,18 @@ import type { VilleCopy } from "./types";
 
 export const MARTIGUES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Martigues, ville de 48 000 habitants située à 39 km de Marseille au bord de l'étang de Berre. Notre cabinet conçoit du code IA custom (pas de no-code) pour les sous-traitants industriels du complexe pétrochimique de Lavéra, les commerçants du quartier de Jonquières et de l'Île, les pêcheurs et professionnels maritimes du canal de Caronte, l'artisanat du bâtiment et les services aux entreprises portuaires. Les ETI du bassin Marseille-Fos peuvent aussi nous solliciter, mais notre cible principale reste les TPE/PME locales.",
+    "Axion-IA accompagne les PME et TPE de Martigues, ville de 48 000 habitants située à 39 km de Marseille au bord de l'étang de Berre. Notre cabinet conçoit du code IA custom (pas de no-code) pour les sous-traitants industriels du complexe pétrochimique de Lavéra, les commerçants du quartier de Jonquières et de l'Île, les pêcheurs et professionnels maritimes du canal de Caronte, l'artisanat du bâtiment et les services aux entreprises portuaires. Les ETI du bassin Marseille-Fos peuvent aussi nous solliciter, mais notre cible principale reste les PME/TPE locales.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Martigues, ville de 48 000 habitants située à 39 km de Marseille au bord de l'étang de Berre. Notre cabinet conçoit du code IA custom (pas de no-code) pour les sous-traitants industriels du complexe pétrochimique de Lavéra, les commerçants du quartier de Jonquières et de l'Île, les pêcheurs et professionnels maritimes du canal de Caronte, l'artisanat du bâtiment et les services aux entreprises portuaires. Les ETI du bassin Marseille-Fos peuvent aussi nous solliciter, mais notre cible principale reste les TPE/PME locales.",
+    "Axion-IA accompagne les PME et TPE de Martigues, ville de 48 000 habitants située à 39 km de Marseille au bord de l'étang de Berre. Notre cabinet conçoit du code IA custom (pas de no-code) pour les sous-traitants industriels du complexe pétrochimique de Lavéra, les commerçants du quartier de Jonquières et de l'Île, les pêcheurs et professionnels maritimes du canal de Caronte, l'artisanat du bâtiment et les services aux entreprises portuaires. Les ETI du bassin Marseille-Fos peuvent aussi nous solliciter, mais notre cible principale reste les PME/TPE locales.",
   directAnswerFr:
-    "Axion-IA se déplace à Martigues (Bouches-du-Rhône, Provence-Alpes-Côte d'Azur, arrondissement d'Istres) pour auditer, former et implémenter des solutions IA sur mesure auprès des TPE et PME locales et de leurs sous-traitants industriels. Nous intervenons partout en France, sur place ou à distance. Notre offre couvre l'audit sur place, l'implémentation de code custom, la formation un-à-un et les sites web augmentés, à partir de {{price:audit-flash|flat}}. Les ETI pétrochimiques font partie de notre carnet, mais le tissu martégal reste dominé par les TPE et PME.",
+    "Axion-IA se déplace à Martigues (Bouches-du-Rhône, Provence-Alpes-Côte d'Azur, arrondissement d'Istres) pour auditer, former et implémenter des solutions IA sur mesure auprès des PME et TPE locales et de leurs sous-traitants industriels. Nous intervenons partout en France, sur place ou à distance. Notre offre couvre l'audit sur place, l'implémentation de code custom, la formation un-à-un et les sites web augmentés, à partir de {{price:audit-flash|flat}}. Les ETI pétrochimiques font partie de notre carnet, mais le tissu martégal reste dominé par les PME et TPE.",
   directAnswerEn:
-    "Axion-IA se déplace à Martigues (Bouches-du-Rhône, Provence-Alpes-Côte d'Azur, arrondissement d'Istres) pour auditer, former et implémenter des solutions IA sur mesure auprès des TPE et PME locales et de leurs sous-traitants industriels. Nous intervenons partout en France, sur place ou à distance. Notre offre couvre l'audit sur place, l'implémentation de code custom, la formation un-à-un et les sites web augmentés, à partir de {{price:audit-flash|flat}}. Les ETI pétrochimiques font partie de notre carnet, mais le tissu martégal reste dominé par les TPE et PME.",
-  seoHook: "sous-traitants pétrochimie & TPE/PME maritimes",
+    "Axion-IA se déplace à Martigues (Bouches-du-Rhône, Provence-Alpes-Côte d'Azur, arrondissement d'Istres) pour auditer, former et implémenter des solutions IA sur mesure auprès des PME et TPE locales et de leurs sous-traitants industriels. Nous intervenons partout en France, sur place ou à distance. Notre offre couvre l'audit sur place, l'implémentation de code custom, la formation un-à-un et les sites web augmentés, à partir de {{price:audit-flash|flat}}. Les ETI pétrochimiques font partie de notre carnet, mais le tissu martégal reste dominé par les PME et TPE.",
+  seoHook: "sous-traitants pétrochimie & PME/TPE maritimes",
   ecosystemFr:
-    "Martigues s'organise autour du complexe pétrochimique de Lavéra (raffinerie, port de commerce représentant 1,5 % du fret national) et autour du canal de Caronte qui relie l'étang de Berre à la Méditerranée. Les TPE et PME locales se répartissent entre la sous-traitance industrielle et chimique, la maintenance portuaire, la pêche, le commerce des trois quartiers historiques (Jonquières, l'Île, Ferrières), le tourisme côtier et les services aux entreprises. Les communes voisines (Port-de-Bouc, Saint-Mitre-les-Remparts, Châteauneuf-les-Martigues, Sausset-les-Pins) prolongent ce bassin.",
+    "Martigues s'organise autour du complexe pétrochimique de Lavéra (raffinerie, port de commerce représentant 1,5 % du fret national) et autour du canal de Caronte qui relie l'étang de Berre à la Méditerranée. Les PME et TPE locales se répartissent entre la sous-traitance industrielle et chimique, la maintenance portuaire, la pêche, le commerce des trois quartiers historiques (Jonquières, l'Île, Ferrières), le tourisme côtier et les services aux entreprises. Les communes voisines (Port-de-Bouc, Saint-Mitre-les-Remparts, Châteauneuf-les-Martigues, Sausset-les-Pins) prolongent ce bassin.",
   ecosystemEn:
-    "Martigues s'organise autour du complexe pétrochimique de Lavéra (raffinerie, port de commerce représentant 1,5 % du fret national) et autour du canal de Caronte qui relie l'étang de Berre à la Méditerranée. Les TPE et PME locales se répartissent entre la sous-traitance industrielle et chimique, la maintenance portuaire, la pêche, le commerce des trois quartiers historiques (Jonquières, l'Île, Ferrières), le tourisme côtier et les services aux entreprises. Les communes voisines (Port-de-Bouc, Saint-Mitre-les-Remparts, Châteauneuf-les-Martigues, Sausset-les-Pins) prolongent ce bassin.",
+    "Martigues s'organise autour du complexe pétrochimique de Lavéra (raffinerie, port de commerce représentant 1,5 % du fret national) et autour du canal de Caronte qui relie l'étang de Berre à la Méditerranée. Les PME et TPE locales se répartissent entre la sous-traitance industrielle et chimique, la maintenance portuaire, la pêche, le commerce des trois quartiers historiques (Jonquières, l'Île, Ferrières), le tourisme côtier et les services aux entreprises. Les communes voisines (Port-de-Bouc, Saint-Mitre-les-Remparts, Châteauneuf-les-Martigues, Sausset-les-Pins) prolongent ce bassin.",
   distancesFr:
     "Martigues est accessible par l'A55 et le viaduc de Martigues (plus de 75 000 véhicules/jour) depuis Marseille à 39 km, par trois gares TER de la ligne Côte Bleue Miramas-Marseille (≈ 13 allers-retours quotidiens) et par 26 lignes de bus Ulysse. L'aéroport Marseille-Provence à Marignane est à 25 km et la gare TGV d'Aix-en-Provence à environ 40 km.",
   distancesEn:
@@ -32,20 +32,20 @@ export const MARTIGUES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Nos audits IA sur place à Martigues ciblent les TPE et PME sous-traitantes de la pétrochimie, de la maintenance industrielle et du commerce des trois quartiers historiques.",
-      en: "Nos audits IA sur place à Martigues ciblent les TPE et PME sous-traitantes de la pétrochimie, de la maintenance industrielle et du commerce des trois quartiers historiques.",
+      fr: "Nos audits IA sur place à Martigues ciblent les PME et TPE sous-traitantes de la pétrochimie, de la maintenance industrielle et du commerce des trois quartiers historiques.",
+      en: "Nos audits IA sur place à Martigues ciblent les PME et TPE sous-traitantes de la pétrochimie, de la maintenance industrielle et du commerce des trois quartiers historiques.",
     },
     interventions: {
       fr: "Nous intervenons sur site à Martigues et autour (Port-de-Bouc, Saint-Mitre-les-Remparts, Châteauneuf-les-Martigues) pour automatiser bons de commande, planning d'intervention et reporting client des PME locales.",
       en: "Nous intervenons sur site à Martigues et autour (Port-de-Bouc, Saint-Mitre-les-Remparts, Châteauneuf-les-Martigues) pour automatiser bons de commande, planning d'intervention et reporting client des PME locales.",
     },
     implementation: {
-      fr: "Nos implémentations IA sur mesure à Martigues s'adressent aux TPE/PME industrielles, de maintenance et de services portuaires : code custom, pas de no-code.",
-      en: "Nos implémentations IA sur mesure à Martigues s'adressent aux TPE/PME industrielles, de maintenance et de services portuaires : code custom, pas de no-code.",
+      fr: "Nos implémentations IA sur mesure à Martigues s'adressent aux PME/TPE industrielles, de maintenance et de services portuaires : code custom, pas de no-code.",
+      en: "Nos implémentations IA sur mesure à Martigues s'adressent aux PME/TPE industrielles, de maintenance et de services portuaires : code custom, pas de no-code.",
     },
     unAUn: {
-      fr: "Nos formations un-à-un à Martigues accompagnent les dirigeants de TPE et PME du bassin de Berre dans la prise en main concrète de l'IA générative.",
-      en: "Nos formations un-à-un à Martigues accompagnent les dirigeants de TPE et PME du bassin de Berre dans la prise en main concrète de l'IA générative.",
+      fr: "Nos formations un-à-un à Martigues accompagnent les dirigeants de PME et TPE du bassin de Berre dans la prise en main concrète de l'IA générative.",
+      en: "Nos formations un-à-un à Martigues accompagnent les dirigeants de PME et TPE du bassin de Berre dans la prise en main concrète de l'IA générative.",
     },
   },
   services: {
@@ -82,7 +82,7 @@ export const MARTIGUES_COPY: VilleCopy = {
           {
             step: "Mise en production & transfert",
             detail:
-              "Mise en ligne, monitoring, formation de vos référents internes et remise de la documentation runbook. Vous gardez la pleine maîtrise du code et des données, transférables à tout intégrateur de la région Provence-Alpes-Côte d'Azur ou repris en interne. Aucun verrou Axion-IA.",
+              "Mise en ligne, monitoring, formation de vos référents internes et remise de la documentation runbook. Vous gardez la pleine maîtrise du code et des données. Aucun verrou Axion-IA.",
           },
         ],
         pricing: [
@@ -130,11 +130,11 @@ export const MARTIGUES_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevons-nous un devis et qui détient le code ?",
-            a: "Un devis vous est remis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Vous détenez l'intégralité du code source et des données : tout est transférable à un autre prestataire de Provence-Alpes-Côte d'Azur ou repris par vos équipes. Pas de no-code propriétaire, pas de dépendance Axion-IA.",
+            a: "Un devis vous est remis selon la complexité du projet, après un premier échange de cadrage. Pas de no-code propriétaire, pas de dépendance Axion-IA.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, après un échange de cadrage. Code custom maintenable conçu pour durer, jamais de no-code propriétaire enfermant. Hébergement en Union européenne et conformité RGPD by design, avec registre de traitement fourni. Vous détenez l'intégralité du code source et des données, transférables à tout intégrateur de la région Provence-Alpes-Côte d'Azur ou repris en interne — aucun verrou Axion-IA. Pour les environnements industriels de la plateforme de Lavéra, les données techniques et HSE sensibles restent sur votre infrastructure.",
+          "Devis remis selon la complexité, après un échange de cadrage. Code custom maintenable conçu pour durer, jamais de no-code propriétaire enfermant. Hébergement en Union européenne et conformité RGPD by design, avec registre de traitement fourni. Pour les environnements industriels de la plateforme de Lavéra, les données techniques et HSE sensibles restent sur votre infrastructure.",
       },
       en: {
         hero: "Axion-IA builds AI-augmented websites and SaaS platforms for the Martigues business fabric built around the Lavéra petrochemical platform — 650 hectares, one of the largest complexes in southern Europe, where Petroineos refines 210,000 barrels a day, where the Naphtachimie steam cracker has run since 1945, and where Ineos employs more than 1,000 people across nine companies. Around these prime contractors orbit more than 2,000 SMEs and industrial subcontractors in maintenance and services. We build them business portals, client extranets and document-management platforms in custom code — RAG chatbots on your HSE references, semantic search across your maintenance tender files, purchase-order extraction agents — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
@@ -232,7 +232,7 @@ export const MARTIGUES_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA peut-il intervenir à Martigues ?",
-      a: "Notre délai standard à Martigues est de 5 jours ouvrés après validation. Pour les TPE en urgence opérationnelle, un créneau prioritaire est disponible sous 48 h.",
+      a: "Notre délai standard à Martigues est de 5 jours ouvrés après validation. Pour les TPE en urgence opérationnelle, un créneau prioritaire est disponible dans un délai précisé au devis.",
     },
     {
       q: "Quelles communes proches de Martigues sont couvertes par Axion-IA ?",
@@ -240,7 +240,7 @@ export const MARTIGUES_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux Axion-IA accompagne-t-il à Martigues ?",
-      a: "Nous travaillons principalement avec les TPE et PME de la sous-traitance pétrochimique de Lavéra, de la maintenance industrielle, de la pêche, du commerce de détail des trois quartiers historiques et de l'artisanat du bâtiment.",
+      a: "Nous travaillons principalement avec les PME et TPE de la sous-traitance pétrochimique de Lavéra, de la maintenance industrielle, de la pêche, du commerce de détail des trois quartiers historiques et de l'artisanat du bâtiment.",
     },
     {
       q: "Axion-IA respecte-t-il le RGPD à Martigues ?",
@@ -248,7 +248,7 @@ export const MARTIGUES_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA propose-t-il du no-code aux TPE martégales ?",
-      a: "Non. Notre approche par défaut est le code custom maintenable, conçu pour durer plusieurs années. Nous évitons les plateformes no-code propriétaires qui créent une dépendance technique chez nos clients TPE/PME.",
+      a: "Non. Notre approche par défaut est le code custom maintenable, conçu pour durer plusieurs années. Nous évitons les plateformes no-code propriétaires qui créent une dépendance technique chez nos clients PME/TPE.",
     },
   ],
 };

@@ -42,8 +42,8 @@ export const MONTBRISON_COPY: VilleCopy = {
       en: "Implémentation IA à Montbrison : automatisation flux administratifs, traçabilité fromages AOP, classification photos productions, agents conversationnels usagers/visiteurs. Loire Forez Agglo.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Montbrison : sessions dans votre administration, fromagerie, exploitation ou en visio. Dirigeants administration, producteurs AOP, agriculteurs, artisans, gérants TPE/PME montbrisonnais.",
-      en: "Coaching 1-to-1 à Montbrison : sessions dans votre administration, fromagerie, exploitation ou en visio. Dirigeants administration, producteurs AOP, agriculteurs, artisans, gérants TPE/PME montbrisonnais.",
+      fr: "Coaching 1-to-1 à Montbrison : sessions dans votre administration, fromagerie, exploitation ou en visio. Dirigeants administration, producteurs AOP, agriculteurs, artisans, gérants PME/TPE montbrisonnais.",
+      en: "Coaching 1-to-1 à Montbrison : sessions dans votre administration, fromagerie, exploitation ou en visio. Dirigeants administration, producteurs AOP, agriculteurs, artisans, gérants PME/TPE montbrisonnais.",
     },
   },
   faqGeolocalisee: [

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AMILLY_COPY: VilleCopy = {
   pitchFr:
-    "Amilly (45), commune de l'agglomeration montargoise dans le Loiret, accueille d'importantes zones d'activites commerciales et artisanales du Gatinais. Tissu de TPE et PME du commerce, de la logistique, des services aux entreprises, de l'artisanat et de l'industrie legere. Axion-IA y intervient pour tous types d'activites.",
+    "Amilly (45), commune de l'agglomeration montargoise dans le Loiret, accueille d'importantes zones d'activites commerciales et artisanales du Gatinais. Tissu de PME et TPE du commerce, de la logistique, des services aux entreprises, de l'artisanat et de l'industrie legere. Axion-IA y intervient pour tous types d'activites.",
   pitchEn:
-    "Amilly (45), commune de l'agglomeration montargoise dans le Loiret, accueille d'importantes zones d'activites commerciales et artisanales du Gatinais. Tissu de TPE et PME du commerce, de la logistique, des services aux entreprises, de l'artisanat et de l'industrie legere. Axion-IA y intervient pour tous types d'activites.",
+    "Amilly (45), commune de l'agglomeration montargoise dans le Loiret, accueille d'importantes zones d'activites commerciales et artisanales du Gatinais. Tissu de PME et TPE du commerce, de la logistique, des services aux entreprises, de l'artisanat et de l'industrie legere. Axion-IA y intervient pour tous types d'activites.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Amilly (45). Nous accompagnons TPE et PME : commercants, logisticiens, artisans, PME de services et industriels de l'agglomeration montargoise. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Amilly (45). Nous accompagnons PME et TPE : commercants, logisticiens, artisans, PME de services et industriels de l'agglomeration montargoise. Audit sur place des {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Amilly (45). Nous accompagnons TPE et PME : commercants, logisticiens, artisans, PME de services et industriels de l'agglomeration montargoise. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Amilly (45). Nous accompagnons PME et TPE : commercants, logisticiens, artisans, PME de services et industriels de l'agglomeration montargoise. Audit sur place des {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Amilly est une commune dynamique de l'agglomeration montargoise, dotee de zones d'activites commerciales et artisanales structurantes pour le Gatinais. Son economie repose sur le commerce, la logistique liee au carrefour A77/D943, les services aux entreprises, l'artisanat du batiment et l'industrie legere. Communes voisines : Montargis, Chalette-sur-Loing, Villemandeur, Paucourt, Treilles-en-Gatinais.",
   ecosystemEn:
@@ -38,8 +38,8 @@ export const AMILLY_COPY: VilleCopy = {
       en: "Interventions IA sur site a Amilly : formats adaptes aux zones d'activites, entrepots logistiques, commerces et PME de services du bassin montargois.",
     },
     implementation: {
-      fr: "Implementation IA a Amilly : automatisation gestion stocks et logistique, optimisation chaines d'approvisionnement, CRM augmente, outils de pilotage pour TPE et PME de l'agglo montargoise.",
-      en: "Implementation IA a Amilly : automatisation gestion stocks et logistique, optimisation chaines d'approvisionnement, CRM augmente, outils de pilotage pour TPE et PME de l'agglo montargoise.",
+      fr: "Implementation IA a Amilly : automatisation gestion stocks et logistique, optimisation chaines d'approvisionnement, CRM augmente, outils de pilotage pour PME et TPE de l'agglo montargoise.",
+      en: "Implementation IA a Amilly : automatisation gestion stocks et logistique, optimisation chaines d'approvisionnement, CRM augmente, outils de pilotage pour PME et TPE de l'agglo montargoise.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 a Amilly : sessions dans vos locaux en zone d'activites ou en visio. Dirigeants TPE, gerants commerces, responsables logistique et PME de services du bassin montargois.",
@@ -65,7 +65,7 @@ export const AMILLY_COPY: VilleCopy = {
     },
     {
       q: "L'IA peut-elle aider les commerces d'Amilly ?",
-      a: "Oui, l'IA transforme le commerce : gestion de stocks predictive, personnalisation offres clients, automatisation comptabilite, chatbots service client et analyse des ventes. Solutions adaptees aux TPE et PME du Gatinais.",
+      a: "Oui, l'IA transforme le commerce : gestion de stocks predictive, personnalisation offres clients, automatisation comptabilite, chatbots service client et analyse des ventes. Solutions adaptees aux PME et TPE du Gatinais.",
     },
   ],
 };

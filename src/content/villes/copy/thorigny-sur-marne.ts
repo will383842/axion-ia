@@ -56,12 +56,12 @@ export const THORIGNY_SUR_MARNE_COPY: VilleCopy = {
       a: "L'Audit sur place IA à Thorigny-sur-Marne démarre à {{price:audit-flash|flat}}. Ce diagnostic couvre l'analyse de vos processus métier, l'identification des cas d'usage IA prioritaires et un plan d'action chiffré avec ROI estimé.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME de Thorigny-sur-Marne ?",
+      q: "Accompagnez-vous les PME et TPE de Thorigny-sur-Marne ?",
       a: "Oui, nous accompagnons les TPE artisans, commerçants de centre-ville et PME tertiaires de Thorigny-sur-Marne sur leurs cas IA : automatisation administrative, gestion client, facturation, comptabilité augmentée.",
     },
     {
       q: "Proposez-vous des formations IA pour les entreprises des bords de Marne ?",
-      a: "Oui, nos interventions IA sur site à Thorigny-sur-Marne et bords de Marne sont adaptées aux TPE et PME locales. Formats demi-journée ou journée complète, vos équipes repartent autonomes.",
+      a: "Oui, nos interventions IA sur site à Thorigny-sur-Marne et bords de Marne sont adaptées aux PME et TPE locales. Formats demi-journée ou journée complète, vos équipes repartent autonomes.",
     },
     {
       q: "Comment se déroule un coaching individuel IA à Thorigny-sur-Marne ?",

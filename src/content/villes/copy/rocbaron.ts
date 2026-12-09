@@ -34,8 +34,8 @@ export const ROCBARON_COPY: VilleCopy = {
       en: "Audit IA à Rocbaron : diagnostic adapté aux TPE artisans, PME viticoles, exploitations agricoles et commerces du Centre-Var. ROI mesurable, audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Rocbaron : ateliers pour équipes TPE/PME, viticulteurs, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
-      en: "Interventions IA sur site à Rocbaron : ateliers pour équipes TPE/PME, viticulteurs, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
+      fr: "Interventions IA sur site à Rocbaron : ateliers pour équipes PME/TPE, viticulteurs, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
+      en: "Interventions IA sur site à Rocbaron : ateliers pour équipes PME/TPE, viticulteurs, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
     },
     implementation: {
       fr: "Implémentation IA à Rocbaron : automatisation gestion vignobles et traçabilité AOP, devis BTP artisans, content marketing domaines viticoles, agents conversationnels caveaux, optimisation comptabilité TPE. RGPD strict.",

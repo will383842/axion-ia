@@ -42,8 +42,8 @@ export const SORBIERS_COPY: VilleCopy = {
       en: "Implémentation IA à Sorbiers : agents conversationnels patient/client, automatisation gestion RDV, classification dossiers, CRM augmentés. Saint-Étienne Métropole nord-est.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sorbiers : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans, gérants TPE/PME sorbiérois.",
-      en: "Coaching 1-to-1 à Sorbiers : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans, gérants TPE/PME sorbiérois.",
+      fr: "Coaching 1-to-1 à Sorbiers : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans, gérants PME/TPE sorbiérois.",
+      en: "Coaching 1-to-1 à Sorbiers : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans, gérants PME/TPE sorbiérois.",
     },
   },
   faqGeolocalisee: [

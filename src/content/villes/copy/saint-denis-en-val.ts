@@ -38,12 +38,12 @@ export const SAINT_DENIS_EN_VAL_COPY: VilleCopy = {
       en: "Interventions IA sur site à Saint-Denis-en-Val : formats adaptés au cabinet libéral, au commerce de proximité ou à la PME tertiaire. Vos équipes terrain et back-office repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Saint-Denis-en-Val : agents conversationnels patients/clients, automatisation secrétariat médical, CRM augmentés, gestion documentaire cabinets. Adapté aux TPE/PME de l'agglo Orléans Métropole.",
-      en: "Implémentation IA à Saint-Denis-en-Val : agents conversationnels patients/clients, automatisation secrétariat médical, CRM augmentés, gestion documentaire cabinets. Adapté aux TPE/PME de l'agglo Orléans Métropole.",
+      fr: "Implémentation IA à Saint-Denis-en-Val : agents conversationnels patients/clients, automatisation secrétariat médical, CRM augmentés, gestion documentaire cabinets. Adapté aux PME/TPE de l'agglo Orléans Métropole.",
+      en: "Implémentation IA à Saint-Denis-en-Val : agents conversationnels patients/clients, automatisation secrétariat médical, CRM augmentés, gestion documentaire cabinets. Adapté aux PME/TPE de l'agglo Orléans Métropole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Denis-en-Val : sessions dans votre cabinet, commerce ou bureau PME. Professions libérales, commerçants et gérants TPE/PME dionysiens souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Saint-Denis-en-Val : sessions dans votre cabinet, commerce ou bureau PME. Professions libérales, commerçants et gérants TPE/PME dionysiens souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Saint-Denis-en-Val : sessions dans votre cabinet, commerce ou bureau PME. Professions libérales, commerçants et gérants PME/TPE dionysiens souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Saint-Denis-en-Val : sessions dans votre cabinet, commerce ou bureau PME. Professions libérales, commerçants et gérants PME/TPE dionysiens souhaitant maîtriser l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [

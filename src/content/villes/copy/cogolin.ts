@@ -40,8 +40,8 @@ export const COGOLIN_COPY: VilleCopy = {
       en: "Implémentation IA à Cogolin : automatisation réservations hôtellerie, agents IA conciergerie, CRM yacht, gestion stocks atelier, traduction multilingue. Golfe Saint-Tropez.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Cogolin : sessions adaptées dirigeants TPE/PME, artisans d'art, hôteliers et gérants nautisme du Golfe de Saint-Tropez.",
-      en: "Coaching 1-to-1 à Cogolin : sessions adaptées dirigeants TPE/PME, artisans d'art, hôteliers et gérants nautisme du Golfe de Saint-Tropez.",
+      fr: "Coaching 1-to-1 à Cogolin : sessions adaptées dirigeants PME/TPE, artisans d'art, hôteliers et gérants nautisme du Golfe de Saint-Tropez.",
+      en: "Coaching 1-to-1 à Cogolin : sessions adaptées dirigeants PME/TPE, artisans d'art, hôteliers et gérants nautisme du Golfe de Saint-Tropez.",
     },
   },
   faqGeolocalisee: [
@@ -59,11 +59,11 @@ export const COGOLIN_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants à Cogolin ?",
-      a: "Oui, sessions 1-to-1 adaptées dirigeants TPE/PME, artisans d'art et hôteliers du Golfe de Saint-Tropez. Sur site ou visio, dès {{price:intervention-dirigeants|flat}}. Prise en main outils IA métier.",
+      a: "Oui, sessions 1-to-1 adaptées dirigeants PME/TPE, artisans d'art et hôteliers du Golfe de Saint-Tropez. Sur site ou visio, dès {{price:intervention-dirigeants|flat}}. Prise en main outils IA métier.",
     },
     {
       q: "Quels délais pour une mission à Cogolin ?",
-      a: "Intervention sous 5 jours ouvrés. Nos consultants interviennent sur site.",
+      a: "Intervention dans un délai précisé au devis. Nos consultants interviennent sur site.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_RAPHAEL_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Raphaël : hôtels, restaurants et commerces de la station balnéaire varoise, acteurs du port de plaisance et du nautisme, prestataires touristiques de l'Estérel. On déploie des automatisations concrètes, pas des promesses de plateforme.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Saint-Raphaël : hôtels, restaurants et commerces de la station balnéaire varoise, acteurs du port de plaisance et du nautisme, prestataires touristiques de l'Estérel. On déploie des automatisations concrètes, pas des promesses de plateforme.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Raphaël : hôtels, restaurants et commerces de la station balnéaire varoise, acteurs du port de plaisance et du nautisme, prestataires touristiques de l'Estérel. On déploie des automatisations concrètes, pas des promesses de plateforme.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Saint-Raphaël : hôtels, restaurants et commerces de la station balnéaire varoise, acteurs du port de plaisance et du nautisme, prestataires touristiques de l'Estérel. On déploie des automatisations concrètes, pas des promesses de plateforme.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Raphaël, dans le Var, pour les TPE et PME de cette station balnéaire de la côte d'Azur : hôtels, restaurants et commerces du front de mer, acteurs du port de plaisance, du nautisme et des activités de l'Estérel, prestataires de services au sein du bassin Fréjus-Saint-Raphaël. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (réservations, devis, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Raphaël, dans le Var, pour les PME et TPE de cette station balnéaire de la côte d'Azur : hôtels, restaurants et commerces du front de mer, acteurs du port de plaisance, du nautisme et des activités de l'Estérel, prestataires de services au sein du bassin Fréjus-Saint-Raphaël. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (réservations, devis, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Raphaël, dans le Var, pour les TPE et PME de cette station balnéaire de la côte d'Azur : hôtels, restaurants et commerces du front de mer, acteurs du port de plaisance, du nautisme et des activités de l'Estérel, prestataires de services au sein du bassin Fréjus-Saint-Raphaël. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (réservations, devis, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Raphaël, dans le Var, pour les PME et TPE de cette station balnéaire de la côte d'Azur : hôtels, restaurants et commerces du front de mer, acteurs du port de plaisance, du nautisme et des activités de l'Estérel, prestataires de services au sein du bassin Fréjus-Saint-Raphaël. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (réservations, devis, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
   seoHook: "tourisme balnéaire & nautisme varois",
   ecosystemFr:
     "Saint-Raphaël, station balnéaire phare de l'est varois, vit du tourisme et de l'hôtellerie-restauration concentrés sur son front de mer, d'une intense activité de plaisance autour de ses ports et d'une offre de loisirs nature adossée au massif de l'Estérel. La commune forme avec Fréjus un bassin économique commun de commerces, services et artisans. Ce tissu de TPE saisonnières et de PME du tourisme, soumis à de fortes pointes d'activité estivales, gagne beaucoup à automatiser réservations, relances et gestion administrative grâce à une IA bien cadrée.",
@@ -42,8 +42,8 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
       en: "L'implémentation déploie à Saint-Raphaël des assistants IA et workflows sur mesure pour le tourisme, le nautisme et les loisirs, avec formation des équipes et conformité RGPD intégrée dès la conception.",
     },
     unAUn: {
-      fr: "L'accompagnement un-à-un à Saint-Raphaël forme le dirigeant de TPE ou PME à piloter l'IA dans sa structure : gestion de la saisonnalité, choix d'outils, prompts métier et gouvernance des données clients.",
-      en: "L'accompagnement un-à-un à Saint-Raphaël forme le dirigeant de TPE ou PME à piloter l'IA dans sa structure : gestion de la saisonnalité, choix d'outils, prompts métier et gouvernance des données clients.",
+      fr: "L'accompagnement un-à-un à Saint-Raphaël forme le dirigeant de PME ou TPE à piloter l'IA dans sa structure : gestion de la saisonnalité, choix d'outils, prompts métier et gouvernance des données clients.",
+      en: "L'accompagnement un-à-un à Saint-Raphaël forme le dirigeant de PME ou TPE à piloter l'IA dans sa structure : gestion de la saisonnalité, choix d'outils, prompts métier et gouvernance des données clients.",
     },
     sitesWeb: {
       fr: "Nos sites web augmentés équipent hôtels, restaurants et commerces de Saint-Raphaël d'une plateforme rapide avec réservation en ligne, chatbot multilingue et contenu IA, optimisée pour le tourisme et la recherche locale.",
@@ -84,7 +84,7 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
           {
             step: "Formation et autonomie",
             detail:
-              "Formation de vos équipes raphaëloises à la mise à jour du site, des contenus et des automatisations IA. Documentation remise, code et accès à votre nom : vous restez autonome, reprenable par tout prestataire du bassin Fréjus-Saint-Raphaël.",
+              "Formation de vos équipes raphaëloises à la mise à jour du site, des contenus et des automatisations IA. Documentation remise, vous restez autonome.",
           },
         ],
         pricing: [
@@ -132,11 +132,11 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et quel est le délai pour un devis ?",
-            a: "Hébergement en Union européenne, conforme RGPD et AI Act, avec données clients maîtrisées dès la conception. Pour un devis, comptez à partir de 24-48 h selon la complexité du projet, après un premier échange. Nous nous déplaçons sur site à Saint-Raphaël et dans tout le bassin Fréjus-Saint-Raphaël.",
+            a: "Hébergement en Union européenne, conforme RGPD et AI Act, avec données clients maîtrisées dès la conception. Pour un devis, comptez selon la complexité du projet, après un premier échange. Nous nous déplaçons sur site à Saint-Raphaël et dans tout le bassin Fréjus-Saint-Raphaël.",
           },
         ],
         guarantees:
-          "Hébergement en Union européenne, conformité RGPD et AI Act intégrées dès la conception, données clients cartographiées et minimisées. Devis à partir de 24-48 h selon la complexité. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et l'IA appliquée — du site de réservation pour le nautisme de Port Santa Lucia à la plateforme SaaS métier pour les PME des Technoparcs Epsilon. Aucun lock-in : code, contenus et accès restent à votre nom, reprenables par vos équipes ou tout prestataire du bassin Fréjus-Saint-Raphaël.",
+          "Hébergement en Union européenne, conformité RGPD et AI Act intégrées dès la conception, données clients cartographiées et minimisées. Devis selon la complexité. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et l'IA appliquée — du site de réservation pour le nautisme de Port Santa Lucia à la plateforme SaaS métier pour les PME des Technoparcs Epsilon. Aucun lock-in : code.",
       },
       en: {
         hero: "Saint-Raphaël (Var) combines two economies few towns hold together: an intense coastal tourism and boating hub — Port Santa Lucia (1,636 berths, the 3rd-largest marina on the Côte d'Azur), the Clean Port-certified Old Port, the Valescure Golf course (1895) and its Najeti hotel offering — and a genuine B2B technology layer, the Epsilon I and II technology parks (38 ha) home to cosmetics, pharmaceuticals, molecular biology, precision mechanics and industrial computing firms. In Saint-Raphaël, Axion-IA designs AI-augmented websites and SaaS platforms for both worlds: booking engines and e-commerce for seafront hospitality and boating, and business portals and SaaS apps for the SMEs of the Epsilon parks and the Fréjus-Saint-Raphaël basin.",
@@ -218,11 +218,11 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
           },
           {
             q: "Where is data hosted and how long for a quote?",
-            a: "Hosting in the European Union, GDPR- and AI Act-compliant, with customer data controlled by design. For a quote, allow from 24-48 h depending on project complexity, after an initial exchange. We travel on site in Saint-Raphaël and across the Fréjus-Saint-Raphaël basin.",
+            a: "Hosting in the European Union, GDPR- and AI Act-compliant, with customer data controlled by design. For a quote, allow depending on project complexity, after an initial exchange. We travel on site in Saint-Raphaël and across the Fréjus-Saint-Raphaël basin.",
           },
         ],
         guarantees:
-          "Hosting in the European Union, GDPR and AI Act compliance built in by design, customer data mapped and minimized. Quote from 24-48 h depending on complexity. We claim UX/UI, mobile-first, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) and applied AI — from a booking site for Port Santa Lucia boating to a business SaaS platform for the Epsilon technology-park SMEs. No lock-in: code, content and access stay in your name, recoverable by your teams or any Fréjus-Saint-Raphaël provider.",
+          "Hosting in the European Union, GDPR and AI Act compliance built in by design, customer data mapped and minimized. Quote depending on complexity. We claim UX/UI, mobile-first, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) and applied AI — from a booking site for Port Santa Lucia boating to a business SaaS platform for the Epsilon technology-park SMEs. No lock-in: code, content and access stay in your name, recoverable by your teams or any Fréjus-Saint-Raphaël provider.",
       },
     },
   },

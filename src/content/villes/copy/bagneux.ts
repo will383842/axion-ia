@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const BAGNEUX_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Bagneux, commune des Hauts-de-Seine au sud de Paris, désormais reliée par le prolongement de la ligne 4 et le Grand Paris Express. Services aux entreprises, BTP, commerce, artisanat et tertiaire : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE de Bagneux, commune des Hauts-de-Seine au sud de Paris, désormais reliée par le prolongement de la ligne 4 et le Grand Paris Express. Services aux entreprises, BTP, commerce, artisanat et tertiaire : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Bagneux, commune des Hauts-de-Seine au sud de Paris, désormais reliée par le prolongement de la ligne 4 et le Grand Paris Express. Services aux entreprises, BTP, commerce, artisanat et tertiaire : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE de Bagneux, commune des Hauts-de-Seine au sud de Paris, désormais reliée par le prolongement de la ligne 4 et le Grand Paris Express. Services aux entreprises, BTP, commerce, artisanat et tertiaire : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bagneux auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tissu urbain des Hauts-de-Seine sud : services aux entreprises, BTP et travaux spécialisés, commerce, artisanat et tertiaire. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bagneux auprès des PME et TPE en priorité, des PME ensuite. Nous ciblons le tissu urbain des Hauts-de-Seine sud : services aux entreprises, BTP et travaux spécialisés, commerce, artisanat et tertiaire. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bagneux auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tissu urbain des Hauts-de-Seine sud : services aux entreprises, BTP et travaux spécialisés, commerce, artisanat et tertiaire. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bagneux auprès des PME et TPE en priorité, des PME ensuite. Nous ciblons le tissu urbain des Hauts-de-Seine sud : services aux entreprises, BTP et travaux spécialisés, commerce, artisanat et tertiaire. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
   seoHook: "tertiaire & BTP Grand Paris",
   ecosystemFr:
-    "Bagneux, dans les Hauts-de-Seine au sud immédiat de Paris, connaît une forte mutation urbaine portée par le prolongement de la ligne 4 et l'arrivée du Grand Paris Express (ligne 15). Ses zones d'activités et quartiers en renouvellement accueillent un tissu de TPE et PME de services aux entreprises, de BTP et travaux spécialisés, de commerce de proximité et d'artisanat très bien connecté à Paris.",
+    "Bagneux, dans les Hauts-de-Seine au sud immédiat de Paris, connaît une forte mutation urbaine portée par le prolongement de la ligne 4 et l'arrivée du Grand Paris Express (ligne 15). Ses zones d'activités et quartiers en renouvellement accueillent un tissu de PME et TPE de services aux entreprises, de BTP et travaux spécialisés, de commerce de proximité et d'artisanat très bien connecté à Paris.",
   ecosystemEn:
-    "Bagneux, dans les Hauts-de-Seine au sud immédiat de Paris, connaît une forte mutation urbaine portée par le prolongement de la ligne 4 et l'arrivée du Grand Paris Express (ligne 15). Ses zones d'activités et quartiers en renouvellement accueillent un tissu de TPE et PME de services aux entreprises, de BTP et travaux spécialisés, de commerce de proximité et d'artisanat très bien connecté à Paris.",
+    "Bagneux, dans les Hauts-de-Seine au sud immédiat de Paris, connaît une forte mutation urbaine portée par le prolongement de la ligne 4 et l'arrivée du Grand Paris Express (ligne 15). Ses zones d'activités et quartiers en renouvellement accueillent un tissu de PME et TPE de services aux entreprises, de BTP et travaux spécialisés, de commerce de proximité et d'artisanat très bien connecté à Paris.",
   distancesFr:
     "Bagneux est desservie par la ligne 4 du métro (prolongée) et le RER B voisin. La gare Montparnasse est à environ 8 km et Paris-Orly à environ 12 km, avec accès direct au périphérique.",
   distancesEn:
@@ -38,12 +38,12 @@ export const BAGNEUX_COPY: VilleCopy = {
       en: "Interventions IA sur site à Bagneux : formats adaptés à l'entreprise de BTP, au bureau tertiaire ou au commerce. Vos collaborateurs prennent ensuite la main sur les outils en autonomie.",
     },
     implementation: {
-      fr: "Implémentation IA à Bagneux : chiffrage automatisé de devis, optimisation de planning de chantier, copilotes administratifs et commerciaux, agents conversationnels de support et automatisation des workflows des TPE et PME urbaines.",
-      en: "Implémentation IA à Bagneux : chiffrage automatisé de devis, optimisation de planning de chantier, copilotes administratifs et commerciaux, agents conversationnels de support et automatisation des workflows des TPE et PME urbaines.",
+      fr: "Implémentation IA à Bagneux : chiffrage automatisé de devis, optimisation de planning de chantier, copilotes administratifs et commerciaux, agents conversationnels de support et automatisation des workflows des PME et TPE urbaines.",
+      en: "Implémentation IA à Bagneux : chiffrage automatisé de devis, optimisation de planning de chantier, copilotes administratifs et commerciaux, agents conversationnels de support et automatisation des workflows des PME et TPE urbaines.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bagneux pour dirigeants de TPE et PME du BTP, des services ou du commerce : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
-      en: "Coaching 1-to-1 à Bagneux pour dirigeants de TPE et PME du BTP, des services ou du commerce : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
+      fr: "Coaching 1-to-1 à Bagneux pour dirigeants de PME et TPE du BTP, des services ou du commerce : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
+      en: "Coaching 1-to-1 à Bagneux pour dirigeants de PME et TPE du BTP, des services ou du commerce : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Bagneux : portails de devis, espaces clients et outils IA sur mesure pour le BTP, les services aux entreprises et le commerce du Grand Paris sud.",
@@ -124,7 +124,7 @@ export const BAGNEUX_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis de site ou de plateforme à Bagneux ?",
-            a: "Le devis est remis à partir de 24-48 h selon la complexité, après un premier échange sur votre métier et votre objectif. Un site vitrine avec portail de devis se cadre vite ; une plateforme SaaS IA-native demande un cadrage technique plus poussé.",
+            a: "Le devis est remis selon la complexité, après un premier échange sur votre métier et votre objectif. Un site vitrine avec portail de devis se cadre vite ; une plateforme SaaS IA-native demande un cadrage technique plus poussé.",
           },
           {
             q: "Travaillez-vous avec les PME qui s'installent dans les bureaux neufs autour de la gare Lucie Aubrac ?",
@@ -136,7 +136,7 @@ export const BAGNEUX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité, tarifs publics et scope écrit avant signature. Sites et plateformes hébergés en UE par défaut, conformes RGPD et AI Act ; vos données et votre contenu restent maîtrisés et exportables. Code custom et documentation remis : aucun verrou éditeur, votre solution est reprenable en interne ou par tout prestataire du Grand Paris sud. Budgets de performance Web Vitals (LCP, INP, CLS) et compatibilité mobile vérifiés avant mise en ligne. Vos équipes balnéolaises sont formées pour rester autonomes sur le site et les outils IA après la livraison.",
+          "Devis remis selon la complexité, tarifs publics et scope écrit avant signature. Sites et plateformes hébergés en UE par défaut, conformes RGPD et AI Act ; vos données et votre contenu restent maîtrisés et exportables. Code custom et documentation remis : aucun verrou éditeur. Budgets de performance Web Vitals (LCP, INP, CLS) et compatibilité mobile vérifiés avant mise en ligne. Vos équipes balnéolaises sont formées pour rester autonomes sur le site et les outils IA après la livraison.",
       },
       en: {
         hero: "Bagneux is scaling up: the launch of the Grand Paris Express Line 15 South at Bagneux–Lucie Aubrac station — one of the deepest in the network — together with the Line 4 extension since 2022, is bringing 119,000 sqm of new offices online across redevelopment zones including the Victor-Hugo eco-district. In Bagneux, Axion-IA designs AI-augmented websites and SaaS platforms for the real local fabric: micro-businesses in industrial machining and tooling, professional software publishers, industrial electrical and construction firms, retailers and tertiary players, alongside named employers such as the DGA central administration site (rue des Mathurins) and the Orange location on avenue Henri Ravera.",
@@ -210,7 +210,7 @@ export const BAGNEUX_COPY: VilleCopy = {
           },
           {
             q: "How long for a quote on a site or platform in Bagneux?",
-            a: "Quotes are issued from 24-48 hours depending on complexity, after a first exchange about your trade and your goal. A showcase site with a quote portal is scoped quickly; an AI-native SaaS platform requires deeper technical framing.",
+            a: "Quotes are issued based on complexity, after a first exchange about your trade and your goal. A showcase site with a quote portal is scoped quickly; an AI-native SaaS platform requires deeper technical framing.",
           },
           {
             q: "Do you work with SMEs moving into the new offices around Lucie Aubrac station?",
@@ -222,7 +222,7 @@ export const BAGNEUX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote issued from 24-48 hours depending on complexity, public pricing and written scope before signature. Sites and platforms hosted in the EU by default, GDPR and AI Act compliant; your data and content stay controlled and exportable. Custom code and documentation handed over: no vendor lock-in, your solution can be taken over in-house or by any Grand Paris South provider. Web Vitals performance budgets (LCP, INP, CLS) and mobile compatibility verified before go-live. Your Bagneux teams are trained to stay autonomous on the site and AI tools after delivery.",
+          "Quote issued based on complexity, public pricing and written scope before signature. Sites and platforms hosted in the EU by default, GDPR and AI Act compliant; your data and content stay controlled and exportable. Custom code and documentation handed over: no vendor lock-in, your solution can be taken over in-house or by any Grand Paris South provider. Web Vitals performance budgets (LCP, INP, CLS) and mobile compatibility verified before go-live. Your Bagneux teams are trained to stay autonomous on the site and AI tools after delivery.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const BAGNEUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Bagneux ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Bagneux et du sud des Hauts-de-Seine. Nous intervenons partout en France, sur place ou à distance, et travaillons aussi en visio. Tarifs publics.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Bagneux et du sud des Hauts-de-Seine. Nous intervenons partout en France, sur place ou à distance, et travaillons aussi en visio. Tarifs publics.",
     },
     {
       q: "Quels gains IA pour un artisan BTP ou un commerce balnéolais ?",

@@ -42,8 +42,8 @@ export const VEAUCHE_COPY: VilleCopy = {
       en: "Implémentation IA à Veauche : contrôle qualité par vision (filière verre), prédiction maintenance industrielle, classification photos cultures, agents conversationnels B2B. Saint-Étienne Métropole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Veauche : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants verriers/industriels, agriculteurs, artisans, gérants TPE/PME veauchoises.",
-      en: "Coaching 1-to-1 à Veauche : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants verriers/industriels, agriculteurs, artisans, gérants TPE/PME veauchoises.",
+      fr: "Coaching 1-to-1 à Veauche : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants verriers/industriels, agriculteurs, artisans, gérants PME/TPE veauchoises.",
+      en: "Coaching 1-to-1 à Veauche : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants verriers/industriels, agriculteurs, artisans, gérants PME/TPE veauchoises.",
     },
   },
   faqGeolocalisee: [

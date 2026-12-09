@@ -40,8 +40,8 @@ export const SAINT_EGREVE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Égrève : agents conversationnels patients (santé), automatisation gestion RDV médicaux, classification dossiers, transcription consultations, CRM augmentés. RGPD-santé strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Égrève : sessions confidentielles dans votre cabinet médical, atelier ou en visio. Médecins, soignants CHAI, artisans BTP, gérants TPE/PME saint-égréviennes souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Saint-Égrève : sessions confidentielles dans votre cabinet médical, atelier ou en visio. Médecins, soignants CHAI, artisans BTP, gérants TPE/PME saint-égréviennes souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Égrève : sessions confidentielles dans votre cabinet médical, atelier ou en visio. Médecins, soignants CHAI, artisans BTP, gérants PME/TPE saint-égréviennes souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Saint-Égrève : sessions confidentielles dans votre cabinet médical, atelier ou en visio. Médecins, soignants CHAI, artisans BTP, gérants PME/TPE saint-égréviennes souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

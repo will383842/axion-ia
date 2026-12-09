@@ -9,9 +9,9 @@ export const MOUROUX_COPY: VilleCopy = {
   pitchEn:
     "Mouroux (77), commune périurbaine de l'agglomération de Coulommiers en Seine-et-Marne, accueille un tissu de TPE artisans, commerces de proximité, PME de services, professions libérales et acteurs de l'agroalimentaire briard. Axion-IA opère pour toutes les structures économiques de la commune de l'est francilien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouroux (77). Nous accompagnons TPE et PME : artisans, commerçants, PME de services de l'agglomération Coulommiers, professions libérales et acteurs agroalimentaires de la Brie laitière.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouroux (77). Nous accompagnons PME et TPE : artisans, commerçants, PME de services de l'agglomération Coulommiers, professions libérales et acteurs agroalimentaires de la Brie laitière.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouroux (77). Nous accompagnons TPE et PME : artisans, commerçants, PME de services de l'agglomération Coulommiers, professions libérales et acteurs agroalimentaires de la Brie laitière.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouroux (77). Nous accompagnons PME et TPE : artisans, commerçants, PME de services de l'agglomération Coulommiers, professions libérales et acteurs agroalimentaires de la Brie laitière.",
   seoHook: "artisanat bâtiment & commerce proximité",
   ecosystemFr:
     "Mouroux est une commune périurbaine de l'agglomération de Coulommiers en Seine-et-Marne, au coeur de la Brie laitière (brie de Coulommiers AOP). Tissu économique : TPE artisanat bâtiment et services, commerces de proximité, PME prestataires de services, professions libérales (santé, immobilier), agroalimentaire et filière laitière. Gare de Mouroux sur le Transilien P reliant Paris Est.",
@@ -53,7 +53,7 @@ export const MOUROUX_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Mouroux  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de Mouroux et de l'agglomération Coulommiers, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics.",
+      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE de Mouroux et de l'agglomération Coulommiers, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les acteurs agroalimentaires de la Brie ?",

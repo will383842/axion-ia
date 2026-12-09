@@ -42,8 +42,8 @@ export const SAINT_MARCELLIN_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Marcellin : traçabilité AOP Saint-Marcellin (lait à fromage), classification photos qualité, agents conversationnels e-commerce direct producteur, optimisation production fromagère.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Marcellin : sessions dans votre fromagerie, exploitation, atelier ou en visio. Fromagers AOP, éleveurs, artisans, gérants TPE/PME marcellinoises souhaitant intégrer l'IA dans leur métier traditionnel.",
-      en: "Coaching 1-to-1 à Saint-Marcellin : sessions dans votre fromagerie, exploitation, atelier ou en visio. Fromagers AOP, éleveurs, artisans, gérants TPE/PME marcellinoises souhaitant intégrer l'IA dans leur métier traditionnel.",
+      fr: "Coaching 1-to-1 à Saint-Marcellin : sessions dans votre fromagerie, exploitation, atelier ou en visio. Fromagers AOP, éleveurs, artisans, gérants PME/TPE marcellinoises souhaitant intégrer l'IA dans leur métier traditionnel.",
+      en: "Coaching 1-to-1 à Saint-Marcellin : sessions dans votre fromagerie, exploitation, atelier ou en visio. Fromagers AOP, éleveurs, artisans, gérants PME/TPE marcellinoises souhaitant intégrer l'IA dans leur métier traditionnel.",
     },
   },
   faqGeolocalisee: [

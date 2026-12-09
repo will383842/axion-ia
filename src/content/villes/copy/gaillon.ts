@@ -42,8 +42,8 @@ export const GAILLON_COPY: VilleCopy = {
       en: "Implémentation IA à Gaillon : optimisation supply chain Seine, prédiction maintenance industrielle, agriculture de précision, automatisation comptabilité. Seine Normandie Agglo.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Gaillon : sessions dans votre usine, entrepôt, exploitation ou en visio. Dirigeants TPE/PME industrie, logistique, agriculture, artisans Seine Normandie Agglo.",
-      en: "Coaching 1-to-1 à Gaillon : sessions dans votre usine, entrepôt, exploitation ou en visio. Dirigeants TPE/PME industrie, logistique, agriculture, artisans Seine Normandie Agglo.",
+      fr: "Coaching 1-to-1 à Gaillon : sessions dans votre usine, entrepôt, exploitation ou en visio. Dirigeants PME/TPE industrie, logistique, agriculture, artisans Seine Normandie Agglo.",
+      en: "Coaching 1-to-1 à Gaillon : sessions dans votre usine, entrepôt, exploitation ou en visio. Dirigeants PME/TPE industrie, logistique, agriculture, artisans Seine Normandie Agglo.",
     },
   },
   faqGeolocalisee: [

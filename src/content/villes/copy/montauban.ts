@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTAUBAN_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Montauban, préfecture du Tarn-et-Garonne en Occitanie, dans l'automatisation de leurs processus métier grâce à du code IA sur mesure. La ville compte 62 945 habitants (2023) et se situe à 55 km de Toulouse, sur l'axe A20. Centre administratif, commercial et logistique du département, elle accueille la gare de Montauban-Ville-Bourbon (TGV, Intercités, TER) et le 17e Régiment du Génie parachutiste. Nous intervenons sur site pour auditer et déployer des solutions IA adaptées aux dirigeants locaux.",
+    "Axion-IA accompagne les PME et TPE de Montauban, préfecture du Tarn-et-Garonne en Occitanie, dans l'automatisation de leurs processus métier grâce à du code IA sur mesure. La ville compte 62 945 habitants (2023) et se situe à 55 km de Toulouse, sur l'axe A20. Centre administratif, commercial et logistique du département, elle accueille la gare de Montauban-Ville-Bourbon (TGV, Intercités, TER) et le 17e Régiment du Génie parachutiste. Nous intervenons sur site pour auditer et déployer des solutions IA adaptées aux dirigeants locaux.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Montauban, préfecture du Tarn-et-Garonne en Occitanie, dans l'automatisation de leurs processus métier grâce à du code IA sur mesure. La ville compte 62 945 habitants (2023) et se situe à 55 km de Toulouse, sur l'axe A20. Centre administratif, commercial et logistique du département, elle accueille la gare de Montauban-Ville-Bourbon (TGV, Intercités, TER) et le 17e Régiment du Génie parachutiste. Nous intervenons sur site pour auditer et déployer des solutions IA adaptées aux dirigeants locaux.",
+    "Axion-IA accompagne les PME et TPE de Montauban, préfecture du Tarn-et-Garonne en Occitanie, dans l'automatisation de leurs processus métier grâce à du code IA sur mesure. La ville compte 62 945 habitants (2023) et se situe à 55 km de Toulouse, sur l'axe A20. Centre administratif, commercial et logistique du département, elle accueille la gare de Montauban-Ville-Bourbon (TGV, Intercités, TER) et le 17e Régiment du Génie parachutiste. Nous intervenons sur site pour auditer et déployer des solutions IA adaptées aux dirigeants locaux.",
   directAnswerFr:
-    "Axion-IA, cabinet IA pour TPE et PME francophones, se déplace à Montauban (Tarn-et-Garonne, Occitanie) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté au tissu local : commerce de détail (zone Albasud), construction, transports terrestres et logistique (axe A20 Paris-Toulouse), restauration. Préfecture de 62 945 habitants à 55 km de Toulouse, Montauban bénéficie d'un bassin d'emploi diversifié. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Intervention {{price:intervention-4h|flat}}.",
+    "Axion-IA, cabinet IA pour PME et TPE francophones, se déplace à Montauban (Tarn-et-Garonne, Occitanie) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté au tissu local : commerce de détail (zone Albasud), construction, transports terrestres et logistique (axe A20 Paris-Toulouse), restauration. Préfecture de 62 945 habitants à 55 km de Toulouse, Montauban bénéficie d'un bassin d'emploi diversifié. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Intervention {{price:intervention-4h|flat}}.",
   directAnswerEn:
-    "Axion-IA, cabinet IA pour TPE et PME francophones, se déplace à Montauban (Tarn-et-Garonne, Occitanie) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté au tissu local : commerce de détail (zone Albasud), construction, transports terrestres et logistique (axe A20 Paris-Toulouse), restauration. Préfecture de 62 945 habitants à 55 km de Toulouse, Montauban bénéficie d'un bassin d'emploi diversifié. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Intervention {{price:intervention-4h|flat}}.",
+    "Axion-IA, cabinet IA pour PME et TPE francophones, se déplace à Montauban (Tarn-et-Garonne, Occitanie) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté au tissu local : commerce de détail (zone Albasud), construction, transports terrestres et logistique (axe A20 Paris-Toulouse), restauration. Préfecture de 62 945 habitants à 55 km de Toulouse, Montauban bénéficie d'un bassin d'emploi diversifié. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Intervention {{price:intervention-4h|flat}}.",
   seoHook: "commerce détail & logistique A20",
   ecosystemFr:
     "Montauban structure son économie autour de la zone commerciale Albasud (sud de la ville), du commerce de centre-ville, de la construction et des transports terrestres. La position sur l'A20 (axe Paris-Toulouse-Espagne) en fait un nœud logistique. La gare de Montauban-Ville-Bourbon génère environ 6 millions d'euros de recettes annuelles. La ville accueille également le 17e Régiment du Génie parachutiste. Communes limitrophes : Albias, Bressols, Saint-Nauphary, Lamothe-Capdeville, Villemade, parmi 14 au total. Bassin d'environ 62 945 habitants intra-muros.",
@@ -32,8 +32,8 @@ export const MONTAUBAN_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4h à Montauban pour TPE et PME tarn-et-garonnaises — diagnostic des processus (gestion commerciale, planification transport, suivi chantier). À partir de {{price:audit-flash|flat}}, livrable sous 5 jours.",
-      en: "Audit sur place 4h à Montauban pour TPE et PME tarn-et-garonnaises — diagnostic des processus (gestion commerciale, planification transport, suivi chantier). À partir de {{price:audit-flash|flat}}, livrable sous 5 jours.",
+      fr: "Audit sur place 4h à Montauban pour PME et TPE tarn-et-garonnaises — diagnostic des processus (gestion commerciale, planification transport, suivi chantier). À partir de {{price:audit-flash|flat}}, livrable dans un délai précisé au devis.",
+      en: "Audit sur place 4h à Montauban pour PME et TPE tarn-et-garonnaises — diagnostic des processus (gestion commerciale, planification transport, suivi chantier). À partir de {{price:audit-flash|flat}}, livrable dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Formation collective sur site à Montauban pour automatiser un goulot précis (saisie devis BTP, gestion tournées transport, relances clients commerce). Tarif public {{price:intervention-4h|flat}}.",
@@ -44,14 +44,14 @@ export const MONTAUBAN_COPY: VilleCopy = {
       en: "Implémentation IA code-first à Montauban : intégration API métier, agents internes, automatisations pour PME du commerce Albasud, BTP, transport-logistique A20. À partir de {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Sessions un-à-un avec dirigeants de TPE et PME montalbanaises pour cadrer la feuille de route IA : priorisation, ROI, conformité RGPD. À partir de {{price:intervention-dirigeants|flat}}.",
-      en: "Sessions un-à-un avec dirigeants de TPE et PME montalbanaises pour cadrer la feuille de route IA : priorisation, ROI, conformité RGPD. À partir de {{price:intervention-dirigeants|flat}}.",
+      fr: "Sessions un-à-un avec dirigeants de PME et TPE montalbanaises pour cadrer la feuille de route IA : priorisation, ROI, conformité RGPD. À partir de {{price:intervention-dirigeants|flat}}.",
+      en: "Sessions un-à-un avec dirigeants de PME et TPE montalbanaises pour cadrer la feuille de route IA : priorisation, ROI, conformité RGPD. À partir de {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Montauban des sites web, applications et plateformes SaaS avec l'IA intégrée, calés sur le tissu réel de la préfecture du Tarn-et-Garonne : distribution alimentaire et logistique RHD (Pro à Pro, siège Metro à Albasud), agroalimentaire à marque distributeur (biscuiterie Poult / Biscuit International), grossistes fruits et primeurs, électronique de précision et BTP. UX/UI sur mesure, portails clients et e-commerce B2B, chatbot RAG ancré sur vos catalogues, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montauban, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Montauban des sites web, applications et plateformes SaaS avec l'IA intégrée, calés sur le tissu réel de la préfecture du Tarn-et-Garonne : distribution alimentaire et logistique RHD (Pro à Pro, siège Metro à Albasud), agroalimentaire à marque distributeur (biscuiterie Poult / Biscuit International), grossistes fruits et primeurs, électronique de précision et BTP. UX/UI sur mesure, portails clients et e-commerce B2B, chatbot RAG ancré sur vos catalogues, recherche sémantique, agents et automatisations. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Montauban, itérations à distance.",
         whyHere: [
           "Projets web & SaaS montalbanais : distribution et logistique alimentaire RHD façon Pro à Pro (siège Metro, ~600 tournées/jour), agroalimentaire et biscuiterie à marque distributeur (Biscuit International / Poult, Albasud), commerce de gros fruits et primeurs.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA : portail commande B2B, espace revendeur, catalogue produit, configurateur de tournées.",
@@ -62,7 +62,7 @@ export const MONTAUBAN_COPY: VilleCopy = {
           {
             step: "Cadrage à Montauban",
             detail:
-              "Atelier sur site, au siège ou sur la zone Albasud : objectifs, parcours utilisateurs, audit de la stack et des contenus (catalogues, données de tournées, fiches produits agroalimentaires). Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, au siège ou sur la zone Albasud : objectifs, parcours utilisateurs, audit de la stack et des contenus (catalogues, données de tournées, fiches produits agroalimentaires). Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const MONTAUBAN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : la plateforme et les données restent votre propriété.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). La plateforme et les données restent votre propriété.",
           },
         ],
         pricing: [
@@ -134,10 +134,10 @@ export const MONTAUBAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour les e-commerce de gros et portails RHD en pleine saison. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de Montauban et du Tarn-et-Garonne ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour les e-commerce de gros et portails RHD en pleine saison. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD.",
       },
       en: {
-        hero: "In Montauban, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI, aligned to the real fabric of the Tarn-et-Garonne préfecture: food distribution and RHD logistics (Pro à Pro, Metro's head office at Albasud), private-label food manufacturing (Poult biscuit works / Biscuit International), fruit and produce wholesalers, precision electronics and construction. Bespoke UX/UI, customer portals and B2B e-commerce, RAG chatbot grounded in your catalogues, semantic search, agents and automations. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Montauban kick-off, remote iterations.",
+        hero: "In Montauban, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI, aligned to the real fabric of the Tarn-et-Garonne préfecture: food distribution and RHD logistics (Pro à Pro, Metro's head office at Albasud), private-label food manufacturing (Poult biscuit works / Biscuit International), fruit and produce wholesalers, precision electronics and construction. Bespoke UX/UI, customer portals and B2B e-commerce, RAG chatbot grounded in your catalogues, semantic search, agents and automations. Quote depending on complexity, EU hosting. On-site Montauban kick-off, remote iterations.",
         whyHere: [
           "Montauban web & SaaS projects: food distribution and RHD logistics in the Pro à Pro mould (Metro head office, ~600 delivery rounds/day), private-label food and biscuit manufacturing (Biscuit International / Poult, Albasud), fruit and produce wholesale.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick: B2B ordering portal, reseller area, product catalogue, delivery-round configurator.",
@@ -148,7 +148,7 @@ export const MONTAUBAN_COPY: VilleCopy = {
           {
             step: "Scoping in Montauban",
             detail:
-              "On-site workshop, at your head office or on the Albasud park: goals, user journeys, audit of the existing stack and content (catalogues, delivery-round data, agri-food product sheets). Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop, at your head office or on the Albasud park: goals, user journeys, audit of the existing stack and content (catalogues, delivery-round data, agri-food product sheets). Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -220,7 +220,7 @@ export const MONTAUBAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when we augment an existing site, including wholesale e-commerce and RHD portals in peak season. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Montauban or Tarn-et-Garonne provider or taken in-house.",
+          "Firm fixed-price quote (depending on complexity): no hidden hourly drift. Go-live without downtime when we augment an existing site, including wholesale e-commerce and RHD portals in peak season. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Montauban or Tarn-et-Garonne provider or taken in-house.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const MONTAUBAN_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention sur site à Montauban ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance. Audit livré sous 5 jours après visite. Implémentation : 2 à 6 semaines.",
+      a: "Axion IA intervient partout en France, sur site ou à distance. Audit livré dans un délai précisé au devis après visite. Implémentation : 2 à 6 semaines.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Montauban ?",
@@ -244,11 +244,11 @@ export const MONTAUBAN_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux de Montauban accompagnez-vous ?",
-      a: "TPE et PME du commerce de détail (centre-ville et zone Albasud), de la construction, du transport-logistique sur l'A20, de la restauration et des services. Le 17e RG et les administrations restent hors périmètre privé.",
+      a: "PME et TPE du commerce de détail (centre-ville et zone Albasud), de la construction, du transport-logistique sur l'A20, de la restauration et des services. Le 17e RG et les administrations restent hors périmètre privé.",
     },
     {
       q: "Pourquoi du code IA sur mesure plutôt qu'un outil no-code à Montauban ?",
-      a: "Le code custom Axion-IA s'intègre durablement à vos logiciels métier (ERP, TMS, comptabilité), reste votre propriété et évite la dépendance à un éditeur SaaS — pertinent pour les TPE et PME montalbanaises qui veulent capitaliser sur la durée.",
+      a: "Le code custom Axion-IA s'intègre durablement à vos logiciels métier (ERP, TMS, comptabilité), reste votre propriété et évite la dépendance à un éditeur SaaS — pertinent pour les PME et TPE montalbanaises qui veulent capitaliser sur la durée.",
     },
   ],
 };

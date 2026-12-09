@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const FREJUS_COPY: VilleCopy = {
   pitchFr:
-    "À Fréjus, sur la Côte d'Azur varoise, Axion-IA accompagne les TPE et PME du tourisme, de l'hôtellerie, du commerce et de la construction. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à gérer leur saisonnalité, sans complexité technique ni jargon inutile.",
+    "À Fréjus, sur la Côte d'Azur varoise, Axion-IA accompagne les PME et TPE du tourisme, de l'hôtellerie, du commerce et de la construction. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à gérer leur saisonnalité, sans complexité technique ni jargon inutile.",
   pitchEn:
-    "À Fréjus, sur la Côte d'Azur varoise, Axion-IA accompagne les TPE et PME du tourisme, de l'hôtellerie, du commerce et de la construction. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à gérer leur saisonnalité, sans complexité technique ni jargon inutile.",
+    "À Fréjus, sur la Côte d'Azur varoise, Axion-IA accompagne les PME et TPE du tourisme, de l'hôtellerie, du commerce et de la construction. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à gérer leur saisonnalité, sans complexité technique ni jargon inutile.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Fréjus pour accompagner les TPE et PME locales. Entre le patrimoine romain de ses arènes, son port, son tourisme balnéaire, la base navale et la proximité du massif de l'Estérel, la ville vit d'une économie fortement touristique et saisonnière. Auprès des hôtels, restaurants, commerces et artisans, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Fréjus pour accompagner les PME et TPE locales. Entre le patrimoine romain de ses arènes, son port, son tourisme balnéaire, la base navale et la proximité du massif de l'Estérel, la ville vit d'une économie fortement touristique et saisonnière. Auprès des hôtels, restaurants, commerces et artisans, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Fréjus pour accompagner les TPE et PME locales. Entre le patrimoine romain de ses arènes, son port, son tourisme balnéaire, la base navale et la proximité du massif de l'Estérel, la ville vit d'une économie fortement touristique et saisonnière. Auprès des hôtels, restaurants, commerces et artisans, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Fréjus pour accompagner les PME et TPE locales. Entre le patrimoine romain de ses arènes, son port, son tourisme balnéaire, la base navale et la proximité du massif de l'Estérel, la ville vit d'une économie fortement touristique et saisonnière. Auprès des hôtels, restaurants, commerces et artisans, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales.",
   seoHook: "tourisme, hôtellerie & littoral",
   ecosystemFr:
-    "Fréjus est une station de la Côte d'Azur varoise dont l'économie repose largement sur le tourisme. Son riche patrimoine romain, dont ses arènes, son port de plaisance, ses plages et la proximité du massif de l'Estérel attirent une clientèle nombreuse, soutenue par une forte activité d'hôtellerie, de restauration et de commerce. La présence militaire, avec une base navale, complète ce paysage. L'économie y est marquée par une saisonnalité prononcée. Ce tissu de TPE et PME, qui doit absorber les pics estivaux avec des équipes réduites, trouve dans Axion-IA un partenaire concret pour automatiser et fluidifier ses opérations.",
+    "Fréjus est une station de la Côte d'Azur varoise dont l'économie repose largement sur le tourisme. Son riche patrimoine romain, dont ses arènes, son port de plaisance, ses plages et la proximité du massif de l'Estérel attirent une clientèle nombreuse, soutenue par une forte activité d'hôtellerie, de restauration et de commerce. La présence militaire, avec une base navale, complète ce paysage. L'économie y est marquée par une saisonnalité prononcée. Ce tissu de PME et TPE, qui doit absorber les pics estivaux avec des équipes réduites, trouve dans Axion-IA un partenaire concret pour automatiser et fluidifier ses opérations.",
   ecosystemEn:
-    "Fréjus est une station de la Côte d'Azur varoise dont l'économie repose largement sur le tourisme. Son riche patrimoine romain, dont ses arènes, son port de plaisance, ses plages et la proximité du massif de l'Estérel attirent une clientèle nombreuse, soutenue par une forte activité d'hôtellerie, de restauration et de commerce. La présence militaire, avec une base navale, complète ce paysage. L'économie y est marquée par une saisonnalité prononcée. Ce tissu de TPE et PME, qui doit absorber les pics estivaux avec des équipes réduites, trouve dans Axion-IA un partenaire concret pour automatiser et fluidifier ses opérations.",
+    "Fréjus est une station de la Côte d'Azur varoise dont l'économie repose largement sur le tourisme. Son riche patrimoine romain, dont ses arènes, son port de plaisance, ses plages et la proximité du massif de l'Estérel attirent une clientèle nombreuse, soutenue par une forte activité d'hôtellerie, de restauration et de commerce. La présence militaire, avec une base navale, complète ce paysage. L'économie y est marquée par une saisonnalité prononcée. Ce tissu de PME et TPE, qui doit absorber les pics estivaux avec des équipes réduites, trouve dans Axion-IA un partenaire concret pour automatiser et fluidifier ses opérations.",
   distancesFr:
     "Fréjus est desservie par la gare de Saint-Raphaël-Valescure toute proche, qui relie Nice en environ 1 heure et Marseille en environ 1h30. L'aéroport Nice-Côte d'Azur se situe à environ 1 heure de route par l'autoroute A8, qui dessert directement la commune. Saint-Tropez et le golfe sont accessibles en moins d'une heure. Cette position centrale sur le littoral varois facilite les déplacements de nos consultants vers les entreprises de Fréjus, Saint-Raphaël et de l'Est-Var.",
   distancesEn:
@@ -42,8 +42,8 @@ export const FREJUS_COPY: VilleCopy = {
       en: "L'implémentation à Fréjus déploie des solutions IA durables pour le tourisme, le commerce et la construction, avec une attention forte à la fiabilité en pleine saison et à la conformité RGPD des données clients.",
     },
     unAUn: {
-      fr: "Nos sessions un-à-un à Fréjus forment les dirigeants de TPE et PME à intégrer l'IA dans leur quotidien, avec des cas concrets issus de l'hôtellerie, de la restauration ou du commerce balnéaire local.",
-      en: "Nos sessions un-à-un à Fréjus forment les dirigeants de TPE et PME à intégrer l'IA dans leur quotidien, avec des cas concrets issus de l'hôtellerie, de la restauration ou du commerce balnéaire local.",
+      fr: "Nos sessions un-à-un à Fréjus forment les dirigeants de PME et TPE à intégrer l'IA dans leur quotidien, avec des cas concrets issus de l'hôtellerie, de la restauration ou du commerce balnéaire local.",
+      en: "Nos sessions un-à-un à Fréjus forment les dirigeants de PME et TPE à intégrer l'IA dans leur quotidien, avec des cas concrets issus de l'hôtellerie, de la restauration ou du commerce balnéaire local.",
     },
     sitesWeb: {
       fr: "Pour les entreprises de Fréjus, nous concevons des sites web et plateformes augmentés par l'IA : réservation en ligne pour l'hôtellerie et les loisirs, devis automatisés et assistants multilingues qui qualifient les demandes des visiteurs.",
@@ -132,11 +132,11 @@ export const FREJUS_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il rapide ?",
-            a: "Oui. Après un premier échange, nous remettons un devis à partir de 24-48 h selon la complexité du projet. La première rencontre se fait sur site à Fréjus, afin de bien comprendre votre activité et sa saisonnalité avant tout chiffrage.",
+            a: "Oui. Après un premier échange, nous remettons un devis selon la complexité du projet. La première rencontre se fait sur site à Fréjus, afin de bien comprendre votre activité et sa saisonnalité avant tout chiffrage.",
           },
         ],
         guarantees:
-          "Hébergement en Union européenne et conformité RGPD intégrées dès la conception, traitements documentés et données clients minimisées. UX/UI, mobile, e-commerce multi-CMS et IA réunis dans une même prestation, sans verrou éditeur : code, contenus et accès restent intégralement les vôtres, repris en interne ou confiés à tout prestataire de la région. Devis remis à partir de 24-48 h selon la complexité. La première rencontre a lieu sur site à Fréjus pour ancrer le projet dans la réalité de votre saison.",
+          "Hébergement en Union européenne et conformité RGPD intégrées dès la conception, traitements documentés et données clients minimisées. UX/UI, mobile, e-commerce multi-CMS et IA réunis dans une même prestation, sans verrou éditeur : code, contenus et accès restent intégralement les vôtres. Devis remis selon la complexité. La première rencontre a lieu sur site à Fréjus pour ancrer le projet dans la réalité de votre saison.",
       },
       en: {
         hero: "In Fréjus, the economy runs to a seasonal beat: heritage tourism around the Roman arena and the Saint-Léonce episcopal city, boating and dining at Port-Fréjus, year-round events at the Base Nature François Léotard, and a dense fabric of small businesses in retail, trades and construction based at the Parc d'Activités du Capitou. Axion-IA builds AI-augmented websites and SaaS platforms for these companies — online booking, automated quotes, multilingual assistants — designed to absorb the summer peaks with lean teams. UX/UI, mobile, multi-CMS e-commerce and AI in a single engagement, on site in Fréjus.",
@@ -234,7 +234,7 @@ export const FREJUS_COPY: VilleCopy = {
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Fréjus ?",
-      a: "Nous accompagnons en priorité les TPE et PME : hôtellerie, restauration, commerce, loisirs, construction et artisanat. Les ETI restent un cas marginal. Notre approche convient aux structures qui veulent un résultat concret et rapide.",
+      a: "Nous accompagnons en priorité les PME et TPE : hôtellerie, restauration, commerce, loisirs, construction et artisanat. Les ETI restent un cas marginal. Notre approche convient aux structures qui veulent un résultat concret et rapide.",
     },
     {
       q: "Comment l'IA aide-t-elle face à la saisonnalité touristique de Fréjus ?",

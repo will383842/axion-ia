@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
   pitchFr:
-    "Charleville-Mézières (08), préfecture des Ardennes et patrie de Rimbaud, est mondialement connue pour son Festival des marionnettes et son héritage de métallurgie et de forge. Son tissu économique repose sur la sous-traitance industrielle, la fonderie, le commerce et une majorité de TPE et PME. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME carolomacériennes pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Charleville-Mézières (08), préfecture des Ardennes et patrie de Rimbaud, est mondialement connue pour son Festival des marionnettes et son héritage de métallurgie et de forge. Son tissu économique repose sur la sous-traitance industrielle, la fonderie, le commerce et une majorité de PME et TPE. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME carolomacériennes pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   pitchEn:
-    "Charleville-Mézières (08), préfecture des Ardennes et patrie de Rimbaud, est mondialement connue pour son Festival des marionnettes et son héritage de métallurgie et de forge. Son tissu économique repose sur la sous-traitance industrielle, la fonderie, le commerce et une majorité de TPE et PME. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME carolomacériennes pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Charleville-Mézières (08), préfecture des Ardennes et patrie de Rimbaud, est mondialement connue pour son Festival des marionnettes et son héritage de métallurgie et de forge. Son tissu économique repose sur la sous-traitance industrielle, la fonderie, le commerce et une majorité de PME et TPE. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME carolomacériennes pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Charleville-Mézières (08, Ardennes). Nous accompagnons en priorité les TPE, puis les PME du bassin ardennais : sous-traitants de la métallurgie et de la forge, fonderies, ateliers d'usinage, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Charleville-Mézières (08, Ardennes). Nous accompagnons en priorité les TPE, puis les PME du bassin ardennais : sous-traitants de la métallurgie et de la forge, fonderies, ateliers d'usinage, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   seoHook: "métallurgie, forge & industrie",
   ecosystemFr:
-    "Charleville-Mézières est le cœur de la vallée industrielle des Ardennes, héritière d'une longue tradition de métallurgie, de forge et de fonderie. Le tissu local concentre une dense sous-traitance mécanique et automobile, des ateliers d'usinage et de production de pièces métalliques, ainsi qu'un secteur logistique en appui. Autour, le commerce de centre-ville, l'artisanat et les services aux entreprises forment un réseau de TPE et PME confronté à la nécessité de moderniser ses processus pour rester compétitif.",
+    "Charleville-Mézières est le cœur de la vallée industrielle des Ardennes, héritière d'une longue tradition de métallurgie, de forge et de fonderie. Le tissu local concentre une dense sous-traitance mécanique et automobile, des ateliers d'usinage et de production de pièces métalliques, ainsi qu'un secteur logistique en appui. Autour, le commerce de centre-ville, l'artisanat et les services aux entreprises forment un réseau de PME et TPE confronté à la nécessité de moderniser ses processus pour rester compétitif.",
   ecosystemEn:
-    "Charleville-Mézières est le cœur de la vallée industrielle des Ardennes, héritière d'une longue tradition de métallurgie, de forge et de fonderie. Le tissu local concentre une dense sous-traitance mécanique et automobile, des ateliers d'usinage et de production de pièces métalliques, ainsi qu'un secteur logistique en appui. Autour, le commerce de centre-ville, l'artisanat et les services aux entreprises forment un réseau de TPE et PME confronté à la nécessité de moderniser ses processus pour rester compétitif.",
+    "Charleville-Mézières est le cœur de la vallée industrielle des Ardennes, héritière d'une longue tradition de métallurgie, de forge et de fonderie. Le tissu local concentre une dense sous-traitance mécanique et automobile, des ateliers d'usinage et de production de pièces métalliques, ainsi qu'un secteur logistique en appui. Autour, le commerce de centre-ville, l'artisanat et les services aux entreprises forment un réseau de PME et TPE confronté à la nécessité de moderniser ses processus pour rester compétitif.",
   distancesFr:
     "Reims à environ 1h par l'A34, et sa gare TGV (Paris en 45 min). Aéroport de Charleroi Bruxelles-Sud à 1h. Sedan à 25 min, Rethel à 35 min, frontière belge à 20 min.",
   distancesEn:
@@ -30,8 +30,8 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Charleville-Mézières : diagnostic adapté aux TPE et PME ardennaises — sous-traitants métallurgie, ateliers d'usinage, commerces et services. Nous ciblons les automatisations à fort ROI.",
-      en: "Audit IA à Charleville-Mézières : diagnostic adapté aux TPE et PME ardennaises — sous-traitants métallurgie, ateliers d'usinage, commerces et services. Nous ciblons les automatisations à fort ROI.",
+      fr: "Audit IA à Charleville-Mézières : diagnostic adapté aux PME et TPE ardennaises — sous-traitants métallurgie, ateliers d'usinage, commerces et services. Nous ciblons les automatisations à fort ROI.",
+      en: "Audit IA à Charleville-Mézières : diagnostic adapté aux PME et TPE ardennaises — sous-traitants métallurgie, ateliers d'usinage, commerces et services. Nous ciblons les automatisations à fort ROI.",
     },
     interventions: {
       fr: "Interventions IA sur site à Charleville-Mézières : formats courts pour automatiser devis, planning d'atelier et tâches administratives. Vos équipes reprennent la main en autonomie.",
@@ -42,8 +42,8 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
       en: "Implémentation IA à Charleville-Mézières : agents conversationnels, automatisation des flux de production et classification documentaire pour l'industrie métallurgique. Déploiement conforme RGPD.",
     },
     unAUn: {
-      fr: "Coaching un-à-un à Charleville-Mézières : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME industrielles et commerçantes ardennaises.",
-      en: "Coaching un-à-un à Charleville-Mézières : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME industrielles et commerçantes ardennaises.",
+      fr: "Coaching un-à-un à Charleville-Mézières : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE industrielles et commerçantes ardennaises.",
+      en: "Coaching un-à-un à Charleville-Mézières : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE industrielles et commerçantes ardennaises.",
     },
     sitesWeb: {
       fr: "Sites web augmentés par l'IA à Charleville-Mézières : plateformes et outils sur mesure pour sous-traitants industriels, artisans et commerces des Ardennes, avec automatisations et SEO local.",
@@ -132,11 +132,11 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
           },
           {
             q: "Quels sont vos délais et où intervenez-vous ?",
-            a: "Nous établissons un devis à partir de 24-48 h selon la complexité, après le cadrage. Nous intervenons sur site à Charleville-Mézières et dans l'agglomération Ardenne Métropole — Villers-Semeuse, les Ayvelles, Nouzonville, Bogny-sur-Meuse, Sedan — et travaillons aussi en visio. Axion IA intervient partout en France, sur site ou à distance.",
+            a: "Nous établissons un devis selon la complexité, après le cadrage. Nous intervenons sur site à Charleville-Mézières et dans l'agglomération Ardenne Métropole — Villers-Semeuse, les Ayvelles, Nouzonville, Bogny-sur-Meuse, Sedan — et travaillons aussi en visio. Axion IA intervient partout en France, sur site ou à distance.",
           },
         ],
         guarantees:
-          "Vous restez propriétaire du code, des contenus et de tous les accès : aucun verrou éditeur, aucune dépendance contractuelle durable à Axion-IA. Hébergement en Union européenne, conformité RGPD par défaut. Sites optimisés pour la performance (Core Web Vitals) et le mobile, indispensables aux catalogues volumineux de pièces industrielles ou de produits e-commerce. Devis établi à partir de 24-48 h selon la complexité ; vos équipes sont formées pour gérer contenus et automatisations en autonomie après la livraison.",
+          "Des contenus et de tous les accès : aucun verrou éditeur, aucune dépendance contractuelle durable à Axion-IA. Hébergement en Union européenne, conformité RGPD par défaut. Sites optimisés pour la performance (Core Web Vitals) et le mobile, indispensables aux catalogues volumineux de pièces industrielles ou de produits e-commerce. Devis établi selon la complexité ; vos équipes sont formées pour gérer contenus et automatisations en autonomie après la livraison.",
       },
       en: {
         hero: "In Charleville-Mézières, the digital fabric lives in the shadow of an industrial reality: the Stellantis foundry at Les Ayvelles — Europe's largest automotive foundry, around 2,200 employees, in the middle of an aluminium shift to make parts for the e-208, Opel Corsa-e and DS3 — feeds a dense Ardennes mechanical subcontracting base (machining, casting, surface treatment in the Wheelabrator vein). Axion-IA designs AI-augmented websites and SaaS platforms for these subcontractors, but also for the city's singular ecosystem: leather goods and cast-iron craft (Maroquinerie des Ardennes in Bogny-sur-Meuse, Invicta stoves in Vivier-au-Court), agri-industry (Mondelez), and the world's only capital of puppet arts (biennial World Festival, ESNAM, International Institute, Pôle Jacques Félix). Custom code, UX/UI, mobile, multi-CMS e-commerce, EU hosting compliant with GDPR.",
@@ -230,11 +230,11 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Charleville-Mézières et dans les Ardennes ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Charleville-Mézières et des communes voisines : Nouzonville, Bogny-sur-Meuse, Villers-Semeuse, Sedan. Nous nous déplaçons sur site et travaillons en visio.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Charleville-Mézières et des communes voisines : Nouzonville, Bogny-sur-Meuse, Villers-Semeuse, Sedan. Nous nous déplaçons sur site et travaillons en visio.",
     },
     {
       q: "Travaillez-vous avec la filière métallurgie et forge ?",
-      a: "Oui. Beaucoup de TPE et PME ardennaises sont sous-traitantes de la mécanique et de la fonderie. Nous automatisons leurs devis, leurs flux de production, leur planning d'atelier et leur classification documentaire.",
+      a: "Oui. Beaucoup de PME et TPE ardennaises sont sous-traitantes de la mécanique et de la fonderie. Nous automatisons leurs devis, leurs flux de production, leur planning d'atelier et leur classification documentaire.",
     },
     {
       q: "Accompagnez-vous les commerces et les artisans du centre-ville ?",

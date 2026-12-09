@@ -38,12 +38,12 @@ export const VALDALLIERE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Valdallière : formats adaptés à l'exploitation agricole, laiterie, atelier BTP ou commerce rural. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Valdallière : gestion troupeaux bovin, prédiction production laitière, automatisation traçabilité, agents conversationnels vente directe. Adapté TPE/PME bocage.",
-      en: "Implémentation IA à Valdallière : gestion troupeaux bovin, prédiction production laitière, automatisation traçabilité, agents conversationnels vente directe. Adapté TPE/PME bocage.",
+      fr: "Implémentation IA à Valdallière : gestion troupeaux bovin, prédiction production laitière, automatisation traçabilité, agents conversationnels vente directe. Adapté PME/TPE bocage.",
+      en: "Implémentation IA à Valdallière : gestion troupeaux bovin, prédiction production laitière, automatisation traçabilité, agents conversationnels vente directe. Adapté PME/TPE bocage.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Valdallière : sessions dans votre exploitation, laiterie, atelier ou en visio. Agriculteurs, dirigeants agroalimentaires, artisans BTP, gérants TPE/PME bocage.",
-      en: "Coaching 1-to-1 à Valdallière : sessions dans votre exploitation, laiterie, atelier ou en visio. Agriculteurs, dirigeants agroalimentaires, artisans BTP, gérants TPE/PME bocage.",
+      fr: "Coaching 1-to-1 à Valdallière : sessions dans votre exploitation, laiterie, atelier ou en visio. Agriculteurs, dirigeants agroalimentaires, artisans BTP, gérants PME/TPE bocage.",
+      en: "Coaching 1-to-1 à Valdallière : sessions dans votre exploitation, laiterie, atelier ou en visio. Agriculteurs, dirigeants agroalimentaires, artisans BTP, gérants PME/TPE bocage.",
     },
   },
   faqGeolocalisee: [

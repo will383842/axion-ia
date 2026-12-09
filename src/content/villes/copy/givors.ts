@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const GIVORS_COPY: VilleCopy = {
   pitchFr:
-    "À Givors, dans le sud lyonnais, Axion-IA accompagne les TPE et PME de l'industrie, de la logistique, de la construction et du commerce. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à fiabiliser leurs processus, sans complexité technique ni jargon inutile.",
+    "À Givors, dans le sud lyonnais, Axion-IA accompagne les PME et TPE de l'industrie, de la logistique, de la construction et du commerce. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à fiabiliser leurs processus, sans complexité technique ni jargon inutile.",
   pitchEn:
-    "À Givors, dans le sud lyonnais, Axion-IA accompagne les TPE et PME de l'industrie, de la logistique, de la construction et du commerce. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à fiabiliser leurs processus, sans complexité technique ni jargon inutile.",
+    "À Givors, dans le sud lyonnais, Axion-IA accompagne les PME et TPE de l'industrie, de la logistique, de la construction et du commerce. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à fiabiliser leurs processus, sans complexité technique ni jargon inutile.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Givors pour accompagner les TPE et PME locales. Au confluent du Rhône et du Gier, marquée par sa tradition verrière et son tissu industriel, la ville constitue une porte d'entrée logistique du sud lyonnais. Auprès des PME industrielles, des prestataires logistiques, des artisans et des commerces, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Givors pour accompagner les PME et TPE locales. Au confluent du Rhône et du Gier, marquée par sa tradition verrière et son tissu industriel, la ville constitue une porte d'entrée logistique du sud lyonnais. Auprès des PME industrielles, des prestataires logistiques, des artisans et des commerces, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Givors pour accompagner les TPE et PME locales. Au confluent du Rhône et du Gier, marquée par sa tradition verrière et son tissu industriel, la ville constitue une porte d'entrée logistique du sud lyonnais. Auprès des PME industrielles, des prestataires logistiques, des artisans et des commerces, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Givors pour accompagner les PME et TPE locales. Au confluent du Rhône et du Gier, marquée par sa tradition verrière et son tissu industriel, la ville constitue une porte d'entrée logistique du sud lyonnais. Auprès des PME industrielles, des prestataires logistiques, des artisans et des commerces, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
   seoHook: "industrie, verre & logistique",
   ecosystemFr:
-    "Givors occupe une position stratégique au sud de Lyon, au confluent du Rhône et du Gier, à la charnière entre la métropole lyonnaise et la vallée de la chimie. La ville porte un héritage industriel fort, marqué par sa tradition verrière historique, et conserve un tissu de PME manufacturières, de prestataires logistiques et d'entreprises du bâtiment. Son positionnement sur les axes de la vallée du Rhône en fait un point de passage logistique important. Ce réseau de TPE et PME, souvent peu équipé en outils numériques avancés, trouve dans Axion-IA un partenaire pragmatique pour automatiser ses opérations et gagner en compétitivité.",
+    "Givors occupe une position stratégique au sud de Lyon, au confluent du Rhône et du Gier, à la charnière entre la métropole lyonnaise et la vallée de la chimie. La ville porte un héritage industriel fort, marqué par sa tradition verrière historique, et conserve un tissu de PME manufacturières, de prestataires logistiques et d'entreprises du bâtiment. Son positionnement sur les axes de la vallée du Rhône en fait un point de passage logistique important. Ce réseau de PME et TPE, souvent peu équipé en outils numériques avancés, trouve dans Axion-IA un partenaire pragmatique pour automatiser ses opérations et gagner en compétitivité.",
   ecosystemEn:
-    "Givors occupe une position stratégique au sud de Lyon, au confluent du Rhône et du Gier, à la charnière entre la métropole lyonnaise et la vallée de la chimie. La ville porte un héritage industriel fort, marqué par sa tradition verrière historique, et conserve un tissu de PME manufacturières, de prestataires logistiques et d'entreprises du bâtiment. Son positionnement sur les axes de la vallée du Rhône en fait un point de passage logistique important. Ce réseau de TPE et PME, souvent peu équipé en outils numériques avancés, trouve dans Axion-IA un partenaire pragmatique pour automatiser ses opérations et gagner en compétitivité.",
+    "Givors occupe une position stratégique au sud de Lyon, au confluent du Rhône et du Gier, à la charnière entre la métropole lyonnaise et la vallée de la chimie. La ville porte un héritage industriel fort, marqué par sa tradition verrière historique, et conserve un tissu de PME manufacturières, de prestataires logistiques et d'entreprises du bâtiment. Son positionnement sur les axes de la vallée du Rhône en fait un point de passage logistique important. Ce réseau de PME et TPE, souvent peu équipé en outils numériques avancés, trouve dans Axion-IA un partenaire pragmatique pour automatiser ses opérations et gagner en compétitivité.",
   distancesFr:
     "Givors est reliée au centre de Lyon en environ 25 minutes par le train depuis la gare de Givors-Ville, et l'autoroute A47 dessert directement la commune vers Lyon et Saint-Étienne. La gare TGV Lyon Part-Dieu est accessible en une trentaine de minutes, et l'aéroport Lyon-Saint-Exupéry à environ 40 minutes par la Rocade Est. Cette desserte sur l'axe rhodanien facilite les déplacements de nos consultants vers les zones d'activités de Givors, Grigny et de la vallée du Gier.",
   distancesEn:
@@ -42,8 +42,8 @@ export const GIVORS_COPY: VilleCopy = {
       en: "L'implémentation à Givors déploie des solutions IA durables pour l'industrie, la logistique et la construction, avec une attention forte à la traçabilité, à la fiabilité opérationnelle et à la conformité RGPD.",
     },
     unAUn: {
-      fr: "Nos sessions un-à-un à Givors forment les dirigeants de TPE et PME à intégrer l'IA dans leur quotidien, avec des cas concrets issus de l'industrie, de la logistique ou du bâtiment local.",
-      en: "Nos sessions un-à-un à Givors forment les dirigeants de TPE et PME à intégrer l'IA dans leur quotidien, avec des cas concrets issus de l'industrie, de la logistique ou du bâtiment local.",
+      fr: "Nos sessions un-à-un à Givors forment les dirigeants de PME et TPE à intégrer l'IA dans leur quotidien, avec des cas concrets issus de l'industrie, de la logistique ou du bâtiment local.",
+      en: "Nos sessions un-à-un à Givors forment les dirigeants de PME et TPE à intégrer l'IA dans leur quotidien, avec des cas concrets issus de l'industrie, de la logistique ou du bâtiment local.",
     },
     sitesWeb: {
       fr: "Pour les entreprises de Givors, nous concevons des sites web et plateformes augmentés par l'IA : portails de commande pour clients professionnels, devis logistiques automatisés et assistants qualifiant les demandes B2B entrantes.",
@@ -53,7 +53,7 @@ export const GIVORS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Givors des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, portails de commande B2B, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville du sud lyonnais, au confluent du Rhône et du Gier, héritière d'une tradition verrière (la Verrerie de Givors a marqué l'identité industrielle locale) et portée par un tissu de PME manufacturières, de prestataires logistiques le long de l'A47 et d'artisans du bâtiment. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, pas de verrou. Kick-off en présentiel à Givors, itérations à distance le long de l'axe rhodanien jusqu'à Lyon et Saint-Étienne.",
+        hero: "Axion-IA conçoit et augmente à Givors des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, portails de commande B2B, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville du sud lyonnais, au confluent du Rhône et du Gier, héritière d'une tradition verrière (la Verrerie de Givors a marqué l'identité industrielle locale) et portée par un tissu de PME manufacturières, de prestataires logistiques le long de l'A47 et d'artisans du bâtiment. Devis selon la complexité, hébergement UE, pas de verrou. Kick-off en présentiel à Givors, itérations à distance le long de l'axe rhodanien jusqu'à Lyon et Saint-Étienne.",
         whyHere: [
           "Tissu industriel et verrier de tradition : héritière de la Verrerie de Givors et adossée à la filière verre-emballage de la vallée du Rhône, la ville concentre des PME manufacturières. Pour elles, on construit des portails clients, des configurateurs de produits techniques et des catalogues en ligne reliés à votre ERP, avec devis automatisés, fiches matière et suivi de commande en temps réel.",
           "Carrefour logistique de la vallée du Rhône : positionnée sur l'A47 (Lyon–Saint-Étienne), desservie par la gare de Givors-Ville et bordée par le port fluvial sur le Rhône, Givors est un point de passage clé. Nos plateformes orchestrent prise de commande B2B, devis transport, suivi d'expédition et qualification des demandes entrantes par agents IA, pour les prestataires d'entreposage et de transport routier.",
@@ -64,7 +64,7 @@ export const GIVORS_COPY: VilleCopy = {
           {
             step: "Cadrage à Givors",
             detail:
-              "Atelier sur site (centre-ville, zones d'activités des Vernes, secteur de Grigny, vallée du Gier) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes industrielles ou logistiques. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville, zones d'activités des Vernes, secteur de Grigny, vallée du Gier) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes industrielles ou logistiques. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const GIVORS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Transfert de compétences à vos équipes de Givors et Grigny : elles pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout moment.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Transfert de compétences à vos équipes de Givors et Grigny : elles pilotent l'outil en autonomie, transférable à tout moment.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const GIVORS_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à Givors — sur site, dans vos locaux du centre-ville, des Vernes ou de Grigny — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
+            a: "Oui. Après le cadrage à Givors — sur site, dans vos locaux du centre-ville, des Vernes ou de Grigny — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison industrielle ou logistique. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Solution transférable à tout prestataire d'Auvergne-Rhône-Alpes ou reprise en interne par vos équipes de Givors et du sud lyonnais.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison industrielle ou logistique. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Givors des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, portails de commande B2B, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville du sud lyonnais, au confluent du Rhône et du Gier, héritière d'une tradition verrière (la Verrerie de Givors a marqué l'identité industrielle locale) et portée par un tissu de PME manufacturières, de prestataires logistiques le long de l'A47 et d'artisans du bâtiment. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, pas de verrou. Kick-off en présentiel à Givors, itérations à distance le long de l'axe rhodanien jusqu'à Lyon et Saint-Étienne.",
+        hero: "Axion-IA conçoit et augmente à Givors des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, portails de commande B2B, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville du sud lyonnais, au confluent du Rhône et du Gier, héritière d'une tradition verrière (la Verrerie de Givors a marqué l'identité industrielle locale) et portée par un tissu de PME manufacturières, de prestataires logistiques le long de l'A47 et d'artisans du bâtiment. Devis selon la complexité, hébergement UE, pas de verrou. Kick-off en présentiel à Givors, itérations à distance le long de l'axe rhodanien jusqu'à Lyon et Saint-Étienne.",
         whyHere: [
           "Tissu industriel et verrier de tradition : héritière de la Verrerie de Givors et adossée à la filière verre-emballage de la vallée du Rhône, la ville concentre des PME manufacturières. Pour elles, on construit des portails clients, des configurateurs de produits techniques et des catalogues en ligne reliés à votre ERP, avec devis automatisés, fiches matière et suivi de commande en temps réel.",
           "Carrefour logistique de la vallée du Rhône : positionnée sur l'A47 (Lyon–Saint-Étienne), desservie par la gare de Givors-Ville et bordée par le port fluvial sur le Rhône, Givors est un point de passage clé. Nos plateformes orchestrent prise de commande B2B, devis transport, suivi d'expédition et qualification des demandes entrantes par agents IA, pour les prestataires d'entreposage et de transport routier.",
@@ -150,7 +150,7 @@ export const GIVORS_COPY: VilleCopy = {
           {
             step: "Cadrage à Givors",
             detail:
-              "Atelier sur site (centre-ville, zones d'activités des Vernes, secteur de Grigny, vallée du Gier) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes industrielles ou logistiques. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville, zones d'activités des Vernes, secteur de Grigny, vallée du Gier) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes industrielles ou logistiques. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const GIVORS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Transfert de compétences à vos équipes de Givors et Grigny : elles pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout moment.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Transfert de compétences à vos équipes de Givors et Grigny : elles pilotent l'outil en autonomie, transférable à tout moment.",
           },
         ],
         pricing: [
@@ -218,11 +218,11 @@ export const GIVORS_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à Givors — sur site, dans vos locaux du centre-ville, des Vernes ou de Grigny — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
+            a: "Oui. Après le cadrage à Givors — sur site, dans vos locaux du centre-ville, des Vernes ou de Grigny — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison industrielle ou logistique. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Solution transférable à tout prestataire d'Auvergne-Rhône-Alpes ou reprise en interne par vos équipes de Givors et du sud lyonnais.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison industrielle ou logistique. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
     },
   },
@@ -234,7 +234,7 @@ export const GIVORS_COPY: VilleCopy = {
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Givors ?",
-      a: "Nous accompagnons en priorité les TPE et PME : industrie manufacturière, logistique, transport, construction et commerce. Les ETI restent un cas marginal. Notre approche est calibrée pour des structures aux ressources limitées qui veulent un retour rapide.",
+      a: "Nous accompagnons en priorité les PME et TPE : industrie manufacturière, logistique, transport, construction et commerce. Les ETI restent un cas marginal. Notre approche est calibrée pour des structures aux ressources limitées qui veulent un retour rapide.",
     },
     {
       q: "Par quoi commence une mission IA à Givors ?",

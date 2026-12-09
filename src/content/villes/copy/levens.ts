@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const LEVENS_COPY: VilleCopy = {
   pitchFr:
-    "Levens (06), village perché du moyen-pays niçois à 600 m d'altitude, domine la vallée de la Vésubie et offre un panorama exceptionnel sur les Alpes et la mer. Tissu TPE/PME artisanat BTP, commerces de village, professions libérales, tourisme nature et agriculture de montagne. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Levens (06), village perché du moyen-pays niçois à 600 m d'altitude, domine la vallée de la Vésubie et offre un panorama exceptionnel sur les Alpes et la mer. Tissu PME/TPE artisanat BTP, commerces de village, professions libérales, tourisme nature et agriculture de montagne. Axion-IA répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Levens (06), village perché du moyen-pays niçois à 600 m d'altitude, domine la vallée de la Vésubie et offre un panorama exceptionnel sur les Alpes et la mer. Tissu TPE/PME artisanat BTP, commerces de village, professions libérales, tourisme nature et agriculture de montagne. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Levens (06), village perché du moyen-pays niçois à 600 m d'altitude, domine la vallée de la Vésubie et offre un panorama exceptionnel sur les Alpes et la mer. Tissu PME/TPE artisanat BTP, commerces de village, professions libérales, tourisme nature et agriculture de montagne. Axion-IA répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Levens (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, acteurs tourisme nature et agriculteurs de montagne du moyen-pays niçois.",
   directAnswerEn:
@@ -38,8 +38,8 @@ export const LEVENS_COPY: VilleCopy = {
       en: "Interventions IA sur site à Levens : formats adaptés au gîte, commerce de village, atelier artisan ou cabinet. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
     },
     implementation: {
-      fr: "Implémentation IA à Levens : agents conversationnels tourisme, automatisation réservations gîtes, gestion avis visiteurs, devis BTP automatisés, CRM augmenté. Adapté aux TPE/PME montagne et tourisme.",
-      en: "Implémentation IA à Levens : agents conversationnels tourisme, automatisation réservations gîtes, gestion avis visiteurs, devis BTP automatisés, CRM augmenté. Adapté aux TPE/PME montagne et tourisme.",
+      fr: "Implémentation IA à Levens : agents conversationnels tourisme, automatisation réservations gîtes, gestion avis visiteurs, devis BTP automatisés, CRM augmenté. Adapté aux PME/TPE montagne et tourisme.",
+      en: "Implémentation IA à Levens : agents conversationnels tourisme, automatisation réservations gîtes, gestion avis visiteurs, devis BTP automatisés, CRM augmenté. Adapté aux PME/TPE montagne et tourisme.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Levens : sessions dans votre gîte, commerce, atelier ou en visio. Gérants hébergements, artisans BTP, commerçants et professions libérales du moyen-pays souhaitant maîtriser l'IA.",

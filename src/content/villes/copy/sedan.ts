@@ -10,9 +10,9 @@ export const SEDAN_COPY: VilleCopy = {
     "Sedan (08), sous-préfecture des Ardennes en bord de Meuse, abrite le plus grand château fort d'Europe (35 000 m²) et un patrimoine industriel textile (drap de Sedan) reconverti vers la métallurgie et les services. TPE artisans, PME industrielles, commerçants de centre-ville, acteurs touristiques et professions libérales forment le tissu économique local. Axion-IA y déploie son expertise pour toutes les organisations du Sedanais.",
   seoHook: "industrie, tourisme & métallurgie ardennaise",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sedan (08). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et métallurgiques, commerçants, acteurs touristiques du château fort et professions libérales du Sedanais. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sedan (08). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et métallurgiques, commerçants, acteurs touristiques du château fort et professions libérales du Sedanais. Audit sur place sur mesure, démarrage dans un délai précisé au devis.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sedan (08). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et métallurgiques, commerçants, acteurs touristiques du château fort et professions libérales du Sedanais. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sedan (08). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et métallurgiques, commerçants, acteurs touristiques du château fort et professions libérales du Sedanais. Audit sur place sur mesure, démarrage dans un délai précisé au devis.",
   ecosystemFr:
     "Sedan (environ 16 700 habitants) est la deuxième ville des Ardennes et sous-préfecture. Bordée par la Meuse, la commune est dominée par son château fort médiéval, plus vaste forteresse d'Europe. Héritière du drap de Sedan (textile prestigieux XVIIe-XXe siècle), l'économie locale s'est reconvertie vers la métallurgie, la fonderie, l'agroalimentaire et les services. Le tourisme patrimonial, le commerce de proximité et l'artisanat structurent également l'activité.",
   ecosystemEn:
@@ -42,8 +42,8 @@ export const SEDAN_COPY: VilleCopy = {
       en: "Implémentation IA à Sedan : maintenance prédictive métallurgie, optimisation chaîne de production agroalimentaire, agents conversationnels accueil château fort, gestion documentaire PME industrielles. Adapté au tissu Sedanais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sedan : sessions individuelles pour dirigeants TPE/PME industrielles, artisans, commerçants et professions libérales du Sedanais souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Sedan : sessions individuelles pour dirigeants TPE/PME industrielles, artisans, commerçants et professions libérales du Sedanais souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Sedan : sessions individuelles pour dirigeants PME/TPE industrielles, artisans, commerçants et professions libérales du Sedanais souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Sedan : sessions individuelles pour dirigeants PME/TPE industrielles, artisans, commerçants et professions libérales du Sedanais souhaitant maîtriser l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const SEDAN_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Sedan  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME sedanaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux PME et TPE sedanaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Quels services IA pour les acteurs touristiques du château de Sedan ?",
@@ -65,7 +65,7 @@ export const SEDAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA à Sedan ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nous intervenons partout en France, sur place ou à distance. Livrable actionnable.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance. Livrable actionnable.",
     },
   ],
 };

@@ -38,12 +38,12 @@ export const BAISIEUX_COPY: VilleCopy = {
       en: "Interventions IA sur site à Baisieux : formats adaptés aux bureaux PME, ateliers artisans, commerces et cabinets. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Baisieux : automatisation flux logistique transfrontalier, agents IA service client bilingue FR/NL, classification documents douaniers, prédiction commandes. Adapté TPE/PME est lillois.",
-      en: "Implémentation IA à Baisieux : automatisation flux logistique transfrontalier, agents IA service client bilingue FR/NL, classification documents douaniers, prédiction commandes. Adapté TPE/PME est lillois.",
+      fr: "Implémentation IA à Baisieux : automatisation flux logistique transfrontalier, agents IA service client bilingue FR/NL, classification documents douaniers, prédiction commandes. Adapté PME/TPE est lillois.",
+      en: "Implémentation IA à Baisieux : automatisation flux logistique transfrontalier, agents IA service client bilingue FR/NL, classification documents douaniers, prédiction commandes. Adapté PME/TPE est lillois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Baisieux : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans, commerçants, professions libérales et acteurs transfrontaliers de l'est lillois.",
-      en: "Coaching 1-to-1 à Baisieux : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans, commerçants, professions libérales et acteurs transfrontaliers de l'est lillois.",
+      fr: "Coaching 1-to-1 à Baisieux : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans, commerçants, professions libérales et acteurs transfrontaliers de l'est lillois.",
+      en: "Coaching 1-to-1 à Baisieux : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans, commerçants, professions libérales et acteurs transfrontaliers de l'est lillois.",
     },
   },
   faqGeolocalisee: [

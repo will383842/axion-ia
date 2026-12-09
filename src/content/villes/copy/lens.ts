@@ -7,18 +7,18 @@ import type { VilleCopy } from "./types";
 
 export const LENS_COPY: VilleCopy = {
   pitchFr:
-    "Lens (32 920 habitants, 62300), sous-préfecture du Pas-de-Calais en région Hauts-de-France, cœur de la Communauté d'agglomération de Lens-Liévin (36 communes, 242 591 habitants), forme avec Douai la 10e agglomération française. Axion-IA, cabinet IA pour TPE et PME francophones, se déplace sur place pour accompagner les artisans, commerçants et PME issues du bassin minier reconverti : santé, logistique, services tertiaires, commerce de détail, métallurgie et industrie agroalimentaire. Notre code est custom (pas de no-code) : automatisation de devis, relances clients, comptes-rendus de chantier, suivi opérationnel. Tarifs publics dès {{price:audit-flash|flat}}.",
+    "Lens (32 920 habitants, 62300), sous-préfecture du Pas-de-Calais en région Hauts-de-France, cœur de la Communauté d'agglomération de Lens-Liévin (36 communes, 242 591 habitants), forme avec Douai la 10e agglomération française. Axion-IA, cabinet IA pour PME et TPE francophones, se déplace sur place pour accompagner les artisans, commerçants et PME issues du bassin minier reconverti : santé, logistique, services tertiaires, commerce de détail, métallurgie et industrie agroalimentaire. Notre code est custom (pas de no-code) : automatisation de devis, relances clients, comptes-rendus de chantier, suivi opérationnel. Tarifs publics dès {{price:audit-flash|flat}}.",
   pitchEn:
-    "Lens (32 920 habitants, 62300), sous-préfecture du Pas-de-Calais en région Hauts-de-France, cœur de la Communauté d'agglomération de Lens-Liévin (36 communes, 242 591 habitants), forme avec Douai la 10e agglomération française. Axion-IA, cabinet IA pour TPE et PME francophones, se déplace sur place pour accompagner les artisans, commerçants et PME issues du bassin minier reconverti : santé, logistique, services tertiaires, commerce de détail, métallurgie et industrie agroalimentaire. Notre code est custom (pas de no-code) : automatisation de devis, relances clients, comptes-rendus de chantier, suivi opérationnel. Tarifs publics dès {{price:audit-flash|flat}}.",
+    "Lens (32 920 habitants, 62300), sous-préfecture du Pas-de-Calais en région Hauts-de-France, cœur de la Communauté d'agglomération de Lens-Liévin (36 communes, 242 591 habitants), forme avec Douai la 10e agglomération française. Axion-IA, cabinet IA pour PME et TPE francophones, se déplace sur place pour accompagner les artisans, commerçants et PME issues du bassin minier reconverti : santé, logistique, services tertiaires, commerce de détail, métallurgie et industrie agroalimentaire. Notre code est custom (pas de no-code) : automatisation de devis, relances clients, comptes-rendus de chantier, suivi opérationnel. Tarifs publics dès {{price:audit-flash|flat}}.",
   directAnswerFr:
-    "À Lens (62300, Pas-de-Calais, Hauts-de-France), Axion-IA accompagne les TPE et PME du bassin minier reconverti : commerces de centre-ville, artisans BTP, PME logistiques, professionnels de santé, restaurateurs et industries agroalimentaires. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de no-code) pour libérer du temps sur les tâches administratives répétitives. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}. Nous nous déplaçons chez vous, partout en France.",
+    "À Lens (62300, Pas-de-Calais, Hauts-de-France), Axion-IA accompagne les PME et TPE du bassin minier reconverti : commerces de centre-ville, artisans BTP, PME logistiques, professionnels de santé, restaurateurs et industries agroalimentaires. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de no-code) pour libérer du temps sur les tâches administratives répétitives. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}. Nous nous déplaçons chez vous, partout en France.",
   directAnswerEn:
-    "À Lens (62300, Pas-de-Calais, Hauts-de-France), Axion-IA accompagne les TPE et PME du bassin minier reconverti : commerces de centre-ville, artisans BTP, PME logistiques, professionnels de santé, restaurateurs et industries agroalimentaires. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de no-code) pour libérer du temps sur les tâches administratives répétitives. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}. Nous nous déplaçons chez vous, partout en France.",
-  seoHook: "TPE/PME bassin minier Lens-Liévin",
+    "À Lens (62300, Pas-de-Calais, Hauts-de-France), Axion-IA accompagne les PME et TPE du bassin minier reconverti : commerces de centre-ville, artisans BTP, PME logistiques, professionnels de santé, restaurateurs et industries agroalimentaires. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de no-code) pour libérer du temps sur les tâches administratives répétitives. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}. Nous nous déplaçons chez vous, partout en France.",
+  seoHook: "PME/TPE bassin minier Lens-Liévin",
   ecosystemFr:
-    "Lens forme avec Liévin, Avion, Sallaumines, Loos-en-Gohelle, Loison-sous-Lens, Éleu-dit-Leauwette et Vendin-le-Vieil le cœur de la Communauté d'agglomération Lens-Liévin. L'écosystème économique, longtemps dominé par l'extraction houillère, s'est reconverti vers la santé, le tertiaire, la logistique, la métallurgie et l'agroalimentaire. L'ouverture du musée Louvre-Lens en décembre 2012 a accéléré la dynamique touristique et culturelle locale. Le tissu local est dominé par les TPE et PME, avec quelques ETI industrielles.",
+    "Lens forme avec Liévin, Avion, Sallaumines, Loos-en-Gohelle, Loison-sous-Lens, Éleu-dit-Leauwette et Vendin-le-Vieil le cœur de la Communauté d'agglomération Lens-Liévin. L'écosystème économique, longtemps dominé par l'extraction houillère, s'est reconverti vers la santé, le tertiaire, la logistique, la métallurgie et l'agroalimentaire. L'ouverture du musée Louvre-Lens en décembre 2012 a accéléré la dynamique touristique et culturelle locale. Le tissu local est dominé par les PME et TPE, avec quelques ETI industrielles.",
   ecosystemEn:
-    "Lens forme avec Liévin, Avion, Sallaumines, Loos-en-Gohelle, Loison-sous-Lens, Éleu-dit-Leauwette et Vendin-le-Vieil le cœur de la Communauté d'agglomération Lens-Liévin. L'écosystème économique, longtemps dominé par l'extraction houillère, s'est reconverti vers la santé, le tertiaire, la logistique, la métallurgie et l'agroalimentaire. L'ouverture du musée Louvre-Lens en décembre 2012 a accéléré la dynamique touristique et culturelle locale. Le tissu local est dominé par les TPE et PME, avec quelques ETI industrielles.",
+    "Lens forme avec Liévin, Avion, Sallaumines, Loos-en-Gohelle, Loison-sous-Lens, Éleu-dit-Leauwette et Vendin-le-Vieil le cœur de la Communauté d'agglomération Lens-Liévin. L'écosystème économique, longtemps dominé par l'extraction houillère, s'est reconverti vers la santé, le tertiaire, la logistique, la métallurgie et l'agroalimentaire. L'ouverture du musée Louvre-Lens en décembre 2012 a accéléré la dynamique touristique et culturelle locale. Le tissu local est dominé par les PME et TPE, avec quelques ETI industrielles.",
   distancesFr:
     "Lens est à 27 km au sud-ouest de Lille, 180 km au nord de Paris, 90 km au sud-est de Calais. Aéroport Lille-Lesquin à 34 km. Gare de Lens en centre-ville (TER Hauts-de-France), accès TGV via Lille-Europe (~30 min en TER).",
   distancesEn:
@@ -33,8 +33,8 @@ export const LENS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place sur site à Lens pour cartographier les automatisations prioritaires d'une TPE ou PME du bassin minier — dès {{price:audit-flash|flat}}.",
-      en: "Audit sur place sur site à Lens pour cartographier les automatisations prioritaires d'une TPE ou PME du bassin minier — dès {{price:audit-flash|flat}}.",
+      fr: "Audit sur place sur site à Lens pour cartographier les automatisations prioritaires d'une PME ou TPE du bassin minier — dès {{price:audit-flash|flat}}.",
+      en: "Audit sur place sur site à Lens pour cartographier les automatisations prioritaires d'une PME ou TPE du bassin minier — dès {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Intervention sur site à Lens pour automatiser devis, relances et comptes-rendus dans les commerces, BTP et logistique — dès {{price:intervention-4h|flat}}.",
@@ -45,8 +45,8 @@ export const LENS_COPY: VilleCopy = {
       en: "Implémentation d'agents IA custom (Node, Python, Postgres) connectés à votre CRM ou ERP à Lens — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Accompagnement 1-to-1 d'un dirigeant TPE/PME à Lens pour cadrer un premier cas d'usage IA opérationnel — dès {{price:intervention-dirigeants|flat}}.",
-      en: "Accompagnement 1-to-1 d'un dirigeant TPE/PME à Lens pour cadrer un premier cas d'usage IA opérationnel — dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Accompagnement 1-to-1 d'un dirigeant PME/TPE à Lens pour cadrer un premier cas d'usage IA opérationnel — dès {{price:intervention-dirigeants|flat}}.",
+      en: "Accompagnement 1-to-1 d'un dirigeant PME/TPE à Lens pour cadrer un premier cas d'usage IA opérationnel — dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -119,11 +119,11 @@ export const LENS_COPY: VilleCopy = {
           },
           {
             q: "Comment garantissez-vous la conformité RGPD pour un site lié au Centre Hospitalier de Lens ou au secteur santé ?",
-            a: "La santé et l'action sociale forment le premier secteur d'emploi du bassin, autour du Centre Hospitalier de Lens (~2 500 salariés). Nos plateformes hébergent les données en Union européenne, avec DPA contractuel, minimisation des données et code custom (pas de SaaS no-code non maîtrisé). Vous restez propriétaire de l'infrastructure et des données patients.",
+            a: "La santé et l'action sociale forment le premier secteur d'emploi du bassin, autour du Centre Hospitalier de Lens (~2 500 salariés). Nos plateformes hébergent les données en Union européenne, avec DPA contractuel, minimisation des données et code custom (pas de SaaS no-code non maîtrisé).",
           },
           {
             q: "Quels délais pour démarrer un projet de site ou de SaaS à Lens ?",
-            a: "Le devis est remis à partir de 24 à 48 heures selon la complexité du projet. Nous nous déplaçons sur site à Lens et sur Delta 3 / Euralogistic à Dourges pour le kick-off, puis travaillons en itérations avec des points réguliers. Le calendrier précis est fixé au cadrage.",
+            a: "Le devis est remis selon la complexité du projet. Nous nous déplaçons sur site à Lens et sur Delta 3 / Euralogistic à Dourges pour le kick-off, puis travaillons en itérations avec des points réguliers. Le calendrier précis est fixé au cadrage.",
           },
           {
             q: "Travaillez-vous sur des plateformes pour le tourisme culturel et le RC Lens ?",
@@ -131,11 +131,11 @@ export const LENS_COPY: VilleCopy = {
           },
           {
             q: "Faut-il un gros budget pour une boutique en ligne d'un commerce du centre de Lens ?",
-            a: "Non. Pour un commerçant, un artisan BTP ou un restaurateur lensois, nous démarrons par une vitrine ou une boutique e-commerce mobile-first, avec prise de rendez-vous et premières automatisations IA. La plateforme évolue ensuite par paliers, sans abonnement caché et sans verrou éditeur.",
+            a: "Non. Pour un commerçant, un artisan BTP ou un restaurateur lensois, nous démarrons par une vitrine ou une boutique e-commerce mobile-first, avec prise de rendez-vous et premières automatisations IA. La plateforme évolue ensuite par paliers.",
           },
         ],
         guarantees:
-          "Code custom (UX/UI, mobile, e-commerce multi-CMS et briques IA), hébergement des données en Union européenne et conformité RGPD par défaut, DPA sur demande. Devis remis à partir de 24 à 48 heures selon la complexité, kick-off sur site à Lens ou sur Delta 3 / Euralogistic à Dourges. Vous restez propriétaire intégral du code et de l'infrastructure : la plateforme est reprenable par vos équipes ou tout prestataire des Hauts-de-France, sans dépendance contractuelle ni verrou éditeur.",
+          "Code custom (UX/UI, mobile, e-commerce multi-CMS et briques IA), hébergement des données en Union européenne et conformité RGPD par défaut, DPA sur demande. Devis remis selon la complexité, kick-off sur site à Lens ou sur Delta 3 / Euralogistic à Dourges. Sans dépendance contractuelle ni verrou éditeur.",
       },
       en: {
         hero: "Lens and the Lens-Liévin agglomeration have shifted from coal to services and logistics: the Delta 3 trimodal platform in Dourges (rail, road, waterway, ~330,000 sq m of warehouses) hosts the operations of Décathlon, Kiabi, Leroy Merlin, Dachser and Oxybul, while Lens Hospital remains the territory's largest employer with around 2,500 staff. In Lens, Axion-IA designs AI-augmented websites and SaaS platforms for this logistics, e-commerce, healthcare and tourism fabric: carrier portals, order tracking, multi-CMS storefronts, RAG chatbots — custom code, European Union hosting and GDPR compliance, with no vendor lock-in.",
@@ -209,7 +209,7 @@ export const LENS_COPY: VilleCopy = {
           },
           {
             q: "What lead time to start a website or SaaS project in Lens?",
-            a: "A quote is issued from 24 to 48 hours depending on project complexity. We travel on site to Lens and to Delta 3 / Euralogistic in Dourges for the kick-off, then work in iterations with regular check-ins. The precise schedule is set at framing.",
+            a: "A quote is issued based on project complexity. We travel on site to Lens and to Delta 3 / Euralogistic in Dourges for the kick-off, then work in iterations with regular check-ins. The precise schedule is set at framing.",
           },
           {
             q: "Do you work on platforms for cultural tourism and RC Lens?",
@@ -221,7 +221,7 @@ export const LENS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Custom code (UX/UI, mobile, multi-CMS e-commerce and AI building blocks), data hosted in the European Union and GDPR compliance by default, DPA on request. Quote issued from 24 to 48 hours depending on complexity, on-site kick-off in Lens or at Delta 3 / Euralogistic in Dourges. You remain full owner of the code and infrastructure: the platform can be taken over by your teams or any Hauts-de-France provider, with no contractual dependency or vendor lock-in.",
+          "Custom code (UX/UI, mobile, multi-CMS e-commerce and AI building blocks), data hosted in the European Union and GDPR compliance by default, DPA on request. Quote issued based on complexity, on-site kick-off in Lens or at Delta 3 / Euralogistic in Dourges. You remain full owner of the code and infrastructure: the platform can be taken over by your teams or any Hauts-de-France provider, with no contractual dependency or vendor lock-in.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const LENS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Lens ?",
-      a: "Nous intervenons à Lens sous 5 jours ouvrés après validation. Nous nous déplaçons chez vous, partout en France.",
+      a: "Nous intervenons à Lens dans un délai précisé au devis. Nous nous déplaçons chez vous, partout en France.",
     },
     {
       q: "Axion-IA couvre-t-il Liévin, Avion ou Loos-en-Gohelle autour de Lens ?",
@@ -245,7 +245,7 @@ export const LENS_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs d'activité accompagnez-vous à Lens ?",
-      a: "TPE et PME du bassin minier reconverti : commerces de détail, artisans BTP, logistique, santé, restauration, industries agroalimentaires et métallurgiques. Les ETI restent minoritaires dans notre clientèle, axée TPE et PME.",
+      a: "PME et TPE du bassin minier reconverti : commerces de détail, artisans BTP, logistique, santé, restauration, industries agroalimentaires et métallurgiques. Les ETI restent minoritaires dans notre clientèle, axée PME et TPE.",
     },
     {
       q: "Intervenez-vous à Lens ?",

@@ -42,8 +42,8 @@ export const SAINT_MICHEL_CHEF_CHEF_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Michel-Chef-Chef : chatbot réservation camping, automatisation planning restauration, agents IA relation client tourisme, extraction données commerciales. Côte de Jade.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Michel-Chef-Chef : sessions dans votre camping, hôtel, commerce ou en visio. Dirigeants TPE/PME de la Côte de Jade souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Saint-Michel-Chef-Chef : sessions dans votre camping, hôtel, commerce ou en visio. Dirigeants TPE/PME de la Côte de Jade souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Michel-Chef-Chef : sessions dans votre camping, hôtel, commerce ou en visio. Dirigeants PME/TPE de la Côte de Jade souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Saint-Michel-Chef-Chef : sessions dans votre camping, hôtel, commerce ou en visio. Dirigeants PME/TPE de la Côte de Jade souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const SAINT_MICHEL_CHEF_CHEF_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Saint-Michel-Chef-Chef  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME de la Côte de Jade.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE de la Côte de Jade.",
     },
     {
       q: "Intervenez-vous en haute saison touristique ?",

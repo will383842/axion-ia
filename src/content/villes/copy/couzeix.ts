@@ -42,8 +42,8 @@ export const COUZEIX_COPY: VilleCopy = {
       en: "Implémentation IA à Couzeix : automatisation devis BTP, CRM augmenté PME, gestion planning, agents conversationnels, prédiction maintenance. Tous secteurs agglo Limoges nord-ouest.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Couzeix : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants TPE/PME, artisans BTP, professions libérales, gérants couzeixois souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Couzeix : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants TPE/PME, artisans BTP, professions libérales, gérants couzeixois souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Couzeix : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants PME/TPE, artisans BTP, professions libérales, gérants couzeixois souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Couzeix : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants PME/TPE, artisans BTP, professions libérales, gérants couzeixois souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

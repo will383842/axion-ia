@@ -38,12 +38,12 @@ export const CALONNE_RICOUART_COPY: VilleCopy = {
       en: "Interventions IA sur site a Calonne-Ricouart : formations adaptees aux ateliers artisanaux, commerces, cabinets de sante et bureaux PME. Equipes autonomes sur outils IA.",
     },
     implementation: {
-      fr: "Implementation IA a Calonne-Ricouart : automatisation gestion artisanale, agenda medical intelligent, agents conversationnels commerce, CRM augmentes pour TPE/PME.",
-      en: "Implementation IA a Calonne-Ricouart : automatisation gestion artisanale, agenda medical intelligent, agents conversationnels commerce, CRM augmentes pour TPE/PME.",
+      fr: "Implementation IA a Calonne-Ricouart : automatisation gestion artisanale, agenda medical intelligent, agents conversationnels commerce, CRM augmentes pour PME/TPE.",
+      en: "Implementation IA a Calonne-Ricouart : automatisation gestion artisanale, agenda medical intelligent, agents conversationnels commerce, CRM augmentes pour PME/TPE.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 a Calonne-Ricouart : accompagnement personnalise dirigeants artisans, gerants TPE/PME et professionnels de sante du bassin minier.",
-      en: "Coaching 1-to-1 a Calonne-Ricouart : accompagnement personnalise dirigeants artisans, gerants TPE/PME et professionnels de sante du bassin minier.",
+      fr: "Coaching 1-to-1 a Calonne-Ricouart : accompagnement personnalise dirigeants artisans, gerants PME/TPE et professionnels de sante du bassin minier.",
+      en: "Coaching 1-to-1 a Calonne-Ricouart : accompagnement personnalise dirigeants artisans, gerants PME/TPE et professionnels de sante du bassin minier.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const CALONNE_RICOUART_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Calonne-Ricouart ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les professionnels de sante de Calonne-Ricouart ?",

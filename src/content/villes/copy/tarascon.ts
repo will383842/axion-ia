@@ -42,8 +42,8 @@ export const TARASCON_COPY: VilleCopy = {
       en: "Implémentation IA à Tarascon : automatisation gestion stocks textile, agents conversationnels négoce, extraction données agroalimentaires, optimisation logistique rhodanienne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Tarascon : sessions pour dirigeants TPE/PME textile, commerçants et artisans du centre ancien souhaitant intégrer l'IA dans leur quotidien.",
-      en: "Coaching 1-to-1 à Tarascon : sessions pour dirigeants TPE/PME textile, commerçants et artisans du centre ancien souhaitant intégrer l'IA dans leur quotidien.",
+      fr: "Coaching 1-to-1 à Tarascon : sessions pour dirigeants PME/TPE textile, commerçants et artisans du centre ancien souhaitant intégrer l'IA dans leur quotidien.",
+      en: "Coaching 1-to-1 à Tarascon : sessions pour dirigeants PME/TPE textile, commerçants et artisans du centre ancien souhaitant intégrer l'IA dans leur quotidien.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const TARASCON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Tarascon ?",
-      a: "Nos consultants interviennent sur site à Tarascon sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Tarascon dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

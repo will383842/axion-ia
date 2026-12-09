@@ -38,12 +38,12 @@ export const MARCOUSSIS_COPY: VilleCopy = {
       en: "Interventions IA sur site à Marcoussis : formats adaptés au commerce, cabinet professionnel, atelier artisan ou bureau PME. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Marcoussis : agents conversationnels client, automatisation devis BTP, classification documents, gestion RDV professions libérales, CRM augmentés pour TPE/PME du Hurepoix.",
-      en: "Implémentation IA à Marcoussis : agents conversationnels client, automatisation devis BTP, classification documents, gestion RDV professions libérales, CRM augmentés pour TPE/PME du Hurepoix.",
+      fr: "Implémentation IA à Marcoussis : agents conversationnels client, automatisation devis BTP, classification documents, gestion RDV professions libérales, CRM augmentés pour PME/TPE du Hurepoix.",
+      en: "Implémentation IA à Marcoussis : agents conversationnels client, automatisation devis BTP, classification documents, gestion RDV professions libérales, CRM augmentés pour PME/TPE du Hurepoix.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Marcoussis : sessions dans votre commerce, cabinet, atelier ou en visio. Artisans, commerçants, professions libérales, gérants TPE/PME marcoussiens souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Marcoussis : sessions dans votre commerce, cabinet, atelier ou en visio. Artisans, commerçants, professions libérales, gérants TPE/PME marcoussiens souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Marcoussis : sessions dans votre commerce, cabinet, atelier ou en visio. Artisans, commerçants, professions libérales, gérants PME/TPE marcoussiens souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Marcoussis : sessions dans votre commerce, cabinet, atelier ou en visio. Artisans, commerçants, professions libérales, gérants PME/TPE marcoussiens souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const FRESNES_SUR_ESCAUT_COPY: VilleCopy = {
       en: "Implementation IA a Fresnes-sur-Escaut : automatisation processus industriels, agents conversationnels client, predictif maintenance, CRM augmentes pour PME du Valenciennois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 a Fresnes-sur-Escaut : sessions dans votre atelier, bureau ou commerce. Dirigeants industriels, artisans, gerants TPE/PME du bassin minier.",
-      en: "Coaching 1-to-1 a Fresnes-sur-Escaut : sessions dans votre atelier, bureau ou commerce. Dirigeants industriels, artisans, gerants TPE/PME du bassin minier.",
+      fr: "Coaching 1-to-1 a Fresnes-sur-Escaut : sessions dans votre atelier, bureau ou commerce. Dirigeants industriels, artisans, gerants PME/TPE du bassin minier.",
+      en: "Coaching 1-to-1 a Fresnes-sur-Escaut : sessions dans votre atelier, bureau ou commerce. Dirigeants industriels, artisans, gerants PME/TPE du bassin minier.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const FRESNES_SUR_ESCAUT_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Fresnes-sur-Escaut ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "Vos interventions respectent-elles le RGPD a Fresnes-sur-Escaut ?",

@@ -42,8 +42,8 @@ export const CUSSET_COPY: VilleCopy = {
       en: "Implémentation IA à Cusset : agents conversationnels B2B/patient, prédiction maintenance, automatisation workflow, classification documents. Agglomération Vichy.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Cusset : sessions dans votre bureau, atelier, cabinet ou en visio. Tertiaires, industriels, professions libérales, artisans, gérants TPE/PME cussetois.",
-      en: "Coaching 1-to-1 à Cusset : sessions dans votre bureau, atelier, cabinet ou en visio. Tertiaires, industriels, professions libérales, artisans, gérants TPE/PME cussetois.",
+      fr: "Coaching 1-to-1 à Cusset : sessions dans votre bureau, atelier, cabinet ou en visio. Tertiaires, industriels, professions libérales, artisans, gérants PME/TPE cussetois.",
+      en: "Coaching 1-to-1 à Cusset : sessions dans votre bureau, atelier, cabinet ou en visio. Tertiaires, industriels, professions libérales, artisans, gérants PME/TPE cussetois.",
     },
   },
   faqGeolocalisee: [

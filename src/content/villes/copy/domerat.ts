@@ -30,8 +30,8 @@ export const DOMERAT_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Domérat : diagnostic sur site dans votre atelier ou bureau pour repérer les automatisations à fort retour pour une TPE ou PME du bassin de Montluçon. Cartographie des tâches chronophages et feuille de route priorisée et chiffrée.",
-      en: "Audit IA à Domérat : diagnostic sur site dans votre atelier ou bureau pour repérer les automatisations à fort retour pour une TPE ou PME du bassin de Montluçon. Cartographie des tâches chronophages et feuille de route priorisée et chiffrée.",
+      fr: "Audit IA à Domérat : diagnostic sur site dans votre atelier ou bureau pour repérer les automatisations à fort retour pour une PME ou TPE du bassin de Montluçon. Cartographie des tâches chronophages et feuille de route priorisée et chiffrée.",
+      en: "Audit IA à Domérat : diagnostic sur site dans votre atelier ou bureau pour repérer les automatisations à fort retour pour une PME ou TPE du bassin de Montluçon. Cartographie des tâches chronophages et feuille de route priorisée et chiffrée.",
     },
     interventions: {
       fr: "Interventions IA à Domérat : sessions courtes et concrètes adaptées à l'atelier, au comptoir ou au bureau. Vos artisans et collaborateurs repartent avec des outils qu'ils savent utiliser seuls, sans dépendance à un prestataire.",

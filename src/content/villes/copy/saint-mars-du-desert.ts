@@ -42,8 +42,8 @@ export const SAINT_MARS_DU_DESERT_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Mars-du-Désert : agents conversationnels B2B, automatisation workflow tertiaire, gestion exploitation agricole, extraction données commerciales. Nord-est Nantes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Mars-du-Désert : sessions dans votre bureau, exploitation, commerce ou en visio. Dirigeants TPE/PME du nord-est nantais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Saint-Mars-du-Désert : sessions dans votre bureau, exploitation, commerce ou en visio. Dirigeants TPE/PME du nord-est nantais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Mars-du-Désert : sessions dans votre bureau, exploitation, commerce ou en visio. Dirigeants PME/TPE du nord-est nantais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Saint-Mars-du-Désert : sessions dans votre bureau, exploitation, commerce ou en visio. Dirigeants PME/TPE du nord-est nantais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const SAINT_MARS_DU_DESERT_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Saint-Mars-du-Désert  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du nord-est nantais.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE du nord-est nantais.",
     },
     {
       q: "Comment se déroule une mission à Saint-Mars-du-Désert ?",

@@ -9,9 +9,9 @@ export const ESCAUDAIN_COPY: VilleCopy = {
   pitchEn:
     "Escaudain (59), commune du bassin minier reconverti du Nord, entre Valenciennes et Douai, dispose d'un tissu économique de proximité. TPE artisanat et services, commerces de centre-bourg, professions libérales, petites PME tertiaires, restauration. Axion-IA accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Escaudain (59). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-bourg, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Escaudain (59). Nous accompagnons PME et TPE : artisans et prestataires de services, commerçants de centre-bourg, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Escaudain (59). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-bourg, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Escaudain (59). Nous accompagnons PME et TPE : artisans et prestataires de services, commerçants de centre-bourg, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce centre-bourg",
   ecosystemFr:
     "Escaudain est une commune du bassin minier reconverti du Nord, entre Valenciennes et Douai, classée au patrimoine mondial UNESCO. Tissu TPE artisanat et services, commerces de centre-bourg, professions libérales, petites PME tertiaires, restauration.",
@@ -42,8 +42,8 @@ export const ESCAUDAIN_COPY: VilleCopy = {
       en: "Implémentation IA à Escaudain : automatisation gestion clients PME, CRM augmenté commerces, prise de rendez-vous IA professions libérales, commandes et réservations restauration.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Escaudain : sessions dans votre commerce, cabinet, bureau ou en visio. Dirigeants TPE/PME escaudinois, artisans, commerçants, professions libérales.",
-      en: "Coaching 1-to-1 à Escaudain : sessions dans votre commerce, cabinet, bureau ou en visio. Dirigeants TPE/PME escaudinois, artisans, commerçants, professions libérales.",
+      fr: "Coaching 1-to-1 à Escaudain : sessions dans votre commerce, cabinet, bureau ou en visio. Dirigeants PME/TPE escaudinois, artisans, commerçants, professions libérales.",
+      en: "Coaching 1-to-1 à Escaudain : sessions dans votre commerce, cabinet, bureau ou en visio. Dirigeants PME/TPE escaudinois, artisans, commerçants, professions libérales.",
     },
   },
   faqGeolocalisee: [

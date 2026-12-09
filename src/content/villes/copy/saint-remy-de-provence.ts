@@ -42,8 +42,8 @@ export const SAINT_REMY_DE_PROVENCE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Rémy-de-Provence : conciergerie augmentée, yield management hôtelier, agents IA réservation multilingue, recommandations gastronomiques, marketing visuel galeries, traçabilité huile et vin. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Rémy-de-Provence : sessions pour hôteliers, restaurateurs, galeristes, vignerons, oléiculteurs et gérants TPE/PME des Alpilles souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Saint-Rémy-de-Provence : sessions pour hôteliers, restaurateurs, galeristes, vignerons, oléiculteurs et gérants TPE/PME des Alpilles souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Rémy-de-Provence : sessions pour hôteliers, restaurateurs, galeristes, vignerons, oléiculteurs et gérants PME/TPE des Alpilles souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Saint-Rémy-de-Provence : sessions pour hôteliers, restaurateurs, galeristes, vignerons, oléiculteurs et gérants PME/TPE des Alpilles souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

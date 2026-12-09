@@ -42,8 +42,8 @@ export const SAINT_JULIEN_DE_CONCELLES_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Julien-de-Concelles : automatisation traçabilité parcellaire, gestion stocks maraîchage, agents conversationnels clients, facturation et logistique agroalimentaire.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Julien-de-Concelles : sessions sur votre exploitation, atelier ou en visio. Maraîchers, vignerons, artisans et gérants TPE/PME souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Saint-Julien-de-Concelles : sessions sur votre exploitation, atelier ou en visio. Maraîchers, vignerons, artisans et gérants TPE/PME souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Julien-de-Concelles : sessions sur votre exploitation, atelier ou en visio. Maraîchers, vignerons, artisans et gérants PME/TPE souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Saint-Julien-de-Concelles : sessions sur votre exploitation, atelier ou en visio. Maraîchers, vignerons, artisans et gérants PME/TPE souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

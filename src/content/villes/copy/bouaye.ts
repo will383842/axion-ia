@@ -34,16 +34,16 @@ export const BOUAYE_COPY: VilleCopy = {
       en: "Audit IA à Bouaye : diagnostic adapté aux TPE artisans, PME tertiaires et professions libérales du sud-ouest nantais. ROI chiffré pragmatique, audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Bouaye : formats courts adaptés TPE/PME. Demi-journée à 2 jours, vos équipes repartent avec outils IA configurés métier.",
-      en: "Interventions IA sur site à Bouaye : formats courts adaptés TPE/PME. Demi-journée à 2 jours, vos équipes repartent avec outils IA configurés métier.",
+      fr: "Interventions IA sur site à Bouaye : formats courts adaptés PME/TPE. Demi-journée à 2 jours, vos équipes repartent avec outils IA configurés métier.",
+      en: "Interventions IA sur site à Bouaye : formats courts adaptés PME/TPE. Demi-journée à 2 jours, vos équipes repartent avec outils IA configurés métier.",
     },
     implementation: {
       fr: "Implémentation IA à Bouaye : agents conversationnels, automatisation devis/facturation, classification documents, CRM augmentés. Adapté aux PME tertiaires et cabinets sud-ouest Nantes.",
       en: "Implémentation IA à Bouaye : agents conversationnels, automatisation devis/facturation, classification documents, CRM augmentés. Adapté aux PME tertiaires et cabinets sud-ouest Nantes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bouaye : sessions dans vos bureaux ou en visio. Dirigeants TPE/PME, professions libérales et indépendants du sud-ouest nantais souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Bouaye : sessions dans vos bureaux ou en visio. Dirigeants TPE/PME, professions libérales et indépendants du sud-ouest nantais souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Bouaye : sessions dans vos bureaux ou en visio. Dirigeants PME/TPE, professions libérales et indépendants du sud-ouest nantais souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Bouaye : sessions dans vos bureaux ou en visio. Dirigeants PME/TPE, professions libérales et indépendants du sud-ouest nantais souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const WASQUEHAL_COPY: VilleCopy = {
   pitchFr:
-    "Wasquehal (59), commune du Nord au cœur de la Métropole Européenne de Lille, entre Roubaix, Croix et Marcq-en-Barœul, est un pôle tertiaire et de services dynamique, structuré autour du parc d'activités de la Pilaterie et proche de l'écosystème VPC/e-commerce hérité de La Redoute. Son tissu repose d'abord sur les TPE — commerçants, artisans BTP, professions libérales, indépendants — puis sur des PME de services, de distribution et de programmation informatique. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE et PME wasquehaliennes pour intégrer concrètement l'intelligence artificielle dans leurs opérations, du bureau de la Pilaterie au commerce de proximité.",
+    "Wasquehal (59), commune du Nord au cœur de la Métropole Européenne de Lille, entre Roubaix, Croix et Marcq-en-Barœul, est un pôle tertiaire et de services dynamique, structuré autour du parc d'activités de la Pilaterie et proche de l'écosystème VPC/e-commerce hérité de La Redoute. Son tissu repose d'abord sur les TPE — commerçants, artisans BTP, professions libérales, indépendants — puis sur des PME de services, de distribution et de programmation informatique. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces PME et TPE wasquehaliennes pour intégrer concrètement l'intelligence artificielle dans leurs opérations, du bureau de la Pilaterie au commerce de proximité.",
   pitchEn:
-    "Wasquehal (59), commune du Nord au cœur de la Métropole Européenne de Lille, entre Roubaix, Croix et Marcq-en-Barœul, est un pôle tertiaire et de services dynamique, structuré autour du parc d'activités de la Pilaterie et proche de l'écosystème VPC/e-commerce hérité de La Redoute. Son tissu repose d'abord sur les TPE — commerçants, artisans BTP, professions libérales, indépendants — puis sur des PME de services, de distribution et de programmation informatique. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE et PME wasquehaliennes pour intégrer concrètement l'intelligence artificielle dans leurs opérations, du bureau de la Pilaterie au commerce de proximité.",
+    "Wasquehal (59), commune du Nord au cœur de la Métropole Européenne de Lille, entre Roubaix, Croix et Marcq-en-Barœul, est un pôle tertiaire et de services dynamique, structuré autour du parc d'activités de la Pilaterie et proche de l'écosystème VPC/e-commerce hérité de La Redoute. Son tissu repose d'abord sur les TPE — commerçants, artisans BTP, professions libérales, indépendants — puis sur des PME de services, de distribution et de programmation informatique. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces PME et TPE wasquehaliennes pour intégrer concrètement l'intelligence artificielle dans leurs opérations, du bureau de la Pilaterie au commerce de proximité.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wasquehal (59). Nous accompagnons en priorité les TPE puis les PME : commerçants, artisans BTP, professions libérales, PME tertiaires, de distribution/e-commerce et de programmation informatique du parc de la Pilaterie. Diagnostic, formation et implémentation sur site, grille tarifaire publique. L'accompagnement des ETI reste marginal.",
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wasquehal (59). Nous accompagnons en priorité les TPE puis les PME : commerçants, artisans BTP, professions libérales, PME tertiaires, de distribution/e-commerce et de programmation informatique du parc de la Pilaterie. Diagnostic, formation et implémentation sur site, grille tarifaire publique. L'accompagnement des ETI reste marginal.",
   seoHook: "tertiaire & e-commerce métropole Lille",
   ecosystemFr:
-    "Wasquehal s'inscrit dans la Métropole Européenne de Lille, avec une économie tertiaire et de services structurée autour du parc d'activités de la Pilaterie, dans le sillage de l'écosystème VPC et e-commerce de la métropole (héritage La Redoute à proximité). Le tissu local est avant tout composé de TPE — commerçants, artisans BTP, professions libérales, indépendants — et de PME de services, de distribution et d'informatique. Axion-IA cible d'abord ces TPE et PME, l'accompagnement des ETI restant marginal.",
+    "Wasquehal s'inscrit dans la Métropole Européenne de Lille, avec une économie tertiaire et de services structurée autour du parc d'activités de la Pilaterie, dans le sillage de l'écosystème VPC et e-commerce de la métropole (héritage La Redoute à proximité). Le tissu local est avant tout composé de TPE — commerçants, artisans BTP, professions libérales, indépendants — et de PME de services, de distribution et d'informatique. Axion-IA cible d'abord ces PME et TPE, l'accompagnement des ETI restant marginal.",
   ecosystemEn:
-    "Wasquehal s'inscrit dans la Métropole Européenne de Lille, avec une économie tertiaire et de services structurée autour du parc d'activités de la Pilaterie, dans le sillage de l'écosystème VPC et e-commerce de la métropole (héritage La Redoute à proximité). Le tissu local est avant tout composé de TPE — commerçants, artisans BTP, professions libérales, indépendants — et de PME de services, de distribution et d'informatique. Axion-IA cible d'abord ces TPE et PME, l'accompagnement des ETI restant marginal.",
+    "Wasquehal s'inscrit dans la Métropole Européenne de Lille, avec une économie tertiaire et de services structurée autour du parc d'activités de la Pilaterie, dans le sillage de l'écosystème VPC et e-commerce de la métropole (héritage La Redoute à proximité). Le tissu local est avant tout composé de TPE — commerçants, artisans BTP, professions libérales, indépendants — et de PME de services, de distribution et d'informatique. Axion-IA cible d'abord ces PME et TPE, l'accompagnement des ETI restant marginal.",
   distancesFr:
     "Lille centre à 15 min (métro/tram). Gare Lille-Europe à 10 km. Roubaix à 5 min. Aéroport Lille-Lesquin à 15 km. Paris à 1h05 en TGV (depuis Lille). Bruxelles à 45 min.",
   distancesEn:
@@ -42,18 +42,18 @@ export const WASQUEHAL_COPY: VilleCopy = {
       en: "Implémentation IA à Wasquehal : agents conversationnels e-commerce, automatisation du service client et de la logistique, recommandation produit, CRM augmentés, automatisation des workflows tertiaires.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Wasquehal : sessions dans votre bureau, commerce, cabinet ou en visio. Dirigeants TPE et PME wasquehaliens : commerçants, artisans, professions libérales, dirigeants tertiaires et e-commerce.",
-      en: "Coaching 1-to-1 à Wasquehal : sessions dans votre bureau, commerce, cabinet ou en visio. Dirigeants TPE et PME wasquehaliens : commerçants, artisans, professions libérales, dirigeants tertiaires et e-commerce.",
+      fr: "Coaching 1-to-1 à Wasquehal : sessions dans votre bureau, commerce, cabinet ou en visio. Dirigeants PME et TPE wasquehaliens : commerçants, artisans, professions libérales, dirigeants tertiaires et e-commerce.",
+      en: "Coaching 1-to-1 à Wasquehal : sessions dans votre bureau, commerce, cabinet ou en visio. Dirigeants PME et TPE wasquehaliens : commerçants, artisans, professions libérales, dirigeants tertiaires et e-commerce.",
     },
     sitesWeb: {
-      fr: "Sites web & SaaS IA à Wasquehal : plateformes et boutiques en ligne sur mesure pour TPE et PME de la métropole lilloise — agents conversationnels, recommandation produit, automatisation du service client.",
-      en: "Sites web & SaaS IA à Wasquehal : plateformes et boutiques en ligne sur mesure pour TPE et PME de la métropole lilloise — agents conversationnels, recommandation produit, automatisation du service client.",
+      fr: "Sites web & SaaS IA à Wasquehal : plateformes et boutiques en ligne sur mesure pour PME et TPE de la métropole lilloise — agents conversationnels, recommandation produit, automatisation du service client.",
+      en: "Sites web & SaaS IA à Wasquehal : plateformes et boutiques en ligne sur mesure pour PME et TPE de la métropole lilloise — agents conversationnels, recommandation produit, automatisation du service client.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Wasquehal des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune du Nord au cœur de la Métropole Européenne de Lille, tertiaire et de services, structurée autour du parc d'activités de la Pilaterie — plus de 120 hectares et environ 150 entreprises répartis sur quatre communes, desservis par la station de métro Les Prés et l'A22 — et héritière de l'écosystème VPC et e-commerce de la métropole. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Wasquehal, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Wasquehal des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune du Nord au cœur de la Métropole Européenne de Lille, tertiaire et de services, structurée autour du parc d'activités de la Pilaterie — plus de 120 hectares et environ 150 entreprises répartis sur quatre communes, desservis par la station de métro Les Prés et l'A22 — et héritière de l'écosystème VPC et e-commerce de la métropole. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Wasquehal, itérations à distance.",
         whyHere: [
           "Héritage VPC et e-commerce de la métropole lilloise, dans le sillage de La Redoute toute proche à Roubaix : les PME de distribution et de vente à distance trouvent ici des boutiques sur mesure, multi-CMS (Shopify, WooCommerce, PrestaShop, Magento), avec recommandation produit, recherche sémantique du catalogue et service client augmenté à l'IA, calibrés pour absorber les pics des temps forts commerciaux.",
           "Parc d'activités de la Pilaterie — plus de 120 hectares, environ 150 entreprises, des sièges et back-offices comme la Voix du Nord ou Heineken aux côtés de PME tertiaires et d'éditeurs de logiciels : on greffe l'IA sur l'existant (widget, API, plugin) ou on construit un portail métier IA-native branché sur votre CRM/ERP, sans refonte coûteuse et compatible avec vos contraintes de SI.",
@@ -64,7 +64,7 @@ export const WASQUEHAL_COPY: VilleCopy = {
           {
             step: "Cadrage à Wasquehal",
             detail:
-              "Atelier sur site, dans vos bureaux du parc de la Pilaterie, votre commerce du centre-ville ou votre entrepôt e-commerce : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Nous remettons un devis ferme à partir de 24-48 h selon la complexité du projet.",
+              "Atelier sur site, dans vos bureaux du parc de la Pilaterie, votre commerce du centre-ville ou votre entrepôt e-commerce : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Nous remettons un devis ferme selon la complexité du projet.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const WASQUEHAL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Transfert de compétences et documentation pour que vos équipes pilotent l'outil en autonomie depuis Wasquehal, sans verrou technique ni abonnement imposé, et puissent le faire évoluer en interne.",
+              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Transfert de compétences et documentation pour que vos équipes pilotent l'outil en autonomie depuis Wasquehal, et puissent le faire évoluer en interne.",
           },
         ],
         pricing: [
@@ -128,18 +128,18 @@ export const WASQUEHAL_COPY: VilleCopy = {
           },
           {
             q: "Accompagnez-vous les TPE, commerçants et artisans du centre-ville ?",
-            a: "Oui, les TPE sont notre priorité : commerçants, restaurateurs, artisans BTP et professions libérales du centre-ville de Wasquehal, autour de la rue Gabriel-Péri et de l'hôtel de ville. Vitrines et boutiques mobile-first calibrées pour des budgets serrés, avec prise de rendez-vous en ligne, automatisation des devis et chatbot de relation client, sans abonnement imposé ni dépendance technique.",
+            a: "Oui, les TPE sont notre priorité : commerçants, restaurateurs, artisans BTP et professions libérales du centre-ville de Wasquehal, autour de la rue Gabriel-Péri et de l'hôtel de ville. Vitrines et boutiques mobile-first calibrées pour des budgets serrés, avec prise de rendez-vous en ligne, automatisation des devis et chatbot de relation client.",
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui sur les deux points. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété de vos données clients, de vos modèles et de votre catalogue. Et après le cadrage sur site à Wasquehal, on remet un devis ferme en forfait fixe — à partir de 24-48 h selon la complexité — sans régie ni dérive horaire cachée.",
+            a: "Oui sur les deux points. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété de vos données clients, de vos modèles et de votre catalogue. Et après le cadrage sur site à Wasquehal, on remet un devis ferme en forfait fixe — selon la complexité — sans régie ni dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de ventes pour les acteurs e-commerce de la Pilaterie. Web Vitals, accessibilité et SEO/AEO local contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé. Site et données transférables à tout moment à un prestataire local des Hauts-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de ventes pour les acteurs e-commerce de la Pilaterie. Web Vitals, accessibilité et SEO/AEO local contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Wasquehal des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune du Nord au cœur de la Métropole Européenne de Lille, tertiaire et de services, structurée autour du parc d'activités de la Pilaterie — plus de 120 hectares et environ 150 entreprises répartis sur quatre communes, desservis par la station de métro Les Prés et l'A22 — et héritière de l'écosystème VPC et e-commerce de la métropole. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Wasquehal, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Wasquehal des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune du Nord au cœur de la Métropole Européenne de Lille, tertiaire et de services, structurée autour du parc d'activités de la Pilaterie — plus de 120 hectares et environ 150 entreprises répartis sur quatre communes, desservis par la station de métro Les Prés et l'A22 — et héritière de l'écosystème VPC et e-commerce de la métropole. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Wasquehal, itérations à distance.",
         whyHere: [
           "Héritage VPC et e-commerce de la métropole lilloise, dans le sillage de La Redoute toute proche à Roubaix : les PME de distribution et de vente à distance trouvent ici des boutiques sur mesure, multi-CMS (Shopify, WooCommerce, PrestaShop, Magento), avec recommandation produit, recherche sémantique du catalogue et service client augmenté à l'IA, calibrés pour absorber les pics des temps forts commerciaux.",
           "Parc d'activités de la Pilaterie — plus de 120 hectares, environ 150 entreprises, des sièges et back-offices comme la Voix du Nord ou Heineken aux côtés de PME tertiaires et d'éditeurs de logiciels : on greffe l'IA sur l'existant (widget, API, plugin) ou on construit un portail métier IA-native branché sur votre CRM/ERP, sans refonte coûteuse et compatible avec vos contraintes de SI.",
@@ -150,7 +150,7 @@ export const WASQUEHAL_COPY: VilleCopy = {
           {
             step: "Cadrage à Wasquehal",
             detail:
-              "Atelier sur site, dans vos bureaux du parc de la Pilaterie, votre commerce du centre-ville ou votre entrepôt e-commerce : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Nous remettons un devis ferme à partir de 24-48 h selon la complexité du projet.",
+              "Atelier sur site, dans vos bureaux du parc de la Pilaterie, votre commerce du centre-ville ou votre entrepôt e-commerce : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Nous remettons un devis ferme selon la complexité du projet.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const WASQUEHAL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Transfert de compétences et documentation pour que vos équipes pilotent l'outil en autonomie depuis Wasquehal, sans verrou technique ni abonnement imposé, et puissent le faire évoluer en interne.",
+              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Transfert de compétences et documentation pour que vos équipes pilotent l'outil en autonomie depuis Wasquehal, et puissent le faire évoluer en interne.",
           },
         ],
         pricing: [
@@ -214,15 +214,15 @@ export const WASQUEHAL_COPY: VilleCopy = {
           },
           {
             q: "Accompagnez-vous les TPE, commerçants et artisans du centre-ville ?",
-            a: "Oui, les TPE sont notre priorité : commerçants, restaurateurs, artisans BTP et professions libérales du centre-ville de Wasquehal, autour de la rue Gabriel-Péri et de l'hôtel de ville. Vitrines et boutiques mobile-first calibrées pour des budgets serrés, avec prise de rendez-vous en ligne, automatisation des devis et chatbot de relation client, sans abonnement imposé ni dépendance technique.",
+            a: "Oui, les TPE sont notre priorité : commerçants, restaurateurs, artisans BTP et professions libérales du centre-ville de Wasquehal, autour de la rue Gabriel-Péri et de l'hôtel de ville. Vitrines et boutiques mobile-first calibrées pour des budgets serrés, avec prise de rendez-vous en ligne, automatisation des devis et chatbot de relation client.",
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui sur les deux points. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété de vos données clients, de vos modèles et de votre catalogue. Et après le cadrage sur site à Wasquehal, on remet un devis ferme en forfait fixe — à partir de 24-48 h selon la complexité — sans régie ni dérive horaire cachée.",
+            a: "Oui sur les deux points. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété de vos données clients, de vos modèles et de votre catalogue. Et après le cadrage sur site à Wasquehal, on remet un devis ferme en forfait fixe — selon la complexité — sans régie ni dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de ventes pour les acteurs e-commerce de la Pilaterie. Web Vitals, accessibilité et SEO/AEO local contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé. Site et données transférables à tout moment à un prestataire local des Hauts-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de ventes pour les acteurs e-commerce de la Pilaterie. Web Vitals, accessibilité et SEO/AEO local contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act.",
       },
     },
   },

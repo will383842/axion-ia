@@ -42,8 +42,8 @@ export const PELISSANNE_COPY: VilleCopy = {
       en: "Implémentation IA à Pélissanne : automatisation gestion cabinet, agents conversationnels commerce, CRM intelligent, extraction données. Bassin salonais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pélissanne : sessions pour dirigeants TPE/PME, artisans et professions libérales du bassin de Salon-de-Provence souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Pélissanne : sessions pour dirigeants TPE/PME, artisans et professions libérales du bassin de Salon-de-Provence souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Pélissanne : sessions pour dirigeants PME/TPE, artisans et professions libérales du bassin de Salon-de-Provence souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Pélissanne : sessions pour dirigeants PME/TPE, artisans et professions libérales du bassin de Salon-de-Provence souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const PELISSANNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Pélissanne ?",
-      a: "Nos consultants interviennent sur site à Pélissanne sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Pélissanne dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

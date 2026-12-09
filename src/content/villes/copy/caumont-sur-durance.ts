@@ -38,12 +38,12 @@ export const CAUMONT_SUR_DURANCE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Caumont-sur-Durance : formats adaptés aux exploitations agricoles, PME services, artisans, professions libérales et commerces. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
     },
     implementation: {
-      fr: "Implémentation IA à Caumont-sur-Durance : automatisation devis artisans, traçabilité maraîchage, gestion administrative TPE, agents conversationnels SAV, fiches Google Business commerces, gestion commerciale PME. Adapté TPE/PME Grand Avignon.",
-      en: "Implémentation IA à Caumont-sur-Durance : automatisation devis artisans, traçabilité maraîchage, gestion administrative TPE, agents conversationnels SAV, fiches Google Business commerces, gestion commerciale PME. Adapté TPE/PME Grand Avignon.",
+      fr: "Implémentation IA à Caumont-sur-Durance : automatisation devis artisans, traçabilité maraîchage, gestion administrative TPE, agents conversationnels SAV, fiches Google Business commerces, gestion commerciale PME. Adapté PME/TPE Grand Avignon.",
+      en: "Implémentation IA à Caumont-sur-Durance : automatisation devis artisans, traçabilité maraîchage, gestion administrative TPE, agents conversationnels SAV, fiches Google Business commerces, gestion commerciale PME. Adapté PME/TPE Grand Avignon.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Caumont-sur-Durance : sessions dans vos locaux ou en visio. Dirigeants TPE/PME agriculture, artisanat, services, professions libérales et commerce de l'agglo Grand Avignon.",
-      en: "Coaching 1-to-1 à Caumont-sur-Durance : sessions dans vos locaux ou en visio. Dirigeants TPE/PME agriculture, artisanat, services, professions libérales et commerce de l'agglo Grand Avignon.",
+      fr: "Coaching 1-to-1 à Caumont-sur-Durance : sessions dans vos locaux ou en visio. Dirigeants PME/TPE agriculture, artisanat, services, professions libérales et commerce de l'agglo Grand Avignon.",
+      en: "Coaching 1-to-1 à Caumont-sur-Durance : sessions dans vos locaux ou en visio. Dirigeants PME/TPE agriculture, artisanat, services, professions libérales et commerce de l'agglo Grand Avignon.",
     },
   },
   faqGeolocalisee: [

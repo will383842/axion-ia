@@ -42,8 +42,8 @@ export const BEAUCOUZE_COPY: VilleCopy = {
       en: "Implémentation IA à Beaucouzé : automatisation processus tertiaires, agents conversationnels commerce, optimisation logistique, outils IA pour prestataires B2B et professions libérales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Beaucouzé : sessions dans vos locaux en zone d'activités, au parc technologique ou en visio. Dirigeants TPE/PME numériques, commerçants, professions libérales.",
-      en: "Coaching 1-to-1 à Beaucouzé : sessions dans vos locaux en zone d'activités, au parc technologique ou en visio. Dirigeants TPE/PME numériques, commerçants, professions libérales.",
+      fr: "Coaching 1-to-1 à Beaucouzé : sessions dans vos locaux en zone d'activités, au parc technologique ou en visio. Dirigeants PME/TPE numériques, commerçants, professions libérales.",
+      en: "Coaching 1-to-1 à Beaucouzé : sessions dans vos locaux en zone d'activités, au parc technologique ou en visio. Dirigeants PME/TPE numériques, commerçants, professions libérales.",
     },
   },
   faqGeolocalisee: [

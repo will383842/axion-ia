@@ -42,8 +42,8 @@ export const BELLEY_COPY: VilleCopy = {
       en: "Implémentation IA à Belley : automatisation flux administratifs, prédiction vendanges AOC Bugey, classification photos vignobles, agents conversationnels oenotourisme. Bugey sud.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Belley : sessions dans votre bureau, exploitation viticole, commerce ou en visio. Administration, viticulteurs AOC, agriculteurs, artisans, gérants TPE/PME belleysans.",
-      en: "Coaching 1-to-1 à Belley : sessions dans votre bureau, exploitation viticole, commerce ou en visio. Administration, viticulteurs AOC, agriculteurs, artisans, gérants TPE/PME belleysans.",
+      fr: "Coaching 1-to-1 à Belley : sessions dans votre bureau, exploitation viticole, commerce ou en visio. Administration, viticulteurs AOC, agriculteurs, artisans, gérants PME/TPE belleysans.",
+      en: "Coaching 1-to-1 à Belley : sessions dans votre bureau, exploitation viticole, commerce ou en visio. Administration, viticulteurs AOC, agriculteurs, artisans, gérants PME/TPE belleysans.",
     },
   },
   faqGeolocalisee: [

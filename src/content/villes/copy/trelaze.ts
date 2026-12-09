@@ -9,9 +9,9 @@ export const TRELAZE_COPY: VilleCopy = {
   pitchEn:
     "Trélazé (49), ville des ardoisières historiques à l'est d'Angers, rassemble un tissu dense de TPE, PME et commerces sur un bassin de plus de 16 000 habitants. Axion-IA couvre les activités professionnelles du bassin : artisanat, commerce, industrie, services et professions libérales.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Trélazé (49). Nous accompagnons les TPE, PME et indépendants trélazéens dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict, tarifs publics.",
+    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Trélazé (49). Nous accompagnons les TPE, PME et indépendants trélazéens dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement dans un délai précisé au devis, RGPD strict, tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Trélazé (49). Nous accompagnons les TPE, PME et indépendants trélazéens dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict, tarifs publics.",
+    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Trélazé (49). Nous accompagnons les TPE, PME et indépendants trélazéens dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement dans un délai précisé au devis, RGPD strict, tarifs publics.",
   seoHook: "artisanat second & commerce détail",
   ecosystemFr:
     "Trélazé hérite d'un passé ardoisier devenu patrimoine industriel, reconverti en zones d'activités modernes (ZA de la Quantinière, ZA des Music'Halles). Tissu économique mixte : TPE artisanat BTP, commerces de proximité, PME services et logistique, professions de santé. Ancrage dans le bassin d'Angers Loire Métropole.",
@@ -30,26 +30,26 @@ export const TRELAZE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Trélazé : diagnostic adapté aux TPE artisans, commerçants et PME du bassin est-angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Trélazé : diagnostic adapté aux TPE artisans, commerçants et PME du bassin est-angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Trélazé : diagnostic adapté aux TPE artisans, commerçants et PME du bassin est-angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution dans un délai précisé au devis.",
+      en: "Audit IA à Trélazé : diagnostic adapté aux TPE artisans, commerçants et PME du bassin est-angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution dans un délai précisé au devis.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Trélazé : formations pratiques pour équipes TPE/PME, ateliers métier commerce, artisanat ou services. Vos collaborateurs repartent autonomes sur les outils IA.",
-      en: "Interventions IA sur site à Trélazé : formations pratiques pour équipes TPE/PME, ateliers métier commerce, artisanat ou services. Vos collaborateurs repartent autonomes sur les outils IA.",
+      fr: "Interventions IA sur site à Trélazé : formations pratiques pour équipes PME/TPE, ateliers métier commerce, artisanat ou services. Vos collaborateurs repartent autonomes sur les outils IA.",
+      en: "Interventions IA sur site à Trélazé : formations pratiques pour équipes PME/TPE, ateliers métier commerce, artisanat ou services. Vos collaborateurs repartent autonomes sur les outils IA.",
     },
     implementation: {
-      fr: "Implémentation IA à Trélazé : agents conversationnels clients, automatisation devis et facturation, CRM augmenté, classification documentaire. Solutions adaptées au tissu TPE/PME est-angevin.",
-      en: "Implémentation IA à Trélazé : agents conversationnels clients, automatisation devis et facturation, CRM augmenté, classification documentaire. Solutions adaptées au tissu TPE/PME est-angevin.",
+      fr: "Implémentation IA à Trélazé : agents conversationnels clients, automatisation devis et facturation, CRM augmenté, classification documentaire. Solutions adaptées au tissu PME/TPE est-angevin.",
+      en: "Implémentation IA à Trélazé : agents conversationnels clients, automatisation devis et facturation, CRM augmenté, classification documentaire. Solutions adaptées au tissu PME/TPE est-angevin.",
     },
     unAUn: {
-      fr: "Coaching IA 1-to-1 à Trélazé : sessions individuelles pour dirigeants TPE/PME, commerçants, artisans et professions libérales souhaitant intégrer l'IA dans leur quotidien.",
-      en: "Coaching IA 1-to-1 à Trélazé : sessions individuelles pour dirigeants TPE/PME, commerçants, artisans et professions libérales souhaitant intégrer l'IA dans leur quotidien.",
+      fr: "Coaching IA 1-to-1 à Trélazé : sessions individuelles pour dirigeants PME/TPE, commerçants, artisans et professions libérales souhaitant intégrer l'IA dans leur quotidien.",
+      en: "Coaching IA 1-to-1 à Trélazé : sessions individuelles pour dirigeants PME/TPE, commerçants, artisans et professions libérales souhaitant intégrer l'IA dans leur quotidien.",
     },
   },
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Trélazé et dans l'est angevin ?",
-      a: "Oui, Axion-IA intervient à Trélazé et dans tout le bassin est d'Angers Loire Métropole (Saint-Barthélemy-d'Anjou, Les Ponts-de-Cé, Mûrs-Erigné). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA intervient à Trélazé et dans tout le bassin est d'Angers Loire Métropole (Saint-Barthélemy-d'Anjou, Les Ponts-de-Cé, Mûrs-Erigné). Nos consultants se déplacent sur site, démarrage dans un délai précisé au devis.",
     },
     {
       q: "Tarifs audit IA à Trélazé  : quel budget prévoir ?",

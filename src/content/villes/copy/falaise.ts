@@ -38,12 +38,12 @@ export const FALAISE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Falaise : formats adaptés à l'usine, atelier industriel, commerce, site touristique ou cabinet. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Falaise : contrôle qualité par vision industrielle, prédiction maintenance, agents conversationnels tourisme patrimoine, automatisation processus. Adapté TPE/PME pays de Falaise.",
-      en: "Implémentation IA à Falaise : contrôle qualité par vision industrielle, prédiction maintenance, agents conversationnels tourisme patrimoine, automatisation processus. Adapté TPE/PME pays de Falaise.",
+      fr: "Implémentation IA à Falaise : contrôle qualité par vision industrielle, prédiction maintenance, agents conversationnels tourisme patrimoine, automatisation processus. Adapté PME/TPE pays de Falaise.",
+      en: "Implémentation IA à Falaise : contrôle qualité par vision industrielle, prédiction maintenance, agents conversationnels tourisme patrimoine, automatisation processus. Adapté PME/TPE pays de Falaise.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Falaise : sessions dans votre usine, atelier, commerce ou en visio. Dirigeants industriels, acteurs tourisme patrimoine, artisans BTP, gérants TPE/PME falaisiens.",
-      en: "Coaching 1-to-1 à Falaise : sessions dans votre usine, atelier, commerce ou en visio. Dirigeants industriels, acteurs tourisme patrimoine, artisans BTP, gérants TPE/PME falaisiens.",
+      fr: "Coaching 1-to-1 à Falaise : sessions dans votre usine, atelier, commerce ou en visio. Dirigeants industriels, acteurs tourisme patrimoine, artisans BTP, gérants PME/TPE falaisiens.",
+      en: "Coaching 1-to-1 à Falaise : sessions dans votre usine, atelier, commerce ou en visio. Dirigeants industriels, acteurs tourisme patrimoine, artisans BTP, gérants PME/TPE falaisiens.",
     },
   },
   faqGeolocalisee: [

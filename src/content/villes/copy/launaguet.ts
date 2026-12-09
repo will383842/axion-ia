@@ -42,8 +42,8 @@ export const LAUNAGUET_COPY: VilleCopy = {
       en: "Implémentation IA à Launaguet : automatisation gestion clients, classification documents, agents conversationnels, reporting pour TPE-PME du nord Toulouse.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Launaguet : sessions dirigeants TPE et PME du nord toulousain, dans vos locaux ou en visio.",
-      en: "Coaching 1-to-1 à Launaguet : sessions dirigeants TPE et PME du nord toulousain, dans vos locaux ou en visio.",
+      fr: "Coaching 1-to-1 à Launaguet : sessions dirigeants PME et TPE du nord toulousain, dans vos locaux ou en visio.",
+      en: "Coaching 1-to-1 à Launaguet : sessions dirigeants PME et TPE du nord toulousain, dans vos locaux ou en visio.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const LAUNAGUET_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel à Launaguet ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Launaguet. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Launaguet. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

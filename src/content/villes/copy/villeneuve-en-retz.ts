@@ -42,8 +42,8 @@ export const VILLENEUVE_EN_RETZ_COPY: VilleCopy = {
       en: "Implémentation IA à Villeneuve-en-Retz : traçabilité lots ostréicoles, automatisation réservations touristiques, agents IA multilingues, gestion saisonnalité et digitalisation PME Pays de Retz.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villeneuve-en-Retz : sessions sur votre exploitation, commerce ou gîte. Ostréiculteurs, artisans, gérants TPE/PME du Pays de Retz souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Villeneuve-en-Retz : sessions sur votre exploitation, commerce ou gîte. Ostréiculteurs, artisans, gérants TPE/PME du Pays de Retz souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Villeneuve-en-Retz : sessions sur votre exploitation, commerce ou gîte. Ostréiculteurs, artisans, gérants PME/TPE du Pays de Retz souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Villeneuve-en-Retz : sessions sur votre exploitation, commerce ou gîte. Ostréiculteurs, artisans, gérants PME/TPE du Pays de Retz souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

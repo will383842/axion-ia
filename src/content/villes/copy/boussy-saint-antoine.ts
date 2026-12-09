@@ -9,9 +9,9 @@ export const BOUSSY_SAINT_ANTOINE_COPY: VilleCopy = {
   pitchEn:
     "Boussy-Saint-Antoine (91), commune résidentielle en lisière de la forêt de Sénart à 23 km au sud-est de Paris. Tissu TPE artisanat, commerces de proximité, PME services, professions libérales, activités liées au cadre forestier. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Boussy-Saint-Antoine (91). Nous accompagnons TPE et PME : artisans, commerçants de proximité, prestataires de services, professions libérales, entreprises tertiaires du sud-est francilien. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Boussy-Saint-Antoine (91). Nous accompagnons PME et TPE : artisans, commerçants de proximité, prestataires de services, professions libérales, entreprises tertiaires du sud-est francilien. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Boussy-Saint-Antoine (91). Nous accompagnons TPE et PME : artisans, commerçants de proximité, prestataires de services, professions libérales, entreprises tertiaires du sud-est francilien. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Boussy-Saint-Antoine (91). Nous accompagnons PME et TPE : artisans, commerçants de proximité, prestataires de services, professions libérales, entreprises tertiaires du sud-est francilien. Audit sur place sur mesure.",
   seoHook: "services & tertiaire sud-est",
   ecosystemFr:
     "Boussy-Saint-Antoine est une commune résidentielle de l'Essonne en lisière de la forêt de Sénart, à 23 km au sud-est de Paris. Tissu TPE artisanat, commerces de proximité, PME services, professions libérales, activités tertiaires.",
@@ -42,8 +42,8 @@ export const BOUSSY_SAINT_ANTOINE_COPY: VilleCopy = {
       en: "Implémentation IA à Boussy-Saint-Antoine : automatisation devis et facturation artisans, CRM augmenté PME, gestion stocks commerce, planning professions libérales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Boussy-Saint-Antoine : sessions dans votre atelier, commerce, cabinet ou en visio. Dirigeants TPE/PME, artisans, professions libérales forêt de Sénart.",
-      en: "Coaching 1-to-1 à Boussy-Saint-Antoine : sessions dans votre atelier, commerce, cabinet ou en visio. Dirigeants TPE/PME, artisans, professions libérales forêt de Sénart.",
+      fr: "Coaching 1-to-1 à Boussy-Saint-Antoine : sessions dans votre atelier, commerce, cabinet ou en visio. Dirigeants PME/TPE, artisans, professions libérales forêt de Sénart.",
+      en: "Coaching 1-to-1 à Boussy-Saint-Antoine : sessions dans votre atelier, commerce, cabinet ou en visio. Dirigeants PME/TPE, artisans, professions libérales forêt de Sénart.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const BOUSSY_SAINT_ANTOINE_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Boussy-Saint-Antoine  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis sous 48h après premier échange.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis dans un délai précisé au devis après premier échange.",
     },
     {
       q: "Intervenez-vous aussi à Brunoy et Yerres ?",

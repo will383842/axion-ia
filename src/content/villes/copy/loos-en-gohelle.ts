@@ -57,7 +57,7 @@ export const LOOS_EN_GOHELLE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Loos-en-Gohelle ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "L'IA peut-elle aider la transition durable a Loos-en-Gohelle ?",

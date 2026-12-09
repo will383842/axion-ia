@@ -42,8 +42,8 @@ export const FLORENSAC_COPY: VilleCopy = {
       en: "Implémentation IA à Florensac : traçabilité cave automatisée, prédiction rendements parcellaires, chatbot œnotourisme multilingue, gestion réservations touristiques. Adapté viticulture + tourisme littoral.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Florensac : sessions dans votre domaine viticole, cave, commerce ou en visio. Viticulteurs, dirigeants PME négoce, artisans, gérants TPE/PME du secteur Agde-Pézenas.",
-      en: "Coaching 1-to-1 à Florensac : sessions dans votre domaine viticole, cave, commerce ou en visio. Viticulteurs, dirigeants PME négoce, artisans, gérants TPE/PME du secteur Agde-Pézenas.",
+      fr: "Coaching 1-to-1 à Florensac : sessions dans votre domaine viticole, cave, commerce ou en visio. Viticulteurs, dirigeants PME négoce, artisans, gérants PME/TPE du secteur Agde-Pézenas.",
+      en: "Coaching 1-to-1 à Florensac : sessions dans votre domaine viticole, cave, commerce ou en visio. Viticulteurs, dirigeants PME négoce, artisans, gérants PME/TPE du secteur Agde-Pézenas.",
     },
   },
   faqGeolocalisee: [

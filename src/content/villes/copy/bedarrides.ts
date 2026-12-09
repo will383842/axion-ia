@@ -38,12 +38,12 @@ export const BEDARRIDES_COPY: VilleCopy = {
       en: "Interventions IA sur site à Bédarrides : formats adaptés aux domaines viticoles Châteauneuf-du-Pape, hébergements oenotouristiques, PME agroalimentaires et artisans. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Bédarrides : traçabilité parcellaire AOC Châteauneuf-du-Pape, gestion vendanges et cave, relation client B2B export, oenotourisme, agents conversationnels multilingues, fiches Google Business. Adapté TPE/PME vallée Ouvèze.",
-      en: "Implémentation IA à Bédarrides : traçabilité parcellaire AOC Châteauneuf-du-Pape, gestion vendanges et cave, relation client B2B export, oenotourisme, agents conversationnels multilingues, fiches Google Business. Adapté TPE/PME vallée Ouvèze.",
+      fr: "Implémentation IA à Bédarrides : traçabilité parcellaire AOC Châteauneuf-du-Pape, gestion vendanges et cave, relation client B2B export, oenotourisme, agents conversationnels multilingues, fiches Google Business. Adapté PME/TPE vallée Ouvèze.",
+      en: "Implémentation IA à Bédarrides : traçabilité parcellaire AOC Châteauneuf-du-Pape, gestion vendanges et cave, relation client B2B export, oenotourisme, agents conversationnels multilingues, fiches Google Business. Adapté PME/TPE vallée Ouvèze.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bédarrides : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture AOC, oenotourisme, hébergement, agroalimentaire et commerce de la vallée de l'Ouvèze.",
-      en: "Coaching 1-to-1 à Bédarrides : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture AOC, oenotourisme, hébergement, agroalimentaire et commerce de la vallée de l'Ouvèze.",
+      fr: "Coaching 1-to-1 à Bédarrides : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture AOC, oenotourisme, hébergement, agroalimentaire et commerce de la vallée de l'Ouvèze.",
+      en: "Coaching 1-to-1 à Bédarrides : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture AOC, oenotourisme, hébergement, agroalimentaire et commerce de la vallée de l'Ouvèze.",
     },
   },
   faqGeolocalisee: [

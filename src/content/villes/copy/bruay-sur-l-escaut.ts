@@ -34,8 +34,8 @@ export const BRUAY_SUR_L_ESCAUT_COPY: VilleCopy = {
       en: "Audit IA à Bruay-sur-l'Escaut : diagnostic adapté aux TPE artisans, PME industrielles, sous-traitants automobile et logisticiens du Valenciennois, bassin minier reconverti. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Bruay-sur-l'Escaut : formations adaptées TPE/PME industrielles, ateliers pratiques outils IA pour ateliers, bureaux d'études et logistique. Vos équipes repartent autonomes.",
-      en: "Interventions IA sur site à Bruay-sur-l'Escaut : formations adaptées TPE/PME industrielles, ateliers pratiques outils IA pour ateliers, bureaux d'études et logistique. Vos équipes repartent autonomes.",
+      fr: "Interventions IA sur site à Bruay-sur-l'Escaut : formations adaptées PME/TPE industrielles, ateliers pratiques outils IA pour ateliers, bureaux d'études et logistique. Vos équipes repartent autonomes.",
+      en: "Interventions IA sur site à Bruay-sur-l'Escaut : formations adaptées PME/TPE industrielles, ateliers pratiques outils IA pour ateliers, bureaux d'études et logistique. Vos équipes repartent autonomes.",
     },
     implementation: {
       fr: "Implémentation IA à Bruay-sur-l'Escaut : automatisation devis artisans BTP, contrôle qualité visuel sous-traitance auto, optimisation tournées logistique fluviale Escaut, gestion stocks PME mécanique.",
@@ -53,7 +53,7 @@ export const BRUAY_SUR_L_ESCAUT_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Bruay-sur-l'Escaut  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Bruay-sur-l'Escaut et du bassin minier souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE de Bruay-sur-l'Escaut et du bassin minier souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les sous-traitants automobile du Valenciennois ?",

@@ -42,8 +42,8 @@ export const ROGNAC_COPY: VilleCopy = {
       en: "Implémentation IA à Rognac : automatisation flux logistique, agents IA suivi livraisons, extraction données transport, optimisation planning artisan.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Rognac : sessions pour dirigeants TPE/PME logistique, artisans et commerçants du nord étang de Berre souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Rognac : sessions pour dirigeants TPE/PME logistique, artisans et commerçants du nord étang de Berre souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Rognac : sessions pour dirigeants PME/TPE logistique, artisans et commerçants du nord étang de Berre souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Rognac : sessions pour dirigeants PME/TPE logistique, artisans et commerçants du nord étang de Berre souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const ROGNAC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Rognac ?",
-      a: "Nos consultants interviennent sur site à Rognac sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Rognac dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

@@ -42,8 +42,8 @@ export const CHANGE_53_COPY: VilleCopy = {
       en: "Implémentation IA à Changé (53) : automatisation processus industriels, outils IA numérique, agents conversationnels B2B, maintenance prédictive et optimisation logistique.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Changé (53) : sessions dans vos locaux technopole, zone d'activités ou en visio. Dirigeants TPE/PME industrielles, tech, artisans, commerçants.",
-      en: "Coaching 1-to-1 à Changé (53) : sessions dans vos locaux technopole, zone d'activités ou en visio. Dirigeants TPE/PME industrielles, tech, artisans, commerçants.",
+      fr: "Coaching 1-to-1 à Changé (53) : sessions dans vos locaux technopole, zone d'activités ou en visio. Dirigeants PME/TPE industrielles, tech, artisans, commerçants.",
+      en: "Coaching 1-to-1 à Changé (53) : sessions dans vos locaux technopole, zone d'activités ou en visio. Dirigeants PME/TPE industrielles, tech, artisans, commerçants.",
     },
   },
   faqGeolocalisee: [

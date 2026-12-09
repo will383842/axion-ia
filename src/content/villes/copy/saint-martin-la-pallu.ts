@@ -42,8 +42,8 @@ export const SAINT_MARTIN_LA_PALLU_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Martin-la-Pallu : automatisation devis BTP, classification photos parcelles, prédiction stocks négoce, agents conversationnels, CRM augmenté. Tous secteurs Grand Poitiers nord.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Martin-la-Pallu : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME, agriculteurs, artisans, gérants souhaitant intégrer l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Saint-Martin-la-Pallu : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME, agriculteurs, artisans, gérants souhaitant intégrer l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Saint-Martin-la-Pallu : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE, agriculteurs, artisans, gérants souhaitant intégrer l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Saint-Martin-la-Pallu : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE, agriculteurs, artisans, gérants souhaitant intégrer l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [

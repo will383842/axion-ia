@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const CHENOVE_COPY: VilleCopy = {
   pitchFr:
-    "Chenôve (21), commune limitrophe sud de Dijon au pied de la Côte de Nuits, hérite d'une tradition viticole séculaire (ancienne cuverie des ducs de Bourgogne). Tissu économique mixte : TPE/PME commerce, artisanat, services, logistique. Axion-IA répond aux besoins de toutes les entreprises de l'agglomération dijonnaise.",
+    "Chenôve (21), commune limitrophe sud de Dijon au pied de la Côte de Nuits, hérite d'une tradition viticole séculaire (ancienne cuverie des ducs de Bourgogne). Tissu économique mixte : PME/TPE commerce, artisanat, services, logistique. Axion-IA répond aux besoins de toutes les entreprises de l'agglomération dijonnaise.",
   pitchEn:
-    "Chenôve (21), commune limitrophe sud de Dijon au pied de la Côte de Nuits, hérite d'une tradition viticole séculaire (ancienne cuverie des ducs de Bourgogne). Tissu économique mixte : TPE/PME commerce, artisanat, services, logistique. Axion-IA répond aux besoins de toutes les entreprises de l'agglomération dijonnaise.",
+    "Chenôve (21), commune limitrophe sud de Dijon au pied de la Côte de Nuits, hérite d'une tradition viticole séculaire (ancienne cuverie des ducs de Bourgogne). Tissu économique mixte : PME/TPE commerce, artisanat, services, logistique. Axion-IA répond aux besoins de toutes les entreprises de l'agglomération dijonnaise.",
   seoHook: "commerce, artisanat & viticulture",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chenôve (21). Nous accompagnons TPE, PME et indépendants du sud dijonnais : commerçants, artisans, professions libérales, acteurs de la logistique et de la viticulture Côte de Nuits. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chenôve (21). Nous accompagnons TPE, PME et indépendants du sud dijonnais : commerçants, artisans, professions libérales, acteurs de la logistique et de la viticulture Côte de Nuits. Audit sur place sur mesure, démarrage dans un délai précisé au devis.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chenôve (21). Nous accompagnons TPE, PME et indépendants du sud dijonnais : commerçants, artisans, professions libérales, acteurs de la logistique et de la viticulture Côte de Nuits. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chenôve (21). Nous accompagnons TPE, PME et indépendants du sud dijonnais : commerçants, artisans, professions libérales, acteurs de la logistique et de la viticulture Côte de Nuits. Audit sur place sur mesure, démarrage dans un délai précisé au devis.",
   ecosystemFr:
     "Chenôve est la deuxième ville de Dijon Métropole, positionnée au sud immédiat de Dijon au pied de la Côte de Nuits. Tissu économique dominé par le commerce de proximité, l'artisanat, les services aux entreprises, la logistique périurbaine et un héritage viticole notable (ancienne cuverie des ducs de Bourgogne, proximité Marsannay-la-Côte).",
   ecosystemEn:
@@ -38,12 +38,12 @@ export const CHENOVE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Chenôve : formations pratiques pour commerçants, artisans, logisticiens et viticulteurs. Vos équipes repartent autonomes sur les outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Chenôve : agents conversationnels, automatisation devis et stocks, gestion logistique augmentée, outils traçabilité viticole. Solutions adaptées au tissu TPE/PME sud-dijonnais.",
-      en: "Implémentation IA à Chenôve : agents conversationnels, automatisation devis et stocks, gestion logistique augmentée, outils traçabilité viticole. Solutions adaptées au tissu TPE/PME sud-dijonnais.",
+      fr: "Implémentation IA à Chenôve : agents conversationnels, automatisation devis et stocks, gestion logistique augmentée, outils traçabilité viticole. Solutions adaptées au tissu PME/TPE sud-dijonnais.",
+      en: "Implémentation IA à Chenôve : agents conversationnels, automatisation devis et stocks, gestion logistique augmentée, outils traçabilité viticole. Solutions adaptées au tissu PME/TPE sud-dijonnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chenôve : sessions individuelles pour dirigeants TPE/PME, commerçants, artisans et viticulteurs souhaitant maîtriser l'IA dans leur activité quotidienne.",
-      en: "Coaching 1-to-1 à Chenôve : sessions individuelles pour dirigeants TPE/PME, commerçants, artisans et viticulteurs souhaitant maîtriser l'IA dans leur activité quotidienne.",
+      fr: "Coaching 1-to-1 à Chenôve : sessions individuelles pour dirigeants PME/TPE, commerçants, artisans et viticulteurs souhaitant maîtriser l'IA dans leur activité quotidienne.",
+      en: "Coaching 1-to-1 à Chenôve : sessions individuelles pour dirigeants PME/TPE, commerçants, artisans et viticulteurs souhaitant maîtriser l'IA dans leur activité quotidienne.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const CHENOVE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Chenôve  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME chenevelières, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux PME et TPE chenevelières, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les acteurs viticoles autour de Chenôve ?",
@@ -65,7 +65,7 @@ export const CHENOVE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA à Chenôve ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Chenôve ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention dans un délai précisé au devis. Nos consultants interviennent sur site à Chenôve ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

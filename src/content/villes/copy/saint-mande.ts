@@ -8,9 +8,9 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MANDE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Saint-Mandé, commune résidentielle haut de gamme du Val-de-Marne de 21 071 habitants, située en bordure du Bois de Vincennes et limitrophe des 12e et 20e arrondissements de Paris. Sur seulement 0,92 km² — l'une des cinq plus petites communes d'Île-de-France — Saint-Mandé concentre des sièges sociaux structurants (IGN, Météo-France, Ubisoft depuis 2021) et un tissu dense de PME de services. Notre cabinet conçoit du code IA sur mesure — pas du no-code — pour ce tissu de prestataires intellectuels, commerces de proximité et professions libérales.",
+    "Axion-IA accompagne les PME et TPE de Saint-Mandé, commune résidentielle haut de gamme du Val-de-Marne de 21 071 habitants, située en bordure du Bois de Vincennes et limitrophe des 12e et 20e arrondissements de Paris. Sur seulement 0,92 km² — l'une des cinq plus petites communes d'Île-de-France — Saint-Mandé concentre des sièges sociaux structurants (IGN, Météo-France, Ubisoft depuis 2021) et un tissu dense de PME de services. Notre cabinet conçoit du code IA sur mesure — pas du no-code — pour ce tissu de prestataires intellectuels, commerces de proximité et professions libérales.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Saint-Mandé, commune résidentielle haut de gamme du Val-de-Marne de 21 071 habitants, située en bordure du Bois de Vincennes et limitrophe des 12e et 20e arrondissements de Paris. Sur seulement 0,92 km² — l'une des cinq plus petites communes d'Île-de-France — Saint-Mandé concentre des sièges sociaux structurants (IGN, Météo-France, Ubisoft depuis 2021) et un tissu dense de PME de services. Notre cabinet conçoit du code IA sur mesure — pas du no-code — pour ce tissu de prestataires intellectuels, commerces de proximité et professions libérales.",
+    "Axion-IA accompagne les PME et TPE de Saint-Mandé, commune résidentielle haut de gamme du Val-de-Marne de 21 071 habitants, située en bordure du Bois de Vincennes et limitrophe des 12e et 20e arrondissements de Paris. Sur seulement 0,92 km² — l'une des cinq plus petites communes d'Île-de-France — Saint-Mandé concentre des sièges sociaux structurants (IGN, Météo-France, Ubisoft depuis 2021) et un tissu dense de PME de services. Notre cabinet conçoit du code IA sur mesure — pas du no-code — pour ce tissu de prestataires intellectuels, commerces de proximité et professions libérales.",
   directAnswerFr:
     "Axion-IA intervient à Saint-Mandé pour les TPE, PME et plus rarement ETI du Val-de-Marne. Nous réalisons des audits IA sur site, des interventions ciblées d'automatisation et des implémentations sur mesure pour les sièges sociaux (IGN, Météo-France, Ubisoft), commerces de proximité et professions libérales nombreuses dans la commune. Notre équipe accède à Saint-Mandé sur site, et couvre aussi Vincennes, Montreuil ainsi que les 12e et 20e arrondissements limitrophes.",
   directAnswerEn:
@@ -33,26 +33,26 @@ export const SAINT_MANDE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Saint-Mandé, nos audits IA s'adressent aux TPE/PME de services, professions libérales et équipes des sièges sociaux (IGN, Météo-France, Ubisoft) souhaitant prioriser 2 à 3 cas d'usage avant tout investissement.",
-      en: "À Saint-Mandé, nos audits IA s'adressent aux TPE/PME de services, professions libérales et équipes des sièges sociaux (IGN, Météo-France, Ubisoft) souhaitant prioriser 2 à 3 cas d'usage avant tout investissement.",
+      fr: "À Saint-Mandé, nos audits IA s'adressent aux PME/TPE de services, professions libérales et équipes des sièges sociaux (IGN, Météo-France, Ubisoft) souhaitant prioriser 2 à 3 cas d'usage avant tout investissement.",
+      en: "À Saint-Mandé, nos audits IA s'adressent aux PME/TPE de services, professions libérales et équipes des sièges sociaux (IGN, Météo-France, Ubisoft) souhaitant prioriser 2 à 3 cas d'usage avant tout investissement.",
     },
     interventions: {
       fr: "Nos interventions à Saint-Mandé ciblent les tâches répétitives des PME de services et professions libérales : automatisation documentaire, traitement de courriels clients, ou pré-qualification de dossiers.",
       en: "Nos interventions à Saint-Mandé ciblent les tâches répétitives des PME de services et professions libérales : automatisation documentaire, traitement de courriels clients, ou pré-qualification de dossiers.",
     },
     implementation: {
-      fr: "Pour les TPE et PME de Saint-Mandé, nous implémentons des solutions IA en code custom intégrées aux outils existants (ERP, CRM, comptabilité), sans dépendance no-code.",
-      en: "Pour les TPE et PME de Saint-Mandé, nous implémentons des solutions IA en code custom intégrées aux outils existants (ERP, CRM, comptabilité), sans dépendance no-code.",
+      fr: "Pour les PME et TPE de Saint-Mandé, nous implémentons des solutions IA en code custom intégrées aux outils existants (ERP, CRM, comptabilité), sans dépendance no-code.",
+      en: "Pour les PME et TPE de Saint-Mandé, nous implémentons des solutions IA en code custom intégrées aux outils existants (ERP, CRM, comptabilité), sans dépendance no-code.",
     },
     unAUn: {
-      fr: "L'accompagnement un-à-un à Saint-Mandé permet aux dirigeants de TPE/PME et professions libérales de monter en compétence IA à leur rythme, avec un référent unique sur 3 à 6 mois.",
-      en: "L'accompagnement un-à-un à Saint-Mandé permet aux dirigeants de TPE/PME et professions libérales de monter en compétence IA à leur rythme, avec un référent unique sur 3 à 6 mois.",
+      fr: "L'accompagnement un-à-un à Saint-Mandé permet aux dirigeants de PME/TPE et professions libérales de monter en compétence IA à leur rythme, avec un référent unique sur 3 à 6 mois.",
+      en: "L'accompagnement un-à-un à Saint-Mandé permet aux dirigeants de PME/TPE et professions libérales de monter en compétence IA à leur rythme, avec un référent unique sur 3 à 6 mois.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Saint-Mandé des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune dense de 21 071 habitants sur seulement 0,92 km², en bordure du Bois de Vincennes et limitrophe des 12e et 20e arrondissements de Paris, où cohabitent des sièges sociaux structurants (IGN, Météo-France, Ubisoft installé en 2021), l'Hôpital d'Instruction des Armées Bégin avenue de Paris, un tissu serré de professions libérales et un commerce de proximité haut de gamme. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Mandé, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Saint-Mandé des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune dense de 21 071 habitants sur seulement 0,92 km², en bordure du Bois de Vincennes et limitrophe des 12e et 20e arrondissements de Paris, où cohabitent des sièges sociaux structurants (IGN, Météo-France, Ubisoft installé en 2021), l'Hôpital d'Instruction des Armées Bégin avenue de Paris, un tissu serré de professions libérales et un commerce de proximité haut de gamme. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Saint-Mandé, itérations à distance.",
         whyHere: [
           "Présence de sièges sociaux nationaux — l'IGN (Institut national de l'information géographique et forestière), Météo-France et Ubisoft installé en 2021 : on conçoit des portails métier, des outils internes et des plateformes SaaS IA-native branchés sur vos SI, on exploite vos données géographiques ou cartographiques par recherche sémantique, ou on greffe l'IA sur l'existant sans tout reconstruire ni vous enfermer dans un no-code.",
           "Densité record sur 0,92 km² et tissu de professions libérales (avocats, experts-comptables, notaires, professionnels de santé gravitant autour de l'Hôpital Bégin) : on bâtit des sites vitrines crédibles, des espaces clients sécurisés, de la prise de rendez-vous en ligne et des chatbots RAG multilingues calibrés pour le secret professionnel et les données médicales sensibles.",
@@ -63,7 +63,7 @@ export const SAINT_MANDE_COPY: VilleCopy = {
           {
             step: "Cadrage à Saint-Mandé",
             detail:
-              "Atelier sur site (cœur de ville avenue du Général-de-Gaulle, abords du Bois de Vincennes, sièges proches des stations Saint-Mandé ou Bérault) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes de confidentialité. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de ville avenue du Général-de-Gaulle, abords du Bois de Vincennes, sièges proches des stations Saint-Mandé ou Bérault) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes de confidentialité. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -83,7 +83,7 @@ export const SAINT_MANDE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes — du cabinet de l'avenue du Général-de-Gaulle au siège type IGN — pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation documentée.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes — du cabinet de l'avenue du Général-de-Gaulle au siège type IGN — pilotent l'outil en autonomie, avec passation documentée.",
           },
         ],
         pricing: [
@@ -131,14 +131,14 @@ export const SAINT_MANDE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place à Saint-Mandé, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas d'abonnement imposé.",
+            a: "Oui. Après le cadrage sur place à Saint-Mandé, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas d'abonnement imposé. Mise en ligne sans downtime quand on augmente un site déjà référencé localement. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni lock-in propriétaire. L'ensemble est transférable à tout prestataire d'Île-de-France ou repris en interne par vos équipes — du commerce de l'avenue du Général-de-Gaulle au siège type IGN ou Météo-France.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site déjà référencé localement. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou ni lock-in propriétaire. Du commerce de l'avenue du Général-de-Gaulle au siège type IGN ou Météo-France.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Saint-Mandé des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune dense de 21 071 habitants sur seulement 0,92 km², en bordure du Bois de Vincennes et limitrophe des 12e et 20e arrondissements de Paris, où cohabitent des sièges sociaux structurants (IGN, Météo-France, Ubisoft installé en 2021), l'Hôpital d'Instruction des Armées Bégin avenue de Paris, un tissu serré de professions libérales et un commerce de proximité haut de gamme. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Mandé, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Saint-Mandé des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune dense de 21 071 habitants sur seulement 0,92 km², en bordure du Bois de Vincennes et limitrophe des 12e et 20e arrondissements de Paris, où cohabitent des sièges sociaux structurants (IGN, Météo-France, Ubisoft installé en 2021), l'Hôpital d'Instruction des Armées Bégin avenue de Paris, un tissu serré de professions libérales et un commerce de proximité haut de gamme. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Saint-Mandé, itérations à distance.",
         whyHere: [
           "Présence de sièges sociaux nationaux — l'IGN (Institut national de l'information géographique et forestière), Météo-France et Ubisoft installé en 2021 : on conçoit des portails métier, des outils internes et des plateformes SaaS IA-native branchés sur vos SI, on exploite vos données géographiques ou cartographiques par recherche sémantique, ou on greffe l'IA sur l'existant sans tout reconstruire ni vous enfermer dans un no-code.",
           "Densité record sur 0,92 km² et tissu de professions libérales (avocats, experts-comptables, notaires, professionnels de santé gravitant autour de l'Hôpital Bégin) : on bâtit des sites vitrines crédibles, des espaces clients sécurisés, de la prise de rendez-vous en ligne et des chatbots RAG multilingues calibrés pour le secret professionnel et les données médicales sensibles.",
@@ -149,7 +149,7 @@ export const SAINT_MANDE_COPY: VilleCopy = {
           {
             step: "Cadrage à Saint-Mandé",
             detail:
-              "Atelier sur site (cœur de ville avenue du Général-de-Gaulle, abords du Bois de Vincennes, sièges proches des stations Saint-Mandé ou Bérault) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes de confidentialité. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de ville avenue du Général-de-Gaulle, abords du Bois de Vincennes, sièges proches des stations Saint-Mandé ou Bérault) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes de confidentialité. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -169,7 +169,7 @@ export const SAINT_MANDE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes — du cabinet de l'avenue du Général-de-Gaulle au siège type IGN — pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation documentée.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes — du cabinet de l'avenue du Général-de-Gaulle au siège type IGN — pilotent l'outil en autonomie, avec passation documentée.",
           },
         ],
         pricing: [
@@ -217,11 +217,11 @@ export const SAINT_MANDE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place à Saint-Mandé, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas d'abonnement imposé.",
+            a: "Oui. Après le cadrage sur place à Saint-Mandé, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas d'abonnement imposé. Mise en ligne sans downtime quand on augmente un site déjà référencé localement. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni lock-in propriétaire. L'ensemble est transférable à tout prestataire d'Île-de-France ou repris en interne par vos équipes — du commerce de l'avenue du Général-de-Gaulle au siège type IGN ou Météo-France.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site déjà référencé localement. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou ni lock-in propriétaire. Du commerce de l'avenue du Général-de-Gaulle au siège type IGN ou Météo-France.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const SAINT_MANDE_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA peut-il se déplacer à Saint-Mandé ?",
-      a: "Notre équipe se déplace sur site à Saint-Mandé sous 5 jours ouvrés en moyenne.",
+      a: "Notre équipe se déplace sur site à Saint-Mandé dans un délai précisé au devis en moyenne.",
     },
     {
       q: "Couvrez-vous les communes limitrophes de Saint-Mandé ?",
@@ -245,11 +245,11 @@ export const SAINT_MANDE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs économiques de Saint-Mandé travaillez-vous le plus ?",
-      a: "À Saint-Mandé, nos clients sont majoritairement des TPE et PME des services, des professions libérales, du commerce de proximité et des équipes opérationnelles des sièges sociaux locaux (IGN, Météo-France, Ubisoft). Nous accompagnons plus rarement les ETI du secteur.",
+      a: "À Saint-Mandé, nos clients sont majoritairement des PME et TPE des services, des professions libérales, du commerce de proximité et des équipes opérationnelles des sièges sociaux locaux (IGN, Météo-France, Ubisoft). Nous accompagnons plus rarement les ETI du secteur.",
     },
     {
       q: "Proposez-vous du code custom ou du no-code à Saint-Mandé ?",
-      a: "Axion-IA conçoit exclusivement du code IA sur mesure pour les TPE/PME de Saint-Mandé. Pas de plateforme no-code : nos livrables sont des intégrations pérennes auditables et maintenables.",
+      a: "Axion-IA conçoit exclusivement du code IA sur mesure pour les PME/TPE de Saint-Mandé. Pas de plateforme no-code : nos livrables sont des intégrations pérennes auditables et maintenables.",
     },
   ],
 };

@@ -42,8 +42,8 @@ export const FOS_SUR_MER_COPY: VilleCopy = {
       en: "Implémentation IA à Fos-sur-Mer : optimisation flux conteneurs, planification transport, maintenance prédictive industrielle, gestion documentaire douanière, agents conversationnels logistiques. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Fos-sur-Mer : sessions pour dirigeants TPE/PME logistiques, sous-traitants industriels et transporteurs souhaitant maîtriser l'IA opérationnelle.",
-      en: "Coaching 1-to-1 à Fos-sur-Mer : sessions pour dirigeants TPE/PME logistiques, sous-traitants industriels et transporteurs souhaitant maîtriser l'IA opérationnelle.",
+      fr: "Coaching 1-to-1 à Fos-sur-Mer : sessions pour dirigeants PME/TPE logistiques, sous-traitants industriels et transporteurs souhaitant maîtriser l'IA opérationnelle.",
+      en: "Coaching 1-to-1 à Fos-sur-Mer : sessions pour dirigeants PME/TPE logistiques, sous-traitants industriels et transporteurs souhaitant maîtriser l'IA opérationnelle.",
     },
   },
   faqGeolocalisee: [

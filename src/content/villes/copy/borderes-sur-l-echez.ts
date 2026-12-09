@@ -42,8 +42,8 @@ export const BORDERES_SUR_L_ECHEZ_COPY: VilleCopy = {
       en: "Implémentation IA à Bordères-sur-l'Échez : prédiction maintenance industrielle, automatisation devis artisans, classification documents comptables, gestion planning équipes. Adapté industrie + artisanat + services.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bordères-sur-l'Échez : sessions dans votre atelier, entreprise, commerce ou en visio. Dirigeants PME industrielles, artisans BTP, commerçants, gérants TPE/PME tarbais.",
-      en: "Coaching 1-to-1 à Bordères-sur-l'Échez : sessions dans votre atelier, entreprise, commerce ou en visio. Dirigeants PME industrielles, artisans BTP, commerçants, gérants TPE/PME tarbais.",
+      fr: "Coaching 1-to-1 à Bordères-sur-l'Échez : sessions dans votre atelier, entreprise, commerce ou en visio. Dirigeants PME industrielles, artisans BTP, commerçants, gérants PME/TPE tarbais.",
+      en: "Coaching 1-to-1 à Bordères-sur-l'Échez : sessions dans votre atelier, entreprise, commerce ou en visio. Dirigeants PME industrielles, artisans BTP, commerçants, gérants PME/TPE tarbais.",
     },
   },
   faqGeolocalisee: [

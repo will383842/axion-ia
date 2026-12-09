@@ -65,7 +65,7 @@ export const SAINT_SULPICE_LA_POINTE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Saint-Sulpice ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Saint-Sulpice-la-Pointe. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Saint-Sulpice-la-Pointe. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

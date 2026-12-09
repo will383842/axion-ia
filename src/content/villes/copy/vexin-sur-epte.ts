@@ -42,8 +42,8 @@ export const VEXIN_SUR_EPTE_COPY: VilleCopy = {
       en: "Implémentation IA à Vexin-sur-Epte : agriculture de précision Vexin, surveillance troupeaux, traçabilité récoltes, automatisation comptabilité exploitations. Commune nouvelle Eure.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vexin-sur-Epte : sessions dans votre exploitation, élevage, atelier ou en visio. Dirigeants TPE/PME agriculture, élevage, artisans, commerçants Vexin normand.",
-      en: "Coaching 1-to-1 à Vexin-sur-Epte : sessions dans votre exploitation, élevage, atelier ou en visio. Dirigeants TPE/PME agriculture, élevage, artisans, commerçants Vexin normand.",
+      fr: "Coaching 1-to-1 à Vexin-sur-Epte : sessions dans votre exploitation, élevage, atelier ou en visio. Dirigeants PME/TPE agriculture, élevage, artisans, commerçants Vexin normand.",
+      en: "Coaching 1-to-1 à Vexin-sur-Epte : sessions dans votre exploitation, élevage, atelier ou en visio. Dirigeants PME/TPE agriculture, élevage, artisans, commerçants Vexin normand.",
     },
   },
   faqGeolocalisee: [

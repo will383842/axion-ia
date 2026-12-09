@@ -30,12 +30,12 @@ export const HAUBOURDIN_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Haubourdin : diagnostic adapté aux TPE artisans, PME logistique, commerçants et professions libérales de l'ouest lillois, bords de Deûle. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Haubourdin : diagnostic adapté aux TPE artisans, PME logistique, commerçants et professions libérales de l'ouest lillois, bords de Deûle. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Haubourdin : diagnostic adapté aux TPE artisans, PME logistique, commerçants et professions libérales de l'ouest lillois, bords de Deûle. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
+      en: "Audit IA à Haubourdin : diagnostic adapté aux TPE artisans, PME logistique, commerçants et professions libérales de l'ouest lillois, bords de Deûle. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Haubourdin : formations adaptées TPE/PME logistique et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
-      en: "Interventions IA sur site à Haubourdin : formations adaptées TPE/PME logistique et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      fr: "Interventions IA sur site à Haubourdin : formations adaptées PME/TPE logistique et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      en: "Interventions IA sur site à Haubourdin : formations adaptées PME/TPE logistique et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
     },
     implementation: {
       fr: "Implémentation IA à Haubourdin : automatisation devis artisans BTP, optimisation tournées logistique, classification documents professions libérales, agents conversationnels commerce, RPA PME ouest lillois.",
@@ -53,7 +53,7 @@ export const HAUBOURDIN_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Haubourdin  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Haubourdin souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE de Haubourdin souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les PME logistique à Haubourdin ?",

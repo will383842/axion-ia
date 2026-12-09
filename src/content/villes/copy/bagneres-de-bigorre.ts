@@ -42,8 +42,8 @@ export const BAGNERES_DE_BIGORRE_COPY: VilleCopy = {
       en: "Implémentation IA à Bagnères-de-Bigorre : automatisation réservations cures thermales, yield management hôtelier saisonnier, chatbot tourisme multilingue montagne, prédiction affluence saisons. Adapté thermalisme + tourisme montagne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bagnères-de-Bigorre : sessions dans votre établissement thermal, hôtel, commerce ou en visio. Dirigeants thermes, hôteliers, commerçants, restaurateurs, gérants TPE/PME bagnérais.",
-      en: "Coaching 1-to-1 à Bagnères-de-Bigorre : sessions dans votre établissement thermal, hôtel, commerce ou en visio. Dirigeants thermes, hôteliers, commerçants, restaurateurs, gérants TPE/PME bagnérais.",
+      fr: "Coaching 1-to-1 à Bagnères-de-Bigorre : sessions dans votre établissement thermal, hôtel, commerce ou en visio. Dirigeants thermes, hôteliers, commerçants, restaurateurs, gérants PME/TPE bagnérais.",
+      en: "Coaching 1-to-1 à Bagnères-de-Bigorre : sessions dans votre établissement thermal, hôtel, commerce ou en visio. Dirigeants thermes, hôteliers, commerçants, restaurateurs, gérants PME/TPE bagnérais.",
     },
   },
   faqGeolocalisee: [

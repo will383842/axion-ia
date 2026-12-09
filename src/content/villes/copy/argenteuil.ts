@@ -23,7 +23,7 @@ import type { VilleCopy } from "./types";
 
 export const ARGENTEUIL_COPY: VilleCopy = {
   pitchFr:
-    "Argenteuil regroupe 9 045 établissements actifs, une gare Transilien (Paris Saint-Lazare en ~12 min) et un tissu PME diversifié : commerce, BTP, services. Berceau de l'Impressionnisme et ancienne capitale aéronautique (site Dassault Aviation 1952-2025), la ville se réinvente avec un tissu de TPE/PME dynamiques que les outils IA transforment en avantage compétitif. Axion-IA y intervient sur site.",
+    "Argenteuil regroupe 9 045 établissements actifs, une gare Transilien (Paris Saint-Lazare en ~12 min) et un tissu PME diversifié : commerce, BTP, services. Berceau de l'Impressionnisme et ancienne capitale aéronautique (site Dassault Aviation 1952-2025), la ville se réinvente avec un tissu de PME/TPE dynamiques que les outils IA transforment en avantage compétitif. Axion-IA y intervient sur site.",
   pitchEn:
     "Argenteuil hosts 9,045 active businesses, a Transilien rail link to Paris Saint-Lazare (~12 min) and a diverse SME base spanning commerce, construction and services. Birthplace of Impressionism and former aerospace hub (Dassault Aviation 1952-2025), the city is reinventing itself around a dynamic micro-business and SME fabric where AI tools deliver competitive edge. Axion-IA delivers on site.",
 
@@ -45,7 +45,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
       en: "Individual AI coaching in Argenteuil: a dedicated consultant for the executive, freelancer or manager who wants to build AI skills at their own pace, on their real business cases. Flexible format, in-person or remote.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour TPE/PME argenteuillaises et du Val-d'Oise — site vitrine pour commerçants, artisans et acteurs BTP, espace client pour cabinets de services, dashboard métier connecté à votre CRM/ERP ou outil de gestion BTP. Architectes seniors, design system Axion-IA, hébergement européen.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/TPE argenteuillaises et du Val-d'Oise — site vitrine pour commerçants, artisans et acteurs BTP, espace client pour cabinets de services, dashboard métier connecté à votre CRM/ERP ou outil de gestion BTP. Architectes seniors, design system Axion-IA, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Argenteuil and Val-d'Oise micro-businesses/SMEs — showcase site for traders, craftspeople and construction firms, customer space for service practices, business dashboard connected to your CRM/ERP or construction management tool. Senior experts, Axion-IA design system, European hosting.",
     },
   },
@@ -89,7 +89,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs sont prioritaires à Argenteuil pour une mission IA ?",
-      a: "Nos déploiements dans le bassin argentin couvrent en priorité le commerce et les services (dominant local), le BTP et la construction, les TPE/PME de services aux entreprises, et les acteurs de la logistique et distribution. Tout secteur B2B est éligible à un audit.",
+      a: "Nos déploiements dans le bassin argentin couvrent en priorité le commerce et les services (dominant local), le BTP et la construction, les PME/TPE de services aux entreprises, et les acteurs de la logistique et distribution. Tout secteur B2B est éligible à un audit.",
     },
     {
       q: "En combien de temps pouvez-vous démarrer une mission à Argenteuil ?",
@@ -295,7 +295,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
       fr: {
         hero: "Les interventions IA Axion-IA à Argenteuil se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en chantier, en boutique, au bureau ou en déplacement clientèle.",
         whyHere: [
-          "Le tissu TPE/PME argenteuillais est l'environnement idéal pour les interventions IA : entreprises de taille humaine où chaque collaborateur formé multiplie immédiatement l'impact sur la productivité collective.",
+          "Le tissu PME/TPE argenteuillais est l'environnement idéal pour les interventions IA : entreprises de taille humaine où chaque collaborateur formé multiplie immédiatement l'impact sur la productivité collective.",
           "Tous les quartiers et zones d'activités couverts en présentiel : centre-ville, Parc du Val d'Argent, zone industrielle, quartiers résidentiels et communes du bassin (Bezons, Sartrouville, Colombes).",
           "Le format collectif (1 journée) est calibré pour les structures argenteuillaises de quelques personnes à une centaine de collaborateurs — PME du BTP, commerces de gros, agences de services.",
           "Le format Conférence convient aux plénières d'entreprise du Val-d'Oise (salles de séminaire d'Argenteuil, espaces CCI).",
@@ -831,9 +831,9 @@ export const ARGENTEUIL_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Argenteuil des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Argenteuil, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Argenteuil des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE. Kick-off en présentiel à Argenteuil, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS argenteuillais : PME diversifiées (commerce, BTP, services), héritage industriel & aéronautique, proximité directe Paris (Saint-Lazare ~12 min), tissu TPE/PME dynamique du Val-d'Oise.",
+          "Projets web & SaaS argenteuillais : PME diversifiées (commerce, BTP, services), héritage industriel & aéronautique, proximité directe Paris (Saint-Lazare ~12 min), tissu PME/TPE dynamique du Val-d'Oise.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Croissance locale & proximité Paris : sites, e-commerce et automatisations pour PME — on greffe l'IA là où elle paie, sans refonte inutile. Hébergement UE, RGPD strict.",
@@ -842,7 +842,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           {
             step: "Cadrage à Argenteuil",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -861,8 +861,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
           {
             step: "Livraison + autonomie",
-            detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+            detail: "Code, bases et modèles livrés chez vous (hébergement UE possible).",
           },
         ],
         pricing: [
@@ -906,7 +905,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité — à partir de 24-48 h pour un projet simple, davantage pour une plateforme étendue. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité, davantage pour une plateforme étendue. Pas de régie, pas de dérive horaire cachée.",
           },
           {
             q: "Avec quelles technologies travaillez-vous ?",
@@ -914,10 +913,10 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région parisienne ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD.",
       },
       en: {
-        hero: "In Argenteuil, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Argenteuil kick-off, remote iterations.",
+        hero: "In Argenteuil, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting. On-site Argenteuil kick-off, remote iterations.",
         whyHere: [
           "Argenteuil web & SaaS projects: diversified SMEs (retail, construction, services), industrial & aeronautics heritage, direct Paris proximity (Saint-Lazare ~12 min), dynamic Val-d'Oise SME fabric.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -928,7 +927,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           {
             step: "Scoping in Argenteuil",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -992,7 +991,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
           {
             q: "Is the quote firm and the price fixed?",
-            a: "Yes. After scoping, we deliver a firm quote on a fixed package. Turnaround depends on complexity — from 24-48 h for a simple project, more for an extended platform. No time-and-materials, no hidden hourly drift.",
+            a: "Yes. After scoping, we deliver a firm quote on a fixed package. Turnaround depends on complexity, more for an extended platform. No time-and-materials, no hidden hourly drift.",
           },
           {
             q: "Which technologies do you work with?",
@@ -1000,7 +999,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Paris-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Paris-area provider or taken in-house.",
       },
     },
   },

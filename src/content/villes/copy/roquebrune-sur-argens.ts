@@ -38,12 +38,12 @@ export const ROQUEBRUNE_SUR_ARGENS_COPY: VilleCopy = {
       en: "Interventions IA sur site à Roquebrune-sur-Argens : formats adaptés aux hôtels, campings, restaurants, domaines viticoles et artisans. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Roquebrune-sur-Argens : gestion réservations hôtelières et campings, optimisation occupation saisonnière, traçabilité viticole, automatisation devis artisans. Adapté TPE/PME Var est.",
-      en: "Implémentation IA à Roquebrune-sur-Argens : gestion réservations hôtelières et campings, optimisation occupation saisonnière, traçabilité viticole, automatisation devis artisans. Adapté TPE/PME Var est.",
+      fr: "Implémentation IA à Roquebrune-sur-Argens : gestion réservations hôtelières et campings, optimisation occupation saisonnière, traçabilité viticole, automatisation devis artisans. Adapté PME/TPE Var est.",
+      en: "Implémentation IA à Roquebrune-sur-Argens : gestion réservations hôtelières et campings, optimisation occupation saisonnière, traçabilité viticole, automatisation devis artisans. Adapté PME/TPE Var est.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Roquebrune-sur-Argens : sessions dans vos locaux ou en visio. Dirigeants TPE/PME hôtellerie-camping, viticulture, artisanat et commerce Var est.",
-      en: "Coaching 1-to-1 à Roquebrune-sur-Argens : sessions dans vos locaux ou en visio. Dirigeants TPE/PME hôtellerie-camping, viticulture, artisanat et commerce Var est.",
+      fr: "Coaching 1-to-1 à Roquebrune-sur-Argens : sessions dans vos locaux ou en visio. Dirigeants PME/TPE hôtellerie-camping, viticulture, artisanat et commerce Var est.",
+      en: "Coaching 1-to-1 à Roquebrune-sur-Argens : sessions dans vos locaux ou en visio. Dirigeants PME/TPE hôtellerie-camping, viticulture, artisanat et commerce Var est.",
     },
   },
   faqGeolocalisee: [

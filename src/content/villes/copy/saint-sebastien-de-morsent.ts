@@ -14,9 +14,9 @@ export const SAINT_SEBASTIEN_DE_MORSENT_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Sébastien-de-Morsent (27). Nous accompagnons tous types d'activités : TPE artisans, PME services et tertiaire agglo Évreux, commerces, professions libérales et de santé, indépendants et services aux entreprises d'Évreux Portes de Normandie.",
   seoHook: "services aux & professions libérales",
   ecosystemFr:
-    "Saint-Sébastien-de-Morsent est une commune résidentielle de l'agglomération d'Évreux, préfecture de l'Eure. Cadre de vie verdoyant, proximité immédiate de la zone d'emploi d'Évreux. Tissu TPE/PME orienté services, tertiaire, commerces, professions libérales et de santé. Évreux Portes de Normandie.",
+    "Saint-Sébastien-de-Morsent est une commune résidentielle de l'agglomération d'Évreux, préfecture de l'Eure. Cadre de vie verdoyant, proximité immédiate de la zone d'emploi d'Évreux. Tissu PME/TPE orienté services, tertiaire, commerces, professions libérales et de santé. Évreux Portes de Normandie.",
   ecosystemEn:
-    "Saint-Sébastien-de-Morsent est une commune résidentielle de l'agglomération d'Évreux, préfecture de l'Eure. Cadre de vie verdoyant, proximité immédiate de la zone d'emploi d'Évreux. Tissu TPE/PME orienté services, tertiaire, commerces, professions libérales et de santé. Évreux Portes de Normandie.",
+    "Saint-Sébastien-de-Morsent est une commune résidentielle de l'agglomération d'Évreux, préfecture de l'Eure. Cadre de vie verdoyant, proximité immédiate de la zone d'emploi d'Évreux. Tissu PME/TPE orienté services, tertiaire, commerces, professions libérales et de santé. Évreux Portes de Normandie.",
   distancesFr:
     "Évreux centre à 5 min. Gare Évreux-Normandie à 10 min. Paris à 1h10 train. Rouen à 50 min. A13 vers Paris/Rouen à 15 min.",
   distancesEn:
@@ -42,8 +42,8 @@ export const SAINT_SEBASTIEN_DE_MORSENT_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Sébastien-de-Morsent : automatisation processus tertiaire, gestion documentaire santé, chatbot cabinet, optimisation planning. Agglo Évreux.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Sébastien-de-Morsent : sessions dans votre cabinet, bureau, commerce ou en visio. Dirigeants TPE/PME services, professions libérales, santé, artisans agglo Évreux.",
-      en: "Coaching 1-to-1 à Saint-Sébastien-de-Morsent : sessions dans votre cabinet, bureau, commerce ou en visio. Dirigeants TPE/PME services, professions libérales, santé, artisans agglo Évreux.",
+      fr: "Coaching 1-to-1 à Saint-Sébastien-de-Morsent : sessions dans votre cabinet, bureau, commerce ou en visio. Dirigeants PME/TPE services, professions libérales, santé, artisans agglo Évreux.",
+      en: "Coaching 1-to-1 à Saint-Sébastien-de-Morsent : sessions dans votre cabinet, bureau, commerce ou en visio. Dirigeants PME/TPE services, professions libérales, santé, artisans agglo Évreux.",
     },
   },
   faqGeolocalisee: [

@@ -9,9 +9,9 @@ export const SAINT_JEAN_DE_MAURIENNE_COPY: VilleCopy = {
   pitchEn:
     "Saint-Jean-de-Maurienne (73), sous-préfecture de Savoie, est le centre de la vallée de la Maurienne — plus grande vallée alpine intra-européenne. Industrie aluminium historique, accès cols alpins majeurs (Galibier, Croix-de-Fer). Tissu industrie métallurgie, tourisme montagne, administration, TPE artisanat, commerces de vallée. Axion-IA accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Maurienne (73). Nous accompagnons TPE et PME de la vallée de la Maurienne : industriels aluminium et métallurgie, acteurs du tourisme montagne et cols alpins, administration sous-préfectorale, artisans, commerçants et services de vallée.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Maurienne (73). Nous accompagnons PME et TPE de la vallée de la Maurienne : industriels aluminium et métallurgie, acteurs du tourisme montagne et cols alpins, administration sous-préfectorale, artisans, commerçants et services de vallée.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Maurienne (73). Nous accompagnons TPE et PME de la vallée de la Maurienne : industriels aluminium et métallurgie, acteurs du tourisme montagne et cols alpins, administration sous-préfectorale, artisans, commerçants et services de vallée.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Maurienne (73). Nous accompagnons PME et TPE de la vallée de la Maurienne : industriels aluminium et métallurgie, acteurs du tourisme montagne et cols alpins, administration sous-préfectorale, artisans, commerçants et services de vallée.",
   seoHook: "industrie aluminium & tourisme montagne",
   ecosystemFr:
     "Saint-Jean-de-Maurienne est la sous-préfecture de Savoie et le centre de la vallée de la Maurienne, plus grande vallée alpine intra-européenne. Historiquement marquée par l'industrie de l'aluminium, la ville est aussi la porte d'accès aux cols alpins majeurs (Galibier, Croix-de-Fer, col du Télégraphe). Tissu industriel métallurgie, tourisme montagne/cyclisme, administration, TPE artisanat et commerces de vallée.",
@@ -42,8 +42,8 @@ export const SAINT_JEAN_DE_MAURIENNE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Jean-de-Maurienne : prédiction maintenance équipements industriels, contrôle qualité aluminium par vision, agents conversationnels tourisme multilingue, automatisation administrative sous-préfecture. Adapté industrie + montagne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Jean-de-Maurienne : sessions dans vos locaux industriels, bureau administratif ou en visio. Dirigeants usines, responsables tourisme, gérants TPE/PME de la Maurienne.",
-      en: "Coaching 1-to-1 à Saint-Jean-de-Maurienne : sessions dans vos locaux industriels, bureau administratif ou en visio. Dirigeants usines, responsables tourisme, gérants TPE/PME de la Maurienne.",
+      fr: "Coaching 1-to-1 à Saint-Jean-de-Maurienne : sessions dans vos locaux industriels, bureau administratif ou en visio. Dirigeants usines, responsables tourisme, gérants PME/TPE de la Maurienne.",
+      en: "Coaching 1-to-1 à Saint-Jean-de-Maurienne : sessions dans vos locaux industriels, bureau administratif ou en visio. Dirigeants usines, responsables tourisme, gérants PME/TPE de la Maurienne.",
     },
   },
   faqGeolocalisee: [

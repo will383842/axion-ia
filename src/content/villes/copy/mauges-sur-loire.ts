@@ -42,8 +42,8 @@ export const MAUGES_SUR_LOIRE_COPY: VilleCopy = {
       en: "Implémentation IA à Mauges-sur-Loire : prédiction maintenance industrielle, automatisation qualité, traçabilité viticole, agents IA commerciaux et digitalisation PME manufacturières des Mauges.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mauges-sur-Loire : sessions dans votre usine, atelier, domaine ou commerce. Dirigeants industriels, artisans, vignerons et gérants TPE/PME des Mauges souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Mauges-sur-Loire : sessions dans votre usine, atelier, domaine ou commerce. Dirigeants industriels, artisans, vignerons et gérants TPE/PME des Mauges souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Mauges-sur-Loire : sessions dans votre usine, atelier, domaine ou commerce. Dirigeants industriels, artisans, vignerons et gérants PME/TPE des Mauges souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Mauges-sur-Loire : sessions dans votre usine, atelier, domaine ou commerce. Dirigeants industriels, artisans, vignerons et gérants PME/TPE des Mauges souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const ROCHEFORT_DU_GARD_COPY: VilleCopy = {
   pitchFr:
-    "Rochefort-du-Gard (30), commune résidentielle entre Nîmes et Avignon, adossée à la garrigue. Tissu TPE/PME services aux entreprises, professions libérales, commerces, artisanat BTP et viticulture. Axion-IA y travaille avec les organisations du territoire entre Nîmes et Avignon.",
+    "Rochefort-du-Gard (30), commune résidentielle entre Nîmes et Avignon, adossée à la garrigue. Tissu PME/TPE services aux entreprises, professions libérales, commerces, artisanat BTP et viticulture. Axion-IA y travaille avec les organisations du territoire entre Nîmes et Avignon.",
   pitchEn:
-    "Rochefort-du-Gard (30), commune résidentielle entre Nîmes et Avignon, adossée à la garrigue. Tissu TPE/PME services aux entreprises, professions libérales, commerces, artisanat BTP et viticulture. Axion-IA y travaille avec les organisations du territoire entre Nîmes et Avignon.",
+    "Rochefort-du-Gard (30), commune résidentielle entre Nîmes et Avignon, adossée à la garrigue. Tissu PME/TPE services aux entreprises, professions libérales, commerces, artisanat BTP et viticulture. Axion-IA y travaille avec les organisations du territoire entre Nîmes et Avignon.",
   directAnswerFr:
     "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Rochefort-du-Gard (30). Nous accompagnons les TPE, PME et ETI locales : professions libérales, entreprises de services, commerçants, artisans BTP et viticulteurs entre Nîmes et Avignon. Audit sur place sur mesure.",
   directAnswerEn:
@@ -30,8 +30,8 @@ export const ROCHEFORT_DU_GARD_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Rochefort-du-Gard : diagnostic adapté aux TPE/PME de services, professions libérales, artisans BTP et commerçants entre Nîmes et Avignon. Audit sur place {{price:audit-flash|flat}}.",
-      en: "Audit IA à Rochefort-du-Gard : diagnostic adapté aux TPE/PME de services, professions libérales, artisans BTP et commerçants entre Nîmes et Avignon. Audit sur place {{price:audit-flash|flat}}.",
+      fr: "Audit IA à Rochefort-du-Gard : diagnostic adapté aux PME/TPE de services, professions libérales, artisans BTP et commerçants entre Nîmes et Avignon. Audit sur place {{price:audit-flash|flat}}.",
+      en: "Audit IA à Rochefort-du-Gard : diagnostic adapté aux PME/TPE de services, professions libérales, artisans BTP et commerçants entre Nîmes et Avignon. Audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions IA sur site à Rochefort-du-Gard : formats adaptés aux cabinets, entreprises de services, commerces et artisans entre Nîmes et Avignon.",
@@ -42,8 +42,8 @@ export const ROCHEFORT_DU_GARD_COPY: VilleCopy = {
       en: "Implémentation IA à Rochefort-du-Gard : automatisation CRM services, agents conversationnels cabinets, optimisation devis BTP, gestion planning.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Rochefort-du-Gard : sessions dirigeants TPE/PME, professions libérales, artisans et commerçants souhaitant intégrer l'IA entre Nîmes et Avignon.",
-      en: "Coaching 1-to-1 à Rochefort-du-Gard : sessions dirigeants TPE/PME, professions libérales, artisans et commerçants souhaitant intégrer l'IA entre Nîmes et Avignon.",
+      fr: "Coaching 1-to-1 à Rochefort-du-Gard : sessions dirigeants PME/TPE, professions libérales, artisans et commerçants souhaitant intégrer l'IA entre Nîmes et Avignon.",
+      en: "Coaching 1-to-1 à Rochefort-du-Gard : sessions dirigeants PME/TPE, professions libérales, artisans et commerçants souhaitant intégrer l'IA entre Nîmes et Avignon.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const ROCHEFORT_DU_GARD_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Rochefort-du-Gard ?",
-      a: "Démarrage sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site à Rochefort-du-Gard. Possibilité de sessions visio pour les phases de cadrage et suivi.",
+      a: "Démarrage dans un délai précisé au devis. Nos consultants se déplacent sur site à Rochefort-du-Gard. Possibilité de sessions visio pour les phases de cadrage et suivi.",
     },
   ],
 };

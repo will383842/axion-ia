@@ -38,12 +38,12 @@ export const PIOLENC_COPY: VilleCopy = {
       en: "Interventions IA sur site à Piolenc : formats adaptés aux exploitations agricoles ail et maraîchage, domaines viticoles, PME agroalimentaires, coopératives et artisans. Vos équipes acquièrent l'autonomie sur les outils IA déployés.",
     },
     implementation: {
-      fr: "Implémentation IA à Piolenc : traçabilité parcellaire ail et maraîchage, gestion vendanges, automatisation devis exploitants, outils prédictifs coopératives, gestion commerciale B2B circuits courts. Adapté TPE/PME vallée du Rhône.",
-      en: "Implémentation IA à Piolenc : traçabilité parcellaire ail et maraîchage, gestion vendanges, automatisation devis exploitants, outils prédictifs coopératives, gestion commerciale B2B circuits courts. Adapté TPE/PME vallée du Rhône.",
+      fr: "Implémentation IA à Piolenc : traçabilité parcellaire ail et maraîchage, gestion vendanges, automatisation devis exploitants, outils prédictifs coopératives, gestion commerciale B2B circuits courts. Adapté PME/TPE vallée du Rhône.",
+      en: "Implémentation IA à Piolenc : traçabilité parcellaire ail et maraîchage, gestion vendanges, automatisation devis exploitants, outils prédictifs coopératives, gestion commerciale B2B circuits courts. Adapté PME/TPE vallée du Rhône.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Piolenc : sessions dans vos locaux ou en visio. Dirigeants TPE/PME agriculture, viticulture, agroalimentaire, artisanat et commerce de la vallée du Rhône.",
-      en: "Coaching 1-to-1 à Piolenc : sessions dans vos locaux ou en visio. Dirigeants TPE/PME agriculture, viticulture, agroalimentaire, artisanat et commerce de la vallée du Rhône.",
+      fr: "Coaching 1-to-1 à Piolenc : sessions dans vos locaux ou en visio. Dirigeants PME/TPE agriculture, viticulture, agroalimentaire, artisanat et commerce de la vallée du Rhône.",
+      en: "Coaching 1-to-1 à Piolenc : sessions dans vos locaux ou en visio. Dirigeants PME/TPE agriculture, viticulture, agroalimentaire, artisanat et commerce de la vallée du Rhône.",
     },
   },
   faqGeolocalisee: [

@@ -56,7 +56,7 @@ export const BEAUCHAMP_COPY: VilleCopy = {
       a: "L'audit sur place IA à Beauchamp démarre à {{price:audit-flash|flat}}. Ce diagnostic couvre l'analyse de vos processus métier, l'identification des cas d'usage IA prioritaires et un plan d'action chiffré avec ROI estimé.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME à Beauchamp ?",
+      q: "Accompagnez-vous les PME et TPE à Beauchamp ?",
       a: "Oui, nous accompagnons les TPE artisanales et les PME de services de Beauchamp sur des cas IA pratiques : automatisation devis et facturation, agents IA prise de rendez-vous, gestion stocks, comptabilité assistée. Audit sur place {{price:audit-flash|flat}} accessible.",
     },
     {

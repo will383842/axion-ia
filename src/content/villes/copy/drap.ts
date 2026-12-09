@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const DRAP_COPY: VilleCopy = {
   pitchFr:
-    "Drap (06), dans la vallée du Paillon entre Nice et Contes, est une commune résidentielle de la Métropole Nice Côte d'Azur au cadre verdoyant. Tissu TPE/PME artisanat BTP, commerces de proximité, services à la personne, professions libérales et petites entreprises. Axion-IA accompagne entreprises et indépendants.",
+    "Drap (06), dans la vallée du Paillon entre Nice et Contes, est une commune résidentielle de la Métropole Nice Côte d'Azur au cadre verdoyant. Tissu PME/TPE artisanat BTP, commerces de proximité, services à la personne, professions libérales et petites entreprises. Axion-IA accompagne entreprises et indépendants.",
   pitchEn:
-    "Drap (06), dans la vallée du Paillon entre Nice et Contes, est une commune résidentielle de la Métropole Nice Côte d'Azur au cadre verdoyant. Tissu TPE/PME artisanat BTP, commerces de proximité, services à la personne, professions libérales et petites entreprises. Axion-IA accompagne entreprises et indépendants.",
+    "Drap (06), dans la vallée du Paillon entre Nice et Contes, est une commune résidentielle de la Métropole Nice Côte d'Azur au cadre verdoyant. Tissu PME/TPE artisanat BTP, commerces de proximité, services à la personne, professions libérales et petites entreprises. Axion-IA accompagne entreprises et indépendants.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Drap (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME services et entreprises de la vallée du Paillon entre Nice et Contes.",
   directAnswerEn:
@@ -38,12 +38,12 @@ export const DRAP_COPY: VilleCopy = {
       en: "Interventions IA sur site à Drap : formats adaptés à l'atelier artisan, commerce ou cabinet libéral. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Drap : automatisation devis BTP, agents conversationnels client, CRM augmenté, classification documents, gestion planning. Adapté aux TPE/PME de la vallée du Paillon.",
-      en: "Implémentation IA à Drap : automatisation devis BTP, agents conversationnels client, CRM augmenté, classification documents, gestion planning. Adapté aux TPE/PME de la vallée du Paillon.",
+      fr: "Implémentation IA à Drap : automatisation devis BTP, agents conversationnels client, CRM augmenté, classification documents, gestion planning. Adapté aux PME/TPE de la vallée du Paillon.",
+      en: "Implémentation IA à Drap : automatisation devis BTP, agents conversationnels client, CRM augmenté, classification documents, gestion planning. Adapté aux PME/TPE de la vallée du Paillon.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Drap : sessions dans votre atelier, commerce, cabinet ou en visio. Artisans BTP, commerçants et gérants TPE/PME de la vallée du Paillon souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Drap : sessions dans votre atelier, commerce, cabinet ou en visio. Artisans BTP, commerçants et gérants TPE/PME de la vallée du Paillon souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Drap : sessions dans votre atelier, commerce, cabinet ou en visio. Artisans BTP, commerçants et gérants PME/TPE de la vallée du Paillon souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Drap : sessions dans votre atelier, commerce, cabinet ou en visio. Artisans BTP, commerçants et gérants PME/TPE de la vallée du Paillon souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

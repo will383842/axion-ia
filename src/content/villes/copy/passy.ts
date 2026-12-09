@@ -9,9 +9,9 @@ export const PASSY_COPY: VilleCopy = {
   pitchEn:
     "Passy (74), commune de la vallée de l'Arve en Haute-Savoie, est implantée face au Mont-Blanc avec son célèbre plateau d'Assy (sanatoriums historiques, église d'art moderne classée). Tissu tourisme montagne Mont-Blanc, hôtellerie et hébergement, patrimoine culturel, TPE artisanat, commerces de proximité. Axion-IA collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Passy (74). Nous accompagnons TPE et PME : acteurs tourisme montagne Mont-Blanc, hébergeurs et hôteliers de la vallée de l'Arve, artisans du bâtiment, commerçants, acteurs patrimoine culturel plateau d'Assy.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Passy (74). Nous accompagnons PME et TPE : acteurs tourisme montagne Mont-Blanc, hébergeurs et hôteliers de la vallée de l'Arve, artisans du bâtiment, commerçants, acteurs patrimoine culturel plateau d'Assy.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Passy (74). Nous accompagnons TPE et PME : acteurs tourisme montagne Mont-Blanc, hébergeurs et hôteliers de la vallée de l'Arve, artisans du bâtiment, commerçants, acteurs patrimoine culturel plateau d'Assy.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Passy (74). Nous accompagnons PME et TPE : acteurs tourisme montagne Mont-Blanc, hébergeurs et hôteliers de la vallée de l'Arve, artisans du bâtiment, commerçants, acteurs patrimoine culturel plateau d'Assy.",
   seoHook: "tourisme montagne & hôtellerie hébergement",
   ecosystemFr:
     "Passy est une commune de la vallée de l'Arve face au Mont-Blanc, connue pour le plateau d'Assy (sanatoriums Art déco, église Notre-Dame-de-Toute-Grâce classée). Tissu tourisme montagne (stations, randonnée, ski), hôtellerie/hébergement saisonnier, TPE artisanat BTP, commerces, patrimoine culturel.",
@@ -42,8 +42,8 @@ export const PASSY_COPY: VilleCopy = {
       en: "Implémentation IA à Passy : agents conversationnels multilingues pour touristes Mont-Blanc, automatisation réservations hébergement, classification avis clients saisonniers.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Passy : sessions dans vos locaux vallée de l'Arve ou en visio. Hébergeurs, hôteliers, artisans, gérants TPE/PME passérands.",
-      en: "Coaching 1-to-1 à Passy : sessions dans vos locaux vallée de l'Arve ou en visio. Hébergeurs, hôteliers, artisans, gérants TPE/PME passérands.",
+      fr: "Coaching 1-to-1 à Passy : sessions dans vos locaux vallée de l'Arve ou en visio. Hébergeurs, hôteliers, artisans, gérants PME/TPE passérands.",
+      en: "Coaching 1-to-1 à Passy : sessions dans vos locaux vallée de l'Arve ou en visio. Hébergeurs, hôteliers, artisans, gérants PME/TPE passérands.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const PASSY_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Passy  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics consultables sur notre site, adaptés aux TPE et PME de la vallée de l'Arve.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics consultables sur notre site, adaptés aux PME et TPE de la vallée de l'Arve.",
     },
     {
       q: "Accompagnez-vous les acteurs tourisme montagne Mont-Blanc ?",

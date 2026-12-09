@@ -38,8 +38,8 @@ export const HAILLICOURT_COPY: VilleCopy = {
       en: "Interventions IA sur site a Haillicourt : formations adaptees aux ateliers artisanaux, commerces, structures de services a la personne et bureaux PME. Equipes autonomes sur outils IA.",
     },
     implementation: {
-      fr: "Implementation IA a Haillicourt : automatisation gestion artisanale, planning interventions domicile, agents conversationnels commerce, CRM augmentes pour TPE/PME.",
-      en: "Implementation IA a Haillicourt : automatisation gestion artisanale, planning interventions domicile, agents conversationnels commerce, CRM augmentes pour TPE/PME.",
+      fr: "Implementation IA a Haillicourt : automatisation gestion artisanale, planning interventions domicile, agents conversationnels commerce, CRM augmentes pour PME/TPE.",
+      en: "Implementation IA a Haillicourt : automatisation gestion artisanale, planning interventions domicile, agents conversationnels commerce, CRM augmentes pour PME/TPE.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 a Haillicourt : accompagnement personnalise pour dirigeants artisans, gerants TPE et responsables de structures de services du bassin minier.",
@@ -57,7 +57,7 @@ export const HAILLICOURT_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Haillicourt ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les artisans de Haillicourt ?",

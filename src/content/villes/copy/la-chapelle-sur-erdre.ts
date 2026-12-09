@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de La Chapelle-sur-Erdre, commune résidentielle de la banlieue nord de Nantes au bord de l'Erdre, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, relances et gestion client au profit des services, commerces et artisans du territoire nantais.",
+    "Axion-IA accompagne les PME et TPE de La Chapelle-sur-Erdre, commune résidentielle de la banlieue nord de Nantes au bord de l'Erdre, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, relances et gestion client au profit des services, commerces et artisans du territoire nantais.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de La Chapelle-sur-Erdre, commune résidentielle de la banlieue nord de Nantes au bord de l'Erdre, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, relances et gestion client au profit des services, commerces et artisans du territoire nantais.",
+    "Axion-IA accompagne les PME et TPE de La Chapelle-sur-Erdre, commune résidentielle de la banlieue nord de Nantes au bord de l'Erdre, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, relances et gestion client au profit des services, commerces et artisans du territoire nantais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de La Chapelle-sur-Erdre à intégrer l'intelligence artificielle dans leur quotidien. Sur cette commune résidentielle au nord de Nantes, bordée par l'Erdre, le tissu économique mêle services aux entreprises, commerces de proximité, artisanat et activités tertiaires liées à la métropole nantaise. Nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils concrets, avec des tarifs publics et un démarrage rapide. Priorité aux TPE, puis aux PME, les ETI restant marginales.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les PME et TPE de La Chapelle-sur-Erdre à intégrer l'intelligence artificielle dans leur quotidien. Sur cette commune résidentielle au nord de Nantes, bordée par l'Erdre, le tissu économique mêle services aux entreprises, commerces de proximité, artisanat et activités tertiaires liées à la métropole nantaise. Nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils concrets, avec des tarifs publics et un démarrage rapide. Priorité aux TPE, puis aux PME, les ETI restant marginales.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de La Chapelle-sur-Erdre à intégrer l'intelligence artificielle dans leur quotidien. Sur cette commune résidentielle au nord de Nantes, bordée par l'Erdre, le tissu économique mêle services aux entreprises, commerces de proximité, artisanat et activités tertiaires liées à la métropole nantaise. Nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils concrets, avec des tarifs publics et un démarrage rapide. Priorité aux TPE, puis aux PME, les ETI restant marginales.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les PME et TPE de La Chapelle-sur-Erdre à intégrer l'intelligence artificielle dans leur quotidien. Sur cette commune résidentielle au nord de Nantes, bordée par l'Erdre, le tissu économique mêle services aux entreprises, commerces de proximité, artisanat et activités tertiaires liées à la métropole nantaise. Nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils concrets, avec des tarifs publics et un démarrage rapide. Priorité aux TPE, puis aux PME, les ETI restant marginales.",
   seoHook: "tertiaire nantais & services",
   ecosystemFr:
-    "La Chapelle-sur-Erdre est une commune résidentielle prisée de la métropole nantaise, traversée par l'Erdre et bien reliée au centre de Nantes. Son économie s'appuie sur des zones d'activités, un tissu de services aux entreprises, des commerces de proximité, de l'artisanat du bâtiment et des professions libérales. Ces TPE et PME, proches des pôles d'innovation de Nantes, profitent de l'IA pour automatiser devis, plannings, relances et reporting. Axion-IA cible en priorité ces TPE de services et commerçantes, puis les PME tertiaires du nord de l'agglomération nantaise.",
+    "La Chapelle-sur-Erdre est une commune résidentielle prisée de la métropole nantaise, traversée par l'Erdre et bien reliée au centre de Nantes. Son économie s'appuie sur des zones d'activités, un tissu de services aux entreprises, des commerces de proximité, de l'artisanat du bâtiment et des professions libérales. Ces PME et TPE, proches des pôles d'innovation de Nantes, profitent de l'IA pour automatiser devis, plannings, relances et reporting. Axion-IA cible en priorité ces TPE de services et commerçantes, puis les PME tertiaires du nord de l'agglomération nantaise.",
   ecosystemEn:
-    "La Chapelle-sur-Erdre est une commune résidentielle prisée de la métropole nantaise, traversée par l'Erdre et bien reliée au centre de Nantes. Son économie s'appuie sur des zones d'activités, un tissu de services aux entreprises, des commerces de proximité, de l'artisanat du bâtiment et des professions libérales. Ces TPE et PME, proches des pôles d'innovation de Nantes, profitent de l'IA pour automatiser devis, plannings, relances et reporting. Axion-IA cible en priorité ces TPE de services et commerçantes, puis les PME tertiaires du nord de l'agglomération nantaise.",
+    "La Chapelle-sur-Erdre est une commune résidentielle prisée de la métropole nantaise, traversée par l'Erdre et bien reliée au centre de Nantes. Son économie s'appuie sur des zones d'activités, un tissu de services aux entreprises, des commerces de proximité, de l'artisanat du bâtiment et des professions libérales. Ces PME et TPE, proches des pôles d'innovation de Nantes, profitent de l'IA pour automatiser devis, plannings, relances et reporting. Axion-IA cible en priorité ces TPE de services et commerçantes, puis les PME tertiaires du nord de l'agglomération nantaise.",
   distancesFr:
     "La Chapelle-sur-Erdre est reliée au centre de Nantes par le tram-train et le réseau de bus en une vingtaine de minutes. La gare de Nantes est à environ 10 km, l'aéroport de Nantes-Atlantique à 22 km et l'axe routier vers Rennes tout proche, ce qui facilite nos déplacements sur site dans toute la métropole.",
   distancesEn:
@@ -42,8 +42,8 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
       en: "Implémenter des solutions IA durables pour les PME tertiaires de La Chapelle-sur-Erdre : suivi client, devis automatisés, intégration à vos logiciels métiers.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE et PME de La Chapelle-sur-Erdre pour piloter leur adoption de l'IA en confiance et à leur rythme.",
-      en: "Accompagner en un-à-un les dirigeants de TPE et PME de La Chapelle-sur-Erdre pour piloter leur adoption de l'IA en confiance et à leur rythme.",
+      fr: "Accompagner en un-à-un les dirigeants de PME et TPE de La Chapelle-sur-Erdre pour piloter leur adoption de l'IA en confiance et à leur rythme.",
+      en: "Accompagner en un-à-un les dirigeants de PME et TPE de La Chapelle-sur-Erdre pour piloter leur adoption de l'IA en confiance et à leur rythme.",
     },
     sitesWeb: {
       fr: "Concevoir des sites web augmentés par l'IA pour les services et commerces de La Chapelle-sur-Erdre : prise de rendez-vous en ligne, devis instantané, assistant client.",
@@ -53,7 +53,7 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à La Chapelle-sur-Erdre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, prise de rendez-vous en ligne, devis instantané, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle de près de 20 000 habitants au nord de la métropole nantaise, bordée par l'Erdre navigable et reliée au centre de Nantes par le tram-train depuis la halte de la Babinière, où le tissu mêle TPE de services, commerces du centre-bourg, artisans du bâtiment des zones de la Pelousière et de la Bérangerais, et professions libérales. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Chapelle-sur-Erdre, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à La Chapelle-sur-Erdre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, prise de rendez-vous en ligne, devis instantané, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle de près de 20 000 habitants au nord de la métropole nantaise, bordée par l'Erdre navigable et reliée au centre de Nantes par le tram-train depuis la halte de la Babinière, où le tissu mêle TPE de services, commerces du centre-bourg, artisans du bâtiment des zones de la Pelousière et de la Bérangerais, et professions libérales. Devis selon la complexité, hébergement UE. Kick-off en présentiel à La Chapelle-sur-Erdre, itérations à distance.",
         whyHere: [
           "Commune résidentielle tournée vers les services et les professions libérales, avec un centre-bourg actif et des cabinets installés autour de la Maison de santé : nous construisons des sites vitrines et des portails de prise de rendez-vous en ligne avec devis instantané, agenda synchronisé et assistant client, taillés pour les praticiens, agences et prestataires du nord nantais qui consultent surtout au téléphone.",
           "Artisanat du bâtiment dense sur les zones d'activités de la Pelousière et de la Bérangerais : on greffe sur l'existant un assistant de chiffrage, un suivi de chantier photo et des relances automatiques de devis, sans imposer de refonte ni changer vos logiciels métiers, pour une filière artisanale très représentée dans la commune.",
@@ -64,7 +64,7 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
           {
             step: "Cadrage à La Chapelle-sur-Erdre",
             detail:
-              "Atelier sur site (centre-bourg, bords de l'Erdre ou zones d'activités de la Pelousière et de la Bérangerais) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils existants. Devis ferme remis à partir de 24-48 h selon la complexité du projet.",
+              "Atelier sur site (centre-bourg, bords de l'Erdre ou zones d'activités de la Pelousière et de la Bérangerais) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils existants. Devis ferme remis selon la complexité du projet.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis La Chapelle-sur-Erdre, sans verrou ni abonnement imposé, avec une documentation et une passation pour reprendre la main quand vous le souhaitez.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis La Chapelle-sur-Erdre, avec une documentation et une passation pour reprendre la main quand vous le souhaitez.",
           },
         ],
         pricing: [
@@ -124,7 +124,7 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à La Chapelle-sur-Erdre, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de démarrer.",
+            a: "Oui. Après le cadrage sur site à La Chapelle-sur-Erdre, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de démarrer.",
           },
           {
             q: "Pouvez-vous automatiser les devis d'un artisan du bâtiment des zones d'activités ?",
@@ -136,10 +136,10 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, redirections et référencement local préservés. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Tout le projet est transférable à un prestataire local des Pays de la Loire ou de la métropole nantaise, ou repris en interne, avec documentation et passation.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, redirections et référencement local préservés. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou technique. Tout le projet est transférable à un prestataire local des Pays de la Loire ou de la métropole nantaise, avec documentation et passation.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à La Chapelle-sur-Erdre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, prise de rendez-vous en ligne, devis instantané, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle de près de 20 000 habitants au nord de la métropole nantaise, bordée par l'Erdre navigable et reliée au centre de Nantes par le tram-train depuis la halte de la Babinière, où le tissu mêle TPE de services, commerces du centre-bourg, artisans du bâtiment des zones de la Pelousière et de la Bérangerais, et professions libérales. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Chapelle-sur-Erdre, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à La Chapelle-sur-Erdre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, prise de rendez-vous en ligne, devis instantané, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle de près de 20 000 habitants au nord de la métropole nantaise, bordée par l'Erdre navigable et reliée au centre de Nantes par le tram-train depuis la halte de la Babinière, où le tissu mêle TPE de services, commerces du centre-bourg, artisans du bâtiment des zones de la Pelousière et de la Bérangerais, et professions libérales. Devis selon la complexité, hébergement UE. Kick-off en présentiel à La Chapelle-sur-Erdre, itérations à distance.",
         whyHere: [
           "Commune résidentielle tournée vers les services et les professions libérales, avec un centre-bourg actif et des cabinets installés autour de la Maison de santé : nous construisons des sites vitrines et des portails de prise de rendez-vous en ligne avec devis instantané, agenda synchronisé et assistant client, taillés pour les praticiens, agences et prestataires du nord nantais qui consultent surtout au téléphone.",
           "Artisanat du bâtiment dense sur les zones d'activités de la Pelousière et de la Bérangerais : on greffe sur l'existant un assistant de chiffrage, un suivi de chantier photo et des relances automatiques de devis, sans imposer de refonte ni changer vos logiciels métiers, pour une filière artisanale très représentée dans la commune.",
@@ -150,7 +150,7 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
           {
             step: "Cadrage à La Chapelle-sur-Erdre",
             detail:
-              "Atelier sur site (centre-bourg, bords de l'Erdre ou zones d'activités de la Pelousière et de la Bérangerais) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils existants. Devis ferme remis à partir de 24-48 h selon la complexité du projet.",
+              "Atelier sur site (centre-bourg, bords de l'Erdre ou zones d'activités de la Pelousière et de la Bérangerais) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils existants. Devis ferme remis selon la complexité du projet.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis La Chapelle-sur-Erdre, sans verrou ni abonnement imposé, avec une documentation et une passation pour reprendre la main quand vous le souhaitez.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis La Chapelle-sur-Erdre, avec une documentation et une passation pour reprendre la main quand vous le souhaitez.",
           },
         ],
         pricing: [
@@ -210,7 +210,7 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à La Chapelle-sur-Erdre, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de démarrer.",
+            a: "Oui. Après le cadrage sur site à La Chapelle-sur-Erdre, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de démarrer.",
           },
           {
             q: "Pouvez-vous automatiser les devis d'un artisan du bâtiment des zones d'activités ?",
@@ -222,7 +222,7 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, redirections et référencement local préservés. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Tout le projet est transférable à un prestataire local des Pays de la Loire ou de la métropole nantaise, ou repris en interne, avec documentation et passation.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, redirections et référencement local préservés. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou technique. Tout le projet est transférable à un prestataire local des Pays de la Loire ou de la métropole nantaise, avec documentation et passation.",
       },
     },
   },

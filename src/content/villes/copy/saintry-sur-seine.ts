@@ -34,16 +34,16 @@ export const SAINTRY_SUR_SEINE_COPY: VilleCopy = {
       en: "Audit IA à Saintry-sur-Seine : diagnostic adapté aux TPE artisanales, commerces, PME tertiaires et indépendants de la vallée de Seine. ROI mesurable, audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Saintry-sur-Seine : formats adaptés aux TPE/PME. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
-      en: "Interventions IA sur site à Saintry-sur-Seine : formats adaptés aux TPE/PME. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
+      fr: "Interventions IA sur site à Saintry-sur-Seine : formats adaptés aux PME/TPE. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
+      en: "Interventions IA sur site à Saintry-sur-Seine : formats adaptés aux PME/TPE. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Saintry-sur-Seine : agents conversationnels, automatisation devis BTP, CRM augmentés, gestion planning services à la personne. Adapté aux TPE/PME essonniennes.",
-      en: "Implémentation IA à Saintry-sur-Seine : agents conversationnels, automatisation devis BTP, CRM augmentés, gestion planning services à la personne. Adapté aux TPE/PME essonniennes.",
+      fr: "Implémentation IA à Saintry-sur-Seine : agents conversationnels, automatisation devis BTP, CRM augmentés, gestion planning services à la personne. Adapté aux PME/TPE essonniennes.",
+      en: "Implémentation IA à Saintry-sur-Seine : agents conversationnels, automatisation devis BTP, CRM augmentés, gestion planning services à la personne. Adapté aux PME/TPE essonniennes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saintry-sur-Seine : sessions dans vos bureaux ou en visio. Artisans, gérants TPE/PME, indépendants saintryens souhaitant maîtriser l'IA dans leur pilotage.",
-      en: "Coaching 1-to-1 à Saintry-sur-Seine : sessions dans vos bureaux ou en visio. Artisans, gérants TPE/PME, indépendants saintryens souhaitant maîtriser l'IA dans leur pilotage.",
+      fr: "Coaching 1-to-1 à Saintry-sur-Seine : sessions dans vos bureaux ou en visio. Artisans, gérants PME/TPE, indépendants saintryens souhaitant maîtriser l'IA dans leur pilotage.",
+      en: "Coaching 1-to-1 à Saintry-sur-Seine : sessions dans vos bureaux ou en visio. Artisans, gérants PME/TPE, indépendants saintryens souhaitant maîtriser l'IA dans leur pilotage.",
     },
   },
   faqGeolocalisee: [

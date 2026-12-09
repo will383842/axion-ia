@@ -42,8 +42,8 @@ export const BEDARIEUX_COPY: VilleCopy = {
       en: "Implémentation IA à Bédarieux : chatbot touristique Haut-Languedoc multilingue, automatisation devis artisans, classification dossiers services publics, optimisation commerces centre-ville.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bédarieux : sessions sur site ou en visio pour commerçants, artisans, professions libérales et gérants TPE/PME des hauts cantons.",
-      en: "Coaching 1-to-1 à Bédarieux : sessions sur site ou en visio pour commerçants, artisans, professions libérales et gérants TPE/PME des hauts cantons.",
+      fr: "Coaching 1-to-1 à Bédarieux : sessions sur site ou en visio pour commerçants, artisans, professions libérales et gérants PME/TPE des hauts cantons.",
+      en: "Coaching 1-to-1 à Bédarieux : sessions sur site ou en visio pour commerçants, artisans, professions libérales et gérants PME/TPE des hauts cantons.",
     },
   },
   faqGeolocalisee: [

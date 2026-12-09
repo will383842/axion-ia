@@ -30,8 +30,8 @@ export const CHATELAILLON_PLAGE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Châtelaillon-Plage : diagnostic adapté aux hôteliers-restaurateurs, commerçants saisonniers, professionnels du tourisme et TPE/PME de la station balnéaire. Audit sur place {{price:audit-flash|flat}}.",
-      en: "Audit IA à Châtelaillon-Plage : diagnostic adapté aux hôteliers-restaurateurs, commerçants saisonniers, professionnels du tourisme et TPE/PME de la station balnéaire. Audit sur place {{price:audit-flash|flat}}.",
+      fr: "Audit IA à Châtelaillon-Plage : diagnostic adapté aux hôteliers-restaurateurs, commerçants saisonniers, professionnels du tourisme et PME/TPE de la station balnéaire. Audit sur place {{price:audit-flash|flat}}.",
+      en: "Audit IA à Châtelaillon-Plage : diagnostic adapté aux hôteliers-restaurateurs, commerçants saisonniers, professionnels du tourisme et PME/TPE de la station balnéaire. Audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions IA sur site à Châtelaillon-Plage : formats adaptés à l'hôtel, au restaurant, au commerce saisonnier ou au bureau. Vos équipes repartent autonomes sur outils IA configurés métier.",
@@ -42,8 +42,8 @@ export const CHATELAILLON_PLAGE_COPY: VilleCopy = {
       en: "Implémentation IA à Châtelaillon-Plage : automatisation yield management hôtelier, agents conversationnels accueil touristique, prédiction fréquentation saisonnière, gestion stocks restauration, marketing IA ciblé vacanciers.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Châtelaillon-Plage : sessions dans votre hôtel, restaurant, commerce ou en visio. Dirigeants TPE/PME tourisme, hôteliers et commerçants de la station souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Châtelaillon-Plage : sessions dans votre hôtel, restaurant, commerce ou en visio. Dirigeants TPE/PME tourisme, hôteliers et commerçants de la station souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Châtelaillon-Plage : sessions dans votre hôtel, restaurant, commerce ou en visio. Dirigeants PME/TPE tourisme, hôteliers et commerçants de la station souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Châtelaillon-Plage : sessions dans votre hôtel, restaurant, commerce ou en visio. Dirigeants PME/TPE tourisme, hôteliers et commerçants de la station souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

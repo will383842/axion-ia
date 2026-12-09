@@ -42,8 +42,8 @@ export const VILLARS_LES_DOMBES_COPY: VilleCopy = {
       en: "Implémentation IA à Villars-les-Dombes : agents conversationnels visiteurs Parc des Oiseaux multilingue, classification photos ornithologie, traçabilité pisciculture, automatisation réservations.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villars-les-Dombes : sessions dans votre parc, exploitation, commerce ou en visio. Acteurs tourisme, pisciculteurs, agriculteurs, artisans, gérants TPE/PME villardois.",
-      en: "Coaching 1-to-1 à Villars-les-Dombes : sessions dans votre parc, exploitation, commerce ou en visio. Acteurs tourisme, pisciculteurs, agriculteurs, artisans, gérants TPE/PME villardois.",
+      fr: "Coaching 1-to-1 à Villars-les-Dombes : sessions dans votre parc, exploitation, commerce ou en visio. Acteurs tourisme, pisciculteurs, agriculteurs, artisans, gérants PME/TPE villardois.",
+      en: "Coaching 1-to-1 à Villars-les-Dombes : sessions dans votre parc, exploitation, commerce ou en visio. Acteurs tourisme, pisciculteurs, agriculteurs, artisans, gérants PME/TPE villardois.",
     },
   },
   faqGeolocalisee: [

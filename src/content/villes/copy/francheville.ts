@@ -42,8 +42,8 @@ export const FRANCHEVILLE_COPY: VilleCopy = {
       en: "Implémentation IA à Francheville : agents conversationnels B2B/patient, automatisation workflow tertiaire, classification dossiers, CRM augmentés. Métropole de Lyon ouest.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Francheville : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants TPE/PME franchevillois.",
-      en: "Coaching 1-to-1 à Francheville : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants TPE/PME franchevillois.",
+      fr: "Coaching 1-to-1 à Francheville : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants PME/TPE franchevillois.",
+      en: "Coaching 1-to-1 à Francheville : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants PME/TPE franchevillois.",
     },
   },
   faqGeolocalisee: [

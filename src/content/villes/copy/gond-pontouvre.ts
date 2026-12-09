@@ -42,8 +42,8 @@ export const GOND_PONTOUVRE_COPY: VilleCopy = {
       en: "Implémentation IA à Gond-Pontouvre : automatisation gestion commerciale, agents conversationnels accueil client, classification documents, optimisation planification services et marketing IA.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Gond-Pontouvre : sessions dans vos locaux ou en visio. Dirigeants TPE/PME commerciales, artisans, commerçants de l'agglomération angoumoisine souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Gond-Pontouvre : sessions dans vos locaux ou en visio. Dirigeants TPE/PME commerciales, artisans, commerçants de l'agglomération angoumoisine souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Gond-Pontouvre : sessions dans vos locaux ou en visio. Dirigeants PME/TPE commerciales, artisans, commerçants de l'agglomération angoumoisine souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Gond-Pontouvre : sessions dans vos locaux ou en visio. Dirigeants PME/TPE commerciales, artisans, commerçants de l'agglomération angoumoisine souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

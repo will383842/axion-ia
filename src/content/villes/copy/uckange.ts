@@ -34,8 +34,8 @@ export const UCKANGE_COPY: VilleCopy = {
       en: "Audit IA à Uckange : diagnostic adapté aux TPE artisans, PME industrielles et de services, commerçants et professions libérales de la vallée de la Fensch et du Pays thionvillois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Uckange : formations adaptées TPE/PME industrielles et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
-      en: "Interventions IA sur site à Uckange : formations adaptées TPE/PME industrielles et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      fr: "Interventions IA sur site à Uckange : formations adaptées PME/TPE industrielles et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      en: "Interventions IA sur site à Uckange : formations adaptées PME/TPE industrielles et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
     },
     implementation: {
       fr: "Implémentation IA à Uckange : automatisation devis sous-traitance industrielle, classification documents PME, agents conversationnels commerce, optimisation planning ateliers et artisans du nord mosellan.",
@@ -53,7 +53,7 @@ export const UCKANGE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Uckange  : quel budget prévoir ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME d'Uckange souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE d'Uckange souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les PME industrielles à Uckange ?",

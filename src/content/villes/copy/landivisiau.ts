@@ -42,8 +42,8 @@ export const LANDIVISIAU_COPY: VilleCopy = {
       en: "Implémentation IA à Landivisiau : contrôle qualité agroalimentaire par vision, maintenance prédictive, automatisation traçabilité, agents conversationnels, classification documents. Pays de Léon et nord Finistère.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Landivisiau : sessions dans vos locaux, atelier ou en visio. Dirigeants TPE/PME agroalimentaires, sous-traitants, artisans et commerçants du Pays de Léon souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Landivisiau : sessions dans vos locaux, atelier ou en visio. Dirigeants TPE/PME agroalimentaires, sous-traitants, artisans et commerçants du Pays de Léon souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Landivisiau : sessions dans vos locaux, atelier ou en visio. Dirigeants PME/TPE agroalimentaires, sous-traitants, artisans et commerçants du Pays de Léon souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Landivisiau : sessions dans vos locaux, atelier ou en visio. Dirigeants PME/TPE agroalimentaires, sous-traitants, artisans et commerçants du Pays de Léon souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

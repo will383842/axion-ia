@@ -42,8 +42,8 @@ export const SAINT_PIERRE_D_IRUBE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Pierre-d'Irube : automatisation comptabilité PME, chatbot accueil client, classification documents, optimisation planning et gestion relation client pour entreprises de services bayonnaises.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Pierre-d'Irube : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, professions libérales et commerçants de l'agglomération bayonnaise.",
-      en: "Coaching 1-to-1 à Saint-Pierre-d'Irube : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, professions libérales et commerçants de l'agglomération bayonnaise.",
+      fr: "Coaching 1-to-1 à Saint-Pierre-d'Irube : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, professions libérales et commerçants de l'agglomération bayonnaise.",
+      en: "Coaching 1-to-1 à Saint-Pierre-d'Irube : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, professions libérales et commerçants de l'agglomération bayonnaise.",
     },
   },
   faqGeolocalisee: [

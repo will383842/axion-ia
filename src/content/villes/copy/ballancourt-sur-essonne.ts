@@ -9,9 +9,9 @@ export const BALLANCOURT_SUR_ESSONNE_COPY: VilleCopy = {
   pitchEn:
     "Ballancourt-sur-Essonne (91), commune résidentielle semi-rurale de la vallée de l'Essonne. Tissu TPE artisanat, commerces de proximité, PME services, professions libérales, agriculture locale. Axion-IA y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ballancourt-sur-Essonne (91). Nous accompagnons TPE et PME : artisans, commerçants de proximité, prestataires de services, professions libérales, exploitants agricoles de la vallée de l'Essonne. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ballancourt-sur-Essonne (91). Nous accompagnons PME et TPE : artisans, commerçants de proximité, prestataires de services, professions libérales, exploitants agricoles de la vallée de l'Essonne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ballancourt-sur-Essonne (91). Nous accompagnons TPE et PME : artisans, commerçants de proximité, prestataires de services, professions libérales, exploitants agricoles de la vallée de l'Essonne. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ballancourt-sur-Essonne (91). Nous accompagnons PME et TPE : artisans, commerçants de proximité, prestataires de services, professions libérales, exploitants agricoles de la vallée de l'Essonne. Audit sur place sur mesure.",
   seoHook: "services & agriculture locale",
   ecosystemFr:
     "Ballancourt-sur-Essonne est une commune résidentielle semi-rurale de la vallée de l'Essonne, entre Mennecy et La Ferté-Alais. Tissu TPE artisanat, commerces de proximité, PME services, professions libérales, agriculture locale.",
@@ -42,8 +42,8 @@ export const BALLANCOURT_SUR_ESSONNE_COPY: VilleCopy = {
       en: "Implémentation IA à Ballancourt-sur-Essonne : automatisation devis et facturation artisans, CRM augmenté PME, gestion stocks commerce, planning professions libérales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ballancourt-sur-Essonne : sessions dans votre atelier, commerce, cabinet ou en visio. Dirigeants TPE/PME, artisans, professions libérales vallée de l'Essonne.",
-      en: "Coaching 1-to-1 à Ballancourt-sur-Essonne : sessions dans votre atelier, commerce, cabinet ou en visio. Dirigeants TPE/PME, artisans, professions libérales vallée de l'Essonne.",
+      fr: "Coaching 1-to-1 à Ballancourt-sur-Essonne : sessions dans votre atelier, commerce, cabinet ou en visio. Dirigeants PME/TPE, artisans, professions libérales vallée de l'Essonne.",
+      en: "Coaching 1-to-1 à Ballancourt-sur-Essonne : sessions dans votre atelier, commerce, cabinet ou en visio. Dirigeants PME/TPE, artisans, professions libérales vallée de l'Essonne.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const BALLANCOURT_SUR_ESSONNE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Ballancourt  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis sous 48h après premier échange.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis dans un délai précisé au devis après premier échange.",
     },
     {
       q: "Intervenez-vous aussi à Mennecy et La Ferté-Alais ?",

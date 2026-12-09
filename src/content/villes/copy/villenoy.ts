@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const VILLENOY_COPY: VilleCopy = {
   pitchFr:
-    "Villenoy (77), commune limitrophe de Meaux au cœur de la Brie, associe tissu résidentiel et activité économique de proximité. TPE/PME artisanat, commerces, professions libérales, services et petite industrie locale. Axion-IA opère pour toutes les structures économiques de la commune du bassin meldois.",
+    "Villenoy (77), commune limitrophe de Meaux au cœur de la Brie, associe tissu résidentiel et activité économique de proximité. PME/TPE artisanat, commerces, professions libérales, services et petite industrie locale. Axion-IA opère pour toutes les structures économiques de la commune du bassin meldois.",
   pitchEn:
-    "Villenoy (77), commune limitrophe de Meaux au cœur de la Brie, associe tissu résidentiel et activité économique de proximité. TPE/PME artisanat, commerces, professions libérales, services et petite industrie locale. Axion-IA opère pour toutes les structures économiques de la commune du bassin meldois.",
+    "Villenoy (77), commune limitrophe de Meaux au cœur de la Brie, associe tissu résidentiel et activité économique de proximité. PME/TPE artisanat, commerces, professions libérales, services et petite industrie locale. Axion-IA opère pour toutes les structures économiques de la commune du bassin meldois.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villenoy (77). Nous accompagnons tous types d'activités : TPE artisans et commerçants du bassin meldois, PME tertiaires, professions libérales, indépendants, prestataires de services et petites structures industrielles locales.",
   directAnswerEn:
@@ -42,8 +42,8 @@ export const VILLENOY_COPY: VilleCopy = {
       en: "Implémentation IA à Villenoy : agents conversationnels client, automatisation devis BTP, gestion RDV, CRM augmentés, outils logistiques. Adapté au tissu économique résidentiel et commercial du bassin de Meaux.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villenoy : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants TPE/PME du bassin meldois souhaitant maîtriser l'IA dans leur métier.",
-      en: "Coaching 1-to-1 à Villenoy : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants TPE/PME du bassin meldois souhaitant maîtriser l'IA dans leur métier.",
+      fr: "Coaching 1-to-1 à Villenoy : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants PME/TPE du bassin meldois souhaitant maîtriser l'IA dans leur métier.",
+      en: "Coaching 1-to-1 à Villenoy : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, gérants PME/TPE du bassin meldois souhaitant maîtriser l'IA dans leur métier.",
     },
   },
   faqGeolocalisee: [

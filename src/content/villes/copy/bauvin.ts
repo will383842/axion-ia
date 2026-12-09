@@ -42,8 +42,8 @@ export const BAUVIN_COPY: VilleCopy = {
       en: "Implémentation IA à Bauvin : optimisation logistique (A1/A21), prédiction récoltes, agents conversationnels, automatisation devis BTP, classification documents. Tous secteurs sud Lillois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bauvin : sessions dans vos locaux, exploitation, atelier ou en visio. Artisans, agriculteurs, gérants TPE/PME et dirigeants du sud Lillois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Bauvin : sessions dans vos locaux, exploitation, atelier ou en visio. Artisans, agriculteurs, gérants TPE/PME et dirigeants du sud Lillois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Bauvin : sessions dans vos locaux, exploitation, atelier ou en visio. Artisans, agriculteurs, gérants PME/TPE et dirigeants du sud Lillois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Bauvin : sessions dans vos locaux, exploitation, atelier ou en visio. Artisans, agriculteurs, gérants PME/TPE et dirigeants du sud Lillois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

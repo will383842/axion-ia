@@ -42,8 +42,8 @@ export const MOIRANS_COPY: VilleCopy = {
       en: "Implémentation IA à Moirans : optimisation supply chain (axe A48), prédiction maintenance industrielle, classification photos cultures/animaux, automatisation devis BTP, agents conversationnels. Voironnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Moirans : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, logistique, agriculteurs, artisans, gérants TPE/PME moirannaises souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Moirans : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, logistique, agriculteurs, artisans, gérants TPE/PME moirannaises souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Moirans : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, logistique, agriculteurs, artisans, gérants PME/TPE moirannaises souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Moirans : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, logistique, agriculteurs, artisans, gérants PME/TPE moirannaises souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

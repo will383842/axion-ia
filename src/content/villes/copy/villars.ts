@@ -42,8 +42,8 @@ export const VILLARS_COPY: VilleCopy = {
       en: "Implémentation IA à Villars : agents conversationnels B2B/patient, automatisation workflow tertiaire, prédiction maintenance industrielle, classification dossiers. Saint-Étienne Métropole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villars : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, médecins, avocats, artisans, gérants TPE/PME villarois.",
-      en: "Coaching 1-to-1 à Villars : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, médecins, avocats, artisans, gérants TPE/PME villarois.",
+      fr: "Coaching 1-to-1 à Villars : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, médecins, avocats, artisans, gérants PME/TPE villarois.",
+      en: "Coaching 1-to-1 à Villars : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, médecins, avocats, artisans, gérants PME/TPE villarois.",
     },
   },
   faqGeolocalisee: [

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const HYERES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Hyères, cité varoise des îles d'Or et capitale française du palmier, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser réservations, devis et gestion saisonnière au service des acteurs du tourisme, de l'horticulture et de la viticulture.",
+    "Axion-IA accompagne les PME et TPE de Hyères, cité varoise des îles d'Or et capitale française du palmier, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser réservations, devis et gestion saisonnière au service des acteurs du tourisme, de l'horticulture et de la viticulture.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Hyères, cité varoise des îles d'Or et capitale française du palmier, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser réservations, devis et gestion saisonnière au service des acteurs du tourisme, de l'horticulture et de la viticulture.",
+    "Axion-IA accompagne les PME et TPE de Hyères, cité varoise des îles d'Or et capitale française du palmier, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser réservations, devis et gestion saisonnière au service des acteurs du tourisme, de l'horticulture et de la viticulture.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de Hyères à intégrer l'intelligence artificielle dans leurs opérations. Sur ce territoire tourné vers le tourisme des îles d'Or et de Porquerolles, l'horticulture du palmier, la viticulture des Côtes de Provence et les activités nautiques, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME, les ETI restant marginales sur ce bassin.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les PME et TPE de Hyères à intégrer l'intelligence artificielle dans leurs opérations. Sur ce territoire tourné vers le tourisme des îles d'Or et de Porquerolles, l'horticulture du palmier, la viticulture des Côtes de Provence et les activités nautiques, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME, les ETI restant marginales sur ce bassin.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de Hyères à intégrer l'intelligence artificielle dans leurs opérations. Sur ce territoire tourné vers le tourisme des îles d'Or et de Porquerolles, l'horticulture du palmier, la viticulture des Côtes de Provence et les activités nautiques, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME, les ETI restant marginales sur ce bassin.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les PME et TPE de Hyères à intégrer l'intelligence artificielle dans leurs opérations. Sur ce territoire tourné vers le tourisme des îles d'Or et de Porquerolles, l'horticulture du palmier, la viticulture des Côtes de Provence et les activités nautiques, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME, les ETI restant marginales sur ce bassin.",
   seoHook: "tourisme îles d'Or & horticulture",
   ecosystemFr:
     "Hyères concentre une économie de saison : tourisme balnéaire et insulaire vers Porquerolles, Port-Cros et le Levant, hébergement hôtelier et de plein air, horticulture historique du palmier, viticulture des Côtes de Provence et activités nautiques. Ce tissu de TPE et de PME, soumis à de fortes variations saisonnières, gagne à automatiser réservations, relations client multilingues, devis et gestion des stocks. La présence de l'aéroport de Toulon-Hyères renforce l'accessibilité. Axion-IA cible en priorité ces TPE touristiques et agricoles, puis les PME viticoles et hôtelières.",
@@ -42,8 +42,8 @@ export const HYERES_COPY: VilleCopy = {
       en: "Implémenter des solutions IA durables pour les PME viticoles et hôtelières de Hyères : gestion des stocks, suivi client, reporting et pilotage saisonnier.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE et PME de Hyères pour piloter sereinement leur transition vers l'IA, au fil des saisons.",
-      en: "Accompagner en un-à-un les dirigeants de TPE et PME de Hyères pour piloter sereinement leur transition vers l'IA, au fil des saisons.",
+      fr: "Accompagner en un-à-un les dirigeants de PME et TPE de Hyères pour piloter sereinement leur transition vers l'IA, au fil des saisons.",
+      en: "Accompagner en un-à-un les dirigeants de PME et TPE de Hyères pour piloter sereinement leur transition vers l'IA, au fil des saisons.",
     },
     sitesWeb: {
       fr: "Concevoir des sites web augmentés par l'IA pour les hôtels et domaines de Hyères : réservation directe, vente en ligne, assistant client multilingue pour la clientèle insulaire.",
@@ -57,7 +57,7 @@ export const HYERES_COPY: VilleCopy = {
         whyHere: [
           "Filière fleur coupée surreprésentée : ~350 horticulteurs du bassin hyérois et la SICA Marché aux Fleurs (1er marché de France, 4e européen) ont besoin de portails de commande, de catalogues variétaux (roses, œillets, gerberas, strélitzias) et de tableaux de bord de production sous serre — pas d'un site vitrine générique.",
           "Tourisme insulaire à forte jauge : la fréquentation de Porquerolles est plafonnée (~6 000 visiteurs/jour) et les traversées TLV-TVM limitées (~4 000 passagers/jour). Nous construisons des moteurs de réservation qui gèrent ces quotas, le multilingue et les pics de saison, hébergement de plein air compris.",
-          "Bassin de TPE/PME saisonnières : ~2 035 TPE et ~95 PME à Hyères, dont la charge bascule entre haute et basse saison. Nos plateformes IA-native automatisent devis, relances et e-commerce (vente directe pépinières, domaines viticoles, produits insulaires) sans dépendance éditeur.",
+          "Bassin de PME/TPE saisonnières : ~2 035 TPE et ~95 PME à Hyères, dont la charge bascule entre haute et basse saison. Nos plateformes IA-native automatisent devis, relances et e-commerce (vente directe pépinières, domaines viticoles, produits insulaires) sans dépendance éditeur.",
           "Ancrage zones d'activité : nous intervenons sur la ZAE du Chibasson (85 entreprises, ~2 000 emplois), le futur pôle horticole de 16 ha, la plateforme aéroportuaire (concession VINCI Airports) et les communes voisines — Toulon, La Garde, Carqueiranne, La Crau.",
         ],
         methodology: [
@@ -84,7 +84,7 @@ export const HYERES_COPY: VilleCopy = {
           {
             step: "Recette, formation et autonomie",
             detail:
-              "Tests sur vos vrais volumes de saison, formation de votre équipe à l'administration du site, remise de la documentation. Vous gardez la main sur le code et les contenus — aucun verrou Axion-IA, reprise possible en interne ou par tout prestataire varois.",
+              "Tests sur vos vrais volumes de saison, formation de votre équipe à l'administration du site, remise de la documentation. Vous gardez la main sur le code et les contenus — aucun verrou Axion-IA.",
           },
         ],
         pricing: [
@@ -132,11 +132,11 @@ export const HYERES_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et le site ? Êtes-vous conformes RGPD ?",
-            a: "Hébergement en Union européenne par défaut, conformité RGPD dès la conception (données clients, réservations, paiements). Vous gardez le contrôle complet du code et des contenus, sans verrou éditeur : votre site reste repris par vos équipes ou tout prestataire varois.",
+            a: "Hébergement en Union européenne par défaut, conformité RGPD dès la conception (données clients, réservations, paiements). Vous gardez le contrôle complet du code et des contenus, sans verrou éditeur.",
           },
         ],
         guarantees:
-          "Devis transparent envoyé à partir de 24-48 h selon la complexité, sans montant caché. Sites web et plateformes SaaS hébergés en UE, conformes RGPD dès la conception. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et couche IA. Vous restez propriétaire du code, des contenus et des intégrations (caisse, PMS, channel manager, flux SICA) — aucune dépendance Axion-IA, reprise possible en interne ou par tout intégrateur de la Métropole Toulon Provence Méditerranée.",
+          "Devis transparent envoyé selon la complexité, sans montant caché. Sites web et plateformes SaaS hébergés en UE, conformes RGPD dès la conception. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et couche IA. Des contenus et des intégrations (caisse, PMS, channel manager, flux SICA) — aucune dépendance Axion-IA, reprise possible en interne ou par tout intégrateur de la Métropole Toulon Provence Méditerranée.",
       },
       en: {
         hero: "Hyères-les-Palmiers concentrates an economy found nowhere else in France: the country's leading farming commune by number of growers, ~70% of national cut-flower output sold through the SICA Marché aux Fleurs (~400 growers, ~30M€ turnover), regulated island tourism to Porquerolles, Port-Cros and Le Levant, and Toulon-Hyères airport (Le Palyvestre). Axion-IA designs AI-augmented websites and SaaS platforms on site for this fabric: bassin horticulturists and nurseries, hotels and campsites, Côtes de Provence estates and Golden Islands ferry operators.",
@@ -222,7 +222,7 @@ export const HYERES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Transparent quote sent from 24-48 h depending on complexity, with no hidden amounts. Websites and SaaS platforms hosted in the EU, GDPR-compliant by design. We cover UX/UI, mobile, multi-CMS e-commerce and the AI layer. You stay owner of the code, content and integrations (POS, PMS, channel manager, SICA feeds) — no Axion-IA dependency, takeover possible in-house or by any integrator of the Métropole Toulon Provence Méditerranée.",
+          "Transparent quote sent depending on complexity, with no hidden amounts. Websites and SaaS platforms hosted in the EU, GDPR-compliant by design. We cover UX/UI, mobile, multi-CMS e-commerce and the AI layer. You stay owner of the code, content and integrations (POS, PMS, channel manager, SICA feeds) — no Axion-IA dependency, takeover possible in-house or by any integrator of the Métropole Toulon Provence Méditerranée.",
       },
     },
   },

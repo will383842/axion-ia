@@ -42,8 +42,8 @@ export const RIANTEC_COPY: VilleCopy = {
       en: "Implémentation IA à Riantec : traçabilité conchylicole (captage à expédition), classification qualité huîtres par vision, agents conversationnels vente directe, optimisation logistique marée. Adapté ostréiculture + nautisme.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Riantec : sessions dans votre exploitation ostréicole, atelier nautique, commerce ou en visio. Ostréiculteurs, pêcheurs, artisans, gérants TPE/PME du littoral morbihannais.",
-      en: "Coaching 1-to-1 à Riantec : sessions dans votre exploitation ostréicole, atelier nautique, commerce ou en visio. Ostréiculteurs, pêcheurs, artisans, gérants TPE/PME du littoral morbihannais.",
+      fr: "Coaching 1-to-1 à Riantec : sessions dans votre exploitation ostréicole, atelier nautique, commerce ou en visio. Ostréiculteurs, pêcheurs, artisans, gérants PME/TPE du littoral morbihannais.",
+      en: "Coaching 1-to-1 à Riantec : sessions dans votre exploitation ostréicole, atelier nautique, commerce ou en visio. Ostréiculteurs, pêcheurs, artisans, gérants PME/TPE du littoral morbihannais.",
     },
   },
   faqGeolocalisee: [

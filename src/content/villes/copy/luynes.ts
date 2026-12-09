@@ -14,9 +14,9 @@ export const LUYNES_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luynes (37). Nous accompagnons tous types d'activités : viticulteurs AOC Touraine, TPE artisans BTP, commerçants, professions libérales, hébergeurs touristiques bords de Loire, indépendants et PME de services de Tours Métropole ouest.",
   seoHook: "viticulture touraine & tourisme patrimonial",
   ecosystemFr:
-    "Luynes est une commune résidentielle de l'ouest de Tours Métropole (5 062 habitants), dominée par son château médiéval (XIIe-XVe siècle) surplombant la Loire. Vignoble AOC Touraine, aqueduc gallo-romain. Tissu TPE/PME : viticulture, artisanat BTP, commerces de proximité, hébergement touristique, professions libérales, services aux entreprises.",
+    "Luynes est une commune résidentielle de l'ouest de Tours Métropole (5 062 habitants), dominée par son château médiéval (XIIe-XVe siècle) surplombant la Loire. Vignoble AOC Touraine, aqueduc gallo-romain. Tissu PME/TPE : viticulture, artisanat BTP, commerces de proximité, hébergement touristique, professions libérales, services aux entreprises.",
   ecosystemEn:
-    "Luynes est une commune résidentielle de l'ouest de Tours Métropole (5 062 habitants), dominée par son château médiéval (XIIe-XVe siècle) surplombant la Loire. Vignoble AOC Touraine, aqueduc gallo-romain. Tissu TPE/PME : viticulture, artisanat BTP, commerces de proximité, hébergement touristique, professions libérales, services aux entreprises.",
+    "Luynes est une commune résidentielle de l'ouest de Tours Métropole (5 062 habitants), dominée par son château médiéval (XIIe-XVe siècle) surplombant la Loire. Vignoble AOC Touraine, aqueduc gallo-romain. Tissu PME/TPE : viticulture, artisanat BTP, commerces de proximité, hébergement touristique, professions libérales, services aux entreprises.",
   distancesFr:
     "Tours centre à 15 min. Gare TGV Saint-Pierre-des-Corps à 20 min (Paris 1h05). Aéroport Tours Val de Loire à 30 min. Langeais à 15 min. A85 vers Angers à 10 min.",
   distancesEn:
@@ -42,8 +42,8 @@ export const LUYNES_COPY: VilleCopy = {
       en: "Implémentation IA à Luynes : automatisation gestion commerciale viticole, agents conversationnels touristes multilingues, optimisation réservations hébergement, classification documents cabinet libéral. Adapté ouest Tours.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Luynes : sessions dans votre domaine viticole, hébergement, cabinet ou en visio. Viticulteurs, hébergeurs Loire, professions libérales, gérants TPE/PME de Tours Métropole ouest.",
-      en: "Coaching 1-to-1 à Luynes : sessions dans votre domaine viticole, hébergement, cabinet ou en visio. Viticulteurs, hébergeurs Loire, professions libérales, gérants TPE/PME de Tours Métropole ouest.",
+      fr: "Coaching 1-to-1 à Luynes : sessions dans votre domaine viticole, hébergement, cabinet ou en visio. Viticulteurs, hébergeurs Loire, professions libérales, gérants PME/TPE de Tours Métropole ouest.",
+      en: "Coaching 1-to-1 à Luynes : sessions dans votre domaine viticole, hébergement, cabinet ou en visio. Viticulteurs, hébergeurs Loire, professions libérales, gérants PME/TPE de Tours Métropole ouest.",
     },
   },
   faqGeolocalisee: [

@@ -6,18 +6,18 @@ import type { VilleCopy } from "./types";
 
 export const DRAGUIGNAN_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Draguignan, sous-préfecture du Var (40 826 habitants en 2023) et deuxième ville administrative du département après Toulon. Cabinet IA francophone basé en France, nous intervenons sur site auprès des artisans du BTP, commerçants du centre-ville dracénois, professionnels de santé libéraux et acteurs touristiques de la Dracénie. Notre approche développe du code custom — pas de no-code générique — adapté aux contraintes des structures locales situées entre Lorgues, Flayosc et Trans-en-Provence.",
+    "Axion-IA accompagne les PME et TPE de Draguignan, sous-préfecture du Var (40 826 habitants en 2023) et deuxième ville administrative du département après Toulon. Cabinet IA francophone basé en France, nous intervenons sur site auprès des artisans du BTP, commerçants du centre-ville dracénois, professionnels de santé libéraux et acteurs touristiques de la Dracénie. Notre approche développe du code custom — pas de no-code générique — adapté aux contraintes des structures locales situées entre Lorgues, Flayosc et Trans-en-Provence.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Draguignan, sous-préfecture du Var (40 826 habitants en 2023) et deuxième ville administrative du département après Toulon. Cabinet IA francophone basé en France, nous intervenons sur site auprès des artisans du BTP, commerçants du centre-ville dracénois, professionnels de santé libéraux et acteurs touristiques de la Dracénie. Notre approche développe du code custom — pas de no-code générique — adapté aux contraintes des structures locales situées entre Lorgues, Flayosc et Trans-en-Provence.",
+    "Axion-IA accompagne les PME et TPE de Draguignan, sous-préfecture du Var (40 826 habitants en 2023) et deuxième ville administrative du département après Toulon. Cabinet IA francophone basé en France, nous intervenons sur site auprès des artisans du BTP, commerçants du centre-ville dracénois, professionnels de santé libéraux et acteurs touristiques de la Dracénie. Notre approche développe du code custom — pas de no-code générique — adapté aux contraintes des structures locales situées entre Lorgues, Flayosc et Trans-en-Provence.",
   directAnswerFr:
-    "Axion-IA se déplace à Draguignan pour accompagner les TPE et PME de la Dracénie dans l'adoption de l'intelligence artificielle. Nous priorisons les TPE et PME locales — artisans du BTP, commerces de détail du centre dracénois, cabinets de santé libéraux, hôtels et restaurants — avant les rares ETI du territoire. Nos prestations incluent un Audit sur place à partir de {{price:audit-flash|flat}}, des interventions sur site à partir de {{price:intervention-4h|flat}} et des sessions un-à-un dirigeant. Tarifs publics consultables.",
+    "Axion-IA se déplace à Draguignan pour accompagner les PME et TPE de la Dracénie dans l'adoption de l'intelligence artificielle. Nous priorisons les PME et TPE locales — artisans du BTP, commerces de détail du centre dracénois, cabinets de santé libéraux, hôtels et restaurants — avant les rares ETI du territoire. Nos prestations incluent un Audit sur place à partir de {{price:audit-flash|flat}}, des interventions sur site à partir de {{price:intervention-4h|flat}} et des sessions un-à-un dirigeant. Tarifs publics consultables.",
   directAnswerEn:
-    "Axion-IA se déplace à Draguignan pour accompagner les TPE et PME de la Dracénie dans l'adoption de l'intelligence artificielle. Nous priorisons les TPE et PME locales — artisans du BTP, commerces de détail du centre dracénois, cabinets de santé libéraux, hôtels et restaurants — avant les rares ETI du territoire. Nos prestations incluent un Audit sur place à partir de {{price:audit-flash|flat}}, des interventions sur site à partir de {{price:intervention-4h|flat}} et des sessions un-à-un dirigeant. Tarifs publics consultables.",
+    "Axion-IA se déplace à Draguignan pour accompagner les PME et TPE de la Dracénie dans l'adoption de l'intelligence artificielle. Nous priorisons les PME et TPE locales — artisans du BTP, commerces de détail du centre dracénois, cabinets de santé libéraux, hôtels et restaurants — avant les rares ETI du territoire. Nos prestations incluent un Audit sur place à partir de {{price:audit-flash|flat}}, des interventions sur site à partir de {{price:intervention-4h|flat}} et des sessions un-à-un dirigeant. Tarifs publics consultables.",
   seoHook: "TPE PME Dracénie : BTP, commerce, santé, tourisme",
   ecosystemFr:
-    "Draguignan, chef-lieu d'arrondissement du Var, structure un bassin économique autour de l'administration sous-préfectorale, du commerce de proximité, du BTP, de la santé libérale et du tourisme de la Dracénie. La ville accueille aussi l'École de l'infanterie et l'École de l'artillerie de l'armée de terre — héritage qui lui vaut le surnom de capitale de l'Artillerie — avec le camp militaire de Canjuers à proximité. Les TPE et PME locales évoluent dans un tissu où dominent les très petites structures de moins de 10 salariés.",
+    "Draguignan, chef-lieu d'arrondissement du Var, structure un bassin économique autour de l'administration sous-préfectorale, du commerce de proximité, du BTP, de la santé libérale et du tourisme de la Dracénie. La ville accueille aussi l'École de l'infanterie et l'École de l'artillerie de l'armée de terre — héritage qui lui vaut le surnom de capitale de l'Artillerie — avec le camp militaire de Canjuers à proximité. Les PME et TPE locales évoluent dans un tissu où dominent les très petites structures de moins de 10 salariés.",
   ecosystemEn:
-    "Draguignan, chef-lieu d'arrondissement du Var, structure un bassin économique autour de l'administration sous-préfectorale, du commerce de proximité, du BTP, de la santé libérale et du tourisme de la Dracénie. La ville accueille aussi l'École de l'infanterie et l'École de l'artillerie de l'armée de terre — héritage qui lui vaut le surnom de capitale de l'Artillerie — avec le camp militaire de Canjuers à proximité. Les TPE et PME locales évoluent dans un tissu où dominent les très petites structures de moins de 10 salariés.",
+    "Draguignan, chef-lieu d'arrondissement du Var, structure un bassin économique autour de l'administration sous-préfectorale, du commerce de proximité, du BTP, de la santé libérale et du tourisme de la Dracénie. La ville accueille aussi l'École de l'infanterie et l'École de l'artillerie de l'armée de terre — héritage qui lui vaut le surnom de capitale de l'Artillerie — avec le camp militaire de Canjuers à proximité. Les PME et TPE locales évoluent dans un tissu où dominent les très petites structures de moins de 10 salariés.",
   distancesFr:
     "Gare TGV Les Arcs–Draguignan à environ 12 km (correspondance LGV Méditerranée). Fréjus à 30 km, golfe de Saint-Tropez à 35 km, Toulon à 86 km, Nice et son aéroport international à 89 km, Marseille à 141 km. Accès A8 La Provençale via Le Muy.",
   distancesEn:
@@ -31,20 +31,20 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place sur site à Draguignan pour cartographier les tâches automatisables des TPE et PME dracénoises : devis BTP, prise de RDV cabinets santé, gestion réservations hôtelières en Dracénie.",
-      en: "Audit sur place sur site à Draguignan pour cartographier les tâches automatisables des TPE et PME dracénoises : devis BTP, prise de RDV cabinets santé, gestion réservations hôtelières en Dracénie.",
+      fr: "Audit sur place sur site à Draguignan pour cartographier les tâches automatisables des PME et TPE dracénoises : devis BTP, prise de RDV cabinets santé, gestion réservations hôtelières en Dracénie.",
+      en: "Audit sur place sur site à Draguignan pour cartographier les tâches automatisables des PME et TPE dracénoises : devis BTP, prise de RDV cabinets santé, gestion réservations hôtelières en Dracénie.",
     },
     interventions: {
       fr: "Intervention ponctuelle à Draguignan pour déployer un outil IA ciblé chez un artisan du BTP, un commerçant de la rue Cisson ou un professionnel de santé libéral du centre dracénois.",
       en: "Intervention ponctuelle à Draguignan pour déployer un outil IA ciblé chez un artisan du BTP, un commerçant de la rue Cisson ou un professionnel de santé libéral du centre dracénois.",
     },
     implementation: {
-      fr: "Implémentation code custom à Draguignan pour les TPE et PME de la Dracénie : agents IA métier intégrés aux logiciels existants, sans dépendance aux plateformes no-code.",
-      en: "Implémentation code custom à Draguignan pour les TPE et PME de la Dracénie : agents IA métier intégrés aux logiciels existants, sans dépendance aux plateformes no-code.",
+      fr: "Implémentation code custom à Draguignan pour les PME et TPE de la Dracénie : agents IA métier intégrés aux logiciels existants, sans dépendance aux plateformes no-code.",
+      en: "Implémentation code custom à Draguignan pour les PME et TPE de la Dracénie : agents IA métier intégrés aux logiciels existants, sans dépendance aux plateformes no-code.",
     },
     unAUn: {
-      fr: "Session un-à-un dirigeant à Draguignan pour TPE et PME — formation pratique aux usages IA adaptés au quotidien d'un patron dracénois.",
-      en: "Session un-à-un dirigeant à Draguignan pour TPE et PME — formation pratique aux usages IA adaptés au quotidien d'un patron dracénois.",
+      fr: "Session un-à-un dirigeant à Draguignan pour PME et TPE — formation pratique aux usages IA adaptés au quotidien d'un patron dracénois.",
+      en: "Session un-à-un dirigeant à Draguignan pour PME et TPE — formation pratique aux usages IA adaptés au quotidien d'un patron dracénois.",
     },
   },
   services: {
@@ -113,7 +113,7 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps pour recevoir un devis pour mon site ou ma plateforme à Draguignan ?",
-            a: "Nous renvoyons un devis à partir de 24 à 48 h selon la complexité du projet. Un site vitrine pour un commerce du centre dracénois est chiffré plus vite qu'une plateforme SaaS avec intégrations ; le brief de cadrage initial nous permet de préciser le périmètre.",
+            a: "Nous renvoyons un devis selon la complexité du projet. Un site vitrine pour un commerce du centre dracénois est chiffré plus vite qu'une plateforme SaaS avec intégrations ; le brief de cadrage initial nous permet de préciser le périmètre.",
           },
           {
             q: "Faites-vous de l'e-commerce pour les commerçants du centre-ville et de la Z.I. Saint-Hermentaire ?",
@@ -133,7 +133,7 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité. Développement en code custom, hébergement dans l'Union européenne et conformité RGPD par défaut (minimisation, registre des traitements). Nous revendiquons la chaîne complète : UX/UI, responsive mobile, e-commerce multi-CMS et briques IA. Vous gardez la maîtrise pleine de votre site ou plateforme — code, contenus et données transférables, sans verrou éditeur ni dépendance no-code.",
+          "Devis selon la complexité. Développement en code custom, hébergement dans l'Union européenne et conformité RGPD par défaut (minimisation, registre des traitements). Nous revendiquons la chaîne complète : UX/UI, responsive mobile, e-commerce multi-CMS et briques IA. Vous gardez la maîtrise pleine de votre site ou plateforme — code, contenus et données transférables, sans verrou éditeur ni dépendance no-code.",
       },
       en: {
         hero: "In Draguignan, sub-prefecture of the Var and capital of the Dracénie, activity centres on the historic-centre retail (over 400 shops, commercial vacancy cut from 15% to under 6% in three years), the trade and construction businesses of the Saint-Hermentaire industrial zone, healthcare around the Centre Hospitalier de la Dracénie, the Military Schools garrison (artillery and infantry) and the AOC Côtes de Provence vineyards of the Nartuby plain. Axion-IA builds AI-augmented websites and SaaS platforms for these Dracénie organisations — custom code, EU GDPR-compliant hosting, no no-code lock-in.",
@@ -219,7 +219,7 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote within 24 to 48 hours depending on complexity. Custom-code development, European Union hosting and GDPR compliance by default (minimisation, processing register). We own the full chain: UX/UI, responsive mobile, multi-CMS e-commerce and AI building blocks. You keep full control of your site or platform — code, content and data transferable, with no vendor lock-in or no-code dependency.",
+          "Quote based on complexity. Custom-code development, European Union hosting and GDPR compliance by default (minimisation, processing register). We own the full chain: UX/UI, responsive mobile, multi-CMS e-commerce and AI building blocks. You keep full control of your site or platform — code, content and data transferable, with no vendor lock-in or no-code dependency.",
       },
     },
   },
@@ -243,11 +243,11 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous prioritairement à Draguignan ?",
-      a: "Nos TPE et PME clientes en Dracénie se concentrent dans le BTP, le commerce de détail du centre-ville, la santé libérale et l'hébergement-restauration touristique du Var intérieur.",
+      a: "Nos PME et TPE clientes en Dracénie se concentrent dans le BTP, le commerce de détail du centre-ville, la santé libérale et l'hébergement-restauration touristique du Var intérieur.",
     },
     {
       q: "Pourquoi Axion-IA fait du code custom et pas du no-code à Draguignan ?",
-      a: "Nous développons des solutions IA en code custom pour garantir aux TPE et PME de Draguignan l'indépendance vis-à-vis des plateformes no-code (coûts récurrents, lock-in, limites techniques). Notre approche pérennise l'investissement local.",
+      a: "Nous développons des solutions IA en code custom pour garantir aux PME et TPE de Draguignan l'indépendance vis-à-vis des plateformes no-code (coûts récurrents, lock-in, limites techniques). Notre approche pérennise l'investissement local.",
     },
   ],
 };

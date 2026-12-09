@@ -38,12 +38,12 @@ export const MONTS_COPY: VilleCopy = {
       en: "Interventions IA sur site à Monts : formats adaptés au cabinet professionnel, atelier artisan, commerce de proximité ou PME tertiaire. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Monts : automatisation devis et facturation, agents conversationnels prise de RDV, classification documents, gestion planning artisan. Adapté aux TPE/PME de la vallée de l'Indre.",
-      en: "Implémentation IA à Monts : automatisation devis et facturation, agents conversationnels prise de RDV, classification documents, gestion planning artisan. Adapté aux TPE/PME de la vallée de l'Indre.",
+      fr: "Implémentation IA à Monts : automatisation devis et facturation, agents conversationnels prise de RDV, classification documents, gestion planning artisan. Adapté aux PME/TPE de la vallée de l'Indre.",
+      en: "Implémentation IA à Monts : automatisation devis et facturation, agents conversationnels prise de RDV, classification documents, gestion planning artisan. Adapté aux PME/TPE de la vallée de l'Indre.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Monts : sessions dans votre cabinet, atelier, commerce ou en visio. Artisans, gérants TPE/PME, professions libérales et indépendants montois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Monts : sessions dans votre cabinet, atelier, commerce ou en visio. Artisans, gérants TPE/PME, professions libérales et indépendants montois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Monts : sessions dans votre cabinet, atelier, commerce ou en visio. Artisans, gérants PME/TPE, professions libérales et indépendants montois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Monts : sessions dans votre cabinet, atelier, commerce ou en visio. Artisans, gérants PME/TPE, professions libérales et indépendants montois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const MONTS_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Monts  ?",
-      a: "L'audit sur place s'adapte à votre périmètre. Il couvre le diagnostic de vos processus, l'identification des cas d'usage IA prioritaires et un ROI chiffré. Intervention possible sous 5 jours ouvrés après validation.",
+      a: "L'audit sur place s'adapte à votre périmètre. Il couvre le diagnostic de vos processus, l'identification des cas d'usage IA prioritaires et un ROI chiffré. Intervention possible dans un délai précisé au devis.",
     },
     {
       q: "Comment se passe une mission Axion-IA à Monts ?",

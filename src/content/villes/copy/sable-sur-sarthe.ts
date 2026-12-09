@@ -42,8 +42,8 @@ export const SABLE_SUR_SARTHE_COPY: VilleCopy = {
       en: "Implémentation IA à Sablé-sur-Sarthe : contrôle qualité agroalimentaire, automatisation imprimerie, optimisation logistique, maintenance prédictive et agents conversationnels commerces.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sablé-sur-Sarthe : sessions dans vos locaux industriels, commerce, cabinet ou en visio. Dirigeants TPE/PME agroalimentaires, industriels, logisticiens, commerçants.",
-      en: "Coaching 1-to-1 à Sablé-sur-Sarthe : sessions dans vos locaux industriels, commerce, cabinet ou en visio. Dirigeants TPE/PME agroalimentaires, industriels, logisticiens, commerçants.",
+      fr: "Coaching 1-to-1 à Sablé-sur-Sarthe : sessions dans vos locaux industriels, commerce, cabinet ou en visio. Dirigeants PME/TPE agroalimentaires, industriels, logisticiens, commerçants.",
+      en: "Coaching 1-to-1 à Sablé-sur-Sarthe : sessions dans vos locaux industriels, commerce, cabinet ou en visio. Dirigeants PME/TPE agroalimentaires, industriels, logisticiens, commerçants.",
     },
   },
   faqGeolocalisee: [

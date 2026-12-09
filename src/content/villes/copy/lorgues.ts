@@ -42,8 +42,8 @@ export const LORGUES_COPY: VilleCopy = {
       en: "Implémentation IA à Lorgues : gestion parcellaire viticole, vente directe en ligne, agents IA réservation gîtes, marketing IA tourisme rural, traçabilité produits du terroir. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lorgues : sessions pour vignerons, restaurateurs, artisans et dirigeants TPE/PME du centre-Var souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Lorgues : sessions pour vignerons, restaurateurs, artisans et dirigeants TPE/PME du centre-Var souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Lorgues : sessions pour vignerons, restaurateurs, artisans et dirigeants PME/TPE du centre-Var souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Lorgues : sessions pour vignerons, restaurateurs, artisans et dirigeants PME/TPE du centre-Var souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

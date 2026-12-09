@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const BIOT_COPY: VilleCopy = {
   pitchFr:
-    "Biot (06), village provençal célèbre pour sa verrerie d'art soufflé et le Musée national Fernand Léger, abrite également une partie de la technopôle Sophia Antipolis. Tissu TPE/PME artisanat d'art, tech, R&D, tourisme culturel et commerces de village. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Biot (06), village provençal célèbre pour sa verrerie d'art soufflé et le Musée national Fernand Léger, abrite également une partie de la technopôle Sophia Antipolis. Tissu PME/TPE artisanat d'art, tech, R&D, tourisme culturel et commerces de village. Axion-IA répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Biot (06), village provençal célèbre pour sa verrerie d'art soufflé et le Musée national Fernand Léger, abrite également une partie de la technopôle Sophia Antipolis. Tissu TPE/PME artisanat d'art, tech, R&D, tourisme culturel et commerces de village. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Biot (06), village provençal célèbre pour sa verrerie d'art soufflé et le Musée national Fernand Léger, abrite également une partie de la technopôle Sophia Antipolis. Tissu PME/TPE artisanat d'art, tech, R&D, tourisme culturel et commerces de village. Axion-IA répond aux besoins de toutes les entreprises.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biot (06). Nous accompagnons tous types d'activités : TPE artisans d'art (verrerie, céramique), startups tech Sophia Antipolis, PME R&D, acteurs tourisme culturel et commerces du village provençal.",
   directAnswerEn:
@@ -38,12 +38,12 @@ export const BIOT_COPY: VilleCopy = {
       en: "Interventions IA sur site à Biot : formats adaptés à l'atelier verrerie, bureau startup Sophia ou galerie d'art. Vos collaborateurs maîtrisent leurs outils IA après notre intervention créatif ou tech.",
     },
     implementation: {
-      fr: "Implémentation IA à Biot : e-commerce artisanat d'art augmenté, pipelines ML startups, agents conversationnels multilingues (tourisme), CRM galeriste, automatisation gestion boutique. Adapté aux TPE/PME art et tech.",
-      en: "Implémentation IA à Biot : e-commerce artisanat d'art augmenté, pipelines ML startups, agents conversationnels multilingues (tourisme), CRM galeriste, automatisation gestion boutique. Adapté aux TPE/PME art et tech.",
+      fr: "Implémentation IA à Biot : e-commerce artisanat d'art augmenté, pipelines ML startups, agents conversationnels multilingues (tourisme), CRM galeriste, automatisation gestion boutique. Adapté aux PME/TPE art et tech.",
+      en: "Implémentation IA à Biot : e-commerce artisanat d'art augmenté, pipelines ML startups, agents conversationnels multilingues (tourisme), CRM galeriste, automatisation gestion boutique. Adapté aux PME/TPE art et tech.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Biot : sessions dans votre atelier, galerie, bureau Sophia ou en visio. Artisans d'art, fondateurs startups, chercheurs et gérants TPE/PME biotois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Biot : sessions dans votre atelier, galerie, bureau Sophia ou en visio. Artisans d'art, fondateurs startups, chercheurs et gérants TPE/PME biotois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Biot : sessions dans votre atelier, galerie, bureau Sophia ou en visio. Artisans d'art, fondateurs startups, chercheurs et gérants PME/TPE biotois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Biot : sessions dans votre atelier, galerie, bureau Sophia ou en visio. Artisans d'art, fondateurs startups, chercheurs et gérants PME/TPE biotois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

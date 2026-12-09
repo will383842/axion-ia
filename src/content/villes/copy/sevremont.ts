@@ -38,12 +38,12 @@ export const SEVREMONT_COPY: VilleCopy = {
       en: "Interventions IA sur site à Sèvremont : formats adaptés aux exploitations agricoles, PME industrielles, artisans et commerces. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Sèvremont : optimisation élevage prédictif, automatisation PME industrielles, gestion exploitation agricole, outils artisans BTP. Adapté TPE/PME haut bocage vendéen.",
-      en: "Implémentation IA à Sèvremont : optimisation élevage prédictif, automatisation PME industrielles, gestion exploitation agricole, outils artisans BTP. Adapté TPE/PME haut bocage vendéen.",
+      fr: "Implémentation IA à Sèvremont : optimisation élevage prédictif, automatisation PME industrielles, gestion exploitation agricole, outils artisans BTP. Adapté PME/TPE haut bocage vendéen.",
+      en: "Implémentation IA à Sèvremont : optimisation élevage prédictif, automatisation PME industrielles, gestion exploitation agricole, outils artisans BTP. Adapté PME/TPE haut bocage vendéen.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sèvremont : sessions dans vos locaux, exploitation ou en visio. Dirigeants TPE/PME agriculture, industrie, artisanat bocage vendéen.",
-      en: "Coaching 1-to-1 à Sèvremont : sessions dans vos locaux, exploitation ou en visio. Dirigeants TPE/PME agriculture, industrie, artisanat bocage vendéen.",
+      fr: "Coaching 1-to-1 à Sèvremont : sessions dans vos locaux, exploitation ou en visio. Dirigeants PME/TPE agriculture, industrie, artisanat bocage vendéen.",
+      en: "Coaching 1-to-1 à Sèvremont : sessions dans vos locaux, exploitation ou en visio. Dirigeants PME/TPE agriculture, industrie, artisanat bocage vendéen.",
     },
   },
   faqGeolocalisee: [

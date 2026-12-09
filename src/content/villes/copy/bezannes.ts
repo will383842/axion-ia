@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const BEZANNES_COPY: VilleCopy = {
   pitchFr:
-    "Bezannes (51), commune dynamique aux portes de Reims, accueille la gare TGV Champagne-Ardenne et un pôle tertiaire en pleine expansion. TPE et PME tertiaires, startups et ESN, cabinets conseil, entreprises logistique, commerces et services de la zone Farman. Axion-IA couvre les activités professionnelles du bassin.",
+    "Bezannes (51), commune dynamique aux portes de Reims, accueille la gare TGV Champagne-Ardenne et un pôle tertiaire en pleine expansion. PME et TPE tertiaires, startups et ESN, cabinets conseil, entreprises logistique, commerces et services de la zone Farman. Axion-IA couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Bezannes (51), commune dynamique aux portes de Reims, accueille la gare TGV Champagne-Ardenne et un pôle tertiaire en pleine expansion. TPE et PME tertiaires, startups et ESN, cabinets conseil, entreprises logistique, commerces et services de la zone Farman. Axion-IA couvre les activités professionnelles du bassin.",
+    "Bezannes (51), commune dynamique aux portes de Reims, accueille la gare TGV Champagne-Ardenne et un pôle tertiaire en pleine expansion. PME et TPE tertiaires, startups et ESN, cabinets conseil, entreprises logistique, commerces et services de la zone Farman. Axion-IA couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bezannes (51). Nous accompagnons TPE et PME : sociétés tertiaires du pôle gare TGV, startups et ESN, cabinets conseil, PME logistique, commerces de la zone Farman. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bezannes (51). Nous accompagnons PME et TPE : sociétés tertiaires du pôle gare TGV, startups et ESN, cabinets conseil, PME logistique, commerces de la zone Farman. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bezannes (51). Nous accompagnons TPE et PME : sociétés tertiaires du pôle gare TGV, startups et ESN, cabinets conseil, PME logistique, commerces de la zone Farman. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bezannes (51). Nous accompagnons PME et TPE : sociétés tertiaires du pôle gare TGV, startups et ESN, cabinets conseil, PME logistique, commerces de la zone Farman. Audit sur place sur mesure.",
   seoHook: "services tertiaires & startups esn",
   ecosystemFr:
-    "Bezannes est une commune aux portes sud de Reims, connue pour sa gare TGV Champagne-Ardenne et son pôle tertiaire en plein développement (zone Farman). Tissu TPE/PME : tertiaire, startups, ESN, conseil, logistique, commerces et services.",
+    "Bezannes est une commune aux portes sud de Reims, connue pour sa gare TGV Champagne-Ardenne et son pôle tertiaire en plein développement (zone Farman). Tissu PME/TPE : tertiaire, startups, ESN, conseil, logistique, commerces et services.",
   ecosystemEn:
-    "Bezannes est une commune aux portes sud de Reims, connue pour sa gare TGV Champagne-Ardenne et son pôle tertiaire en plein développement (zone Farman). Tissu TPE/PME : tertiaire, startups, ESN, conseil, logistique, commerces et services.",
+    "Bezannes est une commune aux portes sud de Reims, connue pour sa gare TGV Champagne-Ardenne et son pôle tertiaire en plein développement (zone Farman). Tissu PME/TPE : tertiaire, startups, ESN, conseil, logistique, commerces et services.",
   distancesFr:
     "Gare TGV Champagne-Ardenne sur place. Paris-Est à 45 min en TGV direct. Reims centre à 10 min. Autoroute A4 accessible en 5 min. Aéroport CDG à 1 h 30.",
   distancesEn:
@@ -42,8 +42,8 @@ export const BEZANNES_COPY: VilleCopy = {
       en: "Implémentation IA à Bezannes : automatisation workflows ESN, CRM augmenté cabinets conseil, gestion projets startups, optimisation supply chain logistique.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bezannes : sessions dans vos bureaux pôle gare TGV ou en visio. Dirigeants TPE/PME tertiaires, fondateurs startups, consultants, responsables logistique.",
-      en: "Coaching 1-to-1 à Bezannes : sessions dans vos bureaux pôle gare TGV ou en visio. Dirigeants TPE/PME tertiaires, fondateurs startups, consultants, responsables logistique.",
+      fr: "Coaching 1-to-1 à Bezannes : sessions dans vos bureaux pôle gare TGV ou en visio. Dirigeants PME/TPE tertiaires, fondateurs startups, consultants, responsables logistique.",
+      en: "Coaching 1-to-1 à Bezannes : sessions dans vos bureaux pôle gare TGV ou en visio. Dirigeants PME/TPE tertiaires, fondateurs startups, consultants, responsables logistique.",
     },
   },
   faqGeolocalisee: [

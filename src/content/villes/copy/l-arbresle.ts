@@ -42,8 +42,8 @@ export const L_ARBRESLE_COPY: VilleCopy = {
       en: "Implémentation IA à L'Arbresle : agents conversationnels B2B, prédiction maintenance, automatisation workflow, classification documents. NO lyonnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à L'Arbresle : sessions dans votre bureau, atelier, cabinet ou en visio. Dirigeants tertiaires, industriels, professions libérales, artisans, gérants TPE/PME arbreslois.",
-      en: "Coaching 1-to-1 à L'Arbresle : sessions dans votre bureau, atelier, cabinet ou en visio. Dirigeants tertiaires, industriels, professions libérales, artisans, gérants TPE/PME arbreslois.",
+      fr: "Coaching 1-to-1 à L'Arbresle : sessions dans votre bureau, atelier, cabinet ou en visio. Dirigeants tertiaires, industriels, professions libérales, artisans, gérants PME/TPE arbreslois.",
+      en: "Coaching 1-to-1 à L'Arbresle : sessions dans votre bureau, atelier, cabinet ou en visio. Dirigeants tertiaires, industriels, professions libérales, artisans, gérants PME/TPE arbreslois.",
     },
   },
   faqGeolocalisee: [

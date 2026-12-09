@@ -34,8 +34,8 @@ export const TOURVES_COPY: VilleCopy = {
       en: "Audit IA à Tourves : diagnostic adapté aux TPE artisans, PME viticoles, exploitations agricoles, oléiculteurs et commerces du Centre-Var. ROI mesurable, audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Tourves : ateliers pour équipes TPE/PME, vignerons, agriculteurs, oléiculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
-      en: "Interventions IA sur site à Tourves : ateliers pour équipes TPE/PME, vignerons, agriculteurs, oléiculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
+      fr: "Interventions IA sur site à Tourves : ateliers pour équipes PME/TPE, vignerons, agriculteurs, oléiculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
+      en: "Interventions IA sur site à Tourves : ateliers pour équipes PME/TPE, vignerons, agriculteurs, oléiculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
     },
     implementation: {
       fr: "Implémentation IA à Tourves : automatisation gestion vignobles et traçabilité AOP, e-commerce caveaux et moulins à huile, devis BTP artisans, content marketing oenotourisme, agents conversationnels SAV. RGPD strict.",

@@ -42,8 +42,8 @@ export const MALLEMORT_COPY: VilleCopy = {
       en: "Implémentation IA à Mallemort : traçabilité parcellaire, prévision rendements vergers, automatisation commandes, gestion stocks et facturation artisans. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mallemort : sessions pour exploitants agricoles, artisans BTP et gérants TPE/PME de la Durance souhaitant intégrer l'IA dans leur quotidien.",
-      en: "Coaching 1-to-1 à Mallemort : sessions pour exploitants agricoles, artisans BTP et gérants TPE/PME de la Durance souhaitant intégrer l'IA dans leur quotidien.",
+      fr: "Coaching 1-to-1 à Mallemort : sessions pour exploitants agricoles, artisans BTP et gérants PME/TPE de la Durance souhaitant intégrer l'IA dans leur quotidien.",
+      en: "Coaching 1-to-1 à Mallemort : sessions pour exploitants agricoles, artisans BTP et gérants PME/TPE de la Durance souhaitant intégrer l'IA dans leur quotidien.",
     },
   },
   faqGeolocalisee: [

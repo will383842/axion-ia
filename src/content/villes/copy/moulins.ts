@@ -42,8 +42,8 @@ export const MOULINS_COPY: VilleCopy = {
       en: "Implémentation IA à Moulins : automatisation flux administratifs, traçabilité élevage charolais, agents conversationnels visiteurs patrimoine ducal multilingue, classification documents.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Moulins : sessions dans votre administration, exploitation, site patrimonial ou en visio. Administration, agriculteurs/éleveurs, acteurs tourisme, artisans, gérants TPE/PME moulinois.",
-      en: "Coaching 1-to-1 à Moulins : sessions dans votre administration, exploitation, site patrimonial ou en visio. Administration, agriculteurs/éleveurs, acteurs tourisme, artisans, gérants TPE/PME moulinois.",
+      fr: "Coaching 1-to-1 à Moulins : sessions dans votre administration, exploitation, site patrimonial ou en visio. Administration, agriculteurs/éleveurs, acteurs tourisme, artisans, gérants PME/TPE moulinois.",
+      en: "Coaching 1-to-1 à Moulins : sessions dans votre administration, exploitation, site patrimonial ou en visio. Administration, agriculteurs/éleveurs, acteurs tourisme, artisans, gérants PME/TPE moulinois.",
     },
   },
   faqGeolocalisee: [

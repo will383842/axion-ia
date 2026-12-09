@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SARREGUEMINES_COPY: VilleCopy = {
   pitchFr:
-    "Sarreguemines (57), sous-préfecture de la Moselle à la frontière allemande, doit sa renommée à la faïencerie qui a façonné son identité industrielle depuis le XVIIIe siècle. Aujourd'hui, le tissu mêle PME industrielles, sous-traitants automobile et plasturgie tournés vers la Sarre, commerce frontalier et TPE artisanales. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne ces TPE et PME pour intégrer l'intelligence artificielle dans leurs opérations quotidiennes, sans jargon ni dépendance technologique.",
+    "Sarreguemines (57), sous-préfecture de la Moselle à la frontière allemande, doit sa renommée à la faïencerie qui a façonné son identité industrielle depuis le XVIIIe siècle. Aujourd'hui, le tissu mêle PME industrielles, sous-traitants automobile et plasturgie tournés vers la Sarre, commerce frontalier et TPE artisanales. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne ces PME et TPE pour intégrer l'intelligence artificielle dans leurs opérations quotidiennes, sans jargon ni dépendance technologique.",
   pitchEn:
-    "Sarreguemines (57), sous-préfecture de la Moselle à la frontière allemande, doit sa renommée à la faïencerie qui a façonné son identité industrielle depuis le XVIIIe siècle. Aujourd'hui, le tissu mêle PME industrielles, sous-traitants automobile et plasturgie tournés vers la Sarre, commerce frontalier et TPE artisanales. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne ces TPE et PME pour intégrer l'intelligence artificielle dans leurs opérations quotidiennes, sans jargon ni dépendance technologique.",
+    "Sarreguemines (57), sous-préfecture de la Moselle à la frontière allemande, doit sa renommée à la faïencerie qui a façonné son identité industrielle depuis le XVIIIe siècle. Aujourd'hui, le tissu mêle PME industrielles, sous-traitants automobile et plasturgie tournés vers la Sarre, commerce frontalier et TPE artisanales. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne ces PME et TPE pour intégrer l'intelligence artificielle dans leurs opérations quotidiennes, sans jargon ni dépendance technologique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarreguemines auprès des TPE et PME du bassin frontalier mosellan. Nous accompagnons en priorité les très petites entreprises puis les PME : industrie céramique et plasturgie héritière de la faïence, sous-traitance automobile vers l'Allemagne, commerce transfrontalier, artisans du bâtiment et services. Nos missions combinent audit du potentiel IA, automatisation des tâches administratives et bilingues FR/DE, et accompagnement individuel des dirigeants, avec des livrables concrets et une totale transparence tarifaire.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarreguemines auprès des PME et TPE du bassin frontalier mosellan. Nous accompagnons en priorité les très petites entreprises puis les PME : industrie céramique et plasturgie héritière de la faïence, sous-traitance automobile vers l'Allemagne, commerce transfrontalier, artisans du bâtiment et services. Nos missions combinent audit du potentiel IA, automatisation des tâches administratives et bilingues FR/DE, et accompagnement individuel des dirigeants, avec des livrables concrets et une totale transparence tarifaire.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarreguemines auprès des TPE et PME du bassin frontalier mosellan. Nous accompagnons en priorité les très petites entreprises puis les PME : industrie céramique et plasturgie héritière de la faïence, sous-traitance automobile vers l'Allemagne, commerce transfrontalier, artisans du bâtiment et services. Nos missions combinent audit du potentiel IA, automatisation des tâches administratives et bilingues FR/DE, et accompagnement individuel des dirigeants, avec des livrables concrets et une totale transparence tarifaire.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarreguemines auprès des PME et TPE du bassin frontalier mosellan. Nous accompagnons en priorité les très petites entreprises puis les PME : industrie céramique et plasturgie héritière de la faïence, sous-traitance automobile vers l'Allemagne, commerce transfrontalier, artisans du bâtiment et services. Nos missions combinent audit du potentiel IA, automatisation des tâches administratives et bilingues FR/DE, et accompagnement individuel des dirigeants, avec des livrables concrets et une totale transparence tarifaire.",
   seoHook: "faïence, frontière & automobile",
   ecosystemFr:
     "Sarreguemines tire son histoire de la faïencerie qui a fait sa réputation mondiale et structuré son savoir-faire céramique et plasturgie. Aujourd'hui, l'économie locale s'appuie sur la sous-traitance automobile et industrielle tournée vers la Sarre allemande toute proche, le commerce transfrontalier dynamisé par les travailleurs et clients venus d'outre-Rhin, ainsi qu'un tissu dense de TPE artisanales et de PME de services. Cette position frontalière impose des enjeux spécifiques de bilinguisme, de logistique et de conformité multi-juridiction que l'IA peut adresser.",
@@ -42,8 +42,8 @@ export const SARREGUEMINES_COPY: VilleCopy = {
       en: "Implémentation IA à Sarreguemines : automatisation des devis et commandes, agents bilingues FR/DE pour le commerce frontalier, classification documentaire pour les sous-traitants automobile.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sarreguemines : sessions sur site ou en visio pour dirigeants de TPE/PME, artisans et gérants frontaliers souhaitant piloter l'IA dans leur activité.",
-      en: "Coaching 1-to-1 à Sarreguemines : sessions sur site ou en visio pour dirigeants de TPE/PME, artisans et gérants frontaliers souhaitant piloter l'IA dans leur activité.",
+      fr: "Coaching 1-to-1 à Sarreguemines : sessions sur site ou en visio pour dirigeants de PME/TPE, artisans et gérants frontaliers souhaitant piloter l'IA dans leur activité.",
+      en: "Coaching 1-to-1 à Sarreguemines : sessions sur site ou en visio pour dirigeants de PME/TPE, artisans et gérants frontaliers souhaitant piloter l'IA dans leur activité.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Sarreguemines : plateformes bilingues FR/DE pour PME industrielles et commerces frontaliers, intégrant recherche IA, devis automatisés et formulaires intelligents.",
@@ -53,7 +53,7 @@ export const SARREGUEMINES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Sarreguemines des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG bilingue FR/DE ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture mosellane frontalière où l'héritage de la faïence côtoie la plasturgie, la sous-traitance automobile de la zone industrielle Sud et de l'Europôle de Hambach (Ineos Automotive, ex-Smartville) et un commerce transfrontalier nourri par la clientèle d'outre-Rhin, à 20 minutes de Sarrebruck. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Sarreguemines, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Sarreguemines des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG bilingue FR/DE ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture mosellane frontalière où l'héritage de la faïence côtoie la plasturgie, la sous-traitance automobile de la zone industrielle Sud et de l'Europôle de Hambach (Ineos Automotive, ex-Smartville) et un commerce transfrontalier nourri par la clientèle d'outre-Rhin, à 20 minutes de Sarrebruck. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Sarreguemines, itérations à distance.",
         whyHere: [
           "Position frontalière à 20 min de Sarrebruck, dans le bassin de Moselle-Est : nos sites et chatbots RAG sont bilingues FR/DE par défaut, calibrés pour le commerce transfrontalier, les services et les clients venus d'outre-Rhin. Boutiques, prises de rendez-vous et formulaires basculent d'une langue à l'autre sans friction, sans double maintenance.",
           "Héritage céramique de la faïence devenu plasturgie et sous-traitance automobile : autour de Sauer France, Sarplast, Behr ou Chêne de l'Est, on greffe l'IA sur l'existant — configurateur de devis en ligne, suivi de production, contrôle qualité assisté, portail B2B — sans imposer une refonte coûteuse de votre SI ni un changement de CMS.",
@@ -64,7 +64,7 @@ export const SARREGUEMINES_COPY: VilleCopy = {
           {
             step: "Cadrage à Sarreguemines",
             detail:
-              "Atelier sur site — centre-ville le long de la Sarre, zone industrielle Sud, abords du Casino des Faïenceries ou Europôle de Hambach : objectifs, parcours utilisateurs FR/DE, audit de la stack, des contenus et des flux frontaliers. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville le long de la Sarre, zone industrielle Sud, abords du Casino des Faïenceries ou Europôle de Hambach : objectifs, parcours utilisateurs FR/DE, audit de la stack, des contenus et des flux frontaliers. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI mobile-first",
@@ -84,7 +84,7 @@ export const SARREGUEMINES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec documentation et passation — transférable à tout prestataire local de Moselle-Est ou repris en interne.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, avec documentation et passation.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const SARREGUEMINES_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Sarreguemines, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de lock-in : vous savez exactement ce que vous payez et ce que vous récupérez.",
+            a: "Oui. Après le cadrage sur site à Sarreguemines, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de lock-in : vous savez exactement ce que vous payez et ce que vous récupérez.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente un site existant, y compris une boutique active. Web Vitals et accessibilité contrôlés à la livraison, sur les parcours FR comme DE. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. L'ensemble est documenté, transférable à tout prestataire local de Moselle-Est ou de la Sarre, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente un site existant, y compris une boutique active. Web Vitals et accessibilité contrôlés à la livraison, sur les parcours FR comme DE. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Sarreguemines des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG bilingue FR/DE ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture mosellane frontalière où l'héritage de la faïence côtoie la plasturgie, la sous-traitance automobile de la zone industrielle Sud et de l'Europôle de Hambach (Ineos Automotive, ex-Smartville) et un commerce transfrontalier nourri par la clientèle d'outre-Rhin, à 20 minutes de Sarrebruck. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Sarreguemines, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Sarreguemines des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG bilingue FR/DE ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture mosellane frontalière où l'héritage de la faïence côtoie la plasturgie, la sous-traitance automobile de la zone industrielle Sud et de l'Europôle de Hambach (Ineos Automotive, ex-Smartville) et un commerce transfrontalier nourri par la clientèle d'outre-Rhin, à 20 minutes de Sarrebruck. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Sarreguemines, itérations à distance.",
         whyHere: [
           "Position frontalière à 20 min de Sarrebruck, dans le bassin de Moselle-Est : nos sites et chatbots RAG sont bilingues FR/DE par défaut, calibrés pour le commerce transfrontalier, les services et les clients venus d'outre-Rhin. Boutiques, prises de rendez-vous et formulaires basculent d'une langue à l'autre sans friction, sans double maintenance.",
           "Héritage céramique de la faïence devenu plasturgie et sous-traitance automobile : autour de Sauer France, Sarplast, Behr ou Chêne de l'Est, on greffe l'IA sur l'existant — configurateur de devis en ligne, suivi de production, contrôle qualité assisté, portail B2B — sans imposer une refonte coûteuse de votre SI ni un changement de CMS.",
@@ -150,7 +150,7 @@ export const SARREGUEMINES_COPY: VilleCopy = {
           {
             step: "Cadrage à Sarreguemines",
             detail:
-              "Atelier sur site — centre-ville le long de la Sarre, zone industrielle Sud, abords du Casino des Faïenceries ou Europôle de Hambach : objectifs, parcours utilisateurs FR/DE, audit de la stack, des contenus et des flux frontaliers. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville le long de la Sarre, zone industrielle Sud, abords du Casino des Faïenceries ou Europôle de Hambach : objectifs, parcours utilisateurs FR/DE, audit de la stack, des contenus et des flux frontaliers. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI mobile-first",
@@ -170,7 +170,7 @@ export const SARREGUEMINES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec documentation et passation — transférable à tout prestataire local de Moselle-Est ou repris en interne.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, avec documentation et passation.",
           },
         ],
         pricing: [
@@ -218,11 +218,11 @@ export const SARREGUEMINES_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Sarreguemines, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de lock-in : vous savez exactement ce que vous payez et ce que vous récupérez.",
+            a: "Oui. Après le cadrage sur site à Sarreguemines, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de lock-in : vous savez exactement ce que vous payez et ce que vous récupérez.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente un site existant, y compris une boutique active. Web Vitals et accessibilité contrôlés à la livraison, sur les parcours FR comme DE. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. L'ensemble est documenté, transférable à tout prestataire local de Moselle-Est ou de la Sarre, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente un site existant, y compris une boutique active. Web Vitals et accessibilité contrôlés à la livraison, sur les parcours FR comme DE. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const SARREGUEMINES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Sarreguemines et dans le bassin frontalier ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Sarreguemines, Forbach, Sarralbe et tout le secteur frontalier mosellan. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Sarreguemines, Forbach, Sarralbe et tout le secteur frontalier mosellan. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les entreprises industrielles héritières de la faïence ?",

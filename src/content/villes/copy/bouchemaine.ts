@@ -30,8 +30,8 @@ export const BOUCHEMAINE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Bouchemaine : diagnostic adapté aux professions libérales, PME tertiaires et commerçants de l'ouest angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Bouchemaine : diagnostic adapté aux professions libérales, PME tertiaires et commerçants de l'ouest angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Bouchemaine : diagnostic adapté aux professions libérales, PME tertiaires et commerçants de l'ouest angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution dans un délai précisé au devis.",
+      en: "Audit IA à Bouchemaine : diagnostic adapté aux professions libérales, PME tertiaires et commerçants de l'ouest angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site à Bouchemaine : formations pour cabinets, PME services et commerces. Ateliers pratiques adaptés aux professionnels de l'ouest angevin.",
@@ -49,7 +49,7 @@ export const BOUCHEMAINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Bouchemaine et dans l'ouest angevin ?",
-      a: "Oui, Axion-IA intervient à Bouchemaine et dans tout l'ouest d'Angers Loire Métropole (Sainte-Gemmes-sur-Loire, Saint-Jean-de-Linières, Bécon-les-Granits). Démarrage sous 5 jours.",
+      a: "Oui, Axion-IA intervient à Bouchemaine et dans tout l'ouest d'Angers Loire Métropole (Sainte-Gemmes-sur-Loire, Saint-Jean-de-Linières, Bécon-les-Granits). Démarrage dans un délai précisé au devis.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Bouchemaine  ?",

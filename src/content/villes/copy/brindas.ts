@@ -42,8 +42,8 @@ export const BRINDAS_COPY: VilleCopy = {
       en: "Implémentation IA à Brindas : agents conversationnels B2B/patient, classification photos cultures, automatisation workflow, CRM augmentés. Ouest lyonnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Brindas : sessions dans votre bureau, cabinet, exploitation ou en visio. Dirigeants tertiaires, professions libérales, agriculteurs, artisans, gérants TPE/PME brindassiens.",
-      en: "Coaching 1-to-1 à Brindas : sessions dans votre bureau, cabinet, exploitation ou en visio. Dirigeants tertiaires, professions libérales, agriculteurs, artisans, gérants TPE/PME brindassiens.",
+      fr: "Coaching 1-to-1 à Brindas : sessions dans votre bureau, cabinet, exploitation ou en visio. Dirigeants tertiaires, professions libérales, agriculteurs, artisans, gérants PME/TPE brindassiens.",
+      en: "Coaching 1-to-1 à Brindas : sessions dans votre bureau, cabinet, exploitation ou en visio. Dirigeants tertiaires, professions libérales, agriculteurs, artisans, gérants PME/TPE brindassiens.",
     },
   },
   faqGeolocalisee: [

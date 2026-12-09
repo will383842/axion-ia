@@ -9,9 +9,9 @@ export const BIGUGLIA_COPY: VilleCopy = {
   pitchEn:
     "Biguglia (2B), banlieue sud de Bastia et 5e commune la plus peuplée de Corse, bénéficie du dynamisme de l'agglomération bastiaise. Étang de Biguglia (réserve naturelle), tissu commercial et services agglo Bastia, TPE artisanat, agriculture plaine orientale, tourisme nature et balnéaire. Axion-IA y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biguglia (2B). Nous accompagnons TPE et PME : commerces et services agglomération bastiaise, artisans, exploitants agricoles plaine orientale, acteurs tourisme nature (réserve étang de Biguglia) et balnéaire, hébergeurs Costa Serena. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biguglia (2B). Nous accompagnons PME et TPE : commerces et services agglomération bastiaise, artisans, exploitants agricoles plaine orientale, acteurs tourisme nature (réserve étang de Biguglia) et balnéaire, hébergeurs Costa Serena. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biguglia (2B). Nous accompagnons TPE et PME : commerces et services agglomération bastiaise, artisans, exploitants agricoles plaine orientale, acteurs tourisme nature (réserve étang de Biguglia) et balnéaire, hébergeurs Costa Serena. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biguglia (2B). Nous accompagnons PME et TPE : commerces et services agglomération bastiaise, artisans, exploitants agricoles plaine orientale, acteurs tourisme nature (réserve étang de Biguglia) et balnéaire, hébergeurs Costa Serena. Audit sur place sur mesure.",
   seoHook: "commerces services & agriculture plaine",
   ecosystemFr:
     "Biguglia est la 5e commune la plus peuplée de Corse, banlieue sud de Bastia. Étang de Biguglia classé réserve naturelle. Tissu commercial et services agglo bastiaise, TPE artisanat, agriculture plaine orientale, tourisme nature et balnéaire Costa Serena.",
@@ -42,8 +42,8 @@ export const BIGUGLIA_COPY: VilleCopy = {
       en: "Implémentation IA à Biguglia : CRM commerces et services agglo Bastia, automatisation gestion exploitation agricole, billetterie et parcours visiteur réserve étang, CRM hébergeurs Costa Serena multilingue.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Biguglia : sessions dans votre commerce, exploitation, atelier ou en visio. Dirigeants TPE/PME biguglais, gérants tourisme nature et balnéaire.",
-      en: "Coaching 1-to-1 à Biguglia : sessions dans votre commerce, exploitation, atelier ou en visio. Dirigeants TPE/PME biguglais, gérants tourisme nature et balnéaire.",
+      fr: "Coaching 1-to-1 à Biguglia : sessions dans votre commerce, exploitation, atelier ou en visio. Dirigeants PME/TPE biguglais, gérants tourisme nature et balnéaire.",
+      en: "Coaching 1-to-1 à Biguglia : sessions dans votre commerce, exploitation, atelier ou en visio. Dirigeants PME/TPE biguglais, gérants tourisme nature et balnéaire.",
     },
   },
   faqGeolocalisee: [

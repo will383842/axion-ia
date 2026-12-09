@@ -7,14 +7,14 @@ import type { VilleCopy } from "./types";
 
 export const COMBS_LA_VILLE_COPY: VilleCopy = {
   pitchFr:
-    "Combs-la-Ville (23 350 habitants, 77380), commune de Seine-et-Marne intégrée à la Communauté d'agglomération Grand Paris Sud Seine Essonne Sénart, est desservie par la gare RER D Combs-la-Ville – Quincy à environ 28 km au sud-est de Paris. Axion-IA, cabinet d'IA pour TPE et PME francophones, se déplace sur place pour automatiser devis, relances, comptes-rendus ou suivi client. Notre code est custom (pas de no-code) et adapté au tissu local : commerces de proximité, artisans BTP du plateau de Brie, PME industrielles des zones d'activités proches du Carré Sénart, professions agricoles (céréales et oléagineux occupent 46 % du foncier communal).",
+    "Combs-la-Ville (23 350 habitants, 77380), commune de Seine-et-Marne intégrée à la Communauté d'agglomération Grand Paris Sud Seine Essonne Sénart, est desservie par la gare RER D Combs-la-Ville – Quincy à environ 28 km au sud-est de Paris. Axion-IA, cabinet d'IA pour PME et TPE francophones, se déplace sur place pour automatiser devis, relances, comptes-rendus ou suivi client. Notre code est custom (pas de no-code) et adapté au tissu local : commerces de proximité, artisans BTP du plateau de Brie, PME industrielles des zones d'activités proches du Carré Sénart, professions agricoles (céréales et oléagineux occupent 46 % du foncier communal).",
   pitchEn:
-    "Combs-la-Ville (23 350 habitants, 77380), commune de Seine-et-Marne intégrée à la Communauté d'agglomération Grand Paris Sud Seine Essonne Sénart, est desservie par la gare RER D Combs-la-Ville – Quincy à environ 28 km au sud-est de Paris. Axion-IA, cabinet d'IA pour TPE et PME francophones, se déplace sur place pour automatiser devis, relances, comptes-rendus ou suivi client. Notre code est custom (pas de no-code) et adapté au tissu local : commerces de proximité, artisans BTP du plateau de Brie, PME industrielles des zones d'activités proches du Carré Sénart, professions agricoles (céréales et oléagineux occupent 46 % du foncier communal).",
+    "Combs-la-Ville (23 350 habitants, 77380), commune de Seine-et-Marne intégrée à la Communauté d'agglomération Grand Paris Sud Seine Essonne Sénart, est desservie par la gare RER D Combs-la-Ville – Quincy à environ 28 km au sud-est de Paris. Axion-IA, cabinet d'IA pour PME et TPE francophones, se déplace sur place pour automatiser devis, relances, comptes-rendus ou suivi client. Notre code est custom (pas de no-code) et adapté au tissu local : commerces de proximité, artisans BTP du plateau de Brie, PME industrielles des zones d'activités proches du Carré Sénart, professions agricoles (céréales et oléagineux occupent 46 % du foncier communal).",
   directAnswerFr:
-    "Axion-IA intervient à Combs-la-Ville (77380, Seine-et-Marne, agglomération Grand Paris Sud Seine Essonne Sénart) pour les TPE et PME locales : artisans BTP, commerces de proximité, PME logistiques proches de la Francilienne (RN 104, sorties 24-25), exploitations agricoles du plateau de Brie. Nous déployons des automatisations sur mesure (code custom, pas de no-code) pour traiter devis, factures, relances clients ou tableaux de bord. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Déplacement sur site.",
+    "Axion-IA intervient à Combs-la-Ville (77380, Seine-et-Marne, agglomération Grand Paris Sud Seine Essonne Sénart) pour les PME et TPE locales : artisans BTP, commerces de proximité, PME logistiques proches de la Francilienne (RN 104, sorties 24-25), exploitations agricoles du plateau de Brie. Nous déployons des automatisations sur mesure (code custom, pas de no-code) pour traiter devis, factures, relances clients ou tableaux de bord. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Déplacement sur site.",
   directAnswerEn:
-    "Axion-IA intervient à Combs-la-Ville (77380, Seine-et-Marne, agglomération Grand Paris Sud Seine Essonne Sénart) pour les TPE et PME locales : artisans BTP, commerces de proximité, PME logistiques proches de la Francilienne (RN 104, sorties 24-25), exploitations agricoles du plateau de Brie. Nous déployons des automatisations sur mesure (code custom, pas de no-code) pour traiter devis, factures, relances clients ou tableaux de bord. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Déplacement sur site.",
-  seoHook: "TPE/PME Seine-et-Marne & plateau de Brie",
+    "Axion-IA intervient à Combs-la-Ville (77380, Seine-et-Marne, agglomération Grand Paris Sud Seine Essonne Sénart) pour les PME et TPE locales : artisans BTP, commerces de proximité, PME logistiques proches de la Francilienne (RN 104, sorties 24-25), exploitations agricoles du plateau de Brie. Nous déployons des automatisations sur mesure (code custom, pas de no-code) pour traiter devis, factures, relances clients ou tableaux de bord. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Déplacement sur site.",
+  seoHook: "PME/TPE Seine-et-Marne & plateau de Brie",
   ecosystemFr:
     "Combs-la-Ville appartient à l'agglomération Grand Paris Sud Seine Essonne Sénart et bénéficie de la proximité immédiate de pôles d'activité majeurs : Lieusaint, Moissy-Cramayel et le Carré Sénart au sud, Brie-Comte-Robert à l'est, Quincy-sous-Sénart à l'ouest. Le tissu économique mêle commerces de centre-ville, artisanat BTP, logistique sur la Francilienne (RN 104) et exploitations céréalières du plateau de Brie. Forêt de Sénart à l'ouest et vallée de l'Yerres au nord encadrent la commune.",
   ecosystemEn:
@@ -36,22 +36,22 @@ export const COMBS_LA_VILLE_COPY: VilleCopy = {
       en: "Audit sur place sur site à Combs-la-Ville pour cartographier les processus automatisables (devis, relances, planning) — dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Intervention sur site à Combs-la-Ville pour les TPE et PME du plateau de Brie (BTP, commerce, logistique) — dès {{price:intervention-4h|flat}}.",
-      en: "Intervention sur site à Combs-la-Ville pour les TPE et PME du plateau de Brie (BTP, commerce, logistique) — dès {{price:intervention-4h|flat}}.",
+      fr: "Intervention sur site à Combs-la-Ville pour les PME et TPE du plateau de Brie (BTP, commerce, logistique) — dès {{price:intervention-4h|flat}}.",
+      en: "Intervention sur site à Combs-la-Ville pour les PME et TPE du plateau de Brie (BTP, commerce, logistique) — dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation d'agents IA custom (Node, Python, Postgres) connectés à votre ERP ou CRM à Combs-la-Ville — dès {{price:impl-poc|entry}}.",
       en: "Implémentation d'agents IA custom (Node, Python, Postgres) connectés à votre ERP ou CRM à Combs-la-Ville — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Accompagnement 1-to-1 d'un dirigeant TPE/PME à Combs-la-Ville pour cadrer un cas d'usage IA prioritaire — dès {{price:intervention-dirigeants|flat}}.",
-      en: "Accompagnement 1-to-1 d'un dirigeant TPE/PME à Combs-la-Ville pour cadrer un cas d'usage IA prioritaire — dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Accompagnement 1-to-1 d'un dirigeant PME/TPE à Combs-la-Ville pour cadrer un cas d'usage IA prioritaire — dès {{price:intervention-dirigeants|flat}}.",
+      en: "Accompagnement 1-to-1 d'un dirigeant PME/TPE à Combs-la-Ville pour cadrer un cas d'usage IA prioritaire — dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Combs-la-Ville des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de 23 350 habitants en Seine-et-Marne (77380), intégrée à l'agglomération Grand Paris Sud Seine Essonne Sénart, où le tissu mêle commerces du centre-ville, artisans BTP du plateau de Brie, PME logistiques le long de la Francilienne (RN 104, sorties 24-25) et exploitations céréalières occupant près de la moitié du foncier communal. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Combs-la-Ville, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Combs-la-Ville des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de 23 350 habitants en Seine-et-Marne (77380), intégrée à l'agglomération Grand Paris Sud Seine Essonne Sénart, où le tissu mêle commerces du centre-ville, artisans BTP du plateau de Brie, PME logistiques le long de la Francilienne (RN 104, sorties 24-25) et exploitations céréalières occupant près de la moitié du foncier communal. Devis selon la complexité, hébergement UE. Kick-off sur site à Combs-la-Ville, itérations à distance.",
         whyHere: [
           "Carrefour logistique du sud francilien : avec la Francilienne (RN 104, sorties 24-25) et la proximité immédiate de Lieusaint et Moissy-Cramayel, les PME de transport et d'entreposage gagnent à des portails de suivi de tournées, à une recherche sémantique sur leurs bordereaux et à des agents qui automatisent devis, étiquettes et relances clients depuis l'ERP.",
           "Pôle commercial du Carré Sénart à deux pas et marché du centre-ville : pour le commerce de détail et la restauration combs-la-villais, on construit des boutiques e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop, Magento) avec UX mobile-first et chatbots ancrés sur le catalogue, pour capter une clientèle de bassin de vie élargi entre Sénart et la vallée de l'Yerres.",
@@ -62,7 +62,7 @@ export const COMBS_LA_VILLE_COPY: VilleCopy = {
           {
             step: "Cadrage à Combs-la-Ville",
             detail:
-              "Atelier sur site au centre-ville près de la gare RER D Combs-la-Ville – Quincy, ou dans les zones d'activités vers le Carré Sénart : objectifs business, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis à partir de 24-48 h selon la complexité, sans engagement caché.",
+              "Atelier sur site au centre-ville près de la gare RER D Combs-la-Ville – Quincy, ou dans les zones d'activités vers le Carré Sénart : objectifs business, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis selon la complexité, sans engagement caché.",
           },
           {
             step: "Conception UX/UI mobile-first",
@@ -82,7 +82,7 @@ export const COMBS_LA_VILLE_COPY: VilleCopy = {
           {
             step: "Livraison et autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé : vous pouvez reprendre la main ou confier la suite à un prestataire local de Seine-et-Marne.",
+              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, formation incluse, vous pouvez reprendre la main ou confier la suite à un prestataire local de Seine-et-Marne.",
           },
         ],
         pricing: [
@@ -130,14 +130,14 @@ export const COMBS_LA_VILLE_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA ; vous gardez la propriété de vos données et modèles. Après le cadrage à Combs-la-Ville, on remet un devis ferme en forfait fixe — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA ; vous gardez la propriété de vos données et modèles. Après le cadrage à Combs-la-Ville, on remet un devis ferme en forfait fixe. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe, remis à partir de 24-48 h selon la complexité : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou une boutique déjà en activité. Web Vitals (LCP, INP, CLS visé nul) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Projet transférable à tout prestataire local de Seine-et-Marne ou repris en interne par vos équipes, formation incluse.",
+          "Devis ferme en forfait fixe, remis selon la complexité : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou une boutique déjà en activité. Web Vitals (LCP, INP, CLS visé nul) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : aucun verrou technique.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Combs-la-Ville des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de 23 350 habitants en Seine-et-Marne (77380), intégrée à l'agglomération Grand Paris Sud Seine Essonne Sénart, où le tissu mêle commerces du centre-ville, artisans BTP du plateau de Brie, PME logistiques le long de la Francilienne (RN 104, sorties 24-25) et exploitations céréalières occupant près de la moitié du foncier communal. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Combs-la-Ville, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Combs-la-Ville des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de 23 350 habitants en Seine-et-Marne (77380), intégrée à l'agglomération Grand Paris Sud Seine Essonne Sénart, où le tissu mêle commerces du centre-ville, artisans BTP du plateau de Brie, PME logistiques le long de la Francilienne (RN 104, sorties 24-25) et exploitations céréalières occupant près de la moitié du foncier communal. Devis selon la complexité, hébergement UE. Kick-off sur site à Combs-la-Ville, itérations à distance.",
         whyHere: [
           "Carrefour logistique du sud francilien : avec la Francilienne (RN 104, sorties 24-25) et la proximité immédiate de Lieusaint et Moissy-Cramayel, les PME de transport et d'entreposage gagnent à des portails de suivi de tournées, à une recherche sémantique sur leurs bordereaux et à des agents qui automatisent devis, étiquettes et relances clients depuis l'ERP.",
           "Pôle commercial du Carré Sénart à deux pas et marché du centre-ville : pour le commerce de détail et la restauration combs-la-villais, on construit des boutiques e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop, Magento) avec UX mobile-first et chatbots ancrés sur le catalogue, pour capter une clientèle de bassin de vie élargi entre Sénart et la vallée de l'Yerres.",
@@ -148,7 +148,7 @@ export const COMBS_LA_VILLE_COPY: VilleCopy = {
           {
             step: "Cadrage à Combs-la-Ville",
             detail:
-              "Atelier sur site au centre-ville près de la gare RER D Combs-la-Ville – Quincy, ou dans les zones d'activités vers le Carré Sénart : objectifs business, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis à partir de 24-48 h selon la complexité, sans engagement caché.",
+              "Atelier sur site au centre-ville près de la gare RER D Combs-la-Ville – Quincy, ou dans les zones d'activités vers le Carré Sénart : objectifs business, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis selon la complexité, sans engagement caché.",
           },
           {
             step: "Conception UX/UI mobile-first",
@@ -168,7 +168,7 @@ export const COMBS_LA_VILLE_COPY: VilleCopy = {
           {
             step: "Livraison et autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé : vous pouvez reprendre la main ou confier la suite à un prestataire local de Seine-et-Marne.",
+              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, formation incluse, vous pouvez reprendre la main ou confier la suite à un prestataire local de Seine-et-Marne.",
           },
         ],
         pricing: [
@@ -216,11 +216,11 @@ export const COMBS_LA_VILLE_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA ; vous gardez la propriété de vos données et modèles. Après le cadrage à Combs-la-Ville, on remet un devis ferme en forfait fixe — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA ; vous gardez la propriété de vos données et modèles. Après le cadrage à Combs-la-Ville, on remet un devis ferme en forfait fixe. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe, remis à partir de 24-48 h selon la complexité : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou une boutique déjà en activité. Web Vitals (LCP, INP, CLS visé nul) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Projet transférable à tout prestataire local de Seine-et-Marne ou repris en interne par vos équipes, formation incluse.",
+          "Devis ferme en forfait fixe, remis selon la complexité : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou une boutique déjà en activité. Web Vitals (LCP, INP, CLS visé nul) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : aucun verrou technique.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const COMBS_LA_VILLE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour intervenir à Combs-la-Ville ?",
-      a: "Nous intervenons sous 5 jours ouvrés après validation.",
+      a: "Nous intervenons dans un délai précisé au devis.",
     },
     {
       q: "Axion-IA couvre-t-il les communes proches comme Lieusaint, Brie-Comte-Robert ou Moissy-Cramayel ?",
@@ -244,7 +244,7 @@ export const COMBS_LA_VILLE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs d'activité accompagnez-vous à Combs-la-Ville ?",
-      a: "TPE et PME locales prioritairement : artisans BTP, commerces de détail, restaurateurs, PME logistiques proches de la RN 104, exploitations agricoles du plateau de Brie. Les ETI restent l'exception, notre cœur de cible étant la TPE et la PME.",
+      a: "PME et TPE locales prioritairement : artisans BTP, commerces de détail, restaurateurs, PME logistiques proches de la RN 104, exploitations agricoles du plateau de Brie. Les ETI restent l'exception, notre cœur de cible étant la TPE et la PME.",
     },
     {
       q: "Comment se déroule une mission à Combs-la-Ville ?",

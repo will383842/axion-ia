@@ -42,8 +42,8 @@ export const FAYENCE_COPY: VilleCopy = {
       en: "Implémentation IA à Fayence : gestion réservations gîtes, marketing IA tourisme rural multilingue, vente directe oléiculture, agents conversationnels artisanat d'art, automatisation administrative. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Fayence : sessions pour gérants de gîtes, oléiculteurs, artisans et dirigeants TPE/PME du Pays de Fayence souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Fayence : sessions pour gérants de gîtes, oléiculteurs, artisans et dirigeants TPE/PME du Pays de Fayence souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Fayence : sessions pour gérants de gîtes, oléiculteurs, artisans et dirigeants PME/TPE du Pays de Fayence souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Fayence : sessions pour gérants de gîtes, oléiculteurs, artisans et dirigeants PME/TPE du Pays de Fayence souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

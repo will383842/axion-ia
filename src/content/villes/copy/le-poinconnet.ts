@@ -42,8 +42,8 @@ export const LE_POINCONNET_COPY: VilleCopy = {
       en: "Implémentation IA au Poinçonnet : automatisation devis/facturation artisans BTP, gestion rendez-vous professions libérales, CRM PME services, agents conversationnels commerces.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Poinçonnet : sessions dans vos locaux, atelier ou cabinet ou en visio. Artisans BTP, commerçants, professions libérales, gérants TPE/PME du bassin castelroussin.",
-      en: "Coaching 1-to-1 au Poinçonnet : sessions dans vos locaux, atelier ou cabinet ou en visio. Artisans BTP, commerçants, professions libérales, gérants TPE/PME du bassin castelroussin.",
+      fr: "Coaching 1-to-1 au Poinçonnet : sessions dans vos locaux, atelier ou cabinet ou en visio. Artisans BTP, commerçants, professions libérales, gérants PME/TPE du bassin castelroussin.",
+      en: "Coaching 1-to-1 au Poinçonnet : sessions dans vos locaux, atelier ou cabinet ou en visio. Artisans BTP, commerçants, professions libérales, gérants PME/TPE du bassin castelroussin.",
     },
   },
   faqGeolocalisee: [

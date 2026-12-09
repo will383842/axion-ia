@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Villefranche-sur-Saône (69), capitale du Beaujolais. Entre négoce du vin, industrie agroalimentaire, commerce de gros et logistique le long de la Saône, Caladois et Beaujolais forment un bassin productif dense. Nous y déployons une IA concrète au service des petites structures rhodaniennes.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE de Villefranche-sur-Saône (69), capitale du Beaujolais. Entre négoce du vin, industrie agroalimentaire, commerce de gros et logistique le long de la Saône, Caladois et Beaujolais forment un bassin productif dense. Nous y déployons une IA concrète au service des petites structures rhodaniennes.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Villefranche-sur-Saône (69), capitale du Beaujolais. Entre négoce du vin, industrie agroalimentaire, commerce de gros et logistique le long de la Saône, Caladois et Beaujolais forment un bassin productif dense. Nous y déployons une IA concrète au service des petites structures rhodaniennes.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE de Villefranche-sur-Saône (69), capitale du Beaujolais. Entre négoce du vin, industrie agroalimentaire, commerce de gros et logistique le long de la Saône, Caladois et Beaujolais forment un bassin productif dense. Nous y déployons une IA concrète au service des petites structures rhodaniennes.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-sur-Saône (69), dans le Rhône. Nous accompagnons en priorité les TPE puis les PME du Beaujolais : domaines viticoles et négoce du vin, agroalimentaire, commerce de gros, artisans et commerces. Audit sur place sur site, tarifs publics, intervention partout en France. Les ETI restent un cas marginal de notre clientèle.",
   directAnswerEn:
@@ -42,8 +42,8 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
       en: "Implémentation IA à Villefranche-sur-Saône : traçabilité viticole, automatisation des commandes et de la facturation, agents conversationnels et CRM augmentés pour le négoce et le commerce de gros.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villefranche-sur-Saône : sessions individuelles pour vignerons, négociants et dirigeants de TPE et PME, au domaine, en entrepôt ou en visio, pour piloter l'IA en autonomie.",
-      en: "Coaching 1-to-1 à Villefranche-sur-Saône : sessions individuelles pour vignerons, négociants et dirigeants de TPE et PME, au domaine, en entrepôt ou en visio, pour piloter l'IA en autonomie.",
+      fr: "Coaching 1-to-1 à Villefranche-sur-Saône : sessions individuelles pour vignerons, négociants et dirigeants de PME et TPE, au domaine, en entrepôt ou en visio, pour piloter l'IA en autonomie.",
+      en: "Coaching 1-to-1 à Villefranche-sur-Saône : sessions individuelles pour vignerons, négociants et dirigeants de PME et TPE, au domaine, en entrepôt ou en visio, pour piloter l'IA en autonomie.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Villefranche-sur-Saône : plateformes et SaaS IA sur mesure pour domaines et négociants — boutiques en ligne, oenotourisme, portails B2B de commande connectés à votre gestion.",
@@ -79,7 +79,7 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
           {
             step: "Recette et passation",
             detail:
-              "Tests sur vos vraies données et formation de votre équipe (commercial, web, expédition) à l'administration du site. Vous repartez autonome, avec la documentation et les accès à votre nom.",
+              "Tests sur vos vraies données et formation de votre équipe (commercial, web, expédition) à l'administration du site.",
           },
           {
             step: "Mise en ligne",
@@ -120,7 +120,7 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les start-up e-commerce de l'incubateur e-cité ?",
-            a: "Oui. e-cité étant dédié aux start-up de la vente en ligne, nous y intervenons sur des SaaS et boutiques sur mesure : tunnel d'achat, marketplace, intégration paiement et logistique, et briques IA (recommandation, recherche sémantique, support client automatisé). Devis à partir de 24-48 h selon la complexité du projet.",
+            a: "Oui. e-cité étant dédié aux start-up de la vente en ligne, nous y intervenons sur des SaaS et boutiques sur mesure : tunnel d'achat, marketplace, intégration paiement et logistique, et briques IA (recommandation, recherche sémantique, support client automatisé). Devis selon la complexité du projet.",
           },
           {
             q: "Quel CMS ou techno utilisez-vous pour un e-commerce caladois ?",
@@ -132,11 +132,11 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données de mon site ?",
-            a: "Sur des infrastructures situées dans l'Union européenne, conformes RGPD. Vous gardez la propriété du code, des données clients et des accès. Aucun verrou éditeur : le site reste transférable à tout prestataire ou repris en interne.",
+            a: "Sur des infrastructures situées dans l'Union européenne, conformes RGPD. Vous gardez la propriété du code, des données clients et des accès.",
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité. Hébergement Union européenne conforme RGPD par défaut, code et données restant intégralement votre propriété, sans verrou éditeur ni dépendance contractuelle obligatoire. Nous couvrons l'ensemble de la chaîne — UX/UI, développement mobile, e-commerce multi-CMS et IA — avec un kick-off sur place à Villefranche-sur-Saône. Les performances (Web Vitals, accessibilité, conformité) sont vérifiées avant mise en ligne ; maintenance et évolutions restent optionnelles, exécutables par vos équipes ou tout intégrateur de votre choix.",
+          "Devis selon la complexité. Hébergement Union européenne conforme RGPD par défaut, code et données restant intégralement votre propriété, sans verrou éditeur ni dépendance contractuelle obligatoire. Nous couvrons l'ensemble de la chaîne — UX/UI, développement mobile, e-commerce multi-CMS et IA — avec un kick-off sur place à Villefranche-sur-Saône. Les performances (Web Vitals, accessibilité, conformité) sont vérifiées avant mise en ligne ; maintenance et évolutions restent optionnelles, exécutables par vos équipes ou tout intégrateur de votre choix.",
       },
       en: {
         hero: "Axion-IA builds AI-augmented websites and SaaS platforms for businesses in Villefranche-sur-Saône (69), capital of the Beaujolais. Here the web need is very concrete: B2B ordering portals for wine merchants and wholesalers, online stores for estates and food brands, logistics platforms for players in the Z.I. Nord-Est industrial zone and the river port on the Saône. The city even created the e-cité incubator, dedicated to online-sales start-ups — proof that local e-commerce is a real trade. We deploy UX/UI, mobile development, multi-CMS e-commerce and AI (chatbot, semantic search, recommendation) on owned code, hosted in the European Union and GDPR-compliant.",
@@ -206,7 +206,7 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
           },
           {
             q: "Do you work with the e-commerce start-ups at the e-cité incubator?",
-            a: "Yes. As e-cité is dedicated to online-sales start-ups, we work there on custom SaaS and stores: checkout funnel, marketplace, payment and logistics integration, and AI blocks (recommendation, semantic search, automated customer support). Quote within 24-48 h depending on project complexity.",
+            a: "Yes. As e-cité is dedicated to online-sales start-ups, we work there on custom SaaS and stores: checkout funnel, marketplace, payment and logistics integration, and AI blocks (recommendation, semantic search, automated customer support). Quote based on project complexity.",
           },
           {
             q: "Which CMS or technology do you use for a Caladois e-commerce site?",
@@ -222,7 +222,7 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote within 24-48 h depending on complexity. GDPR-compliant European Union hosting by default, with code and data remaining entirely your property, no vendor lock-in or mandatory contractual dependency. We cover the full chain — UX/UI, mobile development, multi-CMS e-commerce and AI — with an on-site kick-off in Villefranche-sur-Saône. Performance (Web Vitals, accessibility, compliance) is verified before go-live; maintenance and evolutions stay optional, executable by your teams or any integrator of your choice.",
+          "Quote based on complexity. GDPR-compliant European Union hosting by default, with code and data remaining entirely your property, no vendor lock-in or mandatory contractual dependency. We cover the full chain — UX/UI, mobile development, multi-CMS e-commerce and AI — with an on-site kick-off in Villefranche-sur-Saône. Performance (Web Vitals, accessibility, compliance) is verified before go-live; maintenance and evolutions stay optional, executable by your teams or any integrator of your choice.",
       },
     },
   },
@@ -234,7 +234,7 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Villefranche-sur-Saône ?",
-      a: "L'Audit sur place démarre à un tarif public consultable sur notre site. C'est un diagnostic court adapté aux TPE et PME caladoises, sans devis opaque.",
+      a: "L'Audit sur place démarre à un tarif public consultable sur notre site. C'est un diagnostic court adapté aux PME et TPE caladoises, sans devis opaque.",
     },
     {
       q: "Accompagnez-vous les domaines viticoles et le négoce du vin ?",

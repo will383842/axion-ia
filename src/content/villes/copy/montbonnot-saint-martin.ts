@@ -42,8 +42,8 @@ export const MONTBONNOT_SAINT_MARTIN_COPY: VilleCopy = {
       en: "Implémentation IA à Montbonnot-Saint-Martin : agents conversationnels documents techniques R&D, classification brevets, automatisation workflow ingénierie, CRM augmentés tech. Adapté Inovallée.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Montbonnot-Saint-Martin : sessions confidentielles dans vos bureaux Inovallée, atelier ou en visio. CTO, dirigeants scale-ups, ingénieurs R&D, gérants TPE/PME bonimontains.",
-      en: "Coaching 1-to-1 à Montbonnot-Saint-Martin : sessions confidentielles dans vos bureaux Inovallée, atelier ou en visio. CTO, dirigeants scale-ups, ingénieurs R&D, gérants TPE/PME bonimontains.",
+      fr: "Coaching 1-to-1 à Montbonnot-Saint-Martin : sessions confidentielles dans vos bureaux Inovallée, atelier ou en visio. CTO, dirigeants scale-ups, ingénieurs R&D, gérants PME/TPE bonimontains.",
+      en: "Coaching 1-to-1 à Montbonnot-Saint-Martin : sessions confidentielles dans vos bureaux Inovallée, atelier ou en visio. CTO, dirigeants scale-ups, ingénieurs R&D, gérants PME/TPE bonimontains.",
     },
   },
   faqGeolocalisee: [

@@ -40,8 +40,8 @@ export const LE_PONT_DE_CLAIX_COPY: VilleCopy = {
       en: "Implémentation IA au Pont-de-Claix : prédiction maintenance équipements industriels, contrôle qualité par vision, optimisation énergétique, classification rapports HSE, agents conversationnels. Conformité industrielle.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Pont-de-Claix : sessions dans vos bureaux industriels ou en visio. Dirigeants industriels, responsables production, ingénieurs HSE, gérants TPE/PME pontoises souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 au Pont-de-Claix : sessions dans vos bureaux industriels ou en visio. Dirigeants industriels, responsables production, ingénieurs HSE, gérants TPE/PME pontoises souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 au Pont-de-Claix : sessions dans vos bureaux industriels ou en visio. Dirigeants industriels, responsables production, ingénieurs HSE, gérants PME/TPE pontoises souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 au Pont-de-Claix : sessions dans vos bureaux industriels ou en visio. Dirigeants industriels, responsables production, ingénieurs HSE, gérants PME/TPE pontoises souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

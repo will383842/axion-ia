@@ -9,9 +9,9 @@ export const MORMANT_COPY: VilleCopy = {
   pitchEn:
     "Mormant (77), bourg rural de la Brie en Seine-et-Marne, carrefour agricole et commercial entre Melun et Provins. TPE artisanat, commerces de bourg, PME agroalimentaire, exploitations agricoles, professions libérales. Axion-IA y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mormant (77). Nous accompagnons TPE et PME : artisans, commerçants de bourg, PME agroalimentaire, exploitants agricoles de la Brie, professions libérales. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mormant (77). Nous accompagnons PME et TPE : artisans, commerçants de bourg, PME agroalimentaire, exploitants agricoles de la Brie, professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mormant (77). Nous accompagnons TPE et PME : artisans, commerçants de bourg, PME agroalimentaire, exploitants agricoles de la Brie, professions libérales. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mormant (77). Nous accompagnons PME et TPE : artisans, commerçants de bourg, PME agroalimentaire, exploitants agricoles de la Brie, professions libérales. Audit sur place sur mesure.",
   seoHook: "commerce bourg & agroalimentaire",
   ecosystemFr:
     "Mormant est un bourg rural de la Brie en Seine-et-Marne, carrefour entre Melun et Provins. Tissu TPE artisanat, commerces de bourg, PME agroalimentaire, exploitations agricoles céréalières et betteravières, professions libérales.",
@@ -42,8 +42,8 @@ export const MORMANT_COPY: VilleCopy = {
       en: "Implémentation IA à Mormant : automatisation traçabilité agroalimentaire, gestion stocks commerce, devis artisans, agriculture de précision, planning professions libérales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mormant : sessions dans votre atelier, commerce, exploitation ou en visio. Dirigeants TPE/PME, artisans, exploitants agricoles de la Brie seine-et-marnaise.",
-      en: "Coaching 1-to-1 à Mormant : sessions dans votre atelier, commerce, exploitation ou en visio. Dirigeants TPE/PME, artisans, exploitants agricoles de la Brie seine-et-marnaise.",
+      fr: "Coaching 1-to-1 à Mormant : sessions dans votre atelier, commerce, exploitation ou en visio. Dirigeants PME/TPE, artisans, exploitants agricoles de la Brie seine-et-marnaise.",
+      en: "Coaching 1-to-1 à Mormant : sessions dans votre atelier, commerce, exploitation ou en visio. Dirigeants PME/TPE, artisans, exploitants agricoles de la Brie seine-et-marnaise.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const MORMANT_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Mormant  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis sous 48h après premier échange.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis dans un délai précisé au devis après premier échange.",
     },
     {
       q: "Intervenez-vous aussi à Melun et Provins ?",

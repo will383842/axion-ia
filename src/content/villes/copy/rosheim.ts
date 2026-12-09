@@ -42,8 +42,8 @@ export const ROSHEIM_COPY: VilleCopy = {
       en: "Implémentation IA à Rosheim : prédiction vendanges AOC Alsace, agents conversationnels oenotourisme multilingue (DE/EN/FR), traçabilité vinification, yield management hôtelier, automatisation réservations.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Rosheim : sessions dans votre domaine viticole, cave, hôtel ou en visio. TPE/PME viticulteurs, artisans-vignerons, gérants oenotourisme, hôteliers-restaurateurs rosheimois.",
-      en: "Coaching 1-to-1 à Rosheim : sessions dans votre domaine viticole, cave, hôtel ou en visio. TPE/PME viticulteurs, artisans-vignerons, gérants oenotourisme, hôteliers-restaurateurs rosheimois.",
+      fr: "Coaching 1-to-1 à Rosheim : sessions dans votre domaine viticole, cave, hôtel ou en visio. PME/TPE viticulteurs, artisans-vignerons, gérants oenotourisme, hôteliers-restaurateurs rosheimois.",
+      en: "Coaching 1-to-1 à Rosheim : sessions dans votre domaine viticole, cave, hôtel ou en visio. PME/TPE viticulteurs, artisans-vignerons, gérants oenotourisme, hôteliers-restaurateurs rosheimois.",
     },
   },
   faqGeolocalisee: [

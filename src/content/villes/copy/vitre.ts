@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const VITRE_COPY: VilleCopy = {
   pitchFr:
-    "Vitré (35), sous-préfecture d'Ille-et-Vilaine aux portes de la Bretagne, est un pôle agroalimentaire majeur des marches bretonnes. Château médiéval classé, gare TGV Paris-Rennes, tissu TPE/PME industriel et tertiaire. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Vitré (35), sous-préfecture d'Ille-et-Vilaine aux portes de la Bretagne, est un pôle agroalimentaire majeur des marches bretonnes. Château médiéval classé, gare TGV Paris-Rennes, tissu PME/TPE industriel et tertiaire. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Vitré (35), sous-préfecture d'Ille-et-Vilaine aux portes de la Bretagne, est un pôle agroalimentaire majeur des marches bretonnes. Château médiéval classé, gare TGV Paris-Rennes, tissu TPE/PME industriel et tertiaire. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Vitré (35), sous-préfecture d'Ille-et-Vilaine aux portes de la Bretagne, est un pôle agroalimentaire majeur des marches bretonnes. Château médiéval classé, gare TGV Paris-Rennes, tissu PME/TPE industriel et tertiaire. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vitré (35). Nous accompagnons tous types d'activités : TPE et PME agroalimentaires, industries des marches bretonnes, artisans, commerçants, professions libérales, indépendants et services aux entreprises de Vitré Communauté.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vitré (35). Nous accompagnons tous types d'activités : PME et TPE agroalimentaires, industries des marches bretonnes, artisans, commerçants, professions libérales, indépendants et services aux entreprises de Vitré Communauté.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vitré (35). Nous accompagnons tous types d'activités : TPE et PME agroalimentaires, industries des marches bretonnes, artisans, commerçants, professions libérales, indépendants et services aux entreprises de Vitré Communauté.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vitré (35). Nous accompagnons tous types d'activités : PME et TPE agroalimentaires, industries des marches bretonnes, artisans, commerçants, professions libérales, indépendants et services aux entreprises de Vitré Communauté.",
   seoHook: "agroalimentaire & industrie mécanique",
   ecosystemFr:
-    "Vitré est la sous-préfecture orientale de l'Ille-et-Vilaine, porte historique des marches de Bretagne. Pôle agroalimentaire de premier plan (industries laitières, viandes, plats préparés), complété par un tissu TPE/PME diversifié : mécanique, plasturgie, logistique, services. Gare TGV directe Paris-Rennes, bassin d'emploi dynamique avec un taux de chômage inférieur à la moyenne nationale.",
+    "Vitré est la sous-préfecture orientale de l'Ille-et-Vilaine, porte historique des marches de Bretagne. Pôle agroalimentaire de premier plan (industries laitières, viandes, plats préparés), complété par un tissu PME/TPE diversifié : mécanique, plasturgie, logistique, services. Gare TGV directe Paris-Rennes, bassin d'emploi dynamique avec un taux de chômage inférieur à la moyenne nationale.",
   ecosystemEn:
-    "Vitré est la sous-préfecture orientale de l'Ille-et-Vilaine, porte historique des marches de Bretagne. Pôle agroalimentaire de premier plan (industries laitières, viandes, plats préparés), complété par un tissu TPE/PME diversifié : mécanique, plasturgie, logistique, services. Gare TGV directe Paris-Rennes, bassin d'emploi dynamique avec un taux de chômage inférieur à la moyenne nationale.",
+    "Vitré est la sous-préfecture orientale de l'Ille-et-Vilaine, porte historique des marches de Bretagne. Pôle agroalimentaire de premier plan (industries laitières, viandes, plats préparés), complété par un tissu PME/TPE diversifié : mécanique, plasturgie, logistique, services. Gare TGV directe Paris-Rennes, bassin d'emploi dynamique avec un taux de chômage inférieur à la moyenne nationale.",
   distancesFr:
     "Gare de Vitré sur la ligne TGV Paris-Rennes (1h30 Paris, 30 min Rennes). Aéroport Rennes-Bretagne à 45 min. Laval à 30 min, Fougères à 35 min. Axes RN157/A84.",
   distancesEn:
@@ -30,8 +30,8 @@ export const VITRE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Vitré : diagnostic adapté aux TPE et PME agroalimentaires, industriels et commerçants des marches bretonnes. Audit sur place à {{price:audit-flash|flat}}, retour sur investissement chiffré accessible.",
-      en: "Audit IA à Vitré : diagnostic adapté aux TPE et PME agroalimentaires, industriels et commerçants des marches bretonnes. Audit sur place à {{price:audit-flash|flat}}, retour sur investissement chiffré accessible.",
+      fr: "Audit IA à Vitré : diagnostic adapté aux PME et TPE agroalimentaires, industriels et commerçants des marches bretonnes. Audit sur place à {{price:audit-flash|flat}}, retour sur investissement chiffré accessible.",
+      en: "Audit IA à Vitré : diagnostic adapté aux PME et TPE agroalimentaires, industriels et commerçants des marches bretonnes. Audit sur place à {{price:audit-flash|flat}}, retour sur investissement chiffré accessible.",
     },
     interventions: {
       fr: "Interventions IA sur site à Vitré : formats adaptés à l'usine agroalimentaire, atelier industriel, commerce. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
@@ -42,8 +42,8 @@ export const VITRE_COPY: VilleCopy = {
       en: "Implémentation IA à Vitré : traçabilité agroalimentaire, contrôle qualité par vision, optimisation chaîne logistique, automatisation devis, agents conversationnels. Marches bretonnes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vitré : sessions dans votre usine, atelier, commerce ou en visio. Dirigeants agroalimentaires, industriels, artisans, gérants TPE/PME de Vitré Communauté.",
-      en: "Coaching 1-to-1 à Vitré : sessions dans votre usine, atelier, commerce ou en visio. Dirigeants agroalimentaires, industriels, artisans, gérants TPE/PME de Vitré Communauté.",
+      fr: "Coaching 1-to-1 à Vitré : sessions dans votre usine, atelier, commerce ou en visio. Dirigeants agroalimentaires, industriels, artisans, gérants PME/TPE de Vitré Communauté.",
+      en: "Coaching 1-to-1 à Vitré : sessions dans votre usine, atelier, commerce ou en visio. Dirigeants agroalimentaires, industriels, artisans, gérants PME/TPE de Vitré Communauté.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const VITRE_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les entreprises agroalimentaires vitréennes ?",
-      a: "Oui, nous accompagnons les TPE et PME agroalimentaires de Vitré et du pays de Vitré sur leurs cas IA : traçabilité produits, contrôle qualité par vision, optimisation chaîne du froid, prédiction maintenance lignes de production.",
+      a: "Oui, nous accompagnons les PME et TPE agroalimentaires de Vitré et du pays de Vitré sur leurs cas IA : traçabilité produits, contrôle qualité par vision, optimisation chaîne du froid, prédiction maintenance lignes de production.",
     },
     {
       q: "Accompagnez-vous les PME industrielles des marches bretonnes ?",

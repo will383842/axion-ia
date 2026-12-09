@@ -42,8 +42,8 @@ export const AUBIGNY_SUR_NERE_COPY: VilleCopy = {
       en: "Implémentation IA à Aubigny-sur-Nère : agents conversationnels visiteurs patrimoine Renaissance multilingue, traçabilité produits Sologne, automatisation gestion stocks, CRM augmenté PME.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Aubigny-sur-Nère : sessions dans votre commerce, exploitation, bureau ou en visio. Commerçants tourisme, gérants TPE/PME, exploitants Sologne, artisans albiniens.",
-      en: "Coaching 1-to-1 à Aubigny-sur-Nère : sessions dans votre commerce, exploitation, bureau ou en visio. Commerçants tourisme, gérants TPE/PME, exploitants Sologne, artisans albiniens.",
+      fr: "Coaching 1-to-1 à Aubigny-sur-Nère : sessions dans votre commerce, exploitation, bureau ou en visio. Commerçants tourisme, gérants PME/TPE, exploitants Sologne, artisans albiniens.",
+      en: "Coaching 1-to-1 à Aubigny-sur-Nère : sessions dans votre commerce, exploitation, bureau ou en visio. Commerçants tourisme, gérants PME/TPE, exploitants Sologne, artisans albiniens.",
     },
   },
   faqGeolocalisee: [

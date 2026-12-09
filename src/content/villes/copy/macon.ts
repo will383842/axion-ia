@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const MACON_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Mâcon — domaines viticoles du Mâconnais, négoce de vins, agroalimentaire, commerce le long de la Saône. Nous concevons des automatisations sobres et durables, sans dépendance à un éditeur.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Mâcon — domaines viticoles du Mâconnais, négoce de vins, agroalimentaire, commerce le long de la Saône. Nous concevons des automatisations sobres et durables, sans dépendance à un éditeur.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Mâcon — domaines viticoles du Mâconnais, négoce de vins, agroalimentaire, commerce le long de la Saône. Nous concevons des automatisations sobres et durables, sans dépendance à un éditeur.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Mâcon — domaines viticoles du Mâconnais, négoce de vins, agroalimentaire, commerce le long de la Saône. Nous concevons des automatisations sobres et durables, sans dépendance à un éditeur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Mâcon, porte sud de la Bourgogne adossée au vignoble Mâconnais (Pouilly-Fuissé) et à la Saône. Nous intervenons sur site auprès des domaines viticoles, du négoce de vins, de l'agroalimentaire et du commerce de centre-ville pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni enfermement technologique ; les ETI restent un complément marginal de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Mâcon, porte sud de la Bourgogne adossée au vignoble Mâconnais (Pouilly-Fuissé) et à la Saône. Nous intervenons sur site auprès des domaines viticoles, du négoce de vins, de l'agroalimentaire et du commerce de centre-ville pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, les ETI restent un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Mâcon, porte sud de la Bourgogne adossée au vignoble Mâconnais (Pouilly-Fuissé) et à la Saône. Nous intervenons sur site auprès des domaines viticoles, du négoce de vins, de l'agroalimentaire et du commerce de centre-ville pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni enfermement technologique ; les ETI restent un complément marginal de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Mâcon, porte sud de la Bourgogne adossée au vignoble Mâconnais (Pouilly-Fuissé) et à la Saône. Nous intervenons sur site auprès des domaines viticoles, du négoce de vins, de l'agroalimentaire et du commerce de centre-ville pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, les ETI restent un complément marginal de notre activité.",
   seoHook: "vins du Mâconnais & agroalimentaire",
   ecosystemFr:
-    "Mâcon vit au rythme du vignoble Mâconnais et de ses AOP prestigieuses comme le Pouilly-Fuissé, structuré autour de caves coopératives et de maisons de négoce qui exportent dans le monde entier. La Saône irrigue une logistique fluviale et un tissu agroalimentaire actif, tandis que le commerce et les services portent l'économie d'une ville chère à Lamartine. Pour ces TPE et PME, l'IA bien dosée fluidifie la gestion commerciale, le suivi des stocks et la relation client sans alourdir des structures déjà sobres.",
+    "Mâcon vit au rythme du vignoble Mâconnais et de ses AOP prestigieuses comme le Pouilly-Fuissé, structuré autour de caves coopératives et de maisons de négoce qui exportent dans le monde entier. La Saône irrigue une logistique fluviale et un tissu agroalimentaire actif, tandis que le commerce et les services portent l'économie d'une ville chère à Lamartine. Pour ces PME et TPE, l'IA bien dosée fluidifie la gestion commerciale, le suivi des stocks et la relation client sans alourdir des structures déjà sobres.",
   ecosystemEn:
-    "Mâcon vit au rythme du vignoble Mâconnais et de ses AOP prestigieuses comme le Pouilly-Fuissé, structuré autour de caves coopératives et de maisons de négoce qui exportent dans le monde entier. La Saône irrigue une logistique fluviale et un tissu agroalimentaire actif, tandis que le commerce et les services portent l'économie d'une ville chère à Lamartine. Pour ces TPE et PME, l'IA bien dosée fluidifie la gestion commerciale, le suivi des stocks et la relation client sans alourdir des structures déjà sobres.",
+    "Mâcon vit au rythme du vignoble Mâconnais et de ses AOP prestigieuses comme le Pouilly-Fuissé, structuré autour de caves coopératives et de maisons de négoce qui exportent dans le monde entier. La Saône irrigue une logistique fluviale et un tissu agroalimentaire actif, tandis que le commerce et les services portent l'économie d'une ville chère à Lamartine. Pour ces PME et TPE, l'IA bien dosée fluidifie la gestion commerciale, le suivi des stocks et la relation client sans alourdir des structures déjà sobres.",
   distancesFr:
     "Mâcon est reliée par la gare TGV de Mâcon-Loché à environ 7 km du centre, plaçant Lyon Part-Dieu à 40 minutes et Paris en 1h40. L'autoroute A6 longe la ville et l'aéroport Lyon-Saint Exupéry est accessible en une heure de route. Nos experts se déplacent sur site dans toute la Saône-et-Loire sud, de Charnay-lès-Mâcon à Tournus.",
   distancesEn:
@@ -34,16 +34,16 @@ export const MACON_COPY: VilleCopy = {
       en: "Auditer à Mâcon les processus d'un domaine viticole, d'une cave coopérative ou d'un négoce — cartographie des tâches automatisables et feuille de route IA priorisée par retour sur investissement.",
     },
     interventions: {
-      fr: "Intervenir sur site à Mâcon auprès des TPE/PME de l'agroalimentaire et du commerce pour automatiser devis, relances clients et suivi de stocks sans bouleverser les équipes.",
-      en: "Intervenir sur site à Mâcon auprès des TPE/PME de l'agroalimentaire et du commerce pour automatiser devis, relances clients et suivi de stocks sans bouleverser les équipes.",
+      fr: "Intervenir sur site à Mâcon auprès des PME/TPE de l'agroalimentaire et du commerce pour automatiser devis, relances clients et suivi de stocks sans bouleverser les équipes.",
+      en: "Intervenir sur site à Mâcon auprès des PME/TPE de l'agroalimentaire et du commerce pour automatiser devis, relances clients et suivi de stocks sans bouleverser les équipes.",
     },
     implementation: {
       fr: "Implémenter à Mâcon des outils IA durables et documentés — assistants de gestion commerciale et de relation client, conçus pour rester maîtrisés en interne après notre départ.",
       en: "Implémenter à Mâcon des outils IA durables et documentés — assistants de gestion commerciale et de relation client, conçus pour rester maîtrisés en interne après notre départ.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE/PME mâconnaises pour comprendre l'IA, arbitrer les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
-      en: "Accompagner en un-à-un les dirigeants de TPE/PME mâconnaises pour comprendre l'IA, arbitrer les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
+      fr: "Accompagner en un-à-un les dirigeants de PME/TPE mâconnaises pour comprendre l'IA, arbitrer les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
+      en: "Accompagner en un-à-un les dirigeants de PME/TPE mâconnaises pour comprendre l'IA, arbitrer les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
     },
     sitesWeb: {
       fr: "Concevoir à Mâcon un site ou une plateforme web augmentée par l'IA pour un domaine ou un commerce — vente en ligne, prise de réservation et contenu enrichis intelligemment.",
@@ -53,7 +53,7 @@ export const MACON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit à Mâcon des sites web et plateformes SaaS augmentés par l'IA pour le tissu réel du bassin : l'export vinicole du Mâconnais (Pouilly-Fuissé, Saint-Véran, Viré-Clessé, Mâcon-Villages, caves coopératives comme la Cave de Lugny), l'agroalimentaire de poids — Eckes-Granini/Joker et son usine de jus, Régilait à Saint-Martin-Belle-Roche — et la logistique de flux installée au carrefour A6/A40/A406. UX/UI, mobile, e-commerce multi-CMS et IA (chatbot RAG, recherche sémantique, génération de fiches produits multilingues) sont conçus sur mesure, hébergés dans l'Union européenne et conformes RGPD, sans verrou éditeur. Devis à partir de 24-48 h selon la complexité.",
+        hero: "Axion-IA conçoit à Mâcon des sites web et plateformes SaaS augmentés par l'IA pour le tissu réel du bassin : l'export vinicole du Mâconnais (Pouilly-Fuissé, Saint-Véran, Viré-Clessé, Mâcon-Villages, caves coopératives comme la Cave de Lugny), l'agroalimentaire de poids — Eckes-Granini/Joker et son usine de jus, Régilait à Saint-Martin-Belle-Roche — et la logistique de flux installée au carrefour A6/A40/A406. UX/UI, mobile, e-commerce multi-CMS et IA (chatbot RAG, recherche sémantique, génération de fiches produits multilingues) sont conçus sur mesure, hébergés dans l'Union européenne et conformes RGPD, sans verrou éditeur. Devis selon la complexité.",
         whyHere: [
           "Le vignoble du Mâconnais structure une demande e-commerce et export précise : boutiques en ligne multilingues pour la vente bouteille et le négoce au vrac, à l'image du modèle 60 % bouteille / 40 % vrac de la Cave de Lugny — fiches cuvées AOP, gestion des millésimes et des stocks saisonniers, IA de traduction des descriptifs pour les marchés export.",
           "L'agroalimentaire local pèse lourd : l'usine Eckes-Granini (marque Joker) à Mâcon et Régilait à Saint-Martin-Belle-Roche tirent un besoin de portails B2B, de catalogues techniques et d'espaces clients/distributeurs où l'IA fiabilise la recherche documentaire et la qualification des demandes.",
@@ -132,14 +132,14 @@ export const MACON_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et qui garde la main après le projet ?",
-            a: "L'hébergement est dans l'Union européenne, conforme au RGPD. Le site est livré sans verrou éditeur : code, contenus et briques IA vous appartiennent, vos équipes sont formées à la mise à jour autonome et peuvent reprendre la maintenance en interne ou chez tout prestataire.",
+            a: "L'hébergement est dans l'Union européenne, conforme au RGPD. Le site est livré sans verrou éditeur : code.",
           },
         ],
         guarantees:
-          "Sites et plateformes hébergés dans l'Union européenne, conformes RGPD, sans verrou éditeur ni abonnement caché : code, contenus et briques IA restent votre propriété et restent portables vers tout prestataire ou repris en interne. Devis clair à partir de 24-48 h selon la complexité, kick-off en présentiel à Mâcon ou dans le bassin, et formation de vos équipes à l'autonomie complète avant notre départ. UX/UI, mobile, e-commerce multi-CMS et IA sont réalisés en interne, sans sous-traitance opaque.",
+          "Sites et plateformes hébergés dans l'Union européenne, conformes RGPD, sans verrou éditeur ni abonnement caché : code. Devis clair selon la complexité, kick-off en présentiel à Mâcon ou dans le bassin, et formation de vos équipes à l'autonomie complète avant notre départ. UX/UI, mobile, e-commerce multi-CMS et IA sont réalisés en interne, sans sous-traitance opaque.",
       },
       en: {
-        hero: "In Mâcon, Axion-IA builds AI-augmented websites and SaaS platforms for the area's real economy: the Mâconnais wine export trade (Pouilly-Fuissé, Saint-Véran, Viré-Clessé, Mâcon-Villages appellations and cooperatives such as Cave de Lugny), the heavyweight food industry — Eckes-Granini/Joker and its juice plant, Régilait in Saint-Martin-Belle-Roche — and the freight logistics clustered at the A6/A40/A406 crossroads. UX/UI, mobile, multi-CMS e-commerce and AI (RAG chatbot, semantic search, multilingual product-sheet generation) are built bespoke, hosted in the European Union and GDPR-compliant, with no vendor lock-in. Quotes from 24-48 h depending on complexity.",
+        hero: "In Mâcon, Axion-IA builds AI-augmented websites and SaaS platforms for the area's real economy: the Mâconnais wine export trade (Pouilly-Fuissé, Saint-Véran, Viré-Clessé, Mâcon-Villages appellations and cooperatives such as Cave de Lugny), the heavyweight food industry — Eckes-Granini/Joker and its juice plant, Régilait in Saint-Martin-Belle-Roche — and the freight logistics clustered at the A6/A40/A406 crossroads. UX/UI, mobile, multi-CMS e-commerce and AI (RAG chatbot, semantic search, multilingual product-sheet generation) are built bespoke, hosted in the European Union and GDPR-compliant, with no vendor lock-in. Quotes depending on complexity.",
         whyHere: [
           "The Mâconnais vineyard drives precise e-commerce and export needs: multilingual online stores for bottle sales and bulk merchant trade, mirroring Cave de Lugny's 60% bottle / 40% bulk model — AOP cuvée sheets, vintage and seasonal stock management, AI translation of descriptions for export markets.",
           "Local food industry carries real weight: the Eckes-Granini plant (Joker brand) in Mâcon and Régilait in Saint-Martin-Belle-Roche drive demand for B2B portals, technical catalogues and client/distributor areas where AI strengthens document search and request qualification.",
@@ -222,7 +222,7 @@ export const MACON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sites and platforms hosted in the European Union, GDPR-compliant, with no vendor lock-in or hidden subscription: code, content and AI blocks remain your property and stay portable to any provider or taken back in-house. Clear quote from 24-48 h depending on complexity, in-person kick-off in Mâcon or the surrounding area, and training of your teams to full autonomy before we leave. UX/UI, mobile, multi-CMS e-commerce and AI are delivered in-house, with no opaque subcontracting.",
+          "Sites and platforms hosted in the European Union, GDPR-compliant, with no vendor lock-in or hidden subscription: code, content and AI blocks remain your property and stay portable to any provider or taken back in-house. Clear quote depending on complexity, in-person kick-off in Mâcon or the surrounding area, and training of your teams to full autonomy before we leave. UX/UI, mobile, multi-CMS e-commerce and AI are delivered in-house, with no opaque subcontracting.",
       },
     },
   },

@@ -65,7 +65,7 @@ export const CARMAUX_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Carmaux ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Carmaux. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Carmaux. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

@@ -42,8 +42,8 @@ export const LES_ABRETS_EN_DAUPHINE_COPY: VilleCopy = {
       en: "Implémentation IA aux Abrets : prédiction maintenance industrielle, classification photos cultures/animaux, automatisation devis BTP, agents conversationnels. Bas-Dauphiné.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 aux Abrets en Dauphiné : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME des Vals du Dauphiné.",
-      en: "Coaching 1-to-1 aux Abrets en Dauphiné : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME des Vals du Dauphiné.",
+      fr: "Coaching 1-to-1 aux Abrets en Dauphiné : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE des Vals du Dauphiné.",
+      en: "Coaching 1-to-1 aux Abrets en Dauphiné : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE des Vals du Dauphiné.",
     },
   },
   faqGeolocalisee: [

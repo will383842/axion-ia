@@ -42,8 +42,8 @@ export const SEMEAC_COPY: VilleCopy = {
       en: "Implémentation IA à Séméac : optimisation stocks commerce, automatisation planification restauration, classification documents comptables, chatbot service client multicanal. Adapté commerce + restauration + services.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Séméac : sessions dans votre commerce, restaurant, entreprise ou en visio. Commerçants, restaurateurs, dirigeants PME, artisans, gérants TPE/PME tarbais.",
-      en: "Coaching 1-to-1 à Séméac : sessions dans votre commerce, restaurant, entreprise ou en visio. Commerçants, restaurateurs, dirigeants PME, artisans, gérants TPE/PME tarbais.",
+      fr: "Coaching 1-to-1 à Séméac : sessions dans votre commerce, restaurant, entreprise ou en visio. Commerçants, restaurateurs, dirigeants PME, artisans, gérants PME/TPE tarbais.",
+      en: "Coaching 1-to-1 à Séméac : sessions dans votre commerce, restaurant, entreprise ou en visio. Commerçants, restaurateurs, dirigeants PME, artisans, gérants PME/TPE tarbais.",
     },
   },
   faqGeolocalisee: [

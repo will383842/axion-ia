@@ -42,8 +42,8 @@ export const QUINCY_SOUS_SENART_COPY: VilleCopy = {
       en: "Implémentation IA à Quincy-sous-Sénart : agents conversationnels client, automatisation devis BTP, classification documents, gestion RDV professions libérales, CRM augmentés pour PME sud-est essonniennes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Quincy-sous-Sénart : sessions dans votre commerce, cabinet, atelier ou en visio. Artisans, commerçants, professions libérales, gérants TPE/PME quincéens souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Quincy-sous-Sénart : sessions dans votre commerce, cabinet, atelier ou en visio. Artisans, commerçants, professions libérales, gérants TPE/PME quincéens souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Quincy-sous-Sénart : sessions dans votre commerce, cabinet, atelier ou en visio. Artisans, commerçants, professions libérales, gérants PME/TPE quincéens souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Quincy-sous-Sénart : sessions dans votre commerce, cabinet, atelier ou en visio. Artisans, commerçants, professions libérales, gérants PME/TPE quincéens souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

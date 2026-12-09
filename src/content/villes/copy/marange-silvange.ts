@@ -34,8 +34,8 @@ export const MARANGE_SILVANGE_COPY: VilleCopy = {
       en: "Audit IA à Marange-Silvange : diagnostic adapté aux TPE artisans, PME de services, commerçants et professions libérales du Pays de l'Orne et de l'agglomération messine. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Marange-Silvange : formations adaptées TPE/PME de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
-      en: "Interventions IA sur site à Marange-Silvange : formations adaptées TPE/PME de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      fr: "Interventions IA sur site à Marange-Silvange : formations adaptées PME/TPE de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      en: "Interventions IA sur site à Marange-Silvange : formations adaptées PME/TPE de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
     },
     implementation: {
       fr: "Implémentation IA à Marange-Silvange : automatisation devis artisans BTP, classification documents professions libérales, agents conversationnels commerce, optimisation planning PME services nord messin.",
@@ -53,7 +53,7 @@ export const MARANGE_SILVANGE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Marange-Silvange  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Marange-Silvange souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE de Marange-Silvange souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les professions libérales à Marange-Silvange ?",

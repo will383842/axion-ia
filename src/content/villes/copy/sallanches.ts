@@ -9,9 +9,9 @@ export const SALLANCHES_COPY: VilleCopy = {
   pitchEn:
     "Sallanches (74), ville-étape de la vallée de l'Arve face au Mont-Blanc en Haute-Savoie, concentre commerces, hôtellerie, services et TPE artisanat BTP au service du tourisme montagnard et du bassin de vie local. Axion-IA y intervient pour tous types d'activités du Pays du Mont-Blanc.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sallanches (74). Nous accompagnons TPE et PME : hôteliers et acteurs du tourisme montagne, commerçants zone commerciale, artisans BTP, prestataires de services et professions libérales du Pays du Mont-Blanc. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sallanches (74). Nous accompagnons PME et TPE : hôteliers et acteurs du tourisme montagne, commerçants zone commerciale, artisans BTP, prestataires de services et professions libérales du Pays du Mont-Blanc. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sallanches (74). Nous accompagnons TPE et PME : hôteliers et acteurs du tourisme montagne, commerçants zone commerciale, artisans BTP, prestataires de services et professions libérales du Pays du Mont-Blanc. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sallanches (74). Nous accompagnons PME et TPE : hôteliers et acteurs du tourisme montagne, commerçants zone commerciale, artisans BTP, prestataires de services et professions libérales du Pays du Mont-Blanc. Audit sur place sur mesure.",
   seoHook: "tourisme montagne & commerce zone",
   ecosystemFr:
     "Sallanches est la ville-centre du Pays du Mont-Blanc, face au massif. Pôle de commerces et services pour le bassin de vie (zone commerciale Sallanches-Passy), tissu hôtelier et touristique important (étape vers Chamonix, Megève, Saint-Gervais), TPE artisanat BTP (rénovation montagne), professions libérales. Proximité Cluses (20 min) et Chamonix (25 min).",
@@ -42,8 +42,8 @@ export const SALLANCHES_COPY: VilleCopy = {
       en: "Implémentation IA à Sallanches : agents conversationnels réservation hôtelière, chatbots tourisme multilingues, automatisation devis BTP, gestion stocks commerce, prédiction affluence saisonnière. Pays du Mont-Blanc.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sallanches : sessions dans votre hôtel, commerce, atelier BTP ou en visio. Dirigeants TPE/PME du Pays du Mont-Blanc souhaitant intégrer l'IA dans leur activité saisonnière ou permanente.",
-      en: "Coaching 1-to-1 à Sallanches : sessions dans votre hôtel, commerce, atelier BTP ou en visio. Dirigeants TPE/PME du Pays du Mont-Blanc souhaitant intégrer l'IA dans leur activité saisonnière ou permanente.",
+      fr: "Coaching 1-to-1 à Sallanches : sessions dans votre hôtel, commerce, atelier BTP ou en visio. Dirigeants PME/TPE du Pays du Mont-Blanc souhaitant intégrer l'IA dans leur activité saisonnière ou permanente.",
+      en: "Coaching 1-to-1 à Sallanches : sessions dans votre hôtel, commerce, atelier BTP ou en visio. Dirigeants PME/TPE du Pays du Mont-Blanc souhaitant intégrer l'IA dans leur activité saisonnière ou permanente.",
     },
   },
   faqGeolocalisee: [

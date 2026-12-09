@@ -38,8 +38,8 @@ export const CORMELLES_LE_ROYAL_COPY: VilleCopy = {
       en: "Interventions IA sur site à Cormelles-le-Royal : formats adaptés au bureau tertiaire, commerce, cabinet ou atelier BTP. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Cormelles-le-Royal : automatisation processus tertiaires, agents conversationnels, classification documents, gestion leads et CRM. Adapté TPE/PME agglo Caen sud.",
-      en: "Implémentation IA à Cormelles-le-Royal : automatisation processus tertiaires, agents conversationnels, classification documents, gestion leads et CRM. Adapté TPE/PME agglo Caen sud.",
+      fr: "Implémentation IA à Cormelles-le-Royal : automatisation processus tertiaires, agents conversationnels, classification documents, gestion leads et CRM. Adapté PME/TPE agglo Caen sud.",
+      en: "Implémentation IA à Cormelles-le-Royal : automatisation processus tertiaires, agents conversationnels, classification documents, gestion leads et CRM. Adapté PME/TPE agglo Caen sud.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Cormelles-le-Royal : sessions dans votre bureau, commerce ou en visio. Dirigeants PME services, prestataires informatiques, professions libérales, gérants TPE agglo Caen.",

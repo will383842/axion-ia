@@ -42,8 +42,8 @@ export const LE_LOROUX_BOTTEREAU_COPY: VilleCopy = {
       en: "Implémentation IA au Loroux-Bottereau : automatisation gestion parcellaire, traçabilité viticole, agents conversationnels clients, facturation et gestion commerciale PME.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Loroux-Bottereau : sessions dans vos locaux (domaine, atelier, bureau) ou en visio. Vignerons, artisans, gérants TPE/PME du vignoble souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 au Loroux-Bottereau : sessions dans vos locaux (domaine, atelier, bureau) ou en visio. Vignerons, artisans, gérants TPE/PME du vignoble souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 au Loroux-Bottereau : sessions dans vos locaux (domaine, atelier, bureau) ou en visio. Vignerons, artisans, gérants PME/TPE du vignoble souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 au Loroux-Bottereau : sessions dans vos locaux (domaine, atelier, bureau) ou en visio. Vignerons, artisans, gérants PME/TPE du vignoble souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

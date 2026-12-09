@@ -34,8 +34,8 @@ export const BOLLENE_COPY: VilleCopy = {
       en: "Audit IA à Bollène : diagnostic adapté aux TPE artisans, PME viticoles, logistique, sous-traitance industrielle, services aux entreprises et commerces du nord Vaucluse. Audit sur place à {{price:audit-flash|flat}}, retour sur investissement chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Bollène : ateliers pour équipes TPE/PME, vignerons, logisticiens, sous-traitants industriels, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
-      en: "Interventions IA sur site à Bollène : ateliers pour équipes TPE/PME, vignerons, logisticiens, sous-traitants industriels, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
+      fr: "Interventions IA sur site à Bollène : ateliers pour équipes PME/TPE, vignerons, logisticiens, sous-traitants industriels, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
+      en: "Interventions IA sur site à Bollène : ateliers pour équipes PME/TPE, vignerons, logisticiens, sous-traitants industriels, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
     },
     implementation: {
       fr: "Implémentation IA à Bollène : automatisation gestion vignobles AOP Côtes du Rhône, optimisation tournées logistiques A7, devis BTP artisans, gestion documentaire sous-traitance industrielle, content marketing, agents conversationnels SAV. RGPD strict.",

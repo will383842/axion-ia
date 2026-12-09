@@ -42,8 +42,8 @@ export const UNIEUX_COPY: VilleCopy = {
       en: "Implémentation IA à Unieux : prédiction maintenance industrielle, contrôle qualité par vision, agents conversationnels B2B, classification documents techniques. Vallée Ondaine.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Unieux : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels métallurgie, artisans, gérants TPE/PME uniarois.",
-      en: "Coaching 1-to-1 à Unieux : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels métallurgie, artisans, gérants TPE/PME uniarois.",
+      fr: "Coaching 1-to-1 à Unieux : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels métallurgie, artisans, gérants PME/TPE uniarois.",
+      en: "Coaching 1-to-1 à Unieux : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels métallurgie, artisans, gérants PME/TPE uniarois.",
     },
   },
   faqGeolocalisee: [

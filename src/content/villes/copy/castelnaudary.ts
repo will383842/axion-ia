@@ -42,8 +42,8 @@ export const CASTELNAUDARY_COPY: VilleCopy = {
       en: "Implémentation IA à Castelnaudary : traçabilité conserverie cassoulet, automatisation gestion stocks agroalimentaire, agents conversationnels tourisme canal du Midi, pilotage exploitation céréalière.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Castelnaudary : sessions dans vos locaux (conserverie, exploitation, commerce, office tourisme) ou en visio. Dirigeants TPE/PME du Lauragais audois.",
-      en: "Coaching 1-to-1 à Castelnaudary : sessions dans vos locaux (conserverie, exploitation, commerce, office tourisme) ou en visio. Dirigeants TPE/PME du Lauragais audois.",
+      fr: "Coaching 1-to-1 à Castelnaudary : sessions dans vos locaux (conserverie, exploitation, commerce, office tourisme) ou en visio. Dirigeants PME/TPE du Lauragais audois.",
+      en: "Coaching 1-to-1 à Castelnaudary : sessions dans vos locaux (conserverie, exploitation, commerce, office tourisme) ou en visio. Dirigeants PME/TPE du Lauragais audois.",
     },
   },
   faqGeolocalisee: [

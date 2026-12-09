@@ -42,8 +42,8 @@ export const PIERRELATTE_COPY: VilleCopy = {
       en: "Implémentation IA à Pierrelatte : prédiction maintenance industrielle, classification photos vignobles/cultures, traçabilité AOC, agents conversationnels oenotourisme. Sud-Drôme Tricastin.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pierrelatte : sessions dans vos bureaux, exploitation viticole, atelier ou en visio. Dirigeants sous-traitants techniques, viticulteurs AOC, agriculteurs, artisans, gérants TPE/PME pierrelattines.",
-      en: "Coaching 1-to-1 à Pierrelatte : sessions dans vos bureaux, exploitation viticole, atelier ou en visio. Dirigeants sous-traitants techniques, viticulteurs AOC, agriculteurs, artisans, gérants TPE/PME pierrelattines.",
+      fr: "Coaching 1-to-1 à Pierrelatte : sessions dans vos bureaux, exploitation viticole, atelier ou en visio. Dirigeants sous-traitants techniques, viticulteurs AOC, agriculteurs, artisans, gérants PME/TPE pierrelattines.",
+      en: "Coaching 1-to-1 à Pierrelatte : sessions dans vos bureaux, exploitation viticole, atelier ou en visio. Dirigeants sous-traitants techniques, viticulteurs AOC, agriculteurs, artisans, gérants PME/TPE pierrelattines.",
     },
   },
   faqGeolocalisee: [

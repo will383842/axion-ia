@@ -9,9 +9,9 @@ export const LA_VERRIERE_COPY: VilleCopy = {
   pitchEn:
     "La Verrière (78), commune résidentielle de la communauté d'agglomération de Saint-Quentin-en-Yvelines, au cœur des Yvelines. Tissu de TPE artisans, PME de services, commerces de quartier, professions libérales et prestataires liés au bassin d'emploi SQY. Axion-IA opère sur l'ensemble des activités professionnelles locales du sud des Yvelines.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Verrière (78). Nous accompagnons TPE et PME : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle intégrée au pôle économique de Saint-Quentin-en-Yvelines. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Verrière (78). Nous accompagnons PME et TPE : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle intégrée au pôle économique de Saint-Quentin-en-Yvelines. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Verrière (78). Nous accompagnons TPE et PME : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle intégrée au pôle économique de Saint-Quentin-en-Yvelines. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Verrière (78). Nous accompagnons PME et TPE : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle intégrée au pôle économique de Saint-Quentin-en-Yvelines. Audit sur place sur mesure.",
   seoHook: "services aux & commerce proximité",
   ecosystemFr:
     "La Verrière est une commune résidentielle de Saint-Quentin-en-Yvelines, bénéficiant de la dynamique économique de ce pôle majeur francilien. Tissu local : TPE artisans bâtiment, commerces de proximité, PME de services, professions libérales, prestataires tertiaires. Communes voisines : Trappes, Élancourt, Coignières, Le Mesnil-Saint-Denis, Maurepas.",
@@ -38,8 +38,8 @@ export const LA_VERRIERE_COPY: VilleCopy = {
       en: "Interventions IA sur site à La Verrière : formats adaptés au bureau, au commerce ou à l'atelier. Vos équipes repartent autonomes sur les outils IA configurés pour leur métier.",
     },
     implementation: {
-      fr: "Implémentation IA à La Verrière : automatisation gestion clients, agents conversationnels, CRM augmenté, gestion documentaire. Solutions sur mesure pour TPE et PME locales.",
-      en: "Implémentation IA à La Verrière : automatisation gestion clients, agents conversationnels, CRM augmenté, gestion documentaire. Solutions sur mesure pour TPE et PME locales.",
+      fr: "Implémentation IA à La Verrière : automatisation gestion clients, agents conversationnels, CRM augmenté, gestion documentaire. Solutions sur mesure pour PME et TPE locales.",
+      en: "Implémentation IA à La Verrière : automatisation gestion clients, agents conversationnels, CRM augmenté, gestion documentaire. Solutions sur mesure pour PME et TPE locales.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à La Verrière : sessions dans vos locaux ou en visio. Dirigeants TPE, gérants PME, professions libérales et prestataires du bassin SQY.",
@@ -56,7 +56,7 @@ export const LA_VERRIERE_COPY: VilleCopy = {
       a: "L'Audit sur place IA à La Verrière démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Il couvre l'analyse de vos processus métier, l'identification des cas d'usage IA prioritaires et un plan d'action chiffré avec ROI estimé.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME à La Verrière ?",
+      q: "Accompagnez-vous les PME et TPE à La Verrière ?",
       a: "Oui, nous accompagnons les TPE artisans, PME de services et commerces de La Verrière sur leurs cas IA : automatisation administrative, gestion clients, relation client, planification intelligente. Formats adaptés demi-journée ou journée.",
     },
     {

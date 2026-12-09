@@ -7,18 +7,18 @@ import type { VilleCopy } from "./types";
 
 export const CORMEILLES_EN_PARISIS_COPY: VilleCopy = {
   pitchFr:
-    "Cormeilles-en-Parisis (27 292 habitants, Val-d'Oise, CA Val Parisis) est une ville en croissance (+12,96 % depuis 2017) marquée par son passé industriel — plâtre Lambert (1830-2005) puis ciment Lafarge (1970-2017) — et aujourd'hui par ses zones artisanales du Champs-Guillaume et du Bois Rochefort. Axion-IA accompagne les TPE et PME locales (commerce de proximité, BTP, services) avec des audits IA sur site et du code custom, sans no-code.",
+    "Cormeilles-en-Parisis (27 292 habitants, Val-d'Oise, CA Val Parisis) est une ville en croissance (+12,96 % depuis 2017) marquée par son passé industriel — plâtre Lambert (1830-2005) puis ciment Lafarge (1970-2017) — et aujourd'hui par ses zones artisanales du Champs-Guillaume et du Bois Rochefort. Axion-IA accompagne les PME et TPE locales (commerce de proximité, BTP, services) avec des audits IA sur site et du code custom, sans no-code.",
   pitchEn:
-    "Cormeilles-en-Parisis (27 292 habitants, Val-d'Oise, CA Val Parisis) est une ville en croissance (+12,96 % depuis 2017) marquée par son passé industriel — plâtre Lambert (1830-2005) puis ciment Lafarge (1970-2017) — et aujourd'hui par ses zones artisanales du Champs-Guillaume et du Bois Rochefort. Axion-IA accompagne les TPE et PME locales (commerce de proximité, BTP, services) avec des audits IA sur site et du code custom, sans no-code.",
+    "Cormeilles-en-Parisis (27 292 habitants, Val-d'Oise, CA Val Parisis) est une ville en croissance (+12,96 % depuis 2017) marquée par son passé industriel — plâtre Lambert (1830-2005) puis ciment Lafarge (1970-2017) — et aujourd'hui par ses zones artisanales du Champs-Guillaume et du Bois Rochefort. Axion-IA accompagne les PME et TPE locales (commerce de proximité, BTP, services) avec des audits IA sur site et du code custom, sans no-code.",
   directAnswerFr:
-    "Axion-IA intervient à Cormeilles-en-Parisis pour les TPE et PME du Val-d'Oise : artisans des zones Champs-Guillaume et Bois Rochefort, commerçants du marché couvert, entreprises BTP héritières du tissu plâtrier-cimentier local, services de proximité. Nous proposons des audits IA sur place à {{price:audit-flash|flat}}, des interventions sur site et des implémentations code custom (pas de no-code). Nous intervenons partout en France, sur place ou à distance. Le futur écoquartier Seine Parisii (22 ha, 1 200 logements d'ici 2030) génère de nouvelles opportunités d'automatisation pour les artisans et commerçants locaux.",
+    "Axion-IA intervient à Cormeilles-en-Parisis pour les PME et TPE du Val-d'Oise : artisans des zones Champs-Guillaume et Bois Rochefort, commerçants du marché couvert, entreprises BTP héritières du tissu plâtrier-cimentier local, services de proximité. Nous proposons des audits IA sur place à {{price:audit-flash|flat}}, des interventions sur site et des implémentations code custom (pas de no-code). Nous intervenons partout en France, sur place ou à distance. Le futur écoquartier Seine Parisii (22 ha, 1 200 logements d'ici 2030) génère de nouvelles opportunités d'automatisation pour les artisans et commerçants locaux.",
   directAnswerEn:
-    "Axion-IA intervient à Cormeilles-en-Parisis pour les TPE et PME du Val-d'Oise : artisans des zones Champs-Guillaume et Bois Rochefort, commerçants du marché couvert, entreprises BTP héritières du tissu plâtrier-cimentier local, services de proximité. Nous proposons des audits IA sur place à {{price:audit-flash|flat}}, des interventions sur site et des implémentations code custom (pas de no-code). Nous intervenons partout en France, sur place ou à distance. Le futur écoquartier Seine Parisii (22 ha, 1 200 logements d'ici 2030) génère de nouvelles opportunités d'automatisation pour les artisans et commerçants locaux.",
+    "Axion-IA intervient à Cormeilles-en-Parisis pour les PME et TPE du Val-d'Oise : artisans des zones Champs-Guillaume et Bois Rochefort, commerçants du marché couvert, entreprises BTP héritières du tissu plâtrier-cimentier local, services de proximité. Nous proposons des audits IA sur place à {{price:audit-flash|flat}}, des interventions sur site et des implémentations code custom (pas de no-code). Nous intervenons partout en France, sur place ou à distance. Le futur écoquartier Seine Parisii (22 ha, 1 200 logements d'ici 2030) génère de nouvelles opportunités d'automatisation pour les artisans et commerçants locaux.",
   seoHook: "artisanat BTP & commerce de proximité Val Parisis",
   ecosystemFr:
-    "Cormeilles-en-Parisis s'inscrit dans la CA Val Parisis aux côtés de Sannois, Franconville et Montigny-lès-Cormeilles. Le tissu économique repose sur deux zones artisanales (Champs-Guillaume et Bois Rochefort), un marché couvert alimentaire et un héritage BTP issu des carrières de plâtre Lambert exploitées de 1830 à 2005. Le complexe loisirs Bois Rochefort (cinéma, bowling, karting, ouvert 2022-2023) et le projet Seine Parisii structurent les opportunités locales pour les TPE et PME.",
+    "Cormeilles-en-Parisis s'inscrit dans la CA Val Parisis aux côtés de Sannois, Franconville et Montigny-lès-Cormeilles. Le tissu économique repose sur deux zones artisanales (Champs-Guillaume et Bois Rochefort), un marché couvert alimentaire et un héritage BTP issu des carrières de plâtre Lambert exploitées de 1830 à 2005. Le complexe loisirs Bois Rochefort (cinéma, bowling, karting, ouvert 2022-2023) et le projet Seine Parisii structurent les opportunités locales pour les PME et TPE.",
   ecosystemEn:
-    "Cormeilles-en-Parisis s'inscrit dans la CA Val Parisis aux côtés de Sannois, Franconville et Montigny-lès-Cormeilles. Le tissu économique repose sur deux zones artisanales (Champs-Guillaume et Bois Rochefort), un marché couvert alimentaire et un héritage BTP issu des carrières de plâtre Lambert exploitées de 1830 à 2005. Le complexe loisirs Bois Rochefort (cinéma, bowling, karting, ouvert 2022-2023) et le projet Seine Parisii structurent les opportunités locales pour les TPE et PME.",
+    "Cormeilles-en-Parisis s'inscrit dans la CA Val Parisis aux côtés de Sannois, Franconville et Montigny-lès-Cormeilles. Le tissu économique repose sur deux zones artisanales (Champs-Guillaume et Bois Rochefort), un marché couvert alimentaire et un héritage BTP issu des carrières de plâtre Lambert exploitées de 1830 à 2005. Le complexe loisirs Bois Rochefort (cinéma, bowling, karting, ouvert 2022-2023) et le projet Seine Parisii structurent les opportunités locales pour les PME et TPE.",
   distancesFr:
     "Cormeilles-en-Parisis est à 17 km de Paris, accessible en 16 minutes depuis Paris Saint-Lazare via la ligne J Transilien. L'autoroute A15 est accessible par la sortie Herblay.",
   distancesEn:
@@ -32,20 +32,20 @@ export const CORMEILLES_EN_PARISIS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Réaliser un audit IA à Cormeilles-en-Parisis pour les TPE et PME des zones Champs-Guillaume et Bois Rochefort — identifier les automatisations prioritaires (devis, planning, gestion stock).",
-      en: "Réaliser un audit IA à Cormeilles-en-Parisis pour les TPE et PME des zones Champs-Guillaume et Bois Rochefort — identifier les automatisations prioritaires (devis, planning, gestion stock).",
+      fr: "Réaliser un audit IA à Cormeilles-en-Parisis pour les PME et TPE des zones Champs-Guillaume et Bois Rochefort — identifier les automatisations prioritaires (devis, planning, gestion stock).",
+      en: "Réaliser un audit IA à Cormeilles-en-Parisis pour les PME et TPE des zones Champs-Guillaume et Bois Rochefort — identifier les automatisations prioritaires (devis, planning, gestion stock).",
     },
     interventions: {
       fr: "Intervenir à Cormeilles-en-Parisis pour automatiser les processus métier des artisans BTP et commerçants locaux — code custom, pas de no-code.",
       en: "Intervenir à Cormeilles-en-Parisis pour automatiser les processus métier des artisans BTP et commerçants locaux — code custom, pas de no-code.",
     },
     implementation: {
-      fr: "Implémenter des solutions IA sur mesure à Cormeilles-en-Parisis pour les TPE et PME du commerce et du BTP.",
-      en: "Implémenter des solutions IA sur mesure à Cormeilles-en-Parisis pour les TPE et PME du commerce et du BTP.",
+      fr: "Implémenter des solutions IA sur mesure à Cormeilles-en-Parisis pour les PME et TPE du commerce et du BTP.",
+      en: "Implémenter des solutions IA sur mesure à Cormeilles-en-Parisis pour les PME et TPE du commerce et du BTP.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE et PME à Cormeilles-en-Parisis pour une adoption IA stratégique et durable.",
-      en: "Accompagner en un-à-un les dirigeants de TPE et PME à Cormeilles-en-Parisis pour une adoption IA stratégique et durable.",
+      fr: "Accompagner en un-à-un les dirigeants de PME et TPE à Cormeilles-en-Parisis pour une adoption IA stratégique et durable.",
+      en: "Accompagner en un-à-un les dirigeants de PME et TPE à Cormeilles-en-Parisis pour une adoption IA stratégique et durable.",
     },
   },
   services: {
@@ -77,7 +77,7 @@ export const CORMEILLES_EN_PARISIS_COPY: VilleCopy = {
           {
             step: "Recette et mise en ligne",
             detail:
-              "Tests d'acceptation sur mobile et desktop, optimisation Web Vitals et SEO local (Cormeilles-en-Parisis, Val Parisis, communes limitrophes), conformité RGPD et hébergement en Union européenne. Mise en production et transfert des accès à votre nom.",
+              "Tests d'acceptation sur mobile et desktop, optimisation Web Vitals et SEO local (Cormeilles-en-Parisis, Val Parisis, communes limitrophes), conformité RGPD et hébergement en Union européenne.",
           },
         ],
         pricing: [
@@ -121,7 +121,7 @@ export const CORMEILLES_EN_PARISIS_COPY: VilleCopy = {
           },
           {
             q: "Quels sont vos délais pour un devis et où sont hébergées les données ?",
-            a: "Nous transmettons un devis à partir de 24 à 48 h selon la complexité du projet. Tous les sites et plateformes sont développés en code custom, hébergés en Union européenne et conformes RGPD : vos données et celles de vos clients restent souveraines.",
+            a: "Nous transmettons un devis selon la complexité du projet. Tous les sites et plateformes sont développés en code custom, hébergés en Union européenne et conformes RGPD : vos données et celles de vos clients restent souveraines.",
           },
           {
             q: "Intervenez-vous dans les communes autour de Cormeilles-en-Parisis ?",
@@ -129,7 +129,7 @@ export const CORMEILLES_EN_PARISIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis transmis à partir de 24 à 48 h selon la complexité. Sites et plateformes développés en code custom (pas de no-code opaque), avec UX/UI, design mobile-first et e-commerce multi-CMS. Hébergement en Union européenne et conformité RGPD par défaut. Vous gardez la pleine maîtrise : code source, contenus et hébergement vous appartiennent, transférables à tout intégrateur ou repris en interne, sans verrou Axion-IA. Kick-off sur site à Cormeilles-en-Parisis.",
+          "Devis transmis selon la complexité. Sites et plateformes développés en code custom (pas de no-code opaque), avec UX/UI, design mobile-first et e-commerce multi-CMS. Hébergement en Union européenne et conformité RGPD par défaut. Vous gardez la pleine maîtrise : code source, sans verrou Axion-IA. Kick-off sur site à Cormeilles-en-Parisis.",
       },
       en: {
         hero: "Axion-IA supports micro-businesses, SMEs and mid-caps in Cormeilles-en-Parisis (Val-d'Oise, CA Val Parisis) on their AI-augmented websites and SaaS platforms. The local fabric is distinctive: the Placoplatre quarry, owned by the Saint-Gobain group, still extracts Cormeilles gypsum — heir to the Lambert plaster works (1822) and accounting on its own for nearly 10% of France's plaster production — while the former Lafarge cement brownfield is being converted into the Seine Parisii district with its marina on the Seine. Between the Carrefour des Champs Guillaume business park (construction and transport), the Bois Rochefort leisure hub and the Avenue Foch shops, we build showcase sites, multi-CMS e-commerce and custom-code business applications, hosted in the European Union and GDPR-compliant, with UX/UI, mobile and embedded AI.",
@@ -202,7 +202,7 @@ export const CORMEILLES_EN_PARISIS_COPY: VilleCopy = {
           },
           {
             q: "What are your lead times for a quote, and where is data hosted?",
-            a: "We send a quote from 24 to 48 hours depending on project complexity. All sites and platforms are built in custom code, hosted in the European Union and GDPR-compliant: your data and your customers' data remain sovereign.",
+            a: "We send a quote based on project complexity. All sites and platforms are built in custom code, hosted in the European Union and GDPR-compliant: your data and your customers' data remain sovereign.",
           },
           {
             q: "Do you operate in the communes around Cormeilles-en-Parisis?",
@@ -210,7 +210,7 @@ export const CORMEILLES_EN_PARISIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote sent from 24 to 48 hours depending on complexity. Sites and platforms built in custom code (no opaque no-code), with UX/UI, mobile-first design and multi-CMS e-commerce. European Union hosting and GDPR compliance by default. You keep full control: source code, content and hosting belong to you, transferable to any integrator or brought in-house, with no Axion-IA lock-in. Kick-off on site in Cormeilles-en-Parisis.",
+          "Quote sent based on complexity. Sites and platforms built in custom code (no opaque no-code), with UX/UI, mobile-first design and multi-CMS e-commerce. European Union hosting and GDPR compliance by default. You keep full control: source code, content and hosting belong to you, transferable to any integrator or brought in-house, with no Axion-IA lock-in. Kick-off on site in Cormeilles-en-Parisis.",
       },
     },
   },
@@ -230,11 +230,11 @@ export const CORMEILLES_EN_PARISIS_COPY: VilleCopy = {
     },
     {
       q: "Vos interventions à Cormeilles-en-Parisis sont-elles conformes RGPD ?",
-      a: "Oui. Axion-IA développe du code custom hébergé en Europe, sans no-code ni outils opaques. Les données des TPE et PME de Cormeilles-en-Parisis restent souveraines et conformes au RGPD.",
+      a: "Oui. Axion-IA développe du code custom hébergé en Europe, sans no-code ni outils opaques. Les données des PME et TPE de Cormeilles-en-Parisis restent souveraines et conformes au RGPD.",
     },
     {
       q: "Quels secteurs d'activité accompagnez-vous à Cormeilles-en-Parisis ?",
-      a: "Nous accompagnons les TPE et PME locales : artisans BTP héritiers du tissu plâtre-ciment, commerçants du marché couvert et proximité, services aux entreprises des zones Champs-Guillaume et Bois Rochefort, restauration et loisirs autour du complexe Bois Rochefort.",
+      a: "Nous accompagnons les PME et TPE locales : artisans BTP héritiers du tissu plâtre-ciment, commerçants du marché couvert et proximité, services aux entreprises des zones Champs-Guillaume et Bois Rochefort, restauration et loisirs autour du complexe Bois Rochefort.",
     },
   ],
 };

@@ -42,8 +42,8 @@ export const SAINT_MARTIN_DE_CRAU_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Martin-de-Crau : automatisation traçabilité AOC, optimisation logistique entrepôts, agents IA gestion stocks agroalimentaire.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Martin-de-Crau : sessions pour dirigeants TPE/PME agricoles, responsables logistiques et commerçants souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Saint-Martin-de-Crau : sessions pour dirigeants TPE/PME agricoles, responsables logistiques et commerçants souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Martin-de-Crau : sessions pour dirigeants PME/TPE agricoles, responsables logistiques et commerçants souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Saint-Martin-de-Crau : sessions pour dirigeants PME/TPE agricoles, responsables logistiques et commerçants souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const SAINT_MARTIN_DE_CRAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Saint-Martin-de-Crau ?",
-      a: "Nos consultants interviennent sur site à Saint-Martin-de-Crau sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Saint-Martin-de-Crau dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

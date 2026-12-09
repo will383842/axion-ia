@@ -30,12 +30,12 @@ export const LALLAING_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Lallaing : diagnostic adapté aux TPE artisans BTP, PME logistique et sous-traitance industrielle de l'agglomération de Douai. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Lallaing : diagnostic adapté aux TPE artisans BTP, PME logistique et sous-traitance industrielle de l'agglomération de Douai. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Lallaing : diagnostic adapté aux TPE artisans BTP, PME logistique et sous-traitance industrielle de l'agglomération de Douai. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
+      en: "Audit IA à Lallaing : diagnostic adapté aux TPE artisans BTP, PME logistique et sous-traitance industrielle de l'agglomération de Douai. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Lallaing : formations pratiques adaptées TPE/PME du bassin minier, ateliers outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée.",
-      en: "Interventions IA sur site à Lallaing : formations pratiques adaptées TPE/PME du bassin minier, ateliers outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée.",
+      fr: "Interventions IA sur site à Lallaing : formations pratiques adaptées PME/TPE du bassin minier, ateliers outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée.",
+      en: "Interventions IA sur site à Lallaing : formations pratiques adaptées PME/TPE du bassin minier, ateliers outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée.",
     },
     implementation: {
       fr: "Implémentation IA à Lallaing : automatisation devis BTP, optimisation tournées logistique, contrôle qualité sous-traitance par vision, agents conversationnels commerce de proximité.",
@@ -53,7 +53,7 @@ export const LALLAING_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Lallaing  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Lallaing souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE de Lallaing souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les artisans BTP du bassin minier de Douai ?",

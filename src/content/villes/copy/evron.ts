@@ -42,8 +42,8 @@ export const EVRON_COPY: VilleCopy = {
       en: "Implémentation IA à Évron : traçabilité laitière, contrôle qualité conditionnement, maintenance prédictive mécanique, automatisation gestion élevage bovin et logistique.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Évron : sessions dans vos locaux industriels, exploitation, commerce ou en visio. Dirigeants TPE/PME agroalimentaires, industriels, éleveurs, artisans.",
-      en: "Coaching 1-to-1 à Évron : sessions dans vos locaux industriels, exploitation, commerce ou en visio. Dirigeants TPE/PME agroalimentaires, industriels, éleveurs, artisans.",
+      fr: "Coaching 1-to-1 à Évron : sessions dans vos locaux industriels, exploitation, commerce ou en visio. Dirigeants PME/TPE agroalimentaires, industriels, éleveurs, artisans.",
+      en: "Coaching 1-to-1 à Évron : sessions dans vos locaux industriels, exploitation, commerce ou en visio. Dirigeants PME/TPE agroalimentaires, industriels, éleveurs, artisans.",
     },
   },
   faqGeolocalisee: [

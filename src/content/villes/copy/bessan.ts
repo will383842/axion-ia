@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const BESSAN_COPY: VilleCopy = {
   pitchFr:
-    "Bessan (34), commune de 5 838 habitants (2023) sur 27,65 km² dans le sud de l'Hérault, à 6,9 km d'Agde et 13,6 km de Béziers. Membre de la Communauté d'agglomération Hérault Méditerranée. Vignoble historique structuré autour de la cave coopérative « Le rosé de Bessan » créée en 1938. Patrimoine remarquable : église Saint-Pierre romane et gothique, plus vieille cloche de l'Hérault (fondue 1388), porte Saint-Pierre médiévale. Traditions camarguaises vivaces (danse de l'Âne, totem de la fête Saint-Laurent). Tissu local : TPE commerçants et artisans BTP, PME viticoles et agricoles, professions libérales, services. Axion-IA y déploie ses missions IA pour TPE et PME bessanaises et de l'agglo Agde-Pézenas.",
+    "Bessan (34), commune de 5 838 habitants (2023) sur 27,65 km² dans le sud de l'Hérault, à 6,9 km d'Agde et 13,6 km de Béziers. Membre de la Communauté d'agglomération Hérault Méditerranée. Vignoble historique structuré autour de la cave coopérative « Le rosé de Bessan » créée en 1938. Patrimoine remarquable : église Saint-Pierre romane et gothique, plus vieille cloche de l'Hérault (fondue 1388), porte Saint-Pierre médiévale. Traditions camarguaises vivaces (danse de l'Âne, totem de la fête Saint-Laurent). Tissu local : TPE commerçants et artisans BTP, PME viticoles et agricoles, professions libérales, services. Axion-IA y déploie ses missions IA pour PME et TPE bessanaises et de l'agglo Agde-Pézenas.",
   pitchEn:
-    "Bessan (34), commune de 5 838 habitants (2023) sur 27,65 km² dans le sud de l'Hérault, à 6,9 km d'Agde et 13,6 km de Béziers. Membre de la Communauté d'agglomération Hérault Méditerranée. Vignoble historique structuré autour de la cave coopérative « Le rosé de Bessan » créée en 1938. Patrimoine remarquable : église Saint-Pierre romane et gothique, plus vieille cloche de l'Hérault (fondue 1388), porte Saint-Pierre médiévale. Traditions camarguaises vivaces (danse de l'Âne, totem de la fête Saint-Laurent). Tissu local : TPE commerçants et artisans BTP, PME viticoles et agricoles, professions libérales, services. Axion-IA y déploie ses missions IA pour TPE et PME bessanaises et de l'agglo Agde-Pézenas.",
+    "Bessan (34), commune de 5 838 habitants (2023) sur 27,65 km² dans le sud de l'Hérault, à 6,9 km d'Agde et 13,6 km de Béziers. Membre de la Communauté d'agglomération Hérault Méditerranée. Vignoble historique structuré autour de la cave coopérative « Le rosé de Bessan » créée en 1938. Patrimoine remarquable : église Saint-Pierre romane et gothique, plus vieille cloche de l'Hérault (fondue 1388), porte Saint-Pierre médiévale. Traditions camarguaises vivaces (danse de l'Âne, totem de la fête Saint-Laurent). Tissu local : TPE commerçants et artisans BTP, PME viticoles et agricoles, professions libérales, services. Axion-IA y déploie ses missions IA pour PME et TPE bessanaises et de l'agglo Agde-Pézenas.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bessan (34) et dans la Communauté d'agglomération Hérault Méditerranée. Nous intervenons partout en France, sur place ou à distance. Nous accompagnons en priorité les TPE locales (commerçants centre ancien, artisans BTP, professions libérales) puis les PME du tissu bessanais : viticulteurs adhérents de la cave « Le rosé de Bessan », domaines indépendants AOC Languedoc, exploitations agricoles, prestataires de services pour l'agglo Agde-Pézenas. Code custom, pas no-code.",
   directAnswerEn:
@@ -35,8 +35,8 @@ export const BESSAN_COPY: VilleCopy = {
       en: "Audit IA à Bessan : diagnostic priorisé TPE (commerçants centre ancien, artisans BTP, professions libérales) puis PME (viticulteurs cave coopérative ou domaines indépendants AOC, exploitations agricoles). Audit sur place {{price:audit-flash|flat}}, ROI chiffré, 4 h sur site ou visio.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Bessan : ateliers adaptés au format de votre TPE/PME — domaine viticole, cave coopérative, atelier artisan, commerce de centre ancien, cabinet libéral. Équipes formées et autonomes sur outils IA métier après une journée.",
-      en: "Interventions IA sur site à Bessan : ateliers adaptés au format de votre TPE/PME — domaine viticole, cave coopérative, atelier artisan, commerce de centre ancien, cabinet libéral. Équipes formées et autonomes sur outils IA métier après une journée.",
+      fr: "Interventions IA sur site à Bessan : ateliers adaptés au format de votre PME/TPE — domaine viticole, cave coopérative, atelier artisan, commerce de centre ancien, cabinet libéral. Équipes formées et autonomes sur outils IA métier après une journée.",
+      en: "Interventions IA sur site à Bessan : ateliers adaptés au format de votre PME/TPE — domaine viticole, cave coopérative, atelier artisan, commerce de centre ancien, cabinet libéral. Équipes formées et autonomes sur outils IA métier après une journée.",
     },
     implementation: {
       fr: "Implémentation IA à Bessan : code custom pour automatisation gestion vignoble (parcelles, traçabilité AOC), workflow cave coopérative, devis artisans BTP, chatbot client commerçants, classification documents administratifs. Pas no-code, propriété du code livré.",
@@ -58,7 +58,7 @@ export const BESSAN_COPY: VilleCopy = {
     },
     {
       q: "Quels délais d'intervention sur Bessan depuis votre première prise de contact ?",
-      a: "Audit sur place : créneau sous 5 à 10 jours ouvrés. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage sous 3-4 semaines, livraison selon périmètre.",
+      a: "Audit sur place : créneau sous 5 à 10 jours ouvrés. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage dans un délai précisé au devis, livraison selon périmètre.",
     },
     {
       q: "Travaillez-vous avec la cave coopérative « Le rosé de Bessan » ou les domaines AOC Languedoc ?",

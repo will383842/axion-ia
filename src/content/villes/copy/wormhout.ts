@@ -38,12 +38,12 @@ export const WORMHOUT_COPY: VilleCopy = {
       en: "Interventions IA sur site à Wormhout : formats adaptés aux exploitations agricoles, ateliers artisans, commerces et cabinets. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
     },
     implementation: {
-      fr: "Implémentation IA à Wormhout : prédiction rendements agricoles, automatisation gestion parcelles, agents IA prise de RDV artisans et commerces, classification documents. Adapté TPE/PME Flandre intérieure.",
-      en: "Implémentation IA à Wormhout : prédiction rendements agricoles, automatisation gestion parcelles, agents IA prise de RDV artisans et commerces, classification documents. Adapté TPE/PME Flandre intérieure.",
+      fr: "Implémentation IA à Wormhout : prédiction rendements agricoles, automatisation gestion parcelles, agents IA prise de RDV artisans et commerces, classification documents. Adapté PME/TPE Flandre intérieure.",
+      en: "Implémentation IA à Wormhout : prédiction rendements agricoles, automatisation gestion parcelles, agents IA prise de RDV artisans et commerces, classification documents. Adapté PME/TPE Flandre intérieure.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Wormhout : sessions dans vos locaux (exploitation, atelier, commerce) ou en visio. Dirigeants TPE/PME, agriculteurs, artisans et commerçants de Flandre intérieure.",
-      en: "Coaching 1-to-1 à Wormhout : sessions dans vos locaux (exploitation, atelier, commerce) ou en visio. Dirigeants TPE/PME, agriculteurs, artisans et commerçants de Flandre intérieure.",
+      fr: "Coaching 1-to-1 à Wormhout : sessions dans vos locaux (exploitation, atelier, commerce) ou en visio. Dirigeants PME/TPE, agriculteurs, artisans et commerçants de Flandre intérieure.",
+      en: "Coaching 1-to-1 à Wormhout : sessions dans vos locaux (exploitation, atelier, commerce) ou en visio. Dirigeants PME/TPE, agriculteurs, artisans et commerçants de Flandre intérieure.",
     },
   },
   faqGeolocalisee: [

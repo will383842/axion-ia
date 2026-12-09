@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const ALLAUCH_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Allauch, commune de 21 443 habitants située à 12 km de Marseille dans les Bouches-du-Rhône. Nous intervenons auprès des artisans, commerçants et petites industries de la zone d'activités de Fontvieille (agro-alimentaire, nougats, cafés, petite industrie de pointe) ainsi que des laboratoires pharmaceutiques type Laphal. Nos consultants se déplacent sur site pour auditer vos processus, automatiser vos tâches administratives et former vos équipes à l'IA opérationnelle.",
+    "Axion-IA accompagne les PME et TPE d'Allauch, commune de 21 443 habitants située à 12 km de Marseille dans les Bouches-du-Rhône. Nous intervenons auprès des artisans, commerçants et petites industries de la zone d'activités de Fontvieille (agro-alimentaire, nougats, cafés, petite industrie de pointe) ainsi que des laboratoires pharmaceutiques type Laphal. Nos consultants se déplacent sur site pour auditer vos processus, automatiser vos tâches administratives et former vos équipes à l'IA opérationnelle.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Allauch, commune de 21 443 habitants située à 12 km de Marseille dans les Bouches-du-Rhône. Nous intervenons auprès des artisans, commerçants et petites industries de la zone d'activités de Fontvieille (agro-alimentaire, nougats, cafés, petite industrie de pointe) ainsi que des laboratoires pharmaceutiques type Laphal. Nos consultants se déplacent sur site pour auditer vos processus, automatiser vos tâches administratives et former vos équipes à l'IA opérationnelle.",
+    "Axion-IA accompagne les PME et TPE d'Allauch, commune de 21 443 habitants située à 12 km de Marseille dans les Bouches-du-Rhône. Nous intervenons auprès des artisans, commerçants et petites industries de la zone d'activités de Fontvieille (agro-alimentaire, nougats, cafés, petite industrie de pointe) ainsi que des laboratoires pharmaceutiques type Laphal. Nos consultants se déplacent sur site pour auditer vos processus, automatiser vos tâches administratives et former vos équipes à l'IA opérationnelle.",
   directAnswerFr:
-    "À Allauch, Axion-IA intervient directement sur site pour les TPE et PME locales — artisans nougatiers, producteurs de chips, fromagers de chèvre, commerces des trois centres urbains et entreprises de la zone d'activités de Fontvieille (créée en 1981). Notre cabinet propose des audits IA dès {{price:audit-flash|flat}}, des interventions d'automatisation dès {{price:intervention-4h|flat}} et des formations dirigeants dès {{price:intervention-dirigeants|flat}}. Code source custom par défaut, conformité RGPD garantie. Nous couvrons également Aubagne, Plan-de-Cuques, Marseille, Mimet, Peypin, Roquevaire, Cadolive et Saint-Savournin.",
+    "À Allauch, Axion-IA intervient directement sur site pour les PME et TPE locales — artisans nougatiers, producteurs de chips, fromagers de chèvre, commerces des trois centres urbains et entreprises de la zone d'activités de Fontvieille (créée en 1981). Notre cabinet propose des audits IA dès {{price:audit-flash|flat}}, des interventions d'automatisation dès {{price:intervention-4h|flat}} et des formations dirigeants dès {{price:intervention-dirigeants|flat}}. Code source custom par défaut, conformité RGPD garantie. Nous couvrons également Aubagne, Plan-de-Cuques, Marseille, Mimet, Peypin, Roquevaire, Cadolive et Saint-Savournin.",
   directAnswerEn:
-    "À Allauch, Axion-IA intervient directement sur site pour les TPE et PME locales — artisans nougatiers, producteurs de chips, fromagers de chèvre, commerces des trois centres urbains et entreprises de la zone d'activités de Fontvieille (créée en 1981). Notre cabinet propose des audits IA dès {{price:audit-flash|flat}}, des interventions d'automatisation dès {{price:intervention-4h|flat}} et des formations dirigeants dès {{price:intervention-dirigeants|flat}}. Code source custom par défaut, conformité RGPD garantie. Nous couvrons également Aubagne, Plan-de-Cuques, Marseille, Mimet, Peypin, Roquevaire, Cadolive et Saint-Savournin.",
+    "À Allauch, Axion-IA intervient directement sur site pour les PME et TPE locales — artisans nougatiers, producteurs de chips, fromagers de chèvre, commerces des trois centres urbains et entreprises de la zone d'activités de Fontvieille (créée en 1981). Notre cabinet propose des audits IA dès {{price:audit-flash|flat}}, des interventions d'automatisation dès {{price:intervention-4h|flat}} et des formations dirigeants dès {{price:intervention-dirigeants|flat}}. Code source custom par défaut, conformité RGPD garantie. Nous couvrons également Aubagne, Plan-de-Cuques, Marseille, Mimet, Peypin, Roquevaire, Cadolive et Saint-Savournin.",
   seoHook: "commerce détail & restauration",
   ecosystemFr:
     "Le tissu économique d'Allauch s'appuie sur la zone d'activités de Fontvieille spécialisée en agro-alimentaire et petite industrie de pointe, le laboratoire pharmaceutique Laphal (plus de 130 emplois) ainsi que des entreprises complémentaires comme Irex et IPP Pharma. La commune compte environ 100 commerces répartis sur trois centres urbains, et un artisanat dynamique autour du nougat provençal, de La Chips d'Allauch (depuis 1976) et des fromages de chèvre. La majorité des actifs travaille sur l'agglomération Aix-Marseille.",
@@ -45,25 +45,25 @@ export const ALLAUCH_COPY: VilleCopy = {
       en: "Implémenter des solutions IA en code source à Allauch, adaptées aux PME pharma (Laphal, IPP Pharma) ou aux producteurs locaux — à partir de {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants d'Allauch — sessions personnalisées pour TPE/PME — à partir de {{price:intervention-dirigeants|flat}}.",
-      en: "Accompagner en un-à-un les dirigeants d'Allauch — sessions personnalisées pour TPE/PME — à partir de {{price:intervention-dirigeants|flat}}.",
+      fr: "Accompagner en un-à-un les dirigeants d'Allauch — sessions personnalisées pour PME/TPE — à partir de {{price:intervention-dirigeants|flat}}.",
+      en: "Accompagner en un-à-un les dirigeants d'Allauch — sessions personnalisées pour PME/TPE — à partir de {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Allauch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 21 443 habitants à 12 km de Marseille, où le tissu mêle artisans agro-alimentaires (nougat provençal, confiserie Moulin Bleu, La Chips d'Allauch depuis 1976, chèvrerie d'Allauch), une centaine de commerces répartis sur trois centres urbains et la trentaine d'entreprises du Parc d'Activités de Fontvieille (5 hectares, environ 300 emplois). Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Allauch, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Allauch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 21 443 habitants à 12 km de Marseille, où le tissu mêle artisans agro-alimentaires (nougat provençal, confiserie Moulin Bleu, La Chips d'Allauch depuis 1976, chèvrerie d'Allauch), une centaine de commerces répartis sur trois centres urbains et la trentaine d'entreprises du Parc d'Activités de Fontvieille (5 hectares, environ 300 emplois). Devis ferme selon la complexité, hébergement UE. Kick-off en présentiel à Allauch, itérations à distance.",
         whyHere: [
           "Artisanat agro-alimentaire à forte identité — nougat provençal, confiserie Moulin Bleu (dernier confiseur du village), La Chips d'Allauch depuis 1976, fromages de la chèvrerie d'Allauch : on construit des boutiques e-commerce sur mesure (WooCommerce, Shopify ou code dédié) pour vendre ces produits du terroir en ligne, avec fiches produits, traçabilité, gestion des stocks et expédition au-delà du marché local.",
           "Une centaine de commerces dispersés sur trois centres urbains (le village historique et ses ruelles, Logis-Neuf, Pas-de-Trets) et une fréquentation touristique tirée par l'esplanade des moulins à vent et Notre-Dame du Château : nos vitrines mobile-first et nos chatbots multilingues calibrés pour le commerce de détail et la restauration captent une clientèle qui cherche en ligne avant de monter au village.",
-          "Parc d'Activités de Fontvieille (créé en 1981, 5 hectares, une trentaine d'entreprises, environ 300 emplois) regroupant l'agro-alimentaire (Sofac, Sud Cafés, Nougats d'Allauch) et la petite industrie de pointe (Technico Flor, Fontarome, Profil Papeterie) : on greffe l'IA sur l'existant — widget, API, plugin — ou on bâtit un portail métier branché sur votre ERP, sans refonte coûteuse pour les TPE/PME du secteur.",
+          "Parc d'Activités de Fontvieille (créé en 1981, 5 hectares, une trentaine d'entreprises, environ 300 emplois) regroupant l'agro-alimentaire (Sofac, Sud Cafés, Nougats d'Allauch) et la petite industrie de pointe (Technico Flor, Fontarome, Profil Papeterie) : on greffe l'IA sur l'existant — widget, API, plugin — ou on bâtit un portail métier branché sur votre ERP, sans refonte coûteuse pour les PME/TPE du secteur.",
           "Présence de laboratoires pharmaceutiques et de spécialistes des arômes (type Laphal, IPP Pharma, Fontarome) traitant des données sensibles de qualité et de production : toute la chaîne IA — recherche sémantique documentaire, agents, automatisations — est hébergeable en UE et conforme RGPD/AI Act, vos données restent maîtrisées et auditables.",
         ],
         methodology: [
           {
             step: "Cadrage à Allauch",
             detail:
-              "Atelier sur site — au village, dans vos locaux du Parc d'Activités de Fontvieille ou dans un de vos points de vente du Logis-Neuf : objectifs, parcours utilisateurs, audit de la stack existante et des contenus. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — au village, dans vos locaux du Parc d'Activités de Fontvieille ou dans un de vos points de vente du Logis-Neuf : objectifs, parcours utilisateurs, audit de la stack existante et des contenus. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -83,7 +83,7 @@ export const ALLAUCH_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire de l'agglomération Aix-Marseille.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -123,7 +123,7 @@ export const ALLAUCH_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les entreprises du Parc d'Activités de Fontvieille ?",
-            a: "Oui. Le Parc de Fontvieille regroupe une trentaine d'entreprises et environ 300 emplois en agro-alimentaire (Sofac, Sud Cafés, Nougats d'Allauch) et petite industrie de pointe (Technico Flor, Fontarome, Profil Papeterie). Pour ces TPE/PME, on greffe l'IA sur l'existant — widget, API, plugin, portail métier — ou on développe une plateforme branchée sur votre ERP, sans imposer de refonte coûteuse ni de migration brutale.",
+            a: "Oui. Le Parc de Fontvieille regroupe une trentaine d'entreprises et environ 300 emplois en agro-alimentaire (Sofac, Sud Cafés, Nougats d'Allauch) et petite industrie de pointe (Technico Flor, Fontarome, Profil Papeterie). Pour ces PME/TPE, on greffe l'IA sur l'existant — widget, API, plugin, portail métier — ou on développe une plateforme branchée sur votre ERP, sans imposer de refonte coûteuse ni de migration brutale.",
           },
           {
             q: "Mes données sensibles restent-elles en Europe ?",
@@ -131,25 +131,25 @@ export const ALLAUCH_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Allauch — au village, à Fontvieille ou dans vos points de vente — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise à la livraison : vous savez exactement ce que vous payez et ce que vous recevez.",
+            a: "Oui. Après le cadrage sur site à Allauch — au village, à Fontvieille ou dans vos points de vente — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise à la livraison : vous savez exactement ce que vous payez et ce que vous recevez.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée ni de surprise à la livraison. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique. Web Vitals et accessibilité contrôlés et documentés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. L'ensemble est transférable à tout prestataire de l'agglomération Aix-Marseille ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée ni de surprise à la livraison. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique. Web Vitals et accessibilité contrôlés et documentés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Allauch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 21 443 habitants à 12 km de Marseille, où le tissu mêle artisans agro-alimentaires (nougat provençal, confiserie Moulin Bleu, La Chips d'Allauch depuis 1976, chèvrerie d'Allauch), une centaine de commerces répartis sur trois centres urbains et la trentaine d'entreprises du Parc d'Activités de Fontvieille (5 hectares, environ 300 emplois). Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Allauch, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Allauch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 21 443 habitants à 12 km de Marseille, où le tissu mêle artisans agro-alimentaires (nougat provençal, confiserie Moulin Bleu, La Chips d'Allauch depuis 1976, chèvrerie d'Allauch), une centaine de commerces répartis sur trois centres urbains et la trentaine d'entreprises du Parc d'Activités de Fontvieille (5 hectares, environ 300 emplois). Devis ferme selon la complexité, hébergement UE. Kick-off en présentiel à Allauch, itérations à distance.",
         whyHere: [
           "Artisanat agro-alimentaire à forte identité — nougat provençal, confiserie Moulin Bleu (dernier confiseur du village), La Chips d'Allauch depuis 1976, fromages de la chèvrerie d'Allauch : on construit des boutiques e-commerce sur mesure (WooCommerce, Shopify ou code dédié) pour vendre ces produits du terroir en ligne, avec fiches produits, traçabilité, gestion des stocks et expédition au-delà du marché local.",
           "Une centaine de commerces dispersés sur trois centres urbains (le village historique et ses ruelles, Logis-Neuf, Pas-de-Trets) et une fréquentation touristique tirée par l'esplanade des moulins à vent et Notre-Dame du Château : nos vitrines mobile-first et nos chatbots multilingues calibrés pour le commerce de détail et la restauration captent une clientèle qui cherche en ligne avant de monter au village.",
-          "Parc d'Activités de Fontvieille (créé en 1981, 5 hectares, une trentaine d'entreprises, environ 300 emplois) regroupant l'agro-alimentaire (Sofac, Sud Cafés, Nougats d'Allauch) et la petite industrie de pointe (Technico Flor, Fontarome, Profil Papeterie) : on greffe l'IA sur l'existant — widget, API, plugin — ou on bâtit un portail métier branché sur votre ERP, sans refonte coûteuse pour les TPE/PME du secteur.",
+          "Parc d'Activités de Fontvieille (créé en 1981, 5 hectares, une trentaine d'entreprises, environ 300 emplois) regroupant l'agro-alimentaire (Sofac, Sud Cafés, Nougats d'Allauch) et la petite industrie de pointe (Technico Flor, Fontarome, Profil Papeterie) : on greffe l'IA sur l'existant — widget, API, plugin — ou on bâtit un portail métier branché sur votre ERP, sans refonte coûteuse pour les PME/TPE du secteur.",
           "Présence de laboratoires pharmaceutiques et de spécialistes des arômes (type Laphal, IPP Pharma, Fontarome) traitant des données sensibles de qualité et de production : toute la chaîne IA — recherche sémantique documentaire, agents, automatisations — est hébergeable en UE et conforme RGPD/AI Act, vos données restent maîtrisées et auditables.",
         ],
         methodology: [
           {
             step: "Cadrage à Allauch",
             detail:
-              "Atelier sur site — au village, dans vos locaux du Parc d'Activités de Fontvieille ou dans un de vos points de vente du Logis-Neuf : objectifs, parcours utilisateurs, audit de la stack existante et des contenus. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — au village, dans vos locaux du Parc d'Activités de Fontvieille ou dans un de vos points de vente du Logis-Neuf : objectifs, parcours utilisateurs, audit de la stack existante et des contenus. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -169,7 +169,7 @@ export const ALLAUCH_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire de l'agglomération Aix-Marseille.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -209,7 +209,7 @@ export const ALLAUCH_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les entreprises du Parc d'Activités de Fontvieille ?",
-            a: "Oui. Le Parc de Fontvieille regroupe une trentaine d'entreprises et environ 300 emplois en agro-alimentaire (Sofac, Sud Cafés, Nougats d'Allauch) et petite industrie de pointe (Technico Flor, Fontarome, Profil Papeterie). Pour ces TPE/PME, on greffe l'IA sur l'existant — widget, API, plugin, portail métier — ou on développe une plateforme branchée sur votre ERP, sans imposer de refonte coûteuse ni de migration brutale.",
+            a: "Oui. Le Parc de Fontvieille regroupe une trentaine d'entreprises et environ 300 emplois en agro-alimentaire (Sofac, Sud Cafés, Nougats d'Allauch) et petite industrie de pointe (Technico Flor, Fontarome, Profil Papeterie). Pour ces PME/TPE, on greffe l'IA sur l'existant — widget, API, plugin, portail métier — ou on développe une plateforme branchée sur votre ERP, sans imposer de refonte coûteuse ni de migration brutale.",
           },
           {
             q: "Mes données sensibles restent-elles en Europe ?",
@@ -217,11 +217,11 @@ export const ALLAUCH_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Allauch — au village, à Fontvieille ou dans vos points de vente — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise à la livraison : vous savez exactement ce que vous payez et ce que vous recevez.",
+            a: "Oui. Après le cadrage sur site à Allauch — au village, à Fontvieille ou dans vos points de vente — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise à la livraison : vous savez exactement ce que vous payez et ce que vous recevez.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée ni de surprise à la livraison. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique. Web Vitals et accessibilité contrôlés et documentés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. L'ensemble est transférable à tout prestataire de l'agglomération Aix-Marseille ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée ni de surprise à la livraison. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique. Web Vitals et accessibilité contrôlés et documentés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const ALLAUCH_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA intervient-il à Allauch ?",
-      a: "Nous nous déplaçons sur site à Allauch sous 5 jours ouvrés après la prise de contact.",
+      a: "Nous nous déplaçons sur site à Allauch dans un délai précisé au devis après la prise de contact.",
     },
     {
       q: "Axion-IA couvre-t-il les communes voisines d'Allauch ?",

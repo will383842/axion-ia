@@ -65,7 +65,7 @@ export const GUERANDE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Guérande ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Guérande. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Guérande. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

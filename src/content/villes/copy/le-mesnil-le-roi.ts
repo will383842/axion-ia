@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_MESNIL_LE_ROI_COPY: VilleCopy = {
   pitchFr:
-    "Le Mesnil-le-Roi (78), commune résidentielle de prestige en bord de Seine, face à Maisons-Laffitte, dans le nord-est des Yvelines. Tissu de TPE et PME de conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services haut de gamme. Axion-IA y intervient pour tous types d'activités de la boucle de Seine.",
+    "Le Mesnil-le-Roi (78), commune résidentielle de prestige en bord de Seine, face à Maisons-Laffitte, dans le nord-est des Yvelines. Tissu de PME et TPE de conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services haut de gamme. Axion-IA y intervient pour tous types d'activités de la boucle de Seine.",
   pitchEn:
-    "Le Mesnil-le-Roi (78), commune résidentielle de prestige en bord de Seine, face à Maisons-Laffitte, dans le nord-est des Yvelines. Tissu de TPE et PME de conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services haut de gamme. Axion-IA y intervient pour tous types d'activités de la boucle de Seine.",
+    "Le Mesnil-le-Roi (78), commune résidentielle de prestige en bord de Seine, face à Maisons-Laffitte, dans le nord-est des Yvelines. Tissu de PME et TPE de conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services haut de gamme. Axion-IA y intervient pour tous types d'activités de la boucle de Seine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-le-Roi (78). Nous accompagnons TPE et PME : cabinets conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services de cette commune résidentielle de prestige en bord de Seine. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-le-Roi (78). Nous accompagnons PME et TPE : cabinets conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services de cette commune résidentielle de prestige en bord de Seine. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-le-Roi (78). Nous accompagnons TPE et PME : cabinets conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services de cette commune résidentielle de prestige en bord de Seine. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-le-Roi (78). Nous accompagnons PME et TPE : cabinets conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services de cette commune résidentielle de prestige en bord de Seine. Audit sur place sur mesure.",
   seoHook: "conseil coaching & professions libérales",
   ecosystemFr:
     "Le Mesnil-le-Roi est une commune résidentielle de prestige en bord de Seine, face à Maisons-Laffitte, dans le nord-est des Yvelines. Village au cadre verdoyant et à l'habitat pavillonnaire recherché. Tissu économique : professions libérales, TPE conseil et coaching, commerces de village, prestataires immobiliers et services haut de gamme. Communes voisines : Maisons-Laffitte, Sartrouville, Le Pecq, Saint-Germain-en-Laye, Carrières-sur-Seine.",
@@ -38,8 +38,8 @@ export const LE_MESNIL_LE_ROI_COPY: VilleCopy = {
       en: "Interventions IA sur site au Mesnil-le-Roi : formats adaptés au cabinet, au bureau ou en visio. Vos équipes repartent autonomes sur les outils IA configurés pour leur métier.",
     },
     implementation: {
-      fr: "Implémentation IA au Mesnil-le-Roi : automatisation gestion clients, agents conversationnels, CRM augmenté, outils de prospection. Solutions sur mesure pour TPE et PME de la boucle de Seine.",
-      en: "Implémentation IA au Mesnil-le-Roi : automatisation gestion clients, agents conversationnels, CRM augmenté, outils de prospection. Solutions sur mesure pour TPE et PME de la boucle de Seine.",
+      fr: "Implémentation IA au Mesnil-le-Roi : automatisation gestion clients, agents conversationnels, CRM augmenté, outils de prospection. Solutions sur mesure pour PME et TPE de la boucle de Seine.",
+      en: "Implémentation IA au Mesnil-le-Roi : automatisation gestion clients, agents conversationnels, CRM augmenté, outils de prospection. Solutions sur mesure pour PME et TPE de la boucle de Seine.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 au Mesnil-le-Roi : sessions dans vos locaux ou en visio. Dirigeants TPE, consultants indépendants, professions libérales et gérants PME de la boucle de Seine.",

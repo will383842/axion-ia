@@ -31,12 +31,12 @@ export const TALENCE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Talence : diagnostic pour TPE services, professions libérales, cabinets et PME du premier anneau bordelais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
-      en: "Audit IA à Talence : diagnostic pour TPE services, professions libérales, cabinets et PME du premier anneau bordelais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
+      fr: "Audit IA à Talence : diagnostic pour TPE services, professions libérales, cabinets et PME du premier anneau bordelais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré dans un délai précisé au devis.",
+      en: "Audit IA à Talence : diagnostic pour TPE services, professions libérales, cabinets et PME du premier anneau bordelais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré dans un délai précisé au devis.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Talence : ateliers TPE/PME locales (cabinets libéraux, services aux entreprises, artisans). Formation équipes sur cas métier concrets, vos équipes repartent autonomes.",
-      en: "Interventions IA sur site à Talence : ateliers TPE/PME locales (cabinets libéraux, services aux entreprises, artisans). Formation équipes sur cas métier concrets, vos équipes repartent autonomes.",
+      fr: "Interventions IA sur site à Talence : ateliers PME/TPE locales (cabinets libéraux, services aux entreprises, artisans). Formation équipes sur cas métier concrets, vos équipes repartent autonomes.",
+      en: "Interventions IA sur site à Talence : ateliers PME/TPE locales (cabinets libéraux, services aux entreprises, artisans). Formation équipes sur cas métier concrets, vos équipes repartent autonomes.",
     },
     implementation: {
       fr: "Implémentation IA à Talence : code custom pour automatisation prise de RDV cabinets, classification dossiers, chatbot client, agents IA métier services aux entreprises.",
@@ -133,7 +133,7 @@ export const TALENCE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom et plateforme entièrement reprenables : vous récupérez le code source, les modèles et les accès, sans verrou éditeur ni dépendance contractuelle — repris en interne ou par tout intégrateur de la French Tech Bordeaux. Hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée dès la conception, DPA fourni. Web Vitals optimisés (performance mobile, accessibilité). Devis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature.",
+          "Code custom et plateforme entièrement reprenables : vous récupérez le code source, les modèles et les accès, sans verrou éditeur ni dépendance contractuelle. Hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée dès la conception, DPA fourni. Web Vitals optimisés (performance mobile, accessibilité). Devis selon la complexité, périmètre et livrables définis avant signature.",
       },
       en: {
         hero: "Axion-IA designs websites and AI-augmented SaaS platforms in Talence (33), the southern inner ring of Bordeaux and a major scientific campus of Nouvelle-Aquitaine. We work with research spin-offs from the Haut-Carré domain, start-ups supported by the Talence Pépinière incubator and TISD, the laboratories of the Peixotto campus (LaBRI, IMS, ISM) and the healthcare professionals of the Médoquine district. AI-native platforms — RAG chatbots, semantic search, conversational agents —, showcase sites and multi-CMS e-commerce stores, all in custom code, hosted in the European Union and GDPR-compliant.",
@@ -219,7 +219,7 @@ export const TALENCE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Fully resumable custom code and platform: you get the source code, the models and the access, with no vendor lock-in or contractual dependency — taken over in-house or by any French Tech Bordeaux integrator. European Union hosting by default, GDPR and AI Act compliance built in from design, DPA provided. Optimised Web Vitals (mobile performance, accessibility). Quote from 24 to 48 hours depending on complexity, scope and deliverables defined before signature.",
+          "Fully resumable custom code and platform: you get the source code, the models and the access, with no vendor lock-in or contractual dependency — taken over in-house or by any French Tech Bordeaux integrator. European Union hosting by default, GDPR and AI Act compliance built in from design, DPA provided. Optimised Web Vitals (mobile performance, accessibility). Quote based on complexity, scope and deliverables defined before signature.",
       },
     },
   },
@@ -227,11 +227,11 @@ export const TALENCE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour une intervention IA à Talence ?",
-      a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site, livré sous 5 jours ouvrés), interventions sur site à partir de {{price:intervention-4h|flat}} la demi-journée, coaching 1-to-1 dirigeant à partir de {{price:intervention-dirigeants|flat}}. Tarifs publics consultables.",
+      a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site, livré dans un délai précisé au devis), interventions sur site à partir de {{price:intervention-4h|flat}} la demi-journée, coaching 1-to-1 dirigeant à partir de {{price:intervention-dirigeants|flat}}. Tarifs publics consultables.",
     },
     {
       q: "Axion-IA intervient-il à Talence ?",
-      a: "Oui. Nous intervenons partout en France, sur place ou à distance. Délai d'intervention sous 5 jours ouvrés.",
+      a: "Oui. Nous intervenons partout en France, sur place ou à distance. Délai d'intervention dans un délai précisé au devis.",
     },
     {
       q: "Quelles communes proches couvrez-vous autour de Talence ?",

@@ -61,7 +61,7 @@ export const VIRY_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous des formations IA pour les TPE du Grand Genève ?",
-      a: "Oui, nos interventions IA sur site à Viry sont adaptées aux TPE et PME du Grand Genève français. Formats demi-journée ou journée complète, vos équipes repartent autonomes sur les outils IA configurés pour leur métier.",
+      a: "Oui, nos interventions IA sur site à Viry sont adaptées aux PME et TPE du Grand Genève français. Formats demi-journée ou journée complète, vos équipes repartent autonomes sur les outils IA configurés pour leur métier.",
     },
     {
       q: "Comment se déroule un coaching individuel à Viry ?",

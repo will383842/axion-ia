@@ -42,8 +42,8 @@ export const LODEVE_COPY: VilleCopy = {
       en: "Implémentation IA à Lodève : automatisation accueil services publics, chatbot touristique Larzac/Salagou multilingue, classification dossiers, optimisation commerces centre-ville.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lodève : sessions sur site ou en visio pour commerçants, artisans, professions libérales et gérants TPE/PME du Lodévois-Larzac.",
-      en: "Coaching 1-to-1 à Lodève : sessions sur site ou en visio pour commerçants, artisans, professions libérales et gérants TPE/PME du Lodévois-Larzac.",
+      fr: "Coaching 1-to-1 à Lodève : sessions sur site ou en visio pour commerçants, artisans, professions libérales et gérants PME/TPE du Lodévois-Larzac.",
+      en: "Coaching 1-to-1 à Lodève : sessions sur site ou en visio pour commerçants, artisans, professions libérales et gérants PME/TPE du Lodévois-Larzac.",
     },
   },
   faqGeolocalisee: [

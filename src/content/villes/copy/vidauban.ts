@@ -38,12 +38,12 @@ export const VIDAUBAN_COPY: VilleCopy = {
       en: "Interventions IA sur site à Vidauban : formats adaptés aux domaines viticoles, PME agroalimentaires, artisans et commerces. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
     },
     implementation: {
-      fr: "Implémentation IA à Vidauban : traçabilité viticole Côtes de Provence, gestion vendanges grands crus, optimisation cave, automatisation devis artisans, œnotourisme et relation client B2B export. Adapté TPE/PME centre-Var.",
-      en: "Implémentation IA à Vidauban : traçabilité viticole Côtes de Provence, gestion vendanges grands crus, optimisation cave, automatisation devis artisans, œnotourisme et relation client B2B export. Adapté TPE/PME centre-Var.",
+      fr: "Implémentation IA à Vidauban : traçabilité viticole Côtes de Provence, gestion vendanges grands crus, optimisation cave, automatisation devis artisans, œnotourisme et relation client B2B export. Adapté PME/TPE centre-Var.",
+      en: "Implémentation IA à Vidauban : traçabilité viticole Côtes de Provence, gestion vendanges grands crus, optimisation cave, automatisation devis artisans, œnotourisme et relation client B2B export. Adapté PME/TPE centre-Var.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vidauban : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture, agroalimentaire, artisanat et commerce centre-Var.",
-      en: "Coaching 1-to-1 à Vidauban : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture, agroalimentaire, artisanat et commerce centre-Var.",
+      fr: "Coaching 1-to-1 à Vidauban : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture, agroalimentaire, artisanat et commerce centre-Var.",
+      en: "Coaching 1-to-1 à Vidauban : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture, agroalimentaire, artisanat et commerce centre-Var.",
     },
   },
   faqGeolocalisee: [

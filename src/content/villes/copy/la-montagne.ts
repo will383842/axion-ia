@@ -42,8 +42,8 @@ export const LA_MONTAGNE_COPY: VilleCopy = {
       en: "Implémentation IA à La Montagne : agents conversationnels B2B, automatisation secrétariat, gestion RDV professions libérales, extraction données commerciales. Sud-ouest Nantes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Montagne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME du sud-ouest nantais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à La Montagne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME du sud-ouest nantais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à La Montagne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE du sud-ouest nantais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à La Montagne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE du sud-ouest nantais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const LA_MONTAGNE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à La Montagne  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du sud-ouest nantais.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE du sud-ouest nantais.",
     },
     {
       q: "Comment se déroule une mission à La Montagne ?",

@@ -42,8 +42,8 @@ export const VAIRES_SUR_MARNE_COPY: VilleCopy = {
       en: "Implémentation IA à Vaires-sur-Marne : gestion réservations et flux visiteurs base nautique, automatisation processus PME services, agents conversationnels clients, classification documents. Adapté sport-loisirs et tertiaire.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vaires-sur-Marne : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, gérants structures sport-loisirs, professions libérales, entrepreneurs des bords de Marne.",
-      en: "Coaching 1-to-1 à Vaires-sur-Marne : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, gérants structures sport-loisirs, professions libérales, entrepreneurs des bords de Marne.",
+      fr: "Coaching 1-to-1 à Vaires-sur-Marne : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, gérants structures sport-loisirs, professions libérales, entrepreneurs des bords de Marne.",
+      en: "Coaching 1-to-1 à Vaires-sur-Marne : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, gérants structures sport-loisirs, professions libérales, entrepreneurs des bords de Marne.",
     },
   },
   faqGeolocalisee: [

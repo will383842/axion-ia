@@ -42,8 +42,8 @@ export const CAZOULS_LES_BEZIERS_COPY: VilleCopy = {
       en: "Implémentation IA à Cazouls-lès-Béziers : classification parcellaire, prédiction rendements, automatisation traçabilité cave, chatbot œnotourisme multilingue. Adapté viticulture + négoce + tourisme.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Cazouls-lès-Béziers : sessions dans votre domaine viticole, cave, commerce ou en visio. Viticulteurs, dirigeants PME négoce, artisans, gérants TPE/PME biterrois.",
-      en: "Coaching 1-to-1 à Cazouls-lès-Béziers : sessions dans votre domaine viticole, cave, commerce ou en visio. Viticulteurs, dirigeants PME négoce, artisans, gérants TPE/PME biterrois.",
+      fr: "Coaching 1-to-1 à Cazouls-lès-Béziers : sessions dans votre domaine viticole, cave, commerce ou en visio. Viticulteurs, dirigeants PME négoce, artisans, gérants PME/TPE biterrois.",
+      en: "Coaching 1-to-1 à Cazouls-lès-Béziers : sessions dans votre domaine viticole, cave, commerce ou en visio. Viticulteurs, dirigeants PME négoce, artisans, gérants PME/TPE biterrois.",
     },
   },
   faqGeolocalisee: [

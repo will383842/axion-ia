@@ -38,8 +38,8 @@ export const NEGREPELISSE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Nègrepelisse : formats adaptés aux PME agroalimentaires, artisans, exploitations viticoles et cabinets libéraux. Vos équipes repartent autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Nègrepelisse : traçabilité récoltes, gestion qualité agroalimentaire, CRM clients artisans, automatisation facturation et agents conversationnels pour les TPE/PME quercinoises.",
-      en: "Implémentation IA à Nègrepelisse : traçabilité récoltes, gestion qualité agroalimentaire, CRM clients artisans, automatisation facturation et agents conversationnels pour les TPE/PME quercinoises.",
+      fr: "Implémentation IA à Nègrepelisse : traçabilité récoltes, gestion qualité agroalimentaire, CRM clients artisans, automatisation facturation et agents conversationnels pour les PME/TPE quercinoises.",
+      en: "Implémentation IA à Nègrepelisse : traçabilité récoltes, gestion qualité agroalimentaire, CRM clients artisans, automatisation facturation et agents conversationnels pour les PME/TPE quercinoises.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Nègrepelisse : sessions dans vos locaux ou en visio. Dirigeants TPE artisans, gérants PME agroalimentaires et viticulteurs du bassin de l'Aveyron.",
@@ -65,7 +65,7 @@ export const NEGREPELISSE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Nègrepelisse ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Nègrepelisse. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Nègrepelisse. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

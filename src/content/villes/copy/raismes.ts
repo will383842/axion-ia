@@ -34,8 +34,8 @@ export const RAISMES_COPY: VilleCopy = {
       en: "Audit IA à Raismes : diagnostic adapté aux TPE artisans, PME industrielles et logistiques, commerçants et professions libérales du Valenciennois et parc Scarpe-Escaut. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Raismes : formations adaptées TPE/PME industrielles et logistiques, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
-      en: "Interventions IA sur site à Raismes : formations adaptées TPE/PME industrielles et logistiques, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      fr: "Interventions IA sur site à Raismes : formations adaptées PME/TPE industrielles et logistiques, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      en: "Interventions IA sur site à Raismes : formations adaptées PME/TPE industrielles et logistiques, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
     },
     implementation: {
       fr: "Implémentation IA à Raismes : automatisation devis artisans BTP, maintenance prédictive industrie métallurgie, optimisation flux logistiques A23, agents conversationnels écotourisme, planning PME Valenciennois.",
@@ -53,7 +53,7 @@ export const RAISMES_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Raismes  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Raismes souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE de Raismes souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les PME industrielles à Raismes ?",

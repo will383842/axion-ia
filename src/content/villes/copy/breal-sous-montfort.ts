@@ -42,8 +42,8 @@ export const BREAL_SOUS_MONTFORT_COPY: VilleCopy = {
       en: "Implémentation IA à Bréal-sous-Montfort : automatisation devis artisans BTP, agents conversationnels client, gestion planning professions libérales, CRM augmenté, optimisation relation client PME tertiaire.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bréal-sous-Montfort : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans BTP, professions libérales et indépendants du secteur Montfort-Bréal souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Bréal-sous-Montfort : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans BTP, professions libérales et indépendants du secteur Montfort-Bréal souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Bréal-sous-Montfort : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans BTP, professions libérales et indépendants du secteur Montfort-Bréal souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Bréal-sous-Montfort : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans BTP, professions libérales et indépendants du secteur Montfort-Bréal souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const BREAL_SOUS_MONTFORT_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Bréal-sous-Montfort  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du secteur Montfort-Bréal, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, transparents.",
+      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE du secteur Montfort-Bréal, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, transparents.",
     },
     {
       q: "Travaillez-vous avec les PME de services de l'ouest Rennes ?",

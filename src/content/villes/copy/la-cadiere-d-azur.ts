@@ -14,9 +14,9 @@ export const LA_CADIERE_D_AZUR_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Cadière-d'Azur (83). Nous accompagnons TPE viticulteurs AOC Bandol, oléiculteurs, restaurateurs, hôteliers, artisans et PME du tourisme premium et des services du sud-Var. Audit sur place sur mesure.",
   seoHook: "viticulture bandol & oléiculture agriculture",
   ecosystemFr:
-    "La Cadière-d'Azur est un village perché provençal du sud-Var, au cœur de l'AOC Bandol (l'une des plus prestigieuses AOC viticoles de Provence). Domaines viticoles renommés, oléiculture, hôtellerie haut de gamme, restauration gastronomique, œnotourisme. Tissu de TPE/PME viticulture, tourisme premium et artisanat d'art du sud-Var.",
+    "La Cadière-d'Azur est un village perché provençal du sud-Var, au cœur de l'AOC Bandol (l'une des plus prestigieuses AOC viticoles de Provence). Domaines viticoles renommés, oléiculture, hôtellerie haut de gamme, restauration gastronomique, œnotourisme. Tissu de PME/TPE viticulture, tourisme premium et artisanat d'art du sud-Var.",
   ecosystemEn:
-    "La Cadière-d'Azur est un village perché provençal du sud-Var, au cœur de l'AOC Bandol (l'une des plus prestigieuses AOC viticoles de Provence). Domaines viticoles renommés, oléiculture, hôtellerie haut de gamme, restauration gastronomique, œnotourisme. Tissu de TPE/PME viticulture, tourisme premium et artisanat d'art du sud-Var.",
+    "La Cadière-d'Azur est un village perché provençal du sud-Var, au cœur de l'AOC Bandol (l'une des plus prestigieuses AOC viticoles de Provence). Domaines viticoles renommés, oléiculture, hôtellerie haut de gamme, restauration gastronomique, œnotourisme. Tissu de PME/TPE viticulture, tourisme premium et artisanat d'art du sud-Var.",
   distancesFr:
     "Bandol à 10 min par D66. Le Castellet à 5 min. Toulon à 35 min par A50. La Ciotat à 20 min. Marseille à 50 min par A50. Gare TGV Toulon à 35 min. Aéroport Toulon-Hyères à 40 min. Aéroport Marseille-Provence à 50 min.",
   distancesEn:
@@ -42,8 +42,8 @@ export const LA_CADIERE_D_AZUR_COPY: VilleCopy = {
       en: "Implémentation IA à La Cadière-d'Azur : gestion parcellaire viticole AOC Bandol, traçabilité vendanges, marketing IA vente directe haut de gamme, agents conversationnels œnotourisme multilingues, yield management hôtelier. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Cadière-d'Azur : sessions pour vignerons AOC Bandol, oléiculteurs, hôteliers et dirigeants TPE/PME du sud-Var souhaitant maîtriser l'IA pour leur activité premium.",
-      en: "Coaching 1-to-1 à La Cadière-d'Azur : sessions pour vignerons AOC Bandol, oléiculteurs, hôteliers et dirigeants TPE/PME du sud-Var souhaitant maîtriser l'IA pour leur activité premium.",
+      fr: "Coaching 1-to-1 à La Cadière-d'Azur : sessions pour vignerons AOC Bandol, oléiculteurs, hôteliers et dirigeants PME/TPE du sud-Var souhaitant maîtriser l'IA pour leur activité premium.",
+      en: "Coaching 1-to-1 à La Cadière-d'Azur : sessions pour vignerons AOC Bandol, oléiculteurs, hôteliers et dirigeants PME/TPE du sud-Var souhaitant maîtriser l'IA pour leur activité premium.",
     },
   },
   faqGeolocalisee: [

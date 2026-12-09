@@ -9,9 +9,9 @@ export const ANDRESY_COPY: VilleCopy = {
   pitchEn:
     "Andrésy (78), commune des Yvelines à la confluence de la Seine et de l'Oise, à 20 km de Paris, allie patrimoine fluvial et vie économique locale dynamique. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, activités nautiques et tourisme fluvial. Axion-IA y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Andrésy (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME services confluence Seine-Oise, professions libérales, restaurateurs, prestataires nautiques et tourisme fluvial. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Andrésy (78). Nous accompagnons PME et TPE : commerçants et artisans du centre-bourg, PME services confluence Seine-Oise, professions libérales, restaurateurs, prestataires nautiques et tourisme fluvial. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Andrésy (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME services confluence Seine-Oise, professions libérales, restaurateurs, prestataires nautiques et tourisme fluvial. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Andrésy (78). Nous accompagnons PME et TPE : commerçants et artisans du centre-bourg, PME services confluence Seine-Oise, professions libérales, restaurateurs, prestataires nautiques et tourisme fluvial. Audit sur place sur mesure.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Andrésy est une commune des Yvelines située à la confluence de la Seine et de l'Oise, à 20 km de Paris, appréciée pour son cadre fluvial et sa proximité avec Conflans-Sainte-Honorine et Maurecourt. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, activités nautiques.",
@@ -42,8 +42,8 @@ export const ANDRESY_COPY: VilleCopy = {
       en: "Implémentation IA à Andrésy : CRM augmenté commerçants, automatisation back-office PME, gestion cabinet, outils réservation restauration, plateformes booking nautique IA.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Andrésy : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants TPE/PME andrésiens, professions libérales, prestataires tourisme fluvial.",
-      en: "Coaching 1-to-1 à Andrésy : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants TPE/PME andrésiens, professions libérales, prestataires tourisme fluvial.",
+      fr: "Coaching 1-to-1 à Andrésy : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants PME/TPE andrésiens, professions libérales, prestataires tourisme fluvial.",
+      en: "Coaching 1-to-1 à Andrésy : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants PME/TPE andrésiens, professions libérales, prestataires tourisme fluvial.",
     },
   },
   faqGeolocalisee: [

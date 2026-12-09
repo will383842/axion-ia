@@ -30,8 +30,8 @@ export const SAVIGNY_SUR_ORGE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Savigny-sur-Orge : diagnostic pour TPE et PME de proximité de la vallée de l'Orge. On repère les tâches répétitives — devis, rendez-vous, relances, saisie — automatisables sans recruter.",
-      en: "Audit IA à Savigny-sur-Orge : diagnostic pour TPE et PME de proximité de la vallée de l'Orge. On repère les tâches répétitives — devis, rendez-vous, relances, saisie — automatisables sans recruter.",
+      fr: "Audit IA à Savigny-sur-Orge : diagnostic pour PME et TPE de proximité de la vallée de l'Orge. On repère les tâches répétitives — devis, rendez-vous, relances, saisie — automatisables sans recruter.",
+      en: "Audit IA à Savigny-sur-Orge : diagnostic pour PME et TPE de proximité de la vallée de l'Orge. On repère les tâches répétitives — devis, rendez-vous, relances, saisie — automatisables sans recruter.",
     },
     interventions: {
       fr: "Interventions IA sur site à Savigny-sur-Orge : ateliers pour artisans, commerces et professions libérales. Vos équipes deviennent autonomes sur des outils IA configurés pour leur métier.",
@@ -42,8 +42,8 @@ export const SAVIGNY_SUR_ORGE_COPY: VilleCopy = {
       en: "Implémentation IA à Savigny-sur-Orge : automatisation des devis, de la prise de rendez-vous, des relances et du classement documentaire pour TPE et petites PME de services.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Savigny-sur-Orge : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME de la vallée de l'Orge souhaitant intégrer l'IA à leur rythme.",
-      en: "Accompagnement un-à-un à Savigny-sur-Orge : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME de la vallée de l'Orge souhaitant intégrer l'IA à leur rythme.",
+      fr: "Accompagnement un-à-un à Savigny-sur-Orge : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE de la vallée de l'Orge souhaitant intégrer l'IA à leur rythme.",
+      en: "Accompagnement un-à-un à Savigny-sur-Orge : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE de la vallée de l'Orge souhaitant intégrer l'IA à leur rythme.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Savigny-sur-Orge : vitrine ou plateforme dotée d'IA pour artisans, commerces et cabinets — devis en ligne, prise de rendez-vous automatisée, réponses clients instantanées.",
@@ -53,7 +53,7 @@ export const SAVIGNY_SUR_ORGE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Savigny-sur-Orge (91, ~37 973 habitants, 4e commune de l'Essonne) concentre son activité économique entre la Z.A.C. Les Gâtines route de Morangis — près de 190 entreprises de commerce, de services et de petite industrie, dont LPCR Groupe (réseau de crèches People&Baby), FISA France et SRAMAG — le pôle tertiaire de l'avenue du Garigliano (conseil et logiciels informatiques) et les commerces de proximité du centre-ville autour de la gare RER C. Axion-IA conçoit pour ces TPE et PME savigniennes des sites web et plateformes SaaS augmentés par l'IA — vitrines, e-commerce multi-CMS, prise de rendez-vous, devis en ligne, agents conversationnels — avec UX/UI mobile-first, hébergement Union européenne conforme RGPD et zéro verrou éditeur.",
+        hero: "Savigny-sur-Orge (91, ~37 973 habitants, 4e commune de l'Essonne) concentre son activité économique entre la Z.A.C. Les Gâtines route de Morangis — près de 190 entreprises de commerce, de services et de petite industrie, dont LPCR Groupe (réseau de crèches People&Baby), FISA France et SRAMAG — le pôle tertiaire de l'avenue du Garigliano (conseil et logiciels informatiques) et les commerces de proximité du centre-ville autour de la gare RER C. Axion-IA conçoit pour ces PME et TPE savigniennes des sites web et plateformes SaaS augmentés par l'IA — vitrines, e-commerce multi-CMS, prise de rendez-vous, devis en ligne, agents conversationnels — avec UX/UI mobile-first, hébergement Union européenne conforme RGPD et zéro verrou éditeur.",
         whyHere: [
           "Le centre-ville de Savigny et la ZAC « Cœur de Ville – Gare » portée par l'EPT Grand-Orly Seine Bièvre repositionnent les commerces de proximité autour de la gare RER C : pour ces commerçants et artisans, nous construisons des vitrines et boutiques e-commerce mobile-first (click-and-collect, réservation, paiement) reliées à la fréquentation locale.",
           "Les ~190 entreprises de la Z.A.C. Les Gâtines (route de Morangis) — services aux entreprises, distribution, petite industrie comme FISA France ou SRAMAG — ont besoin de portails clients, de configurateurs de devis et de catalogues B2B : nous développons des plateformes web sur mesure connectées à leurs ERP et CRM existants.",
@@ -84,7 +84,7 @@ export const SAVIGNY_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Mise en ligne et autonomie",
             detail:
-              "Mise en production, formation de votre équipe à l'administration du site et des agents IA, documentation remise. Vous gardez la main : modèles, contenus et accès restent chez vous, transférables à tout prestataire francilien, sans dépendance Axion-IA.",
+              "Mise en production, formation de votre équipe à l'administration du site et des agents IA, documentation remise. Vous gardez la main : modèles, contenus et accès restent chez vous, sans dépendance Axion-IA.",
           },
         ],
         pricing: [
@@ -132,11 +132,11 @@ export const SAVIGNY_SUR_ORGE_COPY: VilleCopy = {
           },
           {
             q: "En combien de temps ai-je un devis ?",
-            a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet, après un premier échange sur vos objectifs, votre métier savignien et votre existant technique (CMS, ERP, CRM). Le périmètre et le calendrier sont fixés avant tout démarrage.",
+            a: "Nous remettons un devis selon la complexité du projet, après un premier échange sur vos objectifs, votre métier savignien et votre existant technique (CMS, ERP, CRM). Le périmètre et le calendrier sont fixés avant tout démarrage.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Sites et plateformes développés en UX/UI mobile-first, e-commerce multi-CMS ou code custom, avec agents IA configurés pour votre métier savignien. Hébergement en Union européenne, conformité RGPD et AI Act, minimisation des données — critique pour les professions de santé et les réseaux de crèches de la commune. Vous restez propriétaire de vos contenus, modèles et accès : aucun verrou éditeur, code et documentation transférables à tout prestataire francilien ou repris en interne.",
+          "Devis remis selon la complexité. Sites et plateformes développés en UX/UI mobile-first, e-commerce multi-CMS ou code custom, avec agents IA configurés pour votre métier savignien. Hébergement en Union européenne, conformité RGPD et AI Act, minimisation des données — critique pour les professions de santé et les réseaux de crèches de la commune. Modèles et accès : aucun verrou éditeur.",
       },
       en: {
         hero: "Savigny-sur-Orge (Essonne, ~37,973 inhabitants, the 4th-largest town in the Essonne) concentrates its economy between the Les Gâtines business zone on route de Morangis — nearly 190 retail, service and light-industry firms including LPCR Groupe (People&Baby nursery network), FISA France and SRAMAG — the avenue du Garigliano tertiary hub (IT consulting and software) and the local shops around the RER C station in the town centre. Axion-IA builds AI-augmented websites and SaaS platforms for these Savigny micro-businesses and SMEs — storefronts, multi-CMS e-commerce, online booking, online quotes, conversational agents — with mobile-first UX/UI, European Union GDPR-compliant hosting and zero vendor lock-in.",

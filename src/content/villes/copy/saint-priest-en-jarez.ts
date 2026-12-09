@@ -42,8 +42,8 @@ export const SAINT_PRIEST_EN_JAREZ_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Priest-en-Jarez : agents conversationnels patient (RGPD-santé strict), automatisation gestion RDV, classification dossiers médicaux, CRM augmentés.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Priest-en-Jarez : sessions dans votre cabinet santé, bureau, commerce ou en visio. Médecins, professionnels santé, dirigeants tertiaires, artisans, gérants TPE/PME san-priestois.",
-      en: "Coaching 1-to-1 à Saint-Priest-en-Jarez : sessions dans votre cabinet santé, bureau, commerce ou en visio. Médecins, professionnels santé, dirigeants tertiaires, artisans, gérants TPE/PME san-priestois.",
+      fr: "Coaching 1-to-1 à Saint-Priest-en-Jarez : sessions dans votre cabinet santé, bureau, commerce ou en visio. Médecins, professionnels santé, dirigeants tertiaires, artisans, gérants PME/TPE san-priestois.",
+      en: "Coaching 1-to-1 à Saint-Priest-en-Jarez : sessions dans votre cabinet santé, bureau, commerce ou en visio. Médecins, professionnels santé, dirigeants tertiaires, artisans, gérants PME/TPE san-priestois.",
     },
   },
   faqGeolocalisee: [

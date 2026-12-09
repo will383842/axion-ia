@@ -38,12 +38,12 @@ export const MULSANNE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Mulsanne : formats adaptés aux PME industrielles, entrepôts logistiques, TPE artisanales et commerces. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Mulsanne : maintenance prédictive industrie, optimisation entrepôt logistique, contrôle qualité vision, automatisation gestion stocks. Adapté TPE/PME agglo Le Mans.",
-      en: "Implémentation IA à Mulsanne : maintenance prédictive industrie, optimisation entrepôt logistique, contrôle qualité vision, automatisation gestion stocks. Adapté TPE/PME agglo Le Mans.",
+      fr: "Implémentation IA à Mulsanne : maintenance prédictive industrie, optimisation entrepôt logistique, contrôle qualité vision, automatisation gestion stocks. Adapté PME/TPE agglo Le Mans.",
+      en: "Implémentation IA à Mulsanne : maintenance prédictive industrie, optimisation entrepôt logistique, contrôle qualité vision, automatisation gestion stocks. Adapté PME/TPE agglo Le Mans.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mulsanne : sessions dans vos locaux industriels ou en visio. Dirigeants TPE/PME mécanique, logistique, artisanat et commerce agglo Le Mans.",
-      en: "Coaching 1-to-1 à Mulsanne : sessions dans vos locaux industriels ou en visio. Dirigeants TPE/PME mécanique, logistique, artisanat et commerce agglo Le Mans.",
+      fr: "Coaching 1-to-1 à Mulsanne : sessions dans vos locaux industriels ou en visio. Dirigeants PME/TPE mécanique, logistique, artisanat et commerce agglo Le Mans.",
+      en: "Coaching 1-to-1 à Mulsanne : sessions dans vos locaux industriels ou en visio. Dirigeants PME/TPE mécanique, logistique, artisanat et commerce agglo Le Mans.",
     },
   },
   faqGeolocalisee: [

@@ -34,8 +34,8 @@ export const VEDENE_COPY: VilleCopy = {
       en: "Audit IA à Vedène : diagnostic adapté aux TPE artisans, PME logistiques, négoces, commerces et professions libérales de l'est avignonnais. ROI mesurable, audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Vedène : ateliers pour équipes TPE/PME logistique, négoces, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux.",
-      en: "Interventions IA sur site à Vedène : ateliers pour équipes TPE/PME logistique, négoces, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux.",
+      fr: "Interventions IA sur site à Vedène : ateliers pour équipes PME/TPE logistique, négoces, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux.",
+      en: "Interventions IA sur site à Vedène : ateliers pour équipes PME/TPE logistique, négoces, artisans BTP et commerces. Outils IA configurés métier réel, dans vos locaux.",
     },
     implementation: {
       fr: "Implémentation IA à Vedène : optimisation tournées logistiques, automatisation devis BTP, gestion stocks négoces, agents conversationnels SAV commerces, prise de rendez-vous libéraux. RGPD strict.",

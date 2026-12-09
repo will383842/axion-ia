@@ -42,8 +42,8 @@ export const CHAMPAGNE_AU_MONT_D_OR_COPY: VilleCopy = {
       en: "Implémentation IA à Champagne-au-Mont-d'Or : agents conversationnels B2B/patient, automatisation workflow, classification dossiers, CRM augmentés.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Champagne-au-Mont-d'Or : sessions dans votre bureau, cabinet, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants TPE/PME champenois.",
-      en: "Coaching 1-to-1 à Champagne-au-Mont-d'Or : sessions dans votre bureau, cabinet, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants TPE/PME champenois.",
+      fr: "Coaching 1-to-1 à Champagne-au-Mont-d'Or : sessions dans votre bureau, cabinet, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants PME/TPE champenois.",
+      en: "Coaching 1-to-1 à Champagne-au-Mont-d'Or : sessions dans votre bureau, cabinet, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants PME/TPE champenois.",
     },
   },
   faqGeolocalisee: [

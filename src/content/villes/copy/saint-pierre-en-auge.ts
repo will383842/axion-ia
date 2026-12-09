@@ -38,12 +38,12 @@ export const SAINT_PIERRE_EN_AUGE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Saint-Pierre-en-Auge : formats adaptés à la fromagerie, laiterie, exploitation agricole ou commerce. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Saint-Pierre-en-Auge : traçabilité AOP fromages, prédiction qualité affinage, automatisation gestion troupeaux, agents conversationnels vente directe. Adapté TPE/PME Pays d'Auge.",
-      en: "Implémentation IA à Saint-Pierre-en-Auge : traçabilité AOP fromages, prédiction qualité affinage, automatisation gestion troupeaux, agents conversationnels vente directe. Adapté TPE/PME Pays d'Auge.",
+      fr: "Implémentation IA à Saint-Pierre-en-Auge : traçabilité AOP fromages, prédiction qualité affinage, automatisation gestion troupeaux, agents conversationnels vente directe. Adapté PME/TPE Pays d'Auge.",
+      en: "Implémentation IA à Saint-Pierre-en-Auge : traçabilité AOP fromages, prédiction qualité affinage, automatisation gestion troupeaux, agents conversationnels vente directe. Adapté PME/TPE Pays d'Auge.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Pierre-en-Auge : sessions dans votre fromagerie, laiterie, exploitation ou en visio. Dirigeants agroalimentaires AOP, agriculteurs, artisans, gérants TPE/PME augerons.",
-      en: "Coaching 1-to-1 à Saint-Pierre-en-Auge : sessions dans votre fromagerie, laiterie, exploitation ou en visio. Dirigeants agroalimentaires AOP, agriculteurs, artisans, gérants TPE/PME augerons.",
+      fr: "Coaching 1-to-1 à Saint-Pierre-en-Auge : sessions dans votre fromagerie, laiterie, exploitation ou en visio. Dirigeants agroalimentaires AOP, agriculteurs, artisans, gérants PME/TPE augerons.",
+      en: "Coaching 1-to-1 à Saint-Pierre-en-Auge : sessions dans votre fromagerie, laiterie, exploitation ou en visio. Dirigeants agroalimentaires AOP, agriculteurs, artisans, gérants PME/TPE augerons.",
     },
   },
   faqGeolocalisee: [

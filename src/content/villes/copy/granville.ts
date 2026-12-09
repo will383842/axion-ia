@@ -23,7 +23,7 @@ export const GRANVILLE_COPY: VilleCopy = {
     "Gare de Granville (TER vers Paris-Montparnasse, 3 h). Avranches à 25 min. Saint-Lô à 40 min. Caen à 1 h 20. Rennes à 1 h 10. Aéroport Rennes à 1 h 20. Mont-Saint-Michel à 40 min.",
   topSectorsNaf: [
     "Pêche et ostréiculture (coquille Saint-Jacques, bulots)",
-    "TPE/PME tourisme balnéaire et hôtellerie-restauration",
+    "PME/TPE tourisme balnéaire et hôtellerie-restauration",
     "Commerce portuaire et artisanat local",
     "Activités nautiques et plaisance",
     "Services à la personne et santé",

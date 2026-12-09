@@ -14,9 +14,9 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marcq-en-Barœul (59). Nous accompagnons en priorité les TPE — cabinets de conseil, professions libérales, agences, commerces, indépendants — puis les PME tertiaires et de services aux entreprises, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
   seoHook: "tertiaire, conseil & sièges Lille",
   ecosystemFr:
-    "Marcq-en-Barœul s'affirme comme l'un des pôles tertiaires les plus dynamiques de la Métropole Européenne de Lille : sièges sociaux, cabinets de conseil, agences de communication et services aux entreprises y sont nombreux, en lien avec l'écosystème des grands groupes nordistes (distribution, retail). Le tissu local mêle ces structures à un dense réseau de TPE — professions libérales, commerces, indépendants. Ce profil d'affaires génère un volume élevé de tâches répétitives : propositions commerciales, reporting, suivi client, veille. Axion-IA y privilégie les TPE et PME, pour qui l'automatisation de ces flux libère un temps directement réinvesti dans le conseil et la croissance.",
+    "Marcq-en-Barœul s'affirme comme l'un des pôles tertiaires les plus dynamiques de la Métropole Européenne de Lille : sièges sociaux, cabinets de conseil, agences de communication et services aux entreprises y sont nombreux, en lien avec l'écosystème des grands groupes nordistes (distribution, retail). Le tissu local mêle ces structures à un dense réseau de TPE — professions libérales, commerces, indépendants. Ce profil d'affaires génère un volume élevé de tâches répétitives : propositions commerciales, reporting, suivi client, veille. Axion-IA y privilégie les PME et TPE, pour qui l'automatisation de ces flux libère un temps directement réinvesti dans le conseil et la croissance.",
   ecosystemEn:
-    "Marcq-en-Barœul s'affirme comme l'un des pôles tertiaires les plus dynamiques de la Métropole Européenne de Lille : sièges sociaux, cabinets de conseil, agences de communication et services aux entreprises y sont nombreux, en lien avec l'écosystème des grands groupes nordistes (distribution, retail). Le tissu local mêle ces structures à un dense réseau de TPE — professions libérales, commerces, indépendants. Ce profil d'affaires génère un volume élevé de tâches répétitives : propositions commerciales, reporting, suivi client, veille. Axion-IA y privilégie les TPE et PME, pour qui l'automatisation de ces flux libère un temps directement réinvesti dans le conseil et la croissance.",
+    "Marcq-en-Barœul s'affirme comme l'un des pôles tertiaires les plus dynamiques de la Métropole Européenne de Lille : sièges sociaux, cabinets de conseil, agences de communication et services aux entreprises y sont nombreux, en lien avec l'écosystème des grands groupes nordistes (distribution, retail). Le tissu local mêle ces structures à un dense réseau de TPE — professions libérales, commerces, indépendants. Ce profil d'affaires génère un volume élevé de tâches répétitives : propositions commerciales, reporting, suivi client, veille. Axion-IA y privilégie les PME et TPE, pour qui l'automatisation de ces flux libère un temps directement réinvesti dans le conseil et la croissance.",
   distancesFr:
     "Métro et tramway de la MEL relient Marcq-en-Barœul au centre de Lille en ~15 min. Gare de Lille-Europe (TGV, Eurostar) à 6 km, aéroport de Lille-Lesquin à 15 km. Roubaix à 8 km, Tourcoing à 10 km, frontière belge à ~10 km. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
@@ -42,8 +42,8 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
       en: "Implémentation IA à Marcq-en-Barœul : automatisation des propositions commerciales, relances et reporting, agents de support, traitement documentaire pour cabinets de conseil et professions libérales. Solutions RGPD-conformes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Marcq-en-Barœul : sessions dans vos locaux ou en visio pour dirigeants de TPE/PME, consultants, professions libérales et indépendants souhaitant piloter l'IA sans dépendre d'un tiers.",
-      en: "Coaching 1-to-1 à Marcq-en-Barœul : sessions dans vos locaux ou en visio pour dirigeants de TPE/PME, consultants, professions libérales et indépendants souhaitant piloter l'IA sans dépendre d'un tiers.",
+      fr: "Coaching 1-to-1 à Marcq-en-Barœul : sessions dans vos locaux ou en visio pour dirigeants de PME/TPE, consultants, professions libérales et indépendants souhaitant piloter l'IA sans dépendre d'un tiers.",
+      en: "Coaching 1-to-1 à Marcq-en-Barœul : sessions dans vos locaux ou en visio pour dirigeants de PME/TPE, consultants, professions libérales et indépendants souhaitant piloter l'IA sans dépendre d'un tiers.",
     },
     sitesWeb: {
       fr: "Sites web & SaaS IA à Marcq-en-Barœul : sites vitrines et portails B2B pour cabinets, agences et commerces, dotés d'assistants intelligents, prise de rendez-vous automatisée et contenus optimisés pour le référencement local.",
@@ -53,7 +53,7 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Marcq-en-Barœul, ville-siège de Promod (prêt-à-porter féminin, ~394 magasins dans 7 pays, fondée en 1975 par Francis-Charles Pollet) et terrain d'ancrage de Keolis Lille Métropole au Parc Europe, le besoin n'est pas un site vitrine de plus : c'est de l'e-commerce et du logiciel métier qui tiennent la charge multi-pays et la mobilité. Axion-IA conçoit ici des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS et agents intelligents — pour les marques de mode et de retail, les acteurs de la mobilité partagée, les sièges tertiaires des Parcs Europe et Europe Jean Monnet et le dense réseau de TPE/PME marcquoises. Code sur mesure, hébergement Europe RGPD, zéro lock-in éditeur.",
+        hero: "À Marcq-en-Barœul, ville-siège de Promod (prêt-à-porter féminin, ~394 magasins dans 7 pays, fondée en 1975 par Francis-Charles Pollet) et terrain d'ancrage de Keolis Lille Métropole au Parc Europe, le besoin n'est pas un site vitrine de plus : c'est de l'e-commerce et du logiciel métier qui tiennent la charge multi-pays et la mobilité. Axion-IA conçoit ici des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS et agents intelligents — pour les marques de mode et de retail, les acteurs de la mobilité partagée, les sièges tertiaires des Parcs Europe et Europe Jean Monnet et le dense réseau de PME/TPE marcquoises. Code sur mesure, hébergement Europe RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Capitale locale de la mode omnicanale : avec le siège de Promod Chemin du Verseau, Marcq-en-Barœul concentre un savoir-faire retail/e-commerce féminin diffusé dans 7 pays — nous y déployons fiches produits générées et traduites par IA, recommandation d'articles, recherche sémantique catalogue et automatisation du SAV mode (retours, tailles, disponibilités).",
           "Mobilité et services au Parc Europe : Keolis Lille Métropole, exploitant des transports de la MEL, y occupe ~5 300 m² pour 350+ salariés — un terrain naturel pour des portails voyageurs, des SaaS d'information temps réel et des agents conversationnels d'aide à l'usager.",
@@ -128,15 +128,15 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données, sachant la proximité de la frontière belge ?",
-            a: "Sur des infrastructures en Europe, RGPD par défaut. La frontière belge à ~10 km de Marcq-en-Barœul rend ce point d'attention concret : pour les boutiques e-commerce traitant des données clients et paiements multi-pays, nous cadrons l'hébergement, les flux transfrontaliers et le registre de traitement dès la conception. Vous restez propriétaire de vos données et de votre code.",
+            a: "Sur des infrastructures en Europe, RGPD par défaut. La frontière belge à ~10 km de Marcq-en-Barœul rend ce point d'attention concret : pour les boutiques e-commerce traitant des données clients et paiements multi-pays, nous cadrons l'hébergement, les flux transfrontaliers et le registre de traitement dès la conception.",
           },
           {
             q: "Quel délai pour un devis sur un site ou un SaaS à Marcq-en-Barœul ?",
-            a: "Un devis est établi à partir de 24-48 h selon la complexité du projet. La proximité de Lille permet un premier rendez-vous rapide sur site — au siège, dans un bureau du Parc Europe ou en commerce — pour cadrer le périmètre, le CMS ou la stack SaaS, et le niveau d'IA avant chiffrage.",
+            a: "Un devis est établi selon la complexité du projet. La proximité de Lille permet un premier rendez-vous rapide sur site — au siège, dans un bureau du Parc Europe ou en commerce — pour cadrer le périmètre, le CMS ou la stack SaaS, et le niveau d'IA avant chiffrage.",
           },
         ],
         guarantees:
-          "Code sur mesure et propriété intégrale : vos sources, vos contenus, vos modèles IA et votre design system restent chez vous, repris par n'importe quel intégrateur de la Métropole Européenne de Lille — aucun lock-in éditeur ni dépendance contractuelle à Axion-IA. Hébergement Europe RGPD par défaut, point cadré dès la conception compte tenu de la proximité immédiate de la frontière belge pour les boutiques e-commerce multi-pays. UX/UI, mobile, e-commerce multi-CMS et IA livrés par une seule équipe. Devis établi à partir de 24-48 h selon la complexité.",
+          "Code sur mesure et propriété intégrale : vos sources, vos contenus, vos modèles IA et votre design system restent chez vous, repris par n'importe quel intégrateur de la Métropole Européenne de Lille — aucun lock-in éditeur ni dépendance contractuelle à Axion-IA. Hébergement Europe RGPD par défaut, point cadré dès la conception compte tenu de la proximité immédiate de la frontière belge pour les boutiques e-commerce multi-pays. UX/UI, mobile, e-commerce multi-CMS et IA livrés par une seule équipe. Devis établi selon la complexité.",
       },
       en: {
         hero: "In Marcq-en-Barœul, home town to the headquarters of Promod (women's ready-to-wear, ~394 stores across 7 countries, founded in 1975 by Francis-Charles Pollet) and a base for Keolis Lille Métropole at Parc Europe, the need is not yet another brochure site: it is e-commerce and business software that hold up under multi-country load and mobility demands. Axion-IA designs sites and AI-augmented SaaS platforms here — UX/UI, mobile, multi-CMS e-commerce and intelligent agents — for fashion and retail brands, shared-mobility players, the tertiary HQs of Parc Europe and Parc Europe Jean Monnet, and the dense fabric of Marcq micro-businesses and SMEs. Custom code, EU GDPR hosting, no vendor lock-in.",
@@ -218,11 +218,11 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
           },
           {
             q: "What is the timeline for a quote on a site or SaaS in Marcq-en-Barœul?",
-            a: "A quote is issued from 24-48 h depending on project complexity. Proximity to Lille allows a quick first on-site meeting — at the HQ, in a Parc Europe office or at a shop — to frame scope, CMS or SaaS stack, and the AI level before costing.",
+            a: "A quote is issued depending on project complexity. Proximity to Lille allows a quick first on-site meeting — at the HQ, in a Parc Europe office or at a shop — to frame scope, CMS or SaaS stack, and the AI level before costing.",
           },
         ],
         guarantees:
-          "Custom code and full ownership: your sources, content, AI models and design system stay with you, resumable by any integrator of the European Metropolis of Lille — no vendor lock-in or contractual dependency on Axion-IA. EU GDPR hosting by default, framed from the design stage given the immediate proximity of the Belgian border for multi-country e-commerce stores. UX/UI, mobile, multi-CMS e-commerce and AI delivered by a single team. Quote issued from 24-48 h depending on complexity.",
+          "Custom code and full ownership: your sources, content, AI models and design system stay with you, resumable by any integrator of the European Metropolis of Lille — no vendor lock-in or contractual dependency on Axion-IA. EU GDPR hosting by default, framed from the design stage given the immediate proximity of the Belgian border for multi-country e-commerce stores. UX/UI, mobile, multi-CMS e-commerce and AI delivered by a single team. Quote issued depending on complexity.",
       },
     },
   },
@@ -242,7 +242,7 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
     },
     {
       q: "Comment garantissez-vous la conformité RGPD ?",
-      a: "Chaque déploiement intègre l'analyse RGPD (données clients, contrats, paiements) et nous privilégions un hébergement européen, point d'attention à proximité immédiate de la frontière belge. Vous restez propriétaire de vos données.",
+      a: "Chaque déploiement intègre l'analyse RGPD (données clients, contrats, paiements) et nous privilégions un hébergement européen, point d'attention à proximité immédiate de la frontière belge.",
     },
     {
       q: "Quel délai pour démarrer une mission à Marcq-en-Barœul ?",

@@ -42,8 +42,8 @@ export const NIEUL_SUR_MER_COPY: VilleCopy = {
       en: "Implémentation IA à Nieul-sur-Mer : automatisation secrétariat médical/juridique, agents conversationnels prise de rendez-vous, classification documents, optimisation planification services.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Nieul-sur-Mer : sessions dans vos locaux ou en visio. Dirigeants TPE/PME tertiaires, professions libérales, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Nieul-sur-Mer : sessions dans vos locaux ou en visio. Dirigeants TPE/PME tertiaires, professions libérales, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Nieul-sur-Mer : sessions dans vos locaux ou en visio. Dirigeants PME/TPE tertiaires, professions libérales, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Nieul-sur-Mer : sessions dans vos locaux ou en visio. Dirigeants PME/TPE tertiaires, professions libérales, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -56,7 +56,7 @@ export const NIEUL_SUR_MER_COPY: VilleCopy = {
       a: "Nous accompagnons les professions libérales et de santé de Nieul-sur-Mer : automatisation secrétariat, classification documents médicaux/juridiques, agents IA prise de rendez-vous et optimisation gestion cabinet.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME à Nieul-sur-Mer ?",
+      q: "Accompagnez-vous les PME et TPE à Nieul-sur-Mer ?",
       a: "Oui, nous accompagnons les TPE artisans, PME tertiaires et commerçants de Nieul-sur-Mer : automatisation gestion administrative, agents IA relation client, optimisation processus et outils IA productivité.",
     },
     {

@@ -42,8 +42,8 @@ export const CHAUMES_EN_RETZ_COPY: VilleCopy = {
       en: "Implémentation IA à Chaumes-en-Retz : automatisation gestion exploitation, agents conversationnels tourisme Côte de Jade, optimisation stocks, extraction données commerciales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chaumes-en-Retz : sessions dans votre exploitation, commerce, bureau ou en visio. Dirigeants TPE/PME du Pays de Retz souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Chaumes-en-Retz : sessions dans votre exploitation, commerce, bureau ou en visio. Dirigeants TPE/PME du Pays de Retz souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Chaumes-en-Retz : sessions dans votre exploitation, commerce, bureau ou en visio. Dirigeants PME/TPE du Pays de Retz souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Chaumes-en-Retz : sessions dans votre exploitation, commerce, bureau ou en visio. Dirigeants PME/TPE du Pays de Retz souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const CHAUMES_EN_RETZ_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Chaumes-en-Retz  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du Pays de Retz.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE du Pays de Retz.",
     },
     {
       q: "Comment se déroule une intervention sur site à Chaumes-en-Retz ?",

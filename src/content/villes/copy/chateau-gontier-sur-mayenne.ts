@@ -42,8 +42,8 @@ export const CHATEAU_GONTIER_SUR_MAYENNE_COPY: VilleCopy = {
       en: "Implémentation IA à Château-Gontier-sur-Mayenne : traçabilité élevage bovin, contrôle qualité agroalimentaire, automatisation processus industriels, agents conversationnels tourisme fluvial.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Château-Gontier-sur-Mayenne : sessions dans vos locaux, exploitation, commerce ou en visio. Dirigeants TPE/PME agroalimentaires, industriels, artisans, commerçants.",
-      en: "Coaching 1-to-1 à Château-Gontier-sur-Mayenne : sessions dans vos locaux, exploitation, commerce ou en visio. Dirigeants TPE/PME agroalimentaires, industriels, artisans, commerçants.",
+      fr: "Coaching 1-to-1 à Château-Gontier-sur-Mayenne : sessions dans vos locaux, exploitation, commerce ou en visio. Dirigeants PME/TPE agroalimentaires, industriels, artisans, commerçants.",
+      en: "Coaching 1-to-1 à Château-Gontier-sur-Mayenne : sessions dans vos locaux, exploitation, commerce ou en visio. Dirigeants PME/TPE agroalimentaires, industriels, artisans, commerçants.",
     },
   },
   faqGeolocalisee: [

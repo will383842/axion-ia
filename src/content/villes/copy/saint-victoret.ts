@@ -42,8 +42,8 @@ export const SAINT_VICTORET_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Victoret : optimisation flux fret, maintenance prédictive, automatisation documents transport, agents conversationnels clients, gestion planning équipes. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Victoret : sessions pour dirigeants TPE/PME aéroportuaires, responsables logistique et gérants commerces souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Saint-Victoret : sessions pour dirigeants TPE/PME aéroportuaires, responsables logistique et gérants commerces souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Victoret : sessions pour dirigeants PME/TPE aéroportuaires, responsables logistique et gérants commerces souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Saint-Victoret : sessions pour dirigeants PME/TPE aéroportuaires, responsables logistique et gérants commerces souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const SAINT_VICTORET_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une PME logistique aéroportuaire ?",
-      a: "L'audit sur place (4 heures, diagnostic + ROI chiffré) démarre à {{price:audit-flash|flat}}. Adapté aux TPE/PME de logistique, transport et handling de la zone Marseille-Provence. Tarifs publics.",
+      a: "L'audit sur place (4 heures, diagnostic + ROI chiffré) démarre à {{price:audit-flash|flat}}. Adapté aux PME/TPE de logistique, transport et handling de la zone Marseille-Provence. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les entreprises de la zone aéroportuaire ?",

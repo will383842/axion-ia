@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUREC_SUR_LOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Aurec-sur-Loire, commune du nord de la Haute-Loire nichée dans les gorges de la Loire, aux portes du bassin stéphanois. PME industrielles, sous-traitance mécanique, agriculture de montagne, artisans BTP et commerces : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE d'Aurec-sur-Loire, commune du nord de la Haute-Loire nichée dans les gorges de la Loire, aux portes du bassin stéphanois. PME industrielles, sous-traitance mécanique, agriculture de montagne, artisans BTP et commerces : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Aurec-sur-Loire, commune du nord de la Haute-Loire nichée dans les gorges de la Loire, aux portes du bassin stéphanois. PME industrielles, sous-traitance mécanique, agriculture de montagne, artisans BTP et commerces : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE d'Aurec-sur-Loire, commune du nord de la Haute-Loire nichée dans les gorges de la Loire, aux portes du bassin stéphanois. PME industrielles, sous-traitance mécanique, agriculture de montagne, artisans BTP et commerces : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aurec-sur-Loire auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons les PME industrielles et sous-traitants du nord Haute-Loire, les agriculteurs de montagne, les artisans du BTP et les commerces. Audit sur mesure avec ROI chiffré, puis interventions à distance, en visio, vos équipes restant autonomes.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aurec-sur-Loire auprès des PME et TPE en priorité, des PME ensuite. Nous ciblons les PME industrielles et sous-traitants du nord Haute-Loire, les agriculteurs de montagne, les artisans du BTP et les commerces. Audit sur mesure avec ROI chiffré, puis interventions à distance, en visio, vos équipes restant autonomes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aurec-sur-Loire auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons les PME industrielles et sous-traitants du nord Haute-Loire, les agriculteurs de montagne, les artisans du BTP et les commerces. Audit sur mesure avec ROI chiffré, puis interventions à distance, en visio, vos équipes restant autonomes.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aurec-sur-Loire auprès des PME et TPE en priorité, des PME ensuite. Nous ciblons les PME industrielles et sous-traitants du nord Haute-Loire, les agriculteurs de montagne, les artisans du BTP et les commerces. Audit sur mesure avec ROI chiffré, puis interventions à distance, en visio, vos équipes restant autonomes.",
   seoHook: "industrie & agriculture montagne",
   ecosystemFr:
     "Aurec-sur-Loire, dans le nord de la Haute-Loire au creux des gorges de la Loire, profite de la proximité immédiate du bassin industriel stéphanois (Firminy, Saint-Étienne). Son tissu mêle PME industrielles et de sous-traitance mécanique, agriculture de montagne, artisans du BTP et commerces de proximité, sur un territoire rural attractif tourné vers la vallée de la Loire.",
@@ -42,8 +42,8 @@ export const AUREC_SUR_LOIRE_COPY: VilleCopy = {
       en: "Implémentation IA à Aurec-sur-Loire : maintenance prédictive industrielle, contrôle qualité visuel, classification de photos de cultures et d'animaux, agents conversationnels B2B et automatisation des workflows administratifs.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Aurec-sur-Loire pour dirigeants de TPE et PME industrielles, agricoles ou artisanales : sessions dans votre atelier, exploitation, commerce ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
-      en: "Coaching 1-to-1 à Aurec-sur-Loire pour dirigeants de TPE et PME industrielles, agricoles ou artisanales : sessions dans votre atelier, exploitation, commerce ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
+      fr: "Coaching 1-to-1 à Aurec-sur-Loire pour dirigeants de PME et TPE industrielles, agricoles ou artisanales : sessions dans votre atelier, exploitation, commerce ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
+      en: "Coaching 1-to-1 à Aurec-sur-Loire pour dirigeants de PME et TPE industrielles, agricoles ou artisanales : sessions dans votre atelier, exploitation, commerce ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Aurec-sur-Loire : portails B2B, vente directe agricole et outils IA sur mesure pour l'industrie, l'agriculture de montagne et l'artisanat du nord Haute-Loire.",
@@ -53,7 +53,7 @@ export const AUREC_SUR_LOIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Aurec-sur-Loire ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME d'Aurec-sur-Loire et du nord Haute-Loire. Nous intervenons partout en France, à distance, en visio. Tarifs publics.",
+      a: "Oui, Axion-IA accompagne les PME et TPE d'Aurec-sur-Loire et du nord Haute-Loire. Nous intervenons partout en France, à distance, en visio. Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles aurécoises ?",

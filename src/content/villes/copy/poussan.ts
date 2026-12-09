@@ -42,8 +42,8 @@ export const POUSSAN_COPY: VilleCopy = {
       en: "Implémentation IA à Poussan : automatisation gestion vignoble, devis artisans BTP, chatbot client, classification documents bassin de Thau.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Poussan : sessions sur site ou en visio pour viticulteurs, artisans, commerçants et gérants TPE/PME du bassin de Thau.",
-      en: "Coaching 1-to-1 à Poussan : sessions sur site ou en visio pour viticulteurs, artisans, commerçants et gérants TPE/PME du bassin de Thau.",
+      fr: "Coaching 1-to-1 à Poussan : sessions sur site ou en visio pour viticulteurs, artisans, commerçants et gérants PME/TPE du bassin de Thau.",
+      en: "Coaching 1-to-1 à Poussan : sessions sur site ou en visio pour viticulteurs, artisans, commerçants et gérants PME/TPE du bassin de Thau.",
     },
   },
   faqGeolocalisee: [

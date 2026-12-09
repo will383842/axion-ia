@@ -34,16 +34,16 @@ export const SAUTRON_COPY: VilleCopy = {
       en: "Audit IA à Sautron : diagnostic adapté aux TPE, professions libérales et PME tertiaires de l'ouest nantais. ROI chiffré pragmatique, audit sur place {{price:audit-flash|flat}} accessible aux petites structures.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Sautron : formats courts adaptés TPE/PME. Demi-journée à 2 jours, vos équipes repartent avec outils IA configurés métier.",
-      en: "Interventions IA sur site à Sautron : formats courts adaptés TPE/PME. Demi-journée à 2 jours, vos équipes repartent avec outils IA configurés métier.",
+      fr: "Interventions IA sur site à Sautron : formats courts adaptés PME/TPE. Demi-journée à 2 jours, vos équipes repartent avec outils IA configurés métier.",
+      en: "Interventions IA sur site à Sautron : formats courts adaptés PME/TPE. Demi-journée à 2 jours, vos équipes repartent avec outils IA configurés métier.",
     },
     implementation: {
       fr: "Implémentation IA à Sautron : agents conversationnels, automatisation devis/facturation, classification documents. Adapté aux PME tertiaires et cabinets de l'ouest nantais.",
       en: "Implémentation IA à Sautron : agents conversationnels, automatisation devis/facturation, classification documents. Adapté aux PME tertiaires et cabinets de l'ouest nantais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sautron : sessions confidentielles dans vos bureaux ou en visio. Dirigeants TPE/PME, professions libérales et indépendants de l'ouest nantais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Sautron : sessions confidentielles dans vos bureaux ou en visio. Dirigeants TPE/PME, professions libérales et indépendants de l'ouest nantais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Sautron : sessions confidentielles dans vos bureaux ou en visio. Dirigeants PME/TPE, professions libérales et indépendants de l'ouest nantais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Sautron : sessions confidentielles dans vos bureaux ou en visio. Dirigeants PME/TPE, professions libérales et indépendants de l'ouest nantais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const CROIX_COPY: VilleCopy = {
   pitchFr:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Croix, commune résidentielle chic de la métropole lilloise, aux portes de Roubaix. Sur ce territoire historiquement lié au textile et à la distribution, nous aidons commerces, artisans, professions libérales et petites sociétés de services à passer d'une vague envie d'IA à des automatisations concrètes : devis, relances, suivi client. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale dans notre approche.",
+    "Architectes IA seniors, Axion-IA accompagne les PME et TPE de Croix, commune résidentielle chic de la métropole lilloise, aux portes de Roubaix. Sur ce territoire historiquement lié au textile et à la distribution, nous aidons commerces, artisans, professions libérales et petites sociétés de services à passer d'une vague envie d'IA à des automatisations concrètes : devis, relances, suivi client. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale dans notre approche.",
   pitchEn:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Croix, commune résidentielle chic de la métropole lilloise, aux portes de Roubaix. Sur ce territoire historiquement lié au textile et à la distribution, nous aidons commerces, artisans, professions libérales et petites sociétés de services à passer d'une vague envie d'IA à des automatisations concrètes : devis, relances, suivi client. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale dans notre approche.",
+    "Architectes IA seniors, Axion-IA accompagne les PME et TPE de Croix, commune résidentielle chic de la métropole lilloise, aux portes de Roubaix. Sur ce territoire historiquement lié au textile et à la distribution, nous aidons commerces, artisans, professions libérales et petites sociétés de services à passer d'une vague envie d'IA à des automatisations concrètes : devis, relances, suivi client. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale dans notre approche.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Croix, dans le Nord, au sein de la Métropole Européenne de Lille. Proche de Roubaix et de son écosystème de distribution et de e-commerce, Croix réunit commerces, professions libérales et petites sociétés de services. Nous y diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : devis, relances, gestion des commandes. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
   directAnswerEn:
@@ -34,16 +34,16 @@ export const CROIX_COPY: VilleCopy = {
       en: "Audit IA à Croix : une journée pour cartographier les tâches répétitives d'un commerce ou d'une petite société de services proche de Roubaix — saisie de commandes, relances, suivi client — et prioriser ce qui mérite d'être automatisé.",
     },
     interventions: {
-      fr: "Interventions à Croix : nous traitons un irritant précis d'une TPE ou PME locale — relances clients, gestion de commandes e-commerce, devis — avec une automatisation sobre, livrée vite et facile à maintenir.",
-      en: "Interventions à Croix : nous traitons un irritant précis d'une TPE ou PME locale — relances clients, gestion de commandes e-commerce, devis — avec une automatisation sobre, livrée vite et facile à maintenir.",
+      fr: "Interventions à Croix : nous traitons un irritant précis d'une PME ou TPE locale — relances clients, gestion de commandes e-commerce, devis — avec une automatisation sobre, livrée vite et facile à maintenir.",
+      en: "Interventions à Croix : nous traitons un irritant précis d'une PME ou TPE locale — relances clients, gestion de commandes e-commerce, devis — avec une automatisation sobre, livrée vite et facile à maintenir.",
     },
     implementation: {
       fr: "Implémentation à Croix : nous intégrons l'IA aux outils déjà utilisés par les commerces et services locaux — caisse, CRM, plateformes de vente à distance — pour un déploiement documenté, sans dépendance imposée.",
       en: "Implémentation à Croix : nous intégrons l'IA aux outils déjà utilisés par les commerces et services locaux — caisse, CRM, plateformes de vente à distance — pour un déploiement documenté, sans dépendance imposée.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Croix : un dirigeant de TPE ou PME, un expert IA senior, pour comprendre les usages réellement utiles de l'IA dans le commerce et les services, et décider des priorités sans jargon.",
-      en: "Accompagnement un-à-un à Croix : un dirigeant de TPE ou PME, un expert IA senior, pour comprendre les usages réellement utiles de l'IA dans le commerce et les services, et décider des priorités sans jargon.",
+      fr: "Accompagnement un-à-un à Croix : un dirigeant de PME ou TPE, un expert IA senior, pour comprendre les usages réellement utiles de l'IA dans le commerce et les services, et décider des priorités sans jargon.",
+      en: "Accompagnement un-à-un à Croix : un dirigeant de PME ou TPE, un expert IA senior, pour comprendre les usages réellement utiles de l'IA dans le commerce et les services, et décider des priorités sans jargon.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Croix : pour les commerces et e-commerçants du bassin roubaisien, nous construisons des sites et boutiques dopés à l'IA — recommandations, qualification de contacts, contenus assistés — orientés conversion.",
@@ -53,7 +53,7 @@ export const CROIX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Croix des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Croix, commune résidentielle chic de la Métropole Européenne de Lille adossée à Roubaix, berceau du commerce textile et terre des grandes dynasties de la distribution, a aussi vu naître Exotec, première licorne industrielle française de la robotique logistique e-commerce. Le tissu local mêle TPE du commerce, professions libérales, sociétés de services et entreprises de la zone d'activités de la Gare, à deux pas du bassin e-commerce roubaisien. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Croix, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Croix des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Croix, commune résidentielle chic de la Métropole Européenne de Lille adossée à Roubaix, berceau du commerce textile et terre des grandes dynasties de la distribution, a aussi vu naître Exotec, première licorne industrielle française de la robotique logistique e-commerce. Le tissu local mêle TPE du commerce, professions libérales, sociétés de services et entreprises de la zone d'activités de la Gare, à deux pas du bassin e-commerce roubaisien. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Croix, itérations à distance.",
         whyHere: [
           "Voisinage immédiat de Roubaix, capitale historique de la vente à distance, et terre d'origine d'Exotec (robotique de préparation de commandes e-commerce) : on construit des boutiques en ligne sur mesure (Shopify, WooCommerce, PrestaShop, Magento) avec recommandations produits, recherche sémantique et qualification de contacts orientées conversion, branchées sur vos flux logistiques et votre stock.",
           "Tissu dense de commerces de proximité, d'artisans et de professions libérales dans une commune résidentielle aisée, abords du parc Barbieux et centre-ville : on greffe l'IA sur l'existant (widget, plugin WordPress, API) — relances, devis, suivi client, prise de rendez-vous — sans refonte coûteuse ni dépendance imposée, avec une UX/UI mobile-first soignée.",
@@ -64,7 +64,7 @@ export const CROIX_COPY: VilleCopy = {
           {
             step: "Cadrage à Croix",
             detail:
-              "Atelier sur site (centre de Croix, abords du parc Barbieux, axe tramway Mongy vers Roubaix, zone d'activités de la Gare) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux e-commerce. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre de Croix, abords du parc Barbieux, axe tramway Mongy vers Roubaix, zone d'activités de la Gare) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux e-commerce. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const CROIX_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de la métropole lilloise. Transfert de compétences et documentation inclus.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie. Transfert de compétences et documentation inclus.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const CROIX_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à Croix — sur site, au centre-ville ou dans vos locaux de la zone de la Gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité : à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de projet.",
+            a: "Oui. Après le cadrage à Croix — sur site, au centre-ville ou dans vos locaux de la zone de la Gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de projet.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente une boutique ou un site existant, même en pleine saison commerciale. Web Vitals (LCP, INP, CLS), accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Tout est transférable à un prestataire local de la métropole lilloise ou repris en interne, documentation et transfert de compétences inclus.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente une boutique ou un site existant, même en pleine saison commerciale. Web Vitals (LCP, INP, CLS), accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou technique. Documentation et transfert de compétences inclus.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Croix des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Croix, commune résidentielle chic de la Métropole Européenne de Lille adossée à Roubaix, berceau du commerce textile et terre des grandes dynasties de la distribution, a aussi vu naître Exotec, première licorne industrielle française de la robotique logistique e-commerce. Le tissu local mêle TPE du commerce, professions libérales, sociétés de services et entreprises de la zone d'activités de la Gare, à deux pas du bassin e-commerce roubaisien. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Croix, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Croix des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Croix, commune résidentielle chic de la Métropole Européenne de Lille adossée à Roubaix, berceau du commerce textile et terre des grandes dynasties de la distribution, a aussi vu naître Exotec, première licorne industrielle française de la robotique logistique e-commerce. Le tissu local mêle TPE du commerce, professions libérales, sociétés de services et entreprises de la zone d'activités de la Gare, à deux pas du bassin e-commerce roubaisien. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Croix, itérations à distance.",
         whyHere: [
           "Voisinage immédiat de Roubaix, capitale historique de la vente à distance, et terre d'origine d'Exotec (robotique de préparation de commandes e-commerce) : on construit des boutiques en ligne sur mesure (Shopify, WooCommerce, PrestaShop, Magento) avec recommandations produits, recherche sémantique et qualification de contacts orientées conversion, branchées sur vos flux logistiques et votre stock.",
           "Tissu dense de commerces de proximité, d'artisans et de professions libérales dans une commune résidentielle aisée, abords du parc Barbieux et centre-ville : on greffe l'IA sur l'existant (widget, plugin WordPress, API) — relances, devis, suivi client, prise de rendez-vous — sans refonte coûteuse ni dépendance imposée, avec une UX/UI mobile-first soignée.",
@@ -150,7 +150,7 @@ export const CROIX_COPY: VilleCopy = {
           {
             step: "Cadrage à Croix",
             detail:
-              "Atelier sur site (centre de Croix, abords du parc Barbieux, axe tramway Mongy vers Roubaix, zone d'activités de la Gare) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux e-commerce. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre de Croix, abords du parc Barbieux, axe tramway Mongy vers Roubaix, zone d'activités de la Gare) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux e-commerce. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const CROIX_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de la métropole lilloise. Transfert de compétences et documentation inclus.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie. Transfert de compétences et documentation inclus.",
           },
         ],
         pricing: [
@@ -218,11 +218,11 @@ export const CROIX_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à Croix — sur site, au centre-ville ou dans vos locaux de la zone de la Gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité : à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de projet.",
+            a: "Oui. Après le cadrage à Croix — sur site, au centre-ville ou dans vos locaux de la zone de la Gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de projet.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente une boutique ou un site existant, même en pleine saison commerciale. Web Vitals (LCP, INP, CLS), accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Tout est transférable à un prestataire local de la métropole lilloise ou repris en interne, documentation et transfert de compétences inclus.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente une boutique ou un site existant, même en pleine saison commerciale. Web Vitals (LCP, INP, CLS), accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou technique. Documentation et transfert de compétences inclus.",
       },
     },
   },

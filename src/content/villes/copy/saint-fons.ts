@@ -42,8 +42,8 @@ export const SAINT_FONS_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Fons : prédiction maintenance équipements chimiques, contrôle qualité par vision, classification incidents HSE, agents conversationnels B2B sous-traitance. Métropole de Lyon sud.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Fons : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants sous-traitants Vallée de la Chimie, industriels, artisans, gérants TPE/PME saint-fonsards.",
-      en: "Coaching 1-to-1 à Saint-Fons : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants sous-traitants Vallée de la Chimie, industriels, artisans, gérants TPE/PME saint-fonsards.",
+      fr: "Coaching 1-to-1 à Saint-Fons : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants sous-traitants Vallée de la Chimie, industriels, artisans, gérants PME/TPE saint-fonsards.",
+      en: "Coaching 1-to-1 à Saint-Fons : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants sous-traitants Vallée de la Chimie, industriels, artisans, gérants PME/TPE saint-fonsards.",
     },
   },
   faqGeolocalisee: [

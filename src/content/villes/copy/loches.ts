@@ -42,8 +42,8 @@ export const LOCHES_COPY: VilleCopy = {
       en: "Implémentation IA à Loches : agents conversationnels multilingues visiteurs (cité royale, donjon, Logis Royal), automatisation billetterie et réservations, classification avis clients, gestion saisonnalité touristique. Pôle Touraine sud.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Loches : sessions dans votre hôtel, restaurant, commerce, site patrimonial ou en visio. Acteurs tourisme, artisans, gérants TPE/PME, professions libérales lochois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Loches : sessions dans votre hôtel, restaurant, commerce, site patrimonial ou en visio. Acteurs tourisme, artisans, gérants TPE/PME, professions libérales lochois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Loches : sessions dans votre hôtel, restaurant, commerce, site patrimonial ou en visio. Acteurs tourisme, artisans, gérants PME/TPE, professions libérales lochois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Loches : sessions dans votre hôtel, restaurant, commerce, site patrimonial ou en visio. Acteurs tourisme, artisans, gérants PME/TPE, professions libérales lochois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -57,7 +57,7 @@ export const SAINT_GERVAIS_LES_BAINS_COPY: VilleCopy = {
     },
     {
       q: "L'IA peut-elle aider les hôtels et restaurants de Saint-Gervais ?",
-      a: "Oui, l'IA optimise la gestion hôtelière et la restauration : revenue management dynamique, chatbot multilingue pour réservations touristes, automatisation planning saisonnier, analyse avis clients, prédiction affluence. Gains mesurables pour les TPE et PME du tourisme.",
+      a: "Oui, l'IA optimise la gestion hôtelière et la restauration : revenue management dynamique, chatbot multilingue pour réservations touristes, automatisation planning saisonnier, analyse avis clients, prédiction affluence. Gains mesurables pour les PME et TPE du tourisme.",
     },
     {
       q: "Accompagnez-vous les commerces saisonniers de montagne ?",

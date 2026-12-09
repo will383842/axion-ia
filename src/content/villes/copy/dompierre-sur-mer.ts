@@ -42,8 +42,8 @@ export const DOMPIERRE_SUR_MER_COPY: VilleCopy = {
       en: "Implémentation IA à Dompierre-sur-Mer : automatisation gestion administrative, agents conversationnels prise de rendez-vous, classification documents, optimisation planification services et marketing IA.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Dompierre-sur-Mer : sessions dans vos locaux ou en visio. Dirigeants TPE/PME tertiaires, professions libérales, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Dompierre-sur-Mer : sessions dans vos locaux ou en visio. Dirigeants TPE/PME tertiaires, professions libérales, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Dompierre-sur-Mer : sessions dans vos locaux ou en visio. Dirigeants PME/TPE tertiaires, professions libérales, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Dompierre-sur-Mer : sessions dans vos locaux ou en visio. Dirigeants PME/TPE tertiaires, professions libérales, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

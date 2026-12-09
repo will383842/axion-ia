@@ -42,8 +42,8 @@ export const SAINT_GERMAIN_LES_CORBEIL_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Germain-lès-Corbeil : automatisation devis BTP, agents conversationnels cabinet libéral, classification documents, optimisation planning. Tous secteurs vallée de Seine.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Germain-lès-Corbeil : sessions dans vos locaux ou en visio. Artisans, gérants TPE/PME, professions libérales et dirigeants de la vallée de Seine souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Saint-Germain-lès-Corbeil : sessions dans vos locaux ou en visio. Artisans, gérants TPE/PME, professions libérales et dirigeants de la vallée de Seine souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Germain-lès-Corbeil : sessions dans vos locaux ou en visio. Artisans, gérants PME/TPE, professions libérales et dirigeants de la vallée de Seine souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Saint-Germain-lès-Corbeil : sessions dans vos locaux ou en visio. Artisans, gérants PME/TPE, professions libérales et dirigeants de la vallée de Seine souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const SAINT_GERMAIN_LES_CORBEIL_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Saint-Germain-lès-Corbeil  : quel budget prévoir ?",
-      a: "L'audit sur place IA à Saint-Germain-lès-Corbeil débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux TPE et PME locales. ROI chiffré et plan d'action livré sous 48h.",
+      a: "L'audit sur place IA à Saint-Germain-lès-Corbeil débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux PME et TPE locales. ROI chiffré et plan d'action livré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans de Saint-Germain-lès-Corbeil ?",

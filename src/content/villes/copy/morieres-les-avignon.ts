@@ -34,8 +34,8 @@ export const MORIERES_LES_AVIGNON_COPY: VilleCopy = {
       en: "Audit IA à Morières-lès-Avignon : diagnostic adapté aux TPE artisans, PME commerciales, professions libérales et commerces du sud-est avignonnais. ROI chiffré, audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Morières-lès-Avignon : ateliers pour équipes TPE/PME, professions libérales et artisans. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
-      en: "Interventions IA sur site à Morières-lès-Avignon : ateliers pour équipes TPE/PME, professions libérales et artisans. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
+      fr: "Interventions IA sur site à Morières-lès-Avignon : ateliers pour équipes PME/TPE, professions libérales et artisans. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
+      en: "Interventions IA sur site à Morières-lès-Avignon : ateliers pour équipes PME/TPE, professions libérales et artisans. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
     },
     implementation: {
       fr: "Implémentation IA à Morières-lès-Avignon : automatisation devis BTP, gestion patients cabinets libéraux, agents conversationnels SAV commerces, optimisation comptabilité TPE, content marketing local. RGPD strict.",

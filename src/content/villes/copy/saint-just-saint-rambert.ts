@@ -42,8 +42,8 @@ export const SAINT_JUST_SAINT_RAMBERT_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Just-Saint-Rambert : agents conversationnels B2B, prédiction maintenance industrielle, classification photos cultures, automatisation devis BTP. Loire Forez Agglo.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Just-Saint-Rambert : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants TPE/PME pondulois.",
-      en: "Coaching 1-to-1 à Saint-Just-Saint-Rambert : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants TPE/PME pondulois.",
+      fr: "Coaching 1-to-1 à Saint-Just-Saint-Rambert : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants PME/TPE pondulois.",
+      en: "Coaching 1-to-1 à Saint-Just-Saint-Rambert : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants PME/TPE pondulois.",
     },
   },
   faqGeolocalisee: [

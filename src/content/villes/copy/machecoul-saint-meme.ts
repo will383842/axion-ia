@@ -42,8 +42,8 @@ export const MACHECOUL_SAINT_MEME_COPY: VilleCopy = {
       en: "Implémentation IA à Machecoul-Saint-Même : automatisation traçabilité agroalimentaire, gestion qualité, agents conversationnels B2B, facturation et logistique PME.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Machecoul-Saint-Même : sessions dans vos locaux (usine, atelier, bureau) ou en visio. Dirigeants TPE/PME agroalimentaires et artisans du sud 44 souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Machecoul-Saint-Même : sessions dans vos locaux (usine, atelier, bureau) ou en visio. Dirigeants TPE/PME agroalimentaires et artisans du sud 44 souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Machecoul-Saint-Même : sessions dans vos locaux (usine, atelier, bureau) ou en visio. Dirigeants PME/TPE agroalimentaires et artisans du sud 44 souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Machecoul-Saint-Même : sessions dans vos locaux (usine, atelier, bureau) ou en visio. Dirigeants PME/TPE agroalimentaires et artisans du sud 44 souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

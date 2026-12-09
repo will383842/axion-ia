@@ -42,8 +42,8 @@ export const PORT_DE_BOUC_COPY: VilleCopy = {
       en: "Implémentation IA à Port-de-Bouc : automatisation reporting maintenance, agents conversationnels logistique, extraction données industrielles. Bassin de Fos.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Port-de-Bouc : sessions pour dirigeants TPE/PME industriels et managers de la zone Fos souhaitant maîtriser l'IA appliquée à leur métier.",
-      en: "Coaching 1-to-1 à Port-de-Bouc : sessions pour dirigeants TPE/PME industriels et managers de la zone Fos souhaitant maîtriser l'IA appliquée à leur métier.",
+      fr: "Coaching 1-to-1 à Port-de-Bouc : sessions pour dirigeants PME/TPE industriels et managers de la zone Fos souhaitant maîtriser l'IA appliquée à leur métier.",
+      en: "Coaching 1-to-1 à Port-de-Bouc : sessions pour dirigeants PME/TPE industriels et managers de la zone Fos souhaitant maîtriser l'IA appliquée à leur métier.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const PORT_DE_BOUC_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les sous-traitants industriels de Port-de-Bouc ?",
-      a: "Oui, nous accompagnons les TPE et PME sous-traitants industriels de Port-de-Bouc sur leurs cas IA : automatisation reporting maintenance, planification interventions, extraction données techniques, conformité documentaire.",
+      a: "Oui, nous accompagnons les PME et TPE sous-traitants industriels de Port-de-Bouc sur leurs cas IA : automatisation reporting maintenance, planification interventions, extraction données techniques, conformité documentaire.",
     },
     {
       q: "Accompagnez-vous les entreprises de logistique portuaire ?",
@@ -65,7 +65,7 @@ export const PORT_DE_BOUC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Port-de-Bouc ?",
-      a: "Nos consultants interviennent sur site à Port-de-Bouc sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Port-de-Bouc dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

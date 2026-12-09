@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const THIONVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Thionville, ville de Moselle au cœur du bassin transfrontalier luxembourgeois. Marquée par l'histoire sidérurgique de la vallée de la Fensch et portée aujourd'hui par les dizaines de milliers de travailleurs frontaliers vers le Luxembourg, Thionville mêle PME tertiaires, sous-traitance industrielle, commerces, artisanat et services. Nous y ancrons l'IA dans le concret : devis, relances, gestion administrative multilingue, support client.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les PME et TPE de Thionville, ville de Moselle au cœur du bassin transfrontalier luxembourgeois. Marquée par l'histoire sidérurgique de la vallée de la Fensch et portée aujourd'hui par les dizaines de milliers de travailleurs frontaliers vers le Luxembourg, Thionville mêle PME tertiaires, sous-traitance industrielle, commerces, artisanat et services. Nous y ancrons l'IA dans le concret : devis, relances, gestion administrative multilingue, support client.",
   pitchEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Thionville, ville de Moselle au cœur du bassin transfrontalier luxembourgeois. Marquée par l'histoire sidérurgique de la vallée de la Fensch et portée aujourd'hui par les dizaines de milliers de travailleurs frontaliers vers le Luxembourg, Thionville mêle PME tertiaires, sous-traitance industrielle, commerces, artisanat et services. Nous y ancrons l'IA dans le concret : devis, relances, gestion administrative multilingue, support client.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les PME et TPE de Thionville, ville de Moselle au cœur du bassin transfrontalier luxembourgeois. Marquée par l'histoire sidérurgique de la vallée de la Fensch et portée aujourd'hui par les dizaines de milliers de travailleurs frontaliers vers le Luxembourg, Thionville mêle PME tertiaires, sous-traitance industrielle, commerces, artisanat et services. Nous y ancrons l'IA dans le concret : devis, relances, gestion administrative multilingue, support client.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thionville (Moselle), dans le bassin frontalier du Luxembourg. Nous accompagnons en priorité les TPE et PME locales : PME tertiaires et de services, sous-traitance industrielle de la vallée de la Fensch, commerces, artisans du bâtiment et professions libérales. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thionville (Moselle), dans le bassin frontalier du Luxembourg. Nous accompagnons en priorité les PME et TPE locales : PME tertiaires et de services, sous-traitance industrielle de la vallée de la Fensch, commerces, artisans du bâtiment et professions libérales. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thionville (Moselle), dans le bassin frontalier du Luxembourg. Nous accompagnons en priorité les TPE et PME locales : PME tertiaires et de services, sous-traitance industrielle de la vallée de la Fensch, commerces, artisans du bâtiment et professions libérales. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thionville (Moselle), dans le bassin frontalier du Luxembourg. Nous accompagnons en priorité les PME et TPE locales : PME tertiaires et de services, sous-traitance industrielle de la vallée de la Fensch, commerces, artisans du bâtiment et professions libérales. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   seoHook: "frontalier Luxembourg & industrie",
   ecosystemFr:
-    "Thionville, deuxième ville de Moselle, a transformé son passé sidérurgique — héritage des hauts-fourneaux de la vallée de la Fensch — en une économie de services tournée vers le Luxembourg, où travaillent des dizaines de milliers de frontaliers. Le tissu local associe PME tertiaires et de services, sous-traitance industrielle et métallurgique, logistique, commerces, artisanat du bâtiment et professions libérales. Ces TPE et PME, souvent en environnement multilingue et concurrentiel, gagnent à automatiser devis, relances et gestion administrative.",
+    "Thionville, deuxième ville de Moselle, a transformé son passé sidérurgique — héritage des hauts-fourneaux de la vallée de la Fensch — en une économie de services tournée vers le Luxembourg, où travaillent des dizaines de milliers de frontaliers. Le tissu local associe PME tertiaires et de services, sous-traitance industrielle et métallurgique, logistique, commerces, artisanat du bâtiment et professions libérales. Ces PME et TPE, souvent en environnement multilingue et concurrentiel, gagnent à automatiser devis, relances et gestion administrative.",
   ecosystemEn:
-    "Thionville, deuxième ville de Moselle, a transformé son passé sidérurgique — héritage des hauts-fourneaux de la vallée de la Fensch — en une économie de services tournée vers le Luxembourg, où travaillent des dizaines de milliers de frontaliers. Le tissu local associe PME tertiaires et de services, sous-traitance industrielle et métallurgique, logistique, commerces, artisanat du bâtiment et professions libérales. Ces TPE et PME, souvent en environnement multilingue et concurrentiel, gagnent à automatiser devis, relances et gestion administrative.",
+    "Thionville, deuxième ville de Moselle, a transformé son passé sidérurgique — héritage des hauts-fourneaux de la vallée de la Fensch — en une économie de services tournée vers le Luxembourg, où travaillent des dizaines de milliers de frontaliers. Le tissu local associe PME tertiaires et de services, sous-traitance industrielle et métallurgique, logistique, commerces, artisanat du bâtiment et professions libérales. Ces PME et TPE, souvent en environnement multilingue et concurrentiel, gagnent à automatiser devis, relances et gestion administrative.",
   distancesFr:
     "Thionville est sur l'axe TER/TGV Metz-Luxembourg : Metz est à 30 km (20 min), Luxembourg-Ville à 30 km (20 min) et l'aéroport de Luxembourg à 45 km. Nous intervenons partout en France, sur place ou à distance, y compris à Yutz, Hayange, dans la vallée de la Fensch, à Cattenom et dans le bassin frontalier.",
   distancesEn:
@@ -30,16 +30,16 @@ export const THIONVILLE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Thionville : diagnostic des devis, relances et process administratifs des PME tertiaires, sous-traitants industriels et commerces du bassin frontalier. ROI chiffré, priorité TPE/PME.",
-      en: "Audit IA à Thionville : diagnostic des devis, relances et process administratifs des PME tertiaires, sous-traitants industriels et commerces du bassin frontalier. ROI chiffré, priorité TPE/PME.",
+      fr: "Audit IA à Thionville : diagnostic des devis, relances et process administratifs des PME tertiaires, sous-traitants industriels et commerces du bassin frontalier. ROI chiffré, priorité PME/TPE.",
+      en: "Audit IA à Thionville : diagnostic des devis, relances et process administratifs des PME tertiaires, sous-traitants industriels et commerces du bassin frontalier. ROI chiffré, priorité PME/TPE.",
     },
     interventions: {
       fr: "Interventions IA sur site à Thionville : formats courts adaptés au bureau, à l'atelier, au commerce ou au cabinet. Vos équipes repartent autonomes sur leurs outils IA.",
       en: "Interventions IA sur site à Thionville : formats courts adaptés au bureau, à l'atelier, au commerce ou au cabinet. Vos équipes repartent autonomes sur leurs outils IA.",
     },
     implementation: {
-      fr: "Implémentation IA à Thionville : agents conversationnels B2B multilingues, automatisation des devis et relances, classification de documents, suivi de production pour TPE et PME.",
-      en: "Implémentation IA à Thionville : agents conversationnels B2B multilingues, automatisation des devis et relances, classification de documents, suivi de production pour TPE et PME.",
+      fr: "Implémentation IA à Thionville : agents conversationnels B2B multilingues, automatisation des devis et relances, classification de documents, suivi de production pour PME et TPE.",
+      en: "Implémentation IA à Thionville : agents conversationnels B2B multilingues, automatisation des devis et relances, classification de documents, suivi de production pour PME et TPE.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Thionville : sessions au bureau, à l'atelier, au commerce ou en visio. Pour dirigeants et professions libérales thionvilloises qui veulent piloter l'IA eux-mêmes.",
@@ -58,7 +58,7 @@ export const THIONVILLE_COPY: VilleCopy = {
           "Thionville vit à l'heure du Luxembourg : 52 % des salariés de la zone d'emploi franchissent la frontière et la région compte près de 126 600 frontaliers. Vos sites et applicatifs doivent être pensés bilingues dès l'origine — devis, espaces clients, facturation et prise de rendez-vous calés sur deux pays.",
           "La ZAC Europort à Illange-Uckange — 185 hectares reconvertis de l'ancien site ArcelorMittal en parc multimodal route-rail-fleuve, avec les implantations Weerts, Chevallier/Logistry, l'usine d'hydrogène H2V et le terminal ferroviaire Chine-Europe — appelle des portails de suivi de commandes, des interfaces EDI et de l'e-commerce B2B logistique.",
           "L'industrie reste un pilier : la centrale EDF de Cattenom (environ 2 080 salariés à 7 km) et sa filière de sous-traitance, la métallurgie héritée de la vallée de la Fensch (Hayange, Florange, Uckange) — autant de fournisseurs qui ont besoin de configurateurs techniques, de portails fournisseurs et de moteurs de devis intelligents.",
-          "Le centre, les commerces et les acteurs de santé comme le CHR Metz-Thionville structurent une demande tertiaire forte ; les TPE/PME du centre-ville et l'écosystème du tiers-lieu Thi'Pi gagnent à des sites vitrines performants, des boutiques en ligne et des prises de rendez-vous automatisées.",
+          "Le centre, les commerces et les acteurs de santé comme le CHR Metz-Thionville structurent une demande tertiaire forte ; les PME/TPE du centre-ville et l'écosystème du tiers-lieu Thi'Pi gagnent à des sites vitrines performants, des boutiques en ligne et des prises de rendez-vous automatisées.",
         ],
         methodology: [
           {
@@ -84,7 +84,7 @@ export const THIONVILLE_COPY: VilleCopy = {
           {
             step: "Formation et autonomie",
             detail:
-              "Passation aux équipes : vous administrez vos contenus, vos fiches produits et vos paramètres IA en toute autonomie. Documentation remise, aucune dépendance contractuelle obligatoire — la solution est reprenable en interne ou par tout prestataire.",
+              "Passation aux équipes : vous administrez vos contenus, vos fiches produits et vos paramètres IA en toute autonomie. Documentation remise, aucune dépendance contractuelle obligatoire.",
           },
         ],
         pricing: [
@@ -132,11 +132,11 @@ export const THIONVILLE_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai puis-je obtenir un devis pour mon projet de site ou de plateforme à Thionville ?",
-            a: "Nous transmettons un devis à partir de 24 à 48 heures selon la complexité du projet. Un site vitrine pour un commerce du centre est cadré vite ; un portail logistique Europort ou une plateforme SaaS frontalière demande un atelier de cadrage plus approfondi avant chiffrage.",
+            a: "Nous transmettons un devis selon la complexité du projet. Un site vitrine pour un commerce du centre est cadré vite ; un portail logistique Europort ou une plateforme SaaS frontalière demande un atelier de cadrage plus approfondi avant chiffrage.",
           },
         ],
         guarantees:
-          "Code sur mesure, sans verrou éditeur : vous restez propriétaire de votre site, de votre plateforme et de vos données, reprenables en interne ou par tout prestataire mosellan. Hébergement en Union européenne conforme au RGPD par défaut, DPO sur demande — un impératif dans le bassin transfrontalier de Thionville. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et les briques IA. Devis transmis à partir de 24 à 48 heures selon la complexité. Aucun chiffre de performance n'est promis sans mesure : engagements sur les temps de chargement et le référencement local définis contractuellement, vérifiables à la mise en ligne.",
+          "Code sur mesure, sans verrou éditeur : de votre plateforme et de vos données. Hébergement en Union européenne conforme au RGPD par défaut, DPO sur demande — un impératif dans le bassin transfrontalier de Thionville. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et les briques IA. Devis transmis selon la complexité. Aucun chiffre de performance n'est promis sans mesure : engagements sur les temps de chargement et le référencement local définis contractuellement, vérifiables à la mise en ligne.",
       },
       en: {
         hero: "Axion-IA designs AI-augmented websites and SaaS platforms for Thionville's distinctive economy, where over half the workforce of the employment zone commutes to Luxembourg and where business is structured around the border. We build bilingual portals, cross-border customer areas and quote and order-tracking tools for service SMEs facing the Grand Duchy, logistics operators on the Europort zone (Illange-Uckange), industrial subcontractors in the Fensch valley, and the supplier ecosystem around the EDF Cattenom nuclear plant and the CHR Metz-Thionville hospital. Custom code, UX/UI, mobile, multi-CMS e-commerce, GDPR-compliant EU hosting.",
@@ -218,11 +218,11 @@ export const THIONVILLE_COPY: VilleCopy = {
           },
           {
             q: "How quickly can I get a quote for my site or platform project in Thionville?",
-            a: "We send a quote from 24 to 48 hours depending on project complexity. A showcase site for a downtown retailer is scoped quickly; a Europort logistics portal or a cross-border SaaS platform requires a deeper framing workshop before pricing.",
+            a: "We send a quote based on project complexity. A showcase site for a downtown retailer is scoped quickly; a Europort logistics portal or a cross-border SaaS platform requires a deeper framing workshop before pricing.",
           },
         ],
         guarantees:
-          "Custom code, no vendor lock-in: you own your site, your platform and your data, transferable in-house or to any Moselle provider. EU hosting, GDPR-compliant by default, DPO on request — essential in Thionville's cross-border basin. We cover UX/UI, mobile, multi-CMS e-commerce and AI features. Quote sent from 24 to 48 hours depending on complexity. No performance figure promised without measurement: load-time and local SEO commitments are defined contractually and verifiable at go-live.",
+          "Custom code, no vendor lock-in: you own your site, your platform and your data, transferable in-house or to any Moselle provider. EU hosting, GDPR-compliant by default, DPO on request — essential in Thionville's cross-border basin. We cover UX/UI, mobile, multi-CMS e-commerce and AI features. Quote sent based on complexity. No performance figure promised without measurement: load-time and local SEO commitments are defined contractually and verifiable at go-live.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const THIONVILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Thionville et dans le nord mosellan ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Thionville et du bassin frontalier (Yutz, Hayange, vallée de la Fensch, Cattenom). Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Thionville et du bassin frontalier (Yutz, Hayange, vallée de la Fensch, Cattenom). Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Accompagnez-vous les entreprises tournées vers le Luxembourg ?",
@@ -238,7 +238,7 @@ export const THIONVILLE_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec la sous-traitance industrielle de la Fensch ?",
-      a: "Oui, sous-traitants et ateliers métallurgiques font partie de notre cible TPE/PME. Suivi de production, classification de documents techniques, automatisation des devis et relances.",
+      a: "Oui, sous-traitants et ateliers métallurgiques font partie de notre cible PME/TPE. Suivi de production, classification de documents techniques, automatisation des devis et relances.",
     },
     {
       q: "Quels services pour les commerces et artisans thionvillois ?",

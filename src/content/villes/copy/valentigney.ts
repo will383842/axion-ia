@@ -9,9 +9,9 @@ export const VALENTIGNEY_COPY: VilleCopy = {
   pitchEn:
     "Valentigney (25), commune du Pays de Montbéliard dans le Doubs, est le berceau historique de Peugeot (fondé en 1810). Tissu PME sous-traitance automobile et mécanique, TPE usinage de précision, industrie métallurgique, commerces, services aux entreprises du bassin industriel. Axion-IA couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valentigney (25). Nous accompagnons TPE et PME du Pays de Montbéliard : sous-traitants automobile et mécanique, usineurs de précision, métallurgistes, commerçants et prestataires services aux entreprises du bassin industriel historique.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valentigney (25). Nous accompagnons PME et TPE du Pays de Montbéliard : sous-traitants automobile et mécanique, usineurs de précision, métallurgistes, commerçants et prestataires services aux entreprises du bassin industriel historique.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valentigney (25). Nous accompagnons TPE et PME du Pays de Montbéliard : sous-traitants automobile et mécanique, usineurs de précision, métallurgistes, commerçants et prestataires services aux entreprises du bassin industriel historique.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valentigney (25). Nous accompagnons PME et TPE du Pays de Montbéliard : sous-traitants automobile et mécanique, usineurs de précision, métallurgistes, commerçants et prestataires services aux entreprises du bassin industriel historique.",
   seoHook: "sous-traitance automobile & usinage précision",
   ecosystemFr:
     "Valentigney est une commune industrielle du Pays de Montbéliard (10 501 habitants), berceau historique de Peugeot (1810). Économie structurée autour de la sous-traitance automobile, l'usinage de précision, la métallurgie et la reconversion industrielle vers l'industrie du futur. Bassin d'emploi partagé avec Audincourt, Sochaux et Montbéliard.",
@@ -60,8 +60,8 @@ export const VALENTIGNEY_COPY: VilleCopy = {
       a: "Oui, automatisation programmation CNC, contrôle dimensionnel assisté IA, optimisation parcours outils, gestion stocks matières premières, devis automatisés pièces sur plan.",
     },
     {
-      q: "Quels tarifs pour les TPE et PME industrielles de Valentigney ?",
-      a: "Pour les TPE et PME industrielles de Valentigney, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : contrôle qualité, maintenance prédictive, automatisation traçabilité, ordonnancement production.",
+      q: "Quels tarifs pour les PME et TPE industrielles de Valentigney ?",
+      a: "Pour les PME et TPE industrielles de Valentigney, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : contrôle qualité, maintenance prédictive, automatisation traçabilité, ordonnancement production.",
     },
     {
       q: "Comment se déroule une mission à Valentigney ?",

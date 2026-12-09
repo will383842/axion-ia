@@ -14,9 +14,9 @@ export const SAINT_MANDRIER_SUR_MER_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Mandrier-sur-Mer (83). Nous accompagnons TPE pêcheurs, restaurateurs, commerçants, artisans et PME du tourisme, du nautisme et des services à la défense de la presqu'île et de la rade de Toulon. Audit sur place sur mesure.",
   seoHook: "marine nationale & tourisme balnéaire",
   ecosystemFr:
-    "Saint-Mandrier-sur-Mer est une presqu'île fermant la rade de Toulon, dominée par la présence forte de la Marine nationale (école des fusiliers marins, base aéronavale). Tourisme balnéaire, pêche artisanale, port de plaisance, nautisme. Tissu de TPE/PME tourisme, restauration, commerce de proximité et services aux familles de militaires.",
+    "Saint-Mandrier-sur-Mer est une presqu'île fermant la rade de Toulon, dominée par la présence forte de la Marine nationale (école des fusiliers marins, base aéronavale). Tourisme balnéaire, pêche artisanale, port de plaisance, nautisme. Tissu de PME/TPE tourisme, restauration, commerce de proximité et services aux familles de militaires.",
   ecosystemEn:
-    "Saint-Mandrier-sur-Mer est une presqu'île fermant la rade de Toulon, dominée par la présence forte de la Marine nationale (école des fusiliers marins, base aéronavale). Tourisme balnéaire, pêche artisanale, port de plaisance, nautisme. Tissu de TPE/PME tourisme, restauration, commerce de proximité et services aux familles de militaires.",
+    "Saint-Mandrier-sur-Mer est une presqu'île fermant la rade de Toulon, dominée par la présence forte de la Marine nationale (école des fusiliers marins, base aéronavale). Tourisme balnéaire, pêche artisanale, port de plaisance, nautisme. Tissu de PME/TPE tourisme, restauration, commerce de proximité et services aux familles de militaires.",
   distancesFr:
     "Toulon centre à 25 min par D18 ou navette maritime (12 min). La Seyne-sur-Mer à 15 min. Six-Fours-les-Plages à 20 min. Gare TGV Toulon à 30 min. Aéroport Toulon-Hyères à 35 min. Navettes maritimes régulières vers Toulon centre.",
   distancesEn:
@@ -42,8 +42,8 @@ export const SAINT_MANDRIER_SUR_MER_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Mandrier-sur-Mer : yield management hôtelier, agents conversationnels réservation multilingues, marketing IA tourisme rade de Toulon, automatisation administrative TPE. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Mandrier-sur-Mer : sessions pour restaurateurs, hôteliers, artisans et dirigeants TPE/PME de la presqu'île souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Saint-Mandrier-sur-Mer : sessions pour restaurateurs, hôteliers, artisans et dirigeants TPE/PME de la presqu'île souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Mandrier-sur-Mer : sessions pour restaurateurs, hôteliers, artisans et dirigeants PME/TPE de la presqu'île souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Saint-Mandrier-sur-Mer : sessions pour restaurateurs, hôteliers, artisans et dirigeants PME/TPE de la presqu'île souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

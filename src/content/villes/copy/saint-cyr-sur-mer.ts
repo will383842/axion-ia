@@ -40,8 +40,8 @@ export const SAINT_CYR_SUR_MER_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Cyr-sur-Mer : automatisation réservations, agents IA œnotourisme, CRM domaines viticoles, gestion stocks, traduction multilingue. Baie Lecques.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Cyr-sur-Mer : sessions adaptées dirigeants TPE/PME, vignerons AOC Bandol, hôteliers et restaurateurs de la baie des Lecques.",
-      en: "Coaching 1-to-1 à Saint-Cyr-sur-Mer : sessions adaptées dirigeants TPE/PME, vignerons AOC Bandol, hôteliers et restaurateurs de la baie des Lecques.",
+      fr: "Coaching 1-to-1 à Saint-Cyr-sur-Mer : sessions adaptées dirigeants PME/TPE, vignerons AOC Bandol, hôteliers et restaurateurs de la baie des Lecques.",
+      en: "Coaching 1-to-1 à Saint-Cyr-sur-Mer : sessions adaptées dirigeants PME/TPE, vignerons AOC Bandol, hôteliers et restaurateurs de la baie des Lecques.",
     },
   },
   faqGeolocalisee: [
@@ -59,11 +59,11 @@ export const SAINT_CYR_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants à Saint-Cyr-sur-Mer ?",
-      a: "Oui, sessions 1-to-1 adaptées dirigeants TPE/PME, vignerons et hôteliers de la baie des Lecques. Sur site ou visio, dès {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées dirigeants PME/TPE, vignerons et hôteliers de la baie des Lecques. Sur site ou visio, dès {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour une mission à Saint-Cyr-sur-Mer ?",
-      a: "Intervention sous 5 jours ouvrés. Nous intervenons sur site.",
+      a: "Intervention dans un délai précisé au devis. Nous intervenons sur site.",
     },
   ],
 };

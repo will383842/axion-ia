@@ -38,8 +38,8 @@ export const LA_FERRIERE_COPY: VilleCopy = {
       en: "Interventions IA sur site à La Ferrière : formats adaptés à la PME industrielle, l'entreprise BTP, l'artisan ou le cabinet libéral. Vos équipes repartent autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à La Ferrière : planification chantiers BTP, gestion production industrielle, CRM clients, automatisation devis et facturation, agents conversationnels pour les TPE/PME yonnaises.",
-      en: "Implémentation IA à La Ferrière : planification chantiers BTP, gestion production industrielle, CRM clients, automatisation devis et facturation, agents conversationnels pour les TPE/PME yonnaises.",
+      fr: "Implémentation IA à La Ferrière : planification chantiers BTP, gestion production industrielle, CRM clients, automatisation devis et facturation, agents conversationnels pour les PME/TPE yonnaises.",
+      en: "Implémentation IA à La Ferrière : planification chantiers BTP, gestion production industrielle, CRM clients, automatisation devis et facturation, agents conversationnels pour les PME/TPE yonnaises.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à La Ferrière : sessions dans vos locaux ou en visio. Dirigeants TPE artisans, gérants PME industrielles et BTP, commerçants et professions libérales de l'agglomération yonnaise.",
@@ -65,7 +65,7 @@ export const LA_FERRIERE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à La Ferrière ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à La Ferrière. Format flexible : dans vos locaux, en visio ou en espace partagé à La Roche-sur-Yon. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à La Ferrière. Format flexible : dans vos locaux, en visio ou en espace partagé à La Roche-sur-Yon. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

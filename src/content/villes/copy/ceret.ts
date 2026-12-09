@@ -42,8 +42,8 @@ export const CERET_COPY: VilleCopy = {
       en: "Implémentation IA à Céret : tri qualité cerises/fruits par vision, chatbots tourisme culturel multilingues, gestion galeries d'art, automatisation traçabilité. Vallespir.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Céret : sessions dans votre atelier, exploitation, galerie ou en visio. Dirigeants arboriculteurs, artisans d'art, commerçants, professions libérales, gérants TPE/PME cérétans.",
-      en: "Coaching 1-to-1 à Céret : sessions dans votre atelier, exploitation, galerie ou en visio. Dirigeants arboriculteurs, artisans d'art, commerçants, professions libérales, gérants TPE/PME cérétans.",
+      fr: "Coaching 1-to-1 à Céret : sessions dans votre atelier, exploitation, galerie ou en visio. Dirigeants arboriculteurs, artisans d'art, commerçants, professions libérales, gérants PME/TPE cérétans.",
+      en: "Coaching 1-to-1 à Céret : sessions dans votre atelier, exploitation, galerie ou en visio. Dirigeants arboriculteurs, artisans d'art, commerçants, professions libérales, gérants PME/TPE cérétans.",
     },
   },
   faqGeolocalisee: [

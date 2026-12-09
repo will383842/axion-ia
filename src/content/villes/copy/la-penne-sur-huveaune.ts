@@ -42,8 +42,8 @@ export const LA_PENNE_SUR_HUVEAUNE_COPY: VilleCopy = {
       en: "Implémentation IA à La Penne-sur-Huveaune : automatisation gestion commerciale, agents conversationnels clients, CRM augmentés, classification documents, gestion stocks. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Penne-sur-Huveaune : sessions pour dirigeants TPE/PME, commerçants et artisans de la vallée de l'Huveaune souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à La Penne-sur-Huveaune : sessions pour dirigeants TPE/PME, commerçants et artisans de la vallée de l'Huveaune souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à La Penne-sur-Huveaune : sessions pour dirigeants PME/TPE, commerçants et artisans de la vallée de l'Huveaune souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à La Penne-sur-Huveaune : sessions pour dirigeants PME/TPE, commerçants et artisans de la vallée de l'Huveaune souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

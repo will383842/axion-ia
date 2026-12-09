@@ -30,8 +30,8 @@ export const VILLE_D_AVRAY_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Ville-d'Avray : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets de conseil et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Ville-d'Avray : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets de conseil et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Ville-d'Avray : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets de conseil et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
+      en: "Audit IA à Ville-d'Avray : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets de conseil et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site à Ville-d'Avray : formations pratiques dans votre cabinet, bureau ou local commercial. Équipes repartent autonomes sur outils IA configurés pour leur métier.",
@@ -42,8 +42,8 @@ export const VILLE_D_AVRAY_COPY: VilleCopy = {
       en: "Implémentation IA à Ville-d'Avray : agents conversationnels, automatisation administrative, CRM augmentés, classification documents. Adapté aux cabinets conseil, professions libérales et PME du secteur Vélizy-Versailles.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ville-d'Avray : sessions sur mesure dans votre cabinet, bureau ou en visio. Dirigeants TPE/PME, consultants indépendants et professions libérales souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Ville-d'Avray : sessions sur mesure dans votre cabinet, bureau ou en visio. Dirigeants TPE/PME, consultants indépendants et professions libérales souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Ville-d'Avray : sessions sur mesure dans votre cabinet, bureau ou en visio. Dirigeants PME/TPE, consultants indépendants et professions libérales souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Ville-d'Avray : sessions sur mesure dans votre cabinet, bureau ou en visio. Dirigeants PME/TPE, consultants indépendants et professions libérales souhaitant maîtriser l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [

@@ -1,5 +1,5 @@
 // AUTO-GENERATED 2026-05-27 — T3 batch complement Claude Code (Will).
-// Brétigny-sur-Orge (91, Essonne) — sud IDF, ancienne base aérienne reconvertie (ZAC), pôle santé, TPE/PME.
+// Brétigny-sur-Orge (91, Essonne) — sud IDF, ancienne base aérienne reconvertie (ZAC), pôle santé, PME/TPE.
 
 import type { VilleCopy } from "./types";
 
@@ -34,22 +34,22 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
       en: "Audit IA à Brétigny : diagnostic adapté aux TPE indépendantes, PME tertiaires sud-Essonne et structures de santé bréthignolaises. ROI mesurable, audit sur place dès {{price:audit-flash|flat}} accessible aux petites structures.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Brétigny : formats adaptés aux TPE/PME. Demi-journée à 2 jours, vos équipes (assistants, commerciaux, médecins) repartent avec outils IA configurés métier.",
-      en: "Interventions IA sur site à Brétigny : formats adaptés aux TPE/PME. Demi-journée à 2 jours, vos équipes (assistants, commerciaux, médecins) repartent avec outils IA configurés métier.",
+      fr: "Interventions IA sur site à Brétigny : formats adaptés aux PME/TPE. Demi-journée à 2 jours, vos équipes (assistants, commerciaux, médecins) repartent avec outils IA configurés métier.",
+      en: "Interventions IA sur site à Brétigny : formats adaptés aux PME/TPE. Demi-journée à 2 jours, vos équipes (assistants, commerciaux, médecins) repartent avec outils IA configurés métier.",
     },
     implementation: {
       fr: "Implémentation IA à Brétigny : agents conversationnels, automatisation gestion RDV (santé), CRM augmentés, classification documents. Adapté aux structures sud-Essonne et professions libérales.",
       en: "Implémentation IA à Brétigny : agents conversationnels, automatisation gestion RDV (santé), CRM augmentés, classification documents. Adapté aux structures sud-Essonne et professions libérales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Brétigny : sessions confidentielles dans vos bureaux ou en visio. Médecins, indépendants, gérants TPE/PME bréthignolaises souhaitant maîtriser l'IA dans leur pilotage.",
-      en: "Coaching 1-to-1 à Brétigny : sessions confidentielles dans vos bureaux ou en visio. Médecins, indépendants, gérants TPE/PME bréthignolaises souhaitant maîtriser l'IA dans leur pilotage.",
+      fr: "Coaching 1-to-1 à Brétigny : sessions confidentielles dans vos bureaux ou en visio. Médecins, indépendants, gérants PME/TPE bréthignolaises souhaitant maîtriser l'IA dans leur pilotage.",
+      en: "Coaching 1-to-1 à Brétigny : sessions confidentielles dans vos bureaux ou en visio. Médecins, indépendants, gérants PME/TPE bréthignolaises souhaitant maîtriser l'IA dans leur pilotage.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Brétigny-sur-Orge des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous travaillons une économie sud-essonnienne en pleine reconversion, où l'ancienne base aérienne 217 (1300 ha) laisse place à la ZAC Clause-Bois Badeau (130 ha, 6500 logements) et à un parc d'activités tourné vers la logistique et l'agriculture urbaine, pendant que le tissu reste porté par les PME tertiaires, les TPE artisanales, les commerces du centre-ville et les professions de santé du bassin. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Brétigny, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Brétigny-sur-Orge des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous travaillons une économie sud-essonnienne en pleine reconversion, où l'ancienne base aérienne 217 (1300 ha) laisse place à la ZAC Clause-Bois Badeau (130 ha, 6500 logements) et à un parc d'activités tourné vers la logistique et l'agriculture urbaine, pendant que le tissu reste porté par les PME tertiaires, les TPE artisanales, les commerces du centre-ville et les professions de santé du bassin. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Brétigny, itérations à distance.",
         whyHere: [
           "La ZAC Clause-Bois Badeau, née sur l'emprise de la base aérienne 217, attire de nouvelles PME tertiaires et de services autour des 6500 logements programmés : terrain idéal pour des sites vitrines, portails clients et plateformes métier sur mesure, ou des outils existants augmentés à l'IA (recherche sémantique, espaces clients) sans refonte coûteuse ni interruption d'activité.",
           "Pôle santé sud-Essonne dense — centre hospitalier, cabinets médicaux, professions libérales installées vers le centre-ville et Saint-Michel-sur-Orge : nos chatbots RAG et agents conversationnels gèrent la prise de RDV, l'orientation patient et la transcription de consultations, dans un cadre RGPD-santé strict, secret médical respecté et hébergement UE maîtrisé.",
@@ -60,7 +60,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Cadrage à Brétigny",
             detail:
-              "Atelier sur site — centre-ville, ZAC Clause-Bois Badeau ou parc d'activités de l'ex-base 217 : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes métier. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, ZAC Clause-Bois Badeau ou parc d'activités de l'ex-base 217 : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes métier. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -80,7 +80,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible) avec documentation. Vos équipes pilotent l'outil en autonomie depuis Brétigny, sans verrou technique ni abonnement imposé ; reprise possible par un prestataire sud-Essonne ou en interne.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible) avec documentation. Vos équipes pilotent l'outil en autonomie depuis Brétigny, reprise possible par un prestataire sud-Essonne ou en interne.",
           },
         ],
         pricing: [
@@ -116,7 +116,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
           },
           {
             q: "Mes données de santé restent-elles en Europe ?",
-            a: "Oui. Pour les cabinets, le centre hospitalier sud-Essonne et les professions libérales bréthignolaises, toute la chaîne est hébergeable en UE, conforme RGPD et au secret médical, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos données patients et de vos modèles, repris en interne si besoin.",
+            a: "Oui. Pour les cabinets, le centre hospitalier sud-Essonne et les professions libérales bréthignolaises, toute la chaîne est hébergeable en UE, conforme RGPD et au secret médical, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos données patients et de vos modèles.",
           },
           {
             q: "Pouvez-vous équiper une PME de la ZAC Clause-Bois Badeau ?",
@@ -132,10 +132,10 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant — un cabinet ou un commerce du centre ne coupe jamais son activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, pas de lock-in, transférable à tout prestataire sud-Essonne ou repris par vos équipes en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant — un cabinet ou un commerce du centre ne coupe jamais son activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : pas de lock-in.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Brétigny-sur-Orge des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous travaillons une économie sud-essonnienne en pleine reconversion, où l'ancienne base aérienne 217 (1300 ha) laisse place à la ZAC Clause-Bois Badeau (130 ha, 6500 logements) et à un parc d'activités tourné vers la logistique et l'agriculture urbaine, pendant que le tissu reste porté par les PME tertiaires, les TPE artisanales, les commerces du centre-ville et les professions de santé du bassin. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Brétigny, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Brétigny-sur-Orge des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous travaillons une économie sud-essonnienne en pleine reconversion, où l'ancienne base aérienne 217 (1300 ha) laisse place à la ZAC Clause-Bois Badeau (130 ha, 6500 logements) et à un parc d'activités tourné vers la logistique et l'agriculture urbaine, pendant que le tissu reste porté par les PME tertiaires, les TPE artisanales, les commerces du centre-ville et les professions de santé du bassin. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Brétigny, itérations à distance.",
         whyHere: [
           "La ZAC Clause-Bois Badeau, née sur l'emprise de la base aérienne 217, attire de nouvelles PME tertiaires et de services autour des 6500 logements programmés : terrain idéal pour des sites vitrines, portails clients et plateformes métier sur mesure, ou des outils existants augmentés à l'IA (recherche sémantique, espaces clients) sans refonte coûteuse ni interruption d'activité.",
           "Pôle santé sud-Essonne dense — centre hospitalier, cabinets médicaux, professions libérales installées vers le centre-ville et Saint-Michel-sur-Orge : nos chatbots RAG et agents conversationnels gèrent la prise de RDV, l'orientation patient et la transcription de consultations, dans un cadre RGPD-santé strict, secret médical respecté et hébergement UE maîtrisé.",
@@ -146,7 +146,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Cadrage à Brétigny",
             detail:
-              "Atelier sur site — centre-ville, ZAC Clause-Bois Badeau ou parc d'activités de l'ex-base 217 : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes métier. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, ZAC Clause-Bois Badeau ou parc d'activités de l'ex-base 217 : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes métier. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -166,7 +166,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible) avec documentation. Vos équipes pilotent l'outil en autonomie depuis Brétigny, sans verrou technique ni abonnement imposé ; reprise possible par un prestataire sud-Essonne ou en interne.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible) avec documentation. Vos équipes pilotent l'outil en autonomie depuis Brétigny, reprise possible par un prestataire sud-Essonne ou en interne.",
           },
         ],
         pricing: [
@@ -202,7 +202,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
           },
           {
             q: "Mes données de santé restent-elles en Europe ?",
-            a: "Oui. Pour les cabinets, le centre hospitalier sud-Essonne et les professions libérales bréthignolaises, toute la chaîne est hébergeable en UE, conforme RGPD et au secret médical, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos données patients et de vos modèles, repris en interne si besoin.",
+            a: "Oui. Pour les cabinets, le centre hospitalier sud-Essonne et les professions libérales bréthignolaises, toute la chaîne est hébergeable en UE, conforme RGPD et au secret médical, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos données patients et de vos modèles.",
           },
           {
             q: "Pouvez-vous équiper une PME de la ZAC Clause-Bois Badeau ?",
@@ -218,7 +218,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant — un cabinet ou un commerce du centre ne coupe jamais son activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, pas de lock-in, transférable à tout prestataire sud-Essonne ou repris par vos équipes en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant — un cabinet ou un commerce du centre ne coupe jamais son activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : pas de lock-in.",
       },
     },
   },

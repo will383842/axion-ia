@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const BAYONNE_COPY: VilleCopy = {
   pitchFr:
-    "Bayonne (64), capitale économique du Pays basque à la confluence de la Nive et de l'Adour, conjugue port, agroalimentaire de terroir (jambon, chocolat), commerce, tourisme et sous-traitance aéronautique du bassin Pau-Bayonne. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME bayonnaises, les ETI en complément.",
+    "Bayonne (64), capitale économique du Pays basque à la confluence de la Nive et de l'Adour, conjugue port, agroalimentaire de terroir (jambon, chocolat), commerce, tourisme et sous-traitance aéronautique du bassin Pau-Bayonne. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les PME et TPE bayonnaises, les ETI en complément.",
   pitchEn:
-    "Bayonne (64), capitale économique du Pays basque à la confluence de la Nive et de l'Adour, conjugue port, agroalimentaire de terroir (jambon, chocolat), commerce, tourisme et sous-traitance aéronautique du bassin Pau-Bayonne. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME bayonnaises, les ETI en complément.",
+    "Bayonne (64), capitale économique du Pays basque à la confluence de la Nive et de l'Adour, conjugue port, agroalimentaire de terroir (jambon, chocolat), commerce, tourisme et sous-traitance aéronautique du bassin Pau-Bayonne. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les PME et TPE bayonnaises, les ETI en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bayonne et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — artisans de bouche et chocolatiers, négoce du port de l'Adour, commerces du Petit Bayonne, hôtellerie-restauration et sous-traitants aéronautiques — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bayonne et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les PME et TPE locales — artisans de bouche et chocolatiers, négoce du port de l'Adour, commerces du Petit Bayonne, hôtellerie-restauration et sous-traitants aéronautiques — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bayonne et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — artisans de bouche et chocolatiers, négoce du port de l'Adour, commerces du Petit Bayonne, hôtellerie-restauration et sous-traitants aéronautiques — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bayonne et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les PME et TPE locales — artisans de bouche et chocolatiers, négoce du port de l'Adour, commerces du Petit Bayonne, hôtellerie-restauration et sous-traitants aéronautiques — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "port, agroalimentaire & aéronautique",
   ecosystemFr:
-    "Le tissu bayonnais mêle agroalimentaire de terroir (jambon de Bayonne, chocolat), port de commerce et de pêche sur l'Adour, commerce et tourisme, et sous-traitance aéronautique du bassin Pau-Bayonne. Une majorité de TPE et PME familiales, quelques ETI industrielles.",
+    "Le tissu bayonnais mêle agroalimentaire de terroir (jambon de Bayonne, chocolat), port de commerce et de pêche sur l'Adour, commerce et tourisme, et sous-traitance aéronautique du bassin Pau-Bayonne. Une majorité de PME et TPE familiales, quelques ETI industrielles.",
   ecosystemEn:
-    "Le tissu bayonnais mêle agroalimentaire de terroir (jambon de Bayonne, chocolat), port de commerce et de pêche sur l'Adour, commerce et tourisme, et sous-traitance aéronautique du bassin Pau-Bayonne. Une majorité de TPE et PME familiales, quelques ETI industrielles.",
+    "Le tissu bayonnais mêle agroalimentaire de terroir (jambon de Bayonne, chocolat), port de commerce et de pêche sur l'Adour, commerce et tourisme, et sous-traitance aéronautique du bassin Pau-Bayonne. Une majorité de PME et TPE familiales, quelques ETI industrielles.",
   distancesFr:
     "Gare de Bayonne en centre-ville sur la ligne Paris-Hendaye. Aéroport de Biarritz-Pays basque à 8 km. Anglet et Biarritz à 10 min, Saint-Jean-de-Luz à 25 min, frontière espagnole à 30 min.",
   distancesEn:
@@ -42,8 +42,8 @@ export const BAYONNE_COPY: VilleCopy = {
       en: "Implémentation IA à Bayonne : agents de réservation et de relation client pour l'hôtellerie-restauration, prévision des stocks pour l'agroalimentaire, automatisation administrative du négoce portuaire.",
     },
     unAUn: {
-      fr: "Coaching un-à-un à Bayonne : sessions dans vos locaux ou en visio pour les dirigeants de TPE/PME bayonnaises — artisans, négociants, hôteliers, gérants de commerce du Pays basque.",
-      en: "Coaching un-à-un à Bayonne : sessions dans vos locaux ou en visio pour les dirigeants de TPE/PME bayonnaises — artisans, négociants, hôteliers, gérants de commerce du Pays basque.",
+      fr: "Coaching un-à-un à Bayonne : sessions dans vos locaux ou en visio pour les dirigeants de PME/TPE bayonnaises — artisans, négociants, hôteliers, gérants de commerce du Pays basque.",
+      en: "Coaching un-à-un à Bayonne : sessions dans vos locaux ou en visio pour les dirigeants de PME/TPE bayonnaises — artisans, négociants, hôteliers, gérants de commerce du Pays basque.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Bayonne : plateformes et boutiques en ligne avec IA intégrée pour les chocolatiers, conserveries, hôtels et commerces du BAB — réservation, recommandation, multilingue FR/ES/basque.",
@@ -84,7 +84,7 @@ export const BAYONNE_COPY: VilleCopy = {
           {
             step: "Mise en ligne & autonomie",
             detail:
-              "Mise en production, formation de vos équipes à l'administration du site et des agents IA, documentation remise. Vous gardez la main — code, données et comptes restent chez vous, transférables à tout prestataire du Pays basque ou repris en interne.",
+              "Mise en production, formation de vos équipes à l'administration du site et des agents IA, documentation remise. Vous gardez la main — code, données et comptes restent chez vous.",
           },
         ],
         pricing: [
@@ -132,11 +132,11 @@ export const BAYONNE_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevons-nous un devis pour un site à Bayonne ?",
-            a: "Un devis vous est remis à partir de 24-48 h selon la complexité, après un premier échange. La grille tarifaire est publique.",
+            a: "Un devis vous est remis selon la complexité, après un premier échange. La grille tarifaire est publique.",
           },
         ],
         guarantees:
-          "Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande — essentiel pour le e-commerce des producteurs basques et les données du négoce portuaire. Aucun verrou éditeur : code, données et comptes restent intégralement chez vous, transférables à tout prestataire du Pays basque ou repris en interne. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop) et l'intégration IA. Devis remis à partir de 24-48 h selon la complexité, grille tarifaire publique.",
+          "Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande — essentiel pour le e-commerce des producteurs basques et les données du négoce portuaire. Aucun verrou éditeur : code, données et comptes restent intégralement chez vous. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop) et l'intégration IA. Devis remis selon la complexité, grille tarifaire publique.",
       },
       en: {
         hero: "Bayonne and the BAB area (Bayonne-Anglet-Biarritz) has a fabric like no other: the Adour port, France's 9th, exports corn from the Maïsica silos by rail and hosts the Boucau-Tarnos steel industry (Celsa, Laminoir des Landes), TIMAC AGRO fertilizers and the CHANE bitumen terminal; the Technocité aeronautics-composites cluster (Pika Composites, Dassault in Anglet, Turbomeca subcontracting) accounts for 10,000 jobs; the Basque coast forms the world's 3rd surf-industry hub (Olatu incubator, Eurosima); and local agri-food lives off Jambon de Bayonne PGI and chocolate. Axion-IA builds AI-augmented websites and SaaS platforms for these businesses — from Basque producers' e-commerce to Izarbel software publishers.",
@@ -218,11 +218,11 @@ export const BAYONNE_COPY: VilleCopy = {
           },
           {
             q: "How fast do we get a quote for a site in Bayonne?",
-            a: "A quote is provided from 24-48 h depending on complexity, after a first exchange. Pricing is public.",
+            a: "A quote is provided depending on complexity, after a first exchange. Pricing is public.",
           },
         ],
         guarantees:
-          "EU hosting by default, GDPR compliance, DPO on request — essential for Basque producers' e-commerce and port-trade data. No vendor lock-in: code, data and accounts remain fully yours, transferable to any Basque Country provider or taken in-house. We cover UX/UI, mobile-first, multi-CMS e-commerce (WooCommerce, Shopify, PrestaShop) and AI integration. Quote provided from 24-48 h depending on complexity, public pricing.",
+          "EU hosting by default, GDPR compliance, DPO on request — essential for Basque producers' e-commerce and port-trade data. No vendor lock-in: code, data and accounts remain fully yours, transferable to any Basque Country provider or taken in-house. We cover UX/UI, mobile-first, multi-CMS e-commerce (WooCommerce, Shopify, PrestaShop) and AI integration. Quote provided depending on complexity, public pricing.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const BAYONNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Bayonne et dans le BAB ?",
-      a: "Oui, Axion-IA se déplace sur site à Bayonne, Anglet, Biarritz et dans tout le Pays basque. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
+      a: "Oui, Axion-IA se déplace sur site à Bayonne, Anglet, Biarritz et dans tout le Pays basque. Nous accompagnons en priorité les PME et TPE, puis les ETI en complément.",
     },
     {
       q: "Travaillez-vous avec les artisans de bouche et chocolatiers bayonnais ?",
@@ -246,7 +246,7 @@ export const BAYONNE_COPY: VilleCopy = {
     },
     {
       q: "Faut-il être une grande entreprise pour travailler avec Axion-IA à Bayonne ?",
-      a: "Non. Notre cœur de cible, ce sont les TPE et PME bayonnaises. Un Audit sur place permet de démarrer petit, à tarif public, avec un ROI quantifié avant tout engagement.",
+      a: "Non. Notre cœur de cible, ce sont les PME et TPE bayonnaises. Un Audit sur place permet de démarrer petit, à tarif public, avec un ROI quantifié avant tout engagement.",
     },
     {
       q: "Comment se déroule une mission IA à Bayonne ?",

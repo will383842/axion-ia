@@ -42,8 +42,8 @@ export const MABLY_COPY: VilleCopy = {
       en: "Implémentation IA à Mably : agents conversationnels B2B/patient, classification photos textile, prédiction maintenance industrielle, automatisation workflow. Roannais Agglomération.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mably : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels textile, médecins, avocats, artisans, gérants TPE/PME mablyssois.",
-      en: "Coaching 1-to-1 à Mably : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels textile, médecins, avocats, artisans, gérants TPE/PME mablyssois.",
+      fr: "Coaching 1-to-1 à Mably : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels textile, médecins, avocats, artisans, gérants PME/TPE mablyssois.",
+      en: "Coaching 1-to-1 à Mably : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels textile, médecins, avocats, artisans, gérants PME/TPE mablyssois.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const CHATILLON_SUR_CHALARONNE_COPY: VilleCopy = {
       en: "Implémentation IA à Châtillon-sur-Chalaronne : agents conversationnels visiteurs patrimoine médiéval multilingue, classification photos pisciculture, traçabilité poissons Dombes, automatisation réservations.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Châtillon-sur-Chalaronne : sessions dans votre site patrimonial, exploitation, commerce ou en visio. Acteurs tourisme, pisciculteurs, agriculteurs, artisans, gérants TPE/PME châtillonnais.",
-      en: "Coaching 1-to-1 à Châtillon-sur-Chalaronne : sessions dans votre site patrimonial, exploitation, commerce ou en visio. Acteurs tourisme, pisciculteurs, agriculteurs, artisans, gérants TPE/PME châtillonnais.",
+      fr: "Coaching 1-to-1 à Châtillon-sur-Chalaronne : sessions dans votre site patrimonial, exploitation, commerce ou en visio. Acteurs tourisme, pisciculteurs, agriculteurs, artisans, gérants PME/TPE châtillonnais.",
+      en: "Coaching 1-to-1 à Châtillon-sur-Chalaronne : sessions dans votre site patrimonial, exploitation, commerce ou en visio. Acteurs tourisme, pisciculteurs, agriculteurs, artisans, gérants PME/TPE châtillonnais.",
     },
   },
   faqGeolocalisee: [

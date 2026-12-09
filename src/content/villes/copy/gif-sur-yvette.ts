@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GIF_SUR_YVETTE_COPY: VilleCopy = {
   pitchFr:
-    "À Gif-sur-Yvette, au cœur du plateau de Saclay, Axion-IA accompagne les TPE et PME de la deeptech, de la recherche, des services scientifiques et des startups. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leurs opérations, sans complexité inutile.",
+    "À Gif-sur-Yvette, au cœur du plateau de Saclay, Axion-IA accompagne les PME et TPE de la deeptech, de la recherche, des services scientifiques et des startups. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leurs opérations, sans complexité inutile.",
   pitchEn:
-    "À Gif-sur-Yvette, au cœur du plateau de Saclay, Axion-IA accompagne les TPE et PME de la deeptech, de la recherche, des services scientifiques et des startups. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leurs opérations, sans complexité inutile.",
+    "À Gif-sur-Yvette, au cœur du plateau de Saclay, Axion-IA accompagne les PME et TPE de la deeptech, de la recherche, des services scientifiques et des startups. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leurs opérations, sans complexité inutile.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Gif-sur-Yvette pour accompagner les TPE et PME locales. Située sur le plateau de Saclay, la commune accueille le CNRS, le CEA et fait partie de l'université Paris-Saclay, un écosystème deeptech parmi les plus denses d'Europe. Auprès des startups, spin-offs, laboratoires et prestataires de services scientifiques, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Gif-sur-Yvette pour accompagner les PME et TPE locales. Située sur le plateau de Saclay, la commune accueille le CNRS, le CEA et fait partie de l'université Paris-Saclay, un écosystème deeptech parmi les plus denses d'Europe. Auprès des startups, spin-offs, laboratoires et prestataires de services scientifiques, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Gif-sur-Yvette pour accompagner les TPE et PME locales. Située sur le plateau de Saclay, la commune accueille le CNRS, le CEA et fait partie de l'université Paris-Saclay, un écosystème deeptech parmi les plus denses d'Europe. Auprès des startups, spin-offs, laboratoires et prestataires de services scientifiques, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Gif-sur-Yvette pour accompagner les PME et TPE locales. Située sur le plateau de Saclay, la commune accueille le CNRS, le CEA et fait partie de l'université Paris-Saclay, un écosystème deeptech parmi les plus denses d'Europe. Auprès des startups, spin-offs, laboratoires et prestataires de services scientifiques, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales.",
   seoHook: "deeptech, recherche & Saclay",
   ecosystemFr:
     "Gif-sur-Yvette occupe une place stratégique sur le plateau de Saclay, l'un des principaux clusters scientifiques d'Europe. La commune accueille des centres du CNRS et du CEA et s'inscrit dans le périmètre de l'université Paris-Saclay, qui rassemble laboratoires, grandes écoles et programmes de recherche de premier plan. Cet environnement génère un écosystème dense de startups deeptech, de spin-offs académiques et de prestataires de services scientifiques. Ce tissu de TPE et de jeunes PME innovantes, souvent à court de ressources sur les fonctions support, trouve dans Axion-IA un partenaire pour automatiser son administratif et fiabiliser ses opérations.",
@@ -30,8 +30,8 @@ export const GIF_SUR_YVETTE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Un audit IA à Gif-sur-Yvette analyse sur site les processus d'une startup ou d'un laboratoire, pour identifier les automatisations à plus fort ROI : gestion de projet, reporting, traitement documentaire et fonctions support, adaptées aux ressources d'une TPE ou PME.",
-      en: "Un audit IA à Gif-sur-Yvette analyse sur site les processus d'une startup ou d'un laboratoire, pour identifier les automatisations à plus fort ROI : gestion de projet, reporting, traitement documentaire et fonctions support, adaptées aux ressources d'une TPE ou PME.",
+      fr: "Un audit IA à Gif-sur-Yvette analyse sur site les processus d'une startup ou d'un laboratoire, pour identifier les automatisations à plus fort ROI : gestion de projet, reporting, traitement documentaire et fonctions support, adaptées aux ressources d'une PME ou TPE.",
+      en: "Un audit IA à Gif-sur-Yvette analyse sur site les processus d'une startup ou d'un laboratoire, pour identifier les automatisations à plus fort ROI : gestion de projet, reporting, traitement documentaire et fonctions support, adaptées aux ressources d'une PME ou TPE.",
     },
     interventions: {
       fr: "Nos interventions à Gif-sur-Yvette automatisent les tâches répétitives des jeunes PME deeptech : reporting, gestion administrative, suivi des financements et relation client, sans bouleverser vos outils existants.",
@@ -42,8 +42,8 @@ export const GIF_SUR_YVETTE_COPY: VilleCopy = {
       en: "L'implémentation à Gif-sur-Yvette déploie des solutions IA durables pour les startups et acteurs de la recherche, avec une attention forte à la confidentialité des travaux scientifiques et à la conformité RGPD des données traitées.",
     },
     unAUn: {
-      fr: "Nos sessions un-à-un à Gif-sur-Yvette forment les fondateurs et dirigeants de TPE et PME innovantes à intégrer l'IA dans leur quotidien, avec des cas concrets issus de la deeptech, de la recherche et des services scientifiques.",
-      en: "Nos sessions un-à-un à Gif-sur-Yvette forment les fondateurs et dirigeants de TPE et PME innovantes à intégrer l'IA dans leur quotidien, avec des cas concrets issus de la deeptech, de la recherche et des services scientifiques.",
+      fr: "Nos sessions un-à-un à Gif-sur-Yvette forment les fondateurs et dirigeants de PME et TPE innovantes à intégrer l'IA dans leur quotidien, avec des cas concrets issus de la deeptech, de la recherche et des services scientifiques.",
+      en: "Nos sessions un-à-un à Gif-sur-Yvette forment les fondateurs et dirigeants de PME et TPE innovantes à intégrer l'IA dans leur quotidien, avec des cas concrets issus de la deeptech, de la recherche et des services scientifiques.",
     },
     sitesWeb: {
       fr: "Pour les acteurs de Gif-sur-Yvette, nous concevons des sites web et plateformes augmentés par l'IA : portails de présentation deeptech, prise de contact qualifiée pour investisseurs et partenaires, et assistants traitant les demandes entrantes.",
@@ -53,7 +53,7 @@ export const GIF_SUR_YVETTE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Gif-sur-Yvette des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails deeptech, chatbot RAG multilingue ancré sur vos publications, recherche sémantique, agents et automatisations. Pensé pour le plateau de Saclay, où le CNRS (campus de 64 hectares, plus de 1 300 chercheurs et ingénieurs), le CEA, CentraleSupélec sur le plateau de Moulon et le synchrotron SOLEIL voisin nourrissent un écosystème dense de startups deeptech, de spin-offs académiques et de prestataires scientifiques. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Gif-sur-Yvette, itérations à distance avec vos fondateurs et vos équipes de recherche.",
+        hero: "Axion-IA conçoit et augmente à Gif-sur-Yvette des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails deeptech, chatbot RAG multilingue ancré sur vos publications, recherche sémantique, agents et automatisations. Pensé pour le plateau de Saclay, où le CNRS (campus de 64 hectares, plus de 1 300 chercheurs et ingénieurs), le CEA, CentraleSupélec sur le plateau de Moulon et le synchrotron SOLEIL voisin nourrissent un écosystème dense de startups deeptech, de spin-offs académiques et de prestataires scientifiques. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Gif-sur-Yvette, itérations à distance avec vos fondateurs et vos équipes de recherche.",
         whyHere: [
           "Cluster scientifique Paris-Saclay (CNRS, CEA, CentraleSupélec sur le plateau de Moulon, grandes écoles) : nous construisons des portails de présentation deeptech et des plateformes de valorisation de la recherche, avec UX/UI sur mesure capable d'expliquer des travaux complexes — physique, matériaux, biologie — à des investisseurs et partenaires non spécialistes, et de structurer une data room claire.",
           "Tissu de spin-offs et jeunes PME innovantes issues des laboratoires (le CNRS revendique une soixantaine de startups nées de ses unités franciliennes) aux fonctions support limitées : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse — recherche sémantique sur la documentation technique, chatbot RAG ancré sur vos publications et brevets, mobile-first pour vos visiteurs en conférence.",
@@ -64,7 +64,7 @@ export const GIF_SUR_YVETTE_COPY: VilleCopy = {
           {
             step: "Cadrage à Gif-sur-Yvette",
             detail:
-              "Atelier sur site (vos locaux sur le plateau de Saclay ou de Moulon, à proximité des centres CNRS/CEA, de CentraleSupélec et de l'université Paris-Saclay) : objectifs, parcours utilisateurs, audit de la stack, des contenus scientifiques et des contraintes de confidentialité. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (vos locaux sur le plateau de Saclay ou de Moulon, à proximité des centres CNRS/CEA, de CentraleSupélec et de l'université Paris-Saclay) : objectifs, parcours utilisateurs, audit de la stack, des contenus scientifiques et des contraintes de confidentialité. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const GIF_SUR_YVETTE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), avec documentation et transfert de compétences. Vos équipes scientifiques et fondateurs pilotent l'outil en autonomie depuis Gif-sur-Yvette, sans verrou, sans abonnement imposé ni dépendance à un prestataire unique.",
+              "Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), avec documentation et transfert de compétences. Vos équipes scientifiques et fondateurs pilotent l'outil en autonomie depuis Gif-sur-Yvette, sans verrou.",
           },
         ],
         pricing: [
@@ -124,7 +124,7 @@ export const GIF_SUR_YVETTE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Gif-sur-Yvette, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, ce qui sécurise des budgets de startup deeptech souvent calés sur une levée ou un appel à projets précis.",
+            a: "Oui. Après le cadrage sur site à Gif-sur-Yvette, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, ce qui sécurise des budgets de startup deeptech souvent calés sur une levée ou un appel à projets précis.",
           },
           {
             q: "Pouvez-vous valoriser nos publications et brevets en ligne ?",
@@ -136,10 +136,10 @@ export const GIF_SUR_YVETTE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, un atout pour des budgets de startup deeptech serrés et calés sur une levée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine campagne. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. L'ensemble est transférable à tout prestataire francilien du plateau de Saclay ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, un atout pour des budgets de startup deeptech serrés et calés sur une levée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine campagne. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Gif-sur-Yvette des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails deeptech, chatbot RAG multilingue ancré sur vos publications, recherche sémantique, agents et automatisations. Pensé pour le plateau de Saclay, où le CNRS (campus de 64 hectares, plus de 1 300 chercheurs et ingénieurs), le CEA, CentraleSupélec sur le plateau de Moulon et le synchrotron SOLEIL voisin nourrissent un écosystème dense de startups deeptech, de spin-offs académiques et de prestataires scientifiques. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Gif-sur-Yvette, itérations à distance avec vos fondateurs et vos équipes de recherche.",
+        hero: "Axion-IA conçoit et augmente à Gif-sur-Yvette des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails deeptech, chatbot RAG multilingue ancré sur vos publications, recherche sémantique, agents et automatisations. Pensé pour le plateau de Saclay, où le CNRS (campus de 64 hectares, plus de 1 300 chercheurs et ingénieurs), le CEA, CentraleSupélec sur le plateau de Moulon et le synchrotron SOLEIL voisin nourrissent un écosystème dense de startups deeptech, de spin-offs académiques et de prestataires scientifiques. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Gif-sur-Yvette, itérations à distance avec vos fondateurs et vos équipes de recherche.",
         whyHere: [
           "Cluster scientifique Paris-Saclay (CNRS, CEA, CentraleSupélec sur le plateau de Moulon, grandes écoles) : nous construisons des portails de présentation deeptech et des plateformes de valorisation de la recherche, avec UX/UI sur mesure capable d'expliquer des travaux complexes — physique, matériaux, biologie — à des investisseurs et partenaires non spécialistes, et de structurer une data room claire.",
           "Tissu de spin-offs et jeunes PME innovantes issues des laboratoires (le CNRS revendique une soixantaine de startups nées de ses unités franciliennes) aux fonctions support limitées : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse — recherche sémantique sur la documentation technique, chatbot RAG ancré sur vos publications et brevets, mobile-first pour vos visiteurs en conférence.",
@@ -150,7 +150,7 @@ export const GIF_SUR_YVETTE_COPY: VilleCopy = {
           {
             step: "Cadrage à Gif-sur-Yvette",
             detail:
-              "Atelier sur site (vos locaux sur le plateau de Saclay ou de Moulon, à proximité des centres CNRS/CEA, de CentraleSupélec et de l'université Paris-Saclay) : objectifs, parcours utilisateurs, audit de la stack, des contenus scientifiques et des contraintes de confidentialité. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (vos locaux sur le plateau de Saclay ou de Moulon, à proximité des centres CNRS/CEA, de CentraleSupélec et de l'université Paris-Saclay) : objectifs, parcours utilisateurs, audit de la stack, des contenus scientifiques et des contraintes de confidentialité. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const GIF_SUR_YVETTE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), avec documentation et transfert de compétences. Vos équipes scientifiques et fondateurs pilotent l'outil en autonomie depuis Gif-sur-Yvette, sans verrou, sans abonnement imposé ni dépendance à un prestataire unique.",
+              "Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), avec documentation et transfert de compétences. Vos équipes scientifiques et fondateurs pilotent l'outil en autonomie depuis Gif-sur-Yvette, sans verrou.",
           },
         ],
         pricing: [
@@ -210,7 +210,7 @@ export const GIF_SUR_YVETTE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Gif-sur-Yvette, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, ce qui sécurise des budgets de startup deeptech souvent calés sur une levée ou un appel à projets précis.",
+            a: "Oui. Après le cadrage sur site à Gif-sur-Yvette, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, ce qui sécurise des budgets de startup deeptech souvent calés sur une levée ou un appel à projets précis.",
           },
           {
             q: "Pouvez-vous valoriser nos publications et brevets en ligne ?",
@@ -222,7 +222,7 @@ export const GIF_SUR_YVETTE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, un atout pour des budgets de startup deeptech serrés et calés sur une levée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine campagne. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. L'ensemble est transférable à tout prestataire francilien du plateau de Saclay ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, un atout pour des budgets de startup deeptech serrés et calés sur une levée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine campagne. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
     },
   },
@@ -234,7 +234,7 @@ export const GIF_SUR_YVETTE_COPY: VilleCopy = {
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Gif-sur-Yvette ?",
-      a: "Nous accompagnons en priorité les TPE et PME : startups deeptech, spin-offs, laboratoires, sociétés d'ingénierie et de conseil, prestataires de services scientifiques. Les ETI restent un cas marginal. Notre approche s'adapte aux structures innovantes aux ressources support limitées.",
+      a: "Nous accompagnons en priorité les PME et TPE : startups deeptech, spin-offs, laboratoires, sociétés d'ingénierie et de conseil, prestataires de services scientifiques. Les ETI restent un cas marginal. Notre approche s'adapte aux structures innovantes aux ressources support limitées.",
     },
     {
       q: "L'IA Axion-IA est-elle adaptée à un environnement deeptech exigeant ?",

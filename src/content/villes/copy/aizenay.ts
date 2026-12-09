@@ -38,12 +38,12 @@ export const AIZENAY_COPY: VilleCopy = {
       en: "Interventions IA sur site à Aizenay : formats adaptés aux artisans BTP, PME industrielles, exploitations agricoles et commerces. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
     },
     implementation: {
-      fr: "Implémentation IA à Aizenay : gestion chantiers BTP, automatisation devis artisans, optimisation exploitation agricole, outils prédictifs PME industrielles. Adapté TPE/PME bocage vendéen.",
-      en: "Implémentation IA à Aizenay : gestion chantiers BTP, automatisation devis artisans, optimisation exploitation agricole, outils prédictifs PME industrielles. Adapté TPE/PME bocage vendéen.",
+      fr: "Implémentation IA à Aizenay : gestion chantiers BTP, automatisation devis artisans, optimisation exploitation agricole, outils prédictifs PME industrielles. Adapté PME/TPE bocage vendéen.",
+      en: "Implémentation IA à Aizenay : gestion chantiers BTP, automatisation devis artisans, optimisation exploitation agricole, outils prédictifs PME industrielles. Adapté PME/TPE bocage vendéen.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Aizenay : sessions dans vos locaux ou en visio. Dirigeants TPE/PME artisanat, agriculture, industrie et commerce bocage vendéen.",
-      en: "Coaching 1-to-1 à Aizenay : sessions dans vos locaux ou en visio. Dirigeants TPE/PME artisanat, agriculture, industrie et commerce bocage vendéen.",
+      fr: "Coaching 1-to-1 à Aizenay : sessions dans vos locaux ou en visio. Dirigeants PME/TPE artisanat, agriculture, industrie et commerce bocage vendéen.",
+      en: "Coaching 1-to-1 à Aizenay : sessions dans vos locaux ou en visio. Dirigeants PME/TPE artisanat, agriculture, industrie et commerce bocage vendéen.",
     },
   },
   faqGeolocalisee: [

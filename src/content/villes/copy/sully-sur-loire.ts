@@ -42,8 +42,8 @@ export const SULLY_SUR_LOIRE_COPY: VilleCopy = {
       en: "Implémentation IA à Sully-sur-Loire : agents conversationnels multilingues visiteurs château, automatisation billetterie/réservations, prédiction rendements agricoles, classification photos parcelles, gestion stocks commerce. Adapté tourisme UNESCO + agriculture.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sully-sur-Loire : sessions dans votre site touristique, exploitation, commerce ou en visio. Dirigeants TPE/PME, artisans, agriculteurs, commerçants et gérants du Sullias et est-Loiret.",
-      en: "Coaching 1-to-1 à Sully-sur-Loire : sessions dans votre site touristique, exploitation, commerce ou en visio. Dirigeants TPE/PME, artisans, agriculteurs, commerçants et gérants du Sullias et est-Loiret.",
+      fr: "Coaching 1-to-1 à Sully-sur-Loire : sessions dans votre site touristique, exploitation, commerce ou en visio. Dirigeants PME/TPE, artisans, agriculteurs, commerçants et gérants du Sullias et est-Loiret.",
+      en: "Coaching 1-to-1 à Sully-sur-Loire : sessions dans votre site touristique, exploitation, commerce ou en visio. Dirigeants PME/TPE, artisans, agriculteurs, commerçants et gérants du Sullias et est-Loiret.",
     },
   },
   faqGeolocalisee: [

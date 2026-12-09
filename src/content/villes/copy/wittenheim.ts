@@ -34,8 +34,8 @@ export const WITTENHEIM_COPY: VilleCopy = {
       en: "Audit IA à Wittenheim : diagnostic adapté aux TPE artisans, PME industrielles et logistiques, commerçants et professions libérales de l'agglomération nord de Mulhouse. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Wittenheim : formations adaptées TPE/PME industrielles, logistiques et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
-      en: "Interventions IA sur site à Wittenheim : formations adaptées TPE/PME industrielles, logistiques et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      fr: "Interventions IA sur site à Wittenheim : formations adaptées PME/TPE industrielles, logistiques et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      en: "Interventions IA sur site à Wittenheim : formations adaptées PME/TPE industrielles, logistiques et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
     },
     implementation: {
       fr: "Implémentation IA à Wittenheim : automatisation devis artisans BTP, contrôle qualité PME industrielles, optimisation tournées logistique, classification documents professions libérales, agents conversationnels commerce agglo nord Mulhouse.",
@@ -53,7 +53,7 @@ export const WITTENHEIM_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Wittenheim  : quel budget prévoir ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Wittenheim souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE de Wittenheim souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les PME logistiques à Wittenheim ?",

@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const BOUGUENAIS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Bouguenais (20 530 habitants, Loire-Atlantique), commune de Nantes Métropole située à 6 km au sud-ouest de Nantes. Notre cabinet conçoit du code IA sur mesure (pas de no-code) pour les artisans, commerces et sous-traitants industriels installés près de la zone aéroportuaire D2A et du port industriel de Cheviré. Devis et tarifs publics consultables en ligne.",
+    "Axion-IA accompagne les PME et TPE de Bouguenais (20 530 habitants, Loire-Atlantique), commune de Nantes Métropole située à 6 km au sud-ouest de Nantes. Notre cabinet conçoit du code IA sur mesure (pas de no-code) pour les artisans, commerces et sous-traitants industriels installés près de la zone aéroportuaire D2A et du port industriel de Cheviré. Devis et tarifs publics consultables en ligne.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Bouguenais (20 530 habitants, Loire-Atlantique), commune de Nantes Métropole située à 6 km au sud-ouest de Nantes. Notre cabinet conçoit du code IA sur mesure (pas de no-code) pour les artisans, commerces et sous-traitants industriels installés près de la zone aéroportuaire D2A et du port industriel de Cheviré. Devis et tarifs publics consultables en ligne.",
+    "Axion-IA accompagne les PME et TPE de Bouguenais (20 530 habitants, Loire-Atlantique), commune de Nantes Métropole située à 6 km au sud-ouest de Nantes. Notre cabinet conçoit du code IA sur mesure (pas de no-code) pour les artisans, commerces et sous-traitants industriels installés près de la zone aéroportuaire D2A et du port industriel de Cheviré. Devis et tarifs publics consultables en ligne.",
   directAnswerFr:
-    "Axion-IA se déplace à Bouguenais (44340) pour auditer et automatiser les processus des TPE et PME locales : devis, relances clients, reporting, suivi production. La commune accueille le site Airbus (fuselages centraux), l'aéroport Nantes-Atlantique et le Technocampus Ocean, ce qui structure un tissu dense de sous-traitants en aéronautique, composites et logistique. Notre Audit sur place 4 h débute à {{price:audit-flash|flat}}, les interventions à {{price:intervention-4h|flat}}.",
+    "Axion-IA se déplace à Bouguenais (44340) pour auditer et automatiser les processus des PME et TPE locales : devis, relances clients, reporting, suivi production. La commune accueille le site Airbus (fuselages centraux), l'aéroport Nantes-Atlantique et le Technocampus Ocean, ce qui structure un tissu dense de sous-traitants en aéronautique, composites et logistique. Notre Audit sur place 4 h débute à {{price:audit-flash|flat}}, les interventions à {{price:intervention-4h|flat}}.",
   directAnswerEn:
-    "Axion-IA se déplace à Bouguenais (44340) pour auditer et automatiser les processus des TPE et PME locales : devis, relances clients, reporting, suivi production. La commune accueille le site Airbus (fuselages centraux), l'aéroport Nantes-Atlantique et le Technocampus Ocean, ce qui structure un tissu dense de sous-traitants en aéronautique, composites et logistique. Notre Audit sur place 4 h débute à {{price:audit-flash|flat}}, les interventions à {{price:intervention-4h|flat}}.",
+    "Axion-IA se déplace à Bouguenais (44340) pour auditer et automatiser les processus des PME et TPE locales : devis, relances clients, reporting, suivi production. La commune accueille le site Airbus (fuselages centraux), l'aéroport Nantes-Atlantique et le Technocampus Ocean, ce qui structure un tissu dense de sous-traitants en aéronautique, composites et logistique. Notre Audit sur place 4 h débute à {{price:audit-flash|flat}}, les interventions à {{price:intervention-4h|flat}}.",
   seoHook: "aéronautique, logistique portuaire & composites",
   ecosystemFr:
     "Bouguenais combine deux pôles économiques rares : la zone D2A autour de l'aéroport Nantes-Atlantique (Airbus, équipementiers aéronautiques) et la zone industrialo-portuaire de Cheviré (logistique fluviale, vrac, négoce). Le Technocampus Ocean et le Laboratoire central des Ponts et Chaussées (≈250 salariés) ancrent un écosystème R&D matériaux composites et génie civil. La desserte par la ligne 3 du tramway et sept lignes de bus connecte les TPE locales au centre nantais.",
@@ -43,14 +43,14 @@ export const BOUGUENAIS_COPY: VilleCopy = {
       en: "Implémentation de solutions IA codées sur mesure à Bouguenais (pas de no-code) pour les ETI et PME industrielles du bassin aéroportuaire — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Sessions 1-to-1 à Bouguenais pour dirigeants de TPE/PME : roadmap IA, choix d'outils, pilotage des risques RGPD — dès {{price:intervention-dirigeants|flat}}.",
-      en: "Sessions 1-to-1 à Bouguenais pour dirigeants de TPE/PME : roadmap IA, choix d'outils, pilotage des risques RGPD — dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Sessions 1-to-1 à Bouguenais pour dirigeants de PME/TPE : roadmap IA, choix d'outils, pilotage des risques RGPD — dès {{price:intervention-dirigeants|flat}}.",
+      en: "Sessions 1-to-1 à Bouguenais pour dirigeants de PME/TPE : roadmap IA, choix d'outils, pilotage des risques RGPD — dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Bouguenais des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie où la zone aéroportuaire D2A (Airbus et sa vingtaine d'établissements, équipementiers aéronautiques) côtoie la zone industrialo-portuaire de Cheviré-Port à bois et ses quelque quarante entreprises de logistique, vrac et négoce, sans oublier le tissu de TPE du commerce et de l'artisanat du bourg. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bouguenais, dans vos locaux, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Bouguenais des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie où la zone aéroportuaire D2A (Airbus et sa vingtaine d'établissements, équipementiers aéronautiques) côtoie la zone industrialo-portuaire de Cheviré-Port à bois et ses quelque quarante entreprises de logistique, vrac et négoce, sans oublier le tissu de TPE du commerce et de l'artisanat du bourg. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Bouguenais, dans vos locaux, itérations à distance.",
         whyHere: [
           "Sous-traitance aéronautique et composites de la zone D2A (Airbus, fuselages centraux, équipementiers de la vingtaine d'établissements implantés) : on greffe des portails fournisseurs, du suivi de production et de la recherche documentaire technique augmentée à l'IA, branchés sur votre SI existant — ERP, MES ou GED maison.",
           "Logistique fluviale et négoce de la zone portuaire de Cheviré-Port à bois et ses quelque quarante entreprises : nos applications métier orchestrent devis, suivi de flux, entreposage et reporting, avec des agents qui automatisent les tâches répétitives du vrac, du négoce de bois et de la manutention.",
@@ -61,7 +61,7 @@ export const BOUGUENAIS_COPY: VilleCopy = {
           {
             step: "Cadrage à Bouguenais",
             detail:
-              "Atelier sur site — zone D2A, port de Cheviré-Port à bois, Technocampus ou bourg — pour cerner objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes industrielles. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — zone D2A, port de Cheviré-Port à bois, Technocampus ou bourg — pour cerner objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes industrielles. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -81,7 +81,7 @@ export const BOUGUENAIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes du bassin aéroportuaire nantais pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation et documentation complètes pour reprise interne.",
+              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes du bassin aéroportuaire nantais pilotent l'outil en autonomie, avec passation et documentation complètes pour reprise interne.",
           },
         ],
         pricing: [
@@ -129,14 +129,14 @@ export const BOUGUENAIS_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à Bouguenais — sur la zone D2A, à Cheviré ou au bourg — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
+            a: "Oui. Après le cadrage à Bouguenais — sur la zone D2A, à Cheviré ou au bourg — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour les outils logistiques de Cheviré en activité continue. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in, transférable à tout prestataire local du bassin nantais ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour les outils logistiques de Cheviré en activité continue. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Bouguenais des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie où la zone aéroportuaire D2A (Airbus et sa vingtaine d'établissements, équipementiers aéronautiques) côtoie la zone industrialo-portuaire de Cheviré-Port à bois et ses quelque quarante entreprises de logistique, vrac et négoce, sans oublier le tissu de TPE du commerce et de l'artisanat du bourg. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bouguenais, dans vos locaux, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Bouguenais des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie où la zone aéroportuaire D2A (Airbus et sa vingtaine d'établissements, équipementiers aéronautiques) côtoie la zone industrialo-portuaire de Cheviré-Port à bois et ses quelque quarante entreprises de logistique, vrac et négoce, sans oublier le tissu de TPE du commerce et de l'artisanat du bourg. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Bouguenais, dans vos locaux, itérations à distance.",
         whyHere: [
           "Sous-traitance aéronautique et composites de la zone D2A (Airbus, fuselages centraux, équipementiers de la vingtaine d'établissements implantés) : on greffe des portails fournisseurs, du suivi de production et de la recherche documentaire technique augmentée à l'IA, branchés sur votre SI existant — ERP, MES ou GED maison.",
           "Logistique fluviale et négoce de la zone portuaire de Cheviré-Port à bois et ses quelque quarante entreprises : nos applications métier orchestrent devis, suivi de flux, entreposage et reporting, avec des agents qui automatisent les tâches répétitives du vrac, du négoce de bois et de la manutention.",
@@ -147,7 +147,7 @@ export const BOUGUENAIS_COPY: VilleCopy = {
           {
             step: "Cadrage à Bouguenais",
             detail:
-              "Atelier sur site — zone D2A, port de Cheviré-Port à bois, Technocampus ou bourg — pour cerner objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes industrielles. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — zone D2A, port de Cheviré-Port à bois, Technocampus ou bourg — pour cerner objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes industrielles. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -167,7 +167,7 @@ export const BOUGUENAIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes du bassin aéroportuaire nantais pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation et documentation complètes pour reprise interne.",
+              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes du bassin aéroportuaire nantais pilotent l'outil en autonomie, avec passation et documentation complètes pour reprise interne.",
           },
         ],
         pricing: [
@@ -215,11 +215,11 @@ export const BOUGUENAIS_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à Bouguenais — sur la zone D2A, à Cheviré ou au bourg — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
+            a: "Oui. Après le cadrage à Bouguenais — sur la zone D2A, à Cheviré ou au bourg — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour les outils logistiques de Cheviré en activité continue. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in, transférable à tout prestataire local du bassin nantais ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour les outils logistiques de Cheviré en activité continue. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
     },
   },
@@ -231,7 +231,7 @@ export const BOUGUENAIS_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA peut-il intervenir à Bouguenais ?",
-      a: "Nous intervenons à Bouguenais sous 5 jours ouvrés en moyenne.",
+      a: "Nous intervenons à Bouguenais dans un délai précisé au devis en moyenne.",
     },
     {
       q: "Intervenez-vous aussi à Rezé, Saint-Aignan-Grandlieu ou Bouaye ?",
@@ -243,7 +243,7 @@ export const BOUGUENAIS_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous le plus à Bouguenais ?",
-      a: "Principalement les TPE/PME de l'aéronautique et des composites (zone D2A), la logistique portuaire de Cheviré, le commerce de détail du bourg et les artisans du bâtiment. Les ETI sont accompagnées en complément.",
+      a: "Principalement les PME/TPE de l'aéronautique et des composites (zone D2A), la logistique portuaire de Cheviré, le commerce de détail du bourg et les artisans du bâtiment. Les ETI sont accompagnées en complément.",
     },
     {
       q: "Faites-vous du no-code ou du code sur mesure à Bouguenais ?",

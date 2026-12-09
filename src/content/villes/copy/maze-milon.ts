@@ -42,8 +42,8 @@ export const MAZE_MILON_COPY: VilleCopy = {
       en: "Implémentation IA à Mazé-Milon : prédiction cycles culturaux, traçabilité lots semences, automatisation planning récoltes maraîchères, agents conversationnels pépinières.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mazé-Milon : sessions dans votre exploitation horticole, pépinière, commerce ou en visio. Dirigeants TPE/PME maraîchères, semenciers, artisans, gérants.",
-      en: "Coaching 1-to-1 à Mazé-Milon : sessions dans votre exploitation horticole, pépinière, commerce ou en visio. Dirigeants TPE/PME maraîchères, semenciers, artisans, gérants.",
+      fr: "Coaching 1-to-1 à Mazé-Milon : sessions dans votre exploitation horticole, pépinière, commerce ou en visio. Dirigeants PME/TPE maraîchères, semenciers, artisans, gérants.",
+      en: "Coaching 1-to-1 à Mazé-Milon : sessions dans votre exploitation horticole, pépinière, commerce ou en visio. Dirigeants PME/TPE maraîchères, semenciers, artisans, gérants.",
     },
   },
   faqGeolocalisee: [

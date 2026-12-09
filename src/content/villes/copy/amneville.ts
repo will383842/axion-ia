@@ -14,9 +14,9 @@ export const AMNEVILLE_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Amnéville (57). Nous accompagnons tous types d'activités : TPE hôtels/restaurants pôle thermal, PME loisirs et tourisme (parc zoologique, parc d'attractions, centre thermal, casino), commerçants, artisans BTP, services aux entreprises du sillon mosellan entre Metz et Thionville.",
   seoHook: "tourisme thermal & hôtellerie restauration",
   ecosystemFr:
-    "Amnéville est positionnée dans le sillon mosellan entre Metz (20 min sud) et Thionville (15 min nord), à proximité de l'A31. Pôle touristique régional structuré autour d'Amnéville-les-Thermes (bois de Coulange) : centre thermal, casino, parc zoologique, parc d'attractions Walygator, golf, cinéma multiplexe, salle de spectacle Galaxie. Tissu TPE/PME hôtellerie/restauration/loisirs, commerces, artisans, services. L'ancienne commune de Malancourt-la-Montagne lui est rattachée depuis 1973.",
+    "Amnéville est positionnée dans le sillon mosellan entre Metz (20 min sud) et Thionville (15 min nord), à proximité de l'A31. Pôle touristique régional structuré autour d'Amnéville-les-Thermes (bois de Coulange) : centre thermal, casino, parc zoologique, parc d'attractions Walygator, golf, cinéma multiplexe, salle de spectacle Galaxie. Tissu PME/TPE hôtellerie/restauration/loisirs, commerces, artisans, services. L'ancienne commune de Malancourt-la-Montagne lui est rattachée depuis 1973.",
   ecosystemEn:
-    "Amnéville est positionnée dans le sillon mosellan entre Metz (20 min sud) et Thionville (15 min nord), à proximité de l'A31. Pôle touristique régional structuré autour d'Amnéville-les-Thermes (bois de Coulange) : centre thermal, casino, parc zoologique, parc d'attractions Walygator, golf, cinéma multiplexe, salle de spectacle Galaxie. Tissu TPE/PME hôtellerie/restauration/loisirs, commerces, artisans, services. L'ancienne commune de Malancourt-la-Montagne lui est rattachée depuis 1973.",
+    "Amnéville est positionnée dans le sillon mosellan entre Metz (20 min sud) et Thionville (15 min nord), à proximité de l'A31. Pôle touristique régional structuré autour d'Amnéville-les-Thermes (bois de Coulange) : centre thermal, casino, parc zoologique, parc d'attractions Walygator, golf, cinéma multiplexe, salle de spectacle Galaxie. Tissu PME/TPE hôtellerie/restauration/loisirs, commerces, artisans, services. L'ancienne commune de Malancourt-la-Montagne lui est rattachée depuis 1973.",
   distancesFr:
     "Gare Hagondange à 5 min, Metz à 20 min A31, Thionville à 15 min A31, Luxembourg-Ville à 50 min, aéroport Metz-Nancy-Lorraine à 25 min, aéroport Luxembourg à 50 min. Axe A31 vers Nancy / Luxembourg.",
   distancesEn:
@@ -42,8 +42,8 @@ export const AMNEVILLE_COPY: VilleCopy = {
       en: "Implémentation IA à Amnéville : agents conversationnels multilingues réservation thermes/hôtel, prédiction affluence parcs loisirs, recommandation visiteurs, automatisation devis BTP.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Amnéville : sessions dans votre hôtel, restaurant, parc, commerce ou en visio. Dirigeants tourisme/loisirs, hôteliers, restaurateurs, commerçants, artisans, gérants TPE/PME mosellans.",
-      en: "Coaching 1-to-1 à Amnéville : sessions dans votre hôtel, restaurant, parc, commerce ou en visio. Dirigeants tourisme/loisirs, hôteliers, restaurateurs, commerçants, artisans, gérants TPE/PME mosellans.",
+      fr: "Coaching 1-to-1 à Amnéville : sessions dans votre hôtel, restaurant, parc, commerce ou en visio. Dirigeants tourisme/loisirs, hôteliers, restaurateurs, commerçants, artisans, gérants PME/TPE mosellans.",
+      en: "Coaching 1-to-1 à Amnéville : sessions dans votre hôtel, restaurant, parc, commerce ou en visio. Dirigeants tourisme/loisirs, hôteliers, restaurateurs, commerçants, artisans, gérants PME/TPE mosellans.",
     },
   },
   faqGeolocalisee: [

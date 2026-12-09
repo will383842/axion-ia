@@ -42,8 +42,8 @@ export const AVON_COPY: VilleCopy = {
       en: "Implémentation IA à Avon : automatisation prise de rendez-vous santé, agents conversationnels clients, gestion documentaire professions libérales, optimisation services à la personne. Adapté tissu résidentiel Fontainebleau-Avon.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Avon : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, professions libérales, praticiens santé, commerçants et entrepreneurs du bassin Fontainebleau-Avon.",
-      en: "Coaching 1-to-1 à Avon : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, professions libérales, praticiens santé, commerçants et entrepreneurs du bassin Fontainebleau-Avon.",
+      fr: "Coaching 1-to-1 à Avon : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, professions libérales, praticiens santé, commerçants et entrepreneurs du bassin Fontainebleau-Avon.",
+      en: "Coaching 1-to-1 à Avon : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, professions libérales, praticiens santé, commerçants et entrepreneurs du bassin Fontainebleau-Avon.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const ILLE_SUR_TET_COPY: VilleCopy = {
       en: "Implémentation IA à Ille-sur-Têt : tri qualité fruits par vision, prédiction récoltes, chatbots tourisme nature, automatisation traçabilité arboricole. Vallée de la Têt.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ille-sur-Têt : sessions dans votre exploitation, commerce, atelier ou en visio. Dirigeants arboriculteurs, agriculteurs, artisans, commerçants, gérants TPE/PME illanais.",
-      en: "Coaching 1-to-1 à Ille-sur-Têt : sessions dans votre exploitation, commerce, atelier ou en visio. Dirigeants arboriculteurs, agriculteurs, artisans, commerçants, gérants TPE/PME illanais.",
+      fr: "Coaching 1-to-1 à Ille-sur-Têt : sessions dans votre exploitation, commerce, atelier ou en visio. Dirigeants arboriculteurs, agriculteurs, artisans, commerçants, gérants PME/TPE illanais.",
+      en: "Coaching 1-to-1 à Ille-sur-Têt : sessions dans votre exploitation, commerce, atelier ou en visio. Dirigeants arboriculteurs, agriculteurs, artisans, commerçants, gérants PME/TPE illanais.",
     },
   },
   faqGeolocalisee: [

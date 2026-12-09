@@ -60,7 +60,7 @@ export const YFFINIAC_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les TPE artisans BTP, exploitants agricoles et commerçants d'Yffiniac sur des cas IA pratiques : automatisation devis, gestion parcellaire assistée, agents IA prise de rendez-vous, optimisation planning. Audit sur place {{price:audit-flash|flat}} adapté aux petites structures.",
     },
     {
-      q: "Quels tarifs pour une TPE ou PME de la baie de Saint-Brieuc ?",
+      q: "Quels tarifs pour une PME ou TPE de la baie de Saint-Brieuc ?",
       a: "L'audit sur place propose un tarif d'entrée accessible, accessible aux TPE. Pour les PME de services et exploitants agricoles, les audits Stratégiques et implémentations sont dimensionnés selon vos effectifs et cas d'usage. Tarifs publics, transparents, sans engagement longue durée.",
     },
     {

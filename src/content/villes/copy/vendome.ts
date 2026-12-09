@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const VENDOME_COPY: VilleCopy = {
   pitchFr:
-    "Vendôme (41), sous-préfecture du Loir-et-Cher en bords du Loir, bénéficie d'une desserte TGV exceptionnelle (Paris 42 min, gare TGV Vendôme-Villiers). Abbaye de la Trinité, patrimoine médiéval, tissu TPE/PME diversifié. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Vendôme (41), sous-préfecture du Loir-et-Cher en bords du Loir, bénéficie d'une desserte TGV exceptionnelle (Paris 42 min, gare TGV Vendôme-Villiers). Abbaye de la Trinité, patrimoine médiéval, tissu PME/TPE diversifié. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Vendôme (41), sous-préfecture du Loir-et-Cher en bords du Loir, bénéficie d'une desserte TGV exceptionnelle (Paris 42 min, gare TGV Vendôme-Villiers). Abbaye de la Trinité, patrimoine médiéval, tissu TPE/PME diversifié. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Vendôme (41), sous-préfecture du Loir-et-Cher en bords du Loir, bénéficie d'une desserte TGV exceptionnelle (Paris 42 min, gare TGV Vendôme-Villiers). Abbaye de la Trinité, patrimoine médiéval, tissu PME/TPE diversifié. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vendôme (41). Nous accompagnons tous types d'activités : PME industrielles du Vendômois, TPE artisans BTP, commerçants centre-ville, acteurs du tourisme patrimonial (abbaye de la Trinité), professions libérales, indépendants et services aux entreprises. TGV Paris 42 min.",
   directAnswerEn:
@@ -42,8 +42,8 @@ export const VENDOME_COPY: VilleCopy = {
       en: "Implémentation IA à Vendôme : automatisation production agroalimentaire, agents conversationnels tourisme patrimonial, classification documents administratifs, optimisation gestion cabinet libéral. Atout TGV Paris 42 min.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vendôme : sessions dans votre atelier, commerce, cabinet ou en visio. Dirigeants PME industrielles, artisans, hébergeurs, professions libérales, gérants TPE/PME vendômoises.",
-      en: "Coaching 1-to-1 à Vendôme : sessions dans votre atelier, commerce, cabinet ou en visio. Dirigeants PME industrielles, artisans, hébergeurs, professions libérales, gérants TPE/PME vendômoises.",
+      fr: "Coaching 1-to-1 à Vendôme : sessions dans votre atelier, commerce, cabinet ou en visio. Dirigeants PME industrielles, artisans, hébergeurs, professions libérales, gérants PME/TPE vendômoises.",
+      en: "Coaching 1-to-1 à Vendôme : sessions dans votre atelier, commerce, cabinet ou en visio. Dirigeants PME industrielles, artisans, hébergeurs, professions libérales, gérants PME/TPE vendômoises.",
     },
   },
   faqGeolocalisee: [
