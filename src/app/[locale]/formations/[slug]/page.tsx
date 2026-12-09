@@ -20,6 +20,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 
 import { Container } from "@/components/layout/Container";
+import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { SERVICE_BY_ID, serviceOfficial } from "@/content/services";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { buildCourseJsonLd, buildProductMetadata } from "@/lib/seo";
 import { routing, type Locale } from "@/i18n/routing";
@@ -99,7 +101,8 @@ export async function generateMetadata({
   if (!f) return {};
 
   const loc = locale as Locale;
-  const title = `${f.titre} — Formation IA · Axion-IA`;
+  // Un seul séparateur « · » ; la marque vient du gabarit (R15).
+  const title = `${f.titre} · Formation IA`;
   const description =
     `Formation professionnelle continue dispensée par Axion-IA — ${f.dureeHeures} h, ` +
     `${libelleModaliteMinuscule(f.modalite)}.`;
@@ -291,25 +294,18 @@ export default async function FormationSlugPage({ params }: { params: Promise<Pa
       <section className="bg-paper border-border border-b py-14 sm:py-18">
         <Container>
           <div className="max-w-3xl">
-            {/* Breadcrumb léger — A4 : /formations n'existe pas → niveau retiré */}
-            <nav aria-label="Fil d'Ariane" className="mb-6">
-              <ol className="text-fg-muted flex items-center gap-1.5 text-sm">
-                <li>
-                  <a href={`/${locale}`} className="hover:text-terracotta transition-colors">
-                    Accueil
-                  </a>
-                </li>
-                <li aria-hidden="true" className="text-fg-muted">
-                  /
-                </li>
-                <li
-                  aria-current="page"
-                  className="text-fg max-w-[200px] truncate font-medium sm:max-w-none"
-                >
-                  {f.titre}
-                </li>
-              </ol>
-            </nav>
+            {/* Fil d'Ariane visible ET déclaré à Google (BreadcrumbList de la même liste) */}
+            <div className="mb-6">
+              <Breadcrumbs
+                items={[
+                  {
+                    href: "/formations",
+                    label: serviceOfficial(SERVICE_BY_ID.formations, locale !== "en"),
+                  },
+                  { href: `/formations/${slug}`, label: f.titre },
+                ]}
+              />
+            </div>
 
             {/* Numéro + badges */}
             <div className="mb-4 flex flex-wrap items-center gap-2">
