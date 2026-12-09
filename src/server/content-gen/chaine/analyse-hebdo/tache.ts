@@ -8,6 +8,7 @@
  */
 
 import type { Prisma, PrismaClient } from "../../../../../prisma/generated/client";
+import { lireCoutsParJobEtRole } from "@/server/seo-pilotage/lecture-unique/depenses";
 import type { AppelAnalyste } from "./analyste";
 import { demanderPropositions } from "./analyste";
 import { bornesSemaine, construireDossier, type CoutSemaine, type StatutJob } from "./dossier";
@@ -123,10 +124,7 @@ export async function tacheAnalyseHebdo(deps: DepsAnalyseHebdo): Promise<IssueAn
       where: { createdAt: { gte: debut, lt: finExclue } },
       select: { role: true, code: true },
     }),
-    deps.prisma.costLedger.findMany({
-      where: { timestamp: { gte: debut, lt: finExclue }, role: { not: null } },
-      select: { jobId: true, role: true, costUsd: true },
-    }),
+    lireCoutsParJobEtRole(deps.prisma, { depuis: debut, avant: finExclue }),
     deps.prisma.contenuResultat.findMany({
       where: {
         echeance: { in: ["j28", "j90"] },

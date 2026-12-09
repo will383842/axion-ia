@@ -33,6 +33,7 @@
 import { writeFileSync } from "node:fs";
 
 import { prisma } from "@/lib/prisma";
+import { lireDepensesUsd } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { blogFromTitleGenerator } from "@/server/content-gen/generators/blog-from-title";
 import { computeCost } from "@/server/content-gen/providers/anthropic";
 import { interrupteurBlogClaude, MODELES } from "@/server/content-gen/providers/blog-claude";
@@ -206,8 +207,7 @@ export const depsReelles: DepsEssai = {
       .catch(() => undefined);
   },
   async coutReel(jobId) {
-    const r = await prisma.costLedger.aggregate({ where: { jobId }, _sum: { costUsd: true } });
-    return Number(r._sum.costUsd ?? 0);
+    return lireDepensesUsd(prisma, { jobId });
   },
   ecrireFichier: (chemin, contenu) => writeFileSync(chemin, contenu, "utf8"),
 };
