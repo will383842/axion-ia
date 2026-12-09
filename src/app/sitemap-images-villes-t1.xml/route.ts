@@ -12,7 +12,7 @@
 
 import { VILLES, isVilleIndexable } from "@/content/villes";
 import { SITEMAP_CACHE_HEADER } from "@/server/image-bank/constants";
-import { buildVillesSitemapXml, GENERIC_SLUG_T3 } from "@/server/image-bank/utils/villes-sitemap";
+import { buildPlanImagesVillesXml } from "@/server/image-bank/utils/villes-sitemap";
 
 // Drip-aware sitemap (Will 2026-05-28 — audit GSC `_AUDIT/GSC-INDEXATION-2026-05-28`).
 // Filtre sur la cohorte drip pour rester cohérent avec sitemap-villes-* +
@@ -27,10 +27,13 @@ export function GET(): Response {
     .filter((v) => v.population >= 100_000 && !!v.copy && isVilleIndexable(v.slug))
     .sort((a, b) => b.population - a.population);
 
-  const body = buildVillesSitemapXml(
+  // corr-plans-images (2026-12) : aucune ville n'a de visuel propre (seule une bannière
+  // générique existe) → aucune image déclarée, plutôt que le même visuel sur ~40 URL.
+  // Brancher ici la table « ville → visuel propre » le jour où elle existe.
+  const body = buildPlanImagesVillesXml(
     t1,
-    () => GENERIC_SLUG_T3,
-    "Tier 1 — population ≥ 100 000 — bannière générique (fichier réel)",
+    () => null,
+    "Tier 1 — population ≥ 100 000 — aucun visuel propre, aucune image déclarée",
   );
 
   return new Response(body, {

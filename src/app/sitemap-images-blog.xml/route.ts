@@ -14,6 +14,9 @@
 // /blog (parité avec le routage href du reste du site). Image absolue : URL
 // externe (héros Unsplash) telle quelle, sinon préfixée par SITE_URL.
 //
+// corr-plans-images (2026-12) : `<image:loc>` seul (title et caption sont abandonnées par
+// Google depuis 2022) ; l'alt reste porté par la page de l'article.
+//
 // Fail-soft + stub-safe (ADR 0026) : XML vide valide si DB absente / build stub.
 
 import { prisma } from "@/lib/prisma";
@@ -112,7 +115,6 @@ export async function GET(): Promise<Response> {
     const pageUrl = `${SITE_URL}/fr/${segment}/${tr.slug}`;
     const imageUrl = absoluteImage(a.featuredImage);
     const lastmod = (a.updatedAt ?? a.publishedAt ?? new Date(0)).toISOString();
-    const title = escapeXml(a.featuredImageAltFr ?? tr.title);
 
     urlBlocks.push(
       `  <url>
@@ -122,8 +124,6 @@ export async function GET(): Promise<Response> {
     <priority>0.6</priority>
     <image:image>
       <image:loc>${escapeXml(imageUrl)}</image:loc>
-      <image:title>${title}</image:title>
-      <image:caption>${title}</image:caption>
     </image:image>
   </url>`,
     );
