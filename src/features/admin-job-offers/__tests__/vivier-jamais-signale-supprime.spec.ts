@@ -1,9 +1,9 @@
 // @vitest-environment node
 
 /**
- * Un vivier ne porte aucun JobPosting : on ne le soumet jamais à l'API d'indexation Google,
- * mais on retire l'URL (URL_DELETED) à l'archivage. À la PUBLICATION, une page servie en 200
- * ne doit JAMAIS être signalée supprimée.
+ * Un vivier ne porte aucun JobPosting. À la PUBLICATION, la page est servie en 200 : Google la
+ * relit (URL_UPDATED, N1) et ne doit JAMAIS la voir signalée supprimée. À l'archivage la page
+ * répond 404 : URL_DELETED.
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -66,9 +66,11 @@ function formulaire(status: "published" | "archived"): FormData {
 beforeEach(() => vi.clearAllMocks());
 
 describe("vivier : URL_DELETED seulement à l'archivage", () => {
-  it("publier un vivier n'envoie aucun URL_DELETED", async () => {
+  it("publier un vivier n'envoie aucun URL_DELETED : URL_UPDATED pour que Google relise la page", async () => {
     await upsertJobOfferAction({ ok: false, error: "" }, formulaire("published"));
-    expect(enqueue).not.toHaveBeenCalled();
+    expect(enqueue).toHaveBeenCalledTimes(1);
+    expect(enqueue).not.toHaveBeenCalledWith(expect.objectContaining({ lifecycleEvent: "delete" }));
+    expect(enqueue).toHaveBeenCalledWith(expect.objectContaining({ lifecycleEvent: "update" }));
   });
 
   it("archiver un vivier envoie URL_DELETED", async () => {
