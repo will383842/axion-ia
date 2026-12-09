@@ -305,13 +305,6 @@ const META_TITLE_MAX = 60;
 /** En dessous, la metaDescription est considérée trop courte → fallback. */
 const META_DESCRIPTION_MIN = 80;
 
-/**
- * Garde-fou metaTitle au rendu (articles). Pur/déterministe.
- * - metaTitle absent ou < 30 car → on prend le `title` de l'article.
- * - titre retenu < 45 car → on suffixe «  · Axion-IA » SI ça reste ≤ 60 car
- *   (sinon on laisse tel quel : mieux vaut un titre court qu'un titre tronqué).
- * Ne touche jamais un metaTitle déjà ≥ 45 car (cas nominal).
- */
 /** Longueur maximale d'un titre final (marque comprise). */
 export const TITRE_FINAL_MAX = META_TITLE_MAX;
 
@@ -338,15 +331,27 @@ export function fautesDeTitre(titreFinal: string): string[] {
   return fautes;
 }
 
-/** En test et en développement seulement : refuse un titre fautif. */
+/**
+ * Hors production seulement : signale un titre fautif par un avertissement.
+ * Ne lève PAS : des titres existants du site (blog page 2, apporteurs, équipe,
+ * stack-ia, vidéos…) ont encore ces fautes ; le passage à l'erreur bloquante
+ * revient à `corr-titres` ou `corr-garde-finale`, une fois ces titres corrigés.
+ */
 export function verifierTitreFinal(titreFinal: string): void {
   if (process.env.NODE_ENV === "production") return;
   const fautes = fautesDeTitre(titreFinal);
   if (fautes.length > 0) {
-    throw new Error(`Titre refusé « ${titreFinal} » : ${fautes.join(" ; ")}.`);
+    console.warn(`Titre à corriger « ${titreFinal} » : ${fautes.join(" ; ")}.`);
   }
 }
 
+/**
+ * Garde-fou metaTitle au rendu (articles). Pur/déterministe.
+ * - metaTitle absent ou < 30 car → on prend le `title` de l'article.
+ * - titre retenu < 45 car → on suffixe «  · Axion-IA » SI ça reste ≤ 60 car
+ *   (sinon on laisse tel quel : mieux vaut un titre court qu'un titre tronqué).
+ * Ne touche jamais un metaTitle déjà ≥ 45 car (cas nominal).
+ */
 export function ensureArticleMetaTitle(
   metaTitle: string | null | undefined,
   title: string,

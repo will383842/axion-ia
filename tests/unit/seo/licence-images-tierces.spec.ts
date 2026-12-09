@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { buildPageImageGraphJsonLd, buildImageGraphJsonLd } from "@/lib/seo";
-import { getPageImages } from "@/lib/seo/page-images";
-import { CLIENT_SECTORS } from "@/content/sectors";
+import { getPageImages, PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 
 const DROITS = [
   "license",
@@ -16,9 +15,9 @@ const DROITS = [
 type Noeud = Record<string, unknown> & { contentUrl: string };
 
 describe("licences d'images : aucune déclaration de droits sur une photo tierce", () => {
-  const pages = CLIENT_SECTORS.map((s) => `/secteurs/${s.slug}`);
+  const pages = PAGE_IMAGES_MANIFEST.map((m) => m.path);
 
-  it("une page de secteur porte au moins une photo tierce (le test regarde quelque chose)", () => {
+  it("le manifeste porte au moins une photo tierce (le test regarde quelque chose)", () => {
     const n = pages.flatMap((p) => getPageImages(p)).filter((i) => i.origin === "unsplash").length;
     expect(n).toBeGreaterThan(0);
   });

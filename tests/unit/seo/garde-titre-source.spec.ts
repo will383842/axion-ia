@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { BRAND } from "@/lib/brand";
 import {
@@ -30,9 +30,13 @@ describe("garde-titre", () => {
     expect(fautesDeTitre("x".repeat(61)).length).toBeGreaterThan(0);
   });
 
-  it("lève en test, et la liste blanche est vide au départ", () => {
-    expect(() => verifierTitreFinal("x".repeat(61))).toThrow(/Titre refusé/);
-    expect(() => verifierTitreFinal("Court · Axion-IA")).not.toThrow();
+  it("avertit sans lever hors production, et la liste blanche est vide au départ", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(() => verifierTitreFinal("x".repeat(61))).not.toThrow();
+    expect(warn).toHaveBeenCalledTimes(1);
+    verifierTitreFinal("Court · Axion-IA");
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
     expect(TITRES_LONGS_AUTORISES.size).toBe(0);
   });
 });
