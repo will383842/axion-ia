@@ -47,7 +47,7 @@ function hoteLocal(hote: string): boolean {
  * Appelée à l'armement quand APPORTEUR_BAC_A_SABLE=1. `destinataires` : adresses que le scénario compte écrire.
  */
 export function verifierAucunMessageReel(
-  env: NodeJS.ProcessEnv = process.env,
+  env: Readonly<Record<string, string | undefined>> = process.env,
   destinataires: readonly string[] = [],
 ): void {
   const smtp = env["SMTP_HOST"];

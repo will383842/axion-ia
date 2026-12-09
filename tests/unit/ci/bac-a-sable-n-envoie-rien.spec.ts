@@ -13,14 +13,16 @@ import { describe, expect, it } from "vitest";
 
 import { verifierAucunMessageReel } from "../../e2e/apporteurs-ui/outillage/bac-a-sable";
 
-const BASE_SAINE: NodeJS.ProcessEnv = {
+type Env = Record<string, string | undefined>;
+
+const BASE_SAINE: Env = {
   APPORTEUR_BAC_A_SABLE: "1",
   SMTP_HOST: "localhost",
   DATABASE_URL: "postgresql://axion:x@localhost:5432/axion_e2e?schema=public",
 };
 const LOCAL_OK = ["@exemple.invalid"];
 
-function avec(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+function avec(env: Env): Env {
   return { ...BASE_SAINE, ...env };
 }
 
