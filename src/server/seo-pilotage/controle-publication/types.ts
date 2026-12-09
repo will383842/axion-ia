@@ -43,6 +43,13 @@ export const DEFAUTS_PUBLICATION = [
   "canonique_differente",
   "jsonld_illisible",
   "jsonld_absent",
+  // N11 : fil d'Ariane (un seul, positions 1..n, dernier élément = canonique) et annonce d'emploi.
+  "fil_absent",
+  "fil_double",
+  "fil_positions",
+  "fil_dernier_faux",
+  "annonce_balisee_a_tort",
+  "annonce_absente",
 ] as const;
 export type DefautPublication = (typeof DEFAUTS_PUBLICATION)[number];
 
