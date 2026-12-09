@@ -147,6 +147,65 @@
   line-gap-override: 0%;
 }
 
+/* Pages équipe : repli métrique par graisse (Manrope 200-800 réel, cf. src/app/[locale]/equipe/layout.tsx).
+   Même méthode que ci-dessus, au poids de chaque face ; 400-500 sur Arial Regular, 600-800 sur Arial Bold. */
+@font-face {
+  font-family: "Manrope Equipe Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400;
+  font-style: normal;
+  size-adjust: 103.75%;
+  ascent-override: 102.74%;
+  descent-override: 28.92%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Equipe Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 500;
+  font-style: normal;
+  size-adjust: 105.57%;
+  ascent-override: 100.97%;
+  descent-override: 28.42%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Equipe Fallback";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("LiberationSans-Bold");
+  font-weight: 600;
+  font-style: normal;
+  size-adjust: 99.26%;
+  ascent-override: 107.39%;
+  descent-override: 30.22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Equipe Fallback";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("LiberationSans-Bold");
+  font-weight: 700;
+  font-style: normal;
+  size-adjust: 100.93%;
+  ascent-override: 105.62%;
+  descent-override: 29.72%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Equipe Fallback";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("LiberationSans-Bold");
+  font-weight: 800;
+  font-style: normal;
+  size-adjust: 102.61%;
+  ascent-override: 103.89%;
+  descent-override: 29.24%;
+  line-gap-override: 0%;
+}
+
 @theme {
   /* ----- Surfaces : 4 tons éditoriaux (sans noir) ----- */
   --color-bg: #faf8f3; /* canvas — ivoire chaud (était blanc froid) */
@@ -287,6 +346,17 @@
   --color-chart-4: #1c5b38;
   --color-chart-5: #bcc93c;
   --color-chart-6: #7a6a5c;
+  /* Page fondateur SEULEMENT (/fr/equipe/williams, charte § 5.5, décision du 07/12/2026) :
+     doré sur nuit 7,23:1, terracotta sur ivoire 6,88:1, blanc sur terracotta 7,31:1.
+     Jamais le doré en texte sur ivoire (2,28:1). */
+  --color-pep-fondateur-terracotta: #9a3412;
+  --color-pep-fondateur-terracotta-fonce: #7c2a0e;
+  --color-pep-fondateur-or: #c9a227;
+  --color-pep-fondateur-nuit: #1c1917;
+  /* Fiche collaborateur v4 (maquettes validées du 05/12/2026, décision de Will du 08/12/2026) : fiche-pop et rôles de la carte. */
+  --color-carte-creme: #fff4dc; /* fiche ouverte d'un point de carte ; texte --color-fg dessus */
+  --color-role-carte-formateur: #ff4d5e; /* losange « formateur » de la carte, décor ; texte --color-ink dessus */
+  --color-role-carte-equipe: #e6b52e; /* étoile « équipe » de la carte, décor ; texte --color-ink dessus */
 
   /* ----- Typography v3 ----- */
   --font-sans:
@@ -1378,4 +1448,17 @@
    scroll-margin-top global évite que chaque composant gère ça individuellement. */
 [id] {
   scroll-margin-top: 6rem;
+}
+
+/* Pages équipe : graisses réelles de Manrope (200-800) et de Fraunces (100-900), comme les maquettes.
+   Les variables --font-*-equipe sont posées par src/app/[locale]/equipe/layout.tsx ; hors de ce périmètre,
+   --font-sans et --font-serif gardent leur valeur (aucun autre rendu ne change). */
+.police-equipe {
+  --font-sans:
+    var(--font-manrope-equipe), "Manrope Equipe Fallback", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", system-ui, sans-serif;
+  --font-serif:
+    var(--font-fraunces-equipe), "Fraunces Fallback", "Iowan Old Style", "Palatino Linotype",
+    Palatino, "URW Palladio L", P052, serif;
+  font-family: var(--font-sans);
 }

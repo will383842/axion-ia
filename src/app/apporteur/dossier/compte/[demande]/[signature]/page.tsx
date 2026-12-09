@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Compte bancaire — Axion-IA",
   robots: { index: false, follow: false, nocache: true },
-  referrer: "no-referrer",
+  referrer: "same-origin",
 };
 
 const jour = (d: Date) =>

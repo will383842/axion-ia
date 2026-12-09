@@ -10,6 +10,7 @@ export const ONGLETS = {
   stats: "Stats",
   challenge: "Challenge",
   documents: "Documents",
+  supports: "Supports",
   factures: "Factures",
   aide: "Aide",
 } as const;

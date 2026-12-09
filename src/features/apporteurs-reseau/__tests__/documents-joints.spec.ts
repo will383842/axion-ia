@@ -364,6 +364,11 @@ describe("🔴 les clés des annexes ne sont servies par aucune route", () => {
       // + le suivi d'envoi de la fiche : il NOMME les pièces réellement jointes (nom de fichier → libellé) ; aucune clé.
       "src/features/apporteurs-reseau/suivi-envoi-contrat.ts",
       "src/features/apporteurs-reseau/verification.ts",
+      // + l'e-mail « après notre échange » (08/12/2026) : il JOINT la fiche des commissions et la fiche Loi IA
+      //   (`apres-echange-pieces`, ids de `ANNEXES_APRES_ECHANGE`) ; `apres-echange` ne fait que nommer le type
+      //   de pièce. Rien n'est servi : le worker lit R2 par clé, la console n'expose aucune adresse d'objet.
+      "src/features/commercial-application/apres-echange-pieces.ts",
+      "src/features/commercial-application/apres-echange.ts",
     ]);
   });
 
