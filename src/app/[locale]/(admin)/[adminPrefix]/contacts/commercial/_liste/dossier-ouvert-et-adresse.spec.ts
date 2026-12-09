@@ -20,6 +20,7 @@ describe("dossierOuvert", () => {
     "dossier-signe",
     "contrat-contresigne",
     "dossier-refuse",
+    "dossier-classe",
     "contrat-termine",
   ];
   it.each(avecDossier)("étape %s : dossier ouvert", (type) => {

@@ -87,6 +87,14 @@ export interface ExportReseauApporteur {
       readonly objet: string;
       readonly extrait: string | null;
     }>;
+    /** Appels de relance (« À appeler ») : date, joint ou non, notes déchiffrées, décision, date de rappel. */
+    readonly appelsRelance?: ReadonlyArray<{
+      readonly le: Date;
+      readonly joint: boolean;
+      readonly notes: string | null;
+      readonly decision: string;
+      readonly revoirLe: Date | null;
+    }>;
     /** Historique des connexions à son espace (date, événement, appareil…). Jamais l'empreinte d'IP. */
     readonly connexions?: ReadonlyArray<{
       readonly le: Date;
@@ -214,6 +222,19 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Appels de relance (« À appeler », 2026-12-09). Table pas encore migrée : liste vide.
+  const appels = a
+    ? await Promise.resolve(
+        prisma.apporteurAppel.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { appeleAt: "desc" },
+          select: { appeleAt: true, joint: true, notes: true, decision: true, revoirLe: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
   // Historique des connexions (plan 2026-12-04, lot 7), SANS `ip_hash`. Table pas encore migrée : liste vide.
   const connexions = a
     ? await Promise.resolve(
@@ -338,6 +359,13 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             source: m.source,
             objet: m.subject,
             extrait: decryptPii(m.excerpt),
+          })),
+          appelsRelance: appels.map((x) => ({
+            le: x.appeleAt,
+            joint: x.joint,
+            notes: decryptPii(x.notes),
+            decision: x.decision,
+            revoirLe: x.revoirLe,
           })),
           connexions: connexions.map((c) => ({
             le: c.debutAt,
