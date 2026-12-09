@@ -241,6 +241,37 @@ async function main(): Promise<void> {
     case "apporteur":
       sortie = await apporteur();
       break;
+    case "candidat-demande-contrat": {
+      // Fiche candidat fictive + lien signé du bouton de l'e-mail « après notre échange ».
+      const { lienDemandeContrat } =
+        await import("@/features/commercial-application/jeton-demande-contrat");
+      const email = `candidat.${uniq()}@exemple.invalid`;
+      const f = await prisma.submission.create({
+        data: {
+          type: "contact",
+          locale: "fr",
+          companyName: "—",
+          contactName: encryptPii("Test Candidat")!,
+          contactEmail: encryptPii(email)!,
+          contactEmailHash: hashEmailForLookup(email)!,
+          details: { unifiedType: "recrutement", subType: "candidature-commerciale" },
+        },
+        select: { id: true },
+      });
+      sortie = { id: f.id, lien: lienDemandeContrat(f.id, new Date()) };
+      break;
+    }
+    case "demande-contrat-enregistree": {
+      const f = await prisma.submission.findUnique({
+        where: { id: String(a["id"]) },
+        select: { details: true },
+      });
+      const d = (f?.details ?? {}) as Record<string, unknown>;
+      sortie = {
+        demandee: typeof d["contratDemande"] === "object" && d["contratDemande"] !== null,
+      };
+      break;
+    }
     case "commande":
       sortie = await commande_();
       break;

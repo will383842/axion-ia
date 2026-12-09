@@ -33,8 +33,13 @@ vi.mock("@/server/calendly/emails-bloques", () => ({
 const enqueue = vi.hoisted(() => ({
   retour: { enqueued: true } as Record<string, unknown>,
   appel: vi.fn(),
+  retire: vi.fn(),
 }));
 vi.mock("@/server/queue/queues", () => ({
+  retirerJobEmailEchoue: vi.fn(async (...a: unknown[]) => {
+    enqueue.retire(...a);
+    return true;
+  }),
   enqueueEmail: vi.fn(async (...a: unknown[]) => {
     enqueue.appel(...a);
     return enqueue.retour;
@@ -103,6 +108,11 @@ describe("quand ça part", () => {
     expect(opts.attachments).toBeUndefined();
     expect(opts).toMatchObject({ entityType: "Submission", entityId: ID });
     expect(opts.jobId).toBe("apporteur-apres-echange-rappel-h-camille-log-1-j3");
+  });
+
+  it("retire un éventuel job échoué du même rappel avant de ré-ajouter", async () => {
+    await passerRelancesApresEchange(apres(3));
+    expect(enqueue.retire).toHaveBeenCalledWith(enqueue.appel.mock.calls[0]![4].jobId);
   });
 
   it("J+5 : le rappel 2 ; J+3 raté : seul le 2 part", async () => {

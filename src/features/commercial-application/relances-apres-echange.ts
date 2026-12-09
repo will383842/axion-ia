@@ -33,7 +33,7 @@ import {
   type MotifSansRelance,
 } from "@/lib/commercial-application/relance-apres-echange";
 import { dejaEnvoye } from "@/features/apporteurs-reseau/commissions";
-import { enqueueEmail } from "@/server/queue/queues";
+import { enqueueEmail, retirerJobEmailEchoue } from "@/server/queue/queues";
 import { verdictAvantEnvoi } from "@/server/email/verdict-envoi";
 import { lireInterdiction } from "@/server/calendly/emails-bloques";
 
@@ -171,6 +171,8 @@ export async function passerRelancesApresEchange(
       ecarter("non-enfile");
       continue;
     }
+    // Un job échoué du même rappel (gardé 30 jours) ferait ignorer cet ajout : on le retire.
+    await retirerJobEmailEchoue(jobId);
     // SANS pièce jointe : les documents sont dans le premier e-mail.
     const res = await enqueueEmail(
       "apporteur-apres-echange",

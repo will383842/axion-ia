@@ -29,7 +29,9 @@ export async function demanderContratAction(fd: FormData): Promise<ResultatDeman
   } catch {
     ip = null;
   }
-  const limite = await checkRateLimit(`apporteur:demande-contrat:ip:${ip}`, {
+  // Sans IP : clé de repli PAR FICHE (jamais une clé unique `ip:null` partagée par tout le monde).
+  const cle = ip ?? `fiche:${v(fd.get("demande")) || "inconnue"}`;
+  const limite = await checkRateLimit(`apporteur:demande-contrat:${ip ? "ip" : "sans-ip"}:${cle}`, {
     limit: 10,
     windowSec: 900,
     surPanne: "refuser",
