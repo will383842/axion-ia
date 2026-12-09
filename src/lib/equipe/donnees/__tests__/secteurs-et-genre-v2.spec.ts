@@ -57,8 +57,9 @@ describe("secteurs : de 2 à 5 cases", () => {
       secteur_1_phrase: "Je connais leurs journées.",
     });
     expect(controlerGroupesV2({ ...base })).toContain("secteur");
-    expect(controlerGroupesV2(avec(1))).toContain("secteur");
-    expect(controlerGroupesV2(avec(6))).toContain("secteur");
+    expect(controlerGroupesV2(avec(1))).toContain("secteurs_nombre");
+    expect(controlerGroupesV2(avec(6))).toContain("secteurs_nombre");
+    expect(controlerGroupesV2(avec(2))).not.toContain("secteurs_nombre");
     expect(controlerGroupesV2(avec(2))).not.toContain("secteur");
     expect(controlerGroupesV2(avec(5))).not.toContain("secteur");
   });

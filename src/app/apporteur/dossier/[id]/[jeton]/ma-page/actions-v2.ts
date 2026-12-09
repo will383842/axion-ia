@@ -55,6 +55,7 @@ const CODES_CONNUS = new Set([
   "etape",
   "secteur",
   "secteur_autre",
+  "secteurs_nombre",
   "chemin_ia",
   "pourquoi_axion",
 ]);
