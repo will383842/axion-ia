@@ -1,3 +1,4 @@
+import { DELAI_AU_DEVIS_FR } from "@/content/faits-reference";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
@@ -114,7 +115,7 @@ export default async function MethodologyPage({ params }: Props) {
       : "Axion-IA methodology · 4 steps to ROI",
     description: isFr
       ? "Identifier, auditer, mettre en place, mesurer. La méthode d’Axion-IA en 4 étapes, sur vos données et votre façon de travailler. Rien de théorique."
-      : "Our proprietary 4-step method: identify in the field, audit in 5 days, implement in 6-8 weeks, measure real ROI.",
+      : "Our proprietary 4-step method: identify in the field, audit, implement, measure real ROI. Lead times are stated in the quote.",
     datePublished: "2025-12-01",
     dateModified: dateRoute("/methodologie"),
     articleSection: isFr ? "Méthodologie" : "Methodology",
@@ -138,8 +139,7 @@ export default async function MethodologyPage({ params }: Props) {
       : "Axion-IA methodology · 4 steps to ROI",
     description: isFr
       ? "Identifier, auditer, mettre en place, mesurer. La méthode d’Axion-IA en 4 étapes, sur vos données et votre façon de travailler. Rien de théorique."
-      : "Our proprietary 4-step method: identify in the field, audit in 5 days, implement in 6-8 weeks, measure real ROI.",
-    totalTime: "P12W",
+      : "Our proprietary 4-step method: identify in the field, audit, implement, measure real ROI. Lead times are stated in the quote.",
     // Prix d'entrée de la méthode = tarif SSOT du format collectif (1 journée)
     // (la « 1 journée d'intervention » de l'étape Identifier). Jamais hardcodé :
     // dérivé de pricing.ts pour rester aligné si Will fait évoluer la grille.
@@ -151,15 +151,15 @@ export default async function MethodologyPage({ params }: Props) {
       ? [
           {
             name: "Identifier",
-            text: "Cartographie terrain en 1 journée d'intervention sur site. 3-5 process candidats à l'IA, démos live sur vos données anonymisées, identification des quick-wins déployables sous 30 jours.",
+            text: "Cartographie terrain en 1 journée d'intervention sur site. 3-5 process candidats à l'IA, démos live sur vos données anonymisées, identification des quick-wins à déployer en premier.",
           },
           {
             name: "Auditer",
-            text: "Audit IA en 5 jours : cartographie complète, scoring ROI/complexité par opportunité, plan d'implémentation chiffré priorisé. Livrable PDF 25-40 pages + atelier de restitution.",
+            text: `Audit IA, ${DELAI_AU_DEVIS_FR} : cartographie complète, scoring ROI/complexité par opportunité, plan d'implémentation chiffré priorisé. Livrable PDF 25-40 pages + atelier de restitution.`,
           },
           {
             name: "Implémenter",
-            text: "Mise en production en 6-8 semaines : cadrage technique, prototype itératif, tests utilisateurs, déploiement progressif.",
+            text: `Mise en production, ${DELAI_AU_DEVIS_FR} : cadrage technique, prototype itératif, tests utilisateurs, déploiement progressif.`,
           },
           {
             name: "Mesurer",
@@ -169,15 +169,15 @@ export default async function MethodologyPage({ params }: Props) {
       : [
           {
             name: "Identify",
-            text: "Field mapping in 1 day on-site session. 3-5 candidate processes for AI, live demos on your anonymised data, identification of quick-wins deployable within 30 days.",
+            text: "Field mapping in 1 day on-site session. 3-5 candidate processes for AI, live demos on your anonymised data, identification of the quick-wins to deploy first.",
           },
           {
             name: "Audit",
-            text: "5-day AI audit: complete mapping, ROI/complexity scoring per opportunity, costed prioritised implementation plan. 25-40 page PDF deliverable + debrief workshop.",
+            text: "AI audit, lead time stated in the quote: complete mapping, ROI/complexity scoring per opportunity, costed prioritised implementation plan. 25-40 page PDF deliverable + debrief workshop.",
           },
           {
             name: "Implement",
-            text: "Production deployment in 6-8 weeks: technical scoping, iterative prototype, user testing, progressive rollout.",
+            text: "Production deployment, lead time stated in the quote: technical scoping, iterative prototype, user testing, progressive rollout.",
           },
           {
             name: "Measure",
@@ -188,8 +188,8 @@ export default async function MethodologyPage({ params }: Props) {
 
   // Habillage visuel des 4 étapes — accent, icône, et surtout le CHIFFRE-CLÉ
   // affiché dans la bande. Les durées et livrables sont repris mot pour mot du
-  // texte des étapes ci-dessous (1 journée sur site, audit 5 jours, mise en
-  // production 6-8 semaines, mesure du ROI post-déploiement) : aucun chiffre
+  // texte des étapes ci-dessous (1 journée sur site, audit, mise en
+  // production, mesure du ROI post-déploiement) : aucun chiffre
   // nouveau n'est avancé ici. Ordre = celui de `steps`.
   const STEP_VISUALS = [
     {
@@ -203,16 +203,16 @@ export default async function MethodologyPage({ params }: Props) {
     {
       accent: "primary" as const,
       Icon: ClipboardList,
-      figureFr: "5 jours",
-      figureEn: "5 days",
+      figureFr: "Au devis",
+      figureEn: "In the quote",
       labelFr: "livrable 25-40 pages",
       labelEn: "25-40 page deliverable",
     },
     {
       accent: "sage" as const,
       Icon: Cog,
-      figureFr: "6-8 sem.",
-      figureEn: "6-8 wks",
+      figureFr: "Au devis",
+      figureEn: "In the quote",
       labelFr: "jusqu'à la production",
       labelEn: "through to production",
     },
@@ -247,14 +247,14 @@ export default async function MethodologyPage({ params }: Props) {
           bullets: [
             "3 à 5 process candidats retenus",
             "Démos live sur vos données anonymisées",
-            "Quick-wins déployables sous 30 jours",
+            "Quick-wins à déployer en premier",
           ],
           livrable: "Cartographie terrain",
         },
         {
           n: "02",
           h: "Auditer",
-          p: "Cinq jours pour chiffrer chaque opportunité et vous remettre un plan que vos équipes peuvent exécuter.",
+          p: "Un audit pour chiffrer chaque opportunité et vous remettre un plan que vos équipes peuvent exécuter.",
           bullets: [
             "Cartographie complète des process",
             "Scoring ROI / complexité par opportunité",
@@ -265,7 +265,7 @@ export default async function MethodologyPage({ params }: Props) {
         {
           n: "03",
           h: "Implémenter",
-          p: "Six à huit semaines pour passer du plan à une solution qui tourne dans vos outils.",
+          p: "Des délais rapides, précisés au devis, pour passer du plan à une solution qui tourne dans vos outils.",
           bullets: [
             "Cadrage technique puis prototype itératif",
             "Tests utilisateurs, déploiement progressif",
@@ -289,14 +289,14 @@ export default async function MethodologyPage({ params }: Props) {
           bullets: [
             "3 to 5 candidate processes selected",
             "Live demos on your anonymised data",
-            "Quick-wins deployable within 30 days",
+            "Quick-wins to deploy first",
           ],
           livrable: "Field mapping",
         },
         {
           n: "02",
           h: "Audit",
-          p: "Five days to cost every opportunity and hand you a plan your teams can execute.",
+          p: "An audit to cost every opportunity and hand you a plan your teams can execute.",
           bullets: [
             "Complete process mapping",
             "ROI / complexity scoring per opportunity",
@@ -307,7 +307,7 @@ export default async function MethodologyPage({ params }: Props) {
         {
           n: "03",
           h: "Implement",
-          p: "Six to eight weeks to go from plan to a solution running inside your tools.",
+          p: "Fast lead times, stated in the quote, to go from plan to a solution running inside your tools.",
           bullets: [
             "Technical scoping then iterative prototype",
             "User testing, progressive rollout",
@@ -364,8 +364,7 @@ export default async function MethodologyPage({ params }: Props) {
         {
           id: "duree-audit",
           question: "Combien de temps dure un audit IA Axion-IA ?",
-          answer:
-            "L'audit IA Axion-IA se déroule sur 5 jours : cartographie complète des process, scoring ROI/complexité par opportunité et plan d'implémentation chiffré priorisé. Vous repartez avec un livrable PDF de 25 à 40 pages et un atelier de restitution.",
+          answer: `L'audit IA Axion-IA se déroule en un temps dédié, au ${DELAI_AU_DEVIS_FR} : cartographie complète des process, scoring ROI/complexité par opportunité et plan d'implémentation chiffré priorisé. Vous repartez avec un livrable PDF de 25 à 40 pages et un atelier de restitution.`,
         },
         {
           id: "arret-apres-audit",
@@ -382,8 +381,7 @@ export default async function MethodologyPage({ params }: Props) {
         {
           id: "etapes",
           question: "Quelles sont les étapes de la méthodologie Axion-IA ?",
-          answer:
-            "Quatre temps clairement séparés, chacun produisant un livrable concret : Identifier (cartographie terrain en 1 journée), Auditer (audit en 5 jours), Implémenter (mise en production en 6-8 semaines), Mesurer (indicateurs de ROI remis au client).",
+          answer: `Quatre temps clairement séparés, chacun produisant un livrable concret : Identifier (cartographie terrain en 1 journée), Auditer (audit, ${DELAI_AU_DEVIS_FR}), Implémenter (mise en production, ${DELAI_AU_DEVIS_FR}), Mesurer (indicateurs de ROI remis au client).`,
         },
         {
           id: "par-ou-commencer",
@@ -427,7 +425,7 @@ export default async function MethodologyPage({ params }: Props) {
           id: "duree-audit",
           question: "How long does an Axion-IA AI audit take?",
           answer:
-            "The Axion-IA AI audit runs over 5 days: complete process mapping, ROI/complexity scoring per opportunity and a costed prioritised implementation plan. You leave with a 25-40 page PDF deliverable and a debrief workshop.",
+            "The Axion-IA AI audit runs over a dedicated period, with the lead time stated in the quote: complete process mapping, ROI/complexity scoring per opportunity and a costed prioritised implementation plan. You leave with a 25-40 page PDF deliverable and a debrief workshop.",
         },
         {
           id: "arret-apres-audit",
@@ -445,7 +443,7 @@ export default async function MethodologyPage({ params }: Props) {
           id: "etapes",
           question: "What are the steps of the Axion-IA methodology?",
           answer:
-            "Four clearly separated phases, each producing a concrete deliverable: Identify (1-day field mapping), Audit (5-day audit), Implement (production in 6-8 weeks), Measure (ROI indicators handed over to the client).",
+            "Four clearly separated phases, each producing a concrete deliverable: Identify (1-day field mapping), Audit (lead time stated in the quote), Implement (production, lead time stated in the quote), Measure (ROI indicators handed over to the client).",
         },
         {
           id: "par-ou-commencer",
@@ -596,7 +594,7 @@ export default async function MethodologyPage({ params }: Props) {
               « page beaucoup trop textuelle ».
               Chaque étape porte maintenant une bande visuelle avec SA DURÉE en
               grand et son livrable en légende : la rangée se lit comme une
-              frise temporelle (1 jour → 5 jours → 6-8 semaines → ROI), et les
+              frise (1 jour → audit → mise en production → ROI), et les
               chiffres sont déjà dans le texte des étapes — rien d'inventé. */}
           <ol className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             {steps.map((s, i) => {
