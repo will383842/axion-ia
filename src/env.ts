@@ -166,8 +166,6 @@ export const env = createEnv({
     APPORTEUR_CHALLENGES_PRIMES_ENABLED: z.string().optional(),
     // Annonce d'un challenge par e-mail (worker, étape « annonce-challenge ») : absent = éteint, valeur exacte "true".
     APPORTEUR_CHALLENGES_ANNONCE_ENABLED: z.string().optional(),
-    // Fiches de support (Journée IA, services…) de l'espace apporteur : site seulement, absent = éteint, valeur exacte "true".
-    APPORTEUR_SUPPORTS_FICHES_ENABLED: z.string().optional(),
     // Déclarés pour être documentés (#2464, point 26) ; leur COMPORTEMENT n'est pas changé : ils
     // restent lus par `process.env`, absents = éteints, seule « true » allume. Texte libre.
     // APPORTEURS_EMAIL_REFUS : site (à allumer APRÈS le worker, cf. `refus-annonce.ts`).
@@ -177,6 +175,9 @@ export const env = createEnv({
     APPORTEURS_PURGE_RGPD: z.string().optional(),
     // APPORTEUR_CHANGEMENT_IBAN_ENABLED : site (cf. `interrupteur-changement-iban.ts`).
     APPORTEUR_CHANGEMENT_IBAN_ENABLED: z.string().optional(),
+    // APPORTEUR_CARTE_VISITE_ENABLED et APPORTEUR_SUPPORTS_FICHES_ENABLED : site, éteints par défaut.
+    APPORTEUR_CARTE_VISITE_ENABLED: z.string().optional(),
+    APPORTEUR_SUPPORTS_FICHES_ENABLED: z.string().optional(),
     // RESERVATION_DIRECTE_ACTIVE : site.
     RESERVATION_DIRECTE_ACTIVE: z.string().optional(),
     // Boîte d'Axion IA qui reçoit les essais de la console (jamais le prospect). Lue par le WORKER.
@@ -905,10 +906,11 @@ export const env = createEnv({
     APPORTEUR_CHALLENGES_ESPACE_ENABLED: process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED,
     APPORTEUR_CHALLENGES_PRIMES_ENABLED: process.env.APPORTEUR_CHALLENGES_PRIMES_ENABLED,
     APPORTEUR_CHALLENGES_ANNONCE_ENABLED: process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED,
-    APPORTEUR_SUPPORTS_FICHES_ENABLED: process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED,
     APPORTEURS_EMAIL_REFUS: process.env.APPORTEURS_EMAIL_REFUS,
     APPORTEURS_PURGE_RGPD: process.env.APPORTEURS_PURGE_RGPD,
     APPORTEUR_CHANGEMENT_IBAN_ENABLED: process.env.APPORTEUR_CHANGEMENT_IBAN_ENABLED,
+    APPORTEUR_CARTE_VISITE_ENABLED: process.env.APPORTEUR_CARTE_VISITE_ENABLED,
+    APPORTEUR_SUPPORTS_FICHES_ENABLED: process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED,
     RESERVATION_DIRECTE_ACTIVE: process.env.RESERVATION_DIRECTE_ACTIVE,
     QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI: process.env.QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI,
     IDCC_OPCO_IMPORT_ENABLED: process.env.IDCC_OPCO_IMPORT_ENABLED,
