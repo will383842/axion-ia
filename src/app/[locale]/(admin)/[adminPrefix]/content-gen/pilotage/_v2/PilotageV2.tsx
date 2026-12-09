@@ -33,6 +33,7 @@ import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
 import { Aujourdhui } from "./Aujourdhui";
+import type { JournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { SanteFeux } from "./SanteFeux";
 import { ObjectifsTendance } from "./ObjectifsTendance";
 import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
@@ -503,6 +504,8 @@ interface Props {
   readonly prospectsAutorise?: boolean | undefined;
   /** Onglet « Dépenses » : lecture déjà faite, ou `"reserve"` pour un éditeur. */
   readonly depenses?: DonneesDepenses | undefined;
+  /** Onglet « Santé » : journal des dépenses de l'équipe pour son feu (`null` = illisible, absent = non chargé ou rôle sans accès). */
+  readonly depensesEquipeSante?: JournalEquipe | null | undefined;
   /** Onglet « Dépenses » : instant de la lecture (ISO). */
   readonly depensesLueLe?: string | undefined;
   /** Onglet « Santé » : pages à pistes classées par valeur prospects (`null` = illisible, absent = non chargé). */
@@ -570,6 +573,7 @@ export function PilotageV2({
   prospectsAutorise = false,
   depenses,
   depensesLueLe,
+  depensesEquipeSante,
   indexNowConfigure = false,
   iaBing = null,
   calendrier = null,
@@ -647,6 +651,7 @@ export function PilotageV2({
                   base={base}
                   maintenant={maintenantIso}
                   opportunites={opportunitesValeur}
+                  depensesEquipe={depensesEquipeSante}
                 />
                 <Aujourdhui vue={aujourdhui} base={base} listes={false} />
               </>

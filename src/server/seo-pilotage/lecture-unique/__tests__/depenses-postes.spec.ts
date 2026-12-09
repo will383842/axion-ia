@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import {
   POSTES,
-  assemblerDepensesEquipe,
+  assemblerRapportsEquipe,
   assemblerDepensesJournal,
   formaterDollars,
   lireDepenses,
@@ -106,10 +106,10 @@ describe("lireDepenses", () => {
   });
 });
 
-describe("assemblerDepensesEquipe", () => {
+describe("assemblerRapportsEquipe (rapports de l'équipe, information seulement)", () => {
   const debutMois = new Date("2026-11-30T23:00:00Z");
   it("somme par semaine et sur le mois, en entiers", () => {
-    const e = assemblerDepensesEquipe(
+    const e = assemblerRapportsEquipe(
       [
         { semaine: "2026-W50", recuLe: "2026-12-07T08:00:00Z", coutUsd: 10.12345 },
         { semaine: "2026-W50", recuLe: "2026-12-08T08:00:00Z", coutUsd: 0.5 },
@@ -120,12 +120,9 @@ describe("assemblerDepensesEquipe", () => {
     expect(e.semaines.map((s) => s.semaine)).toEqual(["2026-W50", "2026-W48"]);
     expect(e.semaines[0]!.unites).toBe(101235 + 5000);
     expect(e.moisUnites).toBe(106235);
-    expect(e.restantMensuelUnites).toBeNull();
-    expect(e.plafondPassageUsd).toBe(30);
-    expect(e.plafondMensuelUsd).toBe(80);
   });
   it("coût non indiqué = incomplet (null), jamais 0", () => {
-    const e = assemblerDepensesEquipe(
+    const e = assemblerRapportsEquipe(
       [
         { semaine: "2026-W50", recuLe: "2026-12-07T08:00:00Z", coutUsd: 3 },
         { semaine: "2026-W50", recuLe: "2026-12-08T08:00:00Z", coutUsd: null },
@@ -136,7 +133,7 @@ describe("assemblerDepensesEquipe", () => {
     expect(e.moisUnites).toBeNull();
   });
   it("aucun rapport : mois à 0 connu, aucune semaine", () => {
-    const e = assemblerDepensesEquipe([], debutMois);
+    const e = assemblerRapportsEquipe([], debutMois);
     expect(e.semaines).toEqual([]);
     expect(e.moisUnites).toBe(0);
   });
