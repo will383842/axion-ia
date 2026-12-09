@@ -6,6 +6,7 @@ import { exigerDossier, exigerEcriture } from "./dossiers-essai";
 import {
   attendrePagePrete,
   enregistrerBrouillon,
+  ouvrirFormulaire,
   ouvrirMaPage,
   preparer,
   remplir,
@@ -40,6 +41,7 @@ test("brouillon gardé, puis 5 secteurs et envoi", async ({ page }) => {
   exigerEcriture();
   const d = exigerDossier(2);
   await ouvrirMaPage(page, d.maPage);
+  await ouvrirFormulaire(page);
   await remplir(page, {
     prenom: process.env["ESSAI_2_PRENOM"] ?? "Paul",
     genre: "collaborateur",
@@ -51,6 +53,7 @@ test("brouillon gardé, puis 5 secteurs et envoi", async ({ page }) => {
   await enregistrerBrouillon(page);
   // Reprise : rien n'est perdu (défaut ZE B1 « collaboratri » corrigé par #3413).
   await page.goto(d.maPage);
+  await ouvrirFormulaire(page);
   await expect(page.locator('input[name="q_presenteeComme"][value="collaborateur"]')).toBeChecked();
   for (const s of CINQ) {
     await expect(page.locator(`input[name="q_secteurs_choix"][value="${s}"]`)).toBeChecked();

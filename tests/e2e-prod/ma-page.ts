@@ -32,6 +32,43 @@ export async function ouvrirMaPage(page: Page, chemin: string): Promise<void> {
   await expect(page.getByRole("heading", { name: /Ma page sur le site/ })).toBeVisible();
 }
 
+/**
+ * Un dossier dont la page est déjà « prête » n'affiche plus le formulaire : l'écran propose
+ * « Modifier mes réponses ». Les dossiers d'essai sont rejoués, donc on l'ouvre s'il est là.
+ */
+export async function ouvrirFormulaire(page: Page): Promise<void> {
+  const modifier = page
+    .getByRole("link", { name: "Modifier mes réponses" })
+    .or(page.getByRole("button", { name: "Modifier mes réponses" }))
+    .first();
+  if (await modifier.isVisible()) {
+    await modifier.click();
+    await page.waitForLoadState("domcontentloaded");
+  }
+  await expect(page.locator('input[name="q_presenteeComme"]').first()).toBeVisible();
+}
+
+/** Vide le formulaire : le brouillon est gardé d'un test à l'autre, rien ne doit être supposé. */
+export async function viderFormulaire(page: Page): Promise<void> {
+  for (const nom of [
+    "q_prenom",
+    "q_lieu",
+    "q_intitule",
+    "q_presentation",
+    "q_etape_1_periode",
+    "q_etape_1_texte",
+    "q_secteur_autre",
+    "q_secteur_1_phrase",
+    "q_chemin_ia",
+    "q_pourquoi_axion",
+  ]) {
+    await remplirSiPresent(page, nom, "");
+  }
+  const cases = page.locator('input[name="q_secteurs_choix"]');
+  for (let i = 0; i < (await cases.count()); i += 1) await cases.nth(i).setChecked(false);
+  await page.locator('input[name="accord"]').setChecked(false);
+}
+
 export async function remplir(page: Page, r: Reponses): Promise<void> {
   await remplirSiPresent(page, "q_prenom", r.prenom);
   await page.locator(`input[name="q_presenteeComme"][value="${r.genre}"]`).check();
@@ -50,8 +87,11 @@ export async function remplir(page: Page, r: Reponses): Promise<void> {
     "q_etape_1_texte",
     "Responsable d'agence dans le négoce de matériaux",
   );
-  for (const s of r.secteurs) {
-    await page.locator(`input[name="q_secteurs_choix"][value="${s}"]`).check();
+  // Le brouillon gardé a pu cocher d'autres secteurs : on pose exactement ceux demandés.
+  const cases = page.locator('input[name="q_secteurs_choix"]');
+  for (let i = 0; i < (await cases.count()); i += 1) {
+    const c = cases.nth(i);
+    await c.setChecked(r.secteurs.includes((await c.getAttribute("value")) ?? ""));
   }
   if (r.secteurAutre !== undefined) await remplirSiPresent(page, "q_secteur_autre", r.secteurAutre);
   await remplirSiPresent(
@@ -75,7 +115,7 @@ export async function remplir(page: Page, r: Reponses): Promise<void> {
     // Réduction côté navigateur : attendre la fin de « Préparation de la photo… ».
     await expect(page.getByText("Préparation de la photo…")).toHaveCount(0, { timeout: 30_000 });
   }
-  if (r.accord !== false) await page.locator('input[name="accord"]').check();
+  await page.locator('input[name="accord"]').setChecked(r.accord !== false);
 }
 
 export async function enregistrerBrouillon(page: Page): Promise<void> {

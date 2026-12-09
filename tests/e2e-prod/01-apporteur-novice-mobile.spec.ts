@@ -4,7 +4,14 @@
 import { expect, test } from "@playwright/test";
 
 import { exigerDossier, exigerEcriture } from "./dossiers-essai";
-import { attendrePagePrete, ouvrirMaPage, preparer, remplir, validerApercu } from "./ma-page";
+import {
+  attendrePagePrete,
+  ouvrirFormulaire,
+  ouvrirMaPage,
+  preparer,
+  remplir,
+  validerApercu,
+} from "./ma-page";
 import { textesSous18px, verifierSansDebordement, verifierVocabulaire } from "./regles";
 
 test.beforeEach(({}, info) => {
@@ -17,8 +24,8 @@ test("l'espace « Ma page » s'ouvre, lisible sur téléphone", async ({ page })
   await verifierSansDebordement(page);
   await verifierVocabulaire(page);
   await expect(page.getByText("Choisir ou prendre une photo")).toBeVisible();
-  await expect(page.getByText("Une femme")).toBeVisible();
-  await expect(page.getByText("Un homme")).toBeVisible();
+  await expect(page.getByText("Une femme", { exact: true })).toBeVisible();
+  await expect(page.getByText("Un homme", { exact: true })).toBeVisible();
   expect.soft(await textesSous18px(page), "Textes sous 18 px").toEqual([]);
   await page.screenshot({
     path: "test-results-prod/captures/p1-ma-page-mobile.png",
@@ -31,6 +38,7 @@ test("parcours complet jusqu'à l'envoi pour relecture", async ({ page }) => {
   exigerEcriture();
   const d = exigerDossier(1);
   await ouvrirMaPage(page, d.maPage);
+  await ouvrirFormulaire(page);
   await remplir(page, {
     prenom: process.env["ESSAI_1_PRENOM"] ?? "Camille",
     genre: "collaboratrice",
