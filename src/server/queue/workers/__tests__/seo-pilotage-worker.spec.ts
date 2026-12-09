@@ -59,7 +59,7 @@ describe("worker seo-pilotage", () => {
       dejaFaites: 0,
       arret: null,
     });
-    tacheRecalcul.mockResolvedValue({ issue: "fait", routesMisesAJour: 0, motsCles: 0 });
+    tacheRecalcul.mockResolvedValue({ issue: "fait", routesMisesAJour: 0 });
     tacheOpportunites.mockResolvedValue({
       issue: "fait",
       semaine: "2026-11-30",

@@ -3733,6 +3733,7 @@ model ContentCitation {
 ///  - mots-clés tier-1 candidates (CTR > 5 % stable)
 ///  - gaps (mots-clés rankant 11-20 → opportunité tier-1 promote article)
 ///  - cannibalization (plusieurs articles sur même mot-clé)
+/// GELÉE (C9, 2026-12) : plus aucune lecture ni écriture ; les requêtes par page se lisent dans GscPageRequeteJour via lecture-unique/requetes-google.ts. Ne pas réutiliser.
 model KeywordTracking {
   id                   String                @id @default(cuid())
   keyword              String                @db.VarChar(255)
