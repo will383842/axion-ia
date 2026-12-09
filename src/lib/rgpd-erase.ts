@@ -3561,6 +3561,17 @@ export async function eraseReseauApporteurForEmail(
   await prisma.apporteurMessageRecu.deleteMany({
     where: { OR: [{ apporteurId: a.id }, { fromEmailHash: empreinte }] },
   });
+  // Appels de relance « À appeler » : « on ne purge pas les personnes ». Les notes (texte libre) et le nom
+  // de l'auteur sont neutralisés ; la ligne (date, décision, joint ou non) reste, sans donnée personnelle.
+  // Table pas encore migrée (fenêtre app/worker) : rien à neutraliser.
+  try {
+    await prisma.apporteurAppel.updateMany({
+      where: { apporteurId: a.id },
+      data: { notes: null, parNom: null },
+    });
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
   // Primes de challenge (lot I, #2464) : « on ne purge pas les personnes ». Une prime à valider ou refusée
   // sans commission est mise à l'écart (jamais supprimée) ; validée, à reprendre ou reprise : pièce comptable, gardée.
   try {

@@ -30,6 +30,7 @@ vi.mock("../../interrupteurs", async (orig) => {
   };
 });
 
+import { ALLUMAGE_PAGES_COLLABORATEURS } from "../../interrupteurs";
 import { lancer } from "../interrupteur";
 
 const sortie: string[] = [];
@@ -46,6 +47,20 @@ describe("commande interrupteur", () => {
   it("sans --appliquer : aucune écriture", async () => {
     expect(await run("equipe.rappels", "allumer", "--par", "a@exemple.test")).toBe(0);
     expect(h.ecrire).not.toHaveBeenCalled();
+  });
+  it("« pages » : essai à blanc n'écrit rien ; --appliquer allume tout le registre", async () => {
+    expect(await run("pages", "allumer", "--par", "a@exemple.test")).toBe(0);
+    expect(h.ecrire).not.toHaveBeenCalled();
+    expect(await run("pages", "allumer", "--par", "a@exemple.test", "--appliquer")).toBe(0);
+    const cles = h.ecrire.mock.calls.map((c) => c[0]);
+    expect(cles).toEqual([...ALLUMAGE_PAGES_COLLABORATEURS]);
+    expect(cles).toEqual(
+      expect.arrayContaining([
+        "equipe.signalement_moteurs",
+        "equipe.logo_photo",
+        "equipe.llms_collaborateurs",
+      ]),
+    );
   });
   it("clé inconnue → sortie 1", async () => {
     expect(await run("equipe.autre", "allumer", "--par", "a@exemple.test", "--appliquer")).toBe(1);

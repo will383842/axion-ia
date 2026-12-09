@@ -107,7 +107,7 @@ function faqLisible(v: unknown): FaqHub {
   return [];
 }
 
-interface LigneType {
+export interface LigneType {
   slug: string;
   hubSlug: string;
   libelleInterne: string;
@@ -121,7 +121,7 @@ interface LigneType {
   actif: boolean;
 }
 
-function depuisLigne(l: LigneType): TypeCollaborateur {
+export function depuisLigne(l: LigneType): TypeCollaborateur {
   return {
     slug: l.slug,
     hubSlug: l.hubSlug,

@@ -464,6 +464,43 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
   },
 };
 
+/** Type créé en console (F2) : modèle neutre, sans rôle supposé (ni « partenaire », ni « apporteur »). */
+export const MODELE_NEUTRE: ModeleCategorie = {
+  sections: [
+    {
+      id: "role",
+      titre: "Le rôle de {prenom} chez Axion-IA.com",
+      surTitre: "Rôle",
+      question: "Que fait {prenom} avec Axion-IA.com ?",
+      reponse:
+        "{prenom} fait partie de l'équipe d'Axion-IA.com et intervient sur les missions où son savoir-faire est utile.",
+      paragraphes: [
+        "{prenom} fait partie de l'équipe d'Axion-IA.com et intervient sur les missions où son savoir-faire est utile.",
+      ],
+    },
+  ],
+  vousEtes: [],
+  presence: {
+    question: "{prenom} et l'équipe d'Axion-IA.com interviennent-ils près de chez moi ?",
+    reponse:
+      "Les missions se coordonnent depuis Axion-IA.com, qui intervient partout en France, outre-mer compris, sur place et à distance. Le premier échange permet de choisir le format qui convient.",
+  },
+  chiffresAutorises: ["langues"],
+  actions: [{ libelle: "Contact", href: "/contact", variante: "primaire" }],
+  faq: [
+    {
+      id: "role",
+      question: "Qui est {prenom} ?",
+      answer: "{prenom} fait partie de l'équipe d'Axion-IA.com.",
+    },
+    {
+      id: "contacter",
+      question: "Comment contacter {prenom} ?",
+      answer: "Par la page contact d'Axion-IA.com, qui transmet et coordonne.",
+    },
+  ],
+};
+
 export function remplirPrenom(texte: string, prenom: string): string {
   return texte.replaceAll("{prenom}", prenom);
 }

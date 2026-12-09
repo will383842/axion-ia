@@ -32,7 +32,7 @@ import { AcceptationAvenant } from "./AcceptationAvenant";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Mise à jour de votre contrat — Axion-IA",
+  title: "Mise à jour de votre contrat — Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
@@ -90,7 +90,7 @@ export default async function AvenantPage({ params }: PageProps) {
     const enregistre = avenant.enregistreAt !== null;
     const ligne = avenant.enregistreAt
       ? `Elle prend effet le ${dateFrancaise(avenant.enregistreAt)}.`
-      : "Merci. La version 2.8 de votre contrat s'appliquera à partir de la date d'effet qu'Axion-IA vous indiquera par e-mail.";
+      : "Merci. La version 2.8 de votre contrat s'appliquera à partir de la date d'effet qu'Axion-IA.com vous indiquera par e-mail.";
     return (
       <Coquille titre={titre}>
         <EcranEtat

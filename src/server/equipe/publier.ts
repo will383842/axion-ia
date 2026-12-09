@@ -15,7 +15,7 @@ import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
 import { NOTE_PREUVE_MIN } from "@/lib/equipe/console/schemas";
 import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
-import { pingIndexNow } from "@/lib/indexnow";
+import { pingIndexNow, signalerAuxMoteurs } from "@/lib/indexnow";
 import { planifierControlePublication } from "@/server/seo-pilotage/controle-publication/planifier";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
@@ -192,7 +192,10 @@ export async function publierFicheEquipe(
 
   // Dans cet ordre, avec `await` : le cache d'abord, les moteurs ensuite (ils viendront lire la page à jour).
   const inv = await revaliderFicheEquipe(res.slug, zone);
-  const moteurs = await signalerFicheAuxMoteurs(res.slug, zone);
+  const { prevenus: moteurs, statut: statutMoteurs } = await signalerFicheAvecStatut(
+    res.slug,
+    zone,
+  );
   // V5-1 : contrôle de la page ~60 s après la mise en ligne, indépendant du signalement aux moteurs.
   await planifierControlePublication([
     { url: `${SITE_URL}/fr/equipe/${res.slug}`, type: "equipe", origine: "equipe" },
@@ -203,7 +206,13 @@ export async function publierFicheEquipe(
         memberId,
         action: "mise_en_ligne_signalee",
         actor: acteur.userId,
-        details: { urlsPurgees: inv.urlsPurgees.length, edge: inv.edgeConfigure, moteurs },
+        details: {
+          urlsPurgees: inv.urlsPurgees.length,
+          edge: inv.edgeConfigure,
+          moteurs,
+          indexnow: statutMoteurs.indexnow,
+          bing: statutMoteurs.bing,
+        },
       },
     })
     .catch(() => undefined);
@@ -218,6 +227,59 @@ export async function publierFicheEquipe(
   };
 }
 
+export type StatutMoteur = "accepte" | "refuse" | "non_tente" | "inconnu";
+
+function urlsSignalees(slug: string, extras: ReadonlyArray<string>): string[] {
+  return [
+    `${SITE_URL}/fr/equipe/${slug}`,
+    `${SITE_URL}/fr/equipe`,
+    // Plan des images des collaborateurs : les photos publiées y figurent.
+    `${SITE_URL}/sitemaps/images-equipe.xml`,
+    ...extras.map((c) => `${SITE_URL}${c}`),
+  ];
+}
+
+/** Attente maximale du résultat du signalement : la mise en ligne n'attend pas davantage. */
+const ATTENTE_STATUT_MS = 8_000;
+
+/**
+ * Comme `signalerFicheAuxMoteurs`, mais attend (au plus 8 s) le résultat pour le recopier dans
+ * l'événement `mise_en_ligne_signalee`. Hors délai ou erreur : statut « inconnu », jamais d'échec.
+ */
+export async function signalerFicheAvecStatut(
+  slug: string,
+  extras: ReadonlyArray<string> = [],
+): Promise<{ prevenus: boolean; statut: { indexnow: StatutMoteur; bing: StatutMoteur } }> {
+  const inconnu = { indexnow: "inconnu", bing: "inconnu" } as const;
+  if (!(await interrupteurEquipeActif(CLES_EQUIPE.signalementMoteurs))) {
+    return { prevenus: false, statut: { indexnow: "non_tente", bing: "non_tente" } };
+  }
+  const host = SITE_URL.replace(/^https?:\/\//, "");
+  const key = process.env["INDEXNOW_KEY"];
+  try {
+    const rapport = await Promise.race([
+      signalerAuxMoteurs(host, key, urlsSignalees(slug, extras), "equipe"),
+      new Promise<null>((r) => setTimeout(() => r(null), ATTENTE_STATUT_MS)),
+    ]);
+    if (!rapport) return { prevenus: true, statut: inconnu };
+    const { indexnow, bing } = rapport;
+    return {
+      prevenus: true,
+      statut: {
+        indexnow: indexnow ? (indexnow.accepted ? "accepte" : "refuse") : "non_tente",
+        bing:
+          bing && bing.configured
+            ? bing.failed === 0 && bing.submitted > 0
+              ? "accepte"
+              : "refuse"
+            : "non_tente",
+      },
+    };
+  } catch {
+    return { prevenus: true, statut: inconnu };
+  }
+}
+
 /**
  * Prévient IndexNow et Bing de la fiche et de la liste (plus les chemins en plus : région, ville, ancienne adresse).
  * « Prévenus » = l'interrupteur est allumé et le signalement est lancé, pas « Bing a répondu ».
@@ -227,13 +289,6 @@ export async function signalerFicheAuxMoteurs(
   extras: ReadonlyArray<string> = [],
 ): Promise<boolean> {
   if (!(await interrupteurEquipeActif(CLES_EQUIPE.signalementMoteurs))) return false;
-  pingIndexNow(
-    [
-      `${SITE_URL}/fr/equipe/${slug}`,
-      `${SITE_URL}/fr/equipe`,
-      ...extras.map((c) => `${SITE_URL}${c}`),
-    ],
-    "equipe",
-  );
+  pingIndexNow(urlsSignalees(slug, extras), "equipe");
   return true;
 }

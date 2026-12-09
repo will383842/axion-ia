@@ -222,6 +222,8 @@ vi.mock("@/lib/prisma", () => {
         return { count: l.length };
       }),
     },
+    // Étape « a-appeler » : aucun dossier classé dans ces scénarios.
+    apporteurReseauRetrait: { findMany: vi.fn(async () => []) },
     apporteurResiliation: {
       updateMany: vi.fn(async () => ({ count: 0 })),
       findMany: vi.fn(async () => []),

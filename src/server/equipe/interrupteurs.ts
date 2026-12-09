@@ -42,12 +42,31 @@ export const CLES_EQUIPE = {
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
 
 /**
+ * Registre de l'ALLUMAGE DES PAGES des collaborateurs : les interrupteurs que la commande
+ * `cli/interrupteur.ts pages allumer` pose ensemble, dans cet ordre. Rien ne s'allume tout seul :
+ * éteints par défaut, seule la commande du pilote (avec `--appliquer`) les écrit.
+ * Les trois derniers (signalement aux moteurs, logo sur les photos, section « Collaborateurs »
+ * du `llms.txt`) font partie de l'allumage : sans eux, des pages en ligne ne seraient ni
+ * signalées à IndexNow/Bing, ni marquées, ni citées dans `llms.txt`.
+ */
+export const ALLUMAGE_PAGES_COLLABORATEURS: readonly CleEquipe[] = [
+  "equipe.contact_page",
+  "equipe.mini_fiche_carte",
+  "equipe.bloc_regions",
+  "equipe.signalement_moteurs",
+  "equipe.logo_photo",
+  "equipe.llms_collaborateurs",
+];
+
+/**
  * Réglages hors de la liste fermée : même valeur JSON qu'un interrupteur, éteints par défaut,
  * posés par la même commande (option `--reglage`). Ils ne figurent pas dans `CLES_EQUIPE`.
  */
 export const REGLAGES_EQUIPE = {
   /** Regard visuel de la photo ; lu seulement si `equipe.examen_pages` est allumé. */
   examenPagesVision: "equipe.examen_pages.vision",
+  /** 2e relecture d'écriture par un autre modèle ; lue seulement si `equipe.examen_pages` est allumé. */
+  examenPagesRelectureEcriture: "equipe.examen_pages.relecture_ecriture",
 } as const;
 
 export type CleReglageEquipe = (typeof REGLAGES_EQUIPE)[keyof typeof REGLAGES_EQUIPE];
@@ -155,6 +174,18 @@ export async function examenVisionActif(db: Db = prisma): Promise<boolean> {
     db,
   );
   return etats[CLES_EQUIPE.examenPages].actif && etats[REGLAGES_EQUIPE.examenPagesVision].actif;
+}
+
+/** Relecture d'écriture : vrai seulement si l'examen ET son sous-réglage sont allumés. */
+export async function relectureEcritureActive(db: Db = prisma): Promise<boolean> {
+  const etats = await lireInterrupteursEquipe(
+    [CLES_EQUIPE.examenPages, REGLAGES_EQUIPE.examenPagesRelectureEcriture],
+    db,
+  );
+  return (
+    etats[CLES_EQUIPE.examenPages].actif &&
+    etats[REGLAGES_EQUIPE.examenPagesRelectureEcriture].actif
+  );
 }
 
 /** Lit la liste brute de `{ "adminIds": [...] }` ; tout ce qui n'est pas lisible = personne. */

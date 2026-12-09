@@ -4,14 +4,19 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ actif: true, membres: [] as unknown[] }));
+const h = vi.hoisted(() => ({ actif: true, membres: [] as unknown[], hubs: [] as unknown[] }));
+vi.mock("@/lib/equipe/hubs-type-lecture", () => ({ lireHubsIndexables: async () => h.hubs }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   interrupteurEquipeActif: async (cle: string) => cle === "equipe.llms_collaborateurs" && h.actif,
 }));
 vi.mock("@/lib/equipe/collaborateurs", () => ({ listPublishedMembers: async () => h.membres }));
 
 import type { MembrePublic } from "@/lib/equipe/depuis-membre";
-import { collaborateursPourLlms, sectionCollaborateursLlms } from "../collaborateurs";
+import {
+  collaborateursPourLlms,
+  hubsTypePourLlms,
+  sectionCollaborateursLlms,
+} from "../collaborateurs";
 
 const SITE = "https://axion-ia.com";
 const LIEN_NORME = /^- \[[^\]]+\]\(https:\/\/axion-ia\.com[^)\s]*\): \S/;
@@ -53,6 +58,7 @@ const nom = (i: number) => `${lettres[Math.floor(i / 26)]}${lettres[i % 26]}ne`;
 beforeEach(() => {
   h.actif = true;
   h.membres = [];
+  h.hubs = [];
 });
 
 describe("collaborateursPourLlms", () => {
@@ -125,5 +131,38 @@ describe("sectionCollaborateursLlms", () => {
   it("aucun mot interdit côté client", () => {
     const t = sectionCollaborateursLlms(trois(), SITE, 30);
     expect(t).not.toMatch(/indépendant|freelance|apporteur d['’]affaires|implantations|linkedin/i);
+  });
+});
+
+describe("F2 : hubs par type dans llms.txt", () => {
+  const HUB = {
+    hubSlug: "mise-en-relation",
+    type: {
+      titreHub: "Les collaborateurs d’Axion-IA.com qui vous mettent en relation",
+      phraseHub: "Ils vous présentent à Axion-IA.com, qui réalise la mission.",
+    },
+  };
+
+  it("`equipe.llms_collaborateurs` éteint : aucun hub", async () => {
+    h.actif = false;
+    h.hubs = [HUB];
+    expect(await hubsTypePourLlms()).toEqual([]);
+  });
+
+  it("allumé : les hubs indexables (N ≥ 2) seulement, ligne à la norme, après la liste", async () => {
+    h.hubs = [HUB];
+    const hubs = await hubsTypePourLlms();
+    const t = sectionCollaborateursLlms(
+      [{ slug: "aane", titre: "aane", genre: "collaboratrice" }],
+      SITE,
+      30,
+      hubs,
+    );
+    const lignes = t.trim().split("\n");
+    expect(lignes[3]).toBe(
+      "- [Les collaborateurs d’Axion-IA.com qui vous mettent en relation](https://axion-ia.com/fr/equipe/mise-en-relation): Ils vous présentent à Axion-IA.com, qui réalise la mission.",
+    );
+    expect(lignes[3]).toMatch(LIEN_NORME);
+    expect(lignes[3]).not.toMatch(/réseau|apporteur/i);
   });
 });

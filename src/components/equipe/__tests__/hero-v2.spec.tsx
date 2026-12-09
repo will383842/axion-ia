@@ -74,6 +74,13 @@ function rendre(m: MembrePublic) {
 const mots = (t: string) => t.trim().split(/\s+/).length;
 
 describe("GAB-2 : haut de page v2", () => {
+  it("le cadre décoratif de la photo ne fait pas défiler la page à 320 px (essai S-P10)", () => {
+    // Le cadre déborde de 20 px de chaque côté de la photo ; sans `overflow-x-clip` sur l'en-tête, la page
+    // dépassait de 4 px à 320 px de large (mesuré au navigateur, jsdom ne mesure pas).
+    const { container } = rendre(membre(CAMILLE_V2));
+    expect(container.querySelector("header")?.className).toContain("overflow-x-clip");
+  });
+
   it("un seul h1 au texte exact ; alt === h1 === figcaption ; photoAlt ignoré", () => {
     const { container } = rendre(membre(CAMILLE_V2));
     const h1 = container.querySelectorAll("h1");

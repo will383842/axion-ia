@@ -83,7 +83,7 @@ function secteurs(categoryAnswers: unknown): string[] {
       : null;
   if (typeof cat !== "object" || cat === null) return [];
   const brut = cat as Record<string, unknown>;
-  return [1, 2, 3].flatMap((n) => {
+  return [1, 2, 3, 4, 5].flatMap((n) => {
     const v = brut[`secteur_${n}_nom`];
     const t = typeof v === "string" ? v.trim() : "";
     return t ? [t.slice(0, SECTEUR_MAX)] : [];

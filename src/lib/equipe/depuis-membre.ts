@@ -18,12 +18,12 @@ import type {
   QuestionFiche,
   SectionFiche,
 } from "./contenu";
-import { remplirPrenom } from "./modeles-categorie";
+import { MODELE_NEUTRE, remplirPrenom, type ModeleCategorie } from "./modeles-categorie";
 import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
 import { lieuApres, reponseCourte, titreFiche } from "./reponse-courte";
 import { jetonDeUrl } from "@/server/equipe/photo-variantes";
-import { categoriePublique } from "./depuis-membre-categorie";
+import { categorieAUnModele, categoriePublique } from "./depuis-membre-categorie";
 import { estLieuPropre, estTextePropre, fichePublique } from "./regles";
 import type { Accord, FicheCollaborateur, PhotoCollaborateur } from "./types";
 import type { FicheComplete } from "./adaptateurs";
@@ -148,12 +148,12 @@ function premierParagraphe(md: string | null): string {
 
 /** Sections propres à la catégorie : une section sans contenu n'est jamais produite. */
 function sectionsDeCategorie(
-  categorie: FicheCollaborateur["categorie"],
   prenom: string,
   competences: ReadonlyArray<string>,
+  modele: ModeleCategorie,
 ): SectionFiche[] {
   const sections: SectionFiche[] = [];
-  for (const s of CATEGORIES[categorie].modele.sections) {
+  for (const s of modele.sections) {
     if (s.exigeDonnees === "competences" && competences.length === 0) continue;
     sections.push({
       id: s.id,
@@ -260,10 +260,10 @@ function contenuV2(m: MembrePublic, ville: string, options: OptionsFiche): Conte
     etapes.push({ periode, texte: t, ...(annee ? { annee: Number(annee) } : {}) });
   }
   const secteurs: ContenuV2["secteurs"] = [];
-  for (let n = 1; n <= 3; n++) {
+  for (let n = 1; n <= 5; n++) {
     const nom = texte(`secteur_${n}_nom`);
-    const phrase = texte(`secteur_${n}_phrase`);
-    if (nom && phrase) secteurs.push({ nom, phrase });
+    const phrase = n <= 3 ? texte(`secteur_${n}_phrase`) : undefined;
+    if (nom) secteurs.push({ nom, phrase: phrase ?? "" });
   }
   const citations = ["terrain_phrase", "terrain_temps_perdu", "terrain_comprendre"]
     .map(propreBrut)
@@ -419,9 +419,12 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
   const competences = m.skills.map((s) => s.trim()).filter((c) => c !== "" && propre(c));
   if (competences.length > 0) ligne("Compétences", competences.join(", "), "competences");
 
-  const modele = CATEGORIES[fiche.categorie].modele;
+  // F2 : un type créé en console n'a pas de modèle du code → modèle neutre (jamais « partenaire »).
+  const modele = categorieAUnModele(m.category)
+    ? CATEGORIES[fiche.categorie].modele
+    : MODELE_NEUTRE;
   const prenomPublic = pub?.nom ?? m.firstName.trim();
-  const sectionsCategorie = sectionsDeCategorie(fiche.categorie, prenomPublic, competences);
+  const sectionsCategorie = sectionsDeCategorie(prenomPublic, competences, modele);
   // Réponses propres à la personne d'abord (aucune à ce jour), puis les réponses modèles.
   const faqPersonne: ContenuFiche["faq"] = [];
   const faqModele: ContenuFiche["faq"] = modele.faq.map((q) => ({

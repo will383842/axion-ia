@@ -30,7 +30,7 @@ import { VueDocuments } from "../_vues/VueDocuments";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Mes documents — Axion-IA" },
+  title: { absolute: "Mes documents — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };

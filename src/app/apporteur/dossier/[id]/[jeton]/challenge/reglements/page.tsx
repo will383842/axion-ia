@@ -20,7 +20,7 @@ import { EspaceCadre } from "../../EspaceCadre";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Règlements des challenges passés — Axion-IA" },
+  title: { absolute: "Règlements des challenges passés — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
 };
 

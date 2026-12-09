@@ -23,6 +23,16 @@ const m = vi.hoisted(() => ({
   modifieeSurLeFond: vi.fn(),
   envoyerPageEnLigne: vi.fn(),
   dossier: { findUnique: vi.fn() },
+  typeHub: { findFirst: vi.fn() },
+}));
+vi.mock("@/lib/equipe/hubs-type-lecture", () => ({
+  cheminsHubDeCategorie: async (c: string) =>
+    c === "apporteur"
+      ? ["/fr/equipe/mise-en-relation"]
+      : c === "developpeur"
+        ? ["/fr/equipe/developpeurs"]
+        : [],
+  cheminsHubDuMembre: async () => ["/fr/equipe/developpeurs"],
 }));
 vi.mock("@/server/equipe/publier", async (orig) => ({
   ...(await orig<typeof import("@/server/equipe/publier")>()),
@@ -55,6 +65,7 @@ vi.mock("@/lib/prisma", () => {
     city: m.city,
     authorProfile: m.ap,
     teamMemberRedirection: m.red,
+    teamMemberType: m.typeHub,
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
   return { prisma };
@@ -135,6 +146,7 @@ beforeEach(() => {
   m.tm.update.mockResolvedValue({});
   m.tm.updateMany.mockResolvedValue({ count: 1 });
   m.ev.create.mockResolvedValue({});
+  m.typeHub.findFirst.mockResolvedValue(null);
   m.sendEmail.mockResolvedValue({ enqueued: true });
   process.env["PII_EMPREINTE_SECRET"] = "secret-de-test-redirections";
   m.red.findUnique.mockResolvedValue(null);
@@ -1055,5 +1067,45 @@ describe("rechercherLieux", () => {
     const r = await rechercherLieux("An");
     expect(r).toMatchObject({ ok: true });
     if (r.ok) expect(r.lieux.map((l) => l.type)).toEqual(["ville", "departement"]);
+  });
+});
+
+describe("F2 : double contrôle des adresses de hub et purge du hub de l'ancien type", () => {
+  it("création : l'adresse d'un type créé en console est refusée (garde slugEstUnHub)", async () => {
+    m.typeHub.findFirst.mockImplementation(async ({ where }: { where: { hubSlug?: string } }) =>
+      where.hubSlug === "comptables" ? { slug: "comptable" } : null,
+    );
+    const r = await creerCollaborateur(fiche({ slug: "comptables" }));
+    expect(r.ok).toBe(false);
+    expect(m.tm.create).not.toHaveBeenCalled();
+  });
+
+  it("modification : changer l'adresse d'une fiche vers celle d'un hub est refusé", async () => {
+    m.tm.findUnique.mockResolvedValue(existant());
+    m.typeHub.findFirst.mockImplementation(async ({ where }: { where: { hubSlug?: string } }) =>
+      where.hubSlug === "comptables" ? { slug: "comptable" } : null,
+    );
+    const r = await modifierCollaborateur(ID, fiche({ slug: "comptables" }), VERSION);
+    expect(r.ok).toBe(false);
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("changement de catégorie apporteur → développeur : les DEUX hubs sont purgés", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      existant({
+        category: "apporteur",
+        status: "publie",
+        publishedAt: new Date(),
+        publicationConsentAt: new Date(),
+      }),
+    );
+    const r = await modifierCollaborateur(
+      ID,
+      fiche({ category: "developpeur", consentPublication: true }),
+      VERSION,
+    );
+    expect(r.ok).toBe(true);
+    expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe/mise-en-relation");
+    expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe/developpeurs");
   });
 });
