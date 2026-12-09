@@ -99,14 +99,14 @@ describe.each(PERSONNES.map((p) => [p.nom, p] as const))("TikTok publication · 
     }
   });
 
-  it("fond mocha, pastille #F03000 du logo, pas de bleu", async () => {
+  it("fond mocha, pastille #F03000 du logo en pied de zone, pas de bleu", async () => {
     const f = await rendreVisuel(p, "tiktok", "publication-epinglee");
     const { data, info } = await sharp(f!.octets)
       .removeAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true });
     let pastille = false;
-    for (let y = 250; y < 340 && !pastille; y++)
+    for (let y = 1400; y < 1520 && !pastille; y++)
       for (let x = 60; x < 930; x++) {
         const i = (y * info.width + x) * 3;
         if (
@@ -125,5 +125,36 @@ describe.each(PERSONNES.map((p) => [p.nom, p] as const))("TikTok publication · 
     expect(
       await rendreVisuel({ ...p, jetonPhoto: null }, "tiktok", "publication-epinglee"),
     ).toBeNull();
+  });
+});
+
+describe("TikTok : les 2 couleurs de la famille", () => {
+  it("photo ronde en double anneau : prune + or pour Camille, vert + anis pour Julien", async () => {
+    const familles = {
+      "camille-lyon": { famille: ["#8c1d5e", "#e5a419"], autre: "#1c5b38" },
+      "julien-rhone": { famille: ["#1c5b38", "#bcc93c"], autre: "#8c1d5e" },
+    } as const;
+    for (const p of PERSONNES) {
+      const f = await rendreVisuel(p, "tiktok", "publication-epinglee");
+      const { data } = await sharp(f!.octets)
+        .removeAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      const compte = (hex: string) => {
+        const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+        let n = 0;
+        for (let i = 0; i < data.length; i += 3)
+          if (
+            Math.abs(data[i]! - r!) <= 4 &&
+            Math.abs(data[i + 1]! - g!) <= 4 &&
+            Math.abs(data[i + 2]! - b!) <= 4
+          )
+            n++;
+        return n;
+      };
+      const e = familles[p.slug as keyof typeof familles];
+      for (const c of e.famille) expect(compte(c), `${p.nom} ${c}`).toBeGreaterThan(500);
+      expect(compte(e.autre)).toBe(0);
+    }
   });
 });

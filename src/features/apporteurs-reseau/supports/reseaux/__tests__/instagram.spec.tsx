@@ -111,6 +111,37 @@ describe("Instagram : couleurs, logo, texte", () => {
     }
   });
 
+  it("à la une et publication : les 2 couleurs de la famille, sans celles de l'autre", async () => {
+    const familles = {
+      "camille-lyon": { famille: ["#8c1d5e", "#e5a419"], autre: "#1c5b38" },
+      "julien-rhone": { famille: ["#1c5b38", "#bcc93c"], autre: "#8c1d5e" },
+    } as const;
+    for (const p of PERSONNES) {
+      for (const id of ["a-la-une", "publication-epinglee"]) {
+        const f = await rendreVisuel(p, "instagram", id);
+        const { data } = await sharp(f!.octets)
+          .removeAlpha()
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        const compte = (hex: string) => {
+          const [r, g, b] = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+          let n = 0;
+          for (let k = 0; k < data.length; k += 3)
+            if (
+              Math.abs(data[k]! - r!) <= 4 &&
+              Math.abs(data[k + 1]! - g!) <= 4 &&
+              Math.abs(data[k + 2]! - b!) <= 4
+            )
+              n++;
+          return n;
+        };
+        const e = familles[p.slug as keyof typeof familles];
+        for (const c of e.famille) expect(compte(c), `${p.nom} ${id} ${c}`).toBeGreaterThan(500);
+        expect(compte(e.autre)).toBe(0);
+      }
+    }
+  });
+
   it("publication : pastille du logo #F03000 en haut, fond ivoire (pas de bleu)", async () => {
     for (const p of PERSONNES) {
       const f = await rendreVisuel(p, "instagram", "publication-epinglee");
