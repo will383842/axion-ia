@@ -1,5 +1,6 @@
 /**
- * Les sections de la page publique d'un collaborateur, dans l'ORDRE de la page.
+ * Les sections de la page publique d'un collaborateur, dans l'ORDRE de la page (maquette v4 : « Comment se passe la mise en
+ * relation » vient juste après les chiffres, sans question ; « venue à l'IA » et « région » sont des paragraphes de « Qui est X »).
  * Source unique : lue par le gabarit de page, la console, l'amélioration des textes et l'aperçu.
  * Module PUR : aucun import serveur. Les `{…}` des titres sont remplis par le gabarit.
  */
@@ -18,7 +19,7 @@ export interface SectionPageDef {
 export const SECTIONS_PAGE: readonly SectionPageDef[] = [
   {
     id: "intitule",
-    titre: "{Prénom}, {collaboratrice|collaborateur} du réseau Axion-IA.com à {Lieu}",
+    titre: "{Prénom}, {collaboratrice|collaborateur} Axion-IA.com à {Lieu}",
     questions: ["intitule"],
     ameliorable: true,
   },
@@ -28,6 +29,18 @@ export const SECTIONS_PAGE: readonly SectionPageDef[] = [
     questions: ["presentation", "langues", "reseaux"],
     ameliorable: true,
     questionsNonAmeliorables: ["langues", "reseaux"],
+  },
+  {
+    id: "chemin_ia",
+    titre: "Comment {Prénom} est {venue|venu} à l'IA",
+    questions: ["chemin_ia"],
+    ameliorable: true,
+  },
+  {
+    id: "region_aime",
+    titre: "Ce que {Prénom} aime dans sa région",
+    questions: ["region_aime"],
+    ameliorable: true,
   },
   {
     id: "parcours",
@@ -65,27 +78,9 @@ export const SECTIONS_PAGE: readonly SectionPageDef[] = [
     questionsNonAmeliorables: ["secteur_1_nom", "secteur_2_nom", "secteur_3_nom"],
   },
   {
-    id: "chemin_ia",
-    titre: "Comment {Prénom} est {venue|venu} à l'IA",
-    questions: ["chemin_ia"],
-    ameliorable: true,
-  },
-  {
-    id: "pourquoi_axion",
-    titre: "Pourquoi {Prénom} a choisi de travailler avec Axion-IA.com",
-    questions: ["pourquoi_axion"],
-    ameliorable: true,
-  },
-  {
     id: "zone",
     titre: "Où {Prénom} intervient habituellement",
     questions: ["zone"],
-    ameliorable: true,
-  },
-  {
-    id: "region_aime",
-    titre: "Ce que {Prénom} aime dans sa région",
-    questions: ["region_aime"],
     ameliorable: true,
   },
   {
@@ -94,6 +89,21 @@ export const SECTIONS_PAGE: readonly SectionPageDef[] = [
     questions: ["terrain_phrase", "terrain_temps_perdu", "terrain_comprendre"],
     ameliorable: false,
   },
+  {
+    id: "pourquoi_axion",
+    titre: "Pourquoi {Prénom} a choisi de travailler avec Axion-IA.com",
+    questions: ["pourquoi_axion"],
+    ameliorable: true,
+  },
+];
+
+/**
+ * Sections dont le texte est un paragraphe de « Qui est {Prénom} ? » : elles gardent leur titre dans la
+ * console (pour rédiger et corriger), mais la page n'en rend aucun H2.
+ */
+export const SECTIONS_SANS_TITRE_SUR_LA_PAGE: ReadonlyArray<SectionPage> = [
+  "chemin_ia",
+  "region_aime",
 ];
 
 /** Les questions dont le texte peut être amélioré : sections améliorables, moins les exclues. */

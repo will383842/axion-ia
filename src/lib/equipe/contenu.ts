@@ -138,6 +138,11 @@ export interface ContenuV2 {
   regionNom?: string;
   regionSlug?: string;
   villeIndexee?: { slug: string; regionSlug: string } | null;
+  /**
+   * Libellés propres à la page du fondateur (même gabarit, autres mots) : H1, pastille au-dessus du H1
+   * et ligne « Rôle » de la carte « Qui est … ». Absent : les libellés d'un collaborateur.
+   */
+  affichage?: { titre: string; pastille: string; role: string };
 }
 
 export interface ContenuFiche {
@@ -196,7 +201,14 @@ export interface ContenuFiche {
   services?: { titre: string; intro: string; items: ReadonlyArray<ServiceFiche> };
   methode?: {
     titre: string;
-    etapes: ReadonlyArray<{ numero: string; titre: string; texte: string; obtenu?: string }>;
+    etapes: ReadonlyArray<{
+      numero: string;
+      titre: string;
+      texte: string;
+      obtenu?: string;
+      /** Étiquette de l'étape (« Avec vous »…). */
+      moment?: string;
+    }>;
     conclusion?: string;
   };
   parcours?: { titre: string; blocs: ReadonlyArray<PointTitre> };

@@ -5,17 +5,17 @@ import { QUESTIONS_APPORTEUR_V2, QUESTIONS_COMMUNES_APPORTEUR_V2 } from "../donn
 import { questionsAmeliorables, SECTIONS_PAGE } from "../sections-page";
 
 describe("SECTIONS_PAGE", () => {
-  it("(i) ordre exact des neuf sections", () => {
+  it("(i) ordre exact des neuf sections (maquette v4 : zone, terrain, puis pourquoi ; venue à l'IA et région dans « Qui est X »)", () => {
     expect(SECTIONS_PAGE.map((s) => s.id)).toEqual([
       "intitule",
       "presentation",
+      "chemin_ia",
+      "region_aime",
       "parcours",
       "secteurs",
-      "chemin_ia",
-      "pourquoi_axion",
       "zone",
-      "region_aime",
       "terrain",
+      "pourquoi_axion",
     ]);
   });
 
@@ -66,7 +66,7 @@ describe("SECTIONS_PAGE", () => {
       expect(s.titre, s.id).not.toMatch(/ind[ée]pendant|freelance|apporteur d'affaires/i);
     }
     expect(SECTIONS_PAGE[0]!.titre).toBe(
-      "{Prénom}, {collaboratrice|collaborateur} du réseau Axion-IA.com à {Lieu}",
+      "{Prénom}, {collaboratrice|collaborateur} Axion-IA.com à {Lieu}",
     );
   });
 });

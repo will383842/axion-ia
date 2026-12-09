@@ -94,7 +94,7 @@ describe("GAB-2 : haut de page v2", () => {
     expect(img?.getAttribute("fetchpriority")).toBe("high");
     expect(img?.getAttribute("alt")).not.toBe("");
     expect(container.querySelector("source")?.getAttribute("sizes")).toBe(
-      "(min-width: 1024px) 440px, (min-width: 640px) 360px, 300px",
+      "(min-width: 1180px) 360px, (min-width: 900px) 440px, 360px",
     );
     expect(container.querySelector(".aspect-\\[4\\/5\\]")).not.toBeNull();
   });
@@ -113,40 +113,34 @@ describe("GAB-2 : haut de page v2", () => {
     expect(p.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("pastille inclinée : « py-1 » et « -rotate-2 » sont deux classes distinctes (GAB-HAB)", () => {
+  it("titre en deux temps : prénom au feutre, rôle en pastille inclinée (maquette v4)", () => {
     const { container } = rendre(membre(CAMILLE_V2));
-    const gauche = (container.querySelector(".grid") as HTMLElement)
-      .firstElementChild as HTMLElement;
-    const classes = (gauche.firstElementChild as HTMLElement).className.split(/\s+/);
-    expect(classes).toContain("py-1");
-    expect(classes).toContain("-rotate-2");
-    expect(classes).toContain("motion-reduce:rotate-0");
-    expect(classes.some((c) => c.startsWith("py-1-"))).toBe(false);
+    const h1 = container.querySelector("h1") as HTMLElement;
+    expect(h1.querySelector(".pn svg.feutre")).not.toBeNull();
+    expect(h1.querySelector(".sous")?.textContent).toContain("collaboratrice Axion-IA.com");
+    expect(h1.querySelector('[data-origine="personne"]')?.textContent).toBe("Camille");
   });
 
-  it("pastille, ordre visuel mobile et grille", () => {
+  it("pastille de catégorie lisible par les lecteurs d'écran ; réponse avant la photo, boutons dans le héros", () => {
     const { container } = rendre(membre(CAMILLE_V2));
-    expect(container.textContent).toContain("Collaboratrice · réseau Axion-IA.com");
+    expect(container.querySelector(".sr")?.textContent).toContain("Collaboratrice · Axion-IA.com");
     expect(container.textContent).not.toContain("Apporteur");
-    const grille = container.querySelector(".grid") as HTMLElement;
-    expect(grille.className).toContain("gap-y-6");
-    expect(grille.className).toContain("lg:gap-x-12");
-    const gauche = grille.firstElementChild as HTMLElement;
-    expect(gauche.className).toContain("contents");
-    expect(gauche.className).toContain("lg:block");
-    const ordres = Array.from(gauche.children).map(
-      (e) => /order-\d/.exec((e as HTMLElement).className)?.[0],
+    const header = container.querySelector("header") as HTMLElement;
+    expect(header.className).toContain("hero");
+    expect(container.querySelector("[data-answer]")?.className).toContain("rep");
+    expect(container.querySelector('a[data-cta$="hero-contact"]')?.className).toContain("btn b1");
+  });
+
+  it("héros de la maquette v4 : tampon rond, tuile du département, années de métier, note sous les boutons", () => {
+    const { container } = rendre(membre(CAMILLE_V2));
+    expect(container.querySelector("svg.tampon")).not.toBeNull();
+    expect(container.querySelector(".tu1 .cdep-forme")).not.toBeNull();
+    expect(container.querySelector(".tu1 .tu-nom")?.textContent).toContain("69");
+    expect(container.querySelector(".tu2")?.textContent).toMatch(/\d+\s*ans de métier/);
+    expect(container.querySelector(".note-hero")?.textContent).toContain(
+      "Votre message arrive à Camille et à Axion-IA.com.",
     );
-    expect(ordres[0]).toBe("order-1");
-    expect(ordres[1]).toBe("order-2");
-    expect(container.querySelector("figure")?.className).toContain("order-3");
-    expect(container.querySelector("[data-answer]")?.className).toContain("order-5");
-    expect(
-      container.querySelector('a[data-cta$="hero-contact"]')?.parentElement?.className,
-    ).toContain("order-4");
-    const classesH1 = (container.querySelector("h1")?.className ?? "").split(/\s+/);
-    expect(classesH1).toContain("break-words");
-    expect(classesH1).toContain("text-mocha-fg");
+    expect(container.textContent).not.toMatch(/r[ée]seau/i);
   });
 
   it("collaborateur (thomas-v2) : pastille et titre au masculin", () => {
@@ -154,7 +148,7 @@ describe("GAB-2 : haut de page v2", () => {
     expect(container.querySelector("h1")?.textContent).toContain(
       "Thomas, collaborateur Axion-IA.com à ",
     );
-    expect(container.textContent).toContain("Collaborateur · réseau Axion-IA.com");
+    expect(container.textContent).toContain("Collaborateur · Axion-IA.com");
   });
 
   it("ville masquée → « … dans le Rhône »", () => {
@@ -163,7 +157,7 @@ describe("GAB-2 : haut de page v2", () => {
       "Camille, collaboratrice Axion-IA.com dans le Rhône",
     );
     expect(container.querySelector("[data-answer]")?.textContent).toContain(
-      "du réseau Axion-IA.com dans le Rhône.",
+      "d'Axion-IA.com dans le Rhône.",
     );
   });
 

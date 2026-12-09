@@ -1,5 +1,5 @@
+import { renderSansStyle } from "./sans-style";
 import { describe, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
 import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
 import { fichePublique, ficheDepuisWilliams, FORMULATIONS_INTERDITES, MODELES } from "@/lib/equipe";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
@@ -58,7 +58,7 @@ function membre(category: string, sur: Partial<MembrePublic> = {}): MembrePublic
 function rendre(m: MembrePublic) {
   const { fiche, contenu } = ficheDepuisMembre(m);
   const publique = fichePublique(fiche)!;
-  const vue = render(<ProfilCollaborateur fiche={publique} contenu={contenu} />);
+  const vue = renderSansStyle(<ProfilCollaborateur fiche={publique} contenu={contenu} />);
   const h2 = Array.from(vue.container.querySelectorAll("h2")).map((h) =>
     (h.textContent ?? "").replace(/\s+/g, " ").trim(),
   );
@@ -212,7 +212,9 @@ describe("FAQ modèle et direction", () => {
 describe("Williams : boutons par défaut inchangés", () => {
   it("data-cta et ordre historiques, aucune section de catégorie", () => {
     const { fiche, contenu } = ficheDepuisWilliams();
-    const vue = render(<ProfilCollaborateur fiche={fichePublique(fiche)!} contenu={contenu} />);
+    const vue = renderSansStyle(
+      <ProfilCollaborateur fiche={fichePublique(fiche)!} contenu={contenu} />,
+    );
     const cta = Array.from(vue.container.querySelectorAll("a[data-cta]")).map((a) =>
       a.getAttribute("data-cta"),
     );

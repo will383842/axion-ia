@@ -72,13 +72,13 @@ export function buildAreaServed(
 /** Pages internes vers lesquelles la fiche de Williams pointe (toutes présentes dans le routage). */
 const LIENS_SIGNIFICATIFS = ["/journee-ia", "/implementation", "/formations", "/equipe"] as const;
 
-/** `jobTitle` sans « .com » (décision n° 50) : « Collaboratrice / Collaborateur du réseau Axion-IA » ou accord neutre. */
+/** `jobTitle` avec « .com », sans le mot « réseau » (règle de Will, relecture L3 du 08/12/2026) ; remplace la décision n° 50. */
 function jobTitleV2(accord: FichePublique["accord"]): string {
   return accord === "f"
-    ? "Collaboratrice du réseau Axion-IA"
+    ? "Collaboratrice d'Axion-IA.com"
     : accord === "m"
-      ? "Collaborateur du réseau Axion-IA"
-      : "Membre du réseau des collaborateurs d'Axion-IA";
+      ? "Collaborateur d'Axion-IA.com"
+      : "Membre de l'équipe d'Axion-IA.com";
 }
 
 /** Nom d'un département sans article (« le Rhône » → « Rhône »). */
