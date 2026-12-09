@@ -22,7 +22,7 @@ const CARTE = "bg-paper border-border flex min-w-0 flex-col rounded-2xl border p
 
 function Pastille(): React.JSX.Element {
   return (
-    <span className="bg-mocha text-mocha-fg mb-2 inline-block self-start rounded-full px-3 py-1 text-[16px] font-bold">
+    <span className="bg-mocha text-mocha-fg mb-2 inline-block self-start rounded-full px-3 py-1 text-[18px] font-bold">
       {T.pourVousSeul}
     </span>
   );
@@ -150,7 +150,7 @@ export function VueMesSupports({
       {estConsole(ctx) ? null : (
         <form method="get" className="mt-4 flex gap-2" role="search">
           {accord ? <input type="hidden" name="accord" value={accord} /> : null}
-          <label htmlFor="q-supports" className="sr-only">
+          <label htmlFor="q-supports" className="sr-only text-[18px]">
             {T.rechercheLibelle}
           </label>
           <input
