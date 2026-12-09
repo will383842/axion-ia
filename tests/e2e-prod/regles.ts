@@ -47,7 +47,8 @@ export async function textesSous18px(page: Page, racine = "main"): Promise<strin
   return page.evaluate((racineSel) => {
     const base = document.querySelector(racineSel) ?? document.body;
     const trouves: string[] = [];
-    const selecteur = "p, li, a, button, label, span, td, th, dd, dt, small, input, textarea, select, figcaption";
+    const selecteur =
+      "p, li, a, button, label, span, td, th, dd, dt, small, input, textarea, select, figcaption";
     for (const el of Array.from(base.querySelectorAll<HTMLElement>(selecteur))) {
       const style = getComputedStyle(el);
       if (style.visibility === "hidden" || style.display === "none") continue;

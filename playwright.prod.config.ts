@@ -24,6 +24,10 @@ export default defineConfig({
     baseURL: cible,
     actionTimeout: 15_000,
     navigationTimeout: 45_000,
+    // Navigateur imposé (ex. environnement cloud) : PW_CHROMIUM=/chemin/vers/chromium.
+    ...(process.env["PW_CHROMIUM"]
+      ? { launchOptions: { executablePath: process.env["PW_CHROMIUM"] } }
+      : {}),
     locale: "fr-FR",
     timezoneId: "Europe/Paris",
     screenshot: "on",
@@ -32,7 +36,10 @@ export default defineConfig({
     extraHTTPHeaders: { "x-axion-essai": "tests-reels-2026-12-10" },
   },
   projects: [
-    { name: "ordinateur", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    {
+      name: "ordinateur",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+    },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
 });

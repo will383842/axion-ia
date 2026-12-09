@@ -35,3 +35,6 @@ export function verifierCible(env: NodeJS.ProcessEnv = process.env): string {
 export function ecritureAutorisee(env: NodeJS.ProcessEnv = process.env): boolean {
   return env["E2E_PROD_ECRITURE"] === "1";
 }
+
+/** Adresse d'essai : forme <persona>+essai@domaine, rien d'autre (aucune vraie personne). */
+export const MOTIF_ADRESSE_ESSAI = /^[^@\s]+\+essai@[^@\s]+\.[a-z]{2,}$/i;
