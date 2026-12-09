@@ -82,7 +82,7 @@ describe("GET : la page", () => {
 
   it("jamais indexée, sans référent", () => {
     expect(metadata.robots).toMatchObject({ index: false, follow: false });
-    expect((metadata as { referrer?: string }).referrer).toBe("no-referrer");
+    expect((metadata as { referrer?: string }).referrer).toBe("same-origin");
   });
 
   it("ne porte aucune donnée personnelle (ni adresse, ni nom) dans le rendu", async () => {

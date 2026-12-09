@@ -29,7 +29,7 @@ import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 import { GABARIT_APRES_ECHANGE } from "@/lib/commercial-application/relance-apres-echange";
-import { enqueueEmail } from "@/server/queue/queues";
+import { enqueueEmail, retirerJobEmailEchoue } from "@/server/queue/queues";
 import { verdictAvantEnvoi } from "@/server/email/verdict-envoi";
 import { lireInterdiction } from "@/server/calendly/emails-bloques";
 import {
@@ -241,6 +241,9 @@ export async function envoyerApresEchange(
   prep: Extract<PreparationApresEchange, { ok: true }>,
 ): Promise<ResultatEnvoiApresEchange> {
   try {
+    // Un job ÉCHOUÉ (gardé 30 jours) ferait ignorer ce ré-envoi alors que la console afficherait
+    // « parti » : on le retire avant de ré-ajouter (l'aperçu a déjà refusé tout envoi réussi).
+    await retirerJobEmailEchoue(jobIdApresEchange(prep.fiche));
     const r = await enqueueEmail(
       "apporteur-apres-echange",
       prep.envoi.destinataire,

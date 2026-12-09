@@ -80,8 +80,13 @@ vi.mock("../apres-echange-pieces", () => ({
 const enqueue = vi.hoisted(() => ({
   retour: { enqueued: true } as Record<string, unknown>,
   appel: vi.fn(),
+  retire: vi.fn(),
 }));
 vi.mock("@/server/queue/queues", () => ({
+  retirerJobEmailEchoue: vi.fn(async (...a: unknown[]) => {
+    enqueue.retire(...a);
+    return true;
+  }),
   enqueueEmail: vi.fn(async (...a: unknown[]) => {
     enqueue.appel(...a);
     return enqueue.retour;
@@ -279,6 +284,12 @@ describe("envoyerApresEchange", () => {
     await envoyerApresEchange(await prete());
     await envoyerApresEchange(await prete());
     expect(enqueue.appel.mock.calls[0]![4].jobId).toBe(enqueue.appel.mock.calls[1]![4].jobId);
+  });
+
+  it("retire un éventuel job échoué du même identifiant AVANT de ré-ajouter", async () => {
+    enqueue.retire.mockClear();
+    await envoyerApresEchange(await prete());
+    expect(enqueue.retire).toHaveBeenCalledWith(enqueue.appel.mock.calls.at(-1)![4].jobId);
   });
 
   it("en validation, retenu, file indisponible", async () => {
