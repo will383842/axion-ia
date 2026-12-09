@@ -66,6 +66,19 @@ import {
   signatureClientDuDevis,
 } from "@/server/qualiopi/devis/signature-client-du-devis";
 import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
+import {
+  DeductionRefusee,
+  demandeDepuisLignes,
+  enregistrerDeductionDuDevis,
+  reporterDeductionALaRevision,
+  ligneEstDeduction,
+  verifierDeductionALaSignature,
+  marquerDeductionAcquise,
+} from "@/server/qualiopi/devis/deduction-journee-ia/application";
+import {
+  deductionActivePourClient,
+  jourDeParis,
+} from "@/server/qualiopi/devis/deduction-journee-ia/branchement";
 import { offreDevisV1 } from "@/server/qualiopi/devis/offre-devis";
 import { refusReglesFormules } from "@/server/qualiopi/devis/regles-commerciales";
 import {
@@ -188,54 +201,83 @@ export async function createDevisAction(
   // Chantier visio (PR 7) : le devis et son lien au projet dans UNE transaction,
   // À L'INTÉRIEUR de `withNumberRetry` — une collision de numéro annule les
   // deux, et la reprise repart de zéro (aucun lien orphelin).
-  const created = await withNumberRetry(() =>
-    prisma.$transaction(async (tx) => {
-      // F63 — le comptage ignorait l'année alors que le numéro l'estampille :
-      // le 1er janvier, la séquence aurait repris au rang global au lieu de 001.
-      // 🔴 V20 — borne haute, pas cardinalité. Le `startsWith` posé par F63
-      // corrigeait le DÉNOMINATEUR (compter la bonne année) mais pas la MÉCANIQUE :
-      // un devis supprimé faisait toujours reculer le compteur, et
-      // `withNumberRetry` rejouait le même `count()` — cinq fois le même numéro.
-      const numero = await nextNumero("devis", year, (prefixe) =>
-        tx.devis.findMany({
-          where: { numero: { startsWith: prefixe } },
-          select: { numero: true },
-        }),
-      );
-      const devis = await tx.devis.create({
-        data: {
-          numero,
-          clientId: v.clientId,
-          lignes: v.lignes as never,
-          montantTotalHtCents,
-          mentionTva: mentionTvaCreation,
-          statut: "brouillon",
-          dateValidite,
-          ...(v.activite !== undefined ? { activite: v.activite } : {}),
-          ...(v.refClient !== undefined ? { refClient: v.refClient } : {}),
-          ...(conditionsParticulieres ? { conditionsParticulieres } : {}),
-          ...(v.journeeIa === true ? { journeeIa: true } : {}),
-          ...(v.financementSuggere !== undefined
-            ? { financementSuggere: v.financementSuggere }
-            : {}),
-          ...(montantOpcoEstimeCents !== undefined ? { montantOpcoEstimeCents } : {}),
-          ...(opcoEstimationOrigine !== undefined ? { opcoEstimationOrigine } : {}),
-          ...(opcoEstimationAvertissement !== undefined ? { opcoEstimationAvertissement } : {}),
-          ...(resteAChargeCents !== undefined ? { resteAChargeCents } : {}),
-        },
-        select: { id: true, numero: true },
-      });
-      if (v.projetId !== undefined) {
-        await lierDevisAuProjet(tx, {
-          devisId: devis.id,
-          projetId: v.projetId,
-          clientId: v.clientId,
-          lieParId: session.userId,
-        });
-      }
-      return devis;
-    }),
+  // Déduction de la Journée IA : la règle est REJOUÉE ici, l'écran ne fait que proposer.
+  const demandeDeduction = demandeDepuisLignes(
+    v.lignes,
+    v.motifDeduction ?? null,
+    v.dateJourneeDeduction ?? null,
   );
+  const deductionActive = demandeDeduction ? await deductionActivePourClient(v.clientId) : false;
+
+  let created: { id: string; numero: string };
+  try {
+    created = await withNumberRetry(() =>
+      prisma.$transaction(async (tx) => {
+        // F63 — le comptage ignorait l'année alors que le numéro l'estampille :
+        // le 1er janvier, la séquence aurait repris au rang global au lieu de 001.
+        // 🔴 V20 — borne haute, pas cardinalité. Le `startsWith` posé par F63
+        // corrigeait le DÉNOMINATEUR (compter la bonne année) mais pas la MÉCANIQUE :
+        // un devis supprimé faisait toujours reculer le compteur, et
+        // `withNumberRetry` rejouait le même `count()` — cinq fois le même numéro.
+        const numero = await nextNumero("devis", year, (prefixe) =>
+          tx.devis.findMany({
+            where: { numero: { startsWith: prefixe } },
+            select: { numero: true },
+          }),
+        );
+        const devis = await tx.devis.create({
+          data: {
+            numero,
+            clientId: v.clientId,
+            lignes: v.lignes as never,
+            montantTotalHtCents,
+            mentionTva: mentionTvaCreation,
+            statut: "brouillon",
+            dateValidite,
+            ...(v.activite !== undefined ? { activite: v.activite } : {}),
+            ...(v.refClient !== undefined ? { refClient: v.refClient } : {}),
+            ...(conditionsParticulieres ? { conditionsParticulieres } : {}),
+            ...(v.journeeIa === true ? { journeeIa: true } : {}),
+            ...(v.financementSuggere !== undefined
+              ? { financementSuggere: v.financementSuggere }
+              : {}),
+            ...(montantOpcoEstimeCents !== undefined ? { montantOpcoEstimeCents } : {}),
+            ...(opcoEstimationOrigine !== undefined ? { opcoEstimationOrigine } : {}),
+            ...(opcoEstimationAvertissement !== undefined ? { opcoEstimationAvertissement } : {}),
+            ...(resteAChargeCents !== undefined ? { resteAChargeCents } : {}),
+          },
+          select: { id: true, numero: true },
+        });
+        if (v.projetId !== undefined) {
+          await lierDevisAuProjet(tx, {
+            devisId: devis.id,
+            projetId: v.projetId,
+            clientId: v.clientId,
+            lieParId: session.userId,
+          });
+        }
+        if (demandeDeduction) {
+          await enregistrerDeductionDuDevis(tx, {
+            devisId: devis.id,
+            clientId: v.clientId,
+            activite: v.activite ?? null,
+            journeeIa: v.journeeIa === true,
+            lignes: v.lignes,
+            offre: null,
+            replacesDevisId: null,
+            demande: demandeDeduction,
+            aujourdhuiParis: jourDeParis(),
+            interrupteurActif: deductionActive,
+            creePar: session.userId,
+          });
+        }
+        return devis;
+      }),
+    );
+  } catch (err) {
+    if (err instanceof DeductionRefusee) return { error: err.message };
+    throw err;
+  }
 
   await logQualiopiActivity({
     action: "qualiopi.devis.create",
@@ -1031,6 +1073,30 @@ export async function acceptDevisAction(id: string): Promise<ActionResult<{ id: 
           select: { id: true },
         });
         if (successeurApresEcriture) throw new AcceptationVersionRemplacee();
+        // Déduction de la Journée IA : la règle est rejouée au jour de Paris de la signature ; la
+        // base tient « une seule fois par journée » (index unique partiel). Refus = transaction
+        // annulée, le devis reste « envoyé ». Un devis sans ligne de déduction : rien ne se passe.
+        const piece = await tx.devis.findUnique({
+          where: { id: devisId },
+          select: { clientId: true, lignes: true, offre: true },
+        });
+        if (piece && Array.isArray(piece.lignes) && piece.lignes.some(ligneEstDeduction)) {
+          const verif = await verifierDeductionALaSignature(tx, {
+            devisId,
+            clientId: piece.clientId,
+            lignes: piece.lignes as never,
+            offre: null,
+            aujourdhuiParis: jourDeParis(),
+          });
+          if (verif) {
+            await marquerDeductionAcquise(
+              tx,
+              verif.ligne,
+              verif.appliquee,
+              verif.appliquee ? verif.montantCents : undefined,
+            );
+          }
+        }
         await emettreDevisSigne(tx, devisId);
         // Toujours en transaction, canal Partners fermé compris : la relecture ci-dessus peut lever
         // pour ANNULER l'écriture de `accepte`.
@@ -1049,6 +1115,7 @@ export async function acceptDevisAction(id: string): Promise<ActionResult<{ id: 
     if (err instanceof AcceptationSigneeEnLigne) {
       return { error: MSG_ACCEPTATION_SIGNEE_EN_LIGNE };
     }
+    if (err instanceof DeductionRefusee) return { error: err.message };
     if (err instanceof AcceptationManuelleRefusee) {
       return {
         error:
@@ -1432,6 +1499,23 @@ export async function reviseDevisAction(
         ancienDevisId: origine.id,
         nouveauDevisId: devis.id,
         lieParId: session.userId,
+      });
+      // Déduction de la Journée IA : la révision reprend celle de la version remplacée (la règle est
+      // rejouée ; si elle ne l'accepte plus, la ligne est retirée de ce brouillon neuf).
+      const offreRevision =
+        origine.offre === null || origine.offre === undefined
+          ? null
+          : (offreDevisV1.safeParse(origine.offre).data ?? null);
+      await reporterDeductionALaRevision(tx, {
+        devisId: devis.id,
+        ancienDevisId: origine.id,
+        clientId: origine.clientId,
+        activite: origine.activite,
+        journeeIa: origine.journeeIa,
+        lignes: Array.isArray(origine.lignes) ? (origine.lignes as never) : [],
+        offre: offreRevision,
+        aujourdhuiParis: jourDeParis(),
+        creePar: session.userId,
       });
       return { ...devis, dejaExistante: false as const };
     }),

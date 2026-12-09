@@ -182,7 +182,9 @@ const EMPREINTES: Readonly<
   facture: {
     // v2 — 18/11/2026 : refonte au style de la charte 2027 (mise en page seule, intitulés,
     // montants et mentions inchangés ; facture ET avoir) ; v1 archivée (`archives/facture.v1.tsx`).
-    sha: "1b610d823f1a3e64328eb021e61c698dcebccce5f5b4764d53c8181341d9ce6b",
+    // 09/12/2026 : deux champs de TYPE ajoutés à `LigneFacture` (ligne de déduction Journée IA) ;
+    // aucun texte ni mise en page : empreinte reportée, version inchangée (changement cosmétique).
+    sha: "6d5e5d102fed95b13b794aa9e3337c8a8763e75ba48389921cb8a1fe5849bcb6",
     version: 2,
   },
 };

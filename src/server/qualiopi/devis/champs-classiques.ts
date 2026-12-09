@@ -160,6 +160,16 @@ export const entreeDevisClassiqueSchema = z.object({
    * CLÉ ABSENTE ≠ `false` : à la modification, l'absence laisse la colonne intacte.
    */
   journeeIa: z.boolean().optional(),
+  /**
+   * Motif d'un geste sur la déduction de la Journée IA (montant modifié, ajout forcé), ≥ 10
+   * caractères : contrôlé côté serveur par `deduction-journee-ia/application.ts`.
+   */
+  motifDeduction: z.string().max(500).optional(),
+  /** Date de la journée saisie par l'admin quand aucune source ne la donne (`AAAA-MM-JJ`). */
+  dateJourneeDeduction: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
 });
 
 export type EntreeDevisClassique = z.infer<typeof entreeDevisClassiqueSchema>;

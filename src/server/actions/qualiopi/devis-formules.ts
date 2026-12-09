@@ -18,6 +18,15 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
 import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
+import type { ActiviteDevis } from "@/server/qualiopi/devis/deduction-journee-ia/regle";
+import {
+  DeductionRefusee,
+  enregistrerDeductionDuDevis,
+} from "@/server/qualiopi/devis/deduction-journee-ia/application";
+import {
+  deductionActivePourClient,
+  jourDeParis,
+} from "@/server/qualiopi/devis/deduction-journee-ia/branchement";
 import { montantsDevis } from "@/server/qualiopi/devis/montants-devis";
 import { sha256Offre } from "@/server/qualiopi/devis/offre-calculs";
 import { offreDevisV1, type OffreDevisV1 } from "@/server/qualiopi/devis/offre-devis";
@@ -66,12 +75,69 @@ function deriver(offreBrute: unknown):
   }
 }
 
+/**
+ * Déduction de la Journée IA demandée pour un devis à formules : CONDITIONNELLE (le seuil s'apprécie
+ * à la signature, sur la formule choisie). `montantCents` absent = le montant proposé par la règle.
+ * `null` = retirer (motif obligatoire) ; clé absente = ne rien changer.
+ */
+const demandeDeductionSchema = z.object({
+  journeeDevisId: z.string().uuid(),
+  montantCents: z.number().int().positive().optional(),
+  motif: z.string().max(500).optional(),
+});
+/** Retirer la déduction : le motif est obligatoire (contrôlé par `enregistrerDeductionDuDevis`). */
+const retraitDeductionSchema = z.object({ retirer: z.literal(true), motif: z.string().max(500) });
+const deductionSchema = z.union([demandeDeductionSchema, retraitDeductionSchema]);
+
+/**
+ * Écrit la déduction CONDITIONNELLE d'un devis à formules : la ligne de `deductions_journee_ia`
+ * (aucune ligne négative dans `lignes` : elle ne s'imprime qu'au choix retenu, via `montantsDevis`).
+ * `null` retire la déduction : refusé sans motif (le geste se trace).
+ */
+async function enregistrerDeductionConditionnelle(
+  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+  a: {
+    devisId: string;
+    clientId: string;
+    activite: ActiviteDevis | null;
+    offre: OffreDevisV1;
+    demande: z.infer<typeof deductionSchema>;
+    active: boolean;
+    creePar: string | null;
+  },
+): Promise<void> {
+  const d = a.demande;
+  await enregistrerDeductionDuDevis(tx, {
+    devisId: a.devisId,
+    clientId: a.clientId,
+    activite: a.activite,
+    journeeIa: false,
+    lignes: [],
+    offre: a.offre,
+    replacesDevisId: null,
+    demande:
+      "retirer" in d
+        ? null
+        : {
+            journeeDevisId: d.journeeDevisId,
+            // Montant absent : celui que propose la règle.
+            montantRetenuCents: d.montantCents ?? null,
+            motif: d.motif ?? null,
+          },
+    motifRetrait: "retirer" in d ? d.motif : null,
+    aujourdhuiParis: jourDeParis(),
+    interrupteurActif: a.active,
+    creePar: a.creePar,
+  });
+}
+
 const modifierSchema = z.object({
   id: z.string().uuid(),
   /** Valeur `updatedAt` (ISO) lue au chargement de la page : la version qu'on croit modifier. */
   attenduMajLe: z.string().datetime(),
   offre: z.unknown(),
   refClient: z.string().trim().min(1).max(120).nullable().optional(),
+  deductionJourneeIa: deductionSchema.optional(),
 });
 
 export async function modifierDevisBrouillonAction(
@@ -86,7 +152,7 @@ export async function modifierDevisBrouillonAction(
   // Lecture seule AVANT la garde : la cible de l'interrupteur est le client du devis.
   const existant = await prisma.devis.findUnique({
     where: { id: p.data.id },
-    select: { clientId: true, client: { select: { type: true } } },
+    select: { clientId: true, activite: true, client: { select: { type: true } } },
   });
   if (!(await formulesActives(undefined, { clientId: existant?.clientId ?? null }))) {
     return { error: MSG_ETEINT };
@@ -102,23 +168,51 @@ export async function modifierDevisBrouillonAction(
   const refus = refusReglesFormules(d.offre, existant.client.type);
   if (refus) return { error: refus };
 
-  const { count } = await prisma.devis.updateMany({
-    where: {
-      id: p.data.id,
-      statut: "brouillon",
-      // Seul un devis déjà créé en mode formules s'édite ici : un devis classique ne
-      // voit jamais ses lignes réécrites depuis cet écran.
-      offreSha256: { not: null },
-      updatedAt: new Date(p.data.attenduMajLe),
-    },
-    data: {
-      offre: d.offre as never,
-      offreSha256: d.sha,
-      lignes: d.lignes as never,
-      montantTotalHtCents: d.total,
-      ...(p.data.refClient !== undefined ? { refClient: p.data.refClient } : {}),
-    },
-  });
+  const ecrire = (db: Pick<typeof prisma, "devis">) =>
+    db.devis.updateMany({
+      where: {
+        id: p.data.id,
+        statut: "brouillon",
+        // Seul un devis déjà créé en mode formules s'édite ici : un devis classique ne
+        // voit jamais ses lignes réécrites depuis cet écran.
+        offreSha256: { not: null },
+        updatedAt: new Date(p.data.attenduMajLe),
+      },
+      data: {
+        offre: d.offre as never,
+        offreSha256: d.sha,
+        lignes: d.lignes as never,
+        montantTotalHtCents: d.total,
+        ...(p.data.refClient !== undefined ? { refClient: p.data.refClient } : {}),
+      },
+    });
+  // Déduction de la Journée IA (clé absente = on ne touche à rien : chemin historique, inchangé).
+  const demandeDeduction = p.data.deductionJourneeIa;
+  let count: number;
+  if (demandeDeduction === undefined || existant === null) {
+    count = (await ecrire(prisma)).count;
+  } else {
+    const active = await deductionActivePourClient(existant.clientId);
+    try {
+      count = await prisma.$transaction(async (tx) => {
+        const r = await ecrire(tx);
+        if (r.count === 0) return 0;
+        await enregistrerDeductionConditionnelle(tx, {
+          devisId: p.data.id,
+          clientId: existant.clientId,
+          activite: existant.activite,
+          offre: d.offre,
+          demande: demandeDeduction,
+          active,
+          creePar: session.userId,
+        });
+        return r.count;
+      });
+    } catch (err) {
+      if (err instanceof DeductionRefusee) return { error: err.message };
+      throw err;
+    }
+  }
   if (count === 0) {
     const actuel = await prisma.devis.findUnique({
       where: { id: p.data.id },
@@ -151,6 +245,7 @@ const creerSchema = z.object({
   refClient: z.string().trim().min(1).max(120).optional(),
   /** Projet d'où le devis est ouvert : seul le LIEN `projet_devis` est écrit. */
   projetId: z.string().uuid().optional(),
+  deductionJourneeIa: deductionSchema.optional(),
 });
 
 /** Crée un brouillon à formules (activité implémentation ou site web, client professionnel). */
@@ -196,41 +291,62 @@ export async function creerDevisFormulesAction(
   dateValidite.setDate(dateValidite.getDate() + 30);
   const year = new Date().getFullYear();
 
-  const created = await withNumberRetry(() =>
-    prisma.$transaction(async (tx) => {
-      const numero = await nextNumero("devis", year, (prefixe) =>
-        tx.devis.findMany({
-          where: { numero: { startsWith: prefixe } },
-          select: { numero: true },
-        }),
-      );
-      const devis = await tx.devis.create({
-        data: {
-          numero,
-          clientId: p.data.clientId,
-          lignes: d.lignes as never,
-          montantTotalHtCents: d.total,
-          mentionTva: mention,
-          statut: "brouillon",
-          dateValidite,
-          activite: p.data.activite,
-          offre: d.offre as never,
-          offreSha256: d.sha,
-          ...(p.data.refClient !== undefined ? { refClient: p.data.refClient } : {}),
-        },
-        select: { id: true, numero: true },
-      });
-      if (p.data.projetId !== undefined) {
-        await lierDevisAuProjet(tx, {
-          devisId: devis.id,
-          projetId: p.data.projetId,
-          clientId: p.data.clientId,
-          lieParId: session.userId,
+  const deductionActive =
+    p.data.deductionJourneeIa !== undefined
+      ? await deductionActivePourClient(p.data.clientId)
+      : false;
+  let created: { id: string; numero: string };
+  try {
+    created = await withNumberRetry(() =>
+      prisma.$transaction(async (tx) => {
+        const numero = await nextNumero("devis", year, (prefixe) =>
+          tx.devis.findMany({
+            where: { numero: { startsWith: prefixe } },
+            select: { numero: true },
+          }),
+        );
+        const devis = await tx.devis.create({
+          data: {
+            numero,
+            clientId: p.data.clientId,
+            lignes: d.lignes as never,
+            montantTotalHtCents: d.total,
+            mentionTva: mention,
+            statut: "brouillon",
+            dateValidite,
+            activite: p.data.activite,
+            offre: d.offre as never,
+            offreSha256: d.sha,
+            ...(p.data.refClient !== undefined ? { refClient: p.data.refClient } : {}),
+          },
+          select: { id: true, numero: true },
         });
-      }
-      return devis;
-    }),
-  );
+        if (p.data.projetId !== undefined) {
+          await lierDevisAuProjet(tx, {
+            devisId: devis.id,
+            projetId: p.data.projetId,
+            clientId: p.data.clientId,
+            lieParId: session.userId,
+          });
+        }
+        if (p.data.deductionJourneeIa !== undefined) {
+          await enregistrerDeductionConditionnelle(tx, {
+            devisId: devis.id,
+            clientId: p.data.clientId,
+            activite: p.data.activite,
+            offre: d.offre,
+            demande: p.data.deductionJourneeIa,
+            active: deductionActive,
+            creePar: session.userId,
+          });
+        }
+        return devis;
+      }),
+    );
+  } catch (err) {
+    if (err instanceof DeductionRefusee) return { error: err.message };
+    throw err;
+  }
   await logQualiopiActivity({
     action: "qualiopi.devis.create_formules",
     targetType: "Devis",

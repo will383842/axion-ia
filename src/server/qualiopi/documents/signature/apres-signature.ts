@@ -55,6 +55,12 @@ import {
   transactionDevisSigne,
 } from "@/server/partners-sync/producteurs/devis";
 import { accepterDevisAFormules } from "@/server/qualiopi/devis/acceptation-formules";
+import {
+  ligneEstDeduction,
+  marquerDeductionAcquise,
+  verifierDeductionALaSignature,
+} from "@/server/qualiopi/devis/deduction-journee-ia/application";
+import { jourDeParis } from "@/server/qualiopi/devis/deduction-journee-ia/branchement";
 import { envoyerConfirmationCommande } from "@/server/qualiopi/devis/confirmation-commande";
 import { faireMonterLesFichesDesDevisSignes } from "@/features/dossier-client/devis-signe-fait-client";
 import type { PartieSignataire } from "./document-signature-hash";
@@ -432,8 +438,33 @@ async function accepterDevis(
     // Lecture propre à la montée du prospect : `devisConcernesPourEmission` rend [] canal Partners fermé.
     const lus = await tx.devis.findMany({
       where: garde,
-      select: { id: true, offre: true, offreSha256: true },
+      select: { id: true, offre: true, offreSha256: true, clientId: true, lignes: true },
     });
+    // Déduction de la Journée IA des devis CLASSIQUES : acquise ici (règle rejouée au jour de Paris,
+    // « une seule fois » tenu par la base). Un refus n'est JAMAIS avalé : il annule toute la
+    // transaction (le devis reste « envoyé », aucune ligne `acquise` partielle, aucune déduction de
+    // fait sans trace). Le cas courant est déjà refusé AVANT la signature du client
+    // (`document-signature-service`, refus `deduction_refusee`) ; ici restent les courses et la
+    // contresignature tardive, dites à l'équipe par `acceptation_devis_echouee` (motif au message).
+    for (const d of lus) {
+      if (d.offre != null || d.offreSha256 != null) continue;
+      if (!Array.isArray(d.lignes) || !d.lignes.some(ligneEstDeduction)) continue;
+      const verif = await verifierDeductionALaSignature(tx, {
+        devisId: d.id,
+        clientId: d.clientId,
+        lignes: d.lignes as never,
+        offre: null,
+        aujourdhuiParis: jourDeParis(),
+      });
+      if (verif) {
+        await marquerDeductionAcquise(
+          tx,
+          verif.ligne,
+          verif.appliquee,
+          verif.appliquee ? verif.montantCents : undefined,
+        );
+      }
+    }
     await tx.devis.updateMany({
       where: garde,
       data: { statut: "accepte", acceptedAt: new Date() },

@@ -63,6 +63,11 @@ export function fausseBaseDevis(options: { collisionsAuCreate: number }) {
         return {};
       },
     },
+    // Déduction de la Journée IA : aucune ligne dans ces scénarios (rien à reporter à la révision).
+    deductionJourneeIa: {
+      findFirst: async () => null,
+      findMany: async () => [],
+    },
     projetDevis: {
       create: async ({ data }: { data: Record<string, unknown> }) => {
         e.projetDevis.push(data);

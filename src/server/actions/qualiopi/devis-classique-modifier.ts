@@ -21,6 +21,16 @@
 
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import {
+  DeductionRefusee,
+  demandeDepuisLignes,
+  enregistrerDeductionDuDevis,
+  ligneEstDeduction,
+} from "@/server/qualiopi/devis/deduction-journee-ia/application";
+import {
+  deductionActivePourClient,
+  jourDeParis,
+} from "@/server/qualiopi/devis/deduction-journee-ia/branchement";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
 import { refusFraisJourneeIa } from "@/server/qualiopi/devis/journee-ia-sans-deplacement";
@@ -86,6 +96,8 @@ export async function modifierDevisClassiqueBrouillonAction(
       updatedAt: true,
       dateValidite: true,
       conditionsParticulieres: true,
+      journeeIa: true,
+      lignes: true,
     },
   });
   if (!actuel) return { error: "Devis introuvable" };
@@ -132,31 +144,84 @@ export async function modifierDevisClassiqueBrouillonAction(
     conditions = r.texte;
   }
 
-  const { count } = await prisma.devis.updateMany({
-    where: { id, statut: "brouillon", offreSha256: null, updatedAt: attendu },
-    data: {
-      lignes: v.lignes as never,
-      montantTotalHtCents,
-      mentionTva,
-      activite: v.activite ?? null,
-      refClient: v.refClient ?? null,
-      // Financement : clé ABSENTE = champs intacts (le formulaire d'édition et l'assistant
-      // n'envoient pas la clé : un `?? null` effacerait en silence un règlement existant).
-      // Clé PRÉSENTE = comportement historique (valeur + estimation recalculée).
-      ...(v.financementSuggere !== undefined
-        ? {
-            financementSuggere: v.financementSuggere,
-            montantOpcoEstimeCents: opco.montantOpcoEstimeCents ?? null,
-            opcoEstimationOrigine: opco.opcoEstimationOrigine ?? null,
-            opcoEstimationAvertissement: opco.opcoEstimationAvertissement ?? null,
-            resteAChargeCents: opco.resteAChargeCents ?? null,
-          }
-        : {}),
-      // Conditions particulières : même règle. `null` (ou texte vide, normalisé en `null`) efface.
-      ...(conditions !== undefined ? { conditionsParticulieres: conditions } : {}),
-      ...(v.journeeIa !== undefined ? { journeeIa: v.journeeIa } : {}),
-    },
-  });
+  const donnees = {
+    lignes: v.lignes as never,
+    montantTotalHtCents,
+    mentionTva,
+    activite: v.activite ?? null,
+    refClient: v.refClient ?? null,
+    // Financement : clé ABSENTE = champs intacts (le formulaire d'édition et l'assistant
+    // n'envoient pas la clé : un `?? null` effacerait en silence un règlement existant).
+    // Clé PRÉSENTE = comportement historique (valeur + estimation recalculée).
+    ...(v.financementSuggere !== undefined
+      ? {
+          financementSuggere: v.financementSuggere,
+          montantOpcoEstimeCents: opco.montantOpcoEstimeCents ?? null,
+          opcoEstimationOrigine: opco.opcoEstimationOrigine ?? null,
+          opcoEstimationAvertissement: opco.opcoEstimationAvertissement ?? null,
+          resteAChargeCents: opco.resteAChargeCents ?? null,
+        }
+      : {}),
+    // Conditions particulières : même règle. `null` (ou texte vide, normalisé en `null`) efface.
+    ...(conditions !== undefined ? { conditionsParticulieres: conditions } : {}),
+    ...(v.journeeIa !== undefined ? { journeeIa: v.journeeIa } : {}),
+  };
+  const ecrire = (db: Pick<typeof prisma, "devis">) =>
+    db.devis.updateMany({
+      where: { id, statut: "brouillon", offreSha256: null, updatedAt: attendu },
+      data: donnees,
+    });
+
+  // Déduction de la Journée IA : la règle est rejouée ici (l'écran propose, il ne décide pas). Les
+  // écritures du brouillon et de la déduction partent dans UNE transaction. Interrupteur éteint et
+  // aucune ligne de déduction : chemin historique, inchangé.
+  const demandeDeduction = demandeDepuisLignes(
+    v.lignes,
+    v.motifDeduction ?? null,
+    v.dateJourneeDeduction ?? null,
+  );
+  const deductionActive = await deductionActivePourClient(v.clientId);
+  // Ligne ôtée d'un brouillon : la trace en table se clôt aussi quand l'interrupteur est éteint
+  // (elle serait sinon « proposée » à vie, sans motif). On ne lit la table que si le devis portait
+  // une ligne de déduction : interrupteur éteint et jamais de déduction = aucun accès.
+  const portaitUneLigne = Array.isArray(actuel.lignes) && actuel.lignes.some(ligneEstDeduction);
+  const deductionExistante =
+    demandeDeduction !== null
+      ? false
+      : deductionActive
+        ? (await prisma.deductionJourneeIa.count({
+            where: { devisId: id, archiveLe: null, statut: { in: ["proposee", "modifiee"] } },
+          })) > 0
+        : portaitUneLigne;
+  let count: number;
+  if (demandeDeduction === null && !deductionExistante) {
+    count = (await ecrire(prisma)).count;
+  } else {
+    try {
+      count = await prisma.$transaction(async (tx) => {
+        const r = await ecrire(tx);
+        if (r.count === 0) return 0;
+        await enregistrerDeductionDuDevis(tx, {
+          devisId: id,
+          clientId: v.clientId,
+          activite: v.activite ?? null,
+          journeeIa: v.journeeIa ?? actuel.journeeIa ?? false,
+          lignes: v.lignes,
+          offre: null,
+          replacesDevisId: null,
+          demande: demandeDeduction,
+          motifRetrait: v.motifDeduction ?? null,
+          aujourdhuiParis: jourDeParis(),
+          interrupteurActif: deductionActive,
+          creePar: session.userId,
+        });
+        return r.count;
+      });
+    } catch (err) {
+      if (err instanceof DeductionRefusee) return { error: err.message };
+      throw err;
+    }
+  }
   if (count === 0) return { error: MSG_PERIME };
 
   const apres = await prisma.devis.findUnique({ where: { id }, select: { updatedAt: true } });

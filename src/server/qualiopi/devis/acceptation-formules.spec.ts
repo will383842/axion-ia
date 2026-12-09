@@ -103,6 +103,8 @@ function faux_(
       })),
     },
     consoleCommande: { createMany: vi.fn(async (_args: unknown) => ({ count: 1 })) },
+    // Déduction de la Journée IA : aucune ligne pour ce devis.
+    deductionJourneeIa: { findFirst: vi.fn(async () => null) },
   };
   const client = {
     devis: { findMany: tx.devis.findMany },

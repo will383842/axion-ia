@@ -50,6 +50,7 @@ import {
 import { getQualiopiConfig } from "@/server/qualiopi/config/site-settings";
 import { projetOuvrableDuClient } from "@/server/qualiopi/crm/devis-projet";
 import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
+import { retirerLigneDeduction } from "@/server/qualiopi/devis/deduction-journee-ia/application";
 import { LOT_DEVIS_ASSISTANT } from "@/server/qualiopi/devis/interrupteur-assistant";
 import { estActifPour, lireInterrupteurQualiopi } from "@/server/qualiopi/socle/interrupteurs";
 import { regimeTvaDepuisConfig, TAUX_TVA_STANDARD } from "@/server/qualiopi/legal/tva";
@@ -432,9 +433,14 @@ async function numeroter(i: unknown): Promise<Interne> {
       majLe = majLe ?? (await lireMajLe(devisId)) ?? new Date().toISOString();
     } else {
       // ── Première fois : la porte existante attribue le numéro. ──
+      // Un devis copié (assistant, bibliothèque) ne reprend JAMAIS la déduction d'un autre devis :
+      // la règle repart de zéro, la ligne est retirée (CGV art. 47.7, « une seule fois »).
       const cree =
         conv.type === "classique"
-          ? await createDevisAction(conv.input as never)
+          ? await createDevisAction({
+              ...conv.input,
+              lignes: retirerLigneDeduction(conv.input.lignes ?? []),
+            } as never)
           : await creerDevisFormulesAction(conv.input as never);
       if ("error" in cree) {
         await relacher(id, adminId, verrou, statutAvant);
