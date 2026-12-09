@@ -53,6 +53,7 @@ vi.mock("@/features/apporteurs-reseau/supports/fiche-prospect-pdf", async () => 
   };
 });
 
+import { ENREGISTREMENT } from "@/lib/content-disposition";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
 import { GET } from "./route";
@@ -116,7 +117,7 @@ describe("les fiches de support en PDF", () => {
     };
     const imp = await appel("journee-ia", "sortie=imprimeur&dl=1");
     expect(imp.headers.get("content-disposition")).toBe(
-      'attachment; filename="fiche-journee-ia-axion-ia-com-A4-imprimeur.pdf"',
+      `${ENREGISTREMENT}; filename="fiche-journee-ia-axion-ia-com-A4-imprimeur.pdf"`,
     );
     const [wi, hi] = await mediabox(imp);
     expect(wi).toBeCloseTo((216 * 72) / 25.4, 1);
