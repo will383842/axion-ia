@@ -59,7 +59,7 @@ export function dateIsoParis(d: Date): string {
 export interface OptionsJsonLdVideo {
   readonly siteUrl: string;
   /** Page de thème (≥ 3 vidéos) à intercaler dans le fil d'Ariane. */
-  readonly theme?: { readonly libelle: string; readonly href: string } | null;
+  readonly theme?: { readonly libelle: string; readonly href: string } | null | undefined;
 }
 
 export function buildVideoPageJsonLd(v: VideoPubliee, { siteUrl, theme }: OptionsJsonLdVideo) {
