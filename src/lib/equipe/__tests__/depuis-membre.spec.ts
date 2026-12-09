@@ -227,8 +227,8 @@ describe("ficheDepuisMembre : registre R2c2", () => {
       "Formatrice en intelligence artificielle et accompagnement",
     );
     expect(t.length).toBeLessThanOrEqual(60);
-    expect(t.endsWith(" · Axion-IA")).toBe(true);
-    expect(titreCollaborateur("Camille", "Formatrice")).toBe("Camille, Formatrice · Axion-IA");
+    expect(t.endsWith(" · Axion-IA.com")).toBe(true);
+    expect(titreCollaborateur("Camille", "Formatrice")).toBe("Camille, Formatrice · Axion-IA.com");
   });
 
   it("villes de présence : 12 au plus, population décroissante, ville écartée du maillage absente, liens /audit/par-ville", () => {
