@@ -7,6 +7,7 @@ import type { GroupeSerie, GroupeTheme } from "@/server/videos/groupes";
 import type { GroupeBesoin, ListeProche } from "@/server/videos/liees";
 import type { VideoPubliee } from "@/server/videos/lecture";
 import type { PageLieeTheme } from "@/content/videos/themes";
+import type { NiveauFilVideos } from "@/lib/videos/fil-ariane";
 
 export function GrilleVideos({ videos }: { videos: ReadonlyArray<VideoPubliee> }) {
   return (
@@ -98,12 +99,12 @@ export function PagesLiees({ pages }: { pages: ReadonlyArray<PageLieeTheme> }) {
   );
 }
 
-/** Fil d'Ariane visible (le JSON-LD `BreadcrumbList` est porté par la page). */
-export function FilAriane({
-  etapes,
-}: {
-  etapes: ReadonlyArray<{ libelle: string; href?: string | undefined }>;
-}) {
+/**
+ * Fil d'Ariane visible. Le JSON-LD `BreadcrumbList` est porté par la page ; les deux
+ * viennent de la même liste (`filVideos`), donc de libellés identiques.
+ * `fil` commence APRÈS « Accueil » ; le dernier niveau est la page courante (sans lien).
+ */
+export function FilAriane({ fil }: { fil: ReadonlyArray<NiveauFilVideos> }) {
   return (
     <nav aria-label="Fil d'Ariane" className="text-fg-muted mb-4 text-sm">
       <ol className="flex flex-wrap gap-x-2">
@@ -114,15 +115,15 @@ export function FilAriane({
             Accueil
           </a>
         </li>
-        {etapes.map((e, i) => (
-          <li key={e.libelle} aria-current={i === etapes.length - 1 ? "page" : undefined}>
+        {fil.map((e, i) => (
+          <li key={e.href} aria-current={i === fil.length - 1 ? "page" : undefined}>
             <span aria-hidden="true">› </span>
-            {e.href ? (
-              <a href={e.href} className="underline">
-                {e.libelle}
-              </a>
+            {i === fil.length - 1 ? (
+              e.name
             ) : (
-              e.libelle
+              <a href={e.href} className="underline">
+                {e.name}
+              </a>
             )}
           </li>
         ))}
