@@ -510,7 +510,7 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
     await expect(section).not.toContainText("sont en retard");
     // Chaque domaine propose son détail, et le lien mène à un onglet qui existe.
     const liens = zone.locator("[data-domaine]").getByRole("link", { name: "Voir le détail" });
-    expect(await liens.count()).toBe(6);
+    expect(await liens.count()).toBe(7);
     const href = await liens.first().getAttribute("href");
     expect(href).toMatch(/\?onglet=(sante|prospects|google|exploration|ia-bing|equipe|depenses)$/);
   });
