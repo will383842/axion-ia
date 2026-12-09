@@ -217,6 +217,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cadence: "chaque jour",
     quotidienne: true,
   },
+  {
+    cle: "pages-temoins",
+    libelle: "200 pages témoins après chaque mise en ligne",
+    cadence: "toutes les 20 minutes (relevé complet à chaque nouvelle version)",
+    quotidienne: true,
+  },
 ];
 
 /** Dernier passage connu d'une tâche (tel que lu dans la file ou en base). */

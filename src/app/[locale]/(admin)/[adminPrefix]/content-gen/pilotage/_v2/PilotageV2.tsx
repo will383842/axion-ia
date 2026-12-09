@@ -38,6 +38,8 @@ import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventa
 import { SanteFeux } from "./SanteFeux";
 import { ObjectifsTendance } from "./ObjectifsTendance";
 import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
+import { PagesTemoinsBloc } from "./PagesTemoins";
+import type { PagesTemoinsLues } from "@/server/seo-pilotage/lecture-unique/pages-temoins";
 import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
 import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
@@ -507,6 +509,8 @@ interface Props {
   readonly depenses?: DonneesDepenses | undefined;
   /** Onglet « Dépenses » : instant de la lecture (ISO). */
   readonly depensesLueLe?: string | undefined;
+  /** Onglet « Santé » : pages témoins relevées à la dernière mise en ligne (`null` = illisible, absent = non chargé). */
+  readonly pagesTemoins?: PagesTemoinsLues | null | undefined;
   /** Onglet « Santé » : pages à pistes classées par valeur prospects (`null` = illisible, absent = non chargé). */
   readonly opportunitesValeur?: ReadonlyArray<OpportunitePageValeur> | null | undefined;
   /** Onglet « Santé » : objectifs chiffrés et tendance (G14) ; `null` = illisible, absent = non chargé. */
@@ -567,6 +571,7 @@ export function PilotageV2({
   depensesLueLe,
   indexNowConfigure = false,
   iaBing = null,
+  pagesTemoins,
   calendrier = null,
   requeteProspect = null,
   opportunitesValeur,
@@ -650,6 +655,7 @@ export function PilotageV2({
             )}
           </Section>
           {objectifs !== undefined ? <ObjectifsTendance vue={objectifs} base={base} /> : null}
+          {pagesTemoins !== undefined ? <PagesTemoinsBloc donnees={pagesTemoins} /> : null}
           <VerificationsMoteurs verifications={verifications} />
           <Section id="sec-fiabilite" titre="Fiabilité des chiffres">
             {m ? <Sante modele={m} sitemaps={sitemaps} /> : <SuiviEteint />}

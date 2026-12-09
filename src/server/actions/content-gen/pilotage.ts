@@ -29,6 +29,10 @@ import {
   type RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
 import {
+  lirePagesTemoins,
+  type PagesTemoinsLues,
+} from "@/server/seo-pilotage/lecture-unique/pages-temoins";
+import {
   lireCalendrierGoogle,
   type CalendrierGoogle,
 } from "@/server/seo-pilotage/lecture-unique/calendrier-google";
@@ -189,4 +193,10 @@ export async function chargerIaBing(): Promise<DonneesIaBing> {
     lireIndexNowJours(prisma, maintenant),
   ]);
   return { robots, bing, indexNow };
+}
+
+/** Onglet « Santé » (G6) : pages témoins relevées à la dernière mise en ligne. `null` = illisible. Lecture seule. */
+export async function chargerPagesTemoins(): Promise<PagesTemoinsLues | null> {
+  await requireAdmin();
+  return lirePagesTemoins(prisma, new Date());
 }

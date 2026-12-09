@@ -74,3 +74,6 @@ export const PATTERN_SEO_BATTEMENT = "23 * * * *";
 export const PATTERN_SEO_INVENTAIRE = "52 6 * * *";
 /** Inspection hors liste (V2-4 b) : tous les jours à 07 h 52 à Paris, derrière l'`inspection` de 07 h 00 dans la même voie ; jamais sur la minute 0. Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`. */
 export const PATTERN_SEO_INSPECTION_HORS_LISTE = "52 7 * * *";
+
+/** Pages témoins (G6) : toutes les 20 min (:09, :29, :49), une seule requête tant que la version servie ne change pas. Éteinte par `SEO_PAGES_TEMOINS_ENABLED`. */
+export const PATTERN_SEO_PAGES_TEMOINS = "9,29,49 * * * *";

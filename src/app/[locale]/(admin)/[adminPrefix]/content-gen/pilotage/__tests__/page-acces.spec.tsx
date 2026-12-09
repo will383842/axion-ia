@@ -11,6 +11,7 @@ vi.mock("@/server/actions/content-gen/pilotage", () => ({
   chargerIndexationSeo: async () => null,
   chargerSitemapsSeo: async () => null,
   chargerAujourdhui: async () => null,
+  chargerPagesTemoins: async () => null,
 }));
 
 vi.mock("@/server/actions/content-gen/prospects", () => ({
