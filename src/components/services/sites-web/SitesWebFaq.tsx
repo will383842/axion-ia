@@ -14,6 +14,7 @@
 import type { ReactNode } from "react";
 import { Section } from "@/components/layout/Section";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
+import { DELAI_MISE_EN_PLACE_FR } from "@/content/faits-reference";
 
 export interface SitesWebFaqProps {
   readonly isFr: boolean;
@@ -68,13 +69,13 @@ export function SitesWebFaq({
         {
           id: "q-delai-cout",
           question: "Combien de temps et quel budget prévoir ?",
-          answer: `Un chatbot RAG greffé sur un site existant : 2 à 3 semaines, sur devis. Search sémantique : 1 à 2 semaines si le contenu est structuré. Une plateforme sur mesure complète avec IA intégrée : 6 à 12 semaines, devis sur mesure selon le périmètre. Toujours en forfait fixe — pas de régie, pas de dépassement.`,
+          answer: `Le prix et le délai se donnent sur devis, selon le périmètre : un chatbot greffé sur un site existant, une recherche sémantique ou une plateforme sur mesure n'ont pas la même ampleur. ${DELAI_MISE_EN_PLACE_FR}`,
         },
         {
           id: "q-proprio",
           question: "Qui est propriétaire du code et des données ?",
           answer:
-            "Vous. Intégralement. Code source, bases de données, modèles IA, configurations — tout est livré dans votre infrastructure. Aucun abonnement mensuel imposé. Si vous nous quittez, la plateforme continue de fonctionner.",
+            "Vous. Intégralement. Code source, bases de données, modèles IA, configurations — tout est livré dans votre infrastructure. Les conditions de maintenance et d'hébergement sont précisées au devis.",
         },
       ]
     : [
@@ -117,13 +118,13 @@ export function SitesWebFaq({
         {
           id: "q-time-cost",
           question: "How long and what budget should I plan for?",
-          answer: `A RAG chatbot grafted onto an existing site: 2 to 3 weeks, on quote. Semantic search: 1 to 2 weeks if content is structured. A complete custom platform with integrated AI: 6 to 12 weeks, custom quote based on scope. Always fixed fee — no time-and-materials, no overruns.`,
+          answer: `Price and timing are given in a quote, based on scope: a grafted chatbot, a semantic search and a custom platform are not the same size of project. Timing is specified in the quote.`,
         },
         {
           id: "q-owner",
           question: "Who owns the code and data?",
           answer:
-            "You do. Entirely. Source code, databases, AI models, configurations — everything delivered into your infrastructure. No imposed monthly subscription. If you leave us, the platform keeps running.",
+            "You do. Entirely. Source code, databases, AI models, configurations — everything delivered into your infrastructure. Maintenance and hosting terms are specified in the quote.",
         },
       ];
 

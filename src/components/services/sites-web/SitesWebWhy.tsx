@@ -95,8 +95,8 @@ export function SitesWebWhy({ isFr }: SitesWebWhyProps): ReactNode {
       icon: ShieldCheck,
       title: isFr ? "Vos données, votre code" : "Your data, your code",
       sub: isFr
-        ? "Hébergement UE, propriété totale, aucun abonnement imposé."
-        : "EU hosting, full ownership, no imposed subscription.",
+        ? "Hébergement UE, code livré, conditions précisées au devis."
+        : "EU hosting, code delivered, terms specified in the quote.",
     },
   ];
 

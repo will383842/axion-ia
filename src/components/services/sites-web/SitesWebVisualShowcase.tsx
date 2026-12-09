@@ -37,8 +37,8 @@ export function SitesWebVisualShowcase({ isFr }: SitesWebVisualShowcaseProps): R
       titleTail="."
       description={
         isFr
-          ? "Design d'interface, développement sur mesure, e-commerce, mobile, plateformes data — la même équipe, du premier wireframe à la mise en ligne."
-          : "Interface design, bespoke development, e-commerce, mobile, data platforms — the same team, from the first wireframe to go-live."
+          ? "Design d'interface, développement sur mesure, e-commerce, mobile, plateformes data — du premier wireframe à la mise en ligne."
+          : "Interface design, bespoke development, e-commerce, mobile, data platforms — from the first wireframe to go-live."
       }
     >
       <ul className="grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
