@@ -2,6 +2,8 @@
 // (`TELEGRAM_CHAT_ID_APPORTEURS`, signature/contresignature) et « Entreprise présentée
 // par apporteur » (`TELEGRAM_CHAT_ID_PRESENTATIONS`), deux salons DISTINCTS.
 // Variable absente = rien n'est envoyé, sans erreur.
+// Et « 💬 Message apporteur » (`TELEGRAM_CHAT_ID_MESSAGES_APPORTEURS`) : une demande d'aide
+// envoyée depuis l'espace ; ce salon a un repli (commercial-memo…), il n'est jamais muet.
 //
 // 🔑 FAIL-SOFT : ces fonctions ne lèvent JAMAIS. Une signature ou une contresignature déjà
 // actée ne doit pas échouer parce que Telegram est muet.
@@ -172,5 +174,30 @@ export function alerterPageEquipeAttendRelecture(e: {
     `page-equipe-${e.memberId}-${minute}`,
     `🧑‍💼 Une page équipe attend votre relecture : ${qui} (console, Collaborateurs, À valider).`,
     "page-equipe",
+  );
+}
+
+/**
+ * Une demande d'aide envoyée depuis l'espace de l'apporteur. Salon « 💬 Message apporteur »,
+ * qui SONNE (`silent: false`). Une alerte par demande (clé = fiche + minute) : un double clic
+ * n'en envoie pas deux.
+ *
+ * 🔴 Prénom + initiale, sujet et lien console SEULEMENT : jamais le corps du message, l'e-mail,
+ * le téléphone ni le nom complet.
+ */
+export function alerterDemandeAide(e: {
+  apporteurId: string;
+  prenom: string;
+  nom: string;
+  sujet: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  const minute = Math.floor(Date.now() / 60_000);
+  return alerter(
+    `demande-aide-${e.apporteurId}-${minute}`,
+    `💬 Message apporteur : ${qui} · ${e.sujet} · ${e.lienConsole}`,
+    "demande-aide",
+    "messages-apporteurs",
   );
 }
