@@ -33,6 +33,10 @@ import {
   type PagesTemoinsLues,
 } from "@/server/seo-pilotage/lecture-unique/pages-temoins";
 import {
+  lireCalendrierGoogle,
+  type CalendrierGoogle,
+} from "@/server/seo-pilotage/lecture-unique/calendrier-google";
+import {
   lireRequeteProspect,
   type EstimationRequeteProspect,
 } from "@/server/seo-pilotage/lecture-unique/requete-prospect";
@@ -151,6 +155,12 @@ export interface DonneesIaBing {
   readonly robots: RobotsIa | null;
   readonly bing: BingSemaines | null;
   readonly indexNow: IndexNowJours | null;
+}
+
+/** Onglet « Google » : calendrier des mises à jour et baisses expliquées. */
+export async function chargerCalendrierGoogle(): Promise<CalendrierGoogle> {
+  await requireAdmin();
+  return lireCalendrierGoogle(prisma, new Date());
 }
 
 /** Onglet « Google » : estimation requête → prospect (toujours « estimé », aucune donnée personnelle). */
