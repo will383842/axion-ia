@@ -216,6 +216,15 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   // G9-6 — fil JSON-LD = fil visible (même module, mêmes libellés).
   const imageModuleCtx = getModuleContext(image.module, locale);
   const moduleUrl = moduleRubriqueUrl(siteUrl, locale, segment, image.module);
+  // Alt jamais vide : texte de la fiche, puis titre, puis nom de la rubrique, puis
+  // libellé neutre (`??` ne rattrape pas une chaîne vide).
+  const altAffiche =
+    tr.alt?.trim() ||
+    tr.title?.trim() ||
+    imageModuleCtx?.label?.trim() ||
+    (locale === "fr"
+      ? "Image de la banque d'images Axion-IA.com"
+      : "Axion-IA.com image bank picture");
   const graph = buildImageDetailGraph({
     image,
     translation: tr,
@@ -279,7 +288,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     props: { srcSet: heroSrcSet, sizes: heroSrcSizes },
   } = getImageProps({
     src: heroOptimisationSrc,
-    alt: tr.alt ?? tr.title ?? "",
+    alt: altAffiche,
     width: heroWidth,
     height: heroHeight,
     sizes: heroSizes,
@@ -512,7 +521,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                   src={contentUrl}
                   srcSet={heroSrcSet}
                   sizes={heroSrcSizes}
-                  alt={tr.alt ?? tr.title ?? ""}
+                  alt={altAffiche}
                   width={heroWidth}
                   height={heroHeight}
                   fetchPriority="high"
