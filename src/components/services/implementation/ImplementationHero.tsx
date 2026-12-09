@@ -67,10 +67,10 @@ export function ImplementationHero({ isFr, villeContext }: ImplementationHeroPro
 
   const description = villeContext
     ? isFr
-      ? `IA & automatisation au service des entreprises de ${villeContext.name} et sa région. Forfait fixe sur devis, livraison en 2 à 6 semaines. Vous payez une fois, c'est à vous — pas d'abonnement mensuel.`
-      : `AI & automation consultancy serving ${villeContext.name}-area companies. Fixed fee on quote, delivery in 2 to 6 weeks. You pay once, it's yours — no monthly subscription.`
+      ? `IA & automatisation au service des entreprises de ${villeContext.name} et sa région. Une mise en service, puis un prix par mois pour qu'elle tourne. Sur devis écrit, délai précisé au devis.`
+      : `AI & automation consultancy serving ${villeContext.name}-area companies. A set-up, then a monthly price to keep it running. Written quote, lead time stated in the quote.`
     : isFr
-      ? `Vos équipes passent des heures sur des tâches qui se répètent : ressaisies, relances, comptes rendus. Nous automatisons ces tâches avec l’IA, reliée à vos outils actuels, et nous la mettons en place pour vous. Vous validez chaque étape du projet. Sur devis écrit.`
+      ? `Vos équipes passent des heures sur des tâches qui se répètent : ressaisies, relances, comptes rendus. L'IA prépare, vous relisez, vous validez. Nous mettons tout en place dans vos outils, puis nous le faisons tourner pour vous. Sur devis écrit.`
       : `Chatbots, AI agents, automations, integrations with your tools… we design and ship the solution that fits your business. Real custom code, robust — not brittle no-code (Zapier, Make, n8n).`;
 
   // Speakable AEO 2026 — h1 + sous-titre.

@@ -32,20 +32,21 @@ interface Reason {
 const REASONS: ReadonlyArray<Reason> = [
   {
     icon: Code2,
-    titleFr: "Du vrai code, à vous",
-    titleEn: "Real code, yours",
+    titleFr: "Du vrai code, sur mesure",
+    titleEn: "Real code, made to measure",
     bodyFr:
-      "Pas de no-code fragile (Zapier, Make, n8n) : du code sur-mesure, livré dans vos comptes et votre infrastructure. Si vous nous quittez, tout continue de tourner.",
+      "Pas de no-code fragile (Zapier, Make, n8n) : du code sur mesure, installé dans vos outils et votre infrastructure.",
     bodyEn:
-      "No brittle no-code (Zapier, Make, n8n): custom code, delivered into your accounts and infrastructure. If you leave us, everything keeps running.",
+      "No brittle no-code (Zapier, Make, n8n): custom code, installed in your tools and infrastructure.",
   },
   {
     icon: Unlock,
-    titleFr: "Sans abonnement",
-    titleEn: "No subscription",
+    titleFr: "Un prix par mois",
+    titleEn: "A monthly price",
     bodyFr:
-      "Vous payez une fois, c'est à vous. Aucune redevance ne tourne en arrière-plan, aucune maintenance imposée.",
-    bodyEn: "You pay once, it's yours. No fee runs in the background, no imposed maintenance.",
+      "Vos logiciels changent. L'IA aussi. Nous tenons votre outil à jour : vous n'avez rien à faire.",
+    bodyEn:
+      "Your software changes. So does AI. We keep your tool up to date: you have nothing to do.",
   },
   {
     icon: Workflow,
@@ -71,7 +72,7 @@ const PILLS: ReadonlyArray<{ icon: LucideIcon; fr: string; en: string }> = [
   { icon: ServerCog, fr: "Hébergement UE", en: "EU hosting" },
   { icon: ScrollText, fr: "Conforme RGPD & AI Act", en: "GDPR & AI Act ready" },
   { icon: MapPin, fr: "Partout en France", en: "Across France" },
-  { icon: FileCode2, fr: "Code & doc livrés", en: "Code & docs delivered" },
+  { icon: FileCode2, fr: "Documentation remise", en: "Documentation handed over" },
 ];
 
 export interface ImplementationWhyChooseUsProps {
@@ -90,8 +91,8 @@ export function ImplementationWhyChooseUs({ isFr }: ImplementationWhyChooseUsPro
       titleTail="."
       description={
         isFr
-          ? "Ce qui nous distingue d'une agence classique comme d'un assemblage no-code : du code qui vous appartient, sans abonnement, et toute la chaîne IA maîtrisée de bout en bout."
-          : "What sets us apart from a classic agency and from a no-code stack alike: code you own, no subscription, and the whole AI chain mastered end to end."
+          ? "Ce qui nous distingue d'une agence classique comme d'un assemblage no-code : du code sur mesure, un outil tenu à jour, et toute la chaîne IA maîtrisée de bout en bout."
+          : "What sets us apart from a classic agency and from a no-code stack alike: custom code, a tool kept up to date, and the whole AI chain mastered end to end."
       }
     >
       <ul className="grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">

@@ -18,8 +18,8 @@ export interface ImplementationMethodologyProps {
 
 export function ImplementationMethodology({ isFr }: ImplementationMethodologyProps): ReactNode {
   const chips: ReadonlyArray<string> = isFr
-    ? ["Sprints courts", "Démos régulières", "Code livré, à vous"]
-    : ["Short sprints", "Regular demos", "Code delivered, yours"];
+    ? ["Sprints courts", "Démos régulières", "Mise en service, puis suivi"]
+    : ["Short sprints", "Regular demos", "Set-up, then follow-up"];
 
   const steps = isFr
     ? [
@@ -39,13 +39,13 @@ export function ImplementationMethodology({ isFr }: ImplementationMethodologyPro
           id: "mise-en-prod",
           title: "Recette & mise en production",
           description:
-            "Tests, corrections, puis passage en production sur vos outils. Le code et la documentation vous sont livrés, et vos équipes sont formées pour être autonomes.",
+            "Tests, corrections, puis passage en production sur vos outils. La documentation vous est remise, et vos équipes sont formées.",
         },
         {
           id: "suivi",
           title: "Évolution",
           description:
-            "La mission s'arrête à la livraison. Ensuite, vous faites évoluer à la demande — sans abonnement ni maintenance imposée.",
+            "Après la mise en service, un prix par mois pour que l'outil tourne et reste à jour. Les conditions sont écrites dans votre devis.",
         },
       ]
     : [
@@ -65,13 +65,13 @@ export function ImplementationMethodology({ isFr }: ImplementationMethodologyPro
           id: "mise-en-prod",
           title: "QA & go-live",
           description:
-            "Testing, fixes, then go-live on your tools. The code and documentation are delivered to you, and your teams are trained to be autonomous.",
+            "Testing, fixes, then go-live on your tools. The documentation is handed over, and your teams are trained.",
         },
         {
           id: "suivi",
           title: "Evolution",
           description:
-            "The engagement ends at delivery. Then you evolve on demand — no subscription, no imposed maintenance.",
+            "After set-up, a monthly price keeps the tool running and up to date. The terms are written in your quote.",
         },
       ];
 

@@ -512,7 +512,7 @@ function makeEn(args: { eyebrow: string; title: string; answer: string }): PageC
           rank: 1,
           name: "Discovery",
           description:
-            "No AI integration in production. We start from zero and deploy a quick-win first — proof of value in 4-6 weeks.",
+            "No AI integration in production. We start from zero and deploy a quick-win first — proof of value, lead time stated in the quote.",
         },
         {
           rank: 2,
