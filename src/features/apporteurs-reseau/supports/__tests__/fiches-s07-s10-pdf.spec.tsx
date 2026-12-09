@@ -152,7 +152,7 @@ describe.each(FICHES)("%s : le PDF", (cle, f, dims) => {
         const dossier = mkdtempSync(join(tmpdir(), "fiche-"));
         try {
           writeFileSync(join(dossier, "f.pdf"), await rendreFichePdf(modele(f, id), "bureau"));
-          const txt = execFileSync("pdftotext", ["-layout", join(dossier, "f.pdf"), "-"])
+          const txt = execFileSync("pdftotext", [join(dossier, "f.pdf"), "-"])
             .toString()
             .replace(/\s+/g, " ");
           expect(txt).toContain("Collaboratrice Axion-IA.com");
