@@ -51,18 +51,18 @@ export function SitesWebWhyChooseUs({ isFr }: SitesWebWhyChooseUsProps): ReactNo
       titleFr: "Toute la chaîne IA, de bout en bout",
       titleEn: "The whole AI chain, end to end",
       bodyFr:
-        "Audit, architecture, développement, déploiement, formation : une seule équipe, aucun passage de relais. De la première brique IA à la plateforme complète.",
+        "Audit, architecture, développement, déploiement, formation, de la première brique IA à la plateforme complète.",
       bodyEn:
-        "Audit, architecture, development, deployment, training: one team, no handover. From the first AI brick to the full platform.",
+        "Audit, architecture, development, deployment, training, from the first AI brick to the full platform.",
     },
     {
       icon: ShieldCheck,
       titleFr: "Vos données, votre code",
       titleEn: "Your data, your code",
       bodyFr:
-        "Hébergement UE (Hetzner Frankfurt), RGPD natif. Code source, bases et modèles livrés dans votre infra. Propriété totale, aucun abonnement imposé.",
+        "Hébergement UE (Hetzner Frankfurt), RGPD natif. Code source, bases et modèles livrés dans votre infra. Conditions de maintenance précisées au devis.",
       bodyEn:
-        "EU hosting (Hetzner Frankfurt), GDPR native. Source code, databases and models delivered into your infra. Full ownership, no imposed subscription.",
+        "EU hosting (Hetzner Frankfurt), GDPR native. Source code, databases and models delivered into your infra. Maintenance terms specified in the quote.",
     },
   ];
 
@@ -75,7 +75,7 @@ export function SitesWebWhyChooseUs({ isFr }: SitesWebWhyChooseUsProps): ReactNo
         "Chatbot RAG formé sur vos données, recherche sémantique & recommandations IA",
         "Agents, automatisations métier & génération de contenu IA",
         "Vision / OCR, systèmes prédictifs & intégration d'API LLM dans vos outils",
-        "Audit, architecture, développement, déploiement & formation — une seule équipe",
+        "Audit, architecture, développement, déploiement & formation",
       ]
     : [
         "UX/UI design & product design (research, wireframes, design system, Figma prototype)",
@@ -85,17 +85,17 @@ export function SitesWebWhyChooseUs({ isFr }: SitesWebWhyChooseUsProps): ReactNo
         "RAG chatbot trained on your data, semantic search & AI recommendations",
         "Agents, business automations & AI content generation",
         "Vision / OCR, predictive systems & LLM API integration in your tools",
-        "Audit, architecture, development, deployment & training — one single team",
+        "Audit, architecture, development, deployment & training",
       ];
 
   const weDont = isFr
     ? [
-        "Maintenance ou abonnement mensuel imposé sans votre accord",
+        "Maintenance imposée sans votre accord",
         "Revente d'hébergement ou d'infra généraliste",
         "Commissions ou partenariats cachés sur les outils qu'on recommande",
       ]
     : [
-        "Imposed monthly maintenance or subscription without your agreement",
+        "Imposed maintenance without your agreement",
         "Reselling of generic hosting or infrastructure",
         "Hidden commissions or partnerships on the tools we recommend",
       ];

@@ -900,8 +900,8 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
           prefixEn: "3",
           labelFr: "À vous, hébergée UE",
           labelEn: "Yours, EU-hosted",
-          detailFr: "Code livré, propriété totale, conforme RGPD.",
-          detailEn: "Code delivered, full ownership, GDPR-compliant.",
+          detailFr: "Code livré, conforme RGPD.",
+          detailEn: "Code delivered, GDPR-compliant.",
         },
       ],
       ariaFr:
@@ -932,7 +932,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
         {
           title: "Vous êtes propriétaire",
           description:
-            "Code livré, propriété totale, pas de dépendance. Vous pouvez la faire évoluer avec qui vous voulez.",
+            "Code livré, pas de dépendance. Vous pouvez la faire évoluer avec qui vous voulez.",
         },
         {
           title: "Souveraine et conforme",
@@ -1037,7 +1037,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
         {
           title: "You own it",
           description:
-            "Code delivered, full ownership, no lock-in. You can evolve it with whoever you want.",
+            "Code delivered, no lock-in. You can evolve it with whoever you want.",
         },
         {
           title: "Sovereign and compliant",
@@ -2698,7 +2698,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
           id: "shopify",
           question: "Pourquoi WooCommerce plutôt que Shopify ?",
           answer:
-            "WooCommerce est auto-hébergé et open-source : vous possédez la boutique, les données et le code, sans abonnement plateforme. C'est le bon choix quand la souveraineté et l'extensibilité priment. On accompagne les deux.",
+            "WooCommerce est auto-hébergé et open-source : vous possédez la boutique, les données et le code. C'est le bon choix quand la souveraineté et l'extensibilité priment. On accompagne les deux.",
         },
         {
           id: "fiches",
@@ -2799,7 +2799,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
           id: "shopify",
           question: "Why WooCommerce rather than Shopify?",
           answer:
-            "WooCommerce is self-hosted and open-source: you own the store, data and code, with no platform subscription. It's the right call when sovereignty and extensibility matter. We support both.",
+            "WooCommerce is self-hosted and open-source: you own the store, data and code. It's the right call when sovereignty and extensibility matter. We support both.",
         },
         {
           id: "fiches",
