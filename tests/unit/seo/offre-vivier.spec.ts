@@ -142,6 +142,12 @@ describe("concordance texte visible / balisage", () => {
     expect(src).toContain("France entière");
     expect(src).not.toMatch(/Axion-IA(?!\.com)[^"'`]*[`"]/); // pas de « Axion-IA » seul dans les textes
   });
+  it("un seul JobPosting par page, et un seul import depuis careers/format", () => {
+    const page = readFileSync("src/app/[locale]/carrieres/[slug]/page.tsx", "utf8");
+    expect((page.match(/buildJobPostingJsonLd\(/g) ?? []).length).toBe(1);
+    const lib = readFileSync("src/lib/seo/job-posting.ts", "utf8");
+    expect((lib.match(/from "@\/lib\/careers\/format"/g) ?? []).length).toBe(1);
+  });
 });
 
 describe("sitemap des offres", () => {

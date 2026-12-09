@@ -7,8 +7,7 @@ import { BRAND_LOGO, ORGANIZATION_SAME_AS, SITE_URL } from "@/lib/seo";
 import { buildOrganizationSameAs } from "@/lib/seo/wikidata-sameas";
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
 import { careerImage } from "@/content/careers/careers-images";
-import { applicantCountryLabel, normalizeApplicantCountries } from "@/lib/careers/format";
-import { salaryLabel } from "@/lib/careers/format";
+import { applicantCountryLabel, normalizeApplicantCountries, salaryLabel } from "@/lib/careers/format";
 import type { JobOffer } from "../../../prisma/generated/client";
 
 // Aligné sur le nœud Organization canonique (`seo.ts` `#organization`) : même
@@ -195,6 +194,8 @@ export function buildJobPostingJsonLd(
   } else if (offer.isCommission) {
     // Offre à commission : pas de salaire de base ; le texte visible dit « Commission
     // déplafonnée » (`salaryLabel`), repris tel quel ici.
+    // Vigilance (plan N § 1.2) : une offre à commission balisée peut sortir du rapport Google
+    // (règle « affiliation/MLM ») sans erreur visible : surveiller la Search Console.
     jsonLd.incentiveCompensation = salaryLabel(offer, isFr);
   } else if (offer.salaryVisible && (offer.salaryMin != null || offer.salaryMax != null)) {
     jsonLd.baseSalary = {
