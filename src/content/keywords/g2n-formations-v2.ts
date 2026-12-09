@@ -54,7 +54,7 @@ export const KEYWORDS_FORMATIONS_V2: KeywordSeed[] = [
     urlCible: "/fr/formations/sur-mesure",
     injection: {
       h1: "Formation IA sur mesure pour votre entreprise",
-      metaTitle: "Formation IA sur mesure en entreprise | Axion-IA",
+      metaTitle: "Formation IA sur mesure en entreprise · Axion-IA.com",
       metaDescription:
         "Formation IA construite avec vous : theme, public et cas pratiques definis ensemble, en presentiel ou distanciel. Sur devis.",
     },

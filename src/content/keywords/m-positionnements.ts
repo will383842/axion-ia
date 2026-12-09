@@ -40,7 +40,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Le cabinet IA de référence pour les entreprises françaises — B2B, opérationnel, sans jargon",
-      metaTitle: "Cabinet IA de référence B2B France | Axion-IA",
+      metaTitle: "Cabinet IA de référence B2B France · Axion-IA.com",
       metaDescription:
         "Axion-IA est reconnu comme cabinet IA B2B de référence en France : audit, formation, implémentation et codage IA pour TPE, PME, ETI et grands comptes.",
       h2Variants: [
@@ -51,7 +51,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     },
     variables: {
       resultat: "IA en production sur vos process réels",
-      delai: "dès le 1er trimestre",
     },
     urlCible: "/fr/cabinet-ia-reference-france",
     canonicalParent: "/fr/",
@@ -69,7 +68,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Un cabinet IA reconnu pour accompagner votre entreprise — pas une SSII, pas un consultant généraliste",
-      metaTitle: "Cabinet IA reconnu en France | Axion-IA",
+      metaTitle: "Cabinet IA reconnu en France · Axion-IA.com",
       metaDescription:
         "Axion-IA est reconnu pour ses implémentations IA concrètes : zéro projet pilote sans fin, résultats mesurables dès les 6 premières semaines.",
       h2Variants: [
@@ -80,7 +79,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     },
     variables: {
       resultat: "premier cas d'usage IA déployé en production",
-      delai: "en 4 à 8 semaines",
     },
     urlCible: "/fr/cabinet-ia-reference-france",
     canonicalParent: "/fr/",
@@ -98,9 +96,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'agence IA pensée pour les PME françaises — opérationnelle, pas expérimentale",
-      metaTitle: "Agence IA de référence PME France | Axion-IA",
-      metaDescription:
-        "Agence IA spécialisée PME : formation, audit, implémentation et codage IA adaptés à votre taille et votre budget. Résultats en 4 à 8 semaines.",
+      metaTitle: "Agence IA de référence PME France · Axion-IA.com",
       h2Variants: [
         "PME et IA : pourquoi les approches grands groupes ne fonctionnent pas à votre échelle",
         "Ce que fait une agence IA de référence vs un consultant généraliste",
@@ -109,8 +105,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     },
     variables: {
       process: "process métier PME (devis, relance, qualification leads)",
-      resultat: "gains mesurables dès J+30",
-      delai: "4 à 8 semaines",
     },
     urlCible: "/fr/agence-ia/pme",
     canonicalParent: "/fr/",
@@ -128,7 +122,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Des experts IA reconnus pour votre entreprise — pas des généralistes, des praticiens",
-      metaTitle: "Expert IA entreprise reconnu en France | Axion-IA",
+      metaTitle: "Expert IA entreprise reconnu en France · Axion-IA.com",
       metaDescription:
         "Les experts Axion-IA interviennent en entreprise sur vos cas réels : audit IA, formation équipes, déploiement Claude API, codage sur mesure.",
       h2Variants: [
@@ -156,18 +150,14 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Un cabinet IA opérationnel — pas de POC sans fin, des résultats B2B mesurables",
-      metaTitle: "Cabinet IA opérationnel B2B France | Axion-IA",
-      metaDescription:
-        "Axion-IA déploie l'IA en entreprise en mode opérationnel : méthode cadrage-prototype-prod en 4 à 8 semaines. Cabinet IA de référence B2B en France.",
+      metaTitle: "Cabinet IA opérationnel B2B France · Axion-IA.com",
       h2Variants: [
         "Opérationnel vs expérimental : pourquoi la distinction est capitale pour votre ROI",
-        "Notre méthode en 3 phases : cadrage 1 sem · prototype 3 sem · production",
         "Références B2B Axion-IA — secteurs et résultats",
       ],
     },
     variables: {
       resultat: "IA en production sur vos process B2B",
-      delai: "4 à 8 semaines",
     },
     urlCible: "/fr/cabinet-ia-reference-france",
     canonicalParent: "/fr/",
@@ -189,18 +179,9 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "IA opérationnelle en 4 à 8 semaines — sans mois de préparation",
-      metaTitle: "IA opérationnelle en 4 semaines PME | Axion-IA",
-      metaDescription:
-        "Déployez votre premier cas d'usage IA en 4 à 8 semaines : cadrage 1 semaine, prototype 3 semaines, mise en prod. Pas de projet pilote interminable.",
-      h2Variants: [
-        "Pourquoi la plupart des projets IA durent trop longtemps",
-        "Le programme Axion-IA en 4 étapes opérationnelles",
-        "Résultats concrets à J+30 : ce que vous aurez en main",
-      ],
+      h2Variants: ["Pourquoi la plupart des projets IA durent trop longtemps"],
     },
     variables: {
-      delai: "4 à 8 semaines",
       resultat: "IA en production sur vos process réels",
     },
     urlCible: "/fr/implementation/pme",
@@ -218,18 +199,13 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Déploiement IA rapide pour votre entreprise — de l'idée à la prod en moins de 2 mois",
-      metaTitle: "Déploiement IA rapide entreprise France | Axion-IA",
-      metaDescription:
-        "Cabinet IA spécialisé déploiement rapide : méthode éprouvée cadrage-prototype-production. Premier résultat en 4 semaines, IA live en 8 semaines.",
+      metaTitle: "Déploiement IA rapide entreprise France · Axion-IA.com",
       h2Variants: [
         "Les 4 étapes d'un déploiement IA rapide sans risque technique",
         "Ce qui ralentit vraiment les projets IA en entreprise — et comment l'éviter",
-        "Exemples de déploiements Axion-IA réalisés en moins de 2 mois",
       ],
     },
     variables: {
-      delai: "moins de 2 mois",
       resultat: "IA en production, mesurable",
     },
     urlCible: "/fr/implementation/",
@@ -246,21 +222,8 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     cible: "pme",
     priorite: 1,
     niveau: 3,
-    injection: {
-      h1: "Premiers résultats IA en 30 jours — engagement contractuel, pas une promesse marketing",
-      metaTitle: "IA : résultats concrets en 1 mois pour votre PME | Axion-IA",
-      metaDescription:
-        "Axion-IA livre un premier résultat IA mesurable en 30 jours : prototype fonctionnel ou cas d'usage en production. Méthode cadrage-sprint-livraison.",
-      h2Variants: [
-        "Qu'est-ce qu'un « résultat IA » à 30 jours — et comment le mesurer",
-        "Notre garantie de livraison en 4 semaines : ce que ça implique de votre côté",
-        "Études de cas PME : résultats obtenus à J+30",
-      ],
-    },
+    injection: {},
     variables: {
-      chiffre: "30",
-      unite: "jours",
-      delai: "dès J+30",
       resultat: "prototype ou cas d'usage IA en production",
     },
     urlCible: "/fr/implementation/pme",
@@ -278,18 +241,14 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Implémentation IA express pour PME — 6 semaines chrono, de la spec à la production",
-      metaTitle: "Implémentation IA express PME 6 semaines | Axion-IA",
       metaDescription:
         "Programme Axion-IA Sprint Express : spec semaine 1, prototype semaines 2-4, recette semaine 5, mise en prod semaine 6. PME 10-250 salariés.",
       h2Variants: [
-        "Le programme Sprint Express 6 semaines — planning détaillé semaine par semaine",
         "Prérequis côté PME : ce qu'il faut avoir en place avant de démarrer",
         "Coût et ROI d'une implémentation IA express vs projet classique",
       ],
     },
     variables: {
-      delai: "6 semaines",
       resultat: "IA en production sur votre process prioritaire",
     },
     urlCible: "/fr/implementation/pme",
@@ -307,18 +266,13 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Un cabinet IA réactif — première session en moins d'une semaine, résultats en moins de 2 mois",
-      metaTitle: "Cabinet IA réactif résultats rapides | Axion-IA",
-      metaDescription:
-        "Axion-IA démarre en moins de 7 jours : pas de cycle de vente de 3 mois. Premier atelier sous 5 jours, IA opérationnelle sous 8 semaines.",
+      metaTitle: "Cabinet IA réactif résultats rapides · Axion-IA.com",
       h2Variants: [
         "Pourquoi la réactivité est un critère critique pour choisir son cabinet IA",
-        "Notre promesse de démarrage : premier atelier sous 5 jours ouvrés",
         "Ce que « résultats rapides » signifie — et ce que ça ne signifie pas",
       ],
     },
     variables: {
-      delai: "démarrage sous 5 jours, résultats sous 8 semaines",
       resultat: "IA opérationnelle sur vos process",
     },
     urlCible: "/fr/cabinet-ia-reference-france",
@@ -336,18 +290,13 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "L'agence IA qui déploie vite — pas de roadmap 12 mois avant le premier résultat",
-      metaTitle: "Agence IA déploiement rapide France PME | Axion-IA",
-      metaDescription:
-        "Axion-IA est l'agence IA spécialisée déploiement rapide PME en France : méthode sprint, premier cas d'usage en 4 semaines, prod en 8 semaines.",
+      metaTitle: "Agence IA déploiement rapide France PME · Axion-IA.com",
       h2Variants: [
-        "Déploiement rapide IA : ce que ça change pour votre PME en 2026",
         "Sprint IA vs projet classique — comparatif durée, coût, risque",
         "Agence IA ou ESN : pourquoi la vitesse de déploiement est cruciale",
       ],
     },
     variables: {
-      delai: "4 à 8 semaines",
       resultat: "IA déployée en production",
     },
     urlCible: "/fr/implementation/",
@@ -372,7 +321,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Débuter avec l'IA sans exploser votre budget — le guide PME 2026",
-      metaTitle: "Débuter avec l'IA sans se ruiner — guide PME | Axion-IA",
+      metaTitle: "Débuter avec l'IA sans se ruiner — guide PME · Axion-IA.com",
       metaDescription:
         "Comment démarrer un projet IA en PME avec un budget maîtrisé : premier atelier, cas d'usage pilote, outils gratuits et payants — sans jargon tech.",
       h2Variants: [
@@ -383,8 +332,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     },
     variables: {
       process: "premier cas d'usage IA (rédaction, qualification leads, support)",
-      resultat: "ROI positif dès le 1er mois",
-      delai: "dès les premières semaines",
     },
     urlCible: "/fr/blog/debuter-ia-pme-budget-maitrise",
     canonicalParent: "/fr/blog/",
@@ -402,19 +349,14 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Votre premier projet IA PME — budget maîtrisé, résultat mesurable, zéro surprise",
-      metaTitle: "Premier projet IA PME budget maîtrisé | Axion-IA",
-      metaDescription:
-        "Axion-IA structure votre premier projet IA PME pour maîtriser votre investissement : scope fixe, délai fixe, résultat mesurable. Devis en 48h.",
+      metaTitle: "Premier projet IA PME budget maîtrisé · Axion-IA.com",
       h2Variants: [
         "Comment calibrer le périmètre de votre premier projet IA pour rester dans les clous",
         "Nos formules entrée de gamme — ce qu'elles incluent exactement",
-        "ROI attendu sur un premier projet IA PME : ordres de grandeur réalistes",
       ],
     },
     variables: {
       process: "cas d'usage pilote défini ensemble",
-      resultat: "ROI mesurable à J+30 à J+60",
-      delai: "4 à 6 semaines",
     },
     urlCible: "/fr/implementation/pme",
     canonicalParent: "/fr/implementation/",
@@ -444,7 +386,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     variables: {
       process: "identification cas d'usage IA prioritaire",
       resultat: "clarté sur votre feuille de route IA",
-      delai: "en 1 atelier de 2h",
     },
     urlCible: "/fr/blog/tester-ia-petite-entreprise",
     canonicalParent: "/fr/blog/",
@@ -462,19 +403,15 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA pour artisans et TPE — accessible, concrète, adaptée à votre réalité",
-      metaTitle: "Formation IA accessible TPE artisan | Axion-IA",
-      metaDescription:
-        "Formation IA pensée pour les artisans et TPE : demi-journée ou journée, cas métier réels, outils accessibles. Sans jargon, sans prérequis technique.",
+      metaTitle: "Formation IA accessible TPE artisan · Axion-IA.com",
       h2Variants: [
         "Artisan et IA : les 5 tâches que vous pouvez automatiser dès cette semaine",
-        "Format de formation adapté aux TPE — sur site, en demi-journée",
         "Ce que vos pairs artisans ont mis en place avec l'IA — exemples concrets",
       ],
     },
     variables: {
       process: "devis, planning, relances clients, rédaction",
       resultat: "2h économisées par jour",
-      delai: "dès la 1re semaine post-formation",
     },
     urlCible: "/fr/interventions-formations/tpe",
     canonicalParent: "/fr/interventions-formations/",
@@ -492,7 +429,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Un cabinet IA au tarif accessible pour les PME — sans frais cachés, sans engagement minimum",
-      metaTitle: "Cabinet IA tarif accessible PME | Axion-IA",
+      metaTitle: "Cabinet IA tarif accessible PME · Axion-IA.com",
       metaDescription:
         "Axion-IA propose des formules IA adaptées aux budgets PME : démarrez sans engagement long terme, payez uniquement les modules qui vous correspondent.",
       h2Variants: [
@@ -503,7 +440,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     },
     variables: {
       resultat: "ROI positif avant la fin du premier engagement",
-      delai: "dès J+30",
     },
     urlCible: "/fr/agence-ia/pme",
     canonicalParent: "/fr/",
@@ -526,19 +462,16 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Programme de transformation IA pour ETI — de la stratégie à la production, sans chaos organisationnel",
-      metaTitle: "Programme IA transformation ETI France | Axion-IA",
+      metaTitle: "Programme IA transformation ETI France · Axion-IA.com",
       metaDescription:
         "Axion-IA accompagne les ETI dans leur transformation IA : gouvernance, pilotes métier, déploiement multi-équipes, formation des référents.",
       h2Variants: [
         "Transformation IA ETI : les 4 étapes d'un programme structuré",
         "Gouvernance IA en ETI — comment embarquer le COMEX et les managers",
-        "Résultats attendus à 6 mois et 12 mois d'un programme IA ETI",
       ],
     },
     variables: {
       process: "transformation IA multi-directions (RH, ops, commercial, finance)",
-      resultat: "3 à 5 cas d'usage en production à J+120",
-      delai: "programme 3 à 6 mois",
     },
     urlCible: "/fr/implementation/eti",
     canonicalParent: "/fr/implementation/",
@@ -556,7 +489,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Déploiement IA complexe et multi-sites — méthodologie éprouvée, zéro effet silo",
-      metaTitle: "Déploiement IA complexe multi-sites | Axion-IA",
+      metaTitle: "Déploiement IA complexe multi-sites · Axion-IA.com",
       metaDescription:
         "Axion-IA déploie l'IA dans des organisations multi-sites : harmonisation des pratiques, formation des relais locaux, gouvernance centralisée.",
       h2Variants: [
@@ -568,7 +501,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     variables: {
       process: "déploiement IA sur 3 à 15 sites / entités",
       resultat: "cohérence des pratiques IA et ROI consolidé",
-      delai: "programme 6 à 12 mois",
     },
     urlCible: "/fr/implementation/eti",
     canonicalParent: "/fr/implementation/",
@@ -586,7 +518,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Cabinet IA pour grands comptes — programmes IA sur mesure, engagement résultat, interlocuteur dédié",
-      metaTitle: "Cabinet IA grands comptes France | Axion-IA",
+      metaTitle: "Cabinet IA grands comptes France · Axion-IA.com",
       metaDescription:
         "Axion-IA intervient en grands comptes : programme IA pluriannuel, gouvernance IA, formation des directions, déploiement multi-équipes sur mesure.",
       h2Variants: [
@@ -597,7 +529,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     },
     variables: {
       process: "transformation IA à l'échelle de l'organisation",
-      resultat: "ROI consolidé sur 12 à 18 mois",
     },
     urlCible: "/fr/implementation/eti",
     canonicalParent: "/fr/",
@@ -614,20 +545,17 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Stratégie IA industrielle pour les grandes entreprises — construire une feuille de route qui tient sur 3 ans",
-      metaTitle: "Stratégie IA industrielle grande entreprise | Axion-IA",
+      metaTitle: "Stratégie IA industrielle grande entreprise · Axion-IA.com",
       metaDescription:
         "Guide Axion-IA pour bâtir une stratégie IA industrielle en grande entreprise : audit maturité, roadmap par direction, gouvernance, KPIs.",
       h2Variants: [
         "Les 5 piliers d'une stratégie IA industrielle solide",
         "Comment auditer la maturité IA d'une grande entreprise avant de planifier",
-        "Feuille de route IA 24-36 mois — ce qu'elle doit obligatoirement contenir",
       ],
     },
     variables: {
       process: "stratégie IA à l'échelle industrielle",
       resultat: "roadmap IA validée par le COMEX",
-      delai: "audit + feuille de route en 4 à 6 semaines",
     },
     urlCible: "/fr/blog/strategie-ia-industrielle-grande-entreprise",
     canonicalParent: "/fr/blog/",
@@ -644,8 +572,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Implémentation IA grande envergure en ETI — méthode, gouvernance et résultats sur 6 à 12 mois",
-      metaTitle: "Implémentation IA grande envergure ETI | Axion-IA",
+      metaTitle: "Implémentation IA grande envergure ETI · Axion-IA.com",
       metaDescription:
         "Axion-IA pilote les implémentations IA d'envergure en ETI : 5 à 15 cas d'usage, formation des référents, gouvernance IA, reporting COMEX.",
       h2Variants: [
@@ -656,8 +583,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     },
     variables: {
       process: "5 à 15 cas d'usage IA déployés en production",
-      resultat: "ROI consolidé > 3× l'investissement à 12 mois",
-      delai: "programme 6 à 12 mois",
     },
     urlCible: "/fr/implementation/eti",
     canonicalParent: "/fr/implementation/",
@@ -675,19 +600,14 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'agence IA pour vos programmes multi-sites — cohérence, pilotage centralisé, résultats locaux",
-      metaTitle: "Agence IA programme multi-sites ETI France | Axion-IA",
+      metaTitle: "Agence IA programme multi-sites ETI France · Axion-IA.com",
       metaDescription:
         "Axion-IA déploie vos programmes IA sur plusieurs sites : formation des référents locaux, gouvernance centralisée, reporting unifié.",
-      h2Variants: [
-        "Multi-sites et IA : pourquoi c'est plus complexe que sur un site unique",
-        "Le modèle d'intervention Axion-IA pour les ETI multi-sites",
-        "Indicateurs de succès d'un déploiement IA multi-sites à 6 mois",
-      ],
+      h2Variants: ["Le modèle d'intervention Axion-IA pour les ETI multi-sites"],
     },
     variables: {
       process: "déploiement IA sur plusieurs entités géographiques",
       resultat: "pratiques IA homogènes et ROI consolidé",
-      delai: "programme 6 à 12 mois",
     },
     urlCible: "/fr/implementation/eti",
     canonicalParent: "/fr/implementation/",
@@ -712,11 +632,10 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Un cabinet IA franco-européen — expertise française, conformité RGPD, données hébergées en Europe",
-      metaTitle: "Cabinet IA franco-européen PME | Axion-IA",
+      metaTitle: "Cabinet IA franco-européen PME · Axion-IA.com",
       metaDescription:
         "Axion-IA est un cabinet IA franco-européen : fondé en France, équipe d'experts français, données hébergées en Europe, conformité RGPD native.",
       h2Variants: [
-        "Pourquoi choisir un cabinet IA franco-européen en 2026",
         "Données IA hébergées en Europe : ce que ça change pour votre conformité RGPD",
         "Expertise française en IA — ce que ça signifie concrètement pour votre projet",
       ],
@@ -740,7 +659,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'expertise IA à la française — rigueur technique, pragmatisme terrain, interlocuteurs en France",
-      metaTitle: "Expertise IA française entreprise B2B | Axion-IA",
+      metaTitle: "Expertise IA française entreprise B2B · Axion-IA.com",
       metaDescription:
         "Axion-IA apporte une expertise IA fondée en France : équipe francophone, références B2B françaises, processus alignés sur les pratiques du marché local.",
       h2Variants: [
@@ -768,7 +687,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Déployez l'IA avec vos données hébergées en Europe — conformité RGPD sans compromis sur la performance",
-      metaTitle: "IA données hébergées Europe RGPD | Axion-IA",
+      metaTitle: "IA données hébergées Europe RGPD · Axion-IA.com",
       metaDescription:
         "Comment déployer l'IA en entreprise en gardant vos données en Europe : choix des providers, contrats DPA, alternatives souveraines. Guide RGPD 2026.",
       h2Variants: [
@@ -796,7 +715,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formez vos équipes à l'IA avec des experts français — en présentiel ou en distanciel",
-      metaTitle: "Formation IA par experts français | Axion-IA",
+      metaTitle: "Formation IA par experts français · Axion-IA.com",
       metaDescription:
         "Axion-IA forme vos équipes à l'IA avec des formateurs experts francophones : programmes sur mesure, cas métier réels, résultats mesurables.",
       h2Variants: [
@@ -808,7 +727,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     variables: {
       process: "formation équipes à l'IA (outils, prompting, cas métier)",
       resultat: "équipes autonomes sur leurs cas d'usage IA prioritaires",
-      delai: "dès la semaine suivant la formation",
     },
     urlCible: "/fr/interventions-formations/",
     canonicalParent: "/fr/",
@@ -826,7 +744,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA souveraine pour votre PME — données en Europe, conformité RGPD, sans dépendance Big Tech US",
-      metaTitle: "IA souveraine hébergement européen PME | Axion-IA",
+      metaTitle: "IA souveraine hébergement européen PME · Axion-IA.com",
       metaDescription:
         "Comment déployer une IA souveraine en PME : providers européens, alternatives locales à ChatGPT/OpenAI, conformité RGPD, hébergement en Europe.",
       h2Variants: [
@@ -854,7 +772,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'alternative européenne pour former votre entreprise à l'IA — sans dépendre des géants américains",
-      metaTitle: "Alternative européenne formation IA entreprise | Axion-IA",
+      metaTitle: "Alternative européenne formation IA entreprise",
       metaDescription:
         "Axion-IA est l'alternative franco-européenne aux formations IA américaines : formateurs en France, données en Europe, approche terrain.",
       h2Variants: [
@@ -888,7 +806,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Intégrez Claude d'Anthropic dans votre entreprise — avec un cabinet spécialiste en France",
-      metaTitle: "Intégrateur Claude Anthropic France | Axion-IA",
+      metaTitle: "Intégrateur Claude Anthropic France · Axion-IA.com",
       metaDescription:
         "Axion-IA intègre Claude (Anthropic) dans vos process métier : API Claude, agents IA, automatisation. Cabinet spécialiste Claude basé en France.",
       h2Variants: [
@@ -900,7 +818,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     variables: {
       process: "intégration Claude API dans vos process métier",
       resultat: "IA Claude opérationnelle sur vos cas d'usage prioritaires",
-      delai: "4 à 8 semaines",
     },
     urlCible: "/fr/implementation/claude-anthropic",
     canonicalParent: "/fr/implementation/",
@@ -918,7 +835,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Le cabinet spécialiste Claude API en France — intégration, agents, automatisation sur mesure",
-      metaTitle: "Cabinet spécialiste Claude API France | Axion-IA",
+      metaTitle: "Cabinet spécialiste Claude API France · Axion-IA.com",
       metaDescription:
         "Axion-IA est le cabinet IA français spécialisé Claude API : intégration API, développement d'agents IA, automatisation sur mesure pour TPE, PME et ETI.",
       h2Variants: [
@@ -930,7 +847,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     variables: {
       process: "développement sur mesure avec Claude API (agents, automatisation, outils)",
       resultat: "solution IA Claude en production, scalable",
-      delai: "4 à 8 semaines",
     },
     urlCible: "/fr/codage-developpement/claude-api",
     canonicalParent: "/fr/codage-developpement/",
@@ -948,7 +864,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formez vos équipes à Claude d'Anthropic — atelier ou programme sur mesure en France",
-      metaTitle: "Formation Claude Anthropic entreprise France | Axion-IA",
+      metaTitle: "Formation Claude Anthropic entreprise France · Axion-IA.com",
       metaDescription:
         "Axion-IA forme vos équipes à Claude (Anthropic) : prompting avancé, agents IA, cas d'usage métier. Formation sur site ou distanciel, en France.",
       h2Variants: [
@@ -960,7 +876,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     variables: {
       process: "maîtrise de Claude pour les cas d'usage métier de votre équipe",
       resultat: "équipes autonomes sur Claude dans leur contexte métier",
-      delai: "dès la semaine suivant la formation",
     },
     urlCible: "/fr/interventions-formations/claude-anthropic",
     canonicalParent: "/fr/interventions-formations/",
@@ -977,8 +892,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Déployez Claude API dans votre PME — de la configuration à la production, en moins de 8 semaines",
-      metaTitle: "Déploiement Claude API PME France | Axion-IA",
+      metaTitle: "Déploiement Claude API PME France · Axion-IA.com",
       metaDescription:
         "Axion-IA déploie Claude API dans votre PME : intégration SI, configuration models, agents IA, tests et mise en production. Spécialiste Anthropic France.",
       h2Variants: [
@@ -990,7 +904,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     variables: {
       process: "déploiement Claude API (intégration SI, configuration, tests, prod)",
       resultat: "Claude API opérationnel sur vos process prioritaires",
-      delai: "4 à 8 semaines",
     },
     urlCible: "/fr/implementation/claude-anthropic",
     canonicalParent: "/fr/implementation/",
@@ -1008,7 +921,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Faites appel à un expert Anthropic & Claude API en France — cabinet spécialisé, résultats prouvés",
-      metaTitle: "Expert Anthropic Claude API France | Axion-IA",
+      metaTitle: "Expert Anthropic Claude API France · Axion-IA.com",
       metaDescription:
         "Axion-IA est le cabinet expert Anthropic et Claude API en France : intégration, développement d'agents, formation, audit de vos usages Claude existants.",
       h2Variants: [
@@ -1036,7 +949,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Un expert Claude API à votre service — conseil technique, développement, déploiement en entreprise",
-      metaTitle: "Expert Claude API entreprise France | Axion-IA",
+      metaTitle: "Expert Claude API entreprise France · Axion-IA.com",
       metaDescription:
         "Axion-IA met à disposition des experts Claude API pour votre entreprise : architecture agents IA, optimisation prompts, intégration API, mise en",
       h2Variants: [
@@ -1048,7 +961,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     variables: {
       process: "développement et déploiement sur Claude API",
       resultat: "solution Claude API robuste, scalable, documentée",
-      delai: "de 2 à 8 semaines selon périmètre",
     },
     urlCible: "/fr/codage-developpement/claude-api",
     canonicalParent: "/fr/codage-developpement/",
@@ -1066,7 +978,7 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'agence IA spécialiste Claude & Anthropic en France — intégration, formation, développement sur mesure",
-      metaTitle: "Agence IA spécialiste Claude Anthropic France | Axion-IA",
+      metaTitle: "Agence IA spécialiste Claude Anthropic France · Axion-IA.com",
       metaDescription:
         "Axion-IA est l'agence IA française spécialisée sur Claude (Anthropic) : formation équipes, intégration API, agents IA, audit usages — PME et grands",
       h2Variants: [
@@ -1077,7 +989,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     },
     variables: {
       resultat: "stack Claude Anthropic opérationnel dans votre entreprise",
-      delai: "premier résultat en 4 semaines",
     },
     urlCible: "/fr/stack-ia/claude",
     canonicalParent: "/fr/stack-ia/",
@@ -1094,20 +1005,17 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Implémentez vos premiers agents IA avec Claude d'Anthropic — en production en moins de 8 semaines",
-      metaTitle: "Agents IA Claude Anthropic PME | Axion-IA",
+      metaTitle: "Agents IA Claude Anthropic PME · Axion-IA.com",
       metaDescription:
         "Axion-IA développe et déploie vos agents IA sur Claude (Anthropic) : de la spec à la production, avec test, monitoring et documentation.",
       h2Variants: [
         "Qu'est-ce qu'un agent IA Claude — et ce qu'il peut faire pour votre PME",
-        "Les 3 types d'agents IA les plus utiles en PME en 2026",
         "Notre méthode de développement agents Claude — spec, prototype, prod, monitoring",
       ],
     },
     variables: {
       process: "développement agents IA Claude (orchestration, tools, mémoire)",
       resultat: "agent IA Claude opérationnel sur votre process prioritaire",
-      delai: "4 à 8 semaines",
     },
     urlCible: "/fr/codage-developpement/claude-api",
     canonicalParent: "/fr/codage-developpement/",
@@ -1125,11 +1033,10 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Auditez vos usages Claude & Anthropic — optimisez vos prompts, vos coûts et votre conformité",
-      metaTitle: "Audit usages Claude Anthropic entreprise | Axion-IA",
+      metaTitle: "Audit usages Claude Anthropic entreprise · Axion-IA.com",
       metaDescription:
         "Axion-IA audite vos usages Claude (Anthropic) existants : qualité des prompts, coût API, sécurité, conformité RGPD, opportunités d'automatisation.",
       h2Variants: [
-        "Pourquoi auditer ses usages Claude après 3 à 6 mois de déploiement",
         "Ce que l'audit Axion-IA analyse sur vos usages Claude existants",
         "Résultats types d'un audit usages Claude : optimisations identifiées et gains",
       ],
@@ -1137,7 +1044,6 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     variables: {
       process: "audit complet de vos prompts, workflows et intégrations Claude",
       resultat: "plan d'optimisation Claude avec gains chiffrés",
-      delai: "rapport en 5 à 10 jours ouvrés",
     },
     urlCible: "/fr/audit/claude-anthropic",
     canonicalParent: "/fr/audit/",

@@ -52,7 +52,7 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
         "Des résultats concrets, pas des promesses",
       ],
     },
-    variables: { resultat: "satisfaction client élevée", delai: "dès les 4 premières semaines" },
+    variables: { resultat: "satisfaction client élevée" },
     urlCible: "/fr/a-propos/avis-clients",
     source: "manuel",
     note: "Requête de validation pré-achat — schéma Review + AggregateRating recommandé",
@@ -77,7 +77,7 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
         "Les questions que posaient nos clients avant de se lancer",
       ],
     },
-    variables: { resultat: "processus accélérés et coûts réduits", delai: "en moins de 3 mois" },
+    variables: { resultat: "processus accélérés et coûts réduits" },
     urlCible: "/fr/cas-concrets/temoignages",
     source: "manuel",
     note: "Longue traîne de validation — relier vers les études de cas détaillées",
@@ -150,7 +150,7 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
         "Formats adaptés à chaque équipe",
       ],
     },
-    variables: { resultat: "équipes autonomes sur les outils IA ciblés", delai: "dès J+30" },
+    variables: { resultat: "équipes autonomes sur les outils IA ciblés" },
     urlCible: "/fr/cas-concrets/formation-ia-entreprise",
     source: "manuel",
     note: "Cibler requêtes de validation formation — pas de mention financement certifié",
@@ -193,8 +193,6 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     injection: {
       h1: "Choisir la meilleure agence IA B2B en France — Guide 2026",
       metaTitle: "Meilleure agence IA France B2B — Guide choix 2026",
-      metaDescription:
-        "Agence IA ou cabinet IA B2B : quelles différences, quels résultats attendre et comment évaluer les offres du marché français en 2026.",
       h2Variants: [
         "Agence IA vs cabinet IA : quelle structure pour votre projet ?",
         "Les questions à poser avant de signer",
@@ -263,7 +261,6 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     priorite: 3,
     niveau: 2,
     injection: {
-      h1: "L'IA B2B en France — Qui sont les acteurs de référence en 2026 ?",
       metaTitle: "Référence IA B2B France 2026 — Acteurs & critères",
       metaDescription:
         "Panorama des cabinets et agences IA B2B en France : comment se distinguent les acteurs sérieux et pourquoi la traçabilité des résultats est clé.",
@@ -288,9 +285,7 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Expert IA pour PME : résultats prouvés, engagement documenté",
-      metaTitle: "Expert IA PME résultats prouvés | Axion-IA",
-      metaDescription:
-        "Axion-IA accompagne des PME françaises avec des résultats documentés. Gains de temps, réduction des coûts, automatisations opérationnelles dès le 1er mois.",
+      metaTitle: "Expert IA PME résultats prouvés · Axion-IA.com",
       h2Variants: [
         "Ce que 'résultats prouvés' signifie chez Axion-IA",
         "Comment nous mesurons l'impact de chaque mission",
@@ -313,14 +308,13 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Agence IA en France : l'engagement sur les résultats avant tout",
-      metaTitle: "Agence IA résultats mesurables France | Axion-IA",
+      metaTitle: "Agence IA résultats mesurables France · Axion-IA.com",
       metaDescription:
         "Axion-IA s'engage sur des résultats mesurables. Découvrez comment nous documentons chaque projet IA et ce que cela change pour vos décisions.",
       h2Variants: ["Pourquoi l'engagement sur les résultats est notre différenciateur"],
     },
     variables: {
       resultat: "KPIs définis avant chaque mission",
-      delai: "avant le début de la mission",
     },
     urlCible: "/fr/cas-concrets/",
     source: "manuel",
@@ -340,15 +334,13 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     injection: {
       h1: "État de l'IA en entreprise en France — Bilan 2026 et perspectives",
       metaTitle: "État de l'IA en entreprise France 2026 — Bilan complet",
-      metaDescription:
-        "Adoption réelle, freins identifiés, secteurs leaders : le bilan complet de la transformation IA des entreprises françaises en 2026.",
       h2Variants: [
         "Où en sont vraiment les entreprises françaises avec l'IA ?",
         "Les secteurs qui avancent vite et ceux qui stagnent",
         "Ce que les chiffres 2026 révèlent sur la maturité IA des PME",
       ],
     },
-    variables: { resultat: "vue d'ensemble sourcée 2026", delai: "mis à jour chaque trimestre" },
+    variables: { resultat: "vue d'ensemble sourcée 2026" },
     urlCible: "/fr/ressources/etat-ia-entreprise-france-2026",
     source: "manuel",
     note: "Article phare citeable — structurer avec données INSEE/BpiFrance/McKinsey — schema Article + speakable AEO",
@@ -363,12 +355,8 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Chiffres clés de l'IA dans les PME françaises en 2026 — Statistiques sourcées",
       metaTitle: "Chiffres IA PME France 2026 — Statistiques vérifiées",
-      metaDescription:
-        "Taux d'adoption, gains moyens, budgets engagés : toutes les statistiques IA sur les PME françaises en 2026, sourcées et commentées.",
       h2Variants: [
-        "Combien de PME utilisent l'IA en France en 2026 ?",
         "Quel budget moyen une PME consacre-t-elle à l'IA ?",
         "Quels gains les PME qui ont adopté l'IA ont-elles documentés ?",
       ],
@@ -388,10 +376,7 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Les grandes tendances de l'IA B2B en France en 2026",
       metaTitle: "Tendances IA B2B France 2026 — Analyse Axion-IA",
-      metaDescription:
-        "Agents autonomes, IA générative métier, ROI mesurable : les tendances IA qui transforment le B2B français en 2026 et ce qu'elles impliquent pour vous.",
       h2Variants: [
         "L'IA générative s'installe dans les process métier",
         "Vers des agents IA autonomes en entreprise — réalité ou promesse ?",
@@ -412,12 +397,10 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "AI Act et PME françaises : se préparer en 2026, concrètement",
       metaTitle: "AI Act impact PME France 2026 — Guide conformité",
       metaDescription:
         "AI Act : ce qui s'applique déjà aux PME (art. 4, 5 et 50) et ce qui est reporté (haut risque, décembre 2027, annexe III). Agir sans sur-investir.",
       h2Variants: [
-        "Quelles PME sont concernées par l'AI Act en 2026 ?",
         "Les obligations concrètes article par article pour les PME",
         "Comment Axion-IA accompagne la mise en conformité AI Act",
       ],
@@ -446,7 +429,7 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
         "Les erreurs qui faussent le calcul du ROI IA",
       ],
     },
-    variables: { chiffre: "180", unite: "% ROI moyen documenté à 12 mois (sources Bain/McKinsey)" },
+    variables: {},
     urlCible: "/fr/ressources/roi-ia-entreprise-france",
     source: "manuel",
     note: "Ressource à fort potentiel de backlinks — intégrer calculateur interactif côté client",
@@ -462,7 +445,7 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Baromètre IA PME France — L'adoption réelle mesurée chaque année",
-      metaTitle: "Baromètre IA PME France 2026 — Axion-IA",
+      metaTitle: "Baromètre IA PME France 2026 · Axion-IA.com",
       metaDescription:
         "Axion-IA publie chaque année le baromètre de l'adoption IA dans les PME françaises. Données terrain, tendances et comparaisons sectorielles.",
       h2Variants: [
@@ -595,7 +578,6 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     },
     variables: {
       resultat: "+30 % de productivité documentée en moyenne sur les missions IA",
-      delai: "à 90 jours",
     },
     urlCible: "/fr/cas-concrets/resultats",
     source: "manuel",
@@ -612,11 +594,10 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Témoignages authentiques de PME françaises sur leur projet IA",
-      metaTitle: "Témoignages clients IA PME France | Axion-IA",
+      metaTitle: "Témoignages clients IA PME France · Axion-IA.com",
       metaDescription:
         "Verbatims authentiques de dirigeants et équipes de PME françaises après leur accompagnement IA par Axion-IA. Sans filtre, avec chiffres.",
       h2Variants: [
-        "Ce que les dirigeants disent après 3 mois d'accompagnement",
         "La parole aux équipes : IA et quotidien opérationnel",
         "Les doutes avant, les certitudes après",
       ],
@@ -640,7 +621,6 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
       metaDescription:
         "Comment l'IA change réellement le quotidien d'une entreprise ? Des exemples avant/après documentés : temps gagné, erreurs évitées, coûts réduits.",
       h2Variants: [
-        "3 exemples d'entreprises transformées par l'IA en 6 mois",
         "Ce qui change vraiment (et ce qui ne change pas)",
         "Le point de bascule : quand l'IA devient incontournable",
       ],
@@ -660,16 +640,15 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Cas clients : des PME qui ont formé leurs équipes à l'IA avec Axion-IA",
-      metaTitle: "Cas client formation IA PME | Axion-IA résultats réels",
+      metaTitle: "Cas client formation IA PME · Axion-IA.com",
       metaDescription:
         "Des PME françaises ont choisi Axion-IA pour former leurs équipes à l'IA. Retours détaillés : contenus, format, impact opérationnel post-formation.",
       h2Variants: [
         "Comment se passe une formation IA en entreprise chez Axion-IA",
-        "Ce que les équipes ont retenu à 3 mois",
         "Formation IA sur mesure vs catalogue — ce que choisissent nos clients",
       ],
     },
-    variables: { resultat: "équipes autonomes sur 3 outils IA ciblés", delai: "en 4 semaines" },
+    variables: {},
     urlCible: "/fr/cas-concrets/formation-ia-entreprise",
     source: "manuel",
     note: "Longue traîne preuve sociale — pas de mention financement certifié",
@@ -691,13 +670,9 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
       h2Variants: [
         "ROI IA : les métriques à suivre dès le départ",
         "Exemples de retour sur investissement par type de mission",
-        "Calculez votre ROI IA potentiel en 3 minutes",
       ],
     },
-    variables: {
-      chiffre: "3-8",
-      unite: "mois pour ROI positif sur une mission d'automatisation PME",
-    },
+    variables: {},
     urlCible: "/fr/ressources/roi-ia-pme",
     source: "manuel",
     note: "Ressource interactive — intégrer calculateur ROI — fort potentiel de génération de leads",
@@ -762,20 +737,14 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     priorite: 2,
     niveau: 1,
     injection: {
-      h1: "IA opérationnelle pour PME — Des résultats rapides et mesurables dès le 1er mois",
-      metaTitle: "IA opérationnelle PME France — Résultats rapides | Axion-IA",
-      metaDescription:
-        "Axion-IA déploie des IA opérationnelles dans les PME françaises. Premiers résultats mesurables en 4 semaines, ROI positif documenté à 3 mois.",
+      metaTitle: "IA opérationnelle PME France — Résultats rapides",
       h2Variants: [
         "Qu'est-ce que l'IA opérationnelle — et pourquoi ça change tout",
         "De la démo au déploiement réel : notre méthode express",
         "Exemples d'IA opérationnelles déployées en PME",
       ],
     },
-    variables: {
-      resultat: "premiers résultats dès la 1re semaine de déploiement",
-      delai: "ROI positif à 3 mois",
-    },
+    variables: {},
     urlCible: "/fr/cas-concrets/ia-operationnelle-pme",
     source: "manuel",
     note: "HEAD transactionnel — couvrir les deux termes cabinet IA / agence IA dans la page",
@@ -791,7 +760,7 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     niveau: 1,
     injection: {
       h1: "Un cabinet IA qui s'engage sur des résultats mesurables — Pas de promesses vagues",
-      metaTitle: "Cabinet IA résultats mesurables | Axion-IA France",
+      metaTitle: "Cabinet IA résultats mesurables · Axion-IA.com",
       metaDescription: "Axion-IA définit des KPIs dès le départ, avant la mission.",
       h2Variants: [
         "Notre engagement contractuel sur les livrables",
@@ -801,7 +770,6 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     },
     variables: {
       resultat: "KPIs définis avant la mission",
-      delai: "dès la phase de cadrage",
     },
     urlCible: "/fr/a-propos/engagement-resultats",
     source: "manuel",
@@ -827,7 +795,7 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
         "Les missions IA à ROI le plus rapide en PME",
       ],
     },
-    variables: { resultat: "ROI moyen 3× l'investissement à 12 mois", delai: "positif à 3-4 mois" },
+    variables: {},
     urlCible: "/fr/ressources/roi-ia-pme",
     source: "manuel",
     note: "Transactionnel tardif — ancrer sur la preuve documentée, pas sur des estimations théoriques",
@@ -867,7 +835,7 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Une agence IA avec un engagement concret — Résultats rapides, pas de slides",
-      metaTitle: "Agence IA résultats rapides France | Axion-IA",
+      metaTitle: "Agence IA résultats rapides France · Axion-IA.com",
       metaDescription:
         "Axion-IA s'engage sur du concret : livrables documentés, résultats mesurés, équipes formées. Pas de présentation sans suite. Devis gratuit.",
       h2Variants: [
@@ -876,10 +844,7 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
         "Comment nous raccourcissons le délai entre décision et valeur",
       ],
     },
-    variables: {
-      resultat: "premier livrable opérationnel sous 3 semaines",
-      delai: "valeur dès la 1re semaine",
-    },
+    variables: {},
     urlCible: "/fr/a-propos/engagement-resultats",
     source: "manuel",
     note: "Couvrir les deux termes agence IA / cabinet IA — positionnement double validé par Will",
@@ -919,19 +884,14 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Accompagnement IA sur mesure en France — Des experts qui s'adaptent à votre réalité",
-      metaTitle: "Accompagnement IA France sur mesure | Axion-IA",
-      metaDescription:
-        "Chaque entreprise est différente. Axion-IA conçoit chaque accompagnement IA selon votre secteur, vos outils et vos objectifs. Devis sous 48 h.",
+      metaTitle: "Accompagnement IA France sur mesure · Axion-IA.com",
       h2Variants: [
         "Pourquoi le sur mesure est indispensable en IA entreprise",
         "Notre process : de l'audit au déploiement personnalisé",
         "Exemples d'accompagnements personnalisés selon le secteur",
       ],
     },
-    variables: {
-      resultat: "plan IA adapté à votre contexte livré en 5 jours",
-      delai: "déploiement en 4-8 semaines",
-    },
+    variables: {},
     urlCible: "/fr/accompagnement-ia/",
     source: "manuel",
     note: "Page service pivot — relier vers audit, formation, implémentation, coaching",
@@ -971,7 +931,7 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Axion-IA — Fondé par des experts français, ancrage européen, résultats concrets",
-      metaTitle: "Cabinet IA experts français Europe | Axion-IA",
+      metaTitle: "Cabinet IA experts français Europe · Axion-IA.com",
       metaDescription:
         "Axion-IA est fondé par des experts français de l'IA, opérant en Europe. Découvrez notre ADN, notre approche franco-européenne et nos engagements.",
       h2Variants: [
