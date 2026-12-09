@@ -592,8 +592,15 @@
 
      `--header-total-h` ajoute le filet `border-b` d'un pixel — c'est cette
      valeur-là qui décale réellement le contenu qui suit. */
-  --header-h: 5rem;
+  --header-h: 4rem; /* 64 px (téléphone, tablette) ; 72 px dès 1280 px : voir l'override sous `@theme`. En-tête v5, 09/12/2026. */
   --header-total-h: calc(var(--header-h) + 1px);
+}
+
+/* En-tête v5 : la barre passe à 72 px dès `--breakpoint-nav` (1280 px). `--header-total-h` suit (calc). */
+@media (min-width: 1280px) {
+  :root {
+    --header-h: 4.5rem;
+  }
 }
 
 /* =============================================================

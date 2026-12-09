@@ -53,9 +53,11 @@ describe("H10 — plus de ?depuis= sur les boutons vers /appel", () => {
     });
   }
   it("le Header porte l'événement sur ses liens d'appel", () => {
-    expect(lire("src/components/nav/Header.tsx")).toContain(
-      "plausible-event-name=Appel+clic plausible-event-depuis=entete ",
-    );
+    // Refonte v5 : la classe vient du helper (`classeEvenementAppel`), jamais d'une chaîne recopiée.
+    const src = lire("src/components/nav/Header.tsx");
+    expect(src).toContain("classeEvenementAppel");
+    for (const depuis of ["entete", "entete-mobile"])
+      expect(src).toContain(`classeEvenementAppel("${depuis}")`);
   });
 });
 

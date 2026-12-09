@@ -26,6 +26,6 @@ describe("pied de page : aucun titre", () => {
   });
 
   it("nomme chaque liste de liens par son intitulé visible", () => {
-    expect(code).toMatch(/<ul[^>]*aria-labelledby=\{labelledBy\}/);
+    expect(code).toMatch(/<ul aria-labelledby=\{titreId\}/);
   });
 });

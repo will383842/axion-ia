@@ -1,21 +1,15 @@
 /**
- * Pied de page — le lien vers `/devenir-commercial-ia` quitte « Carrières »
- * (décision Will 2026-09-19, B5).
+ * Pied de page — le réseau de collaborateurs (ex-« apporteurs d'affaires »).
  *
- * 🔴 POURQUOI. La sous-colonne « Carrières » rangeait le réseau d'apporteurs à
- * côté de « Nos offres d'emploi », sous le libellé « Recrutement commerciaux ».
- * Un apporteur d'affaires n'est ni embauché ni recruté : c'est un indépendant
- * qui recommande. Le ranger parmi les emplois, sur TOUTES les pages du site,
- * contredisait le contrat (aucun lien de subordination) au même titre que le
- * JSON-LD `JobPosting` retiré le même jour.
+ * 🔴 POURQUOI. Un apporteur d'affaires n'est ni embauché ni recruté : c'est un indépendant qui recommande. Le
+ * ranger parmi les emplois, sur TOUTES les pages du site, contredisait le contrat (aucun lien de subordination)
+ * (décision Will 2026-09-19, B5). Depuis le 09/12/2026 (maquette v5, décision de Williams), le mot « apporteur »
+ * disparaît des libellés : « Devenir collaborateur Axion-IA.com » et « Espace collaborateur » — mêmes adresses.
  *
- * Le lien n'est pas supprimé : il porte le maillage interne vers une page
- * indexée. Il change de colonne et de libellé, même `href`.
- *
- * On lit les props des colonnes que le composant rend, pas le HTML : les
- * sous-composants (badge Qualiopi, réseaux) n'ont rien à faire dans ce test.
+ * On rend le pied et on lit ses liens : les sous-composants (réseaux, bouton des cookies) n'ont rien à faire ici.
  */
-import { isValidElement } from "react";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 let langue = "fr";
@@ -23,94 +17,121 @@ vi.mock("next-intl/server", () => ({
   getLocale: vi.fn(async () => langue),
   getTranslations: vi.fn(async () => (k: string) => k),
 }));
-vi.mock("@/i18n/navigation", () => ({ Link: () => null }));
-// Le badge tire l'authentification (next-auth) à l'import : sans objet ici.
-vi.mock("@/components/qualiopi/QualiopiBadge", () => ({ QualiopiBadge: () => null }));
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({
+    href,
+    children,
+    prefetch: _prefetch,
+    ...rest
+  }: {
+    href: string;
+    children: ReactNode;
+    prefetch?: boolean;
+    [k: string]: unknown;
+  }) => (
+    <a href={`/${langue}${href === "/" ? "" : href}`} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+vi.mock("next/link", () => ({
+  default: ({
+    href,
+    children,
+    prefetch: _prefetch,
+    ...rest
+  }: {
+    href: string;
+    children: ReactNode;
+    prefetch?: boolean;
+    [k: string]: unknown;
+  }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+vi.mock("next/image", () => ({
+  default: ({ src, alt }: { src: string; alt: string }) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} />
+  ),
+}));
+vi.mock("@/components/analytics/CookieConsent", () => ({ resetAnalyticsConsent: vi.fn() }));
+vi.mock("@/content/preuves-sociales", () => ({ CAS_CONCRETS_AFFICHES: false }));
+vi.mock("@/server/reviews/presence", () => ({ avisPublies: vi.fn(async () => false) }));
 
 import { Footer } from "./Footer";
 
-type Lien = { href: string; label: string };
-type Colonne = { title: string; items: Lien[]; subgroup?: { title: string; items: Lien[] } };
-
-/** Les colonnes de liens du pied de page, reconnues à leur forme `{ title, items }`. */
-function colonnes(noeud: unknown, out: Colonne[] = []): Colonne[] {
-  if (Array.isArray(noeud)) {
-    for (const n of noeud) colonnes(n, out);
-    return out;
-  }
-  if (!isValidElement(noeud)) return out;
-  const props = noeud.props as Record<string, unknown>;
-  if (typeof props.title === "string" && Array.isArray(props.items)) {
-    out.push(props as unknown as Colonne);
-  }
-  colonnes(props.children, out);
-  return out;
-}
-
 const CIBLE = "/devenir-commercial-ia";
+const RETROUVER = "/apporteur/dossier/retrouver";
 
-async function rendre(l: "fr" | "en"): Promise<Colonne[]> {
+async function rendre(l: "fr" | "en"): Promise<Document> {
   langue = l;
-  return colonnes(await Footer());
+  return new DOMParser().parseFromString(renderToStaticMarkup(await Footer()), "text/html");
 }
 
-describe("pied de page — le réseau d'apporteurs n'est pas rangé parmi les emplois", () => {
-  it("/devenir-commercial-ia apparaît UNE seule fois, dans la colonne Entreprise", async () => {
-    const cols = await rendre("fr");
-    // TÉMOIN — les cinq colonnes sont bien lues : un parcours qui ne trouverait
-    // rien verdirait sur l'absence du lien dans « Carrières ».
-    expect(cols.map((c) => c.title)).toEqual(
-      expect.arrayContaining(["footer.services", "footer.company", "footer.legal"]),
+/** Le groupe du pied qui porte ce titre. */
+const groupe = (doc: Document, titre: string): Element | undefined =>
+  [...doc.querySelectorAll(".pd-grp")].find(
+    (g) => g.querySelector(".pd-grp-t")?.textContent?.trim() === titre,
+  );
+
+describe("pied de page — le réseau de collaborateurs n'est pas rangé parmi les emplois", () => {
+  it("/devenir-commercial-ia apparaît UNE seule fois, dans « Nous rejoindre »", async () => {
+    const doc = await rendre("fr");
+    // TÉMOIN — les quatre groupes sont bien lus : un parcours qui ne trouverait rien verdirait sur l'absence.
+    expect([...doc.querySelectorAll(".pd-grp-t")].map((t) => t.textContent?.trim())).toEqual([
+      "Prestations",
+      "Ressources",
+      "Qui sommes-nous",
+      "Nous rejoindre",
+    ]);
+    const tous = [...doc.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
+    expect(tous.filter((h) => h === `/fr${CIBLE}`)).toHaveLength(1);
+    const rejoindre = groupe(doc, "Nous rejoindre")!;
+    expect(
+      rejoindre.querySelector(`a[href='/fr${CIBLE}']`)?.textContent?.replace(/\s+/g, " ").trim(),
+    ).toBe("Devenir collaborateur Axion-IA.com");
+  });
+
+  it("le mot « apporteur » n'apparaît dans aucun libellé visible ni accessible", async () => {
+    const doc = await rendre("fr");
+    const textes = [
+      doc.body.textContent ?? "",
+      ...[...doc.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label") ?? ""),
+    ].join(" ");
+    expect(textes).not.toMatch(/apporteur/i);
+  });
+
+  it("« Nous rejoindre » : les offres d'emploi (seul emploi salarié) puis les deux espaces", async () => {
+    const doc = await rendre("fr");
+    const liens = [...groupe(doc, "Nous rejoindre")!.querySelectorAll("a")].map((a) =>
+      a.getAttribute("href"),
     );
-
-    const tous = cols.flatMap((c) => [...c.items, ...(c.subgroup?.items ?? [])]);
-    expect(tous.filter((l) => l.href === CIBLE)).toHaveLength(1);
-
-    const entreprise = cols.find((c) => c.title === "footer.company");
-    expect(entreprise?.items).toContainEqual({
-      href: CIBLE,
-      label: "Devenir apporteur d'affaires",
-    });
+    expect(liens).toEqual([`/fr${CIBLE}`, "/fr/carrieres", "/fr/espace-formateur", RETROUVER]);
   });
 
-  it("la sous-colonne Carrières ne garde que les offres d'emploi", async () => {
-    const entreprise = (await rendre("fr")).find((c) => c.title === "footer.company");
-    expect(entreprise?.subgroup?.title).toBe("Carrières");
-    expect(entreprise?.subgroup?.items.map((l) => l.href)).toEqual(["/carrieres"]);
-  });
-
-  it("libellé anglais : « Become a business referrer »", async () => {
-    const entreprise = (await rendre("en")).find((c) => c.title === "footer.company");
-    expect(entreprise?.items).toContainEqual({ href: CIBLE, label: "Become a business referrer" });
+  it("libellé anglais : « Become an Axion-IA.com partner »", async () => {
+    const doc = await rendre("en");
+    const rejoindre = groupe(doc, "Join us")!;
+    expect(rejoindre.querySelector(`a[href='/en${CIBLE}']`)?.textContent).toBe(
+      "Become an Axion-IA.com partner",
+    );
   });
 });
 
-/** Tous les `href` de l'arbre rendu (liens des colonnes comme boutons du bas). */
-function hrefs(noeud: unknown, out: string[] = []): string[] {
-  if (Array.isArray(noeud)) {
-    for (const n of noeud) hrefs(n, out);
-    return out;
-  }
-  if (!isValidElement(noeud)) return out;
-  const props = noeud.props as Record<string, unknown>;
-  if (typeof props.href === "string") out.push(props.href);
-  if (Array.isArray(props.items)) {
-    for (const l of props.items as Lien[]) out.push(l.href);
-  }
-  hrefs(props.children, out);
-  return out;
-}
-
-describe("pied de page — l'apporteur retrouve son espace (2026-10-10)", () => {
-  const RETROUVER = "/apporteur/dossier/retrouver";
-
-  it("en français, le bouton mène à « Retrouver mon espace »", async () => {
-    langue = "fr";
-    expect(hrefs(await Footer())).toContain(RETROUVER);
+describe("pied de page — le collaborateur retrouve son espace (2026-10-10)", () => {
+  it("en français, le lien mène à « Retrouver mon espace », hors routage localisé, en nofollow", async () => {
+    const doc = await rendre("fr");
+    const a = doc.querySelector(`a[href='${RETROUVER}']`);
+    expect(a).not.toBeNull();
+    expect(a?.getAttribute("rel")).toBe("nofollow");
+    expect(a?.getAttribute("aria-label")).toBe("Espace collaborateur, connexion");
   });
 
-  it("en anglais, le lien n'apparaît pas", async () => {
-    langue = "en";
-    expect(hrefs(await Footer())).not.toContain(RETROUVER);
+  it("en anglais, le lien n'apparaît pas (l'espace n'existe pas en anglais)", async () => {
+    const doc = await rendre("en");
+    expect(doc.querySelector(`a[href='${RETROUVER}']`)).toBeNull();
   });
 });

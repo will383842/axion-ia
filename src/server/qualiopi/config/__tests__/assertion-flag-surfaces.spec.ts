@@ -102,10 +102,9 @@ const relSrc = (abs: string): string => path.relative(SRC, abs).replace(/\\/g, "
  * Chemins relatifs à `src/`, séparateur `/`.
  */
 const ASSERTION_SURFACES: ReadonlyArray<{ file: string; why: string }> = [
-  {
-    file: "components/nav/Footer.tsx",
-    why: "mention « organisme de formation certifié Qualiopi » rendue sur ~17 600 routes",
-  },
+  // `components/nav/Footer.tsx` : RETIRÉ le 2026-12-09 (refonte v5, décision de Williams, Guide de conviction
+  // ligne rouge 12) — le pied n'affiche plus ni badge ni lien Qualiopi, sous aucune condition. Le balayage
+  // inverse ci-dessous rougit si une affirmation y revient sans lire le drapeau.
   // `app/[locale]/page.tsx` : retirée le 2026-11-09 — l’accueil n’affirme plus rien sur la
   // certification (refonte maquette, PR-C). Le balayage inverse ci-dessous rougit si
   // une affirmation y revient.

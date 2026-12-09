@@ -1,43 +1,41 @@
 "use client";
-// use-client: état ouvert/fermé + chargement du tiroir au premier clic.
+// use-client: état ouvert/fermé, focus et page courante dans le navigateur.
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import { Menu } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { Ico } from "./NavSprite";
 
 interface MobileNavProps {
-  children: React.ReactNode;
-  /** Nom de la marque, fourni par le serveur (évite d'importer `@/lib/brand` → `@/env`). */
+  /** Corps du menu : recherche, carte « Journée IA », entrées (rendus par le serveur). */
+  children: ReactNode;
+  /** Pied du menu : « Nous écrire », « Réserver un appel » fixe en bas, micro-ligne. */
+  pied: ReactNode;
+  /** Logo de la barre du menu (même place que dans la barre du site). */
+  logo: ReactNode;
   nomMarque: string;
+  /** « Menu » / « Fermer », fournis par le serveur (aucun import de messages ici). */
+  libelles: { menu: string; fermer: string; ouvrirAria: string; fermerAria: string };
 }
 
-// Le tiroir (Radix Dialog + Sheet) n'est téléchargé qu'au premier clic sur ☰,
-// ou dès que le pointeur / le focus s'approche du bouton (préchauffage).
 const chargerTiroir = () => import("./MobileNavTiroir");
 const MobileNavTiroir = dynamic(chargerTiroir, { ssr: false });
 
 /**
- * Bouton ☰ + tiroir mobile. Le bouton reste dans le bundle initial (léger) ; le
- * tiroir — Radix Sheet : piège à focus, Échap, `aria-modal`, `inert` sur le fond —
- * est chargé à la demande. Voir `MobileNavTiroir` pour le détail d'accessibilité.
+ * Bouton « Menu » + menu téléphone. Le bouton reste dans le bundle initial (léger) ; le menu — Radix Dialog :
+ * piège à focus, Échap, `aria-modal`, `inert` sur le fond — est chargé à la demande. Aucun JavaScript
+ * supplémentaire au chargement de la page. Voir `MobileNavTiroir` pour le détail d'accessibilité.
  */
-export function MobileNav({ children, nomMarque }: MobileNavProps) {
-  const t = useTranslations("common");
+export function MobileNav({ children, pied, logo, nomMarque, libelles }: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const [demande, setDemande] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
 
   return (
     <>
-      {/* Aucune classe de visibilité ici : c'est le conteneur `nav:hidden` du
-          Header qui décide. Un `xl:hidden` posé sur ce bouton le cachait dès
-          1280 px alors que la nav horizontale n'apparaissait qu'à 1440 : entre
-          les deux, l'en-tête n'affichait plus que le logo (2026-10-16). */}
       <button
         ref={bouton}
         type="button"
-        aria-label={t("openMenu")}
+        aria-label={libelles.ouvrirAria}
         aria-haspopup="dialog"
         aria-expanded={open}
         data-state={open ? "open" : "closed"}
@@ -47,11 +45,12 @@ export function MobileNav({ children, nomMarque }: MobileNavProps) {
           setDemande(true);
           setOpen(true);
         }}
-        // Posé sur la barre TERRACOTTA : contour et icône ivoire (`mocha-fg` sur
-        // terracotta : 5,24:1) ; le tiroir qu'il ouvre reste clair.
-        className="border-mocha-fg text-mocha-fg hover:bg-terracotta-deep focus-visible:ring-mocha-fg focus-visible:ring-offset-terracotta inline-flex h-11 w-11 items-center justify-center rounded-full border transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+        className="nv-m-menu"
       >
-        <Menu className="h-5 w-5" aria-hidden="true" />
+        <Ico n="menu" zone="nv" />
+        <span className="nv-w" aria-hidden="true">
+          {libelles.menu}
+        </span>
       </button>
       {demande ? (
         <MobileNavTiroir
@@ -59,6 +58,10 @@ export function MobileNav({ children, nomMarque }: MobileNavProps) {
           open={open}
           onOpenChange={setOpen}
           declencheur={bouton}
+          logo={logo}
+          pied={pied}
+          fermer={libelles.fermer}
+          fermerAria={libelles.fermerAria}
         >
           {children}
         </MobileNavTiroir>
