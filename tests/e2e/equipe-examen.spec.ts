@@ -20,11 +20,21 @@ import sharp from "sharp";
 
 import { PrismaClient } from "../../prisma/generated/client/index.js";
 import { ADMIN_EMAIL, ADMIN_PREFIX, baseSemeeAttendue, loginAsAdmin } from "./fixtures/admin-auth";
-import { verifierBacASable } from "./pages-collaborateurs/outils";
 
 // Le spec écrit puis supprime des lignes (fiches, ville, réglages) : toute base non locale est refusée AVANT
-// d'ouvrir le moindre accès (même garde-fou que `mesurer-cout-examen.ts`).
-verifierBacASable();
+// d'ouvrir le moindre accès. Le contrôle est fait dans `beforeAll` (jamais au chargement du module : un échec au
+// chargement ferait tomber TOUTE la suite Playwright, pas seulement ce spec).
+function verifierBaseLocale(env: NodeJS.ProcessEnv = process.env): void {
+  let hote = "";
+  try {
+    hote = new URL(env["DATABASE_URL"] ?? "").hostname;
+  } catch {
+    /* URL illisible : refusée plus bas */
+  }
+  if (hote !== "127.0.0.1" && hote !== "localhost") {
+    throw new Error("Essai refusé : DATABASE_URL doit viser 127.0.0.1 ou localhost.");
+  }
+}
 
 const prisma = new PrismaClient();
 
@@ -291,6 +301,7 @@ test.describe("examen des pages avant mise en ligne", () => {
   test.describe.configure({ mode: "serial", timeout: 300_000 });
   test.use({ viewport: { width: 1440, height: 900 } });
   test.beforeAll(async () => {
+    verifierBaseLocale();
     process.on("SIGINT", surSignal);
     process.on("SIGTERM", surSignal);
     await restaurerEtatInterrompu();

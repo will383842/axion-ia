@@ -6,14 +6,14 @@ import { describe, expect, it } from "vitest";
 const source = readFileSync(join(process.cwd(), "tests/e2e/equipe-examen.spec.ts"), "utf8");
 
 describe("equipe-examen.spec.ts : garde de base et état initial hors mémoire", () => {
-  it("refuse une base non locale AVANT d'instancier PrismaClient", () => {
-    expect(source).toMatch(
-      /import \{ verifierBacASable \} from "\.\/pages-collaborateurs\/outils"/,
-    );
-    const garde = source.indexOf("verifierBacASable();");
-    const client = source.indexOf("new PrismaClient()");
+  it("refuse une base non locale AVANT toute écriture, sans jamais échouer au chargement du module", () => {
+    // Un échec au chargement ferait tomber toute la suite Playwright (Gate B) : la garde vit dans `beforeAll`.
+    expect(source).not.toMatch(/pages-collaborateurs\/outils/);
+    expect(source).not.toMatch(/^verifierBaseLocale\(\);/m);
+    const garde = source.indexOf("    verifierBaseLocale();");
+    const restitution = source.indexOf("await restaurerEtatInterrompu();");
     expect(garde).toBeGreaterThan(-1);
-    expect(client).toBeGreaterThan(garde);
+    expect(restitution).toBeGreaterThan(garde);
   });
 
   it("persiste l'état initial dans un fichier et le restitue au démarrage suivant", () => {
