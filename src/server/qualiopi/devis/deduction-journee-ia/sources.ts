@@ -15,6 +15,7 @@
  *
  * Stub-safe : en build `stub.invalid` le proxy Prisma rend `null` / `[]` ; on rend alors `[]`.
  */
+import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
 import { JOURNEE_IA_TIER } from "@/content/pricing";
 import { estReputeeAcceptee, type DonneesGarantie } from "@/lib/garantie-journee-ia/echeances";
@@ -115,6 +116,7 @@ export async function journeesDuClient(
         id: true,
         numero: true,
         lignes: true,
+        montantTotalHtCents: true,
         garantiesJourneeIa: {
           where: { archiveLe: null },
           orderBy: { createdAt: "desc" },
@@ -178,9 +180,16 @@ export async function journeesDuClient(
           origineDate = "session";
         }
       }
-      // Une mission ou une session existe mais aucune n'a eu lieu : la journée n'a pas été tenue.
-      // Aucune mission ni session : on ne sait pas, l'admin saisit la date (`date_inconnue`).
-      const realisee = dateJournee !== null || mesMissions.length + mesSessions.length === 0;
+      // Plan § 2 : une mission planifiée, en cours, reportée ou annulée ne compte pas. Une garantie
+      // (parfois préremplie depuis une mission à venir) ne suffit donc PAS à dire « tenue » :
+      //  - des missions ou sessions sont liées : la journée est tenue si l'une d'elles est `realisee` ;
+      //  - aucune n'est liée : la date saisie doit être passée (jour de Paris) ;
+      //  - aucune date ni aucun lien : on ne sait pas, l'admin saisit la date (`date_inconnue`).
+      const liens = [...mesMissions, ...mesSessions];
+      const realisee =
+        liens.length > 0
+          ? liens.some((x) => x.statut === "realisee")
+          : dateJournee === null || dateJournee <= aujourdhuiParis;
 
       const etats = garanties.map((g) => {
         const donnees = donneesGarantie(g);
@@ -192,7 +201,14 @@ export async function journeesDuClient(
         };
       });
 
-      const prixLigne = prixLigneJourneeIaCents(d.lignes);
+      // Prix NET : une remise sur le devis de la journée ne se déduit pas (le client ne l'a pas
+      // payée). On prend le plus bas du prix de la ligne et du total HT du devis.
+      const prixLigneBrut = prixLigneJourneeIaCents(d.lignes);
+      const totalNet = d.montantTotalHtCents > 0 ? d.montantTotalHtCents : null;
+      const prixLigne =
+        prixLigneBrut !== null && totalNet !== null
+          ? Math.min(prixLigneBrut, totalNet)
+          : (prixLigneBrut ?? totalNet);
       const prixGarantie = garantie && garantie.prixHtCents > 0 ? garantie.prixHtCents : null;
       const acquise = d.deductionsDeLaJournee?.[0] ?? null;
 
@@ -209,7 +225,12 @@ export async function journeesDuClient(
         decisionAvoir: etats.some((e) => e.avoir),
       };
     });
-  } catch {
+  } catch (erreur) {
+    // Jamais de levée (la création d'un devis ne doit pas tomber), mais jamais muet non plus :
+    // une journée qui disparaît à la signature doit laisser une trace.
+    Sentry.captureException(erreur, {
+      tags: { module: "deduction-journee-ia", etape: "journees-du-client" },
+    });
     return [];
   }
 }

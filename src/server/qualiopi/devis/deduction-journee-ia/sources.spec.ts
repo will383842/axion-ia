@@ -1,5 +1,8 @@
 /** Sources de la déduction : ordre garantie → mission → session → rien ; Prisma injecté, jamais d'écriture. */
 import { describe, expect, it, vi } from "vitest";
+
+const captureException = vi.hoisted(() => vi.fn());
+vi.mock("@sentry/nextjs", () => ({ captureException }));
 import { JOURNEE_IA_TIER } from "@/content/pricing";
 import { journeesDuClient, prixLigneJourneeIaCents, type DbSources } from "./sources";
 
@@ -23,6 +26,7 @@ function base(opts: {
   deduite?: { devisId: string; devis: { numero: string } } | null;
   client?: { siren: string | null } | null;
   lignes?: unknown;
+  montantTotalHtCents?: number;
 }) {
   const ecritures = vi.fn();
   const garanties = (opts.garanties ?? []).map((g) => ({
@@ -50,6 +54,7 @@ function base(opts: {
           lignes: opts.lignes ?? [
             { designation: "Journée IA", quantite: 1, prixUnitaireHtCents: PRIX },
           ],
+          montantTotalHtCents: opts.montantTotalHtCents ?? 0,
           garantiesJourneeIa: garanties,
           deductionsDeLaJournee: opts.deduite ? [opts.deduite] : [],
         },
@@ -208,5 +213,50 @@ describe("journeesDuClient : le client", () => {
     });
     await journeesDuClient("c1", AUJOURDHUI, db);
     expect(ecritures).not.toHaveBeenCalled();
+  });
+});
+
+describe("journeesDuClient : journée réellement tenue (plan § 2)", () => {
+  it("garantie datée dans le futur, mission planifiée : pas réalisée", async () => {
+    const { db } = base({
+      garanties: [{ dateJournee: jour("2026-12-20") }],
+      missions: [{ statut: "planifiee", dateDebut: new Date("2026-12-20T08:00:00Z") }],
+    });
+    const [j] = await journeesDuClient("c1", AUJOURDHUI, db);
+    expect(j).toMatchObject({ dateJournee: "2026-12-20", realisee: false });
+  });
+  it("garantie passée mais mission annulée : pas réalisée", async () => {
+    const { db } = base({
+      garanties: [{ dateJournee: jour("2026-11-14") }],
+      missions: [{ statut: "annulee", dateDebut: new Date("2026-11-14T08:00:00Z") }],
+    });
+    expect((await journeesDuClient("c1", AUJOURDHUI, db))[0]?.realisee).toBe(false);
+  });
+  it("garantie passée et mission réalisée : réalisée", async () => {
+    const { db } = base({
+      garanties: [{ dateJournee: jour("2026-11-14") }],
+      missions: [{ statut: "realisee", dateDebut: new Date("2026-11-14T08:00:00Z") }],
+    });
+    expect((await journeesDuClient("c1", AUJOURDHUI, db))[0]?.realisee).toBe(true);
+  });
+  it("garantie seule, date passée : réalisée ; date future : non", async () => {
+    const passee = base({ garanties: [{ dateJournee: jour("2026-11-14") }] });
+    expect((await journeesDuClient("c1", AUJOURDHUI, passee.db))[0]?.realisee).toBe(true);
+    const future = base({ garanties: [{ dateJournee: jour("2026-12-20") }] });
+    expect((await journeesDuClient("c1", AUJOURDHUI, future.db))[0]?.realisee).toBe(false);
+  });
+});
+
+describe("journeesDuClient : prix net et erreurs", () => {
+  it("une remise sur le devis de la journée est retirée du prix déductible", async () => {
+    const { db } = base({ montantTotalHtCents: PRIX - 50_000 });
+    expect((await journeesDuClient("c1", AUJOURDHUI, db))[0]?.prixHtCents).toBe(PRIX - 50_000);
+  });
+  it("une erreur de lecture rend [] mais laisse une trace Sentry", async () => {
+    captureException.mockClear();
+    const { db, mocks } = base({});
+    mocks.devis.findMany.mockRejectedValueOnce(new Error("base indisponible"));
+    expect(await journeesDuClient("c1", AUJOURDHUI, db)).toEqual([]);
+    expect(captureException).toHaveBeenCalledTimes(1);
   });
 });
