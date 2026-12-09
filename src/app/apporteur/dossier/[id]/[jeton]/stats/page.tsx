@@ -26,7 +26,7 @@ import { VueStats } from "../_vues/VueStats";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Mes statistiques — Axion-IA",
+  title: "Mes statistiques — Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };

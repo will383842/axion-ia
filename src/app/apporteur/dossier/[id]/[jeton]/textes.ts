@@ -7,7 +7,7 @@ export const ADRESSE_CONTACT = "contact@axion-ia.com";
 export const ETAPES = ["Vous", "Votre activité", "Vos pièces", "Votre contrat"] as const;
 
 export const TEXTES = {
-  marque: "Axion-IA",
+  marque: "Axion-IA.com",
   surtitre: "Votre espace apporteur Axion IA",
   bonjour: (prenom: string) => (prenom ? `Bonjour ${prenom}` : "Bonjour"),
   etapeNsur4: (n: number) => `Étape ${n} sur 4`,

@@ -1,7 +1,7 @@
 // Sous-onglet « Cartes de visite apporteurs » : les QR (/c/<code>) imprimés sur les cartes des apporteurs.
 // Liste, apporteur, état (en ligne : mène à sa page ; accueil : mène à l'accueil) et bouton de désactivation.
 import { QrCode } from "lucide-react";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import {
   AdminPageShell,
@@ -54,6 +54,8 @@ export default async function Page({
   const { adminPrefix } = await params;
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
+  const role = (session.user as { role?: string }).role;
+  if (role !== "super_admin" && role !== "admin" && role !== "editor") notFound();
   const lignes = await listerCartesApporteurs();
 
   return (

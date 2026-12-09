@@ -28,7 +28,7 @@ import { EspaceCadre } from "../EspaceCadre";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Grille de référence des commissions — Axion-IA" },
+  title: { absolute: "Grille de référence des commissions — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
 };
 
