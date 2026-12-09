@@ -41,11 +41,11 @@ const FACULTATIFS: ReadonlySet<GroupeMaPage> = new Set(["terrain", "pour_finir"]
 
 const champ =
   "border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[18px] focus:outline-2 focus:outline-offset-1";
-const etiquette = "text-fg-soft block text-[15px] font-semibold";
-const aideCls = "text-fg-soft mt-1 text-[15px]";
+const etiquette = "text-fg-soft block text-[18px] font-semibold";
+const aideCls = "text-fg-soft mt-1 text-[18px]";
 const titre = "font-serif text-[22px] font-medium";
 const LIEN_PASTILLE =
-  "border-border-strong bg-paper text-fg inline-flex min-h-[44px] items-center rounded-full border px-4 text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
+  "border-border-strong bg-paper text-fg inline-flex min-h-[44px] items-center rounded-full border px-4 text-[18px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 
 const TOUTES: ReadonlyMap<string, Question> = new Map(
   [...QUESTIONS_COMMUNES_APPORTEUR_V2, ...QUESTIONS_APPORTEUR_V2].map((q) => [q.id, q]),
@@ -133,16 +133,16 @@ function Question({
       {q.aide ? <p className={aideCls}>{q.aide}</p> : null}
       {q.exemple || q.aEviter ? (
         <details className="mt-2">
-          <summary className="min-h-[44px] cursor-pointer text-[16px] font-bold">
+          <summary className="min-h-[44px] cursor-pointer text-[18px] font-bold">
             {T.voirExemple}
           </summary>
           {q.exemple ? (
-            <p className="text-fg-soft mt-1 text-[16px]">
+            <p className="text-fg-soft mt-1 text-[18px]">
               {T.exemple} {q.exemple}
             </p>
           ) : null}
           {q.aEviter ? (
-            <p className="text-fg-soft mt-1 text-[16px]">
+            <p className="text-fg-soft mt-1 text-[18px]">
               {T.aEviter} {q.aEviter}
             </p>
           ) : null}
@@ -219,30 +219,30 @@ export function FormulaireMaPageV2({
               <h2 id="titre-photo" className={titre}>
                 {infos.titre}
               </h2>
-              <p className="mt-3 text-[16px] font-semibold">{`${T.photoTitre} (${T.necessaire})`}</p>
-              <ul className="text-fg-soft mt-1 list-disc pl-5 text-[16px] leading-snug">
+              <p className="mt-3 text-[18px] font-semibold">{`${T.photoTitre} (${T.necessaire})`}</p>
+              <ul className="text-fg-soft mt-1 list-disc pl-5 text-[18px] leading-snug">
                 {CRITERES_PHOTO.map((c) => (
                   <li key={c.id}>{c.texte}</li>
                 ))}
               </ul>
               <details className="mt-3">
-                <summary className="min-h-[44px] cursor-pointer text-[16px] font-bold">
+                <summary className="min-h-[44px] cursor-pointer text-[18px] font-bold">
                   {T.exemplesPhoto}
                 </summary>
-                <ul className="text-fg-soft mt-1 list-disc pl-5 text-[16px] leading-snug">
+                <ul className="text-fg-soft mt-1 list-disc pl-5 text-[18px] leading-snug">
                   {EXEMPLES_PHOTO.map((e) => (
                     <li key={e}>{e}</li>
                   ))}
                 </ul>
-                <p className="text-fg-soft mt-2 text-[16px]">
+                <p className="text-fg-soft mt-2 text-[18px]">
                   {T.aEviter} {PHOTO_A_EVITER}
                 </p>
               </details>
               {brouillon?.aUnePhoto ? (
-                <p className="bg-sage-soft mt-4 rounded-xl p-3 text-[16px]">{T.photoEnregistree}</p>
+                <p className="bg-sage-soft mt-4 rounded-xl p-3 text-[18px]">{T.photoEnregistree}</p>
               ) : null}
               {avertissement ? (
-                <p className="bg-sand mt-3 rounded-xl p-3 text-[16px]">
+                <p className="bg-sand mt-3 rounded-xl p-3 text-[18px]">
                   {avertissement === "floue"
                     ? T.avertissementFloue
                     : avertissement === "petite"
@@ -291,7 +291,7 @@ export function FormulaireMaPageV2({
                 />
                 {q.id === "lieu" ? (
                   <div>
-                    <label className="flex min-h-[48px] items-start gap-3 text-[16px]">
+                    <label className="flex min-h-[48px] items-start gap-3 text-[18px]">
                       <input
                         type="checkbox"
                         name="afficherVille"
@@ -343,8 +343,8 @@ export function FormulaireMaPageV2({
           <p className="text-[18px] font-bold">{ACCORD_PAGE_V2.titre}</p>
           {ACCORD_PAGE_V2.paragraphes.map((p) => (
             <div key={p.titre} className="mt-3">
-              <p className="text-[16px] font-semibold">{p.titre}</p>
-              <p className="text-fg-soft mt-1 text-[16px] leading-relaxed">{p.texte}</p>
+              <p className="text-[18px] font-semibold">{p.titre}</p>
+              <p className="text-fg-soft mt-1 text-[18px] leading-relaxed">{p.texte}</p>
             </div>
           ))}
         </div>
