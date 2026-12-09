@@ -111,14 +111,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : " Qualiopi-certified, OPCO-fundable."
     : "";
   const title = isFr
-    ? `Formations IA en entreprise — nos ${total} formations sur mesure | Axion-IA`
-    : `Corporate AI training — our ${total} tailored trainings | Axion-IA`;
+    ? `Formations IA en entreprise · ${total} formations`
+    : `Corporate AI training · ${total} trainings`;
   const description = isFr
     ? `Le catalogue complet des formations IA en entreprise Axion-IA : ${total} formations opérationnelles — offres générales, par métier, par secteur d'activité — partout en France.${finBit} Prix par groupe (2 à 15 pers.), sur devis.`
     : `The full catalogue of Axion-IA corporate AI trainings: ${total} operational trainings — general, role-specific, industry-specific — across France.${finBit} Priced per group (2-15 people), on quote.`;
   return {
     ...(await buildProductMetadata({ locale, path: PATH, title, description })),
-    title: { absolute: title },
   };
 }
 
