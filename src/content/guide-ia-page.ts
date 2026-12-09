@@ -368,7 +368,7 @@ const FR: TextesPageGuide = {
         effectif: "10 à 249 salariés",
         duree: "L'essentiel en 45 minutes",
         lundi:
-          "Chronométrez trois tâches répétitives d'une même équipe, testez-les en une heure, puis lancez un pilote de 90 jours sur la meilleure.",
+          "Chronométrez trois tâches répétitives d'une équipe, testez-les en une heure, puis lancez un pilote de 90 jours sur la meilleure.",
       },
       {
         taille: "ETI",
@@ -591,7 +591,7 @@ const EN: TextesPageGuide = {
         effectif: "10 to 249 employees",
         duree: "The essentials in 45 minutes",
         lundi:
-          "Time three repetitive tasks of one team, test them in one hour, then run a 90-day pilot on the best one.",
+          "Time three repetitive tasks of your team, test them in one hour, then run a 90-day pilot on the best one.",
       },
       {
         taille: "Mid-cap",
