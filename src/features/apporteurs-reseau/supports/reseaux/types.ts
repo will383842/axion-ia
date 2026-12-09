@@ -64,7 +64,7 @@ export interface SpecVisuel {
   /** Plafond d'octets du réseau (le plus strict des réseaux qui reçoivent ce fichier). */
   octetsMax: number;
   /** Nom de fichier proposé au téléchargement, sans accent : « axion-ia-com-facebook-banniere-telephone-camille.png ». */
-  nomFichier: (slug: string) => string;
+  nomFichier: (prenom: string) => string;
   /** Clé du gabarit qui le dessine (registre de `rendu.ts`). */
   gabarit: CleGabarit;
 }

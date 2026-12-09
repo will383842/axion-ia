@@ -12,10 +12,10 @@ const Mo = 1024 * 1024;
 const rect = (x: number, y: number, l: number, h: number): Rect => ({ x, y, l, h });
 const tout = (l: number, h: number): Rect => rect(0, 0, l, h);
 
-/** `axion-ia-com-<réseau>-<id>-<slug>.png`, sans accent ni caractère hors a-z 0-9 tiret. */
-function nom(prefixe: string): (slug: string) => string {
-  return (slug) => {
-    const propre = slug
+/** `axion-ia-com-<réseau>-<id>-<prenom>.png` (prénom seul, jamais le lieu), sans accent ni caractère hors a-z 0-9 tiret. */
+function nom(prefixe: string): (prenom: string) => string {
+  return (prenom) => {
+    const propre = prenom
       .normalize("NFD")
       .replace(/[̀-ͯ]/g, "")
       .toLowerCase()

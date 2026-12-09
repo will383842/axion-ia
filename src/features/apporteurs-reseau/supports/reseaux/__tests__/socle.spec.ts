@@ -68,7 +68,7 @@ describe("zones", () => {
         for (const m of r.masquees)
           expect(chevauche(s.zoneUtile, m), `masque ${JSON.stringify(m)}`).toBe(false);
       }
-      expect(s.nomFichier("camille-lyon")).toMatch(/^axion-ia-com-[a-z0-9-]+\.png$/);
+      expect(s.nomFichier("Camille")).toMatch(/^axion-ia-com-[a-z0-9-]+\.png$/);
       expect(s.octetsMax).toBeLessThanOrEqual(8 * 1024 * 1024);
     },
   );
@@ -89,6 +89,20 @@ describe("zones", () => {
     expect(specVisuel("facebook", "banniere-telephone")!.nomFichier("Éloïse Çà")).toBe(
       "axion-ia-com-facebook-banniere-telephone-eloise-ca.png",
     );
+  });
+
+  it("nom de fichier : prénom seul, ni ville ni département", async () => {
+    for (const p of PERSONNES) {
+      for (const format of ["png", "svg"] as const) {
+        const f = await rendreVisuel(p, "facebook", "photo-profil-logo", { format });
+        expect(f).not.toBeNull();
+        const nom = f!.nomFichier;
+        expect(nom).toBe(`axion-ia-com-photo-profil-logo-${p.nom.toLowerCase()}.${format}`);
+        for (const lieu of [p.lieuCourt, p.slug.slice(p.nom.length + 1)]) {
+          expect(nom.toLowerCase()).not.toContain(lieu.toLowerCase());
+        }
+      }
+    }
   });
 });
 
@@ -220,7 +234,7 @@ describe("rendu", () => {
       expect(f).not.toBeNull();
       const meta = await sharp(f!.octets).metadata();
       expect([meta.width, meta.height, meta.format]).toEqual([1080, 1080, "png"]);
-      expect(f!.nomFichier).toBe(`axion-ia-com-${id}-${p.slug}.png`);
+      expect(f!.nomFichier).toBe(`axion-ia-com-${id}-${p.nom.toLowerCase()}.png`);
       expect(f!.octets.length).toBeLessThanOrEqual(5 * 1024 * 1024);
     },
   );

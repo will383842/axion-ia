@@ -99,7 +99,7 @@ export async function rendreVisuel(
     fichier = {
       octets: Buffer.from(svg),
       type: "image/svg+xml",
-      nomFichier: spec.nomFichier(p.slug).replace(/\.png$/, ".svg"),
+      nomFichier: spec.nomFichier(p.nom).replace(/\.png$/, ".svg"),
       largeur: spec.largeur,
       hauteur: spec.hauteur,
     };
@@ -128,7 +128,7 @@ export async function rendreVisuel(
     fichier = {
       octets: png,
       type: "image/png",
-      nomFichier: spec.nomFichier(p.slug),
+      nomFichier: spec.nomFichier(p.nom),
       largeur: spec.largeur,
       hauteur: spec.hauteur,
     };
