@@ -66,7 +66,7 @@ const CONTENU_ETEINT: Readonly<Record<(typeof ONGLETS)[number]["cle"], RegExp>> 
   exploration: /Bientôt disponible[\s\S]*L'exploration du site/,
   "ia-bing": /Note de citabilité[\s\S]*Robots d'IA[\s\S]*Bing[\s\S]*IndexNow/,
   equipe: /Suivi éteint/,
-  depenses: /Mis à jour le[\s\S]*Appels facturés par poste[\s\S]*Équipe SEO/,
+  depenses: /Mis à jour le[\s\S]*Appels facturés par poste[\s\S]*Équipe d'agents/,
 };
 
 /** Erreurs console, exceptions de page et réponses 5xx de la page, jusqu'à l'appel de `verifier()`. */
@@ -426,8 +426,8 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
     await expect(zone).toContainText("Problème : Aucun chiffre de Google reçu");
     await expect(zone).toContainText("Mis à jour le");
     await expect(zone.getByRole("link", { name: "Voir les imports" }).first()).toBeVisible();
-    await expect(zone.getByRole("heading", { name: "Les 6 domaines" })).toBeVisible();
-    await expect(zone.locator("[data-domaine]")).toHaveCount(6);
+    await expect(zone.getByRole("heading", { name: "Les 7 domaines" })).toBeVisible();
+    await expect(zone.locator("[data-domaine]")).toHaveCount(7);
     // L'historique est vide : un message, pas un tableau de zéros.
     await expect(zone).toContainText("Aucun chargement");
     veille.verifier("Visibilité allumée sans donnée");
@@ -550,7 +550,7 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
     await expect(principal(page).getByText("Montants en dollars, heure de Paris.")).toBeVisible();
     await expect(principal(page).getByRole("table", { name: "Dépenses par poste" })).toBeVisible();
     await expect(
-      principal(page).getByRole("heading", { name: "Équipe SEO", exact: true }),
+      principal(page).getByRole("heading", { name: "Équipe d'agents", exact: true }),
     ).toBeVisible();
 
     const admin = await voir(undefined);
@@ -597,7 +597,7 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
   test("les sept onglets, serveur allumé : sans erreur console ni 5xx", async () => {
     poserChiffresGoogle();
     const allume: Record<string, RegExp> = {
-      sante: /À faire maintenant[\s\S]*Les 6 domaines[\s\S]*Fiabilité des chiffres/,
+      sante: /À faire maintenant[\s\S]*Les 7 domaines[\s\S]*Fiabilité des chiffres/,
       prospects:
         /Audience du site[\s\S]*Pages d'arrivée[\s\S]*Rendez-vous reliés[\s\S]*Demandes de contact/,
       google: /Résultats par type de page[\s\S]*Pages du site[\s\S]*Recherches des internautes/,
@@ -605,7 +605,7 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
       "ia-bing": /Note de citabilité[\s\S]*Robots d'IA[\s\S]*Bing[\s\S]*IndexNow/,
       equipe:
         /Pistes d'amélioration[\s\S]*À valider[\s\S]*Changements publiés[\s\S]*Rapports de l'équipe/,
-      depenses: /Mis à jour le[\s\S]*Appels facturés par poste[\s\S]*Équipe SEO/,
+      depenses: /Mis à jour le[\s\S]*Appels facturés par poste[\s\S]*Équipe d'agents/,
     };
     await parcourirLesOnglets(page, allume, false);
   });
