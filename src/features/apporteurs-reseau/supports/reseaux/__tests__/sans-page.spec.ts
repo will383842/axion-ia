@@ -131,19 +131,40 @@ describe("kitDe : kit sans page", () => {
   });
 });
 
+const PERSONNE_SANS_PAGE: PersonneKit = {
+  slug: "",
+  nom: "Camille",
+  accord: "m",
+  palette: "defaut",
+  lieu: null,
+  lieuCourt: null,
+  intitule: null,
+  secteurs: [],
+  url: SITE_URL,
+  urlCourte: SITE_URL.replace(/^https?:\/\//, ""),
+  jetonPhoto: null,
+  sansPage: true,
+  metier: null,
+  codeDep: null,
+  pointVille: null,
+};
+const VISUELS_KIT = kitDe(PERSONNE_SANS_PAGE).reseaux.flatMap((r) =>
+  r.visuels.map((v) => [r.cle, v.id, v.largeur, v.hauteur] as const),
+);
+
 describe("rendu sans page", () => {
-  it("chaque visuel du kit se rend sans photo, aux dimensions annoncées, sans appeler la photo", async () => {
-    const p = await sansPage();
-    const k = kitDe(p);
-    for (const r of k.reseaux) {
-      for (const v of r.visuels) {
-        const f = await rendreVisuel(p, r.cle, v.id);
-        expect(f, `${r.cle}/${v.id}`).not.toBeNull();
-        const m = await sharp(f!.octets).metadata();
-        expect([m.width, m.height]).toEqual([v.largeur, v.hauteur]);
-      }
-    }
-    // Aucune photo n'est jamais exigée ; la lecture reçoit au plus un jeton nul.
+  // Un test par visuel : le rendu satori + sharp est lent sous couverture.
+  it.each(VISUELS_KIT)(
+    "%s/%s : se rend sans photo, aux dimensions annoncées",
+    async (cle, id, l, h) => {
+      const f = await rendreVisuel(PERSONNE_SANS_PAGE, cle, id);
+      expect(f).not.toBeNull();
+      const m = await sharp(f!.octets).metadata();
+      expect([m.width, m.height]).toEqual([l, h]);
+    },
+  );
+
+  it("aucune photo n'est jamais lue", () => {
     for (const appel of photo.mock.calls as unknown[][]) expect(appel[0]).toBeNull();
   });
 
