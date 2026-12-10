@@ -754,7 +754,8 @@ function ancienEtat(
       // Depuis « Confirmée » (libellé de l'espace apporteur) : une confirmée en cours n'est plus « reservee ».
       return { etat: fin.getTime() < maintenant.getTime() ? "expiree" : "confirmee", jusquAu: fin };
     case "terminee":
-      return { etat: "expiree", jusquAu: fin };
+      // Sans réservation : « Expirée » seul, jamais la fin de protection (date future possible).
+      return { etat: "expiree", jusquAu: null };
     case "deja_connue":
     case "hors_champ":
       return { etat: "non_disponible", jusquAu: null };
