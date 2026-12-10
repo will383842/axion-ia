@@ -16,6 +16,8 @@ const h = vi.hoisted(() => ({
   htCents: 100000 as number | null,
   verses: [0, 20000, 0, 50000, 50000, 0] as number[],
   pageEnLigne: false,
+  rdv: true,
+  carte: null as string | null,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({
@@ -105,14 +107,16 @@ vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", () => ({
     tronque: false,
     vide: false,
   })),
-  lireProchainRendezVous: vi.fn(async () => ({
-    denomination: "Garage du Pont",
-    le: new Date("2026-12-20T09:00:00Z"),
-  })),
+  lireProchainRendezVous: vi.fn(async () =>
+    h.rdv ? { denomination: "Garage du Pont", le: new Date("2026-12-20T09:00:00Z") } : null,
+  ),
 }));
 vi.mock("../../demandes/lecture", () => ({
   lireAccueilDemandes: vi.fn(async () => ({ fenetreOuverte: h.rappel, lien: h.rappel })),
   fenetreRappelAllumee: vi.fn(async () => true),
+}));
+vi.mock("@/features/apporteurs-reseau/carte-code", () => ({
+  lireCodeCarte: vi.fn(async () => h.carte),
 }));
 vi.mock("../../actions-deconnexion", () => ({
   seDeconnecterAction: Object.assign(
@@ -203,6 +207,8 @@ beforeEach(() => {
   h.htCents = 100000;
   h.verses = [0, 20000, 0, 50000, 50000, 0];
   h.pageEnLigne = false;
+  h.rdv = true;
+  h.carte = null;
   process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "true";
   process.env.APPORTEUR_CARTE_VISITE_ENABLED = "true";
   delete process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED;
@@ -394,7 +400,11 @@ describe("Accueil V10 : le contenu", () => {
   });
 
   it("deux boutons pleins au plus, aucun point d'exclamation", async () => {
-    const html = principal(await rendre());
+    // Le bloc « Pour démarrer » (DS-26) porte ses propres gros boutons : il est compté à part.
+    const html = principal(await rendre()).replace(
+      /<section[^>]*data-pour-demarrer[\s\S]*?<\/section>/,
+      "",
+    );
     expect((html.match(/bg-terracotta /g) ?? []).length).toBeLessThanOrEqual(2);
     expect(texte(html)).not.toContain("!");
   });
@@ -413,6 +423,76 @@ describe("Accueil V10 : le contenu", () => {
     const html = await rendre();
     for (const e of ["Accueil", "Mes entreprises", "Mes supports", "Mes commissions", "Mon compte"])
       expect(texte(html)).toContain(e);
+  });
+});
+
+describe("Accueil V10 : parité avec l'ancien accueil (PARITE-V10, lot DS-3)", () => {
+  beforeEach(() => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+  });
+
+  it("prochain rendez-vous : la même phrase que l'ancien accueil, rien si aucun", async () => {
+    delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
+    const ancien = texte(await rendre());
+    const phrase = /Prochain rendez-vous : [^<]*?, le \d{1,2} \S+ \d{4}/.exec(ancien)?.[0];
+    expect(phrase).toBe("Prochain rendez-vous : Garage du Pont, le 20 décembre 2026");
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    expect(texte(principal(await rendre()))).toContain(phrase!);
+    h.rdv = false;
+    expect(texte(principal(await rendre()))).not.toContain("Prochain rendez-vous");
+  });
+
+  it("encart « Demandes reçues » et lien : seulement si la fenêtre de rappel est ouverte", async () => {
+    let html = principal(await rendre());
+    expect(texte(html)).not.toContain("Une entreprise a écrit depuis votre page.");
+    expect(texte(html)).not.toContain("Demandes reçues");
+    h.rappel = true;
+    html = principal(await rendre());
+    expect(texte(html)).toContain("Une entreprise a écrit depuis votre page.");
+    expect(texte(html)).toContain("Voir la demande");
+    expect(texte(html)).toContain("Demandes reçues");
+    expect(html).toContain(`href="${BASE}/demandes"`);
+  });
+
+  it("phrase d'état datée des entreprises : « Terminée le … », « Validée, à vous jusqu'au … »", async () => {
+    h.declarations = [
+      { ...decl("v", "validee", "Entreprise Validée"), jusquAu: new Date("2027-03-01T10:00:00Z") },
+    ];
+    expect(texte(principal(await rendre()))).toContain("Validée, à vous jusqu'au 1 mars 2027");
+  });
+
+  it("les terminées, expirées et non disponibles sortent des « en cours »", async () => {
+    h.declarations = [
+      {
+        ...decl("t", "terminee", "Entreprise Terminée"),
+        jusquAu: new Date("2027-01-02T10:00:00Z"),
+      },
+      decl("e", "expiree", "Entreprise Expirée"),
+      decl("n", "non_disponible", "Entreprise Indisponible"),
+      decl("r", "reservee", "Entreprise Réservée"),
+    ];
+    const t = texte(principal(await rendre()));
+    expect(t).toContain("Entreprise Réservée");
+    expect(t).not.toContain("Entreprise Terminée");
+    expect(t).not.toContain("Entreprise Expirée");
+    expect(t).not.toContain("Entreprise Indisponible");
+    expect(t).not.toMatch(/Expirée jusqu'au/);
+  });
+
+  it("« Pour démarrer » en tête de l'Accueil, trois étapes ; coche de la page en ligne", async () => {
+    h.pageEnLigne = true;
+    const html = principal(await rendre());
+    expect(html).toContain("data-pour-demarrer");
+    expect(html.indexOf("data-pour-demarrer")).toBeLessThan(html.indexOf("Voici ce qui compte"));
+    expect((html.match(/data-etape=/g) ?? []).length).toBe(3);
+    expect(/data-etape="page"[^>]*data-fait="oui"/.test(html)).toBe(true);
+  });
+
+  it("le préavis « Votre contrat prend fin le … » reste une phrase sans lien", async () => {
+    h.fin = { dernierJourLe: "31 janvier 2027" };
+    expect(texte(principal(await rendre()))).toContain(
+      "Votre contrat prend fin le 31 janvier 2027",
+    );
   });
 });
 
@@ -435,5 +515,7 @@ describe("Accueil V10 : vue administrateur (lecture seule)", () => {
     expect(html).not.toContain("/apporteur/dossier/");
     expect(html).toContain(`href="${base}/entreprises"`);
     expect(texte(html)).toContain("Bonjour Camille");
+    expect(html).not.toContain("data-pour-demarrer");
+    expect(html).not.toContain("Une entreprise a écrit");
   });
 });

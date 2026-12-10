@@ -21,10 +21,17 @@ import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation
 import { libelleMotif } from "@/features/apporteurs-reseau/signature";
 import { fichesAffichables } from "@/features/apporteurs-reseau/supports/catalogue";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
-import { lireStatsEspace } from "@/features/apporteurs-reseau/stats-espace-lecture";
+import {
+  lireProchainRendezVous,
+  lireStatsEspace,
+} from "@/features/apporteurs-reseau/stats-espace-lecture";
 import { prisma } from "@/lib/prisma";
 
+import { lirePourDemarrer } from "@/features/apporteurs-reseau/pour-demarrer/etat";
+
+import { BlocPourDemarrer } from "../_communs/BlocPourDemarrer";
 import { lireAccueilDemandes } from "../demandes/lecture";
+import { TEXTES_DEMANDES } from "../demandes/textes-demandes";
 import { DepotPiece } from "../DepotPiece";
 import { EspaceCadre } from "../EspaceCadre";
 import { MonCompteBancaire, type VueCompte } from "../MonCompteBancaire";
@@ -37,6 +44,7 @@ import { TEXTES_ESPACE } from "../textes-espace";
 import { texteEtat } from "../textes-declaration";
 import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
 import { EntreprisesEnCours } from "./accueil/EntreprisesEnCours";
+import { dernieresEnCours } from "./accueil/entreprises-en-cours";
 import { Nouveautes } from "./accueil/Nouveautes";
 import { PourMesClientsCarte, type EntreeClients } from "./accueil/PourMesClientsCarte";
 import { Raccourcis, type Raccourci } from "./accueil/Raccourcis";
@@ -119,6 +127,8 @@ export async function VueAccueilV10({
     avenant,
     demandes,
     page,
+    prochainRdv,
+    pourDemarrer,
   ] = await Promise.all([
     vigilanceDemandeeA(dossier.id),
     lireResiliationEnCours(dossier.id),
@@ -131,6 +141,9 @@ export async function VueAccueilV10({
     enConsole ? Promise.resolve(false) : avenantAttend(dossier.id),
     enConsole ? Promise.resolve(null) : lireAccueilDemandes(dossier.id, maintenant),
     lireVuePageEquipe(dossier),
+    lireProchainRendezVous(dossier.id, maintenant),
+    // « Pour démarrer » (DS-26) : seulement chez la personne, avec SON id et SON jeton.
+    enConsole ? Promise.resolve(null) : lirePourDemarrer(dossier, base),
   ]);
 
   // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil ; trois au plus.
@@ -224,6 +237,18 @@ export async function VueAccueilV10({
       titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
     >
       <div data-accueil-v10="">
+        {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} /> : null}
+
+        {/* DEM-1e : un encart neutre quand une fenêtre de rappel est ouverte. Aucun nombre. */}
+        {demandes?.fenetreOuverte && !enConsole ? (
+          <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[18px]">
+            {TEXTES_DEMANDES.accueilEncart}{" "}
+            <a href={`${base}/demandes`} className={LIEN_LIGNE}>
+              {TEXTES_DEMANDES.accueilEncartLien}
+            </a>
+          </p>
+        ) : null}
+
         <HerosAccueil prenom={dossier.prenom} contexte={contexte} />
 
         {aFaire.length > 0 ? (
@@ -260,13 +285,25 @@ export async function VueAccueilV10({
         ) : null}
 
         <EntreprisesEnCours
-          entreprises={declarations.slice(0, 3).map((d) => ({
+          entreprises={dernieresEnCours(declarations).map((d) => ({
             id: d.id,
             nom: d.denomination,
             etat: texteEtat(d.etat, d.jusquAu, jourParis),
           }))}
           hrefToutes={lienOnglet(contexte, "/entreprises")}
+          prochainRdv={
+            prochainRdv
+              ? ACCUEIL.prochainRdv(prochainRdv.denomination, jourParis(prochainRdv.le))
+              : null
+          }
         />
+        {demandes?.lien && !enConsole ? (
+          <p className="mt-2">
+            <a href={`${base}/demandes`} className={LIEN_LIGNE}>
+              {TEXTES_DEMANDES.accueilLien}
+            </a>
+          </p>
+        ) : null}
         <PourMesClientsCarte entrees={entreesClients} />
         <Raccourcis raccourcis={raccourcis} />
         <Nouveautes items={[]} />
