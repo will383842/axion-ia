@@ -128,8 +128,11 @@ export function CollaborateurForm({
   modeValidation = false,
   textes,
   categories,
+  ficheDApporteur = false,
 }: {
   initial: FicheInitiale;
+  /** Fiche liée à un apporteur : la note de refus lui est envoyée par e-mail et affichée dans son espace. */
+  ficheDApporteur?: boolean;
   /** F2 : catégories ouvertes (liste figée ∪ types actifs de la base), lues par la page. Absent : liste figée. */
   categories?: ReadonlyArray<{ slug: string; libelle: string }> | undefined;
   /** Fiche v2 : textes de la page, section par section (CON-1b). */
@@ -695,6 +698,11 @@ export function CollaborateurForm({
                 maxLength={2000}
                 onChange={(e) => setNoteRefus(e.target.value)}
               />
+              {ficheDApporteur ? (
+                <span className="text-sm">
+                  Ce mot est envoyé à la personne par e-mail et affiché dans son espace.
+                </span>
+              ) : null}
             </label>
             <AdminButton
               type="button"
