@@ -9,7 +9,8 @@ import { INSTAGRAM } from "./instagram";
 import { LINKEDIN } from "./linkedin";
 import { TIKTOK } from "./tiktok";
 import { descriptifDe } from "./textes/descriptif";
-import { parcoursPour } from "./textes/commun";
+import { parcoursPour, sansMaPage } from "./textes/commun";
+import { visuelExigeVraiePhoto } from "../kit-reseaux-photo";
 import {
   CLES_RESEAUX,
   type CleReseau,
@@ -33,6 +34,11 @@ export function reseauDe(cle: string): ReseauKit | null {
   return (CLES_RESEAUX as readonly string[]).includes(cle) ? REGISTRE[cle as CleReseau] : null;
 }
 
+/** Kit « sans page » : retire les visuels dont la photo réelle est tout le visuel (Google Business). */
+function sansVraiePhoto(r: ReseauKit): ReseauKit {
+  return { ...r, visuels: r.visuels.filter((v) => !visuelExigeVraiePhoto(v.gabarit)) };
+}
+
 /**
  * Le catalogue (pur), adapté à la personne : descriptif commun et parcours aux liens de SA page. La carte Google
  * (fiche d'Axion-IA.com) est MASQUÉE sauf si l'appelant passe `google` (résultat de `googleFiche()` : interrupteur
@@ -44,17 +50,21 @@ export function kitDe(p: PersonneKit, google: GoogleFiche | null = null): KitPer
   return {
     personne: p,
     descriptif,
-    reseaux: RESEAUX.filter((r) => r.cle !== "google-business" || montrerGoogle).map((r) => {
-      const etapes = parcoursPour(r, p);
-      return {
-        ...r,
-        etapesAdaptees:
-          r.cle === "google-business" && google?.avis === ""
-            ? etapes.filter(
-                (e) => !(e.action?.type === "copier" && e.action.longueur === "lien-avis-google"),
-              )
-            : etapes,
-      };
-    }),
+    reseaux: RESEAUX.filter((r) => r.cle !== "google-business" || montrerGoogle)
+      .map((r) => (p.sansPage ? sansVraiePhoto(r) : r))
+      .filter((r) => !p.sansPage || r.visuels.length > 0)
+      .map((r) => {
+        const etapes = parcoursPour(r, p);
+        return {
+          ...r,
+          pourquoi: sansMaPage(r.pourquoi, p),
+          etapesAdaptees:
+            r.cle === "google-business" && google?.avis === ""
+              ? etapes.filter(
+                  (e) => !(e.action?.type === "copier" && e.action.longueur === "lien-avis-google"),
+                )
+              : etapes,
+        };
+      }),
   };
 }
