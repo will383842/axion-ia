@@ -2,6 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ chemin: "/fr/secret/annonces/liens" as string | null }));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: "ADMIN" } }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => h.chemin }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers(h.chemin === null ? {} : { "x-pathname": h.chemin }),
 }));
