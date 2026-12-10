@@ -80,6 +80,12 @@ export interface ExportReseauApporteur {
       readonly issue: string;
       readonly creeLe: Date;
     }>;
+    /** Cases de « Bien démarrer » cochées par lui (étape, case, date). */
+    readonly demarrage?: ReadonlyArray<{
+      readonly etape: string;
+      readonly etat: string;
+      readonly majLe: Date;
+    }>;
     /** Messages reçus de lui (e-mails, demandes d'aide) : objet, date, extrait déchiffré. */
     readonly messagesRecus?: ReadonlyArray<{
       readonly recuLe: Date;
@@ -329,6 +335,19 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Cases de « Bien démarrer » (DS-16) : table pas encore migrée (fenêtre app/worker) : liste vide.
+  const casesDemarrage = a
+    ? await Promise.resolve(
+        prisma.apporteurDemarrageEtape.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { majLe: "asc" },
+          select: { etape: true, etat: true, majLe: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
   return {
     pageBrouillon: brouillon
       ? {
@@ -342,6 +361,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
     apporteur: a
       ? {
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
+          demarrage: casesDemarrage.map((x) => ({ etape: x.etape, etat: x.etat, majLe: x.majLe })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,
             atteintLe: p.atteintLe,
