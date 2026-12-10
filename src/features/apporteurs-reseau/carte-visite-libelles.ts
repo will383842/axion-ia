@@ -13,11 +13,11 @@ export const LIBELLES_CARTE = {
 
 /**
  * Pastille sous le QR. Le QR mène à la page de la personne OU à l'accueil : le libellé dit la même chose.
- * Décision de Will (08/12/2026) : « Ma page » si la fiche est publiée au moment de la génération,
+ * Décision de Will (08/12/2026) : « Ma page web » si la fiche est publiée au moment de la génération,
  * sinon « Axion-IA.com ».
  */
 export const LIBELLE_QR = {
-  enLigne: "Ma page",
+  enLigne: "Ma page web",
   horsLigne: "Axion-IA.com",
 } as const;
 

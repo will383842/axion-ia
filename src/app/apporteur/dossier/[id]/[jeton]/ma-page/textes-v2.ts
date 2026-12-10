@@ -27,7 +27,7 @@ export const TEXTES_MA_PAGE_V2 = {
   },
   intro:
     "Axion-IA.com peut vous présenter sur son site, dans la rubrique « Collaborateurs » : une page à votre prénom, avec votre photo et vos réponses. Vous pouvez vous arrêter et reprendre quand vous voulez.",
-  introPictos: ["Gratuit", "Facultatif", "Vous validez avant publication"],
+  introPictos: ["Gratuit", "Facultatif", "Vérifiée avant publication"],
   pourquoiPage: "Pourquoi une page ?",
   reprise: (date: Date) =>
     `Vous aviez commencé le ${JOUR_PARIS.format(date)} : vos réponses sont gardées.`,

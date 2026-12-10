@@ -55,7 +55,7 @@ describe("LinkedIn · fiche", () => {
       const li = k.reseaux.find((r) => r.cle === "linkedin")!;
       expect(li.etapesAdaptees.some((e) => e.texte.includes(p.url))).toBe(true);
       expect(k.descriptif.titre.length).toBeLessThanOrEqual(220);
-      expect(k.descriptif.long.endsWith(`Ma page : ${p.url}`)).toBe(true);
+      expect(k.descriptif.long.endsWith(`Ma page web : ${p.url}`)).toBe(true);
     }
   });
 });

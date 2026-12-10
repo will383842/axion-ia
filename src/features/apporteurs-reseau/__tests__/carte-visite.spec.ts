@@ -87,7 +87,7 @@ describe("textes", () => {
   });
   it("pastille du QR : « Ma page » si la page est en ligne, sinon « Axion-IA.com »", () => {
     expect(modeleCarte(identiteCarteDe(dossier()), { ...ctx, pageEnLigne: true }).libelleQr).toBe(
-      "Ma page",
+      "Ma page web",
     );
     expect(m.libelleQr).toBe("Axion-IA.com");
   });
