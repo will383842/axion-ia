@@ -68,31 +68,50 @@ describe("Étape « Poids du bundle » — elle doit pouvoir rougir", () => {
 });
 
 describe("Position des étapes de poids — échec rapide, juste après « Build »", () => {
+  // 2026-12-10 (audit débit C1) : le build et le poids ont quitté les tranches de Gate B pour le
+  // job « Gate B · build » (un seul build). Les étapes de poids y restent juste après « Build »,
+  // avant l'archivage : un cliquet dépassé rougit AVANT que les tranches ne démarrent.
   const nomsEtapes = [...CI.matchAll(/^ {6}- name: (.+)$/gm)].map((m) => ({
     nom: m[1] as string,
     pos: m.index as number,
   }));
-  const posGateB = CI.indexOf("  gate-b:\n");
-  const finGateB = CI.indexOf("\n  gate-b-verdict:");
-  const etapesGateB = nomsEtapes.filter((e) => e.pos > posGateB && e.pos < finGateB);
-  const rang = (prefixe: string) => etapesGateB.findIndex((e) => e.nom.startsWith(prefixe));
+  const posBuild = CI.indexOf("  gate-b-build:\n");
+  const posTranches = CI.indexOf("\n  gate-b:\n");
+  const finTranches = CI.indexOf("\n  gate-b-verdict:");
+  const etapesBuild = nomsEtapes.filter((e) => e.pos > posBuild && e.pos < posTranches);
+  const etapesTranches = nomsEtapes.filter((e) => e.pos > posTranches && e.pos < finTranches);
+  const rang = (liste: typeof nomsEtapes, prefixe: string) =>
+    liste.findIndex((e) => e.nom.startsWith(prefixe));
 
-  it("les deux étapes de poids suivent « Build » et précèdent le build-survécu et Playwright", () => {
-    const build = rang("Build");
-    const bundle = rang("Poids du bundle");
-    const apporteur = rang("Poids par page de l'espace apporteur");
-    const survecu = rang("Prouver que le build de production a survécu");
-    const playwright = rang("Playwright suite");
-    for (const [nom, r] of Object.entries({ build, bundle, apporteur, survecu, playwright })) {
-      expect(r, `étape « ${nom} » introuvable dans gate-b`).toBeGreaterThan(-1);
+  it("les deux étapes de poids suivent « Build » et précèdent le build-survécu et l'archivage, dans « Gate B · build »", () => {
+    const build = rang(etapesBuild, "Build");
+    const bundle = rang(etapesBuild, "Poids du bundle");
+    const apporteur = rang(etapesBuild, "Poids par page de l'espace apporteur");
+    const survecu = rang(etapesBuild, "Prouver que le build de production a survécu");
+    const archive = rang(etapesBuild, "Archiver .next");
+    for (const [nom, r] of Object.entries({ build, bundle, apporteur, survecu, archive })) {
+      expect(r, `étape « ${nom} » introuvable dans gate-b-build`).toBeGreaterThan(-1);
     }
     expect(bundle, "« Poids du bundle » doit suivre « Build »").toBeGreaterThan(build);
     expect(apporteur, "le poids apporteur doit suivre le poids du bundle").toBeGreaterThan(bundle);
     expect(
       apporteur,
-      "les étapes de poids doivent précéder Playwright : sinon un dépassement de " +
-        "cliquet coûte ~20 min d'E2E avant de rougir.",
+      "les étapes de poids doivent précéder l'archivage et les tranches : sinon un " +
+        "dépassement de cliquet coûte ~20 min d'E2E avant de rougir.",
     ).toBeLessThan(survecu);
+    expect(survecu).toBeLessThan(archive);
+  });
+
+  it("les tranches ne refont NI le build NI la mesure : elles restaurent `.next`, puis prouvent BUILD_ID avant Playwright", () => {
+    expect(rang(etapesTranches, "Build"), "une tranche refait le build").toBe(-1);
+    expect(rang(etapesTranches, "Poids du bundle"), "une tranche refait la mesure").toBe(-1);
+    const restaure = rang(etapesTranches, "Restaurer .next");
+    const survecu = rang(etapesTranches, "Prouver que le build de production a survécu");
+    const playwright = rang(etapesTranches, "Playwright suite");
+    for (const [nom, r] of Object.entries({ restaure, survecu, playwright })) {
+      expect(r, `étape « ${nom} » introuvable dans gate-b`).toBeGreaterThan(-1);
+    }
+    expect(restaure).toBeLessThan(survecu);
     expect(survecu).toBeLessThan(playwright);
   });
 

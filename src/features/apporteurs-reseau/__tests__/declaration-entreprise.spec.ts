@@ -67,7 +67,12 @@ const MAINTENANT = new Date("2026-10-05T10:00:00Z");
 const BONNE = {
   siret: "73282932000074",
   denomination: "Boulangerie Martin",
-  personneNom: "Claire Durand",
+  adresseRue: "12 rue des Fleurs",
+  adresseCodePostal: "69006",
+  adresseVille: "Lyon",
+  adresseOrigine: "modifiee",
+  personnePrenom: "Claire",
+  personneNomFamille: "Durand",
   personneFonction: "Gérante",
   personneEmail: "claire@exemple.fr",
   personneTelephone: "06 12 34 56 78",
@@ -96,6 +101,15 @@ describe("declarerEntreprise", () => {
       personneFonction: "Gérante",
       dateEchange: "2026-10-01",
       recueAt: MAINTENANT,
+      // L'ancien champ garde « Prénom Nom » ; le détail va dans la table des coordonnées.
+      personneNom: "Claire Durand",
+      personneTelephone: "+33612345678",
+      coordonnees: {
+        prenom: "Claire",
+        nomFamille: "Durand",
+        adresse: "12 rue des Fleurs, 69006 Lyon",
+        origine: "modifiee",
+      },
     });
     // Un seul e-mail, INTERNE, sans donnée sur la personne rencontrée.
     expect(enqueueEmail).toHaveBeenCalledTimes(1);
@@ -115,6 +129,21 @@ describe("declarerEntreprise", () => {
       nom: "y",
       lienConsole: expect.stringContaining("/apporteurs/entreprises?onglet=a-traiter"),
     });
+  });
+
+  it("un champ obligatoire manquant (adresse, prénom, nom, poste) : rien n'est créé", async () => {
+    for (const cle of ["adresseRue", "personnePrenom", "personneNomFamille", "personneFonction"]) {
+      const r = await declarerEntreprise(ID, { ...BONNE, [cle]: "" }, MAINTENANT);
+      expect(r.ok).toBe(false);
+    }
+    expect(creerPresentation).not.toHaveBeenCalled();
+  });
+
+  it("l'ancien formulaire (personneNom seul) : « rechargez la page », rien n'est créé", async () => {
+    const { personnePrenom: _p, personneNomFamille: _n, ...ancien } = BONNE;
+    const r = await declarerEntreprise(ID, { ...ancien, personneNom: "Claire Durand" }, MAINTENANT);
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining("rechargez la page") });
+    expect(creerPresentation).not.toHaveBeenCalled();
   });
 
   it("T2 : Telegram reçoit la ville lue au registre", async () => {

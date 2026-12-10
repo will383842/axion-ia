@@ -60,7 +60,7 @@ export function ChampPhoto({
           className="border-border mb-4 h-40 w-40 rounded-2xl border object-cover"
         />
       ) : null}
-      <label className="border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-within:outline-terracotta inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center rounded-xl border-2 border-dashed px-4 text-[17px] font-bold focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-solid">
+      <label className="border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-within:outline-terracotta inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center rounded-xl border-2 border-dashed px-4 text-[18px] font-bold focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-solid">
         <input
           type="file"
           name="photo"
@@ -72,7 +72,7 @@ export function ChampPhoto({
         {prepare ? preparation : apercu ? changer : choisir}
       </label>
       {erreur ? (
-        <p role="alert" className="text-error mt-2 text-[16px] font-semibold">
+        <p role="alert" className="text-error mt-2 text-[18px] font-semibold">
           {erreur}
         </p>
       ) : null}

@@ -326,6 +326,9 @@ describe("libellés pour Will (src/server/equipe/examen/libelles.ts)", () => {
     expect(phraseDeRaison("consentement_image")).toBe(
       "Le consentement à l'image n'est pas enregistré.",
     );
+    expect(phraseDeRaison("photo_a_valider")).toBe(
+      "La photo n'est pas encore validée : validez-la (bouton « Photo validée ») avant la mise en ligne.",
+    );
     expect(phraseDeRaison("refus_page")).toBe("La personne a dit ne pas souhaiter de page.");
     expect(phraseDeRaison("retrait_effacement")).toBe("Un retrait ou un effacement est demandé.");
     expect(phraseDeRaison("siren")).toBe("Un numéro SIREN ou SIRET apparaît dans la page.");
@@ -339,7 +342,7 @@ describe("libellés pour Will (src/server/equipe/examen/libelles.ts)", () => {
       "L'accord de publication v2 n'est pas enregistré.",
     );
     expect(phraseDeRaison("seo_paragraphe_long")).toBe(
-      "Cette section : un paragraphe dépasse 40 mots (charte).",
+      "Une section : un paragraphe dépasse 40 mots (charte).",
     );
     expect(phraseDeRaison("code_inconnu")).toBeNull();
     expect(estCodeRaison("siren")).toBe(true);

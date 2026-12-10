@@ -1,7 +1,7 @@
 // Nodemailer wrapper (Sprint 15 / M8).
 //
 // Architecture transport — état relevé DANS Coolify le 2026-08-16 :
-//   dev   : Nodemailer → SMTP localhost:2525 → Mailhog UI 8025
+//   dev   : Nodemailer → SMTP localhost:2525 → Mailpit UI 8025
 //   prod  : Nodemailer → SMTP **ZeptoMail** (`smtp.zeptomail.eu:587`, STARTTLS,
 //           utilisateur littéral `emailapikey` + jeton « Send Mail »), via
 //           `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS`.
@@ -130,7 +130,7 @@ function getTransport(): Transporter {
     //  - SMTP authentifié (Zoho, SES, Brevo…) : TLS + auth. Port 465 = SMTPS
     //    implicite ; 587/25 = STARTTLS (requireTLS). NÉCESSAIRE pour un relais
     //    externe (sinon connexion rejetée / non chiffrée).
-    //  - Relais local sans auth (Mailhog sur localhost) : ni TLS ni auth —
+    //  - Relais local sans auth (Mailpit sur localhost) : ni TLS ni auth —
     //    comportement legacy conservé quand SMTP_USER/PASS absents.
     secure: port === 465,
     ...(hasAuth

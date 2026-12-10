@@ -234,6 +234,7 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-page-invitation": "Apporteur : invitation à créer sa page sur le site (et rappels)",
   "apporteur-photo-a-refaire": "Apporteur : photo de la page Équipe à refaire",
   "apporteur-page-precisions": "Apporteur : précisions possibles sur sa page",
+  "apporteur-page-refusee": "Apporteur : sa page n'a pas été retenue en l'état",
   "apporteur-page-en-ligne": "Apporteur : sa page est en ligne",
   "apporteur-demande-via-page": "Apporteur : une entreprise a écrit depuis sa page",
   "entreprise-demande-page-relance": "Entreprise : relance après une demande faite depuis une page",

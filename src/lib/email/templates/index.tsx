@@ -269,6 +269,7 @@ import {
   apporteurPageInvitationSubject,
 } from "./apporteur-page-invitation";
 import { ApporteurPhotoARefaireEmail, apporteurPhotoARefaireSubject } from "./apporteur-photo";
+import { ApporteurPageRefuseeEmail, apporteurPageRefuseeSubject } from "./apporteur-page-refusee";
 import {
   ApporteurPagePrecisionsEmail,
   apporteurPagePrecisionsSubject,
@@ -799,6 +800,10 @@ const TEMPLATES: TemplateMap = {
   "apporteur-page-precisions": {
     subject: apporteurPagePrecisionsSubject,
     component: ApporteurPagePrecisionsEmail,
+  },
+  "apporteur-page-refusee": {
+    subject: apporteurPageRefuseeSubject,
+    component: ApporteurPageRefuseeEmail,
   },
   // Pages des collaborateurs, F1a : livré au worker AVANT son émetteur (PUB-1b).
   "apporteur-page-en-ligne": {

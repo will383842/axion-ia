@@ -64,6 +64,7 @@ vi.mock("@/lib/prisma", () => {
 });
 vi.mock("@/server/equipe/textes/ecrire", () => ({ ecrireTexte: m.ecrire }));
 
+import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 } from "./textes-v2";
 import { enregistrerBrouillonAction, preparerMaPageAction } from "./actions-v2";
 
 const longue = (n: number) => "a".repeat(n);
@@ -215,6 +216,16 @@ describe("preparerMaPageAction", () => {
       ]),
     );
     expect(m.demander).not.toHaveBeenCalled();
+  });
+  it("un seul secteur coché : code secteurs_nombre, message « Cochez de 2 à 5 secteurs. »", async () => {
+    const f = fd();
+    f.append("q_secteurs_choix", "Agroalimentaire");
+    const d = await destination(preparerMaPageAction(f));
+    const codes = d.split("?e=")[1]!.split(",");
+    expect(codes).toContain("secteurs_nombre");
+    expect(codes).not.toContain("secteur_autre");
+    expect(TEXTES_MA_PAGE_V2.erreurs["secteurs_nombre"]).toBe("Cochez de 2 à 5 secteurs.");
+    expect(ANCRE_ERREUR_V2["secteurs_nombre"]).toBe("#q-secteurs_choix");
   });
   it("sans accord ni photo : accord et photo_manque", async () => {
     m.lirePhoto.mockResolvedValue(null);

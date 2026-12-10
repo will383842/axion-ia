@@ -119,6 +119,10 @@ export interface ExportReseauApporteur {
   readonly presenteePar: ReadonlyArray<{
     readonly entreprise: string;
     readonly nom: string;
+    /** Prénom, nom de famille et adresse séparés (déclarations d'après le 2026-12-10), sinon `null`. */
+    readonly prenom: string | null;
+    readonly nomFamille: string | null;
+    readonly adresse: string | null;
     readonly fonction: string | null;
     readonly telephone: string | null;
     readonly presenteeLe: Date;
@@ -172,6 +176,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
     prisma.presentationEntreprise.findMany({
       where: { personneEmailHash: empreinte },
       select: {
+        id: true,
         denomination: true,
         personneNom: true,
         personneFonction: true,
@@ -181,6 +186,30 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       },
     }),
   ]);
+  // Prénom, nom de famille et adresse des déclarations d'après le 2026-12-10 (table absente : rien).
+  const coordonnees = new Map<
+    string,
+    { prenom: string | null; nomFamille: string | null; adresse: string | null }
+  >();
+  try {
+    const lignes = await prisma.presentationCoordonnees.findMany({
+      where: { presentationId: { in: presentee.map((p) => p.id) } },
+      select: {
+        presentationId: true,
+        personnePrenom: true,
+        personneNomFamille: true,
+        adresse: true,
+      },
+    });
+    for (const l of lignes)
+      coordonnees.set(l.presentationId, {
+        prenom: decryptPii(l.personnePrenom),
+        nomFamille: decryptPii(l.personneNomFamille),
+        adresse: decryptPii(l.adresse),
+      });
+  } catch (err) {
+    if (!estTableAbsente(err)) throw err;
+  }
   const pieces = a
     ? await prisma.pieceApporteur.findMany({
         where: { apporteurId: a.id },
@@ -387,6 +416,9 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
     presenteePar: presentee.map((p) => ({
       entreprise: p.denomination,
       nom: decryptPii(p.personneNom) ?? "",
+      prenom: coordonnees.get(p.id)?.prenom ?? null,
+      nomFamille: coordonnees.get(p.id)?.nomFamille ?? null,
+      adresse: coordonnees.get(p.id)?.adresse ?? null,
       fonction: p.personneFonction,
       telephone: decryptPii(p.personneTelephone),
       presenteeLe: p.recueAt,

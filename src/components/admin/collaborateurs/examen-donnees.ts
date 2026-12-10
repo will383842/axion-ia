@@ -83,7 +83,10 @@ export interface RaisonAffichee {
 /** Nom lisible d'une section (titre de `SECTIONS_PAGE`, sans les emplacements à remplir). */
 export function nomSection(id: string | null | undefined, prenom: string): string | undefined {
   if (!id) return undefined;
-  const def = SECTIONS_PAGE.find((s) => s.id === id);
+  // L'examen nomme une section soit par son identifiant (`parcours`), soit par la clé d'une de ses questions
+  // (`etape_2_texte`, `secteur_1_phrase`…) : on résout les deux.
+  const def =
+    SECTIONS_PAGE.find((s) => s.id === id) ?? SECTIONS_PAGE.find((s) => s.questions.includes(id));
   if (!def) return undefined;
   return def.titre
     .replace(/\{Prénom\}/g, prenom)

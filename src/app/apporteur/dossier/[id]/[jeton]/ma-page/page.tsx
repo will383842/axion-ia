@@ -145,6 +145,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
       vueV2.etat === "aucune" ||
       vueV2.etat === "brouillon" ||
       vueV2.etat === "refusee" ||
+      vueV2.etat === "non_retenue" ||
       vueV2.etat === "accord_a_renouveler" ||
       vueV2.etat === "retiree" ||
       vueV2.etat === "photo_a_refaire" ||

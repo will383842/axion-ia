@@ -9,6 +9,7 @@ export const CODES_GARDE = [
   "accord_publication",
   "apercu_en_cours",
   "consentement_image",
+  "photo_a_valider",
   "refus_page",
   "retrait_effacement",
   "siren",
@@ -26,6 +27,8 @@ export const PHRASES_RAISONS = {
   accord_publication: "L'accord de publication v2 n'est pas enregistré.",
   apercu_en_cours: "La personne n'a pas encore validé son aperçu.",
   consentement_image: "Le consentement à l'image n'est pas enregistré.",
+  photo_a_valider:
+    "La photo n'est pas encore validée : validez-la (bouton « Photo validée ») avant la mise en ligne.",
   refus_page: "La personne a dit ne pas souhaiter de page.",
   retrait_effacement: "Un retrait ou un effacement est demandé.",
   siren: "Un numéro SIREN ou SIRET apparaît dans la page.",
@@ -100,10 +103,10 @@ export function estCodeRaison(code: string): code is CodeRaison {
 
 /**
  * La phrase d'un code. `section` : nom lisible de la section (« Présentation »…), requis par les phrases qui
- * commencent par « {Section} » ; absent, on écrit « Cette section ». Un code inconnu rend `null`.
+ * commencent par « {Section} » ; absent ou inconnu, on écrit « Une section ». Un code inconnu rend `null`.
  */
 export function phraseDeRaison(code: string, section?: string): string | null {
   if (!estCodeRaison(code)) return null;
-  const nom = section !== undefined && section.trim() !== "" ? section.trim() : "Cette section";
+  const nom = section !== undefined && section.trim() !== "" ? section.trim() : "Une section";
   return PHRASES_RAISONS[code].replaceAll("{Section}", nom);
 }

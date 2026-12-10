@@ -865,7 +865,7 @@ export function controlerGroupesV2(categorie: Record<string, string | undefined>
       codes.push("secteur_autre");
     }
     if (!ancien && (coches.length < SECTEURS_MIN_V2 || coches.length > SECTEURS_MAX_V2)) {
-      codes.push("secteur");
+      codes.push("secteurs_nombre");
     }
   }
   return codes;

@@ -120,14 +120,14 @@ export async function Header() {
           plus `xl:px-16` — la place utile à 1280 px passe ainsi de 1152 à 1200 px.
           Budget d'espace mesuré : voir `globals.css` (`--breakpoint-nav`) et
           `tests/e2e/qualiopi/header-tient-dans-sa-boite.spec.ts`. */}
-      <div className="nav:gap-6 navair:gap-8 relative mx-auto flex h-[var(--header-h)] w-full max-w-[1920px] items-center gap-3 px-4 sm:px-6 lg:px-10">
+      <div className="nav:gap-6 navair:gap-8 relative mx-auto flex h-[var(--header-h)] w-full max-w-[1920px] items-center gap-3 px-4 max-[379px]:gap-2 max-[379px]:px-3 sm:px-6 lg:px-10">
         <Link
           href={ROUTES.home}
-          aria-label={isFr ? `${BRAND.name}, accueil` : `${BRAND.name}, home`}
-          className={`bg-paper text-fg shadow-subtle hover:shadow-card ${focusBarre} inline-flex min-h-11 shrink-0 flex-col justify-center rounded-xl px-3 py-1.5 transition-shadow`}
+          aria-label={isFr ? `${BRAND.name}.com, accueil` : `${BRAND.name}.com, home`}
+          className={`bg-paper text-fg shadow-subtle hover:shadow-card ${focusBarre} inline-flex min-h-11 shrink-0 flex-col justify-center rounded-xl px-3 py-1.5 transition-shadow max-[379px]:px-2`}
         >
           <span
-            className="text-2xl leading-none font-medium tracking-tight"
+            className="text-2xl leading-none font-medium tracking-tight max-[379px]:text-xl"
             style={{ fontFamily: "var(--font-serif)" }}
           >
             Axion
@@ -136,6 +136,12 @@ export async function Header() {
             </span>
             <span className="text-terracotta italic" style={{ fontFamily: "var(--font-serif)" }}>
               IA
+            </span>
+            <span
+              className="text-fg-soft text-[0.55em] font-semibold tracking-normal"
+              style={{ fontFamily: "var(--font-sans)" }}
+            >
+              .com
             </span>
           </span>
           {/* Dans le badge ivoire du logo (`fg-muted` sur `paper` : 7,96:1). Masquée
@@ -265,7 +271,7 @@ export async function Header() {
             aria-label={t("cta.bookCallAria")}
             data-cta="header-primary-compact"
             data-cta-tracking="cta_header_book_call_click"
-            className={`plausible-event-name=Appel+clic plausible-event-depuis=entete-mobile ${btnBarrePrimaire} h-11 px-4 text-[15px]`}
+            className={`plausible-event-name=Appel+clic plausible-event-depuis=entete-mobile ${btnBarrePrimaire} h-11 px-4 text-[15px] max-[379px]:px-3`}
           >
             <CalendarDays className="h-4 w-4 max-[379px]:hidden" aria-hidden="true" />
             <span className="lg:hidden">{isFr ? "Réserver" : "Book"}</span>

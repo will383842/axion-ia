@@ -66,7 +66,8 @@ const propre: EtatGardes = {
 const PORTEURS: Record<CodeGarde, Partial<EtatGardes>> = {
   accord_publication: { publicationConsentVersion: "team-publication-apporteur-v1" },
   apercu_en_cours: { status: "en_apercu" },
-  consentement_image: { photoValideeAt: null },
+  consentement_image: { photoConsentAt: null },
+  photo_a_valider: { photoValideeAt: null },
   refus_page: { refusActif: true },
   retrait_effacement: { erasureRequestedAt: D },
   siren: { textesPersonne: ["Mon entreprise : SIRET 123 456 789 00012."] },

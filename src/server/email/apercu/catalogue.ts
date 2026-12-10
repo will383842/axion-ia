@@ -636,6 +636,12 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur dont la page est relue",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-page-refusee": {
+    categorie: "recrutement",
+    quand: "Console, « À valider » : « Refuser cette fiche » sur une page d'apporteur",
+    destinataire: "l'apporteur dont la page n'est pas retenue",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-page-en-ligne": {
     categorie: "recrutement",
     quand: "Mise en ligne d'une page d'apporteur par la console",
