@@ -93,7 +93,9 @@ describe("reprise d'une tâche chef perdue (lot 6)", () => {
     expect(db.teamMember.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({ data: { status: "a_valider" } }),
     );
-    expect(db.teamPageAmelioration.create.mock.calls[0]![0].data.motif).toBe(motifBlocage("cycles"));
+    expect(db.teamPageAmelioration.create.mock.calls[0]![0].data.motif).toBe(
+      motifBlocage("cycles"),
+    );
     expect(alerter).toHaveBeenCalledWith("m1", "cycles");
   });
 });

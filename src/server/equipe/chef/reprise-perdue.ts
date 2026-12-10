@@ -97,7 +97,8 @@ export async function reprendreChefsPerimes(deps: DepsReprise = {}): Promise<num
       CYCLES_CHEF_MAX,
       Math.floor(num(c["cyclesDejaFaits"])) + Math.max(evenements - 1, 0),
     );
-    const coutDejaUsd = num(c["coutDejaUsd"]) +
+    const coutDejaUsd =
+      num(c["coutDejaUsd"]) +
       Number(cout._sum.coutUsd ?? 0) +
       Number(coutExamens._sum.coutUsd ?? 0);
     const nouvelle = await db.teamPageAmelioration.create({
