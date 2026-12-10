@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { QUESTIONS_APPORTEUR_V2, QUESTIONS_COMMUNES_APPORTEUR_V2 } from "../donnees/questionnaires";
+import {
+  CHOIX_FERMES_V2,
+  QUESTIONS_APPORTEUR_V2,
+  QUESTIONS_COMMUNES_APPORTEUR_V2,
+} from "../donnees/questionnaires";
 import { questionsAmeliorables, SECTIONS_PAGE } from "../sections-page";
 
 describe("SECTIONS_PAGE", () => {
@@ -20,12 +24,25 @@ describe("SECTIONS_PAGE", () => {
   });
 
   it("(j) chaque question v2 appartient à exactement une section", () => {
-    const hors = ["prenom", "presenteeComme", "lieu", "afficherVille"];
+    // Les réponses à cliquer (lot 2a) ne nourrissent aucune section : le rédacteur ne les reçoit pas encore (lot 2b).
+    const hors = [
+      "prenom",
+      "presenteeComme",
+      "lieu",
+      "afficherVille",
+      ...Object.keys(CHOIX_FERMES_V2),
+    ];
     const toutes = [...QUESTIONS_COMMUNES_APPORTEUR_V2, ...QUESTIONS_APPORTEUR_V2]
       .map((x) => x.id)
       .filter((id) => !hors.includes(id));
     for (const id of toutes) {
       expect(SECTIONS_PAGE.filter((s) => s.questions.includes(id)).length, id).toBe(1);
+    }
+    for (const id of Object.keys(CHOIX_FERMES_V2)) {
+      expect(
+        SECTIONS_PAGE.some((s) => s.questions.includes(id)),
+        id,
+      ).toBe(false);
     }
     for (const q of [...QUESTIONS_COMMUNES_APPORTEUR_V2, ...QUESTIONS_APPORTEUR_V2]) {
       const s = SECTIONS_PAGE.find((x) => x.questions.includes(q.id));

@@ -39,6 +39,7 @@ vi.mock("./actions-v2", () => ({
 import MaPageApporteur from "./page";
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
 import {
+  CHOIX_FERMES_V2,
   ORDRE_AFFICHAGE_MA_PAGE_V2,
   QUESTIONS_APPORTEUR_V2,
   QUESTIONS_COMMUNES_APPORTEUR_V2,
@@ -207,6 +208,26 @@ describe("Ma page v2", () => {
     const html = await rendre();
     expect(html).toMatch(/<form[^>]*noValidate=""/);
     expect(html).not.toMatch(/minLength|minlength|required/);
+  });
+
+  it("(e4) l'aide au micro suit chaque grand champ, petit écran seulement (CSS)", async () => {
+    const html = await rendre();
+    const grands = html.match(/<textarea/g)?.length ?? 0;
+    const aides = html.match(/data-aide-micro=""/g)?.length ?? 0;
+    expect(grands).toBeGreaterThan(0);
+    expect(aides).toBe(grands);
+    expect(html).toContain(TEXTES_MA_PAGE_V2.dicter);
+    expect(html).toMatch(/<p[^>]*class="[^"]*sm:hidden[^"]*"[^>]*data-aide-micro/);
+  });
+
+  it("(e5) les trois listes à cliquer sont des puces facultatives (8 choix au plus)", async () => {
+    const html = await rendre();
+    for (const [id, liste] of Object.entries(CHOIX_FERMES_V2)) {
+      expect(liste.length).toBeLessThanOrEqual(8);
+      expect(html).toContain(`id="q-${id}"`);
+      for (const c of liste)
+        expect(html).toContain(`name="q_${id}" value="${c.replace(/'/g, "&#x27;")}"`);
+    }
   });
 
   it("(f) le bouton brouillon porte formNoValidate ; un seul formulaire natif", async () => {
