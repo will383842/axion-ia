@@ -1,0 +1,176 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  redisSet: vi.fn(),
+  adminUser: vi.fn(),
+  traiterClic: vi.fn(),
+  traiterReponse: vi.fn(),
+  sentry: vi.fn(),
+}));
+
+vi.mock("@/lib/redis", () => ({ redis: { set: h.redisSet } }));
+vi.mock("@/lib/prisma", () => ({ prisma: { adminUser: { findUnique: h.adminUser } } }));
+vi.mock("@sentry/nextjs", () => ({ captureException: h.sentry }));
+vi.mock("@/features/apporteurs-reseau/paiement-telegram/payer", () => ({
+  traiterClic: h.traiterClic,
+  traiterReponse: h.traiterReponse,
+}));
+
+import { POST } from "../route";
+
+const SECRET = "secret-de-test";
+const SALON = "-5279716584";
+const ADMIN_UUID = "123e4567-e89b-42d3-a456-426614174000";
+
+function requete(corps: unknown, secret: string | null = SECRET): Request {
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (secret !== null) headers["x-telegram-bot-api-secret-token"] = secret;
+  return new Request("http://localhost/api/telegram/paiements", {
+    method: "POST",
+    headers,
+    body: JSON.stringify(corps),
+  });
+}
+
+const clic = (over: { from?: number; chat?: number; update?: number; data?: string } = {}) => ({
+  update_id: over.update ?? 1,
+  callback_query: {
+    id: "cq1",
+    from: { id: over.from ?? 111 },
+    data: over.data ?? "p:AAAAAAAAAAAAAAAAAAAAAA",
+    message: { message_id: 10, chat: { id: over.chat ?? Number(SALON) } },
+  },
+});
+
+const appeler = (r: Request) => POST(r as never);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubEnv("TELEGRAM_PAIEMENTS_WEBHOOK_SECRET", SECRET);
+  vi.stubEnv("APPORTEUR_PAIEMENT_TELEGRAM_BOUTON_ENABLED", "true");
+  vi.stubEnv("TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS", SALON);
+  vi.stubEnv("APPORTEUR_PAIEMENT_TELEGRAM_ADMINS", `111:${ADMIN_UUID}`);
+  h.redisSet.mockResolvedValue("OK");
+  h.adminUser.mockResolvedValue({ status: "active", role: "admin", name: "Will Jullin" });
+});
+
+describe("webhook Telegram des paiements", () => {
+  it("secret faux → 401, secret absent → 401, rien n'est lu", async () => {
+    expect((await appeler(requete(clic(), "faux"))).status).toBe(401);
+    expect((await appeler(requete(clic(), null))).status).toBe(401);
+    expect(h.redisSet).not.toHaveBeenCalled();
+    expect(h.traiterClic).not.toHaveBeenCalled();
+  });
+
+  it("secret non configuré côté serveur → 401", async () => {
+    vi.stubEnv("TELEGRAM_PAIEMENTS_WEBHOOK_SECRET", "");
+    expect((await appeler(requete(clic(), ""))).status).toBe(401);
+  });
+
+  it("interrupteur éteint → 200 sans rien", async () => {
+    vi.stubEnv("APPORTEUR_PAIEMENT_TELEGRAM_BOUTON_ENABLED", "false");
+    expect((await appeler(requete(clic()))).status).toBe(200);
+    expect(h.redisSet).not.toHaveBeenCalled();
+    expect(h.traiterClic).not.toHaveBeenCalled();
+  });
+
+  it("chemin nominal : le clic arrive à traiterClic avec l'administrateur", async () => {
+    const r = await appeler(requete(clic()));
+    expect(r.status).toBe(200);
+    expect(h.redisSet).toHaveBeenCalledWith("telegram-paiements:update:1", "1", "EX", 86400, "NX");
+    expect(h.traiterClic).toHaveBeenCalledTimes(1);
+    expect(h.traiterClic.mock.calls[0]![1]).toMatchObject({
+      fromId: "111",
+      adminId: ADMIN_UUID,
+      prenom: "Will",
+    });
+  });
+
+  it("update_id déjà vu → rien", async () => {
+    h.redisSet.mockResolvedValue(null);
+    expect((await appeler(requete(clic()))).status).toBe(200);
+    expect(h.traiterClic).not.toHaveBeenCalled();
+  });
+
+  it("autre salon → rien", async () => {
+    await appeler(requete(clic({ chat: -999 })));
+    expect(h.traiterClic).not.toHaveBeenCalled();
+    expect(h.adminUser).not.toHaveBeenCalled();
+  });
+
+  it("from.id hors liste → rien (aucune lecture de l'administrateur)", async () => {
+    await appeler(requete(clic({ from: 222 })));
+    expect(h.traiterClic).not.toHaveBeenCalled();
+    expect(h.adminUser).not.toHaveBeenCalled();
+  });
+
+  it("administrateur inactif, introuvable ou sans droit → rien", async () => {
+    h.adminUser.mockResolvedValue({ status: "disabled", role: "admin", name: "W" });
+    await appeler(requete(clic({ update: 2 })));
+    h.adminUser.mockResolvedValue(null);
+    await appeler(requete(clic({ update: 3 })));
+    h.adminUser.mockResolvedValue({ status: "active", role: "reader", name: "W" });
+    await appeler(requete(clic({ update: 4 })));
+    expect(h.traiterClic).not.toHaveBeenCalled();
+  });
+
+  it("un message libre (sans réponse) est ignoré ; une réponse part à traiterReponse", async () => {
+    await appeler(
+      requete({
+        update_id: 5,
+        message: { message_id: 1, from: { id: 111 }, chat: { id: Number(SALON) }, text: "salut" },
+      }),
+    );
+    expect(h.traiterReponse).not.toHaveBeenCalled();
+    await appeler(
+      requete({
+        update_id: 6,
+        message: {
+          message_id: 2,
+          from: { id: 111 },
+          chat: { id: Number(SALON) },
+          text: "ab12",
+          reply_to_message: { message_id: 1, from: { id: 9, is_bot: true } },
+        },
+      }),
+    );
+    expect(h.traiterReponse).toHaveBeenCalledTimes(1);
+  });
+
+  it("erreur interne → 200 neutre + Sentry sans le texte saisi ni les données", async () => {
+    h.traiterReponse.mockRejectedValue(new Error("boum AB12 secret"));
+    const r = await appeler(
+      requete({
+        update_id: 9,
+        message: {
+          message_id: 2,
+          from: { id: 111 },
+          chat: { id: Number(SALON) },
+          text: "AB12",
+          reply_to_message: { message_id: 1, from: { id: 9, is_bot: true } },
+        },
+      }),
+    );
+    expect(r.status).toBe(200);
+    expect(await r.text()).toBe("");
+    expect(h.sentry).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(h.sentry.mock.calls)).not.toMatch(/AB12|secret|boum/);
+  });
+
+  it("corps illisible → 200", async () => {
+    const r = await appeler(
+      new Request("http://localhost/x", {
+        method: "POST",
+        headers: { "x-telegram-bot-api-secret-token": SECRET },
+        body: "pas du json",
+      }),
+    );
+    expect(r.status).toBe(200);
+  });
+
+  it("Redis en panne : on continue (l'idempotence est en base)", async () => {
+    h.redisSet.mockRejectedValue(new Error("redis down"));
+    await appeler(requete(clic()));
+    expect(h.traiterClic).toHaveBeenCalledTimes(1);
+  });
+});
