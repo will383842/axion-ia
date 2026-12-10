@@ -15,7 +15,7 @@ test.skip(process.env["E2E_KIT_RESEAUX"] !== "1", "serveur sans APPORTEUR_KIT_RE
 let ap: ApporteurMonde;
 test.beforeAll(() => {
   monde("purger-challenges");
-  ap = apporteurMonde("kit-reseaux");
+  ap = apporteurMonde("kit-reseaux", { pagePubliee: true });
 });
 
 for (const largeur of [320, 1280] as const) {
@@ -44,7 +44,7 @@ for (const largeur of [320, 1280] as const) {
       for (const n of ["Facebook", "Instagram", "LinkedIn", "TikTok"])
         await expect(page.locator(`[data-onglet]`).filter({ hasText: n }).first()).toBeVisible();
       await expect(page.locator("[data-champ]").first()).toContainText("Axion-IA.com");
-      await expect(page.locator("[data-lien-page]")).toHaveValue(/\/c\/[a-z0-9]+$/);
+      await expect(page.locator("[data-lien-page]")).toHaveValue(/\/fr\/equipe\/[a-z0-9-]+$/);
       await expect(page.locator("[data-prompt-photo]")).toContainText(
         "Ne modifie jamais mon visage",
       );
@@ -68,6 +68,7 @@ for (const largeur of [320, 1280] as const) {
       await refuserCookies(page);
       await page.goto(`${base()}/supports/kit-reseaux`, { waitUntil: "domcontentloaded" });
       const liens = await page.getByRole("link", { name: "Télécharger l'image" }).all();
+      expect(liens.length, "aucun lien « Télécharger l'image »").toBeGreaterThan(0);
       for (const lien of liens) {
         const href = (await lien.getAttribute("href")) ?? "";
         const r = await request.get(href);
