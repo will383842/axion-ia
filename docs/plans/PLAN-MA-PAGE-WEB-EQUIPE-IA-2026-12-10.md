@@ -14,24 +14,24 @@ tracé, et aucune publication si l'examen échoue (on refait, puis on alerte Wil
 
 ## 0. Ce que le code fait aujourd'hui (constats qui fixent le découpage)
 
-| Sujet | État dans `main` | Conséquence pour le plan |
-| --- | --- | --- |
-| Rédaction | `pages-collaborateurs/ameliorer.ts` : rédaction Sonnet, contrôles déterministes (`controles.ts`), contrôle de fidélité, écriture à côté de l'original (`TeamMemberTexte`). Interrupteur `equipe.redaction_auto`. | Le **rédacteur** (c) existe : on l'enrichit (nouvelle version de consigne), on ne le refait pas. |
-| Examen | `examen/examiner.ts` : étage 0 (interdits, code), dossier, avis SEO et GEO (Sonnet), photo (vision, réglage `equipe.examen_pages.vision`), 2e relecture d'écriture (Opus, consultative), règles écrites de l'arbitre, reprise bornée (`REPRISES_MAX = 2`), arbitre Opus. Verdict `prete / a_refaire / bloquee / non_rendu`. Interrupteur `equipe.examen_pages`. | Le **contrôleur SEO** (d), le **relecteur** (f) et une partie du **chef** (g) existent. On les branche sur la publication automatique et on comble les trous. |
-| Anti-doublon | `similarite.ts` : shingles + Jaccard, seuil 0,3. Au-dessus, la page passe en **noindex** (DUP-1b). **Jamais bloquant**. | Le lot 9 le rend actif : réécriture ciblée, puis blocage. |
-| Interdits | `lib/equipe/garde-independance.ts` (`VOCABULAIRE_PUBLIC_INTERDIT`) : « indépendant », « Axion-IA » sans « .com », « générée par IA », « Grenoble » hors ville propre, etc. | **Manquent** « depuis 2023 » et « Aucun gain garanti » : à ajouter (lot 10). |
-| Publication | `server/equipe/publier.ts` : `publierFicheEquipe`, **seul** endroit qui passe une fiche à `publie`. `ActeurPublication = { type: "admin" }` seulement. Le commentaire dit « pas de publication automatique ». | Il faut un acteur `systeme` (lot 5). |
-| Frein n° 1 | `refusMiseEnLigne` exige l'accord **exactement** `team-publication-apporteur-v2`. Le texte de cet accord (`lib/equipe/donnees/consentements.ts`, paragraphe « La reformulation ») dit : « je vois ma page reformulée, je peux la corriger, puis je l'envoie ». | **Il faut un accord v3** (lot 3). Publier sans aperçu une personne qui a signé la v2 trahirait son accord. |
-| Frein n° 2 | `photoBloquePublication` : une page d'apporteur ne se publie qu'avec une photo **validée par un administrateur** (lot 39). | La validation passe à l'examen photo (vision) + contrôles du code, sinon la page attend Will (lot 5). |
-| Aperçu | `page-equipe-apercu.ts:121` `validerApercu` : seule transition `en_apercu → a_valider`. Elle lance la similarité, l'examen et l'alerte Telegram. | Avec l'accord v3, la préparation saute `en_apercu` et lance directement le circuit (lot 5). |
-| E-mail « en ligne » | Gabarit `apporteur-page-en-ligne` (`envois.ts:383` `envoyerPageEnLigne`), avec « Voir ma page », « Signaler une correction » (lien vers `aide?sujet=page`) et « Retirer ma page ». Appelé **seulement** après le clic de Will (`collaborateurs.ts:725`). | La publication automatique doit l'appeler (lot 5). Il n'existe **pas** de vraie demande de modification sur une page publiée (lot 7). |
-| Retrait | Existe : `ma-page/retirer` → `retirerPageEquipeDeLApporteur` ; lien public à jeton `/fr/equipe/retrait/[jeton]`. | **Réutilisé tel quel**. |
-| Alertes | Telegram : `features/apporteurs-reseau/alerte-telegram.ts` (`alerterPageEquipeAttendRelecture`). Console : `collaborateurs/a-valider` + `ExamenPage`. Un examen en échec ne déclenche **ni alerte ni relance**. | Lot 6. |
-| Coût | `coutUsd` relevé par amélioration et par examen ; `plafonds.ts` borne la rédaction. **Aucun plafond par page** sur un cycle complet. | Lot 6. |
-| File | Une seule file `equipe-textes` (`{ tache, ameliorationId, examenId? }`), worker `content-pages-collaborateurs-worker.ts`. **Une tâche inconnue est ignorée en silence.** | Toute nouvelle tâche : le worker la connaît d'abord (PR « worker »), l'application l'émet ensuite (règle D8b, AGENTS.md). |
-| Minimums | Source unique `lib/equipe/donnees/questionnaires.ts` (Zod côté serveur **et** compteur côté formulaire via `q.min`) : présentation 300, chemin IA 120, pourquoi Axion-IA.com 80, parcours 20. | Abaisser à un seul endroit garde serveur et formulaire cohérents (lot 2). |
-| Mots-clés | Données Search Console en base (`GscRequete`, `GscPageRequeteSemaine`…), carte des mots-clés `seo-pilotage/carte-mots-cles` (module pur). | L'analyste local (lot 8) lit ces données internes : **aucun service tiers**. |
-| V10 (session dc) | `_v10/` : cadre, accès, « Mes entreprises ». Le menu V10 lit `textes-espace.ts`. **Pas encore de vue « Ma page » en V10.** | Chaque lot dit ce que dc reprend. |
+| Sujet               | État dans `main`                                                                                                                                                                                                                                                                                                                                                | Conséquence pour le plan                                                                                                                                      |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rédaction           | `pages-collaborateurs/ameliorer.ts` : rédaction Sonnet, contrôles déterministes (`controles.ts`), contrôle de fidélité, écriture à côté de l'original (`TeamMemberTexte`). Interrupteur `equipe.redaction_auto`.                                                                                                                                                | Le **rédacteur** (c) existe : on l'enrichit (nouvelle version de consigne), on ne le refait pas.                                                              |
+| Examen              | `examen/examiner.ts` : étage 0 (interdits, code), dossier, avis SEO et GEO (Sonnet), photo (vision, réglage `equipe.examen_pages.vision`), 2e relecture d'écriture (Opus, consultative), règles écrites de l'arbitre, reprise bornée (`REPRISES_MAX = 2`), arbitre Opus. Verdict `prete / a_refaire / bloquee / non_rendu`. Interrupteur `equipe.examen_pages`. | Le **contrôleur SEO** (d), le **relecteur** (f) et une partie du **chef** (g) existent. On les branche sur la publication automatique et on comble les trous. |
+| Anti-doublon        | `similarite.ts` : shingles + Jaccard, seuil 0,3. Au-dessus, la page passe en **noindex** (DUP-1b). **Jamais bloquant**.                                                                                                                                                                                                                                         | Le lot 9 le rend actif : réécriture ciblée, puis blocage.                                                                                                     |
+| Interdits           | `lib/equipe/garde-independance.ts` (`VOCABULAIRE_PUBLIC_INTERDIT`) : « indépendant », « Axion-IA » sans « .com », « générée par IA », « Grenoble » hors ville propre, etc.                                                                                                                                                                                      | **Manquent** « depuis 2023 » et « Aucun gain garanti » : à ajouter (lot 10).                                                                                  |
+| Publication         | `server/equipe/publier.ts` : `publierFicheEquipe`, **seul** endroit qui passe une fiche à `publie`. `ActeurPublication = { type: "admin" }` seulement. Le commentaire dit « pas de publication automatique ».                                                                                                                                                   | Il faut un acteur `systeme` (lot 5).                                                                                                                          |
+| Frein n° 1          | `refusMiseEnLigne` exige l'accord **exactement** `team-publication-apporteur-v2`. Le texte de cet accord (`lib/equipe/donnees/consentements.ts`, paragraphe « La reformulation ») dit : « je vois ma page reformulée, je peux la corriger, puis je l'envoie ».                                                                                                  | **Il faut un accord v3** (lot 3). Publier sans aperçu une personne qui a signé la v2 trahirait son accord.                                                    |
+| Frein n° 2          | `photoBloquePublication` : une page d'apporteur ne se publie qu'avec une photo **validée par un administrateur** (lot 39).                                                                                                                                                                                                                                      | La validation passe à l'examen photo (vision) + contrôles du code, sinon la page attend Will (lot 5).                                                         |
+| Aperçu              | `page-equipe-apercu.ts:121` `validerApercu` : seule transition `en_apercu → a_valider`. Elle lance la similarité, l'examen et l'alerte Telegram.                                                                                                                                                                                                                | Avec l'accord v3, la préparation saute `en_apercu` et lance directement le circuit (lot 5).                                                                   |
+| E-mail « en ligne » | Gabarit `apporteur-page-en-ligne` (`envois.ts:383` `envoyerPageEnLigne`), avec « Voir ma page », « Signaler une correction » (lien vers `aide?sujet=page`) et « Retirer ma page ». Appelé **seulement** après le clic de Will (`collaborateurs.ts:725`).                                                                                                        | La publication automatique doit l'appeler (lot 5). Il n'existe **pas** de vraie demande de modification sur une page publiée (lot 7).                         |
+| Retrait             | Existe : `ma-page/retirer` → `retirerPageEquipeDeLApporteur` ; lien public à jeton `/fr/equipe/retrait/[jeton]`.                                                                                                                                                                                                                                                | **Réutilisé tel quel**.                                                                                                                                       |
+| Alertes             | Telegram : `features/apporteurs-reseau/alerte-telegram.ts` (`alerterPageEquipeAttendRelecture`). Console : `collaborateurs/a-valider` + `ExamenPage`. Un examen en échec ne déclenche **ni alerte ni relance**.                                                                                                                                                 | Lot 6.                                                                                                                                                        |
+| Coût                | `coutUsd` relevé par amélioration et par examen ; `plafonds.ts` borne la rédaction. **Aucun plafond par page** sur un cycle complet.                                                                                                                                                                                                                            | Lot 6.                                                                                                                                                        |
+| File                | Une seule file `equipe-textes` (`{ tache, ameliorationId, examenId? }`), worker `content-pages-collaborateurs-worker.ts`. **Une tâche inconnue est ignorée en silence.**                                                                                                                                                                                        | Toute nouvelle tâche : le worker la connaît d'abord (PR « worker »), l'application l'émet ensuite (règle D8b, AGENTS.md).                                     |
+| Minimums            | Source unique `lib/equipe/donnees/questionnaires.ts` (Zod côté serveur **et** compteur côté formulaire via `q.min`) : présentation 300, chemin IA 120, pourquoi Axion-IA.com 80, parcours 20.                                                                                                                                                                   | Abaisser à un seul endroit garde serveur et formulaire cohérents (lot 2).                                                                                     |
+| Mots-clés           | Données Search Console en base (`GscRequete`, `GscPageRequeteSemaine`…), carte des mots-clés `seo-pilotage/carte-mots-cles` (module pur).                                                                                                                                                                                                                       | L'analyste local (lot 8) lit ces données internes : **aucun service tiers**.                                                                                  |
+| V10 (session dc)    | `_v10/` : cadre, accès, « Mes entreprises ». Le menu V10 lit `textes-espace.ts`. **Pas encore de vue « Ma page » en V10.**                                                                                                                                                                                                                                      | Chaque lot dit ce que dc reprend.                                                                                                                             |
 
 **Migrations : aucune dans tout le plan.** Tout tient dans les colonnes existantes : statut et versions
 d'accord sont des chaînes, `TeamPageAmelioration.nature` (VarChar 16) accepte une nouvelle nature,
@@ -41,20 +41,20 @@ d'accord sont des chaînes, `TeamPageAmelioration.nature` (VarChar 16) accepte u
 
 ## 1. Vue d'ensemble des lots
 
-| Lot | Titre | Dépend de | Worker à redéployer ? | Relecteur Opus |
-| --- | --- | --- | --- | --- |
-| 1 | Libellé « Ma page web » partout côté apporteur | #3517 fusionnée | non | non |
-| 2 | Moins de texte : minimums abaissés, choix à cliquer, aide au micro | #3517 fusionnée | non (2a), oui (2b) | non |
-| 3 | Accord v3 et phrase « nos agents IA rédigent » | lot 1 | non | **oui (données, accord)** |
-| 4 | Le worker connaît les nouvelles tâches (sans émetteur) | — | **oui, avant 5, 6, 8** | non |
-| 5 | Publication automatique (acteur `systeme`) | 3, 4, 10 | non (l'app émet) | **oui (publication)** |
-| 6 | Chef : refaire, plafonds, alerte à Will | 4, 5 | oui | **oui (publication)** |
-| 7 | « Demander une modification » d'une page en ligne | 5 | non | **oui (données)** |
-| 8 | Analyste local + mémoire des mots-clés | 4 | oui | **oui (données)** |
-| 9 | Anti-doublon actif | 6 | oui | non |
-| 10 | Relecteur charte : interdits manquants | — | oui | non |
-| 11 | Contrôleur SEO local renforcé | 8 | oui | non |
-| 12 | Console : tableau de bord de l'équipe d'agents | 6 | non | non |
+| Lot | Titre                                                              | Dépend de       | Worker à redéployer ?  | Relecteur Opus            |
+| --- | ------------------------------------------------------------------ | --------------- | ---------------------- | ------------------------- |
+| 1   | Libellé « Ma page web » partout côté apporteur                     | #3517 fusionnée | non                    | non                       |
+| 2   | Moins de texte : minimums abaissés, choix à cliquer, aide au micro | #3517 fusionnée | non (2a), oui (2b)     | non                       |
+| 3   | Accord v3 et phrase « nos agents IA rédigent »                     | lot 1           | non                    | **oui (données, accord)** |
+| 4   | Le worker connaît les nouvelles tâches (sans émetteur)             | —               | **oui, avant 5, 6, 8** | non                       |
+| 5   | Publication automatique (acteur `systeme`)                         | 3, 4, 10        | non (l'app émet)       | **oui (publication)**     |
+| 6   | Chef : refaire, plafonds, alerte à Will                            | 4, 5            | oui                    | **oui (publication)**     |
+| 7   | « Demander une modification » d'une page en ligne                  | 5               | non                    | **oui (données)**         |
+| 8   | Analyste local + mémoire des mots-clés                             | 4               | oui                    | **oui (données)**         |
+| 9   | Anti-doublon actif                                                 | 6               | oui                    | non                       |
+| 10  | Relecteur charte : interdits manquants                             | —               | oui                    | non                       |
+| 11  | Contrôleur SEO local renforcé                                      | 8               | oui                    | non                       |
+| 12  | Console : tableau de bord de l'équipe d'agents                     | 6               | non                    | non                       |
 
 Ordre conseillé des fusions : **1 → 10 → 2a → 3 → 4 → (mise en ligne du worker) → 5 → 6 → 9 → 8 → 11 → 7 → 2b → 12.**
 Les lots 1, 10 et 2a peuvent partir en parallèle tout de suite. Rien ne s'allume tout seul : chaque lot
@@ -74,6 +74,7 @@ apporteur, avec le sous-titre « pour booster votre visibilité ». Les adresses
 d'onglet `mapage`, les noms de gabarits `apporteur-page-*` et les clés d'envoi **ne changent pas**.
 
 **Fichiers.**
+
 - Menu, une seule source pour l'espace actuel **et V10** : `D/textes-espace.ts:8` (`mapage`) et `:54`
   (`SOUS_ONGLETS.documents`). Ajouter un champ `mapageSousTitre: "pour booster votre visibilité"`.
 - Titres : `D/ma-page/page.tsx:42`, `apercu/page.tsx:30`, `retirer/page.tsx:23` (« Retirer ma page web »).
@@ -113,6 +114,7 @@ long dans l'icône d'en-tête mobile : vérifier à 360 px de large.
 Découpé en deux PR.
 
 **2a. Minimums abaissés et aide au micro (sans IA).**
+
 - `src/lib/equipe/donnees/questionnaires.ts` (source unique, lue par Zod côté serveur ET par le compteur du
   formulaire) : présentation 300 → **40**, chemin IA 120 → **30**, pourquoi Axion-IA.com 80 → **20**, parcours
   20 → **10**. Le libellé « Présentez-vous en quelques lignes (300 à 800 caractères) » devient « Quelques mots
@@ -129,6 +131,7 @@ Découpé en deux PR.
 - Migration : non. Interrupteur : non (une réponse plus courte reste valable avec l'ancien circuit).
 
 **2b. Réponses à cliquer.**
+
 - Nouvelles questions à **choix** dans `questionnaires.ts`, toutes facultatives, rangées dans
   `categoryAnswers` (JSON, **pas de migration**) : `types_entreprises` (artisans, commerces, professions
   libérales, PME, associations, collectivités…), `qualites` (à l'écoute, patient, direct, pédagogue…),
@@ -411,15 +414,15 @@ Il manque des interdits.
 
 ## 3. Ce que dc doit reprendre en V10 (récapitulatif)
 
-| Lot | À reprendre dans `_v10` |
-| --- | --- |
-| 1 | Rien pour le menu (lu dans `textes-espace.ts`). Future vue « Ma page web » : titre + sous-titre `mapageSousTitre`. |
-| 2 | Puces pour `types_entreprises`, `qualites`, `facon_travailler` ; aide au micro ; minimums lus dans `questionnaires.ts`. |
-| 3 | Texte d'accord selon la version (constantes partagées, jamais recopiées) ; nouvelles phrases. |
-| 5 | États « nos agents préparent », « en ligne ». |
-| 6 | État « un dernier regard de l'équipe ». |
-| 7 | Écran « Demander une modification ». |
-| #3517, #3520 | L'assistant pas à pas et la reprise de la photo de l'espace : mêmes actions serveur. |
+| Lot          | À reprendre dans `_v10`                                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| 1            | Rien pour le menu (lu dans `textes-espace.ts`). Future vue « Ma page web » : titre + sous-titre `mapageSousTitre`.      |
+| 2            | Puces pour `types_entreprises`, `qualites`, `facon_travailler` ; aide au micro ; minimums lus dans `questionnaires.ts`. |
+| 3            | Texte d'accord selon la version (constantes partagées, jamais recopiées) ; nouvelles phrases.                           |
+| 5            | États « nos agents préparent », « en ligne ».                                                                           |
+| 6            | État « un dernier regard de l'équipe ».                                                                                 |
+| 7            | Écran « Demander une modification ».                                                                                    |
+| #3517, #3520 | L'assistant pas à pas et la reprise de la photo de l'espace : mêmes actions serveur.                                    |
 
 ---
 
