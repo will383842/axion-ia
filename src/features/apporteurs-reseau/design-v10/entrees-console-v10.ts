@@ -8,8 +8,8 @@ import { consoleV10Active } from "./interrupteur-console-v10";
  * `undefined` tant que `APPORTEUR_CONSOLE_V10_ENABLED` n'est pas « true » : la barre est alors celle
  * d'avant, sans autre lecture. Allumé, trois entrées dépendent chacune de leur propre interrupteur
  * (absent = éteint, exactement « true », lu à CHAQUE appel) :
- *   · Pilotage : `APPORTEUR_PILOTAGE_CONSOLE_ENABLED` (lot P2i d'EXEC-FILE, la page vient avec lui) ;
- *   · Retours : `APPORTEUR_RETOURS_ENABLED` (lot E3, idem) ;
+ *   · Pilotage : FAUX EN DUR, la route `/apporteurs/pilotage` n'existe pas encore (lot P2i) ;
+ *   · Retours : FAUX EN DUR, la route `/apporteurs/retours` n'existe pas encore (lot E3) ;
  *   · Challenges et primes : `APPORTEUR_CHALLENGES_CONSOLE_ENABLED`, donc masquée tant que la vague
  *     challenges n'est pas allumée.
  */
@@ -22,8 +22,10 @@ export interface EntreesApporteursV10 {
 export function entreesApporteursV10(): EntreesApporteursV10 | undefined {
   if (!consoleV10Active()) return undefined;
   return {
-    pilotage: process.env.APPORTEUR_PILOTAGE_CONSOLE_ENABLED === "true",
-    retours: process.env.APPORTEUR_RETOURS_ENABLED === "true",
+    // À brancher sur leurs interrupteurs (APPORTEUR_PILOTAGE_CONSOLE_ENABLED, APPORTEUR_RETOURS_ENABLED)
+    // quand les lots P2i et E3 seront fusionnés : tant que la page n'existe pas, l'entrée mènerait à un 404.
+    pilotage: false,
+    retours: false,
     challenges: challengesConsoleActifs(),
   };
 }
