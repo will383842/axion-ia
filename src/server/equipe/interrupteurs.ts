@@ -303,6 +303,13 @@ export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
   { nom: string; allume: string; eteint: string }
 > = {
+  [CLES_EQUIPE.accordV3]: {
+    nom: "Accord de publication v3",
+    allume:
+      "les nouvelles demandes de page proposent l'accord v3 (texte complet, phrase de Will) et les phrases qui vont avec ; le parcours reste celui d'aujourd'hui (aperçu, validation, examen) : les agents IA n'écrivent pas encore la page (lot 5)",
+    eteint:
+      "l'accord v2 (aperçu à valider par la personne) est encore proposé ; aucune phrase v3 n'est montrée",
+  },
   [CLES_EQUIPE.kitGoogleFicheOfficielle]: {
     nom: "Kit réseaux : fiche Google officielle",
     allume:
@@ -325,11 +332,6 @@ export const LIBELLES_INTERRUPTEURS: Record<
     nom: "Anti-doublon actif",
     allume: "une page trop ressemblante est réécrite de façon ciblée, puis bloquée si besoin",
     eteint: "comportement actuel : mesure et `noindex` seulement, jamais bloquant",
-  },
-  [CLES_EQUIPE.accordV3]: {
-    nom: "Accord v3 de publication",
-    allume: "l'apporteur signe l'accord v3 : ses pages sont rédigées et publiées par les agents",
-    eteint: "l'accord v2 reste le seul demandé, avec aperçu et validation",
   },
   [CLES_EQUIPE.redactionChoix]: {
     nom: "Choix à cliquer pour la rédaction",

@@ -13,7 +13,7 @@
 import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
-import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees/consentements";
+import { VERSIONS_ACCORD_PUBLICATION_APPORTEUR } from "@/lib/equipe/donnees/consentements";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import {
   COLONNES_LISTE_STUDIO,
@@ -45,7 +45,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     const membres = await prisma.teamMember.findMany({
       where: {
         status: "publie",
-        publicationConsentVersion: TEAM_CONSENT_VERSIONS.publication.apporteurV2.version,
+        publicationConsentVersion: { in: [...VERSIONS_ACCORD_PUBLICATION_APPORTEUR] },
         erasureRequestedAt: null,
         apporteurReseauId: { not: null },
       },

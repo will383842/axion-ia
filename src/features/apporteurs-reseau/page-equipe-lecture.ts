@@ -13,7 +13,7 @@ import { refusActif } from "./page-equipe-refus";
 import { reponsesV2DepuisV1 } from "./page-equipe-v1-vers-v2";
 import { estMotifPrecision, texteMotifPrecision } from "./page-equipe-precisions";
 import {
-  aAccordPageV2,
+  aAccordPagePublication,
   estMotifRefusPhoto,
   peutDemanderSaPage,
   texteMotifRefusPhoto,
@@ -157,7 +157,7 @@ export async function lireVuePageEquipeV2(dossier: DossierVue): Promise<VuePageE
     if (
       f &&
       (f.status === "a_valider" || f.status === "en_apercu" || f.status === "brouillon") &&
-      !aAccordPageV2(f)
+      !aAccordPagePublication(f)
     ) {
       return {
         ...vue,

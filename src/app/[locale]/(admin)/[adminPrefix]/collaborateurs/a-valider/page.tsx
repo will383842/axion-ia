@@ -10,7 +10,11 @@ import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { PhotoApporteurDecision } from "@/components/admin/collaborateurs/PhotoApporteurDecision";
-import { CRITERES_PHOTO, aAccordPageV2 } from "@/features/apporteurs-reseau/page-equipe-regles";
+import {
+  CONSENTEMENT_PAGE_EQUIPE_V3,
+  CRITERES_PHOTO,
+  aAccordPagePublication,
+} from "@/features/apporteurs-reseau/page-equipe-regles";
 import { PrecisionsPageForm } from "@/components/admin/collaborateurs/PrecisionsPageForm";
 import { CollaborateurForm } from "@/components/admin/collaborateurs/CollaborateurForm";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
@@ -66,8 +70,9 @@ function phraseAccordPublication(m: {
   publicationConsentAt: Date | null;
   publicationConsentVersion: string | null;
 }): string {
-  if (aAccordPageV2(m) && m.publicationConsentAt) {
-    return `Accord de publication v2 : donné le ${JJMMAAAA(m.publicationConsentAt)}.`;
+  if (aAccordPagePublication(m) && m.publicationConsentAt) {
+    const v = m.publicationConsentVersion === CONSENTEMENT_PAGE_EQUIPE_V3.version ? "v3" : "v2";
+    return `Accord de publication ${v} : donné le ${JJMMAAAA(m.publicationConsentAt)}.`;
   }
   return `Accord de publication : version ${m.publicationConsentVersion ?? "inconnue"}. La mise en ligne sera refusée tant que la personne n'a pas donné l'accord v2.`;
 }

@@ -1,4 +1,6 @@
 /** Textes de l'écran « Ma page web » v2 (questions, brouillon, messages d'erreur). Français simple. */
+import { MINIMUMS_MA_PAGE_V2 } from "@/lib/equipe/donnees/questionnaires";
+
 const JOUR_PARIS = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",
   day: "2-digit",
@@ -122,13 +124,13 @@ export const TEXTES_MA_PAGE_V2 = {
     presenteeComme: "Répondez « Une femme » ou « Un homme ».",
     lieu: "Indiquez votre ville ou votre département, sans adresse.",
     intitule: "Pour publier la page, écrivez une phrase pour vous présenter.",
-    presentation: "Pour publier la page, votre présentation doit faire au moins 300 caractères.",
+    presentation: `Pour publier la page, votre présentation doit faire au moins ${MINIMUMS_MA_PAGE_V2.presentation} caractères.`,
     etape: "Pour publier la page, indiquez au moins une étape de votre parcours, avec sa période.",
     secteur_autre: "Précisez votre secteur.",
     secteurs_nombre: "Cochez de 2 à 5 secteurs.",
     secteur: "Pour publier la page, cochez de 2 à 5 secteurs et écrivez une phrase sur le premier.",
-    chemin_ia: "Pour publier la page, cette réponse doit faire au moins 120 caractères.",
-    pourquoi_axion: "Pour publier la page, cette réponse doit faire au moins 80 caractères.",
+    chemin_ia: `Pour publier la page, cette réponse doit faire au moins ${MINIMUMS_MA_PAGE_V2.chemin_ia} caractères.`,
+    pourquoi_axion: `Pour publier la page, cette réponse doit faire au moins ${MINIMUMS_MA_PAGE_V2.pourquoi_axion} caractères.`,
     photo_manque: "Ajoutez votre photo : elle est nécessaire pour publier votre page.",
     photo_format: "Cette photo n'a pas pu être lue. Choisissez une photo JPEG, PNG ou WebP.",
     photo_petite:
@@ -143,6 +145,8 @@ export const TEXTES_MA_PAGE_V2 = {
     indisponible:
       "Cette demande n'est pas disponible pour le moment. Si vous pensez qu'il s'agit d'une erreur, écrivez-nous depuis votre espace.",
   } as Record<string, string>,
+  /** Sous chaque grand champ, sur petit écran seulement. */
+  dicter: "Sur téléphone, vous pouvez dicter : touchez le micro de votre clavier.",
   /** Sous un champ trop court : « Encore N caractères ». */
   encore: (n: number) =>
     `Encore ${n} caractère${n > 1 ? "s" : ""} : quelques phrases de plus suffisent.`,
@@ -203,3 +207,32 @@ export const ANCRE_ERREUR_V2: Record<string, string> = {
   photo_espace: "#groupe-photo",
   accord: "#groupe-accord",
 };
+
+/**
+ * Les phrases d'une fiche à l'accord v3 (« Ma page web » rédigée par les agents IA, vérifiée par Axion-IA.com). Elles
+ * ne promettent JAMAIS une publication immédiate et ne parlent plus d'un aperçu à valider. Elles ne sont montrées
+ * que pour une fiche v3 (ou une nouvelle demande, interrupteur `equipe.accord_v3` allumé) : une fiche v2 garde
+ * `TEXTES_MA_PAGE_V2`, car son accord signé parle encore d'un aperçu.
+ */
+export const TEXTES_MA_PAGE_V3 = {
+  ...TEXTES_MA_PAGE_V2,
+  intro:
+    "Axion-IA.com peut vous présenter sur son site, dans la rubrique « Collaborateurs » : une page web à votre prénom, avec votre photo et votre parcours. Nos agents IA rédigent et optimisent votre page web pour qu'elle soit la meilleure possible : écrivez simplement, nous nous occupons du reste. Vous pouvez vous arrêter et reprendre quand vous voulez.",
+  introPictos: ["Gratuit", "Facultatif", "Rédigée par nos agents IA"],
+  accordResume: [
+    { picto: "page", texte: "Ma page web" },
+    { picto: "photo", texte: "Ma photo, avec un petit logo" },
+    { picto: "relire", texte: "Rédigée par les agents IA d'Axion-IA.com" },
+    { picto: "reseaux", texte: "Un e-mail quand elle est en ligne" },
+    { picto: "retirer", texte: "Je la retire quand je veux" },
+  ],
+  sousBouton:
+    "Nos agents IA mettent vos réponses en forme ; Axion-IA.com vérifie votre page avant sa mise en ligne, puis vous écrit dès qu'elle est en ligne.",
+  accordTexte:
+    "Nous avons fait évoluer les pages et leur accord de publication : nos agents IA rédigent votre page web, et nous la vérifions avant sa mise en ligne. Vos réponses sont gardées. Quelques questions nouvelles complètent la page.",
+} as const;
+
+/** Les textes de l'écran selon la version d'accord de la fiche (ou du parcours proposé). */
+export function textesMaPage(accordV3: boolean): typeof TEXTES_MA_PAGE_V2 {
+  return accordV3 ? (TEXTES_MA_PAGE_V3 as unknown as typeof TEXTES_MA_PAGE_V2) : TEXTES_MA_PAGE_V2;
+}

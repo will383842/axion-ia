@@ -8,6 +8,7 @@ import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-texte
 import {
   controlerGroupesV2,
   evaluerIndexabilite,
+  MINIMUMS_MA_PAGE_V2,
   ORDRE_AFFICHAGE_MA_PAGE_V2,
   QUESTIONNAIRE_VERSION_COURANTE,
   QUESTIONNAIRES,
@@ -182,7 +183,7 @@ describe("questionnaire v2 « Ma page »", () => {
       "presentation",
       "langues",
     ]);
-    expect(parId("etape_1_texte").min).toBe(20);
+    expect(parId("etape_1_texte").min).toBe(MINIMUMS_MA_PAGE_V2.parcours);
     expect(parId("etape_2_texte").obligatoire).toBe(false);
     expect(QUESTIONNAIRES.apporteur.v2!.questions).toBe(QUESTIONS_APPORTEUR_V2);
     expect(CRITERES_PHOTO.find((c) => c.id === "tenue")!.texte).toBe(

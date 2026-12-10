@@ -16,6 +16,7 @@ import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
 import { lireDossierParLien, type DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { retirerPageEquipeDeLApporteur } from "@/features/apporteurs-reseau/page-equipe-retrait";
 import { demanderMaPage } from "@/features/apporteurs-reseau/page-equipe";
 import {
@@ -38,10 +39,12 @@ import { validerApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
 import { annulerRefus, enregistrerRefus } from "@/features/apporteurs-reseau/page-equipe-refus";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import {
+  CHOIX_FERMES_V2,
   QUESTIONS_APPORTEUR_V2,
   QUESTIONS_COMMUNES_APPORTEUR_V2,
   controlerGroupesV2,
   deriverSecteurs,
+  joindreChoix,
   joindreSecteurs,
   schemaReponse,
 } from "@/lib/equipe/donnees/questionnaires";
@@ -79,6 +82,15 @@ function reponsesDuFormulaire(
   for (const q of [...QUESTIONS_COMMUNES_APPORTEUR_V2, ...QUESTIONS_APPORTEUR_V2]) {
     if (q.id === "secteurs_choix") {
       const coches = joindreSecteurs(fd.getAll(`q_${q.id}`).map((v) => String(v)));
+      if (coches) r[q.id] = coches;
+      continue;
+    }
+    const fermee = Object.hasOwn(CHOIX_FERMES_V2, q.id) ? CHOIX_FERMES_V2[q.id] : undefined;
+    if (fermee) {
+      const coches = joindreChoix(
+        fermee,
+        fd.getAll(`q_${q.id}`).map((v) => String(v)),
+      );
       if (coches) r[q.id] = coches;
       continue;
     }
@@ -285,7 +297,11 @@ async function traiterPreparation(fd: FormData): Promise<string> {
     if (fd.get("accord") !== "oui") codes.push("accord");
     if (codes.length > 0) return `${base}/ma-page?e=${codes.join(",")}#erreurs`;
 
-    // 3. La fiche, à l'état « en_apercu ».
+    // 3. La fiche, à l'état « en_apercu » (accords v2 et v3). La personne n'a vu que la version
+    // de l'accord que son formulaire affichait (champ caché) ; v3 n'est jamais enregistré si l'interrupteur est éteint.
+    const v3 =
+      fd.get("versionAccord") === "v3" && (await interrupteurEquipeActif(CLES_EQUIPE.accordV3));
+    if (fd.get("versionAccord") === "v3" && !v3) return `${base}/ma-page?e=indisponible`;
     const commun = {
       prenom: reponses["prenom"] ?? "",
       presenteeComme: reponses["presenteeComme"] ?? "",
@@ -310,8 +326,10 @@ async function traiterPreparation(fd: FormData): Promise<string> {
       accord: true,
       photo: octets,
       afficherVille,
-      versionAccord: "v2",
+      versionAccord: v3 ? "v3" : "v2",
       questionnaire: "v2",
+      // Lot 3 : une fiche v3 suit le parcours actuel (aperçu, validerApercu, similarité, examen). Le saut de
+      // l'aperçu appartient au lot 5, sous `equipe.preparation_auto`.
       statutApresEnvoi: "en_apercu",
       ip: await getClientIp(),
       userAgent: await getClientUserAgent(),

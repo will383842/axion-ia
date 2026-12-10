@@ -69,7 +69,12 @@ export function composerEmailInvitation(opts: {
   prenom?: string | null;
   lien: string;
   expireLe: Date;
+  /** Fiche à l'accord v3 : aucune relecture promise (Axion-IA.com vérifie avant la mise en ligne). */
+  accordV3?: boolean;
 }) {
+  const fin = opts.accordV3
+    ? "Nos agents IA rédigent votre page, nous la vérifions avant sa mise en ligne, et vous pourrez demander une modification ou la retirer quand vous voulez."
+    : "Vous pourrez relire votre page avant sa mise en ligne, et la retirer quand vous voulez.";
   const prenom = opts.prenom?.trim();
   const date = opts.expireLe.toLocaleDateString("fr-FR", {
     day: "numeric",
@@ -82,7 +87,7 @@ export function composerEmailInvitation(opts: {
     salut,
     "Nous préparons la page qui vous présentera sur le site d'Axion-IA, avec votre accord. Pour cela, nous avons besoin de quelques réponses simples, qui prennent une dizaine de minutes.",
     `Voici votre lien personnel : ${opts.lien}`,
-    `Il est valable jusqu'au ${date} et ne sert qu'une fois. Vous pourrez relire votre page avant sa mise en ligne, et la retirer quand vous voulez.`,
+    `Il est valable jusqu'au ${date} et ne sert qu'une fois. ${fin}`,
     "Merci d'avance, et à très vite.",
     "L'équipe Axion-IA",
   ];
@@ -90,7 +95,7 @@ export function composerEmailInvitation(opts: {
     `<p>${echapper(salut)}</p>` +
     `<p>${echapper(lignes[1] ?? "")}</p>` +
     `<p><a href="${echapper(opts.lien)}">Répondre au questionnaire</a></p>` +
-    `<p>${echapper(`Ce lien est personnel, valable jusqu'au ${date}, et ne sert qu'une fois. Vous pourrez relire votre page avant sa mise en ligne, et la retirer quand vous voulez.`)}</p>` +
+    `<p>${echapper(`Ce lien est personnel, valable jusqu'au ${date}, et ne sert qu'une fois. ${fin}`)}</p>` +
     `<p>${echapper(lignes[4] ?? "")}<br>${echapper(lignes[5] ?? "")}</p>`;
   return {
     subject: "Votre page web sur Axion-IA.com : quelques questions",

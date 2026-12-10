@@ -23,6 +23,7 @@ import {
   ficheAUnePhotoUtilisable,
   reprisePhotoEspaceProposee,
 } from "@/features/apporteurs-reseau/page-equipe-photo-espace";
+import { accordV3PourApporteur } from "@/features/apporteurs-reseau/accord-v3";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { QUESTIONNAIRES, QUESTIONS_COMMUNES_V1 } from "@/lib/equipe/donnees";
 import { prisma } from "@/lib/prisma";
@@ -165,6 +166,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
           jeton={jeton}
           vue={vueV2}
           recherche={recherche}
+          accordV3={await accordV3PourApporteur(dossier.id)}
           lienExemple={await lienPageExemple(lecteurPagesExemple())}
           redemande={await lireRedemande(dossier.id, vueV2.etat)}
           reprisePhoto={await reprisePhotoEspaceProposee({

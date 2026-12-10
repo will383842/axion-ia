@@ -27,6 +27,11 @@ export const COPY_EQUIPE = {
     // Date illisible ou absente : jamais de phrase trouée.
     validiteSansDate:
       "Ce lien est personnel et ne sert qu'une fois. Vous pourrez relire votre page avant sa mise en ligne, et la retirer quand vous voulez.",
+    // Fiche à l'accord v3 : aucune relecture promise ; Axion-IA.com vérifie, puis écrit à la mise en ligne.
+    validiteV3: (date: string) =>
+      `Ce lien est personnel, valable jusqu'au ${date}, et ne sert qu'une fois. Nos agents IA rédigent votre page, nous la vérifions avant sa mise en ligne, et vous pourrez demander une modification ou la retirer quand vous voulez.`,
+    validiteSansDateV3:
+      "Ce lien est personnel et ne sert qu'une fois. Nos agents IA rédigent votre page, nous la vérifions avant sa mise en ligne, et vous pourrez demander une modification ou la retirer quand vous voulez.",
     merci: "Merci d'avance, et à très vite.",
     signature: "L'équipe Axion-IA.com",
   },
@@ -55,6 +60,8 @@ interface Payload {
   inviteId?: string;
   memberId?: string;
   jetonHash?: string;
+  /** Fiche à l'accord v3 : aucune relecture promise. */
+  accordV3?: boolean;
 }
 
 function texte(v: unknown): string {
@@ -105,7 +112,15 @@ export function EquipeQuestionnaireInvitationEmail({ locale, payload }: Props) {
           <Link href={lienExemple}>{c.exempleLien}</Link>
         </Text>
       ) : null}
-      <Text style={para}>{date ? c.validite(date) : c.validiteSansDate}</Text>
+      <Text style={para}>
+        {p.accordV3 === true
+          ? date
+            ? c.validiteV3(date)
+            : c.validiteSansDateV3
+          : date
+            ? c.validite(date)
+            : c.validiteSansDate}
+      </Text>
       <Text style={para}>{c.merci}</Text>
       <Text style={para}>{c.signature}</Text>
     </EmailLayout>

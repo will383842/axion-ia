@@ -7,7 +7,7 @@
 import { prisma } from "@/lib/prisma";
 import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
 
-import { aAccordPageV2 } from "./page-equipe-regles";
+import { aAccordPagePublication } from "./page-equipe-regles";
 import { refusActif } from "./page-equipe-refus";
 
 import type { MotifSansInvitation } from "./page-equipe-invitation-motifs";
@@ -106,6 +106,6 @@ export async function eligibiliteAccordV2(apporteurId: string): Promise<Eligibil
   if (!fiche || fiche.status === "publie" || fiche.status === "retire") {
     return { ok: false, motif: "non_signe" };
   }
-  if (aAccordPageV2(fiche)) return { ok: false, motif: "page_demandee" };
+  if (aAccordPagePublication(fiche)) return { ok: false, motif: "page_demandee" };
   return { ok: true };
 }

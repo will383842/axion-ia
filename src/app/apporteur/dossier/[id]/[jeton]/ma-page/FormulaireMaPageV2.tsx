@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 
 import {
   ACCORD_PAGE_V2,
+  ACCORD_PAGE_V3,
   CRITERES_PHOTO,
   EXEMPLES_PHOTO,
   PHOTO_A_EVITER,
@@ -15,11 +16,13 @@ import {
 import type { BrouillonLu } from "@/features/apporteurs-reseau/page-equipe-brouillon";
 import {
   CASE_AFFICHER_VILLE_V2,
+  CHOIX_FERMES_V2,
   GROUPES_MA_PAGE_V2,
   ORDRE_AFFICHAGE_MA_PAGE_V2,
   QUESTIONS_APPORTEUR_V2,
   QUESTIONS_COMMUNES_APPORTEUR_V2,
   SECTEURS_CHOIX_V2,
+  choixCoches,
   secteursCoches,
   type GroupeMaPage,
   type Question,
@@ -33,7 +36,7 @@ import { ChampsSecteurs } from "./ChampsSecteurs";
 import { ParcoursEtapes } from "./ParcoursEtapes";
 import { Picto } from "./Pictos";
 import { ReprisePhotoEspace } from "./ReprisePhotoEspace";
-import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
+import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 as T, textesMaPage } from "./textes-v2";
 
 const GROUPES: readonly GroupeMaPage[] = [
   "photo",
@@ -73,6 +76,44 @@ function Marque({ necessaire }: { necessaire: boolean }) {
   );
 }
 
+/** Réponses à cliquer : cases cochées présentées en puces (même rendu pour les secteurs et les listes fermées). */
+function Puces({
+  id,
+  nom,
+  libelle,
+  liste,
+  coches,
+}: {
+  id: string;
+  nom: string;
+  libelle: string;
+  liste: readonly string[];
+  coches: readonly string[];
+}) {
+  return (
+    <div id={id} role="group" aria-label={libelle} className="mt-3 flex flex-wrap gap-2">
+      {liste.map((s) => (
+        <label
+          key={s}
+          className="border-border-strong bg-paper has-[:checked]:border-terracotta has-[:checked]:bg-terracotta-soft has-[:checked]:text-terracotta-deep has-[:focus-visible]:outline-terracotta group inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full border px-4 text-[18px] has-[:checked]:font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid"
+        >
+          <input
+            type="checkbox"
+            name={nom}
+            value={s}
+            defaultChecked={coches.includes(s)}
+            className="sr-only"
+          />
+          <span aria-hidden="true" className="hidden group-has-[:checked]:inline">
+            ✓
+          </span>
+          <span>{s}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
 function Question({
   q,
   valeur,
@@ -89,9 +130,10 @@ function Question({
   const titreQ = libelle ?? q.libelle;
   const id = `q-${q.id}`;
   const nom = `q_${q.id}`;
+  const fermee = Object.hasOwn(CHOIX_FERMES_V2, q.id) ? CHOIX_FERMES_V2[q.id] : undefined;
   return (
     <div>
-      {q.id === "presenteeComme" || q.id === "secteurs_choix" ? (
+      {q.id === "presenteeComme" || q.id === "secteurs_choix" || fermee ? (
         <span className={etiquette}>
           {titreQ}
           <Marque necessaire={necessaire} />
@@ -122,27 +164,14 @@ function Question({
             </label>
           ))}
         </div>
-      ) : q.id === "secteurs_choix" ? (
-        <div id={id} role="group" aria-label={q.libelle} className="mt-3 flex flex-wrap gap-2">
-          {SECTEURS_CHOIX_V2.map((s) => (
-            <label
-              key={s}
-              className="border-border-strong bg-paper has-[:checked]:border-terracotta has-[:checked]:bg-terracotta-soft has-[:checked]:text-terracotta-deep has-[:focus-visible]:outline-terracotta group inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full border px-4 text-[18px] has-[:checked]:font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid"
-            >
-              <input
-                type="checkbox"
-                name={nom}
-                value={s}
-                defaultChecked={secteursCoches(valeur).includes(s)}
-                className="sr-only"
-              />
-              <span aria-hidden="true" className="hidden group-has-[:checked]:inline">
-                ✓
-              </span>
-              <span>{s}</span>
-            </label>
-          ))}
-        </div>
+      ) : q.id === "secteurs_choix" || fermee ? (
+        <Puces
+          id={id}
+          nom={nom}
+          libelle={q.libelle}
+          liste={fermee ?? SECTEURS_CHOIX_V2}
+          coches={fermee ? choixCoches(fermee, valeur) : secteursCoches(valeur)}
+        />
       ) : q.max <= 120 ? (
         <input id={id} name={nom} maxLength={q.max} defaultValue={valeur} className={champ} />
       ) : (
@@ -155,6 +184,12 @@ function Question({
           className={`${champ} py-3 leading-relaxed`}
         />
       )}
+      {q.max > 120 && q.id !== "secteurs_choix" && !fermee ? (
+        // Petit écran seulement (CSS, aucune détection d'appareil) : le micro du clavier du téléphone dicte le texte.
+        <p className={`${aideCls} sm:hidden`} data-aide-micro="">
+          {T.dicter}
+        </p>
+      ) : null}
       {erreur ? (
         <p role="alert" className="text-terracotta-deep mt-1 text-[18px] font-bold">
           {erreur}
@@ -223,6 +258,7 @@ export function FormulaireMaPageV2({
   lienExemple,
   reprisePhoto = false,
   erreurs = [],
+  accordV3 = false,
 }: {
   id: string;
   jeton: string;
@@ -232,7 +268,11 @@ export function FormulaireMaPageV2({
   reprisePhoto?: boolean;
   /** Codes `?e=` du retour du serveur : le premier ouvre l'étape du champ en cause. */
   erreurs?: readonly string[];
+  /** Parcours de l'accord v3 : phrases « agents IA », texte d'accord v3 (jamais d'aperçu à valider). */
+  accordV3?: boolean;
 }) {
+  const TV = textesMaPage(accordV3);
+  const ACCORD = accordV3 ? ACCORD_PAGE_V3 : ACCORD_PAGE_V2;
   const champsFautifs = new Set(
     erreurs
       .map((c) => ANCRE_ERREUR_V2[c])
@@ -488,7 +528,7 @@ export function FormulaireMaPageV2({
     "Votre accord",
     <>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-        {T.accordResume.map((r) => (
+        {TV.accordResume.map((r) => (
           <li key={r.picto} className={PICTO_TUILE}>
             <Picto nom={r.picto} className="text-terracotta-deep size-8" />
             <span>{r.texte}</span>
@@ -499,8 +539,8 @@ export function FormulaireMaPageV2({
         <summary className="min-h-[44px] cursor-pointer text-[19px] font-bold">
           {T.lireAccord}
         </summary>
-        <p className="mt-2 text-[18px] font-bold">{ACCORD_PAGE_V2.titre}</p>
-        {ACCORD_PAGE_V2.paragraphes.map((p) => (
+        <p className="mt-2 text-[18px] font-bold">{ACCORD.titre}</p>
+        {ACCORD.paragraphes.map((p) => (
           <div key={p.titre} className="mt-3">
             <p className="text-[18px] font-semibold">{p.titre}</p>
             <p className="text-fg-soft mt-1 text-[18px] leading-relaxed">{p.texte}</p>
@@ -510,11 +550,11 @@ export function FormulaireMaPageV2({
       <label className="mt-4 flex min-h-[48px] items-start gap-3 text-[18px] font-semibold">
         <input type="checkbox" name="accord" value="oui" className="mt-1 size-6 shrink-0" />
         <span>
-          {ACCORD_PAGE_V2.caseLibelle}
+          {ACCORD.caseLibelle}
           <Marque necessaire />
         </span>
       </label>
-      <p className={aideCls}>{ACCORD_PAGE_V2.aide}</p>
+      <p className={aideCls}>{ACCORD.aide}</p>
     </>,
   );
 
@@ -522,6 +562,7 @@ export function FormulaireMaPageV2({
     <form noValidate action={preparerMaPageAction} encType="multipart/form-data" className="mt-6">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="jeton" value={jeton} />
+      <input type="hidden" name="versionAccord" value={accordV3 ? "v3" : "v2"} />
 
       <p>
         <a
@@ -563,7 +604,7 @@ export function FormulaireMaPageV2({
               >
                 {T.boutonPreparer}
               </button>
-              <p className={aideCls}>{T.sousBouton}</p>
+              <p className={aideCls}>{TV.sousBouton}</p>
             </>
           }
         >
