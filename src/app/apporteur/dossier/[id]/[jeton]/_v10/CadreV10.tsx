@@ -250,7 +250,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
               ) : null}
             </div>
           </div>
-          {visibles.includes("entreprises") && lien("entreprises") !== null ? (
+          {!enConsole && visibles.includes("entreprises") && lien("entreprises") !== null ? (
             <BoutonPrincipal href={`${lien("entreprises")}#declarer`} className="mt-3 w-full">
               <Icone nom="declarer" taille={22} />
               {T.declarer}
