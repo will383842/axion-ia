@@ -109,6 +109,41 @@ async function apporteur(): Promise<unknown> {
     },
     select: { id: true, versionLien: true },
   });
+  // Fiche d'équipe PUBLIÉE de l'apporteur (option `pagePubliee`) : sans elle, « Mon kit réseaux » répond
+  // « pas de kit ». Sans photo (avatar) : le kit se rend sans fichier d'image. Prénom fictif, lieu Lyon.
+  if (a["pagePubliee"] === true) {
+    await prisma.teamMember.create({
+      data: {
+        slug: `kit-${uniq()}`.toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+        category: "apporteur",
+        status: "publie",
+        firstName: "Camille",
+        jobTitle: "Je fais connaître Axion-IA.com aux dirigeants de PME",
+        bioMd: "Je présente Axion-IA.com aux dirigeants de PME de ma région.",
+        languages: ["français"],
+        questionnaireVersion: "v2",
+        categoryAnswers: {
+          commun: { presenteeComme: "collaboratrice" },
+          categorie: {
+            etape_1_periode: "2009 – 2024",
+            etape_1_texte: "Cheffe d'agence dans le négoce de matériaux, à Vénissieux",
+          },
+        },
+        citySlug: "lyon",
+        departmentCode: "69",
+        locationLabel: "Lyon (69)",
+        afficherVille: true,
+        latitude: 45.76,
+        longitude: 4.84,
+        publicationConsentAt: new Date(),
+        publicationConsentVersion: "e2e",
+        consentSource: "console",
+        publishedAt: new Date(),
+        validatedAt: new Date(),
+        apporteurReseauId: r.id,
+      },
+    });
+  }
   return {
     id: r.id,
     email,
