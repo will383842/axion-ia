@@ -1,4 +1,4 @@
-// DS-5 : « Mes entreprises » (onglets, bande de résumé) et « Demandes de rappel » dans le nouveau design.
+// DS-5 (liste et formulaire repris par DS-6 : cartes groupées, feuille) : « Mes entreprises » (onglets, bande de résumé) et « Demandes de rappel » dans le nouveau design.
 // Rendu serveur, sans navigateur. Les pages sont appelées avec l'interrupteur V10 allumé.
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,6 +26,9 @@ vi.mock("@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/declaration-entreprise", () => ({
   lireDeclarationsDe: (...a: unknown[]) => h.lireDeclarations(...a),
+}));
+vi.mock("@/features/apporteurs-reseau/prestation-presentation", () => ({
+  lireCommissionsDesPresentations: vi.fn(async () => new Map()),
 }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-mes-commissions", () => ({
   mesCommissionsActive: () => true,
@@ -112,6 +115,8 @@ const texte = (x: string) =>
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ");
 
+const cartes = (html: string) => [...html.matchAll(/data-carte="([^"]+)"/g)].map((m) => m[1]);
+
 const vue = async (etat?: string, ctx: typeof ctxApporteur | typeof ctxConsole = ctxApporteur) =>
   renderToStaticMarkup(
     await VueEntreprisesV10({
@@ -153,16 +158,8 @@ describe("regroupement et bande de résumé", () => {
     expect(t).toMatch(/2 Protégées/);
     expect(t).toMatch(/1 Terminées/);
     expect(h.lireDeclarations).toHaveBeenCalledTimes(1);
-    // sans filtre : la liste reçoit toutes les déclarations, « non disponible » comprise
-    expect(h.listeProps[0]!.declarations.map((d) => d.id)).toEqual([
-      "a",
-      "b",
-      "c",
-      "d",
-      "e",
-      "f",
-      "g",
-    ]);
+    // sans filtre : les cartes portent toutes les déclarations, « non disponible » comprise
+    expect(cartes(html)).toEqual(["a", "b", "c", "d", "e", "f", "g"]);
   });
 
   it.each([
@@ -170,13 +167,11 @@ describe("regroupement et bande de résumé", () => {
     ["protegees", ["d", "e"]],
     ["terminees", ["f"]],
   ])("?etat=%s filtre la liste côté serveur", async (etat, attendu) => {
-    await vue(etat);
-    expect(h.listeProps[0]!.declarations.map((d) => d.id)).toEqual(attendu);
+    expect(cartes(await vue(etat))).toEqual(attendu);
   });
 
   it("?etat inconnu = aucun filtre", async () => {
-    await vue("n-importe-quoi");
-    expect(h.listeProps[0]!.declarations).toHaveLength(7);
+    expect(cartes(await vue("n-importe-quoi"))).toHaveLength(7);
   });
 
   it("les tuiles sont des liens GET (?etat=) sous la base, sans JavaScript", async () => {
@@ -230,13 +225,12 @@ describe("état vide et formulaire", () => {
     h.declarations = [];
     const html = await vue();
     expect(texte(html)).toContain("Déclarez votre première entreprise");
-    expect(html).not.toContain("liste-mock");
+    expect(cartes(html)).toEqual([]);
   });
 
-  it("le bouton plein « Déclarer une entreprise » mène à #declarer, le formulaire est réemployé", async () => {
+  it("le bouton « Déclarer une entreprise » ouvre la feuille (DS-6), le formulaire est réemployé", async () => {
     const html = await vue();
-    expect(html).toMatch(/href="#declarer"[^>]*>[\s\S]*?Déclarer une entreprise/);
-    expect(html).toContain('id="declarer"');
+    expect(html).toMatch(/popovertarget=[^>]*>\s*Déclarer une entreprise/i);
     expect(html).toContain("declaration-mock");
   });
 });
@@ -247,7 +241,7 @@ describe("vue administrateur (mode console)", () => {
     expect(html).not.toContain("<form");
     expect(html).not.toContain("declaration-mock");
     expect(html).toContain(`href="${BASE_CONSOLE}/entreprises?etat=suivre"`);
-    expect(html).not.toContain('href="#declarer"');
+    expect(html).not.toContain("popover=");
     expect(html).not.toContain("/apporteur/dossier/");
   });
 });
@@ -348,7 +342,7 @@ describe("pages : aiguillage, accès, isolation", () => {
       await EntreprisesPage({ ...params(), searchParams: Promise.resolve({ etat: "protegees" }) }),
     );
     expect(texte(html)).toContain("À suivre en ce moment");
-    expect(h.listeProps[0]!.declarations.map((d) => d.id)).toEqual(["d", "e"]);
+    expect(cartes(html)).toEqual(["d", "e"]);
   });
 
   it("pilote listé, interrupteur éteint : le V10 aussi ; autre apporteur : l'ancienne vue", async () => {

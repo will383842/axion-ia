@@ -1,21 +1,24 @@
 // « Mes entreprises » dans le nouveau design (écran E-04, en-tête) : onglets soulignés, bande de résumé,
-// bouton « Déclarer une entreprise », puis le formulaire et la liste EXISTANTS réemployés tels quels
-// (DS-6 les remplacera par les cartes). Serveur, zéro JavaScript client nouveau. Une seule lecture des
-// déclarations alimente les tuiles ET la liste. Vue administrateur : même rendu, sans formulaire.
+// puis (DS-6) les cartes groupées par état et la feuille « Déclarer une entreprise », où le formulaire
+// EXISTANT est réemployé tel quel. `ListeDeclarations` n'est plus utilisée ici (elle reste l'ancien rendu).
+// Serveur, zéro JavaScript client nouveau. Une seule lecture des déclarations alimente les tuiles ET les
+// cartes ; les commissions de « Terminées » sont lues telles qu'enregistrées, jamais recalculées.
+// Vue administrateur : même rendu, sans feuille ni formulaire.
 
 import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
+import { lireCommissionsDesPresentations } from "@/features/apporteurs-reseau/prestation-presentation";
 import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
 import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
 
 import { fenetreRappelAllumee } from "../demandes/lecture";
 import { EspaceCadre } from "../EspaceCadre";
-import { ListeDeclarations } from "../ListeDeclarations";
 import { lignesComment } from "../textes-comment";
-import { estConsole, lienOnglet, type ContexteEspace } from "../_vues/contexte";
-import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
+import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { EtatVide } from "./blocs/EtatVide";
 import { BandeResume, filtreDepuis, grouperDeclarations } from "./entreprises/BandeResume";
+import { CommentBienDeclarer, FeuilleDeclaration } from "./entreprises/FeuilleDeclaration";
+import { ListeGroupee } from "./entreprises/ListeGroupee";
 import { OngletsEntreprises } from "./entreprises/OngletsEntreprises";
 import { TEXTES_ENTREPRISES as T } from "./textes-v10/entreprises";
 
@@ -36,8 +39,18 @@ export async function VueEntreprisesV10({
   const avecDemandes = await fenetreRappelAllumee();
   const groupes = grouperDeclarations(declarations);
   const filtre = filtreDepuis(etat);
+  const indisponibles = declarations.filter((d) => d.etat === "non_disponible");
   const affichees = filtre ? groupes[filtre] : declarations;
-  const enConsole = estConsole(contexte);
+  const lignes = lignesComment(
+    dossier.regleAttribution ?? null,
+    PROTECTION_MOIS,
+    RESERVATION_PROVISOIRE_JOURS,
+  );
+  // Les montants de « Terminées » : lus du figé, pour les seules déclarations de CET apporteur (celles
+  // qu'on vient de lire), et seulement si le groupe est affiché.
+  const idsTerminees = !filtre || filtre === "terminees" ? groupes.terminees.map((d) => d.id) : [];
+  const commissions =
+    idsTerminees.length > 0 ? await lireCommissionsDesPresentations(idsTerminees) : new Map();
 
   return (
     <EspaceCadre
@@ -76,29 +89,20 @@ export async function VueEntreprisesV10({
           </>
         )}
 
-        {enConsole ? null : (
-          <div>
-            <BoutonPrincipal href="#declarer">{T.declarer}</BoutonPrincipal>
-          </div>
-        )}
-
-        <section id="declarer" className="scroll-mt-20">
-          {contexte.mode === "apporteur" && declaration
-            ? declaration(
-                lignesComment(
-                  dossier.regleAttribution ?? null,
-                  PROTECTION_MOIS,
-                  RESERVATION_PROVISOIRE_JOURS,
-                ),
-              )
-            : null}
-        </section>
+        <FeuilleDeclaration
+          contexte={contexte}
+          formulaire={declaration && contexte.mode === "apporteur" ? declaration(lignes) : null}
+        />
+        <CommentBienDeclarer contexte={contexte} lignes={lignes} />
 
         {declarations.length === 0 ? null : affichees.length === 0 ? (
           <p className="text-fg-soft text-[18px]">{T.filtreVide}</p>
         ) : (
-          <ListeDeclarations
-            declarations={affichees}
+          <ListeGroupee
+            groupes={groupes}
+            indisponibles={indisponibles}
+            filtre={filtre}
+            commissions={commissions}
             contratDepuis2_8={dossier.contratDepuis2_8 ?? false}
           />
         )}

@@ -20,6 +20,22 @@ export const TEXTES_ENTREPRISES = {
 
   videPhrase: "Déclarez votre première entreprise",
 
+  /** Intertitres des groupes de cartes (les trois premiers sont aussi les tuiles de la bande de résumé). */
+  groupeSuivre: "À suivre en ce moment",
+  groupeProtegees: "Protégées",
+  groupeTerminees: "Terminées",
+  groupeIndisponibles: "Pas disponible",
+
+  voirDetail: "Voir le détail",
+  declareeLe: (date: string) => `Déclarée le ${date}`,
+  reserveeJusquau: (date: string) => `Réservée jusqu'au ${date}`,
+  protegeeJusquau: (date: string) => `Protégée jusqu'au ${date}`,
+  commission: "Commission",
+
+  feuilleTitre: "Déclarer une entreprise",
+  commentTitre: "Comment bien déclarer",
+  commentAide: "Ouvrir l'aide",
+
   demandesTitre: "Demandes de rappel",
   /** « À rappeler avant 14 h 05 » ou « À rappeler avant demain 10 h 05 » : une heure limite, jamais un décompte. */
   aRappelerAvant: (quand: string) => `À rappeler avant ${quand}`,
