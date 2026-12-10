@@ -1,121 +1,282 @@
-// L'AFFICHE A4 de la Journée IA, version APPORTEUR (décision de Will, 10/12/2026) : elle REMPLACE toute autre fiche
-// Journée IA. Module PUR (aucune base, aucun rendu) : les textes validés (maquette `AFFICHE-APPORTEUR-MAQUETTE.html`)
-// et le modèle de l'apporteur (nom, téléphone, photo, QR de SA page, couleurs).
+// L'AFFICHE A4 de la Journée IA, version APPORTEUR, V2.2 (validée par Williams le 10/12/2026, journal 18:45 puis 19:20
+// UTC) : elle REMPLACE toute autre fiche Journée IA. Module PUR (aucune base, aucun rendu) : les textes validés
+// (maquette `AFFICHE-APPORTEUR-MAQUETTE.html`, reprise à l'identique) et le modèle de l'apporteur (nom, téléphone,
+// photo, QR de SA page, couleurs).
 //
-// Règles de contenu (MEMO-JOURNEE-IA-DECISIONS-WILLIAMS.md) : ni questionnaire, ni durée du premier échange, ni
-// « prix ferme », jamais « TPE et PME » seuls, jamais « garanti », aucun point d'exclamation. L'outil offert se
-// nomme « Le Bras droit IA, votre assistant intelligent ». Libellé côté client : « Votre contact Axion-IA.com ».
+// Règles de contenu (MEMO-JOURNEE-IA-DECISIONS-WILLIAMS.md, points 4 à 16) : ni questionnaire, ni durée du premier
+// échange, ni « prix ferme », jamais « TPE et PME » seuls, jamais « obligatoire », jamais « collaborateurs », aucun
+// point d'exclamation. Seule occurrence de « garanti » : « non garanti » (exemple de calcul, exigé par le juriste).
+// L'outil offert se nomme « Le Bras droit IA, votre assistant intelligent » ; le kit conformité IA est un CADEAU
+// DISTINCT. Version apporteur : AUCUN bouton « Réserver un appel » ni adresse axion-ia.com/appel dans le texte :
+// l'appel à l'action est l'apporteur (prénom, téléphone en grand, QR de sa page). Libellé : « Votre contact
+// Axion-IA.com ».
 
 import { formaterTelephone } from "../carte-visite";
 import type { PaletteFiche } from "@/lib/equipe/palette";
 
 export { CLE_AFFICHE_JOURNEE_IA } from "./catalogue";
 
+/** Adresse du QR quand la page de la personne n'est pas en ligne (jamais affichée en toutes lettres sur l'affiche). */
 export const URL_APPEL = "https://axion-ia.com/appel";
-export const LIBELLE_URL_APPEL = "axion-ia.com/appel";
 export const LIBELLE_CONTACT = "Votre contact Axion-IA.com";
 
-/** Les six gains du recto, dans l'ordre de la maquette. `badge` : pastille après le titre. */
+const NB = "\u00A0";
+
+/** Le bandeau du recto : trois moments de la journée. */
+export const BANDEAU_JOUR: readonly { titre: string; texte: string; suite?: string }[] = [
+  { titre: "Le matin", texte: `l'audit de vos tâches, chez${NB}vous.` },
+  { titre: "L'après-midi", texte: `la formation de vos équipes (jusqu'à${NB}15).` },
+  {
+    titre: "Le soir",
+    texte: "vous savez déjà où vous gagnez.",
+    suite: `Puis votre rapport chiffré, sous 10${NB}jours ouvrés.`,
+  },
+];
+
+/** L'en-tête du héros (à droite du logo). */
+export const ENTETE_RECTO = {
+  offre: "La Journée IA",
+  cible: "Entreprises, associations, collectivités",
+  zone1: `dans vos locaux, partout en France, outre-mer compris,`,
+  zone2: `et pour les entreprises françaises à l'étranger · en français ou en anglais`,
+} as const;
+
+/** La promesse du héros et ses compléments. */
+export const PROMESSE = {
+  gains1: "de gains ",
+  gains2: "identifiés",
+  gains3: " par an.",
+  plancherGras: `10${NB}000${NB}€, c'est le plancher, pas le plafond${NB}:`,
+  plancher: " votre rapport chiffre tous les gains trouvés chez vous.",
+  prix: `1${NB}490${NB}€${NB}HT`,
+  gain: `10${NB}000${NB}€`,
+  fois: `Plus de 6${NB}fois le${NB}prix.`,
+  renvoi: "Exemple de calcul au verso.",
+} as const;
+
+/** Le cachet du recto (quatre lignes). */
+export const CACHET = ["Sinon,", "la journée est", "remboursée", "INTÉGRALEMENT."] as const;
+
+/** Le Bras droit IA : la carte vedette du recto (gratuit 1 an). */
+export const BRAS_DROIT = {
+  titre: "Le Bras droit IA",
+  badge: `GRATUIT 1${NB}AN`,
+  sous: "votre assistant intelligent, inclus avec la journée",
+  p1: "Réglé sur votre métier et sur chaque poste, pensé pour faire gagner du temps à chacun, ",
+  pGras: `tous les jours, pendant 1${NB}an`,
+  p2: ".",
+  postes: ["Un e-mail client rédigé", "Un compte rendu dicté", "Un devis relu avant envoi"],
+  valeurHaut: `Exemple${NB}: 10${NB}min gagnées par jour`,
+  valeur: `1${NB}semaine`,
+  valeurBas: "de travail rendue par an, par personne.",
+  etoiles: "***",
+} as const;
+
+/** Les six gains du recto (pile), dans l'ordre de la maquette. `val` : la valeur à droite (haut, grand, bas). */
 export const GAINS_RECTO: readonly {
   titre: string;
-  badge?: string;
   texte: string;
   gras?: string;
   etoiles?: string;
+  val: { haut?: string; grand: string; bas?: string };
 }[] = [
   {
-    titre: "Au moins 10 000 € trouvés",
-    texte: "Chez vous, chiffrés en euros.",
-    gras: "Sinon, la journée est remboursée.",
-    etoiles: "Et souvent bien plus.",
+    titre: `Au moins 10${NB}000${NB}€ trouvés`,
+    texte: "Chiffrés chez vous. Sinon, journée remboursée intégralement.",
+    etoiles: "*",
+    val: { haut: "par an", grand: `10${NB}000${NB}€` },
   },
   {
-    titre: "Des heures gagnées dès le lendemain",
-    texte:
-      "Votre équipe formée l'après-midi, jusqu'à 15 personnes. Conforme à l'AI Act, attestation pour chacun.",
-  },
-  {
-    titre: "Le Bras droit IA, votre assistant intelligent",
-    badge: "GRATUIT 1 AN",
-    texte: "Il fait gagner des heures à vos équipes,",
-    gras: "tous les jours.",
-  },
-  {
-    titre: "Votre entreprise mise en avant",
-    badge: "OFFERT",
-    texte:
-      "Votre page sur Axion-IA.com, avec un lien vers votre site : plus visible sur Google, plus de clients.",
+    titre: "Vos équipes formées",
+    texte: `L'AI${NB}Act vous demande d'agir pour la maîtrise de l'IA de vos équipes${NB}: la formation y répond, attestation pour chacun.`,
+    val: { haut: "jusqu'à", grand: `15${NB}pers.` },
   },
   {
     titre: "Votre rapport de gains",
-    texte:
-      "Tout ce que vous pouvez gagner, en heures et en euros, et le plan pour y arriver. Vos priorités dès le soir.",
+    texte: `Vos gains en heures et en euros, sous 10${NB}jours ouvrés.`,
+    val: { haut: "le plan sur", grand: `90${NB}jours` },
   },
   {
-    titre: "La journée offerte pour la suite",
-    texte: "Vous nous confiez l'automatisation et l'intégration de l'IA sous 60 jours ?",
-    gras: "Les 1 490 € sont déduits.",
+    titre: "Votre structure mise en avant",
+    texte: `Votre page sur Axion-IA.com, avec un lien vers votre site${NB}: pour être mieux trouvé.`,
+    val: { haut: "sur", grand: "Google", bas: "et les IA" },
+  },
+  {
+    titre: "La journée déduite de la suite",
+    texte: `Automatisation et IA confiées sous 60${NB}jours${NB}: `,
+    gras: `vos 1${NB}490${NB}€${NB}HT sont déduits.`,
     etoiles: "**",
+    val: { haut: "déduits", grand: `1${NB}490${NB}€`, bas: "HT" },
+  },
+  {
+    titre: "Votre kit conformité IA, offert",
+    texte: `Registre IA, preuves de formation, charte d'usage${NB}: prêts à montrer.`,
+    val: { haut: "en plus", grand: "offert" },
   },
 ];
 
+/** La case « Tout cela, pour » qui ferme la pile. */
+export const TOTAL_PILE = {
+  lbl: "Tout cela, pour",
+  prix: `1${NB}490${NB}€${NB}HT`,
+  fin: ", une fois.",
+  pers: `Moins de 100${NB}€${NB}HT par personne formée (groupe de 15).`,
+  pire: "Au pire, remboursée intégralement.",
+  etoile: "*",
+  mieux: " Au mieux, des années de gains.",
+} as const;
+
+const FIN_MENTION = `Conditions${NB}: axion-ia.com/conditions-generales. AXION IA SAS, RCS 108${NB}018${NB}631.`;
+const BRAS_MENTION = `Bras droit IA${NB}: 12 mois inclus, puis aucun abonnement automatique. `;
+const REMBOURSEMENT = `Gains chiffrés au rapport, non encaissés. Moins de 10${NB}000${NB}€${NB}HT par an${NB}: journée remboursée intégralement (TVA comprise) sur demande écrite sous 30 jours, décideur et équipe prévue présents à l'audit${NB}; un remboursement par SIREN ou groupe. `;
+const DEDUCTION = `Devis de mise en place signé sous 60 jours, dès 5${NB}000${NB}€${NB}HT. `;
+
 export const MENTION_RECTO = {
-  gras1: "*Gains identifiés :",
-  corps1:
-    " chiffrés dans votre rapport, pas encaissés. Sinon, remboursement sur demande écrite sous 30 jours après le rapport, si le décideur et les personnes prévues sont présents à l'audit. Une fois par entreprise, organisation ou groupe ; hors dépassements horaires. Prix HT. ",
-  gras2: "**Déduction :",
-  corps2:
-    " devis de mise en place recommandée au rapport, signé sous 60 jours, dès 5 000 € HT hors abonnement et maintenance ; une fois ; hors formations ; sauf journée remboursée. Conditions au verso et axion-ia.com/conditions-generales. AXION IA SAS, RCS 108 018 631.",
+  gras1: "*",
+  corps1: REMBOURSEMENT,
+  gras2: "**",
+  corps2: DEDUCTION,
+  gras3: "***",
+  corps3: `Exemple de calcul, non garanti. ${BRAS_MENTION}${FIN_MENTION}`,
+} as const;
+
+export const MENTION_VERSO = {
+  gras1: "*",
+  corps1: REMBOURSEMENT,
+  gras2: "**",
+  corps2: `${DEDUCTION}${BRAS_MENTION}${FIN_MENTION}`,
+} as const;
+
+/** Le haut du verso. */
+export const ENTETE_VERSO = {
+  sur1: "La Journée IA",
+  sur2: " · Entreprises, associations, collectivités · France, outre-mer, étranger · FR / EN",
+  titre1: `Au moins 10${NB}000${NB}€ de gains `,
+  titre2: "identifiés",
+  titre3: ` par${NB}an.`,
+  titre4: "Sinon, la journée est remboursée INTÉGRALEMENT.",
+} as const;
+
+/** L'exemple de calcul du verso (chiffres fictifs). */
+export const EXEMPLE_VERSO = {
+  titre: "Exemple de calcul,",
+  sous: "pas un résultat client",
+  gras1: `Chiffres fictifs${NB}:`,
+  corps: ` 4${NB}personnes × 2${NB}h gagnées par semaine × 45${NB}semaines × 30${NB}€/h = `,
+  gras2: `10${NB}800${NB}€ par an.`,
+  pied: "Les vôtres sont dans votre rapport, tâche par tâche.",
 } as const;
 
 export const ETAPES_VERSO: readonly { titre: string; texte: string }[] = [
-  { titre: "On en parle.", texte: "Gratuit, en visio ou par téléphone." },
-  { titre: "La date.", texte: "Un devis écrit ; rien à payer en ligne." },
-  { titre: "Le matin, l'audit.", texte: "Dans vos locaux : où partent vos heures." },
-  { titre: "L'après-midi, la formation.", texte: "Jusqu'à 15 personnes, sur leurs dossiers." },
-  { titre: "Le rapport.", texte: "Sous 10 jours ouvrés, avec le plan sur 90 jours." },
+  { titre: "On en parle.", texte: "Un échange gratuit, en visio ou par téléphone." },
+  { titre: "La date.", texte: "Un devis, et c'est calé." },
+  { titre: "Le matin, l'audit.", texte: `Dans vos locaux${NB}: où partent vos heures.` },
+  { titre: "L'après-midi, la formation.", texte: "Jusqu'à 15 personnes, sur leurs tâches." },
+  { titre: "Le rapport.", texte: `Sous 10 jours ouvrés, avec le plan sur 90${NB}jours.` },
 ];
 
-export const METIERS_VERSO: readonly { metier: string; texte: string }[] = [
-  { metier: "Commercial", texte: "compte rendu et relance, depuis une dictée." },
-  { metier: "Accueil", texte: "un brouillon de réponse, sans promettre de délai." },
-  { metier: "Chantier", texte: "un compte rendu propre, tiré de ses notes." },
-  { metier: "Achats", texte: "trois devis comparés ligne par ligne." },
-  { metier: "Comptabilité", texte: "une formule de tableur, sans aucune donnée." },
-  { metier: "RH", texte: "une offre d'emploi, déclinée en trois formats." },
-  { metier: "Tout le monde", texte: "deux consignes essayées, à relancer lundi." },
+export const TITRE_FRISE = {
+  gras: "Comment ça se passe, ",
+  em: "chez vous",
+  cap: "Aucune suite imposée.",
+} as const;
+
+/** Le tableau du verso : l'équipe le soir, et chaque jour avec le Bras droit IA. */
+export const TABLEAU_VERSO = {
+  titre1: "Le soir, votre équipe sait faire. ",
+  titre2: "Et chaque jour,",
+  titre3: " son Bras droit IA l'aide.",
+  badge: `GRATUIT 1${NB}AN`,
+  entetes: ["Poste", "Le soir de la journée", "Chaque jour, avec le Bras droit IA"],
+  lignes: [
+    [
+      "Direction",
+      "ses priorités, tirées de l'audit",
+      "courriers, synthèses et décisions préparés vite",
+    ],
+    [
+      "Commercial",
+      "compte rendu et relance, depuis une dictée",
+      "relances et propositions prêtes en minutes",
+    ],
+    ["Accueil", "un brouillon de réponse client", "les réponses aux questions courantes"],
+    [
+      "Terrain",
+      "un compte rendu propre, tiré de ses notes",
+      "ses comptes rendus du jour, sans ressaisie",
+    ],
+    ["Comptabilité", "la formule de tableur qui manquait", "ses tableaux et synthèses du mois"],
+    ["RH", "une offre d'emploi, en trois formats", "offres, notes et réponses aux salariés"],
+  ],
+} as const satisfies {
+  titre1: string;
+  titre2: string;
+  titre3: string;
+  badge: string;
+  entetes: readonly string[];
+  lignes: readonly (readonly string[])[];
+};
+
+/** Les deux cartes du verso : le remboursement, la déduction. */
+export const CARTES_VERSO = {
+  rembTitre1: "Le remboursement, ",
+  rembTitre2: "en clair",
+  remb1: `Votre rapport chiffre chaque gain, ligne par ligne, à partir de vos heures et de votre coût horaire${NB}: tout se vérifie. Moins de 10${NB}000${NB}€${NB}HT par an${NB}? `,
+  rembGras: "La journée vous est remboursée intégralement.",
+  rembEtoile: "*",
+  signe: "Williams Jullin, fondateur d'Axion-IA.com",
+  dedTitre1: `Vous nous confiez l'automatisation de vos tâches et l'intégration de l'IA dans les 60 jours${NB}? `,
+  dedPrix: `Vos 1${NB}490${NB}€${NB}HT`,
+  dedTitre2: " sont déduits",
+  dedEtoiles: "**",
+  dedPour: ", pour faire grimper votre productivité et votre rentabilité.",
+  prixTtc: `1${NB}490${NB}€${NB}HT la journée (1${NB}788${NB}€${NB}TTC).`,
+} as const;
+
+export const QUESTIONS_VERSO: readonly {
+  question: string;
+  texte: string;
+  gras?: string;
+  etoiles?: string;
+  fin?: string;
+}[] = [
+  {
+    question: `« Et nos données${NB}? »`,
+    texte: "La journée fixe avec vous ",
+    gras: "ce qu'on confie à l'IA, et ce qu'on ne lui confie jamais.",
+  },
+  {
+    question: `« Et après la journée${NB}? »`,
+    texte: `Vous avançez seul avec le plan, ou vous nous confiez la suite${NB}: `,
+    gras: `vos 1${NB}490${NB}€${NB}HT sont alors déduits.`,
+    etoiles: "**",
+  },
+  {
+    question: "« Nous sommes une association, une collectivité. »",
+    texte: `La journée est la même${NB}: l'audit part de vos tâches, quelles qu'elles soient.`,
+  },
+  {
+    question: "« Nous utilisons déjà ChatGPT. »",
+    texte: "Chacun s'en sert à sa façon. La journée donne à vos équipes ",
+    gras: "des règles communes",
+    fin: ", une méthode, et un Bras droit IA réglé sur vos métiers.",
+  },
 ];
 
-export const QUESTIONS_VERSO: readonly { question: string; gras?: string; texte: string }[] = [
-  {
-    question: "« Et si vous ne trouvez pas 10 000 € ? »",
-    gras: "La journée est remboursée.*",
-    texte: "Hors de portée dès l'échange ? Nous ne vous la vendons pas.",
-  },
-  {
-    question: "« Qui vérifie les gains ? »",
-    gras: "Vous.",
-    texte:
-      "Chaque ligne du rapport donne ses heures, votre coût horaire et son calcul : rien n'est caché, tout se vérifie.",
-  },
-  {
-    question: "« Nous sommes une association, une collectivité. »",
-    texte: "La journée est la même : l'audit part de vos tâches, quelles qu'elles soient.",
-  },
-  {
-    question: "« Nous utilisons déjà ChatGPT. »",
-    texte:
-      "Chacun s'en sert à sa façon. La journée donne à vos équipes des règles communes, écrites avec vous, et une méthode.",
-  },
-];
+/** La note AI Act (art. 4), formulation validée par le juriste : « vous demande », jamais « obligatoire ». */
+export const AI_ACT_VERSO = {
+  a1: "L'",
+  a2: "AI Act (art. 4)",
+  a3: ` vous demande de prendre des mesures pour favoriser la maîtrise de l'IA de vos équipes${NB}: la formation de l'après-midi y répond, attestation pour chacun. `,
+  k1: `En plus, votre kit conformité IA, offert${NB}:`,
+  k2: ` le registre de vos usages d'IA, les attestations de formation et votre charte d'usage, prêts à montrer. Il vous aide à être en règle (AI${NB}Act, RGPD).`,
+} as const;
 
-export const MENTION_VERSO = {
-  gras1: "*Garantie de remboursement (CGV 47.10).",
-  corps1:
-    " Moins de 10 000 € HT de gains identifiés sur 12 mois ? Journée remboursée sur demande écrite sous 30 jours ; décideur et personnes prévues présents à l'audit ; une fois par SIREN, organisation ou groupe ; hors dépassements horaires. Gains estimés, non encaissés. ",
-  gras2: "**Déduction (CGV 47.7).",
-  corps2:
-    " Devis de mise en place recommandée au rapport, signé sous 60 jours, dès 5 000 € HT hors abonnement ; une fois ; hors formations ; sauf journée remboursée. 1 788 € TTC. AXION IA, SAS, RCS 108 018 631. Conditions : axion-ia.com/conditions-generales · mentions légales : axion-ia.com/mentions-legales.",
+/** L'appel à l'action de la bande du bas : « Parlons-en : appelez [Prénom]. », jamais de bouton. */
+export const APPEL = {
+  titre: "Parlons-en : ",
+  verbe: "appelez ",
+  sans: "Échange gratuit, sans engagement.",
 } as const;
 
 /** Les couleurs de l'affiche : celles de la page web v4 de la personne (palette = `presenteeComme`, jamais le prénom). */
@@ -124,6 +285,8 @@ export interface CouleursAffiche {
   clair: string;
   /** Pastille « GRATUIT 1 AN » : or vif de la maquette (jaune charte), identique pour tous. */
   badge: string;
+  /** Accent des mots en italique du héros et de la bande d'appel : l'or/anis de la palette, sinon le corail de la charte. */
+  corail: string;
   /** Prune, vert, ou brique : liseré de la photo et initiales. */
   perso: string;
   /** Halos du fond sombre ; `null` : le fond sombre sans halo (dégradé encre → mocha d'origine). */
@@ -135,6 +298,7 @@ export function couleursAffiche(palette: PaletteFiche | null): CouleursAffiche {
     return {
       clair: "#e5a419",
       badge: "#e5a419",
+      corail: "#e5a419",
       perso: "#8c1d5e",
       halos: { a: "#8c1d5e", b: "#e5a419", c: "#b23f16" },
     };
@@ -142,10 +306,11 @@ export function couleursAffiche(palette: PaletteFiche | null): CouleursAffiche {
     return {
       clair: "#bcc93c",
       badge: "#bcc93c",
+      corail: "#bcc93c",
       perso: "#1c5b38",
       halos: { a: "#1c6e42", b: "#bcc93c", c: "#b23f16" },
     };
-  return { clair: "#ffb000", badge: "#ffb21a", perso: "#b23f16", halos: null };
+  return { clair: "#ffb000", badge: "#ffb21a", corail: "#eb8560", perso: "#b23f16", halos: null };
 }
 
 export interface DonneesAffiche {
@@ -196,7 +361,7 @@ export function modeleAffiche(d: DonneesAffiche): ModeleAffiche {
     legendeQr:
       d.pageEnLigne && prenom !== ""
         ? `Scannez : la page de ${prenom}`
-        : "Scannez pour réserver un appel",
+        : "Scannez pour en savoir plus",
     couleurs: couleursAffiche(d.palette),
   };
 }
