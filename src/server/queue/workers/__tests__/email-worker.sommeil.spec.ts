@@ -109,20 +109,24 @@ function sansEnvoiNiEchec() {
 
 describe("worker — e-mail en sommeil", () => {
   it("job en file : terminé sans erreur, journal annulé une fois, rien d'envoyé", async () => {
-    await expect(processeur()(job(SOMMEIL))).resolves.toBeUndefined();
+    await expect(processeur()(job(SOMMEIL))).resolves.toEqual({ retenu: expect.any(String) });
     sansEnvoiNiEchec();
     expect(d.annuler).toHaveBeenCalledTimes(1);
     expect(d.annuler).toHaveBeenCalledWith("email-x", TRACE);
   });
 
   it("rejeu / nouvel essai (attemptsMade 3) : même résultat", async () => {
-    await expect(processeur()(job(SOMMEIL, { attemptsMade: 3 }))).resolves.toBeUndefined();
+    await expect(processeur()(job(SOMMEIL, { attemptsMade: 3 }))).resolves.toEqual({
+      retenu: expect.any(String),
+    });
     sansEnvoiNiEchec();
     expect(d.annuler).toHaveBeenCalledWith("email-x", TRACE);
   });
 
   it("job sans id : pas d'erreur, pas d'annulation, pas d'envoi", async () => {
-    await expect(processeur()(job(SOMMEIL, { id: undefined }))).resolves.toBeUndefined();
+    await expect(processeur()(job(SOMMEIL, { id: undefined }))).resolves.toEqual({
+      retenu: expect.any(String),
+    });
     sansEnvoiNiEchec();
     expect(d.annuler).not.toHaveBeenCalled();
   });

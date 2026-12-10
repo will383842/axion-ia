@@ -29,6 +29,11 @@ import {
   lireVuePageEquipe,
   pageEquipeDemandable,
 } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import {
+  CHAMP_PHOTO_ESPACE,
+  ficheAUnePhotoUtilisable,
+  photoEspaceAReprendre,
+} from "@/features/apporteurs-reseau/page-equipe-photo-espace";
 import { validerApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
 import { annulerRefus, enregistrerRefus } from "@/features/apporteurs-reseau/page-equipe-refus";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
@@ -114,7 +119,8 @@ async function contexte(
 ): Promise<{ ctx: Contexte | null; retour: string }> {
   const id = txt(fd, "id");
   const jeton = txt(fd, "jeton");
-  const retour = `/apporteur/dossier/${segment(id)}/${segment(jeton)}/ma-page`;
+  // `?e=indisponible` : un lien qui ne mène à rien affiche un message, jamais une page muette.
+  const retour = `/apporteur/dossier/${segment(id)}/${segment(jeton)}/ma-page?e=indisponible`;
   if (!id || !jeton || id.toLowerCase() === ID_DOSSIER_EXEMPLE) return { ctx: null, retour };
   const dossier = await lireDossierParLien(id, jeton);
   if (!dossier || etatDeLaPage(dossier.statut) !== "signe" || dossier.restreint) {
@@ -126,6 +132,28 @@ async function contexte(
     return { ctx: null, retour };
   }
   return { ctx: { dossier, base: `/apporteur/dossier/${dossier.id}/${segment(jeton)}` }, retour };
+}
+
+/**
+ * La photo à enregistrer : le fichier déposé, sinon (choix « garder ») la photo de l'espace relue côté serveur pour CE
+ * dossier. `reprise` dit que la photo vient de l'espace : un refus de contrôle devient alors « photo_espace ».
+ */
+async function photoAEnregistrer(
+  fd: FormData,
+  dossier: DossierVue,
+  brouillonAUnePhoto: boolean,
+): Promise<{ photo: Buffer | null; reprise: boolean }> {
+  const deposee = await photoDuFormulaire(fd);
+  if (deposee !== null) return { photo: deposee, reprise: false };
+  const vue = await lireVuePageEquipe(dossier);
+  const espace = await photoEspaceAReprendre({
+    apporteurId: dossier.id,
+    choix: fd.get(CHAMP_PHOTO_ESPACE),
+    photoDeposee: null,
+    brouillonAUnePhoto,
+    ficheAUnePhoto: ficheAUnePhotoUtilisable(vue),
+  });
+  return { photo: espace, reprise: espace !== null };
 }
 
 async function limiteBrouillonAtteinte(dossierId: string): Promise<boolean> {
@@ -149,12 +177,14 @@ async function traiterBrouillon(fd: FormData): Promise<string> {
   if (!ctx) return retour;
   try {
     if (await limiteBrouillonAtteinte(ctx.dossier.id)) return `${ctx.base}/ma-page?e=limite`;
+    const ancien = await lireBrouillon(ctx.dossier.id);
+    const { photo, reprise } = await photoAEnregistrer(fd, ctx.dossier, ancien?.aUnePhoto === true);
     const r = await enregistrerBrouillon(ctx.dossier.id, {
-      reponses: reponsesDuFormulaire(fd, (await lireBrouillon(ctx.dossier.id))?.reponses ?? {}),
+      reponses: reponsesDuFormulaire(fd, ancien?.reponses ?? {}),
       afficherVille: fd.get("afficherVille") === "oui",
-      photo: await photoDuFormulaire(fd),
+      photo,
     });
-    if (!r.ok) return `${ctx.base}/ma-page?e=${r.code}#groupe-photo`;
+    if (!r.ok) return `${ctx.base}/ma-page?e=${reprise ? "photo_espace" : r.code}#groupe-photo`;
     return `${ctx.base}/ma-page?ok=brouillon`;
   } catch {
     signalerErreur();
@@ -238,24 +268,22 @@ async function traiterPreparation(fd: FormData): Promise<string> {
   const jeton = txt(fd, "jeton");
   try {
     if (await limiteBrouillonAtteinte(dossier.id)) return `${base}/ma-page?e=limite`;
-    const reponses = reponsesDuFormulaire(fd, (await lireBrouillon(dossier.id))?.reponses ?? {});
+    const ancien = await lireBrouillon(dossier.id);
+    const reponses = reponsesDuFormulaire(fd, ancien?.reponses ?? {});
     const afficherVille = fd.get("afficherVille") === "oui";
+    const { photo, reprise } = await photoAEnregistrer(fd, dossier, ancien?.aUnePhoto === true);
     // 1. D'ABORD le brouillon : rien n'est jamais perdu.
-    const sauve = await enregistrerBrouillon(dossier.id, {
-      reponses,
-      afficherVille,
-      photo: await photoDuFormulaire(fd),
-    });
+    const sauve = await enregistrerBrouillon(dossier.id, { reponses, afficherVille, photo });
     // 2. Validation : toutes les erreurs d'un coup.
     const octets = await lirePhotoBrouillon(dossier.id);
     const vue = await lireVuePageEquipe(dossier);
     const photoDeLaFiche =
       vue.aUnePhoto && vue.etat !== "retiree" && vue.etat !== "photo_a_refaire";
     const codes = codesDuSchema(reponses, octets !== null || photoDeLaFiche);
-    if (!sauve.ok) codes.push(sauve.code);
+    if (!sauve.ok) codes.push(reprise ? "photo_espace" : sauve.code);
     else if (octets === null && !photoDeLaFiche) codes.push("photo_manque");
     if (fd.get("accord") !== "oui") codes.push("accord");
-    if (codes.length > 0) return `${base}/ma-page?e=${codes.join(",")}`;
+    if (codes.length > 0) return `${base}/ma-page?e=${codes.join(",")}#erreurs`;
 
     // 3. La fiche, à l'état « en_apercu ».
     const commun = {

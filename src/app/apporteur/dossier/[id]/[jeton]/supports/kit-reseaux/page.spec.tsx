@@ -6,7 +6,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   dossier: null as Record<string, unknown> | null,
   actif: true,
-  etat: "pret" as "pret" | "page-hors-ligne" | "sans-accord" | "indisponible",
+  etat: "pret" as "pret" | "sans-page" | "page-hors-ligne" | "sans-accord" | "indisponible",
+  refus: false,
+  appels: [] as unknown[][],
   google: false,
 }));
 vi.mock("server-only", () => ({}));
@@ -50,14 +52,21 @@ vi.mock("@/features/apporteurs-reseau/supports/reseaux", () => {
   });
   return {
     CLES_RESEAUX: ["facebook", "instagram", "linkedin", "tiktok", "google-business"],
-    lirePersonneKit: vi.fn(async () =>
-      h.etat === "pret"
+    lirePersonneKit: vi.fn(async (...a: unknown[]) => {
+      h.appels.push(a);
+      return h.etat === "pret"
         ? {
             etat: "pret",
             personne: { url: "https://axion-ia.com/fr/equipe/lea", jetonPhoto: "a".repeat(32) },
           }
-        : { etat: h.etat },
-    ),
+        : h.etat === "sans-page"
+          ? {
+              etat: "sans-page",
+              refusPage: h.refus,
+              personne: { url: "https://axion-ia.com", jetonPhoto: null, sansPage: true },
+            }
+          : { etat: h.etat };
+    }),
     kitDe: (personne: { url: string }) => ({
       personne,
       descriptif: {
@@ -100,6 +109,8 @@ const texte = (x: string) =>
 beforeEach(() => {
   h.actif = true;
   h.etat = "pret";
+  h.refus = false;
+  h.appels.length = 0;
   h.google = false;
   h.dossier = { id: ID, statut: "signe", restreint: false, prenom: "Lea", nom: "Marchand" };
 });
@@ -121,6 +132,41 @@ describe("la page « Mon kit réseaux »", () => {
     expect(x).toContain("Court démo");
     expect(x).toMatch(/value="https:\/\/axion-ia\.com\/fr\/equipe\/lea"/);
     expect(x).toContain("data-prompt-photo");
+  });
+
+  it("sans page : le prénom du dossier est passé, bandeau + « Créer ma page », lien = accueil, visuels sans « photo requise »", async () => {
+    h.etat = "sans-page";
+    const x = await rendre();
+    const t = texte(x);
+    expect(h.appels[0]).toEqual([ID, "Lea"]);
+    expect(t).toContain(
+      "Avec votre page, vos visuels porteront votre photo et un lien à votre nom.",
+    );
+    expect(x).toContain(`href="/apporteur/dossier/${ID}/jeton-valide/ma-page"`);
+    expect(t).toContain("Créer ma page");
+    expect(x).toContain('data-kit-sans-page="invitation"');
+    expect(x).toContain("/supports/kit-reseaux/facebook/banniere-telephone/png");
+    expect(x).not.toContain("data-sans-photo");
+    expect(x).toMatch(/value="https:\/\/axion-ia\.com"/);
+    expect(x).not.toContain("/fr/equipe/");
+    expect(t).toContain("Le lien d'Axion-IA.com");
+    expect(x).not.toContain("data-prompt-photo");
+  });
+
+  it("sans page et « Je ne souhaite pas de page » : pas de bouton, un lien discret", async () => {
+    h.etat = "sans-page";
+    h.refus = true;
+    const x = await rendre();
+    expect(x).toContain('data-kit-sans-page="refus"');
+    expect(texte(x)).not.toContain("Avec votre page, vos visuels");
+    expect(x).toContain("/ma-page");
+    const bandeau = x.slice(x.indexOf("data-kit-sans-page"), x.indexOf('<nav class="mt-8"'));
+    expect(bandeau).not.toContain("border-2");
+  });
+
+  it("page en ligne : aucun bandeau « sans page » (le kit normal a repris)", async () => {
+    const x = await rendre();
+    expect(x).not.toContain("data-kit-sans-page");
   });
 
   it("l'onglet demandé par l'adresse change d'écran ; un réseau inconnu retombe sur le premier", async () => {
@@ -155,6 +201,7 @@ describe("la page « Mon kit réseaux »", () => {
     ["dossier introuvable", () => void (h.dossier = null)],
     ["non signé", () => void (h.dossier = { ...h.dossier, statut: "invite" })],
     ["restreint", () => void (h.dossier = { ...h.dossier, restreint: true })],
+    ["dossier retiré du réseau", () => void (h.dossier = { ...h.dossier, statut: "refuse" })],
   ])("%s : écran « Réservé »", async (_n, regler) => {
     regler();
     const x = await rendre();
@@ -200,6 +247,30 @@ describe("la vue du kit", () => {
     expect(t.indexOf("Étape 1")).toBeLessThan(t.indexOf("Étape 2"));
     expect(t).toContain("Premier geste");
     expect(t).not.toContain("arrivent bientôt");
+  });
+
+  it("un repère d'écran n'apparaît jamais seul : il est précédé de « À repérer : »", () => {
+    const avec = {
+      ...(kit as unknown as { reseaux: Array<Record<string, unknown>> }),
+    };
+    const k = {
+      ...avec,
+      reseaux: [
+        {
+          ...avec.reseaux[0],
+          etapesAdaptees: [
+            {
+              numero: 2,
+              titre: "Changez votre photo de profil",
+              texte: "Touchez votre photo.",
+              repereEcran: "l'icône appareil photo sur votre photo",
+            },
+          ],
+        },
+      ],
+    } as never;
+    const t = texte(renderToStaticMarkup(<VueKitReseaux ctx={ctx} kit={k} />));
+    expect(t).toContain("À repérer : l'icône appareil photo sur votre photo.");
   });
 
   it("vue console : aucun lien, aucun jeton", () => {
