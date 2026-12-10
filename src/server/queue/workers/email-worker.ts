@@ -3,7 +3,7 @@
 // Consume la queue `emails` : pour chaque job, render le template React Email
 // (via @react-email/render) puis envoie via Nodemailer.
 //
-// En dev  → Mailhog UI (http://localhost:8025) intercepte tout.
+// En dev  → Mailpit UI (http://localhost:8025) intercepte tout.
 // En prod → SMTP **ZeptoMail** (`smtp.zeptomail.eu:587`), depuis le 2026-08-16.
 //           Avant : Zoho Mail (`smtp.zoho.eu`) depuis le 2026-05-13, et avant
 //           encore, un en-tête qui annonçait « PowerMTA local sur Hetzner »

@@ -370,6 +370,11 @@ export const VARIANTES_EXEMPLE: Readonly<
       photoMotif: "La photo est nette et bien éclairée",
     },
   },
+  "apporteur-page-refusee": {
+    "avec-mot": {
+      note: "Votre présentation reste trop courte : dites-nous un peu plus sur votre parcours.",
+    },
+  },
   "apporteur-invitation-appel": {
     offre: { offreEmploi: "Chargé de projet IA" },
   },

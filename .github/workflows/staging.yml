@@ -1,8 +1,12 @@
 name: Staging · Gate C
 
 on:
-  push:
-    branches: [main]
+  # 2026-12-10 (audit débit C3, `coordination/AUDIT-DEBIT-LIVRAISON-2026-12-10.md`) : le déclencheur
+  # `push` sur main est RETIRÉ. Ce workflow est un bouchon (un POST de webhook, puis deux étapes
+  # `echo … stub`) qui tournait à chaque fusion (222 runs en 3 jours) sans rien mesurer. Il n'est
+  # exigé par aucune protection de branche. Relancer à la main si besoin, en attendant les vrais
+  # tests de staging (Sprint 21/22).
+  workflow_dispatch:
 
 concurrency:
   group: deploy-staging

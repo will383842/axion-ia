@@ -16859,6 +16859,24 @@ model PresentationEtablissement {
   @@map("presentation_etablissement")
 }
 
+/// Déclaration d'entreprise (2026-12-10) : prénom et nom de famille SÉPARÉS de la personne rencontrée, et
+/// adresse de l'établissement. Table séparée sans clé étrangère (fenêtre app/worker) : `presentations_entreprise`
+/// reste intacte, et son `personne_nom` garde « Prénom Nom ». Absente = déclaration d'avant, jamais découpée.
+/// Prénom, nom de famille et adresse sont chiffrés (`encryptPii`). Effacement RGPD : la ligne est ANONYMISÉE, jamais supprimée.
+/// rgpd: dossier-client
+model PresentationCoordonnees {
+  presentationId     String   @id @map("presentation_id") @db.Uuid
+  personnePrenom     String?  @map("personne_prenom") @db.Text
+  personneNomFamille String?  @map("personne_nom_famille") @db.Text
+  adresse            String?  @db.Text
+  /// registre | modifiee | saisie (texte, pas d'énumération : fenêtre app/worker).
+  adresseOrigine     String?  @map("adresse_origine") @db.VarChar(10)
+  creeAt             DateTime @default(now()) @map("cree_at") @db.Timestamptz(3)
+  majAt              DateTime @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+
+  @@map("presentation_coordonnees")
+}
+
 /// Règle « validation au premier rendez-vous tenu » (lot 1, 2026-11-25) : la RÉSERVATION d'une
 /// présentation. L'entreprise présentée est réservée à l'apporteur jusqu'à `reserveeJusquAt` ; elle
 /// est validée par le premier rendez-vous tenu. Table séparée sans clé étrangère (fenêtre

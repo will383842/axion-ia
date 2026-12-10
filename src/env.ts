@@ -40,6 +40,10 @@ export const env = createEnv({
     // ⚠️ Si tu poses `ADMIN_URL_PREFIX=admin-dev-x7k2n9` (valeur publique du repo),
     // l'URL de login est connue de tous → repose uniquement sur le mot de passe.
     ADMIN_URL_PREFIX: z.string().min(1).optional(),
+    // Kit réseaux : liens de la fiche Google OFFICIELLE d'Axion-IA.com. Vides par défaut : tant que
+    // `equipe.kit_google_fiche_officielle` est éteint OU le lien de la fiche vide, l'apporteur ne voit rien de Google.
+    GOOGLE_FICHE_OFFICIELLE_URL: z.string().optional(),
+    GOOGLE_FICHE_AVIS_URL: z.string().optional(),
     ADMIN_EMAIL: z.string().email().optional(),
 
     SMTP_HOST: z.string().default("localhost"),
@@ -861,6 +865,8 @@ export const env = createEnv({
     AUTH_SECRET: process.env.AUTH_SECRET,
     AUTH_URL: process.env.AUTH_URL,
     ADMIN_URL_PREFIX: process.env.ADMIN_URL_PREFIX,
+    GOOGLE_FICHE_OFFICIELLE_URL: process.env.GOOGLE_FICHE_OFFICIELLE_URL,
+    GOOGLE_FICHE_AVIS_URL: process.env.GOOGLE_FICHE_AVIS_URL,
     ADMIN_EMAIL: process.env.ADMIN_EMAIL,
     SMTP_HOST: process.env.SMTP_HOST,
     SMTP_PORT: process.env.SMTP_PORT,

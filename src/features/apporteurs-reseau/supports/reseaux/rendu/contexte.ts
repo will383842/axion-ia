@@ -1,6 +1,8 @@
 import type { ReactElement } from "react";
 import type { jetonsFiche } from "@/lib/equipe/palette";
 import type { PersonneKit, SpecVisuel } from "../types";
+import type { Mesureur } from "./mesure";
+import type { PoliceSatori } from "./polices";
 
 /** Ce que reçoit un gabarit : tout est déjà résolu, aucun accès disque ni base. */
 export interface ContexteGabarit {
@@ -11,12 +13,11 @@ export interface ContexteGabarit {
   logo: string;
   /** Photo publique en PNG data URL, ou `null`. */
   photo: string | null;
-  /**
-   * Mode contrôle (plan § 9.3) : fond blanc, décor et photo masqués, textes et repère en noir. Les briques le
-   * respectent ; un gabarit n'a rien à faire de plus que de les utiliser.
-   */
-  controle: boolean;
+  /** Les polices de satori (le cachet dessine son texte circulaire dans sa propre image). */
+  polices: PoliceSatori[];
+  /** Mesure d'un texte en Manrope 700 ou 800 (largeur en px, sans retour à la ligne). */
+  mesurer: (poids: 700 | 800) => Mesureur;
 }
 
-export type Gabarit = (ctx: ContexteGabarit) => ReactElement;
+export type Gabarit = (ctx: ContexteGabarit) => ReactElement | Promise<ReactElement>;
 export type RegistreGabarits = Partial<Record<SpecVisuel["gabarit"], Gabarit>>;

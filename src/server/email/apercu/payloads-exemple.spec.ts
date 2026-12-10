@@ -210,7 +210,8 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // RELEVÉ À 111 : `entreprise-demande-page-relance` (pages des collaborateurs, E7a) ; champs requis : aucun hors `etape`, `submissionId`, `recueLe` déjà connus.
     // RELEVÉ À 112 : `apporteur-apres-echange` (chantier e-mail après l'échange) ; nouveau champ `demandeUrl`
     // (exemple déclaré), les autres (`piecesJointes`, `rappel`, `motPersonnel`, `contactName`) étant facultatifs.
-    expect(tous.length).toBe(112);
+    // RELEVÉ À 113 : `apporteur-page-refusee` (refus d'une page d'apporteur depuis la console) ; champs tous facultatifs.
+    expect(tous.length).toBe(113);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {

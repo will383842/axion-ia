@@ -1,5 +1,7 @@
 import "server-only";
 
+import { aUnContour, villesDuDepartement } from "@/components/equipe/CarteDepartement";
+import { anneesDeMetier } from "@/components/equipe/RepereCollaborateur";
 import { resoudreFicheEquipe } from "@/lib/equipe/collaborateurs";
 import { accordDe, ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { nomDepartement } from "@/lib/equipe/departements";
@@ -44,13 +46,25 @@ export async function lirePersonneKit(dossierId: string): Promise<EtatKit> {
     const palette = paletteDe(r.membre.categoryAnswers);
     if (accord === "n" || !palette) return { etat: "sans-accord" };
 
-    const pub = fichePublique(ficheDepuisMembre(r.membre).fiche);
+    const { fiche, contenu } = ficheDepuisMembre(r.membre);
+    const pub = fichePublique(fiche);
     if (!pub || pub.estDirigeantPrincipal) return { etat: "indisponible" };
 
     const departement = nomDepartement(pub.departement);
     const intitule = pub.fonction.replace(/\s+/g, " ").trim();
     // `getPublishedMember` a déjà retiré la photo non validée ; `pub.photo` exige vraie photo + consentement daté.
     const jeton = pub.photo ? jetonDeUrl(r.membre.photoUrl1024) : null;
+    // « Ans de métier » comme la page : écart entre l'année de mise à jour et la première année du parcours.
+    const metier = contenu.v2
+      ? anneesDeMetier(contenu.v2, Number(contenu.dateMiseAJour.slice(0, 4)))
+      : null;
+    // Silhouette du département et point de la ville : seulement si le contour existe (métropole) ; sinon pas de carte.
+    const brut = (pub.departement ?? "").trim().toUpperCase();
+    const code = /^\d$/.test(brut) ? `0${brut}` : brut;
+    const codeDep = aUnContour(code) ? code : null;
+    const pointVille = codeDep
+      ? (villesDuDepartement(codeDep, pub.ville, 1).find((v) => v.ici) ?? null)
+      : null;
     const personne: PersonneKit = {
       slug: pub.slug,
       nom: pub.nom,
@@ -62,6 +76,9 @@ export async function lirePersonneKit(dossierId: string): Promise<EtatKit> {
       secteurs: (pub.metiers ?? []).slice(0, 5).map((m) => m.nom),
       ...adressesDe(pub.slug),
       jetonPhoto: jeton,
+      metier,
+      codeDep,
+      pointVille: pointVille ? { x: pointVille.x, y: pointVille.y } : null,
     };
     return { etat: "pret", personne };
   } catch {

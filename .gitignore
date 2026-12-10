@@ -21,6 +21,8 @@ package-lock.json
 /coverage
 /playwright-report
 /test-results
+/test-results-prod
+/playwright-report-prod
 /lhci
 
 # Claude Code agent worktrees + session state (locaux, jamais commités)

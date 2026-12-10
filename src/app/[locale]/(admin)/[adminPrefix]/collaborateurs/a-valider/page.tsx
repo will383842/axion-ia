@@ -287,6 +287,7 @@ export default async function AValiderPage({
                 key={m.updatedAt.toISOString()}
                 initial={ficheInitiale(m, m.similariteMax ?? null)}
                 modeValidation
+                ficheDApporteur={Boolean(m.apporteurReseauId)}
                 textes={textesParFiche.get(m.id)}
               />
               {m.apporteurReseauId ? (

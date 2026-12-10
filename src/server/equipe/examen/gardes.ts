@@ -84,7 +84,7 @@ export function codesDeTextes(
   return CODES_GARDE.filter((c) => codes.has(c));
 }
 
-/** Étage 0 : les dix codes, rendus dans l'ordre de la liste fermée. Un seul « non » bloque la page. */
+/** Étage 0 : les onze codes, rendus dans l'ordre de la liste fermée. Un seul « non » bloque la page. */
 export function gardesLegales(etat: EtatGardes): ResultatGardes {
   const codes = new Set<CodeGarde>();
   // Même règle que `refusMiseEnLigne` (PUB-1a). Elle n'est pas importée : ce module est atteint par le worker,
@@ -97,12 +97,9 @@ export function gardesLegales(etat: EtatGardes): ResultatGardes {
   }
   if (etat.status === "en_apercu") codes.add("apercu_en_cours");
 
-  if (
-    photoBloquePublication(etat) ||
-    (etat.photoKind === "reelle" && etat.photoConsentAt === null)
-  ) {
-    codes.add("consentement_image");
-  }
+  // Deux interdits distincts, tous deux bloquants : le consentement manque, ou la photo attend sa validation.
+  if (etat.photoKind === "reelle" && etat.photoConsentAt === null) codes.add("consentement_image");
+  if (photoBloquePublication(etat)) codes.add("photo_a_valider");
   if (etat.refusActif) codes.add("refus_page");
   if (
     etat.erasureRequestedAt !== null ||

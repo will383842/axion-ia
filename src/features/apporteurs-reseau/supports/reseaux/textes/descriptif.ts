@@ -1,19 +1,24 @@
 /**
- * LE descriptif unique, en 5 longueurs emboîtées, adapté à la personne, avec TOUJOURS le lien de SA page (plan § 5).
- * Pur, déterministe, sans IA. Vouvoiement du lecteur, « je » pour la personne, aucun « ! ».
+ * LE descriptif unique, en 4 longueurs emboîtées, adapté à la personne, avec TOUJOURS le lien de SA page (plan § 5),
+ * dans les termes de MESSAGES-MARQUE § 3.7 et § 4 (validés par Will le 09/12/2026). Pur, déterministe, sans IA.
+ * Vouvoiement du lecteur, « je » pour la personne, aucun « ! ».
  *
- * Emboîtement : `moyen` commence par la 1re phrase de `court` ; `long` commence par `moyen` ; `longSansLien` est
- * `long` sans sa dernière phrase (le lien).
+ * Emboîtement : `moyen` commence par la 1re phrase de `court` ; `long` commence par `moyen`. Il n'y a PLUS de variante
+ * pour Google Business : aucune fiche Google au nom d'un collaborateur (GOOGLE-BUSINESS-AUDIT).
  */
 import { APPEL_DIAGNOSTIC } from "../../fiches/commun";
-import { PHRASE_MISSION, mentionApporteur } from "../../mention";
+import { mentionApporteur } from "../../mention";
 import type { DescriptifPersonne, PersonneKit } from "../types";
-import { ACCROCHE } from "./accroche";
 
-/** [À VALIDER par Will] — phrase de services, constante changeable en une ligne. */
-export const PHRASE_SERVICES =
-  "Je vous présente nos services : audit, formation et mise en place de l'IA.";
-export const PHRASE_STATUT_JE = `J'exerce sous mon propre statut professionnel ; ${PHRASE_MISSION}`;
+/** Une société, un réseau national : jamais « nos services » (c'est Axion-IA.com qui réalise). */
+export const PHRASE_SERVICES = "Une start-up française, des collaborateurs dans toute la France.";
+export const PHRASE_OFFRE = "Formation et intégration de l'IA.";
+export const FIN_TITRE = "Formation et intégration de l'IA en entreprise";
+export const PHRASE_ROLE =
+  "Axion-IA.com forme les équipes à l'IA et la branche sur les outils qu'elles utilisent déjà : devis, relances, factures, comptes rendus, plannings. L'outil prépare, la personne valide.";
+export const PHRASE_REALISE =
+  "Axion-IA.com établit le devis et réalise la mission, avec un seul interlocuteur du début à la fin.";
+export const PHRASE_STATUT_JE = "J'exerce sous mon propre statut professionnel.";
 export const PHRASE_DIAGNOSTIC = `${APPEL_DIAGNOSTIC.titre}${APPEL_DIAGNOSTIC.accent}, ${APPEL_DIAGNOSTIC.texte}`;
 
 export const PLAFONDS = {
@@ -21,7 +26,6 @@ export const PLAFONDS = {
   court: 80,
   moyen: 150,
   long: 1200,
-  longSansLien: 750,
 } as const;
 
 const propre = (s: string): string => s.replace(/\s+/g, " ").trim();
@@ -35,32 +39,38 @@ export function descriptifDe(p: PersonneKit): DescriptifPersonne {
   const mention = mentionApporteur(p.accord);
   const lieu = p.lieu ? ` ${p.lieu}` : "";
 
-  // Titre : « {intitulé} · {Mention}{lieu} », sans intitulé si trop long.
-  const base = `${mention}${lieu}`;
+  // Titre : « {intitulé} · {Mention}{lieu} · Formation et intégration de l'IA en entreprise », sans intitulé si trop long.
+  const base = `${mention}${lieu} · ${FIN_TITRE}`;
   const avecIntitule = p.intitule ? `${p.intitule} · ${base}` : base;
   const titre = propre(avecIntitule.length <= PLAFONDS.titre ? avecIntitule : base);
 
-  // Première phrase : avec le lieu tant que `moyen` tient dans 150, sinon sans.
+  // Première phrase : avec le lieu tant que `court` et `moyen` tiennent, sinon sans (jamais sans la mention).
   const candidates = [`${mention}${lieu}.`, `${mention}.`];
-  const fin = ` ${ACCROCHE}.`;
+  const fin = ` ${PHRASE_OFFRE}`;
   const premiere =
     candidates.find(
-      (c) => c.length <= PLAFONDS.court && `${c}${fin} ${PHRASE_SERVICES}`.length <= PLAFONDS.moyen,
-    ) ?? candidates[1]!;
+      (c) =>
+        `${c}${fin}`.length <= PLAFONDS.court &&
+        `${c}${fin} ${PHRASE_SERVICES}`.length <= PLAFONDS.moyen,
+    ) ??
+    candidates.find((c) => c.length <= PLAFONDS.court) ??
+    candidates[1]!;
   const court = propre(
     `${premiere}${fin}`.length <= PLAFONDS.court ? `${premiere}${fin}` : premiere,
   );
   const moyen = propre(`${premiere}${fin} ${PHRASE_SERVICES}`);
 
-  // Long : secteurs (si 0 secteur : omise), Diagnostic, statut, lien. On rogne par le bas si nécessaire.
-  const secteurs = p.secteurs.length
-    ? `J'accompagne les entreprises${lieu}. Mes secteurs : ${listeFrancaise(p.secteurs)}.`
-    : "";
+  // Long : rôle, présentation (avec les secteurs de la page), Diagnostic, statut, lien. On rogne par le bas.
+  const secteurs = p.secteurs.length ? `, notamment ${listeFrancaise(p.secteurs)}` : "";
+  const presentation = `Je présente Axion-IA.com aux dirigeants${lieu}${secteurs}. ${PHRASE_REALISE}`;
   const corps = (avecSecteurs: boolean, avecStatut: boolean): string =>
     propre(
       [
         moyen,
-        avecSecteurs ? secteurs : "",
+        PHRASE_ROLE,
+        avecSecteurs
+          ? presentation
+          : `Je présente Axion-IA.com aux dirigeants${lieu}. ${PHRASE_REALISE}`,
         PHRASE_DIAGNOSTIC,
         avecStatut ? PHRASE_STATUT_JE : "",
       ].join(" "),
@@ -79,14 +89,5 @@ export function descriptifDe(p: PersonneKit): DescriptifPersonne {
     return `${corps(false, false)} ${lien}`;
   })();
 
-  // Sans lien : `long` privé de sa dernière phrase ; ni URL ni téléphone. Dernier recours : retirer le statut.
-  const longSansLien = (() => {
-    for (const [s, st] of essais) {
-      const t = corps(s, st);
-      if (t.length <= PLAFONDS.longSansLien) return t;
-    }
-    return corps(false, false);
-  })();
-
-  return { titre, court, moyen, long, longSansLien };
+  return { titre, court, moyen, long };
 }
