@@ -1,0 +1,115 @@
+/**
+ * Les actions de l'écran « Ma photo » (DS-18) : changer, revenir à la précédente, retirer.
+ *
+ * CONTRÔLE D'ACCÈS : l'identifiant et le jeton viennent du formulaire et sont REVÉRIFIÉS ici (`lireDossierParLien`) :
+ * on n'agit que sur le dossier que le jeton ouvre. Jamais d'identifiant de photo ni de fiche reçu du client : une
+ * personne ne peut donc viser que SA photo (pas d'IDOR). Dossier non signé, restreint ou V10 éteint : refus neutre.
+ * Aucun nom, e-mail, chemin ni jeton de photo dans les journaux. Le résultat revient par l'adresse (liste fermée).
+ *
+ * ⚠️ Module `"use server"` : il n'exporte QUE des fonctions asynchrones.
+ */
+
+"use server";
+
+import { redirect } from "next/navigation";
+
+import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { checkRateLimit } from "@/lib/rate-limit";
+import {
+  changerPhotoApporteur,
+  retirerPhotoParLaPersonne,
+  revenirPhotoPrecedente,
+  type DossierPhoto,
+  type ResultatPhotoAuto,
+} from "@/server/equipe/photo-auto/circuit";
+
+import { adresseResultat } from "./resultat";
+
+/** Au-delà, ce n'est plus une photo de profil (le navigateur la réduit avant l'envoi). */
+const OCTETS_MAX = 12 * 1024 * 1024;
+
+type Acces = { dossier: DossierPhoto; base: string };
+
+/** Lien, signature, mode restreint, V10 : sinon `null` (l'action ne fait rien et ne dit rien). */
+async function acces(fd: FormData): Promise<Acces | null> {
+  const id = String(fd.get("id") ?? "").slice(0, 100);
+  const jeton = String(fd.get("jeton") ?? "").slice(0, 100);
+  if (id === "" || id.toLowerCase() === ID_DOSSIER_EXEMPLE) return null;
+  const d = await lireDossierParLien(id, jeton);
+  if (!d || d.restreint || etatDeLaPage(d.statut) !== "signe") return null;
+  if (!espaceV10Pour(d.id)) return null;
+  return {
+    dossier: { id: d.id, prenom: d.prenom, nom: d.nom },
+    base: `/apporteur/dossier/${encodeURIComponent(d.id)}/${encodeURIComponent(jeton)}`,
+  };
+}
+
+async function tropDeDemandes(dossierId: string): Promise<boolean> {
+  const r = await checkRateLimit(`apporteur-photo:id:${dossierId}`, {
+    limit: 30,
+    windowSec: 3600,
+    surPanne: "refuser",
+  });
+  return !r.allowed;
+}
+
+function versLeResultat(base: string, r: ResultatPhotoAuto, note?: "retour"): never {
+  const etat = r.etat;
+  if (etat === "sans_photo") redirect(`${base}/photo`);
+  if (etat === "verification_indisponible" && r.message.startsWith("Votre photo s'ajoute"))
+    redirect(adresseResultat(base, { etat, note: "sans_fiche" }));
+  if (etat === "photo_en_place")
+    redirect(adresseResultat(base, { etat, note: "aucune_precedente" }));
+  redirect(adresseResultat(base, { etat, motif: r.motif, note }));
+}
+
+export async function changerPhotoAction(fd: FormData): Promise<void> {
+  const a = await acces(fd);
+  if (!a) redirect("/apporteur/dossier/retrouver");
+  const fichier = fd.get("photo");
+  if (!(fichier instanceof File) || fichier.size === 0 || fichier.size > OCTETS_MAX)
+    redirect(adresseResultat(a.base, { etat: "a_refaire" }));
+  if (await tropDeDemandes(a.dossier.id))
+    redirect(adresseResultat(a.base, { etat: "limite_du_jour" }));
+  const octets = Buffer.from(await fichier.arrayBuffer());
+  let r: ResultatPhotoAuto;
+  try {
+    r = await changerPhotoApporteur({ dossier: a.dossier, octets, origine: "espace" });
+  } catch (e) {
+    console.error("[ds18] changement impossible", (e as Error)?.name ?? "inconnue");
+    r = { etat: "verification_indisponible", message: "" };
+  }
+  return versLeResultat(a.base, r); // redirect lève : hors de tout try/catch
+}
+
+export async function revenirPhotoAction(fd: FormData): Promise<void> {
+  const a = await acces(fd);
+  if (!a) redirect("/apporteur/dossier/retrouver");
+  if (await tropDeDemandes(a.dossier.id))
+    redirect(adresseResultat(a.base, { etat: "limite_du_jour" }));
+  let r: ResultatPhotoAuto;
+  try {
+    r = await revenirPhotoPrecedente({ dossier: a.dossier });
+  } catch (e) {
+    console.error("[ds18] retour impossible", (e as Error)?.name ?? "inconnue");
+    r = { etat: "verification_indisponible", message: "" };
+  }
+  return versLeResultat(a.base, r, r.etat === "mise_a_jour_partout" ? "retour" : undefined);
+}
+
+/** Idempotent : retirer une photo déjà retirée (ou absente) ramène à l'écran sans rien changer. */
+export async function retirerPhotoAction(fd: FormData): Promise<void> {
+  const a = await acces(fd);
+  if (!a) redirect("/apporteur/dossier/retrouver");
+  let r: ResultatPhotoAuto;
+  try {
+    r = await retirerPhotoParLaPersonne({ dossier: a.dossier });
+  } catch (e) {
+    console.error("[ds18] retrait impossible", (e as Error)?.name ?? "inconnue");
+    r = { etat: "verification_indisponible", message: "" };
+  }
+  return versLeResultat(a.base, r);
+}

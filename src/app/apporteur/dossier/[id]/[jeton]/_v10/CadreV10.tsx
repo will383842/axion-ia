@@ -18,7 +18,7 @@ import {
 } from "../textes-espace";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
-import { PastilleInitiales } from "./blocs/PastilleInitiales";
+import { PhotoCadre } from "./photo/PhotoCadre";
 import { Icone, type NomIcone } from "./icones";
 import { TEXTES_CADRE as T } from "./textes-v10/cadre";
 
@@ -175,6 +175,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   };
   const enConsole = estConsole(contexte);
   const jeton = enConsole ? "" : (p.jeton ?? "");
+  const base = `/apporteur/dossier/${id}/${jeton}`;
   const lien = (o: Onglet): string | null =>
     enConsole && ongletsSansLien.includes(o) ? null : lienOnglet(contexte, SUFFIXES[o]);
 
@@ -242,7 +243,11 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         >
           <p className="text-mocha-fg-muted text-[16px] font-bold">{T.marque}</p>
           <div className="mt-4 flex items-center gap-3 rounded-xl bg-white/10 p-3">
-            <PastilleInitiales nom={prenom} className="size-14 text-[22px]" />
+            <PhotoCadre
+              nom={prenom}
+              base={enConsole ? null : base}
+              className="size-14 text-[22px]"
+            />
             <div className="min-w-0">
               <p className="truncate text-[20px] font-extrabold">{prenom}</p>
               {depuis ? (
@@ -294,7 +299,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
               aria-current={actifMenu === "documents" ? "page" : undefined}
               className="flex size-12 items-center justify-center"
             >
-              <PastilleInitiales nom={prenom} />
+              <PhotoCadre nom={prenom} base={enConsole ? null : base} />
             </a>
           ) : null}
         </div>
