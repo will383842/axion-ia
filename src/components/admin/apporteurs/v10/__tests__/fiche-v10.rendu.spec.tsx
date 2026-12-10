@@ -28,7 +28,7 @@ vi.mock("@/features/apporteurs-reseau/suivi-envoi-contrat", () => ({
 import { BienDemarrerLecture } from "../fiche/BienDemarrerLecture";
 import { douzeDerniersMois } from "@/features/apporteurs-reseau/design-v10/douze-derniers-mois";
 import { CourbeDouzeMois } from "../fiche/CourbeDouzeMois";
-import { EnTeteFiche } from "../fiche/EnTeteFiche";
+import { EnTeteFiche } from "../fiche/EnTeteFicheApporteur";
 import { OngletActiviteV10 } from "../fiche/OngletActiviteV10";
 import { RenvoyerLien } from "../fiche/RenvoyerLien";
 
@@ -367,7 +367,7 @@ describe("garde : dossier admin/apporteurs/v10/fiche", () => {
     expect(fichiers.sort()).toEqual([
       "BienDemarrerLecture.tsx",
       "CourbeDouzeMois.tsx",
-      "EnTeteFiche.tsx",
+      "EnTeteFicheApporteur.tsx",
       "OngletActiviteV10.tsx",
       "RenvoyerLien.tsx",
     ]);
