@@ -72,6 +72,8 @@ describe("documents/page.tsx", () => {
       }),
     );
   it("interrupteur éteint : l'ancienne vue, identique", async () => {
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_PILOTES", "");
     const html = renderToStaticMarkup(await DocumentsPage({ params }));
     expect(html).toBe(await attendu());
     expect(html).not.toContain("data-v10");
@@ -111,6 +113,8 @@ describe("aide/page.tsx", () => {
   const page = async () =>
     renderToStaticMarkup(await AidePage({ params, searchParams: Promise.resolve({}) }));
   it("interrupteur éteint : l'ancienne vue, identique", async () => {
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_PILOTES", "");
     const html = await page();
     expect(html).toBe(attendu());
     expect(html).not.toContain("data-v10");

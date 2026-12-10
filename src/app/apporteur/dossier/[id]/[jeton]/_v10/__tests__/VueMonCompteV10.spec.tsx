@@ -128,6 +128,26 @@ describe("Mon compte V10 : les cartes", () => {
     expect(h.avenantActif).toHaveBeenCalledWith(ID);
   });
 
+  it("avenant accepté avec preuve : titre, date, empreinte et contrat en vigueur", async () => {
+    h.avenantActif.mockResolvedValue({
+      statut: "enregistre",
+      accepteAt: new Date("2026-11-03T10:00:00Z"),
+      enregistreAt: new Date("2026-11-05T10:00:00Z"),
+      versionDepart: "2.6",
+      versionCible: "2.8",
+      preuve: {
+        accepteAt: "2026-11-03T10:00:00Z",
+        texteRempliSha256: "ab12cd34ef56".padEnd(64, "0"),
+      },
+      pdfCle: null,
+    });
+    const html = await rendre();
+    const t = texte(html);
+    expect(t).toContain("Preuve d'acceptation de l'avenant");
+    expect(html).toContain('<span class="font-mono">ab12cd34ef56…</span>');
+    expect(t).toMatch(/Votre contrat en vigueur est la version 2\.8/);
+  });
+
   it("dépôt de pièces réemployé : l'attestation de vigilance se dépose ici", async () => {
     const html = await rendre();
     expect(html).toMatch(/type="file"/);

@@ -21,6 +21,7 @@ import { Coquille, EcranInvalide } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { VueAide } from "../_vues/VueAide";
 import { VueAideV10 } from "../_v10/VueAideV10";
+import { TEXTES_AIDE_V10 } from "../_v10/textes-v10/aide";
 import { FormulaireAide } from "./FormulaireAide";
 
 export const dynamic = "force-dynamic";
@@ -56,7 +57,8 @@ export default async function AideApporteurPage({ params, searchParams }: PagePr
   // ouverte en mode restreint (et avant la signature) : là, la coquille simple, sans menu.
   const sousContrat = !dossier.restreint && etatDeLaPage(dossier.statut) === "signe";
 
-  const Vue = sousContrat && espaceV10Pour(dossier.id) ? VueAideV10 : VueAide;
+  const v10 = sousContrat && espaceV10Pour(dossier.id);
+  const Vue = v10 ? VueAideV10 : VueAide;
   const contenu = (
     <Vue
       ctx={{ mode: "apporteur", id: dossier.id, jeton, base }}
@@ -76,7 +78,7 @@ export default async function AideApporteurPage({ params, searchParams }: PagePr
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
-      titre={TEXTES_AIDE.titre}
+      titre={v10 ? TEXTES_AIDE_V10.titre : TEXTES_AIDE.titre}
     >
       {contenu}
     </EspaceCadre>

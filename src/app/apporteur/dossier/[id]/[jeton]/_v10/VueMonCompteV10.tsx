@@ -9,10 +9,11 @@ import { getSignedUrlR2, isR2Configured } from "@/lib/r2-storage";
 import { avenantActif } from "@/features/apporteurs-reseau/avenant/depot";
 import { lireLivret } from "@/features/apporteurs-reseau/documents-prives";
 import { avenant28Affiche, documentsRemis } from "@/features/apporteurs-reseau/documents-remis";
+import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { depotAutorise } from "@/features/apporteurs-reseau/dossier-ferme";
 import type { PieceVue } from "@/features/apporteurs-reseau/donnees";
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
-import { libelleMotif } from "@/features/apporteurs-reseau/signature-regles";
+import { dateFrancaise, libelleMotif } from "@/features/apporteurs-reseau/signature-regles";
 
 import { DepotPiece } from "../DepotPiece";
 import { MonCompteBancaire } from "../MonCompteBancaire";
@@ -130,6 +131,24 @@ export async function VueMonCompteV10({
         {vueAvenant && vueAvenant.statut !== "propose" && vueAvenant.href && vueAvenant.action
           ? lien(vueAvenant.href, vueAvenant.action, true)
           : null}
+        {vueAvenant && vueAvenant.statut !== "propose" ? (
+          <>
+            <p className="text-fg text-[18px] font-semibold">{vueAvenant.titre}</p>
+            {vueAvenant.preuve ? (
+              <p className="text-fg-soft text-[16px] leading-relaxed">
+                {T.documents.avenantSigne} : accepté le {dateFrancaise(vueAvenant.preuve.date)},
+                empreinte du texte accepté{" "}
+                <span className="font-mono">{vueAvenant.preuve.empreinteTexteRempli}</span>.
+              </p>
+            ) : null}
+            {vueAvenant.contratEnVigueur ? (
+              <p className="text-fg-soft text-[16px] leading-relaxed">
+                Votre contrat en vigueur est la version {vueAvenant.contratEnVigueur.version}, à
+                partir du {dateFrancaise(vueAvenant.contratEnVigueur.date)}.
+              </p>
+            ) : null}
+          </>
+        ) : null}
       </CarteCompte>
 
       <CarteCompte
@@ -204,8 +223,16 @@ export async function VueMonCompteV10({
       <CarteCompte icone="fiche" titre={T.documents.titre} phrase={T.documents.phrase}>
         <ul className="grid gap-1">
           {documents.map((d) => (
-            <li key={d.cle}>{lien(d.href, d.titre, d.nouvelOnglet)}</li>
+            <li key={d.cle} className="grid gap-1">
+              {lien(d.href, d.titre, d.nouvelOnglet)}
+              {d.telechargement && !enConsole ? (
+                <a href={d.telechargement} download className={LIEN}>
+                  ↓ {d.actionTelechargement}
+                </a>
+              ) : null}
+            </li>
           ))}
+          {carteVisiteActive() ? <li>{lien(`${espace}/supports`, "Ma carte de visite")}</li> : null}
         </ul>
       </CarteCompte>
     </div>

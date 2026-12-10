@@ -21,7 +21,7 @@ export const TEXTES_AIDE_V10 = {
     },
     {
       q: "J'ai perdu mon lien d'accès. Que faire ?",
-      r: "Écrivez-nous depuis cette page : nous vous renvoyons un nouveau lien par e-mail. Les anciens liens sont coupés.",
+      r: "Allez sur « Retrouver mon espace » (page /apporteur/dossier/retrouver) : nous vous renvoyons un nouveau lien par e-mail.",
     },
     {
       q: "Comment modifier ma photo ou ma page publique ?",
