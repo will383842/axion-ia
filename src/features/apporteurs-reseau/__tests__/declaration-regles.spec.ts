@@ -85,7 +85,8 @@ describe("déclaration d'entreprise — règles pures (art. 3.2)", () => {
     expect(msg("adresseCodePostal")).toBe("Le code postal doit avoir 5 chiffres.");
     const r = validerDeclaration({ ...BONNE, personneTelephone: "abc" }, MAINTENANT);
     expect(r.ok ? "" : r.message).toMatch(/^Ce numéro n'est pas valide\./);
-    for (const c of Object.keys(BONNE).filter((k) => k !== "personneTelephone")) expect(msg(c)).not.toMatch(/!|garanti/i);
+    for (const c of Object.keys(BONNE).filter((k) => k !== "personneTelephone"))
+      expect(msg(c)).not.toMatch(/!|garanti/i);
   });
 
   it("un ancien onglet (ni prénom ni nom de famille envoyés) reçoit « rechargez la page »", () => {
