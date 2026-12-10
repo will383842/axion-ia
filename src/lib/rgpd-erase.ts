@@ -3491,6 +3491,23 @@ export async function eraseReseauApporteurForEmail(
 ): Promise<EraseReseauApporteurResult> {
   const empreinte = hashEmailForLookup(email);
   if (!empreinte) return { apporteur: "aucun", presentationsAnonymisees: 0 };
+  // Coordonnées séparées (prénom, nom de famille, adresse) : la ligne est ANONYMISÉE, jamais supprimée.
+  // Les identifiants se lisent AVANT l'effacement de l'empreinte d'e-mail qui les désigne.
+  const aAnonymiser = await prisma.presentationEntreprise.findMany({
+    where: { personneEmailHash: empreinte },
+    select: { id: true },
+  });
+  if (aAnonymiser.length > 0) {
+    try {
+      await prisma.presentationCoordonnees.updateMany({
+        where: { presentationId: { in: aAnonymiser.map((l) => l.id) } },
+        data: { personnePrenom: null, personneNomFamille: null, adresse: null },
+      });
+    } catch (err) {
+      // Table pas encore migrée (fenêtre app/worker) : rien à anonymiser.
+      if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+    }
+  }
   const presentations = await prisma.presentationEntreprise.updateMany({
     where: { personneEmailHash: empreinte },
     data: {

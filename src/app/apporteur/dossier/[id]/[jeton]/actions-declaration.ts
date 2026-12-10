@@ -22,6 +22,10 @@ import {
   declarerEntreprise,
   MESSAGE_NEUTRE,
 } from "@/features/apporteurs-reseau/declaration-entreprise";
+import {
+  type AdresseDecoupee,
+  decouperAdresseRegistre,
+} from "@/features/apporteurs-reseau/declaration-regles";
 import { siretValide } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
@@ -29,7 +33,13 @@ import { TEXTES } from "./textes";
 
 export type ResultatDeclarationAction = { ok: true } | { ok: false; message: string };
 export type ResultatRechercheDeclaration =
-  { ok: true; denomination: string | null } | { ok: false };
+  | {
+      ok: true;
+      denomination: string | null;
+      /** L'adresse du registre, à pré-remplir (modifiable) ; `null` : le registre ne la donne pas. */
+      adresse: AdresseDecoupee | null;
+    }
+  | { ok: false };
 
 // Panne de Redis : laisser passer (chaque écriture reste gardée par le jeton, le statut
 // et la limite de 20 par 24 h en base).
@@ -71,7 +81,17 @@ export async function rechercherEntrepriseDeclarationAction(
   const s = String(siret).replace(/\s+/g, "").slice(0, 20);
   if (!siretValide(s)) return { ok: false };
   const r = await lireEtablissementParSiret(s);
-  return r.ok ? { ok: true, denomination: r.entreprise.denomination } : { ok: false };
+  return r.ok
+    ? {
+        ok: true,
+        denomination: r.entreprise.denomination,
+        adresse: decouperAdresseRegistre(
+          r.entreprise.adresse,
+          r.entreprise.codePostal,
+          r.entreprise.ville,
+        ),
+      }
+    : { ok: false };
 }
 
 export async function declarerEntrepriseAction(fd: FormData): Promise<ResultatDeclarationAction> {
@@ -82,7 +102,15 @@ export async function declarerEntrepriseAction(fd: FormData): Promise<ResultatDe
     return await declarerEntreprise(dossier.id, {
       siret: champ(fd, "siret", 20),
       denomination: champ(fd, "denomination", 250),
-      personneNom: champ(fd, "personneNom", 150),
+      // Absent (`undefined`) = l'ancien formulaire d'un onglet resté ouvert : la règle répond « rechargez ».
+      personnePrenom: fd.has("personnePrenom") ? champ(fd, "personnePrenom", 75) : undefined,
+      personneNomFamille: fd.has("personneNomFamille")
+        ? champ(fd, "personneNomFamille", 75)
+        : undefined,
+      adresseRue: champ(fd, "adresseRue", 200),
+      adresseCodePostal: champ(fd, "adresseCodePostal", 5),
+      adresseVille: champ(fd, "adresseVille", 100),
+      adresseOrigine: champ(fd, "adresseOrigine", 10),
       personneFonction: champ(fd, "personneFonction", 150),
       personneEmail: champ(fd, "personneEmail", 254),
       personneTelephone: champ(fd, "personneTelephone", 30),

@@ -3,12 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const presFindMany = vi.fn();
 const appFindUnique = vi.fn();
+const coordFindMany = vi.fn();
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     // SIRET de l'établissement (2026-10-08) : aucun dans ces scénarios.
     apporteurReseauSiret: { findUnique: async () => null },
     apporteurReseau: { findUnique: (...a: unknown[]) => appFindUnique(...a) },
+    presentationCoordonnees: { findMany: (...a: unknown[]) => coordFindMany(...a) },
     presentationEntreprise: { findMany: (...a: unknown[]) => presFindMany(...a) },
     pieceApporteur: { findMany: vi.fn().mockResolvedValue([]) },
   },
@@ -24,12 +26,14 @@ describe("RGPD — export de la personne présentée par formulaire", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     appFindUnique.mockResolvedValue(null);
+    coordFindMany.mockResolvedValue([]);
   });
 
   it("restitue la fonction et la date du contact déclarées", async () => {
     const contact = new Date("2026-10-01T00:00:00Z");
     presFindMany.mockResolvedValue([
       {
+        id: "p1",
         denomination: "Boulangerie Martin",
         personneNom: "enc:Claire Durand",
         personneFonction: "Gérante",
@@ -47,5 +51,66 @@ describe("RGPD — export de la personne présentée par formulaire", () => {
     });
     // La requête demande bien la date du contact.
     expect(presFindMany.mock.calls[0]![0].select.dateEchange).toBe(true);
+  });
+
+  it("restitue prénom, nom de famille et adresse séparés des déclarations d'après le 10/12/2026", async () => {
+    presFindMany.mockResolvedValue([
+      {
+        id: "p1",
+        denomination: "Boulangerie Martin",
+        personneNom: "enc:Claire Durand",
+        personneFonction: "Gérante",
+        personneTelephone: null,
+        dateEchange: null,
+        recueAt: new Date("2026-12-10T10:00:00Z"),
+      },
+      {
+        id: "p0",
+        denomination: "Ancienne",
+        personneNom: "enc:Jean Pierre Dupont",
+        personneFonction: null,
+        personneTelephone: null,
+        dateEchange: null,
+        recueAt: new Date("2026-10-05T10:00:00Z"),
+      },
+    ]);
+    coordFindMany.mockResolvedValue([
+      {
+        presentationId: "p1",
+        personnePrenom: "enc:Claire",
+        personneNomFamille: "enc:Durand",
+        adresse: "enc:12 rue des Fleurs, 75001 Paris",
+      },
+    ]);
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(r.presenteePar[0]).toMatchObject({
+      prenom: "Claire",
+      nomFamille: "Durand",
+      adresse: "12 rue des Fleurs, 75001 Paris",
+    });
+    // Une déclaration d'avant : son nom d'origine, jamais découpé.
+    expect(r.presenteePar[1]).toMatchObject({
+      nom: "Jean Pierre Dupont",
+      prenom: null,
+      nomFamille: null,
+      adresse: null,
+    });
+  });
+
+  it("table des coordonnées absente (P2021) : l'export se fait quand même", async () => {
+    presFindMany.mockResolvedValue([
+      {
+        id: "p1",
+        denomination: "X",
+        personneNom: "enc:A B",
+        personneFonction: null,
+        personneTelephone: null,
+        dateEchange: null,
+        recueAt: new Date("2026-10-05T10:00:00Z"),
+      },
+    ]);
+    coordFindMany.mockRejectedValue({ code: "P2021" });
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(r.presenteePar[0]).toMatchObject({ nom: "A B", prenom: null, adresse: null });
   });
 });

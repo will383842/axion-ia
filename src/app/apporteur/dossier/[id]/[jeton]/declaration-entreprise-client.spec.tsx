@@ -20,6 +20,29 @@ import { lignesComment } from "./textes-comment";
 
 const ACTUEL = lignesComment(null, 6, 60);
 
+const COMPLET: Record<string, string> = {
+  siret: "73282932000074",
+  denomination: "Boulangerie Martin",
+  adresseRue: "12 rue des Fleurs",
+  adresseCodePostal: "75001",
+  adresseVille: "Paris",
+  personnePrenom: "Claire",
+  personneNomFamille: "Durand",
+  personneFonction: "Gérante",
+  personneEmail: "claire@exemple.fr",
+  personneTelephone: "06 39 98 12 34",
+  dateContact: "2026-10-01",
+};
+
+/** Remplit le formulaire comme le ferait l'apporteur ; `sauf` laisse un champ vide. */
+function remplir(container: HTMLElement, surcharge: Record<string, string> = {}) {
+  const valeurs = { ...COMPLET, ...surcharge };
+  for (const [nom, valeur] of Object.entries(valeurs)) {
+    const champ = container.querySelector(`input[name="${nom}"]`) as HTMLInputElement | null;
+    if (champ) fireEvent.change(champ, { target: { value: valeur } });
+  }
+}
+
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => {
   cleanup();
@@ -67,8 +90,8 @@ describe("DeclarationEntreprise", () => {
   it("coupure réseau : message « connexion perdue », saisie conservée", async () => {
     h.declarer.mockRejectedValue(new Error("Failed to fetch"));
     const { container } = render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} />);
+    remplir(container);
     const siren = container.querySelector('input[name="siret"]') as HTMLInputElement;
-    fireEvent.change(siren, { target: { value: "73282932000074" } });
     const form = container.querySelector("form") as HTMLFormElement;
     fireEvent.submit(form);
     expect(await screen.findByText(TEXTES.connexionPerdue)).toBeTruthy();
@@ -102,7 +125,9 @@ describe("[E9c] DeclarationEntreprise pré-remplie depuis une demande", () => {
       (container.querySelector(`input[name="${nom}"]`) as HTMLInputElement).value;
     expect(val("siret")).toBe("73282932000074");
     expect(val("denomination")).toBe("Boulangerie Martin");
-    expect(val("personneNom")).toBe("Claire Durand");
+    // Un nom unique n'est jamais deviné en prénom + nom : l'apporteur écrit les deux.
+    expect(val("personnePrenom")).toBe("");
+    expect(val("personneNomFamille")).toBe("");
     expect(val("personneEmail")).toBe("claire@exemple.fr");
     expect(val("personneTelephone")).toBe("0612345678");
     expect(val("dateContact")).toBe("");
@@ -113,6 +138,7 @@ describe("[E9c] DeclarationEntreprise pré-remplie depuis une demande", () => {
     const { container } = render(
       <DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} prerempli={PREREMPLI} />,
     );
+    remplir(container);
     fireEvent.submit(container.querySelector("form")!);
     await waitFor(() => expect(h.declarer).toHaveBeenCalledTimes(1));
     const fd = h.declarer.mock.calls[0]![0] as FormData;
@@ -122,8 +148,176 @@ describe("[E9c] DeclarationEntreprise pré-remplie depuis une demande", () => {
   it("sans pré-remplissage : aucun `demandeId` dans l'envoi", async () => {
     h.declarer.mockResolvedValue({ ok: true });
     const { container } = render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} />);
+    remplir(container);
     fireEvent.submit(container.querySelector("form")!);
     await waitFor(() => expect(h.declarer).toHaveBeenCalledTimes(1));
     expect((h.declarer.mock.calls[0]![0] as FormData).get("demandeId")).toBeNull();
+  });
+});
+
+describe("champs obligatoires : prénom, nom, SIRET, adresse, poste, ligne directe ou portable", () => {
+  const rendre = () =>
+    render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} />).container;
+
+  it("chaque champ est présent, obligatoire, avec le bon libellé", () => {
+    const c = rendre();
+    for (const nom of [
+      "siret",
+      "adresseRue",
+      "adresseCodePostal",
+      "adresseVille",
+      "personnePrenom",
+      "personneNomFamille",
+      "personneFonction",
+      "personneEmail",
+      "personneTelephone",
+    ]) {
+      const champ = c.querySelector(`input[name="${nom}"]`) as HTMLInputElement;
+      expect(champ, nom).toBeTruthy();
+      expect(champ.required, nom).toBe(true);
+    }
+    expect(c.querySelector('input[name="personneNom"]')).toBeNull();
+    expect(c.textContent).toContain("Ligne directe ou portable");
+    expect(c.textContent).toContain("Prénom");
+  });
+
+  it("un champ manquant est refusé dans le navigateur : le serveur n'est pas appelé", async () => {
+    const c = rendre();
+    for (const [nom, message] of [
+      ["adresseRue", /adresse de l'entreprise/],
+      ["personnePrenom", /prénom/],
+      ["personneNomFamille", /nom de famille/],
+      ["personneFonction", /poste/],
+      ["adresseCodePostal", /5 chiffres/],
+    ] as const) {
+      remplir(c, { [nom]: "" });
+      fireEvent.submit(c.querySelector("form")!);
+      expect((await screen.findByRole("alert")).textContent, nom).toMatch(message);
+    }
+    expect(h.declarer).not.toHaveBeenCalled();
+  });
+
+  it("un téléphone mal tapé est refusé dans le navigateur", async () => {
+    const c = rendre();
+    remplir(c, { personneTelephone: "06 39" });
+    fireEvent.submit(c.querySelector("form")!);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/numéro n'est pas valide/);
+    expect(h.declarer).not.toHaveBeenCalled();
+  });
+
+  it("déclaration complète : tout part au serveur, séparé, avec l'origine « saisie »", async () => {
+    h.declarer.mockResolvedValue({ ok: true });
+    const c = rendre();
+    remplir(c, { dateContact: "2026-01-02" });
+    fireEvent.submit(c.querySelector("form")!);
+    await waitFor(() => expect(h.declarer).toHaveBeenCalledTimes(1));
+    const fd = h.declarer.mock.calls[0]![0] as FormData;
+    expect(fd.get("personnePrenom")).toBe("Claire");
+    expect(fd.get("personneNomFamille")).toBe("Durand");
+    expect(fd.get("adresseRue")).toBe("12 rue des Fleurs");
+    expect(fd.get("adresseCodePostal")).toBe("75001");
+    expect(fd.get("adresseOrigine")).toBe("saisie");
+  });
+
+  it("le SIRET pré-remplit l'adresse du registre (modifiable) : origine « registre », puis « modifiee »", async () => {
+    h.rechercher.mockResolvedValue({
+      ok: true,
+      denomination: "BOULANGERIE MARTIN",
+      adresse: { rue: "1 RUE DU REGISTRE", codePostal: "69001", ville: "LYON" },
+    });
+    h.declarer.mockResolvedValue({ ok: true });
+    const c = rendre();
+    const val = (nom: string) =>
+      (c.querySelector(`input[name="${nom}"]`) as HTMLInputElement).value;
+    const siret = c.querySelector('input[name="siret"]') as HTMLInputElement;
+    fireEvent.change(siret, { target: { value: "73282932000074" } });
+    fireEvent.blur(siret);
+    await waitFor(() => expect(val("adresseRue")).toBe("1 RUE DU REGISTRE"));
+    expect(val("adresseCodePostal")).toBe("69001");
+    expect(val("adresseVille")).toBe("LYON");
+    // Reprise telle quelle : « registre ».
+    remplir(c, {
+      adresseRue: "1 RUE DU REGISTRE",
+      adresseCodePostal: "69001",
+      adresseVille: "LYON",
+    });
+    fireEvent.submit(c.querySelector("form")!);
+    await waitFor(() => expect(h.declarer).toHaveBeenCalledTimes(1));
+    expect((h.declarer.mock.calls[0]![0] as FormData).get("adresseOrigine")).toBe("registre");
+  });
+
+  it("le SIRET change après le pré-remplissage : l'adresse n'est plus celle du registre, origine « saisie »", async () => {
+    h.rechercher.mockResolvedValue({
+      ok: true,
+      denomination: "BOULANGERIE MARTIN",
+      adresse: { rue: "1 RUE DU REGISTRE", codePostal: "69001", ville: "LYON" },
+    });
+    h.declarer.mockResolvedValue({ ok: true });
+    const c = rendre();
+    const val = (nom: string) =>
+      (c.querySelector(`input[name="${nom}"]`) as HTMLInputElement).value;
+    const siret = c.querySelector('input[name="siret"]') as HTMLInputElement;
+    fireEvent.change(siret, { target: { value: "73282932000074" } });
+    fireEvent.blur(siret);
+    await waitFor(() => expect(val("adresseRue")).toBe("1 RUE DU REGISTRE"));
+    fireEvent.change(siret, { target: { value: "73282932000082" } });
+    remplir(c, {
+      adresseRue: "1 RUE DU REGISTRE",
+      adresseCodePostal: "69001",
+      adresseVille: "LYON",
+    });
+    fireEvent.submit(c.querySelector("form")!);
+    await waitFor(() => expect(h.declarer).toHaveBeenCalledTimes(1));
+    expect((h.declarer.mock.calls[0]![0] as FormData).get("adresseOrigine")).toBe("saisie");
+  });
+
+  it("adresse du registre retouchée par l'apporteur : origine « modifiee »", async () => {
+    h.rechercher.mockResolvedValue({
+      ok: true,
+      denomination: "BOULANGERIE MARTIN",
+      adresse: { rue: "1 RUE DU REGISTRE", codePostal: "69001", ville: "LYON" },
+    });
+    h.declarer.mockResolvedValue({ ok: true });
+    const c = rendre();
+    const siret = c.querySelector('input[name="siret"]') as HTMLInputElement;
+    fireEvent.change(siret, { target: { value: "73282932000074" } });
+    fireEvent.blur(siret);
+    await waitFor(() =>
+      expect((c.querySelector('input[name="adresseRue"]') as HTMLInputElement).value).toBe(
+        "1 RUE DU REGISTRE",
+      ),
+    );
+    remplir(c, { adresseRue: "3 RUE CORRIGEE", adresseCodePostal: "69001", adresseVille: "LYON" });
+    fireEvent.submit(c.querySelector("form")!);
+    await waitFor(() => expect(h.declarer).toHaveBeenCalledTimes(1));
+    expect((h.declarer.mock.calls[0]![0] as FormData).get("adresseOrigine")).toBe("modifiee");
+  });
+
+  it("registre muet : l'apporteur écrit l'adresse, la déclaration n'est jamais bloquée", async () => {
+    h.rechercher.mockResolvedValue({ ok: false });
+    h.declarer.mockResolvedValue({ ok: true });
+    const c = rendre();
+    const siret = c.querySelector('input[name="siret"]') as HTMLInputElement;
+    fireEvent.change(siret, { target: { value: "73282932000074" } });
+    fireEvent.blur(siret);
+    await waitFor(() => expect(h.rechercher).toHaveBeenCalled());
+    remplir(c);
+    fireEvent.submit(c.querySelector("form")!);
+    await waitFor(() => expect(h.declarer).toHaveBeenCalledTimes(1));
+    expect((h.declarer.mock.calls[0]![0] as FormData).get("adresseOrigine")).toBe("saisie");
+  });
+
+  it("textes du formulaire à 18 px minimum, sans « ! » ni « garanti », jamais « Axion-IA » seul", async () => {
+    const { readFileSync } = await import("node:fs");
+    const dossier = "src/app/apporteur/dossier/[id]/[jeton]/";
+    const code = readFileSync(`${dossier}DeclarationEntreprise.tsx`, "utf8");
+    const tailles = [...code.matchAll(/text-\[(\d+)px\]/g)].map((m) => Number(m[1]));
+    expect(tailles.length).toBeGreaterThan(5);
+    expect(Math.min(...tailles)).toBeGreaterThanOrEqual(18);
+    expect(code).not.toMatch(/text-(?:xs|sm)\b/);
+    const textes = readFileSync(`${dossier}textes-declaration.ts`, "utf8");
+    expect(textes).not.toMatch(/garanti/i);
+    expect(textes).not.toMatch(/!/);
+    expect(textes).not.toMatch(/Axion-IA(?!\.com)/);
   });
 });

@@ -41,6 +41,7 @@ import {
   type OngletPresentations,
   type PresentationVue,
 } from "@/features/apporteurs-reseau/presentations";
+import { LIBELLE_ORIGINE_ADRESSE } from "@/features/apporteurs-reseau/origines-adresse";
 import { LIBELLE_PROLONGATION, type MotifProlongation } from "@/features/apporteurs-reseau/regles";
 import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
 import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
@@ -311,6 +312,17 @@ function Carte({
             {p.personneNom}
             {p.personneFonction ? `, ${p.personneFonction}` : ""}
           </dd>
+          {p.adresse ? (
+            <>
+              <dt className="text-[color:var(--color-admin-fg-muted)]">Adresse</dt>
+              <dd>
+                {voitPii ? p.adresse : "Masquée"}
+                {voitPii && p.adresseOrigine
+                  ? ` (${LIBELLE_ORIGINE_ADRESSE[p.adresseOrigine] ?? p.adresseOrigine})`
+                  : ""}
+              </dd>
+            </>
+          ) : null}
           <dt className="text-[color:var(--color-admin-fg-muted)]">Coordonnées</dt>
           <dd>{coordonneesAffichables(p, voitPii)}</dd>
           {p.besoin ? (
@@ -408,7 +420,10 @@ function Carte({
         {/* Pied de carte : toutes les actions, toujours au même endroit. */}
         <div className="flex flex-col gap-[var(--space-admin-3)] border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-3)] empty:hidden">
           {peutEcrire && p.aTraiter ? (
-            <ReponsePresentation id={p.id} nomFamilleSuggere={nomFamilleDe(p.personneNom)} />
+            <ReponsePresentation
+              id={p.id}
+              nomFamilleSuggere={p.personneNomFamille ?? nomFamilleDe(p.personneNom)}
+            />
           ) : null}
 
           {peutEcrire && !p.aTraiter ? (
