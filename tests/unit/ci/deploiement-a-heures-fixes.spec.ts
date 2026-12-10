@@ -54,7 +54,10 @@ describe("🕛 mise en ligne à heures fixes", () => {
     // Un autre run de ce workflow en cours ou en file : passage sauté.
     expect(p).toContain("actions: read");
     expect(p).toContain("actions/workflows/deploy-coolify.yml/runs");
-    expect(p).toContain('.id != ${RUN_ID}');
+    expect(p).toContain(".id != ${RUN_ID}");
+    // Un passage planifié déjà échoué sur ce SHA n'est pas rejoué (pas 24 échecs par jour).
+    expect(p).toContain("event=schedule&status=completed&head_sha=${SHA}");
+    expect(p).toContain('select(.conclusion=="failure")');
     expect(p).toMatch(/in_progress.*queued/);
     // Un lancement manuel passe toujours.
     expect(p).toMatch(/if \[ "\$\{EVENT\}" != "schedule" \]; then\s*\n\s*echo "go=true"/);

@@ -48,7 +48,7 @@ on:
   # HORAIRE : un cron unique, chaque heure à la minute 07 (UTC, valable été
   # comme hiver : plus aucun calcul d'heure de Paris). Il REMPLACE les anciens
   # créneaux 12 h / 17 h / 22 h et 1 h 07 / 3 h 07 / 5 h 07 (2026-10-08 et
-  # 2026-10-18) ainsi que les lancements à la main. Une fusion sur `main` ne
+  # 2026-10-18) Une fusion sur `main` ne
   # déclenche toujours RIEN : chaque passage emporte tout ce qui est sur `main`.
   # Le job `precheck` saute le passage si la prod sert déjà le dernier commit,
   # ou si un autre run de ce workflow est déjà en cours (un déploiement en vol
@@ -126,6 +126,17 @@ jobs:
             0) ;;
             *)
               echo "::notice::Un autre run de deploy-coolify.yml est déjà en cours (${autres}) : passage sauté, le suivant reprendra."
+              echo "go=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
+          # Le dernier passage PLANIFIÉ a échoué sur ce même commit : on ne le rejoue pas
+          # (sinon jusqu'à 24 échecs et notifications par jour si `main` ne compile plus).
+          # Un nouveau commit, ou un lancement manuel, relance. Illisible = on continue.
+          echecs=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?event=schedule&status=completed&head_sha=${SHA}&per_page=100" \
+            --jq '[.workflow_runs[] | select(.conclusion=="failure")] | length' 2>/dev/null || echo "0")
+          case "${echecs}" in
+            0|"") ;;
+            *)
+              echo "::notice::Un passage planifié a déjà échoué sur ${SHA} : passage sauté jusqu'au prochain commit (ou lancement manuel)."
               echo "go=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
           esac
           prod=$(curl -fsSI --max-time 20 https://axion-ia.com/fr | tr -d '\r' \
