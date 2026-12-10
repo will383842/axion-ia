@@ -11,7 +11,7 @@
  *
  * La date vient TOUJOURS de la base (`PresentationReservation.reserveeJusquAt`), jamais recalculée.
  * `gabaritRepli` neutre (`apporteur-lien-espace`) : un worker qui ne connaît pas encore le gabarit
- * rend le lien de l'espace, ce qui reste vrai (AGENTS.md, lot S3).
+ * rend le lien de l'espace ; la charge porte donc `lien` = `urlDossier(id, versionLien)` (AGENTS.md, lot S3).
  * Ne LÈVE jamais vers son appelant : une déclaration ou une échéance déjà écrite ne se défait pas.
  */
 
@@ -19,7 +19,9 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
 import { dejaEnvoye } from "./commissions";
+import { estDossierEssai } from "./dossier-essai";
 import { envoyer } from "./envois";
+import { urlDossier } from "./jeton";
 import { signalerErreurReseau } from "./signaler";
 
 export type GabaritReservation =
@@ -60,10 +62,21 @@ async function emettre(
         id: true,
         statut: true,
         denomination: true,
-        apporteur: { select: { prenom: true, nom: true, email: true } },
+        apporteur: {
+          select: {
+            id: true,
+            prenom: true,
+            nom: true,
+            email: true,
+            siren: true,
+            versionLien: true,
+          },
+        },
       },
     });
     if (!p || p.statut !== statutAttendu) return false;
+    // Le dossier d'essai de la Société n'est le dossier d'aucun tiers : aucun e-mail de réservation.
+    if (estDossierEssai(p.apporteur.siren)) return false;
     // La date LUE en base : sans ligne de réservation, aucune date à annoncer, donc aucun envoi.
     const reservation = await prisma.presentationReservation.findUnique({
       where: { presentationId },
@@ -91,6 +104,8 @@ async function emettre(
         dateFin: date,
         dateTerme: date,
         gabaritRepli: "apporteur-lien-espace",
+        // Le repli `apporteur-lien-espace` rend CE lien : sans lui l'e-mail de repli arriverait sans bouton.
+        lien: urlDossier(p.apporteur.id, p.apporteur.versionLien) ?? "",
       },
     });
     return r === "envoye" || r === "en-validation";

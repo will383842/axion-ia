@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   statut: "reservee",
   prisAt: null as Date | null,
   casse: null as Error | null,
+  siren: null as string | null,
   signalements: [] as Array<[string, unknown]>,
 }));
 vi.mock("@/lib/prisma", () => ({
@@ -21,7 +22,14 @@ vi.mock("@/lib/prisma", () => ({
           id: "p1",
           statut: h.statut,
           denomination: "Atelier Lumen",
-          apporteur: { prenom: "Camille", nom: "Durand", email: "camille@exemple.invalid" },
+          apporteur: {
+            id: "11111111-1111-4111-8111-111111111111",
+            prenom: "Camille",
+            nom: "Durand",
+            email: "camille@exemple.invalid",
+            siren: h.siren,
+            versionLien: 3,
+          },
         };
       },
     },
@@ -34,6 +42,10 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
+vi.mock("../jeton", () => ({
+  urlDossier: (id: string, v: number) =>
+    `https://exemple.invalid/apporteur/dossier/${id}/jeton-v${v}`,
+}));
 vi.mock("../commissions", () => ({ dejaEnvoye: async () => false }));
 vi.mock("../envois", () => ({
   envoyer: async (e: Record<string, unknown>) => {
@@ -53,6 +65,7 @@ describe("emails-reservation : rendez-vous pris avant l'échéance", () => {
     h.statut = "reservee";
     h.prisAt = null;
     h.casse = null;
+    h.siren = null;
   });
   afterEach(() => {
     delete process.env.APPORTEURS_DECLARATION_EMAILS_ENABLED;
@@ -83,6 +96,26 @@ describe("emails-reservation : rendez-vous pris avant l'échéance", () => {
     const m = await import("../emails-reservation");
     h.prisAt = new Date("2026-12-30T10:00:00Z");
     expect(await m.envoyerAccuseDeclaration("p1")).toBe(true);
+  });
+
+  it("dossier d'essai (SIREN de la Société) : aucun appel à envoyer, ni accusé, ni J-10, ni fin", async () => {
+    const m = await import("../emails-reservation");
+    h.siren = "108018631";
+    expect(await m.envoyerAccuseDeclaration("p1")).toBe(false);
+    expect(await m.envoyerRappelDixJours("p1")).toBe(false);
+    h.statut = "terminee";
+    expect(await m.envoyerFinReservation("p1")).toBe(false);
+    expect(h.envois).toEqual([]);
+  });
+
+  it("la charge porte `lien` = urlDossier(id, versionLien), pour le repli apporteur-lien-espace", async () => {
+    const m = await import("../emails-reservation");
+    expect(await m.envoyerAccuseDeclaration("p1")).toBe(true);
+    const payload = h.envois[0]!.payload as Record<string, unknown>;
+    expect(payload.gabaritRepli).toBe("apporteur-lien-espace");
+    expect(payload.lien).toBe(
+      "https://exemple.invalid/apporteur/dossier/11111111-1111-4111-8111-111111111111/jeton-v3",
+    );
   });
 
   it("erreur : Sentry ne reçoit que le NOM de l'erreur, jamais son message", async () => {

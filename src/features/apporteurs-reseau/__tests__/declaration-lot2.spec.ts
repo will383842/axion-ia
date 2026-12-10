@@ -90,7 +90,8 @@ describe("textes du compte à rebours et du lot", () => {
     ];
     for (const t of textes) {
       expect(formulesInterdites(t)).toEqual([]);
-      expect(t).not.toMatch(/!|garanti|€|depuis 2023/i);
+      expect(t).not.toMatch(/!|garanti|€/i);
+      expect(t).not.toMatch(new RegExp(["depuis", "2023"].join("\\s+"), "i"));
     }
     expect(T.dernierJour).toBe("Dernier jour : un rendez-vous réservé avant minuit compte.");
     expect(C.j10.corps("X", "24 janvier 2027")).toContain(
@@ -126,7 +127,14 @@ vi.mock("@/lib/prisma", () => ({
         id: "p1",
         statut: h.statut,
         denomination: "Atelier Lumen",
-        apporteur: { prenom: "Camille", nom: "Durand", email: "camille@exemple.invalid" },
+        apporteur: {
+          id: "11111111-1111-4111-8111-111111111111",
+          prenom: "Camille",
+          nom: "Durand",
+          email: "camille@exemple.invalid",
+          siren: null,
+          versionLien: 1,
+        },
       }),
     },
     presentationReservation: {
@@ -135,6 +143,10 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
+vi.mock("../jeton", () => ({
+  urlDossier: (id: string, v: number) =>
+    `https://exemple.invalid/apporteur/dossier/${id}/jeton-v${v}`,
+}));
 vi.mock("../commissions", () => ({ dejaEnvoye: async (k: string) => h.journal.has(k) }));
 vi.mock("../envois", () => ({
   envoyer: async (e: Record<string, unknown>) => {
