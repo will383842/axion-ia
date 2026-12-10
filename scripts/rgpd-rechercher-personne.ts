@@ -132,7 +132,7 @@ async function main(): Promise<void> {
   if (empreinte) {
     const apporteurs = await prisma.apporteurReseau.findMany({
       where: { emailHash: empreinte },
-      select: { id: true, createdAt: true },
+      select: { id: true, creeAt: true },
     });
     const fiches = await prisma.teamMember.findMany({
       where: {
@@ -149,7 +149,7 @@ async function main(): Promise<void> {
       trouvailles.push({
         table: "apporteurs_reseau",
         id: a.id,
-        cree: a.createdAt.toISOString().slice(0, 10),
+        cree: a.creeAt.toISOString().slice(0, 10),
         apercu: "fiche apporteur",
       });
     }
