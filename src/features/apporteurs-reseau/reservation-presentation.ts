@@ -20,7 +20,7 @@ const REGLE_RENDEZ_VOUS = "rendez_vous";
 /**
  * Contrat 2.11 (lot 5a) : la règle « reservation » (validation par la réservation d'un rendez-vous).
  * `presentation_reservation.regle` est un VarChar(20) sans énumération : la valeur s'ajoute sans
- * migration. Rien ne l'écrit encore (lot 5b) ; les lecteurs la reconnaissent déjà.
+ * migration. Écrite par le lot 5b, seulement interrupteur APPORTEURS_RESERVATION_SUFFIT allumé.
  */
 export const REGLE_RESERVATION = "reservation";
 
@@ -56,7 +56,9 @@ export interface Reservation {
  * le bouton « Confirmer maintenant » (sans ligne : d'avant la règle, confirmation habituelle).
  */
 export function suitLaRegleRendezVous(r: Pick<Reservation, "regle"> | null | undefined): boolean {
-  return r?.regle === REGLE_RENDEZ_VOUS;
+  // Lot 5b : « reservation » (2.11) suit elle aussi une règle à rendez-vous : jamais la confirmation par le
+  // silence, jamais « Confirmer maintenant ». (Aucune ligne « reservation » n'existe interrupteur éteint.)
+  return regleAvecRendezVous(r?.regle);
 }
 
 /** L'erreur Prisma « la table n'existe pas » (P2021) : migration pas encore passée. */
@@ -132,9 +134,11 @@ export async function enregistrerReservation(
   presentationId: string,
   reserveeJusquAt: Date,
   db: Pick<typeof prisma, "presentationReservation"> = prisma,
+  /** Lot 5b : « reservation » (contrat 2.11) ; par défaut la règle actuelle, inchangée. */
+  regle: typeof REGLE_RENDEZ_VOUS | typeof REGLE_RESERVATION = REGLE_RENDEZ_VOUS,
 ): Promise<void> {
   await db.presentationReservation.create({
-    data: { presentationId, regle: REGLE_RENDEZ_VOUS, reserveeJusquAt },
+    data: { presentationId, regle, reserveeJusquAt },
   });
 }
 

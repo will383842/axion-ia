@@ -40,11 +40,13 @@ import { finDuNiemeJourParis } from "./regles";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
 import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
+import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
 import { optionsFenetre, versReservationProvisoire } from "./regle-attribution";
 import { lireFenetrePage, lireFenetrePageDuRendezVous, type DbFenetre } from "./fenetre-page";
 import {
   type MotifRendezVousRefuse,
   finDeProtectionRendezVous,
+  modeDeValidation,
   presentationOccupe,
   rendezVousRecevable,
   versionAuMoins,
@@ -122,6 +124,9 @@ export const MESSAGE_AUTRE_APPORTEUR =
 
 export const MESSAGE_RDV_NON_TENU =
   "Ce rendez-vous a été annulé, reporté, ou le client ne s'est pas présenté : il n'a pas eu lieu et ne valide pas l'entreprise. S'il a été annulé par Axion IA, il est réputé tenu : saisissez-le à la main, type « Annulé par Axion IA ».";
+
+export const MESSAGE_PREMIER_RDV_RESERVATION =
+  "Une réservation plus ancienne est proposée pour cette présentation : c'est la PREMIÈRE réservation qui valide (elle fixe le départ des 6 mois). Validez celle-là. Si elle n'est pas recevable, écartez-la d'abord, puis validez celle-ci.";
 
 export const MESSAGE_RDV_INTROUVABLE =
   "Le rendez-vous désigné est introuvable à la source : rien n'est validé.";
@@ -214,8 +219,13 @@ export async function validerParRendezVous(
       apporteur: { select: { signatureApporteur: true } },
     },
   });
+  // Lot 5b : l'avenant n° 2 (2.11) se lit aussi pour un contrat 2.8 / 2.9, interrupteur 5b allumé.
+  const reservationSuffit = reservationSuffitActive();
   const avenant =
-    presentationAvant && !versionAuMoins(presentationAvant.apporteur.signatureApporteur, "2.8")
+    presentationAvant &&
+    (!versionAuMoins(presentationAvant.apporteur.signatureApporteur, "2.8") ||
+      (reservationSuffit &&
+        !versionAuMoins(presentationAvant.apporteur.signatureApporteur, "2.11")))
       ? await lireAvenantEnregistre(presentationAvant.apporteurId)
       : null;
 
@@ -302,6 +312,17 @@ export async function validerParRendezVous(
         let prisAt: Date;
         let prisAtSaisi = false;
         let tenuAt = e.tenuAt;
+        // Lot 5b : « tenu » (règle actuelle) ou « reservation » (la réservation suffit), jugé à la date
+        // de PRISE. Interrupteur 5b éteint : toujours « tenu », comportement inchangé.
+        let mode: "tenu" | "reservation" = "tenu";
+        const jugerMode = (pris: Date) =>
+          modeDeValidation({
+            regleLigne: reservation.regle,
+            signature: p.apporteur.signatureApporteur,
+            avenant,
+            prisAt: pris,
+            reservationSuffit,
+          });
         if (e.rendezVousCle) {
           const pr = await tx.propositionRendezVousPresentation.findUnique({
             where: { id: e.propositionId },
@@ -328,13 +349,20 @@ export async function validerParRendezVous(
               prisAtSaisi = true;
             }
           }
+          mode = jugerMode(prisAt);
           const src = await lireSourceRendezVous(tx, e.rendezVousCle);
           if (!src) throw new Refus(MESSAGE_RDV_INTROUVABLE);
-          if (rendezVousNonTenu(src)) throw new Refus(MESSAGE_RDV_NON_TENU);
-          if (src.tenuAt) tenuAt = src.tenuAt;
+          // Mode « reservation » : annulé, reporté ou absent ne change rien (décision 1, Q2).
+          if (mode === "tenu") {
+            if (rendezVousNonTenu(src)) throw new Refus(MESSAGE_RDV_NON_TENU);
+            if (src.tenuAt) tenuAt = src.tenuAt;
+          }
         } else {
           prisAt = e.prisAt as Date; // lisibilité vérifiée en tête de fonction
+          mode = jugerMode(prisAt);
         }
+        // Départ des 6 mois : la RÉSERVATION en mode « reservation » (art. 3.4 de la 2.11), la tenue sinon.
+        const debutProtection = mode === "reservation" ? prisAt : tenuAt;
 
         // Recevabilité du rendez-vous (règle du lot 2).
         const recevable = rendezVousRecevable({
@@ -342,6 +370,7 @@ export async function validerParRendezVous(
           reserveeJusquAt: reservation.reserveeJusquAt,
           prisAt,
           tenuAt,
+          modeReservation: mode === "reservation",
           // E9b : la levée ne vaut que pour la visio réservée par Calendly et rattachée à la demande.
           fenetrePage: await lireFenetrePageDuRendezVous(
             p.id,
@@ -361,9 +390,15 @@ export async function validerParRendezVous(
             ecarteeAt: null,
             ...(e.rendezVousCle ? { rendezVousCle: { not: e.rendezVousCle } } : {}),
           },
-          select: { rendezVousCle: true },
+          select: { rendezVousCle: true, prisAt: true },
         });
         for (const autre of proposees) {
+          if (mode === "reservation") {
+            // La PREMIÈRE réservation (date de prise) valide, quel qu'ait été le sort du rendez-vous.
+            if (dateValide(autre.prisAt) && autre.prisAt.getTime() < prisAt.getTime())
+              throw new Refus(MESSAGE_PREMIER_RDV_RESERVATION);
+            continue;
+          }
           const src = await lireSourceRendezVous(tx, autre.rendezVousCle);
           if (!src?.tenuAt || rendezVousNonTenu(src)) continue;
           if (
@@ -557,9 +592,9 @@ export async function validerParRendezVous(
           where: { id: p.id, statut: { in: ["reservee", "terminee"] }, confirmeeAt: null },
           data: {
             statut: "confirmee",
-            confirmeeAt: tenuAt,
+            confirmeeAt: debutProtection,
             confirmationTacite: false,
-            protegeeJusquAt: finDeProtectionRendezVous(tenuAt),
+            protegeeJusquAt: finDeProtectionRendezVous(debutProtection),
           },
         });
         if (confirmee.count !== 1) throw new Refus(MESSAGE_DEJA_VALIDEE);
@@ -580,6 +615,7 @@ export async function validerParRendezVous(
               prisAt: prisAt.toISOString(),
               prisAtSaisi,
               tenuAt: tenuAt.toISOString(),
+              mode,
               apporteurRetire: retire,
               rattrapage,
             },
