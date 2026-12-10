@@ -23,7 +23,7 @@ export const KIT_RESEAUX = {
   imagesBientot: "Les images de ce réseau arrivent bientôt.",
   pasDeKit: {
     "page-hors-ligne": "Votre kit s'ouvre quand votre page est en ligne.",
-    "sans-accord": "Indiquez-le dans Ma page : collaborateur ou collaboratrice.",
+    "sans-accord": "Indiquez-le dans Ma page web : collaborateur ou collaboratrice.",
     indisponible: "Votre kit n'est pas disponible pour le moment. Revenez dans quelques minutes.",
   },
   /** Kit « sans page » : prénom seul, accueil d'Axion-IA.com, aucune photo. */

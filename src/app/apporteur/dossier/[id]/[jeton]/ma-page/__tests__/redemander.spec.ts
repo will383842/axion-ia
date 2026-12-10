@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  */
-// RED-3 : « Redemander une mise en forme » dans « Ma page ». Limites tenues côté serveur.
+// RED-3 : « Redemander une mise en forme » dans « Ma page web ». Limites tenues côté serveur.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({

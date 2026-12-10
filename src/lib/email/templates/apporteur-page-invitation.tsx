@@ -1,4 +1,4 @@
-// E-mail à l'APPORTEUR — « Votre page sur le site » (pages des collaborateurs, B3a1).
+// E-mail à l'APPORTEUR — « Votre page web » (pages des collaborateurs, B3a1).
 //
 // Un gabarit, trois textes : l'invitation (#1), les deux rappels (#2) et l'accord à renouveler (#5).
 // Livré au worker AVANT son émetteur : rien ne l'envoie encore. Aucune donnée personnelle autre
@@ -27,50 +27,50 @@ interface Payload {
 
 export const COPY_PAGE_INVITATION = {
   invitation: {
-    subject: "Votre page sur Axion-IA.com : on la prépare ensemble ?",
+    subject: "Votre page web sur Axion-IA.com : on la prépare ensemble ?",
     preview: "Votre contrat est signé. Voici de quoi créer votre page, à votre rythme.",
-    title: "Bienvenue : créez votre page",
+    title: "Bienvenue : créez votre page web",
     paragraphes: [
       "Votre contrat est signé des deux côtés, et nous sommes heureux de vous compter parmi les collaborateurs et collaboratrices d'Axion-IA.com.",
       "Si vous le souhaitez, vous pouvez dès maintenant créer votre page sur le site : votre photo, votre parcours, les secteurs que vous connaissez, et deux boutons pour que les dirigeants écrivent à Axion-IA.com ou réservent un appel. Une page, c'est plus de visibilité auprès des dirigeants, donc plus d'occasions de recevoir des demandes, et de là, plus de commissions. Nous ne promettons aucun résultat, mais une personne que l'on voit et que l'on comprend est plus facile à contacter.",
       "Comptez une vingtaine de minutes. Vous pouvez enregistrer vos réponses et reprendre plus tard. Avant toute mise en ligne, vous voyez votre page telle qu'elle sera publiée, et vous pouvez la corriger. Vous pourrez la retirer à tout moment.",
     ],
-    cta: "Créer ma page",
+    cta: "Créer ma page web",
     exemple: true,
     photo: true,
     fin: "Cette page est facultative : ne pas la demander n'a aucune conséquence, ni sur votre contrat, ni sur vos commissions. Si vous n'en voulez pas, dites-le en un clic depuis le même écran (« Je ne souhaite pas de page ») : nous ne vous en reparlerons plus.",
   },
   rappel1: {
-    subject: "Votre page sur le site, si vous le souhaitez toujours",
-    title: "Votre page sur le site",
+    subject: "Votre page web, si vous le souhaitez toujours",
+    title: "Votre page web",
     paragraphes: [
       "Il y a quelques jours, nous vous avons proposé une page à votre prénom sur le site d'Axion-IA.com. Nous vous en reparlons une fois, simplement au cas où notre message vous aurait échappé.",
       "Cette page reste facultative, et ne pas la demander n'a aucune conséquence.",
     ],
-    cta: "Créer ma page",
+    cta: "Créer ma page web",
     exemple: true,
     fin: "Si vous ne souhaitez pas de page, dites-le en un clic depuis le même écran : nous ne vous en reparlerons plus.",
   },
   rappel2: {
-    subject: "Votre page sur le site : notre dernier message à ce sujet",
-    title: "Votre page sur le site",
+    subject: "Votre page web : notre dernier message à ce sujet",
+    title: "Votre page web",
     paragraphes: [
-      "C'est notre dernier message au sujet de votre page sur le site d'Axion-IA.com. Si vous la souhaitez un jour, elle reste possible depuis votre espace, rubrique « Ma page », sans limite de date.",
+      "C'est notre dernier message au sujet de votre page sur le site d'Axion-IA.com. Si vous la souhaitez un jour, elle reste possible depuis votre espace, rubrique « Ma page web », sans limite de date.",
       "Elle est facultative : ne pas la demander n'a aucune conséquence.",
     ],
-    cta: "Ouvrir Ma page",
+    cta: "Ouvrir Ma page web",
     exemple: true,
     fin: null,
   },
   accordV2: {
-    subject: "Votre page sur le site : un nouvel accord, si vous le souhaitez",
+    subject: "Votre page web : un nouvel accord, si vous le souhaitez",
     title: "Un nouvel accord pour votre page",
     paragraphes: [
       "Merci pour les réponses de votre page. Avant de la mettre en ligne, nous avons fait évoluer les pages et l'accord qui les accompagne : votre page est présentée dans la rubrique « Collaborateurs », votre photo porte un petit logo Axion-IA.com, et votre page peut être présentée sur les réseaux sociaux d'Axion-IA.com.",
       "Nous ne publions rien sans votre nouvel accord. Vos réponses sont gardées. Quelques questions nouvelles complètent la page ; vous la voyez ensuite telle qu'elle sera publiée, avant de l'envoyer.",
       "Cette page reste facultative. Si vous ne la souhaitez plus, dites-le en un clic depuis le même écran.",
     ],
-    cta: "Revoir ma page",
+    cta: "Revoir ma page web",
     exemple: false,
     fin: null,
   },
@@ -85,7 +85,7 @@ export const COPY_PAGE_INVITATION = {
   ligneExemple: "Pour voir à quoi ressemble une page :",
   liensExemple: "Voir un exemple de page",
   sansLien:
-    "Ouvrez votre espace depuis le dernier e-mail que nous vous avons envoyé, rubrique « Ma page ».",
+    "Ouvrez votre espace depuis le dernier e-mail que nous vous avons envoyé, rubrique « Ma page web ».",
 } as const;
 
 type Texte =

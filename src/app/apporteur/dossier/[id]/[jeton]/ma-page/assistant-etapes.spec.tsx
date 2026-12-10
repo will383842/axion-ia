@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// « Ma page » v2, parcours pas à pas : une étape visible à la fois, mais TOUS les champs restent dans le même
+// « Ma page web » v2, parcours pas à pas : une étape visible à la fois, mais TOUS les champs restent dans le même
 // formulaire ; passer d'étape ne perd aucune valeur ; le texte juridique de l'accord est celui de la source.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -205,7 +205,7 @@ describe("accord de publication", () => {
     const accord = container.querySelector("#groupe-accord")!;
     const items = accord.querySelectorAll("ul > li");
     expect(Array.from(items).map((i) => i.textContent)).toEqual([
-      "Ma page sur le site",
+      "Ma page web",
       "Ma photo, avec un petit logo",
       "Présentée sur les réseaux sociaux",
       "Je relis avant la publication",

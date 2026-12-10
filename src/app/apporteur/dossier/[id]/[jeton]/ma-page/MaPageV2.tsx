@@ -1,4 +1,4 @@
-// « Ma page » v2 (composant SERVEUR) : intro, reprise du brouillon, messages d'erreur, formulaire.
+// « Ma page web » v2 (composant SERVEUR) : intro, reprise du brouillon, messages d'erreur, formulaire.
 // États rendus ici : formulaire, refus, et (B2c1) attente, aperçu prêt ou de repli, en relecture. Les autres états
 // (en ligne…) restent ceux de la v1 tant que leurs fiches ne sont pas en ligne.
 

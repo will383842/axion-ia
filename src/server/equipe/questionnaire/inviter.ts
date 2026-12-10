@@ -93,7 +93,7 @@ export function composerEmailInvitation(opts: {
     `<p>${echapper(`Ce lien est personnel, valable jusqu'au ${date}, et ne sert qu'une fois. Vous pourrez relire votre page avant sa mise en ligne, et la retirer quand vous voulez.`)}</p>` +
     `<p>${echapper(lignes[4] ?? "")}<br>${echapper(lignes[5] ?? "")}</p>`;
   return {
-    subject: "Votre page sur Axion-IA : quelques questions",
+    subject: "Votre page web sur Axion-IA.com : quelques questions",
     html,
     text: lignes.join("\n\n"),
   };
@@ -103,7 +103,7 @@ export async function inviterCollaborateur(
   demande: DemandeInvitation,
 ): Promise<ResultatInvitation> {
   if (!estCategorieEquipe(demande.categorie)) return { ok: false, raison: "categorie" };
-  // W8 : un seul formulaire pour les apporteurs (« Ma page », invitation depuis leur fiche).
+  // W8 : un seul formulaire pour les apporteurs (« Ma page web », invitation depuis leur fiche).
   if (demande.categorie === "apporteur") return { ok: false, raison: "apporteur" };
   const email = demande.email.trim().toLowerCase();
   const empreinte = EMAIL_RE.test(email) && email.length <= 254 ? hashEmailForLookup(email) : null;

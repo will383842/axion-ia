@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  *
- * Actions de « Ma page » v2 : le brouillon est enregistré AVANT toute validation ; photo du brouillon réutilisée ;
+ * Actions de « Ma page web » v2 : le brouillon est enregistré AVANT toute validation ; photo du brouillon réutilisée ;
  * succès = fiche `en_apercu` + lignes `origine` + brouillon vidé (update, jamais delete) ; lien faux ou
  * interrupteur éteint = aucune écriture.
  */

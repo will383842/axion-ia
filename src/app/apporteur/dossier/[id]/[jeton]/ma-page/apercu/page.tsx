@@ -1,6 +1,6 @@
 // APERÇU RÉEL de la page, chez la personne (B2c1) : la fiche telle qu'elle sera publiée, avec ses textes en vigueur.
 // Aucun lien actif (`inert`), aucun JSON-LD, jamais indexable. Lien faux, dossier non signé, mode restreint,
-// fiche absente ou publiée : retour à « Ma page » ou page neutre.
+// fiche absente ou publiée : retour à « Ma page web » ou page neutre.
 
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
@@ -27,7 +27,7 @@ const NAMESPACES_APERCU = ["_", "common"] as const;
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Aperçu de ma page — Axion-IA.com" },
+  title: { absolute: "Aperçu de ma page web — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
