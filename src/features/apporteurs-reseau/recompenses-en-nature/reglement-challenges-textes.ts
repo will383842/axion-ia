@@ -1,8 +1,9 @@
 /**
  * Règlement des challenges : textes juridiques des récompenses (LOT 5c).
  * Texte seul : aucun branchement dans l'application.
- * Texte validé par Will le 10/12/2026 ; une seule déviation : R7 (« pas d'alcool »)
- * et R8 (première option, sans crochets).
+ * Source : JURIDIQUE-RECOMPENSES-EN-NATURE.md § 4.1, repris mot pour mot.
+ * Seule déviation du source : R7 réécrit, décision de Will du 10/12/2026 (« pas d'alcool »).
+ * R8 : première option du source (celle entre crochets), sans le mot « selon » ajouté.
  */
 export type ArticleReglement = {
   readonly numero: string;
@@ -56,7 +57,7 @@ export const REGLEMENT_RECOMPENSES: readonly ArticleReglement[] = [
     numero: "R8",
     titre: "Gratuité, absence de hasard",
     texte:
-      "La participation est gratuite et facultative. Les récompenses sont attribuées selon les seuls résultats de ventes, sans tirage au sort. En cas d'égalité pour un lot limité, le premier à atteindre le palier, selon l'horodatage de l'encaissement, l'emporte.",
+      "La participation est gratuite et facultative. Les récompenses sont attribuées selon les seuls résultats de ventes, sans tirage au sort. En cas d'égalité pour un lot limité, le premier à atteindre le palier, horodatage de l'encaissement, l'emporte.",
   },
   {
     numero: "R9",
