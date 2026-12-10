@@ -67,9 +67,12 @@ async function emettre(
     // La date LUE en base : sans ligne de réservation, aucune date à annoncer, donc aucun envoi.
     const reservation = await prisma.presentationReservation.findUnique({
       where: { presentationId },
-      select: { reserveeJusquAt: true },
+      select: { reserveeJusquAt: true, rendezVousPrisAt: true },
     });
     if (!reservation) return false;
+    // Un rendez-vous pris avant l'échéance peut encore être validé : ni « sans rendez-vous »
+    // (point des 10 jours) ni « réservation terminée » ne seraient vrais.
+    if (gabarit !== "apporteur-declaration-accuse" && reservation.rendezVousPrisAt) return false;
     const terme = reservation.reserveeJusquAt;
     const cle = jobId(terme);
     if (await dejaEnvoye(cle)) return false;
@@ -92,7 +95,11 @@ async function emettre(
     });
     return r === "envoye" || r === "en-validation";
   } catch (err) {
-    signalerErreurReseau(`e-mail de réservation ${gabarit}`, err);
+    // Nom de l'erreur seulement (comme `envoyer()`) : aucun message Prisma ni de déchiffrement vers Sentry.
+    signalerErreurReseau(
+      `e-mail de réservation ${gabarit}`,
+      new Error(err instanceof Error ? err.name : "Erreur"),
+    );
     return false;
   }
 }

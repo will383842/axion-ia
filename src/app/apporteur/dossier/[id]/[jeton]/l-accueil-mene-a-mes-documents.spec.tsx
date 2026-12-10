@@ -91,7 +91,6 @@ vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", () => ({
     tronque: false,
     vide: true,
   })),
-  lireProchainRendezVous: vi.fn(async () => h.rendezVous),
 }));
 vi.mock("./actions-deconnexion", () => ({ seDeconnecterAction: async () => {} }));
 vi.mock("./DepotPiece", () => ({ DepotPiece: () => null }));

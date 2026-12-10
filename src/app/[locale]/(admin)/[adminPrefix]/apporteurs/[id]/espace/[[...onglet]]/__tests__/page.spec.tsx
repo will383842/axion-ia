@@ -130,7 +130,6 @@ vi.mock("@/features/apporteurs-reseau/releve-mensuel/espace", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", async (orig) => ({
   ...(await orig<object>()),
-  lireProchainRendezVous: vi.fn(async () => null),
   lireStatsEspace: vi.fn(async (id: string) => {
     h.lectures.push({ lecteur: "lireStatsEspace", arg: id });
     return {

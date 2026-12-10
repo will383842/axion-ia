@@ -27,5 +27,4 @@ export const ACCUEIL = {
   entreprisesVide:
     "Vous n'avez encore déclaré aucune entreprise. Commencez par une que vous connaissez bien.",
   toutesLesEntreprises: "Voir toutes mes entreprises",
-  prochainRdv: (nom: string, date: string) => `Prochain rendez-vous : ${nom}, le ${date}`,
 } as const;

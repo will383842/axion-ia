@@ -2063,26 +2063,29 @@ async function etapeReservationsSansRendezVous(
   let curseur: { at: Date; id: string } | null = null;
   try {
     for (let page = 0; page < PAGES_ECHEANCES_MAX; page++) {
-      const lignes: Array<{ presentationId: string; reserveeJusquAt: Date }> =
-        await prisma.presentationReservation.findMany({
-          where: {
-            regle: "rendez_vous",
-            echueAt: null,
-            valideeAt: null,
-            reserveeJusquAt: { gte: maintenant, lte: horizon },
-            ...(curseur
-              ? {
-                  OR: [
-                    { reserveeJusquAt: { gt: curseur.at } },
-                    { reserveeJusquAt: curseur.at, presentationId: { gt: curseur.id } },
-                  ],
-                }
-              : {}),
-          },
-          select: { presentationId: true, reserveeJusquAt: true },
-          orderBy: [{ reserveeJusquAt: "asc" }, { presentationId: "asc" }],
-          take: PAGE_ECHEANCES,
-        });
+      const lignes: Array<{
+        presentationId: string;
+        reserveeJusquAt: Date;
+        rendezVousPrisAt: Date | null;
+      }> = await prisma.presentationReservation.findMany({
+        where: {
+          regle: "rendez_vous",
+          echueAt: null,
+          valideeAt: null,
+          reserveeJusquAt: { gte: maintenant, lte: horizon },
+          ...(curseur
+            ? {
+                OR: [
+                  { reserveeJusquAt: { gt: curseur.at } },
+                  { reserveeJusquAt: curseur.at, presentationId: { gt: curseur.id } },
+                ],
+              }
+            : {}),
+        },
+        select: { presentationId: true, reserveeJusquAt: true, rendezVousPrisAt: true },
+        orderBy: [{ reserveeJusquAt: "asc" }, { presentationId: "asc" }],
+        take: PAGE_ECHEANCES,
+      });
       if (lignes.length === 0) break;
       const presentations = await prisma.presentationEntreprise.findMany({
         where: { id: { in: lignes.map((l) => l.presentationId) }, statut: "reservee" },
@@ -2105,7 +2108,8 @@ async function etapeReservationsSansRendezVous(
         if (parti) bilan.reservationsBientotEchues += 1;
         // Point des 10 jours à l'APPORTEUR (éteint par défaut) : une seule fois, sur deux passages
         // (clé stable + `dejaEnvoye`). N'écrit rien à Williams en plus : l'alerte ci-dessus reste.
-        await envoyerRappelDixJours(p.id);
+        // Pas si un rendez-vous est déjà pris (pas encore tenu) : « aucun rendez-vous » serait faux.
+        if (!l.rendezVousPrisAt) await envoyerRappelDixJours(p.id);
       }
       if (lignes.length < PAGE_ECHEANCES) break;
       const der = lignes[lignes.length - 1]!;
