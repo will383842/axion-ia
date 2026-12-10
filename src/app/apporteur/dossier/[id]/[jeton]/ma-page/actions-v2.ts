@@ -119,7 +119,8 @@ async function contexte(
 ): Promise<{ ctx: Contexte | null; retour: string }> {
   const id = txt(fd, "id");
   const jeton = txt(fd, "jeton");
-  const retour = `/apporteur/dossier/${segment(id)}/${segment(jeton)}/ma-page`;
+  // `?e=indisponible` : un lien qui ne mène à rien affiche un message, jamais une page muette.
+  const retour = `/apporteur/dossier/${segment(id)}/${segment(jeton)}/ma-page?e=indisponible`;
   if (!id || !jeton || id.toLowerCase() === ID_DOSSIER_EXEMPLE) return { ctx: null, retour };
   const dossier = await lireDossierParLien(id, jeton);
   if (!dossier || etatDeLaPage(dossier.statut) !== "signe" || dossier.restreint) {
@@ -282,7 +283,7 @@ async function traiterPreparation(fd: FormData): Promise<string> {
     if (!sauve.ok) codes.push(reprise ? "photo_espace" : sauve.code);
     else if (octets === null && !photoDeLaFiche) codes.push("photo_manque");
     if (fd.get("accord") !== "oui") codes.push("accord");
-    if (codes.length > 0) return `${base}/ma-page?e=${codes.join(",")}`;
+    if (codes.length > 0) return `${base}/ma-page?e=${codes.join(",")}#erreurs`;
 
     // 3. La fiche, à l'état « en_apercu ».
     const commun = {

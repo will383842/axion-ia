@@ -329,7 +329,11 @@ export function MaPageV2({
         </p>
       ) : null}
       {erreurs.length > 0 ? (
-        <div role="alert" className="bg-terracotta-soft mt-4 rounded-xl p-3 text-[18px]">
+        <div
+          id="erreurs"
+          role="alert"
+          className="bg-terracotta-soft mt-4 scroll-mt-4 rounded-xl p-3 text-[18px]"
+        >
           <p className="font-semibold">{T.manque}</p>
           <ul className="mt-1 list-disc pl-5">
             {erreurs.map((c) => (
@@ -360,6 +364,7 @@ export function MaPageV2({
         brouillon={vue.brouillon ?? vue.preRemplissage ?? null}
         lienExemple={lienExemple}
         reprisePhoto={reprisePhoto && !erreurs.includes("photo_espace")}
+        erreurs={erreurs}
       />
       <a
         href={base}

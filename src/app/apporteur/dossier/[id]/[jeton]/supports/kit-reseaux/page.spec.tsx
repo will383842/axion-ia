@@ -202,6 +202,30 @@ describe("la vue du kit", () => {
     expect(t).not.toContain("arrivent bientôt");
   });
 
+  it("un repère d'écran n'apparaît jamais seul : il est précédé de « À repérer : »", () => {
+    const avec = {
+      ...(kit as unknown as { reseaux: Array<Record<string, unknown>> }),
+    };
+    const k = {
+      ...avec,
+      reseaux: [
+        {
+          ...avec.reseaux[0],
+          etapesAdaptees: [
+            {
+              numero: 2,
+              titre: "Changez votre photo de profil",
+              texte: "Touchez votre photo.",
+              repereEcran: "l'icône appareil photo sur votre photo",
+            },
+          ],
+        },
+      ],
+    } as never;
+    const t = texte(renderToStaticMarkup(<VueKitReseaux ctx={ctx} kit={k} />));
+    expect(t).toContain("À repérer : l'icône appareil photo sur votre photo.");
+  });
+
   it("vue console : aucun lien, aucun jeton", () => {
     const x = renderToStaticMarkup(
       <VueKitReseaux
