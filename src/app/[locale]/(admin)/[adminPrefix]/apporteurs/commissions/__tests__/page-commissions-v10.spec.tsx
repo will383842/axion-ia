@@ -152,7 +152,7 @@ describe("interrupteur console éteint : rendu inchangé", () => {
   }
   it("absent = ancien rendu : quatre cartes, trois onglets, aucun tiroir", async () => {
     const html = await rendre("super_admin", "due", false);
-    expect(html).not.toContain("Marquer cette commission versée ?");
+    expect(html).not.toContain("Marquer ce virement fait ?");
     expect(html).not.toContain("data-onglet");
   });
 });
@@ -184,9 +184,9 @@ describe("interrupteur console allumé : onglets Argent", () => {
     expect(html).toContain("Retenues");
   });
 
-  it("« Marquer cette commission versée ? » : confirmation dans un <details> avant l'action existante", async () => {
+  it("« Marquer ce virement fait ? » : confirmation dans un <details> avant l'action existante", async () => {
     const html = await rendre("super_admin", "due", true);
-    const i = html.indexOf("Marquer cette commission versée ?");
+    const i = html.indexOf("Marquer ce virement fait ?");
     expect(i).toBeGreaterThan(-1);
     expect(html.lastIndexOf("<details", i)).toBeGreaterThan(-1);
     expect(html.indexOf("Virement fait", i)).toBeGreaterThan(i);
@@ -203,7 +203,7 @@ describe("interrupteur console allumé : onglets Argent", () => {
   it("DAS2 et PDF invisibles sans le droit « facturer »", async () => {
     const html = await rendre("secretaire", "due", true);
     expect(html).not.toMatch(/DAS2|\/export|\/autofacture/);
-    expect(html).not.toContain("Marquer cette commission versée ?");
+    expect(html).not.toContain("Marquer ce virement fait ?");
     expect(html).not.toContain("Ouvrir le RIB");
   });
 

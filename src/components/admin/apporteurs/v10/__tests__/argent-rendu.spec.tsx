@@ -75,9 +75,9 @@ describe("TiroirVerse", () => {
       </TiroirVerse>,
     );
     expect(h).toMatch(/<details/);
-    expect(h).toContain("Marquer cette commission versée ?");
+    expect(h).toContain("Marquer ce virement fait ?");
     expect(h).toContain("500,00 €");
-    expect(h.indexOf("Marquer cette commission versée ?")).toBeLessThan(h.indexOf("<form"));
+    expect(h.indexOf("Marquer ce virement fait ?")).toBeLessThan(h.indexOf("<form"));
     expect(h).not.toMatch(/ open/);
   });
 });

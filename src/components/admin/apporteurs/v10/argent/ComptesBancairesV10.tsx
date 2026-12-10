@@ -41,7 +41,7 @@ export function ComptesBancairesV10({
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="Comptes bancaires"
-        description="Les changements de compte se valident à deux regards (super administrateur). Les numéros de compte ne s'affichent jamais en entier : seules les empreintes sont comparées."
+        description="L'apporteur confirme sa demande, puis seul le super administrateur décide. Les numéros de compte ne s'affichent jamais en entier : seules les empreintes sont comparées."
         actions={
           <AdminButton
             href={`/fr/${adminPrefix}/apporteurs/reprise-empreintes-iban`}
