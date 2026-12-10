@@ -13,12 +13,12 @@ export const CHAMP_CHOIX_REDACTION_PRESENT = "choix_redaction_present";
 
 export function ChampsChoixRedaction({ reponses }: { reponses: Record<string, string> }) {
   return (
-    <section id="groupe-choix" aria-labelledby="titre-choix" className="grid gap-5">
+    <div id="groupe-choix" role="group" aria-labelledby="titre-choix" className="grid gap-5">
       <input type="hidden" name={CHAMP_CHOIX_REDACTION_PRESENT} value="oui" />
       <div>
-        <h2 id="titre-choix" className="font-serif text-[22px] font-medium">
+        <h3 id="titre-choix" className="text-[19px] font-bold">
           En quelques clics
-        </h2>
+        </h3>
         <p className="text-fg-soft mt-1 text-[18px]">
           Facultatif. Cochez ce qui vous ressemble : Axion-IA.com s&apos;en sert pour rédiger votre
           page, puis la vérifie et la publie.
@@ -47,6 +47,6 @@ export function ChampsChoixRedaction({ reponses }: { reponses: Record<string, st
           </fieldset>
         );
       })}
-    </section>
+    </div>
   );
 }

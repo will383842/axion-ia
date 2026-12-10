@@ -10,6 +10,7 @@ import { EspaceCadre } from "../EspaceCadre";
 import { annulerRefusAction, refuserMaPageAction, validerApercuAction } from "./actions-v2";
 import { BoutonRedemander } from "./BoutonRedemander";
 import { FormulaireMaPageV2 } from "./FormulaireMaPageV2";
+import { Picto } from "./Pictos";
 import type { QrPage } from "./qr-page";
 import { TEXTES_PAGE as T1 } from "./textes";
 import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
@@ -64,6 +65,7 @@ export function MaPageV2({
   enLigne,
   redemande,
   choixRedaction = false,
+  reprisePhoto = false,
 }: {
   dossier: DossierVue;
   jeton: string;
@@ -77,6 +79,8 @@ export function MaPageV2({
   redemande?: { actif: boolean; limiteAtteinte: boolean };
   /** Interrupteur `equipe.redaction_choix` : les réponses à cliquer (lot 2b). */
   choixRedaction?: boolean;
+  /** La photo déjà déposée dans l'espace est proposée dans le formulaire. */
+  reprisePhoto?: boolean;
 }) {
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const erreurs = codesErreur(recherche);
@@ -273,10 +277,24 @@ export function MaPageV2({
       titre={T1.titre}
     >
       <p className="text-fg-soft mt-5 text-[18px] leading-relaxed">{T.intro}</p>
+      <ul className="mt-4 grid gap-2 sm:grid-cols-3">
+        {(["gratuit", "facultatif", "valider"] as const).map((p, i) => (
+          <li
+            key={p}
+            className="bg-paper border-border flex min-h-[56px] items-center gap-3 rounded-xl border px-3 py-2 text-[18px] font-semibold"
+          >
+            <Picto nom={p} className="text-terracotta-deep size-7 shrink-0" />
+            <span>{T.introPictos[i]}</span>
+          </li>
+        ))}
+      </ul>
       {peutRefuser && !confirmerRefus ? (
-        <p className="bg-sage-soft mt-5 rounded-xl p-4 text-[18px] leading-relaxed">
-          {T.motivationPage}
-        </p>
+        <details className="bg-sage-soft mt-4 rounded-xl p-4">
+          <summary className="min-h-[44px] cursor-pointer text-[18px] font-semibold">
+            {T.pourquoiPage}
+          </summary>
+          <p className="mt-2 text-[18px] leading-relaxed">{T.motivationPage}</p>
+        </details>
       ) : null}
       {peutRefuser && !confirmerRefus ? (
         <a href={`${base}/ma-page?refus=1`} className={LIEN_DISCRET}>
@@ -363,6 +381,7 @@ export function MaPageV2({
         jeton={jeton}
         brouillon={vue.brouillon ?? vue.preRemplissage ?? null}
         lienExemple={lienExemple}
+        reprisePhoto={reprisePhoto && !erreurs.includes("photo_espace")}
         erreurs={erreurs}
         choixRedaction={choixRedaction}
       />

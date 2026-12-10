@@ -5,6 +5,7 @@ import type { ReactElement } from "react";
 import satori from "satori";
 import sharp from "sharp";
 import { jetonsFiche } from "@/lib/equipe/palette";
+import { visuelExigeVraiePhoto } from "../../kit-reseaux-photo";
 import { specVisuel } from "../zones";
 import { OCTETS_MIN_GOOGLE } from "../zones";
 import type { CleReseau, FichierKit, PersonneKit, SpecVisuel } from "../types";
@@ -62,14 +63,16 @@ export async function construireArbre(
 ): Promise<ReactElement | null> {
   const gabarit = GABARITS[spec.gabarit];
   if (!gabarit) return null;
-  if (exigePhoto(spec) && !p.jetonPhoto) return null;
+  // Sans page : le monogramme remplace la photo, sauf là où la photo réelle est tout le visuel (Google).
+  if (p.sansPage && visuelExigeVraiePhoto(spec.gabarit)) return null;
+  if (exigePhoto(spec) && !p.sansPage && !p.jetonPhoto) return null;
   const photo = await photoPng(p.jetonPhoto);
-  if (exigePhoto(spec) && !photo) return null;
+  if (exigePhoto(spec) && !p.sansPage && !photo) return null;
   const m = await mesureursManrope();
   return await gabarit({
     p,
     spec,
-    jetons: jetonsFiche(p.palette),
+    jetons: jetonsFiche(p.palette === "defaut" ? null : p.palette),
     logo: await logoOfficiel(),
     photo,
     polices: await chargerPolices(),

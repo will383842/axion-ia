@@ -70,8 +70,8 @@ export async function GET(
     const dossier = await lireDossierParLien(id, jeton);
     if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
       return introuvable();
-    const etat = await lirePersonneKit(dossier.id);
-    if (etat.etat !== "pret") return introuvable();
+    const etat = await lirePersonneKit(dossier.id, dossier.prenom);
+    if (etat.etat !== "pret" && etat.etat !== "sans-page") return introuvable();
     const catalogue = kitDe(etat.personne).reseaux.find((r) => r.cle === cle);
     if (!catalogue?.visuels.some((v) => v.id === visuel)) return introuvable();
     const fichier = await rendreVisuelKit(etat.personne, cle, visuel);

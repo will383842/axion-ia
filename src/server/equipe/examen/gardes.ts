@@ -42,7 +42,7 @@ const RESEAU = /linkedin|instagram|facebook/i;
 const PRIX =
   /(\d[\d\s.,]*\s?(€|euros?|EUR)|\b(HT|TTC)\b|\bgratuit|\btarif|\bprix\b|\bcommission|\bremise)/i;
 const MENTION_IA =
-  /(g[ée]n[ée]r[ée]e?s? par (une |l')?(ia|intelligence artificielle)|r[ée]dig[ée]e?s? par (une |l')?(ia|intelligence artificielle)|texte g[ée]n[ée]r[ée])/i;
+  /(?:g[ée]n[ée]r[ée]|r[ée]dig[ée]|[ée]crit|cr[ée][ée]|produit)e?s? par (?:l'|l’|une? |des )?(?:ia|intelligence artificielle)|texte g[ée]n[ée]r[ée]/i;
 const INDEPENDANCE = /\bind[ée]pendant(?:e)?s?\b|\bfreelances?\b/i;
 const MOT_SIREN = /\b(?:siren|siret|rcs)\b[\s:.n°o-]*\d/i;
 /** Suite de chiffres, avec espaces, points ou espaces insécables entre eux. */

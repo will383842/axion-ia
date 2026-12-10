@@ -23,6 +23,8 @@ export interface PropsVueKitReseaux {
   readonly raison?: keyof typeof T.pasDeKit | undefined;
   /** Le réseau demandé par l'adresse ; inconnu ou absent : le premier du kit. */
   readonly reseauDemande?: string | undefined;
+  /** Kit « sans page » : bandeau d'invitation ; `refus` = la personne a dit « Je ne souhaite pas de page » (lien discret). */
+  readonly sansPage?: { readonly refus: boolean } | undefined;
 }
 
 export function VueKitReseaux({
@@ -30,6 +32,7 @@ export function VueKitReseaux({
   kit,
   raison = "indisponible",
   reseauDemande,
+  sansPage,
 }: PropsVueKitReseaux): React.JSX.Element {
   const reseaux = kit?.reseaux ?? [];
   const actif = reseaux.find((r) => r.cle === (reseauDemande as CleReseau)) ?? reseaux[0];
@@ -39,6 +42,26 @@ export function VueKitReseaux({
       <a href={lienOnglet(ctx, "/supports")} className={BOUTON}>
         {T.retour}
       </a>
+
+      {kit && sansPage ? (
+        <div className="mt-6" data-kit-sans-page={sansPage.refus ? "refus" : "invitation"}>
+          {sansPage.refus ? (
+            <p className="text-fg-soft text-[18px] leading-relaxed">
+              {T.sansPage.refus}{" "}
+              <a href={lienOnglet(ctx, "/ma-page")} className="underline">
+                {T.sansPage.creerDiscret}
+              </a>
+            </p>
+          ) : (
+            <>
+              <p className="text-[18px] leading-relaxed">{T.sansPage.ligne}</p>
+              <a href={lienOnglet(ctx, "/ma-page")} className={BOUTON}>
+                {T.sansPage.creer}
+              </a>
+            </>
+          )}
+        </div>
+      ) : null}
 
       {!kit || !actif ? (
         <p className="mt-8 text-[18px] leading-relaxed" data-pas-de-kit={raison}>
@@ -68,20 +91,22 @@ export function VueKitReseaux({
 
           <EcranReseauKit ctx={ctx} reseau={actif} kit={kit} />
 
-          <section className="mt-10" aria-labelledby="kit-prompt">
-            <h2 id="kit-prompt" className={H2}>
-              {T.promptTitre}
-            </h2>
-            <p className="text-fg-soft mt-1 text-[18px]">{T.promptAide}</p>
-            <textarea
-              readOnly
-              rows={6}
-              aria-label={T.promptEtiquette}
-              defaultValue={T.prompt}
-              className={CHAMP}
-              data-prompt-photo=""
-            />
-          </section>
+          {sansPage ? null : (
+            <section className="mt-10" aria-labelledby="kit-prompt">
+              <h2 id="kit-prompt" className={H2}>
+                {T.promptTitre}
+              </h2>
+              <p className="text-fg-soft mt-1 text-[18px]">{T.promptAide}</p>
+              <textarea
+                readOnly
+                rows={6}
+                aria-label={T.promptEtiquette}
+                defaultValue={T.prompt}
+                className={CHAMP}
+                data-prompt-photo=""
+              />
+            </section>
+          )}
         </>
       )}
     </>

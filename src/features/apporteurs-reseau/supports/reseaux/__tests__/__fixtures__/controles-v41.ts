@@ -122,7 +122,7 @@ export function testsVisuelsV41(
       expect(f!.nomFichier).not.toMatch(/[^a-z0-9.-]/);
 
       // Couleurs : au moins l'une des deux de la famille, aucune de l'autre, aucun bleu.
-      const propres = COULEURS[p.palette];
+      const propres = COULEURS[p.palette as keyof typeof COULEURS];
       expect(
         Math.max(compter(data, propres.vif), compter(data, propres.solaire)),
         `${id} : couleurs de la famille`,
