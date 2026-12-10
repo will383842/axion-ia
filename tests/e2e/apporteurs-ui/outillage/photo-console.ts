@@ -19,6 +19,7 @@ if (!/(e2e|test|bac)/i.test(cible.pathname))
 const [commande, brut] = [process.argv[2], process.argv[3] ?? "{}"];
 const a = JSON.parse(brut) as Record<string, unknown>;
 const racine = resolve(process.env["TEAM_PHOTO_PUBLIC_PATH"] ?? "/tmp/e2e-equipe-photos/public");
+const prive = resolve(process.env["TEAM_PHOTO_PRIVATE_PATH"] ?? "/tmp/e2e-equipe-photos/prive");
 
 async function fiche(apporteurId: string) {
   const f = await prisma.teamMember.findUnique({
@@ -56,6 +57,24 @@ async function main(): Promise<void> {
       if (a["precedente"] === true) {
         const jetonP = randomBytes(16).toString("hex");
         await ecrireImage(jetonP, "#2a2520");
+        // Comme la vraie : une photo remplacée garde son ORIGINAL privé (la remise régénère les variantes depuis lui).
+        const dossierPrive = join(prive, jetonP);
+        mkdirSync(dossierPrive, { recursive: true });
+        const original = join(dossierPrive, "original.jpg");
+        writeFileSync(
+          original,
+          await sharp({
+            create: {
+              width: 800,
+              height: 800,
+              channels: 3,
+              background: "#2a2520",
+              noise: { type: "gaussian", mean: 128, sigma: 60 },
+            },
+          })
+            .jpeg({ quality: 92 })
+            .toBuffer(),
+        );
         await prisma.teamMemberPhoto.create({
           data: {
             memberId: f.id,
@@ -63,6 +82,7 @@ async function main(): Promise<void> {
             etat: "precedente",
             origine: "espace",
             jeton: jetonP,
+            originalPath: original,
             examenVerdict: "ok",
             publieeAt: new Date(maintenant.getTime() - 7_200_000),
             remplaceeAt: new Date(maintenant.getTime() - 3_600_000),

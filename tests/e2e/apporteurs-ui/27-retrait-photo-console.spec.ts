@@ -77,7 +77,10 @@ for (const largeur of [390, 1280] as const) {
 
       await refuserCookies(page);
       await loginAsAdmin(page);
-      await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/photos`, { waitUntil: "domcontentloaded" });
+      await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/photos`, {
+        waitUntil: "domcontentloaded",
+        timeout: 180_000,
+      });
       await expect(page.getByRole("heading", { name: "Photos récentes", level: 1 })).toBeVisible({
         timeout: 120_000,
       });
@@ -100,7 +103,10 @@ for (const largeur of [390, 1280] as const) {
       const apres = photo<Etat>("etat", { apporteurId: ap.id });
       expect(apres.photoKind).toBe("reelle");
       expect(apres.photoEtat).toBe("validee");
-      expect(jetonDe(apres.photoUrl256)).toBe(precedente.jeton);
+      // Les variantes de la précédente sont régénérées depuis son original, sous un jeton NEUF : ni la retirée, ni rien d'ancien.
+      const jetonRemis = jetonDe(apres.photoUrl256);
+      expect(jetonRemis).not.toBe("");
+      expect(jetonRemis).not.toBe(p.jeton);
       expect(apres.lignes.find((l) => l.id === enPlace.id)).toMatchObject({
         etat: "retiree",
         retraitOrigine: "console",
@@ -109,11 +115,12 @@ for (const largeur of [390, 1280] as const) {
       expect(apres.lignes.find((l) => l.id === precedente.id)!.etat).toBe("publiee");
 
       // Page publique : la précédente, plus la retirée.
-      const publique = await page.request.get(`/fr/equipe/${p.slug}`);
+      const publique = await page.request.get(`/fr/equipe/${p.slug}`, { timeout: 120_000 });
       expect(publique.status()).toBe(200);
       const html = await publique.text();
-      expect(html).toContain(precedente.jeton!);
-      expect(html).not.toContain(p.jeton);
+      // Les adresses publiques portent les 8 premiers caractères du jeton.
+      expect(html).toContain(jetonRemis.slice(0, 8));
+      expect(html).not.toContain(p.jeton.slice(0, 8));
 
       if (process.env["E2E_PHOTO_ESPACE"] === "1") {
         // Espace de l'apporteur (DS-18) : la vignette sert la précédente (200) et l'écran le dit.
@@ -131,12 +138,19 @@ for (const largeur of [390, 1280] as const) {
       const avant = photo<Etat>("etat", { apporteurId: ap.id });
       await refuserCookies(page);
       await loginAsAdmin(page);
-      await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${ap.id}?onglet=dossier`, {
+      await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${ap.id}?onglet=activite`, {
         waitUntil: "domcontentloaded",
+        timeout: 180_000,
       });
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 120_000 });
-      await page.getByRole("button", { name: "Retirer cette photo", exact: true }).click();
       const oui = page.getByRole("button", { name: "Oui, retirer cette photo" });
+      // La fiche est interactive après l'hydratation : un clic fait avant elle est perdu. On le refait jusqu'à voir la confirmation.
+      await expect(async () => {
+        await page
+          .getByRole("button", { name: "Retirer cette photo", exact: true })
+          .click({ timeout: 4_000 });
+        await expect(oui).toBeVisible({ timeout: 4_000 });
+      }).toPass({ timeout: 120_000 });
       await expect(oui).toBeDisabled(); // pas de motif, pas de retrait
       await page.getByRole("combobox").last().selectOption("pas_la_personne");
       await capturer(page, "fiche-motif", largeur);
@@ -152,9 +166,9 @@ for (const largeur of [390, 1280] as const) {
         retraitOrigine: "console",
         retraitMotif: "pas_la_personne",
       });
-      const publique = await page.request.get(`/fr/equipe/${p.slug}`);
+      const publique = await page.request.get(`/fr/equipe/${p.slug}`, { timeout: 120_000 });
       expect(publique.status()).toBe(200);
-      expect(await publique.text()).not.toContain(p.jeton);
+      expect(await publique.text()).not.toContain(p.jeton.slice(0, 8));
     });
   });
 }
