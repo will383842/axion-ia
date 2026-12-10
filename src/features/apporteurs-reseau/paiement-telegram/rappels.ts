@@ -1,0 +1,106 @@
+/**
+ * Rappels Telegram des autofactures à virer (plan PLAN-PAIEMENTS-TELEGRAM, fiche F3).
+ *
+ * Paliers : J+3 après l'annonce (neutre), J-5 avant l'échéance (🟠), jour J et après (🔴). Le palier est
+ * RÉSERVÉ en base avant l'envoi et libéré si l'envoi échoue (rejoué au passage suivant). Si plusieurs
+ * paliers sont échus d'un coup, seul le plus grave part ; les moins graves sont marqués faits.
+ * Ne lève jamais. Éteint tant que `APPORTEUR_PAIEMENT_TELEGRAM_ENABLED` n'est pas « true ».
+ */
+
+import { prenomEtInitialeDepuisNomComplet } from "@/server/notifications/personne";
+
+import { echeancePaiement, jourParis } from "../autofacture-donnees";
+import { lireVirementsAFaire } from "../facturation";
+import { signalerErreurReseau } from "../signaler";
+import { annoncerAVirer, paiementTelegramActif, posterAvecBoutons } from "./annonce";
+import {
+  libererRappel,
+  lireSuivis,
+  reserverRappel,
+  type LigneSuivi,
+  type PalierRappel,
+} from "./suivi";
+
+const JOUR_MS = 24 * 3600 * 1000;
+
+/** Du plus grave au moins grave. */
+const GRAVITE: PalierRappel[] = ["j0", "j5", "j3"];
+const CHAMP = { j3: "rappelJ3At", j5: "rappelJ5At", j0: "rappelJ0At" } as const;
+
+export interface BilanRappels {
+  /** Annonces de rattrapage tentées. */
+  annonces: number;
+  rappels: number;
+}
+
+function paliersEchus(l: LigneSuivi, echeance: Date, now: Date): PalierRappel[] {
+  const aujourdhui = jourParis(now);
+  const echus: PalierRappel[] = [];
+  if (l.annonceAt && jourParis(new Date(l.annonceAt.getTime() + 3 * JOUR_MS)) <= aujourdhui)
+    echus.push("j3");
+  if (jourParis(new Date(echeance.getTime() - 5 * JOUR_MS)) <= aujourdhui) echus.push("j5");
+  if (jourParis(echeance) <= aujourdhui) echus.push("j0");
+  return echus.filter((p) => !l[CHAMP[p]]);
+}
+
+function entete(p: PalierRappel, echeance: Date, now: Date): string {
+  if (p === "j3") return "⏰ Toujours à payer";
+  if (p === "j5") return "🟠 Échéance proche";
+  return jourParis(echeance) < jourParis(now) ? "🔴 Échéance dépassée" : "🔴 Échéance aujourd'hui";
+}
+
+export async function passerRappelsPaiements(now: Date = new Date()): Promise<BilanRappels> {
+  const bilan: BilanRappels = { annonces: 0, rappels: 0 };
+  try {
+    if (!paiementTelegramActif()) return bilan;
+    const virements = await lireVirementsAFaire();
+    const suivis = new Map(
+      (await lireSuivis(virements.map((v) => v.numero))).map((s) => [s.autofactureNumero, s]),
+    );
+    for (const v of virements) {
+      try {
+        const echeance = echeancePaiement(v.emissionAt, v.paiementIntegralAt);
+        const prenomInitiale = prenomEtInitialeDepuisNomComplet(v.apporteur);
+        const ligne = suivis.get(v.numero);
+        if (ligne?.payeAt) continue;
+        if (!ligne?.annonceAt) {
+          // Rattrapage : jamais annoncée (envoi raté, interrupteur allumé après coup).
+          await annoncerAVirer({
+            apporteurId: v.apporteurId,
+            numero: v.numero,
+            echeance,
+            prenomInitiale,
+          });
+          bilan.annonces += 1;
+          continue;
+        }
+        const echus = paliersEchus(ligne, echeance, now);
+        const choisi = GRAVITE.find((p) => echus.includes(p));
+        if (!choisi) continue;
+        if (!(await reserverRappel(v.numero, choisi, now))) continue;
+        // Les paliers moins graves, échus en même temps, sont marqués faits sans envoi.
+        for (const p of echus) if (p !== choisi) await reserverRappel(v.numero, p, now);
+        const id = await posterAvecBoutons({
+          entete: entete(choisi, echeance, now),
+          apporteurId: v.apporteurId,
+          numero: v.numero,
+          montantCents: v.totalCents,
+          echeance,
+          prenomInitiale,
+          ...(ligne.messageId !== null ? { repondreA: ligne.messageId } : {}),
+          now,
+        });
+        if (id === null) {
+          await libererRappel(v.numero, choisi);
+          continue;
+        }
+        bilan.rappels += 1;
+      } catch (err) {
+        signalerErreurReseau("paiement Telegram : rappel", err);
+      }
+    }
+  } catch (err) {
+    signalerErreurReseau("paiement Telegram : passage des rappels", err);
+  }
+  return bilan;
+}

@@ -307,6 +307,14 @@ async function passerReseau(): Promise<void> {
   if (Object.values(faits).some((n) => n > 0) || erreurs > 0) {
     console.warn(`[apporteur-crons] réseau quotidien : ${JSON.stringify(r)}`);
   }
+  // Rappels Telegram des autofactures à virer : isolés, ils ne font jamais échouer le passage.
+  try {
+    const { passerRappelsPaiements } =
+      await import("@/features/apporteurs-reseau/paiement-telegram/rappels");
+    await passerRappelsPaiements();
+  } catch (err) {
+    console.warn(`[apporteur-crons] rappels paiements Telegram : ${nomErreurNeutre(err)}`);
+  }
 }
 
 async function passerFacturation(): Promise<void> {

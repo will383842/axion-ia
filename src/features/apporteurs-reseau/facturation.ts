@@ -81,6 +81,8 @@ import {
   regimesDesPieces,
 } from "./tva-pieces";
 import { signalerErreurReseau } from "./signaler";
+import { annoncerAVirer } from "./paiement-telegram/annonce";
+import { prenomEtInitialeDepuisNomComplet } from "@/server/notifications/personne";
 import { changementIbanActif } from "./interrupteur-changement-iban";
 import {
   demandesQuiGelent,
@@ -658,6 +660,17 @@ export async function facturerApporteur(
       });
   } catch (err) {
     signalerErreurReseau("autofacture : alerte interne", err);
+  }
+  try {
+    if (!compense)
+      await annoncerAVirer({
+        apporteurId,
+        numero,
+        echeance: echeancePaiement(maintenant, paiementIntegral),
+        prenomInitiale: prenomEtInitialeDepuisNomComplet(nom),
+      });
+  } catch (err) {
+    signalerErreurReseau("autofacture : annonce Telegram", err);
   }
   return { ok: true, numero, totalCents: aVirer, commissions: dues.length, envoi };
 }

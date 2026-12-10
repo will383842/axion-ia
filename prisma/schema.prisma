@@ -21130,3 +21130,42 @@ model ApporteurAppel {
   @@index([apporteurId, appeleAt(sort: Desc)])
   @@map("apporteur_appels")
 }
+
+/// Suivi de l'annonce Telegram d'une autofacture à virer : message posté, rappels envoyés, paiement noté. Sans clé étrangère
+/// (fenêtre app/worker) ; `paye_via` est un texte (« telegram » | « console »), pas une énumération.
+/// rgpd: technique — numéro de pièce, identifiants d'apporteur et d'administrateur, horodatages ; aucun nom, e-mail ni IBAN
+model ApporteurPaiementTelegram {
+  id                String    @id @default(uuid()) @db.Uuid
+  autofactureNumero String    @unique @map("autofacture_numero") @db.VarChar(40)
+  apporteurId       String    @map("apporteur_id") @db.Uuid
+  chatId            String    @map("chat_id") @db.VarChar(64)
+  messageId         Int?      @map("message_id")
+  annonceAt         DateTime? @map("annonce_at") @db.Timestamptz(3)
+  rappelJ3At        DateTime? @map("rappel_j3_at") @db.Timestamptz(3)
+  rappelJ5At        DateTime? @map("rappel_j5_at") @db.Timestamptz(3)
+  rappelJ0At        DateTime? @map("rappel_j0_at") @db.Timestamptz(3)
+  payeAt            DateTime? @map("paye_at") @db.Timestamptz(3)
+  payeVia           String?   @map("paye_via") @db.VarChar(16)
+  payeParAdminId    String?   @map("paye_par_admin_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([apporteurId], map: "apporteur_paiement_telegram_apporteur_idx")
+  @@map("apporteur_paiement_telegram")
+}
+
+/// Jeton à usage unique d'un bouton Telegram : seule l'empreinte sha256 du jeton est gardée, jamais le jeton. Sans clé étrangère.
+/// rgpd: technique — empreinte de jeton, numéro de pièce et identifiant Telegram de l'administrateur ; aucune donnée d'apporteur
+model ApporteurPaiementTelegramJeton {
+  empreinte         String    @id @db.Char(64)
+  action            String    @db.VarChar(32)
+  autofactureNumero String    @map("autofacture_numero") @db.VarChar(40)
+  telegramUserId    String?   @map("telegram_user_id") @db.VarChar(32)
+  montantCents      Int       @map("montant_cents")
+  expireAt          DateTime  @map("expire_at") @db.Timestamptz(3)
+  consommeAt        DateTime? @map("consomme_at") @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([expireAt], map: "apporteur_paiement_telegram_jeton_expire_idx")
+  @@map("apporteur_paiement_telegram_jeton")
+}
