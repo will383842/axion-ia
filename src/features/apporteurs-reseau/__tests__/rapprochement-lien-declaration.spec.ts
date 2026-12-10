@@ -136,7 +136,6 @@ vi.mock("@/lib/prisma", () => ({
 import { proposerPourRendezVous } from "../rapprochement-rendez-vous";
 
 const SIRET_A = "73282932000074";
-const SIRET_B = "73282932000041";
 const SAISIE = new Date("2026-11-01T10:00:00Z");
 const PRIS = new Date("2026-11-05T10:00:00Z");
 
@@ -187,13 +186,6 @@ function evenement(id: string, email: string | null, o: Ligne = {}) {
     rencontre: null,
     ...o,
   });
-}
-
-function payload(email: string, creeLe: string | null, o: Ligne = {}) {
-  return {
-    _refreshedAt: "2026-11-05T10:01:00Z",
-    invitee: { email, ...(creeLe ? { created_at: creeLe } : {}), questions_and_answers: [], ...o },
-  };
 }
 
 beforeEach(() => {
