@@ -105,6 +105,11 @@ vi.mock("@/lib/prisma", () => ({
     apporteurAvenant: {
       findFirst: async (a: { where: { apporteurId: string } }) =>
         db.avenants.get(a.where.apporteurId) ?? null,
+      // `avenantEnregistreDe` lit la LISTE des avenants enregistrés de l'apporteur.
+      findMany: async (a: { where: { apporteurId: string } }) => {
+        const l = db.avenants.get(a.where.apporteurId);
+        return l ? [l] : [];
+      },
     },
     $transaction: async (f: (t: unknown) => unknown) => {
       // Une transaction qui échoue annule tout ce qu'elle a écrit.

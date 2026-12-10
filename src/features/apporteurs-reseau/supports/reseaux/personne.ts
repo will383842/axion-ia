@@ -10,6 +10,7 @@ import { lieuApres } from "@/lib/equipe/reponse-courte";
 import { fichePublique, SLUG_DIRIGEANT_PRINCIPAL } from "@/lib/equipe/regles";
 import { SITE_URL } from "@/lib/site-url";
 import { prisma } from "@/lib/prisma";
+import { refusActif } from "@/features/apporteurs-reseau/page-equipe-refus";
 import { jetonDeUrl } from "@/server/equipe/photo-variantes";
 import type { EtatKit, PersonneKit } from "./types";
 
@@ -26,20 +27,59 @@ export function adressesDe(slug: string): { url: string; urlCourte: string } {
   return { url, urlCourte: url.replace(/^https?:\/\//, "") };
 }
 
+/** Le prénom seul, propre et borné (jamais le nom). */
+function prenomPropre(brut: string): string {
+  return brut.replace(/\s+/g, " ").trim().slice(0, 40);
+}
+
+/** Le kit « sans page » : prénom du dossier, couleurs par défaut, accueil du site ; rien d'autre. */
+async function kitSansPage(dossierId: string, prenom: string): Promise<EtatKit> {
+  const nom = prenomPropre(prenom);
+  if (nom === "") return { etat: "indisponible" };
+  const refus = await refusActif(dossierId).catch(() => null);
+  const urlCourte = SITE_URL.replace(/^https?:\/\//, "");
+  return {
+    etat: "sans-page",
+    refusPage: refus !== null,
+    personne: {
+      slug: "",
+      nom,
+      accord: "m",
+      palette: "defaut",
+      lieu: null,
+      lieuCourt: null,
+      intitule: null,
+      secteurs: [],
+      url: SITE_URL,
+      urlCourte,
+      jetonPhoto: null,
+      sansPage: true,
+      metier: null,
+      codeDep: null,
+      pointVille: null,
+    },
+  };
+}
+
 /**
  * La personne derrière le dossier, prête pour le kit. Tout vient de sa page publique EN LIGNE (jamais du dossier
  * brut) : prénom seul, lieu et textes déjà filtrés par `fichePublique`. Ne lève JAMAIS : toute erreur est
- * `indisponible`. Le dirigeant principal n'a pas de kit.
+ * `indisponible`. Le dirigeant principal n'a pas de kit. Sans page en ligne, et si `prenom` (celui du dossier) est
+ * donné : kit « sans page » ; dès que la page passe en ligne, le kit normal reprend tout seul.
  */
-export async function lirePersonneKit(dossierId: string): Promise<EtatKit> {
+export async function lirePersonneKit(dossierId: string, prenom?: string): Promise<EtatKit> {
   try {
     const lien = await prisma.teamMember.findUnique({
       where: { apporteurReseauId: dossierId },
       select: { slug: true },
     });
-    if (!lien || lien.slug === SLUG_DIRIGEANT_PRINCIPAL) return { etat: "page-hors-ligne" };
-    const r = await resoudreFicheEquipe(lien.slug);
-    if (!r || r.type !== "membre" || r.membre.category !== "apporteur")
+    if (lien?.slug === SLUG_DIRIGEANT_PRINCIPAL) return { etat: "page-hors-ligne" };
+    const r = lien ? await resoudreFicheEquipe(lien.slug) : null;
+    if (!r)
+      return prenom === undefined
+        ? { etat: "page-hors-ligne" }
+        : await kitSansPage(dossierId, prenom);
+    if (r.type !== "membre" || r.membre.category !== "apporteur")
       return { etat: "page-hors-ligne" };
 
     const accord = accordDe(r.membre);
