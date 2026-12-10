@@ -26,7 +26,7 @@ const LIEN =
 /** Corps d'une ligne de la carte, en points, rapporté à la largeur de la carte (85 mm = 241 pt). */
 const cqw = (pt: number): string => `${((pt / 241) * 100).toFixed(2)}cqw`;
 
-async function qrEnDonnees(url: string): Promise<string> {
+export async function qrEnDonnees(url: string): Promise<string> {
   const svg = await QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
   return `data:image/svg+xml;base64,${Buffer.from(svg, "utf8").toString("base64")}`;
 }
@@ -37,7 +37,7 @@ const CADRE = {
   containerType: "inline-size",
 } as const;
 
-function Recto({ m }: { m: ModeleCarte }): React.JSX.Element {
+export function Recto({ m }: { m: ModeleCarte }): React.JSX.Element {
   const p = m.palette;
   return (
     <div
@@ -92,7 +92,7 @@ function Recto({ m }: { m: ModeleCarte }): React.JSX.Element {
   );
 }
 
-function Verso({ m, qr }: { m: ModeleCarte; qr: string }): React.JSX.Element {
+export function Verso({ m, qr }: { m: ModeleCarte; qr: string }): React.JSX.Element {
   const p = m.palette;
   return (
     <div

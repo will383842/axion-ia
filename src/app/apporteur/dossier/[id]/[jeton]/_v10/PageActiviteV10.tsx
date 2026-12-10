@@ -1,0 +1,56 @@
+// « Mon activité » (E-03) : la LECTURE puis la vue V10. Appelée par une seule ligne de `stats/page.tsx`,
+// après les gardes d'accès de l'ancienne page (404, lien d'exemple, restreint). Composant SERVEUR.
+// Lit la même fonction que l'ancienne page, deux fois au plus : la période, puis la période d'AVANT
+// (même fonction, date décalée). « Depuis le début » : une seule lecture, depuis l'arrivée.
+
+import { lireStatsEspace } from "@/features/apporteurs-reseau/stats-espace-lecture";
+import {
+  maintenantDecale,
+  moisDepuisLeDebut,
+  periodeActiviteDepuis,
+} from "@/features/apporteurs-reseau/stats-espace";
+
+import { VueActiviteV10 } from "./VueActiviteV10";
+
+type Dossier = {
+  id: string;
+  prenom: string;
+  signeParSocieteAt?: Date | null;
+  signeParApporteurAt?: Date | null;
+};
+
+export async function PageActiviteV10({
+  dossier,
+  jeton,
+  recherche,
+}: {
+  dossier: Dossier;
+  jeton: string;
+  recherche: { [cle: string]: string | string[] | undefined };
+}): Promise<React.JSX.Element> {
+  const maintenant = new Date();
+  const periode = periodeActiviteDepuis(recherche.periode);
+  const arriveeLe = dossier.signeParSocieteAt ?? dossier.signeParApporteurAt ?? null;
+  const n = periode === "tout" ? moisDepuisLeDebut(maintenant, arriveeLe) : Number(periode);
+  const vue = await lireStatsEspace(dossier.id, maintenant, n);
+  const vueAvant =
+    periode === "tout"
+      ? null
+      : await lireStatsEspace(dossier.id, maintenantDecale(maintenant, n), n);
+  return (
+    <VueActiviteV10
+      dossier={dossier}
+      contexte={{
+        mode: "apporteur",
+        id: dossier.id,
+        jeton,
+        base: `/apporteur/dossier/${dossier.id}/${jeton}`,
+      }}
+      vue={vue}
+      vueAvant={vueAvant}
+      periode={periode}
+      avant={recherche.avant === "1"}
+      arriveeLe={arriveeLe}
+    />
+  );
+}

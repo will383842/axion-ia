@@ -10,7 +10,7 @@ export function EtatErreur({ href }: { href: string }) {
       <p className="text-fg text-[18px] font-bold">{TEXTES_COMMUNS.problemeSurvenu}</p>
       <a
         href={href}
-        className="border-terracotta text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center rounded-xl border-2 px-5 text-[17px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+        className="border-terracotta text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center rounded-xl border-2 px-5 text-[19px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
       >
         {TEXTES_COMMUNS.reessayer}
       </a>

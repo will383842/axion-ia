@@ -25,6 +25,8 @@ import { TEXTES_CADRE as T } from "./textes-v10/cadre";
 type PropsCadre = Parameters<typeof EspaceCadre>[0] & {
   /** La date de contresignature, si la page la connaît : sinon la ligne « depuis » est absente. */
   signeLe?: Date | string | null;
+  /** La vue pose elle-même ses sous-onglets (« Mes commissions », DS-7) : le cadre ne pose pas les siens. */
+  sousOngletsParLaVue?: boolean;
 };
 
 const ICONE: Record<Onglet, NomIcone> = {
@@ -56,8 +58,8 @@ const SUFFIXES: Record<Onglet, string> = {
 const TRAVAIL: readonly Onglet[] = ["accueil", "mapage", "entreprises", "commissions"];
 const OMBRE_PANNEAU =
   "shadow-[0_2px_4px_color-mix(in_srgb,var(--color-mocha)_18%,transparent),0_18px_36px_-10px_color-mix(in_srgb,var(--color-mocha)_40%,transparent)]";
-/** Barre du bas : 14 px (charte § 14), écrits en rem pour rester une exception nommée de la garde. */
-const TEXTE_BARRE = "text-[0.875rem]";
+/** Barre du bas : 18 px minimum (décision de Will : espace apporteur ≥ 18 px). */
+const TEXTE_BARRE = "text-[1.125rem]";
 
 function libelle(o: Onglet, court: boolean): string {
   if (!menuSimplifie()) return ONGLETS[o];
@@ -92,7 +94,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
         className={`mt-2 rounded-xl p-4 ${surMocha ? "bg-white/10" : "bg-paper border-border border"}`}
       >
         <p className="text-[18px] font-bold">{T.deconnexionQuestion}</p>
-        <p className={`mt-1 text-[16px] ${surMocha ? "text-mocha-fg-muted" : "text-fg-soft"}`}>
+        <p className={`mt-1 text-[18px] ${surMocha ? "text-mocha-fg-muted" : "text-fg-soft"}`}>
           {T.deconnexionExplication}
         </p>
         <form action={seDeconnecterAction} className="mt-3">
@@ -193,7 +195,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
 
   const sousOnglets: OngletSouligne[] = [];
   const entree = entreeDuMenu(actif);
-  if (simplifie && (entree === "commissions" || entree === "documents")) {
+  if (simplifie && !p.sousOngletsParLaVue && (entree === "commissions" || entree === "documents")) {
     const table: Partial<Record<Onglet, string>> = SOUS_ONGLETS[entree];
     for (const cle of Object.keys(table) as Onglet[]) {
       if (cle === "challenge" && !challengesEspaceActifs()) continue;
@@ -217,7 +219,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const groupe = (titreGroupe: string, liste: Onglet[]) =>
     liste.length === 0 ? null : (
       <div className="mt-5">
-        <p className="text-mocha-fg-muted px-2 text-[16px] font-bold">{titreGroupe}</p>
+        <p className="text-mocha-fg-muted px-2 text-[18px] font-bold">{titreGroupe}</p>
         <ul className="mt-1 flex flex-col gap-1">
           {liste.map((o) => (
             <li key={o}>
@@ -241,13 +243,13 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         <div
           className={`bg-mocha text-mocha-fg flex flex-col overflow-y-auto rounded-2xl p-5 ${OMBRE_PANNEAU} ${colonne}`}
         >
-          <p className="text-mocha-fg-muted text-[16px] font-bold">{T.marque}</p>
+          <p className="text-mocha-fg-muted text-[18px] font-bold">{T.marque}</p>
           <div className="mt-4 flex items-center gap-3 rounded-xl bg-white/10 p-3">
             <PastilleInitiales nom={prenom} className="size-14 text-[22px]" />
             <div className="min-w-0">
               <p className="truncate text-[20px] font-extrabold">{prenom}</p>
               {depuis ? (
-                <p className="text-mocha-fg-muted text-[16px]">{T.depuis(depuis)}</p>
+                <p className="text-mocha-fg-muted text-[18px]">{T.depuis(depuis)}</p>
               ) : null}
             </div>
           </div>

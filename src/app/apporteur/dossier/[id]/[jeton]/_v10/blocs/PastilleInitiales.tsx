@@ -24,7 +24,7 @@ export function initiales(nom: string): string {
 /** Pastille ronde d'initiales, décorative (le nom est toujours écrit à côté). Serveur. */
 export function PastilleInitiales({
   nom,
-  className = "size-10 text-[16px]",
+  className = "size-10 text-[18px]",
 }: {
   nom: string;
   className?: string;

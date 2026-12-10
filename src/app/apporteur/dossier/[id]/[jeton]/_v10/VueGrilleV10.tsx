@@ -1,0 +1,207 @@
+// « La grille » (E-05c) du nouveau design : « Commission par prestation » en cartes sous 768 px, en tableau au-dessus.
+// Composant SERVEUR, sans lecture ni écriture. 🔑 AUCUN CHIFFRE ÉCRIT ICI : tout vient de `grilleDeReference()`
+// (regles.ts + pricing.ts), comme l'ancienne page ; une garde lit cette source et refuse tout nombre en dur.
+// Interrupteur éteint, cette vue n'est jamais appelée (une ligne dans la page). Mode console : le lien de la fiche
+// devient du texte non cliquable.
+
+import {
+  DATE_PUBLICATION_GRILLE,
+  depuisLeDeLaLigne,
+  grilleDeReference,
+  type TableauGrille,
+} from "@/features/apporteurs-reseau/grille-reference";
+import historique from "@/features/apporteurs-reseau/grille-reference-historique.json";
+
+import { Coquille } from "../Coquille";
+import { lienDocument, type ContexteEspace } from "../_vues/contexte";
+import { LienInerte } from "../_vues/LienInerte";
+import { CadreV10 } from "./CadreV10";
+import { Carte } from "./blocs/Carte";
+import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
+import { Icone } from "./icones";
+import { TEXTES_GRILLE_V10 as T } from "./textes-v10/commissions";
+
+/** « 05/10/2026 » depuis « 2026-10-05 ». */
+const dateFr = (iso: string): string => {
+  const [a, m, j] = iso.split("-");
+  return `${j}/${m}/${a}`;
+};
+
+const ancre = (t: TableauGrille): string => `grille-${t.cle.replace(/\s/g, "-")}`;
+const depuis = (t: TableauGrille, l: TableauGrille["lignes"][number]): string => {
+  const d = depuisLeDeLaLigne(t, l, historique);
+  return d ? dateFr(d) : "—";
+};
+
+function Cartes({ grille }: { grille: readonly TableauGrille[] }) {
+  return (
+    <div data-grille-cartes="" className="grid gap-6 md:hidden">
+      {grille.map((t) => (
+        <section key={t.cle} className="min-w-0" aria-labelledby={`${ancre(t)}-c`}>
+          <h3 id={`${ancre(t)}-c`} className="text-[22px] leading-tight font-extrabold">
+            {t.titre}
+          </h3>
+          <p className="text-fg-soft mt-1 text-[18px]">{t.regle}</p>
+          <ul className="mt-3 grid gap-3">
+            {t.lignes.map((l) => (
+              <li key={l.cellules.join("|")}>
+                <Carte className="p-4">
+                  <p className="text-[20px] font-extrabold break-words">{l.cellules[0]}</p>
+                  <dl className="mt-2 grid gap-1 text-[18px]">
+                    {l.cellules.slice(1).map((c, i) => {
+                      const dernier = i === l.cellules.length - 2;
+                      return (
+                        <div key={`${i}-${c}`} className="flex flex-wrap justify-between gap-x-4">
+                          <dt className="text-fg-soft">{t.colonnes[i + 1]}</dt>
+                          <dd
+                            className={
+                              dernier ? "text-terracotta-deep font-extrabold" : "font-semibold"
+                            }
+                          >
+                            {c}
+                          </dd>
+                        </div>
+                      );
+                    })}
+                    <div className="text-fg-soft flex flex-wrap justify-between gap-x-4 text-[18px]">
+                      <dt>{T.depuisLe}</dt>
+                      <dd>{depuis(t, l)}</dd>
+                    </div>
+                  </dl>
+                </Carte>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function Tableaux({ grille }: { grille: readonly TableauGrille[] }) {
+  return (
+    <div data-grille-tableau="" className="hidden gap-8 md:grid">
+      {grille.map((t) => (
+        <section key={t.cle} className="min-w-0" aria-labelledby={`${ancre(t)}-t`}>
+          <h3 id={`${ancre(t)}-t`} className="text-[22px] leading-tight font-extrabold">
+            {t.titre}
+          </h3>
+          <p className="text-fg-soft mt-1 text-[18px]">{t.regle}</p>
+          <div className="border-border bg-paper mt-3 overflow-x-auto rounded-2xl border">
+            <table className="w-full text-left text-[18px]">
+              <thead className="bg-sand text-fg">
+                <tr>
+                  {t.colonnes.map((c) => (
+                    <th key={c} scope="col" className="px-4 py-3 font-bold">
+                      {c}
+                    </th>
+                  ))}
+                  <th scope="col" className="px-4 py-3 font-bold">
+                    {T.depuisLe}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {t.lignes.map((l) => (
+                  <tr key={l.cellules.join("|")} className="border-border border-t">
+                    {l.cellules.map((c, i) => (
+                      <td
+                        key={`${i}-${c}`}
+                        className={
+                          i === l.cellules.length - 1
+                            ? "text-terracotta-deep px-4 py-3 font-extrabold"
+                            : "px-4 py-3"
+                        }
+                      >
+                        {c}
+                      </td>
+                    ))}
+                    <td className="text-fg-soft px-4 py-3 whitespace-nowrap">{depuis(t, l)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export function VueGrilleV10({
+  dossier,
+  contexte,
+  sousContrat,
+}: {
+  dossier: { id: string; prenom: string };
+  contexte: ContexteEspace;
+  /** Branche signée hors mode restreint : le cadre complet ; sinon la coquille simple. */
+  sousContrat: boolean;
+}): React.JSX.Element {
+  const grille = grilleDeReference();
+  const fiche = lienDocument(contexte, "/fiche-commissions?dl=1");
+  const contenu = (
+    <>
+      {sousContrat ? <SousOngletsCommissions contexte={contexte} actif="grille" /> : null}
+      <p className="text-fg-soft mt-3 text-[18px]">{T.intro}</p>
+      <p className="mt-3 text-[18px]">{T.sousContrat}</p>
+      <p className="text-fg-soft mt-2 text-[18px]">
+        {T.hors} {T.publiee(dateFr(DATE_PUBLICATION_GRILLE))}
+      </p>
+
+      <section className="mt-8 min-w-0" aria-labelledby="par-prestation">
+        <h2
+          id="par-prestation"
+          className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
+        >
+          {T.parPrestation}
+        </h2>
+        <div className="mt-4 grid gap-8">
+          <Cartes grille={grille} />
+          <Tableaux grille={grille} />
+        </div>
+      </section>
+
+      <p className="mt-8">
+        {fiche === null ? (
+          <LienInerte texte={T.telechargerFiche} />
+        ) : (
+          <a
+            href={fiche}
+            className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+          >
+            <Icone nom="telecharger" taille={22} />
+            {T.telechargerFiche}
+          </a>
+        )}
+      </p>
+      {sousContrat ? null : (
+        <p className="mt-4">
+          <a
+            href={contexte.base}
+            className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
+          >
+            {T.retourEspace}
+          </a>
+        </p>
+      )}
+    </>
+  );
+
+  return sousContrat || contexte.mode === "console" ? (
+    <CadreV10
+      actif="commissions"
+      base={contexte.base}
+      id={dossier.id}
+      {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : {})}
+      prenom={dossier.prenom}
+      titre={T.titre}
+      contexte={contexte}
+      sousOngletsParLaVue
+    >
+      {contenu}
+    </CadreV10>
+  ) : (
+    <Coquille titre={T.titre}>{contenu}</Coquille>
+  );
+}

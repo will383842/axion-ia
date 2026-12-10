@@ -54,7 +54,7 @@ export function Survol({
           >
             <span
               role="tooltip"
-              className={`pointer-events-none absolute z-10 hidden w-max max-w-[min(12rem,calc(100vw-2rem))] -translate-y-full rounded-xl bg-[var(--color-mocha)] px-3 py-2 text-[16px] whitespace-normal text-[var(--color-paper)] shadow-lg group-hover:block group-focus:block ${ancrage === "milieu" ? "-translate-x-1/2" : ""}`}
+              className={`pointer-events-none absolute z-10 hidden w-max max-w-[min(12rem,calc(100vw-2rem))] -translate-y-full rounded-xl bg-[var(--color-mocha)] px-3 py-2 text-[18px] whitespace-normal text-[var(--color-paper)] shadow-lg group-hover:block group-focus:block ${ancrage === "milieu" ? "-translate-x-1/2" : ""}`}
               style={{
                 ...(ancrage === "debut"
                   ? { left: 0 }
