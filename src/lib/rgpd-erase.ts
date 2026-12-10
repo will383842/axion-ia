@@ -2494,11 +2494,6 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "fiche collaborateur publiée sur le site (y compris, pour un apporteur, les colonnes de la page demandée depuis l'espace : accord de clause, état et motif de refus de la photo, choix d'afficher la ville, dates d'effacement). Effacement RÉEL sur demande, à la console (src/server/equipe/retrait/retrait.ts, effacerDefinitivement) : suppression de la fiche, de ses réponses, de ses invitations (y compris celles sans fiche, retrouvées par l'empreinte d'e-mail), de son journal et des preuves ConsentEvent « team-profile-* » liées, en une transaction ; les fichiers photo (original privé et variantes publiques) sont supprimés AVANT la transaction, et un fichier qui résiste ne bloque pas l'effacement : il est journalisé et consigné dans la trace (chemins aléatoires, sans donnée personnelle), à supprimer à la main. Seule reste une ligne d'effacement sans donnée personnelle (dates de demande et de traitement, et chemins des fichiers photo non supprimés s'il y en a). Exception décidée par le propriétaire à la règle de non-suppression ; aucun effacement automatique. Ses textes, ses améliorations de page, ses examens et leurs avis partent en cascade avec la fiche ; une empreinte à clé de son adresse reste dans `team_member_redirections` (aucune donnée en clair).",
   },
   {
-    modele: "TeamMemberPhoto",
-    motif:
-      "historique des photos d'un apporteur (A0-01) : jamais supprimé (règle du propriétaire : une photo retirée ou remplacée est mise à l'écart, jamais effacée) ; l'effacement de la fiche par `effacerDefinitivement` ne l'atteint pas encore ; une demande d'effacement est traitée à la main (originaux privés et dossier `.ecartees`). À aligner avec la notice et le contrat avant l'allumage du circuit (point C-6 du plan).",
-  },
-  {
     modele: "TeamPagePost",
     motif:
       "état des posts d'une page collaborateur ; supprimé avec la fiche par la cascade de la clé étrangère quand `effacerDefinitivement` supprime la fiche.",

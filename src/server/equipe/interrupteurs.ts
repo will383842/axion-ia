@@ -41,6 +41,18 @@ export const CLES_EQUIPE = {
   kitGoogleFicheOfficielle: "equipe.kit_google_fiche_officielle",
   /** A0-01 : la photo de l'apporteur est publiée après vérification automatique. Éteint par défaut. */
   photoAuto: "equipe.photo_auto",
+  /** « Ma page web » (lot 4) : le chef prépare la page et s'arrête à « prête » ; rien ne se publie sans le clic « Valider et publier » d'Axion-IA.com. Éteint par défaut. */
+  preparationAuto: "equipe.preparation_auto",
+  /** Analyste local (mots-clés de la ville). Éteint par défaut. */
+  analyseLocale: "equipe.analyse_locale",
+  /** Anti-doublon actif (réécriture ciblée puis blocage). Éteint par défaut. */
+  antiDoublonActif: "equipe.anti_doublon_actif",
+  /** Accord v3 (« nos agents IA rédigent »). Éteint par défaut. */
+  accordV3: "equipe.accord_v3",
+  /** Choix à cliquer dans les questions de rédaction. Éteint par défaut. */
+  redactionChoix: "equipe.redaction_choix",
+  /** « Demander une modification » d'une page en ligne. Éteint par défaut. */
+  modificationPage: "equipe.modification_page",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -321,6 +333,38 @@ export const LIBELLES_INTERRUPTEURS: Record<
     allume:
       "la carte « Google (fiche d'Axion-IA.com) » et la photo d'équipe Google apparaissent dans le kit (si le lien de la fiche est renseigné)",
     eteint: "l'apporteur ne voit rien de Google dans son kit ; les visuels Google répondent 404",
+  },
+  [CLES_EQUIPE.preparationAuto]: {
+    nom: "Préparation automatique par les agents",
+    allume:
+      "la tâche `chef` prépare la page et s'arrête à « prête » ; rien ne se publie sans le clic « Valider et publier » d'Axion-IA.com",
+    eteint:
+      "aucune préparation : la tâche `chef` rend « éteinte », aucun appel au modèle, aucune écriture",
+  },
+  [CLES_EQUIPE.analyseLocale]: {
+    nom: "Analyste local des mots-clés",
+    allume: "la tâche `analyse_locale` lit les données de recherche internes pour la page",
+    eteint: "la tâche `analyse_locale` rend « éteinte » : aucun appel au modèle, aucune écriture",
+  },
+  [CLES_EQUIPE.antiDoublonActif]: {
+    nom: "Anti-doublon actif",
+    allume: "une page trop ressemblante est réécrite de façon ciblée, puis bloquée si besoin",
+    eteint: "comportement actuel : mesure et `noindex` seulement, jamais bloquant",
+  },
+  [CLES_EQUIPE.accordV3]: {
+    nom: "Accord v3 de publication",
+    allume: "l'apporteur signe l'accord v3 : ses pages sont rédigées et publiées par les agents",
+    eteint: "l'accord v2 reste le seul demandé, avec aperçu et validation",
+  },
+  [CLES_EQUIPE.redactionChoix]: {
+    nom: "Choix à cliquer pour la rédaction",
+    allume: "les questions de rédaction proposent des choix à cliquer",
+    eteint: "questions de rédaction actuelles, texte libre",
+  },
+  [CLES_EQUIPE.modificationPage]: {
+    nom: "Demander une modification de sa page",
+    allume: "bouton « Demander une modification » sur une page en ligne",
+    eteint: "bouton absent ; « Signaler une correction » et « Retirer ma page » inchangés",
   },
   [CLES_EQUIPE.maPageV2]: {
     nom: "« Ma page » v2",

@@ -146,9 +146,9 @@ describe("écriture", () => {
   });
 });
 
-it("(10) 28 clés, toutes préfixées equipe.", () => {
+it("(10) 34 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
-  expect(v.length).toBe(28);
+  expect(v.length).toBe(34);
   expect(v).toContain("equipe.kit_google_fiche_officielle");
   expect(v).toContain("equipe.page_fondateur_v2");
   expect(v).toContain("equipe.hubs_par_type");
@@ -258,6 +258,46 @@ describe("F1·F2·F3 : trois nouvelles clés, éteintes par défaut", () => {
       expect(l.allume.length).toBeGreaterThan(10);
       expect(l.eteint.length).toBeGreaterThan(10);
       expect(`${l.nom}${l.allume}${l.eteint}`).not.toMatch(/réseau|gratuit|Grenoble/i);
+    }
+  });
+});
+
+describe("Lot 4 : six interrupteurs « Ma page web », éteints par défaut", () => {
+  const nouvelles = [
+    CLES_EQUIPE.preparationAuto,
+    CLES_EQUIPE.analyseLocale,
+    CLES_EQUIPE.antiDoublonActif,
+    CLES_EQUIPE.accordV3,
+    CLES_EQUIPE.redactionChoix,
+    CLES_EQUIPE.modificationPage,
+  ] as const;
+
+  it("noms exacts", () => {
+    expect(nouvelles).toEqual([
+      "equipe.preparation_auto",
+      "equipe.analyse_locale",
+      "equipe.anti_doublon_actif",
+      "equipe.accord_v3",
+      "equipe.redaction_choix",
+      "equipe.modification_page",
+    ]);
+  });
+
+  it("clé absente, base HS : éteint", async () => {
+    h.lignes = [];
+    for (const c of nouvelles) expect(await interrupteurEquipeActif(c)).toBe(false);
+    viderCacheInterrupteursEquipe();
+    h.erreur = true;
+    for (const c of nouvelles) expect(await interrupteurEquipeActif(c)).toBe(false);
+  });
+
+  it("libellés complets, absents de l'allumage groupé", () => {
+    for (const c of nouvelles) {
+      const l = LIBELLES_INTERRUPTEURS[c];
+      expect(l.nom.length).toBeGreaterThan(5);
+      expect(l.allume.length).toBeGreaterThan(10);
+      expect(l.eteint.length).toBeGreaterThan(10);
+      expect(ALLUMAGE_PAGES_COLLABORATEURS).not.toContain(c);
     }
   });
 });

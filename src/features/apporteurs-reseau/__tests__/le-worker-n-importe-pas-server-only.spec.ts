@@ -20,6 +20,8 @@ const ATTEINTS_PAR_LE_WORKER = [
   "kbis-auto.ts",
   "interrupteur-kbis-auto.ts",
   "marqueur-registre.ts",
+  "carte-code.ts",
+  "etape-code-carte.ts",
 ];
 
 describe("modules atteints par le worker des apporteurs", () => {

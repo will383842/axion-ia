@@ -1,6 +1,7 @@
 /**
  * Contrôles déterministes d'une section améliorée : sans réseau. Une section qui a un constat garde le texte d'origine.
  */
+import { faitsAbsentsDesReponses } from "@/lib/equipe/fidelite-faits";
 import { motsInterdits } from "@/lib/equipe/garde-independance";
 import { detecterTutoiement } from "../quality/vouvoiement";
 import {
@@ -14,6 +15,7 @@ export type CodeConstat =
   | "trop_long"
   | "trop_court"
   | "chiffre_nouveau"
+  | "fait_absent"
   | "prix"
   | "coordonnee"
   | "mot_interdit"
@@ -32,14 +34,14 @@ const TELEPHONE = /(?:\+33|0)\s?[1-9](?:[\s.-]?\d{2}){4}/;
 const URL_ = /https?:\/\/\S+|www\.\S+/i;
 const RESEAU = /linkedin|instagram|facebook/i;
 const MENTION_IA =
-  /(g[ée]n[ée]r[ée]e?s? par (une |l')?(ia|intelligence artificielle)|r[ée]dig[ée]e?s? par (une |l')?(ia|intelligence artificielle)|texte g[ée]n[ée]r[ée])/i;
+  /(?:g[ée]n[ée]r[ée]|r[ée]dig[ée]|[ée]crit|cr[ée][ée]|produit)e?s? par (?:l'|l’|une? |des )?(?:ia|intelligence artificielle)|texte g[ée]n[ée]r[ée]/i;
 const BALISE = /[<>#*`]|^\s*[-•]/m;
 
 export function controlerSection(
   id: IdQuestion,
   origine: string,
   amelioree: string,
-  opts: { max: number; villePropre: string | null },
+  opts: { max: number; villePropre: string | null; reponses?: ReadonlyArray<string> },
 ): CodeConstat[] {
   if (estJamaisAuModele(id)) return ["question_interdite"];
   if (!questionsEnvoyeesAuModele().some((q) => q.id === id)) return ["section_inconnue"];
@@ -50,6 +52,14 @@ export function controlerSection(
   const connus = new Set((origine.match(NOMBRE) ?? []).map((n) => n.replace(",", ".")));
   if ((amelioree.match(NOMBRE) ?? []).some((n) => !connus.has(n.replace(",", ".")))) {
     c.push("chiffre_nouveau");
+  }
+  // Lot 10 : un fait daté, chiffré ou nommé absent des réponses de la personne = majeur, la section garde l'origine.
+  if (
+    faitsAbsentsDesReponses(amelioree, opts.reponses ?? [origine], {
+      permis: [opts.villePropre ?? ""],
+    }).length > 0
+  ) {
+    c.push("fait_absent");
   }
   if (PRIX.test(amelioree)) c.push("prix");
   if (
@@ -92,7 +102,11 @@ export function retenirSections(
     const a = amelioree[id];
     const c =
       typeof a === "string"
-        ? controlerSection(id, o, a, { max: q.max, villePropre: opts.villePropre })
+        ? controlerSection(id, o, a, {
+            max: q.max,
+            villePropre: opts.villePropre,
+            reponses: Object.values(origine),
+          })
         : ["vide" as const];
     if (c.length > 0) {
       constats[id] = c;
