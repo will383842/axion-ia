@@ -35,6 +35,7 @@ function Champ({
   longueur,
   type = "text",
   mode,
+  obligatoire = true,
   ...reste
 }: {
   uid: string;
@@ -43,6 +44,7 @@ function Champ({
   longueur: number;
   type?: string;
   mode?: "numeric" | "email" | "tel";
+  obligatoire?: boolean;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name" | "type" | "maxLength">) {
   return (
     <div>
@@ -55,7 +57,7 @@ function Champ({
         type={type}
         {...(mode ? { inputMode: mode } : {})}
         autoComplete="off"
-        required
+        required={obligatoire}
         maxLength={longueur}
         className={champ}
         {...reste}
@@ -271,6 +273,7 @@ export function DeclarationEntreprise({
             longueur={30}
             type="tel"
             mode="tel"
+            obligatoire={false}
             defaultValue={prerempli?.personneTelephone}
           />
           <Champ

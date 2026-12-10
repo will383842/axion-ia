@@ -91,6 +91,12 @@ beforeEach(() => {
 });
 
 describe("declarerEntreprise", () => {
+  it("téléphone vide : enregistré null", async () => {
+    const r = await declarerEntreprise(ID, { ...BONNE, personneTelephone: "" }, MAINTENANT);
+    expect(r).toEqual({ ok: true });
+    expect(creerPresentation.mock.calls[0]![0].personneTelephone).toBeNull();
+  });
+
   it("succès : crée la présentation « à traiter », alerte Williams, n'envoie rien à l'entreprise", async () => {
     const r = await declarerEntreprise(ID, BONNE, MAINTENANT);
     expect(r).toEqual({ ok: true });

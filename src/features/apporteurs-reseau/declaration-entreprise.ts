@@ -215,7 +215,7 @@ export async function declarerEntreprise(
       },
       personneFonction: d.personneFonction,
       personneEmail: d.personneEmail,
-      personneTelephone: normaliserTelephone(d.personneTelephone),
+      personneTelephone: d.personneTelephone ? normaliserTelephone(d.personneTelephone) : null,
       besoin: null,
       dateEchange: d.dateContact,
       recueAt: maintenant,
