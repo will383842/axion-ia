@@ -12,7 +12,7 @@ export const ACCROCHE = `Devis, relances, factures : ${FIN_ACCROCHE}`;
 const TACHES_PAR_SECTEUR: readonly (readonly [RegExp, string])[] = [
   [/btp|b[âa]timent|second [œo]uvre/i, "Devis, situations, relances"],
   [/artisan/i, "Devis, factures, plannings"],
-  [/commerce/i, "Stocks, commandes, clients"],
+  [/\b(tpe|pme|eti)\b|organisation/i, "Du bureau à l’atelier"],
   [/sant[ée]|m[ée]dic|cabinet/i, "Rendez-vous, courriers, comptes rendus"],
   [/droit|avocat|notaire/i, "Recherches, actes, comptes rendus"],
   [/comptab|expertise/i, "Pièces, saisies, relances"],

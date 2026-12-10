@@ -150,7 +150,7 @@ export function NouvellePresentationForm({
           <input type="email" name="personneEmail" required className="admin-input" />
         </label>
         <label className={CHAMP}>
-          Téléphone
+          Téléphone (facultatif)
           <input type="tel" name="personneTelephone" className="admin-input" />
         </label>
         <label className={CHAMP}>

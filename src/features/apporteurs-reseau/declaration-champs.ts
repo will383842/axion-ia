@@ -68,8 +68,9 @@ export function schemaDeclaration(maintenant: Date) {
     personneTelephone: z
       .string()
       .trim()
+      // Facultatif (décision de Will, 10/12/2026) : vide accepté, sinon mêmes règles qu'avant.
       .refine(
-        (v) => telephoneEstLisible(v),
+        (v) => v === "" || telephoneEstLisible(v),
         "Ce numéro n'est pas valide. Exemples : 06 39 98 12 34 ou +212 6 61 23 45 67.",
       ),
     dateContact: z
