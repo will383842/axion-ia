@@ -143,7 +143,16 @@ export function DeclarationEntreprise({
 
   // Demande déjà remplie avec un SIRET : l'adresse est cherchée au registre dès l'ouverture.
   useEffect(() => {
-    if (prerempli?.siret) completerNom(prerempli.siret).catch(() => setRegistreMuet(true));
+    const siretDemande = prerempli?.siret;
+    if (!siretDemande) return;
+    let annule = false;
+    // Appel différé (microtâche) : pas de setState synchrone dans l'effet.
+    void Promise.resolve()
+      .then(() => (annule ? undefined : completerNom(siretDemande)))
+      .catch(() => setRegistreMuet(true));
+    return () => {
+      annule = true;
+    };
     // Une seule fois, à l'ouverture.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
