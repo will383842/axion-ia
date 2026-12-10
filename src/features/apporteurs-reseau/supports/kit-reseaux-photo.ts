@@ -6,3 +6,11 @@ export function visuelExigePhoto(gabarit: string): boolean {
     gabarit !== "gbp-logo" && !/^instagram-a-la-une-(secteurs|journee|avis|contact)$/.test(gabarit)
   );
 }
+
+/**
+ * Visuels dont la photo RÉELLE est tout le visuel (Google Business : couverture et photo d'équipe, plein cadre). Un
+ * monogramme n'y a pas sa place : le kit « sans page » ne les propose pas.
+ */
+export function visuelExigeVraiePhoto(gabarit: string): boolean {
+  return gabarit === "gbp-couverture" || gabarit === "gbp-photo";
+}

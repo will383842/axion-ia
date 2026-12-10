@@ -44,7 +44,9 @@ for (const largeur of [320, 1280] as const) {
       // Les entrées du menu visible (ordinateur : la colonne ; téléphone : barre du bas + « Compte »).
       const menu = largeur === 1280 ? page.locator("aside nav a") : page.locator("nav a.flex-col");
       const libelles = (await menu.allInnerTexts()).map((t) => t.trim());
-      expect(libelles.length, "entrées du menu").toBeLessThanOrEqual(5);
+      // DS-27 (décision du fondateur, 10/12) : « Ma page web » est une entrée à part, donc SIX au plus dans la
+      // colonne d'ordinateur ; la barre du bas du téléphone garde quatre cases (cinq au plus).
+      expect(libelles.length, "entrées du menu").toBeLessThanOrEqual(largeur === 1280 ? 6 : 5);
       expect(libelles.join("|")).not.toMatch(/Stats|Challenge|Documents|Factures/);
       if (largeur === 320) {
         const tailles = await menu.evaluateAll((els) =>

@@ -7,6 +7,12 @@ import {
   QUESTIONS_APPORTEUR_V2,
   QUESTIONS_COMMUNES_APPORTEUR_V2,
 } from "@/lib/equipe/donnees/questionnaires";
+import {
+  CHOIX_REDACTION,
+  IDS_CHOIX_REDACTION,
+  choixDesReponses,
+  type IdChoixRedaction,
+} from "@/lib/equipe/donnees/choix-redaction";
 import { questionsAmeliorables } from "@/lib/equipe/sections-page";
 
 /** Identifiant de question de `SECTIONS_PAGE` (même sens que dans le module des textes). */
@@ -62,8 +68,34 @@ export const JAMAIS_AU_MODELE: readonly string[] = [
   "adresse",
   "linkedin",
   "site",
+  // Lot 2b : les choix cliqués passent par le bloc <choix> (listes fermées), jamais comme section à réécrire.
+  ...IDS_CHOIX_REDACTION,
 ];
 
 export function estJamaisAuModele(id: string): boolean {
   return JAMAIS_AU_MODELE.includes(id) || /_periode$/.test(id) || id.startsWith("terrain_");
+}
+
+export interface ChoixEnvoye {
+  id: IdChoixRedaction;
+  /** Phrase-faits (« la personne accompagne le plus souvent : … »), écrite par nous. */
+  intitule: string;
+  choix: string[];
+}
+
+const INTITULES_CHOIX: Record<IdChoixRedaction, string> = {
+  types_entreprises: "la personne accompagne le plus souvent",
+  qualites: "la personne met en avant",
+  facon_travailler: "la personne travaille",
+};
+
+/** Les choix cochés (liste fermée, valeurs de la liste seulement) à envoyer comme faits au rédacteur. */
+export function choixEnvoyesAuModele(reponses: Record<string, string>): ChoixEnvoye[] {
+  const coches = choixDesReponses(reponses);
+  return IDS_CHOIX_REDACTION.flatMap((id) => {
+    const choix = coches[id];
+    return choix && choix.length > 0 && CHOIX_REDACTION[id]
+      ? [{ id, intitule: INTITULES_CHOIX[id], choix }]
+      : [];
+  });
 }
