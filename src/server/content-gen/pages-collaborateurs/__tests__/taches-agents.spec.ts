@@ -15,10 +15,16 @@ describe("tâches chef et analyse_locale (lot 4, sans émetteur)", () => {
     actif.mockResolvedValue(false);
     expect(await executerTacheAgent("chef", "a1")).toBe("eteinte");
     expect(actif).toHaveBeenLastCalledWith("equipe.preparation_auto");
-    expect(await executerTacheAgent("analyse_locale", "a1")).toBe("eteinte");
-    expect(actif).toHaveBeenLastCalledWith("equipe.analyse_locale");
   });
-  it("allumé trop tôt : rien n'est fait", async () => {
+  it("analyse_locale allumée : confiée au module du lot 8", async () => {
+    actif.mockResolvedValue(true);
+    const executer = vi.fn().mockResolvedValue("terminee");
+    vi.doMock("../analyse-locale/analyser", () => ({ executerAnalyseLocale: executer }));
+    expect(await executerTacheAgent("analyse_locale", "a1")).toBe("terminee");
+    expect(executer).toHaveBeenCalledWith("a1");
+    vi.doUnmock("../analyse-locale/analyser");
+  });
+  it("chef allumé trop tôt : rien n'est fait", async () => {
     actif.mockResolvedValue(true);
     expect(await executerTacheAgent("chef", "a1")).toBe("non_implementee");
   });
