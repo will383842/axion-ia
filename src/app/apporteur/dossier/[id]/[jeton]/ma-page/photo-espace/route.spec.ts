@@ -23,7 +23,7 @@ beforeEach(async () => {
   vi.resetAllMocks();
   m.dossier.mockResolvedValue({ id: "d1", statut: "signe", restreint: false });
   const octets = await sharp({
-    create: { width: 600, height: 600, channels: 3, background: "#888" },
+    create: { width: 600, height: 600, channels: 3, background: { r: 136, g: 136, b: 136 } },
   })
     .jpeg()
     .toBuffer();
