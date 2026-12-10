@@ -11,7 +11,9 @@ import type { FicheApporteur } from "@/features/apporteurs-reseau/requetes-conso
 import { euros } from "@/features/apporteurs-reseau/regles";
 
 import { BienDemarrerLecture, type EtapeLecture } from "./BienDemarrerLecture";
-import { CourbeDouzeMois, douzeDerniersMois } from "./CourbeDouzeMois";
+import { douzeDerniersMois } from "@/features/apporteurs-reseau/design-v10/douze-derniers-mois";
+
+import { CourbeDouzeMois } from "./CourbeDouzeMois";
 
 function Tuile({ libelle, valeur }: { libelle: string; valeur: string }): React.ReactElement {
   return (
@@ -35,10 +37,6 @@ export function OngletActiviteV10({
   bienDemarrer?: ReadonlyArray<EtapeLecture>;
   maintenant?: Date;
 }): React.ReactElement {
-  const somme = (statuts: ReadonlyArray<string>): number =>
-    fiche.commissions
-      .filter((c) => statuts.includes(c.statut))
-      .reduce((s, c) => s + (c.montantCents ?? 0), 0);
   const protegees = fiche.entreprises.filter((e) => e.statut === "confirmee").length;
   const terminees = fiche.entreprises.filter((e) => e.statut === "terminee").length;
   const mois = douzeDerniersMois(fiche.commissions, fiche.creeAt, maintenant);
@@ -48,7 +46,7 @@ export function OngletActiviteV10({
       <section className="rounded-[var(--radius-admin-xl,16px)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-5)]">
         <h2 className="font-semibold">{titre}</h2>
         <p className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-md)] text-[color:var(--color-admin-fg-muted)]">
-          Hors taxes, par mois de versement.
+          Par mois de versement.
         </p>
         <CourbeDouzeMois titre={titre} mois={mois} />
       </section>
@@ -56,8 +54,8 @@ export function OngletActiviteV10({
         <Tuile libelle="Entreprises présentées" valeur={String(fiche.entreprises.length)} />
         <Tuile libelle="Protégées" valeur={String(protegees)} />
         <Tuile libelle="Terminées" valeur={String(terminees)} />
-        <Tuile libelle="Versé" valeur={`${euros(somme(["versee"]))} HT`} />
-        <Tuile libelle="À verser" valeur={`${euros(somme(["due", "en_attente_vigilance"]))} HT`} />
+        <Tuile libelle="Versé" valeur={euros(fiche.commissionsVerseesCents)} />
+        <Tuile libelle="À verser" valeur={euros(fiche.commissionsDuesCents)} />
       </dl>
       {bienDemarrer ? <BienDemarrerLecture etapes={bienDemarrer} /> : null}
       {children}

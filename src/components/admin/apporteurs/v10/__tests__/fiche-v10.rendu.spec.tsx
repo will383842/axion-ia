@@ -26,7 +26,8 @@ vi.mock("@/features/apporteurs-reseau/suivi-envoi-contrat", () => ({
 }));
 
 import { BienDemarrerLecture } from "../fiche/BienDemarrerLecture";
-import { CourbeDouzeMois, douzeDerniersMois } from "../fiche/CourbeDouzeMois";
+import { douzeDerniersMois } from "@/features/apporteurs-reseau/design-v10/douze-derniers-mois";
+import { CourbeDouzeMois } from "../fiche/CourbeDouzeMois";
 import { EnTeteFiche } from "../fiche/EnTeteFiche";
 import { OngletActiviteV10 } from "../fiche/OngletActiviteV10";
 import { RenvoyerLien } from "../fiche/RenvoyerLien";
@@ -51,6 +52,12 @@ const commission = (statut: string, cents: number, verseeAt: string | null) => (
   autofactureAttenteMotif: null,
 });
 
+const COMMISSIONS = [
+  commission("versee", 50000, "2026-10-12T10:00:00Z"),
+  commission("versee", 100000, "2026-11-12T10:00:00Z"),
+  commission("due", 150000, null),
+];
+
 const fiche = (over: Record<string, unknown> = {}) =>
   ({
     dossier: { id: "a1", statut: "signe" },
@@ -60,17 +67,15 @@ const fiche = (over: Record<string, unknown> = {}) =>
       { id: "e2", statut: "terminee" },
       { id: "e3", statut: "reservee" },
     ],
-    commissions: [
-      commission("versee", 50000, "2026-10-12T10:00:00Z"),
-      commission("versee", 100000, "2026-11-12T10:00:00Z"),
-      commission("due", 150000, null),
-    ],
+    commissions: COMMISSIONS,
+    commissionsDuesCents: 150000,
+    commissionsVerseesCents: 150000,
     ...over,
   }) as never;
 
 describe("douzeDerniersMois", () => {
   it("rend douze mois, le dernier est le mois courant, et somme les commissions versées par mois", () => {
-    const mois = douzeDerniersMois(fiche().commissions, null, MAINTENANT);
+    const mois = douzeDerniersMois(COMMISSIONS, null, MAINTENANT);
     expect(mois).toHaveLength(12);
     expect(mois[11]?.cle).toBe("2026-12");
     expect(mois[0]?.cle).toBe("2026-01");
@@ -97,7 +102,7 @@ describe("douzeDerniersMois", () => {
 });
 
 describe("CourbeDouzeMois", () => {
-  const mois = douzeDerniersMois(fiche().commissions, null, MAINTENANT);
+  const mois = douzeDerniersMois(COMMISSIONS, null, MAINTENANT);
   const h = renderToStaticMarkup(<CourbeDouzeMois titre="Commissions versées" mois={mois} />);
 
   it("dessine une aire en SVG serveur, avec un point focalisable par mois", () => {
@@ -221,7 +226,7 @@ describe("EnTeteFiche", () => {
     voitPii: true,
     lienPhoto: null,
     peutPhoto: true,
-    role: "admin",
+    voitEspace: true,
     adminPrefix: "console",
     principale: {
       libelle: "Voir les commissions",
@@ -254,6 +259,41 @@ describe("EnTeteFiche", () => {
     const h = renderToStaticMarkup(await EnTeteFiche({ ...props, principale: null }));
     expect(h).not.toContain("admin-button-cta");
   });
+
+  it("sans action principale ni droit sur l'espace : aucune zone d'actions, pas de div vide", async () => {
+    const h = renderToStaticMarkup(
+      await EnTeteFiche({ ...props, principale: null, voitEspace: false }),
+    );
+    expect(h).not.toContain("Voir son espace");
+    expect(h).not.toContain("admin-button-cta");
+    expect(h).not.toMatch(
+      /<div class="flex flex-wrap items-center gap-\[var\(--space-admin-2\)\]"><\/div>/,
+    );
+  });
+
+  it("l'espace seul (sans action principale) : « Voir son espace » est là", async () => {
+    const h = renderToStaticMarkup(await EnTeteFiche({ ...props, principale: null }));
+    expect(h).toContain("Voir son espace");
+    expect(h).toContain("/fr/console/apporteurs/a1/espace");
+  });
+
+  it("l'action principale sans droit sur l'espace : le bouton plein, pas « Voir son espace »", async () => {
+    const h = renderToStaticMarkup(await EnTeteFiche({ ...props, voitEspace: false }));
+    expect(h).toContain("Voir les commissions");
+    expect(h).not.toContain("Voir son espace");
+  });
+
+  it("onglet Contrat : « Renvoyer le lien » n'est pas répété (le bloc de l'onglet l'a déjà)", async () => {
+    const h = renderToStaticMarkup(await EnTeteFiche({ ...props, onglet: "contrat" }));
+    expect(h).not.toContain("Renvoyer le lien de son espace");
+    expect(h).not.toContain("EnvoiLienDossier");
+  });
+
+  it("onglet Activité : « Renvoyer le lien » reste dans l'en-tête", async () => {
+    const h = renderToStaticMarkup(await EnTeteFiche({ ...props, onglet: "activite" }));
+    expect(h).toContain("Renvoyer le lien de son espace");
+    expect(h).toContain("[[EnvoiLienDossier a1 lienEspace=true]]");
+  });
 });
 
 describe("OngletActiviteV10", () => {
@@ -269,6 +309,23 @@ describe("OngletActiviteV10", () => {
     expect(t).toContain("Versé");
     expect(t).toContain("À verser");
     expect(h.indexOf("<svg")).toBeLessThan(h.indexOf("[[ancien contenu]]"));
+  });
+
+  it("aucun HT, « Versé » et « À verser » reprennent les totaux du serveur, sans suffixe HT, sans resommer", () => {
+    // Les totaux serveur diffèrent volontairement de la somme des lignes : si le composant resommait,
+    // il afficherait 1 500 et non 7 777 / 3 333.
+    const h = renderToStaticMarkup(
+      <OngletActiviteV10
+        fiche={fiche({ commissionsVerseesCents: 777700, commissionsDuesCents: 333300 })}
+        maintenant={MAINTENANT}
+      >
+        <p>x</p>
+      </OngletActiviteV10>,
+    );
+    const t = texte(h);
+    expect(t).toMatch(/Versé\s+7\s?777/);
+    expect(t).toMatch(/À verser\s+3\s?333/);
+    expect(t).not.toMatch(/\bHT\b/);
   });
 
   it("aucune trace de challenge ni de prime, aucune place de « Pourquoi ce montant ? » encore vide", () => {

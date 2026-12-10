@@ -8,10 +8,9 @@
  */
 import Link from "next/link";
 
-import { LienVoirEspace } from "@/components/admin/apporteurs/espace/LienVoirEspace";
 import { PhotoApporteur } from "@/components/admin/apporteurs/fiche/PhotoApporteur";
 import type { SuiviEnvoi } from "@/components/admin/apporteurs/fiche/BlocsFiche";
-import { AdminBadge, AdminPageHeader } from "@/components/admin/ui";
+import { AdminBadge, AdminButton, AdminPageHeader } from "@/components/admin/ui";
 import { lireSuiviEnvoiContrat } from "@/features/apporteurs-reseau/suivi-envoi-contrat";
 import type { FicheApporteur } from "@/features/apporteurs-reseau/requetes-console";
 
@@ -34,7 +33,10 @@ export interface PropsEnTeteFiche {
   voitPii: boolean;
   lienPhoto: string | null;
   peutPhoto: boolean;
-  role: string | undefined;
+  /** `peutVoirEspaceApporteur(role)`, calculé par la page : même garde que la route /espace. */
+  voitEspace: boolean;
+  /** L'onglet ouvert : « Renvoyer le lien » n'est pas répété sur l'onglet Contrat, qui a le même bloc. */
+  onglet?: string;
   adminPrefix: string;
   /** L'action principale d'aujourd'hui (`null` : aucune pour ce statut). */
   principale: { libelle: string; href: string } | null;
@@ -50,9 +52,10 @@ export async function EnTeteFiche(p: PropsEnTeteFiche): Promise<React.ReactEleme
   // Même condition que le bloc de l'onglet Contrat, et jamais sans droit sur les données personnelles.
   const peutRenvoyerBase = p.voitPii && !p.retire;
   const peutRenvoyer = peutRenvoyerBase && (d.statut === "signe" || d.statut === "a_verifier");
-  const suivi = peutRenvoyer
-    ? await lireSuiviEnvoiContrat(d.id).catch(() => SUIVI_VIDE)
-    : SUIVI_VIDE;
+  const suivi =
+    peutRenvoyer && p.onglet !== "contrat"
+      ? await lireSuiviEnvoiContrat(d.id).catch(() => SUIVI_VIDE)
+      : SUIVI_VIDE;
   return (
     <div className="flex flex-col gap-[var(--space-admin-4)] sm:flex-row sm:items-start">
       {p.voitPii ? (
@@ -85,11 +88,18 @@ export async function EnTeteFiche(p: PropsEnTeteFiche): Promise<React.ReactEleme
               {p.derniereConnexion}
             </span>
           }
-          {...(p.principale || p.role
+          {...(p.principale || p.voitEspace
             ? {
                 actions: (
                   <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
-                    <LienVoirEspace role={p.role} adminPrefix={p.adminPrefix} apporteurId={d.id} />
+                    {p.voitEspace ? (
+                      <AdminButton
+                        variant="secondary"
+                        href={`/fr/${p.adminPrefix}/apporteurs/${d.id}/espace`}
+                      >
+                        Voir son espace
+                      </AdminButton>
+                    ) : null}
                     {p.principale ? (
                       <Link href={p.principale.href} className="admin-button-cta">
                         {p.principale.libelle}
@@ -100,13 +110,15 @@ export async function EnTeteFiche(p: PropsEnTeteFiche): Promise<React.ReactEleme
               }
             : {})}
         />
-        <RenvoyerLien
-          apporteurId={d.id}
-          statut={d.statut}
-          retire={!peutRenvoyerBase}
-          suivi={suivi}
-          baseEmailsEnvoyes={p.baseEmailsEnvoyes}
-        />
+        {p.onglet === "contrat" ? null : (
+          <RenvoyerLien
+            apporteurId={d.id}
+            statut={d.statut}
+            retire={!peutRenvoyerBase}
+            suivi={suivi}
+            baseEmailsEnvoyes={p.baseEmailsEnvoyes}
+          />
+        )}
       </div>
     </div>
   );

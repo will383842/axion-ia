@@ -8,52 +8,8 @@
  * `AdminCourbe` n'est pas réemployée ici : son texte alternatif écrit une variation en pourcentage,
  * ce que la règle du lot interdit, et elle trace une ligne, pas une aire.
  */
+import type { MoisCourbe } from "@/features/apporteurs-reseau/design-v10/douze-derniers-mois";
 import { euros } from "@/features/apporteurs-reseau/regles";
-
-export interface MoisCourbe {
-  /** « 2026-12 », mois de Paris. */
-  cle: string;
-  /** « déc. » */
-  libelle: string;
-  /** Commissions versées ce mois-là, en centimes ; `null` = avant l'arrivée de la personne. */
-  cents: number | null;
-}
-
-interface CommissionLue {
-  statut: string;
-  montantCents: number | null;
-  verseeAt: Date | null;
-}
-
-const cleMois = (d: Date): string =>
-  d.toLocaleDateString("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit" });
-
-/** Les douze derniers mois (le dernier est le mois courant), commissions versées sommées par mois. */
-export function douzeDerniersMois(
-  commissions: ReadonlyArray<CommissionLue>,
-  arriveeAt: Date | null,
-  maintenant: Date,
-): MoisCourbe[] {
-  const [a, m] = cleMois(maintenant).split("-").map(Number) as [number, number];
-  const arrivee = arriveeAt ? cleMois(arriveeAt) : null;
-  const somme = new Map<string, number>();
-  for (const c of commissions) {
-    if (c.statut !== "versee" || !c.verseeAt || c.montantCents === null) continue;
-    const k = cleMois(c.verseeAt);
-    somme.set(k, (somme.get(k) ?? 0) + c.montantCents);
-  }
-  const mois: MoisCourbe[] = [];
-  for (let i = 11; i >= 0; i--) {
-    const d = new Date(Date.UTC(a, m - 1 - i, 15));
-    const cle = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-    mois.push({
-      cle,
-      libelle: d.toLocaleDateString("fr-FR", { month: "short", timeZone: "UTC" }),
-      cents: arrivee !== null && cle < arrivee ? null : (somme.get(cle) ?? 0),
-    });
-  }
-  return mois;
-}
 
 const L = 600;
 const H = 180;
@@ -135,7 +91,7 @@ export function CourbeDouzeMois({
             stroke="var(--color-admin-accent)"
             strokeWidth="2.5"
           >
-            <title>{`${p.m.libelle} : ${euros(p.m.cents ?? 0)} HT`}</title>
+            <title>{`${p.m.libelle} : ${euros(p.m.cents ?? 0)}`}</title>
           </circle>
         ))}
       </svg>
@@ -171,7 +127,7 @@ export function CourbeDouzeMois({
                 <th scope="row" className="py-2 pr-3 font-normal">
                   {m.libelle}
                 </th>
-                <td className="py-2">{m.cents === null ? "—" : `${euros(m.cents)} HT`}</td>
+                <td className="py-2">{m.cents === null ? "—" : euros(m.cents)}</td>
               </tr>
             ))}
           </tbody>
