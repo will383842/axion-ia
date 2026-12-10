@@ -56,8 +56,8 @@ const SUFFIXES: Record<Onglet, string> = {
 const TRAVAIL: readonly Onglet[] = ["accueil", "entreprises", "commissions"];
 const OMBRE_PANNEAU =
   "shadow-[0_2px_4px_color-mix(in_srgb,var(--color-mocha)_18%,transparent),0_18px_36px_-10px_color-mix(in_srgb,var(--color-mocha)_40%,transparent)]";
-/** Barre du bas : 14 px (charte § 14), écrits en rem pour rester une exception nommée de la garde. */
-const TEXTE_BARRE = "text-[0.875rem]";
+/** Barre du bas : 18 px minimum (décision de Will : espace apporteur ≥ 18 px). */
+const TEXTE_BARRE = "text-[1.125rem]";
 
 function libelle(o: Onglet, court: boolean): string {
   if (!menuSimplifie()) return ONGLETS[o];
@@ -81,7 +81,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
   return (
     <details className="group">
       <summary
-        className={`flex min-h-[48px] cursor-pointer list-none items-center gap-3 rounded-xl px-3 text-[17px] font-semibold [&::-webkit-details-marker]:hidden ${
+        className={`flex min-h-[48px] cursor-pointer list-none items-center gap-3 rounded-xl px-3 text-[19px] font-semibold [&::-webkit-details-marker]:hidden ${
           surMocha ? "text-mocha-fg-muted hover:bg-white/10" : "text-fg-soft hover:bg-sand"
         }`}
       >
@@ -92,7 +92,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
         className={`mt-2 rounded-xl p-4 ${surMocha ? "bg-white/10" : "bg-paper border-border border"}`}
       >
         <p className="text-[18px] font-bold">{T.deconnexionQuestion}</p>
-        <p className={`mt-1 text-[16px] ${surMocha ? "text-mocha-fg-muted" : "text-fg-soft"}`}>
+        <p className={`mt-1 text-[18px] ${surMocha ? "text-mocha-fg-muted" : "text-fg-soft"}`}>
           {T.deconnexionExplication}
         </p>
         <form action={seDeconnecterAction} className="mt-3">
@@ -100,7 +100,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
           <input type="hidden" name="jeton" value={jeton} />
           <button
             type="submit"
-            className="border-border text-fg bg-paper focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl border px-5 text-[17px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+            className="border-border text-fg bg-paper focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl border px-5 text-[19px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
           >
             {T.deconnexionConfirmer}
           </button>
@@ -121,7 +121,7 @@ function LienPanneau({ o, actif, href }: { o: Onglet; actif: boolean; href: stri
       <span className="whitespace-nowrap">{libelle(o, false)}</span>
     </>
   );
-  const base = "flex min-h-[48px] items-center gap-3 rounded-xl px-2 text-[17px] font-semibold";
+  const base = "flex min-h-[48px] items-center gap-3 rounded-xl px-2 text-[19px] font-semibold";
   if (href === null)
     return <span className={`${base} text-mocha-fg-muted opacity-60`}>{contenu}</span>;
   return (
@@ -216,7 +216,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const groupe = (titreGroupe: string, liste: Onglet[]) =>
     liste.length === 0 ? null : (
       <div className="mt-5">
-        <p className="text-mocha-fg-muted px-2 text-[16px] font-bold">{titreGroupe}</p>
+        <p className="text-mocha-fg-muted px-2 text-[18px] font-bold">{titreGroupe}</p>
         <ul className="mt-1 flex flex-col gap-1">
           {liste.map((o) => (
             <li key={o}>
@@ -240,13 +240,13 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         <div
           className={`bg-mocha text-mocha-fg flex flex-col overflow-y-auto rounded-2xl p-5 ${OMBRE_PANNEAU} ${colonne}`}
         >
-          <p className="text-mocha-fg-muted text-[16px] font-bold">{T.marque}</p>
+          <p className="text-mocha-fg-muted text-[18px] font-bold">{T.marque}</p>
           <div className="mt-4 flex items-center gap-3 rounded-xl bg-white/10 p-3">
             <PastilleInitiales nom={prenom} className="size-14 text-[22px]" />
             <div className="min-w-0">
               <p className="truncate text-[20px] font-extrabold">{prenom}</p>
               {depuis ? (
-                <p className="text-mocha-fg-muted text-[16px]">{T.depuis(depuis)}</p>
+                <p className="text-mocha-fg-muted text-[18px]">{T.depuis(depuis)}</p>
               ) : null}
             </div>
           </div>
@@ -277,12 +277,12 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       <header
         className={`bg-mocha text-mocha-fg ${enConsole ? "relative" : "sticky top-0"} z-20 flex h-14 items-center justify-between px-4 min-[900px]:hidden`}
       >
-        <p className="text-[17px] font-bold">{T.marque}</p>
+        <p className="text-[19px] font-bold">{T.marque}</p>
         <div className="flex items-center gap-1">
           {visibles.includes("aide") && lien("aide") !== null ? (
             <a
               href={lien("aide") ?? undefined}
-              className="flex min-h-[48px] items-center px-3 text-[17px] font-semibold"
+              className="flex min-h-[48px] items-center px-3 text-[19px] font-semibold"
             >
               {T.aide}
             </a>

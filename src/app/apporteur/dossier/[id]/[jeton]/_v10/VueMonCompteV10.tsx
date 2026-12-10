@@ -39,7 +39,7 @@ async function lienPdfAvenant(pdfCle: string | null): Promise<string | null> {
   if (!pdfCle || !isR2Configured()) return null;
   try {
     return await getSignedUrlR2(pdfCle, VALIDITE_LIEN_AVENANT_S, {
-      fichier: { nom: "Avenant-2.8-Axion-IA.pdf", disposition: CONSULTATION },
+      fichier: { nom: "Avenant-2.8-Axion-IA-com.pdf", disposition: CONSULTATION },
     });
   } catch {
     return null;
@@ -106,7 +106,7 @@ export async function VueMonCompteV10({
       className="mt-4 grid gap-4 md:gap-5 has-[input[data-couper-animations]:checked]:[&_*]:!animate-none has-[input[data-couper-animations]:checked]:[&_*]:!transition-none"
     >
       <p className="text-fg-soft text-[18px] leading-relaxed">{T.intro}</p>
-      {enConsole ? <p className="text-fg-soft text-[16px]">{T.lectureSeule}</p> : null}
+      {enConsole ? <p className="text-fg-soft text-[18px]">{T.lectureSeule}</p> : null}
 
       <CarteCompte
         icone="fiche"
@@ -135,14 +135,14 @@ export async function VueMonCompteV10({
           <>
             <p className="text-fg text-[18px] font-semibold">{vueAvenant.titre}</p>
             {vueAvenant.preuve ? (
-              <p className="text-fg-soft text-[16px] leading-relaxed">
+              <p className="text-fg-soft text-[18px] leading-relaxed">
                 {T.documents.avenantSigne} : accepté le {dateFrancaise(vueAvenant.preuve.date)},
                 empreinte du texte accepté{" "}
                 <span className="font-mono">{vueAvenant.preuve.empreinteTexteRempli}</span>.
               </p>
             ) : null}
             {vueAvenant.contratEnVigueur ? (
-              <p className="text-fg-soft text-[16px] leading-relaxed">
+              <p className="text-fg-soft text-[18px] leading-relaxed">
                 Votre contrat en vigueur est la version {vueAvenant.contratEnVigueur.version}, à
                 partir du {dateFrancaise(vueAvenant.contratEnVigueur.date)}.
               </p>

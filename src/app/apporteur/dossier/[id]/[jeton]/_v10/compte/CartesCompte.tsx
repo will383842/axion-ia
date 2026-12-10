@@ -8,7 +8,7 @@ import { Icone, type NomIcone } from "../icones";
 import { TEXTES_COMPTE_V10 as T } from "../textes-v10/compte";
 
 export const LIEN =
-  "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
+  "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[19px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 
 /** Une carte : icône, titre H2, phrase, puis le contenu propre à la carte. */
 export function CarteCompte({
@@ -44,7 +44,7 @@ export function CarteCompte({
 export function CarteBientot({ titre, phrase }: { titre: string; phrase: string }) {
   return (
     <CarteCompte icone="activite" titre={titre} phrase={phrase}>
-      <p className="bg-sand text-fg-soft w-fit rounded-full px-4 py-1 text-[16px] font-semibold">
+      <p className="bg-sand text-fg-soft w-fit rounded-full px-4 py-1 text-[18px] font-semibold">
         {T.bientot}
       </p>
     </CarteCompte>
@@ -72,19 +72,19 @@ export function CarteSecurite({ id, jeton }: { id: string; jeton: string }) {
   return (
     <CarteCompte icone="cadenas" titre={T.securite.titre} phrase={T.securite.phrase}>
       <details className="group">
-        <summary className="border-border text-fg focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer list-none items-center gap-2 rounded-xl border px-5 text-[17px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+        <summary className="border-border text-fg focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer list-none items-center gap-2 rounded-xl border px-5 text-[19px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
           <Icone nom="deconnexion" taille={22} />
           {T.securite.ouvrir}
         </summary>
         <div className="bg-sand mt-3 rounded-xl p-4">
           <p className="text-[18px] font-bold">{T.securite.question}</p>
-          <p className="text-fg-soft mt-1 text-[16px]">{T.securite.explication}</p>
+          <p className="text-fg-soft mt-1 text-[18px]">{T.securite.explication}</p>
           <form action={seDeconnecterAction} className="mt-3">
             <input type="hidden" name="id" value={id} />
             <input type="hidden" name="jeton" value={jeton} />
             <button
               type="submit"
-              className="bg-paper border-border text-fg focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl border px-5 text-[17px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+              className="bg-paper border-border text-fg focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl border px-5 text-[19px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
             >
               {T.securite.confirmer}
             </button>

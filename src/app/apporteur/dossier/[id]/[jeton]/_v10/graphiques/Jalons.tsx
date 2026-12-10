@@ -19,7 +19,7 @@ export function Jalons({
         <li
           key={`${j.date}-${j.libelle}`}
           data-recent={i === 0 ? "true" : undefined}
-          className="relative min-h-12 pb-4 pl-6 text-[16px] last:pb-0"
+          className="relative min-h-12 pb-4 pl-6 text-[18px] last:pb-0"
         >
           <span
             aria-hidden="true"

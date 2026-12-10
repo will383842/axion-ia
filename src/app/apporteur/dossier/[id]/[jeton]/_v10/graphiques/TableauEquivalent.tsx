@@ -15,7 +15,7 @@ export function TableauEquivalent({
   lignes: readonly LigneTableau[];
 }): React.JSX.Element {
   return (
-    <details className="group mt-3 text-[16px] text-[var(--color-fg)]">
+    <details className="group mt-3 text-[18px] text-[var(--color-fg)]">
       <summary className="flex min-h-12 cursor-pointer items-center gap-2 font-semibold text-[var(--color-terracotta-deep)] marker:hidden">
         <svg
           viewBox="0 0 24 24"
