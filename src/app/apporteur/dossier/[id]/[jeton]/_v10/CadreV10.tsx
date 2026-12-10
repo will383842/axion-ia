@@ -157,7 +157,7 @@ function LienBarre({
         className={`flex h-7 w-14 items-center justify-center rounded-full ${actif ? "bg-terracotta text-white" : ""}`}
       >
         {photo ? (
-          <PhotoCadre nom={photo.nom} base={photo.base} className="size-7 text-[12px]" />
+          <PhotoCadre nom={photo.nom} base={photo.base} className={`size-7 ${TEXTE_BARRE}`} />
         ) : (
           <Icone nom={ICONE[o]} taille={24} />
         )}
