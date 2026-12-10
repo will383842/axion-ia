@@ -48,6 +48,62 @@ export async function creerSuiviSiAbsent(e: {
   }, "indisponible");
 }
 
+export interface LigneSuivi {
+  autofactureNumero: string;
+  messageId: number | null;
+  annonceAt: Date | null;
+  rappelJ3At: Date | null;
+  rappelJ5At: Date | null;
+  rappelJ0At: Date | null;
+  payeAt: Date | null;
+}
+
+/** Lit les lignes de suivi ; table absente (P2021) → liste vide ; autre erreur relancée. */
+export async function lireSuivis(numeros: string[]): Promise<LigneSuivi[]> {
+  if (numeros.length === 0) return [];
+  try {
+    return await prisma.apporteurPaiementTelegram.findMany({
+      where: { autofactureNumero: { in: numeros } },
+      select: {
+        autofactureNumero: true,
+        messageId: true,
+        annonceAt: true,
+        rappelJ3At: true,
+        rappelJ5At: true,
+        rappelJ0At: true,
+        payeAt: true,
+      },
+    });
+  } catch (err) {
+    if ((err as { code?: unknown })?.code === "P2021") return [];
+    throw err;
+  }
+}
+
+/**
+ * Réserve l'annonce AVANT l'envoi : `true` pour un seul appelant (annonce non encore réservée, pas payée),
+ * `false` si elle est déjà prise (ou table absente).
+ */
+export async function reserverAnnonce(numero: string, now: Date): Promise<boolean> {
+  return tolerant(async () => {
+    const r = await prisma.apporteurPaiementTelegram.updateMany({
+      where: { autofactureNumero: numero, annonceAt: null, payeAt: null },
+      data: { annonceAt: now },
+    });
+    return r.count === 1;
+  }, false);
+}
+
+/** Libère l'annonce dont l'envoi a échoué (annonce et identifiant de message remis à vide). */
+export async function libererAnnonce(numero: string): Promise<void> {
+  await tolerant(async () => {
+    await prisma.apporteurPaiementTelegram.updateMany({
+      where: { autofactureNumero: numero },
+      data: { annonceAt: null, messageId: null },
+    });
+  }, undefined);
+}
+
 /** Note le message posté (identifiant Telegram) et l'instant de l'annonce. */
 export async function noterAnnonce(numero: string, messageId: number, now: Date): Promise<boolean> {
   return tolerant(async () => {

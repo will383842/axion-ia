@@ -81,7 +81,6 @@ const ECHEANCE = new Date("2026-12-24T12:00:00Z");
 const ARGS = {
   apporteurId: "a1",
   numero: NUM,
-  montantCents: 75000,
   echeance: ECHEANCE,
   prenomInitiale: "Marie D.",
 };
@@ -108,6 +107,10 @@ beforeEach(() => {
 });
 
 describe("annoncerAVirer", () => {
+  beforeEach(() => {
+    h.virements.push(virement());
+  });
+
   it("interrupteur éteint : rien", async () => {
     process.env.APPORTEUR_PAIEMENT_TELEGRAM_ENABLED = "false";
     await annoncerAVirer(ARGS);
@@ -151,6 +154,56 @@ describe("annoncerAVirer", () => {
     await annoncerAVirer(ARGS);
     await annoncerAVirer(ARGS);
     expect(h.envois).toHaveLength(1);
+  });
+
+  it("deux appels CONCURRENTS : un seul message (réservation en base avant l'envoi)", async () => {
+    await Promise.all([annoncerAVirer(ARGS), annoncerAVirer(ARGS), annoncerAVirer(ARGS)]);
+    expect(h.envois).toHaveLength(1);
+    expect(h.suivis).toHaveLength(1);
+    expect(h.suivis[0]!.messageId).not.toBeNull();
+    expect(h.suivis[0]!.annonceAt).toBeInstanceOf(Date);
+  });
+
+  it("montant : jeton et texte portent le total à virer de la source de marquerVerse (reprise déduite)", async () => {
+    // L'appelant ne fournit plus de montant ; la source dit 700,00 € (750 € moins une reprise de 50 €).
+    h.virements.length = 0;
+    h.virements.push(virement({ totalCents: 70000 }));
+    await annoncerAVirer(ARGS);
+    expect(h.envois[0]!.texte).toContain("700,00 €");
+    expect(h.envois[0]!.texte).not.toContain("750,00 €");
+    expect(h.jetons[0]).toMatchObject({ montantCents: 70000 });
+  });
+
+  it("montant : l'annonce et le rappel lisent la même source, donc le même jeton montant", async () => {
+    h.virements.length = 0;
+    h.virements.push(virement({ totalCents: 70000 }));
+    await annoncerAVirer(ARGS);
+    await passerRappelsPaiements(new Date("2026-12-24T07:00:00Z"));
+    expect(h.envois).toHaveLength(2);
+    expect(h.jetons.map((j) => j.montantCents)).toEqual([70000, 70000]);
+  });
+
+  it("rien à virer à la source (réglée, suspendue ou nulle) : aucune annonce", async () => {
+    h.virements.length = 0;
+    await annoncerAVirer(ARGS);
+    expect(h.envois).toHaveLength(0);
+    expect(h.suivis).toHaveLength(0);
+  });
+
+  it("déjà payée : jamais annoncée", async () => {
+    h.suivis.push({
+      autofactureNumero: NUM,
+      apporteurId: "a1",
+      chatId: "-100",
+      messageId: null,
+      annonceAt: null,
+      rappelJ3At: null,
+      rappelJ5At: null,
+      rappelJ0At: null,
+      payeAt: new Date(),
+    });
+    await annoncerAVirer(ARGS);
+    expect(h.envois).toHaveLength(0);
   });
 
   it("envoi raté : rien de noté, nouvel essai possible", async () => {
@@ -227,7 +280,7 @@ describe("passerRappelsPaiements", () => {
     annoncee("2026-11-24T10:00:00Z", { rappelJ3At: new Date("2026-11-27T07:00:00Z") });
     await passerRappelsPaiements(new Date("2026-12-19T07:00:00Z"));
     await passerRappelsPaiements(new Date("2026-12-24T07:00:00Z"));
-    expect(h.envois.map((e) => e.texte.slice(0, 20))).toEqual([
+    expect(h.envois.map((e) => e.texte.slice(0, 30))).toEqual([
       expect.stringMatching(/^🟠 Échéance proche/),
       expect.stringMatching(/^🔴 Échéance aujourd'hui/),
     ]);

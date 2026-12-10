@@ -12,14 +12,14 @@ import { prenomEtInitialeDepuisNomComplet } from "@/server/notifications/personn
 import { echeancePaiement, jourParis } from "../autofacture-donnees";
 import { lireVirementsAFaire } from "../facturation";
 import { signalerErreurReseau } from "../signaler";
+import { annoncerAVirer, paiementTelegramActif, posterAvecBoutons } from "./annonce";
 import {
-  annoncerAVirer,
+  libererRappel,
   lireSuivis,
-  paiementTelegramActif,
-  posterAvecBoutons,
+  reserverRappel,
   type LigneSuivi,
-} from "./annonce";
-import { libererRappel, reserverRappel, type PalierRappel } from "./suivi";
+  type PalierRappel,
+} from "./suivi";
 
 const JOUR_MS = 24 * 3600 * 1000;
 
@@ -68,7 +68,6 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
           await annoncerAVirer({
             apporteurId: v.apporteurId,
             numero: v.numero,
-            montantCents: v.totalCents,
             echeance,
             prenomInitiale,
           });
