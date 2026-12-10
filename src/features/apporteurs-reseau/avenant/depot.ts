@@ -76,6 +76,8 @@ export async function lireAvenantsEnregistres(
   try {
     const ls = await db.apporteurAvenant.findMany({
       where: { apporteurId: { in: [...apporteurIds] }, statut: "enregistre" },
+      // Du plus ancien au plus récent : `m.set` garde le DERNIER avenant (n° 2 après n° 1).
+      orderBy: { numero: "asc" },
       select: {
         apporteurId: true,
         statut: true,

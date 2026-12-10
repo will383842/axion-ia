@@ -381,6 +381,8 @@ async function avenantEnregistreDe(apporteurId: string): Promise<unknown> {
     // date d'effet et l'empreinte du contrat 2.8 se lisent au même endroit, sans divergence.
     return await prisma.apporteurAvenant.findFirst({
       where: { apporteurId, statut: "enregistre" },
+      // Le DERNIER avenant enregistré (n° 2 avant n° 1).
+      orderBy: { numero: "desc" },
       select: {
         statut: true,
         enregistreAt: true,

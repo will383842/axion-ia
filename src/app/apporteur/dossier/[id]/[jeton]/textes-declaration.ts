@@ -41,6 +41,10 @@ export const TEXTES_DECLARATION = {
   leDate: (date: string) => `le ${date}`,
   aVousJusquAu: (date: string) => `à vous jusqu'au ${date}`,
   // Contrat 2.3, art. 4.2 : la commission naît de la prestation RÉALISÉE et entièrement payée.
+  // Compte à rebours (jours de Paris, calculé côté serveur). Aucune formule de pression.
+  resteJours: (n: number, date: string) =>
+    `Il reste ${n} ${n > 1 ? "jours" : "jour"} pour un rendez-vous (jusqu'au ${date})`,
+  dernierJour: "Dernier jour : un rendez-vous réservé avant minuit compte.",
   prestationEnAttente: "Prestation commandée, en attente de réalisation",
   prestationRealisee: (date: string) => `Prestation réalisée le ${date}`,
   // Annexe 1, A1.7 : produit hors grille, qualifié dans les soixante jours de l'encaissement.
@@ -67,4 +71,28 @@ export function texteEtat(
   if (etat === "validee")
     return `${valideeLe ? `${base} ${T.leDate(formatDate(valideeLe))}` : base}, ${T.aVousJusquAu(d)}`;
   return `${base} ${T.jusquAu(d)}`;
+}
+
+/** Seuil (jours) à partir duquel la pastille « Réservée » passe à l'orange (jetons de la charte). */
+export const SEUIL_PASTILLE_ORANGE_JOURS = 10;
+
+/**
+ * Phrase d'état d'une déclaration « Réservée » avec son compte à rebours : « Réservée · Il reste N
+ * jours pour un rendez-vous (jusqu'au …) », ou, le dernier jour, la phrase du dernier jour.
+ * Sans `joursRestants` (autre état, date inconnue) : la phrase d'état habituelle.
+ */
+export function texteEtatAvecReste(
+  etat: EtatDeclaration,
+  jusquAu: Date | null,
+  joursRestants: number | null | undefined,
+  formatDate: (d: Date) => string,
+): string {
+  const T = TEXTES_DECLARATION;
+  if (etat === "reservee" && jusquAu && typeof joursRestants === "number") {
+    const base = LIBELLE_ETAT_DECLARATION.reservee;
+    return joursRestants === 0
+      ? `${base} · ${T.dernierJour}`
+      : `${base} · ${T.resteJours(joursRestants, formatDate(jusquAu))}`;
+  }
+  return texteEtat(etat, jusquAu, formatDate);
 }

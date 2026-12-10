@@ -66,6 +66,7 @@ import { etapeAnnonceChallenge } from "./etape-annonce-challenge";
 import { etapePurgeRgpd } from "./purge-rgpd-etape";
 import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrapage";
 import { envoyer } from "./envois";
+import { envoyerFinReservation, envoyerRappelDixJours } from "./emails-reservation";
 import { passerFileAttente } from "./file-attente";
 import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 import { lireFenetrePage, type DbFenetre } from "./fenetre-page";
@@ -2102,6 +2103,9 @@ async function etapeReservationsSansRendezVous(
           maintenant,
         });
         if (parti) bilan.reservationsBientotEchues += 1;
+        // Point des 10 jours à l'APPORTEUR (éteint par défaut) : une seule fois, sur deux passages
+        // (clé stable + `dejaEnvoye`). N'écrit rien à Williams en plus : l'alerte ci-dessus reste.
+        await envoyerRappelDixJours(p.id);
       }
       if (lignes.length < PAGE_ECHEANCES) break;
       const der = lignes[lignes.length - 1]!;
@@ -2316,6 +2320,8 @@ async function traiterUneReservationEchue(
     if (echue) {
       bilan.reservationsEchues += 1;
       await alerterReservationEchue(p.id, p.denomination, l.reserveeJusquAt, maintenant);
+      // « La réservation est terminée. Ce n'est jamais un manquement. » (éteint par défaut ; une fois).
+      await envoyerFinReservation(p.id);
     }
   } catch (err) {
     if (!(err instanceof Annule)) throw err;
@@ -2364,7 +2370,11 @@ async function rattraperAlertesEchues(maintenant: Date): Promise<void> {
   const parId = new Map(presentations.map((p) => [p.id, p]));
   for (const l of lignes) {
     const p = parId.get(l.presentationId);
-    if (p) await alerterReservationEchue(p.id, p.denomination, l.reserveeJusquAt, maintenant);
+    if (p) {
+      await alerterReservationEchue(p.id, p.denomination, l.reserveeJusquAt, maintenant);
+      // Rattrapage de l'e-mail de fin (idempotent : clé stable + `dejaEnvoye`).
+      await envoyerFinReservation(p.id);
+    }
   }
 }
 

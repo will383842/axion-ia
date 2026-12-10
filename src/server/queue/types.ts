@@ -78,6 +78,10 @@ export type EmailJobName =
   // Chantier Avis (L8) : livrés au worker avant leurs émetteurs (L9/L10/L11).
   | "apporteur-demande-avis"
   | "apporteur-challenge-annonce"
+  // Lot 2 de la déclaration : livrés au worker avant leurs émetteurs (interrupteur éteint).
+  | "apporteur-declaration-accuse"
+  | "apporteur-reservation-j10"
+  | "apporteur-reservation-terminee"
   | "avis-demande-client"
   | "avis-refuse"
   | "avis-publie"
