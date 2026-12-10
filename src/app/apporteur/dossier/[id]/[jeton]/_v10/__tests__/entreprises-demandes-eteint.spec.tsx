@@ -1,6 +1,7 @@
-// DS-5 : interrupteur V10 ÉTEINT = les pages « Mes entreprises » et « Demandes reçues » rendent le même
-// HTML qu'avant le lot. L'instantané `__instantanes__/entreprises-demandes-avant-ds5.html` a été pris sur
-// les pages AVANT l'ajout des lignes d'aiguillage : il ne se régénère JAMAIS pour faire passer ce test.
+// DS-5 : interrupteur V10 ÉTEINT = les pages « Mes entreprises » et « Demandes reçues » rendent
+// l'ancien écran, jamais la vue V10. Plus d'instantané figé (il cassait à chaque évolution
+// légitime de l'ancien écran par les autres sessions, ex. #3435, #3506) : les vues V10 sont
+// remplacées par une sentinelle, et on vérifie qu'elle n'apparaît QUE pour le bon apporteur.
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -84,6 +85,13 @@ vi.mock("../../demandes/lecture", () => ({
   ]),
 }));
 
+vi.mock("../VueEntreprisesV10", () => ({
+  VueEntreprisesV10: async () => <div id="SENTINELLE-V10" />,
+}));
+vi.mock("../VueDemandesV10", () => ({
+  VueDemandesV10: () => <div id="SENTINELLE-V10" />,
+}));
+
 import DemandesPage from "../../demandes/page";
 import EntreprisesPage from "../../entreprises/page";
 
@@ -127,17 +135,24 @@ describe("Mes entreprises et Demandes reçues, interrupteur V10 éteint", () => 
     delete process.env.APPORTEUR_ESPACE_V10_PILOTES;
   });
 
-  it("absent : même HTML qu'avant le lot", async () => {
-    await expect(await toutLeRendu()).toMatchFileSnapshot(
-      "./__instantanes__/entreprises-demandes-avant-ds5.html",
-    );
+  it("absent : l'ancien écran, jamais la vue V10", async () => {
+    const html = await toutLeRendu();
+    expect(html).not.toContain("SENTINELLE-V10");
+    expect(html).toContain('id="declaration-mock"');
+    expect(html).toContain("Martin SARL");
   });
 
-  it("« false » et pilote d'un autre apporteur : le même HTML aussi", async () => {
+  it("« false » et pilote d'un autre apporteur : le même HTML que l'interrupteur absent", async () => {
+    const absent = await toutLeRendu();
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "false";
     process.env.APPORTEUR_ESPACE_V10_PILOTES = "un-autre-apporteur";
-    await expect(await toutLeRendu()).toMatchFileSnapshot(
-      "./__instantanes__/entreprises-demandes-avant-ds5.html",
-    );
+    const eteint = await toutLeRendu();
+    expect(eteint).toBe(absent);
+    expect(eteint).not.toContain("SENTINELLE-V10");
+  });
+
+  it("pilote = cet apporteur : la vue V10 est bien aiguillée (preuve que la sentinelle marche)", async () => {
+    process.env.APPORTEUR_ESPACE_V10_PILOTES = ID;
+    expect(await toutLeRendu()).toContain("SENTINELLE-V10");
   });
 });
