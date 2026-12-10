@@ -15,8 +15,10 @@ import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/seo";
 import { pingIndexNow } from "@/lib/indexnow";
 import { enqueueGoogleIndexingForUrls } from "@/server/content-gen/indexing/enqueue";
-import { isJobOfferIndexable } from "@/lib/careers/job-offers";
-import { estOffreVivier } from "@/lib/careers/offre-ouverte";
+import {
+  typeNotificationGoogle,
+  type EvenementOffre,
+} from "@/lib/careers/notification-google-offre";
 import { normalizeApplicantCountries } from "@/lib/careers/format";
 import {
   natureAEnregistrer,
@@ -46,33 +48,21 @@ const LIST_CATEGORIES = [...CAREER_CATEGORY_SLUGS, "all"] as const;
  */
 function pingOfferIndexing(
   slug: string,
-  event: "publish" | "delete",
+  event: EvenementOffre,
   offer?: Pick<JobOffer, "status" | "filledAt" | "indexationTier" | "validThrough">,
 ): void {
   const url = `${SITE_URL}/fr/carrieres/${slug}`;
   pingIndexNow([url], `joboffer:${event}`);
-  // Vivier (défaut) : la page ne porte aucun JobPosting, donc rien à soumettre à
-  // l'API d'indexation. Si l'URL a pu être envoyée avant, on la retire : URL_DELETED,
-  // mais SEULEMENT sur archive/suppression : une page publiée (200) ne doit jamais
-  // être signalée supprimée à Google.
-  if (estOffreVivier(slug)) {
-    if (event === "delete") {
-      void enqueueGoogleIndexingForUrls({
-        entityId: `joboffer-${slug}`,
-        urls: [url],
-        origin: "manual",
-        lifecycleEvent: "delete",
-      }).catch(() => {});
-    }
-    return;
-  }
-  // Guard : sur publish, ne pinger Google que si l'offre est réellement indexable.
-  if (event === "publish" && offer && !isJobOfferIndexable(offer)) return;
+  // Le choix est fait par `typeNotificationGoogle` : une page encore en 200 (vivier,
+  // offre pourvue) reçoit URL_UPDATED, jamais URL_DELETED ; URL_DELETED reste réservé
+  // aux pages archivées ou supprimées (404).
+  const notification = typeNotificationGoogle(slug, event, offer);
+  if (!notification) return;
   void enqueueGoogleIndexingForUrls({
     entityId: `joboffer-${slug}`,
     urls: [url],
     origin: "manual",
-    lifecycleEvent: event,
+    lifecycleEvent: notification === "delete" ? "delete" : "update",
   }).catch(() => {});
 }
 
@@ -564,7 +554,7 @@ export async function setJobOfferFilledAction(
   revalidatePath("/fr/carrieres");
   revalidatePath(`/fr/carrieres/${offer.slug}`);
   revalidateTag("admin:job-offers-stale", "default");
-  pingOfferIndexing(offer.slug, "delete");
+  pingOfferIndexing(offer.slug, "filled");
   return { ok: true };
 }
 

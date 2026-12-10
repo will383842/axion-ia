@@ -2,8 +2,9 @@
 //
 // Les règles de Google for Jobs interdisent de baliser en `JobPosting` un poste qui
 // n'est pas ouvert. Par défaut, toute offre est donc un « vivier » : la page reste
-// en ligne et indexable, mais elle n'émet aucun `JobPosting`, n'entre pas dans le
-// sitemap des offres et n'est jamais soumise à l'API d'indexation de Google.
+// en ligne et indexable, mais elle n'émet aucun `JobPosting`. Elle RESTE au plan du
+// site (page en 200). Quand une offre passe en vivier, Google reçoit `URL_UPDATED`
+// (il relit la page et retire l'annonce), jamais `URL_DELETED` tant que la page répond 200.
 //
 // Pour ouvrir un poste, ajouter son slug ici : c'est le seul interrupteur, et il
 // est volontairement explicite (pas de déduction depuis le statut « publié »).
