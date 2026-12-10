@@ -159,6 +159,9 @@ export const env = createEnv({
     // ÉTEINT ; seule « true » allume. Texte libre : une valeur mal saisie ne fait jamais planter
     // l'application. Lot 2 (2026-11-25) : rien ne le lit encore.
     APPORTEURS_VALIDATION_RDV: z.string().optional(),
+    // Lien de réservation personnel d'une déclaration (`/rdv/<code>`). ABSENT = ÉTEINT ; seule « true » allume.
+    // Lu par le SITE et le WORKER (`apporteurs-reseau/interrupteur-lien-reservation.ts`).
+    APPORTEURS_LIEN_RESERVATION_ENABLED: z.string().optional(),
     // Espace apporteur : page « Mes commissions » (lecture seule) et route de téléchargement des
     // factures. Lu par le SITE (`apporteurs-reseau/interrupteur-mes-commissions.ts`). ABSENT =
     // ÉTEINT ; seule « true » allume. Texte libre : une valeur mal saisie ne fait jamais planter.
@@ -911,6 +914,7 @@ export const env = createEnv({
     QUESTIONNAIRE_EXPORT_COMPLET_ENABLED: process.env.QUESTIONNAIRE_EXPORT_COMPLET_ENABLED,
     TOUR_TELEGRAM_ENABLED: process.env.TOUR_TELEGRAM_ENABLED,
     APPORTEURS_VALIDATION_RDV: process.env.APPORTEURS_VALIDATION_RDV,
+    APPORTEURS_LIEN_RESERVATION_ENABLED: process.env.APPORTEURS_LIEN_RESERVATION_ENABLED,
     APPORTEUR_MES_COMMISSIONS_ENABLED: process.env.APPORTEUR_MES_COMMISSIONS_ENABLED,
     APPORTEUR_CHALLENGES_CONSOLE_ENABLED: process.env.APPORTEUR_CHALLENGES_CONSOLE_ENABLED,
     APPORTEUR_CHALLENGES_ESPACE_ENABLED: process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED,

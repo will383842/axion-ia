@@ -53,6 +53,9 @@ import {
   memePerimetre,
   siretNet,
 } from "./etablissement-presentation";
+import { codeDepuisEmplacement } from "./code-reservation";
+import { lireCodesReservation } from "./code-reservation-base";
+import { lienReservationActif } from "./interrupteur-lien-reservation";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { rendezVousRecevable } from "./regle-attribution";
 import { lireFenetresDesVisios } from "./fenetre-page";
@@ -64,7 +67,7 @@ import {
   tableAbsente,
 } from "./reservation-presentation";
 
-type Motif = "email_exact" | "meme_entreprise" | "meme_siren";
+type Motif = "lien_declaration" | "email_exact" | "meme_entreprise" | "meme_siren";
 
 interface FicheClient {
   siren: string | null;
@@ -81,6 +84,8 @@ interface RendezVous {
   domaines: string[];
   client: FicheClient | null;
   apporteurCite: boolean;
+  /** Code du lien personnel `/rdv/<code>` (`utm_term` = `decl-<code>`) par lequel le rendez-vous a été pris. */
+  codeDeclaration: string | null;
 }
 
 /** Erreur sans cause ni arguments Prisma (qui recopient les empreintes) : pour Sentry. */
@@ -131,6 +136,11 @@ function reponseApporteur(invitee: Record<string, unknown>): boolean {
     const reponse = objet(q)?.["answer"];
     return typeof reponse === "string" && REPONSE_APPORTEUR.test(reponse);
   });
+}
+
+/** `invitee.tracking.utm_term` = `decl-<code>` : le code du lien personnel, ou `null`. */
+function codeDeclarationDe(invitee: Record<string, unknown>): string | null {
+  return codeDepuisEmplacement(objet(invitee["tracking"])?.["utm_term"]);
 }
 
 function domainesPro(emails: readonly string[]): string[] {
@@ -283,6 +293,7 @@ async function lireRendezVous(e: {
       domaines: domainesPro([adresse]),
       client: rencontre?.client ?? ev.rencontre?.client ?? null,
       apporteurCite: reponseApporteur(invitee),
+      codeDeclaration: lienReservationActif() ? codeDeclarationDe(invitee) : null,
     };
   }
   if (!rencontre) return null;
@@ -294,6 +305,7 @@ async function lireRendezVous(e: {
     domaines: [],
     client: rencontre.client,
     apporteurCite: false,
+    codeDeclaration: null,
   };
 }
 
@@ -436,6 +448,8 @@ async function examinerPage(
   );
   const fiches = await fichesDesEmpreintes([...rdv.empreintes, ...empreintesPresentees]);
   const fichesDuRdv = new Set(rdv.empreintes.flatMap((h) => [...(fiches.get(h) ?? [])]));
+  // Codes de réservation, lus À PART (jamais dans le `select` ci-dessus : colonne absente avant la migration).
+  const codes = rdv.codeDeclaration ? await lireCodesReservation(cids) : new Map<string, string>();
 
   for (const c of candidates) {
     const r = reservations.get(c.id);
@@ -465,7 +479,13 @@ async function examinerPage(
     const autreSiren = !!rdv.client?.siren && rdv.client.siren !== c.siren;
 
     let motif: Motif | null = null;
-    if (c.personneEmailHash && rdv.empreintes.includes(c.personneEmailHash)) {
+    // Le lien RATTACHE le rendez-vous à la déclaration : il crée une proposition, comme les autres motifs, que la
+    // console retient ou écarte. Il ne valide RIEN seul. Les veto et la règle de recevabilité ci-dessus restent
+    // en force : un lien venu trop tard ou d'un autre établissement ne rattache rien ; un lien venu d'une autre
+    // entreprise (fiche client d'un AUTRE SIREN) ne rattache rien non plus.
+    if (rdv.codeDeclaration && codes.get(c.id) === rdv.codeDeclaration && !autreSiren) {
+      motif = "lien_declaration";
+    } else if (c.personneEmailHash && rdv.empreintes.includes(c.personneEmailHash)) {
       motif = "email_exact";
     } else {
       const sesFiches = c.personneEmailHash

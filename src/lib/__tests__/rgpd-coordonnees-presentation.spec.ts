@@ -87,7 +87,15 @@ describe("effacement : les coordonnées séparées d'une personne présentée", 
     // L'ancien nom, lui, est neutralisé comme avant.
     expect(h.presUpdateMany.mock.calls[0]![0].data).toMatchObject({
       personneNom: expect.any(String),
+      codeReservation: null,
     });
+  });
+
+  it("colonne code_reservation absente (P2022) : l'anonymisation retombe sans elle", async () => {
+    h.presUpdateMany.mockRejectedValueOnce(Object.assign(new Error("col"), { code: "P2022" }));
+    await eraseReseauApporteurForEmail("claire@exemple.fr");
+    expect(h.presUpdateMany).toHaveBeenCalledTimes(2);
+    expect(h.presUpdateMany.mock.calls[1]![0].data).not.toHaveProperty("codeReservation");
   });
 
   it("les identifiants sont lus AVANT la neutralisation de l'empreinte d'e-mail", async () => {
