@@ -125,9 +125,9 @@ describe("[E9c] DeclarationEntreprise pré-remplie depuis une demande", () => {
       (container.querySelector(`input[name="${nom}"]`) as HTMLInputElement).value;
     expect(val("siret")).toBe("73282932000074");
     expect(val("denomination")).toBe("Boulangerie Martin");
-    // Un nom unique n'est jamais deviné en prénom + nom : l'apporteur écrit les deux.
-    expect(val("personnePrenom")).toBe("");
-    expect(val("personneNomFamille")).toBe("");
+    // Deux mots : le découpage prénom / nom est évident, il est repris.
+    expect(val("personnePrenom")).toBe("Claire");
+    expect(val("personneNomFamille")).toBe("Durand");
     expect(val("personneEmail")).toBe("claire@exemple.fr");
     expect(val("personneTelephone")).toBe("0612345678");
     expect(val("dateContact")).toBe("");

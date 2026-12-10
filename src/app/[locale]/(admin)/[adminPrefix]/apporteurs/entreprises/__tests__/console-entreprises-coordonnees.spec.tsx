@@ -107,7 +107,7 @@ describe("console : coordonnées d'une entreprise présentée", () => {
   it("montre l'adresse, son origine, le poste et le nom d'affichage", async () => {
     const html = await rendre({ onglet: "toutes" });
     expect(html).toContain("12 rue des Fleurs, 75001 Paris");
-    expect(html).toContain("reprise du registre, corrigée par l&#x27;apporteur");
+    expect(html).toContain("(différente du registre)");
     expect(html).toContain("Directrice générale");
     expect(html).toContain("Claire de la Martinière");
     // Le VRAI nom de famille (composé) sert à « Madame … », pas le dernier mot deviné.
