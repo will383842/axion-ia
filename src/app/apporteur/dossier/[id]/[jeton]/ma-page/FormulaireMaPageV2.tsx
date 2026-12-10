@@ -24,7 +24,8 @@ import {
 import { enregistrerBrouillonAction, preparerMaPageAction } from "./actions-v2";
 import { BoutonCopier } from "./BoutonCopier";
 import { ChampPhoto } from "./ChampPhoto";
-import { TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
+import { ReprisePhotoEspace } from "./ReprisePhotoEspace";
+import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
 
 const GROUPES: readonly GroupeMaPage[] = [
   "photo",
@@ -55,10 +56,13 @@ function Question({
   q,
   valeur,
   libelle,
+  erreur,
 }: {
   q: Question;
   valeur: string;
   libelle?: string | undefined;
+  /** Message sous le champ quand l'envoi l'a refusé (jamais une règle de plus : la règle reste celle du serveur). */
+  erreur?: string | undefined;
 }) {
   const note = q.obligatoire || q.id === "secteurs_choix" ? T.necessaire : T.facultatif;
   const titreQ = libelle ?? q.libelle;
@@ -111,25 +115,22 @@ function Question({
           ))}
         </div>
       ) : q.max <= 120 ? (
-        <input
-          id={id}
-          name={nom}
-          maxLength={q.max}
-          minLength={q.min}
-          defaultValue={valeur}
-          className={champ}
-        />
+        <input id={id} name={nom} maxLength={q.max} defaultValue={valeur} className={champ} />
       ) : (
         <textarea
           id={id}
           name={nom}
           rows={q.max > 400 ? 7 : 4}
           maxLength={q.max}
-          minLength={q.min}
           defaultValue={valeur}
           className={`${champ} py-3 leading-relaxed`}
         />
       )}
+      {erreur ? (
+        <p role="alert" className="text-terracotta-deep mt-1 text-[18px] font-bold">
+          {erreur}
+        </p>
+      ) : null}
       {q.aide ? <p className={aideCls}>{q.aide}</p> : null}
       {q.exemple || q.aEviter ? (
         <details className="mt-2">
@@ -171,12 +172,31 @@ export function FormulaireMaPageV2({
   jeton,
   brouillon,
   lienExemple,
+  reprisePhoto = false,
+  erreurs = [],
 }: {
   id: string;
   jeton: string;
   brouillon: BrouillonLu | null;
   lienExemple: string;
+  /** La photo déjà déposée dans l'espace est proposée (décidé par la page, côté serveur). */
+  reprisePhoto?: boolean;
+  /** Codes `?e=` reconnus : message sous chaque champ fautif, groupe replié ouvert. */
+  erreurs?: readonly string[];
 }) {
+  const champsFautifs = new Set(
+    erreurs
+      .map((c) => ANCRE_ERREUR_V2[c])
+      .filter((a) => a?.startsWith("#q-"))
+      .map((a) => a!.slice(3)),
+  );
+  const codeDuChamp = new Map(erreurs.map((c) => [ANCRE_ERREUR_V2[c]?.slice(3), c] as const));
+  const messageDuChamp = (q: Question, valeur: string): string | undefined => {
+    if (!champsFautifs.has(q.id)) return undefined;
+    const manque = (q.min ?? 0) - valeur.trim().length;
+    if (q.min && manque > 0) return T.encore(manque);
+    return T.erreurs[codeDuChamp.get(q.id) ?? ""];
+  };
   const reponses = brouillon?.reponses ?? {};
   const questionsDuGroupe = (g: GroupeMaPage): Question[] =>
     ORDRE_AFFICHAGE_MA_PAGE_V2.map((qid) => TOUTES.get(qid)).filter(
@@ -185,7 +205,12 @@ export function FormulaireMaPageV2({
   const avertissement = brouillon?.photoAvertissement ?? null;
 
   return (
-    <form action={preparerMaPageAction} encType="multipart/form-data" className="mt-6 grid gap-8">
+    <form
+      noValidate
+      action={preparerMaPageAction}
+      encType="multipart/form-data"
+      className="mt-6 grid gap-8"
+    >
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="jeton" value={jeton} />
 
@@ -265,13 +290,15 @@ export function FormulaireMaPageV2({
                   copie={T.photoOptimiserCopie}
                 />
               </div>
-              <ChampPhoto
-                choisir={T.photoChoisir}
-                changer={T.photoChanger}
-                alt={T.photoAlt}
-                preparation={T.photoPreparation}
-                tropLourde={T.erreurs["photo_lourde"]!}
-              />
+              <ReprisePhotoEspace id={id} jeton={jeton} proposee={reprisePhoto}>
+                <ChampPhoto
+                  choisir={T.photoChoisir}
+                  changer={T.photoChanger}
+                  alt={T.photoAlt}
+                  preparation={T.photoPreparation}
+                  tropLourde={T.erreurs["photo_lourde"]!}
+                />
+              </ReprisePhotoEspace>
             </section>
           );
         }
@@ -283,6 +310,7 @@ export function FormulaireMaPageV2({
                 <Question
                   q={q}
                   valeur={reponses[q.id] ?? ""}
+                  erreur={messageDuChamp(q, reponses[q.id] ?? "")}
                   libelle={libelleSecteurPhrase(
                     q.id,
                     reponses["secteurs_choix"],
@@ -309,7 +337,9 @@ export function FormulaireMaPageV2({
           </div>
         );
         if (FACULTATIFS.has(g)) {
-          const reprise = qs.some((q) => (reponses[q.id] ?? "") !== "");
+          const reprise =
+            qs.some((q) => (reponses[q.id] ?? "") !== "") ||
+            qs.some((q) => champsFautifs.has(q.id));
           return (
             <details
               key={g}

@@ -10,6 +10,7 @@ import type { CSSProperties, ReactElement, ReactNode } from "react";
 import satori from "satori";
 import { CONTOURS_DEPARTEMENTS } from "@/components/equipe/contours-departements";
 import { OFFRE_MARQUE, SOCLE_MARQUE, accrocheDe } from "../textes/accroche";
+import type { PersonneKit } from "../types";
 import type { ContexteGabarit } from "./contexte";
 import { RATIO_LOGO } from "./logo";
 import { LARGEURS_MOYENNES, type ClePolice } from "./polices";
@@ -31,7 +32,8 @@ export const SOCLE = {
 
 type RVBA = readonly [number, number, number, number];
 export interface FamilleKit {
-  accord: "collaboratrice" | "collaborateur";
+  /** Mot devant « Axion-IA.com » dans l'étiquette ; « Réseau » pour le kit sans page (aucun accord connu). */
+  accord: "collaboratrice" | "collaborateur" | "Réseau";
   vif: string;
   solaire: string;
   tendre: string;
@@ -42,7 +44,18 @@ export interface FamilleKit {
 }
 
 /** ELLE : prune + or. LUI : vert profond + anis. Clé = `PersonneKit.palette`. */
-export const FAMILLES_KIT: Readonly<Record<"collaboratrice" | "collaborateur", FamilleKit>> = {
+export const FAMILLES_KIT: Readonly<Record<PersonneKit["palette"], FamilleKit>> = {
+  /** Couleurs par défaut du site (charte) : brique + or sur mocha. Kit sans page. */
+  defaut: {
+    accord: "Réseau",
+    vif: "#b23f16",
+    solaire: "#e5a419",
+    tendre: "#ffcfb0",
+    hA: [178, 63, 22, 0.82],
+    hB: [229, 164, 25, 0.34],
+    hC: [42, 37, 32, 0.7],
+    hA2: [178, 63, 22, 0.451],
+  },
   collaboratrice: {
     accord: "collaboratrice",
     vif: "#8c1d5e",
@@ -311,6 +324,30 @@ export function Photo(
   );
 }
 
+/**
+ * Kit « sans page » : à la place de la photo, le monogramme de l'INITIALE du prénom (aplat de la famille, lettre
+ * ivoire). `null` hors kit sans page : jamais un faux visage.
+ */
+export function Monogramme(ctx: ContexteGabarit, w: number, h: number): ReactElement | null {
+  if (!ctx.p.sansPage) return null;
+  const initiale = Array.from(ctx.p.nom.trim())[0]?.toLocaleUpperCase("fr-FR") ?? "A";
+  return D(
+    {
+      width: w,
+      height: h,
+      alignItems: "center",
+      justifyContent: "center",
+      background: familleDe(ctx).vif,
+      color: SOCLE.ivoire,
+      fontFamily: "Manrope",
+      fontWeight: 800,
+      fontSize: Math.round(Math.min(w, h) * 0.62),
+      lineHeight: 1,
+    },
+    initiale,
+  );
+}
+
 /** `.arche.plein` : sommet en demi-cercle, pieds arrondis 32 k. */
 export function Arche(
   ctx: ContexteGabarit,
@@ -320,7 +357,7 @@ export function Arche(
   h: number,
   k: number,
 ): ReactElement | null {
-  if (!ctx.photo) return null;
+  if (!ctx.photo && !ctx.p.sansPage) return null;
   const rb = Math.round(32 * k);
   return D(
     {
@@ -329,7 +366,7 @@ export function Arche(
       borderRadius: `${w / 2}px ${w / 2}px ${rb}px ${rb}px`,
       boxShadow: OMBRE(k),
     },
-    Photo(ctx.photo, w, h),
+    ctx.photo ? Photo(ctx.photo, w, h) : Monogramme(ctx, w, h),
   );
 }
 
@@ -677,7 +714,7 @@ export function Anneaux(
   cy: number,
   R: number,
 ): ReactElement | null {
-  if (!ctx.photo) return null;
+  if (!ctx.photo && !ctx.p.sansPage) return null;
   const F = familleDe(ctx);
   const u = R / 540;
   const rings = `<svg xmlns="http://www.w3.org/2000/svg" width="${2 * R}" height="${2 * R}" viewBox="0 0 1080 1080"><circle cx="540" cy="540" r="540" fill="${F.solaire}"/><circle cx="540" cy="540" r="504" fill="${SOCLE.encre}"/><circle cx="540" cy="540" r="494" fill="${F.vif}"/><circle cx="540" cy="540" r="460" fill="${SOCLE.ivoireChaud}"/></svg>`;
@@ -686,7 +723,7 @@ export function Anneaux(
     svgAbs(rings, 0, 0, 2 * R, 2 * R),
     D(
       { ...abs(R - rp, R - rp, 2 * rp, 2 * rp), overflow: "hidden", borderRadius: 999 },
-      Photo(ctx.photo, 2 * rp, 2 * rp),
+      ctx.photo ? Photo(ctx.photo, 2 * rp, 2 * rp) : Monogramme(ctx, 2 * rp, 2 * rp),
       "ph",
     ),
   ]);

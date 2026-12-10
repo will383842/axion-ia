@@ -56,21 +56,26 @@ export function EcranReseauKit({
               <span className="text-fg-soft block font-bold">{T.etape(e.numero)}</span>
               <span className="block font-bold">{e.titre}</span>
               <span className="block">{e.texte}</span>
-              {e.repereEcran ? <span className="text-fg-soft block">{e.repereEcran}</span> : null}
+              {e.repereEcran ? (
+                <span className="text-fg-soft block">{T.repere(e.repereEcran)}</span>
+              ) : null}
             </li>
           ))}
         </ol>
       )}
 
       <h3 className="mt-8 font-serif text-[22px] leading-snug font-medium">{T.imagesTitre}</h3>
-      <p className="text-fg-soft mt-1 text-[18px]">{T.imagesAide}</p>
+      <p className="text-fg-soft mt-1 text-[18px]">
+        {personne.sansPage ? T.sansPage.imagesAide : T.imagesAide}
+      </p>
       {reseau.visuels.length === 0 ? (
         <p className="mt-3 text-[18px] leading-relaxed">{T.imagesBientot}</p>
       ) : (
         <ul className="mt-4 grid gap-4 min-[900px]:grid-cols-2">
           {reseau.visuels.map((v) => {
             // Sans photo publique validée, la route répond 404 pour ce visuel : pas de lien promis.
-            const sansPhoto = visuelExigePhoto(v.gabarit) && !personne.jetonPhoto;
+            const sansPhoto =
+              visuelExigePhoto(v.gabarit) && !personne.sansPage && !personne.jetonPhoto;
             const lienBrut = lienDocument(ctx, `/supports/kit-reseaux/${reseau.cle}/${v.id}/png`);
             const lien = sansPhoto ? null : lienBrut;
             return (
@@ -118,12 +123,16 @@ export function EcranReseauKit({
       ))}
       <div className="mt-4">
         <p className="text-[18px] font-bold">
-          {reseau.champLien ? `${T.lienTitre} : ${reseau.champLien}` : T.lienTitre}
+          {reseau.champLien
+            ? `${personne.sansPage ? T.sansPage.lienTitre : T.lienTitre} : ${reseau.champLien}`
+            : personne.sansPage
+              ? T.sansPage.lienTitre
+              : T.lienTitre}
         </p>
         <input
           readOnly
           type="text"
-          aria-label={`${reseau.nom} : ${T.lienTitre}`}
+          aria-label={`${reseau.nom} : ${personne.sansPage ? T.sansPage.lienTitre : T.lienTitre}`}
           defaultValue={personne.url}
           className={`${CHAMP} min-h-[48px]`}
           data-lien-page=""
