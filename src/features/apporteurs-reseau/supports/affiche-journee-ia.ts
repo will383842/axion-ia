@@ -16,11 +16,9 @@ import type { PaletteFiche } from "@/lib/equipe/palette";
 
 export { CLE_AFFICHE_JOURNEE_IA } from "./catalogue";
 
-/** Adresse du QR quand la page de la personne n'est pas en ligne (jamais affichée en toutes lettres sur l'affiche). */
-export const URL_APPEL = "https://axion-ia.com/appel";
 export const LIBELLE_CONTACT = "Votre contact Axion-IA.com";
 
-const NB = "\u00A0";
+export const NB = "\u00A0";
 
 /** Le bandeau du recto : trois moments de la journée. */
 export const BANDEAU_JOUR: readonly { titre: string; texte: string; suite?: string }[] = [
@@ -247,7 +245,7 @@ export const QUESTIONS_VERSO: readonly {
   },
   {
     question: `« Et après la journée${NB}? »`,
-    texte: `Vous avançez seul avec le plan, ou vous nous confiez la suite${NB}: `,
+    texte: `Vous avancez seul avec le plan, ou vous nous confiez la suite${NB}: `,
     gras: `vos 1${NB}490${NB}€${NB}HT sont alors déduits.`,
     etoiles: "**",
   },
@@ -319,7 +317,7 @@ export interface DonneesAffiche {
   telephone: string | null | undefined;
   /** Photo déposée (JPEG ou PNG) ; absente : un monogramme. */
   photo: Buffer | null;
-  /** Adresse du QR : la page web de la personne si elle est en ligne, sinon la réservation d'un appel. */
+  /** Adresse du QR : la page web de la personne si elle est en ligne, sinon sa carte ; vide = aucun QR (jamais /appel : il contournerait l'apporteur). */
   urlQr: string;
   /** La page de la personne est en ligne : le QR y mène (légende « la page de Camille »). */
   pageEnLigne: boolean;

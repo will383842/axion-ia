@@ -174,6 +174,13 @@ describe("couleurs : celles de la page web v4, d'après la réponse « présent�
     const n = modeleAffiche({ ...DONNEES, prenom: "Marie", palette: null });
     expect(n.couleurs.clair).toBe("#ffb000");
   });
+  it("la phrase de la maquette est exacte : « Vous avancez seul avec le plan »", () => {
+    const q = AFFICHE.QUESTIONS_VERSO[1]!;
+    expect(q.texte).toBe(
+      `Vous avancez seul avec le plan, ou vous nous confiez la suite${AFFICHE.NB}: `,
+    );
+    expect(q.texte).not.toContain("avançez");
+  });
   it("légende du QR : la page de la personne si elle est en ligne, sinon la réservation", () => {
     expect(modeleAffiche({ ...DONNEES, palette: null }).legendeQr).toBe(
       "Scannez : la page de Camille",

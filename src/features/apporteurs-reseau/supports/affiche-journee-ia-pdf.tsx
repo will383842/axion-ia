@@ -410,19 +410,21 @@ function BandeAppel({ m, fp, id }: { m: ModeleAffiche; fp: number; id: string })
             </View>
           </View>
         </View>
-        <View style={{ alignItems: "center", width: mm(28) }}>
-          <CarteQr url={m.urlQr} />
-          <Texte
-            style={ts(8, K.mochaAttenue, {
-              fontWeight: 500,
-              textAlign: "center",
-              marginTop: mm(1.2),
-              maxWidth: mm(28),
-            })}
-          >
-            {t(m.legendeQr)}
-          </Texte>
-        </View>
+        {m.urlQr ? (
+          <View style={{ alignItems: "center", width: mm(28) }}>
+            <CarteQr url={m.urlQr} />
+            <Texte
+              style={ts(8, K.mochaAttenue, {
+                fontWeight: 500,
+                textAlign: "center",
+                marginTop: mm(1.2),
+                maxWidth: mm(28),
+              })}
+            >
+              {t(m.legendeQr)}
+            </Texte>
+          </View>
+        ) : null}
       </View>
     </View>
   );
