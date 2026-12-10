@@ -24,3 +24,26 @@ describe("garde-independance", () => {
     expect(motsInterdits("apporteur d’affaires", "public")).not.toEqual([]);
   });
 });
+
+describe("garde-independance : interdits du lot 10", () => {
+  it.each([
+    ["Je travaille ici depuis 2023.", "« depuis 2023 »"],
+    ["Aucun gain garanti.", "« Aucun gain garanti »"],
+    ["aucun gain garanti pour vous", "« Aucun gain garanti »"],
+    ["Ce texte est généré par une IA.", "« généré / rédigé par une IA »"],
+    ["Page rédigée par IA.", "« généré / rédigé par une IA »"],
+    ["Texte généré par l'IA.", "« généré / rédigé par une IA »"],
+    ["Je suis chez axion-ia depuis peu.", "« Axion-IA » sans « .com »"],
+  ])("trouve : %s", (texte, libelle) => {
+    expect(motsInterdits(texte, "public")).toContain(libelle);
+  });
+  it("laisse passer « Axion-IA.com » et un texte propre", () => {
+    expect(motsInterdits("Je présente Axion-IA.com à Lyon.", "public")).toEqual([]);
+  });
+  it("ne s'applique pas au profil privé", () => {
+    expect(motsInterdits("Je travaille ici depuis 2023.", "prive")).toEqual([]);
+  });
+  it("Grenoble reste permis pour une personne de Grenoble", () => {
+    expect(motsInterdits("Je suis à Grenoble.", "public", { villePropre: "Grenoble" })).toEqual([]);
+  });
+});

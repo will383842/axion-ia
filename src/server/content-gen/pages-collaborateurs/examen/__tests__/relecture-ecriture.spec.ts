@@ -67,3 +67,19 @@ describe("relecture d'écriture (2e modèle)", () => {
     expect(b).not.toContain("<x>");
   });
 });
+
+describe("consigne d'écriture v2 (lot 10)", () => {
+  it("est figée en v2 et cite les nouveaux interdits et la charte", async () => {
+    const m = await import("../relecture-ecriture");
+    expect(m.VERSION_CONSIGNE_ECRITURE).toBe("pc-relecture-ecriture-v2");
+    for (const t of [
+      "depuis 2023",
+      "Aucun gain garanti",
+      "Axion-IA.com",
+      "CHARTE-AXION-IA-COM",
+      "Grenoble",
+    ]) {
+      expect(m.CONSIGNE_ECRITURE).toContain(t);
+    }
+  });
+});

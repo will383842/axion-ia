@@ -32,6 +32,14 @@ export const VOCABULAIRE_PUBLIC_INTERDIT: ReadonlyArray<{ motif: RegExp; libelle
   { motif: /\bresponsable de\b/i, libelle: "« responsable de »" },
   { motif: /\brejoint notre [ée]quipe\b/i, libelle: "« rejoint notre équipe »" },
   { motif: /\bg[ée]n[ée]r[ée]e? par (?:l'|l’)?IA\b/i, libelle: "« générée par IA »" },
+  // Lot 10 (plan « Ma page web ») : le masculin, « une IA » et « rédigée par IA ».
+  {
+    motif:
+      /\b(?:g[ée]n[ée]r[ée]|r[ée]dig[ée])e?s? par (?:l'|une? )?(?:IA|intelligence artificielle)\b/i,
+    libelle: "« généré / rédigé par une IA »",
+  },
+  { motif: /\bdepuis 2023\b/i, libelle: "« depuis 2023 »" },
+  { motif: /\baucun gain garanti\b/i, libelle: "« Aucun gain garanti »" },
 ];
 
 const GRENOBLE = "« Grenoble »";
