@@ -20,6 +20,7 @@ import {
   PATTERN_SEO_SOURCES_SITE,
   PATTERN_SEO_ALERTES,
   PATTERN_SEO_COHERENCE_PLAN,
+  PATTERN_SEO_SUIVI_CORRECTIONS,
   PATTERN_SEO_BATTEMENT,
   PATTERN_SEO_INSPECTION_HORS_LISTE,
   PATTERN_SEO_INVENTAIRE,
@@ -2107,6 +2108,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "coherence-plan", pattern: PATTERN_SEO_COHERENCE_PLAN, tz: FUSEAU_SEO_PILOTAGE },
       // V2-2 : à la FIN (un ancien worker ignore le nom). Éteint par `SEO_BATTEMENT_ENABLED`.
       { tache: "battement", pattern: PATTERN_SEO_BATTEMENT, tz: FUSEAU_SEO_PILOTAGE },
+      // V4-2 : à la FIN (un ancien worker ignore le nom). Éteint par `SEO_SUIVI_CORRECTIONS_ENABLED`.
+      {
+        tache: "suivi-corrections",
+        pattern: PATTERN_SEO_SUIVI_CORRECTIONS,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
       // V2-4 : à la FIN (un ancien worker ignore le nom). Éteint par `SEO_INVENTAIRE_ENABLED`.
       { tache: "inventaire-urls", pattern: PATTERN_SEO_INVENTAIRE, tz: FUSEAU_SEO_PILOTAGE },
       // V2-4 b : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`.

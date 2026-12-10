@@ -63,6 +63,7 @@ describe("cadences des tâches du lot 1 (opportunités, propositions, mesure d'e
       "alertes",
       "coherence-plan",
       "battement",
+      "suivi-corrections",
       "inventaire-urls",
       "inspection-hors-liste",
     ]);

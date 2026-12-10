@@ -17,6 +17,10 @@ vi.mock("@/server/actions/content-gen/prospects", () => ({
   chargerProspects: () => chargerProspects(),
 }));
 
+// Composant serveur asynchrone (lit la base) : rendu à part, testé dans suivi-corrections/__tests__.
+vi.mock("../_v2/CorrectionsASuivre", () => ({
+  CorrectionsASuivreEnLigne: () => <p>suivi-des-corrections</p>,
+}));
 vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   validerPropositionSeo: async () => {},
   refuserPropositionSeo: async () => {},
