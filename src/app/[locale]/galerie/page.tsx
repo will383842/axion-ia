@@ -11,6 +11,7 @@
 import type { Metadata } from "next";
 import type { Prisma } from "../../../../prisma/generated/client";
 import Link from "next/link";
+import { Fragment } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
@@ -50,6 +51,7 @@ import {
   parsePageNumber,
   vueIndexable,
 } from "./filtres";
+import { filGalerie } from "./fil-ariane";
 import {
   type CleOffre,
   HUB_GENERAL_FR,
@@ -137,6 +139,37 @@ export async function generateMetadata({
 // Page Server Component
 // ──────────────────────────────────────────────────────────
 
+function FilVisible({
+  fil,
+  locale,
+  siteUrl,
+}: {
+  fil: ReadonlyArray<{ name: string; url: string }>;
+  locale: string;
+  siteUrl: string;
+}) {
+  return (
+    <nav aria-label={locale === "fr" ? "Fil d'Ariane" : "Breadcrumb"} className="mb-4">
+      <ol className="flex flex-wrap items-center gap-2 text-base text-gray-600">
+        {fil.map((niveau, i) => (
+          <Fragment key={niveau.url}>
+            {i > 0 ? <li aria-hidden="true">›</li> : null}
+            {i === fil.length - 1 ? (
+              <li aria-current="page">{niveau.name}</li>
+            ) : (
+              <li>
+                <Link href={niveau.url.replace(siteUrl, "")} className="hover:underline">
+                  {niveau.name}
+                </Link>
+              </li>
+            )}
+          </Fragment>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 export default async function GalleryIndexPage({
   params,
   searchParams,
@@ -214,6 +247,8 @@ export default async function GalleryIndexPage({
   const h1 = buildHubH1(filters, pageNum, locale);
   const niveau3 = libelleNiveau3(filters, locale);
 
+  const fil = filGalerie({ locale, siteUrl, niveau3, canonique: pageUrl });
+
   const graph = buildGalleryHubGraph({
     locale,
     pageUrl,
@@ -227,17 +262,7 @@ export default async function GalleryIndexPage({
       : null,
     totalImages: total,
     images: images.map(versHubImage),
-    breadcrumb: [
-      { name: locale === "fr" ? "Accueil" : "Home", url: `${siteUrl}/${locale}` },
-      {
-        name: locale === "fr" ? "Banque d'images" : "Image bank",
-        url: `${siteUrl}/${locale}/galerie`,
-      },
-      // Troisième niveau : le thème, la région ou la rubrique de la vue (page 1 de la vue).
-      ...(niveau3
-        ? [{ name: niveau3, url: `${siteUrl}/${locale}/galerie${buildQueryString(filters)}` }]
-        : []),
-    ],
+    breadcrumb: [...fil],
   });
   // FAQ visible et nœud `FAQPage` : la même liste, mot pour mot.
   const pageGraph = contenu
@@ -261,25 +286,7 @@ export default async function GalleryIndexPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c") }}
       />
 
-      {niveau3 && (
-        <nav aria-label={locale === "fr" ? "Fil d'Ariane" : "Breadcrumb"} className="mb-4">
-          <ol className="flex flex-wrap items-center gap-2 text-base text-gray-600">
-            <li>
-              <Link href={`/${locale}`} className="hover:underline">
-                {locale === "fr" ? "Accueil" : "Home"}
-              </Link>
-            </li>
-            <li aria-hidden="true">›</li>
-            <li>
-              <Link href={`/${locale}/galerie`} className="hover:underline">
-                {locale === "fr" ? "Banque d'images" : "Image bank"}
-              </Link>
-            </li>
-            <li aria-hidden="true">›</li>
-            <li aria-current="page">{niveau3}</li>
-          </ol>
-        </nav>
-      )}
+      <FilVisible fil={fil} locale={locale} siteUrl={siteUrl} />
 
       <header className="mb-8">
         <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>
@@ -750,6 +757,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
   });
 
   const pageUrl = `${siteUrl}/${locale}/galerie`;
+  const filRepli = filGalerie({ locale, siteUrl, niveau3: null, canonique: pageUrl });
   const contenu = contenuEditorial({}, 1, locale) ?? HUB_GENERAL_FR;
   const h1 = buildHubH1({}, 1, locale);
   const graph = buildGalleryHubGraph({
@@ -761,10 +769,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
     totalImages: total,
     images: [],
     sections: sectionsJsonLd,
-    breadcrumb: [
-      { name: "Accueil", url: `${siteUrl}/${locale}` },
-      { name: "Banque d'images", url: pageUrl },
-    ],
+    breadcrumb: filRepli.map((n) => ({ name: n.name, url: n.url })),
   });
   const pageGraph = {
     ...graph,
@@ -781,6 +786,8 @@ async function pageHubEnSections(locale: "fr" | "en") {
         // Un texte de la base contenant `</script>` ne doit pas fermer la balise.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c") }}
       />
+
+      <FilVisible fil={filRepli} locale={locale} siteUrl={siteUrl} />
 
       <header className="mb-8">
         <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>
