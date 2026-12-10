@@ -148,6 +148,50 @@ describe("rendezVousRecevable : mode réservation", () => {
   });
 });
 
+describe("rendezVousRecevable : mode réservation + fenêtre de page (levée E9b)", () => {
+  const FEN = {
+    ouverteAt: new Date("2026-11-01T00:00:00Z"),
+    finAt: new Date("2026-11-11T00:00:00Z"),
+  };
+  const e = {
+    recueAt: new Date("2026-11-05T10:00:00Z"),
+    reserveeJusquAt: FIN,
+    prisAt: new Date("2026-11-03T10:00:00Z"),
+    tenuAt: null,
+    maintenant: new Date("2026-11-06T10:00:00Z"),
+    modeReservation: true,
+    fenetrePage: FEN,
+  };
+  it("saisie et prise dans la fenêtre : recevable, sans condition de tenue", () => {
+    expect(rendezVousRecevable(e)).toEqual({ ok: true });
+  });
+  it("sans fenêtre : pris_avant_saisie (inchangé)", () => {
+    expect(rendezVousRecevable({ ...e, fenetrePage: null })).toEqual({
+      ok: false,
+      motif: "pris_avant_saisie",
+    });
+  });
+  it("prise hors fenêtre : pris_avant_saisie", () => {
+    expect(rendezVousRecevable({ ...e, prisAt: new Date("2026-10-31T10:00:00Z") })).toEqual({
+      ok: false,
+      motif: "pris_avant_saisie",
+    });
+  });
+  it("saisie hors fenêtre : pris_avant_saisie", () => {
+    expect(rendezVousRecevable({ ...e, recueAt: new Date("2026-11-12T10:00:00Z") })).toEqual({
+      ok: false,
+      motif: "pris_avant_saisie",
+    });
+  });
+  it("mode tenu inchangé : même cas, pas encore tenu ; tenu après la saisie, recevable", () => {
+    const t = { ...e, modeReservation: false };
+    expect(rendezVousRecevable(t)).toEqual({ ok: false, motif: "pas_encore_tenu" });
+    expect(rendezVousRecevable({ ...t, tenuAt: new Date("2026-11-06T09:00:00Z") })).toEqual({
+      ok: true,
+    });
+  });
+});
+
 describe("AA1 : validation automatique, adresse professionnelle seulement", () => {
   const ok = (r: ReturnType<typeof decisionValidationAuto>) => r.auto;
   it("adresse professionnelle déclarée : automatique", () => {

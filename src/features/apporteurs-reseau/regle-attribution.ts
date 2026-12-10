@@ -500,7 +500,20 @@ export function rendezVousRecevable(e: {
 }): { ok: true } | { ok: false; motif: MotifRendezVousRefuse } {
   const pris = e.prisAt.getTime();
   if (e.modeReservation === true) {
-    if (!(pris >= e.recueAt.getTime())) return { ok: false, motif: "pris_avant_saisie" };
+    if (!(pris >= e.recueAt.getTime())) {
+      // Même levée que E9b : saisie ET prise dans la fenêtre de page. La réservation suffit alors
+      // (contrat 2.11), sans condition de tenue.
+      const f = e.fenetrePage;
+      const recue = e.recueAt.getTime();
+      if (
+        !f ||
+        !(recue >= f.ouverteAt.getTime() && recue <= f.finAt.getTime()) ||
+        !(pris >= f.ouverteAt.getTime()) ||
+        !(pris <= f.finAt.getTime())
+      )
+        return { ok: false, motif: "pris_avant_saisie" };
+      return { ok: true };
+    }
     if (!(pris <= e.reserveeJusquAt.getTime()))
       return { ok: false, motif: "pris_apres_reservation" };
     return { ok: true };
