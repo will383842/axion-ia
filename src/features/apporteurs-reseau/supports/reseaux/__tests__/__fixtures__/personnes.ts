@@ -37,7 +37,7 @@ export const JULIEN: PersonneKit = {
   pointVille: null,
 };
 
-const SECTEURS_REF = ["BTP et second œuvre", "Artisanat", "Commerce de proximité"];
+const SECTEURS_REF = ["BTP et second œuvre", "Artisanat", "TPE, PME, ETI, organisations"];
 
 /** Les deux personnes des maquettes v4.1 (`maquettes-v4/generer.mjs`) : le rendu est comparé à leurs captures. */
 export const CAMILLE_REF: PersonneKit = {
