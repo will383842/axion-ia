@@ -42,6 +42,7 @@ import { LienInerte } from "../_vues/LienInerte";
 import { PieceEtat } from "../_vues/PieceEtat";
 import { TEXTES_ESPACE } from "../textes-espace";
 import { texteEtat } from "../textes-declaration";
+import { AccueilPremierJour } from "./accueil/AccueilPremierJour";
 import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
 import { EntreprisesEnCours } from "./accueil/EntreprisesEnCours";
 import { dernieresEnCours } from "./accueil/entreprises-en-cours";
@@ -227,6 +228,9 @@ export async function VueAccueilV10({
       href: lienDocument(contexte, "/ma-page"),
     });
 
+  // Premier jour : aucune déclaration. L'état « chargement » est `loading.tsx` ; l'état « erreur », `EtatErreur`.
+  const premierJour = declarations.length === 0;
+
   return (
     <EspaceCadre
       actif="accueil"
@@ -234,7 +238,7 @@ export async function VueAccueilV10({
       id={dossier.id}
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : { contexte })}
       prenom={dossier.prenom}
-      titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
+      titre={premierJour ? T.bienvenue(dossier.prenom) : TEXTES_ESPACE.bonjour(dossier.prenom)}
     >
       <div data-accueil-v10="">
         {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} /> : null}
@@ -249,7 +253,7 @@ export async function VueAccueilV10({
           </p>
         ) : null}
 
-        <HerosAccueil prenom={dossier.prenom} contexte={contexte} />
+        {premierJour ? null : <HerosAccueil prenom={dossier.prenom} contexte={contexte} />}
 
         {aFaire.length > 0 ? (
           <section className="mt-8" data-a-faire="">
@@ -276,7 +280,15 @@ export async function VueAccueilV10({
           </section>
         ) : null}
 
-        {chiffre ? (
+        {premierJour ? (
+          <AccueilPremierJour
+            contexte={contexte}
+            fiche={fiche !== null}
+            carte={carteVisiteActive()}
+          />
+        ) : null}
+
+        {chiffre && !premierJour ? (
           <ActiviteEnBref
             chiffre={chiffre}
             versesParMois={stats ? stats.mois.slice(-6).map((m) => m.verseCents) : null}
@@ -284,19 +296,21 @@ export async function VueAccueilV10({
           />
         ) : null}
 
-        <EntreprisesEnCours
-          entreprises={dernieresEnCours(declarations).map((d) => ({
-            id: d.id,
-            nom: d.denomination,
-            etat: texteEtat(d.etat, d.jusquAu, jourParis),
-          }))}
-          hrefToutes={lienOnglet(contexte, "/entreprises")}
-          prochainRdv={
-            prochainRdv
-              ? ACCUEIL.prochainRdv(prochainRdv.denomination, jourParis(prochainRdv.le))
-              : null
-          }
-        />
+        {premierJour ? null : (
+          <EntreprisesEnCours
+            entreprises={dernieresEnCours(declarations).map((d) => ({
+              id: d.id,
+              nom: d.denomination,
+              etat: texteEtat(d.etat, d.jusquAu, jourParis),
+            }))}
+            hrefToutes={lienOnglet(contexte, "/entreprises")}
+            prochainRdv={
+              prochainRdv
+                ? ACCUEIL.prochainRdv(prochainRdv.denomination, jourParis(prochainRdv.le))
+                : null
+            }
+          />
+        )}
         {demandes?.lien && !enConsole ? (
           <p className="mt-2">
             <a href={`${base}/demandes`} className={LIEN_LIGNE}>
@@ -304,8 +318,8 @@ export async function VueAccueilV10({
             </a>
           </p>
         ) : null}
-        <PourMesClientsCarte entrees={entreesClients} />
-        <Raccourcis raccourcis={raccourcis} />
+        {premierJour ? null : <PourMesClientsCarte entrees={entreesClients} />}
+        {premierJour ? null : <Raccourcis raccourcis={raccourcis} />}
         <Nouveautes items={[]} />
 
         <section className="mt-8">
