@@ -1,0 +1,240 @@
+// « MON COMPTE » V10 (écran E-15 de la maquette) : une page de cartes. Remplace « Mes documents »
+// quand `espaceV10Pour` est vrai (aiguillage d'une ligne dans documents/page.tsx). SERVEUR, zéro
+// JavaScript client nouveau : le compte bancaire (MonCompteBancaire) et le dépôt de pièce (DepotPiece)
+// sont réemployés TELS QUELS. Vue administrateur (`ctx.mode === "console"`) : lecture seule, aucun
+// formulaire, aucun lien à jeton.
+import { CONSULTATION } from "@/lib/content-disposition";
+import { getSignedUrlR2, isR2Configured } from "@/lib/r2-storage";
+
+import { avenantActif } from "@/features/apporteurs-reseau/avenant/depot";
+import { lireLivret } from "@/features/apporteurs-reseau/documents-prives";
+import { avenant28Affiche, documentsRemis } from "@/features/apporteurs-reseau/documents-remis";
+import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
+import { depotAutorise } from "@/features/apporteurs-reseau/dossier-ferme";
+import type { PieceVue } from "@/features/apporteurs-reseau/donnees";
+import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
+import { dateFrancaise, libelleMotif } from "@/features/apporteurs-reseau/signature-regles";
+
+import { DepotPiece } from "../DepotPiece";
+import { MonCompteBancaire } from "../MonCompteBancaire";
+import { CompteEtat } from "../_vues/CompteEtat";
+import { estConsole, type ContexteEspace } from "../_vues/contexte";
+import { LienInerte } from "../_vues/LienInerte";
+import { PieceEtat } from "../_vues/PieceEtat";
+import { Carte } from "./blocs/Carte";
+import {
+  CarteAffichage,
+  CarteBientot,
+  CarteCompte,
+  CarteSecurite,
+  LIEN,
+} from "./compte/CartesCompte";
+import { lireCompteV10 } from "./compte/lireCompteV10";
+import { TEXTES_COMPTE_V10 as T } from "./textes-v10/compte";
+
+const VALIDITE_LIEN_AVENANT_S = 15 * 60;
+
+/** Lien signé (15 min) vers le PDF de l'avenant accepté, émis après la vérification du lien du dossier. */
+async function lienPdfAvenant(pdfCle: string | null): Promise<string | null> {
+  if (!pdfCle || !isR2Configured()) return null;
+  try {
+    return await getSignedUrlR2(pdfCle, VALIDITE_LIEN_AVENANT_S, {
+      fichier: { nom: "Avenant-2.8-Axion-IA.pdf", disposition: CONSULTATION },
+    });
+  } catch {
+    return null;
+  }
+}
+
+export interface PropsVueMonCompteV10 {
+  readonly ctx: ContexteEspace;
+  readonly dossierId: string;
+  readonly statut: string;
+  readonly aContratSigne: boolean;
+  readonly pieces: readonly PieceVue[];
+}
+
+export async function VueMonCompteV10({
+  ctx,
+  dossierId,
+  statut,
+  aContratSigne,
+  pieces,
+}: PropsVueMonCompteV10): Promise<React.JSX.Element> {
+  const enConsole = estConsole(ctx);
+  const espace = ctx.base;
+  const avenant = await avenantActif(dossierId);
+  const accepte = avenant?.statut === "accepte" || avenant?.statut === "enregistre";
+  const vueAvenant = avenant
+    ? avenant28Affiche(
+        {
+          statut: avenant.statut,
+          accepteAt: avenant.accepteAt,
+          enregistreAt: avenant.enregistreAt,
+          versionDepart: avenant.versionDepart,
+          versionCible: avenant.versionCible,
+          preuve: avenant.preuve,
+        },
+        { espace, lienPdf: accepte && !enConsole ? await lienPdfAvenant(avenant.pdfCle) : null },
+      )
+    : null;
+  const compte = await lireCompteV10(dossierId);
+  const documents = documentsRemis({
+    espace,
+    sousContrat: true,
+    contratSigneDisponible: aContratSigne,
+    livretDisponible: (await lireLivret()) !== null,
+    versionSignee: avenant && accepte ? avenant.versionDepart : null,
+  }).filter((d) => d.cle !== "contrat");
+  const piecesOffertes = PIECES_VIGILANCE.filter((t) => depotAutorise(statut, t));
+  const lien = (href: string, texte: string, nouvelOnglet = false) =>
+    enConsole ? (
+      <LienInerte texte={texte} />
+    ) : (
+      <a
+        href={href}
+        className={LIEN}
+        {...(nouvelOnglet ? { target: "_blank", rel: "noopener" } : {})}
+      >
+        {texte}
+      </a>
+    );
+
+  return (
+    <div
+      data-v10="mon-compte"
+      className="mt-4 grid gap-4 md:gap-5 has-[input[data-couper-animations]:checked]:[&_*]:!animate-none has-[input[data-couper-animations]:checked]:[&_*]:!transition-none"
+    >
+      <p className="text-fg-soft text-[18px] leading-relaxed">{T.intro}</p>
+      {enConsole ? <p className="text-fg-soft text-[16px]">{T.lectureSeule}</p> : null}
+
+      <CarteCompte
+        icone="fiche"
+        titre={T.contrat.titre}
+        phrase={aContratSigne ? T.contrat.signe : T.contrat.absent}
+      >
+        {aContratSigne ? lien(`${espace}/contrat?dl=1`, T.contrat.telecharger, true) : null}
+      </CarteCompte>
+
+      <CarteCompte
+        icone="coche"
+        titre={T.avenants.titre}
+        phrase={
+          vueAvenant?.statut === "propose"
+            ? T.avenants.propose
+            : (vueAvenant?.description ?? T.avenants.aucun)
+        }
+      >
+        {vueAvenant?.statut === "propose" && vueAvenant.href
+          ? lien(vueAvenant.href, T.avenants.repondre)
+          : null}
+        {vueAvenant && vueAvenant.statut !== "propose" && vueAvenant.href && vueAvenant.action
+          ? lien(vueAvenant.href, vueAvenant.action, true)
+          : null}
+        {vueAvenant && vueAvenant.statut !== "propose" ? (
+          <>
+            <p className="text-fg text-[18px] font-semibold">{vueAvenant.titre}</p>
+            {vueAvenant.preuve ? (
+              <p className="text-fg-soft text-[16px] leading-relaxed">
+                {T.documents.avenantSigne} : accepté le {dateFrancaise(vueAvenant.preuve.date)},
+                empreinte du texte accepté{" "}
+                <span className="font-mono">{vueAvenant.preuve.empreinteTexteRempli}</span>.
+              </p>
+            ) : null}
+            {vueAvenant.contratEnVigueur ? (
+              <p className="text-fg-soft text-[16px] leading-relaxed">
+                Votre contrat en vigueur est la version {vueAvenant.contratEnVigueur.version}, à
+                partir du {dateFrancaise(vueAvenant.contratEnVigueur.date)}.
+              </p>
+            ) : null}
+          </>
+        ) : null}
+      </CarteCompte>
+
+      <CarteCompte
+        icone="fiche"
+        titre={T.pieces.titre}
+        phrase={piecesOffertes.length ? T.pieces.phrase : T.pieces.aucune}
+      >
+        {piecesOffertes.length ? (
+          <ul className="grid gap-3">
+            {piecesOffertes.map((t) => {
+              const p = pieces.find((x) => x.type === t) ?? null;
+              const piece = p
+                ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier }
+                : null;
+              const motifLibelle = p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null;
+              return enConsole ? (
+                <PieceEtat
+                  key={t}
+                  libelle={LIBELLE_PIECE[t]}
+                  piece={piece}
+                  motifLibelle={motifLibelle}
+                />
+              ) : (
+                <DepotPiece
+                  key={t}
+                  id={ctx.id}
+                  jeton={ctx.jeton}
+                  type={t}
+                  libelle={LIBELLE_PIECE[t]}
+                  aide={AIDE_PIECE[t]}
+                  piece={piece}
+                  motifLibelle={motifLibelle}
+                  avecDate={t === "vigilance"}
+                />
+              );
+            })}
+          </ul>
+        ) : null}
+      </CarteCompte>
+
+      <div id="compte" className="scroll-mt-20">
+        {compte ? (
+          <Carte className="[&>section]:mt-0">
+            {enConsole ? (
+              <CompteEtat vue={compte} />
+            ) : (
+              <MonCompteBancaire id={ctx.id} jeton={ctx.jeton} vue={compte} />
+            )}
+          </Carte>
+        ) : (
+          <CarteCompte
+            icone="compte"
+            titre={T.compteBancaire.titre}
+            phrase={T.compteBancaire.absent}
+          />
+        )}
+      </div>
+
+      <CarteCompte icone="photo" titre={T.photo.titre} phrase={T.photo.phrase}>
+        {lien(`${espace}/ma-page`, T.photo.action)}
+      </CarteCompte>
+      <CarteCompte icone="moi" titre={T.page.titre} phrase={T.page.phrase}>
+        {lien(`${espace}/ma-page`, T.page.action)}
+      </CarteCompte>
+
+      {enConsole ? null : <CarteAffichage />}
+      {enConsole ? null : <CarteSecurite id={ctx.id} jeton={ctx.jeton} />}
+
+      <CarteBientot titre={T.telephone.titre} phrase={T.telephone.phrase} />
+      <CarteBientot titre={T.emails.titre} phrase={T.emails.phrase} />
+
+      <CarteCompte icone="fiche" titre={T.documents.titre} phrase={T.documents.phrase}>
+        <ul className="grid gap-1">
+          {documents.map((d) => (
+            <li key={d.cle} className="grid gap-1">
+              {lien(d.href, d.titre, d.nouvelOnglet)}
+              {d.telechargement && !enConsole ? (
+                <a href={d.telechargement} download className={LIEN}>
+                  ↓ {d.actionTelechargement}
+                </a>
+              ) : null}
+            </li>
+          ))}
+          {carteVisiteActive() ? <li>{lien(`${espace}/supports`, "Ma carte de visite")}</li> : null}
+        </ul>
+      </CarteCompte>
+    </div>
+  );
+}

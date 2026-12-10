@@ -19,7 +19,8 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
     async (id: string, jeton: string) => h.parLien[`${id}:${jeton}`] ?? null,
   ),
 }));
-vi.mock("@/features/apporteurs-reseau/documents-prives", () => ({
+vi.mock("@/features/apporteurs-reseau/documents-prives", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/apporteurs-reseau/documents-prives")>()),
   lireLivret: vi.fn(async () => null),
 }));
 vi.mock("@/features/apporteurs-reseau/avenant/depot", () => ({
