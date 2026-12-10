@@ -105,6 +105,7 @@ import { AffecterDeForce } from "@/components/admin/apporteurs/fiche/AffecterDeF
 import { lireAffectationsDe } from "@/features/apporteurs-reseau/affectations-console";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { gardePage } from "@/server/auth/garde-page";
+import { PourquoiMontantDeLaCommission } from "@/components/admin/apporteurs/v10/fiche/PourquoiMontantDeLaCommission";
 import {
   peutEngager,
   peutLireContratEtPiecesApporteur,
@@ -1037,6 +1038,7 @@ async function OngletActivite({
                       d&apos;elle-même dans l&apos;heure une fois la fiche complétée.
                     </span>
                   ) : null}
+                  <PourquoiMontantDeLaCommission commissionId={c.id} apporteurId={d.id} />
                 </li>
               ))}
             </ul>
