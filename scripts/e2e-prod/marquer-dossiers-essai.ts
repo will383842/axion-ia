@@ -17,8 +17,8 @@ import { prisma } from "@/lib/prisma";
 
 export const NOM_ESSAI = "ESSAI";
 export const NOTE_ESSAI = "ESSAI recette 10/12/2026 : dossier d'essai, à retirer le jour même";
-const ADRESSE = /^[^@\s]+\+essai@[^@\s]+\.[a-z]{2,}$/i;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const ADRESSE = /^[^@\s]+\+essai@[^@\s]+\.[a-z]{2,}$/i;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function lireIds(argv: readonly string[]): string[] {
   const ids: string[] = [];
