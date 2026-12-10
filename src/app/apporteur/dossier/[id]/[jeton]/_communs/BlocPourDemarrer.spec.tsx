@@ -224,7 +224,9 @@ describe("câblage dans l'Accueil", () => {
   });
   it("lu seulement derrière supportsFichesActifs et chez la personne (jamais en console)", () => {
     const apres = src.slice(src.indexOf("if (supportsFichesActifs())"));
-    expect(apres).toContain("lirePourDemarrer(dossier, base)");
-    expect(apres).toMatch(/contexte\.mode === "apporteur"\s*\? await lirePourDemarrer/);
+    // DS-16 : la lecture passe par `lireAccueilDemarrage`, qui appelle `lirePourDemarrer(dossier, base)` tel quel
+    // interrupteur éteint (sentinelle dans demarrage/__tests__/lecture-accueil.spec.ts).
+    expect(apres).toContain("lireAccueilDemarrage(dossier, base)");
+    expect(apres).toMatch(/contexte\.mode === "apporteur"\s*\? await lireAccueilDemarrage/);
   });
 });

@@ -60,12 +60,18 @@ export function toutEstFait(etapes: readonly EtapeEtat[]): boolean {
 export async function lirePourDemarrer(
   dossier: DossierVue,
   base: string,
+  /** Seulement quand « Bien démarrer » (DS-16) est allumé : les étapes 2 et 3 se lisent alors dans ses cases. */
+  deBienDemarrer?: Pick<SignauxPourDemarrer, "carteFaite" | "reseauxFaits">,
 ): Promise<readonly EtapeEtat[]> {
   const pageEnLigne = await (async () => (await lireVuePageEquipe(dossier)).slug !== null)().catch(
     () => false,
   );
   return calculerEtapes(
-    { pageEnLigne, carteFaite: false, reseauxFaits: false },
+    {
+      pageEnLigne,
+      carteFaite: deBienDemarrer?.carteFaite ?? false,
+      reseauxFaits: deBienDemarrer?.reseauxFaits ?? false,
+    },
     base,
     kitReseauxActif(),
   );

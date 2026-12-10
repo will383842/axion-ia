@@ -64,9 +64,12 @@ import { fichesAffichables } from "@/features/apporteurs-reseau/supports/catalog
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { prisma } from "@/lib/prisma";
 
-import { lirePourDemarrer, type EtapeEtat } from "@/features/apporteurs-reseau/pour-demarrer/etat";
+import { lireAccueilDemarrage } from "@/features/apporteurs-reseau/demarrage/accueil";
+import type { Parcours } from "@/features/apporteurs-reseau/demarrage/etapes";
+import type { EtapeEtat } from "@/features/apporteurs-reseau/pour-demarrer/etat";
 
 import { BlocPourDemarrer } from "../_communs/BlocPourDemarrer";
+import { CarteBienDemarrer } from "../_v10/demarrage/CarteBienDemarrer";
 import { ActionReservee } from "./ActionReservee";
 import { ACCUEIL } from "./textes-accueil";
 import { CompteEtat } from "./CompteEtat";
@@ -232,6 +235,7 @@ function AccueilSimple({
   declarations,
   prochainRdv,
   pourDemarrer,
+  carteDemarrage,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
@@ -248,6 +252,8 @@ function AccueilSimple({
   prochainRdv: { denomination: string; le: Date } | null;
   /** « Pour démarrer » (DS-26) : les trois étapes, `null` en console (lecture seule, aucun lien). */
   pourDemarrer: readonly EtapeEtat[] | null;
+  /** « Bien démarrer » (DS-16) : seulement interrupteur allumé et « Pour démarrer » plus affiché. */
+  carteDemarrage: Parcours | null;
 }) {
   const base = contexte.base;
   const console_ = estConsole(contexte);
@@ -278,6 +284,7 @@ function AccueilSimple({
   return (
     <>
       {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} /> : null}
+      {carteDemarrage ? <CarteBienDemarrer parcours={carteDemarrage} base={contexte.base} /> : null}
       {afaire.length > 0 ? (
         <section
           aria-labelledby="a-faire"
@@ -588,8 +595,9 @@ export async function VueAccueil({
       const avenantEnAttente =
         contexte.mode === "apporteur" ? await avenantAttend(dossier.id) : false;
       // « Pour démarrer » (DS-26) : seulement chez la personne, avec SON id et SON jeton.
-      const pourDemarrer =
-        contexte.mode === "apporteur" ? await lirePourDemarrer(dossier, base) : null;
+      const accueilDemarrage =
+        contexte.mode === "apporteur" ? await lireAccueilDemarrage(dossier, base) : null;
+      const pourDemarrer = accueilDemarrage?.pourDemarrer ?? null;
       return (
         <EspaceCadre
           actif="accueil"
@@ -611,6 +619,7 @@ export async function VueAccueil({
             declarations={declarations}
             prochainRdv={prochainRdv}
             pourDemarrer={pourDemarrer}
+            carteDemarrage={accueilDemarrage?.carte ?? null}
           />
           {contexte.mode === "apporteur" ? (
             <EncartChallenge vue={encartChallenge} id={dossier.id} jeton={contexte.jeton} />
