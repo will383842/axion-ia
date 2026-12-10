@@ -25,10 +25,12 @@ export default async function PhotosApporteursPage({
   const { adminPrefix } = await params;
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
-  if (!peutVoirPhotoApporteur(acces.role)) {
+  // La plus stricte des gardes : celle de l'image des photos (administrateurs) s'ajoute au droit de voir une photo.
+  const administrateur = acces.role === "super_admin" || acces.role === "admin";
+  if (!administrateur || !peutVoirPhotoApporteur(acces.role)) {
     return (
       <AccesRefuse
-        motif="Les photos des apporteurs sont des données personnelles : seuls les rôles qui peuvent contresigner les voient."
+        motif="Les photos des apporteurs sont des données personnelles : seuls les administrateurs les voient."
         retourHref={`/fr/${adminPrefix}`}
       />
     );

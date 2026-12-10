@@ -1614,6 +1614,16 @@ jobs:
           pnpm test:e2e --project=chromium tests/e2e/apporteurs-ui/19-espace-menu-5-entrees-supports.spec.ts tests/e2e/apporteurs-ui/20-kit-reseaux.spec.ts
         timeout-minutes: 15
 
+      # Captures du retrait de photo depuis la console (parcours 27, 390 et 1280 px) : jointes au run.
+      - name: Captures « Photos récentes » (parcours 27)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-photos-recentes-ds25
+          path: tests/e2e/apporteurs-ui/captures-campagne/ds25-*.png
+          if-no-files-found: ignore
+          retention-days: 14
+
       # 🔵 Rapport de mesure a11y — récupéré quand il y en a un.
       #
       # `if: always()` NU, et pas `${{ always() && inputs.a11y_routes != '' }}` :

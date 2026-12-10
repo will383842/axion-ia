@@ -59,14 +59,14 @@ export function ListePhotos({
         {lignes.map((l) => {
           const e = ETAT[l.etat] ?? { libelle: l.etat, ton: "neutral" as const };
           return (
-            <li key={l.id}>
+            <li key={l.id} data-photo-id={l.id}>
               <AdminCard as="article">
                 <div className="flex flex-wrap items-center gap-3">
                   {l.etat === "publiee" ? (
                     // eslint-disable-next-line @next/next/no-img-element -- route admin protégée, no-store
                     <img
                       src={`/api/admin/equipe/photo/${l.memberId}`}
-                      alt=""
+                      alt={`Photo de ${l.prenom ?? "l'apporteur"}`}
                       width={64}
                       height={64}
                       className="size-16 rounded-full object-cover"

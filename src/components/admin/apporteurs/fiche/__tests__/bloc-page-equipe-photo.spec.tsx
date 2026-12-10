@@ -64,21 +64,24 @@ describe("photo de la page équipe sur la fiche", () => {
   it("sans droit : aucune image ni bouton", () => {
     rendre(page(), false);
     expect(screen.queryByRole("img")).toBeNull();
-    expect(screen.queryByRole("button", { name: /Retirer la photo/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Retirer cette photo/ })).toBeNull();
   });
   it("sans photo affichée : ni image ni bouton", () => {
     rendre(page({ photo: "aucune", photoAffichee: false }));
     expect(screen.queryByRole("img")).toBeNull();
-    expect(screen.queryByRole("button", { name: /Retirer la photo/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Retirer cette photo/ })).toBeNull();
   });
-  it("« Retirer la photo » demande confirmation puis appelle l'action", async () => {
+  it("« Retirer cette photo » demande confirmation ET un motif, puis appelle l'action du circuit", async () => {
     retirer.mockResolvedValue({ ok: true });
     rendre(page());
-    fireEvent.click(screen.getByRole("button", { name: "Retirer la photo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Retirer cette photo" }));
     expect(retirer).not.toHaveBeenCalled();
-    expect(screen.getByText(/aucun fichier n'est supprimé/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Oui, retirer de l'affichage" }));
-    expect(retirer).toHaveBeenCalledWith({ apporteurId: "a1" });
+    expect(screen.getByText(/photo précédente est remise/i)).toBeTruthy();
+    const oui = screen.getByRole("button", { name: "Oui, retirer cette photo" });
+    expect((oui as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "contenu_inapproprie" } });
+    fireEvent.click(oui);
+    expect(retirer).toHaveBeenCalledWith({ apporteurId: "a1", motif: "contenu_inapproprie" });
   });
 });
 

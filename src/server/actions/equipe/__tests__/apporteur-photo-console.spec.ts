@@ -12,7 +12,6 @@ const m = vi.hoisted(() => ({
   session: vi.fn(),
   ligne: vi.fn(),
   retirer: vi.fn(),
-  alerte: vi.fn(async () => "envoye"),
   redirect: vi.fn((u: string) => {
     throw new Error(`REDIRECT:${u}`);
   }),
@@ -21,15 +20,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: m.session }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
-    teamMemberPhoto: { findUnique: m.ligne },
-    teamMember: { findUnique: async () => ({ firstName: "Camille" }) },
-  },
-}));
-vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
-  alerterRetraitPhotoConsole: m.alerte,
-}));
+vi.mock("@/lib/prisma", () => ({ prisma: { teamMemberPhoto: { findUnique: m.ligne } } }));
 vi.mock("@/server/equipe/photo-auto/circuit", () => ({ retirerPhotoParLaConsole: m.retirer }));
 
 import { retirerPhotoConsoleAction } from "../apporteur-photo-console";
@@ -56,11 +47,11 @@ beforeEach(() => {
   vi.clearAllMocks();
   connecte("admin");
   m.ligne.mockResolvedValue({ apporteurId: APP, etat: "publiee" });
-  m.retirer.mockResolvedValue({ ok: true, photoId: PHOTO });
+  m.retirer.mockResolvedValue({ ok: true, photoId: PHOTO, remise: false });
 });
 
 describe("droits", () => {
-  it.each(["secretaire", "editor", "reader", "inconnu", ""])(
+  it.each(["secretaire", "responsable_qualite", "editor", "reader", "inconnu", ""])(
     "rôle « %s » refusé : rien n'est lu ni retiré",
     async (role) => {
       connecte(role);
@@ -73,6 +64,10 @@ describe("droits", () => {
     m.session.mockResolvedValue(null);
     expect(await va(retirerPhotoConsoleAction(fd()))).toContain("retrait=refuse");
     expect(m.retirer).not.toHaveBeenCalled();
+  });
+  it("photo précédente remise : « ok_remise »", async () => {
+    m.retirer.mockResolvedValue({ ok: true, photoId: PHOTO, remise: true });
+    expect(await va(retirerPhotoConsoleAction(fd()))).toBe(`REDIRECT:${RETOUR}?retrait=ok_remise`);
   });
   it.each(["admin", "super_admin"])("rôle « %s » : retrait fait", async (role) => {
     connecte(role);
@@ -109,21 +104,6 @@ describe("entrées", () => {
   });
 });
 
-describe("alerte", () => {
-  it("une ligne avec le prénom et le début du dossier, jamais le nom ; seulement après un vrai retrait", async () => {
-    await va(retirerPhotoConsoleAction(fd()));
-    expect(m.alerte).toHaveBeenCalledWith({ photoId: PHOTO, apporteurId: APP, prenom: "Camille" });
-    m.alerte.mockClear();
-    m.ligne.mockResolvedValue({ apporteurId: APP, etat: "retiree" });
-    await va(retirerPhotoConsoleAction(fd()));
-    expect(m.alerte).not.toHaveBeenCalled();
-  });
-  it("une panne de l'alerte ne casse pas le retrait", async () => {
-    m.alerte.mockRejectedValueOnce(new Error("telegram"));
-    expect(await va(retirerPhotoConsoleAction(fd()))).toContain("retrait=ok");
-  });
-});
-
 describe("idempotence et pannes", () => {
   it("photo déjà retirée : « déjà », le circuit n'est pas rappelé", async () => {
     m.ligne.mockResolvedValue({ apporteurId: APP, etat: "retiree" });
@@ -132,7 +112,7 @@ describe("idempotence et pannes", () => {
     expect(m.retirer).not.toHaveBeenCalled();
   });
   it("course : le circuit répond « déjà retirée » : même résultat, sans erreur", async () => {
-    m.retirer.mockResolvedValue({ ok: false, erreur: "Photo introuvable ou déjà retirée." });
+    m.retirer.mockResolvedValue({ ok: false, erreur: "x", code: "deja_retiree" });
     expect(await va(retirerPhotoConsoleAction(fd()))).toContain("retrait=deja");
   });
   it("photo inconnue ou sans apporteur : introuvable", async () => {

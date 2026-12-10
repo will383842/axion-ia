@@ -35,7 +35,8 @@ export interface LignePhotoConsole {
 export async function listerPhotos(filtre: Filtre, limite = 60): Promise<LignePhotoConsole[]> {
   const etats = ETATS[filtre];
   const lignes = await prisma.teamMemberPhoto.findMany({
-    where: etats ? { etat: { in: etats } } : {},
+    // Apporteurs seulement : si le circuit sert un jour les collaborateurs, leurs photos n'entrent pas ici.
+    where: { apporteurId: { not: null }, ...(etats ? { etat: { in: etats } } : {}) },
     orderBy: { creeAt: "desc" },
     take: limite,
     select: {

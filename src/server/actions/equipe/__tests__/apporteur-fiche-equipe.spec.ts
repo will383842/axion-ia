@@ -1,5 +1,5 @@
 // @vitest-environment node
-// R3 « Retirer la photo » et R4 « relier une fiche équipe à un dossier apporteur » : droits, règles, journal.
+// R3 « Retirer cette photo » (par le circuit) et R4 « relier une fiche équipe à un dossier apporteur » : droits, règles, journal.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -12,8 +12,10 @@ const m = vi.hoisted(() => ({
   apporteur: vi.fn(),
   dejaLie: vi.fn(),
   journal: vi.fn(),
+  retrait: vi.fn(),
 }));
 vi.mock("@/server/equipe-garde", () => ({ exigerAdministrateur: m.garde }));
+vi.mock("@/server/equipe/photo-auto/circuit", () => ({ retirerPhotoParLaConsole: m.retrait }));
 vi.mock("@/lib/prisma", () => {
   const tx = {
     teamMember: { updateMany: m.membreMaj },
@@ -54,63 +56,47 @@ beforeEach(() => {
 });
 
 describe("retirerPhotoApporteurAction", () => {
-  it("sans droit administrateur : refus, aucune lecture", async () => {
+  beforeEach(() => m.retrait.mockResolvedValue({ ok: true, photoId: "p1", remise: false }));
+
+  it("sans droit administrateur : refus, circuit non appelé", async () => {
     m.garde.mockRejectedValue(new Error("forbidden"));
-    const r = await retirerPhotoApporteurAction({ apporteurId: APP });
+    const r = await retirerPhotoApporteurAction({ apporteurId: APP, motif: "autre" });
     expect(r.ok).toBe(false);
-    expect(m.membre).not.toHaveBeenCalled();
+    expect(m.retrait).not.toHaveBeenCalled();
   });
 
-  it("identifiant invalide : refus", async () => {
-    expect((await retirerPhotoApporteurAction({ apporteurId: "x" })).ok).toBe(false);
-    expect(m.membre).not.toHaveBeenCalled();
+  it("identifiant invalide, motif absent ou hors liste : refus, circuit non appelé", async () => {
+    expect((await retirerPhotoApporteurAction({ apporteurId: "x", motif: "autre" })).ok).toBe(
+      false,
+    );
+    expect((await retirerPhotoApporteurAction({ apporteurId: APP })).ok).toBe(false);
+    expect((await retirerPhotoApporteurAction({ apporteurId: APP, motif: "libre" })).ok).toBe(
+      false,
+    );
+    expect(m.retrait).not.toHaveBeenCalled();
   });
 
-  it("retire de l'affichage SANS rien supprimer : ni fichier, ni consentement, ni chemin", async () => {
-    const r = await retirerPhotoApporteurAction({ apporteurId: APP });
+  it("passe par le MÊME circuit que l'écran « Photos récentes » (plus d'écriture directe)", async () => {
+    const r = await retirerPhotoApporteurAction({ apporteurId: APP, motif: "contenu_inapproprie" });
     expect(r.ok).toBe(true);
-    const data = m.membreMaj.mock.calls[0]![0].data as Record<string, unknown>;
-    expect(data).toEqual({
-      photoEtat: "aucune",
-      photoValideeAt: null,
-      photoValideeParAdminId: null,
+    expect(m.retrait).toHaveBeenCalledWith({
+      apporteurId: APP,
+      motif: "contenu_inapproprie",
+      adminUserId: ADMIN,
     });
-    for (const interdit of [
-      "photoStoragePath",
-      "photoUrl256",
-      "photoUrl1024",
-      "photoConsentAt",
-      "photoKind",
-    ]) {
-      expect(data).not.toHaveProperty(interdit);
-    }
-  });
-
-  it("trace : journal d'équipe et journal d'activité, sans donnée personnelle", async () => {
-    await retirerPhotoApporteurAction({ apporteurId: APP });
-    expect(m.evenement.mock.calls[0]![0].data).toMatchObject({
-      memberId: MEMBRE,
-      action: "photo_masquee",
-      actor: ADMIN,
-    });
-    expect(m.journal.mock.calls[0]![0].data).toMatchObject({
-      action: "apporteur_reseau.photo_page_equipe_retiree",
-      targetId: APP,
-    });
-  });
-
-  it("pas de fiche équipe, ou pas de photo : refus clair, rien d'écrit", async () => {
-    m.membre.mockResolvedValue(null);
-    expect((await retirerPhotoApporteurAction({ apporteurId: APP })).ok).toBe(false);
-    m.membre.mockResolvedValue({
-      id: MEMBRE,
-      slug: "a",
-      photoKind: "avatar",
-      photoUrl256: null,
-      erasureRequestedAt: null,
-    });
-    expect((await retirerPhotoApporteurAction({ apporteurId: APP })).ok).toBe(false);
+    // L'ancienne écriture (état « aucune » en gardant l'adresse de la photo) n'existe plus.
     expect(m.membreMaj).not.toHaveBeenCalled();
+    expect(m.evenement).not.toHaveBeenCalled();
+  });
+
+  it("circuit en échec ou photo déjà retirée : refus clair, sans détail technique", async () => {
+    m.retrait.mockResolvedValueOnce({ ok: false, erreur: "x", code: "deja_retiree" });
+    expect((await retirerPhotoApporteurAction({ apporteurId: APP, motif: "autre" })).ok).toBe(
+      false,
+    );
+    m.retrait.mockRejectedValueOnce(new Error("boom"));
+    const r = await retirerPhotoApporteurAction({ apporteurId: APP, motif: "autre" });
+    expect(r).toEqual({ ok: false, erreur: "Le retrait n'a pas pu être enregistré. Réessayez." });
   });
 });
 

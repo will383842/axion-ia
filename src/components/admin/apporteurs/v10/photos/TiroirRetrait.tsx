@@ -26,8 +26,10 @@ export function TiroirRetrait({ photoId, retour }: { photoId: string; retour: st
           </select>
         </label>
         <p className="text-[15px]">
-          La photo n&apos;apparaîtra plus nulle part. L&apos;apporteur voit ses initiales et un
-          message. La fiche et la personne ne sont pas supprimées.
+          La photo n&apos;apparaîtra plus nulle part. Sa photo précédente est remise à sa place si
+          elle existe ; sinon l&apos;apporteur voit ses initiales. Il voit un message qui dit que
+          l&apos;équipe d&apos;Axion-IA.com a retiré la dernière photo. La fiche et la personne ne
+          sont pas supprimées.
         </p>
         <button type="submit" className="admin-button-secondary min-h-[44px]">
           Oui, retirer cette photo

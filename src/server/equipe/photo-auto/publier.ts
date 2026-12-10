@@ -42,7 +42,12 @@ export const SELECT_FICHE = {
 export type Fiche = Prisma.TeamMemberGetPayload<{ select: typeof SELECT_FICHE }>;
 
 export const ACTIONS_CHANGEMENT = ["photo_publiee_auto", "photo_revenue"] as const;
-export type ActionChangement = (typeof ACTIONS_CHANGEMENT)[number];
+/**
+ * `photo_remise_console` : la photo précédente remise après un retrait depuis la console (DS-25). Elle n'est PAS un
+ * changement de la personne : elle ne compte pas dans ses 3 par jour (absente de `ACTIONS_CHANGEMENT`) et la limite
+ * ne l'arrête pas.
+ */
+export type ActionChangement = (typeof ACTIONS_CHANGEMENT)[number] | "photo_remise_console";
 
 /** Une fiche retirée, en cours d'effacement ou dont la photo est effacée n'est plus touchée par A0-01. */
 export function ficheBloquee(
@@ -112,11 +117,22 @@ export type ResultatPublication =
 /** § 4.2 : tout se passe sous le verrou de la fiche, en une transaction. */
 export async function publierDansTransaction(
   tx: Tx,
-  e: { fiche: Fiche; ligneId: string; jeton: string; action: ActionChangement; maintenant: Date },
+  e: {
+    fiche: Fiche;
+    ligneId: string;
+    jeton: string;
+    action: ActionChangement;
+    maintenant: Date;
+    /** Qui agit dans l'historique : la personne (défaut) ou l'administrateur de la console. */
+    acteur?: string;
+  },
 ): Promise<ResultatPublication> {
   const { fiche, maintenant } = e;
   await verrouillerFiche(tx, fiche.id);
-  if ((await compterChangements(tx, fiche.id, maintenant)) >= CHANGEMENTS_PAR_JOUR) {
+  if (
+    e.action !== "photo_remise_console" &&
+    (await compterChangements(tx, fiche.id, maintenant)) >= CHANGEMENTS_PAR_JOUR
+  ) {
     return { ok: false, raison: "limite" };
   }
   await reprendreExistant(tx, fiche, maintenant);
@@ -182,7 +198,7 @@ export async function publierDansTransaction(
       retireePar: null,
     },
   });
-  await evenement(tx, fiche.id, e.action, "personne", {
+  await evenement(tx, fiche.id, e.action, e.acteur ?? "personne", {
     photoId: cible.id,
     remplace: actuelle?.id ?? null,
   });

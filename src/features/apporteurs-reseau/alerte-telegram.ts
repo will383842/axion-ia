@@ -237,10 +237,15 @@ export function alerterRetraitPhotoConsole(e: {
   photoId: string;
   apporteurId: string;
   prenom: string;
+  /** La photo précédente a été remise à la place (sinon : initiales). */
+  remise?: boolean;
 }): Promise<Statut> {
+  const suite = e.remise
+    ? "Sa photo précédente est de nouveau en place."
+    : "Ses initiales s'affichent à la place.";
   return alerter(
     `photo:${e.photoId}:retiree`,
-    `💬 Message apporteur · Photo retirée depuis la console : ${e.prenom} (dossier ${e.apporteurId.slice(0, 8)})`,
+    `💬 Message apporteur · Photo retirée depuis la console : ${e.prenom} (dossier ${e.apporteurId.slice(0, 8)})\n${suite}`,
     "photo-apporteur",
     "messages-apporteurs",
   );

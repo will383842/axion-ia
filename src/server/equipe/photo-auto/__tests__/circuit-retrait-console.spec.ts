@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  */
-// T-PHO-09 (circuit) : retrait depuis la console. Initiales, accord GARDÉ, photoEffaceeAt NON posé, original gardé, aucun effacement. Arbitrage 0e (C-1) : la précédente n'est pas remise automatiquement.
+// T-PHO-09 (circuit) : retrait depuis la console. Accord GARDÉ, photoEffaceeAt NON posé, original gardé, aucun effacement. DS-25 : la photo précédente est REMISE si elle existe (sinon initiales), une alerte part. (L'arbitrage C-1 de 0e, « initiales sans remise », n'était pas une décision de Will : le bloc DS-25 l'emporte.)
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
   revalider: vi.fn(),
   purge: vi.fn(async (_chemins: string[], ..._reste: unknown[]) => ({})),
   alerte: vi.fn(async () => "envoye"),
+  alerteRetrait: vi.fn(async (_e: Record<string, unknown>) => "envoye"),
   modele: vi.fn(),
   plafonds: vi.fn(async (): Promise<{ ok: boolean; motif?: string }> => ({ ok: true })),
   unlink: vi.fn(),
@@ -27,6 +28,7 @@ vi.mock("next/cache", () => ({ revalidatePath: m.revalider }));
 vi.mock("@/server/cache/revalidate-and-purge", () => ({ revalidateAndPurge: m.purge }));
 vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
   alerterPhotoApporteur: m.alerte,
+  alerterRetraitPhotoConsole: m.alerteRetrait,
 }));
 vi.mock("@/server/content-gen/pages-collaborateurs/appel-modele", async (orig) => ({
   ...(await orig<typeof import("@/server/content-gen/pages-collaborateurs/appel-modele")>()),
@@ -43,6 +45,7 @@ import { viderCacheInterrupteursEquipe } from "../../interrupteurs";
 import {
   changerPhotoApporteur,
   retirerPhotoParLaConsole,
+  retirerPhotoParLaPersonne,
   revenirPhotoPrecedente,
 } from "../circuit";
 import { DOSSIER, allumer, dossiersTemporaires, fiche, imageNette, vider, IMG_OK } from "./faux";
@@ -104,8 +107,32 @@ describe("retirerPhotoParLaConsole", () => {
     });
     expect((m.faux.etat.logs[0]!["changes"] as Record<string, unknown>)["supprime"]).toBe(false);
     expect(JSON.stringify(m.faux.etat.logs)).not.toContain("Éloïse");
-    expect(m.alerte).toHaveBeenCalledTimes(1); // celle de la publication seulement : le retrait n'alerte pas
+    // Une alerte de retrait (prénom et début du dossier, jamais le nom ni de motif libre), en plus de celle de la publication.
+    expect(m.alerte).toHaveBeenCalledTimes(1);
+    expect(m.alerteRetrait).toHaveBeenCalledTimes(1);
+    expect(m.alerteRetrait.mock.calls[0]![0]).toMatchObject({
+      apporteurId: DOSSIER.id,
+      remise: false,
+    });
+    expect(Object.keys(m.alerteRetrait.mock.calls[0]![0]).sort()).toEqual([
+      "apporteurId",
+      "photoId",
+      "prenom",
+      "remise",
+    ]);
+    expect(r).toMatchObject({ ok: true, remise: false });
     verifierInvariant(m.faux.etat);
+  });
+
+  it("une panne de l'alerte ne casse pas le retrait", async () => {
+    await deposer();
+    m.alerteRetrait.mockRejectedValueOnce(new Error("telegram"));
+    const r = await retirerPhotoParLaConsole({
+      apporteurId: DOSSIER.id,
+      motif: "autre",
+      adminUserId: ADMIN,
+    });
+    expect(r).toMatchObject({ ok: true });
   });
 
   it("motif ouvert ou inconnu : refusé, rien d'écrit", async () => {
@@ -122,19 +149,72 @@ describe("retirerPhotoParLaConsole", () => {
     expect(JSON.stringify(m.faux.etat)).toBe(avant);
   });
 
-  it("la précédente n'est pas remise d'office ; la personne peut la reprendre elle-même, avec examen (C-1)", async () => {
+  it("la photo PRÉCÉDENTE est remise partout, sans nouvel examen ni compte dans les 3 du jour, avec alerte (DS-25)", async () => {
     await deposer();
     const premier = jetonCourant(m.faux.etat)!;
     await deposer();
-    await retirerPhotoParLaConsole({ apporteurId: DOSSIER.id, motif: "autre", adminUserId: ADMIN });
-    expect(m.faux.etat.members[0]!["photoUrl256"]).toBeNull();
     m.modele.mockClear();
-    const r = await revenirPhotoPrecedente({ dossier: DOSSIER });
-    expect(m.modele).toHaveBeenCalledTimes(1);
-    expect(r.etat).toBe("mise_a_jour_partout");
+    m.alerte.mockClear();
+    const evenementsAvant = m.faux.etat.events.length;
+    const r = await retirerPhotoParLaConsole({
+      apporteurId: DOSSIER.id,
+      motif: "autre",
+      adminUserId: ADMIN,
+    });
+    expect(r).toMatchObject({ ok: true, remise: true });
+    expect(m.modele).not.toHaveBeenCalled(); // déjà examinée : pas d'appel neuf
     expect(jetonCourant(m.faux.etat)).toBe(premier);
+    expect(m.faux.etat.members[0]).toMatchObject({ photoKind: "reelle", photoEtat: "validee" });
+    expect(m.faux.etat.photos[0]).toMatchObject({ etat: "publiee" });
     expect(m.faux.etat.photos[1]).toMatchObject({ etat: "retiree", retraitOrigine: "console" });
+    // La remise est tracée au nom de l'administrateur et ne compte pas parmi les changements de la personne.
+    const nouveaux = m.faux.etat.events.slice(evenementsAvant);
+    expect(nouveaux.find((e) => e["action"] === "photo_remise_console")).toMatchObject({
+      actor: ADMIN,
+    });
+    expect(m.alerte).not.toHaveBeenCalled(); // pas d'alerte « photo mise à jour » : la remise n'est pas un dépôt
+    expect(m.alerteRetrait).toHaveBeenCalledTimes(1);
+    expect(m.alerteRetrait.mock.calls[0]![0]).toMatchObject({ remise: true });
     verifierInvariant(m.faux.etat);
+  });
+
+  it("la remise passe même quand la personne a déjà fait ses 3 changements du jour", async () => {
+    await deposer();
+    await deposer();
+    await deposer();
+    const r = await retirerPhotoParLaConsole({
+      apporteurId: DOSSIER.id,
+      motif: "pas_la_personne",
+      adminUserId: ADMIN,
+    });
+    expect(r).toMatchObject({ ok: true, remise: true });
+    verifierInvariant(m.faux.etat);
+  });
+
+  it("une photo que la personne avait elle-même retirée n'est jamais remise par la console", async () => {
+    await deposer();
+    await retirerPhotoParLaPersonne({ dossier: DOSSIER });
+    await deposer();
+    const r = await retirerPhotoParLaConsole({
+      apporteurId: DOSSIER.id,
+      motif: "autre",
+      adminUserId: ADMIN,
+    });
+    expect(r).toMatchObject({ ok: true, remise: false });
+    expect(m.faux.etat.members[0]!["photoUrl256"]).toBeNull();
+  });
+
+  it("précédente sans verdict acquis ou sans fichier : initiales, jamais d'erreur", async () => {
+    await deposer();
+    await deposer();
+    m.faux.etat.photos[0]!["examenVerdict"] = null;
+    const r = await retirerPhotoParLaConsole({
+      apporteurId: DOSSIER.id,
+      motif: "autre",
+      adminUserId: ADMIN,
+    });
+    expect(r).toMatchObject({ ok: true, remise: false });
+    expect(m.faux.etat.members[0]!["photoUrl256"]).toBeNull();
   });
 
   it("une photo retirée par la console n'est jamais remise par la personne", async () => {

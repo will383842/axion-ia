@@ -14,6 +14,8 @@ export const MOTIFS: ReadonlyArray<MotifRetrait> = MOTIFS_RETRAIT_PHOTO_CONSOLE;
 
 export const RESULTATS_RETRAIT = {
   ok: "Photo retirée. L'apporteur voit ses initiales à la place, et un message qui lui dit que l'équipe d'Axion-IA.com l'a retirée.",
+  ok_remise:
+    "Photo retirée. Sa photo précédente est de nouveau en place partout, et un message dit à l'apporteur que l'équipe d'Axion-IA.com a retiré la dernière.",
   deja: "Cette photo était déjà retirée. Rien n'a changé.",
   refuse: "Votre rôle ne permet pas de retirer une photo.",
   motif: "Choisissez un motif dans la liste.",
