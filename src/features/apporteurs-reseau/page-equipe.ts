@@ -285,6 +285,8 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
         throw new Abandon("photo");
       }
 
+      // Les agents préparent la page : une nouvelle soumission attend la fin de leur passage.
+      if (existant?.status === "en_preparation") throw new Abandon("en_preparation");
       const publiee = existant?.status === "publie";
       let memberId = existant?.id ?? "";
       // Fiche déjà publiée retrouvée par l'empreinte de l'adresse, pas encore reliée : on la relie, sans toucher
@@ -358,7 +360,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
             where: {
               id: existant.id,
               erasureRequestedAt: null,
-              status: { not: "publie" },
+              status: { notIn: ["publie", "en_preparation"] },
               // Une fiche retrouvée par l'empreinte ne doit pas être prise à un autre dossier entre-temps.
               OR: [{ apporteurReseauId: null }, { apporteurReseauId: dossier.id }],
             },
@@ -507,6 +509,12 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
     }
   } catch (e) {
     if (e instanceof Abandon) {
+      if (e.message === "en_preparation") {
+        return refus(
+          "indisponible",
+          "Votre page est en cours de préparation : vous pourrez la modifier dans un instant.",
+        );
+      }
       return e.message === "photo"
         ? refus("photo", "Ajoutez votre photo : elle est nécessaire pour votre page.")
         : refus("indisponible", MESSAGE_PAGE_INDISPONIBLE);

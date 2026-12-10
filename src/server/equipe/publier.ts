@@ -45,6 +45,8 @@ export type ResultatPublication =
 
 const MESSAGE_ACCORD_V2 =
   "Mise en ligne impossible : l'accord de publication v2 de la personne n'est pas enregistré.";
+const MESSAGE_EN_PREPARATION =
+  "Les agents préparent encore cette page : attendez qu'elle soit à valider.";
 const MESSAGE_APERCU = "Mise en ligne impossible : la personne relit encore l'aperçu de sa page.";
 
 export const MESSAGE_SLUG_VILLE_NON_CONSENTIE =
@@ -89,6 +91,7 @@ export function refusMiseEnLigne(m: {
     return MESSAGE_ACCORD_V2;
   }
   if (m.status === "en_apercu") return MESSAGE_APERCU;
+  if (m.status === "en_preparation") return MESSAGE_EN_PREPARATION;
   return null;
 }
 
