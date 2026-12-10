@@ -58,6 +58,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "fiche collaborateur publiée sur le site : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de la console qui la remplit.",
   },
   {
+    modele: "TeamMemberPhoto",
+    motif:
+      "historique des photos d'un apporteur (états, motifs, dates, verdict de l'examen automatique) : exporté par la route `gdpr-export` avec la fiche (`photosEquipe`), sans les octets, le chemin de l'original ni le jeton.",
+  },
+  {
     modele: "TeamPagePost",
     motif: "état et lien public des trois posts d'une page, exportés avec la fiche `TeamMember`.",
   },
