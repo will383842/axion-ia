@@ -110,10 +110,10 @@ describe("CSS .admin-ton-apporteurs-v10", () => {
     expect(bloc).not.toMatch(/--shadow-admin-1/);
   });
 
-  it("alterne les fonds de sections ivoire, sable, blanc avec les jetons de la charte", () => {
-    expect(bloc).toMatch(/--fond-section-ivoire:\s*var\(--color-bg\)/);
-    expect(bloc).toMatch(/--fond-section-sable:\s*var\(--color-sand\)/);
-    expect(bloc).toMatch(/--fond-section-blanc:\s*var\(--color-paper\)/);
+  it("alterne les fonds de sections ivoire, sable, blanc avec les jetons de la console (mêmes valeurs que la charte)", () => {
+    expect(bloc).toMatch(/--fond-section-ivoire:\s*var\(--color-admin-paper-alt\)/);
+    expect(bloc).toMatch(/--fond-section-sable:\s*var\(--color-admin-surface-hover\)/);
+    expect(bloc).toMatch(/--fond-section-blanc:\s*var\(--color-admin-paper\)/);
     expect(bloc).toMatch(/section:nth-of-type\(3n \+ 1\)\s*\{[^}]*--fond-section-ivoire/);
     expect(bloc).toMatch(/section:nth-of-type\(3n \+ 2\)\s*\{[^}]*--fond-section-sable/);
     expect(bloc).toMatch(/section:nth-of-type\(3n\)\s*\{[^}]*--fond-section-blanc/);
