@@ -28,6 +28,8 @@ import {
 import { enregistrerBrouillonAction, preparerMaPageAction } from "./actions-v2";
 import { AssistantEtapes, type EtapeAssistant } from "./AssistantEtapes";
 import { BoutonCopier } from "./BoutonCopier";
+import { BoutonExemple } from "./BoutonExemple";
+import { ChampPeriode } from "./ChampPeriode";
 import { ChampPhoto } from "./ChampPhoto";
 import { ChampsSecteurs } from "./ChampsSecteurs";
 import { ParcoursEtapes } from "./ParcoursEtapes";
@@ -73,17 +75,25 @@ function Marque({ necessaire }: { necessaire: boolean }) {
   );
 }
 
+const RE_PERIODE = /^etape_\d_periode$/;
+const AIDE_DEFAUT = (q: Question) =>
+  q.aide ??
+  T.aideParDefaut[q.id] ??
+  (q.id.endsWith("_texte") ? T.aideParDefaut["etape_texte"] : undefined);
+
 function Question({
   q,
   valeur,
   libelle,
   erreur,
+  annee,
 }: {
   q: Question;
   valeur: string;
   libelle?: ReactNode;
   /** Message sous le champ quand l'envoi l'a refusé (jamais une règle de plus : la règle reste celle du serveur). */
   erreur?: string | undefined;
+  annee: number;
 }) {
   const necessaire = q.obligatoire || q.id === "secteurs_choix";
   const titreQ = libelle ?? q.libelle;
@@ -143,6 +153,17 @@ function Question({
             </label>
           ))}
         </div>
+      ) : RE_PERIODE.test(q.id) ? (
+        <div className="mt-2">
+          <ChampPeriode
+            nom={nom}
+            id={id}
+            valeur={valeur}
+            anneeCourante={annee}
+            max={q.max}
+            textes={T.periode}
+          />
+        </div>
       ) : q.max <= 120 ? (
         <input id={id} name={nom} maxLength={q.max} defaultValue={valeur} className={champ} />
       ) : (
@@ -160,22 +181,30 @@ function Question({
           {erreur}
         </p>
       ) : null}
-      {q.aide ? <p className={aideCls}>{q.aide}</p> : null}
-      {q.exemple || q.aEviter ? (
+      {AIDE_DEFAUT(q) ? <p className={aideCls}>{AIDE_DEFAUT(q)}</p> : null}
+      {q.exemple && !RE_PERIODE.test(q.id) ? (
+        <div className="bg-sand mt-2 rounded-xl p-3">
+          <p className="text-[18px]">
+            <span className="font-semibold">{T.exemple}</span> {q.exemple}
+          </p>
+          {q.id !== "presenteeComme" && q.id !== "secteurs_choix" ? (
+            <BoutonExemple
+              cible={id}
+              texte={q.exemple}
+              libelle={T.reprendreExemple}
+              fait={T.exempleRepris}
+            />
+          ) : null}
+        </div>
+      ) : null}
+      {q.aEviter ? (
         <details className="mt-1">
           <summary className="text-terracotta-deep inline-flex min-h-[44px] cursor-pointer items-center text-[18px] font-semibold underline underline-offset-4">
-            {T.voirExemple}
+            {T.voirAEviter}
           </summary>
-          {q.exemple ? (
-            <p className="text-fg-soft mt-1 text-[18px]">
-              {T.exemple} {q.exemple}
-            </p>
-          ) : null}
-          {q.aEviter ? (
-            <p className="text-fg-soft mt-1 text-[18px]">
-              {T.aEviter} {q.aEviter}
-            </p>
-          ) : null}
+          <p className="text-fg-soft mt-1 text-[18px]">
+            {T.aEviter} {q.aEviter}
+          </p>
         </details>
       ) : null}
     </div>
@@ -247,6 +276,7 @@ export function FormulaireMaPageV2({
     return T.erreurs[codeDuChamp.get(q.id) ?? ""];
   };
   const reponses = brouillon?.reponses ?? {};
+  const anneeCourante = new Date().getFullYear();
   const questionsDuGroupe = (g: GroupeMaPage): Question[] =>
     ORDRE_AFFICHAGE_MA_PAGE_V2.map((qid) => TOUTES.get(qid)).filter(
       (q): q is Question => q !== undefined && q.groupe === g && !/^secteur_[1-5]_nom$/.test(q.id),
@@ -277,6 +307,7 @@ export function FormulaireMaPageV2({
         valeur={reponses[q.id] ?? ""}
         libelle={libelle}
         erreur={messageDuChamp(q, reponses[q.id] ?? "")}
+        annee={anneeCourante}
       />
       {q.id === "lieu" ? (
         <div>
@@ -533,7 +564,10 @@ export function FormulaireMaPageV2({
           {T.voirPageExemple}
         </a>
       </p>
-      <p className="text-fg-soft text-[18px]">{T.necessaireLigne}</p>
+      <p className="bg-sage-soft mt-3 rounded-xl p-3 text-[18px]" data-message-ia="haut">
+        {T.messageIA}
+      </p>
+      <p className="text-fg-soft mt-3 text-[18px]">{T.necessaireLigne}</p>
 
       <div className="mt-4">
         <AssistantEtapes
@@ -563,6 +597,9 @@ export function FormulaireMaPageV2({
               >
                 {T.boutonPreparer}
               </button>
+              <p className={aideCls} data-message-ia="envoi">
+                {T.messageIA}
+              </p>
               <p className={aideCls}>{T.sousBouton}</p>
             </>
           }
