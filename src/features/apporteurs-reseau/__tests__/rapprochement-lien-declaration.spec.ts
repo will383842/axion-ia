@@ -215,9 +215,20 @@ describe("motif lien_declaration", () => {
 
   it("fiche client d'un autre SIREN : aucun rattachement", async () => {
     presentation("p1", { codeReservation: "k3m9p2qz" });
-    avecTerm("e1", "decl-k3m9p2qz");
+    // MÊME domaine que la déclaration : seul le SIREN différent doit empêcher le rapprochement.
+    avecTerm("e1", "decl-k3m9p2qz", "autre@acme-industrie.fr");
     bd.evenements.find((x) => x.id === "e1")!.rencontre = {
       client: { siren: "552100554", siret: null },
+    };
+    expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(0);
+    expect(bd.propositions).toHaveLength(0);
+  });
+
+  it("même SIREN avec un autre SIRET (veto memePerimetre) => 0 proposition", async () => {
+    presentation("p1", { codeReservation: "k3m9p2qz" });
+    avecTerm("e1", "decl-k3m9p2qz", "dirigeant@acme-industrie.fr");
+    bd.evenements.find((x) => x.id === "e1")!.rencontre = {
+      client: { siren: "732829320", siret: "73282932000082" },
     };
     expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(0);
     expect(bd.propositions).toHaveLength(0);

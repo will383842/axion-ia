@@ -3508,17 +3508,29 @@ export async function eraseReseauApporteurForEmail(
       if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
     }
   }
-  const presentations = await prisma.presentationEntreprise.updateMany({
-    where: { personneEmailHash: empreinte },
-    data: {
-      personneNom: ERASED_PLACEHOLDER,
-      personneEmail: ERASED_PLACEHOLDER,
-      personneTelephone: null,
-      personneFonction: null,
-      personneEmailHash: null,
-      besoin: null,
-    },
-  });
+  const donneesPresentation = {
+    personneNom: ERASED_PLACEHOLDER,
+    personneEmail: ERASED_PLACEHOLDER,
+    personneTelephone: null,
+    personneFonction: null,
+    personneEmailHash: null,
+    besoin: null,
+  };
+  let presentations: { count: number };
+  try {
+    // Le code de réservation (lien de rendez-vous) désigne la déclaration : il est effacé avec elle.
+    presentations = await prisma.presentationEntreprise.updateMany({
+      where: { personneEmailHash: empreinte },
+      data: { ...donneesPresentation, codeReservation: null },
+    });
+  } catch (err) {
+    // Colonne pas encore migrée (fenêtre app/worker) : on anonymise sans elle.
+    if ((err as { code?: unknown } | null)?.code !== "P2022") throw err;
+    presentations = await prisma.presentationEntreprise.updateMany({
+      where: { personneEmailHash: empreinte },
+      data: donneesPresentation,
+    });
+  }
   const a = await prisma.apporteurReseau.findUnique({
     where: { emailHash: empreinte },
     select: {

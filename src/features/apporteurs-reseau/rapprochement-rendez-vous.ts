@@ -486,7 +486,7 @@ async function examinerPage(
         ? (fiches.get(c.personneEmailHash) ?? new Set())
         : new Set<string>();
       let domaine = false;
-      if (rdv.domaines.length > 0) {
+      if (rdv.domaines.length > 0 && !autreSiren) {
         try {
           const clair = decryptPii(c.personneEmail);
           domaine = !!clair && domainesPro([clair]).some((d) => rdv.domaines.includes(d));
