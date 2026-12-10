@@ -93,12 +93,18 @@ export async function lireEspaceCommissions(
     presentationId: string;
     reserveeJusquAt: Date;
     valideeAt: Date | null;
+    rendezVousPrisAt: Date | null;
   }> = [];
   if (mesPresentations.length > 0) {
     try {
       reservations = await prisma.presentationReservation.findMany({
         where: { presentationId: { in: mesPresentations.map((p) => p.id) } },
-        select: { presentationId: true, reserveeJusquAt: true, valideeAt: true },
+        select: {
+          presentationId: true,
+          reserveeJusquAt: true,
+          valideeAt: true,
+          rendezVousPrisAt: true,
+        },
       });
     } catch (err) {
       // Migration pas encore passée (table absente) : pas de date, la page reste lisible.

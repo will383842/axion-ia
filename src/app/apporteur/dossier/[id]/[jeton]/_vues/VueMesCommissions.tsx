@@ -3,7 +3,6 @@
 // lecture ni écriture : les montants arrivent déjà lus par les MÊMES fonctions que l'espace.
 // Mode console : aucun jeton, les PDF deviennent du texte non cliquable.
 
-import { LIBELLE_ETAT_DECLARATION } from "@/features/apporteurs-reseau/declaration-regles";
 import type {
   CommissionVue,
   EspaceCommissionsVue,
@@ -14,6 +13,7 @@ import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensue
 import { Coquille } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES_COMMISSIONS as T, texteEtat } from "../mes-commissions/textes";
+import { texteEtat as texteEtatDeclaration } from "../textes-declaration";
 import { estConsole, lienDocument, lienOnglet, type ContexteEspace } from "./contexte";
 import { LienInerte } from "./LienInerte";
 import { SectionRelevesVue } from "./SectionRelevesVue";
@@ -131,10 +131,8 @@ export function VueMesCommissions({
                 <h3 className="text-[18px] font-bold">{e.denomination}</h3>
                 <p className="text-fg-soft text-[16px]">{T.presentee(date(e.presenteeLe))}</p>
                 <p className="text-[16px]">
-                  {e.valideeLe ? `${T.validee(date(e.valideeLe))} · ` : ""}
-                  {e.reserveeJusquAu
-                    ? T.reserveeJusquAu(date(e.reserveeJusquAu))
-                    : LIBELLE_ETAT_DECLARATION[e.etat]}
+                  {e.valideeLe && e.etat !== "validee" ? `${T.validee(date(e.valideeLe))} · ` : ""}
+                  {texteEtatDeclaration(e.etat, e.jusquAu, date, e.valideeLe)}
                 </p>
                 {e.commissions.length > 0 ? (
                   <ul>

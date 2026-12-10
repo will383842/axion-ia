@@ -204,7 +204,7 @@ describe("preparerMaPageAction", () => {
     );
     expect(m.enregistrer).toHaveBeenCalledTimes(1);
     expect(d.startsWith(`${BASE}?e=`)).toBe(true);
-    const codes = d.split("?e=")[1]!.split(",");
+    const codes = d.split("?e=")[1]!.split("#")[0]!.split(",");
     expect(codes).toEqual(
       expect.arrayContaining([
         "presentation",
@@ -221,7 +221,7 @@ describe("preparerMaPageAction", () => {
     const f = fd();
     f.append("q_secteurs_choix", "Agroalimentaire");
     const d = await destination(preparerMaPageAction(f));
-    const codes = d.split("?e=")[1]!.split(",");
+    const codes = d.split("?e=")[1]!.split("#")[0]!.split(",");
     expect(codes).toContain("secteurs_nombre");
     expect(codes).not.toContain("secteur_autre");
     expect(TEXTES_MA_PAGE_V2.erreurs["secteurs_nombre"]).toBe("Cochez de 2 à 5 secteurs.");
@@ -230,7 +230,7 @@ describe("preparerMaPageAction", () => {
   it("sans accord ni photo : accord et photo_manque", async () => {
     m.lirePhoto.mockResolvedValue(null);
     const d = await destination(preparerMaPageAction(fd(COMPLET, false)));
-    const codes = d.split("?e=")[1]!.split(",");
+    const codes = d.split("?e=")[1]!.split("#")[0]!.split(",");
     expect(codes).toEqual(expect.arrayContaining(["accord", "photo_manque"]));
   });
   it("(b) la photo du brouillon est utilisée si le formulaire n'en porte pas", async () => {

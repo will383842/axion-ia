@@ -15,6 +15,7 @@ import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-car
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
+import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 
@@ -95,6 +96,7 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
         q={q.slice(0, 80)}
         carte={carte}
         accord={code && contexteCarte?.accordPage === "n" ? choisi : null}
+        kitReseaux={kitReseauxActif()}
       />,
     );
   }

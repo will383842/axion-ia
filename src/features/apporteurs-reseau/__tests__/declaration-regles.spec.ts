@@ -162,7 +162,7 @@ describe("déclaration d'entreprise — règles pures (art. 3.2)", () => {
         { ...base, statut: "terminee", contactEnvoyeAt: le, protegeeJusquAt: fin },
         le,
       ),
-    ).toEqual({ etat: "expiree", jusquAu: fin });
+    ).toEqual({ etat: "expiree", jusquAu: null });
     // Déjà connue, hors champ : non disponible.
     for (const statut of ["deja_connue", "hors_champ"]) {
       expect(etatPourApporteur({ ...base, statut, contactEnvoyeAt: null }, le)).toEqual({
@@ -181,6 +181,9 @@ describe("déclaration d'entreprise — règles pures (art. 3.2)", () => {
       confirmee: "Confirmée",
       non_disponible: "Non disponible",
       expiree: "Expirée",
+      // A1 : avec une réservation seulement (cf. declarations-meme-date-partout.spec.ts).
+      terminee: "Terminée",
+      validee: "Validée",
       // Art. 3.5 (file d'attente) : ni rang, ni occupant, ni date.
       en_attente: "En attente (l'entreprise n'est pas disponible pour le moment)",
     });

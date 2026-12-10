@@ -78,6 +78,10 @@
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
+    "/apporteur/dossier/[id]/[jeton]/supports/kit-reseaux": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
     "/apporteur/dossier/[id]/[jeton]/supports": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
