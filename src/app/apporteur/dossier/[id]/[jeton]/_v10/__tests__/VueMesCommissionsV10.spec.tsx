@@ -250,6 +250,7 @@ describe("états", () => {
           presenteeLe: new Date("2026-11-08T08:00:00Z"),
           etat: "a_l_etude",
           reserveeJusquAu: null,
+          jusquAu: null,
           valideeLe: null,
           commissions: [],
         },
