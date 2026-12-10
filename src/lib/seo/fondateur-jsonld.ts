@@ -14,7 +14,7 @@
 
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
-import { SITE_URL } from "@/lib/seo";
+import { buildBreadcrumbNode, SITE_URL } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { WILLIAMS_PHOTO_URL } from "@/lib/seo/williams-person";
 import { FONDATEUR_V8, type QrFondateur } from "@/content/equipe/fondateur-v8";
@@ -132,15 +132,11 @@ export function buildGrapheFondateur({
       founder: { "@id": FOUNDER_PERSON_ID },
       sameAs: [COORDONNEES_PUBLIQUES.linkedinEntreprise],
     },
-    {
-      "@type": "BreadcrumbList",
-      "@id": `${url}#breadcrumb`,
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE_URL}/fr` },
-        { "@type": "ListItem", position: 2, name: "Équipe", item: `${SITE_URL}/fr/equipe` },
-        { "@type": "ListItem", position: 3, name: FOUNDER.fullName, item: url },
-      ],
-    },
+    buildBreadcrumbNode([
+      { name: "Accueil", url: `${SITE_URL}/fr` },
+      { name: "Équipe", url: `${SITE_URL}/fr/equipe` },
+      { name: FOUNDER.fullName, url },
+    ]),
     {
       "@type": "FAQPage",
       "@id": `${url}#faq`,

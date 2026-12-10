@@ -898,6 +898,8 @@ export function buildFaqJsonLd({
   } as const;
 }
 
+export { buildBreadcrumbNode } from "@/lib/seo/breadcrumb-node";
+
 interface BreadcrumbJsonLdInput {
   locale: Locale;
   items: ReadonlyArray<{ name: string; href: string }>;
