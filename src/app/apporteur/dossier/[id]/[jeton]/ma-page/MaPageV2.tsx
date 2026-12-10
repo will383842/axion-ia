@@ -63,6 +63,7 @@ export function MaPageV2({
   lienExemple,
   enLigne,
   redemande,
+  reprisePhoto = false,
 }: {
   dossier: DossierVue;
   jeton: string;
@@ -74,6 +75,8 @@ export function MaPageV2({
   enLigne?: QrPage;
   /** « Redemander une mise en forme » : interrupteur de la mise en forme allumé, et limite du mois atteinte. */
   redemande?: { actif: boolean; limiteAtteinte: boolean };
+  /** La photo déjà déposée dans l'espace est proposée dans le formulaire. */
+  reprisePhoto?: boolean;
 }) {
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const erreurs = codesErreur(recherche);
@@ -356,6 +359,7 @@ export function MaPageV2({
         jeton={jeton}
         brouillon={vue.brouillon ?? vue.preRemplissage ?? null}
         lienExemple={lienExemple}
+        reprisePhoto={reprisePhoto && !erreurs.includes("photo_espace")}
       />
       <a
         href={base}
