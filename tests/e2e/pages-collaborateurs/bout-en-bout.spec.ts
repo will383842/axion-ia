@@ -230,11 +230,11 @@ test("S4 retrait de la page par la personne", async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto(`${liens["Paul"]}/ma-page`, { waitUntil: "networkidle" });
   await capturer(page, "s4-en-ligne");
-  await expect(page.locator("main")).toContainText("Votre page est en ligne");
+  await expect(page.locator("main")).toContainText("Votre page web est en ligne");
   await page.getByRole("link", { name: "Retirer ma page" }).click();
-  await expect(page.locator("main")).toContainText("Retirer ma page ?");
+  await expect(page.locator("main")).toContainText("Retirer ma page web ?");
   await page.getByRole("button", { name: "Oui, retirer ma page" }).click();
-  await expect(page.locator("main")).toContainText("Votre page est retirée");
+  await expect(page.locator("main")).toContainText("Votre page web est retirée");
   await capturer(page, "s4-retiree");
   const rep = await page.goto(`/fr/equipe/${slugDe("Paul")}`, { waitUntil: "networkidle" });
   expect([404, 410, 301, 308]).toContain(rep?.status() ?? 0);

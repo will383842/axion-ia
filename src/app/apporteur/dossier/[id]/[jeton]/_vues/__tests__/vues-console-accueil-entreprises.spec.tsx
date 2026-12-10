@@ -232,7 +232,7 @@ describe.each(RENDUS)("vue console : $nom", ({ html }) => {
   it("aucun lien vers un document ou une page hors menu", async () => {
     const hrefs = [...(await html()).matchAll(/href="([^"]*)"/g)].map((m) => m[1]!);
     for (const href of hrefs) {
-      // Le menu de l'espace a son onglet « Ma page » : seul ce lien exact est permis.
+      // Le menu de l'espace a son onglet « Ma page web » : seul ce lien exact est permis.
       if (href === `${CONSOLE.base}/ma-page`) continue;
       expect(href).not.toMatch(
         /\/(contrat|releves|factures\/|charte|livret|guide|fiche-commissions|ma-page|outils|avenant|grille|challenge\/reglement)/,

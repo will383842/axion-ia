@@ -1,4 +1,4 @@
-// « Ma page » v2 : rendu serveur (Prisma et interrupteur simulés).
+// « Ma page web » v2 : rendu serveur (Prisma et interrupteur simulés).
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -126,7 +126,7 @@ describe("Ma page v2", () => {
     expect(html).toContain(
       "Améliore cette photo de profil professionnelle : garde mon visage et mes traits STRICTEMENT identiques, ne change ni mes traits ni mon âge ; tenue professionnelle indispensable (veste ou chemise), fond neutre et lumineux, cadrage buste, lumière douce, rendu naturel.",
     );
-    expect(html).not.toMatch(/page web|SEO|GEO/);
+    expect(html).not.toMatch(/(?<!Ma |ma |Votre |votre )page web|SEO|GEO/);
   });
 
   it("(b3) brouillon : les secteurs déjà cochés restent cochés", async () => {
@@ -224,7 +224,7 @@ describe("Ma page v2", () => {
   });
 });
 
-describe("textes de « Ma page » v2", () => {
+describe("textes de « Ma page web » v2", () => {
   it("aucune formule interdite, tout texte visible dit « Axion-IA.com »", () => {
     const valeurs: string[] = [];
     const parcourir = (v: unknown) => {

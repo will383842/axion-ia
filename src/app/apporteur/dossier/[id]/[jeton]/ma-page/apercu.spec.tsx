@@ -195,7 +195,7 @@ beforeEach(() => {
   h.nbRedemandes = 0;
 });
 
-describe("écrans de « Ma page » après « Préparer ma page »", () => {
+describe("écrans de « Ma page web » après « Préparer ma page »", () => {
   it("(a) preparation : balise meta refresh et lien « Actualiser »", async () => {
     h.vueV2 = { ...base, etat: "preparation", brouillon: null };
     const html = await rendreMaPage();
@@ -284,7 +284,7 @@ describe("aperçu réel", () => {
     expect(html).toMatch(/<div[^>]*\binert=""/);
     expect(html).not.toContain("application/ld+json");
     expect(html).toContain(esc(T.envoyer));
-    expect(html).toContain("← Revenir à Ma page");
+    expect(html).toContain("← Revenir à Ma page web");
     const { metadata } = await import("./apercu/page");
     expect(metadata.robots).toMatchObject({ index: false, follow: false });
   });

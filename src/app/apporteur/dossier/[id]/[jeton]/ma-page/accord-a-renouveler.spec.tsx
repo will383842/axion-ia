@@ -1,4 +1,4 @@
-// « Ma page » v2, état `accord_a_renouveler` : encadré, champs pré-remplis par les réponses v1, photo existante.
+// « Ma page web » v2, état `accord_a_renouveler` : encadré, champs pré-remplis par les réponses v1, photo existante.
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

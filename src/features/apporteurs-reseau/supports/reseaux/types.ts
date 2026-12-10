@@ -182,7 +182,7 @@ export type EtatKit =
   /** Pas de page en ligne mais un dossier signé : kit sobre (prénom seul, accueil du site). `refusPage` : « Je ne souhaite pas de page ». */
   | { etat: "sans-page"; personne: PersonneKit; refusPage: boolean }
   | { etat: "page-hors-ligne" } // l'espace dit : « Votre kit s'ouvre quand votre page est en ligne. »
-  | { etat: "sans-accord" } // femme / homme non renseigné : « Indiquez-le dans Ma page. »
+  | { etat: "sans-accord" } // femme / homme non renseigné : « Indiquez-le dans Ma page web. »
   | { etat: "indisponible" }; // erreur de lecture : jamais d'exception vers la route
 
 export interface DescriptifPersonne {

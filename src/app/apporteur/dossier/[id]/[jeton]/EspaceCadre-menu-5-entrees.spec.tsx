@@ -116,7 +116,7 @@ describe("menu à cinq entrées", () => {
     expect(factures).toContain("Mon année en chiffres");
     expect(factures).toContain('aria-current="page"');
     const compte = texte(rendre("documents"));
-    for (const l of ["Mes documents", "Ma page sur le site", "Challenge du mois", "Aide"]) {
+    for (const l of ["Mes documents", "Ma page web", "Challenge du mois", "Aide"]) {
       expect(compte).toContain(l);
     }
     // Pas de rangée sous « Accueil ».

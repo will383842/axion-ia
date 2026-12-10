@@ -1,5 +1,5 @@
 // « Redemander une mise en forme » (RED-3). Composant serveur, formulaire natif : zéro JavaScript
-// client. Posé dans l'aperçu par l'écran « Ma page ». Aucun compteur, aucun délai affiché.
+// client. Posé dans l'aperçu par l'écran « Ma page web ». Aucun compteur, aucun délai affiché.
 import { redemanderAmeliorationAction } from "./actions-amelioration";
 import { TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
 

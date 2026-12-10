@@ -1,4 +1,4 @@
-// Réduction d'une photo dans le navigateur avant l'envoi (partagée par la v1 et la v2 de « Ma page »).
+// Réduction d'une photo dans le navigateur avant l'envoi (partagée par la v1 et la v2 de « Ma page web »).
 // N'importe rien : le poids du paquet client de la route compte.
 
 /** Côté long de la photo réduite : un portrait 1024 × 1280 passe sans agrandissement. */

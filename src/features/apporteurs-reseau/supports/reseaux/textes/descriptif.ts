@@ -79,7 +79,7 @@ export function descriptifDe(p: PersonneKit): DescriptifPersonne {
         avecStatut ? PHRASE_STATUT_JE : "",
       ].join(" "),
     );
-  const lien = p.sansPage ? `Axion-IA.com : ${p.url}` : `Ma page : ${p.url}`;
+  const lien = p.sansPage ? `Axion-IA.com : ${p.url}` : `Ma page web : ${p.url}`;
   const essais: [boolean, boolean][] = [
     [true, true],
     [false, true],

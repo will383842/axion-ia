@@ -13,7 +13,7 @@ const TurnstileDiffere = dynamic(
 const ETAT_INITIAL: EtatRetrait = { etat: "initial" };
 
 const CONFIRMATIONS: Record<"total" | "photo" | "linkedin", string> = {
-  total: "Votre page est retirée du site. Elle n'est plus visible.",
+  total: "Votre page web est retirée du site. Elle n'est plus visible.",
   photo: "Votre photo est retirée : un avatar la remplace.",
   linkedin: "Votre lien LinkedIn est retiré de votre page.",
 };
@@ -73,7 +73,7 @@ export function FormulaireRetrait({
         <legend className="text-fg mb-1 text-sm font-medium">Que voulez-vous retirer ?</legend>
         <label className="flex items-start gap-2 text-sm">
           <input type="radio" name="portee" value="total" defaultChecked className="mt-1" />
-          <span>Toute ma page (elle disparaît du site tout de suite)</span>
+          <span>Toute ma page web (elle disparaît du site tout de suite)</span>
         </label>
         {peutRetirerPhoto && (
           <label className="flex items-start gap-2 text-sm">

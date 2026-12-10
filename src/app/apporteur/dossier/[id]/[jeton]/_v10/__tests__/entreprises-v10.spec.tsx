@@ -299,7 +299,7 @@ describe("Demandes de rappel", () => {
   it("titre « Demandes de rappel », rattachée à Mes entreprises", () => {
     const html = rendre([demande()]);
     expect(texte(html)).toContain("Demandes de rappel");
-    // le cadre V10 allume « Mes entreprises », jamais « Ma page »
+    // le cadre V10 allume « Mes entreprises », jamais « Ma page web »
     expect(html).toMatch(
       /aria-current="page"[^>]*href="[^"]*\/entreprises"|href="[^"]*\/entreprises"[^>]*aria-current="page"/,
     );

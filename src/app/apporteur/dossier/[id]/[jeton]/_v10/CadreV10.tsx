@@ -166,7 +166,7 @@ function LienBarre({ o, actif, href }: { o: Onglet; actif: boolean; href: string
 
 /** Le cadre commun des pages de l'espace, nouveau dessin. */
 export function CadreV10(p: PropsCadre): React.JSX.Element {
-  const { actif, id, prenom, titre, signeLe, ongletsSansLien = [], children } = p;
+  const { actif, id, prenom, titre, sousTitre, signeLe, ongletsSansLien = [], children } = p;
   const contexte: ContexteEspace = p.contexte ?? {
     mode: "apporteur",
     id,
@@ -318,6 +318,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         <h1 className="text-[clamp(2.25rem,1.6rem+2vw,3.5rem)] leading-tight font-extrabold">
           {titre}
         </h1>
+        {sousTitre ? <p className="mt-1 text-[1em] opacity-80">{sousTitre}</p> : null}
         {sousOnglets.length > 1 ? (
           <div className="mt-4">
             <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={sousOnglets} />

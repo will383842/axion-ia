@@ -1,7 +1,7 @@
 "use client";
 // use-client: réduction de la photo dans le navigateur avant l'envoi
 
-// Champ photo de « Ma page » v2. Sans JavaScript, le fichier choisi part tel quel (le serveur le réduit et le
+// Champ photo de « Ma page web » v2. Sans JavaScript, le fichier choisi part tel quel (le serveur le réduit et le
 // contrôle). Avec JavaScript, la photo est réduite puis remplace le fichier de l'`input` (DataTransfer) : le
 // formulaire reste natif. Aucun import hors React : le poids du paquet client de la route compte.
 

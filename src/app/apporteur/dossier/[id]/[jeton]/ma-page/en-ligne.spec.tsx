@@ -1,4 +1,4 @@
-// « Ma page » v2, état en ligne : adresse publique, QR code fabriqué par le serveur, deux gestes.
+// « Ma page web » v2, état en ligne : adresse publique, QR code fabriqué par le serveur, deux gestes.
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -73,7 +73,7 @@ beforeEach(() => {
 describe("Ma page, en ligne", () => {
   it("(a) l'adresse publique en lien et le QR code sont présents", async () => {
     const html = await rendre();
-    expect(html).toContain("Votre page est en ligne.");
+    expect(html).toContain("Votre page web est en ligne.");
     expect(html).toContain(`href="${ADRESSE}"`);
     expect(html).toContain('alt="QR code de votre page"');
     expect(html).toContain('width="200" height="200"');
@@ -103,16 +103,16 @@ describe("Ma page, en ligne", () => {
     expect(h.toString.mock.calls[0]?.[0]).not.toMatch(/qr\/|utm|\?/);
   });
 
-  it("(d) les liens « Signaler une correction » et « Retirer ma page »", async () => {
+  it("(d) les liens « Signaler une correction » et « Retirer ma page web »", async () => {
     const html = await rendre();
     const base = `/apporteur/dossier/${ID}/jeton-valide`;
     expect(html).toContain(`href="${base}/aide?sujet=page"`);
     expect(html).toContain("Signaler une correction");
     expect(html).toContain(`href="${base}/ma-page/retirer"`);
-    expect(html).toContain("Retirer ma page");
+    expect(html).toContain("Retirer ma page web");
   });
 
-  it("l'onglet « Ma page » est l'onglet actif du cadre", async () => {
+  it("l'onglet « Ma page web » est l'onglet actif du cadre", async () => {
     const html = await rendre();
     expect(html).toMatch(/aria-current="page"[^>]*>[^<]*(<[^>]+>)*[^<]*Ma page/);
   });
