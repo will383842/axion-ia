@@ -224,8 +224,19 @@ function gabaritConnu(nom: string): boolean {
 
 const LIMITE_ENVOIS_PAR_HEURE = 40;
 
-export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
-  const worker = new Worker<EmailJobData, void, EmailJobName>(
+/**
+ * Résultat d'un job retenu au départ (journal clos « annulé », rien n'est parti). Le gestionnaire
+ * `completed` s'en sert pour écrire « retenu: » et jamais « sent: ».
+ */
+export type EmailRetenu = { retenu: string };
+
+/** Vrai seulement pour le résultat d'un job retenu ; tout autre résultat = le relais a accepté. */
+export function estEmailRetenu(r: unknown): r is EmailRetenu {
+  return typeof r === "object" && r !== null && typeof (r as EmailRetenu).retenu === "string";
+}
+
+export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, EmailJobName> {
+  const worker = new Worker<EmailJobData, EmailRetenu | void, EmailJobName>(
     "emails",
     async (job, token) => {
       const { to, locale, payload, marketing, entityType, entityId } = job.data;
@@ -266,7 +277,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
         const trace = "Retenu à l'envoi : e-mail en sommeil";
         if (job.id) await marquerAnnule(job.id, trace);
         console.warn(`[email-worker] ${trace} (job ${job.id ?? "sans identifiant"})`);
-        return;
+        return { retenu: "e-mail en sommeil" };
       }
 
       const jobId = job.id;
@@ -345,6 +356,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
       };
 
       let retenu = false;
+      let motifRetenu = "";
       try {
         // 🔴 2026-09-19 — sollicitation du réseau d'apporteurs : l'opposition et
         // l'effacement se relisent AU DÉPART. Un envoi retenu se clôt en « annulé », JAMAIS en
@@ -369,6 +381,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
               console.warn(`[email-worker] « ${template} » ${trace} (job sans identifiant).`);
             }
             retenu = true;
+            motifRetenu = motif;
           }
         } else if ((await dateDeMiseAEcart(to, template)) !== null) {
           // Décision du 11/11/2026 : une personne mise à l'écart (demande d'effacement) ne reçoit
@@ -383,6 +396,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
             console.warn(`[email-worker] « ${template} » ${trace} (job sans identifiant).`);
           }
           retenu = true;
+          motifRetenu = "la personne a demandé l'effacement";
         } else if ((await rebondDurDepuis(to)) !== null) {
           // 🔴 Défaut prouvé en production : les rappels J-1 et H-1, posés des jours à l'avance,
           // partaient vers une adresse déjà revenue en erreur DÉFINITIVE. L'enfilage ne voit que
@@ -401,6 +415,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
             console.warn(`[email-worker] « ${template} » ${trace} (job sans identifiant).`);
           }
           retenu = true;
+          motifRetenu = "adresse en rebond définitif";
         }
         // STOP-T1b — « Votre guide » : une demande déjà servie par un autre job, parti après la
         // mise en file de celui-ci, ne reçoit pas le guide une seconde fois. Clos en « annulé »,
@@ -414,12 +429,13 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
               console.warn(`[email-worker] « ${template} » ${trace} (job sans identifiant).`);
             }
             retenu = true;
+            motifRetenu = "guide déjà envoyé pour cette demande";
           }
         }
       } catch (err) {
         return echecAuDepart(err);
       }
-      if (retenu) return;
+      if (retenu) return { retenu: motifRetenu };
 
       try {
         // Pièces résolues AVANT le rendu : la phrase « pièces jointes » de certains gabarits ne
@@ -662,8 +678,14 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
   // deja comme donnee personnelle et la masque avant Sentry. On ne protegeait
   // que le canal SaaS, jamais les journaux du conteneur. Le domaine reste
   // visible : c'est lui qui sert au diagnostic, et il n'identifie personne.
-  worker.on("completed", (job) =>
-    console.log(`[email-worker] sent: ${job.name} → ${redactEmailValue(String(job.data.to))}`),
+  // « sent » seulement si le relais a accepté ; un job retenu au départ « termine » aussi côté
+  // BullMQ (sans throw), mais rien n'est parti : on journalise « retenu », jamais « sent ».
+  worker.on("completed", (job, resultat) =>
+    console.log(
+      estEmailRetenu(resultat)
+        ? `[email-worker] retenu: ${job.name} → ${redactEmailValue(String(job.data.to))} (${resultat.retenu})`
+        : `[email-worker] sent: ${job.name} → ${redactEmailValue(String(job.data.to))}`,
+    ),
   );
   worker.on("failed", (job, err) => {
     // STOP-T1b — jamais `err.message` brut : un refus du relais y cite l'adresse. Nom et code

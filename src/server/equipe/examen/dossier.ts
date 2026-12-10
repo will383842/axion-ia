@@ -56,8 +56,19 @@ export interface DossierPage {
   readonly mesures: MesuresPage;
 }
 
+/** Ce que le contrôle de fidélité lit : jamais envoyé à un modèle, hors de l'empreinte du dossier. */
+export interface DonneesFidelite {
+  /** Sections rédigées par le système (version « améliorée » ou proposition en cours) : texte par question. */
+  readonly redigees: Readonly<Record<string, string>>;
+  /** Tout ce que la personne (ou Will) a écrit : réponses brutes et textes de version humaine. */
+  readonly reponses: readonly string[];
+  /** Mots donnés par la fiche elle-même (ville, lieu, secteurs, prénom) : jamais un fait ajouté. */
+  readonly permis: readonly string[];
+}
+
 export interface ResultatDossier {
   readonly dossier: DossierPage;
+  readonly fidelite: DonneesFidelite;
   readonly empreinte: string;
   readonly etatGardes: EtatGardes;
 }
@@ -276,7 +287,20 @@ export async function construireDossierPage(
     textesPage: [dossier.titre, dossier.meta, dossier.h1, dossier.reponseCourte],
     villePropre: publique.ville ?? null,
   };
-  return { dossier, empreinte: empreinteDe(dossier), etatGardes };
+  const redigees: Record<string, string> = {};
+  const reponses: string[] = Object.values(brutes);
+  for (const [id, t] of Object.entries(enVigueur)) {
+    if (id in dessus) continue;
+    if (t.version === "amelioree") redigees[id] = t.texte;
+    else reponses.push(t.texte);
+  }
+  for (const [id, t] of Object.entries(dessus)) redigees[id] = t;
+  const fidelite: DonneesFidelite = {
+    redigees,
+    reponses,
+    permis: [publique.nom, publique.ville ?? "", lieu ?? "", ...dossier.secteurs],
+  };
+  return { dossier, fidelite, empreinte: empreinteDe(dossier), etatGardes };
 }
 
 // Masquage des coordonnées avant tout envoi à un modèle (mêmes motifs que les contrôles de section).

@@ -42,6 +42,15 @@ export async function processJob(job: Job<EquipeTextesJobData>): Promise<void> {
     console.warn(`[pages-collaborateurs-worker] examen ${id} : ${issue}`);
     return;
   }
+  if (job.data.tache === "chef" || job.data.tache === "analyse_locale") {
+    // Lot 4 « Ma page web » : le worker connaît ces tâches AVANT que l'application ne les émette
+    // (AGENTS.md, contrat app ↔ worker). Interrupteur éteint = la ligne en_attente passe à eteinte, aucune autre écriture, aucun appel au modèle.
+    const { executerTacheAgent } =
+      await import("@/server/content-gen/pages-collaborateurs/taches-agents");
+    const issue = await executerTacheAgent(job.data.tache, job.data.ameliorationId);
+    console.warn(`[pages-collaborateurs-worker] ${job.data.tache} : ${issue}`);
+    return;
+  }
   console.warn("[pages-collaborateurs-worker] tâche inconnue ignorée");
 }
 

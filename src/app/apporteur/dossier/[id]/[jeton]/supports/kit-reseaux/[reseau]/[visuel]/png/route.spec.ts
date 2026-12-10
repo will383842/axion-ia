@@ -78,6 +78,14 @@ describe("les images du kit réseaux", () => {
     expect(h.appels[0]?.slice(1)).toEqual(["facebook", "banniere-telephone"]);
   });
 
+  it("sans page : servi aussi, avec le prénom du dossier ; dossier retiré : 404", async () => {
+    h.etat = { etat: "sans-page", refusPage: false, personne: { nom: "Lea", sansPage: true } };
+    expect((await appel()).status).toBe(200);
+    expect(h.appels[0]?.[0]).toMatchObject({ sansPage: true });
+    h.dossier = { ...h.dossier, statut: "refuse" };
+    expect((await appel()).status).toBe(404);
+  });
+
   it("?dl=1 : enregistrement", async () => {
     const r = await appel("facebook", "photo-profil", "dl=1");
     expect(r.headers.get("Content-Disposition")).toMatch(/^attachment;/);
