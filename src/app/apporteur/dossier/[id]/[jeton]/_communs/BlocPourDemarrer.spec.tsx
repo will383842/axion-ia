@@ -19,6 +19,7 @@ import {
 
 const h = vi.hoisted(() => ({
   etatPage: "aucune" as string,
+  slug: null as string | null,
   code: null as string | null,
   kit: false,
   erreur: false,
@@ -28,7 +29,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", () => ({
   lireVuePageEquipe: async () => {
     if (h.erreur) throw new Error("base absente");
-    return { etat: h.etatPage };
+    return { etat: h.etatPage, slug: h.slug };
   },
 }));
 vi.mock("@/features/apporteurs-reseau/carte-code", () => ({
@@ -56,14 +57,16 @@ const rendre = (page: boolean, carte: boolean, reseaux = false, kit = false) =>
   renderToStaticMarkup(
     <BlocPourDemarrer
       etapes={calculerEtapes(
-        { pageEnLigne: page, carteCreee: carte, reseauxFaits: reseaux },
+        { pageEnLigne: page, carteFaite: carte, reseauxFaits: reseaux },
         BASE,
         kit,
       )}
     />,
   );
 
-describe("table de vérité des étapes", () => {
+// Table de vérité de la LOGIQUE pure (`calculerEtapes`) : « 3 faites = bloc vide » n'est pas un état réel
+// aujourd'hui (les étapes 2 et 3 n'ont aucun signal), il vérifie seulement le calcul.
+describe("table de vérité de la logique des étapes", () => {
   const cas: [boolean, boolean, boolean, number][] = [
     [false, false, false, 0],
     [true, false, false, 1],
@@ -74,7 +77,7 @@ describe("table de vérité des étapes", () => {
     for (const [page, carte, reseaux, n] of cas) {
       it(`${n} étape(s) faite(s), kit ${kit ? "allumé" : "éteint"}`, () => {
         const e = calculerEtapes(
-          { pageEnLigne: page, carteCreee: carte, reseauxFaits: reseaux },
+          { pageEnLigne: page, carteFaite: carte, reseauxFaits: reseaux },
           BASE,
           kit,
         );
@@ -118,6 +121,10 @@ describe("ordre, liens et textes", () => {
     const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!);
     expect(hrefs.every((x) => x.startsWith(BASE))).toBe(true);
   });
+  it("le libellé de l'étape 1 contient « Ma page web » (décision du fondateur)", () => {
+    expect(ETAPES_POUR_DEMARRER[0]!.bouton).toContain("Ma page web");
+    expect(rendre(false, false)).toContain("Ma page web");
+  });
   it("aide de l'étape 1 seulement tant que la page n'est pas faite", () => {
     expect(rendre(false, false)).toContain("Quelques réponses manquent encore.");
     expect(rendre(true, false)).not.toContain("Quelques réponses manquent encore.");
@@ -157,6 +164,7 @@ describe("lecture des signaux", () => {
   const dossier = { id: ID } as never;
   beforeEach(() => {
     h.etatPage = "aucune";
+    h.slug = null;
     h.code = null;
     h.kit = false;
     h.erreur = false;
@@ -165,11 +173,28 @@ describe("lecture des signaux", () => {
     const e = await lirePourDemarrer(dossier, BASE);
     expect(e.map((x) => x.fait)).toEqual([false, false, false]);
   });
-  it("page publiée et code du QR présent", async () => {
+  it("page publiée : étape 1 faite, la carte et les réseaux restent à faire", async () => {
     h.etatPage = "en_ligne";
+    h.slug = "ma-page";
     h.code = "abcdefghjk";
     const e = await lirePourDemarrer(dossier, BASE);
-    expect(e.map((x) => x.fait)).toEqual([true, true, false]);
+    expect(e.map((x) => x.fait)).toEqual([true, false, false]);
+  });
+  it("photo à refaire mais fiche publiée (slug) : étape 1 faite", async () => {
+    h.etatPage = "photo_a_refaire";
+    h.slug = "ma-page";
+    expect((await lirePourDemarrer(dossier, BASE))[0]!.fait).toBe(true);
+  });
+  it("page retirée ou aucune page : étape 1 pas faite", async () => {
+    h.etatPage = "retiree";
+    expect((await lirePourDemarrer(dossier, BASE))[0]!.fait).toBe(false);
+    h.etatPage = "aucune";
+    expect((await lirePourDemarrer(dossier, BASE))[0]!.fait).toBe(false);
+  });
+  it("code de carte créé sans page : rien n'est fait (le code existe pour tout le monde)", async () => {
+    h.code = "abcdefghjk";
+    const e = await lirePourDemarrer(dossier, BASE);
+    expect(e.map((x) => x.fait)).toEqual([false, false, false]);
   });
   it("page seulement en relecture : pas faite", async () => {
     h.etatPage = "en_relecture";

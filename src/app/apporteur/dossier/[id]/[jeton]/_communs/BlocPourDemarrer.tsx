@@ -1,6 +1,8 @@
 // « Pour démarrer » (lot DS-26) : trois étapes numérotées, un gros bouton chacune. Composant SERVEUR
 // (aucun JavaScript client). Les phrases viennent de `pour-demarrer/textes.ts` (reprises par l'e-mail).
-// Quand les trois étapes sont faites, le bloc disparaît.
+// Quand les trois étapes sont faites, le bloc disparaît. Les étapes 2 et 3 n'ont aucun signal enregistré
+// (cf. `etat.ts`) : tant qu'elles ne sont pas faites, le bloc reste affiché. C'est voulu : on n'invente
+// pas un « fait » qu'on ne peut pas prouver.
 
 import { toutEstFait, type EtapeEtat } from "@/features/apporteurs-reseau/pour-demarrer/etat";
 import {
