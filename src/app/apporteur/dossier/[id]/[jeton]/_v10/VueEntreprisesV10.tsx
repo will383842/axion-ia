@@ -17,7 +17,7 @@ import { lignesComment } from "../textes-comment";
 import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { EtatVide } from "./blocs/EtatVide";
 import { BandeResume, filtreDepuis, grouperDeclarations } from "./entreprises/BandeResume";
-import { CommentBienDeclarer, FeuilleDeclaration } from "./entreprises/FeuilleDeclaration";
+import { FeuilleDeclaration } from "./entreprises/FeuilleDeclaration";
 import { ListeGroupee } from "./entreprises/ListeGroupee";
 import { OngletsEntreprises } from "./entreprises/OngletsEntreprises";
 import { TEXTES_ENTREPRISES as T } from "./textes-v10/entreprises";
@@ -93,7 +93,6 @@ export async function VueEntreprisesV10({
           contexte={contexte}
           formulaire={declaration && contexte.mode === "apporteur" ? declaration(lignes) : null}
         />
-        <CommentBienDeclarer contexte={contexte} lignes={lignes} />
 
         {declarations.length === 0 ? null : affichees.length === 0 ? (
           <p className="text-fg-soft text-[18px]">{T.filtreVide}</p>

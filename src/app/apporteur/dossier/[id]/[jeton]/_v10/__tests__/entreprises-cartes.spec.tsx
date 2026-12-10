@@ -247,7 +247,7 @@ describe("« Terminées » : la commission lue du figé", () => {
     h.commissions = new Map([["f", [commission({ montantCents: 12345 })]]]);
     const html = await vue();
     const carte = groupe(html, "Terminées");
-    expect(texte(carte)).toMatch(/Commission\s+123,45 €/);
+    expect(texte(carte)).toMatch(/Commission due\s+123,45 €/);
     expect(carte).toMatch(/text-sage[^"]*"[^>]*>[\s\S]*?123,45/);
   });
 
@@ -269,6 +269,31 @@ describe("« Terminées » : la commission lue du figé", () => {
     expect(t).not.toContain("150,00 €"); // pas de somme calculée côté écran
     expect(t).not.toContain("99,99 €");
   });
+
+  it("« due » et « versée » sont distinguées, chacune avec son montant", async () => {
+    h.commissions = new Map([
+      [
+        "f",
+        [
+          commission({ id: "k1", montantCents: 10000, statut: "due" }),
+          commission({ id: "k2", montantCents: 5000, statut: "versee" }),
+        ],
+      ],
+    ]);
+    const t = texte(groupe(await vue(), "Terminées"));
+    expect(t).toMatch(/Commission due\s+100,00 €/);
+    expect(t).toMatch(/Commission versée\s+50,00 €/);
+  });
+
+  it.each(["annulee", "a_qualifier", "en_attente_vigilance", "reprise"])(
+    "statut « %s » avec un montant : le statut en toutes lettres, aucun montant",
+    async (statut) => {
+      h.commissions = new Map([["f", [commission({ montantCents: 77777, statut })]]]);
+      const t = texte(groupe(await vue(), "Terminées"));
+      expect(t).toContain(TEXTES_ENTREPRISES.commissionSansMontant[statut]!);
+      expect(t).not.toMatch(/€|777/);
+    },
+  );
 
   it("sans commission : la carte « Terminées » n'écrit aucun montant", async () => {
     expect(texte(groupe(await vue(), "Terminées"))).not.toMatch(/€/);
@@ -331,10 +356,17 @@ describe("feuille « Déclarer une entreprise »", () => {
     expect(html).toContain("declaration-mock");
   });
 
-  it("« Comment bien déclarer » : aide repliée, avec un lien vers la page d'aide", async () => {
-    const html = await vue();
-    expect(html).toMatch(/<details[^>]*>\s*<summary[^>]*>[\s\S]*?Comment bien déclarer/);
-    expect(html).toContain(`href="${BASE}/aide"`);
+  it("« Comment bien déclarer » n'apparaît qu'une fois : l'encadré du formulaire, pas de second bloc replié", async () => {
+    const html = renderToStaticMarkup(
+      await VueEntreprisesV10({
+        dossier: dossier as never,
+        contexte: ctxApporteur,
+        // Le formulaire réel porte déjà ce titre dans son encadré « lignesComment ».
+        declaration: () => <p>{TEXTES_ENTREPRISES.commentTitre}</p>,
+      }),
+    );
+    expect(html.split(TEXTES_ENTREPRISES.commentTitre).length - 1).toBe(1);
+    expect(html).not.toMatch(/<summary[^>]*>[^<]*Comment bien déclarer/);
   });
 
   it("vue administrateur : lecture seule, aucune feuille, aucun formulaire, aucun lien de l'espace", async () => {

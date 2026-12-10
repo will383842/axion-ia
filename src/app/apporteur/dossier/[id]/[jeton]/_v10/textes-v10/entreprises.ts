@@ -31,6 +31,16 @@ export const TEXTES_ENTREPRISES = {
   reserveeJusquau: (date: string) => `Réservée jusqu'au ${date}`,
   protegeeJusquau: (date: string) => `Protégée jusqu'au ${date}`,
   commission: "Commission",
+  commissionDue: (montant: string) => `Commission due ${montant}`,
+  commissionVersee: (montant: string) => `Commission versée ${montant}`,
+  /** Statuts sans montant : le statut en toutes lettres, jamais un chiffre. */
+  commissionSansMontant: {
+    annulee: "Commission annulée",
+    a_qualifier: "Commission à qualifier",
+    en_attente_vigilance: "Commission en attente de pièces",
+    reprise: "Commission reprise",
+    retenue: "Commission retenue",
+  } as Readonly<Record<string, string>>,
 
   feuilleTitre: "Déclarer une entreprise",
   commentTitre: "Comment bien déclarer",

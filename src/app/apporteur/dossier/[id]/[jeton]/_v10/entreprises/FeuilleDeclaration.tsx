@@ -35,7 +35,7 @@ export function CommentBienDeclarer({
   const aide = lienDocument(contexte, "/aide");
   return (
     <details className="bg-paper border-border rounded-2xl border">
-      <summary className="focus-visible:outline-terracotta text-terracotta-deep flex min-h-[48px] cursor-pointer items-center rounded-2xl px-4 text-[17px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid">
+      <summary className="focus-visible:outline-terracotta text-terracotta-deep flex min-h-[48px] cursor-pointer items-center rounded-2xl px-4 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid">
         {T.commentTitre}
       </summary>
       <div className="border-border space-y-2 border-t px-4 py-3 text-[18px]">

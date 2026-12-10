@@ -59,9 +59,19 @@ export function CarteEntreprise({
   const indisponible = d.etat === "non_disponible";
   const forme = FORME[d.etat];
   const fin = reperedeFin(d);
-  const montants = (commissions ?? [])
-    .filter((c) => c.statut !== "reprise" && c.montantCents !== null)
-    .map((c) => euros(c.montantCents as number));
+  // Un montant n'est écrit que pour « due » et « versée », distinguées ; tout autre statut est écrit
+  // en toutes lettres, sans montant.
+  const lignesCommission = (commissions ?? []).flatMap((c) => {
+    if (c.statut === "due" || c.statut === "versee") {
+      if (c.montantCents === null) return [];
+      const m = euros(c.montantCents);
+      return [
+        { texte: c.statut === "due" ? T.commissionDue(m) : T.commissionVersee(m), montant: true },
+      ];
+    }
+    const t = T.commissionSansMontant[c.statut];
+    return t ? [{ texte: t, montant: false }] : [];
+  });
   return (
     <li data-carte={d.id} className="list-none">
       <details
@@ -71,26 +81,26 @@ export function CarteEntreprise({
           <PastilleInitiales nom={d.denomination} />
           <span className="min-w-0 flex-1">
             <span className="block text-[18px] font-bold break-words">{d.denomination}</span>
-            <span className="text-fg-soft mt-1 flex items-start gap-2 text-[16px] font-semibold">
+            <span className="text-fg-soft mt-1 flex items-start gap-2 text-[18px] font-semibold">
               {forme ? <Icone nom={forme} taille={18} /> : null}
               <span className="min-w-0">{LIBELLE_ETAT_DECLARATION[d.etat]}</span>
             </span>
-            {fin ? <span className="text-fg-soft mt-1 block text-[16px]">{fin}</span> : null}
-            {montants.map((m, i) => (
+            {fin ? <span className="text-fg-soft mt-1 block text-[18px]">{fin}</span> : null}
+            {lignesCommission.map((l, i) => (
               <span
                 key={i}
-                className="text-sage mt-1 flex items-center gap-2 text-[18px] font-bold"
+                className={`${l.montant ? "text-sage" : "text-fg-soft"} mt-1 flex items-center gap-2 text-[18px] font-bold`}
               >
-                <Icone nom="coche" taille={18} />
-                <span>{`${T.commission} ${m}`}</span>
+                {l.montant ? <Icone nom="coche" taille={18} /> : null}
+                <span>{l.texte}</span>
               </span>
             ))}
           </span>
-          <span className="text-terracotta-deep inline-flex min-h-[48px] shrink-0 items-center text-[16px] font-bold underline underline-offset-4">
+          <span className="text-terracotta-deep inline-flex min-h-[48px] shrink-0 items-center text-[18px] font-bold underline underline-offset-4">
             {T.voirDetail}
           </span>
         </summary>
-        <div className="text-fg-soft border-border space-y-1 border-t px-4 py-3 text-[16px]">
+        <div className="text-fg-soft border-border space-y-1 border-t px-4 py-3 text-[18px]">
           <p>{T.declareeLe(date(d.recueAt))}</p>
           {d.prestation && !contratDepuis2_8 ? (
             <p>
