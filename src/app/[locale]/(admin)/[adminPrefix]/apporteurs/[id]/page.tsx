@@ -104,7 +104,7 @@ import {
 import { AffecterDeForce } from "@/components/admin/apporteurs/fiche/AffecterDeForce";
 import { lireAffectationsDe } from "@/features/apporteurs-reseau/affectations-console";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
-import { EnTeteFiche } from "@/components/admin/apporteurs/v10/fiche/EnTeteFiche";
+import { EnTeteFiche } from "@/components/admin/apporteurs/v10/fiche/EnTeteFicheApporteur";
 import { OngletActiviteV10 } from "@/components/admin/apporteurs/v10/fiche/OngletActiviteV10";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { gardePage } from "@/server/auth/garde-page";

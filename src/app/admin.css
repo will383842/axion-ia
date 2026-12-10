@@ -3561,19 +3561,21 @@ a.admin-card-inline {
     --control-admin-h-sm: 44px;
     --control-admin-h-md: 44px;
     --control-admin-h-lg: 48px;
-    --fond-section-ivoire: var(--color-bg);
-    --fond-section-sable: var(--color-sand);
-    --fond-section-blanc: var(--color-paper);
+    --fond-section-ivoire: var(--color-admin-paper-alt);
+    --fond-section-sable: var(--color-admin-surface-hover);
+    --fond-section-blanc: var(--color-admin-paper);
   }
 }
-/* Fonds de sections alternés : ivoire, sable, blanc, pour les <section> posées directement
-   dans la peau (jamais un fond sur un élément de formulaire ou de tableau). */
-.admin-ton-apporteurs-v10 > section:nth-of-type(3n + 1) {
-  background-color: var(--fond-section-ivoire);
-}
-.admin-ton-apporteurs-v10 > section:nth-of-type(3n + 2) {
-  background-color: var(--fond-section-sable);
-}
-.admin-ton-apporteurs-v10 > section:nth-of-type(3n) {
-  background-color: var(--fond-section-blanc);
+@layer admin-dossier {
+  /* Fonds de sections alternés : ivoire, sable, blanc, pour les <section> posées directement
+     dans la peau (jamais un fond sur un élément de formulaire ou de tableau). */
+  .admin-ton-apporteurs-v10 > section:nth-of-type(3n + 1) {
+    background-color: var(--fond-section-ivoire);
+  }
+  .admin-ton-apporteurs-v10 > section:nth-of-type(3n + 2) {
+    background-color: var(--fond-section-sable);
+  }
+  .admin-ton-apporteurs-v10 > section:nth-of-type(3n) {
+    background-color: var(--fond-section-blanc);
+  }
 }

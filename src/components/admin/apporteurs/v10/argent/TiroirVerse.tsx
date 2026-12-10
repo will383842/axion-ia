@@ -7,7 +7,7 @@ export function TiroirVerse({
   montant,
   children,
 }: {
-  /** Montant déjà formaté (« 500,00 € »). */
+  /** Montant déjà formaté, avec son symbole monétaire. */
   montant: string;
   /** L'action existante (formulaire « Virement fait »). */
   children: React.ReactNode;
