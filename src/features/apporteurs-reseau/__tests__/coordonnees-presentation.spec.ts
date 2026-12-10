@@ -53,7 +53,7 @@ vi.mock("@/lib/prisma", () => ({
       create: (...a: unknown[]) => h.coordCreate(...a),
       findMany: (...a: unknown[]) => h.coordFindMany(...a),
     },
-    apporteurAvenant: { findFirst: async () => null },
+    apporteurAvenant: { findFirst: async () => null, findMany: async () => [] },
     $transaction: async (f: (t: unknown) => unknown) =>
       f({
         // Art. 3.4 bis : `refusSousVerrou` relit les présentations de l'apporteur sur ce SIREN,
