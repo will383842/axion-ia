@@ -7,7 +7,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
 import { CYCLES_CHEF_MAX } from "@/server/equipe/examen/bornes";
 
-import { executerChef, peutPasserEnValidation, type DepsChef } from "../executer";
+import { executerChef, garderCoutReel, peutPasserEnValidation, type DepsChef } from "../executer";
 
 const V3 = "team-publication-apporteur-v3";
 
@@ -20,6 +20,9 @@ function monter(
     examens?: Array<Record<string, unknown> | null>;
     interrupteur?: boolean;
     examenActif?: boolean;
+    autresActives?: number;
+    /** La ligne a été close par la reprise après la prise : battement et clôture ne trouvent plus rien. */
+    ligneClose?: boolean;
   } = {},
 ) {
   const ligne =
@@ -53,9 +56,11 @@ function monter(
           prise += 1;
           return { count: prise === 1 ? 1 : 0 };
         }
+        if (opts.ligneClose && prise > 0) return { count: 0 };
         return { count: 1 };
       }),
       update: vi.fn().mockResolvedValue({}),
+      count: vi.fn().mockResolvedValue(opts.autresActives ?? 0),
       create: vi.fn().mockResolvedValue({ id: "x1" }),
     },
     teamPageExamen: {
@@ -146,7 +151,8 @@ describe("executerChef (lot 5)", () => {
     });
     expect(await executerChef("c1", deps)).toBe("non_rendu");
     expect(d.ameliorer).not.toHaveBeenCalled();
-    expect(statutsEcrits(db)).toEqual([]);
+    // La fiche retrouve son statut d'origine : elle ne reste pas coincée en « en_preparation ».
+    expect(statutsEcrits(db)).toEqual(["en_apercu"]);
     expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "accord_v3_absent");
   });
 
@@ -179,7 +185,8 @@ describe("executerChef (lot 5)", () => {
     const { db, deps, d } = monter({ examenActif: false });
     expect(await executerChef("c1", deps)).toBe("non_rendu");
     expect(d.examiner).not.toHaveBeenCalled();
-    expect(statutsEcrits(db)).toEqual([]);
+    expect(statutsEcrits(db)).toEqual(["en_apercu"]);
+    expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "examen_eteint");
   });
 
   it("une erreur du modèle ne laisse pas la fiche muette : alerte, aucun passage en validation", async () => {
@@ -190,7 +197,37 @@ describe("executerChef (lot 5)", () => {
     expect(statutsEcrits(db)).toEqual(["a_valider"]);
     // Le motif est un code : le message d'erreur d'origine (qui pourrait citer un nom) n'est jamais recopié.
     expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "redaction_erreur");
-    expect(JSON.stringify(db.teamPageAmelioration.update.mock.calls)).not.toMatch(/Prénom|@/);
+    expect(JSON.stringify(db.teamPageAmelioration.updateMany.mock.calls)).not.toMatch(/Prénom|@/);
+  });
+
+  it("tâche lente : battement de cœur avant chaque étape (commenceLe rafraîchi)", async () => {
+    const { db, deps } = monter();
+    await executerChef("c1", deps);
+    const battements = db.teamPageAmelioration.updateMany.mock.calls.filter(
+      (c) => (c[0] as { data: Record<string, unknown> }).data.commenceLe !== undefined,
+    );
+    // prise + un battement avant la rédaction + un avant l'examen
+    expect(battements.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("ligne close par la reprise en cours de route : la tâche s'arrête, ne réécrit rien, n'alerte pas", async () => {
+    const { db, deps, d } = monter({ ligneClose: true });
+    expect(await executerChef("c1", deps)).toBe("ignoree");
+    expect(d.ameliorer).not.toHaveBeenCalled();
+    expect(d.examiner).not.toHaveBeenCalled();
+    expect(d.alerterBloquee).not.toHaveBeenCalled();
+    expect(statutsEcrits(db)).toEqual([]);
+  });
+
+  it("une autre tâche chef active sur la même fiche : celle-ci s'efface sans rien faire", async () => {
+    const { db, deps, d } = monter({ autresActives: 1 });
+    expect(await executerChef("c1", deps)).toBe("ignoree");
+    expect(d.ameliorer).not.toHaveBeenCalled();
+    expect(d.examiner).not.toHaveBeenCalled();
+    expect(statutsEcrits(db)).toEqual([]);
+    expect(db.teamPageAmelioration.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ motif: "deja_en_cours" }) }),
+    );
   });
 
   it("peutPasserEnValidation : prête, sans raison majeure, seulement", () => {
@@ -332,5 +369,57 @@ describe("executerChef (lot 5)", () => {
       expect(JSON.stringify(cycles)).toMatch(/"verdict":"a_refaire"/);
       expect(JSON.stringify(evenements)).not.toMatch(/@|Prénom|Nom\b/);
     });
+  });
+});
+
+describe("garderCoutReel (fonction réelle)", () => {
+  const depuis = new Date(0);
+  const montrer = (redaction: number, examens: number) => ({
+    teamPageAmelioration: {
+      aggregate: vi.fn().mockResolvedValue({ _sum: { coutUsd: redaction } }),
+    },
+    teamPageExamen: { aggregate: vi.fn().mockResolvedValue({ _sum: { coutUsd: examens } }) },
+  });
+  const moisOk = async () => true;
+
+  it("le coût des examens compte : 1,4 $ d'examens + 0,25 $ d'étape dépasse 1,5 $", async () => {
+    const db = montrer(0, 1.4);
+    expect(
+      await garderCoutReel(
+        { memberId: "m1", depuis, dejaUsd: 0 },
+        { db: db as never, plafondMois: moisOk },
+      ),
+    ).toBe("cout");
+    expect(db.teamPageExamen.aggregate).toHaveBeenCalled();
+  });
+
+  it("rédaction + examens + coût déjà dépensé s'additionnent", async () => {
+    const db = montrer(0.5, 0.5);
+    expect(
+      await garderCoutReel(
+        { memberId: "m1", depuis, dejaUsd: 0.4 },
+        { db: db as never, plafondMois: moisOk },
+      ),
+    ).toBe("cout");
+  });
+
+  it("une page à 1,2 $ n'est PAS arrêtée (aucun petit plafond par page de 1 $)", async () => {
+    const db = montrer(0.7, 0.5);
+    expect(
+      await garderCoutReel(
+        { memberId: "m1", depuis, dejaUsd: 0 },
+        { db: db as never, plafondMois: moisOk },
+      ),
+    ).toBeNull();
+  });
+
+  it("le plafond global du mois arrête, lui", async () => {
+    const db = montrer(0.1, 0.1);
+    expect(
+      await garderCoutReel(
+        { memberId: "m1", depuis, dejaUsd: 0 },
+        { db: db as never, plafondMois: async () => false },
+      ),
+    ).toBe("cout");
   });
 });

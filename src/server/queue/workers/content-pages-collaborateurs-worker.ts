@@ -91,6 +91,12 @@ export function startPagesCollaborateursWorker(): Worker<EquipeTextesJobData> {
       );
   }, INTERVALLE_REPRISE_MS);
   minuteurReprise.unref();
+  // Arrêt du worker (SIGTERM) : la reprise des tâches perdues s'arrête avec lui.
+  workerInstance.on("closing", () => {
+    if (minuteurReprise) clearInterval(minuteurReprise);
+    minuteurReprise = null;
+    workerInstance = null;
+  });
   workerInstance.on("failed", (job, err) => {
     console.error(`[pages-collaborateurs-worker] job ${job?.id} failed`);
     captureWorkerError("pages-collaborateurs", EQUIPE_TEXTES_QUEUE_NAME, job, err);

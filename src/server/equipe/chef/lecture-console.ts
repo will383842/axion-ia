@@ -50,6 +50,13 @@ export async function lirePreparationsAgents(
  * Lot 6 : les fiches que l'équipe d'agents IA n'a pas pu rendre « prêtes » (dernière ligne `chef` terminée en
  * `bloquee_<cause>`). Une fiche relancée puis prête n'y figure plus. Codes seulement.
  */
+/** Motifs d'erreur d'une ligne close en « repli » : la fiche est en console, elle porte l'étiquette de sa cause. */
+function causeDeRepli(motif: string | null | undefined): CauseChef | null {
+  if (motif === "redaction_erreur" || motif === "similarite_erreur") return "texte";
+  if (motif === "examen_erreur" || motif === "cycle_erreur" || motif === "erreur") return "examen";
+  return null;
+}
+
 export async function lireBlocagesAgents(
   memberIds: readonly string[],
   db: Pick<typeof prisma, "teamPageAmelioration"> = prisma,
@@ -57,15 +64,19 @@ export async function lireBlocagesAgents(
   const sortie = new Map<string, CauseChef>();
   if (memberIds.length === 0) return sortie;
   const lignes = await db.teamPageAmelioration.findMany({
-    where: { memberId: { in: [...memberIds] }, nature: "chef", etat: "terminee" },
+    where: {
+      memberId: { in: [...memberIds] },
+      nature: "chef",
+      etat: { in: ["terminee", "repli"] },
+    },
     orderBy: { creeLe: "desc" },
-    select: { memberId: true, motif: true },
+    select: { memberId: true, motif: true, etat: true },
   });
   const vus = new Set<string>();
   for (const l of lignes) {
     if (vus.has(l.memberId)) continue; // la plus récente décide
     vus.add(l.memberId);
-    const cause = causeDuMotif(l.motif);
+    const cause = causeDuMotif(l.motif) ?? (l.etat === "repli" ? causeDeRepli(l.motif) : null);
     if (cause) sortie.set(l.memberId, cause);
   }
   return sortie;

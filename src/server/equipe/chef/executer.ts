@@ -11,7 +11,7 @@
  * au plus `CYCLES_CHEF_MAX` fois. « Bloquée » (personne, photo, gabarit) ne se refait pas. Dans tous les cas où la page
  * n'est pas prête, la fiche passe en `a_valider` avec une étiquette « Bloquée par l'équipe IA : <cause> » dans la
  * console, et Will est alerté (prénom + initiale seulement). Le coût de la page est vérifié AVANT chaque appel
- * (`COUT_PAGE_MAX_USD` et `verifierPlafonds`). Aucun cycle n'est compté deux fois : la ligne n'est prise qu'une fois.
+ * (`COUT_PAGE_MAX_USD`, rédaction + examens, et le plafond global du mois). Aucun cycle n'est compté deux fois : la ligne n'est prise qu'une fois.
  *
  * Idempotent : la ligne `chef` est prise une seule fois (`en_attente` → `en_cours`) ; rejouer la tâche ne refait ni la
  * rédaction ni l'examen. Aucun nom, e-mail ni texte dans les journaux, événements et motifs : des codes.
@@ -23,7 +23,7 @@ import {
   CYCLES_CHEF_MAX,
 } from "@/server/equipe/examen/bornes";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
-import { verifierPlafonds } from "@/server/equipe/textes/plafonds";
+import { verifierPlafondMois } from "@/server/equipe/textes/plafonds";
 
 import { aAccordV3 } from "./accord";
 import { causeDe, coutPageAcceptable, motifBlocage, type CauseChef } from "./blocage";
@@ -51,6 +51,29 @@ export interface DepsChef {
   }) => Promise<{ retenues: number; plafond: string | null }>;
 }
 
+/**
+ * Lot 6 : le contrôle de coût RÉEL (exporté pour être testé). Additionne, depuis le début du cycle, la rédaction/reprises
+ * (`teamPageAmelioration`) ET les examens (`teamPageExamen`), plus ce que les passages précédents ont déjà dépensé.
+ * Bornes : `COUT_PAGE_MAX_USD` (anti-boucle, décision de Will : aucun autre plafond par page) et le plafond GLOBAL du
+ * mois. Le plafond par page et par mois de la rédaction automatique ne s'applique pas ici.
+ */
+export async function garderCoutReel(
+  e: { memberId: string; depuis: Date; dejaUsd: number },
+  deps: { db: Pick<typeof prisma, "teamPageAmelioration" | "teamPageExamen"> } & {
+    plafondMois?: (coutMaxUsd: number) => Promise<boolean>;
+  },
+): Promise<"cout" | null> {
+  const where = { memberId: e.memberId, creeLe: { gte: e.depuis } };
+  const [redaction, examens] = await Promise.all([
+    deps.db.teamPageAmelioration.aggregate({ where, _sum: { coutUsd: true } }),
+    deps.db.teamPageExamen.aggregate({ where, _sum: { coutUsd: true } }),
+  ]);
+  const cout = e.dejaUsd + Number(redaction._sum.coutUsd ?? 0) + Number(examens._sum.coutUsd ?? 0);
+  if (!coutPageAcceptable(cout, COUT_ETAPE_ESTIME_USD, COUT_PAGE_MAX_USD)) return "cout";
+  const mois = deps.plafondMois ?? (async (c: number) => (await verifierPlafondMois(c)).ok);
+  return (await mois(COUT_ETAPE_ESTIME_USD)) ? null : "cout";
+}
+
 const defaut = (): DepsChef => ({
   db: prisma,
   interrupteurActif: () => interrupteurEquipeActif(CLES_EQUIPE.preparationAuto),
@@ -74,16 +97,8 @@ const defaut = (): DepsChef => ({
       cause: motif,
     });
   },
-  garderCout: async ({ memberId, depuis, dejaUsd }) => {
-    const r = await prisma.teamPageAmelioration.aggregate({
-      where: { memberId, creeLe: { gte: depuis } },
-      _sum: { coutUsd: true },
-    });
-    const cout = dejaUsd + Number(r._sum.coutUsd ?? 0);
-    if (!coutPageAcceptable(cout, COUT_ETAPE_ESTIME_USD, COUT_PAGE_MAX_USD)) return "cout";
-    const plafonds = await verifierPlafonds(memberId, COUT_ETAPE_ESTIME_USD);
-    return plafonds.ok ? null : "cout";
-  },
+  garderCout: ({ memberId, depuis, dejaUsd }) =>
+    garderCoutReel({ memberId, depuis, dejaUsd }, { db: prisma }),
   refaire: async (e) => (await import("./refaire")).refaireSections(e),
 });
 
@@ -163,6 +178,18 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
     return "eteinte";
   }
 
+  // 2 bis. une seule tâche `chef` active par fiche : si une autre ligne tourne encore (battement récent), celle-ci s'efface.
+  const autres = await db.teamPageAmelioration.count({
+    where: { memberId, nature: "chef", etat: "en_cours", id: { not: chefId } },
+  });
+  if (autres > 0) {
+    await db.teamPageAmelioration.updateMany({
+      where: { id: chefId, etat: "en_attente" },
+      data: { etat: "repli", motif: "deja_en_cours", termineLe: new Date() },
+    });
+    return "ignoree";
+  }
+
   // 3. prise conditionnelle
   const prise = await db.teamPageAmelioration.updateMany({
     where: { id: chefId, etat: "en_attente" },
@@ -179,10 +206,12 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
     motif: string,
     etat: "terminee" | "repli",
   ): Promise<IssueChef> => {
-    await db.teamPageAmelioration.update({
-      where: { id: chefId },
+    // Conditionnel : une ligne close entre-temps (reprise d'une tâche jugée perdue) n'est jamais réécrite.
+    const close = await db.teamPageAmelioration.updateMany({
+      where: { id: chefId, etat: "en_cours" },
       data: { etat, motif: motif.slice(0, 40), termineLe: new Date() },
     });
+    if (close.count !== 1) return "ignoree";
     if (issue !== "prete") {
       // Silence interdit : Will apprend qu'une page n'a pas pu être préparée (codes seulement).
       await Promise.resolve(deps.alerterBloquee(memberId, motif)).catch(() => undefined);
@@ -196,6 +225,16 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
       where: { id: memberId, status: STATUT_EN_PREPARATION, erasureRequestedAt: null },
       data: { status: "a_valider" },
     });
+  };
+
+  /** Refus avant tout travail (accord, examen éteint) : la fiche retrouve son statut d'origine, comme l'interrupteur éteint. */
+  const rendreStatut = async (): Promise<void> => {
+    await db.teamMember
+      .updateMany({
+        where: { id: memberId, status: STATUT_EN_PREPARATION },
+        data: { status: depuisDe(ligne.constats) },
+      })
+      .catch(() => undefined);
   };
 
   /** Page non prête : trace en codes, fiche en console, ligne `bloquee_<cause>`, alerte. Jamais de nouveau cycle ici. */
@@ -227,8 +266,22 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
       .catch(() => undefined);
   };
 
-  const coutOk = async (): Promise<boolean> =>
-    (await deps.garderCout({ memberId, depuis, dejaUsd: repris.coutUsd })) === null;
+  /**
+   * Avant chaque étape : battement de cœur (`commenceLe` rafraîchi, donc la balayeuse ne juge pas « perdue » une
+   * tâche lente mais vivante), puis contrôle du coût. `"ignoree"` : la ligne a été close par la reprise, une autre
+   * tâche a pris le relais, celle-ci s'arrête sans rien écrire.
+   */
+  const avantEtape = async (): Promise<IssueChef | null> => {
+    const vivante = await db.teamPageAmelioration.updateMany({
+      where: { id: chefId, etat: "en_cours" },
+      data: { commenceLe: new Date() },
+    });
+    if (vivante.count !== 1) return "ignoree";
+    if ((await deps.garderCout({ memberId, depuis, dejaUsd: repris.coutUsd })) !== null) {
+      return await bloquer("cout");
+    }
+    return null;
+  };
 
   try {
     // 4. la fiche : statut, accord v3 (lu en base), pas d'effacement.
@@ -247,14 +300,21 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
     if (m.status !== STATUT_EN_PREPARATION || m.apporteurReseauId === null) {
       return await terminer("non_rendu", "statut_inattendu", "repli");
     }
-    if (!aAccordV3(m)) return await terminer("non_rendu", "accord_v3_absent", "repli");
+    if (!aAccordV3(m)) {
+      await rendreStatut();
+      return await terminer("non_rendu", "accord_v3_absent", "repli");
+    }
     // Sans l'examen, aucune page ne peut être déclarée « prête ».
-    if (!(await deps.examenActif())) return await terminer("non_rendu", "examen_eteint", "repli");
+    if (!(await deps.examenActif())) {
+      await rendreStatut();
+      return await terminer("non_rendu", "examen_eteint", "repli");
+    }
 
     // 5. rédaction (`equipe.redaction_auto` est relu par `executerAmelioration` : éteint, les textes restent).
     // Au premier passage seulement : une reprise d'une tâche perdue repart de ce qui est déjà écrit.
     if (!repris.repris) {
-      if (!(await coutOk())) return await bloquer("cout");
+      const arret = await avantEtape();
+      if (arret) return arret;
       try {
         const a = await db.teamPageAmelioration.create({
           data: {
@@ -296,7 +356,8 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
     // 7. examen, puis au plus CYCLES_CHEF_MAX nouveaux cycles (reprise ciblée + nouvel examen).
     let reprise = true;
     for (;;) {
-      if (!(await coutOk())) return await bloquer("cout");
+      const arret = await avantEtape();
+      if (arret) return arret;
       let examenId: string;
       try {
         const x = await db.teamPageExamen.create({
@@ -354,7 +415,8 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
       }
       cycle += 1;
       // Le coût est vérifié AVANT la reprise (qui appelle le modèle), puis avant le nouvel examen (boucle).
-      if (!(await coutOk())) return await bloquer("cout");
+      const arretReprise = await avantEtape();
+      if (arretReprise) return arretReprise;
       if (reprise && verdict !== "non_rendu" && verdict !== "absent") {
         try {
           const l = await db.teamPageAmelioration.create({
