@@ -21,7 +21,23 @@ export function parcoursPour(
 ): readonly EtapeParcours[] {
   return r.etapes.map((e) => ({
     ...e,
-    titre: remplirVariables(e.titre, p),
-    texte: remplirVariables(e.texte, p),
+    titre: remplirVariables(sansMaPage(e.titre, p), p),
+    texte: remplirVariables(sansMaPage(e.texte, p), p),
   }));
+}
+
+/**
+ * Kit « sans page » : les phrases qui supposent une page deviennent des phrases sur le lien d'Axion-IA.com. Rien
+ * ne change pour une personne avec page.
+ */
+export function sansMaPage(texte: string, p: Pick<PersonneKit, "sansPage">): string {
+  if (!p.sansPage) return texte;
+  return texte
+    .replaceAll("le lien de votre page", "le lien d'Axion-IA.com")
+    .replaceAll("l'adresse de votre page", "l'adresse d'Axion-IA.com")
+    .replaceAll("ajoutez-y votre page :", "ajoutez-y ce lien :")
+    .replaceAll(
+      "Une page claire, avec le lien de votre page",
+      "Une page claire, avec le lien d'Axion-IA.com",
+    );
 }

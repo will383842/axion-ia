@@ -91,6 +91,9 @@ export const PHRASES_RAISONS = {
   img_texte_incruste: "La photo porte du texte, un logo ou un filigrane.",
   img_cadrage: "Le visage est coupé, trop petit ou décentré sur la photo.",
   img_lumiere: "La photo est en contre-jour ou le visage est dans l'ombre.",
+  // Fidélité (lot 10)
+  fid_fait_absent:
+    "{Section} : un fait daté, chiffré ou nommé n'est dans aucune réponse de la personne.",
   // Arbitre
   arb_ton: "Le ton de la page n'est pas assez direct, concret et chaleureux.",
   arb_incoherence: "Des passages de la page ne vont pas bien ensemble.",

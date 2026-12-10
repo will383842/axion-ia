@@ -2445,6 +2445,12 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   readonly motif: string;
 }> = [
   {
+    // Photos d'équipe (A0-01) : une photo est une donnée sur une personne ; décision de Will : aucune purge.
+    modele: "TeamMemberPhoto",
+    motif:
+      "photo mise à l'écart, jamais effacée (décision du 03/12/2026, aucune purge) ; la photo publique est retirée de la page Équipe par le circuit A0-01 ; une demande d'effacement alerte Will, qui décide ; l'export art. 15 la restitue (`photos`, métadonnées seulement).",
+  },
+  {
     // Annonces de challenge (fiche A1) : une ligne = « cet apporteur est traité pour ce challenge ». Aucune donnée
     // personnelle (un identifiant et l'issue d'un envoi), gardée comme les primes : c'est aussi la barrière « une seule
     // fois » — la supprimer ne retirerait rien à la personne et rouvrirait un envoi. Lue par l'export art. 15.

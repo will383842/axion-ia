@@ -148,7 +148,7 @@ vi.mock("@/lib/prisma", () => {
         return { id };
       }),
     },
-    apporteurAvenant: { findFirst: vi.fn(async () => null) },
+    apporteurAvenant: { findFirst: vi.fn(async () => null), findMany: vi.fn(async () => []) },
     $executeRaw: vi.fn(),
   };
   prisma.$transaction = async (f: (t: unknown) => Promise<unknown>) => {

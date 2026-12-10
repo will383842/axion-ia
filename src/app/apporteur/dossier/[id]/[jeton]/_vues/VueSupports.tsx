@@ -160,9 +160,10 @@ export async function VueSupports({
   const enConsole = estConsole(ctx);
   if (!code) {
     return (
-      <p className="mt-5 text-[18px] leading-relaxed" data-supports-sans-code="">
-        {T.consoleSansCode}
-      </p>
+      <div data-supports-sans-code="">
+        <p className="mt-5 text-[18px] leading-relaxed">{T.consoleSansCode}</p>
+        <p className="mt-3 text-[18px] leading-relaxed">{T.consoleSansCodeAide}</p>
+      </div>
     );
   }
   const modele = modeleCarte(identite, {

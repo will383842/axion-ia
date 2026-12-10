@@ -60,7 +60,8 @@ export async function avenantActif(apporteurId: string) {
 }
 
 /**
- * Les avenants 2.8 ENREGISTRÉS des apporteurs (clé : apporteurId). Table absente (fenêtre
+ * Les avenants ENREGISTRÉS des apporteurs (clé : apporteurId ; valeur : la LISTE de leurs avenants, du plus
+ * ancien au plus récent : un apporteur peut en porter plusieurs, jamais seulement le dernier). Table absente (fenêtre
  * app/worker, migration pas encore passée) : carte vide, la grille reste celle d'avant.
  *
  * Lecture PARTAGÉE : grille d'une ligne de commission, passage quotidien (bascule) et audit
@@ -70,12 +71,13 @@ export async function avenantActif(apporteurId: string) {
 export async function lireAvenantsEnregistres(
   apporteurIds: readonly string[],
   db: Pick<typeof prisma, "apporteurAvenant"> = prisma,
-): Promise<Map<string, unknown>> {
-  const m = new Map<string, unknown>();
+): Promise<Map<string, unknown[]>> {
+  const m = new Map<string, unknown[]>();
   if (apporteurIds.length === 0) return m;
   try {
     const ls = await db.apporteurAvenant.findMany({
       where: { apporteurId: { in: [...apporteurIds] }, statut: "enregistre" },
+      orderBy: { enregistreAt: "asc" },
       select: {
         apporteurId: true,
         statut: true,
@@ -85,14 +87,16 @@ export async function lireAvenantsEnregistres(
         texteContratSha256: true,
       },
     });
-    for (const l of ls) m.set(l.apporteurId, l);
+    // TOUS les avenants enregistrés de l'apporteur (n° 1, n° 2…), du plus ancien au plus récent :
+    // `regleDe` et `dateEffetAvenant` choisissent celui en vigueur à la date voulue.
+    for (const l of ls) m.set(l.apporteurId, [...(m.get(l.apporteurId) ?? []), l]);
   } catch (err) {
     if (!tableAbsente(err)) throw err;
   }
   return m;
 }
 
-/** L'avenant 2.8 ENREGISTRÉ d'un apporteur, ou `null` (même lecture que `lireAvenantsEnregistres`). */
+/** La LISTE des avenants ENREGISTRÉS d'un apporteur, ou `null` si aucun (même lecture que `lireAvenantsEnregistres`). */
 export async function lireAvenantEnregistre(
   apporteurId: string,
   db: Pick<typeof prisma, "apporteurAvenant"> = prisma,

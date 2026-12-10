@@ -73,7 +73,12 @@ import { passerPrisesEnCharge } from "./prise-en-charge-societe";
 import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien } from "./documents-joints";
 import { renvoyerEmailsArgentManques } from "./envoi-argent";
-import { enregistrerReservation, lireReservations, tableAbsente } from "./reservation-presentation";
+import {
+  enregistrerReservation,
+  lireReservations,
+  REGLES_AVEC_RENDEZ_VOUS,
+  tableAbsente,
+} from "./reservation-presentation";
 import { lireAvenantsEnregistres } from "./avenant/depot";
 import {
   basculeVersRendezVous,
@@ -396,6 +401,7 @@ type NomEtape =
   | "pages-equipe-rappels"
   | "a-verifier-en-retard"
   | "annonce-challenge"
+  | "codes-carte"
   | "demandes-compte-expirees";
 
 const ETAPES_FACTURATION: readonly NomEtape[] = [
@@ -481,6 +487,15 @@ async function passer(
     ["a-verifier-en-retard", async () => void (await alerterAVerifierEnRetard(maintenant))],
     // Annonce unique, éteinte par défaut ; aucune dépendance avec les autres étapes.
     ["annonce-challenge", () => etapeAnnonceChallenge(maintenant)],
+    // Carte de visite : le code `/c/<code>` est créé sans que l'apporteur n'ouvre rien (200 au plus par passage ;
+    // éteint avec l'interrupteur de la carte ; une erreur par apporteur est capturée dans l'étape).
+    [
+      "codes-carte",
+      async () => {
+        const { passerCodesCarte } = await import("./etape-code-carte");
+        await passerCodesCarte();
+      },
+    ],
     // AVANT la confirmation par le silence : une présentation qui bascule aujourd'hui ne doit pas
     // être confirmée par le silence dans le même passage.
     ["bascule-regle-rendez-vous", () => etapeBasculeRegleRendezVous(maintenant, bilan)],
@@ -2065,7 +2080,7 @@ async function etapeReservationsSansRendezVous(
       const lignes: Array<{ presentationId: string; reserveeJusquAt: Date }> =
         await prisma.presentationReservation.findMany({
           where: {
-            regle: "rendez_vous",
+            regle: { in: [...REGLES_AVEC_RENDEZ_VOUS] },
             echueAt: null,
             valideeAt: null,
             reserveeJusquAt: { gte: maintenant, lte: horizon },
@@ -2344,7 +2359,7 @@ async function alerterReservationEchue(
 async function rattraperAlertesEchues(maintenant: Date): Promise<void> {
   const lignes = await prisma.presentationReservation.findMany({
     where: {
-      regle: "rendez_vous",
+      regle: { in: [...REGLES_AVEC_RENDEZ_VOUS] },
       valideeAt: null,
       echueAt: { gte: ajouterJours(maintenant, -RATTRAPAGE_ALERTE_ECHUE_JOURS), lte: maintenant },
     },

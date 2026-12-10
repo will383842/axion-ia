@@ -56,7 +56,13 @@ import {
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { rendezVousRecevable } from "./regle-attribution";
 import { lireFenetresDesVisios } from "./fenetre-page";
-import { cleRendezVous, lireReservations, tableAbsente } from "./reservation-presentation";
+import {
+  cleRendezVous,
+  lireReservations,
+  regleAvecRendezVous,
+  REGLES_AVEC_RENDEZ_VOUS,
+  tableAbsente,
+} from "./reservation-presentation";
 
 type Motif = "email_exact" | "meme_entreprise" | "meme_siren";
 
@@ -345,7 +351,7 @@ export async function proposerPourRendezVous(e: {
     try {
       page = await prisma.presentationReservation.findMany({
         where: {
-          regle: "rendez_vous",
+          regle: { in: [...REGLES_AVEC_RENDEZ_VOUS] },
           echueAt: null,
           valideeAt: null,
           reserveeJusquAt: { gte: rdv.prisAt },
@@ -434,7 +440,7 @@ async function examinerPage(
   for (const c of candidates) {
     const r = reservations.get(c.id);
     // Sans ligne de réservation ouverte (règle « rendez_vous »), la présentation est d'avant.
-    if (!r || r.regle !== "rendez_vous" || r.echueAt || r.valideeAt) continue;
+    if (!r || !regleAvecRendezVous(r.regle) || r.echueAt || r.valideeAt) continue;
     // Règle du lot 2 : pris pendant la réservation, et pas tenu avant sa prise. SEUL « pas encore
     // tenu » n'est pas un refus ici (le dirigeant attendra) ; tout autre motif refuse.
     const recevable = rendezVousRecevable({
