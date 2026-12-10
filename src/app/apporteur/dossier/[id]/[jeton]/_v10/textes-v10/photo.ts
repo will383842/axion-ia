@@ -35,7 +35,7 @@ export const TEXTES_PHOTO_V10 = {
   retirerConfirmer: "Oui, retirer ma photo",
   retraitFait: "Votre photo est retirée. Vos initiales s'affichent à sa place.",
   retireeParAxion:
-    "Votre photo a été retirée par l'équipe d'Axion-IA.com. Vous pouvez en choisir une autre.",
+    "Votre photo a été retirée de votre page par l'équipe d'Axion-IA.com. Vous pouvez en choisir une autre, ou revenir à la précédente si elle est proposée.",
   refusGenerique:
     "Cette photo n'a pas pu être lue. Choisissez un fichier JPEG, PNG ou WebP, plus net. Votre photo actuelle reste en place.",
   limite:
