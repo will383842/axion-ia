@@ -32,7 +32,12 @@ describe("BarreSection", () => {
     expect(h).toContain("Autres pages");
     expect(h).toContain("Aller à…");
     expect((h.match(/<details/g) ?? []).length).toBe(2);
-    expect(h).toContain('href="/fr/secret/apporteurs/registre"');
+    expect(h).toContain('href="/fr/secret/apporteurs/documents"');
+    expect(h).not.toContain('href="/fr/secret/apporteurs/registre"');
+  });
+
+  it("le Registre est un onglet de la section Entreprises présentées", () => {
+    expect(barre("/apporteurs/entreprises")).toContain('href="/fr/secret/apporteurs/registre"');
   });
 
   it("Argent n'a pas d'« Autres pages »", () => {

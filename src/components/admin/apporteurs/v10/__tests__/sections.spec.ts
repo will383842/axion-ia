@@ -30,7 +30,7 @@ describe("sections de la barre (liste fermée, § 1.2 de la maquette)", () => {
       "Retirés",
       "Refusés ou terminés",
     ]);
-    expect(libelles(s.autres)).toEqual(["Documents du contrat", "Modèles d'e-mails", "Registre"]);
+    expect(libelles(s.autres)).toEqual(["Documents du contrat", "Modèles d'e-mails"]);
   });
 
   it("Entreprises présentées", () => {
@@ -113,6 +113,21 @@ describe("aucune adresse inventée ni changée", () => {
         "/fr/x/apporteurs/challenges",
       ].sort(),
     );
+  });
+
+  it("un chemin n'appartient qu'à une seule section (le Registre est dans Entreprises présentées)", () => {
+    const vues = new Map<string, string>();
+    for (const sec of toutes())
+      for (const p of [...sec.pages, ...sec.autres]) {
+        const dejaVue = vues.get(p.chemin + (p.requete ? `?${p.requete}` : ""));
+        expect(
+          dejaVue,
+          `${p.chemin} est dans « ${dejaVue} » et dans « ${sec.libelle} »`,
+        ).toBeUndefined();
+        vues.set(p.chemin + (p.requete ? `?${p.requete}` : ""), sec.libelle);
+      }
+    const sec = toutes().find((x) => x.pages.some((p) => p.chemin === "/apporteurs/registre"));
+    expect(sec?.cle).toBe("entreprises");
   });
 
   it("les onglets de la liste existent dans la page des apporteurs", () => {
