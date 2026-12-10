@@ -135,11 +135,13 @@ vi.mock("@/features/apporteurs-reseau/changement-iban-espace-lecture", () => ({
   })),
 }));
 
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import Page from "../../page";
 import { VueAccueilV10 } from "../VueAccueilV10";
 import { AccueilChargement } from "../accueil/AccueilChargement";
-import Chargement from "../../loading";
 
+const RACINE_JETON = join(__dirname, "..", "..");
 const BASE = `/apporteur/dossier/${ID}/jeton-valide`;
 const params = Promise.resolve({ id: ID, jeton: "jeton-valide" });
 const SIGNE = {
@@ -322,16 +324,11 @@ describe("Accueil : interrupteur éteint = rendu de main inchangé", () => {
     process.env.APPORTEUR_ESPACE_V10_PILOTES = ID;
     expect(await rendre()).toContain("data-premier-jour-v10");
   });
-  it("loading.tsx ne rend rien de visible interrupteur éteint", () => {
-    delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
-    expect(Chargement()).toBeNull();
-    expect(renderToStaticMarkup(<>{Chargement()}</>)).toBe("");
-  });
 });
 
 describe("Accueil V10 : chargement (squelette)", () => {
-  it("loading.tsx rend le squelette interrupteur allumé", () => {
-    expect(renderToStaticMarkup(<>{Chargement()}</>)).toContain("data-chargement-v10");
+  it("aucun loading.tsx à la racine [jeton] (il rendrait 200 au lieu de 404, interrupteur éteint)", () => {
+    expect(existsSync(join(RACINE_JETON, "loading.tsx"))).toBe(false);
   });
   it("aucun texte, hauteurs fixes (CLS = 0), annoncé comme chargement", () => {
     const html = renderToStaticMarkup(<AccueilChargement />);

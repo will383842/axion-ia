@@ -136,7 +136,9 @@ describe("montants : les mêmes que l'ancienne vue (D-APP-03 à D-APP-08)", () =
   });
 
   it("D-APP-07 : la reprise s'affiche avec son montant, comme avant", () => {
-    expect(texte(v10(JEUX["D-APP-07"]))).toContain("Reprise de 200,00 € hors taxes");
+    expect(texte(v10(JEUX["D-APP-07"]))).toContain(
+      "Journée qui ne compte plus : 200,00 € hors taxes",
+    );
   });
 
   it("D-APP-06 : le parrainage garde son montant, sans le nom du filleul", () => {
@@ -165,7 +167,8 @@ describe("montants : les mêmes que l'ancienne vue (D-APP-03 à D-APP-08)", () =
 describe("aucune trace de prime (challenges éteints)", () => {
   it("D-APP-05 : ni le mot, ni le montant, ni la section", () => {
     const h = v10(JEUX["D-APP-05"]);
-    const t = texte(h);
+    // La phrase du fondateur (« Comment lire cette page ») dit « votre prime » : ce n'est pas la prime de challenge.
+    const t = texte(h).replace(/votre prime est versée/g, "");
     expect(t).not.toMatch(/prime|challenge|Hors entreprise/i);
     expect(t).not.toContain("300,00");
   });

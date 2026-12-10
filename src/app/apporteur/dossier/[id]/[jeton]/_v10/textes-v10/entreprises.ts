@@ -38,7 +38,7 @@ export const TEXTES_ENTREPRISES = {
     annulee: "Commission annulée",
     a_qualifier: "Commission à qualifier",
     en_attente_vigilance: "Commission en attente de pièces",
-    reprise: "Commission reprise",
+    reprise: "Journée qui ne compte plus",
     retenue: "Commission retenue",
   } as Readonly<Record<string, string>>,
 

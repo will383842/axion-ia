@@ -57,8 +57,10 @@ export function VueMesCommissionsV10({
       .filter((c) => avecPrimes || c.nature !== NATURE_PRIME)
       .map((c) => ({ c, entreprise: null })),
   ].filter((l) => texteDeLaLigne(l.c) !== null);
-  const versees = lignes.filter((l) => l.c.etat === "versee");
-  const aVenir = lignes.filter((l) => l.c.etat !== "versee");
+  // Une ligne déjà déduite est réglée : elle rejoint « Versé », pas « À venir » avec « En cours ».
+  const reglee = (l: Ligne) => l.c.etat === "versee" || l.c.etat === "reprise_deduite";
+  const versees = lignes.filter(reglee);
+  const aVenir = lignes.filter((l) => !reglee(l));
   const sansCommission = vue.entreprises.filter((e) => e.commissions.length === 0);
   const rien = vue.virements.length === 0 && lignes.length === 0;
   const liste = (xs: Ligne[]) => (

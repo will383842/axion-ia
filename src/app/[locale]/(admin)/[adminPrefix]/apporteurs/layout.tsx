@@ -15,18 +15,7 @@
  * connaître la page active. C'est la petite île client `SousNavApporteurs`
  * (`useSelectedLayoutSegments`) qui la lit.
  */
-import { headers } from "next/headers";
-
 import { SousNavApporteurs } from "@/components/admin/apporteurs/SousNavApporteurs";
-import { BarreSection } from "@/components/admin/apporteurs/v10/BarreSection";
-import { FilApporteurs } from "@/components/admin/apporteurs/v10/FilApporteurs";
-import {
-  cheminRelatif,
-  resoudre,
-  sectionsConsoleV10,
-} from "@/components/admin/apporteurs/v10/sections";
-import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
-import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 
 export default async function ApporteursLayout({
   children,
@@ -36,25 +25,6 @@ export default async function ApporteursLayout({
   params: Promise<{ adminPrefix: string }>;
 }): Promise<React.ReactElement> {
   const { adminPrefix } = await params;
-  // Console V10 (interrupteur éteint par défaut) : barre de section et fil d'Ariane serveur.
-  if (consoleV10Active()) {
-    const base = `/fr/${adminPrefix}`;
-    const chemin = (await headers()).get("x-pathname") ?? "";
-    const resolution = resoudre(
-      sectionsConsoleV10({
-        challengesActifs: challengesConsoleActifs(),
-        annee: new Date().getFullYear(),
-      }),
-      cheminRelatif(chemin, adminPrefix),
-    );
-    return (
-      <div className="admin-ton-dossier admin-ton-apporteurs admin-ton-apporteurs-v10">
-        <FilApporteurs base={base} resolution={resolution} />
-        <BarreSection base={base} resolution={resolution} />
-        {children}
-      </div>
-    );
-  }
   return (
     <div className="admin-ton-dossier admin-ton-apporteurs">
       <SousNavApporteurs base={`/fr/${adminPrefix}/apporteurs`} />
