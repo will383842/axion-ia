@@ -185,6 +185,8 @@ export const env = createEnv({
     // APPORTEUR_CARTE_VISITE_ENABLED et APPORTEUR_SUPPORTS_FICHES_ENABLED : site, éteints par défaut.
     APPORTEUR_CARTE_VISITE_ENABLED: z.string().optional(),
     APPORTEUR_SUPPORTS_FICHES_ENABLED: z.string().optional(),
+    // APPORTEUR_KIT_RESEAUX_ENABLED : site, éteint par défaut (4e famille « Mon kit réseaux » de « Mes supports »).
+    APPORTEUR_KIT_RESEAUX_ENABLED: z.string().optional(),
     // RESERVATION_DIRECTE_ACTIVE : site.
     RESERVATION_DIRECTE_ACTIVE: z.string().optional(),
     // Boîte d'Axion IA qui reçoit les essais de la console (jamais le prospect). Lue par le WORKER.
@@ -921,6 +923,7 @@ export const env = createEnv({
     APPORTEUR_CHANGEMENT_IBAN_ENABLED: process.env.APPORTEUR_CHANGEMENT_IBAN_ENABLED,
     APPORTEUR_CARTE_VISITE_ENABLED: process.env.APPORTEUR_CARTE_VISITE_ENABLED,
     APPORTEUR_SUPPORTS_FICHES_ENABLED: process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED,
+    APPORTEUR_KIT_RESEAUX_ENABLED: process.env.APPORTEUR_KIT_RESEAUX_ENABLED,
     RESERVATION_DIRECTE_ACTIVE: process.env.RESERVATION_DIRECTE_ACTIVE,
     QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI: process.env.QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI,
     IDCC_OPCO_IMPORT_ENABLED: process.env.IDCC_OPCO_IMPORT_ENABLED,

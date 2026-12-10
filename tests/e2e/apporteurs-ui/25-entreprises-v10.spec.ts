@@ -1,0 +1,67 @@
+// Parcours 25 — « Mes entreprises » et « Demandes de rappel » dans le nouveau design (DS-5, E-04 et E-04b).
+// Demande un serveur lancé avec le V10 allumé pour l'apporteur semé (APPORTEUR_ESPACE_V10_PILOTES=<id> ou
+// APPORTEUR_ESPACE_V10_ENABLED=true) et E2E_ESPACE_V10=1 ; sinon la spec se saute. Bac à sable seulement.
+import { expect, test } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
+import { refuserCookies } from "./outillage/aides";
+import { apporteurMonde, monde, type ApporteurMonde } from "./outillage/campagne";
+import { capturerEcran } from "./outillage/captures-v10";
+
+test.describe.configure({ timeout: 300_000 });
+sauterSansBacASable();
+test.skip(
+  process.env["E2E_ESPACE_V10"] !== "1",
+  "serveur sans le V10 allumé pour l'apporteur semé",
+);
+
+let ap: ApporteurMonde;
+test.beforeAll(() => {
+  monde("purger-challenges");
+  ap = apporteurMonde("cadre-v10");
+});
+const adresse = (suite = "") => `${ap.lien.replace(/\/$/, "")}${suite}`;
+
+for (const largeur of [390, 1280] as const) {
+  test.describe(`@apporteur parcours 25 — ${largeur} px`, () => {
+    test.use({ viewport: { width: largeur, height: largeur >= 768 ? 900 : 740 } });
+
+    test(`25.${largeur}.a onglets et bande de résumé, sans débordement`, async ({ page }) => {
+      await refuserCookies(page);
+      await page.goto(adresse("/entreprises"), { waitUntil: "domcontentloaded" });
+      await expect(page.locator("main h1")).toHaveText("Mes entreprises", { timeout: 120_000 });
+      const onglets = page.getByRole("navigation", { name: "Dans cette rubrique" });
+      await expect(onglets.getByRole("link", { name: "Mes déclarations" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      for (const absent of ["Trouver", "Ma liste", "Mes échanges"])
+        await expect(onglets.getByText(absent)).toHaveCount(0);
+      const d = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(d).toBeLessThanOrEqual(0);
+      await capturerEcran(page, "entreprises", "rempli");
+    });
+
+    test(`25.${largeur}.b une tuile filtre la liste (lien GET, sans JavaScript)`, async ({
+      page,
+    }) => {
+      await refuserCookies(page);
+      await page.goto(adresse("/entreprises"), { waitUntil: "domcontentloaded" });
+      await page.getByRole("link", { name: /Protégées/ }).click();
+      await expect(page).toHaveURL(/\?etat=protegees$/);
+      await expect(page.getByRole("link", { name: "Voir toutes mes entreprises" })).toBeVisible();
+      await capturerEcran(page, "entreprises", "filtre");
+    });
+
+    test(`25.${largeur}.c demandes de rappel : heure limite, jamais de décompte`, async ({
+      page,
+    }) => {
+      await refuserCookies(page);
+      await page.goto(adresse("/demandes"), { waitUntil: "domcontentloaded" });
+      await expect(page.locator("main h1")).toHaveText("Demandes de rappel", { timeout: 120_000 });
+      await expect(page.getByText(/encore/i)).toHaveCount(0);
+      await capturerEcran(page, "demandes", "rempli");
+    });
+  });
+}

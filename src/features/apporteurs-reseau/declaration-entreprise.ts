@@ -45,7 +45,7 @@ import { consommerSiRedeclaration, lireIdsEnAttente } from "./file-attente";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
 import { creerPresentation, nomComplet, presentationOccupe } from "./presentations";
 import { MESSAGE_CONFLIT_SERIALISATION } from "./serialisation";
-import { versReservationProvisoire } from "./regle-attribution";
+import { reservationPourAffichage, versReservationProvisoire } from "./regle-attribution";
 import { lireReservations } from "./reservation-presentation";
 import {
   etatPrestation,
@@ -99,11 +99,16 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
   });
   const commissions = await lireCommissionsDesPresentations(l.map((p) => p.id));
   const enAttente = await lireIdsEnAttente(l.map((p) => p.id));
+  const reservations = await lireReservations(l.map((p) => p.id));
   const out: DeclarationVue[] = [];
   for (const p of l) {
     const e = enAttente.has(p.id)
       ? ({ etat: "en_attente", jusquAu: null } as const)
-      : etatPourApporteur(p);
+      : etatPourApporteur(
+          p,
+          new Date(),
+          reservationPourAffichage(p.recueAt, reservations.get(p.id)),
+        );
     if (e)
       out.push({
         id: p.id,
