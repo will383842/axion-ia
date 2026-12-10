@@ -139,13 +139,28 @@ function LienPanneau({ o, actif, href }: { o: Onglet; actif: boolean; href: stri
   );
 }
 
-function LienBarre({ o, actif, href }: { o: Onglet; actif: boolean; href: string | null }) {
+function LienBarre({
+  o,
+  actif,
+  href,
+  photo,
+}: {
+  o: Onglet;
+  actif: boolean;
+  href: string | null;
+  /** « Moi » (DS-18) : la photo du dossier à la place de l'icône ; `null` partout ailleurs et en console. */
+  photo?: { nom: string; base: string } | null;
+}) {
   const contenu = (
     <>
       <span
         className={`flex h-7 w-14 items-center justify-center rounded-full ${actif ? "bg-terracotta text-white" : ""}`}
       >
-        <Icone nom={ICONE[o]} taille={24} />
+        {photo ? (
+          <PhotoCadre nom={photo.nom} base={photo.base} className="size-7 text-[12px]" />
+        ) : (
+          <Icone nom={ICONE[o]} taille={24} />
+        )}
       </span>
       <span className="text-center leading-tight">{libelle(o, true)}</span>
     </>
@@ -351,7 +366,13 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         className={`bg-mocha ${enConsole ? "sticky" : "fixed"} inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] auto-cols-fr grid-flow-col pb-[env(safe-area-inset-bottom)] min-[900px]:hidden ${rangees}`}
       >
         {dansLeBas.map((o) => (
-          <LienBarre key={o} o={o} actif={o === actifMenu} href={lien(o)} />
+          <LienBarre
+            key={o}
+            o={o}
+            actif={o === actifMenu}
+            href={lien(o)}
+            photo={o === "mapage" && !enConsole ? { nom: prenom, base } : null}
+          />
         ))}
       </nav>
     </div>

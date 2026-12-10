@@ -25,7 +25,7 @@ export function PhotoCadre({
           alt=""
           width={256}
           height={256}
-          loading="lazy"
+          loading="eager"
           decoding="async"
           className="absolute inset-0 size-full rounded-full object-cover text-transparent"
         />

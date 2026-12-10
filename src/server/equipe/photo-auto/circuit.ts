@@ -64,6 +64,8 @@ export interface ResultatPhotoAuto {
   motif?: MotifRefusAuto;
   /** Où la photo apparaît (réponse « mise à jour partout »). */
   endroits?: string[];
+  /** Cas que l'écran distingue sans lire la phrase : pas de fiche, pas de précédente. */
+  code?: "sans_fiche" | "aucune_precedente";
 }
 
 const indisponible = (): ResultatPhotoAuto => ({
@@ -146,7 +148,12 @@ export async function changerPhotoApporteur(e: {
   const maintenant = new Date();
   if (!(await photoAutoActive())) return indisponible();
   const fiche = await lireFiche(e.dossier.id);
-  if (!fiche) return { etat: "verification_indisponible", message: TEXTES_PHOTO.sansFiche };
+  if (!fiche)
+    return {
+      etat: "verification_indisponible",
+      message: TEXTES_PHOTO.sansFiche,
+      code: "sans_fiche",
+    };
   if (ficheBloquee(fiche)) return indisponible();
   await abandonnerAnciennes(fiche.id, maintenant);
   if (await limiteAtteinte(fiche.id, maintenant)) return limite();
@@ -299,13 +306,23 @@ export async function revenirPhotoPrecedente(e: {
   const maintenant = new Date();
   if (!(await photoAutoActive())) return indisponible();
   const fiche = await lireFiche(e.dossier.id);
-  if (!fiche) return { etat: "verification_indisponible", message: TEXTES_PHOTO.sansFiche };
+  if (!fiche)
+    return {
+      etat: "verification_indisponible",
+      message: TEXTES_PHOTO.sansFiche,
+      code: "sans_fiche",
+    };
   if (ficheBloquee(fiche)) return indisponible();
   await abandonnerAnciennes(fiche.id, maintenant);
   if (await limiteAtteinte(fiche.id, maintenant)) return limite();
 
   const cible = await precedenteUtilisable(fiche.id);
-  if (!cible) return { etat: "photo_en_place", message: TEXTES_PHOTO.aucunePrecedente };
+  if (!cible)
+    return {
+      etat: "photo_en_place",
+      message: TEXTES_PHOTO.aucunePrecedente,
+      code: "aucune_precedente",
+    };
 
   let jeton: string | null = null;
   let neuf = false;
@@ -406,7 +423,12 @@ export async function retirerPhotoParLaPersonne(e: {
   const maintenant = new Date();
   if (!(await photoAutoActive())) return indisponible();
   const fiche = await lireFiche(e.dossier.id);
-  if (!fiche) return { etat: "verification_indisponible", message: TEXTES_PHOTO.sansFiche };
+  if (!fiche)
+    return {
+      etat: "verification_indisponible",
+      message: TEXTES_PHOTO.sansFiche,
+      code: "sans_fiche",
+    };
   if (ficheBloquee(fiche)) return indisponible();
   try {
     const res = await prisma.$transaction(async (tx) => {

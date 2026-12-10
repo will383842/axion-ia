@@ -12,7 +12,8 @@ export function messageEtat(e: {
   note: Note | null;
   pagePubliee: boolean;
 }): string {
-  if (e.note === "retour") return "Votre photo précédente est de nouveau en place partout.";
+  if (e.note === "retour") return T.retourFait;
+  if (e.note === "trop_lourde") return T.tropLourde;
   if (e.note === "aucune_precedente") return T.aucunePrecedente;
   if (e.note === "sans_fiche") return T.sansFiche;
   switch (e.etat) {
@@ -23,10 +24,7 @@ export function messageEtat(e: {
     case "verification_en_cours":
       return T.verification;
     case "mise_a_jour_partout":
-      return "Elle apparaît dans votre espace, sur votre page publique et dans vos images pour les réseaux.".replace(
-        " sur votre page publique et",
-        e.pagePubliee ? " sur votre page publique et" : "",
-      );
+      return e.pagePubliee ? T.partoutAvecPage : T.partoutSansPage;
     case "a_refaire":
       return e.motif ? texteRefus(e.motif) : T.refusGenerique;
     case "limite_du_jour":

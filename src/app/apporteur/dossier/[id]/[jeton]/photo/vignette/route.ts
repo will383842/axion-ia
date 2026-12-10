@@ -32,9 +32,17 @@ export async function GET(
   try {
     const fiche = await prisma.teamMember.findUnique({
       where: { apporteurReseauId: dossier.id },
-      select: { photoUrl256: true, photoEffaceeAt: true, erasureRequestedAt: true },
+      select: {
+        photoUrl256: true,
+        photoKind: true,
+        photoEtat: true,
+        photoEffaceeAt: true,
+        erasureRequestedAt: true,
+      },
     });
     if (!fiche || fiche.photoEffaceeAt || fiche.erasureRequestedAt) return NON_TROUVE();
+    // Photo masquée par la console (`photoEtat` « aucune ») ou pas encore validée : rien à montrer.
+    if (fiche.photoKind !== "reelle" || fiche.photoEtat !== "validee") return NON_TROUVE();
     const jetonPhoto = jetonDeUrl(fiche.photoUrl256);
     if (!jetonPhoto) return NON_TROUVE();
     const octets = await readFile(join(racinePublique(), `${jetonPhoto}-256.webp`));

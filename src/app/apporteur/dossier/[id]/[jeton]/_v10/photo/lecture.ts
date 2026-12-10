@@ -16,6 +16,8 @@ export interface VuePhoto {
   etat: EtatPhotoEspace;
   aPrecedente: boolean;
   pagePubliee: boolean;
+  /** Axion-IA.com a retiré la dernière photo et la photo précédente a été remise (retrait depuis la console, DS-25). */
+  retireeParAxionRemise: boolean;
 }
 
 /** Lit l'état de la photo du dossier. `recent` : le résultat qu'on vient d'obtenir (lu dans l'adresse, liste fermée). */
@@ -30,6 +32,8 @@ export async function lireVuePhoto(
       id: true,
       status: true,
       photoUrl256: true,
+      photoKind: true,
+      photoEtat: true,
       photoEffaceeAt: true,
       erasureRequestedAt: true,
     },
@@ -41,9 +45,17 @@ export async function lireVuePhoto(
       etat: "sans_photo",
       aPrecedente: false,
       pagePubliee: false,
+      retireeParAxionRemise: false,
     };
   }
-  const aPhoto = !!fiche.photoUrl256 && !fiche.photoEffaceeAt && !fiche.erasureRequestedAt;
+  // Une photo « masquée » (retirée par la console : `photoEtat` à « aucune ») n'est plus une photo, même si un reste
+  // d'adresse traîne : seule la photo réelle et validée (état posé par le circuit) compte.
+  const aPhoto =
+    !!fiche.photoUrl256 &&
+    fiche.photoKind === "reelle" &&
+    fiche.photoEtat === "validee" &&
+    !fiche.photoEffaceeAt &&
+    !fiche.erasureRequestedAt;
   const lignes = await lireHistoriquePhotos(fiche.id);
   const derniere = lignes[0] ?? null;
   const enCours =
@@ -73,11 +85,22 @@ export async function lireVuePhoto(
     },
     select: { id: true },
   });
+  // Retrait console + photo précédente remise : la photo en place a été publiée APRÈS le retrait (même instant au
+  // plus tôt). Un retrait console d'une photo « précédente » laisse, lui, la photo en place plus ancienne que lui.
+  const enPlace = lignes.find((l) => l.etat === "publiee") ?? null;
+  const retireeParAxionRemise =
+    aPhoto &&
+    derniere?.etat === "retiree" &&
+    derniere.retraitOrigine === "console" &&
+    !!derniere.retireeAt &&
+    !!enPlace?.publieeAt &&
+    enPlace.publieeAt.getTime() >= derniere.retireeAt.getTime();
   return {
     aFiche: true,
     aPhoto,
     etat,
     aPrecedente: precedente !== null,
     pagePubliee: fiche.status === "publie",
+    retireeParAxionRemise,
   };
 }

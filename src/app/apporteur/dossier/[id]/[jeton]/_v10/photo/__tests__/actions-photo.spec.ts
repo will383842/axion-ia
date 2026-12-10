@@ -17,7 +17,7 @@ const m = vi.hoisted(() => ({
   revenir: vi.fn(),
   retirer: vi.fn(),
   v10: vi.fn(() => true),
-  limite: vi.fn(async () => ({ allowed: true })),
+  limite: vi.fn(async (..._a: unknown[]) => ({ allowed: true })),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
@@ -32,6 +32,7 @@ vi.mock("@/server/equipe/photo-auto/circuit", () => ({
   retirerPhotoParLaPersonne: m.retirer,
 }));
 
+import { TEXTES_PHOTO_V10 as T } from "../../textes-v10/photo";
 import { changerPhotoAction, retirerPhotoAction, revenirPhotoAction } from "../actions-photo";
 
 const DOSSIER = { id: ID_A, statut: "contrat_signe", prenom: "Camille", nom: "X", versionLien: 1 };
@@ -122,16 +123,54 @@ describe("résultats", () => {
     const r = await va(changerPhotoAction(fd(ID_A, "jeton-a", { photo: photo() })));
     expect(r).toContain("r=verification_indisponible");
   });
-  it("trop de demandes : limite du jour, circuit non appelé", async () => {
+  it("limiteur technique (ou Redis en panne) : « réessayez dans quelques minutes », jamais « 3 fois », circuit non appelé", async () => {
     m.limite.mockResolvedValue({ allowed: false });
-    const r = await va(changerPhotoAction(fd(ID_A, "jeton-a", { photo: photo() })));
-    expect(r).toContain("r=limite_du_jour");
+    for (const a of [changerPhotoAction, revenirPhotoAction]) {
+      const r = await va(a(fd(ID_A, "jeton-a", { photo: photo() })));
+      expect(r).toContain("r=verification_indisponible");
+      expect(r).not.toContain("limite_du_jour");
+    }
     expect(m.changer).not.toHaveBeenCalled();
+    expect(m.revenir).not.toHaveBeenCalled();
+    expect(m.limite.mock.calls[0]![1]).toMatchObject({ surPanne: "refuser" });
+    expect(T.reessayerPlusTard).toContain("Réessayez dans quelques minutes");
+  });
+  it("la vraie limite de 3 par jour vient du circuit : limite_du_jour", async () => {
+    m.changer.mockResolvedValue({ etat: "limite_du_jour", message: "" });
+    expect(await va(changerPhotoAction(fd(ID_A, "jeton-a", { photo: photo() })))).toContain(
+      "r=limite_du_jour",
+    );
+  });
+  it("photo prise avec l'appareil (champ photo_prise) : acceptée comme « photo »", async () => {
+    m.changer.mockResolvedValue({ etat: "mise_a_jour_partout", message: "" });
+    const f = fd(ID_A, "jeton-a", { photo_prise: photo() });
+    await va(changerPhotoAction(f));
+    expect(m.changer).toHaveBeenCalledTimes(1);
+  });
+  it("fichier de plus de 12 Mo : « trop lourde », pas « n'a pas pu être lue »", async () => {
+    const gros = new File([new Uint8Array(12 * 1024 * 1024 + 1)], "g.jpg", { type: "image/jpeg" });
+    const r = await va(changerPhotoAction(fd(ID_A, "jeton-a", { photo: gros })));
+    expect(r).toContain("n=trop_lourde");
+    expect(m.changer).not.toHaveBeenCalled();
+  });
+  it("circuit sans fiche (code) : note dédiée, sans lire la phrase", async () => {
+    m.changer.mockResolvedValue({
+      etat: "verification_indisponible",
+      message: "x",
+      code: "sans_fiche",
+    });
+    expect(await va(changerPhotoAction(fd(ID_A, "jeton-a", { photo: photo() })))).toContain(
+      "n=sans_fiche",
+    );
   });
   it("retour à la précédente : note « retour » ; sans précédente : note dédiée", async () => {
     m.revenir.mockResolvedValueOnce({ etat: "mise_a_jour_partout", message: "" });
     expect(await va(revenirPhotoAction(fd(ID_A, "jeton-a")))).toContain("n=retour");
-    m.revenir.mockResolvedValueOnce({ etat: "photo_en_place", message: "" });
+    m.revenir.mockResolvedValueOnce({
+      etat: "photo_en_place",
+      message: "",
+      code: "aucune_precedente",
+    });
     expect(await va(revenirPhotoAction(fd(ID_A, "jeton-a")))).toContain("n=aucune_precedente");
   });
 });

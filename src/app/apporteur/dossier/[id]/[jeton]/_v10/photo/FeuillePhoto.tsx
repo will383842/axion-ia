@@ -7,7 +7,8 @@ import { TEXTES_PHOTO_V10 as T } from "../textes-v10/photo";
  * La feuille « Choisir / Changer de photo » : basse sur téléphone, panneau de 480 px sur ordinateur (bloc Feuille).
  * `ChampPhoto` est RÉEMPLOYÉ tel quel (le seul JavaScript client de l'écran : réduction avant envoi, aperçu). Le
  * formulaire est natif : sans JavaScript, le fichier part tel quel et le serveur le réduit et le contrôle.
- * `capture="user"` sur un second champ n'est pas ajouté : le sélecteur du téléphone propose déjà l'appareil photo.
+ * Deux gestes : « Choisir une photo » (galerie) et « Prendre une photo » (`capture="user"`, appareil photo avant).
+ * L'aperçu est en cercle (cadrage au centre, comme le serveur) : aucune bibliothèque de recadrage côté client.
  */
 export function FeuillePhoto({
   id,
@@ -26,7 +27,9 @@ export function FeuillePhoto({
         <p className="text-fg-soft text-[18px]">{T.conseil}</p>
         <p className="text-fg-soft mt-1 text-[16px]">{T.apercuCercle}</p>
         <ChampPhoto
-          choisir={T.prendre + " ou " + T.choisir.toLowerCase()}
+          prendre={T.prendre}
+          cercle
+          choisir={T.choisir}
           changer={T.changer}
           alt={T.apercuAlt}
           preparation={T.preparation}

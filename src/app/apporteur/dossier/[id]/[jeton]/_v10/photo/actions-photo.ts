@@ -59,9 +59,8 @@ async function tropDeDemandes(dossierId: string): Promise<boolean> {
 function versLeResultat(base: string, r: ResultatPhotoAuto, note?: "retour"): never {
   const etat = r.etat;
   if (etat === "sans_photo") redirect(`${base}/photo`);
-  if (etat === "verification_indisponible" && r.message.startsWith("Votre photo s'ajoute"))
-    redirect(adresseResultat(base, { etat, note: "sans_fiche" }));
-  if (etat === "photo_en_place")
+  if (r.code === "sans_fiche") redirect(adresseResultat(base, { etat, note: "sans_fiche" }));
+  if (r.code === "aucune_precedente")
     redirect(adresseResultat(base, { etat, note: "aucune_precedente" }));
   redirect(adresseResultat(base, { etat, motif: r.motif, note }));
 }
@@ -69,11 +68,18 @@ function versLeResultat(base: string, r: ResultatPhotoAuto, note?: "retour"): ne
 export async function changerPhotoAction(fd: FormData): Promise<void> {
   const a = await acces(fd);
   if (!a) redirect("/apporteur/dossier/retrouver");
-  const fichier = fd.get("photo");
-  if (!(fichier instanceof File) || fichier.size === 0 || fichier.size > OCTETS_MAX)
-    redirect(adresseResultat(a.base, { etat: "a_refaire" }));
+  // « Choisir » (galerie) et « Prendre » (appareil photo) : le fichier non vide, l'un ou l'autre.
+  const fichiers = [fd.get("photo"), fd.get("photo_prise")].filter(
+    (f): f is File => f instanceof File && f.size > 0,
+  );
+  const fichier = fichiers[0];
+  if (!fichier) redirect(adresseResultat(a.base, { etat: "a_refaire" }));
+  if (fichier.size > OCTETS_MAX)
+    redirect(adresseResultat(a.base, { etat: "a_refaire", note: "trop_lourde" }));
+  // Le limiteur technique (30 par heure, refus en cas de panne Redis) n'est PAS la limite de 3 par jour : celle-là est
+  // comptée par le circuit. Quand il refuse, on dit « réessayez dans quelques minutes » (G-07), jamais « 3 fois ».
   if (await tropDeDemandes(a.dossier.id))
-    redirect(adresseResultat(a.base, { etat: "limite_du_jour" }));
+    redirect(adresseResultat(a.base, { etat: "verification_indisponible" }));
   const octets = Buffer.from(await fichier.arrayBuffer());
   let r: ResultatPhotoAuto;
   try {
@@ -89,7 +95,7 @@ export async function revenirPhotoAction(fd: FormData): Promise<void> {
   const a = await acces(fd);
   if (!a) redirect("/apporteur/dossier/retrouver");
   if (await tropDeDemandes(a.dossier.id))
-    redirect(adresseResultat(a.base, { etat: "limite_du_jour" }));
+    redirect(adresseResultat(a.base, { etat: "verification_indisponible" }));
   let r: ResultatPhotoAuto;
   try {
     r = await revenirPhotoPrecedente({ dossier: a.dossier });

@@ -35,6 +35,8 @@ beforeEach(() => {
   );
   m.fiche.mockResolvedValue({
     photoUrl256: `/api/equipe/photo/${JETON}/256`,
+    photoKind: "reelle",
+    photoEtat: "validee",
     photoEffaceeAt: null,
     erasureRequestedAt: null,
   });
@@ -67,6 +69,22 @@ describe("vignette de l'espace", () => {
       erasureRequestedAt: null,
     });
     expect((await appel(ID_A, "ok")).status).toBe(404);
+  });
+  it("photo masquée par la console (photoEtat « aucune », adresse gardée) : 404, aucun fichier lu", async () => {
+    m.fiche.mockResolvedValueOnce({
+      photoUrl256: `/api/equipe/photo/${JETON}/256`,
+      photoKind: "avatar",
+      photoEtat: "aucune",
+      photoEffaceeAt: null,
+      erasureRequestedAt: null,
+    });
+    expect((await appel(ID_A, "ok")).status).toBe(404);
+    expect(m.lire).not.toHaveBeenCalled();
+  });
+  it("id d'un autre dossier avec le jeton de A : 404, aucune lecture de fiche", async () => {
+    const r = await appel("6f1c2a3b-4d5e-4f60-8a7b-ffffffffffff", "ok");
+    expect(r.status).toBe(404);
+    expect(m.fiche).not.toHaveBeenCalled();
   });
   it("V10 éteint : 404", async () => {
     m.v10.mockReturnValue(false);

@@ -36,12 +36,17 @@ export const TEXTES_PHOTO_V10 = {
   retraitFait: "Votre photo est retirée. Vos initiales s'affichent à sa place.",
   retireeParAxion:
     "Votre photo a été retirée de votre page par l'équipe d'Axion-IA.com. Vous pouvez en choisir une autre, ou revenir à la précédente si elle est proposée.",
+  retireeParAxionRemise:
+    "L'équipe d'Axion-IA.com a retiré votre dernière photo. Votre photo précédente est de nouveau en place. Vous pouvez en choisir une autre quand vous voulez.",
   refusGenerique:
     "Cette photo n'a pas pu être lue. Choisissez un fichier JPEG, PNG ou WebP, plus net. Votre photo actuelle reste en place.",
   limite:
     "Vous avez déjà changé votre photo 3 fois aujourd'hui. Vous pourrez la changer de nouveau demain.",
   reessayerPlusTard: "Réessayez dans quelques minutes. Votre photo actuelle reste en place.",
   aucunePrecedente: "Aucune photo précédente n'est disponible.",
+  partoutAvecPage:
+    "Elle apparaît dans votre espace, sur votre page publique et dans vos images pour les réseaux.",
+  partoutSansPage: "Elle apparaît dans votre espace et dans vos images pour les réseaux.",
   retourFait: "Votre photo précédente est de nouveau en place partout.",
   sansFiche: "Votre photo s'ajoute depuis Ma page.",
   lienMaPage: "Aller à Ma page",

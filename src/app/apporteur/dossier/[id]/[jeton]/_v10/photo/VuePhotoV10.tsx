@@ -42,6 +42,14 @@ export function VuePhotoV10({
           <p className="text-fg-soft text-[18px]">{vue.aPhoto ? T.photoActuelle : T.sansPhoto}</p>
         </Carte>
 
+        {vue.retireeParAxionRemise && resultat.etat === null ? (
+          <Carte>
+            <p role="status" className="text-fg text-[18px]" data-etat="retiree_remise">
+              {T.retireeParAxionRemise}
+            </p>
+          </Carte>
+        ) : null}
+
         <CarteEtat
           etat={etat}
           motif={resultat.motif}

@@ -122,3 +122,16 @@ export const changerStatut = (apporteurId: string, statut: string): void => {
 export const changementIbanOuvert = (apporteurId: string): void => {
   monde("changement-iban-ouvert", { apporteurId });
 };
+
+/** Joue une commande de `photo.ts` (monde de la photo, DS-18 : base locale seulement). */
+export function monde_photo<T = Record<string, unknown>>(
+  commande: string,
+  args: Record<string, unknown> = {},
+): T {
+  const sortie = execFileSync(
+    "npx",
+    ["tsx", "tests/e2e/apporteurs-ui/outillage/photo.ts", commande, JSON.stringify(args)],
+    { encoding: "utf8", timeout: 240_000 },
+  );
+  return JSON.parse(sortie.trim().split("\n").pop()!) as T;
+}
