@@ -1,7 +1,8 @@
 import type { BlocFiche } from "../types";
 
 /** Le QR mène à la page de la personne si elle est en ligne, sinon à l'accueil (route `/c/<code>`). */
-export const PHRASE_QR_EN_LIGNE = "Scannez le code : vous arrivez sur ma page web, d’où vous réservez.";
+export const PHRASE_QR_EN_LIGNE =
+  "Scannez le code : vous arrivez sur ma page web, d’où vous réservez.";
 export const PHRASE_QR_HORS_LIGNE = "Scannez le code pour réserver sur axion-ia.com.";
 
 /** L'appel à l'action de TOUTES les fiches : le Diagnostic IA, gratuit, 45 minutes, sans engagement. */
