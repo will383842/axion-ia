@@ -349,8 +349,8 @@ export function assemblerEspaceCommissions(e: {
       etat: etat.etat,
       // Une date seulement si elle vient de `PresentationReservation` (jamais des 6 mois de `protegeeJusquAt`).
       reserveeJusquAu: r && etat.etat === "reservee" ? etat.jusquAu : null,
-      // La date de l'état, la même que « Vos déclarations » (seulement avec une ligne de réservation).
-      jusquAu: r ? etat.jusquAu : null,
+      // La date de l'état, la même que « Vos déclarations » et l'accueil (avec ou sans ligne de réservation).
+      jusquAu: etat.jusquAu,
       valideeLe: r?.valideeAt ?? null,
       commissions: parPresentation.get(p.id) ?? [],
     });

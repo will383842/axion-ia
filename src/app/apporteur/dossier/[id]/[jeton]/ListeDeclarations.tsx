@@ -17,15 +17,6 @@ const STYLE: Record<EtatDeclaration, string> = {
   validee: "bg-sage-soft text-sage",
 };
 
-/** « 05/04/2027 », heure de Paris. */
-const dateCourte = (d: Date) =>
-  d.toLocaleDateString("fr-FR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
-
 const date = (d: Date) =>
   d.toLocaleDateString("fr-FR", {
     day: "numeric",
@@ -84,7 +75,7 @@ export function ListeDeclarations({
                 {d.horsGrille ? <p className="text-fg-soft text-[15px]">{T.horsGrille}</p> : null}
               </div>
               <span className={`${STYLE[d.etat]} rounded-full px-3 py-1 text-[18px] font-bold`}>
-                {texteEtat(d.etat, d.jusquAu, dateCourte)}
+                {texteEtat(d.etat, d.jusquAu, date)}
               </span>
             </li>
           ))}

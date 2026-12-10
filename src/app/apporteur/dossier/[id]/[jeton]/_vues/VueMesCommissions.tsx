@@ -130,7 +130,7 @@ export function VueMesCommissions({
               <li key={e.cle} className="bg-paper border-border rounded-2xl border p-4">
                 <h3 className="text-[18px] font-bold">{e.denomination}</h3>
                 <p className="text-fg-soft text-[16px]">{T.presentee(date(e.presenteeLe))}</p>
-                <p className="text-[16px]">
+                <p className="text-[18px]">
                   {e.valideeLe && e.etat !== "validee" ? `${T.validee(date(e.valideeLe))} · ` : ""}
                   {texteEtatDeclaration(e.etat, e.jusquAu, date, e.valideeLe)}
                 </p>

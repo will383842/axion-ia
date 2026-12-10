@@ -56,9 +56,7 @@ export function etatPourApporteur(
       if (reservation)
         return {
           etat: "terminee",
-          jusquAu: reservation.validee
-            ? (p.protegeeJusquAt ?? reservation.reserveeJusquAt)
-            : reservation.reserveeJusquAt,
+          jusquAu: reservation.validee ? p.protegeeJusquAt : reservation.reserveeJusquAt,
         };
       return { etat: "expiree", jusquAu: fin };
     case "deja_connue":

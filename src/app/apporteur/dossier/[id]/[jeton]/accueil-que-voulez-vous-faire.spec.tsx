@@ -113,6 +113,8 @@ vi.mock("./DossierEnLigne", () => ({ DossierEnLigne: () => null }));
 vi.mock("./ContratLisible", () => ({ ContratLisible: () => null }));
 
 import Page from "./page";
+import { ListeDeclarations } from "./ListeDeclarations";
+import { VueMesCommissions } from "./_vues/VueMesCommissions";
 
 const rendre = async (): Promise<string> =>
   renderToStaticMarkup(await Page({ params: Promise.resolve({ id: ID, jeton: "jeton-valide" }) }));
@@ -206,5 +208,74 @@ describe("accueil simplifié (fiches allumées)", () => {
     expect(t).toContain("Dernières nouvelles");
     expect(t).toContain("Une entreprise à nous présenter ?");
     expect(t).not.toContain("Que voulez-vous faire ?");
+  });
+});
+
+describe("la même date, écrite pareil dans les trois écrans", () => {
+  const JUSQUAU = new Date("2027-04-03T10:00:00Z");
+  const RECUE = new Date("2026-10-03T08:00:00Z");
+  const LONGUE = "3 avril 2027";
+
+  it("Vos déclarations, l'accueil et Mes commissions annoncent « 3 avril 2027 »", async () => {
+    h.declarations = [
+      { id: "d1", denomination: "Boulangerie Test", etat: "reservee", jusquAu: JUSQUAU },
+    ];
+    const accueil = texte(await rendre());
+    const liste = texte(
+      renderToStaticMarkup(
+        <ListeDeclarations
+          declarations={[
+            {
+              id: "d1",
+              denomination: "Boulangerie Test",
+              recueAt: RECUE,
+              etat: "reservee",
+              jusquAu: JUSQUAU,
+              prestation: null,
+            },
+          ]}
+        />,
+      ),
+    );
+    const commissions = texte(
+      renderToStaticMarkup(
+        <VueMesCommissions
+          dossier={{ id: ID, prenom: "Marie" }}
+          contexte={{
+            mode: "apporteur",
+            id: ID,
+            jeton: "jeton-valide",
+            base: `/apporteur/dossier/${ID}/jeton-valide`,
+          }}
+          vue={
+            {
+              entreprises: [
+                {
+                  cle: "e0",
+                  denomination: "Boulangerie Test",
+                  presenteeLe: RECUE,
+                  etat: "reservee",
+                  reserveeJusquAu: JUSQUAU,
+                  jusquAu: JUSQUAU,
+                  valideeLe: null,
+                  commissions: [],
+                },
+              ],
+              horsEntreprise: [],
+              virements: [],
+              pieces: [],
+              tronque: false,
+            } as never
+          }
+          releves={[] as never}
+          sousContrat
+        />,
+      ),
+    );
+    const attendu = `jusqu'au ${LONGUE}`;
+    expect(accueil).toContain(attendu);
+    expect(liste).toContain(attendu);
+    expect(commissions).toContain(attendu);
+    expect(liste).not.toContain("03/04/2027");
   });
 });
