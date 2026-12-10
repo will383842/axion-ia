@@ -123,12 +123,7 @@ export default async function ParticiperPage({ params }: Props) {
     description: t("meta.participateDescription"),
     isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
     speakable: { selectors: ["h1", ".direct-answer", "[data-answer]"] },
-    about: {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
-      url: SITE_URL,
-    },
+    about: { "@id": `${SITE_URL}/#organization` },
   });
 
   return (

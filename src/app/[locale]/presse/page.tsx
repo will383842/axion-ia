@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Download, Mail } from "lucide-react";
 
 import { routing, type Locale } from "@/i18n/routing";
-import { BRAND, FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
+import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
@@ -268,22 +268,11 @@ export default async function PressePage({ params, searchParams }: Props) {
               datePublished: r.publishedAt,
               dateModified: r.publishedAt,
               inLanguage: loc,
-              author: {
-                "@type": "Organization",
-                name: "Axion-IA",
-                "@id": `${SITE_URL}/#organization`,
-              },
+              author: { "@id": `${SITE_URL}/#organization` },
               // publisher.logo (ImageObject) requis par les guidelines Google
               // Article 2026 — aligné sur le builder canonique `buildArticleJsonLd`
               // (seo.ts). `@id` consolide vers le nœud Organization global.
-              publisher: {
-                "@type": "Organization",
-                "@id": `${SITE_URL}/#organization`,
-                name: BRAND.name,
-                legalName: BRAND.legalName,
-                url: SITE_URL,
-                logo: { "@type": "ImageObject", url: `${SITE_URL}/opengraph-image` },
-              },
+              publisher: { "@id": `${SITE_URL}/#organization` },
               image: `${SITE_URL}/api/og?title=${encodeURIComponent(r.title)}`,
             },
           })),
@@ -310,11 +299,7 @@ export default async function PressePage({ params, searchParams }: Props) {
     knowsLanguage: founder.languages.map((l) => (l === "fr" ? "French" : "English")),
     knowsAbout: [...founder.knowsAbout],
     sameAs: [founder.linkedinUrl],
-    worksFor: {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
-    },
+    worksFor: { "@id": `${SITE_URL}/#organization` },
   };
 
   // ImageObject @graph — Sprint AEO Phase 4 2026-05-28 (Will). Photo
