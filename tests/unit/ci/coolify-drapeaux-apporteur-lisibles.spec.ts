@@ -45,3 +45,12 @@ describe("drapeaux APPORTEUR_* : posables, déclarés, lisibles", () => {
     expect(clesLues()).toContain(cle);
   });
 });
+
+describe("drapeaux du design V10 de l'espace : lisibles", () => {
+  it.each(["APPORTEUR_ESPACE_V10_ENABLED", "APPORTEUR_ESPACE_V10_PILOTES"])(
+    "%s est lisible par coolify-lire-drapeaux.yml",
+    (cle) => {
+      expect(clesLues()).toContain(cle);
+    },
+  );
+});
