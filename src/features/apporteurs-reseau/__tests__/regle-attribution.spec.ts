@@ -157,6 +157,8 @@ describe("regleDe", () => {
 
   it("contrat 2.6 ou 2.7 : null, même interrupteur allumé", () => {
     expect(regleDe({ version: "2.6" }, true)).toBeNull();
+    // 2.11 : même règle « rendez_vous » aujourd'hui ; 5b la fera basculer sur « reservation ».
+    expect(regleDe({ version: "2.11" }, true)).toBe("rendez_vous");
     expect(regleDe({ version: "2.7" }, true)).toBeNull();
   });
 
