@@ -26,7 +26,7 @@ const jour = (d: Date): string =>
     timeZone: "Europe/Paris",
   });
 
-export interface PropsEnTeteFiche {
+export interface PropsEnTeteFicheApporteur {
   fiche: FicheApporteur;
   statut: { libelle: string; ton: "neutral" | "warning" | "success" | "destructive" };
   retire: boolean;
@@ -46,7 +46,9 @@ export interface PropsEnTeteFiche {
   baseEmailsEnvoyes: string | null;
 }
 
-export async function EnTeteFiche(p: PropsEnTeteFiche): Promise<React.ReactElement> {
+export async function EnTeteFicheApporteur(
+  p: PropsEnTeteFicheApporteur,
+): Promise<React.ReactElement> {
   const d = p.fiche.dossier;
   const nomComplet = `${d.prenom} ${d.nom}`.trim();
   // Même condition que le bloc de l'onglet Contrat, et jamais sans droit sur les données personnelles.

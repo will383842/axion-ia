@@ -1,6 +1,6 @@
 /**
  * Console V10 — fil d'Ariane : Console › Apporteurs d'affaires › <section> › <page>.
- * Composant SERVEUR, zéro JavaScript. Le dernier maillon porte `aria-current="page"`.
+ * Composant sans état, rendu par l'île client `NavigationSectionV10` (page active lue à chaque navigation). Le dernier maillon porte `aria-current="page"`.
  */
 import Link from "next/link";
 

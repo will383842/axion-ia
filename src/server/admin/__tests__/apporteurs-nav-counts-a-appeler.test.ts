@@ -21,7 +21,10 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 vi.mock("@/features/apporteurs-reseau/expiration-lien", () => ({
-  origineEnBase: vi.fn(async (id: string) => etat.origines[id] ?? null),
+  origineEnBaseGroupee: vi.fn(
+    async (cands: Array<{ id: string }>) =>
+      new Map(cands.map((c) => [c.id, etat.origines[c.id] ?? null])),
+  ),
 }));
 vi.mock("@/features/commercial-application/appels-relance-lecture", () => ({
   lireAppelsListe: vi.fn(async () => etat.appels),

@@ -8,7 +8,7 @@ import { BarreSection } from "../BarreSection";
 import { FilApporteurs } from "../FilApporteurs";
 import { resoudre, sectionsConsoleV10 } from "../sections";
 
-const sections = sectionsConsoleV10({ challengesActifs: false, annee: 2026 });
+const sections = sectionsConsoleV10({ challengesActifs: false, annee: 2026, peutFacturer: true });
 const barre = (chemin: string): string =>
   renderToStaticMarkup(<BarreSection base="/fr/secret" resolution={resoudre(sections, chemin)} />);
 const fil = (chemin: string): string =>

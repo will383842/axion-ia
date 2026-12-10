@@ -5,17 +5,12 @@
  * rien d'autre. Allumé : fil d'Ariane et barre de la section « Candidats » au-dessus des pages,
  * sous la peau V10. Retour arrière : éteindre l'interrupteur.
  */
-import { headers } from "next/headers";
-
-import { BarreSection } from "@/components/admin/apporteurs/v10/BarreSection";
-import { FilApporteurs } from "@/components/admin/apporteurs/v10/FilApporteurs";
-import {
-  cheminRelatif,
-  resoudre,
-  sectionsConsoleV10,
-} from "@/components/admin/apporteurs/v10/sections";
+import { auth } from "@/auth";
+import { NavigationSectionV10 } from "@/components/admin/apporteurs/NavigationSectionV10";
+import { sectionsConsoleV10 } from "@/components/admin/apporteurs/v10/sections";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
+import { peutEngager } from "@/server/auth/habilitations";
 
 export default async function CandidatsLayout({
   children,
@@ -26,19 +21,15 @@ export default async function CandidatsLayout({
 }): Promise<React.ReactElement> {
   if (!consoleV10Active()) return <>{children}</>;
   const { adminPrefix } = await params;
-  const chemin = (await headers()).get("x-pathname") ?? "";
-  const resolution = resoudre(
-    sectionsConsoleV10({
-      challengesActifs: challengesConsoleActifs(),
-      annee: new Date().getFullYear(),
-    }),
-    cheminRelatif(chemin, adminPrefix),
-  );
-  const base = `/fr/${adminPrefix}`;
+  const role = ((await auth())?.user as { role?: string | null } | undefined)?.role ?? null;
+  const sections = sectionsConsoleV10({
+    challengesActifs: challengesConsoleActifs(),
+    annee: new Date().getFullYear(),
+    peutFacturer: peutEngager(role, "facturer"),
+  });
   return (
     <div className="admin-ton-dossier admin-ton-apporteurs admin-ton-apporteurs-v10">
-      <FilApporteurs base={base} resolution={resolution} />
-      <BarreSection base={base} resolution={resolution} />
+      <NavigationSectionV10 adminPrefix={adminPrefix} sections={sections} />
       {children}
     </div>
   );

@@ -5,8 +5,8 @@
  * `chemin` est relatif à `/fr/<adminPrefix>`. Un test relit l'arborescence et refuse toute
  * adresse sans `page.tsx` ni `route.ts`.
  *
- * Un layout ne se re-rend pas à la navigation : l'onglet actif se déduit du chemin transmis par
- * le proxy (en-tête `x-pathname`), jamais d'un script. L'en-tête ne porte pas la requête : les
+ * Un layout ne se re-rend pas à la navigation : l'onglet actif se déduit du chemin courant lu par
+ * l'île client `NavigationSectionV10` (usePathname), jamais d'un en-tête figé. Le chemin ne porte pas la requête : les
  * onglets qui ne diffèrent que par `?onglet=` (liste des apporteurs) n'ont donc pas d'état actif
  * ici ; la page porte déjà ses propres onglets.
  */
@@ -41,7 +41,33 @@ export interface Resolution {
 export function sectionsConsoleV10(o: {
   challengesActifs: boolean;
   annee: number;
+  /** Droit « facturer » : sans lui, la route du DAS2 répond 403, le lien n'est pas montré. */
+  peutFacturer: boolean;
 }): ReadonlyArray<SectionBarre> {
+  const pagesArgent: PageBarre[] = [
+    { cle: "commissions", libelle: "Commissions", chemin: "/apporteurs/commissions" },
+    {
+      cle: "journal",
+      libelle: "Journal des autofactures",
+      chemin: "/apporteurs/commissions/journal",
+    },
+    { cle: "releves", libelle: "Relevés", chemin: "/apporteurs/releves" },
+    {
+      cle: "comptes",
+      libelle: "Comptes bancaires",
+      chemin: "/apporteurs/changements-de-compte",
+      aussi: ["/apporteurs/reprise-empreintes-iban"],
+    },
+  ];
+  if (o.peutFacturer) {
+    pagesArgent.push({
+      cle: "das2",
+      libelle: "Paiements sortants (DAS2)",
+      chemin: "/paiements-sortants/das2/export",
+      requete: `annee=${o.annee}`,
+      telechargement: true,
+    });
+  }
   const sections: SectionBarre[] = [
     {
       cle: "candidats",
@@ -109,28 +135,7 @@ export function sectionsConsoleV10(o: {
     {
       cle: "argent",
       libelle: "Argent",
-      pages: [
-        { cle: "commissions", libelle: "Commissions", chemin: "/apporteurs/commissions" },
-        {
-          cle: "journal",
-          libelle: "Journal des autofactures",
-          chemin: "/apporteurs/commissions/journal",
-        },
-        { cle: "releves", libelle: "Relevés", chemin: "/apporteurs/releves" },
-        {
-          cle: "comptes",
-          libelle: "Comptes bancaires",
-          chemin: "/apporteurs/changements-de-compte",
-          aussi: ["/apporteurs/reprise-empreintes-iban"],
-        },
-        {
-          cle: "das2",
-          libelle: "Paiements sortants (DAS2)",
-          chemin: "/paiements-sortants/das2/export",
-          requete: `annee=${o.annee}`,
-          telechargement: true,
-        },
-      ],
+      pages: pagesArgent,
       autres: [],
     },
   ];
