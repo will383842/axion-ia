@@ -30,6 +30,8 @@ import {
   PreparationAgents,
 } from "@/components/admin/collaborateurs/PreparationAgents";
 import { lireBlocagesAgents, lirePreparationsAgents } from "@/server/equipe/chef/lecture-console";
+import { ModificationsDemandees } from "@/components/admin/collaborateurs/ModificationsDemandees";
+import { lireModificationsEnAttente } from "@/server/equipe/modification/lecture-console";
 import { lireExamenConsole } from "@/components/admin/collaborateurs/examen-donnees";
 import { peutForcerPublication } from "@/components/admin/collaborateurs/forcage-autorise";
 import { visibiliteDe } from "@/components/admin/collaborateurs/visibilite-de";
@@ -87,6 +89,7 @@ export default async function AValiderPage({
     fiche?: string;
     examen?: string;
     agents?: string;
+    modification?: string;
   }>;
 }) {
   const { locale, adminPrefix } = await params;
@@ -95,6 +98,7 @@ export default async function AValiderPage({
     fiche: ficheConcernee,
     examen: resultatExamen,
     agents: resultatAgents,
+    modification: resultatModification,
   } = (await searchParams) ?? {};
   const login = `/${locale}/${adminPrefix}/login`;
   const acces = await gardeLectureEchanges(
@@ -127,6 +131,8 @@ export default async function AValiderPage({
   const blocages = await lireBlocagesAgents(fiches?.map(({ m }) => m.id) ?? []).catch(
     () => new Map<string, never>(),
   );
+  // Lot 7 : les modifications demandées pour des pages EN LIGNE (aucune ligne tant que l'interrupteur est éteint).
+  const modifications = await lireModificationsEnAttente().catch(() => []);
   const ameliorations = await lireAmeliorationsDesFiches(fiches?.map(({ m }) => m.id) ?? []);
   // Textes section par section : seulement pour une fiche v2 (CON-1b).
   const textesParFiche = new Map(
@@ -148,6 +154,11 @@ export default async function AValiderPage({
           ← Retour aux collaborateurs
         </Link>
       </p>
+      <ModificationsDemandees
+        modifications={modifications}
+        adminPrefix={adminPrefix}
+        resultat={resultatModification}
+      />
       <BlocAmeliorationTextes retour={`${retour}/a-valider`} superAdmin={superAdmin} />
       {fiches === null ? (
         <p>Indisponible (migration en attente ?).</p>

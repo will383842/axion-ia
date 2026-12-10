@@ -66,6 +66,7 @@ export function MaPageV2({
   redemande,
   choixRedaction = false,
   reprisePhoto = false,
+  modification,
 }: {
   dossier: DossierVue;
   jeton: string;
@@ -81,6 +82,8 @@ export function MaPageV2({
   choixRedaction?: boolean;
   /** La photo déjà déposée dans l'espace est proposée dans le formulaire. */
   reprisePhoto?: boolean;
+  /** Lot 7 : `equipe.modification_page` allumé : « Demander une modification » mène à l'écran dédié. */
+  modification?: boolean;
 }) {
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const erreurs = codesErreur(recherche);
@@ -160,8 +163,11 @@ export function MaPageV2({
         </div>
         <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">{L.qrLigne}</p>
         <div className="mt-4 flex flex-col">
-          <a href={`${base}/aide?sujet=page`} className={lien}>
-            {L.corriger}
+          <a
+            href={modification === true ? `${base}/ma-page/modifier` : `${base}/aide?sujet=page`}
+            className={lien}
+          >
+            {modification === true ? L.modifier : L.corriger}
           </a>
           <a href={`${base}/ma-page/retirer`} className={lien}>
             {L.retirer}

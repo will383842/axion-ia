@@ -160,10 +160,24 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
   // 1. idempotence : seule une ligne `chef` « en_attente » est prise, une fois.
   const ligne = await db.teamPageAmelioration.findUnique({
     where: { id: chefId },
-    select: { id: true, memberId: true, nature: true, etat: true, constats: true, creeLe: true },
+    select: {
+      id: true,
+      memberId: true,
+      nature: true,
+      etat: true,
+      constats: true,
+      creeLe: true,
+      origineDemande: true,
+    },
   });
   if (!ligne || ligne.nature !== "chef" || ligne.etat !== "en_attente") return "ignoree";
   const memberId = ligne.memberId;
+
+  // Lot 7 : une demande de modification d'une page EN LIGNE a son propre parcours (jamais de statut, jamais de publication).
+  if (ligne.origineDemande === "modification_page") {
+    const { executerModification } = await import("../modification/executer");
+    return executerModification(chefId);
+  }
 
   // 2. interrupteur : éteint ⇒ rien lu, rien appelé ; la fiche retrouve son statut d'avant.
   if (!(await deps.interrupteurActif())) {

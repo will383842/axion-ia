@@ -95,6 +95,9 @@ export interface DepsExamen {
   maintenant?: () => Date;
 }
 
+/** Lot 7 : les dépendances par défaut, pour qu'un appelant n'en remplace qu'une (le dossier). */
+export const depsExamenParDefaut = (): DepsExamen => defaut();
+
 const defaut = (): DepsExamen => ({
   db: prisma,
   appelerModele,

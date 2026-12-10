@@ -389,6 +389,8 @@ export async function envoyerPageEnLigne(e: {
   validatedAt: Date;
   modifieeSurLeFond: boolean;
   informationDemandes: "aucune" | "sans_avenant" | "avec_avenant";
+  /** Lot 7 : `equipe.modification_page` allumé : le lien « Demander une modification » mène à l'écran dédié. */
+  demanderModification?: boolean;
 }): Promise<ResultatEnvoi> {
   return envoyer({
     gabarit: "apporteur-page-en-ligne",
@@ -401,6 +403,37 @@ export async function envoyerPageEnLigne(e: {
       adresse: `${SITE_URL}/fr/equipe/${e.slug}`,
       modifieeSurLeFond: e.modifieeSurLeFond,
       informationDemandes: e.informationDemandes,
+      ...(e.demanderModification === true ? { demanderModification: true } : {}),
+      gabaritRepli: "equipe-page-en-ligne",
+    },
+  });
+}
+
+/**
+ * « Ma page web » (lot 7) : « votre page web a été mise à jour ». Envoyé APRÈS le clic « Valider et publier » d'un
+ * administrateur sur une modification demandée, jamais avant. Même gabarit que « en ligne » avec `miseAJour: true`
+ * (texte court). Une clé d'idempotence par demande : un double clic n'envoie qu'un e-mail.
+ */
+export async function envoyerPageMiseAJour(e: {
+  apporteurId: string;
+  memberId: string;
+  destinataire: string;
+  prenom: string;
+  slug: string;
+  demandeId: string;
+  demanderModification?: boolean;
+}): Promise<ResultatEnvoi> {
+  return envoyer({
+    gabarit: "apporteur-page-en-ligne",
+    destinataire: e.destinataire,
+    entityType: "ApporteurReseau",
+    entityId: e.apporteurId,
+    jobId: `apporteur-page-mise-a-jour-${e.memberId}-${e.demandeId}`,
+    payload: {
+      prenom: e.prenom,
+      adresse: `${SITE_URL}/fr/equipe/${e.slug}`,
+      miseAJour: true,
+      ...(e.demanderModification === true ? { demanderModification: true } : {}),
       gabaritRepli: "equipe-page-en-ligne",
     },
   });
