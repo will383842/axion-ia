@@ -18,7 +18,7 @@ import {
 } from "../textes-espace";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
-import { PastilleInitiales } from "./blocs/PastilleInitiales";
+import { PhotoCadre } from "./photo/PhotoCadre";
 import { Icone, type NomIcone } from "./icones";
 import { TEXTES_CADRE as T } from "./textes-v10/cadre";
 
@@ -139,13 +139,28 @@ function LienPanneau({ o, actif, href }: { o: Onglet; actif: boolean; href: stri
   );
 }
 
-function LienBarre({ o, actif, href }: { o: Onglet; actif: boolean; href: string | null }) {
+function LienBarre({
+  o,
+  actif,
+  href,
+  photo,
+}: {
+  o: Onglet;
+  actif: boolean;
+  href: string | null;
+  /** « Moi » (DS-18) : la photo du dossier à la place de l'icône ; `null` partout ailleurs et en console. */
+  photo?: { nom: string; base: string } | null;
+}) {
   const contenu = (
     <>
       <span
         className={`flex h-7 w-14 items-center justify-center rounded-full ${actif ? "bg-terracotta text-white" : ""}`}
       >
-        <Icone nom={ICONE[o]} taille={24} />
+        {photo ? (
+          <PhotoCadre nom={photo.nom} base={photo.base} className={`size-7 ${TEXTE_BARRE}`} />
+        ) : (
+          <Icone nom={ICONE[o]} taille={24} />
+        )}
       </span>
       <span className="text-center leading-tight">{libelle(o, true)}</span>
     </>
@@ -175,6 +190,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   };
   const enConsole = estConsole(contexte);
   const jeton = enConsole ? "" : (p.jeton ?? "");
+  const base = `/apporteur/dossier/${id}/${jeton}`;
   const lien = (o: Onglet): string | null =>
     enConsole && ongletsSansLien.includes(o) ? null : lienOnglet(contexte, SUFFIXES[o]);
 
@@ -243,7 +259,11 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         >
           <p className="text-mocha-fg-muted text-[16px] font-bold">{T.marque}</p>
           <div className="mt-4 flex items-center gap-3 rounded-xl bg-white/10 p-3">
-            <PastilleInitiales nom={prenom} className="size-14 text-[22px]" />
+            <PhotoCadre
+              nom={prenom}
+              base={enConsole ? null : base}
+              className="size-14 text-[22px]"
+            />
             <div className="min-w-0">
               <p className="truncate text-[20px] font-extrabold">{prenom}</p>
               {depuis ? (
@@ -305,7 +325,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
               aria-current={actifMenu === "documents" ? "page" : undefined}
               className="flex size-12 items-center justify-center"
             >
-              <PastilleInitiales nom={prenom} />
+              <PhotoCadre nom={prenom} base={enConsole ? null : base} />
             </a>
           ) : null}
         </div>
@@ -357,7 +377,13 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         className={`bg-mocha ${enConsole ? "sticky" : "fixed"} inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] auto-cols-fr grid-flow-col pb-[env(safe-area-inset-bottom)] min-[900px]:hidden ${rangees}`}
       >
         {dansLeBas.map((o) => (
-          <LienBarre key={o} o={o} actif={o === actifMenu} href={lien(o)} />
+          <LienBarre
+            key={o}
+            o={o}
+            actif={o === actifMenu}
+            href={lien(o)}
+            photo={o === "mapage" && !enConsole ? { nom: prenom, base } : null}
+          />
         ))}
       </nav>
     </div>

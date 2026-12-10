@@ -207,6 +207,7 @@ const INTERRUPTEURS = [
   "APPORTEUR_KIT_RESEAUX_ENABLED",
   "APPORTEUR_CARTE_VISITE_ENABLED",
   "APPORTEUR_CHALLENGES_ESPACE_ENABLED",
+  "APPORTEUR_ESPACE_V10_ENABLED",
 ] as const;
 
 /** Interrupteurs d'équipe (table `site_settings`) à allumer pour que « Ma page » et les rappels s'ouvrent. */
@@ -1253,6 +1254,12 @@ const PAGES: PageDef[] = [
     neutre: "invalide",
   },
   {
+    nom: "photo",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/photo/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
     nom: "ma-page/retirer",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/retirer/page") as never,
     temoin: "rend",
@@ -1875,6 +1882,51 @@ const ACTIONS: Action[] = [
     },
     attendu: (i) =>
       expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page/apercu"),
+    ecrit: false,
+  },
+  // ── _v10/photo/actions-photo.ts (DS-18) ────────────────────────────────────
+  {
+    nom: "changerPhotoAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { changerPhotoAction } = await import(`${D}/_v10/photo/actions-photo`);
+      return changerPhotoAction(
+        formulaire({ id: c.id, jeton: c.jeton, photo: fichier("photo.jpg") }),
+      );
+    },
+    // Le lien passe ; le circuit photo est éteint (interrupteur) : refus poli, rien n'est écrit.
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/photo?r=verification_indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "revenirPhotoAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { revenirPhotoAction } = await import(`${D}/_v10/photo/actions-photo`);
+      return revenirPhotoAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    // Le lien passe ; le circuit photo est éteint (interrupteur) : refus poli, rien n'est écrit.
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/photo?r=verification_indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "retirerPhotoAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { retirerPhotoAction } = await import(`${D}/_v10/photo/actions-photo`);
+      return retirerPhotoAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    // Le lien passe ; le circuit photo est éteint (interrupteur) : refus poli, rien n'est écrit.
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/photo?r=verification_indisponible",
+      ),
     ecrit: false,
   },
   // ── ma-page/actions-amelioration.ts ────────────────────────────────────────

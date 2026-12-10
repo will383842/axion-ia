@@ -1,5 +1,5 @@
 {
-  "_doc": "Plafond par page = poids mesuré + 5 Ko (First Load JS gzippé, ADR 0079 ; pages publiques d'équipe /equipe/[slug] et /devenir-commercial-ia : ADR 0082). Cliquet : ne monte que par ADR. /apporteur mesuré le 2026-12-05, pages d'équipe le 2026-12-08 (état de main avant les lots F1·F2·F3), build --experimental-build-mode compile, scripts/ci/mesure-poids-routes.mjs.",
+  "_doc": "Plafond par page = poids mesuré + 5 Ko (First Load JS gzippé, ADR 0079 ; pages publiques d'équipe /equipe/[slug] et /devenir-commercial-ia : ADR 0082). Cliquet : ne monte que par ADR. /apporteur mesuré le 2026-12-05, pages d'équipe le 2026-12-08 (état de main avant les lots F1·F2·F3), build --experimental-build-mode compile, scripts/ci/mesure-poids-routes.mjs. /photo (DS-18) mesuré le 2026-12-10 sur 0869ab2f0 : 132,7 Ko (build webpack compile, `pnpm bundle:apporteur` vert), même socle que les autres pages.",
   "marge_ko": 5,
   "routes": {
     "/apporteur/dossier/[id]/[jeton]": {
@@ -67,6 +67,10 @@
       "plafond_ko": 137.7
     },
     "/apporteur/dossier/[id]/[jeton]/mes-commissions": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/photo": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },

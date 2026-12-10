@@ -1614,6 +1614,40 @@ jobs:
           pnpm test:e2e --project=chromium tests/e2e/apporteurs-ui/19-espace-menu-5-entrees-supports.spec.ts tests/e2e/apporteurs-ui/20-kit-reseaux.spec.ts
         timeout-minutes: 15
 
+      - name: Parcours 26 — « Ma photo » de l'espace apporteur, V10 allumé (troisième serveur)
+        if: ${{ !cancelled() }}
+        env:
+          DATABASE_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+          DIRECT_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+          REDIS_URL: "redis://localhost:6379"
+          TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA"
+          APPORTEUR_MES_COMMISSIONS_ENABLED: "true"
+          APPORTEURS_VALIDATION_RDV: "true"
+          BULLMQ_DISABLED: "false"
+          # Nouveau design de l'espace (DS-2 et suivants) : sans lui, l'écran « Ma photo » répond 404.
+          APPORTEUR_ESPACE_V10_ENABLED: "true"
+          E2E_PHOTO_V10: "1"
+          E2E_BASE_URL: "http://localhost:3002"
+        run: |
+          set -e
+          PORT=3002 pnpm start > "$RUNNER_TEMP/serveur-parcours-26.log" 2>&1 &
+          for i in $(seq 1 90); do
+            curl -fs -o /dev/null http://localhost:3002/fr && break
+            sleep 2
+          done
+          pnpm test:e2e --project=chromium tests/e2e/apporteurs-ui/26-photo-v10.spec.ts
+        timeout-minutes: 15
+
+      # Captures des 9 états de « Ma photo » (390 et 1280 px) : jointes au run pour être versionnées avec la PR.
+      - name: Captures « Ma photo » (parcours 26)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-ma-photo-ds18
+          path: tests/e2e/apporteurs-ui/captures-campagne/ds18-photo-*.png
+          if-no-files-found: ignore
+          retention-days: 14
+
       # 🔵 Rapport de mesure a11y — récupéré quand il y en a un.
       #
       # `if: always()` NU, et pas `${{ always() && inputs.a11y_routes != '' }}` :
