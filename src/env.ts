@@ -159,6 +159,9 @@ export const env = createEnv({
     // ÉTEINT ; seule « true » allume. Texte libre : une valeur mal saisie ne fait jamais planter
     // l'application. Lot 2 (2026-11-25) : rien ne le lit encore.
     APPORTEURS_VALIDATION_RDV: z.string().optional(),
+    // Lien de réservation personnel d'une déclaration (`/rdv/<code>`). ABSENT = ÉTEINT ; seule « true » allume.
+    // Lu par le SITE et le WORKER (`apporteurs-reseau/interrupteur-lien-reservation.ts`).
+    APPORTEURS_LIEN_RESERVATION_ENABLED: z.string().optional(),
     // Espace apporteur : page « Mes commissions » (lecture seule) et route de téléchargement des
     // factures. Lu par le SITE (`apporteurs-reseau/interrupteur-mes-commissions.ts`). ABSENT =
     // ÉTEINT ; seule « true » allume. Texte libre : une valeur mal saisie ne fait jamais planter.
@@ -170,10 +173,15 @@ export const env = createEnv({
     APPORTEUR_CHALLENGES_PRIMES_ENABLED: z.string().optional(),
     // Annonce d'un challenge par e-mail (worker, étape « annonce-challenge ») : absent = éteint, valeur exacte "true".
     APPORTEUR_CHALLENGES_ANNONCE_ENABLED: z.string().optional(),
+    // E-mails de réservation à l'apporteur (accusé de déclaration, rappel des 10 jours, fin de réservation) : absent = éteint, valeur exacte "true". À poser sur le site ET le worker.
+    APPORTEURS_DECLARATION_EMAILS_ENABLED: z.string().optional(),
     // Déclarés pour être documentés (#2464, point 26) ; leur COMPORTEMENT n'est pas changé : ils
     // restent lus par `process.env`, absents = éteints, seule « true » allume. Texte libre.
     // APPORTEURS_EMAIL_REFUS : site (à allumer APRÈS le worker, cf. `refus-annonce.ts`).
     APPORTEURS_EMAIL_REFUS: z.string().optional(),
+    // APPORTEURS_CONTACT_AUTO : site ET worker, éteinte par défaut, seule la valeur exacte « true »
+    // allume l'envoi automatique « m'a parlé de vous » (`apporteurs-reseau/contact-auto.ts`).
+    APPORTEURS_CONTACT_AUTO: z.string().optional(),
     // APPORTEURS_PURGE_RGPD : worker (`apporteurs-reseau/purge-rgpd.ts`).
     // décision de Will du 03/12/2026 : ne jamais poser APPORTEURS_PURGE_RGPD, ni "essai" ni "appliquer" (aucun effacement automatique des pièces ; une demande d'effacement alerte Will, qui décide).
     APPORTEURS_PURGE_RGPD: z.string().optional(),
@@ -909,12 +917,15 @@ export const env = createEnv({
     QUESTIONNAIRE_EXPORT_COMPLET_ENABLED: process.env.QUESTIONNAIRE_EXPORT_COMPLET_ENABLED,
     TOUR_TELEGRAM_ENABLED: process.env.TOUR_TELEGRAM_ENABLED,
     APPORTEURS_VALIDATION_RDV: process.env.APPORTEURS_VALIDATION_RDV,
+    APPORTEURS_LIEN_RESERVATION_ENABLED: process.env.APPORTEURS_LIEN_RESERVATION_ENABLED,
     APPORTEUR_MES_COMMISSIONS_ENABLED: process.env.APPORTEUR_MES_COMMISSIONS_ENABLED,
     APPORTEUR_CHALLENGES_CONSOLE_ENABLED: process.env.APPORTEUR_CHALLENGES_CONSOLE_ENABLED,
     APPORTEUR_CHALLENGES_ESPACE_ENABLED: process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED,
     APPORTEUR_CHALLENGES_PRIMES_ENABLED: process.env.APPORTEUR_CHALLENGES_PRIMES_ENABLED,
     APPORTEUR_CHALLENGES_ANNONCE_ENABLED: process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED,
+    APPORTEURS_DECLARATION_EMAILS_ENABLED: process.env.APPORTEURS_DECLARATION_EMAILS_ENABLED,
     APPORTEURS_EMAIL_REFUS: process.env.APPORTEURS_EMAIL_REFUS,
+    APPORTEURS_CONTACT_AUTO: process.env.APPORTEURS_CONTACT_AUTO,
     APPORTEURS_PURGE_RGPD: process.env.APPORTEURS_PURGE_RGPD,
     APPORTEUR_CHANGEMENT_IBAN_ENABLED: process.env.APPORTEUR_CHANGEMENT_IBAN_ENABLED,
     APPORTEUR_CARTE_VISITE_ENABLED: process.env.APPORTEUR_CARTE_VISITE_ENABLED,

@@ -60,6 +60,7 @@ const { p, tx } = vi.hoisted(() => {
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     ...tx,
+    apporteurAvenant: { findMany: async () => [] },
     apporteurReseau: {
       findUnique: (...a: unknown[]) => p.apporteurFindUnique(...a),
       update: (...a: unknown[]) => p.apporteurUpdate(...a),

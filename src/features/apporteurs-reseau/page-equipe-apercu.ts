@@ -12,6 +12,7 @@ import { fichePublique } from "@/lib/equipe/regles";
 import type { ContenuFiche } from "@/lib/equipe/contenu";
 import type { FichePublique } from "@/lib/equipe/types";
 import { CONSENTEMENT_PAGE_EQUIPE_V2 } from "./page-equipe-regles";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { demanderExamen } from "@/server/equipe/examen/demander";
 import { demanderSimilarite, lireEtatAmelioration } from "@/server/equipe/textes/demander";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
@@ -119,6 +120,10 @@ export async function lireApercu(dossier: DossierVue, base: string): Promise<Ape
  * l'alerte à Will. Une seule ligne change : un second clic, ou un autre dossier, ne fait rien et n'alerte pas.
  */
 export async function validerApercu(dossier: DossierVue): Promise<{ appliquee: boolean }> {
+  // Préparation par les agents allumée : la page passe par eux, jamais par ce clic.
+  if (await interrupteurEquipeActif(CLES_EQUIPE.preparationAuto).catch(() => false)) {
+    return { appliquee: false };
+  }
   const f = await prisma.teamMember.findFirst({
     where: { apporteurReseauId: dossier.id, status: "en_apercu", erasureRequestedAt: null },
     select: { id: true },

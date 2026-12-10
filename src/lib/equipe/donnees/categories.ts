@@ -31,7 +31,14 @@ export function estCategorieEquipe(valeur: unknown): valeur is TeamCategory {
  * brouillon (créé à la main) | a_valider (créé par questionnaire) | en_apercu (la personne relit l'aperçu de sa page ;
  * jamais publiée seule) | publie | retire.
  */
-export const TEAM_STATUSES = ["brouillon", "a_valider", "en_apercu", "publie", "retire"] as const;
+export const TEAM_STATUSES = [
+  "brouillon",
+  "a_valider",
+  "en_apercu",
+  "en_preparation",
+  "publie",
+  "retire",
+] as const;
 export type TeamStatus = (typeof TEAM_STATUSES)[number];
 
 export function estStatutEquipe(valeur: unknown): valeur is TeamStatus {

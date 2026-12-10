@@ -3,7 +3,11 @@
 import type { EtatPrestation } from "@/features/apporteurs-reseau/prestation-presentation";
 import type { EtatDeclaration } from "@/features/apporteurs-reseau/declaration-regles";
 
-import { TEXTES_DECLARATION as T, texteEtat } from "./textes-declaration";
+import {
+  SEUIL_PASTILLE_ORANGE_JOURS,
+  TEXTES_DECLARATION as T,
+  texteEtatAvecReste,
+} from "./textes-declaration";
 
 const STYLE: Record<EtatDeclaration, string> = {
   a_l_etude: "bg-sand text-fg",
@@ -16,6 +20,15 @@ const STYLE: Record<EtatDeclaration, string> = {
   terminee: "bg-sand text-fg-soft",
   validee: "bg-sage-soft text-sage",
 };
+
+/** Réservée à 10 jours ou moins de son terme : pastille orange (jetons de la charte). */
+function pastille(etat: EtatDeclaration, joursRestants: number | null | undefined): string {
+  return etat === "reservee" &&
+    joursRestants != null &&
+    joursRestants <= SEUIL_PASTILLE_ORANGE_JOURS
+    ? "bg-terracotta-soft text-terracotta-deep"
+    : STYLE[etat];
+}
 
 /** « 05/04/2027 », heure de Paris. */
 const dateCourte = (d: Date) =>
@@ -51,6 +64,8 @@ export function ListeDeclarations({
     etat: EtatDeclaration;
     /** Fin de la réservation (réservée ou expirée). */
     jusquAu: Date | null;
+    /** Jours de Paris restant pour un rendez-vous (0 = dernier jour), calculé côté serveur. */
+    joursRestants?: number | null;
     /** La prestation commandée : en attente de réalisation, réalisée, ou rien encore. */
     prestation: EtatPrestation;
     /** A1.7 : commission en attente de qualification « hors grille ». */
@@ -83,8 +98,10 @@ export function ListeDeclarations({
                 ) : null}
                 {d.horsGrille ? <p className="text-fg-soft text-[15px]">{T.horsGrille}</p> : null}
               </div>
-              <span className={`${STYLE[d.etat]} rounded-full px-3 py-1 text-[18px] font-bold`}>
-                {texteEtat(d.etat, d.jusquAu, dateCourte)}
+              <span
+                className={`${pastille(d.etat, d.joursRestants)} rounded-full px-3 py-1 text-[18px] font-bold`}
+              >
+                {texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, dateCourte)}
               </span>
             </li>
           ))}

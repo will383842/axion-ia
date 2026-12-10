@@ -68,6 +68,7 @@ describe("🔴 apporteur-crons : la liste des noms connus est liée au type", ()
       [
         "demandes-pages",
         "demandes-reprise",
+        "contact-auto",
         "emails-zoho-envoyes",
         "invitation-auto",
         "releve-mensuel",

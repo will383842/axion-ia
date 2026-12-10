@@ -61,6 +61,7 @@ const NOMS_PAR_TYPE: Record<ApporteurCronJobType, true> = {
   "emails-zoho-envoyes": true,
   "demandes-reprise": true,
   "demandes-pages": true,
+  "contact-auto": true,
 };
 export const NOMS_CONNUS = Object.keys(NOMS_PAR_TYPE) as readonly ApporteurCronJobType[];
 
@@ -78,6 +79,10 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
   }
   // 🔑 AVANT le calcul de `type` : sinon un nom connu mais non traité retombe sur
   // `relance-invitation` (repli du ternaire ci-dessous).
+  if (est("contact-auto")) {
+    await passerContactAutoDuJob(job);
+    return;
+  }
   if (est("emails-zoho-envoyes")) {
     await passerEnvoyes();
     return;
@@ -347,6 +352,19 @@ async function passerKbisAutomatique(): Promise<void> {
       erreurNeutre(err, "kbis-auto"),
     );
   }
+}
+
+/**
+ * Envoi automatique « m'a parlé de vous » (lot 4) : la charge ne porte que l'identifiant de la
+ * déclaration. Éteint (`APPORTEURS_CONTACT_AUTO`) : le passage se tait. Seule l'issue est journalisée.
+ */
+async function passerContactAutoDuJob(job: Job<ApporteurCronJobData>): Promise<void> {
+  const id = job.data?.presentationId;
+  if (typeof id !== "string" || id.length === 0) return;
+  const { passerContactAuto, lienConsoleContactAuto } =
+    await import("@/features/apporteurs-reseau/contact-auto");
+  const issue = await passerContactAuto(id, new Date(), lienConsoleContactAuto());
+  if (issue !== "eteint") console.warn(`[apporteur-crons] envoi automatique : ${issue}`);
 }
 
 /** Relevé mensuel : PRÉPARE les relevés du mois précédent et alerte en interne ; n'envoie rien. */
