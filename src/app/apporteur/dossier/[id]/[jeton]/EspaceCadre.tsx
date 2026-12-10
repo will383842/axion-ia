@@ -6,9 +6,11 @@
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 
 import { seDeconnecterAction } from "./actions-deconnexion";
+import { CadreV10 } from "./_v10/CadreV10";
 import { icone } from "./Coquille";
 import { estConsole, lienOnglet, type ContexteEspace } from "./_vues/contexte";
 import {
@@ -261,6 +263,7 @@ export function EspaceCadre(p: {
   ongletsSansLien?: readonly Onglet[];
   children: React.ReactNode;
 }): React.JSX.Element {
+  if (espaceV10Pour(p.id)) return <CadreV10 {...p} />; // V10 : interrupteur éteint = ce fichier tel quel
   const { actif, id, prenom, titre, contexte, ongletsSansLien = [], children } = p;
   const base = contexte?.base ?? p.base;
   const enConsole = contexte !== undefined && estConsole(contexte);
