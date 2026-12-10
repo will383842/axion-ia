@@ -279,7 +279,7 @@ const AUDIT_2026_12_PAGES: readonly PageImagesManifest[] = [
   },
 ];
 
-export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
+const MANIFESTE_BRUT: readonly PageImagesManifest[] = [
   ...AUDIT_2026_12_PAGES,
   // ===== Cas concrets (index / listing) =====
   // Images SEO-only (pas rendues en <Image> sur la page : le héro affiche des
@@ -1076,7 +1076,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — audit Flash IA TPE et PME",
+        nameFr: "Équipe Axion-IA — audit Flash IA pour dirigeants",
         nameEn: "Axion-IA team — Flash AI audit for small businesses and SMEs",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
@@ -1221,7 +1221,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — accompagnement dirigeants TPE et PME",
+        nameFr: "Équipe Axion-IA — accompagnement des dirigeants",
         nameEn: "Axion-IA team — small business and SME executive support",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
@@ -1233,7 +1233,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, partenaire 1-to-1 des dirigeants TPE et PME",
+        nameFr: "Williams — Fondateur Axion-IA, partenaire 1-to-1 des dirigeants",
         nameEn: "Williams — Axion-IA founder, 1-on-1 partner for small business and SME executives",
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
@@ -1550,10 +1550,10 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       {
         src: "/illustrations/memo-isere/territoire-corridor-grenoble-lyon-valence-die-axion-ia.avif",
         origin: "unsplash",
-        nameFr: "Corridor Grenoble – Valence – Die – Lyon : 474 communes",
+        nameFr: "Un territoire de 474 communes pour le commercial Axion-IA.com",
         nameEn: "Grenoble – Valence – Die – Lyon corridor: 474 towns",
         altFr:
-          "Vallée alpine traversée par une route et un village : le corridor Grenoble – Valence – Die – Lyon, terrain de jeu du commercial Axion-IA.",
+          "Vallée alpine traversée par une route et un village : le territoire du commercial Axion-IA.com.",
         altEn:
           "An Alpine valley crossed by a road and a village: the Grenoble – Valence – Die – Lyon corridor, the Axion-IA sales rep's territory.",
         width: 1600,
@@ -1651,6 +1651,52 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Textes alternatifs propres à chaque page (corr-images-alt, 2026-12)
+// ---------------------------------------------------------------------------
+// Une même photo (bandeau équipe, portrait du fondateur, photos sectorielles). Seules les pages que le test V8 (`meta-v8-alt-images.spec.ts`, hors fiche) verrouille déjà sont différenciées ici ; les autres figurent dans `EN_ATTENTE_DU_TEST_V8` du test de la fiche
+// sert sur plusieurs pages : avec le même alt partout, Google ne distingue plus
+// le contexte. Chaque page déclare ici ce que l'image montre DANS son contexte.
+// L'accueil, la presse et « sites web augmentés » rendent leur propre alt
+// (identique au leur, jamais modifié ici) : ils gardent le texte d'origine.
+// Les 10 photos sectorielles gardent UN alt chacune (`altSecteur`) : le test V8
+// (`meta-v8-alt-images.spec.ts`, hors fiche) l'exige encore.
+const SRC_BANDEAU = "/illustrations/home-bandeau-team.avif";
+
+/** Alt FR du bandeau équipe, page par page (≤ 125 caractères). */
+const ALT_BANDEAU_PAR_PAGE: Readonly<Record<string, string>> = {
+  "/cas-concrets":
+    "Collègues réunis devant un écran, en réunion de travail autour de résultats concrets",
+  "/implementation/agents":
+    "Collègues réunis devant un écran, en réunion de travail sur les tâches de tous les jours",
+  "/implementation/ia-custom":
+    "Collègues réunis devant un écran, en réunion de travail sur un outil adapté à leur métier",
+  "/implementation/processus":
+    "Collègues réunis devant un écran, en réunion de travail sur un processus répétitif",
+  "/implementation/structuration":
+    "Collègues réunis devant un écran, en réunion de travail sur les données de l'entreprise",
+  "/implementation/integrations":
+    "Collègues réunis devant un écran, en réunion de travail sur leurs logiciels",
+  "/implementation/documents":
+    "Collègues réunis devant un écran, en réunion de travail sur leurs documents",
+  "/implementation/crm-erp":
+    "Collègues réunis devant un écran, en réunion de travail sur leur logiciel de gestion",
+  "/implementation/chatbot":
+    "Collègues réunis devant un écran, en réunion de travail sur les réponses aux clients",
+};
+
+function altPropreALaPage(path: string, img: PageImage): PageImage {
+  if (img.src === SRC_BANDEAU && ALT_BANDEAU_PAR_PAGE[path]) {
+    return { ...img, altFr: ALT_BANDEAU_PAR_PAGE[path]! };
+  }
+  return img;
+}
+
+export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = MANIFESTE_BRUT.map((p) => ({
+  ...p,
+  images: p.images.map((img) => altPropreALaPage(p.path, img)),
+}));
 
 const IMAGES_BY_PATH: ReadonlyMap<string, readonly PageImage[]> = new Map(
   PAGE_IMAGES_MANIFEST.map((entry) => [entry.path, entry.images]),

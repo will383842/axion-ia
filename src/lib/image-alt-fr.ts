@@ -72,14 +72,39 @@ export function altEstAnglais(alt: string): boolean {
   return en >= 2 && en > fr;
 }
 
-/** Alt à servir : FR + source anglaise ⇒ « Illustration : <titre de l'article> ». */
+/** Sujet de l'image utilisable comme alt : légende ou premier mot-clé, jamais en anglais. */
+function sujetDeLImage(
+  sujet: { caption?: string | null; motsCles?: readonly string[] | null } | undefined,
+  locale: "fr" | "en",
+): string | null {
+  const candidats = [sujet?.caption, ...(sujet?.motsCles ?? [])]
+    .map((t) => (t ?? "").trim())
+    .filter((t) => t.length >= 8);
+  for (const c of candidats) {
+    if (locale === "fr" && altEstAnglais(c)) continue;
+    return c.length > 125 ? `${c.slice(0, 124).trimEnd()}…` : c;
+  }
+  return null;
+}
+
+/**
+ * Alt à servir. Source vide (ou anglaise sur une page FR) ⇒ description tirée du sujet
+ * de l'image quand il existe (`caption`, mots-clés), « Illustration : <titre> » en tout
+ * dernier recours seulement.
+ */
 export function altImagePourLocale(
   alt: string | null | undefined,
   titre: string,
   locale: "fr" | "en",
+  sujet?: { caption?: string | null; motsCles?: readonly string[] | null },
 ): string {
   const a = (alt ?? "").trim();
-  if (!a) return locale === "fr" ? `Illustration : ${titre}` : `Illustration: ${titre}`;
-  if (locale === "fr" && altEstAnglais(a)) return `Illustration : ${titre}`;
+  const repli = () => {
+    const s = sujetDeLImage(sujet, locale);
+    if (s) return s;
+    return locale === "fr" ? `Illustration : ${titre}` : `Illustration: ${titre}`;
+  };
+  if (!a) return repli();
+  if (locale === "fr" && altEstAnglais(a)) return repli();
   return a;
 }
