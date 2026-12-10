@@ -547,7 +547,7 @@ export async function VueAccueil({
         ? lireEspaceCommissions({ id: dossier.id, regimeTva: dossier.regimeTva }, maintenant)
         : Promise.resolve(null),
       commissions ? lireStatsEspace(dossier.id, maintenant, 12) : Promise.resolve(null),
-      // « Ma page sur le site » : proposée seulement si la clause est en vigueur pour ce contrat.
+      // « Ma page web » : proposée seulement si la clause est en vigueur pour ce contrat.
       pageEquipeDemandable(dossier),
       // DEM-1e : lien et encart seulement pour la personne elle-même, et seulement si
       // `equipe.fenetre_rappel` est allumé (éteint : le HTML d'avant, à l'identique).
@@ -853,7 +853,7 @@ export async function VueAccueil({
           <LienReglementsPassesConsole />
         )}
 
-        {/* 6 ter. Ma page sur le site (lot 39) : un seul bloc, vers l'écran dédié. */}
+        {/* 6 ter. Ma page web (lot 39) : un seul bloc, vers l'écran dédié. */}
         {pagePossible ? (
           <section className="bg-paper border-border mt-6 rounded-2xl border p-4">
             <h2 className="font-serif text-[22px] font-medium">{TEXTES_PAGE.titre}</h2>

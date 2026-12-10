@@ -38,12 +38,13 @@ import { lecteurPagesExemple } from "@/server/equipe/page-exemple-serveur";
 
 import { MaPageV2 } from "./MaPageV2";
 import { fabriquerQrPage } from "./qr-page";
+import { mapageSousTitre } from "../textes-espace";
 import { TEXTES_PAGE as T } from "./textes";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Ma page sur le site — Axion-IA.com" },
+  title: { absolute: "Ma page web — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
@@ -115,7 +116,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
     );
   }
 
-  // « Ma page » v2 (interrupteur `equipe.ma_page_v2`) : formulaire pour les états « à remplir » ; les autres
+  // « Ma page web » v2 (interrupteur `equipe.ma_page_v2`) : formulaire pour les états « à remplir » ; les autres
   // états gardent l'écran v1 tant que leurs fiches ne sont pas en ligne.
   if (await maPageV2Active()) {
     let vueV2 = await lireVuePageEquipeV2(dossier);
@@ -195,6 +196,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
       jeton={jeton}
       prenom={dossier.prenom}
       titre={T.titre}
+      sousTitre={mapageSousTitre}
     >
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{T.intro}</p>
 

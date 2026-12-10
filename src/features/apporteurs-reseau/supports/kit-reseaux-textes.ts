@@ -23,7 +23,7 @@ export const KIT_RESEAUX = {
   imagesBientot: "Les images de ce réseau arrivent bientôt.",
   pasDeKit: {
     "page-hors-ligne": "Votre kit s'ouvre quand votre page est en ligne.",
-    "sans-accord": "Indiquez-le dans Ma page : collaborateur ou collaboratrice.",
+    "sans-accord": "Indiquez-le dans Ma page web : collaborateur ou collaboratrice.",
     indisponible: "Votre kit n'est pas disponible pour le moment. Revenez dans quelques minutes.",
   },
   /** Kit « sans page » : prénom seul, accueil d'Axion-IA.com, aucune photo. */
@@ -45,7 +45,8 @@ export const KIT_RESEAUX = {
   imagesAide:
     "Générées à votre nom, aux couleurs de votre page. Le logo d'Axion-IA.com n'est jamais modifié.",
   telecharger: "Télécharger l'image",
-  photoRequise: "Cette image s'affiche dès que votre photo est validée sur votre page (Ma page).",
+  photoRequise:
+    "Cette image s'affiche dès que votre photo est validée sur votre page (Ma page web).",
   promptTitre: "Un prompt pour optimiser ma photo",
   promptAide:
     "Copiez ce texte dans l'outil d'image de votre choix, avec votre photo. Votre visage n'est jamais changé.",

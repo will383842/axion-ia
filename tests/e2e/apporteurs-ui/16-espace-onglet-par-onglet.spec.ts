@@ -112,7 +112,7 @@ test.describe("@apporteur parcours 16 — espace, téléphone", () => {
           [
             "ma-page",
             "/ma-page",
-            [/Ma page sur le site/, /Votre photo \(nécessaire pour publier la page\)/],
+            [/Ma page web/, /Votre photo \(nécessaire pour publier la page\)/],
           ],
         ];
         for (const [cle, chemin, attendus] of ATTENDU) {
@@ -209,7 +209,7 @@ test.describe("@apporteur parcours 16 — « Besoin d'aide ? » (390 px)", () =>
   });
 });
 
-test.describe("@apporteur parcours 16 — « Ma page sur le site » (390 px)", () => {
+test.describe("@apporteur parcours 16 — « Ma page web » (390 px)", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   async function remplir(page: Page): Promise<void> {
@@ -244,7 +244,7 @@ test.describe("@apporteur parcours 16 — « Ma page sur le site » (390 px)", (
     });
     await remplir(page);
     await page.getByRole("checkbox", { name: /Je confirme la clause/ }).check();
-    await page.getByRole("button", { name: "Envoyer ma page pour relecture" }).click();
+    await page.getByRole("button", { name: "Envoyer ma page web pour relecture" }).click();
     await expect(page.getByText("Ajoutez votre photo pour envoyer votre page.")).toBeVisible();
     // Photo ajoutée, case décochée : l'accord manque.
     await page.locator("input[name=photo]").setInputFiles({
@@ -253,7 +253,7 @@ test.describe("@apporteur parcours 16 — « Ma page sur le site » (390 px)", (
       buffer: PHOTO,
     });
     await page.getByRole("checkbox", { name: /Je confirme la clause/ }).uncheck();
-    await page.getByRole("button", { name: "Envoyer ma page pour relecture" }).click();
+    await page.getByRole("button", { name: "Envoyer ma page web pour relecture" }).click();
     await expect(page.getByText("Cochez la case pour envoyer votre page.")).toBeVisible();
     await expect(page.getByText("Merci, c'est envoyé")).toHaveCount(0);
     expect(await debordement(page)).toBeLessThanOrEqual(0);
@@ -274,7 +274,7 @@ test.describe("@apporteur parcours 16 — « Ma page sur le site » (390 px)", (
       buffer: PHOTO,
     });
     await page.getByRole("checkbox", { name: /Je confirme la clause/ }).check();
-    await page.getByRole("button", { name: "Envoyer ma page pour relecture" }).click();
+    await page.getByRole("button", { name: "Envoyer ma page web pour relecture" }).click();
     await expect(page.getByText("Merci, c'est envoyé")).toBeVisible({ timeout: 90_000 });
     // Rechargée, la page affiche l'état « en relecture » (écrit en base, pas seulement à l'écran).
     await page.goto(`${b.lien}/ma-page`, { waitUntil: "domcontentloaded" });

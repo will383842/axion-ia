@@ -206,14 +206,14 @@ describe.each(FICHES)("%s : le PDF", (cle, f, dims) => {
 describe("S10 : phrase du QR et fond perdu", () => {
   it("page en ligne : la phrase de S10 ; page éteinte : le repli commun", () => {
     expect(modele(ficheProchaineEtape).phraseQr).toBe(
-      "Scannez le code : vous arrivez sur ma page, d’où vous réservez votre Diagnostic IA.",
+      "Scannez le code : vous arrivez sur ma page web, d’où vous réservez votre Diagnostic IA.",
     );
     expect(modele(ficheProchaineEtape, ID, true).phraseQr).toBe(
       "Scannez le code pour réserver sur axion-ia.com.",
     );
   });
   it("S07 garde la phrase commune (pas de phrase propre)", () => {
-    expect(modele(ficheMiseEnPlace).phraseQr).toContain("sur ma page, d’où vous réservez.");
+    expect(modele(ficheMiseEnPlace).phraseQr).toContain("sur ma page web, d’où vous réservez.");
   });
   it.skipIf(!poppler)(
     "imprimeur : aucun pixel blanc pur sur les 3 mm de bord (A5 comme A4)",

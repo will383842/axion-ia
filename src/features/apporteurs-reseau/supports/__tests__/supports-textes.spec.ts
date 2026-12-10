@@ -249,7 +249,7 @@ describe("la prochaine étape (S10, A5)", () => {
     expect(f.hero.chapo).toBe("La suite, si vous le souhaitez : le Diagnostic IA, gratuit.");
     expect(f.appel?.texte).toBe("45 minutes, en visio ou par téléphone, sans engagement.");
     expect(f.phraseQr).toBe(
-      "Scannez le code : vous arrivez sur ma page, d’où vous réservez votre Diagnostic IA.",
+      "Scannez le code : vous arrivez sur ma page web, d’où vous réservez votre Diagnostic IA.",
     );
   });
   it("trois lignes à remplir à la main, puis les deux blocs d'explication", () => {

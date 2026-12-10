@@ -1,4 +1,4 @@
-// Formulaire « Ma page » v2 : composant SERVEUR, formulaire NATIF (`<form action=…>`), aucun état client ici.
+// Formulaire « Ma page web » v2 : composant SERVEUR, formulaire NATIF (`<form action=…>`), aucun état client ici.
 // Les valeurs viennent du brouillon (`defaultValue`) ; le bouton « Enregistrer » ignore la validation du navigateur
 // (`formNoValidate`) pour que rien ne se perde. Parcours pas à pas : `AssistantEtapes` (une étape visible à la fois,
 // toutes dans le même formulaire, masquées par `hidden`), `ParcoursEtapes`, `ChampsSecteurs` et `ChampPhoto` sont

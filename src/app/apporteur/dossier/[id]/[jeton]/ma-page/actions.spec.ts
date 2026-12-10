@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  *
- * L'action « Ma page » : un dépôt de photo en échec n'affiche jamais « merci » ; Sentry ne reçoit aucune
+ * L'action « Ma page web » : un dépôt de photo en échec n'affiche jamais « merci » ; Sentry ne reçoit aucune
  * donnée personnelle.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";

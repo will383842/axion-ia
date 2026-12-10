@@ -2,10 +2,13 @@
 // garde peut les lire sans passer par le rendu. Aucun mot de pression ni de
 // subordination ne doit y entrer (voir `INTERDITS_ESPACE` dans le test du cadre).
 
+/** Sous-titre de « Ma page web » (menu actuel et V10 : une seule source). */
+export const mapageSousTitre = "pour booster votre visibilité";
+
 export const ONGLETS = {
   accueil: "Accueil",
   entreprises: "Entreprises",
-  mapage: "Ma page",
+  mapage: "Ma page web",
   commissions: "Commissions",
   stats: "Stats",
   challenge: "Challenge",
@@ -55,7 +58,7 @@ export const SOUS_ONGLETS = {
   },
   documents: {
     documents: "Mes documents",
-    mapage: "Ma page sur le site",
+    mapage: "Ma page web",
     challenge: "Challenge du mois",
     aide: "Aide",
   },

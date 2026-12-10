@@ -1,5 +1,5 @@
 /**
- * Les actions de l'écran « Ma page » v2 : enregistrer le brouillon, préparer la page (fiche `en_apercu`).
+ * Les actions de l'écran « Ma page web » v2 : enregistrer le brouillon, préparer la page (fiche `en_apercu`).
  *
  * Le brouillon est enregistré AVANT toute validation : rien n'est jamais perdu. Les erreurs reviennent par
  * l'adresse (`?e=code1,code2`) ; aucune donnée personnelle dans Sentry ni dans les journaux.
@@ -383,7 +383,7 @@ export async function preparerMaPageAction(fd: FormData): Promise<void> {
   redirect(await traiterPreparation(fd));
 }
 
-/** « Oui, retirer ma page » : la fonction unique de retrait, motif « personne » (immédiat). */
+/** « Oui, retirer ma page web » : la fonction unique de retrait, motif « personne » (immédiat). */
 export async function retirerMaPageAction(fd: FormData): Promise<void> {
   const { ctx, retour } = await contexte(fd, { exigerInterrupteur: false });
   if (!ctx) redirect(retour);
@@ -411,7 +411,7 @@ export async function refuserMaPageAction(fd: FormData): Promise<void> {
   redirect(`${ctx.base}/ma-page`);
 }
 
-/** « Finalement, je souhaite créer ma page » : le refus n'est plus actif ; le brouillon réapparaît. */
+/** « Finalement, je souhaite créer ma page web » : le refus n'est plus actif ; le brouillon réapparaît. */
 export async function annulerRefusAction(fd: FormData): Promise<void> {
   const { ctx, retour } = await contexte(fd);
   if (!ctx) redirect(retour);

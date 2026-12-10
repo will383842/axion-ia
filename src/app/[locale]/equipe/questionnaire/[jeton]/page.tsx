@@ -16,7 +16,7 @@ import { MESSAGE_NEUTRE, lireInvitation } from "@/server/equipe/questionnaire/qu
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Votre page sur le site",
+  title: "Votre page web",
   robots: { index: false, follow: false, nocache: true },
   referrer: "no-referrer",
 };
@@ -36,7 +36,7 @@ export default async function QuestionnaireEquipePage({ params }: Props) {
     <div className="mx-auto w-full max-w-xl px-4 pt-6 pb-12 sm:pt-10">
       {lecture.etat === "ok" ? (
         <>
-          <h1 className="text-fg font-serif text-3xl font-semibold">Votre page sur le site</h1>
+          <h1 className="text-fg font-serif text-3xl font-semibold">Votre page web</h1>
           <p className="text-fg-soft mt-2 mb-6 text-sm leading-relaxed">
             Une dizaine de minutes. Seul votre prénom sera affiché. Votre page est relue avant sa
             mise en ligne, et rien n&apos;est publié sans votre accord.

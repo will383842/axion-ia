@@ -187,7 +187,7 @@ describe("la page « Mon kit réseaux »", () => {
 
   it.each([
     ["page-hors-ligne", "Votre kit s'ouvre quand votre page est en ligne."],
-    ["sans-accord", "Indiquez-le dans Ma page"],
+    ["sans-accord", "Indiquez-le dans Ma page web"],
     ["indisponible", "pas disponible pour le moment"],
   ] as const)("kit %s : message, aucun onglet", async (etat, phrase) => {
     h.etat = etat;

@@ -10,7 +10,8 @@ export function ficheProchaineEtape(): FicheTextes {
     format: "A5",
     titreDocument: "Prochaine étape · Axion-IA.com",
     carteStyle: "etapes",
-    phraseQr: "Scannez le code : vous arrivez sur ma page, d’où vous réservez votre Diagnostic IA.",
+    phraseQr:
+      "Scannez le code : vous arrivez sur ma page web, d’où vous réservez votre Diagnostic IA.",
     hero: {
       avant: "Merci pour notre ",
       accent: "échange",

@@ -1,4 +1,4 @@
-// Pictos SVG en ligne (aucune image, aucune dépendance) pour « Ma page ». Décoratifs : le texte voisin les dit.
+// Pictos SVG en ligne (aucune image, aucune dépendance) pour « Ma page web ». Décoratifs : le texte voisin les dit.
 
 const TRAIT = {
   fill: "none",

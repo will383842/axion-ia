@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 const SOURCE = readFileSync(join(__dirname, "..", "page.tsx"), "utf8");
 
-describe("aperçu de « Ma page » : contexte next-intl", () => {
+describe("aperçu de « Ma page web » : contexte next-intl", () => {
   it("enveloppe le gabarit dans NextIntlClientProvider en français", () => {
     expect(SOURCE).toContain("<NextIntlClientProvider");
     expect(SOURCE).toMatch(/NextIntlClientProvider locale="fr"/);
