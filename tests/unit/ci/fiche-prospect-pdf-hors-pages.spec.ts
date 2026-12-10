@@ -35,7 +35,9 @@ describe("le PDF des fiches reste hors des pages", () => {
     );
     expect(importeurs.map(court)).toEqual([
       "src/app/apporteur/dossier/[id]/[jeton]/supports/fiche/[cle]/pdf/route.ts",
-      // S11 (aide-mémoire) réutilise les briques du gabarit ; la fiche Loi IA neutre est générée hors page.
+      // L'affiche Journée IA (recto-verso, au nom de l'apporteur), S11 (aide-mémoire) et la fiche Loi IA neutre
+      // réutilisent les briques du gabarit ; tous sont des générateurs serveur, hors page.
+      "src/features/apporteurs-reseau/supports/affiche-journee-ia-pdf.tsx",
       "src/features/apporteurs-reseau/supports/aide-memoire-pdf.tsx",
       "src/features/apporteurs-reseau/supports/fiche-loi-ia-neutre-pdf.tsx",
     ]);
@@ -43,7 +45,8 @@ describe("le PDF des fiches reste hors des pages", () => {
   it("le catalogue, les textes et le modèle n'importent aucun rendu PDF", () => {
     const dossier = join(SRC, "features/apporteurs-reseau/supports");
     const purs = fichiers(dossier).filter(
-      (f) => !/(?:fiche-prospect|aide-memoire|fiche-loi-ia-neutre)-pdf\.tsx$/.test(f),
+      (f) =>
+        !/(?:fiche-prospect|aide-memoire|fiche-loi-ia-neutre|affiche-journee-ia)-pdf\.tsx$/.test(f),
     );
     const fautifs = purs.filter((f) => /@react-pdf\/renderer|qrcode/.test(readFileSync(f, "utf8")));
     expect(fautifs.map(court)).toEqual([]);

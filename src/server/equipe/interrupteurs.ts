@@ -51,6 +51,12 @@ export const CLES_EQUIPE = {
   redactionChoix: "equipe.redaction_choix",
   /** « Demander une modification » d'une page en ligne. Éteint par défaut. */
   modificationPage: "equipe.modification_page",
+  /**
+   * L'AFFICHE A4 de la Journée IA dans « Mes supports » (PDF rempli au nom de l'apporteur). Éteint par défaut, à
+   * n'allumer qu'une fois les quatre conditions réunies : Le Bras droit IA réel et nom vérifié (INPI), page
+   * entreprise livrée, axion-ia.com/appel réel, CGV 47.7 et 47.10 basculées.
+   */
+  afficheJourneeIaApporteur: "equipe.apporteur_affiche_journee_ia",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -336,6 +342,11 @@ export const LIBELLES_INTERRUPTEURS: Record<
     nom: "Choix à cliquer pour la rédaction",
     allume: "les questions de rédaction proposent des choix à cliquer",
     eteint: "questions de rédaction actuelles, texte libre",
+  },
+  [CLES_EQUIPE.afficheJourneeIaApporteur]: {
+    nom: "Affiche Journée IA des apporteurs",
+    allume: "l'affiche A4 (PDF à son nom) apparaît dans « Mes supports » et se télécharge",
+    eteint: "affiche absente de « Mes supports », son adresse répond 404",
   },
   [CLES_EQUIPE.modificationPage]: {
     nom: "Demander une modification de sa page",
