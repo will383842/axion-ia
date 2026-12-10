@@ -32,6 +32,7 @@ import { ChampPhoto } from "./ChampPhoto";
 import { ChampsSecteurs } from "./ChampsSecteurs";
 import { ParcoursEtapes } from "./ParcoursEtapes";
 import { Picto } from "./Pictos";
+import { ReprisePhotoEspace } from "./ReprisePhotoEspace";
 import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
 
 const GROUPES: readonly GroupeMaPage[] = [
@@ -220,12 +221,15 @@ export function FormulaireMaPageV2({
   jeton,
   brouillon,
   lienExemple,
+  reprisePhoto = false,
   erreurs = [],
 }: {
   id: string;
   jeton: string;
   brouillon: BrouillonLu | null;
   lienExemple: string;
+  /** La photo déjà déposée dans l'espace est proposée (décidé par la page, côté serveur). */
+  reprisePhoto?: boolean;
   /** Codes `?e=` du retour du serveur : le premier ouvre l'étape du champ en cause. */
   erreurs?: readonly string[];
 }) {
@@ -379,13 +383,15 @@ export function FormulaireMaPageV2({
                   : `${T.avertissementFloue} ${T.avertissementPetite}`}
             </p>
           ) : null}
-          <ChampPhoto
-            choisir={T.photoChoisir}
-            changer={T.photoChanger}
-            alt={T.photoAlt}
-            preparation={T.photoPreparation}
-            tropLourde={T.erreurs["photo_lourde"]!}
-          />
+          <ReprisePhotoEspace id={id} jeton={jeton} proposee={reprisePhoto}>
+            <ChampPhoto
+              choisir={T.photoChoisir}
+              changer={T.photoChanger}
+              alt={T.photoAlt}
+              preparation={T.photoPreparation}
+              tropLourde={T.erreurs["photo_lourde"]!}
+            />
+          </ReprisePhotoEspace>
           <details className="bg-paper border-border mt-5 rounded-2xl border p-4">
             <summary className="cursor-pointer text-[19px] font-bold">
               {T.photoOptimiserTitre}

@@ -51,8 +51,9 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
     );
   }
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
-  const etat = await lirePersonneKit(dossier.id);
-  const kit = etat.etat === "pret" ? kitDe(etat.personne) : null;
+  const etat = await lirePersonneKit(dossier.id, dossier.prenom);
+  const personne = etat.etat === "pret" || etat.etat === "sans-page" ? etat.personne : null;
+  const kit = personne ? kitDe(personne) : null;
   const demande = (await searchParams).reseau;
   const reseau = Array.isArray(demande) ? demande[0] : demande;
   return (
@@ -67,7 +68,10 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
       <VueKitReseaux
         ctx={{ mode: "apporteur", id: dossier.id, jeton, base }}
         kit={kit}
-        raison={etat.etat === "pret" ? undefined : etat.etat}
+        raison={
+          personne ? undefined : (etat.etat as "page-hors-ligne" | "sans-accord" | "indisponible")
+        }
+        sansPage={etat.etat === "sans-page" ? { refus: etat.refusPage } : undefined}
         reseauDemande={reseau}
       />
     </EspaceCadre>

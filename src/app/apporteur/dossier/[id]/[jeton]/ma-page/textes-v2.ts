@@ -135,6 +135,7 @@ export const TEXTES_MA_PAGE_V2 = {
       "Cette photo est trop petite (moins de 400 pixels de côté). Choisissez-en une plus grande.",
     photo_lourde:
       "Cette photo dépasse 5 Mo. Choisissez-en une plus légère, ou prenez-la depuis votre téléphone : elle sera réduite toute seule.",
+    photo_espace: "Votre photo d'espace ne convient pas pour la page : choisissez-en une autre.",
     accord: "Pour publier votre page, cochez la case de l'accord de publication.",
     limite: "Trop de tentatives. Réessayez dans une heure : vos réponses sont gardées.",
     erreur:
@@ -199,5 +200,6 @@ export const ANCRE_ERREUR_V2: Record<string, string> = {
   photo_format: "#groupe-photo",
   photo_petite: "#groupe-photo",
   photo_lourde: "#groupe-photo",
+  photo_espace: "#groupe-photo",
   accord: "#groupe-accord",
 };
