@@ -14,8 +14,6 @@
 // Idempotence : une clé Redis par fait (même horodatage que l'alerte e-mail pour la signature,
 // une fois par apporteur pendant 7 jours pour la contresignature), libérée si l'envoi échoue.
 
-import "server-only";
-
 import * as Sentry from "@sentry/nextjs";
 
 import { sendTelegramRaw } from "@/server/notifications/channels/telegram";
