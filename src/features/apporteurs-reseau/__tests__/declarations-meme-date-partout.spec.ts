@@ -180,6 +180,27 @@ describe("une même présentation 2.8 : la même date dans les deux écrans", ()
   });
 });
 
+describe("texteEtat sans date, et `terminee` validée sans fin de protection", () => {
+  const fmt = (d: Date) => d.toISOString().slice(0, 10);
+
+  it("une date null ou undefined : le libellé seul, jamais de date inventée", () => {
+    expect(texteEtat("terminee", null, fmt)).toBe("Terminée");
+    expect(texteEtat("terminee", undefined as unknown as null, fmt)).toBe("Terminée");
+    expect(texteEtat("reservee", null, fmt)).toBe("Réservée");
+    expect(texteEtat("reservee", undefined as unknown as null, fmt)).toBe("Réservée");
+  });
+
+  it("`terminee`, ligne validée, protegeeJusquAt null : jusquAu null, libellé seul (règle 3.4 bis)", async () => {
+    poser("terminee", { valideeAt: jour(20) });
+    (presentations[0] as { protegeeJusquAt: Date | null }).protegeeJusquAt = null;
+    const { decl, espace } = await lesDeuxEcrans(jour(200));
+    expect(decl.etat).toBe("terminee");
+    expect(decl.jusquAu).toBeNull();
+    expect(espace.jusquAu).toBeNull();
+    expect(texteEtat(decl.etat, decl.jusquAu, (d) => d.toISOString())).toBe("Terminée");
+  });
+});
+
 describe("apporteur 2.6 (sans ligne de réservation) : rien ne change", () => {
   const cas = ["reservee", "confirmee", "terminee", "deja_connue", "hors_champ"];
   const instants = [jour(1), jour(30), jour(61), jour(120), new Date("2027-05-01T00:00:00Z")];

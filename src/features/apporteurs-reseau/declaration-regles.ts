@@ -56,9 +56,7 @@ export function etatPourApporteur(
       if (reservation)
         return {
           etat: "terminee",
-          jusquAu: reservation.validee
-            ? (p.protegeeJusquAt ?? reservation.reserveeJusquAt)
-            : reservation.reserveeJusquAt,
+          jusquAu: reservation.validee ? p.protegeeJusquAt : reservation.reserveeJusquAt,
         };
       // Sans ligne de réservation : « Expirée » seul. `fin` (protection à 6 mois) peut être dans le
       // futur ; une date d'expiration à venir serait fausse.
