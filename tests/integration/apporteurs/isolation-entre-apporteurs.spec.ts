@@ -2,16 +2,19 @@
  * ISOLATION ENTRE APPORTEURS CONTRE UN VRAI POSTGRES (lot A1 du cahier V10 ; P1-01 de 23 ;
  * T-ROL-05, T-ROL-06, S-01, S-02 ; 21 § 3.3).
  *
- *     pnpm test:integration -- tests/integration/apporteurs/isolation-entre-apporteurs.spec.ts
+ *     pnpm exec vitest run --config vitest.integration.config.ts tests/integration/apporteurs/isolation-entre-apporteurs.spec.ts
  *
  * Question posée : le jeton de l'apporteur A ouvre-t-il QUELQUE CHOSE de l'apporteur B ?
- * Deux apporteurs complets (A et B : pièce, autofacture, avoir, relevé) sont semés ; chaque route
- * (`route.ts`) et chaque Server Action de l'espace est appelée pour de vrai, contre la base.
- * Seuls les effets de bord externes sont simulés (R2, débit, adresse IP, rendu de navigation).
+ * Des apporteurs complets sont semés (pièce, autofacture, avoir, relevé, fiche et photo d'équipe,
+ * avenants, demandes, changement de compte) ; chaque route (`route.ts`), chaque page (`page.tsx`),
+ * le layout du journal et chaque Server Action de l'espace sont appelés pour de vrai, contre la base.
+ * Seuls les effets de bord externes sont simulés (R2, registre public, e-mail, débit, adresse IP,
+ * rendu de navigation).
  *
  * La preuve n'est pas « ça répond 404 » mais « ça répond EXACTEMENT comme pour un objet absent » :
- * statut, corps et en-têtes identiques à ceux d'une requête portant un identifiant inexistant.
- * Aucune différence ne doit révéler que B existe.
+ * statut, corps et en-têtes identiques à ceux d'une requête portant un identifiant inexistant ; et,
+ * pour une action, « RIEN n'a bougé en base » (instantané de toutes les tables qui portent
+ * l'identifiant de B, avant et après). Aucune différence ne doit révéler que B existe.
  *
  * Cas, pour chaque route :
  *   1. identifiant de B + jeton de A ;
@@ -19,35 +22,96 @@
  *   3. jeton altéré d'un caractère ;
  *   4. ancien jeton après « se déconnecter » (`versionLien`) ;
  *   5. dossier retiré du réseau ;
- *   6. lien mal formé : aucune requête en base ;
+ *   6. lien mal formé : aucune requête en base (espion posé sur le singleton `@/lib/prisma`) ;
+ *   7. dossier NON signé dont le lien a plus de 30 jours (date figée) ;
  * + un témoin : le lien légitime de A est bien servi (sinon la preuve serait creuse).
+ * Mêmes cas pour chaque page, et pour chaque Server Action (liste vérifiée par `grep` plus bas).
  *
- * Une route qui FUIRAIT ne serait pas corrigée ici (fichiers d'une autre session) : son cas serait
- * marqué `it.fails` avec « fuite à corriger, PR séparée ». Aucune fuite n'a été relevée.
+ * Une route qui FUIRAIT ne serait pas corrigée ici : son cas serait marqué `it.fails` avec « fuite à
+ * corriger, PR séparée ». Aucune fuite n'a été relevée.
  *
- * Sans `DATABASE_URL`, ce fichier ÉCHOUE — il ne se saute pas.
+ * Sans `DATABASE_URL`, ce fichier ÉCHOUE — il ne se saute pas. Et il REFUSE de tourner contre une
+ * base qui n'est pas jetable (garde ci-dessous).
+ *
+ * Nettoyage : tout ce qui peut être supprimé l'est (`afterAll`, dans l'ordre des clés étrangères :
+ * enfants des fiches d'équipe, fiches, tables de l'apporteur, journaux, apporteur, challenge,
+ * interrupteurs posés, dossier de photos, variables d'environnement). Restent, par construction, les
+ * lignes des tables EN AJOUT SEUL (déclencheur `no_delete` / « ne se supprime pas ») : relevés
+ * mensuels, changements de compte, historique d'IBAN, primes de challenge, registre des numéros émis ;
+ * et, derrière elles, les fiches d'apporteur qu'elles référencent. Ces lignes se reconnaissent à
+ * leur préfixe de société `Isolation-A1-` ; les identifiants et les numéros viennent de `randomUUID()`
+ * avec vérification en base : deux exécutions ne se chevauchent jamais. La base d'intégration est
+ * jetable (la garde ci-dessus l'impose).
  */
 // @vitest-environment node
 
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+/**
+ * GARDE DE SÉCURITÉ — s'exécute AVANT tout import (`vi.hoisted`). Ce test écrit et supprime des
+ * lignes : il ne tourne que contre une base locale jetable. Hôtes admis : localhost, 127.0.0.1 et
+ * `postgres` (service du job d'intégration). Noms de base admis : ceux qui contiennent « test », et
+ * `axion_ia_ci` (la base du job d'intégration de `ci.yml`, qui ne porte pas « test » dans son nom).
+ */
+const env = vi.hoisted(() => {
+  const brut = process.env["DATABASE_URL"];
+  if (!brut) throw new Error("DATABASE_URL absent : ce test exige Postgres");
+  let hote = "";
+  let base = "";
+  try {
+    const u = new URL(brut);
+    hote = u.hostname;
+    base = decodeURIComponent(u.pathname.replace(/^\//, ""));
+  } catch {
+    throw new Error("DATABASE_URL illisible : refus de lancer le test d'isolation.");
+  }
+  const hoteAdmis = ["localhost", "127.0.0.1", "postgres"].includes(hote);
+  const baseAdmise = /test/i.test(base) || base === "axion_ia_ci";
+  if (!hoteAdmis || !baseAdmise || process.env["NODE_ENV"] === "production") {
+    throw new Error(
+      `REFUS : ce test écrit et supprime des lignes. Il ne tourne que sur une base jetable ` +
+        `(hôte localhost, 127.0.0.1 ou postgres ; nom de base contenant « test », ou axion_ia_ci). ` +
+        `Reçu : hôte « ${hote} », base « ${base} ».`,
+    );
+  }
+  const sauvegarde = { ...process.env } as Record<string, string | undefined>;
+  // Les IBAN sont stockés chiffrés (CHECK `enc:v2:` en base) : sans clé, le test en poserait un en
+  // clair et la base le refuserait. Clé jetable, tirée à l'exécution, retirée en partant.
+  if (!process.env["PII_ENCRYPTION_KEY"]) {
+    process.env["PII_ENCRYPTION_KEY"] = Array.from(
+      globalThis.crypto.getRandomValues(new Uint8Array(32)),
+    )
+      .map((o) => o.toString(16).padStart(2, "0"))
+      .join("");
+  }
+  return { sauvegarde };
+});
 
 vi.mock("server-only", () => ({}));
 
 const h = vi.hoisted(() => ({
   appelsR2: [] as string[],
+  courriels: [] as { gabarit: string; entityId: string }[],
+  registre: [] as string[],
+  apres: [] as (() => Promise<void> | void)[],
 }));
 
 // Effets de bord externes : jamais le réseau. R2 rend un faux PDF qui PORTE sa clé, de sorte
 // qu'un octet d'un autre apporteur serait visible dans le corps de la réponse.
-vi.mock("@/lib/r2-storage", () => ({
+vi.mock("@/lib/r2-storage", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   getObjectBufferR2: async (cle: string) => {
     h.appelsR2.push(cle);
     return Buffer.from(`%PDF-1.4 ${cle}`);
   },
   isR2Configured: () => true,
   putObjectR2: async () => undefined,
+  uploadToR2: async () => undefined,
   deleteObjectR2: async () => undefined,
 }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
@@ -58,25 +122,80 @@ vi.mock("@/lib/client-ip", () => ({
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash-fixe" }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
 vi.mock("next/navigation", () => ({
+  // Comme Next : l'erreur porte un `digest` (les actions la relancent telle quelle).
   redirect: (url: string) => {
-    throw new Error(`NEXT_REDIRECT:${url}`);
+    throw Object.assign(new Error(`NEXT_REDIRECT:${url}`), { digest: `NEXT_REDIRECT;${url}` });
   },
   notFound: () => {
-    throw new Error("NEXT_NOT_FOUND");
+    throw Object.assign(new Error("NEXT_NOT_FOUND"), { digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
   },
+}));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-forwarded-for": "203.0.113.9", "user-agent": "vitest" }),
+  cookies: async () => ({ get: () => undefined, getAll: () => [], has: () => false }),
+}));
+// `after()` n'existe qu'en requête réelle : on garde les tâches pour les jouer à la main (layout).
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  after: (tache: () => Promise<void> | void) => {
+    h.apres.push(tache);
+  },
+}));
+// Hors `[locale]/`, la page « aperçu » fournit elle-même le contexte next-intl ; on n'en exécute
+// pas le rendu, seulement la décision d'accès (même doublure que le spec unitaire de la page).
+vi.mock("next-intl/server", () => ({ getMessages: async () => ({}) }));
+vi.mock("@/i18n/navigation", () => ({
+  Link: () => null,
+  usePathname: () => "/",
+  useRouter: () => ({ push: () => undefined, replace: () => undefined }),
+  redirect: () => undefined,
 }));
 vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: () => undefined }));
 vi.mock("@/features/apporteurs-reseau/alerte-interne", () => ({
   alerteInterne: async () => undefined,
 }));
-vi.mock("@/features/apporteurs-reseau/journal-connexions-requete", () => ({
-  noterConnexionDeLaRequete: async () => undefined,
+// L'envoi d'e-mail : on le COMPTE (jamais d'envoi réel). `envoyer` est la seule sortie vers un tiers.
+vi.mock("@/features/apporteurs-reseau/envois", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  envoyer: async (e: { gabarit: string; entityId: string }) => {
+    h.courriels.push({ gabarit: e.gabarit, entityId: e.entityId });
+    return "envoye";
+  },
+}));
+// Antivirus (démon ClamAV) : jamais le réseau ; un fichier de test est « sain ».
+vi.mock("@/server/careers/clamav", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  analyserOctets: async () => ({ issue: "sain" }),
+}));
+// Registre public (INSEE) : jamais le réseau ; on COMPTE les consultations.
+vi.mock("@/features/apporteurs-reseau/annuaire", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  lireRegistre: async (siren: string) => {
+    h.registre.push(siren);
+    return { ok: false, raison: "introuvable" };
+  },
+  lireEtablissementParSiret: async (siret: string) => {
+    h.registre.push(siret);
+    return { ok: false, raison: "introuvable" };
+  },
 }));
 
 import { PrismaClient } from "../../../prisma/generated/client";
 import { encryptPii } from "../../../src/lib/pii-crypto";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
+import { prisma as prismaApp } from "../../../src/lib/prisma";
 import { jetonDossier } from "../../../src/features/apporteurs-reseau/jeton";
+import { PIECES_POUR_SIGNER } from "../../../src/features/apporteurs-reseau/regles-dossier";
+import {
+  CLES_ACCEPTATIONS,
+  CLES_DECLARATIONS,
+} from "../../../src/features/apporteurs-reseau/signature-regles";
+import { CONTRAT_V2_MARKDOWN } from "../../../src/features/apporteurs-reseau/contrat-v2";
+import { empreinte, texteDuContrat } from "../../../src/features/apporteurs-reseau/contrat-pdf";
+import { lireDossier } from "../../../src/features/apporteurs-reseau/donnees";
+import { valeursDuContrat } from "../../../src/features/apporteurs-reseau/signature-regles";
+import { CLES_CASES_AVENANT } from "../../../src/features/apporteurs-reseau/avenant/acceptation-regles";
+import { CASE_AVENANT_PAGE } from "../../../src/features/apporteurs-reseau/avenant-page/regles";
 
 const prisma = new PrismaClient();
 
@@ -86,6 +205,13 @@ const INTERRUPTEURS = [
   "APPORTEUR_CARTE_VISITE_ENABLED",
   "APPORTEUR_CHALLENGES_ESPACE_ENABLED",
 ] as const;
+
+/** Interrupteurs d'équipe (table `site_settings`) à allumer pour que « Ma page » et les rappels s'ouvrent. */
+const CLES_EQUIPE_ALLUMEES = ["equipe.ma_page_v2", "equipe.fenetre_rappel"] as const;
+
+/** Instant figé des cas d'expiration : 70 jours après le dernier envoi (1er octobre 2026). */
+const MAINTENANT_FIGE = new Date("2026-12-10T10:00:00.000Z");
+const DERNIER_ENVOI_ANCIEN = new Date("2026-10-01T09:00:00.000Z");
 
 type Apporteur = {
   id: string;
@@ -97,88 +223,305 @@ type Apporteur = {
   pieceId: string;
   /** Marque unique : elle ne doit JAMAIS apparaître dans une réponse faite à un autre apporteur. */
   marque: string;
+  /** Fiche d'équipe (aperçu) et sa photo, pour les apporteurs signés. */
+  ficheId: string | null;
+  demandeId: string | null;
+  changementId: string | null;
+  avenantId: string | null;
+  avenantPageId: string | null;
+  etat: "signe" | "en_cours";
+  /** Nom de famille semé (le nom tapé à la signature est « Test <court> »). */
+  court: string;
 };
 
-let A: Apporteur;
-let B: Apporteur;
-let RETIRE: Apporteur;
-let sequence = 0;
+type Cible = { id: string; jeton: string };
+
+// ── Registre de ce que le test crée (nettoyage en `afterAll`) ───────────────────────────────────
 
 const PREFIXE_SOCIETE = "Isolation-A1-";
+const creees: string[] = [];
+const challengesCrees: string[] = [];
+const interrupteursPoses: string[] = [];
+let dossierPhotos = "";
+let CHALLENGE_ID = "";
+let A: Apporteur;
+let B: Apporteur;
+let AE: Apporteur;
+let BE: Apporteur;
+let AP: Apporteur; // signé, réservé aux actions qui dépendent de l'état de la fiche (aucune autre n'y touche)
+let BP: Apporteur;
+let AS: Apporteur; // signé, sans demande de changement de compte en attente
+let BS: Apporteur;
+let X: Apporteur; // non signé, lien expiré (30 jours), complet pour signer
+let RETIRE: Apporteur;
+const numerosPris = new Set<string>();
 
 /**
- * Numéros uniques à chaque exécution : un relevé « envoyé » est en ajout seul (déclencheur) et un
- * numéro d'autofacture est réservé à vie à son apporteur, donc rien ne s'efface. La base
- * d'intégration est jetable ; les lignes de ce fichier se reconnaissent à leur préfixe de société.
+ * Numéro à `chiffres` chiffres dans [debut, debut + etendue[, tiré d'un UUID (jamais `Math.random`)
+ * et vérifié libre en base : aucun chevauchement possible, avec une exécution précédente non plus.
  */
-const GRAINE = Math.floor(Math.random() * 3000);
+async function numeroLibre(
+  prefixe: string,
+  debut: number,
+  etendue: number,
+  existe: (numero: string) => Promise<boolean>,
+): Promise<string> {
+  for (let essai = 0; essai < 50; essai += 1) {
+    const brut = parseInt(randomUUID().replace(/-/g, "").slice(0, 10), 16);
+    const numero = `${prefixe}${debut + (brut % etendue)}`;
+    if (numerosPris.has(numero) || (await existe(numero))) continue;
+    numerosPris.add(numero);
+    return numero;
+  }
+  throw new Error(`aucun numéro libre pour ${prefixe}`);
+}
 
-async function semer(court: string): Promise<Apporteur> {
-  sequence += 1;
-  const numeroFacture = `AXI-APP-2026-${GRAINE * 100 + 10000 + sequence}`;
-  const numeroReleve = `REL-2026-11-${1000 + GRAINE * 2 + sequence}`;
+const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
+
+/** Un SIRET valide (clé de Luhn) construit sur un SIREN valide. */
+function siretValide(siren: string, nic: string): string {
+  const base = siren + nic.slice(0, 4);
+  for (let c = 0; c < 10; c += 1) {
+    const candidat = `${base}${c}`;
+    let somme = 0;
+    for (let i = 0; i < candidat.length; i += 1) {
+      let n = Number(candidat[candidat.length - 1 - i]);
+      if (i % 2 === 1) {
+        n *= 2;
+        if (n > 9) n -= 9;
+      }
+      somme += n;
+    }
+    if (somme % 10 === 0) return candidat;
+  }
+  throw new Error("SIRET introuvable");
+}
+const SIREN_ESSAI = "123456782";
+const SIRET_ESSAI = siretValide(SIREN_ESSAI, "0001");
+const IBAN_ESSAI = "FR7630006000011234567890189";
+/** Un autre IBAN valide : le changement de compte refuse « c'est déjà le compte de votre fiche ». */
+const IBAN_AUTRE = "FR1420041010050500013M02606";
+
+type OptionsSemis = {
+  etat?: "signe" | "en_cours";
+  /** Lien envoyé il y a longtemps (date figée) : expiré à `MAINTENANT_FIGE`. */
+  ancien?: boolean;
+  /** Dossier en cours complet : il pourrait être signé (rien ne manque). */
+  complet?: boolean;
+  /** Sans demande de changement de compte en attente (le compte ne peut en porter qu'une). */
+  sansChangement?: boolean;
+};
+
+async function semer(court: string, o: OptionsSemis = {}): Promise<Apporteur> {
+  const etat = o.etat ?? "signe";
+  const signe = etat === "signe";
+  const numeroFacture = await numeroLibre("AXI-APP-2026-", 100000, 400000, async (n) =>
+    Boolean(await prisma.commissionApporteur.findFirst({ where: { autofactureNumero: n } })),
+  );
+  const avoir = await numeroLibre("AXI-APP-2026-", 500000, 400000, async (n) =>
+    Boolean(await prisma.commissionApporteur.findFirst({ where: { avoirNumero: n } })),
+  );
+  const numeroReleve = await numeroLibre("REL-2026-11-", 1000, 9000, async (n) =>
+    Boolean(await prisma.releveMensuelApporteur.findFirst({ where: { numero: n } })),
+  );
   const email = `${court}.${randomUUID()}@exemple.invalid`;
   const maintenant = new Date();
+  const creeAt = o.ancien ? DERNIER_ENVOI_ANCIEN : maintenant;
+  const complet = signe || o.complet === true;
   const a = await prisma.apporteurReseau.create({
     data: {
       prenom: encryptPii("Test")!,
       nom: encryptPii(court)!,
       email: encryptPii(email)!,
       emailHash: hashEmailForLookup(email)!,
-      statut: "signe",
-      siren: "123456782",
-      denomination: `${PREFIXE_SOCIETE}${court}-${randomUUID()}`,
-      statutJuridique: "micro_entrepreneur",
-      regimeTva: "franchise_293b",
-      signeParApporteurAt: maintenant,
-      signeParSocieteAt: maintenant,
-      signatureApporteur: { version: "2.6", nom: `Test ${court}` },
+      statut: signe ? "signe" : "dossier_en_cours",
+      creeAt,
+      ...(complet
+        ? {
+            telephone: encryptPii("0102030405")!,
+            siren: SIREN_ESSAI,
+            denomination: `${PREFIXE_SOCIETE}${court}-${randomUUID()}`,
+            adresse: "1 rue de l'Essai, 75001 Paris",
+            statutJuridique: "micro_entrepreneur",
+            regimeTva: "franchise_293b",
+            iban: encryptPii(IBAN_ESSAI)!,
+          }
+        : { denomination: `${PREFIXE_SOCIETE}${court}-${randomUUID()}` }),
+      ...(signe
+        ? {
+            signeParApporteurAt: maintenant,
+            signeParSocieteAt: maintenant,
+            signatureApporteur: { version: "2.6", nom: `Test ${court}` },
+          }
+        : {}),
     },
     select: { id: true, versionLien: true },
   });
-  await prisma.apporteurReseau.update({
-    where: { id: a.id },
-    data: { contratSigneCle: `apporteurs/contrats/${a.id}/contrat-signe.pdf` },
-  });
-  const avoir = `AXI-APP-2026-${GRAINE * 100 + 400000 + sequence}`;
-  await prisma.commissionApporteur.create({
-    data: {
-      apporteurId: a.id,
-      factureId: randomUUID(),
-      activite: "formation",
-      factureHtCents: 100000,
-      montantCents: 10000,
-      statut: "versee",
-      autofactureNumero: numeroFacture,
-      avoirNumero: avoir,
-    },
-  });
-  await prisma.releveMensuelApporteur.create({
-    data: {
-      numero: numeroReleve,
-      apporteurId: a.id,
-      periode: "2026-11",
-      statut: "envoye",
-      coupureAt: maintenant,
-      contenu: {},
-      empreinteSha256: "a".repeat(64),
-      pdfR2Key: `apporteurs/releves/${a.id}/${numeroReleve}-aaaaaaaa.pdf`,
-      envoyeAt: maintenant,
-      prisAt: maintenant,
-      emailJobId: `job-${randomUUID()}`,
-    },
-  });
-  const piece = await prisma.pieceApporteur.create({
-    data: {
-      apporteurId: a.id,
-      type: "identite",
-      nomFichier: `kbis-${court}.pdf`,
-      typeMime: "application/pdf",
-      taille: 10,
-      sha256: "b".repeat(64),
-    },
-    select: { id: true },
-  });
+  creees.push(a.id);
+  // Lien envoyé : c'est lui qui fait courir (ou non) le délai de 30 jours.
+  if (!signe) {
+    await prisma.emailLog.create({
+      data: {
+        template: "apporteur-dossier-lien",
+        recipient: email,
+        entityType: "ApporteurReseau",
+        entityId: a.id,
+        status: "sent",
+        sentAt: o.ancien ? DERNIER_ENVOI_ANCIEN : maintenant,
+        createdAt: o.ancien ? DERNIER_ENVOI_ANCIEN : maintenant,
+      },
+    });
+  }
+  if (complet) {
+    for (const type of PIECES_POUR_SIGNER) {
+      await prisma.pieceApporteur.create({
+        data: {
+          apporteurId: a.id,
+          type,
+          nomFichier: `${type}-${court}.pdf`,
+          typeMime: "application/pdf",
+          taille: 10,
+          sha256: "c".repeat(64),
+        },
+      });
+    }
+  }
+
+  let pieceId = "";
+  let ficheId: string | null = null;
+  let demandeId: string | null = null;
+  let changementId: string | null = null;
+  let avenantId: string | null = null;
+  let avenantPageId: string | null = null;
+  if (signe) {
+    await prisma.apporteurReseau.update({
+      where: { id: a.id },
+      data: { contratSigneCle: `apporteurs/contrats/${a.id}/contrat-signe.pdf` },
+    });
+    await prisma.commissionApporteur.create({
+      data: {
+        apporteurId: a.id,
+        factureId: randomUUID(),
+        activite: "formation",
+        factureHtCents: 100000,
+        montantCents: 10000,
+        statut: "versee",
+        autofactureNumero: numeroFacture,
+        avoirNumero: avoir,
+      },
+    });
+    await prisma.releveMensuelApporteur.create({
+      data: {
+        numero: numeroReleve,
+        apporteurId: a.id,
+        periode: "2026-11",
+        statut: "envoye",
+        coupureAt: maintenant,
+        contenu: {},
+        empreinteSha256: "a".repeat(64),
+        pdfR2Key: `apporteurs/releves/${a.id}/${numeroReleve}-aaaaaaaa.pdf`,
+        envoyeAt: maintenant,
+        prisAt: maintenant,
+        emailJobId: `job-${randomUUID()}`,
+      },
+    });
+    const piece = await prisma.pieceApporteur.create({
+      data: {
+        apporteurId: a.id,
+        type: "identite",
+        nomFichier: `kbis-${court}.pdf`,
+        typeMime: "application/pdf",
+        taille: 10,
+        sha256: "b".repeat(64),
+      },
+      select: { id: true },
+    });
+    pieceId = piece.id;
+
+    // Fiche d'équipe (aperçu) + photo réelle dont le fichier PORTE l'identifiant : un octet d'un
+    // autre apporteur serait visible dans le corps de la réponse.
+    const jetonPhoto = randomUUID().replace(/-/g, "");
+    const fiche = await prisma.teamMember.create({
+      data: {
+        slug: `iso-a1-${randomUUID()}`,
+        category: "apporteur",
+        status: "en_apercu",
+        firstName: "Test",
+        jobTitle: "Apporteur",
+        apporteurReseauId: a.id,
+        photoKind: "reelle",
+        photoUrl256: `/api/equipe/photo/${jetonPhoto}/256`,
+        photoUrl1024: `/api/equipe/photo/${jetonPhoto}/1024`,
+      },
+      select: { id: true },
+    });
+    ficheId = fiche.id;
+    for (const taille of ["256", "1024"]) {
+      writeFileSync(join(dossierPhotos, `${jetonPhoto}-${taille}.webp`), `RIFFfake ${a.id}`);
+    }
+
+    const demande = await prisma.teamMemberDemande.create({
+      data: {
+        submissionId: randomUUID(),
+        memberId: fiche.id,
+        apporteurId: a.id,
+        informe: "avec_coordonnees",
+      },
+      select: { id: true },
+    });
+    demandeId = demande.id;
+
+    // Avenant 2.8 en attente, aux empreintes VALIDES : si la vérification du jeton sautait, la
+    // décision passerait et le statut changerait.
+    const texteAvenant = `Avenant d'essai ${a.id}`;
+    const avenant = await prisma.apporteurAvenant.create({
+      data: {
+        apporteurId: a.id,
+        numero: 1,
+        versionCible: "2.8",
+        versionDepart: "2.6",
+        texteAvenant,
+        texteAvenantSha256: empreinte(texteAvenant),
+        texteContratSha256: empreinte(CONTRAT_V2_MARKDOWN),
+        statut: "propose",
+      },
+      select: { id: true },
+    });
+    avenantId = avenant.id;
+    const texteAvenantPage = `Avenant « page » d'essai ${a.id}`;
+    const avenantPage = await prisma.teamPageAvenant.create({
+      data: {
+        apporteurId: a.id,
+        version: "1",
+        texte: texteAvenantPage,
+        texteSha256: sha256(texteAvenantPage),
+        statut: "propose",
+      },
+      select: { id: true },
+    });
+    avenantPageId = avenantPage.id;
+
+    // Demande de changement de compte EN ATTENTE (annulable).
+    const idChangement = randomUUID();
+    const changement = o.sansChangement
+      ? null
+      : await prisma.apporteurChangementIban.create({
+          data: {
+            id: idChangement,
+            apporteurId: a.id,
+            statut: "a_confirmer",
+            iban: encryptPii(IBAN_ESSAI, {
+              aad: `changement-iban:${idChangement}`,
+              cleExigee: true,
+            }),
+            ibanEmpreinte: sha256(`iban-${a.id}`),
+            ibanFin4: "9189",
+            origine: "espace",
+          },
+          select: { id: true },
+        });
+    changementId = changement?.id ?? null;
+  }
   return {
     id: a.id,
     versionLien: a.versionLien,
@@ -186,8 +529,15 @@ async function semer(court: string): Promise<Apporteur> {
     facture: numeroFacture,
     avoir,
     releve: numeroReleve,
-    pieceId: piece.id,
+    pieceId,
     marque: a.id,
+    ficheId,
+    demandeId,
+    changementId,
+    avenantId,
+    avenantPageId,
+    etat: signe ? "signe" : "en_cours",
+    court,
   };
 }
 
@@ -224,11 +574,11 @@ type Route = {
   /** Paramètres propres à la route, pour l'apporteur donné (objet enfant lui appartenant). */
   enfant?: (a: Apporteur) => Record<string, string>;
   /** Paramètres d'URL qui ne désignent aucun objet d'un apporteur (clé de catalogue, identifiant de challenge). */
-  fixe?: Record<string, string>;
+  fixe?: () => Record<string, string>;
   /** Un objet enfant bien formé, mais inexistant. */
   enfantAbsent?: Record<string, string>;
-  /** Le lien légitime est-il servi avec un 200 dans ce bac à sable ? */
-  temoin200: boolean;
+  /** Le lien légitime est-il servi avec un 200 dans ce bac à sable ? (toutes : oui, depuis la relecture) */
+  temoin200: true;
 };
 
 const ROUTES: Route[] = [
@@ -256,7 +606,6 @@ const ROUTES: Route[] = [
   {
     nom: "contrat",
     appel: faire(() => import("@/app/apporteur/dossier/[id]/[jeton]/contrat/route")),
-    // Le contrat signé de chaque apporteur est semé (clé R2 sous son identifiant).
     temoin200: true,
   },
   {
@@ -290,7 +639,7 @@ const ROUTES: Route[] = [
     appel: faire(
       () => import("@/app/apporteur/dossier/[id]/[jeton]/supports/fiche/[cle]/pdf/route"),
     ),
-    fixe: { cle: "journee-ia" },
+    fixe: () => ({ cle: "journee-ia" }),
     temoin200: true,
   },
   {
@@ -298,8 +647,8 @@ const ROUTES: Route[] = [
     appel: faire(
       () => import("@/app/apporteur/dossier/[id]/[jeton]/challenge/affiche/[challengeId]/route"),
     ),
-    fixe: { challengeId: "00000000-0000-4000-8000-0000000000aa" },
-    temoin200: false,
+    fixe: () => ({ challengeId: CHALLENGE_ID }),
+    temoin200: true,
   },
   {
     nom: "challenge/affiche/[challengeId]/pdf",
@@ -307,40 +656,165 @@ const ROUTES: Route[] = [
       () =>
         import("@/app/apporteur/dossier/[id]/[jeton]/challenge/affiche/[challengeId]/pdf/route"),
     ),
-    fixe: { challengeId: "00000000-0000-4000-8000-0000000000aa" },
-    temoin200: false,
+    fixe: () => ({ challengeId: CHALLENGE_ID }),
+    temoin200: true,
   },
   {
     nom: "ma-page/photo/[taille]",
     appel: faire(() => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/photo/[taille]/route")),
-    fixe: { taille: "256" },
-    temoin200: false,
+    fixe: () => ({ taille: "256" }),
+    temoin200: true,
   },
 ];
 
-/** Compte les requêtes envoyées à la base pendant `fn`. */
-async function requetesEnBase(fn: () => Promise<unknown>): Promise<number> {
-  const espion = vi.spyOn(PrismaClient.prototype, "$queryRaw");
-  const delegues = [prisma.apporteurReseau, prisma.apporteurReseauRetrait];
-  const espions = delegues.flatMap((d) =>
-    (["findUnique", "findFirst", "findMany", "count"] as const).map((m) =>
-      vi.spyOn(d as never, m as never),
-    ),
+// ── Instantané de la base : tout ce qui porte l'identifiant d'un apporteur ──────────────────────
+
+let colonnesApporteur: { table: string; colonne: string }[] | null = null;
+
+async function lireColonnes(): Promise<{ table: string; colonne: string }[]> {
+  if (colonnesApporteur) return colonnesApporteur;
+  const lignes = await prisma.$queryRawUnsafe<{ table_name: string; column_name: string }[]>(
+    `select table_name, column_name from information_schema.columns
+       where table_schema = 'public'
+         and ((column_name in ('apporteur_id', 'apporteur_reseau_id'))
+           or (table_name = 'activity_logs' and column_name = 'target_id')
+           or (table_name = 'email_logs' and column_name = 'entity_id'))
+       order by 1, 2`,
   );
+  colonnesApporteur = lignes.map((l) => ({ table: l.table_name, colonne: l.column_name }));
+  return colonnesApporteur;
+}
+
+/** Les lignes de B, dans chaque table qui le référence, plus ses fiches d'équipe et leurs enfants. */
+async function instantane(id: string): Promise<Record<string, unknown>> {
+  const sortie: Record<string, unknown> = {};
+  const lire = async (sql: string): Promise<unknown> => {
+    const r = await prisma.$queryRawUnsafe<{ j: unknown }[]>(sql, id);
+    return r[0]?.j ?? [];
+  };
+  sortie["apporteurs_reseau"] = await lire(
+    `select coalesce(jsonb_agg(to_jsonb(t)), '[]'::jsonb) as j from apporteurs_reseau t where id = $1::uuid`,
+  );
+  for (const { table, colonne } of await lireColonnes()) {
+    sortie[`${table}.${colonne}`] = await lire(
+      `select coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)::text), '[]'::jsonb) as j
+         from "${table}" t where "${colonne}"::text = $1::text`,
+    );
+  }
+  const enfants = await prisma.$queryRawUnsafe<{ table_name: string }[]>(
+    `select table_name from information_schema.columns
+       where table_schema = 'public' and column_name = 'member_id' order by 1`,
+  );
+  for (const { table_name: table } of enfants) {
+    sortie[`${table}.member_id`] = await lire(
+      `select coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)::text), '[]'::jsonb) as j
+         from "${table}" t
+        where member_id in (select id from team_members where apporteur_reseau_id = $1::uuid)`,
+    );
+  }
+  return sortie;
+}
+
+/**
+ * Compte les requêtes que le CODE (singleton `@/lib/prisma`) envoie aux dossiers pendant `fn`.
+ * L'espion est un intergiciel `$use` posé sur ce singleton (les délégués Prisma sont des proxys :
+ * `vi.spyOn` dessus les casse). Il compte les requêtes sur `ApporteurReseau` et
+ * `ApporteurReseauRetrait`, et toute requête SQL brute.
+ */
+const compteur = { actif: false, n: 0 };
+let intergicielPose = false;
+function poserCompteur(): void {
+  if (intergicielPose) return;
+  intergicielPose = true;
+  prismaApp.$use(async (params, next) => {
+    if (
+      compteur.actif &&
+      (params.model === "ApporteurReseau" ||
+        params.model === "ApporteurReseauRetrait" ||
+        params.model === undefined)
+    ) {
+      compteur.n += 1;
+    }
+    return next(params);
+  });
+}
+
+async function requetesEnBase(fn: () => Promise<unknown>): Promise<number> {
+  poserCompteur();
+  compteur.n = 0;
+  compteur.actif = true;
   try {
     await fn();
-    return espions.reduce((n, e) => n + e.mock.calls.length, 0) + espion.mock.calls.length;
+    return compteur.n;
   } finally {
-    espion.mockRestore();
-    for (const e of espions) e.mockRestore();
+    compteur.actif = false;
   }
 }
 
+// ── Observation d'un appel de page ou d'action (issue réduite à du texte comparable) ────────────
+
+/**
+ * L'issue d'un appel : valeur rendue (JSON) ou erreur levée (redirection, introuvable). Les
+ * identifiants et jetons passés sont remplacés par des repères, pour comparer « B + jeton de A » à
+ * « identifiant inconnu + jeton de A » : seule une DIFFÉRENCE DE FOND ferait échouer l'égalité.
+ */
+async function issue(
+  fn: () => Promise<unknown>,
+  remplacer: { ids?: string[]; jetons?: string[] } = {},
+): Promise<string> {
+  let brut: string;
+  try {
+    const r = await fn();
+    // Un élément React porte son composant dans `type` : on en garde le NOM (sinon `props: {}` ne dit rien).
+    brut =
+      r === undefined
+        ? "undefined"
+        : `OK:${JSON.stringify(r, (_k, v) => (typeof v === "function" ? `[composant ${v.name}]` : v))}`;
+  } catch (e) {
+    brut = `LEVE:${e instanceof Error ? e.message : String(e)}`;
+  }
+  for (const id of remplacer.ids ?? []) brut = brut.split(id).join("<ID>");
+  for (const jeton of remplacer.jetons ?? []) brut = brut.split(jeton).join("<JETON>");
+  return brut;
+}
+
+const formulaire = (champs: Record<string, string | string[] | Blob>): FormData => {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(champs)) {
+    if (Array.isArray(v)) for (const x of v) fd.append(k, x);
+    else fd.set(k, v);
+  }
+  return fd;
+};
+
+const fichier = (nom = "rib.pdf") =>
+  new File([new Uint8Array([0x25, 0x50, 0x44, 0x46])], nom, { type: "application/pdf" });
+
 beforeAll(async () => {
-  if (!process.env["DATABASE_URL"]) throw new Error("DATABASE_URL absent : ce test exige Postgres");
   for (const nom of INTERRUPTEURS) process.env[nom] = "true";
+  // Changement de compte : service ouvert, et secret d'empreinte (jetable) présent.
+  process.env["APPORTEUR_CHANGEMENT_IBAN_ENABLED"] = "true";
+  process.env["IBAN_EMPREINTE_SECRET"] ||= randomUUID() + randomUUID();
+  dossierPhotos = mkdtempSync(join(tmpdir(), "isolation-a1-photos-"));
+  process.env["TEAM_PHOTO_PUBLIC_PATH"] = dossierPhotos;
+  // Interrupteurs d'équipe : on ne touche que ce qui n'existe pas, et on le retire en partant.
+  for (const cle of CLES_EQUIPE_ALLUMEES) {
+    const deja = await prisma.siteSetting.findUnique({ where: { key: cle } });
+    if (deja) continue;
+    await prisma.siteSetting.create({
+      data: { key: cle, value: { actif: true, depuis: "2026-01-01T00:00:00.000Z" } },
+    });
+    interrupteursPoses.push(cle);
+  }
   A = await semer("alice");
   B = await semer("bruno");
+  AE = await semer("alice-en-cours", { etat: "en_cours", complet: true });
+  BE = await semer("bruno-en-cours", { etat: "en_cours", complet: true });
+  AP = await semer("alice-propre");
+  BP = await semer("bruno-propre");
+  AS = await semer("alice-sans-changement", { sansChangement: true });
+  BS = await semer("bruno-sans-changement", { sansChangement: true });
+  X = await semer("xavier-expire", { etat: "en_cours", complet: true, ancien: true });
   RETIRE = await semer("retire");
   await prisma.apporteurReseauRetrait.create({ data: { apporteurId: RETIRE.id, motif: "test" } });
   // « Retiré » sans argent en jeu : la page est neutre (aucun mode restreint).
@@ -348,15 +822,108 @@ beforeAll(async () => {
     where: { apporteurId: RETIRE.id },
     data: { statut: "versee" },
   });
-});
+  // Un challenge publié, avec un résultat (prime) pour A et pour B.
+  const challenge = await prisma.challengeApporteur.create({
+    data: {
+      titre: `${PREFIXE_SOCIETE}challenge`,
+      debutLe: new Date("2026-01-01"),
+      finLe: new Date("2099-12-31"),
+      produit: "journee-ia",
+      critere: "facturees_dans_la_periode",
+      seuil: 3,
+      primeHtCents: 50000,
+      reglement: "Règlement d'essai.",
+      reglementSha256: sha256("Règlement d'essai."),
+      statut: "publie",
+      publieAt: new Date("2026-01-01T00:00:00Z"),
+    },
+    select: { id: true },
+  });
+  CHALLENGE_ID = challenge.id;
+  challengesCrees.push(challenge.id);
+  for (const a of [A, B]) {
+    await prisma.challengePrime.create({
+      data: {
+        challengeId: challenge.id,
+        apporteurId: a.id,
+        statut: "a_valider",
+        atteintLe: new Date("2026-06-01"),
+        nbJournees: 3,
+        preuves: [{ numero: a.facture, apporteur: a.id }],
+      },
+    });
+  }
+}, 120_000);
 
 afterAll(async () => {
-  await prisma.$disconnect();
-});
+  // Ordre des clés étrangères : enfants de la fiche, fiche, tables de l'apporteur, puis l'apporteur.
+  // Les tables en AJOUT SEUL (déclencheur) refusent la suppression : on les laisse (voir l'en-tête).
+  const ids = creees;
+  try {
+    for (const id of ids) {
+      const fiches = await prisma.$queryRawUnsafe<{ id: string }[]>(
+        `select id from team_members where apporteur_reseau_id = $1::uuid`,
+        id,
+      );
+      const enfants = await prisma.$queryRawUnsafe<{ table_name: string }[]>(
+        `select table_name from information_schema.columns
+           where table_schema = 'public' and column_name = 'member_id'`,
+      );
+      for (const f of fiches) {
+        for (const { table_name: t } of enfants) {
+          await prisma
+            .$executeRawUnsafe(`delete from "${t}" where member_id = $1::uuid`, f.id)
+            .catch(() => undefined);
+        }
+      }
+      for (const { table, colonne } of await lireColonnes()) {
+        if (table === "apporteurs_reseau" || table === "activity_logs" || table === "email_logs")
+          continue;
+        await prisma
+          .$executeRawUnsafe(`delete from "${table}" where "${colonne}"::text = $1::text`, id)
+          .catch(() => undefined);
+      }
+      await prisma
+        .$executeRawUnsafe(`delete from activity_logs where target_id::text = $1::text`, id)
+        .catch(() => undefined);
+      await prisma
+        .$executeRawUnsafe(`delete from email_logs where entity_id = $1`, id)
+        .catch(() => undefined);
+      await prisma.apporteurReseau.delete({ where: { id } }).catch(() => undefined);
+    }
+    for (const c of challengesCrees) {
+      await prisma.challengePrime.deleteMany({ where: { challengeId: c } }).catch(() => undefined);
+      await prisma.challengeApporteur.delete({ where: { id: c } }).catch(() => undefined);
+    }
+    for (const cle of interrupteursPoses) {
+      await prisma.siteSetting.delete({ where: { key: cle } }).catch(() => undefined);
+    }
+  } finally {
+    if (dossierPhotos) rmSync(dossierPhotos, { recursive: true, force: true });
+    // Restaure l'environnement tel qu'il était avant le fichier.
+    for (const k of Object.keys(process.env)) {
+      if (!(k in env.sauvegarde)) delete process.env[k];
+    }
+    for (const [k, v] of Object.entries(env.sauvegarde)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    vi.useRealTimers();
+    await prisma.$disconnect();
+    await prismaApp.$disconnect();
+  }
+}, 120_000);
 
 beforeEach(() => {
   h.appelsR2.length = 0;
+  h.courriels.length = 0;
+  h.registre.length = 0;
+  h.apres.length = 0;
 });
+
+// ═════════════════════════════════════════════════════════════════════════════════════════════════
+// 1. ROUTES
+// ═════════════════════════════════════════════════════════════════════════════════════════════════
 
 describe("isolation A/B : routes de l'espace", () => {
   for (const route of ROUTES) {
@@ -367,16 +934,18 @@ describe("isolation A/B : routes de l'espace", () => {
         ...extra,
       });
       const enfantA = (a: Apporteur) => ({
-        ...route.fixe,
+        ...(route.fixe ? route.fixe() : {}),
         ...(route.enfant ? route.enfant(a) : {}),
       });
 
-      if (route.temoin200) {
-        it("témoin : le lien légitime de A est servi", async () => {
-          const r = await route.appel(ref(A.id, A.jeton, enfantA(A)), route.requete);
-          expect(r.status).toBe(200);
-        });
-      }
+      it("témoin : le lien légitime de A est servi, et rien de B n'y figure", async () => {
+        const r = await route.appel(ref(A.id, A.jeton, enfantA(A)), route.requete);
+        expect(r.status).toBe(200);
+        const corps = await r.text();
+        expect(corps).not.toContain(B.id);
+        expect(corps).not.toContain(B.facture);
+        expect(corps).not.toContain(B.releve);
+      });
 
       it("1. id de B + jeton de A : même réponse qu'un dossier inexistant", async () => {
         const attaque = await observer(
@@ -393,7 +962,7 @@ describe("isolation A/B : routes de l'espace", () => {
         expect(h.appelsR2).toEqual([]);
       });
 
-      if (route.enfant && route.temoin200) {
+      if (route.enfant) {
         it("2. id de A + jeton de A + objet enfant de B : même réponse qu'un objet absent", async () => {
           const attaque = await observer(
             await route.appel(ref(A.id, A.jeton, enfantA(B)), route.requete),
@@ -401,7 +970,7 @@ describe("isolation A/B : routes de l'espace", () => {
           h.appelsR2.length = 0;
           const absent = await observer(
             await route.appel(
-              ref(A.id, A.jeton, { ...route.fixe, ...route.enfantAbsent }),
+              ref(A.id, A.jeton, { ...(route.fixe ? route.fixe() : {}), ...route.enfantAbsent }),
               route.requete,
             ),
           );
@@ -428,11 +997,9 @@ describe("isolation A/B : routes de l'espace", () => {
       it("4. ancien jeton après déconnexion (versionLien) : refusé", async () => {
         const c = await semer("revoque");
         const ancien = c.jeton;
-        // Avant la déconnexion, le lien sert (pour les routes dont le témoin est un 200).
-        if (route.temoin200) {
-          const avant = await route.appel(ref(c.id, ancien, enfantA(c)), route.requete);
-          expect(avant.status).toBe(200);
-        }
+        // Avant la déconnexion, le lien sert.
+        const avant = await route.appel(ref(c.id, ancien, enfantA(c)), route.requete);
+        expect(avant.status).toBe(200);
         await prisma.apporteurReseau.update({
           where: { id: c.id },
           data: { versionLien: { increment: 1 } },
@@ -460,6 +1027,13 @@ describe("isolation A/B : routes de l'espace", () => {
       });
 
       it("6. lien mal formé : même réponse neutre, aucune requête sur les dossiers", async () => {
+        // Témoin : l'espion COMPTE bien (sinon le « 0 » ne prouverait rien) — un lien valide
+        // fait des requêtes sur les dossiers, via le même singleton que le code.
+        const temoin = await requetesEnBase(async () => {
+          await route.appel(ref(A.id, A.jeton, enfantA(A)), route.requete);
+        });
+        expect(temoin).toBeGreaterThan(0);
+
         let r: Response | undefined;
         const n = await requetesEnBase(async () => {
           r = await route.appel(ref("pas-un-uuid", "court", enfantA(A)), route.requete);
@@ -472,156 +1046,1098 @@ describe("isolation A/B : routes de l'espace", () => {
         );
         expect(mal).toEqual(absent);
       });
+
+      describe("7. dossier non signé, lien de plus de 30 jours (date figée)", () => {
+        beforeAll(() => {
+          vi.useFakeTimers({ toFake: ["Date"] });
+          vi.setSystemTime(MAINTENANT_FIGE);
+        });
+        afterAll(() => {
+          vi.useRealTimers();
+        });
+
+        it("jeton de A sur l'id d'un dossier expiré, ou son propre jeton : réponse d'un dossier absent", async () => {
+          const absent = await observer(
+            await route.appel(ref(randomUUID(), A.jeton, enfantA(X)), route.requete),
+          );
+          const parA = await observer(
+            await route.appel(ref(X.id, A.jeton, enfantA(X)), route.requete),
+          );
+          const parLuiMeme = await observer(
+            await route.appel(ref(X.id, X.jeton, enfantA(X)), route.requete),
+          );
+          expect(parA).toEqual(absent);
+          expect(parLuiMeme).toEqual(absent);
+          expect(absent.statut).toBe(404);
+          expect(parLuiMeme.corps).not.toContain(X.id);
+        });
+      });
     });
   }
 });
 
-describe("isolation A/B : Server Actions de l'espace", () => {
-  const formulaire = (champs: Record<string, string | Blob>): FormData => {
-    const fd = new FormData();
-    for (const [k, v] of Object.entries(champs)) fd.set(k, v);
-    return fd;
+// ═════════════════════════════════════════════════════════════════════════════════════════════════
+// 2. PAGES (page.tsx) ET LAYOUT
+// ═════════════════════════════════════════════════════════════════════════════════════════════════
+
+type PageDef = {
+  nom: string;
+  charger: () => Promise<{ default: (p: never) => Promise<unknown> }>;
+  /** Paramètres propres à la page (hors id et jeton). */
+  extra?: () => Record<string, string>;
+  /** Pour un apporteur signé sans rien de plus, la page de A sert-elle ? Sinon, redirection attendue. */
+  temoin: "rend" | { redirige: string };
+  /**
+   * Ce que la page rend quand le lien ne désigne aucun dossier : `404` (NEXT_NOT_FOUND) ou
+   * `reserve` (l'écran neutre « Réservé… ouvrez cette page depuis votre lien personnel », le même
+   * pour un identifiant inconnu : il ne dit rien de B).
+   */
+  neutre: "404" | "reserve" | "invalide";
+};
+
+const BASE = (a: { id: string; jeton: string }) => `/apporteur/dossier/${a.id}/${a.jeton}`;
+
+const PAGES: PageDef[] = [
+  {
+    nom: "accueil",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "documents",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/documents/page") as never,
+    temoin: "rend",
+    neutre: "reserve",
+  },
+  {
+    nom: "factures",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/factures/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "mes-commissions",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/mes-commissions/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "commissions",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/commissions/page") as never,
+    temoin: "rend",
+    neutre: "reserve",
+  },
+  {
+    nom: "stats",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/stats/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "entreprises",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/entreprises/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "demandes",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/demandes/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "outils",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/outils/page") as never,
+    temoin: "rend",
+    neutre: "reserve",
+  },
+  {
+    nom: "supports",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/supports/page") as never,
+    temoin: "rend",
+    neutre: "reserve",
+  },
+  {
+    nom: "aide",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/aide/page") as never,
+    temoin: "rend",
+    neutre: "invalide",
+  },
+  {
+    nom: "avenant",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/avenant/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "avenant-page",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/avenant-page/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "challenge",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/challenge/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "challenge/reglements",
+    charger: () =>
+      import("@/app/apporteur/dossier/[id]/[jeton]/challenge/reglements/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "challenge/reglement/[challengeId]",
+    charger: () =>
+      import("@/app/apporteur/dossier/[id]/[jeton]/challenge/reglement/[challengeId]/page") as never,
+    extra: () => ({ challengeId: CHALLENGE_ID }),
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "ma-page",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/page") as never,
+    temoin: "rend",
+    neutre: "invalide",
+  },
+  {
+    nom: "ma-page/apercu",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/apercu/page") as never,
+    temoin: "rend",
+    neutre: "invalide",
+  },
+  {
+    nom: "ma-page/corriger",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/corriger/page") as never,
+    temoin: "rend",
+    neutre: "invalide",
+  },
+  {
+    nom: "ma-page/retirer",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/retirer/page") as never,
+    temoin: "rend",
+    neutre: "invalide",
+  },
+];
+
+describe("isolation A/B : pages de l'espace", () => {
+  it("la liste des pages couvre chaque page.tsx de l'espace (aucune oubliée)", async () => {
+    const { readdirSync } = await import("node:fs");
+    const trouvees = readdirSync("src/app/apporteur/dossier/[id]/[jeton]", {
+      recursive: true,
+      encoding: "utf8",
+    })
+      .filter((f) => f === "page.tsx" || f.endsWith("/page.tsx"))
+      .map((f) => f.replace(/\/?page\.tsx$/, ""))
+      .map((f) => (f === "" ? "accueil" : f))
+      .sort();
+    expect(PAGES.map((p) => p.nom).sort()).toEqual(trouvees);
+  });
+
+  const appeler = (def: PageDef, id: string, jeton: string) => async () => {
+    const mod = await def.charger();
+    return mod.default({
+      params: Promise.resolve({ id, jeton, ...(def.extra ? def.extra() : {}) }),
+      searchParams: Promise.resolve({}),
+    } as never);
   };
 
-  it("se déconnecter avec l'id de B et le jeton de A : la version du lien de B ne bouge pas", async () => {
-    const { seDeconnecterAction } =
-      await import("@/app/apporteur/dossier/[id]/[jeton]/actions-deconnexion");
-    const avant = await prisma.apporteurReseau.findUniqueOrThrow({
-      where: { id: B.id },
-      select: { versionLien: true },
+  for (const def of PAGES) {
+    describe(def.nom, () => {
+      it("témoin : la page de A, avec son propre jeton, se rend sans erreur et sans rien de B", async () => {
+        const mod = await def.charger();
+        let sortie: unknown;
+        let leve: unknown;
+        try {
+          sortie = await mod.default({
+            params: Promise.resolve({
+              id: A.id,
+              jeton: A.jeton,
+              ...(def.extra ? def.extra() : {}),
+            }),
+            searchParams: Promise.resolve({}),
+          } as never);
+        } catch (e) {
+          leve = e;
+        }
+        if (typeof def.temoin === "object") {
+          expect(leve).toBeInstanceOf(Error);
+          expect((leve as Error).message).toBe(`NEXT_REDIRECT:${BASE(A)}${def.temoin.redirige}`);
+        } else {
+          expect(leve, `la page « ${def.nom} » de A ne doit pas lever`).toBeUndefined();
+          expect(sortie).toBeDefined();
+          const texte = JSON.stringify(sortie, (_k, v) => (typeof v === "bigint" ? String(v) : v));
+          expect(texte).not.toContain(B.id);
+          expect(texte).not.toContain(B.facture);
+        }
+      });
+
+      it("id de B + jeton de A : NEXT_NOT_FOUND, comme un dossier inexistant", async () => {
+        const absentId = randomUUID();
+        const attaque = await issue(appeler(def, B.id, A.jeton), {
+          ids: [B.id],
+          jetons: [A.jeton],
+        });
+        const absent = await issue(appeler(def, absentId, A.jeton), {
+          ids: [absentId],
+          jetons: [A.jeton],
+        });
+        if (def.neutre === "404") expect(attaque).toBe("LEVE:NEXT_NOT_FOUND");
+        else if (def.neutre === "reserve") {
+          expect(attaque).toMatch(/^OK:/);
+          expect(attaque).toContain("Réservé");
+        } else {
+          // Écran « lien invalide » : le même pour un identifiant inconnu (égalité ci-dessous).
+          expect(attaque).toMatch(/^OK:/);
+          expect(attaque).toContain("[composant EcranInvalide]");
+        }
+        expect(attaque).toBe(absent);
+      });
+
+      it("jeton de B altéré, ou de A sur le dossier retiré : même issue qu'un dossier inexistant", async () => {
+        const absentId = randomUUID();
+        const absent = await issue(appeler(def, absentId, A.jeton), {
+          ids: [absentId],
+          jetons: [A.jeton],
+        });
+        expect(
+          await issue(appeler(def, B.id, alterer(B.jeton)), {
+            ids: [B.id],
+            jetons: [alterer(B.jeton), A.jeton],
+          }),
+        ).toBe(absent);
+        expect(
+          await issue(appeler(def, RETIRE.id, RETIRE.jeton), {
+            ids: [RETIRE.id],
+            jetons: [RETIRE.jeton, A.jeton],
+          }),
+        ).toBe(absent);
+      });
+
+      describe("dossier non signé, lien de plus de 30 jours (date figée)", () => {
+        beforeAll(() => {
+          vi.useFakeTimers({ toFake: ["Date"] });
+          vi.setSystemTime(MAINTENANT_FIGE);
+        });
+        afterAll(() => {
+          vi.useRealTimers();
+        });
+
+        it("jeton de A sur l'id d'un dossier expiré : la réponse d'un dossier absent, pas l'écran « expiré »", async () => {
+          const absentId = randomUUID();
+          const absent = await issue(appeler(def, absentId, A.jeton), {
+            ids: [absentId],
+            jetons: [A.jeton],
+          });
+          const attaque = await issue(appeler(def, X.id, A.jeton), {
+            ids: [X.id],
+            jetons: [A.jeton],
+          });
+          expect(attaque).toBe(absent);
+        });
+      });
     });
-    await expect(seDeconnecterAction(formulaire({ id: B.id, jeton: A.jeton }))).rejects.toThrow(
-      "NEXT_REDIRECT:/apporteur/dossier/retrouver?deconnecte=1",
-    );
-    const apres = await prisma.apporteurReseau.findUniqueOrThrow({
-      where: { id: B.id },
-      select: { versionLien: true },
+  }
+
+  describe("page d'accueil : l'écran « lien expiré » n'est servi qu'à son propre jeton", () => {
+    beforeAll(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(MAINTENANT_FIGE);
     });
-    expect(apres.versionLien).toBe(avant.versionLien);
-    // Et le lien de B est toujours valide.
-    const { lireDossierParLien } = await import("@/features/apporteurs-reseau/donnees");
-    expect(await lireDossierParLien(B.id, B.jeton)).not.toBeNull();
+    afterAll(() => {
+      vi.useRealTimers();
+    });
+
+    it("témoin : avec son jeton, le dossier expiré rend l'écran de renouvellement ; avec celui de A, 404", async () => {
+      const mod = await PAGES[0]!.charger();
+      const propre = await mod.default({
+        params: Promise.resolve({ id: X.id, jeton: X.jeton }),
+      } as never);
+      expect(propre).toBeDefined();
+      // L'écran de renouvellement porte l'identifiant et le jeton DE SON propriétaire seulement.
+      const texte = JSON.stringify(propre);
+      expect(texte).toContain(X.id);
+      expect(texte).not.toContain(A.id);
+      await expect(
+        mod.default({ params: Promise.resolve({ id: X.id, jeton: A.jeton }) } as never),
+      ).rejects.toThrow("NEXT_NOT_FOUND");
+    });
+
+    it("la sous-page d'un dossier expiré renvoie à l'accueil pour son propre jeton, 404 pour celui de A", async () => {
+      const mod = await PAGES.find((p) => p.nom === "factures")!.charger();
+      await expect(
+        mod.default({ params: Promise.resolve({ id: X.id, jeton: X.jeton }) } as never),
+      ).rejects.toThrow(`NEXT_REDIRECT:${BASE(X)}`);
+      await expect(
+        mod.default({ params: Promise.resolve({ id: X.id, jeton: A.jeton }) } as never),
+      ).rejects.toThrow("NEXT_NOT_FOUND");
+    });
+  });
+});
+
+describe("isolation A/B : layout du journal des connexions", () => {
+  async function connexions(
+    id: string,
+  ): Promise<{ evenement: string; version_lien: number | null }[]> {
+    return prisma.$queryRawUnsafe(
+      `select evenement, version_lien from apporteur_connexions where apporteur_id = $1::uuid order by 1, 2`,
+      id,
+    );
+  }
+
+  async function jouerLayout(id: string, jeton: string): Promise<void> {
+    const { default: Layout } = await import("@/app/apporteur/dossier/[id]/[jeton]/layout");
+    await Layout({ children: null, params: Promise.resolve({ id, jeton }) } as never);
+    for (const t of h.apres.splice(0)) await t();
+  }
+
+  it("témoin : avec son propre lien, A voit une connexion « ouverture » notée à son nom (le journal n'est pas simulé)", async () => {
+    const avant = (await connexions(A.id)).length;
+    await jouerLayout(A.id, A.jeton);
+    const apres = await connexions(A.id);
+    expect(apres.length).toBe(avant + 1);
+    expect(apres.filter((c) => c.evenement === "ouverture").length).toBeGreaterThan(0);
   });
 
-  it("changement de compte bancaire avec l'id de B et le jeton de A : refus neutre, rien d'écrit", async () => {
-    const { demanderChangementCompteAction, annulerChangementCompteAction } =
-      await import("@/app/apporteur/dossier/[id]/[jeton]/actions-compte");
-    const absent = await demanderChangementCompteAction(
-      formulaire({
-        id: randomUUID(),
-        jeton: A.jeton,
-        iban: "FR7630006000011234567890189",
-        rib: new File([new Uint8Array([1, 2, 3])], "rib.pdf", { type: "application/pdf" }),
-      }),
+  it("id de B + jeton de A : aucune connexion n'est notée sur B, ni ouverture ni espace fermé", async () => {
+    const avantB = await connexions(B.id);
+    const avantA = await connexions(A.id);
+    await jouerLayout(B.id, A.jeton);
+    const apresB = await connexions(B.id);
+    // Les seules traces admises : une tentative ÉCHOUÉE, sans version de lien (le jeton de A n'est
+    // d'aucune version de B). Jamais une ouverture : B n'a pas été « ouvert ».
+    const nouvelles = apresB.slice(avantB.length);
+    expect(apresB.filter((c) => c.evenement === "ouverture").length).toBe(
+      avantB.filter((c) => c.evenement === "ouverture").length,
     );
-    const attaque = await demanderChangementCompteAction(
-      formulaire({
-        id: B.id,
-        jeton: A.jeton,
-        iban: "FR7630006000011234567890189",
-        rib: new File([new Uint8Array([1, 2, 3])], "rib.pdf", { type: "application/pdf" }),
-      }),
+    expect(apresB.filter((c) => c.evenement === "echec_espace_ferme").length).toBe(
+      avantB.filter((c) => c.evenement === "echec_espace_ferme").length,
     );
-    expect(attaque).toEqual(absent);
-    expect(attaque.ok).toBe(false);
-    const temoin = await demanderChangementCompteAction(
-      formulaire({
-        id: A.id,
-        jeton: A.jeton,
-        iban: "FR7630006000011234567890189",
-        rib: new File([new Uint8Array([1, 2, 3])], "rib.pdf", { type: "application/pdf" }),
-      }),
-    );
-    // Témoin : avec SON lien, A franchit le contrôle du lien (la réponse n'est plus la réponse neutre).
-    expect(temoin).not.toEqual(absent);
-    const annuleAbsent = await annulerChangementCompteAction(
-      formulaire({ id: randomUUID(), jeton: A.jeton }),
-    );
-    const annuleAttaque = await annulerChangementCompteAction(
-      formulaire({ id: B.id, jeton: A.jeton }),
-    );
-    expect(annuleAttaque).toEqual(annuleAbsent);
-    expect(annuleAttaque.ok).toBe(false);
+    for (const n of apresB.filter((c) => !avantB.some((x) => x.evenement === c.evenement))) {
+      expect(n).toEqual({ evenement: "echec_lien_invalide", version_lien: null });
+    }
+    expect(nouvelles.length).toBeLessThanOrEqual(1);
+    // Et rien n'a été attribué à A.
+    expect((await connexions(A.id)).length).toBe(avantA.length);
   });
 
-  it("dépôt de pièce avec l'id de B et le jeton de A : refus neutre, aucune pièce ajoutée à B", async () => {
-    const { deposerPieceAction } = await import("@/app/apporteur/dossier/[id]/[jeton]/actions");
-    const avant = await prisma.pieceApporteur.count({ where: { apporteurId: B.id } });
-    const dateDelivrance = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
-    const fichier = () =>
-      new File([new Uint8Array([0x25, 0x50, 0x44, 0x46])], "rib.pdf", { type: "application/pdf" });
-    const absent = await deposerPieceAction(
-      formulaire({
-        id: randomUUID(),
-        jeton: A.jeton,
-        type: "vigilance",
-        dateDelivrance,
-        fichier: fichier(),
-      }),
-    );
-    const attaque = await deposerPieceAction(
-      formulaire({
-        id: B.id,
-        jeton: A.jeton,
-        type: "vigilance",
-        dateDelivrance,
-        fichier: fichier(),
-      }),
-    );
-    expect(attaque).toEqual(absent);
-    expect(attaque.ok).toBe(false);
-    expect(await prisma.pieceApporteur.count({ where: { apporteurId: B.id } })).toBe(avant);
-    const temoin = await deposerPieceAction(
-      formulaire({
-        id: A.id,
-        jeton: A.jeton,
-        type: "vigilance",
-        dateDelivrance,
-        fichier: fichier(),
-      }),
-    );
-    // Témoin : A franchit le contrôle du lien ; c'est ensuite le contrôle du fichier qui le refuse.
-    expect(temoin).not.toEqual(absent);
-    expect(await prisma.pieceApporteur.count({ where: { apporteurId: B.id } })).toBe(avant);
+  it("id inconnu + jeton de A : aucune ligne écrite nulle part (une URL au hasard ne remplit pas la table)", async () => {
+    const compter = async () =>
+      (
+        await prisma.$queryRawUnsafe<{ n: bigint }[]>(
+          `select count(*)::bigint as n from apporteur_connexions`,
+        )
+      )[0]!.n;
+    const avant = await compter();
+    await jouerLayout(randomUUID(), A.jeton);
+    expect(await compter()).toBe(avant);
   });
+});
 
-  it("déclaration d'entreprise avec l'id de B et le jeton de A : refus neutre, rien déclaré pour B", async () => {
-    const { declarerEntrepriseAction } =
-      await import("@/app/apporteur/dossier/[id]/[jeton]/actions-declaration");
-    const avant = await prisma.presentationEntreprise.count({ where: { apporteurId: B.id } });
-    const champs = {
-      jeton: A.jeton,
-      siret: "12345678200010",
-      denomination: "Entreprise Fictive",
-      personneNom: "Jean Dupont",
-      personneFonction: "Dirigeant",
-      personneEmail: "jean.dupont@exemple.invalid",
-      personneTelephone: "0102030405",
-      dateContact: new Date().toISOString().slice(0, 10),
-    };
-    const absent = await declarerEntrepriseAction(formulaire({ id: randomUUID(), ...champs }));
-    const attaque = await declarerEntrepriseAction(formulaire({ id: B.id, ...champs }));
-    expect(attaque).toEqual(absent);
-    expect(attaque.ok).toBe(false);
-    expect(await prisma.presentationEntreprise.count({ where: { apporteurId: B.id } })).toBe(avant);
-    const temoin = await declarerEntrepriseAction(formulaire({ id: A.id, ...champs }));
-    expect(temoin).not.toEqual(absent);
-  });
+// ═════════════════════════════════════════════════════════════════════════════════════════════════
+// 3. SERVER ACTIONS
+// ═════════════════════════════════════════════════════════════════════════════════════════════════
 
-  it("avenant 2.8 : accepter ou décliner avec l'id de B et le jeton de A est refusé, rien d'écrit", async () => {
-    const { accepterAvenantAction, declinerAvenantAction } =
-      await import("@/app/apporteur/dossier/[id]/[jeton]/avenant/actions");
-    for (const action of [accepterAvenantAction, declinerAvenantAction]) {
-      const absent = await action(
-        formulaire({ id: randomUUID(), jeton: A.jeton, empreinteLue: "ab" }),
+const D = "@/app/apporteur/dossier/[id]/[jeton]";
+
+type Action = {
+  nom: string;
+  /** Sujet attaqué : « signe » (A/B) ou « en_cours » (AE/BE, complet pour signer). */
+  famille: "signe" | "en_cours" | "signe-sans-changement" | "signe-propre";
+  /** L'appel, avec les données de `donnees` et le lien de `cible`. */
+  appel: (cible: Cible, donnees: Apporteur) => Promise<unknown>;
+  /** Le témoin (lien légitime d'un sujet neuf) : l'issue attendue, PRÉCISE. */
+  attendu: (issue: string, sujet: Apporteur) => void;
+  /** Le témoin écrit-il en base ? (sinon l'instantané doit rester égal) */
+  ecrit: boolean;
+};
+
+/** Les refus « neutres » d'un lien qui n'ouvre rien : un témoin ne doit JAMAIS s'y arrêter. */
+const ECHEC_NEUTRE_ACTION =
+  /Ce lien ne fonctionne plus|lien .*(invalide|expiré)|n'est plus utilisable/i;
+
+/** Un PDF minimal, accepté par le contrôle de dépôt (signature, taille et structure de base). */
+const PDF_VALIDE = () =>
+  new File(
+    [
+      "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n" +
+        "3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\n" +
+        "trailer<</Root 1 0 R/Size 4>>\n%%EOF\n",
+    ],
+    "rib.pdf",
+    { type: "application/pdf" },
+  );
+
+/** L'empreinte du contrat tel que la page l'AFFICHE aujourd'hui (le texte lu que signe la personne). */
+async function empreinteContratAffiche(sujet: Apporteur): Promise<string> {
+  const d = await lireDossier(sujet.id);
+  if (!d) throw new Error("dossier introuvable pour l'empreinte");
+  return empreinte(texteDuContrat(valeursDuContrat(d, new Date())));
+}
+
+const ACTIONS: Action[] = [
+  // ── actions.ts ─────────────────────────────────────────────────────────────
+  {
+    nom: "rechercherSirenAction",
+    famille: "en_cours",
+    appel: async (c) => {
+      const { rechercherSirenAction } = await import(`${D}/actions`);
+      return rechercherSirenAction(c.id, c.jeton, SIREN_ESSAI);
+    },
+    attendu: (i) => {
+      // Le lien passe ; c'est ensuite le registre (simulé : « introuvable ») qui répond.
+      expect(i).toBe(
+        'OK:{"ok":false,"raison":"introuvable","message":"Entreprise introuvable dans le registre : indiquez-la ci-dessous."}',
       );
-      const attaque = await action(formulaire({ id: B.id, jeton: A.jeton, empreinteLue: "ab" }));
+      expect(h.registre).toEqual([SIREN_ESSAI]);
+    },
+    ecrit: false,
+  },
+  {
+    nom: "enregistrerCoordonneesAction",
+    famille: "en_cours",
+    appel: async (c) => {
+      const { enregistrerCoordonneesAction } = await import(`${D}/actions`);
+      return enregistrerCoordonneesAction(
+        formulaire({ id: c.id, jeton: c.jeton, telephone: "0611223344" }),
+      );
+    },
+    attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
+    ecrit: true,
+  },
+  {
+    nom: "enregistrerActiviteAction",
+    famille: "en_cours",
+    appel: async (c) => {
+      const { enregistrerActiviteAction } = await import(`${D}/actions`);
+      return enregistrerActiviteAction(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          siren: SIRET_ESSAI,
+          denomination: "Entreprise Fictive",
+          adresse: "2 rue de l'Attaque, 75002 Paris",
+          statutJuridique: "micro_entrepreneur",
+          regimeTva: "franchise_293b",
+          iban: IBAN_ESSAI,
+          telephone: "0611223344",
+        }),
+      );
+    },
+    attendu: (i) => {
+      expect(i).toBe('OK:{"ok":true}');
+      expect(h.registre).toEqual([SIRET_ESSAI]);
+    },
+    ecrit: true,
+  },
+  {
+    nom: "signerAction",
+    famille: "en_cours",
+    appel: async (c, donnees) => {
+      const { signerAction } = await import(`${D}/actions`);
+      // Dossier COMPLET, cases cochées, nom exact, empreinte du texte affiché : seule la vérification
+      // du lien empêche la signature. Si elle sautait, le dossier de B passerait « à vérifier ».
+      return signerAction(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          nomTape: `Test ${donnees.court}`,
+          declarations: [...CLES_DECLARATIONS],
+          acceptations: [...CLES_ACCEPTATIONS],
+          empreinteLue: await empreinteContratAffiche(donnees),
+        }),
+      );
+    },
+    attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
+    ecrit: true,
+  },
+  {
+    nom: "deposerPieceAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { deposerPieceAction } = await import(`${D}/actions`);
+      return deposerPieceAction(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          type: "vigilance",
+          dateDelivrance: new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10),
+          fichier: PDF_VALIDE(),
+        }),
+      );
+    },
+    attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
+    ecrit: true,
+  },
+  // ── actions-declaration.ts ─────────────────────────────────────────────────
+  {
+    nom: "rechercherEntrepriseDeclarationAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { rechercherEntrepriseDeclarationAction } = await import(`${D}/actions-declaration`);
+      return rechercherEntrepriseDeclarationAction(c.id, c.jeton, SIRET_ESSAI);
+    },
+    // Lien accepté, SIRET valide : la consultation du registre a lieu (simulée : introuvable).
+    attendu: (i) => {
+      expect(i).toBe('OK:{"ok":false}');
+      expect(h.registre).toEqual([SIRET_ESSAI]);
+    },
+    ecrit: false,
+  },
+  {
+    nom: "declarerEntrepriseAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { declarerEntrepriseAction } = await import(`${D}/actions-declaration`);
+      return declarerEntrepriseAction(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          siret: SIRET_ESSAI,
+          denomination: "Entreprise Fictive",
+          personneNom: "Jean Dupont",
+          personneFonction: "Dirigeant",
+          personneEmail: "jean.dupont@exemple.invalid",
+          personneTelephone: "0102030405",
+          dateContact: new Date().toISOString().slice(0, 10),
+        }),
+      );
+    },
+    attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
+    ecrit: true,
+  },
+  // ── actions-compte.ts ──────────────────────────────────────────────────────
+  {
+    nom: "demanderChangementCompteAction",
+    famille: "signe-sans-changement",
+    appel: async (c) => {
+      const { demanderChangementCompteAction } = await import(`${D}/actions-compte`);
+      return demanderChangementCompteAction(
+        formulaire({ id: c.id, jeton: c.jeton, iban: IBAN_AUTRE, rib: PDF_VALIDE() }),
+      );
+    },
+    attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
+    ecrit: true,
+  },
+  {
+    nom: "annulerChangementCompteAction",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { annulerChangementCompteAction } = await import(`${D}/actions-compte`);
+      return annulerChangementCompteAction(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.changementId! }),
+      );
+    },
+    // La demande EN ATTENTE du sujet est annulée par son propriétaire : c'est le témoin.
+    attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
+    ecrit: true,
+  },
+  // ── actions-deconnexion.ts ─────────────────────────────────────────────────
+  {
+    nom: "seDeconnecterAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { seDeconnecterAction } = await import(`${D}/actions-deconnexion`);
+      return seDeconnecterAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    attendu: (i) => expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/retrouver?deconnecte=1"),
+    ecrit: true,
+  },
+  // ── actions-lien-expire.ts : voir le bloc dédié plus bas (e-mail compté) ──────
+  // ── avenant/actions.ts (avenant 2.8 : table `apporteurAvenant`) ────────────
+  {
+    nom: "accepterAvenantAction",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { accepterAvenantAction } = await import(`${D}/avenant/actions`);
+      const av = await prisma.apporteurAvenant.findFirst({ where: { apporteurId: donnees.id } });
+      return accepterAvenantAction(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          cases: [...CLES_CASES_AVENANT],
+          empreinteLue: av!.texteAvenantSha256,
+        }),
+      );
+    },
+    attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
+    ecrit: true,
+  },
+  {
+    nom: "declinerAvenantAction",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { declinerAvenantAction } = await import(`${D}/avenant/actions`);
+      const av = await prisma.apporteurAvenant.findFirst({ where: { apporteurId: donnees.id } });
+      return declinerAvenantAction(
+        formulaire({ id: c.id, jeton: c.jeton, empreinteLue: av!.texteAvenantSha256 }),
+      );
+    },
+    attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
+    ecrit: true,
+  },
+  // ── avenant-page/actions.ts (table `team_page_avenants`) ───────────────────
+  {
+    nom: "accepterAvenantPageAction",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { accepterAvenantPageAction } = await import(`${D}/avenant-page/actions`);
+      const l = await prisma.teamPageAvenant.findFirst({ where: { apporteurId: donnees.id } });
+      return accepterAvenantPageAction(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          cases: CASE_AVENANT_PAGE.cle,
+          empreinteLue: l!.texteSha256,
+        }),
+      );
+    },
+    // Le lien passe ; l'éligibilité de l'avenant « page » (autre règle) refuse, avec un code PRÉCIS.
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/avenant-page?refus=non_eligible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "declinerAvenantPageAction",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { declinerAvenantPageAction } = await import(`${D}/avenant-page/actions`);
+      const l = await prisma.teamPageAvenant.findFirst({ where: { apporteurId: donnees.id } });
+      return declinerAvenantPageAction(
+        formulaire({ id: c.id, jeton: c.jeton, empreinteLue: l!.texteSha256 }),
+      );
+    },
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/avenant-page"),
+    ecrit: true,
+  },
+  // ── demandes/actions.ts ────────────────────────────────────────────────────
+  {
+    nom: "indiquerRappelPersonneAction",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { indiquerRappelPersonneAction } = await import(`${D}/demandes/actions`);
+      return indiquerRappelPersonneAction(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
+      );
+    },
+    attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
+    ecrit: true,
+  },
+  {
+    nom: "formulaireRappelPersonne",
+    famille: "signe-propre",
+    appel: async (c, donnees) => {
+      const { formulaireRappelPersonne } = await import(`${D}/demandes/actions`);
+      return formulaireRappelPersonne(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
+      );
+    },
+    attendu: (i) => expect(i).toBe("undefined"),
+    ecrit: true,
+  },
+  // ── ma-page/actions.ts ─────────────────────────────────────────────────────
+  {
+    nom: "demanderMaPageAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { demanderMaPageAction } = await import(`${D}/ma-page/actions`);
+      return demanderMaPageAction(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          prenom: "Test",
+          presentation: "Bonjour.",
+          accord: "oui",
+        }),
+      );
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        'OK:{"ok":false,"message":"Certaines réponses sont incomplètes ou invalides. Vérifiez le formulaire."}',
+      ),
+    ecrit: false,
+  },
+  // ── ma-page/actions-v2.ts ──────────────────────────────────────────────────
+  {
+    nom: "enregistrerBrouillonAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { enregistrerBrouillonAction } = await import(`${D}/ma-page/actions-v2`);
+      return enregistrerBrouillonAction(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          q_prenom: "Test",
+          q_presentation: "Bonjour, je recommande.",
+        }),
+      );
+    },
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?ok=brouillon"),
+    ecrit: true,
+  },
+  {
+    nom: "preparerMaPageAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { preparerMaPageAction } = await import(`${D}/ma-page/actions-v2`);
+      return preparerMaPageAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    // Formulaire vide : le lien passe, les champs obligatoires manquent → `?e=…` PRÉCIS.
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?e=prenom,presenteeComme,lieu,intitule,presentation,etape,secteur,chemin_ia,pourquoi_axion,photo_manque,accord",
+      ),
+    ecrit: true,
+  },
+  {
+    nom: "retirerMaPageAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { retirerMaPageAction } = await import(`${D}/ma-page/actions-v2`);
+      return retirerMaPageAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?ok=retiree"),
+    ecrit: true,
+  },
+  {
+    nom: "refuserMaPageAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { refuserMaPageAction } = await import(`${D}/ma-page/actions-v2`);
+      return refuserMaPageAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    attendu: (i) => expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page"),
+    ecrit: true,
+  },
+  {
+    nom: "annulerRefusAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { annulerRefusAction } = await import(`${D}/ma-page/actions-v2`);
+      return annulerRefusAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    attendu: (i) => expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page"),
+    ecrit: false,
+  },
+  {
+    nom: "validerApercuAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { validerApercuAction } = await import(`${D}/ma-page/actions-v2`);
+      return validerApercuAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?ok=envoye"),
+    ecrit: true,
+  },
+  // ── ma-page/actions-corriger.ts ────────────────────────────────────────────
+  {
+    nom: "corrigerTextesAction",
+    famille: "signe-propre",
+    appel: async (c) => {
+      const { corrigerTextesAction } = await import(`${D}/ma-page/actions-corriger`);
+      return corrigerTextesAction(
+        formulaire({ id: c.id, jeton: c.jeton, q_presentation: "Un texte corrigé." }),
+      );
+    },
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page/apercu"),
+    ecrit: false,
+  },
+  // ── ma-page/actions-amelioration.ts ────────────────────────────────────────
+  {
+    nom: "redemanderAmeliorationAction",
+    famille: "signe-propre",
+    appel: async (c) => {
+      const { redemanderAmeliorationAction } = await import(`${D}/ma-page/actions-amelioration`);
+      return redemanderAmeliorationAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    // Le lien et la fiche passent ; la « redemande » est éteinte (interrupteur) : code PRÉCIS.
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?amelioration=eteinte",
+      ),
+    ecrit: false,
+  },
+];
+
+describe("isolation A/B : Server Actions de l'espace", () => {
+  it("la liste des actions couvre chaque action exportée sous [id]/[jeton] (aucune oubliée)", async () => {
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const racine = "src/app/apporteur/dossier/[id]/[jeton]";
+    const fichiers = readdirSync(racine, { recursive: true, encoding: "utf8" })
+      .filter((f) => f.endsWith(".ts") && !/\.spec\.|__tests__|route\.ts$/.test(f))
+      .map((f) => join(racine, f))
+      .filter((f) => readFileSync(f, "utf8").includes('"use server"'));
+    const exportees: string[] = [];
+    for (const f of fichiers) {
+      for (const m of readFileSync(f, "utf8").matchAll(/^export async function (\w+)/gm)) {
+        exportees.push(m[1]!);
+      }
+    }
+    const couvertes = [...ACTIONS.map((a) => a.nom), "demanderNouveauLien"];
+    expect(couvertes.sort()).toEqual([...new Set(exportees)].sort());
+  });
+
+  for (const action of ACTIONS) {
+    describe(action.nom, () => {
+      const [pa, pb] =
+        action.famille === "signe"
+          ? [() => A, () => B]
+          : action.famille === "signe-sans-changement"
+            ? [() => AS, () => BS]
+            : action.famille === "signe-propre"
+              ? [() => AP, () => BP]
+              : [() => AE, () => BE];
+
+      it("témoin : le lien légitime d'un dossier neuf passe le contrôle, avec l'issue précise attendue", async () => {
+        const sujet =
+          action.famille === "signe"
+            ? await semer("temoin")
+            : action.famille === "signe-sans-changement"
+              ? await semer("temoin-sans-changement", { sansChangement: true })
+              : action.famille === "signe-propre"
+                ? await semer("temoin-propre")
+                : await semer("temoin-en-cours", { etat: "en_cours", complet: true });
+        const avant = await instantane(sujet.id);
+        const i = await issue(() => action.appel({ id: sujet.id, jeton: sujet.jeton }, sujet), {
+          ids: [sujet.id],
+          jetons: [sujet.jeton],
+        });
+        // Un témoin ne s'arrête jamais sur le refus NEUTRE du lien : il a franchi ce contrôle.
+        expect(i).not.toMatch(ECHEC_NEUTRE_ACTION);
+        action.attendu(i, sujet);
+        const apres = await instantane(sujet.id);
+        if (action.ecrit) expect(apres).not.toEqual(avant);
+        else expect(apres).toEqual(avant);
+      });
+
+      it("id de B + jeton de A : même issue qu'un dossier inexistant, et RIEN n'a bougé chez B", async () => {
+        const cible = pb();
+        const avant = await instantane(cible.id);
+        const absentId = randomUUID();
+        const absent = await issue(() => action.appel({ id: absentId, jeton: pa().jeton }, cible), {
+          ids: [absentId],
+          jetons: [pa().jeton],
+        });
+        h.courriels.length = 0;
+        h.registre.length = 0;
+        const attaque = await issue(
+          () => action.appel({ id: cible.id, jeton: pa().jeton }, cible),
+          { ids: [cible.id], jetons: [pa().jeton] },
+        );
+        expect(attaque).toBe(absent);
+        expect(await instantane(cible.id)).toEqual(avant);
+        // Aucun effet de bord : ni e-mail, ni consultation du registre public, ni lecture R2.
+        expect(h.courriels).toEqual([]);
+        expect(h.registre).toEqual([]);
+        expect(h.appelsR2).toEqual([]);
+      });
+
+      it("jeton de B altéré d'un caractère, ou ancienne version : même issue, rien n'a bougé", async () => {
+        const cible = pb();
+        const avant = await instantane(cible.id);
+        const absentId = randomUUID();
+        const absent = await issue(
+          () => action.appel({ id: absentId, jeton: alterer(cible.jeton) }, cible),
+          { ids: [absentId], jetons: [alterer(cible.jeton)] },
+        );
+        const altere = await issue(
+          () => action.appel({ id: cible.id, jeton: alterer(cible.jeton) }, cible),
+          { ids: [cible.id], jetons: [alterer(cible.jeton)] },
+        );
+        expect(altere).toBe(absent);
+        expect(await instantane(cible.id)).toEqual(avant);
+      });
+
+      describe("dossier non signé, lien de plus de 30 jours (date figée)", () => {
+        beforeAll(() => {
+          vi.useFakeTimers({ toFake: ["Date"] });
+          vi.setSystemTime(MAINTENANT_FIGE);
+        });
+        afterAll(() => {
+          vi.useRealTimers();
+        });
+
+        it("jeton de A, ou son propre jeton : refusée comme pour un dossier absent, sans écriture ni e-mail", async () => {
+          const avant = await instantane(X.id);
+          const absentId = randomUUID();
+          const absent = await issue(() => action.appel({ id: absentId, jeton: A.jeton }, X), {
+            ids: [absentId],
+            jetons: [A.jeton],
+          });
+          const parA = await issue(() => action.appel({ id: X.id, jeton: A.jeton }, X), {
+            ids: [X.id],
+            jetons: [A.jeton],
+          });
+          const parLuiMeme = await issue(() => action.appel({ id: X.id, jeton: X.jeton }, X), {
+            ids: [X.id],
+            jetons: [X.jeton, A.jeton],
+          });
+          expect(parA).toBe(absent);
+          // Son propre jeton, mais expiré : ni écriture, ni signature, quoi qu'il demande.
+          expect(parLuiMeme).toBe(absent.split(A.jeton).join("<JETON>"));
+          expect(await instantane(X.id)).toEqual(avant);
+          expect(h.courriels).toEqual([]);
+        });
+      });
+    });
+  }
+
+  // ── Précisions demandées par la relecture ───────────────────────────────────────────────────
+
+  describe("changement de compte : la demande en attente de B survit", () => {
+    it("annuler avec l'id de B, le jeton de A et la demande de B : refus neutre, la demande existe toujours, le compte des demandes ne bouge pas", async () => {
+      const { annulerChangementCompteAction } = await import(`${D}/actions-compte`);
+      const compter = () => prisma.apporteurChangementIban.count({ where: { apporteurId: B.id } });
+      const avant = await compter();
+      expect(avant).toBeGreaterThan(0);
+      const absent = await annulerChangementCompteAction(
+        formulaire({ id: randomUUID(), jeton: A.jeton, demandeId: B.changementId! }),
+      );
+      const attaque = await annulerChangementCompteAction(
+        formulaire({ id: B.id, jeton: A.jeton, demandeId: B.changementId! }),
+      );
       expect(attaque).toEqual(absent);
       expect(attaque.ok).toBe(false);
-      const temoin = await action(formulaire({ id: A.id, jeton: A.jeton, empreinteLue: "ab" }));
-      expect(temoin).not.toEqual(absent);
-    }
-    const b = await prisma.apporteurReseau.findUniqueOrThrow({ where: { id: B.id } });
-    expect(JSON.stringify(b.signatureApporteur)).not.toContain("avenant");
+      const demande = await prisma.apporteurChangementIban.findUniqueOrThrow({
+        where: { id: B.changementId! },
+      });
+      expect(demande.statut).toBe("a_confirmer");
+      expect(demande.annuleeAt).toBeNull();
+      expect(await compter()).toBe(avant);
+    });
+
+    it("demander un nouveau compte au nom de B avec le jeton de A : aucune demande n'est ajoutée à B", async () => {
+      const { demanderChangementCompteAction } = await import(`${D}/actions-compte`);
+      const avant = await prisma.apporteurChangementIban.count({ where: { apporteurId: B.id } });
+      const r = await demanderChangementCompteAction(
+        formulaire({ id: B.id, jeton: A.jeton, iban: IBAN_ESSAI, rib: fichier() }),
+      );
+      expect(r.ok).toBe(false);
+      expect(await prisma.apporteurChangementIban.count({ where: { apporteurId: B.id } })).toBe(
+        avant,
+      );
+    });
+  });
+
+  describe("avenant 2.8 : la décision s'écrit dans `apporteurAvenant`", () => {
+    it("accepter ou décliner avec l'id de B et le jeton de A : le statut de l'avenant de B reste « propose »", async () => {
+      const { accepterAvenantAction, declinerAvenantAction } = await import(`${D}/avenant/actions`);
+      const av = await prisma.apporteurAvenant.findFirstOrThrow({ where: { apporteurId: B.id } });
+      expect(av.statut).toBe("propose");
+      for (const action of [accepterAvenantAction, declinerAvenantAction]) {
+        const champs = {
+          jeton: A.jeton,
+          cases: [...CLES_CASES_AVENANT],
+          empreinteLue: av.texteAvenantSha256,
+        };
+        const absent = await action(formulaire({ id: randomUUID(), ...champs }));
+        const attaque = await action(formulaire({ id: B.id, ...champs }));
+        expect(attaque).toEqual(absent);
+        expect(attaque).toEqual({ ok: false, message: "Ce lien ne fonctionne plus." });
+      }
+      const apres = await prisma.apporteurAvenant.findFirstOrThrow({
+        where: { apporteurId: B.id },
+      });
+      expect(apres.statut).toBe("propose");
+      expect(apres.accepteAt).toBeNull();
+      expect(apres.preuve).toBeNull();
+      // Et la signature du contrat, elle, n'a pas bougé non plus.
+      const b = await prisma.apporteurReseau.findUniqueOrThrow({ where: { id: B.id } });
+      expect(JSON.stringify(b.signatureApporteur)).not.toContain("avenant");
+    });
+
+    it("témoin : avec son propre lien, A est refusée pour un motif PRÉCIS (cases non cochées), pas pour le lien", async () => {
+      const { accepterAvenantAction } = await import(`${D}/avenant/actions`);
+      const { LIBELLE_REFUS_AVENANT } =
+        await import("../../../src/features/apporteurs-reseau/avenant/acceptation-regles");
+      const sujet = await semer("avenant-temoin");
+      const r = await accepterAvenantAction(
+        formulaire({ id: sujet.id, jeton: sujet.jeton, empreinteLue: "ab" }),
+      );
+      expect(r).toEqual({ ok: false, message: LIBELLE_REFUS_AVENANT.cases });
+    });
+  });
+
+  describe("se déconnecter : la version du lien de B ne bouge pas", () => {
+    it("avec l'id de B et le jeton de A, le lien de B reste valide", async () => {
+      const { seDeconnecterAction } = await import(`${D}/actions-deconnexion`);
+      const avant = await prisma.apporteurReseau.findUniqueOrThrow({
+        where: { id: B.id },
+        select: { versionLien: true },
+      });
+      const attaque = await issue(() =>
+        seDeconnecterAction(formulaire({ id: B.id, jeton: A.jeton })),
+      );
+      expect(attaque).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/retrouver?deconnecte=1");
+      const apres = await prisma.apporteurReseau.findUniqueOrThrow({
+        where: { id: B.id },
+        select: { versionLien: true },
+      });
+      expect(apres.versionLien).toBe(avant.versionLien);
+      const { lireDossierParLien } = await import("@/features/apporteurs-reseau/donnees");
+      expect(await lireDossierParLien(B.id, B.jeton)).not.toBeNull();
+    });
+  });
+});
+
+// ── demanderNouveauLien : le seul chemin qui ENVOIE un e-mail à partir d'un lien expiré ─────────
+
+describe("isolation A/B : « recevoir un nouveau lien » (lien expiré, 30 jours)", () => {
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(MAINTENANT_FIGE);
+  });
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
+  const demander = async (id: string, jeton: string) => {
+    const { demanderNouveauLien } = await import(`${D}/actions-lien-expire`);
+    return demanderNouveauLien(undefined, formulaire({ id, jeton }));
+  };
+
+  it("l'état du lien : propre jeton « expiré », jeton de A « invalide » (rien ne dit que X existe)", async () => {
+    const { etatLienDossier } = await import("@/features/apporteurs-reseau/donnees");
+    expect(await etatLienDossier(X.id, X.jeton)).toEqual({
+      expire: true,
+      versionLien: X.versionLien,
+    });
+    expect(await etatLienDossier(X.id, A.jeton)).toBe("invalide");
+    expect(await etatLienDossier(randomUUID(), A.jeton)).toBe("invalide");
+  });
+
+  it("témoin : avec son propre jeton, un dossier expiré reçoit un nouveau lien (l'e-mail part, UNE fois, à lui)", async () => {
+    const sujet = await semer("renouvelle", { etat: "en_cours", complet: true, ancien: true });
+    const r = await demander(sujet.id, sujet.jeton);
+    expect(r.envoye).toBe(true);
+    expect(h.courriels).toEqual([{ gabarit: "apporteur-dossier-lien", entityId: sujet.id }]);
+  });
+
+  it("id d'un dossier expiré + jeton de A : aucun e-mail n'est envoyé à B, même réponse qu'un dossier absent, rien d'écrit", async () => {
+    const avant = await instantane(X.id);
+    const absent = await demander(randomUUID(), A.jeton);
+    const attaque = await demander(X.id, A.jeton);
+    expect(attaque).toEqual(absent);
+    expect(attaque.envoye).toBe(false);
+    expect(h.courriels).toEqual([]);
+    expect(await instantane(X.id)).toEqual(avant);
+  });
+
+  it("id de B (signé) + jeton de A : aucun e-mail non plus", async () => {
+    const avant = await instantane(B.id);
+    const attaque = await demander(B.id, A.jeton);
+    expect(await demander(randomUUID(), A.jeton)).toEqual(attaque);
+    expect(h.courriels).toEqual([]);
+    expect(await instantane(B.id)).toEqual(avant);
   });
 });
