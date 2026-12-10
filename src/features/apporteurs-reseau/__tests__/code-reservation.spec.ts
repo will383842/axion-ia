@@ -128,12 +128,12 @@ describe("textes du bloc", () => {
     expect(m.linkedin).toContain("https://axion-ia.com/rdv/k3m9p2qz Au plaisir, Paul");
     for (const t of [m.emailTexte, m.court, m.linkedin]) expect(t).toContain("/rdv/k3m9p2qz");
   });
-  it("aucun !, « garanti », prix, « depuis 2023 » ni « Axion-IA » seul", () => {
+  it("aucun !, « garanti », prix, toute formule d’ancienneté « depuis » + année ni « Axion-IA » seul", () => {
     for (const t of [m.emailObjet, m.emailTexte, m.court, m.linkedin]) {
       expect(t).not.toContain("!");
       expect(t.toLowerCase()).not.toContain("garanti");
       expect(t).not.toMatch(/Axion-IA(?!\.com)/);
-      expect(t).not.toMatch(/€|euros?|depuis 2023/i);
+      expect(t).not.toMatch(/€|euros?|depuis\s+20\d\d/i);
     }
   });
 });
