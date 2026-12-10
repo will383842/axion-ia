@@ -133,17 +133,30 @@ describe("la suite Vitest tourne une fois, en 3 morceaux fusionnés par « Gate 
   it("la matrice n'est ni muette ni conditionnelle, ni en file derrière Gate A", () => {
     expect(morceaux).not.toMatch(/continue-on-error/);
     // Clés de niveau JOB (4 espaces) : le `if:` de l'étape d'upload est légitime.
-    expect(morceaux).not.toMatch(/^ {4}needs:/m);
+    // Seule dépendance admise : le job `portee` (audit débit C2, 2026-12-10), jamais Gate A.
+    expect(morceaux!.match(/^ {4}needs:.*$/gm)).toEqual(["    needs: portee"]);
     // Seules conditions admises : pas sur un push vers main (la PR l'a déjà passé ; passage quotidien
-    // planifié) et pas sur une PR en BROUILLON (CI-LOT1, 2026-11-08 — relancé par `ready_for_review`).
-    expect(morceaux).toMatch(
-      /^ {4}if: github\.event_name != 'push' && \(github\.event_name != 'pull_request' \|\| github\.event\.pull_request\.draft == false\)\s*$/m,
+    // planifié), pas sur une PR en BROUILLON (CI-LOT1, 2026-11-08 — relancé par `ready_for_review`),
+    // et pas sur une PR de documents de suivi seulement (`portee.lourd == 'false'`, C2).
+    const lignes = morceaux!.split("\n");
+    const i = lignes.findIndex((l) => /^ {4}if:/.test(l));
+    expect(i).toBeGreaterThan(-1);
+    const condition = [lignes[i]!.replace(/^ {4}if:\s*/, "")]
+      .concat(
+        lignes.slice(i + 1).filter((l, k, a) => a.slice(0, k + 1).every((x) => /^ {6}/.test(x))),
+      )
+      .join(" ")
+      .replace(/>-\s*/, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(condition).toBe(
+      "github.event_name != 'push' && needs.portee.outputs.lourd != 'false' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)",
     );
   });
 
   it("la fusion attend la matrice, tourne toujours, et rougit si elle n'est pas success", () => {
     expect(couverture).not.toMatch(/continue-on-error/);
-    expect(couverture).toMatch(/^ {4}needs: gate-a-couverture-morceau\s*$/m);
+    expect(couverture).toMatch(/^ {4}needs: \[portee, gate-a-couverture-morceau\]\s*$/m);
     expect(couverture).toMatch(/^ {4}if: always\(\) && github\.event_name != 'push'\s*$/m);
     expect(couverture).toContain("RESULTAT: ${{ needs.gate-a-couverture-morceau.result }}");
     expect(couverture).toMatch(/if \[ "\$\{RESULTAT\}" != "success" \]; then[\s\S]*?exit 1/);
@@ -154,7 +167,12 @@ describe("la suite Vitest tourne une fois, en 3 morceaux fusionnés par « Gate 
       const [ligne] = lignesQuiLancentVitest(corps);
       expect(ligne, "aucune ligne ne lance Vitest").toBeDefined();
       const etape = etapeAutour(corps, ligne!);
-      expect(etape).not.toMatch(/^\s+if:/m);
+      // Seule condition admise sur l'étape de FUSION : la portée (C2). Un `lourd` vide
+      // (job `portee` en échec) n'est pas 'false' : l'étape tourne.
+      const conditions = etape.match(/^\s+if:.*$/gm) ?? [];
+      expect(conditions.map((c) => c.trim())).toEqual(
+        corps === couverture ? ["if: needs.portee.outputs.lourd != 'false'"] : [],
+      );
       expect(etape).not.toMatch(/continue-on-error/);
       expect(etape).not.toMatch(AVALE_L_ECHEC);
     }
