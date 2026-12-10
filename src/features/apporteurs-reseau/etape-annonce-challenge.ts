@@ -134,42 +134,52 @@ async function destinatairesDe(
       })
     ).map((l) => l.apporteurId),
   );
-  const lisible = (a: { id: string; prenom: string; nom: string; email: string }): boolean => {
+  // Déchiffre une seule fois : renvoie les valeurs en clair, ou null si la fiche est illisible.
+  const lire = (a: {
+    id: string;
+    prenom: string;
+    nom: string;
+    email: string;
+  }): { prenom: string | null; nom: string | null; email: string | null } | null => {
     try {
-      decryptPii(a.prenom);
-      decryptPii(a.nom);
-      decryptPii(a.email);
-      return true;
+      return { prenom: decryptPii(a.prenom), nom: decryptPii(a.nom), email: decryptPii(a.email) };
     } catch {
       illisibles.push(a.id);
-      return false;
+      return null;
     }
   };
-  return lus
-    .filter(
-      (a) =>
-        !traites.has(a.id) &&
-        a.statut === "signe" &&
-        a.signeParSocieteAt !== null &&
-        jourParisDe(a.signeParSocieteAt) < jour &&
-        a.resilieAt === null &&
-        a.effaceLe === null &&
-        !retires.has(a.id) &&
-        !exclus.has(a.id) &&
-        lisible(a) &&
-        !estDossierEssaiParIdentite({
-          siren: a.siren,
-          nomClair: decryptPii(a.nom),
-          emailClair: decryptPii(a.email),
-          noteInterne: a.noteInterne,
-        }),
+  const retenus: Destinataire[] = [];
+  for (const a of lus) {
+    if (
+      traites.has(a.id) ||
+      a.statut !== "signe" ||
+      a.signeParSocieteAt === null ||
+      jourParisDe(a.signeParSocieteAt) >= jour ||
+      a.resilieAt !== null ||
+      a.effaceLe !== null ||
+      retires.has(a.id) ||
+      exclus.has(a.id)
     )
-    .map((a) => ({
+      continue;
+    const clair = lire(a);
+    if (!clair) continue;
+    if (
+      estDossierEssaiParIdentite({
+        siren: a.siren,
+        nomClair: clair.nom,
+        emailClair: clair.email,
+        noteInterne: a.noteInterne,
+      })
+    )
+      continue;
+    retenus.push({
       id: a.id,
-      prenom: decryptPii(a.prenom) ?? "",
-      email: decryptPii(a.email) ?? "",
+      prenom: clair.prenom ?? "",
+      email: clair.email ?? "",
       versionLien: a.versionLien,
-    }));
+    });
+  }
+  return retenus;
 }
 
 /** Combien de personnes recevraient l'annonce de ce challenge maintenant (pour la fiche de la console, A5). */
@@ -216,8 +226,8 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
     const debutLe = jourDe(c.debutLe);
     const jour = jourAnnonce({ debutLe, annonceDecideeAt: decideeAt });
     if (aujourdhui < jour) continue;
-    // Une vague ENTAMÉE (au moins une ligne) n'expire plus : elle continue, 30 par passage quotidien,
-    // jusqu'à ce que tout le monde soit servi. L'expiration ne vaut que si aucune ligne n'existe.
+    // Une vague ENTAMÉE (au moins une ligne) perd la grâce des trois jours : elle continue, 30 par passage
+    // quotidien, jusqu'à ce que tout le monde soit servi. Mais la borne de fin du challenge reste absolue.
     const dejaEntamee =
       (
         await prisma.challengeAnnonce.findMany({
@@ -226,12 +236,29 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
           take: 1,
         })
       ).length > 0;
+    const finLe = jourDe(c.finLe);
+    if (dejaEntamee && aujourdhui > finLe) {
+      // Challenge terminé en cours de vague : rien n'est plus envoyé, la vague est fermée.
+      const restants = (await destinatairesDe({ ...c, annonceDecideeAt: decideeAt })).length;
+      const r = await prisma.challengeApporteur.updateMany({
+        where: { id: c.id, annonceDecision: "a_envoyer" },
+        data: { annonceDecision: "envoyee", annonceTermineeAt: maintenant },
+      });
+      if (r.count > 0 && restants > 0)
+        await alerteInterne({
+          jobId: `challenge-annonce-terminee-${c.id}-${aujourdhui}`,
+          code: "challenge_annonce_terminee_non_servie",
+          titre: "Annonce d'un challenge : challenge terminé en cours d'envoi",
+          message: `${restants} personnes non informées, challenge terminé.`,
+          cibleType: "ChallengeApporteur",
+          cibleId: c.id,
+          maintenant,
+        });
+      continue;
+    }
     if (
       !dejaEntamee &&
-      !annonceDansSaFenetre(
-        { debutLe, finLe: jourDe(c.finLe), annonceDecideeAt: decideeAt },
-        aujourdhui,
-      )
+      !annonceDansSaFenetre({ debutLe, finLe, annonceDecideeAt: decideeAt }, aujourdhui)
     ) {
       const r = await prisma.challengeApporteur.updateMany({
         where: { id: c.id, annonceDecision: "a_envoyer" },

@@ -15,11 +15,12 @@ export function estDossierEssai(siren: string | null): boolean {
 /** Nom clair et note interne des dossiers d'essai créés par la console pour la recette (déplacés ici
  *  depuis `scripts/e2e-prod/marquer-dossiers-essai.ts`, que le worker ne peut pas importer). */
 export const NOM_ESSAI = "ESSAI";
+export const PREFIXE_NOTE_ESSAI = "ESSAI recette ";
 export const NOTE_ESSAI = "ESSAI recette 10/12/2026 : dossier d'essai, à retirer le jour même";
 const ADRESSE_ESSAI = /\+essai@/i;
 
 /** Vrai pour un dossier d'essai reconnu par son identité : SIREN de la Société, OU note interne
- *  commençant par `NOTE_ESSAI`, OU nom « ESSAI » avec une adresse `+essai@`. Valeurs en clair. */
+ *  commençant par `PREFIXE_NOTE_ESSAI`, OU nom « ESSAI » avec une adresse `+essai@`. Valeurs en clair. */
 export function estDossierEssaiParIdentite(a: {
   siren: string | null;
   nomClair: string | null;
@@ -27,6 +28,6 @@ export function estDossierEssaiParIdentite(a: {
   noteInterne: string | null;
 }): boolean {
   if (estDossierEssai(a.siren)) return true;
-  if (a.noteInterne !== null && a.noteInterne.startsWith(NOTE_ESSAI)) return true;
+  if (a.noteInterne !== null && a.noteInterne.startsWith(PREFIXE_NOTE_ESSAI)) return true;
   return a.nomClair === NOM_ESSAI && ADRESSE_ESSAI.test(a.emailClair ?? "");
 }

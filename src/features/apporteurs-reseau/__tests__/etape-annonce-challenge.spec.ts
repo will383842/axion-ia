@@ -418,6 +418,22 @@ describe("la forme de l'envoi", () => {
     expect(h.alertes.map((a) => a["code"])).not.toContain("challenge_annonce_expiree");
     expect(h.challenges[0]!["annonceDecision"]).toBe("envoyee");
   });
+  it("vague entamée, lendemain de la fin : aucun envoi, vague fermée, une alerte exacte", async () => {
+    challenge();
+    for (let n = 1; n <= 40; n++) h.apporteurs.push(apporteur(n));
+    await etapeAnnonceChallenge(JOUR_J); // 30 envoyés, 10 restent
+    h.envois = [];
+    h.alertes = [];
+    await etapeAnnonceChallenge(new Date("2027-02-01T08:00:00Z"));
+    expect(h.envois).toHaveLength(0);
+    expect(h.challenges[0]!["annonceDecision"]).toBe("envoyee");
+    expect(h.challenges[0]!["annonceTermineeAt"]).not.toBeNull();
+    expect(h.alertes).toHaveLength(1);
+    expect(h.alertes[0]!["message"]).toBe("10 personnes non informées, challenge terminé.");
+    await etapeAnnonceChallenge(new Date("2027-02-02T08:00:00Z"));
+    expect(h.envois).toHaveLength(0);
+    expect(h.alertes).toHaveLength(1);
+  });
   it("fiche au chiffrement illisible : exclue, signalée sans donnée, les autres partent", async () => {
     challenge();
     h.apporteurs.push(apporteur(1, { email: "CORROMPU-x" }), apporteur(2));
