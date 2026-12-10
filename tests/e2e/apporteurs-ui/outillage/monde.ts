@@ -599,6 +599,50 @@ async function main(): Promise<void> {
       sortie = p;
       break;
     }
+    case "declaration-ancienne": {
+      // Une déclaration d'AVANT le 10/12/2026 : un seul nom (« Prénom Nom »), aucune ligne de coordonnées.
+      const siren = sirenFictif();
+      const u = uniq();
+      const p = await prisma.presentationEntreprise.create({
+        data: {
+          apporteurId: String(a["apporteurId"]),
+          siren,
+          denomination: String(a["denomination"]),
+          personneNom: encryptPii(String(a["personneNom"]))!,
+          personneFonction: "Directeur",
+          personneEmail: encryptPii(`ancienne.${u}@exemple.invalid`)!,
+          recueAt: new Date(),
+        },
+      });
+      sortie = { id: p.id, siren };
+      break;
+    }
+    case "coordonnees-de": {
+      // La ligne des coordonnées séparées de la déclaration de cette entreprise, DÉCHIFFRÉE (aucune ligne : null),
+      // avec la valeur BRUTE stockée (preuve du chiffrement) et l'ancien `personneNom` déchiffré.
+      const p = await prisma.presentationEntreprise.findFirst({
+        where: { apporteurId: String(a["apporteurId"]), denomination: String(a["denomination"]) },
+        select: { id: true, personneNom: true },
+      });
+      const l = p
+        ? await prisma.presentationCoordonnees.findUnique({ where: { presentationId: p.id } })
+        : null;
+      sortie = p
+        ? {
+            personneNom: decryptPii(p.personneNom),
+            coordonnees: l
+              ? {
+                  prenom: decryptPii(l.personnePrenom),
+                  nomFamille: decryptPii(l.personneNomFamille),
+                  adresse: decryptPii(l.adresse),
+                  origine: l.adresseOrigine,
+                  adresseBrute: l.adresse,
+                }
+              : null,
+          }
+        : null;
+      break;
+    }
     case "commissions": {
       const ls = await prisma.commissionApporteur.findMany({
         where: { apporteurId: String(a["apporteurId"]) },

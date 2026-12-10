@@ -48,6 +48,16 @@ export const COLONNES_CHIFFREES: readonly ColonneChiffree[] = [
       majAt: "majAt",
     }),
   ),
+  // Déclaration d'entreprise (2026-12-10) : coordonnées séparées de la personne rencontrée et adresse.
+  ...(["personnePrenom", "personneNomFamille", "adresse"] as const).map(
+    (champ): ColonneChiffree => ({
+      modele: "presentationCoordonnees",
+      cle: "presentationId",
+      champ,
+      format: "v1",
+      majAt: "majAt",
+    }),
+  ),
   { modele: "apporteurMessageRecu", cle: "id", champ: "excerpt", format: "v1" },
   { modele: "apporteurAppel", cle: "id", champ: "notes", format: "v1" },
   // Lot 39 : adresse de l'apporteur qui demande sa page « Équipe » (écrite par features/apporteurs-reseau/page-equipe.ts).
