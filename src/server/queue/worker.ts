@@ -39,7 +39,6 @@ import { startSitemapSubmitWorker } from "./workers/content-sitemap-submit-worke
 import { startContentQaExtractWorker } from "./workers/content-qa-extract-worker";
 import { startTierLifecycleWorker } from "./workers/content-tier-lifecycle-worker";
 import { startFactCheckWorker } from "./workers/content-fact-check-worker";
-import { startKeywordSyncWorker } from "./workers/content-keyword-sync-worker";
 import { startContentWebVitalsMonitorWorker } from "./workers/content-web-vitals-monitor-worker";
 import { startContentPsiMonitorWorker } from "./workers/content-psi-monitor-worker";
 import { startContentMonitoringWorker } from "./workers/content-monitoring-worker";
@@ -54,7 +53,6 @@ import { startImageBankCronsWorker } from "./workers/image-bank-crons-worker";
 import { startImageBankAutoConvertWorker } from "./workers/image-bank-auto-convert-worker";
 import { startEmbeddingsBackfillWorker } from "./workers/embeddings-backfill-worker";
 import { startBrandVoiceDriftMonitorWorker } from "./workers/brand-voice-drift-monitor";
-import { startKeywordOpportunityDetectorWorker } from "./workers/keyword-opportunity-detector";
 // Sprint Final 2026-05-22 (P0-2 + P0-3 audit final) — 2 workers manquants au bootstrap.
 import { startCostCapResetWorker } from "./workers/cost-cap-reset-worker";
 import { startObservatoireSnapshotWorker } from "./workers/observatoire-snapshot-worker";
@@ -64,10 +62,8 @@ import { startSiteRouteInspectorWorker } from "./workers/site-route-inspector-wo
 import { startSiteRouteAnomalyDetectorWorker } from "./workers/site-route-anomaly-detector-worker";
 // Onglet « Toutes les URLs » 2026-06-08 — découverte « vivante » + trafic GSC
 import { startSiteRouteDiscoveryWorker } from "./workers/site-route-discovery-worker";
-import { startSiteRouteGscWorker } from "./workers/site-route-gsc-worker";
 // Sprint v7 Phase 9 + Phase 13 — workers env-gated (throw si flag !=true).
 // Démarrent uniquement si l'opérateur active explicitement le flag Coolify.
-import { startGscHcuMonitorWorker } from "./workers/gsc-hcu-monitor-worker";
 import { startContentRefreshWorker } from "./workers/content-refresh-worker";
 // Qualiopi — Formation Engine T4 (génération IA pédagogique).
 import { startFormationEngineWorker } from "./workers/qualiopi-formation-engine-worker";
@@ -160,7 +156,6 @@ async function main() {
     startContentQaExtractWorker(), // Pass B fix P0-7 — Q/R post-process § 29
     startTierLifecycleWorker(), // Sprint 10 V2 — mensuel 15 06:00 UTC
     startFactCheckWorker(), // Sprint 12.5 V2 — post-publish Perplexity claims
-    startKeywordSyncWorker(), // Sprint 12.5 V2 — cron hebdo GSC/SerpAPI
     startContentWebVitalsMonitorWorker(), // Audit final P0-3 — daily 02:30 UTC
     startContentPsiMonitorWorker(), // P2-29 audit 2026-05-15 — weekly Mon 03:00 UTC
     startContentMonitoringWorker(), // Méta-cert 2026-05-15 AGENT 19 — hourly xx:15
@@ -178,7 +173,6 @@ async function main() {
     startImageBankAutoConvertWorker(), // 2026-05-20 — conversion slug-based PNG→WebP/AVIF (public/images/)
     startEmbeddingsBackfillWorker(), // Phase F Sprint Perfection 2026 — daily 03:00 UTC embeddings backfill
     startBrandVoiceDriftMonitorWorker(), // Sprint H 2026-05-22 — daily 04:00 UTC brand voice drift detection
-    startKeywordOpportunityDetectorWorker(), // Phase 8 Keywords Perfection 2026-05-22 — weekly lundi 06:00 UTC
     // Sprint Final 2026-05-22 (P0-2 + P0-3 audit final pré-prod)
     startCostCapResetWorker(), // P0-2 — Reset compteurs cost mensuel (1er du mois 00:00 UTC)
     startObservatoireSnapshotWorker(), // Observatoire — auto-update snapshot + analyse LLM toutes les 6 h
@@ -195,11 +189,9 @@ async function main() {
     startSiteRouteAnomalyDetectorWorker(), // daily 03:00 UTC — détection anomalies
     // Onglet « Toutes les URLs » 2026-06-08
     startSiteRouteDiscoveryWorker(), // daily 01:00 UTC — découverte « vivante » + indexabilité
-    startSiteRouteGscWorker(), // daily 04:00 UTC — trafic GSC par URL
     // Sprint v7 Phase 9 + Phase 13 — workers env-gated.
     // Conditionnal spread : si flag !=true, le worker throw au start. On évite
     // le throw en n'appelant le constructeur que si le flag est true.
-    ...(process.env.GSC_HCU_MONITOR_ENABLED === "true" ? [startGscHcuMonitorWorker()] : []),
     ...(process.env.CONTENT_REFRESH_ENABLED === "true" ? [startContentRefreshWorker()] : []),
     // Qualiopi Formation Engine T4 — génération IA pédagogique (toujours actif).
     startFormationEngineWorker(),

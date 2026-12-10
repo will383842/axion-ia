@@ -2,7 +2,7 @@
  * SOURCE UNIQUE des requêtes Google par page (lot C9a du plan L, 2026-12).
  *
  * Avant : la chaîne éditoriale lisait `KeywordTracking`, une COPIE hebdomadaire de
- * `GscPageRequeteJour` (28 jours, top 10 par page) écrite par `recalculerKeywordTracking`. On lit
+ * `GscPageRequeteJour` (28 jours, top 10 par page) écrite par l'ancien `recalculerKeywordTracking` (retiré en C9b). On lit
  * désormais la source elle-même : la copie est gelée (plus aucune lecture ici).
  *
  * Fenêtre homogène de `fenetreHistorique` (28 jours réussis consécutifs, dernier jour final de

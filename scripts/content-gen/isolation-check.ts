@@ -525,12 +525,10 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // - carrieres/[slug]/page.tsx + seo/job-posting.ts : importent
   //   `sanitizeContentGenHtml` (content-gen/shared/html-sanitizer) pour assainir
   //   le HTML DB-driven des annonces — réutilisation de la brique sanitizer.
-  // - site-route-gsc-worker.ts : importe le client GSC (content-gen/seo/gsc-client).
   // - route-enumerator.ts : Site Explorer énumère les routes du site, y compris
   //   les publications générées par content-gen (consumer en lecture seule).
   /^src\/app\/\[locale\]\/carrieres\/\[slug\]\/page\.tsx$/,
   /^src\/lib\/seo\/job-posting\.ts$/,
-  /^src\/server\/queue\/workers\/site-route-gsc-worker\.ts$/,
   /^src\/server\/site-explorer\/route-enumerator\.ts$/,
   // Exceptions 2026-11-27 (pilotage SEO, P7 « opportunités »). CONSOMMATEURS LÉGITIMES
   // en lecture seule de deux fonctions pures de content-gen, pas du code content-gen :
@@ -606,15 +604,6 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   //   (`"server/content-gen/lib/category-mapper.ts"` — miroir de la migration
   //   20260616180000, non renommable sans migration). Aucun import, aucun code
   //   pipeline : exactement le même cas que `admin-nav.test.ts` ci-dessus.
-  // - keyword-opportunity-detector.ts (2026-08-15) : worker du pipeline
-  //   content-gen à part entière — il détecte les opportunités de mots-clés qui
-  //   alimentent la génération, et il est enregistré parmi les crons content-gen
-  //   (`queues.ts`). Son nom ne porte simplement pas le préfixe `content-` du
-  //   motif générique `content-*-worker.ts` ci-dessus. Le marqueur vient de son
-  //   import d'alerte (`shared/content-gen-alerts`), ajouté pour que la détection
-  //   de chute de position PRÉVIENNE réellement : elle se contentait d'un
-  //   `console.warn` sous un commentaire affirmant à tort qu'une alerte Telegram
-  //   était câblée ailleurs. Consommateur légitime, pas une fuite de périmètre.
   // - .husky/pre-commit (2026-09-10) : le hook ÉNUMÈRE les contrôles de Gate A
   //   qu'il ne joue pas, dont `content-gen:isolation-check`. Le marqueur vient
   //   donc de cette garde ELLE-MÊME, nommée dans une liste de commentaires.
@@ -632,7 +621,6 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   /^src\/lib\/admin-nav\.test\.ts$/,
   /^src\/scripts\/backfill-hero-images\.ts$/,
   /^src\/content\/__tests__\/services-ssot\.spec\.ts$/,
-  /^src\/server\/queue\/workers\/keyword-opportunity-detector\.ts$/,
   // - src/server/videos/__tests__/encarts.spec.ts (2026-11-27, #2457) : le test des
   //   encarts vidéo vérifie les catégories de blog RÉELLES en important
   //   `BLOG_CATEGORY_SLUGS` depuis `@/server/content-gen/lib/category-mapper`

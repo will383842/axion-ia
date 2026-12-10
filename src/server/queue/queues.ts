@@ -49,6 +49,7 @@ import {
 } from "@/server/seo-pilotage/planification";
 import { AVIS_INVITATIONS_JOB_NAME, AVIS_QUEUE_NAME } from "@/lib/reviews/demandes-avis";
 import { getBullConnection, isBullmqDisabled } from "./connection";
+import { nettoyerRepetitionsRetirees } from "./repetitions-retirees";
 import { EQUIPE_TEXTES_QUEUE_NAME } from "./types";
 import { resoudreMode, garerPourValidation } from "@/server/email/outbox-service";
 import { verdictAvantEnvoi, signalerRetenue, type MotifRetenue } from "@/server/email/suppression";
@@ -78,7 +79,6 @@ import type {
   SiteRouteInspectorJobData,
   SiteRouteAnomalyDetectorJobData,
   SiteRouteDiscoveryJobData,
-  SiteRouteGscJobData,
   VivierCronJobData,
   VivierCronJobType,
   GuideIaCronJobData,
@@ -685,19 +685,6 @@ export const contentTierLifecycleQueue: Queue | null = connection
   : null;
 
 /**
- * Keyword sync (Sprint 12.5 V2) — cron hebdo lundi 04:00 UTC.
- * Query GSC API + SerpAPI pour chaque article publié ≥ 7j → upsert
- * KeywordTracking rows (position, CTR, impressions, clicks, delta).
- * SKELETON V1 (skip silencieux sans credentials).
- */
-export const contentKeywordSyncQueue: Queue | null = connection
-  ? new Queue("content-keyword-sync", {
-      connection,
-      defaultJobOptions: { ...defaultJobOptions, attempts: 1 },
-    })
-  : null;
-
-/**
  * Web Vitals monitor (audit final fix P0-3) — cron daily 02:30 UTC.
  * Calcule p75 LCP/INP/CLS/FCP/TTFB/TBT sur fenêtre 24h depuis
  * `WebVitalSample` table (RUM /api/vitals). Alerte Telegram tag
@@ -787,17 +774,6 @@ export const brandVoiceDriftMonitorQueue: Queue | null = connection
   : null;
 
 /**
- * Phase 8 Sprint Keywords Perfection 2026-05-22 — Keyword opportunity detector (cron lundi 06:00 UTC).
- * Détecte les keywords position > 10 avec opportunité 'high' + alertes rank-drop.
- */
-export const keywordOpportunityDetectorQueue: Queue | null = connection
-  ? new Queue("keyword-opportunity-detector", {
-      connection,
-      defaultJobOptions: { ...defaultJobOptions, attempts: 1 },
-    })
-  : null;
-
-/**
  * Sprint Final 2026-05-22 (P0-2 audit final) — Reset monthly cost counters cron
  * (1er du mois à 00:00 UTC). Sans ce cron, `resetMonthlyCostCounters()` n'est
  * jamais appelé, le compteur Redis du mois courant s'accumule indéfiniment et
@@ -855,13 +831,6 @@ export const siteRouteAnomalyDetectorQueue: Queue<SiteRouteAnomalyDetectorJobDat
 // Onglet « Toutes les URLs » 2026-06-08 — découverte « vivante » + trafic GSC.
 export const siteRouteDiscoveryQueue: Queue<SiteRouteDiscoveryJobData> | null = connection
   ? new Queue<SiteRouteDiscoveryJobData>("site-route-discovery", {
-      connection,
-      defaultJobOptions: { ...defaultJobOptions, attempts: 1 },
-    })
-  : null;
-
-export const siteRouteGscQueue: Queue<SiteRouteGscJobData> | null = connection
-  ? new Queue<SiteRouteGscJobData>("site-route-gsc", {
       connection,
       defaultJobOptions: { ...defaultJobOptions, attempts: 1 },
     })
@@ -1719,6 +1688,9 @@ export async function bootRepeatableJobs(): Promise<void> {
     return;
   }
 
+  // C9b — répétitions des tâches retirées : nettoyées à chaque démarrage (idempotent).
+  if (connection) await nettoyerRepetitionsRetirees((nom) => new Queue(nom, { connection }));
+
   // Sprint 24 / D3 — RGPD purge quotidienne 03:00 UTC. VIVANT — toujours planifié.
   await retentionPurgeQueue.removeRepeatable(
     "tick",
@@ -2380,20 +2352,6 @@ export async function bootRepeatableJobs(): Promise<void> {
     );
   }
 
-  // Sprint 12.5 V2 — keyword sync hebdo (lundi 04:00 UTC).
-  if (contentKeywordSyncQueue) {
-    await contentKeywordSyncQueue.removeRepeatable(
-      "tick",
-      { pattern: "0 4 * * 1" },
-      "content-keyword-sync-cron",
-    );
-    await contentKeywordSyncQueue.add(
-      "tick",
-      { trigger: "cron-weekly-mon-0400", tick: new Date().toISOString() },
-      { repeat: { pattern: "0 4 * * 1" }, jobId: "content-keyword-sync-cron" },
-    );
-  }
-
   // Audit final fix P0-3 — Web Vitals monitor daily 02:30 UTC.
   if (contentWebVitalsMonitorQueue) {
     await contentWebVitalsMonitorQueue.removeRepeatable(
@@ -2538,20 +2496,6 @@ export async function bootRepeatableJobs(): Promise<void> {
     );
   }
 
-  // Phase 8 Keywords Perfection 2026-05-22 — Keyword opportunity detector (lundi 06:00 UTC)
-  if (keywordOpportunityDetectorQueue) {
-    await keywordOpportunityDetectorQueue.removeRepeatable(
-      "tick",
-      { pattern: "0 6 * * 1" },
-      "keyword-opportunity-detector-cron",
-    );
-    await keywordOpportunityDetectorQueue.add(
-      "tick",
-      { trigger: "cron-weekly-monday-0600", tick: new Date().toISOString() },
-      { repeat: { pattern: "0 6 * * 1" }, jobId: "keyword-opportunity-detector-cron" },
-    );
-  }
-
   // Sprint Final 2026-05-22 — Reset cost counters monthly (1er du mois 00:00 UTC).
   // Sans ce cron, kill-switch global content-gen se déclenche après le 1er mois.
   if (costCapResetQueue) {
@@ -2637,20 +2581,6 @@ export async function bootRepeatableJobs(): Promise<void> {
       "tick",
       { tick: new Date().toISOString() },
       { repeat: { pattern: "0 1 * * *" }, jobId: "site-route-discovery-cron" },
-    );
-  }
-
-  // Onglet « Toutes les URLs » 2026-06-08 — trafic GSC par URL daily 04:00 UTC.
-  if (siteRouteGscQueue) {
-    await siteRouteGscQueue.removeRepeatable(
-      "tick",
-      { pattern: "0 4 * * *" },
-      "site-route-gsc-cron",
-    );
-    await siteRouteGscQueue.add(
-      "tick",
-      { tick: new Date().toISOString() },
-      { repeat: { pattern: "0 4 * * *" }, jobId: "site-route-gsc-cron" },
     );
   }
 

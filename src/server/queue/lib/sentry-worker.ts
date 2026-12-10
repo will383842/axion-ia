@@ -67,7 +67,6 @@ export type WorkerName =
   // Sprint Perfection 2026 — brand-voice drift monitor
   | "brand-voice-drift-monitor"
   // Phase 8 Sprint Keywords Perfection 2026-05-22
-  | "keyword-opportunity-detector"
   // Sprint External Links Database 2026-05-22 — cron mensuel HEAD verification
   | "external-links-monitor"
   // Sprint Final 2026-05-22 (P0-2 audit final) — reset compteurs cost mensuel
@@ -77,7 +76,6 @@ export type WorkerName =
   // Sprint Final 2026-05-22 (P1-2 ratchet Sentry 17/33 → 33/33 audit final)
   | "google-indexing"
   | "sitemap-submit"
-  | "keyword-sync"
   | "content-monitoring"
   | "news-lifecycle"
   | "psi-monitor"
@@ -98,15 +96,12 @@ export type WorkerName =
   | "site-route-anomaly-detector"
   // Onglet « Toutes les URLs » 2026-06-08
   | "site-route-discovery"
-  | "site-route-gsc"
   // Pilotage SEO (P4) — collecte Search Console, rattrapage, purge
   | "seo-pilotage"
   | "chaine-suivi"
   | "chaine-analyse"
   // Chatbot (T-05) — ingestion RAG chat_kb_chunks
   | "chatbot-ingest"
-  // Sprint v7 Phase 9 — GSC HCU monitoring daily cron
-  | "gsc-hcu-monitor"
   // Sprint v7 Phase 13 — Content refresh monthly cron
   | "content-refresh"
   // Qualiopi T6 — auto-transitions formation crons

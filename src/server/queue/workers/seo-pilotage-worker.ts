@@ -235,7 +235,7 @@ export async function runSeoPilotageJob(
       console.warn(
         r.issue === "saute"
           ? `[seo-pilotage-worker] recalcul (${mode}) sauté : ${r.motif}`
-          : `[seo-pilotage-worker] recalcul (${mode}) : ${r.routesMisesAJour} route(s), ${r.motsCles} mot(s)-clé(s)`,
+          : `[seo-pilotage-worker] recalcul (${mode}) : ${r.routesMisesAJour} route(s)`,
       );
       return r.issue === "saute" ? { issue: "saute", motif: r.motif } : { issue: "fait", tache };
     }

@@ -57,8 +57,7 @@ Les trois du haut (`CITABILITE_ENABLED`, `BING_RELEVE_ENABLED`, `MAJ_ARTICLES_OP
 et `MAJ_ARTICLES_ACTIVE` étaient déjà dans le workflow ; ils sont rappelés pour avoir la liste
 complète au même endroit.
 
-Sont lus ailleurs que dans le pilotage et ne sont **pas** traités ici : `GSC_HCU_MONITOR_ENABLED`,
-`EXTERNAL_LINKS_MONITOR_ENABLED`, `CONTENT_REFRESH_ENABLED`, `CHATBOT_ENABLED`.
+Sont lus ailleurs que dans le pilotage et ne sont **pas** traités ici : `EXTERNAL_LINKS_MONITOR_ENABLED`, `CONTENT_REFRESH_ENABLED`, `CHATBOT_ENABLED`.
 `HOTE_SEO_HOTE` et `EXPLORATION_CADDY_LOG` ne sont pas des interrupteurs (une valeur, pas un vrai/faux).
 
 ## Commandes

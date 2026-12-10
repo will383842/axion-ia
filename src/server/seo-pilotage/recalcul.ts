@@ -13,7 +13,6 @@
  */
 import type { PrismaClient } from "../../../prisma/generated/client";
 
-import { buildArticleUrl } from "@/server/content-gen/indexing/url-builder";
 import { normaliserChemin, positionMoyenne } from "./donnees";
 import { ajouterJours, enDate, enJour } from "./ingestion/dates";
 import { buildStub, estTableAbsente, pilotageSeoActif } from "./interrupteur";
@@ -24,19 +23,10 @@ export const FRAICHEUR_MAX_JOURS = 5;
 export const MOTS_CLES_PAR_PAGE = 10;
 const TYPE_RECHERCHE = "web";
 const LOT_ECRITURE = 50;
-const ARTICLES_MAX = 500;
-const MOT_CLE_LONGUEUR_MAX = 255;
-const REQUETE_ARTICLES_PAR_LOT = 200;
 
 export type BaseRecalcul = Pick<
   PrismaClient,
-  | "gscImportRun"
-  | "gscPageJour"
-  | "gscRequete"
-  | "gscPageRequeteJour"
-  | "siteRoute"
-  | "keywordTracking"
-  | "article"
+  "gscImportRun" | "gscPageJour" | "gscRequete" | "gscPageRequeteJour" | "siteRoute" | "article"
 >;
 
 export interface DepsRecalcul {
@@ -203,141 +193,6 @@ export async function recalculerSiteRoutes(
   return { issue: "fait", routesMisesAJour: misesAJour };
 }
 
-export async function recalculerKeywordTracking(
-  prisma: BaseRecalcul,
-  deps: DepsRecalcul = {},
-): Promise<{ issue: "saute"; motif: string } | { issue: "fait"; motsCles: number }> {
-  const maintenant = horloge(deps);
-  const f = await fenetreHistorique(prisma, FENETRE_JOURS, maintenant);
-  if (!f) return { issue: "saute", motif: "historique_insuffisant" };
-
-  // Mêmes articles que l'ancien `content-keyword-sync` : tier 1 et 2, publiés depuis 7 jours.
-  const seuil = new Date(maintenant().getTime() - 7 * 86_400_000);
-  const articles = await prisma.article.findMany({
-    where: {
-      status: "published",
-      publishedAt: { lte: seuil },
-      indexationTier: { in: ["tier_1_indexable", "tier_2_noindex_follow"] },
-    },
-    include: { translations: { where: { locale: "fr" } } },
-    take: ARTICLES_MAX,
-    orderBy: { publishedAt: "desc" },
-  });
-
-  const cibles: Array<{ articleId: string; url: string; chemin: string }> = [];
-  for (const a of articles) {
-    const t = a.translations[0];
-    if (!t) continue;
-    const url = buildArticleUrl({
-      slug: t.slug,
-      isNews: a.isNews,
-      templateVariant: a.templateVariant ?? null,
-    });
-    const chemin = normaliserChemin(url);
-    if (chemin) cibles.push({ articleId: a.id, url, chemin });
-  }
-  if (cibles.length === 0) return { issue: "fait", motsCles: 0 };
-
-  // Cumul 28 jours par (page, requête).
-  const parPage = new Map<string, Map<number, Cumul>>();
-  for (let i = 0; i < cibles.length; i += REQUETE_ARTICLES_PAR_LOT) {
-    const lot = cibles.slice(i, i + REQUETE_ARTICLES_PAR_LOT).map((c) => c.chemin);
-    const lignes = await prisma.gscPageRequeteJour.findMany({
-      where: {
-        typeRecherche: TYPE_RECHERCHE,
-        date: { gte: enDate(f.debut), lte: enDate(f.fin) },
-        chemin: { in: lot },
-      },
-      select: {
-        chemin: true,
-        requeteId: true,
-        clics: true,
-        impressions: true,
-        positionSum: true,
-      },
-    });
-    for (const l of lignes) {
-      const m = parPage.get(l.chemin) ?? new Map<number, Cumul>();
-      const c = m.get(l.requeteId) ?? { clics: 0, impressions: 0, positionSum: 0 };
-      c.clics += l.clics;
-      c.impressions += l.impressions;
-      c.positionSum += l.positionSum;
-      m.set(l.requeteId, c);
-      parPage.set(l.chemin, m);
-    }
-  }
-
-  // Meilleurs mots-clés par page : clics, puis impressions (ordre par défaut de Google).
-  const retenus = new Map<string, Array<{ requeteId: number } & Cumul>>();
-  const ids = new Set<number>();
-  for (const [chemin, m] of parPage) {
-    const top = [...m.entries()]
-      .filter(([, c]) => c.impressions > 0)
-      .map(([requeteId, c]) => ({ requeteId, ...c }))
-      .sort(
-        (a, b) => b.clics - a.clics || b.impressions - a.impressions || a.requeteId - b.requeteId,
-      )
-      .slice(0, MOTS_CLES_PAR_PAGE);
-    retenus.set(chemin, top);
-    for (const t of top) ids.add(t.requeteId);
-  }
-  if (ids.size === 0) return { issue: "fait", motsCles: 0 };
-
-  const textes = new Map<number, string>();
-  const idsListe = [...ids];
-  for (let i = 0; i < idsListe.length; i += 1000) {
-    const lignes = await prisma.gscRequete.findMany({
-      where: { id: { in: idsListe.slice(i, i + 1000) } },
-      select: { id: true, texte: true },
-    });
-    for (const l of lignes) textes.set(l.id, l.texte);
-  }
-
-  const horodatage = maintenant();
-  let motsCles = 0;
-  for (const cible of cibles) {
-    for (const k of retenus.get(cible.chemin) ?? []) {
-      const keyword = textes.get(k.requeteId);
-      // Texte purgé (requête rare) : on ne reconstruit jamais un mot-clé sans son texte.
-      const position = positionMoyenne(k.positionSum, k.impressions);
-      // `KeywordTracking.keyword` est limité à 255 caractères (le texte stocké, à 512).
-      if (!keyword || keyword.length > MOT_CLE_LONGUEUR_MAX || position === null) continue;
-      try {
-        const existant = await prisma.keywordTracking.findUnique({
-          where: { keyword_targetUrl: { keyword, targetUrl: cible.url } },
-        });
-        const positionDelta = existant ? position - Number(existant.position) : null;
-        const ctr = k.clics / k.impressions;
-        await prisma.keywordTracking.upsert({
-          where: { keyword_targetUrl: { keyword, targetUrl: cible.url } },
-          create: {
-            keyword,
-            targetUrl: cible.url,
-            articleId: cible.articleId,
-            position,
-            ctr,
-            impressions: k.impressions,
-            clicks: k.clics,
-            source: "gsc",
-          },
-          update: {
-            position,
-            positionDelta,
-            ctr,
-            impressions: k.impressions,
-            clicks: k.clics,
-            syncedAt: horodatage,
-          },
-        });
-        motsCles++;
-      } catch {
-        // Une ligne en échec ne fait pas tomber les autres (nombres seulement dans les journaux).
-      }
-    }
-  }
-  return { issue: "fait", motsCles };
-}
-
 /**
  * Métriques d'une page sur les `jours` derniers jours finaux, au format de l'ancien
  * `gscPageMetricsForUrl` (page sans impression : zéros explicites). `null` si l'historique ne
@@ -369,9 +224,9 @@ export async function metriquesPageDepuisHistorique(
 
 export type IssueTacheRecalcul =
   | { readonly issue: "saute"; readonly motif: string }
-  | { readonly issue: "fait"; readonly routesMisesAJour: number; readonly motsCles: number };
+  | { readonly issue: "fait"; readonly routesMisesAJour: number };
 
-/** Tâche `recalcul` du worker `seo-pilotage` : les deux recalculs, après l'ingestion du jour. */
+/** Tâche `recalcul` du worker `seo-pilotage` : le recalcul des routes (la copie KeywordTracking est gelée depuis C9), après l'ingestion du jour. */
 export async function tacheRecalcul(deps: {
   readonly prisma: BaseRecalcul;
   readonly maintenant?: () => Date;
@@ -379,10 +234,5 @@ export async function tacheRecalcul(deps: {
   const d: DepsRecalcul = deps.maintenant ? { maintenant: deps.maintenant } : {};
   const routes = await recalculerSiteRoutes(deps.prisma, d);
   if (routes.issue === "saute") return routes;
-  const mots = await recalculerKeywordTracking(deps.prisma, d);
-  return {
-    issue: "fait",
-    routesMisesAJour: routes.routesMisesAJour,
-    motsCles: mots.issue === "fait" ? mots.motsCles : 0,
-  };
+  return { issue: "fait", routesMisesAJour: routes.routesMisesAJour };
 }

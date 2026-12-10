@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { lireRequetesParPage, type LecteurRequetesGoogle } from "../requetes-google";
-import { recalculerKeywordTracking, type BaseRecalcul } from "../../recalcul";
 
 const MAINTENANT = new Date("2026-12-08T10:00:00Z");
 
@@ -158,25 +157,5 @@ describe("lireRequetesParPage", () => {
       maintenant: () => MAINTENANT,
     });
     expect(r!.map((x) => x.requete)).toEqual(["requête 1"]);
-  });
-
-  it("même top 10 que le recalcul (ancienne copie KeywordTracking) pour la même page", async () => {
-    const { base, keywordUpsert } = fauxPrisma(lignesPage("/fr/blog/mon-article", 15));
-    const source = await lireRequetesParPage(base as unknown as LecteurRequetesGoogle, {
-      maintenant: () => MAINTENANT,
-    });
-    await recalculerKeywordTracking(base as unknown as BaseRecalcul, {
-      maintenant: () => MAINTENANT,
-    });
-    const copie = keywordUpsert.mock.calls.map((c) => c[0].create);
-    const dePage = source!.filter((s) => s.chemin === "/fr/blog/mon-article");
-    expect(copie.length).toBeGreaterThan(0);
-    expect(new Set(copie.map((c) => c.keyword))).toEqual(new Set(dePage.map((s) => s.requete)));
-    for (const c of copie) {
-      const s = dePage.find((x) => x.requete === c.keyword)!;
-      expect(c.position).toBeCloseTo(s.position);
-      expect(c.impressions).toBe(s.impressions);
-      expect(c.clicks).toBe(s.clics);
-    }
   });
 });
