@@ -1600,7 +1600,9 @@ jobs:
           BULLMQ_DISABLED: "false"
           APPORTEUR_SUPPORTS_FICHES_ENABLED: "true"
           APPORTEUR_CARTE_VISITE_ENABLED: "true"
+          APPORTEUR_KIT_RESEAUX_ENABLED: "true"
           E2E_SUPPORTS_FICHES: "1"
+          E2E_KIT_RESEAUX: "1"
           E2E_BASE_URL: "http://localhost:3001"
         run: |
           set -e
@@ -1609,7 +1611,7 @@ jobs:
             curl -fs -o /dev/null http://localhost:3001/fr && break
             sleep 2
           done
-          pnpm test:e2e --project=chromium tests/e2e/apporteurs-ui/19-espace-menu-5-entrees-supports.spec.ts
+          pnpm test:e2e --project=chromium tests/e2e/apporteurs-ui/19-espace-menu-5-entrees-supports.spec.ts tests/e2e/apporteurs-ui/20-kit-reseaux.spec.ts
         timeout-minutes: 15
 
       # 🔵 Rapport de mesure a11y — récupéré quand il y en a un.

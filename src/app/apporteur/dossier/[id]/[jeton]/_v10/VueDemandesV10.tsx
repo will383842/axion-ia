@@ -1,0 +1,174 @@
+// « Demandes de rappel » dans le nouveau design (écran E-04b). Serveur, zéro JavaScript client nouveau :
+// l'heure limite (« À rappeler avant 14 h 05 ») est écrite côté serveur À LA PLACE du compte à rebours de
+// l'ancienne vue, qui garde son composant. Rattachée à « Mes entreprises » (et non à « Ma page »).
+// État de chaque demande = `etatRappel` (dates déjà en base), comme l'ancienne vue. En vue
+// administrateur : lecture seule, aucun formulaire.
+
+import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
+import { etatRappel, type EtatRappel } from "@/lib/equipe/etat-rappel";
+
+import { BoutonRappel } from "../demandes/BoutonRappel";
+import { hhmm, jjmm, jourLong, jourRelatif, numeroJourParis } from "../demandes/format";
+import { TEXTES_DEMANDES as D } from "../demandes/textes-demandes";
+import type { DemandeEspace } from "../demandes/types";
+import { EspaceCadre } from "../EspaceCadre";
+import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
+import { Carte } from "./blocs/Carte";
+import { EtatErreur } from "./blocs/EtatErreur";
+import { EtatVide } from "./blocs/EtatVide";
+import { OngletsEntreprises } from "./entreprises/OngletsEntreprises";
+import { TEXTES_ENTREPRISES as T } from "./textes-v10/entreprises";
+
+function Phrase({ children }: { children: React.ReactNode }) {
+  return <p className="mt-3 text-[18px] leading-relaxed">{children}</p>;
+}
+
+function BlocRappel({
+  d,
+  etat,
+  maintenant,
+}: {
+  d: DemandeEspace;
+  etat: EtatRappel;
+  maintenant: Date;
+}) {
+  if (etat.phase === "rappele" && etat.rappelePar === "personne" && d.ligne.rappelPersonneAt) {
+    const quand = d.ligne.rappelPersonneAt;
+    return <Phrase>{D.personneARappele(jjmm(quand), hhmm(quand))}</Phrase>;
+  }
+  const rappelAxion = d.ligne.rappelAxionAt;
+  if (rappelAxion && (etat.phase === "rappele" || etat.phase === "relance")) {
+    return <Phrase>{D.axionARappele(jjmm(rappelAxion))}</Phrase>;
+  }
+  if (etat.phase === "termine") return <Phrase>{D.suivie}</Phrase>;
+  if (etat.phase === "fenetre" && etat.finFenetre) {
+    const fin = etat.finFenetre;
+    const aujourdhui = numeroJourParis(fin) === numeroJourParis(maintenant);
+    const quand = aujourdhui ? hhmm(fin) : `${jourRelatif(fin, maintenant)} ${hhmm(fin)}`;
+    return (
+      <Phrase>
+        <strong>{T.aRappelerAvant(quand)}</strong>
+      </Phrase>
+    );
+  }
+  return <Phrase>{D.axionRappelle}</Phrase>;
+}
+
+function CarteDemande({
+  d,
+  maintenant,
+  dossierId,
+  contexte,
+}: {
+  d: DemandeEspace;
+  maintenant: Date;
+  dossierId: string;
+  contexte: ContexteEspace;
+}) {
+  if (!d.avecCoordonnees) {
+    return (
+      <li>
+        <Carte>
+          <p className="text-[18px]">{D.sansCoordonnees(jjmm(d.creeAt))}</p>
+        </Carte>
+      </li>
+    );
+  }
+  const etat = etatRappel(d.ligne, { emailNonRemis: d.emailNonRemis, prenom: "" }, maintenant);
+  const entreprise = d.entreprise ?? D.entrepriseSansNom;
+  const aucunAppelNote =
+    d.ligne.rappelPersonneAt === null && d.ligne.rappelAxionAt === null && etat.phase !== "termine";
+  return (
+    <li id={`demande-${d.id}`}>
+      <Carte>
+        <h2 className="text-fg text-[22px] leading-tight font-extrabold">{entreprise}</h2>
+        <p className="text-fg-soft mt-1 text-[16px]">
+          {D.recue(jourLong(d.creeAt), hhmm(d.creeAt))}
+        </p>
+        <BlocRappel d={d} etat={etat} maintenant={maintenant} />
+        {aucunAppelNote && contexte.mode === "apporteur" ? (
+          <BoutonRappel
+            id={dossierId}
+            jeton={contexte.jeton}
+            demandeId={d.id}
+            entreprise={entreprise}
+            retour={lienOnglet(contexte, "/demandes")}
+          />
+        ) : null}
+        <div className="mt-4 space-y-1 text-[18px]">
+          {d.contactNom ? <p>{D.contact(d.contactNom)}</p> : null}
+          {d.telephone ? (
+            <p>
+              {D.telephone}
+              <a
+                href={`tel:${d.telephone}`}
+                className="text-terracotta-deep inline-flex min-h-[48px] items-center font-bold underline underline-offset-4"
+              >
+                {d.telephone}
+              </a>
+            </p>
+          ) : null}
+          {d.email ? (
+            <p>
+              {D.email}
+              {d.email}
+            </p>
+          ) : null}
+          {d.ville ? <p>{D.ville(d.ville)}</p> : null}
+          {d.rappelSouhaite ? <p>{D.souhait}</p> : null}
+          {d.message ? <p>{D.message(d.message)}</p> : null}
+        </div>
+      </Carte>
+    </li>
+  );
+}
+
+export function VueDemandesV10({
+  dossier,
+  demandes,
+  maintenant,
+  contexte,
+}: {
+  dossier: DossierVue;
+  /** `null` : la lecture a échoué (état d'erreur avec « Réessayer »). */
+  demandes: DemandeEspace[] | null;
+  maintenant: Date;
+  contexte: ContexteEspace;
+}): React.JSX.Element {
+  return (
+    <EspaceCadre
+      actif="entreprises"
+      base={contexte.base}
+      id={dossier.id}
+      {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : { contexte })}
+      prenom={dossier.prenom}
+      titre={T.demandesTitre}
+    >
+      <div className="mt-4 space-y-6">
+        <OngletsEntreprises contexte={contexte} actif="demandes" avecDemandes />
+        <div className="text-[18px] leading-relaxed">
+          <p>{D.enteteRecue}</p>
+          <p className="mt-2">{D.enteteFenetre}</p>
+          <p className="mt-2">{D.entetePasObligation}</p>
+        </div>
+        {demandes === null ? (
+          <EtatErreur href={lienOnglet(contexte, "/demandes")} />
+        ) : demandes.length === 0 ? (
+          <EtatVide icone="clients" phrase={D.vide} />
+        ) : (
+          <ul className="space-y-4">
+            {demandes.map((d) => (
+              <CarteDemande
+                key={d.id}
+                d={d}
+                maintenant={maintenant}
+                dossierId={dossier.id}
+                contexte={contexte}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
+    </EspaceCadre>
+  );
+}
