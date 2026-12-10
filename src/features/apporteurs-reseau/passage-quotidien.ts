@@ -396,6 +396,7 @@ type NomEtape =
   | "pages-equipe-rappels"
   | "a-verifier-en-retard"
   | "annonce-challenge"
+  | "codes-carte"
   | "demandes-compte-expirees";
 
 const ETAPES_FACTURATION: readonly NomEtape[] = [
@@ -481,6 +482,15 @@ async function passer(
     ["a-verifier-en-retard", async () => void (await alerterAVerifierEnRetard(maintenant))],
     // Annonce unique, éteinte par défaut ; aucune dépendance avec les autres étapes.
     ["annonce-challenge", () => etapeAnnonceChallenge(maintenant)],
+    // Carte de visite : le code `/c/<code>` est créé sans que l'apporteur n'ouvre rien (200 au plus par passage ;
+    // éteint avec l'interrupteur de la carte ; une erreur par apporteur est capturée dans l'étape).
+    [
+      "codes-carte",
+      async () => {
+        const { passerCodesCarte } = await import("./etape-code-carte");
+        await passerCodesCarte();
+      },
+    ],
     // AVANT la confirmation par le silence : une présentation qui bascule aujourd'hui ne doit pas
     // être confirmée par le silence dans le même passage.
     ["bascule-regle-rendez-vous", () => etapeBasculeRegleRendezVous(maintenant, bilan)],

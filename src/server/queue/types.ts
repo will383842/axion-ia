@@ -536,7 +536,8 @@ export interface SiteRouteGscJobData {
 
 /**
  * Pages des collaborateurs — file `equipe-textes`. Charge sans contenu ni nom ; `tache` libre :
- * `ameliorer` aujourd'hui, `similarite` en V1b ; une valeur inconnue est journalisée et ignorée.
+ * `ameliorer`, `similarite`, `examiner`, `reprendre`, et (connues du worker, pas encore émises par
+ * l'application) `chef` et `analyse_locale` ; une valeur inconnue est journalisée et ignorée.
  */
 export const EQUIPE_TEXTES_QUEUE_NAME = "equipe-textes";
 

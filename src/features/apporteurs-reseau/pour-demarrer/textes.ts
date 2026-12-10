@@ -19,7 +19,7 @@ export const ETAPES_POUR_DEMARRER: readonly TexteEtape[] = [
   {
     cle: "page",
     phrase: "Répondez à quelques questions pour publier votre page web.",
-    bouton: "Créer ma page web",
+    bouton: "Ma page web",
   },
   {
     cle: "carte",
