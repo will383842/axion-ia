@@ -449,6 +449,7 @@ function Carte({
                   id={p.id}
                   peutConfirmer={p.statut === "reservee" && !parRendezVous}
                   peutDementir={p.statut === "reservee" || p.statut === "confirmee"}
+                  peutRendreDisponible={p.statut === "deja_connue"}
                   note={p.note}
                   aujourdhui={aujourdhui}
                 />

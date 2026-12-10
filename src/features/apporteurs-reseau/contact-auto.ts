@@ -8,6 +8,8 @@
  *   · interrupteur `APPORTEURS_CONTACT_AUTO` allumé (valeur exacte « true », ÉTEINT par défaut) ;
  *   · règle rendez-vous / réservation (jamais le contrat 2.6) ;
  *   · déclaration encore « à traiter » (`reservee`, `contactEnvoyeAt` nul) ;
+ *   · pas un dossier d'essai (SIREN de la Société, nom ou dénomination « ESSAI », adresse « +essai ») ;
+ *   · apporteur toujours dans le réseau (non retiré) ;
  *   · aucune indisponibilité (art. 3.5), aucun signalement ;
  *   · adresse hors registre d'opposition ;
  *   · lissage : 10 par jour et par apporteur, le reste les jours suivants.
@@ -34,10 +36,12 @@ import { resolveTelegramTarget } from "@/server/notifications/routing";
 import { apporteurCronsQueue } from "@/server/queue/queues";
 
 import { dejaEnvoye } from "./commissions";
+import { estDossierEssai } from "./dossier-essai";
 import { lireEtablissements } from "./etablissement-presentation";
 import { lireFenetrePage } from "./fenetre-page";
 import { appliquerReponse, chargerDonneesEnvoi, refusBienRecu } from "./reponse-presentation";
 import { adresseEnOpposition } from "./opposition-adresse";
+import { retraitDe } from "./retrait";
 import { signalerErreurReseau } from "./signaler";
 import { lireSignalements } from "./signalements-presentation";
 
@@ -55,6 +59,25 @@ export function contactAutoActif(): boolean {
   return process.env.APPORTEURS_CONTACT_AUTO === "true";
 }
 
+/**
+ * Dossier d'essai : SIREN de la Société (apporteur ou déclaration), ou, par prudence, « ESSAI »
+ * dans la dénomination ou le nom de la personne, ou « +essai » dans l'adresse. Tout en mémoire,
+ * sur les valeurs déjà déchiffrées ; rien n'est journalisé.
+ */
+export function estEssai(d: {
+  siren: string;
+  apporteurSiren: string | null;
+  presentation: { denomination: string; personneNom: string; personneEmail: string };
+}): boolean {
+  if (estDossierEssai(d.apporteurSiren) || estDossierEssai(d.siren)) return true;
+  const mot = /essai/i;
+  return (
+    mot.test(d.presentation.denomination) ||
+    mot.test(d.presentation.personneNom) ||
+    d.presentation.personneEmail.toLowerCase().includes("+essai")
+  );
+}
+
 /** Clé stable de la tâche : une par déclaration. */
 export const jobIdContactAuto = (presentationId: string): string =>
   `contact-auto-${presentationId}`;
@@ -64,6 +87,8 @@ export type IssueContactAuto =
   | "introuvable"
   | "deja"
   | "regle-2-6"
+  | "essai"
+  | "retire"
   | "non-disponible"
   | "deja-cliente"
   | "signalement"
@@ -86,7 +111,7 @@ export async function programmerContactAuto(
   try {
     // Pas de tâche pour le contrat 2.6, ni pour une déclaration née écartée : rien n'y partirait.
     const d = await chargerDonneesEnvoi(presentationId);
-    if (!d || d.statut !== "reservee" || d.regle !== "rendez_vous") return false;
+    if (!d || d.statut !== "reservee" || d.regle !== "rendez_vous" || estEssai(d)) return false;
     await apporteurCronsQueue.add(
       NOM_JOB_CONTACT_AUTO,
       { type: NOM_JOB_CONTACT_AUTO, presentationId },
@@ -201,6 +226,11 @@ export async function passerContactAuto(
   if (await dejaEnvoye(`entreprise-contact-apporteur-${presentationId}`)) return "deja";
   // Jamais le contrat 2.6 : seule la règle par rendez-vous / réservation envoie automatiquement.
   if (d.regle !== "rendez_vous") return "regle-2-6";
+  // Dossier d'essai : ni e-mail, ni trace, ni changement de statut.
+  if (estEssai(d)) return "essai";
+  // Apporteur retiré du réseau depuis la déclaration : rien ne part en son nom.
+  // (Aucun état de suspension lisible n'existe pour un apporteur : seul le retrait est contrôlé.)
+  if (await retraitDe(d.apporteur.id)) return "retire";
 
   const reponseNeutre = { civilite: "" as const, nomFamille: "" };
   // Indisponibilité (art. 3.5) : « Pas disponible » / « En attente », sans clic, sans e-mail à l'entreprise.
@@ -266,7 +296,10 @@ export async function passerContactAuto(
   return "envoye";
 }
 
-/** « Rendre disponible » : une déclaration écartée à tort redevient « à traiter » (Will répond ensuite). */
+/**
+ * « Rendre disponible » : une déclaration écartée à tort redevient « à traiter » (Will répond ensuite).
+ * Branchée sur `rendreDisponibleAction` (console, administrateur, tracée au journal d'activité).
+ */
 export async function rendreDisponible(presentationId: string): Promise<boolean> {
   const r = await prisma.presentationEntreprise.updateMany({
     where: { id: presentationId, statut: "deja_connue", contactEnvoyeAt: null },

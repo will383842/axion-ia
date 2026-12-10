@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   ok: { etat: "ok", message: "Fait." } as const,
   confirmerPresentation: vi.fn(),
   dementir: vi.fn(),
+  rendreDispo: vi.fn(),
   manquement: vi.fn(),
   noter: vi.fn(),
   apercuReponse: vi.fn(),
@@ -31,6 +32,7 @@ vi.mock("@/features/apporteurs-reseau/actions-presentations", () => ({
   dementirPresentationAction: (...a: unknown[]) => h.dementir(...a),
   constaterManquementAction: (...a: unknown[]) => h.manquement(...a),
   noterPresentationAction: (...a: unknown[]) => h.noter(...a),
+  rendreDisponibleAction: (...a: unknown[]) => h.rendreDispo(...a),
   apercuReponseAction: (...a: unknown[]) => h.apercuReponse(...a),
   repondreAction: (...a: unknown[]) => h.repondre(...a),
   validerPropositionAction: (...a: unknown[]) => h.valider(...a),
@@ -75,6 +77,7 @@ beforeEach(() => {
   for (const f of [
     h.confirmerPresentation,
     h.dementir,
+    h.rendreDispo,
     h.manquement,
     h.noter,
     h.confirmerAttribution,
@@ -119,6 +122,25 @@ describe("ActionsPresentation", () => {
       id: "p1",
       confirmeeLe: "2026-12-04",
     });
+  });
+
+  it("« Rendre disponible » : rendreDisponibleAction, seulement si la déclaration est « Déjà connue »", async () => {
+    const { unmount } = rendre();
+    expect(screen.queryByRole("button", { name: "Rendre disponible" })).toBeNull();
+    unmount();
+    render(
+      <ActionsPresentation
+        id="p1"
+        peutConfirmer={false}
+        peutDementir={false}
+        peutRendreDisponible
+        note={null}
+        aujourdhui="2026-12-04"
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Rendre disponible" }));
+    await waitFor(() => expect(h.rendreDispo).toHaveBeenCalledTimes(1));
+    expect(champs(h.rendreDispo)).toMatchObject({ id: "p1" });
   });
 
   it("« Noter le démenti » : dementirPresentationAction", async () => {

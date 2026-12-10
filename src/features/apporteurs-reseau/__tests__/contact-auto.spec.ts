@@ -11,6 +11,7 @@ const m = vi.hoisted(() => ({
   creer: vi.fn(),
   ajouter: vi.fn(),
   telegram: vi.fn(),
+  retrait: vi.fn(),
 }));
 
 vi.mock("../reponse-presentation", () => ({
@@ -25,6 +26,7 @@ vi.mock("../etablissement-presentation", () => ({
 vi.mock("../fenetre-page", () => ({ lireFenetrePage: async () => null }));
 vi.mock("../commissions", () => ({ dejaEnvoye: m.dejaEnvoye }));
 vi.mock("../opposition-adresse", () => ({ adresseEnOpposition: m.opposition }));
+vi.mock("../retrait", () => ({ retraitDe: m.retrait }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -59,6 +61,7 @@ function donnees(sur: Record<string, unknown> = {}) {
     statut: "reservee",
     contactEnvoyeAt: null,
     siren: "123456789",
+    apporteurSiren: "987654321",
     regle: "rendez_vous",
     presentation: {
       id: "p1",
@@ -81,6 +84,7 @@ beforeEach(() => {
   m.signalements.mockResolvedValue([]);
   m.dejaEnvoye.mockResolvedValue(false);
   m.opposition.mockResolvedValue(false);
+  m.retrait.mockResolvedValue(null);
   m.count.mockResolvedValue(0);
   m.creer.mockResolvedValue({});
   m.telegram.mockResolvedValue(true);
@@ -221,5 +225,39 @@ describe("envoi automatique « m'a parlé de vous »", () => {
     expect(debutJourParis(new Date("2026-07-10T10:00:00Z")).toISOString()).toBe(
       "2026-07-09T22:00:00.000Z",
     );
+  });
+
+  describe("dossiers d'essai (B1)", () => {
+    const presentation = (sur: Record<string, unknown>) => ({
+      id: "p1",
+      denomination: "Boulangerie Test",
+      recueAt: MAINTENANT,
+      personneNom: "Marie Martin",
+      personneEmail: "marie@exemple.test",
+      ...sur,
+    });
+    it.each([
+      ["SIREN de l'apporteur", { apporteurSiren: "108018631" }],
+      ["SIREN de la déclaration", { siren: "108 018 631" }],
+      ["dénomination ESSAI", { presentation: presentation({ denomination: "Boulangerie essai" }) }],
+      ["nom ESSAI", { presentation: presentation({ personneNom: "Jean ESSAI" }) }],
+      ["adresse +essai", { presentation: presentation({ personneEmail: "x+Essai@exemple.test" }) }],
+    ])("%s : rien ne part, rien n'est posé", async (_n, sur) => {
+      m.charger.mockResolvedValue(donnees(sur));
+      expect(await passerContactAuto("p1", MAINTENANT)).toBe("essai");
+      expect(m.appliquer).not.toHaveBeenCalled();
+      expect(m.creer).not.toHaveBeenCalled();
+      expect(m.telegram).not.toHaveBeenCalled();
+      expect(await programmerContactAuto("p1")).toBe(false);
+      expect(m.ajouter).not.toHaveBeenCalled();
+    });
+  });
+
+  it("apporteur retiré du réseau entre la déclaration et l'envoi : rien ne part (B2)", async () => {
+    m.retrait.mockResolvedValue(new Date("2026-12-10T08:00:00Z"));
+    expect(await passerContactAuto("p1", MAINTENANT)).toBe("retire");
+    expect(m.retrait).toHaveBeenCalledWith("a1");
+    expect(m.appliquer).not.toHaveBeenCalled();
+    expect(m.creer).not.toHaveBeenCalled();
   });
 });

@@ -398,6 +398,8 @@ export async function chargerDonneesEnvoi(id: string): Promise<
       statut: StatutPresentation;
       contactEnvoyeAt: Date | null;
       siren: string;
+      /** SIREN de l'apporteur (null si non renseigné) : sert à écarter les dossiers d'essai. */
+      apporteurSiren: string | null;
     })
   | null
 > {
@@ -405,7 +407,14 @@ export async function chargerDonneesEnvoi(id: string): Promise<
     where: { id },
     include: {
       apporteur: {
-        select: { id: true, prenom: true, nom: true, email: true, signatureApporteur: true },
+        select: {
+          id: true,
+          prenom: true,
+          nom: true,
+          email: true,
+          siren: true,
+          signatureApporteur: true,
+        },
       },
     },
   });
@@ -421,6 +430,7 @@ export async function chargerDonneesEnvoi(id: string): Promise<
     statut: p.statut,
     contactEnvoyeAt: p.contactEnvoyeAt,
     siren: p.siren,
+    apporteurSiren: p.apporteur.siren ?? null,
     presentation: {
       id: p.id,
       denomination: p.denomination,

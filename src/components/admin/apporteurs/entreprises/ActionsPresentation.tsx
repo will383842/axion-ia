@@ -8,6 +8,7 @@ import {
   constaterManquementAction,
   dementirPresentationAction,
   noterPresentationAction,
+  rendreDisponibleAction,
   type EtatAction,
 } from "@/features/apporteurs-reseau/actions-presentations";
 
@@ -33,12 +34,15 @@ export function ActionsPresentation({
   id,
   peutConfirmer,
   peutDementir,
+  peutRendreDisponible = false,
   note,
   aujourdhui,
 }: {
   id: string;
   peutConfirmer: boolean;
   peutDementir: boolean;
+  /** Déclaration « Déjà connue » : la remettre « à traiter ». */
+  peutRendreDisponible?: boolean;
   note: string | null;
   /** « AAAA-MM-JJ » à Paris. */
   aujourdhui: string;
@@ -46,6 +50,7 @@ export function ActionsPresentation({
   const [eC, confirmer, cEnCours] = useActionState(confirmerPresentationAction, INITIAL);
   const [eD, dementir, dEnCours] = useActionState(dementirPresentationAction, INITIAL);
   const [eN, noter, nEnCours] = useActionState(noterPresentationAction, INITIAL);
+  const [eR, rendre, rEnCours] = useActionState(rendreDisponibleAction, INITIAL);
   const [eM, manquement, mEnCours] = useActionState(constaterManquementAction, INITIAL);
 
   return (
@@ -68,6 +73,16 @@ export function ActionsPresentation({
             Confirmer la présentation (date de réponse)
           </button>
           <Retour etat={eC} />
+        </form>
+      ) : null}
+
+      {peutRendreDisponible ? (
+        <form action={rendre} className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+          <input type="hidden" name="id" value={id} />
+          <button type="submit" className="admin-button-secondary" disabled={rEnCours}>
+            Rendre disponible
+          </button>
+          <Retour etat={eR} />
         </form>
       ) : null}
 
