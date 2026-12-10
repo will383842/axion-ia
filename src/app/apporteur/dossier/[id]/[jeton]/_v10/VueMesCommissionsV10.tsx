@@ -1,0 +1,169 @@
+// « Mes commissions » (E-05) du nouveau design, et « Pourquoi ce montant ? ». Composant SERVEUR, sans
+// lecture ni écriture : la vue arrive DÉJÀ assemblée par `espace-commissions-assemblage` (non modifié),
+// comme pour l'ancienne page. Aucun montant ni aucune règle n'est recalculé ici : chaque chiffre est
+// recopié de la vue. Interrupteur éteint, cette vue n'est jamais appelée (une ligne dans la page).
+//
+// Mode console : lecture seule, aucun jeton, les PDF deviennent du texte non cliquable.
+
+import type { EspaceCommissionsVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
+import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
+import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
+
+import { Coquille } from "../Coquille";
+import { estConsole, type ContexteEspace } from "../_vues/contexte";
+import { CadreV10 } from "./CadreV10";
+import { EnTeteSection } from "./blocs/EnTeteSection";
+import { EtatVide } from "./blocs/EtatVide";
+import { ChiffreProchainVersement } from "./commissions/ChiffreProchainVersement";
+import { LigneCommission, texteDeLaLigne } from "./commissions/LigneCommission";
+import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
+import {
+  dateLongue,
+  TEXTES_ANCIENS as A,
+  TEXTES_COMMISSIONS_V10 as T,
+} from "./textes-v10/commissions";
+
+type Ligne = {
+  c: EspaceCommissionsVue["horsEntreprise"][number];
+  entreprise: { denomination: string; presenteeLe: Date } | null;
+};
+
+/** La nature d'une prime de challenge : la vague challenges est à part, rien n'en paraît tant qu'elle est éteinte. */
+const NATURE_PRIME = "Prime exceptionnelle";
+
+export function VueMesCommissionsV10({
+  dossier,
+  contexte,
+  vue,
+  releves,
+  sousContrat,
+}: {
+  dossier: { id: string; prenom: string };
+  contexte: ContexteEspace;
+  vue: EspaceCommissionsVue;
+  releves: readonly ReleveDeLEspace[];
+  /** Branche signée hors mode restreint : le cadre complet. Un résilié garde la coquille simple. */
+  sousContrat: boolean;
+}): React.JSX.Element {
+  const avecPrimes = challengesEspaceActifs();
+  const lignes: Ligne[] = [
+    ...vue.entreprises.flatMap((e) =>
+      e.commissions.map((c) => ({
+        c,
+        entreprise: { denomination: e.denomination, presenteeLe: e.presenteeLe },
+      })),
+    ),
+    ...vue.horsEntreprise
+      .filter((c) => avecPrimes || c.nature !== NATURE_PRIME)
+      .map((c) => ({ c, entreprise: null })),
+  ].filter((l) => texteDeLaLigne(l.c) !== null);
+  const versees = lignes.filter((l) => l.c.etat === "versee");
+  const aVenir = lignes.filter((l) => l.c.etat !== "versee");
+  const sansCommission = vue.entreprises.filter((e) => e.commissions.length === 0);
+  const rien = vue.virements.length === 0 && lignes.length === 0;
+  const liste = (xs: Ligne[]) => (
+    <ul className="mt-3 grid gap-3">
+      {xs.map((l) => (
+        <LigneCommission key={l.c.cle} c={l.c} entreprise={l.entreprise} contexte={contexte} />
+      ))}
+    </ul>
+  );
+
+  const contenu = (
+    <>
+      {sousContrat || estConsole(contexte) ? <SousOngletsCommissions contexte={contexte} /> : null}
+      <p className="text-fg-soft mt-3 text-[18px]">{T.sousTitre}</p>
+
+      {vue.virements.length > 0 ? (
+        <section className="mt-6 grid gap-3" aria-label={T.prochainVersement}>
+          {vue.virements.map((v, i) => (
+            <ChiffreProchainVersement
+              key={v.numero}
+              v={v}
+              contexte={contexte}
+              principal={i === 0}
+            />
+          ))}
+        </section>
+      ) : null}
+
+      {rien && sansCommission.length === 0 ? (
+        <section className="mt-6">
+          <EtatVide icone="commissions" phrase={T.videPhrase} />
+          <h2 className="sr-only">{T.videTitre}</h2>
+        </section>
+      ) : null}
+
+      {aVenir.length > 0 ? (
+        <section className="mt-8" aria-labelledby="a-venir">
+          <h2
+            id="a-venir"
+            className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
+          >
+            {T.avenirTitre}
+          </h2>
+          {liste(aVenir)}
+        </section>
+      ) : null}
+
+      {versees.length > 0 ? (
+        <section className="mt-8" aria-labelledby="verse">
+          <h2
+            id="verse"
+            className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
+          >
+            {T.verseTitre}
+          </h2>
+          {liste(versees)}
+        </section>
+      ) : null}
+
+      {sansCommission.length > 0 ? (
+        <section className="mt-8" aria-labelledby="sans-commission">
+          <EnTeteSection titre={T.sansCommissionTitre} />
+          <ul className="mt-3 grid gap-3" id="sans-commission">
+            {sansCommission.map((e) => (
+              <li key={e.cle} className="bg-paper border-border rounded-2xl border p-4 text-[16px]">
+                <p className="text-fg text-[18px] font-bold">{e.denomination}</p>
+                <p className="text-fg-soft">{A.presentee(dateLongue(e.presenteeLe))}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="mt-8" aria-labelledby="comment">
+        <h2
+          id="comment"
+          className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
+        >
+          {T.commentTitre}
+        </h2>
+        {A.comment.map((l) => (
+          <p key={l} className="mt-2 text-[18px]">
+            {l}
+          </p>
+        ))}
+        {releves.length > 0 ? <p className="mt-2 text-[18px]">{A.relevesPhrase}</p> : null}
+      </section>
+    </>
+  );
+
+  // Console : toujours le cadre en lecture seule (la coquille simple porte un lien d'aide actif).
+  return sousContrat || estConsole(contexte) ? (
+    <CadreV10
+      actif="commissions"
+      base={contexte.base}
+      id={dossier.id}
+      {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : {})}
+      prenom={dossier.prenom}
+      titre={T.titre}
+      contexte={contexte}
+      sousOngletsParLaVue
+    >
+      {contenu}
+    </CadreV10>
+  ) : (
+    <Coquille titre={T.titre}>{contenu}</Coquille>
+  );
+}
