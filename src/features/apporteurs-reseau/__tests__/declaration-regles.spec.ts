@@ -42,7 +42,6 @@ describe("déclaration d'entreprise — règles pures (art. 3.2)", () => {
     ["personneNomFamille", ""],
     ["personneFonction", ""],
     ["personneEmail", "pas-un-mail"],
-    ["personneTelephone", ""],
     ["personneTelephone", "abc"],
     ["personneTelephone", "12345"],
     ["adresseRue", ""],
@@ -68,6 +67,12 @@ describe("déclaration d'entreprise — règles pures (art. 3.2)", () => {
       expect(validerDeclaration({ ...BONNE, personneTelephone: tel }, MAINTENANT).ok).toBe(true);
   });
 
+  it("le téléphone est facultatif : vide accepté, e-mail toujours obligatoire", () => {
+    expect(validerDeclaration({ ...BONNE, personneTelephone: "" }, MAINTENANT).ok).toBe(true);
+    expect(validerDeclaration({ ...BONNE, personneTelephone: "   " }, MAINTENANT).ok).toBe(true);
+    expect(validerDeclaration({ ...BONNE, personneEmail: "" }, MAINTENANT).ok).toBe(false);
+  });
+
   it("dit les messages en français simple, un par champ manquant", () => {
     const msg = (cle: string) => {
       const r = validerDeclaration({ ...BONNE, [cle]: "" }, MAINTENANT);
@@ -78,8 +83,9 @@ describe("déclaration d'entreprise — règles pures (art. 3.2)", () => {
     expect(msg("personneFonction")).toBe("Indiquez son poste dans l'entreprise.");
     expect(msg("adresseRue")).toBe("Indiquez l'adresse de l'entreprise (numéro et rue).");
     expect(msg("adresseCodePostal")).toBe("Le code postal doit avoir 5 chiffres.");
-    expect(msg("personneTelephone")).toMatch(/^Ce numéro n'est pas valide\./);
-    for (const c of Object.keys(BONNE)) expect(msg(c)).not.toMatch(/!|garanti/i);
+    const r = validerDeclaration({ ...BONNE, personneTelephone: "abc" }, MAINTENANT);
+    expect(r.ok ? "" : r.message).toMatch(/^Ce numéro n'est pas valide\./);
+    for (const c of Object.keys(BONNE).filter((k) => k !== "personneTelephone")) expect(msg(c)).not.toMatch(/!|garanti/i);
   });
 
   it("un ancien onglet (ni prénom ni nom de famille envoyés) reçoit « rechargez la page »", () => {

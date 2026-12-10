@@ -8,7 +8,7 @@ import {
 
 export const TEXTES_DECLARATION = {
   titre: "Déclarer une entreprise",
-  ligne: "Tous les champs sont nécessaires.",
+  ligne: "Tous les champs sont nécessaires, sauf le téléphone.",
   entreprise: "L'entreprise",
   personne: "La personne rencontrée",
   // Contrat 2.6 : l'attribution porte sur l'établissement visité.
@@ -18,7 +18,7 @@ export const TEXTES_DECLARATION = {
   nomFamille: "Nom",
   fonction: "Poste (fonction dans l'entreprise)",
   email: "E‑mail",
-  telephone: "Ligne directe ou portable",
+  telephone: "Téléphone (facultatif)",
   // Adresse de l'établissement visité, pré-remplie depuis le registre par le SIRET, modifiable.
   adresseTitre: "L'adresse de l'entreprise",
   adresseRue: "Numéro et rue",

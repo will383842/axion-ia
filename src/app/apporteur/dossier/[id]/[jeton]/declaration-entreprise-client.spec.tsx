@@ -170,14 +170,15 @@ describe("champs obligatoires : prénom, nom, SIRET, adresse, poste, ligne direc
       "personneNomFamille",
       "personneFonction",
       "personneEmail",
-      "personneTelephone",
     ]) {
       const champ = c.querySelector(`input[name="${nom}"]`) as HTMLInputElement;
       expect(champ, nom).toBeTruthy();
       expect(champ.required, nom).toBe(true);
     }
     expect(c.querySelector('input[name="personneNom"]')).toBeNull();
-    expect(c.textContent).toContain("Ligne directe ou portable");
+    const tel = c.querySelector('input[name="personneTelephone"]') as HTMLInputElement;
+    expect(tel.required).toBe(false);
+    expect(c.textContent).toContain("Téléphone (facultatif)");
     expect(c.textContent).toContain("Prénom");
   });
 
