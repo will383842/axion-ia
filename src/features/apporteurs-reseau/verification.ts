@@ -79,6 +79,7 @@ import {
   type PreuveImmatriculation,
 } from "./preuve-immatriculation";
 import { retraitDe } from "./retrait";
+import { assurerCodeCarte } from "./carte-code";
 import { invitationAutoActive } from "./page-equipe-invitation";
 import { CLAUSE_PAGE_EQUIPE_EN_VIGUEUR } from "./page-equipe-regles";
 
@@ -820,6 +821,13 @@ export async function appliquerDecision(
       await demanderAvisApresContresignature(apporteurId, maintenant);
     } catch (err) {
       signalerErreurReseau("contresignature : demande d'avis", err);
+    }
+    // Code de la carte de visite : créé tout de suite, sans condition de l'interrupteur (le passage quotidien
+    // ne le fait que s'il est allumé). Résultat ignoré, jamais bloquant : le passage quotidien rattrape.
+    try {
+      await assurerCodeCarte(apporteurId);
+    } catch (err) {
+      signalerErreurReseau("contresignature : code de carte", err);
     }
     // Invitation à créer sa page : différée de 15 minutes, même interrupteur que le filet quotidien
     // (`equipe.invitation_auto`). Jamais bloquante ; un échec est rattrapé par le passage quotidien.
