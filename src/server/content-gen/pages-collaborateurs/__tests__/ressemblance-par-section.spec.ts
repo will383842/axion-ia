@@ -52,7 +52,7 @@ describe("mesurerRessemblance (lot 9)", () => {
         findUnique: vi.fn(async ({ where }: { where: { id: string } }) =>
           where.id === "m1" ? moi : where.id === "m2" ? voisin : null,
         ),
-        findMany: vi.fn(async () => [voisin]),
+        findMany: vi.fn(async (_a?: unknown) => [voisin]),
         update: vi.fn(),
         updateMany: vi.fn(),
       },
@@ -62,8 +62,9 @@ describe("mesurerRessemblance (lot 9)", () => {
     expect(r.voisinId).toBe("m2");
     expect(r.max).toBeGreaterThanOrEqual(SEUIL_SIMILARITE);
     expect(r.sections["presentation"]).toBe(1);
-    const filtre = (db.teamMember.findMany.mock.calls[0]![0] as { where: Record<string, unknown> })
-      .where;
+    const filtre = (
+      db.teamMember.findMany.mock.calls[0]![0] as unknown as { where: Record<string, unknown> }
+    ).where;
     expect(filtre).toEqual({ status: "publie", id: { not: "m1" } });
     expect(db.teamMember.update).not.toHaveBeenCalled();
     expect(db.teamMember.updateMany).not.toHaveBeenCalled();
