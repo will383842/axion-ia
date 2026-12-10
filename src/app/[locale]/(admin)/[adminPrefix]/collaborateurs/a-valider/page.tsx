@@ -29,6 +29,8 @@ import {
   BlocageAgents,
   PreparationAgents,
 } from "@/components/admin/collaborateurs/PreparationAgents";
+import { TableauAgents, TotauxAgents } from "@/components/admin/collaborateurs/TableauAgents";
+import { lireTableauAgents, lireTotauxMois } from "@/server/equipe/chef/tableau";
 import { lireBlocagesAgents, lirePreparationsAgents } from "@/server/equipe/chef/lecture-console";
 import { lireExamenConsole } from "@/components/admin/collaborateurs/examen-donnees";
 import { peutForcerPublication } from "@/components/admin/collaborateurs/forcage-autorise";
@@ -127,6 +129,11 @@ export default async function AValiderPage({
   const blocages = await lireBlocagesAgents(fiches?.map(({ m }) => m.id) ?? []).catch(
     () => new Map<string, never>(),
   );
+  // Lot 12 : tableau de l'équipe d'agents IA (lecture seule ; vide tant qu'aucune préparation n'a eu lieu).
+  const tableau = await lireTableauAgents(fiches?.map(({ m }) => m.id) ?? []).catch(
+    () => new Map<string, never>(),
+  );
+  const totaux = await lireTotauxMois().catch(() => null);
   const ameliorations = await lireAmeliorationsDesFiches(fiches?.map(({ m }) => m.id) ?? []);
   // Textes section par section : seulement pour une fiche v2 (CON-1b).
   const textesParFiche = new Map(
@@ -148,6 +155,7 @@ export default async function AValiderPage({
           ← Retour aux collaborateurs
         </Link>
       </p>
+      {totaux ? <TotauxAgents totaux={totaux} /> : null}
       <BlocAmeliorationTextes retour={`${retour}/a-valider`} superAdmin={superAdmin} />
       {fiches === null ? (
         <p>Indisponible (migration en attente ?).</p>
@@ -292,6 +300,8 @@ export default async function AValiderPage({
                   <p role="alert">Photo sans accord photo : à retirer avant de publier.</p>
                 ) : null}
               </section>
+
+              {tableau.has(m.id) ? <TableauAgents ligne={tableau.get(m.id)!} /> : null}
 
               {blocages.has(m.id) ? <BlocageAgents cause={blocages.get(m.id)!} /> : null}
 

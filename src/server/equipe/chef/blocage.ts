@@ -16,7 +16,7 @@ export type CauseChef = (typeof CAUSES_CHEF)[number];
 
 export const PREFIXE_MOTIF_BLOCAGE = "bloquee_";
 
-const LIBELLES: Record<CauseChef, string> = {
+export const LIBELLES_CAUSE: Record<CauseChef, string> = {
   personne: "la fiche de la personne",
   photo: "la photo",
   gabarit: "le gabarit de la page",
@@ -45,7 +45,7 @@ export function causeDuMotif(motif: string | null | undefined): CauseChef | null
 
 /** Étiquette de la console « À valider ». */
 export const etiquetteBlocage = (c: CauseChef): string =>
-  `Bloquée par l'équipe IA : ${LIBELLES[c]}`;
+  `Bloquée par l'équipe IA : ${LIBELLES_CAUSE[c]}`;
 
 /**
  * Pur : coût de la page + estimation de la prochaine étape sous le plafond de la page ? Les plafonds globaux
