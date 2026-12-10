@@ -143,10 +143,10 @@ describe("CadreV10 : carte d'identité", () => {
 });
 
 describe("CadreV10 : téléphone", () => {
-  it("barre du bas : 14 px, mêmes entrées que l'actuelle (sans « Mon compte » en menu à 5 entrées)", () => {
+  it("barre du bas : 18 px, mêmes entrées que l'actuelle (sans « Mon compte » en menu à 5 entrées)", () => {
     const bas = barre(cadre());
     expect((bas.match(/<a /g) ?? []).length).toBe(4);
-    expect(bas).toContain("0.875rem");
+    expect(bas).toContain("1.125rem");
     expect(bas).toContain("env(safe-area-inset-bottom)");
     expect(bas).toContain("Commissions");
     expect(bas).not.toContain("Compte");

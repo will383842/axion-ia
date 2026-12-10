@@ -19,6 +19,7 @@ import type { Metadata } from "next";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { DOCUMENTS_RESERVES, DOCUMENTS_TITRE } from "@/features/apporteurs-reseau/documents-remis";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
@@ -26,6 +27,8 @@ import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
 import { VueDocuments } from "../_vues/VueDocuments";
+import { VueMonCompteV10 } from "../_v10/VueMonCompteV10";
+import { TEXTES_COMPTE_V10 as T } from "../_v10/textes-v10/compte";
 
 export const dynamic = "force-dynamic";
 
@@ -58,12 +61,22 @@ export default async function MesDocumentsPage({ params }: PageProps) {
   const sousContrat = etat === "signe";
   const espace = `/apporteur/dossier/${dossier.id}/${jeton}`;
   // Appel direct (et non <VueDocuments />) : la page reste testable en rendu synchrone.
-  const contenu = await VueDocuments({
-    ctx: { mode: "apporteur", id: dossier.id, jeton, base: espace },
-    dossierId: dossier.id,
-    sousContrat,
-    aContratSigne: dossier.aContratSigne,
-  });
+  const ctx = { mode: "apporteur", id: dossier.id, jeton, base: espace } as const;
+  const v10 = sousContrat && espaceV10Pour(dossier.id);
+  const contenu = v10
+    ? await VueMonCompteV10({
+        ctx,
+        dossierId: dossier.id,
+        statut: dossier.statut,
+        aContratSigne: dossier.aContratSigne,
+        pieces: dossier.pieces,
+      })
+    : await VueDocuments({
+        ctx,
+        dossierId: dossier.id,
+        sousContrat,
+        aContratSigne: dossier.aContratSigne,
+      });
 
   // Le CADRE (menu de l'espace) n'ouvre que la branche SIGNÉE hors mode restreint. Les autres
   // branches gardent la coquille, qui porte alors le titre de la page.
@@ -75,7 +88,7 @@ export default async function MesDocumentsPage({ params }: PageProps) {
         id={dossier.id}
         jeton={jeton}
         prenom={dossier.prenom}
-        titre={DOCUMENTS_TITRE}
+        titre={v10 ? T.titre : DOCUMENTS_TITRE}
       >
         {contenu}
       </EspaceCadre>

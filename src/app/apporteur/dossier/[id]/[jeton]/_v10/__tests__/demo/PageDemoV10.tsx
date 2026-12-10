@@ -68,7 +68,7 @@ export function PageDemoV10() {
           {(Object.keys(ICONES) as NomIcone[]).map((n) => (
             <li key={n} className="text-terracotta-deep flex flex-col items-center gap-1">
               <Icone nom={n} />
-              <span className="text-fg-soft text-[16px]">{n}</span>
+              <span className="text-fg-soft text-[18px]">{n}</span>
             </li>
           ))}
         </ul>
