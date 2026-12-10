@@ -213,13 +213,8 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
     });
     if (close.count !== 1) return "ignoree";
     if (issue !== "prete") {
-      // Échec connu : la fiche retrouve son statut d'avant (garde conditionnelle : sans effet si elle a bougé).
-      await db.teamMember
-        .updateMany({
-          where: { id: memberId, status: STATUT_EN_PREPARATION },
-          data: { status: depuisDe(ligne.constats) },
-        })
-        .catch(() => undefined);
+      // Le statut de la fiche est déjà réglé par l'appelant (`versLaConsole`, `bloquer` ou `rendreStatut`) :
+      // une seconde écriture de statut ici doublonnait la première.
       // Silence interdit : Will apprend qu'une page n'a pas pu être préparée (codes seulement).
       await Promise.resolve(deps.alerterBloquee(memberId, motif)).catch(() => undefined);
     }
@@ -303,7 +298,10 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
       },
     });
     if (!m) return await terminer("non_rendu", "fiche_absente", "repli");
-    if (m.erasureRequestedAt) return await terminer("non_rendu", "effacement", "repli");
+    if (m.erasureRequestedAt) {
+      await rendreStatut();
+      return await terminer("non_rendu", "effacement", "repli");
+    }
     if (m.status !== STATUT_EN_PREPARATION || m.apporteurReseauId === null) {
       return await terminer("non_rendu", "statut_inattendu", "repli");
     }
