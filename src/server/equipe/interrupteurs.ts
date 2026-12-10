@@ -311,8 +311,10 @@ export const LIBELLES_INTERRUPTEURS: Record<
   },
   [CLES_EQUIPE.preparationAuto]: {
     nom: "Préparation automatique par les agents",
-    allume: "la tâche `chef` prépare la page et s'arrête à « prête » ; rien ne se publie sans le clic « Valider et publier » d'Axion-IA.com",
-    eteint: "aucune préparation : la tâche `chef` rend « éteinte », aucun appel au modèle, aucune écriture",
+    allume:
+      "la tâche `chef` prépare la page et s'arrête à « prête » ; rien ne se publie sans le clic « Valider et publier » d'Axion-IA.com",
+    eteint:
+      "aucune préparation : la tâche `chef` rend « éteinte », aucun appel au modèle, aucune écriture",
   },
   [CLES_EQUIPE.analyseLocale]: {
     nom: "Analyste local des mots-clés",
