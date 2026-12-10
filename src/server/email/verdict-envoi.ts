@@ -126,6 +126,10 @@ export const GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION: ReadonlySet<string> = n
   // Will, sans démarche de la personne. Son pied de page porte déjà le lien d'opposition ; une
   // personne opposée ne la reçoit ni à l'enfilage ni au départ du worker (issue « retenu »).
   "apporteur-challenge-annonce",
+  // Lot 2 de la déclaration : information sur la réservation ; une personne opposée ne la reçoit pas.
+  "apporteur-declaration-accuse",
+  "apporteur-reservation-j10",
+  "apporteur-reservation-terminee",
 ]);
 
 /**

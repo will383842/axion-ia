@@ -79,6 +79,8 @@ export interface EntrepriseVue {
   reserveeJusquAu: Date | null;
   /** Date de l'état (réservée, terminée, validée…) : la même que « Vos déclarations ». */
   jusquAu: Date | null;
+  /** Jours de Paris restant pour un rendez-vous (0 = dernier jour) ; `null` hors « Réservée ». */
+  joursRestants: number | null;
   valideeLe: Date | null;
   commissions: CommissionVue[];
 }
@@ -351,6 +353,8 @@ export function assemblerEspaceCommissions(e: {
       reserveeJusquAu: r && etat.etat === "reservee" ? etat.jusquAu : null,
       // La date de l'état, la même que « Vos déclarations » (seulement avec une ligne de réservation).
       jusquAu: r ? etat.jusquAu : null,
+      // Même calcul que « Vos déclarations » (jours de Paris, côté serveur).
+      joursRestants: r ? (etat.joursRestants ?? null) : null,
       valideeLe: r?.valideeAt ?? null,
       commissions: parPresentation.get(p.id) ?? [],
     });

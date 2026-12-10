@@ -242,6 +242,14 @@ import {
   ApporteurChallengeAnnonceEmail,
   apporteurChallengeAnnonceSubject,
 } from "./apporteur-challenge-annonce";
+import {
+  ApporteurDeclarationAccuseEmail,
+  apporteurDeclarationAccuseSubject,
+  ApporteurReservationJ10Email,
+  apporteurReservationJ10Subject,
+  ApporteurReservationTermineeEmail,
+  apporteurReservationTermineeSubject,
+} from "./apporteur-reservation";
 import { ApporteurDemandeAvisEmail, apporteurDemandeAvisSubject } from "./apporteur-demande-avis";
 import { ApporteurLienEspaceEmail, apporteurLienEspaceSubject } from "./apporteur-lien-espace";
 import { AvisDemandeClientEmail, avisDemandeClientSubject } from "./avis-demande-client";
@@ -908,6 +916,19 @@ const TEMPLATES: TemplateMap = {
   "apporteur-challenge-annonce": {
     subject: apporteurChallengeAnnonceSubject,
     component: ApporteurChallengeAnnonceEmail,
+  },
+  // Lot 2 de la déclaration : réservation d'une entreprise, livrés au worker AVANT leurs émetteurs.
+  "apporteur-declaration-accuse": {
+    subject: apporteurDeclarationAccuseSubject,
+    component: ApporteurDeclarationAccuseEmail,
+  },
+  "apporteur-reservation-j10": {
+    subject: apporteurReservationJ10Subject,
+    component: ApporteurReservationJ10Email,
+  },
+  "apporteur-reservation-terminee": {
+    subject: apporteurReservationTermineeSubject,
+    component: ApporteurReservationTermineeEmail,
   },
   // Chantier Avis (L8) : livrés au worker AVANT leurs émetteurs (L9/L10/L11), interrupteurs éteints.
   "apporteur-demande-avis": {

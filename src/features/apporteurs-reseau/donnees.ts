@@ -54,6 +54,7 @@ import {
 } from "./signature-regles";
 import { argentEnJeu, retraitDe } from "./retrait";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
+import { lireAvenantEnregistre } from "./avenant/depot";
 import { regleDe, versionAuMoins, type RegleAttribution } from "./regle-attribution";
 import { lireIbanClair } from "./iban-purge";
 import { depotAutorise, MESSAGE_DOSSIER_FERME } from "./dossier-ferme";
@@ -311,6 +312,9 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
   });
   if (!a) return null;
   const iban = lireIbanClair(a.iban);
+  // Le DERNIER avenant enregistré compte (n° 2 prépare la suite) ; lu à l'instant présent.
+  const avenant = await lireAvenantEnregistre(a.id);
+  const maintenant = new Date();
   return {
     id: a.id,
     statut: a.statut,
@@ -338,7 +342,12 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
     signeParSocieteAt: a.signeParSocieteAt,
     contratSigneSha256: a.contratSigneSha256,
     aContratSigne: !!a.contratSigneCle,
-    regleAttribution: regleDe(a.signatureApporteur, validationParRendezVousActive()),
+    regleAttribution: regleDe(
+      a.signatureApporteur,
+      validationParRendezVousActive(),
+      avenant,
+      maintenant,
+    ),
     contratDepuis2_8: versionAuMoins(a.signatureApporteur, "2.8"),
     pieces: a.pieces
       .filter((p) => p.type !== "photo")

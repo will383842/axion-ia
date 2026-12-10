@@ -732,6 +732,27 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur qui a présenté l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-declaration-accuse": {
+    categorie: "recrutement",
+    quand:
+      "À la déclaration d'une entreprise, avec la date de fin LUE en base (éteint par défaut : APPORTEURS_DECLARATION_EMAILS_ENABLED)",
+    destinataire: "l'apporteur qui déclare l'entreprise",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-reservation-j10": {
+    categorie: "recrutement",
+    quand:
+      "Une fois, 10 jours avant le terme d'une réservation sans rendez-vous (passage quotidien ; éteint par défaut : APPORTEURS_DECLARATION_EMAILS_ENABLED)",
+    destinataire: "l'apporteur dont la réservation approche de son terme",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-reservation-terminee": {
+    categorie: "recrutement",
+    quand:
+      "Une fois, quand une réservation prend fin sans validation (passage quotidien ; éteint par défaut : APPORTEURS_DECLARATION_EMAILS_ENABLED)",
+    destinataire: "l'apporteur dont la réservation est terminée",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-presentation-refusee": {
     categorie: "recrutement",
     quand: "Bouton « Déjà connue » ou « Hors champ » d'une entreprise présentée, après aperçu",

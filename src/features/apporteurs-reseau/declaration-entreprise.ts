@@ -41,6 +41,7 @@ import {
   type EtatDeclaration,
 } from "./declaration-regles";
 import { lireDemandeDeclarable, lireFenetreDemandeDuSiret, uuidOuNull } from "./fenetre-page";
+import { envoyerAccuseDeclaration } from "./emails-reservation";
 import { consommerSiRedeclaration, lireIdsEnAttente } from "./file-attente";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
 import { creerPresentation, nomComplet, presentationOccupe } from "./presentations";
@@ -73,6 +74,8 @@ export interface DeclarationVue {
   etat: EtatDeclaration;
   /** Fin de la réservation (réservée ou expirée), sinon `null`. */
   jusquAu: Date | null;
+  /** Jours de Paris restant pour un rendez-vous (0 = dernier jour) ; `null` hors « Réservée ». */
+  joursRestants: number | null;
   /**
    * La prestation commandée (contrat 2.3, art. 4.2) : « en attente de réalisation » tant
    * qu'elle n'est pas marquée réalisée, puis « réalisée ». `null` : aucune commande encore.
@@ -103,7 +106,7 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
   const out: DeclarationVue[] = [];
   for (const p of l) {
     const e = enAttente.has(p.id)
-      ? ({ etat: "en_attente", jusquAu: null } as const)
+      ? ({ etat: "en_attente", jusquAu: null, joursRestants: undefined } as const)
       : etatPourApporteur(
           p,
           new Date(),
@@ -116,6 +119,7 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
         recueAt: p.recueAt,
         etat: e.etat,
         jusquAu: e.jusquAu,
+        joursRestants: e.joursRestants ?? null,
         prestation: etatPrestation(commissions.get(p.id) ?? []),
         horsGrille: horsGrilleEnCours(commissions.get(p.id) ?? []),
       });
@@ -262,6 +266,13 @@ export async function declarerEntreprise(
     recueAt: maintenant,
   });
   await prevenirWilliams(r.id, d.denomination, nomComplet(apporteur.prenom, apporteur.nom));
+  try {
+    // Accusé « {Entreprise} vous est réservée jusqu'au {date} » (éteint par défaut) : jamais pour
+    // une déclaration conservée en attente (art. 3.5), et la date est relue en base.
+    if (!(await lireIdsEnAttente([r.id])).has(r.id)) await envoyerAccuseDeclaration(r.id);
+  } catch {
+    // Fail-soft : une déclaration déjà écrite ne doit pas échouer pour un accusé.
+  }
   try {
     await alerterEntreprisePresentee({
       presentationId: r.id,
