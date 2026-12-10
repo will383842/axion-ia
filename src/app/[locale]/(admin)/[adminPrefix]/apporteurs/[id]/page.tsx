@@ -104,6 +104,9 @@ import {
 import { AffecterDeForce } from "@/components/admin/apporteurs/fiche/AffecterDeForce";
 import { lireAffectationsDe } from "@/features/apporteurs-reseau/affectations-console";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { EnTeteFiche } from "@/components/admin/apporteurs/v10/fiche/EnTeteFiche";
+import { OngletActiviteV10 } from "@/components/admin/apporteurs/v10/fiche/OngletActiviteV10";
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { gardePage } from "@/server/auth/garde-page";
 import {
   peutEngager,
@@ -296,6 +299,22 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const resumeCnx = voitConnexions ? await resumeConnexions(d.id) : null;
   const principale = actionPrincipale(d.statut, ficheHref);
   const nomComplet = `${d.prenom} ${d.nom}`.trim();
+  // Console V10 (interrupteur éteint par défaut) : nouvel en-tête ; éteint, l'ancien, inchangé.
+  const enTeteV10 = consoleV10Active()
+    ? await EnTeteFiche({
+        fiche,
+        statut: { libelle: LIBELLE_STATUT_APPORTEUR[d.statut], ton: TON_STATUT[d.statut] },
+        retire: Boolean(retireAt),
+        voitPii,
+        lienPhoto: photo ? `${base}/${d.id}/pieces/${photo.id}` : null,
+        peutPhoto,
+        role: acces.role,
+        adminPrefix,
+        principale,
+        derniereConnexion: resumeCnx ? <DerniereConnexion resume={resumeCnx} /> : null,
+        baseEmailsEnvoyes: voitEmails ? baseEmails : null,
+      })
+    : null;
 
   let contenu: React.ReactNode = null;
   switch (onglet) {
@@ -332,6 +351,8 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         voitEmails,
         role: acces.role,
       });
+      if (consoleV10Active())
+        contenu = <OngletActiviteV10 fiche={fiche}>{contenu}</OngletActiviteV10>;
       break;
     case "echanges":
       contenu = await OngletEchanges({
@@ -382,56 +403,58 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       <Link href={base} className="text-[length:var(--text-admin-sm)] underline">
         ← Apporteurs
       </Link>
-      <div className="flex flex-col gap-[var(--space-admin-4)] sm:flex-row sm:items-start">
-        {voitPii ? (
-          <PhotoApporteur
-            apporteurId={d.id}
-            prenom={d.prenom}
-            nom={d.nom}
-            lienPhoto={photo ? `${base}/${d.id}/pieces/${photo.id}` : null}
-            peutDeposer={peutPhoto}
-          />
-        ) : null}
-        <div className="min-w-0 flex-1">
-          <AdminPageHeader
-            title={nomComplet || "Apporteur"}
-            meta={
-              <span className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
-                <AdminBadge plein tone={TON_STATUT[d.statut]}>
-                  {LIBELLE_STATUT_APPORTEUR[d.statut]}
-                </AdminBadge>
-                {retireAt ? (
-                  <AdminBadge plein tone="neutral">
-                    Retiré du réseau
+      {enTeteV10 ?? (
+        <div className="flex flex-col gap-[var(--space-admin-4)] sm:flex-row sm:items-start">
+          {voitPii ? (
+            <PhotoApporteur
+              apporteurId={d.id}
+              prenom={d.prenom}
+              nom={d.nom}
+              lienPhoto={photo ? `${base}/${d.id}/pieces/${photo.id}` : null}
+              peutDeposer={peutPhoto}
+            />
+          ) : null}
+          <div className="min-w-0 flex-1">
+            <AdminPageHeader
+              title={nomComplet || "Apporteur"}
+              meta={
+                <span className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+                  <AdminBadge plein tone={TON_STATUT[d.statut]}>
+                    {LIBELLE_STATUT_APPORTEUR[d.statut]}
                   </AdminBadge>
-                ) : null}
-                {d.denomination ? <span>{d.denomination}</span> : null}
-                {d.siren ? <span>SIREN {d.siren}</span> : null}
-                {resumeCnx ? <DerniereConnexion resume={resumeCnx} /> : null}
-              </span>
-            }
-            {...(principale || voitEspace
-              ? {
-                  actions: (
-                    <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
-                      {/* Même garde que la route /espace : `peutVoirEspaceApporteur`, aucun rôle de plus. */}
-                      <LienVoirEspace
-                        role={acces.role}
-                        adminPrefix={adminPrefix}
-                        apporteurId={d.id}
-                      />
-                      {principale ? (
-                        <Link href={principale.href} className="admin-button-cta">
-                          {principale.libelle}
-                        </Link>
-                      ) : null}
-                    </div>
-                  ),
-                }
-              : {})}
-          />
+                  {retireAt ? (
+                    <AdminBadge plein tone="neutral">
+                      Retiré du réseau
+                    </AdminBadge>
+                  ) : null}
+                  {d.denomination ? <span>{d.denomination}</span> : null}
+                  {d.siren ? <span>SIREN {d.siren}</span> : null}
+                  {resumeCnx ? <DerniereConnexion resume={resumeCnx} /> : null}
+                </span>
+              }
+              {...(principale || voitEspace
+                ? {
+                    actions: (
+                      <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+                        {/* Même garde que la route /espace : `peutVoirEspaceApporteur`, aucun rôle de plus. */}
+                        <LienVoirEspace
+                          role={acces.role}
+                          adminPrefix={adminPrefix}
+                          apporteurId={d.id}
+                        />
+                        {principale ? (
+                          <Link href={principale.href} className="admin-button-cta">
+                            {principale.libelle}
+                          </Link>
+                        ) : null}
+                      </div>
+                    ),
+                  }
+                : {})}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       <AdminFilterTabs
         current={onglet}
