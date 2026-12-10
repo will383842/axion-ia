@@ -70,9 +70,13 @@ export async function ecrireImport(
       await tx.seoImportGsc.create({
         data: {
           type: lecture.type,
-          motif: lecture.motif ?? null,
+          motif: lecture.enrichi ? `enrichi:${lecture.enrichi}` : (lecture.motif ?? null),
           empreinte: o.empreinte,
-          nbLignes: lecture.adresses.length + lecture.serie.length + (lecture.raisons?.length ?? 0),
+          nbLignes:
+            lecture.adresses.length +
+            lecture.serie.length +
+            (lecture.raisons?.length ?? 0) +
+            (lecture.problemes?.length ?? 0),
           nbRefusees: refusees,
           statut,
           // Des compteurs seulement : jamais une adresse.
@@ -89,10 +93,23 @@ export async function ecrireImport(
       const motifs: Array<{ date: string; motif: string; nombre: number }> = [
         ...lecture.serie.map((p) => ({
           date: p.date,
-          motif: p.cle ?? lecture.motif ?? "inconnu",
+          motif: lecture.enrichi
+            ? `enrichi:${lecture.enrichi}:${p.cle ?? "inconnu"}`
+            : (p.cle ?? lecture.motif ?? "inconnu"),
           nombre: p.nombre,
         })),
         ...(lecture.raisons ?? []).map((r) => ({ date: o.jour, motif: r.motif, nombre: r.pages })),
+        // N12 : le tableau des problèmes (texte de Google, aucune adresse ni personne).
+        ...(lecture.problemes ?? []).map((r) => ({
+          date: o.jour,
+          motif: `enrichi:${lecture.enrichi}:probleme:${r.probleme
+            .normalize("NFD")
+            .replace(/[̀-ͯ]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "")}`,
+          nombre: r.elements,
+        })),
       ];
       for (const m of motifs) {
         await tx.seoMotifJour.upsert({

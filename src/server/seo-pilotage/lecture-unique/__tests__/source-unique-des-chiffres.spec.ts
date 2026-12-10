@@ -92,7 +92,8 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     // V2-3 (plan K) : motifs d'exclusion par jour. Canonique à venir (K5 : `lecture-unique/motifs.ts`).
     nom: "motifs d'exclusion par jour (seoMotifJour.findMany/groupBy/aggregate)",
     re: /seoMotifJour\.(findMany|groupBy|aggregate)\b/,
-    canoniques: [],
+    // N12 : dernières valeurs des rapports « Améliorations » importés (onglet Google).
+    canoniques: ["src/server/seo-pilotage/lecture-unique/enrichis-google.ts"],
     dette: [],
   },
   {
