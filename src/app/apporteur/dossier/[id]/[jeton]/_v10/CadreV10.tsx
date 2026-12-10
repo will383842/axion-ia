@@ -1,6 +1,6 @@
 // Le CADRE V10 de l'espace apporteur (écran E-01) : panneau mocha flottant sur ordinateur, en-tête et
 // barre du bas sur téléphone. SERVEUR, zéro JavaScript client. MÊMES props que EspaceCadre, MÊME menu
-// (ongletsVisibles : les 5 entrées actuelles, rien d'ajouté ni de retiré : accord R-16 de 34).
+// (ongletsVisibles : les entrées actuelles, plus « Ma page web » après « Accueil », lot DS-27).
 // Affiché seulement quand `espaceV10Pour(id)` est vrai (aiguillage d'une ligne dans EspaceCadre).
 
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
@@ -53,7 +53,7 @@ const SUFFIXES: Record<Onglet, string> = {
   aide: "/aide",
 };
 
-const TRAVAIL: readonly Onglet[] = ["accueil", "entreprises", "commissions"];
+const TRAVAIL: readonly Onglet[] = ["accueil", "mapage", "entreprises", "commissions"];
 const OMBRE_PANNEAU =
   "shadow-[0_2px_4px_color-mix(in_srgb,var(--color-mocha)_18%,transparent),0_18px_36px_-10px_color-mix(in_srgb,var(--color-mocha)_40%,transparent)]";
 /** Barre du bas : 14 px (charte § 14), écrits en rem pour rester une exception nommée de la garde. */
@@ -181,9 +181,10 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const visibles = ongletsVisibles();
   const simplifie = menuSimplifie();
   const actifMenu = simplifie ? entreeDuMenu(actif) : actif;
-  // Barre du bas : les mêmes entrées qu'avant (le menu ne change pas).
+  // Barre du bas : les mêmes quatre entrées qu'avant. « Ma page web » (DS-27) n'y entre pas : à 360 px,
+  // cinq cases de 72 px ne portent pas « Commissions » (90 px à 14 px) ; elle est dans l'en-tête et dans le pied.
   const dansLeBas = simplifie
-    ? visibles.filter((o) => o !== "documents")
+    ? visibles.filter((o) => o !== "documents" && o !== "mapage")
     : visibles.filter((o) => !["factures", "aide", "mapage", "supports"].includes(o));
   const horsBarre = visibles.filter((o) => !dansLeBas.includes(o));
   const travail = visibles.filter((o) => TRAVAIL.includes(o));
@@ -279,6 +280,16 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       >
         <p className="text-[17px] font-bold">{T.marque}</p>
         <div className="flex items-center gap-1">
+          {simplifie && visibles.includes("mapage") && lien("mapage") !== null ? (
+            <a
+              href={lien("mapage") ?? undefined}
+              aria-label={libelle("mapage", false)}
+              aria-current={actifMenu === "mapage" ? "page" : undefined}
+              className={`flex size-12 items-center justify-center rounded-xl ${actifMenu === "mapage" ? "bg-terracotta text-white" : ""}`}
+            >
+              <Icone nom={ICONE.mapage} taille={24} />
+            </a>
+          ) : null}
           {visibles.includes("aide") && lien("aide") !== null ? (
             <a
               href={lien("aide") ?? undefined}
