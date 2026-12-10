@@ -333,11 +333,6 @@ export const LIBELLES_INTERRUPTEURS: Record<
     allume: "une page trop ressemblante est réécrite de façon ciblée, puis bloquée si besoin",
     eteint: "comportement actuel : mesure et `noindex` seulement, jamais bloquant",
   },
-  [CLES_EQUIPE.accordV3]: {
-    nom: "Accord v3 de publication",
-    allume: "l'apporteur signe l'accord v3 : ses pages sont rédigées et publiées par les agents",
-    eteint: "l'accord v2 reste le seul demandé, avec aperçu et validation",
-  },
   [CLES_EQUIPE.redactionChoix]: {
     nom: "Choix à cliquer pour la rédaction",
     allume: "les questions de rédaction proposent des choix à cliquer",
