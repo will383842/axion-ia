@@ -166,6 +166,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
           recherche={recherche}
           lienExemple={await lienPageExemple(lecteurPagesExemple())}
           redemande={await lireRedemande(dossier.id, vueV2.etat)}
+          choixRedaction={await interrupteurEquipeActif(CLES_EQUIPE.redactionChoix)}
           reprisePhoto={await reprisePhotoEspaceProposee({
             apporteurId: dossier.id,
             brouillonAUnePhoto: (vueV2.brouillon ?? vueV2.preRemplissage)?.aUnePhoto === true,

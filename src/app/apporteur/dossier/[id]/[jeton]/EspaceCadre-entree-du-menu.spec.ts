@@ -1,5 +1,5 @@
 // Verrou de `entreeDuMenu` : pour CHAQUE route de l'espace apporteur (`src/app/apporteur/dossier/[id]/[jeton]/**`),
-// l'entrée du menu à cinq entrées qui s'allume. Un onglet ajouté ou déplacé sans mise à jour rougit ici.
+// l'entrée du menu (cinq entrées, six depuis le lot DS-27 : « Ma page web » après « Accueil ») qui s'allume. Un onglet ajouté ou déplacé sans mise à jour rougit ici.
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/apporteurs-reseau/interrupteur-mes-commissions", () => ({
@@ -30,11 +30,11 @@ const ROUTES: [string, Onglet, OngletMenu][] = [
   ["/factures", "factures", "commissions"],
   ["/documents", "documents", "documents"],
   ["/outils", "documents", "documents"],
-  ["/ma-page", "mapage", "documents"],
-  ["/ma-page/apercu", "mapage", "documents"],
-  ["/ma-page/corriger", "mapage", "documents"],
-  ["/ma-page/retirer", "mapage", "documents"],
-  ["/demandes", "mapage", "documents"],
+  ["/ma-page", "mapage", "mapage"],
+  ["/ma-page/apercu", "mapage", "mapage"],
+  ["/ma-page/corriger", "mapage", "mapage"],
+  ["/ma-page/retirer", "mapage", "mapage"],
+  ["/demandes", "mapage", "mapage"],
   ["/aide", "aide", "documents"],
   ["/challenge", "challenge", "documents"],
   ["/challenge/reglements", "challenge", "documents"],

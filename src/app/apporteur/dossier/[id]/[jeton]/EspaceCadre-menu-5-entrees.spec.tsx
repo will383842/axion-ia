@@ -1,5 +1,7 @@
-// Le menu à CINQ entrées (interrupteur des fiches allumé) : Accueil, Mes entreprises, Mes supports,
-// Mes commissions, Mon compte. Éteint : le menu d'avant, inchangé (couvert par `EspaceCadre.spec.tsx`).
+// Le menu (interrupteur des fiches allumé) : Accueil, Ma page web, Mes entreprises, Mes supports,
+// Mes commissions, Mon compte. LOT DS-27, décision du fondateur du 10/12 (« fais selon tes recommandations ») :
+// « Ma page web » devient une entrée à part, donc « cinq entrées au plus » passe à SIX pour la barre latérale ;
+// la barre du bas du téléphone reste à quatre cases (les autres assertions ne changent pas). Éteint : le menu d'avant, inchangé (couvert par `EspaceCadre.spec.tsx`).
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -42,9 +44,10 @@ beforeEach(() => {
 });
 
 describe("menu à cinq entrées", () => {
-  it("tout allumé : exactement cinq entrées, dans l'ordre", () => {
+  it("tout allumé : exactement six entrées, dans l'ordre (DS-27 : « Ma page web » après « Accueil »)", () => {
     expect(ongletsVisibles()).toEqual([
       "accueil",
+      "mapage",
       "entreprises",
       "supports",
       "commissions",
@@ -54,7 +57,13 @@ describe("menu à cinq entrées", () => {
 
   it("commissions éteintes : « Mes commissions » disparaît", () => {
     h.commissions = false;
-    expect(ongletsVisibles()).toEqual(["accueil", "entreprises", "supports", "documents"]);
+    expect(ongletsVisibles()).toEqual([
+      "accueil",
+      "mapage",
+      "entreprises",
+      "supports",
+      "documents",
+    ]);
   });
 
   it("fiches éteintes : le menu d'avant, inchangé (Stats, Ma page, Aide…)", () => {
@@ -75,12 +84,18 @@ describe("menu à cinq entrées", () => {
   it("libellés longs sur ordinateur, courts dans la barre du bas, marque « Axion-IA.com »", () => {
     const html = rendre("accueil");
     const t = texte(html);
-    for (const l of ["Mes entreprises", "Mes supports", "Mes commissions", "Mon compte"]) {
+    for (const l of [
+      "Ma page web",
+      "Mes entreprises",
+      "Mes supports",
+      "Mes commissions",
+      "Mon compte",
+    ]) {
       expect(t).toContain(l);
     }
     expect(html).toContain("Axion-IA.com");
     expect(html).not.toContain("AXION");
-    // Barre du bas : quatre cases, « Compte » est dans l'en-tête avec son texte visible.
+    // Barre du bas : quatre cases (« Ma page web » est dans l'en-tête, DS-27), « Compte » aussi, avec son texte visible.
     const bas = /<nav aria-label="Navigation de l&#x27;espace" class="bg-mocha[\s\S]*?<\/nav>/.exec(
       html,
     )?.[0];

@@ -64,6 +64,7 @@ export function MaPageV2({
   lienExemple,
   enLigne,
   redemande,
+  choixRedaction = false,
   reprisePhoto = false,
 }: {
   dossier: DossierVue;
@@ -76,6 +77,8 @@ export function MaPageV2({
   enLigne?: QrPage;
   /** « Redemander une mise en forme » : interrupteur de la mise en forme allumé, et limite du mois atteinte. */
   redemande?: { actif: boolean; limiteAtteinte: boolean };
+  /** Interrupteur `equipe.redaction_choix` : les réponses à cliquer (lot 2b). */
+  choixRedaction?: boolean;
   /** La photo déjà déposée dans l'espace est proposée dans le formulaire. */
   reprisePhoto?: boolean;
 }) {
@@ -380,6 +383,7 @@ export function MaPageV2({
         lienExemple={lienExemple}
         reprisePhoto={reprisePhoto && !erreurs.includes("photo_espace")}
         erreurs={erreurs}
+        choixRedaction={choixRedaction}
       />
       <a
         href={base}

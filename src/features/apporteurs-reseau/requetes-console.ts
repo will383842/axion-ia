@@ -571,13 +571,17 @@ export async function lireReservationsOuvertes(): Promise<ReservationOuverteVue[
     const select = { presentationId: true, reserveeJusquAt: true, echueAt: true } as const;
     const [enCours, echues] = await Promise.all([
       prisma.presentationReservation.findMany({
-        where: { regle: "rendez_vous", valideeAt: null, echueAt: null },
+        where: { regle: { in: ["rendez_vous", "reservation"] }, valideeAt: null, echueAt: null },
         orderBy: [{ reserveeJusquAt: "asc" }],
         take: 300,
         select,
       }),
       prisma.presentationReservation.findMany({
-        where: { regle: "rendez_vous", valideeAt: null, echueAt: { not: null } },
+        where: {
+          regle: { in: ["rendez_vous", "reservation"] },
+          valideeAt: null,
+          echueAt: { not: null },
+        },
         orderBy: [{ echueAt: "desc" }],
         take: 100,
         select,

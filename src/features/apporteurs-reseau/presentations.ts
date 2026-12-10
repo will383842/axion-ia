@@ -379,8 +379,9 @@ async function avenantEnregistreDe(apporteurId: string): Promise<unknown> {
   try {
     // Même filtre et mêmes champs que `lireAvenantEnregistre` (`avenant/depot.ts`) : la
     // date d'effet et l'empreinte du contrat 2.8 se lisent au même endroit, sans divergence.
-    return await prisma.apporteurAvenant.findFirst({
+    const lignes = await prisma.apporteurAvenant.findMany({
       where: { apporteurId, statut: "enregistre" },
+      orderBy: { enregistreAt: "asc" },
       select: {
         statut: true,
         enregistreAt: true,
@@ -389,6 +390,7 @@ async function avenantEnregistreDe(apporteurId: string): Promise<unknown> {
         texteContratSha256: true,
       },
     });
+    return lignes.length > 0 ? lignes : null;
   } catch (err) {
     if (tableAbsente(err)) return null;
     throw err;
