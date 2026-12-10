@@ -1,0 +1,86 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({ chemin: "/fr/secret/apporteurs/releves" }));
+vi.mock("next/navigation", () => ({ useSelectedLayoutSegments: () => [] }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-pathname": h.chemin }),
+}));
+
+import Layout from "../layout";
+
+const rendre = async (): Promise<string> =>
+  renderToStaticMarkup(
+    await Layout({
+      children: <p>contenu-page</p>,
+      params: Promise.resolve({ adminPrefix: "secret" }),
+    }),
+  );
+
+describe("layout des apporteurs : l'interrupteur console V10", () => {
+  beforeEach(() => {
+    h.chemin = "/fr/secret/apporteurs/releves";
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("ÉTEINT : l'ancien rendu, à l'octet près", async () => {
+    vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", undefined as unknown as string);
+    const html = await rendre();
+    expect(html.startsWith('<div class="admin-ton-dossier admin-ton-apporteurs">')).toBe(true);
+    expect(html).toContain('aria-label="Sections des apporteurs d&#x27;affaires"');
+    expect(html).not.toContain("admin-ton-apporteurs-v10");
+    expect(html).not.toContain("Autres pages");
+    expect(html).not.toContain("Fil d");
+    expect(html.endsWith("<p>contenu-page</p></div>")).toBe(true);
+  });
+
+  it("ALLUMÉ : fil d'Ariane, barre de section, peau V10, plus d'ancienne sous-navigation", async () => {
+    vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "true");
+    const html = await rendre();
+    expect(html).toContain("admin-ton-dossier admin-ton-apporteurs admin-ton-apporteurs-v10");
+    expect(html).toContain("Fil d&#x27;Ariane");
+    expect(html).toContain("Aller à…");
+    expect(html).not.toContain('aria-label="Sections des apporteurs d&#x27;affaires"');
+    expect(html.indexOf("Aller à…")).toBeLessThan(html.indexOf("contenu-page"));
+  });
+
+  it("ALLUMÉ, challenges éteints : aucun lien de challenge", async () => {
+    vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_CHALLENGES_CONSOLE_ENABLED", undefined as unknown as string);
+    expect(await rendre()).not.toMatch(/challenges/i);
+  });
+
+  it("ALLUMÉ, challenges allumés : l'entrée apparaît", async () => {
+    vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_CHALLENGES_CONSOLE_ENABLED", "true");
+    h.chemin = "/fr/secret/apporteurs/challenges";
+    expect(await rendre()).toContain("/fr/secret/apporteurs/challenges");
+  });
+});
+
+describe("CSS .admin-ton-apporteurs-v10", () => {
+  const CSS = readFileSync(path.join(process.cwd(), "src/app/admin.css"), "utf8");
+  const debut = CSS.indexOf("PEAU APPORTEURS V10");
+  const bloc = CSS.slice(CSS.lastIndexOf("/*", debut)).replace(/\/\*[\s\S]*?\*\//g, "");
+
+  it("un seul bloc, en fin de fichier, 15 px, badges 14 px, cibles 44 px", () => {
+    expect(debut).toBeGreaterThan(0);
+    expect(CSS.indexOf("PEAU APPORTEURS V10", debut + 1)).toBe(-1);
+    expect(bloc).toMatch(/--text-admin-md:\s*15px/);
+    expect(bloc).toMatch(/--text-admin-xs:\s*14px/);
+    expect(bloc).toMatch(/--control-admin-h-md:\s*44px/);
+  });
+
+  it("aucune règle hors de la portée .admin-ton-apporteurs-v10, aucune couleur en dur, aucun bleu", () => {
+    const selecteurs = [...bloc.matchAll(/([^{};]+)\{/g)]
+      .map((m) => m[1]!.trim())
+      .filter((x) => !x.startsWith("@"));
+    expect(selecteurs.length).toBeGreaterThan(0);
+    for (const s of selecteurs) expect(s).toMatch(/^\.admin-ton-apporteurs-v10\b/);
+    expect(bloc).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(bloc).not.toMatch(/blue|bleu/i);
+  });
+});
