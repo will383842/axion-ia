@@ -23,9 +23,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { etatLienDossier, lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { espaceV10Actif } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
+import { LienNeFonctionnePlus } from "./_v10/acces/LienNeFonctionnePlus";
 import { LienExpire } from "./LienExpire";
 import { VueAccueil } from "./_vues/VueAccueil";
 import { Coquille, EcranEtat } from "./Coquille";
@@ -62,7 +64,12 @@ export default async function DossierApporteurPage({ params }: PageProps) {
     // Lien VALIDE mais plus de 30 jours après le dernier envoi : on propose d'en recevoir un
     // nouveau. Faux, mal formé, ancien : 404 neutre (rien ne dit lequel).
     const etat = await etatLienDossier(id, jeton);
-    if (typeof etat === "object" && "expire" in etat) return <LienExpire id={id} jeton={jeton} />;
+    if (typeof etat === "object" && "expire" in etat)
+      return espaceV10Actif() ? (
+        <LienNeFonctionnePlus id={id} jeton={jeton} />
+      ) : (
+        <LienExpire id={id} jeton={jeton} />
+      );
     notFound();
   }
   // Mode restreint (retiré ou résilié, argent en jeu) : la vue l'affiche. Fermé : 404 neutre.

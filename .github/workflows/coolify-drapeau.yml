@@ -130,6 +130,7 @@ on:
           # Cible : site seulement. Valeurs : true | false. ÉTEINTS par défaut.
           - "APPORTEUR_CARTE_VISITE_ENABLED"
           - "APPORTEUR_SUPPORTS_FICHES_ENABLED"
+          - "APPORTEUR_KIT_RESEAUX_ENABLED"
           # Écriture plus lisible des contenus générés (#2410). Lue au démarrage du worker : cible les-deux.
           # Valeurs : true | false. ÉTEINT par défaut.
           - "CONTENU_LISIBILITE_V2"

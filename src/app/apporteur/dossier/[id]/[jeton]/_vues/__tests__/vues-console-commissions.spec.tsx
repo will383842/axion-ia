@@ -53,6 +53,7 @@ const vueCommissions: EspaceCommissionsVue = {
       presenteeLe: new Date("2026-10-03T08:00:00Z"),
       etat: "reservee",
       reserveeJusquAu: new Date("2026-12-01T12:00:00Z"),
+      jusquAu: new Date("2026-12-01T12:00:00Z"),
       valideeLe: new Date("2026-10-12T08:00:00Z"),
       commissions: [
         {

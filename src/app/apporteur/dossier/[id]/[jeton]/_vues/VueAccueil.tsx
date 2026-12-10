@@ -16,7 +16,6 @@ import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation
 
 import { empreinte, texteDuContrat } from "@/features/apporteurs-reseau/contrat-pdf";
 import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
-import { LIBELLE_ETAT_DECLARATION } from "@/features/apporteurs-reseau/declaration-regles";
 import { vigilanceDemandeeA, type DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
@@ -54,6 +53,7 @@ import { DepotPiece } from "../DepotPiece";
 import { DossierEnLigne, type DossierPublic } from "../DossierEnLigne";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
+import { texteEtat as texteEtatDeclaration } from "../textes-declaration";
 import { TEXTES_ESPACE } from "../textes-espace";
 import { MonCompteBancaire, type VueCompte } from "../MonCompteBancaire";
 import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
@@ -64,6 +64,9 @@ import { fichesAffichables } from "@/features/apporteurs-reseau/supports/catalog
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { prisma } from "@/lib/prisma";
 
+import { lirePourDemarrer, type EtapeEtat } from "@/features/apporteurs-reseau/pour-demarrer/etat";
+
+import { BlocPourDemarrer } from "../_communs/BlocPourDemarrer";
 import { ActionReservee } from "./ActionReservee";
 import { ACCUEIL } from "./textes-accueil";
 import { CompteEtat } from "./CompteEtat";
@@ -228,6 +231,7 @@ function AccueilSimple({
   prochainVirement,
   declarations,
   prochainRdv,
+  pourDemarrer,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
@@ -242,6 +246,8 @@ function AccueilSimple({
   } | null;
   declarations: Awaited<ReturnType<typeof lireDeclarationsDe>>;
   prochainRdv: { denomination: string; le: Date } | null;
+  /** « Pour démarrer » (DS-26) : les trois étapes, `null` en console (lecture seule, aucun lien). */
+  pourDemarrer: readonly EtapeEtat[] | null;
 }) {
   const base = contexte.base;
   const console_ = estConsole(contexte);
@@ -271,6 +277,7 @@ function AccueilSimple({
 
   return (
     <>
+      {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} /> : null}
       {afaire.length > 0 ? (
         <section
           aria-labelledby="a-faire"
@@ -400,8 +407,8 @@ function AccueilSimple({
                 className="bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border p-4"
               >
                 <p className="min-w-0 text-[18px] font-bold break-words">{d.denomination}</p>
-                <span className="text-fg-soft shrink-0 text-[16px] font-semibold">
-                  {LIBELLE_ETAT_DECLARATION[d.etat]}
+                <span className="text-fg-soft min-w-0 text-right text-[18px] font-semibold">
+                  {texteEtatDeclaration(d.etat, d.jusquAu, jourParis)}
                 </span>
               </li>
             ))}
@@ -570,7 +577,7 @@ export async function VueAccueil({
     const prochainVirement = virements[0] ?? null;
     // « Entreprises suivies » : tout ce qui n'est pas terminé (expiré ou non disponible).
     const enCours = declarations.filter(
-      (d) => d.etat !== "expiree" && d.etat !== "non_disponible",
+      (d) => d.etat !== "expiree" && d.etat !== "terminee" && d.etat !== "non_disponible",
     ).length;
     // Les six derniers mois de la période lue (12 mois), du plus ancien au plus récent.
     const mois6 = stats ? stats.mois.slice(-6) : [];
@@ -580,6 +587,9 @@ export async function VueAccueil({
     if (supportsFichesActifs()) {
       const avenantEnAttente =
         contexte.mode === "apporteur" ? await avenantAttend(dossier.id) : false;
+      // « Pour démarrer » (DS-26) : seulement chez la personne, avec SON id et SON jeton.
+      const pourDemarrer =
+        contexte.mode === "apporteur" ? await lirePourDemarrer(dossier, base) : null;
       return (
         <EspaceCadre
           actif="accueil"
@@ -600,6 +610,7 @@ export async function VueAccueil({
             prochainVirement={prochainVirement}
             declarations={declarations}
             prochainRdv={prochainRdv}
+            pourDemarrer={pourDemarrer}
           />
           {contexte.mode === "apporteur" ? (
             <EncartChallenge vue={encartChallenge} id={dossier.id} jeton={contexte.jeton} />
@@ -835,8 +846,8 @@ export async function VueAccueil({
                   className="bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border p-4"
                 >
                   <p className="min-w-0 text-[17px] font-bold break-words">{d.denomination}</p>
-                  <span className="text-fg-soft shrink-0 text-[14px] font-semibold">
-                    {LIBELLE_ETAT_DECLARATION[d.etat]}
+                  <span className="text-fg-soft min-w-0 text-right text-[18px] font-semibold">
+                    {texteEtatDeclaration(d.etat, d.jusquAu, jourParis)}
                   </span>
                 </li>
               ))}

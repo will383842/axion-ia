@@ -12,6 +12,8 @@ import {
   type SupportCatalogue,
 } from "@/features/apporteurs-reseau/supports/catalogue";
 
+import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
+
 import { estConsole, lienDocument, lienOnglet, type ContexteEspace } from "./contexte";
 import { LienInerte } from "./LienInerte";
 import { MES_SUPPORTS as T } from "./textes-mes-supports";
@@ -108,6 +110,8 @@ export interface PropsVueMesSupports {
   readonly carte: React.ReactNode | null;
   /** Le choix « accord » de la carte (`?accord=`) : repris par la recherche, qui sinon le perdrait. */
   readonly accord?: "m" | "f" | null;
+  /** « Mon kit réseaux » (interrupteur `APPORTEUR_KIT_RESEAUX_ENABLED`) : la 4e famille, absente si éteint. */
+  readonly kitReseaux?: boolean;
 }
 
 export function VueMesSupports({
@@ -115,6 +119,7 @@ export function VueMesSupports({
   q,
   carte,
   accord = null,
+  kitReseaux = false,
 }: PropsVueMesSupports): React.JSX.Element {
   const recherche = q.trim();
   const toutes = fichesAffichables();
@@ -124,6 +129,7 @@ export function VueMesSupports({
   const guide = lienDocument(ctx, "/guide");
   const outils = lienDocument(ctx, "/outils");
   const sansResultat = recherche !== "" && trouvees.length === 0;
+  const montreKit = kitReseaux && recherche === "";
 
   return (
     <>
@@ -134,6 +140,7 @@ export function VueMesSupports({
           [
             ["remettre", T.pastilles.remettre],
             ["pour-moi", T.pastilles.pourMoi],
+            ...(montreKit ? ([["kit-reseaux", KIT_RESEAUX.famille.pastille]] as const) : []),
             ["imprimer", T.pastilles.imprimer],
           ] as const
         ).map(([ancre, texte]) => (
@@ -227,6 +234,27 @@ export function VueMesSupports({
           ) : null}
         </ul>
       </section>
+
+      {montreKit ? (
+        <section className="mt-8" aria-labelledby="kit-reseaux">
+          <h2 id="kit-reseaux" className={H2}>
+            {KIT_RESEAUX.famille.titre}
+          </h2>
+          <p className="text-fg-soft mt-1 text-[18px]">{KIT_RESEAUX.intro}</p>
+          <ul className={GRILLE}>
+            <Carte
+              titre={KIT_RESEAUX.famille.titre}
+              quand={KIT_RESEAUX.famille.quand}
+              pourQui={null}
+              format={KIT_RESEAUX.famille.format}
+              lien={lienDocument(ctx, "/supports/kit-reseaux")}
+              texteLien={KIT_RESEAUX.famille.ouvrir}
+              pourVousSeul
+              nouvelOnglet={false}
+            />
+          </ul>
+        </section>
+      ) : null}
 
       {carte || toutes.length > 0 ? (
         <section className="mt-8" aria-labelledby="imprimer">
