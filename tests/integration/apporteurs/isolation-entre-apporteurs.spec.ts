@@ -326,7 +326,8 @@ function declarationValide(lien: { id: string; jeton: string }): Record<string, 
   };
   const r = validerDeclaration(champs, new Date());
   if (!r.ok) throw new Error(`Le témoin de déclaration n'est plus valide : ${r.message}`);
-  return { ...lien, ...champs };
+  // Lot 4 : la case « Je l'ai prévenue… » est obligatoire (hors validerDeclaration) ; l'écran l'envoie.
+  return { ...lien, ...champs, prevenue: "on" };
 }
 const IBAN_ESSAI = "FR7630006000011234567890189";
 /** Un autre IBAN valide : le changement de compte refuse « c'est déjà le compte de votre fiche ». */
