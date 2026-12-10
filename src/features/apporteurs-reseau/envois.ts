@@ -26,6 +26,7 @@ import { urlDossier } from "./jeton";
 import { GABARITS_ARGENT, argentEnJeu, retraitDe } from "./retrait";
 import { CLE_PAGES_EXEMPLE, lienPageExemple } from "@/lib/equipe/page-exemple";
 import { SITE_URL } from "@/lib/site-url";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 export type GabaritApporteur =
   | "apporteur-dossier-lien"
@@ -513,6 +514,7 @@ export async function envoyerEmailInvitationPage(e: {
   /** Différé (ms) : l'envoi automatique étale ses invitations (B3b). */
   delaiMs?: number;
 }): Promise<ResultatEnvoi> {
+  const accordV3 = await interrupteurEquipeActif(CLES_EQUIPE.accordV3).catch(() => false);
   let lienExemple: string | undefined;
   if (e.variante === "invitation") {
     try {
@@ -531,6 +533,8 @@ export async function envoyerEmailInvitationPage(e: {
       prenom: e.prenom,
       variante: e.variante,
       rappel: e.rappel,
+      // Accord v3 proposé : les phrases ne parlent plus d'un aperçu à valider (interrupteur `equipe.accord_v3`).
+      ...(accordV3 ? { accordV3: true } : {}),
       ...(lienExemple ? { lienExemple } : {}),
     },
     ...(e.delaiMs && e.delaiMs > 0 ? { delaiMs: e.delaiMs } : {}),

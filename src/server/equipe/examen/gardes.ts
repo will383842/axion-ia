@@ -7,7 +7,7 @@
  */
 import { photoBloquePublication } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { motsInterdits } from "@/lib/equipe/garde-independance";
-import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
+import { accordPublicationApporteurValide } from "@/lib/equipe/donnees/consentements";
 import { CODES_GARDE, type CodeGarde } from "./libelles";
 
 export { CODES_GARDE, type CodeGarde };
@@ -91,7 +91,7 @@ export function gardesLegales(etat: EtatGardes): ResultatGardes {
   // et `publier.ts` importe `server-only`, qui n'existe pas hors de Next.
   const accordV2 =
     etat.apporteurReseauId === null ||
-    etat.publicationConsentVersion === TEAM_CONSENT_VERSIONS.publication.apporteurV2.version;
+    accordPublicationApporteurValide(etat.publicationConsentVersion);
   if (!accordV2 || etat.publicationConsentAt === null) {
     codes.add("accord_publication");
   }

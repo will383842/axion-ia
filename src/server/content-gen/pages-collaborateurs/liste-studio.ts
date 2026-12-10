@@ -9,7 +9,7 @@ import { photoAffichable } from "@/lib/equipe/photo-publique";
 import { nomDepartement } from "@/lib/equipe/departements";
 import { villePublique } from "@/lib/equipe/depuis-membre";
 import { localisationAffichee } from "@/features/apporteurs-reseau/page-equipe-regles";
-import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees/consentements";
+import { accordPublicationApporteurValide } from "@/lib/equipe/donnees/consentements";
 import { jetonDeUrl } from "@/server/equipe/photo-variantes";
 
 export const LIMITE_LISTE_STUDIO = 500;
@@ -104,8 +104,7 @@ export function construireListeStudio(
   for (const m of membres) {
     if (!m.apporteurReseauId || exclus.has(m.apporteurReseauId)) continue;
     // Double garde : la requête filtre déjà, la liste ne dépend pas d'elle seule.
-    if (m.publicationConsentVersion !== TEAM_CONSENT_VERSIONS.publication.apporteurV2.version)
-      continue;
+    if (!accordPublicationApporteurValide(m.publicationConsentVersion)) continue;
     if (!m.publishedAt || !photoAffichable(m)) continue;
     const jeton = jetonDeUrl(m.photoUrl1024);
     if (!jeton) continue;

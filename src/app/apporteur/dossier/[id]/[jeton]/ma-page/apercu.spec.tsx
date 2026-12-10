@@ -70,6 +70,9 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   etatLienDossier: vi.fn(async () => "invalide"),
   lireDossierParLien: vi.fn(async () => h.dossier),
 }));
+vi.mock("@/features/apporteurs-reseau/accord-v3", () => ({
+  accordV3PourApporteur: async () => false,
+}));
 vi.mock("@/features/apporteurs-reseau/interrupteur-ma-page-v2", () => ({
   maPageV2Active: vi.fn(async () => true),
 }));

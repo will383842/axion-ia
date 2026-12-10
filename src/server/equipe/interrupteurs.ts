@@ -303,6 +303,13 @@ export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
   { nom: string; allume: string; eteint: string }
 > = {
+  [CLES_EQUIPE.accordV3]: {
+    nom: "Accord de publication v3",
+    allume:
+      "les nouvelles demandes de page proposent l'accord v3 (agents IA ; Axion-IA.com vérifie avant la mise en ligne) et les phrases qui vont avec",
+    eteint:
+      "l'accord v2 (aperçu à valider par la personne) est encore proposé ; aucune phrase v3 n'est montrée",
+  },
   [CLES_EQUIPE.kitGoogleFicheOfficielle]: {
     nom: "Kit réseaux : fiche Google officielle",
     allume:

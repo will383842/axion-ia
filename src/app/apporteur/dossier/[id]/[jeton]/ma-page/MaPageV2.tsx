@@ -3,6 +3,7 @@
 // (en ligne…) restent ceux de la v1 tant que leurs fiches ne sont pas en ligne.
 
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
+import { BANDEAU_PAGE_V3 } from "@/features/apporteurs-reseau/page-equipe-regles";
 import type { VuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
 
 import { EspaceCadre } from "../EspaceCadre";
@@ -13,7 +14,7 @@ import { FormulaireMaPageV2 } from "./FormulaireMaPageV2";
 import { Picto } from "./Pictos";
 import type { QrPage } from "./qr-page";
 import { TEXTES_PAGE as T1 } from "./textes";
-import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
+import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 as T, textesMaPage } from "./textes-v2";
 
 /** Les codes `?e=` reconnus, dans l'ordre reçu, sans doublon. */
 export function codesErreur(recherche: Record<string, string | string[] | undefined>): string[] {
@@ -65,6 +66,7 @@ export function MaPageV2({
   enLigne,
   redemande,
   reprisePhoto = false,
+  accordV3 = false,
 }: {
   dossier: DossierVue;
   jeton: string;
@@ -78,7 +80,10 @@ export function MaPageV2({
   redemande?: { actif: boolean; limiteAtteinte: boolean };
   /** La photo déjà déposée dans l'espace est proposée dans le formulaire. */
   reprisePhoto?: boolean;
+  /** Fiche (ou parcours proposé) à l'accord v3 : phrases « agents IA » et bandeau, jamais d'aperçu promis. */
+  accordV3?: boolean;
 }) {
+  const TV = textesMaPage(accordV3);
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const erreurs = codesErreur(recherche);
   const brouillonOk = recherche["ok"] === "brouillon";
@@ -197,6 +202,9 @@ export function MaPageV2({
             <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
               <h2 className="font-serif text-[20px] font-medium">{T.preparationTitre}</h2>
               <p className="mt-1 text-[18px] leading-relaxed">{T.preparationTexte}</p>
+              {accordV3 ? (
+                <p className="mt-2 text-[18px] leading-relaxed">{BANDEAU_PAGE_V3}</p>
+              ) : null}
             </section>
             <a href={`${base}/ma-page`} className={LIEN_DISCRET}>
               {T.actualiser}
@@ -205,9 +213,13 @@ export function MaPageV2({
         ) : vue.etat === "en_relecture" ? (
           <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
             <p className="text-[18px] font-bold">{T.enRelecture}</p>
-            <a href={`${base}/ma-page/apercu`} className={LIEN_DISCRET}>
-              {T.revoirApercu}
-            </a>
+            {accordV3 ? (
+              <p className="mt-2 text-[18px] leading-relaxed">{BANDEAU_PAGE_V3}</p>
+            ) : (
+              <a href={`${base}/ma-page/apercu`} className={LIEN_DISCRET}>
+                {T.revoirApercu}
+              </a>
+            )}
           </section>
         ) : (
           <>
@@ -273,7 +285,7 @@ export function MaPageV2({
       prenom={dossier.prenom}
       titre={T1.titre}
     >
-      <p className="text-fg-soft mt-5 text-[18px] leading-relaxed">{T.intro}</p>
+      <p className="text-fg-soft mt-5 text-[18px] leading-relaxed">{TV.intro}</p>
       <ul className="mt-4 grid gap-2 sm:grid-cols-3">
         {(["gratuit", "facultatif", "valider"] as const).map((p, i) => (
           <li
@@ -281,7 +293,7 @@ export function MaPageV2({
             className="bg-paper border-border flex min-h-[56px] items-center gap-3 rounded-xl border px-3 py-2 text-[18px] font-semibold"
           >
             <Picto nom={p} className="text-terracotta-deep size-7 shrink-0" />
-            <span>{T.introPictos[i]}</span>
+            <span>{TV.introPictos[i]}</span>
           </li>
         ))}
       </ul>
@@ -370,7 +382,7 @@ export function MaPageV2({
           <h2 id="accord-a-renouveler" className="font-serif text-[20px] font-medium">
             {T.accordTitre}
           </h2>
-          <p className="mt-1 text-[18px] leading-relaxed">{T.accordTexte}</p>
+          <p className="mt-1 text-[18px] leading-relaxed">{TV.accordTexte}</p>
         </section>
       ) : null}
       <FormulaireMaPageV2
@@ -380,6 +392,7 @@ export function MaPageV2({
         lienExemple={lienExemple}
         reprisePhoto={reprisePhoto && !erreurs.includes("photo_espace")}
         erreurs={erreurs}
+        accordV3={accordV3}
       />
       <a
         href={base}

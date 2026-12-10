@@ -11,7 +11,7 @@ import {
   photoBloquePublication,
   MESSAGE_PHOTO_A_VALIDER,
 } from "@/features/apporteurs-reseau/page-equipe-regles";
-import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
+import { accordPublicationApporteurValide } from "@/lib/equipe/donnees/consentements";
 import { NOTE_PREUVE_MIN } from "@/lib/equipe/console/schemas";
 import { racineSlugPage } from "@/lib/equipe/regles";
 import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
@@ -84,7 +84,7 @@ export function refusMiseEnLigne(m: {
 }): string | null {
   if (
     m.apporteurReseauId !== null &&
-    m.publicationConsentVersion !== TEAM_CONSENT_VERSIONS.publication.apporteurV2.version
+    !accordPublicationApporteurValide(m.publicationConsentVersion)
   ) {
     return MESSAGE_ACCORD_V2;
   }

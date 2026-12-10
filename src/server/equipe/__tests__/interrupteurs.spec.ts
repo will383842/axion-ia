@@ -149,6 +149,7 @@ describe("écriture", () => {
 it("(10) 33 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
   expect(v.length).toBe(33);
+  expect(v).toContain("equipe.accord_v3");
   expect(v).toContain("equipe.kit_google_fiche_officielle");
   expect(v).toContain("equipe.page_fondateur_v2");
   expect(v).toContain("equipe.hubs_par_type");

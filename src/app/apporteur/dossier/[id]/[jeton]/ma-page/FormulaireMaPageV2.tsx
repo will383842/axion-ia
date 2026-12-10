@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 
 import {
   ACCORD_PAGE_V2,
+  ACCORD_PAGE_V3,
   CRITERES_PHOTO,
   EXEMPLES_PHOTO,
   PHOTO_A_EVITER,
@@ -35,7 +36,7 @@ import { ChampsSecteurs } from "./ChampsSecteurs";
 import { ParcoursEtapes } from "./ParcoursEtapes";
 import { Picto } from "./Pictos";
 import { ReprisePhotoEspace } from "./ReprisePhotoEspace";
-import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
+import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 as T, textesMaPage } from "./textes-v2";
 
 const GROUPES: readonly GroupeMaPage[] = [
   "photo",
@@ -257,6 +258,7 @@ export function FormulaireMaPageV2({
   lienExemple,
   reprisePhoto = false,
   erreurs = [],
+  accordV3 = false,
 }: {
   id: string;
   jeton: string;
@@ -266,7 +268,11 @@ export function FormulaireMaPageV2({
   reprisePhoto?: boolean;
   /** Codes `?e=` du retour du serveur : le premier ouvre l'étape du champ en cause. */
   erreurs?: readonly string[];
+  /** Parcours de l'accord v3 : phrases « agents IA », texte d'accord v3 (jamais d'aperçu à valider). */
+  accordV3?: boolean;
 }) {
+  const TV = textesMaPage(accordV3);
+  const ACCORD = accordV3 ? ACCORD_PAGE_V3 : ACCORD_PAGE_V2;
   const champsFautifs = new Set(
     erreurs
       .map((c) => ANCRE_ERREUR_V2[c])
@@ -522,7 +528,7 @@ export function FormulaireMaPageV2({
     "Votre accord",
     <>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-        {T.accordResume.map((r) => (
+        {TV.accordResume.map((r) => (
           <li key={r.picto} className={PICTO_TUILE}>
             <Picto nom={r.picto} className="text-terracotta-deep size-8" />
             <span>{r.texte}</span>
@@ -533,8 +539,8 @@ export function FormulaireMaPageV2({
         <summary className="min-h-[44px] cursor-pointer text-[19px] font-bold">
           {T.lireAccord}
         </summary>
-        <p className="mt-2 text-[18px] font-bold">{ACCORD_PAGE_V2.titre}</p>
-        {ACCORD_PAGE_V2.paragraphes.map((p) => (
+        <p className="mt-2 text-[18px] font-bold">{ACCORD.titre}</p>
+        {ACCORD.paragraphes.map((p) => (
           <div key={p.titre} className="mt-3">
             <p className="text-[18px] font-semibold">{p.titre}</p>
             <p className="text-fg-soft mt-1 text-[18px] leading-relaxed">{p.texte}</p>
@@ -544,11 +550,11 @@ export function FormulaireMaPageV2({
       <label className="mt-4 flex min-h-[48px] items-start gap-3 text-[18px] font-semibold">
         <input type="checkbox" name="accord" value="oui" className="mt-1 size-6 shrink-0" />
         <span>
-          {ACCORD_PAGE_V2.caseLibelle}
+          {ACCORD.caseLibelle}
           <Marque necessaire />
         </span>
       </label>
-      <p className={aideCls}>{ACCORD_PAGE_V2.aide}</p>
+      <p className={aideCls}>{ACCORD.aide}</p>
     </>,
   );
 
@@ -556,6 +562,7 @@ export function FormulaireMaPageV2({
     <form noValidate action={preparerMaPageAction} encType="multipart/form-data" className="mt-6">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="jeton" value={jeton} />
+      <input type="hidden" name="versionAccord" value={accordV3 ? "v3" : "v2"} />
 
       <p>
         <a
@@ -597,7 +604,7 @@ export function FormulaireMaPageV2({
               >
                 {T.boutonPreparer}
               </button>
-              <p className={aideCls}>{T.sousBouton}</p>
+              <p className={aideCls}>{TV.sousBouton}</p>
             </>
           }
         >

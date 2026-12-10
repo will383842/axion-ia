@@ -70,6 +70,35 @@ export const ACCORD_PAGE_V2_TEXTE = ACCORD_PAGE_V2_PARAGRAPHES.map(
   (p) => `${p.titre} ${p.texte}`,
 ).join("\n\n");
 
+/**
+ * Accord de publication v3 (10/12/2026) : texte VALIDÉ par Will, mot pour mot. NOM ET CHEMIN STABLES : le design V10
+ * importe cette constante, il ne la recopie jamais. Son empreinte SHA-256 est figée dans un test : le modifier,
+ * c'est créer une v4, jamais éditer celle-ci. L'accord ne promet aucune publication immédiate : Axion-IA.com vérifie
+ * chaque page avant sa mise en ligne (voir `BANDEAU_PAGE_V3` de `page-equipe-regles.ts`).
+ */
+export const ACCORD_PAGE_V3_TEXTE =
+  "J'accepte que Axion-IA.com publie ma page web, avec mon prénom, ma photo et mon parcours. Ses agents IA la rédigent et l'optimisent pour moi. Je reçois un e-mail dès qu'elle est en ligne, et je peux à tout moment demander une modification ou la retirer.";
+
+/** Empreinte SHA-256 (hexadécimal) de `ACCORD_PAGE_V3_TEXTE`, figée : un test la recalcule. */
+export const ACCORD_PAGE_V3_EMPREINTE_SHA256 =
+  "73e41d11e3e6f598d05c74aaba66071fd583efaff0ee7ceb20015eecbb94eef9";
+
+export const APPORTEUR_PUBLICATION_VERSION_V2 = "team-publication-apporteur-v2";
+export const APPORTEUR_PUBLICATION_VERSION_V3 = "team-publication-apporteur-v3";
+
+/**
+ * Les versions d'accord qui autorisent la mise en ligne d'une page d'apporteur : la v2 (parcours avec aperçu) et la
+ * v3 (agents IA, validation par Axion-IA.com). Toute autre version est refusée. Pur : le worker peut l'importer.
+ */
+export const VERSIONS_ACCORD_PUBLICATION_APPORTEUR: readonly string[] = [
+  APPORTEUR_PUBLICATION_VERSION_V2,
+  APPORTEUR_PUBLICATION_VERSION_V3,
+];
+
+export function accordPublicationApporteurValide(version: string | null | undefined): boolean {
+  return typeof version === "string" && VERSIONS_ACCORD_PUBLICATION_APPORTEUR.includes(version);
+}
+
 export const TEAM_CONSENT_VERSIONS = {
   publication: {
     /**
@@ -87,9 +116,15 @@ export const TEAM_CONSENT_VERSIONS = {
      * des commissions. Même `formRef` que la v1, version nouvelle. `apporteurV1` reste inchangé.
      */
     apporteurV2: {
-      version: "team-publication-apporteur-v2",
+      version: APPORTEUR_PUBLICATION_VERSION_V2,
       formRef: "team-profile-publication-apporteur",
       texte: ACCORD_PAGE_V2_TEXTE,
+    },
+    /** Accord de publication v3 : même `formRef` que la v1 et la v2 ; texte validé par Will (10/12/2026). */
+    apporteurV3: {
+      version: APPORTEUR_PUBLICATION_VERSION_V3,
+      formRef: "team-profile-publication-apporteur",
+      texte: ACCORD_PAGE_V3_TEXTE,
     },
     v1: {
       version: "team-publication-v1",

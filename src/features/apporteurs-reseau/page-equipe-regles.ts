@@ -20,7 +20,9 @@
 
 import {
   ACCORD_PAGE_V2_PARAGRAPHES,
+  ACCORD_PAGE_V3_TEXTE,
   TEAM_CONSENT_VERSIONS,
+  accordPublicationApporteurValide,
 } from "@/lib/equipe/donnees/consentements";
 import { validerPrenom } from "@/lib/equipe/regles";
 
@@ -43,6 +45,42 @@ export const ACCORD_PAGE_V2 = {
   caseLibelle: "J'ai lu cet accord et je l'accepte.",
   aide: "Cette case est nécessaire pour publier votre page. La date de votre accord est conservée.",
 } as const;
+
+/** Accord de publication v3 (texte validé par Will, 10/12/2026). Preuve : `team-publication-apporteur-v3`. */
+export const CONSENTEMENT_PAGE_EQUIPE_V3 = TEAM_CONSENT_VERSIONS.publication.apporteurV3;
+
+/**
+ * L'écran de l'accord v3 : le texte validé, tel quel, en un seul paragraphe. NOM STABLE : le design V10 l'importe.
+ * Les paragraphes sont ceux de la constante `ACCORD_PAGE_V3_TEXTE`, jamais une copie.
+ */
+export const ACCORD_PAGE_V3 = {
+  version: "clause-page-equipe-v3",
+  titre: "Ma page web sur le site d'Axion-IA.com : accord de publication",
+  paragraphes: [{ titre: "Mon accord.", texte: ACCORD_PAGE_V3_TEXTE }],
+  caseLibelle: "J'ai lu cet accord et je l'accepte.",
+  aide: "Cette case est nécessaire pour publier votre page web. La date de votre accord est conservée.",
+} as const;
+
+/**
+ * Le bandeau montré à l'apporteur pendant que sa page est préparée puis vérifiée (fiche v3). Il ne promet JAMAIS
+ * une publication immédiate : Axion-IA.com voit et valide chaque page avant sa mise en ligne. NOM STABLE (V10).
+ */
+export const BANDEAU_PAGE_V3 =
+  "Nos agents IA améliorent votre page web ; nous la vérifions avant sa mise en ligne, et vous pouvez demander une modification ou la retirer à tout moment.";
+
+/** Vrai seulement si l'accord de publication enregistré est la v3. */
+export function aAccordPageV3(f: {
+  publicationConsentVersion: string | null | undefined;
+}): boolean {
+  return f.publicationConsentVersion === CONSENTEMENT_PAGE_EQUIPE_V3.version;
+}
+
+/** Vrai si l'accord de publication enregistré est la v2 OU la v3 (une page d'apporteur peut alors être mise en ligne). */
+export function aAccordPagePublication(f: {
+  publicationConsentVersion: string | null | undefined;
+}): boolean {
+  return accordPublicationApporteurValide(f.publicationConsentVersion);
+}
 
 /** Vrai seulement si l'accord de publication enregistré est la v2. */
 export function aAccordPageV2(f: {

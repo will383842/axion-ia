@@ -52,6 +52,8 @@ import {
   ACCORD_PAGE_V2,
   CONSENTEMENT_PAGE_EQUIPE,
   CONSENTEMENT_PAGE_EQUIPE_V2,
+  CONSENTEMENT_PAGE_EQUIPE_V3,
+  ACCORD_PAGE_V3,
   accordPageEquipeRecevable,
   peutDemanderSaPage,
   prenomPourLaPage,
@@ -78,7 +80,7 @@ export interface DemandePage {
   /** Ville affichée seulement si l'apporteur la choisit ; sinon le département. */
   readonly afficherVille?: boolean;
   /** Version de l'accord : « v1 » (défaut, clause du contrat) ou « v2 » (accord autonome). */
-  readonly versionAccord?: "v1" | "v2";
+  readonly versionAccord?: "v1" | "v2" | "v3";
   /** Questionnaire de la réponse : « v1 » (défaut) ou « v2 » (« Ma page » v2). */
   readonly questionnaire?: "v1" | "v2";
   /** Statut de la fiche après l'envoi : « a_valider » (défaut) ou « en_apercu » (la personne relit sa page). */
@@ -164,7 +166,9 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
   }
 
   // 3. Validation stricte, avant tout effet.
-  const v2 = entree.versionAccord === "v2";
+  const v3 = entree.versionAccord === "v3";
+  // Un accord v3 est un accord autonome comme la v2 : même questionnaire, même case, autre texte et autre trace.
+  const v2 = entree.versionAccord === "v2" || v3;
   if (!accordPageEquipeRecevable(entree.accord)) {
     return refus(
       "accord",
@@ -246,8 +250,16 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
 
   // 4. Effet : une seule transaction.
   const maintenant = new Date();
-  const accord = v2 ? CONSENTEMENT_PAGE_EQUIPE_V2 : CONSENTEMENT_PAGE_EQUIPE;
-  const versionClause = v2 ? ACCORD_PAGE_V2.version : CLAUSE_PAGE_EQUIPE.version;
+  const accord = v3
+    ? CONSENTEMENT_PAGE_EQUIPE_V3
+    : v2
+      ? CONSENTEMENT_PAGE_EQUIPE_V2
+      : CONSENTEMENT_PAGE_EQUIPE;
+  const versionClause = v3
+    ? ACCORD_PAGE_V3.version
+    : v2
+      ? ACCORD_PAGE_V2.version
+      : CLAUSE_PAGE_EQUIPE.version;
   const versionPhoto = TEAM_CONSENT_VERSION_COURANTE.photo;
   const emailHash = hashEmailForLookup(dossier.email);
   const personKey =

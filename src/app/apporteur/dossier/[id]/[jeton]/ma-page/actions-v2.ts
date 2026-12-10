@@ -16,6 +16,7 @@ import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
 import { lireDossierParLien, type DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { retirerPageEquipeDeLApporteur } from "@/features/apporteurs-reseau/page-equipe-retrait";
 import { demanderMaPage } from "@/features/apporteurs-reseau/page-equipe";
 import {
@@ -296,7 +297,11 @@ async function traiterPreparation(fd: FormData): Promise<string> {
     if (fd.get("accord") !== "oui") codes.push("accord");
     if (codes.length > 0) return `${base}/ma-page?e=${codes.join(",")}#erreurs`;
 
-    // 3. La fiche, à l'état « en_apercu ».
+    // 3. La fiche : « en_apercu » (accord v2) ou « a_valider » (accord v3). La personne n'a vu que la version
+    // de l'accord que son formulaire affichait (champ caché) ; v3 n'est jamais enregistré si l'interrupteur est éteint.
+    const v3 =
+      fd.get("versionAccord") === "v3" && (await interrupteurEquipeActif(CLES_EQUIPE.accordV3));
+    if (fd.get("versionAccord") === "v3" && !v3) return `${base}/ma-page?e=indisponible`;
     const commun = {
       prenom: reponses["prenom"] ?? "",
       presenteeComme: reponses["presenteeComme"] ?? "",
@@ -321,9 +326,10 @@ async function traiterPreparation(fd: FormData): Promise<string> {
       accord: true,
       photo: octets,
       afficherVille,
-      versionAccord: "v2",
+      versionAccord: v3 ? "v3" : "v2",
       questionnaire: "v2",
-      statutApresEnvoi: "en_apercu",
+      // v3 : pas d'aperçu à valider par la personne ; la page attend Will dans la console (a_valider).
+      statutApresEnvoi: v3 ? "a_valider" : "en_apercu",
       ip: await getClientIp(),
       userAgent: await getClientUserAgent(),
     });

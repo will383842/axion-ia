@@ -9,7 +9,7 @@
  */
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
-import { aAccordPageV2 } from "@/features/apporteurs-reseau/page-equipe-regles";
+import { aAccordPagePublication } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { estOpposee } from "@/server/email/opposition";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { decisionInformation, type Informe } from "./decision";
@@ -139,7 +139,7 @@ export async function enregistrerDemandePage(
   const { motif, avecCoordonnees } = decisionInformation({
     interrupteurInformer,
     reglage: etat.etat,
-    accordV2: aAccordPageV2(membre),
+    accordV2: aAccordPagePublication(membre),
     opposeCollaborateur,
     siret,
     entrepriseLibre: libre,

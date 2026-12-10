@@ -18,6 +18,8 @@ import type { Locale } from "../../../../prisma/generated/client";
 interface Payload {
   prenom?: string;
   variante?: "invitation" | "accord_v2";
+  /** Accord v3 proposé : phrases « agents IA, nous vérifions avant la mise en ligne » (jamais d'aperçu à valider). */
+  accordV3?: boolean;
   rappel?: 0 | 1 | 2;
   /** Lien de l'espace de l'apporteur ; le bouton pointe vers `<lienEspace>/ma-page`. */
   lienEspace?: string;
@@ -34,6 +36,21 @@ export const COPY_PAGE_INVITATION = {
       "Votre contrat est signé des deux côtés, et nous sommes heureux de vous compter parmi les collaborateurs et collaboratrices d'Axion-IA.com.",
       "Si vous le souhaitez, vous pouvez dès maintenant créer votre page sur le site : votre photo, votre parcours, les secteurs que vous connaissez, et deux boutons pour que les dirigeants écrivent à Axion-IA.com ou réservent un appel. Une page, c'est plus de visibilité auprès des dirigeants, donc plus d'occasions de recevoir des demandes, et de là, plus de commissions. Nous ne promettons aucun résultat, mais une personne que l'on voit et que l'on comprend est plus facile à contacter.",
       "Comptez une vingtaine de minutes. Vous pouvez enregistrer vos réponses et reprendre plus tard. Avant toute mise en ligne, vous voyez votre page telle qu'elle sera publiée, et vous pouvez la corriger. Vous pourrez la retirer à tout moment.",
+    ],
+    cta: "Créer ma page web",
+    exemple: true,
+    photo: true,
+    fin: "Cette page est facultative : ne pas la demander n'a aucune conséquence, ni sur votre contrat, ni sur vos commissions. Si vous n'en voulez pas, dites-le en un clic depuis le même écran (« Je ne souhaite pas de page ») : nous ne vous en reparlerons plus.",
+  },
+  /** Invitation quand l'accord v3 est proposé : aucun « vous voyez votre page avant publication ». */
+  invitationV3: {
+    subject: "Votre page web sur Axion-IA.com : on la prépare ensemble ?",
+    preview: "Votre contrat est signé. Voici de quoi créer votre page, à votre rythme.",
+    title: "Bienvenue : créez votre page web",
+    paragraphes: [
+      "Votre contrat est signé des deux côtés, et nous sommes heureux de vous compter parmi les collaborateurs et collaboratrices d'Axion-IA.com.",
+      "Si vous le souhaitez, vous pouvez dès maintenant créer votre page web sur le site : votre photo, votre parcours, les secteurs que vous connaissez, et deux boutons pour que les dirigeants écrivent à Axion-IA.com ou réservent un appel. Une page, c'est plus de visibilité auprès des dirigeants, donc plus d'occasions de recevoir des demandes, et de là, plus de commissions. Nous ne promettons aucun résultat, mais une personne que l'on voit et que l'on comprend est plus facile à contacter.",
+      "Comptez une vingtaine de minutes. Vous pouvez enregistrer vos réponses et reprendre plus tard. Nos agents IA rédigent et optimisent votre page ; nous la vérifions avant sa mise en ligne, et vous recevez un e-mail dès qu'elle est en ligne. Vous pourrez demander une modification ou la retirer à tout moment.",
     ],
     cta: "Créer ma page web",
     exemple: true,
@@ -74,6 +91,19 @@ export const COPY_PAGE_INVITATION = {
     exemple: false,
     fin: null,
   },
+  /** Nouvel accord quand l'accord v3 est proposé : aucun « vous la voyez avant de l'envoyer ». */
+  accordV3: {
+    subject: "Votre page web : un nouvel accord, si vous le souhaitez",
+    title: "Un nouvel accord pour votre page web",
+    paragraphes: [
+      "Merci pour les réponses de votre page. Avant de la mettre en ligne, nous avons fait évoluer l'accord qui l'accompagne : nos agents IA rédigent et optimisent votre page web pour vous, et vous recevez un e-mail dès qu'elle est en ligne.",
+      "Nous ne publions rien sans votre nouvel accord, et nous vérifions votre page avant sa mise en ligne. Vos réponses sont gardées. Vous pourrez à tout moment demander une modification ou la retirer.",
+      "Cette page reste facultative. Si vous ne la souhaitez plus, dites-le en un clic depuis le même écran.",
+    ],
+    cta: "Revoir ma page web",
+    exemple: false,
+    fin: null,
+  },
   photo: {
     titre: "Optimisez votre photo",
     intro:
@@ -92,14 +122,19 @@ type Texte =
   | typeof COPY_PAGE_INVITATION.invitation
   | typeof COPY_PAGE_INVITATION.rappel1
   | typeof COPY_PAGE_INVITATION.rappel2
-  | typeof COPY_PAGE_INVITATION.accordV2;
+  | typeof COPY_PAGE_INVITATION.accordV2
+  | typeof COPY_PAGE_INVITATION.invitationV3
+  | typeof COPY_PAGE_INVITATION.accordV3;
 
 /** Le texte à rendre : accord v2 → #5 ; sinon rappel 1 ou 2 → #2 ; toute autre valeur → #1. */
 function choisir(p: Payload): Texte {
-  if (p.variante === "accord_v2") return COPY_PAGE_INVITATION.accordV2;
+  const v3 = p.accordV3 === true;
+  if (p.variante === "accord_v2") {
+    return v3 ? COPY_PAGE_INVITATION.accordV3 : COPY_PAGE_INVITATION.accordV2;
+  }
   if (p.rappel === 1) return COPY_PAGE_INVITATION.rappel1;
   if (p.rappel === 2) return COPY_PAGE_INVITATION.rappel2;
-  return COPY_PAGE_INVITATION.invitation;
+  return v3 ? COPY_PAGE_INVITATION.invitationV3 : COPY_PAGE_INVITATION.invitation;
 }
 
 export const apporteurPageInvitationSubject = (
@@ -131,8 +166,7 @@ export function ApporteurPageInvitationEmail({
       ? p.lienExemple.trim()
       : null;
   const photo = "photo" in c && c.photo === true;
-  const preview =
-    "preview" in c ? c.preview : c === COPY_PAGE_INVITATION.accordV2 ? c.title : c.title;
+  const preview = "preview" in c ? c.preview : c.title;
   return (
     <EmailLayout
       famille="B"
