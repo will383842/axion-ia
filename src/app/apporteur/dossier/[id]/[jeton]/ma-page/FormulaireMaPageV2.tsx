@@ -24,6 +24,7 @@ import {
 import { enregistrerBrouillonAction, preparerMaPageAction } from "./actions-v2";
 import { BoutonCopier } from "./BoutonCopier";
 import { ChampPhoto } from "./ChampPhoto";
+import { ChampsChoixRedaction } from "./ChampsChoixRedaction";
 import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
 
 const GROUPES: readonly GroupeMaPage[] = [
@@ -172,6 +173,7 @@ export function FormulaireMaPageV2({
   brouillon,
   lienExemple,
   erreurs = [],
+  choixRedaction = false,
 }: {
   id: string;
   jeton: string;
@@ -179,6 +181,8 @@ export function FormulaireMaPageV2({
   lienExemple: string;
   /** Codes `?e=` reconnus : message sous chaque champ fautif, groupe replié ouvert. */
   erreurs?: readonly string[];
+  /** Interrupteur `equipe.redaction_choix` : éteint (défaut) = formulaire inchangé. */
+  choixRedaction?: boolean;
 }) {
   const champsFautifs = new Set(
     erreurs
@@ -358,6 +362,8 @@ export function FormulaireMaPageV2({
           </section>
         );
       })}
+
+      {choixRedaction ? <ChampsChoixRedaction reponses={reponses} /> : null}
 
       <section id="groupe-accord" aria-labelledby="titre-accord">
         <h2 id="titre-accord" className={titre}>

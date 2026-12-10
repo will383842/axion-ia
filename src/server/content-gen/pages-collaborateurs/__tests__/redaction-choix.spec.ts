@@ -153,5 +153,29 @@ describe("lot 2b : message et fidélité", () => {
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
-const EMPREINTE_V2 = "84c60104920aebfd677541d9a2fb40a0d9b6e92a55a7144ae6d1a4bc81aaca10";
+const EMPREINTE_V2 = "f0c306880243751b3fa481838bcef2e4dc6f2947a969aa5c8110e3e851a45fde";
 const EMPREINTE_CONTROLE_V2 = "340a3acf2d0f4823024bf43a98feb94db85f76e7122deeeb5c331268aaab5315";
+
+describe("lot 2b : libellés de choix et contrôles déterministes", () => {
+  it("chaque libellé, repris tel quel dans « presentation », ne déclenche aucun contrôle", () => {
+    for (const l of Object.values(CHOIX_REDACTION)) {
+      for (const c of l.choix) {
+        const origine =
+          "Je m'occupe de la comptabilité des artisans de ma région depuis des années.";
+        const amelioree = `${origine} Je mets en avant ${c}.`;
+        expect(
+          controlerSection("presentation", origine, amelioree, {
+            max: 1000,
+            villePropre: null,
+            developpement: true,
+          }),
+          c,
+        ).toEqual([]);
+      }
+    }
+  });
+  it("« franchise » n'apparaît dans aucune liste (confusion avec le terme commercial)", () => {
+    const tout = Object.values(CHOIX_REDACTION).flatMap((l) => [...l.choix]);
+    expect(tout.some((c) => /franchise/i.test(c))).toBe(false);
+  });
+});

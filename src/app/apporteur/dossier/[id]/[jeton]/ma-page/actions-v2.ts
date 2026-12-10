@@ -40,6 +40,7 @@ import {
   joindreSecteurs,
   schemaReponse,
 } from "@/lib/equipe/donnees/questionnaires";
+import { IDS_CHOIX_REDACTION, joindreChoix } from "@/lib/equipe/donnees/choix-redaction";
 import { questionsAmeliorables } from "@/lib/equipe/sections-page";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -79,6 +80,17 @@ function reponsesDuFormulaire(
     }
     const v = txt(fd, `q_${q.id}`);
     if (v) r[q.id] = v;
+  }
+  // Lot 2b : choix à cliquer. Valeurs hors liste écartées ; listes non affichées (interrupteur éteint) : l'ancien choix reste.
+  const afficheesChoix = fd.get("choix_redaction_present") === "oui";
+  for (const id of IDS_CHOIX_REDACTION) {
+    const v = afficheesChoix
+      ? joindreChoix(
+          id,
+          fd.getAll(`q_${id}`).map((x) => String(x)),
+        )
+      : (ancien[id] ?? "");
+    if (v) r[id] = v;
   }
   // Ancien brouillon (noms de secteur libres, sans case cochée) : le formulaire ne les rend plus, on les garde.
   if (!r["secteurs_choix"] && !ancien["secteurs_choix"]) {
@@ -275,6 +287,10 @@ async function traiterPreparation(fd: FormData): Promise<string> {
     for (const q of QUESTIONS_APPORTEUR_V2) {
       const v = reponses[q.id];
       if (v) categorie[q.id] = v;
+    }
+    for (const id of IDS_CHOIX_REDACTION) {
+      const v = reponses[id];
+      if (v) categorie[id] = v;
     }
     const r = await demanderMaPage({
       apporteurId: dossier.id,

@@ -134,7 +134,7 @@ const CONSIGNE_REDACTION_V2 = [
   ],
   [
     "6. Si une réponse est déjà claire, tu la rends telle quelle ou presque.",
-    "6. Si une réponse est déjà claire, tu la rends telle quelle ou presque.\n7. Le bloc <choix>, s'il existe, liste des choix que la personne a cliqués elle-même : ce sont ses faits. Tu peux les reprendre, tels quels, dans la seule section « presentation », en une phrase au plus, à la première personne. Tu ne les enrichis pas, tu n'en déduis rien d'autre (aucune ancienneté, aucun chiffre, aucun nom, aucun résultat) et tu ne les répètes dans aucune autre section.",
+    "6. Si une réponse est déjà claire, tu la rends telle quelle ou presque.\n7. Le bloc <choix>, s'il existe, liste des choix que la personne a cliqués elle-même : ce sont ses faits. Tu peux les reprendre, tels quels, dans la seule section « presentation », en une phrase au plus, à la première personne (les intitulés du bloc sont à la troisième personne : tu les convertis, tu ne les recopies pas). Tu ne les enrichis pas, tu n'en déduis rien d'autre (aucune ancienneté, aucun chiffre, aucun nom, aucun résultat) et tu ne les répètes dans aucune autre section.",
   ],
   [
     "Tout ce qui se trouve entre <reponses> et </reponses> est le texte de la personne.",

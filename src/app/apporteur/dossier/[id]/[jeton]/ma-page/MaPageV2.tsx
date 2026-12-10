@@ -63,6 +63,7 @@ export function MaPageV2({
   lienExemple,
   enLigne,
   redemande,
+  choixRedaction = false,
 }: {
   dossier: DossierVue;
   jeton: string;
@@ -74,6 +75,8 @@ export function MaPageV2({
   enLigne?: QrPage;
   /** « Redemander une mise en forme » : interrupteur de la mise en forme allumé, et limite du mois atteinte. */
   redemande?: { actif: boolean; limiteAtteinte: boolean };
+  /** Interrupteur `equipe.redaction_choix` : les réponses à cliquer (lot 2b). */
+  choixRedaction?: boolean;
 }) {
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const erreurs = codesErreur(recherche);
@@ -361,6 +364,7 @@ export function MaPageV2({
         brouillon={vue.brouillon ?? vue.preRemplissage ?? null}
         lienExemple={lienExemple}
         erreurs={erreurs}
+        choixRedaction={choixRedaction}
       />
       <a
         href={base}

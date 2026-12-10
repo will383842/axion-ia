@@ -25,7 +25,7 @@ export const CHOIX_REDACTION = {
     choix: [
       "l'écoute",
       "la patience",
-      "la franchise",
+      "le franc-parler",
       "la pédagogie",
       "la rigueur",
       "la curiosité",
