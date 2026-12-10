@@ -48,6 +48,8 @@ describe("VueSupports en console", () => {
       await VueSupports({ ctx, identite, code: null, contexteCarte, accord: "m" }),
     );
     expect(html).toContain("data-supports-sans-code");
+    expect(html).toContain("n&#x27;a pas encore consulté Mes supports");
+    expect(html).toContain("la console ne le crée jamais à sa place");
     expect(html).not.toContain('data-carte="recto"');
     expect(h.assurer).not.toHaveBeenCalled();
   });

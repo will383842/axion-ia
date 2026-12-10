@@ -60,14 +60,8 @@ function debutDuJourParis(d: Date): Date {
   return new Date(finDuNiemeJourParis(d, 0).getTime() + 1);
 }
 
-/**
- * Un avenant ENREGISTRÉ (statut `enregistre`, `enregistreAt` lisible) : sa date d'effet.
- * L'article 6 de l'avenant la fixe au JOUR de la notification, et non à l'instant : c'est
- * 00:00, heure de Paris, du jour de `enregistreAt` (heure d'été/hiver comprise). Une déclaration
- * du même jour, mais antérieure à l'heure d'enregistrement, est donc bien couverte.
- * `null` pour tout le reste (absent, autre statut, date absente ou illisible).
- */
-export function dateEffetAvenant(avenant: unknown): Date | null {
+/** Un avenant ENREGISTRÉ isolé : sa date d'effet (00:00 Paris du jour d'`enregistreAt`), sinon `null`. */
+function effetUnAvenant(avenant: unknown): Date | null {
   if (typeof avenant !== "object" || avenant === null || Array.isArray(avenant)) return null;
   if (!Object.hasOwn(avenant, "statut")) return null;
   if ((avenant as { statut?: unknown }).statut !== "enregistre") return null;
@@ -76,11 +70,55 @@ export function dateEffetAvenant(avenant: unknown): Date | null {
   return at instanceof Date && Number.isFinite(at.getTime()) ? debutDuJourParis(at) : null;
 }
 
-/** `versionCible` d'un avenant enregistré (propriété propre) ; `undefined` sinon. */
-function versionCibleAvenant(avenant: unknown): unknown {
-  if (dateEffetAvenant(avenant) === null) return undefined;
+/**
+ * Les avenants ENREGISTRÉS d'une valeur lue (un avenant seul, ou la LISTE d'un apporteur), triés par
+ * date d'effet croissante. Les lignes illisibles ou non enregistrées sont écartées. Un apporteur peut
+ * porter plusieurs avenants (n° 1 puis n° 2) : lire « le dernier » seulement jugerait à tort, sur le
+ * n° 2, une déclaration reçue entre l'effet du n° 1 et celui du n° 2.
+ */
+export function avenantsEnregistres(avenants: unknown): { avenant: unknown; effet: Date }[] {
+  const brut = Array.isArray(avenants) ? avenants : [avenants];
+  return brut
+    .map((avenant) => ({ avenant, effet: effetUnAvenant(avenant) }))
+    .filter((x): x is { avenant: unknown; effet: Date } => x.effet !== null)
+    .sort((a, b) => a.effet.getTime() - b.effet.getTime());
+}
+
+/**
+ * L'avenant EN VIGUEUR à l'instant `a` (la date de la déclaration ou de la réservation) : celui dont
+ * la date d'effet est la plus récente parmi celles qui ne dépassent pas `a`. `null` si aucun n'a
+ * encore pris effet. Un avenant seul se comporte comme avant.
+ */
+export function avenantEnVigueur(avenants: unknown, a: Date): unknown {
+  let retenu: unknown = null;
+  for (const x of avenantsEnregistres(avenants)) {
+    if (x.effet.getTime() <= a.getTime()) retenu = x.avenant;
+  }
+  return retenu;
+}
+
+/**
+ * Date d'effet d'un avenant ENREGISTRÉ : 00:00, heure de Paris, du jour de `enregistreAt` (article 6
+ * de l'avenant : le JOUR de la notification, heure d'été/hiver comprise). Pour une LISTE d'avenants,
+ * la date du PREMIER à avoir pris effet (c'est elle qui date la bascule de grille, art. 13.5 ; un
+ * avenant postérieur ne la déplace jamais). `null` pour tout le reste.
+ */
+export function dateEffetAvenant(avenant: unknown): Date | null {
+  return avenantsEnregistres(avenant)[0]?.effet ?? null;
+}
+
+/** `versionCible` d'un avenant enregistré isolé (propriété propre) ; `undefined` sinon. */
+function versionCibleUnAvenant(avenant: unknown): unknown {
+  if (effetUnAvenant(avenant) === null) return undefined;
   if (!Object.hasOwn(avenant as object, "versionCible")) return undefined;
   return (avenant as { versionCible?: unknown }).versionCible;
+}
+
+/** Un avenant enregistré (ou l'un d'une liste) atteint-il la version `min` par sa `versionCible` ? */
+function avenantAtteint(avenants: unknown, min: string): boolean {
+  return avenantsEnregistres(avenants).some((x) =>
+    versionAtteint(versionCibleUnAvenant(x.avenant), min),
+  );
 }
 
 /**
@@ -88,10 +126,12 @@ function versionCibleAvenant(avenant: unknown): unknown {
  * C'est l'empreinte du CONTRAT 2.8 joint, seul témoin de la clause transitoire : le texte de
  * l'avenant lui-même ne la porte pas.
  */
-function empreinteContratAvenant(avenant: unknown): string | undefined {
-  if (dateEffetAvenant(avenant) === null) return undefined;
-  if (!Object.hasOwn(avenant as object, "texteContratSha256")) return undefined;
-  const h = (avenant as { texteContratSha256?: unknown }).texteContratSha256;
+function empreinteContratAvenant(avenants: unknown): string | undefined {
+  // Liste : l'avenant qui a fait basculer (le premier pris d'effet) joint le contrat 2.8.
+  const premier = avenantsEnregistres(avenants)[0]?.avenant;
+  if (premier === undefined) return undefined;
+  if (!Object.hasOwn(premier as object, "texteContratSha256")) return undefined;
+  const h = (premier as { texteContratSha256?: unknown }).texteContratSha256;
   return typeof h === "string" ? h : undefined;
 }
 
@@ -135,7 +175,7 @@ function texteDeLaSignature(signature: unknown): string {
  */
 export function versionAuMoins(signature: unknown, min: string, avenant?: unknown): boolean {
   if (versionAtteint(versionDeLaSignature(signature), min)) return true;
-  return versionAtteint(versionCibleAvenant(avenant), min);
+  return avenantAtteint(avenant, min);
 }
 
 /**
@@ -144,6 +184,9 @@ export function versionAuMoins(signature: unknown, min: string, avenant?: unknow
  * date d'effet (`recueAt`) ou après (art. 13.5) : avant, l'ancienne règle demeure. Sur le chemin
  * de l'avenant enregistré, `recueAt` est donc OBLIGATOIRE : sans lui, lève une erreur (on ne peut
  * pas situer la déclaration par rapport à la date d'effet).
+ *
+ * ⚠ 5b : pour l'avenant n° 2 (2.11), la règle devra se situer par la date de RÉSERVATION du
+ * rendez-vous, et non par celle de la déclaration (`recueAt`), qui ne vaut que pour l'avenant n° 1.
  */
 export function regleDe(
   signature: unknown,
@@ -157,14 +200,15 @@ export function regleDe(
   // à la confirmation par le silence plutôt que d'appliquer une règle sans base contractuelle.
   if (!versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RENDEZ_VOUS)) return null;
   if (versionAuMoins(signature, VERSION_REGLE_RENDEZ_VOUS)) return "rendez_vous";
-  const effet = dateEffetAvenant(avenant);
-  if (effet === null) return null;
+  if (dateEffetAvenant(avenant) === null) return null;
   if (!(recueAt instanceof Date) || !Number.isFinite(recueAt.getTime()))
     throw new Error(
       "regleDe : `recueAt` est obligatoire pour un avenant enregistré (la règle se situe par rapport à sa date d'effet).",
     );
-  if (recueAt.getTime() < effet.getTime()) return null;
-  return versionAtteint(versionCibleAvenant(avenant), VERSION_REGLE_RENDEZ_VOUS)
+  // L'avenant en vigueur À LA DATE de la déclaration (n° 1 entre son effet et celui du n° 2).
+  const enVigueur = avenantEnVigueur(avenant, recueAt);
+  if (enVigueur === null) return null;
+  return versionAtteint(versionCibleUnAvenant(enVigueur), VERSION_REGLE_RENDEZ_VOUS)
     ? "rendez_vous"
     : null;
 }

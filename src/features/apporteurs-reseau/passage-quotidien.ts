@@ -73,7 +73,12 @@ import { passerPrisesEnCharge } from "./prise-en-charge-societe";
 import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien } from "./documents-joints";
 import { renvoyerEmailsArgentManques } from "./envoi-argent";
-import { enregistrerReservation, lireReservations, tableAbsente } from "./reservation-presentation";
+import {
+  enregistrerReservation,
+  lireReservations,
+  REGLES_AVEC_RENDEZ_VOUS,
+  tableAbsente,
+} from "./reservation-presentation";
 import { lireAvenantsEnregistres } from "./avenant/depot";
 import {
   basculeVersRendezVous,
@@ -2075,7 +2080,7 @@ async function etapeReservationsSansRendezVous(
       const lignes: Array<{ presentationId: string; reserveeJusquAt: Date }> =
         await prisma.presentationReservation.findMany({
           where: {
-            regle: "rendez_vous",
+            regle: { in: [...REGLES_AVEC_RENDEZ_VOUS] },
             echueAt: null,
             valideeAt: null,
             reserveeJusquAt: { gte: maintenant, lte: horizon },
@@ -2354,7 +2359,7 @@ async function alerterReservationEchue(
 async function rattraperAlertesEchues(maintenant: Date): Promise<void> {
   const lignes = await prisma.presentationReservation.findMany({
     where: {
-      regle: "rendez_vous",
+      regle: { in: [...REGLES_AVEC_RENDEZ_VOUS] },
       valideeAt: null,
       echueAt: { gte: ajouterJours(maintenant, -RATTRAPAGE_ALERTE_ECHUE_JOURS), lte: maintenant },
     },

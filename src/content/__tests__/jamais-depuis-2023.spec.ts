@@ -19,6 +19,10 @@ const LISTE_BLANCHE: Readonly<Record<string, string>> = {
   "content/knowledge/sector-entries/doctrines-cross.ts":
     "détection de texte généré : date du marché",
   "content/knowledge/sector-entries/it-cyber.ts": "restructuration d'un grand groupe tiers",
+  "lib/equipe/garde-independance.ts":
+    "définition de l'interdit lui-même (liste des formules refusées)",
+  "server/content-gen/pages-collaborateurs/examen/relecture-ecriture.ts":
+    "consigne du relecteur : cite l'interdit pour le faire refuser",
 };
 
 const MOTIF = /depuis 2023|since 2023/i;

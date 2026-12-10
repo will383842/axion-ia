@@ -6,6 +6,7 @@
  * Éteint par défaut : sans `equipe.examen_pages`, aucune ligne n'est lue au-delà de la prise, aucun appel.
  * Aucun texte de la page dans les journaux, dans `erreur`, dans `raisons` ni dans les événements (codes seulement).
  */
+import { faitsAbsentsDesReponses } from "@/lib/equipe/fidelite-faits";
 import { getVilleCore } from "@/content/villes/core";
 import { prisma } from "@/lib/prisma";
 import { computeClaudeCost } from "@/server/clients/claude-search";
@@ -602,6 +603,17 @@ export async function executerExamen(
         dossier.mesures,
       )) {
         ajouter(c);
+      }
+      // Lot 10 : fidélité, code pur. Un fait daté, chiffré ou nommé absent des réponses = code majeur.
+      // Le chef (lots 5-6) reprendra ce code tel quel : il le lira dans `constats`, comme les autres.
+      for (const [id, texte] of Object.entries(dossierRes.fidelite.redigees)) {
+        if (
+          faitsAbsentsDesReponses(texte, dossierRes.fidelite.reponses, {
+            permis: dossierRes.fidelite.permis,
+          }).length > 0
+        ) {
+          ajouter({ code: "fid_fait_absent", section: id });
+        }
       }
       if (!dossier.indexation.visible) ajouter({ code: "seo_non_indexable", section: null });
       if (!dossier.photo.presente) ajouter({ code: "img_absente", section: null });
