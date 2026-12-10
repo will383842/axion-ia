@@ -41,7 +41,9 @@ describe("formulaire : réponses à cliquer (lot 2b)", () => {
   });
   it("allumé : un fieldset et une legend par liste, cases natives, 8 choix au plus", () => {
     const html = rendre(true);
-    expect(html.match(/<fieldset/g)).toHaveLength(3);
+    // Le formulaire porte déjà d'autres fieldset (périodes) : on compte seulement ceux que l'interrupteur ajoute.
+    const nb = (h: string) => h.match(/<fieldset/g)?.length ?? 0;
+    expect(nb(html) - nb(rendre(false))).toBe(3);
     for (const id of IDS_CHOIX_REDACTION) {
       const { titre, choix } = CHOIX_REDACTION[id];
       expect(html).toContain(`<legend`);
