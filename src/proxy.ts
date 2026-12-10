@@ -600,6 +600,7 @@ export const config = {
     // `qr/` exclu : redirection publique des QR dynamiques (src/app/qr/[slug]/route.ts),
     // route racine NON localisée qui émet elle-même son 302. Sans exclusion, la
     // règle 0bis 301 `/qr/x` → `/fr/qr/x` (404 + fige la cible dans les caches).
+    // `rdv(?:/|$)` exclu : lien personnel de réservation d'une déclaration (src/app/rdv/[[...code]]/route.ts), même doctrine que `c/`.
     // `c(?:/|$)` exclu : lien stable du QR des cartes de visite (src/app/c/[[...code]]/route.ts),
     // même doctrine que `qr/` : route racine NON localisée qui émet elle-même son 302 et ses en-têtes.
     // Le « / » (ou la fin du chemin) est obligatoire : `/contact`, `/carrieres`, `/cgv` restent filtrés.
@@ -689,6 +690,6 @@ export const config = {
     // `formateur/dossier/` exclu (lot L5, formateurs indépendants) : même raison, même
     // en-têtes (`next.config.ts`). `/fr/formateurs` et `/fr/espace-formateur/…` restent
     // couverts (le motif exige `formateur/dossier/` en tête).
-    "/((?!api/|widget/|qr/|c(?:/|$)|videos/|medias/|questionnaire/|guide-reseau(?:/|$)|document/|apporteur/dossier/|formateur/dossier/|maintenance|_next/static|_next/image|favicon\\.ico|sitemap|opengraph-image|twitter-image|manifest\\.webmanifest|\\.well-known/|^icon$|^apple-icon$|(?!(?:fr|en)/).*\\.txt$|(?!(?:fr|en|tour-france-ia)/).*\\.(?:png|jpg|jpeg|svg|webp|avif|ico|woff2|woff|pdf|html|vcf)$).*)",
+    "/((?!api/|widget/|qr/|c(?:/|$)|rdv(?:/|$)|videos/|medias/|questionnaire/|guide-reseau(?:/|$)|document/|apporteur/dossier/|formateur/dossier/|maintenance|_next/static|_next/image|favicon\\.ico|sitemap|opengraph-image|twitter-image|manifest\\.webmanifest|\\.well-known/|^icon$|^apple-icon$|(?!(?:fr|en)/).*\\.txt$|(?!(?:fr|en|tour-france-ia)/).*\\.(?:png|jpg|jpeg|svg|webp|avif|ico|woff2|woff|pdf|html|vcf)$).*)",
   ],
 };

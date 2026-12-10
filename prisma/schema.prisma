@@ -16915,7 +16915,7 @@ model PropositionRendezVousPresentation {
   id                String    @id @default(uuid()) @db.Uuid
   presentationId    String    @map("presentation_id") @db.Uuid
   rendezVousCle     String    @map("rendez_vous_cle") @db.VarChar(80)
-  /// email_exact | meme_entreprise | meme_siren (texte, pas d'énumération).
+  /// email_exact | meme_entreprise | meme_siren | lien_declaration (texte, pas d'énumération).
   motif             String    @db.VarChar(30)
   apporteurCite     Boolean   @default(false) @map("apporteur_cite")
   prisAt            DateTime  @map("pris_at") @db.Timestamptz(3)
@@ -17336,6 +17336,9 @@ model PresentationEntreprise {
   prolongeeAt        DateTime?          @map("prolongee_at") @db.Timestamptz(3)
   motifProlongation  String?            @map("motif_prolongation") @db.VarChar(40)
   note               String?            @db.Text
+  /// Code court (Crockford, 8 signes) du lien personnel de réservation `/rdv/<code>`. Nullable : posé seulement
+  /// quand APPORTEURS_LIEN_RESERVATION_ENABLED est allumé. Jamais lu sans `select` côté code neuf (P2022 toléré).
+  codeReservation    String?            @unique @map("code_reservation") @db.VarChar(12)
   creeAt             DateTime           @default(now()) @map("cree_at") @db.Timestamptz(3)
   majAt              DateTime           @updatedAt @map("maj_at") @db.Timestamptz(3)
 
