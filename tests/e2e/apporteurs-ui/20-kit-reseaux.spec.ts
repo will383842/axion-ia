@@ -66,7 +66,10 @@ for (const largeur of [320, 1280] as const) {
       request,
     }) => {
       await refuserCookies(page);
-      await page.goto(`${base()}/supports/kit-reseaux`, { waitUntil: "domcontentloaded" });
+      // Fiche de la fixture SANS photo : seules les couvertures sans visage (Instagram « À la une ») se téléchargent.
+      await page.goto(`${base()}/supports/kit-reseaux?reseau=instagram`, {
+        waitUntil: "domcontentloaded",
+      });
       const liens = await page.getByRole("link", { name: "Télécharger l'image" }).all();
       expect(liens.length, "aucun lien « Télécharger l'image »").toBeGreaterThan(0);
       for (const lien of liens) {

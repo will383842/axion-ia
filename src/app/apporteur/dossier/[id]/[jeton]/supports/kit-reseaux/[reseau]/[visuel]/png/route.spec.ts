@@ -17,7 +17,9 @@ vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash" }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: vi.fn(async () => ({ allowed: h.permis })) }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
-  lireDossierParLien: vi.fn(async () => h.dossier),
+  lireDossierParLien: vi.fn(async (id: string, jeton: string) =>
+    jeton === "jeton-valide" && id === (h.dossier?.["id"] as string) ? h.dossier : null,
+  ),
 }));
 vi.mock("@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux", () => ({
   kitReseauxActif: () => h.actif,
@@ -112,6 +114,25 @@ describe("les images du kit réseaux", () => {
     expect((await appel("facebook", "inconnu")).status).toBe(404);
     expect((await appel("facebook", "../secret")).status).toBe(404);
     expect((await appel("facebook", "photo-profil", "", ID_DOSSIER_EXEMPLE)).status).toBe(404);
+    expect(h.appels).toHaveLength(0);
+  });
+
+  it("jeton d'un autre dossier : 404, aucun rendu, aucune lecture de personne par l'identifiant d'URL", async () => {
+    const r = await GET(new Request("https://axion-ia.com/x"), {
+      params: Promise.resolve({
+        id: ID,
+        jeton: "jeton-d-un-autre-dossier",
+        reseau: "facebook",
+        visuel: "photo-profil",
+      }),
+    });
+    expect(r.status).toBe(404);
+    expect(h.appels).toHaveLength(0);
+  });
+
+  it("visuels gbp-* : 404 fiche éteinte (aucun rendu demandé hors catalogue)", async () => {
+    for (const v of ["gbp-logo", "gbp-photo", "gbp-couverture"])
+      expect((await appel("google-business", v)).status).toBe(404);
     expect(h.appels).toHaveLength(0);
   });
 

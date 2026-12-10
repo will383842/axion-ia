@@ -35,6 +35,7 @@ vi.mock("@/features/apporteurs-reseau/supports/reseaux", () => {
     usage: "Où la poser.",
     largeur: 820,
     hauteur: 312,
+    gabarit: "facebook-couverture",
   });
   const reseau = (cle: string, nom: string, visuels: unknown[]) => ({
     cle,
@@ -51,7 +52,10 @@ vi.mock("@/features/apporteurs-reseau/supports/reseaux", () => {
     CLES_RESEAUX: ["facebook", "instagram", "linkedin", "tiktok", "google-business"],
     lirePersonneKit: vi.fn(async () =>
       h.etat === "pret"
-        ? { etat: "pret", personne: { url: "https://axion-ia.com/fr/equipe/lea" } }
+        ? {
+            etat: "pret",
+            personne: { url: "https://axion-ia.com/fr/equipe/lea", jetonPhoto: "a".repeat(32) },
+          }
         : { etat: h.etat },
     ),
     kitDe: (personne: { url: string }) => ({
@@ -207,6 +211,16 @@ describe("la vue du kit", () => {
     );
     expect(x).not.toContain("/png");
     expect(x).toContain("data-lien-inerte");
+  });
+
+  it("fiche sans photo validée : pas de lien vers une image que la route refuserait (404)", () => {
+    const sansPhoto = {
+      ...(kit as object),
+      personne: { url: "https://x.test/p", jetonPhoto: null },
+    } as never;
+    const x = renderToStaticMarkup(<VueKitReseaux ctx={ctx} kit={sansPhoto} />);
+    expect(x).not.toContain("/png");
+    expect(x).toContain("data-sans-photo");
   });
 
   it("aucun texte sous 18 px", () => {

@@ -33,6 +33,7 @@ export const KIT_RESEAUX = {
   imagesAide:
     "Générées à votre nom, aux couleurs de votre page. Le logo d'Axion-IA.com n'est jamais modifié.",
   telecharger: "Télécharger l'image",
+  photoRequise: "Cette image s'affiche dès que votre photo est validée sur votre page (Ma page).",
   promptTitre: "Un prompt pour optimiser ma photo",
   promptAide:
     "Copiez ce texte dans l'outil d'image de votre choix, avec votre photo. Votre visage n'est jamais changé.",

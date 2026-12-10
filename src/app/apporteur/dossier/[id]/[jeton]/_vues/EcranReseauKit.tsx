@@ -4,6 +4,7 @@
 
 import { lienTelechargement } from "@/lib/content-disposition";
 import { KIT_RESEAUX as T } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
+import { visuelExigePhoto } from "@/features/apporteurs-reseau/supports/kit-reseaux-photo";
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
 import { lienDocument, type ContexteEspace } from "./contexte";
@@ -68,7 +69,10 @@ export function EcranReseauKit({
       ) : (
         <ul className="mt-4 grid gap-4 min-[900px]:grid-cols-2">
           {reseau.visuels.map((v) => {
-            const lien = lienDocument(ctx, `/supports/kit-reseaux/${reseau.cle}/${v.id}/png`);
+            // Sans photo publique validée, la route répond 404 pour ce visuel : pas de lien promis.
+            const sansPhoto = visuelExigePhoto(v.gabarit) && !personne.jetonPhoto;
+            const lienBrut = lienDocument(ctx, `/supports/kit-reseaux/${reseau.cle}/${v.id}/png`);
+            const lien = sansPhoto ? null : lienBrut;
             return (
               <li key={v.id} className={CARTE} data-visuel={v.id}>
                 <h4 className="font-serif text-[22px] leading-snug font-medium">{v.libelle}</h4>
@@ -81,6 +85,10 @@ export function EcranReseauKit({
                     <a href={lienTelechargement(lien)} className={BOUTON}>
                       {T.telecharger}
                     </a>
+                  ) : sansPhoto && lienBrut ? (
+                    <p className="mt-3 text-[18px]" data-sans-photo="">
+                      {T.photoRequise}
+                    </p>
                   ) : (
                     <p className="mt-3 text-[18px] font-bold">
                       <LienInerte texte={T.telecharger} />
