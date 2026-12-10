@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/server/queue/queues", () => ({ equipeTextesQueue: null }));
 
+import { motifBlocage } from "../blocage";
 import { reprendreChefsPerimes, REPRISES_PERDUE_MAX } from "../reprise-perdue";
 
 function monter(constats: Record<string, unknown> = { depuis: "en_apercu" }, evenements = 1) {
@@ -18,6 +19,7 @@ function monter(constats: Record<string, unknown> = { depuis: "en_apercu" }, eve
       create: vi.fn().mockResolvedValue({ id: "c2" }),
       aggregate: vi.fn().mockResolvedValue({ _sum: { coutUsd: 0.3 } }),
     },
+    teamPageExamen: { aggregate: vi.fn().mockResolvedValue({ _sum: { coutUsd: 0.2 } }) },
     teamMemberEvent: { count: vi.fn().mockResolvedValue(evenements) },
     teamMember: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
   };
@@ -54,10 +56,13 @@ describe("reprise d'une tâche chef perdue (lot 6)", () => {
     expect(cree.constats).toMatchObject({
       depuis: "a_valider",
       cyclesDejaFaits: 1,
-      coutDejaUsd: 0.3,
+      coutDejaUsd: 0.5,
       reprises: 1,
       repris: true,
     });
+    expect(db.teamPageExamen.aggregate).toHaveBeenCalledWith(
+      expect.objectContaining({ _sum: { coutUsd: true } }),
+    );
     expect(queue.add).toHaveBeenCalledTimes(1);
     expect(alerter).not.toHaveBeenCalled();
   });
@@ -88,6 +93,9 @@ describe("reprise d'une tâche chef perdue (lot 6)", () => {
     expect(db.teamMember.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({ data: { status: "a_valider" } }),
     );
-    expect(alerter).toHaveBeenCalledWith("m1", "examen");
+    expect(db.teamPageAmelioration.create.mock.calls[0]![0].data.motif).toBe(
+      motifBlocage("cycles"),
+    );
+    expect(alerter).toHaveBeenCalledWith("m1", "cycles");
   });
 });

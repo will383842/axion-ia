@@ -7,7 +7,8 @@ import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
 
 import { lirePhotoEspace } from "../page-equipe-photo-espace";
-import { type ModeleAffiche, URL_APPEL, modeleAffiche } from "./affiche-journee-ia";
+import { assurerCodeCarte, urlCarte } from "../carte-code";
+import { type ModeleAffiche, modeleAffiche } from "./affiche-journee-ia";
 
 /**
  * L'affiche est servie seulement si l'interrupteur `equipe.apporteur_affiche_journee_ia` est allumé. Éteint par
@@ -22,8 +23,7 @@ export async function afficheJourneeIaActive(): Promise<boolean> {
 }
 
 /**
- * Le modèle de l'affiche de CET apporteur : nom, téléphone, photo déposée, QR de SA page web (sinon la réservation
- * d'un appel), couleurs d'après `presenteeComme`. Toute lecture en échec donne une valeur neutre : jamais de plantage.
+ * Le modèle de l'affiche de CET apporteur : nom, téléphone, photo déposée, QR de SA page web (sinon SA carte, sinon aucun QR), couleurs d'après `presenteeComme`. Toute lecture en échec donne une valeur neutre : jamais de plantage.
  */
 export async function lireModeleAffiche(dossier: {
   id: string;
@@ -56,12 +56,22 @@ export async function lireModeleAffiche(dossier: {
     photo = null;
   }
   const enLigne = pageEnLigne && slug !== null;
+  let urlQr = "";
+  if (enLigne && slug) urlQr = `${SITE_URL}/fr/equipe/${slug}`;
+  else {
+    try {
+      const code = await assurerCodeCarte(dossier.id);
+      urlQr = code ? urlCarte(code) : "";
+    } catch {
+      urlQr = "";
+    }
+  }
   return modeleAffiche({
     prenom: dossier.prenom,
     nom: dossier.nom,
     telephone: dossier.telephone,
     photo,
-    urlQr: enLigne && slug ? `${SITE_URL}/fr/equipe/${slug}` : URL_APPEL,
+    urlQr,
     pageEnLigne: enLigne,
     palette: paletteDe(categoryAnswers),
   });
