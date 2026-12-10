@@ -20,9 +20,13 @@ describe("tâches chef et analyse_locale", () => {
     expect(await executerTacheAgent("analyse_locale", "a1")).toBe("eteinte");
     expect(actif).toHaveBeenLastCalledWith("equipe.analyse_locale");
   });
-  it("analyse_locale allumée trop tôt : rien n'est fait", async () => {
+  it("analyse_locale allumée : confiée au module du lot 8", async () => {
     actif.mockResolvedValue(true);
-    expect(await executerTacheAgent("analyse_locale", "a1")).toBe("non_implementee");
+    const executer = vi.fn().mockResolvedValue("terminee");
+    vi.doMock("../analyse-locale/analyser", () => ({ executerAnalyseLocale: executer }));
+    expect(await executerTacheAgent("analyse_locale", "a1")).toBe("terminee");
+    expect(executer).toHaveBeenCalledWith("a1");
+    vi.doUnmock("../analyse-locale/analyser");
   });
   it("chef : confié à executerChef avec l'identifiant de la ligne, qui relit son interrupteur", async () => {
     chef.mockResolvedValue("eteinte");

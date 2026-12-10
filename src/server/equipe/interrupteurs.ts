@@ -344,7 +344,8 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.analyseLocale]: {
     nom: "Analyste local des mots-clés",
     allume: "la tâche `analyse_locale` lit les données de recherche internes pour la page",
-    eteint: "la tâche `analyse_locale` rend « éteinte » : aucun appel au modèle, aucune écriture",
+    eteint:
+      "la tâche `analyse_locale` rend « éteinte » : la ligne en attente passe à « éteinte », aucune autre écriture, aucun appel au modèle",
   },
   [CLES_EQUIPE.antiDoublonActif]: {
     nom: "Anti-doublon actif",
