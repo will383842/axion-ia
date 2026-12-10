@@ -12,6 +12,7 @@ import { assurerCodeCarte } from "@/features/apporteurs-reseau/carte-code";
 import { identiteCarteDe } from "@/features/apporteurs-reseau/carte-visite";
 import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
@@ -21,6 +22,8 @@ import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-
 
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
+import { VuePourMesClientsV10 } from "../_v10/VuePourMesClientsV10";
+import { TEXTES_SUPPORTS as TEXTES_V10 } from "../_v10/textes-v10/supports";
 import { VueMesSupports } from "../_vues/VueMesSupports";
 import { MES_SUPPORTS } from "../_vues/textes-mes-supports";
 import { VueSupports } from "../_vues/VueSupports";
@@ -79,6 +82,25 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
     const demande = (await searchParams).accord;
     const choisi = (Array.isArray(demande) ? demande[0] : demande) === "f" ? "f" : "m";
     const ctx = { mode: "apporteur", id: dossier.id, jeton, base } as const;
+    // V10 (DS-11) : « Pour mes clients » ; éteint, la suite est inchangée.
+    if (espaceV10Pour(dossier.id))
+      return cadre(
+        TEXTES_V10.titre,
+        await VuePourMesClientsV10({
+          ctx,
+          q: q.slice(0, 80),
+          carte:
+            code && contexteCarte
+              ? {
+                  identite: identiteCarteDe(dossier),
+                  code,
+                  contexteCarte,
+                  accord: contexteCarte.accordPage === "n" ? choisi : contexteCarte.accordPage,
+                }
+              : null,
+          kitReseaux: kitReseauxActif(),
+        }),
+      );
     const carte =
       code && contexteCarte
         ? await VueSupports({
