@@ -20,6 +20,13 @@ const PLAN = {
   villes: [] as string[],
 };
 
+function maj_constats(f: {
+  tx: { teamPageAmelioration: { update: { mock: { calls: unknown[][] } } } };
+}) {
+  return (f.tx.teamPageAmelioration.update.mock.calls[0]![0] as { data: { constats: object } }).data
+    .constats;
+}
+
 function fabrique(
   opts: { etat?: string; nature?: string; reponses?: string[]; afficherVille?: boolean } = {},
 ) {
@@ -57,12 +64,27 @@ function fabrique(
         bioMd: "Je vous présente mon parcours.",
         categoryAnswers: { categorie: { secteur_1_nom: "Commerce" } },
       }),
-      findMany: vi.fn().mockResolvedValue([{ slug: "p1" }]),
+      findMany: vi.fn().mockResolvedValue([
+        { slug: "marie-x", firstName: "Marie", organizationName: null },
+        { slug: "autre-page", firstName: "Camille", organizationName: null },
+      ]),
     },
     gscPageRequeteSemaine: {
-      groupBy: vi.fn().mockResolvedValue([{ requeteId: 1, _sum: { impressions: 40 } }]),
+      groupBy: vi.fn().mockResolvedValue([
+        { requeteId: 1, _sum: { impressions: 40 } },
+        { requeteId: 2, _sum: { impressions: 30 } },
+        { requeteId: 3, _sum: { impressions: 20 } },
+        { requeteId: 4, _sum: { impressions: 10 } },
+      ]),
     },
-    gscRequete: { findMany: vi.fn().mockResolvedValue([{ id: 1, texte: "ia pour commerçants" }]) },
+    gscRequete: {
+      findMany: vi.fn().mockResolvedValue([
+        { id: 1, texte: "ia pour commerçants" },
+        { id: 2, texte: "marie axion ia lyon" },
+        { id: 3, texte: "x consultant ia" },
+        { id: 4, texte: "camille conseil ia" },
+      ]),
+    },
     teamMemberEvent: { create: vi.fn().mockResolvedValue({}) },
     $transaction: vi.fn(async (f: (t: typeof tx) => unknown) => f(tx)),
   };
@@ -101,6 +123,9 @@ describe("executerAnalyseLocale", () => {
     const msg = (f.appeler.mock.calls[0] as unknown as [{ message: string }])[0].message;
     expect(msg).toContain("intelligence artificielle pour artisans");
     expect(msg).toContain("ia pour commerçants (40)");
+    // Données personnelles : requête avec le prénom d'une fiche absente du message et de constats.
+    expect(msg).not.toMatch(/marie|camille/i);
+    expect(JSON.stringify(maj_constats(f))).not.toMatch(/marie/i);
     expect(msg).not.toContain("Collaborateur");
     expect(msg).not.toContain("Je vous présente");
     const maj = f.tx.teamPageAmelioration.update.mock.calls[0]![0] as {
@@ -116,6 +141,15 @@ describe("executerAnalyseLocale", () => {
     expect(JSON.stringify(f.tx.teamMemberEvent.create.mock.calls)).not.toMatch(
       /commerces|artisans/,
     );
+  });
+  it("un plan qui contient un prénom de fiche est refusé (code nom), repli après deux essais", async () => {
+    const avecNom = JSON.stringify({
+      ...PLAN,
+      motsCles: ["marie ia commerces", "assistant ia pour boutiques"],
+    });
+    const f = fabrique({ reponses: [avecNom, avecNom] });
+    expect(await executerAnalyseLocale("a1", f.deps)).toBe("repli");
+    expect(f.tx.teamPageAmelioration.update).not.toHaveBeenCalled();
   });
   it("un mot-clé déjà pris : un second essai avec le code seul, puis repli si encore refusé", async () => {
     const pris = JSON.stringify({

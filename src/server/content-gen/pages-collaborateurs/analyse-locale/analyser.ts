@@ -9,6 +9,7 @@
 import { getVillesCoreByDepartement, getVilleCore } from "@/content/villes/core";
 import { nomDepartement } from "@/lib/equipe/departements";
 import { prisma } from "@/lib/prisma";
+import { filtrerDonneesPersonnelles } from "@/server/seo-pilotage/donnees/personnel";
 import { computeClaudeCost } from "@/server/clients/claude-search";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { enregistrerCout } from "@/server/equipe/textes/plafonds";
@@ -124,6 +125,34 @@ export async function lireMemoire(
   return { departement: choisir(dept), france: choisir(france) };
 }
 
+/** Prénoms et noms de structure de TOUTES les fiches (jamais envoyés, servent seulement à filtrer). */
+export async function lireNomsFiches(db: typeof prisma): Promise<string[]> {
+  const fiches = await db.teamMember.findMany({
+    select: { firstName: true, organizationName: true },
+    take: 20_000,
+  });
+  const noms = new Set<string>();
+  for (const f of fiches) {
+    for (const n of [f.firstName, f.organizationName]) {
+      const t = (n ?? "").trim();
+      if (t) noms.add(t);
+    }
+  }
+  return [...noms];
+}
+
+/** Mots (3 lettres au moins) des slugs des pages servies : une requête qui en contient un est écartée. */
+function motsDesSlugs(slugs: ReadonlyArray<string>): Set<string> {
+  return new Set(
+    slugs.flatMap((s) =>
+      s
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter((m) => m.length >= 3),
+    ),
+  );
+}
+
 /** Requêtes Search Console des pages publiées du département, sur les dernières semaines. */
 export async function lireRequetes(
   db: typeof prisma,
@@ -136,6 +165,8 @@ export async function lireRequetes(
     take: 200,
   });
   if (pages.length === 0) return [];
+  const noms = await lireNomsFiches(db);
+  const motsSlug = motsDesSlugs(pages.map((p) => p.slug));
   const chemins = pages.flatMap((p) => [`/fr/equipe/${p.slug}`, `/equipe/${p.slug}`]);
   const depuis = new Date(maintenant.getTime() - SEMAINES_GSC * 7 * 86_400_000);
   const groupes = await db.gscPageRequeteSemaine.groupBy({
@@ -151,9 +182,25 @@ export async function lireRequetes(
     select: { id: true, texte: true },
   });
   const parId = new Map(textes.map((t) => [t.id, t.texte] as const));
-  return groupes
-    .map((g) => ({ texte: parId.get(g.requeteId) ?? "", impressions: g._sum.impressions ?? 0 }))
-    .filter((r) => requetePropre(r.texte))
+  const candidates = groupes
+    .map((g) => ({
+      requete: parId.get(g.requeteId) ?? "",
+      impressions: g._sum.impressions ?? 0,
+      clics: 0,
+    }))
+    .filter((r) => requetePropre(r.requete));
+  // Données personnelles : prénoms et noms de toutes les fiches, puis mots du slug de la page.
+  const { conservees } = filtrerDonneesPersonnelles(candidates, { noms });
+  return conservees
+    .filter((r) => {
+      const mots = r.requete
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .split(/[^a-z0-9]+/);
+      return !mots.some((m) => motsSlug.has(m));
+    })
+    .map((r) => ({ texte: r.requete, impressions: r.impressions }))
     .slice(0, REQUETES_MAX);
 }
 
@@ -270,9 +317,10 @@ export async function executerAnalyseLocale(
     const nomVille = m.citySlug ? (getVilleCore(m.citySlug)?.nameFr ?? null) : null;
     const ville = m.afficherVille ? nomVille : null;
     const proches = villesProches(m.departmentCode, m.citySlug, m.afficherVille);
-    const [memoire, requetes] = await Promise.all([
+    const [memoire, requetes, nomsConnus] = await Promise.all([
       lireMemoire(db, memberId, m.departmentCode),
       lireRequetes(db, m.departmentCode, maintenant),
+      lireNomsFiches(db),
     ]);
 
     const entrees: EntreesAnalyse = {
@@ -290,6 +338,7 @@ export async function executerAnalyseLocale(
       villeMasquee: m.afficherVille ? null : nomVille,
       prisDepartement: memoire.departement.map((p) => p.motsCles.slice(0, 1)),
       grenobleAutorise: /^grenoble$/i.test(ville ?? ""),
+      nomsConnus,
     };
 
     // 4. appels au modèle : ESSAIS_MAX au plus (garde-fou anti-boucle), coût relevé à chaque appel

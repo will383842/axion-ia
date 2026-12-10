@@ -18,7 +18,8 @@ export type CodePlan =
   | "angle"
   | "villes"
   | "ville_masquee"
-  | "coordonnee";
+  | "coordonnee"
+  | "nom";
 
 export type ResultatPlan = { ok: true; plan: PlanLocal } | { ok: false; code: CodePlan };
 
@@ -91,6 +92,25 @@ export interface ContexteValidation {
   prisDepartement: ReadonlyArray<ReadonlyArray<string>>;
   /** `true` pour une personne de Grenoble. */
   grenobleAutorise?: boolean;
+  /** Noms (prénoms, structures) de toutes les fiches : aucun ne doit figurer dans le plan. */
+  nomsConnus?: ReadonlyArray<string>;
+}
+
+/** Vrai si tous les mots d'un nom connu (3 lettres au moins au total) figurent dans le texte. */
+export function contientNomConnu(texte: string, noms: ReadonlyArray<string>): boolean {
+  const mots = new Set(
+    normaliser(texte)
+      .replace(/[^a-z0-9]+/g, " ")
+      .split(" ")
+      .filter(Boolean),
+  );
+  return noms.some((n) => {
+    const m = normaliser(n)
+      .replace(/[^a-z0-9]+/g, " ")
+      .split(" ")
+      .filter(Boolean);
+    return m.length > 0 && m.join("").length >= 3 && m.every((x) => mots.has(x));
+  });
 }
 
 function interdit(texte: string, grenobleAutorise: boolean): boolean {
@@ -142,6 +162,8 @@ export function validerPlan(brut: unknown, ctx: ContexteValidation): ResultatPla
 
   const tout = [...motsCles, angle, ...villes];
   if (tout.some((t) => COORDONNEE.test(t))) return { ok: false, code: "coordonnee" };
+  if (ctx.nomsConnus && tout.some((t) => contientNomConnu(t, ctx.nomsConnus ?? [])))
+    return { ok: false, code: "nom" };
   if (tout.some((t) => interdit(t, ctx.grenobleAutorise === true)))
     return { ok: false, code: "interdit" };
   if (

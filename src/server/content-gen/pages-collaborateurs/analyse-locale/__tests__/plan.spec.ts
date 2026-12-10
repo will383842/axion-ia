@@ -91,4 +91,23 @@ describe("validerPlan", () => {
     expect(b).toContain("formation ia commerces de proximité");
     expect(b).toContain("Villeurbanne, venissieux");
   });
+  it("refuse un mot-clé ou un angle contenant un nom connu (code nom)", () => {
+    const c = { ...ctx, nomsConnus: ["Marie", "Cabinet Dupont"] };
+    const base = {
+      motsCles: ["formation ia commerces", "assistant ia boutiques"],
+      angle: "Une page pour les commerces de proximité qui veulent gagner du temps.",
+      villes: [],
+    };
+    expect(
+      validerPlan({ ...base, motsCles: ["marie ia lyon", "assistant ia boutiques"] }, c),
+    ).toEqual({
+      ok: false,
+      code: "nom",
+    });
+    expect(validerPlan({ ...base, angle: base.angle + " Avec Marie." }, c)).toEqual({
+      ok: false,
+      code: "nom",
+    });
+    expect(validerPlan(base, c).ok).toBe(true);
+  });
 });
