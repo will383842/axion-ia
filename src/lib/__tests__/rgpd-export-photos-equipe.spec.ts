@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-const m = vi.hoisted(() => ({ photos: vi.fn() }));
+const m = vi.hoisted(() => ({ photos: vi.fn(), fiches: vi.fn() }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -36,6 +36,7 @@ vi.mock("@/lib/prisma", () => ({
     challengePrime: { findMany: async () => [] },
     challengeAnnonce: { findMany: async () => [] },
     apporteurConnexion: { findMany: async () => [] },
+    teamMember: { findMany: (...a: unknown[]) => m.fiches(...a) },
     teamMemberPhoto: { findMany: (...a: unknown[]) => m.photos(...a) },
   },
 }));
@@ -45,7 +46,10 @@ vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "emprein
 import { exporterReseauApporteurPour } from "../rgpd-reseau-apporteur";
 
 describe("export art. 15 : historique des photos d'équipe", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    m.fiches.mockResolvedValue([{ id: "fiche-1" }]);
+  });
 
   it("restitue ses photos (métadonnées) filtrées par son identifiant, sans chemin ni empreinte", async () => {
     m.photos.mockResolvedValue([
@@ -70,10 +74,45 @@ describe("export art. 15 : historique des photos d'équipe", () => {
       },
     ]);
     const appel = m.photos.mock.calls[0]![0];
-    expect(appel.where).toEqual({ apporteurId: "11111111-1111-4111-8111-111111111111" });
+    expect(m.fiches.mock.calls[0]![0].where).toEqual({
+      apporteurReseauId: "11111111-1111-4111-8111-111111111111",
+    });
+    expect(appel.where).toEqual({
+      OR: [
+        { apporteurId: "11111111-1111-4111-8111-111111111111" },
+        { memberId: { in: ["fiche-1"] } },
+      ],
+    });
     for (const interdit of ["originalPath", "empreinte", "jeton"]) {
       expect(appel.select).not.toHaveProperty(interdit);
     }
+  });
+
+  it("photo de reprise (apporteurId nul) portée par SA fiche : restituée ; témoin : photo d'une AUTRE fiche jamais restituée", async () => {
+    const base = {
+      etat: "publiee",
+      origine: "reprise",
+      creeAt: new Date("2026-11-01T10:00:00Z"),
+      publieeAt: null,
+      retireeAt: null,
+    };
+    const lignes = [
+      { id: "reprise", apporteurId: null, memberId: "fiche-1", ...base },
+      { id: "autre-fiche", apporteurId: null, memberId: "fiche-autre", ...base },
+    ];
+    // Simule la base : ne renvoie que ce que le filtre OR autorise.
+    m.photos.mockImplementation(async (q: { where: { OR: Array<Record<string, unknown>> } }) =>
+      lignes.filter((l) =>
+        q.where.OR.some((c) =>
+          "apporteurId" in c
+            ? l.apporteurId === c.apporteurId
+            : (c.memberId as { in: string[] }).in.includes(l.memberId),
+        ),
+      ),
+    );
+    const r = await exporterReseauApporteurPour("a@exemple.fr");
+    expect((r.apporteur?.photos ?? []).map((p: { id: string }) => p.id)).toEqual(["reprise"]);
+    expect(JSON.stringify(r.apporteur?.photos ?? [])).not.toContain("autre-fiche");
   });
 
   it("table absente (P2021) : liste vide, l'export n'échoue pas", async () => {

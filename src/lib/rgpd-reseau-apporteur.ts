@@ -275,24 +275,33 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
     : [];
   // Photos d'équipe (A0-01) : filtrées par SON identifiant d'apporteur (jamais une autre personne), métadonnées seulement.
   // Table pas encore migrée (fenêtre app/worker) : liste vide.
+  // `apporteurId` est nullable (photo de « reprise » portée par sa seule fiche) : on lit aussi les photos de SES fiches.
   const photos = a
     ? await Promise.resolve(
-        prisma.teamMemberPhoto.findMany({
-          where: { apporteurId: a.id },
-          orderBy: { creeAt: "asc" },
-          select: {
-            id: true,
-            etat: true,
-            origine: true,
-            creeAt: true,
-            publieeAt: true,
-            retireeAt: true,
-          },
+        prisma.teamMember.findMany({
+          where: { apporteurReseauId: a.id },
+          select: { id: true },
         }),
-      ).catch((e: unknown) => {
-        if (estTableAbsente(e)) return [];
-        throw e;
-      })
+      )
+        .then((fiches) => fiches.map((f) => f.id))
+        .then((idsDesFiches) =>
+          prisma.teamMemberPhoto.findMany({
+            where: { OR: [{ apporteurId: a.id }, { memberId: { in: idsDesFiches } }] },
+            orderBy: { creeAt: "asc" },
+            select: {
+              id: true,
+              etat: true,
+              origine: true,
+              creeAt: true,
+              publieeAt: true,
+              retireeAt: true,
+            },
+          }),
+        )
+        .catch((e: unknown) => {
+          if (estTableAbsente(e)) return [];
+          throw e;
+        })
     : [];
   // Historique des connexions (plan 2026-12-04, lot 7), SANS `ip_hash`. Table pas encore migrée : liste vide.
   const connexions = a
