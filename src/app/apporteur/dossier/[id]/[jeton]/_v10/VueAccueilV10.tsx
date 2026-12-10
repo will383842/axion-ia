@@ -1,0 +1,364 @@
+// L'ACCUEIL de l'espace dans le nouveau design (écran E-02, apporteur aguerri) : héros, « À faire
+// maintenant », « Mon activité en bref », « Mes entreprises en cours », « Pour mes clients », « Raccourcis »,
+// « Nouveautés » (absente sans source), « Une question ? ». SERVEUR, zéro JavaScript client nouveau.
+//
+// Mêmes lectures que l'ancien accueil (`_vues/VueAccueil.tsx`, intact) : les lignes « À faire maintenant »,
+// le prochain versement et les trois dernières entreprises viennent des MÊMES sources, rien n'est recalculé.
+// Aucune carte de challenge, d'annonce ni de présentation d'un contact (partie éteinte). Le dépôt des
+// attestations (#depot) et le compte bancaire (#compte) restent en bas tant que « Mon compte » (DS-12) n'est
+// pas fusionné. Vue administrateur : même rendu, lecture seule, aucun formulaire.
+
+import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
+import { dateReponseAuPlusTot } from "@/features/apporteurs-reseau/changement-iban-espace";
+import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
+import { vigilanceDemandeeA, type DossierVue } from "@/features/apporteurs-reseau/donnees";
+import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
+import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
+import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
+import { lireVuePageEquipe } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
+import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
+import { libelleMotif } from "@/features/apporteurs-reseau/signature";
+import { fichesAffichables } from "@/features/apporteurs-reseau/supports/catalogue";
+import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
+import {
+  lireProchainRendezVous,
+  lireStatsEspace,
+} from "@/features/apporteurs-reseau/stats-espace-lecture";
+import { prisma } from "@/lib/prisma";
+
+import { lirePourDemarrer } from "@/features/apporteurs-reseau/pour-demarrer/etat";
+
+import { BlocPourDemarrer } from "../_communs/BlocPourDemarrer";
+import { lireAccueilDemandes } from "../demandes/lecture";
+import { TEXTES_DEMANDES } from "../demandes/textes-demandes";
+import { DepotPiece } from "../DepotPiece";
+import { EspaceCadre } from "../EspaceCadre";
+import { MonCompteBancaire, type VueCompte } from "../MonCompteBancaire";
+import { ACCUEIL } from "../_vues/textes-accueil";
+import { CompteEtat } from "../_vues/CompteEtat";
+import { estConsole, lienDocument, lienOnglet, type ContexteEspace } from "../_vues/contexte";
+import { LienInerte } from "../_vues/LienInerte";
+import { PieceEtat } from "../_vues/PieceEtat";
+import { TEXTES_ESPACE } from "../textes-espace";
+import { texteEtat } from "../textes-declaration";
+import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
+import { EntreprisesEnCours } from "./accueil/EntreprisesEnCours";
+import { dernieresEnCours } from "./accueil/entreprises-en-cours";
+import { Nouveautes } from "./accueil/Nouveautes";
+import { PourMesClientsCarte, type EntreeClients } from "./accueil/PourMesClientsCarte";
+import { Raccourcis, type Raccourci } from "./accueil/Raccourcis";
+import { HerosAccueil } from "./accueil/HerosAccueil";
+import { Carte } from "./blocs/Carte";
+import { EnTeteSection } from "./blocs/EnTeteSection";
+import { TEXTES_ACCUEIL_V10 as T } from "./textes-v10/accueil";
+
+const jourParis = (d: Date) =>
+  d.toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Paris",
+  });
+/** Mise en forme seule d'un montant déjà calculé : jamais un calcul. */
+const euros = (cents: number) =>
+  `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+
+/** Un avenant « proposé » attend l'accord (une erreur de lecture : rien). */
+async function avenantAttend(apporteurId: string): Promise<boolean> {
+  try {
+    const a = await prisma.apporteurAvenant.findFirst({
+      where: { apporteurId },
+      orderBy: { numero: "desc" },
+      select: { statut: true },
+    });
+    return a?.statut === "propose";
+  } catch {
+    return false;
+  }
+}
+
+/** « Mon compte bancaire » : une erreur de lecture ne casse pas l'espace (la section disparaît). */
+async function vueSectionCompte(apporteurId: string): Promise<VueCompte | null> {
+  try {
+    const s = await lireSectionCompte(apporteurId, false);
+    const base = { fin4: s.fin4, demandeId: s.demandeId };
+    switch (s.etat.etat) {
+      case "absente":
+        return null;
+      case "confirmee":
+        return {
+          ...base,
+          etat: "confirmee",
+          demandee: jourParis(s.demandeeAt ?? new Date()),
+          reponse: jourParis(dateReponseAuPlusTot(s.confirmeeAt ?? new Date())),
+        };
+      case "refusee":
+        return { ...base, etat: "refusee", motif: s.etat.motif };
+      default:
+        return { ...base, etat: s.etat.etat };
+    }
+  } catch {
+    return null;
+  }
+}
+
+const LIEN_LIGNE =
+  "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
+
+export async function VueAccueilV10({
+  dossier,
+  contexte,
+}: {
+  dossier: DossierVue;
+  contexte: ContexteEspace;
+}): Promise<React.JSX.Element> {
+  const maintenant = new Date();
+  const base = contexte.base;
+  const enConsole = estConsole(contexte);
+  const commissions = mesCommissionsActive();
+  const [
+    vigilance,
+    fin,
+    sectionCompte,
+    declarations,
+    espaceCommissions,
+    stats,
+    avenant,
+    demandes,
+    page,
+    prochainRdv,
+    pourDemarrer,
+  ] = await Promise.all([
+    vigilanceDemandeeA(dossier.id),
+    lireResiliationEnCours(dossier.id),
+    vueSectionCompte(dossier.id),
+    lireDeclarationsDe(dossier.id),
+    commissions
+      ? lireEspaceCommissions({ id: dossier.id, regimeTva: dossier.regimeTva }, maintenant)
+      : Promise.resolve(null),
+    commissions ? lireStatsEspace(dossier.id, maintenant, 12) : Promise.resolve(null),
+    enConsole ? Promise.resolve(false) : avenantAttend(dossier.id),
+    enConsole ? Promise.resolve(null) : lireAccueilDemandes(dossier.id, maintenant),
+    lireVuePageEquipe(dossier),
+    lireProchainRendezVous(dossier.id, maintenant),
+    // « Pour démarrer » (DS-26) : seulement chez la personne, avec SON id et SON jeton.
+    enConsole ? Promise.resolve(null) : lirePourDemarrer(dossier, base),
+  ]);
+
+  // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil ; trois au plus.
+  const lignes: { texte: string; href: string | null; info?: boolean }[] = [];
+  if (avenant) lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, "/avenant") });
+  if (vigilance) lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
+  if (!dossier.ibanSaisi) lignes.push({ texte: ACCUEIL.compteBancaire, href: "#compte" });
+  if (demandes?.fenetreOuverte && !enConsole)
+    lignes.push({ texte: ACCUEIL.rappel, href: lienDocument(contexte, "/demandes") });
+  if (fin) lignes.push({ texte: ACCUEIL.preavis(fin.dernierJourLe), href: null, info: true });
+  const aFaire = lignes.slice(0, 3);
+
+  // Le prochain versement : le plus proche par échéance, valeur lue telle quelle.
+  const prochain =
+    espaceCommissions === null
+      ? null
+      : ([...espaceCommissions.virements].sort(
+          (a, b) => a.echeanceLe.getTime() - b.echeanceLe.getTime(),
+        )[0] ?? null);
+  const chiffre: ChiffreVersement | null =
+    espaceCommissions === null
+      ? null
+      : prochain === null
+        ? { genre: "aucun", phrase: ACCUEIL.aucunVirement }
+        : prochain.montants === null
+          ? { genre: "verification", date: jourParis(prochain.echeanceLe) }
+          : {
+              genre: "montant",
+              montant: `${euros(prochain.montants.htCents)} HT`,
+              date: jourParis(prochain.echeanceLe),
+            };
+
+  const fiche = supportsFichesActifs()
+    ? (fichesAffichables().find((f) => f.cle === "journee-ia") ?? null)
+    : null;
+  const entreesClients: EntreeClients[] = [];
+  if (fiche)
+    entreesClients.push({
+      cle: fiche.cle,
+      libelle: T.ficheJourneeIa,
+      action: T.imprimer,
+      icone: "imprimer",
+      href: lienDocument(contexte, `/supports/fiche/${fiche.cle}/pdf`),
+    });
+  if (carteVisiteActive())
+    entreesClients.push({
+      cle: "carte",
+      libelle: T.carte,
+      action: T.telechargerCarte,
+      icone: "telecharger",
+      href: lienDocument(contexte, "/supports/carte/pdf?format=complet&dl=1"),
+    });
+
+  const raccourcis: Raccourci[] = [
+    {
+      cle: "declarer",
+      libelle: T.declarer,
+      icone: "declarer",
+      href: enConsole ? null : `${base}/entreprises#declarer`,
+    },
+  ];
+  if (fiche)
+    raccourcis.push({
+      cle: "fiche",
+      libelle: T.imprimerFiche,
+      icone: "imprimer",
+      href: lienOnglet(contexte, "/supports#remettre"),
+    });
+  if (carteVisiteActive())
+    raccourcis.push({
+      cle: "carte",
+      libelle: T.telechargerCarte,
+      icone: "telecharger",
+      href: lienDocument(contexte, "/supports/carte/pdf?format=complet&dl=1"),
+    });
+  if (page.etat === "en_ligne")
+    raccourcis.push({
+      cle: "page",
+      libelle: T.partagerPage,
+      icone: "partager",
+      href: lienDocument(contexte, "/ma-page"),
+    });
+
+  return (
+    <EspaceCadre
+      actif="accueil"
+      base={base}
+      id={dossier.id}
+      {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : { contexte })}
+      prenom={dossier.prenom}
+      titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
+    >
+      <div data-accueil-v10="">
+        {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} /> : null}
+
+        {/* DEM-1e : un encart neutre quand une fenêtre de rappel est ouverte. Aucun nombre. */}
+        {demandes?.fenetreOuverte && !enConsole ? (
+          <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[18px]">
+            {TEXTES_DEMANDES.accueilEncart}{" "}
+            <a href={`${base}/demandes`} className={LIEN_LIGNE}>
+              {TEXTES_DEMANDES.accueilEncartLien}
+            </a>
+          </p>
+        ) : null}
+
+        <HerosAccueil prenom={dossier.prenom} contexte={contexte} />
+
+        {aFaire.length > 0 ? (
+          <section className="mt-8" data-a-faire="">
+            <EnTeteSection titre={ACCUEIL.afaireTitre} />
+            <Carte className="mt-3">
+              <ul className="grid gap-1">
+                {aFaire.map((l) => (
+                  <li key={l.texte}>
+                    {l.href ? (
+                      <a href={l.href} className={LIEN_LIGNE}>
+                        {l.texte} →
+                      </a>
+                    ) : l.info ? (
+                      <p className="py-2 text-[18px]">{l.texte}</p>
+                    ) : (
+                      <p className="py-2 text-[18px] font-bold">
+                        <LienInerte texte={l.texte} />
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Carte>
+          </section>
+        ) : null}
+
+        {chiffre ? (
+          <ActiviteEnBref
+            chiffre={chiffre}
+            versesParMois={stats ? stats.mois.slice(-6).map((m) => m.verseCents) : null}
+            href={lienOnglet(contexte, "/stats")}
+          />
+        ) : null}
+
+        <EntreprisesEnCours
+          entreprises={dernieresEnCours(declarations).map((d) => ({
+            id: d.id,
+            nom: d.denomination,
+            etat: texteEtat(d.etat, d.jusquAu, jourParis),
+          }))}
+          hrefToutes={lienOnglet(contexte, "/entreprises")}
+          prochainRdv={
+            prochainRdv
+              ? ACCUEIL.prochainRdv(prochainRdv.denomination, jourParis(prochainRdv.le))
+              : null
+          }
+        />
+        {demandes?.lien && !enConsole ? (
+          <p className="mt-2">
+            <a href={`${base}/demandes`} className={LIEN_LIGNE}>
+              {TEXTES_DEMANDES.accueilLien}
+            </a>
+          </p>
+        ) : null}
+        <PourMesClientsCarte entrees={entreesClients} />
+        <Raccourcis raccourcis={raccourcis} />
+        <Nouveautes items={[]} />
+
+        <section className="mt-8">
+          <EnTeteSection titre={T.questionTitre} phrase={T.questionLigne} />
+          <a href={lienOnglet(contexte, "/aide")} className={`${LIEN_LIGNE} mt-2`}>
+            {T.allerAide} →
+          </a>
+        </section>
+
+        {/* Tant que « Mon compte » (DS-12) n'est pas fusionné : le dépôt des attestations et le compte bancaire. */}
+        {vigilance ? (
+          <section id="depot" className="mt-8 grid scroll-mt-20 gap-3">
+            <ul className="grid gap-3">
+              {PIECES_VIGILANCE.map((t) => {
+                const p = dossier.pieces.find((x) => x.type === t) ?? null;
+                const piece = p
+                  ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier }
+                  : null;
+                const motifLibelle = p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null;
+                return contexte.mode === "console" ? (
+                  <PieceEtat
+                    key={t}
+                    libelle={LIBELLE_PIECE[t]}
+                    piece={piece}
+                    motifLibelle={motifLibelle}
+                  />
+                ) : (
+                  <DepotPiece
+                    key={t}
+                    id={contexte.id}
+                    jeton={contexte.jeton}
+                    type={t}
+                    libelle={LIBELLE_PIECE[t]}
+                    aide={AIDE_PIECE[t]}
+                    piece={piece}
+                    motifLibelle={motifLibelle}
+                    avecDate={t === "vigilance"}
+                  />
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+        <div id="compte" className="mt-8 scroll-mt-20">
+          {sectionCompte ? (
+            contexte.mode === "apporteur" ? (
+              <MonCompteBancaire id={dossier.id} jeton={contexte.jeton} vue={sectionCompte} />
+            ) : (
+              <CompteEtat vue={sectionCompte} />
+            )
+          ) : null}
+        </div>
+      </div>
+    </EspaceCadre>
+  );
+}

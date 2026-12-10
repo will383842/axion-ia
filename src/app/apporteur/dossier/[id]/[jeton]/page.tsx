@@ -23,13 +23,18 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { etatLienDossier, lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
-import { espaceV10Actif } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import {
+  espaceV10Actif,
+  espaceV10Pour,
+} from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
 import { LienNeFonctionnePlus } from "./_v10/acces/LienNeFonctionnePlus";
+import { VueAccueilV10 } from "./_v10/VueAccueilV10";
 import { LienExpire } from "./LienExpire";
 import { VueAccueil } from "./_vues/VueAccueil";
+import type { ContexteEspace } from "./_vues/contexte";
 import { Coquille, EcranEtat } from "./Coquille";
 import { TEXTES } from "./textes";
 
@@ -75,13 +80,13 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   // Mode restreint (retiré ou résilié, argent en jeu) : la vue l'affiche. Fermé : 404 neutre.
   if (!dossier.restreint && etatDeLaPage(dossier.statut) === "neutre") notFound();
   // Appelée comme une fonction (et non montée en JSX) : la page rend l'arbre déjà résolu.
-  return await VueAccueil({
-    dossier,
-    contexte: {
-      mode: "apporteur",
-      id: dossier.id,
-      jeton,
-      base: `/apporteur/dossier/${dossier.id}/${jeton}`,
-    },
-  });
+  const contexte: ContexteEspace = {
+    mode: "apporteur",
+    id: dossier.id,
+    jeton,
+    base: `/apporteur/dossier/${dossier.id}/${jeton}`,
+  };
+  if (espaceV10Pour(dossier.id) && !dossier.restreint && etatDeLaPage(dossier.statut) === "signe")
+    return await VueAccueilV10({ dossier, contexte }); // V10 : interrupteur éteint = ce fichier tel quel
+  return await VueAccueil({ dossier, contexte });
 }
