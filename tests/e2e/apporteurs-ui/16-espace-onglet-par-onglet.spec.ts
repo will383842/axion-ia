@@ -112,7 +112,7 @@ test.describe("@apporteur parcours 16 — espace, téléphone", () => {
           [
             "ma-page",
             "/ma-page",
-            [/Ma page sur le site/, /Votre photo \(nécessaire pour publier la page\)/],
+            [/Ma page web/, /Votre photo \(nécessaire pour publier la page\)/],
           ],
         ];
         for (const [cle, chemin, attendus] of ATTENDU) {
@@ -209,7 +209,7 @@ test.describe("@apporteur parcours 16 — « Besoin d'aide ? » (390 px)", () =>
   });
 });
 
-test.describe("@apporteur parcours 16 — « Ma page sur le site » (390 px)", () => {
+test.describe("@apporteur parcours 16 — « Ma page web » (390 px)", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   async function remplir(page: Page): Promise<void> {
