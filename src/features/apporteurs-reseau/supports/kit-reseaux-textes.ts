@@ -1,0 +1,56 @@
+// Les textes de « Mon kit réseaux ». Phrases courtes, aucun point d'exclamation, « Axion-IA.com » en entier,
+// « collaborateur / collaboratrice » seulement. Le descriptif est le MÊME sur tous les réseaux.
+
+export const KIT_RESEAUX = {
+  famille: {
+    titre: "Mon kit réseaux",
+    quand: "Pour présenter votre activité sur vos réseaux, sans rien inventer.",
+    format: "Parcours pas à pas et images",
+    ouvrir: "Ouvrir le kit",
+    pastille: "Mon kit",
+  },
+  titre: "Mon kit réseaux",
+  intro:
+    "Un parcours pas à pas par réseau, des images à votre nom et un descriptif identique partout. Rien n'est obligatoire : prenez ce qui vous sert.",
+  retour: "Retour à Mes supports",
+  reseauxTitre: "Choisissez un réseau",
+  etapesTitre: "Le parcours pas à pas",
+  etapesBientot: "Les étapes de ce réseau arrivent bientôt.",
+  duree: (d: string) => `Compter ${d}.`,
+  textesTitre: "Vos textes à copier",
+  textesAide: "Copiez chaque texte tel quel dans le champ indiqué.",
+  champ: (nom: string, max: number) => `Champ « ${nom} » (${max} caractères au plus)`,
+  imagesBientot: "Les images de ce réseau arrivent bientôt.",
+  pasDeKit: {
+    "page-hors-ligne": "Votre kit s'ouvre quand votre page est en ligne.",
+    "sans-accord": "Indiquez-le dans Ma page : collaborateur ou collaboratrice.",
+    indisponible: "Votre kit n'est pas disponible pour le moment. Revenez dans quelques minutes.",
+  },
+  /** Kit « sans page » : prénom seul, accueil d'Axion-IA.com, aucune photo. */
+  sansPage: {
+    ligne: "Avec votre page, vos visuels porteront votre photo et un lien à votre nom.",
+    creer: "Créer ma page",
+    refus: "Votre page reste possible à tout moment :",
+    creerDiscret: "Créer ma page",
+    lienTitre: "Le lien d'Axion-IA.com",
+    lienAide: "À placer dans le champ « site web » ou « lien » de chaque réseau.",
+    imagesAide:
+      "Générées avec votre prénom, aux couleurs d'Axion-IA.com. Le logo d'Axion-IA.com n'est jamais modifié.",
+  },
+  etape: (n: number) => `Étape ${n}`,
+  repere: (r: string) => `À repérer : ${r}.`,
+  lienTitre: "Le lien de votre page",
+  lienAide: "À placer dans le champ « site web » ou « lien » de chaque réseau.",
+  imagesTitre: "Vos images",
+  imagesAide:
+    "Générées à votre nom, aux couleurs de votre page. Le logo d'Axion-IA.com n'est jamais modifié.",
+  telecharger: "Télécharger l'image",
+  photoRequise: "Cette image s'affiche dès que votre photo est validée sur votre page (Ma page).",
+  promptTitre: "Un prompt pour optimiser ma photo",
+  promptAide:
+    "Copiez ce texte dans l'outil d'image de votre choix, avec votre photo. Votre visage n'est jamais changé.",
+  prompt:
+    "Améliore cette photo de profil professionnelle : lumière douce et naturelle, fond uni et sobre, cadrage serré sur les épaules, netteté sur le regard. Ne modifie jamais mon visage : mêmes traits, même expression, même teint, même coiffure, aucun lissage de la peau. Garde un rendu réaliste, sans filtre ni effet artistique.",
+  promptEtiquette: "Texte à copier",
+  bientot: "Bientôt disponible. Revenez dans quelques jours.",
+} as const;

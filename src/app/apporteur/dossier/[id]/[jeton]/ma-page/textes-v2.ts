@@ -51,7 +51,7 @@ export const TEXTES_MA_PAGE_V2 = {
   boutonPreparer: "Préparer ma page",
   sousBouton:
     "Nous mettons vos réponses en forme, puis vous voyez votre page avant de l'envoyer à Axion-IA.com.",
-  manque: "Il manque quelques éléments pour préparer votre page :",
+  manque: "Il manque quelque chose avant de préparer votre page",
   pastilles: {
     photo: "Photo",
     vous: "Vous",
@@ -104,6 +104,7 @@ export const TEXTES_MA_PAGE_V2 = {
       "Cette photo est trop petite (moins de 400 pixels de côté). Choisissez-en une plus grande.",
     photo_lourde:
       "Cette photo dépasse 5 Mo. Choisissez-en une plus légère, ou prenez-la depuis votre téléphone : elle sera réduite toute seule.",
+    photo_espace: "Votre photo d'espace ne convient pas pour la page : choisissez-en une autre.",
     accord: "Pour publier votre page, cochez la case de l'accord de publication.",
     limite: "Trop de tentatives. Réessayez dans une heure : vos réponses sont gardées.",
     erreur:
@@ -111,6 +112,9 @@ export const TEXTES_MA_PAGE_V2 = {
     indisponible:
       "Cette demande n'est pas disponible pour le moment. Si vous pensez qu'il s'agit d'une erreur, écrivez-nous depuis votre espace.",
   } as Record<string, string>,
+  /** Sous un champ trop court : « Encore N caractères ». */
+  encore: (n: number) =>
+    `Encore ${n} caractère${n > 1 ? "s" : ""} : quelques phrases de plus suffisent.`,
   preparationTitre: "Nous préparons votre page",
   preparationTexte:
     "Nous mettons vos réponses en forme, sans en changer le sens. Cela prend en général moins d'une minute. Cette page se met à jour toute seule.",
@@ -165,5 +169,6 @@ export const ANCRE_ERREUR_V2: Record<string, string> = {
   photo_format: "#groupe-photo",
   photo_petite: "#groupe-photo",
   photo_lourde: "#groupe-photo",
+  photo_espace: "#groupe-photo",
   accord: "#groupe-accord",
 };
