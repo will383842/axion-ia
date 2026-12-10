@@ -204,6 +204,7 @@ const prisma = new PrismaClient();
 const INTERRUPTEURS = [
   "APPORTEUR_MES_COMMISSIONS_ENABLED",
   "APPORTEUR_SUPPORTS_FICHES_ENABLED",
+  "APPORTEUR_KIT_RESEAUX_ENABLED",
   "APPORTEUR_CARTE_VISITE_ENABLED",
   "APPORTEUR_CHALLENGES_ESPACE_ENABLED",
 ] as const;
@@ -1184,6 +1185,13 @@ const PAGES: PageDef[] = [
   {
     nom: "supports",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/supports/page") as never,
+    temoin: "rend",
+    neutre: "reserve",
+  },
+  {
+    nom: "supports/kit-reseaux",
+    charger: () =>
+      import("@/app/apporteur/dossier/[id]/[jeton]/supports/kit-reseaux/page") as never,
     temoin: "rend",
     neutre: "reserve",
   },
