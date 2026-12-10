@@ -18,6 +18,8 @@
  * ne leur passe que ce qu'ils doivent dire.
  */
 
+import { assurerCodeReservation } from "./code-reservation-base";
+import { lienReservationActif } from "./interrupteur-lien-reservation";
 import "server-only";
 import {
   avecRelanceSerialisation,
@@ -671,6 +673,11 @@ export async function creerPresentation(
   }
   // Ne lève jamais : la présentation est déjà écrite.
   await enregistrerConstat(cree.id, constat, maintenant);
+  // Lien de réservation personnel : code posé APRÈS la création, hors transaction et hors verrou (aucune règle de
+  // déclaration n'en dépend). Éteint : rien. Colonne absente ou toute erreur : la déclaration reste créée.
+  if (lienReservationActif() && !("attente" in cree && cree.attente)) {
+    await assurerCodeReservation(cree.id).catch(() => null);
+  }
   // Art. 3.5 : déclaration née écartée sur une entreprise prise en charge par la Société : l'apporteur
   // est informé que l'entreprise n'est pas disponible (sans dire qui l'occupe). Fail-soft.
   if ("attente" in cree && cree.attente) await repondreEntrepriseDejaPrise(cree.id, cree.attente);
