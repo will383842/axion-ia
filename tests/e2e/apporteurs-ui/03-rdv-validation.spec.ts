@@ -4,7 +4,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
-import { aujourdhuiParis, refuserCookies, siretDe } from "./outillage/aides";
+import {
+  aujourdhuiParis,
+  refuserCookies,
+  remplirPersonneEtAdresse,
+  siretDe,
+} from "./outillage/aides";
 import {
   apporteurMonde,
   capturer,
@@ -29,7 +34,7 @@ async function declarer(page: Page, lien: string, siren: string, nom: string): P
     .first()
     .fill(siretDe(siren));
   await page.getByLabel("Nom de l'entreprise", { exact: false }).first().fill(nom);
-  await page.locator('input[name="personneNom"]').fill("Dupont Fictif");
+  await remplirPersonneEtAdresse(page);
   await page.locator('input[name="personneFonction"]').fill("Directrice");
   await page.locator('input[name="personneEmail"]').fill("contact.fictif@exemple.invalid");
   await page.locator('input[name="personneTelephone"]').fill("0639980001");
