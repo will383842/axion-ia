@@ -51,6 +51,7 @@ import {
 import type { AdminNotificationItem } from "@/components/admin/ui";
 import { unstable_cache } from "next/cache";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { entreesApporteursV10 } from "@/features/apporteurs-reseau/design-v10/entrees-console-v10";
 import { buildAdminNav, type AdminNavItem } from "@/lib/admin-nav";
 import { AdminCommandPalette } from "./AdminCommandPalette";
 import { getFailedJobsCount } from "@/server/actions/content-gen/jobs";
@@ -253,6 +254,8 @@ function buildNav(
         missions: entreesFormateurs.missions,
       },
       virementsAFaire,
+      // Lot DS-20 : `undefined` tant que la console V10 est éteinte = la barre d'avant.
+      apporteursV10: entreesApporteursV10(),
     }),
   ];
 }
