@@ -61,3 +61,40 @@ export const dateLongue = (d: Date): string =>
 
 export const euros = (cents: number): string =>
   `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+
+/** « Factures et relevés » (E-05b). Les phrases de l'ancienne page sont reprises mot pour mot (`TEXTES_ANCIENS`). */
+export const TEXTES_FACTURES_V10 = {
+  titre: "Factures et relevés",
+  intro:
+    "Vos autofactures sont émises automatiquement dès que le client a réglé la prestation en totalité. Vous les recevez aussi par e-mail.",
+  facturesTitre: "Mes factures",
+  relevesTitre: "Mes relevés mensuels",
+  relevesPhrase: "Chaque mois, un relevé récapitulatif du mois précédent vous est envoyé.",
+  facture: "Facture",
+  avoir: "Avoir",
+  telecharger: "Télécharger",
+  videPhrase: "Aucune pièce pour l'instant",
+  videAide: "Vos factures et vos relevés apparaîtront ici.",
+  numero: "Numéro",
+  montantHt: (m: string) => `${m} hors taxes`,
+  libelleFacture: (n: string) => `Facture ${n}`,
+  libelleAvoir: (n: string) => `Avoir ${n}`,
+  telechargerPieceAria: (genre: "facture" | "avoir", n: string) =>
+    `Télécharger ${genre === "facture" ? "la facture" : "l'avoir"} ${n}`,
+  telechargerReleveAria: (n: string) => `Télécharger le relevé ${n}`,
+} as const;
+
+/** « La grille » (E-05c). Aucun chiffre ici : tout vient de `grilleDeReference()`. */
+export const TEXTES_GRILLE_V10 = {
+  titre: "La grille",
+  intro: "Ce que prévoit votre contrat pour chaque type de prestation.",
+  sousContrat:
+    "Produits créés après la signature de votre contrat : annexe 1, A1.7. Les produits de votre contrat gardent la commission qui y figure.",
+  parPrestation: "Commission par prestation",
+  hors: "Montants hors taxes. Une commission est due dans les conditions de votre contrat.",
+  publiee: (le: string) =>
+    `Grille publiée le ${le} ; chaque ligne indique depuis quand son montant s'applique.`,
+  depuisLe: "Depuis le",
+  telechargerFiche: "Télécharger la fiche des commissions",
+  retourEspace: "Retour à mon espace",
+} as const;
