@@ -18,6 +18,8 @@ export interface SupportCatalogue {
   motsCles: readonly string[];
   publics: readonly string[];
   format: "A4" | "A5";
+  /** Nombre de pages du PDF (défaut : 1). L'affiche Journée IA est un recto-verso : 2. */
+  pages?: 1 | 2;
   /** Pour qui : `client` (remise à un client) ou `apporteur` (pour lui seul, jamais remise). */
   audience: "client" | "apporteur";
   /** Sorties servies : « bureau » seul pour un document qui ne va pas chez l'imprimeur (S11, S17). */
@@ -30,19 +32,27 @@ export interface SupportCatalogue {
   valideeParWill: boolean;
 }
 
+/** La clé de l'affiche Journée IA (S03) : la seule fiche derrière l'interrupteur `equipe.apporteur_affiche_journee_ia`. */
+export const CLE_AFFICHE_JOURNEE_IA = "journee-ia";
+
 export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
   {
-    cle: "journee-ia",
+    cle: CLE_AFFICHE_JOURNEE_IA,
     id: "S03",
     categorie: "Parler d'un sujet",
-    titre: "La Journée IA",
-    motsCles: ["journée", "audit", "formation", "garantie", "prix"],
-    publics: ["TPE", "PME"],
+    titre: "La Journée IA : l'affiche à mon nom",
+    motsCles: ["journée", "affiche", "audit", "formation", "10 000", "remboursée", "prix"],
+    publics: ["Entreprises", "Associations", "Collectivités"],
+    // Recto + verso A4, remplie seule au nom de l'apporteur (nom, photo, téléphone, QR de sa page). Elle REMPLACE
+    // toute autre fiche Journée IA (décision de Will, 10/12/2026). Servie seulement si l'interrupteur
+    // `equipe.apporteur_affiche_journee_ia` est allumé (route et hub) : éteinte tant que ses quatre conditions
+    // ne sont pas réunies.
     format: "A4",
+    pages: 2,
     audience: "client",
     sorties: ["bureau", "imprimeur"],
     quand: "L'entreprise veut commencer concrètement, en une journée.",
-    pourQui: "Dirigeants de TPE et PME",
+    pourQui: "Entreprises, associations, collectivités",
     valideeParWill: true,
   },
   {
@@ -189,7 +199,7 @@ export function familleDe(f: SupportCatalogue): "remettre" | "pour-moi" {
 
 /** Le texte « A4 · 1 page » de la carte. */
 export function formatLibelle(f: SupportCatalogue): string {
-  return `${f.format} · 1 page`;
+  return f.pages === 2 ? `${f.format} · recto-verso` : `${f.format} · 1 page`;
 }
 
 /** Recherche simple, sans accent ni casse, sur le titre et les mots-clés. Vide : tout. */

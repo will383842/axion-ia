@@ -670,7 +670,8 @@ const ROUTES: Route[] = [
     appel: faire(
       () => import("@/app/apporteur/dossier/[id]/[jeton]/supports/fiche/[cle]/pdf/route"),
     ),
-    fixe: () => ({ cle: "journee-ia" }),
+    // « services » : fiche générique, toujours servie. La Journée IA est derrière son propre interrupteur (éteint).
+    fixe: () => ({ cle: "services" }),
     temoin200: true,
   },
   {
