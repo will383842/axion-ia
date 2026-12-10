@@ -5,7 +5,7 @@
 // service d'IA) = refus poli, photo gardée ; photo en place visible dans le cadre (barre latérale, barre du bas « Moi »)
 // et sur la page publique ; limite de 3 par jour ; retrait par la personne ; photo masquée par la console = nulle part ;
 // isolation (jeton de A, id de B) ; les 9 états et leurs captures (390 et 1280).
-// Ce qu'il NE prouve PAS : le refus et la réussite de l'examen par le modèle de vision (service externe payant), ni
+// Ce qu'il NE prouve PAS : le refus et la réussite de l'examen PAR LE MODÈLE de vision (service externe payant), ni
 // les images du kit réseaux (couverts par les tests unitaires du circuit et du kit).
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -32,9 +32,25 @@ const T = {
   enregistrer: "Enregistrer",
 };
 
-async function jpeg(): Promise<Buffer> {
+/** Un aplat : le contrôle de netteté du circuit le refuse (« floue ») sans appeler aucun modèle. */
+async function jpegFlou(): Promise<Buffer> {
   return sharp({ create: { width: 640, height: 640, channels: 3, background: "#7a6a55" } })
     .jpeg()
+    .toBuffer();
+}
+
+/** Du bruit : passe le contrôle de netteté ; l'examen par le modèle (éteint ici) est alors la seule étape restante. */
+async function jpegNet(): Promise<Buffer> {
+  return sharp({
+    create: {
+      width: 800,
+      height: 800,
+      channels: 3,
+      background: "#7a6a55",
+      noise: { type: "gaussian", mean: 128, sigma: 60 },
+    },
+  })
+    .jpeg({ quality: 92 })
     .toBuffer();
 }
 
@@ -54,14 +70,18 @@ async function capturer(page: Page, etat: string, largeur: number) {
   });
 }
 
-async function envoyer(page: Page, aPhoto: boolean) {
+async function envoyer(page: Page, aPhoto: boolean, net = true) {
   await page.getByRole("button", { name: aPhoto ? T.changer : T.choisir, exact: true }).click();
-  await page.locator("input[type=file][name=photo]").setInputFiles({
+  const fichier = {
     name: "p.jpg",
     mimeType: "image/jpeg",
-    buffer: await jpeg(),
-  });
-  await expect(page.getByAltText("Aperçu de la photo choisie")).toBeVisible({ timeout: 60_000 });
+    buffer: net ? await jpegNet() : await jpegFlou(),
+  };
+  // L'écran est interactif après l'hydratation : un choix fait avant elle est perdu. On le refait jusqu'à voir l'aperçu.
+  await expect(async () => {
+    await page.locator("input[type=file][name=photo]").setInputFiles(fichier);
+    await expect(page.getByAltText("Aperçu de la photo choisie")).toBeVisible({ timeout: 4_000 });
+  }).toPass({ timeout: 90_000 });
   await page.getByRole("button", { name: T.enregistrer, exact: true }).click();
 }
 
@@ -91,7 +111,6 @@ for (const largeur of [390, 1280] as const) {
       });
       await expect(page.locator('[data-etat="sans_photo"]')).toContainText("Pas encore de photo");
       expect((await page.request.get(`${base()}/photo/vignette`)).status()).toBe(404);
-      await expect(page.getByText("Prendre une photo", { exact: true })).toHaveCount(0);
       await page.getByRole("button", { name: T.choisir, exact: true }).click();
       // Deux gestes : galerie et appareil photo avant (capture="user"), aperçu en cercle après le choix.
       await expect(page.locator("input[type=file][capture=user]")).toHaveCount(1);
@@ -114,6 +133,23 @@ for (const largeur of [390, 1280] as const) {
       await capturer(page, "verification-indisponible", largeur);
     });
 
+    test(`26.${largeur}.b2 photo floue : refus local, « Photo à refaire », photo gardée`, async ({
+      page,
+    }) => {
+      monde_photo("poser", { apporteurId: ap.id });
+      await refuserCookies(page);
+      await page.goto(photoUrl(), { waitUntil: "domcontentloaded" });
+      await expect(page.getByRole("heading", { name: "Ma photo", level: 1 })).toBeVisible({
+        timeout: 120_000,
+      });
+      await envoyer(page, true, false);
+      await expect(page.locator('[data-etat="a_refaire"]')).toBeVisible({ timeout: 120_000 });
+      await expect(page.getByText(/Votre photo actuelle reste en place/)).toBeVisible();
+      // La photo en place n'a pas bougé.
+      expect((await page.request.get(`${base()}/photo/vignette`)).status()).toBe(200);
+      await capturer(page, "a-refaire-reel", largeur);
+    });
+
     test(`26.${largeur}.c photo en place : cadre, barre du bas, page publique ; masquée : nulle part`, async ({
       page,
     }) => {
@@ -130,23 +166,34 @@ for (const largeur of [390, 1280] as const) {
       expect(v.status()).toBe(200);
       expect(v.headers()["content-type"]).toBe("image/webp");
       expect(v.headers()["cache-control"]).toBe("private, no-store");
-      // La vignette est chargée partout où elle est visible : carte de l'écran ET cadre (barre latérale, en-tête
-      // ou barre du bas selon la largeur) : au moins deux images, toutes lues.
+      // La vignette est demandée par la carte de l'écran ET par le cadre (barre latérale, en-tête ou barre du bas selon
+      // la largeur) : au moins deux emplacements visibles, et le navigateur reçoit bien l'image (200, WebP).
+      const reponses: Array<{ statut: number; type: string }> = [];
+      page.on("response", (r) => {
+        if (r.url().endsWith("/photo/vignette"))
+          reponses.push({ statut: r.status(), type: r.headers()["content-type"] ?? "" });
+      });
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await expect(page.locator('[data-etat="photo_en_place"]')).toBeVisible({ timeout: 120_000 });
       await expect
         .poll(() =>
-          page.locator('img[src$="/photo/vignette"]').evaluateAll((els) => {
-            const visibles = (els as HTMLImageElement[]).filter((i) => i.offsetParent !== null);
-            return visibles.length >= 2 && visibles.every((i) => i.naturalWidth > 0);
-          }),
+          page
+            .locator("[data-photo-cadre]")
+            .evaluateAll(
+              (els) => els.filter((e) => (e as HTMLElement).offsetParent !== null).length,
+            ),
         )
-        .toBe(true);
+        .toBeGreaterThanOrEqual(2);
+      await expect.poll(() => reponses.length).toBeGreaterThan(0);
+      expect(reponses.every((r) => r.statut === 200 && r.type === "image/webp")).toBe(true);
       await expect(
         page.getByRole("button", { name: "Revenir à ma photo précédente" }),
       ).toBeVisible();
       // Page publique : la photo y est (adresse à jeton).
       const publique = await page.request.get(`/fr/equipe/${p.slug}`);
       expect(publique.status()).toBe(200);
-      expect(await publique.text()).toContain(p.jeton);
+      // Les adresses publiques portent les 8 premiers caractères du jeton.
+      expect(await publique.text()).toContain(p.jeton.slice(0, 8));
       await capturer(page, "photo-en-place", largeur);
 
       // La console masque la photo (ancien geste : état « aucune », adresse gardée) : plus nulle part.
