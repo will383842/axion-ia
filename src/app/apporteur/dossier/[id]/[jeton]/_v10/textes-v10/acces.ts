@@ -18,9 +18,6 @@ export const TEXTES_ACCES = {
     phrase: "Saisissez l'adresse e-mail de votre contrat. Nous vous envoyons un lien.",
     deconnecte: "Vous êtes déconnecté. Le lien que vous utilisiez ne fonctionne plus.",
   },
-  envoye: {
-    phrase: "Regardez votre boîte e-mail. Le message arrive en quelques minutes.",
-  },
   pasDeMessage: {
     titre: "Pas de message ?",
     phrase:

@@ -31,7 +31,7 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
 vi.mock("../../actions-lien-expire", () => ({ demanderNouveauLien: vi.fn() }));
 vi.mock("@/app/apporteur/dossier/retrouver/actions", () => ({ demanderLienEspace: vi.fn() }));
 
-import { metadata } from "@/app/apporteur/layout";
+import { generateMetadata } from "@/app/apporteur/layout";
 
 import { LienExpire } from "../../LienExpire";
 import DossierIntrouvable from "../../not-found";
@@ -58,16 +58,16 @@ afterEach(() => {
 });
 
 describe("défauts corrigés (Z9)", () => {
-  it("LienExpire : le bouton porte une couleur DÉFINIE, dans les deux rendus", () => {
-    for (const integre of [false, true]) {
-      const h1 = html(<LienExpire id={ID} jeton="x" integre={integre} />);
-      expect(h1).not.toContain("--color-brand");
-      expect(h1).toContain("bg-terracotta");
-    }
+  it("LienExpire : le bouton V10 (integre) porte une couleur DÉFINIE ; éteint = rendu de main", () => {
+    const neuf = html(<LienExpire id={ID} jeton="x" integre />);
+    expect(neuf).not.toContain("--color-brand");
+    expect(neuf).toContain("bg-terracotta");
   });
 
-  it("le titre de la page porte « Axion-IA.com »", () => {
-    expect(String(metadata.title)).toBe("Dossier d'apporteur — Axion-IA.com");
+  it("le titre de la page porte « Axion-IA.com » seulement interrupteur allumé", () => {
+    expect(String(generateMetadata().title)).toBe("Dossier d'apporteur — Axion-IA");
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    expect(String(generateMetadata().title)).toBe("Dossier d'apporteur — Axion-IA.com");
   });
 });
 
@@ -157,6 +157,7 @@ describe("après l'envoi : la même réponse pour toute adresse", () => {
   it("LienEnvoye ne dépend d'aucune donnée : deux rendus identiques", () => {
     expect(html(<LienEnvoye />)).toBe(html(<LienEnvoye />));
     expect(html(<LienEnvoye />)).not.toMatch(/exemple\.invalid|prénom/i);
+    expect(html(<LienEnvoye />)).not.toContain("Regardez votre boîte e-mail");
   });
 });
 

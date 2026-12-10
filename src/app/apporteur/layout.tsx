@@ -9,6 +9,8 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "../globals.css";
 
+import { espaceV10Actif } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+
 const manrope = localFont({
   src: [
     { path: "../../fonts/manrope-latin-var.woff2", weight: "400", style: "normal" },
@@ -25,15 +27,20 @@ const fraunces = localFont({
   adjustFontFallback: "Times New Roman",
 });
 
-export const metadata: Metadata = {
-  // Valeur fixe pour taire l'avertissement de Next sur l'image OG racine héritée.
-  metadataBase: new URL("https://axion-ia.com"),
-  title: "Dossier d'apporteur — Axion-IA.com",
-  robots: { index: false, follow: false, nocache: true },
-  referrer: "same-origin",
-  openGraph: null,
-  twitter: null,
-};
+export function generateMetadata(): Metadata {
+  return {
+    // Valeur fixe pour taire l'avertissement de Next sur l'image OG racine héritée.
+    metadataBase: new URL("https://axion-ia.com"),
+    // Le titre ne change que interrupteur V10 allumé ; éteint = celui de main.
+    title: espaceV10Actif()
+      ? "Dossier d'apporteur — Axion-IA.com"
+      : "Dossier d'apporteur — Axion-IA",
+    robots: { index: false, follow: false, nocache: true },
+    referrer: "same-origin",
+    openGraph: null,
+    twitter: null,
+  };
+}
 
 export default function ApporteurLayout({ children }: { children: React.ReactNode }) {
   return (

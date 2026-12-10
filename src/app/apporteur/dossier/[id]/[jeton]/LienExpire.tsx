@@ -21,39 +21,51 @@ export function LienExpire({
     demanderNouveauLien,
     undefined,
   );
-  const formulaire = (
-    <>
-      <form action={action} className={integre ? "" : "mt-6"}>
+  if (integre) {
+    return (
+      <>
+        <form action={action}>
+          <input type="hidden" name="id" value={id} />
+          <input type="hidden" name="jeton" value={jeton} />
+          <button
+            type="submit"
+            disabled={enCours || etat?.envoye === true}
+            className="bg-terracotta hover:bg-terracotta-deep min-h-[56px] w-full rounded-xl px-6 text-[17px] font-bold text-white disabled:opacity-60"
+          >
+            Recevoir le lien de mon espace
+          </button>
+        </form>
+        {etat ? (
+          <p role="status" className="text-fg text-[18px]">
+            {etat.message}
+          </p>
+        ) : null}
+      </>
+    );
+  }
+  return (
+    <main className="mx-auto max-w-xl px-4 py-16">
+      <h1 className="text-2xl font-semibold">Ce lien a expiré</h1>
+      <p className="mt-4">
+        Pour votre sécurité, le lien de votre dossier n&apos;est valable que 30 jours. Vos
+        informations déjà saisies sont conservées.
+      </p>
+      <form action={action} className="mt-6">
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="jeton" value={jeton} />
         <button
           type="submit"
           disabled={enCours || etat?.envoye === true}
-          className={
-            integre
-              ? "bg-terracotta hover:bg-terracotta-deep min-h-[56px] w-full rounded-xl px-6 text-[17px] font-bold text-white disabled:opacity-60"
-              : "bg-terracotta hover:bg-terracotta-deep min-h-[48px] rounded-xl px-5 text-[17px] font-bold text-white disabled:opacity-60"
-          }
+          className="rounded-md bg-[var(--color-brand)] px-5 py-3 font-medium text-white disabled:opacity-60"
         >
-          {integre ? "Recevoir le lien de mon espace" : "Recevoir un nouveau lien"}
+          Recevoir un nouveau lien
         </button>
       </form>
       {etat ? (
-        <p role="status" className={integre ? "text-fg text-[18px]" : "mt-4 text-[17px]"}>
+        <p role="status" className="mt-4">
           {etat.message}
         </p>
       ) : null}
-    </>
-  );
-  if (integre) return formulaire;
-  return (
-    <main className="mx-auto max-w-xl px-4 py-16">
-      <h1 className="text-[28px] leading-tight font-semibold">Ce lien a expiré</h1>
-      <p className="mt-4 text-[17px]">
-        Pour votre sécurité, le lien de votre dossier n&apos;est valable que 30 jours. Vos
-        informations déjà saisies sont conservées.
-      </p>
-      {formulaire}
     </main>
   );
 }
