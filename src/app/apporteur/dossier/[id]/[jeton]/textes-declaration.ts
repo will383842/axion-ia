@@ -9,6 +9,8 @@ export const TEXTES_DECLARATION = {
   // Contrat 2.6 : l'attribution porte sur l'établissement visité.
   siret: "Numéro SIRET de l'établissement visité (14 chiffres)",
   denomination: "Nom de l'entreprise",
+  indiceNom: (nom: string) =>
+    `Nom indiqué sur la demande : ${nom}. Écrivez-le ci-dessous en deux champs.`,
   prenom: "Prénom",
   nomFamille: "Nom",
   fonction: "Poste (fonction dans l'entreprise)",

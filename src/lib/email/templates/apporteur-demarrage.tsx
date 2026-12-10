@@ -197,8 +197,8 @@ export const COPY_DEMARRAGE = {
       "Ouvrez votre lien personnel, celui de votre dossier : le formulaire « Déclarer une entreprise » vous y attend. Il demande :",
     cta: "Déclarer une entreprise",
     champs: [
-      "le nom de l'entreprise et le numéro SIRET de l'établissement visité ;",
-      "la personne rencontrée : son prénom, son nom, son poste, son e-mail, sa ligne directe ou son portable et l'adresse de l'établissement ;",
+      "le nom de l'entreprise, le numéro SIRET et l'adresse de l'établissement visité ;",
+      "la personne rencontrée : son prénom, son nom, son poste, son e-mail, sa ligne directe ou son portable ;",
       "la date de votre échange.",
     ],
     prevenir:

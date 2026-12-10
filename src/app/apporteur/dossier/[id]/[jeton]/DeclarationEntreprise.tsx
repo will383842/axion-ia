@@ -9,7 +9,7 @@
 // préremplis depuis le registre par le SIRET ; si le registre ne répond pas, l'apporteur les écrit :
 // la déclaration n'est jamais bloquée. Rien n'est envoyé à l'entreprise.
 
-import { useId, useState, useTransition } from "react";
+import { useEffect, useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { validerDeclaration } from "@/features/apporteurs-reseau/declaration-champs";
@@ -62,6 +62,14 @@ function Champ({
       />
     </div>
   );
+}
+
+/** Deux mots, sans chiffre ni ponctuation de liste : le découpage prénom / nom est alors évident. */
+export function decouperNomEvident(nom: string): { prenom: string; nomFamille: string } | null {
+  const mots = nom.trim().split(/\s+/).filter(Boolean);
+  if (mots.length !== 2) return null;
+  if (mots.some((m) => !/^[\p{L}][\p{L}'’-]*$/u.test(m))) return null;
+  return { prenom: mots[0]!, nomFamille: mots[1]! };
 }
 
 /** [E9c] Ce qu'une demande venue de la page donne déjà ; la date du contact reste à saisir. */
@@ -132,6 +140,16 @@ export function DeclarationEntreprise({
       });
     } else setRegistreMuet(true);
   }
+
+  // Demande déjà remplie avec un SIRET : l'adresse est cherchée au registre dès l'ouverture.
+  useEffect(() => {
+    if (prerempli?.siret) completerNom(prerempli.siret).catch(() => setRegistreMuet(true));
+    // Une seule fois, à l'ouverture.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const nomDecoupe = prerempli?.personneNom ? decouperNomEvident(prerempli.personneNom) : null;
+  const indiceNom = prerempli?.personneNom && !nomDecoupe ? prerempli.personneNom.trim() : "";
 
   function envoyer(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -252,8 +270,21 @@ export function DeclarationEntreprise({
         </fieldset>
         <fieldset className="grid gap-3">
           <legend className="text-[18px] font-bold">{T.personne}</legend>
-          <Champ uid={uid} nom="personnePrenom" libelle={T.prenom} longueur={75} />
-          <Champ uid={uid} nom="personneNomFamille" libelle={T.nomFamille} longueur={75} />
+          {indiceNom ? <p className="text-fg-soft text-[18px]">{T.indiceNom(indiceNom)}</p> : null}
+          <Champ
+            uid={uid}
+            nom="personnePrenom"
+            libelle={T.prenom}
+            longueur={75}
+            defaultValue={nomDecoupe?.prenom}
+          />
+          <Champ
+            uid={uid}
+            nom="personneNomFamille"
+            libelle={T.nomFamille}
+            longueur={75}
+            defaultValue={nomDecoupe?.nomFamille}
+          />
           <Champ uid={uid} nom="personneFonction" libelle={T.fonction} longueur={150} />
           <Champ
             uid={uid}
