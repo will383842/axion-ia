@@ -16,3 +16,23 @@ export const TEXTES_CADRE = {
   deconnexionExplication: "Tous vos liens d'accès seront coupés.",
   deconnexionConfirmer: "Me déconnecter",
 } as const;
+
+/** Le menu de la maquette (lot DS-14) : libellés du panneau, puis de la barre du bas (14 px, mots courts). */
+export const TEXTES_MENU_MAQUETTE = {
+  accueil: "Accueil",
+  entreprises: "Mes entreprises",
+  commissions: "Mes commissions",
+  supports: "Pour mes clients",
+  pourmoi: "Pour moi",
+  documents: "Mon compte",
+  aide: "Aide",
+  court: {
+    accueil: "Accueil",
+    entreprises: "Entreprises",
+    commissions: "Commissions",
+    supports: "Clients",
+    pourmoi: "Moi",
+    documents: "Compte",
+    aide: "Aide",
+  },
+} as const;

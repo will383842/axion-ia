@@ -70,6 +70,10 @@
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
+    "/apporteur/dossier/[id]/[jeton]/pour-moi": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
     "/apporteur/dossier/[id]/[jeton]/outils": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
