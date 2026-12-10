@@ -19,6 +19,12 @@ import { clePalette } from "@/features/apporteurs-reseau/carte-visite-palettes";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import {
+  afficheJourneeIaActive,
+  lireModeleAffiche,
+} from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
+import { rendreAfficheJourneeIaPdf } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-pdf";
+import { CLE_AFFICHE_JOURNEE_IA } from "@/features/apporteurs-reseau/supports/affiche-journee-ia";
 import { ficheServie } from "@/features/apporteurs-reseau/supports/catalogue";
 import { rendreAideMemoirePdf } from "@/features/apporteurs-reseau/supports/aide-memoire-pdf";
 import {
@@ -60,6 +66,9 @@ export async function GET(
   // Liste blanche AVANT tout accès : une clé inconnue ou non validée ne coûte ni débit ni base.
   const fiche = ficheServie(cle);
   if (!fiche) return introuvable();
+  // L'affiche Journée IA a son propre interrupteur (éteint par défaut) : éteint, elle n'existe pas (404 neutre).
+  if (fiche.cle === CLE_AFFICHE_JOURNEE_IA && !(await afficheJourneeIaActive()))
+    return introuvable();
   let ip: string | null = null;
   try {
     ip = hashIp(await getClientIp());
@@ -83,6 +92,16 @@ export async function GET(
     if (fiche.cle === "aide-memoire") {
       const octets = await rendreAideMemoirePdf(textesAideMemoire());
       return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", "bureau");
+    }
+    // L'AFFICHE Journée IA (recto + verso) : remplie au nom de CET apporteur ; ni code de carte, ni accord à choisir.
+    if (fiche.cle === CLE_AFFICHE_JOURNEE_IA) {
+      const sortieAffiche = sortieDe(q.get("sortie"));
+      if (!fiche.sorties.includes(sortieAffiche)) return introuvable();
+      const octets = await rendreAfficheJourneeIaPdf(
+        await lireModeleAffiche(dossier),
+        sortieAffiche,
+      );
+      return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", sortieAffiche, fiche.format);
     }
     const textes = textesDeLaFiche(fiche.cle);
     if (!textes) return introuvable();

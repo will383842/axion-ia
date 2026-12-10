@@ -5,6 +5,7 @@
 // Hauteurs de carte libres mais sans image : CLS nul.
 
 import {
+  CLE_AFFICHE_JOURNEE_IA,
   familleDe,
   fichesAffichables,
   fichesCorrespondantes,
@@ -112,6 +113,11 @@ export interface PropsVueMesSupports {
   readonly accord?: "m" | "f" | null;
   /** « Mon kit réseaux » (interrupteur `APPORTEUR_KIT_RESEAUX_ENABLED`) : la 4e famille, absente si éteint. */
   readonly kitReseaux?: boolean;
+  /**
+   * L'affiche Journée IA (interrupteur `equipe.apporteur_affiche_journee_ia`) : absente de la liste tant qu'il est
+   * éteint (défaut).
+   */
+  readonly afficheJourneeIa?: boolean;
 }
 
 export function VueMesSupports({
@@ -120,9 +126,12 @@ export function VueMesSupports({
   carte,
   accord = null,
   kitReseaux = false,
+  afficheJourneeIa = false,
 }: PropsVueMesSupports): React.JSX.Element {
   const recherche = q.trim();
-  const toutes = fichesAffichables();
+  const toutes = fichesAffichables().filter(
+    (f) => f.cle !== CLE_AFFICHE_JOURNEE_IA || afficheJourneeIa,
+  );
   const trouvees = fichesCorrespondantes(toutes, recherche);
   const aRemettre = trouvees.filter((f) => familleDe(f) === "remettre");
   const pourMoi = trouvees.filter((f) => familleDe(f) === "pour-moi");

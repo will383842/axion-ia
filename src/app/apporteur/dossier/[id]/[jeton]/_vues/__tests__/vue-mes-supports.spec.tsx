@@ -36,8 +36,11 @@ describe("Mes supports : trois familles", () => {
   });
 
   it("les fiches validées du catalogue, avec Quand / Pour qui / format et un seul bouton", () => {
-    const html = renderToStaticMarkup(<VueMesSupports ctx={apporteur} q="" carte={<p>CARTE</p>} />);
+    const html = renderToStaticMarkup(
+      <VueMesSupports ctx={apporteur} q="" carte={<p>CARTE</p>} afficheJourneeIa />,
+    );
     const t = texte(html);
+    expect(t).toContain("A4 · recto-verso");
     for (const f of CATALOGUE_FICHES.filter((x) => x.valideeParWill)) {
       expect(t).toContain(f.titre);
       expect(html).toContain(`${apporteur.base}/supports/fiche/${f.cle}/pdf`);
@@ -81,9 +84,25 @@ describe("Mes supports : trois familles", () => {
       "journee-ia",
     ]);
     expect(fichesCorrespondantes(CATALOGUE_FICHES, "").length).toBe(CATALOGUE_FICHES.length);
-    const html = renderToStaticMarkup(<VueMesSupports ctx={apporteur} q="journée" carte={null} />);
+    const html = renderToStaticMarkup(
+      <VueMesSupports ctx={apporteur} q="journée" carte={null} afficheJourneeIa />,
+    );
     expect(texte(html)).toContain("La Journée IA");
     expect(texte(html)).not.toContain("tous nos services en une page");
+  });
+
+  it("l'affiche Journée IA est ÉTEINTE par défaut : absente de la liste, même en cherchant « journée »", () => {
+    const tout = renderToStaticMarkup(<VueMesSupports ctx={apporteur} q="" carte={null} />);
+    expect(tout).not.toContain("/supports/fiche/journee-ia/pdf");
+    expect(texte(tout)).not.toContain("La Journée IA");
+    const cherche = renderToStaticMarkup(
+      <VueMesSupports ctx={apporteur} q="journée" carte={null} />,
+    );
+    expect(cherche).not.toContain("/supports/fiche/journee-ia/pdf");
+    const allumee = renderToStaticMarkup(
+      <VueMesSupports ctx={apporteur} q="" carte={null} afficheJourneeIa />,
+    );
+    expect(allumee).toContain("/supports/fiche/journee-ia/pdf");
   });
 
   it("recherche sans résultat : la phrase prévue et le lien « Voir toutes les fiches »", () => {
