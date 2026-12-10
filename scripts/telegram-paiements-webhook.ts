@@ -112,3 +112,6 @@ async function main(): Promise<void> {
 }
 
 void main();
+
+// Fichier traité comme un module : évite la collision de `main` avec les autres scripts (TS2393).
+export {};
