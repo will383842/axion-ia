@@ -16,6 +16,7 @@ vi.mock("./actions-declaration", () => ({
 
 import { DeclarationEntreprise } from "./DeclarationEntreprise";
 import { TEXTES } from "./textes";
+import { TEXTES_DECLARATION as TEXTES_DECL } from "./textes-declaration";
 import { lignesComment } from "./textes-comment";
 
 const ACTUEL = lignesComment(null, 6, 60);
@@ -41,6 +42,9 @@ function remplir(container: HTMLElement, surcharge: Record<string, string> = {})
     const champ = container.querySelector(`input[name="${nom}"]`) as HTMLInputElement | null;
     if (champ) fireEvent.change(champ, { target: { value: valeur } });
   }
+  // Lot 4 : la case « Je l'ai prévenue… » est obligatoire (cochée sauf demande contraire).
+  const prevenue = container.querySelector('input[name="prevenue"]') as HTMLInputElement | null;
+  if (prevenue && surcharge.prevenue !== "non") fireEvent.click(prevenue);
 }
 
 beforeEach(() => vi.clearAllMocks());
@@ -85,6 +89,34 @@ describe("DeclarationEntreprise", () => {
     const actuel = render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} />);
     expect(nulle.container.textContent).toBe(actuel.container.textContent);
     expect(actuel.container.textContent).toContain("réservé 6 mois à compter de votre déclaration");
+  });
+
+  it("lot 4 : la case « Je l'ai prévenue… » est obligatoire, rien n'est envoyé sans elle", async () => {
+    const { container } = render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} />);
+    remplir(container, { prevenue: "non" });
+    expect(container.textContent).toContain(
+      "Je l'ai prévenue qu'Axion-IA.com va lui écrire de ma part",
+    );
+    fireEvent.submit(container.querySelector("form") as HTMLFormElement);
+    expect(await screen.findByText(/Cochez la case/)).toBeTruthy();
+    expect(h.declarer).not.toHaveBeenCalled();
+  });
+
+  it("lot 4 : l'apporteur lit « Nous écrirons à {prénom}… » seulement si l'envoi automatique est programmé", async () => {
+    h.declarer.mockResolvedValue({ ok: true, contactAuto: true });
+    const { container } = render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} />);
+    remplir(container);
+    fireEvent.submit(container.querySelector("form") as HTMLFormElement);
+    expect(
+      await screen.findByText(/Nous écrirons à .+ dans les prochaines heures, de votre part\./),
+    ).toBeTruthy();
+    cleanup();
+    h.declarer.mockResolvedValue({ ok: true });
+    const autre = render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} />);
+    remplir(autre.container);
+    fireEvent.submit(autre.container.querySelector("form") as HTMLFormElement);
+    await screen.findByText(TEXTES_DECL.confirmationTitre);
+    expect(autre.container.textContent).not.toContain("Nous écrirons");
   });
 
   it("coupure réseau : message « connexion perdue », saisie conservée", async () => {

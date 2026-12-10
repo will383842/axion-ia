@@ -30,8 +30,10 @@ import { siretValide } from "@/features/apporteurs-reseau/etablissement-presenta
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
 import { TEXTES } from "./textes";
+import { TEXTES_DECLARATION } from "./textes-declaration";
 
-export type ResultatDeclarationAction = { ok: true } | { ok: false; message: string };
+export type ResultatDeclarationAction =
+  { ok: true; contactAuto?: boolean } | { ok: false; message: string };
 export type ResultatRechercheDeclaration =
   | {
       ok: true;
@@ -98,6 +100,9 @@ export async function declarerEntrepriseAction(fd: FormData): Promise<ResultatDe
   if (!(await debitAutorise("declaration"))) return { ok: false, message: TEXTES.trop };
   const dossier = await dossierSigneParLien(lien(fd.get("id")), lien(fd.get("jeton")));
   if (!dossier) return { ok: false, message: MESSAGE_NEUTRE };
+  // Lot 4 : l'e-mail automatique part de la part de l'apporteur, qui doit avoir prévenu la personne.
+  if (fd.get("prevenue") !== "on")
+    return { ok: false, message: TEXTES_DECLARATION.prevenueObligatoire };
   try {
     return await declarerEntreprise(dossier.id, {
       siret: champ(fd, "siret", 20),
