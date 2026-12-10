@@ -143,6 +143,20 @@ describe("ActionsPresentation", () => {
     expect(champs(h.rendreDispo)).toMatchObject({ id: "p1" });
   });
 
+  it("B4 : le bouton « Rendre disponible » est masqué quand la page ne le permet pas", () => {
+    render(
+      <ActionsPresentation
+        id="p1"
+        peutConfirmer={false}
+        peutDementir={false}
+        peutRendreDisponible={false}
+        note={null}
+        aujourdhui="2026-12-04"
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Rendre disponible" })).toBeNull();
+  });
+
   it("« Noter le démenti » : dementirPresentationAction", async () => {
     rendre();
     fireEvent.click(screen.getByLabelText(/ne pas connaître l.apporteur/));

@@ -4,6 +4,8 @@ const m = vi.hoisted(() => ({
   auth: vi.fn(),
   update: vi.fn(),
   log: vi.fn(),
+  traces: vi.fn(),
+  files: vi.fn(),
 }));
 
 vi.mock("@/auth", () => ({ auth: m.auth }));
@@ -13,7 +15,14 @@ vi.mock("@/lib/admin-path", () => ({ adminPath: (_l: string, p: string) => `/adm
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     presentationEntreprise: { updateMany: m.update },
-    activityLog: { create: m.log },
+    activityLog: { create: m.log, findMany: m.traces },
+    declarationEnAttente: { findMany: m.files },
+    $transaction: async (fn: (tx: unknown) => unknown) =>
+      fn({
+        presentationEntreprise: { updateMany: m.update },
+        activityLog: { findMany: m.traces },
+        declarationEnAttente: { findMany: m.files },
+      }),
   },
 }));
 vi.mock("@/features/admin-calendly/acces", () => ({ peutVoirLesAppels: () => true }));
@@ -58,6 +67,8 @@ beforeEach(() => {
   m.auth.mockResolvedValue({ user: { id: "u1", role: "ADMIN" } });
   m.update.mockResolvedValue({ count: 1 });
   m.log.mockResolvedValue({});
+  m.traces.mockResolvedValue([{ targetId: ID }]);
+  m.files.mockResolvedValue([]);
 });
 
 describe("« Rendre disponible » (B3)", () => {
@@ -85,5 +96,27 @@ describe("« Rendre disponible » (B3)", () => {
     m.update.mockResolvedValue({ count: 0 });
     expect((await rendreDisponibleAction({ etat: "initial" }, fd(ID))).etat).toBe("erreur");
     expect(m.log).not.toHaveBeenCalled();
+  });
+
+  it("B4 : une ligne de file vivante (en_attente) refuse le rétablissement, sans écriture", async () => {
+    m.files.mockResolvedValue([{ presentationId: ID }]);
+    expect((await rendreDisponibleAction({ etat: "initial" }, fd(ID))).etat).toBe("erreur");
+    expect(m.files.mock.calls[0]![0].where.statut).toEqual({ in: ["en_attente", "informee"] });
+    expect(m.update).not.toHaveBeenCalled();
+    expect(m.log).not.toHaveBeenCalled();
+  });
+
+  it("B4 : un « Déjà connue » sans trace d'écartement automatique est refusé", async () => {
+    m.traces.mockResolvedValue([]);
+    expect((await rendreDisponibleAction({ etat: "initial" }, fd(ID))).etat).toBe("erreur");
+    expect(m.update).not.toHaveBeenCalled();
+  });
+
+  it("B4 : la page ne propose le bouton qu'aux déclarations rétablissables", async () => {
+    const AUTRE = "22222222-2222-4222-8222-222222222222";
+    m.traces.mockResolvedValue([{ targetId: ID }, { targetId: AUTRE }]);
+    m.files.mockResolvedValue([{ presentationId: AUTRE }]);
+    const { presentationsRetablissables } = await import("../contact-auto");
+    expect([...(await presentationsRetablissables([ID, AUTRE]))]).toEqual([ID]);
   });
 });

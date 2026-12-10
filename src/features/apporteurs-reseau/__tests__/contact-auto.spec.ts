@@ -157,6 +157,14 @@ describe("envoi automatique « m'a parlé de vous »", () => {
       "deja-cliente",
     );
     expect(m.appliquer.mock.calls.map((c) => c[1])).toEqual(["deja_connue"]);
+    // B4 : la trace d'écartement automatique, seule à autoriser « Rendre disponible ».
+    expect(m.creer.mock.calls.map((c) => c[0].data)).toContainEqual(
+      expect.objectContaining({
+        action: "apporteur_reseau.contact_auto_deja_cliente",
+        targetType: "presentation_entreprise",
+        targetId: "p1",
+      }),
+    );
     const t = m.telegram.mock.calls[0]![0];
     expect(t.boutons).toEqual([{ texte: "Rendre disponible", url: "https://exemple.test/admin" }]);
     expect(t.text).not.toContain("marie@exemple.test");

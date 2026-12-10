@@ -52,6 +52,8 @@ export const DELAI_CONTACT_AUTO_MS = 2 * 3600 * 1000;
 /** Lissage : au plus 10 e-mails automatiques par jour (heure de Paris) et par apporteur. */
 export const PLAFOND_PAR_JOUR_ET_APPORTEUR = 10;
 /** Action tracée au journal d'activité (acteur « systeme »). */
+/** Trace de l'écartement automatique « déjà cliente » (cible : la déclaration ; identifiants seulement). */
+export const ACTION_DEJA_CLIENTE_AUTO = "apporteur_reseau.contact_auto_deja_cliente";
 export const ACTION_CONTACT_AUTO = "apporteur_reseau.contact_auto_envoye";
 
 /** Allumé SEULEMENT si la variable vaut exactement « true ». Lu à chaque appel (site ET worker). */
@@ -262,6 +264,19 @@ export async function passerContactAuto(
     if (!cliente) return "signalement";
     const r = await appliquerReponse(presentationId, "deja_connue", reponseNeutre, maintenant);
     if (r.ok) {
+      try {
+        await prisma.activityLog.create({
+          data: {
+            adminUserId: null,
+            action: ACTION_DEJA_CLIENTE_AUTO,
+            targetType: "presentation_entreprise",
+            targetId: presentationId,
+            changes: { acteur: "systeme", presentationId },
+          },
+        });
+      } catch (err) {
+        signalerErreurReseau("envoi automatique : trace « déjà cliente » non écrite", err);
+      }
       await alerterDejaCliente({
         presentationId,
         denomination: d.presentation.denomination,
@@ -296,14 +311,55 @@ export async function passerContactAuto(
   return "envoye";
 }
 
+/** Statuts d'une ligne de file encore vivante (art. 3.5) : elle occupe une place de l'entreprise. */
+const STATUTS_FILE_VIVANTE = ["en_attente", "informee"];
+
+type Lecteur = Pick<typeof prisma, "declarationEnAttente" | "activityLog">;
+
 /**
- * « Rendre disponible » : une déclaration écartée à tort redevient « à traiter » (Will répond ensuite).
- * Branchée sur `rendreDisponibleAction` (console, administrateur, tracée au journal d'activité).
+ * Parmi ces déclarations, celles qu'on peut rendre disponibles : écartées « déjà cliente » par
+ * l'envoi automatique (trace lue) ET sans ligne de file vivante. Un « Déjà connue » ou
+ * « Pas disponible » répondu à la main (e-mail de refus déjà parti) n'en fait jamais partie.
+ */
+export async function presentationsRetablissables(
+  ids: string[],
+  lecteur: Lecteur = prisma,
+): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const [traces, files] = await Promise.all([
+    lecteur.activityLog.findMany({
+      where: {
+        action: ACTION_DEJA_CLIENTE_AUTO,
+        targetType: "presentation_entreprise",
+        targetId: { in: ids },
+      },
+      select: { targetId: true },
+    }),
+    lecteur.declarationEnAttente.findMany({
+      where: { presentationId: { in: ids }, statut: { in: STATUTS_FILE_VIVANTE } },
+      select: { presentationId: true },
+    }),
+  ]);
+  const enFile = new Set(files.map((f) => f.presentationId));
+  return new Set(
+    traces.map((t) => t.targetId).filter((id): id is string => !!id && !enFile.has(id)),
+  );
+}
+
+/**
+ * « Rendre disponible » : une déclaration écartée « déjà cliente » par l'envoi automatique
+ * redevient « à traiter » (Will répond ensuite). Refusée s'il existe une ligne de file vivante
+ * (B4) ou si l'écartement n'est pas celui de l'envoi automatique : contrôle et écriture
+ * conditionnelle dans la même transaction. Branchée sur `rendreDisponibleAction`.
  */
 export async function rendreDisponible(presentationId: string): Promise<boolean> {
-  const r = await prisma.presentationEntreprise.updateMany({
-    where: { id: presentationId, statut: "deja_connue", contactEnvoyeAt: null },
-    data: { statut: "reservee" },
+  return prisma.$transaction(async (tx) => {
+    const ok = await presentationsRetablissables([presentationId], tx as unknown as Lecteur);
+    if (!ok.has(presentationId)) return false;
+    const r = await tx.presentationEntreprise.updateMany({
+      where: { id: presentationId, statut: "deja_connue", contactEnvoyeAt: null },
+      data: { statut: "reservee" },
+    });
+    return r.count === 1;
   });
-  return r.count === 1;
 }
