@@ -364,6 +364,53 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       )
     : [];
 
+  // A0-01 — l'historique des photos de l'apporteur (déposées, refusées, publiées, retirées) : états, motifs, dates,
+  // verdict de l'examen automatique. Ni les octets, ni le chemin de l'original (privé), ni le jeton, ni l'empreinte.
+  const photosEquipe = lookupHash
+    ? await ouAvertir(
+        "photosEquipe",
+        (async () => {
+          const dossiers = (
+            await prisma.apporteurReseau.findMany({
+              where: { emailHash: lookupHash },
+              select: { id: true },
+            })
+          ).map((d) => d.id);
+          const fiches = (
+            await prisma.teamMember.findMany({
+              where: {
+                OR: [{ contactEmailHash: lookupHash }, { apporteurReseauId: { in: dossiers } }],
+              },
+              select: { id: true },
+            })
+          ).map((f) => f.id);
+          return prisma.teamMemberPhoto.findMany({
+            where: { OR: [{ memberId: { in: fiches } }, { apporteurId: { in: dossiers } }] },
+            orderBy: { creeAt: "desc" },
+            select: {
+              etat: true,
+              origine: true,
+              format: true,
+              largeur: true,
+              hauteur: true,
+              examenVerdict: true,
+              examenCodes: true,
+              refusMotif: true,
+              raisonNonPublication: true,
+              examenModele: true,
+              examenAt: true,
+              publieeAt: true,
+              remplaceeAt: true,
+              retireeAt: true,
+              retraitOrigine: true,
+              retraitMotif: true,
+              creeAt: true,
+            },
+          });
+        })(),
+      )
+    : [];
+
   // Lot L16a — formateur indépendant : sa fiche, IBAN MASQUÉ, pièces sans
   // octets. `null` tant que `formateurs.dossier_en_ligne` est éteint.
   const formateurIndependant = await exporterFormateurIndependantPour(email);
@@ -615,6 +662,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     reseauApporteurs,
     /** Votre fiche « Équipe » (page demandée depuis l'espace apporteur), si vous en avez une. */
     fichesEquipe,
+    /** L'historique de vos photos (états, motifs, dates), sans les fichiers. */
+    photosEquipe,
     ...(formateurIndependant ? { formateurIndependant } : {}),
     /** Vos avis clients, vos avis collaborateurs (séparés) et les invitations à donner un avis. */
     avis: {
