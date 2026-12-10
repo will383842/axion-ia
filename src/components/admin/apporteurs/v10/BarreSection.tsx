@@ -1,5 +1,5 @@
 /**
- * Console V10 — barre de section (écran C-01). Composant SERVEUR, zéro JavaScript.
+ * Console V10 — barre de section (écran C-01). Composant sans état, rendu par l'île client `NavigationSectionV10` (page active lue à chaque navigation).
  *
  * Onglets soulignés sur une ligne ; « Autres pages » dans un <details> en bout de rangée ;
  * sous 768 px la rangée devient un <details> « Aller à… » qui liste tous les onglets.

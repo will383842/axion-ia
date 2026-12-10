@@ -11,7 +11,7 @@
  */
 
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
-import { origineEnBase } from "@/features/apporteurs-reseau/expiration-lien";
+import { origineEnBaseGroupee } from "@/features/apporteurs-reseau/expiration-lien";
 import { lireAppelsListe } from "@/features/commercial-application/appels-relance-lecture";
 import { AUCUN_APPEL, estAAppeler } from "@/lib/commercial-application/a-appeler";
 import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
@@ -81,8 +81,9 @@ async function candidatsAAppeler(retires: ReadonlySet<string>, maintenant: Date)
   if (actifs.length === 0) return 0;
   const appels = await lireAppelsListe(actifs.map((c) => c.id));
   let n = 0;
+  const origines = await origineEnBaseGroupee(actifs, { partisSeulement: true });
   for (const c of actifs) {
-    const origine = await origineEnBase(c.id, c.submissionId, { partisSeulement: true });
+    const origine = origines.get(c.id);
     if (!origine) continue;
     const etape = { type: "contrat-envoye", le: origine } as const;
     if (estAAppeler(etape, appels.get(c.id) ?? AUCUN_APPEL, maintenant)) n += 1;

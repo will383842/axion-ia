@@ -28,7 +28,7 @@ vi.mock("@/features/apporteurs-reseau/suivi-envoi-contrat", () => ({
 import { BienDemarrerLecture } from "../fiche/BienDemarrerLecture";
 import { douzeDerniersMois } from "@/features/apporteurs-reseau/design-v10/douze-derniers-mois";
 import { CourbeDouzeMois } from "../fiche/CourbeDouzeMois";
-import { EnTeteFiche } from "../fiche/EnTeteFicheApporteur";
+import { EnTeteFicheApporteur } from "../fiche/EnTeteFicheApporteur";
 import { OngletActiviteV10 } from "../fiche/OngletActiviteV10";
 import { RenvoyerLien } from "../fiche/RenvoyerLien";
 
@@ -208,7 +208,7 @@ describe("RenvoyerLien", () => {
   });
 });
 
-describe("EnTeteFiche", () => {
+describe("EnTeteFicheApporteur", () => {
   const props = {
     fiche: fiche({
       dossier: {
@@ -237,7 +237,7 @@ describe("EnTeteFiche", () => {
   };
 
   it("nom, état, photo, « Voir son espace » et UNE seule action pleine", async () => {
-    const h = renderToStaticMarkup(await EnTeteFiche(props));
+    const h = renderToStaticMarkup(await EnTeteFicheApporteur(props));
     expect(h).toContain("Camille Roux");
     expect(h).toContain("Signé");
     expect(h).toContain("[[PhotoApporteur]]");
@@ -250,19 +250,19 @@ describe("EnTeteFiche", () => {
   });
 
   it("sans droit sur les données personnelles : ni photo ni envoi de lien", async () => {
-    const h = renderToStaticMarkup(await EnTeteFiche({ ...props, voitPii: false }));
+    const h = renderToStaticMarkup(await EnTeteFicheApporteur({ ...props, voitPii: false }));
     expect(h).not.toContain("[[PhotoApporteur]]");
     expect(h).not.toContain("EnvoiLienDossier");
   });
 
   it("sans action principale : aucun bouton plein", async () => {
-    const h = renderToStaticMarkup(await EnTeteFiche({ ...props, principale: null }));
+    const h = renderToStaticMarkup(await EnTeteFicheApporteur({ ...props, principale: null }));
     expect(h).not.toContain("admin-button-cta");
   });
 
   it("sans action principale ni droit sur l'espace : aucune zone d'actions, pas de div vide", async () => {
     const h = renderToStaticMarkup(
-      await EnTeteFiche({ ...props, principale: null, voitEspace: false }),
+      await EnTeteFicheApporteur({ ...props, principale: null, voitEspace: false }),
     );
     expect(h).not.toContain("Voir son espace");
     expect(h).not.toContain("admin-button-cta");
@@ -272,25 +272,25 @@ describe("EnTeteFiche", () => {
   });
 
   it("l'espace seul (sans action principale) : « Voir son espace » est là", async () => {
-    const h = renderToStaticMarkup(await EnTeteFiche({ ...props, principale: null }));
+    const h = renderToStaticMarkup(await EnTeteFicheApporteur({ ...props, principale: null }));
     expect(h).toContain("Voir son espace");
     expect(h).toContain("/fr/console/apporteurs/a1/espace");
   });
 
   it("l'action principale sans droit sur l'espace : le bouton plein, pas « Voir son espace »", async () => {
-    const h = renderToStaticMarkup(await EnTeteFiche({ ...props, voitEspace: false }));
+    const h = renderToStaticMarkup(await EnTeteFicheApporteur({ ...props, voitEspace: false }));
     expect(h).toContain("Voir les commissions");
     expect(h).not.toContain("Voir son espace");
   });
 
   it("onglet Contrat : « Renvoyer le lien » n'est pas répété (le bloc de l'onglet l'a déjà)", async () => {
-    const h = renderToStaticMarkup(await EnTeteFiche({ ...props, onglet: "contrat" }));
+    const h = renderToStaticMarkup(await EnTeteFicheApporteur({ ...props, onglet: "contrat" }));
     expect(h).not.toContain("Renvoyer le lien de son espace");
     expect(h).not.toContain("EnvoiLienDossier");
   });
 
   it("onglet Activité : « Renvoyer le lien » reste dans l'en-tête", async () => {
-    const h = renderToStaticMarkup(await EnTeteFiche({ ...props, onglet: "activite" }));
+    const h = renderToStaticMarkup(await EnTeteFicheApporteur({ ...props, onglet: "activite" }));
     expect(h).toContain("Renvoyer le lien de son espace");
     expect(h).toContain("[[EnvoiLienDossier a1 lienEspace=true]]");
   });
@@ -307,11 +307,13 @@ describe("OngletActiviteV10", () => {
     expect(t).toContain("Commissions versées sur douze mois");
     expect(t).toContain("Entreprises présentées");
     expect(t).toContain("Versé");
-    expect(t).toContain("À verser");
+    expect(t).toContain("À verser (dues et suspendues)");
+    expect(t).toContain("Versé (HT)");
+    expect(t).toContain("Commissions versées sur douze mois (HT)");
     expect(h.indexOf("<svg")).toBeLessThan(h.indexOf("[[ancien contenu]]"));
   });
 
-  it("aucun HT, « Versé » et « À verser » reprennent les totaux du serveur, sans suffixe HT, sans resommer", () => {
+  it("« Versé (HT) » et « À verser (dues et suspendues) » reprennent les totaux du serveur, sans resommer", () => {
     // Les totaux serveur diffèrent volontairement de la somme des lignes : si le composant resommait,
     // il afficherait 1 500 et non 7 777 / 3 333.
     const h = renderToStaticMarkup(
@@ -323,9 +325,8 @@ describe("OngletActiviteV10", () => {
       </OngletActiviteV10>,
     );
     const t = texte(h);
-    expect(t).toMatch(/Versé\s+7\s?777/);
-    expect(t).toMatch(/À verser\s+3\s?333/);
-    expect(t).not.toMatch(/\bHT\b/);
+    expect(t).toMatch(/Versé \(HT\)\s+7\s?777/);
+    expect(t).toMatch(/À verser \(dues et suspendues\)\s+3\s?333/);
   });
 
   it("aucune trace de challenge ni de prime, aucune place de « Pourquoi ce montant ? » encore vide", () => {

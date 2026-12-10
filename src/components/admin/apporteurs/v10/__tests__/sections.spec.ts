@@ -7,7 +7,8 @@ import { hrefDe, resoudre, sectionsConsoleV10, type PageBarre } from "../section
 
 const RACINE = path.join(process.cwd(), "src/app/[locale]/(admin)/[adminPrefix]");
 const libelles = (l: ReadonlyArray<PageBarre>): string[] => l.map((p) => p.libelle);
-const toutes = (o = { challengesActifs: false, annee: 2026 }) => sectionsConsoleV10(o);
+const toutes = (o = { challengesActifs: false, annee: 2026, peutFacturer: true }) =>
+  sectionsConsoleV10(o);
 
 describe("sections de la barre (liste fermée, § 1.2 de la maquette)", () => {
   it("Candidats", () => {
@@ -56,20 +57,23 @@ describe("sections de la barre (liste fermée, § 1.2 de la maquette)", () => {
   });
 
   it("Challenges et primes est absent quand les challenges sont éteints", () => {
-    const eteint = toutes({ challengesActifs: false, annee: 2026 });
+    const eteint = toutes({ challengesActifs: false, annee: 2026, peutFacturer: true });
     expect(eteint.map((s) => s.cle)).toEqual(["candidats", "apporteurs", "entreprises", "argent"]);
     expect(JSON.stringify(eteint)).not.toMatch(/challenge|\bprimes?\b/i);
   });
 
   it("Challenges et primes apparaît seulement quand les challenges sont allumés", () => {
-    const allume = toutes({ challengesActifs: true, annee: 2026 });
+    const allume = toutes({ challengesActifs: true, annee: 2026, peutFacturer: true });
     expect(allume.map((s) => s.cle)).toContain("challenges");
   });
 });
 
 describe("aucune adresse inventée ni changée", () => {
   const toutesPages = (): PageBarre[] =>
-    toutes({ challengesActifs: true, annee: 2026 }).flatMap((s) => [...s.pages, ...s.autres]);
+    toutes({ challengesActifs: true, annee: 2026, peutFacturer: true }).flatMap((s) => [
+      ...s.pages,
+      ...s.autres,
+    ]);
 
   it("chaque adresse correspond à une page.tsx ou une route.ts existante", () => {
     for (const p of toutesPages()) {
@@ -139,7 +143,7 @@ describe("aucune adresse inventée ni changée", () => {
 });
 
 describe("résolution de la page active depuis le chemin", () => {
-  const s = toutes({ challengesActifs: false, annee: 2026 });
+  const s = toutes({ challengesActifs: false, annee: 2026, peutFacturer: true });
   it("le chemin le plus long gagne", () => {
     expect(resoudre(s, "/apporteurs/commissions/journal").page?.libelle).toBe(
       "Journal des autofactures",

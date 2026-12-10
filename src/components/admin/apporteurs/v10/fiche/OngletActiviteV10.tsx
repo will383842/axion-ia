@@ -40,7 +40,7 @@ export function OngletActiviteV10({
   const protegees = fiche.entreprises.filter((e) => e.statut === "confirmee").length;
   const terminees = fiche.entreprises.filter((e) => e.statut === "terminee").length;
   const mois = douzeDerniersMois(fiche.commissions, fiche.creeAt, maintenant);
-  const titre = "Commissions versées sur douze mois";
+  const titre = "Commissions versées sur douze mois (HT)";
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       <section className="rounded-[var(--radius-admin-xl,16px)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-5)]">
@@ -54,8 +54,8 @@ export function OngletActiviteV10({
         <Tuile libelle="Entreprises présentées" valeur={String(fiche.entreprises.length)} />
         <Tuile libelle="Protégées" valeur={String(protegees)} />
         <Tuile libelle="Terminées" valeur={String(terminees)} />
-        <Tuile libelle="Versé" valeur={euros(fiche.commissionsVerseesCents)} />
-        <Tuile libelle="À verser" valeur={euros(fiche.commissionsDuesCents)} />
+        <Tuile libelle="Versé (HT)" valeur={euros(fiche.commissionsVerseesCents)} />
+        <Tuile libelle="À verser (dues et suspendues)" valeur={euros(fiche.commissionsDuesCents)} />
       </dl>
       {bienDemarrer ? <BienDemarrerLecture etapes={bienDemarrer} /> : null}
       {children}

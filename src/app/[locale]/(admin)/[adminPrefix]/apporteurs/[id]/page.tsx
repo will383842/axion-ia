@@ -104,7 +104,7 @@ import {
 import { AffecterDeForce } from "@/components/admin/apporteurs/fiche/AffecterDeForce";
 import { lireAffectationsDe } from "@/features/apporteurs-reseau/affectations-console";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
-import { EnTeteFiche } from "@/components/admin/apporteurs/v10/fiche/EnTeteFicheApporteur";
+import { EnTeteFicheApporteur } from "@/components/admin/apporteurs/v10/fiche/EnTeteFicheApporteur";
 import { OngletActiviteV10 } from "@/components/admin/apporteurs/v10/fiche/OngletActiviteV10";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { gardePage } from "@/server/auth/garde-page";
@@ -301,7 +301,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const nomComplet = `${d.prenom} ${d.nom}`.trim();
   // Console V10 (interrupteur éteint par défaut) : nouvel en-tête ; éteint, l'ancien, inchangé.
   const enTeteV10 = consoleV10Active()
-    ? await EnTeteFiche({
+    ? await EnTeteFicheApporteur({
         fiche,
         statut: { libelle: LIBELLE_STATUT_APPORTEUR[d.statut], ton: TON_STATUT[d.statut] },
         retire: Boolean(retireAt),
