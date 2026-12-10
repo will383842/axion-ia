@@ -38,10 +38,12 @@ import { validerApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
 import { annulerRefus, enregistrerRefus } from "@/features/apporteurs-reseau/page-equipe-refus";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import {
+  CHOIX_FERMES_V2,
   QUESTIONS_APPORTEUR_V2,
   QUESTIONS_COMMUNES_APPORTEUR_V2,
   controlerGroupesV2,
   deriverSecteurs,
+  joindreChoix,
   joindreSecteurs,
   schemaReponse,
 } from "@/lib/equipe/donnees/questionnaires";
@@ -79,6 +81,15 @@ function reponsesDuFormulaire(
   for (const q of [...QUESTIONS_COMMUNES_APPORTEUR_V2, ...QUESTIONS_APPORTEUR_V2]) {
     if (q.id === "secteurs_choix") {
       const coches = joindreSecteurs(fd.getAll(`q_${q.id}`).map((v) => String(v)));
+      if (coches) r[q.id] = coches;
+      continue;
+    }
+    const fermee = Object.hasOwn(CHOIX_FERMES_V2, q.id) ? CHOIX_FERMES_V2[q.id] : undefined;
+    if (fermee) {
+      const coches = joindreChoix(
+        fermee,
+        fd.getAll(`q_${q.id}`).map((v) => String(v)),
+      );
       if (coches) r[q.id] = coches;
       continue;
     }

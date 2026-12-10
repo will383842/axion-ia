@@ -15,11 +15,13 @@ import {
 import type { BrouillonLu } from "@/features/apporteurs-reseau/page-equipe-brouillon";
 import {
   CASE_AFFICHER_VILLE_V2,
+  CHOIX_FERMES_V2,
   GROUPES_MA_PAGE_V2,
   ORDRE_AFFICHAGE_MA_PAGE_V2,
   QUESTIONS_APPORTEUR_V2,
   QUESTIONS_COMMUNES_APPORTEUR_V2,
   SECTEURS_CHOIX_V2,
+  choixCoches,
   secteursCoches,
   type GroupeMaPage,
   type Question,
@@ -73,6 +75,44 @@ function Marque({ necessaire }: { necessaire: boolean }) {
   );
 }
 
+/** Réponses à cliquer : cases cochées présentées en puces (même rendu pour les secteurs et les listes fermées). */
+function Puces({
+  id,
+  nom,
+  libelle,
+  liste,
+  coches,
+}: {
+  id: string;
+  nom: string;
+  libelle: string;
+  liste: readonly string[];
+  coches: readonly string[];
+}) {
+  return (
+    <div id={id} role="group" aria-label={libelle} className="mt-3 flex flex-wrap gap-2">
+      {liste.map((s) => (
+        <label
+          key={s}
+          className="border-border-strong bg-paper has-[:checked]:border-terracotta has-[:checked]:bg-terracotta-soft has-[:checked]:text-terracotta-deep has-[:focus-visible]:outline-terracotta group inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full border px-4 text-[18px] has-[:checked]:font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid"
+        >
+          <input
+            type="checkbox"
+            name={nom}
+            value={s}
+            defaultChecked={coches.includes(s)}
+            className="sr-only"
+          />
+          <span aria-hidden="true" className="hidden group-has-[:checked]:inline">
+            ✓
+          </span>
+          <span>{s}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
 function Question({
   q,
   valeur,
@@ -89,9 +129,10 @@ function Question({
   const titreQ = libelle ?? q.libelle;
   const id = `q-${q.id}`;
   const nom = `q_${q.id}`;
+  const fermee = Object.hasOwn(CHOIX_FERMES_V2, q.id) ? CHOIX_FERMES_V2[q.id] : undefined;
   return (
     <div>
-      {q.id === "presenteeComme" || q.id === "secteurs_choix" ? (
+      {q.id === "presenteeComme" || q.id === "secteurs_choix" || fermee ? (
         <span className={etiquette}>
           {titreQ}
           <Marque necessaire={necessaire} />
@@ -122,27 +163,14 @@ function Question({
             </label>
           ))}
         </div>
-      ) : q.id === "secteurs_choix" ? (
-        <div id={id} role="group" aria-label={q.libelle} className="mt-3 flex flex-wrap gap-2">
-          {SECTEURS_CHOIX_V2.map((s) => (
-            <label
-              key={s}
-              className="border-border-strong bg-paper has-[:checked]:border-terracotta has-[:checked]:bg-terracotta-soft has-[:checked]:text-terracotta-deep has-[:focus-visible]:outline-terracotta group inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full border px-4 text-[18px] has-[:checked]:font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid"
-            >
-              <input
-                type="checkbox"
-                name={nom}
-                value={s}
-                defaultChecked={secteursCoches(valeur).includes(s)}
-                className="sr-only"
-              />
-              <span aria-hidden="true" className="hidden group-has-[:checked]:inline">
-                ✓
-              </span>
-              <span>{s}</span>
-            </label>
-          ))}
-        </div>
+      ) : q.id === "secteurs_choix" || fermee ? (
+        <Puces
+          id={id}
+          nom={nom}
+          libelle={q.libelle}
+          liste={fermee ?? SECTEURS_CHOIX_V2}
+          coches={fermee ? choixCoches(fermee, valeur) : secteursCoches(valeur)}
+        />
       ) : q.max <= 120 ? (
         <input id={id} name={nom} maxLength={q.max} defaultValue={valeur} className={champ} />
       ) : (
@@ -155,6 +183,12 @@ function Question({
           className={`${champ} py-3 leading-relaxed`}
         />
       )}
+      {q.max > 120 && q.id !== "secteurs_choix" && !fermee ? (
+        // Petit écran seulement (CSS, aucune détection d'appareil) : le micro du clavier du téléphone dicte le texte.
+        <p className={`${aideCls} sm:hidden`} data-aide-micro="">
+          {T.dicter}
+        </p>
+      ) : null}
       {erreur ? (
         <p role="alert" className="text-terracotta-deep mt-1 text-[18px] font-bold">
           {erreur}

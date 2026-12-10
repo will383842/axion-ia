@@ -316,6 +316,19 @@ export interface Questionnaire {
 
 // ─── Questionnaire v2 « Ma page » (apporteur) ───────────────────────────────────
 
+/**
+ * SOURCE UNIQUE des longueurs minimales de la saisie v2 : le schéma Zod (serveur), le compteur « Encore N caractères »
+ * du formulaire, les messages d'erreur et le V10 les lisent ici, jamais recopiées. Elles sont courtes
+ * exprès : la personne donne la matière, ses agents IA la mettent en forme. Le minimum du texte
+ * RÉDIGÉ (publié) est une autre borne : `PRESENTATION_MIN_CARACTERES` de `examen/bornes.ts`.
+ */
+export const MINIMUMS_MA_PAGE_V2 = {
+  presentation: 40,
+  chemin_ia: 30,
+  pourquoi_axion: 20,
+  parcours: 10,
+} as const;
+
 type OptionsV2 = Partial<
   Pick<Question, "max" | "min" | "terrain" | "indexabilite" | "section" | "obligatoire">
 >;
@@ -445,6 +458,62 @@ export function deriverSecteurs(reponses: Record<string, string>): Record<string
   return sortie;
 }
 
+/**
+ * Réponses à CLIQUER (facultatives, listes fermées de 8 choix au plus, écrites par nous : aucune donnée libre n'y passe).
+ * Rangées dans `categoryAnswers` comme `secteurs_choix` (libellés séparés par « ; »), sans migration.
+ * Elles ne portent aucune `section` : rien n'est publié tel quel, et le rédacteur ne les reçoit pas encore (lot 2b).
+ */
+export const CHOIX_FERMES_V2: Readonly<Record<string, readonly string[]>> = {
+  types_entreprises: [
+    "Artisans",
+    "Commerçants",
+    "Professions libérales",
+    "TPE et PME",
+    "Associations",
+    "Collectivités",
+    "Exploitations agricoles",
+    "Start-up",
+  ],
+  qualites: [
+    "À l'écoute",
+    "Patient(e)",
+    "Direct(e)",
+    "Pédagogue",
+    "Rigoureux(se)",
+    "Chaleureux(se)",
+    "Persévérant(e)",
+    "Curieux(se)",
+  ],
+  facon_travailler: [
+    "Rendez-vous sur place",
+    "Visio",
+    "Téléphone",
+    "Autour d'un café",
+    "Par e-mail",
+    "Salons et événements",
+  ],
+};
+
+/** Les choix cochés d'une liste fermée, dans l'ordre de la liste, sans doublon ; les libellés inconnus sont écartés. */
+export function choixCoches(liste: readonly string[], valeur: string | undefined): string[] {
+  const voulus = new Set((valeur ?? "").split(SEPARATEUR_SECTEURS).map((v) => v.trim()));
+  return liste.filter((c) => voulus.has(c));
+}
+
+/** Valeur enregistrée pour les puces cochées d'une liste fermée. */
+export function joindreChoix(liste: readonly string[], coches: readonly string[]): string {
+  return choixCoches(liste, coches.join(SEPARATEUR_SECTEURS)).join(SEPARATEUR_SECTEURS);
+}
+
+/** Vrai si chaque libellé d'une valeur enregistrée appartient à la liste fermée. */
+function choixValides(liste: readonly string[], valeur: string): boolean {
+  const morceaux = valeur
+    .split(SEPARATEUR_SECTEURS)
+    .map((v) => v.trim())
+    .filter(Boolean);
+  return morceaux.every((m) => liste.includes(m));
+}
+
 function secteurV2(n: 1 | 2 | 3): Question[] {
   const requis = n === 1;
   return [
@@ -465,8 +534,8 @@ function secteurV2(n: 1 | 2 | 3): Question[] {
   ];
 }
 
-/** Longueur minimale de l'étape 1 (= `PARCOURS_MIN_CARACTERES` d'`indexabilite.ts`, sinon la page resterait `noindex`). */
-const PARCOURS_MIN_V2 = 20;
+/** Longueur minimale de la saisie de l'étape 1 (le texte publié, lui, reste jugé par `indexabilite.ts`). */
+const PARCOURS_MIN_V2 = MINIMUMS_MA_PAGE_V2.parcours;
 
 /** Titres et aides des groupes d'écran de « Ma page » (lus par B2b). */
 export const GROUPES_MA_PAGE_V2: Record<GroupeMaPage, { titre: string; aide?: string }> = {
@@ -537,7 +606,7 @@ export const QUESTIONS_COMMUNES_APPORTEUR_V2: readonly Question[] = [
   qv2(
     "presentation",
     "presentation",
-    "Présentez-vous en quelques lignes (300 à 800 caractères)",
+    "Quelques mots suffisent : nos agents IA s'occupent de la mise en forme",
     {
       aide: "Écrivez comme vous parleriez à un dirigeant que vous rencontrez : qui vous êtes, ce que vous avez fait, ce qui vous plaît.",
       exemple:
@@ -545,7 +614,12 @@ export const QUESTIONS_COMMUNES_APPORTEUR_V2: readonly Question[] = [
       aEviter:
         "Experte en intelligence artificielle, je vous garantis 30 % de temps gagné dès le premier mois.",
     },
-    { max: 800, min: 300, obligatoire: true, section: "presentation" },
+    {
+      max: 800,
+      min: MINIMUMS_MA_PAGE_V2.presentation,
+      obligatoire: true,
+      section: "presentation",
+    },
   ),
   qv2(
     "langues",
@@ -582,16 +656,43 @@ export const QUESTIONS_APPORTEUR_V2: readonly Question[] = [
   qv2("secteur_4_nom", "secteurs", "Secteur", {}, { max: 60, section: "secteurs" }),
   qv2("secteur_5_nom", "secteurs", "Secteur", {}, { max: 60, section: "secteurs" }),
   qv2(
+    "types_entreprises",
+    "presentation",
+    "Les entreprises que vous côtoyez le plus",
+    { aide: "Touchez ce qui vous correspond, ou passez." },
+    { max: 400 },
+  ),
+  qv2(
+    "qualites",
+    "presentation",
+    "Ce qui vous décrit le mieux",
+    { aide: "Touchez ce qui vous correspond, ou passez." },
+    { max: 400 },
+  ),
+  qv2(
+    "facon_travailler",
+    "presentation",
+    "Votre façon de rencontrer les dirigeants",
+    { aide: "Touchez ce qui vous correspond, ou passez." },
+    { max: 400 },
+  ),
+  qv2(
     "chemin_ia",
     "ia",
     "Ce qui vous a amené(e) à vous intéresser à l'IA",
     {
-      aide: "Un moment, une rencontre, un problème que vous avez vu : quelques phrases suffisent (120 caractères au moins).",
+      aide: "Un moment, une rencontre, un problème que vous avez vu : quelques phrases suffisent.",
       exemple:
         "En 2025, j'ai vu un client artisan préparer en dix minutes un devis qui lui prenait une soirée, avec un outil d'IA qu'il avait appris à utiliser. Je me suis dit que beaucoup d'entreprises autour de moi passaient à côté, simplement parce que personne ne leur avait montré par où commencer.",
       aEviter: "L'IA, c'est l'avenir, tout le monde va s'y mettre.",
     },
-    { max: 600, min: 120, obligatoire: true, indexabilite: "exemple", section: "chemin_ia" },
+    {
+      max: 600,
+      min: MINIMUMS_MA_PAGE_V2.chemin_ia,
+      obligatoire: true,
+      indexabilite: "exemple",
+      section: "chemin_ia",
+    },
   ),
   qv2(
     "pourquoi_axion",
@@ -604,7 +705,12 @@ export const QUESTIONS_APPORTEUR_V2: readonly Question[] = [
       aEviter:
         "Parce que c'est la meilleure entreprise d'IA de France et que ses prix sont imbattables.",
     },
-    { max: 600, min: 80, obligatoire: true, section: "pourquoi_axion" },
+    {
+      max: 600,
+      min: MINIMUMS_MA_PAGE_V2.pourquoi_axion,
+      obligatoire: true,
+      section: "pourquoi_axion",
+    },
   ),
   qv2(
     "region_aime",
@@ -680,6 +786,9 @@ export const ORDRE_AFFICHAGE_MA_PAGE_V2: readonly string[] = [
   "lieu",
   "intitule",
   "presentation",
+  "qualites",
+  "facon_travailler",
+  "types_entreprises",
   "etape_1_periode",
   "etape_1_texte",
   "etape_2_periode",
@@ -822,7 +931,7 @@ export const schemaCommunApporteurV2 = z
     presenteeComme: z.enum(["collaboratrice", "collaborateur"]),
     lieu: texte(1, 120).regex(SANS_CHIFFRE, "Ville ou département, jamais d'adresse"),
     intitule: texte(1, 120),
-    presentation: texte(300, 800),
+    presentation: texte(MINIMUMS_MA_PAGE_V2.presentation, 800),
     langues: z.array(texte(1, 40)).max(8).default([]),
   })
   .strict();
@@ -874,6 +983,15 @@ export function controlerGroupesV2(categorie: Record<string, string | undefined>
 function schemaCategorie(questions: readonly Question[]) {
   const forme: Record<string, z.ZodTypeAny> = {};
   for (const question of questions) {
+    const fermee = Object.hasOwn(CHOIX_FERMES_V2, question.id)
+      ? CHOIX_FERMES_V2[question.id]
+      : undefined;
+    if (fermee) {
+      forme[question.id] = texte(0, question.max)
+        .refine((v) => choixValides(fermee, v), "Choix hors liste")
+        .optional();
+      continue;
+    }
     forme[question.id] = question.obligatoire
       ? texte(question.min ?? 1, question.max)
       : texte(0, question.max).optional();
