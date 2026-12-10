@@ -69,7 +69,7 @@ describe("pied de page — le réseau d'apporteurs n'est pas rangé parmi les em
     const entreprise = cols.find((c) => c.title === "footer.company");
     expect(entreprise?.items).toContainEqual({
       href: CIBLE,
-      label: "Devenir apporteur d'affaires",
+      label: "Rejoindre l'équipe",
     });
   });
 
@@ -79,9 +79,9 @@ describe("pied de page — le réseau d'apporteurs n'est pas rangé parmi les em
     expect(entreprise?.subgroup?.items.map((l) => l.href)).toEqual(["/carrieres"]);
   });
 
-  it("libellé anglais : « Become a business referrer »", async () => {
+  it("libellé anglais : « Join the team »", async () => {
     const entreprise = (await rendre("en")).find((c) => c.title === "footer.company");
-    expect(entreprise?.items).toContainEqual({ href: CIBLE, label: "Become a business referrer" });
+    expect(entreprise?.items).toContainEqual({ href: CIBLE, label: "Join the team" });
   });
 });
 

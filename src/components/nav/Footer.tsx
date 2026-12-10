@@ -89,7 +89,7 @@ export async function Footer() {
     // canal publicitaire.
     {
       href: "/devenir-commercial-ia",
-      label: isFr ? "Devenir apporteur d'affaires" : "Become a business referrer",
+      label: isFr ? "Rejoindre l'équipe" : "Join the team",
     },
     { href: "/contact", label: isFr ? "Nous écrire" : "Email us" },
     {
@@ -172,6 +172,12 @@ export async function Footer() {
               </span>
               <span className="text-terracotta italic" style={{ fontFamily: "var(--font-serif)" }}>
                 IA
+              </span>
+              <span
+                className="text-fg-soft text-[0.55em] font-semibold tracking-normal"
+                style={{ fontFamily: "var(--font-sans)" }}
+              >
+                .com
               </span>
             </span>
             <span className="text-fg-soft text-xs font-semibold">
