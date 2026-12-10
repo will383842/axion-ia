@@ -442,6 +442,8 @@ export type ReservationProvisoire = {
    * cette date (contrat 2.8, art. 3.2 / 3.5).
    */
   echueAt?: Date | null | undefined;
+  /** Ligne validée (rendez-vous tenu) : lue par l'affichage seulement, jamais par les gardes. */
+  validee?: boolean | undefined;
 };
 
 /**
@@ -489,6 +491,29 @@ export function versReservationProvisoire(
     // Une ligne validée n'ouvre aucune fenêtre de 30 jours.
     echueAt: r.valideeAt ? null : (r.echueAt ?? null),
   };
+}
+
+/**
+ * La réservation telle que la montrent les DEUX écrans de l'apporteur (« Vos déclarations » et
+ * « Mes commissions ») : UNE seule fonction, donc UNE seule date. `echueAt` est forcé à `null` :
+ * les 30 jours de repos après le terme ne concernent que les AUTRES apporteurs, jamais celui dont
+ * c'est la déclaration (sinon « Réservée » s'afficherait pendant le repos). `null` sans ligne.
+ */
+export function reservationPourAffichage(
+  recueAt: Date,
+  r:
+    | {
+        reserveeJusquAt: Date;
+        rendezVousPrisAt?: Date | null;
+        valideeAt?: Date | null;
+        echueAt?: Date | null;
+      }
+    | null
+    | undefined,
+): ReservationProvisoire | null {
+  const base = versReservationProvisoire(recueAt, r);
+  if (!base || !r) return null;
+  return { ...base, echueAt: null, validee: !!r.valideeAt };
 }
 
 /** Statuts d'une présentation (miroir de l'énumération Prisma, sans l'importer : module pur). */

@@ -1,6 +1,11 @@
 // Les TEXTES de la déclaration d'entreprise (contrat v2 art. 3.2). Vouvoiement, très peu
 // de texte, aucun engagement de délai. « e‑mail » porte un trait d'union INSÉCABLE (U+2011).
 
+import {
+  LIBELLE_ETAT_DECLARATION,
+  type EtatDeclaration,
+} from "@/features/apporteurs-reseau/declaration-libelles";
+
 export const TEXTES_DECLARATION = {
   titre: "Déclarer une entreprise",
   ligne: "Tous les champs sont nécessaires.",
@@ -9,10 +14,18 @@ export const TEXTES_DECLARATION = {
   // Contrat 2.6 : l'attribution porte sur l'établissement visité.
   siret: "Numéro SIRET de l'établissement visité (14 chiffres)",
   denomination: "Nom de l'entreprise",
-  nom: "Prénom et nom",
-  fonction: "Fonction",
+  prenom: "Prénom",
+  nomFamille: "Nom",
+  fonction: "Poste (fonction dans l'entreprise)",
   email: "E‑mail",
-  telephone: "Téléphone",
+  telephone: "Ligne directe ou portable",
+  // Adresse de l'établissement visité, pré-remplie depuis le registre par le SIRET, modifiable.
+  adresseTitre: "L'adresse de l'entreprise",
+  adresseRue: "Numéro et rue",
+  adresseCodePostal: "Code postal (5 chiffres)",
+  adresseVille: "Ville",
+  adresseAideRegistre: "Adresse reprise du registre des entreprises : corrigez-la si besoin.",
+  adresseAideSaisie: "Écrivez l'adresse de l'établissement visité.",
   dateContact: "Date du contact",
   envoyer: "Déclarer cette entreprise",
   envoi: "Envoi…",
@@ -25,6 +38,8 @@ export const TEXTES_DECLARATION = {
   // de réponse promis. La durée vient de `PROTECTION_MOIS` (jamais écrite à la main).
   commentTitre: "Comment ça se passe",
   jusquAu: (date: string) => `jusqu'au ${date}`,
+  leDate: (date: string) => `le ${date}`,
+  aVousJusquAu: (date: string) => `à vous jusqu'au ${date}`,
   // Contrat 2.3, art. 4.2 : la commission naît de la prestation RÉALISÉE et entièrement payée.
   prestationEnAttente: "Prestation commandée, en attente de réalisation",
   prestationRealisee: (date: string) => `Prestation réalisée le ${date}`,
@@ -32,3 +47,24 @@ export const TEXTES_DECLARATION = {
   horsGrille:
     "Prestation hors grille de commissions : sa commission vous est indiquée par écrit dans les soixante jours de l'encaissement.",
 } as const;
+
+/**
+ * UNE seule phrase d'état pour « Vos déclarations » ET « Mes commissions » : « Réservée jusqu'au … »,
+ * « Terminée le … », « Validée, à vous jusqu'au … » (jamais « Expirée jusqu'au »). `formatDate` est
+ * le format de date de l'écran ; `valideeLe` (facultatif) s'ajoute à « Validée » sans répéter le mot.
+ */
+export function texteEtat(
+  etat: EtatDeclaration,
+  jusquAu: Date | null,
+  formatDate: (d: Date) => string,
+  valideeLe?: Date | null,
+): string {
+  const T = TEXTES_DECLARATION;
+  const base = LIBELLE_ETAT_DECLARATION[etat];
+  if (jusquAu === null || jusquAu === undefined) return base;
+  const d = formatDate(jusquAu);
+  if (etat === "terminee" || etat === "expiree") return `${base} ${T.leDate(d)}`;
+  if (etat === "validee")
+    return `${valideeLe ? `${base} ${T.leDate(formatDate(valideeLe))}` : base}, ${T.aVousJusquAu(d)}`;
+  return `${base} ${T.jusquAu(d)}`;
+}

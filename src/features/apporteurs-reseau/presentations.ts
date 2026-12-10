@@ -76,6 +76,17 @@ import {
   suitLaRegleRendezVous,
   tableAbsente,
 } from "./reservation-presentation";
+import {
+  type CoordonneesPresentation,
+  type OrigineAdresse,
+  enregistrerCoordonnees,
+  lireCoordonnees,
+} from "./coordonnees-presentation";
+import {
+  type AdresseDecoupee,
+  composerAdresse,
+  decouperAdresseRegistre,
+} from "./declaration-champs";
 import { annoncerRefus } from "./refus-annonce";
 import { annoncerAttribution } from "./attribution-annonce";
 import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
@@ -328,9 +339,36 @@ export interface SaisiePresentation {
   dateEchange: string | null;
   /** IGNORÉ depuis le 2026-10-07 : la déclaration est horodatée par le serveur (art. 3.4). */
   recueAt?: Date;
+  /**
+   * Prénom, nom de famille et adresse (formulaire de l'apporteur, 2026-12-10). Écrits dans la table
+   * `presentation_coordonnees`, DANS la transaction. Absent (saisie console) : rien n'est écrit.
+   */
+  coordonnees?: CoordonneesPresentation;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Adresse comparée sans majuscules, accents, ponctuation ni espaces multiples. */
+const normaliserAdresse = (a: string): string =>
+  a
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+/**
+ * D'où vient l'adresse saisie, établi par le SERVEUR en la comparant à celle lue au registre :
+ * `registre` si identique, `modifiee` si le registre en donne une autre, `saisie` s'il n'en donne pas.
+ */
+export function origineAdresseServeur(
+  saisie: string,
+  registre: AdresseDecoupee | null,
+): OrigineAdresse {
+  if (!registre) return "saisie";
+  const lue = composerAdresse(registre.rue, registre.codePostal, registre.ville);
+  return normaliserAdresse(lue) === normaliserAdresse(saisie) ? "registre" : "modifiee";
+}
 
 /**
  * L'avenant 2.8 ENREGISTRÉ de l'apporteur, ou `null` (absent, non enregistré, table pas encore
@@ -515,11 +553,26 @@ export async function creerPresentation(
   }
   // Une seule lecture du registre public par création (plan T2) : nom si champ vide, ville, état.
   let nomRegistre = "";
+  let adresseRegistre: AdresseDecoupee | null = null;
   const constat = await constaterRegistre(siret, async (x) => {
     const r = await lireEtablissementParSiret(x);
-    if (r.ok) nomRegistre = r.entreprise.denomination ?? "";
+    if (r.ok) {
+      nomRegistre = r.entreprise.denomination ?? "";
+      adresseRegistre = decouperAdresseRegistre(
+        r.entreprise.adresse,
+        r.entreprise.codePostal,
+        r.entreprise.ville,
+      );
+    }
     return r;
   });
+  // L'origine de l'adresse est CALCULÉE ICI, jamais crue : la valeur envoyée par le navigateur est ignorée.
+  const coordonnees = s.coordonnees
+    ? {
+        ...s.coordonnees,
+        origine: origineAdresseServeur(s.coordonnees.adresse, adresseRegistre),
+      }
+    : undefined;
   if (options.refuserSiFerme && constat.etat === "fermee")
     return {
       ok: false,
@@ -594,6 +647,8 @@ export async function creerPresentation(
         select: { id: true },
       });
       await enregistrerEtablissement(c.id, siret, entiere, tx);
+      // Écriture dans la même transaction : si elle échoue, la déclaration n'est pas créée à moitié.
+      if (coordonnees) await enregistrerCoordonnees(c.id, coordonnees, tx);
       if (priseEnCharge) {
         // « file_complete » (deux déclarations déjà en file) : la déclaration reste écartée, SANS ligne
         // de file ; l'appelant le sait et ne dit pas « conservée ».
@@ -642,6 +697,12 @@ export interface PresentationVue {
   personneFonction: string | null;
   personneEmail: string;
   personneTelephone: string | null;
+  /** Déclarations d'après le 2026-12-10 : prénom et nom de famille séparés ; sinon `null` (jamais découpé). */
+  personnePrenom: string | null;
+  personneNomFamille: string | null;
+  /** Adresse de l'établissement et son origine (registre | modifiee | saisie) ; `null` pour une déclaration d'avant. */
+  adresse: string | null;
+  adresseOrigine: string | null;
   besoin: string | null;
   dateEchange: Date | null;
   recueAt: Date;
@@ -694,6 +755,7 @@ export async function lirePresentations(onglet: OngletPresentations): Promise<Pr
     lignes.filter((p) => p.statut === "reservee" && p.contactEnvoyeAt).map((p) => p.id),
   );
   const etabs = await lireEtablissements(lignes.map((p) => p.id));
+  const coordonnees = await lireCoordonnees(lignes.map((p) => p.id));
   return lignes.map((p) => ({
     id: p.id,
     apporteurId: p.apporteurId,
@@ -704,6 +766,10 @@ export async function lirePresentations(onglet: OngletPresentations): Promise<Pr
     personneFonction: p.personneFonction,
     personneEmail: decryptPii(p.personneEmail) ?? "",
     personneTelephone: decryptPii(p.personneTelephone),
+    personnePrenom: coordonnees.get(p.id)?.prenom ?? null,
+    personneNomFamille: coordonnees.get(p.id)?.nomFamille ?? null,
+    adresse: coordonnees.get(p.id)?.adresse ?? null,
+    adresseOrigine: coordonnees.get(p.id)?.origine ?? null,
     besoin: p.besoin,
     dateEchange: p.dateEchange,
     recueAt: p.recueAt,

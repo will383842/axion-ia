@@ -1,6 +1,6 @@
 // Parcours 23 — le cadre V10 de l'espace (DS-2, écran E-01). Demande un serveur lancé avec le V10 allumé
-// pour l'apporteur semé : APPORTEUR_ESPACE_V10_PILOTES=<id de l'apporteur « cadre-v10 »> (ou
-// APPORTEUR_ESPACE_V10_ENABLED=true) et E2E_ESPACE_V10=1 ; sinon la spec se saute. Bac à sable seulement,
+// pour l'apporteur semé : APPORTEUR_ESPACE_V10_ENABLED=true et E2E_ESPACE_V10=1 ; sinon la spec se saute.
+// (Pas de mode pilote par id : l'id de l'apporteur est créé dans beforeAll.) Bac à sable seulement,
 // données fictives. À 320, 360, 390, 412, 768, 1280 et 1440 px : aucun débordement horizontal, cibles ≥ 48 px,
 // barre du bas à 14 px, rien de masqué sous la barre. Captures 390 et 1280 de l'Accueil, de Mes commissions
 // (sous-onglets) et du dialogue « Se déconnecter ? ».

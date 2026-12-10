@@ -27,12 +27,15 @@ import * as Sentry from "@sentry/nextjs";
 import { adminPath } from "@/lib/admin-path";
 import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
 import { prisma } from "@/lib/prisma";
+import { normaliserTelephone } from "@/lib/telephone";
 import { SITE_URL } from "@/lib/site-url";
 import { enqueueEmail } from "@/server/queue/queues";
 
 import { alerterEntreprisePresentee } from "./alerte-telegram";
+import { nomAffiche } from "./coordonnees-presentation";
 import {
   aujourdhuiParis,
+  composerAdresse,
   etatPourApporteur,
   validerDeclaration,
   type EtatDeclaration,
@@ -42,7 +45,7 @@ import { consommerSiRedeclaration, lireIdsEnAttente } from "./file-attente";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
 import { creerPresentation, nomComplet, presentationOccupe } from "./presentations";
 import { MESSAGE_CONFLIT_SERIALISATION } from "./serialisation";
-import { versReservationProvisoire } from "./regle-attribution";
+import { reservationPourAffichage, versReservationProvisoire } from "./regle-attribution";
 import { lireReservations } from "./reservation-presentation";
 import {
   etatPrestation,
@@ -96,11 +99,16 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
   });
   const commissions = await lireCommissionsDesPresentations(l.map((p) => p.id));
   const enAttente = await lireIdsEnAttente(l.map((p) => p.id));
+  const reservations = await lireReservations(l.map((p) => p.id));
   const out: DeclarationVue[] = [];
   for (const p of l) {
     const e = enAttente.has(p.id)
       ? ({ etat: "en_attente", jusquAu: null } as const)
-      : etatPourApporteur(p);
+      : etatPourApporteur(
+          p,
+          new Date(),
+          reservationPourAffichage(p.recueAt, reservations.get(p.id)),
+        );
     if (e)
       out.push({
         id: p.id,
@@ -196,10 +204,18 @@ export async function declarerEntreprise(
       apporteurId,
       siret: d.siret,
       denomination: d.denomination,
-      personneNom: d.personneNom,
+      // L'ancien champ garde « Prénom Nom » (e-mails, console, exports d'avant inchangés) ;
+      // le prénom et le nom de famille séparés vont dans `presentation_coordonnees`.
+      personneNom: nomAffiche(d.personnePrenom, d.personneNomFamille),
+      coordonnees: {
+        prenom: d.personnePrenom,
+        nomFamille: d.personneNomFamille,
+        adresse: composerAdresse(d.adresseRue, d.adresseCodePostal, d.adresseVille),
+        origine: d.adresseOrigine,
+      },
       personneFonction: d.personneFonction,
       personneEmail: d.personneEmail,
-      personneTelephone: d.personneTelephone,
+      personneTelephone: normaliserTelephone(d.personneTelephone),
       besoin: null,
       dateEchange: d.dateContact,
       recueAt: maintenant,
