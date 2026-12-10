@@ -67,6 +67,9 @@ export type GabaritApporteur =
   // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
   | "apporteur-demande-via-page"
   | "apporteur-challenge-annonce"
+  | "apporteur-declaration-accuse"
+  | "apporteur-reservation-j10"
+  | "apporteur-reservation-terminee"
   | "apporteur-avenant-propose"
   | "apporteur-avenant-relance"
   | "apporteur-avenant-enregistre"
@@ -143,6 +146,10 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-demande-avis",
   // Annonce d'une prime exceptionnelle (A2) : livrée au worker AVANT son émetteur (A3).
   "apporteur-challenge-annonce",
+  // Réservation d'une entreprise (lot 2 de la déclaration) : livrés au worker AVANT leurs émetteurs, interrupteur éteint.
+  "apporteur-declaration-accuse",
+  "apporteur-reservation-j10",
+  "apporteur-reservation-terminee",
   // Changement de compte bancaire (lot 4 du plan changement d'IBAN) : jamais de repli (`gabaritRepli`), voir §6.1.
   ...GABARITS_COMPTE_BANCAIRE_LISTE(),
   // Correction des coordonnées depuis la console : jamais de repli non plus (un repli dirait faux).
@@ -223,6 +230,10 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-demande-via-page",
   // Annonce d'une prime exceptionnelle (A2) : information à l'apporteur sous contrat, jamais à une fiche retirée.
   "apporteur-challenge-annonce",
+  // Réservation d'une entreprise : information à l'apporteur sous contrat, jamais à une fiche retirée.
+  "apporteur-declaration-accuse",
+  "apporteur-reservation-j10",
+  "apporteur-reservation-terminee",
   // « apporteur-lien-espace » n'y est PAS (2026-10-09) : envoyé à SA demande depuis
   // « Retrouver mon espace », qui décide lui-même qui le reçoit (fiche retirée comprise,
   // pour qu'elle puisse encore déposer ses attestations).

@@ -72,7 +72,7 @@ function champsDeclares(source: string): ReadonlyArray<{ nom: string; optionnel:
 describe("le jeu de données d'exemple couvre tous les gabarits", () => {
   const tous = gabarits();
 
-  it("lit bien les 54 gabarits — sinon la garde serait verte en ne regardant rien", () => {
+  it("lit bien les gabarits — sinon la garde serait verte en ne regardant rien", () => {
     // 🔴 Le témoin qui distingue « rien à signaler » de « je n'ai rien lu ».
     // Si ce nombre change parce qu'un gabarit a été ajouté, mettre le chiffre à
     // jour est le bon geste — le baisser pour faire passer la garde ne l'est pas.
@@ -211,7 +211,8 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // RELEVÉ À 112 : `apporteur-apres-echange` (chantier e-mail après l'échange) ; nouveau champ `demandeUrl`
     // (exemple déclaré), les autres (`piecesJointes`, `rappel`, `motPersonnel`, `contactName`) étant facultatifs.
     // RELEVÉ À 113 : `apporteur-page-refusee` (refus d'une page d'apporteur depuis la console) ; champs tous facultatifs.
-    expect(tous.length).toBe(113);
+    // RELEVÉ À 114 : `apporteur-reservation` (lot 2 de la déclaration, trois gabarits dans un fichier) ; champs tous facultatifs.
+    expect(tous.length).toBe(114);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {

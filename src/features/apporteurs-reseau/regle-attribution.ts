@@ -61,6 +61,27 @@ function debutDuJourParis(d: Date): Date {
 }
 
 /**
+ * Parmi PLUSIEURS avenants enregistrés (n° 1, n° 2…), le DERNIER en vigueur : celui dont la date
+ * d'effet est la plus récente, et qui a pris effet au plus tard à `instant` (défaut : sans borne,
+ * le plus récent tout court). Un avenant à effet FUTUR ne remplace pas le précédent avant sa
+ * date : jusque-là, l'avenant n° 1 (donc l'ancienne règle) demeure. `null` si aucun.
+ */
+export function avenantEnVigueur(avenants: readonly unknown[], instant?: Date): unknown {
+  let choisi: unknown = null;
+  let effetChoisi = -Infinity;
+  for (const a of avenants) {
+    const effet = dateEffetAvenant(a);
+    if (effet === null) continue;
+    if (instant !== undefined && effet.getTime() > instant.getTime()) continue;
+    if (effet.getTime() >= effetChoisi) {
+      choisi = a;
+      effetChoisi = effet.getTime();
+    }
+  }
+  return choisi;
+}
+
+/**
  * Un avenant ENREGISTRÉ (statut `enregistre`, `enregistreAt` lisible) : sa date d'effet.
  * L'article 6 de l'avenant la fixe au JOUR de la notification, et non à l'instant : c'est
  * 00:00, heure de Paris, du jour de `enregistreAt` (heure d'été/hiver comprise). Une déclaration
@@ -68,6 +89,7 @@ function debutDuJourParis(d: Date): Date {
  * `null` pour tout le reste (absent, autre statut, date absente ou illisible).
  */
 export function dateEffetAvenant(avenant: unknown): Date | null {
+  if (Array.isArray(avenant)) return dateEffetAvenant(avenantEnVigueur(avenant));
   if (typeof avenant !== "object" || avenant === null || Array.isArray(avenant)) return null;
   if (!Object.hasOwn(avenant, "statut")) return null;
   if ((avenant as { statut?: unknown }).statut !== "enregistre") return null;
@@ -157,14 +179,18 @@ export function regleDe(
   // à la confirmation par le silence plutôt que d'appliquer une règle sans base contractuelle.
   if (!versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RENDEZ_VOUS)) return null;
   if (versionAuMoins(signature, VERSION_REGLE_RENDEZ_VOUS)) return "rendez_vous";
-  const effet = dateEffetAvenant(avenant);
-  if (effet === null) return null;
+  if (dateEffetAvenant(avenant) === null) return null;
   if (!(recueAt instanceof Date) || !Number.isFinite(recueAt.getTime()))
     throw new Error(
       "regleDe : `recueAt` est obligatoire pour un avenant enregistré (la règle se situe par rapport à sa date d'effet).",
     );
+  // Plusieurs avenants : celui qui était en vigueur à la date de la déclaration. Un avenant à
+  // effet futur laisse la règle de l'avenant précédent (ou l'ancienne règle, s'il n'y en a pas).
+  const retenu = Array.isArray(avenant) ? avenantEnVigueur(avenant, recueAt) : avenant;
+  const effet = dateEffetAvenant(retenu);
+  if (effet === null) return null;
   if (recueAt.getTime() < effet.getTime()) return null;
-  return versionAtteint(versionCibleAvenant(avenant), VERSION_REGLE_RENDEZ_VOUS)
+  return versionAtteint(versionCibleAvenant(retenu), VERSION_REGLE_RENDEZ_VOUS)
     ? "rendez_vous"
     : null;
 }

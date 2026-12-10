@@ -170,6 +170,8 @@ export const env = createEnv({
     APPORTEUR_CHALLENGES_PRIMES_ENABLED: z.string().optional(),
     // Annonce d'un challenge par e-mail (worker, étape « annonce-challenge ») : absent = éteint, valeur exacte "true".
     APPORTEUR_CHALLENGES_ANNONCE_ENABLED: z.string().optional(),
+    // E-mails de réservation à l'apporteur (accusé de déclaration, rappel des 10 jours, fin de réservation) : absent = éteint, valeur exacte "true". À poser sur le site ET le worker.
+    APPORTEURS_DECLARATION_EMAILS_ENABLED: z.string().optional(),
     // Déclarés pour être documentés (#2464, point 26) ; leur COMPORTEMENT n'est pas changé : ils
     // restent lus par `process.env`, absents = éteints, seule « true » allume. Texte libre.
     // APPORTEURS_EMAIL_REFUS : site (à allumer APRÈS le worker, cf. `refus-annonce.ts`).
@@ -914,6 +916,7 @@ export const env = createEnv({
     APPORTEUR_CHALLENGES_ESPACE_ENABLED: process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED,
     APPORTEUR_CHALLENGES_PRIMES_ENABLED: process.env.APPORTEUR_CHALLENGES_PRIMES_ENABLED,
     APPORTEUR_CHALLENGES_ANNONCE_ENABLED: process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED,
+    APPORTEURS_DECLARATION_EMAILS_ENABLED: process.env.APPORTEURS_DECLARATION_EMAILS_ENABLED,
     APPORTEURS_EMAIL_REFUS: process.env.APPORTEURS_EMAIL_REFUS,
     APPORTEURS_PURGE_RGPD: process.env.APPORTEURS_PURGE_RGPD,
     APPORTEUR_CHANGEMENT_IBAN_ENABLED: process.env.APPORTEUR_CHANGEMENT_IBAN_ENABLED,

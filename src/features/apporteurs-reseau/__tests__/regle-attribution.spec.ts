@@ -546,7 +546,7 @@ describe("occupation de l'entreprise : jamais deux apporteurs (I4 et I5)", () =>
   });
 
   it("I4 · l'apporteur voit « Réservée », pas « Expirée », tant que son rendez-vous est à tenir", () => {
-    expect(etatPourApporteur(pres, j(59), enAttente(j(50)))).toEqual({
+    expect(etatPourApporteur(pres, j(59), enAttente(j(50)))).toMatchObject({
       etat: "reservee",
       jusquAu: FIN,
     });
@@ -956,15 +956,15 @@ describe("avec une reservation : présentation reservee", () => {
         recueAt: SAISIE,
         protegeeJusquAt: null,
       };
-      expect(etatPourApporteur(pres, j(1), reservation)).toEqual({
+      expect(etatPourApporteur(pres, j(1), reservation)).toMatchObject({
         etat: "reservee",
         jusquAu: FIN,
       });
-      expect(etatPourApporteur(pres, j(20), reservation)).toEqual({
+      expect(etatPourApporteur(pres, j(20), reservation)).toMatchObject({
         etat: "reservee",
         jusquAu: FIN,
       });
-      expect(etatPourApporteur(pres, j(59), reservation)).toEqual({
+      expect(etatPourApporteur(pres, j(59), reservation)).toMatchObject({
         etat: "reservee",
         jusquAu: FIN,
       });

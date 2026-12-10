@@ -109,10 +109,6 @@ vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", () => ({
     tronque: false,
     vide: false,
   })),
-  lireProchainRendezVous: vi.fn(async () => ({
-    denomination: "Boulangerie Martin",
-    le: new Date("2026-12-15T12:00:00Z"),
-  })),
 }));
 vi.mock("../../actions-deconnexion", () => ({ seDeconnecterAction: async () => {} }));
 
