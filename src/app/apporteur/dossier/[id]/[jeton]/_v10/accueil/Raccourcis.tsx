@@ -18,7 +18,7 @@ export function Raccourcis({ raccourcis }: { raccourcis: readonly Raccourci[] })
             {r.href ? (
               <a
                 href={r.href}
-                className="bg-paper border-border focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 rounded-full border px-5 text-[17px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+                className="bg-paper border-border focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 rounded-full border px-5 text-[18px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
               >
                 <Icone nom={r.icone} taille={22} />
                 {r.libelle}

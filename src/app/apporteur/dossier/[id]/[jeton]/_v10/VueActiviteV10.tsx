@@ -179,7 +179,7 @@ export function VueActiviteV10({
             key={p}
             href={lien(p)}
             {...(p === periode ? { "aria-current": "true" as const } : {})}
-            className={`focus-visible:outline-terracotta inline-flex min-h-[48px] items-center justify-center rounded-full px-5 text-[17px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid ${
+            className={`focus-visible:outline-terracotta inline-flex min-h-[48px] items-center justify-center rounded-full px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid ${
               p === periode ? "bg-mocha text-mocha-fg" : "bg-paper text-fg border-border border"
             }`}
           >
@@ -190,7 +190,7 @@ export function VueActiviteV10({
       {vueAvant && periode !== "tout" ? (
         <a
           href={lien(periode, !avant)}
-          className="text-terracotta-deep mt-2 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+          className="text-terracotta-deep mt-2 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
         >
           {avant ? T.masquerAvant : T.afficherAvant}
         </a>
@@ -223,8 +223,8 @@ export function VueActiviteV10({
                   <Icone nom={c.icone} />
                 </span>
                 <b className="text-fg mt-1 text-[28px] leading-none font-extrabold">{c.valeur}</b>
-                <span className="text-fg text-[16px] font-semibold">{c.libelle}</span>
-                <span className="text-fg-soft text-[16px]">{c.note}</span>
+                <span className="text-fg text-[18px] font-semibold">{c.libelle}</span>
+                <span className="text-fg-soft text-[18px]">{c.note}</span>
                 {c.serie ? (
                   <span data-sparkline="" className="mt-1">
                     <Sparkline id={`sp-${c.cle}`} valeurs={c.serie} />
@@ -314,7 +314,7 @@ export function VueActiviteV10({
               {chiffres.map((c) => (
                 <li key={c.cle} className="flex flex-col">
                   <b className="text-[28px] leading-none font-extrabold">{c.valeur}</b>
-                  <span className="text-mocha-fg-muted mt-1 text-[16px]">{c.libelle}</span>
+                  <span className="text-mocha-fg-muted mt-1 text-[18px]">{c.libelle}</span>
                 </li>
               ))}
             </ul>
@@ -352,13 +352,13 @@ export function VueActiviteV10({
       <p className="mt-6">
         <a
           href={lienOnglet(contexte, "/mes-commissions")}
-          className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+          className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
         >
           {T.voirCommissions}
         </a>
       </p>
-      {vue.tronque ? <p className="text-fg-soft mt-3 text-[16px]">{T.tronque}</p> : null}
-      <p className="text-fg-soft mt-3 text-[16px]">{T.seulementVous}</p>
+      {vue.tronque ? <p className="text-fg-soft mt-3 text-[18px]">{T.tronque}</p> : null}
+      <p className="text-fg-soft mt-3 text-[18px]">{T.seulementVous}</p>
     </CadreV10>
   );
 }

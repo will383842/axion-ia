@@ -123,7 +123,7 @@ export function VueMesCommissionsV10({
           <EnTeteSection titre={T.sansCommissionTitre} />
           <ul className="mt-3 grid gap-3" id="sans-commission">
             {sansCommission.map((e) => (
-              <li key={e.cle} className="bg-paper border-border rounded-2xl border p-4 text-[16px]">
+              <li key={e.cle} className="bg-paper border-border rounded-2xl border p-4 text-[18px]">
                 <p className="text-fg text-[18px] font-bold">{e.denomination}</p>
                 <p className="text-fg-soft">{A.presentee(dateLongue(e.presenteeLe))}</p>
               </li>

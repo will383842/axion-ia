@@ -16,7 +16,7 @@ import {
 import { TiroirPourquoi } from "./TiroirPourquoi";
 
 const LIEN =
-  "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
+  "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 
 /** Le texte d'état d'une ligne : celui de l'ancienne page, mot pour mot. `null` : ligne masquée. */
 export function texteDeLaLigne(c: CommissionVue): string | null {
@@ -65,23 +65,23 @@ export function LigneCommission({
         <p className="text-fg text-[18px] font-bold">
           {entreprise ? entreprise.denomination : (c.nature ?? "")}
         </p>
-        {entreprise && c.nature ? <p className="text-fg-soft text-[16px]">{c.nature}</p> : null}
+        {entreprise && c.nature ? <p className="text-fg-soft text-[18px]">{c.nature}</p> : null}
       </div>
       <div className="mt-2 md:mt-0">
         {c.montantCents !== null && !reprise ? (
           <p className="text-fg text-[20px] font-extrabold">
             {euros(c.montantCents)}{" "}
-            <span className="text-fg-soft text-[16px] font-bold">{T.hors}</span>
+            <span className="text-fg-soft text-[18px] font-bold">{T.hors}</span>
           </p>
         ) : null}
-        <p className="text-fg mt-1 inline-flex items-center gap-2 text-[16px] font-bold">
+        <p className="text-fg mt-1 inline-flex items-center gap-2 text-[18px] font-bold">
           <span className="text-terracotta-deep">
             <Icone nom={verse ? "coche" : "horloge"} taille={20} />
           </span>
           {pastille}
         </p>
       </div>
-      <div className="mt-2 text-[16px] md:mt-0">
+      <div className="mt-2 text-[18px] md:mt-0">
         <p>{texte}</p>
         {c.numeroFacture && (c.etat === "facturee" || c.etat === "versee") ? (
           href === null ? (

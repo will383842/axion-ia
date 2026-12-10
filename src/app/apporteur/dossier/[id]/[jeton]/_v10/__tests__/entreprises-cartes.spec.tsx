@@ -242,7 +242,7 @@ describe("la carte", () => {
   });
 });
 
-describe("parité avec ListeDeclarations : une seule phrase d'état datée (#3435, #3506)", () => {
+describe("parité avec ListeDeclarations : une seule phrase d'état datée (la PR 3435 et la PR 3506)", () => {
   it("Terminée le <date> : rangée dans « Terminées », jamais « Terminée jusqu'au »", async () => {
     h.declarations = [decl("t", "terminee", { jusquAu: new Date("2027-03-05T10:00:00Z") })];
     const html = await vue();

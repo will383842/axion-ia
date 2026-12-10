@@ -28,8 +28,8 @@ import {
 } from "./textes-v10/commissions";
 
 const LIEN =
-  "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
-const PASTILLE = "inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[16px] font-bold";
+  "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
+const PASTILLE = "inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[18px] font-bold";
 
 /**
  * Le montant hors taxes que la vue porte DÉJÀ pour cette facture : celui de son virement à venir, sinon celui de
@@ -83,7 +83,7 @@ function CartePiece({
               <p className="text-fg mt-1 text-[22px] font-extrabold">
                 {T.montantHt(euros(montant))}
               </p>
-              <p className="text-fg-soft text-[16px]">{A.netApresAvoirs}</p>
+              <p className="text-fg-soft text-[18px]">{A.netApresAvoirs}</p>
             </>
           ) : null}
         </div>
@@ -106,7 +106,7 @@ function CarteReleve({ contexte, r }: { contexte: ContexteEspace; r: ReleveDeLEs
           <p className="text-[20px] font-extrabold break-words">
             {r.rang > 0 ? A.releveRectificatif(mois, r.rang) : A.releveDu(mois)}
           </p>
-          <p className="text-fg-soft text-[16px]">{r.numero}</p>
+          <p className="text-fg-soft text-[18px]">{r.numero}</p>
         </div>
         <Telecharger
           href={lienDocument(contexte, `/releves/${r.numero}`)}

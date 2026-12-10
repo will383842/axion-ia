@@ -28,7 +28,7 @@ export function ChiffreProchainVersement({
   const href = lienDocument(contexte, `/factures/${v.numero}`);
   return (
     <Carte className="bg-terracotta-soft">
-      <p className="text-fg-soft text-[16px] font-bold">
+      <p className="text-fg-soft text-[18px] font-bold">
         {principal ? T.prochainVersement : T.autreVersement}
       </p>
       {m === null ? (
@@ -38,16 +38,16 @@ export function ChiffreProchainVersement({
           <p className="text-fg mt-1 text-[clamp(2.25rem,1.6rem+2vw,3.5rem)] leading-none font-extrabold">
             {euros(m.htCents)} <span className="text-fg-soft text-[18px] font-bold">{T.hors}</span>
           </p>
-          <p className="mt-3 text-[16px]">
+          <p className="mt-3 text-[18px]">
             {v.regime === "assujetti" && m.tvaCents !== null
               ? A.assujetti(euros(m.htCents), euros(m.tvaCents), euros(m.ttcCents))
               : A.franchise(euros(m.htCents))}
           </p>
         </>
       )}
-      <p className="mt-1 text-[16px]">{A.factureDu(v.numero, dateLongue(v.factureLe))}</p>
-      <p className="text-fg-soft text-[16px]">{A.netApresAvoirs}</p>
-      <p className="text-[16px]">{A.echeance(dateLongue(v.echeanceLe))}</p>
+      <p className="mt-1 text-[18px]">{A.factureDu(v.numero, dateLongue(v.factureLe))}</p>
+      <p className="text-fg-soft text-[18px]">{A.netApresAvoirs}</p>
+      <p className="text-[18px]">{A.echeance(dateLongue(v.echeanceLe))}</p>
       {href === null ? (
         <LienInerte texte={`↓ ${A.telechargerFacture(v.numero)}`} />
       ) : (
@@ -55,7 +55,7 @@ export function ChiffreProchainVersement({
           href={href}
           target="_blank"
           rel="noopener"
-          className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+          className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
         >
           ↓ {A.telechargerFacture(v.numero)}
         </a>

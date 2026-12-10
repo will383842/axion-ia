@@ -70,10 +70,10 @@ export function TiroirPourquoi({
 
   return (
     <details className="border-border mt-3 border-t pt-1 md:col-span-3">
-      <summary className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer list-none items-center text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+      <summary className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer list-none items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
         {T.pourquoi}
       </summary>
-      <dl className="bg-sand mt-2 grid gap-3 rounded-xl p-4 text-[16px] md:grid-cols-[10rem_1fr]">
+      <dl className="bg-sand mt-2 grid gap-3 rounded-xl p-4 text-[18px] md:grid-cols-[10rem_1fr]">
         {lignes.map(([titre, texte]) => (
           <div key={titre} className="contents">
             <dt className="text-fg-soft font-bold">{titre}</dt>

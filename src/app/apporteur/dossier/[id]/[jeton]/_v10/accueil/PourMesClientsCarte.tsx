@@ -28,7 +28,7 @@ export function PourMesClientsCarte({ entrees }: { entrees: readonly EntreeClien
               {e.href ? (
                 <a
                   href={e.href}
-                  className="text-terracotta-deep border-border-strong focus-visible:outline-terracotta inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-xl border px-4 text-[17px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+                  className="text-terracotta-deep border-border-strong focus-visible:outline-terracotta inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-xl border px-4 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
                 >
                   <Icone nom={e.icone} taille={22} />
                   {e.action}

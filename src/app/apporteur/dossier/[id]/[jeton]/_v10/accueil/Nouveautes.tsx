@@ -16,7 +16,7 @@ export function Nouveautes({ items }: { items: readonly Nouveaute[] }) {
           <li key={n.cle}>
             <Carte className="p-4! md:p-4!">
               <a href={n.href} className="block min-h-[48px]">
-                <span className="text-fg-soft block text-[16px]">{n.date}</span>
+                <span className="text-fg-soft block text-[18px]">{n.date}</span>
                 <span className="block text-[18px] font-bold">{n.titre}</span>
                 <span className="block text-[18px]">{n.ligne}</span>
               </a>

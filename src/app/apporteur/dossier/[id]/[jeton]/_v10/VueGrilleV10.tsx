@@ -63,7 +63,7 @@ function Cartes({ grille }: { grille: readonly TableauGrille[] }) {
                         </div>
                       );
                     })}
-                    <div className="text-fg-soft flex flex-wrap justify-between gap-x-4 text-[16px]">
+                    <div className="text-fg-soft flex flex-wrap justify-between gap-x-4 text-[18px]">
                       <dt>{T.depuisLe}</dt>
                       <dd>{depuis(t, l)}</dd>
                     </div>
@@ -145,7 +145,7 @@ export function VueGrilleV10({
       {sousContrat ? <SousOngletsCommissions contexte={contexte} actif="grille" /> : null}
       <p className="text-fg-soft mt-3 text-[18px]">{T.intro}</p>
       <p className="mt-3 text-[18px]">{T.sousContrat}</p>
-      <p className="text-fg-soft mt-2 text-[16px]">
+      <p className="text-fg-soft mt-2 text-[18px]">
         {T.hors} {T.publiee(dateFr(DATE_PUBLICATION_GRILLE))}
       </p>
 
@@ -168,7 +168,7 @@ export function VueGrilleV10({
         ) : (
           <a
             href={fiche}
-            className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+            className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
           >
             <Icone nom="telecharger" taille={22} />
             {T.telechargerFiche}
@@ -179,7 +179,7 @@ export function VueGrilleV10({
         <p className="mt-4">
           <a
             href={contexte.base}
-            className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+            className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
           >
             {T.retourEspace}
           </a>

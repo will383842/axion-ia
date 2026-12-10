@@ -34,7 +34,7 @@ export function BoutonSecondaire({ href, children }: { href: string; children: R
   return (
     <a
       href={href}
-      className="border-terracotta text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[56px] items-center justify-center rounded-xl border-2 px-6 text-[17px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+      className="border-terracotta text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[56px] items-center justify-center rounded-xl border-2 px-6 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
     >
       {children}
     </a>
@@ -46,7 +46,7 @@ export function LienDiscret({ href, children }: { href: string; children: ReactN
   return (
     <a
       href={href}
-      className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+      className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
     >
       {children}
     </a>

@@ -17,7 +17,7 @@ import { Icone, type NomIcone } from "../icones";
 import { TEXTES_ACCUEIL_V10 as T } from "../textes-v10/accueil";
 
 const LIEN_SECONDAIRE =
-  "bg-paper border-border focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 rounded-full border px-5 text-[17px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
+  "bg-paper border-border focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 rounded-full border px-5 text-[18px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 const LIEN_LIGNE =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 
