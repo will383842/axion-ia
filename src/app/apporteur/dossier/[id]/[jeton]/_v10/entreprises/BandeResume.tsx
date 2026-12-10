@@ -13,6 +13,9 @@ const GROUPE_DE: Partial<Record<EtatDeclaration, FiltreEntreprises>> = {
   reservee: "protegees",
   confirmee: "protegees",
   expiree: "terminees",
+  // PR 3435 : « Terminée le … » et « Validée, à vous jusqu'au … » ne disparaissent d'aucun groupe.
+  terminee: "terminees",
+  validee: "protegees",
   // « non_disponible » n'a pas de tuile : il reste dans la liste complète, jamais dans un filtre.
 };
 

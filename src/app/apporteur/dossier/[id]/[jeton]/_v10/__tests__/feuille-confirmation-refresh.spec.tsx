@@ -13,6 +13,22 @@ import { DeclarationEntreprise } from "../../DeclarationEntreprise";
 import { Feuille } from "../blocs/Feuille";
 import { TEXTES_ENTREPRISES } from "../textes-v10/entreprises";
 
+// Le formulaire de 34 refuse désormais l'envoi sans les champs obligatoires (prénom, nom, SIRET, adresse,
+// poste, ligne directe) : le test le remplit comme l'apporteur.
+const COMPLET: Record<string, string> = {
+  siret: "73282932000074",
+  denomination: "Boulangerie Martin",
+  adresseRue: "12 rue des Fleurs",
+  adresseCodePostal: "75001",
+  adresseVille: "Paris",
+  personnePrenom: "Claire",
+  personneNomFamille: "Durand",
+  personneFonction: "Gérante",
+  personneEmail: "claire@exemple.fr",
+  personneTelephone: "06 39 98 12 34",
+  dateContact: "2026-10-01",
+};
+
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => cleanup());
 
@@ -25,6 +41,10 @@ it("après l'envoi, router.refresh() est appelé, la feuille est fermée et la c
   );
   const panneau = container.querySelector("[popover]") as HTMLElement;
   expect(panneau.hasAttribute("open")).toBe(false); // feuille fermée (jamais ouverte)
+  for (const [nom, valeur] of Object.entries(COMPLET)) {
+    const champ = container.querySelector(`input[name="${nom}"]`) as HTMLInputElement | null;
+    if (champ) fireEvent.change(champ, { target: { value: valeur } });
+  }
   fireEvent.submit(container.querySelector("form")!);
   await waitFor(() => expect(h.refresh).toHaveBeenCalledTimes(1));
   // Le composant n'est pas démonté par le refresh : la confirmation est toujours rendue.

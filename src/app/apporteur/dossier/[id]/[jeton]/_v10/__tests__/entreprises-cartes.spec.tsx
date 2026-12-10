@@ -242,6 +242,53 @@ describe("la carte", () => {
   });
 });
 
+describe("parité avec ListeDeclarations : une seule phrase d'état datée (#3435, #3506)", () => {
+  it("Terminée le <date> : rangée dans « Terminées », jamais « Terminée jusqu'au »", async () => {
+    h.declarations = [decl("t", "terminee", { jusquAu: new Date("2027-03-05T10:00:00Z") })];
+    const html = await vue();
+    expect(texte(groupe(html, "Terminées"))).toContain("Terminée le 5 mars 2027");
+    expect(texte(html)).not.toMatch(/Terminée jusqu'au/);
+  });
+
+  it("Validée, à vous jusqu'au <date> : rangée dans « Protégées »", async () => {
+    h.declarations = [decl("v", "validee", { jusquAu: new Date("2027-03-05T10:00:00Z") })];
+    const html = await vue();
+    expect(texte(groupe(html, "Protégées"))).toContain("Validée, à vous jusqu'au 5 mars 2027");
+  });
+
+  it("Expirée : jamais « Expirée jusqu'au », jamais de date future sans réservation", async () => {
+    h.declarations = [
+      decl("x", "expiree", { jusquAu: new Date("2026-10-05T10:00:00Z") }),
+      decl("y", "expiree", { jusquAu: null }),
+    ];
+    const t = texte(await vue());
+    expect(t).toContain("Expirée le 5 octobre 2026");
+    expect(t).not.toMatch(/Expirée jusqu'au/);
+    const carteY = /data-carte="y"[\s\S]*?<\/details>/.exec(await vue())?.[0] ?? "";
+    expect(texte(carteY)).not.toMatch(/jusqu'au|\b2027\b/);
+  });
+
+  it("la phrase est écrite UNE fois par carte (pas de mot d'état répété avant la date)", async () => {
+    const t = texte(
+      groupe(await vue(), "À suivre en ce moment") + groupe(await vue(), "Protégées"),
+    );
+    expect((t.match(/Réservée/g) ?? []).length).toBe(1);
+  });
+
+  it("les terminées et validées comptent dans la bande de résumé et le filtre ?etat=", async () => {
+    h.declarations = [
+      decl("t", "terminee", { jusquAu: new Date("2027-03-05T10:00:00Z") }),
+      decl("v", "validee", { jusquAu: new Date("2027-03-05T10:00:00Z") }),
+    ];
+    expect(
+      [...(await vue("terminees")).matchAll(/data-carte="([^"]+)"/g)].map((m) => m[1]),
+    ).toEqual(["t"]);
+    expect(
+      [...(await vue("protegees")).matchAll(/data-carte="([^"]+)"/g)].map((m) => m[1]),
+    ).toEqual(["v"]);
+  });
+});
+
 describe("« Terminées » : la commission lue du figé", () => {
   it("le montant écrit est EXACTEMENT celui de la commission enregistrée, en vert, avec le mot « Commission »", async () => {
     h.commissions = new Map([["f", [commission({ montantCents: 12345 })]]]);
