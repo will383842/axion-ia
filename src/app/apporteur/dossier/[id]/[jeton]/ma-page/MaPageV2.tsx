@@ -199,7 +199,11 @@ export function MaPageV2({
             <meta httpEquiv="refresh" content="6" />
             <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
               <h2 className="font-serif text-[20px] font-medium">{T.preparationTitre}</h2>
-              <p className="mt-1 text-[18px] leading-relaxed">{T.preparationTexte}</p>
+              <p className="mt-1 text-[18px] leading-relaxed">
+                {vue.agentsPreparent
+                  ? "Nos agents IA préparent votre page web… Vous la retrouverez ici dans quelques instants."
+                  : T.preparationTexte}
+              </p>
             </section>
             <a href={`${base}/ma-page`} className={LIEN_DISCRET}>
               {T.actualiser}

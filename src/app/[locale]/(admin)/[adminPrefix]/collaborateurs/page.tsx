@@ -51,6 +51,7 @@ const LIBELLE_STATUT: Record<string, string> = {
   brouillon: "Brouillon",
   a_valider: "À valider",
   en_apercu: "Aperçu chez la personne",
+  en_preparation: "Préparée par les agents",
   publie: "Publié",
   retire: "Retiré",
 };
