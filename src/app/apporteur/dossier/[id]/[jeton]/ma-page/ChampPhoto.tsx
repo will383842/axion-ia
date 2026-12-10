@@ -72,7 +72,7 @@ export function ChampPhoto({
         {prepare ? preparation : apercu ? changer : choisir}
       </label>
       {erreur ? (
-        <p role="alert" className="text-error mt-2 text-[16px] font-semibold">
+        <p role="alert" className="text-error mt-2 text-[18px] font-semibold">
           {erreur}
         </p>
       ) : null}
