@@ -29,16 +29,25 @@ export interface FiltreClics {
   readonly debut: Date;
   /** Dernier jour inclus (UTC) ; absent = jusqu'à aujourd'hui. */
   readonly fin?: Date;
+  /** Premier jour EXCLU (UTC), pour une fenêtre `[debut, finExclue[` ; sans effet si absent. */
+  readonly finExclue?: Date;
   /** Une page précise (chemin normalisé). */
   readonly chemin?: string;
-  readonly typeRecherche?: string;
+  /** Absent = « web » ; `null` = tous les types de recherche confondus (à n'utiliser que sciemment). */
+  readonly typeRecherche?: string | null;
 }
 
 function ou(f: FiltreClics): Prisma.GscPageJourWhereInput {
   return {
     ...(f.chemin === undefined ? {} : { chemin: f.chemin }),
-    typeRecherche: f.typeRecherche ?? TYPE_RECHERCHE_DEFAUT,
-    date: { gte: f.debut, ...(f.fin === undefined ? {} : { lte: f.fin }) },
+    ...(f.typeRecherche === null
+      ? {}
+      : { typeRecherche: f.typeRecherche ?? TYPE_RECHERCHE_DEFAUT }),
+    date: {
+      gte: f.debut,
+      ...(f.fin === undefined ? {} : { lte: f.fin }),
+      ...(f.finExclue === undefined ? {} : { lt: f.finExclue }),
+    },
   };
 }
 
@@ -112,6 +121,51 @@ export async function lireClicsGoogleParPage(
     impressions: l._sum.impressions ?? 0,
     positionSum: l._sum.positionSum ?? 0,
   }));
+}
+
+export interface SommeParChemin extends SommeClics {
+  readonly chemin: string;
+}
+
+/**
+ * Totaux PAR PAGE sur une période (un chemin = une ligne), sans regroupement par type de page.
+ * `chemins` limite aux pages demandées ; `limite` garde les pages les plus affichées (sans limite :
+ * toutes les pages, sans tri imposé). Sert aux tâches du worker, aux rapports et au dossier.
+ */
+export async function lireClicsGoogleParChemin(
+  db: LecteurClicsGoogle,
+  filtre: FiltreClics & {
+    readonly chemins?: ReadonlyArray<string> | undefined;
+    readonly limite?: number | undefined;
+  },
+): Promise<SommeParChemin[]> {
+  const { chemins, limite } = filtre;
+  const where = { ...ou(filtre), ...(chemins ? { chemin: { in: [...chemins] } } : {}) };
+  const somme = { clics: true, impressions: true, positionSum: true } as const;
+  const lignes = limite
+    ? await db.gscPageJour.groupBy({
+        by: ["chemin"],
+        where,
+        _sum: somme,
+        orderBy: { _sum: { impressions: "desc" } },
+        take: limite,
+      })
+    : await db.gscPageJour.groupBy({ by: ["chemin"], where, _sum: somme });
+  return lignes.map((l) => ({
+    chemin: l.chemin,
+    clics: l._sum.clics ?? 0,
+    impressions: l._sum.impressions ?? 0,
+    positionSum: l._sum.positionSum ?? 0,
+  }));
+}
+
+/** Nombre de jours distincts couverts par l'historique depuis `debut` (garde « l'historique est-il là ? »). */
+export async function lireJoursCouvertsGoogle(
+  db: LecteurClicsGoogle,
+  filtre: Pick<FiltreClics, "debut" | "typeRecherche">,
+): Promise<number> {
+  const jours = await db.gscPageJour.groupBy({ by: ["date"], where: ou(filtre) });
+  return jours.length;
 }
 
 export interface ClicsDuJour {

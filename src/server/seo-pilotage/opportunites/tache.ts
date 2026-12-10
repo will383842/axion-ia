@@ -20,6 +20,7 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { normaliserChemin, positionMoyenne, typePageDepuisChemin } from "../donnees";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
+import { lireClicsGoogleParChemin } from "../lecture-unique/clics-google";
 import { fenetreHistorique } from "../recalcul";
 import { analyser } from "./analyser";
 import type { HistoriqueRequete, PageDeclin, PageVue } from "./detecteurs";
@@ -213,24 +214,20 @@ async function lirePages(
   debut: string,
   fin: string,
 ): Promise<Map<string, Cumul>> {
-  const lignes = await prisma.gscPageJour.groupBy({
-    by: ["chemin"],
-    where: {
-      typeRecherche: TYPE_RECHERCHE,
-      date: { gte: enDate(debut), lte: enDate(fin) },
-    },
-    _sum: { clics: true, impressions: true, positionSum: true },
-    orderBy: { _sum: { impressions: "desc" } },
-    take: PAGES_MAX,
+  const lignes = await lireClicsGoogleParChemin(prisma, {
+    debut: enDate(debut),
+    fin: enDate(fin),
+    typeRecherche: TYPE_RECHERCHE,
+    limite: PAGES_MAX,
   });
   const m = new Map<string, Cumul>();
   for (const l of lignes) {
     const chemin = normaliserChemin(l.chemin);
     if (chemin === null) continue;
     cumulerDans(m, chemin, {
-      clics: l._sum.clics ?? 0,
-      impressions: l._sum.impressions ?? 0,
-      positionSum: l._sum.positionSum ?? 0,
+      clics: l.clics,
+      impressions: l.impressions,
+      positionSum: l.positionSum,
     });
   }
   return m;

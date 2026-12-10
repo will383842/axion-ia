@@ -1,7 +1,7 @@
 // Visites venues des assistants IA — lecture SEULE de l'API Stats de Plausible
 // auto-hébergé (fiche GEO V1-10). Aucun réglage de Plausible n'est touché.
 //
-// - API v2 (`POST /api/v2/query`), dimension `visit:source` (référent reconnu OU
+// - API v2 de requêtes (appel unique de `sources-site/plausible.ts`), dimension `visit:source` (référent reconnu OU
 //   `utm_source`, même sans en-tête Referer), filtre EXACT `is` sur `SOURCES_PLAUSIBLE`
 //   OU `visit:referrer` contient un domaine de `REFERENTS_IA` (+ `bing.com/chat`).
 //   Le classement par IA se fait ICI.
@@ -28,6 +28,12 @@
 import "server-only";
 
 import { classerReferentIA, REFERENTS_IA, type IdIA } from "@/lib/analytics/referents-ia";
+import {
+  configPlausible,
+  ErreurHttpPlausible,
+  interrogerPlausible,
+  type ConfigPlausible,
+} from "@/server/seo-pilotage/sources-site/plausible";
 
 // Module SERVEUR uniquement (`server-only`) : jamais dans le bundle public.
 // `src/lib/tracking-referer.ts` (chargé sur tout le site) n'importe rien de ceci et reste
@@ -248,18 +254,13 @@ export function plageHebdoParis(maintenant: Date = new Date()): [string, string]
 
 class V2Absente extends Error {}
 
-async function post(api: string, cle: string, corps: unknown): Promise<unknown> {
-  const res = await fetch(`${api}/api/v2/query`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${cle}`, "content-type": "application/json" },
-    body: JSON.stringify(corps),
-    signal: AbortSignal.timeout(DELAI_MS),
-    cache: "no-store",
-  });
-  if (res.status === 404) throw new V2Absente();
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const json = (await res.json()) as { results?: unknown };
-  return json.results ?? [];
+async function post(config: ConfigPlausible, corps: unknown): Promise<unknown> {
+  try {
+    return (await interrogerPlausible(config, corps, { delaiMs: DELAI_MS })) ?? [];
+  } catch (err) {
+    if (err instanceof ErreurHttpPlausible && err.statut === 404) throw new V2Absente();
+    throw err;
+  }
 }
 
 function requete(site: string, plage: "7d" | "30d" | [string, string], dimensions: string[]) {
@@ -283,10 +284,8 @@ function requete(site: string, plage: "7d" | "30d" | [string, string], dimension
 }
 
 export async function lireVisitesIA(): Promise<VisitesIA> {
-  const cle = process.env.PLAUSIBLE_API_KEY;
-  const site = process.env.PLAUSIBLE_SITE_ID;
-  if (!cle || !site)
-    return { statut: "indisponible", raison: "Clé d'accès Plausible non configurée." };
+  const config = configPlausible(process.env);
+  if (!config) return { statut: "indisponible", raison: "Clé d'accès Plausible non configurée." };
   // Build GitHub Actions (stubs ADR 0026) : aucun appel réseau.
   // `SKIP_ENV_VALIDATION` ne vaut « build » que pendant la phase de build : posée à
   // l'exécution (Coolify), elle ne doit pas éteindre la mesure.
@@ -302,16 +301,14 @@ export async function lireVisitesIA(): Promise<VisitesIA> {
   }
   if (cache && Date.now() - cache.a < cache.ttl) return cache.v;
 
-  const api = (
-    process.env.NEXT_PUBLIC_PLAUSIBLE_API_URL ?? "https://plausible.axion-ia.com"
-  ).replace(/\/+$/, "");
+  const site = config.site;
   let resultat: VisitesIA;
   try {
     const [r7, r30, rSem, rPages] = await Promise.all([
-      post(api, cle, requete(site, "7d", SRC)),
-      post(api, cle, requete(site, "30d", SRC)),
-      post(api, cle, requete(site, plageHebdoParis(), ["time:week", ...SRC])),
-      post(api, cle, requete(site, "30d", ["visit:entry_page", ...SRC])),
+      post(config, requete(site, "7d", SRC)),
+      post(config, requete(site, "30d", SRC)),
+      post(config, requete(site, plageHebdoParis(), ["time:week", ...SRC])),
+      post(config, requete(site, "30d", ["visit:entry_page", ...SRC])),
     ]);
     resultat = {
       statut: "ok",

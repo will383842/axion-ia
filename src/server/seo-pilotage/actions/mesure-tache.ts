@@ -18,6 +18,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { normaliserChemin } from "../donnees";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
+import { lireClicsGoogleParChemin, type SommeClics } from "../lecture-unique/clics-google";
 import { annulerModification, type TxAnnulation } from "./annuler";
 import {
   estAnnulable,
@@ -135,11 +136,7 @@ function lireApres(v: unknown): MesureApresStockee | null {
   return v as unknown as MesureApresStockee;
 }
 
-type Somme = {
-  chemin: string;
-  _sum: { clics: number | null; impressions: number | null; positionSum: number | null };
-};
-const enFenetre = (s: Somme["_sum"] | undefined): Fenetre => ({
+const enFenetre = (s: SommeClics | undefined): Fenetre => ({
   clics: s?.clics ?? 0,
   impressions: s?.impressions ?? 0,
   positionSum: s?.positionSum ?? 0,
@@ -152,17 +149,14 @@ async function sommer(
   chemins?: ReadonlyArray<string>,
   limite?: number,
 ): Promise<Map<string, Fenetre>> {
-  const lignes = (await prisma.gscPageJour.groupBy({
-    by: ["chemin"],
-    where: {
-      typeRecherche: TYPE_RECHERCHE,
-      date: { gte: enDate(debut), lte: enDate(fin) },
-      ...(chemins ? { chemin: { in: [...chemins] } } : {}),
-    },
-    _sum: { clics: true, impressions: true, positionSum: true },
-    ...(limite ? { orderBy: { _sum: { impressions: "desc" } }, take: limite } : {}),
-  } as never)) as unknown as Somme[];
-  return new Map(lignes.map((l) => [l.chemin, enFenetre(l._sum)]));
+  const lignes = await lireClicsGoogleParChemin(prisma, {
+    debut: enDate(debut),
+    fin: enDate(fin),
+    typeRecherche: TYPE_RECHERCHE,
+    chemins,
+    limite,
+  });
+  return new Map(lignes.map((l) => [l.chemin, enFenetre(l)]));
 }
 
 async function annulerParDefaut(
