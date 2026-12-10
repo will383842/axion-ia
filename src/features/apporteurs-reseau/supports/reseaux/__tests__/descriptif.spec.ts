@@ -50,8 +50,14 @@ for (const accord of ["f", "m"] as const)
 describe("descriptifDe", () => {
   it("valeurs de Camille", () => {
     const d = descriptifDe(CAMILLE);
-    expect(d.titre).toBe("Conseillère en organisation · Collaboratrice Axion-IA.com à Lyon");
-    expect(d.court).toBe("Collaboratrice Axion-IA.com à Lyon. L'IA utile aux entreprises.");
+    expect(d.titre).toBe(
+      "Conseillère en organisation · Collaboratrice Axion-IA.com à Lyon · Formation et intégration de l'IA en entreprise",
+    );
+    expect(d.court).toBe("Collaboratrice Axion-IA.com à Lyon. Formation et intégration de l'IA.");
+    expect(d.court).toHaveLength(69);
+    expect(d.moyen).toBe(
+      `${d.court} Une start-up française, des collaborateurs dans toute la France.`,
+    );
     expect(d.long.endsWith("Ma page : https://axion-ia.com/fr/equipe/camille-lyon")).toBe(true);
   });
 
@@ -63,16 +69,14 @@ describe("descriptifDe", () => {
       expect(d.court.length).toBeLessThanOrEqual(PLAFONDS.court);
       expect(d.moyen.length).toBeLessThanOrEqual(PLAFONDS.moyen);
       expect(d.long.length).toBeLessThanOrEqual(PLAFONDS.long);
-      expect(d.longSansLien.length).toBeLessThanOrEqual(PLAFONDS.longSansLien);
       // emboîtement
       expect(d.moyen.startsWith(premierePhrase(d.court))).toBe(true);
       expect(d.long.startsWith(d.moyen)).toBe(true);
       // le lien de LA personne, dans `long` seulement
       expect(d.long.endsWith(`Ma page : ${p.url}`)).toBe(true);
-      for (const t of [d.titre, d.court, d.moyen, d.longSansLien]) expect(t).not.toContain(p.url);
-      // longSansLien : ni URL ni téléphone
-      expect(d.longSansLien).not.toMatch(/https?:|www\.|\.com\//);
-      expect(d.longSansLien).not.toMatch(/(\d[ .]?){10}/);
+      for (const t of [d.titre, d.court, d.moyen]) expect(t).not.toContain(p.url);
+      // plus de variante Google : quatre longueurs seulement
+      expect(Object.keys(d)).toEqual(["titre", "court", "moyen", "long"]);
       // propreté
       for (const t of Object.values(d)) {
         expect(t).not.toMatch(/undefined|null|\s{2}|\s\./);
@@ -82,6 +86,16 @@ describe("descriptifDe", () => {
       expect(garderVocabulaire(d.moyen.replace(p.lieu ?? "", ""))).toEqual([]);
     },
   );
+});
+
+describe("textes de marque (MESSAGES-MARQUE)", () => {
+  it("plus d'« utile aux entreprises » ni de « nos services »", () => {
+    for (const p of MATRICE.slice(0, 12)) {
+      const d = Object.values(descriptifDe(p)).join(" ");
+      expect(d).not.toMatch(/utile aux entreprises|nos services|je vous présente nos/i);
+      expect(d).toContain("Formation et intégration de l'IA");
+    }
+  });
 });
 
 describe("court : plafond tenu même avec un lieu très long", () => {

@@ -2,8 +2,8 @@
  * Dimensions et zones de sécurité de tous les visuels du kit (plan, § 4). UN SEUL endroit : si un réseau
  * change ses formats, on corrige ici et nulle part ailleurs. Pixels du FICHIER, origine en haut à gauche.
  *
- * Les chiffres viennent de sources secondaires concordantes (fin 2026, plan § 12) : l'auditeur de chaque réseau
- * les vérifie dans l'application et note l'écart (plan, E7).
+ * Les chiffres viennent de sources secondaires concordantes (fin 2026, plan § 12) et de la SPEC v4.1 du kit
+ * (maquettes-v4/SPEC.md § 4.0) : les zones sûres sont à vérifier sur un vrai téléphone à la mise en ligne.
  */
 import type { CleReseau, Rect, Recadrage, SpecVisuel } from "./types";
 
@@ -25,7 +25,7 @@ function nom(prefixe: string): (prenom: string) => string {
   };
 }
 
-// ── 4.1 Photo de profil : commune aux 5 réseaux ────────────────────────────────────────────────
+// ── Photo de profil : commune aux 4 réseaux à photo (SPEC § 4.1) ──────────────────────────────
 const PROFIL = 1080;
 const CERCLE_PROFIL = rect(0, 0, PROFIL, PROFIL);
 const recadragesProfil: readonly Recadrage[] = [
@@ -44,16 +44,17 @@ const recadragesProfil: readonly Recadrage[] = [
     forme: "cercle",
   },
 ];
-/** Tout repère tient dans le cercle de rayon 500 : on en garde le carré circonscrit comme zone utile. */
-export const RAYON_UTILE_PROFIL = 500;
-const ZONE_PROFIL = rect(40, 40, 1000, 1000);
+/** Tout repère (logo, cachet) tient dans le cercle de rayon 540 : on en garde le carré circonscrit comme zone utile. */
+export const RAYON_UTILE_PROFIL = 540;
+const ZONE_PROFIL = rect(0, 0, 1080, 1080);
 
-export const PHOTO_PROFIL_LOGO: SpecVisuel = {
-  id: "photo-profil-logo",
+/** Par défaut : la photo ronde à double anneau, avec le logo officiel. */
+export const PHOTO_PROFIL: SpecVisuel = {
+  id: "photo-profil",
   nature: "photo-profil",
   appareil: "les-deux",
   libelle: "Photo de profil avec le logo",
-  usage: "Votre photo de profil, avec le logo Axion-IA.com.",
+  usage: "Votre photo de profil, avec le logo Axion-IA.com : c'est la version à choisir.",
   largeur: PROFIL,
   hauteur: PROFIL,
   zoneUtile: ZONE_PROFIL,
@@ -62,153 +63,111 @@ export const PHOTO_PROFIL_LOGO: SpecVisuel = {
   texteSurImage: true,
   format: "png",
   octetsMax: 5 * Mo,
-  nomFichier: nom("photo-profil-logo"),
-  gabarit: "photo-profil-logo",
+  nomFichier: nom("photo-profil"),
+  gabarit: "photo-profil",
 };
 
-export const PHOTO_PROFIL_TEXTE: SpecVisuel = {
-  ...PHOTO_PROFIL_LOGO,
-  id: "photo-profil-texte",
-  libelle: "Photo de profil avec le nom Axion-IA.com",
-  usage: "Votre photo de profil, avec « Axion-IA.com » écrit : il se lit mieux en petit.",
-  repere: "texte",
-  nomFichier: nom("photo-profil-texte"),
-  gabarit: "photo-profil-texte",
+export const PHOTO_PROFIL_CACHET: SpecVisuel = {
+  ...PHOTO_PROFIL,
+  id: "photo-profil-cachet",
+  libelle: "Photo de profil avec le logo et le cachet",
+  usage: "Votre photo de profil, avec le logo et le cachet « Réseau Axion-IA.com » de votre ville.",
+  repere: "logo+cachet",
+  nomFichier: nom("photo-profil-cachet"),
+  gabarit: "photo-profil-cachet",
 };
 
-/** Visuels communs : servis sous chaque réseau (`<réseau>/photo-profil-logo`). */
-export const PHOTOS_PROFIL: readonly SpecVisuel[] = [PHOTO_PROFIL_LOGO, PHOTO_PROFIL_TEXTE];
+/** Visuels communs : servis sous chaque réseau à photo (`<réseau>/photo-profil`). */
+export const PHOTOS_PROFIL: readonly SpecVisuel[] = [PHOTO_PROFIL, PHOTO_PROFIL_CACHET];
 
-// ── 4.2 Facebook ───────────────────────────────────────────────────────────────────────────────
-const FB_PHOTO = rect(0, 380, 420, 244);
-const FB_ORDI: SpecVisuel = {
-  id: "banniere-ordinateur",
-  nature: "banniere",
-  appareil: "ordinateur",
-  libelle: "Bannière pour ordinateur",
-  usage: "Votre photo de couverture Facebook, composée pour l'écran d'ordinateur.",
-  largeur: 1640,
-  hauteur: 624,
-  zoneUtile: rect(430, 72, 900, 480),
-  recadrages: [
-    {
-      appareil: "ordinateur",
-      visible: tout(1640, 624),
-      masquees: [FB_PHOTO],
-      largeurAffichee: 820,
-      forme: "rectangle",
-    },
-    {
-      appareil: "telephone",
-      visible: rect(265, 0, 1109, 624),
-      masquees: [FB_PHOTO],
-      largeurAffichee: 390,
-      forme: "rectangle",
-    },
-  ],
-  repere: "aucun",
-  texteSurImage: true,
-  format: "png",
-  octetsMax: 8 * Mo,
-  nomFichier: nom("facebook-banniere-ordinateur"),
-  gabarit: "facebook-ordinateur",
-};
-const FB_TEL: SpecVisuel = {
-  id: "banniere-telephone",
-  nature: "banniere",
-  appareil: "telephone",
-  libelle: "Bannière pour téléphone",
-  usage: "Votre photo de couverture Facebook, composée pour l'écran de téléphone.",
-  largeur: 1640,
-  hauteur: 924,
-  zoneUtile: rect(430, 190, 910, 360),
-  recadrages: [
-    {
-      appareil: "telephone",
-      visible: tout(1640, 924),
-      masquees: [rect(0, 640, 420, 284)],
-      largeurAffichee: 390,
-      forme: "rectangle",
-    },
-    {
-      appareil: "ordinateur",
-      visible: rect(0, 150, 1640, 624),
-      masquees: [rect(0, 560, 420, 214)],
-      largeurAffichee: 820,
-      forme: "rectangle",
-    },
-  ],
-  repere: "aucun",
-  texteSurImage: true,
-  format: "png",
-  octetsMax: 8 * Mo,
-  nomFichier: nom("facebook-banniere-telephone"),
-  gabarit: "facebook-telephone",
-};
+// ── Facebook : UN fichier 1640 × 924 pour les deux appareils (SPEC § 4.3) ─────────────────────
+const FB_ZONE = rect(500, 170, 1120, 450);
+function facebook(id: "banniere-ordinateur" | "banniere-telephone"): SpecVisuel {
+  const ordi = id === "banniere-ordinateur";
+  return {
+    id,
+    nature: "banniere",
+    appareil: ordi ? "ordinateur" : "telephone",
+    libelle: ordi ? "Couverture pour ordinateur" : "Couverture pour téléphone",
+    usage: ordi
+      ? "Votre photo de couverture Facebook : la même image sert sur ordinateur et sur téléphone."
+      : "Votre photo de couverture Facebook : la même image sert sur téléphone et sur ordinateur.",
+    largeur: 1640,
+    hauteur: 924,
+    zoneUtile: FB_ZONE,
+    zonesSures: [FB_ZONE],
+    recadrages: [
+      {
+        appareil: "ordinateur",
+        visible: rect(0, 150, 1640, 624),
+        // Photo de profil ≈ Ø 336, centre (232, 744).
+        masquees: [rect(64, 576, 336, 198)],
+        largeurAffichee: 820,
+        forme: "rectangle",
+      },
+      {
+        appareil: "telephone",
+        visible: tout(1640, 924),
+        // Photo de profil ≈ Ø 546, centre (340, 827).
+        masquees: [rect(162, 554, 338, 86), rect(67, 640, 546, 284)],
+        largeurAffichee: 390,
+        forme: "rectangle",
+      },
+    ],
+    repere: "logo+cachet",
+    texteSurImage: true,
+    format: "png",
+    octetsMax: 8 * Mo,
+    nomFichier: nom(`facebook-${id}`),
+    gabarit: "facebook-couverture",
+  };
+}
 
-// ── 4.3 LinkedIn ───────────────────────────────────────────────────────────────────────────────
-const LI_PHOTO = rect(0, 170, 440, 226);
-const LI_TEL_VISIBLE = rect(228, 0, 1128, 396);
-const LI_ORDI: SpecVisuel = {
-  id: "banniere-ordinateur",
-  nature: "banniere",
-  appareil: "ordinateur",
-  libelle: "Bannière pour ordinateur",
-  usage: "Votre image de fond LinkedIn, composée pour l'écran d'ordinateur.",
-  largeur: 1584,
-  hauteur: 396,
-  zoneUtile: rect(470, 48, 1050, 300),
-  // Composée pour l'ordinateur seulement : le téléphone rogne les bords et ne la verrait pas entière.
-  recadrages: [
-    {
-      appareil: "ordinateur",
-      visible: tout(1584, 396),
-      masquees: [LI_PHOTO],
-      largeurAffichee: 804,
-      forme: "rectangle",
-    },
-  ],
-  repere: "logo",
-  texteSurImage: true,
-  format: "png",
-  octetsMax: 8 * Mo,
-  nomFichier: nom("linkedin-banniere-ordinateur"),
-  gabarit: "linkedin-ordinateur",
-};
-const LI_TEL: SpecVisuel = {
-  id: "banniere-telephone",
-  nature: "banniere",
-  appareil: "telephone",
-  libelle: "Bannière pour téléphone",
-  usage: "Votre image de fond LinkedIn, composée pour l'application sur téléphone.",
-  largeur: 1584,
-  hauteur: 396,
-  zoneUtile: rect(460, 48, 880, 300),
-  recadrages: [
-    {
-      appareil: "telephone",
-      visible: LI_TEL_VISIBLE,
-      masquees: [LI_PHOTO],
-      largeurAffichee: 390,
-      forme: "rectangle",
-    },
-    {
-      appareil: "ordinateur",
-      visible: tout(1584, 396),
-      masquees: [LI_PHOTO],
-      largeurAffichee: 804,
-      forme: "rectangle",
-    },
-  ],
-  repere: "texte",
-  texteSurImage: true,
-  format: "png",
-  octetsMax: 8 * Mo,
-  nomFichier: nom("linkedin-banniere-telephone"),
-  gabarit: "linkedin-telephone",
-};
+// ── LinkedIn : UNE composition 1584 × 396 pour les deux appareils (SPEC § 4.2) ────────────────
+const LI_ZONE_HAUTE = rect(244, 14, 1096, 166);
+const LI_ZONE_BASSE = rect(560, 180, 780, 120);
+function linkedin(id: "banniere-ordinateur" | "banniere-telephone"): SpecVisuel {
+  const ordi = id === "banniere-ordinateur";
+  return {
+    id,
+    nature: "banniere",
+    appareil: ordi ? "ordinateur" : "telephone",
+    libelle: ordi ? "Bannière pour ordinateur" : "Bannière pour téléphone",
+    usage: ordi
+      ? "Votre image de fond LinkedIn : la même image sert sur ordinateur et sur téléphone."
+      : "Votre image de fond LinkedIn : la même image sert sur téléphone et sur ordinateur.",
+    largeur: 1584,
+    hauteur: 396,
+    zoneUtile: LI_ZONE_HAUTE,
+    zonesSures: [LI_ZONE_HAUTE, LI_ZONE_BASSE],
+    recadrages: [
+      {
+        appareil: "ordinateur",
+        visible: tout(1584, 396),
+        // Photo de profil ≈ Ø 300, centre (197, 350).
+        masquees: [rect(47, 200, 300, 196)],
+        largeurAffichee: 804,
+        forme: "rectangle",
+      },
+      {
+        appareil: "telephone",
+        visible: rect(228, 0, 1128, 396),
+        // Photo de profil ≈ Ø 300, centre (424, 347).
+        masquees: [rect(274, 197, 300, 199)],
+        largeurAffichee: 390,
+        forme: "rectangle",
+      },
+    ],
+    repere: "logo+cachet",
+    texteSurImage: true,
+    format: "png",
+    octetsMax: 8 * Mo,
+    nomFichier: nom(`linkedin-${id}`),
+    gabarit: "linkedin-banniere",
+  };
+}
 
-// ── 4.4 Instagram (pas de bannière : publication épinglée, plan E2) ───────────────────────────
+// ── Instagram (pas de bannière : publication épinglée, plan E2) ───────────────────────────────
 const IG_PUBLICATION: SpecVisuel = {
   id: "publication-epinglee",
   nature: "publication-epinglee",
@@ -234,49 +193,59 @@ const IG_PUBLICATION: SpecVisuel = {
       forme: "rectangle",
     },
   ],
-  repere: "logo",
+  repere: "logo+cachet",
   texteSurImage: true,
   format: "png",
   octetsMax: 8 * Mo,
   nomFichier: nom("instagram-publication-epinglee"),
   gabarit: "instagram-publication",
 };
+
 /** Cercle central de diamètre 760 (centre 540,960) : on en garde le carré circonscrit. */
 const IG_CERCLE = rect(160, 580, 760, 760);
-const IG_A_LA_UNE: SpecVisuel = {
-  id: "a-la-une",
-  nature: "a-la-une",
-  appareil: "les-deux",
-  libelle: "Couverture « À la une »",
-  usage: "La couverture ronde de votre story « Moi », à la une de votre profil.",
+export const COUVERTURES_A_LA_UNE = [
+  ["moi", "Moi"],
+  ["secteurs", "Secteurs"],
+  ["journee", "Journée IA"],
+  ["avis", "Avis"],
+  ["contact", "Contact"],
+] as const;
+export type CleALaUne = (typeof COUVERTURES_A_LA_UNE)[number][0];
+
+const IG_A_LA_UNE: readonly SpecVisuel[] = COUVERTURES_A_LA_UNE.map(([cle, mot]) => ({
+  id: `a-la-une-${cle}`,
+  nature: "a-la-une" as const,
+  appareil: "les-deux" as const,
+  libelle: `Couverture « À la une » : ${mot}`,
+  usage: `La couverture ronde de votre story « ${mot} », à la une de votre profil.`,
   largeur: 1080,
   hauteur: 1920,
-  zoneUtile: rect(240, 660, 600, 600),
+  zoneUtile: rect(0, 250, 1080, 1420),
   recadrages: [
     {
-      appareil: "telephone",
+      appareil: "telephone" as const,
       visible: IG_CERCLE,
       masquees: [],
       largeurAffichee: 80,
-      forme: "cercle",
+      forme: "cercle" as const,
     },
     {
-      appareil: "ordinateur",
+      appareil: "ordinateur" as const,
       visible: IG_CERCLE,
       masquees: [],
       largeurAffichee: 90,
-      forme: "cercle",
+      forme: "cercle" as const,
     },
   ],
-  repere: "aucun",
+  repere: "logo" as const,
   texteSurImage: true,
-  format: "png",
+  format: "png" as const,
   octetsMax: 8 * Mo,
-  nomFichier: nom("instagram-a-la-une"),
-  gabarit: "instagram-a-la-une",
-};
+  nomFichier: nom(`instagram-a-la-une-${cle}`),
+  gabarit: `instagram-a-la-une-${cle}` as const,
+}));
 
-// ── 4.5 TikTok (pas de bannière : publication épinglée, plan E2) ──────────────────────────────
+// ── TikTok (pas de bannière : publication épinglée, plan E2) ──────────────────────────────────
 const TT_GRILLE = rect(0, 240, 1080, 1440);
 const TT_PUBLICATION: SpecVisuel = {
   id: "publication-epinglee",
@@ -292,7 +261,7 @@ const TT_PUBLICATION: SpecVisuel = {
     {
       appareil: "telephone",
       visible: TT_GRILLE,
-      // Interface : haut 150, bas 400, droite 150 (charte § 13.5).
+      // Interface : haut 150, bas 400, droite 150.
       masquees: [rect(0, 0, 1080, 150), rect(0, 1520, 1080, 400), rect(930, 0, 150, 1920)],
       largeurAffichee: 390,
       forme: "rectangle",
@@ -305,7 +274,7 @@ const TT_PUBLICATION: SpecVisuel = {
       forme: "rectangle",
     },
   ],
-  repere: "logo",
+  repere: "logo+cachet",
   texteSurImage: true,
   format: "png",
   octetsMax: 8 * Mo,
@@ -313,7 +282,13 @@ const TT_PUBLICATION: SpecVisuel = {
   gabarit: "tiktok-publication",
 };
 
-// ── 4.6 Google Business Profile : aucune image ne porte de texte (règle Google) ───────────────
+// ── Google Business : les visuels de la FICHE OFFICIELLE d'Axion-IA.com (GOOGLE-BUSINESS-AUDIT) ─
+// Aucune fiche Google au nom d'un collaborateur : ces trois visuels servent la fiche « Axion-IA.com », publiés par
+// Axion-IA.com. Seul `gbp-photo` est montré à la personne (sa photo d'équipe, publiée avec son accord) ; les deux
+// autres sont des visuels de la console. Aucun mot sur les photos ; le logo officiel est seul dans la case « logo ».
+/** Plancher de Google : en dessous de 10 Ko, la photo est refusée. */
+export const OCTETS_MIN_GOOGLE = 10 * 1024;
+
 function gbp(
   id: string,
   libelle: string,
@@ -321,81 +296,114 @@ function gbp(
   l: number,
   h: number,
   utile: Rect,
-  nature: SpecVisuel["nature"],
+  recadrages: readonly Recadrage[],
   gabarit: SpecVisuel["gabarit"],
+  extra: Partial<SpecVisuel>,
 ): SpecVisuel {
   return {
     id,
-    nature,
+    nature: "photo-activite",
     appareil: "les-deux",
     libelle,
     usage,
     largeur: l,
     hauteur: h,
     zoneUtile: utile,
-    recadrages: [
-      {
-        appareil: "telephone",
-        visible: tout(l, h),
-        masquees: [],
-        largeurAffichee: 360,
-        forme: "rectangle",
-      },
-      {
-        appareil: "ordinateur",
-        visible: tout(l, h),
-        masquees: [],
-        largeurAffichee: 560,
-        forme: "rectangle",
-      },
-    ],
+    recadrages,
     repere: "aucun",
     texteSurImage: false,
     format: "png",
     octetsMax: 5 * Mo,
     nomFichier: nom(`google-business-${id}`),
     gabarit,
+    ...extra,
   };
 }
-/** Plancher de Google : en dessous de 10 Ko, la photo est refusée. */
-export const OCTETS_MIN_GOOGLE = 10 * 1024;
 
 const GBP_LOGO = gbp(
   "gbp-logo",
-  "Logo (photo carrée)",
-  "Le « logo » de votre fiche : votre photo, en carré.",
+  "Logo de la fiche d'Axion-IA.com",
+  "Le logo de la fiche Google d'Axion-IA.com (visuel de la console).",
   720,
   720,
-  tout(720, 720),
-  "photo-activite",
+  rect(0, 0, 720, 720),
+  [
+    {
+      appareil: "telephone",
+      visible: tout(720, 720),
+      masquees: [],
+      largeurAffichee: 80,
+      forme: "cercle",
+    },
+    {
+      appareil: "ordinateur",
+      visible: tout(720, 720),
+      masquees: [],
+      largeurAffichee: 120,
+      forme: "cercle",
+    },
+  ],
   "gbp-logo",
+  { repere: "logo", texteSurImage: true, reserveConsole: true },
 );
 const GBP_COUVERTURE = gbp(
   "gbp-couverture",
-  "Couverture",
-  "La photo de couverture de votre fiche.",
-  1080,
-  608,
-  rect(120, 60, 840, 488),
-  "photo-activite",
+  "Couverture proposée",
+  "Une proposition de couverture pour la fiche d'Axion-IA.com (visuel de la console).",
+  1024,
+  576,
+  rect(112, 56, 800, 464),
+  [
+    {
+      appareil: "telephone",
+      visible: rect(0, 32, 1024, 512),
+      masquees: [],
+      largeurAffichee: 360,
+      forme: "rectangle",
+    },
+    {
+      appareil: "ordinateur",
+      visible: rect(80, 0, 864, 576),
+      masquees: [],
+      largeurAffichee: 560,
+      forme: "rectangle",
+    },
+  ],
   "gbp-couverture",
+  { reserveConsole: true },
 );
 const GBP_PHOTO = gbp(
   "gbp-photo",
-  "Photo",
-  "Une photo de plus pour votre fiche.",
+  "Votre photo d'équipe",
+  "Votre photo d'équipe, publiée par Axion-IA.com sur sa fiche, avec votre accord.",
   1200,
   900,
-  rect(60, 60, 1080, 780),
-  "photo-activite",
+  rect(150, 0, 900, 900),
+  [
+    {
+      appareil: "telephone",
+      visible: tout(1200, 900),
+      masquees: [],
+      largeurAffichee: 360,
+      forme: "rectangle",
+    },
+    {
+      appareil: "ordinateur",
+      visible: tout(1200, 900),
+      masquees: [],
+      largeurAffichee: 560,
+      forme: "rectangle",
+    },
+  ],
   "gbp-photo",
+  {},
 );
 
-/** Visuels PROPRES à chaque réseau (hors photo de profil, commune). Chaque développeur n'en lit que sa ligne. */
+/** Visuels PROPRES à chaque réseau (hors photo de profil, commune). */
 export const VISUELS_PAR_RESEAU: Readonly<Record<CleReseau, readonly SpecVisuel[]>> = {
-  facebook: [FB_ORDI, FB_TEL],
-  instagram: [IG_PUBLICATION, IG_A_LA_UNE],
-  linkedin: [LI_ORDI, LI_TEL],
+  facebook: [facebook("banniere-ordinateur"), facebook("banniere-telephone")],
+  instagram: [IG_PUBLICATION, ...IG_A_LA_UNE],
+  linkedin: [linkedin("banniere-ordinateur"), linkedin("banniere-telephone")],
   tiktok: [TT_PUBLICATION],
   "google-business": [GBP_LOGO, GBP_COUVERTURE, GBP_PHOTO],
 };

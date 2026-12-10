@@ -13,7 +13,7 @@ export interface PoliceSatori {
 /**
  * Largeur moyenne d'un glyphe, en fraction de la taille (em), mesurée une fois dans les `hmtx` des TTF sur un
  * texte français représentatif, puis majorée de 6 % de marge. Figée : `ajusterTaille` reste pure.
- * Manrope 800 : pas de mesure (le fichier n'est pas dans `public/fonts`, plan E5), Bold + 0,015.
+ * Manrope 800 : Bold + 0,015 (le prénom et l'étiquette se mesurent avec les vraies avances, cf. `mesure.ts`).
  */
 export const LARGEURS_MOYENNES = {
   "manrope-500": 0.484,
@@ -28,8 +28,8 @@ let memo: Promise<PoliceSatori[]> | null = null;
 const lire = (nom: string) => readFile(join(process.cwd(), "public", "fonts", nom));
 
 /**
- * Manrope 500/700/800 et Fraunces Italique, lus une fois. Manrope ExtraBold (800) manque encore au dépôt
- * (plan E5) : en son absence, le 700 sert de 800 (noté dans la PR).
+ * Manrope 500/700/800 et Fraunces Italique, lus une fois. Le 800 est INDISPENSABLE (prénom, rubans, cachet,
+ * chiffres) : sans lui le rendu n'est pas conforme à la SPEC, donc pas de repli sur le 700.
  */
 export function chargerPolices(): Promise<PoliceSatori[]> {
   memo ??= (async () => {
@@ -38,7 +38,7 @@ export function chargerPolices(): Promise<PoliceSatori[]> {
       lire("Manrope-Bold.ttf"),
       lire("Fraunces-Italic.ttf"),
     ]);
-    const m800 = await lire("Manrope-ExtraBold.ttf").catch(() => m700);
+    const m800 = await lire("Manrope-ExtraBold.ttf");
     return [
       { name: "Manrope", data: m500, weight: 500, style: "normal" },
       { name: "Manrope", data: m700, weight: 700, style: "normal" },

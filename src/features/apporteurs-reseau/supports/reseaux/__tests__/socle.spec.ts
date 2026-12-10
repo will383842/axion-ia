@@ -18,11 +18,11 @@ vi.mock("../rendu/photo", () => ({
 
 import { RESEAUX, kitDe, reseauDe } from "../catalogue-reseaux";
 import { lirePersonneKit } from "../personne";
-import { construireArbre, rendreVisuel, viderCacheRendu } from "../rendu/rendu";
+import { rendreVisuel, viderCacheRendu } from "../rendu/rendu";
 import { logoOfficiel } from "../rendu/logo";
 import { ajusterTaille, couperAuMot } from "../rendu/briques";
 import { CLES_RESEAUX, type Rect, type SpecVisuel } from "../types";
-import { PHOTOS_PROFIL, RAYON_UTILE_PROFIL, VISUELS_PAR_RESEAU, specVisuel } from "../zones";
+import { PHOTOS_PROFIL, VISUELS_PAR_RESEAU, specVisuel } from "../zones";
 import { CAMILLE, JULIEN, PERSONNES } from "./__fixtures__/personnes";
 
 // Rendu satori + sharp : lent sous couverture en CI (faux rouges à 5 s) ; délai large pour tout le fichier.
@@ -52,7 +52,8 @@ describe("catalogue", () => {
   it("kitDe : descriptif et parcours rendus pour la personne, sans exception", () => {
     for (const p of PERSONNES) {
       const k = kitDe(p);
-      expect(k.reseaux).toHaveLength(5);
+      // La carte Google est masquée tant que le lien de la fiche officielle n'est pas renseigné.
+      expect(k.reseaux.map((r) => r.cle)).toEqual(["facebook", "instagram", "linkedin", "tiktok"]);
       expect(k.descriptif.long).toContain(p.url);
     }
   });
@@ -67,7 +68,8 @@ describe("zones", () => {
       expect(s.recadrages.length).toBeGreaterThan(0);
       for (const r of s.recadrages) {
         expect(dedans(r.visible, fichier)).toBe(true);
-        expect(dedans(s.zoneUtile, r.visible)).toBe(true);
+        // La couverture « À la une » s'ouvre en story entière : seul son rond est vu sur le profil.
+        if (s.nature !== "a-la-une") expect(dedans(s.zoneUtile, r.visible)).toBe(true);
         for (const m of r.masquees)
           expect(chevauche(s.zoneUtile, m), `masque ${JSON.stringify(m)}`).toBe(false);
       }
@@ -84,7 +86,7 @@ describe("zones", () => {
       expect(new Set(ids).size).toBe(ids.length);
       for (const id of ids) expect(specVisuel(c, id)?.id).toBe(id);
     }
-    expect(specVisuel("google-business", "photo-profil-logo")).toBeNull();
+    expect(specVisuel("google-business", "photo-profil")).toBeNull();
     expect(specVisuel("facebook", "inconnu")).toBeNull();
   });
 
@@ -97,10 +99,10 @@ describe("zones", () => {
   it("nom de fichier : prénom seul, ni ville ni département", async () => {
     for (const p of PERSONNES) {
       for (const format of ["png", "svg"] as const) {
-        const f = await rendreVisuel(p, "facebook", "photo-profil-logo", { format });
+        const f = await rendreVisuel(p, "facebook", "photo-profil", { format });
         expect(f).not.toBeNull();
         const nom = f!.nomFichier;
-        expect(nom).toBe(`axion-ia-com-photo-profil-logo-${p.nom.toLowerCase()}.${format}`);
+        expect(nom).toBe(`axion-ia-com-photo-profil-${p.nom.toLowerCase()}.${format}`);
         for (const lieu of [p.lieuCourt, p.slug.slice(p.nom.length + 1)]) {
           if (!lieu) continue;
           expect(nom.toLowerCase()).not.toContain(lieu.toLowerCase());
@@ -244,78 +246,23 @@ describe("rendu", () => {
   );
 
   it("cache : même fichier au second appel", async () => {
-    const a = await rendreVisuel(CAMILLE, "facebook", "photo-profil-logo");
-    expect(await rendreVisuel(CAMILLE, "facebook", "photo-profil-logo")).toBe(a);
+    const a = await rendreVisuel(CAMILLE, "facebook", "photo-profil");
+    expect(await rendreVisuel(CAMILLE, "facebook", "photo-profil")).toBe(a);
   });
 
   it("sortie SVG", async () => {
-    const f = await rendreVisuel(CAMILLE, "linkedin", "photo-profil-texte", { format: "svg" });
+    const f = await rendreVisuel(CAMILLE, "linkedin", "photo-profil", { format: "svg" });
     expect(f?.type).toBe("image/svg+xml");
     expect(f?.octets.toString()).toMatch(/^<svg/);
   });
 
   it("inconnu, gabarit non écrit ou photo absente : null", async () => {
     expect(await rendreVisuel(CAMILLE, "facebook", "inconnu")).toBeNull();
-    expect(await rendreVisuel(CAMILLE, "facebook", "banniere-telephone")).toBeNull(); // gabarit à écrire (DEV 1)
+    expect(await rendreVisuel(CAMILLE, "facebook", "banniere-telephone")).not.toBeNull(); // gabarit écrit
     expect(
-      await rendreVisuel({ ...CAMILLE, jetonPhoto: null }, "facebook", "photo-profil-logo"),
+      await rendreVisuel({ ...CAMILLE, jetonPhoto: null }, "facebook", "photo-profil"),
     ).toBeNull();
   });
-
-  it("l'arbre porte UN conteneur data-zone=utile aux coordonnées exactes de la zone utile", async () => {
-    for (const s of PHOTOS_PROFIL) {
-      const arbre = await construireArbre(CAMILLE, s);
-      const trouves: { style: Record<string, number> }[] = [];
-      const parcourir = (n: unknown): void => {
-        if (!n || typeof n !== "object") return;
-        if (Array.isArray(n)) return n.forEach(parcourir);
-        const el = n as {
-          props?: { "data-zone"?: string; style?: Record<string, number>; children?: unknown };
-        };
-        if (el.props?.["data-zone"] === "utile") trouves.push({ style: el.props.style! });
-        parcourir(el.props?.children);
-      };
-      parcourir(arbre);
-      expect(trouves).toHaveLength(1);
-      const st = trouves[0]!.style;
-      expect([st.left, st.top, st.width, st.height]).toEqual([
-        s.zoneUtile.x,
-        s.zoneUtile.y,
-        s.zoneUtile.l,
-        s.zoneUtile.h,
-      ]);
-    }
-  });
-
-  // § 9.3 : en mode contrôle, aucun pixel non blanc hors de la zone utile (tolérance 2 px).
-  it.each(PHOTOS_PROFIL.map((s) => [s.id, s] as const))(
-    "mode contrôle %s : tout est dans la zone utile et le cercle de rayon 500",
-    async (_n, s) => {
-      for (const p of PERSONNES) {
-        const f = await rendreVisuel(p, "instagram", s.id, { controle: true });
-        const { data, info } = await sharp(f!.octets)
-          .removeAlpha()
-          .raw()
-          .toBuffer({ resolveWithObject: true });
-        const z = s.zoneUtile;
-        let marques = 0;
-        for (let y = 0; y < info.height; y++) {
-          for (let x = 0; x < info.width; x++) {
-            const i = (y * info.width + x) * 3;
-            if (data[i]! < 250 || data[i + 1]! < 250 || data[i + 2]! < 250) {
-              marques++;
-              expect(
-                x >= z.x - 2 && x <= z.x + z.l + 2 && y >= z.y - 2 && y <= z.y + z.h + 2,
-                `pixel ${x},${y}`,
-              ).toBe(true);
-              expect(Math.hypot(x - 540, y - 540)).toBeLessThanOrEqual(RAYON_UTILE_PROFIL + 2);
-            }
-          }
-        }
-        expect(marques).toBeGreaterThan(500); // le repère est bien là
-      }
-    },
-  );
 
   it("couleurs : DOUBLE anneau aux 2 couleurs de la famille (prune + or / vert + anis), aucun bleu", async () => {
     const attendu = {
@@ -323,7 +270,7 @@ describe("rendu", () => {
       [JULIEN.slug]: { base: [0x1c, 0x5b, 0x38], second: [0xbc, 0xc9, 0x3c] },
     } as const;
     for (const p of PERSONNES) {
-      for (const id of ["photo-profil-logo", "photo-profil-texte"]) {
+      for (const id of ["photo-profil", "photo-profil-cachet"]) {
         const f = await rendreVisuel(p, "facebook", id);
         const { data, info } = await sharp(f!.octets)
           .removeAlpha()
@@ -331,13 +278,13 @@ describe("rendu", () => {
           .toBuffer({ resolveWithObject: true });
         const px = (x: number, y: number) =>
           [0, 1, 2].map((k) => data[(y * info.width + x) * 3 + k]!);
-        // anneau extérieur (rayon 528) puis intérieur (rayon 508), à gauche du cercle
-        const e = px(540 - 528, 540);
-        attendu[p.slug]!.base.forEach((v, k) => expect(Math.abs(e[k]! - v)).toBeLessThanOrEqual(3));
-        const i = px(540 - 508, 540);
+        // anneau extérieur (or / anis, aplat, rayon 504 → 540) puis intérieur (prune / vert, rayon 460 → 494)
+        const e = px(540 - 520, 540);
         attendu[p.slug]!.second.forEach((v, k) =>
-          expect(Math.abs(i[k]! - v)).toBeLessThanOrEqual(3),
+          expect(Math.abs(e[k]! - v)).toBeLessThanOrEqual(3),
         );
+        const i = px(540 - 478, 540);
+        attendu[p.slug]!.base.forEach((v, k) => expect(Math.abs(i[k]! - v)).toBeLessThanOrEqual(3));
         // aucun bleu franc dans tout le visuel
         let bleus = 0;
         for (let o = 0; o < data.length; o += 3 * 7) {
@@ -348,26 +295,9 @@ describe("rendu", () => {
     }
   }, 30_000);
 
-  it("SVG de la photo de profil : les 2 couleurs de la famille y sont (elle : prune + or, lui : vert + anis)", async () => {
-    const familles = {
-      [CAMILLE.slug]: ["#8c1d5e", "#e5a419"],
-      [JULIEN.slug]: ["#1c5b38", "#bcc93c"],
-    } as const;
-    for (const p of PERSONNES) {
-      for (const id of ["photo-profil-logo", "photo-profil-texte"]) {
-        const f = await rendreVisuel(p, "linkedin", id, { format: "svg" });
-        const svg = f!.octets.toString().toLowerCase();
-        for (const couleur of familles[p.slug]!) expect(svg, `${p.nom} ${id}`).toContain(couleur);
-        // l'autre famille n'y est pas : deux personnes, deux jeux de couleurs distincts
-        const autre = familles[p.slug === CAMILLE.slug ? JULIEN.slug : CAMILLE.slug]!;
-        for (const couleur of autre) expect(svg).not.toContain(couleur);
-      }
-    }
-  });
-
   it("couleurs : pastille du logo officiel #F03000 présente", async () => {
     for (const p of PERSONNES) {
-      const f = await rendreVisuel(p, "facebook", "photo-profil-logo");
+      const f = await rendreVisuel(p, "facebook", "photo-profil");
       const { data, info } = await sharp(f!.octets)
         .removeAlpha()
         .raw()

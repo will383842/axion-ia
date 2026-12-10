@@ -11,15 +11,14 @@ import type { CleReseau, FichierKit, PersonneKit, SpecVisuel } from "../types";
 import { GABARITS } from "./registre";
 import { logoOfficiel } from "./logo";
 import { photoPng } from "./photo";
+import { mesureurTtf, type Mesureur } from "./mesure";
 import { chargerPolices } from "./polices";
 
 /** Monte à CHAQUE changement visuel d'un gabarit : invalide le cache mémoire. */
-export const VERSION_GABARITS = 1;
+export const VERSION_GABARITS = 2;
 
 export interface OptionsRendu {
   format?: "png" | "svg";
-  /** Mode contrôle (plan § 9.3) : interne, jamais exporté par `index.ts`. */
-  controle?: boolean;
 }
 
 const CACHE_MAX = 24;
@@ -31,40 +30,50 @@ function cle(p: PersonneKit, reseau: CleReseau, id: string, o: OptionsRendu): st
     Object.fromEntries(Object.entries(p).sort(([a], [b]) => a.localeCompare(b))),
   );
   return createHash("sha256")
-    .update(
-      `${VERSION_GABARITS}|${reseau}|${id}|${o.format ?? "png"}|${o.controle ? "c" : ""}|${trie}`,
-    )
+    .update(`${VERSION_GABARITS}|${reseau}|${id}|${o.format ?? "png"}|${trie}`)
     .digest("hex");
 }
 
-/** Ce visuel exige-t-il la photo publique de la personne ? (sans elle : pas de visuel, jamais un faux.) */
+/**
+ * Ce visuel exige-t-il la photo publique de la personne ? (sans elle : pas de visuel, jamais un faux.) Tous, sauf le
+ * logo Google et les quatre couvertures « À la une » à picto (secteurs, Journée IA, avis, contact).
+ */
 export function exigePhoto(spec: SpecVisuel): boolean {
   return (
-    spec.nature === "photo-profil" ||
-    spec.nature === "photo-activite" ||
-    spec.gabarit === "instagram-publication" ||
-    spec.gabarit === "tiktok-publication"
+    spec.gabarit !== "gbp-logo" &&
+    !/^instagram-a-la-une-(secteurs|journee|avis|contact)$/.test(spec.gabarit)
   );
 }
 
-/** L'arbre JSX d'un visuel (avant satori) ; `null` si le gabarit n'est pas encore écrit ou la photo manque. */
+let mesureurs: Promise<Record<700 | 800, Mesureur>> | null = null;
+export function mesureursManrope(): Promise<Record<700 | 800, Mesureur>> {
+  mesureurs ??= chargerPolices().then((polices) => {
+    const de = (poids: 700 | 800) =>
+      mesureurTtf(polices.find((f) => f.name === "Manrope" && f.weight === poids)!.data);
+    return { 700: de(700), 800: de(800) };
+  });
+  return mesureurs;
+}
+
+/** L'arbre JSX d'un visuel (avant satori) ; `null` si le gabarit n'est pas écrit ou la photo manque. */
 export async function construireArbre(
   p: PersonneKit,
   spec: SpecVisuel,
-  controle = false,
 ): Promise<ReactElement | null> {
   const gabarit = GABARITS[spec.gabarit];
   if (!gabarit) return null;
   if (exigePhoto(spec) && !p.jetonPhoto) return null;
-  const photo = controle ? null : await photoPng(p.jetonPhoto);
-  if (exigePhoto(spec) && !controle && !photo) return null;
-  return gabarit({
+  const photo = await photoPng(p.jetonPhoto);
+  if (exigePhoto(spec) && !photo) return null;
+  const m = await mesureursManrope();
+  return await gabarit({
     p,
     spec,
     jetons: jetonsFiche(p.palette),
     logo: await logoOfficiel(),
     photo,
-    controle,
+    polices: await chargerPolices(),
+    mesurer: (poids) => m[poids],
   });
 }
 
@@ -86,7 +95,7 @@ export async function rendreVisuel(
     cache = [...cache.filter(([c]) => c !== k), [k, deja]];
     return deja;
   }
-  const arbre = await construireArbre(p, spec, opts.controle ?? false);
+  const arbre = await construireArbre(p, spec);
   if (!arbre) return null;
   const svg = await satori(arbre, {
     width: spec.largeur,
@@ -120,7 +129,7 @@ export async function rendreVisuel(
         `visuel ${reseau}/${idVisuel} : ${png.length} octets, plafond ${spec.octetsMax}`,
       );
     }
-    if (spec.nature === "photo-activite" && !opts.controle && png.length < OCTETS_MIN_GOOGLE) {
+    if (spec.nature === "photo-activite" && png.length < OCTETS_MIN_GOOGLE) {
       throw new Error(
         `visuel ${reseau}/${idVisuel} : ${png.length} octets, plancher Google ${OCTETS_MIN_GOOGLE}`,
       );
