@@ -74,11 +74,11 @@ export async function reprendreChefsPerimes(deps: DepsReprise = {}): Promise<num
           etat: "terminee",
           origineDemande: "reprise_perdue",
           demandeePar: "systeme",
-          motif: motifBlocage("examen"),
+          motif: motifBlocage("cycles"),
           termineLe: new Date(),
         },
       });
-      await Promise.resolve(deps.alerter?.(l.memberId, "examen")).catch(() => undefined);
+      await Promise.resolve(deps.alerter?.(l.memberId, "cycles")).catch(() => undefined);
       continue;
     }
     const evenements = await db.teamMemberEvent.count({
@@ -88,15 +88,18 @@ export async function reprendreChefsPerimes(deps: DepsReprise = {}): Promise<num
         details: { path: ["chef"], equals: l.id },
       },
     });
-    const cout = await db.teamPageAmelioration.aggregate({
-      where: { memberId: l.memberId, creeLe: { gte: l.creeLe } },
-      _sum: { coutUsd: true },
-    });
+    const whereCout = { memberId: l.memberId, creeLe: { gte: l.creeLe } };
+    const [cout, coutExamens] = await Promise.all([
+      db.teamPageAmelioration.aggregate({ where: whereCout, _sum: { coutUsd: true } }),
+      db.teamPageExamen.aggregate({ where: whereCout, _sum: { coutUsd: true } }),
+    ]);
     const cyclesDejaFaits = Math.min(
       CYCLES_CHEF_MAX,
       Math.floor(num(c["cyclesDejaFaits"])) + Math.max(evenements - 1, 0),
     );
-    const coutDejaUsd = num(c["coutDejaUsd"]) + Number(cout._sum.coutUsd ?? 0);
+    const coutDejaUsd = num(c["coutDejaUsd"]) +
+      Number(cout._sum.coutUsd ?? 0) +
+      Number(coutExamens._sum.coutUsd ?? 0);
     const nouvelle = await db.teamPageAmelioration.create({
       data: {
         memberId: l.memberId,
