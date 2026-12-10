@@ -61,7 +61,7 @@ export function texteEtat(
 ): string {
   const T = TEXTES_DECLARATION;
   const base = LIBELLE_ETAT_DECLARATION[etat];
-  if (!jusquAu) return base;
+  if (jusquAu === null) return base;
   const d = formatDate(jusquAu);
   if (etat === "terminee" || etat === "expiree") return `${base} ${T.leDate(d)}`;
   if (etat === "validee")
