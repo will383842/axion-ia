@@ -178,6 +178,26 @@ export function alerterPageEquipeAttendRelecture(e: {
 }
 
 /**
+ * « Ma page web » (lot 6) : l'équipe d'agents IA n'a pas pu rendre une page « prête » (cause en code court : personne,
+ * photo, gabarit, texte, cycles, coût…). Prénom + initiale seulement, jamais d'e-mail ni de texte. Une alerte par
+ * fiche et par cause (dédoublonnage existant, 7 jours).
+ */
+export function alerterPageEquipeBloquee(e: {
+  memberId: string;
+  prenom: string;
+  nom: string;
+  cause: string;
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  const code = e.cause.replace(/[^a-z0-9_]/g, "").slice(0, 40);
+  return alerter(
+    `page-equipe-bloquee-${e.memberId}-${code}`,
+    `⚠️ Bloquée par l'équipe IA : la page de ${qui} demande votre regard (${code}). Console, Collaborateurs, À valider.`,
+    "page-equipe-bloquee",
+  );
+}
+
+/**
  * Une demande d'aide envoyée depuis l'espace de l'apporteur. Salon « 💬 Message apporteur »,
  * qui SONNE (`silent: false`). Une alerte par demande (clé = fiche + minute) : un double clic
  * n'en envoie pas deux.

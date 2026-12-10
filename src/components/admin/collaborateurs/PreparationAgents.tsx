@@ -4,6 +4,7 @@
 import Link from "next/link";
 
 import { demanderCorrectionAgentsAction } from "@/server/actions/equipe/correction-agents";
+import { etiquetteBlocage, type CauseChef } from "@/server/equipe/chef/blocage";
 import { phraseDeRaison } from "@/server/equipe/examen/libelles";
 
 export interface AvisPhoto {
@@ -85,5 +86,17 @@ export function PreparationAgents({
         </button>
       </form>
     </section>
+  );
+}
+
+/**
+ * Lot 6 : l'équipe d'agents IA n'a pas pu rendre cette page « prête ». La fiche reste dans « À valider » ; Will garde
+ * « Relancer l'examen » et « Publier quand même » (forçage tracé), inchangés.
+ */
+export function BlocageAgents({ cause }: { cause: CauseChef }) {
+  return (
+    <p role="status" className="font-semibold">
+      {etiquetteBlocage(cause)}
+    </p>
   );
 }
