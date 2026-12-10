@@ -149,7 +149,13 @@ describe("les textes de l'espace", () => {
   });
 
   it("les sources des pages stats, factures et du dossier sont propres", () => {
-    for (const chemin of ["stats/page.tsx", "factures/page.tsx", "page.tsx"]) {
+    for (const chemin of [
+      "stats/page.tsx",
+      "factures/page.tsx",
+      "page.tsx",
+      "_v10/VueActiviteV10.tsx",
+      "_v10/PageActiviteV10.tsx",
+    ]) {
       expect(source(chemin), chemin).not.toMatch(INTERDITS_ESPACE);
     }
   });
@@ -193,6 +199,7 @@ describe("la garde rougit vraiment", () => {
       "textes-comment.ts",
       "mes-commissions/textes.ts",
       "demandes/textes-demandes.ts",
+      "_v10/textes-v10/activite.ts",
     ]) {
       const sansCommentaires = source(chemin).replace(/^\s*\/\/.*$/gm, "");
       expect(sansCommentaires, chemin).not.toMatch(
