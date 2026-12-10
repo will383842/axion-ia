@@ -121,8 +121,11 @@ describe("buildJobPostingJsonLd", () => {
     expect(j.incentiveCompensation).toBeUndefined();
   });
 
-  it("une offre 100 % commission non freelance ne donne aucun JobPosting", () => {
-    expect(buildJobPostingJsonLd(makeOffer({ isCommission: true }))).toBeNull();
+  it("une offre à commission donne un JobPosting, sans salaire de base", () => {
+    const j = buildJobPostingJsonLd(makeOffer({ isCommission: true }))!;
+    expect(j["@type"]).toBe("JobPosting");
+    expect(j.baseSalary).toBeUndefined();
+    expect(j.incentiveCompensation).toBe("Commission déplafonnée");
   });
 
   it("omet baseSalary si salaire masqué", () => {

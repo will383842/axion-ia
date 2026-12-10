@@ -61,7 +61,7 @@ describe("FAQ d'une offre — non-régression (interrupteur absent, offre salari
           "question": "Quelle est la rémunération ?",
         },
         {
-          "answer": "Vous postulez en ligne en quelques minutes via le bouton « Postuler ». Le CV est optionnel : ce qui compte, c'est votre motivation et ce que vous savez faire. Nous préparons nos prochains recrutements : chaque candidature est étudiée et conservée pour le moment où ce poste s'ouvrira.",
+          "answer": "Vous postulez en ligne en quelques minutes via le bouton « Postuler ». Le CV est optionnel : ce qui compte, c'est votre motivation et ce que vous savez faire. Recrutement permanent : nous recevons les candidatures en continu.",
           "id": "candidature",
           "question": "Comment postuler à cette offre ?",
         },
@@ -106,7 +106,7 @@ describe("FAQ d'une offre — non-régression (interrupteur absent, offre salari
           "question": "Quelle est la rémunération ?",
         },
         {
-          "answer": "Vous postulez en ligne en quelques minutes via le bouton « Postuler ». Le CV est optionnel : ce qui compte, c'est votre motivation et ce que vous savez faire. Nous préparons nos prochains recrutements : chaque candidature est étudiée et conservée pour le moment où ce poste s'ouvrira.",
+          "answer": "Vous postulez en ligne en quelques minutes via le bouton « Postuler ». Le CV est optionnel : ce qui compte, c'est votre motivation et ce que vous savez faire. Recrutement permanent : nous recevons les candidatures en continu.",
           "id": "candidature",
           "question": "Comment postuler à cette offre ?",
         },
