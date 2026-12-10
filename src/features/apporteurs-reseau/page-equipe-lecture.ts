@@ -103,6 +103,8 @@ export type EtatPageEquipeV2 =
   | "apercu_repli"
   | "apercu_pret"
   | "refusee"
+  /** Fiche refusée depuis la console (« Refuser cette fiche ») : la personne lit le mot et peut renvoyer sa page. */
+  | "non_retenue"
   | "accord_a_renouveler";
 
 /** Au-delà de 180 s d'amélioration « en cours », l'aperçu montre les mots d'origine (repli). */
@@ -124,6 +126,8 @@ export interface VuePageEquipeV2 extends Omit<VuePageEquipe, "etat"> {
    * mot de Williams et phrase de la photo, déjà rédigés. `null` ou absent : rien à afficher.
    */
   readonly precisions?: PrecisionsDemandees | null;
+  /** État `non_retenue` : le mot de l'administrateur (note de refus), sinon `null` ou absent. */
+  readonly nonRetenue?: { readonly note: string } | null;
   /**
    * État `accord_a_renouveler`, sans brouillon : les réponses v1 de la fiche, remises en forme v2, pour pré-remplir
    * le formulaire. Jamais lu comme brouillon (aucune phrase de reprise).
@@ -162,6 +166,21 @@ export async function lireVuePageEquipeV2(dossier: DossierVue): Promise<VuePageE
         preRemplissage: brouillon ? null : await preRemplirDepuisV1(f, vue.aUnePhoto),
       };
     }
+    // Refus depuis la console : la fiche est revenue en brouillon avec une note, sans nouvelle demande depuis.
+    if (f?.status === "brouillon") {
+      const note = await lireNoteRefus(f.id);
+      if (note !== null) {
+        return {
+          ...vue,
+          etat: "non_retenue",
+          brouillon,
+          nonRetenue: { note },
+          preRemplissage: brouillon
+            ? null
+            : await lirePreRemplissageModifier(dossier, vue.aUnePhoto),
+        };
+      }
+    }
     if (f?.status === "en_apercu") {
       return {
         ...vue,
@@ -184,6 +203,26 @@ export async function lireVuePageEquipeV2(dossier: DossierVue): Promise<VuePageE
     }
   }
   return { ...vue, brouillon };
+}
+
+/**
+ * Note du dernier refus de la fiche, tant qu'aucune remise en brouillon n'est venue après (« Enregistrer en
+ * brouillon » de la console). Une nouvelle demande de la personne repasse la fiche en `a_valider`, donc hors
+ * de ce cas. `null` : pas de refus à montrer. Jamais d'erreur.
+ */
+async function lireNoteRefus(memberId: string): Promise<string | null> {
+  try {
+    const dernier = await prisma.teamMemberEvent.findFirst({
+      where: { memberId, action: { in: ["refus", "mise_en_brouillon"] } },
+      orderBy: { createdAt: "desc" },
+      select: { action: true, details: true },
+    });
+    if (!dernier || dernier.action !== "refus") return null;
+    const d = (dernier.details ?? {}) as { note?: unknown };
+    return typeof d.note === "string" && d.note.trim() !== "" ? d.note.trim() : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Dernières précisions demandées, tant que la personne n'a pas accepté l'aperçu depuis. Jamais d'erreur. */

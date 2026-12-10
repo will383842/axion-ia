@@ -37,6 +37,7 @@ export type GabaritApporteur =
   | "apporteur-kbis-a-deposer"
   | "apporteur-photo-a-refaire"
   | "apporteur-page-precisions"
+  | "apporteur-page-refusee"
   | "apporteur-page-en-ligne"
   | "apporteur-page-invitation"
   | "apporteur-commission-suspension"
@@ -108,6 +109,7 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-photo-a-refaire",
   // Réponse à une démarche de la personne (« Ma page ») : pas une sollicitation ; jamais à une fiche retirée.
   "apporteur-page-precisions",
+  "apporteur-page-refusee",
   "apporteur-page-en-ligne",
   "apporteur-page-invitation",
   "apporteur-commission-suspension",
@@ -186,6 +188,7 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-photo-a-refaire",
   // Réponse à une démarche de la personne (« Ma page ») : pas une sollicitation ; jamais à une fiche retirée.
   "apporteur-page-precisions",
+  "apporteur-page-refusee",
   "apporteur-page-en-ligne",
   // Sollicitation facultative ; jamais à une fiche retirée.
   "apporteur-page-invitation",
@@ -431,6 +434,36 @@ export async function envoyerEmailPrecisionsPage(e: {
       ...(e.photoMotif ? { photoMotif: e.photoMotif } : {}),
     },
     ...(e.delaiMs && e.delaiMs > 0 ? { delaiMs: e.delaiMs } : {}),
+  });
+}
+
+/**
+ * « Votre page : elle n'a pas été retenue en l'état » : un administrateur refuse la fiche d'un apporteur dans la
+ * console. Une clé d'idempotence par refus (fiche + `updatedAt` de la fiche refusée) : un double clic n'envoie
+ * qu'un e-mail, un second refus après une nouvelle demande repart. `gabaritRepli` : `apporteur-page-precisions`
+ * (le mot passe en `texteLibre`, une phrase de motif lui sert de liste), qui reste vrai pour un worker antérieur.
+ */
+export async function envoyerEmailPageRefusee(e: {
+  apporteurId: string;
+  memberId: string;
+  destinataire: string;
+  prenom: string;
+  note: string;
+  refuseLe: Date;
+}): Promise<ResultatEnvoi> {
+  return envoyer({
+    gabarit: "apporteur-page-refusee",
+    destinataire: e.destinataire,
+    entityType: "ApporteurReseau",
+    entityId: e.apporteurId,
+    jobId: `apporteur-page-refusee-${e.memberId}-${e.refuseLe.getTime()}`,
+    payload: {
+      prenom: e.prenom,
+      note: e.note,
+      motifs: ["Votre page n'a pas été retenue en l'état."],
+      texteLibre: e.note,
+      gabaritRepli: "apporteur-page-precisions",
+    },
   });
 }
 

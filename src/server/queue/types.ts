@@ -212,6 +212,8 @@ export type EmailJobName =
   | "apporteur-photo-a-refaire"
   // Pages collaborateurs, B6a : livré au worker AVANT son émetteur (B6b).
   | "apporteur-page-precisions"
+  // Refus d'une page d'apporteur (console, « À valider ») ; repli : apporteur-page-precisions.
+  | "apporteur-page-refusee"
   // Pages des collaborateurs, F1a : livré au worker AVANT son émetteur (PUB-1b ; repli : equipe-page-en-ligne).
   | "apporteur-page-en-ligne"
   | "apporteur-demande-via-page"

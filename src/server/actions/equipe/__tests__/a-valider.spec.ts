@@ -11,8 +11,15 @@ const m = vi.hoisted(() => ({
   sub: { updateMany: vi.fn() },
   city: { findUnique: vi.fn(), findMany: vi.fn() },
   ap: { findUnique: vi.fn() },
+  apporteur: { findUnique: vi.fn() },
   remettreLien: vi.fn(),
+  envoyerRefus: vi.fn(),
+  decrypt: vi.fn(),
 }));
+vi.mock("@/features/apporteurs-reseau/envois", () => ({
+  envoyerEmailPageRefusee: m.envoyerRefus,
+}));
+vi.mock("@/lib/pii-crypto", () => ({ decryptPii: m.decrypt }));
 
 vi.mock("@/auth", () => ({ auth: m.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
@@ -28,6 +35,7 @@ vi.mock("@/lib/prisma", () => {
     teamQuestionnaireSubmission: m.sub,
     city: m.city,
     authorProfile: m.ap,
+    apporteurReseau: m.apporteur,
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
   return { prisma };
@@ -88,6 +96,9 @@ beforeEach(() => {
   m.ev.create.mockResolvedValue({});
   m.sub.updateMany.mockResolvedValue({ count: 1 });
   m.remettreLien.mockResolvedValue({ ok: true });
+  m.envoyerRefus.mockResolvedValue("enfile");
+  m.apporteur.findUnique.mockResolvedValue({ email: "chiffre" });
+  m.decrypt.mockReturnValue("marie@exemple.fr");
 });
 
 describe("rôle revérifié dans chaque action, avant toute lecture", () => {
@@ -281,6 +292,40 @@ describe("refus", () => {
       }),
     );
     expect(m.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("fiche d'apporteur : UN e-mail à l'apporteur, avec la note, adresse déchiffrée", async () => {
+    m.tm.findUnique.mockResolvedValue(membre({ apporteurReseauId: "app-1" }));
+    const r = await refuserFiche(ID, "Photo floue, merci de la refaire", VERSION);
+    expect(r.ok).toBe(true);
+    expect(m.envoyerRefus).toHaveBeenCalledTimes(1);
+    expect(m.envoyerRefus).toHaveBeenCalledWith({
+      apporteurId: "app-1",
+      memberId: ID,
+      destinataire: "marie@exemple.fr",
+      prenom: "Julie",
+      note: "Photo floue, merci de la refaire",
+      refuseLe: new Date(VERSION),
+    });
+  });
+
+  it("fiche sans apporteur : aucun e-mail", async () => {
+    const r = await refuserFiche(ID, "Photo floue, merci de la refaire", VERSION);
+    expect(r.ok).toBe(true);
+    expect(m.envoyerRefus).not.toHaveBeenCalled();
+  });
+
+  it("refus déjà pris (fiche plus « à valider ») : aucun second e-mail", async () => {
+    m.tm.findUnique.mockResolvedValue(membre({ apporteurReseauId: "app-1", status: "brouillon" }));
+    const r = await refuserFiche(ID, "Photo floue, merci de la refaire", VERSION);
+    expect(r.ok).toBe(false);
+    expect(m.envoyerRefus).not.toHaveBeenCalled();
+  });
+
+  it("échec d'envoi : le refus reste acquis", async () => {
+    m.tm.findUnique.mockResolvedValue(membre({ apporteurReseauId: "app-1" }));
+    m.envoyerRefus.mockRejectedValue(new Error("file indisponible"));
+    expect((await refuserFiche(ID, "Photo floue, merci de la refaire", VERSION)).ok).toBe(true);
   });
 
   it("refuse si la fiche a changé depuis l'affichage", async () => {

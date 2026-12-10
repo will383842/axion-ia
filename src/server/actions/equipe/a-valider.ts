@@ -13,6 +13,8 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { decryptPii } from "@/lib/pii-crypto";
+import { envoyerEmailPageRefusee } from "@/features/apporteurs-reseau/envois";
 import { NOTE_PREUVE_MIN, champsFicheSchema, idSchema } from "@/lib/equipe/console/schemas";
 import {
   MESSAGE_PHOTO_A_VALIDER,
@@ -217,5 +219,34 @@ export async function refuserFiche(
   });
   if (!ok) return { ok: false, erreur: "La fiche a changé entre-temps, rechargez la page." };
   await clore(p.id, "refusee", texte);
+  await prevenirApporteurDuRefus(p.m, texte);
   return { ok: true };
+}
+
+/**
+ * Fiche liée à un apporteur : UN e-mail « Votre page : elle n'a pas été retenue en l'état », avec le mot de
+ * l'administrateur. Sans apporteur (fiche de la console) : rien ne part. La décision est prise : un échec d'envoi
+ * ne la défait pas (le journal d'envoi le montre). Clé d'idempotence : la fiche et sa version refusée.
+ */
+async function prevenirApporteurDuRefus(m: Fiche, note: string): Promise<void> {
+  const apporteurId = m.apporteurReseauId;
+  if (!apporteurId) return;
+  try {
+    const a = await prisma.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { email: true },
+    });
+    const adresse = a ? (decryptPii(a.email)?.trim() ?? "") : "";
+    if (!adresse) return;
+    await envoyerEmailPageRefusee({
+      apporteurId,
+      memberId: m.id,
+      destinataire: adresse,
+      prenom: m.firstName,
+      note,
+      refuseLe: m.updatedAt,
+    });
+  } catch {
+    /* la décision est prise */
+  }
 }

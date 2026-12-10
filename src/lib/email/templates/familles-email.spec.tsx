@@ -238,6 +238,8 @@ const MOTIF_COMPTE =
   "section 12.3) : e-mail de sécurité dont l'objet doit dire clairement la situation. " +
   "Le début (« Votre demande de changement de compte… ») reste lisible une fois tronqué.";
 const OBJETS_HORS_BORNE: Record<string, string> = {
+  "apporteur-page-refusee":
+    "objet imposé par Will (« Votre page : elle n'a pas été retenue en l'état », 47 caractères)",
   "apporteur-compte-demande-bloquee": MOTIF_COMPTE,
   "apporteur-compte-refuse": MOTIF_COMPTE,
   "apporteur-compte-expire": MOTIF_COMPTE,

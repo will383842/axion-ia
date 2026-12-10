@@ -301,6 +301,15 @@ export function MaPageV2({
         </form>
       ) : null}
       <BlocPrecisions vue={vue} />
+      {vue.etat === "non_retenue" ? (
+        <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
+          <p className="text-[18px] leading-relaxed font-bold">
+            {T.nonRetenue}
+            {vue.nonRetenue ? ` ${T.nonRetenueMot}« ${vue.nonRetenue.note} ».` : ""}{" "}
+            {T.nonRetenueSuite}
+          </p>
+        </section>
+      ) : null}
       {vue.brouillon ? (
         <p className="bg-sand mt-4 rounded-xl p-3 text-[18px]">{T.reprise(vue.brouillon.majAt)}</p>
       ) : null}
