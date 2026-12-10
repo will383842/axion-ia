@@ -1177,6 +1177,39 @@ const PAGES: PageDef[] = [
     neutre: "404",
   },
   {
+    // « Pour moi » (DS-14) n'existe que nouveau design ET interrupteur allumés : allumés le temps de l'appel seulement,
+    // sans toucher aux autres pages de ce fichier.
+    nom: "pour-moi",
+    charger: async () => {
+      const mod = (await import("@/app/apporteur/dossier/[id]/[jeton]/pour-moi/page")) as {
+        default: (p: never) => Promise<unknown>;
+      };
+      return {
+        default: async (p: never) => {
+          const avant = [
+            process.env["APPORTEUR_ESPACE_V10_ENABLED"],
+            process.env["APPORTEUR_POUR_MOI_ENABLED"],
+          ];
+          process.env["APPORTEUR_ESPACE_V10_ENABLED"] = "true";
+          process.env["APPORTEUR_POUR_MOI_ENABLED"] = "true";
+          try {
+            return await mod.default(p);
+          } finally {
+            for (const [i, k] of [
+              "APPORTEUR_ESPACE_V10_ENABLED",
+              "APPORTEUR_POUR_MOI_ENABLED",
+            ].entries()) {
+              if (avant[i] === undefined) delete process.env[k];
+              else process.env[k] = avant[i];
+            }
+          }
+        },
+      };
+    },
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
     nom: "outils",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/outils/page") as never,
     temoin: "rend",
