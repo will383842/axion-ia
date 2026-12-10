@@ -14,7 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 
 import { alerteInterne } from "./alerte-interne";
-import { estDossierEssai } from "./dossier-essai";
+import { estDossierEssaiParIdentite } from "./dossier-essai";
 import {
   annonceDansSaFenetre,
   jourAnnonce,
@@ -30,7 +30,7 @@ import { urlDossier } from "./jeton";
 import { idsRetires } from "./retrait";
 
 /** Destinataires traités par passage (le plafond du site est de 40 e-mails par heure, voir l'étalement). */
-export const PLAFOND_ANNONCES_PAR_PASSAGE = 300;
+export const PLAFOND_ANNONCES_PAR_PASSAGE = 30;
 /** Écart entre deux envois : 30 par heure, 10 restent pour le reste du site. */
 export const ECART_ENTRE_ENVOIS_MS = 120_000;
 
@@ -91,7 +91,9 @@ async function destinatairesDe(
       id: true,
       statut: true,
       prenom: true,
+      nom: true,
       email: true,
+      noteInterne: true,
       siren: true,
       signeParSocieteAt: true,
       resilieAt: true,
@@ -102,7 +104,9 @@ async function destinatairesDe(
     id: string;
     statut: string;
     prenom: string;
+    nom: string;
     email: string;
+    noteInterne: string | null;
     siren: string | null;
     signeParSocieteAt: Date | null;
     resilieAt: Date | null;
@@ -139,7 +143,12 @@ async function destinatairesDe(
         a.effaceLe === null &&
         !retires.has(a.id) &&
         !exclus.has(a.id) &&
-        !estDossierEssai(a.siren) &&
+        !estDossierEssaiParIdentite({
+          siren: a.siren,
+          nomClair: decryptPii(a.nom),
+          emailClair: decryptPii(a.email),
+          noteInterne: a.noteInterne,
+        }) &&
         !traites.has(a.id),
     )
     .map((a) => ({

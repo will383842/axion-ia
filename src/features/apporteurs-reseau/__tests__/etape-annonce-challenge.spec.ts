@@ -61,9 +61,6 @@ vi.mock("../alerte-interne", () => ({
 }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("../jeton", () => ({ urlDossier: (id: string) => `https://exemple.test/dossier/${id}` }));
-vi.mock("../dossier-essai", () => ({
-  estDossierEssai: (s: string | null) => s === "108018631",
-}));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
 
 import { phrasesDeLEncart } from "../challenge-regles";
@@ -101,6 +98,8 @@ const apporteur = (n: number, plus: Ligne = {}): Ligne => ({
   ...APPORTEUR,
   id: id(n),
   prenom: `Prenom${n}`,
+  nom: `Nom${n}`,
+  noteInterne: null,
   email: `a${n}@exemple.test`,
   ...plus,
 });
@@ -217,6 +216,13 @@ describe("les destinataires", () => {
     ["résilié", { resilieAt: new Date("2026-12-01T00:00:00Z") }, false],
     ["fiche effacée", { effaceLe: new Date("2026-12-01T00:00:00Z") }, false],
     ["dossier d'essai", { siren: "108018631" }, false],
+    ["dossier ESSAI + adresse +essai", { nom: "ESSAI", email: "marie+essai@exemple.test" }, false],
+    [
+      "dossier avec la note ESSAI",
+      { noteInterne: "ESSAI recette 10/12/2026 : dossier d'essai, à retirer le jour même" },
+      false,
+    ],
+    ["nom ESSAI mais vraie adresse", { nom: "ESSAI", email: "marie@exemple.test" }, true],
     [
       "contresigné le jour d'annonce",
       { signeParSocieteAt: new Date("2026-12-20T05:00:00Z") },
@@ -260,6 +266,19 @@ describe("les destinataires", () => {
     challenge();
     h.apporteurs.push(apporteur(1), apporteur(2, { statut: "refuse" }), apporteur(3));
     expect(await compterDestinataires(h.challenges[0] as never, JOUR_J)).toBe(2);
+  });
+  it("compterDestinataires exclut les dossiers d'essai, garde le vrai dossier signé", async () => {
+    challenge();
+    h.apporteurs.push(
+      apporteur(1),
+      apporteur(2, { nom: "ESSAI", email: "x+essai@exemple.test" }),
+      apporteur(3, {
+        noteInterne: "ESSAI recette 10/12/2026 : dossier d'essai, à retirer le jour même",
+      }),
+    );
+    expect(await compterDestinataires(h.challenges[0] as never, JOUR_J)).toBe(1);
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois.map((e) => e["entityId"])).toEqual([id(1)]);
   });
 });
 
@@ -357,17 +376,18 @@ describe("la forme de l'envoi", () => {
     expect(p["lien"]).toBe(`https://exemple.test/dossier/${id(1)}`);
     expect(p["prenom"]).toBe("Prenom1");
   });
-  it("301 destinataires : 300 envois et une alerte ; le dernier au passage suivant", async () => {
+  it("31 destinataires : 30 envois et une alerte ; le dernier au passage suivant, sans doublon", async () => {
     challenge();
-    for (let n = 1; n <= 301; n++) h.apporteurs.push(apporteur(n));
+    for (let n = 1; n <= 31; n++) h.apporteurs.push(apporteur(n));
     await etapeAnnonceChallenge(JOUR_J);
-    expect(h.envois).toHaveLength(300);
+    expect(h.envois).toHaveLength(30);
     expect(h.alertes.map((a) => a["code"])).toEqual(["challenge_annonce_plafond"]);
     expect(h.challenges[0]!["annonceDecision"]).toBe("a_envoyer");
     h.envois = [];
     await etapeAnnonceChallenge(new Date("2026-12-21T08:00:00Z"));
-    expect(h.envois.map((e) => e["entityId"])).toEqual([id(301)]);
+    expect(h.envois.map((e) => e["entityId"])).toEqual([id(31)]);
     expect(h.challenges[0]!["annonceDecision"]).toBe("envoyee");
+    expect(new Set(h.lignes.map((l) => l["apporteurId"])).size).toBe(31);
   });
   it("titre refusé par le filtre de formules : alerte, aucun envoi, décision inchangée", async () => {
     challenge({ titre: "Dernière chance, ne ratez pas cette prime" });
