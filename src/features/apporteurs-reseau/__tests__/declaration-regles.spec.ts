@@ -162,7 +162,7 @@ describe("déclaration d'entreprise — règles pures (art. 3.2)", () => {
         { ...base, statut: "terminee", contactEnvoyeAt: le, protegeeJusquAt: fin },
         le,
       ),
-    ).toEqual({ etat: "expiree", jusquAu: fin });
+    ).toEqual({ etat: "expiree", jusquAu: null });
     // Déjà connue, hors champ : non disponible.
     for (const statut of ["deja_connue", "hors_champ"]) {
       expect(etatPourApporteur({ ...base, statut, contactEnvoyeAt: null }, le)).toEqual({

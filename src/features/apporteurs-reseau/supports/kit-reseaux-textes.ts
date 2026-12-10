@@ -27,6 +27,7 @@ export const KIT_RESEAUX = {
     indisponible: "Votre kit n'est pas disponible pour le moment. Revenez dans quelques minutes.",
   },
   etape: (n: number) => `Étape ${n}`,
+  repere: (r: string) => `À repérer : ${r}.`,
   lienTitre: "Le lien de votre page",
   lienAide: "À placer dans le champ « site web » ou « lien » de chaque réseau.",
   imagesTitre: "Vos images",

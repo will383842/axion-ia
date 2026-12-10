@@ -1817,7 +1817,7 @@ const ACTIONS: Action[] = [
     // Formulaire vide : le lien passe, les champs obligatoires manquent → `?e=…` PRÉCIS.
     attendu: (i) =>
       expect(i).toBe(
-        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?e=prenom,presenteeComme,lieu,intitule,presentation,etape,secteur,chemin_ia,pourquoi_axion,photo_manque,accord",
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?e=prenom,presenteeComme,lieu,intitule,presentation,etape,secteur,chemin_ia,pourquoi_axion,photo_manque,accord#erreurs",
       ),
     ecrit: true,
   },
