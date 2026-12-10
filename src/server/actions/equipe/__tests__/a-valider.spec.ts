@@ -322,6 +322,24 @@ describe("refus", () => {
     expect(m.envoyerRefus).not.toHaveBeenCalled();
   });
 
+  it("le journal du refus porte le marqueur envoyeALaPersonne", async () => {
+    await refuserFiche(ID, "Photo floue, merci de la refaire", VERSION);
+    expect(m.ev.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        action: "refus",
+        details: { note: "Photo floue, merci de la refaire", envoyeALaPersonne: true },
+      }),
+    });
+  });
+
+  it("course perdue (updateMany → count 0) : aucun e-mail", async () => {
+    m.tm.findUnique.mockResolvedValue(membre({ apporteurReseauId: "app-1" }));
+    m.tm.updateMany.mockResolvedValue({ count: 0 });
+    const r = await refuserFiche(ID, "Photo floue, merci de la refaire", VERSION);
+    expect(r.ok).toBe(false);
+    expect(m.envoyerRefus).not.toHaveBeenCalled();
+  });
+
   it("échec d'envoi : le refus reste acquis", async () => {
     m.tm.findUnique.mockResolvedValue(membre({ apporteurReseauId: "app-1" }));
     m.envoyerRefus.mockRejectedValue(new Error("file indisponible"));

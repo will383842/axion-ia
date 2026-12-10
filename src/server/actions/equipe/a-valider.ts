@@ -213,7 +213,12 @@ export async function refuserFiche(
     });
     if (r.count !== 1) return false;
     await tx.teamMemberEvent.create({
-      data: { memberId: p.id, action: "refus", actor: p.admin.userId, details: { note: texte } },
+      data: {
+        memberId: p.id,
+        action: "refus",
+        actor: p.admin.userId,
+        details: { note: texte, envoyeALaPersonne: true },
+      },
     });
     return true;
   });

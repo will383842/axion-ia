@@ -52,7 +52,7 @@ describe("état non_retenue dans « Ma page »", () => {
   it("affiche la phrase du refus avec le mot de l'administrateur", () => {
     const texte = html.replace(/&#x27;/g, "'");
     expect(texte).toContain(
-      "Votre page n'a pas été retenue en l'état. Le mot d'Axion-IA.com : « Dites-nous en plus sur votre parcours. ». Vous pouvez la modifier et la renvoyer.",
+      "Votre page n'a pas été retenue en l'état. Le mot d'Axion-IA.com : « Dites-nous en plus sur votre parcours ». Vous pouvez la modifier et la renvoyer.",
     );
   });
 

@@ -305,7 +305,9 @@ export function MaPageV2({
         <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
           <p className="text-[18px] leading-relaxed font-bold">
             {T.nonRetenue}
-            {vue.nonRetenue ? ` ${T.nonRetenueMot}« ${vue.nonRetenue.note} ».` : ""}{" "}
+            {vue.nonRetenue
+              ? ` ${T.nonRetenueMot}« ${vue.nonRetenue.note.replace(/[.\s]+$/, "")} ».`
+              : ""}{" "}
             {T.nonRetenueSuite}
           </p>
         </section>

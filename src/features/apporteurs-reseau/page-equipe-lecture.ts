@@ -218,7 +218,9 @@ async function lireNoteRefus(memberId: string): Promise<string | null> {
       select: { action: true, details: true },
     });
     if (!dernier || dernier.action !== "refus") return null;
-    const d = (dernier.details ?? {}) as { note?: unknown };
+    const d = (dernier.details ?? {}) as { note?: unknown; envoyeALaPersonne?: unknown };
+    // Les refus antérieurs portaient une note INTERNE : jamais montrée à l'apporteur.
+    if (d.envoyeALaPersonne !== true) return null;
     return typeof d.note === "string" && d.note.trim() !== "" ? d.note.trim() : null;
   } catch {
     return null;

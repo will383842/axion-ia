@@ -53,10 +53,24 @@ beforeEach(() => {
 describe("état non_retenue", () => {
   it("brouillon dont le dernier événement est un refus : état non_retenue avec la note", async () => {
     m.tm.findUnique.mockResolvedValue(fiche());
-    m.ev.findFirst.mockResolvedValue({ action: "refus", details: { note: "  Trop court.  " } });
+    m.ev.findFirst.mockResolvedValue({
+      action: "refus",
+      details: { note: "  Trop court.  ", envoyeALaPersonne: true },
+    });
     const v = await lire();
     expect(v.etat).toBe("non_retenue");
     expect(v.nonRetenue).toEqual({ note: "Trop court." });
+  });
+
+  it("ancien refus (note interne, sans marqueur) : jamais montré, pas d'état non_retenue", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche());
+    m.ev.findFirst.mockResolvedValue({
+      action: "refus",
+      details: { note: "photo douteuse, à vérifier" },
+    });
+    const v = await lire();
+    expect(v.etat).toBe("en_relecture");
+    expect(v.nonRetenue ?? null).toBeNull();
   });
 
   it("une remise en brouillon plus récente que le refus : pas d'état non_retenue", async () => {
