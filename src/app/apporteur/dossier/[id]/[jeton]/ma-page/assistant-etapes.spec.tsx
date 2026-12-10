@@ -12,6 +12,7 @@ vi.mock("./actions-v2", () => ({
 import { ACCORD_PAGE_V2 } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { ACCORD_PAGE_V2_PARAGRAPHES } from "@/lib/equipe/donnees/consentements";
 import { ORDRE_AFFICHAGE_MA_PAGE_V2 } from "@/lib/equipe/donnees/questionnaires";
+import { enregistrerBrouillonAction, preparerMaPageAction } from "./actions-v2";
 import { FormulaireMaPageV2 } from "./FormulaireMaPageV2";
 
 const brouillon = (reponses: Record<string, string> = {}) => ({
@@ -211,5 +212,32 @@ describe("accord de publication", () => {
       "Je la retire quand je veux",
     ]);
     expect(items[0]!.querySelector("svg")).not.toBeNull();
+  });
+
+  it("« Préparer ma page » avec un champ trop court : l'action serveur est appelée, le retour ouvre l'étape et dit « Encore N caractères »", () => {
+    vi.mocked(preparerMaPageAction).mockClear();
+    const { container, unmount } = rendre({ presentation: "court" });
+    const form = container.querySelector("form")!;
+    expect(form.noValidate).toBe(true);
+    expect(container.querySelector("[minlength],[required]")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Préparer ma page/, hidden: true }));
+    expect(preparerMaPageAction).toHaveBeenCalledTimes(1);
+    unmount();
+    // Retour du serveur (`?e=presentation`) : l'étape du champ s'ouvre, le message est sous le champ.
+    const retour = rendre({ presentation: "court" }, ["presentation"]);
+    expect(etapeVisible(retour.container)).toEqual(["presentation"]);
+    expect(screen.getByRole("alert").textContent).toMatch(/Encore \d+ caractères/);
+  });
+
+  it("Entrée dans un champ ne déclenche pas « Enregistrer et continuer plus tard »", () => {
+    vi.mocked(enregistrerBrouillonAction).mockClear();
+    const { container } = rendre();
+    fireEvent.click(screen.getByRole("button", { name: /Suivant/ }));
+    const champ = container.querySelector<HTMLInputElement>("#q-prenom")!;
+    const envoi = vi.fn((e: Event) => e.preventDefault());
+    container.querySelector("form")!.addEventListener("submit", envoi);
+    fireEvent.keyDown(champ, { key: "Enter" });
+    expect(screen.getByText("Étape 3 sur 10")).toBeTruthy();
+    expect(envoi).not.toHaveBeenCalled();
   });
 });

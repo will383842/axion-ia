@@ -143,13 +143,7 @@ function Question({
           ))}
         </div>
       ) : q.max <= 120 ? (
-        <input
-          id={id}
-          name={nom}
-          maxLength={q.max}
-          defaultValue={valeur}
-          className={champ}
-        />
+        <input id={id} name={nom} maxLength={q.max} defaultValue={valeur} className={champ} />
       ) : (
         <textarea
           id={id}

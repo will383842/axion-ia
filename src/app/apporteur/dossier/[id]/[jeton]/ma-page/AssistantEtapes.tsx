@@ -148,37 +148,33 @@ export function AssistantEtapes({
       );
       if (cible && i >= 0) aller(i, { cible });
     };
+    // Entrée dans un champ : « Suivant » (ou « Préparer ma page » à la dernière étape), jamais le brouillon.
+    const surEntree = (e: KeyboardEvent) => {
+      const t = e.target as HTMLInputElement;
+      if (e.key !== "Enter" || t.tagName !== "INPUT" || t.type === "file") return;
+      e.preventDefault();
+      if (courant.current < derniere) {
+        aller(courant.current + 1);
+        return;
+      }
+      const bouton = racine.current?.querySelector<HTMLButtonElement>(
+        "[data-assistant-final] button[type=submit]",
+      );
+      if (form && bouton) form.requestSubmit(bouton);
+    };
+    form?.addEventListener("keydown", surEntree);
     form?.addEventListener("invalid", surInvalide, true);
     window.addEventListener("hashchange", surAncre);
     if (window.location.hash) surAncre();
     return () => {
+      form?.removeEventListener("keydown", surEntree);
       form?.removeEventListener("invalid", surInvalide, true);
       window.removeEventListener("hashchange", surAncre);
     };
-  }, [etapes, aller]);
+  }, [etapes, aller, derniere]);
 
   return (
-    <div
-      ref={racine}
-      onInput={recalculer}
-      onChange={recalculer}
-      onKeyDown={(ev) => {
-        // Entrée dans un champ : « Suivant » (ou « Préparer ma page » à la dernière étape), jamais le brouillon.
-        const t = ev.target as HTMLElement;
-        if (ev.key !== "Enter" || t.tagName !== "INPUT") return;
-        if ((t as HTMLInputElement).type === "file") return;
-        ev.preventDefault();
-        if (courant.current < derniere) {
-          aller(courant.current + 1);
-          return;
-        }
-        const form = racine.current?.closest("form");
-        const bouton = racine.current?.querySelector<HTMLButtonElement>(
-          "[data-assistant-final] button[type=submit]",
-        );
-        if (form && bouton) form.requestSubmit(bouton);
-      }}
-    >
+    <div ref={racine} onInput={recalculer} onChange={recalculer}>
       <noscript>
         <style>{`[data-etape][hidden],[data-assistant-final][hidden]{display:block!important}[data-assistant-js]{display:none!important}`}</style>
       </noscript>
