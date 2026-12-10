@@ -231,3 +231,17 @@ export function alerterPhotoApporteur(e: {
     "messages-apporteurs",
   );
 }
+
+/** Retrait d'une photo depuis la console (DS-25) : une ligne dans le salon existant, sans photo ni nom de famille. */
+export function alerterRetraitPhotoConsole(e: {
+  photoId: string;
+  apporteurId: string;
+  prenom: string;
+}): Promise<Statut> {
+  return alerter(
+    `photo:${e.photoId}:retiree`,
+    `💬 Message apporteur · Photo retirée depuis la console : ${e.prenom} (dossier ${e.apporteurId.slice(0, 8)})`,
+    "photo-apporteur",
+    "messages-apporteurs",
+  );
+}

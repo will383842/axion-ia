@@ -15,6 +15,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
+import { alerterRetraitPhotoConsole } from "@/features/apporteurs-reseau/alerte-telegram";
 import { estMotifRetraitPhotoConsole } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { idSchema } from "@/lib/equipe/console/schemas";
 import { prisma } from "@/lib/prisma";
@@ -30,6 +31,19 @@ const RETOUR = /^\/fr\/[A-Za-z0-9_-]{1,64}\/apporteurs\/photos$/;
 function versLEcran(retour: unknown, code: CodeRetrait): never {
   const chemin = typeof retour === "string" && RETOUR.test(retour) ? retour : "/";
   redirect(chemin === "/" ? "/" : `${chemin}?retrait=${code}`);
+}
+
+/** Une ligne dans le salon existant : prénom et début du numéro de dossier seulement. Ne bloque jamais le retrait. */
+async function prevenir(photoId: string, apporteurId: string): Promise<void> {
+  try {
+    const f = await prisma.teamMember.findUnique({
+      where: { apporteurReseauId: apporteurId },
+      select: { firstName: true },
+    });
+    await alerterRetraitPhotoConsole({ photoId, apporteurId, prenom: f?.firstName ?? "Apporteur" });
+  } catch {
+    /* l'alerte est un confort : le retrait est déjà fait */
+  }
 }
 
 export async function retirerPhotoConsoleAction(fd: FormData): Promise<void> {
@@ -61,6 +75,7 @@ export async function retirerPhotoConsoleAction(fd: FormData): Promise<void> {
         adminUserId: userId,
       });
       code = r.ok ? "ok" : /déjà retirée/.test(r.erreur) ? "deja" : "echec";
+      if (r.ok) await prevenir(photoId.data, ligne.apporteurId);
     }
   } catch (e) {
     console.error("[ds25] retrait impossible", (e as Error)?.name ?? "inconnue");

@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
   session: vi.fn(),
   ligne: vi.fn(),
   retirer: vi.fn(),
+  alerte: vi.fn(async () => "envoye"),
   redirect: vi.fn((u: string) => {
     throw new Error(`REDIRECT:${u}`);
   }),
@@ -20,7 +21,15 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: m.session }));
-vi.mock("@/lib/prisma", () => ({ prisma: { teamMemberPhoto: { findUnique: m.ligne } } }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    teamMemberPhoto: { findUnique: m.ligne },
+    teamMember: { findUnique: async () => ({ firstName: "Camille" }) },
+  },
+}));
+vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
+  alerterRetraitPhotoConsole: m.alerte,
+}));
 vi.mock("@/server/equipe/photo-auto/circuit", () => ({ retirerPhotoParLaConsole: m.retirer }));
 
 import { retirerPhotoConsoleAction } from "../apporteur-photo-console";
@@ -97,6 +106,21 @@ describe("entrées", () => {
     expect(await va(retirerPhotoConsoleAction(fd({ retour: "https://evil.example/x" })))).toBe(
       "REDIRECT:/",
     );
+  });
+});
+
+describe("alerte", () => {
+  it("une ligne avec le prénom et le début du dossier, jamais le nom ; seulement après un vrai retrait", async () => {
+    await va(retirerPhotoConsoleAction(fd()));
+    expect(m.alerte).toHaveBeenCalledWith({ photoId: PHOTO, apporteurId: APP, prenom: "Camille" });
+    m.alerte.mockClear();
+    m.ligne.mockResolvedValue({ apporteurId: APP, etat: "retiree" });
+    await va(retirerPhotoConsoleAction(fd()));
+    expect(m.alerte).not.toHaveBeenCalled();
+  });
+  it("une panne de l'alerte ne casse pas le retrait", async () => {
+    m.alerte.mockRejectedValueOnce(new Error("telegram"));
+    expect(await va(retirerPhotoConsoleAction(fd()))).toContain("retrait=ok");
   });
 });
 
