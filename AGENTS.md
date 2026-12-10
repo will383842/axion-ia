@@ -274,7 +274,7 @@ code serveur, 29 fichiers, aucune route nouvelle.
 ### 🕛 Depuis le 2026-10-08 : mise en ligne À HEURES FIXES (décision de Will)
 
 **Une fusion sur `main` ne déclenche plus de déploiement.** Le workflow tourne à
-**12 h, 17 h et 22 h, heure de Paris** — plus, depuis le 2026-10-18 (décision de Will), trois
+**12 h, 17 h et 22 h, heure de Paris** (⚠️ remplacé le 2026-12-10 par décision de Will : un train horaire, cron `7 * * * *` UTC, `precheck` sautant si la prod sert déjà `main` ou si un autre run est en cours ; les créneaux cités ici sont l'historique) — plus, depuis le 2026-10-18 (décision de Will), trois
 créneaux de nuit à **1 h 07, 3 h 07 et 5 h 07** (crons UTC doublés été/hiver ; le cron de
 23:07 UTC, 1 h 07 d'été, appartient à la veille : `precheck` gère le passage de minuit), filtrés par le job
 `precheck`, qui saute aussi le créneau si la prod sert déjà le dernier commit), ou à la
