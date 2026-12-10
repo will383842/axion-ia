@@ -264,7 +264,7 @@ describe("F1·F2·F3 : trois nouvelles clés, éteintes par défaut", () => {
 
 describe("Lot 4 : six interrupteurs « Ma page web », éteints par défaut", () => {
   const nouvelles = [
-    CLES_EQUIPE.publicationAuto,
+    CLES_EQUIPE.preparationAuto,
     CLES_EQUIPE.analyseLocale,
     CLES_EQUIPE.antiDoublonActif,
     CLES_EQUIPE.accordV3,
@@ -274,7 +274,7 @@ describe("Lot 4 : six interrupteurs « Ma page web », éteints par défaut", ()
 
   it("noms exacts", () => {
     expect(nouvelles).toEqual([
-      "equipe.publication_auto",
+      "equipe.preparation_auto",
       "equipe.analyse_locale",
       "equipe.anti_doublon_actif",
       "equipe.accord_v3",

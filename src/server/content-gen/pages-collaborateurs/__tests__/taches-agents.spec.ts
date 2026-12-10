@@ -14,7 +14,7 @@ describe("tâches chef et analyse_locale (lot 4, sans émetteur)", () => {
   it("interrupteur éteint : « eteinte », lu sur la bonne clé", async () => {
     actif.mockResolvedValue(false);
     expect(await executerTacheAgent("chef", "a1")).toBe("eteinte");
-    expect(actif).toHaveBeenLastCalledWith("equipe.publication_auto");
+    expect(actif).toHaveBeenLastCalledWith("equipe.preparation_auto");
     expect(await executerTacheAgent("analyse_locale", "a1")).toBe("eteinte");
     expect(actif).toHaveBeenLastCalledWith("equipe.analyse_locale");
   });

@@ -39,8 +39,8 @@ export const CLES_EQUIPE = {
   pageRejoindre: "equipe.page_rejoindre",
   /** Kit réseaux : la carte « Google (fiche d'Axion-IA.com) » et ses visuels. Éteint par défaut (décision de Will, 09/12). */
   kitGoogleFicheOfficielle: "equipe.kit_google_fiche_officielle",
-  /** « Ma page web » (lot 4) : le chef publie sans clic de l'apporteur. Éteint par défaut. */
-  publicationAuto: "equipe.publication_auto",
+  /** « Ma page web » (lot 4) : le chef prépare la page et s'arrête à « prête » ; rien ne se publie sans le clic « Valider et publier » d'Axion-IA.com. Éteint par défaut. */
+  preparationAuto: "equipe.preparation_auto",
   /** Analyste local (mots-clés de la ville). Éteint par défaut. */
   analyseLocale: "equipe.analyse_locale",
   /** Anti-doublon actif (réécriture ciblée puis blocage). Éteint par défaut. */
@@ -309,10 +309,10 @@ export const LIBELLES_INTERRUPTEURS: Record<
       "la carte « Google (fiche d'Axion-IA.com) » et la photo d'équipe Google apparaissent dans le kit (si le lien de la fiche est renseigné)",
     eteint: "l'apporteur ne voit rien de Google dans son kit ; les visuels Google répondent 404",
   },
-  [CLES_EQUIPE.publicationAuto]: {
-    nom: "Publication automatique par les agents",
-    allume: "la tâche `chef` peut publier une page examinée « prête », sans clic de l'apporteur",
-    eteint: "la tâche `chef` rend « éteinte » : aucun appel au modèle, aucune écriture",
+  [CLES_EQUIPE.preparationAuto]: {
+    nom: "Préparation automatique par les agents",
+    allume: "la tâche `chef` prépare la page et s'arrête à « prête » ; rien ne se publie sans le clic « Valider et publier » d'Axion-IA.com",
+    eteint: "aucune préparation : la tâche `chef` rend « éteinte », aucun appel au modèle, aucune écriture",
   },
   [CLES_EQUIPE.analyseLocale]: {
     nom: "Analyste local des mots-clés",

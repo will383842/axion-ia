@@ -10,7 +10,7 @@ export type TacheAgent = "chef" | "analyse_locale";
 export type IssueTacheAgent = "eteinte" | "non_implementee";
 
 const INTERRUPTEUR_PAR_TACHE = {
-  chef: CLES_EQUIPE.publicationAuto,
+  chef: CLES_EQUIPE.preparationAuto,
   analyse_locale: CLES_EQUIPE.analyseLocale,
 } as const;
 
