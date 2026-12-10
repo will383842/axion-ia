@@ -1,5 +1,5 @@
 # Axion-IA · dev local stack (Sprint 15 / M8)
-# Postgres 16 + Redis 7 + Mailhog
+# Postgres 16 + Redis 7 + Mailpit
 # Lance via pnpm db:up / arrête via pnpm db:down
 # Prod = Hetzner CPX32 + Coolify (ADR 0009), pas ce file.
 
@@ -71,13 +71,13 @@ services:
       timeout: 3s
       retries: 10
 
-  mailhog:
-    image: mailhog/mailhog:latest
-    container_name: axion-ia-mailhog
+  mailpit:
+    image: axllent/mailpit:v1.31.2
+    container_name: axion-ia-mailpit
     restart: unless-stopped
     ports:
-      - "2525:1025" # SMTP (mappé sur 2525 pour matcher SMTP_PORT du .env)
-      - "8025:8025" # UI web http://localhost:8025
+      - "127.0.0.1:2525:1025" # SMTP (liaison loopback seulement) (mappé sur 2525 pour matcher SMTP_PORT du .env)
+      - "127.0.0.1:8025:8025" # UI web + API http://localhost:8025
 
 volumes:
   postgres_data:

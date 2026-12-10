@@ -40,3 +40,46 @@ fictif (dans le faux R2) et des pièces fictives. Le limiteur de connexion admin
 de quelques connexions par quart d'heure : les specs ne se connectent qu'une fois par rôle ; si besoin, vider les clés
 Redis hors `bull:*`. Les défauts du produit connus sont portés par `test.fail(...)` : voir
 `docs/audits/E2E-PARCOURS-MANQUANTS-2026-12-04.md`.
+
+## Mailpit et garde « aucun message réel » (lot B1)
+
+Les e-mails du bac à sable finissent dans **Mailpit** (`axllent/mailpit`, version exacte dans `docker/docker-compose.yml`) :
+SMTP sur `localhost:2525` (1025 dans le conteneur), interface et API sur `http://localhost:8025`. Mailpit garde les
+messages et ne les relaie jamais. Démarrage : `docker compose -f docker/docker-compose.yml up -d mailpit`.
+
+Dès que `APPORTEUR_BAC_A_SABLE=1` est armé, `verifierAucunMessageReel(env)` (dans `bac-a-sable.ts`) REFUSE de continuer si :
+
+- `SMTP_HOST` n'est pas local (`localhost`, `127.0.0.1`, `mailpit`), ou `SMTP_PORT` n'est pas `2525` / `1025` (Mailpit) : 25, 465 et 587 sont refusés même sur un hôte local ;
+- un identifiant ou jeton réel est posé (liste `SECRETS_REELS` de `bac-a-sable.ts` : SMTP, PowerMTA, MailWizz, ZeptoMail, Zoho,
+  Telegram, Calendly, DocuSeal, CRM, Meta, Google Agenda, Cloudflare, Hetzner, Sentry, IndexNow, services d'IA, Stripe, Turnstile).
+  Tolérés : `STRIPE_SECRET_KEY` en `sk_test_…` (mode test, aucun argent ni reçu réel) et les clés de test publiques de
+  Turnstile (`1x…AA`, `2x…AA`, `3x…AA`) ; `STRIPE_LIVE_MODE=true` est refusé. `CRM_SYNC_URL`, `R2_ENDPOINT` et
+  `HETZNER_STORAGE_ENDPOINT` doivent viser un hôte local, `R2_ACCOUNT_ID` un faux R2 (ex. `localtest-axion`) ;
+- `DATABASE_URL` n'est pas locale, ou son nom de base ne contient pas `e2e`, `test` ou `bac` ;
+- un destinataire annoncé n'est pas en `@exemple.invalid` (second argument).
+
+Garde : `tests/unit/ci/bac-a-sable-n-envoie-rien.spec.ts`. Spec : `00-mailpit.spec.ts` (un e-mail de dossier lisible dans
+Mailpit ; elle se saute avec son motif si Mailpit est injoignable ou si le worker d'e-mails — lot B2 — n'est pas lancé).
+
+### Ce que la garde contrôle : le serveur et le worker de test, pas seulement Playwright
+
+L'app et le worker testés tournent dans des processus à part, et Next.js charge ses propres fichiers `.env*`. L'armement
+(`armerBacASable`) applique donc la garde à `process.env` ET à ce que Next.js chargerait depuis les fichiers du dépôt,
+dans les trois modes (`development`, `production`, `test`), avec la préséance de Next.js : variables du lanceur, puis
+`.env.<mode>.local`, `.env.local` (jamais en `test`), `.env.<mode>`, `.env`. La lecture se fait depuis le dossier de lancement
+(la racine du dépôt).
+
+**Le serveur ET le worker DOIVENT être lancés depuis la racine du dépôt avec le même environnement que Playwright**, par exemple :
+
+    export APPORTEUR_BAC_A_SABLE=1 SMTP_HOST=localhost SMTP_PORT=2525 DATABASE_URL=postgresql://…/axion_e2e
+    pnpm dev &                                          # serveur
+    npx tsx src/server/queue/worker.ts &                # worker (lot B2)
+    npx playwright test -c tests/e2e/apporteurs-ui/outillage/playwright.config.ts
+
+Un serveur ou un worker lancé autrement (autre dossier, autre shell, conteneur, variables posées seulement de son côté,
+`dotenv` d'un autre chemin) **n'est pas couvert** par la garde. Il n'y a pas de sonde : aucune route de test n'existe pour
+faire envoyer un e-mail de contrôle au serveur, et la garde n'en crée pas (aucun code de production modifié). Le contrôle
+reste celui des fichiers et de l'environnement du lanceur ; une vraie protection à l'exécution exigerait du code de production.
+
+Exhaustivité : `tests/unit/ci/bac-a-sable-n-envoie-rien.spec.ts` lit `src/env.ts` et échoue si une variable dont le nom contient
+`TOKEN`, `KEY`, `SECRET`, `API_URL`, `WEBHOOK` ou `SMTP` n'est ni dans `SECRETS_REELS` ni dans la liste « sans envoi » (raison écrite par variable).
