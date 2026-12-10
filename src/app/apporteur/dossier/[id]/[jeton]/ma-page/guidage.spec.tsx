@@ -13,7 +13,7 @@ import { QUESTIONS_APPORTEUR_V2, schemaReponse } from "@/lib/equipe/donnees/ques
 import { FormulaireMaPageV2 } from "./FormulaireMaPageV2";
 
 const MESSAGE =
-  "Nos agents IA améliorent votre page pour qu'elle soit la meilleure possible : écrivez simplement, nous nous occupons de la mise en forme et du style, et vous validez avant toute mise en ligne.";
+  "Nos agents IA améliorent votre page pour qu'elle soit la meilleure possible : écrivez simplement, nous nous occupons de la mise en forme et du style. Axion-IA.com la vérifie avant de la publier.";
 
 function rendre(reponses: Record<string, string> = {}) {
   return render(

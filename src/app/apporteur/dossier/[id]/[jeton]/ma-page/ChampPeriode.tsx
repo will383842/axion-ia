@@ -4,7 +4,7 @@
 // Sans JavaScript, la valeur déjà enregistrée repart telle quelle (champ caché). Une période libre non reconnue (ancien brouillon)
 // reste dans un champ texte de secours, jamais perdue ; choisir dans les listes la remplace.
 
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 
 import {
   composerPeriode,
@@ -58,6 +58,12 @@ export function ChampPeriode({
     lue ?? { debutMois: 0, debutAnnee: 0, finMois: 0, finAnnee: 0, enCours: false },
   );
   const [texte, setTexte] = useState(valeur);
+  // Avant le JavaScript : un champ texte réel (<noscript>) ; ensuite, le champ caché composé par les listes.
+  const monte = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const sortie = useRef<HTMLInputElement>(null);
   const finAnnee = useRef<HTMLSelectElement>(null);
   const annees = Array.from({ length: anneeCourante - 1959 }, (_, i) => anneeCourante - i);
@@ -138,8 +144,21 @@ export function ChampPeriode({
             />
             <p className="text-fg-soft mt-1 text-[18px]">{T.secoursAide}</p>
           </div>
-        ) : (
+        ) : monte ? (
           <input ref={sortie} type="hidden" name={nom} value={texte} readOnly />
+        ) : (
+          <noscript>
+            <label htmlFor={`${id}-secours`} className={ETIQ}>
+              {T.secours}
+            </label>
+            <input
+              id={`${id}-secours`}
+              name={nom}
+              maxLength={max}
+              defaultValue={valeur}
+              className={`${LISTE} mt-1`}
+            />
+          </noscript>
         )}
         <fieldset className="grid gap-2">
           <legend className="text-[18px] font-bold">{T.debut}</legend>

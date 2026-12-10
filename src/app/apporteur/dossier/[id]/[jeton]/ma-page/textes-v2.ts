@@ -27,7 +27,7 @@ export const TEXTES_MA_PAGE_V2 = {
   },
   intro:
     "Axion-IA.com peut vous présenter sur son site, dans la rubrique « Collaborateurs » : une page à votre prénom, avec votre photo et vos réponses. Vous pouvez vous arrêter et reprendre quand vous voulez.",
-  introPictos: ["Gratuit", "Facultatif", "Vous validez avant publication"],
+  introPictos: ["Gratuit", "Facultatif", "Vérifiée avant publication"],
   pourquoiPage: "Pourquoi une page ?",
   reprise: (date: Date) =>
     `Vous aviez commencé le ${JOUR_PARIS.format(date)} : vos réponses sont gardées.`,
@@ -59,7 +59,7 @@ export const TEXTES_MA_PAGE_V2 = {
     { picto: "page", texte: "Ma page sur le site" },
     { picto: "photo", texte: "Ma photo, avec un petit logo" },
     { picto: "reseaux", texte: "Présentée sur les réseaux sociaux" },
-    { picto: "relire", texte: "Je relis avant la publication" },
+    { picto: "relire", texte: "Vérifiée par Axion-IA.com avant publication" },
     { picto: "retirer", texte: "Je la retire quand je veux" },
   ],
   lireAccord: "Lire l'accord complet",
@@ -82,7 +82,7 @@ export const TEXTES_MA_PAGE_V2 = {
   boutonBrouillon: "Enregistrer et continuer plus tard",
   /** Message de l'espace privé de l'apporteur (pas une mention publique) : en haut du questionnaire et près du bouton d'envoi. */
   messageIA:
-    "Nos agents IA améliorent votre page pour qu'elle soit la meilleure possible : écrivez simplement, nous nous occupons de la mise en forme et du style, et vous validez avant toute mise en ligne.",
+    "Nos agents IA améliorent votre page pour qu'elle soit la meilleure possible : écrivez simplement, nous nous occupons de la mise en forme et du style. Axion-IA.com la vérifie avant de la publier.",
   reprendreExemple: "Reprendre cet exemple",
   exempleRepris: "Exemple repris : à adapter",
   aideParDefaut: {
