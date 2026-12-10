@@ -7,6 +7,8 @@
 
 export const NOM_AVENANT_JOINT = "Avenant-contrat-apporteur-Axion-IA.pdf";
 export const NOM_CONTRAT_2_8_JOINT = "Contrat-apporteur-Axion-IA-version-2.8.pdf";
+/** Avenant n° 2 (préparé, non activé) : le contrat 2.11 joint. */
+export const NOM_CONTRAT_2_11_JOINT = "Contrat-apporteur-Axion-IA-version-2.11.pdf";
 export const NOM_PREUVE_JOINTE = "Preuve-acceptation-avenant-Axion-IA.pdf";
 
 /** Valeur de `?quel=` de la route `avenant/pdf`, par nom de pièce. */

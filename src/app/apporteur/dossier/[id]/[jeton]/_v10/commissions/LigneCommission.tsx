@@ -49,11 +49,13 @@ export function LigneCommission({
   const verse = c.etat === "versee";
   const pastille = verse
     ? T.pastille.versee
-    : c.etat === "facturee"
-      ? T.pastille.facturee
-      : c.etat === "due"
-        ? T.pastille.due
-        : T.pastille.autre;
+    : c.etat === "reprise_deduite"
+      ? T.pastille.deduite
+      : c.etat === "facturee"
+        ? T.pastille.facturee
+        : c.etat === "due"
+          ? T.pastille.due
+          : T.pastille.autre;
   const href =
     c.numeroFacture && (c.etat === "facturee" || c.etat === "versee")
       ? lienDocument(contexte, `/factures/${c.numeroFacture}`)
@@ -76,7 +78,7 @@ export function LigneCommission({
         ) : null}
         <p className="text-fg mt-1 inline-flex items-center gap-2 text-[18px] font-bold">
           <span className="text-terracotta-deep">
-            <Icone nom={verse ? "coche" : "horloge"} taille={20} />
+            <Icone nom={verse || c.etat === "reprise_deduite" ? "coche" : "horloge"} taille={20} />
           </span>
           {pastille}
         </p>

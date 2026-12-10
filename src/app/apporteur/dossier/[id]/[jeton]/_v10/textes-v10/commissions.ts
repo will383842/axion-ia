@@ -5,7 +5,41 @@
  */
 import { SOUS_ONGLETS } from "../../textes-espace";
 
-export { texteEtat, TEXTES_COMMISSIONS as TEXTES_ANCIENS } from "../../mes-commissions/textes";
+import {
+  texteEtat as texteEtatAncien,
+  TEXTES_COMMISSIONS as TEXTES_ANCIENS_BRUTS,
+  type DonneesEtat,
+} from "../../mes-commissions/textes";
+
+type EtatCommission = Parameters<typeof texteEtatAncien>[0];
+
+/**
+ * Les phrases d'état de l'ancienne page, mot pour mot, sauf celles qui disaient « reprise » : le nouveau
+ * design n'emploie ni ce mot ni « prorata » (décision du fondateur). Aucun montant ne change.
+ */
+export function texteEtat(etat: EtatCommission, d: DonneesEtat): string | null {
+  switch (etat) {
+    case "en_attente_fiche_solde_negatif":
+      return "Une Journée ne compte plus : son montant reste à déduire avant le prochain versement.";
+    case "reprise_a_deduire":
+      return `Journée qui ne compte plus : ${d.montant ?? "—"} hors taxes, à déduire de vos prochaines commissions.`;
+    case "reprise_deduite":
+      return `Journée qui ne compte plus : ${d.montant ?? "—"} hors taxes, déduit${d.avoir ? ` · avoir n° ${d.avoir}` : ""}`;
+    default:
+      return texteEtatAncien(etat, d);
+  }
+}
+
+/** Les textes de l'ancienne page, sauf « Comment lire cette page » : « reprise » et « prorata » en sont absents. */
+export const TEXTES_ANCIENS = {
+  ...TEXTES_ANCIENS_BRUTS,
+  comment: [
+    "Votre commission est due quand le client a payé toute sa commande.",
+    "Nous établissons alors la facture à votre nom et nous faisons le virement au plus tard 30 jours après ce paiement.",
+    "Dans presque tous les cas, rien ne change : votre prime est versée à la date écrite. Seule exception, rare : le client demande à être remboursé dans les 30 jours qui suivent la remise de son rapport, et Axion-IA.com accepte. Cette Journée ne compte alors plus.",
+    "La facture en PDF est la pièce qui fait foi.",
+  ],
+} as const;
 
 export const TEXTES_COMMISSIONS_V10 = {
   titre: "Mes commissions",
@@ -29,6 +63,7 @@ export const TEXTES_COMMISSIONS_V10 = {
     facturee: "Facture émise",
     due: "Commission due",
     autre: "En cours",
+    deduite: "Déjà déduite",
   },
   tiroir: {
     prestation: "Prestation",

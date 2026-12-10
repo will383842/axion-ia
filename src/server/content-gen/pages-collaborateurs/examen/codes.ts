@@ -35,6 +35,7 @@ export const CODES_REPRISE = [
   "hors_sujet",
   "non_attribuable",
   "ton",
+  "fait_non_atteste",
 ] as const;
 export type CodeReprise = (typeof CODES_REPRISE)[number];
 
@@ -64,6 +65,8 @@ export const PHRASES_REPRISE: Readonly<Record<CodeReprise, string>> = {
   non_attribuable:
     "Quand une phrase donne un avis général, rattache-le à la personne (« je pense que », « j'ai vu que »).",
   ton: "Rends le ton direct, concret et chaleureux, sans changer le sens.",
+  fait_non_atteste:
+    "Retire tout fait daté, chiffré ou nommé (année, mois, nombre, nom propre) qui ne figure pas dans les réponses de la personne ; garde ses mots.",
 };
 
 const d = (
@@ -268,6 +271,20 @@ export const CODES_ARBITRE: ReadonlyArray<DefCode> = [
   d("arb_autre", "majeur", "texte", null, "autre remarque, expliquée dans la précision"),
 ];
 
+/**
+ * Fidélité (lot 10), moitié code : un fait daté, chiffré ou nommé absent des réponses de la personne.
+ * MAJEUR : la page n'est pas « prête » tant qu'il reste. Repris par le chef (lots 5-6) quand il existera.
+ */
+export const CODES_FIDELITE: ReadonlyArray<DefCode> = [
+  d(
+    "fid_fait_absent",
+    "majeur",
+    "texte",
+    "fait_non_atteste",
+    "un fait daté, chiffré ou nommé n'est dans aucune réponse de la personne",
+  ),
+];
+
 export const TOUS_LES_CODES: ReadonlyArray<DefCode> = [
   ...CODES_SEO_CODE,
   ...CODES_SEO_MODELE,
@@ -276,6 +293,7 @@ export const TOUS_LES_CODES: ReadonlyArray<DefCode> = [
   ...CODES_IMAGE_CODE,
   ...CODES_IMAGE_MODELE,
   ...CODES_ARBITRE,
+  ...CODES_FIDELITE,
 ];
 
 export function definitionDuCode(code: string): DefCode | undefined {

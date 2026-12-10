@@ -101,8 +101,8 @@ describe("pc-reprise-v1", () => {
     );
   });
 
-  it("14 codes de reprise, une phrase fixe chacun, aucune accolade hors {lieu}", () => {
-    expect(CODES_REPRISE).toHaveLength(14);
+  it("15 codes de reprise, une phrase fixe chacun, aucune accolade hors {lieu}", () => {
+    expect(CODES_REPRISE).toHaveLength(15);
     for (const c of CODES_REPRISE) {
       expect(PHRASES_REPRISE[c].length).toBeGreaterThan(10);
       expect(PHRASES_REPRISE[c].replace("{lieu}", "")).not.toMatch(/[{}]/);

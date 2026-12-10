@@ -14,7 +14,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: async ({ where }: any) =>
         bd.lignes.filter(
           (l) =>
-            l.regle === where.regle &&
+            (where.regle?.in ?? [where.regle]).includes(l.regle) &&
             l.valideeAt == null &&
             (where.echueAt === null ? l.echueAt == null : l.echueAt != null),
         ),
