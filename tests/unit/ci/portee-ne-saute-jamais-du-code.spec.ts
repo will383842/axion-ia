@@ -128,7 +128,7 @@ function portee(
       cwd: dir,
       encoding: "utf8",
       env: {
-        PATH: process.env.PATH ?? "",
+        ...process.env,
         HOME: dir,
         EVENT: opts.event ?? "pull_request",
         HEAD_SHA: headSha,
@@ -222,7 +222,7 @@ describe("portee — un fichier de code rend TOUJOURS tout (exécution du vrai s
     execFileSync("bash", ["-c", scriptPortee()], {
       cwd: dir,
       env: {
-        PATH: process.env.PATH ?? "",
+        ...process.env,
         HOME: dir,
         EVENT: "pull_request",
         HEAD_SHA: tete,
@@ -277,7 +277,7 @@ describe("portee — au moindre doute, tout", () => {
     execFileSync("bash", ["-c", script], {
       cwd: dir,
       env: {
-        PATH: process.env.PATH ?? "",
+        ...process.env,
         HOME: dir,
         EVENT: "pull_request",
         HEAD_SHA: "x",
