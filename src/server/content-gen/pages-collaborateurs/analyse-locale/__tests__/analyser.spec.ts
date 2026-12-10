@@ -37,17 +37,15 @@ function fabrique(
       }),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       update: vi.fn().mockResolvedValue({}),
-      findMany: vi
-        .fn()
-        .mockResolvedValue([
-          {
-            constats: {
-              motsCles: ["intelligence artificielle pour artisans"],
-              angle: "Artisans du Rhône.",
-              villes: [],
-            },
+      findMany: vi.fn().mockResolvedValue([
+        {
+          constats: {
+            motsCles: ["intelligence artificielle pour artisans"],
+            angle: "Artisans du Rhône.",
+            villes: [],
           },
-        ]),
+        },
+      ]),
     },
     teamMember: {
       findUnique: vi.fn().mockResolvedValue({
