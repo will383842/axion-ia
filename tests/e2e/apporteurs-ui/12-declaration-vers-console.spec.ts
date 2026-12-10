@@ -15,6 +15,7 @@ import {
   capture,
   emailsCaptures,
   refuserCookies,
+  remplirPersonneEtAdresse,
   semer,
   siretDe,
   type ApporteurSeme,
@@ -64,7 +65,8 @@ async function remplir(
 ) {
   await page.locator('input[name="siret"]').fill(siret);
   await page.locator('input[name="denomination"]').fill(denomination);
-  await page.locator('input[name="personneNom"]').fill(extra.nom ?? PERSONNE);
+  const [prenom = "", ...reste] = (extra.nom ?? PERSONNE).split(" ");
+  await remplirPersonneEtAdresse(page, { prenom, nom: reste.join(" ") });
   await page.locator('input[name="personneFonction"]').fill(extra.fonction ?? "Gérante");
   await page.locator('input[name="personneEmail"]').fill(extra.email ?? PERSONNE_EMAIL);
   await page.locator('input[name="personneTelephone"]').fill(extra.tel ?? PERSONNE_TEL);
@@ -212,10 +214,10 @@ test.describe.serial("@apporteur parcours 12 — déclaration → console", () =
         string,
       ]
     > = [
-      ["nom vide", { nom: "" }, /nom de la personne/, "Entreprise A"],
-      ["fonction vide", { fonction: "" }, /sa fonction/, "Entreprise B"],
+      ["nom vide", { nom: "" }, /prénom de la personne/, "Entreprise A"],
+      ["fonction vide", { fonction: "" }, /son poste/, "Entreprise B"],
       ["e-mail faux", { email: "pas-un-email" }, /adresse e-mail n'est pas valide/, "Entreprise C"],
-      ["téléphone faux", { tel: "abc" }, /numéro de téléphone n'est pas valide/, "Entreprise D"],
+      ["téléphone faux", { tel: "abc" }, /numéro n'est pas valide/, "Entreprise D"],
       ["date future", { date: "2099-01-01" }, /pas dans le futur/, "Entreprise E"],
     ];
     for (const [, extra, message, denom] of cas) {

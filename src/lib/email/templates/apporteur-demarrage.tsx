@@ -198,7 +198,7 @@ export const COPY_DEMARRAGE = {
     cta: "Déclarer une entreprise",
     champs: [
       "le nom de l'entreprise et le numéro SIRET de l'établissement visité ;",
-      "la personne rencontrée : son nom, sa fonction, son e-mail et son téléphone ;",
+      "la personne rencontrée : son prénom, son nom, son poste, son e-mail, sa ligne directe ou son portable et l'adresse de l'établissement ;",
       "la date de votre échange.",
     ],
     prevenir:

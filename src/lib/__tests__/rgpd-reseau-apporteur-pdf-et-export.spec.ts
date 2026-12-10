@@ -48,6 +48,10 @@ vi.mock("@/lib/prisma", () => ({
       findUnique: (...a: unknown[]) => h.appFindUnique(...a),
       update: (...a: unknown[]) => h.appUpdate(...a),
     },
+    presentationCoordonnees: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
     presentationEntreprise: {
       updateMany: (...a: unknown[]) => h.presUpdateMany(...a),
       findMany: (...a: unknown[]) => h.presFindMany(...a),

@@ -193,6 +193,8 @@ import {
 import { CONTRAT_V2_MARKDOWN } from "../../../src/features/apporteurs-reseau/contrat-v2";
 import { empreinte, texteDuContrat } from "../../../src/features/apporteurs-reseau/contrat-pdf";
 import { lireDossier } from "../../../src/features/apporteurs-reseau/donnees";
+import { validerDeclaration } from "../../../src/features/apporteurs-reseau/declaration-champs";
+import { ORIGINES_ADRESSE } from "../../../src/features/apporteurs-reseau/origines-adresse";
 import { valeursDuContrat } from "../../../src/features/apporteurs-reseau/signature-regles";
 import { CLES_CASES_AVENANT } from "../../../src/features/apporteurs-reseau/avenant/acceptation-regles";
 import { CASE_AVENANT_PAGE } from "../../../src/features/apporteurs-reseau/avenant-page/regles";
@@ -298,6 +300,33 @@ function siretValide(siren: string, nic: string): string {
 }
 const SIREN_ESSAI = "123456782";
 const SIRET_ESSAI = siretValide(SIREN_ESSAI, "0001");
+
+/**
+ * Les champs d'une déclaration d'entreprise VALIDE, contrôlés par la règle réelle du produit
+ * (`validerDeclaration`, partagée avec le formulaire) : si le formulaire évolue (champ ajouté,
+ * rendu obligatoire), ce témoin échoue ICI, avec le message de la règle, au lieu de laisser croire
+ * à une fuite d'isolation. L'origine d'adresse vient de la constante de production.
+ */
+function declarationValide(lien: { id: string; jeton: string }): Record<string, string> {
+  const champs: Record<string, string> = {
+    siret: SIRET_ESSAI,
+    denomination: "Entreprise Fictive",
+    adresseRue: "12 rue des Fleurs",
+    adresseCodePostal: "75001",
+    adresseVille: "Paris",
+    adresseOrigine: ORIGINES_ADRESSE[0],
+    personnePrenom: "Jean",
+    personneNomFamille: "Dupont",
+    personneFonction: "Dirigeant",
+    personneEmail: "jean.dupont@exemple.invalid",
+    // Différent du numéro de l'apporteur semé (0102030405) : sinon la règle « coordonnées de l'apporteur » refuse.
+    personneTelephone: "0145678901",
+    dateContact: new Date().toISOString().slice(0, 10),
+  };
+  const r = validerDeclaration(champs, new Date());
+  if (!r.ok) throw new Error(`Le témoin de déclaration n'est plus valide : ${r.message}`);
+  return { ...lien, ...champs };
+}
 const IBAN_ESSAI = "FR7630006000011234567890189";
 /** Un autre IBAN valide : le changement de compte refuse « c'est déjà le compte de votre fiche ». */
 const IBAN_AUTRE = "FR1420041010050500013M02606";
@@ -1592,19 +1621,7 @@ const ACTIONS: Action[] = [
     famille: "signe",
     appel: async (c) => {
       const { declarerEntrepriseAction } = await import(`${D}/actions-declaration`);
-      return declarerEntrepriseAction(
-        formulaire({
-          id: c.id,
-          jeton: c.jeton,
-          siret: SIRET_ESSAI,
-          denomination: "Entreprise Fictive",
-          personneNom: "Jean Dupont",
-          personneFonction: "Dirigeant",
-          personneEmail: "jean.dupont@exemple.invalid",
-          personneTelephone: "0102030405",
-          dateContact: new Date().toISOString().slice(0, 10),
-        }),
-      );
+      return declarerEntrepriseAction(formulaire(declarationValide({ id: c.id, jeton: c.jeton })));
     },
     attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
     ecrit: true,
