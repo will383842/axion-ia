@@ -33,12 +33,12 @@ function colonnesDuSql() {
   );
   expect(corps).not.toBeNull();
   const out = new Map<string, { type: string; notNull: boolean; defaut: string | null }>();
-  for (const ligne of (corps as RegExpMatchArray)[1].split("\n")) {
+  for (const ligne of (corps?.[1] ?? "").split("\n")) {
     const m = ligne.trim().match(/^"([a-z_]+)"\s+([A-Z]+(?:\(\d+(?:,\s*\d+)?\))?)\s*(.*?),?$/);
     if (!m) continue;
-    const reste = m[3];
+    const [, nom = "", type = "", reste = ""] = m;
     const d = reste.match(/DEFAULT (.+?)(?:,|$)/);
-    out.set(m[1], { type: m[2], notNull: /NOT NULL/.test(reste), defaut: d ? d[1] : null });
+    out.set(nom, { type, notNull: /NOT NULL/.test(reste), defaut: d?.[1] ?? null });
   }
   return out;
 }
@@ -48,13 +48,13 @@ function colonnesDuSchema() {
   const bloc = schema.match(/model ApporteurDemarrageEtape \{([\s\S]*?)\n\}/);
   expect(bloc).not.toBeNull();
   const out = new Map<string, { type: string; notNull: boolean; defaut: string | null }>();
-  for (const ligne of (bloc as RegExpMatchArray)[1].split("\n")) {
+  for (const ligne of (bloc?.[1] ?? "").split("\n")) {
     const l = ligne.trim();
     if (!l || l.startsWith("///") || l.startsWith("@@")) continue;
     const m = l.match(/^(\w+)\s+(String|Boolean|DateTime|Int)(\?)?\s*(.*)$/);
     if (!m) continue;
-    const attrs = m[4];
-    const nom = attrs.match(/@map\("([a-z_]+)"\)/)?.[1] ?? m[1];
+    const [, champ = "", , optionnel = "", attrs = ""] = m;
+    const nom = attrs.match(/@map\("([a-z_]+)"\)/)?.[1] ?? champ;
     const nat = attrs.match(/@db\.(\w+)(?:\((\d+)\))?/);
     let type: string;
     if (nat?.[1] === "Uuid") type = "UUID";
@@ -63,7 +63,7 @@ function colonnesDuSchema() {
     else throw new Error(`type non géré pour ${nom}`);
     out.set(nom, {
       type,
-      notNull: !m[3],
+      notNull: !optionnel,
       // `@default(uuid())` est posé par le client : aucun DEFAULT en base ; `now()` ↔ CURRENT_TIMESTAMP.
       defaut: /@default\(now\(\)\)/.test(attrs) ? "CURRENT_TIMESTAMP" : null,
     });
