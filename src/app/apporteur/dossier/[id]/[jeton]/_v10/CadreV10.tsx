@@ -81,7 +81,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
   return (
     <details className="group">
       <summary
-        className={`flex min-h-[48px] cursor-pointer list-none items-center gap-3 rounded-xl px-3 text-[17px] font-semibold [&::-webkit-details-marker]:hidden ${
+        className={`flex min-h-[48px] cursor-pointer list-none items-center gap-3 rounded-xl px-3 text-[18px] font-semibold [&::-webkit-details-marker]:hidden ${
           surMocha ? "text-mocha-fg-muted hover:bg-white/10" : "text-fg-soft hover:bg-sand"
         }`}
       >
@@ -100,7 +100,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
           <input type="hidden" name="jeton" value={jeton} />
           <button
             type="submit"
-            className="border-border text-fg bg-paper focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl border px-5 text-[17px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+            className="border-border text-fg bg-paper focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl border px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
           >
             {T.deconnexionConfirmer}
           </button>
@@ -121,7 +121,7 @@ function LienPanneau({ o, actif, href }: { o: Onglet; actif: boolean; href: stri
       <span className="whitespace-nowrap">{libelle(o, false)}</span>
     </>
   );
-  const base = "flex min-h-[48px] items-center gap-3 rounded-xl px-2 text-[17px] font-semibold";
+  const base = "flex min-h-[48px] items-center gap-3 rounded-xl px-2 text-[18px] font-semibold";
   if (href === null)
     return <span className={`${base} text-mocha-fg-muted opacity-60`}>{contenu}</span>;
   return (
@@ -278,7 +278,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       <header
         className={`bg-mocha text-mocha-fg ${enConsole ? "relative" : "sticky top-0"} z-20 flex h-14 items-center justify-between px-4 min-[900px]:hidden`}
       >
-        <p className="text-[17px] font-bold">{T.marque}</p>
+        <p className="text-[18px] font-bold">{T.marque}</p>
         <div className="flex items-center gap-1">
           {simplifie && visibles.includes("mapage") && lien("mapage") !== null ? (
             <a
@@ -293,7 +293,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
           {visibles.includes("aide") && lien("aide") !== null ? (
             <a
               href={lien("aide") ?? undefined}
-              className="flex min-h-[48px] items-center px-3 text-[17px] font-semibold"
+              className="flex min-h-[48px] items-center px-3 text-[18px] font-semibold"
             >
               {T.aide}
             </a>
