@@ -182,6 +182,32 @@ describe("Ma page v2", () => {
     expect(html).toContain(TEXTES_MA_PAGE_V2.manque);
   });
 
+  it("(e2) ?e=presentation,accord : encadré #erreurs, 2 champs avec ancres, message sous le champ", async () => {
+    h.vueV2 = {
+      ...base,
+      etat: "brouillon",
+      brouillon: {
+        reponses: { presentation: "Trop court." },
+        afficherVille: false,
+        aUnePhoto: true,
+        photoAvertissement: null,
+        majAt: new Date("2026-12-05T10:00:00Z"),
+      },
+    };
+    const html = await rendre({ e: "presentation,accord" });
+    expect(html).toContain('id="erreurs"');
+    expect(html).toContain("Il manque quelque chose avant de préparer votre page");
+    expect(html).toContain('href="#q-presentation"');
+    expect(html).toContain('href="#groupe-accord"');
+    expect(html).toMatch(/Encore \d+ caractères : quelques phrases de plus suffisent/);
+  });
+
+  it("(e3) le formulaire porte noValidate et aucun minLength ni required", async () => {
+    const html = await rendre();
+    expect(html).toMatch(/<form[^>]*noValidate=""/);
+    expect(html).not.toMatch(/minLength|minlength|required/);
+  });
+
   it("(f) le bouton brouillon porte formNoValidate ; un seul formulaire natif", async () => {
     const html = await rendre();
     expect(html).toMatch(/<button[^>]*formNoValidate=""[^>]*>Enregistrer et continuer plus tard/);
