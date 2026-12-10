@@ -475,8 +475,9 @@ async function examinerPage(
     let motif: Motif | null = null;
     // Le lien RATTACHE le rendez-vous à la déclaration : il crée une proposition, comme les autres motifs, que la
     // console retient ou écarte. Il ne valide RIEN seul. Les veto et la règle de recevabilité ci-dessus restent
-    // en force : un lien venu trop tard, d'une autre entreprise ou d'un autre établissement ne rattache rien.
-    if (rdv.codeDeclaration && codes.get(c.id) === rdv.codeDeclaration) {
+    // en force : un lien venu trop tard ou d'un autre établissement ne rattache rien ; un lien venu d'une autre
+    // entreprise (fiche client d'un AUTRE SIREN) ne rattache rien non plus.
+    if (rdv.codeDeclaration && codes.get(c.id) === rdv.codeDeclaration && !autreSiren) {
       motif = "lien_declaration";
     } else if (c.personneEmailHash && rdv.empreintes.includes(c.personneEmailHash)) {
       motif = "email_exact";
@@ -485,7 +486,7 @@ async function examinerPage(
         ? (fiches.get(c.personneEmailHash) ?? new Set())
         : new Set<string>();
       let domaine = false;
-      if (rdv.domaines.length > 0 && !autreSiren) {
+      if (rdv.domaines.length > 0) {
         try {
           const clair = decryptPii(c.personneEmail);
           domaine = !!clair && domainesPro([clair]).some((d) => rdv.domaines.includes(d));

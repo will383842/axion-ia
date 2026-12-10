@@ -213,6 +213,16 @@ describe("motif lien_declaration", () => {
     expect(bd.propositions[0]!["retenueAt"]).toBeUndefined();
   });
 
+  it("fiche client d'un autre SIREN : aucun rattachement", async () => {
+    presentation("p1", { codeReservation: "k3m9p2qz" });
+    avecTerm("e1", "decl-k3m9p2qz");
+    bd.evenements.find((x) => x.id === "e1")!.rencontre = {
+      client: { siren: "552100554", siret: null },
+    };
+    expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(0);
+    expect(bd.propositions).toHaveLength(0);
+  });
+
   it("le code se lit sans tenir compte de la casse", async () => {
     presentation("p1", { codeReservation: "k3m9p2qz" });
     avecTerm("e1", "DECL-K3M9P2QZ");

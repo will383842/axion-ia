@@ -18,9 +18,9 @@
  * ne leur passe que ce qu'ils doivent dire.
  */
 
+import "server-only";
 import { assurerCodeReservation } from "./code-reservation-base";
 import { lienReservationActif } from "./interrupteur-lien-reservation";
-import "server-only";
 import {
   avecRelanceSerialisation,
   ConflitSerialisationError,
