@@ -1,8 +1,9 @@
 // Le CADRE V10 de l'espace apporteur (écran E-01) : panneau mocha flottant sur ordinateur, en-tête et
 // barre du bas sur téléphone. SERVEUR, zéro JavaScript client. MÊMES props que EspaceCadre, MÊME menu
-// (ongletsVisibles : les 5 entrées actuelles, rien d'ajouté ni de retiré : accord R-16 de 34).
+// (ongletsVisibles : les entrées actuelles, plus « Ma page web » après « Accueil », lot DS-27).
 // Affiché seulement quand `espaceV10Pour(id)` est vrai (aiguillage d'une ligne dans EspaceCadre).
 
+import { menuMaquettePour } from "@/features/apporteurs-reseau/design-v10/interrupteur-pour-moi";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 
 import { seDeconnecterAction } from "../actions-deconnexion";
@@ -20,14 +21,18 @@ import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
 import { PastilleInitiales } from "./blocs/PastilleInitiales";
 import { Icone, type NomIcone } from "./icones";
-import { TEXTES_CADRE as T } from "./textes-v10/cadre";
+import { TEXTES_CADRE as T, TEXTES_MENU_MAQUETTE as MAQ } from "./textes-v10/cadre";
 
 type PropsCadre = Parameters<typeof EspaceCadre>[0] & {
   /** La date de contresignature, si la page la connaît : sinon la ligne « depuis » est absente. */
   signeLe?: Date | string | null;
 };
 
-const ICONE: Record<Onglet, NomIcone> = {
+/** Les entrées du menu : les onglets de l'espace, plus « Pour moi » (menu de la maquette, lot DS-14). */
+type Cle = Onglet | "pourmoi";
+
+const ICONE: Record<Cle, NomIcone> = {
+  pourmoi: "moi",
   accueil: "accueil",
   entreprises: "entreprises",
   mapage: "moi",
@@ -40,7 +45,8 @@ const ICONE: Record<Onglet, NomIcone> = {
   aide: "aide",
 };
 
-const SUFFIXES: Record<Onglet, string> = {
+const SUFFIXES: Record<Cle, string> = {
+  pourmoi: "/pour-moi",
   accueil: "",
   entreprises: "/entreprises",
   mapage: "/ma-page",
@@ -53,15 +59,25 @@ const SUFFIXES: Record<Onglet, string> = {
   aide: "/aide",
 };
 
-const TRAVAIL: readonly Onglet[] = ["accueil", "entreprises", "commissions"];
+const TRAVAIL: readonly Cle[] = ["accueil", "mapage", "entreprises", "commissions"];
 const OMBRE_PANNEAU =
   "shadow-[0_2px_4px_color-mix(in_srgb,var(--color-mocha)_18%,transparent),0_18px_36px_-10px_color-mix(in_srgb,var(--color-mocha)_40%,transparent)]";
 /** Barre du bas : 14 px (charte § 14), écrits en rem pour rester une exception nommée de la garde. */
 const TEXTE_BARRE = "text-[0.875rem]";
 
-function libelle(o: Onglet, court: boolean): string {
+function libelle(o: Cle, court: boolean, maquette = false): string {
+  if (maquette) return (court ? MAQ.court : MAQ)[o as keyof typeof MAQ.court];
+  if (o === "pourmoi") return MAQ.pourmoi;
   if (!menuSimplifie()) return ONGLETS[o];
   return (court ? MENU_COURT : MENU_LONG)[o as OngletMenu] ?? ONGLETS[o];
+}
+
+/** Menu de la maquette : l'entrée qui s'allume pour chaque page (Ma page web vit sous « Pour moi »). */
+function entreeMaquette(actif: Onglet): Cle {
+  if (actif === "stats" || actif === "factures") return "commissions";
+  if (actif === "challenge") return "documents";
+  if (actif === "mapage") return "pourmoi";
+  return actif;
 }
 
 /** « mars 2026 » : le mois et l'année de la contresignature, ou rien si la date manque. */
@@ -110,7 +126,17 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
   );
 }
 
-function LienPanneau({ o, actif, href }: { o: Onglet; actif: boolean; href: string | null }) {
+function LienPanneau({
+  o,
+  actif,
+  href,
+  maquette = false,
+}: {
+  o: Cle;
+  actif: boolean;
+  href: string | null;
+  maquette?: boolean;
+}) {
   const contenu = (
     <>
       <span
@@ -118,7 +144,7 @@ function LienPanneau({ o, actif, href }: { o: Onglet; actif: boolean; href: stri
       >
         <Icone nom={ICONE[o]} taille={22} />
       </span>
-      <span className="whitespace-nowrap">{libelle(o, false)}</span>
+      <span className="whitespace-nowrap">{libelle(o, false, maquette)}</span>
     </>
   );
   const base = "flex min-h-[48px] items-center gap-3 rounded-xl px-2 text-[17px] font-semibold";
@@ -139,18 +165,37 @@ function LienPanneau({ o, actif, href }: { o: Onglet; actif: boolean; href: stri
   );
 }
 
-function LienBarre({ o, actif, href }: { o: Onglet; actif: boolean; href: string | null }) {
+function LienBarre({
+  o,
+  actif,
+  href,
+  maquette = false,
+  initialesDe,
+}: {
+  o: Cle;
+  actif: boolean;
+  href: string | null;
+  maquette?: boolean;
+  /** Menu de la maquette : « Moi » porte les initiales (la photo quand DS-18 sera livré). */
+  initialesDe?: string;
+}) {
   const contenu = (
     <>
       <span
         className={`flex h-7 w-14 items-center justify-center rounded-full ${actif ? "bg-terracotta text-white" : ""}`}
       >
-        <Icone nom={ICONE[o]} taille={24} />
+        {initialesDe !== undefined ? (
+          <PastilleInitiales nom={initialesDe} className={`size-7 ${TEXTE_BARRE}`} />
+        ) : (
+          <Icone nom={ICONE[o]} taille={24} />
+        )}
       </span>
-      <span className="text-center leading-tight">{libelle(o, true)}</span>
+      <span className="text-center leading-tight">{libelle(o, true, maquette)}</span>
     </>
   );
-  const base = `flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 ${TEXTE_BARRE} font-semibold`;
+  // Menu de la maquette : cinq cases dimensionnées par leur contenu (pas 72 px fixes), pour que « Commissions »
+  // tienne dès 360 px sans chevauchement.
+  const base = `flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 ${TEXTE_BARRE} font-semibold ${maquette ? "px-0.5" : ""}`;
   if (href === null)
     return <span className={`${base} text-mocha-fg-muted opacity-60`}>{contenu}</span>;
   return (
@@ -175,20 +220,41 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   };
   const enConsole = estConsole(contexte);
   const jeton = enConsole ? "" : (p.jeton ?? "");
-  const lien = (o: Onglet): string | null =>
-    enConsole && ongletsSansLien.includes(o) ? null : lienOnglet(contexte, SUFFIXES[o]);
+  const lien = (o: Cle): string | null =>
+    enConsole && (ongletsSansLien as readonly Cle[]).includes(o)
+      ? null
+      : lienOnglet(contexte, SUFFIXES[o]);
 
-  const visibles = ongletsVisibles();
+  // Menu de la maquette (DS-14) : seulement si le V10 ET « Pour moi » sont allumés ; sinon les entrées actuelles.
+  const maquette = menuMaquettePour(id);
+  const visibles: Cle[] = ongletsVisibles();
   const simplifie = menuSimplifie();
-  const actifMenu = simplifie ? entreeDuMenu(actif) : actif;
-  // Barre du bas : les mêmes entrées qu'avant (le menu ne change pas).
-  const dansLeBas = simplifie
-    ? visibles.filter((o) => o !== "documents")
-    : visibles.filter((o) => !["factures", "aide", "mapage", "supports"].includes(o));
-  const horsBarre = visibles.filter((o) => !dansLeBas.includes(o));
-  const travail = visibles.filter((o) => TRAVAIL.includes(o));
-  const ressources = visibles.filter((o) => !TRAVAIL.includes(o) && o !== "documents");
-  const aMonCompte = visibles.includes("documents");
+  const actifMenu: Cle = maquette ? entreeMaquette(actif) : simplifie ? entreeDuMenu(actif) : actif;
+  // Barre du bas : les mêmes quatre entrées qu'avant. « Ma page web » (DS-27) n'y entre pas : à 360 px,
+  // cinq cases de 72 px ne portent pas « Commissions » (90 px à 14 px) ; elle est dans l'en-tête et dans le pied.
+  const aCommissions = visibles.includes("commissions");
+  const aSupports = visibles.includes("supports");
+  const dansLeBas: Cle[] = maquette
+    ? [
+        "accueil",
+        "entreprises",
+        ...(aSupports ? (["supports"] as const) : []),
+        ...(aCommissions ? (["commissions"] as const) : []),
+        "pourmoi",
+      ]
+    : simplifie
+      ? visibles.filter((o) => o !== "documents" && o !== "mapage")
+      : visibles.filter((o) => !["factures", "aide", "mapage", "supports"].includes(o));
+  const horsBarre: Cle[] = maquette
+    ? ["documents", "aide"]
+    : visibles.filter((o) => !dansLeBas.includes(o));
+  const travail: Cle[] = maquette
+    ? ["accueil", "entreprises", ...(aCommissions ? (["commissions"] as const) : [])]
+    : visibles.filter((o) => TRAVAIL.includes(o));
+  const ressources: Cle[] = maquette
+    ? [...(aSupports ? (["supports"] as const) : []), "pourmoi"]
+    : visibles.filter((o) => !TRAVAIL.includes(o) && o !== "documents");
+  const aMonCompte = maquette || visibles.includes("documents");
 
   const sousOnglets: OngletSouligne[] = [];
   const entree = entreeDuMenu(actif);
@@ -206,21 +272,23 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
 
   const depuis = moisAnnee(signeLe);
   const colonne = enConsole ? "min-h-[640px]" : "sticky top-4 h-[calc(100dvh-2rem)]";
-  const rangees =
-    dansLeBas.length >= 5
+  const colonnesBarre = maquette ? "auto-cols-auto justify-around" : "auto-cols-fr";
+  const rangees = maquette
+    ? ""
+    : dansLeBas.length >= 5
       ? "max-[359px]:h-[calc(96px+env(safe-area-inset-bottom))] max-[359px]:grid-flow-row max-[359px]:auto-cols-auto max-[359px]:auto-rows-[48px] max-[359px]:grid-cols-3"
       : dansLeBas.length === 4
         ? "max-[359px]:h-[calc(96px+env(safe-area-inset-bottom))] max-[359px]:grid-flow-row max-[359px]:auto-cols-auto max-[359px]:auto-rows-[48px] max-[359px]:grid-cols-2"
         : "";
 
-  const groupe = (titreGroupe: string, liste: Onglet[]) =>
+  const groupe = (titreGroupe: string, liste: Cle[]) =>
     liste.length === 0 ? null : (
       <div className="mt-5">
         <p className="text-mocha-fg-muted px-2 text-[16px] font-bold">{titreGroupe}</p>
         <ul className="mt-1 flex flex-col gap-1">
           {liste.map((o) => (
             <li key={o}>
-              <LienPanneau o={o} actif={o === actifMenu} href={lien(o)} />
+              <LienPanneau o={o} actif={o === actifMenu} href={lien(o)} maquette={maquette} />
             </li>
           ))}
         </ul>
@@ -266,7 +334,11 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
                 o="documents"
                 actif={"documents" === actifMenu}
                 href={lien("documents")}
+                maquette={maquette}
               />
+            ) : null}
+            {maquette ? (
+              <LienPanneau o="aide" actif={"aide" === actifMenu} href={lien("aide")} maquette />
             ) : null}
             {enConsole ? null : <Deconnexion id={id} jeton={jeton} surMocha />}
           </div>
@@ -279,7 +351,17 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       >
         <p className="text-[17px] font-bold">{T.marque}</p>
         <div className="flex items-center gap-1">
-          {visibles.includes("aide") && lien("aide") !== null ? (
+          {!maquette && simplifie && visibles.includes("mapage") && lien("mapage") !== null ? (
+            <a
+              href={lien("mapage") ?? undefined}
+              aria-label={libelle("mapage", false)}
+              aria-current={actifMenu === "mapage" ? "page" : undefined}
+              className={`flex size-12 items-center justify-center rounded-xl ${actifMenu === "mapage" ? "bg-terracotta text-white" : ""}`}
+            >
+              <Icone nom={ICONE.mapage} taille={24} />
+            </a>
+          ) : null}
+          {(maquette || visibles.includes("aide")) && lien("aide") !== null ? (
             <a
               href={lien("aide") ?? undefined}
               className="flex min-h-[48px] items-center px-3 text-[17px] font-semibold"
@@ -328,7 +410,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
                         className="text-fg flex min-h-[48px] items-center gap-3 text-[18px] font-semibold"
                       >
                         <Icone nom={ICONE[o]} taille={22} />
-                        {libelle(o, false)}
+                        {libelle(o, false, maquette)}
                       </a>
                     </li>
                   ),
@@ -343,10 +425,17 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       {/* Téléphone : la barre du bas. */}
       <nav
         aria-label={T.menu}
-        className={`bg-mocha ${enConsole ? "sticky" : "fixed"} inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] auto-cols-fr grid-flow-col pb-[env(safe-area-inset-bottom)] min-[900px]:hidden ${rangees}`}
+        className={`bg-mocha ${enConsole ? "sticky" : "fixed"} inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] ${colonnesBarre} grid-flow-col pb-[env(safe-area-inset-bottom)] min-[900px]:hidden ${rangees}`}
       >
         {dansLeBas.map((o) => (
-          <LienBarre key={o} o={o} actif={o === actifMenu} href={lien(o)} />
+          <LienBarre
+            key={o}
+            o={o}
+            actif={o === actifMenu}
+            href={lien(o)}
+            maquette={maquette}
+            {...(maquette && o === "pourmoi" ? { initialesDe: prenom } : {})}
+          />
         ))}
       </nav>
     </div>
