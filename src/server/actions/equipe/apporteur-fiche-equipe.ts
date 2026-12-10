@@ -9,7 +9,9 @@
  */
 import { revalidatePath } from "next/cache";
 
+import { estMotifRetraitPhotoConsole } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { prisma } from "@/lib/prisma";
+import { retirerPhotoParLaConsole } from "@/server/equipe/photo-auto/circuit";
 import { idSchema } from "@/lib/equipe/console/schemas";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 
@@ -36,58 +38,42 @@ function rafraichir(apporteurId: string, slug: string): void {
 }
 
 /**
- * « Retirer la photo » : on la retire de l'AFFICHAGE seulement. Le fichier, son chemin, ses adresses, l'accord
- * photo et la nature « vraie photo » restent tels quels ; on remet l'état à « aucune » et on efface la validation
- * (la règle publique ne montre une photo d'apporteur qu'une fois validée, donc elle disparaît du public aussi).
+ * « Retirer cette photo » depuis la fiche (C-04). Même retrait que l'écran « Photos récentes » : il passe par le circuit
+ * A0-01 (`retirerPhotoParLaConsole`) — motif obligatoire dans une liste fermée, ligne de photo passée à « retirée »,
+ * fichiers mis à l'écart, `activity_log` et historique de la fiche, photo précédente remise s'il y en a une, alerte
+ * « Message apporteur ». Elle ne laisse plus une adresse de photo visible : le pointeur est remis aux initiales (ou à
+ * la précédente). Jamais de suppression de fiche ni de personne. Droit : administrateur, revérifié AVANT toute lecture.
  */
 export async function retirerPhotoApporteurAction(input: {
   apporteurId: unknown;
+  motif?: unknown;
 }): Promise<ResultatAction> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
   const id = idSchema.safeParse(input?.apporteurId);
   if (!id.success) return { ok: false, erreur: "Identifiant invalide." };
-  const apporteurId = id.data;
+  if (!estMotifRetraitPhotoConsole(input?.motif))
+    return { ok: false, erreur: "Choisissez un motif dans la liste." };
   try {
-    const m = await prisma.teamMember.findUnique({
-      where: { apporteurReseauId: apporteurId },
-      select: {
-        id: true,
-        slug: true,
-        photoKind: true,
-        photoUrl256: true,
-        erasureRequestedAt: true,
-      },
+    const r = await retirerPhotoParLaConsole({
+      apporteurId: id.data,
+      motif: input.motif,
+      adminUserId: admin.userId,
     });
-    if (!m) return { ok: false, erreur: "Aucune page équipe liée à cet apporteur." };
-    if (m.erasureRequestedAt) {
-      return { ok: false, erreur: "Une demande d'effacement est en cours : fiche verrouillée." };
+    if (!r.ok) {
+      return {
+        ok: false,
+        erreur:
+          r.code === "deja_retiree"
+            ? "Cette fiche n'a pas de photo en place à retirer."
+            : "Le retrait n'a pas pu être enregistré. Réessayez.",
+      };
     }
-    if (m.photoKind !== "reelle" || !m.photoUrl256) {
-      return { ok: false, erreur: "Cette fiche n'a pas de photo à retirer." };
+    try {
+      revalidatePath(`/[locale]/(admin)/[adminPrefix]/apporteurs/${id.data}`, "page");
+    } catch {
+      /* hors contexte Next (tests) */
     }
-    const fait = await prisma.$transaction(async (tx) => {
-      const r = await tx.teamMember.updateMany({
-        where: { id: m.id, photoKind: "reelle", erasureRequestedAt: null },
-        data: { photoEtat: "aucune", photoValideeAt: null, photoValideeParAdminId: null },
-      });
-      if (r.count !== 1) return false;
-      await tx.teamMemberEvent.create({
-        data: { memberId: m.id, action: "photo_masquee", actor: admin.userId },
-      });
-      await tx.activityLog.create({
-        data: {
-          adminUserId: admin.userId,
-          action: "apporteur_reseau.photo_page_equipe_retiree",
-          targetType: "apporteur_reseau",
-          targetId: apporteurId,
-          changes: { membreId: m.id, supprime: false },
-        },
-      });
-      return true;
-    });
-    if (!fait) return { ok: false, erreur: "La fiche a changé entre-temps, rechargez la page." };
-    rafraichir(apporteurId, m.slug);
     return { ok: true };
   } catch {
     return { ok: false, erreur: "Le retrait n'a pas pu être enregistré. Réessayez." };

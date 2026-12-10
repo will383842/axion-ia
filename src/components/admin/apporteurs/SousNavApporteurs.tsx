@@ -60,6 +60,7 @@ export const SECTIONS_APPORTEURS: ReadonlyArray<LienSection> = [
   },
   { segment: "modeles-emails", libelle: "Modèles d'e-mails", chemin: "/modeles-emails" },
   { segment: "registre", libelle: "Registre", chemin: "/registre" },
+  { segment: "photos", libelle: "Photos récentes", chemin: "/photos" },
 ];
 
 const CLE_LISTE = "__liste__";
@@ -82,7 +83,7 @@ export function SousNavApporteurs({ base }: { base: string }): React.ReactElemen
       ? segments[1]
       : "";
 
-  // Huit onglets : sur un écran étroit la barre défile ; l'onglet actif doit y rester visible.
+  // Neuf onglets : sur un écran étroit la barre défile ; l'onglet actif doit y rester visible.
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const actif = ref.current?.querySelector<HTMLElement>('a[aria-current="page"]');

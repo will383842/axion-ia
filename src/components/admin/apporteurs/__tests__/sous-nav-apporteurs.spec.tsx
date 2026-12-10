@@ -25,7 +25,7 @@ describe("SousNavApporteurs", () => {
     h.segments = [];
   });
 
-  it("porte les 8 sections, dans l'ordre fixe", () => {
+  it("porte les 9 sections, dans l'ordre fixe", () => {
     const html = rendu();
     const libelles = SECTIONS_APPORTEURS.map((s) => s.libelle);
     expect(libelles).toEqual([
@@ -37,6 +37,7 @@ describe("SousNavApporteurs", () => {
       "Comptes bancaires",
       "Modèles d'e-mails",
       "Registre",
+      "Photos récentes",
     ]);
     let curseur = -1;
     for (const l of libelles) {

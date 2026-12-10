@@ -10,6 +10,7 @@ import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { alerterRetraitPhotoConsole } from "@/features/apporteurs-reseau/alerte-telegram";
 import { prisma } from "@/lib/prisma";
 import { photoAutoActive } from "@/server/equipe/interrupteurs";
 import { estMotifRetraitPhotoConsole } from "@/features/apporteurs-reseau/page-equipe-regles";
@@ -442,13 +443,93 @@ export async function retirerPhotoParLaPersonne(e: {
   }
 }
 
-export type ResultatRetraitConsole = { ok: true; photoId: string } | { ok: false; erreur: string };
+export type ResultatRetraitConsole =
+  | {
+      ok: true;
+      photoId: string;
+      /** La photo précédente a été remise à la place (sinon : initiales). */
+      remise: boolean;
+    }
+  | { ok: false; erreur: string; code?: "deja_retiree" };
 
 /**
  * Retrait depuis la console (acte `retirer_photo_apporteur`, vérifié par l'appelant AVANT toute lecture).
  * Jamais d'effacement : la photo est mise à l'écart, l'original reste. Initiales à la place, accord gardé,
- * `photoEffaceeAt` NON posé (c'est le champ de la fin de contrat). La précédente n'est pas remise d'office (C-1).
+ * `photoEffaceeAt` NON posé (c'est le champ de la fin de contrat).
+ *
+ * DS-25 (bloc EXEC-DESIGN, qui l'emporte sur l'arbitrage C-1 de 0e : il n'est pas une décision de Will) : si la photo
+ * retirée était celle en place et qu'une photo PRÉCÉDENTE déjà examinée est disponible, elle est REMISE à sa place,
+ * partout, sans nouvel examen et sans compter dans les 3 changements du jour de la personne. Sinon : initiales.
+ * Une alerte « Message apporteur » (Telegram existant) dit ce qui a été fait, avec prénom + initiale seulement.
  */
+/**
+ * Après un retrait console de la photo en place : remet la plus récente photo « précédente » dont l'examen est acquis
+ * et dont les fichiers existent. Jamais une photo retirée par la personne (elle a voulu ses initiales). Sans examen
+ * neuf (déjà examinée), hors limite du jour. Jamais bloquant : au moindre souci, les initiales restent.
+ */
+async function remettrePrecedenteApresRetraitConsole(
+  memberId: string,
+  apporteurId: string,
+  adminUserId: string,
+): Promise<boolean> {
+  let jeton: string | null = null;
+  let neuf = false;
+  try {
+    const lignes = (await prisma.teamMemberPhoto.findMany({
+      where: { memberId, etat: "precedente" },
+    })) as unknown as Array<LignePhoto & { jeton: string | null; originalPath: string | null }>;
+    const candidates = lignes
+      .filter((l) => l.examenVerdict === "ok" || l.examenVerdict === "humain")
+      .sort((a, b) => (b.remplaceeAt?.getTime() ?? 0) - (a.remplaceeAt?.getTime() ?? 0));
+    let cible: (typeof candidates)[number] | null = null;
+    for (const l of candidates) {
+      if ((l.jeton && (await ecartees(l.jeton))) || (await originalLisible(l.originalPath))) {
+        cible = l;
+        break;
+      }
+    }
+    if (!cible) return false;
+    const fiche = await lireFiche(apporteurId);
+    if (!fiche || ficheBloquee(fiche)) return false;
+    if (cible.jeton && (await ecartees(cible.jeton))) {
+      jeton = cible.jeton;
+      await ramener(jeton);
+    } else {
+      const c = await preparerCandidate(await readFile(cible.originalPath!));
+      if (!c.ok) return false;
+      jeton = randomBytes(16).toString("hex");
+      neuf = true;
+      await ecrireVariantesPubliques(jeton, c.traitee);
+    }
+    const jetonFinal = jeton;
+    const cibleId = cible.id;
+    const publie = await prisma.$transaction((tx) =>
+      publierDansTransaction(tx, {
+        fiche,
+        ligneId: cibleId,
+        jeton: jetonFinal,
+        action: "photo_remise_console",
+        maintenant: new Date(),
+        acteur: adminUserId,
+      }),
+    );
+    if (!publie.ok) {
+      await mettreALEcart(jetonFinal);
+      return false;
+    }
+    await purgerApresChangement(fiche, publie.ancienJeton);
+    return true;
+  } catch (err) {
+    console.error("[photo-auto] remise impossible", codeCourt(err));
+    try {
+      if (jeton && neuf) await mettreALEcart(jeton);
+    } catch {
+      // sans effet public
+    }
+    return false;
+  }
+}
+
 export async function retirerPhotoParLaConsole(e: {
   apporteurId: string;
   photoId?: string;
@@ -512,9 +593,24 @@ export async function retirerPhotoParLaConsole(e: {
         etaitPubliee,
       };
     });
-    if (res === null) return { ok: false, erreur: "Photo introuvable ou déjà retirée." };
+    if (res === null)
+      return { ok: false, erreur: "Photo introuvable ou déjà retirée.", code: "deja_retiree" };
     if (res.etaitPubliee) await purgerApresChangement(fiche, res.jeton);
-    return { ok: true, photoId: res.photoId };
+    const remise = res.etaitPubliee
+      ? await remettrePrecedenteApresRetraitConsole(fiche.id, e.apporteurId, e.adminUserId)
+      : false;
+    try {
+      // Ne lève jamais. Prénom et début du numéro de dossier seulement (jamais le nom, ni la photo).
+      await alerterRetraitPhotoConsole({
+        photoId: res.photoId,
+        apporteurId: e.apporteurId,
+        prenom: fiche.firstName,
+        remise,
+      });
+    } catch {
+      // Telegram muet : le retrait reste fait.
+    }
+    return { ok: true, photoId: res.photoId, remise };
   } catch (err) {
     console.error("[photo-auto] retrait console impossible", codeCourt(err));
     return { ok: false, erreur: "Retrait impossible pour le moment." };
