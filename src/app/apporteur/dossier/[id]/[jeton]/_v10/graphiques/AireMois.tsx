@@ -1,0 +1,216 @@
+// Aire lissée d'un chiffre par mois : dégradé brique vers transparent, un point focalisable par mois
+// avec info-bulle CSS (:hover, :focus), « mois d'avant » en pointillé si l'appelant le fournit.
+// SERVEUR, aucun JavaScript. Aucun pourcentage d'évolution, aucun objectif, aucune moyenne d'autres apporteurs.
+import {
+  abscisses,
+  cheminLisse,
+  couleurGraphique,
+  DECALAGE_ZERO,
+  maximumLisible,
+  ordonnee,
+  type Cadre,
+  type Point,
+  type PointMois,
+} from "./echelle";
+import { TableauEquivalent } from "./TableauEquivalent";
+
+export const L = 320;
+export const H = 200;
+export const CADRE_BASE = { haut: 30, bas: H - 34 } as const;
+
+export type Avant = { valeur: number; texte: string } | null;
+
+/** Colonnes de survol : une par mois, focalisable, avec son info-bulle (CSS seulement). */
+export function Survol({
+  mois,
+  xs,
+  ys,
+  avant,
+  libelleAvant,
+}: {
+  mois: readonly PointMois[];
+  xs: readonly number[];
+  ys: readonly number[];
+  avant?: readonly Avant[] | undefined;
+  libelleAvant?: string;
+}): React.JSX.Element {
+  const n = mois.length;
+  const w = 100 / n;
+  return (
+    <div className="absolute inset-0">
+      {mois.map((m, i) => {
+        const gauche = Math.max(0, Math.min(100 - w, (xs[i]! / L) * 100 - w / 2));
+        return (
+          <span
+            key={m.cle}
+            role="group"
+            aria-label={`${m.libelle} : ${m.texte}`}
+            tabIndex={0}
+            className="group absolute top-0 bottom-0 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-terracotta)]"
+            style={{ left: `${gauche.toFixed(2)}%`, width: `${w.toFixed(2)}%` }}
+          >
+            <span
+              role="tooltip"
+              className="pointer-events-none absolute z-10 hidden -translate-x-1/2 -translate-y-full rounded-xl bg-[var(--color-mocha)] px-3 py-2 text-base whitespace-nowrap text-[var(--color-paper)] shadow-lg group-hover:block group-focus:block"
+              style={{
+                left: `${(((xs[i]! / L) * 100 - gauche) / w) * 100}%`,
+                top: `${((ys[i]! - 10) / H) * 100}%`,
+              }}
+            >
+              <b className="block">{m.libelle}</b>
+              {m.texte}
+              {avant?.[i] ? (
+                <span className="block">
+                  {libelleAvant ?? "Avant"} : {avant[i]!.texte}
+                </span>
+              ) : null}
+            </span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+export function AireMois({
+  id,
+  titre,
+  mois,
+  precedent,
+  libelleAvant = "Avant",
+  colonne = "Valeur",
+}: {
+  id: string;
+  titre: string;
+  mois: readonly PointMois[];
+  precedent?: readonly Avant[];
+  libelleAvant?: string;
+  colonne?: string;
+}): React.JSX.Element {
+  const n = mois.length;
+  const toutes = [...mois.map((m) => m.valeur), ...(precedent ?? []).map((p) => p?.valeur ?? 0)];
+  const cadre: Cadre = {
+    ymax: maximumLisible(Math.max(...toutes, 1)),
+    ...CADRE_BASE,
+    decalage: DECALAGE_ZERO,
+  };
+  const xs = abscisses(n, L, 14);
+  const ys = mois.map((m) => ordonnee(m.valeur, cadre));
+  const pts: Point[] = xs.map((x, i) => [x, ys[i]!]);
+  const d = cheminLisse(pts);
+  const c = couleurGraphique(1);
+  const prevPts: Point[] = (precedent ?? []).flatMap((p, i) =>
+    p ? [[xs[i]!, ordonnee(p.valeur, cadre)] as Point] : [],
+  );
+  const dernier = mois[n - 1];
+  return (
+    <figure className="m-0 w-full max-w-2xl">
+      <div className="relative w-full" style={{ aspectRatio: `${L}/${H}` }}>
+        <svg
+          viewBox={`0 0 ${L} ${H}`}
+          role="img"
+          aria-labelledby={`${id}-t`}
+          className="block h-auto w-full"
+        >
+          <title id={`${id}-t`}>{titre}</title>
+          <defs>
+            <linearGradient id={`${id}-g`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" style={{ stopColor: c }} stopOpacity=".5" />
+              <stop offset="1" style={{ stopColor: c }} stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {[0.5, 1].map((fr) => {
+            const y = (
+              cadre.bas -
+              DECALAGE_ZERO -
+              (cadre.bas - cadre.haut - DECALAGE_ZERO) * fr
+            ).toFixed(1);
+            return (
+              <line
+                key={fr}
+                x1={0}
+                x2={L}
+                y1={y}
+                y2={y}
+                style={{ stroke: "var(--color-border)" }}
+                strokeWidth={1}
+              />
+            );
+          })}
+          <line
+            x1={0}
+            x2={L}
+            y1={cadre.bas}
+            y2={cadre.bas}
+            style={{ stroke: "var(--color-border-strong)" }}
+            strokeWidth={1.5}
+          />
+          {n > 0 && (
+            <path d={`${d} V${cadre.bas} H${pts[0]![0].toFixed(1)} Z`} fill={`url(#${id}-g)`} />
+          )}
+          <path d={d} fill="none" style={{ stroke: c }} strokeWidth={3.5} strokeLinecap="round" />
+          {prevPts.length > 1 && (
+            <path
+              d={cheminLisse(prevPts)}
+              fill="none"
+              style={{ stroke: "var(--color-fg-soft)" }}
+              strokeWidth={2.5}
+              strokeDasharray="1 7"
+              strokeLinecap="round"
+            />
+          )}
+          {mois.map((m, i) => (
+            <circle
+              key={m.cle}
+              cx={xs[i]!.toFixed(1)}
+              cy={ys[i]!.toFixed(1)}
+              r={i === n - 1 ? 6.5 : 4.5}
+              style={{ fill: "var(--color-paper)", stroke: c }}
+              strokeWidth={3}
+            >
+              <title>{`${m.libelle} : ${m.texte}`}</title>
+            </circle>
+          ))}
+          {dernier && dernier.valeur > 0 && (
+            <text
+              x={Math.min(xs[n - 1]!, L - 14)}
+              y={ys[n - 1]! - 16}
+              textAnchor="end"
+              fontSize={14}
+              fontWeight={700}
+              style={{ fill: "var(--color-fg)" }}
+            >
+              {dernier.texte}
+            </text>
+          )}
+          {mois.map((m, i) => {
+            const ancre = i === 0 ? "start" : i === n - 1 ? "end" : "middle";
+            return (
+              <g
+                key={m.cle}
+                fontSize={14}
+                textAnchor={ancre}
+                style={{ fill: "var(--color-fg-soft)" }}
+              >
+                <text x={xs[i]!.toFixed(1)} y={H - 8} className="sm:hidden">
+                  {m.lettre}
+                </text>
+                {(n <= 6 || (n - 1 - i) % 2 === 0) && (
+                  <text x={xs[i]!.toFixed(1)} y={H - 8} className="max-sm:hidden">
+                    {m.libelle}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+        </svg>
+        <Survol mois={mois} xs={xs} ys={ys} avant={precedent} libelleAvant={libelleAvant} />
+      </div>
+      <TableauEquivalent
+        titre={titre}
+        colonne={colonne}
+        lignes={mois.map((m) => ({ libelle: m.libelle, texte: m.texte }))}
+      />
+    </figure>
+  );
+}
