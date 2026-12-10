@@ -10,7 +10,6 @@ import { finDeProtection, RAPPEL_SANS_REPONSE_JOURS } from "./regles";
 export * from "./declaration-champs";
 export * from "./declaration-libelles";
 
-
 /**
  * `null` pour un état qu'on ne montre pas (démentie : un litige ne s'affiche pas).
  *
