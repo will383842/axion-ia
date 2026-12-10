@@ -58,6 +58,11 @@ import {
   suitLaRegleRendezVous,
 } from "@/features/apporteurs-reseau/reservation-presentation";
 import { dayKeyInParis, toParisLocalInput } from "@/lib/calendar-grid";
+import {
+  EnteteEntreprisesV10,
+  TiroirRepondreV10,
+} from "@/components/admin/apporteurs/v10/EntreprisesOngletsV10";
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 import { coordonneesAffichables } from "@/features/apporteurs-reseau/coordonnees-presentees";
@@ -162,38 +167,49 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
-      <Link
-        href={`/fr/${adminPrefix}/apporteurs`}
-        className="text-[length:var(--text-admin-sm)] font-medium text-[color:var(--color-admin-accent)] underline"
-      >
-        ← Apporteurs
-      </Link>
+      {consoleV10Active() ? (
+        <EnteteEntreprisesV10
+          base={base}
+          onglet={onglet}
+          rattrapage={rattrapage}
+          peutEcrire={acces.peutEcrire}
+        />
+      ) : (
+        <>
+          <Link
+            href={`/fr/${adminPrefix}/apporteurs`}
+            className="text-[length:var(--text-admin-sm)] font-medium text-[color:var(--color-admin-accent)] underline"
+          >
+            ← Apporteurs
+          </Link>
 
-      <AdminPageHeader
-        title="Entreprises présentées"
-        description="Les entreprises déclarées par les apporteurs avec leur formulaire."
-        actions={
-          <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
-            <AdminButton variant="secondary" href={`${base}/file-attente`}>
-              File d&apos;attente
-            </AdminButton>
-            <AdminButton variant="secondary" href={`${base}/annulations`}>
-              Annulations
-            </AdminButton>
-            {acces.peutEcrire ? (
-              rattrapage ? (
-                <AdminButton variant="secondary" href={`${base}?onglet=${onglet}`}>
-                  Fermer le rattrapage
+          <AdminPageHeader
+            title="Entreprises présentées"
+            description="Les entreprises déclarées par les apporteurs avec leur formulaire."
+            actions={
+              <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+                <AdminButton variant="secondary" href={`${base}/file-attente`}>
+                  File d&apos;attente
                 </AdminButton>
-              ) : (
-                <AdminButton href={`${base}?onglet=${onglet}&rattrapage=1`}>
-                  Rattraper une déclaration
+                <AdminButton variant="secondary" href={`${base}/annulations`}>
+                  Annulations
                 </AdminButton>
-              )
-            ) : null}
-          </div>
-        }
-      />
+                {acces.peutEcrire ? (
+                  rattrapage ? (
+                    <AdminButton variant="secondary" href={`${base}?onglet=${onglet}`}>
+                      Fermer le rattrapage
+                    </AdminButton>
+                  ) : (
+                    <AdminButton href={`${base}?onglet=${onglet}&rattrapage=1`}>
+                      Rattraper une déclaration
+                    </AdminButton>
+                  )
+                ) : null}
+              </div>
+            }
+          />
+        </>
+      )}
 
       {retourPrestation ? (
         <p
@@ -420,10 +436,17 @@ function Carte({
         {/* Pied de carte : toutes les actions, toujours au même endroit. */}
         <div className="flex flex-col gap-[var(--space-admin-3)] border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-3)] empty:hidden">
           {peutEcrire && p.aTraiter ? (
-            <ReponsePresentation
-              id={p.id}
-              nomFamilleSuggere={p.personneNomFamille ?? nomFamilleDe(p.personneNom)}
-            />
+            consoleV10Active() ? (
+              <TiroirRepondreV10
+                id={p.id}
+                nomFamilleSuggere={p.personneNomFamille ?? nomFamilleDe(p.personneNom)}
+              />
+            ) : (
+              <ReponsePresentation
+                id={p.id}
+                nomFamilleSuggere={p.personneNomFamille ?? nomFamilleDe(p.personneNom)}
+              />
+            )
           ) : null}
 
           {peutEcrire && !p.aTraiter ? (

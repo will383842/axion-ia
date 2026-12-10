@@ -32,6 +32,8 @@ import { envoyerInvitationsSelectionFormAction } from "@/server/actions/equipe/p
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import { gardePage } from "@/server/auth/garde-page";
+import { ListeApporteursV10 } from "@/components/admin/apporteurs/v10/ListeApporteursV10";
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 
 export const dynamic = "force-dynamic";
 
@@ -129,6 +131,31 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
     onglet.cle === "actifs" && (await interrupteurEquipeActif(CLES_EQUIPE.invitationGroupee));
 
   const enCours = ["dossier_en_cours", "a_verifier", "a_completer"] as const;
+  // Console V10 (interrupteur éteint par défaut) : même lecture, autre présentation.
+  if (consoleV10Active())
+    return (
+      <ListeApporteursV10
+        {...{
+          base,
+          adminPrefix,
+          onglet,
+          compte,
+          q,
+          total,
+          page,
+          pages,
+          lignes,
+          avenants,
+          groupe,
+          identiteSeulement,
+        }}
+        onglets={ONGLETS}
+        commissionsDuesCents={commissionsDuesCents}
+        pagesEquipe={pagesEquipe}
+        recherchePartielle={!!trouves?.partielle}
+        retour={{ retrait: sp.retrait, groupe: sp.groupe, message: sp.message }}
+      />
+    );
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
