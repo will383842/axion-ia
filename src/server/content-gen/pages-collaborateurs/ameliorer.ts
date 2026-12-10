@@ -17,6 +17,8 @@ import {
   MODELE_CONTROLE,
   MODELE_REDACTION,
   VERSION_CONSIGNE,
+  VERSION_CONSIGNE_V2,
+  VERSION_CONTROLE_V2,
   construireConsigneControle,
   construireConsigneRedaction,
   construireMessageControle,
@@ -27,7 +29,7 @@ import {
   type SectionMessage,
 } from "./consigne";
 import { retenirSections, type CodeConstat } from "./controles";
-import { questionsEnvoyeesAuModele } from "./questions-envoyees";
+import { choixEnvoyesAuModele, questionsEnvoyeesAuModele } from "./questions-envoyees";
 import { calculerSimilarite, reponsesBrutes } from "./similarite";
 
 export type IssueAmelioration = "terminee" | "terminee_partielle" | "repli" | "ignoree";
@@ -38,6 +40,8 @@ export interface DepsAmelioration {
   interrupteurActif: () => Promise<boolean>;
   /** Interrupteur `equipe.anti_doublon` ; absent = lu en base. */
   interrupteurAntiDoublon?: () => Promise<boolean>;
+  /** Interrupteur `equipe.redaction_choix` (consigne v2) ; absent = lu en base. */
+  interrupteurRedactionChoix?: () => Promise<boolean>;
   /** Calcul de similarité ; absent = `calculerSimilarite`. */
   calculerSimilarite?: typeof calculerSimilarite;
 }
@@ -194,6 +198,18 @@ export async function executerAmelioration(
       departementCode: m.departmentCode ?? "",
       afficherVille: m.afficherVille,
     };
+    // Lot 2b : consigne v2 (réponses courtes ou dictées, choix cliqués) seulement si l'interrupteur est allumé.
+    // Une lecture en échec = éteint : on retombe sur la consigne v1, inchangée.
+    let v2 = false;
+    try {
+      v2 = deps.interrupteurRedactionChoix
+        ? await deps.interrupteurRedactionChoix()
+        : await interrupteurEquipeActif("equipe.redaction_choix");
+    } catch {
+      v2 = false;
+    }
+    const choix = v2 ? choixEnvoyesAuModele(brutes) : [];
+    const versionConsigne = v2 ? VERSION_CONSIGNE_V2 : VERSION_CONSIGNE;
     const totalCaracteres = sections.reduce((n, s) => n + s.texte.length, 0);
 
     // 5. plafonds, puis 6. rédaction
@@ -206,8 +222,8 @@ export async function executerAmelioration(
     if (!p1.ok) return await terminerEnRepli(p1.motif);
     const rep1 = await deps.appelerModele({
       modele: MODELE_REDACTION,
-      systeme: construireConsigneRedaction(fiche),
-      message: construireMessageRedaction(sections),
+      systeme: construireConsigneRedaction(fiche, versionConsigne),
+      message: construireMessageRedaction(sections, choix),
       maxTokens: MAX_TOKENS_REDACTION,
     });
     await enregistrerCout(
@@ -228,7 +244,10 @@ export async function executerAmelioration(
       if (typeof v === "string") amelioree[id] = v;
 
     // 7. contrôles déterministes
-    const { retenues, constats } = retenirSections(origine, amelioree, { villePropre: ville });
+    const { retenues, constats } = retenirSections(origine, amelioree, {
+      villePropre: ville,
+      ...(v2 ? { developpement: true } : {}),
+    });
     const aControler = Object.keys(retenues).filter((id) => retenues[id] !== origine[id]);
 
     // 8. contrôle par le modèle, sur les seules sections encore améliorées
@@ -249,11 +268,15 @@ export async function executerAmelioration(
       const lieu = lieuAvecPreposition(fiche);
       const rep2 = await deps.appelerModele({
         modele: MODELE_CONTROLE,
-        systeme: construireConsigneControle(formuleStatut(genre, lieu)),
+        systeme: construireConsigneControle(
+          formuleStatut(genre, lieu),
+          v2 ? VERSION_CONTROLE_V2 : "pc-controle-v1",
+        ),
         message: construireMessageControle(
           Object.fromEntries(aControler.map((id) => [id, origine[id]!])),
           Object.fromEntries(aControler.map((id) => [id, retenues[id]!])),
           max,
+          choix,
         ),
         maxTokens: MAX_TOKENS_CONTROLE,
       });
@@ -318,7 +341,7 @@ export async function executerAmelioration(
           etat,
           modeleRedaction: MODELE_REDACTION,
           modeleControle: MODELE_CONTROLE,
-          versionConsigne: VERSION_CONSIGNE,
+          versionConsigne,
           constats: constats as object,
           ...(etat === "repli" ? { motif: "aucune_section_retenue" } : {}),
           termineLe: new Date(),

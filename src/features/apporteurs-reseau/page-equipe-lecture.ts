@@ -135,6 +135,8 @@ export interface VuePageEquipeV2 extends Omit<VuePageEquipe, "etat"> {
    * le formulaire. Jamais lu comme brouillon (aucune phrase de reprise).
    */
   readonly preRemplissage?: BrouillonLu | null;
+  /** Les agents IA préparent la page (fiche `en_preparation`) : texte « Nos agents IA préparent votre page web… ». */
+  readonly agentsPreparent?: boolean;
 }
 
 /** `lireVuePageEquipe` + le brouillon + les états `brouillon` (pas de fiche, brouillon présent) et `en_apercu`. */
@@ -182,6 +184,9 @@ export async function lireVuePageEquipeV2(dossier: DossierVue): Promise<VuePageE
             : await lirePreRemplissageModifier(dossier, vue.aUnePhoto),
         };
       }
+    }
+    if (f?.status === "en_preparation") {
+      return { ...vue, etat: "preparation", brouillon, agentsPreparent: true };
     }
     if (f?.status === "en_apercu") {
       return {

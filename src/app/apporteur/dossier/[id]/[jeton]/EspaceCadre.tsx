@@ -23,6 +23,11 @@ import {
   type OngletMenu,
 } from "./textes-espace";
 
+/** Assemble des classes : les valeurs fausses sont ignorées, aucun espace en trop (le HTML d'avant reste identique). */
+function classes(...p: (string | false)[]): string {
+  return p.filter(Boolean).join(" ");
+}
+
 /** Les tracés SVG de chaque onglet (24 × 24). */
 const ICONES: Record<Onglet, string> = {
   accueil: "M3 11l9-8 9 8v10h-6v-6H9v6H3z",
@@ -68,9 +73,9 @@ function chemins(base: string, contexte?: ContexteEspace): Record<Onglet, string
 export function ongletsVisibles(): Onglet[] {
   const commissions = mesCommissionsActive();
   if (menuSimplifie()) {
-    // Cinq entrées au plus : « Mes supports » seulement si la carte ou les fiches sont allumées,
+    // « Ma page web » juste après « Accueil » (DS-27). « Mes supports » seulement si la carte ou les fiches sont allumées,
     // « Mes commissions » suit son interrupteur, « Mon compte » (l'adresse /documents) est toujours là.
-    const menu: Onglet[] = ["accueil", "entreprises"];
+    const menu: Onglet[] = ["accueil", "mapage", "entreprises"];
     if (carteVisiteActive() || supportsFichesActifs()) menu.push("supports");
     if (commissions) menu.push("commissions");
     menu.push("documents");
@@ -96,7 +101,7 @@ export function menuSimplifie(): boolean {
 /** L'entrée du menu simplifié qui porte une page : factures et stats sont sous « Mes commissions », etc. */
 export function entreeDuMenu(actif: Onglet): OngletMenu {
   if (actif === "stats" || actif === "factures") return "commissions";
-  if (actif === "mapage" || actif === "aide" || actif === "challenge") return "documents";
+  if (actif === "aide" || actif === "challenge") return "documents";
   return actif;
 }
 
@@ -108,7 +113,7 @@ function libelleMenu(o: Onglet, court: boolean): string {
 /** La marque, avec le « · » dans le terracotta lisible sur le fond mocha. */
 function Marque() {
   if (menuSimplifie()) {
-    return <p className="text-[17px] font-bold">{TEXTES_ESPACE.marqueCom}</p>;
+    return <p className="text-[17px] font-bold whitespace-nowrap">{TEXTES_ESPACE.marqueCom}</p>;
   }
   const [avant = "", apres = ""] = TEXTES_ESPACE.marque.split("·");
   return (
@@ -224,10 +229,13 @@ function FormDeconnexion({
   id,
   jeton,
   court = false,
+  serre = false,
 }: {
   id: string;
   jeton: string;
   court?: boolean;
+  /** En-tête du téléphone, menu simplifié : sous 400 px, sans icône et à marges serrées (place de « Ma page web »). */
+  serre?: boolean;
 }) {
   return (
     <form action={seDeconnecterAction}>
@@ -235,9 +243,18 @@ function FormDeconnexion({
       <input type="hidden" name="jeton" value={jeton} />
       <button
         type="submit"
-        className={`text-mocha-fg-muted flex min-h-[44px] items-center gap-2 rounded-xl px-3 ${menuSimplifie() ? "text-[18px]" : "text-[15px]"} font-semibold hover:bg-white/10`}
+        className={classes(
+          `text-mocha-fg-muted flex min-h-[44px] items-center gap-2 rounded-xl px-3 ${menuSimplifie() ? "text-[18px]" : "text-[15px]"} font-semibold hover:bg-white/10`,
+          serre && "max-[399px]:px-2",
+        )}
       >
-        {icone(QUITTER, "h-5 w-5")}
+        {serre ? (
+          <span aria-hidden="true" className="max-[399px]:hidden">
+            {icone(QUITTER, "h-5 w-5")}
+          </span>
+        ) : (
+          icone(QUITTER, "h-5 w-5")
+        )}
         <span>{court ? TEXTES_ESPACE.quitterCourt : TEXTES_ESPACE.quitter}</span>
       </button>
     </form>
@@ -276,8 +293,11 @@ export function EspaceCadre(p: {
   // Les onglets du bas : tout sauf factures, aide, « Ma page » et « Supports » (six au plus, toujours ;
   // « Supports » vit dans la colonne d'ordinateur et se rejoint depuis « Documents » sur téléphone).
   const simplifie = menuSimplifie();
+  // Menu simplifié : « Ma page web » (DS-27) reste HORS de la barre du bas, qui garde quatre cases :
+  // à 360 px, cinq cases de 72 px ne portent pas « Commissions » (84 px à 13 px) ni « Entreprises » (71,5 px) ;
+  // elle se rejoint par l'icône de l'en-tête.
   const dansLeBas = simplifie
-    ? visibles.filter((o) => o !== "documents")
+    ? visibles.filter((o) => o !== "documents" && o !== "mapage")
     : visibles.filter(
         (o) => o !== "factures" && o !== "aide" && o !== "mapage" && o !== "supports",
       );
@@ -285,6 +305,8 @@ export function EspaceCadre(p: {
   const actifMenu = simplifie ? entree : actif;
   const sousOnglets = simplifie ? sousOngletsDe(entree, lien) : [];
   const DEUX_RANGEES = dansLeBas.length >= 5 ? DEUX_RANGEES_CLASSES : "";
+  // En-tête du téléphone : « Ma page web » (DS-27) y est une icône ; la place se prend sur les marges, sous 400 px.
+  const avecMapageEnTete = simplifie && visibles.includes("mapage") && lien("mapage") !== null;
   const initiale = prenom.trim().charAt(0).toUpperCase() || "·";
 
   return (
@@ -338,17 +360,36 @@ export function EspaceCadre(p: {
       <header
         className={
           enConsole
-            ? "bg-mocha text-mocha-fg relative flex h-14 items-center justify-between px-4 min-[900px]:hidden"
-            : "bg-mocha text-mocha-fg sticky top-0 z-20 flex h-14 items-center justify-between px-4 min-[900px]:hidden"
+            ? classes(
+                "bg-mocha text-mocha-fg relative flex h-14 items-center justify-between px-4 min-[900px]:hidden",
+                avecMapageEnTete && "max-[399px]:px-3",
+              )
+            : classes(
+                "bg-mocha text-mocha-fg sticky top-0 z-20 flex h-14 items-center justify-between px-4 min-[900px]:hidden",
+                avecMapageEnTete && "max-[399px]:px-3",
+              )
         }
       >
         <Marque />
         <div className="flex items-center gap-1 max-[359px]:gap-0">
+          {avecMapageEnTete ? (
+            <a
+              href={lien("mapage") ?? undefined}
+              aria-label={MENU_LONG.mapage}
+              aria-current={entree === "mapage" ? "page" : undefined}
+              className={`flex h-11 w-11 items-center justify-center rounded-xl max-[359px]:w-9 ${entree === "mapage" ? "bg-terracotta text-white" : ""}`}
+            >
+              {icone(ICONES.mapage, "h-6 w-6")}
+            </a>
+          ) : null}
           {simplifie && lien("documents") !== null ? (
             <a
               href={lien("documents") ?? undefined}
               aria-current={entree === "documents" ? "page" : undefined}
-              className="flex min-h-[44px] items-center px-2 text-[18px] font-semibold underline-offset-4 aria-[current=page]:underline"
+              className={classes(
+                "flex min-h-[44px] items-center px-2 text-[18px] font-semibold underline-offset-4 aria-[current=page]:underline",
+                avecMapageEnTete && "max-[399px]:px-1",
+              )}
             >
               {MENU_COURT.documents}
             </a>
@@ -380,7 +421,9 @@ export function EspaceCadre(p: {
               {icone(ICONES.aide, "h-6 w-6")}
             </a>
           ) : null}
-          {enConsole ? null : <FormDeconnexion id={id} jeton={jeton} court />}
+          {enConsole ? null : (
+            <FormDeconnexion id={id} jeton={jeton} court serre={avecMapageEnTete} />
+          )}
         </div>
       </header>
 

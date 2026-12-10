@@ -213,6 +213,16 @@ describe("publierFicheEquipe", () => {
     expect(m.tm.updateMany).not.toHaveBeenCalled();
   });
 
+  it("fiche en_preparation (agents au travail) : refus, aucune écriture", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche({ status: "en_preparation" }));
+    const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+    expect(r).toEqual({
+      ok: false,
+      erreur: "Les agents préparent encore cette page : attendez qu'elle soit à valider.",
+    });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+
   it("avec accord v2 : status publie, showOnMap vrai, événement sans donnée personnelle", async () => {
     m.tm.findUnique.mockResolvedValue(fiche());
     const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);

@@ -44,7 +44,7 @@ vi.mock("@/lib/prisma", () => ({
     },
     presentationReservation: { findMany: async () => [], create: vi.fn() },
     presentationRegistre: { upsert: (...a: unknown[]) => h.upsert(...a) },
-    apporteurAvenant: { findFirst: async () => null },
+    apporteurAvenant: { findFirst: async () => null, findMany: async () => [] },
     $transaction: async (f: (t: unknown) => unknown) =>
       f({
         presentationEntreprise: {

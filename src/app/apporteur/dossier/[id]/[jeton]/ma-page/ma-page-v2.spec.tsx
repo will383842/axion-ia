@@ -172,7 +172,8 @@ describe("Ma page v2", () => {
     expect(html).toContain("Ils perdent du temps.");
     expect(html).toContain("Votre photo est enregistrée. Vous pouvez la changer.");
     expect(html).toContain("semble un peu floue");
-    expect(html).toMatch(/<details id="groupe-terrain" open/);
+    // Le groupe « terrain » est une étape de l'assistant (plus un <details>) : sa réponse reprise est dans le formulaire.
+    expect(html).toMatch(/<section id="groupe-terrain" data-etape="terrain"/);
   });
 
   it("(e) ?e=presentation,etape : deux messages avec liens d'ancre", async () => {

@@ -49,7 +49,9 @@ export const SUPPORTS_TEXTES = {
     "Commandez 100 cartes pour commencer. Scannez d'abord le QR code d'une épreuve.",
   ],
   consoleSansCode:
-    "Cet apporteur n'a pas encore ouvert l'onglet Supports : aucun code de carte n'existe.",
+    "Cet apporteur n'a pas encore consulté Mes supports. Sa carte de visite apparaîtra ici dès sa première visite dans cet onglet de son espace.",
+  consoleSansCodeAide:
+    "Le code de la carte (celui du QR code) est créé automatiquement quand l'apporteur ouvre Mes supports pour la première fois ; la console ne le crée jamais à sa place.",
   consoleLecture:
     "Aperçu en lecture seule. Les téléchargements se font depuis l'espace de l'apporteur.",
   retour: "← Retour à mon espace",

@@ -11,7 +11,7 @@ import { parseLlmJsonSafe } from "../../shared/parse-llm-json";
 import type { SchemaJson } from "./codes";
 import { MOTS_RECOPIES_MAX, PRECISION_MAX, recopieTropLaPage } from "./codes";
 
-export const VERSION_CONSIGNE_ECRITURE = "pc-relecture-ecriture-v1";
+export const VERSION_CONSIGNE_ECRITURE = "pc-relecture-ecriture-v2";
 /** Autre modèle que celui qui écrit (`MODELE_REDACTION` = Sonnet). */
 export const MODELE_RELECTURE_ECRITURE = "claude-opus-5-5";
 export const MAX_TOKENS_ECRITURE = 2500;
@@ -38,7 +38,7 @@ Codes que tu peux rendre, et seulement ceux-là :
 - ecr_style_artificiel : tournures lourdes, symétriques ou ampoulées qui sonnent écrites par une machine
 - ecr_repetition : mêmes mots ou mêmes constructions répétés d'une phrase ou d'une section à l'autre
 - ecr_ton_promesse : promesse, superlatif ou ton commercial
-- ecr_vocabulaire : un mot interdit est présent : « indépendant », « apporteur d'affaires », un point d'exclamation, ou une mention disant que le texte est généré par une IA
+- ecr_vocabulaire : un mot interdit est présent : « indépendant », « apporteur d'affaires », « Axion-IA » écrit sans « .com » (la marque s'écrit « Axion-IA.com », voir docs/charte/CHARTE-AXION-IA-COM.md), « depuis 2023 », « Aucun gain garanti », « Grenoble » (sauf si c'est la ville propre de la personne), un point d'exclamation, ou une mention disant que le texte est généré ou rédigé par une IA
 
 Règles :
 - Un code ne se rend que si le défaut est net. Dans le doute, tu ne rends rien.
