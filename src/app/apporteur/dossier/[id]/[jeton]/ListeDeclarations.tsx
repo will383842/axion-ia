@@ -1,12 +1,9 @@
 // Les déclarations de l'apporteur (siennes seulement), avec leur état. Composant SERVEUR.
 
 import type { EtatPrestation } from "@/features/apporteurs-reseau/prestation-presentation";
-import {
-  LIBELLE_ETAT_DECLARATION,
-  type EtatDeclaration,
-} from "@/features/apporteurs-reseau/declaration-regles";
+import type { EtatDeclaration } from "@/features/apporteurs-reseau/declaration-regles";
 
-import { TEXTES_DECLARATION as T } from "./textes-declaration";
+import { TEXTES_DECLARATION as T, texteEtat } from "./textes-declaration";
 
 const STYLE: Record<EtatDeclaration, string> = {
   a_l_etude: "bg-sand text-fg",
@@ -16,6 +13,8 @@ const STYLE: Record<EtatDeclaration, string> = {
   non_disponible: "bg-terracotta-soft text-terracotta-deep",
   en_attente: "bg-sand text-fg",
   expiree: "bg-sand text-fg-soft",
+  terminee: "bg-sand text-fg-soft",
+  validee: "bg-sage-soft text-sage",
 };
 
 /** « 05/04/2027 », heure de Paris. */
@@ -84,11 +83,8 @@ export function ListeDeclarations({
                 ) : null}
                 {d.horsGrille ? <p className="text-fg-soft text-[15px]">{T.horsGrille}</p> : null}
               </div>
-              <span
-                className={`${STYLE[d.etat]} shrink-0 rounded-full px-3 py-1 text-[14px] font-bold`}
-              >
-                {LIBELLE_ETAT_DECLARATION[d.etat]}
-                {d.jusquAu ? ` ${T.jusquAu(dateCourte(d.jusquAu))}` : ""}
+              <span className={`${STYLE[d.etat]} rounded-full px-3 py-1 text-[18px] font-bold`}>
+                {texteEtat(d.etat, d.jusquAu, dateCourte)}
               </span>
             </li>
           ))}
