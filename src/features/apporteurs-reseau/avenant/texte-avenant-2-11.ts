@@ -64,7 +64,9 @@ les coordonnées bancaires et le régime de TVA déclarés ne changent pas, ni l
 - L'entreprise que vous déclarez vous est **réservée 60 jours**, comme aujourd'hui.
 - Elle devient **la vôtre pour 6 mois** à la **réservation** du premier rendez-vous avec la Société, **à
   condition que cette réservation soit faite pendant ces 60 jours**. Le rendez-vous peut se tenir plus tard.
-  Les 6 mois partent du jour de la réservation.
+  Les 6 mois partent du jour de la réservation. Il en est ainsi quels que soient l'objet, la durée et le résultat du
+  rendez-vous, et même s'il est ensuite reporté, annulé ou n'a pas lieu. La réservation d'un rendez-vous s'entend de
+  sa prise.
 - Ne vaut pas réservation celle que vous faites vous-même, ou qu'une personne agissant pour votre compte fait.
 - Vous ne déclarez ni votre propre société ni votre employeur.
 - La Société vous met à disposition, si vous le souhaitez, un lien de réservation personnel et des modèles de
@@ -83,8 +85,8 @@ les coordonnées bancaires et le régime de TVA déclarés ne changent pas, ni l
 version 2.11). Un rendez-vous réservé avant la date d'effet reste régi par la règle qui s'appliquait à votre
 déclaration à la date de sa réservation, même s'il se tient après la date d'effet.
 
-**3.2** Une déclaration enregistrée avant la date d'effet du présent avenant reste jugée selon la version en
-vigueur à la date de cet enregistrement, y compris lorsqu'un avenant précédent a déjà pris effet.
+**3.2** La règle applicable à un rendez-vous se détermine par la date de sa réservation et non par celle de la
+déclaration ; une réservation antérieure à la date d'effet reste régie par la règle alors applicable.
 
 **3.3** Entre apporteurs, c'est toujours **la déclaration la plus ancienne qui l'emporte**, quelle que soit la
 version du contrat de chacun. Le présent avenant **ne réduit aucune commission déjà acquise** et ne retire

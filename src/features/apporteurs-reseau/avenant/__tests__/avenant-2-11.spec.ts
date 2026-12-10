@@ -46,7 +46,9 @@ describe("avenant n° 2 (2.11) : préparé, pas activé", () => {
     expect(TEXTE_AVENANT_2_11).toContain(
       "Un rendez-vous réservé avant la date d'effet reste régi par la règle",
     );
-    expect(TEXTE_AVENANT_2_11).toContain("Une déclaration enregistrée avant la date d'effet");
+    expect(TEXTE_AVENANT_2_11).toContain(
+      "se détermine par la date de sa réservation et non par celle de la",
+    );
   });
 
   it("le modèle se remplit sans champ résiduel et porte l'empreinte du contrat 2.11", () => {

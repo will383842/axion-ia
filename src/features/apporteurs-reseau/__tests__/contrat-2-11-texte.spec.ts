@@ -31,7 +31,7 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
 
   it("empreinte FIGÉE : le texte 2.11 ne bouge pas sans décision", () => {
     expect(sha(CONTRAT_V2_11_MARKDOWN)).toBe(
-      "3345e8ff8cc9a6d3deefea6f801326ef22d101b0e5ff3bbbbb1c7254cfe1b649",
+      "57d30ec99843334d80b2899551ba22cf4f9145454b20dfa1b2b96a99e89205e8",
     );
   });
 
@@ -40,6 +40,19 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
       expect(CONTRAT_V2_9_MARKDOWN, phrase.slice(0, 40)).toContain(phrase);
       expect(CONTRAT_V2_11_MARKDOWN, phrase.slice(0, 40)).toContain(phrase);
     }
+  });
+
+  it("13.5 adapté, validation même si le rendez-vous n'a pas lieu", () => {
+    const t = CONTRAT_V2_11_MARKDOWN;
+    expect(t).not.toContain("règle du premier rendez-vous tenu");
+    expect(t).toContain("**réservé à compter de la prise d'effet** est régi par l'article 3.2");
+    expect(t).toContain(
+      "les commandes et les commissions déjà nées restent régies, grille comprise",
+    );
+    expect(t).toContain(
+      "et même s'il est ensuite reporté, annulé ou n'a pas lieu. La réservation d'un rendez-vous s'entend de sa prise, au sens de l'alinéa suivant.",
+    );
+    expect(t).toContain("Lorsqu'aucun rendez-vous");
   });
 
   it("3.2 : validation par la réservation, et les règles de la tenue sont supprimées", () => {

@@ -184,6 +184,9 @@ export function versionAuMoins(signature: unknown, min: string, avenant?: unknow
  * date d'effet (`recueAt`) ou après (art. 13.5) : avant, l'ancienne règle demeure. Sur le chemin
  * de l'avenant enregistré, `recueAt` est donc OBLIGATOIRE : sans lui, lève une erreur (on ne peut
  * pas situer la déclaration par rapport à la date d'effet).
+ *
+ * ⚠ 5b : pour l'avenant n° 2 (2.11), la règle devra se situer par la date de RÉSERVATION du
+ * rendez-vous, et non par celle de la déclaration (`recueAt`), qui ne vaut que pour l'avenant n° 1.
  */
 export function regleDe(
   signature: unknown,

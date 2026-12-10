@@ -37,7 +37,7 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   ],
   [
     "**Validation par le rendez-vous.** L'attribution devient **définitive** au **premier rendez-vous qui a eu lieu** entre la Société et un représentant de l'établissement déclaré, **dès lors que ce rendez-vous a été pris pendant la réservation provisoire**. Le rendez-vous peut avoir lieu après le terme des 60 jours : seule la date à laquelle il a été pris doit se situer dans ce délai. L'attribution est définitive à la date à laquelle le rendez-vous a eu lieu, quels qu'en soient la durée et le résultat.",
-    "**Validation par la réservation d'un rendez-vous.** L'attribution devient **définitive** à la **réservation du premier rendez-vous** entre la Société et un représentant de l'établissement déclaré, **dès lors que cette réservation est faite pendant la réservation provisoire**. Le rendez-vous peut se tenir après le terme des 60 jours : seule la date de sa réservation doit se situer dans ce délai. L'attribution est définitive à la date de la réservation, quels qu'en soient l'objet, la durée et le résultat du rendez-vous.",
+    "**Validation par la réservation d'un rendez-vous.** L'attribution devient **définitive** à la **réservation du premier rendez-vous** entre la Société et un représentant de l'établissement déclaré, **dès lors que cette réservation est faite pendant la réservation provisoire**. Le rendez-vous peut se tenir après le terme des 60 jours : seule la date de sa réservation doit se situer dans ce délai. L'attribution est définitive à la date de la réservation, quels qu'en soient l'objet, la durée et le résultat du rendez-vous, et même s'il est ensuite reporté, annulé ou n'a pas lieu. La réservation d'un rendez-vous s'entend de sa prise, au sens de l'alinéa suivant.",
   ],
   // ~l.177 : plus de « rendez-vous annulé… ne valide pas » ; la réservation faite par l'Apporteur ne vaut pas
   [
@@ -70,7 +70,7 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   // Après l'alinéa « aucune obligation… » (inchangé) : lien de réservation, délai restant, lissage
   [
     "**L'Apporteur est informé que ses prénom et nom sont communiqués",
-    "**Lien de réservation et modèles de message.** La Société met à la disposition de l'Apporteur, s'il le souhaite, un lien de réservation personnel et des modèles de message ; leur usage est libre (article 2.3) et sans conséquence (article 2.7).\n\n**Délai restant.** La Société indique à l'Apporteur, dans son espace en ligne, le nombre de jours restants de la réservation provisoire. Lorsque aucun rendez-vous n'a été réservé à 10 jours du terme, elle lui adresse un message d'information qui ne contient ni instruction ni relance et ne crée aucune obligation (article 2.2).\n\n**Lissage des envois.** Les messages que la Société adresse aux personnes déclarées (article 7.2) sont envoyés au rythme de 10 par jour et par Apporteur au plus ; les suivants partent les jours suivants, dans l'ordre des déclarations. Ce lissage ne retire rien aux droits de l'Apporteur : la réservation provisoire court dès l'enregistrement de la déclaration.\n\n**L'Apporteur est informé que ses prénom et nom sont communiqués",
+    "**Lien de réservation et modèles de message.** La Société met à la disposition de l'Apporteur, s'il le souhaite, un lien de réservation personnel et des modèles de message ; leur usage est libre (article 2.3) et sans conséquence (article 2.7).\n\n**Délai restant.** La Société indique à l'Apporteur, dans son espace en ligne, le nombre de jours restants de la réservation provisoire. Lorsqu'aucun rendez-vous n'a été réservé à 10 jours du terme, elle lui adresse un message d'information qui ne contient ni instruction ni relance et ne crée aucune obligation (article 2.2).\n\n**Lissage des envois.** Les messages que la Société adresse aux personnes déclarées (article 7.2) sont envoyés au rythme de 10 par jour et par Apporteur au plus ; les suivants partent les jours suivants, dans l'ordre des déclarations. Ce lissage ne retire rien aux droits de l'Apporteur : la réservation provisoire court dès l'enregistrement de la déclaration.\n\n**L'Apporteur est informé que ses prénom et nom sont communiqués",
   ],
   // 3.3 bis — l'Apporteur ne déclare ni sa propre société ni son employeur
   [
@@ -103,6 +103,11 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   [
     "des éléments établissant la fabrication ou l'automatisation d'une déclaration.",
     "des éléments établissant la fabrication ou l'automatisation d'une déclaration, ou une réservation faite ou provoquée par l'Apporteur sans l'accord de l'entreprise.",
+  ],
+  // 13.5 — la clause de passage ne parle plus de la « règle du premier rendez-vous tenu »
+  [
+    "Par exception, les présentations encore en attente d'attribution le jour où l'Apporteur accepte la présente version passent à la règle du premier rendez-vous tenu (article 3.2) ; l'Apporteur dispose d'au moins trente jours à compter de ce jour pour obtenir ce rendez-vous.",
+    "Par exception : (a) pour une déclaration enregistrée avant la prise d'effet et dont la réservation provisoire ou l'attente est encore en cours, un rendez-vous **réservé à compter de la prise d'effet** est régi par l'article 3.2 de la présente version ; (b) un rendez-vous réservé avant la prise d'effet reste régi par la règle antérieure (version 2.6 : confirmation habituelle ; versions 2.8 et 2.9 : rendez-vous pris et tenu) ; (c) les commandes et les commissions déjà nées restent régies, grille comprise, par la version sous laquelle elles sont nées.",
   ],
 ];
 

@@ -19,6 +19,8 @@ const AVANT_N1 = new Date("2026-11-30T12:00:00Z");
 const ENTRE = new Date("2027-01-15T12:00:00Z");
 const APRES_N2 = new Date("2027-02-02T12:00:00Z");
 
+// NOTE 5b : la règle de l'avenant n° 2 devra se situer par la date de RÉSERVATION du rendez-vous,
+// pas par celle de la déclaration (`recueAt`) : ces tests ne verrouillent que le choix de l'avenant n° 1.
 describe("regleDe avec la LISTE des avenants", () => {
   it("avenant n° 1 seul : avant son effet l'ancienne règle, après la règle du rendez-vous", () => {
     expect(regleDe(SIGNATURE_2_6, true, [N1], AVANT_N1)).toBeNull();
