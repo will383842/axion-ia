@@ -979,7 +979,9 @@ describe("avec une reservation : présentation reservee", () => {
   });
 
   it("la reservation ne touche pas l'état des autres statuts", () => {
-    for (const statut of ["confirmee", "terminee", "deja_connue", "hors_champ", "dementie"])
+    // `terminee` a désormais son propre état avec une réservation (« Terminée le <terme> »),
+    // voir declarations-meme-date-partout.spec.ts.
+    for (const statut of ["confirmee", "deja_connue", "hors_champ", "dementie"])
       for (const protegeeJusquAt of PROTECTIONS)
         for (const maintenant of INSTANTS) {
           const pres = { statut, contactEnvoyeAt: j(2), recueAt: SAISIE, protegeeJusquAt };

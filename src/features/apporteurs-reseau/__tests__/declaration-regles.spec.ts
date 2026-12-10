@@ -181,6 +181,9 @@ describe("déclaration d'entreprise — règles pures (art. 3.2)", () => {
       confirmee: "Confirmée",
       non_disponible: "Non disponible",
       expiree: "Expirée",
+      // A1 : avec une réservation seulement (cf. declarations-meme-date-partout.spec.ts).
+      terminee: "Terminée",
+      validee: "Validée",
       // Art. 3.5 (file d'attente) : ni rang, ni occupant, ni date.
       en_attente: "En attente (l'entreprise n'est pas disponible pour le moment)",
     });
