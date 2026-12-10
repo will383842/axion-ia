@@ -1,6 +1,6 @@
 // DS-5 : interrupteur V10 ÉTEINT = les pages « Mes entreprises » et « Demandes reçues » rendent
 // l'ancien écran, jamais la vue V10. Plus d'instantané figé (il cassait à chaque évolution
-// légitime de l'ancien écran par les autres sessions, ex. #3435, #3506) : les vues V10 sont
+// légitime de l'ancien écran par les autres sessions, ex. les PR 3435 et 3506) : les vues V10 sont
 // remplacées par une sentinelle, et on vérifie qu'elle n'apparaît QUE pour le bon apporteur.
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
