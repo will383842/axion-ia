@@ -32,7 +32,7 @@ function embarqueEssaisProd(motifs: string[]): boolean {
 function motifsDe(source: string, cle: "include" | "testDir" | "testMatch"): string[] {
   const m = new RegExp(`${cle}:\\s*(\\[[\\s\\S]*?\\]|"[^"]*")`).exec(source);
   if (!m) return [];
-  return [...m[1].matchAll(/"([^"]*)"/g)].map((x) => x[1]);
+  return [...(m[1] ?? "").matchAll(/"([^"]*)"/g)].map((x) => x[1] ?? "");
 }
 
 const dossierWorkflows = join(racine, ".github/workflows");
