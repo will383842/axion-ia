@@ -44,7 +44,7 @@ import { PageBientot } from "../acces/PageBientot";
 import { PasDeMessage } from "../acces/PasDeMessage";
 import { TEXTES_ACCES } from "../textes-v10/acces";
 
-const html = (n: React.ReactElement) => renderToStaticMarkup(n);
+const html = (n: React.ReactElement | null) => (n ? renderToStaticMarkup(n) : "");
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 
 beforeEach(() => {
