@@ -34,6 +34,7 @@
 
 import { PrismaClient } from "../prisma/generated/client";
 import { decryptPii } from "../src/lib/pii-crypto";
+import { hashEmailForLookup } from "../src/lib/security/email-hash";
 
 const prisma = new PrismaClient();
 
@@ -122,11 +123,74 @@ async function main(): Promise<void> {
     });
   }
 
+  // ── Apporteur : fiche réseau (ApporteurReseau) et fiche Équipe (TeamMember),
+  //    retrouvées par l'empreinte HMAC de l'e-mail (colonnes `email_hash` /
+  //    `contact_email_hash`), puis historique des photos (team_member_photos).
+  //    Lecture seule, sans contenu sensible : id, état, date de création.
+  const empreinte = hashEmailForLookup(recherche);
+  let photosCompte = 0;
+  if (empreinte) {
+    const apporteurs = await prisma.apporteurReseau.findMany({
+      where: { emailHash: empreinte },
+      select: { id: true, creeAt: true },
+    });
+    const fiches = await prisma.teamMember.findMany({
+      where: {
+        OR: [
+          { contactEmailHash: empreinte },
+          ...(apporteurs.length > 0
+            ? [{ apporteurReseauId: { in: apporteurs.map((a) => a.id) } }]
+            : []),
+        ],
+      },
+      select: { id: true, createdAt: true, apporteurReseauId: true },
+    });
+    for (const a of apporteurs) {
+      trouvailles.push({
+        table: "apporteurs_reseau",
+        id: a.id,
+        cree: a.creeAt.toISOString().slice(0, 10),
+        apercu: "fiche apporteur",
+      });
+    }
+    for (const f of fiches) {
+      trouvailles.push({
+        table: "team_members",
+        id: f.id,
+        cree: f.createdAt.toISOString().slice(0, 10),
+        apercu: "fiche Équipe",
+      });
+    }
+    const memberIds = fiches.map((f) => f.id);
+    const apporteurIds = apporteurs.map((a) => a.id);
+    if (memberIds.length > 0 || apporteurIds.length > 0) {
+      const photos = await prisma.teamMemberPhoto.findMany({
+        where: {
+          OR: [
+            ...(memberIds.length > 0 ? [{ memberId: { in: memberIds } }] : []),
+            ...(apporteurIds.length > 0 ? [{ apporteurId: { in: apporteurIds } }] : []),
+          ],
+        },
+        select: { id: true, etat: true, creeAt: true },
+        orderBy: { creeAt: "asc" },
+      });
+      photosCompte = photos.length;
+      for (const ph of photos) {
+        trouvailles.push({
+          table: "team_member_photos",
+          id: ph.id,
+          cree: ph.creeAt.toISOString().slice(0, 10),
+          apercu: `état : ${ph.etat}`,
+        });
+      }
+    }
+  }
+
   // ── Restitution ───────────────────────────────────────────────────────────
   console.log(`\nRecherche : ${recherche}`);
   console.log(
     `Balayé : ${soumissions.length} soumissions, ${candidatures.length} candidatures, ` +
-      `${podcasts.length} demandes podcast, + les stagiaires.\n`,
+      `${podcasts.length} demandes podcast, + les stagiaires et l'apporteur (${photosCompte} photo(s)).\n`,
   );
 
   if (trouvailles.length === 0) {
