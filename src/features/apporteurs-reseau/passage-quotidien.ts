@@ -66,6 +66,7 @@ import { etapeAnnonceChallenge } from "./etape-annonce-challenge";
 import { etapePurgeRgpd } from "./purge-rgpd-etape";
 import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrapage";
 import { envoyer } from "./envois";
+import { envoyerFinReservation, envoyerRappelDixJours } from "./emails-reservation";
 import { passerFileAttente } from "./file-attente";
 import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 import { lireFenetrePage, type DbFenetre } from "./fenetre-page";
@@ -2077,7 +2078,11 @@ async function etapeReservationsSansRendezVous(
   let curseur: { at: Date; id: string } | null = null;
   try {
     for (let page = 0; page < PAGES_ECHEANCES_MAX; page++) {
-      const lignes: Array<{ presentationId: string; reserveeJusquAt: Date }> =
+      const lignes: Array<{
+        presentationId: string;
+        reserveeJusquAt: Date;
+        rendezVousPrisAt: Date | null;
+      }> =
         await prisma.presentationReservation.findMany({
           where: {
             regle: { in: [...REGLES_AVEC_RENDEZ_VOUS] },
@@ -2093,7 +2098,7 @@ async function etapeReservationsSansRendezVous(
                 }
               : {}),
           },
-          select: { presentationId: true, reserveeJusquAt: true },
+          select: { presentationId: true, reserveeJusquAt: true, rendezVousPrisAt: true },
           orderBy: [{ reserveeJusquAt: "asc" }, { presentationId: "asc" }],
           take: PAGE_ECHEANCES,
         });
@@ -2117,6 +2122,10 @@ async function etapeReservationsSansRendezVous(
           maintenant,
         });
         if (parti) bilan.reservationsBientotEchues += 1;
+        // Point des 10 jours à l'APPORTEUR (éteint par défaut) : une seule fois, sur deux passages
+        // (clé stable + `dejaEnvoye`). N'écrit rien à Williams en plus : l'alerte ci-dessus reste.
+        // Pas si un rendez-vous est déjà pris (pas encore tenu) : « aucun rendez-vous » serait faux.
+        if (!l.rendezVousPrisAt) await envoyerRappelDixJours(p.id);
       }
       if (lignes.length < PAGE_ECHEANCES) break;
       const der = lignes[lignes.length - 1]!;
@@ -2331,6 +2340,8 @@ async function traiterUneReservationEchue(
     if (echue) {
       bilan.reservationsEchues += 1;
       await alerterReservationEchue(p.id, p.denomination, l.reserveeJusquAt, maintenant);
+      // « La réservation est terminée. Ce n'est jamais un manquement. » (éteint par défaut ; une fois).
+      await envoyerFinReservation(p.id);
     }
   } catch (err) {
     if (!(err instanceof Annule)) throw err;
@@ -2379,7 +2390,11 @@ async function rattraperAlertesEchues(maintenant: Date): Promise<void> {
   const parId = new Map(presentations.map((p) => [p.id, p]));
   for (const l of lignes) {
     const p = parId.get(l.presentationId);
-    if (p) await alerterReservationEchue(p.id, p.denomination, l.reserveeJusquAt, maintenant);
+    if (p) {
+      await alerterReservationEchue(p.id, p.denomination, l.reserveeJusquAt, maintenant);
+      // Rattrapage de l'e-mail de fin (idempotent : clé stable + `dejaEnvoye`).
+      await envoyerFinReservation(p.id);
+    }
   }
 }
 

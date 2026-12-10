@@ -76,14 +76,17 @@ test.describe.serial("@apporteur parcours 3 — réservation et validation par r
     A["a"] = apporteurMonde("rdv-a");
   });
 
-  test("3.1 la déclaration crée une réservation : « Réservée jusqu'au … » dans « Mes commissions »", async ({
+  test("3.1 la déclaration crée une réservation : « Réservée · Il reste N jours … (jusqu'au …) » dans « Mes commissions »", async ({
     page,
   }) => {
     await declarer(page, A["a"]!.lien, SIREN.tenu, noms.tenu);
     await page.goto(urlCommissions(A["a"]!.lien), { waitUntil: "domcontentloaded" });
     await expect(page.getByText(noms.tenu)).toBeVisible();
-    // Libellé réel du code : « Réservée jusqu'au » (la consigne parlait de « Gardée jusqu'au »).
-    await expect(page.getByText(/Réservée jusqu'au \d/)).toBeVisible();
+    // Lot 2 : le compte à rebours remplace la phrase seule, la date reste présente :
+    // « Réservée · Il reste N jours pour un rendez-vous (jusqu'au … ) ».
+    await expect(
+      page.getByText(/Réservée · Il reste \d+ jours? pour un rendez-vous \(jusqu'au \d/),
+    ).toBeVisible();
     await capturer(page, "p3-01-reservee");
   });
 

@@ -50,6 +50,10 @@ vi.mock("../reservation-presentation", () => ({
   lireReservations: async () => new Map(),
   lireIdsEnGrace: async () => [],
 }));
+const envoyerAccuseDeclaration = vi.fn();
+vi.mock("../emails-reservation", () => ({
+  envoyerAccuseDeclaration: (...a: unknown[]) => envoyerAccuseDeclaration(...a),
+}));
 vi.mock("../envois", () => ({ envoyer: (...a: unknown[]) => envoyer(...a) }));
 vi.mock("../alerte-telegram", () => ({
   alerterEntreprisePresentee: (...a: unknown[]) => alerterEntreprisePresentee(...a),
@@ -60,7 +64,7 @@ vi.mock("@/server/queue/queues", () => ({
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
 import { MESSAGE_DEJA, MESSAGE_NEUTRE, declarerEntreprise } from "../declaration-entreprise";
-import { consommerSiRedeclaration } from "../file-attente";
+import { consommerSiRedeclaration, lireIdsEnAttente } from "../file-attente";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const MAINTENANT = new Date("2026-10-05T10:00:00Z");
@@ -91,6 +95,24 @@ beforeEach(() => {
 });
 
 describe("declarerEntreprise", () => {
+  it("accusé de réservation : appelé pour la déclaration créée", async () => {
+    await declarerEntreprise(ID, BONNE, MAINTENANT);
+    expect(envoyerAccuseDeclaration).toHaveBeenCalledTimes(1);
+    expect(envoyerAccuseDeclaration).toHaveBeenCalledWith("p1");
+  });
+
+  it("accusé de réservation : JAMAIS si la déclaration est conservée en attente (art. 3.5)", async () => {
+    vi.mocked(lireIdsEnAttente).mockResolvedValueOnce(new Set(["p1"]));
+    const r = await declarerEntreprise(ID, BONNE, MAINTENANT);
+    expect(r).toEqual({ ok: true });
+    expect(envoyerAccuseDeclaration).not.toHaveBeenCalled();
+  });
+
+  it("accusé de réservation : un échec de l'accusé n'annule pas la déclaration", async () => {
+    envoyerAccuseDeclaration.mockRejectedValueOnce(new Error("panne"));
+    expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: true });
+  });
+
   it("succès : crée la présentation « à traiter », alerte Williams, n'envoie rien à l'entreprise", async () => {
     const r = await declarerEntreprise(ID, BONNE, MAINTENANT);
     expect(r).toEqual({ ok: true });
