@@ -3550,14 +3550,14 @@ a.admin-card-inline {
  * APPORTEUR_CONSOLE_V10_ENABLED. Posée avec `admin-ton-dossier admin-ton-apporteurs` par
  * les layouts des apporteurs et des candidats. UN seul bloc ; toutes les règles sont
  * rooted sous `.admin-ton-apporteurs-v10`, aucune ne vise un autre sélecteur. Corps 15 px,
- * badges 14 px, cibles de 44 px, fonds de sections alternés ivoire, sable, blanc (jetons de
+ * badges 15 px, cibles de 44 px, fonds de sections alternés ivoire, sable, blanc (jetons de
  * la charte) ; aucune couleur en dur. L'ombre douce est celle de `.admin-ton-dossier`.
  * =============================================================*/
 @layer admin-tokens {
   .admin-ton-apporteurs-v10 {
     --text-admin-md: 15px;
-    --text-admin-xs: 14px;
-    --text-admin-sm: 14px;
+    --text-admin-xs: 15px;
+    --text-admin-sm: 15px;
     --control-admin-h-sm: 44px;
     --control-admin-h-md: 44px;
     --control-admin-h-lg: 48px;

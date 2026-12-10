@@ -4,10 +4,10 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ chemin: "/fr/secret/apporteurs/releves" }));
+const h = vi.hoisted(() => ({ chemin: "/fr/secret/apporteurs/releves" as string | null }));
 vi.mock("next/navigation", () => ({ useSelectedLayoutSegments: () => [] }));
 vi.mock("next/headers", () => ({
-  headers: async () => new Headers({ "x-pathname": h.chemin }),
+  headers: async () => new Headers(h.chemin === null ? {} : { "x-pathname": h.chemin }),
 }));
 
 import Layout from "../layout";
@@ -47,6 +47,17 @@ describe("layout des apporteurs : l'interrupteur console V10", () => {
     expect(html.indexOf("Aller à…")).toBeLessThan(html.indexOf("contenu-page"));
   });
 
+  it("ALLUMÉ, en-tête x-pathname ABSENT : rendu explicite, aucune page active, le contenu reste servi", async () => {
+    vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "true");
+    h.chemin = null;
+    const html = await rendre();
+    expect(html).toContain("contenu-page");
+    expect(html).toContain("Aller à…");
+    // Repli explicite : section par défaut « Apporteurs », aucun onglet marqué actif.
+    expect(html).not.toMatch(/<a[^>]*aria-current="page"/);
+    expect(html).toMatch(/<span aria-current="page"[^>]*>Apporteurs<\/span>/);
+  });
+
   it("ALLUMÉ, challenges éteints : aucun lien de challenge", async () => {
     vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "true");
     vi.stubEnv("APPORTEUR_CHALLENGES_CONSOLE_ENABLED", undefined as unknown as string);
@@ -66,12 +77,22 @@ describe("CSS .admin-ton-apporteurs-v10", () => {
   const debut = CSS.indexOf("PEAU APPORTEURS V10");
   const bloc = CSS.slice(CSS.lastIndexOf("/*", debut)).replace(/\/\*[\s\S]*?\*\//g, "");
 
-  it("un seul bloc, en fin de fichier, 15 px, badges 14 px, cibles 44 px", () => {
+  it("un seul bloc, en fin de fichier, 15 px, badges 15 px, cibles 44 px", () => {
     expect(debut).toBeGreaterThan(0);
     expect(CSS.indexOf("PEAU APPORTEURS V10", debut + 1)).toBe(-1);
     expect(bloc).toMatch(/--text-admin-md:\s*15px/);
-    expect(bloc).toMatch(/--text-admin-xs:\s*14px/);
+    expect(bloc).toMatch(/--text-admin-xs:\s*15px/);
+    expect(bloc).toMatch(/--text-admin-sm:\s*15px/);
     expect(bloc).toMatch(/--control-admin-h-md:\s*44px/);
+  });
+
+  it("console en 15 px minimum : aucune variable de taille du bloc ne vaut moins de 15 px", () => {
+    const tailles = [...bloc.matchAll(/(--text-[\w-]+):\s*([\d.]+)(px|rem)\b/g)];
+    expect(tailles.length).toBeGreaterThanOrEqual(3);
+    const fautes = tailles
+      .filter((m) => Number(m[2]) * (m[3] === "rem" ? 16 : 1) < 15)
+      .map((m) => `${m[1]}: ${m[2]}${m[3]}`);
+    expect(fautes).toEqual([]);
   });
 
   it("aucune règle hors de la portée .admin-ton-apporteurs-v10, aucune couleur en dur, aucun bleu", () => {
