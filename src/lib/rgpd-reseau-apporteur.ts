@@ -95,6 +95,15 @@ export interface ExportReseauApporteur {
       readonly decision: string;
       readonly revoirLe: Date | null;
     }>;
+    /** Historique de SES photos d'équipe (A0-01) : métadonnées seulement, jamais le fichier ni son chemin. */
+    readonly photos?: ReadonlyArray<{
+      readonly id: string;
+      readonly etat: string;
+      readonly origine: string;
+      readonly creeLe: Date;
+      readonly publieeLe: Date | null;
+      readonly retireeLe: Date | null;
+    }>;
     /** Historique des connexions à son espace (date, événement, appareil…). Jamais l'empreinte d'IP. */
     readonly connexions?: ReadonlyArray<{
       readonly le: Date;
@@ -264,6 +273,27 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Photos d'équipe (A0-01) : filtrées par SON identifiant d'apporteur (jamais une autre personne), métadonnées seulement.
+  // Table pas encore migrée (fenêtre app/worker) : liste vide.
+  const photos = a
+    ? await Promise.resolve(
+        prisma.teamMemberPhoto.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { creeAt: "asc" },
+          select: {
+            id: true,
+            etat: true,
+            origine: true,
+            creeAt: true,
+            publieeAt: true,
+            retireeAt: true,
+          },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
   // Historique des connexions (plan 2026-12-04, lot 7), SANS `ip_hash`. Table pas encore migrée : liste vide.
   const connexions = a
     ? await Promise.resolve(
@@ -341,6 +371,14 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
     pageRefus: refus ? { refuseAt: refus.refuseAt, annuleAt: refus.annuleAt } : null,
     apporteur: a
       ? {
+          photos: photos.map((x) => ({
+            id: x.id,
+            etat: x.etat,
+            origine: x.origine,
+            creeLe: x.creeAt,
+            publieeLe: x.publieeAt,
+            retireeLe: x.retireeAt,
+          })),
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,

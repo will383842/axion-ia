@@ -36,6 +36,7 @@ vi.mock("@/lib/prisma", () => ({
     teamPageRefus: { findUnique: async () => null },
     challengePrime: { findMany: async () => [] },
     challengeAnnonce: { findMany: async () => [] },
+    teamMemberPhoto: { findMany: async () => [] },
     apporteurConnexion: { findMany: (...a: unknown[]) => m.connexions(...a) },
   },
 }));
