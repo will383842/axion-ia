@@ -11,13 +11,20 @@
 
 import { randomBytes } from "node:crypto";
 
-import { prisma } from "@/lib/prisma";
 import { envoyerAvecBoutons } from "@/server/notifications/channels/telegram-interactif";
 import { lienConsole } from "@/server/notifications/personne";
 
 import { jourParis } from "../autofacture-donnees";
+import { lireVirementsAFaire } from "../facturation";
 import { signalerErreurReseau } from "../signaler";
-import { creerJeton, creerSuiviSiAbsent, empreinteDuJeton, noterAnnonce } from "./suivi";
+import {
+  creerJeton,
+  creerSuiviSiAbsent,
+  empreinteDuJeton,
+  libererAnnonce,
+  noterAnnonce,
+  reserverAnnonce,
+} from "./suivi";
 
 const JETON_VALIDE_MS = 45 * 24 * 3600 * 1000;
 
@@ -41,38 +48,6 @@ export function montantFr(cents: number): string {
 export function jourMoisFr(d: Date): string {
   const [, m, j] = jourParis(d).split("-");
   return `${j}/${m}`;
-}
-
-export interface LigneSuivi {
-  autofactureNumero: string;
-  messageId: number | null;
-  annonceAt: Date | null;
-  rappelJ3At: Date | null;
-  rappelJ5At: Date | null;
-  rappelJ0At: Date | null;
-  payeAt: Date | null;
-}
-
-/** Lit les lignes de suivi ; table absente (P2021) → liste vide ; autre erreur relancée. */
-export async function lireSuivis(numeros: string[]): Promise<LigneSuivi[]> {
-  if (numeros.length === 0) return [];
-  try {
-    return await prisma.apporteurPaiementTelegram.findMany({
-      where: { autofactureNumero: { in: numeros } },
-      select: {
-        autofactureNumero: true,
-        messageId: true,
-        annonceAt: true,
-        rappelJ3At: true,
-        rappelJ5At: true,
-        rappelJ0At: true,
-        payeAt: true,
-      },
-    });
-  } catch (err) {
-    if ((err as { code?: unknown })?.code === "P2021") return [];
-    throw err;
-  }
 }
 
 /**
@@ -113,11 +88,25 @@ export async function posterAvecBoutons(e: {
   return r.ok && r.messageId !== undefined ? r.messageId : null;
 }
 
-/** Annonce une autofacture à virer. Idempotente : un seul message par autofacture. Ne lève jamais. */
+/**
+ * LE montant d'une autofacture à virer : celui de `lireVirementsAFaire`, c'est-à-dire le total que
+ * `marquerVerse` compare à `montantAttenduCents` (net des avoirs, reprises et lignes suspendues). Source
+ * unique de l'annonce, des rappels, du jeton `p:` et du texte affiché. `null` : rien à virer (réglée,
+ * suspendue ou nulle) → rien à annoncer.
+ */
+export async function montantAVirer(numero: string): Promise<number | null> {
+  const v = (await lireVirementsAFaire()).find((x) => x.numero === numero);
+  return v ? v.totalCents : null;
+}
+
+/**
+ * Annonce une autofacture à virer. Idempotente : un seul message par autofacture, même si deux passages
+ * arrivent en même temps (l'annonce est RÉSERVÉE en base avant l'envoi, libérée si l'envoi échoue).
+ * Le montant n'est pas fourni par l'appelant : il est relu à la source (`montantAVirer`). Ne lève jamais.
+ */
 export async function annoncerAVirer(e: {
   apporteurId: string;
   numero: string;
-  montantCents: number;
   echeance: Date;
   prenomInitiale: string;
 }): Promise<void> {
@@ -125,6 +114,8 @@ export async function annoncerAVirer(e: {
     if (!paiementTelegramActif()) return;
     const chatId = salonPaiements();
     if (!chatId) return;
+    const montantCents = await montantAVirer(e.numero);
+    if (montantCents === null) return;
     const now = new Date();
     const suivi = await creerSuiviSiAbsent({
       numero: e.numero,
@@ -132,11 +123,14 @@ export async function annoncerAVirer(e: {
       chatId,
     });
     if (suivi === "indisponible") return;
-    const [ligne] = await lireSuivis([e.numero]);
-    if (!ligne || ligne.annonceAt || ligne.payeAt) return;
-    const messageId = await posterAvecBoutons({ ...e, entete: "💶 À payer", now });
-    if (messageId === null) return;
-    await noterAnnonce(e.numero, messageId, now);
+    if (!(await reserverAnnonce(e.numero, now))) return;
+    let messageId: number | null = null;
+    try {
+      messageId = await posterAvecBoutons({ ...e, montantCents, entete: "💶 À payer", now });
+    } finally {
+      if (messageId === null) await libererAnnonce(e.numero);
+    }
+    if (messageId !== null) await noterAnnonce(e.numero, messageId, now);
   } catch (err) {
     signalerErreurReseau("paiement Telegram : annonce", err);
   }

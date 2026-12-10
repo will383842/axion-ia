@@ -666,7 +666,6 @@ export async function facturerApporteur(
       await annoncerAVirer({
         apporteurId,
         numero,
-        montantCents: aVirer,
         echeance: echeancePaiement(maintenant, paiementIntegral),
         prenomInitiale: prenomEtInitialeDepuisNomComplet(nom),
       });
