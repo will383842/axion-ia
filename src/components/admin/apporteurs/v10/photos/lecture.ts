@@ -22,7 +22,7 @@ export interface LignePhotoConsole {
   id: string;
   etat: string;
   apporteurId: string | null;
-  membreId: string;
+  memberId: string;
   prenom: string | null;
   origine: string;
   creeAt: Date;

@@ -21,7 +21,7 @@ const ligne = (o: Partial<LignePhotoConsole>): LignePhotoConsole => ({
   id: "11111111-1111-4111-8111-111111111111",
   etat: "publiee",
   apporteurId: "22222222-2222-4222-8222-222222222222",
-  membreId: "33333333-3333-4333-8333-333333333333",
+  memberId: "33333333-3333-4333-8333-333333333333",
   prenom: "Camille",
   origine: "espace",
   creeAt: new Date("2026-12-09T10:00:00Z"),

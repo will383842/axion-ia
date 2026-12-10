@@ -65,7 +65,7 @@ export function ListePhotos({
                   {l.etat === "publiee" ? (
                     // eslint-disable-next-line @next/next/no-img-element -- route admin protégée, no-store
                     <img
-                      src={`/api/admin/equipe/photo/${l.membreId}`}
+                      src={`/api/admin/equipe/photo/${l.memberId}`}
                       alt=""
                       width={64}
                       height={64}
