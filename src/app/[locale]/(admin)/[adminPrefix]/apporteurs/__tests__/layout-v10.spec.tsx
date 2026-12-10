@@ -81,6 +81,20 @@ describe("CSS .admin-ton-apporteurs-v10", () => {
     expect(selecteurs.length).toBeGreaterThan(0);
     for (const s of selecteurs) expect(s).toMatch(/^\.admin-ton-apporteurs-v10\b/);
     expect(bloc).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(bloc).not.toMatch(/(?<![a-z])(?:rgba?|hsla?)\(/i);
     expect(bloc).not.toMatch(/blue|bleu/i);
+  });
+
+  it("ne redéfinit pas l'ombre (celle de .admin-ton-dossier s'applique)", () => {
+    expect(bloc).not.toMatch(/--shadow-admin-1/);
+  });
+
+  it("alterne les fonds de sections ivoire, sable, blanc avec les jetons de la charte", () => {
+    expect(bloc).toMatch(/--fond-section-ivoire:\s*var\(--color-bg\)/);
+    expect(bloc).toMatch(/--fond-section-sable:\s*var\(--color-sand\)/);
+    expect(bloc).toMatch(/--fond-section-blanc:\s*var\(--color-paper\)/);
+    expect(bloc).toMatch(/section:nth-of-type\(3n \+ 1\)\s*\{[^}]*--fond-section-ivoire/);
+    expect(bloc).toMatch(/section:nth-of-type\(3n \+ 2\)\s*\{[^}]*--fond-section-sable/);
+    expect(bloc).toMatch(/section:nth-of-type\(3n\)\s*\{[^}]*--fond-section-blanc/);
   });
 });

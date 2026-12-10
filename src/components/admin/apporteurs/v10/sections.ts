@@ -85,7 +85,6 @@ export function sectionsConsoleV10(o: {
       autres: [
         { cle: "documents", libelle: "Documents du contrat", chemin: "/apporteurs/documents" },
         { cle: "modeles", libelle: "Modèles d'e-mails", chemin: "/apporteurs/modeles-emails" },
-        { cle: "registre", libelle: "Registre", chemin: "/apporteurs/registre" },
       ],
     },
     {
