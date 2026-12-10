@@ -20,7 +20,7 @@
 
 import {
   ACCORD_PAGE_V2_PARAGRAPHES,
-  ACCORD_PAGE_V3_TEXTE,
+  ACCORD_PAGE_V3_PARAGRAPHES,
   TEAM_CONSENT_VERSIONS,
   accordPublicationApporteurValide,
 } from "@/lib/equipe/donnees/consentements";
@@ -50,13 +50,13 @@ export const ACCORD_PAGE_V2 = {
 export const CONSENTEMENT_PAGE_EQUIPE_V3 = TEAM_CONSENT_VERSIONS.publication.apporteurV3;
 
 /**
- * L'écran de l'accord v3 : le texte validé, tel quel, en un seul paragraphe. NOM STABLE : le design V10 l'importe.
- * Les paragraphes sont ceux de la constante `ACCORD_PAGE_V3_TEXTE`, jamais une copie.
+ * L'écran de l'accord v3 : les paragraphes de la v2, dont « La reformulation » est remplacé par le texte validé
+ * par Will. NOM STABLE : le design V10 l'importe. Les paragraphes sont ceux de `ACCORD_PAGE_V3_PARAGRAPHES`, jamais une copie.
  */
 export const ACCORD_PAGE_V3 = {
   version: "clause-page-equipe-v3",
   titre: "Ma page web sur le site d'Axion-IA.com : accord de publication",
-  paragraphes: [{ titre: "Mon accord.", texte: ACCORD_PAGE_V3_TEXTE }],
+  paragraphes: ACCORD_PAGE_V3_PARAGRAPHES,
   caseLibelle: "J'ai lu cet accord et je l'accepte.",
   aide: "Cette case est nécessaire pour publier votre page web. La date de votre accord est conservée.",
 } as const;

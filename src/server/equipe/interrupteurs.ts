@@ -306,7 +306,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.accordV3]: {
     nom: "Accord de publication v3",
     allume:
-      "les nouvelles demandes de page proposent l'accord v3 (agents IA ; Axion-IA.com vérifie avant la mise en ligne) et les phrases qui vont avec",
+      "les nouvelles demandes de page proposent l'accord v3 (texte complet, phrase de Will) et les phrases qui vont avec ; le parcours reste celui d'aujourd'hui (aperçu, validation, examen) : les agents IA n'écrivent pas encore la page (lot 5)",
     eteint:
       "l'accord v2 (aperçu à valider par la personne) est encore proposé ; aucune phrase v3 n'est montrée",
   },

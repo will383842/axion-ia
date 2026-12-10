@@ -6,7 +6,9 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
 import {
+  ACCORD_PAGE_V2_PARAGRAPHES,
   ACCORD_PAGE_V3_EMPREINTE_SHA256,
+  ACCORD_PAGE_V3_PARAGRAPHES,
   ACCORD_PAGE_V3_TEXTE,
   TEAM_CONSENT_VERSIONS,
   accordPublicationApporteurValide,
@@ -41,9 +43,12 @@ describe("(a) le texte de l'accord v3", () => {
   it("est la preuve de la version team-publication-apporteur-v3 (et v2 intacte)", () => {
     const v3 = TEAM_CONSENT_VERSIONS.publication.apporteurV3;
     expect(v3.version).toBe("team-publication-apporteur-v3");
-    expect(v3.texte).toBe(TEXTE_WILL);
+    expect(v3.texte).toContain(TEXTE_WILL);
+    expect(v3.texte).toBe(
+      ACCORD_PAGE_V3_PARAGRAPHES.map((p) => `${p.titre} ${p.texte}`).join("\n\n"),
+    );
     expect(texteConsentementParVersion("publication", "team-publication-apporteur-v3")).toBe(
-      TEXTE_WILL,
+      v3.texte,
     );
     expect(TEAM_CONSENT_VERSIONS.publication.apporteurV2.version).toBe(
       "team-publication-apporteur-v2",
@@ -52,9 +57,40 @@ describe("(a) le texte de l'accord v3", () => {
       "je vois ma page reformulée",
     );
   });
-  it("l'écran montre le texte tel quel, sans copie ni mention d'aperçu à valider", () => {
-    expect(ACCORD_PAGE_V3.paragraphes.map((p) => p.texte).join(" ")).toBe(TEXTE_WILL);
-    expect(JSON.stringify(ACCORD_PAGE_V3)).not.toMatch(/aperçu|je vois ma page|je l'envoie/i);
+  it("l'écran montre les paragraphes v3, dont la phrase de Will telle quelle, sans mention d'aperçu", () => {
+    expect(ACCORD_PAGE_V3.paragraphes).toBe(ACCORD_PAGE_V3_PARAGRAPHES);
+    expect(ACCORD_PAGE_V3.paragraphes.map((p) => p.texte)).toContain(TEXTE_WILL);
+    expect(JSON.stringify(ACCORD_PAGE_V3)).not.toMatch(
+      /aperçu|je vois ma page|je l'envoie|reformul/i,
+    );
+  });
+  it("garde tous les paragraphes de l'accord v2, sauf « La reformulation » (remplacé par la phrase de Will)", () => {
+    const v3 = new Map(ACCORD_PAGE_V3_PARAGRAPHES.map((p) => [p.titre, p.texte]));
+    for (const p of ACCORD_PAGE_V2_PARAGRAPHES) {
+      if (p.titre === "La reformulation.") {
+        expect(v3.has(p.titre)).toBe(false);
+        continue;
+      }
+      expect(v3.has(p.titre)).toBe(true);
+      // « Mon contrat » est adapté (il citait la reformulation) ; les autres sont repris mot pour mot.
+      if (p.titre === "Mon contrat.") {
+        expect(v3.get(p.titre)).toContain("article 22 ter");
+        expect(v3.get(p.titre)).not.toMatch(/reformul/i);
+      } else {
+        expect(v3.get(p.titre)).toBe(p.texte);
+      }
+    }
+    expect(ACCORD_PAGE_V3_PARAGRAPHES).toHaveLength(ACCORD_PAGE_V2_PARAGRAPHES.length);
+    const t = TEAM_CONSENT_VERSIONS.publication.apporteurV3.texte;
+    for (const mot of [
+      "prénom seulement",
+      "petit logo",
+      "Williams Jullin",
+      "sans délai",
+      "subordination",
+    ]) {
+      expect(t).toContain(mot);
+    }
   });
 });
 

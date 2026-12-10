@@ -297,7 +297,7 @@ async function traiterPreparation(fd: FormData): Promise<string> {
     if (fd.get("accord") !== "oui") codes.push("accord");
     if (codes.length > 0) return `${base}/ma-page?e=${codes.join(",")}#erreurs`;
 
-    // 3. La fiche : « en_apercu » (accord v2) ou « a_valider » (accord v3). La personne n'a vu que la version
+    // 3. La fiche, à l'état « en_apercu » (accords v2 et v3). La personne n'a vu que la version
     // de l'accord que son formulaire affichait (champ caché) ; v3 n'est jamais enregistré si l'interrupteur est éteint.
     const v3 =
       fd.get("versionAccord") === "v3" && (await interrupteurEquipeActif(CLES_EQUIPE.accordV3));
@@ -328,8 +328,9 @@ async function traiterPreparation(fd: FormData): Promise<string> {
       afficherVille,
       versionAccord: v3 ? "v3" : "v2",
       questionnaire: "v2",
-      // v3 : pas d'aperçu à valider par la personne ; la page attend Will dans la console (a_valider).
-      statutApresEnvoi: v3 ? "a_valider" : "en_apercu",
+      // Lot 3 : une fiche v3 suit le parcours actuel (aperçu, validerApercu, similarité, examen). Le saut de
+      // l'aperçu appartient au lot 5, sous `equipe.preparation_auto`.
+      statutApresEnvoi: "en_apercu",
       ip: await getClientIp(),
       userAgent: await getClientUserAgent(),
     });

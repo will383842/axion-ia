@@ -79,6 +79,31 @@ export const ACCORD_PAGE_V2_TEXTE = ACCORD_PAGE_V2_PARAGRAPHES.map(
 export const ACCORD_PAGE_V3_TEXTE =
   "J'accepte que Axion-IA.com publie ma page web, avec mon prénom, ma photo et mon parcours. Ses agents IA la rédigent et l'optimisent pour moi. Je reçois un e-mail dès qu'elle est en ligne, et je peux à tout moment demander une modification ou la retirer.";
 
+/**
+ * Les paragraphes de l'accord v3 : TOUS ceux de la v2 (prénom seulement, photo avec logo, réseaux sociaux, retrait,
+ * demandes reçues, rémunération et liberté, contrat), sauf « La reformulation » (seul paragraphe qui parle d'un aperçu),
+ * remplacé par la phrase validée par Will, mot pour mot. « Mon contrat » cite la rédaction par les agents IA au lieu de
+ * la reformulation. Source unique du texte de la preuve et de l'écran. NOM STABLE : le design V10 l'importe.
+ */
+export const ACCORD_PAGE_V3_PARAGRAPHES = ACCORD_PAGE_V2_PARAGRAPHES.map((p) => {
+  if (p.titre === "La reformulation.") return { titre: "Mon accord.", texte: ACCORD_PAGE_V3_TEXTE };
+  if (p.titre === "Mon contrat.") {
+    return {
+      titre: p.titre,
+      texte: p.texte.replace(
+        "la reformulation et les réseaux sociaux",
+        "la rédaction par les agents IA et les réseaux sociaux",
+      ),
+    };
+  }
+  return { titre: p.titre, texte: p.texte as string };
+}) as ReadonlyArray<{ readonly titre: string; readonly texte: string }>;
+
+/** Le texte de la preuve v3 : la concaténation des paragraphes, comme en v2. */
+export const ACCORD_PAGE_V3_TEXTE_COMPLET = ACCORD_PAGE_V3_PARAGRAPHES.map(
+  (p) => `${p.titre} ${p.texte}`,
+).join("\n\n");
+
 /** Empreinte SHA-256 (hexadécimal) de `ACCORD_PAGE_V3_TEXTE`, figée : un test la recalcule. */
 export const ACCORD_PAGE_V3_EMPREINTE_SHA256 =
   "73e41d11e3e6f598d05c74aaba66071fd583efaff0ee7ceb20015eecbb94eef9";
@@ -124,7 +149,7 @@ export const TEAM_CONSENT_VERSIONS = {
     apporteurV3: {
       version: APPORTEUR_PUBLICATION_VERSION_V3,
       formRef: "team-profile-publication-apporteur",
-      texte: ACCORD_PAGE_V3_TEXTE,
+      texte: ACCORD_PAGE_V3_TEXTE_COMPLET,
     },
     v1: {
       version: "team-publication-v1",
