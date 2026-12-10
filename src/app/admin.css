@@ -3544,3 +3544,22 @@ a.admin-card-inline {
     margin-bottom: 8px;
   }
 }
+
+/* =============================================================
+ * PEAU APPORTEURS V10 (lot DS-19) — console des apporteurs, interrupteur
+ * APPORTEUR_CONSOLE_V10_ENABLED. Posée avec `admin-ton-dossier admin-ton-apporteurs` par
+ * les layouts des apporteurs et des candidats. UN seul bloc ; toutes les règles sont
+ * rooted sous `.admin-ton-apporteurs-v10`, aucune ne vise un autre sélecteur. Corps 15 px,
+ * badges 14 px, cibles de 44 px, ombre douce en couches ; aucune couleur en dur.
+ * =============================================================*/
+@layer admin-tokens {
+  .admin-ton-apporteurs-v10 {
+    --text-admin-md: 15px;
+    --text-admin-xs: 14px;
+    --text-admin-sm: 14px;
+    --control-admin-h-sm: 44px;
+    --control-admin-h-md: 44px;
+    --control-admin-h-lg: 48px;
+    --shadow-admin-1: 0 1px 2px rgb(122 44 13 / 0.05), 0 8px 24px rgb(122 44 13 / 0.07);
+  }
+}
