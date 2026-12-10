@@ -63,7 +63,6 @@ function noeuds(m: MembrePublic) {
 const INTERDITES = [
   "sameAs",
   "worksFor",
-  "areaServed",
   "disambiguatingDescription",
   "PostalAddress",
   "email",
@@ -135,6 +134,27 @@ describe("Person v2", () => {
     const { person } = noeuds(membre());
     const json = JSON.stringify(person);
     for (const mot of INTERDITES) expect(json).not.toContain(mot);
+  });
+});
+
+describe("Person v2 : zone servie (lot 11)", () => {
+  it("ville affichée : département, ville, puis France ; jamais de LocalBusiness", () => {
+    const { person } = noeuds(membre());
+    expect(person.areaServed).toEqual([
+      { "@type": "AdministrativeArea", name: "Rhône" },
+      { "@type": "City", name: "Lyon" },
+      { "@type": "Country", name: "France" },
+    ]);
+    expect(JSON.stringify(person)).not.toContain("LocalBusiness");
+  });
+
+  it("ville masquée : le nom de la ville n'apparaît nulle part dans la zone servie", () => {
+    const { person } = noeuds(membre({ afficherVille: false }));
+    expect(person.areaServed).toEqual([
+      { "@type": "AdministrativeArea", name: "Rhône" },
+      { "@type": "Country", name: "France" },
+    ]);
+    expect(JSON.stringify(person.areaServed)).not.toContain("Lyon");
   });
 });
 
