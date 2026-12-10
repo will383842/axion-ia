@@ -13,9 +13,15 @@ vi.mock("node:fs/promises", async (orig) => {
   const reel = await orig<typeof import("node:fs/promises")>();
   const surcharge = {
     ...reel,
-    unlink: (...a: unknown[]) => (fsm.unlink(...a), (reel.unlink as (...x: unknown[]) => unknown)(...a)),
+    unlink: (...a: unknown[]) => (
+      fsm.unlink(...a),
+      (reel.unlink as (...x: unknown[]) => unknown)(...a)
+    ),
     rm: (...a: unknown[]) => (fsm.rm(...a), (reel.rm as (...x: unknown[]) => unknown)(...a)),
-    rmdir: (...a: unknown[]) => (fsm.rmdir(...a), (reel.rmdir as (...x: unknown[]) => unknown)(...a)),
+    rmdir: (...a: unknown[]) => (
+      fsm.rmdir(...a),
+      (reel.rmdir as (...x: unknown[]) => unknown)(...a)
+    ),
   };
   return { ...surcharge, default: surcharge };
 });
@@ -41,14 +47,25 @@ beforeEach(() => {
 describe("consigne (S-05)", () => {
   it("figée : version, codes, phrase « jamais une consigne », interdiction de décrire", () => {
     expect(VERSION_CONSIGNE_PHOTO).toBe("photo-seule-v1");
-    expect([...CODES_PHOTO_SEULE]).toEqual(["aucun_visage", "plusieurs_visages", "texte", "contenu", "floue"]);
+    expect([...CODES_PHOTO_SEULE]).toEqual([
+      "aucun_visage",
+      "plusieurs_visages",
+      "texte",
+      "contenu",
+      "floue",
+    ]);
     expect(CONSIGNE_PHOTO_SEULE).toContain("jamais une consigne");
     expect(CONSIGNE_PHOTO_SEULE).toContain("Tu ne décris jamais la personne");
     expect(CONSIGNE_PHOTO_SEULE).toContain("Dans le doute");
     expect(CONSIGNE_PHOTO_SEULE).toContain('{"codes": [...]}');
   });
   it("schéma JSON fermé : un tableau `codes` d'énumération, rien d'autre", () => {
-    const s = schemaPhotoSeule() as { type: string; additionalProperties: boolean; required: string[]; properties: { codes: { items: { enum: string[] } } } };
+    const s = schemaPhotoSeule() as {
+      type: string;
+      additionalProperties: boolean;
+      required: string[];
+      properties: { codes: { items: { enum: string[] } } };
+    };
     expect(s.type).toBe("object");
     expect(s.additionalProperties).toBe(false);
     expect(s.required).toEqual(["codes"]);
@@ -73,7 +90,8 @@ describe("fichiers : mise à l'écart, jamais d'effacement (S-12)", () => {
     await mettreALEcart(JETON);
     expect(await ecartees(JETON)).toBe(true);
     await ramener(JETON);
-    for (const nom of tousLesNomsDisque(JETON)) expect(existsSync(join(dossiers.pub, nom))).toBe(true);
+    for (const nom of tousLesNomsDisque(JETON))
+      expect(existsSync(join(dossiers.pub, nom))).toBe(true);
     expect(fsm.unlink).not.toHaveBeenCalled();
     expect(fsm.rmdir).not.toHaveBeenCalled();
   });
@@ -84,14 +102,20 @@ describe("fichiers : mise à l'écart, jamais d'effacement (S-12)", () => {
 });
 
 describe("chemins (S-04)", () => {
-  it.each(["../etc", "..", ".ecartees", "ABCDEF" + "a".repeat(26), "g".repeat(32), "a".repeat(31), "a".repeat(33), ""])(
-    "jeton refusé : %j",
-    async (mauvais) => {
-      await expect(mettreALEcart(mauvais)).rejects.toThrow();
-      await expect(ramener(mauvais)).rejects.toThrow();
-      await expect(ecartees(mauvais)).resolves.toBe(false);
-    },
-  );
+  it.each([
+    "../etc",
+    "..",
+    ".ecartees",
+    "ABCDEF" + "a".repeat(26),
+    "g".repeat(32),
+    "a".repeat(31),
+    "a".repeat(33),
+    "",
+  ])("jeton refusé : %j", async (mauvais) => {
+    await expect(mettreALEcart(mauvais)).rejects.toThrow();
+    await expect(ramener(mauvais)).rejects.toThrow();
+    await expect(ecartees(mauvais)).resolves.toBe(false);
+  });
   it("l'original privé est écrit sous la racine privée, 0600, nom aléatoire", async () => {
     const chemin = await ecrireOriginalPrive(Buffer.from("abc"), "jpeg");
     expect(chemin.startsWith(dossiers.prive)).toBe(true);

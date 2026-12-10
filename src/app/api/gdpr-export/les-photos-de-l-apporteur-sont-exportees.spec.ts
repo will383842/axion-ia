@@ -12,7 +12,10 @@ describe("export RGPD — historique des photos", () => {
     expect(route).toMatch(/photosEquipe/);
   });
   it("sans chemin d'original, sans jeton, sans empreinte", () => {
-    const bloc = route.slice(route.indexOf("teamMemberPhoto.findMany"), route.indexOf("teamMemberPhoto.findMany") + 1500);
+    const bloc = route.slice(
+      route.indexOf("teamMemberPhoto.findMany"),
+      route.indexOf("teamMemberPhoto.findMany") + 1500,
+    );
     expect(bloc).not.toMatch(/originalPath|jeton:\s*true|empreinte:\s*true/);
     expect(bloc).toMatch(/etat:\s*true/);
     expect(bloc).toMatch(/refusMotif:\s*true/);

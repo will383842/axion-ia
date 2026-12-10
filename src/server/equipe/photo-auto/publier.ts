@@ -1,7 +1,7 @@
 import "server-only";
 // Publication d'une photo d'apporteur (A0-01, PLAN § 4.2, § 4.3, § 4.6). `TeamMember` reste le pointeur UNIQUE de
 // la photo servie : publier = déplacer ce pointeur, sous verrou de fiche. Aucune colonne neuve, aucun effacement.
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "../../../../prisma/generated/client";
 import { revalidatePath } from "next/cache";
 
 import { alerterPhotoApporteur } from "@/features/apporteurs-reseau/alerte-telegram";
@@ -40,7 +40,9 @@ export const ACTIONS_CHANGEMENT = ["photo_publiee_auto", "photo_revenue"] as con
 export type ActionChangement = (typeof ACTIONS_CHANGEMENT)[number];
 
 /** Une fiche retirée, en cours d'effacement ou dont la photo est effacée n'est plus touchée par A0-01. */
-export function ficheBloquee(f: Pick<Fiche, "erasureRequestedAt" | "photoEffaceeAt" | "status">): boolean {
+export function ficheBloquee(
+  f: Pick<Fiche, "erasureRequestedAt" | "photoEffaceeAt" | "status">,
+): boolean {
   return f.erasureRequestedAt !== null || f.photoEffaceeAt !== null || f.status === "retire";
 }
 
@@ -56,7 +58,11 @@ export function compterChangements(
   maintenant: Date,
 ): Promise<number> {
   return db.teamMemberEvent.count({
-    where: { memberId, action: { in: [...ACTIONS_CHANGEMENT] }, createdAt: { gte: debutJourParis(maintenant) } },
+    where: {
+      memberId,
+      action: { in: [...ACTIONS_CHANGEMENT] },
+      createdAt: { gte: debutJourParis(maintenant) },
+    },
   });
 }
 
@@ -111,10 +117,16 @@ export async function publierDansTransaction(
   await reprendreExistant(tx, fiche, maintenant);
 
   const cible = await tx.teamMemberPhoto.findUnique({ where: { id: e.ligneId } });
-  if (!cible || cible.memberId !== fiche.id || !transitionPermise(cible.etat as EtatPhoto, "publiee")) {
+  if (
+    !cible ||
+    cible.memberId !== fiche.id ||
+    !transitionPermise(cible.etat as EtatPhoto, "publiee")
+  ) {
     return { ok: false, raison: "erreur" };
   }
-  const actuelle = await tx.teamMemberPhoto.findFirst({ where: { memberId: fiche.id, etat: "publiee" } });
+  const actuelle = await tx.teamMemberPhoto.findFirst({
+    where: { memberId: fiche.id, etat: "publiee" },
+  });
   const aEcrire = await tx.teamMember.updateMany({
     where: { id: fiche.id, updatedAt: fiche.updatedAt, erasureRequestedAt: null },
     data: {
@@ -155,16 +167,29 @@ export async function publierDansTransaction(
       retireePar: null,
     },
   });
-  await evenement(tx, fiche.id, e.action, "personne", { photoId: cible.id, remplace: actuelle?.id ?? null });
+  await evenement(tx, fiche.id, e.action, "personne", {
+    photoId: cible.id,
+    remplace: actuelle?.id ?? null,
+  });
   return { ok: true, ancienJeton: actuelle?.jeton ?? null, ancienPhotoId: actuelle?.id ?? null };
 }
 
 /** Adresses d'une ancienne photo à purger : API historique et six adresses lisibles. */
-export function anciennesAdresses(slug: string, accord: ReturnType<typeof accordPourPhoto>, ancienJeton: string): string[] {
+export function anciennesAdresses(
+  slug: string,
+  accord: ReturnType<typeof accordPourPhoto>,
+  ancienJeton: string,
+): string[] {
   const lisibles = ([1024, 640, 256] as const).flatMap((l) =>
-    (["avif", "webp"] as const).map((f) => adressePhoto({ slug, accord, jeton: ancienJeton }, l, f)),
+    (["avif", "webp"] as const).map((f) =>
+      adressePhoto({ slug, accord, jeton: ancienJeton }, l, f),
+    ),
   );
-  return [`/api/equipe/photo/${ancienJeton}/256`, `/api/equipe/photo/${ancienJeton}/1024`, ...lisibles];
+  return [
+    `/api/equipe/photo/${ancienJeton}/256`,
+    `/api/equipe/photo/${ancienJeton}/1024`,
+    ...lisibles,
+  ];
 }
 
 /** Hors transaction, jamais bloquant : mise à l'écart, purge des anciennes adresses, alerte. */
@@ -173,7 +198,10 @@ export async function purgerApresChangement(f: Fiche, ancienJeton: string | null
     if (ancienJeton) await mettreALEcart(ancienJeton);
   } catch (err) {
     // Les fichiers ne sont servis par aucune route (le pointeur a bougé) : l'échec n'a pas d'effet public.
-    console.error("[photo-auto] mise à l'écart impossible", (err as { code?: string }).code ?? "inconnue");
+    console.error(
+      "[photo-auto] mise à l'écart impossible",
+      (err as { code?: string }).code ?? "inconnue",
+    );
   }
   try {
     const accord = accordPourPhoto(f.categoryAnswers);

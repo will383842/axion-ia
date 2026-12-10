@@ -2,7 +2,7 @@ import "server-only";
 // Photo candidate : contrôles locaux, EN MÉMOIRE seulement (A0-01, PLAN § 3). N'écrit RIEN, ni dans le
 // dossier public ni dans le privé : la candidate n'existe pour personne tant que l'examen n'a pas dit « ok ».
 import { createHash } from "node:crypto";
-import sharp from "sharp";
+import sharp, { type Metadata } from "sharp";
 
 import {
   SEUIL_NETTETE,
@@ -38,10 +38,12 @@ export async function preparerCandidate(octets: Buffer): Promise<Candidate> {
   if (!traitee.ok) return { ok: false, erreur: traitee.erreur };
   const original = await reencoderSansMetadonnees(octets, traitee.format);
   if (!original) return { ok: false, erreur: "Image illisible ou trop lourde à décoder." };
-  const p640 = traitee.variantes.find((v) => v.nom("x".repeat(32)) === nomDisque("x".repeat(32), 640, "webp", false));
+  const p640 = traitee.variantes.find(
+    (v) => v.nom("x".repeat(32)) === nomDisque("x".repeat(32), 640, "webp", false),
+  );
   if (!p640) return { ok: false, erreur: "Image illisible ou trop lourde à décoder." };
   let nettete: number;
-  let meta: sharp.Metadata;
+  let meta: Metadata;
   try {
     nettete = await mesurerNettete(octets);
     meta = await sharp(original).metadata();

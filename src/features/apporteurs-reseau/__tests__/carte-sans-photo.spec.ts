@@ -9,12 +9,17 @@ const FICHIERS_CARTE = readdirSync(DOSSIER).filter((f) => /^carte-visite.*\.tsx?
 
 describe("carte de visite sans photo", () => {
   it("les fichiers de la carte existent", () => {
-    expect(FICHIERS_CARTE).toEqual(expect.arrayContaining(["carte-visite-donnees.ts", "carte-visite-pdf.tsx"]));
+    expect(FICHIERS_CARTE).toEqual(
+      expect.arrayContaining(["carte-visite-donnees.ts", "carte-visite-pdf.tsx"]),
+    );
   });
   it.each(FICHIERS_CARTE)("%s : aucun champ photo*, aucune table d'historique de photos", (f) => {
     const source = readFileSync(join(DOSSIER, f), "utf8")
       .split("\n")
-      .filter((l) => !l.trim().startsWith("//") && !l.trim().startsWith("*") && !l.trim().startsWith("/*"))
+      .filter(
+        (l) =>
+          !l.trim().startsWith("//") && !l.trim().startsWith("*") && !l.trim().startsWith("/*"),
+      )
       .join("\n");
     expect(source).not.toMatch(/\bphoto[A-Z_]\w*/);
     expect(source).not.toMatch(/teamMemberPhoto|team_member_photos|photo-auto/);

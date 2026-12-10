@@ -2,7 +2,7 @@
  * @vitest-environment node
  */
 // T-PHO-07 : « Revenir à ma photo précédente ». Arbitrage 0e du 10/12 : le retour est examiné et compte dans les 3 changements du jour.
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -11,10 +11,10 @@ vi.mock("server-only", () => ({}));
 const m = vi.hoisted(() => ({
   faux: null as unknown as ReturnType<typeof import("./faux").creerFaux>,
   revalider: vi.fn(),
-  purge: vi.fn(async () => ({})),
+  purge: vi.fn(async (_chemins: string[], ..._reste: unknown[]) => ({})),
   alerte: vi.fn(async () => "envoye"),
   modele: vi.fn(),
-  plafonds: vi.fn(async () => ({ ok: true })),
+  plafonds: vi.fn(async (): Promise<{ ok: boolean; motif?: string }> => ({ ok: true })),
   unlink: vi.fn(),
   rm: vi.fn(),
 }));
@@ -25,7 +25,9 @@ vi.mock("@/lib/prisma", async () => {
 });
 vi.mock("next/cache", () => ({ revalidatePath: m.revalider }));
 vi.mock("@/server/cache/revalidate-and-purge", () => ({ revalidateAndPurge: m.purge }));
-vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({ alerterPhotoApporteur: m.alerte }));
+vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
+  alerterPhotoApporteur: m.alerte,
+}));
 vi.mock("@/server/content-gen/pages-collaborateurs/appel-modele", async (orig) => ({
   ...(await orig<typeof import("@/server/content-gen/pages-collaborateurs/appel-modele")>()),
   appelerModele: m.modele,
@@ -38,9 +40,22 @@ vi.mock("node:fs/promises", async (orig) => {
   return { ...s, default: s };
 });
 import { viderCacheInterrupteursEquipe } from "../../interrupteurs";
-import { changerPhotoApporteur, retirerPhotoParLaPersonne, revenirPhotoPrecedente } from "../circuit";
+import {
+  changerPhotoApporteur,
+  retirerPhotoParLaPersonne,
+  revenirPhotoPrecedente,
+} from "../circuit";
 import { TEXTES_PHOTO } from "../textes";
-import { DOSSIER, ID_FICHE, allumer, dossiersTemporaires, fiche, imageNette, vider, IMG_OK } from "./faux";
+import {
+  DOSSIER,
+  ID_FICHE,
+  allumer,
+  dossiersTemporaires,
+  fiche,
+  imageNette,
+  vider,
+  IMG_OK,
+} from "./faux";
 import { fichiersPublicsPresents, jetonCourant, verifierInvariant } from "./harnais";
 
 let d: ReturnType<typeof dossiersTemporaires>;
@@ -145,8 +160,16 @@ describe("retour à la photo précédente", () => {
     ["non publiée", { etat: "non_publiee", examenVerdict: null }],
   ])("photo %s : jamais remise", async (_n, over) => {
     m.faux.etat.photos.push({
-      id: "p0", memberId: ID_FICHE, apporteurId: DOSSIER.id, jeton: "d".repeat(32),
-      originalPath: "/inconnu", examenCodes: [], creeAt: new Date(), remplaceeAt: new Date(), retireeAt: new Date(), ...over,
+      id: "p0",
+      memberId: ID_FICHE,
+      apporteurId: DOSSIER.id,
+      jeton: "d".repeat(32),
+      originalPath: "/inconnu",
+      examenCodes: [],
+      creeAt: new Date(),
+      remplaceeAt: new Date(),
+      retireeAt: new Date(),
+      ...over,
     });
     const r = await revenirPhotoPrecedente({ dossier: DOSSIER });
     expect(r.message).toBe(TEXTES_PHOTO.aucunePrecedente);
@@ -168,7 +191,9 @@ describe("retour à la photo précédente", () => {
     allumer(m.faux.etat, false, false);
     viderCacheInterrupteursEquipe();
     const n = m.faux.etat.events.length;
-    expect((await revenirPhotoPrecedente({ dossier: DOSSIER })).etat).toBe("verification_indisponible");
+    expect((await revenirPhotoPrecedente({ dossier: DOSSIER })).etat).toBe(
+      "verification_indisponible",
+    );
     expect(m.faux.etat.events).toHaveLength(n);
   });
 });
@@ -182,10 +207,21 @@ describe("retrait par la personne", () => {
     const r = await retirerPhotoParLaPersonne({ dossier: DOSSIER });
     expect(r.message).toBe(TEXTES_PHOTO.retrait);
     expect(m.faux.etat.members[0]).toMatchObject({
-      photoKind: "avatar", photoStoragePath: null, photoUrl256: null, photoUrl1024: null,
-      photoEtat: "aucune", photoValideeAt: null, photoConsentAt: null, photoConsentVersion: null, photoEffaceeAt: null,
+      photoKind: "avatar",
+      photoStoragePath: null,
+      photoUrl256: null,
+      photoUrl1024: null,
+      photoEtat: "aucune",
+      photoValideeAt: null,
+      photoConsentAt: null,
+      photoConsentVersion: null,
+      photoEffaceeAt: null,
     });
-    expect(m.faux.etat.photos[0]).toMatchObject({ etat: "retiree", retraitOrigine: "personne", retireePar: "personne" });
+    expect(m.faux.etat.photos[0]).toMatchObject({
+      etat: "retiree",
+      retraitOrigine: "personne",
+      retireePar: "personne",
+    });
     expect(existsSync(original)).toBe(true);
     expect(fichiersPublicsPresents(d.pub, jeton)).toHaveLength(0);
     expect(existsSync(join(d.pub, ".ecartees", jeton))).toBe(true);

@@ -15,7 +15,9 @@ export function jetonCourant(etat: FauxEtat): string | null {
 /** S-11 : au plus une ligne `publiee` par fiche, et son jeton est celui du pointeur. */
 export function verifierInvariant(etat: FauxEtat): void {
   for (const m of etat.members) {
-    const publiees = etat.photos.filter((p) => p["memberId"] === m["id"] && p["etat"] === "publiee");
+    const publiees = etat.photos.filter(
+      (p) => p["memberId"] === m["id"] && p["etat"] === "publiee",
+    );
     expect(publiees.length).toBeLessThanOrEqual(1);
     const url = m["photoUrl256"] as string | null;
     if (url) {

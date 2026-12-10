@@ -56,7 +56,7 @@ export function creerFaux() {
 
   const table = (rows: () => Ligne[], defauts: () => Ligne, avecMaj = false) => ({
     create: async ({ data }: { data: Ligne }) => {
-      const ligne = { id: randomUUID(), ...defauts(), ...data };
+      const ligne: Ligne = { id: randomUUID(), ...defauts(), ...data };
       if (avecMaj) ligne["updatedAt"] = ligne["updatedAt"] ?? new Date();
       rows().push(ligne);
       return { ...ligne };
@@ -79,50 +79,70 @@ export function creerFaux() {
       const l = rows().find((x) => correspond(x, where));
       if (!l) throw new Error("introuvable");
       Object.assign(l, data);
-      if (avecMaj) l["updatedAt"] = new Date(Math.max(Date.now(), (l["updatedAt"] as Date).getTime() + 1));
+      if (avecMaj)
+        l["updatedAt"] = new Date(Math.max(Date.now(), (l["updatedAt"] as Date).getTime() + 1));
       return { ...l };
     },
     updateMany: async ({ where, data }: { where?: Ligne; data: Ligne }) => {
       const cibles = rows().filter((l) => correspond(l, where));
       for (const l of cibles) {
         Object.assign(l, data);
-        if (avecMaj) l["updatedAt"] = new Date(Math.max(Date.now(), (l["updatedAt"] as Date).getTime() + 1));
+        if (avecMaj)
+          l["updatedAt"] = new Date(Math.max(Date.now(), (l["updatedAt"] as Date).getTime() + 1));
       }
       return { count: cibles.length };
     },
   });
 
   const prisma = {
-    teamMember: table(() => etat.members, () => ({}), true),
-    teamMemberPhoto: table(() => etat.photos, () => ({
-      etat: "en_examen",
-      origine: "espace",
-      jeton: null,
-      originalPath: null,
-      examenCodes: [],
-      examenVerdict: null,
-      refusMotif: null,
-      raisonNonPublication: null,
-      examenAt: null,
-      publieeAt: null,
-      remplaceeAt: null,
-      retireeAt: null,
-      retraitOrigine: null,
-      retireePar: null,
-      retraitMotif: null,
-      creeAt: new Date(),
-      majAt: new Date(),
-    })),
-    teamMemberEvent: table(() => etat.events, () => ({ createdAt: new Date() })),
-    activityLog: table(() => etat.logs, () => ({})),
-    costLedger: table(() => etat.ledger, () => ({})),
+    teamMember: table(
+      () => etat.members,
+      () => ({}),
+      true,
+    ),
+    teamMemberPhoto: table(
+      () => etat.photos,
+      () => ({
+        etat: "en_examen",
+        origine: "espace",
+        jeton: null,
+        originalPath: null,
+        examenCodes: [],
+        examenVerdict: null,
+        refusMotif: null,
+        raisonNonPublication: null,
+        examenAt: null,
+        publieeAt: null,
+        remplaceeAt: null,
+        retireeAt: null,
+        retraitOrigine: null,
+        retireePar: null,
+        retraitMotif: null,
+        creeAt: new Date(),
+        majAt: new Date(),
+      }),
+    ),
+    teamMemberEvent: table(
+      () => etat.events,
+      () => ({ createdAt: new Date() }),
+    ),
+    activityLog: table(
+      () => etat.logs,
+      () => ({}),
+    ),
+    costLedger: table(
+      () => etat.ledger,
+      () => ({}),
+    ),
     siteSetting: {
       findMany: async ({ where }: { where: { key: { in: string[] } } }) =>
         where.key.in
           .filter((k) => k in etat.reglages)
           .map((k) => ({
             key: k,
-            value: etat.reglages[k] ? { actif: true, depuis: "2026-12-10T00:00:00.000Z" } : { actif: false, depuis: null },
+            value: etat.reglages[k]
+              ? { actif: true, depuis: "2026-12-10T00:00:00.000Z" }
+              : { actif: false, depuis: null },
             updatedAt: new Date(),
             updatedByAdminId: null,
           })),
@@ -191,7 +211,8 @@ export async function imageNette(cote = 800, avecExif = false): Promise<Buffer> 
   const bruit = Buffer.alloc(cote * cote * 3);
   for (let i = 0; i < bruit.length; i++) bruit[i] = (i * 7919 + ((i >> 3) ^ (i * 31))) & 255;
   let p = sharp(bruit, { raw: { width: cote, height: cote, channels: 3 } });
-  if (avecExif) p = p.withExif({ IFD0: { Copyright: "secret-copyright" }, IFD3: { GPSLatitudeRef: "N" } });
+  if (avecExif)
+    p = p.withExif({ IFD0: { Copyright: "secret-copyright" }, IFD3: { GPSLatitudeRef: "N" } });
   return p.jpeg({ quality: 90 }).toBuffer();
 }
 

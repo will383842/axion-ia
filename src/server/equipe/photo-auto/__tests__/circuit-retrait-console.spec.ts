@@ -2,7 +2,7 @@
  * @vitest-environment node
  */
 // T-PHO-09 (circuit) : retrait depuis la console. Initiales, accord GARDÉ, photoEffaceeAt NON posé, original gardé, aucun effacement. Arbitrage 0e (C-1) : la précédente n'est pas remise automatiquement.
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -11,10 +11,10 @@ vi.mock("server-only", () => ({}));
 const m = vi.hoisted(() => ({
   faux: null as unknown as ReturnType<typeof import("./faux").creerFaux>,
   revalider: vi.fn(),
-  purge: vi.fn(async () => ({})),
+  purge: vi.fn(async (_chemins: string[], ..._reste: unknown[]) => ({})),
   alerte: vi.fn(async () => "envoye"),
   modele: vi.fn(),
-  plafonds: vi.fn(async () => ({ ok: true })),
+  plafonds: vi.fn(async (): Promise<{ ok: boolean; motif?: string }> => ({ ok: true })),
   unlink: vi.fn(),
   rm: vi.fn(),
 }));
@@ -25,7 +25,9 @@ vi.mock("@/lib/prisma", async () => {
 });
 vi.mock("next/cache", () => ({ revalidatePath: m.revalider }));
 vi.mock("@/server/cache/revalidate-and-purge", () => ({ revalidateAndPurge: m.purge }));
-vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({ alerterPhotoApporteur: m.alerte }));
+vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
+  alerterPhotoApporteur: m.alerte,
+}));
 vi.mock("@/server/content-gen/pages-collaborateurs/appel-modele", async (orig) => ({
   ...(await orig<typeof import("@/server/content-gen/pages-collaborateurs/appel-modele")>()),
   appelerModele: m.modele,
@@ -38,8 +40,12 @@ vi.mock("node:fs/promises", async (orig) => {
   return { ...s, default: s };
 });
 import { viderCacheInterrupteursEquipe } from "../../interrupteurs";
-import { changerPhotoApporteur, retirerPhotoParLaConsole, revenirPhotoPrecedente } from "../circuit";
-import { DOSSIER, ID_FICHE, allumer, dossiersTemporaires, fiche, imageNette, vider, IMG_OK } from "./faux";
+import {
+  changerPhotoApporteur,
+  retirerPhotoParLaConsole,
+  revenirPhotoPrecedente,
+} from "../circuit";
+import { DOSSIER, allumer, dossiersTemporaires, fiche, imageNette, vider, IMG_OK } from "./faux";
 import { fichiersPublicsPresents, jetonCourant, verifierInvariant } from "./harnais";
 
 let d: ReturnType<typeof dossiersTemporaires>;
@@ -53,7 +59,8 @@ beforeEach(() => {
   m.modele.mockResolvedValue({ texte: IMG_OK, jetonsEntree: 1500, jetonsSortie: 10 });
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
-const deposer = async () => changerPhotoApporteur({ dossier: DOSSIER, octets: await imageNette(), origine: "espace" });
+const deposer = async () =>
+  changerPhotoApporteur({ dossier: DOSSIER, octets: await imageNette(), origine: "espace" });
 const ADMIN = "admin-uuid-1";
 
 describe("retirerPhotoParLaConsole", () => {
@@ -61,22 +68,40 @@ describe("retirerPhotoParLaConsole", () => {
     await deposer();
     const jeton = jetonCourant(m.faux.etat)!;
     const original = m.faux.etat.photos[0]!["originalPath"] as string;
-    const r = await retirerPhotoParLaConsole({ apporteurId: DOSSIER.id, motif: "contenu_inapproprie", adminUserId: ADMIN });
+    const r = await retirerPhotoParLaConsole({
+      apporteurId: DOSSIER.id,
+      motif: "contenu_inapproprie",
+      adminUserId: ADMIN,
+    });
     expect(r).toMatchObject({ ok: true });
     expect(m.faux.etat.members[0]).toMatchObject({
-      photoKind: "avatar", photoStoragePath: null, photoUrl256: null, photoUrl1024: null, photoEtat: "aucune", photoEffaceeAt: null,
+      photoKind: "avatar",
+      photoStoragePath: null,
+      photoUrl256: null,
+      photoUrl1024: null,
+      photoEtat: "aucune",
+      photoEffaceeAt: null,
     });
     expect(m.faux.etat.members[0]!["photoConsentAt"]).toBeInstanceOf(Date);
     expect(m.faux.etat.photos[0]).toMatchObject({
-      etat: "retiree", retraitOrigine: "console", retireePar: ADMIN, retraitMotif: "contenu_inapproprie",
+      etat: "retiree",
+      retraitOrigine: "console",
+      retireePar: ADMIN,
+      retraitMotif: "contenu_inapproprie",
     });
     expect(existsSync(original)).toBe(true);
     expect(fichiersPublicsPresents(d.pub, jeton)).toHaveLength(0);
     expect(m.unlink).not.toHaveBeenCalled();
     expect(m.rm).not.toHaveBeenCalled();
-    expect(m.faux.etat.events.at(-1)).toMatchObject({ action: "photo_retiree_console", actor: ADMIN });
+    expect(m.faux.etat.events.at(-1)).toMatchObject({
+      action: "photo_retiree_console",
+      actor: ADMIN,
+    });
     expect(m.faux.etat.logs).toHaveLength(1);
-    expect(m.faux.etat.logs[0]).toMatchObject({ action: "apporteur_reseau.photo_retiree_console", adminUserId: ADMIN });
+    expect(m.faux.etat.logs[0]).toMatchObject({
+      action: "apporteur_reseau.photo_retiree_console",
+      adminUserId: ADMIN,
+    });
     expect((m.faux.etat.logs[0]!["changes"] as Record<string, unknown>)["supprime"]).toBe(false);
     expect(JSON.stringify(m.faux.etat.logs)).not.toContain("Éloïse");
     expect(m.alerte).toHaveBeenCalledTimes(1); // celle de la publication seulement : le retrait n'alerte pas
@@ -87,7 +112,11 @@ describe("retirerPhotoParLaConsole", () => {
     await deposer();
     const avant = JSON.stringify(m.faux.etat);
     for (const motif of ["", "parce que", "CONTENU_INAPPROPRIE", undefined as unknown as string]) {
-      const r = await retirerPhotoParLaConsole({ apporteurId: DOSSIER.id, motif, adminUserId: ADMIN });
+      const r = await retirerPhotoParLaConsole({
+        apporteurId: DOSSIER.id,
+        motif,
+        adminUserId: ADMIN,
+      });
       expect(r.ok).toBe(false);
     }
     expect(JSON.stringify(m.faux.etat)).toBe(avant);
@@ -110,7 +139,11 @@ describe("retirerPhotoParLaConsole", () => {
 
   it("une photo retirée par la console n'est jamais remise par la personne", async () => {
     await deposer();
-    await retirerPhotoParLaConsole({ apporteurId: DOSSIER.id, motif: "contenu_inapproprie", adminUserId: ADMIN });
+    await retirerPhotoParLaConsole({
+      apporteurId: DOSSIER.id,
+      motif: "contenu_inapproprie",
+      adminUserId: ADMIN,
+    });
     const r = await revenirPhotoPrecedente({ dossier: DOSSIER });
     expect(r.message).toBe("Aucune photo précédente n'est disponible.");
     expect(m.faux.etat.members[0]!["photoUrl256"]).toBeNull();
@@ -121,7 +154,12 @@ describe("retirerPhotoParLaConsole", () => {
     await deposer();
     const courant = m.faux.etat.members[0]!["photoUrl256"];
     const idPrecedente = m.faux.etat.photos[0]!["id"] as string;
-    const r = await retirerPhotoParLaConsole({ apporteurId: DOSSIER.id, photoId: idPrecedente, motif: "pas_la_personne", adminUserId: ADMIN });
+    const r = await retirerPhotoParLaConsole({
+      apporteurId: DOSSIER.id,
+      photoId: idPrecedente,
+      motif: "pas_la_personne",
+      adminUserId: ADMIN,
+    });
     expect(r.ok).toBe(true);
     expect(m.faux.etat.members[0]!["photoUrl256"]).toBe(courant);
     expect(m.faux.etat.photos[0]).toMatchObject({ etat: "retiree", retraitOrigine: "console" });
@@ -131,9 +169,18 @@ describe("retirerPhotoParLaConsole", () => {
   it("une photo d'une AUTRE fiche : refusée (pas d'IDOR)", async () => {
     await deposer();
     m.faux.etat.photos.push({
-      id: "autre", memberId: "99999999-9999-4999-8999-999999999999", etat: "precedente", jeton: "e".repeat(32), examenCodes: [],
+      id: "autre",
+      memberId: "99999999-9999-4999-8999-999999999999",
+      etat: "precedente",
+      jeton: "e".repeat(32),
+      examenCodes: [],
     });
-    const r = await retirerPhotoParLaConsole({ apporteurId: DOSSIER.id, photoId: "autre", motif: "autre", adminUserId: ADMIN });
+    const r = await retirerPhotoParLaConsole({
+      apporteurId: DOSSIER.id,
+      photoId: "autre",
+      motif: "autre",
+      adminUserId: ADMIN,
+    });
     expect(r.ok).toBe(false);
     expect(m.faux.etat.photos.find((p) => p["id"] === "autre")!["etat"]).toBe("precedente");
   });
@@ -142,22 +189,44 @@ describe("retirerPhotoParLaConsole", () => {
     // Le circuit de retrait ne lit pas l'interrupteur : c'est l'action de console (PR 3) qui choisit entre lui et l'ancien masquage.
     allumer(m.faux.etat, false, false);
     viderCacheInterrupteursEquipe();
-    m.faux.etat.members[0] = fiche({ photoUrl256: `/api/equipe/photo/${"c".repeat(32)}/256`, photoKind: "reelle", photoEtat: "validee", photoValideeAt: new Date() });
-    const r = await retirerPhotoParLaConsole({ apporteurId: DOSSIER.id, motif: "autre", adminUserId: ADMIN });
+    m.faux.etat.members[0] = fiche({
+      photoUrl256: `/api/equipe/photo/${"c".repeat(32)}/256`,
+      photoKind: "reelle",
+      photoEtat: "validee",
+      photoValideeAt: new Date(),
+    });
+    const r = await retirerPhotoParLaConsole({
+      apporteurId: DOSSIER.id,
+      motif: "autre",
+      adminUserId: ADMIN,
+    });
     expect(r.ok).toBe(true);
     // Reprise d'une photo d'avant A0-01 : une ligne `reprise` est créée puis retirée.
-    expect(m.faux.etat.photos[0]).toMatchObject({ origine: "reprise", etat: "retiree", jeton: "c".repeat(32), examenVerdict: "humain" });
+    expect(m.faux.etat.photos[0]).toMatchObject({
+      origine: "reprise",
+      etat: "retiree",
+      jeton: "c".repeat(32),
+      examenVerdict: "humain",
+    });
   });
 });
 
 describe("reprise d'une photo d'avant A0-01 (§ 4.6)", () => {
   it("sans verdict (jamais validée) : jamais éligible au retour", async () => {
     m.faux.etat.members[0] = fiche({
-      photoUrl256: `/api/equipe/photo/${"c".repeat(32)}/256`, photoUrl1024: `/api/equipe/photo/${"c".repeat(32)}/1024`,
-      photoKind: "reelle", photoStoragePath: join(d.prive, "x", "original.jpg"), photoEtat: "a_valider", photoValideeAt: null,
+      photoUrl256: `/api/equipe/photo/${"c".repeat(32)}/256`,
+      photoUrl1024: `/api/equipe/photo/${"c".repeat(32)}/1024`,
+      photoKind: "reelle",
+      photoStoragePath: join(d.prive, "x", "original.jpg"),
+      photoEtat: "a_valider",
+      photoValideeAt: null,
     });
     await deposer();
-    expect(m.faux.etat.photos.find((p) => p["origine"] === "reprise")).toMatchObject({ etat: "precedente", examenVerdict: null, jeton: "c".repeat(32) });
+    expect(m.faux.etat.photos.find((p) => p["origine"] === "reprise")).toMatchObject({
+      etat: "precedente",
+      examenVerdict: null,
+      jeton: "c".repeat(32),
+    });
     const r = await revenirPhotoPrecedente({ dossier: DOSSIER });
     expect(r.message).toBe("Aucune photo précédente n'est disponible.");
     verifierInvariant(m.faux.etat);
@@ -168,8 +237,12 @@ describe("reprise d'une photo d'avant A0-01 (§ 4.6)", () => {
     mkdirSync(join(d.prive, "x"), { recursive: true });
     writeFileSync(original, await imageNette());
     m.faux.etat.members[0] = fiche({
-      photoUrl256: `/api/equipe/photo/${"c".repeat(32)}/256`, photoUrl1024: `/api/equipe/photo/${"c".repeat(32)}/1024`,
-      photoKind: "reelle", photoStoragePath: original, photoEtat: "validee", photoValideeAt: new Date("2026-11-01T00:00:00Z"),
+      photoUrl256: `/api/equipe/photo/${"c".repeat(32)}/256`,
+      photoUrl1024: `/api/equipe/photo/${"c".repeat(32)}/1024`,
+      photoKind: "reelle",
+      photoStoragePath: original,
+      photoEtat: "validee",
+      photoValideeAt: new Date("2026-11-01T00:00:00Z"),
     });
     await deposer();
     const reprise = m.faux.etat.photos.find((p) => p["origine"] === "reprise")!;

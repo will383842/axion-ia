@@ -13,10 +13,10 @@ vi.mock("server-only", () => ({}));
 const m = vi.hoisted(() => ({
   faux: null as unknown as ReturnType<typeof import("./faux").creerFaux>,
   revalider: vi.fn(),
-  purge: vi.fn(async () => ({})),
+  purge: vi.fn(async (_chemins: string[], ..._reste: unknown[]) => ({})),
   alerte: vi.fn(async () => "envoye"),
   modele: vi.fn(),
-  plafonds: vi.fn(async () => ({ ok: true })),
+  plafonds: vi.fn(async (): Promise<{ ok: boolean; motif?: string }> => ({ ok: true })),
   unlink: vi.fn(),
   rm: vi.fn(),
 }));
@@ -27,7 +27,9 @@ vi.mock("@/lib/prisma", async () => {
 });
 vi.mock("next/cache", () => ({ revalidatePath: m.revalider }));
 vi.mock("@/server/cache/revalidate-and-purge", () => ({ revalidateAndPurge: m.purge }));
-vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({ alerterPhotoApporteur: m.alerte }));
+vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
+  alerterPhotoApporteur: m.alerte,
+}));
 vi.mock("@/server/content-gen/pages-collaborateurs/appel-modele", async (orig) => ({
   ...(await orig<typeof import("@/server/content-gen/pages-collaborateurs/appel-modele")>()),
   appelerModele: m.modele,
@@ -42,7 +44,16 @@ vi.mock("node:fs/promises", async (orig) => {
 
 import { viderCacheInterrupteursEquipe } from "../../interrupteurs";
 import { changerPhotoApporteur } from "../circuit";
-import { DOSSIER, ID_FICHE, allumer, dossiersTemporaires, fiche, imageNette, vider, IMG_OK } from "./faux";
+import {
+  DOSSIER,
+  ID_FICHE,
+  allumer,
+  dossiersTemporaires,
+  fiche,
+  imageNette,
+  vider,
+  IMG_OK,
+} from "./faux";
 import { fichiersPublicsPresents, jetonCourant, nom640, verifierInvariant } from "./harnais";
 
 let d: ReturnType<typeof dossiersTemporaires>;
@@ -197,14 +208,23 @@ describe("A0-01 : ce que le circuit ne fait pas", () => {
 
   it("la photo ne touche jamais la fiche hors pointeur (id, slug, statut inchangés) (f)", async () => {
     await deposer();
-    expect(m.faux.etat.members[0]).toMatchObject({ id: ID_FICHE, slug: "eloise", status: "publie" });
+    expect(m.faux.etat.members[0]).toMatchObject({
+      id: ID_FICHE,
+      slug: "eloise",
+      status: "publie",
+    });
   });
 
   it("ligne en examen depuis plus de 10 minutes : passée en non publiée / abandon", async () => {
     const vieille = new Date(Date.now() - 11 * 60_000);
     m.faux.etat.photos.push({
-      id: "x", memberId: ID_FICHE, apporteurId: DOSSIER.id, etat: "en_examen", creeAt: vieille,
-      examenCodes: [], origine: "espace",
+      id: "x",
+      memberId: ID_FICHE,
+      apporteurId: DOSSIER.id,
+      etat: "en_examen",
+      creeAt: vieille,
+      examenCodes: [],
+      origine: "espace",
     });
     await deposer();
     expect(m.faux.etat.photos.find((p) => p["id"] === "x")).toMatchObject({

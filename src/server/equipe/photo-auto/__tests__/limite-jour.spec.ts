@@ -2,8 +2,6 @@
  * @vitest-environment node
  */
 // T-PHO-10 : 3 changements par jour (heure de Paris), 10 examens par jour, sous verrou.
-import { existsSync, readdirSync } from "node:fs";
-import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.setConfig({ testTimeout: 120_000 });
@@ -11,10 +9,10 @@ vi.mock("server-only", () => ({}));
 const m = vi.hoisted(() => ({
   faux: null as unknown as ReturnType<typeof import("./faux").creerFaux>,
   revalider: vi.fn(),
-  purge: vi.fn(async () => ({})),
+  purge: vi.fn(async (_chemins: string[], ..._reste: unknown[]) => ({})),
   alerte: vi.fn(async () => "envoye"),
   modele: vi.fn(),
-  plafonds: vi.fn(async () => ({ ok: true })),
+  plafonds: vi.fn(async (): Promise<{ ok: boolean; motif?: string }> => ({ ok: true })),
   unlink: vi.fn(),
   rm: vi.fn(),
 }));
@@ -25,7 +23,9 @@ vi.mock("@/lib/prisma", async () => {
 });
 vi.mock("next/cache", () => ({ revalidatePath: m.revalider }));
 vi.mock("@/server/cache/revalidate-and-purge", () => ({ revalidateAndPurge: m.purge }));
-vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({ alerterPhotoApporteur: m.alerte }));
+vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
+  alerterPhotoApporteur: m.alerte,
+}));
 vi.mock("@/server/content-gen/pages-collaborateurs/appel-modele", async (orig) => ({
   ...(await orig<typeof import("@/server/content-gen/pages-collaborateurs/appel-modele")>()),
   appelerModele: m.modele,
@@ -58,14 +58,23 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-const deposer = async () => changerPhotoApporteur({ dossier: DOSSIER, octets: await imageNette(), origine: "espace" });
+const deposer = async () =>
+  changerPhotoApporteur({ dossier: DOSSIER, octets: await imageNette(), origine: "espace" });
 
 describe("jour de Paris", () => {
   it("minuit heure de Paris, été comme hiver, et jours de changement d'heure", () => {
-    expect(debutJourParis(new Date("2026-12-10T10:00:00Z")).toISOString()).toBe("2026-12-09T23:00:00.000Z");
-    expect(debutJourParis(new Date("2026-07-10T10:00:00Z")).toISOString()).toBe("2026-07-09T22:00:00.000Z");
-    expect(debutJourParis(new Date("2026-03-29T12:00:00Z")).toISOString()).toBe("2026-03-28T23:00:00.000Z");
-    expect(debutJourParis(new Date("2026-10-25T12:00:00Z")).toISOString()).toBe("2026-10-24T22:00:00.000Z");
+    expect(debutJourParis(new Date("2026-12-10T10:00:00Z")).toISOString()).toBe(
+      "2026-12-09T23:00:00.000Z",
+    );
+    expect(debutJourParis(new Date("2026-07-10T10:00:00Z")).toISOString()).toBe(
+      "2026-07-09T22:00:00.000Z",
+    );
+    expect(debutJourParis(new Date("2026-03-29T12:00:00Z")).toISOString()).toBe(
+      "2026-03-28T23:00:00.000Z",
+    );
+    expect(debutJourParis(new Date("2026-10-25T12:00:00Z")).toISOString()).toBe(
+      "2026-10-24T22:00:00.000Z",
+    );
   });
 });
 

@@ -47,7 +47,6 @@ import {
   purgerApresChangement,
   reprendreExistant,
   verrouillerFiche,
-  type ActionChangement,
   type Fiche,
 } from "./publier";
 import { TEXTES_PHOTO, texteRefus } from "./textes";
@@ -67,19 +66,34 @@ export interface ResultatPhotoAuto {
   endroits?: string[];
 }
 
-const indisponible = (): ResultatPhotoAuto => ({ etat: "verification_indisponible", message: TEXTES_PHOTO.indisponible });
+const indisponible = (): ResultatPhotoAuto => ({
+  etat: "verification_indisponible",
+  message: TEXTES_PHOTO.indisponible,
+});
 const limite = (): ResultatPhotoAuto => ({ etat: "limite_du_jour", message: TEXTES_PHOTO.limite });
-const refus = (motif: MotifRefusAuto): ResultatPhotoAuto => ({ etat: "a_refaire", message: texteRefus(motif), motif });
-const codeCourt = (e: unknown): string => (e as { code?: string })?.code ?? (e as Error)?.name ?? "inconnue";
+const refus = (motif: MotifRefusAuto): ResultatPhotoAuto => ({
+  etat: "a_refaire",
+  message: texteRefus(motif),
+  motif,
+});
+const codeCourt = (e: unknown): string =>
+  (e as { code?: string })?.code ?? (e as Error)?.name ?? "inconnue";
 
 function lireFiche(dossierId: string): Promise<Fiche | null> {
-  return prisma.teamMember.findUnique({ where: { apporteurReseauId: dossierId }, select: SELECT_FICHE });
+  return prisma.teamMember.findUnique({
+    where: { apporteurReseauId: dossierId },
+    select: SELECT_FICHE,
+  });
 }
 
 /** Une ligne « en examen » de plus de 10 minutes est une requête morte : abandon. */
 async function abandonnerAnciennes(memberId: string, maintenant: Date): Promise<void> {
   await prisma.teamMemberPhoto.updateMany({
-    where: { memberId, etat: "en_examen", creeAt: { lt: new Date(maintenant.getTime() - EXAMEN_ABANDON_MS) } },
+    where: {
+      memberId,
+      etat: "en_examen",
+      creeAt: { lt: new Date(maintenant.getTime() - EXAMEN_ABANDON_MS) },
+    },
     data: { etat: "non_publiee", raisonNonPublication: "abandon" },
   });
 }
@@ -112,7 +126,12 @@ function champsExamen(ex: ResultatExamen, maintenant: Date) {
     examenVerdict: ex.verdict,
     examenCodes: ex.verdict === "refus" ? ex.codes : [],
     ...(mesure
-      ? { examenModele: mesure.modele, examenVersion: mesure.version, examenDureeMs: mesure.dureeMs, examenAt: maintenant }
+      ? {
+          examenModele: mesure.modele,
+          examenVersion: mesure.version,
+          examenDureeMs: mesure.dureeMs,
+          examenAt: maintenant,
+        }
       : {}),
   };
 }
@@ -161,9 +180,17 @@ export async function changerPhotoApporteur(e: {
     if (cand.flou) {
       await prisma.teamMemberPhoto.update({
         where: { id: ligne.id },
-        data: { etat: "refusee", refusMotif: "floue", examenVerdict: "refus", examenCodes: ["floue"] },
+        data: {
+          etat: "refusee",
+          refusMotif: "floue",
+          examenVerdict: "refus",
+          examenCodes: ["floue"],
+        },
       });
-      await evenement(prisma, fiche.id, "photo_refusee_auto", "personne", { photoId: ligne.id, motif: "floue" });
+      await evenement(prisma, fiche.id, "photo_refusee_auto", "personne", {
+        photoId: ligne.id,
+        motif: "floue",
+      });
       return refus("floue");
     }
 
@@ -173,7 +200,10 @@ export async function changerPhotoApporteur(e: {
         where: { id: ligne.id },
         data: { etat: "refusee", refusMotif: ex.motif, ...champsExamen(ex, new Date()) },
       });
-      await evenement(prisma, fiche.id, "photo_refusee_auto", "personne", { photoId: ligne.id, motif: ex.motif });
+      await evenement(prisma, fiche.id, "photo_refusee_auto", "personne", {
+        photoId: ligne.id,
+        motif: ex.motif,
+      });
       return refus(ex.motif);
     }
     if (ex.verdict === "indisponible") {
@@ -184,13 +214,27 @@ export async function changerPhotoApporteur(e: {
     const jeton = randomBytes(16).toString("hex");
     jetonEcrit = jeton;
     await ecrireVariantesPubliques(jeton, cand.traitee);
-    await prisma.teamMemberPhoto.update({ where: { id: ligne.id }, data: champsExamen(ex, new Date()) });
+    await prisma.teamMemberPhoto.update({
+      where: { id: ligne.id },
+      data: champsExamen(ex, new Date()),
+    });
     const publie = await prisma.$transaction((tx) =>
-      publierDansTransaction(tx, { fiche, ligneId: ligne.id, jeton, action: "photo_publiee_auto", maintenant: new Date() }),
+      publierDansTransaction(tx, {
+        fiche,
+        ligneId: ligne.id,
+        jeton,
+        action: "photo_publiee_auto",
+        maintenant: new Date(),
+      }),
     );
     if (!publie.ok) {
       await mettreALEcart(jeton);
-      return await nonPubliee(fiche.id, ligne.id, publie.raison === "limite" ? "limite" : "erreur", {});
+      return await nonPubliee(
+        fiche.id,
+        ligne.id,
+        publie.raison === "limite" ? "limite" : "erreur",
+        {},
+      );
     }
     await apresPublication({
       fiche,
@@ -230,13 +274,18 @@ async function nonPubliee(
 // ───────────────────────────── revenir ─────────────────────────────
 
 /** Trie les lignes éligibles de la plus récente à la plus ancienne ; garde la première dont les fichiers existent. */
-async function precedenteUtilisable(memberId: string): Promise<(LignePhoto & { jeton: string | null; originalPath: string | null }) | null> {
-  const lignes = (await prisma.teamMemberPhoto.findMany({ where: { memberId } })) as unknown as Array<
-    LignePhoto & { jeton: string | null; originalPath: string | null }
-  >;
-  const candidates = lignes.filter(estEligibleAuRetour).sort(
-    (a, b) => (b.retireeAt ?? b.remplaceeAt)!.getTime() - (a.retireeAt ?? a.remplaceeAt)!.getTime(),
-  );
+async function precedenteUtilisable(
+  memberId: string,
+): Promise<(LignePhoto & { jeton: string | null; originalPath: string | null }) | null> {
+  const lignes = (await prisma.teamMemberPhoto.findMany({
+    where: { memberId },
+  })) as unknown as Array<LignePhoto & { jeton: string | null; originalPath: string | null }>;
+  const candidates = lignes
+    .filter(estEligibleAuRetour)
+    .sort(
+      (a, b) =>
+        (b.retireeAt ?? b.remplaceeAt)!.getTime() - (a.retireeAt ?? a.remplaceeAt)!.getTime(),
+    );
   for (const l of candidates) {
     if ((l.jeton && (await ecartees(l.jeton))) || (await originalLisible(l.originalPath))) return l;
   }
@@ -244,7 +293,9 @@ async function precedenteUtilisable(memberId: string): Promise<(LignePhoto & { j
   return null;
 }
 
-export async function revenirPhotoPrecedente(e: { dossier: DossierPhoto }): Promise<ResultatPhotoAuto> {
+export async function revenirPhotoPrecedente(e: {
+  dossier: DossierPhoto;
+}): Promise<ResultatPhotoAuto> {
   const maintenant = new Date();
   if (!(await photoAutoActive())) return indisponible();
   const fiche = await lireFiche(e.dossier.id);
@@ -264,7 +315,9 @@ export async function revenirPhotoPrecedente(e: { dossier: DossierPhoto }): Prom
     let image: Buffer;
     let regeneree: Extract<Candidate, { ok: true }> | null = null;
     if (cible.jeton && (await ecartees(cible.jeton))) {
-      image = await readFile(join(dossierEcarte(cible.jeton), nomDisque(cible.jeton, 640, "webp", false)));
+      image = await readFile(
+        join(dossierEcarte(cible.jeton), nomDisque(cible.jeton, 640, "webp", false)),
+      );
     } else {
       const c = await preparerCandidate(await readFile(cible.originalPath!));
       if (!c.ok) return indisponible();
@@ -273,11 +326,19 @@ export async function revenirPhotoPrecedente(e: { dossier: DossierPhoto }): Prom
     }
     const ex = await examinerPhotoSeule({ image, memberId: fiche.id });
     if (ex.verdict === "refus") {
-      await evenement(prisma, fiche.id, "photo_refusee_auto", "personne", { photoId: cible.id, motif: ex.motif, retour: true });
+      await evenement(prisma, fiche.id, "photo_refusee_auto", "personne", {
+        photoId: cible.id,
+        motif: ex.motif,
+        retour: true,
+      });
       return refus(ex.motif);
     }
     if (ex.verdict === "indisponible") {
-      await evenement(prisma, fiche.id, "photo_non_examinee", "personne", { photoId: cible.id, raison: ex.raison, retour: true });
+      await evenement(prisma, fiche.id, "photo_non_examinee", "personne", {
+        photoId: cible.id,
+        raison: ex.raison,
+        retour: true,
+      });
       return indisponible();
     }
 
@@ -292,7 +353,13 @@ export async function revenirPhotoPrecedente(e: { dossier: DossierPhoto }): Prom
     }
     const jetonFinal = jeton;
     const publie = await prisma.$transaction((tx) =>
-      publierDansTransaction(tx, { fiche, ligneId: cible.id, jeton: jetonFinal, action: "photo_revenue", maintenant: new Date() }),
+      publierDansTransaction(tx, {
+        fiche,
+        ligneId: cible.id,
+        jeton: jetonFinal,
+        action: "photo_revenue",
+        maintenant: new Date(),
+      }),
     );
     if (!publie.ok) {
       await mettreALEcart(jetonFinal);
@@ -333,7 +400,9 @@ function pointeurRetire(parLaPersonne: boolean) {
   };
 }
 
-export async function retirerPhotoParLaPersonne(e: { dossier: DossierPhoto }): Promise<ResultatPhotoAuto> {
+export async function retirerPhotoParLaPersonne(e: {
+  dossier: DossierPhoto;
+}): Promise<ResultatPhotoAuto> {
   const maintenant = new Date();
   if (!(await photoAutoActive())) return indisponible();
   const fiche = await lireFiche(e.dossier.id);
@@ -343,7 +412,9 @@ export async function retirerPhotoParLaPersonne(e: { dossier: DossierPhoto }): P
     const res = await prisma.$transaction(async (tx) => {
       await verrouillerFiche(tx, fiche.id);
       await reprendreExistant(tx, fiche, maintenant);
-      const actuelle = await tx.teamMemberPhoto.findFirst({ where: { memberId: fiche.id, etat: "publiee" } });
+      const actuelle = await tx.teamMemberPhoto.findFirst({
+        where: { memberId: fiche.id, etat: "publiee" },
+      });
       if (!actuelle) return null;
       const maj = await tx.teamMember.updateMany({
         where: { id: fiche.id, updatedAt: fiche.updatedAt, erasureRequestedAt: null },
@@ -352,7 +423,12 @@ export async function retirerPhotoParLaPersonne(e: { dossier: DossierPhoto }): P
       if (maj.count !== 1) return null;
       await tx.teamMemberPhoto.update({
         where: { id: actuelle.id },
-        data: { etat: "retiree", retireeAt: maintenant, retraitOrigine: "personne", retireePar: "personne" },
+        data: {
+          etat: "retiree",
+          retireeAt: maintenant,
+          retraitOrigine: "personne",
+          retireePar: "personne",
+        },
       });
       await evenement(tx, fiche.id, "photo_retiree_personne", "personne", { photoId: actuelle.id });
       return actuelle.jeton ?? null;
@@ -379,7 +455,8 @@ export async function retirerPhotoParLaConsole(e: {
   motif: string;
   adminUserId: string;
 }): Promise<ResultatRetraitConsole> {
-  if (!estMotifRetraitPhotoConsole(e.motif)) return { ok: false, erreur: "Motif de retrait inconnu." };
+  if (!estMotifRetraitPhotoConsole(e.motif))
+    return { ok: false, erreur: "Motif de retrait inconnu." };
   const maintenant = new Date();
   const fiche = await lireFiche(e.apporteurId);
   if (!fiche) return { ok: false, erreur: "Aucune fiche équipe pour cet apporteur." };
@@ -392,7 +469,12 @@ export async function retirerPhotoParLaConsole(e: {
         ? await tx.teamMemberPhoto.findUnique({ where: { id: e.photoId } })
         : await tx.teamMemberPhoto.findFirst({ where: { memberId: fiche.id, etat: "publiee" } });
       // Une photo d'une autre fiche, ou dans un autre état, n'existe pas pour cette action.
-      if (!cible || cible.memberId !== fiche.id || (cible.etat !== "publiee" && cible.etat !== "precedente")) return null;
+      if (
+        !cible ||
+        cible.memberId !== fiche.id ||
+        (cible.etat !== "publiee" && cible.etat !== "precedente")
+      )
+        return null;
       const etaitPubliee = cible.etat === "publiee";
       if (etaitPubliee) {
         const maj = await tx.teamMember.updateMany({
@@ -411,7 +493,10 @@ export async function retirerPhotoParLaConsole(e: {
           retraitMotif: e.motif,
         },
       });
-      await evenement(tx, fiche.id, "photo_retiree_console", e.adminUserId, { photoId: cible.id, motif: e.motif });
+      await evenement(tx, fiche.id, "photo_retiree_console", e.adminUserId, {
+        photoId: cible.id,
+        motif: e.motif,
+      });
       await tx.activityLog.create({
         data: {
           adminUserId: e.adminUserId,
@@ -421,7 +506,11 @@ export async function retirerPhotoParLaConsole(e: {
           changes: { membreId: fiche.id, photoId: cible.id, motif: e.motif, supprime: false },
         },
       });
-      return { photoId: cible.id, jeton: etaitPubliee ? (cible.jeton ?? null) : null, etaitPubliee };
+      return {
+        photoId: cible.id,
+        jeton: etaitPubliee ? (cible.jeton ?? null) : null,
+        etaitPubliee,
+      };
     });
     if (res === null) return { ok: false, erreur: "Photo introuvable ou déjà retirée." };
     if (res.etaitPubliee) await purgerApresChangement(fiche, res.jeton);
@@ -454,8 +543,17 @@ export async function lireHistoriquePhotos(memberId: string): Promise<PhotoHisto
     where: { memberId },
     orderBy: { creeAt: "desc" },
     select: {
-      id: true, etat: true, origine: true, examenVerdict: true, refusMotif: true, raisonNonPublication: true,
-      retraitOrigine: true, retraitMotif: true, creeAt: true, publieeAt: true, retireeAt: true,
+      id: true,
+      etat: true,
+      origine: true,
+      examenVerdict: true,
+      refusMotif: true,
+      raisonNonPublication: true,
+      retraitOrigine: true,
+      retraitMotif: true,
+      creeAt: true,
+      publieeAt: true,
+      retireeAt: true,
     },
   });
   return lignes;

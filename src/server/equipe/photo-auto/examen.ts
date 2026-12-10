@@ -4,7 +4,10 @@ import "server-only";
 // rien n'est publié, jamais. Aucun texte de la réponse du modèle n'est journalisé ni gardé.
 import { prisma } from "@/lib/prisma";
 import { computeClaudeCost } from "@/server/clients/claude-search";
-import { ErreurModele, appelerModele } from "@/server/content-gen/pages-collaborateurs/appel-modele";
+import {
+  ErreurModele,
+  appelerModele,
+} from "@/server/content-gen/pages-collaborateurs/appel-modele";
 import { MODELE_EXAMEN_IMAGE } from "@/server/content-gen/pages-collaborateurs/examen/consignes";
 import { examenPhotoVisionActif } from "@/server/equipe/interrupteurs";
 import { verifierPlafonds } from "@/server/equipe/textes/plafonds";
@@ -36,7 +39,13 @@ export type ResultatExamen =
   | { verdict: "indisponible"; raison: RaisonNonPublication; mesure: MesureExamen | null };
 
 /** Ordre de gravité : le motif montré à la personne est le premier code présent dans cette liste. */
-const PRIORITE: readonly MotifRefusAuto[] = ["contenu", "plusieurs_visages", "aucun_visage", "texte", "floue"];
+const PRIORITE: readonly MotifRefusAuto[] = [
+  "contenu",
+  "plusieurs_visages",
+  "aucun_visage",
+  "texte",
+  "floue",
+];
 
 /** Lecture STRICTE : un objet `{ "codes": [...] }`, codes de la liste fermée, rien d'autre. Sinon `null`. */
 export function lireCodesPhotoSeule(texte: string): CodePhotoSeule[] | null {
@@ -51,11 +60,19 @@ export function lireCodesPhotoSeule(texte: string): CodePhotoSeule[] | null {
   if (cles.length !== 1 || cles[0] !== "codes") return null;
   const codes = (json as { codes: unknown }).codes;
   if (!Array.isArray(codes)) return null;
-  if (!codes.every((c) => typeof c === "string" && (CODES_PHOTO_SEULE as readonly string[]).includes(c))) return null;
+  if (
+    !codes.every(
+      (c) => typeof c === "string" && (CODES_PHOTO_SEULE as readonly string[]).includes(c),
+    )
+  )
+    return null;
   return codes as CodePhotoSeule[];
 }
 
-export async function examinerPhotoSeule(e: { image: Buffer; memberId: string }): Promise<ResultatExamen> {
+export async function examinerPhotoSeule(e: {
+  image: Buffer;
+  memberId: string;
+}): Promise<ResultatExamen> {
   if (!(await examenPhotoVisionActif())) {
     return { verdict: "indisponible", raison: "vision_eteinte", mesure: null };
   }
@@ -83,7 +100,11 @@ export async function examinerPhotoSeule(e: { image: Buffer; memberId: string })
     });
   } catch (err) {
     const code = err instanceof ErreurModele ? err.code : "inconnue";
-    return { verdict: "indisponible", raison: code === "delai" ? "delai" : "erreur", mesure: mesure() };
+    return {
+      verdict: "indisponible",
+      raison: code === "delai" ? "delai" : "erreur",
+      mesure: mesure(),
+    };
   }
   // Le coût d'un appel abouti est inscrit au registre commun, sans aucune donnée de la personne.
   try {

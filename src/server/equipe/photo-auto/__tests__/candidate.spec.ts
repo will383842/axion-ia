@@ -28,13 +28,21 @@ describe("preparerCandidate : refus immédiats, ni ligne ni fichier", () => {
     expect(r).toMatchObject({ ok: false, erreur: "Format refusé : JPEG, PNG ou WebP seulement." });
   });
   it("moins de 400 px de côté", async () => {
-    const petite = await sharp({ create: { width: 300, height: 300, channels: 3, background: "#888" } }).jpeg().toBuffer();
+    const petite = await sharp({
+      create: { width: 300, height: 300, channels: 3, background: "#888" },
+    })
+      .jpeg()
+      .toBuffer();
     const r = await preparerCandidate(petite);
     expect(r).toMatchObject({ ok: false });
     expect((r as { erreur: string }).erreur).toContain("400");
   });
   it("plus de 40 millions de pixels", async () => {
-    const enorme = await sharp({ create: { width: 7000, height: 6000, channels: 3, background: "#888" } }).png({ compressionLevel: 9 }).toBuffer();
+    const enorme = await sharp({
+      create: { width: 7000, height: 6000, channels: 3, background: "#888" },
+    })
+      .png({ compressionLevel: 9 })
+      .toBuffer();
     const r = await preparerCandidate(enorme);
     expect(r.ok).toBe(false);
   });
@@ -46,11 +54,14 @@ describe("preparerCandidate : refus immédiats, ni ligne ni fichier", () => {
 });
 
 describe("netteté", () => {
-  it.each(["floue-1.jpg", "floue-2.jpg", "floue-3.jpg"])("%s est refusée comme floue", async (nom) => {
-    const r = await preparerCandidate(fixture(nom));
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(r.flou).toBe(true);
-  });
+  it.each(["floue-1.jpg", "floue-2.jpg", "floue-3.jpg"])(
+    "%s est refusée comme floue",
+    async (nom) => {
+      const r = await preparerCandidate(fixture(nom));
+      expect(r.ok).toBe(true);
+      if (r.ok) expect(r.flou).toBe(true);
+    },
+  );
   it.each(["nette-1.jpg", "nette-2.jpg", "nette-3.jpg"])("%s est acceptée", async (nom) => {
     const r = await preparerCandidate(fixture(nom));
     expect(r.ok).toBe(true);
@@ -63,7 +74,13 @@ describe("sans métadonnées", () => {
     const r = await preparerCandidate(await imageNette(800, true));
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    const tampons = [r.original, r.p640, r.traitee.v256, r.traitee.v1024, ...r.traitee.variantes.map((v) => v.octets)];
+    const tampons = [
+      r.original,
+      r.p640,
+      r.traitee.v256,
+      r.traitee.v1024,
+      ...r.traitee.variantes.map((v) => v.octets),
+    ];
     for (const t of tampons) {
       const meta = await sharp(t).metadata();
       expect(meta.exif).toBeUndefined();

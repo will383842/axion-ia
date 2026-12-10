@@ -4,9 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 const captureMessage = vi.fn();
-vi.mock("@sentry/nextjs", () => ({ captureMessage: (...a: unknown[]) => captureMessage(...a), captureException: vi.fn() }));
+vi.mock("@sentry/nextjs", () => ({
+  captureMessage: (...a: unknown[]) => captureMessage(...a),
+  captureException: vi.fn(),
+}));
 const sendTelegramRaw = vi.fn();
-vi.mock("@/server/notifications/channels/telegram", () => ({ sendTelegramRaw: (...a: unknown[]) => sendTelegramRaw(...a) }));
+vi.mock("@/server/notifications/channels/telegram", () => ({
+  sendTelegramRaw: (...a: unknown[]) => sendTelegramRaw(...a),
+}));
 const isDuplicate = vi.fn();
 const libererDedup = vi.fn();
 vi.mock("@/server/notifications/dedup", () => ({
@@ -17,7 +22,13 @@ vi.mock("@/server/notifications/dedup", () => ({
 import { alerterPhotoApporteur } from "../alerte-telegram";
 
 const SALON_MESSAGES = "-100000000002";
-const E = { photoId: "ph-1", apporteurId: "ap-1", prenom: "Éloïse", nom: "Lefèvre", evenement: "publiee" as const };
+const E = {
+  photoId: "ph-1",
+  apporteurId: "ap-1",
+  prenom: "Éloïse",
+  nom: "Lefèvre",
+  evenement: "publiee" as const,
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -34,7 +45,11 @@ describe("alerterPhotoApporteur", () => {
   it("un message par publication, dans « Message apporteur », prénom + initiale, lien de retrait", async () => {
     expect(await alerterPhotoApporteur(E)).toBe("envoye");
     expect(sendTelegramRaw).toHaveBeenCalledTimes(1);
-    const arg = sendTelegramRaw.mock.calls[0]![0] as { text: string; chatId: string; silent: boolean };
+    const arg = sendTelegramRaw.mock.calls[0]![0] as {
+      text: string;
+      chatId: string;
+      silent: boolean;
+    };
     expect(arg.chatId).toBe(SALON_MESSAGES);
     expect(arg.silent).toBe(false);
     expect(arg.text).toContain("Message apporteur");
@@ -55,7 +70,10 @@ describe("alerterPhotoApporteur", () => {
   it("dédoublonnée par photo et par événement", async () => {
     await alerterPhotoApporteur(E);
     await alerterPhotoApporteur({ ...E, evenement: "revenue" });
-    expect(isDuplicate.mock.calls.map((c) => c[1])).toEqual(["photo:ph-1:publiee", "photo:ph-1:revenue"]);
+    expect(isDuplicate.mock.calls.map((c) => c[1])).toEqual([
+      "photo:ph-1:publiee",
+      "photo:ph-1:revenue",
+    ]);
     isDuplicate.mockResolvedValueOnce(true);
     expect(await alerterPhotoApporteur(E)).toBe("deja_envoye");
     expect(sendTelegramRaw).toHaveBeenCalledTimes(2);
@@ -70,7 +88,8 @@ describe("alerterPhotoApporteur", () => {
   });
 
   it("salon non configuré : rien n'est envoyé", async () => {
-    for (const k of Object.keys(process.env)) if (k.startsWith("TELEGRAM_CHAT")) delete process.env[k];
+    for (const k of Object.keys(process.env))
+      if (k.startsWith("TELEGRAM_CHAT")) delete process.env[k];
     delete process.env["TELEGRAM_BOT_TOKEN"];
     await expect(alerterPhotoApporteur(E)).resolves.toBe("non_configure");
     expect(sendTelegramRaw).not.toHaveBeenCalled();

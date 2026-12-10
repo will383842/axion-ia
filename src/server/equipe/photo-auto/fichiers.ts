@@ -35,7 +35,10 @@ export function dossierEcarte(jeton: string): string {
 }
 
 /** Écrit l'original ré-encodé dans le dossier PRIVÉ (0700 / 0600), sous un nom aléatoire. Rend le chemin. */
-export async function ecrireOriginalPrive(octets: Buffer, format: "jpeg" | "png" | "webp"): Promise<string> {
+export async function ecrireOriginalPrive(
+  octets: Buffer,
+  format: "jpeg" | "png" | "webp",
+): Promise<string> {
   const ext = format === "jpeg" ? "jpg" : format;
   const chemin = join(racinePrivee(), randomUUID(), `original.${ext}`);
   await mkdir(dirname(chemin), { recursive: true, mode: 0o700 });
@@ -44,7 +47,10 @@ export async function ecrireOriginalPrive(octets: Buffer, format: "jpeg" | "png"
 }
 
 /** Écrit les 14 fichiers publics d'un jeton (non servis tant qu'aucune fiche ne pointe dessus). */
-export async function ecrireVariantesPubliques(jeton: string, traitee: PhotoTraitee): Promise<void> {
+export async function ecrireVariantesPubliques(
+  jeton: string,
+  traitee: PhotoTraitee,
+): Promise<void> {
   verifierJeton(jeton);
   const pub = racinePublique();
   await mkdir(pub, { recursive: true });

@@ -3,7 +3,13 @@
 
 export const VERSION_CONSIGNE_PHOTO = "photo-seule-v1";
 
-export const CODES_PHOTO_SEULE = ["aucun_visage", "plusieurs_visages", "texte", "contenu", "floue"] as const;
+export const CODES_PHOTO_SEULE = [
+  "aucun_visage",
+  "plusieurs_visages",
+  "texte",
+  "contenu",
+  "floue",
+] as const;
 export type CodePhotoSeule = (typeof CODES_PHOTO_SEULE)[number];
 
 export const CONSIGNE_PHOTO_SEULE =

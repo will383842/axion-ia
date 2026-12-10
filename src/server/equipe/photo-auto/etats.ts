@@ -6,13 +6,22 @@ export const EXAMENS_PAR_JOUR = 10;
 /** Une ligne « en examen » plus ancienne est une requête morte : elle passe en « non publiée / abandon ». */
 export const EXAMEN_ABANDON_MS = 600_000;
 
-export const ETATS_PHOTO = ["en_examen", "refusee", "non_publiee", "publiee", "precedente", "retiree"] as const;
+export const ETATS_PHOTO = [
+  "en_examen",
+  "refusee",
+  "non_publiee",
+  "publiee",
+  "precedente",
+  "retiree",
+] as const;
 export type EtatPhoto = (typeof ETATS_PHOTO)[number];
 
 export type OriginePhoto = "espace" | "ma_page" | "reprise";
-export type RaisonNonPublication = "vision_eteinte" | "delai" | "erreur" | "budget" | "limite" | "abandon";
+export type RaisonNonPublication =
+  "vision_eteinte" | "delai" | "erreur" | "budget" | "limite" | "abandon";
 export type MotifRefusAuto = "plusieurs_visages" | "aucun_visage" | "texte" | "contenu" | "floue";
-export type MotifRetraitConsole = "contenu_inapproprie" | "pas_la_personne" | "demande_de_la_personne" | "autre";
+export type MotifRetraitConsole =
+  "contenu_inapproprie" | "pas_la_personne" | "demande_de_la_personne" | "autre";
 export type VerdictExamen = "ok" | "refus" | "indisponible" | "humain";
 
 /** Les 9 états rendus à l'espace (E-20, pour DS-18). Aucun ne parle de validation par une personne. */
@@ -55,7 +64,9 @@ export interface LignePhoto {
  * Éligible au retour : précédente, ou retirée par la personne elle-même ; verdict acquis (ok ou humain).
  * Le contrôle des fichiers (original lisible OU variantes à l'écart) se fait dans le circuit, qui touche le disque.
  */
-export function estEligibleAuRetour(l: Pick<LignePhoto, "etat" | "retraitOrigine" | "examenVerdict">): boolean {
+export function estEligibleAuRetour(
+  l: Pick<LignePhoto, "etat" | "retraitOrigine" | "examenVerdict">,
+): boolean {
   if (l.examenVerdict !== "ok" && l.examenVerdict !== "humain") return false;
   if (l.etat === "precedente") return true;
   return l.etat === "retiree" && l.retraitOrigine === "personne";
@@ -99,7 +110,8 @@ export function etatPhotoEspace(e: {
     }
   }
   if (!e.aPhoto) {
-    if (d?.etat === "retiree") return d.retraitOrigine === "console" ? "retiree_par_axion" : "retiree_par_moi";
+    if (d?.etat === "retiree")
+      return d.retraitOrigine === "console" ? "retiree_par_axion" : "retiree_par_moi";
     return "sans_photo";
   }
   return "photo_en_place";
