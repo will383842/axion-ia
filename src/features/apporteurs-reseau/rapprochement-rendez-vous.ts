@@ -53,6 +53,7 @@ import {
   memePerimetre,
   siretNet,
 } from "./etablissement-presentation";
+import { estDossierEssai } from "./dossier-essai";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
 import { rendezVousRecevable } from "./regle-attribution";
@@ -398,7 +399,11 @@ export async function proposerPourRendezVous(e: {
   try {
     // Lot 5b : seules les propositions CRÉÉES ICI sont candidates à la validation automatique (un rejeu
     // ne revalide pas).
-    const auto = aEcrire.filter((a) => a.autoValidable);
+    // Plusieurs déclarations candidates à la validation automatique pour la MÊME réservation (deux
+    // établissements de la même entreprise, deux adresses du même domaine…) : l'outil ne choisit pas,
+    // tout reste proposé au dirigeant (jamais deux attributions automatiques sur un seul rendez-vous).
+    const candidatesAuto = aEcrire.filter((a) => a.autoValidable);
+    const auto = candidatesAuto.length === 1 ? candidatesAuto : [];
     const dejaLa =
       auto.length > 0
         ? new Set(
@@ -500,7 +505,8 @@ async function examinerPage(
       personneEmailHash: true,
       recueAt: true,
       // Lot 5b (AA1) : l'empreinte de l'e-mail de l'apporteur (jamais l'adresse) pour ne jamais le valider lui-même.
-      apporteur: { select: { emailHash: true } },
+      // Le SIREN de l'apporteur : un dossier d'essai (SIREN de la Société) n'est jamais validé sans clic.
+      apporteur: { select: { emailHash: true, siren: true } },
     },
   });
   if (candidates.length === 0) return;
@@ -591,6 +597,7 @@ async function examinerPage(
       // Apporteur inconnu (empreinte absente) : on ne peut pas exclure que ce soit lui, donc pas d'automatique.
       autoValidable =
         !!empreinteApporteur &&
+        !estDossierEssai(c.apporteur?.siren ?? null) &&
         !rdv.empreintes.includes(empreinteApporteur) &&
         decisionValidationAuto({
           adresseReservation: rdv.adresse,

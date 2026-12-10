@@ -830,6 +830,29 @@ describe("proposerPourRendezVous : règle « reservation » (lot 5b)", () => {
       expect(bd.validations).toHaveLength(0);
     });
 
+    it("dossier d'essai (SIREN de la Société) : proposition seulement, jamais validée sans clic", async () => {
+      avec({ apporteur: { emailHash: "h:paul@exemple.fr", siren: "108018631" } });
+      evenement("e1", "dirigeant@acme-industrie.fr");
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
+      expect(bd.validations).toHaveLength(0);
+    });
+
+    it("deux déclarations candidates pour la même réservation : aucune validée, les deux proposées", async () => {
+      avec();
+      presentation("p2", {
+        apporteurId: "app-autre",
+        apporteur: { emailHash: "h:luc@exemple.fr" },
+        personneEmail: "enc:direction@acme-industrie.fr",
+        personneEmailHash: "h:direction@acme-industrie.fr",
+      });
+      bd.reservations.find((r) => r.presentationId === "p2")!.regle = "reservation";
+      // Un AUTRE établissement de la même entreprise (contrat 2.6 : par établissement).
+      bd.etablissements.find((r) => r.presentationId === "p2")!.siret = SIRET_B;
+      evenement("e1", "dirigeant@acme-industrie.fr");
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(2);
+      expect(bd.validations).toHaveLength(0);
+    });
+
     it("une proposition déjà créée (rejeu) ne revalide pas", async () => {
       avec();
       evenement("e1", "dirigeant@acme-industrie.fr");
