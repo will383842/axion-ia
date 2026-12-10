@@ -58,7 +58,9 @@ export function etatPourApporteur(
           etat: "terminee",
           jusquAu: reservation.validee ? p.protegeeJusquAt : reservation.reserveeJusquAt,
         };
-      return { etat: "expiree", jusquAu: fin };
+      // Sans ligne de réservation : « Expirée » seul. `fin` (protection à 6 mois) peut être dans le
+      // futur ; une date d'expiration à venir serait fausse.
+      return { etat: "expiree", jusquAu: null };
     case "deja_connue":
     case "hors_champ":
       return { etat: "non_disponible", jusquAu: null };

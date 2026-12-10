@@ -56,7 +56,9 @@ export function EcranReseauKit({
               <span className="text-fg-soft block font-bold">{T.etape(e.numero)}</span>
               <span className="block font-bold">{e.titre}</span>
               <span className="block">{e.texte}</span>
-              {e.repereEcran ? <span className="text-fg-soft block">{e.repereEcran}</span> : null}
+              {e.repereEcran ? (
+                <span className="text-fg-soft block">{T.repere(e.repereEcran)}</span>
+              ) : null}
             </li>
           ))}
         </ol>

@@ -236,13 +236,8 @@ describe("apporteur 2.6 (sans ligne de réservation) : rien ne change", () => {
         ["confirmee", "2027-04-03"],
         ["expiree", "2027-04-03"],
       ],
-      terminee: [
-        ["expiree", "2027-04-03"],
-        ["expiree", "2027-04-03"],
-        ["expiree", "2027-04-03"],
-        ["expiree", "2027-04-03"],
-        ["expiree", "2027-04-03"],
-      ],
+      // Sans réservation, « Expirée » seul : jamais la fin de protection (date future).
+      terminee: Array(5).fill(["expiree", null]),
       deja_connue: Array(5).fill(["non_disponible", null]),
       hors_champ: Array(5).fill(["non_disponible", null]),
     };
@@ -255,5 +250,28 @@ describe("apporteur 2.6 (sans ligne de réservation) : rien ne change", () => {
           attendu[s]![i],
         );
       }
+  });
+});
+
+describe("2.6, `terminee` sans réservation : aucune date future sur les 3 écrans", () => {
+  const fmt = (d: Date) => d.toISOString().slice(0, 10);
+  it("Vos déclarations, accueil et Mes commissions n'annoncent aucune date future", async () => {
+    poser("terminee", null);
+    const maintenant = jour(61);
+    const { decl, espace } = await lesDeuxEcrans(maintenant);
+    // Vos déclarations
+    expect(decl.etat).toBe("expiree");
+    expect(decl.jusquAu).toBeNull();
+    expect(texteEtat(decl.etat, decl.jusquAu, fmt)).toBe("Expirée");
+    // Accueil de l'espace apporteur : même fonction, même texte.
+    const accueil = etatPourApporteur(presentations[0] as never, maintenant);
+    expect(accueil).toEqual({ etat: "expiree", jusquAu: null });
+    expect(texteEtat(accueil!.etat, accueil!.jusquAu, fmt)).not.toContain("2027");
+    // Mes commissions
+    const dateFuture = (d: Date | null | undefined) =>
+      d != null && d.getTime() > maintenant.getTime();
+    expect(dateFuture(espace.jusquAu)).toBe(false);
+    expect(dateFuture(espace.reserveeJusquAu)).toBe(false);
+    expect(texteEtat(espace.etat, espace.jusquAu ?? null, fmt)).not.toContain("2027");
   });
 });
