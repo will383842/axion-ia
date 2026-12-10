@@ -1,11 +1,8 @@
 // Helpers partagés pour les sitemaps images des villes françaises.
-// Utilisé par les 3 Route Handlers :
-//   - sitemap-images-villes-t1.xml (pop >= 100 000)
-//   - sitemap-images-villes-t2.xml (50 000 – 99 999)
-//   - sitemap-images-villes-t3-t4.xml (5 000 – 49 999)
-//
-// Spec Google Image Sitemap 1.1 + recommandation image:geo_location pour
-// Google Images domination locale (audit image-bank-complet 2026-05-20).
+// Seul `sitemap-images-villes-t1.xml` (pop >= 100 000) est vivant : les routes t2 et
+// t3-t4 sont supprimées (corr-plans-images, 2026-12). Il utilise `buildPlanImagesVillesXml`
+// (`image:loc` seul). `buildVilleUrlBlock` / `buildVillesSitemapXml` émettent encore les
+// balises abandonnées par Google : ne plus les appeler (gardés tant que leur test les fige).
 
 import type { VilleData } from "@/content/villes/data/types";
 import { escapeXml } from "@/lib/xml";
@@ -104,6 +101,48 @@ export function buildVillesSitemapXml(
   <!-- ${comment} — ${villes.length} URLs -->
   <!-- CC BY 4.0 — © 2026 Axion-IA -->
 ${urlBlocks.join("\n")}
+</urlset>
+`;
+}
+
+/** Un même visuel ne peut pas être déclaré sur plus de ce nombre d'URL de villes. */
+export const MAX_VILLES_PAR_VISUEL = 3;
+
+/**
+ * Plan d'images des villes : `<image:loc>` seul (Google a abandonné title, caption,
+ * geo_location et license en 2022). Une ville sans visuel propre (`getImageSlug`
+ * rend `null`) ne déclare AUCUNE image, et un visuel partagé par plus de
+ * `MAX_VILLES_PAR_VISUEL` villes n'est déclaré pour aucune : un visuel générique répété
+ * sur des dizaines d'URL ne dit rien à Google Images.
+ */
+export function buildPlanImagesVillesXml(
+  villes: ReadonlyArray<VilleData>,
+  getImageSlug: (v: VilleData) => string | null,
+  comment: string,
+): string {
+  const parVisuel = new Map<string, number>();
+  for (const v of villes) {
+    const slug = getImageSlug(v);
+    if (slug) parVisuel.set(slug, (parVisuel.get(slug) ?? 0) + 1);
+  }
+  const blocs: string[] = [];
+  let nb = 0;
+  for (const v of villes) {
+    const slug = getImageSlug(v);
+    if (!slug || (parVisuel.get(slug) ?? 0) > MAX_VILLES_PAR_VISUEL) continue;
+    nb += 1;
+    blocs.push(`  <url>
+    <loc>${SITE_BASE}/fr/implantations/${v.region}/${v.slug}</loc>
+    <image:image>
+      <image:loc>${SITE_BASE}/images/${slug}.webp</image:loc>
+    </image:image>
+  </url>`);
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <!-- ${comment} — ${nb} URLs -->
+${blocs.join("\n")}
 </urlset>
 `;
 }
