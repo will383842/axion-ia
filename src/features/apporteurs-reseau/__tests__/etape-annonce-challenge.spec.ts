@@ -61,7 +61,12 @@ vi.mock("../alerte-interne", () => ({
 }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("../jeton", () => ({ urlDossier: (id: string) => `https://exemple.test/dossier/${id}` }));
-vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
+vi.mock("@/lib/pii-crypto", () => ({
+  decryptPii: (v: string) => {
+    if (v.startsWith("CORROMPU")) throw new Error("tag invalide");
+    return v;
+  },
+}));
 
 import { phrasesDeLEncart } from "../challenge-regles";
 import { compterDestinataires, etapeAnnonceChallenge } from "../etape-annonce-challenge";
@@ -388,6 +393,39 @@ describe("la forme de l'envoi", () => {
     expect(h.envois.map((e) => e["entityId"])).toEqual([id(31)]);
     expect(h.challenges[0]!["annonceDecision"]).toBe("envoyee");
     expect(new Set(h.lignes.map((l) => l["apporteurId"])).size).toBe(31);
+  });
+  it("125 destinataires, 5 passages : personne perdue, aucun doublon, alertes exactes", async () => {
+    challenge();
+    for (let n = 1; n <= 125; n++) h.apporteurs.push(apporteur(n));
+    const jours = ["20", "21", "22", "23", "24"];
+    for (const j of jours) await etapeAnnonceChallenge(new Date(`2026-12-${j}T08:00:00Z`));
+    const ids = h.envois.map((e) => e["entityId"]);
+    expect(ids).toHaveLength(125);
+    expect(new Set(ids).size).toBe(125);
+    expect(new Set(h.lignes.map((l) => l["apporteurId"])).size).toBe(125);
+    expect(h.challenges[0]!["annonceDecision"]).toBe("envoyee");
+    const codes = h.alertes.map((a) => a["code"]);
+    expect(codes.filter((c) => c === "challenge_annonce_plafond")).toHaveLength(4);
+    expect(codes).not.toContain("challenge_annonce_expiree");
+  });
+  it("vague entamée : elle ne passe jamais à « expiree », même hors fenêtre", async () => {
+    challenge();
+    for (let n = 1; n <= 31; n++) h.apporteurs.push(apporteur(n));
+    await etapeAnnonceChallenge(JOUR_J);
+    h.envois = [];
+    await etapeAnnonceChallenge(new Date("2026-12-28T08:00:00Z"));
+    expect(h.envois.map((e) => e["entityId"])).toEqual([id(31)]);
+    expect(h.alertes.map((a) => a["code"])).not.toContain("challenge_annonce_expiree");
+    expect(h.challenges[0]!["annonceDecision"]).toBe("envoyee");
+  });
+  it("fiche au chiffrement illisible : exclue, signalée sans donnée, les autres partent", async () => {
+    challenge();
+    h.apporteurs.push(apporteur(1, { email: "CORROMPU-x" }), apporteur(2));
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois.map((e) => e["entityId"])).toEqual([id(2)]);
+    const al = h.alertes.find((a) => a["code"] === "challenge_annonce_fiche_illisible");
+    expect(al).toBeDefined();
+    expect(JSON.stringify(al)).not.toContain("CORROMPU");
   });
   it("titre refusé par le filtre de formules : alerte, aucun envoi, décision inchangée", async () => {
     challenge({ titre: "Dernière chance, ne ratez pas cette prime" });

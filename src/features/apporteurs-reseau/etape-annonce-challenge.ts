@@ -82,6 +82,7 @@ function regleDe(c: ChallengeAAnnoncer): { principale: string; rassurance: strin
  */
 async function destinatairesDe(
   c: ChallengeAAnnoncer & { annonceDecideeAt: Date },
+  illisibles: string[] = [],
 ): Promise<Destinataire[]> {
   const jour = jourAnnonce({ debutLe: jourDe(c.debutLe), annonceDecideeAt: c.annonceDecideeAt });
   const lus = (await prisma.apporteurReseau.findMany({
@@ -133,9 +134,21 @@ async function destinatairesDe(
       })
     ).map((l) => l.apporteurId),
   );
+  const lisible = (a: { id: string; prenom: string; nom: string; email: string }): boolean => {
+    try {
+      decryptPii(a.prenom);
+      decryptPii(a.nom);
+      decryptPii(a.email);
+      return true;
+    } catch {
+      illisibles.push(a.id);
+      return false;
+    }
+  };
   return lus
     .filter(
       (a) =>
+        !traites.has(a.id) &&
         a.statut === "signe" &&
         a.signeParSocieteAt !== null &&
         jourParisDe(a.signeParSocieteAt) < jour &&
@@ -143,13 +156,13 @@ async function destinatairesDe(
         a.effaceLe === null &&
         !retires.has(a.id) &&
         !exclus.has(a.id) &&
+        lisible(a) &&
         !estDossierEssaiParIdentite({
           siren: a.siren,
           nomClair: decryptPii(a.nom),
           emailClair: decryptPii(a.email),
           noteInterne: a.noteInterne,
-        }) &&
-        !traites.has(a.id),
+        }),
     )
     .map((a) => ({
       id: a.id,
@@ -203,7 +216,18 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
     const debutLe = jourDe(c.debutLe);
     const jour = jourAnnonce({ debutLe, annonceDecideeAt: decideeAt });
     if (aujourdhui < jour) continue;
+    // Une vague ENTAMÉE (au moins une ligne) n'expire plus : elle continue, 30 par passage quotidien,
+    // jusqu'à ce que tout le monde soit servi. L'expiration ne vaut que si aucune ligne n'existe.
+    const dejaEntamee =
+      (
+        await prisma.challengeAnnonce.findMany({
+          where: { challengeId: c.id },
+          select: { apporteurId: true },
+          take: 1,
+        })
+      ).length > 0;
     if (
+      !dejaEntamee &&
       !annonceDansSaFenetre(
         { debutLe, finLe: jourDe(c.finLe), annonceDecideeAt: decideeAt },
         aujourdhui,
@@ -243,7 +267,18 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
       continue;
     }
 
-    const aTraiter = await destinatairesDe({ ...c, annonceDecideeAt: decideeAt });
+    const illisibles: string[] = [];
+    const aTraiter = await destinatairesDe({ ...c, annonceDecideeAt: decideeAt }, illisibles);
+    if (illisibles.length > 0)
+      await alerteInterne({
+        jobId: `challenge-annonce-illisibles-${c.id}-${aujourdhui}`,
+        code: "challenge_annonce_fiche_illisible",
+        titre: "Annonce d'un challenge : fiche illisible exclue",
+        message: `${illisibles.length} fiche(s) au chiffrement illisible ont été exclues de l'annonce. À vérifier dans la console ; aucune donnée n'est journalisée.`,
+        cibleType: "ChallengeApporteur",
+        cibleId: c.id,
+        maintenant,
+      });
     const lot = aTraiter.slice(0, PLAFOND_ANNONCES_PAR_PASSAGE);
     if (aTraiter.length > lot.length)
       await alerteInterne({
