@@ -73,6 +73,8 @@ export function fautes(sources: Source[]): string[] {
         if (n < 14 || (n < 16 && !estGraphique(chemin))) f.push(`${chemin} : text-[${n}px]`);
       }
     }
+    if (/(?<![a-z])(?:rgba?|hsla?)\(/i.test(texte))
+      f.push(`${chemin} : couleur rgb()/rgba()/hsl() en dur`);
     for (const m of texte.matchAll(/rounded-\[(\d+(?:\.\d+)?)px\]/g))
       if (Number(m[1]) > 8) f.push(`${chemin} : rounded-[${m[1]}px] > 8 px`);
     if (!estDemo(chemin) && /\d+ ?€/.test(texte)) f.push(`${chemin} : montant en dur`);
@@ -143,6 +145,17 @@ describe("garde V10 : rougissement prouvé sur des sources factices", () => {
     expect(fautes(src("X.tsx", "c='bg-[var(--color-primary)]'"))).toHaveLength(1);
     expect(fautes(src("X.tsx", 'c="bg-[#b23f16]"'))).toHaveLength(1);
     expect(fautes(src("X.tsx", 'c="bg-terracotta"'))).toEqual([]);
+  });
+  it("rougit sur une couleur rgb(), rgba(), hsl() ou hsla() en dur, pas sur color-mix", () => {
+    expect(fautes(src("X.tsx", 'c="shadow-[0_1px_2px_rgb(42_37_32/0.06)]"'))).toHaveLength(1);
+    expect(fautes(src("X.tsx", 'c="shadow-[0_1px_2px_rgba(42,37,32,0.06)]"'))).toHaveLength(1);
+    expect(fautes(src("X.tsx", 'c="bg-[hsl(20_10%_20%)]"'))).toHaveLength(1);
+    expect(fautes(src("X.tsx", 'c="bg-[hsla(20,10%,20%,0.5)]"'))).toHaveLength(1);
+    expect(
+      fautes(
+        src("X.tsx", 'c="shadow-[0_1px_2px_color-mix(in_srgb,var(--color-mocha)_6%,transparent)]"'),
+      ),
+    ).toEqual([]);
   });
   it("rougit sur un rayon arbitraire > 8 px", () => {
     expect(fautes(src("X.tsx", 'c="rounded-[12px]"'))).toHaveLength(1);

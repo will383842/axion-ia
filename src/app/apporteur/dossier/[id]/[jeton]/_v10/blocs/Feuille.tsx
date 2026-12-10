@@ -1,10 +1,13 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 import { TEXTES_COMMUNS } from "../textes-v10/communs";
 
 /**
- * Feuille ouvrante en `<details>` (aucun JavaScript) : feuille basse sous 768 px, panneau de 480 px
- * à droite au-dessus. `ouverture` = le libellé du résumé, qui devient « Fermer » une fois ouvert. Serveur.
+ * Feuille ouvrante en API Popover native (aucun JavaScript client) : feuille basse sous 768 px,
+ * panneau de 480 px à droite au-dessus. Le bouton « Fermer » est DANS le panneau, en haut, donc
+ * toujours visible et atteignable ; le fond semi-opaque (`::backdrop`) ferme au clic ; Échap ferme ;
+ * le focus entre dans le panneau à l'ouverture (`autofocus` sur « Fermer ») et revient au bouton
+ * d'origine à la fermeture : tout cela est fait par le navigateur. Serveur.
  */
 export function Feuille({
   titre,
@@ -15,16 +18,40 @@ export function Feuille({
   ouverture: string;
   children: ReactNode;
 }) {
+  const id = `feuille-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
-    <details className="group">
-      <summary className="bg-terracotta focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer list-none items-center rounded-xl px-5 text-[17px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
-        <span className="group-open:hidden">{ouverture}</span>
-        <span className="hidden group-open:inline">{TEXTES_COMMUNS.fermer}</span>
-      </summary>
-      <div className="bg-paper border-border fixed inset-x-0 bottom-0 z-40 max-h-[85dvh] overflow-y-auto rounded-t-2xl border p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_32px_-12px_rgb(42_37_32/0.3)] md:inset-y-0 md:right-0 md:left-auto md:max-h-none md:w-[480px] md:rounded-none md:rounded-l-2xl md:pb-5">
-        <h3 className="text-fg mb-4 text-[22px] font-extrabold">{titre}</h3>
+    <>
+      <button
+        type="button"
+        popoverTarget={id}
+        popoverTargetAction="show"
+        className="bg-terracotta focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl px-5 text-[17px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+      >
+        {ouverture}
+      </button>
+      <div
+        id={id}
+        popover="auto"
+        role="dialog"
+        aria-labelledby={`${id}-titre`}
+        className="bg-paper border-border fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-auto max-w-none overflow-y-auto rounded-t-2xl border p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_32px_-12px_color-mix(in_srgb,var(--color-mocha)_30%,transparent)] backdrop:bg-[color-mix(in_srgb,var(--color-mocha)_45%,transparent)] md:inset-y-0 md:right-0 md:left-auto md:max-h-none md:w-[480px] md:rounded-none md:rounded-l-2xl md:pb-5"
+      >
+        <div className="bg-paper sticky top-[-1.25rem] z-10 -mx-5 -mt-5 mb-4 flex items-center justify-between gap-3 px-5 pt-5 pb-2">
+          <h3 id={`${id}-titre`} className="text-fg text-[22px] font-extrabold">
+            {titre}
+          </h3>
+          <button
+            type="button"
+            popoverTarget={id}
+            popoverTargetAction="hide"
+            autoFocus
+            className="border-border text-fg focus-visible:outline-terracotta inline-flex min-h-[48px] min-w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-xl border px-4 text-[17px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+          >
+            {TEXTES_COMMUNS.fermer}
+          </button>
+        </div>
         {children}
       </div>
-    </details>
+    </>
   );
 }

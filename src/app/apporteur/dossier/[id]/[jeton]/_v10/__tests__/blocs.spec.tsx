@@ -91,19 +91,34 @@ describe("blocs V10", () => {
     expect(h).toContain('role="alert"');
   });
 
-  it("Feuille : <details>, résumé cliquable, feuille basse puis panneau de 480 px", () => {
+  it("Feuille : popover natif, Fermer DANS le panneau, fond cliquable, focus sur Fermer, sans JavaScript", () => {
+    // Les noms d'attributs HTML sont insensibles à la casse : on normalise la sortie du rendu.
     const h = html(
       <Feuille titre="Déclarer" ouverture="Déclarer une entreprise">
         <p>corps</p>
       </Feuille>,
-    );
-    expect(h).toContain("<details");
-    expect(h).toContain("<summary");
+    ).replace(/popovertarget(action)?=/gi, (m) => m.toLowerCase());
+    expect(h).toContain('popover="auto"');
+    expect(h).toContain('popovertargetaction="show"');
     expect(h).toContain("Déclarer une entreprise");
-    expect(h).toContain("Fermer");
     expect(h).toContain("md:w-[480px]");
     expect(h).toContain("corps");
     expect(h).toContain("min-h-[48px]");
+    // Fond semi-opaque : le clic hors panneau ferme (light dismiss natif).
+    expect(h).toContain("backdrop:bg-[color-mix");
+    // Le bouton Fermer est dans le panneau, avant le corps, et reçoit le focus à l'ouverture.
+    const panneau = h.slice(h.indexOf('popover="auto"'));
+    const posFermer = panneau.indexOf("Fermer");
+    expect(posFermer).toBeGreaterThan(-1);
+    expect(posFermer).toBeLessThan(panneau.indexOf("corps"));
+    expect(h).toContain('popovertargetaction="hide"');
+    expect(h).toContain("autofocus");
+    // Le bouton d'ouverture et le panneau partagent le même identifiant.
+    const ids = [...h.matchAll(/popovertarget="([^"]+)"/g)].map((m) => m[1]);
+    expect(new Set(ids).size).toBe(1);
+    expect(h).toContain(`id="${ids[0]}"`);
+    expect(h).toContain('role="dialog"');
+    expect(h).not.toContain("<details");
   });
 
   it("BoutonPrincipal : brique, 56 px, 17 px, lien", () => {

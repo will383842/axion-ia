@@ -3,5 +3,4 @@ export const TEXTES_COMMUNS = {
   reessayer: "Réessayer",
   problemeSurvenu: "Un problème est survenu.",
   fermer: "Fermer",
-  plusDActions: "Plus d'actions…",
 } as const;
