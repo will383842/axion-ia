@@ -47,6 +47,7 @@ import {
 } from "@/lib/equipe/donnees/questionnaires";
 import { questionsAmeliorables } from "@/lib/equipe/sections-page";
 import { prisma } from "@/lib/prisma";
+import { demanderPreparation } from "@/server/equipe/chef/demander";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { ecrireTexte, type ClientTextes } from "@/server/equipe/textes/ecrire";
 
@@ -348,6 +349,13 @@ async function traiterPreparation(fd: FormData): Promise<string> {
       return `${base}/ma-page?e=erreur`;
     }
     await viderBrouillon(dossier.id);
+    // Lot 5 « Ma page web » : fiche avec accord v3 (lu en base) ET `equipe.preparation_auto` allumé = l'équipe d'agents
+    // IA la prépare. Éteint ou accord v2 : rien ne change (aperçu, puis Will). Ne lève jamais, ne publie jamais.
+    await demanderPreparation({
+      memberId: r.memberId,
+      origine: "preparation_apporteur",
+      demandePar: "personne",
+    }).catch(() => undefined);
     return `${base}/ma-page`;
   } catch {
     signalerErreur();
