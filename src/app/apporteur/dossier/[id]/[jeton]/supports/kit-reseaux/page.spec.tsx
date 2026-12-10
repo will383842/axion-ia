@@ -61,7 +61,6 @@ vi.mock("@/features/apporteurs-reseau/supports/reseaux", () => {
         court: "Court démo",
         moyen: "Moyen démo",
         long: "Long démo",
-        longSansLien: "Sans lien démo",
       },
       reseaux: [
         reseau("facebook", "Facebook", [spec("banniere-telephone", "Bannière pour téléphone")]),
@@ -173,7 +172,7 @@ describe("la vue du kit", () => {
   } as const;
   const kit = {
     personne: { url: "https://x.test/p" },
-    descriptif: { titre: "T", court: "C", moyen: "M", long: "L", longSansLien: "S" },
+    descriptif: { titre: "T", court: "C", moyen: "M", long: "L" },
     reseaux: [
       {
         cle: "facebook",

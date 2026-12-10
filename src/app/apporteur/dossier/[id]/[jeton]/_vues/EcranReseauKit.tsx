@@ -100,9 +100,9 @@ export function EcranReseauKit({
           <p className="text-[18px] font-bold">{T.champ(c.champ, c.max)}</p>
           <textarea
             readOnly
-            rows={c.longueur === "long" || c.longueur === "long-sans-lien" ? 8 : 3}
+            rows={c.longueur === "long" ? 8 : 3}
             aria-label={`${reseau.nom} : ${c.champ}`}
-            defaultValue={descriptif[c.longueur === "long-sans-lien" ? "longSansLien" : c.longueur]}
+            defaultValue={descriptif[c.longueur]}
             className={CHAMP}
             data-champ={c.longueur}
           />
