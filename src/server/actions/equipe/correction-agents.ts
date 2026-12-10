@@ -53,6 +53,7 @@ export async function demanderCorrectionAuxAgents(
     memberId: m.id,
     origine: "correction_console",
     demandePar: userId,
+    updatedAt: m.updatedAt,
   });
   if (r.ok) return "ok";
   switch (r.motif) {

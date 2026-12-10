@@ -136,7 +136,7 @@ describe("executerChef (lot 5)", () => {
     });
     expect(await executerChef("c1", deps)).toBe("non_rendu");
     expect(d.ameliorer).not.toHaveBeenCalled();
-    expect(statutsEcrits(db)).toEqual([]);
+    expect(statutsEcrits(db)).toEqual(["en_apercu"]);
     expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "accord_v3_absent");
   });
 
@@ -149,7 +149,7 @@ describe("executerChef (lot 5)", () => {
       },
     });
     expect(await executerChef("c1", deps)).toBe("non_prete");
-    expect(statutsEcrits(db)).toEqual([]);
+    expect(statutsEcrits(db)).toEqual(["en_apercu"]);
     expect(d.alerterPrete).not.toHaveBeenCalled();
     expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "constat_majeur");
   });
@@ -159,22 +159,47 @@ describe("executerChef (lot 5)", () => {
     async (verdict) => {
       const { db, deps } = monter({ examen: { etat: "termine", verdict, raisons: [] } });
       expect(await executerChef("c1", deps)).toBe("non_prete");
-      expect(statutsEcrits(db)).toEqual([]);
+      expect(statutsEcrits(db)).toEqual(["en_apercu"]);
     },
   );
+
+  it("échec d'examen depuis a_valider : la fiche revient en a_valider (garde conditionnelle)", async () => {
+    const { db, deps } = monter({
+      ligne: {
+        id: "c1",
+        memberId: "m1",
+        nature: "chef",
+        etat: "en_attente",
+        constats: { depuis: "a_valider" },
+      },
+      examen: { etat: "termine", verdict: "a_refaire", raisons: [] },
+    });
+    expect(await executerChef("c1", deps)).toBe("non_prete");
+    expect(statutsEcrits(db)).toEqual(["a_valider"]);
+    expect(db.teamMember.updateMany).toHaveBeenCalledWith({
+      where: { id: "m1", status: "en_preparation" },
+      data: { status: "a_valider" },
+    });
+  });
+
+  it("échec d'examen depuis en_apercu : la fiche revient en en_apercu", async () => {
+    const { db, deps } = monter({ examen: { etat: "termine", verdict: "bloquee", raisons: [] } });
+    expect(await executerChef("c1", deps)).toBe("non_prete");
+    expect(statutsEcrits(db)).toEqual(["en_apercu"]);
+  });
 
   it("examen éteint : aucune page ne peut être déclarée prête", async () => {
     const { db, deps, d } = monter({ examenActif: false });
     expect(await executerChef("c1", deps)).toBe("non_rendu");
     expect(d.examiner).not.toHaveBeenCalled();
-    expect(statutsEcrits(db)).toEqual([]);
+    expect(statutsEcrits(db)).toEqual(["en_apercu"]);
   });
 
   it("une erreur du modèle ne laisse pas la fiche muette : alerte, aucun passage en validation", async () => {
     const { db, deps, d } = monter();
     d.ameliorer.mockRejectedValue(new Error("Prénom Nom a.b@c.fr"));
     expect(await executerChef("c1", deps)).toBe("non_rendu");
-    expect(statutsEcrits(db)).toEqual([]);
+    expect(statutsEcrits(db)).toEqual(["en_apercu"]);
     // Le motif est un code : le message d'erreur d'origine (qui pourrait citer un nom) n'est jamais recopié.
     expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "redaction_erreur");
     expect(JSON.stringify(db.teamPageAmelioration.update.mock.calls)).not.toMatch(/Prénom|@/);

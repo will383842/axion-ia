@@ -45,7 +45,13 @@ export interface DepsDemandeChef {
 }
 
 export async function demanderPreparation(
-  e: { memberId: string; origine: OrigineChef; demandePar: "systeme" | (string & {}) },
+  e: {
+    memberId: string;
+    origine: OrigineChef;
+    demandePar: "systeme" | (string & {});
+    /** Version lue par l'appelant : si fournie, la transition échoue si la fiche a changé depuis. */
+    updatedAt?: Date;
+  },
   deps: DepsDemandeChef = {},
 ): Promise<ResultatDemandeChef> {
   if (isStubDatabase()) return { ok: false, motif: "indisponible" };
@@ -91,7 +97,12 @@ export async function demanderPreparation(
     const id = await db.$transaction(async (tx) => {
       // La fiche ne change que si elle a encore le statut lu : un second appel concurrent ne passe pas.
       const r = await tx.teamMember.updateMany({
-        where: { id: m.id, status: depuis, erasureRequestedAt: null },
+        where: {
+          id: m.id,
+          status: depuis,
+          erasureRequestedAt: null,
+          ...(e.updatedAt ? { updatedAt: e.updatedAt } : {}),
+        },
         data: { status: STATUT_EN_PREPARATION },
       });
       if (r.count !== 1) return null;
