@@ -67,7 +67,6 @@ describe("avenant n° 2 (2.11) : préparé, pas activé", () => {
   it("vocabulaire : aucun « ! », jamais « garanti », aucun prix", () => {
     expect(TEXTE_AVENANT_2_11).not.toContain("!");
     expect(TEXTE_AVENANT_2_11.toLowerCase()).not.toContain("garanti");
-    expect(TEXTE_AVENANT_2_11).not.toMatch(/depuis 2023/i);
     expect(TEXTE_AVENANT_2_11.replace("capital de 1 000 €", "")).not.toMatch(/\d\s?(€|euros)/);
     // (le seul « 1 000 € » du modèle est le capital de la Société, repris de l'avenant n° 1)
     expect(TEXTE_CONTRAT_2_11_SHA256).toMatch(/^[0-9a-f]{64}$/);

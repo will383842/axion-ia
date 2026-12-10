@@ -107,7 +107,7 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   // 13.5 — la clause de passage ne parle plus de la « règle du premier rendez-vous tenu »
   [
     "Par exception, les présentations encore en attente d'attribution le jour où l'Apporteur accepte la présente version passent à la règle du premier rendez-vous tenu (article 3.2) ; l'Apporteur dispose d'au moins trente jours à compter de ce jour pour obtenir ce rendez-vous.",
-    "Par exception : (a) pour une déclaration enregistrée avant la prise d'effet et dont la réservation provisoire ou l'attente est encore en cours, un rendez-vous **réservé à compter de la prise d'effet** est régi par l'article 3.2 de la présente version ; (b) un rendez-vous réservé avant la prise d'effet reste régi par la règle antérieure (version 2.6 : confirmation habituelle ; versions 2.8 et 2.9 : rendez-vous pris et tenu) ; (c) les commandes et les commissions déjà nées restent régies, grille comprise, par la version sous laquelle elles sont nées.",
+    "Par exception : (a) pour une déclaration enregistrée avant la prise d'effet et dont la réservation provisoire ou l'attente est encore en cours, un rendez-vous **réservé à compter de la prise d'effet** est régi par l'article 3.2 de la présente version ; (b) un rendez-vous réservé avant la prise d'effet reste régi par la règle antérieure (versions antérieures à la 2.8 : confirmation habituelle ; versions 2.8 et 2.9 : rendez-vous pris et tenu) ; (c) les commandes et les commissions déjà nées restent régies, grille comprise, par la version sous laquelle elles sont nées.",
   ],
 ];
 

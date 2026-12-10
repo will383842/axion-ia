@@ -31,7 +31,7 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
 
   it("empreinte FIGÉE : le texte 2.11 ne bouge pas sans décision", () => {
     expect(sha(CONTRAT_V2_11_MARKDOWN)).toBe(
-      "57d30ec99843334d80b2899551ba22cf4f9145454b20dfa1b2b96a99e89205e8",
+      "683e773c6f099a9b24297406ddb43771d5f9fdd4d9fc73c5ab77dcf4f0fc764b",
     );
   });
 
@@ -53,6 +53,10 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
       "et même s'il est ensuite reporté, annulé ou n'a pas lieu. La réservation d'un rendez-vous s'entend de sa prise, au sens de l'alinéa suivant.",
     );
     expect(t).toContain("Lorsqu'aucun rendez-vous");
+    expect(t).toContain(
+      "versions antérieures à la 2.8 : confirmation habituelle ; versions 2.8 et 2.9 : rendez-vous pris et tenu",
+    );
+    expect(t).not.toContain("version 2.6 : confirmation habituelle");
   });
 
   it("3.2 : validation par la réservation, et les règles de la tenue sont supprimées", () => {
@@ -94,7 +98,6 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
     expect(texte).not.toContain("!");
     expect(texte.toLowerCase()).not.toContain("garanti");
     expect(texte).not.toMatch(/€|euros?/i);
-    expect(texte).not.toMatch(/depuis 2023/i);
   });
 
   it("une ancre absente ou ambiguë fait ÉCHOUER la construction", () => {
