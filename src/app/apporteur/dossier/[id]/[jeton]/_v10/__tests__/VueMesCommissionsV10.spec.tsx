@@ -245,6 +245,7 @@ describe("états", () => {
       ...VIDE,
       entreprises: [
         {
+          jusquAu: null,
           cle: "e0",
           denomination: "PRESSING BEAUMONT",
           presenteeLe: new Date("2026-11-08T08:00:00Z"),

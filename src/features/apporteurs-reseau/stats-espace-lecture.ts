@@ -17,19 +17,14 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 
 import { tableAbsente } from "./reservation-presentation";
-import {
-  assemblerStats,
-  debutDeRequete,
-  type PeriodeMois,
-  type StatsEspaceVue,
-} from "./stats-espace";
+import { assemblerStats, debutDeRequete, type StatsEspaceVue } from "./stats-espace";
 
 export const BORNE_STATS = 1000;
 
 export async function lireStatsEspace(
   apporteurId: string,
   maintenant: Date,
-  periode: PeriodeMois,
+  periode: number,
 ): Promise<StatsEspaceVue> {
   if (process.env.DATABASE_URL?.includes("stub.invalid")) {
     return assemblerStats(apporteurId, maintenant, periode, [], [], [], false);
