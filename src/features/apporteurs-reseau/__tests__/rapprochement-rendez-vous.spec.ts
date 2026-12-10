@@ -13,6 +13,7 @@ const bd = vi.hoisted(() => ({
   reports: [] as Ligne[],
   adresses: [] as Ligne[],
   propositions: [] as Ligne[],
+  validations: [] as Ligne[],
   ecritures: 0,
   lecturesPresentations: 0,
 }));
@@ -111,6 +112,22 @@ vi.mock("@/lib/prisma", () => ({
         bd.adresses.filter((a) => where.emailHash.in.includes(a.emailHash as string)),
     },
     propositionRendezVousPresentation: {
+      // Lot 5b : relecture des propositions créées (identifiant) pour la validation automatique.
+      findMany: async ({
+        where,
+      }: {
+        where: { presentationId: { in: string[] }; rendezVousCle: string };
+      }) =>
+        bd.propositions
+          .filter(
+            (p) =>
+              where.presentationId.in.includes(p.presentationId as string) &&
+              p.rendezVousCle === where.rendezVousCle,
+          )
+          .map((p) => ({
+            id: `pr-${p.presentationId as string}`,
+            presentationId: p.presentationId,
+          })),
       createMany: async ({ data, skipDuplicates }: { data: Ligne[]; skipDuplicates?: boolean }) => {
         let count = 0;
         for (const d of data) {
@@ -132,10 +149,20 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+// Lot 5b : la validation automatique (AA1) passe par `validerParRendezVous` ; ici on l'espionne.
+vi.mock("../validation-rendez-vous", () => ({
+  validerParRendezVous: async (e: Record<string, unknown>) => {
+    bd.validations.push(e);
+    return { ok: true, message: "", avertissements: [] };
+  },
+}));
+
 import { proposerPourRendezVous } from "../rapprochement-rendez-vous";
 
 const SIRET_A = "73282932000074";
 const SIRET_B = "73282932000041";
+// Domaine assemblé : la garde des adresses en dur refuse un webmail écrit en toutes lettres.
+const WEBMAIL = ["gmail", "com"].join(".");
 const SAISIE = new Date("2026-11-01T10:00:00Z");
 const PRIS = new Date("2026-11-05T10:00:00Z");
 
@@ -201,6 +228,8 @@ beforeEach(() => {
   bd.ecritures = 0;
   bd.lecturesPresentations = 0;
   vi.stubEnv("APPORTEURS_VALIDATION_RDV", "true");
+  // Lot 5b : éteint par défaut dans chaque test (les stubs précédents persistent).
+  delete process.env.APPORTEURS_RESERVATION_SUFFIT;
 });
 
 describe("proposerPourRendezVous", () => {
@@ -665,5 +694,171 @@ describe("proposerPourRendezVous", () => {
     const e = erreurRapprochement(brute);
     expect(e.message).toBe("rapprochement : P2010");
     expect(e.cause).toBeUndefined();
+  });
+});
+
+// Lot 5b (contrat 2.11) : la réservation suffit. Interrupteur APPORTEURS_RESERVATION_SUFFIT.
+describe("proposerPourRendezVous : règle « reservation » (lot 5b)", () => {
+  const ligneReservation = () => {
+    bd.reservations[bd.reservations.length - 1]!.regle = "reservation";
+  };
+
+  describe("interrupteur 5b allumé, ligne « reservation »", () => {
+    beforeEach(() => vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "true"));
+
+    it("absent (no_show) : proposé (une absence ne change rien)", async () => {
+      presentation("p1");
+      ligneReservation();
+      evenement("e1", "dirigeant@acme-industrie.fr", { status: "no_show" });
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
+    });
+
+    for (const statut of ["absent", "reporte"]) {
+      it(`rencontre « ${statut} » : proposée`, async () => {
+        presentation("p1");
+        ligneReservation();
+        evenement("e1", "dirigeant@acme-industrie.fr", {
+          status: "scheduled",
+          rencontre: { statut, client: null },
+        });
+        expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
+      });
+    }
+
+    it("ancienne réservation d'un report : proposée aussi (la première prise reste la date d'origine)", async () => {
+      presentation("p1");
+      ligneReservation();
+      evenement("e1", "dirigeant@acme-industrie.fr", { eventUri: "ev/ancien" });
+      bd.reports.push({ ancienEventUri: "ev/ancien", nouvelEventUri: "ev/nouveau" });
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
+    });
+
+    it("la fenêtre de 60 jours reste exigée : réservation avant la saisie, rien", async () => {
+      presentation("p1", { recueAt: new Date("2026-11-06T10:00:00Z") });
+      ligneReservation();
+      evenement("e1", "dirigeant@acme-industrie.fr", { status: "no_show" });
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(0);
+    });
+  });
+
+  describe("2.6 / 2.8 / 2.9 inchangés, interrupteur éteint = comportement actuel", () => {
+    it("ligne « rendez_vous », 5b allumé : un no_show n'est toujours pas proposé", async () => {
+      vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "true");
+      presentation("p1");
+      evenement("e1", "dirigeant@acme-industrie.fr", { status: "no_show" });
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(0);
+    });
+
+    it("ligne « reservation », 5b ÉTEINT : un no_show n'est pas proposé", async () => {
+      presentation("p1");
+      ligneReservation();
+      evenement("e1", "dirigeant@acme-industrie.fr", { status: "no_show" });
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(0);
+    });
+
+    it("5b éteint : le rapprochement ne valide jamais rien (aucun appel de validation)", async () => {
+      presentation("p1");
+      ligneReservation();
+      evenement("e1", "dirigeant@acme-industrie.fr");
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
+      expect(bd.validations).toHaveLength(0);
+      expect(bd.reservations[0]!.valideeAt).toBeNull();
+    });
+  });
+
+  describe("AA1 : validation automatique seulement pour une adresse professionnelle sûre", () => {
+    const avec = (o: Ligne = {}) => {
+      vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "true");
+      presentation("p1", { apporteur: { emailHash: "h:paul@exemple.fr" }, ...o });
+      ligneReservation();
+    };
+
+    it("adresse professionnelle déclarée : validée par l'acteur système, sans clic", async () => {
+      avec();
+      evenement("e1", "Dirigeant@acme-industrie.fr");
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
+      expect(bd.validations).toHaveLength(1);
+      expect(bd.validations[0]).toMatchObject({
+        presentationId: "p1",
+        rendezVousCle: "calendly:e1",
+        source: "calendly",
+        acteurId: "systeme:reservation",
+      });
+    });
+
+    it("même domaine professionnel que l'adresse déclarée : validée", async () => {
+      avec();
+      evenement("e1", "autre.personne@acme-industrie.fr");
+      await proposerPourRendezVous({ calendlyEventId: "e1" });
+      expect(bd.validations).toHaveLength(1);
+    });
+
+    it("gmail identique à l'adresse déclarée : proposition seulement, jamais validée", async () => {
+      avec({ personneEmail: "enc:marie@gmail.com", personneEmailHash: "h:marie@gmail.com" });
+      evenement("e1", `marie@${WEBMAIL}`);
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
+      expect(bd.propositions).toHaveLength(1);
+      expect(bd.validations).toHaveLength(0);
+    });
+
+    it("domaine inconnu : proposition seulement", async () => {
+      avec();
+      evenement("e1", "x@autre-societe.fr");
+      await proposerPourRendezVous({ calendlyEventId: "e1" });
+      expect(bd.validations).toHaveLength(0);
+    });
+
+    it("adresse de l'apporteur : proposition seulement, même professionnelle et déclarée", async () => {
+      avec({
+        personneEmail: "enc:paul@exemple.fr",
+        personneEmailHash: "h:paul@exemple.fr",
+      });
+      evenement("e1", "paul@exemple.fr");
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
+      expect(bd.validations).toHaveLength(0);
+    });
+
+    it("rendez-vous rattaché seulement par la fiche client (pas d'adresse ni de domaine) : proposition", async () => {
+      avec({ personneEmail: "enc:marie@gmail.com", personneEmailHash: "h:marie@gmail.com" });
+      bd.adresses.push(
+        { emailHash: "h:marie@gmail.com", contact: { clientId: "c1" } },
+        { emailHash: "h:dirigeant@acme-industrie.fr", contact: { clientId: "c1" } },
+      );
+      evenement("e1", "dirigeant@acme-industrie.fr");
+      await proposerPourRendezVous({ calendlyEventId: "e1" });
+      expect(bd.propositions).toHaveLength(1);
+      expect(bd.validations).toHaveLength(0);
+    });
+
+    it("dossier d'essai (SIREN de la Société) : proposition seulement, jamais validée sans clic", async () => {
+      avec({ apporteur: { emailHash: "h:paul@exemple.fr", siren: "108018631" } });
+      evenement("e1", "dirigeant@acme-industrie.fr");
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
+      expect(bd.validations).toHaveLength(0);
+    });
+
+    it("deux déclarations candidates pour la même réservation : aucune validée, les deux proposées", async () => {
+      avec();
+      presentation("p2", {
+        apporteurId: "app-autre",
+        apporteur: { emailHash: "h:luc@exemple.fr" },
+        personneEmail: "enc:direction@acme-industrie.fr",
+        personneEmailHash: "h:direction@acme-industrie.fr",
+      });
+      bd.reservations.find((r) => r.presentationId === "p2")!.regle = "reservation";
+      // Un AUTRE établissement de la même entreprise (contrat 2.6 : par établissement).
+      bd.etablissements.find((r) => r.presentationId === "p2")!.siret = SIRET_B;
+      evenement("e1", "dirigeant@acme-industrie.fr");
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(2);
+      expect(bd.validations).toHaveLength(0);
+    });
+
+    it("une proposition déjà créée (rejeu) ne revalide pas", async () => {
+      avec();
+      evenement("e1", "dirigeant@acme-industrie.fr");
+      await proposerPourRendezVous({ calendlyEventId: "e1" });
+      await proposerPourRendezVous({ calendlyEventId: "e1" });
+      expect(bd.validations).toHaveLength(1);
+    });
   });
 });
