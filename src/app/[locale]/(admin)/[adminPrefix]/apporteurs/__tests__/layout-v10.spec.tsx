@@ -5,7 +5,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ chemin: "/fr/secret/apporteurs/releves" as string | null }));
-vi.mock("next/navigation", () => ({ useSelectedLayoutSegments: () => [] }));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: "ADMIN" } }) }));
+vi.mock("next/navigation", () => ({
+  useSelectedLayoutSegments: () => [],
+  usePathname: () => h.chemin,
+}));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers(h.chemin === null ? {} : { "x-pathname": h.chemin }),
 }));
