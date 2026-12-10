@@ -1141,7 +1141,8 @@ async function executePublishPipeline(
             ...(cgJob.readabilityScore !== null
               ? { readabilityScore: cgJob.readabilityScore }
               : {}),
-            ...(cgJob.plagiarismScore !== null ? { plagiarismScore: cgJob.plagiarismScore } : {}),
+            // V5-4 : la ressemblance de la PREMIÈRE publication fait foi ; un rafraîchissement ne la recopie pas
+            // (sinon un article indexé pourrait passer en noindex sans changer de date de publication).
             ...(cgJob.editorialScore !== null ? { editorialScore: cgJob.editorialScore } : {}),
             generatedByJobId: cgJob.id,
             ...(cgJob.campaignId ? { campaignId: cgJob.campaignId } : {}),

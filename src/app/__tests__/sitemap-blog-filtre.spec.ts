@@ -28,7 +28,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import sitemap, { BLOG_SITEMAP_MIN_QUALITY_SCORE } from "../sitemap";
-import { BARRIERE_NOTE_DEPUIS } from "@/lib/seo/indexabilite-article";
+import { BARRIERE_NOTE_DEPUIS, BARRIERE_RESSEMBLANCE_DEPUIS } from "@/lib/seo/indexabilite-article";
 import { SitemapDbIndisponibleError } from "@/lib/seo/sitemap-erreur";
 
 beforeEach(() => {
@@ -49,11 +49,24 @@ describe("sitemap blog · filtre de qualité réel", () => {
     expect(where.status).toBe("published");
     expect(where.indexationTier).toBe("tier_1_indexable");
     expect(where.isNews).toBe(false);
-    // Barrière non rétroactive : note ≥ 70, OU article existant (publié avant la date de décision / sans date).
-    expect(where.OR).toEqual([
-      { qualityScore: { gte: 70 } },
-      { publishedAt: null },
-      { publishedAt: { lt: BARRIERE_NOTE_DEPUIS } },
+    // Barrière non rétroactive, deux volets aux dates distinctes : note ≥ 70 (dès BARRIERE_NOTE_DEPUIS) ET
+    // ressemblance ≤ 0,30 (dès BARRIERE_RESSEMBLANCE_DEPUIS) ; articles existants / sans date jamais touchés.
+    expect(where.AND).toEqual([
+      {
+        OR: [
+          { publishedAt: null },
+          { publishedAt: { lt: BARRIERE_NOTE_DEPUIS } },
+          { qualityScore: { gte: 70 } },
+        ],
+      },
+      {
+        OR: [
+          { publishedAt: null },
+          { publishedAt: { lt: BARRIERE_RESSEMBLANCE_DEPUIS } },
+          { plagiarismScore: null },
+          { plagiarismScore: { lte: 0.3 } },
+        ],
+      },
     ]);
   });
 
