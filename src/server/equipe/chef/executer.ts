@@ -42,9 +42,9 @@ const defaut = (): DepsChef => ({
   examiner: async (id) =>
     (await import("@/server/content-gen/pages-collaborateurs/examen/examiner")).executerExamen(id),
   alerterPrete: async (id) =>
-    (await import("@/features/apporteurs-reseau/alerte-telegram")).alerterPageWebPrete(id),
+    (await import("@/server/equipe/chef/alertes")).alerterPageWebPrete(id),
   alerterBloquee: async (id, motif) =>
-    (await import("@/features/apporteurs-reseau/alerte-telegram")).alerterPageWebBloquee(id, motif),
+    (await import("@/server/equipe/chef/alertes")).alerterPageWebBloquee(id, motif),
 });
 
 /**

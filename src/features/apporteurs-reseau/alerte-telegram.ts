@@ -178,28 +178,6 @@ export function alerterPageEquipeAttendRelecture(e: {
 }
 
 /**
- * « Ma page web » (lot 5) : une page préparée par l'équipe d'agents attend le clic « Valider et publier ».
- * Aucun nom : l'identifiant technique de la fiche et le chemin de la console seulement.
- */
-export function alerterPageWebPrete(memberId: string): Promise<Statut> {
-  return alerter(
-    `page-web-prete-${memberId}`,
-    "🧑‍💼 Une page web est prête : à voir et à valider (console, Collaborateurs, À valider).",
-    "page-web-prete",
-  );
-}
-
-/** « Ma page web » (lot 5) : une préparation n'a pas abouti. Le code court du motif, jamais un nom ni un texte. */
-export function alerterPageWebBloquee(memberId: string, motif: string): Promise<Statut> {
-  const code = motif.replace(/[^a-z0-9_]/g, "").slice(0, 40);
-  return alerter(
-    `page-web-bloquee-${memberId}-${code}`,
-    `⚠️ Une page web n'a pas pu être préparée (${code}). À voir dans la console, Collaborateurs.`,
-    "page-web-bloquee",
-  );
-}
-
-/**
  * Une demande d'aide envoyée depuis l'espace de l'apporteur. Salon « 💬 Message apporteur »,
  * qui SONNE (`silent: false`). Une alerte par demande (clé = fiche + minute) : un double clic
  * n'en envoie pas deux.
