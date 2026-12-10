@@ -10,6 +10,7 @@ import {
   aujourdhuiParis,
   capture,
   emailsCaptures,
+  remplirPersonneEtAdresse,
   refuserCookies,
   semer,
   siretDe,
@@ -26,7 +27,7 @@ test.use({ viewport: { width: 1280, height: 900 } });
 async function remplir(page: Page, siret: string, nom: string, extra: Record<string, string> = {}) {
   await page.getByLabel("Numéro SIRET de l'établissement", { exact: false }).first().fill(siret);
   await page.getByLabel("Nom de l'entreprise", { exact: false }).first().fill(nom);
-  await page.locator('input[name="personneNom"]').fill("Dupont Fictif");
+  await remplirPersonneEtAdresse(page);
   await page.locator('input[name="personneFonction"]').fill("Directrice");
   await page
     .locator('input[name="personneEmail"]')

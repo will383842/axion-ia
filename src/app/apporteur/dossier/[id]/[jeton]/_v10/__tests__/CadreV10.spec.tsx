@@ -213,6 +213,7 @@ describe("CadreV10 : mode console (lecture seule)", () => {
     expect(html).not.toContain(JETON);
     expect(html).toContain(`href="${BASE_CONSOLE}/entreprises"`);
     expect(html).not.toContain(`href="${BASE}`);
+    expect(cadre("accueil", console_)).not.toContain("Déclarer une entreprise");
   });
 
   it("onglets sans page console : rendus sans lien", () => {

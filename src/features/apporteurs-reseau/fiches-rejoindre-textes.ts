@@ -237,7 +237,7 @@ export const FICHE_COMMENT_CA_SE_PASSE = {
     ),
     l(
       "Vous déclarez l'entreprise depuis votre espace.",
-      "Il faut : le numéro SIRET de l'établissement, le nom et la fonction de la personne rencontrée, son e-mail, son téléphone et la date du contact. Cinq minutes suffisent.",
+      "Il faut : le numéro SIRET de l'établissement, le prénom, le nom et le poste de la personne rencontrée, son e-mail, sa ligne directe ou son portable, l'adresse de l'établissement et la date du contact. Cinq minutes suffisent.",
     ),
     l(
       `Elle vous est réservée ${RESERVATION_PROVISOIRE_JOURS} jours.`,

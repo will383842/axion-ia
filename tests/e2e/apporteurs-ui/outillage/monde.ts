@@ -109,6 +109,41 @@ async function apporteur(): Promise<unknown> {
     },
     select: { id: true, versionLien: true },
   });
+  // Fiche d'équipe PUBLIÉE de l'apporteur (option `pagePubliee`) : sans elle, « Mon kit réseaux » répond
+  // « pas de kit ». Sans photo (avatar) : le kit se rend sans fichier d'image. Prénom fictif, lieu Lyon.
+  if (a["pagePubliee"] === true) {
+    await prisma.teamMember.create({
+      data: {
+        slug: `kit-${uniq()}`.toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+        category: "apporteur",
+        status: "publie",
+        firstName: "Camille",
+        jobTitle: "Je fais connaître Axion-IA.com aux dirigeants de PME",
+        bioMd: "Je présente Axion-IA.com aux dirigeants de PME de ma région.",
+        languages: ["français"],
+        questionnaireVersion: "v2",
+        categoryAnswers: {
+          commun: { presenteeComme: "collaboratrice" },
+          categorie: {
+            etape_1_periode: "2009 – 2024",
+            etape_1_texte: "Cheffe d'agence dans le négoce de matériaux, à Vénissieux",
+          },
+        },
+        citySlug: "lyon",
+        departmentCode: "69",
+        locationLabel: "Lyon (69)",
+        afficherVille: true,
+        latitude: 45.76,
+        longitude: 4.84,
+        publicationConsentAt: new Date(),
+        publicationConsentVersion: "e2e",
+        consentSource: "console",
+        publishedAt: new Date(),
+        validatedAt: new Date(),
+        apporteurReseauId: r.id,
+      },
+    });
+  }
   return {
     id: r.id,
     email,
@@ -597,6 +632,50 @@ async function main(): Promise<void> {
         select: { id: true, siren: true },
       });
       sortie = p;
+      break;
+    }
+    case "declaration-ancienne": {
+      // Une déclaration d'AVANT le 10/12/2026 : un seul nom (« Prénom Nom »), aucune ligne de coordonnées.
+      const siren = sirenFictif();
+      const u = uniq();
+      const p = await prisma.presentationEntreprise.create({
+        data: {
+          apporteurId: String(a["apporteurId"]),
+          siren,
+          denomination: String(a["denomination"]),
+          personneNom: encryptPii(String(a["personneNom"]))!,
+          personneFonction: "Directeur",
+          personneEmail: encryptPii(`ancienne.${u}@exemple.invalid`)!,
+          recueAt: new Date(),
+        },
+      });
+      sortie = { id: p.id, siren };
+      break;
+    }
+    case "coordonnees-de": {
+      // La ligne des coordonnées séparées de la déclaration de cette entreprise, DÉCHIFFRÉE (aucune ligne : null),
+      // avec la valeur BRUTE stockée (preuve du chiffrement) et l'ancien `personneNom` déchiffré.
+      const p = await prisma.presentationEntreprise.findFirst({
+        where: { apporteurId: String(a["apporteurId"]), denomination: String(a["denomination"]) },
+        select: { id: true, personneNom: true },
+      });
+      const l = p
+        ? await prisma.presentationCoordonnees.findUnique({ where: { presentationId: p.id } })
+        : null;
+      sortie = p
+        ? {
+            personneNom: decryptPii(p.personneNom),
+            coordonnees: l
+              ? {
+                  prenom: decryptPii(l.personnePrenom),
+                  nomFamille: decryptPii(l.personneNomFamille),
+                  adresse: decryptPii(l.adresse),
+                  origine: l.adresseOrigine,
+                  adresseBrute: l.adresse,
+                }
+              : null,
+          }
+        : null;
       break;
     }
     case "commissions": {
