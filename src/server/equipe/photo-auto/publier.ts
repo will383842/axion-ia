@@ -10,7 +10,12 @@ import { adressePhoto, accordPourPhoto } from "@/lib/equipe/photo-adresse";
 import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
 
 import { jetonDeUrl } from "../photo-variantes";
-import { CHANGEMENTS_PAR_JOUR, transitionPermise, type EtatPhoto } from "./etats";
+import {
+  CHANGEMENTS_PAR_JOUR,
+  estEligibleAuRetour,
+  transitionPermise,
+  type EtatPhoto,
+} from "./etats";
 import { mettreALEcart } from "./fichiers";
 import { debutJourParis } from "./jour-paris";
 
@@ -122,6 +127,16 @@ export async function publierDansTransaction(
     cible.memberId !== fiche.id ||
     !transitionPermise(cible.etat as EtatPhoto, "publiee")
   ) {
+    return { ok: false, raison: "erreur" };
+  }
+  // C-1 : la cible d'un retour a été choisie HORS verrou, puis examinée (jusqu'à 20 s) ; un retrait console a pu
+  // s'intercaler. L'éligibilité est donc refaite ICI, sous verrou. Et `retiree → publiee` n'existe QUE pour ce
+  // retour contrôlé : aucune autre action ne republie une photo retirée.
+  if (e.action === "photo_revenue") {
+    if (!estEligibleAuRetour(cible as unknown as Parameters<typeof estEligibleAuRetour>[0])) {
+      return { ok: false, raison: "erreur" };
+    }
+  } else if (cible.etat === "retiree") {
     return { ok: false, raison: "erreur" };
   }
   const actuelle = await tx.teamMemberPhoto.findFirst({

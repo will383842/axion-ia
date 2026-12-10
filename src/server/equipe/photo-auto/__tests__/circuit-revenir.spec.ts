@@ -45,6 +45,7 @@ import {
   retirerPhotoParLaPersonne,
   revenirPhotoPrecedente,
 } from "../circuit";
+import { retirerPhotoParLaConsole } from "../circuit";
 import { TEXTES_PHOTO } from "../textes";
 import {
   DOSSIER,
@@ -93,6 +94,34 @@ describe("retour à la photo précédente", () => {
     expect(m.alerte).toHaveBeenCalledWith(expect.objectContaining({ evenement: "revenue" }));
     verifierInvariant(m.faux.etat);
     expect(m.unlink).not.toHaveBeenCalled();
+  });
+
+  it("course C-1 : retrait console de la précédente PENDANT l'examen du retour : rien n'est republié, fichiers à l'écart", async () => {
+    await deposer();
+    await deposer();
+    const idPrecedente = m.faux.etat.photos[0]!["id"] as string;
+    const courant = jetonCourant(m.faux.etat);
+    const avant = m.faux.etat.members[0]!["photoUrl256"];
+    // La cible est choisie hors verrou ; le retrait console s'intercale pendant l'appel au modèle.
+    m.modele.mockImplementationOnce(async () => {
+      const r = await retirerPhotoParLaConsole({
+        apporteurId: DOSSIER.id,
+        photoId: idPrecedente,
+        motif: "pas_la_personne",
+        adminUserId: "99999999-9999-4999-8999-999999999999",
+      });
+      expect(r.ok).toBe(true);
+      return { texte: IMG_OK, jetonsEntree: 1500, jetonsSortie: 10 };
+    });
+    const r = await revenirPhotoPrecedente({ dossier: DOSSIER });
+    expect(r.etat).not.toBe("mise_a_jour_partout");
+    expect(m.faux.etat.photos[0]).toMatchObject({ etat: "retiree", retraitOrigine: "console" });
+    expect(m.faux.etat.photos.filter((p) => p["etat"] === "publiee")).toHaveLength(1);
+    expect(jetonCourant(m.faux.etat)).toBe(courant);
+    expect(m.faux.etat.members[0]!["photoUrl256"]).toBe(avant);
+    expect(m.faux.etat.events.filter((e) => e["action"] === "photo_revenue")).toHaveLength(0);
+    expect(m.alerte).not.toHaveBeenCalledWith(expect.objectContaining({ evenement: "revenue" }));
+    verifierInvariant(m.faux.etat);
   });
 
   it("le retour est examiné (arbitrage 0e) : modèle appelé, refus = rien ne change", async () => {
