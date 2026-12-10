@@ -196,12 +196,7 @@ export function ProductPageTemplate({
           Placé immédiatement après le déroulement (intent maximal) +
           rappelé en CTA final mocha. Module 1 uniquement (a daySchedule). */}
       {copy.daySchedule && !hideReserveCta ? (
-        <ReserveBigCta
-          isFr={isFr}
-          ctaPrimaryHref={ctaPrimaryHref}
-          ctaPrimary={copy.ctaPrimary}
-          {...(typeof copy.priceEur === "number" ? { priceEur: copy.priceEur } : {})}
-        />
+        <ReserveBigCta isFr={isFr} ctaPrimaryHref={ctaPrimaryHref} ctaPrimary={copy.ctaPrimary} />
       ) : null}
 
       {/* « Ce que vos équipes apprendront » — paper white pour respiration.
@@ -309,12 +304,10 @@ function ReserveBigCta({
   isFr,
   ctaPrimaryHref,
   ctaPrimary,
-  priceEur,
 }: {
   isFr: boolean;
   ctaPrimaryHref: string;
   ctaPrimary: string;
-  priceEur?: number;
 }) {
   return (
     <section className="bg-halo-warm relative overflow-hidden py-16 sm:py-20">
@@ -349,13 +342,7 @@ function ReserveBigCta({
             {isFr
               ? "Sélectionnez votre date dans le calendrier maison. "
               : "Pick your date in the on-site calendar. "}
-            {typeof priceEur === "number"
-              ? isFr
-                ? `À partir de ${priceEur} € HT pour une journée sur site.`
-                : `From €${priceEur} (excl. VAT) for an on-site day.`
-              : isFr
-                ? "Sur devis."
-                : "On quote."}{" "}
+            {isFr ? "Sur devis." : "On quote."}{" "}
             {isFr
               ? "Confirmation immédiate, paiement 50 % à la réservation."
               : "Immediate confirmation, 50 % payment on booking."}
