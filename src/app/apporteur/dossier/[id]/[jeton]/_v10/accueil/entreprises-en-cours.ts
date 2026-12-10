@@ -1,5 +1,5 @@
 // « Mes entreprises en cours » : MÊME règle que l'ancien accueil (`_vues/VueAccueil.tsx`, « Entreprises
-// suivies ») : tout ce qui n'est pas terminé, c'est-à-dire ni expiré, ni terminé, ni non disponible (#3435 :
+// suivies ») : tout ce qui n'est pas terminé, c'est-à-dire ni expiré, ni terminé, ni non disponible (la PR 3435 :
 // les terminées sortent des « en cours »). Fonction pure : la règle n'est écrite qu'ici côté V10.
 import type { EtatDeclaration } from "@/features/apporteurs-reseau/declaration-libelles";
 
