@@ -11,6 +11,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { kitDe, lirePersonneKit } from "@/features/apporteurs-reseau/supports/reseaux";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 
@@ -19,6 +20,7 @@ import { EspaceCadre } from "../../EspaceCadre";
 import { VueKitReseaux } from "../../_vues/VueKitReseaux";
 import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 import { SUPPORTS_RESERVE } from "../../_vues/textes-supports";
+import { VueReseauxV10 } from "../../_v10/VueReseauxV10";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +38,7 @@ interface PageProps {
 export default async function KitReseauxPage({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
   const dossier =
-    !kitReseauxActif() || id.toLowerCase() === ID_DOSSIER_EXEMPLE
+    (!kitReseauxActif() && !espaceV10Pour(id)) || id.toLowerCase() === ID_DOSSIER_EXEMPLE
       ? null
       : await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
@@ -51,6 +53,8 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
     );
   }
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  if (espaceV10Pour(dossier.id))
+    return await VueReseauxV10({ dossier, jeton, demande: (await searchParams).reseau }); // V10 : interrupteur éteint = ce fichier tel quel
   const etat = await lirePersonneKit(dossier.id, dossier.prenom);
   const personne = etat.etat === "pret" || etat.etat === "sans-page" ? etat.personne : null;
   const kit = personne ? kitDe(personne) : null;
