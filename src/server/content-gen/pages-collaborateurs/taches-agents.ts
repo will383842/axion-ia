@@ -8,12 +8,7 @@ import type { IssueChef } from "@/server/equipe/chef/executer";
 
 export type TacheAgent = "chef" | "analyse_locale";
 export type IssueTacheAgent =
-  | "eteinte"
-  | "non_implementee"
-  | "terminee"
-  | "repli"
-  | "ignoree"
-  | IssueChef;
+  "eteinte" | "non_implementee" | "terminee" | "repli" | "ignoree" | IssueChef;
 
 export async function executerTacheAgent(
   tache: TacheAgent,
