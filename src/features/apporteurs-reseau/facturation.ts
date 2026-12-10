@@ -1002,7 +1002,11 @@ export async function marquerVerse(
   apporteurId: string,
   maintenant: Date = new Date(),
   numero?: string,
-  compteSaisi: SaisieCompte & { acteurId?: string | undefined } = {},
+  compteSaisi: SaisieCompte & {
+    acteurId?: string | undefined;
+    /** Bouton Telegram « Payé » : refus si le total à verser n'est plus celui annoncé (en centimes). */
+    montantAttenduCents?: number | undefined;
+  } = {},
 ): Promise<{ ok: true; numeros: string[]; totalCents: number } | { ok: false; message: string }> {
   const apporteur = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
@@ -1135,6 +1139,13 @@ export async function marquerVerse(
   // Jamais de virement nul ou négatif (il ferait marquer des reprises déduites sans paiement).
   if (total <= 0) {
     return { ok: false, message: "Rien à virer : le total de ce virement n'est pas positif." };
+  }
+  if (compteSaisi.montantAttenduCents !== undefined && compteSaisi.montantAttenduCents !== total) {
+    return {
+      ok: false,
+      message:
+        "Le montant à virer a changé depuis l'annonce : rien n'est confirmé. À faire dans la console.",
+    };
   }
   const aVerser = avant;
   const numerosVerses = [
