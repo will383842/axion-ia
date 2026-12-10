@@ -21079,3 +21079,21 @@ model ApporteurAppel {
   @@index([apporteurId, appeleAt(sort: Desc)])
   @@map("apporteur_appels")
 }
+
+/// Cases de « Bien démarrer » d'un apporteur (2026-12-10, DS-15) : une ligne par étape cochée, sans clé étrangère
+/// (fenêtre app/worker), aucune donnée lue par le code à cette migration. Photo, page et première entreprise ne sont
+/// PAS stockées (lues ailleurs). Pas de colonne sur `ApporteurReseau` (lue sans `select` ailleurs, règle D8b) :
+/// le rangement du parcours est la ligne `parcours_range` (état `fait`) de cette table.
+/// rgpd: dossier-client
+model ApporteurDemarrageEtape {
+  id          String   @id @default(uuid()) @db.Uuid
+  apporteurId String   @map("apporteur_id") @db.Uuid
+  /// photo, page, carte, fiches, linkedin, facebook, google_business, instagram, tiktok, ou parcours_range (CHECK en base).
+  etape       String   @db.VarChar(30)
+  /// `fait`, `deja` ou `pas_pour_moi` (CHECK en base, pas d'enum PG).
+  etat        String   @db.VarChar(20)
+  majLe       DateTime @default(now()) @map("maj_le") @db.Timestamptz(3)
+
+  @@unique([apporteurId, etape])
+  @@map("apporteur_demarrage_etapes")
+}
