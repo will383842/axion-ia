@@ -3,6 +3,7 @@
  * 1 vidéo, mais un lien vers la page de thème seulement à partir de 3), liste des séries.
  * Zéro JS client. ISR 1 h, jamais statique ; 404 sans vidéo publiée ou interrupteur éteint.
  */
+import { filVideos } from "@/lib/videos/fil-ariane";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -64,11 +65,11 @@ export default async function GalerieVideos({ params }: Props) {
           titre: TITRE,
           description: DESCRIPTION,
           videos,
-          fil: [{ name: "Vidéos", href: "/fr/videos" }],
+          fil: filVideos({ niveau: "galerie" }),
         })}
       />
       <div className="mx-auto w-full max-w-5xl px-4 py-8 md:py-12">
-        <FilAriane etapes={[{ libelle: "Vidéos" }]} />
+        <FilAriane fil={filVideos({ niveau: "galerie" })} />
         <EnteteListe titre={TITRE} intro={INTRO} />
         <EntreesClassement themes={groupesParTheme(videos)} besoins={groupesParBesoin(videos)} />
         <SectionsTheme groupes={groupesParTheme(videos)} />
