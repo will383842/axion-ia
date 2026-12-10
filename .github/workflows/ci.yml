@@ -171,6 +171,8 @@ jobs:
   # ═══════════════════════════════════════════════════════════════════
   portee:
     name: Portée de la PR
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -182,6 +184,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 2
+          persist-credentials: false
       - id: calc
         env:
           EVENT: ${{ github.event_name }}
@@ -210,7 +213,7 @@ jobs:
           fi
           echo "lourd=true" >> "$GITHUB_OUTPUT"
           # 2. Tests UNITAIRES seulement : la couverture tourne, pas l'E2E.
-          hors_unit=$(printf '%s\n' "${code}" | grep -Ev '^(tests/unit/|(.*/)?__tests__/).*\.(spec|test)\.tsx?$' || true)
+          hors_unit=$(printf '%s\n' "${code}" | grep -Ev '^(tests/unit/|(src|scripts|prisma)/(.*/)?__tests__/).*\.(spec|test)\.tsx?$' || true)
           if [ -z "${hors_unit}" ]; then
             echo "e2e=false" >> "$GITHUB_OUTPUT"
             echo "Portée : tests unitaires seulement -> couverture oui, Gate B non requise."
@@ -680,12 +683,15 @@ jobs:
   # « Playwright mesure le vide »).
   #
   # ⚠️ À MESURER au premier passage « prête » : la taille de l'archive est écrite
-  # dans le résumé du job (« Archiver .next »). Au-delà de ~3 Go, le transfert mange
-  # le gain : revert de cette PR.
+  # dans le résumé du job (« Archiver .next »). Règle : revert de C1 seulement (garder C2
+  # et C3) si Archiver + Téléverser + 2 × (Récupérer + Restaurer) ≥ durée de l'étape
+  # Build, mesurée au premier run prêt.
   # ═══════════════════════════════════════════════════════════════════
   gate-b-build:
     name: Gate B · build
     needs: portee
+    permissions:
+      contents: read
     # 2026-12-10 (audit débit C1/C2, `coordination/AUDIT-DEBIT-LIVRAISON-2026-12-10.md`).
     # Même condition que les tranches : brouillon sauté, `merge_group` et mesure a11y inclus.
     # S'y ajoute la PORTÉE : une PR qui ne touche que des tests unitaires ne joue pas l'E2E.
@@ -744,8 +750,8 @@ jobs:
       # n'a pas besoin de cet espace (le runner démarre à ~14 Go libres).
       #
       # Ici on LANCE le nettoyage en arrière-plan ; l'étape « Libérer le disque
-      # — ATTENDRE la fin » est placée APRÈS l'installation de
-      # Playwright (2026-11-27, CI rapide PR 1), donc avant
+      # — ATTENDRE la fin » est placée APRÈS l'installation des dépendances
+      # (ce job n'installe pas Playwright), donc avant
       # `.next`, le build et tout ce qui a besoin des Go libérés).
       #
       # ⚠️ Le `wait` est OBLIGATOIRE, et il est BLOQUANT : un nettoyage qui
@@ -797,11 +803,9 @@ jobs:
       # le build (ENOSPC de juin 2026). Playwright et Poppler ne sont PAS installés ici : ni
       # `bundle:check` (size-limit en `running: false`, pas de Chrome) ni le build n'en ont besoin.
       # 🔵 2026-11-27 (CI rapide, PR 1) — l'ATTENTE du nettoyage est ICI, APRÈS
-      # l'installation de Playwright (qui la recouvre : −1 à −1,8 min de chemin
-      # critique) et AVANT « Relocate .next to /mnt », le build et le semis : rien de
-      # ce qui consomme beaucoup de disque ne démarre avant que le nettoyage soit
-      # fini (ENOSPC de juin). `apt-get clean` reste dans l'attente : Playwright a
-      # fini, donc plus aucune course sur le verrou apt.
+      # les dépendances et AVANT « Relocate .next to /mnt » et le build (ce job n'installe
+      # pas Playwright et ne sème rien) : rien de ce qui consomme beaucoup de disque ne
+      # démarre avant que le nettoyage soit fini (ENOSPC de juin).
       - name: Libérer le disque — ATTENDRE la fin (obligatoire avant .next et build)
         run: |
           attente=0
@@ -998,17 +1002,14 @@ jobs:
         run: |
           set -e
           du -sh .next || true
-          tar --exclude=.next/cache -I 'zstd -T0 -3' -cf next-build.tar.zst .next
+          tar --exclude=.next/cache --exclude=.next/standalone -I 'zstd -T0 -3' -cf next-build.tar.zst .next
           octets=$(stat -c %s next-build.tar.zst)
-          echo "Archive .next : ${octets} octets (seuil d'alerte : 3 Go)"
+          echo "Archive .next : ${octets} octets"
           {
             echo "### Gate B · build — archive de .next"
             echo ""
             echo "- taille de l'archive : ${octets} octets"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "${octets}" -gt 3221225472 ]; then
-            echo "::warning::Archive .next > 3 Go : le transfert mange le gain du build unique (audit débit C1, revert de la PR)."
-          fi
       - name: Téléverser le build
         uses: actions/upload-artifact@v7
         with:
@@ -1019,7 +1020,7 @@ jobs:
           # Un « Re-run » complet reconstruit puis remplace l'archive du même run.
           overwrite: true
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 3
 
   gate-b:
     name: Gate B · tranche ${{ matrix.tranche }}/2
@@ -2231,6 +2232,13 @@ jobs:
             sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
           fi
           pnpm test:integration tests/integration/videos/bout-en-bout
+
+      # Isolation entre apporteurs (PR #3469) — un apporteur ne lit ni n'écrit rien de ce
+      # qui appartient à un autre, sur le vrai Postgres. Le fichier arrive avec #3469 : tant
+      # qu'il est absent, l'étape est sautée (`hashFiles` vide).
+      - name: Isolation entre apporteurs (Postgres réel)
+        if: hashFiles('tests/integration/apporteurs/isolation-entre-apporteurs.spec.ts') != ''
+        run: pnpm test:integration tests/integration/apporteurs/isolation-entre-apporteurs.spec.ts
 
       # ── T0 — volumétrie (plan de tenue à la charge, § T0) ─────────────────
       #

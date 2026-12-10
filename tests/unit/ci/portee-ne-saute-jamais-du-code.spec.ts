@@ -166,6 +166,7 @@ describe("portee — un fichier de code rend TOUJOURS tout (exécution du vrai s
     ".github/workflows/deploy-coolify.yml",
     "scripts/ci/bundle-check.mjs",
     "tests/e2e/flows/x.spec.ts",
+    "tests/e2e/flows/__tests__/x.spec.ts", // Playwright le joue : jamais « test unitaire seulement »
     "tests/e2e/fixtures/aide.ts",
     "tests/unit/ci/aide-de-test.ts", // pas un `*.spec.ts` : un support, donc pas « test seul »
     "tests/integration/x.spec.ts",
