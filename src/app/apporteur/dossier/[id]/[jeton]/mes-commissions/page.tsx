@@ -13,6 +13,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
@@ -21,6 +22,7 @@ import { relevesDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/es
 import { Coquille, EcranEtat } from "../Coquille";
 import { TEXTES } from "../textes";
 import { VueMesCommissions } from "../_vues/VueMesCommissions";
+import { VueMesCommissionsV10 } from "../_v10/VueMesCommissionsV10";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +64,16 @@ export default async function MesCommissionsPage({
   // garde la coquille simple, comme les autres branches.
   const sousContrat = dossier.statut === "signe" && !dossier.restreint;
 
+  if (espaceV10Pour(dossier.id))
+    return (
+      <VueMesCommissionsV10
+        dossier={dossier}
+        contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
+        vue={vue}
+        releves={releves}
+        sousContrat={sousContrat}
+      />
+    );
   return (
     <VueMesCommissions
       dossier={dossier}

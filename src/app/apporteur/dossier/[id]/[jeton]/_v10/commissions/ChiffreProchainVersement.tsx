@@ -1,0 +1,65 @@
+import type { VirementAVenirVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
+
+import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
+import { LienInerte } from "../../_vues/LienInerte";
+import { Carte } from "../blocs/Carte";
+import {
+  dateLongue,
+  euros,
+  TEXTES_ANCIENS as A,
+  TEXTES_COMMISSIONS_V10 as T,
+} from "../textes-v10/commissions";
+
+/**
+ * Le virement à venir, en chiffre clé : le montant hors taxes que la vue porte déjà, puis les phrases de
+ * l'ancienne page (TVA, toutes taxes comprises, avoirs déduits, échéance), mot pour mot. Rien n'est
+ * additionné ni recalculé ; plusieurs virements = plusieurs cartes, jamais un total. Serveur.
+ */
+export function ChiffreProchainVersement({
+  v,
+  contexte,
+  principal,
+}: {
+  v: VirementAVenirVue;
+  contexte: ContexteEspace;
+  principal: boolean;
+}) {
+  const m = v.montants;
+  const href = lienDocument(contexte, `/factures/${v.numero}`);
+  return (
+    <Carte className="bg-terracotta-soft">
+      <p className="text-fg-soft text-[16px] font-bold">
+        {principal ? T.prochainVersement : T.autreVersement}
+      </p>
+      {m === null ? (
+        <p className="mt-1 text-[22px] font-extrabold">{A.montantEnVerification}</p>
+      ) : (
+        <>
+          <p className="text-fg mt-1 text-[clamp(2.25rem,1.6rem+2vw,3.5rem)] leading-none font-extrabold">
+            {euros(m.htCents)} <span className="text-fg-soft text-[18px] font-bold">{T.hors}</span>
+          </p>
+          <p className="mt-3 text-[16px]">
+            {v.regime === "assujetti" && m.tvaCents !== null
+              ? A.assujetti(euros(m.htCents), euros(m.tvaCents), euros(m.ttcCents))
+              : A.franchise(euros(m.htCents))}
+          </p>
+        </>
+      )}
+      <p className="mt-1 text-[16px]">{A.factureDu(v.numero, dateLongue(v.factureLe))}</p>
+      <p className="text-fg-soft text-[16px]">{A.netApresAvoirs}</p>
+      <p className="text-[16px]">{A.echeance(dateLongue(v.echeanceLe))}</p>
+      {href === null ? (
+        <LienInerte texte={`↓ ${A.telechargerFacture(v.numero)}`} />
+      ) : (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener"
+          className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+        >
+          ↓ {A.telechargerFacture(v.numero)}
+        </a>
+      )}
+    </Carte>
+  );
+}
