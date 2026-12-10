@@ -35,7 +35,7 @@ export const VOCABULAIRE_PUBLIC_INTERDIT: ReadonlyArray<{ motif: RegExp; libelle
   // Lot 10 (plan « Ma page web ») : le masculin, « une IA » et « rédigée par IA ».
   {
     motif:
-      /\b(?:g[ée]n[ée]r[ée]|r[ée]dig[ée])e?s? par (?:l'|une? )?(?:IA|intelligence artificielle)\b/i,
+      /(?<![\p{L}\d])(?:g[ée]n[ée]r[ée]|r[ée]dig[ée]|[ée]crit|cr[ée][ée]|produit)e?s? par (?:l'|l’|une? |des )?(?:IA|intelligence artificielle)\b/iu,
     libelle: "« généré / rédigé par une IA »",
   },
   { motif: /\bdepuis 2023\b/i, libelle: "« depuis 2023 »" },

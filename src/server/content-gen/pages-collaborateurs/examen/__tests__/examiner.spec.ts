@@ -52,6 +52,7 @@ function dossierPropre(
   },
   sur: Partial<DossierPage> = {},
   gardes: Partial<EtatGardes> = {},
+  fidelite: Partial<ResultatDossier["fidelite"]> = {},
 ): ResultatDossier {
   const titres = [
     { niveau: 1, texte: "Camille, collaboratrice Axion-IA.com à Lyon" },
@@ -100,6 +101,7 @@ function dossierPropre(
   };
   return {
     dossier,
+    fidelite: { redigees: {}, reponses: [], permis: ["Camille", "Lyon"], ...fidelite },
     empreinte: empreinteDe(dossier),
     etatGardes: etatPropre({ textesPersonne: Object.values(sections), ...gardes }),
   };
@@ -333,6 +335,46 @@ describe("examen d'une page (orchestrateur)", () => {
     expect(b.examen["propositions"]).toEqual(["t-1"]);
     // tour 1 (SEO, GEO, arbitre) + reprise (rédaction, fidélité) + tour 2 (SEO, GEO, arbitre)
     expect(am.mock.calls.length).toBe(8);
+  });
+
+  it("4b · fidélité : un fait daté absent des réponses ⇒ code majeur, reprise ciblée, puis prête", async () => {
+    const b = fausseBase();
+    const s = scenario({ arbitre: [CONFIRME] });
+    const avecFait = () =>
+      dossierPropre(
+        undefined,
+        {},
+        {},
+        {
+          redigees: { presentation: "J'accompagne les artisans depuis 2019 à Lyon." },
+          reponses: ["J'accompagne les artisans à Lyon."],
+        },
+      );
+    const { d } = deps(b, s, [avecFait, (sur) => avecSurcharges(sur)]);
+    await executerExamen(EXAMEN, d);
+    expect(b.examen).toMatchObject({ verdict: "prete", reprises: 1 });
+    const redaction = appels.find((a) => a.systeme.includes("CONSIGNES DE REPRISE"))!;
+    expect(redaction.systeme).toContain("ne figure pas dans les réponses de la personne");
+    expect(redaction.message).toContain('id="presentation"');
+    expect(JSON.stringify(b.avis)).not.toContain("2019");
+  });
+
+  it("4c · fidélité, faux positif : un fait présent dans les réponses n'est pas bloqué", async () => {
+    const b = fausseBase();
+    const fidele = () =>
+      dossierPropre(
+        undefined,
+        {},
+        {},
+        {
+          redigees: { presentation: "J'accompagne les artisans depuis 2019 à Lyon." },
+          reponses: ["Depuis 2019, j'accompagne les artisans à Lyon."],
+        },
+      );
+    const { d } = deps(b, scenario(), [fidele]);
+    await executerExamen(EXAMEN, d);
+    expect(b.examen).toMatchObject({ verdict: "prete", reprises: 0 });
+    expect(appels.some((a) => a.systeme.includes("CONSIGNES DE REPRISE"))).toBe(false);
   });
 
   it("5 · le même code revient après la reprise ⇒ à refaire, sans_progres, une seule reprise", async () => {

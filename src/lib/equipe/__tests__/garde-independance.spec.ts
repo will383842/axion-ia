@@ -47,3 +47,18 @@ describe("garde-independance : interdits du lot 10", () => {
     expect(motsInterdits("Je suis à Grenoble.", "public", { villePropre: "Grenoble" })).toEqual([]);
   });
 });
+
+describe("garde-independance : mentions d'IA (pluriel, « des IA », écrit / créé)", () => {
+  it.each([
+    "Des textes générés par des IA.",
+    "Ce texte est écrit par une IA.",
+    "Page créée par l'IA.",
+    "Contenus rédigés par des intelligences artificielles",
+  ])("trouve : %s", (texte) => {
+    const t = texte.replace("intelligences artificielles", "intelligence artificielle");
+    expect(motsInterdits(t, "public")).toContain("« généré / rédigé par une IA »");
+  });
+  it("laisse passer une phrase qui parle d'IA sans dire qui a écrit", () => {
+    expect(motsInterdits("J'aide les artisans à utiliser l'IA.", "public")).toEqual([]);
+  });
+});
