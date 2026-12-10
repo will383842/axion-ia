@@ -1,0 +1,2837 @@
+{
+  "simple": [
+    {
+      "href": "/fr/p/content-gen/pilotage",
+      "label": "Visibilité",
+      "icon": "Radar",
+      "group": "visibilite"
+    },
+    {
+      "href": "/fr/p",
+      "label": "Tableau de bord",
+      "icon": "LayoutDashboard",
+      "group": "main",
+      "subGroup": "agenda"
+    },
+    {
+      "href": "/fr/p/planning/hub",
+      "label": "Pilotage",
+      "icon": "Radar",
+      "group": "main",
+      "subGroup": "agenda"
+    },
+    {
+      "href": "/fr/p/planning",
+      "label": "Planning",
+      "icon": "CalendarDays",
+      "group": "main",
+      "subGroup": "agenda"
+    },
+    {
+      "href": "/fr/p/planning/timeline",
+      "label": "Occupation",
+      "icon": "ChartGantt",
+      "group": "main",
+      "subGroup": "agenda"
+    },
+    {
+      "href": "/fr/p/planning/charge",
+      "label": "Charge formateurs",
+      "icon": "ChartColumnBig",
+      "group": "main",
+      "subGroup": "agenda"
+    },
+    {
+      "href": "/fr/p/planning/pipeline",
+      "label": "Affaires en cours",
+      "icon": "Funnel",
+      "group": "main",
+      "subGroup": "agenda"
+    },
+    {
+      "href": "/fr/p/planning/previsionnel",
+      "label": "Prévisionnel",
+      "icon": "TrendingUp",
+      "group": "main",
+      "subGroup": "agenda"
+    },
+    {
+      "href": "/fr/p/contacts/a-traiter",
+      "label": "À traiter — messages",
+      "icon": "ListOrdered",
+      "group": "contacts",
+      "epingle": true
+    },
+    {
+      "href": "/fr/p/contacts/messages",
+      "label": "Tous les messages",
+      "icon": "Mail",
+      "group": "contacts",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/contacts/clients",
+      "label": "Demandes clients",
+      "icon": "Briefcase",
+      "group": "contacts",
+      "navLevel": 1
+    },
+    {
+      "href": "/fr/p/contacts/presse",
+      "label": "Demandes presse",
+      "icon": "Newspaper",
+      "group": "contacts",
+      "navLevel": 1,
+      "parent": "/fr/p/contacts/messages"
+    },
+    {
+      "href": "/fr/p/contacts/partenariats",
+      "label": "Partenariats",
+      "icon": "Handshake",
+      "group": "contacts",
+      "navLevel": 1,
+      "parent": "/fr/p/contacts/messages"
+    },
+    {
+      "href": "/fr/p/contacts/investisseurs",
+      "label": "Investisseurs",
+      "icon": "TrendingUp",
+      "group": "contacts",
+      "navLevel": 1,
+      "parent": "/fr/p/contacts/messages"
+    },
+    {
+      "href": "/fr/p/contacts/conferences",
+      "label": "Conférences",
+      "icon": "Presentation",
+      "group": "contacts",
+      "navLevel": 1,
+      "parent": "/fr/p/contacts/messages"
+    },
+    {
+      "href": "/fr/p/podcast",
+      "label": "Podcast",
+      "icon": "Mic",
+      "group": "contacts",
+      "navLevel": 1,
+      "parent": "/fr/p/contacts/messages"
+    },
+    {
+      "href": "/fr/p/contacts/autres",
+      "label": "Autres messages",
+      "icon": "MessagesSquare",
+      "group": "contacts",
+      "navLevel": 1,
+      "parent": "/fr/p/contacts/messages"
+    },
+    {
+      "href": "/fr/p/contacts",
+      "label": "Tout ce qui arrive",
+      "icon": "Inbox",
+      "group": "contacts"
+    },
+    {
+      "href": "/fr/p/contacts/appels",
+      "label": "Toutes les réservations (Calendly)",
+      "icon": "PhoneCall",
+      "group": "contacts",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/contacts/appels/interdits",
+      "label": "Adresses interdites",
+      "icon": "Ban",
+      "group": "contacts",
+      "navLevel": 1,
+      "parent": "/fr/p/contacts/appels"
+    },
+    {
+      "href": "/fr/p/contacts/commercial",
+      "label": "Candidats apporteurs",
+      "icon": "UserSearch",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/apporteurs",
+      "label": "Apporteurs",
+      "icon": "Handshake",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/apporteurs/entreprises",
+      "label": "Entreprises présentées",
+      "icon": "Building2",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/apporteurs/commissions",
+      "label": "Commissions apporteurs",
+      "icon": "Coins",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/apporteurs/releves",
+      "label": "Relevés mensuels",
+      "icon": "FileText",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/apporteurs/challenges",
+      "label": "Challenges apporteurs",
+      "icon": "Trophy",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/contacts/candidatures",
+      "label": "Candidatures emploi",
+      "icon": "UserPlus",
+      "group": "recrutement",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/contacts/candidatures/video",
+      "label": "Monteurs & vidéastes",
+      "icon": "Clapperboard",
+      "group": "recrutement",
+      "navLevel": 1
+    },
+    {
+      "href": "/fr/p/contacts/candidatures/pilotage",
+      "label": "Suivi des candidatures",
+      "icon": "Gauge",
+      "group": "recrutement",
+      "navLevel": 1
+    },
+    {
+      "href": "/fr/p/offres-emploi",
+      "label": "Offres d'emploi",
+      "icon": "FileUser",
+      "group": "recrutement",
+      "navLevel": 1
+    },
+    {
+      "href": "/fr/p/tunnels",
+      "label": "Tunnels — vue d'ensemble",
+      "icon": "Funnel",
+      "group": "tunnels"
+    },
+    {
+      "href": "/fr/p/tunnels/prospects",
+      "label": "Tunnel diagnostic & simulateur",
+      "icon": "UserSearch",
+      "group": "tunnels"
+    },
+    {
+      "href": "/fr/p/tunnels/vente",
+      "label": "Tunnel de vente",
+      "icon": "Coins",
+      "group": "tunnels"
+    },
+    {
+      "href": "/fr/p/tunnels/apporteurs",
+      "label": "Tunnel apporteurs",
+      "icon": "Handshake",
+      "group": "tunnels"
+    },
+    {
+      "href": "/fr/p/collaborateurs",
+      "label": "Collaborateurs",
+      "icon": "Users",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/collaborateurs/demandes",
+      "label": "Demandes reçues",
+      "icon": "PhoneCall",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/connaissances",
+      "label": "Connaissances",
+      "icon": "BookOpenText",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/content-gen/campaigns/new",
+      "label": "Nouvelle campagne",
+      "icon": "CirclePlus",
+      "group": "content_gen",
+      "subGroup": "lancer",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/coverage/presets",
+      "label": "Campagnes pré-réglées",
+      "icon": "WandSparkles",
+      "group": "content_gen",
+      "subGroup": "lancer",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/orchestrator/adhoc",
+      "label": "Générer une seule page",
+      "icon": "Zap",
+      "group": "content_gen",
+      "subGroup": "lancer",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/news",
+      "label": "Actualités (news RSS)",
+      "icon": "Rss",
+      "group": "content_gen",
+      "subGroup": "lancer",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/onboarding",
+      "label": "Premiers pas",
+      "icon": "Rocket",
+      "group": "content_gen",
+      "subGroup": "lancer",
+      "tier": "simple",
+      "parent": "/fr/p/content-gen"
+    },
+    {
+      "href": "/fr/p/content-gen",
+      "label": "Génération — tableau de bord",
+      "icon": "LayoutDashboard",
+      "group": "content_gen",
+      "subGroup": "suivre",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/coverage",
+      "label": "Campagnes",
+      "icon": "FolderKanban",
+      "group": "content_gen",
+      "subGroup": "suivre",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/jobs",
+      "label": "Générations en cours",
+      "icon": "Workflow",
+      "group": "content_gen",
+      "subGroup": "suivre",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/observatoire",
+      "label": "Observatoire IA 2026",
+      "icon": "Telescope",
+      "group": "content_gen",
+      "subGroup": "suivre",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/barometre-questionnaire",
+      "label": "Questionnaire Baromètre 2027",
+      "icon": "ClipboardCheck",
+      "group": "content_gen",
+      "subGroup": "suivre",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/review-queue",
+      "label": "À valider",
+      "icon": "CircleCheck",
+      "group": "content_gen",
+      "subGroup": "publier",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/publications",
+      "label": "Contenus publiés",
+      "icon": "Send",
+      "group": "content_gen",
+      "subGroup": "publier",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/publications-status",
+      "label": "Suivi des publications (kanban)",
+      "icon": "SquareKanban",
+      "group": "content_gen",
+      "subGroup": "publier",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/hero-images",
+      "label": "Photos hero Unsplash",
+      "icon": "Image",
+      "group": "content_gen",
+      "subGroup": "publier",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/citations-backfill",
+      "label": "Backfill citations (Sources)",
+      "icon": "Quote",
+      "group": "content_gen",
+      "subGroup": "publier",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/coverage-map",
+      "label": "Couverture géographique · villes",
+      "icon": "Map",
+      "group": "content_gen",
+      "subGroup": "villes",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/cities-order",
+      "label": "File de génération (prochaine vague)",
+      "icon": "ListOrdered",
+      "group": "content_gen",
+      "subGroup": "villes",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/city-coverage",
+      "label": "Matière première villes (39 pilotes)",
+      "icon": "Ruler",
+      "group": "content_gen",
+      "subGroup": "villes",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/cities-coverage",
+      "label": "Couverture géographique · par palier de population",
+      "icon": "Building2",
+      "group": "content_gen",
+      "subGroup": "villes",
+      "tier": "simple",
+      "parent": "/fr/p/content-gen/coverage-map"
+    },
+    {
+      "href": "/fr/p/content-gen/city-equity",
+      "label": "Couverture géographique · par type de contenu",
+      "icon": "Scale",
+      "group": "content_gen",
+      "subGroup": "villes",
+      "tier": "advanced",
+      "parent": "/fr/p/content-gen/coverage-map"
+    },
+    {
+      "href": "/fr/p/content-gen/geo",
+      "label": "Couverture géographique · production par région",
+      "icon": "Globe",
+      "group": "content_gen",
+      "subGroup": "villes",
+      "tier": "advanced",
+      "parent": "/fr/p/content-gen/coverage-map"
+    },
+    {
+      "href": "/fr/p/content-gen/geo/coverage-table",
+      "label": "Couverture géographique · croisé ville × secteur",
+      "icon": "Table",
+      "group": "content_gen",
+      "subGroup": "villes",
+      "tier": "advanced",
+      "parent": "/fr/p/content-gen/coverage-map"
+    },
+    {
+      "href": "/fr/p/content-gen/quality",
+      "label": "Qualité du contenu",
+      "icon": "ChartLine",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/chaine-editoriale",
+      "label": "Chaîne éditoriale (lecture seule)",
+      "icon": "Funnel",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/plan-365",
+      "label": "Plan 365 (sujets reportés)",
+      "icon": "CalendarCheck",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/porte-qualite",
+      "label": "Porte qualité (observation)",
+      "icon": "ShieldCheck",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/costs",
+      "label": "Coûts",
+      "icon": "Coins",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/similarity-monitor",
+      "label": "Détection de doublons",
+      "icon": "Copy",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced",
+      "parent": "/fr/p/content-gen"
+    },
+    {
+      "href": "/fr/p/content-gen/audit-blog",
+      "label": "Audit de l'existant du blog",
+      "icon": "ScanSearch",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/brand-voice-drift",
+      "label": "Dérive du ton éditorial",
+      "icon": "AudioLines",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/embeddings",
+      "label": "Suivi des vecteurs de similarité",
+      "icon": "Network",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/external-links",
+      "label": "Liens externes",
+      "icon": "ExternalLink",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/settings",
+      "label": "Réglages génération",
+      "icon": "Settings2",
+      "group": "content_gen",
+      "subGroup": "reglages",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/rss",
+      "label": "Sources RSS (actualités)",
+      "icon": "Antenna",
+      "group": "content_gen",
+      "subGroup": "reglages",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/templates",
+      "label": "Instructions IA (prompts)",
+      "icon": "ClipboardList",
+      "group": "content_gen",
+      "subGroup": "reglages",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/landing-variants",
+      "label": "Variantes de landing",
+      "icon": "FlaskConical",
+      "group": "content_gen",
+      "subGroup": "reglages",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/author/manon",
+      "label": "Profil de l'auteur (Manon)",
+      "icon": "UserPen",
+      "group": "content_gen",
+      "subGroup": "reglages",
+      "tier": "advanced"
+    },
+    {
+      "href": "https://studio.axion-ia.com",
+      "label": "Studio",
+      "icon": "Clapperboard",
+      "group": "content",
+      "external": true,
+      "epingle": true
+    },
+    {
+      "href": "https://studio.axion-ia.com/usine",
+      "label": "Usine à contenu",
+      "icon": "Factory",
+      "group": "content",
+      "external": true,
+      "epingle": true
+    },
+    {
+      "href": "https://studio.axion-ia.com/calendrier",
+      "label": "Calendrier éditorial",
+      "icon": "CalendarRange",
+      "group": "content",
+      "external": true,
+      "epingle": true
+    },
+    {
+      "href": "/fr/p/blog",
+      "label": "Blog",
+      "icon": "PenLine",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/categories",
+      "label": "Catégories",
+      "icon": "Tag",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/case-studies",
+      "label": "Cas concrets",
+      "icon": "Trophy",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/avis",
+      "label": "Avis clients",
+      "icon": "Star",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/avis/collaborateurs",
+      "label": "Avis collaborateurs",
+      "icon": "Quote",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/avis/demandes/clients",
+      "label": "Demandes d'avis clients",
+      "icon": "MailCheck",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/avis/demandes/collaborateurs",
+      "label": "Demandes d'avis collaborateurs",
+      "icon": "Send",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/avis/sans-demande",
+      "label": "Prestations sans demande d'avis",
+      "icon": "ClipboardList",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/avis/reglages",
+      "label": "Réglages des avis",
+      "icon": "Settings2",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/avis/effacement",
+      "label": "Effacer les avis d'une personne",
+      "icon": "ShieldCheck",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/faq",
+      "label": "FAQ",
+      "icon": "HelpCircle",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/help",
+      "label": "Centre d'aide",
+      "icon": "LifeBuoy",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/qualiopi/a-traiter",
+      "label": "À traiter — formations",
+      "icon": "CircleAlert",
+      "group": "qualiopi",
+      "subGroup": "a_traiter"
+    },
+    {
+      "href": "/fr/p/qualiopi/sessions",
+      "label": "Sessions",
+      "icon": "CalendarRange",
+      "group": "qualiopi",
+      "subGroup": "dossiers"
+    },
+    {
+      "href": "/fr/p/qualiopi/dossiers",
+      "label": "Affaires",
+      "icon": "Folders",
+      "group": "qualiopi",
+      "subGroup": "dossiers"
+    },
+    {
+      "href": "/fr/p/qualiopi/vente/new",
+      "label": "Nouvelle vente",
+      "icon": "ShoppingCart",
+      "group": "qualiopi",
+      "subGroup": "catalogue"
+    },
+    {
+      "href": "/fr/p/qualiopi/formations",
+      "label": "Catalogue",
+      "icon": "BookOpen",
+      "group": "qualiopi",
+      "subGroup": "catalogue"
+    },
+    {
+      "href": "/fr/p/qualiopi/formation-engine",
+      "label": "Générateur de formations",
+      "icon": "Cpu",
+      "group": "qualiopi",
+      "subGroup": "catalogue",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formations"
+    },
+    {
+      "href": "/fr/p/qualiopi/formation-engine/validations",
+      "label": "Validations IA",
+      "icon": "BadgeCheck",
+      "group": "qualiopi",
+      "subGroup": "catalogue",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formations"
+    },
+    {
+      "href": "/fr/p/qualiopi/formateurs",
+      "label": "Formateurs",
+      "icon": "Presentation",
+      "group": "qualiopi",
+      "subGroup": "intervenants"
+    },
+    {
+      "href": "/fr/p/salaries",
+      "label": "Salariés",
+      "icon": "Users",
+      "group": "equipe"
+    },
+    {
+      "href": "/fr/p/coaching/formateurs",
+      "label": "Accès & connexions formateurs",
+      "icon": "LogIn",
+      "group": "qualiopi",
+      "subGroup": "intervenants",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formateurs"
+    },
+    {
+      "href": "/fr/p/qualiopi/remuneration",
+      "label": "Rémunération formateurs",
+      "icon": "Banknote",
+      "group": "qualiopi",
+      "subGroup": "intervenants",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formateurs"
+    },
+    {
+      "href": "/fr/p/qualiopi/formateurs/interrupteurs",
+      "label": "Interrupteurs formateurs",
+      "icon": "Settings2",
+      "group": "qualiopi",
+      "subGroup": "intervenants",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formateurs"
+    },
+    {
+      "href": "/fr/p/qualiopi/audits",
+      "label": "Audits IA",
+      "icon": "FileSearch",
+      "group": "qualiopi",
+      "subGroup": "dossiers",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/dossiers"
+    },
+    {
+      "href": "/fr/p/qualiopi/stagiaires",
+      "label": "Stagiaires",
+      "icon": "BookUser",
+      "group": "qualiopi",
+      "subGroup": "dossiers"
+    },
+    {
+      "href": "/fr/p/qualiopi/offres",
+      "label": "Offres",
+      "icon": "BadgePercent",
+      "group": "qualiopi",
+      "subGroup": "catalogue",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formations"
+    },
+    {
+      "href": "/fr/p/qualiopi/clients",
+      "label": "Fiches clients",
+      "icon": "Building2",
+      "group": "clients"
+    },
+    {
+      "href": "/fr/p/qualiopi/devis",
+      "label": "Devis",
+      "icon": "FileText",
+      "group": "qualiopi",
+      "subGroup": "dossiers"
+    },
+    {
+      "href": "/fr/p/qualiopi/facturation",
+      "label": "Facturation (Hub)",
+      "icon": "Receipt",
+      "group": "finances"
+    },
+    {
+      "href": "/fr/p/qualiopi/facturation/new",
+      "label": "Facture directe",
+      "icon": "FilePlus",
+      "group": "finances",
+      "parent": "/fr/p/qualiopi/facturation"
+    },
+    {
+      "href": "/fr/p/qualiopi/facturation/plans",
+      "label": "Plans récurrents",
+      "icon": "Repeat",
+      "group": "finances"
+    },
+    {
+      "href": "/fr/p/qualiopi/facturation/rapprochement",
+      "label": "Rapprochement bancaire",
+      "icon": "Landmark",
+      "group": "finances"
+    },
+    {
+      "href": "/fr/p/qualiopi/financements",
+      "label": "Alertes financement (sessions)",
+      "icon": "Siren",
+      "group": "finances"
+    },
+    {
+      "href": "/fr/p/garanties-journee-ia",
+      "label": "Garantie Journée IA (remboursements)",
+      "icon": "ShieldCheck",
+      "group": "finances"
+    },
+    {
+      "href": "/fr/p/qualiopi/cockpit-financier",
+      "label": "Cockpit financier",
+      "icon": "ChartNoAxesCombined",
+      "group": "finances"
+    },
+    {
+      "href": "https://apps.tiime.fr/companies/635824/home",
+      "label": "Tiime — facturation électronique",
+      "icon": "ExternalLink",
+      "group": "finances",
+      "external": true
+    },
+    {
+      "href": "/fr/p/qualiopi/baremes-opco",
+      "label": "Barèmes OPCO",
+      "icon": "Calculator",
+      "group": "qualiopi",
+      "subGroup": "catalogue",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formations"
+    },
+    {
+      "href": "/fr/p/qualiopi/etat-des-fonds",
+      "label": "État des fonds OPCO",
+      "icon": "Gauge",
+      "group": "qualiopi",
+      "subGroup": "catalogue",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formations"
+    },
+    {
+      "href": "/fr/p/qualiopi/indicateurs",
+      "label": "Indicateurs / BPF",
+      "icon": "BarChart3",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/pilotage",
+      "label": "Pilotage Qualiopi",
+      "icon": "Compass",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/appreciations",
+      "label": "Appréciations",
+      "icon": "Star",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/reclamations",
+      "label": "Réclamations",
+      "icon": "MailWarning",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/mode-auditeur",
+      "label": "Conformité & auditeur",
+      "icon": "ShieldCheck",
+      "group": "qualiopi",
+      "subGroup": "conformite"
+    },
+    {
+      "href": "/fr/p/qualiopi/veille",
+      "label": "Veille",
+      "icon": "Eye",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/partenariats",
+      "label": "Réseau de partenaires",
+      "icon": "Waypoints",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/sous-traitants",
+      "label": "Sous-traitants",
+      "icon": "Factory",
+      "group": "qualiopi",
+      "subGroup": "intervenants",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formateurs"
+    },
+    {
+      "href": "/fr/p/qualiopi/moyens",
+      "label": "Moyens pédagogiques",
+      "icon": "Projector",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/incidents",
+      "label": "Incidents",
+      "icon": "AlertTriangle",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/revue-direction",
+      "label": "Revue de direction",
+      "icon": "ClipboardCheck",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/config",
+      "label": "Réglages formations",
+      "icon": "Settings",
+      "group": "qualiopi",
+      "subGroup": "reglages_suivi"
+    },
+    {
+      "href": "/fr/p/qualiopi/interrupteurs",
+      "label": "Interrupteurs Qualiopi",
+      "icon": "ToggleRight",
+      "group": "qualiopi",
+      "subGroup": "reglages_suivi",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/rgpd",
+      "label": "Demandes RGPD",
+      "icon": "Lock",
+      "group": "qualiopi",
+      "subGroup": "reglages_suivi",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/alertes",
+      "label": "Alertes",
+      "icon": "Bell",
+      "group": "qualiopi",
+      "subGroup": "reglages_suivi",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/a-traiter"
+    },
+    {
+      "href": "/fr/p/qualiopi/emails",
+      "label": "E-mails à valider",
+      "icon": "MailCheck",
+      "group": "qualiopi",
+      "subGroup": "reglages_suivi",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/a-traiter"
+    },
+    {
+      "href": "/fr/p/documents-interventions/formations",
+      "label": "Formations (documents)",
+      "icon": "BookOpen",
+      "group": "documents-interventions",
+      "subGroup": "activite"
+    },
+    {
+      "href": "/fr/p/documents-interventions/un-a-un",
+      "label": "1-to-1",
+      "icon": "User",
+      "group": "documents-interventions",
+      "subGroup": "activite"
+    },
+    {
+      "href": "/fr/p/documents-interventions/audit",
+      "label": "Audit",
+      "icon": "FileSearch",
+      "group": "documents-interventions",
+      "subGroup": "activite"
+    },
+    {
+      "href": "/fr/p/documents-interventions/implementations",
+      "label": "Implémentations",
+      "icon": "Hammer",
+      "group": "documents-interventions",
+      "subGroup": "activite"
+    },
+    {
+      "href": "/fr/p/documents-interventions/sites-web",
+      "label": "Sites web",
+      "icon": "Globe",
+      "group": "documents-interventions",
+      "subGroup": "activite"
+    },
+    {
+      "href": "/fr/p/documents-interventions/autres",
+      "label": "Autres documents",
+      "icon": "Paperclip",
+      "group": "documents-interventions",
+      "subGroup": "activite"
+    },
+    {
+      "href": "/fr/p/documents-interventions/destinataires",
+      "label": "Annuaire équipe",
+      "icon": "Contact",
+      "group": "documents-interventions",
+      "subGroup": "outils"
+    },
+    {
+      "href": "/fr/p/documents-interventions/import",
+      "label": "Importer un kit",
+      "icon": "Package",
+      "group": "documents-interventions",
+      "subGroup": "outils"
+    },
+    {
+      "href": "/fr/p/societe",
+      "label": "Société — vue d'ensemble",
+      "icon": "Landmark",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/societe/identite",
+      "label": "Identité",
+      "icon": "IdCard",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/societe/pieces-legales",
+      "label": "Pièces légales",
+      "icon": "Scale",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/societe/organisme-formation",
+      "label": "Organisme de formation",
+      "icon": "BadgeCheck",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/societe/commercial",
+      "label": "Commercial",
+      "icon": "Briefcase",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/societe/audit-methode",
+      "label": "Audit & méthode",
+      "icon": "FileSearch",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/societe/rgpd-securite",
+      "label": "RGPD & sécurité",
+      "icon": "ShieldCheck",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/conformite-rgpd",
+      "label": "Conformité RGPD",
+      "icon": "Shield",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/coaching",
+      "label": "Coaching — tableau de bord",
+      "icon": "LayoutDashboard",
+      "group": "coaching-1to1"
+    },
+    {
+      "href": "/fr/p/coaching/seances",
+      "label": "Séances 1-to-1",
+      "icon": "CalendarCheck",
+      "group": "coaching-1to1"
+    },
+    {
+      "href": "/fr/p/image-bank",
+      "label": "Banque d'images — accueil",
+      "icon": "Images",
+      "group": "image-bank",
+      "subGroup": "bibliotheque"
+    },
+    {
+      "href": "/fr/p/image-bank/library",
+      "label": "Bibliothèque",
+      "icon": "FolderOpen",
+      "group": "image-bank",
+      "subGroup": "bibliotheque"
+    },
+    {
+      "href": "/fr/p/image-bank/upload",
+      "label": "Téléverser",
+      "icon": "Upload",
+      "group": "image-bank",
+      "subGroup": "bibliotheque"
+    },
+    {
+      "href": "/fr/p/image-bank/quality",
+      "label": "File de qualité",
+      "icon": "ScanSearch",
+      "group": "image-bank",
+      "subGroup": "organisation"
+    },
+    {
+      "href": "/fr/p/image-bank/usage-logs",
+      "label": "Journaux d'utilisation (RGPD)",
+      "icon": "Shield",
+      "group": "image-bank",
+      "subGroup": "admin"
+    },
+    {
+      "href": "/fr/p/presse",
+      "label": "Presse — vue d'ensemble",
+      "icon": "Newspaper",
+      "group": "presse"
+    },
+    {
+      "href": "/fr/p/presse/communiques",
+      "label": "Communiqués",
+      "icon": "FileText",
+      "group": "presse"
+    },
+    {
+      "href": "/fr/p/presse/kit-media",
+      "label": "Kit média",
+      "icon": "Palette",
+      "group": "presse"
+    },
+    {
+      "href": "/fr/p/presse/couverture",
+      "label": "Couverture médias",
+      "icon": "RadioTower",
+      "group": "presse"
+    },
+    {
+      "href": "/fr/p/chatbot",
+      "label": "Chatbot — accueil",
+      "icon": "LayoutDashboard",
+      "group": "chatbot"
+    },
+    {
+      "href": "/fr/p/chatbot/escalades",
+      "label": "Escalades",
+      "icon": "OctagonAlert",
+      "group": "chatbot"
+    },
+    {
+      "href": "/fr/p/chatbot/conversations",
+      "label": "Conversations",
+      "icon": "MessagesSquare",
+      "group": "chatbot"
+    },
+    {
+      "href": "/fr/p/chatbot/prompt",
+      "label": "Prompt versionné",
+      "icon": "FileCode",
+      "group": "chatbot"
+    },
+    {
+      "href": "/fr/p/chatbot/reglages",
+      "label": "Réglages",
+      "icon": "Settings",
+      "group": "chatbot"
+    },
+    {
+      "href": "/fr/p/web-vitals",
+      "label": "Vitesse du site",
+      "icon": "Activity",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/emails/gabarits",
+      "label": "Gabarits",
+      "icon": "Mail",
+      "group": "emails"
+    },
+    {
+      "href": "/fr/p/emails-envoyes",
+      "label": "E-mails envoyés",
+      "icon": "MailCheck",
+      "group": "emails"
+    },
+    {
+      "href": "/fr/p/newsletter",
+      "label": "Newsletter",
+      "icon": "Newspaper",
+      "group": "emails"
+    },
+    {
+      "href": "/fr/p/newsletter/demandes-guide",
+      "label": "Demandes du guide",
+      "icon": "BookOpen",
+      "group": "emails"
+    },
+    {
+      "href": "/fr/p/site-explorer",
+      "label": "Toutes les URLs",
+      "icon": "Map",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/site-explorer/apercus",
+      "label": "Aperçus de partage",
+      "icon": "Share2",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/infra",
+      "label": "Infra & outils",
+      "icon": "Wrench",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/infra/backups",
+      "label": "Sauvegardes & DR",
+      "icon": "DatabaseBackup",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/alerts",
+      "label": "Alertes ops",
+      "icon": "AlertTriangle",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/annonces",
+      "label": "Provenance des annonces",
+      "icon": "Megaphone",
+      "group": "apporteurs"
+    },
+    {
+      "href": "/fr/p/annonces/liens",
+      "label": "Liens de campagne",
+      "icon": "Link2",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/synchro-crm",
+      "label": "Synchro CRM",
+      "icon": "RefreshCw",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/imprimes",
+      "label": "Imprimés",
+      "icon": "Printer",
+      "group": "imprimes"
+    },
+    {
+      "href": "/fr/p/imprimes/catalogue-a4",
+      "label": "Catalogue A4 · 48 pages",
+      "icon": "BookOpenText",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/imprimes/depliant-formations",
+      "label": "Dépliant formations · 4 pages",
+      "icon": "ScrollText",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/imprimes/flyer-a5",
+      "label": "Flyer A5 · recto-verso",
+      "icon": "Newspaper",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/imprimes/devenir-apporteur",
+      "label": "Devenir apporteur d'affaires · 13 pages",
+      "icon": "Handshake",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/imprimes/trame-echange-apporteur",
+      "label": "Trame d'échange",
+      "icon": "MessagesSquare",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/imprimes/guide-ia",
+      "label": "Guide IA entreprise · 40 pages",
+      "icon": "Lightbulb",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/imprimes/fiches-reseaux",
+      "label": "Fiches offertes · 3 × 2 pages",
+      "icon": "ClipboardList",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/imprimes/dossier-intervenant",
+      "label": "Dossier intervenant · 12 pages",
+      "icon": "Mic",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/imprimes/livre-kdp",
+      "label": "Livre KDP",
+      "icon": "BookUser",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/qr-codes",
+      "label": "QR codes & liens",
+      "icon": "QrCode",
+      "group": "imprimes"
+    },
+    {
+      "href": "/fr/p/qr-codes/catalogue",
+      "label": "Catalogue en ligne",
+      "icon": "BookOpen",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/qr-codes/avis",
+      "label": "Avis du catalogue",
+      "icon": "Quote",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/qr-codes/pages",
+      "label": "Pages du catalogue",
+      "icon": "Tags",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/qr-codes/general",
+      "label": "Carte de visite & divers",
+      "icon": "IdCard",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/qr-codes/cartes-apporteurs",
+      "label": "Cartes de visite apporteurs",
+      "icon": "Contact",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/users",
+      "label": "Utilisateurs",
+      "icon": "Users",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/activity-logs",
+      "label": "Journaux d'activité",
+      "icon": "ScrollText",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/settings",
+      "label": "Paramètres",
+      "icon": "Settings",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/2fa/setup",
+      "label": "2FA — sécurité",
+      "icon": "KeyRound",
+      "group": "ops"
+    }
+  ],
+  "freelance": [
+    {
+      "href": "/fr/p/content-gen/pilotage",
+      "label": "Visibilité",
+      "icon": "Radar",
+      "group": "visibilite"
+    },
+    {
+      "href": "/fr/p",
+      "label": "Tableau de bord",
+      "icon": "LayoutDashboard",
+      "group": "main",
+      "subGroup": "agenda"
+    },
+    {
+      "href": "/fr/p/planning/hub",
+      "label": "Pilotage",
+      "icon": "Radar",
+      "group": "main",
+      "subGroup": "agenda"
+    },
+    {
+      "href": "/fr/p/planning",
+      "label": "Planning",
+      "icon": "CalendarDays",
+      "group": "main",
+      "subGroup": "agenda"
+    },
+    {
+      "href": "/fr/p/planning/timeline",
+      "label": "Occupation",
+      "icon": "ChartGantt",
+      "group": "main",
+      "subGroup": "agenda"
+    },
+    {
+      "href": "/fr/p/planning/charge",
+      "label": "Charge formateurs",
+      "icon": "ChartColumnBig",
+      "group": "main",
+      "subGroup": "agenda"
+    },
+    {
+      "href": "/fr/p/planning/pipeline",
+      "label": "Affaires en cours",
+      "icon": "Funnel",
+      "group": "main",
+      "subGroup": "agenda"
+    },
+    {
+      "href": "/fr/p/planning/previsionnel",
+      "label": "Prévisionnel",
+      "icon": "TrendingUp",
+      "group": "main",
+      "subGroup": "agenda"
+    },
+    {
+      "href": "/fr/p/contacts/a-traiter",
+      "label": "À traiter — messages",
+      "icon": "ListOrdered",
+      "group": "contacts",
+      "epingle": true
+    },
+    {
+      "href": "/fr/p/contacts/messages",
+      "label": "Tous les messages",
+      "icon": "Mail",
+      "group": "contacts",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/contacts/clients",
+      "label": "Demandes clients",
+      "icon": "Briefcase",
+      "group": "contacts",
+      "navLevel": 1
+    },
+    {
+      "href": "/fr/p/contacts/presse",
+      "label": "Demandes presse",
+      "icon": "Newspaper",
+      "group": "contacts",
+      "navLevel": 1,
+      "parent": "/fr/p/contacts/messages"
+    },
+    {
+      "href": "/fr/p/contacts/partenariats",
+      "label": "Partenariats",
+      "icon": "Handshake",
+      "group": "contacts",
+      "navLevel": 1,
+      "parent": "/fr/p/contacts/messages"
+    },
+    {
+      "href": "/fr/p/contacts/investisseurs",
+      "label": "Investisseurs",
+      "icon": "TrendingUp",
+      "group": "contacts",
+      "navLevel": 1,
+      "parent": "/fr/p/contacts/messages"
+    },
+    {
+      "href": "/fr/p/contacts/conferences",
+      "label": "Conférences",
+      "icon": "Presentation",
+      "group": "contacts",
+      "navLevel": 1,
+      "parent": "/fr/p/contacts/messages"
+    },
+    {
+      "href": "/fr/p/podcast",
+      "label": "Podcast",
+      "icon": "Mic",
+      "group": "contacts",
+      "navLevel": 1,
+      "parent": "/fr/p/contacts/messages"
+    },
+    {
+      "href": "/fr/p/contacts/autres",
+      "label": "Autres messages",
+      "icon": "MessagesSquare",
+      "group": "contacts",
+      "navLevel": 1,
+      "parent": "/fr/p/contacts/messages"
+    },
+    {
+      "href": "/fr/p/contacts",
+      "label": "Tout ce qui arrive",
+      "icon": "Inbox",
+      "group": "contacts"
+    },
+    {
+      "href": "/fr/p/contacts/appels",
+      "label": "Toutes les réservations (Calendly)",
+      "icon": "PhoneCall",
+      "group": "contacts",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/contacts/appels/interdits",
+      "label": "Adresses interdites",
+      "icon": "Ban",
+      "group": "contacts",
+      "navLevel": 1,
+      "parent": "/fr/p/contacts/appels"
+    },
+    {
+      "href": "/fr/p/contacts/commercial",
+      "label": "Candidats apporteurs",
+      "icon": "UserSearch",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/apporteurs",
+      "label": "Apporteurs",
+      "icon": "Handshake",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/apporteurs/entreprises",
+      "label": "Entreprises présentées",
+      "icon": "Building2",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/apporteurs/commissions",
+      "label": "Commissions apporteurs",
+      "icon": "Coins",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/apporteurs/releves",
+      "label": "Relevés mensuels",
+      "icon": "FileText",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/apporteurs/challenges",
+      "label": "Challenges apporteurs",
+      "icon": "Trophy",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/contacts/candidatures",
+      "label": "Candidatures emploi",
+      "icon": "UserPlus",
+      "group": "recrutement",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/contacts/candidatures/video",
+      "label": "Monteurs & vidéastes",
+      "icon": "Clapperboard",
+      "group": "recrutement",
+      "navLevel": 1
+    },
+    {
+      "href": "/fr/p/contacts/candidatures/pilotage",
+      "label": "Suivi des candidatures",
+      "icon": "Gauge",
+      "group": "recrutement",
+      "navLevel": 1
+    },
+    {
+      "href": "/fr/p/offres-emploi",
+      "label": "Offres d'emploi",
+      "icon": "FileUser",
+      "group": "recrutement",
+      "navLevel": 1
+    },
+    {
+      "href": "/fr/p/tunnels",
+      "label": "Tunnels — vue d'ensemble",
+      "icon": "Funnel",
+      "group": "tunnels"
+    },
+    {
+      "href": "/fr/p/tunnels/prospects",
+      "label": "Tunnel diagnostic & simulateur",
+      "icon": "UserSearch",
+      "group": "tunnels"
+    },
+    {
+      "href": "/fr/p/tunnels/vente",
+      "label": "Tunnel de vente",
+      "icon": "Coins",
+      "group": "tunnels"
+    },
+    {
+      "href": "/fr/p/tunnels/apporteurs",
+      "label": "Tunnel apporteurs",
+      "icon": "Handshake",
+      "group": "tunnels"
+    },
+    {
+      "href": "/fr/p/collaborateurs",
+      "label": "Collaborateurs",
+      "icon": "Users",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/collaborateurs/demandes",
+      "label": "Demandes reçues",
+      "icon": "PhoneCall",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/connaissances",
+      "label": "Connaissances",
+      "icon": "BookOpenText",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/content-gen/campaigns/new",
+      "label": "Nouvelle campagne",
+      "icon": "CirclePlus",
+      "group": "content_gen",
+      "subGroup": "lancer",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/coverage/presets",
+      "label": "Campagnes pré-réglées",
+      "icon": "WandSparkles",
+      "group": "content_gen",
+      "subGroup": "lancer",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/orchestrator/adhoc",
+      "label": "Générer une seule page",
+      "icon": "Zap",
+      "group": "content_gen",
+      "subGroup": "lancer",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/news",
+      "label": "Actualités (news RSS)",
+      "icon": "Rss",
+      "group": "content_gen",
+      "subGroup": "lancer",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/onboarding",
+      "label": "Premiers pas",
+      "icon": "Rocket",
+      "group": "content_gen",
+      "subGroup": "lancer",
+      "tier": "simple",
+      "parent": "/fr/p/content-gen"
+    },
+    {
+      "href": "/fr/p/content-gen",
+      "label": "Génération — tableau de bord",
+      "icon": "LayoutDashboard",
+      "group": "content_gen",
+      "subGroup": "suivre",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/coverage",
+      "label": "Campagnes",
+      "icon": "FolderKanban",
+      "group": "content_gen",
+      "subGroup": "suivre",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/jobs",
+      "label": "Générations en cours",
+      "icon": "Workflow",
+      "group": "content_gen",
+      "subGroup": "suivre",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/observatoire",
+      "label": "Observatoire IA 2026",
+      "icon": "Telescope",
+      "group": "content_gen",
+      "subGroup": "suivre",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/barometre-questionnaire",
+      "label": "Questionnaire Baromètre 2027",
+      "icon": "ClipboardCheck",
+      "group": "content_gen",
+      "subGroup": "suivre",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/review-queue",
+      "label": "À valider",
+      "icon": "CircleCheck",
+      "group": "content_gen",
+      "subGroup": "publier",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/publications",
+      "label": "Contenus publiés",
+      "icon": "Send",
+      "group": "content_gen",
+      "subGroup": "publier",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/publications-status",
+      "label": "Suivi des publications (kanban)",
+      "icon": "SquareKanban",
+      "group": "content_gen",
+      "subGroup": "publier",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/hero-images",
+      "label": "Photos hero Unsplash",
+      "icon": "Image",
+      "group": "content_gen",
+      "subGroup": "publier",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/citations-backfill",
+      "label": "Backfill citations (Sources)",
+      "icon": "Quote",
+      "group": "content_gen",
+      "subGroup": "publier",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/coverage-map",
+      "label": "Couverture géographique · villes",
+      "icon": "Map",
+      "group": "content_gen",
+      "subGroup": "villes",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/cities-order",
+      "label": "File de génération (prochaine vague)",
+      "icon": "ListOrdered",
+      "group": "content_gen",
+      "subGroup": "villes",
+      "tier": "simple"
+    },
+    {
+      "href": "/fr/p/content-gen/city-coverage",
+      "label": "Matière première villes (39 pilotes)",
+      "icon": "Ruler",
+      "group": "content_gen",
+      "subGroup": "villes",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/cities-coverage",
+      "label": "Couverture géographique · par palier de population",
+      "icon": "Building2",
+      "group": "content_gen",
+      "subGroup": "villes",
+      "tier": "simple",
+      "parent": "/fr/p/content-gen/coverage-map"
+    },
+    {
+      "href": "/fr/p/content-gen/city-equity",
+      "label": "Couverture géographique · par type de contenu",
+      "icon": "Scale",
+      "group": "content_gen",
+      "subGroup": "villes",
+      "tier": "advanced",
+      "parent": "/fr/p/content-gen/coverage-map"
+    },
+    {
+      "href": "/fr/p/content-gen/geo",
+      "label": "Couverture géographique · production par région",
+      "icon": "Globe",
+      "group": "content_gen",
+      "subGroup": "villes",
+      "tier": "advanced",
+      "parent": "/fr/p/content-gen/coverage-map"
+    },
+    {
+      "href": "/fr/p/content-gen/geo/coverage-table",
+      "label": "Couverture géographique · croisé ville × secteur",
+      "icon": "Table",
+      "group": "content_gen",
+      "subGroup": "villes",
+      "tier": "advanced",
+      "parent": "/fr/p/content-gen/coverage-map"
+    },
+    {
+      "href": "/fr/p/content-gen/quality",
+      "label": "Qualité du contenu",
+      "icon": "ChartLine",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/chaine-editoriale",
+      "label": "Chaîne éditoriale (lecture seule)",
+      "icon": "Funnel",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/plan-365",
+      "label": "Plan 365 (sujets reportés)",
+      "icon": "CalendarCheck",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/porte-qualite",
+      "label": "Porte qualité (observation)",
+      "icon": "ShieldCheck",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/costs",
+      "label": "Coûts",
+      "icon": "Coins",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/similarity-monitor",
+      "label": "Détection de doublons",
+      "icon": "Copy",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced",
+      "parent": "/fr/p/content-gen"
+    },
+    {
+      "href": "/fr/p/content-gen/audit-blog",
+      "label": "Audit de l'existant du blog",
+      "icon": "ScanSearch",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/brand-voice-drift",
+      "label": "Dérive du ton éditorial",
+      "icon": "AudioLines",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/embeddings",
+      "label": "Suivi des vecteurs de similarité",
+      "icon": "Network",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/external-links",
+      "label": "Liens externes",
+      "icon": "ExternalLink",
+      "group": "content_gen",
+      "subGroup": "qualite",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/settings",
+      "label": "Réglages génération",
+      "icon": "Settings2",
+      "group": "content_gen",
+      "subGroup": "reglages",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/rss",
+      "label": "Sources RSS (actualités)",
+      "icon": "Antenna",
+      "group": "content_gen",
+      "subGroup": "reglages",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/templates",
+      "label": "Instructions IA (prompts)",
+      "icon": "ClipboardList",
+      "group": "content_gen",
+      "subGroup": "reglages",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/landing-variants",
+      "label": "Variantes de landing",
+      "icon": "FlaskConical",
+      "group": "content_gen",
+      "subGroup": "reglages",
+      "tier": "advanced"
+    },
+    {
+      "href": "/fr/p/content-gen/author/manon",
+      "label": "Profil de l'auteur (Manon)",
+      "icon": "UserPen",
+      "group": "content_gen",
+      "subGroup": "reglages",
+      "tier": "advanced"
+    },
+    {
+      "href": "https://studio.axion-ia.com",
+      "label": "Studio",
+      "icon": "Clapperboard",
+      "group": "content",
+      "external": true,
+      "epingle": true
+    },
+    {
+      "href": "https://studio.axion-ia.com/usine",
+      "label": "Usine à contenu",
+      "icon": "Factory",
+      "group": "content",
+      "external": true,
+      "epingle": true
+    },
+    {
+      "href": "https://studio.axion-ia.com/calendrier",
+      "label": "Calendrier éditorial",
+      "icon": "CalendarRange",
+      "group": "content",
+      "external": true,
+      "epingle": true
+    },
+    {
+      "href": "/fr/p/blog",
+      "label": "Blog",
+      "icon": "PenLine",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/categories",
+      "label": "Catégories",
+      "icon": "Tag",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/case-studies",
+      "label": "Cas concrets",
+      "icon": "Trophy",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/avis",
+      "label": "Avis clients",
+      "icon": "Star",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/avis/collaborateurs",
+      "label": "Avis collaborateurs",
+      "icon": "Quote",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/avis/demandes/clients",
+      "label": "Demandes d'avis clients",
+      "icon": "MailCheck",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/avis/demandes/collaborateurs",
+      "label": "Demandes d'avis collaborateurs",
+      "icon": "Send",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/avis/sans-demande",
+      "label": "Prestations sans demande d'avis",
+      "icon": "ClipboardList",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/avis/reglages",
+      "label": "Réglages des avis",
+      "icon": "Settings2",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/avis/effacement",
+      "label": "Effacer les avis d'une personne",
+      "icon": "ShieldCheck",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/faq",
+      "label": "FAQ",
+      "icon": "HelpCircle",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/help",
+      "label": "Centre d'aide",
+      "icon": "LifeBuoy",
+      "group": "content"
+    },
+    {
+      "href": "/fr/p/qualiopi/a-traiter",
+      "label": "À traiter — formations",
+      "icon": "CircleAlert",
+      "group": "qualiopi",
+      "subGroup": "a_traiter"
+    },
+    {
+      "href": "/fr/p/qualiopi/sessions",
+      "label": "Sessions",
+      "icon": "CalendarRange",
+      "group": "qualiopi",
+      "subGroup": "dossiers"
+    },
+    {
+      "href": "/fr/p/qualiopi/dossiers",
+      "label": "Affaires",
+      "icon": "Folders",
+      "group": "qualiopi",
+      "subGroup": "dossiers"
+    },
+    {
+      "href": "/fr/p/qualiopi/vente/new",
+      "label": "Nouvelle vente",
+      "icon": "ShoppingCart",
+      "group": "qualiopi",
+      "subGroup": "catalogue"
+    },
+    {
+      "href": "/fr/p/qualiopi/formations",
+      "label": "Catalogue",
+      "icon": "BookOpen",
+      "group": "qualiopi",
+      "subGroup": "catalogue"
+    },
+    {
+      "href": "/fr/p/qualiopi/formation-engine",
+      "label": "Générateur de formations",
+      "icon": "Cpu",
+      "group": "qualiopi",
+      "subGroup": "catalogue",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formations"
+    },
+    {
+      "href": "/fr/p/qualiopi/formation-engine/validations",
+      "label": "Validations IA",
+      "icon": "BadgeCheck",
+      "group": "qualiopi",
+      "subGroup": "catalogue",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formations"
+    },
+    {
+      "href": "/fr/p/qualiopi/formateurs",
+      "label": "Formateurs",
+      "icon": "Presentation",
+      "group": "qualiopi",
+      "subGroup": "intervenants"
+    },
+    {
+      "href": "/fr/p/salaries",
+      "label": "Salariés",
+      "icon": "Users",
+      "group": "equipe"
+    },
+    {
+      "href": "/fr/p/coaching/formateurs",
+      "label": "Accès & connexions formateurs",
+      "icon": "LogIn",
+      "group": "qualiopi",
+      "subGroup": "intervenants",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formateurs"
+    },
+    {
+      "href": "/fr/p/qualiopi/remuneration",
+      "label": "Rémunération formateurs",
+      "icon": "Banknote",
+      "group": "qualiopi",
+      "subGroup": "intervenants",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formateurs"
+    },
+    {
+      "href": "/fr/p/qualiopi/formateurs/interrupteurs",
+      "label": "Interrupteurs formateurs",
+      "icon": "Settings2",
+      "group": "qualiopi",
+      "subGroup": "intervenants",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formateurs"
+    },
+    {
+      "href": "/fr/p/qualiopi/audits",
+      "label": "Audits IA",
+      "icon": "FileSearch",
+      "group": "qualiopi",
+      "subGroup": "dossiers",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/dossiers"
+    },
+    {
+      "href": "/fr/p/qualiopi/stagiaires",
+      "label": "Stagiaires",
+      "icon": "BookUser",
+      "group": "qualiopi",
+      "subGroup": "dossiers"
+    },
+    {
+      "href": "/fr/p/qualiopi/offres",
+      "label": "Offres",
+      "icon": "BadgePercent",
+      "group": "qualiopi",
+      "subGroup": "catalogue",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formations"
+    },
+    {
+      "href": "/fr/p/qualiopi/clients",
+      "label": "Fiches clients",
+      "icon": "Building2",
+      "group": "clients"
+    },
+    {
+      "href": "/fr/p/qualiopi/devis",
+      "label": "Devis",
+      "icon": "FileText",
+      "group": "qualiopi",
+      "subGroup": "dossiers"
+    },
+    {
+      "href": "/fr/p/qualiopi/facturation",
+      "label": "Facturation (Hub)",
+      "icon": "Receipt",
+      "group": "finances"
+    },
+    {
+      "href": "/fr/p/qualiopi/facturation/new",
+      "label": "Facture directe",
+      "icon": "FilePlus",
+      "group": "finances",
+      "parent": "/fr/p/qualiopi/facturation"
+    },
+    {
+      "href": "/fr/p/qualiopi/facturation/plans",
+      "label": "Plans récurrents",
+      "icon": "Repeat",
+      "group": "finances"
+    },
+    {
+      "href": "/fr/p/qualiopi/facturation/rapprochement",
+      "label": "Rapprochement bancaire",
+      "icon": "Landmark",
+      "group": "finances"
+    },
+    {
+      "href": "/fr/p/qualiopi/financements",
+      "label": "Alertes financement (sessions)",
+      "icon": "Siren",
+      "group": "finances"
+    },
+    {
+      "href": "/fr/p/garanties-journee-ia",
+      "label": "Garantie Journée IA (remboursements)",
+      "icon": "ShieldCheck",
+      "group": "finances"
+    },
+    {
+      "href": "/fr/p/qualiopi/cockpit-financier",
+      "label": "Cockpit financier",
+      "icon": "ChartNoAxesCombined",
+      "group": "finances"
+    },
+    {
+      "href": "https://apps.tiime.fr/companies/635824/home",
+      "label": "Tiime — facturation électronique",
+      "icon": "ExternalLink",
+      "group": "finances",
+      "external": true
+    },
+    {
+      "href": "/fr/p/qualiopi/baremes-opco",
+      "label": "Barèmes OPCO",
+      "icon": "Calculator",
+      "group": "qualiopi",
+      "subGroup": "catalogue",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formations"
+    },
+    {
+      "href": "/fr/p/qualiopi/etat-des-fonds",
+      "label": "État des fonds OPCO",
+      "icon": "Gauge",
+      "group": "qualiopi",
+      "subGroup": "catalogue",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formations"
+    },
+    {
+      "href": "/fr/p/qualiopi/indicateurs",
+      "label": "Indicateurs / BPF",
+      "icon": "BarChart3",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/pilotage",
+      "label": "Pilotage Qualiopi",
+      "icon": "Compass",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/appreciations",
+      "label": "Appréciations",
+      "icon": "Star",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/reclamations",
+      "label": "Réclamations",
+      "icon": "MailWarning",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/mode-auditeur",
+      "label": "Conformité & auditeur",
+      "icon": "ShieldCheck",
+      "group": "qualiopi",
+      "subGroup": "conformite"
+    },
+    {
+      "href": "/fr/p/qualiopi/veille",
+      "label": "Veille",
+      "icon": "Eye",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/partenariats",
+      "label": "Réseau de partenaires",
+      "icon": "Waypoints",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/sous-traitants",
+      "label": "Sous-traitants",
+      "icon": "Factory",
+      "group": "qualiopi",
+      "subGroup": "intervenants",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/formateurs"
+    },
+    {
+      "href": "/fr/p/qualiopi/moyens",
+      "label": "Moyens pédagogiques",
+      "icon": "Projector",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/incidents",
+      "label": "Incidents",
+      "icon": "AlertTriangle",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/revue-direction",
+      "label": "Revue de direction",
+      "icon": "ClipboardCheck",
+      "group": "qualiopi",
+      "subGroup": "conformite",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/config",
+      "label": "Réglages formations",
+      "icon": "Settings",
+      "group": "qualiopi",
+      "subGroup": "reglages_suivi"
+    },
+    {
+      "href": "/fr/p/qualiopi/interrupteurs",
+      "label": "Interrupteurs Qualiopi",
+      "icon": "ToggleRight",
+      "group": "qualiopi",
+      "subGroup": "reglages_suivi",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/rgpd",
+      "label": "Demandes RGPD",
+      "icon": "Lock",
+      "group": "qualiopi",
+      "subGroup": "reglages_suivi",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/mode-auditeur"
+    },
+    {
+      "href": "/fr/p/qualiopi/alertes",
+      "label": "Alertes",
+      "icon": "Bell",
+      "group": "qualiopi",
+      "subGroup": "reglages_suivi",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/a-traiter"
+    },
+    {
+      "href": "/fr/p/qualiopi/emails",
+      "label": "E-mails à valider",
+      "icon": "MailCheck",
+      "group": "qualiopi",
+      "subGroup": "reglages_suivi",
+      "tier": "advanced",
+      "parent": "/fr/p/qualiopi/a-traiter"
+    },
+    {
+      "href": "/fr/p/documents-interventions/formations",
+      "label": "Formations (documents)",
+      "icon": "BookOpen",
+      "group": "documents-interventions",
+      "subGroup": "activite"
+    },
+    {
+      "href": "/fr/p/documents-interventions/un-a-un",
+      "label": "1-to-1",
+      "icon": "User",
+      "group": "documents-interventions",
+      "subGroup": "activite"
+    },
+    {
+      "href": "/fr/p/documents-interventions/audit",
+      "label": "Audit",
+      "icon": "FileSearch",
+      "group": "documents-interventions",
+      "subGroup": "activite"
+    },
+    {
+      "href": "/fr/p/documents-interventions/implementations",
+      "label": "Implémentations",
+      "icon": "Hammer",
+      "group": "documents-interventions",
+      "subGroup": "activite"
+    },
+    {
+      "href": "/fr/p/documents-interventions/sites-web",
+      "label": "Sites web",
+      "icon": "Globe",
+      "group": "documents-interventions",
+      "subGroup": "activite"
+    },
+    {
+      "href": "/fr/p/documents-interventions/autres",
+      "label": "Autres documents",
+      "icon": "Paperclip",
+      "group": "documents-interventions",
+      "subGroup": "activite"
+    },
+    {
+      "href": "/fr/p/documents-interventions/destinataires",
+      "label": "Annuaire équipe",
+      "icon": "Contact",
+      "group": "documents-interventions",
+      "subGroup": "outils"
+    },
+    {
+      "href": "/fr/p/documents-interventions/import",
+      "label": "Importer un kit",
+      "icon": "Package",
+      "group": "documents-interventions",
+      "subGroup": "outils"
+    },
+    {
+      "href": "/fr/p/societe",
+      "label": "Société — vue d'ensemble",
+      "icon": "Landmark",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/societe/identite",
+      "label": "Identité",
+      "icon": "IdCard",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/societe/pieces-legales",
+      "label": "Pièces légales",
+      "icon": "Scale",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/societe/organisme-formation",
+      "label": "Organisme de formation",
+      "icon": "BadgeCheck",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/societe/commercial",
+      "label": "Commercial",
+      "icon": "Briefcase",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/societe/audit-methode",
+      "label": "Audit & méthode",
+      "icon": "FileSearch",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/societe/rgpd-securite",
+      "label": "RGPD & sécurité",
+      "icon": "ShieldCheck",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/conformite-rgpd",
+      "label": "Conformité RGPD",
+      "icon": "Shield",
+      "group": "societe"
+    },
+    {
+      "href": "/fr/p/coaching",
+      "label": "Coaching — tableau de bord",
+      "icon": "LayoutDashboard",
+      "group": "coaching-1to1"
+    },
+    {
+      "href": "/fr/p/coaching/seances",
+      "label": "Séances 1-to-1",
+      "icon": "CalendarCheck",
+      "group": "coaching-1to1"
+    },
+    {
+      "href": "/fr/p/image-bank",
+      "label": "Banque d'images — accueil",
+      "icon": "Images",
+      "group": "image-bank",
+      "subGroup": "bibliotheque"
+    },
+    {
+      "href": "/fr/p/image-bank/library",
+      "label": "Bibliothèque",
+      "icon": "FolderOpen",
+      "group": "image-bank",
+      "subGroup": "bibliotheque"
+    },
+    {
+      "href": "/fr/p/image-bank/upload",
+      "label": "Téléverser",
+      "icon": "Upload",
+      "group": "image-bank",
+      "subGroup": "bibliotheque"
+    },
+    {
+      "href": "/fr/p/image-bank/quality",
+      "label": "File de qualité",
+      "icon": "ScanSearch",
+      "group": "image-bank",
+      "subGroup": "organisation"
+    },
+    {
+      "href": "/fr/p/image-bank/usage-logs",
+      "label": "Journaux d'utilisation (RGPD)",
+      "icon": "Shield",
+      "group": "image-bank",
+      "subGroup": "admin"
+    },
+    {
+      "href": "/fr/p/presse",
+      "label": "Presse — vue d'ensemble",
+      "icon": "Newspaper",
+      "group": "presse"
+    },
+    {
+      "href": "/fr/p/presse/communiques",
+      "label": "Communiqués",
+      "icon": "FileText",
+      "group": "presse"
+    },
+    {
+      "href": "/fr/p/presse/kit-media",
+      "label": "Kit média",
+      "icon": "Palette",
+      "group": "presse"
+    },
+    {
+      "href": "/fr/p/presse/couverture",
+      "label": "Couverture médias",
+      "icon": "RadioTower",
+      "group": "presse"
+    },
+    {
+      "href": "/fr/p/chatbot",
+      "label": "Chatbot — accueil",
+      "icon": "LayoutDashboard",
+      "group": "chatbot"
+    },
+    {
+      "href": "/fr/p/chatbot/escalades",
+      "label": "Escalades",
+      "icon": "OctagonAlert",
+      "group": "chatbot"
+    },
+    {
+      "href": "/fr/p/chatbot/conversations",
+      "label": "Conversations",
+      "icon": "MessagesSquare",
+      "group": "chatbot"
+    },
+    {
+      "href": "/fr/p/chatbot/prompt",
+      "label": "Prompt versionné",
+      "icon": "FileCode",
+      "group": "chatbot"
+    },
+    {
+      "href": "/fr/p/chatbot/reglages",
+      "label": "Réglages",
+      "icon": "Settings",
+      "group": "chatbot"
+    },
+    {
+      "href": "/fr/p/web-vitals",
+      "label": "Vitesse du site",
+      "icon": "Activity",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/emails/gabarits",
+      "label": "Gabarits",
+      "icon": "Mail",
+      "group": "emails"
+    },
+    {
+      "href": "/fr/p/emails-envoyes",
+      "label": "E-mails envoyés",
+      "icon": "MailCheck",
+      "group": "emails"
+    },
+    {
+      "href": "/fr/p/newsletter",
+      "label": "Newsletter",
+      "icon": "Newspaper",
+      "group": "emails"
+    },
+    {
+      "href": "/fr/p/newsletter/demandes-guide",
+      "label": "Demandes du guide",
+      "icon": "BookOpen",
+      "group": "emails"
+    },
+    {
+      "href": "/fr/p/site-explorer",
+      "label": "Toutes les URLs",
+      "icon": "Map",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/site-explorer/apercus",
+      "label": "Aperçus de partage",
+      "icon": "Share2",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/infra",
+      "label": "Infra & outils",
+      "icon": "Wrench",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/infra/backups",
+      "label": "Sauvegardes & DR",
+      "icon": "DatabaseBackup",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/alerts",
+      "label": "Alertes ops",
+      "icon": "AlertTriangle",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/annonces",
+      "label": "Provenance des annonces",
+      "icon": "Megaphone",
+      "group": "apporteurs"
+    },
+    {
+      "href": "/fr/p/annonces/liens",
+      "label": "Liens de campagne",
+      "icon": "Link2",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/synchro-crm",
+      "label": "Synchro CRM",
+      "icon": "RefreshCw",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/imprimes",
+      "label": "Imprimés",
+      "icon": "Printer",
+      "group": "imprimes"
+    },
+    {
+      "href": "/fr/p/imprimes/catalogue-a4",
+      "label": "Catalogue A4 · 48 pages",
+      "icon": "BookOpenText",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/imprimes/depliant-formations",
+      "label": "Dépliant formations · 4 pages",
+      "icon": "ScrollText",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/imprimes/flyer-a5",
+      "label": "Flyer A5 · recto-verso",
+      "icon": "Newspaper",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/imprimes/devenir-apporteur",
+      "label": "Devenir apporteur d'affaires · 13 pages",
+      "icon": "Handshake",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/imprimes/trame-echange-apporteur",
+      "label": "Trame d'échange",
+      "icon": "MessagesSquare",
+      "group": "apporteurs",
+      "navLevel": 0
+    },
+    {
+      "href": "/fr/p/imprimes/guide-ia",
+      "label": "Guide IA entreprise · 40 pages",
+      "icon": "Lightbulb",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/imprimes/fiches-reseaux",
+      "label": "Fiches offertes · 3 × 2 pages",
+      "icon": "ClipboardList",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/imprimes/dossier-intervenant",
+      "label": "Dossier intervenant · 12 pages",
+      "icon": "Mic",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/imprimes/livre-kdp",
+      "label": "Livre KDP",
+      "icon": "BookUser",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/qr-codes",
+      "label": "QR codes & liens",
+      "icon": "QrCode",
+      "group": "imprimes"
+    },
+    {
+      "href": "/fr/p/qr-codes/catalogue",
+      "label": "Catalogue en ligne",
+      "icon": "BookOpen",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/qr-codes/avis",
+      "label": "Avis du catalogue",
+      "icon": "Quote",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/qr-codes/pages",
+      "label": "Pages du catalogue",
+      "icon": "Tags",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/qr-codes/general",
+      "label": "Carte de visite & divers",
+      "icon": "IdCard",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/qr-codes/cartes-apporteurs",
+      "label": "Cartes de visite apporteurs",
+      "icon": "Contact",
+      "group": "imprimes",
+      "navLevel": 2
+    },
+    {
+      "href": "/fr/p/users",
+      "label": "Utilisateurs",
+      "icon": "Users",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/activity-logs",
+      "label": "Journaux d'activité",
+      "icon": "ScrollText",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/settings",
+      "label": "Paramètres",
+      "icon": "Settings",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/2fa/setup",
+      "label": "2FA — sécurité",
+      "icon": "KeyRound",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/contacts/candidatures?view=formateurs-freelance",
+      "label": "Candidatures",
+      "icon": "UserPlus",
+      "group": "formateurs-freelance",
+      "navLevel": 0
+    }
+  ]
+}
