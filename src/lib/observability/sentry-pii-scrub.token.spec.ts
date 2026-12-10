@@ -217,3 +217,28 @@ describe("changement d'IBAN d'un apporteur (plan apporteurs-changement-iban, lot
     }
   });
 });
+
+describe("jeton de bot Telegram dans l'URL d'un fetch", () => {
+  const SECRET = "777:ABCdef_-123";
+  const URL_BOT = `https://api.telegram.org/bot${SECRET}/sendMessage`;
+
+  it("🔴 breadcrumb (data.url, message) et contexts.trace.data ressortent sans le jeton", () => {
+    const nettoye = piiScrubBeforeSend({
+      breadcrumbs: [{ category: "fetch", message: `POST ${URL_BOT}`, data: { url: URL_BOT } }],
+      contexts: { trace: { data: { "http.url": URL_BOT } } },
+    } as never);
+    expect(JSON.stringify(nettoye)).not.toContain(SECRET);
+    expect(nettoye?.breadcrumbs?.[0]?.data?.url).toBe(
+      "https://api.telegram.org/bot[REDACTED]/sendMessage",
+    );
+  });
+
+  it("🔴 une span de transaction (description, data) ressort sans le jeton", () => {
+    const nettoye = piiScrubBeforeSendTransaction({
+      spans: [{ description: `POST ${URL_BOT}`, data: { url: URL_BOT, "http.url": URL_BOT } }],
+      breadcrumbs: [{ data: { url: URL_BOT } }],
+    } as never);
+    expect(JSON.stringify(nettoye)).not.toContain(SECRET);
+    expect(JSON.stringify(nettoye)).toContain("/bot[REDACTED]/sendMessage");
+  });
+});

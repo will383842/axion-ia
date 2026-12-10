@@ -4,6 +4,8 @@
  *     pnpm tsx scripts/telegram-paiements-webhook.ts            # getWebhookInfo puis setWebhook
  *     pnpm tsx scripts/telegram-paiements-webhook.ts --info     # lecture seule
  *     pnpm tsx scripts/telegram-paiements-webhook.ts --retirer  # deleteWebhook (retour arrière)
+ *     ... --purger  # avec la pose ou avec --retirer : jette aussi les mises à jour en attente
+ *                   # (par défaut, drop_pending_updates vaut false : rien n'est perdu)
  *
  * À lancer À LA MAIN. Variables lues :
  *   - TELEGRAM_PAIEMENTS_BOT_TOKEN (obligatoire, la seule variable de jeton lue : jamais le bot principal) ;
@@ -19,6 +21,8 @@ const DELAI_MS = 10_000;
 const args = new Set(process.argv.slice(2));
 const modeInfo = args.has("--info");
 const modeRetirer = args.has("--retirer");
+// Par défaut les mises à jour en attente sont CONSERVÉES ; `--purger` les jette (explicite).
+const purger = args.has("--purger");
 
 const jeton = process.env.TELEGRAM_PAIEMENTS_BOT_TOKEN?.trim();
 const secret = process.env.TELEGRAM_PAIEMENTS_WEBHOOK_SECRET?.trim();
@@ -32,6 +36,7 @@ function echec(message: string): never {
 }
 
 if (modeInfo && modeRetirer) echec("--info et --retirer s'excluent.");
+if (modeInfo && purger) echec("--info et --purger s'excluent.");
 if (!jeton) echec("TELEGRAM_PAIEMENTS_BOT_TOKEN est absent : rien n'est fait.");
 
 async function appeler(methode: string, corps?: Record<string, unknown>): Promise<unknown> {
@@ -80,11 +85,11 @@ function afficher(info: Info): void {
 
 async function main(): Promise<void> {
   console.log("État actuel du webhook :");
-  afficher((await appeler("getWebhookInfo")) as Info);
+  afficher(((await appeler("getWebhookInfo")) ?? {}) as Info);
   if (modeInfo) return;
 
   if (modeRetirer) {
-    await appeler("deleteWebhook", { drop_pending_updates: true });
+    await appeler("deleteWebhook", { drop_pending_updates: purger });
     console.log("✔ Webhook retiré.");
     return;
   }
@@ -102,13 +107,13 @@ async function main(): Promise<void> {
   await appeler("setWebhook", {
     url,
     secret_token: secret,
-    allowed_updates: ["callback_query"],
-    drop_pending_updates: true,
+    allowed_updates: ["callback_query", "message"],
+    drop_pending_updates: purger,
     max_connections: 5,
   });
   console.log(`✔ Webhook posé sur ${url}`);
   console.log("Nouvel état :");
-  afficher((await appeler("getWebhookInfo")) as Info);
+  afficher(((await appeler("getWebhookInfo")) ?? {}) as Info);
 }
 
 void main();

@@ -31,7 +31,15 @@ export type ResultatTelegram = {
   ok: boolean;
   messageId?: number;
   raison?: string;
+  /** Secondes à attendre avant de réessayer (raison `limite_debit`, HTTP 429). */
+  retryAfter?: number;
 };
+
+/** Coupe à `TEXTE_MAX` caractères COMPLETS (jamais au milieu d'une paire de substitution). */
+function couper(texte: string, max: number): string {
+  const c = Array.from(texte);
+  return c.length <= max ? texte : c.slice(0, max).join("");
+}
 
 type Config = { jeton: string; salon?: string };
 
@@ -103,6 +111,24 @@ async function appeler(
       signal: AbortSignal.timeout(DELAI_MS),
     });
     if (!res.ok) {
+      // Cas bénins lus dans le corps (sans jamais le copier dans Sentry).
+      const json = (await res.json().catch(() => undefined)) as
+        { description?: unknown; parameters?: { retry_after?: unknown } } | undefined;
+      if (
+        res.status === 400 &&
+        methode === "editMessageText" &&
+        typeof json?.description === "string" &&
+        json.description.includes("message is not modified")
+      ) {
+        return { ok: true };
+      }
+      if (res.status === 429) {
+        const ra = json?.parameters?.retry_after;
+        await signaler(methode, "HTTP 429");
+        return typeof ra === "number"
+          ? { ok: false, raison: "limite_debit", retryAfter: ra }
+          : { ok: false, raison: "limite_debit" };
+      }
       await signaler(methode, `HTTP ${res.status}`);
       return { ok: false, raison: `http_${res.status}` };
     }
@@ -134,7 +160,7 @@ export async function envoyerAvecBoutons(opts: {
   if (kb && "raison" in kb) return { ok: false, raison: kb.raison };
   const corps: Record<string, unknown> = {
     chat_id: cfg.salon,
-    text: opts.texte.slice(0, TEXTE_MAX),
+    text: couper(opts.texte, TEXTE_MAX),
     link_preview_options: { is_disabled: true },
   };
   if (kb) corps.reply_markup = kb;
@@ -144,7 +170,13 @@ export async function envoyerAvecBoutons(opts: {
   return appeler("sendMessage", cfg.jeton, corps);
 }
 
-/** Modifie un message déjà envoyé ; `boutons: []` retire le clavier. */
+/**
+ * Modifie un message déjà envoyé.
+ *
+ * ⚠️ Sans `boutons` (ou avec `boutons: []`), le clavier existant est RETIRÉ : Telegram
+ * remplace tout le message. Pour garder les boutons, les renvoyer à chaque édition.
+ * « message is not modified » (HTTP 400) est traité comme un succès.
+ */
 export async function editerMessage(opts: {
   messageId: number;
   texte: string;
@@ -157,7 +189,7 @@ export async function editerMessage(opts: {
   const corps: Record<string, unknown> = {
     chat_id: cfg.salon,
     message_id: opts.messageId,
-    text: opts.texte.slice(0, TEXTE_MAX),
+    text: couper(opts.texte, TEXTE_MAX),
     link_preview_options: { is_disabled: true },
   };
   if (kb) corps.reply_markup = kb;
@@ -172,6 +204,6 @@ export async function repondreAuClic(opts: {
   const cfg = config(false);
   if (!cfg) return { ok: false, raison: "non_configure" };
   const corps: Record<string, unknown> = { callback_query_id: opts.callbackQueryId };
-  if (opts.texte) corps.text = opts.texte.slice(0, 200);
+  if (opts.texte) corps.text = couper(opts.texte, 200);
   return appeler("answerCallbackQuery", cfg.jeton, corps);
 }

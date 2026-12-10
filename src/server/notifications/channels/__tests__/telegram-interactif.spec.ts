@@ -195,6 +195,67 @@ describe("telegram-interactif : envoi", () => {
   });
 });
 
+describe("telegram-interactif : cas limites Telegram", () => {
+  it("editMessageText 400 « message is not modified » : ok:true, rien à Sentry", async () => {
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({ ok: false, description: "Bad Request: message is not modified" }),
+          { status: 400 },
+        ),
+    );
+    await expect(editerMessage({ messageId: 1, texte: "x" })).resolves.toEqual({ ok: true });
+    expect(captureMessage).not.toHaveBeenCalled();
+  });
+
+  it("un autre 400 d'édition reste un échec signalé", async () => {
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(JSON.stringify({ ok: false, description: "autre" }), { status: 400 }),
+    );
+    await expect(editerMessage({ messageId: 1, texte: "x" })).resolves.toMatchObject({
+      ok: false,
+    });
+    expect(captureMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("HTTP 429 : limite_debit avec retryAfter", async () => {
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            ok: false,
+            description: "Too Many Requests",
+            parameters: { retry_after: 7 },
+          }),
+          { status: 429 },
+        ),
+    );
+    await expect(envoyerAvecBoutons({ texte: "x" })).resolves.toEqual({
+      ok: false,
+      raison: "limite_debit",
+      retryAfter: 7,
+    });
+  });
+
+  it("coupe à 4096 caractères complets, sans casser un emoji (3 endroits)", async () => {
+    fetchMock.mockImplementation(async () => reponseOk({ message_id: 1 }));
+    const long = "😀".repeat(4100);
+    await envoyerAvecBoutons({ texte: long });
+    await editerMessage({ messageId: 1, texte: long });
+    await repondreAuClic({ callbackQueryId: "a", texte: "😀".repeat(250) });
+    for (const [i, max] of [
+      [0, 4096],
+      [1, 4096],
+      [2, 200],
+    ] as const) {
+      const t = String(corpsAppel(i).text);
+      expect(Array.from(t)).toHaveLength(max);
+      expect(t).toBe("😀".repeat(max));
+    }
+  });
+});
+
 describe("telegram-interactif : édition et réponse au clic", () => {
   it("editerMessage envoie message_id, texte et boutons (vides = retirés)", async () => {
     fetchMock.mockImplementation(async () => reponseOk({ message_id: 42 }));
@@ -239,12 +300,24 @@ describe("telegram-interactif : garde du fichier source", () => {
     expect(code).not.toMatch(/resolveTelegramTarget|sendTelegram/);
   });
 
-  it("n'interpole aucune donnée de personne dans un message Sentry", () => {
-    const lignes = code
-      .split("\n")
-      .filter((l) => /captureMessage|`\[notif:telegram-interactif\]/.test(l));
-    expect(lignes.join("\n")).not.toMatch(
-      /\$\{[^}]*(texte|nom|email|iban|rib|boutons|token)[^}]*\}/i,
+  it("Sentry ne reçoit que méthode + code, jamais texte ni jeton (test de comportement)", async () => {
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(JSON.stringify({ ok: false, description: `Marie Dupont ${JETON}` }), {
+          status: 403,
+        }),
     );
+    await envoyerAvecBoutons({ texte: "Marie Dupont 1234 €" });
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ ok: false })));
+    await editerMessage({ messageId: 1, texte: "Marie Dupont" });
+    fetchMock.mockRejectedValue(new DOMException("Marie Dupont", "TimeoutError"));
+    await repondreAuClic({ callbackQueryId: "a", texte: "Marie Dupont" });
+    expect(captureMessage).toHaveBeenCalledTimes(3);
+    for (const [msg] of captureMessage.mock.calls) {
+      const m = /^\[notif:telegram-interactif\] \w+ : (.*)$/.exec(String(msg));
+      expect(m, String(msg)).not.toBeNull();
+      expect(m![1]).toMatch(/^(HTTP \d{3}|réponse ok=false|erreur \w+)$/);
+      expect(String(msg)).not.toMatch(/Dupont|1234|JETON/);
+    }
   });
 });
