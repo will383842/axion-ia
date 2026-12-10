@@ -95,6 +95,8 @@ export function DeclarationEntreprise({
   const [adresse, setAdresse] = useState({ rue: "", codePostal: "", ville: "" });
   // L'adresse reprise du registre, pour savoir si l'apporteur l'a retouchée (« modifiee »).
   const [duRegistre, setDuRegistre] = useState<typeof adresse | null>(null);
+  // Le SIRET dont vient l'adresse du registre : s'il change, l'adresse n'est plus celle du registre.
+  const [siretDuRegistre, setSiretDuRegistre] = useState<string | null>(null);
   const [registreMuet, setRegistreMuet] = useState(false);
   const origine = !duRegistre
     ? "saisie"
@@ -125,6 +127,7 @@ export function DeclarationEntreprise({
       setAdresse((cur) => {
         if (cur.rue || cur.codePostal || cur.ville) return cur;
         setDuRegistre(a);
+        setSiretDuRegistre(s);
         return a;
       });
     } else setRegistreMuet(true);
@@ -200,6 +203,9 @@ export function DeclarationEntreprise({
             longueur={20}
             mode="numeric"
             defaultValue={prerempli?.siret}
+            onChange={(e) => {
+              if (e.target.value.replace(/\s+/g, "") !== siretDuRegistre) setDuRegistre(null);
+            }}
             onBlur={(e) => void completerNom(e.target.value)}
           />
           <Champ

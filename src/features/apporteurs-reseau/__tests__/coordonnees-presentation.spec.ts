@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   create: vi.fn(),
   coordCreate: vi.fn(),
   coordFindMany: vi.fn(),
+  registre: vi.fn(),
 }));
 
 vi.mock("../etablissement-presentation", async (orig) => {
@@ -31,7 +32,7 @@ vi.mock("@/lib/pii-crypto", () => ({
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "h" }));
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(),
-  lireEtablissementParSiret: async () => ({ ok: false, raison: "indisponible" }),
+  lireEtablissementParSiret: (...a: unknown[]) => h.registre(...a),
 }));
 vi.mock("@/server/registre-entreprises/annuaire", () => ({
   lireEtablissementParSiret: async () => ({ ok: false, raison: "indisponible" }),
@@ -96,10 +97,56 @@ beforeEach(() => {
   h.create.mockResolvedValue({ id: "p1" });
   h.coordCreate.mockResolvedValue({});
   h.coordFindMany.mockResolvedValue([]);
+  h.registre.mockResolvedValue({ ok: false, raison: "indisponible" });
 });
 
+const registreDonne = (adresse: string | null) =>
+  h.registre.mockResolvedValue({
+    ok: true,
+    entreprise: {
+      denomination: "Boulangerie Martin",
+      active: true,
+      siret: "73282932000074",
+      adresse,
+      codePostal: "75001",
+      ville: "PARIS",
+    },
+  });
+const origineEcrite = () => h.coordCreate.mock.calls[0]![0].data.adresseOrigine;
+
 describe("creerPresentation et les coordonnées séparées", () => {
+  it("le client ment « registre » alors que le registre est muet : le serveur écrit « saisie »", async () => {
+    await creerPresentation({ ...SAISIE, coordonnees: COORDONNEES }, MAINTENANT);
+    expect(origineEcrite()).toBe("saisie");
+  });
+
+  it("le client ment « registre » avec une adresse tapée différente de celle du registre : « modifiee »", async () => {
+    registreDonne("12 RUE DES FLEURS 75001 PARIS");
+    await creerPresentation(
+      {
+        ...SAISIE,
+        coordonnees: {
+          ...COORDONNEES,
+          adresse: "99 avenue Inventée, 75001 Paris",
+          origine: "registre",
+        },
+      },
+      MAINTENANT,
+    );
+    expect(origineEcrite()).toBe("modifiee");
+  });
+
+  it("adresse identique au registre (casse, accents, espaces, ponctuation près) : « registre », même si le client dit « saisie »", async () => {
+    registreDonne("12  RUE DES FLEURS 75001 PARIS");
+    await creerPresentation(
+      { ...SAISIE, coordonnees: { ...COORDONNEES, origine: "saisie" } },
+      MAINTENANT,
+    );
+    expect(origineEcrite()).toBe("registre");
+  });
+
   it("écrit la ligne neuve CHIFFRÉE dans la transaction ; l'ancien personneNom garde « Prénom Nom »", async () => {
+    registreDonne("12 RUE DES FLEURS 75001 PARIS");
     const r = await creerPresentation({ ...SAISIE, coordonnees: COORDONNEES }, MAINTENANT);
     expect(r).toMatchObject({ ok: true, id: "p1" });
     expect(h.coordCreate).toHaveBeenCalledTimes(1);

@@ -246,6 +246,31 @@ describe("champs obligatoires : prénom, nom, SIRET, adresse, poste, ligne direc
     expect((h.declarer.mock.calls[0]![0] as FormData).get("adresseOrigine")).toBe("registre");
   });
 
+  it("le SIRET change après le pré-remplissage : l'adresse n'est plus celle du registre, origine « saisie »", async () => {
+    h.rechercher.mockResolvedValue({
+      ok: true,
+      denomination: "BOULANGERIE MARTIN",
+      adresse: { rue: "1 RUE DU REGISTRE", codePostal: "69001", ville: "LYON" },
+    });
+    h.declarer.mockResolvedValue({ ok: true });
+    const c = rendre();
+    const val = (nom: string) =>
+      (c.querySelector(`input[name="${nom}"]`) as HTMLInputElement).value;
+    const siret = c.querySelector('input[name="siret"]') as HTMLInputElement;
+    fireEvent.change(siret, { target: { value: "73282932000074" } });
+    fireEvent.blur(siret);
+    await waitFor(() => expect(val("adresseRue")).toBe("1 RUE DU REGISTRE"));
+    fireEvent.change(siret, { target: { value: "73282932000082" } });
+    remplir(c, {
+      adresseRue: "1 RUE DU REGISTRE",
+      adresseCodePostal: "69001",
+      adresseVille: "LYON",
+    });
+    fireEvent.submit(c.querySelector("form")!);
+    await waitFor(() => expect(h.declarer).toHaveBeenCalledTimes(1));
+    expect((h.declarer.mock.calls[0]![0] as FormData).get("adresseOrigine")).toBe("saisie");
+  });
+
   it("adresse du registre retouchée par l'apporteur : origine « modifiee »", async () => {
     h.rechercher.mockResolvedValue({
       ok: true,
