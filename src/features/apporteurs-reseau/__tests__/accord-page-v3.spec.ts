@@ -136,6 +136,6 @@ describe("(d) phrases de l'apporteur : jamais de publication immédiate, jamais 
   it("la fiche v2 garde ses phrases (rien ne change dans ce sens)", () => {
     expect(textesMaPage(false)).toBe(TEXTES_MA_PAGE_V2);
     expect(textesMaPage(true).introPictos).toContain("Rédigée par nos agents IA");
-    expect(TEXTES_MA_PAGE_V2.introPictos).toContain("Vous validez avant publication");
+    expect(TEXTES_MA_PAGE_V2.introPictos).toContain("Vérifiée avant publication");
   });
 });
