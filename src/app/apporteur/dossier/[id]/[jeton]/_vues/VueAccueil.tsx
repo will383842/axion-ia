@@ -64,6 +64,9 @@ import { fichesAffichables } from "@/features/apporteurs-reseau/supports/catalog
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { prisma } from "@/lib/prisma";
 
+import { lirePourDemarrer, type EtapeEtat } from "@/features/apporteurs-reseau/pour-demarrer/etat";
+
+import { BlocPourDemarrer } from "../_communs/BlocPourDemarrer";
 import { ActionReservee } from "./ActionReservee";
 import { ACCUEIL } from "./textes-accueil";
 import { CompteEtat } from "./CompteEtat";
@@ -228,6 +231,7 @@ function AccueilSimple({
   prochainVirement,
   declarations,
   prochainRdv,
+  pourDemarrer,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
@@ -242,6 +246,8 @@ function AccueilSimple({
   } | null;
   declarations: Awaited<ReturnType<typeof lireDeclarationsDe>>;
   prochainRdv: { denomination: string; le: Date } | null;
+  /** « Pour démarrer » (DS-26) : les trois étapes, `null` en console (lecture seule, aucun lien). */
+  pourDemarrer: readonly EtapeEtat[] | null;
 }) {
   const base = contexte.base;
   const console_ = estConsole(contexte);
@@ -271,6 +277,7 @@ function AccueilSimple({
 
   return (
     <>
+      {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} /> : null}
       {afaire.length > 0 ? (
         <section
           aria-labelledby="a-faire"
@@ -580,6 +587,9 @@ export async function VueAccueil({
     if (supportsFichesActifs()) {
       const avenantEnAttente =
         contexte.mode === "apporteur" ? await avenantAttend(dossier.id) : false;
+      // « Pour démarrer » (DS-26) : seulement chez la personne, avec SON id et SON jeton.
+      const pourDemarrer =
+        contexte.mode === "apporteur" ? await lirePourDemarrer(dossier, base) : null;
       return (
         <EspaceCadre
           actif="accueil"
@@ -600,6 +610,7 @@ export async function VueAccueil({
             prochainVirement={prochainVirement}
             declarations={declarations}
             prochainRdv={prochainRdv}
+            pourDemarrer={pourDemarrer}
           />
           {contexte.mode === "apporteur" ? (
             <EncartChallenge vue={encartChallenge} id={dossier.id} jeton={contexte.jeton} />
