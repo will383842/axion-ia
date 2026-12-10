@@ -26,6 +26,17 @@ export const KIT_RESEAUX = {
     "sans-accord": "Indiquez-le dans Ma page : collaborateur ou collaboratrice.",
     indisponible: "Votre kit n'est pas disponible pour le moment. Revenez dans quelques minutes.",
   },
+  /** Kit « sans page » : prénom seul, accueil d'Axion-IA.com, aucune photo. */
+  sansPage: {
+    ligne: "Avec votre page, vos visuels porteront votre photo et un lien à votre nom.",
+    creer: "Créer ma page",
+    refus: "Votre page reste possible à tout moment :",
+    creerDiscret: "Créer ma page",
+    lienTitre: "Le lien d'Axion-IA.com",
+    lienAide: "À placer dans le champ « site web » ou « lien » de chaque réseau.",
+    imagesAide:
+      "Générées avec votre prénom, aux couleurs d'Axion-IA.com. Le logo d'Axion-IA.com n'est jamais modifié.",
+  },
   etape: (n: number) => `Étape ${n}`,
   lienTitre: "Le lien de votre page",
   lienAide: "À placer dans le champ « site web » ou « lien » de chaque réseau.",
