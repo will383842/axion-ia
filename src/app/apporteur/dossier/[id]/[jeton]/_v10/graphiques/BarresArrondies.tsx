@@ -8,6 +8,8 @@ import {
   ordonnee,
   type PointMois,
 } from "./echelle";
+import { TEXTES_GRAPHIQUES } from "../textes-v10/graphiques";
+
 import { TableauEquivalent } from "./TableauEquivalent";
 
 export function BarresArrondies({
@@ -15,7 +17,7 @@ export function BarresArrondies({
   titre,
   mois,
   couleur = 1,
-  colonne = "Valeur",
+  colonne = TEXTES_GRAPHIQUES.colonneValeur,
 }: {
   id: string;
   titre: string;

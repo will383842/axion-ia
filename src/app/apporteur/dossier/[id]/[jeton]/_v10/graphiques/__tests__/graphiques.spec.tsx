@@ -142,6 +142,27 @@ describe("Entonnoir", () => {
   });
 });
 
+describe("Entonnoir : opacité bornée", () => {
+  const etapes = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      libelle: `E${i}`,
+      valeur: 100 - i * 5,
+      texte: String(100 - i * 5),
+    }));
+  for (const n of [6, 8]) {
+    it(`${n} étapes : aucune opacité sous 0,35, la première à 1`, () => {
+      const d = doc(renderToStaticMarkup(<Entonnoir id="e" titre="Étapes" etapes={etapes(n)} />));
+      const ops = [...d.querySelectorAll("path[data-etape]")].map((p) =>
+        Number(p.getAttribute("fill-opacity")),
+      );
+      expect(ops).toHaveLength(n);
+      expect(ops[0]).toBe(1);
+      for (const o of ops) expect(o).toBeGreaterThanOrEqual(0.35);
+      expect(ops[n - 1]).toBe(0.35);
+    });
+  }
+});
+
 describe("Sparkline", () => {
   it("est décorative (aria-hidden) et ne porte aucun point focalisable", () => {
     const d = doc(TOUS.sparkline!);

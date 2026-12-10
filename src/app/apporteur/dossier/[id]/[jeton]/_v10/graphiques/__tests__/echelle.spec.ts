@@ -2,7 +2,14 @@
 // jamais sous zéro, jamais au-dessus du maximum ; zéro tracé 8 px au-dessus d'une vraie ligne de base.
 import { describe, expect, it } from "vitest";
 
-import { abscisses, cheminLisse, DECALAGE_ZERO, maximumLisible, ordonnee } from "../echelle";
+import {
+  abscisses,
+  ancrageInfobulle,
+  cheminLisse,
+  DECALAGE_ZERO,
+  maximumLisible,
+  ordonnee,
+} from "../echelle";
 
 const CADRE = { haut: 30, bas: 166 };
 const SERIES: Record<string, number[]> = {
@@ -107,5 +114,33 @@ describe("cheminLisse", () => {
       ]),
     ).toBe("M0.0 1.0 L5.0 2.0");
     expect(cheminLisse([])).toBe("");
+  });
+});
+
+describe("ancrageInfobulle : jamais de débordement horizontal à 360 px", () => {
+  const LARGEUR = 328; // 360 px moins 2 × 16 px de gouttière
+  const MAX = 192; // 12 rem, largeur maximale de l'info-bulle
+
+  it("premier point à gauche, dernier à droite, milieu centré", () => {
+    for (const n of [3, 6, 12]) {
+      const xs = abscisses(n, 320, 14);
+      expect(ancrageInfobulle(xs[0]! / 320)).toBe("debut");
+      expect(ancrageInfobulle(xs[n - 1]! / 320)).toBe("fin");
+    }
+    expect(ancrageInfobulle(0.5)).toBe("milieu");
+  });
+
+  it("l'info-bulle reste dans le graphique pour chaque point de 1 à 12 mois", () => {
+    for (let n = 1; n <= 12; n++) {
+      const xs = abscisses(n, 320, 14);
+      xs.forEach((x, i) => {
+        const px = (x / 320) * LARGEUR;
+        const a = ancrageInfobulle(x / 320);
+        const gauche = a === "milieu" ? px - MAX / 2 : a === "debut" ? 0 : LARGEUR - MAX;
+        const droite = gauche + MAX;
+        expect(gauche, `n=${n} i=${i}`).toBeGreaterThanOrEqual(0);
+        expect(droite, `n=${n} i=${i}`).toBeLessThanOrEqual(LARGEUR);
+      });
+    }
   });
 });

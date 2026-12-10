@@ -1,6 +1,8 @@
 // « Voir les chiffres en tableau » : les mêmes valeurs que le dessin, pour les lecteurs d'écran
 // et pour qui préfère lire. Composant SERVEUR : un <details>, aucun JavaScript.
 
+import { TEXTES_GRAPHIQUES } from "../textes-v10/graphiques";
+
 export type LigneTableau = { libelle: string; texte: string };
 
 export function TableauEquivalent({
@@ -13,7 +15,7 @@ export function TableauEquivalent({
   lignes: readonly LigneTableau[];
 }): React.JSX.Element {
   return (
-    <details className="group mt-3 text-base text-[var(--color-fg)]">
+    <details className="group mt-3 text-[16px] text-[var(--color-fg)]">
       <summary className="flex min-h-12 cursor-pointer items-center gap-2 font-semibold text-[var(--color-terracotta-deep)] marker:hidden">
         <svg
           viewBox="0 0 24 24"
@@ -28,14 +30,14 @@ export function TableauEquivalent({
         >
           <path d="m6 9 6 6 6-6" />
         </svg>
-        Voir les chiffres en tableau
+        {TEXTES_GRAPHIQUES.voirTableau}
       </summary>
       <table className="mt-2 w-full border-collapse text-left">
         <caption className="sr-only">{titre}</caption>
         <thead>
           <tr>
             <th scope="col" className="border-b border-[var(--color-border)] py-2 font-semibold">
-              Mois
+              {TEXTES_GRAPHIQUES.colonneMois}
             </th>
             <th
               scope="col"

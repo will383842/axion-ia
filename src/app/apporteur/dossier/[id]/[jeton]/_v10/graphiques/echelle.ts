@@ -88,3 +88,14 @@ export function barreArrondie(x: number, y: number, w: number, h: number, r: num
   const rr = Math.min(r, w / 2, h);
   return `M${f(x)} ${f(y + h)}V${f(y + rr)}Q${f(x)} ${f(y)} ${f(x + rr)} ${f(y)}H${f(x + w - rr)}Q${f(x + w)} ${f(y)} ${f(x + w)} ${f(y + rr)}V${f(y + h)}Z`;
 }
+
+/**
+ * Côté d'ancrage d'une info-bulle selon la position horizontale du point (0 à 1) : à gauche du
+ * graphique l'info-bulle part du bord gauche, à droite elle finit au bord droit, au milieu elle est
+ * centrée. Avec une largeur maximale de 12 rem, aucune ne déborde à 360 px.
+ */
+export function ancrageInfobulle(fraction: number): "debut" | "milieu" | "fin" {
+  if (fraction < 0.3) return "debut";
+  if (fraction > 0.7) return "fin";
+  return "milieu";
+}

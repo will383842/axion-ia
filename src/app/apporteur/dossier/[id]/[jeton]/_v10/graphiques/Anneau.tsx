@@ -70,7 +70,7 @@ export function Anneau({
           className="absolute inset-0 flex flex-col items-center justify-center text-center text-[var(--color-fg)]"
         >
           <b className="text-3xl leading-none font-[800]">{centre}</b>
-          <span className="mt-1 text-base text-[var(--color-fg-soft)]">{centreLibelle}</span>
+          <span className="mt-1 text-[16px] text-[var(--color-fg-soft)]">{centreLibelle}</span>
         </div>
       </div>
       <ul className="m-0 w-full list-none space-y-2 p-0 text-lg text-[var(--color-fg)]">

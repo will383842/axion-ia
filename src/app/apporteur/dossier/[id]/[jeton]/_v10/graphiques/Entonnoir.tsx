@@ -2,6 +2,9 @@
 // SERVEUR, aucun JavaScript. Les chiffres sont ceux de l'apporteur seul : aucune comparaison.
 import { couleurGraphique } from "./echelle";
 
+/** Opacité d'une étape : décroît de 0,2 par étape, jamais sous 0,35 (lisible avec 6 étapes et plus). */
+export const opaciteEtape = (i: number): number => Math.max(0.35, 1 - i * 0.2);
+
 export type EtapeEntonnoir = { libelle: string; valeur: number; texte: string };
 
 const W = 600;
@@ -41,7 +44,7 @@ export function Entonnoir({
               data-etape=""
               d={`M${x0.toFixed(1)} ${(mi - h0 / 2).toFixed(1)}L${x1.toFixed(1)} ${(mi - h1 / 2).toFixed(1)}V${(mi + h1 / 2).toFixed(1)}L${x0.toFixed(1)} ${(mi + h0 / 2).toFixed(1)}Z`}
               style={{ fill: c, stroke: "var(--color-paper)" }}
-              fillOpacity={1 - i * 0.2}
+              fillOpacity={opaciteEtape(i)}
               strokeWidth={3}
               strokeLinejoin="round"
             />
@@ -55,7 +58,7 @@ export function Entonnoir({
         {etapes.map((e) => (
           <li key={e.libelle} className="flex flex-col">
             <b className="text-2xl leading-tight font-[800]">{e.texte}</b>
-            <span className="text-base text-[var(--color-fg-soft)]">{e.libelle}</span>
+            <span className="text-[16px] text-[var(--color-fg-soft)]">{e.libelle}</span>
           </li>
         ))}
       </ol>

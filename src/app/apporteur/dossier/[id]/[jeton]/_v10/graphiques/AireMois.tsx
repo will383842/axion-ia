@@ -6,12 +6,14 @@ import {
   cheminLisse,
   couleurGraphique,
   DECALAGE_ZERO,
+  ancrageInfobulle,
   maximumLisible,
   ordonnee,
   type Cadre,
   type Point,
   type PointMois,
 } from "./echelle";
+import { TEXTES_GRAPHIQUES } from "../textes-v10/graphiques";
 import { TableauEquivalent } from "./TableauEquivalent";
 
 export const L = 320;
@@ -40,6 +42,7 @@ export function Survol({
     <div className="absolute inset-0">
       {mois.map((m, i) => {
         const gauche = Math.max(0, Math.min(100 - w, (xs[i]! / L) * 100 - w / 2));
+        const ancrage = ancrageInfobulle(xs[i]! / L);
         return (
           <span
             key={m.cle}
@@ -51,9 +54,13 @@ export function Survol({
           >
             <span
               role="tooltip"
-              className="pointer-events-none absolute z-10 hidden -translate-x-1/2 -translate-y-full rounded-xl bg-[var(--color-mocha)] px-3 py-2 text-base whitespace-nowrap text-[var(--color-paper)] shadow-lg group-hover:block group-focus:block"
+              className={`pointer-events-none absolute z-10 hidden w-max max-w-[min(12rem,calc(100vw-2rem))] -translate-y-full rounded-xl bg-[var(--color-mocha)] px-3 py-2 text-[16px] whitespace-normal text-[var(--color-paper)] shadow-lg group-hover:block group-focus:block ${ancrage === "milieu" ? "-translate-x-1/2" : ""}`}
               style={{
-                left: `${(((xs[i]! / L) * 100 - gauche) / w) * 100}%`,
+                ...(ancrage === "debut"
+                  ? { left: 0 }
+                  : ancrage === "fin"
+                    ? { right: 0 }
+                    : { left: `${(((xs[i]! / L) * 100 - gauche) / w) * 100}%` }),
                 top: `${((ys[i]! - 10) / H) * 100}%`,
               }}
             >
@@ -61,7 +68,7 @@ export function Survol({
               {m.texte}
               {avant?.[i] ? (
                 <span className="block">
-                  {libelleAvant ?? "Avant"} : {avant[i]!.texte}
+                  {libelleAvant ?? TEXTES_GRAPHIQUES.avant} : {avant[i]!.texte}
                 </span>
               ) : null}
             </span>
@@ -77,8 +84,8 @@ export function AireMois({
   titre,
   mois,
   precedent,
-  libelleAvant = "Avant",
-  colonne = "Valeur",
+  libelleAvant = TEXTES_GRAPHIQUES.avant,
+  colonne = TEXTES_GRAPHIQUES.colonneValeur,
 }: {
   id: string;
   titre: string;
