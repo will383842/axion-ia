@@ -10,7 +10,7 @@ import { cheminsPublicsFiche } from "@/lib/equipe/chemins-publics";
 import { cheminsHubDuMembre } from "@/lib/equipe/hubs-type-lecture";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { revalidateContent } from "../shared/revalidate-content";
-import { checkPlagiarism } from "../quality/plagiarism";
+import { checkPlagiarism, jaccardSimilarity, shingles } from "../quality/plagiarism";
 
 export const SEUIL_SIMILARITE = 0.3;
 
@@ -70,12 +70,12 @@ export interface DepsSimilarite {
   db: typeof prisma;
 }
 
-/** Texte propre de chaque fiche demandée : texte en vigueur, sinon réponse brute. */
-async function textesPropresDesFiches(
+/** Texte affiché de chaque question texte de chaque fiche demandée : texte en vigueur, sinon réponse brute. */
+async function textesParSectionDesFiches(
   fiches: ReadonlyArray<LigneFiche>,
   db: typeof prisma,
-): Promise<Map<string, string>> {
-  const resultat = new Map<string, string>();
+): Promise<Map<string, Record<IdQuestion, string>>> {
+  const resultat = new Map<string, Record<IdQuestion, string>>();
   if (fiches.length === 0) return resultat;
   const lignes = await db.teamMemberTexte.findMany({
     where: { memberId: { in: fiches.map((f) => f.id) }, statut: "en_vigueur" },
@@ -99,9 +99,18 @@ async function textesPropresDesFiches(
         if (t.trim() !== "") affiches[id] = t;
       }
     }
-    resultat.set(f.id, texteProprePourComparaison(affiches));
+    resultat.set(f.id, affiches);
   }
   return resultat;
+}
+
+/** Texte propre de chaque fiche demandée : texte en vigueur, sinon réponse brute. */
+async function textesPropresDesFiches(
+  fiches: ReadonlyArray<LigneFiche>,
+  db: typeof prisma,
+): Promise<Map<string, string>> {
+  const parSection = await textesParSectionDesFiches(fiches, db);
+  return new Map([...parSection].map(([id, t]) => [id, texteProprePourComparaison(t)] as const));
 }
 
 const SELECTION = { id: true, jobTitle: true, bioMd: true, categoryAnswers: true } as const;
@@ -213,4 +222,79 @@ export async function executerSimilarite(
       .catch(() => undefined);
     throw new Error("equipe-textes : échec similarite");
   }
+}
+
+// ── Lot 9 : anti-doublon ACTIF — ressemblance par section avec le voisin le plus proche ──
+
+/** Nombre d'expressions communes données au rédacteur, par section. */
+export const EXPRESSIONS_PAR_SECTION_MAX = 5;
+
+export interface RessemblanceParSection {
+  /** Ressemblance de l'ensemble de la page avec la page publiée la plus proche. */
+  readonly max: number;
+  /** Identifiant de la fiche voisine : jamais un prénom. `null` s'il n'y a aucune page publiée comparable. */
+  readonly voisinId: string | null;
+  /** Section → ressemblance avec la MÊME section du voisin (Jaccard, shingles de 5 mots). */
+  readonly sections: Readonly<Record<IdQuestion, number>>;
+  /** Section → expressions de 5 mots de NOTRE texte qu'on retrouve chez le voisin (aucun texte du voisin). */
+  readonly expressions: Readonly<Record<IdQuestion, readonly string[]>>;
+}
+
+/** Pur : ressemblance section par section de `moi` avec `voisin`, et les expressions de `moi` qu'on retrouve chez lui. */
+export function ressemblanceParSection(
+  moi: Readonly<Record<IdQuestion, string>>,
+  voisin: Readonly<Record<IdQuestion, string>>,
+): Pick<RessemblanceParSection, "sections" | "expressions"> {
+  const sections: Record<IdQuestion, number> = {};
+  const expressions: Record<IdQuestion, string[]> = {};
+  for (const section of SECTIONS_PAGE) {
+    for (const id of section.questions) {
+      if (!estQuestionTexte(id)) continue;
+      const a = moi[id];
+      const b = voisin[id];
+      if (typeof a !== "string" || typeof b !== "string" || a.trim() === "" || b.trim() === "")
+        continue;
+      const sim = jaccardSimilarity(a, b);
+      if (sim <= 0) continue;
+      sections[id] = sim;
+      const chez = shingles(b);
+      expressions[id] = [...shingles(a)]
+        .filter((x) => chez.has(x))
+        .slice(0, EXPRESSIONS_PAR_SECTION_MAX);
+    }
+  }
+  return { sections, expressions };
+}
+
+/**
+ * Mesure la ressemblance de la fiche avec les pages DÉJÀ PUBLIÉES, total et section par section. Lecture seule : la
+ * page publiée ne bouge jamais, seule la nouvelle est réécrite.
+ */
+export async function mesurerRessemblance(
+  memberId: string,
+  deps: DepsSimilarite = { db: prisma },
+): Promise<RessemblanceParSection> {
+  const { db } = deps;
+  const { max, voisinId } = await calculerSimilarite(memberId, { db });
+  if (voisinId === null) return { max, voisinId, sections: {}, expressions: {} };
+  const moi = await db.teamMember.findUnique({ where: { id: memberId }, select: SELECTION });
+  const voisin = await db.teamMember.findUnique({ where: { id: voisinId }, select: SELECTION });
+  if (!moi || !voisin) return { max, voisinId, sections: {}, expressions: {} };
+  const textes = await textesParSectionDesFiches([moi, voisin], db);
+  return {
+    max,
+    voisinId,
+    ...ressemblanceParSection(textes.get(moi.id) ?? {}, textes.get(voisin.id) ?? {}),
+  };
+}
+
+/** Pur : les sections à réécrire — celles au seuil ou au-dessus ; à défaut, les plus proches (au plus `n`). */
+export function sectionsARefaire(
+  sections: Readonly<Record<IdQuestion, number>>,
+  n: number,
+): string[] {
+  const triees = Object.entries(sections).sort((a, b) => b[1] - a[1]);
+  const auSeuil = triees.filter(([, v]) => v >= SEUIL_SIMILARITE);
+  const choix = auSeuil.length > 0 ? auSeuil : triees.slice(0, 2);
+  return choix.slice(0, n).map(([id]) => id);
 }

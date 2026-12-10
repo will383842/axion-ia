@@ -21,6 +21,7 @@ import {
   COUT_ETAPE_ESTIME_USD,
   COUT_PAGE_MAX_USD,
   CYCLES_CHEF_MAX,
+  SECTIONS_PAR_REPRISE_MAX,
 } from "@/server/equipe/examen/bornes";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { verifierPlafondMois } from "@/server/equipe/textes/plafonds";
@@ -30,6 +31,15 @@ import { causeDe, coutPageAcceptable, motifBlocage, type CauseChef } from "./blo
 import { STATUT_EN_PREPARATION } from "./etat-page-web";
 
 export type IssueChef = "ignoree" | "eteinte" | "prete" | "non_prete" | "non_rendu";
+
+/** Lot 9 : la page est-elle trop proche d'une page déjà publiée ? (voisin désigné par identifiant dans le calcul, jamais ici) */
+export interface RessemblanceMesuree {
+  readonly proche: boolean;
+  /** Sections à réécrire, les plus proches d'abord. */
+  readonly sections: readonly string[];
+  /** Section → expressions de NOTRE texte retrouvées chez le voisin. */
+  readonly expressions: Readonly<Record<string, readonly string[]>>;
+}
 
 export interface DepsChef {
   db: typeof prisma;
@@ -43,6 +53,15 @@ export interface DepsChef {
   alerterBloquee: (memberId: string, motif: string) => Promise<unknown>;
   /** Lot 6 : coût vérifié AVANT chaque appel. `"cout"` : on s'arrête ; `null` : on peut y aller. */
   garderCout: (e: { memberId: string; depuis: Date; dejaUsd: number }) => Promise<"cout" | null>;
+  /** Lot 9 : `equipe.anti_doublon_actif`. Absent ou éteint : le chef ne mesure ni ne réécrit rien de plus. */
+  ressemblanceActive?: () => Promise<boolean>;
+  mesurerRessemblance?: (memberId: string) => Promise<RessemblanceMesuree>;
+  refaireRessemblance?: (e: {
+    memberId: string;
+    examenId: string;
+    ameliorationId: string;
+    expressions: Readonly<Record<string, readonly string[]>>;
+  }) => Promise<{ retenues: number; plafond: string | null }>;
   /** Lot 6 : reprise ciblée des sections refusées (nouveau cycle). */
   refaire: (e: {
     memberId: string;
@@ -100,6 +119,18 @@ const defaut = (): DepsChef => ({
   garderCout: ({ memberId, depuis, dejaUsd }) =>
     garderCoutReel({ memberId, depuis, dejaUsd }, { db: prisma }),
   refaire: async (e) => (await import("./refaire")).refaireSections(e),
+  ressemblanceActive: () => interrupteurEquipeActif(CLES_EQUIPE.antiDoublonActif),
+  mesurerRessemblance: async (memberId) => {
+    const sim = await import("@/server/content-gen/pages-collaborateurs/similarite");
+    const m = await sim.mesurerRessemblance(memberId);
+    const sections = sim.sectionsARefaire(m.sections, SECTIONS_PAR_REPRISE_MAX);
+    return {
+      proche: m.max >= sim.SEUIL_SIMILARITE,
+      sections,
+      expressions: Object.fromEntries(sections.map((id) => [id, m.expressions[id] ?? []])),
+    };
+  },
+  refaireRessemblance: async (e) => (await import("./refaire")).refaireRessemblance(e),
 });
 
 /** Pur : cycles et coût déjà consommés par les passages précédents de la même préparation (reprise d'une tâche perdue). */
@@ -384,6 +415,63 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
       await tracerCycle(cycle, verdict, cause);
 
       if (examen && peutPasserEnValidation(examen)) {
+        // Lot 9 : anti-doublon ACTIF. Trop proche d'une page déjà publiée : on réécrit la nouvelle page (jamais la
+        // page publiée), dans la limite des cycles ; au-delà, jamais « prête » : bloquée (cause « texte »).
+        if (
+          deps.ressemblanceActive &&
+          deps.mesurerRessemblance &&
+          deps.refaireRessemblance &&
+          (await deps.ressemblanceActive())
+        ) {
+          let mesure: RessemblanceMesuree;
+          try {
+            mesure = await deps.mesurerRessemblance(memberId);
+          } catch {
+            // Mesure impossible : on ne présente pas la page comme « prête » sans savoir.
+            return await bloquer("examen");
+          }
+          if (mesure.proche) {
+            if (cycle >= CYCLES_CHEF_MAX || mesure.sections.length === 0) {
+              return await bloquer("texte");
+            }
+            cycle += 1;
+            const arretDoublon = await avantEtape();
+            if (arretDoublon) return arretDoublon;
+            try {
+              const l = await db.teamPageAmelioration.create({
+                data: {
+                  memberId,
+                  nature: "amelioration",
+                  etat: "en_cours",
+                  origineDemande: "chef_cycle",
+                  demandeePar: "systeme",
+                  commenceLe: new Date(),
+                },
+                select: { id: true },
+              });
+              const r = await deps.refaireRessemblance({
+                memberId,
+                examenId,
+                ameliorationId: l.id,
+                expressions: mesure.expressions,
+              });
+              await db.teamPageAmelioration
+                .update({
+                  where: { id: l.id },
+                  data: { etat: "terminee", termineLe: new Date(), motif: "chef_ressemblance" },
+                })
+                .catch(() => undefined);
+              await tracerCycle(cycle, "doublon", "texte");
+              if (r.plafond) return await bloquer("cout");
+              // Rien n'a changé : un autre examen ne ferait que constater la même ressemblance.
+              if (r.retenues === 0) return await bloquer("texte");
+            } catch {
+              await versLaConsole().catch(() => undefined);
+              return await terminer("non_rendu", "cycle_erreur", "repli");
+            }
+            continue;
+          }
+        }
         // 8. « prête » : la fiche attend la validation d'Axion-IA.com. Une seule ligne change ; jamais de publication.
         const r = await db.teamMember.updateMany({
           where: { id: memberId, status: STATUT_EN_PREPARATION, erasureRequestedAt: null },

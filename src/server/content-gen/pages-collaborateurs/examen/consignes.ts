@@ -19,6 +19,8 @@ export const VERSION_CONSIGNE_GEO = "pc-examen-geo-v1";
 export const VERSION_CONSIGNE_IMAGE = "pc-examen-image-v1";
 export const VERSION_CONSIGNE_ARBITRE = "pc-examen-arbitre-v1";
 export const VERSION_CONSIGNE_REPRISE = "pc-reprise-v1";
+/** Lot 9 : la reprise d'une page trop proche d'une autre page publiée (bloc ajouté à `pc-reprise-v1`). */
+export const VERSION_CONSIGNE_RESSEMBLANCE = "pc-ressemblance-v1";
 
 export const MODELE_EXAMEN_SEO = "claude-sonnet-5-5";
 export const MODELE_EXAMEN_GEO = "claude-sonnet-5-5";
@@ -155,7 +157,11 @@ const attribut = (s: string): string =>
  * `pc-reprise-v1` : le texte de `pc-redaction-v1` MOT POUR MOT, suivi du bloc de reprise (prompt système,
  * canal de confiance). Les phrases viennent d'une table fixe : jamais le texte libre d'un modèle.
  */
-export function construireConsigneReprise(fiche: FicheConsigne, plan: PlanReprise): string {
+export function construireConsigneReprise(
+  fiche: FicheConsigne,
+  plan: PlanReprise,
+  blocSupplementaire?: string,
+): string {
   const lieu = lieuAvecPreposition(fiche);
   const lignes = plan.map((p) => {
     const phrases = p.codes.map((c) => phraseReprise(c, lieu)).join(" ");
@@ -165,6 +171,24 @@ export function construireConsigneReprise(fiche: FicheConsigne, plan: PlanRepris
 
 CONSIGNES DE REPRISE (de la part d'Axion-IA.com)
 Tu ne reprends QUE les sections listées ci-dessous. Toutes les règles qui précèdent restent absolues, en particulier : tu n'ajoutes aucun fait.
+${lignes.join("\n")}${blocSupplementaire ? `\n\n${blocSupplementaire}` : ""}`;
+}
+
+/**
+ * `pc-ressemblance-v1` : angles à éviter. On ne donne au modèle QUE des expressions de SON propre texte (jamais un
+ * texte, un prénom ni un identifiant d'une autre page) : « ces expressions ressemblent trop à une autre page du site ».
+ */
+export function blocRessemblance(expressions: Readonly<Record<string, readonly string[]>>): string {
+  const lignes = Object.entries(expressions).map(
+    ([section, liste]) =>
+      `<section id="${attribut(section)}"> : ${
+        liste.length > 0
+          ? `ces expressions de ton texte ressemblent trop à une autre page du site, remplace-les par des mots et des exemples propres à la personne : ${liste.map((e) => `« ${e.replace(/[«»<>]/g, "")} »`).join(", ")}.`
+          : "ce texte ressemble trop à une autre page du site : reformule-le avec les mots et les exemples propres à la personne."
+      }`,
+  );
+  return `ANGLES À ÉVITER (version ${VERSION_CONSIGNE_RESSEMBLANCE})
+Chaque page du site doit se distinguer des autres. Pour les sections listées plus haut, change l'angle : l'ordre des idées, les images, les exemples. Tu gardes strictement les mêmes faits et tu n'en ajoutes aucun.
 ${lignes.join("\n")}`;
 }
 

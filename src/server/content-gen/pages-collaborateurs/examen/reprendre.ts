@@ -44,6 +44,8 @@ export interface EntreeReprise {
   readonly sectionsDeWill: ReadonlySet<string>;
   readonly fiche: FicheConsigne;
   readonly villePropre: string | null;
+  /** Lot 9 : bloc ajouté à la consigne de reprise (`blocRessemblance`). Absent : `pc-reprise-v1` inchangée. */
+  readonly blocSupplementaire?: string;
   /** Noms exacts des secteurs, par numéro (`1`, `2`, `3`), pour l'attribut des phrases de secteur. */
   readonly nomsDeSecteur?: Readonly<Record<string, string>>;
 }
@@ -124,7 +126,7 @@ export async function reprendreSections(e: EntreeReprise): Promise<ResultatRepri
   if (!p1.ok) return { ...VIDE, plafond: p1.motif };
   const rep1 = await e.appelerModele({
     modele: MODELE_REDACTION,
-    systeme: construireConsigneReprise(e.fiche, plan),
+    systeme: construireConsigneReprise(e.fiche, plan, e.blocSupplementaire),
     message: construireMessageRedaction(sections),
     maxTokens: MAX_TOKENS_REPRISE,
   });
