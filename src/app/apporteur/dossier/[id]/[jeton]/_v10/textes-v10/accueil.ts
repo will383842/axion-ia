@@ -24,4 +24,13 @@ export const TEXTES_ACCUEIL_V10 = {
   questionTitre: "Une question ?",
   questionLigne: "Notre équipe vous répond.",
   allerAide: "Aller dans l'aide",
+  // Premier jour (aucune déclaration)
+  bienvenue: (prenom: string) => `Bienvenue ${prenom}`,
+  raccourcisPremierJourTitre: "Pour commencer",
+  imprimerFicheJourneeIa: "Imprimer la fiche Journée IA",
+  declarerPremiere: "Déclarer ma première entreprise",
+  activiteVideTitre: "Mon activité",
+  activiteVideIllustration: "Courbe en pointillé : votre activité apparaîtra ici.",
+  activiteVidePhrase:
+    "Vous n'avez encore déclaré aucune entreprise. Commencez par une que vous connaissez bien.",
 } as const;
