@@ -15,6 +15,7 @@ import {
   type PlanReprise,
 } from "@/server/content-gen/pages-collaborateurs/examen/codes";
 import { reprendreSections } from "@/server/content-gen/pages-collaborateurs/examen/reprendre";
+import { blocRessemblance } from "@/server/content-gen/pages-collaborateurs/examen/consignes";
 import { construireDossierPage } from "@/server/equipe/examen/dossier";
 import { CODES_PAR_SECTION_MAX, SECTIONS_PAR_REPRISE_MAX } from "@/server/equipe/examen/bornes";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
@@ -68,7 +69,38 @@ export async function refaireSections(
   });
   const plan = planDepuisRaisons(examen?.raisons);
   if (plan.length === 0) return { retenues: 0, plafond: null, coutUsd: 0 };
+  return reprendreEtRetenir(e, plan, undefined, db);
+}
 
+/**
+ * Lot 9 : reprise ciblée des sections trop proches d'une autre page publiée. Seule la fiche `memberId` est réécrite :
+ * la page voisine (déjà publiée) n'est ni lue en texte, ni envoyée au modèle, ni modifiée.
+ */
+export async function refaireRessemblance(
+  e: {
+    memberId: string;
+    examenId: string;
+    ameliorationId: string;
+    /** Section → expressions de NOTRE texte qu'on retrouve chez le voisin. */
+    expressions: Readonly<Record<string, readonly string[]>>;
+  },
+  db: typeof prisma = prisma,
+): Promise<ResultatRefaire> {
+  const sections = Object.keys(e.expressions).slice(0, SECTIONS_PAR_REPRISE_MAX);
+  if (sections.length === 0) return { retenues: 0, plafond: null, coutUsd: 0 };
+  const plan: PlanReprise = sections.map((section) => ({ section, codes: [] }));
+  const bloc = blocRessemblance(
+    Object.fromEntries(sections.map((s) => [s, e.expressions[s] ?? []])),
+  );
+  return reprendreEtRetenir(e, plan, bloc, db);
+}
+
+async function reprendreEtRetenir(
+  e: { memberId: string; examenId: string; ameliorationId: string },
+  plan: PlanReprise,
+  blocSupplementaire: string | undefined,
+  db: typeof prisma,
+): Promise<ResultatRefaire> {
   const m = await db.teamMember.findUnique({
     where: { id: e.memberId },
     select: {
@@ -113,6 +145,7 @@ export async function refaireSections(
     fiche,
     villePropre: ville,
     nomsDeSecteur,
+    ...(blocSupplementaire ? { blocSupplementaire } : {}),
   });
   if (r.propositions.length > 0) {
     // La page n'est pas publique : les textes repris deviennent ceux que l'examen suivant lit.
