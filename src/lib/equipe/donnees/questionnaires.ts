@@ -8,6 +8,7 @@
  */
 import { z } from "zod";
 import type { TeamCategory } from "./categories";
+import { IDS_CHOIX_REDACTION, choixValides } from "./choix-redaction";
 
 export const QUESTIONNAIRE_VERSION_COURANTE = "v1";
 
@@ -881,11 +882,25 @@ function schemaCategorie(questions: readonly Question[]) {
   return z.object(forme).strict();
 }
 
+/** Lot 2b : choix à cliquer, facultatifs (un brouillon v2 enregistré avant reste valable), listes fermées. */
+function schemaChoixRedaction() {
+  const forme: Record<string, z.ZodTypeAny> = {};
+  for (const id of IDS_CHOIX_REDACTION) {
+    forme[id] = z
+      .string()
+      .trim()
+      .max(300)
+      .refine((v) => choixValides(id, v), "Choix hors liste")
+      .optional();
+  }
+  return forme;
+}
+
 function schemaReponseV2Apporteur() {
   return z
     .object({
       commun: schemaCommunApporteurV2,
-      categorie: schemaCategorie(QUESTIONS_APPORTEUR_V2),
+      categorie: schemaCategorie(QUESTIONS_APPORTEUR_V2).extend(schemaChoixRedaction()),
       consentements: schemaConsentementsApporteurV2,
     })
     .strict();

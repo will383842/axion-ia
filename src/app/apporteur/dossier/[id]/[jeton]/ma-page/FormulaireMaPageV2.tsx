@@ -29,6 +29,7 @@ import { enregistrerBrouillonAction, preparerMaPageAction } from "./actions-v2";
 import { AssistantEtapes, type EtapeAssistant } from "./AssistantEtapes";
 import { BoutonCopier } from "./BoutonCopier";
 import { ChampPhoto } from "./ChampPhoto";
+import { ChampsChoixRedaction } from "./ChampsChoixRedaction";
 import { ChampsSecteurs } from "./ChampsSecteurs";
 import { ParcoursEtapes } from "./ParcoursEtapes";
 import { Picto } from "./Pictos";
@@ -223,6 +224,7 @@ export function FormulaireMaPageV2({
   lienExemple,
   reprisePhoto = false,
   erreurs = [],
+  choixRedaction = false,
 }: {
   id: string;
   jeton: string;
@@ -232,6 +234,8 @@ export function FormulaireMaPageV2({
   reprisePhoto?: boolean;
   /** Codes `?e=` du retour du serveur : le premier ouvre l'étape du champ en cause. */
   erreurs?: readonly string[];
+  /** Interrupteur `equipe.redaction_choix` : éteint (défaut) = formulaire inchangé. */
+  choixRedaction?: boolean;
 }) {
   const champsFautifs = new Set(
     erreurs
@@ -477,7 +481,12 @@ export function FormulaireMaPageV2({
     return etape(
       g,
       titreNet,
-      <div className="grid gap-5">{qs.map((q) => ligneQuestion(q))}</div>,
+      <div className="grid gap-5">
+        {qs.map((q) => ligneQuestion(q))}
+        {g === "presentation" && choixRedaction ? (
+          <ChampsChoixRedaction reponses={reponses} />
+        ) : null}
+      </div>,
       infos.aide,
       facultatif || g === "terrain" || g === "pour_finir",
     );
