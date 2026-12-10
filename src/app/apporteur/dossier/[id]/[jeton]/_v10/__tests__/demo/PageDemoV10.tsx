@@ -46,11 +46,16 @@ export function PageDemoV10() {
         </div>
       </Carte>
       <div className="flex flex-wrap gap-3">
-        {["Marie Lenoir", "Paul Martin", "Inès Bouvier", "Sacha Roy", "Léa Fabre", "Omar Diallo"].map(
-          (n) => (
-            <PastilleInitiales key={n} nom={n} />
-          ),
-        )}
+        {[
+          "Marie Lenoir",
+          "Paul Martin",
+          "Inès Bouvier",
+          "Sacha Roy",
+          "Léa Fabre",
+          "Omar Diallo",
+        ].map((n) => (
+          <PastilleInitiales key={n} nom={n} />
+        ))}
       </div>
       <EtatVide
         icone="entreprises"
