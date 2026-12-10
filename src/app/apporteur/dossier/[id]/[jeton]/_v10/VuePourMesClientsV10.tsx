@@ -24,7 +24,7 @@ export interface PropsVuePourMesClientsV10 {
   readonly q: string;
   /** La carte de visite ; `null` : interrupteur éteint (ou console) : la section est absente. */
   readonly carte: DonneesCarte | null;
-  /** « Mon kit réseaux » (#3403) : un lien de plus, absent si son interrupteur est éteint. */
+  /** « Mon kit réseaux » (la PR 3403) : un lien de plus, absent si son interrupteur est éteint. */
   readonly kitReseaux?: boolean;
 }
 

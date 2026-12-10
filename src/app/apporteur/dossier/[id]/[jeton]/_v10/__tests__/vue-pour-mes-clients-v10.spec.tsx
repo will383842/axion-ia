@@ -119,7 +119,7 @@ describe("E-08 : les fiches", () => {
     expect(texte(await rendre())).toContain("Bien imprimer");
   });
 
-  it("le kit réseaux (#3403) reste atteignable quand son interrupteur est allumé", async () => {
+  it("le kit réseaux (la PR 3403) reste atteignable quand son interrupteur est allumé", async () => {
     expect(await rendre({ kitReseaux: true })).toContain(`${apporteur.base}/supports/kit-reseaux`);
     expect(await rendre()).not.toContain("/supports/kit-reseaux");
   });
