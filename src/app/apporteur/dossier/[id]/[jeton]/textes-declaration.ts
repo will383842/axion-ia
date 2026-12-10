@@ -4,7 +4,7 @@
 import {
   LIBELLE_ETAT_DECLARATION,
   type EtatDeclaration,
-} from "@/features/apporteurs-reseau/declaration-regles";
+} from "@/features/apporteurs-reseau/declaration-libelles";
 
 export const TEXTES_DECLARATION = {
   titre: "Déclarer une entreprise",

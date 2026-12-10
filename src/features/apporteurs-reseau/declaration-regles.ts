@@ -3,47 +3,13 @@
  * Le schéma des champs (partagé serveur / navigateur) vit dans `declaration-champs.ts`, ré-exporté ici.
  */
 
+import type { EtatDeclaration } from "./declaration-libelles";
 import { type ReservationProvisoire, reservationOccupe } from "./regle-attribution";
 import { finDeProtection, RAPPEL_SANS_REPONSE_JOURS } from "./regles";
 
 export * from "./declaration-champs";
+export * from "./declaration-libelles";
 
-/**
- * L'état montré à l'apporteur : jamais d'autre information que la sienne.
- *
- * 2026-10-07 (décision de Will) : un état EN CLAIR, avec la date de fin.
- *   · « À l'étude » : déclaration reçue, pas encore traitée ;
- *   · « Réservée jusqu'au … » : six mois À COMPTER DE LA DÉCLARATION (contrat 2.2,
- *     art. 3.4) — la date enregistrée à la confirmation fait foi quand elle existe ;
- *   · « Non disponible » : déjà présentée ou déjà connue, ou hors champ ;
- *   · « Expirée » : période échue (ou attribution terminée), avec sa date de fin.
- */
-export type EtatDeclaration =
-  | "a_l_etude"
-  | "sans_reponse"
-  | "reservee"
-  | "confirmee"
-  | "non_disponible"
-  | "expiree"
-  | "terminee"
-  | "validee"
-  | "en_attente";
-
-export const LIBELLE_ETAT_DECLARATION: Record<EtatDeclaration, string> = {
-  a_l_etude: "À l'étude",
-  // Après RAPPEL_SANS_REPONSE_JOURS sans réponse (relecture de a1, 08/10). Délai de GESTION, pas
-  // du contrat : le libellé ne cite aucun délai.
-  sans_reponse: "En attente d'une réponse — nous revenons vers vous",
-  reservee: "Réservée",
-  confirmee: "Confirmée",
-  non_disponible: "Non disponible",
-  expiree: "Expirée",
-  // Avec une réservation seulement (jamais pour un apporteur sans ligne) : la date est le terme.
-  terminee: "Terminée",
-  validee: "Validée",
-  // Art. 3.5 : déclaration conservée en attente. Ne dit rien du rang ni de l'occupant.
-  en_attente: "En attente (l'entreprise n'est pas disponible pour le moment)",
-};
 
 /**
  * `null` pour un état qu'on ne montre pas (démentie : un litige ne s'affiche pas).
@@ -91,7 +57,9 @@ export function etatPourApporteur(
       if (reservation)
         return {
           etat: "terminee",
-          jusquAu: reservation.validee ? fin : reservation.reserveeJusquAt,
+          jusquAu: reservation.validee
+            ? (p.protegeeJusquAt ?? reservation.reserveeJusquAt)
+            : reservation.reserveeJusquAt,
         };
       return { etat: "expiree", jusquAu: fin };
     case "deja_connue":
