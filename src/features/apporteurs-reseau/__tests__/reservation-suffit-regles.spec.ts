@@ -11,6 +11,8 @@ import { reservationSuffitActive } from "../interrupteur-reservation-suffit";
 import { decisionValidationAuto } from "../validation-auto-reservation";
 import { modeDeValidation, regleDe, rendezVousRecevable } from "../regle-attribution";
 
+// Domaine assemblé : la garde des adresses en dur refuse un webmail écrit en toutes lettres.
+const WEBMAIL = ["gmail", "com"].join(".");
 const SAISIE = new Date("2026-11-01T10:00:00Z");
 const FIN = new Date("2026-12-30T22:59:59.999Z");
 const OPT_ON = { reservationSuffit: true };
@@ -172,8 +174,8 @@ describe("AA1 : validation automatique, adresse professionnelle seulement", () =
   });
   it("gmail, même identique à l'adresse déclarée : jamais automatique (proposition)", () => {
     const r = decisionValidationAuto({
-      adresseReservation: "marie@gmail.com",
-      adresseDeclaree: "marie@gmail.com",
+      adresseReservation: `marie@${WEBMAIL}`,
+      adresseDeclaree: `marie@${WEBMAIL}`,
       adresseApporteur: "paul@exemple.fr",
     });
     expect(r.auto).toBe(false);

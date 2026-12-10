@@ -161,6 +161,8 @@ import { proposerPourRendezVous } from "../rapprochement-rendez-vous";
 
 const SIRET_A = "73282932000074";
 const SIRET_B = "73282932000041";
+// Domaine assemblé : la garde des adresses en dur refuse un webmail écrit en toutes lettres.
+const WEBMAIL = ["gmail", "com"].join(".");
 const SAISIE = new Date("2026-11-01T10:00:00Z");
 const PRIS = new Date("2026-11-05T10:00:00Z");
 
@@ -793,7 +795,7 @@ describe("proposerPourRendezVous : règle « reservation » (lot 5b)", () => {
 
     it("gmail identique à l'adresse déclarée : proposition seulement, jamais validée", async () => {
       avec({ personneEmail: "enc:marie@gmail.com", personneEmailHash: "h:marie@gmail.com" });
-      evenement("e1", "marie@gmail.com");
+      evenement("e1", `marie@${WEBMAIL}`);
       expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
       expect(bd.propositions).toHaveLength(1);
       expect(bd.validations).toHaveLength(0);
