@@ -50,7 +50,8 @@ describe("chaque apporteur qui atteint le seuil gagne", () => {
   });
   it("les Journées de plusieurs commandes s'additionnent ; une offerte ne compte pas", async () => {
     commande(h.e, { apporteurId: A1, journees: 6 });
-    commande(h.e, { apporteurId: A1, journees: 4, montantHtCents: 60_000 }); // prix réduit : compte
+    commande(h.e, { apporteurId: A1, journees: 4, montantHtCents: 4 * 134_100 }); // prix réduit au plancher : compte
+    commande(h.e, { apporteurId: A1, journees: 2, montantHtCents: 2 * 74_500 }); // 745 € la Journée : non
     commande(h.e, { apporteurId: A1, journees: 3, montantHtCents: 0 }); // offerte : non
     await constaterChallenges(APRES);
     expect(h.e.primes).toHaveLength(1);

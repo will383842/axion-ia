@@ -442,10 +442,14 @@ export function lendemainDe(j: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Garde-fou anti-abus n° 1 (CH-02a) : prix net HT minimal d'une Journée pour compter, 1 341 € en centimes. */
+export const PRIX_PLANCHER_JOURNEE_CENTS = 134_100;
+
 /**
  * Une Journée compte pour le challenge si : sa date de facture (première facture, jour de Paris) tombe
  * dans la période ; la commande est payée EN ENTIER (et au plus tard le `paiementJusquAu`, s'il existe) ;
- * le net est > 0 (prix réduit : compte ; offerte ou remboursée : non).
+ * le prix net par Journée (net HT de la commande ÷ nombre de Journées) atteint le plancher
+ * `PRIX_PLANCHER_JOURNEE_CENTS` (offerte, remboursée ou fortement réduite : non). Comparaison en entiers.
  */
 export function journeeCompte(e: {
   jourFacture: string;
@@ -454,11 +458,14 @@ export function journeeCompte(e: {
   payeeIntegralementLe: string | null;
   paiementJusquAu: string | null;
   netHtCents: number;
+  /** Nombre de Journées de la commande (avant prorata des avoirs). */
+  nbJournees: number;
 }): boolean {
   if (e.jourFacture < e.debutLe || e.jourFacture > e.finLe) return false;
   if (e.payeeIntegralementLe === null) return false;
   if (e.paiementJusquAu !== null && e.payeeIntegralementLe > e.paiementJusquAu) return false;
-  return e.netHtCents > 0;
+  if (!(e.nbJournees >= 1)) return false;
+  return e.netHtCents >= PRIX_PLANCHER_JOURNEE_CENTS * e.nbJournees;
 }
 
 /**

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { journeeCompte, jourParisDe } from "../challenge-regles";
+import { journeeCompte, jourParisDe, PRIX_PLANCHER_JOURNEE_CENTS } from "../challenge-regles";
 
 // Lot I (#2464) : quelle Journée compte pour le challenge de décembre. Valeurs fictives.
 const P = { debutLe: "2026-12-01", finLe: "2026-12-31" };
@@ -10,6 +10,7 @@ const base = {
   payeeIntegralementLe: "2026-12-20" as string | null,
   paiementJusquAu: null as string | null,
   netHtCents: 150_000,
+  nbJournees: 1,
 };
 
 describe("journeeCompte : la date de facture, le paiement en entier, un net positif", () => {
@@ -49,13 +50,45 @@ describe("journeeCompte : la date de facture, le paiement en entier, un net posi
   it("jamais payée en entier → non", () => {
     expect(journeeCompte({ ...base, payeeIntegralementLe: null })).toBe(false);
   });
-  it("prix réduit : net > 0 → compte (pour 1)", () => {
-    expect(journeeCompte({ ...base, netHtCents: 30_000 })).toBe(true);
+  it("prix réduit sous le plancher (300 €) → non", () => {
+    expect(journeeCompte({ ...base, netHtCents: 30_000 })).toBe(false);
   });
   it("offerte (net 0) → non", () => {
     expect(journeeCompte({ ...base, netHtCents: 0 })).toBe(false);
   });
   it("avoir total (net négatif ou nul) → non", () => {
+    expect(journeeCompte({ ...base, netHtCents: -10_000 })).toBe(false);
+  });
+});
+
+describe("journeeCompte : prix plancher par Journée (CH-02a, 1 341 € HT)", () => {
+  it("le plancher vaut 134 100 centimes", () => {
+    expect(PRIX_PLANCHER_JOURNEE_CENTS).toBe(134_100);
+  });
+  it("1 340 € → non", () => {
+    expect(journeeCompte({ ...base, netHtCents: 134_000 })).toBe(false);
+  });
+  it("1 340,99 € → non", () => {
+    expect(journeeCompte({ ...base, netHtCents: 134_099 })).toBe(false);
+  });
+  it("1 341 € pile → compte", () => {
+    expect(journeeCompte({ ...base, netHtCents: 134_100 })).toBe(true);
+  });
+  it("745 € → non", () => {
+    expect(journeeCompte({ ...base, netHtCents: 74_500 })).toBe(false);
+  });
+  it("3 Journées à 4 023 € (1 341 € chacune) → compte", () => {
+    expect(journeeCompte({ ...base, nbJournees: 3, netHtCents: 402_300 })).toBe(true);
+  });
+  it("3 Journées à 4 022,99 € (juste sous 1 341 € chacune) → non", () => {
+    expect(journeeCompte({ ...base, nbJournees: 3, netHtCents: 402_299 })).toBe(false);
+  });
+  it("3 Journées à 2 235 € (745 € chacune) → non", () => {
+    expect(journeeCompte({ ...base, nbJournees: 3, netHtCents: 223_500 })).toBe(false);
+  });
+  it("0 Journée ou net nul ou négatif → non", () => {
+    expect(journeeCompte({ ...base, nbJournees: 0 })).toBe(false);
+    expect(journeeCompte({ ...base, netHtCents: 0 })).toBe(false);
     expect(journeeCompte({ ...base, netHtCents: -10_000 })).toBe(false);
   });
 });

@@ -17,7 +17,8 @@ const JOURNEE = {
   finLe: "2026-12-31",
   payeeIntegralementLe: "2027-01-15",
   paiementJusquAu: "2027-03-31" as string | null,
-  netHtCents: 100_000,
+  netHtCents: 150_000,
+  nbJournees: 1,
 };
 
 /** Une assertion par phrase. Une phrase sans entrée ici fait échouer le dernier test. */
@@ -65,9 +66,10 @@ const FONDEMENTS: Record<keyof typeof PHRASES_TOUJOURS_VRAIES, () => void> = {
     expect(bloc.slice(0, bloc.indexOf("\n}"))).toMatch(/@@unique\(\[challengeId, apporteurId\]\)/);
   },
   "prix-reduit": () => {
-    // Net réduit mais positif : la Journée compte (D-7) ; net nul (offerte, remboursée) : non.
-    expect(journeeCompte({ ...JOURNEE, netHtCents: 50_000 })).toBe(true);
-    expect(journeeCompte({ ...JOURNEE, netHtCents: 1 })).toBe(true);
+    // Prix réduit : compte tant que le net par Journée reste au plancher (1 341 € HT, CH-02a) ; en dessous, offerte ou remboursée : non.
+    expect(journeeCompte({ ...JOURNEE, netHtCents: 134_100 })).toBe(true);
+    expect(journeeCompte({ ...JOURNEE, netHtCents: 50_000 })).toBe(false);
+    expect(journeeCompte({ ...JOURNEE, netHtCents: 1 })).toBe(false);
     expect(journeeCompte({ ...JOURNEE, netHtCents: 0 })).toBe(false);
   },
   "pas-de-palier": () => {

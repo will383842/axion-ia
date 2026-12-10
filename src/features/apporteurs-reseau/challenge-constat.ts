@@ -76,7 +76,7 @@ export function compterParApporteur(
   c: Periode,
 ): Map<string, { nbJournees: number; atteintLe: string | null; preuves: PreuveJournee[] }> {
   const retenues = lues
-    .filter((l) => journeeCompte({ ...l, ...c }))
+    .filter((l) => journeeCompte({ ...l, ...c, nbJournees: l.journees }))
     .sort(
       (a, b) =>
         a.jourFacture.localeCompare(b.jourFacture) || a.factureId.localeCompare(b.factureId),
