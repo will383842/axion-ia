@@ -16,7 +16,34 @@ export const TEXTES_MA_PAGE_V2 = {
     non: "Non, garder ma page",
     oui_demande: "Oui, retirer ma demande",
   },
+  /** Lot 7 : « Demander une modification » d'une page web en ligne. Français simple ; aucune promesse de délai. */
+  modification: {
+    titre: "Demander une modification",
+    intro:
+      "Dites-nous ce que vous voulez changer sur votre page web. Quelques mots suffisent : l'équipe d'Axion-IA.com s'en occupe. Votre page actuelle reste en ligne tant que le nouveau texte n'est pas mis en ligne. Vous recevez un e-mail à ce moment-là.",
+    natureTitre: "De quoi s'agit-il ?",
+    sectionsTitre: "Quelle partie de la page ?",
+    sectionsAide: "Cochez une à trois parties.",
+    demandeTitre: "Ce que vous voulez changer",
+    demandeAide: "Sur téléphone, vous pouvez dicter : touchez le micro de votre clavier.",
+    envoyer: "Envoyer ma demande",
+    retour: "Retour à Ma page web",
+    photoAide: "Pour changer votre photo, écrivez-nous depuis l'aide : nous vous répondons.",
+    photoLien: "Écrire à Axion-IA.com",
+    messages: {
+      lancee:
+        "Votre demande est envoyée. Votre page actuelle reste en ligne. Vous recevez un e-mail quand le nouveau texte est mis en ligne.",
+      limite:
+        "Vous avez déjà fait trois demandes ce mois-ci. Vous pourrez en refaire une le mois prochain.",
+      attente:
+        "Votre dernière demande date de moins de dix minutes. Attendez un peu, puis réessayez.",
+      deja_en_cours: "Une demande est déjà en cours pour votre page.",
+      invalide: "Choisissez une à trois parties de la page et écrivez quelques mots.",
+      indisponible: "Votre demande n'a pas pu être envoyée. Réessayez dans un moment.",
+    } as Record<string, string>,
+  },
   enLigne: {
+    modifier: "Demander une modification",
     titre: "Votre page est en ligne.",
     qrAlt: "QR code de votre page",
     qrSvg: "Télécharger le QR code (SVG)",

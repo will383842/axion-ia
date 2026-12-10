@@ -22,6 +22,10 @@ vi.mock("@/components/admin/collaborateurs/BlocAmeliorationTextes", async (orig)
 });
 vi.mock("@/server/actions/equipe/plafonds", () => ({ enregistrerPlafondsAction: async () => {} }));
 vi.mock("@/server/actions/equipe/precisions", () => ({ demanderPrecisionsAction: async () => {} }));
+vi.mock("@/server/actions/equipe/modification-page", () => ({
+  validerModificationAction: async () => {},
+  ecarterModificationAction: async () => {},
+}));
 vi.mock("@/server/actions/equipe/correction-agents", () => ({
   demanderCorrectionAgentsAction: async () => {},
 }));

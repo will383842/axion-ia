@@ -25,7 +25,7 @@ import {
 import { retenirSections } from "../controles";
 import { questionsEnvoyeesAuModele } from "../questions-envoyees";
 import type { PlanReprise } from "./codes";
-import { construireConsigneReprise } from "./consignes";
+import { construireConsigneReprise, type DemandePersonne } from "./consignes";
 
 export const MAX_TOKENS_REPRISE = 4000;
 export const MAX_TOKENS_FIDELITE = 1500;
@@ -46,6 +46,8 @@ export interface EntreeReprise {
   readonly villePropre: string | null;
   /** Noms exacts des secteurs, par numéro (`1`, `2`, `3`), pour l'attribut des phrases de secteur. */
   readonly nomsDeSecteur?: Readonly<Record<string, string>>;
+  /** Lot 7 : la demande de modification de la personne (page en ligne). Absente : `pc-reprise-v1` inchangée. */
+  readonly demande?: DemandePersonne;
 }
 
 export interface ResultatReprise {
@@ -124,7 +126,7 @@ export async function reprendreSections(e: EntreeReprise): Promise<ResultatRepri
   if (!p1.ok) return { ...VIDE, plafond: p1.motif };
   const rep1 = await e.appelerModele({
     modele: MODELE_REDACTION,
-    systeme: construireConsigneReprise(e.fiche, plan),
+    systeme: construireConsigneReprise(e.fiche, plan, e.demande),
     message: construireMessageRedaction(sections),
     maxTokens: MAX_TOKENS_REPRISE,
   });

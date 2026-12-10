@@ -1253,6 +1253,13 @@ const PAGES: PageDef[] = [
     neutre: "invalide",
   },
   {
+    // Lot 7 : « Demander une modification ». Interrupteur `equipe.modification_page` éteint (défaut) : retour à « Ma page ».
+    nom: "ma-page/modifier",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/modifier/page") as never,
+    temoin: { redirige: "/ma-page" },
+    neutre: "invalide",
+  },
+  {
     nom: "ma-page/retirer",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/retirer/page") as never,
     temoin: "rend",
@@ -1890,6 +1897,26 @@ const ACTIONS: Action[] = [
       expect(i).toBe(
         "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?amelioration=eteinte",
       ),
+    ecrit: false,
+  },
+  // ── ma-page/actions-modifier.ts (lot 7) ────────────────────────────────────
+  {
+    nom: "demanderModificationAction",
+    famille: "signe-propre",
+    appel: async (c) => {
+      const { demanderModificationAction } = await import(`${D}/ma-page/actions-modifier`);
+      return demanderModificationAction(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          nature: "mot",
+          sections: "presentation",
+          demande: "Un mot à changer dans ma présentation.",
+        }),
+      );
+    },
+    // Le lien passe ; `equipe.modification_page` est éteint par défaut : retour à « Ma page », rien écrit.
+    attendu: (i) => expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page"),
     ecrit: false,
   },
 ];

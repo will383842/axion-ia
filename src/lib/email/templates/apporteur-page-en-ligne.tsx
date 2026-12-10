@@ -25,6 +25,10 @@ interface Payload {
   informationDemandes?: InformationDemandes;
   lienEspace?: string;
   gabaritRepli?: string;
+  /** Lot 7 : « votre page web a été mise à jour » (après le clic « Valider et publier » sur une modification). */
+  miseAJour?: boolean;
+  /** Lot 7 : `equipe.modification_page` allumé à l'envoi : « Demander une modification » mène à l'écran dédié. */
+  demanderModification?: boolean;
 }
 
 export const COPY_PAGE_EN_LIGNE = {
@@ -55,9 +59,23 @@ export const COPY_PAGE_EN_LIGNE = {
   moteurs:
     "Les moteurs de recherche découvrent une page nouvelle en général en quelques jours ; nous ne pouvons pas garantir quand elle y apparaîtra.",
   merci: "Merci de votre confiance, et bienvenue parmi nous.",
+  // Lot 7 : la modification demandée vient d'être mise en ligne.
+  miseAJourSubject: "Votre page web a été mise à jour sur Axion-IA.com",
+  miseAJourPreview: "Votre page web a été mise à jour.",
+  miseAJourTitle: "Votre page web a été mise à jour",
+  miseAJourTexte: "Votre page web a été mise à jour, comme vous l'aviez demandé. La voici : ",
+  miseAJourSansAdresse:
+    "Votre page web a été mise à jour, comme vous l'aviez demandé. Vous la retrouvez depuis votre espace.",
+  modificationLien: "Demander une modification",
 } as const;
 
-export const apporteurPageEnLigneSubject = (): string => COPY_PAGE_EN_LIGNE.subject;
+export const apporteurPageEnLigneSubject = (
+  _locale?: unknown,
+  payload?: Record<string, unknown>,
+): string =>
+  payload?.["miseAJour"] === true
+    ? COPY_PAGE_EN_LIGNE.miseAJourSubject
+    : COPY_PAGE_EN_LIGNE.subject;
 
 const HOTE_SITE = "axion-ia.com";
 
@@ -107,6 +125,39 @@ export function ApporteurPageEnLigneEmail({ locale, payload }: Props) {
   const adresse = adresseSure(p.adresse);
   const espace = espaceSur(p.lienEspace);
   const info = p.informationDemandes;
+  if (p.miseAJour === true) {
+    const salut = salutation({ prenom: prenomDe(p) }, locale);
+    return (
+      <EmailLayout
+        famille="B"
+        preview={c.miseAJourPreview}
+        title={c.miseAJourTitle}
+        locale={locale === "fr" ? "fr" : "en"}
+        sansReseauxSociaux
+        signature="fondateur-court"
+        {...(adresse ? { cta: { label: c.bouton, href: adresse } } : {})}
+      >
+        <Text style={para}>
+          {`${salut} ${adresse ? `${c.miseAJourTexte}${adresse}` : c.miseAJourSansAdresse}`}
+        </Text>
+        {espace ? (
+          <Text style={para}>
+            {c.correctionIntro}
+            <Link
+              href={
+                p.demanderModification === true
+                  ? `${espace}/ma-page/modifier`
+                  : `${espace}/aide?sujet=page`
+              }
+            >
+              {p.demanderModification === true ? c.modificationLien : c.correctionLien}
+            </Link>
+            {c.correctionApres}
+          </Text>
+        ) : null}
+      </EmailLayout>
+    );
+  }
   return (
     <EmailLayout
       famille="B"
@@ -125,7 +176,15 @@ export function ApporteurPageEnLigneEmail({ locale, payload }: Props) {
         <>
           <Text style={para}>
             {c.correctionIntro}
-            <Link href={`${espace}/aide?sujet=page`}>{c.correctionLien}</Link>
+            <Link
+              href={
+                p.demanderModification === true
+                  ? `${espace}/ma-page/modifier`
+                  : `${espace}/aide?sujet=page`
+              }
+            >
+              {p.demanderModification === true ? c.modificationLien : c.correctionLien}
+            </Link>
             {c.correctionApres}
           </Text>
           <Text style={para}>

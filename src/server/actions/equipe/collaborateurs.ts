@@ -33,6 +33,7 @@ import { publierFicheEquipe, signalerFicheAuxMoteurs } from "@/server/equipe/pub
 import { signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
 import { pageModifieeSurLeFond } from "@/server/equipe/textes-page";
 import { decryptPii } from "@/lib/pii-crypto";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { envoyerPageEnLigne } from "@/features/apporteurs-reseau/envois";
 import { informationDemandesDe } from "@/features/apporteurs-reseau/avenant-page/information";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
@@ -731,6 +732,7 @@ async function mettrePageEnLigneEnFile(e: {
       validatedAt: e.validatedAt,
       modifieeSurLeFond: await pageModifieeSurLeFond(e.memberId),
       informationDemandes: await informationDemandesDe(e.apporteurId, e.validatedAt),
+      demanderModification: await interrupteurEquipeActif(CLES_EQUIPE.modificationPage),
     });
     return r === "envoye" || r === "en-validation"
       ? "email_page_en_ligne"

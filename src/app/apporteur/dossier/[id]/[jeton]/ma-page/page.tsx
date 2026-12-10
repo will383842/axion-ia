@@ -129,6 +129,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
           recherche={recherche}
           lienExemple=""
           enLigne={await fabriquerQrPage(vueV2.slug)}
+          modification={await interrupteurEquipeActif(CLES_EQUIPE.modificationPage)}
         />
       );
     }
