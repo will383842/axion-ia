@@ -354,11 +354,16 @@ export type ApporteurCronJobType =
   // 2026-12 (DEM-1c) — à l'échéance de la fenêtre de rappel, inscrit la reprise par Axion-IA.com.
   // Planifié ET consommé par le worker ; éteint par `equipe.fenetre_rappel`.
   | "demandes-reprise"
-  | "demandes-pages";
+  | "demandes-pages"
+  // 2026-12 (lot 4) — envoi automatique « m'a parlé de vous », 2 h après la déclaration.
+  // Éteint par `APPORTEURS_CONTACT_AUTO`. Un ancien worker ignore ce nom (journalisé).
+  | "contact-auto";
 
 export interface ApporteurCronJobData {
   readonly type?: ApporteurCronJobType;
   readonly tick?: string;
+  /** `contact-auto` seulement : l'identifiant de la déclaration (aucune donnée de personne). */
+  readonly presentationId?: string;
 }
 
 /**

@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   wheres: [] as Array<Record<string, unknown>>,
 }));
 
+vi.mock("../opposition-adresse", () => ({ adresseEnOpposition: async () => false }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: unknown) => v,
