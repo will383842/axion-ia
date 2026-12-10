@@ -200,7 +200,9 @@ export function MaPageV2({
           </>
         ) : vue.etat === "en_relecture" ? (
           <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
-            <p className="text-[18px] font-bold">{T.enRelecture}</p>
+            <p className="text-[18px] font-bold">
+              {vue.dernierRegard ? T.dernierRegard : T.enRelecture}
+            </p>
             <a href={`${base}/ma-page/apercu`} className={LIEN_DISCRET}>
               {T.revoirApercu}
             </a>

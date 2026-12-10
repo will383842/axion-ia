@@ -136,6 +136,8 @@ export const TEXTES_MA_PAGE_V2 = {
   modifier: "Modifier mes réponses",
   enRelecture:
     "Merci. Votre page est chez Axion-IA.com. Nous vous écrivons dès qu'elle est en ligne.",
+  /** Lot 6 : 48 h après la demande, la page n'est pas encore en ligne. */
+  dernierRegard: "Votre page web demande un dernier regard de l'équipe d'Axion-IA.com.",
   revoirApercu: "Revoir l'aperçu",
   bandeauApercu: "Aperçu : votre page n'est pas encore en ligne.",
   revenir: "← Revenir à Ma page",

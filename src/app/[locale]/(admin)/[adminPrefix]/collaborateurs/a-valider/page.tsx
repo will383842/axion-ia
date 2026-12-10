@@ -25,8 +25,11 @@ import {
 import { TEAM_CATEGORIES } from "@/lib/equipe/donnees";
 import { VisibleParGoogle } from "@/components/admin/collaborateurs/VisibleParGoogle";
 import { ExamenPage } from "@/components/admin/collaborateurs/ExamenPage";
-import { PreparationAgents } from "@/components/admin/collaborateurs/PreparationAgents";
-import { lirePreparationsAgents } from "@/server/equipe/chef/lecture-console";
+import {
+  BlocageAgents,
+  PreparationAgents,
+} from "@/components/admin/collaborateurs/PreparationAgents";
+import { lireBlocagesAgents, lirePreparationsAgents } from "@/server/equipe/chef/lecture-console";
 import { lireExamenConsole } from "@/components/admin/collaborateurs/examen-donnees";
 import { peutForcerPublication } from "@/components/admin/collaborateurs/forcage-autorise";
 import { visibiliteDe } from "@/components/admin/collaborateurs/visibilite-de";
@@ -119,6 +122,9 @@ export default async function AValiderPage({
   );
   // Lot 5 « Ma page web » : les fiches préparées par l'équipe d'agents IA (aucune ligne tant que l'interrupteur est éteint).
   const preparations = await lirePreparationsAgents(fiches?.map(({ m }) => m.id) ?? []).catch(
+    () => new Map<string, never>(),
+  );
+  const blocages = await lireBlocagesAgents(fiches?.map(({ m }) => m.id) ?? []).catch(
     () => new Map<string, never>(),
   );
   const ameliorations = await lireAmeliorationsDesFiches(fiches?.map(({ m }) => m.id) ?? []);
@@ -286,6 +292,8 @@ export default async function AValiderPage({
                   <p role="alert">Photo sans accord photo : à retirer avant de publier.</p>
                 ) : null}
               </section>
+
+              {blocages.has(m.id) ? <BlocageAgents cause={blocages.get(m.id)!} /> : null}
 
               {preparations.has(m.id) ? (
                 <PreparationAgents

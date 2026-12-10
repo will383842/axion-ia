@@ -5,15 +5,28 @@
  * (`executerExamen`) — puis S'ARRÊTE : si l'examen rend « prête » SANS aucun constat majeur (le contrôle de fidélité
  * du lot 10 en est un), la fiche passe de `en_preparation` à `a_valider` (état « validation_axion ») et Will est
  * alerté. Il ne publie JAMAIS : ce module n'importe pas `publier.ts`, la mise en ligne reste le clic
- * « Valider et publier » d'un administrateur. Un seul passage ; « refaire » et l'alerte d'échec complète : lot 6.
+ * « Valider et publier » d'un administrateur.
+ *
+ * Lot 6 : un examen « à refaire » lance un nouveau CYCLE (reprise ciblée des sections refusées, puis nouvel examen),
+ * au plus `CYCLES_CHEF_MAX` fois. « Bloquée » (personne, photo, gabarit) ne se refait pas. Dans tous les cas où la page
+ * n'est pas prête, la fiche passe en `a_valider` avec une étiquette « Bloquée par l'équipe IA : <cause> » dans la
+ * console, et Will est alerté (prénom + initiale seulement). Le coût de la page est vérifié AVANT chaque appel
+ * (`COUT_PAGE_MAX_USD` et `verifierPlafonds`). Aucun cycle n'est compté deux fois : la ligne n'est prise qu'une fois.
  *
  * Idempotent : la ligne `chef` est prise une seule fois (`en_attente` → `en_cours`) ; rejouer la tâche ne refait ni la
  * rédaction ni l'examen. Aucun nom, e-mail ni texte dans les journaux, événements et motifs : des codes.
  */
 import { prisma } from "@/lib/prisma";
+import {
+  COUT_ETAPE_ESTIME_USD,
+  COUT_PAGE_MAX_USD,
+  CYCLES_CHEF_MAX,
+} from "@/server/equipe/examen/bornes";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { verifierPlafonds } from "@/server/equipe/textes/plafonds";
 
 import { aAccordV3 } from "./accord";
+import { causeDe, coutPageAcceptable, motifBlocage, type CauseChef } from "./blocage";
 import { STATUT_EN_PREPARATION } from "./etat-page-web";
 
 export type IssueChef = "ignoree" | "eteinte" | "prete" | "non_prete" | "non_rendu";
@@ -28,6 +41,14 @@ export interface DepsChef {
   examiner: (examenId: string) => Promise<unknown>;
   alerterPrete: (memberId: string) => Promise<unknown>;
   alerterBloquee: (memberId: string, motif: string) => Promise<unknown>;
+  /** Lot 6 : coût vérifié AVANT chaque appel. `"cout"` : on s'arrête ; `null` : on peut y aller. */
+  garderCout: (e: { memberId: string; depuis: Date; dejaUsd: number }) => Promise<"cout" | null>;
+  /** Lot 6 : reprise ciblée des sections refusées (nouveau cycle). */
+  refaire: (e: {
+    memberId: string;
+    examenId: string;
+    ameliorationId: string;
+  }) => Promise<{ retenues: number; plafond: string | null }>;
 }
 
 const defaut = (): DepsChef => ({
@@ -43,9 +64,48 @@ const defaut = (): DepsChef => ({
     (await import("@/server/content-gen/pages-collaborateurs/examen/examiner")).executerExamen(id),
   alerterPrete: async (id) =>
     (await import("@/features/apporteurs-reseau/alerte-telegram")).alerterPageWebPrete(id),
-  alerterBloquee: async (id, motif) =>
-    (await import("@/features/apporteurs-reseau/alerte-telegram")).alerterPageWebBloquee(id, motif),
+  alerterBloquee: async (id, motif) => {
+    const { lireIdentiteAlerte } = await import("./identite-alerte");
+    const { prenom, nom } = await lireIdentiteAlerte(id);
+    return (await import("@/features/apporteurs-reseau/alerte-telegram")).alerterPageEquipeBloquee({
+      memberId: id,
+      prenom,
+      nom,
+      cause: motif,
+    });
+  },
+  garderCout: async ({ memberId, depuis, dejaUsd }) => {
+    const r = await prisma.teamPageAmelioration.aggregate({
+      where: { memberId, creeLe: { gte: depuis } },
+      _sum: { coutUsd: true },
+    });
+    const cout = dejaUsd + Number(r._sum.coutUsd ?? 0);
+    if (!coutPageAcceptable(cout, COUT_ETAPE_ESTIME_USD, COUT_PAGE_MAX_USD)) return "cout";
+    const plafonds = await verifierPlafonds(memberId, COUT_ETAPE_ESTIME_USD);
+    return plafonds.ok ? null : "cout";
+  },
+  refaire: async (e) => (await import("./refaire")).refaireSections(e),
 });
+
+/** Pur : cycles et coût déjà consommés par les passages précédents de la même préparation (reprise d'une tâche perdue). */
+export function reprisDeConstats(constats: unknown): {
+  cycles: number;
+  coutUsd: number;
+  repris: boolean;
+} {
+  const c =
+    typeof constats === "object" && constats !== null ? (constats as Record<string, unknown>) : {};
+  const nombre = (v: unknown, max: number): number =>
+    typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
+  return {
+    cycles: Math.floor(nombre(c["cyclesDejaFaits"], CYCLES_CHEF_MAX)),
+    coutUsd: nombre(c["coutDejaUsd"], 1000),
+    repris: c["repris"] === true,
+  };
+}
+
+/** Causes qu'une reprise de texte ne peut pas corriger : on n'ouvre pas de nouveau cycle. */
+const CAUSES_SANS_CYCLE: readonly CauseChef[] = ["personne", "photo", "gabarit"];
 
 /**
  * Pur : peut-on montrer la page à Will comme « prête » ? Il faut un examen terminé, au verdict « prête », sans
@@ -85,7 +145,7 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
   // 1. idempotence : seule une ligne `chef` « en_attente » est prise, une fois.
   const ligne = await db.teamPageAmelioration.findUnique({
     where: { id: chefId },
-    select: { id: true, memberId: true, nature: true, etat: true, constats: true },
+    select: { id: true, memberId: true, nature: true, etat: true, constats: true, creeLe: true },
   });
   if (!ligne || ligne.nature !== "chef" || ligne.etat !== "en_attente") return "ignoree";
   const memberId = ligne.memberId;
@@ -110,6 +170,10 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
   });
   if (prise.count !== 1) return "ignoree";
 
+  const depuis = (ligne.creeLe as Date | undefined) ?? new Date();
+  const repris = reprisDeConstats(ligne.constats);
+  let cycle = repris.cycles;
+
   const terminer = async (
     issue: IssueChef,
     motif: string,
@@ -125,6 +189,46 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
     }
     return issue;
   };
+
+  /** La fiche rejoint la console « À valider » (avec son étiquette) : Will la voit, quelle que soit la cause. */
+  const versLaConsole = async (): Promise<void> => {
+    await db.teamMember.updateMany({
+      where: { id: memberId, status: STATUT_EN_PREPARATION, erasureRequestedAt: null },
+      data: { status: "a_valider" },
+    });
+  };
+
+  /** Page non prête : trace en codes, fiche en console, ligne `bloquee_<cause>`, alerte. Jamais de nouveau cycle ici. */
+  const bloquer = async (cause: CauseChef, issue: IssueChef = "non_prete"): Promise<IssueChef> => {
+    await versLaConsole().catch(() => undefined);
+    await db.teamMemberEvent
+      .create({
+        data: {
+          memberId,
+          action: "page_bloquee",
+          actor: "systeme",
+          details: { chef: chefId, cause, cycles: cycle },
+        },
+      })
+      .catch(() => undefined);
+    return terminer(issue, motifBlocage(cause), "terminee");
+  };
+
+  const tracerCycle = async (numero: number, verdict: string, cause: string | null) => {
+    await db.teamMemberEvent
+      .create({
+        data: {
+          memberId,
+          action: "chef_cycle",
+          actor: "systeme",
+          details: { chef: chefId, cycle: numero, verdict, ...(cause ? { cause } : {}) },
+        },
+      })
+      .catch(() => undefined);
+  };
+
+  const coutOk = async (): Promise<boolean> =>
+    (await deps.garderCout({ memberId, depuis, dejaUsd: repris.coutUsd })) === null;
 
   try {
     // 4. la fiche : statut, accord v3 (lu en base), pas d'effacement.
@@ -148,88 +252,140 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
     if (!(await deps.examenActif())) return await terminer("non_rendu", "examen_eteint", "repli");
 
     // 5. rédaction (`equipe.redaction_auto` est relu par `executerAmelioration` : éteint, les textes restent).
-    try {
-      const a = await db.teamPageAmelioration.create({
-        data: {
-          memberId,
-          nature: "amelioration",
-          etat: "en_attente",
-          origineDemande: "preparation_auto",
-          demandeePar: "systeme",
-        },
-        select: { id: true },
-      });
-      await deps.ameliorer(a.id);
-    } catch {
-      return await terminer("non_rendu", "redaction_erreur", "repli");
-    }
-
-    // 6. ressemblance avec les autres pages (éteint : aucune ligne).
-    try {
-      if (await deps.antiDoublonActif()) {
-        const s = await db.teamPageAmelioration.create({
+    // Au premier passage seulement : une reprise d'une tâche perdue repart de ce qui est déjà écrit.
+    if (!repris.repris) {
+      if (!(await coutOk())) return await bloquer("cout");
+      try {
+        const a = await db.teamPageAmelioration.create({
           data: {
             memberId,
-            nature: "similarite",
+            nature: "amelioration",
             etat: "en_attente",
             origineDemande: "preparation_auto",
             demandeePar: "systeme",
           },
           select: { id: true },
         });
-        await deps.similarite(s.id);
+        await deps.ameliorer(a.id);
+      } catch {
+        await versLaConsole().catch(() => undefined);
+        return await terminer("non_rendu", "redaction_erreur", "repli");
       }
-    } catch {
-      return await terminer("non_rendu", "similarite_erreur", "repli");
+
+      // 6. ressemblance avec les autres pages (éteint : aucune ligne).
+      try {
+        if (await deps.antiDoublonActif()) {
+          const sim = await db.teamPageAmelioration.create({
+            data: {
+              memberId,
+              nature: "similarite",
+              etat: "en_attente",
+              origineDemande: "preparation_auto",
+              demandeePar: "systeme",
+            },
+            select: { id: true },
+          });
+          await deps.similarite(sim.id);
+        }
+      } catch {
+        await versLaConsole().catch(() => undefined);
+        return await terminer("non_rendu", "similarite_erreur", "repli");
+      }
     }
 
-    // 7. examen
-    let examenId: string;
-    try {
-      const x = await db.teamPageExamen.create({
-        data: {
-          memberId,
-          declencheur: "a_valider",
-          demandePar: "systeme",
-          etat: "en_attente",
-        },
-        select: { id: true },
+    // 7. examen, puis au plus CYCLES_CHEF_MAX nouveaux cycles (reprise ciblée + nouvel examen).
+    let reprise = true;
+    for (;;) {
+      if (!(await coutOk())) return await bloquer("cout");
+      let examenId: string;
+      try {
+        const x = await db.teamPageExamen.create({
+          data: {
+            memberId,
+            declencheur: "a_valider",
+            demandePar: "systeme",
+            etat: "en_attente",
+          },
+          select: { id: true },
+        });
+        examenId = x.id;
+        await deps.examiner(examenId);
+      } catch {
+        await versLaConsole().catch(() => undefined);
+        return await terminer("non_rendu", "examen_erreur", "repli");
+      }
+      const examen = await db.teamPageExamen.findUnique({
+        where: { id: examenId },
+        select: { etat: true, verdict: true, raisons: true, cause: true },
       });
-      examenId = x.id;
-      await deps.examiner(examenId);
-    } catch {
-      return await terminer("non_rendu", "examen_erreur", "repli");
-    }
-    const examen = await db.teamPageExamen.findUnique({
-      where: { id: examenId },
-      select: { etat: true, verdict: true, raisons: true },
-    });
-    if (!examen || !peutPasserEnValidation(examen)) {
-      const motif =
-        examen?.verdict === "prete" ? "constat_majeur" : `examen_${examen?.verdict ?? "absent"}`;
-      return await terminer("non_prete", motif, "terminee");
-    }
+      const verdict = examen?.verdict ?? "absent";
+      const cause = examen?.cause ? causeDe(examen.cause) : null;
+      await tracerCycle(cycle, verdict, cause);
 
-    // 8. « prête » : la fiche attend la validation d'Axion-IA.com. Une seule ligne change ; jamais de publication.
-    const r = await db.teamMember.updateMany({
-      where: { id: memberId, status: STATUT_EN_PREPARATION, erasureRequestedAt: null },
-      data: { status: "a_valider" },
-    });
-    if (r.count !== 1) return await terminer("non_rendu", "statut_inattendu", "repli");
-    await db.teamMemberEvent
-      .create({
-        data: {
-          memberId,
-          action: "page_preparee",
-          actor: "systeme",
-          details: { chef: chefId, examen: examenId },
-        },
-      })
-      .catch(() => undefined);
-    await terminer("prete", "prete", "terminee");
-    await Promise.resolve(deps.alerterPrete(memberId)).catch(() => undefined);
-    return "prete";
+      if (examen && peutPasserEnValidation(examen)) {
+        // 8. « prête » : la fiche attend la validation d'Axion-IA.com. Une seule ligne change ; jamais de publication.
+        const r = await db.teamMember.updateMany({
+          where: { id: memberId, status: STATUT_EN_PREPARATION, erasureRequestedAt: null },
+          data: { status: "a_valider" },
+        });
+        if (r.count !== 1) return await terminer("non_rendu", "statut_inattendu", "repli");
+        await db.teamMemberEvent
+          .create({
+            data: {
+              memberId,
+              action: "page_preparee",
+              actor: "systeme",
+              details: { chef: chefId, examen: examenId, cycles: cycle },
+            },
+          })
+          .catch(() => undefined);
+        await terminer("prete", "prete", "terminee");
+        await Promise.resolve(deps.alerterPrete(memberId)).catch(() => undefined);
+        return "prete";
+      }
+
+      // Pas prête. « Bloquée » (ou une cause que le texte ne corrige pas) : on ne refait pas, on alerte.
+      if (verdict === "bloquee" || (cause !== null && CAUSES_SANS_CYCLE.includes(cause))) {
+        return await bloquer(cause ?? "examen");
+      }
+      // Plafond de cycles atteint : pas de nouveau cycle, on alerte.
+      if (cycle >= CYCLES_CHEF_MAX) {
+        return await bloquer(verdict === "non_rendu" || verdict === "absent" ? "examen" : "cycles");
+      }
+      cycle += 1;
+      // Le coût est vérifié AVANT la reprise (qui appelle le modèle), puis avant le nouvel examen (boucle).
+      if (!(await coutOk())) return await bloquer("cout");
+      if (reprise && verdict !== "non_rendu" && verdict !== "absent") {
+        try {
+          const l = await db.teamPageAmelioration.create({
+            data: {
+              memberId,
+              nature: "amelioration",
+              etat: "en_cours",
+              origineDemande: "chef_cycle",
+              demandeePar: "systeme",
+              commenceLe: new Date(),
+            },
+            select: { id: true },
+          });
+          const r = await deps.refaire({ memberId, examenId, ameliorationId: l.id });
+          await db.teamPageAmelioration
+            .update({
+              where: { id: l.id },
+              data: { etat: "terminee", termineLe: new Date(), motif: "chef_cycle" },
+            })
+            .catch(() => undefined);
+          if (r.plafond) return await bloquer("cout");
+          // Rien n'a été retenu : un autre cycle ne ferait que recommencer.
+          if (r.retenues === 0) reprise = false;
+        } catch {
+          await versLaConsole().catch(() => undefined);
+          return await terminer("non_rendu", "cycle_erreur", "repli");
+        }
+      }
+    }
   } catch {
+    await versLaConsole().catch(() => undefined);
     return await terminer("non_rendu", "erreur", "repli").catch(() => "non_rendu" as const);
   }
 }

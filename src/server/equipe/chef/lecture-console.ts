@@ -4,6 +4,8 @@
  */
 import { prisma } from "@/lib/prisma";
 
+import { causeDuMotif, type CauseChef } from "./blocage";
+
 export interface PreparationLue {
   readonly avisPhoto: { readonly rendu: boolean; readonly codes: readonly string[] } | null;
 }
@@ -40,6 +42,31 @@ export async function lirePreparationsAgents(
     sortie.set(memberId, {
       avisPhoto: a ? { rendu: a.rendu, codes: codesDeAvis(a.codes) } : null,
     });
+  }
+  return sortie;
+}
+
+/**
+ * Lot 6 : les fiches que l'équipe d'agents IA n'a pas pu rendre « prêtes » (dernière ligne `chef` terminée en
+ * `bloquee_<cause>`). Une fiche relancée puis prête n'y figure plus. Codes seulement.
+ */
+export async function lireBlocagesAgents(
+  memberIds: readonly string[],
+  db: Pick<typeof prisma, "teamPageAmelioration"> = prisma,
+): Promise<Map<string, CauseChef>> {
+  const sortie = new Map<string, CauseChef>();
+  if (memberIds.length === 0) return sortie;
+  const lignes = await db.teamPageAmelioration.findMany({
+    where: { memberId: { in: [...memberIds] }, nature: "chef", etat: "terminee" },
+    orderBy: { creeLe: "desc" },
+    select: { memberId: true, motif: true },
+  });
+  const vus = new Set<string>();
+  for (const l of lignes) {
+    if (vus.has(l.memberId)) continue; // la plus récente décide
+    vus.add(l.memberId);
+    const cause = causeDuMotif(l.motif);
+    if (cause) sortie.set(l.memberId, cause);
   }
   return sortie;
 }

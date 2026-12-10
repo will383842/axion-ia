@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
+import { CYCLES_CHEF_MAX } from "@/server/equipe/examen/bornes";
+
 import { executerChef, peutPasserEnValidation, type DepsChef } from "../executer";
 
 const V3 = "team-publication-apporteur-v3";
@@ -14,6 +16,8 @@ function monter(
     ligne?: Record<string, unknown> | null;
     fiche?: Record<string, unknown> | null;
     examen?: Record<string, unknown> | null;
+    /** Examens rendus l'un après l'autre (le dernier se répète). */
+    examens?: Array<Record<string, unknown> | null>;
     interrupteur?: boolean;
     examenActif?: boolean;
   } = {},
@@ -56,7 +60,11 @@ function monter(
     },
     teamPageExamen: {
       create: vi.fn().mockResolvedValue({ id: "e1" }),
-      findUnique: vi.fn().mockResolvedValue(examen),
+      findUnique: vi.fn().mockImplementation(async () => {
+        if (!opts.examens) return examen;
+        const suivant = opts.examens.length > 1 ? opts.examens.shift()! : opts.examens[0]!;
+        return suivant;
+      }),
     },
     teamMember: {
       findUnique: vi.fn().mockResolvedValue(fiche),
@@ -74,6 +82,8 @@ function monter(
     examiner: vi.fn().mockResolvedValue("terminee"),
     alerterPrete: vi.fn().mockResolvedValue("envoye"),
     alerterBloquee: vi.fn().mockResolvedValue("envoye"),
+    garderCout: vi.fn().mockResolvedValue(null),
+    refaire: vi.fn().mockResolvedValue({ retenues: 1, plafond: null }),
   };
   return { db, deps: deps as unknown as DepsChef, d: deps };
 }
@@ -148,18 +158,20 @@ describe("executerChef (lot 5)", () => {
         raisons: [{ section: "parcours", code: "fait_invente", gravite: "majeur" }],
       },
     });
+    // Lot 6 : un constat majeur ouvre des cycles de reprise ; au bout du plafond, la page est bloquée et Will alerté.
     expect(await executerChef("c1", deps)).toBe("non_prete");
-    expect(statutsEcrits(db)).toEqual([]);
+    expect(statutsEcrits(db)).toEqual(["a_valider"]);
     expect(d.alerterPrete).not.toHaveBeenCalled();
-    expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "constat_majeur");
+    expect(d.refaire).toHaveBeenCalledTimes(CYCLES_CHEF_MAX);
+    expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "bloquee_cycles");
   });
 
   it.each(["a_refaire", "bloquee", "non_rendu"])(
-    "verdict « %s » : pas de validation_axion",
+    "verdict « %s » : jamais « prête » ; la fiche rejoint la console (a_valider), jamais « publie »",
     async (verdict) => {
       const { db, deps } = monter({ examen: { etat: "termine", verdict, raisons: [] } });
       expect(await executerChef("c1", deps)).toBe("non_prete");
-      expect(statutsEcrits(db)).toEqual([]);
+      expect(statutsEcrits(db)).toEqual(["a_valider"]);
     },
   );
 
@@ -174,7 +186,8 @@ describe("executerChef (lot 5)", () => {
     const { db, deps, d } = monter();
     d.ameliorer.mockRejectedValue(new Error("Prénom Nom a.b@c.fr"));
     expect(await executerChef("c1", deps)).toBe("non_rendu");
-    expect(statutsEcrits(db)).toEqual([]);
+    // La fiche n'est pas laissée muette : elle rejoint la console.
+    expect(statutsEcrits(db)).toEqual(["a_valider"]);
     // Le motif est un code : le message d'erreur d'origine (qui pourrait citer un nom) n'est jamais recopié.
     expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "redaction_erreur");
     expect(JSON.stringify(db.teamPageAmelioration.update.mock.calls)).not.toMatch(/Prénom|@/);
@@ -199,5 +212,125 @@ describe("executerChef (lot 5)", () => {
       const src = readFileSync(join(dossier, f), "utf8");
       expect(src, f).not.toMatch(/publierFicheEquipe|equipe\/publier|status: "publie"/);
     }
+  });
+
+  describe("lot 6 : refaire, plafonds, alerte", () => {
+    const refaire = { etat: "termine", verdict: "a_refaire", cause: "texte", raisons: [] };
+    const prete = { etat: "termine", verdict: "prete", raisons: [] };
+
+    it("« a_refaire » relance un cycle, puis une page prête passe en validation", async () => {
+      const { db, deps, d } = monter({ examens: [refaire, prete] });
+      expect(await executerChef("c1", deps)).toBe("prete");
+      expect(d.refaire).toHaveBeenCalledTimes(1);
+      expect(d.examiner).toHaveBeenCalledTimes(2);
+      expect(statutsEcrits(db)).toEqual(["a_valider"]);
+      expect(d.alerterBloquee).not.toHaveBeenCalled();
+    });
+
+    it("« a_refaire » deux fois puis prête : deux cycles, pas d'alerte", async () => {
+      const { deps, d } = monter({ examens: [refaire, refaire, prete] });
+      expect(await executerChef("c1", deps)).toBe("prete");
+      expect(d.refaire).toHaveBeenCalledTimes(2);
+      expect(d.alerterBloquee).not.toHaveBeenCalled();
+    });
+
+    it("« a_refaire » encore après le plafond : pas de troisième cycle, alerte", async () => {
+      const { db, deps, d } = monter({ examens: [refaire] });
+      expect(await executerChef("c1", deps)).toBe("non_prete");
+      expect(d.refaire).toHaveBeenCalledTimes(CYCLES_CHEF_MAX);
+      expect(d.examiner).toHaveBeenCalledTimes(CYCLES_CHEF_MAX + 1);
+      expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "bloquee_cycles");
+      expect(statutsEcrits(db)).toEqual(["a_valider"]);
+    });
+
+    it.each(["personne", "photo", "gabarit"])(
+      "« bloquee » (%s) : aucun nouveau cycle, alerte",
+      async (cause) => {
+        const { deps, d } = monter({
+          examen: { etat: "termine", verdict: "bloquee", cause, raisons: [] },
+        });
+        expect(await executerChef("c1", deps)).toBe("non_prete");
+        expect(d.refaire).not.toHaveBeenCalled();
+        expect(d.examiner).toHaveBeenCalledTimes(1);
+        expect(d.alerterBloquee).toHaveBeenCalledWith("m1", `bloquee_${cause}`);
+      },
+    );
+
+    it("« non_rendu » : un nouvel examen (sans reprise) jusqu'au plafond, puis alerte", async () => {
+      const { deps, d } = monter({
+        examen: { etat: "termine", verdict: "non_rendu", raisons: [] },
+      });
+      expect(await executerChef("c1", deps)).toBe("non_prete");
+      expect(d.refaire).not.toHaveBeenCalled();
+      expect(d.examiner).toHaveBeenCalledTimes(CYCLES_CHEF_MAX + 1);
+      expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "bloquee_examen");
+    });
+
+    it("le coût est vérifié AVANT chaque appel ; au plafond, plus aucun appel et alerte", async () => {
+      const { deps, d } = monter({ examens: [refaire] });
+      d.garderCout
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(null)
+        .mockResolvedValue("cout");
+      expect(await executerChef("c1", deps)).toBe("non_prete");
+      // rédaction (1), examen (2), puis la reprise est refusée (3) : le modèle n'est plus appelé.
+      expect(d.garderCout).toHaveBeenCalledTimes(3);
+      expect(d.ameliorer).toHaveBeenCalledTimes(1);
+      expect(d.examiner).toHaveBeenCalledTimes(1);
+      expect(d.refaire).not.toHaveBeenCalled();
+      expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "bloquee_cout");
+    });
+
+    it("coût déjà au plafond dès le départ : ni rédaction ni examen", async () => {
+      const { deps, d } = monter();
+      d.garderCout.mockResolvedValue("cout");
+      expect(await executerChef("c1", deps)).toBe("non_prete");
+      expect(d.ameliorer).not.toHaveBeenCalled();
+      expect(d.examiner).not.toHaveBeenCalled();
+    });
+
+    it("une reprise qui touche le plafond de coût s'arrête et alerte", async () => {
+      const { deps, d } = monter({ examens: [refaire] });
+      d.refaire.mockResolvedValue({ retenues: 0, plafond: "plafond_page" });
+      expect(await executerChef("c1", deps)).toBe("non_prete");
+      expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "bloquee_cout");
+    });
+
+    it("rejouer la tâche ne double pas les cycles", async () => {
+      const { deps, d } = monter({ examens: [refaire, prete] });
+      expect(await executerChef("c1", deps)).toBe("prete");
+      expect(await executerChef("c1", deps)).toBe("ignoree");
+      expect(d.refaire).toHaveBeenCalledTimes(1);
+      expect(d.examiner).toHaveBeenCalledTimes(2);
+    });
+
+    it("une tâche reprise repart des cycles et du coût déjà consommés, sans réécrire la page", async () => {
+      const { deps, d } = monter({
+        ligne: {
+          id: "c1",
+          memberId: "m1",
+          nature: "chef",
+          etat: "en_attente",
+          constats: { depuis: "en_apercu", cyclesDejaFaits: 1, coutDejaUsd: 0.4, repris: true },
+        },
+        examens: [refaire],
+      });
+      expect(await executerChef("c1", deps)).toBe("non_prete");
+      expect(d.ameliorer).not.toHaveBeenCalled();
+      expect(d.refaire).toHaveBeenCalledTimes(CYCLES_CHEF_MAX - 1);
+      expect(d.garderCout).toHaveBeenCalledWith(expect.objectContaining({ dejaUsd: 0.4 }));
+    });
+
+    it("traces : « chef_cycle » en codes seulement, aucun nom, e-mail ni texte", async () => {
+      const { db, deps } = monter({ examens: [refaire, prete] });
+      await executerChef("c1", deps);
+      const evenements = db.teamMemberEvent.create.mock.calls.map(
+        (c) => (c[0] as { data: { action: string; details: unknown } }).data,
+      );
+      const cycles = evenements.filter((e) => e.action === "chef_cycle");
+      expect(cycles).toHaveLength(2);
+      expect(JSON.stringify(cycles)).toMatch(/"verdict":"a_refaire"/);
+      expect(JSON.stringify(evenements)).not.toMatch(/@|Prénom|Nom\b/);
+    });
   });
 });

@@ -55,6 +55,10 @@ export async function processJob(job: Job<EquipeTextesJobData>): Promise<void> {
 }
 
 let workerInstance: Worker<EquipeTextesJobData> | null = null;
+let minuteurReprise: NodeJS.Timeout | null = null;
+
+/** Lot 6 : toutes les 10 min, relance une tâche `chef` perdue (éteint par défaut : l'interrupteur est relu à chaque passage). */
+const INTERVALLE_REPRISE_MS = 10 * 60_000;
 
 export function startPagesCollaborateursWorker(): Worker<EquipeTextesJobData> {
   if (workerInstance) return workerInstance;
@@ -69,6 +73,24 @@ export function startPagesCollaborateursWorker(): Worker<EquipeTextesJobData> {
     removeOnComplete: { count: 200 },
     removeOnFail: { count: 200 },
   });
+  minuteurReprise ??= setInterval(() => {
+    void import("@/server/equipe/chef/reprise-perdue")
+      .then(async ({ reprendreChefsPerimes }) => {
+        const { alerterPageEquipeBloquee } =
+          await import("@/features/apporteurs-reseau/alerte-telegram");
+        const { lireIdentiteAlerte } = await import("@/server/equipe/chef/identite-alerte");
+        await reprendreChefsPerimes({
+          alerter: async (memberId, cause) => {
+            const { prenom, nom } = await lireIdentiteAlerte(memberId);
+            return alerterPageEquipeBloquee({ memberId, prenom, nom, cause });
+          },
+        });
+      })
+      .catch(() =>
+        console.warn("[pages-collaborateurs-worker] reprise des tâches perdues : erreur"),
+      );
+  }, INTERVALLE_REPRISE_MS);
+  minuteurReprise.unref();
   workerInstance.on("failed", (job, err) => {
     console.error(`[pages-collaborateurs-worker] job ${job?.id} failed`);
     captureWorkerError("pages-collaborateurs", EQUIPE_TEXTES_QUEUE_NAME, job, err);
