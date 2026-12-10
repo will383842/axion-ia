@@ -28,7 +28,7 @@ const fraunces = localFont({
 export const metadata: Metadata = {
   // Valeur fixe pour taire l'avertissement de Next sur l'image OG racine héritée.
   metadataBase: new URL("https://axion-ia.com"),
-  title: "Dossier d'apporteur — Axion-IA",
+  title: "Dossier d'apporteur — Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
   openGraph: null,
