@@ -204,6 +204,7 @@ const prisma = new PrismaClient();
 const INTERRUPTEURS = [
   "APPORTEUR_MES_COMMISSIONS_ENABLED",
   "APPORTEUR_SUPPORTS_FICHES_ENABLED",
+  "APPORTEUR_KIT_RESEAUX_ENABLED",
   "APPORTEUR_CARTE_VISITE_ENABLED",
   "APPORTEUR_CHALLENGES_ESPACE_ENABLED",
 ] as const;
@@ -1188,6 +1189,13 @@ const PAGES: PageDef[] = [
     neutre: "reserve",
   },
   {
+    nom: "supports/kit-reseaux",
+    charger: () =>
+      import("@/app/apporteur/dossier/[id]/[jeton]/supports/kit-reseaux/page") as never,
+    temoin: "rend",
+    neutre: "reserve",
+  },
+  {
     nom: "aide",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/aide/page") as never,
     temoin: "rend",
@@ -1809,7 +1817,7 @@ const ACTIONS: Action[] = [
     // Formulaire vide : le lien passe, les champs obligatoires manquent → `?e=…` PRÉCIS.
     attendu: (i) =>
       expect(i).toBe(
-        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?e=prenom,presenteeComme,lieu,intitule,presentation,etape,secteur,chemin_ia,pourquoi_axion,photo_manque,accord",
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?e=prenom,presenteeComme,lieu,intitule,presentation,etape,secteur,chemin_ia,pourquoi_axion,photo_manque,accord#erreurs",
       ),
     ecrit: true,
   },

@@ -34,7 +34,6 @@ export const TEXTES_COMMISSIONS = {
   telechargerReleve: (n: string) => `Télécharger le relevé ${n}`,
   presentee: (d: string) => `Présentée le ${d}`,
   validee: (d: string) => `Validée le ${d}`,
-  reserveeJusquAu: (d: string) => `Réservée jusqu'au ${d}`,
   commission: (m: string) => `Commission : ${m} hors taxes`,
   factureDu: (n: string, d: string) => `Facture n° ${n} du ${d}`,
   avoirDu: (n: string) => `Avoir n° ${n}`,
