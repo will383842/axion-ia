@@ -20239,7 +20239,7 @@ model TeamPageAmelioration {
   id                 String     @id @default(uuid()) @db.Uuid
   memberId           String     @map("member_id") @db.Uuid
   member             TeamMember @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  /// `amelioration` | `similarite`
+  /// `amelioration` | `similarite` | `analyse_locale`
   nature             String     @db.VarChar(16)
   /// `en_attente` | `en_cours` | `terminee` | `terminee_partielle` | `repli` | `eteinte`
   etat               String     @db.VarChar(20)
@@ -20251,7 +20251,7 @@ model TeamPageAmelioration {
   jetonsEntree       Int        @default(0) @map("jetons_entree")
   jetonsSortie       Int        @default(0) @map("jetons_sortie")
   coutUsd            Decimal    @default(0) @map("cout_usd") @db.Decimal(10, 4)
-  /// Codes seulement.
+  /// Codes seulement, sauf `analyse_locale` : plan en texte non personnel (mots-clés, angle, villes).
   constats           Json?
   similariteMax      Decimal?   @map("similarite_max") @db.Decimal(4, 3)
   similariteVoisinId String?    @map("similarite_voisin_id") @db.Uuid
