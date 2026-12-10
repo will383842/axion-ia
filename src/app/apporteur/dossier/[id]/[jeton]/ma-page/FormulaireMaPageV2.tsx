@@ -24,6 +24,7 @@ import {
 import { enregistrerBrouillonAction, preparerMaPageAction } from "./actions-v2";
 import { BoutonCopier } from "./BoutonCopier";
 import { ChampPhoto } from "./ChampPhoto";
+import { ReprisePhotoEspace } from "./ReprisePhotoEspace";
 import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
 
 const GROUPES: readonly GroupeMaPage[] = [
@@ -171,12 +172,15 @@ export function FormulaireMaPageV2({
   jeton,
   brouillon,
   lienExemple,
+  reprisePhoto = false,
   erreurs = [],
 }: {
   id: string;
   jeton: string;
   brouillon: BrouillonLu | null;
   lienExemple: string;
+  /** La photo déjà déposée dans l'espace est proposée (décidé par la page, côté serveur). */
+  reprisePhoto?: boolean;
   /** Codes `?e=` reconnus : message sous chaque champ fautif, groupe replié ouvert. */
   erreurs?: readonly string[];
 }) {
@@ -286,13 +290,15 @@ export function FormulaireMaPageV2({
                   copie={T.photoOptimiserCopie}
                 />
               </div>
-              <ChampPhoto
-                choisir={T.photoChoisir}
-                changer={T.photoChanger}
-                alt={T.photoAlt}
-                preparation={T.photoPreparation}
-                tropLourde={T.erreurs["photo_lourde"]!}
-              />
+              <ReprisePhotoEspace id={id} jeton={jeton} proposee={reprisePhoto}>
+                <ChampPhoto
+                  choisir={T.photoChoisir}
+                  changer={T.photoChanger}
+                  alt={T.photoAlt}
+                  preparation={T.photoPreparation}
+                  tropLourde={T.erreurs["photo_lourde"]!}
+                />
+              </ReprisePhotoEspace>
             </section>
           );
         }
