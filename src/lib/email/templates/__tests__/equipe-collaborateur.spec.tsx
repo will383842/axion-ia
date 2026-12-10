@@ -22,6 +22,9 @@ describe("equipe-questionnaire-invitation", () => {
     const r = await rendre("equipe-questionnaire-invitation", INVIT);
     expect(r.subject).toBe("Votre page web sur Axion-IA.com : quelques questions");
     expect(r.t).toContain("Bonjour Camille,");
+    expect(r.t).toMatch(/quelques questions pour votre page web(?! web)/i);
+    expect(r.t).not.toMatch(/web web/i);
+    expect(r.html).not.toMatch(/web web/i);
     expect(r.t).toContain(
       "Nous préparons la page qui vous présentera sur le site d'Axion-IA.com, avec votre accord. Pour cela, nous avons besoin de quelques réponses simples, qui prennent une dizaine de minutes.",
     );

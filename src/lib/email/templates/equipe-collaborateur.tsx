@@ -15,7 +15,7 @@ import type { Locale } from "../../../../prisma/generated/client";
 export const COPY_EQUIPE = {
   invitation: {
     subject: "Votre page web sur Axion-IA.com : quelques questions",
-    title: "Quelques questions pour votre page web web",
+    title: "Quelques questions pour votre page web",
     preview: "Une dizaine de minutes, avec votre accord, pour préparer votre page.",
     intro:
       "Nous préparons la page qui vous présentera sur le site d'Axion-IA.com, avec votre accord. Pour cela, nous avons besoin de quelques réponses simples, qui prennent une dizaine de minutes.",
