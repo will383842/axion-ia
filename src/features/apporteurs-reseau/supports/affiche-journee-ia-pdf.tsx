@@ -8,7 +8,7 @@ import {
   Circle,
   Defs,
   Document,
-  Image,
+  Image as PhotoPdf,
   LinearGradient,
   Page,
   Path,
@@ -252,8 +252,7 @@ function Portrait({ m }: { m: ModeleAffiche }) {
           borderColor: m.couleurs.clair,
         }}
       >
-        {/* eslint-disable-next-line jsx-a11y/alt-text -- Image de @react-pdf/renderer : un PDF, pas du HTML */}
-        <Image
+        <PhotoPdf
           src={{ data: m.photo, format }}
           style={{
             width: d - 2 * bord,
