@@ -55,7 +55,14 @@ vi.mock("@/lib/prisma", () => ({
     apporteurAvenant: { findFirst: async () => null },
     $transaction: async (f: (t: unknown) => unknown) =>
       f({
-        presentationEntreprise: { create: (...a: unknown[]) => h.create(...a) },
+        // Art. 3.4 bis : `refusSousVerrou` relit les présentations de l'apporteur sur ce SIREN,
+        // leurs établissements (mocké ci-dessus) et leurs réservations, DANS la transaction.
+        presentationEntreprise: {
+          create: (...a: unknown[]) => h.create(...a),
+          findMany: async () => [],
+        },
+        presentationReservation: { findMany: async () => [], create: vi.fn() },
+        presentationEtablissement: { findMany: async () => [] },
         presentationCoordonnees: { create: (...a: unknown[]) => h.coordCreate(...a) },
         $executeRaw: async () => 0,
       }),
