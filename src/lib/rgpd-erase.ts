@@ -2445,6 +2445,13 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   readonly motif: string;
 }> = [
   {
+    // Cases de « Bien démarrer » (DS-15) : table créée par migration seule, aucun code n'y écrit encore.
+    modele: "ApporteurDemarrageEtape",
+    motif:
+      "table sans écrivain à cette migration (DS-15) : aucune donnée n'y est écrite ; " +
+      "l'effacement réel sera branché avec l'export par le lot qui écrira dedans (DS-16).",
+  },
+  {
     // Annonces de challenge (fiche A1) : une ligne = « cet apporteur est traité pour ce challenge ». Aucune donnée
     // personnelle (un identifiant et l'issue d'un envoi), gardée comme les primes : c'est aussi la barrière « une seule
     // fois » — la supprimer ne retirerait rien à la personne et rouvrirait un envoi. Lue par l'export art. 15.

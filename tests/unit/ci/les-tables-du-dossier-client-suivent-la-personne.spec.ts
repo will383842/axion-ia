@@ -190,7 +190,9 @@ describe("les tables du dossier client suivent la personne", () => {
     // Lot I4, fiche F1b : les deux tables des e-mails écrits à la main ont leur export (art. 15) et
     // leur traitement d'effacement réels ; la liste est donc vide. Une future table créée par
     // migration seule s'ajoute ICI (avec ses relations) ET à une exception « sans écrivain ».
-    const TABLES_SANS_ECRIVAIN: readonly TableSansEcrivain[] = [];
+    const TABLES_SANS_ECRIVAIN: readonly TableSansEcrivain[] = [
+      { modele: "ApporteurDemarrageEtape", table: "apporteur_demarrage_etapes" },
+    ];
     expect(sansEcrivain.map((m) => m[1]).sort()).toEqual(
       TABLES_SANS_ECRIVAIN.map((t) => t.modele).sort(),
     );

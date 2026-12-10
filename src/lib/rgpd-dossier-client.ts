@@ -53,6 +53,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   readonly motif: string;
 }> = [
   {
+    modele: "ApporteurDemarrageEtape",
+    motif:
+      "table sans écrivain à cette migration (DS-15) ; l'export réel sera branché dans rgpd-reseau-apporteur.ts par le lot qui écrira dedans (DS-16)",
+  },
+  {
     modele: "TeamMember",
     motif:
       "fiche collaborateur publiée sur le site : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de la console qui la remplit.",
