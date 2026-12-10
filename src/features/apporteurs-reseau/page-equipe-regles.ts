@@ -233,6 +233,24 @@ export function estMotifRefusPhoto(valeur: unknown): valeur is string {
   return typeof valeur === "string" && MOTIFS_REFUS_PHOTO.includes(valeur);
 }
 
+/**
+ * A0-01 : motifs d'un refus AUTOMATIQUE de photo. Liste DISTINCTE de `MOTIFS_REFUS_PHOTO` (celle de la console,
+ * écrite dans `team_members.photo_refus_motif`, lue par le worker) : ils vivent dans `team_member_photos.refus_motif`.
+ */
+export const MOTIFS_REFUS_PHOTO_AUTO = ["plusieurs_visages", "aucun_visage", "texte", "contenu", "floue"] as const;
+
+/** A0-01 : motifs FERMÉS du retrait d'une photo depuis la console (40 caractères au plus). */
+export const MOTIFS_RETRAIT_PHOTO_CONSOLE = [
+  "contenu_inapproprie",
+  "pas_la_personne",
+  "demande_de_la_personne",
+  "autre",
+] as const;
+
+export function estMotifRetraitPhotoConsole(valeur: unknown): valeur is (typeof MOTIFS_RETRAIT_PHOTO_CONSOLE)[number] {
+  return typeof valeur === "string" && (MOTIFS_RETRAIT_PHOTO_CONSOLE as readonly string[]).includes(valeur);
+}
+
 /** Le motif tel que l'apporteur le lit : la phrase du critère, ou un texte générique pour « autre ». */
 export function texteMotifRefusPhoto(motif: string): string {
   const critere = CRITERES_PHOTO.find((c) => c.id === motif);

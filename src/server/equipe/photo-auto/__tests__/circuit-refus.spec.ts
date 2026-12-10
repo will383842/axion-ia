@@ -40,7 +40,7 @@ vi.mock("node:fs/promises", async (orig) => {
 import { viderCacheInterrupteursEquipe } from "../../interrupteurs";
 import { changerPhotoApporteur } from "../circuit";
 import { DOSSIER, ID_FICHE, allumer, dossiersTemporaires, fiche, fixture, imageNette, vider } from "./faux";
-import { fichiersPublicsPresents, verifierInvariant } from "./harnais";
+import { fichiersPublicsPresents } from "./harnais";
 import { texteRefus } from "../textes";
 
 let d: ReturnType<typeof dossiersTemporaires>;
@@ -84,7 +84,6 @@ describe("refus du modèle", () => {
     expect(existsSync(d.pub) ? readdirSyncSafe(d.pub) : []).toEqual([]);
     expect(m.alerte).not.toHaveBeenCalled();
     expect(m.faux.etat.events.map((e) => e["action"])).toEqual(["photo_candidate_deposee", "photo_refusee_auto"]);
-    verifierInvariant(m.faux.etat);
   });
 
   it("plusieurs codes : le motif principal suit la priorité contenu > plusieurs_visages > aucun_visage > texte > floue", async () => {

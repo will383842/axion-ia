@@ -82,7 +82,7 @@ describe("motifs de refus", () => {
   it("liste automatique DISTINCTE ; la liste de la console est inchangée", () => {
     expect([...MOTIFS_REFUS_PHOTO_AUTO]).toEqual(["plusieurs_visages", "aucun_visage", "texte", "contenu", "floue"]);
     expect(MOTIFS_REFUS_PHOTO).not.toContain("plusieurs_visages");
-    expect(MOTIFS_REFUS_PHOTO).toContain("floue");
+    expect(MOTIFS_REFUS_PHOTO).toContain("autre");
   });
   it("motifs de retrait console : liste fermée", () => {
     expect([...MOTIFS_RETRAIT_PHOTO_CONSOLE]).toEqual(["contenu_inapproprie", "pas_la_personne", "demande_de_la_personne", "autre"]);

@@ -93,19 +93,27 @@ describe("retirerPhotoParLaConsole", () => {
     expect(JSON.stringify(m.faux.etat)).toBe(avant);
   });
 
-  it("retour impossible vers une photo retirée par la console ; la précédente n'est pas remise d'office", async () => {
+  it("la précédente n'est pas remise d'office ; la personne peut la reprendre elle-même, avec examen (C-1)", async () => {
     await deposer();
     const premier = jetonCourant(m.faux.etat)!;
     await deposer();
     await retirerPhotoParLaConsole({ apporteurId: DOSSIER.id, motif: "autre", adminUserId: ADMIN });
     expect(m.faux.etat.members[0]!["photoUrl256"]).toBeNull();
-    // La personne peut choisir de revenir à SA précédente (examinée) ; la photo retirée par la console, jamais.
+    m.modele.mockClear();
     const r = await revenirPhotoPrecedente({ dossier: DOSSIER });
+    expect(m.modele).toHaveBeenCalledTimes(1);
     expect(r.etat).toBe("mise_a_jour_partout");
     expect(jetonCourant(m.faux.etat)).toBe(premier);
     expect(m.faux.etat.photos[1]).toMatchObject({ etat: "retiree", retraitOrigine: "console" });
-    const r2 = await revenirPhotoPrecedente({ dossier: DOSSIER });
-    expect(r2.message).toBe("Aucune photo précédente n'est disponible.");
+    verifierInvariant(m.faux.etat);
+  });
+
+  it("une photo retirée par la console n'est jamais remise par la personne", async () => {
+    await deposer();
+    await retirerPhotoParLaConsole({ apporteurId: DOSSIER.id, motif: "contenu_inapproprie", adminUserId: ADMIN });
+    const r = await revenirPhotoPrecedente({ dossier: DOSSIER });
+    expect(r.message).toBe("Aucune photo précédente n'est disponible.");
+    expect(m.faux.etat.members[0]!["photoUrl256"]).toBeNull();
   });
 
   it("peut retirer une précédente, qui ne reviendra plus ; le pointeur reste intact", async () => {
