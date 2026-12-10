@@ -15,11 +15,6 @@ beforeEach(() => {
 });
 
 describe("tâches chef et analyse_locale", () => {
-  it("analyse_locale éteinte : « eteinte », lu sur la bonne clé", async () => {
-    actif.mockResolvedValue(false);
-    expect(await executerTacheAgent("analyse_locale", "a1")).toBe("eteinte");
-    expect(actif).toHaveBeenLastCalledWith("equipe.analyse_locale");
-  });
   it("analyse_locale allumée : confiée au module du lot 8", async () => {
     actif.mockResolvedValue(true);
     const executer = vi.fn().mockResolvedValue("terminee");

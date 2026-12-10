@@ -50,7 +50,7 @@ vi.mock("@/lib/prisma", () => ({
       }: {
         where: {
           presentationId: { in?: string[]; gt?: string };
-          regle?: string;
+          regle?: string | { in: string[] };
           echueAt?: null;
           valideeAt?: null;
           reserveeJusquAt?: { gte: Date };
@@ -63,7 +63,9 @@ vi.mock("@/lib/prisma", () => ({
             const pid = r.presentationId as string;
             if (w.presentationId?.in && !w.presentationId.in.includes(pid)) return false;
             if (w.presentationId?.gt !== undefined && !(pid > w.presentationId.gt)) return false;
-            if (w.regle !== undefined && r.regle !== w.regle) return false;
+            if (typeof w.regle === "string" && r.regle !== w.regle) return false;
+            if (typeof w.regle === "object" && !w.regle.in.includes(r.regle as string))
+              return false;
             if (w.echueAt === null && r.echueAt) return false;
             if (w.valideeAt === null && r.valideeAt) return false;
             if (

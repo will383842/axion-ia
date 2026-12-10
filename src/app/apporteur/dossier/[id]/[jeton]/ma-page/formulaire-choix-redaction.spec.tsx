@@ -41,7 +41,8 @@ describe("formulaire : réponses à cliquer (lot 2b)", () => {
   });
   it("allumé : un fieldset et une legend par liste, cases natives, 8 choix au plus", () => {
     const html = rendre(true);
-    expect(html.match(/<fieldset/g)).toHaveLength(3);
+    // Les champs « période » (lot 5/guidage) portent leurs propres fieldset : on ne compte que les listes de choix.
+    expect(html.match(/<fieldset class="border-0 p-0"/g)).toHaveLength(3);
     for (const id of IDS_CHOIX_REDACTION) {
       const { titre, choix } = CHOIX_REDACTION[id];
       expect(html).toContain(`<legend`);
