@@ -146,9 +146,9 @@ describe("écriture", () => {
   });
 });
 
-it("(10) 27 clés, toutes préfixées equipe.", () => {
+it("(10) 28 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
-  expect(v.length).toBe(27);
+  expect(v.length).toBe(28);
   expect(v).toContain("equipe.kit_google_fiche_officielle");
   expect(v).toContain("equipe.page_fondateur_v2");
   expect(v).toContain("equipe.hubs_par_type");
