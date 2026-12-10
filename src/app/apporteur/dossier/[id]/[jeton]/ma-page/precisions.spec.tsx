@@ -1,4 +1,4 @@
-// B6b : les précisions demandées par Axion-IA.com s'affichent en tête de « Ma page », avant les boutons de l'aperçu.
+// B6b : les précisions demandées par Axion-IA.com s'affichent en tête de « Ma page web », avant les boutons de l'aperçu.
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -43,7 +43,7 @@ function rendre(vue: Partial<VuePageEquipeV2>): string {
   );
 }
 
-describe("précisions dans « Ma page »", () => {
+describe("précisions dans « Ma page web »", () => {
   it("affiche les phrases des motifs, le mot de Williams et la phrase photo, avant les boutons", () => {
     const html = rendre({
       precisions: {

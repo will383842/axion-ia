@@ -309,8 +309,11 @@ export async function executerAmelioration(
 
     // 9. écriture à côté de l'original
     const modifiees = Object.keys(finales).filter((id) => finales[id] !== origine[id]);
+    // `en_preparation` : l'équipe d'agents prépare la page (lot 5 « Ma page web ») ; Will la voit avant toute mise en ligne.
     const statut =
-      m.status === "brouillon" || m.status === "en_apercu" ? "en_vigueur" : "proposition";
+      m.status === "brouillon" || m.status === "en_apercu" || m.status === "en_preparation"
+        ? "en_vigueur"
+        : "proposition";
     const etat: "terminee" | "terminee_partielle" | "repli" =
       modifiees.length === 0
         ? "repli"

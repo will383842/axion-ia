@@ -439,10 +439,12 @@ export async function lireOctetsPiece(apporteurId: string, pieceId: string) {
 
 // ── Validation par rendez-vous (lot 6) ───────────────────────────────────
 
-export type MotifProposition = "email_exact" | "meme_entreprise" | "meme_siren";
+export type MotifProposition =
+  "lien_declaration" | "email_exact" | "meme_entreprise" | "meme_siren";
 
 /** Pourquoi l'outil a rapproché ce rendez-vous de cette entreprise, en clair. */
 export const LIBELLE_MOTIF_PROPOSITION: Readonly<Record<MotifProposition, string>> = {
+  lien_declaration: "Rendez-vous pris par le lien de réservation personnel de cette déclaration",
   email_exact: "Même adresse e-mail que la personne présentée",
   meme_entreprise: "Même entreprise (même domaine professionnel ou même fiche client)",
   meme_siren: "Même SIREN (une fiche client de cette entreprise a réservé)",

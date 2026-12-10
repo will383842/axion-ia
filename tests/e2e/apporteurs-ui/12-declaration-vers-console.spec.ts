@@ -71,6 +71,7 @@ async function remplir(
   await page.locator('input[name="personneEmail"]').fill(extra.email ?? PERSONNE_EMAIL);
   await page.locator('input[name="personneTelephone"]').fill(extra.tel ?? PERSONNE_TEL);
   await page.locator('input[name="dateContact"]').fill(extra.date ?? aujourdhuiParis());
+  await page.locator('input[name="prevenue"]').check(); // lot 4 : case obligatoire
 }
 
 async function ouvrir(page: Page, a: ApporteurSeme) {

@@ -14,13 +14,13 @@
 // Idempotence : une clé Redis par fait (même horodatage que l'alerte e-mail pour la signature,
 // une fois par apporteur pendant 7 jours pour la contresignature), libérée si l'envoi échoue.
 
-import "server-only";
-
 import * as Sentry from "@sentry/nextjs";
 
 import { sendTelegramRaw } from "@/server/notifications/channels/telegram";
 import { isDuplicate, libererDedup } from "@/server/notifications/dedup";
 import { prenomEtInitiale } from "@/server/notifications/personne";
+import { adminPath } from "@/lib/admin-path";
+import { SITE_URL } from "@/lib/site-url";
 import { resolveTelegramTarget, type TelegramGroup } from "@/server/notifications/routing";
 
 const CATEGORIE_DEDUP = "apporteurs-telegram";
@@ -178,6 +178,26 @@ export function alerterPageEquipeAttendRelecture(e: {
 }
 
 /**
+ * « Ma page web » (lot 6) : l'équipe d'agents IA n'a pas pu rendre une page « prête » (cause en code court : personne,
+ * photo, gabarit, texte, cycles, coût…). Prénom + initiale seulement, jamais d'e-mail ni de texte. Une alerte par
+ * fiche et par cause (dédoublonnage existant, 7 jours).
+ */
+export function alerterPageEquipeBloquee(e: {
+  memberId: string;
+  prenom: string;
+  nom: string;
+  cause: string;
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  const code = e.cause.replace(/[^a-z0-9_]/g, "").slice(0, 40);
+  return alerter(
+    `page-equipe-bloquee-${e.memberId}-${code}`,
+    `⚠️ Bloquée par l'équipe IA : la page de ${qui} demande votre regard (${code}). Console, Collaborateurs, À valider.`,
+    "page-equipe-bloquee",
+  );
+}
+
+/**
  * Une demande d'aide envoyée depuis l'espace de l'apporteur. Salon « 💬 Message apporteur »,
  * qui SONNE (`silent: false`). Une alerte par demande (clé = fiche + minute) : un double clic
  * n'en envoie pas deux.
@@ -198,6 +218,34 @@ export function alerterDemandeAide(e: {
     `demande-aide-${e.apporteurId}-${minute}`,
     `💬 Message apporteur : ${qui} · ${e.sujet} · ${e.lienConsole}`,
     "demande-aide",
+    "messages-apporteurs",
+  );
+}
+
+/**
+ * A0-01 : la photo d'un apporteur vient d'être publiée (après vérification automatique) ou remise (photo précédente).
+ * Salon « 💬 Message apporteur ». Une alerte par photo et par événement (clé `photo:<id>:<événement>`).
+ * Le lien « Retirer cette photo » ouvre la fiche de l'apporteur dans la console, où l'acte se pose.
+ *
+ * 🔴 Prénom + initiale seulement : jamais le nom complet, une coordonnée, un chemin ni l'image.
+ */
+export function alerterPhotoApporteur(e: {
+  photoId: string;
+  apporteurId: string;
+  prenom: string;
+  nom: string;
+  evenement: "publiee" | "revenue";
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  const lien = `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `apporteurs/${e.apporteurId}`)}`;
+  const titre =
+    e.evenement === "revenue"
+      ? `Photo d'apporteur remise, photo précédente : ${qui}`
+      : `Photo d'apporteur mise à jour : ${qui}`;
+  return alerter(
+    `photo:${e.photoId}:${e.evenement}`,
+    `💬 Message apporteur · ${titre}\nPubliée après vérification automatique. Rien à valider.\nRetirer cette photo : ${lien}`,
+    "photo-apporteur",
     "messages-apporteurs",
   );
 }

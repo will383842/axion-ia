@@ -21,6 +21,7 @@ import {
   alerterContresignature,
   alerterDemandeAide,
   alerterEntreprisePresentee,
+  alerterPageEquipeBloquee,
   alerterSignatureApporteur,
 } from "../alerte-telegram";
 
@@ -223,5 +224,32 @@ describe("alerte Telegram — demande d'aide (salon Message apporteur)", () => {
     expect(libererDedup).toHaveBeenCalledTimes(1);
     sendTelegramRaw.mockRejectedValueOnce(new Error("réseau"));
     expect(await alerterDemandeAide(AIDE)).toBe("echec");
+  });
+});
+
+describe("alerte Telegram — page bloquée par l'équipe IA (lot 6)", () => {
+  const E = { memberId: "m-1", prenom: "Éloïse", nom: "Lefèvre", cause: "bloquee_photo" };
+
+  it("prénom + initiale et cause en code : ni nom complet, ni e-mail", async () => {
+    expect(await alerterPageEquipeBloquee(E)).toBe("envoye");
+    const arg = sendTelegramRaw.mock.calls[0]![0] as { text: string };
+    expect(arg.text).toContain("Bloquée par l'équipe IA");
+    expect(arg.text).toContain("Éloïse L.");
+    expect(arg.text).toContain("bloquee_photo");
+    expect(arg.text).not.toContain("Lefèvre");
+    expect(arg.text).not.toContain("@");
+  });
+
+  it("dédoublonnage existant : une seconde alerte identique ne repart pas", async () => {
+    isDuplicate.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    expect(await alerterPageEquipeBloquee(E)).toBe("envoye");
+    expect(await alerterPageEquipeBloquee(E)).toBe("deja_envoye");
+    expect(sendTelegramRaw).toHaveBeenCalledTimes(1);
+  });
+
+  it("la cause est nettoyée : aucun texte libre ne passe", async () => {
+    await alerterPageEquipeBloquee({ ...E, cause: "Prénom Nom <a@b.fr>" });
+    const arg = sendTelegramRaw.mock.calls[0]![0] as { text: string };
+    expect(arg.text).not.toMatch(/@|<|Nom/);
   });
 });

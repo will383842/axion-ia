@@ -39,6 +39,8 @@ export const CLES_EQUIPE = {
   pageRejoindre: "equipe.page_rejoindre",
   /** Kit réseaux : la carte « Google (fiche d'Axion-IA.com) » et ses visuels. Éteint par défaut (décision de Will, 09/12). */
   kitGoogleFicheOfficielle: "equipe.kit_google_fiche_officielle",
+  /** A0-01 : la photo de l'apporteur est publiée après vérification automatique. Éteint par défaut. */
+  photoAuto: "equipe.photo_auto",
   /** « Ma page web » (lot 4) : le chef prépare la page et s'arrête à « prête » ; rien ne se publie sans le clic « Valider et publier » d'Axion-IA.com. Éteint par défaut. */
   preparationAuto: "equipe.preparation_auto",
   /** Analyste local (mots-clés de la ville). Éteint par défaut. */
@@ -51,6 +53,12 @@ export const CLES_EQUIPE = {
   redactionChoix: "equipe.redaction_choix",
   /** « Demander une modification » d'une page en ligne. Éteint par défaut. */
   modificationPage: "equipe.modification_page",
+  /**
+   * L'AFFICHE A4 de la Journée IA dans « Mes supports » (PDF rempli au nom de l'apporteur). Éteint par défaut, à
+   * n'allumer qu'une fois les quatre conditions réunies : Le Bras droit IA réel et nom vérifié (INPI), page
+   * entreprise livrée, axion-ia.com/appel réel, CGV 47.7 et 47.10 basculées.
+   */
+  afficheJourneeIaApporteur: "equipe.apporteur_affiche_journee_ia",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -81,6 +89,8 @@ export const REGLAGES_EQUIPE = {
   examenPagesVision: "equipe.examen_pages.vision",
   /** 2e relecture d'écriture par un autre modèle ; lue seulement si `equipe.examen_pages` est allumé. */
   examenPagesRelectureEcriture: "equipe.examen_pages.relecture_ecriture",
+  /** A0-01 : regard visuel sur la photo déposée ; lu seulement si `equipe.photo_auto` est allumé. Éteint par défaut. */
+  photoAutoVision: "equipe.photo_auto.vision",
 } as const;
 
 export type CleReglageEquipe = (typeof REGLAGES_EQUIPE)[keyof typeof REGLAGES_EQUIPE];
@@ -188,6 +198,20 @@ export async function examenVisionActif(db: Db = prisma): Promise<boolean> {
     db,
   );
   return etats[CLES_EQUIPE.examenPages].actif && etats[REGLAGES_EQUIPE.examenPagesVision].actif;
+}
+
+/** A0-01 : le circuit « photo de l'apporteur » est-il allumé ? Éteint par défaut (clé absente, erreur, build). */
+export async function photoAutoActive(db: Db = prisma): Promise<boolean> {
+  return interrupteurEquipeActif(CLES_EQUIPE.photoAuto, db);
+}
+
+/** A0-01 : vision de la photo déposée : vrai seulement si le circuit ET son réglage de vision sont allumés. */
+export async function examenPhotoVisionActif(db: Db = prisma): Promise<boolean> {
+  const etats = await lireInterrupteursEquipe(
+    [CLES_EQUIPE.photoAuto, REGLAGES_EQUIPE.photoAutoVision],
+    db,
+  );
+  return etats[CLES_EQUIPE.photoAuto].actif && etats[REGLAGES_EQUIPE.photoAutoVision].actif;
 }
 
 /** Relecture d'écriture : vrai seulement si l'examen ET son sous-réglage sont allumés. */
@@ -303,6 +327,13 @@ export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
   { nom: string; allume: string; eteint: string }
 > = {
+  [CLES_EQUIPE.photoAuto]: {
+    nom: "Photo des apporteurs publiée après vérification automatique",
+    allume:
+      "l'apporteur change sa photo depuis son espace : elle est examinée en quelques secondes puis publiée partout (3 changements par jour) ; retour à la photo précédente ; le retrait depuis la console garde la photo à l'écart avec un motif",
+    eteint:
+      "aucune photo d'apporteur ne passe par ce circuit : actions de l'espace « indisponible », retrait console par masquage comme avant ; rien ne change pour les photos en place",
+  },
   [CLES_EQUIPE.kitGoogleFicheOfficielle]: {
     nom: "Kit réseaux : fiche Google officielle",
     allume:
@@ -336,6 +367,11 @@ export const LIBELLES_INTERRUPTEURS: Record<
     nom: "Choix à cliquer pour la rédaction",
     allume: "les questions de rédaction proposent des choix à cliquer",
     eteint: "questions de rédaction actuelles, texte libre",
+  },
+  [CLES_EQUIPE.afficheJourneeIaApporteur]: {
+    nom: "Affiche Journée IA des apporteurs",
+    allume: "l'affiche A4 (PDF à son nom) apparaît dans « Mes supports » et se télécharge",
+    eteint: "affiche absente de « Mes supports », son adresse répond 404",
   },
   [CLES_EQUIPE.modificationPage]: {
     nom: "Demander une modification de sa page",

@@ -15,7 +15,7 @@ import { MESSAGE_NEUTRE_RETRAIT, lireLienRetrait } from "@/server/equipe/retrait
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Retirer ma page",
+  title: "Retirer ma page web",
   robots: { index: false, follow: false, nocache: true },
   referrer: "no-referrer",
 };
@@ -35,7 +35,7 @@ export default async function RetraitEquipePage({ params }: Props) {
     <div className="mx-auto w-full max-w-xl px-4 pt-6 pb-12 sm:pt-10">
       {lecture.etat === "ok" ? (
         <>
-          <h1 className="text-fg font-serif text-3xl font-semibold">Retirer ma page</h1>
+          <h1 className="text-fg font-serif text-3xl font-semibold">Retirer ma page web</h1>
           <p className="text-fg-soft mt-2 mb-6 text-sm leading-relaxed">
             Le retrait est immédiat. Vous pouvez retirer toute la page, ou seulement votre photo ou
             votre lien LinkedIn.

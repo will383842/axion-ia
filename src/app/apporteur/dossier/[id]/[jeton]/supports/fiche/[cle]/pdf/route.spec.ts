@@ -75,7 +75,7 @@ import { assurerCodeCarte } from "@/features/apporteurs-reseau/carte-code";
 import { GET } from "./route";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
-const appel = (cle = "journee-ia", q = "", id = ID) =>
+const appel = (cle = "services", q = "", id = ID) =>
   GET(new Request(`https://axion-ia.com/x?${q}`), {
     params: Promise.resolve({ id, jeton: "jeton-valide", cle }),
   });
@@ -103,7 +103,7 @@ beforeEach(() => {
 });
 
 describe("les fiches de support en PDF", () => {
-  it.each(["journee-ia", "services"])(
+  it.each(["services"])(
     "apporteur signé, fiche %s : PDF privé, non indexé, nom neutre",
     async (cle) => {
       const r = await appel(cle);
@@ -133,22 +133,22 @@ describe("les fiches de support en PDF", () => {
       );
       return [Number(m?.[1]), Number(m?.[2])];
     };
-    const imp = await appel("journee-ia", "sortie=imprimeur&dl=1");
+    const imp = await appel("services", "sortie=imprimeur&dl=1");
     expect(imp.headers.get("content-disposition")).toBe(
-      `${ENREGISTREMENT}; filename="fiche-journee-ia-axion-ia-com-A4-imprimeur.pdf"`,
+      `${ENREGISTREMENT}; filename="fiche-services-axion-ia-com-A4-imprimeur.pdf"`,
     );
     const [wi, hi] = await mediabox(imp);
     expect(wi).toBeCloseTo((216 * 72) / 25.4, 1);
     expect(hi).toBeCloseTo((303 * 72) / 25.4, 1);
     for (const q of ["sortie=bureau", "sortie=zz", ""]) {
-      const [w, hh] = await mediabox(await appel("journee-ia", q));
+      const [w, hh] = await mediabox(await appel("services", q));
       expect(w).toBeCloseTo(595.28, 1);
       expect(hh).toBeCloseTo(841.89, 1);
     }
     expect(h.sorties).toEqual(["imprimeur", "bureau", "bureau", "bureau"]);
   });
   it("dl=1 : téléchargement", async () => {
-    expect((await appel("journee-ia", "dl=1")).headers.get("content-disposition")).toMatch(
+    expect((await appel("services", "dl=1")).headers.get("content-disposition")).toMatch(
       /^attachment/,
     );
   });
@@ -182,15 +182,15 @@ describe("les fiches de support en PDF", () => {
     },
   );
   it("404 neutre : dossier d'exemple", async () => {
-    expect((await appel("journee-ia", "", ID_DOSSIER_EXEMPLE)).status).toBe(404);
+    expect((await appel("services", "", ID_DOSSIER_EXEMPLE)).status).toBe(404);
   });
   it("accord : choisi dans l'onglet si la page ne dit rien ; « m » de la page verrouille", async () => {
-    await appel("journee-ia", "accord=f");
+    await appel("services", "accord=f");
     expect((h.modeles[0] as { mention: string }).mention).toBe("Collaboratrice Axion-IA.com");
-    await appel("journee-ia", "accord=zz");
+    await appel("services", "accord=zz");
     expect((h.modeles[1] as { mention: string }).mention).toBe("Collaborateur Axion-IA.com");
     h.contexte.accordPage = "m";
-    await appel("journee-ia", "accord=f");
+    await appel("services", "accord=f");
     expect((h.modeles[2] as { mention: string }).mention).toBe("Collaborateur Axion-IA.com");
   });
   it("QR : l'adresse stable /c/<code> ; palette neutre si la page est hors ligne", async () => {

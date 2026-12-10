@@ -25,6 +25,11 @@ import {
 import { TEAM_CATEGORIES } from "@/lib/equipe/donnees";
 import { VisibleParGoogle } from "@/components/admin/collaborateurs/VisibleParGoogle";
 import { ExamenPage } from "@/components/admin/collaborateurs/ExamenPage";
+import {
+  BlocageAgents,
+  PreparationAgents,
+} from "@/components/admin/collaborateurs/PreparationAgents";
+import { lireBlocagesAgents, lirePreparationsAgents } from "@/server/equipe/chef/lecture-console";
 import { lireExamenConsole } from "@/components/admin/collaborateurs/examen-donnees";
 import { peutForcerPublication } from "@/components/admin/collaborateurs/forcage-autorise";
 import { visibiliteDe } from "@/components/admin/collaborateurs/visibilite-de";
@@ -77,10 +82,20 @@ export default async function AValiderPage({
   searchParams,
 }: {
   params: Promise<{ locale: "fr" | "en"; adminPrefix: string }>;
-  searchParams?: Promise<{ precisions?: string; fiche?: string; examen?: string }>;
+  searchParams?: Promise<{
+    precisions?: string;
+    fiche?: string;
+    examen?: string;
+    agents?: string;
+  }>;
 }) {
   const { locale, adminPrefix } = await params;
-  const { precisions, fiche: ficheConcernee, examen: resultatExamen } = (await searchParams) ?? {};
+  const {
+    precisions,
+    fiche: ficheConcernee,
+    examen: resultatExamen,
+    agents: resultatAgents,
+  } = (await searchParams) ?? {};
   const login = `/${locale}/${adminPrefix}/login`;
   const acces = await gardeLectureEchanges(
     login,
@@ -104,6 +119,13 @@ export default async function AValiderPage({
     await Promise.all(
       (fiches ?? []).map(async ({ m }) => [m.id, await lireExamenConsole(m)] as const),
     ),
+  );
+  // Lot 5 « Ma page web » : les fiches préparées par l'équipe d'agents IA (aucune ligne tant que l'interrupteur est éteint).
+  const preparations = await lirePreparationsAgents(fiches?.map(({ m }) => m.id) ?? []).catch(
+    () => new Map<string, never>(),
+  );
+  const blocages = await lireBlocagesAgents(fiches?.map(({ m }) => m.id) ?? []).catch(
+    () => new Map<string, never>(),
   );
   const ameliorations = await lireAmeliorationsDesFiches(fiches?.map(({ m }) => m.id) ?? []);
   // Textes section par section : seulement pour une fiche v2 (CON-1b).
@@ -270,6 +292,23 @@ export default async function AValiderPage({
                   <p role="alert">Photo sans accord photo : à retirer avant de publier.</p>
                 ) : null}
               </section>
+
+              {blocages.has(m.id) ? <BlocageAgents cause={blocages.get(m.id)!} /> : null}
+
+              {preparations.has(m.id) ? (
+                <PreparationAgents
+                  memberId={m.id}
+                  version={m.updatedAt.toISOString()}
+                  adminPrefix={adminPrefix}
+                  locale={locale}
+                  avisPhoto={preparations.get(m.id)?.avisPhoto ?? null}
+                  resultat={
+                    ficheConcernee === undefined || ficheConcernee === m.id
+                      ? resultatAgents
+                      : undefined
+                  }
+                />
+              ) : null}
 
               <ExamenPage
                 memberId={m.id}

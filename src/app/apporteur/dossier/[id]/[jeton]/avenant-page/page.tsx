@@ -5,7 +5,7 @@
 //   · aucune proposition (ou proposition retirée) → écran d'information, sans formulaire ;
 //   · proposition en attente → le texte intégral, la case, « Accepter l'avenant » et « Ne pas l'accepter » ;
 //   · déjà répondu → l'état, sans formulaire.
-// Facultatif, sans compte à rebours, sans e-mail : on y arrive depuis « Ma page », jamais par un message.
+// Facultatif, sans compte à rebours, sans e-mail : on y arrive depuis « Ma page web », jamais par un message.
 // Formulaires HTML sans JavaScript (actions serveur) : aucun composant client.
 
 import type { Metadata } from "next";

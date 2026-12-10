@@ -12,7 +12,6 @@ vi.mock("server-only", () => ({}));
 import { PALETTES_CARTE } from "../../carte-visite-palettes";
 import { ficheAudit } from "../fiches/audit";
 import { ficheFormation } from "../fiches/formation";
-import { ficheJourneeIa } from "../fiches/journee-ia";
 import { ficheLoiIa } from "../fiches/loi-ia";
 import { ficheServices } from "../fiches/services";
 import {
@@ -57,7 +56,7 @@ const PALETTES = [
   ["collaborateur", "m"],
 ] as const;
 const textes = () => [
-  ficheJourneeIa("09/12/2026"),
+  ficheServices(),
   ficheServices(),
   ficheFormation(),
   ficheAudit(),
@@ -135,7 +134,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
   it("QR : le générateur reçoit l'adresse du modèle, en correction M (aucune adresse en dur)", async () => {
     const espion = vi.spyOn(QRCode, "create");
     try {
-      const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+      const m = modeleFiche(ficheServices(), IDENTITES.court, {
         palette: "neutre",
         accord: "m",
         urlQr: URL_QR,
@@ -183,7 +182,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
     expect(IDENTITE_FICHE.braise).toBe("#ff5a1f"); // l'écran garde son code
     const en255 = (hex: string) =>
       [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",");
-    const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+    const m = modeleFiche(ficheServices(), IDENTITES.court, {
       palette: "neutre",
       accord: "m",
       urlQr: URL_QR,
@@ -259,7 +258,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
       for (const sortie of ["bureau", "imprimeur"] as const) {
         const dossier = mkdtempSync(join(tmpdir(), "fiche-"));
         try {
-          const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+          const m = modeleFiche(ficheServices(), IDENTITES.court, {
             palette: "neutre",
             accord: "m",
             urlQr: URL_QR,
@@ -325,7 +324,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
 
 describe("qualité d'impression : tout est vectoriel", () => {
   it("aucune image matricielle ; polices incorporées", async () => {
-    const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+    const m = modeleFiche(ficheServices(), IDENTITES.court, {
       palette: "neutre",
       accord: "m",
       urlQr: URL_QR,
@@ -336,7 +335,7 @@ describe("qualité d'impression : tout est vectoriel", () => {
     expect(tout).not.toMatch(/\/BaseFont\s*\/(?:Helvetica|Times|Courier)\b/);
   });
   it("le QR est dessiné en rectangles ; il encode urlCarte", async () => {
-    const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+    const m = modeleFiche(ficheServices(), IDENTITES.court, {
       palette: "neutre",
       accord: "m",
       urlQr: URL_QR,

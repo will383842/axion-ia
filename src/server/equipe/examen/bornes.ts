@@ -20,3 +20,18 @@ export const FAQ_REPONSE_MAX_MOTS = 80;
 export const FAQ_REPONSE_MIN_MOTS = 15;
 export const REPONSE_COURTE_MIN_MOTS = 40;
 export const REPONSE_COURTE_MAX_MOTS = 60;
+
+/**
+ * « Ma page web » (lot 6) : l'anti-boucle du chef. Pas de petit plafond de coût (décision de Will : la qualité d'abord) ;
+ * seulement des cycles de reprise bornés et un plafond de coût par page, haut, vérifié AVANT chaque appel.
+ */
+/** Nouveaux cycles complets du chef (reprise + examen), en plus des `REPRISES_MAX` internes de l'examen. */
+export const CYCLES_CHEF_MAX = 2;
+/** Coût maximal d'une page préparée par le chef (dollars), toutes étapes confondues. */
+export const COUT_PAGE_MAX_USD = 1.5;
+/** Estimation haute du coût d'une étape (rédaction, reprise ou examen), pour décider AVANT d'appeler le modèle. */
+export const COUT_ETAPE_ESTIME_USD = 0.25;
+/** Une préparation « en cours » plus vieille que cela est tenue pour perdue (même ordre que `EXAMEN_PERIME_APRES_MIN`). */
+export const CHEF_PERIME_APRES_MIN = 30;
+/** Après ce délai sans publication, l'apporteur lit « un dernier regard de l'équipe d'Axion-IA.com ». */
+export const DERNIER_REGARD_APRES_H = 48;

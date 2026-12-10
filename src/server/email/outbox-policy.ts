@@ -265,6 +265,10 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
     "Apporteur : rappel unique de la mise à jour de son contrat (avenant 2.8)",
   "apporteur-avenant-enregistre": "Apporteur : son acceptation de l'avenant 2.8 est enregistrée",
   "apporteur-challenge-annonce": "Annonce d'une prime exceptionnelle",
+  "apporteur-declaration-accuse":
+    "Apporteur : accusé de déclaration (entreprise réservée jusqu'au…)",
+  "apporteur-reservation-j10": "Apporteur : point sur la réservation, 10 jours avant le terme",
+  "apporteur-reservation-terminee": "Apporteur : la réservation d'une entreprise est terminée",
   "apporteur-lien-espace":
     "Apporteur : lien de son espace, à sa demande ou envoyé depuis la console",
   "devis-envoi": "Envoi d'un devis",

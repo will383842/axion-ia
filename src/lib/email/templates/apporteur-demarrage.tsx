@@ -48,7 +48,9 @@ const REPONSE_CONTESTATION_JOURS = 30;
 
 // Le filet anti-localhost de `site-url.ts` : jamais un lien localhost dans un e-mail de prod.
 const SITE_URL = SITE_URL_BRUT.replace(/\/+$/, "");
-const LIEN_RENDEZ_VOUS = `${SITE_URL}/fr/appel?depuis=email-apporteur`;
+// Le champ `code_reservation` n'existe pas encore au schéma Prisma : le bouton garde le lien du
+// Diagnostic IA (`rdv=diagnostic`) ; le lien de déclaration `/rdv/<code>` viendra avec ce champ.
+const LIEN_RENDEZ_VOUS = `${SITE_URL}/fr/appel?rdv=diagnostic&depuis=email-apporteur`;
 // Analyse du 09/10 (point 19) : l'e-mail au prospect renvoie à SA section, pas à celle des candidats.
 const LIEN_POLITIQUE = `${SITE_URL}/fr/politique-confidentialite#personnes-presentees-par-un-apporteur`;
 
@@ -225,7 +227,7 @@ export const COPY_DEMARRAGE = {
       "Votre contrat signé des deux parties est en pièce jointe. Vos documents à jour (fiche des commissions, livret d'accueil, guide de démarrage) sont dans votre espace : ",
     ficheLien: "Mes documents",
     pageEquipe:
-      "Si vous le souhaitez, vous pouvez créer votre page sur le site d'Axion-IA.com depuis votre espace, rubrique « Ma page ». Elle est facultative.",
+      "Si vous le souhaitez, vous pouvez créer votre page sur le site d'Axion-IA.com depuis votre espace, rubrique « Ma page web ». Elle est facultative.",
   },
   presentationRecue: {
     subject: (e: string) =>
@@ -272,12 +274,14 @@ export const COPY_DEMARRAGE = {
     // Une PRISE DE CONTACT de Williams, jamais un contrôle (Will, 2026-10-05 :
     // « il ne faut jamais dire que nous vérifions, c'est contre-vendeur »).
     // La confirmation se lit dans ce que fait la personne : elle prend rendez-vous
-    // ou répond, ou cite l'apporteur au rendez-vous (« qui vous a parlé de nous ? ») ;
-    // sans réponse pendant 30 jours, elle est réputée confirmée (art. 3.2).
+    // ou répond, ou cite l'apporteur au rendez-vous (« qui vous a parlé de nous ? »).
+    // Règle par rendez-vous / réservation : la déclaration se valide par un rendez-vous tenu ou une
+    // commande signée, jamais par le silence. Le « réputée confirmée au bout de 30 jours » ne vaut
+    // que pour le contrat 2.6 (`CONFIRMATION_TACITE_JOURS`), et ce texte ne le dit pas.
     subject: (a: string) => (a ? `${a} m'a parlé de vous` : "On m'a parlé de vous"),
     title: "Faisons connaissance",
     preview:
-      "Quelques mots sur Axion-IA.com, et la possibilité d'en parler 30 minutes si le sujet vous intéresse.",
+      "Quelques mots sur Axion-IA.com, et la possibilité d'un Diagnostic IA de 45 minutes, gratuit et sans engagement.",
     bonjour: (civ: string | null, nom: string | null, prenom: string) =>
       civ && nom ? `Bonjour ${civ} ${nom},` : bonjour(prenom),
     presentation: (a: string, e: string | null) =>
@@ -285,7 +289,7 @@ export const COPY_DEMARRAGE = {
     quiSommesNous:
       "Je dirige Axion-IA.com, un cabinet qui aide les entreprises à tirer parti de l'IA : former les équipes, repérer ce qui peut être automatisé, puis le mettre en place, de bout en bout.",
     proposition:
-      "Si le sujet vous intéresse, nous pouvons en parler 30 minutes, sans engagement : vous me dites où vous en êtes, je vous dis ce qui est possible.",
+      "Si le sujet vous intéresse, je vous propose un Diagnostic IA de 45 minutes, en visio ou par téléphone, gratuit et sans engagement : vous me dites où vous en êtes, je vous dis ce qui est possible.",
     info: (responsable: string, adresse: string) =>
       `Vos coordonnées nous ont été transmises par la personne citée plus haut. Qui les traite : ${responsable}, ${adresse}. ` +
       "Pourquoi : vous présenter nos services et suivre notre relation avec la personne qui nous a mis en relation. " +

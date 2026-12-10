@@ -14,6 +14,7 @@ import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-don
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 
@@ -97,6 +98,7 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
         carte={carte}
         accord={code && contexteCarte?.accordPage === "n" ? choisi : null}
         kitReseaux={kitReseauxActif()}
+        afficheJourneeIa={await afficheJourneeIaActive()}
       />,
     );
   }

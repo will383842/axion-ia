@@ -53,18 +53,26 @@ import {
   memePerimetre,
   siretNet,
 } from "./etablissement-presentation";
+import { codeDepuisEmplacement } from "./code-reservation";
+import { lireCodesReservation } from "./code-reservation-base";
+import { lienReservationActif } from "./interrupteur-lien-reservation";
+import { estDossierEssai } from "./dossier-essai";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
+import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
 import { rendezVousRecevable } from "./regle-attribution";
+import { decisionValidationAuto } from "./validation-auto-reservation";
+import { validerParRendezVous } from "./validation-rendez-vous";
 import { lireFenetresDesVisios } from "./fenetre-page";
 import {
   cleRendezVous,
   lireReservations,
   regleAvecRendezVous,
+  REGLE_RESERVATION,
   REGLES_AVEC_RENDEZ_VOUS,
   tableAbsente,
 } from "./reservation-presentation";
 
-type Motif = "email_exact" | "meme_entreprise" | "meme_siren";
+type Motif = "lien_declaration" | "email_exact" | "meme_entreprise" | "meme_siren";
 
 interface FicheClient {
   siren: string | null;
@@ -81,6 +89,15 @@ interface RendezVous {
   domaines: string[];
   client: FicheClient | null;
   apporteurCite: boolean;
+  /** Code du lien personnel `/rdv/<code>` (`utm_term` = `decl-<code>`) par lequel le rendez-vous a été pris. */
+  codeDeclaration: string | null;
+  /**
+   * Lot 5b : le rendez-vous n'a PAS eu lieu (absent, reporté, ancienne réservation d'un report). Écarté
+   * pour la règle « tenu » ; gardé pour la règle « reservation » (la réservation suffit).
+   */
+  caduc: boolean;
+  /** Adresse confirmée par l'API, EN MÉMOIRE seulement (validation automatique AA1) : jamais écrite ni journalisée. */
+  adresse: string | null;
 }
 
 /** Erreur sans cause ni arguments Prisma (qui recopient les empreintes) : pour Sentry. */
@@ -131,6 +148,11 @@ function reponseApporteur(invitee: Record<string, unknown>): boolean {
     const reponse = objet(q)?.["answer"];
     return typeof reponse === "string" && REPONSE_APPORTEUR.test(reponse);
   });
+}
+
+/** `invitee.tracking.utm_term` = `decl-<code>` : le code du lien personnel, ou `null`. */
+function codeDeclarationDe(invitee: Record<string, unknown>): string | null {
+  return codeDepuisEmplacement(objet(invitee["tracking"])?.["utm_term"]);
 }
 
 function domainesPro(emails: readonly string[]): string[] {
@@ -219,6 +241,7 @@ async function lireRendezVous(e: {
   invitee?: Record<string, unknown>;
 }): Promise<RendezVous | null> {
   let calendlyEventId = e.calendlyEventId;
+  let caduc = false;
   let rencontre: {
     statut: string | null;
     createdAt: Date;
@@ -238,7 +261,8 @@ async function lireRendezVous(e: {
         participants: { where: { role: "client" }, select: { emailHash: true } },
       },
     });
-    if (!r || rencontreCaduque(r.statut)) return null;
+    if (!r) return null;
+    caduc = caduc || rencontreCaduque(r.statut);
     calendlyEventId ??= r.calendlyEventId ?? undefined;
     rencontre = r;
   }
@@ -255,21 +279,21 @@ async function lireRendezVous(e: {
     });
     if (!ev || !ev.enrichedAt) return null;
     // Absent : n'a pas eu lieu. Annulé : proposé (en-tête). « completed » : marqué tenu, recevable.
-    if (ev.status === "no_show") return null;
+    if (ev.status === "no_show") caduc = true;
     // Ancienne réservation d'un report : le rendez-vous vit dans la nouvelle réservation.
     if (ev.eventUri) {
       const reporte = await prisma.calendlyReport.findUnique({
         where: { ancienEventUri: ev.eventUri },
         select: { nouvelEventUri: true },
       });
-      if (reporte) return null;
+      if (reporte) caduc = true;
     }
     const invitee = inviteeConfirme(e.invitee, ev.rawPayload);
     if (!invitee) return null; // charge non confirmée par l'API : AUCUN rapprochement
     // Ancien invité d'un report fait par le lien Calendly (`rescheduled`) : le rendez-vous vit dans
     // la nouvelle réservation (même règle que le bilan des rendez-vous).
-    if (invitee["rescheduled"] === true) return null;
-    if (rencontreCaduque(ev.rencontre?.statut)) return null;
+    if (invitee["rescheduled"] === true) caduc = true;
+    if (rencontreCaduque(ev.rencontre?.statut)) caduc = true;
     const adresse = adresseConfirmee(invitee);
     if (!adresse) return null; // adresse non confirmée : AUCUN rapprochement
     const prisAt = await datePriseOrigine(invitee, ev.eventUri ?? null);
@@ -283,6 +307,9 @@ async function lireRendezVous(e: {
       domaines: domainesPro([adresse]),
       client: rencontre?.client ?? ev.rencontre?.client ?? null,
       apporteurCite: reponseApporteur(invitee),
+      codeDeclaration: lienReservationActif() ? codeDeclarationDe(invitee) : null,
+      caduc,
+      adresse,
     };
   }
   if (!rencontre) return null;
@@ -294,6 +321,9 @@ async function lireRendezVous(e: {
     domaines: [],
     client: rencontre.client,
     apporteurCite: false,
+    codeDeclaration: null,
+    caduc,
+    adresse: null,
   };
 }
 
@@ -342,6 +372,8 @@ export async function proposerPourRendezVous(e: {
     prisAt: Date;
     rendezVousAt: Date | null;
     recueAt: Date;
+    /** Lot 5b (AA1) : la réservation valide sans clic. Jamais écrit en base (retiré avant `createMany`). */
+    autoValidable: boolean;
   }> = [];
 
   // Réservations OUVERTES à la date de prise, par pages à curseur (aucune perte silencieuse).
@@ -377,16 +409,79 @@ export async function proposerPourRendezVous(e: {
   if (aEcrire.length === 0) return 0;
 
   try {
+    // Lot 5b : seules les propositions CRÉÉES ICI sont candidates à la validation automatique (un rejeu
+    // ne revalide pas).
+    // Plusieurs déclarations candidates à la validation automatique pour la MÊME réservation (deux
+    // établissements de la même entreprise, deux adresses du même domaine…) : l'outil ne choisit pas,
+    // tout reste proposé au dirigeant (jamais deux attributions automatiques sur un seul rendez-vous).
+    const candidatesAuto = aEcrire.filter((a) => a.autoValidable);
+    const auto = candidatesAuto.length === 1 ? candidatesAuto : [];
+    const dejaLa =
+      auto.length > 0
+        ? new Set(
+            (
+              await prisma.propositionRendezVousPresentation.findMany({
+                where: {
+                  presentationId: { in: auto.map((a) => a.presentationId) },
+                  rendezVousCle: rdv.cle,
+                },
+                select: { id: true, presentationId: true },
+              })
+            ).map((x) => x.presentationId),
+          )
+        : new Set<string>();
     const r = await prisma.propositionRendezVousPresentation.createMany({
-      data: aEcrire.map(({ recueAt: _recueAt, ...d }) => d),
+      data: aEcrire.map(({ recueAt: _recueAt, autoValidable: _auto, ...d }) => d),
       skipDuplicates: true,
     });
+    const aValider = auto.filter((a) => !dejaLa.has(a.presentationId));
+    if (aValider.length > 0) await validerAutomatiquement(aValider, rdv);
     return r.count;
   } catch (err) {
     if (tableAbsente(err)) return 0;
     throw err;
   }
 }
+
+/**
+ * Lot 5b, AA1 : valide sans clic, par l'acteur système, les réservations dont l'adresse est
+ * professionnelle ET déclarée (ou du même domaine). `validerParRendezVous` refait TOUTES les gardes
+ * dans sa transaction (interrupteurs, fenêtre de 60 jours, jamais deux apporteurs, première réservation) :
+ * un refus laisse la proposition au dirigeant. Un échec isolé ne bloque jamais les autres, et rien
+ * n'est journalisé ici (RGPD) : la trace est celle de la validation (`activityLog`).
+ */
+async function validerAutomatiquement(
+  items: ReadonlyArray<{ presentationId: string; rendezVousAt: Date | null; prisAt: Date }>,
+  rdv: RendezVous,
+): Promise<void> {
+  const propositions = await prisma.propositionRendezVousPresentation.findMany({
+    where: {
+      presentationId: { in: items.map((i) => i.presentationId) },
+      rendezVousCle: rdv.cle,
+    },
+    select: { id: true, presentationId: true },
+  });
+  const idDe = new Map(propositions.map((p) => [p.presentationId, p.id]));
+  for (const i of items) {
+    const propositionId = idDe.get(i.presentationId);
+    if (!propositionId) continue;
+    try {
+      await validerParRendezVous({
+        presentationId: i.presentationId,
+        rendezVousCle: rdv.cle,
+        propositionId,
+        tenuAt: i.rendezVousAt ?? i.prisAt,
+        source: "calendly",
+        acteurId: ACTEUR_VALIDATION_RESERVATION,
+      });
+    } catch {
+      // Laissée au dirigeant : la proposition existe.
+    }
+  }
+}
+
+/** Acteur système de la validation automatique par la réservation (valideeParId, journal). */
+export const ACTEUR_VALIDATION_RESERVATION = "systeme:reservation";
 
 async function examinerPage(
   ids: string[],
@@ -399,6 +494,7 @@ async function examinerPage(
     prisAt: Date;
     rendezVousAt: Date | null;
     recueAt: Date;
+    autoValidable: boolean;
   }>,
 ): Promise<void> {
   // E9b : une présentation saisie APRÈS la prise du rendez-vous n'est candidate que si une fenêtre de
@@ -420,6 +516,9 @@ async function examinerPage(
       personneEmail: true,
       personneEmailHash: true,
       recueAt: true,
+      // Lot 5b (AA1) : l'empreinte de l'e-mail de l'apporteur (jamais l'adresse) pour ne jamais le valider lui-même.
+      // Le SIREN de l'apporteur : un dossier d'essai (SIREN de la Société) n'est jamais validé sans clic.
+      apporteur: { select: { emailHash: true, siren: true } },
     },
   });
   if (candidates.length === 0) return;
@@ -436,11 +535,17 @@ async function examinerPage(
   );
   const fiches = await fichesDesEmpreintes([...rdv.empreintes, ...empreintesPresentees]);
   const fichesDuRdv = new Set(rdv.empreintes.flatMap((h) => [...(fiches.get(h) ?? [])]));
+  // Codes de réservation, lus À PART (jamais dans le `select` ci-dessus : colonne absente avant la migration).
+  const codes = rdv.codeDeclaration ? await lireCodesReservation(cids) : new Map<string, string>();
 
   for (const c of candidates) {
     const r = reservations.get(c.id);
     // Sans ligne de réservation ouverte (règle « rendez_vous »), la présentation est d'avant.
     if (!r || !regleAvecRendezVous(r.regle) || r.echueAt || r.valideeAt) continue;
+    // Lot 5b : ligne « reservation » ET interrupteur allumé : la réservation suffit (annulée, reportée,
+    // absente : proposée quand même). Sinon, règle actuelle : un rendez-vous caduc n'est pas proposé.
+    const reservationSuffit = reservationSuffitActive() && r.regle === REGLE_RESERVATION;
+    if (rdv.caduc && !reservationSuffit) continue;
     // Règle du lot 2 : pris pendant la réservation, et pas tenu avant sa prise. SEUL « pas encore
     // tenu » n'est pas un refus ici (le dirigeant attendra) ; tout autre motif refuse.
     const recevable = rendezVousRecevable({
@@ -449,6 +554,7 @@ async function examinerPage(
       prisAt: rdv.prisAt,
       tenuAt: rdv.rendezVousAt,
       fenetrePage: fenetres.get(c.id) ?? null,
+      modeReservation: reservationSuffit,
       maintenant,
     });
     if (!recevable.ok && recevable.motif !== "pas_encore_tenu") continue;
@@ -465,7 +571,14 @@ async function examinerPage(
     const autreSiren = !!rdv.client?.siren && rdv.client.siren !== c.siren;
 
     let motif: Motif | null = null;
-    if (c.personneEmailHash && rdv.empreintes.includes(c.personneEmailHash)) {
+    let adresseDeclaree: string | null = null;
+    // Le lien RATTACHE le rendez-vous à la déclaration : il crée une proposition, comme les autres motifs, que la
+    // console retient ou écarte. Il ne valide RIEN seul. Les veto et la règle de recevabilité ci-dessus restent
+    // en force : un lien venu trop tard ou d'un autre établissement ne rattache rien ; un lien venu d'une autre
+    // entreprise (fiche client d'un AUTRE SIREN) ne rattache rien non plus.
+    if (rdv.codeDeclaration && codes.get(c.id) === rdv.codeDeclaration && !autreSiren) {
+      motif = "lien_declaration";
+    } else if (c.personneEmailHash && rdv.empreintes.includes(c.personneEmailHash)) {
       motif = "email_exact";
     } else {
       const sesFiches = c.personneEmailHash
@@ -475,6 +588,7 @@ async function examinerPage(
       if (rdv.domaines.length > 0 && !autreSiren) {
         try {
           const clair = decryptPii(c.personneEmail);
+          adresseDeclaree = clair ?? null;
           domaine = !!clair && domainesPro([clair]).some((d) => rdv.domaines.includes(d));
         } catch {
           domaine = false; // illisible : pas de rapprochement par domaine, jamais d'échec
@@ -484,6 +598,33 @@ async function examinerPage(
       else if (memeSiren) motif = "meme_siren";
     }
     if (!motif) continue;
+    // Lot 5b, AA1 : validation sans clic SEULEMENT pour l'adresse déclarée ou son domaine professionnel
+    // (jamais une rencontre à la main, jamais une fiche client seule, jamais l'apporteur, jamais gmail).
+    let autoValidable = false;
+    if (
+      reservationSuffit &&
+      rdv.adresse &&
+      (motif === "email_exact" || motif === "meme_entreprise")
+    ) {
+      if (adresseDeclaree === null) {
+        try {
+          adresseDeclaree = decryptPii(c.personneEmail) ?? null;
+        } catch {
+          adresseDeclaree = null;
+        }
+      }
+      const empreinteApporteur = c.apporteur?.emailHash ?? null;
+      // Apporteur inconnu (empreinte absente) : on ne peut pas exclure que ce soit lui, donc pas d'automatique.
+      autoValidable =
+        !!empreinteApporteur &&
+        !estDossierEssai(c.apporteur?.siren ?? null) &&
+        !rdv.empreintes.includes(empreinteApporteur) &&
+        decisionValidationAuto({
+          adresseReservation: rdv.adresse,
+          adresseDeclaree,
+          adresseApporteur: null,
+        }).auto;
+    }
     aEcrire.push({
       presentationId: c.id,
       rendezVousCle: rdv.cle,
@@ -492,6 +633,7 @@ async function examinerPage(
       prisAt: rdv.prisAt,
       rendezVousAt: rdv.rendezVousAt,
       recueAt: c.recueAt,
+      autoValidable,
     });
   }
 }

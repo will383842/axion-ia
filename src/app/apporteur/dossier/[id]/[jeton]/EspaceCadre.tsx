@@ -270,6 +270,8 @@ export function EspaceCadre(p: {
   jeton?: string;
   prenom: string;
   titre: string;
+  /** Une ligne sous le titre (« Ma page web : pour booster votre visibilité »). */
+  sousTitre?: string;
   /**
    * Absent : l'espace de l'apporteur, rendu exactement comme avant. `console` : la vue
    * administrateur en lecture seule : aucun formulaire, aucune déconnexion, liens sous
@@ -281,7 +283,7 @@ export function EspaceCadre(p: {
   children: React.ReactNode;
 }): React.JSX.Element {
   if (espaceV10Pour(p.id)) return <CadreV10 {...p} />; // V10 : interrupteur éteint = ce fichier tel quel
-  const { actif, id, prenom, titre, contexte, ongletsSansLien = [], children } = p;
+  const { actif, id, prenom, titre, sousTitre, contexte, ongletsSansLien = [], children } = p;
   const base = contexte?.base ?? p.base;
   const enConsole = contexte !== undefined && estConsole(contexte);
   // Hors console, `jeton` vient de l'apporteur ; en console, on n'en lit jamais.
@@ -290,7 +292,7 @@ export function EspaceCadre(p: {
   const lien = (o: Onglet): string | null =>
     enConsole && ongletsSansLien.includes(o) ? null : CHEMIN[o];
   const visibles = ongletsVisibles();
-  // Les onglets du bas : tout sauf factures, aide, « Ma page » et « Supports » (six au plus, toujours ;
+  // Les onglets du bas : tout sauf factures, aide, « Ma page web » et « Supports » (six au plus, toujours ;
   // « Supports » vit dans la colonne d'ordinateur et se rejoint depuis « Documents » sur téléphone).
   const simplifie = menuSimplifie();
   // Menu simplifié : « Ma page web » (DS-27) reste HORS de la barre du bas, qui garde quatre cases :
@@ -440,6 +442,7 @@ export function EspaceCadre(p: {
         >
           {titre}
         </h1>
+        {sousTitre ? <p className="text-fg-soft mt-1 text-[16px]">{sousTitre}</p> : null}
         {sousOnglets.length > 1 ? (
           <nav aria-label={SOUS_ONGLETS.titre} className="mt-4 flex flex-wrap gap-2">
             {sousOnglets.map((o) =>

@@ -1,4 +1,4 @@
-// « Ma page » v2 (composant SERVEUR) : intro, reprise du brouillon, messages d'erreur, formulaire.
+// « Ma page web » v2 (composant SERVEUR) : intro, reprise du brouillon, messages d'erreur, formulaire.
 // États rendus ici : formulaire, refus, et (B2c1) attente, aperçu prêt ou de repli, en relecture. Les autres états
 // (en ligne…) restent ceux de la v1 tant que leurs fiches ne sont pas en ligne.
 
@@ -199,7 +199,11 @@ export function MaPageV2({
             <meta httpEquiv="refresh" content="6" />
             <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
               <h2 className="font-serif text-[20px] font-medium">{T.preparationTitre}</h2>
-              <p className="mt-1 text-[18px] leading-relaxed">{T.preparationTexte}</p>
+              <p className="mt-1 text-[18px] leading-relaxed">
+                {vue.agentsPreparent
+                  ? "Nos agents IA préparent votre page web… Vous la retrouverez ici dans quelques instants."
+                  : T.preparationTexte}
+              </p>
             </section>
             <a href={`${base}/ma-page`} className={LIEN_DISCRET}>
               {T.actualiser}
@@ -207,7 +211,9 @@ export function MaPageV2({
           </>
         ) : vue.etat === "en_relecture" ? (
           <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
-            <p className="text-[18px] font-bold">{T.enRelecture}</p>
+            <p className="text-[18px] font-bold">
+              {vue.dernierRegard ? T.dernierRegard : T.enRelecture}
+            </p>
             <a href={`${base}/ma-page/apercu`} className={LIEN_DISCRET}>
               {T.revoirApercu}
             </a>

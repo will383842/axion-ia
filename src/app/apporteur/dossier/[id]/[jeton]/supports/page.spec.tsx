@@ -167,7 +167,7 @@ describe("l'aperçu", () => {
     expect(html).toContain('data-carte="verso"');
     expect(html).toContain("grid-cols-2");
   });
-  it("pastille du QR : « Ma page » si la page est en ligne, sinon « Axion-IA.com »", async () => {
+  it("pastille du QR : « Ma page web » si la page est en ligne, sinon « Axion-IA.com »", async () => {
     expect(texte(principal(await rendre()))).toContain("Ma page");
     h.contexte.pageEnLigne = false;
     expect(texte(principal(await rendre()))).not.toContain("Ma page");

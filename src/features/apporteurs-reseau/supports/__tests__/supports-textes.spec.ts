@@ -11,8 +11,7 @@ import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import { CATALOGUE_FICHES, ficheServie } from "../catalogue";
 import { ficheAudit } from "../fiches/audit";
 import { ficheFormation } from "../fiches/formation";
-import { ficheJourneeIa } from "../fiches/journee-ia";
-import { dateDeLaFiche, textesDeLaFiche } from "../fiches";
+import { textesDeLaFiche } from "../fiches";
 import { ficheMiseEnPlace } from "../fiches/mise-en-place";
 import { ficheProchaineEtape } from "../fiches/prochaine-etape";
 import { ficheServices } from "../fiches/services";
@@ -54,7 +53,6 @@ function tout(f: FicheTextes): string {
 }
 
 const FICHES = [
-  ["journee-ia", ficheJourneeIa("09/12/2026")],
   ["services", ficheServices()],
   ["formation", ficheFormation()],
   ["audit", ficheAudit()],
@@ -93,7 +91,7 @@ describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
     expect(texte).toContain("sans engagement");
   });
   it("la garantie est citée mot pour mot (apostrophes ’ comprises) là où la fiche la porte", () => {
-    if (!["journee-ia", "services"].includes(f.cle)) {
+    if (f.cle !== "services") {
       expect(texte).not.toMatch(/garantie|rembours/i);
       return;
     }
@@ -105,38 +103,6 @@ describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
       if (ligne === f.bonus) continue;
       expect(ligne.split(/\s+/).length).toBeLessThanOrEqual(40);
     }
-  });
-});
-
-describe("la Journée IA", () => {
-  const f = ficheJourneeIa("09/12/2026");
-  it("titre bénéfice d'abord, offre en sous-titre ; prix via formatTierPrice", () => {
-    expect(f.hero.avant + f.hero.accent).toBe(
-      "En une journée, vous savez où l’IA vous fait gagner du temps",
-    );
-    expect(f.hero.surtitre).toBe("La Journée IA, dans vos locaux, partout en France");
-    expect(f.hero.pastilles[0]).toBe(`${formatTierPrice(JOURNEE_IA_TIER)} par journée`);
-    expect(f.hero.pastilles).toContain("4 h de formation");
-    expect(f.hero.pastilles[2]).toBe("rapport sous 10 jours ouvrés");
-  });
-  it("trois blocs : le matin, l'après-midi, ensuite", () => {
-    expect(f.cartes.map((c) => c.etiquette)).toEqual(["Le matin", "L’après-midi", "Ensuite"]);
-    expect(f.cartes[2]?.texte).toMatch(/^Vos gains chiffrés, .* plan d’action sur 90 jours\.$/);
-  });
-  it("cite la garantie et sa condition mot pour mot", () => {
-    const g = f.apres.find((b) => b.type === "garantie");
-    expect(g).toMatchObject({ phrase: `« ${GARANTIE_PHRASE} »`, condition: CONDITION_GARANTIE });
-  });
-  it("la déduction est la phrase intégrale du code, sans jeton résiduel", () => {
-    expect(f.bonus).toBe(remplacerJetons(DEDUCTION_JOURNEE_IA));
-    expect(f.bonus).not.toContain("{{");
-  });
-  it("date de la fiche et renvoi vers le tarif à jour", () => {
-    expect(f.mise).toEqual({
-      gauche: `${formatTierPrice(JOURNEE_IA_TIER)} par journée · tarif à jour : axion-ia.com/fr/journee-ia`,
-      droite: "Fiche du 09/12/2026",
-    });
-    expect(dateDeLaFiche(new Date("2026-12-09T10:00:00Z"))).toBe("09/12/2026");
   });
 });
 
@@ -249,7 +215,7 @@ describe("la prochaine étape (S10, A5)", () => {
     expect(f.hero.chapo).toBe("La suite, si vous le souhaitez : le Diagnostic IA, gratuit.");
     expect(f.appel?.texte).toBe("45 minutes, en visio ou par téléphone, sans engagement.");
     expect(f.phraseQr).toBe(
-      "Scannez le code : vous arrivez sur ma page, d’où vous réservez votre Diagnostic IA.",
+      "Scannez le code : vous arrivez sur ma page web, d’où vous réservez votre Diagnostic IA.",
     );
   });
   it("trois lignes à remplir à la main, puis les deux blocs d'explication", () => {
@@ -306,11 +272,17 @@ describe("le catalogue", () => {
   });
   it("chaque entrée du catalogue a ses textes ; une clé inconnue n'en a pas", () => {
     // S11 (aide-mémoire de l'apporteur) a son propre gabarit : `textesDeLaFiche` ne le sert jamais.
-    for (const c of CATALOGUE_FICHES.filter((x) => x.cle !== "aide-memoire"))
+    for (const c of CATALOGUE_FICHES.filter(
+      (x) => x.cle !== "aide-memoire" && x.cle !== "journee-ia",
+    ))
       expect(textesDeLaFiche(c.cle)?.cle).toBe(c.cle);
+    // S03 : l'affiche Journée IA a son propre rendu (affiche-journee-ia-pdf), pas de gabarit de fiche.
+    expect(textesDeLaFiche("journee-ia")).toBeNull();
     expect(textesDeLaFiche("aide-memoire")).toBeNull();
     expect(textesDeLaFiche("inconnue")).toBeNull();
-    for (const c of CATALOGUE_FICHES.filter((x) => x.cle !== "aide-memoire"))
+    for (const c of CATALOGUE_FICHES.filter(
+      (x) => x.cle !== "aide-memoire" && x.cle !== "journee-ia",
+    ))
       expect(textesDeLaFiche(c.cle)?.format ?? "A4").toBe(c.format);
   });
 });

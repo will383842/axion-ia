@@ -30,10 +30,7 @@ import {
   piecesDeposables,
   valeursDuContrat,
 } from "@/features/apporteurs-reseau/signature";
-import {
-  lireProchainRendezVous,
-  lireStatsEspace,
-} from "@/features/apporteurs-reseau/stats-espace-lecture";
+import { lireStatsEspace } from "@/features/apporteurs-reseau/stats-espace-lecture";
 
 import { BarresMois } from "../BarresMois";
 import {
@@ -53,7 +50,7 @@ import { DepotPiece } from "../DepotPiece";
 import { DossierEnLigne, type DossierPublic } from "../DossierEnLigne";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
-import { texteEtat as texteEtatDeclaration } from "../textes-declaration";
+import { texteEtatAvecReste } from "../textes-declaration";
 import { TEXTES_ESPACE } from "../textes-espace";
 import { MonCompteBancaire, type VueCompte } from "../MonCompteBancaire";
 import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
@@ -230,7 +227,6 @@ function AccueilSimple({
   commissions,
   prochainVirement,
   declarations,
-  prochainRdv,
   pourDemarrer,
 }: {
   dossier: DossierVue;
@@ -245,7 +241,6 @@ function AccueilSimple({
     montants: { htCents: number } | null;
   } | null;
   declarations: Awaited<ReturnType<typeof lireDeclarationsDe>>;
-  prochainRdv: { denomination: string; le: Date } | null;
   /** « Pour démarrer » (DS-26) : les trois étapes, `null` en console (lecture seule, aucun lien). */
   pourDemarrer: readonly EtapeEtat[] | null;
 }) {
@@ -408,17 +403,12 @@ function AccueilSimple({
               >
                 <p className="min-w-0 text-[18px] font-bold break-words">{d.denomination}</p>
                 <span className="text-fg-soft min-w-0 text-right text-[18px] font-semibold">
-                  {texteEtatDeclaration(d.etat, d.jusquAu, jourParis)}
+                  {texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, jourParis)}
                 </span>
               </li>
             ))}
           </ul>
         )}
-        {prochainRdv ? (
-          <p className="mt-3 text-[18px]">
-            {ACCUEIL.prochainRdv(prochainRdv.denomination, jourParis(prochainRdv.le))}
-          </p>
-        ) : null}
         <a href={lienOnglet(contexte, "/entreprises")} className={`${LIEN} mt-2 text-[18px]`}>
           {ACCUEIL.toutesLesEntreprises} →
         </a>
@@ -541,7 +531,6 @@ export async function VueAccueil({
       declarations,
       espaceCommissions,
       stats,
-      prochainRdv,
       pagePossible,
       demandesAccueil,
     ] = await Promise.all([
@@ -558,8 +547,7 @@ export async function VueAccueil({
         ? lireEspaceCommissions({ id: dossier.id, regimeTva: dossier.regimeTva }, maintenant)
         : Promise.resolve(null),
       commissions ? lireStatsEspace(dossier.id, maintenant, 12) : Promise.resolve(null),
-      lireProchainRendezVous(dossier.id, maintenant),
-      // « Ma page sur le site » : proposée seulement si la clause est en vigueur pour ce contrat.
+      // « Ma page web » : proposée seulement si la clause est en vigueur pour ce contrat.
       pageEquipeDemandable(dossier),
       // DEM-1e : lien et encart seulement pour la personne elle-même, et seulement si
       // `equipe.fenetre_rappel` est allumé (éteint : le HTML d'avant, à l'identique).
@@ -609,7 +597,6 @@ export async function VueAccueil({
             commissions={commissions}
             prochainVirement={prochainVirement}
             declarations={declarations}
-            prochainRdv={prochainRdv}
             pourDemarrer={pourDemarrer}
           />
           {contexte.mode === "apporteur" ? (
@@ -804,16 +791,6 @@ export async function VueAccueil({
               {stats.verseCentsPeriode > 0 ? euros(stats.verseCentsPeriode) : "—"}
             </Vignette>
           ) : null}
-          <Vignette libelle="Prochain rendez-vous" fond="bg-sand text-fg">
-            {prochainRdv ? (
-              <>
-                <p className="truncate">{prochainRdv.denomination}</p>
-                <p className="text-[14px] font-semibold">{jourParis(prochainRdv.le)}</p>
-              </>
-            ) : (
-              "—"
-            )}
-          </Vignette>
         </section>
 
         {/* 4. Les versements des six derniers mois, et le détail dans l'onglet « Stats ». */}
@@ -847,7 +824,7 @@ export async function VueAccueil({
                 >
                   <p className="min-w-0 text-[17px] font-bold break-words">{d.denomination}</p>
                   <span className="text-fg-soft min-w-0 text-right text-[18px] font-semibold">
-                    {texteEtatDeclaration(d.etat, d.jusquAu, jourParis)}
+                    {texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, jourParis)}
                   </span>
                 </li>
               ))}
@@ -876,7 +853,7 @@ export async function VueAccueil({
           <LienReglementsPassesConsole />
         )}
 
-        {/* 6 ter. Ma page sur le site (lot 39) : un seul bloc, vers l'écran dédié. */}
+        {/* 6 ter. Ma page web (lot 39) : un seul bloc, vers l'écran dédié. */}
         {pagePossible ? (
           <section className="bg-paper border-border mt-6 rounded-2xl border p-4">
             <h2 className="font-serif text-[22px] font-medium">{TEXTES_PAGE.titre}</h2>

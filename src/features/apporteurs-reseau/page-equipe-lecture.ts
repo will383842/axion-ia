@@ -128,11 +128,15 @@ export interface VuePageEquipeV2 extends Omit<VuePageEquipe, "etat"> {
   readonly precisions?: PrecisionsDemandees | null;
   /** État `non_retenue` : le mot de l'administrateur (note de refus), sinon `null` ou absent. */
   readonly nonRetenue?: { readonly note: string } | null;
+  /** Lot 6 : la page préparée par les agents n'est pas en ligne 48 h après la demande (état « un dernier regard »). */
+  readonly dernierRegard?: boolean;
   /**
    * État `accord_a_renouveler`, sans brouillon : les réponses v1 de la fiche, remises en forme v2, pour pré-remplir
    * le formulaire. Jamais lu comme brouillon (aucune phrase de reprise).
    */
   readonly preRemplissage?: BrouillonLu | null;
+  /** Les agents IA préparent la page (fiche `en_preparation`) : texte « Nos agents IA préparent votre page web… ». */
+  readonly agentsPreparent?: boolean;
 }
 
 /** `lireVuePageEquipe` + le brouillon + les états `brouillon` (pas de fiche, brouillon présent) et `en_apercu`. */
@@ -181,6 +185,9 @@ export async function lireVuePageEquipeV2(dossier: DossierVue): Promise<VuePageE
         };
       }
     }
+    if (f?.status === "en_preparation") {
+      return { ...vue, etat: "preparation", brouillon, agentsPreparent: true };
+    }
     if (f?.status === "en_apercu") {
       return {
         ...vue,
@@ -188,6 +195,13 @@ export async function lireVuePageEquipeV2(dossier: DossierVue): Promise<VuePageE
         brouillon,
         precisions: await lirePrecisions(f.id),
       };
+    }
+    // Lot 6 : préparée par les agents mais pas en ligne après 48 h → « un dernier regard » (aucun e-mail en plus).
+    if (f && (f.status === "a_valider" || f.status === "en_preparation")) {
+      const { demandeUnDernierRegard } = await import("@/server/equipe/chef/dernier-regard");
+      if (await demandeUnDernierRegard(f.id).catch(() => false)) {
+        return { ...vue, brouillon, dernierRegard: true };
+      }
     }
   }
   // Photo à refaire demandée avec des précisions : la fiche est en aperçu, l'écran montre le formulaire.

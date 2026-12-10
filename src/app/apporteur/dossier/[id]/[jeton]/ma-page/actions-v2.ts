@@ -1,5 +1,5 @@
 /**
- * Les actions de l'écran « Ma page » v2 : enregistrer le brouillon, préparer la page (fiche `en_apercu`).
+ * Les actions de l'écran « Ma page web » v2 : enregistrer le brouillon, préparer la page (fiche `en_apercu`).
  *
  * Le brouillon est enregistré AVANT toute validation : rien n'est jamais perdu. Les erreurs reviennent par
  * l'adresse (`?e=code1,code2`) ; aucune donnée personnelle dans Sentry ni dans les journaux.
@@ -48,6 +48,7 @@ import {
 import { IDS_CHOIX_REDACTION, joindreChoix } from "@/lib/equipe/donnees/choix-redaction";
 import { questionsAmeliorables } from "@/lib/equipe/sections-page";
 import { prisma } from "@/lib/prisma";
+import { demanderPreparation } from "@/server/equipe/chef/demander";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { ecrireTexte, type ClientTextes } from "@/server/equipe/textes/ecrire";
 
@@ -364,6 +365,13 @@ async function traiterPreparation(fd: FormData): Promise<string> {
       return `${base}/ma-page?e=erreur`;
     }
     await viderBrouillon(dossier.id);
+    // Lot 5 « Ma page web » : fiche avec accord v3 (lu en base) ET `equipe.preparation_auto` allumé = l'équipe d'agents
+    // IA la prépare. Éteint ou accord v2 : rien ne change (aperçu, puis Will). Ne lève jamais, ne publie jamais.
+    await demanderPreparation({
+      memberId: r.memberId,
+      origine: "preparation_apporteur",
+      demandePar: "personne",
+    }).catch(() => undefined);
     return `${base}/ma-page`;
   } catch {
     signalerErreur();
@@ -375,7 +383,7 @@ export async function preparerMaPageAction(fd: FormData): Promise<void> {
   redirect(await traiterPreparation(fd));
 }
 
-/** « Oui, retirer ma page » : la fonction unique de retrait, motif « personne » (immédiat). */
+/** « Oui, retirer ma page web » : la fonction unique de retrait, motif « personne » (immédiat). */
 export async function retirerMaPageAction(fd: FormData): Promise<void> {
   const { ctx, retour } = await contexte(fd, { exigerInterrupteur: false });
   if (!ctx) redirect(retour);
@@ -403,7 +411,7 @@ export async function refuserMaPageAction(fd: FormData): Promise<void> {
   redirect(`${ctx.base}/ma-page`);
 }
 
-/** « Finalement, je souhaite créer ma page » : le refus n'est plus actif ; le brouillon réapparaît. */
+/** « Finalement, je souhaite créer ma page web » : le refus n'est plus actif ; le brouillon réapparaît. */
 export async function annulerRefusAction(fd: FormData): Promise<void> {
   const { ctx, retour } = await contexte(fd);
   if (!ctx) redirect(retour);

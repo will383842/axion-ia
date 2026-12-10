@@ -58,7 +58,7 @@ describe("descriptifDe", () => {
     expect(d.moyen).toBe(
       `${d.court} Une start-up française, des collaborateurs dans toute la France.`,
     );
-    expect(d.long.endsWith("Ma page : https://axion-ia.com/fr/equipe/camille-lyon")).toBe(true);
+    expect(d.long.endsWith("Ma page web : https://axion-ia.com/fr/equipe/camille-lyon")).toBe(true);
   });
 
   it.each(MATRICE.map((p, i) => [i, p] as const))(
@@ -73,7 +73,7 @@ describe("descriptifDe", () => {
       expect(d.moyen.startsWith(premierePhrase(d.court))).toBe(true);
       expect(d.long.startsWith(d.moyen)).toBe(true);
       // le lien de LA personne, dans `long` seulement
-      expect(d.long.endsWith(`Ma page : ${p.url}`)).toBe(true);
+      expect(d.long.endsWith(`Ma page web : ${p.url}`)).toBe(true);
       for (const t of [d.titre, d.court, d.moyen]) expect(t).not.toContain(p.url);
       // plus de variante Google : quatre longueurs seulement
       expect(Object.keys(d)).toEqual(["titre", "court", "moyen", "long"]);

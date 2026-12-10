@@ -158,6 +158,7 @@ describe("matrice d'habilitation — invariants de structure", () => {
       "piloter_interrupteurs",
       "publier_challenge",
       "remunerer_formateur",
+      "retirer_photo_apporteur",
       "revoquer_signature",
       "rouvrir_dossier",
       "valider_changement_iban",

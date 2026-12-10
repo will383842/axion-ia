@@ -1,5 +1,5 @@
 /**
- * L'action de l'écran « Ma page sur le site » (lot 39, PR 4) : met en forme ce que le navigateur envoie et
+ * L'action de l'écran « Ma page web » (lot 39, PR 4) : met en forme ce que le navigateur envoie et
  * appelle `demanderMaPage` (le serveur de la PR 3), qui refait TOUS les contrôles : lien, contrat, case, photo.
  *
  * ⚠️ Module `"use server"` : il n'exporte QUE des fonctions asynchrones.
