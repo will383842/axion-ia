@@ -23,17 +23,8 @@ vi.mock("@/lib/prisma", () => ({
 
 import { CLES_EQUIPE, viderCacheInterrupteursEquipe } from "@/server/equipe/interrupteurs";
 
-import {
-  CLE_AFFICHE_JOURNEE_IA,
-  ETAPES_VERSO,
-  GAINS_RECTO,
-  MENTION_RECTO,
-  MENTION_VERSO,
-  METIERS_VERSO,
-  QUESTIONS_VERSO,
-  couleursAffiche,
-  modeleAffiche,
-} from "../affiche-journee-ia";
+import * as AFFICHE from "../affiche-journee-ia";
+import { CLE_AFFICHE_JOURNEE_IA, couleursAffiche, modeleAffiche } from "../affiche-journee-ia";
 import { afficheJourneeIaActive } from "../affiche-journee-ia-donnees";
 import { rendreAfficheJourneeIaPdf } from "../affiche-journee-ia-pdf";
 import { CATALOGUE_FICHES, ficheServie } from "../catalogue";
@@ -47,18 +38,60 @@ const DONNEES = {
   pageEnLigne: true,
 };
 
-/** Le texte de la fiche : tout ce que l'affiche écrit, hors données de la personne. */
+/** Toutes les chaînes d'un objet de textes, en profondeur (les données de la personne n'y sont pas). */
+function chaines(v: unknown): string[] {
+  if (typeof v === "string") return [v];
+  if (Array.isArray(v)) return v.flatMap(chaines);
+  // Un objet de textes se lit d'un trait (ses morceaux se suivent) ; une liste, ligne par ligne.
+  if (v && typeof v === "object") return [Object.values(v).flatMap(chaines).join("")];
+  return [];
+}
+
+/** Le texte de l'affiche : tout ce qu'elle écrit, hors données de la personne ; l'insécable devient une espace. */
 function toutLeTexte(): string {
-  return [
-    ...GAINS_RECTO.flatMap((g) => [g.titre, g.badge, g.texte, g.gras, g.etoiles]),
-    ...Object.values(MENTION_RECTO),
-    ...ETAPES_VERSO.flatMap((e) => [e.titre, e.texte]),
-    ...METIERS_VERSO.flatMap((m) => [m.metier, m.texte]),
-    ...QUESTIONS_VERSO.flatMap((q) => [q.question, q.gras, q.texte]),
-    ...Object.values(MENTION_VERSO),
-  ]
-    .filter((x): x is string => typeof x === "string")
-    .join("\n");
+  const { BANDEAU_JOUR, ENTETE_RECTO, PROMESSE, CACHET, BRAS_DROIT, GAINS_RECTO, TOTAL_PILE } =
+    AFFICHE;
+  const { MENTION_RECTO, ENTETE_VERSO, EXEMPLE_VERSO, ETAPES_VERSO, TITRE_FRISE, TABLEAU_VERSO } =
+    AFFICHE;
+  const { CARTES_VERSO, QUESTIONS_VERSO, AI_ACT_VERSO, MENTION_VERSO, APPEL, LIBELLE_CONTACT } =
+    AFFICHE;
+  return chaines([
+    BANDEAU_JOUR,
+    ENTETE_RECTO,
+    PROMESSE,
+    CACHET,
+    BRAS_DROIT,
+    GAINS_RECTO,
+    TOTAL_PILE,
+    MENTION_RECTO,
+    ENTETE_VERSO,
+    EXEMPLE_VERSO,
+    ETAPES_VERSO,
+    TITRE_FRISE,
+    TABLEAU_VERSO,
+    CARTES_VERSO,
+    QUESTIONS_VERSO,
+    AI_ACT_VERSO,
+    MENTION_VERSO,
+    APPEL,
+    LIBELLE_CONTACT,
+  ])
+    .join("\n")
+    .replace(/\u00A0/g, " ");
+}
+
+/** Les interdits de la Journée IA : aucun ne figure dans un texte, un PDF ou une légende. */
+function verifierInterdits(texte: string): void {
+  expect(texte).not.toMatch(/questionnaire|formulaire/i);
+  expect(texte).not.toMatch(/45\s*min/i);
+  expect(texte).not.toMatch(/prix ferme|devis ferme/i);
+  // « garanti » : seule occurrence admise, « non garanti » (exemple de calcul, exigé par le juriste).
+  expect(texte.replace(/non garanti/gi, "")).not.toMatch(/garanti/i);
+  expect(texte).not.toContain("!");
+  expect(texte).not.toMatch(/obligatoire|collaborateurs?\b/i);
+  expect(texte).not.toMatch(/Établi/i);
+  expect(texte).not.toMatch(/backlink|dofollow|SEO|Grenoble/i);
+  expect(texte).not.toMatch(/TPE et PME/i);
 }
 
 function pdftotext(octets: Buffer): string {
@@ -74,27 +107,58 @@ function pdftotext(octets: Buffer): string {
   }
 }
 
-describe("textes de l'affiche : les règles de la Journée IA", () => {
+describe("textes de l'affiche V2.2 : les règles de la Journée IA", () => {
   const texte = toutLeTexte();
-  it("aucun mot interdit : questionnaire, durée du premier échange, « prix ferme », « garanti », « ! »", () => {
-    expect(texte).not.toMatch(/questionnaire|formulaire/i);
-    expect(texte).not.toMatch(/45\s*min/i);
-    expect(texte).not.toMatch(/prix ferme|devis ferme/i);
-    expect(texte).not.toMatch(/\bgaranti(s)?\b/i);
-    expect(texte).not.toContain("!");
-    expect(texte).not.toMatch(/Établi/i);
-    expect(texte).not.toMatch(/backlink|dofollow|SEO/i);
+  it("aucun mot interdit : questionnaire, durée, « prix ferme », « garanti », « obligatoire », « ! »", () => {
+    verifierInterdits(texte);
   });
-  it("jamais « TPE et PME » seuls ; l'outil offert est « Le Bras droit IA »", () => {
-    expect(texte).not.toMatch(/TPE et PME/i);
-    expect(texte).toContain("Le Bras droit IA, votre assistant intelligent");
-    expect(texte).toContain("GRATUIT 1 AN");
+  it("version apporteur : ni bouton « Réserver un appel » ni adresse axion-ia.com/appel", () => {
+    expect(texte).not.toMatch(/Réserver un appel|axion-ia\.com\/appel|\/appel\b/i);
+    expect(texte).toContain("Parlons-en : ");
+    expect(texte).toContain("appelez ");
+    expect(texte).toContain("Votre contact Axion-IA.com");
+  });
+  it("bandeau du recto : le matin, l'après-midi, le soir", () => {
+    expect(AFFICHE.BANDEAU_JOUR.map((b) => b.titre)).toEqual([
+      "Le matin",
+      "L'après-midi",
+      "Le soir",
+    ]);
+  });
+  it("le Bras droit IA en vedette, gratuit 1 an ; le kit conformité IA est un cadeau distinct", () => {
+    expect(AFFICHE.BRAS_DROIT.titre).toBe("Le Bras droit IA");
+    expect(AFFICHE.BRAS_DROIT.sous).toContain("votre assistant intelligent");
+    expect(AFFICHE.BRAS_DROIT.badge.replace(/\u00A0/g, " ")).toBe("GRATUIT 1 AN");
+    expect(AFFICHE.GAINS_RECTO.map((g) => g.titre)).toContain("Votre kit conformité IA, offert");
+    expect(texte).toContain("En plus, votre kit conformité IA, offert :");
+  });
+  it("« remboursée INTÉGRALEMENT » (cachet, titre du verso, mentions) ; « vos équipes »", () => {
+    expect(AFFICHE.CACHET.join(" ")).toBe("Sinon, la journée est remboursée INTÉGRALEMENT.");
+    expect(texte).toContain("Sinon, la journée est remboursée INTÉGRALEMENT.");
+    expect(texte).toContain("remboursée intégralement");
+    expect(texte).toContain("Vos équipes formées");
+    expect(texte).toContain("vos équipes");
+  });
+  it("l'AI Act (art. 4) est formulé comme dans la maquette : « vous demande », jamais « obligatoire »", () => {
+    expect(texte).toContain(
+      "L'AI Act (art. 4) vous demande de prendre des mesures pour favoriser la maîtrise de l'IA de vos équipes : la formation de l'après-midi y répond, attestation pour chacun.",
+    );
+    expect(texte).toContain(
+      "L'AI Act vous demande d'agir pour la maîtrise de l'IA de vos équipes : la formation y répond, attestation pour chacun.",
+    );
+    expect(texte).toContain("Il vous aide à être en règle (AI Act, RGPD).");
+  });
+  it("zone : France, outre-mer compris, entreprises françaises à l'étranger, français ou anglais", () => {
+    expect(texte).toContain("partout en France, outre-mer compris,");
+    expect(texte).toContain("entreprises françaises à l'étranger · en français ou en anglais");
+    expect(texte).toContain("Entreprises, associations, collectivités");
   });
   it("le chiffre phare et la garantie sont ceux de la décision : au moins 10 000 €, plus de 6 fois", () => {
-    expect(texte).toContain("Au moins 10 000 € trouvés");
-    expect(texte).toContain("Sinon, la journée est remboursée.");
-    expect(texte).toContain("CGV 47.10");
-    expect(texte).toContain("CGV 47.7");
+    expect(texte).toContain("Au moins 10 000 € trouvés");
+    expect(texte).toContain("Plus de 6 fois le prix.");
+    expect(texte).toContain("Au moins 10 000 € de gains identifiés par an.");
+    expect(texte).toContain("Tout cela, pour");
+    expect(texte).toContain("Moins de 100 € HT par personne formée (groupe de 15).");
   });
 });
 
@@ -115,7 +179,7 @@ describe("couleurs : celles de la page web v4, d'après la réponse « présent�
       "Scannez : la page de Camille",
     );
     expect(modeleAffiche({ ...DONNEES, pageEnLigne: false, palette: null }).legendeQr).toBe(
-      "Scannez pour réserver un appel",
+      "Scannez pour en savoir plus",
     );
   });
 });
@@ -142,10 +206,16 @@ describe("rendu PDF", () => {
       }
       const texte = pdftotext(octets);
       if (texte !== "") {
-        expect(texte).toContain("Votre contact Axion-IA.com");
-        expect(texte).toContain("Camille MARTIN");
-        expect(texte).toContain("06 12 34 56 78");
-        expect(texte).not.toMatch(/questionnaire|45\s*min|prix ferme|\bgaranti(s)?\b|!/i);
+        const plat = texte.replace(/\s+/g, " ");
+        expect(plat).toContain("Votre contact Axion-IA.com");
+        expect(plat).toContain("Camille MARTIN");
+        expect(plat).toContain("06 12 34 56 78");
+        expect(plat).toContain("Parlons-en : appelez Camille.");
+        expect(plat).toContain("LE MATIN");
+        expect(plat).toContain("Le Bras droit IA");
+        expect(plat).toContain("Votre kit conformité IA, offert");
+        expect(plat).not.toMatch(/Réserver un appel|axion-ia\.com\/appel/i);
+        verifierInterdits(plat);
       }
     },
     60_000,
