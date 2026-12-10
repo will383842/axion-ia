@@ -27,7 +27,7 @@ export const TEXTES_MA_PAGE_V2 = {
   },
   intro:
     "Axion-IA.com peut vous présenter sur son site, dans la rubrique « Collaborateurs » : une page à votre prénom, avec votre photo et vos réponses. Vous pouvez vous arrêter et reprendre quand vous voulez.",
-  introPictos: ["Gratuit", "Facultatif", "Vous validez avant publication"],
+  introPictos: ["Gratuit", "Facultatif", "Vérifiée avant publication"],
   pourquoiPage: "Pourquoi une page ?",
   reprise: (date: Date) =>
     `Vous aviez commencé le ${JOUR_PARIS.format(date)} : vos réponses sont gardées.`,
@@ -59,7 +59,7 @@ export const TEXTES_MA_PAGE_V2 = {
     { picto: "page", texte: "Ma page sur le site" },
     { picto: "photo", texte: "Ma photo, avec un petit logo" },
     { picto: "reseaux", texte: "Présentée sur les réseaux sociaux" },
-    { picto: "relire", texte: "Je relis avant la publication" },
+    { picto: "relire", texte: "Vérifiée par Axion-IA.com avant publication" },
     { picto: "retirer", texte: "Je la retire quand je veux" },
   ],
   lireAccord: "Lire l'accord complet",
@@ -67,6 +67,7 @@ export const TEXTES_MA_PAGE_V2 = {
   voirExemple: "Voir un exemple",
   exemple: "Exemple :",
   aEviter: "À éviter :",
+  voirAEviter: "Voir ce qu'il vaut mieux éviter",
   exemplesPhoto: "Trois exemples de bonne photo",
   photoTitre: "Votre photo",
   photoEnregistree: "Votre photo est enregistrée. Vous pouvez la changer.",
@@ -79,6 +80,33 @@ export const TEXTES_MA_PAGE_V2 = {
   avertissementPetite:
     "Votre photo est un peu petite : elle risque d'être floue sur un grand écran. Vous pouvez la garder, ou en choisir une plus grande.",
   boutonBrouillon: "Enregistrer et continuer plus tard",
+  /** Message de l'espace privé de l'apporteur (pas une mention publique) : en haut du questionnaire et près du bouton d'envoi. */
+  messageIA:
+    "Nos agents IA améliorent votre page pour qu'elle soit la meilleure possible : écrivez simplement, nous nous occupons de la mise en forme et du style. Axion-IA.com la vérifie avant de la publier.",
+  reprendreExemple: "Reprendre cet exemple",
+  exempleRepris: "Exemple repris : à adapter",
+  aideParDefaut: {
+    etape_texte: "Votre poste et le lieu, en quelques mots.",
+    langues: "Seulement les langues que vous parlez vraiment.",
+    secteur_autre: "Le nom du secteur, en quelques mots.",
+    terrain_temps_perdu: "Ce que vous voyez dans les entreprises que vous rencontrez.",
+    terrain_comprendre: "Une seule phrase, simple.",
+  } as Record<string, string>,
+  periode: {
+    debut: "Début",
+    fin: "Fin",
+    mois: "Mois (facultatif)",
+    annee: "Année",
+    sansMois: "Sans le mois",
+    sansAnnee: "Choisir l'année",
+    enCours: "C'est en cours (pas de fin)",
+    exemple: "Exemple : mars 2009 – juin 2024. Le mois est facultatif : l'année suffit.",
+    votrePeriode: "Votre période :",
+    secours: "Votre période, telle que vous l'aviez écrite",
+    secoursAide:
+      "Nous la gardons telle quelle. Choisissez dans les listes ci-dessous pour la remplacer.",
+    finAvantDebut: "La fin ne peut pas être avant le début. Vérifiez les dates.",
+  },
   boutonPreparer: "Préparer ma page",
   sousBouton:
     "Nous mettons vos réponses en forme, puis vous voyez votre page avant de l'envoyer à Axion-IA.com.",

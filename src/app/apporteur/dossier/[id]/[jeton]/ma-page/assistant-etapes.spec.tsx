@@ -208,7 +208,7 @@ describe("accord de publication", () => {
       "Ma page sur le site",
       "Ma photo, avec un petit logo",
       "Présentée sur les réseaux sociaux",
-      "Je relis avant la publication",
+      "Vérifiée par Axion-IA.com avant publication",
       "Je la retire quand je veux",
     ]);
     expect(items[0]!.querySelector("svg")).not.toBeNull();
