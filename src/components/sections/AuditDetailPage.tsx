@@ -577,6 +577,7 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
         >
           <div className="mx-auto max-w-3xl">
             <FaqAccordion
+              emitJsonLd={false}
               items={config.faq.map((f, i) => ({
                 id: `faq-${i + 1}`,
                 question: isFr ? f.qFr : f.qEn,
