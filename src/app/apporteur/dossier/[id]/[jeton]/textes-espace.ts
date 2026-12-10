@@ -19,11 +19,14 @@ export type Onglet = keyof typeof ONGLETS;
 
 /**
  * Le MENU À CINQ ENTRÉES (réorganisation de l'espace, interrupteur `APPORTEUR_SUPPORTS_FICHES_ENABLED`) :
- * Accueil, Mes entreprises, Mes supports, Mes commissions, Mon compte. Les autres pages gardent leur adresse
+ * Accueil, Ma page web, Mes entreprises, Mes supports, Mes commissions, Mon compte (lot DS-27 : « Ma page web »
+ * devient une entrée à part, juste après « Accueil » ; décision du fondateur du 10/12 : le menu passe de cinq à six
+ * entrées sur ordinateur). Les autres pages gardent leur adresse
  * et se rejoignent par une rangée de liens sous le titre (`SOUS_ONGLETS`).
  */
 export const MENU_LONG = {
   accueil: "Accueil",
+  mapage: "Ma page web",
   entreprises: "Mes entreprises",
   supports: "Mes supports",
   commissions: "Mes commissions",
@@ -33,6 +36,7 @@ export const MENU_LONG = {
 /** Les libellés de la barre du bas (téléphone) et du lien « Compte » de l'en-tête. */
 export const MENU_COURT = {
   accueil: "Accueil",
+  mapage: "Ma page web",
   entreprises: "Entreprises",
   supports: "Supports",
   commissions: "Commissions",

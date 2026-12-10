@@ -20082,6 +20082,57 @@ model TeamMemberEvent {
   @@map("team_member_events")
 }
 
+/// Historique des photos d'un apporteur (A0-01). JAMAIS supprimé : une photo refusée ou retirée est mise à l'écart.
+/// `team_members` reste le pointeur UNIQUE de la photo publiée (photoUrl256/1024). Sans clé étrangère.
+/// rgpd: dossier-client
+model TeamMemberPhoto {
+  id                   String    @id @default(uuid()) @db.Uuid
+  memberId             String    @map("member_id") @db.Uuid
+  apporteurId          String?   @map("apporteur_id") @db.Uuid
+  /// en_examen | refusee | non_publiee | publiee | precedente | retiree (TypeScript + CHECK)
+  etat                 String    @default("en_examen") @db.VarChar(20)
+  /// espace | ma_page | reprise (photo d'avant A0-01)
+  origine              String    @default("espace") @db.VarChar(12)
+  /// Jeton des variantes publiques (32 hex). Nul tant que la photo n'a jamais été publiée.
+  jeton                String?   @unique @db.VarChar(32)
+  /// Original ré-encodé SANS métadonnées, dossier privé, jamais servi.
+  originalPath         String?   @map("original_path") @db.VarChar(512)
+  format               String?   @db.VarChar(8)
+  largeur              Int?
+  hauteur              Int?
+  octets               Int?
+  nettete              Float?    @db.Real
+  /// SHA-256 de l'original ré-encodé (doublon d'envoi, preuve).
+  empreinte            String?   @db.VarChar(64)
+  /// ok | refus | indisponible | humain (reprise d'une photo validée par un administrateur)
+  examenVerdict        String?   @map("examen_verdict") @db.VarChar(16)
+  examenCodes          String[]  @default([]) @map("examen_codes")
+  /// plusieurs_visages | aucun_visage | texte | contenu | floue
+  refusMotif           String?   @map("refus_motif") @db.VarChar(40)
+  /// vision_eteinte | delai | erreur | budget | limite | abandon
+  raisonNonPublication String?   @map("raison_non_publication") @db.VarChar(20)
+  examenModele         String?   @map("examen_modele") @db.VarChar(64)
+  examenVersion        String?   @map("examen_version") @db.VarChar(40)
+  examenDureeMs        Int?      @map("examen_duree_ms")
+  examenAt             DateTime? @map("examen_at") @db.Timestamptz(3)
+  publieeAt            DateTime? @map("publiee_at") @db.Timestamptz(3)
+  remplaceeAt          DateTime? @map("remplacee_at") @db.Timestamptz(3)
+  retireeAt            DateTime? @map("retiree_at") @db.Timestamptz(3)
+  /// personne | console
+  retraitOrigine       String?   @map("retrait_origine") @db.VarChar(12)
+  /// « personne » ou identifiant d'administrateur : jamais un nom.
+  retireePar           String?   @map("retiree_par") @db.VarChar(64)
+  /// Motif FERMÉ du retrait console.
+  retraitMotif         String?   @map("retrait_motif") @db.VarChar(40)
+  creeAt               DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+  majAt                DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+
+  @@index([memberId, creeAt])
+  @@index([apporteurId, creeAt])
+  @@index([etat, creeAt])
+  @@map("team_member_photos")
+}
+
 /// Réponses en cours de « Ma page » d'un apporteur, jamais publiées. Vidées (update) quand la page est préparée, jamais supprimées. Sans clé étrangère.
 /// rgpd: dossier-client
 model TeamPageBrouillon {

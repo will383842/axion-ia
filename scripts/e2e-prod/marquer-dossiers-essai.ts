@@ -11,12 +11,11 @@
 // encore « dossier en cours » (jamais signé pour de vrai). Contresignature datée de 20 jours, donc AVANT
 // l'allumage d'equipe.invitation_auto : aucune invitation automatique ne partira vers ces dossiers (on invite
 // par le bouton de la console). Rien n'est supprimé ; seuls statut, dates de signature et note interne changent.
+import { NOM_ESSAI, NOTE_ESSAI } from "@/features/apporteurs-reseau/dossier-essai";
 import { urlDossier } from "@/features/apporteurs-reseau/jeton";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
-export const NOM_ESSAI = "ESSAI";
-export const NOTE_ESSAI = "ESSAI recette 10/12/2026 : dossier d'essai, à retirer le jour même";
 const ADRESSE = /^[^@\s]+\+essai@[^@\s]+\.[a-z]{2,}$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

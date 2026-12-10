@@ -144,7 +144,8 @@ export interface PersonneKit {
   /** Nom affiché par la page : prénom seul (FichePublique.nom). */
   nom: string;
   accord: "f" | "m";
-  palette: PaletteFiche;
+  /** `defaut` : kit « sans page », aux couleurs par défaut du site (aucune palette de fiche). */
+  palette: PaletteFiche | "defaut";
   /** « à Lyon » ou « dans le Rhône » (`lieuApres`), ou null. */
   lieu: string | null;
   /** Ville ou nom du département, nu, pour les visuels (« Lyon », « Rhône »), ou null. */
@@ -160,6 +161,12 @@ export interface PersonneKit {
   /** Jeton de la photo publique validée, ou null (pas de photo de profil sans photo). */
   jetonPhoto: string | null;
   /**
+   * Kit « sans page » : la personne n'a pas de page en ligne. Seul le PRÉNOM vient du dossier ; ni nom, ni photo,
+   * ni ville, ni secteur ; `accord` n'est alors qu'un repli de type (jamais lu : mention neutre) ; `url` est
+   * l'accueil d'Axion-IA.com ; la photo est remplacée par le monogramme de l'initiale.
+   */
+  sansPage?: true;
+  /**
    * « Ans de métier » de la page (écart entre l'année de mise à jour et la première année du parcours), ou
    * `null` : la carte brique disparaît et le visuel prend sa variante « sans métier ». Jamais de chiffre inventé.
    */
@@ -172,6 +179,8 @@ export interface PersonneKit {
 
 export type EtatKit =
   | { etat: "pret"; personne: PersonneKit }
+  /** Pas de page en ligne mais un dossier signé : kit sobre (prénom seul, accueil du site). `refusPage` : « Je ne souhaite pas de page ». */
+  | { etat: "sans-page"; personne: PersonneKit; refusPage: boolean }
   | { etat: "page-hors-ligne" } // l'espace dit : « Votre kit s'ouvre quand votre page est en ligne. »
   | { etat: "sans-accord" } // femme / homme non renseigné : « Indiquez-le dans Ma page. »
   | { etat: "indisponible" }; // erreur de lecture : jamais d'exception vers la route

@@ -49,7 +49,7 @@ import {
   rendezVousRecevable,
   versionAuMoins,
 } from "./regle-attribution";
-import { lireIdsEnGrace, tableAbsente } from "./reservation-presentation";
+import { lireIdsEnGrace, regleAvecRendezVous, tableAbsente } from "./reservation-presentation";
 import { heureConsole, lireSourceRendezVous, rendezVousNonTenu } from "./statut-rendez-vous";
 
 const UUID_ADMIN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -247,7 +247,7 @@ export async function validerParRendezVous(
           where: { presentationId: p.id },
           select: { regle: true, reserveeJusquAt: true, echueAt: true, valideeAt: true },
         });
-        if (!reservation || reservation.regle !== "rendez_vous")
+        if (!reservation || !regleAvecRendezVous(reservation.regle))
           throw new Refus(
             "Cette présentation est d'avant la règle par rendez-vous : elle suit la confirmation habituelle.",
           );
