@@ -26,7 +26,10 @@ export const VERSION_REGLE_RENDEZ_VOUS = "2.8";
 export const JOURS_SANS_DECLARATION_APRES_FIN = 30;
 
 /** `null` : la règle en vigueur aujourd'hui (confirmation par le silence). */
-export type RegleAttribution = "rendez_vous" | null;
+export type RegleAttribution = "rendez_vous" | "reservation" | null;
+
+/** Première version du contrat qui valide par la RÉSERVATION d'un rendez-vous (lot 5b). */
+export const VERSION_REGLE_RESERVATION = "2.11";
 
 /** Forme canonique : 1 à 4 composantes de 1 à 4 chiffres, sans zéro de tête (« 2.08 » : refusé). */
 const VERSION_CANONIQUE = /^(0|[1-9]\d{0,3})(\.(0|[1-9]\d{0,3})){0,3}$/;
@@ -193,13 +196,31 @@ export function regleDe(
   actif: boolean,
   avenant?: unknown,
   recueAt?: Date,
+  options?: { reservationSuffit?: boolean },
 ): RegleAttribution {
   if (actif !== true) return null;
+  const reservationSuffit = options?.reservationSuffit === true;
   // Verrou : la règle ne s'applique jamais à un contrat qui ne la contient pas. Si le contrat en
   // service (`CONTRAT_VERSION`) est antérieur à la première version qui porte la règle, on revient
   // à la confirmation par le silence plutôt que d'appliquer une règle sans base contractuelle.
   if (!versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RENDEZ_VOUS)) return null;
-  if (versionAuMoins(signature, VERSION_REGLE_RENDEZ_VOUS)) return "rendez_vous";
+  // Lot 5b : la réservation suffit, seulement interrupteur 5b allumé ET contrat 2.11 en service.
+  const reservationPossible =
+    reservationSuffit && versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RESERVATION);
+  if (versionAuMoins(signature, VERSION_REGLE_RENDEZ_VOUS)) {
+    if (!reservationPossible) return "rendez_vous";
+    if (versionAuMoins(signature, VERSION_REGLE_RESERVATION)) return "reservation";
+    // Signé en 2.8/2.9 : l'avenant n° 2 (2.11) en vigueur à la date de la déclaration y mène aussi.
+    if (recueAt instanceof Date && Number.isFinite(recueAt.getTime())) {
+      const enVigueur = avenantEnVigueur(avenant, recueAt);
+      if (
+        enVigueur !== null &&
+        versionAtteint(versionCibleUnAvenant(enVigueur), VERSION_REGLE_RESERVATION)
+      )
+        return "reservation";
+    }
+    return "rendez_vous";
+  }
   if (dateEffetAvenant(avenant) === null) return null;
   if (!(recueAt instanceof Date) || !Number.isFinite(recueAt.getTime()))
     throw new Error(
@@ -208,9 +229,36 @@ export function regleDe(
   // L'avenant en vigueur À LA DATE de la déclaration (n° 1 entre son effet et celui du n° 2).
   const enVigueur = avenantEnVigueur(avenant, recueAt);
   if (enVigueur === null) return null;
-  return versionAtteint(versionCibleUnAvenant(enVigueur), VERSION_REGLE_RENDEZ_VOUS)
-    ? "rendez_vous"
-    : null;
+  const cible = versionCibleUnAvenant(enVigueur);
+  if (reservationPossible && versionAtteint(cible, VERSION_REGLE_RESERVATION)) return "reservation";
+  return versionAtteint(cible, VERSION_REGLE_RENDEZ_VOUS) ? "rendez_vous" : null;
+}
+
+/**
+ * Comment juger la validation d'une ligne de réservation ? Q1 (Will, 09/12) : la règle « la réservation
+ * suffit » vaut pour une réservation de rendez-vous faite APRÈS la date d'effet de l'avenant n° 2 (ou
+ * pour un contrat signé en 2.11) ; une réservation antérieure reste sous « pris, puis tenu » (rien
+ * de rétroactif). Interrupteur 5b éteint, ou contrat 2.11 pas en service : toujours « tenu ».
+ */
+export function modeDeValidation(e: {
+  /** `presentation_reservation.regle` de la ligne. */
+  regleLigne: string;
+  signature: unknown;
+  avenant?: unknown;
+  /** La date de PRISE (réservation) du rendez-vous jugé. */
+  prisAt: Date;
+  reservationSuffit: boolean;
+}): "reservation" | "tenu" {
+  if (e.reservationSuffit !== true) return "tenu";
+  if (!versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RESERVATION)) return "tenu";
+  if (e.regleLigne === "reservation") return "reservation";
+  if (versionAuMoins(e.signature, VERSION_REGLE_RESERVATION)) return "reservation";
+  if (!(e.prisAt instanceof Date) || !Number.isFinite(e.prisAt.getTime())) return "tenu";
+  const enVigueur = avenantEnVigueur(e.avenant, e.prisAt);
+  return enVigueur !== null &&
+    versionAtteint(versionCibleUnAvenant(enVigueur), VERSION_REGLE_RESERVATION)
+    ? "reservation"
+    : "tenu";
 }
 
 /**
@@ -442,9 +490,21 @@ export function rendezVousRecevable(e: {
    * déclaration. Absente : comportement inchangé.
    */
   fenetrePage?: FenetrePage | null;
+  /**
+   * Contrat 2.11 (lot 5b) : la RÉSERVATION suffit. Seule la fenêtre de prise (60 jours) est jugée ;
+   * `pas_encore_tenu` et `tenu_avant_prise` ne s'appliquent plus (annulé, reporté, absent : validé).
+   * Absent : comportement inchangé.
+   */
+  modeReservation?: boolean;
   maintenant: Date;
 }): { ok: true } | { ok: false; motif: MotifRendezVousRefuse } {
   const pris = e.prisAt.getTime();
+  if (e.modeReservation === true) {
+    if (!(pris >= e.recueAt.getTime())) return { ok: false, motif: "pris_avant_saisie" };
+    if (!(pris <= e.reserveeJusquAt.getTime()))
+      return { ok: false, motif: "pris_apres_reservation" };
+    return { ok: true };
+  }
   if (!(pris >= e.recueAt.getTime())) {
     const f = e.fenetrePage;
     const recue = e.recueAt.getTime();

@@ -62,6 +62,7 @@ import {
 } from "./regle-attribution";
 import { ajouterMois, finDeProtection } from "./regles";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
+import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
 import {
   finReservation,
   optionsFenetre,
@@ -595,6 +596,7 @@ export async function creerPresentation(
     validationParRendezVousActive(),
     avenant,
     recueAt,
+    { reservationSuffit: reservationSuffitActive() },
   );
   const cree = await avecRelanceSerialisation(() =>
     prisma.$transaction(async (tx) => {
@@ -614,7 +616,7 @@ export async function creerPresentation(
         siren,
         moi,
         dateEchange: s.dateEchange,
-        suitRegleRendezVous: regle === "rendez_vous",
+        suitRegleRendezVous: regle !== null,
         maintenant,
       });
       if (refus) return { refus: refus.refus, motif: refus.motif };
@@ -659,7 +661,7 @@ export async function creerPresentation(
       // Réservation de 60 jours à compter de la saisie. L'écriture ne rattrape RIEN (pas même la
       // table absente) : la transaction s'annule et la création échoue, jamais de repli silencieux
       // vers l'ancienne règle.
-      if (regle === "rendez_vous") await enregistrerReservation(c.id, finReservation(recueAt), tx);
+      if (regle !== null) await enregistrerReservation(c.id, finReservation(recueAt), tx, regle);
       return c;
     }, OPTIONS_SERIALIZABLE),
   ).catch((e: unknown) => {
@@ -1101,7 +1103,7 @@ export function construireEnvoisReponse(
         ...commun,
         jobId: `entreprise-contact-apporteur-${d.presentation.id}`,
       },
-      d.regle === "rendez_vous"
+      d.regle === "rendez_vous" || d.regle === "reservation"
         ? {
             // Validation par rendez-vous (contrat ≥ 2.8, interrupteur allumé) : l'accusé « 60 jours ».
             // Pas de texte réécrit : le gabarit n'en porte pas (lot 7a, relu par le dirigeant).
