@@ -132,6 +132,35 @@ export const CODES_SEO_CODE: ReadonlyArray<DefCode> = [
   d("seo_paragraphe_long", "majeur", "texte", "paragraphe_long", "un paragraphe dépasse 40 mots"),
   d("seo_phrase_longue", "mineur", "texte", "phrase_longue", "une phrase dépasse 25 mots"),
   d("seo_section_maigre", "mineur", "texte", null, "la présentation est trop courte"),
+  // Lot 11 : contrôles locaux (seulement quand l'analyse locale a rendu un plan).
+  d(
+    "seo_motcle_absent",
+    "majeur",
+    "texte",
+    "sujet_flou",
+    "le mot-clé principal du plan local n'est ni dans le titre, ni dans le titre principal, ni dans la description, ni dans la présentation",
+  ),
+  d(
+    "seo_lieu_tete",
+    "mineur",
+    "texte",
+    "lieu_absent",
+    "le lieu affiché de la personne n'apparaît ni dans le titre, ni dans le titre principal, ni dans la description, ni dans la présentation",
+  ),
+  d(
+    "seo_motcle_bourrage",
+    "majeur",
+    "texte",
+    "repetition",
+    "le mot-clé principal revient trop souvent dans les textes de la personne",
+  ),
+  d(
+    "seo_maillage_zone",
+    "gabarit",
+    "gabarit",
+    null,
+    "la page de la région de la personne n'existe pas : le lien de maillage manque",
+  ),
 ];
 
 /** GEO, moitié modèle. */

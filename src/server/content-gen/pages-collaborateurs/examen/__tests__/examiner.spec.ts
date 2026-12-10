@@ -299,6 +299,28 @@ describe("examen d'une page (orchestrateur)", () => {
     expect(plafonds.enregistrerCout).not.toHaveBeenCalled();
   });
 
+  it("3b · lot 11 : plan local sans mot-clé dans la tête de page ⇒ seo_motcle_absent, jamais « prête »", async () => {
+    const b = fausseBase();
+    const { d } = deps(b, scenario(), [propre]);
+    d.planLocal = async () => ({
+      motsCles: ["plombier chauffagiste", "dépannage chaudière"],
+      angle: "Aider les artisans du bâtiment du Rhône à démarrer avec l'IA.",
+      villes: [],
+    });
+    await executerExamen(EXAMEN, d);
+    expect(JSON.stringify(b.examen["raisons"])).toContain("seo_motcle_absent");
+    expect(b.examen["verdict"]).not.toBe("prete");
+  });
+
+  it("3c · lot 11 : sans plan local, aucun contrôle local (l'examen est celui d'avant)", async () => {
+    const b = fausseBase();
+    const { d } = deps(b, scenario(), [propre]);
+    d.planLocal = async () => null;
+    await executerExamen(EXAMEN, d);
+    expect(JSON.stringify(b.examen["raisons"] ?? [])).not.toContain("seo_motcle");
+    expect(b.examen["verdict"]).toBe("prete");
+  });
+
   it("3 · tous propres ⇒ un tour, arbitre confirme ⇒ prête", async () => {
     const b = fausseBase();
     const { d, am } = deps(b, scenario(), [propre]);

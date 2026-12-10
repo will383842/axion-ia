@@ -48,6 +48,12 @@ export const PHRASES_RAISONS = {
   seo_paragraphe_long: "{Section} : un paragraphe dépasse 40 mots (charte).",
   seo_phrase_longue: "{Section} : une phrase dépasse 25 mots.",
   seo_section_maigre: "{Section} : le texte est court (moins de 300 caractères).",
+  seo_motcle_absent:
+    "{Section} : le mot-clé principal du plan local n'est ni dans le titre, ni dans la description, ni dans la présentation.",
+  seo_lieu_tete:
+    "{Section} : le lieu affiché n'apparaît ni dans le titre, ni dans la description, ni dans la présentation.",
+  seo_motcle_bourrage: "{Section} : le mot-clé principal revient trop souvent dans les textes.",
+  seo_maillage_zone: "Le lien vers la page de la région de la personne manque.",
   // SEO, moitié modèle
   seo_sujet_flou: "{Section} : la première phrase ne dit pas clairement de quoi parle la section.",
   seo_lieu_absent: "{Section} : le lieu de la personne n'y est pas cité.",

@@ -22,6 +22,9 @@ import {
 } from "@/server/equipe/examen/dossier";
 import { gardesLegales } from "@/server/equipe/examen/gardes";
 import { constatsDeMesures } from "@/server/equipe/examen/mesures";
+import { constatsMaillageZone, constatsSeoLocal } from "@/server/equipe/examen/seo-local";
+import { lirePlanLocal } from "../analyse-locale/analyser";
+import type { PlanLocal } from "../analyse-locale/plan";
 import {
   CLES_EQUIPE,
   examenVisionActif,
@@ -91,6 +94,8 @@ export interface DepsExamen {
   relectureEcritureActive?: () => Promise<boolean>;
   lirePhoto?: (memberId: string, db: typeof prisma) => Promise<ImagePourModele | null>;
   construireDossier?: typeof construireDossierPage;
+  /** Plan de l'analyste local (lot 8) ; `null` ou absent = pas de contrôle SEO local (lot 11). */
+  planLocal?: (memberId: string, db: typeof prisma) => Promise<PlanLocal | null>;
   maintenant?: () => Date;
 }
 
@@ -101,6 +106,7 @@ const defaut = (): DepsExamen => ({
   visionActive: () => examenVisionActif(),
   relectureEcritureActive: () => relectureEcritureActive(),
   lirePhoto: (memberId, db) => lirePhotoP640(memberId, db),
+  planLocal: (memberId, db) => lirePlanLocal(memberId, db),
 });
 
 const MAX_TOKENS_SPECIALISTE = 3000;
@@ -602,6 +608,26 @@ export async function executerExamen(
         dossier.mesures,
       )) {
         ajouter(c);
+      }
+      // Lot 11 : contrôles SEO locaux, seulement si l'analyse locale a rendu un plan pour cette fiche.
+      let planLocal: PlanLocal | null = null;
+      try {
+        planLocal = (await deps.planLocal?.(memberId, db)) ?? null;
+      } catch {
+        planLocal = null;
+      }
+      if (planLocal) {
+        for (const c of constatsSeoLocal({
+          motsCles: planLocal.motsCles,
+          titre: dossier.titre,
+          meta: dossier.meta,
+          h1: dossier.h1,
+          sections: dossier.sections,
+          lieu: dossier.lieu,
+        })) {
+          ajouter(c);
+        }
+        for (const c of constatsMaillageZone({ departmentCode: m.departmentCode })) ajouter(c);
       }
       if (!dossier.indexation.visible) ajouter({ code: "seo_non_indexable", section: null });
       if (!dossier.photo.presente) ajouter({ code: "img_absente", section: null });
