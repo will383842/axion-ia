@@ -31,7 +31,9 @@ describe("avenant n° 2 : le DERNIER avenant en vigueur", () => {
   it("à sa date d'effet, le dernier avenant devient celui qui compte", () => {
     const apres = new Date("2027-03-02T10:00:00Z");
     expect(avenantEnVigueur([a1, a2], apres)).toBe(a2);
-    expect(dateEffetAvenant([a1, a2])?.getTime()).toBe(dateEffetAvenant(a2)?.getTime());
+    // Sur une LISTE, la date d'effet est celle du PREMIER avenant (c'est elle qui date la bascule de
+    // grille, art. 13.5) : un avenant postérieur ne la déplace jamais.
+    expect(dateEffetAvenant([a1, a2])?.getTime()).toBe(dateEffetAvenant(a1)?.getTime());
   });
 
   it("une liste d'avenants sans `recueAt` lève, comme un avenant seul", () => {

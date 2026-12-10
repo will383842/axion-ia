@@ -40,6 +40,7 @@ async function remplirReste(page: Page, extra: { tel?: string } = {}) {
   await page.locator('input[name="personneEmail"]').fill("camille.fictif@exemple.invalid");
   await page.locator('input[name="personneTelephone"]').fill(extra.tel ?? "06 39 98 12 34");
   await page.locator('input[name="dateContact"]').fill(aujourdhuiParis());
+  await page.locator('input[name="prevenue"]').check(); // lot 4 : case obligatoire
 }
 
 test.describe.serial("@apporteur déclaration — champs obligatoires", () => {
