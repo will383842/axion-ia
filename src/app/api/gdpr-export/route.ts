@@ -371,11 +371,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         "photosEquipe",
         (async () => {
           const dossiers = (
-            await prisma.apporteurReseau.findMany({ where: { emailHash: lookupHash }, select: { id: true } })
+            await prisma.apporteurReseau.findMany({
+              where: { emailHash: lookupHash },
+              select: { id: true },
+            })
           ).map((d) => d.id);
           const fiches = (
             await prisma.teamMember.findMany({
-              where: { OR: [{ contactEmailHash: lookupHash }, { apporteurReseauId: { in: dossiers } }] },
+              where: {
+                OR: [{ contactEmailHash: lookupHash }, { apporteurReseauId: { in: dossiers } }],
+              },
               select: { id: true },
             })
           ).map((f) => f.id);

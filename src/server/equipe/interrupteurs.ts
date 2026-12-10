@@ -189,7 +189,10 @@ export async function photoAutoActive(db: Db = prisma): Promise<boolean> {
 
 /** A0-01 : vision de la photo déposée : vrai seulement si le circuit ET son réglage de vision sont allumés. */
 export async function examenPhotoVisionActif(db: Db = prisma): Promise<boolean> {
-  const etats = await lireInterrupteursEquipe([CLES_EQUIPE.photoAuto, REGLAGES_EQUIPE.photoAutoVision], db);
+  const etats = await lireInterrupteursEquipe(
+    [CLES_EQUIPE.photoAuto, REGLAGES_EQUIPE.photoAutoVision],
+    db,
+  );
   return etats[CLES_EQUIPE.photoAuto].actif && etats[REGLAGES_EQUIPE.photoAutoVision].actif;
 }
 
