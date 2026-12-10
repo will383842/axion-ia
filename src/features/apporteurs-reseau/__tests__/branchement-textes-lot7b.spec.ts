@@ -13,6 +13,7 @@ const etat = vi.hoisted(() => ({
   reservations: [] as Array<Record<string, unknown>>,
 }));
 
+vi.mock("../opposition-adresse", () => ({ adresseEnOpposition: async () => false }));
 vi.mock("../etablissement-presentation", async (orig) => {
   const vrai = await orig<typeof import("../etablissement-presentation")>();
   return {

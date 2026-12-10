@@ -27,10 +27,16 @@ export const TEXTES_DECLARATION = {
   adresseAideRegistre: "Adresse reprise du registre des entreprises : corrigez-la si besoin.",
   adresseAideSaisie: "Écrivez l'adresse de l'établissement visité.",
   dateContact: "Date du contact",
+  // Lot 4 : l'e-mail automatique à l'entreprise ne part que si l'apporteur l'a prévenue.
+  prevenue: "Je l'ai prévenue qu'Axion-IA.com va lui écrire de ma part",
+  prevenueObligatoire: "Cochez la case : prévenez la personne qu'Axion-IA.com va lui écrire.",
   envoyer: "Déclarer cette entreprise",
   envoi: "Envoi…",
   confirmationTitre: "Déclaration reçue",
   confirmationLigne: "Merci. Elle apparaît ci-dessous.",
+  // Lot 4 : seulement quand l'envoi automatique est programmé (interrupteur allumé).
+  contactAuto: (prenom: string) =>
+    `Nous écrirons à ${prenom} dans les prochaines heures, de votre part.`,
   autre: "Déclarer une autre entreprise",
   listeTitre: "Vos déclarations",
   listeVide: "Aucune déclaration pour le moment.",
