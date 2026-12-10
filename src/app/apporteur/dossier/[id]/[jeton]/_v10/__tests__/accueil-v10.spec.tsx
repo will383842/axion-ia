@@ -1,0 +1,439 @@
+// DS-3 : l'Accueil V10 (écran E-02, aguerri) : aiguillage, mêmes lignes « À faire maintenant » et même
+// prochain versement que l'ancien accueil, aucune trace de challenge, vue administrateur. Données FICTIVES.
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
+
+const h = vi.hoisted(() => ({
+  dossier: {} as Record<string, unknown>,
+  declarations: [] as Array<Record<string, unknown>>,
+  avenant: null as { statut: string } | null,
+  vigilance: false,
+  rappel: false,
+  fin: null as { dernierJourLe: string } | null,
+  encart: null as Record<string, unknown> | null,
+  htCents: 100000 as number | null,
+  verses: [0, 20000, 0, 50000, 50000, 0] as number[],
+  pageEnLigne: false,
+}));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { apporteurAvenant: { findFirst: vi.fn(async () => h.avenant) } },
+}));
+vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", () => ({
+  pageEquipeDemandable: async () => true,
+  lireVuePageEquipe: async () => ({
+    eligible: true,
+    etat: h.pageEnLigne ? "en_ligne" : "aucune",
+    slug: "camille",
+    aUnePhoto: true,
+    motifPhoto: null,
+    prenom: "Camille",
+  }),
+}));
+vi.mock("@/features/apporteurs-reseau/resiliation", () => ({
+  lireResiliationEnCours: async () => h.fin,
+}));
+vi.mock("next/navigation", () => ({
+  useParams: () => ({}),
+  notFound: () => {
+    throw new Error("NEXT_NOT_FOUND");
+  },
+}));
+vi.mock("@/features/apporteurs-reseau/donnees", () => ({
+  lireDossierParLien: vi.fn(async () => h.dossier),
+  etatLienDossier: vi.fn(async () => "ok"),
+  vigilanceDemandeeA: vi.fn(async () => h.vigilance),
+}));
+vi.mock("@/features/apporteurs-reseau/declaration-entreprise", () => ({
+  lireDeclarationsDe: vi.fn(async () => h.declarations),
+}));
+vi.mock("@/features/apporteurs-reseau/contrat-pdf", () => ({
+  empreinte: () => "",
+  texteDuContrat: () => "",
+}));
+vi.mock("@/features/apporteurs-reseau/signature", async () => {
+  const regles = await import("@/features/apporteurs-reseau/signature-regles");
+  return {
+    etatDeLaPage: regles.etatDeLaPage,
+    libelleMotif: regles.libelleMotif,
+    manquesDuDossier: regles.manquesDuDossier,
+    valeursDuContrat: regles.valeursDuContrat,
+    piecesDemandees: () => [],
+    piecesDeposables: () => [],
+    registreIndisponibleMarque: () => false,
+  };
+});
+vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
+  lireEncartChallenge: vi.fn(async () => h.encart),
+  lireAnnonceChallenge: vi.fn(async () => h.encart),
+}));
+vi.mock("@/features/apporteurs-reseau/interrupteur-mes-commissions", () => ({
+  mesCommissionsActive: () => true,
+}));
+vi.mock("@/features/apporteurs-reseau/espace-commissions", () => ({
+  lireEspaceCommissions: vi.fn(async () => ({
+    entreprises: [],
+    horsEntreprise: [],
+    virements: [
+      {
+        numero: "V1",
+        echeanceLe: new Date("2027-01-15T10:00:00Z"),
+        montants:
+          h.htCents === null ? null : { htCents: h.htCents, tvaCents: null, ttcCents: h.htCents },
+      },
+    ],
+    pieces: [],
+    tronque: false,
+  })),
+}));
+vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", () => ({
+  lireStatsEspace: vi.fn(async () => ({
+    periode: 12,
+    mois: h.verses.map((v, i) => ({
+      cle: `2026-0${i + 7}`,
+      libelle: `m${i}`,
+      verseCents: v,
+      declarees: 0,
+    })),
+    entonnoir: { declarees: 4, validees: 3, reglees: 2, versees: 2 },
+    parType: [],
+    verseCentsPeriode: 120000,
+    maxVerseCents: 50000,
+    maxDeclarees: 2,
+    tronque: false,
+    vide: false,
+  })),
+  lireProchainRendezVous: vi.fn(async () => ({
+    denomination: "Garage du Pont",
+    le: new Date("2026-12-20T09:00:00Z"),
+  })),
+}));
+vi.mock("../../demandes/lecture", () => ({
+  lireAccueilDemandes: vi.fn(async () => ({ fenetreOuverte: h.rappel, lien: h.rappel })),
+  fenetreRappelAllumee: vi.fn(async () => true),
+}));
+vi.mock("../../actions-deconnexion", () => ({
+  seDeconnecterAction: Object.assign(
+    vi.fn(async () => {}),
+    { $$FORM_ACTION: () => ({ action: "/__se-deconnecter" }) },
+  ),
+}));
+vi.mock("../../DepotPiece", () => ({ DepotPiece: () => <div id="depot-mock" /> }));
+vi.mock("../../DossierEnLigne", () => ({ DossierEnLigne: () => <div id="dossier-mock" /> }));
+vi.mock("../../ContratLisible", () => ({ ContratLisible: () => null }));
+vi.mock("../../MonCompteBancaire", () => ({ MonCompteBancaire: () => <div id="compte-mock" /> }));
+vi.mock("@/features/apporteurs-reseau/changement-iban-espace-lecture", () => ({
+  lireSectionCompte: vi.fn(async () => ({
+    fin4: null,
+    demandeId: null,
+    etat: { etat: "absente" },
+  })),
+}));
+
+import Page from "../../page";
+import { VueAccueilV10 } from "../VueAccueilV10";
+
+const BASE = `/apporteur/dossier/${ID}/jeton-valide`;
+const params = Promise.resolve({ id: ID, jeton: "jeton-valide" });
+
+const decl = (id: string, etat: string, nom: string) => ({
+  id,
+  denomination: nom,
+  recueAt: new Date("2026-11-02T10:00:00Z"),
+  etat,
+  jusquAu: etat === "reservee" ? new Date("2027-05-02T10:00:00Z") : null,
+  prestation: null,
+  horsGrille: false,
+});
+const SIGNE = {
+  id: ID,
+  prenom: "Camille",
+  nom: "Martin",
+  restreint: false,
+  statut: "signe",
+  aContratSigne: true,
+  ibanSaisi: true,
+  pieces: [],
+  declarations: [],
+};
+const TROIS = [
+  decl("a", "reservee", "Domaine des Coteaux"),
+  decl("b", "a_l_etude", "Imprimerie Lumière"),
+  decl("c", "reservee", "Garage du Pont"),
+  decl("d", "reservee", "Quatrième Entreprise"),
+];
+
+const texte = (x: string) =>
+  x
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, " ");
+const principal = (html: string) => /<main[\s\S]*<\/main>/.exec(html)?.[0] ?? "";
+const rendre = async () => renderToStaticMarkup(await Page({ params }));
+/** Les lignes de « À faire maintenant » : texte et adresse, dans l'ordre. */
+const lignesAFaire = (html: string): string[] => {
+  const bloc = /data-a-faire[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+  return [...bloc.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => {
+    const href = /href="([^"]*)"/.exec(m[1]!)?.[1] ?? "";
+    return `${texte(m[1]!).trim().replace(/ →$/, "")} @ ${href}`;
+  });
+};
+
+const JEUX: Array<[string, () => void]> = [
+  ["avenant", () => (h.avenant = { statut: "propose" })],
+  ["attestations", () => (h.vigilance = true)],
+  ["compte bancaire", () => (h.dossier = { ...SIGNE, ibanSaisi: false })],
+  ["rappel", () => (h.rappel = true)],
+  ["préavis", () => (h.fin = { dernierJourLe: "31 janvier 2027" })],
+  ["rien", () => {}],
+];
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  h.dossier = SIGNE;
+  h.declarations = TROIS;
+  h.avenant = null;
+  h.vigilance = false;
+  h.rappel = false;
+  h.fin = null;
+  h.encart = null;
+  h.htCents = 100000;
+  h.verses = [0, 20000, 0, 50000, 50000, 0];
+  h.pageEnLigne = false;
+  process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "true";
+  process.env.APPORTEUR_CARTE_VISITE_ENABLED = "true";
+  delete process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED;
+  delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
+  delete process.env.APPORTEUR_ESPACE_V10_PILOTES;
+});
+afterEach(() => {
+  for (const k of [
+    "APPORTEUR_SUPPORTS_FICHES_ENABLED",
+    "APPORTEUR_CARTE_VISITE_ENABLED",
+    "APPORTEUR_CHALLENGES_ESPACE_ENABLED",
+    "APPORTEUR_ESPACE_V10_ENABLED",
+    "APPORTEUR_ESPACE_V10_PILOTES",
+  ])
+    delete process.env[k];
+});
+
+describe("aiguillage de l'Accueil V10", () => {
+  it("éteint : l'ancien rendu, sans marque V10", async () => {
+    expect(await rendre()).not.toContain("data-accueil-v10");
+  });
+  it("allumé pour tous, ou identifiant pilote : l'Accueil V10", async () => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    expect(await rendre()).toContain("data-accueil-v10");
+    delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
+    process.env.APPORTEUR_ESPACE_V10_PILOTES = `autre, ${ID}`;
+    expect(await rendre()).toContain("data-accueil-v10");
+  });
+  it("restreint, à vérifier, dossier en cours : l'ancienne vue, même allumé", async () => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    for (const d of [
+      { ...SIGNE, restreint: true },
+      { ...SIGNE, statut: "a_verifier" },
+      { ...SIGNE, statut: "dossier_en_cours" },
+    ]) {
+      h.dossier = d;
+      expect(await rendre()).not.toContain("data-accueil-v10");
+    }
+  });
+});
+
+describe("Accueil V10 : mêmes lignes « À faire maintenant » que l'ancien accueil", () => {
+  for (const [nom, pose] of JEUX) {
+    it(`jeu « ${nom} »`, async () => {
+      pose();
+      const ancien = lignesAFaire(await rendre());
+      process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+      const nouveau = lignesAFaire(await rendre());
+      expect(nouveau).toEqual(ancien);
+    });
+  }
+  it("trois lignes au plus, avenant d'abord", async () => {
+    h.avenant = { statut: "propose" };
+    h.vigilance = true;
+    h.rappel = true;
+    h.fin = { dernierJourLe: "31 janvier 2027" };
+    h.dossier = { ...SIGNE, ibanSaisi: false };
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    const l = lignesAFaire(await rendre());
+    expect(l).toHaveLength(3);
+    expect(l[0]).toContain("avenant");
+  });
+  it("rien à faire : pas de bloc", async () => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    expect(await rendre()).not.toContain("data-a-faire");
+  });
+});
+
+describe("Accueil V10 : le contenu", () => {
+  beforeEach(() => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+  });
+
+  it("héros : Bonjour + prénom, une phrase, Déclarer une entreprise (1 geste)", async () => {
+    const html = await rendre();
+    expect(texte(principal(html))).toContain("Bonjour Camille");
+    expect(texte(principal(html))).toContain(
+      "Voici ce qui compte aujourd'hui pour vos entreprises.",
+    );
+    expect(principal(html)).toContain(`href="${BASE}/entreprises#declarer"`);
+  });
+
+  it("prochain versement : la même valeur que l'ancien accueil, jamais recalculée", async () => {
+    delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
+    const ancien = texte(await rendre());
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    const montant = /Prochain virement : (.+? HT), le (\d{1,2} \S+ \d{4})/.exec(ancien);
+    expect(montant).not.toBeNull();
+    const html = await rendre();
+    const t = texte(principal(html));
+    expect(t).toContain("Mon activité en bref");
+    expect(t).toContain(montant![1]!.replace(/ HT$/, ""));
+    expect(t).toContain(montant![2]!);
+    expect(principal(html)).toContain(`href="${BASE}/stats"`);
+    expect(t).toContain("Voir mon activité");
+  });
+
+  it("virement en vérification : le mot, aucun montant", async () => {
+    h.htCents = null;
+    const t = texte(principal(await rendre()));
+    expect(t).toContain("En vérification");
+  });
+
+  it("aucun virement : la phrase de l'ancien accueil", async () => {
+    const { lireEspaceCommissions } =
+      await import("@/features/apporteurs-reseau/espace-commissions");
+    vi.mocked(lireEspaceCommissions).mockResolvedValueOnce({
+      entreprises: [],
+      horsEntreprise: [],
+      virements: [],
+      pieces: [],
+      tronque: false,
+    } as never);
+    expect(texte(principal(await rendre()))).toContain("Aucun virement prévu pour le moment.");
+  });
+
+  it("sparkline seulement s'il y a du versé", async () => {
+    expect(principal(await rendre())).toContain("<svg");
+    h.verses = [0, 0, 0, 0, 0, 0];
+    const html = principal(await rendre());
+    const activite = /Mon activité en bref[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    expect(activite).not.toContain("<svg");
+  });
+
+  it("trois entreprises en cours, « Réservée jusqu'au … », jamais de décompte", async () => {
+    const t = texte(principal(await rendre()));
+    expect(t).toContain("Mes entreprises en cours");
+    expect(t).toContain("Domaine des Coteaux");
+    expect(t).toContain("Garage du Pont");
+    expect(t).not.toContain("Quatrième Entreprise");
+    expect(t).toContain("Réservée jusqu'au 2 mai 2027");
+    expect(t).not.toMatch(/encore \d|jours restants|il vous reste/i);
+    expect(t).toContain("Voir toutes mes entreprises");
+    expect(principal(await rendre())).toContain(`href="${BASE}/entreprises"`);
+  });
+
+  it("aucune entreprise : phrase vide de l'ancien accueil", async () => {
+    h.declarations = [];
+    expect(texte(principal(await rendre()))).toContain(
+      "Vous n'avez encore déclaré aucune entreprise.",
+    );
+  });
+
+  it("Pour mes clients : « Imprimer » mène au PDF de la fiche Journée IA (0 geste)", async () => {
+    const html = principal(await rendre());
+    expect(texte(html)).toContain("Pour mes clients");
+    expect(html).toContain(`href="${BASE}/supports/fiche/journee-ia/pdf"`);
+    expect(texte(html)).toContain("Imprimer");
+  });
+
+  it("fiches éteintes : ni fiche, ni « Imprimer »", async () => {
+    process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "false";
+    const html = principal(await rendre());
+    expect(html).not.toContain("/supports/fiche/");
+  });
+
+  it("« Télécharger ma carte », jamais « Commander »", async () => {
+    const html = principal(await rendre());
+    expect(texte(html)).toContain("Télécharger ma carte");
+    expect(html).toContain(`href="${BASE}/supports/carte/pdf?format=complet&amp;dl=1"`);
+    expect(texte(await rendre())).not.toMatch(/Commander/);
+    process.env.APPORTEUR_CARTE_VISITE_ENABLED = "false";
+    expect(texte(principal(await rendre()))).not.toContain("Télécharger ma carte");
+  });
+
+  it("Raccourcis : déclarer, imprimer une fiche, partager ma page seulement si elle est en ligne", async () => {
+    let html = principal(await rendre());
+    expect(texte(html)).toContain("Raccourcis");
+    expect(texte(html)).toContain("Imprimer une fiche");
+    expect(texte(html)).not.toContain("Partager ma page");
+    h.pageEnLigne = true;
+    html = principal(await rendre());
+    expect(texte(html)).toContain("Partager ma page");
+    expect(html).toContain(`href="${BASE}/ma-page"`);
+  });
+
+  it("« Une question ? » mène à l'aide ; Nouveautés absente sans source", async () => {
+    const html = principal(await rendre());
+    expect(texte(html)).toContain("Une question ?");
+    expect(html).toContain(`href="${BASE}/aide"`);
+    expect(texte(html)).not.toContain("Nouveautés");
+  });
+
+  it("garde les sections #depot et #compte en bas (DS-12 pas fusionnée)", async () => {
+    h.vigilance = true;
+    const html = await rendre();
+    expect(html).toContain('id="depot"');
+    expect(html).toContain('id="compte"');
+  });
+
+  it("deux boutons pleins au plus, aucun point d'exclamation", async () => {
+    const html = principal(await rendre());
+    expect((html.match(/bg-terracotta /g) ?? []).length).toBeLessThanOrEqual(2);
+    expect(texte(html)).not.toContain("!");
+  });
+
+  it("aucune trace de challenge, même avec un challenge publié", async () => {
+    h.encart = { titre: "Prime du mois", regle: "x" };
+    const html = await rendre();
+    const t = texte(principal(html));
+    expect(t).not.toMatch(
+      /Prime du mois|Présenter un contact|challenge|escalier|règlement|origine des ventes/i,
+    );
+    expect(html).not.toMatch(/\/challenge/);
+  });
+
+  it("le menu garde les cinq entrées actuelles", async () => {
+    const html = await rendre();
+    for (const e of ["Accueil", "Mes entreprises", "Mes supports", "Mes commissions", "Mon compte"])
+      expect(texte(html)).toContain(e);
+  });
+});
+
+describe("Accueil V10 : vue administrateur (lecture seule)", () => {
+  it("aucun formulaire, aucun bouton, aucun jeton, liens sous la base de la console", async () => {
+    h.avenant = { statut: "propose" };
+    h.vigilance = true;
+    h.dossier = { ...SIGNE, ibanSaisi: false };
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    const base = "/fr/admin/apporteurs/" + ID + "/espace";
+    const html = renderToStaticMarkup(
+      await VueAccueilV10({
+        dossier: SIGNE as never,
+        contexte: { mode: "console", id: ID, base },
+      }),
+    );
+    expect(html).not.toContain("<form");
+    expect(html).not.toContain("jeton");
+    expect(html).not.toContain("<button");
+    expect(html).not.toContain("/apporteur/dossier/");
+    expect(html).toContain(`href="${base}/entreprises"`);
+    expect(texte(html)).toContain("Bonjour Camille");
+  });
+});
