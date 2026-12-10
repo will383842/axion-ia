@@ -14,8 +14,26 @@ import { prisma } from "@/lib/prisma";
 import { JOURS_SANS_DECLARATION_APRES_FIN } from "./regle-attribution";
 import { ajouterJours } from "./regles";
 
-/** La seule règle posée par ce lot : validation au premier rendez-vous tenu. */
+/** La règle posée jusqu'ici : validation au premier rendez-vous tenu. */
 const REGLE_RENDEZ_VOUS = "rendez_vous";
+
+/**
+ * Contrat 2.11 (lot 5a) : la règle « reservation » (validation par la réservation d'un rendez-vous).
+ * `presentation_reservation.regle` est un VarChar(20) sans énumération : la valeur s'ajoute sans
+ * migration. Rien ne l'écrit encore (lot 5b) ; les lecteurs la reconnaissent déjà.
+ */
+export const REGLE_RESERVATION = "reservation";
+
+/**
+ * Les valeurs de `regle` que lisent les contrôles de rendez-vous (rapprochement, validation, alertes
+ * d'échéance). Ajouter avant de lire : un lecteur doit connaître la valeur avant que quiconque ne l'écrive.
+ */
+export const REGLES_AVEC_RENDEZ_VOUS: readonly string[] = [REGLE_RENDEZ_VOUS, REGLE_RESERVATION];
+
+/** La ligne porte-t-elle l'une des règles à rendez-vous (« rendez_vous » ou « reservation ») ? */
+export function regleAvecRendezVous(regle: string | null | undefined): boolean {
+  return typeof regle === "string" && REGLES_AVEC_RENDEZ_VOUS.includes(regle);
+}
 
 export interface Reservation {
   presentationId: string;

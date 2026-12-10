@@ -86,7 +86,7 @@ const defaut = (): DepsChef => ({
   examiner: async (id) =>
     (await import("@/server/content-gen/pages-collaborateurs/examen/examiner")).executerExamen(id),
   alerterPrete: async (id) =>
-    (await import("@/features/apporteurs-reseau/alerte-telegram")).alerterPageWebPrete(id),
+    (await import("@/server/equipe/chef/alertes")).alerterPageWebPrete(id),
   alerterBloquee: async (id, motif) => {
     const { lireIdentiteAlerte } = await import("./identite-alerte");
     const { prenom, nom } = await lireIdentiteAlerte(id);
@@ -213,6 +213,13 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
     });
     if (close.count !== 1) return "ignoree";
     if (issue !== "prete") {
+      // Échec connu : la fiche retrouve son statut d'avant (garde conditionnelle : sans effet si elle a bougé).
+      await db.teamMember
+        .updateMany({
+          where: { id: memberId, status: STATUT_EN_PREPARATION },
+          data: { status: depuisDe(ligne.constats) },
+        })
+        .catch(() => undefined);
       // Silence interdit : Will apprend qu'une page n'a pas pu être préparée (codes seulement).
       await Promise.resolve(deps.alerterBloquee(memberId, motif)).catch(() => undefined);
     }

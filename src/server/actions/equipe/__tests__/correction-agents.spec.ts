@@ -47,6 +47,7 @@ describe("demanderCorrectionAuxAgents (lot 5)", () => {
       memberId: ID,
       origine: "correction_console",
       demandePar: "admin1",
+      updatedAt: new Date(VERSION),
     });
   });
 
