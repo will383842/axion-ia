@@ -51,3 +51,23 @@ Bandeau Journée payée, Autofacture, Virement ; texte des factures : « Axion-I
 - Textes à 18 px au moins, sauf libellés du rail et de la barre du bas (14 px, comme dans la base validée).
 - La recherche de supports est gardée (état « aucun résultat »).
 - Vérifié par captures (Chrome) à 390 et 1280 px : pas de débordement, pas d'erreur JS. Pas de test complet.
+
+## 9. Source unique de la Journée IA (E-23) — à faire avant l'intégration
+
+La maquette dit « Au moins 10 000 € HT de gains identifiés par an, sinon la journée est remboursée » et « un échange ». Le code dit encore « 3 fois le prix » (`src/content/journee-ia-commun.ts`, `GARANTIE_PHRASE`) et « Diagnostic IA gratuit, 45 minutes » (`guide-conviction.ts`, point 9 ; `offre.ts`, `dureeMinutes: 45`). L'intégration commence par changer ces constantes, dans une PR à part et sur décision de Will ; sinon l'écran affichera l'ancienne offre. La condition affichée sous la promesse (« le décideur et les personnes prévues sont présents pendant l'audit », « sur demande écrite ») est celle en vigueur : à faire valider par Will pour la nouvelle garantie. La ligne sur le Bras droit IA attend le texte de Will.
+
+## 10. Google Business (kit réseaux)
+
+Retiré du kit sur décision de Will (consigne de la v4.0). À prévoir côté console : extinction de `equipe.kit_google_fiche_officielle` et de l'étape correspondante.
+
+## 11. `/outils` (« Mes outils en ligne »)
+
+Disparu de la maquette. Proposition : la route redirige vers Mes supports ; les « textes à publier » vont dans Mes supports, avec les visuels. À confirmer par Will.
+
+## 12. `/demande-contrat/[fiche]/[signature]`
+
+Hors périmètre de cette maquette : c'est une page d'accès par lien signé, sans l'espace autour, qui garde son écran actuel. Elle sera dessinée avec la refonte des pages d'accès (E-07) si Will le demande.
+
+## 13. Nouveautés v4.1
+
+Ma page web : 3 états de retour de l'équipe. Mon compte : formulaire de changement de compte bancaire, page de confirmation par lien (3 cas), lecture de l'avenant, régime de TVA. Prime du mois : tête de 3 lignes, replis. Rendez-vous : « Voir l'entreprise », état « Annulé ». Tout texte à 18 px au moins, sans exception (la note « 14 px » de la section Limites est périmée).
