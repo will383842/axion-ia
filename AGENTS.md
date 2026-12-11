@@ -155,6 +155,12 @@ Source de vérité : `_AUDIT/AUDIT-WEB-VITALS-2026-BUDGETS.md`.
 - `merge_group` est **inactif** sur un dépôt de compte personnel (pas de file de fusion possible).
 - Gate B : « Poids du bundle » et « Poids par page de l'espace apporteur » tournent **juste après « Build »**, avant Playwright : un cliquet dépassé rougit en minutes, pas après ~20 min d'E2E. Toujours bloquantes.
 
+## Pré-contrôle avant PR (lot L7, 2026-12-11)
+
+- `pnpm pre-pr` (`scripts/ci/pre-pr.sh`) se lance en **routine cloud**, sur la branche de travail, **avant `gh pr ready`** (jamais sur un PC à court de mémoire : il fait `pnpm install` et peut construire le site). Base : `origin/main` (variable `PRE_PR_BASE`).
+- Il rejoue, sur les fichiers touchés : Prettier, ESLint, types (si 13 Go libres), les gardes statiques de Gate A (liste lue dans `ci.yml`, vide = rouge), Vitest lié aux fichiers (plus les tests qui lisent des fichiers si le diff touche `.github`, `package.json`, `*.md`, `docs`, `prisma`), et `next build` + `bundle:check` + `bundle:apporteur` (si le diff touche le code du site et 14 Go libres).
+- Résumé en trois listes OK / ROUGE / NON JOUÉ, code de sortie 1 s'il y a du rouge. **Indicatif : ne remplace aucune gate, la CI fait foi.**
+
 ## Build externalisé GitHub Actions + stubs Prisma/Redis (ADR 0026)
 
 Depuis 2026-05-16 (recovery deploy), le build Docker est **externalisé sur GitHub Actions** (le VPS CPX42 ne suffisait plus, build SSG 17 629 routes saturait les 150 GB à ~117 GB peak). L'image est pushée sur GHCR public, et Coolify ne fait plus que `pull` via `Dockerfile.coolify-pull` (un-liner `FROM ghcr.io/will383842/axion-ia:latest`). Voir ADR 0026.
