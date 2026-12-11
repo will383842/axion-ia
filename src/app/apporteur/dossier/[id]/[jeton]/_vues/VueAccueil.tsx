@@ -58,7 +58,6 @@ import { dateReponseAuPlusTot } from "@/features/apporteurs-reseau/changement-ib
 
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { fichesAffichables } from "@/features/apporteurs-reseau/supports/catalogue";
-import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { prisma } from "@/lib/prisma";
 
@@ -217,7 +216,7 @@ function Action({
   );
 }
 
-/** Le corps de l'accueil simplifié : à faire maintenant, que voulez-vous faire, premier jour, où en sont mes entreprises. */
+/** Le corps de l'accueil simplifié : à faire maintenant, que voulez-vous faire, où en sont mes entreprises. */
 function AccueilSimple({
   dossier,
   contexte,
@@ -343,66 +342,6 @@ function AccueilSimple({
           ) : null}
         </div>
       </section>
-
-      {declarations.length === 0 ? (
-        <section
-          aria-labelledby="premier-jour"
-          className="bg-paper border-terracotta mt-6 rounded-2xl border-2 p-5 text-[18px]"
-          data-premier-jour=""
-        >
-          <h2 id="premier-jour" className="font-serif text-[24px] font-medium">
-            {ACCUEIL.jourTitre}
-          </h2>
-          <ol className="mt-2 grid list-decimal gap-1 pl-6">
-            <li>
-              <a href={lienOnglet(contexte, "/ma-page")} className={`${LIEN} text-[18px]`}>
-                {ACCUEIL.jourPage}
-              </a>
-            </li>
-            {kitReseauxActif() ? (
-              <li data-jour-kit="">
-                <a
-                  href={lienOnglet(contexte, "/supports/kit-reseaux")}
-                  className={`${LIEN} text-[18px]`}
-                >
-                  {ACCUEIL.jourKit}
-                </a>
-              </li>
-            ) : null}
-            {aCommander ? (
-              <li>
-                <a
-                  href={lienOnglet(contexte, "/supports#imprimer")}
-                  className={`${LIEN} text-[18px]`}
-                >
-                  {ACCUEIL.jourCartes}
-                </a>
-              </li>
-            ) : null}
-            <li>
-              {lienDocument(contexte, "/guide") ? (
-                <a
-                  href={lienDocument(contexte, "/guide") ?? undefined}
-                  target="_blank"
-                  rel="noopener"
-                  className={`${LIEN} text-[18px]`}
-                >
-                  {ACCUEIL.jour1}
-                </a>
-              ) : (
-                <p className="py-2">
-                  <LienInerte texte={ACCUEIL.jour1} />
-                </p>
-              )}
-            </li>
-            <li>
-              <a href={`${base}/entreprises#declarer`} className={`${LIEN} text-[18px]`}>
-                {ACCUEIL.jour3}
-              </a>
-            </li>
-          </ol>
-        </section>
-      ) : null}
 
       <section aria-labelledby="mes-entreprises" className="mt-6">
         <h2 id="mes-entreprises" className="font-serif text-[24px] font-medium">

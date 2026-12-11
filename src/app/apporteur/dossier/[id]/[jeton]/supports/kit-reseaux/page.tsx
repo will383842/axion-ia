@@ -14,6 +14,9 @@ import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupt
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 
+import { lirePageEnLigne } from "@/features/apporteurs-reseau/pour-demarrer/etat";
+
+import { BandeauPageWeb } from "../../_communs/BandeauPageWeb";
 import { Coquille, EcranEtat } from "../../Coquille";
 import { EspaceCadre } from "../../EspaceCadre";
 import { VueKitReseaux } from "../../_vues/VueKitReseaux";
@@ -54,6 +57,7 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
   const etat = await lirePersonneKit(dossier.id, dossier.prenom);
   const personne = etat.etat === "pret" || etat.etat === "sans-page" ? etat.personne : null;
   const kit = personne ? kitDe(personne) : null;
+  const pageFaite = await lirePageEnLigne(dossier);
   const demande = (await searchParams).reseau;
   const reseau = Array.isArray(demande) ? demande[0] : demande;
   return (
@@ -65,6 +69,7 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
       prenom={dossier.prenom}
       titre={KIT_RESEAUX.titre}
     >
+      {pageFaite ? null : <BandeauPageWeb base={base} />}
       <VueKitReseaux
         ctx={{ mode: "apporteur", id: dossier.id, jeton, base }}
         kit={kit}

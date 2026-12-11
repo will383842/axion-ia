@@ -32,6 +32,7 @@ import { REDEMANDES_MA_PAGE_PAR_MOIS, debutDuMoisParis } from "@/server/equipe/t
 import { Coquille, EcranInvalide } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 
+import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
 import { FormulairePage } from "./FormulairePage";
 import { lienPageExemple } from "@/lib/equipe/page-exemple";
 import { lecteurPagesExemple } from "@/server/equipe/page-exemple-serveur";
@@ -198,6 +199,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
       titre={T.titre}
       sousTitre={mapageSousTitre}
     >
+      {vue.slug === null ? <BandeauPageWeb base={base} /> : null}
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{T.intro}</p>
 
       {phrase ? (

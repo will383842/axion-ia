@@ -20,6 +20,9 @@ import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupt
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 
+import { lirePageEnLigne } from "@/features/apporteurs-reseau/pour-demarrer/etat";
+
+import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { VueMesSupports } from "../_vues/VueMesSupports";
@@ -61,6 +64,7 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
   }
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const code = carteVisiteActive() ? await assurerCodeCarte(dossier.id).catch(() => null) : null;
+  const pageFaite = await lirePageEnLigne(dossier);
   const cadre = (titre: string, enfants: React.ReactNode) => (
     <EspaceCadre
       actif="supports"
@@ -70,6 +74,7 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
       prenom={dossier.prenom}
       titre={titre}
     >
+      {pageFaite ? null : <BandeauPageWeb base={base} />}
       {enfants}
     </EspaceCadre>
   );
