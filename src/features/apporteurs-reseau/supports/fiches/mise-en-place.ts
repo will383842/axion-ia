@@ -43,6 +43,7 @@ export function ficheMiseEnPlace(): FicheTextes {
     cle: "mise-en-place",
     titreDocument: "Mise en place · Axion-IA.com",
     carteStyle: "tuiles",
+    contactCompact: true,
     hero: {
       avant: "Mettre l’IA ",
       accent: "au travail",

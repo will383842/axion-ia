@@ -10,6 +10,7 @@ export function ficheAudit(): FicheTextes {
     cle: "audit",
     titreDocument: "L’audit IA de votre entreprise · Axion-IA.com",
     carteStyle: "etapes",
+    contactCompact: true,
     hero: {
       avant: "L’audit ",
       accent: "IA",

@@ -69,6 +69,8 @@ export interface FicheTextes {
   audience?: "client" | "apporteur";
   /** S17 : bandeau en tête de page (« Pour vous seul… »). */
   bandeau?: string;
+  /** Bloc contact en version compacte (42 mm au lieu de 47) : à n'utiliser que si la page manque de hauteur. */
+  contactCompact?: boolean;
   /** Hauteur du hero en mm (défaut : celle du style). */
   hauteurHero?: number;
   /** Tuiles et frise : hauteur d'une carte en mm (défaut : celle du style). */

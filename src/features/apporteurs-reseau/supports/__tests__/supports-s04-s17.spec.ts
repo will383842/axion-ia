@@ -142,7 +142,7 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
       "« La règle a été supprimée. »",
     ]);
     expect(vf.items.map((i) => i.reponse)).toEqual([
-      "Faux : ni certificat, ni organisme agréé, ni durée imposée. Garder une trace interne est conseillé.",
+      "Faux : ni certificat, ni organisme agréé, ni durée imposée.",
       "Faux : la règle vaut pour toutes. Les PME ont des allègements, pas une dispense.",
       "Faux : reformulée en 2026, il faut agir sans avoir à répondre d’un niveau précis pour chacun.",
     ]);

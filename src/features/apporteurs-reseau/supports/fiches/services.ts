@@ -13,6 +13,7 @@ export function ficheServices(): FicheTextes {
     cle: "services",
     titreDocument: "Tous nos services en une page · Axion-IA.com",
     carteStyle: "tuiles",
+    contactCompact: true,
     hero: {
       avant: "Tous nos services, ",
       accent: "en une page",

@@ -27,7 +27,6 @@ export function ficheLoiIa(): FicheTextes {
     cle: "loi-ia",
     titreDocument: "La loi européenne sur l’IA · Axion-IA.com",
     carteStyle: "frise",
-    hauteurHero: 60,
     hauteurCarte: 46,
     hero: {
       avant: "La loi européenne sur l’IA, ",
@@ -91,8 +90,7 @@ export function ficheLoiIa(): FicheTextes {
         items: [
           {
             affirmation: "« Il faut un certificat. »",
-            reponse:
-              "Faux : ni certificat, ni organisme agréé, ni durée imposée. Garder une trace interne est conseillé.",
+            reponse: "Faux : ni certificat, ni organisme agréé, ni durée imposée.",
           },
           {
             affirmation: "« C’est pour les grandes entreprises. »",
