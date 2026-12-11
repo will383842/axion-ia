@@ -115,14 +115,15 @@ export function normaliserPourControle(t: string): string {
 }
 
 /** Montant en euros (texte normalisé) : « 4 470 € », « 4470 euros », « 4.470 eur ». */
-const MONTANT_EUROS = String.raw`${B}[0-9][0-9 .,]{0,12}(?:€|euros?|eur${E})`;
+/** Un montant en euros, sauf le seuil de remboursement (10 000 €), seul montant admis dans la règle de remboursement. */
+const MONTANT_EUROS_HORS_SEUIL = String.raw`${B}(?!10[ .]?000(?![0-9]))[0-9][0-9 .,]{0,12}(?:€|euros?|eur${E})`;
 
 /**
  * Multiple AUTRE que 3 (texte normalisé) : « 2 fois le prix », « cinq fois le tarif », « x10 », « 10x ».
  * « 3 fois », « trois fois », « x3 », « 3x » sont écartés par la tête négative. Le « N fois » exige
  * un complément de prix pour ne pas prendre « payable en 2 fois » ni « 2 fois par an ».
  */
-const MULTIPLE_AUTRE = String.raw`(?!(?:3|trois)(?![0-9.,]*[0-9]) ?(?:fois|x|×)|[x×]3(?![.,]?[0-9]))(?:(?:[0-9]+(?:[.,][0-9]+)?|un|deux|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt|cent) fois (?:le |la |l'|son |sa |votre |vos |notre |leur |du |ce |cet |cette )?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget)|(?:double|quadruple|quintuple|decuple) (?:du |de |des |de l')?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget)|(?!300 ?%)(?:[2-9][0-9]{2}|[1-9][0-9]{3}) ?% (?:du |de |des |de l')?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget)|[x×][0-9]+(?:[.,][0-9]+)?(?![0-9x×])|[0-9]+ ?[x×] (?:le |la |l'|son |sa |votre |vos |notre |leur |du |ce |cet |cette )?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget))`;
+const MULTIPLE_AUTRE = String.raw`(?:(?:[0-9]+(?:[.,][0-9]+)?|un|deux|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt|cent) fois (?:le |la |l'|son |sa |votre |vos |notre |leur |du |ce |cet |cette )?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget)|(?:double|quadruple|quintuple|decuple) (?:du |de |des |de l')?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget)|(?!300 ?%)(?:[2-9][0-9]{2}|[1-9][0-9]{3}) ?% (?:du |de |des |de l')?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget)|[x×][0-9]+(?:[.,][0-9]+)?(?![0-9x×])|[0-9]+ ?[x×] (?:le |la |l'|son |sa |votre |vos |notre |leur |du |ce |cet |cette )?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget))`;
 
 // Motif NDA / certificat suivi d'un numéro (repris de doctrine-check.ts, porté
 // sur le texte normalisé).
@@ -318,27 +319,27 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
   },
   {
     code: "multiple-garantie",
-    // La garantie ne se formule que « 3 fois le prix » en « gains identifiés ». Tout autre
-    // multiple (2 fois, 5 fois, x10, 10x, double, 300 %…) à portée d'un mot de garantie
-    // bloque. Le « 3 » est écrit ici ; un test le compare à MULTIPLE_GARANTIE.
+    // Le remboursement est un montant fixe (10 000 € HT de gains par an), jamais un multiple du prix.
+    // Tout multiple (2 fois, 3 fois, x10, 10x, double, 300 %…) à portée d'un mot de garantie ou de
+    // remboursement bloque.
     re: new RegExp(
       String.raw`${B}(?:garantie?s?|garantit|garantissons|garantissez)${E}[^.!?;]{0,90}${B}${MULTIPLE_AUTRE}|${B}rembours\w*(?=[^.!?;]{0,90}(?:gains?|identifie))[^.!?;]{0,90}${B}${MULTIPLE_AUTRE}|${B}${MULTIPLE_AUTRE}[^.!?;]{0,90}${B}(?:garantie?s?|garantit|garantissons|garantissez)${E}`,
       "g",
     ),
     raison:
-      "Multiple de garantie autre que « 3 fois le prix » (en gains identifiés) : interdit. Reprendre la formule exacte du site.",
+      "Multiple du prix présenté comme règle de remboursement : interdit (la règle est un seuil fixe de gains). Reprendre la formule exacte du site.",
   },
   {
     code: "seuil-garantie-euros",
-    // Un montant en euros présenté comme seuil de la garantie (multiple × prix) : jamais cité,
-    // seulement « 3 fois le prix ». Hors contexte de gains identifiés (garantie décennale,
+    // Un montant en euros présenté comme seuil du remboursement : seul le seuil de la règle unique
+    // (10 000 €, `SEUIL_REMBOURSEMENT_EUR`) est admis, tout autre est bloqué. Hors contexte de gains identifiés (garantie décennale,
     // seuil de rentabilité, prêt…), rien ne bloque.
     re: new RegExp(
-      String.raw`${B}seuils? (?:de |d')?(?:la )?garantie(?: [a-z']+){0,3}(?: ?:)? (?:(?:de|a|d') ?)?${MONTANT_EUROS}|${B}garantie(?: [a-z']+){0,5}(?: ?: ?| (?:de|a|d'|jusqu'a|des|au-dela de|superieurs? a|inferieurs? a|atteignent|depassent) )${MONTANT_EUROS}(?=[^.!?;]{0,40}(?:gains?|identifie))|${B}garantie(?=[^.!?;]{0,60}(?:gains?|identifie|fois le))[^.!?;]{0,60}${B}(?:soit|ce qui fait|correspond a|equivaut a|equivalent a)(?: environ)? ${MONTANT_EUROS}|${B}garantie(?=[^.!?;]{0,80}gains?)[^.!?;]{0,80}(?:inferieurs?|moins|sous|atteign\w*|depass\w*)(?: [a-z']+){0,3} ${MONTANT_EUROS}|${B}rembours\w*(?=[^.!?;]{0,60}(?:gains?|identifie))[^.!?;]{0,80}(?:inferieurs?|moins|sous|atteign\w*|depass\w*)(?: [a-z']+){0,3} ${MONTANT_EUROS}|${MONTANT_EUROS} (?:de|en) (?:gains?|economies) identifies?[^.!?;]{0,40}garanti\w*`,
+      String.raw`${B}seuils? (?:de |d')?(?:la )?garantie(?: [a-z']+){0,3}(?: ?:)? (?:(?:de|a|d') ?)?${MONTANT_EUROS_HORS_SEUIL}|${B}garantie(?: [a-z']+){0,5}(?: ?: ?| (?:de|a|d'|jusqu'a|des|au-dela de|superieurs? a|inferieurs? a|atteignent|depassent) )${MONTANT_EUROS_HORS_SEUIL}(?=[^.!?;]{0,40}(?:gains?|identifie))|${B}garantie(?=[^.!?;]{0,60}(?:gains?|identifie|fois le))[^.!?;]{0,60}${B}(?:soit|ce qui fait|correspond a|equivaut a|equivalent a)(?: environ)? ${MONTANT_EUROS_HORS_SEUIL}|${B}garantie(?=[^.!?;]{0,80}gains?)[^.!?;]{0,80}(?:inferieurs?|moins|sous|atteign\w*|depass\w*)(?: [a-z']+){0,3} ${MONTANT_EUROS_HORS_SEUIL}|${B}rembours\w*(?=[^.!?;]{0,60}(?:gains?|identifie))[^.!?;]{0,80}(?:inferieurs?|moins|sous|atteign\w*|depass\w*)(?: [a-z']+){0,3} ${MONTANT_EUROS_HORS_SEUIL}|${MONTANT_EUROS_HORS_SEUIL} (?:de|en) (?:gains?|economies) identifies?[^.!?;]{0,40}garanti\w*`,
       "g",
     ),
     raison:
-      "Montant en euros présenté comme seuil de garantie : interdit. Écrire « 3 fois le prix HT en gains identifiés », sans montant.",
+      "Montant en euros présenté comme seuil de remboursement, autre que celui de la règle unique : interdit. Reprendre la phrase de `REGLE_REMBOURSEMENT` (journee-ia-commun.ts).",
   },
   {
     code: "preuve-sociale-vague",

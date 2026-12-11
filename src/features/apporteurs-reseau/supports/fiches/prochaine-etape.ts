@@ -1,3 +1,5 @@
+import { DUREE_RDV, DUREE_RDV_COURTE } from "@/content/offre";
+
 import type { FicheTextes } from "../types";
 
 /**
@@ -37,11 +39,11 @@ export function ficheProchaineEtape(): FicheTextes {
     ],
     appel: {
       type: "mise-en-avant",
-      grand: "45 min",
+      grand: DUREE_RDV_COURTE,
       sous: "gratuit",
       titre: "Le ",
       accent: "Diagnostic IA, gratuit",
-      texte: "45 minutes, en visio ou par téléphone, sans engagement.",
+      texte: `${DUREE_RDV}, en visio ou par téléphone, sans engagement.`,
     },
   };
 }

@@ -22,7 +22,7 @@ import type { PayloadAssistantV1 } from "./payload";
 import {
   TEXTE_DELAIS,
   TEXTE_GARANTIE,
-  TEXTE_GARANTIE_JOURNEE_IA,
+  TEXTE_REMBOURSEMENT_JOURNEE_IA,
   TEXTE_PLAFOND_RESPONSABILITE,
 } from "./textes-rubriques";
 import type { ErreurChamp } from "./validation-etapes";
@@ -101,7 +101,7 @@ export function texteConditionsPrixUnique(
 
   // Journée IA : garantie de remboursement (CGV 47.10). Après l'échéancier : le contrôle
   // d'échéancier ne relit que le premier paragraphe.
-  if (p.journeeIa === true) paragraphes.push(TEXTE_GARANTIE_JOURNEE_IA);
+  if (p.journeeIa === true) paragraphes.push(TEXTE_REMBOURSEMENT_JOURNEE_IA);
 
   paragraphes.push(TEXTE_PLAFOND_RESPONSABILITE);
   const texte = paragraphes.join("\n\n");

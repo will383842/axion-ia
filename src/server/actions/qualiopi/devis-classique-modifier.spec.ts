@@ -683,12 +683,12 @@ describe("modifierDevisClassiqueBrouillonAction : case « Journée IA » (colonn
     });
 
   it("vraie : la colonne et le paragraphe imprimé sont écrits (idempotent)", async () => {
-    const { TEXTE_GARANTIE_JOURNEE_IA } =
+    const { TEXTE_REMBOURSEMENT_JOURNEE_IA } =
       await import("@/server/qualiopi/devis/assistant/textes-rubriques");
     await appeler({ conditionsParticulieres: "Mon texte", journeeIa: true });
     const data = m.devisUpdateMany.mock.calls[0]![0].data;
     expect(data.journeeIa).toBe(true);
-    expect(data.conditionsParticulieres).toBe(`Mon texte\n\n${TEXTE_GARANTIE_JOURNEE_IA}`);
+    expect(data.conditionsParticulieres).toBe(`Mon texte\n\n${TEXTE_REMBOURSEMENT_JOURNEE_IA}`);
     await appeler({ conditionsParticulieres: data.conditionsParticulieres, journeeIa: true });
     expect(m.devisUpdateMany.mock.calls[1]![0].data.conditionsParticulieres).toBe(
       data.conditionsParticulieres,
@@ -696,10 +696,10 @@ describe("modifierDevisClassiqueBrouillonAction : case « Journée IA » (colonn
   });
 
   it("fausse : la colonne est effacée et le paragraphe retiré", async () => {
-    const { TEXTE_GARANTIE_JOURNEE_IA } =
+    const { TEXTE_REMBOURSEMENT_JOURNEE_IA } =
       await import("@/server/qualiopi/devis/assistant/textes-rubriques");
     await appeler({
-      conditionsParticulieres: `Mon texte\n\n${TEXTE_GARANTIE_JOURNEE_IA}`,
+      conditionsParticulieres: `Mon texte\n\n${TEXTE_REMBOURSEMENT_JOURNEE_IA}`,
       journeeIa: false,
     });
     const data = m.devisUpdateMany.mock.calls[0]![0].data;
@@ -721,7 +721,7 @@ describe("modifierDevisClassiqueBrouillonAction : case « Journée IA » (colonn
     });
     await appeler({ journeeIa: true });
     expect(m.devisUpdateMany.mock.calls[0]![0].data.conditionsParticulieres).toMatch(
-      /^Texte déjà enregistré\n\nGarantie de remboursement de la Journée IA/,
+      /^Texte déjà enregistré\n\nRemboursement de la Journée IA/,
     );
   });
 });

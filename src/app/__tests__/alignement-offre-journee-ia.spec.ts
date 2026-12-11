@@ -14,6 +14,7 @@
  *     lu dans `pricing.ts`) ;
  *   · aucun mot interdit.
  */
+import { sansRegleRemboursement } from "@/content/__tests__/helpers-regle-remboursement";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -159,7 +160,8 @@ describe("un seul prix public : celui de La Journée IA, lu dans pricing.ts", ()
 
   it("le bloc de renvoi n'affiche que le jeton", () => {
     expect(phrasePrixJourneeIa()).toContain(prixDeLaJournee());
-    const sansJeton = texteDuRenvoi().split(prixDeLaJournee()).join("");
+    // Le seul autre montant admis est le seuil de la règle de remboursement, dite mot pour mot.
+    const sansJeton = sansRegleRemboursement(texteDuRenvoi().split(prixDeLaJournee()).join(""));
     expect(sansJeton).not.toMatch(MONTANT);
     // La garantie dit « le prix HT de la journée » (sans montant) : ce libellé n'est pas un prix.
     expect(sansJeton.split("prix HT de la journée").join("")).not.toMatch(/\bHT\b/);
@@ -173,7 +175,13 @@ describe("un seul prix public : celui de La Journée IA, lu dans pricing.ts", ()
 
   it("/fr/tarifs ne formate aucun autre prix que celui de La Journée IA", () => {
     const src = sansCommentaires(lire(PAGE_TARIFS));
-    expect(src).not.toMatch(/formatPricePublic|formatPrice\(|formatAmount|formatMontantPublic/);
+    // Seul le seuil de la règle de remboursement est formaté par `formatAmount`.
+    const sansSeuil = src
+      .replace(/formatAmount\(SEUIL_REMBOURSEMENT_EUR, "en"\)/g, "")
+      .replace(/^\s*formatAmount,$/m, "");
+    expect(sansSeuil).not.toMatch(
+      /formatPricePublic|formatPrice\(|formatAmount|formatMontantPublic/,
+    );
     for (const m of src.matchAll(/formatTierPrice\(([A-Z_]+)/g)) {
       expect(m[1]).toBe("JOURNEE_IA_TIER");
     }
@@ -183,7 +191,9 @@ describe("un seul prix public : celui de La Journée IA, lu dans pricing.ts", ()
   });
 
   it("la fiche formation n'écrit aucun montant", () => {
-    expect(texteFormation().split(prixDeLaJournee()).join("")).not.toMatch(MONTANT);
+    expect(sansRegleRemboursement(texteFormation().split(prixDeLaJournee()).join(""))).not.toMatch(
+      MONTANT,
+    );
   });
 
   it("la garantie est reprise mot pour mot, et le déroulé vient du « En bref »", () => {

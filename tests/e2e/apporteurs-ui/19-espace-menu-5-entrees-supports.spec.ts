@@ -1,5 +1,5 @@
 // Parcours 19 — l'espace réorganisé (lien signé) : menu à CINQ entrées, accueil « Que voulez-vous faire ? »,
-// « Mes supports » en trois familles. À 320 px et à 1280 px : aucun défilement horizontal, libellés du bas
+// « Mes supports » en familles visibles. À 320 px et à 1280 px : aucun défilement horizontal, libellés du bas
 // ≥ 12 px, corps ≥ 18 px, titre ≥ 36 px, cibles ≥ 44 px, un seul bouton par fiche.
 // Demande le serveur lancé avec APPORTEUR_SUPPORTS_FICHES_ENABLED=true (et APPORTEUR_CARTE_VISITE_ENABLED=true,
 // APPORTEUR_MES_COMMISSIONS_ENABLED=true) et E2E_SUPPORTS_FICHES=1 ; sinon la spec se saute. Le parcours 17
@@ -65,7 +65,7 @@ for (const largeur of [320, 1280] as const) {
       expect(defilement, "défilement horizontal").toBeLessThanOrEqual(0);
     });
 
-    test(`19.${largeur}.b Mes supports : trois familles, une fiche = un bouton`, async ({
+    test(`19.${largeur}.b Mes supports : familles visibles, une fiche = un bouton`, async ({
       page,
     }) => {
       await refuserCookies(page);
@@ -73,7 +73,8 @@ for (const largeur of [320, 1280] as const) {
       await expect(page.getByRole("heading", { name: "Mes supports", level: 1 })).toBeVisible({
         timeout: 120_000,
       });
-      await expect(page.getByRole("heading", { name: "À remettre à un client" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Me présenter" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Parler d'un sujet" })).toBeVisible();
       await expect(page.getByRole("heading", { name: "Pour moi" })).toBeVisible();
       const cartes = page.locator("[data-carte-support]");
       expect(await cartes.count()).toBeGreaterThanOrEqual(2);

@@ -126,7 +126,7 @@ describe("DevisForm — édition", () => {
   });
 
   it("Journée IA : la case reflète la colonne, le paragraphe imprimé n'est pas dans le champ libre", async () => {
-    const { TEXTE_GARANTIE_JOURNEE_IA } =
+    const { TEXTE_REMBOURSEMENT_JOURNEE_IA } =
       await import("@/server/qualiopi/devis/assistant/textes-rubriques");
     render(
       <DevisForm
@@ -136,7 +136,7 @@ describe("DevisForm — édition", () => {
         basePath="/b"
         edition={{
           ...edition,
-          conditionsParticulieres: `Mon texte\n\n${TEXTE_GARANTIE_JOURNEE_IA}`,
+          conditionsParticulieres: `Mon texte\n\n${TEXTE_REMBOURSEMENT_JOURNEE_IA}`,
           journeeIa: true,
         }}
         defaultClientId={CLIENT_ID}

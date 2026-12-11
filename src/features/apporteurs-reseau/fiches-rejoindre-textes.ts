@@ -121,9 +121,9 @@ export const FICHE_DEVENIR_APPORTEUR = {
           `Un rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
           ": les gains chiffrés et un plan d'action sur 90 jours.",
         ),
-        l("La garantie d'Axion-IA.com", `: « ${GARANTIE_PHRASE} »`),
+        l("Le remboursement d'Axion-IA.com", `: « ${GARANTIE_PHRASE} »`),
       ],
-      note: "Cette garantie engage Axion-IA.com envers son client. Vous n'avez pas à la présenter : nous le faisons.",
+      note: "Ce remboursement engage Axion-IA.com envers son client. Vous n'avez pas à la présenter : nous le faisons.",
     },
   },
   verso: {

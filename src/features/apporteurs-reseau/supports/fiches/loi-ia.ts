@@ -19,7 +19,7 @@ export const MENTION_LOI_IA: string = LOI_IA_MENTION;
 
 /**
  * S04 : les textes de `TEXTES-CLIENTS-CLARTE.md` § S04 (faits vérifiés le 09/12/2026, sources officielles).
- * Aucun prix, aucune garantie : la garantie reste dans S03 seule ; la Journée IA n'est citée que comme
+ * Aucun prix, aucun remboursement : la règle de remboursement reste dans S03 seule ; la Journée IA n'est citée que comme
  * moyen de lancer les quatre gestes.
  */
 export function ficheLoiIa(): FicheTextes {
@@ -102,7 +102,7 @@ export function ficheLoiIa(): FicheTextes {
           {
             affirmation: "« La règle a été supprimée. »",
             reponse:
-              "Faux : elle a été réécrite en 2026. Vous devez agir, sans avoir à garantir le niveau de chaque salarié.",
+              "Faux : elle a été réécrite en 2026. Vous devez agir, sans avoir à répondre du niveau de chaque salarié.",
           },
         ],
       },
