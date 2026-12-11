@@ -162,6 +162,15 @@ export function themeDeBase(m: ModeleFiche): Theme {
     hauteurAppel: 26,
   };
 }
+/**
+ * Le thème commun des maquettes (contact mocha + disque brique, pied brique, mise en avant brique) : la base
+ * « etapes », quelle que soit la disposition de la fiche. Les pages sur mesure s'en servent pour `Contact` et `Pied`.
+ */
+export function themeMaquette(m: ModeleFiche): Theme {
+  const { hauteurHero: _h, ...textes } = m.textes;
+  return themeDeBase({ ...m, textes: { ...textes, carteStyle: "etapes" } });
+}
+
 export function Logo({ hauteur }: { hauteur: number }) {
   const logo = lireLogo("couleur");
   if (!logo) return null;
