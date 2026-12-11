@@ -59,3 +59,47 @@ Contrôles relancés : voir `CONTROLES.md` (tous à 0). Chaque ligne : **appliqu
 
 - Les deux nouveaux e-mails d'aperçu (« Commande non attribuée », « Relevé mensuel ») reprennent les noms de modèles de l'inventaire ; aucun texte n'est écrit.
 - `pnpm-lock.yaml` : non touché, aucune installation lancée.
+
+## Second jury (CORRECTIONS.md, jury 2) : section B, section C et exigence du fondateur
+
+Contrôles relancés : voir `CONTROLES.md` (tout à 0, passe au rendu comprise).
+
+### Section B · P0
+
+1. Écrans « Existant » et « Lot 3 » : **appliquée en partie**. Les 9 écrans « Existant » sont redessinés en schémas d'après le code (tableaux d'exemple, état vide, DAS2 en carte d'export ; le Registre devient « Contrôle du registre »). **Non appliquée** : les captures de la console réelle, impossibles sans accès à la console ; chaque schéma le dit à l'écran. Le « Lot 3 » reste en emplacements : ce sont des décisions en attente de Will, il n'y a rien à dessiner.
+2. C-06 Commissions à 1280 px : **appliquée** (Produit fusionné avec Entreprise, boutons courts, filtres à la ligne ; aucun `.tw` ne dépasse, tous onglets, mesuré).
+3. Parité de Camille : **appliquée en grande partie**. Vigilance « À fournir » partout, identité « Validée », 7 ventes dont 6 trouvées par elle, texte de page « J'aide les dirigeants de Lyon… ». **Non appliquée** : un fichier de données unique lu par les deux maquettes (voir section C).
+
+### Section B · P1
+
+4. Genre (« Active » / « signé par la personne ») : **appliquée**.
+5. `presenteeComme` dans la fiche et la liste, apporteur d'exemple au neutre (Julien Garnier) : **appliquée**.
+6. C-02 Pilotage : **appliquée en partie**. « À faire maintenant » et « Les chiffres clés » ouverts, huit blocs repliés. Le nombre de mots (300) n'est pas mesuré : les graphiques et tableaux repliés comptent encore dans la page.
+7. Graphiques au téléphone à 15 px minimum : **appliquée** (mesuré à 390 px).
+8. Fin de contrat (Kbis, retrait du réseau, notification, archive) : **appliquée**, note de maquette retirée.
+9. Invitation groupée (`equipe.invitation_groupee`, éteinte par défaut) : **appliquée**.
+10. Comptes bancaires : détail d'une demande, RIB (quatre derniers caractères), nouvelle demande au nom de l'apporteur : **appliquée**.
+11. Modèles d'e-mails : **non appliquée**. Les 18 gabarits restants ne sont pas reproduits ; une note à l'écran dit pourquoi ils sont exclus. La liste exacte est à relever dans le code.
+12. `SPEC-CHANGEMENTS.md` remise d'accord avec l'écran : **appliquée**.
+13. Liaisons front/back : **non appliquée**. Le lot prévu de chaque bouton « a-creer » n'est écrit nulle part dans le dépôt de la maquette ; en inventer un serait faux. À faire avec le planning des lots. Les nouvelles commandes (`B-CON-864` à `B-CON-970`) sont toutes « a-creer », sauf l'export DAS2.
+
+### Section B · P2
+
+14. Tuile « En attente de l'attestation de vigilance » : **appliquée**.
+15. Challenges et primes plus courts : **non appliquée** (repli des tuiles secondaires à arbitrer). L'onglet ajouté « Valider un challenge » est lui-même court.
+
+### Section C
+
+1. Passe navigateur au contrôle : **appliquée** (tailles calculées SVG compris, débordement des tableaux, aux deux largeurs). Elle tourne hors du dépôt ; le résultat est dans `CONTROLES.md`. Le chevauchement des libellés de la barre du bas concerne l'espace, pas la console.
+2. Jeu de données unique : **non appliquée** (deux fichiers HTML autonomes, alignés à la main sur les faits de Camille).
+3. Charte d'abord (offre 10 000 € HT) : **non appliquée**, décision de Will puis charte, hors de cette maquette.
+4. Règle de genre écrite : **appliquée** pour la console (section 7 de `SPEC-CHANGEMENTS.md`, exemples elle / lui / neutre dans la liste des apporteurs).
+
+### Exigence du fondateur : Challenges vérifiables avant validation
+
+**Appliquée** : onglet « Valider un challenge » (C-07) : « Voir comme l'apporteur » (carte et escalier, Ordinateur et Mobile), aperçu de l'e-mail d'annonce tel que reçu, aperçu de la page publique, récapitulatif (période, conditions, paliers, récompenses, budget prévu, apporteurs concernés), contrôles de conformité (textes interdits, aucun décompte, aucun classement), états Brouillon / À valider / Publié / Terminé / Primes à valider, puis « Valider et publier ». Le budget et le nombre d'apporteurs sont des chiffres d'exemple.
+
+### Divers
+
+- Aucun changement de `pnpm-lock.yaml`, de `src/`, de `.github/` ni de `package.json`. Branche non rebasée.
+
