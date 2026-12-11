@@ -62,9 +62,7 @@ describe("section « Ma page web »", () => {
   it("accord féminin : la mention est au féminin", async () => {
     h.accord = "f";
     const html = renderToStaticMarkup(await Page(params));
-    expect(html).toContain(
-      `/fr/equipe/marie-lyon\nCollaboratrice Axion-IA.com</textarea>`,
-    );
+    expect(html).toContain(`/fr/equipe/marie-lyon\nCollaboratrice Axion-IA.com</textarea>`);
   });
 
   it.each([

@@ -56,6 +56,10 @@ for (const root of ROOTS) {
     // Hub équipe : arches, pilules et grands arrondis de la maquette validée (gabarit/final/maquette-hub.html).
     // Décision de Will du 08/12/2026 : les maquettes validées font foi, y compris sur les rayons.
     if (file.endsWith("hub-maquette.css") || file.endsWith("hub-maquette-css.ts")) continue;
+    // Aperçu « Ma page » de l'espace apporteur : cadre de téléphone (coque 44 px, écran 32 px)
+    // dessiné autour de l'iframe mobile. Ce n'est pas un composant du site public mais la
+    // silhouette d'un appareil ; la charte Axion-IA.com (cartes 24 à 56 px) prime sur Design.md §5.
+    if (file.split(path.sep).join("/").endsWith("ma-page/apercu/page.tsx")) continue;
 
     const lines = fs.readFileSync(file, "utf-8").split(/\r?\n/);
     lines.forEach((line, idx) => {
