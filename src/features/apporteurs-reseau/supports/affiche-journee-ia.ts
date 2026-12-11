@@ -74,8 +74,9 @@ export const PROMESSE = {
   gains1: "de gains ",
   gains2: "identifiés",
   gains3: " par an.",
-  plancherGras: `${SEUIL_EUR}, c'est le plancher, pas le plafond${NB}:`,
-  plancher: " votre rapport chiffre tous les gains trouvés chez vous.",
+  // A6 (11/12/2026) : « Sinon, remboursée » juste sous « … de gains identifiés par an » ; aucune promesse de gain acquis.
+  plancherGras: "Sinon, la journée est remboursée.",
+  plancher: " Votre rapport chiffre les gains trouvés chez vous.",
   prix: `${PRIX_HT}`,
   gain: `${SEUIL_EUR}`,
   fois: `Plus de ${FOIS_LE_PRIX}${NB}fois le${NB}prix.`,
@@ -110,7 +111,7 @@ export const GAINS_RECTO: readonly {
 }[] = [
   {
     titre: `Au moins ${SEUIL_EUR} trouvés`,
-    texte: "Chiffrés chez vous. Sinon, journée remboursée intégralement.",
+    texte: "Sinon, journée remboursée intégralement. Gains chiffrés chez vous.",
     etoiles: "*",
     val: { haut: "par an", grand: `${SEUIL_EUR}` },
   },
@@ -149,9 +150,9 @@ export const TOTAL_PILE = {
   prix: `${PRIX_HT}`,
   fin: ", une fois.",
   pers: `Moins de ${PAR_PERSONNE}${NB}€${NB}HT par personne formée (groupe de ${EFFECTIF_MAX}).`,
-  pire: "Au pire, remboursée intégralement.",
+  pire: "Sinon, remboursée intégralement.",
   etoile: "*",
-  mieux: " Au mieux, des années de gains.",
+  mieux: " Gains chiffrés, non encaissés.",
 } as const;
 
 const FIN_MENTION = `Conditions${NB}: axion-ia.com/conditions-generales. AXION IA SAS, RCS 108${NB}018${NB}631.`;

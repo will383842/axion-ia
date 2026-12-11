@@ -160,6 +160,19 @@ describe("textes de l'affiche V2.2 : les règles de la Journée IA", () => {
     expect(texte).toContain("Tout cela, pour");
     expect(texte).toContain("Moins de 100 € HT par personne formée (groupe de 15).");
   });
+  it("A6 : « Sinon, remboursée » juste à côté de « Au moins 10 000 € … par an », aucun gain promis comme acquis", () => {
+    const { PROMESSE, GAINS_RECTO, TOTAL_PILE, ENTETE_VERSO } = AFFICHE;
+    // Héros : la ligne qui suit « … de gains identifiés par an. » commence par « Sinon ».
+    expect(PROMESSE.plancherGras).toMatch(/^Sinon, la journée est remboursée/);
+    // Première ligne de la pile : le titre « Au moins 10 000 € trouvés » (valeur « par an »), puis « Sinon ».
+    expect(GAINS_RECTO[0]!.val.haut).toBe("par an");
+    expect(GAINS_RECTO[0]!.texte).toMatch(/^Sinon, journée remboursée/);
+    // Verso : le titre « Au moins 10 000 € de gains identifiés par an. » est suivi de « Sinon, … remboursée ».
+    expect(ENTETE_VERSO.titre4).toMatch(/^Sinon, la journée est remboursée/);
+    expect(TOTAL_PILE.pire).toMatch(/^Sinon, remboursée/);
+    expect(texte).not.toMatch(/plancher, pas le plafond/);
+    expect(texte).not.toMatch(/Au mieux|des années de gains|Au pire/);
+  });
 });
 
 describe("couleurs : celles de la page web v4, d'après la réponse « présentée comme »", () => {
