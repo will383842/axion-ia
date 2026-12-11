@@ -10,6 +10,7 @@
  * Module PUR : aucune base, aucun Next, aucun Redis.
  */
 
+import { SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER } from "@/content/pricing";
 import type { BarriereRelecture } from "./barrieres-publication";
 
@@ -34,13 +35,12 @@ function normaliser(texte: string): string {
 // « journee ia », « journee d ia », « journee de l ia », « journees ia », « /journee-ia »,
 // « journee d intelligence artificielle », « journee intelligence artificielle » (normalisé).
 const RE_JOURNEE_IA = /journees?(?:\s+(?:de\s+l|de|d))?\s*(?:ia\b|intelligence\s+artificielle)/;
-// Garantie réelle (GARANTIE_PHRASE de journee-ia-commun.ts) et formule « satisfait ou remboursé ».
-const RE_GARANTIE =
-  /satisfait\s+ou\s+rembours|n atteignent\s+pas\s+3\s+fois\s+le\s+prix\s+ht|3\s+fois\s+le\s+prix\s+ht\s+de\s+la\s+journee/;
+// Règle de remboursement réelle (GARANTIE_PHRASE de journee-ia-commun.ts : seuil fixe de gains) et formule « satisfait ou remboursé ».
+const RE_GARANTIE = /satisfait\s+ou\s+rembours|n atteignent\s+pas\s+10\s*000\s+(?:eur\s+)?ht/;
 
-/** Montants de l'offre : HT (SSOT pricing.ts), TTC à 20 %, seuil de garantie 3 × HT. */
+/** Montants de l'offre : HT (SSOT pricing.ts), TTC à 20 %, seuil de remboursement (10 000 € HT, règle unique). */
 const PRIX_HT = JOURNEE_IA_TIER.priceFlat ?? 1490;
-const MONTANTS_OFFRE: ReadonlyArray<number> = [PRIX_HT, Math.round(PRIX_HT * 1.2), PRIX_HT * 3];
+const MONTANTS_OFFRE: ReadonlyArray<number> = [PRIX_HT, Math.round(PRIX_HT * 1.2), SEUIL_REMBOURSEMENT_EUR];
 
 const ENTITES: ReadonlyArray<readonly [RegExp, string]> = [
   [/&nbsp;|&#160;|&#xa0;|&thinsp;|&#8239;/gi, " "],

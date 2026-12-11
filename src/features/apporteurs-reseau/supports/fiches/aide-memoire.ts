@@ -26,7 +26,7 @@ export function ficheAideMemoire(dateFiche: string): AideMemoireTextes {
     },
     nePasDire: {
       titre: "Ce que vous ne dites pas",
-      liste: ["Le prix", "La garantie", "Les détails de la mission"],
+      liste: ["Le prix", "Le remboursement", "Les détails de la mission"],
       note: "Axion-IA.com les présente au dirigeant. Vous n’avez rien à chiffrer ni à négocier.",
     },
     motJuste: {

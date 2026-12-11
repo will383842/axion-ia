@@ -24,6 +24,7 @@ import {
   JOURNEE_IA_TIER,
   getTierById,
   type PricingTier,
+  formatAmount,
   formatTierPrice,
 } from "@/content/pricing";
 import {
@@ -32,7 +33,7 @@ import {
   DELAI_RAPPORT_JOURS_OUVRES,
   DEROULE_JOURNEE_IA,
   GARANTIE_PHRASE,
-  MULTIPLE_GARANTIE,
+  SEUIL_REMBOURSEMENT_EUR,
   RAPPORT_COMPLET,
   lienDiagnostic,
 } from "@/content/journee-ia-commun";
@@ -144,6 +145,7 @@ export default async function PricingPage({ params }: Props) {
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const prixJournee = formatTierPrice(JOURNEE_IA_TIER, loc);
+  const seuilEn = formatAmount(SEUIL_REMBOURSEMENT_EUR, "en");
   const surDevis = libelleSurDevisEcrit(loc);
 
   // Titre/description meta réutilisés à l'identique (SSOT avec generateMetadata)
@@ -153,7 +155,7 @@ export default async function PricingPage({ params }: Props) {
 
   const heroDesc = isFr
     ? `${RAPPORT_COMPLET} ${GARANTIE_PHRASE} Tout le reste — formations, audit approfondi, accompagnement individuel, mise en place de l'IA — est sur devis écrit, sous 48 h ouvrées.`
-    : `Full report within ${DELAI_RAPPORT_JOURS_OUVRES} business days after the day. If the gains identified in the report do not reach ${MULTIPLE_GARANTIE} times the price of the day excl. VAT, you are refunded on written request. Everything else — trainings, in-depth audit, 1-to-1 support, AI deployment — is on written quote, within 48 business hours.`;
+    : `Full report within ${DELAI_RAPPORT_JOURS_OUVRES} business days after the day. If the gains identified in the report do not reach ${seuilEn} per year, the day is refunded in full on written request. Everything else — trainings, in-depth audit, 1-to-1 support, AI deployment — is on written quote, within 48 business hours.`;
 
   // Accompagnement individuel : Collaborateur & Dirigeant × 1 jour + coaching régulier.
   // Les formats 2 jours ont été RETIRÉS de la vente (décision Will 2026-07-17).
@@ -278,7 +280,7 @@ export default async function PricingPage({ params }: Props) {
         {
           id: "prix-journee-ia",
           question: "How much does the AI Day cost?",
-          answer: `${prixJournee}, single price. A 2 to 4 h audit in the morning on your premises, 4 h of team training in the afternoon. Full report within ${DELAI_RAPPORT_JOURS_OUVRES} business days. If the gains identified in the report do not reach ${MULTIPLE_GARANTIE} times the price of the day excl. VAT, you are refunded on written request.`,
+          answer: `${prixJournee}, single price. A 2 to 4 h audit in the morning on your premises, 4 h of team training in the afternoon. Full report within ${DELAI_RAPPORT_JOURS_OUVRES} business days. If the gains identified in the report do not reach ${seuilEn} per year, the day is refunded in full on written request.`,
         },
         {
           id: "prix-formation-ia",

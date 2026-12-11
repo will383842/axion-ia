@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { render } from "@testing-library/react";
 import { ficheDepuisWilliams, fichePublique } from "@/lib/equipe";
 import { ProfilCollaborateur } from "../ProfilCollaborateur";
@@ -125,7 +126,8 @@ describe("fiche Williams rendue — accessibilité et contenu", () => {
 
   it("aucun mot interdit dans le HTML", () => {
     const { container } = rendre();
-    expect(container.textContent).not.toMatch(
+    // Le seul « € » admis est le seuil de la règle de remboursement (GARANTIE_PHRASE, mot pour mot).
+    expect((container.textContent ?? "").replace(GARANTIE_PHRASE, "")).not.toMatch(
       /Grenoble|freelance|agence(?! immobilière)|€|restructuration/i,
     );
   });

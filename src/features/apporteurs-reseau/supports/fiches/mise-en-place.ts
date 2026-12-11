@@ -2,9 +2,10 @@ import type { FicheTextes } from "../types";
 import { APPEL_DIAGNOSTIC } from "./commun";
 
 /**
- * S07 : les textes de `TEXTES-CLIENTS-CLARTE.md` § S07. Aucun montant : tout est sur devis. Aucune durée (le
- * catalogue n'en donne pas pour le pilote). Vocabulaire retiré : agents, CRM et ERP, intégrations, sans code,
- * cas d’usage, déploiement transverse, grand programme.
+ * S07 « Mettre l'IA au travail » : les textes de `TEXTES-CLIENTS-CLARTE.md` § S07, fusionnés le 11/12/2026 avec
+ * l'ancienne fiche S09 (sites web augmentés par l'IA) : une seule fiche pour l'installation, sans doublon. Aucun
+ * montant : tout est sur devis. Aucune durée (le catalogue n'en donne pas pour le pilote). Vocabulaire retiré :
+ * agents, CRM et ERP, intégrations, sans code, cas d’usage, déploiement transverse, grand programme.
  */
 export function ficheMiseEnPlace(): FicheTextes {
   return {
@@ -36,8 +37,9 @@ export function ficheMiseEnPlace(): FicheTextes {
       },
       {
         numero: "2",
-        titre: "Assistant pour vos clients",
-        texte: "Il répond à leurs questions sur votre site.",
+        titre: "Un assistant sur votre site",
+        texte:
+          "Il répond à vos clients jour et nuit, à partir de vos pages et de vos documents. Sans refaire le site.",
       },
       {
         numero: "3",
@@ -91,5 +93,7 @@ export function ficheMiseEnPlace(): FicheTextes {
       },
     ],
     appel: APPEL_DIAGNOSTIC,
+    bonus:
+      "Sites vitrines et boutiques en ligne (Shopify, WooCommerce, PrestaShop, WordPress, Magento ou autre). Hébergement en Union européenne, conforme RGPD ; vos contenus ne servent pas à entraîner de modèle tiers.",
   };
 }

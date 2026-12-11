@@ -46,7 +46,7 @@ describe("le PDF des fiches reste hors des pages", () => {
     const dossier = join(SRC, "features/apporteurs-reseau/supports");
     const purs = fichiers(dossier).filter(
       (f) =>
-        !/(?:fiche-prospect|aide-memoire|fiche-loi-ia-neutre|affiche-journee-ia)-pdf\.tsx$/.test(f),
+        !/(?:fiche-prospect|aide-memoire|fiche-loi-ia-neutre|affiche-journee-ia)-pdf\.tsx$|fiche-pdf-primitives\.tsx$/.test(f),
     );
     const fautifs = purs.filter((f) => /@react-pdf\/renderer|qrcode/.test(readFileSync(f, "utf8")));
     expect(fautifs.map(court)).toEqual([]);

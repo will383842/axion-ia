@@ -366,7 +366,15 @@ export function Hero({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
   );
 }
 
-export function Arche({ texte, hauteurHero, fp }: { texte: string; hauteurHero: number; fp: number }) {
+export function Arche({
+  texte,
+  hauteurHero,
+  fp,
+}: {
+  texte: string;
+  hauteurHero: number;
+  fp: number;
+}) {
   if (!texte) return null;
   const w = mm(40);
   const h = mm(54);
@@ -695,7 +703,7 @@ export function FondArrondi({
 export const LARGEUR_BLOC = L - 2 * MARGE;
 
 export function Vedette({ b, fp }: { b: Extract<BlocFiche, { type: "vedette" }>; fp: number }) {
-  const hauteur = b.garantie ? 52 : 30;
+  const hauteur = 30;
   return (
     <View
       style={{
@@ -758,97 +766,6 @@ export function Vedette({ b, fp }: { b: Extract<BlocFiche, { type: "vedette" }>;
           {txt(b.prixSous)}
         </Text>
       </View>
-      {b.garantie ? (
-        <View style={{ position: "absolute", left: mm(7), right: mm(7), top: mm(27) }}>
-          <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 10.5, color: C.miel }}>
-            {txt(b.garantie.etiquette)}
-          </Text>
-          <Text
-            style={{
-              fontFamily: F.sans,
-              fontWeight: GRAS,
-              fontSize: 10.5,
-              lineHeight: 1.3,
-              color: C.papier,
-              marginTop: mm(0.8),
-            }}
-          >
-            {txt(b.garantie.phrase)}
-          </Text>
-          <Text
-            style={{
-              fontFamily: F.sans,
-              fontSize: 10.5,
-              lineHeight: 1.3,
-              color: C.papier,
-              marginTop: mm(0.8),
-            }}
-          >
-            {txt(b.garantie.condition)}
-          </Text>
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-export function Garantie({
-  b,
-  m,
-  fp,
-}: {
-  b: Extract<BlocFiche, { type: "garantie" }>;
-  m: ModeleFiche;
-  fp: number;
-}) {
-  return (
-    <View
-      style={{
-        marginHorizontal: mm(MARGE + fp),
-        borderWidth: mm(1.2),
-        borderColor: C.brique,
-        borderRadius: mm(7),
-        backgroundColor: C.papier,
-        paddingVertical: mm(5),
-        paddingHorizontal: mm(7),
-      }}
-    >
-      <View
-        style={{
-          position: "absolute",
-          top: -mm(4.8),
-          left: mm(6),
-          backgroundColor: m.couleurs.accent === C.brique ? C.braise : m.couleurs.accent,
-          borderRadius: 99,
-          paddingVertical: mm(0.5),
-          paddingHorizontal: mm(4),
-        }}
-      >
-        <Text
-          style={{
-            fontFamily: F.sans,
-            fontWeight: GRAS,
-            fontSize: 11.5,
-            color: m.couleurs.surAccent,
-          }}
-        >
-          {txt(b.etiquette)}
-        </Text>
-      </View>
-      <Text
-        style={{
-          fontFamily: F.sans,
-          fontWeight: GRAS,
-          fontSize: 12,
-          lineHeight: 1.35,
-          color: C.texte,
-        }}
-      >
-        {txt(b.phrase)}
-      </Text>
-      <Text style={{ fontFamily: F.sans, fontSize: 10.5, color: C.texteDoux, marginTop: mm(2) }}>
-        {txt(b.condition)}
-      </Text>
     </View>
   );
 }
@@ -1382,7 +1299,6 @@ export function Bloc({ b, m, t, fp }: { b: BlocFiche; m: ModeleFiche; t: Theme; 
   if (b.type === "note") return <Note b={b} fp={fp} largeur={b.largeur ?? LARGEUR_BLOC} />;
   if (b.type === "lignes") return <Lignes b={b} fp={fp} largeur={LARGEUR_BLOC} marge={MARGE} />;
   if (b.type === "vedette") return <Vedette b={b} fp={fp} />;
-  if (b.type === "garantie") return <Garantie b={b} m={m} fp={fp} />;
   if (b.type === "test") return <Test b={b} fp={fp} />;
   if (b.type === "vrai-faux") return <VraiFaux b={b} fp={fp} />;
   if (b.type === "pas") return <Pas b={b} fp={fp} />;
@@ -1632,4 +1548,3 @@ export function Pied({
     </View>
   );
 }
-

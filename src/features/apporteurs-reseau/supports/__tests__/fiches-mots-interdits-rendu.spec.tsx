@@ -23,7 +23,6 @@ const CLES = [
   "formation",
   "audit",
   "dirigeants",
-  "sites-web",
   "mise-en-place",
   "prochaine-etape",
   "loi-ia",

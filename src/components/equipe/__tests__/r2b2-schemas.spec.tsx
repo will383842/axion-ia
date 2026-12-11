@@ -394,7 +394,7 @@ describe("Journée IA de Williams — contenu réel", () => {
 
   it("12 mots au plus par puce, sauf la garantie et sa condition", () => {
     const { container } = rendreJournee();
-    const exemptees = new Set([GARANTIE_PHRASE, CONDITION_GARANTIE]);
+    const exemptees = new Set<string>([GARANTIE_PHRASE, CONDITION_GARANTIE]);
     const puces = Array.from(container.querySelectorAll("ol > li ul > li"));
     expect(puces.length).toBeGreaterThan(0);
     for (const puce of puces) {

@@ -4,9 +4,10 @@ import {
   CONDITION_GARANTIE,
   DEDUCTION_JOURNEE_IA,
   GARANTIE_PHRASE,
+  prixJourneeTtcEur,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
-import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
+import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
 
 import { CATALOGUE_FICHES, ficheServie } from "../catalogue";
 import { ficheAudit } from "../fiches/audit";
@@ -80,8 +81,16 @@ describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
   it("le seul prix est celui de la Journée IA (jamais en dur) ; le seuil de la déduction vient du code", () => {
     const sansDeduction = texte.replace(remplacerJetons(DEDUCTION_JOURNEE_IA), "");
     const montants = sansDeduction.match(/\d[\d\s  ]*\s?€/g) ?? [];
-    const attendu = formatTierPrice(JOURNEE_IA_TIER, "fr", { compact: true });
-    for (const mt of montants) expect(attendu.replace(/\s/g, "")).toContain(mt.replace(/\s/g, ""));
+    // Le prix HT, et son TTC calculé (fiche Services seulement) : jamais un autre montant.
+    const attendu = [
+      formatTierPrice(JOURNEE_IA_TIER, "fr", { compact: true }),
+      formatAmount(prixJourneeTtcEur(), "fr", { compact: true }),
+    ].map((x) => x.replace(/\s/g, ""));
+    for (const mt of montants)
+      expect(
+        attendu.some((a) => a.includes(mt.replace(/\s/g, ""))),
+        mt,
+      ).toBe(true);
     expect(formatTierPrice(JOURNEE_IA_TIER)).toMatch(/€/);
   });
   it("l'appel à l'action est le Diagnostic IA gratuit de 45 minutes, sans engagement", () => {
@@ -90,13 +99,11 @@ describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
     expect(texte).toContain("45 minutes");
     expect(texte).toContain("sans engagement");
   });
-  it("la garantie est citée mot pour mot (apostrophes ’ comprises) là où la fiche la porte", () => {
-    if (f.cle !== "services") {
-      expect(texte).not.toMatch(/garantie|rembours/i);
-      return;
-    }
-    expect(texte).toContain(GARANTIE_PHRASE);
-    expect(texte).toContain(CONDITION_GARANTIE);
+  it("aucune fiche (Services comprise) ne porte la règle de remboursement : elle vit sur l'affiche Journée IA", () => {
+    expect(texte).not.toMatch(/garanti|rembours/i);
+    expect(texte).not.toContain(GARANTIE_PHRASE);
+    expect(texte).not.toContain(CONDITION_GARANTIE);
+    expect(texte).not.toMatch(/fois le prix/i);
   });
   it("chaque paragraphe tient en 40 mots au plus, hors la déduction (phrase juridique du code)", () => {
     for (const ligne of texte.split("\n")) {
@@ -124,10 +131,12 @@ describe("les services", () => {
     expect(f.cartes.every((c) => c.pastille === "Sur devis")).toBe(true);
     expect(f.avant[0]).toMatchObject({ type: "vedette", prix: formatTierPrice(JOURNEE_IA_TIER) });
   });
-  it("la garantie de la Journée IA est dans la vedette, mot pour mot", () => {
-    expect(f.avant[0]).toMatchObject({
-      garantie: { phrase: `« ${GARANTIE_PHRASE} »`, condition: CONDITION_GARANTIE },
-    });
+  it("la vedette donne le prix HT et TTC et renvoie à la fiche Journée IA, sans remboursement", () => {
+    const v = f.avant[0];
+    expect(v).toMatchObject({ type: "vedette", prix: formatTierPrice(JOURNEE_IA_TIER) });
+    expect(v).not.toHaveProperty("garantie");
+    expect(JSON.stringify(v)).toContain(formatAmount(prixJourneeTtcEur(), "fr", { compact: true }));
+    expect(JSON.stringify(v)).toContain("fiche « La Journée IA »");
   });
 });
 
@@ -173,7 +182,7 @@ describe("la mise en place (S07)", () => {
   it("six tuiles, dans l'ordre du texte, sans le jargon retiré", () => {
     expect(f.cartes.map((c) => c.titre)).toEqual([
       "Assistants",
-      "Assistant pour vos clients",
+      "Un assistant sur votre site",
       "Vos logiciels de gestion et de suivi clients",
       "Documents",
       "Logiciels reliés",
@@ -250,14 +259,13 @@ describe("la mention contractuelle", () => {
 });
 
 describe("le catalogue", () => {
-  it("liste blanche : les 11 fiches validées par Will (décision du 11/12/2026)", () => {
+  it("liste blanche : les 10 fiches validées par Will (S09 fusionnée dans S07, décision du 11/12/2026)", () => {
     expect(CATALOGUE_FICHES.map((c) => [c.id, c.cle, c.format, c.valideeParWill])).toEqual([
       ["S03", "journee-ia", "A4", true],
       ["S02", "services", "A4", true],
       ["S05", "formation", "A4", true],
       ["S06", "audit", "A4", true],
       ["S08", "dirigeants", "A4", true],
-      ["S09", "sites-web", "A4", true],
       ["S11", "aide-memoire", "A4", true],
       ["S07", "mise-en-place", "A4", true],
       ["S10", "prochaine-etape", "A5", true],

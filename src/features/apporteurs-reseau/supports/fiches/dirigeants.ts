@@ -1,3 +1,5 @@
+import { DUREE_RDV } from "@/content/offre";
+
 import type { FicheTextes } from "../types";
 import { APPEL_DIAGNOSTIC } from "./commun";
 
@@ -51,8 +53,7 @@ export function ficheDirigeants(): FicheTextes {
     avant: [],
     apres: [],
     appel: APPEL_DIAGNOSTIC,
-    bonus:
-      "Vous obtenez des priorités claires et écrites, que vous pouvez relire et transmettre.\nComment ça se passe : 1. Diagnostic IA gratuit de 45 minutes. 2. Nous préparons la journée sur votre secteur et votre poste. 3. La journée, 7 à 8 h. 4. Votre note écrite sous 7 jours.",
+    bonus: `Vous obtenez des priorités claires et écrites, que vous pouvez relire et transmettre.\nComment ça se passe : 1. Diagnostic IA gratuit de ${DUREE_RDV}. 2. Nous préparons la journée sur votre secteur et votre poste. 3. La journée, 7 à 8 h. 4. Votre note écrite sous 7 jours.`,
     mise: {
       gauche: "Sur devis · confidentialité totale",
       droite: "Un seul interlocuteur chez Axion-IA.com",
