@@ -21,7 +21,7 @@ async function publication(ctx: ContexteGabarit) {
   const avecMetier = Boolean(ctx.p.metier);
   return Racine(ctx, [
     FondHeros(1080, 1440, F, { pas: 10 }),
-    RubanSocle(-80, 1368, 1240, 62, 2.2, 28, 90),
+    RubanSocle(ctx, -80, 1368, 1240, 62, 2.2, 28, 90),
     Arche(ctx, 290, 150, 500, 660, 1.4),
     CarteDep(ctx, 84, 556, 236, 270, 1.3, -5),
     avecMetier ? CarteMetier(ctx, 774, 610, 222, 200, 1.3, 4) : null,

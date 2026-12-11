@@ -24,7 +24,7 @@ export interface PropsVueKitReseaux {
   /** Le réseau demandé par l'adresse ; inconnu ou absent : le premier du kit. */
   readonly reseauDemande?: string | undefined;
   /** Kit « sans page » : bandeau d'invitation ; `refus` = la personne a dit « Je ne souhaite pas de page » (lien discret). */
-  readonly sansPage?: { readonly refus: boolean } | undefined;
+  readonly sansPage?: { readonly refus: boolean; readonly photo?: boolean } | undefined;
 }
 
 export function VueKitReseaux({
@@ -54,7 +54,9 @@ export function VueKitReseaux({
             </p>
           ) : (
             <>
-              <p className="text-[18px] leading-relaxed">{T.sansPage.ligne}</p>
+              <p className="text-[18px] leading-relaxed">
+                {sansPage.photo ? T.sansPage.lignePhoto : T.sansPage.ligne}
+              </p>
               <a href={lienOnglet(ctx, "/ma-page")} className={BOUTON}>
                 {T.sansPage.creer}
               </a>
