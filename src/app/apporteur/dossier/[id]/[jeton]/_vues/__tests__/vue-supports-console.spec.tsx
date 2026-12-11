@@ -11,7 +11,10 @@ vi.mock("@/features/apporteurs-reseau/carte-code", async (importOriginal) => ({
   lireCodeCarte: h.lire,
 }));
 
-import { COULEURS_CARTE, PALETTES_CARTE } from "@/features/apporteurs-reseau/carte-visite-palettes";
+import {
+  COULEURS_FIXES_CARTE,
+  PALETTES_CARTE,
+} from "@/features/apporteurs-reseau/carte-visite-palettes";
 
 import { VueSupports } from "../VueSupports";
 
@@ -40,7 +43,7 @@ describe("VueSupports en console", () => {
     );
     expect(html).toContain('data-carte="recto"');
     expect(html).toContain("data-carte-logo");
-    expect(html).toContain("axion-ia-logo-vectoriel-blanc-fond-sombre.svg");
+    expect(html).toContain("axion-ia-logo-vectoriel-couleur.svg");
     expect(html).toContain("data-carte-arche");
     expect(html).toContain("data-carte-bandeau");
     expect(html).not.toContain("supports/carte/pdf");
@@ -82,11 +85,11 @@ describe("VueSupports en console", () => {
     const n = PALETTES_CARTE.neutre;
     expect(html).toContain(`linear-gradient(170deg, ${n.tendre}, ${n.sol})`);
     expect(html).toContain("border-bottom:0");
-    expect(html).toContain(COULEURS_CARTE.ivoire);
-    expect(html).toContain("rotate(-2deg)");
-    expect(html).toContain("rotate(-3deg)");
+    expect(html).toContain(COULEURS_FIXES_CARTE.papier);
+    expect(html).toContain("rotate:-2deg");
+    expect(html).toContain("rotate:-3deg");
     expect(html).toContain("999px 999px 0 0");
-    expect(html).toContain("font-weight:800");
+    expect(html).toMatch(/class="[^"]*\bfont-extrabold\b/);
     expect(html).toContain("06 12 34 56 78");
     expect(html).not.toContain("<script");
     const sans = await rendu(null);

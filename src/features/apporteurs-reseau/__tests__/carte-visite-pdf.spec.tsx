@@ -170,19 +170,30 @@ describe("fidélité à la maquette", () => {
       { prenom: "Hugo", nom: "", telephone: null, email: "hugo@exemple.test" },
       { palette: "neutre", accord: "m", pageEnLigne: false, urlQr: URL_QR },
     );
-    expect(neutre.taillePrenom).toBe(30);
+    expect(neutre.taillePrenom).toBe(22);
     for (const format of FORMATS_CARTE) {
       expect(pages(await rendreCartePdf(neutre, format))).toBe(NB_PAGES[format]);
     }
   });
-  it("arche dégradée, pilule inclinée à -2°, pastille QR à -3° (source)", () => {
-    const src = readFileSync(
-      join(process.cwd(), "src/features/apporteurs-reseau/carte-visite-pdf.tsx"),
-      "utf8",
-    );
-    expect(src).toContain("rotate(-2deg)");
-    expect(src).toContain("rotate(-3deg)");
-    expect(src).toMatch(/de=\{p\.tendre\} vers=\{p\.sol\}/);
+  it("rend la carte (trois formats) pour Hugo, Maximilien et un prénom de 13 lettres, sur chaque palette", async () => {
+    const prenoms = ["Hugo", "Maximilien", "Bartholomeuse"];
+    expect(prenoms[2]?.length).toBe(13);
+    for (const palette of ["collaboratrice", "collaborateur", "neutre"] as const) {
+      for (const prenom of prenoms) {
+        const modele = modeleCarte(
+          { prenom, nom: "Marchand", telephone: "0612345678", email: "x@exemple.test" },
+          {
+            palette,
+            accord: palette === "collaboratrice" ? "f" : "m",
+            pageEnLigne: palette !== "neutre",
+            urlQr: URL_QR,
+          },
+        );
+        for (const format of FORMATS_CARTE) {
+          expect(pages(await rendreCartePdf(modele, format))).toBe(NB_PAGES[format]);
+        }
+      }
+    }
   });
 });
 
