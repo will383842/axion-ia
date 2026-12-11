@@ -4,6 +4,7 @@ import { Cta } from "@/components/marketing/Cta";
 import { prefetchPourHref } from "@/lib/prefetch-appel";
 import type { ContenuFiche, FichePublique } from "@/lib/equipe";
 import { depuisEquipe } from "@/lib/equipe/reponse-courte";
+import { PortraitCollaborateur } from "./PortraitCollaborateur";
 
 /**
  * Boutons d'action de la fiche (héros et appel final). Une catégorie qui déclare ses boutons
@@ -45,6 +46,9 @@ export function ActionsFiche({
     if (v4) {
       const hrefContact = contact?.href ?? `/contact?depuis=${depuis}`;
       const hrefAppel = `/appel?depuis=${depuis}`;
+      // Page de contact de la personne allumée (`contact`) : « Écrire à Prénom », avec sa petite photo (maquettes) ;
+      // éteinte : « Écrire à Axion-IA.com », vers le formulaire du site (contrat E1b, `liensContactFiche`).
+      const photo = contact && !fiche.estDirigeantPrincipal && fiche.photo?.src;
       return (
         <>
           <Link
@@ -53,8 +57,20 @@ export function ActionsFiche({
             className="btn b1"
             data-cta={suivi("contact")}
           >
+            {photo ? (
+              <span className="mini" aria-hidden="true">
+                <PortraitCollaborateur fiche={fiche} carre decoratif sizes="28px" />
+              </span>
+            ) : null}
             {contact?.libelle ?? "Écrire à Axion-IA.com"}
-            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+            <svg
+              className="ar-i"
+              viewBox="0 0 20 20"
+              width="20"
+              height="20"
+              aria-hidden="true"
+              focusable="false"
+            >
               <use href="#i-fl" />
             </svg>
           </Link>
@@ -67,7 +83,9 @@ export function ActionsFiche({
             <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
               <use href="#i-cam" />
             </svg>
-            Réserver un appel avec Axion-IA.com
+            <span>
+              Réserver un appel avec <span className="nw">Axion-IA.com</span>
+            </span>
           </Link>
         </>
       );
