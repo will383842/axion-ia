@@ -45,7 +45,7 @@ interface PageProps {
 
 export default async function MesSupportsPage({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
-  // Fiches allumées : la page devient « Mes supports » en trois familles ; éteintes : la carte seule, comme avant.
+  // Fiches allumées : la page devient « Mes supports » en familles visibles ; éteintes : la carte seule, comme avant.
   const fiches = supportsFichesActifs();
   const dossier =
     !(carteVisiteActive() || fiches) || id.toLowerCase() === ID_DOSSIER_EXEMPLE

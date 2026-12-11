@@ -1,4 +1,4 @@
-// Les textes de « Mes supports » (le hub à trois familles). Phrases courtes, aucun « ! »,
+// Les textes de « Mes supports » (le hub en familles visibles). Phrases courtes, aucun « ! »,
 // « Axion-IA.com » en entier. Les fiches elles-mêmes viennent du catalogue, jamais d'ici.
 
 export const MES_SUPPORTS = {
