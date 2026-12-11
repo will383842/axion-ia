@@ -29,8 +29,8 @@ import {
 } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
 
-/** Le littéral attendu : le rapport, puis la règle de l'affiche Journée IA (10 000 € HT de gains par an). */
-const GARANTIE_ACTUELLE = `Sous 10 jours ouvrés après la journée, vous recevez votre rapport complet : vos gains chiffrés, les tâches à automatiser classées par rentabilité, et votre plan d’action sur 90 jours. Si les gains identifiés dans votre rapport n’atteignent pas ${formatAmount(10000, "fr", { compact: true })} HT par an, la journée vous est remboursée intégralement, sur demande écrite.`;
+/** Le littéral attendu : le rapport, puis la règle de l'affiche Journée IA (10 000 € HT de gains par an), « intégralement » défini et renvoi à l'art. 47.10 (relecture #3576, A5). */
+const GARANTIE_ACTUELLE = `Sous 10 jours ouvrés après la journée, vous recevez votre rapport complet : vos gains chiffrés, les tâches à automatiser classées par rentabilité, et votre plan d’action sur 90 jours. Si les gains identifiés dans votre rapport n’atteignent pas ${formatAmount(10000, "fr", { compact: true })} HT par an, la journée vous est remboursée intégralement (prix TVA comprise, hors dépassements ; conditions : CGV art. 47.10), sur demande écrite.`;
 
 /** Les deux textes qui portent la règle de remboursement : leur seul montant est le seuil. */
 const TEXTES_DE_LA_REGLE = ["GARANTIE", "GARANTIE_PHRASE"];

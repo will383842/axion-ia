@@ -63,6 +63,8 @@ const EXCEPTIONS: Readonly<Record<string, string>> = {
     "plafond de l'avoir que la console peut offrir (4 470 € HT, décision du 25/11/2026), distinct du seuil de remboursement",
   "src/server/qualiopi/devis/assistant/textes-rubriques.ts":
     "ancien paragraphe des devis déjà enregistrés, gardé pour être reconnu et remplacé (jamais imprimé)",
+  "src/server/qualiopi/documents/templates/archives/garantie-journee-ia-figee.ts":
+    "ancien paragraphe des conventions SIGNÉES v9 à v12, figé mot pour mot pour rejouer leur exemplaire signé (jamais imprimé sur une nouvelle pièce)",
   "src/server/qualiopi/devis/conditions-particulieres.ts":
     "commentaire sur l'ancien paragraphe des devis déjà enregistrés",
   "src/server/garanties-journee-ia/regles.ts": "idem : plafond de l'avoir offert",
