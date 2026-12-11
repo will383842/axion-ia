@@ -615,6 +615,7 @@ model Submission {
 // (relance, complément d'info). Historique propre + multi-réponses +
 // tracking delivery par message. Cf. ADR 0031 reply-system.
 
+/// rgpd: dossier-client — réponse écrite à la main à une personne ; les colonnes de livraison (L4a) ne portent aucune adresse en clair (motif masqué par redactEmail)
 model SubmissionReply {
   id                String                @id @default(cuid())
   submissionId      String                @map("submission_id") @db.Uuid
@@ -641,6 +642,13 @@ model SubmissionReply {
   templateUsed      String?               @map("template_used") @db.VarChar(40)
   /// Note privée admin sur cette réponse (jamais envoyée au user).
   internalNote      String?               @map("internal_note") @db.Text
+  /// Dernier événement de livraison reçu du relais : 'rebond-dur' | 'rebond-mou' | 'plainte'. Texte libre, pas d'énumération Postgres (L4a).
+  livraisonEvenement String?              @map("livraison_evenement") @db.VarChar(20)
+  livraisonLe       DateTime?             @map("livraison_le") @db.Timestamptz(3)
+  /// Motif donné par le serveur distant, adresses masquées (redactEmail) avant écriture.
+  livraisonMotif    String?               @map("livraison_motif") @db.Text
+  /// Alerte Telegram partie (idempotence, au-delà du verrou de 300 s du hub).
+  alerteLivraisonLe DateTime?             @map("alerte_livraison_le") @db.Timestamptz(3)
 
   submission    Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
   repliedByUser AdminUser? @relation(fields: [repliedByUserId], references: [id], onDelete: SetNull)
