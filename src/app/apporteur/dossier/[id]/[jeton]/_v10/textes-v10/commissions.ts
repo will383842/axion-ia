@@ -1,0 +1,100 @@
+/**
+ * Textes visibles de « Mes commissions » (E-05) du nouveau design de l'espace, et « Pourquoi ce montant ? ».
+ * Les phrases d'état et de virement viennent du fichier de l'ancienne page (`mes-commissions/textes.ts`) :
+ * mêmes mots, relus par la direction. Aucun taux, aucun identifiant, aucun montant écrit ici.
+ */
+import { SOUS_ONGLETS } from "../../textes-espace";
+
+export { texteEtat, TEXTES_COMMISSIONS as TEXTES_ANCIENS } from "../../mes-commissions/textes";
+
+export const TEXTES_COMMISSIONS_V10 = {
+  titre: "Mes commissions",
+  sousTitre: "Ce que vous allez recevoir, et quand.",
+  etiquetteOnglets: SOUS_ONGLETS.titre,
+  onglets: {
+    avenirEtVerse: "À venir et versé",
+    activite: "Mon activité",
+    factures: "Factures et relevés",
+    grille: "Grille",
+  },
+  prochainVersement: "Prochain versement",
+  autreVersement: "Virement à venir",
+  hors: "hors taxes",
+  avenirTitre: "À venir",
+  verseTitre: "Versé",
+  sansCommissionTitre: "Entreprises sans commission pour l'instant",
+  pourquoi: "Pourquoi ce montant ?",
+  pastille: {
+    versee: "Versée",
+    facturee: "Facture émise",
+    due: "Commission due",
+    autre: "En cours",
+  },
+  tiroir: {
+    prestation: "Prestation",
+    commission: "Commission",
+    paiement: "Paiement",
+    origine: "Origine",
+    versement: "Versement",
+  },
+  prestationDe: (nature: string | null, entreprise: string) =>
+    nature ? `${nature} pour ${entreprise}` : `Prestation vendue à ${entreprise}`,
+  prestationParrainage: "Parrainage",
+  commissionContrat: (montant: string) => `${montant} hors taxes, comme le prévoit votre contrat.`,
+  paiementOui: "L'entreprise a réglé sa facture en entier.",
+  origineVous: (le: string) => `Vous avez présenté cette entreprise le ${le}.`,
+  origineParrainage: "Commission de parrainage.",
+  versementAVenir: "À venir.",
+  videTitre: "Vos commissions apparaîtront ici",
+  videPhrase: "Dès qu'une entreprise que vous avez présentée aura réglé sa facture.",
+  commentTitre: "Comment lire cette page",
+} as const;
+
+/** Mise en forme seulement (aucun calcul) : les mêmes que l'ancienne page. */
+export const dateLongue = (d: Date): string =>
+  d.toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Paris",
+  });
+
+export const euros = (cents: number): string =>
+  `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+
+/** « Factures et relevés » (E-05b). Les phrases de l'ancienne page sont reprises mot pour mot (`TEXTES_ANCIENS`). */
+export const TEXTES_FACTURES_V10 = {
+  titre: "Factures et relevés",
+  intro:
+    "Vos autofactures sont émises automatiquement dès que le client a réglé la prestation en totalité. Vous les recevez aussi par e-mail.",
+  facturesTitre: "Mes factures",
+  relevesTitre: "Mes relevés mensuels",
+  relevesPhrase: "Chaque mois, un relevé récapitulatif du mois précédent vous est envoyé.",
+  facture: "Facture",
+  avoir: "Avoir",
+  telecharger: "Télécharger",
+  videPhrase: "Aucune pièce pour l'instant",
+  videAide: "Vos factures et vos relevés apparaîtront ici.",
+  numero: "Numéro",
+  montantHt: (m: string) => `${m} hors taxes`,
+  libelleFacture: (n: string) => `Facture ${n}`,
+  libelleAvoir: (n: string) => `Avoir ${n}`,
+  telechargerPieceAria: (genre: "facture" | "avoir", n: string) =>
+    `Télécharger ${genre === "facture" ? "la facture" : "l'avoir"} ${n}`,
+  telechargerReleveAria: (n: string) => `Télécharger le relevé ${n}`,
+} as const;
+
+/** « La grille » (E-05c). Aucun chiffre ici : tout vient de `grilleDeReference()`. */
+export const TEXTES_GRILLE_V10 = {
+  titre: "La grille",
+  intro: "Ce que prévoit votre contrat pour chaque type de prestation.",
+  sousContrat:
+    "Produits créés après la signature de votre contrat : annexe 1, A1.7. Les produits de votre contrat gardent la commission qui y figure.",
+  parPrestation: "Commission par prestation",
+  hors: "Montants hors taxes. Une commission est due dans les conditions de votre contrat.",
+  publiee: (le: string) =>
+    `Grille publiée le ${le} ; chaque ligne indique depuis quand son montant s'applique.`,
+  depuisLe: "Depuis le",
+  telechargerFiche: "Télécharger la fiche des commissions",
+  retourEspace: "Retour à mon espace",
+} as const;
