@@ -174,7 +174,7 @@ describe("les fiches de support en PDF", () => {
     expect(r.headers.get("cache-control")).toBe("private, no-store");
     expect(r.headers.get("x-robots-tag")).toContain("noindex");
   });
-  it.each(["autre", "loi-ia", "../carte", "", "S03", "__proto__"])(
+  it.each(["autre", "../carte", "", "S03", "__proto__"])(
     "404 neutre : clé « %s » hors liste blanche, sans même compter le débit",
     async (cle) => {
       expect((await appel(cle)).status).toBe(404);
@@ -214,11 +214,6 @@ describe("S04 « loi-ia » et S17 « paiement » : enregistrées, servies seulem
     );
     return [Number(m?.[1]), Number(m?.[2])];
   };
-  it.each(["loi-ia", "paiement"])("%s : 404 tant que Will n'a pas validé le texte", async (cle) => {
-    const r = await appel(cle);
-    expect(r.status).toBe(404);
-    expect(h.debits).toEqual([]);
-  });
   it("S04 validée : PDF client, A4 bureau ou 216 × 303 mm imprimeur, QR /c/<code>", async () => {
     h.toutValide = true;
     const b = await appel("loi-ia");

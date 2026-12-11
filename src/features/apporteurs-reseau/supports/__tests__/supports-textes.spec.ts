@@ -250,22 +250,20 @@ describe("la mention contractuelle", () => {
 });
 
 describe("le catalogue", () => {
-  it("liste blanche : S02 et S03 validées par Will ; toutes les autres en attente de sa validation (404)", () => {
+  it("liste blanche : les 11 fiches validées par Will (décision du 11/12/2026)", () => {
     expect(CATALOGUE_FICHES.map((c) => [c.id, c.cle, c.format, c.valideeParWill])).toEqual([
       ["S03", "journee-ia", "A4", true],
       ["S02", "services", "A4", true],
-      ["S05", "formation", "A4", false],
-      ["S06", "audit", "A4", false],
-      ["S08", "dirigeants", "A4", false],
-      ["S09", "sites-web", "A4", false],
-      ["S11", "aide-memoire", "A4", false],
-      ["S07", "mise-en-place", "A4", false],
-      ["S10", "prochaine-etape", "A5", false],
-      ["S04", "loi-ia", "A4", false],
-      ["S17", "paiement", "A4", false],
+      ["S05", "formation", "A4", true],
+      ["S06", "audit", "A4", true],
+      ["S08", "dirigeants", "A4", true],
+      ["S09", "sites-web", "A4", true],
+      ["S11", "aide-memoire", "A4", true],
+      ["S07", "mise-en-place", "A4", true],
+      ["S10", "prochaine-etape", "A5", true],
+      ["S04", "loi-ia", "A4", true],
+      ["S17", "paiement", "A4", true],
     ]);
-    for (const c of CATALOGUE_FICHES.filter((x) => !x.valideeParWill))
-      expect(ficheServie(c.cle)).toBeNull();
     expect(ficheServie("journee-ia")?.id).toBe("S03");
     for (const cle of ["", "autre", "../carte", "S03", "S10", "S17", "constructor", "__proto__"])
       expect(ficheServie(cle)).toBeNull();
