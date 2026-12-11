@@ -5,6 +5,7 @@
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import type { VuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
 
+import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
 import { EspaceCadre } from "../EspaceCadre";
 
 import { annulerRefusAction, refuserMaPageAction, validerApercuAction } from "./actions-v2";
@@ -282,6 +283,7 @@ export function MaPageV2({
       prenom={dossier.prenom}
       titre={T1.titre}
     >
+      {vue.slug === null ? <BandeauPageWeb base={base} /> : null}
       <p className="text-fg-soft mt-5 text-[18px] leading-relaxed">{T.intro}</p>
       <ul className="mt-4 grid gap-2 sm:grid-cols-3">
         {(["gratuit", "facultatif", "valider"] as const).map((p, i) => (

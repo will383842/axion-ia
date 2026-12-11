@@ -81,10 +81,10 @@ describe("table de vérité de la logique des étapes", () => {
           BASE,
           kit,
         );
-        expect(e.map((x) => x.cle)).toEqual(["page", "carte", "reseaux"]);
+        expect(e.map((x) => x.cle)).toEqual(["page", "reseaux", "carte"]);
         expect(e.filter((x) => x.fait)).toHaveLength(n);
         expect(toutEstFait(e)).toBe(n === 3);
-        expect(e[2]!.href).toBe(kit ? `${BASE}/supports/kit-reseaux` : `${BASE}/supports`);
+        expect(e[1]!.href).toBe(kit ? `${BASE}/supports/kit-reseaux` : `${BASE}/supports`);
         const html = rendre(page, carte, reseaux, kit);
         if (n === 3) expect(html).toBe("");
         else {
@@ -104,7 +104,7 @@ describe("table de vérité de la logique des étapes", () => {
 describe("ordre, liens et textes", () => {
   it("trois étapes numérotées dans l'ordre", () => {
     const html = rendre(false, false);
-    const ordre = ['data-etape="page"', 'data-etape="carte"', 'data-etape="reseaux"'].map((m) =>
+    const ordre = ['data-etape="page"', 'data-etape="reseaux"', 'data-etape="carte"'].map((m) =>
       html.indexOf(m),
     );
     expect(ordre.every((i) => i > 0)).toBe(true);
@@ -116,27 +116,39 @@ describe("ordre, liens et textes", () => {
   it("liens au bon id et jeton, jamais ceux d'un autre dossier", () => {
     const html = rendre(false, false);
     expect(html).toContain(`href="${BASE}/ma-page"`);
-    expect(html).toContain(`href="${BASE}/supports"`);
+    expect(rendre(true, false)).toContain(`href="${BASE}/supports"`);
     expect(html).not.toContain(AUTRE);
     const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!);
     expect(hrefs.every((x) => x.startsWith(BASE))).toBe(true);
   });
-  it("le libellé de l'étape 1 contient « Ma page web » (décision du fondateur)", () => {
-    expect(ETAPES_POUR_DEMARRER[0]!.bouton).toContain("Ma page web");
-    expect(rendre(false, false)).toContain("Ma page web");
+  it("les trois boutons : Faire ma page web, Récupérer mes visuels, Mes cartes et fiches", () => {
+    expect(ETAPES_POUR_DEMARRER.map((e) => e.bouton)).toEqual([
+      "Faire ma page web",
+      "Récupérer mes visuels",
+      "Mes cartes et fiches",
+    ]);
   });
-  it("aide de l'étape 1 seulement tant que la page n'est pas faite", () => {
-    expect(rendre(false, false)).toContain("Quelques réponses manquent encore.");
-    expect(rendre(true, false)).not.toContain("Quelques réponses manquent encore.");
+  it("page pas faite : étapes 2 et 3 grisées, sans lien, avec « Après la page »", () => {
+    const html = rendre(false, false);
+    expect(html.match(/data-grisee="oui"/g)?.length).toBe(2);
+    expect(html.match(/Faites d&#x27;abord votre page web/g)?.length).toBe(2);
+    expect(html.match(/Après la page/g)?.length).toBe(2);
+    expect(html.match(/href="/g)?.length).toBe(1);
   });
-  it("phrases : 10 mots au plus, aucun interdit, aucun « ! », aucun nombre", () => {
+  it("page faite : plus rien de grisé, trois liens", () => {
+    const html = rendre(true, false);
+    expect(html).not.toContain('data-grisee="oui"');
+    expect(html).not.toContain("Après la page");
+    expect(html.match(/href="/g)?.length).toBe(3);
+  });
+  it("phrases : 6 mots au plus, aucun interdit, aucun « ! », aucun nombre", () => {
     const tout = [
       ...PHRASES_POUR_DEMARRER,
       ...ETAPES_POUR_DEMARRER.map((e) => e.bouton),
       ...Object.values(TEXTES_POUR_DEMARRER),
     ];
     for (const e of ETAPES_POUR_DEMARRER) {
-      expect(e.phrase.split(/\s+/).length).toBeLessThanOrEqual(10);
+      expect(e.phrase.split(/\s+/).length).toBeLessThanOrEqual(6);
     }
     for (const t of tout) {
       expect(t).not.toMatch(INTERDITS_ESPACE);
@@ -207,9 +219,9 @@ describe("lecture des signaux", () => {
   });
   it("kit allumé : lien du kit ; éteint : Mes supports", async () => {
     h.kit = true;
-    expect((await lirePourDemarrer(dossier, BASE))[2]!.href).toBe(`${BASE}/supports/kit-reseaux`);
+    expect((await lirePourDemarrer(dossier, BASE))[1]!.href).toBe(`${BASE}/supports/kit-reseaux`);
     h.kit = false;
-    expect((await lirePourDemarrer(dossier, BASE))[2]!.href).toBe(`${BASE}/supports`);
+    expect((await lirePourDemarrer(dossier, BASE))[1]!.href).toBe(`${BASE}/supports`);
   });
 });
 

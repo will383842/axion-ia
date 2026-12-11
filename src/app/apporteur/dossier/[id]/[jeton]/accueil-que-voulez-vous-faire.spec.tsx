@@ -1,6 +1,5 @@
 // L'accueil « Que voulez-vous faire ? » (menu simplifié, interrupteur des fiches ALLUMÉ) : « À faire maintenant »
-// seulement s'il y a quelque chose, les quatre actions, « Votre premier jour » tant qu'aucune entreprise n'est
-// déclarée, « Où en sont mes entreprises ». Éteint : l'accueil d'avant, à l'identique. Montage de
+// seulement s'il y a quelque chose, les quatre actions, « Où en sont mes entreprises ». Éteint : l'accueil d'avant, à l'identique. Montage de
 // `l-accueil-montre-encart-et-annonce.spec.tsx`. Données FICTIVES.
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -146,7 +145,7 @@ const DECLARATION = {
 };
 
 describe("accueil simplifié (fiches allumées)", () => {
-  it("les quatre actions, dans l'ordre, et le premier jour tant qu'aucune entreprise", async () => {
+  it("les quatre actions, dans l'ordre", async () => {
     const html = await rendre();
     const t = texte(html);
     expect(t).toContain("Que voulez-vous faire ?");
@@ -155,10 +154,8 @@ describe("accueil simplifié (fiches allumées)", () => {
     expect(t).toContain("Commander mes cartes et fiches");
     expect(t).toContain("Voir mes commissions");
     expect(t).toContain("Aucun virement prévu pour le moment.");
-    expect(t).toContain("Votre premier jour · 3 minutes");
-    expect(t).toContain(
-      "Vous n'avez encore déclaré aucune entreprise. Commencez par une que vous connaissez bien.",
-    );
+    expect(t).toContain("Aucune entreprise déclarée pour le moment.");
+    expect(t).not.toContain("Votre premier jour");
     expect(html).toContain('href="/apporteur/dossier/' + ID + '/jeton-valide/supports#remettre"');
     expect(html).toContain('href="/apporteur/dossier/' + ID + '/jeton-valide/supports#imprimer"');
     expect(html).toContain('href="/apporteur/dossier/' + ID + '/jeton-valide/mes-commissions"');
@@ -171,29 +168,26 @@ describe("accueil simplifié (fiches allumées)", () => {
     expect(t).not.toContain("Dernières nouvelles");
   });
 
-  it("premier jour : page web, kit réseaux (si allumé), cartes et affiche", async () => {
+  it("Pour démarrer : trois cartes 1-2-3, un bouton chacune, page d'abord", async () => {
     process.env.APPORTEUR_KIT_RESEAUX_ENABLED = "true";
     const html = await rendre();
     const t = texte(html);
-    expect(t).toContain("Ma page web");
-    expect(t).toContain("Mon kit réseaux : bannières et photos de profil");
-    expect(t).toContain("Mes cartes de visite et mon affiche");
+    expect(html).toContain("data-pour-demarrer");
+    expect(t).toContain("Faire ma page web");
+    expect(t).toContain("Récupérer mes visuels");
+    expect(t).toContain("Mes cartes et fiches");
+    expect(t).toContain("Après la page");
+    expect(t).toContain("Faites d'abord votre page web");
     expect(html).toContain('href="/apporteur/dossier/' + ID + '/jeton-valide/ma-page"');
-    expect(html).toContain(
+    // Étapes 2 et 3 grisées : sans lien tant que la page n'est pas faite.
+    expect(html).not.toContain(
       'href="/apporteur/dossier/' + ID + '/jeton-valide/supports/kit-reseaux"',
     );
-  });
-
-  it("premier jour : pas de kit réseaux quand son interrupteur est éteint", async () => {
-    const html = await rendre();
-    expect(html).not.toContain("data-jour-kit");
-    expect(texte(html)).not.toContain("Mon kit réseaux");
   });
 
   it("une entreprise déclarée : plus de premier jour, l'entreprise est listée", async () => {
     h.declarations = [DECLARATION];
     const html = await rendre();
-    expect(html).not.toContain("data-premier-jour");
     expect(texte(html)).toContain("Boulangerie Test");
     expect(texte(html)).toContain("Voir toutes mes entreprises");
   });
