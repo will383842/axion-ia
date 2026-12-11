@@ -12,10 +12,8 @@ import {
   ClipPath,
   Circle,
   Defs,
-  Document,
   Font,
   LinearGradient,
-  Page,
   Path,
   Polygon,
   RadialGradient,
@@ -27,18 +25,12 @@ import {
 } from "@react-pdf/renderer";
 import QRCode from "qrcode";
 
-import { enBuffer, txt as txtBrut } from "@/features/conformite-rgpd/registre-pdf";
-import { CONSULTATION, ENREGISTREMENT, enTeteContentDisposition } from "@/lib/content-disposition";
+import { txt as txtBrut } from "@/features/conformite-rgpd/registre-pdf";
 
 import { lireLogo } from "../carte-visite-logo";
 import { hauteurTexte, tailleGrand } from "./fiche-mesure";
 import { PHRASE_MISSION, PHRASE_STATUT } from "./mention";
-import {
-  IDENTITE_FICHE,
-  type CouleursFiche,
-  type ModeleFiche,
-  versImpression,
-} from "./modele-fiche";
+import { IDENTITE_FICHE, type ModeleFiche, versImpression } from "./modele-fiche";
 import type { BlocFiche, CarteFiche, EncadreFiche } from "./types";
 
 /**
