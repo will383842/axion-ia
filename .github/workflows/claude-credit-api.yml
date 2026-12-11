@@ -143,10 +143,14 @@ jobs:
           CLE_B: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B }}
           CLE_C: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C }}
           DEMANDE: ${{ inputs.compte }}
+          # Garde (11/12/2026, décision de Will) : seuls les comptes de CE réglage servent au codage (crédits PROMO mensuels = A).
+          # Les crédits PAYÉS (B, C) sont gardés pour le pilotage : jamais testés ni utilisés ici tant que la variable ne les cite pas.
+          AUTORISES: ${{ vars.COMPTES_ROBOT_AUTORISES || 'A' }}
         run: |
-          case "$DEMANDE" in A) ordre="A B C" ;; B) ordre="B C A" ;; C) ordre="C A B" ;; *) ordre="B C A" ;; esac
+          ordre=""; for n in $AUTORISES; do ordre="$ordre $n"; done
+          case " $AUTORISES " in *" $DEMANDE "*) ;; *) DEMANDE="${AUTORISES%% *}"; echo "Compte demandé non autorisé pour le codage : on prend $DEMANDE." ;; esac
           choisi=""
-          for n in A B C; do
+          for n in $AUTORISES; do
             v="CLE_$n"; k="${!v}"
             if [ -z "$k" ]; then echo "Compte $n : clé absente du dépôt (secret ANTHROPIC_API_KEY_COMPTE_$n à créer)."; continue; fi
             curl -s -o /dev/null -D "$RUNNER_TEMP/entetes-$n.txt" --max-time 30 https://api.anthropic.com/v1/messages \
@@ -210,12 +214,13 @@ jobs:
           CLE_A_PRESENTE: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_A != '' }}
           CLE_B_PRESENTE: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B != '' }}
           CLE_C_PRESENTE: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C != '' }}
+          AUTORISES: ${{ vars.COMPTES_ROBOT_AUTORISES || 'A' }}
         run: |
           suivant=""
           if [ -n "$FICHIER" ] && [ -f "$FICHIER" ] && jq -e '
                any(.[]; .type == "result" and .is_error == true
                         and ((.result // "") | test("credit balance|usage limit|spend limit"; "i")))' "$FICHIER" >/dev/null 2>&1; then
-            for n in A B C; do
+            for n in $AUTORISES; do
               [ "$n" = "$COMPTE" ] && continue
               presente="CLE_${n}_PRESENTE"
               if [ "${!presente}" = "true" ]; then suivant="$n"; break; fi
