@@ -12,9 +12,7 @@ import {
   ClipPath,
   Circle,
   Defs,
-  Document,
   LinearGradient,
-  Page,
   Path,
   Polygon,
   RadialGradient,
@@ -26,17 +24,11 @@ import {
 } from "@react-pdf/renderer";
 import QRCode from "qrcode";
 
-import { enBuffer, txt } from "@/features/conformite-rgpd/registre-pdf";
-import { CONSULTATION, ENREGISTREMENT, enTeteContentDisposition } from "@/lib/content-disposition";
+import { txt } from "@/features/conformite-rgpd/registre-pdf";
 
 import { lireLogo } from "../carte-visite-logo";
 import { PHRASE_MISSION, PHRASE_STATUT } from "./mention";
-import {
-  IDENTITE_FICHE,
-  type CouleursFiche,
-  type ModeleFiche,
-  versImpression,
-} from "./modele-fiche";
+import { IDENTITE_FICHE, type ModeleFiche, versImpression } from "./modele-fiche";
 import type { BlocFiche, CarteFiche } from "./types";
 
 export const PT = 72 / 25.4;
@@ -366,7 +358,15 @@ export function Hero({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
   );
 }
 
-export function Arche({ texte, hauteurHero, fp }: { texte: string; hauteurHero: number; fp: number }) {
+export function Arche({
+  texte,
+  hauteurHero,
+  fp,
+}: {
+  texte: string;
+  hauteurHero: number;
+  fp: number;
+}) {
   if (!texte) return null;
   const w = mm(40);
   const h = mm(54);
@@ -1632,4 +1632,3 @@ export function Pied({
     </View>
   );
 }
-

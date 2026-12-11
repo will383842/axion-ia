@@ -676,7 +676,7 @@ function QrArrondi({ url, cote }: { url: string; cote: number }) {
   const qr = QRCode.create(url, { errorCorrectionLevel: "M" });
   const n = qr.modules.size;
   const calme = SILENCE_QR_MM;
-  const module = (cote - 2 * calme) / n;
+  const pas = (cote - 2 * calme) / n;
   const rects: { x: number; y: number; w: number }[] = [];
   for (let y = 0; y < n; y++) {
     let debut = -1;
@@ -696,10 +696,10 @@ function QrArrondi({ url, cote }: { url: string; cote: number }) {
       {rects.map((r, i) => (
         <Rect
           key={i}
-          x={mm(calme + r.x * module)}
-          y={mm(calme + r.y * module)}
-          width={mm(r.w * module)}
-          height={mm(module)}
+          x={mm(calme + r.x * pas)}
+          y={mm(calme + r.y * pas)}
+          width={mm(r.w * pas)}
+          height={mm(pas)}
           fill={ENCRE_QR}
         />
       ))}
