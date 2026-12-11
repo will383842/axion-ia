@@ -95,7 +95,8 @@ const EXEMPLE_DE_CALCUL = [
  *     sa forme brute, échappée (&#x27; / ') ou RSC. Aucun autre montant n'est exempté.
  */
 const SEUIL_GARANTIE_LITTERAL = /(?<![\d.,])10 000 €/g;
-const MOTS_GARANTIE = /gains identifi|n(?:’|')atteign\w* pas|n(?:’|')atteint pas/;
+const MOTS_GARANTIE =
+  /gains identifi|n(?:’|'|&#x27;|&#39;)atteign\w* pas|n(?:’|'|&#x27;|&#39;)atteint pas/;
 const CONDITION_DEDUCTION = /intégration d(?:’|'|&#x27;|&#39;|\\+u2019)au moins 5 000 € HT/g;
 const FENETRE_GARANTIE = 200;
 // Clé React de la tuile « 10 000 € / de gains identifiés » dans le flux RSC : `"li","10 000 €"`.
