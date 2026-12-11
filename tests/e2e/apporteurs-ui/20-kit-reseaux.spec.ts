@@ -66,12 +66,17 @@ for (const largeur of [320, 1280] as const) {
       request,
     }) => {
       await refuserCookies(page);
-      // Fiche de la fixture SANS photo : seules les couvertures sans visage (Instagram « À la une ») se téléchargent.
+      // Fiche de la fixture SANS photo : toutes les images Instagram se téléchargent (monogramme de l'initiale à
+      // la place du visage). La route est limitée à 20 PNG par IP et par 15 min, aperçus compris : on n'en
+      // contrôle que trois (premier, médian, dernier) pour rester sous ce plafond sur les deux largeurs.
       await page.goto(`${base()}/supports/kit-reseaux?reseau=instagram`, {
         waitUntil: "domcontentloaded",
       });
-      const liens = await page.getByRole("link", { name: "Télécharger l'image" }).all();
-      expect(liens.length, "aucun lien « Télécharger l'image »").toBeGreaterThan(0);
+      const tous = await page.getByRole("link", { name: "Télécharger l'image" }).all();
+      expect(tous.length, "aucun lien « Télécharger l'image »").toBeGreaterThan(0);
+      const liens = [...new Set([0, Math.floor(tous.length / 2), tous.length - 1])].map(
+        (i) => tous[i]!,
+      );
       for (const lien of liens) {
         const href = (await lien.getAttribute("href")) ?? "";
         const r = await request.get(href);
