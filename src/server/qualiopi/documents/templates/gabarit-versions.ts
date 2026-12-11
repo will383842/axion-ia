@@ -107,6 +107,7 @@ export type TypeGabaritSignable =
  * | `convention` | 11 | 26/11 — même règle (§ 4) : l'acompte reste acquis aussi pour la personne morale non professionnelle ; si l'organisme annule hors force majeure, acompte rendu + indemnité égale. **v10 archivée** |
  * | `convention_tripartite` | 10 | 26/11 — report à l'initiative de l'organisme, sans frais (au moins 2 dates dans les 6 mois, 1re date réputée acceptée sans réponse, acompte reporté ou bon d'achat 12 mois) ; remboursement et indemnité égale (personne morale non professionnelle seule) en dernier recours seulement (§ 4, CGV 46.4). **v9 archivée** |
  * | `convention` | 12 | 26/11 — même règle (§ 4). **v11 archivée** |
+ * | `convention` | 13 | 11/12 — paragraphe de remboursement de la Journée IA (§ 3) : règle unique de l'affiche, moins de 10 000 € HT de gains identifiés par an, à la place de « 3 fois le prix HT ». **v12 archivée** |
  * | `contrat_formation` | 3 | 18/11 — même refonte, aucun texte changé. **v2 archivée** |
  * | les autres | 1 | texte inchangé depuis l'origine |
  *
@@ -186,7 +187,7 @@ export const GABARIT_VERSIONS: Record<TypeGabaritSignable, number> = {
     v10 archivée.
   */
   /* v12 — 26/11/2026 : l'organisme REPORTE au lieu d'annuler (2 dates sous 6 mois, sans frais, acompte reporté ou bon d'achat, CGV 46.4) ; v11 archivée. */
-  convention: 12,
+  convention: 13,
   /* v7 — 18/11/2026, refonte au style de la charte 2027 (texte inchangé) ; v6 archivée. */
   /* v8 — 26/11/2026, même règle de l'acompte acquis que la bipartite (section 4) ; v7 archivée. */
   /* v9 — 26/11/2026, même règle de l'acompte (§ 4), mot pour mot ; v8 archivée. */

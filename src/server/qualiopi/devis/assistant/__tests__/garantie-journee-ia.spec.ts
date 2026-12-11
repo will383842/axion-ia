@@ -25,20 +25,20 @@ import {
 import { controlerEcheancier, texteConditionsPrixUnique } from "../conditions-prix-unique";
 import { devisVersPayload, payloadVersCreation } from "../conversion";
 import { lirePayload, payloadVide, type PayloadAssistantV1 } from "../payload";
-import { TEXTE_GARANTIE_JOURNEE_IA } from "../textes-rubriques";
+import { TEXTE_REMBOURSEMENT_JOURNEE_IA } from "../textes-rubriques";
 
-describe("TEXTE_GARANTIE_JOURNEE_IA", () => {
+describe("TEXTE_REMBOURSEMENT_JOURNEE_IA", () => {
   it("est assemblé depuis le socle commun, sans le réécrire", () => {
-    expect(TEXTE_GARANTIE_JOURNEE_IA).toBe(
+    expect(TEXTE_REMBOURSEMENT_JOURNEE_IA).toBe(
       `Remboursement de la Journée IA (article 47.10 des conditions générales). Le rapport vous est remis sous 10 jours ouvrés après la journée. ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} La demande se fait par écrit dans les 30 jours suivant la remise du rapport. Le remboursement s’applique une seule fois par entreprise et ne se cumule pas avec la déduction du prix de la journée prévue à l’article 47.7. Elle s’applique dans les conditions et limites de l’article 47.10 des conditions générales de vente.`,
     );
-    expect(TEXTE_GARANTIE_JOURNEE_IA).toContain(GARANTIE_PHRASE);
-    expect(TEXTE_GARANTIE_JOURNEE_IA).toContain(CONDITION_GARANTIE);
+    expect(TEXTE_REMBOURSEMENT_JOURNEE_IA).toContain(GARANTIE_PHRASE);
+    expect(TEXTE_REMBOURSEMENT_JOURNEE_IA).toContain(CONDITION_GARANTIE);
   });
 
   it("ne porte aucun montant, aucun mot interdit", () => {
     // Le seul montant est le seuil de la règle unique, dit mot pour mot.
-    const sansRegle = TEXTE_GARANTIE_JOURNEE_IA.replace(GARANTIE_PHRASE, "");
+    const sansRegle = TEXTE_REMBOURSEMENT_JOURNEE_IA.replace(GARANTIE_PHRASE, "");
     expect(sansRegle).not.toMatch(/€|euro|\d\s?%/i);
     // Les seuls chiffres sont le renvoi à l'article 47.10 et les délais.
     expect(
@@ -55,7 +55,7 @@ describe("TEXTE_GARANTIE_JOURNEE_IA", () => {
       "nous vous remboursons",
       "déplacement",
     ])
-      expect(TEXTE_GARANTIE_JOURNEE_IA.toLowerCase()).not.toContain(mot);
+      expect(TEXTE_REMBOURSEMENT_JOURNEE_IA.toLowerCase()).not.toContain(mot);
   });
 });
 
@@ -82,13 +82,13 @@ describe("conditions de prix unique avec / sans journeeIa", () => {
   it("sans la case : aucun paragraphe de garantie Journée IA", () => {
     const r = texteConditionsPrixUnique(payload(false), totaux, "assujetti");
     if ("erreurs" in r) throw new Error(JSON.stringify(r.erreurs));
-    expect(r.texte).not.toContain(TEXTE_GARANTIE_JOURNEE_IA);
+    expect(r.texte).not.toContain(TEXTE_REMBOURSEMENT_JOURNEE_IA);
   });
 
   it("avec la case : paragraphe imprimé une fois, l'échéancier reste contrôlable", () => {
     const r = texteConditionsPrixUnique(payload(true), totaux, "assujetti");
     if ("erreurs" in r) throw new Error(JSON.stringify(r.erreurs));
-    expect(r.texte.split(TEXTE_GARANTIE_JOURNEE_IA)).toHaveLength(2);
+    expect(r.texte.split(TEXTE_REMBOURSEMENT_JOURNEE_IA)).toHaveLength(2);
     expect(r.texte.length).toBeLessThanOrEqual(CONDITIONS_PARTICULIERES_MAX);
     expect(nombreDeLignes(r.texte)).toBeLessThanOrEqual(CONDITIONS_PARTICULIERES_LIGNES_MAX);
     expect(controlerEcheancier(r.texte, totaux.totalTtcCents, "assujetti")).toBe(true);
@@ -148,7 +148,7 @@ describe("conversion vers l'entrée du devis classique", () => {
       const r = payloadVersCreation(payload(v), ctx);
       if (!("type" in r) || r.type !== "classique") throw new Error(JSON.stringify(r));
       expect(r.input.journeeIa).toBe(v);
-      expect(r.input.conditionsParticulieres?.includes(TEXTE_GARANTIE_JOURNEE_IA)).toBe(v);
+      expect(r.input.conditionsParticulieres?.includes(TEXTE_REMBOURSEMENT_JOURNEE_IA)).toBe(v);
     }
   });
 });
@@ -156,11 +156,11 @@ describe("conversion vers l'entrée du devis classique", () => {
 describe("avecGarantieJourneeIa / conditionsAvecJourneeIa (formulaire classique)", () => {
   it("ajoute, est idempotent, retire", () => {
     const ajoute = avecGarantieJourneeIa("Mon texte", true);
-    expect(ajoute).toBe(`Mon texte\n\n${TEXTE_GARANTIE_JOURNEE_IA}`);
+    expect(ajoute).toBe(`Mon texte\n\n${TEXTE_REMBOURSEMENT_JOURNEE_IA}`);
     expect(avecGarantieJourneeIa(ajoute, true)).toBe(ajoute);
     expect(avecGarantieJourneeIa(ajoute, false)).toBe("Mon texte");
-    expect(avecGarantieJourneeIa(TEXTE_GARANTIE_JOURNEE_IA, false)).toBeNull();
-    expect(avecGarantieJourneeIa(null, true)).toBe(TEXTE_GARANTIE_JOURNEE_IA);
+    expect(avecGarantieJourneeIa(TEXTE_REMBOURSEMENT_JOURNEE_IA, false)).toBeNull();
+    expect(avecGarantieJourneeIa(null, true)).toBe(TEXTE_REMBOURSEMENT_JOURNEE_IA);
     expect(avecGarantieJourneeIa("Mon  texte ", false)).toBe("Mon  texte ");
   });
 

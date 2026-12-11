@@ -11,7 +11,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { collectPdfTextNormalized } from "@/server/qualiopi/documents/collect-pdf-text";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { registerPdfTestFontsFallback } from "@/server/qualiopi/documents/register-pdf-test-fonts";
-import { TEXTE_GARANTIE_JOURNEE_IA } from "@/server/qualiopi/devis/assistant/textes-rubriques";
+import {
+  TEXTE_GARANTIE_JOURNEE_IA,
+  TEXTE_REMBOURSEMENT_JOURNEE_IA,
+} from "@/server/qualiopi/devis/assistant/textes-rubriques";
 import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { GABARIT_VERSIONS } from "../gabarit-versions";
 import { gabaritArchive } from "../archives";
@@ -62,26 +65,40 @@ const rendu = (
 ) => collectPdfTextNormalized(React.createElement(Composant as never, { data, identite }));
 
 describe("convention v9 — garantie de remboursement de la Journée IA", () => {
-  it("la version courante est la 12 (report sans frais à l'initiative d'Axion-IA) ; les v11, v10, v9 (garantie Journée IA) et v8 sont archivées", () => {
-    expect(GABARIT_VERSIONS.convention).toBe(12);
+  it("la version courante est la 13 (règle de remboursement unique) ; les v12, v11, v10, v9 (garantie Journée IA) et v8 sont archivées", () => {
+    expect(GABARIT_VERSIONS.convention).toBe(13);
+    expect(gabaritArchive("convention", 12)).toBeDefined();
     expect(gabaritArchive("convention", 11)).toBeDefined();
     expect(gabaritArchive("convention", 10)).toBeDefined();
     expect(gabaritArchive("convention", 9)).toBeDefined();
     expect(gabaritArchive("convention", 8)).toBeDefined();
   });
 
-  it("⛔ texte imprimé verrouillé : si ceci rougit, la clause d'une convention signée changerait — monter la version du gabarit convention et archiver", () => {
+  it("⛔ texte figé des versions archivées (v9 à v12) : la règle « 3 fois le prix HT », jamais modifiée", () => {
     expect(TEXTE_GARANTIE_JOURNEE_IA).toBe(
       "Garantie de remboursement de la Journée IA (article 47.10 des conditions générales). Le rapport vous est remis sous 10 jours ouvrés après la journée. Si les gains identifiés dans votre rapport n’atteignent pas 3 fois le prix HT de la journée, vous êtes remboursé sur demande écrite. Condition : le décideur et les personnes prévues sont présents pendant l’audit. La demande se fait par écrit dans les 30 jours suivant la remise du rapport. La garantie s’applique une seule fois par entreprise et ne se cumule pas avec la déduction du prix de la journée prévue à l’article 47.7. Elle s’applique dans les conditions et limites de l’article 47.10 des conditions générales de vente.",
     );
   });
 
-  it("journeeIa vrai : le paragraphe (constante partagée avec le devis) est imprimé", () => {
+  it("⛔ texte imprimé par la v13 : la règle unique (10 000 € HT par an) ; si ceci rougit, monter la version du gabarit convention et archiver", () => {
+    expect(TEXTE_REMBOURSEMENT_JOURNEE_IA).toContain(GARANTIE_PHRASE);
+    expect(TEXTE_REMBOURSEMENT_JOURNEE_IA).toContain("10\u202f000");
+    expect(TEXTE_REMBOURSEMENT_JOURNEE_IA).not.toMatch(/\d fois le prix|garanti/i);
+  });
+
+  it("journeeIa vrai : le paragraphe de remboursement (constante partagée avec le devis) est imprimé par la v13", () => {
     const t = rendu({ ...base, journeeIa: true });
-    expect(t).toContain("Garantie de remboursement de la Journée IA");
+    expect(t).toContain("Remboursement de la Journée IA");
     expect(t).toContain("article 47.10");
     expect(t).toContain(GARANTIE_PHRASE.replace(/\s+/g, " ").slice(0, 60));
-    expect(TEXTE_GARANTIE_JOURNEE_IA).toContain(GARANTIE_PHRASE);
+  });
+
+  it("la v12 archivée imprime toujours l'ancien paragraphe, mot pour mot", () => {
+    const v12 = gabaritArchive("convention", 12);
+    if (!v12) throw new Error("v12 absente");
+    const t = rendu({ ...base, journeeIa: true }, v12 as never);
+    expect(t).toContain("Garantie de remboursement de la Journée IA");
+    expect(t).toContain("3 fois le prix HT");
   });
 
   it.each([
@@ -89,7 +106,7 @@ describe("convention v9 — garantie de remboursement de la Journée IA", () => 
     ["faux", { ...base, journeeIa: false }],
   ])("journeeIa %s : rien n'est imprimé", (_nom, data) => {
     const t = rendu(data as ConventionData);
-    expect(t).not.toContain("Garantie de remboursement");
+    expect(t).not.toMatch(/Garantie de remboursement|Remboursement de la Journée IA/);
     expect(t).not.toContain("47.10");
   });
 
@@ -97,6 +114,6 @@ describe("convention v9 — garantie de remboursement de la Journée IA", () => 
     const v8 = gabaritArchive("convention", 8);
     if (!v8) throw new Error("v8 absente");
     const t = rendu({ ...base, journeeIa: true }, v8 as never);
-    expect(t).not.toContain("Garantie de remboursement");
+    expect(t).not.toMatch(/Garantie de remboursement|Remboursement de la Journée IA/);
   });
 });

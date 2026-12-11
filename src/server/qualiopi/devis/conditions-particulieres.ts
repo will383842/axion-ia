@@ -6,7 +6,8 @@
  */
 
 import {
-  TEXTE_GARANTIE_JOURNEE_IA,
+  TEXTE_GARANTIE_JOURNEE_IA as TEXTE_ANCIENNE_REGLE_JOURNEE_IA,
+  TEXTE_REMBOURSEMENT_JOURNEE_IA,
   TEXTE_PLAFOND_RESPONSABILITE,
 } from "@/server/qualiopi/devis/assistant/textes-rubriques";
 
@@ -94,22 +95,26 @@ export function motsSensiblesTrouves(s: string): string[] {
  * Le contrôle des 4 000 caractères / 80 lignes reste à l'appelant (schéma serveur, formulaire).
  */
 export function avecGarantieJourneeIa(texte: string | null, actif: boolean): string | null {
-  const present = (texte ?? "").includes(TEXTE_GARANTIE_JOURNEE_IA);
+  // Un brouillon enregistré avant le 11/12/2026 porte l'ancien paragraphe (« 3 fois le prix ») : il est remplacé par
+  // la règle unique, jamais laissé à côté d'elle.
+  if ((texte ?? "").includes(TEXTE_ANCIENNE_REGLE_JOURNEE_IA))
+    texte = (texte ?? "").replace(TEXTE_ANCIENNE_REGLE_JOURNEE_IA, TEXTE_REMBOURSEMENT_JOURNEE_IA);
+  const present = (texte ?? "").includes(TEXTE_REMBOURSEMENT_JOURNEE_IA);
   // Rien à faire : on rend le texte tel quel (aucune retouche d'espaces à l'insu de l'auteur).
   if (actif === present) return texte;
   if (!actif) {
     // Retrait de la sous-chaîne, même collée à un autre texte ; lignes vides résiduelles réduites.
     const reste = (texte ?? "")
-      .replace(TEXTE_GARANTIE_JOURNEE_IA, "")
+      .replace(TEXTE_REMBOURSEMENT_JOURNEE_IA, "")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
     return reste === "" ? null : reste;
   }
   const base = (texte ?? "").trim();
-  if (base === "") return TEXTE_GARANTIE_JOURNEE_IA;
+  if (base === "") return TEXTE_REMBOURSEMENT_JOURNEE_IA;
   // Même place que dans l'assistant : avant le plafond de responsabilité s'il est présent.
   const k = base.indexOf(TEXTE_PLAFOND_RESPONSABILITE);
   if (k > 0)
-    return `${base.slice(0, k).trimEnd()}\n\n${TEXTE_GARANTIE_JOURNEE_IA}\n\n${base.slice(k)}`;
-  return `${base}\n\n${TEXTE_GARANTIE_JOURNEE_IA}`;
+    return `${base.slice(0, k).trimEnd()}\n\n${TEXTE_REMBOURSEMENT_JOURNEE_IA}\n\n${base.slice(k)}`;
+  return `${base}\n\n${TEXTE_REMBOURSEMENT_JOURNEE_IA}`;
 }

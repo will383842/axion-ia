@@ -131,8 +131,11 @@ const EMPREINTES: Readonly<
     // v10 archivée.
     // v12 — 26/11/2026 : l'organisme REPORTE au lieu d'annuler (2 dates sous 3 mois, sans frais,
     // acompte reporté ; CGV 46.4) ; v11 archivée.
-    sha: "ff4ae3be526a35f5360e37178656d29914ac5f8fd07050ceac3e4e099e4c3205",
-    version: 12,
+    // v13 — 11/12/2026 : § 3, paragraphe de remboursement de la Journée IA = règle unique de l'affiche
+    // (moins de 10 000 € HT de gains identifiés par an), `TEXTE_REMBOURSEMENT_JOURNEE_IA` ; v12 archivée
+    // (texte figé `TEXTE_GARANTIE_JOURNEE_IA`).
+    sha: "710eed50be29bd58a41b1cfe3e1609e340e590461c50dd6210ba7102322ece33",
+    version: 13,
   },
   convention_tripartite: {
     // v7 — 18/11/2026 : refonte au style de la charte 2027, texte inchangé ; v6 archivée.
@@ -374,6 +377,7 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
   "convention.v10.tsx": "58b6650ec812c0d8b6a2698fce9be4d4b889bef691ac8eba5bb3b6292ab0a903",
   // 26/11/2026 : copies conformes des gabarits courants d'avant le report à l'initiative d'Axion-IA.
   "convention.v11.tsx": "5bddc2825d427a17a5173504889e6a0ea6f983f99d1730934a07242b7b713526",
+  "convention.v12.tsx": "37ae0ca5532c76ebbf5145255cffeb453f5b324e1917aad2c7d18113a00d79e7",
   "convention-tripartite.v9.tsx":
     "434bb7584074d52abb58151cc783fbcd9a6b58ddf3efdc8d690ccefbbc45ef21",
   "convention-tripartite.v8.tsx":
