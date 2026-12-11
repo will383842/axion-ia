@@ -32,11 +32,43 @@ function prenomPropre(brut: string): string {
   return brut.replace(/\s+/g, " ").trim().slice(0, 40);
 }
 
-/** Le kit « sans page » : prénom du dossier, couleurs par défaut, accueil du site ; rien d'autre. */
+/**
+ * Le jeton de la photo de LA fiche liée à CE dossier tant qu'elle n'est pas en ligne (brouillon, aperçu, envoyée à
+ * Axion-IA.com), pour les visuels du kit. Mêmes garde-fous que l'aperçu : vraie photo avec consentement daté, pas de
+ * demande d'effacement, et jamais une photo que l'examen a refusée ou qu'on demande de refaire (`photoEtat`,
+ * `photoRefusMotif`). Sans photo acceptée : `null` (monogramme). Ne lève jamais ; ne rend que le jeton opaque.
+ */
+export async function lireJetonPhotoDeLaFiche(dossierId: string): Promise<string | null> {
+  try {
+    const m = await prisma.teamMember.findUnique({
+      where: { apporteurReseauId: dossierId },
+      select: {
+        photoKind: true,
+        photoConsentAt: true,
+        photoEtat: true,
+        photoRefusMotif: true,
+        photoUrl1024: true,
+        erasureRequestedAt: true,
+      },
+    });
+    if (!m || m.erasureRequestedAt || m.photoRefusMotif) return null;
+    if (m.photoKind !== "reelle" || m.photoConsentAt === null) return null;
+    if (m.photoEtat !== "a_valider" && m.photoEtat !== "validee") return null;
+    return jetonDeUrl(m.photoUrl1024);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Le kit « sans page » : prénom du dossier, couleurs par défaut, accueil du site ; la photo de la fiche si elle est
+ * envoyée et acceptée (sinon le monogramme). Rien d'autre.
+ */
 async function kitSansPage(dossierId: string, prenom: string): Promise<EtatKit> {
   const nom = prenomPropre(prenom);
   if (nom === "") return { etat: "indisponible" };
   const refus = await refusActif(dossierId).catch(() => null);
+  const jetonPhoto = await lireJetonPhotoDeLaFiche(dossierId);
   const urlCourte = SITE_URL.replace(/^https?:\/\//, "");
   return {
     etat: "sans-page",
@@ -52,7 +84,7 @@ async function kitSansPage(dossierId: string, prenom: string): Promise<EtatKit> 
       secteurs: [],
       url: SITE_URL,
       urlCourte,
-      jetonPhoto: null,
+      jetonPhoto,
       sansPage: true,
       metier: null,
       codeDep: null,
