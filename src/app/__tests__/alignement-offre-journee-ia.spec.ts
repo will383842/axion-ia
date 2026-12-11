@@ -176,7 +176,10 @@ describe("un seul prix public : celui de La Journée IA, lu dans pricing.ts", ()
   it("/fr/tarifs ne formate aucun autre prix que celui de La Journée IA", () => {
     const src = sansCommentaires(lire(PAGE_TARIFS));
     // Seul le seuil de la règle de remboursement est formaté par `formatAmount`.
-    const sansSeuil = src.replace(/formatAmount\(SEUIL_REMBOURSEMENT_EUR, "en"\)/g, "");
+    // (L'import de `formatAmount` n'est pas un usage : seul l'appel compte.)
+    const sansSeuil = src
+      .replace(/^\s*formatAmount,\s*$/gm, "")
+      .replace(/formatAmount\(SEUIL_REMBOURSEMENT_EUR, "en"\)/g, "");
     expect(sansSeuil).not.toMatch(
       /formatPricePublic|formatPrice\(|formatAmount|formatMontantPublic/,
     );
