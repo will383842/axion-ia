@@ -83,3 +83,13 @@ Ma page web : 3 états de retour de l'équipe. Mon compte : formulaire de change
 - **Bras droit IA** : la ligne « Texte de Will à fournir » est retirée de l'écran ; le texte reste à fournir par Will.
 - **Garantie 10 000 € HT** : la condition affichée est l'ancienne ; elle attend la décision de Will, puis la charte (§ 17), puis `journee-ia-commun.ts`. Non modifiée ici.
 - **Jeu de données unique (Camille)** : voir `DONNEES-EXEMPLE.md`.
+
+## 15. Notes de travail déplacées hors écran (jury 3, v4.2)
+
+- **Mention neutre** : « Équipe Axion-IA.com » est une formule d'exemple, **à valider par Will** puis à inscrire dans la charte (§ 17) avant le code. Retirée de l'écran E-10.
+- **Garantie** : texte d'écran « Au moins 10 000 € HT de gains identifiés par an. Sinon, la journée est remboursée. » La condition d'audit affichée avant (« le décideur… présents… remboursement sur demande écrite ») est retirée de l'écran ; si Will en veut une, elle s'écrit d'abord dans la charte (§ 17) puis dans `journee-ia-commun.ts`.
+- **Bras droit IA** : « votre assistant intelligent, offert pendant 1 an, qui vous fait gagner des heures, tous les jours » (texte donné par la consigne ; à reprendre dans la charte).
+- **Vistaprint** : le bouton « Commander chez Vistaprint » ouvre `https://www.vistaprint.fr/` (lien d'exemple, nouvel onglet). Le lien exact, un éventuel partenariat et la mention dans la charte sont à décider par Will. Fichier à envoyer : « carte-visite-recto-verso.pdf », 85 × 55 mm, marge de coupe incluse.
+- **Parcours « Bien démarrer »** (Accueil du premier jour et E-19, même liste) : 1 Ma page web (la photo en est la première sous-étape) · 2 Ma carte de visite · 3 Ma page Facebook pro, puis Instagram, LinkedIn, TikTok · 4 Mes supports (affiches, bannières, photos de profil, fiches, signature) · 5 Ma première entreprise. Dans E-19, le détail reste en dessous, dans le même ordre.
+- **Affiches** (E-08) : affiche Journée IA personnalisée (nom, photo, QR de la page de l'apporteur, « Votre contact Axion-IA.com »), A4 et A3, derrière `equipe.apporteur_affiche_journee_ia` ; état « Affiches éteintes ».
+- **Jour du versement** (E-05, Accueil) : « le 5 du mois suivant » est une valeur d'exemple, la règle exacte reste à lire dans le code.
