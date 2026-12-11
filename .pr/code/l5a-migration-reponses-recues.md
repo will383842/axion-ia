@@ -13,11 +13,12 @@ Faible. Ajout seul : colonnes nullables, sans défaut, sans clé étrangère, sa
 
 ## Retour arrière
 
-Ne rien faire de précis : les colonnes vides n'gênent personne. Si besoin, `rollback.sql` (après sauvegarde et retrait du code lecteur).
+Ne rien faire de précis : les colonnes vides ne gênent personne. Si besoin, `rollback.sql` (après sauvegarde et retrait du code lecteur).
 
 ## Vérifications
 
 - `prisma validate` : OK.
 - 45 fichiers de tests de schéma et de migration (`tests/unit/ci`) : 366 tests verts.
-- `pnpm typecheck` / `pnpm lint` : voir la fin de ce fichier.
+- `pnpm typecheck` : vert (exécuté par le hook de pré-commit, avec `NODE_OPTIONS=--max-old-space-size=10240` : le plafond par défaut de 4 Go manque de mémoire sur cette machine).
+- ESLint : aucun fichier TS modifié ; lint-staged vert au commit.
 - `pnpm-lock.yaml` : inchangé.
