@@ -90,12 +90,13 @@ const EXEMPLE_DE_CALCUL = [
  *     (règle de l'affiche, décision du 11/12/2026 ; `seuilGarantieEur()`, `src/content/journee-ia-commun.ts`). Littéral ici (le test e2e
  *     n'importe pas `src/`) ; `tests/unit/ci/prix-publics-seuil-garantie.spec.ts` vérifie qu'il
  *     égale la constante. Toléré UNIQUEMENT à moins de 200 caractères de « gains identifiés »
- *     ou « n’atteignent pas » ;
+ *     ou « n’atteignent / n’atteint pas » ;
  * (b) « …intégration d'au moins 5 000 € HT » (ancré sur cette phrase) : condition de la déduction (`SEUIL_DEVIS_DEDUCTION_EUR`), sous
  *     sa forme brute, échappée (&#x27; / ') ou RSC. Aucun autre montant n'est exempté.
  */
 const SEUIL_GARANTIE_LITTERAL = /(?<![\d.,])10 000 €/g;
-const MOTS_GARANTIE = /gains identifi|n(?:’|')atteign\w* pas/;
+const MOTS_GARANTIE =
+  /gains identifi|n(?:’|'|&#x27;|&#39;)atteign\w* pas|n(?:’|'|&#x27;|&#39;)atteint pas/;
 const CONDITION_DEDUCTION = /intégration d(?:’|'|&#x27;|&#39;|\\+u2019)au moins 5 000 € HT/g;
 const FENETRE_GARANTIE = 200;
 // Clé React de la tuile « 10 000 € / de gains identifiés » dans le flux RSC : `"li","10 000 €"`.
