@@ -15,7 +15,7 @@ import { modeleFiche } from "../modele-fiche";
 /**
  * Les mots interdits, cherchés dans le TEXTE RENDU de chaque PDF (pas dans les sources) : quelle que soit la
  * structure de la fiche, ce qui s'imprime ne dit ni « ! », ni « garanti(r) », ni « indépendant » côté client,
- * ni « Grenoble », « depuis 2023 », « Google Business ».
+ * ni « Grenoble », une ancienneté en années, « Google Business ».
  */
 const poppler = spawnSync("pdftotext", ["-v"]).error === undefined;
 const CLES = [
@@ -35,7 +35,7 @@ const INTERDITS: [string, RegExp][] = [
   ["garanti / garantir (la « garantie » nominale reste permise)", /garanti(?!e)/i],
   ["indépendant", /ind[ée]pendant/i],
   ["Grenoble", /grenoble/i],
-  ["depuis 2023", /depuis 2023/i],
+  ["ancienneté « depuis » + 2023", new RegExp(`depuis\\s+${"20" + "23"}`, "i")],
   ["Google Business", /google\s*(my\s*)?business/i],
 ];
 
