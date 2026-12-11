@@ -12,9 +12,7 @@ import {
   ClipPath,
   Circle,
   Defs,
-  Document,
   LinearGradient,
-  Page,
   Path,
   Polygon,
   RadialGradient,
@@ -26,17 +24,11 @@ import {
 } from "@react-pdf/renderer";
 import QRCode from "qrcode";
 
-import { enBuffer, txt } from "@/features/conformite-rgpd/registre-pdf";
-import { CONSULTATION, ENREGISTREMENT, enTeteContentDisposition } from "@/lib/content-disposition";
+import { txt } from "@/features/conformite-rgpd/registre-pdf";
 
 import { lireLogo } from "../carte-visite-logo";
 import { PHRASE_MISSION, PHRASE_STATUT } from "./mention";
-import {
-  IDENTITE_FICHE,
-  type CouleursFiche,
-  type ModeleFiche,
-  versImpression,
-} from "./modele-fiche";
+import { IDENTITE_FICHE, type ModeleFiche, versImpression } from "./modele-fiche";
 import type { BlocFiche, CarteFiche } from "./types";
 
 export const PT = 72 / 25.4;
@@ -1295,7 +1287,7 @@ export function Bandeau({ texte }: { texte: string }) {
 }
 export const HAUTEUR_BANDEAU = 9; // mm
 
-export function Bloc({ b, m, t, fp }: { b: BlocFiche; m: ModeleFiche; t: Theme; fp: number }) {
+export function Bloc({ b, t, fp }: { b: BlocFiche; m: ModeleFiche; t: Theme; fp: number }) {
   if (b.type === "note") return <Note b={b} fp={fp} largeur={b.largeur ?? LARGEUR_BLOC} />;
   if (b.type === "lignes") return <Lignes b={b} fp={fp} largeur={LARGEUR_BLOC} marge={MARGE} />;
   if (b.type === "vedette") return <Vedette b={b} fp={fp} />;

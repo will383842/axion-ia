@@ -117,7 +117,6 @@ export function normaliserPourControle(t: string): string {
 /** Montant en euros (texte normalisé) : « 4 470 € », « 4470 euros », « 4.470 eur ». */
 /** Un montant en euros, sauf le seuil de remboursement (10 000 €), seul montant admis dans la règle de remboursement. */
 const MONTANT_EUROS_HORS_SEUIL = String.raw`${B}(?!10[ .]?000(?![0-9]))[0-9][0-9 .,]{0,12}(?:€|euros?|eur${E})`;
-const MONTANT_EUROS = String.raw`${B}[0-9][0-9 .,]{0,12}(?:€|euros?|eur${E})`;
 
 /**
  * Multiple AUTRE que 3 (texte normalisé) : « 2 fois le prix », « cinq fois le tarif », « x10 », « 10x ».

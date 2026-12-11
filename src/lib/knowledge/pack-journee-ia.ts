@@ -118,7 +118,6 @@ const DEMANDE_ECRITE = /sur\s+demande\s+[ée]crite/i;
 const QUATRE_MILLE = /(?<!\d)4[\s\u00a0\u202f.,]?470(?!\d)/;
 function autreMultiple(texte: string): boolean {
   for (const m of texte.matchAll(MULTIPLE_RE)) {
-    const n = (m[1] ?? "").toLowerCase();
     const apres = texte.slice((m.index ?? 0) + m[0].length);
     const phrase = phraseA(texte, m.index ?? 0);
     // « N fois » en fin de phrase (« remboursé 5 fois. ») : seulement dans un contexte de prix ou de garantie.
