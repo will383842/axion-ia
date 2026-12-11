@@ -10,9 +10,11 @@ vi.mock("@/features/apporteurs-reseau/supports/reseaux", () => ({
 import { etatVisuel } from "../VueKitReseauxConsole";
 
 describe("kit réseaux en console", () => {
-  it("visuel à photo sans photo : « photo manquante »", () => {
-    expect(etatVisuel("photo-profil", null)).toBe("photo-manquante");
-    expect(etatVisuel("photo-profil", "jeton")).toBe("pret");
+  it("visuel dont la photo EST le visuel, sans photo : « photo manquante »", () => {
+    expect(etatVisuel("gbp-couverture", null)).toBe("photo-manquante");
+    expect(etatVisuel("gbp-couverture", "jeton")).toBe("pret");
+    // Les autres montrent le monogramme de l'initiale sans photo.
+    expect(etatVisuel("photo-profil", null)).toBe("pret");
   });
   it("visuel sans photo requise : prêt même sans photo", () => {
     expect(etatVisuel("gbp-logo", null)).toBe("pret");
