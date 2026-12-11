@@ -17,9 +17,15 @@ const SEGMENTS: Readonly<Record<string, Onglet>> = {
   aide: "aide",
 };
 
+/** `…/espace/supports/kit-reseaux` : le kit réseaux, sous-page de l'onglet Supports. */
+export function estKitReseaux(segments: readonly string[] | undefined): boolean {
+  return segments?.length === 2 && segments[0] === "supports" && segments[1] === "kit-reseaux";
+}
+
 /** `undefined` ou `[]` : l'accueil. Un segment inconnu, ou plus d'un segment : `null` (404). */
 export function ongletDepuisSegments(segments: readonly string[] | undefined): Onglet | null {
   if (!segments || segments.length === 0) return "accueil";
+  if (estKitReseaux(segments)) return "supports";
   if (segments.length > 1) return null;
   const seg = segments[0] ?? "";
   return Object.prototype.hasOwnProperty.call(SEGMENTS, seg) ? (SEGMENTS[seg] ?? null) : null;

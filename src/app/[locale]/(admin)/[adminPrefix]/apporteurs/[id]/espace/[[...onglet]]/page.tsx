@@ -17,7 +17,10 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { BandeauLectureSeule } from "@/components/admin/apporteurs/espace/BandeauLectureSeule";
 import { EspaceFerme } from "@/components/admin/apporteurs/espace/EnveloppeConsole";
 import { OngletConsole } from "@/components/admin/apporteurs/espace/OngletConsole";
-import { ongletDepuisSegments } from "@/components/admin/apporteurs/espace/onglets-console";
+import {
+  estKitReseaux,
+  ongletDepuisSegments,
+} from "@/components/admin/apporteurs/espace/onglets-console";
 import { MOTIF_REFUS_ESPACE } from "@/components/admin/apporteurs/espace/textes-console";
 import { lireEspacePourConsole } from "@/features/apporteurs-reseau/donnees";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
@@ -97,6 +100,7 @@ export default async function EspaceApporteurConsolePage({ params, searchParams 
     dossier: espace.dossier,
     base,
     mois: (await searchParams).mois,
+    kit: estKitReseaux(segments),
   });
   if (!contenu) notFound();
 
