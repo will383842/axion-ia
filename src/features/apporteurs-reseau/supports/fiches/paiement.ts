@@ -16,7 +16,6 @@ export function fichePaiement(): FicheTextes {
     audience: "apporteur",
     bandeau: "Pour vous seul · à ne jamais remettre à un client",
     carteStyle: "etapes",
-    hauteurHero: 72,
     hero: {
       avant: "Comment je suis ",
       accent: "payé",

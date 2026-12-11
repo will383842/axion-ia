@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
@@ -83,7 +83,16 @@ const boite = (b: Buffer): [number, number] => {
   const m = /\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(b.toString("latin1"));
   return [Number(m?.[1]), Number(m?.[2])];
 };
-const SRC = readFileSync(join(__dirname, "../fiche-prospect-pdf.tsx"), "utf8");
+// Le gabarit est réparti en plusieurs fichiers (assemblage, briques, pages sur mesure) : les règles d'impression
+// valent pour tout le code de rendu.
+const FICHIERS_RENDU = [
+  "../fiche-prospect-pdf.tsx",
+  "../fiche-pdf-primitives.tsx",
+  ...readdirSync(join(__dirname, "../rendu"))
+    .filter((f) => f.endsWith(".tsx"))
+    .map((f) => `../rendu/${f}`),
+];
+const SRC = FICHIERS_RENDU.map((f) => readFileSync(join(__dirname, f), "utf8")).join("\n");
 
 describe("la fiche : une page, deux sorties, quelle que soit la personne", () => {
   it("constantes : fond perdu 3 mm, sécurité 5 mm, bord de contenu 8 mm", () => {

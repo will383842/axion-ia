@@ -27,14 +27,13 @@ export function ficheLoiIa(): FicheTextes {
     cle: "loi-ia",
     titreDocument: "La loi européenne sur l’IA · Axion-IA.com",
     carteStyle: "frise",
-    hauteurHero: 60,
     hauteurCarte: 46,
     hero: {
       avant: "Vos équipes utilisent ChatGPT ? La loi européenne ",
       accent: "vous concerne déjà",
       apres: "",
       chapo: `Depuis le ${dateEnToutesLettres(D.interdictionsEtMaitrise)}, toute entreprise dont les salariés utilisent l’IA au travail doit agir pour qu’ils sachent s’en servir. Quelle que soit sa taille.`,
-      pastilles: ["Déjà en vigueur", "Toutes les tailles", "Aucun certificat imposé"],
+      pastilles: [],
       arche: "",
     },
     avant: [
@@ -91,8 +90,7 @@ export function ficheLoiIa(): FicheTextes {
         items: [
           {
             affirmation: "« Il faut un certificat. »",
-            reponse:
-              "Faux : ni certificat, ni organisme agréé, ni durée imposée. Garder une trace interne est conseillé.",
+            reponse: "Faux : ni certificat, ni organisme agréé, ni durée imposée.",
           },
           {
             affirmation: "« C’est pour les grandes entreprises. »",
@@ -102,7 +100,7 @@ export function ficheLoiIa(): FicheTextes {
           {
             affirmation: "« La règle a été supprimée. »",
             reponse:
-              "Faux : elle a été réécrite en 2026. Vous devez agir, sans avoir à garantir le niveau de chaque salarié.",
+              "Faux : réécrite en 2026. Vous devez agir, sans avoir à assurer le niveau de chaque salarié.",
           },
         ],
       },
@@ -116,7 +114,7 @@ export function ficheLoiIa(): FicheTextes {
         sombre: {
           titre: "Par où commencer",
           texte:
-            "Lister vos outils, fixer les règles, former, garder une trace. La Journée IA lance ces quatre gestes dans vos locaux : vos équipes sont formées l’après-midi, chaque participant reçoit une attestation. Ce n’est ni une obligation ni une certification.",
+            "Lister vos outils, fixer les règles, former, garder une trace. La Journée IA lance ces quatre gestes dans vos locaux : équipes formées l’après-midi, attestation pour chaque participant. Ni obligation, ni certification.",
         },
       },
     ],

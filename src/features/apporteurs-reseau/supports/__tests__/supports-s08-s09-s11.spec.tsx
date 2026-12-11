@@ -145,8 +145,8 @@ describe("S08 : fidèle à TEXTES-CLIENTS-CLARTE.md", () => {
     );
     expect(f.hero.pastilles).toEqual([
       "1 journée de 7 à 8 h",
-      "note écrite sous 7 jours",
-      "sur site, à distance ou les deux",
+      "Note écrite sous 7 jours",
+      "Sur site, à distance ou les deux",
     ]);
   });
   it("trois blocs : pour vous, pour un membre clé de votre équipe, pour vos équipes", () => {

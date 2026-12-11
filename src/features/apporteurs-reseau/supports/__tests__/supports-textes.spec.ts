@@ -148,7 +148,7 @@ describe("S05 formation et S06 audit", () => {
     expect(audit.hero.avant + audit.hero.accent).toBe(
       "Savoir où l’IA vous rapporte, avant d’acheter quoi que ce soit",
     );
-    expect(t).toContain("De 2 à 6 semaines selon le périmètre");
+    expect(t).toContain("De 2 à 6 semaines");
     expect(t).not.toMatch(/Solo|Standard|Avancé|multi-acteurs|calibr|pilotage|quatre formules/i);
     expect(t).toContain(formatTierPrice(JOURNEE_IA_TIER));
     expect(audit.bonus).toBeUndefined();

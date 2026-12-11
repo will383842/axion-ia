@@ -15,6 +15,7 @@ export function ficheServices(): FicheTextes {
     cle: "services",
     titreDocument: "Tous nos services en une page · Axion-IA.com",
     carteStyle: "tuiles",
+    contactCompact: true,
     hero: {
       avant: "L’IA qui fait ",
       accent: "gagner du temps",

@@ -93,11 +93,9 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
     expect(f.hero.chapo).toBe(
       "Depuis le 2 février 2025, toute entreprise dont les salariés utilisent l’IA au travail doit agir pour qu’ils sachent s’en servir. Quelle que soit sa taille.",
     );
-    expect(f.hero.pastilles).toEqual([
-      "Déjà en vigueur",
-      "Toutes les tailles",
-      "Aucun certificat imposé",
-    ]);
+    // Les trois pastilles (« Déjà en vigueur », « Toutes les tailles », « Aucun certificat imposé ») disent ce
+    // que la frise et le vrai / faux disent déjà : retirées pour rendre de l'air à la page (A4, 9 pt minimum).
+    expect(f.hero.pastilles).toEqual([]);
   });
   it("le test : trois cases, une seule suffit", () => {
     expect(f.avant[0]).toEqual({
@@ -142,9 +140,9 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
       "« La règle a été supprimée. »",
     ]);
     expect(vf.items.map((i) => i.reponse)).toEqual([
-      "Faux : ni certificat, ni organisme agréé, ni durée imposée. Garder une trace interne est conseillé.",
+      "Faux : ni certificat, ni organisme agréé, ni durée imposée.",
       "Faux : la règle vaut pour toutes. Les PME ont des allègements, pas une dispense.",
-      "Faux : elle a été réécrite en 2026. Vous devez agir, sans avoir à garantir le niveau de chaque salarié.",
+      "Faux : réécrite en 2026. Vous devez agir, sans avoir à assurer le niveau de chaque salarié.",
     ]);
   });
   it("sanctions : 35 M€ ou 7 % / 15 M€ ou 3 %, le plus faible des deux pour une PME ; par où commencer", () => {
@@ -160,7 +158,7 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
       sombre: {
         titre: "Par où commencer",
         texte:
-          "Lister vos outils, fixer les règles, former, garder une trace. La Journée IA lance ces quatre gestes dans vos locaux : vos équipes sont formées l’après-midi, chaque participant reçoit une attestation. Ce n’est ni une obligation ni une certification.",
+          "Lister vos outils, fixer les règles, former, garder une trace. La Journée IA lance ces quatre gestes dans vos locaux : équipes formées l’après-midi, attestation pour chaque participant. Ni obligation, ni certification.",
       },
     });
   });
@@ -379,9 +377,9 @@ describe("S04 et S17 : un PDF d'une page, géométrie", () => {
           "Êtes-vous",
           "Un logiciel trie vos CV",
           "Pour les fabri",
-          "Faux : elle a été réécrite en 2026",
+          "Faux : réécrite en 2026",
           "Les sanctions",
-          "ni une certification",
+          "ni certification",
           "Diagnostic IA",
           "Information générale, à jour au 09/12/2026",
           "Scannez pour me joindre",
