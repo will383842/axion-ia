@@ -18,6 +18,8 @@ const h = vi.hoisted(() => ({
   debits: [] as string[],
   /** Simule la validation par Will des fiches encore éteintes (S04, S17). */
   toutValide: false,
+  /** Session d'emprunt valide (« voir en tant que »). */
+  emprunt: false,
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash" }));
@@ -29,7 +31,11 @@ vi.mock("@/lib/rate-limit", () => ({
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
-  lireDossierParLien: vi.fn(async () => h.dossier),
+  lireDossierParLien: vi.fn(async (_id: string, jeton: string) =>
+    // « Voir en tant que » : la session d'emprunt est vérifiée par `lireDossierParLien` (donnees.ts,
+    // couvert par `emprunt/__tests__/verification.spec.ts`) ; ici, sans session, rien.
+    jeton === "voir-en-tant-que" && !h.emprunt ? null : h.dossier,
+  ),
 }));
 vi.mock("@/features/apporteurs-reseau/supports/catalogue", async () => {
   const reel = await vi.importActual<
@@ -99,6 +105,7 @@ beforeEach(() => {
   h.debits.length = 0;
   h.permis = true;
   h.toutValide = false;
+  h.emprunt = false;
   vi.mocked(assurerCodeCarte).mockClear();
 });
 
@@ -264,5 +271,27 @@ describe("S04 « loi-ia » et S17 « paiement » : enregistrées, servies seulem
     expect((await appel("paiement", "", ID_DOSSIER_EXEMPLE)).status).toBe(404);
     h.actif = false;
     expect((await appel("paiement")).status).toBe(404);
+  });
+});
+
+describe("« voir en tant que » : le téléchargement est ACTIF pour l'administrateur", () => {
+  const emprunte = (dl = "") =>
+    GET(new Request(`https://axion-ia.com/x?${dl}`), {
+      params: Promise.resolve({ id: ID, jeton: "voir-en-tant-que", cle: "services" }),
+    });
+  it("session d'emprunt valide : le vrai PDF, même en-têtes privés", async () => {
+    h.emprunt = true;
+    const r = await emprunte("dl=1");
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toBe("application/pdf");
+    expect(r.headers.get("cache-control")).toBe("private, no-store");
+    expect(
+      Buffer.from(await r.arrayBuffer())
+        .subarray(0, 5)
+        .toString(),
+    ).toBe("%PDF-");
+  });
+  it("sans session d'emprunt : 404 neutre", async () => {
+    expect((await emprunte()).status).toBe(404);
   });
 });

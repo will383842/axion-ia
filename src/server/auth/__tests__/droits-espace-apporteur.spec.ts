@@ -1,5 +1,6 @@
 // Lot 1 du plan ACCES-ESPACE-APPORTEUR (§ 2.3) : qui voit l'espace d'un apporteur et son
-// historique de connexions. Décision de Williams : responsable_qualite et secretaire PEUVENT.
+// historique de connexions. Connexions : responsable_qualite et secretaire PEUVENT (décision de
+// Williams). Espace : depuis « voir en tant que » (2026-12-11), administrateurs SEULEMENT.
 // Ce test rougit si une garde est retirée ou si un rôle exclu passe.
 import { describe, expect, it } from "vitest";
 
@@ -9,6 +10,15 @@ import {
   peutVoirConnexionsApporteur,
   peutVoirEspaceApporteur,
 } from "../habilitations";
+
+const ESPACE: Record<(typeof ROLES_ADMIN)[number], boolean> = {
+  super_admin: true,
+  admin: true,
+  responsable_qualite: false,
+  secretaire: false,
+  editor: false,
+  reader: false,
+};
 
 const ATTENDU: Record<(typeof ROLES_ADMIN)[number], boolean> = {
   super_admin: true,
@@ -21,8 +31,8 @@ const ATTENDU: Record<(typeof ROLES_ADMIN)[number], boolean> = {
 
 describe("droits sur l'espace et l'historique d'un apporteur", () => {
   for (const role of ROLES_ADMIN) {
-    it(`${role} : espace=${ATTENDU[role]}, connexions=${ATTENDU[role]}`, () => {
-      expect(peutVoirEspaceApporteur(role)).toBe(ATTENDU[role]);
+    it(`${role} : espace=${ESPACE[role]}, connexions=${ATTENDU[role]}`, () => {
+      expect(peutVoirEspaceApporteur(role)).toBe(ESPACE[role]);
       expect(peutVoirConnexionsApporteur(role)).toBe(ATTENDU[role]);
     });
   }
@@ -38,9 +48,9 @@ describe("droits sur l'espace et l'historique d'un apporteur", () => {
     }
   });
 
-  it("restent alignées sur le droit d'ouvrir le dossier d'un apporteur", () => {
+  it("connexions : alignées sur le droit d'ouvrir le dossier ; espace : jamais plus large", () => {
     for (const role of ROLES_ADMIN) {
-      expect(peutVoirEspaceApporteur(role)).toBe(peutOuvrirDossierApporteur(role));
+      if (peutVoirEspaceApporteur(role)) expect(peutOuvrirDossierApporteur(role)).toBe(true);
       expect(peutVoirConnexionsApporteur(role)).toBe(peutOuvrirDossierApporteur(role));
     }
   });

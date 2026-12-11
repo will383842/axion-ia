@@ -30,3 +30,14 @@ export function ongletDepuisSegments(segments: readonly string[] | undefined): O
   const seg = segments[0] ?? "";
   return Object.prototype.hasOwnProperty.call(SEGMENTS, seg) ? (SEGMENTS[seg] ?? null) : null;
 }
+
+/**
+ * « Voir en tant que » : le sous-chemin de l'espace RÉEL correspondant à l'adresse console
+ * (`""` : l'accueil ; `null` : 404). Les segments viennent de la liste fermée ci-dessus.
+ */
+export function sousCheminEspace(segments: readonly string[] | undefined): string | null {
+  const onglet = ongletDepuisSegments(segments);
+  if (!onglet) return null;
+  if (estKitReseaux(segments)) return "supports/kit-reseaux";
+  return onglet === "accueil" ? "" : (segments?.[0] ?? "");
+}
