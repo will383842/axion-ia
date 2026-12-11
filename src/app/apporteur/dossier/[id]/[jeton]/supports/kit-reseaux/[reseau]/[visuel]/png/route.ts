@@ -58,8 +58,10 @@ export async function GET(
   } catch {
     ip = null;
   }
+  // 120 : un kit complet compte une quarantaine d'images (4 réseaux, photos, couvertures) ; 20 bloquait l'apporteur
+  // qui les prend toutes d'un coup (429, vu en Gate B).
   const debit = await checkRateLimit(`apporteur-dossier:kit-reseaux:${ip ?? "sans-ip"}`, {
-    limit: 20,
+    limit: 120,
     windowSec: 900,
     surPanne: "laisser-passer",
   });
