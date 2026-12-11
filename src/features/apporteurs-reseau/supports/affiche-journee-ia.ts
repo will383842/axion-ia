@@ -11,6 +11,17 @@
 // l'appel à l'action est l'apporteur (prénom, téléphone en grand, QR de sa page). Libellé : « Votre contact
 // Axion-IA.com ».
 
+import {
+  DELAI_DEDUCTION_JOURS,
+  DELAI_RAPPORT_JOURS_OUVRES,
+  EXEMPLE_TYPE,
+  REGLE_REMBOURSEMENT,
+  SEUIL_DEVIS_DEDUCTION_EUR,
+  SEUIL_REMBOURSEMENT_EUR,
+  prixJourneeTtcEur,
+} from "@/content/journee-ia-commun";
+import { EFFECTIF_MAX } from "@/content/formations/effectif";
+import { JOURNEE_IA_TIER, formatAmount } from "@/content/pricing";
 import { formaterTelephone } from "../carte-visite";
 import type { PaletteFiche } from "@/lib/equipe/palette";
 
@@ -20,14 +31,33 @@ export const LIBELLE_CONTACT = "Votre contact Axion-IA.com";
 
 export const NB = "\u00A0";
 
+/** « 1 490 € » : les montants viennent des constantes, avec des espaces insécables comme sur la maquette. */
+const eur = (n: number): string =>
+  formatAmount(n, "fr", { compact: true }).replace(/[\s\u202f]/g, NB);
+const PRIX_EUR = eur(JOURNEE_IA_TIER.priceFlat ?? 0);
+const PRIX_HT = `${PRIX_EUR}${NB}HT`;
+const PRIX_TTC = `${eur(prixJourneeTtcEur())}${NB}TTC`;
+const SEUIL_EUR = eur(SEUIL_REMBOURSEMENT_EUR);
+const SEUIL_HT = `${SEUIL_EUR}${NB}HT`;
+const SEUIL_DEDUCTION_HT = `${eur(SEUIL_DEVIS_DEDUCTION_EUR)}${NB}HT`;
+/** « Plus de 6 fois le prix » : 10 000 € / 1 490 € = 6,7, arrondi vers le bas. */
+const FOIS_LE_PRIX = Math.floor(SEUIL_REMBOURSEMENT_EUR / (JOURNEE_IA_TIER.priceFlat ?? 1));
+/** Prix par personne formée dans un groupe plein, arrondi à la dizaine supérieure (« moins de 100 € »). */
+const PAR_PERSONNE = Math.ceil((JOURNEE_IA_TIER.priceFlat ?? 0) / EFFECTIF_MAX / 10) * 10;
+/** L'exemple de calcul du verso (chiffres fictifs) : 4 personnes, 2 h par semaine, 30 € de l'heure. */
+const EX_PERSONNES = 4;
+const EX_HEURES = 2;
+const EX_TAUX = 30;
+const EX_GAIN_EUR = EX_PERSONNES * EX_HEURES * EXEMPLE_TYPE.semainesTravaillees * EX_TAUX;
+
 /** Le bandeau du recto : trois moments de la journée. */
 export const BANDEAU_JOUR: readonly { titre: string; texte: string; suite?: string }[] = [
   { titre: "Le matin", texte: `l'audit de vos tâches, chez${NB}vous.` },
-  { titre: "L'après-midi", texte: `la formation de vos équipes (jusqu'à${NB}15).` },
+  { titre: "L'après-midi", texte: `la formation de vos équipes (jusqu'à${NB}${EFFECTIF_MAX}).` },
   {
     titre: "Le soir",
     texte: "vous savez déjà où vous gagnez.",
-    suite: `Puis votre rapport chiffré, sous 10${NB}jours ouvrés.`,
+    suite: `Puis votre rapport chiffré, sous ${DELAI_RAPPORT_JOURS_OUVRES}${NB}jours ouvrés.`,
   },
 ];
 
@@ -44,11 +74,11 @@ export const PROMESSE = {
   gains1: "de gains ",
   gains2: "identifiés",
   gains3: " par an.",
-  plancherGras: `10${NB}000${NB}€, c'est le plancher, pas le plafond${NB}:`,
+  plancherGras: `${SEUIL_EUR}, c'est le plancher, pas le plafond${NB}:`,
   plancher: " votre rapport chiffre tous les gains trouvés chez vous.",
-  prix: `1${NB}490${NB}€${NB}HT`,
-  gain: `10${NB}000${NB}€`,
-  fois: `Plus de 6${NB}fois le${NB}prix.`,
+  prix: `${PRIX_HT}`,
+  gain: `${SEUIL_EUR}`,
+  fois: `Plus de ${FOIS_LE_PRIX}${NB}fois le${NB}prix.`,
   renvoi: "Exemple de calcul au verso.",
 } as const;
 
@@ -79,19 +109,19 @@ export const GAINS_RECTO: readonly {
   val: { haut?: string; grand: string; bas?: string };
 }[] = [
   {
-    titre: `Au moins 10${NB}000${NB}€ trouvés`,
+    titre: `Au moins ${SEUIL_EUR} trouvés`,
     texte: "Chiffrés chez vous. Sinon, journée remboursée intégralement.",
     etoiles: "*",
-    val: { haut: "par an", grand: `10${NB}000${NB}€` },
+    val: { haut: "par an", grand: `${SEUIL_EUR}` },
   },
   {
     titre: "Vos équipes formées",
     texte: `L'AI${NB}Act vous demande d'agir pour la maîtrise de l'IA de vos équipes${NB}: la formation y répond, attestation pour chacun.`,
-    val: { haut: "jusqu'à", grand: `15${NB}pers.` },
+    val: { haut: "jusqu'à", grand: `${EFFECTIF_MAX}${NB}pers.` },
   },
   {
     titre: "Votre rapport de gains",
-    texte: `Vos gains en heures et en euros, sous 10${NB}jours ouvrés.`,
+    texte: `Vos gains en heures et en euros, sous ${DELAI_RAPPORT_JOURS_OUVRES}${NB}jours ouvrés.`,
     val: { haut: "le plan sur", grand: `90${NB}jours` },
   },
   {
@@ -101,10 +131,10 @@ export const GAINS_RECTO: readonly {
   },
   {
     titre: "La journée déduite de la suite",
-    texte: `Automatisation et IA confiées sous 60${NB}jours${NB}: `,
-    gras: `vos 1${NB}490${NB}€${NB}HT sont déduits.`,
+    texte: `Automatisation et IA confiées sous ${DELAI_DEDUCTION_JOURS}${NB}jours${NB}: `,
+    gras: `vos ${PRIX_HT} sont déduits.`,
     etoiles: "**",
-    val: { haut: "déduits", grand: `1${NB}490${NB}€`, bas: "HT" },
+    val: { haut: "déduits", grand: `${PRIX_EUR}`, bas: "HT" },
   },
   {
     titre: "Votre kit conformité IA, offert",
@@ -116,9 +146,9 @@ export const GAINS_RECTO: readonly {
 /** La case « Tout cela, pour » qui ferme la pile. */
 export const TOTAL_PILE = {
   lbl: "Tout cela, pour",
-  prix: `1${NB}490${NB}€${NB}HT`,
+  prix: `${PRIX_HT}`,
   fin: ", une fois.",
-  pers: `Moins de 100${NB}€${NB}HT par personne formée (groupe de 15).`,
+  pers: `Moins de ${PAR_PERSONNE}${NB}€${NB}HT par personne formée (groupe de ${EFFECTIF_MAX}).`,
   pire: "Au pire, remboursée intégralement.",
   etoile: "*",
   mieux: " Au mieux, des années de gains.",
@@ -126,8 +156,8 @@ export const TOTAL_PILE = {
 
 const FIN_MENTION = `Conditions${NB}: axion-ia.com/conditions-generales. AXION IA SAS, RCS 108${NB}018${NB}631.`;
 const BRAS_MENTION = `Bras droit IA${NB}: 12 mois inclus, puis aucun abonnement automatique. `;
-const REMBOURSEMENT = `Gains chiffrés au rapport, non encaissés. Moins de 10${NB}000${NB}€${NB}HT par an${NB}: journée remboursée intégralement (TVA comprise) sur demande écrite sous 30 jours, décideur et équipe prévue présents à l'audit${NB}; un remboursement par SIREN ou groupe. `;
-const DEDUCTION = `Devis de mise en place signé sous 60 jours, dès 5${NB}000${NB}€${NB}HT. `;
+const REMBOURSEMENT = `Gains chiffrés au rapport, non encaissés. Moins de ${SEUIL_HT} par an${NB}: journée remboursée intégralement (prix TVA comprise, hors heures de dépassement et hors part payée par un financeur) sur demande écrite sous ${REGLE_REMBOURSEMENT.delaiDemandeJours} jours après la remise du rapport, décideur et équipe prévue présents à l'audit${NB}; un remboursement par SIREN ou groupe. `;
+const DEDUCTION = `Devis de mise en place signé sous ${DELAI_DEDUCTION_JOURS} jours, dès ${SEUIL_DEDUCTION_HT}. `;
 
 export const MENTION_RECTO = {
   gras1: "*",
@@ -149,7 +179,7 @@ export const MENTION_VERSO = {
 export const ENTETE_VERSO = {
   sur1: "La Journée IA",
   sur2: " · Entreprises, associations, collectivités · France, outre-mer, étranger · FR / EN",
-  titre1: `Au moins 10${NB}000${NB}€ de gains `,
+  titre1: `Au moins ${SEUIL_EUR} de gains `,
   titre2: "identifiés",
   titre3: ` par${NB}an.`,
   titre4: "Sinon, la journée est remboursée INTÉGRALEMENT.",
@@ -160,8 +190,8 @@ export const EXEMPLE_VERSO = {
   titre: "Exemple de calcul,",
   sous: "pas un résultat client",
   gras1: `Chiffres fictifs${NB}:`,
-  corps: ` 4${NB}personnes × 2${NB}h gagnées par semaine × 45${NB}semaines × 30${NB}€/h = `,
-  gras2: `10${NB}800${NB}€ par an.`,
+  corps: ` ${EX_PERSONNES}${NB}personnes × ${EX_HEURES}${NB}h gagnées par semaine × ${EXEMPLE_TYPE.semainesTravaillees}${NB}semaines × ${EX_TAUX}${NB}€/h = `,
+  gras2: `${eur(EX_GAIN_EUR)} par an.`,
   pied: "Les vôtres sont dans votre rapport, tâche par tâche.",
 } as const;
 
@@ -169,8 +199,14 @@ export const ETAPES_VERSO: readonly { titre: string; texte: string }[] = [
   { titre: "On en parle.", texte: "Un échange gratuit, en visio ou par téléphone." },
   { titre: "La date.", texte: "Un devis, et c'est calé." },
   { titre: "Le matin, l'audit.", texte: `Dans vos locaux${NB}: où partent vos heures.` },
-  { titre: "L'après-midi, la formation.", texte: "Jusqu'à 15 personnes, sur leurs tâches." },
-  { titre: "Le rapport.", texte: `Sous 10 jours ouvrés, avec le plan sur 90${NB}jours.` },
+  {
+    titre: "L'après-midi, la formation.",
+    texte: `Jusqu'à ${EFFECTIF_MAX} personnes, sur leurs tâches.`,
+  },
+  {
+    titre: "Le rapport.",
+    texte: `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, avec le plan sur 90${NB}jours.`,
+  },
 ];
 
 export const TITRE_FRISE = {
@@ -219,16 +255,16 @@ export const TABLEAU_VERSO = {
 export const CARTES_VERSO = {
   rembTitre1: "Le remboursement, ",
   rembTitre2: "en clair",
-  remb1: `Votre rapport chiffre chaque gain, ligne par ligne, à partir de vos heures et de votre coût horaire${NB}: tout se vérifie. Moins de 10${NB}000${NB}€${NB}HT par an${NB}? `,
+  remb1: `Votre rapport chiffre chaque gain, ligne par ligne, à partir de vos heures et de votre coût horaire${NB}: tout se vérifie. Moins de ${SEUIL_HT} par an${NB}? `,
   rembGras: "La journée vous est remboursée intégralement.",
   rembEtoile: "*",
   signe: "Williams Jullin, fondateur d'Axion-IA.com",
-  dedTitre1: `Vous nous confiez l'automatisation de vos tâches et l'intégration de l'IA dans les 60 jours${NB}? `,
-  dedPrix: `Vos 1${NB}490${NB}€${NB}HT`,
+  dedTitre1: `Vous nous confiez l'automatisation de vos tâches et l'intégration de l'IA dans les ${DELAI_DEDUCTION_JOURS} jours${NB}? `,
+  dedPrix: `Vos ${PRIX_HT}`,
   dedTitre2: " sont déduits",
   dedEtoiles: "**",
   dedPour: ", pour faire grimper votre productivité et votre rentabilité.",
-  prixTtc: `1${NB}490${NB}€${NB}HT la journée (1${NB}788${NB}€${NB}TTC).`,
+  prixTtc: `${PRIX_HT} la journée (${PRIX_TTC}).`,
 } as const;
 
 export const QUESTIONS_VERSO: readonly {
@@ -246,7 +282,7 @@ export const QUESTIONS_VERSO: readonly {
   {
     question: `« Et après la journée${NB}? »`,
     texte: `Vous avancez seul avec le plan, ou vous nous confiez la suite${NB}: `,
-    gras: `vos 1${NB}490${NB}€${NB}HT sont alors déduits.`,
+    gras: `vos ${PRIX_HT} sont alors déduits.`,
     etoiles: "**",
   },
   {

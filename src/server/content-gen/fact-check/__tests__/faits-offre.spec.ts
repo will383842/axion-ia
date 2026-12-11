@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CONDITION_GARANTIE,
   GARANTIE_PHRASE,
-  MULTIPLE_GARANTIE,
+  SEUIL_REMBOURSEMENT_EUR,
 } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import { MAX_CARACTERES_FICHE } from "../fidelite-llm";
@@ -20,7 +20,8 @@ describe("faitsReferenceOffre", () => {
     const f = faitsReferenceOffre();
     expect(f.id).toBe(ID_FAITS_OFFRE);
     expect(f.texte).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr"));
-    expect(f.texte).toContain(`${MULTIPLE_GARANTIE} fois`);
+    expect(f.texte.replace(/[\s\u202f\u00a0]/g, "")).toContain(String(SEUIL_REMBOURSEMENT_EUR));
+    expect(f.texte).not.toMatch(/\d fois le prix/);
     expect(f.texte).toContain(GARANTIE_PHRASE);
     expect(f.texte).toContain(CONDITION_GARANTIE);
     expect(f.texte).toMatch(/présentiel/);

@@ -1,6 +1,7 @@
 // F1 (lot L3) : rendu de la page fondateur sur le gabarit d'un collaborateur homme (maquette v10b).
 // Sans contenu fourni = aucune section vide ni texte provisoire ; avec parcours = section « parcours » ;
 // garde lexicale de la charte sur tout le texte visible.
+import { sansRegleRemboursement } from "@/content/__tests__/helpers-regle-remboursement";
 import { renderSansStyle } from "../../__tests__/sans-style";
 import { describe, expect, it, vi } from "vitest";
 
@@ -179,7 +180,8 @@ describe("page fondateur — garde lexicale (texte visible)", () => {
     ["indépendant", /ind[ée]pendant/i],
     ["freelance", /freelance/i],
   ])("aucun « %s »", (_nom, motif) => {
-    expect(texte).not.toMatch(motif);
+    // Le seul « € » admis est le seuil de la règle de remboursement, dite mot pour mot.
+    expect(sansRegleRemboursement(texte)).not.toMatch(motif);
   });
 
   it("Grenoble : seulement comme siège", () => {

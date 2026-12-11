@@ -54,7 +54,8 @@ describe("ServicesEtDirection (GAB-6)", () => {
   it("(b) aucun prix, aucun « salarié », aucun jeton", () => {
     const { container } = render(<ServicesEtDirection v2={V2_VILLE} ville="Lyon" />);
     const t = container.textContent ?? "";
-    expect(t).not.toContain("€");
+    // Le seul « € » admis est le seuil de la règle de remboursement, dite mot pour mot.
+    expect(t.replace(GARANTIE_PHRASE, "")).not.toContain("€");
     expect(t).not.toContain("{{PRIX}}");
     expect(t).not.toMatch(/salari/i);
   });

@@ -1,4 +1,4 @@
-// « MES SUPPORTS » en trois familles : à remettre à un client, pour moi, à imprimer. Le corps de la page,
+// « MES SUPPORTS » en familles visibles : me présenter, parler d'un sujet, après un échange, pour moi ; puis le kit et l'impression. Le corps de la page,
 // partagé entre l'espace de l'apporteur et la vue administrateur (lecture seule). Composant SERVEUR, aucun
 // JavaScript client : la recherche est un `<form method="get">` natif, les replis sont des `<details>`.
 // La liste des fiches vient du catalogue (`supports/catalogue.ts`) : rien n'est écrit en dur ici.
@@ -6,6 +6,7 @@
 
 import {
   CLE_AFFICHE_JOURNEE_IA,
+  FAMILLES_SUPPORTS,
   familleDe,
   fichesAffichables,
   fichesCorrespondantes,
@@ -54,14 +55,14 @@ function Carte({
     <li className={CARTE} data-carte-support="">
       {pourVousSeul ? <Pastille /> : null}
       <h3 className="font-serif text-[22px] leading-snug font-medium">{titre}</h3>
-      {quand ? (
+      {pourQui ? (
         <p className="mt-2 text-[18px] leading-relaxed">
-          <span className="font-bold">{T.quand}</span> {quand}
+          <span className="font-bold">{T.pourQui}</span> {pourQui}
         </p>
       ) : null}
-      {pourQui ? (
+      {quand ? (
         <p className="mt-1 text-[18px] leading-relaxed">
-          <span className="font-bold">{T.pourQui}</span> {pourQui}
+          <span className="font-bold">{T.quand}</span> {quand}
         </p>
       ) : null}
       <p className="text-fg-soft mt-1 text-[18px]">{format}</p>
@@ -89,8 +90,8 @@ function carteFiche(f: SupportCatalogue, ctx: ContexteEspace): React.JSX.Element
     <Carte
       key={f.cle}
       titre={f.titre}
-      quand={f.quand ?? null}
-      pourQui={f.pourQui ?? (f.publics.length > 0 ? f.publics.join(", ") : null)}
+      quand={f.quand}
+      pourQui={f.pourQui}
       format={formatLibelle(f)}
       lien={lienDocument(ctx, `/supports/fiche/${f.cle}/pdf`)}
       texteLien={T.telecharger}
@@ -133,9 +134,10 @@ export function VueMesSupports({
     (f) => f.cle !== CLE_AFFICHE_JOURNEE_IA || afficheJourneeIa,
   );
   const trouvees = fichesCorrespondantes(toutes, recherche);
-  const aRemettre = trouvees.filter((f) => familleDe(f) === "remettre");
-  const pourMoi = trouvees.filter((f) => familleDe(f) === "pour-moi");
-  const guide = lienDocument(ctx, "/guide");
+  const parFamille = FAMILLES_SUPPORTS.map((nom) => ({
+    nom,
+    fiches: trouvees.filter((f) => f.categorie === nom),
+  })).filter((f) => f.fiches.length > 0 || (f.nom === "Pour moi" && recherche === ""));
   const outils = lienDocument(ctx, "/outils");
   const sansResultat = recherche !== "" && trouvees.length === 0;
   const montreKit = kitReseaux && recherche === "";
@@ -143,12 +145,12 @@ export function VueMesSupports({
   return (
     <>
       <p className="mt-3 text-[18px] leading-relaxed">{T.intro}</p>
+      <p className="text-fg-soft mt-1 text-[18px]">{T.remettreAide}</p>
 
       <nav aria-label={T.titre} className="mt-4 flex flex-wrap gap-2">
         {(
           [
-            ["remettre", T.pastilles.remettre],
-            ["pour-moi", T.pastilles.pourMoi],
+            ...parFamille.map((f) => [T.familles[f.nom].ancre, f.nom] as const),
             ...(montreKit ? ([["kit-reseaux", KIT_RESEAUX.famille.pastille]] as const) : []),
             ["imprimer", T.pastilles.imprimer],
           ] as const
@@ -200,49 +202,32 @@ export function VueMesSupports({
         <p className="mt-6 text-[18px] leading-relaxed">{T.aucuneFiche}</p>
       ) : null}
 
-      {aRemettre.length > 0 ? (
-        <section className="mt-8" aria-labelledby="remettre">
-          <h2 id="remettre" className={H2}>
-            {T.remettreTitre}
-          </h2>
-          <p className="text-fg-soft mt-1 text-[18px]">{T.remettreAide}</p>
-          <ul className={GRILLE}>{aRemettre.map((f) => carteFiche(f, ctx))}</ul>
-        </section>
-      ) : null}
-
-      <section className="mt-8" aria-labelledby="pour-moi">
-        <h2 id="pour-moi" className={H2}>
-          {T.pourMoiTitre}
-        </h2>
-        <p className="text-fg-soft mt-1 text-[18px]">{T.pourMoiAide}</p>
-        <ul className={GRILLE}>
-          {pourMoi.map((f) => carteFiche(f, ctx))}
-          {recherche === "" ? (
-            <>
-              <Carte
-                titre={T.guide.titre}
-                quand={T.guide.quand}
-                pourQui={null}
-                format={T.guide.format}
-                lien={guide}
-                texteLien={T.ouvrir}
-                pourVousSeul
-                nouvelOnglet
-              />
-              <Carte
-                titre={T.outils.titre}
-                quand={T.outils.quand}
-                pourQui={null}
-                format={T.outils.format}
-                lien={outils}
-                texteLien={T.ouvrir}
-                pourVousSeul
-                nouvelOnglet={false}
-              />
-            </>
-          ) : null}
-        </ul>
-      </section>
+      {parFamille.map(({ nom, fiches }) => {
+        const { ancre, sousTitre } = T.familles[nom];
+        return (
+          <section key={nom} className="mt-8" aria-labelledby={ancre} data-famille={ancre}>
+            <h2 id={ancre} className={H2}>
+              {nom}
+            </h2>
+            <p className="text-fg-soft mt-1 text-[18px]">{sousTitre}</p>
+            <ul className={GRILLE}>
+              {fiches.map((f) => carteFiche(f, ctx))}
+              {nom === "Pour moi" && recherche === "" ? (
+                <Carte
+                  titre={T.outils.titre}
+                  quand={T.outils.quand}
+                  pourQui={T.outils.pourQui}
+                  format={T.outils.format}
+                  lien={outils}
+                  texteLien={T.ouvrir}
+                  pourVousSeul
+                  nouvelOnglet={false}
+                />
+              ) : null}
+            </ul>
+          </section>
+        );
+      })}
 
       {montreKit ? (
         <section className="mt-8" aria-labelledby="kit-reseaux">

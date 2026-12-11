@@ -13,14 +13,16 @@
  *
  * Doctrine du site au 25/11/2026 (`journee-ia-commun.ts`, CGV art. 47.7 et 47.10), seule
  * exception à « aucun montant autre que 1 490 € HT » et à « aucun remboursement » :
- *  - la garantie : si les GAINS IDENTIFIÉS n'atteignent pas 3 fois le prix HT,
- *    remboursement sur demande écrite, SANS montant en euros (4 470 € est rejeté) ; jamais une garantie de gain obtenu.
+ *  - le remboursement : si les GAINS IDENTIFIÉS n'atteignent pas 10 000 € HT par an (règle unique,
+ *    `REGLE_REMBOURSEMENT`), journée remboursée sur demande écrite ; aucun autre montant (4 470 € est rejeté) ; jamais une promesse de gain obtenu.
  *    D03 révisée le 26/11/2026 : UNE fiche « garantie » conforme au texte encadré ci-dessous est
  *    autorisée pour le chatbot (`chatbotAutorise`) ; « sans discussion », « 5 fois » et tout montant restent rejetés ;
  *  - le seuil de déduction : un devis d'au moins 5 000 € HT signé sous 60 jours.
  * Le lieu se dit « dans vos locaux, partout en France » et rien de plus : frais, distances,
  * hébergement, repas et régions relèvent des CGV, jamais d'une fiche.
  */
+
+import { REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
 
 import { verifierDoctrineTraduction } from "./banned-words";
 
@@ -99,10 +101,13 @@ const TOUR_FRANCE_IA = /tour\s+(?:de\s+)?france\s+ia/i;
 
 /** Montant de la doctrine du site, admis seulement dans la phrase de la déduction. */
 const MONTANT_SEUIL_DEDUCTION = /^5[\s\u00a0\u202f]?000(?:[.,]00)?$/;
-const MULTIPLE_GARANTIE_RE = /\b(?:3|trois)\s+fois\b/i;
+/** Le seuil de la règle unique de remboursement : 10 000 (jamais un multiple du prix). */
+const SEUIL_REMBOURSEMENT_RE = /(?<![\d])10[\s\u00a0\u202f.]?000(?![\d])/;
+const MONTANT_SEUIL_REMBOURSEMENT = /^10[\s\u00a0\u202f]?000(?:[.,]00)?$/;
+const SEUIL_EUROS_RE = /10[\s\u00a0\u202f.]?000(?:[.,]00)?\s?(?:€|euros?|eur)(?![\p{L}\d])/giu;
 const GAINS_IDENTIFIES = /gains?\s+identifi[ée]s?/i;
 const REMBOURSEMENT_GARANTI = /garanti[^.]*rembours/i;
-/** Multiple de garantie : seul « 3 fois » existe ; tout autre « N fois » / « Nx » dans une phrase de prix, de garantie ou de gains est rejeté. */
+/** Le remboursement est un seuil fixe : tout « N fois » / « Nx » dans une phrase de prix, de remboursement ou de gains est rejeté. */
 const MULTIPLE_RE =
   /(?<![\p{L}\d])([0-9]+|deux|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|vingt)\s?(?:fois|x)(?![\p{L}\d])/giu;
 const CONTEXTE_MULTIPLE =
@@ -113,8 +118,6 @@ const DEMANDE_ECRITE = /sur\s+demande\s+[ée]crite/i;
 const QUATRE_MILLE = /(?<!\d)4[\s\u00a0\u202f.,]?470(?!\d)/;
 function autreMultiple(texte: string): boolean {
   for (const m of texte.matchAll(MULTIPLE_RE)) {
-    const n = (m[1] ?? "").toLowerCase();
-    if (n === "3" || n === "trois") continue;
     const apres = texte.slice((m.index ?? 0) + m[0].length);
     const phrase = phraseA(texte, m.index ?? 0);
     // « N fois » en fin de phrase (« remboursé 5 fois. ») : seulement dans un contexte de prix ou de garantie.
@@ -186,7 +189,11 @@ function reglesDuPack(texte: string): string[] {
         /(?:au moins|minimum|au-delà de)[^.]*\bdevis|\bdevis\b[^.]*(?:au moins|minimum)/i.test(
           phrase,
         );
-      if (!deduction) {
+      const remboursement =
+        MONTANT_SEUIL_REMBOURSEMENT.test(nombre) &&
+        GAINS_IDENTIFIES.test(phrase) &&
+        /rembours/i.test(phrase);
+      if (!deduction && !remboursement) {
         raisons.push(`prix non autorisé : « ${m[0]} »`);
         continue;
       }
@@ -195,7 +202,9 @@ function reglesDuPack(texte: string): string[] {
     if (!HT_APRES.test(suite)) raisons.push(`prix sans « HT » juste après : « ${m[0]} »`);
   }
   if (autreMultiple(texte) || QUATRE_MILLE.test(texte))
-    raisons.push("multiple de garantie : seule la garantie « 3 fois » le prix HT existe");
+    raisons.push(
+      "remboursement : seul le seuil de 10 000 € HT de gains identifiés existe, jamais un multiple du prix",
+    );
   if (SANS_DISCUSSION.test(texte))
     raisons.push("« sans discussion » interdit : le remboursement se demande par écrit");
   if (/\bbarr[ée]e?s?(?![\p{L}])/iu.test(texte))
@@ -231,15 +240,17 @@ function reglesDuPack(texte: string): string[] {
   const garantieReelle =
     REMBOURSEMENT_GARANTI.test(texte) &&
     GAINS_IDENTIFIES.test(texte) &&
-    MULTIPLE_GARANTIE_RE.test(texte);
+    SEUIL_REMBOURSEMENT_RE.test(texte);
   const texteSansGarantie = garantieReelle ? texte.replace(REMBOURSEMENT_GARANTI, "") : texte;
   if (
-    !(GAINS_IDENTIFIES.test(texte) && MULTIPLE_GARANTIE_RE.test(texte)) &&
+    !(GAINS_IDENTIFIES.test(texte) && SEUIL_REMBOURSEMENT_RE.test(texte)) &&
     /(?:vous\s+(?:[êe]tes|serez)|[êe]tes)\s+rembours|remboursement\s+(?:int[ée]gral|total|automatique)/i.test(
       texteSansGarantie,
     )
   )
-    raisons.push("remboursement : seule la garantie « 3 fois » sur gains identifiés existe");
+    raisons.push(
+      "remboursement : seule la règle « moins de 10 000 € HT de gains identifiés » existe",
+    );
   if (
     /(gains?|r[ée]sultats?|retour sur investissement|roi)\s+garanti|garantit?\s+(un|des|le|les)\s+(gains?|r[ée]sultats?)|gains?\s+assur[ée]s?|satisfait ou rembours|garanti[^.]*rembours/i.test(
       texteSansGarantie,
@@ -266,16 +277,18 @@ function reglesDuPack(texte: string): string[] {
       )
     )
       raisons.push(
-        "multiple ou pourcentage de garantie : seule la garantie « 3 fois » le prix HT existe",
+        "multiple ou pourcentage de remboursement : seul le seuil de 10 000 € HT de gains identifiés existe",
       );
     if (
       /(?<![\p{L}\d])(?:\d+|deux|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|vingt|cent)\s+fois(?![\p{L}])/iu.test(
-        ph.replace(/\b(?:3|trois)\s+fois\b/gi, ""),
+        ph,
       ) &&
       (/rentabilis\p{L}*/iu.test(ph) ||
         /(?<![\p{L}])gains?(?![\p{L}])[^.]*\sfois\s+(?:plus|sup[ée]rieur)/iu.test(ph))
     )
-      raisons.push("multiple de garantie : seule la garantie « 3 fois » le prix HT existe");
+      raisons.push(
+        "remboursement : seul le seuil de 10 000 € HT de gains identifiés existe, jamais un multiple du prix",
+      );
     if (
       /rapport/i.test(ph) &&
       !/devis/i.test(ph) &&
@@ -298,8 +311,10 @@ function reglesDuPack(texte: string): string[] {
     )
       raisons.push("remboursement garanti hors garantie encadrée");
     if (/garanti|rembours/i.test(ph)) {
-      if (/€|\beuros?\b|\beur\b|mille\s+\p{L}*\s*(?:cent|euro)/iu.test(ph))
-        raisons.push("garantie : aucun montant en euros");
+      if (
+        /€|\beuros?\b|\beur\b|mille\s+\p{L}*\s*(?:cent|euro)/iu.test(ph.replace(SEUIL_EUROS_RE, ""))
+      )
+        raisons.push("remboursement : aucun montant en euros hors seuil de 10 000 € HT");
       if (
         /(?:d[ée]lai|sous|dans les|en)\s+(?:\d+|[a-zé]+)\s+(?:jours?|semaines?|mois|heures?)\b|\d+\s?h\b/iu.test(
           ph,
@@ -307,12 +322,12 @@ function reglesDuPack(texte: string): string[] {
       )
         raisons.push("garantie : aucun délai chiffré");
       const encadree =
-        GAINS_IDENTIFIES.test(ph) && MULTIPLE_GARANTIE_RE.test(ph) && DEMANDE_ECRITE.test(ph);
+        GAINS_IDENTIFIES.test(ph) && SEUIL_REMBOURSEMENT_RE.test(ph) && DEMANDE_ECRITE.test(ph);
       const negation =
         /\b(?:aucun|aucune|jamais|pas|sans garantir|ne promettons|n[’']annon[cç]ons)\b/i.test(ph);
       const autreGarantie =
         /(?:gains?|r[ée]sultats?|chiffre d[’']affaires)[^.]*(?:obtenus?|r[ée]els?|assur[ée]s?|garantis?)|garantis?[^.]*(?:obtenus?|r[ée]sultats?)|rembours\p{L}*\s+(?:int[ée]gral|total|automatique)|non\s+rembours/iu.test(
-          ph,
+          encadree ? ph.replace(/rembours\p{L}*\s+int[ée]gralement/giu, "") : ph,
         );
       if (autreGarantie && !(negation && !encadree))
         raisons.push("promesse de gain, de résultat ou de remboursement hors garantie encadrée");
@@ -323,14 +338,13 @@ function reglesDuPack(texte: string): string[] {
 
 /**
  * D03 révisée (26/11/2026) : une fiche « garantie » est autorisée pour le chatbot si, et seulement si,
- * elle passe toute la porte ET porte le texte encadré : 3 fois le prix HT, sur les gains identifiés,
- * remboursement sur demande écrite. Le reste (montant, autre multiple, « sans discussion », gain
+ * elle passe toute la porte ET porte le texte encadré : moins de 10 000 € HT de gains identifiés,
+ * remboursement intégral sur demande écrite. Le reste (montant, autre multiple, « sans discussion », gain
  * garanti) est déjà rejeté par `reglesDuPack`. Une fiche qui ne parle pas de garantie n'est pas concernée.
  */
 /** Phrase de garantie encadrée (D03 révisée) : le chatbot n'est autorisé que sur la réponse qui la porte, rien d'autre. */
-export const PHRASE_GARANTIE_CHATBOT =
-  "La journée est garantie sur les gains identifiés dans le rapport : s’ils n’atteignent pas 3 fois le prix HT de la journée, vous êtes remboursé sur demande écrite.";
-export const REPONSE_GARANTIE_CHATBOT = `Non, nous ne promettons aucune augmentation de chiffre d’affaires et nous n’annonçons jamais un gain à l’avance : l’audit identifie et chiffre, avec ses hypothèses, les gains possibles. En revanche, ${PHRASE_GARANTIE_CHATBOT.charAt(0).toLowerCase()}${PHRASE_GARANTIE_CHATBOT.slice(1)} Ce ne sont jamais des gains obtenus qui sont garantis.`;
+export const PHRASE_GARANTIE_CHATBOT = REGLE_REMBOURSEMENT.phrase;
+export const REPONSE_GARANTIE_CHATBOT = `Non, nous ne promettons aucune augmentation de chiffre d’affaires et nous n’annonçons jamais un gain à l’avance : l’audit identifie et chiffre, avec ses hypothèses, les gains possibles. En revanche, ${PHRASE_GARANTIE_CHATBOT.charAt(0).toLowerCase()}${PHRASE_GARANTIE_CHATBOT.slice(1)} Le remboursement porte sur les gains identifiés, jamais sur des gains obtenus.`;
 const normaliserTexte = (t: string): string =>
   t
     .replace(/[\u00a0\u202f]/g, " ")
@@ -503,7 +517,7 @@ export const SEUIL_QUASI_DOUBLON = 0.8;
 /** Décisions du pack qui contredisent les décisions de Williams : signalées, jamais importées. */
 const TRAITEMENT_CONTRADICTION: Record<string, string> = {
   D02: "Écartée : seul prix affiché = Journée IA 1 490 € HT, sans remise ni contrepartie tournage.",
-  D03: "Révisée le 26/11/2026 : une seule fiche garantie autorisée pour le chatbot, texte encadré (3 fois le prix HT sur les gains identifiés, remboursement sur demande écrite, aucun montant, jamais « sans discussion » ni un autre multiple) ; aucun gain obtenu n’est jamais garanti.",
+  D03: "Révisée le 26/11/2026, seuil aligné le 11/12/2026 : une seule fiche de remboursement autorisée pour le chatbot, texte encadré (moins de 10 000 € HT de gains identifiés par an, remboursement intégral sur demande écrite, aucun autre montant, jamais « sans discussion » ni un autre multiple) ; aucun gain obtenu n’est jamais garanti.",
 };
 
 export function analyserPack(lignes: readonly LignePack[]): RapportPack {

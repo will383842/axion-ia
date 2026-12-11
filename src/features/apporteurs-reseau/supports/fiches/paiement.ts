@@ -16,7 +16,6 @@ export function fichePaiement(): FicheTextes {
     audience: "apporteur",
     bandeau: "Pour vous seul · à ne jamais remettre à un client",
     carteStyle: "etapes",
-    hauteurHero: 72,
     hero: {
       avant: "Comment je suis ",
       accent: "payé",
@@ -48,23 +47,18 @@ export function fichePaiement(): FicheTextes {
         type: "pas",
         items: [
           {
-            titre: "La commission est acquise quand le client a payé la totalité.",
+            titre: "La commission naît quand le client a payé la totalité.",
             texte:
-              "Un paiement partiel ne donne rien tant que le solde n’est pas encaissé. Peu importe que la prestation soit déjà terminée ou non.",
+              "Un paiement partiel ne donne rien tant que le solde n’est pas encaissé. Peu importe que la prestation soit déjà livrée ou non.",
           },
           {
-            titre: "Le jour de l’encaissement, nous établissons votre facture à votre place.",
+            titre: "Le jour de l’encaissement, nous établissons votre facture à votre place",
             texte:
-              "C’est l’autofacturation : la facture porte la mention « Autofacturation » et vous est envoyée par e-mail, avec son décompte. Si le crédit arrive un jour non ouvré, c’est le premier jour ouvré où nous le constatons.",
+              "(autofacturation) et vous l’envoyons par e-mail avec son décompte. Vous la retrouvez aussi dans votre espace.",
           },
           {
             titre: `Le virement arrive au plus tard ${ECHEANCE_JOURS} jours après cet encaissement.`,
-            texte: `L’échéance est écrite sur la facture. Vous avez ${DELAI_CONTESTATION_APPORTEUR_JOURS} jours à compter de l’envoi de l’e-mail pour la contester si une mention vous semble inexacte.`,
-          },
-          {
-            titre: "Si le client est remboursé, la commission est recalculée.",
-            texte:
-              "Un avoir ou un remboursement diminue la commission : la différence est reprise sur un prochain versement.",
+            texte: `L’échéance est écrite sur la facture. Vous avez ${DELAI_CONTESTATION_APPORTEUR_JOURS} jours pour la contester si une mention vous semble inexacte.`,
           },
         ],
       },
@@ -73,12 +67,12 @@ export function fichePaiement(): FicheTextes {
         clair: {
           titre: "La TVA",
           texte:
-            "Les commissions sont exprimées hors taxes. Selon le régime que vous avez déclaré, la TVA s’ajoute, ou la facture porte « TVA non applicable, article 293 B du CGI ».",
+            "Les commissions sont exprimées hors taxes. Selon votre régime, la TVA s’ajoute, ou la facture porte « TVA non applicable, article 293 B du CGI ».",
         },
         sombre: {
           titre: "Ce qui suspend une commission",
           texte:
-            "Une contestation écrite du client sur la prestation ou sur sa facture. Tant qu’elle est en cours, la commission n’est ni facturée ni versée ; à son issue, elle est versée ou reprise selon le prix finalement conservé.",
+            "Une contestation écrite du client sur la prestation ou sa facture. Elle reprend dès que le différend est réglé.",
         },
       },
     ],

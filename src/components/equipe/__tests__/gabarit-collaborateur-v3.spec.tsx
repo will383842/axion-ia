@@ -4,6 +4,7 @@
  * propre, liens, couleurs, aucun JS. Il remplace les critères d'acceptation de `CONCEPTION-GABARIT.md`.
  * Chaque `it` porte le numéro de sa ligne du tableau.
  */
+import { sansRegleRemboursement } from "@/content/__tests__/helpers-regle-remboursement";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -366,9 +367,13 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
 
   it("8 · prix : aucun €, {{PRIX}} ni montant ; la garantie est celle des constantes", () => {
     for (const c of [camille, thomas]) {
-      expect(c.toutLeTexte).not.toMatch(/€|\{\{PRIX\}\}|\d+\s*(euros?|EUR)\b/i);
-      expect(c.texte).toContain(GARANTIE_PHRASE);
-      expect(c.texte).toContain(CONDITION_GARANTIE);
+      // Le seul montant admis est le seuil de la règle de remboursement, dite mot pour mot.
+      expect(sansRegleRemboursement(c.toutLeTexte)).not.toMatch(
+        /€|\{\{PRIX\}\}|\d+\s*(euros?|EUR)\b/i,
+      );
+      const norme = (t: string) => t.replace(/[\s\u202f\u00a0]+/g, " ");
+      expect(norme(c.texte)).toContain(norme(GARANTIE_PHRASE));
+      expect(norme(c.texte)).toContain(norme(CONDITION_GARANTIE));
     }
   });
 

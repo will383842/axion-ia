@@ -16,7 +16,7 @@ export function ficheAideMemoire(dateFiche: string): AideMemoireTextes {
     alerte: "Pour vous seul · à ne jamais remettre à un client",
     titre: { avant: "Mon ", accent: "aide-mémoire" },
     chapo:
-      "De la première phrase au rendez-vous avec Axion-IA.com : ce que vous faites, ce que nous faisons.",
+      "De la première phrase au rendez-vous avec nous : ce que vous faites, ce que nous faisons.",
     disques: ["Vous en parlez", "Vous déclarez l’entreprise", "Rendez-vous avec nous"],
     phrase: {
       titre: "La phrase qui ",
@@ -26,7 +26,7 @@ export function ficheAideMemoire(dateFiche: string): AideMemoireTextes {
     },
     nePasDire: {
       titre: "Ce que vous ne dites pas",
-      liste: ["Le prix", "La garantie", "Les détails de la mission"],
+      liste: ["Le prix", "Le remboursement", "Les détails de la mission"],
       note: "Axion-IA.com les présente au dirigeant. Vous n’avez rien à chiffrer ni à négocier.",
     },
     motJuste: {
@@ -42,24 +42,18 @@ export function ficheAideMemoire(dateFiche: string): AideMemoireTextes {
         {
           titre: "Dans votre espace, « Déclarer une entreprise ».",
           texte:
-            "Saisissez le SIRET de l’établissement visité (14 chiffres) : le nom de l’entreprise se remplit tout seul, sinon saisissez-le. Ajoutez la personne rencontrée et la date du contact.",
+            "Saisissez le **numéro SIRET** de l’établissement visité (14 chiffres) : le nom de l’entreprise se remplit tout seul. Ajoutez la personne rencontrée (nom, fonction, e-mail, téléphone) et la date du contact.",
         },
         {
           titre: `L’entreprise vous est gardée ${jours} jours.`,
-          texte:
-            "Nous la contactons de votre part et lui disons que vous nous l’avez signalée. Les jours comptent à partir de votre déclaration.",
+          texte: "Nous la contactons de votre part et lui disons que vous nous l’avez signalée.",
         },
         {
-          titre: "Un rendez-vous avec nous, pris après votre déclaration.",
-          texte: `En visio, par téléphone ou en personne, pris dans ces ${jours} jours ; il peut avoir lieu après. Un rendez-vous pris avant votre déclaration ne compte pas.`,
-        },
-        {
-          titre: "Le rendez-vous a eu lieu : l’entreprise est validée.",
-          texte: `Elle est validée à votre nom, pour ${PROTECTION_MOIS} mois à compter du jour de ce rendez-vous.`,
+          titre: "Un rendez-vous avec nous.",
+          texte: `Il doit être **pris dans ces ${jours} jours** (il peut avoir lieu après). Dès qu’il a eu lieu, l’entreprise est validée à votre nom, pour ${PROTECTION_MOIS} mois.`,
         },
       ],
       astuces: [
-        "L’entreprise peut prendre ce rendez-vous elle-même. Vous pouvez aussi nous en signaler un, sans y être tenu.",
         "Vous voyez l’avancement de chaque déclaration dans votre espace, rubrique « Vos déclarations ».",
       ],
     },

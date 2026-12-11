@@ -27,40 +27,72 @@ export const DELAI_REPONSE_REMBOURSEMENT_JOURS = 15;
 /** Délai du virement, après l'acceptation de la demande (CGV art. 47.10 f). */
 export const DELAI_VIREMENT_REMBOURSEMENT_JOURS = 30;
 
-/** La seule phrase de remboursement : la fin exacte de `GARANTIE`. */
-export const GARANTIE_PHRASE =
-  "Si les gains identifiés dans votre rapport n’atteignent pas 3 fois le prix HT de la journée, vous êtes remboursé sur demande écrite.";
+/**
+ * Seuil de gains identifiés (par an, en euros HT) sous lequel la journée est remboursée intégralement.
+ * Décision du dirigeant du 11/12/2026 : la règle de l'affiche Journée IA (10/12/2026) fait foi, partout.
+ * Un montant FIXE, indépendant du prix de la journée (il ne se déduit plus d'un multiple).
+ */
+export const SEUIL_REMBOURSEMENT_EUR = 10000;
 
-/** La garantie, mot pour mot (rapport + remboursement sur demande). */
-export const GARANTIE = `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée, vous recevez votre rapport complet : vos gains chiffrés, les tâches à automatiser classées par rentabilité, et votre plan d’action sur 90 jours. ${GARANTIE_PHRASE}`;
+/** Le seuil écrit « 10 000 € » (mise en forme de `formatAmount`, sans « HT » : la phrase l'ajoute). */
+function seuilEcrit(): string {
+  return formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true });
+}
 
-/** La condition de la garantie, mot pour mot. */
-export const CONDITION_GARANTIE =
-  "Condition : le décideur et les personnes prévues sont présents pendant l’audit.";
+/**
+ * LA règle de remboursement de la Journée IA : une seule source, lue par la landing, l'accueil, les CGV,
+ * les e-mails, les fiches et l'affiche des apporteurs. Un test échoue si un texte la contredit.
+ * Le mot « garantie » n'y figure pas : on dit « remboursement ».
+ */
+export const REGLE_REMBOURSEMENT = {
+  seuilGainsEur: SEUIL_REMBOURSEMENT_EUR,
+  /** Ce qui est rendu : le prix de la journée, TVA comprise, dans les limites de l’article 47.10 (f) des CGV. */
+  montant:
+    "intégralement (prix TVA comprise, hors heures de dépassement et hors part payée par un financeur ; CGV art. 47.10 f)",
+  delaiDemandeJours: DELAI_DEMANDE_REMBOURSEMENT_JOURS,
+  delaiReponseJours: DELAI_REPONSE_REMBOURSEMENT_JOURS,
+  delaiVirementJours: DELAI_VIREMENT_REMBOURSEMENT_JOURS,
+  /** La phrase de remboursement, mot pour mot, telle qu'elle est écrite partout. */
+  phrase: `Si les gains identifiés dans votre rapport n’atteignent pas ${seuilEcrit()} HT par an, la journée vous est remboursée intégralement (prix TVA comprise, hors dépassements ; conditions : CGV art. 47.10), sur demande écrite.`,
+  /** La condition, mot pour mot. */
+  condition: "Condition : le décideur et les personnes prévues sont présents pendant l’audit.",
+} as const;
+
+/** La phrase de remboursement (alias de `REGLE_REMBOURSEMENT.phrase`). */
+export const GARANTIE_PHRASE = REGLE_REMBOURSEMENT.phrase;
+
+/** La condition du remboursement (alias de `REGLE_REMBOURSEMENT.condition`). */
+export const CONDITION_GARANTIE = REGLE_REMBOURSEMENT.condition;
 
 /** Le rapport, remis sous le délai de l'art. 47.1 (c) des CGV. */
 export const RAPPORT_COMPLET = `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée, vous recevez votre rapport complet : vos gains chiffrés, les tâches à automatiser classées par rentabilité, et votre plan d’action sur 90 jours.`;
 
-/**
- * Multiple du prix HT de la journée sous lequel la journée est remboursée (garantie, CGV
- * art. 47.10). Décision du dirigeant du 25/11/2026.
- */
-export const MULTIPLE_GARANTIE = 3;
+/** Le rapport puis la règle de remboursement, mot pour mot. */
+export const GARANTIE = `${RAPPORT_COMPLET} ${GARANTIE_PHRASE}`;
 
-/** Seuil de la garantie en euros HT : le multiple × le prix de la journée (`pricing.ts`). */
+/** Seuil de gains sous lequel la journée est remboursée, en euros HT (alias de `SEUIL_REMBOURSEMENT_EUR`). */
 export function seuilGarantieEur(): number {
+  return SEUIL_REMBOURSEMENT_EUR;
+}
+
+/** Délai, après la journée, pour signer le devis de mise en place qui ouvre droit à la déduction (CGV art. 47.7). */
+export const DELAI_DEDUCTION_JOURS = 60;
+
+/** Taux de TVA appliqué au prix de la journée (TTC affiché sur l'affiche des apporteurs). */
+export const TAUX_TVA_JOURNEE = 0.2;
+
+/** Prix TTC de la journée, en euros, calculé depuis `pricing.ts` (jamais tapé). */
+export function prixJourneeTtcEur(): number {
   if (JOURNEE_IA_TIER.priceFlat == null) {
-    throw new Error(
-      "JOURNEE_IA_TIER.priceFlat est absent : le seuil de la garantie est incalculable.",
-    );
+    throw new Error("JOURNEE_IA_TIER.priceFlat est absent : le prix TTC est incalculable.");
   }
-  return MULTIPLE_GARANTIE * JOURNEE_IA_TIER.priceFlat;
+  return Math.round(JOURNEE_IA_TIER.priceFlat * (1 + TAUX_TVA_JOURNEE));
 }
 
 /** Montant minimum HT, avant déduction, du devis de projet qui ouvre droit à la déduction du prix de la Journée IA (CGV art. 47.7). */
 export const SEUIL_DEVIS_DEDUCTION_EUR = 5000;
 
-/** Plancher du coût horaire retenu pour la garantie : salaire minimum horaire brut majoré de 40 % (CGV art. 47.10 b). */
+/** Plancher du coût horaire retenu pour le calcul des gains : salaire minimum horaire brut majoré de 40 % (CGV art. 47.10 b). */
 export const MAJORATION_PLANCHER_COUT_HORAIRE_PCT = 40;
 
 /** Numéro de déclaration d'activité de l'organisme de formation. */
@@ -108,7 +140,7 @@ export const DESCRIPTION_SITE_EN =
 export const EN_BREF_JOURNEE_IA_PARAGRAPHES = [
   "La Journée IA est une journée d’audit et de formation à l’IA, menée par Axion-IA dans les locaux d’une PME ou d’une TPE (2 à 250 salariés), partout en France.",
   "Le matin, l’audit cartographie l’entreprise, fait le point avec le dirigeant sur ses priorités et repère ses plus gros gains, classés par priorité. L’après-midi, les équipes sont formées 4 heures sur leurs propres dossiers, avec une attestation par participant.",
-  `Gains chiffrés en heures et en euros dans le rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Prix\u202f: {{PRIX}}, garantie écrite sous condition.`,
+  `Gains chiffrés en heures et en euros dans le rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Prix\u202f: {{PRIX}}, remboursement écrit sous condition.`,
 ] as const;
 
 /**
@@ -116,7 +148,7 @@ export const EN_BREF_JOURNEE_IA_PARAGRAPHES = [
  * (décision du dirigeant, 18/11/2026). Jamais applicable à une formation : ne l'écrire
  * sur aucune page formations. Le prix est le jeton, remplacé par `remplacerJetons()`.
  */
-export const DEDUCTION_JOURNEE_IA = `Si vous signez, dans les 60 jours suivant la journée, un devis de mise en place d'une automatisation ou d'une intégration d'au moins ${formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr")} avant déduction, les {{PRIX}} de la Journée IA sont déduits de ce devis, une seule fois. Cette déduction ne se cumule pas avec un remboursement au titre de la garantie.`;
+export const DEDUCTION_JOURNEE_IA = `Si vous signez, dans les ${DELAI_DEDUCTION_JOURS} jours suivant la journée, un devis de mise en place d'une automatisation ou d'une intégration d'au moins ${formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr")} avant déduction, les {{PRIX}} de la Journée IA sont déduits de ce devis, une seule fois. Cette déduction ne se cumule pas avec le remboursement de la journée.`;
 
 /** Le chemin de la landing (préfixé par la locale au rendu : `/fr/journee-ia`). */
 export const CHEMIN_JOURNEE_IA = "/journee-ia";

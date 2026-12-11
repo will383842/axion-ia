@@ -73,7 +73,9 @@ for (const largeur of [320, 1280] as const) {
       await expect(page.getByRole("heading", { name: "Mes supports", level: 1 })).toBeVisible({
         timeout: 120_000,
       });
-      await expect(page.getByRole("heading", { name: "À remettre à un client" })).toBeVisible();
+      // Les familles du hub (plan « fiches unifiées ») : une fiche à remettre vit dans l'une des trois premières.
+      await expect(page.getByRole("heading", { name: "Me présenter" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Parler d'un sujet" })).toBeVisible();
       await expect(page.getByRole("heading", { name: "Pour moi" })).toBeVisible();
       const cartes = page.locator("[data-carte-support]");
       expect(await cartes.count()).toBeGreaterThanOrEqual(2);

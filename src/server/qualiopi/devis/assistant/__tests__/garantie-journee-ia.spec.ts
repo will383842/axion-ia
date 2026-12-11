@@ -25,22 +25,29 @@ import {
 import { controlerEcheancier, texteConditionsPrixUnique } from "../conditions-prix-unique";
 import { devisVersPayload, payloadVersCreation } from "../conversion";
 import { lirePayload, payloadVide, type PayloadAssistantV1 } from "../payload";
-import { TEXTE_GARANTIE_JOURNEE_IA } from "../textes-rubriques";
+import {
+  TEXTES_GARANTIE_JOURNEE_IA_ANCIENS,
+  TEXTE_GARANTIE_JOURNEE_IA,
+  VERSION_TEXTES_RUBRIQUES,
+} from "../textes-rubriques";
 
 describe("TEXTE_GARANTIE_JOURNEE_IA", () => {
   it("est assemblé depuis le socle commun, sans le réécrire", () => {
     expect(TEXTE_GARANTIE_JOURNEE_IA).toBe(
-      `Garantie de remboursement de la Journée IA (article 47.10 des conditions générales). Le rapport vous est remis sous 10 jours ouvrés après la journée. ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} La demande se fait par écrit dans les 30 jours suivant la remise du rapport. La garantie s’applique une seule fois par entreprise et ne se cumule pas avec la déduction du prix de la journée prévue à l’article 47.7. Elle s’applique dans les conditions et limites de l’article 47.10 des conditions générales de vente.`,
+      `Remboursement de la Journée IA (article 47.10 des conditions générales). Le rapport vous est remis sous 10 jours ouvrés après la journée. ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} La demande se fait par écrit dans les 30 jours suivant la remise du rapport. Le remboursement s’applique une seule fois par entreprise et ne se cumule pas avec la déduction du prix de la journée prévue à l’article 47.7. Il s’applique dans les conditions et limites de l’article 47.10 des conditions générales de vente.`,
     );
     expect(TEXTE_GARANTIE_JOURNEE_IA).toContain(GARANTIE_PHRASE);
     expect(TEXTE_GARANTIE_JOURNEE_IA).toContain(CONDITION_GARANTIE);
   });
 
   it("ne porte aucun montant, aucun mot interdit", () => {
-    expect(TEXTE_GARANTIE_JOURNEE_IA).not.toMatch(/€|euro|\d\s?%/i);
-    // Le seul chiffre est le renvoi à l'article 47.10 et le multiple de la garantie (« 3 fois »).
+    // Le seul montant est le seuil de la règle unique, dit mot pour mot.
+    const sansRegle = TEXTE_GARANTIE_JOURNEE_IA.replace(GARANTIE_PHRASE, "");
+    expect(sansRegle).not.toMatch(/€|euro|\d\s?%/i);
+    // Les seuls chiffres sont le renvoi à l'article 47.10 et les délais.
     expect(
-      TEXTE_GARANTIE_JOURNEE_IA.replaceAll("47.10", "")
+      sansRegle
+        .replaceAll("47.10", "")
         .replaceAll("47.7", "")
         .replaceAll(" 10 jours", "")
         .replaceAll(" 30 jours", ""),
@@ -165,5 +172,31 @@ describe("avecGarantieJourneeIa / conditionsAvecJourneeIa (formulaire classique)
     const long = "a".repeat(CONDITIONS_PARTICULIERES_MAX - 10);
     expect("error" in conditionsAvecJourneeIa(long, true)).toBe(true);
     expect("texte" in conditionsAvecJourneeIa("court", true)).toBe(true);
+  });
+});
+
+describe("ancien paragraphe « 3 fois le prix » déjà enregistré dans un devis", () => {
+  const ancien = TEXTES_GARANTIE_JOURNEE_IA_ANCIENS[0]!;
+  it("l'ancien texte est bien l'ancienne règle, et diffère du texte courant", () => {
+    expect(ancien).toContain("3 fois le prix HT");
+    expect(ancien).not.toBe(TEXTE_GARANTIE_JOURNEE_IA);
+    expect(TEXTE_GARANTIE_JOURNEE_IA).not.toContain("3 fois le prix");
+  });
+  it("coché : l'ancien paragraphe est remplacé, jamais doublé", () => {
+    const enregistre = `Mon texte\n\n${ancien}`;
+    const r = avecGarantieJourneeIa(enregistre, true)!;
+    expect(r).toBe(`Mon texte\n\n${TEXTE_GARANTIE_JOURNEE_IA}`);
+    expect(r).not.toContain("3 fois le prix");
+    expect(avecGarantieJourneeIa(r, true)).toBe(r);
+  });
+  it("ancien paragraphe seul, coché : remplacé", () => {
+    expect(avecGarantieJourneeIa(ancien, true)).toBe(TEXTE_GARANTIE_JOURNEE_IA);
+  });
+  it("décoché : l'ancien paragraphe est retiré", () => {
+    expect(avecGarantieJourneeIa(`Mon texte\n\n${ancien}`, false)).toBe("Mon texte");
+    expect(avecGarantieJourneeIa(ancien, false)).toBeNull();
+  });
+  it("la version des textes de rubriques a été incrémentée", () => {
+    expect(VERSION_TEXTES_RUBRIQUES).toBe("code-2026-12-11");
   });
 });

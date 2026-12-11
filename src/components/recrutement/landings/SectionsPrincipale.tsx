@@ -106,7 +106,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
             </p>
             <p>
               <b>La Journée IA</b>&nbsp;: audit le matin, formation de l’équipe l’après-midi, dans
-              les locaux de l’entreprise, partout en France. {p.prix} HT, garantie écrite sous
+              les locaux de l’entreprise, partout en France. {p.prix} HT, remboursement écrit sous
               condition.
             </p>
             <p>
@@ -207,7 +207,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
             Ce que vous présentez
           </p>
           <h2 id="h-offre">Une seule offre, facile à recommander</h2>
-          <p className="appui">Pas de catalogue. Une journée, un prix, une garantie écrite.</p>
+          <p className="appui">Pas de catalogue. Une journée, un prix, un remboursement écrit.</p>
           <div className="produit-grille">
             <article className="carte-produit" aria-labelledby="cp-titre">
               <div className="haut">
@@ -252,9 +252,9 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
                       </svg>
                     </span>
                     <span className="t">
-                      <b>Le risque est chez nous</b>&nbsp;: si le rapport n’identifie pas au moins 3
-                      fois le prix de la journée en gains, l’entreprise peut demander à être
-                      remboursée (conditions dans nos CGV).
+                      <b>Le risque est chez nous</b>&nbsp;: si les gains identifiés dans le rapport
+                      n’atteignent pas le seuil fixé par nos CGV, l’entreprise peut demander à être
+                      remboursée de sa journée (conditions dans nos CGV).
                     </span>
                   </li>
                   <li>

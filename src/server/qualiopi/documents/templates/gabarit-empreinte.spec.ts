@@ -131,8 +131,11 @@ const EMPREINTES: Readonly<
     // v10 archivée.
     // v12 — 26/11/2026 : l'organisme REPORTE au lieu d'annuler (2 dates sous 3 mois, sans frais,
     // acompte reporté ; CGV 46.4) ; v11 archivée.
+    // v13 — 11/12/2026 : le paragraphe Journée IA (`TEXTE_GARANTIE_JOURNEE_IA`, constante vivante)
+    // passe à la règle des 10 000 € HT par an ; le SOURCE est inchangé (même empreinte), mais le
+    // texte RENDU change : incrément, v12 archivée, archives v9 à v12 figées sur l'ancien paragraphe.
     sha: "ff4ae3be526a35f5360e37178656d29914ac5f8fd07050ceac3e4e099e4c3205",
-    version: 12,
+    version: 13,
   },
   convention_tripartite: {
     // v7 — 18/11/2026 : refonte au style de la charte 2027, texte inchangé ; v6 archivée.
@@ -368,12 +371,22 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
   "convention.v8.tsx": "6f5bccb9116ff3846249fba85bc95369ab8b1f236c4bf650262a5bc8e159c86c",
   // 26/11/2026 : copies conformes des gabarits courants d'avant la règle de l'acompte acquis
   // (mention légale figée dans le fichier).
-  "convention.v9.tsx": "4bd0a3df6f9cedd1ff86000937058c9c97a33ed23524fe1122a553b42f1f8ce6",
+  // ⚠️ 11/12/2026 — SEULE mise à jour assumée de v9, v10 et v11 (relecture #3576, C1) : ces trois
+  // archives importaient la constante VIVANTE `TEXTE_GARANTIE_JOURNEE_IA`, donc n'étaient figées
+  // qu'en apparence ; la réécrire (règle des 10 000 €) aurait réécrit les conventions Journée IA
+  // déjà signées. Elles lisent désormais `garantie-journee-ia-figee.ts` (ancien paragraphe en toutes
+  // lettres) : le texte IMPRIMÉ redevient, mot pour mot, celui qui a été signé. Preuve par le rendu :
+  // `__tests__/convention-garantie-journee-ia.spec.tsx`. Anciennes empreintes : v9 4bd0a3df…,
+  // v10 58b6650e…, v11 5bddc282….
+  "convention.v9.tsx": "f1bcfadd21cc19a0b6104c58c04594d40aca2d35491fdc0b024908efc414fbaf",
   // 26/11/2026 : copies conformes des gabarits courants d'avant la réciprocité non-professionnel
   // (mention légale figée dans le fichier).
-  "convention.v10.tsx": "58b6650ec812c0d8b6a2698fce9be4d4b889bef691ac8eba5bb3b6292ab0a903",
+  "convention.v10.tsx": "2753a43e970dccc48417693627e4ec730c2085c265210f6194cf524e6338e5f2",
   // 26/11/2026 : copies conformes des gabarits courants d'avant le report à l'initiative d'Axion-IA.
-  "convention.v11.tsx": "5bddc2825d427a17a5173504889e6a0ea6f983f99d1730934a07242b7b713526",
+  "convention.v11.tsx": "b8889e845b56b2c2c6bd4077ab1288b7e4550676b8c61456a2be18b70c2e1d44",
+  // 11/12/2026 : copie conforme du gabarit courant d'avant la règle des 10 000 € (v13), mention
+  // légale et paragraphe Journée IA figés.
+  "convention.v12.tsx": "4e82712ade135a59758787ca63229afe20ce6dfc40ac067c19067571b2a06b7e",
   "convention-tripartite.v9.tsx":
     "434bb7584074d52abb58151cc783fbcd9a6b58ddf3efdc8d690ccefbbc45ef21",
   "convention-tripartite.v8.tsx":
@@ -395,6 +408,9 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
   "certificat-realisation.v1.tsx":
     "e6db1484b612ac9cf972b6e6f47e3552bcfd621d3ae3b13f7a73b7ea1ad5a107",
   "mentions-figees.ts": "6f570713a14786affb5a2a2bc2dd73f61e0ff1546dcf9ab896917ff03eb6f199",
+  // 11/12/2026 : ancien paragraphe Journée IA des conventions v9 à v12, en toutes lettres.
+  "garantie-journee-ia-figee.ts":
+    "614bf844b89c03ede367edc652f0bcb0a85740a1101565399f37f9fe123454f8",
 };
 
 describe("⛔ le texte d'une version ARCHIVÉE ne change jamais", () => {
@@ -427,9 +443,14 @@ describe("⛔ le texte d'une version ARCHIVÉE ne change jamais", () => {
     const inscritsFormation = Object.values(GABARITS_ARCHIVES_FORMATION).flatMap((parVersion) =>
       Object.values(parVersion).map((a) => a.fichier),
     );
-    expect([...inscrits, ...inscritsFormation, "mentions-figees.ts"].sort()).toEqual(
-      Object.keys(EMPREINTES_ARCHIVES).sort(),
-    );
+    expect(
+      [
+        ...inscrits,
+        ...inscritsFormation,
+        "mentions-figees.ts",
+        "garantie-journee-ia-figee.ts",
+      ].sort(),
+    ).toEqual(Object.keys(EMPREINTES_ARCHIVES).sort());
   });
 
   it("🔴 aucun fichier archivé n'a changé", () => {

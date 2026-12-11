@@ -8,6 +8,7 @@
  */
 import {
   CONDITION_GARANTIE,
+  DELAI_DEMANDE_REMBOURSEMENT_JOURS,
   DELAI_RAPPORT_JOURS_OUVRES,
   GARANTIE_PHRASE,
 } from "@/content/journee-ia-commun";
@@ -31,9 +32,17 @@ export const TEXTE_PLAFOND_RESPONSABILITE =
  * remboursement et sa condition ne sont jamais réécrites ici. Aucun montant, aucune déclaration
  * demandée au client ; renvoi à l'article 47.10 des conditions générales de vente, en tête et en pied.
  */
-const FIN_GARANTIE_JOURNEE_IA =
-  "La demande se fait par écrit dans les 30 jours suivant la remise du rapport. La garantie s’applique une seule fois par entreprise et ne se cumule pas avec la déduction du prix de la journée prévue à l’article 47.7. Elle s’applique dans les conditions et limites de l’article 47.10 des conditions générales de vente.";
+const FIN_GARANTIE_JOURNEE_IA = `La demande se fait par écrit dans les ${DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours suivant la remise du rapport. Le remboursement s’applique une seule fois par entreprise et ne se cumule pas avec la déduction du prix de la journée prévue à l’article 47.7. Il s’applique dans les conditions et limites de l’article 47.10 des conditions générales de vente.`;
 
-export const TEXTE_GARANTIE_JOURNEE_IA = `Garantie de remboursement de la Journée IA (article 47.10 des conditions générales). Le rapport vous est remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée. ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} ${FIN_GARANTIE_JOURNEE_IA}`;
+export const TEXTE_GARANTIE_JOURNEE_IA = `Remboursement de la Journée IA (article 47.10 des conditions générales). Le rapport vous est remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée. ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} ${FIN_GARANTIE_JOURNEE_IA}`;
 
-export const VERSION_TEXTES_RUBRIQUES = "code-2026-11-19";
+export const VERSION_TEXTES_RUBRIQUES = "code-2026-12-11";
+
+/**
+ * Paragraphes « Journée IA » déjà livrés et déjà enregistrés dans des devis (règle « 3 fois le prix »,
+ * titre « Garantie de remboursement »). Ils ne s'impriment plus, mais restent reconnus pour être
+ * remplacés par le texte courant, jamais doublés.
+ */
+export const TEXTES_GARANTIE_JOURNEE_IA_ANCIENS: readonly string[] = [
+  `Garantie de remboursement de la Journée IA (article 47.10 des conditions générales). Le rapport vous est remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée. Si les gains identifiés dans votre rapport n’atteignent pas 3 fois le prix HT de la journée, vous êtes remboursé sur demande écrite. Condition : le décideur et les personnes prévues sont présents pendant l’audit. La demande se fait par écrit dans les 30 jours suivant la remise du rapport. La garantie s’applique une seule fois par entreprise et ne se cumule pas avec la déduction du prix de la journée prévue à l’article 47.7. Elle s’applique dans les conditions et limites de l’article 47.10 des conditions générales de vente.`,
+];

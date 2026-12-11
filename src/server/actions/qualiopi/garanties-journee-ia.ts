@@ -335,7 +335,7 @@ export async function enregistrerDecisionGarantieJourneeIaAction(
               {
                 factureId: part.id,
                 montantTtcCents: part.ttcCents,
-                motif: `Garantie de remboursement Journée IA (CGV art. 47.10)${note}`,
+                motif: `Remboursement de la Journée IA (CGV art. 47.10)${note}`,
               },
               { tx },
             );

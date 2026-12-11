@@ -91,7 +91,7 @@ export function ceQuiChangeLlms(): string {
 
 /** Les conditions de vente : là où la garantie est définie (art. 47.10). */
 export function ligneConditionsLlms(siteUrl: string): string {
-  return `- [Conditions générales de vente](${siteUrl}/fr/conditions-generales): les conditions exactes de la garantie de la Journée IA (article 47.10 : calcul des gains, délais de demande, de réponse et de remboursement) et du rapport (article 47.1).`;
+  return `- [Conditions générales de vente](${siteUrl}/fr/conditions-generales): les conditions exactes du remboursement de la Journée IA (article 47.10 : calcul des gains, délais de demande, de réponse et de remboursement) et du rapport (article 47.1).`;
 }
 
 /** La page des tarifs : le seul prix publié, le reste sur devis écrit. */
@@ -106,7 +106,7 @@ export function ligneMentionsLegalesLlms(siteUrl: string): string {
 
 /** La garantie, avec le renvoi à ses conditions : une seule source pour les deux fichiers. */
 export function ligneGarantieLlms(): string {
-  return `Garantie, sous conditions : ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`;
+  return `Remboursement, sous conditions : ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`;
 }
 
 /** Facturation et engagement. */

@@ -19,7 +19,7 @@ export const MENTION_LOI_IA: string = LOI_IA_MENTION;
 
 /**
  * S04 : les textes de `TEXTES-CLIENTS-CLARTE.md` § S04 (faits vérifiés le 09/12/2026, sources officielles).
- * Aucun prix, aucune garantie : la garantie reste dans S03 seule ; la Journée IA n'est citée que comme
+ * Aucun prix, aucun remboursement : la règle de remboursement reste dans S03 seule ; la Journée IA n'est citée que comme
  * moyen de lancer les quatre gestes.
  */
 export function ficheLoiIa(): FicheTextes {
@@ -27,14 +27,14 @@ export function ficheLoiIa(): FicheTextes {
     cle: "loi-ia",
     titreDocument: "La loi européenne sur l’IA · Axion-IA.com",
     carteStyle: "frise",
-    hauteurHero: 60,
-    hauteurCarte: 46,
+    hauteurCarte: 40,
     hero: {
-      avant: "Vos équipes utilisent ChatGPT ? La loi européenne ",
-      accent: "vous concerne déjà",
+      avant: "La loi européenne sur l’IA, ",
+      accent: "ce qu’elle vous demande",
       apres: "",
-      chapo: `Depuis le ${dateEnToutesLettres(D.interdictionsEtMaitrise)}, toute entreprise dont les salariés utilisent l’IA au travail doit agir pour qu’ils sachent s’en servir. Quelle que soit sa taille.`,
-      pastilles: ["Déjà en vigueur", "Toutes les tailles", "Aucun certificat imposé"],
+      chapo:
+        "Vos équipes se servent de l’IA au travail ? Votre entreprise est concernée, quelle que soit sa taille.",
+      pastilles: ["Déjà en vigueur", "Toutes les entreprises", "Aucun certificat imposé"],
       arche: "",
     },
     avant: [
@@ -45,8 +45,8 @@ export function ficheLoiIa(): FicheTextes {
         sous: "Une seule case suffit.",
         items: [
           "Vos salariés utilisent ChatGPT ou Copilot",
-          "Un assistant automatique répond à vos clients",
-          "Un logiciel trie vos CV",
+          "Un chatbot répond à vos clients",
+          "Un logiciel d’IA trie vos CV",
         ],
       },
     ],
@@ -55,7 +55,7 @@ export function ficheLoiIa(): FicheTextes {
         numero: "1",
         etiquette: dateEnToutesLettres(D.interdictionsEtMaitrise),
         titre: "Former vos équipes",
-        texte: "Chacun doit savoir se servir de l’IA et en connaître les risques.",
+        texte: "Agir pour que chacun sache utiliser l’IA et en connaisse les risques.",
         pastille: "En vigueur",
       },
       {
@@ -63,23 +63,22 @@ export function ficheLoiIa(): FicheTextes {
         etiquette: dateEnToutesLettres(D.applicationGenerale),
         titre: "Dire quand c’est une IA",
         texte:
-          "Vous diffusez une image, une vidéo ou un son truqués par IA : signalez-le. Pour un assistant qui répond à vos clients, l’obligation pèse d’abord sur l’éditeur ; l’afficher reste le plus sûr.",
+          "Signaler image, vidéo ou son truqués par IA. Chatbot : l’obligation pèse d’abord sur l’éditeur ; l’afficher reste le plus sûr.",
         pastille: "En vigueur",
       },
       {
         numero: "3",
         etiquette: dateEnToutesLettres(D.usagesSensibles),
-        titre: "Décisions sur des personnes",
+        titre: "Usages sensibles",
         texte:
-          "Tri de CV, évaluation des salariés, crédit aux particuliers : un humain contrôle, les personnes sont informées.",
+          "Tri de CV, évaluation des salariés, crédit aux particuliers : contrôle humain, personnes informées.",
         pastille: "À venir",
       },
       {
         numero: "4",
         etiquette: dateEnToutesLettres(D.produitsReglementes),
-        titre: "Pour les fabricants",
-        texte:
-          "IA intégrée à des machines ou à des dispositifs médicaux : surtout pour les fabricants.",
+        titre: "Produits réglementés",
+        texte: "IA intégrée à des machines ou dispositifs médicaux : surtout les fabricants.",
         pastille: "À venir",
       },
     ],
@@ -91,8 +90,7 @@ export function ficheLoiIa(): FicheTextes {
         items: [
           {
             affirmation: "« Il faut un certificat. »",
-            reponse:
-              "Faux : ni certificat, ni organisme agréé, ni durée imposée. Garder une trace interne est conseillé.",
+            reponse: "Faux : ni certificat, ni organisme agréé, ni durée imposée.",
           },
           {
             affirmation: "« C’est pour les grandes entreprises. »",
@@ -101,8 +99,7 @@ export function ficheLoiIa(): FicheTextes {
           },
           {
             affirmation: "« La règle a été supprimée. »",
-            reponse:
-              "Faux : elle a été réécrite en 2026. Vous devez agir, sans avoir à garantir le niveau de chaque salarié.",
+            reponse: "Faux : réécrite en 2026. Il faut agir, sans répondre du niveau de chacun.",
           },
         ],
       },
@@ -116,7 +113,7 @@ export function ficheLoiIa(): FicheTextes {
         sombre: {
           titre: "Par où commencer",
           texte:
-            "Lister vos outils, fixer les règles, former, garder une trace. La Journée IA lance ces quatre gestes dans vos locaux : vos équipes sont formées l’après-midi, chaque participant reçoit une attestation. Ce n’est ni une obligation ni une certification.",
+            "Lister vos outils, fixer les règles, former, garder une trace. La Journée IA lance ces quatre gestes dans vos locaux, sans être une obligation ni une certification.",
         },
       },
     ],

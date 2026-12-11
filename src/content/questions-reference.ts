@@ -12,22 +12,17 @@
  *
  * Décisions de Williams du 18/11/2026 reprises ici : l'audit convient aux entreprises de 2 à 250 salariés, la formation de l'après-midi va jusqu'à 15 personnes
  * (correction du 20/11/2026) ; audit le matin (2 à 4 h selon la structuration de l’entreprise), formation de 4 h l'après-midi ;
- * garantie gardée (« Si la Journée IA n'identifie pas des gains d'au moins 3 fois son prix, elle
- * est remboursée », distincte d'une « garantie de résultat », qu'on ne donne pas) ; les {{PRIX}}
+ * remboursement gardé, règle de l'affiche du 10/12/2026 (si les gains identifiés n'atteignent pas le seuil fixe
+ * de `journee-ia-commun.ts`, la journée est remboursée ; distincte d'une promesse de résultat, qu'on ne donne pas) ; les {{PRIX}}
  * sont déduits d'un devis d'automatisation ou de mise en place signé dans les 60 jours suivant
  * la Journée IA, jamais d'une formation.
  *
  * Volontairement absent : l'audit approfondi (durée non décidée) et le nom du fondateur.
  */
-import {
-  DELAI_RAPPORT_JOURS_OUVRES,
-  MULTIPLE_GARANTIE,
-  remplacerJetons,
-  seuilGarantieEur,
-} from "./journee-ia-commun";
+import { DELAI_RAPPORT_JOURS_OUVRES, remplacerJetons, seuilGarantieEur } from "./journee-ia-commun";
 import { formatAmount } from "./pricing";
 
-/** Seuil de la garantie (3 fois le prix HT de la journée), calculé, jamais tapé. */
+/** Seuil de remboursement (gains identifiés par an, € HT), lu dans la règle unique, jamais tapé. */
 const SEUIL = formatAmount(seuilGarantieEur(), "fr");
 
 /** Phrase unique sur l'audit approfondi : importée par la page /prix-audit-ia pour ne jamais diverger. */
@@ -58,7 +53,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
   "ref-journee-prix": {
     id: "ref-journee-prix",
     question: "Combien coûte la Journée IA ?",
-    reponse: `La Journée IA d’Axion-IA coûte {{PRIX}}, prix unique. L’audit du matin convient aux entreprises de 2 à 250 salariés (2 à 4 h selon la structuration de l’entreprise) ; la formation de 4 h l’après-midi accueille jusqu’à 15 personnes. La journée comprend aussi le rapport détaillé, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, avec vos 3 à 5 priorités chiffrées et le plan d’action sur 90 jours. Si les gains identifiés dans ce rapport, sur 12 mois, n'atteignent pas ${MULTIPLE_GARANTIE} fois son prix HT, soit ${SEUIL}, elle est remboursée sur demande écrite.`,
+    reponse: `La Journée IA d’Axion-IA coûte {{PRIX}}, prix unique. L’audit du matin convient aux entreprises de 2 à 250 salariés (2 à 4 h selon la structuration de l’entreprise) ; la formation de 4 h l’après-midi accueille jusqu’à 15 personnes. La journée comprend aussi le rapport détaillé, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, avec vos 3 à 5 priorités chiffrées et le plan d’action sur 90 jours. Si les gains identifiés dans ce rapport, sur 12 mois, n'atteignent pas ${SEUIL} par an, elle est remboursée intégralement sur demande écrite.`,
     sujet: "Journée IA",
     source: "src/content/pricing.ts, src/content/journee-ia-commun.ts",
   },
