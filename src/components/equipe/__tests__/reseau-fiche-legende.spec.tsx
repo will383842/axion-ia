@@ -68,9 +68,15 @@ describe("ReseauFiche : légende de la carte (vraies données)", () => {
 
 describe("ReseauFiche : le point de la fiche", () => {
   it("rend le point « ici » (département seul, sans ville) et sa légende", () => {
-    const { container } = render(<ReseauFiche carte={carte} ici={{ x: 321, y: 123 }} />);
-    const pt = container.querySelector("circle.pin-ici[cx='321'][cy='123']");
+    const { container } = render(
+      <ReseauFiche prenom="Camille" carte={carte} ici={{ x: 321, y: 123 }} />,
+    );
+    // L'épingle des maquettes (`#m-pin`), posée sur le point : sa pointe est au point de la carte.
+    const pt = container.querySelector("svg.cm-svg use.pin-ici-u[href='#m-pin']");
     expect(pt).not.toBeNull();
+    expect(Number(pt?.getAttribute("x")) + Number(pt?.getAttribute("width")) / 2).toBe(321);
+    expect(Number(pt?.getAttribute("y")) + Number(pt?.getAttribute("height"))).toBe(123);
+    expect(container.querySelector(".ici-l")?.textContent).toBe("Camille · vous êtes ici");
     expect(container.querySelector(".leg")?.textContent).toContain("Vous êtes ici");
   });
 });

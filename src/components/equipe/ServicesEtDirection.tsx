@@ -3,12 +3,35 @@ import { PRESTATIONS_NAV } from "@/components/nav/prestations-nav";
 import {
   CHEMIN_JOURNEE_IA,
   CONDITION_GARANTIE,
-  EN_BREF_JOURNEE_IA_PARAGRAPHES,
   GARANTIE_PHRASE,
 } from "@/content/journee-ia-commun";
 import { aVille, enRegion } from "@/content/villes/journee-ia-locale";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
 import { Fleche, Ill, SectionPersonne } from "./SectionPersonne";
+import { avecMarque } from "./marque";
+
+/** Phrase de la carte « La Journée IA » (maquettes de la fiche). */
+const PHRASE_JOURNEE =
+  "Une journée dans votre entreprise pour repérer, avec vous, les tâches que l'IA peut alléger, et repartir avec un plan d'action.";
+
+/** Textes courts des trois cartes de service (maquettes de la fiche) ; les adresses viennent de la navigation du site. */
+const COPIE_SERVICES: Readonly<Record<string, { titre: string; texte: string; lien: string }>> = {
+  formations: {
+    titre: "Former vos équipes",
+    texte: "Des formations pratiques, sur vos tâches réelles.",
+    lien: "Les formations",
+  },
+  implementation: {
+    titre: "Intégrer l'IA dans vos outils",
+    texte: "Automatisations et assistants, installés chez vous.",
+    lien: "L'intégration",
+  },
+  unAUn: {
+    titre: "Coaching du dirigeant",
+    texte: "Un accompagnement en tête-à-tête pour décider vite.",
+    lien: "Le coaching",
+  },
+};
 
 const IDS_SERVICES = ["formations", "implementation", "unAUn"] as const;
 
@@ -74,7 +97,7 @@ export function ServicesEtDirection({
             <Ill id="ill-journee" taille={88} classe="big" />
           </div>
           <h3>La Journée IA</h3>
-          <p>{EN_BREF_JOURNEE_IA_PARAGRAPHES[1]}</p>
+          <p>{PHRASE_JOURNEE}</p>
           <div className="lk">
             <Link href={CHEMIN_JOURNEE_IA as never} className="lt">
               Découvrir la Journée IA
@@ -84,23 +107,33 @@ export function ServicesEtDirection({
           </div>
           <div className="gar">
             <p className="gt">La garantie de la Journée IA</p>
-            <blockquote>
-              {GARANTIE_PHRASE} {CONDITION_GARANTIE}
-            </blockquote>
+            <blockquote>{GARANTIE_PHRASE}</blockquote>
+            <p className="cond">{CONDITION_GARANTIE}</p>
           </div>
         </article>
         {services.map((s, i) => (
           <article key={s.id} className={`sv sv${i + 1} hv rv`}>
             <Ill id={ILLS[s.id] ?? "ill-integrer"} taille={88} />
-            <h3>{s.labelFr}</h3>
-            <p>{s.descriptionFr}</p>
+            <h3>{COPIE_SERVICES[s.id]?.titre ?? s.labelFr}</h3>
+            <p>{COPIE_SERVICES[s.id]?.texte ?? s.descriptionFr}</p>
             <Link href={s.href as never} className="lt">
-              {s.labelFr}
+              {COPIE_SERVICES[s.id]?.lien ?? s.labelFr}
               <Fleche />
             </Link>
           </article>
         ))}
       </div>
+      {region ? (
+        <p className="rgn">
+          <Link
+            className="lt"
+            href={{ pathname: "/implantations/[region]", params: { region: region.slug } }}
+          >
+            <span>{avecMarque(`Tous les services d'Axion-IA.com ${enRegion(region)}`)}</span>
+            <Fleche />
+          </Link>
+        </p>
+      ) : null}
     </SectionPersonne>
   );
 }

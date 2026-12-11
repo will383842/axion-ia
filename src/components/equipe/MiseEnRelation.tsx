@@ -1,4 +1,5 @@
 import { SectionPersonne, Ill } from "./SectionPersonne";
+import { avecMarque } from "./marque";
 
 /**
  * Les trois étapes de la mise en relation (texte commun FIXE). Aucun délai, aucune méthode
@@ -80,13 +81,47 @@ export function MiseEnRelation({
       enTete={
         prenom ? (
           <p className="chap">
-            {prenom} vous met en relation ; Axion-IA.com fait la proposition et réalise
-            l&apos;accompagnement.
+            <span>
+              {avecMarque(
+                `${prenom} vous met en relation ; Axion-IA.com fait la proposition et réalise l'accompagnement.`,
+              )}
+            </span>
           </p>
         ) : null
       }
     >
       <div className="fil">
+        <svg
+          className="fil-h"
+          viewBox="0 0 1000 300"
+          preserveAspectRatio="none"
+          width="1000"
+          height="300"
+          aria-hidden="true"
+          focusable="false"
+          fill="none"
+          strokeLinecap="round"
+          style={{ stroke: "var(--p-solaire)", strokeWidth: 5, strokeDasharray: "1 13" }}
+        >
+          <path
+            vectorEffect="non-scaling-stroke"
+            d="M170 80C320 10 340 250 500 230S720 20 830 110"
+          />
+        </svg>
+        <svg
+          className="fil-v"
+          viewBox="0 0 60 400"
+          preserveAspectRatio="none"
+          width="60"
+          height="400"
+          aria-hidden="true"
+          focusable="false"
+          fill="none"
+          strokeLinecap="round"
+          style={{ stroke: "var(--p-solaire)", strokeWidth: 5, strokeDasharray: "1 13" }}
+        >
+          <path vectorEffect="non-scaling-stroke" d="M30 0C0 60 60 120 30 180S0 300 30 400" />
+        </svg>
         <ol className="etapes">
           {(prenom ? etapesPour(prenom) : ETAPES_V1A).map((e) => (
             <li key={e.titre} className={`et e${e.numero} rv`}>
@@ -96,12 +131,12 @@ export function MiseEnRelation({
               <span className="ico">
                 <Ill id={e.ill} taille={96} classe="" />
               </span>
-              <span className="qui">{e.qui}</span>
+              <span className="qui">{avecMarque(e.qui)}</span>
               <h3>
                 <span className="sr">{e.numero}. </span>
-                {e.titre}
+                {avecMarque(e.titre)}
               </h3>
-              <p>{e.texte}</p>
+              <p>{avecMarque(e.texte)}</p>
             </li>
           ))}
         </ol>

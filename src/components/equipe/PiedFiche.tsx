@@ -1,6 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import type { LienFiche } from "@/lib/equipe";
 import { Fleche } from "./SectionPersonne";
+import { dateLisible } from "./HeroCollaborateur";
 import { Container } from "@/components/layout/Container";
 import { enRegion } from "@/content/villes/journee-ia-locale";
 
@@ -35,9 +36,36 @@ export function PiedFiche({
         fondateur?: boolean | undefined;
         /** Le lien de recrutement est ailleurs (`BandeauDevenirCollaborateur`, fiche des collaborateurs). */
         sansRecrutement?: boolean | undefined;
+        /** Date de mise à jour de la page (ISO) : une ligne discrète dans le bandeau de fin (maquettes : rien dans le héros). */
+        miseAJour?: string | undefined;
       }
     | undefined;
 }) {
+  if (v2?.sansRecrutement) {
+    // Fiche d'un collaborateur : bandeau de fin (maquette), les liens vont dans « Devenir collaborateur ».
+    return (
+      <footer data-fond="fonce" className="ps arc">
+        <div className="w">
+          <span>
+            <span>
+              <span className="nw">Axion-IA.com</span>, start-up française.
+            </span>
+          </span>
+          <Link href="/mentions-legales">Mentions légales</Link>
+          <Link href="/politique-confidentialite">Confidentialité</Link>
+          <span className="ps-statut">{LIGNE_STATUT}</span>
+          {v2.miseAJour ? (
+            <span className="ps-statut">
+              Page mise à jour le <time dateTime={v2.miseAJour}>{dateLisible(v2.miseAJour)}</time>.
+            </span>
+          ) : null}
+          <label className="calme">
+            <input type="checkbox" id="calme" /> Couper les animations
+          </label>
+        </div>
+      </footer>
+    );
+  }
   if (v2) {
     return (
       <nav

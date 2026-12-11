@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
+import { avecMarque, avecSoulignement } from "../marque";
 
 /**
  * Appel final (maquette v4 : aurore vive, grand titre souligné au feutre, boutons pilules) ; il ne
@@ -35,21 +36,23 @@ export function BandeauAppel({
       <div className="w">
         <div className={encart ? "cg cg2" : "cg"}>
           <div>
-            <h2 id="appel-titre">{titre}</h2>
+            <h2 id="appel-titre">{avecSoulignement(titre, "réserver")}</h2>
             <p className="ch">{texte}</p>
             <div className="btns">{children}</div>
             {note ? (
-              <p className="note-hero">
+              <p className="ras">
                 <svg
                   viewBox="0 0 20 20"
-                  width="20"
-                  height="20"
+                  width="22"
+                  height="22"
                   aria-hidden="true"
                   focusable="false"
                 >
                   <use href="#i-sh" />
                 </svg>
-                <span>{note}</span>
+                <span>
+                  <span>{typeof note === "string" ? avecMarque(note) : note}</span>
+                </span>
               </p>
             ) : null}
             {reassurance && reassurance.length > 0 ? (

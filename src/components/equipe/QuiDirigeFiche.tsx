@@ -3,8 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { FOUNDER } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
-import { WILLIAMS_PARCOURS } from "@/content/equipe/williams";
-import { PHRASE_CONFIANCE_DIRIGEANT } from "./BlocQuiDirige";
+import { avecMarque } from "./marque";
 import { Fleche } from "./SectionPersonne";
 
 /**
@@ -26,20 +25,20 @@ export function QuiDirigeFiche({ surPageFondateur = false }: { surPageFondateur?
         loading="lazy"
       />
       <div>
-        <h2 id="qui-dirige-titre">Qui dirige Axion-IA.com</h2>
-        <p className="dc-nom">
-          {FOUNDER.fullName}, {FOUNDER.jobTitleFr}
+        <h2 id="qui-dirige-titre">
+          <span>{avecMarque("Qui dirige Axion-IA.com")}</span>
+        </h2>
+        <p>
+          <span>
+            {avecMarque(
+              `Axion-IA.com est dirigée par ${FOUNDER.fullName}. Start-up française, elle forme les équipes à l'IA et l'intègre dans leurs outils.`,
+            )}
+          </span>
         </p>
-        <ul role="list" className="dc-blocs">
-          {WILLIAMS_PARCOURS.blocs.map((b) => (
-            <li key={b.titre}>{b.titre}</li>
-          ))}
-        </ul>
-        <p>{PHRASE_CONFIANCE_DIRIGEANT}</p>
         <div className="dl">
           {surPageFondateur ? null : (
             <Link href={{ pathname: "/equipe/[slug]", params: { slug: "williams" } }}>
-              Voir la page de Williams Jullin
+              La page de Williams Jullin
               <Fleche taille={22} />
             </Link>
           )}
@@ -48,7 +47,7 @@ export function QuiDirigeFiche({ surPageFondateur = false }: { surPageFondateur?
             <Fleche taille={22} />
           </a>
           <a href={COORDONNEES_PUBLIQUES.linkedinEntreprise} target="_blank" rel="noopener">
-            Axion-IA.com sur LinkedIn
+            <span>{avecMarque("Axion-IA.com sur LinkedIn")}</span>
             <Fleche taille={22} />
           </a>
         </div>
