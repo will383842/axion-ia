@@ -21,8 +21,8 @@ export const SUPPORTS_TEXTES = {
   accordTitre: "Votre mention",
   accordAide:
     "La mention s'accorde. Choisissez celle qui vous convient, puis mettez l'aperçu à jour.",
-  accordM: "Apporteur d'affaires indépendant",
-  accordF: "Apporteuse d'affaires indépendante",
+  accordM: "Collaborateur Axion-IA.com",
+  accordF: "Collaboratrice Axion-IA.com",
   accordVerrouille: "Votre mention suit celle de votre page.",
   majApercu: "Mettre l'aperçu à jour",
   telechargerTitre: "Télécharger",

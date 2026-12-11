@@ -3,7 +3,9 @@
 //
 // Le contrat (art. 22 bis) autorise l'apporteur à communiquer s'il respecte la charte de marque :
 // chaque pièce la respecte donc d'office.
-//   · la mention « apporteur d'affaires indépendant — réseau Axion-IA » figure partout ;
+//   · la mention « Collaborateur / Collaboratrice Axion-IA.com » figure partout (décision de Will du 11/12/2026 :
+//     jamais « apporteur d'affaires », « indépendant » ni « freelance » sur ce que voit un client) ; la
+//     transparence (art. 22 bis.3) passe par « sous mon propre statut professionnel » dans les textes longs ;
 //   · aucun prix, aucune promesse de résultat, aucun financement, rien sur le CPF ni sur une
 //     certification (art. 8.3 et 22 bis.3) ;
 //   · jamais « agent commercial », « représentant » ni « salarié » : l'apporteur parle EN SON NOM ;
@@ -12,6 +14,8 @@
 //
 // La bannière LinkedIn, la couverture Facebook et la signature d'e-mail portent le NOM de
 // l'apporteur ; les visuels de publication sont les mêmes pour tous.
+
+import { mentionApporteur } from "./supports/mention";
 
 /** Ce que voit qui ouvre les outils sans contrat signé (ou sans lien valide) : aucun chiffre. */
 export const OUTILS_RESERVES = {
@@ -30,10 +34,7 @@ export interface Segment {
 }
 export type LigneTitre = Segment[];
 
-export const mention = (a: Accord) =>
-  a === "f"
-    ? "Apporteuse d'affaires indépendante — réseau Axion-IA.com"
-    : "Apporteur d'affaires indépendant — réseau Axion-IA.com";
+export const mention = (a: Accord) => mentionApporteur(a);
 
 /** [F2b] Texte court, facultatif, à publier quand la page est en ligne : garde la mention contractuelle. */
 export const textePageEnLigne = (a: Accord, adresse: string) =>
@@ -41,7 +42,7 @@ export const textePageEnLigne = (a: Accord, adresse: string) =>
 
 /** Bas des visuels communs : neutre, puisqu'ils sont les mêmes pour tous. */
 export const MENTION_VISUEL =
-  "Publié par un apporteur d'affaires indépendant — réseau Axion-IA.com";
+  "Publié par un collaborateur Axion-IA.com, sous son propre statut professionnel";
 
 /** Un visuel de publication (carré 1080 × 1080, ou story 1080 × 1920). */
 export interface Visuel {
@@ -146,9 +147,7 @@ export const MODE_EMPLOI = {
     "Pour vos supports : gardez de l'espace autour du logo, ne le déformez pas, ne le recolorez pas.",
 } as const;
 
-const apporteur = (a: Accord) => (a === "f" ? "apporteuse" : "apporteur");
-const Apporteur = (a: Accord) => (a === "f" ? "Apporteuse" : "Apporteur");
-const independant = (a: Accord) => (a === "f" ? "indépendante" : "indépendant");
+const collaborateur = (a: Accord) => (a === "f" ? "collaboratrice" : "collaborateur");
 
 /** Bio Instagram : 150 caractères au plus (limite d'Instagram). */
 export const bioInstagram = (a: Accord) =>
@@ -165,7 +164,7 @@ export const textesPublication = (a: Accord): { cle: string; libelle: string; te
     libelle: "Par où commencer",
     texte:
       "« L'IA, il faut s'y mettre… mais par où commencer ? » C'est une question que se posent beaucoup d'entreprises.\n\n" +
-      `Je suis ${apporteur(a)} d'affaires ${independant(a)} pour Axion-IA.com, qui forme et accompagne les entreprises sur l'IA, à partir de leurs vrais dossiers.\n\n` +
+      `Je suis ${collaborateur(a)} Axion-IA.com, sous mon propre statut professionnel. Axion-IA.com forme et accompagne les entreprises sur l'IA, à partir de leurs vrais dossiers.\n\n` +
       "Si le sujet vous parle, écrivez-moi : je vous mets en relation.",
   },
   {
@@ -174,7 +173,7 @@ export const textesPublication = (a: Accord): { cle: string; libelle: string; te
     texte:
       "Former ses équipes à l'IA, ce n'est pas regarder des démonstrations : c'est travailler sur ses propres dossiers.\n\n" +
       "Axion-IA.com intervient sur site, avec des formations construites pour chaque métier.\n\n" +
-      `${Apporteur(a)} d'affaires ${independant(a)} pour Axion-IA.com, je peux vous mettre en relation : écrivez-moi.`,
+      `${mention(a)}, je peux vous mettre en relation : écrivez-moi.`,
   },
   {
     cle: "audit-mise-en-place",
@@ -182,7 +181,7 @@ export const textesPublication = (a: Accord): { cle: string; libelle: string; te
     texte:
       "Avant d'acheter un outil d'IA, mieux vaut savoir où il servira vraiment.\n\n" +
       "Axion-IA.com réalise des audits et met en place des outils IA adaptés à chaque entreprise.\n\n" +
-      `${Apporteur(a)} d'affaires ${independant(a)} pour Axion-IA.com, je peux vous mettre en relation : écrivez-moi.`,
+      `${mention(a)}, je peux vous mettre en relation : écrivez-moi.`,
   },
 ];
 

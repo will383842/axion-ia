@@ -113,7 +113,7 @@ describe("l'aperçu", () => {
     for (const v of [
       "Lea",
       "Marchand",
-      "Apporteur d'affaires indépendant",
+      "Collaborateur Axion-IA.com",
       "06 12 34 56 78",
       "lea@exemple.test",
     ])
@@ -124,12 +124,12 @@ describe("l'aperçu", () => {
   it("accord « f » de la page : mention au féminin, aucun choix affiché", async () => {
     h.contexte.accordPage = "f";
     const html = await rendre();
-    expect(texte(html)).toContain("Apporteuse d'affaires indépendante");
+    expect(texte(html)).toContain("Collaboratrice Axion-IA.com");
     expect(html).not.toContain('type="radio"');
   });
   it("accord « n » : le choix est proposé, et `accord=f` l'applique", async () => {
     expect(await rendre()).toContain('type="radio"');
-    expect(texte(await rendre({ accord: "f" }))).toContain("Apporteuse d'affaires indépendante");
+    expect(texte(await rendre({ accord: "f" }))).toContain("Collaboratrice Axion-IA.com");
   });
   it("aucun lien vers /c/ ; le QR n'est qu'une image `data:`", async () => {
     const html = await rendre();

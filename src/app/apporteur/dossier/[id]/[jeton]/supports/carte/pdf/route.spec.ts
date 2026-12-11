@@ -129,15 +129,15 @@ describe("la carte de visite en PDF", () => {
   it("accord : choisi dans l'onglet si la page ne dit rien", async () => {
     await appel("format=recto&accord=f");
     expect((h.modeles[0] as { mention: string }).mention).toBe(
-      "Apporteuse d'affaires indépendante",
+      "Collaboratrice Axion-IA.com",
     );
     await appel("format=recto&accord=zz");
-    expect((h.modeles[1] as { mention: string }).mention).toBe("Apporteur d'affaires indépendant");
+    expect((h.modeles[1] as { mention: string }).mention).toBe("Collaborateur Axion-IA.com");
   });
   it("accord « m » de la page : `accord=f` est ignoré", async () => {
     h.contexte.accordPage = "m";
     await appel("format=recto&accord=f");
-    expect((h.modeles[0] as { mention: string }).mention).toBe("Apporteur d'affaires indépendant");
+    expect((h.modeles[0] as { mention: string }).mention).toBe("Collaborateur Axion-IA.com");
   });
   it("QR : l'adresse stable /c/<code> ; palette neutre si la page est hors ligne", async () => {
     h.contexte = { pageEnLigne: false, palette: "collaboratrice", accordPage: "n" };

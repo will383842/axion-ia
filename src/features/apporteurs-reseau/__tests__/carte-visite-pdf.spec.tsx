@@ -116,8 +116,8 @@ describe("palettes et téléphone : la maquette (Léa prune/or, Karim vert/anis,
     expect(avec.length).toBeGreaterThan(0);
   });
   it("la mention garde sa formulation (décision du 08/12)", () => {
-    expect(m().mention).toBe("Apporteuse d'affaires indépendante");
-    expect(m({ accord: "m" }).mention).toBe("Apporteur d'affaires indépendant");
+    expect(m().mention).toBe("Collaboratrice Axion-IA.com");
+    expect(m({ accord: "m" }).mention).toBe("Collaborateur Axion-IA.com");
   });
 });
 
