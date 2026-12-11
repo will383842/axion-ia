@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maquette — Échanges : composeur, fil, Telegram (Axion-IA.com, console)</title>
+    <!-- Maquette STATIQUE, aucune donnée réelle (personne fictive « Mme Exemple »).
+     Couleurs de la charte : ivoire #faf8f3, sable, blanc, mocha #2a2520, texte #1a1815 / #524b41,
+     orange brique #b23f16 seule couleur d'action. Aucun bleu. Texte console ≥ 14 px (§ 13.8). -->
+    <style>
+      :root {
+        --ivoire: #faf8f3;
+        --sable: #efe9dd;
+        --blanc: #fff;
+        --mocha: #2a2520;
+        --texte: #1a1815;
+        --texte2: #524b41;
+        --brique: #b23f16;
+        --brique-h: #8c3010;
+        --bord: #ddd5c6;
+        --ok: #1c5b38;
+        --ok-bg: #d9ecdf;
+        --att: #7a5a00;
+        --att-bg: #fbeccb;
+        --err: #8c1d1d;
+        --err-bg: #f6dcdc;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.55 Manrope,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Arial,
+          sans-serif;
+        background: var(--ivoire);
+        color: var(--texte);
+      }
+      h1 {
+        font-size: 26px;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 22px;
+        margin: 0 0 12px;
+      }
+      h3 {
+        font-size: 18px;
+        margin: 0 0 8px;
+      }
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+      .note {
+        font-size: 14px;
+        color: var(--texte2);
+      }
+      .grille {
+        display: grid;
+        gap: 24px;
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 1024px) {
+        .grille {
+          grid-template-columns: 3fr 2fr;
+        }
+      }
+      .carte {
+        background: var(--blanc);
+        border: 1px solid var(--bord);
+        border-radius: 12px;
+        padding: 24px;
+      }
+      .btn {
+        min-height: 44px;
+        padding: 10px 20px;
+        border-radius: 10px;
+        border: 0;
+        background: var(--brique);
+        color: #fff;
+        font:
+          600 16px Manrope,
+          sans-serif;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background: var(--brique-h);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--texte);
+        border: 1px solid var(--bord);
+      }
+      .btn-ghost:hover {
+        background: var(--sable);
+      }
+      :focus-visible {
+        outline: 3px solid var(--brique);
+        outline-offset: 2px;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 6px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        font:
+          16px/1.55 Manrope,
+          sans-serif;
+        color: var(--texte);
+        border: 1px solid #8a8072;
+        border-radius: 10px;
+        padding: 10px 12px;
+        background: #fff;
+      }
+      .barre {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        border: 1px solid #8a8072;
+        border-bottom: 0;
+        border-radius: 10px 10px 0 0;
+        padding: 4px;
+        background: var(--sable);
+      }
+      .barre button {
+        min-width: 44px;
+        min-height: 44px;
+        border: 0;
+        background: transparent;
+        border-radius: 8px;
+        font:
+          600 15px Manrope,
+          sans-serif;
+        color: var(--texte);
+      }
+      .barre button:hover,
+      .barre button[aria-pressed="true"] {
+        background: #fff;
+      }
+      .barre + textarea {
+        border-radius: 0 0 10px 10px;
+      }
+      .onglets {
+        display: flex;
+        gap: 4px;
+        margin: 16px 0 8px;
+      }
+      .onglets [role="tab"] {
+        min-height: 44px;
+        padding: 8px 16px;
+        border: 1px solid var(--bord);
+        border-radius: 10px;
+        background: #fff;
+        font:
+          600 14px Manrope,
+          sans-serif;
+      }
+      .onglets [aria-selected="true"] {
+        background: var(--mocha);
+        color: var(--ivoire);
+      }
+      .etat {
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-size: 15px;
+        margin: 12px 0;
+      }
+      .etat.ok {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      .etat.att {
+        background: var(--att-bg);
+        color: var(--att);
+      }
+      .etat.err {
+        background: var(--err-bg);
+        color: var(--err);
+      }
+      .pied {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        align-items: center;
+        border-top: 1px solid var(--bord);
+        padding-top: 16px;
+        margin-top: 16px;
+        position: sticky;
+        bottom: 0;
+        background: #fff;
+      }
+      .pied .note {
+        margin-right: auto;
+      }
+      /* Aperçu e-mail : rendu fidèle au gabarit (600 px, ivoire, carte blanche 24 px, liens brique) */
+      .mail {
+        background: var(--ivoire);
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid var(--bord);
+      }
+      .mail-carte {
+        max-width: 600px;
+        margin: 0 auto;
+        background: #fff;
+        border-radius: 24px;
+        padding: 28px;
+      }
+      .mail-carte p {
+        margin: 14px 0;
+        font-size: 16px;
+        line-height: 1.7;
+      }
+      .mail-carte a {
+        color: var(--brique);
+      }
+      .mail-cta {
+        display: inline-block;
+        background: var(--brique);
+        color: #fff !important;
+        text-decoration: none;
+        padding: 13px 24px;
+        border-radius: 999px;
+        font-weight: 700;
+      }
+      .eyebrow {
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--brique);
+        font-weight: 700;
+      }
+      /* Fil */
+      .fil {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .bulle {
+        border-radius: 12px;
+        padding: 14px 16px;
+        max-width: 92%;
+      }
+      .recu {
+        background: var(--sable);
+        align-self: flex-start;
+      }
+      .envoye {
+        background: #fff;
+        border: 1px solid var(--bord);
+        align-self: flex-end;
+      }
+      .meta {
+        font-size: 14px;
+        color: var(--texte2);
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+      .pastille {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 2px 10px;
+        border-radius: 999px;
+      }
+      .pastille.ok {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      .pastille.att {
+        background: var(--att-bg);
+        color: var(--att);
+      }
+      .pastille.err {
+        background: var(--err-bg);
+        color: var(--err);
+      }
+      .tg {
+        background: #1e1b18;
+        color: #f2ede4;
+        border-radius: 14px;
+        padding: 16px;
+        font:
+          15px/1.5 -apple-system,
+          "Segoe UI",
+          sans-serif;
+        max-width: 420px;
+      }
+      .tg b {
+        color: #fff;
+      }
+      .tg a {
+        color: #f2c867;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <h1>Demande « Audit IA » — Mme Exemple</h1>
+      <p class="note">
+        Statut : <strong>Prospect</strong> (posé tout seul à la première demande). Devient client
+        selon nos conditions habituelles — aucun bouton « Convertir en client ».
+      </p>
+
+      <div class="grille">
+        <!-- ===== COMPOSEUR ===== -->
+        <section class="carte" aria-labelledby="t-compo">
+          <h2 id="t-compo">Répondre à Mme Exemple</h2>
+          <p class="note" style="margin-top: -8px">
+            Part de contact@axion-ia.com · sa réponse reviendra dans ce fil.
+          </p>
+
+          <label for="objet">Objet</label>
+          <input id="objet" value="Re : votre demande d'audit IA" />
+
+          <div style="margin-top: 16px">
+            <label for="corps" id="l-corps">Votre message</label>
+            <div class="barre" role="toolbar" aria-label="Mise en forme" aria-controls="corps">
+              <button type="button" aria-label="Gras (Ctrl+B)" aria-pressed="false">
+                <b>G</b>
+              </button>
+              <button type="button" aria-label="Italique (Ctrl+I)" aria-pressed="false">
+                <i>I</i>
+              </button>
+              <button type="button" aria-label="Ajouter un lien (Ctrl+K)">Lien</button>
+              <button type="button" aria-label="Liste à puces">• Liste</button>
+            </div>
+            <textarea id="corps" rows="9" aria-describedby="aide-corps">
+Bonjour Madame,
+
+Merci pour votre message. Je vous propose trois créneaux :
+- mardi 15 décembre à 10 h
+- mercredi 16 à 14 h
+- jeudi 17 à 9 h 30
+
+Bien à vous,</textarea>
+            <p id="aide-corps" class="note">
+              Sélectionnez un mot puis cliquez sur un bouton. Une ligne vide sépare deux
+              paragraphes.
+            </p>
+          </div>
+
+          <div class="onglets" role="tablist" aria-label="Affichage">
+            <button role="tab" aria-selected="false">Écrire</button>
+            <button role="tab" aria-selected="true">Aperçu de l'e-mail</button>
+          </div>
+          <div class="mail" role="tabpanel" aria-label="Aperçu de l'e-mail tel qu'il partira">
+            <div class="mail-carte">
+              <div class="eyebrow">Un mot de Williams</div>
+              <h3 style="font-size: 24px; font-weight: 800; margin: 6px 0 0">
+                Re : votre demande d'audit IA
+              </h3>
+              <p>Bonjour Madame,</p>
+              <p>Merci pour votre message. Je vous propose trois créneaux :</p>
+              <ul style="margin: 0 0 14px; padding-left: 22px; line-height: 1.7">
+                <li>mardi 15 décembre à 10 h</li>
+                <li>mercredi 16 à 14 h</li>
+                <li>jeudi 17 à 9 h 30</li>
+              </ul>
+              <p>Bien à vous,</p>
+              <p><a class="mail-cta" href="#">Réserver un appel</a></p>
+              <hr style="border: 0; border-top: 1px solid var(--bord)" />
+              <p style="margin: 0; font-weight: 600; font-family: Fraunces, Georgia, serif">
+                Williams
+              </p>
+              <p style="margin: 2px 0 0; color: var(--texte2); font-size: 14px">
+                Axion-IA.com · cabinet IA opérationnel
+              </p>
+            </div>
+          </div>
+
+          <details style="margin-top: 16px">
+            <summary style="min-height: 44px; cursor: pointer; font-weight: 600">
+              Note interne (jamais envoyée)
+            </summary>
+            <textarea rows="2" aria-label="Note interne"></textarea>
+          </details>
+
+          <div class="etat att" role="status" aria-live="polite">
+            Brouillon enregistré à 14 h 32 — vous pouvez fermer, il sera là au retour.
+          </div>
+
+          <div class="pied">
+            <span class="note">Ctrl+Entrée pour envoyer</span>
+            <button class="btn btn-ghost" type="button">Fermer</button>
+            <button class="btn" type="button">Envoyer</button>
+          </div>
+
+          <h3 style="margin-top: 24px">États d'envoi (un seul affiché à la fois)</h3>
+          <div class="etat att">Envoi en cours… (le serveur a accepté, le relais pas encore)</div>
+          <div class="etat ok">
+            Envoyée — acceptée par le relais à 14 h 33. La remise dans sa boîte n'est pas garantie.
+          </div>
+          <div class="etat att">
+            L'envoi continue en arrière-plan. Son état s'affichera dans le fil ci-contre.
+          </div>
+          <div class="etat err">
+            Non partie : erreur technique avant l'envoi.
+            <button class="btn" style="margin-left: 8px">Réessayer</button>
+          </div>
+          <div class="etat err">
+            On ne sait pas si l'e-mail est parti. Cherchez-le d'abord dans ZeptoMail.
+            <button class="btn btn-ghost" style="margin-left: 8px">
+              J'ai vérifié : il n'est pas parti, renvoyer
+            </button>
+          </div>
+        </section>
+
+        <!-- ===== FIL UNIFIÉ ===== -->
+        <section class="carte" aria-labelledby="t-fil">
+          <h2 id="t-fil">Échanges <span class="note">(4)</span></h2>
+          <ol class="fil" reversed>
+            <li class="bulle recu">
+              <div class="meta">
+                <strong>Mme Exemple</strong><span>· 11/12 à 16 h 05 · par e-mail</span
+                ><span class="pastille att">◆ Nouveau</span>
+              </div>
+              Merci, mardi 10 h me convient très bien.
+            </li>
+            <li class="bulle envoye">
+              <div class="meta">
+                <strong>Williams</strong><span>· 11/12 à 14 h 33</span
+                ><span class="pastille ok">✓ Envoyée</span>
+              </div>
+              Bonjour Madame, merci pour votre message. Je vous propose trois créneaux…
+              <details>
+                <summary style="min-height: 44px; cursor: pointer">
+                  Voir l'e-mail tel qu'il est parti
+                </summary>
+                <p class="note">(lecteur e-mail existant)</p>
+              </details>
+            </li>
+            <li class="bulle envoye">
+              <div class="meta">
+                <strong>Accusé automatique</strong><span>· 11/12 à 09 h 12</span
+                ><span class="pastille ok">✓ Envoyé</span>
+              </div>
+              Nous avons bien reçu votre demande…
+            </li>
+            <li class="bulle recu">
+              <div class="meta">
+                <strong>Mme Exemple</strong><span>· 11/12 à 09 h 12 · formulaire du site</span>
+              </div>
+              Bonjour, je souhaiterais un audit IA pour mon cabinet…
+            </li>
+          </ol>
+          <p class="note" style="margin-top: 16px">
+            Même composant sur la fiche personne, tous dossiers confondus, avec une ligne « Dossier
+            : Audit IA » au-dessus de chaque bulle.
+          </p>
+        </section>
+      </div>
+
+      <section class="carte" style="margin-top: 24px" aria-labelledby="t-tg">
+        <h2 id="t-tg">Telegram — salon « Messages » (aucune donnée personnelle)</h2>
+        <div class="tg" role="img" aria-label="Exemple de message Telegram">
+          <b>💬 Réponse reçue par e-mail</b><br />
+          Demande : Audit IA<br />
+          Reçue le : 11/12/2026 16:05<br />
+          Échange n° : 3<br />
+          Voir en console : <a href="#">axion-ia.com/…/contacts/messages/…#echanges</a>
+        </div>
+        <p class="note">
+          Ni nom, ni initiale, ni adresse, ni objet, ni extrait. Un message par e-mail reçu, jamais
+          deux (clé = identifiant du message Zoho).
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
