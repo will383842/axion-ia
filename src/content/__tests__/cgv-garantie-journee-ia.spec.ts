@@ -52,7 +52,7 @@ describe("CGV : remboursement de la Journée IA (art. 47.10)", () => {
     expect(a47).not.toContain("sans autre formalité");
     expect(a47).not.toContain("Axion-IA rembourse le Client");
     expect(a47).toContain(
-      "le Client peut obtenir le remboursement intégral de la journée, TVA comprise, selon (f)",
+      "le Client peut obtenir le remboursement de la journée selon (f), c'est-à-dire de son prix TVA comprise, hors heures de dépassement",
     );
   });
 

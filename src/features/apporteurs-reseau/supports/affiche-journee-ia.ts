@@ -156,7 +156,7 @@ export const TOTAL_PILE = {
 
 const FIN_MENTION = `Conditions${NB}: axion-ia.com/conditions-generales. AXION IA SAS, RCS 108${NB}018${NB}631.`;
 const BRAS_MENTION = `Bras droit IA${NB}: 12 mois inclus, puis aucun abonnement automatique. `;
-const REMBOURSEMENT = `Gains chiffrés au rapport, non encaissés. Moins de ${SEUIL_HT} par an${NB}: journée remboursée intégralement (TVA comprise) sur demande écrite sous ${REGLE_REMBOURSEMENT.delaiDemandeJours} jours, décideur et équipe prévue présents à l'audit${NB}; un remboursement par SIREN ou groupe. `;
+const REMBOURSEMENT = `Gains chiffrés au rapport, non encaissés. Moins de ${SEUIL_HT} par an${NB}: journée remboursée intégralement (prix TVA comprise, hors heures de dépassement et hors part payée par un financeur) sur demande écrite sous ${REGLE_REMBOURSEMENT.delaiDemandeJours} jours après la remise du rapport, décideur et équipe prévue présents à l'audit${NB}; un remboursement par SIREN ou groupe. `;
 const DEDUCTION = `Devis de mise en place signé sous ${DELAI_DEDUCTION_JOURS} jours, dès ${SEUIL_DEDUCTION_HT}. `;
 
 export const MENTION_RECTO = {

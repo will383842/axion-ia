@@ -61,6 +61,10 @@ const EXCEPTIONS: Readonly<Record<string, string>> = {
     "contrat signé par les apporteurs (empreinte et version) : changer la règle demande une nouvelle version du contrat, décision du dirigeant",
   "src/server/actions/qualiopi/garanties-journee-ia.ts":
     "plafond de l'avoir que la console peut offrir (4 470 € HT, décision du 25/11/2026), distinct du seuil de remboursement",
+  "src/server/qualiopi/devis/assistant/textes-rubriques.ts":
+    "ancien paragraphe des devis déjà enregistrés, gardé pour être reconnu et remplacé (jamais imprimé)",
+  "src/server/qualiopi/devis/conditions-particulieres.ts":
+    "commentaire sur l'ancien paragraphe des devis déjà enregistrés",
   "src/server/garanties-journee-ia/regles.ts": "idem : plafond de l'avoir offert",
   "src/app/[locale]/(admin)/[adminPrefix]/garanties-journee-ia/[id]/page.tsx":
     "idem : plafond de l'avoir offert",
@@ -142,7 +146,9 @@ describe("une seule règle de remboursement : l'affiche, les CGV et les fiches d
         ?.body ?? "";
     const t = norme(a47);
     expect(t).toContain(`n'atteint pas ${seuil.replace("€", "euros")} HT par an`);
-    expect(t).toContain("remboursement intégral de la journée, TVA comprise");
+    expect(t).toContain(
+      "remboursement de la journée selon (f), c'est-à-dire de son prix TVA comprise, hors heures de dépassement",
+    );
     expect(t).toContain(
       `dans les ${REGLE_REMBOURSEMENT.delaiDemandeJours} jours suivant la remise du rapport`,
     );

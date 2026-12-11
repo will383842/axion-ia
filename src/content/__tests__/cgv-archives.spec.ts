@@ -47,6 +47,12 @@ describe("cgv-archives", () => {
     const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
     expect(sha).toBe("e26c43f0d48ada7eb7727fdd8396cc75ab2bc37c16c4715b1f555674017e0104");
   });
+  it("la version 2026-12-05 est archivée à l'identique (texte de main avant la règle des 10 000 €)", () => {
+    const fr = CGV_ARCHIVES["2026-12-05"].fr;
+    const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
+    expect(sha).toBe("f4d393741b5bb673caf5efabcfa1dca604ac3f1d6e6b00a27d9bb0cfbb614412");
+    expect(texteArchiveCgv("2026-12-05")?.libelle).toBe("5 décembre 2026");
+  });
   it("texteArchiveCgv rend le libellé de la version 2026-11-19", () => {
     expect(texteArchiveCgv("2026-11-19")?.libelle).toBe("19 novembre 2026");
   });
