@@ -2,7 +2,7 @@
  * ⛔ GABARIT ARCHIVÉ — `convention` version 12. NE JAMAIS MODIFIER.
  *
  * Copie conforme de `templates/convention.tsx` tel qu'il était sur `main` le 2026-12-11, avant la v13
- * (paragraphe de remboursement de la Journée IA : règle unique de l'affiche, 10 000 € HT de gains par an,
+ * (paragraphe de remboursement : règle unique de l'affiche, seuil fixe de gains par an,
  * à la place de « 3 fois le prix HT »).
  *
  * Seules différences : la mention légale et le paragraphe de remboursement sont FIGÉS (le second dans
