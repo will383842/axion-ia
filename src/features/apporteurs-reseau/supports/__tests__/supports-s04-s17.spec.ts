@@ -88,14 +88,14 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
   const texte = tout(f);
   it("titre, accroche et pastilles de TEXTES-CLIENTS-CLARTE.md, mot pour mot", () => {
     expect(f.hero.avant + f.hero.accent + f.hero.apres).toBe(
-      "Vos équipes utilisent ChatGPT ? La loi européenne vous concerne déjà",
+      "La loi européenne sur l’IA, ce qu’elle vous demande",
     );
     expect(f.hero.chapo).toBe(
-      "Depuis le 2 février 2025, toute entreprise dont les salariés utilisent l’IA au travail doit agir pour qu’ils sachent s’en servir. Quelle que soit sa taille.",
+      "Vos équipes se servent de l’IA au travail ? Votre entreprise est concernée, quelle que soit sa taille.",
     );
     expect(f.hero.pastilles).toEqual([
       "Déjà en vigueur",
-      "Toutes les tailles",
+      "Toutes les entreprises",
       "Aucun certificat imposé",
     ]);
   });
@@ -107,8 +107,8 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
       sous: "Une seule case suffit.",
       items: [
         "Vos salariés utilisent ChatGPT ou Copilot",
-        "Un assistant automatique répond à vos clients",
-        "Un logiciel trie vos CV",
+        "Un chatbot répond à vos clients",
+        "Un logiciel d’IA trie vos CV",
       ],
     });
   });
@@ -122,14 +122,14 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
     expect(f.cartes.map((c) => c.titre)).toEqual([
       "Former vos équipes",
       "Dire quand c’est une IA",
-      "Décisions sur des personnes",
-      "Pour les fabricants",
+      "Usages sensibles",
+      "Produits réglementés",
     ]);
     expect(f.cartes[1]?.texte).toBe(
-      "Vous diffusez une image, une vidéo ou un son truqués par IA : signalez-le. Pour un assistant qui répond à vos clients, l’obligation pèse d’abord sur l’éditeur ; l’afficher reste le plus sûr.",
+      "Signaler image, vidéo ou son truqués par IA. Chatbot : l’obligation pèse d’abord sur l’éditeur ; l’afficher reste le plus sûr.",
     );
     expect(f.cartes[2]?.texte).toBe(
-      "Tri de CV, évaluation des salariés, crédit aux particuliers : un humain contrôle, les personnes sont informées.",
+      "Tri de CV, évaluation des salariés, crédit aux particuliers : contrôle humain, personnes informées.",
     );
   });
   it("vrai / faux : trois réponses, ni certificat ni organisme, PME sans dispense, règle réécrite", () => {
@@ -144,7 +144,7 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
     expect(vf.items.map((i) => i.reponse)).toEqual([
       "Faux : ni certificat, ni organisme agréé, ni durée imposée. Garder une trace interne est conseillé.",
       "Faux : la règle vaut pour toutes. Les PME ont des allègements, pas une dispense.",
-      "Faux : elle a été réécrite en 2026. Vous devez agir, sans avoir à garantir le niveau de chaque salarié.",
+      "Faux : reformulée en 2026, il faut agir sans avoir à répondre d’un niveau précis pour chacun.",
     ]);
   });
   it("sanctions : 35 M€ ou 7 % / 15 M€ ou 3 %, le plus faible des deux pour une PME ; par où commencer", () => {
@@ -160,7 +160,7 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
       sombre: {
         titre: "Par où commencer",
         texte:
-          "Lister vos outils, fixer les règles, former, garder une trace. La Journée IA lance ces quatre gestes dans vos locaux : vos équipes sont formées l’après-midi, chaque participant reçoit une attestation. Ce n’est ni une obligation ni une certification.",
+          "Lister vos outils, fixer les règles, former, garder une trace. La Journée IA lance ces quatre gestes dans vos locaux, sans être une obligation ni une certification.",
       },
     });
   });
@@ -377,18 +377,20 @@ describe("S04 et S17 : un PDF d'une page, géométrie", () => {
         const texteRendu = execFileSync("pdftotext", [join(dossier, "f.pdf"), "-"]).toString();
         for (const mot of [
           "Êtes-vous",
-          "Un logiciel trie vos CV",
-          "Pour les fabri",
-          "Faux : elle a été réécrite en 2026",
+          "Un logiciel d’IA trie vos CV",
+          "Produits",
+          "Reformulée en 2026",
           "Les sanctions",
           "ni une certification",
-          "Diagnostic IA",
           "Information générale, à jour au 09/12/2026",
           "Scannez pour me joindre",
           "Collaboratrice Axion-IA.com",
           "AXION IA SAS",
         ])
           expect(texteRendu.replace(/\s+/g, " ")).toContain(mot);
+        // La page sur mesure (maquette) : l'arche « UE » est dessinée ; ni « apporteur » ni « indépendant » côté client.
+        expect(texteRendu).toMatch(/\bUE\b/);
+        expect(texteRendu).not.toMatch(/indépendan|apporteu/i);
         // Géométrie : deux mots ne se superposent jamais (pas de texte écrasé).
         const bbox = execFileSync("pdftotext", ["-bbox", join(dossier, "f.pdf"), "-"]).toString();
         const lignes = [

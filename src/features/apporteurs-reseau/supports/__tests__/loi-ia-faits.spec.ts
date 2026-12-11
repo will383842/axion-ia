@@ -114,9 +114,7 @@ describe.each([
     expect(new Set(jjmmaaaa)).toEqual(new Set([LOI_IA_FAITS.miseAJour]));
   });
   it("transparence : le marquage technique est l'affaire de l'éditeur ; l'entreprise signale ce qu'elle diffuse", () => {
-    expect(texte).toMatch(
-      /Vous diffusez une image, une vidéo ou un son truqués par IA : signalez-le/,
-    );
+    expect(texte).toMatch(/Signaler image, vidéo ou son truqués par IA/);
     expect(texte).toMatch(/l’obligation pèse d’abord sur l’éditeur ; l’afficher reste le plus sûr/);
     expect(texte).toMatch(
       /marquage technique des contenus générés par IA est une obligation de l’éditeur de l’outil, au plus tard le 2 décembre 2026 pour les outils déjà sur le marché/,
