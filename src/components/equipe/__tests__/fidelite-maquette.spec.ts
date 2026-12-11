@@ -25,10 +25,7 @@ const VALEURS: ReadonlyArray<[string, string]> = [
     ".fv4 .acc{margin-top:20px;max-width:26ch;font-size:clamp(1.25rem,1rem + .9vw,1.75rem);font-weight:700;line-height:1.25;color:var(--s);text-wrap:balance}",
     "accroche",
   ],
-  [
-    ".fv4 .arche{position:relative;z-index:1;height:208px;background:var(--s);border-radius:999px 999px 32px 32px;box-shadow:var(--sh)}",
-    "arche",
-  ],
+  [".fv4 .arche{position:relative;z-index:1;height:208px;background:var(--s);", "arche"],
   ["@media(min-width:600px){.fv4 .arche{height:auto;aspect-ratio:9/10}", "arche dès 600 px"],
   [".fv4 .stamp{position:absolute;z-index:4;right:2px;top:96px;width:78px;height:auto}", "tampon"],
   [
@@ -47,10 +44,7 @@ const VALEURS: ReadonlyArray<[string, string]> = [
   ],
   [".fv4 .arche{height:146px}", "arche du téléphone"],
   // Boutons, pilules, cartes.
-  [
-    "min-height:56px;padding:10px 22px;border-radius:999px;font-weight:700;font-size:1rem",
-    "boutons",
-  ],
+  ["min-height:56px;padding:10px 22px;", "boutons"],
   [".fv4 .nums dt{font-size:.9375rem;font-weight:700;line-height:1.3;max-width:26ch}", "repères"],
   [".fv4 .nums li{padding:36px 28px;min-height:280px}", "repères : hauteur des cartes"],
   [".fv4 .k dt{font-size:.8125rem;font-weight:700}", "tuiles « en bref »"],
