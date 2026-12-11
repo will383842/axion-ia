@@ -195,7 +195,7 @@ describe("S05 formation et S06 audit (mot pour mot comme les maquettes validées
     for (const f of [form, audit]) {
       const t = tout(f);
       expect(t).not.toContain("!");
-      expect(t).not.toMatch(/garanti|garantir|Grenoble|depuis 2023|indépendan|Google/i);
+      expect(t).not.toMatch(/garanti|garantir|Grenoble|depuis 20\d{2}|indépendan|Google/i);
     }
   });
 });
@@ -269,7 +269,9 @@ describe("la mise en place (S07)", () => {
   it("aucun « ! », aucun mot interdit, aucun montant : tout est sur devis ; format A4", () => {
     const tous = [tout(f), ...extras].join("\n");
     expect(tous).not.toContain("!");
-    expect(tous).not.toMatch(/apporteu|indépendan|garanti|Grenoble|depuis 2023|Google Business/i);
+    expect(tous).not.toMatch(
+      /apporteu|indépendan|garanti|Grenoble|depuis 20\d{2}|Google Business/i,
+    );
     expect(tous).not.toMatch(/€|\d\s?euros?/i);
     expect(f.format ?? "A4").toBe("A4");
   });
