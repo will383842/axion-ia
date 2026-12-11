@@ -26,8 +26,8 @@ import {
 } from "../fiche-prospect-pdf";
 import { textesAideMemoire, textesDeLaFiche } from "../fiches";
 import { ficheAideMemoire } from "../fiches/aide-memoire";
-import { ficheDirigeants } from "../fiches/dirigeants";
-import { ficheSitesWeb } from "../fiches/sites-web";
+import { MAQUETTE_DIRIGEANTS, ficheDirigeants } from "../fiches/dirigeants";
+import { MAQUETTE_SITES_WEB, ficheSitesWeb } from "../fiches/sites-web";
 import { PHRASE_MISSION, PHRASE_STATUT } from "../mention";
 import { modeleFiche } from "../modele-fiche";
 import type { AideMemoireTextes, FicheTextes } from "../types";
@@ -47,8 +47,9 @@ const chaines = (o: object): string[] =>
     typeof v === "string" ? [v] : v && typeof v === "object" ? chaines(v) : [],
   );
 const FIXES = new Set(["mise-en-avant", "vedette", "garantie"]);
-function toutClient(f: FicheTextes): string {
+function toutClient(f: FicheTextes, extra: object = {}): string {
   return [
+    ...chaines(extra),
     f.titreDocument,
     ...chaines(f.hero),
     ...f.cartes.flatMap((c) => chaines(c)),
@@ -108,12 +109,12 @@ const INTERDITS =
 /* ───────────────────────── S08 et S09 : fiches client ───────────────────────── */
 
 const CLIENTS = [
-  ["dirigeants", ficheDirigeants()],
-  ["sites-web", ficheSitesWeb()],
+  ["dirigeants", ficheDirigeants(), MAQUETTE_DIRIGEANTS],
+  ["sites-web", ficheSitesWeb(), MAQUETTE_SITES_WEB],
 ] as const;
 
-describe.each(CLIENTS)("fiche client %s : textes", (_cle, f) => {
-  const texte = toutClient(f);
+describe.each(CLIENTS)("fiche client %s : textes", (_cle, f, maquette) => {
+  const texte = toutClient(f, maquette);
   it("jamais « apporteur d'affaires » ni « indépendant » ; aucun « ! » ; aucun mot interdit", () => {
     expect(texte).not.toMatch(/apporteu|indépendan|independan/i);
     expect(texte).not.toContain("!");
@@ -125,11 +126,7 @@ describe.each(CLIENTS)("fiche client %s : textes", (_cle, f) => {
   });
   it("aucun montant : tout est sur devis, la Journée IA n'est pas citée ici", () => {
     expect(texte).not.toMatch(/€|\beuros?\b|\bHT\b|\bTTC\b/i);
-    expect(f.mise?.gauche).toMatch(/^Sur devis/);
-  });
-  it("appel à l'action : le Diagnostic IA gratuit de 45 minutes, sans engagement", () => {
-    for (const mot of ["Diagnostic IA", "gratuit", "45 minutes", "sans engagement"])
-      expect(texte).toContain(mot);
+    expect(f.hero.surtitre).toMatch(/^Sur devis/);
   });
   it("chaque paragraphe tient en 40 mots au plus", () => {
     for (const ligne of texte.split("\n"))
@@ -137,86 +134,80 @@ describe.each(CLIENTS)("fiche client %s : textes", (_cle, f) => {
   });
 });
 
-describe("S08 : fidèle à TEXTES-CLIENTS-CLARTE.md", () => {
+describe("S08 : fidèle à la maquette validée par Will (S08-dirigeants)", () => {
   const f = ficheDirigeants();
-  it("titre bénéfice d'abord, offre en sous-titre", () => {
-    expect(f.hero.surtitre).toBe("L’accompagnement des dirigeants, Axion-IA.com");
-    expect(f.hero.avant + f.hero.accent).toBe(
-      "Une journée en tête-à-tête pour savoir quoi faire de l’IA",
-    );
+  it("titre « Votre cap IA, en tête-à-tête », pastille « Sur devis », accroche", () => {
+    expect(f.hero.surtitre).toBe("Sur devis · partout en France");
+    expect(f.hero.avant + f.hero.accent).toBe("Votre cap IA, en tête-à-tête");
     expect(f.hero.chapo).toBe(
-      "Un expert d’Axion-IA.com passe la journée avec vous, sur vos vrais sujets. Vous repartez avec vos priorités, puis une note écrite sous 7 jours.",
+      "Une journée avec un expert d’Axion-IA.com, sur vos vrais sujets, pour décider avec clarté.",
     );
-    expect(f.hero.pastilles).toEqual([
-      "1 journée de 7 à 8 h",
-      "note écrite sous 7 jours",
-      "sur site, à distance ou les deux",
-    ]);
   });
-  it("trois blocs : pour vous, pour un membre clé de votre équipe, pour vos équipes", () => {
-    expect(f.cartes.map((c) => c.etiquette)).toEqual([
-      "Pour vous",
-      "Pour un membre clé de votre équipe",
-      "Pour vos équipes",
-    ]);
+  it("quatre tuiles : coaching dirigeant, vision IA stratégique, coaching d'un collaborateur clé, conférence", () => {
     expect(f.cartes.map((c) => c.titre)).toEqual([
-      "Une journée rien que pour vous, parfois deux",
-      "Secrétariat, comptabilité, vente",
-      "Une conférence",
+      "Coaching dirigeant",
+      "Vision IA stratégique",
+      "Coaching d’un collaborateur clé",
+      "Conférence",
     ]);
     expect(f.cartes[0]?.texte).toBe(
-      "Le point sur l’IA dans votre secteur et 5 à 10 actions classées par impact et par urgence, écrites dans votre note.",
+      "Une journée, parfois deux, rien que pour vous. Vous repartez avec une note de cadrage écrite sous 7 jours.",
     );
-  });
-  it("jamais « collaborateur clé » ni le jargon retiré (collision de mots, charte)", () => {
-    expect(toutClient(f)).not.toMatch(
-      /collaborateur clé|cap IA|Vision IA stratégique|leviers|note de cadrage|cahier de prompts/i,
-    );
-  });
-  it("déroulé en 4 étapes, repères, sur devis", () => {
-    expect(f.bonus).toContain(
-      "1. Diagnostic IA gratuit de 45 minutes. 2. Nous préparons la journée sur votre secteur et votre poste. 3. La journée, 7 à 8 h. 4. Votre note écrite sous 7 jours.",
-    );
-    expect(f.mise).toEqual({
-      gauche: "Sur devis · confidentialité totale",
-      droite: "Un seul interlocuteur chez Axion-IA.com",
+    expect(MAQUETTE_DIRIGEANTS.titreTuiles).toEqual({
+      avant: "Quatre façons de ",
+      accent: "commencer",
     });
+  });
+  it("déroulé en 4 étapes dont le Diagnostic IA gratuit de 45 min, trois repères, sur devis", () => {
+    expect(MAQUETTE_DIRIGEANTS.etapes).toEqual([
+      "Préparation sur votre poste",
+      "Diagnostic IA gratuit de 45 min",
+      "Journée de 7 à 8 h",
+      "Livrable écrit sous 7 jours",
+    ]);
+    expect(MAQUETTE_DIRIGEANTS.pastilles).toEqual([
+      "Sur site, à distance ou mixte",
+      "Un seul interlocuteur",
+      "Vos dossiers restent chez vous",
+    ]);
+    expect(f.hero.surtitre).toMatch(/^Sur devis/);
   });
 });
 
-describe("S09 : fidèle à TEXTES-CLIENTS-CLARTE.md", () => {
+describe("S09 : fidèle à la maquette validée par Will (S09-sites-web)", () => {
   const f = ficheSitesWeb();
-  it("titre, accroche avec son exemple, pour qui", () => {
+  it("titre, pastille « Sur devis », accroche", () => {
+    expect(f.hero.surtitre).toBe("Sur devis · partout en France");
     expect(f.hero.avant + f.hero.accent).toBe("Votre site répond à vos clients, jour et nuit");
     expect(f.hero.chapo).toBe(
-      "Nous ajoutons à votre site actuel un assistant qui connaît vos pages et vos documents. Sans refaire le site. Exemple : un client demande le soir si un produit existe dans sa taille, l’assistant lui répond.",
+      "Un assistant IA nourri de vos contenus, ajouté à votre site actuel. Sans refonte.",
     );
-    expect(f.hero.pastilles).toEqual([
-      "Sites vitrines et boutiques en ligne",
-      "Shopify, WooCommerce, PrestaShop, WordPress, Magento ou autre",
+  });
+  it("quatre tuiles, plateformes conservées, trois étapes, trois repères", () => {
+    expect(f.cartes.map((c) => c.titre)).toEqual([
+      "Chatbot sur vos contenus",
+      "Recherche qui comprend",
+      "Suggestions intelligentes",
+      "Parcours personnalisé",
     ]);
-  });
-  it("trois blocs, puis « Comment ça se passe » en trois étapes", () => {
-    expect(f.cartes.slice(0, 3).map((c) => c.titre)).toEqual([
-      "Il répond aux questions qui reviennent toujours",
-      "Vos visiteurs trouvent ce qu’ils cherchent",
-      "Chaque visiteur voit ce qui lui correspond",
+    expect(MAQUETTE_SITES_WEB.plateformes).toEqual([
+      "Shopify",
+      "WooCommerce",
+      "PrestaShop",
+      "WordPress",
+      "Magento",
+      "Autre site",
     ]);
-    expect(f.cartes[3]).toMatchObject({
-      etiquette: "Comment ça se passe",
-      texte:
-        "1. Nous étudions votre site. 2. Devis détaillé. 3. Nous installons l’assistant sur votre site.",
-    });
-  });
-  it("preuve : hébergement UE, RGPD, pas d'entraînement tiers, code et base à vous", () => {
-    expect(f.bonus).toBe(
-      "Hébergement en Union européenne, conforme RGPD. Vos contenus ne servent pas à entraîner de modèle tiers. Le code et la base de connaissance vous appartiennent.",
-    );
-  });
-  it("jamais les intitulés abstraits retirés", () => {
-    expect(toutClient(f)).not.toMatch(
-      /Recherche qui comprend|Suggestions intelligentes|Parcours personnalisé/i,
-    );
+    expect(MAQUETTE_SITES_WEB.etapes).toEqual([
+      "Nous étudions votre site",
+      "Devis détaillé",
+      "Mise en place sur votre site",
+    ]);
+    expect(MAQUETTE_SITES_WEB.preuves).toEqual([
+      "Hébergement en Europe",
+      "Conforme au RGPD",
+      "Un seul interlocuteur",
+    ]);
   });
 });
 

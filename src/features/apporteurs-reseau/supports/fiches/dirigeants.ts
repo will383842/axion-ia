@@ -1,61 +1,69 @@
 import type { FicheTextes } from "../types";
-import { APPEL_DIAGNOSTIC } from "./commun";
 
 /**
- * S08 : les textes de `TEXTES-CLIENTS-CLARTE.md` (titre bénéfice d'abord, offre en sous-titre). Aucun montant :
- * « Sur devis ». « Membre clé de votre équipe » (jamais « collaborateur clé » : côté client, « collaborateur »
- * ne désigne que les collaborateurs Axion-IA.com).
+ * S08 : les textes de la maquette validée par Will (`S08-dirigeants`), mot pour mot. Aucun montant : « Sur devis ».
+ * Ce que `FicheTextes` n'exprime pas (titres de blocs, déroulé, pastilles du bas) est dans `MAQUETTE_DIRIGEANTS`,
+ * lu par la page sur mesure `rendu/s08-dirigeants.tsx`.
  */
+export const MAQUETTE_DIRIGEANTS = {
+  titreTuiles: { avant: "Quatre façons de ", accent: "commencer" },
+  titreDeroule: { avant: "Le déroulé, ", accent: "simple" },
+  /** Les quatre étapes de la frise ; la deuxième porte l'appel au Diagnostic IA gratuit. */
+  etapes: [
+    "Préparation sur votre poste",
+    "Diagnostic IA gratuit de 45 min",
+    "Journée de 7 à 8 h",
+    "Livrable écrit sous 7 jours",
+  ],
+  pastilles: [
+    "Sur site, à distance ou mixte",
+    "Un seul interlocuteur",
+    "Vos dossiers restent chez vous",
+  ],
+} as const;
+
 export function ficheDirigeants(): FicheTextes {
   return {
     cle: "dirigeants",
-    titreDocument: "Dirigeants : une journée en tête-à-tête · Axion-IA.com",
-    carteStyle: "etapes",
+    titreDocument: "Votre cap IA, en tête-à-tête · Axion-IA.com",
+    carteStyle: "tuiles",
     hero: {
-      surtitre: "L’accompagnement des dirigeants, Axion-IA.com",
-      avant: "Une journée en tête-à-tête pour savoir ",
-      accent: "quoi faire de l’IA",
+      surtitre: "Sur devis · partout en France",
+      avant: "Votre cap IA, en ",
+      accent: "tête-à-tête",
       apres: "",
       chapo:
-        "Un expert d’Axion-IA.com passe la journée avec vous, sur vos vrais sujets. Vous repartez avec vos priorités, puis une note écrite sous 7 jours.",
-      pastilles: [
-        "1 journée de 7 à 8 h",
-        "note écrite sous 7 jours",
-        "sur site, à distance ou les deux",
-      ],
-      arche: "1 j",
+        "Une journée avec un expert d’Axion-IA.com, sur vos vrais sujets, pour décider avec clarté.",
+      pastilles: [],
+      arche: "",
     },
     cartes: [
       {
         numero: "1",
-        etiquette: "Pour vous",
-        titre: "Une journée rien que pour vous, parfois deux",
+        titre: "Coaching dirigeant",
         texte:
-          "Le point sur l’IA dans votre secteur et 5 à 10 actions classées par impact et par urgence, écrites dans votre note.",
+          "Une journée, parfois deux, rien que pour vous. Vous repartez avec une note de cadrage écrite sous 7 jours.",
       },
       {
         numero: "2",
-        etiquette: "Pour un membre clé de votre équipe",
-        titre: "Secrétariat, comptabilité, vente",
+        titre: "Vision IA stratégique",
         texte:
-          "Une journée sur ses vrais dossiers. Sous 7 jours, il reçoit ses consignes à l’IA prêtes à l’emploi et un plan d’action.",
+          "Le panorama de votre secteur et 5 à 10 leviers classés par impact et par urgence. Un déclic, pas un audit complet.",
       },
       {
         numero: "3",
-        etiquette: "Pour vos équipes",
-        titre: "Une conférence",
+        titre: "Coaching d’un collaborateur clé",
         texte:
-          "Une journée devant vos dirigeants ou vos équipes (séminaire, lancement d’année), pour poser les repères sur l’IA.",
+          "Secrétariat, compta, vente : un cahier de prompts et un plan d’action bâtis sur ses vrais dossiers.",
+      },
+      {
+        numero: "4",
+        titre: "Conférence",
+        texte:
+          "Un temps fort devant vos dirigeants ou vos équipes, pour poser les repères sur l’IA.",
       },
     ],
     avant: [],
     apres: [],
-    appel: APPEL_DIAGNOSTIC,
-    bonus:
-      "Vous obtenez des priorités claires et écrites, que vous pouvez relire et transmettre.\nComment ça se passe : 1. Diagnostic IA gratuit de 45 minutes. 2. Nous préparons la journée sur votre secteur et votre poste. 3. La journée, 7 à 8 h. 4. Votre note écrite sous 7 jours.",
-    mise: {
-      gauche: "Sur devis · confidentialité totale",
-      droite: "Un seul interlocuteur chez Axion-IA.com",
-    },
   };
 }

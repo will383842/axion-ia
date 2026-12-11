@@ -98,7 +98,7 @@ describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
     expect(texte).toContain("Diagnostic IA");
     expect(texte).toContain("gratuit");
     expect(texte).toContain("45 minutes");
-    expect(texte).toContain("sans engagement");
+    expect(texte).toMatch(/sans engagement/i);
   });
   it("la garantie est citée mot pour mot (apostrophes ’ comprises) là où la fiche la porte", () => {
     if (f.cle !== "services") {
@@ -242,25 +242,23 @@ describe("la mise en place (S07)", () => {
 
 describe("la prochaine étape (S10, A5)", () => {
   const f = ficheProchaineEtape();
-  it("format A5 ; textes de TEXTES-CLIENTS-CLARTE.md", () => {
+  it("format A5 ; textes de la maquette validée par Will (S10-prochaine-etape)", () => {
     expect(f.format).toBe("A5");
     expect(f.hero.avant + f.hero.accent).toBe("Merci pour notre échange");
-    expect(f.hero.chapo).toBe("La suite, si vous le souhaitez : le Diagnostic IA, gratuit.");
-    expect(f.appel?.texte).toBe("45 minutes, en visio ou par téléphone, sans engagement.");
+    expect(f.hero.chapo).toBe("La suite, si vous le souhaitez : un Diagnostic IA gratuit.");
+    expect(f.appel).toMatchObject({
+      grand: "45",
+      titre: "Diagnostic IA gratuit",
+      texte: "45 minutes, en visio ou au téléphone. Sans engagement.",
+    });
     expect(f.phraseQr).toBe(
       "Scannez le code : vous arrivez sur ma page web, d’où vous réservez votre Diagnostic IA.",
     );
   });
-  it("trois lignes à remplir à la main, puis les deux blocs d'explication", () => {
-    expect(f.apres[0]).toMatchObject({ type: "lignes", nombre: 3 });
-    expect(f.apres[1]).toMatchObject({
-      titre: "Pendant le Diagnostic, ",
-      texte: "un expert d’Axion-IA.com regarde votre situation avec vous.",
-    });
-    expect(f.apres[2]).toMatchObject({
-      titre: "Ensuite, vous décidez. ",
-      texte: "Pour aller plus loin, Axion-IA.com vous envoie un devis.",
-    });
+  it("trois lignes à remplir à la main sous « Ce dont nous avons parlé »", () => {
+    expect(f.apres).toEqual([
+      { type: "lignes", titre: "Ce dont nous avons ", accent: "parlé", nombre: 3 },
+    ]);
   });
   it("aucun prix", () => {
     expect(tout(f)).not.toMatch(/€|euro/i);

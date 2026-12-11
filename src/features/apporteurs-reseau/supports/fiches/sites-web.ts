@@ -1,57 +1,58 @@
 import type { FicheTextes } from "../types";
-import { APPEL_DIAGNOSTIC } from "./commun";
 
 /**
- * S09 : les textes de `TEXTES-CLIENTS-CLARTE.md` (titre bénéfice d'abord, un exemple concret). Aucun montant :
- * « Sur devis ». Les trois blocs, puis « Comment ça se passe » en quatrième tuile ; la preuve en pied de bloc.
+ * S09 : les textes de la maquette validée par Will (`S09-sites-web`), mot pour mot. Aucun montant : « Sur devis ».
+ * Ce que `FicheTextes` n'exprime pas (titres de blocs, plateformes, déroulé, preuves) est dans `MAQUETTE_SITES_WEB`,
+ * lu par la page sur mesure `rendu/s09-sites-web.tsx`.
  */
+export const MAQUETTE_SITES_WEB = {
+  titreTuiles: { avant: "Ce que votre site ", accent: "sait faire" },
+  titrePlateformes: { avant: "Votre site actuel, ", accent: "conservé" },
+  plateformes: ["Shopify", "WooCommerce", "PrestaShop", "WordPress", "Magento", "Autre site"],
+  etapes: ["Nous étudions votre site", "Devis détaillé", "Mise en place sur votre site"],
+  preuves: ["Hébergement en Europe", "Conforme au RGPD", "Un seul interlocuteur"],
+} as const;
+
 export function ficheSitesWeb(): FicheTextes {
   return {
     cle: "sites-web",
-    titreDocument: "Sites web augmentés par l’IA · Axion-IA.com",
+    titreDocument: "Votre site répond à vos clients, jour et nuit · Axion-IA.com",
     carteStyle: "tuiles",
     hero: {
-      surtitre: "Sites web augmentés par l’IA, Axion-IA.com",
+      surtitre: "Sur devis · partout en France",
       avant: "Votre site répond à vos clients, ",
       accent: "jour et nuit",
       apres: "",
-      chapo:
-        "Nous ajoutons à votre site actuel un assistant qui connaît vos pages et vos documents. Sans refaire le site. Exemple : un client demande le soir si un produit existe dans sa taille, l’assistant lui répond.",
-      pastilles: [
-        "Sites vitrines et boutiques en ligne",
-        "Shopify, WooCommerce, PrestaShop, WordPress, Magento ou autre",
-      ],
-      arche: "IA",
+      chapo: "Un assistant IA nourri de vos contenus, ajouté à votre site actuel. Sans refonte.",
+      pastilles: [],
+      arche: "",
     },
     cartes: [
       {
         numero: "1",
-        titre: "Il répond aux questions qui reviennent toujours",
-        texte: "À partir de vos pages et de vos documents.",
+        titre: "Chatbot sur vos contenus",
+        texte:
+          "Il répond aux questions qui reviennent toujours, à partir de vos pages et de vos documents.",
       },
       {
         numero: "2",
-        titre: "Vos visiteurs trouvent ce qu’ils cherchent",
-        texte: "En écrivant comme ils parlent.",
+        titre: "Recherche qui comprend",
+        texte:
+          "Vos visiteurs écrivent comme ils parlent et trouvent le bon produit ou la bonne page.",
       },
       {
         numero: "3",
-        titre: "Chaque visiteur voit ce qui lui correspond",
-        texte: "Produits proposés et messages adaptés à ce qu’il cherche.",
+        titre: "Suggestions intelligentes",
+        texte: "Le site propose à chaque visiteur ce qui lui correspond le mieux.",
       },
       {
         numero: "4",
-        etiquette: "Comment ça se passe",
-        titre: "Trois étapes",
+        titre: "Parcours personnalisé",
         texte:
-          "1. Nous étudions votre site. 2. Devis détaillé. 3. Nous installons l’assistant sur votre site.",
+          "Les messages et les contenus s’adaptent au visiteur, selon ce qu’il vient chercher.",
       },
     ],
     avant: [],
     apres: [],
-    appel: APPEL_DIAGNOSTIC,
-    bonus:
-      "Hébergement en Union européenne, conforme RGPD. Vos contenus ne servent pas à entraîner de modèle tiers. Le code et la base de connaissance vous appartiennent.",
-    mise: { gauche: "Sur devis", droite: "Sans refaire votre site" },
   };
 }
