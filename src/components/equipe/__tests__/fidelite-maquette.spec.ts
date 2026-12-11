@@ -13,9 +13,9 @@ const CSS = CSS_FICHE_V4 + CSS_FICHE_V4_AJOUTS;
 
 /** Déclarations relevées dans la feuille des maquettes (sélecteur préfixé `.fv4`). */
 const VALEURS: ReadonlyArray<[string, string]> = [
-  // Base typographique : 17 px sous 768 px, 18 px au-delà, interligne 1,6.
-  [".fv4{font-size:1.0625rem;line-height:1.6}", "corps de la page"],
-  ["@media(min-width:768px){.fv4{font-size:1.125rem}}", "corps dès 768 px"],
+  // Base typographique (décision de Will du 08/12/2026 : texte courant 18 à 20 px) : 18 px, 20 px dès 768 px, interligne 1,6.
+  [".fv4{font-size:1.125rem;line-height:1.6}", "corps de la page"],
+  ["@media(min-width:768px){.fv4{font-size:1.25rem}}", "corps dès 768 px"],
   // Héros.
   [
     ".fv4 .hero h1{font-size:clamp(3.5rem,2rem + 7vw,8rem);font-weight:800;line-height:.9;letter-spacing:-.045em",
@@ -45,9 +45,13 @@ const VALEURS: ReadonlyArray<[string, string]> = [
   [".fv4 .arche{height:146px}", "arche du téléphone"],
   // Boutons, pilules, cartes.
   ["min-height:56px;padding:10px 22px;", "boutons"],
-  [".fv4 .nums dt{font-size:.9375rem;font-weight:700;line-height:1.3;max-width:26ch}", "repères"],
-  [".fv4 .nums li{padding:36px 28px;min-height:280px}", "repères : hauteur des cartes"],
-  [".fv4 .k dt{font-size:.8125rem;font-weight:700}", "tuiles « en bref »"],
+  [".fv4 .nums dt,.fv4 .nums .nl", "repères : libellés (15 px au moins)"],
+  [".fv4 .nums>div{padding:36px 28px;min-height:280px}", "repères : hauteur des cartes"],
+  [
+    ".fv4 .nums2 .n1{grid-column:auto}",
+    "repères : deux cartes, la première ne prend plus toute la ligne",
+  ],
+  [".fv4 .k dt{font-size:.9375rem;font-weight:700}", "tuiles « en bref »"],
   [".fv4 .cz .mp2{position:relative;width:84%;margin:13% auto 0}", "carte de la zone"],
   [
     ".fv4 .pm .d{width:11px;height:11px;padding:0;translate:-50% -50%;background:var(--t)",
@@ -66,8 +70,25 @@ describe("feuille de la fiche : valeurs des maquettes", () => {
     expect(CSS).toContain(extrait);
   });
 
-  it("aucune taille de texte repliée sur 1 rem : chaque taille est celle de la maquette", () => {
-    expect(CSS).not.toContain("--fs-small");
+  it("petits textes de la page des collaborateurs : jamais moins de 15 px (décision de Will, 08/12/2026)", () => {
+    for (const m of CSS_FICHE_V4_AJOUTS.matchAll(/font-size:([\d.]+)(rem|px)/g)) {
+      const px = Number(m[1]) * (m[2] === "rem" ? 16 : 1);
+      // Le tampon rond (SVG) est un dessin, pas un texte courant.
+      if (m[0] === "font-size:9.6px") continue;
+      expect(px, m[0]).toBeGreaterThanOrEqual(15);
+    }
+  });
+
+  it("feuille partagée avec la page de Williams : identique à main (photo du héros en 4/5)", () => {
+    expect(CSS_FICHE_V4).toContain(".fv4 .arche.plein{aspect-ratio:4/5;height:auto}");
+    expect(CSS_FICHE_V4).not.toContain(".fv4{font-size:1.0625rem");
+  });
+
+  it("repères à deux cartes : la règle vise la carte (dl > div), plus aucun li", () => {
+    expect(CSS_FICHE_V4_AJOUTS).not.toContain(".nums2 li");
+    // Sous 1024 px la base pose `.n1{grid-column:1/-1}` : la règle à deux cartes doit la défaire.
+    expect(CSS_FICHE_V4).toContain(".fv4 .n1{grid-column:1/-1;");
+    expect(CSS_FICHE_V4_AJOUTS).toContain(".fv4 .nums2 .n1{grid-column:auto}");
   });
 
   it("la section « services » garde ses deux classes (vif + v2) : jamais « vifv2 »", () => {
