@@ -25,8 +25,7 @@ export const TEXTES_MA_PAGE_V2 = {
     corriger: "Signaler une correction",
     retirer: "Retirer ma page web",
   },
-  intro:
-    "Axion-IA.com peut vous présenter sur son site, dans la rubrique « Collaborateurs » : une page à votre prénom, avec votre photo et vos réponses. Vous pouvez vous arrêter et reprendre quand vous voulez.",
+  intro: "Une page à votre prénom sur le site d'Axion-IA.com. Reprenez quand vous voulez.",
   introPictos: ["Gratuit", "Facultatif", "Vérifiée avant publication"],
   pourquoiPage: "Pourquoi une page ?",
   reprise: (date: Date) =>
@@ -200,6 +199,18 @@ export const TEXTES_MA_PAGE_V2 = {
   dernierRegard: "Votre page web demande un dernier regard de l'équipe d'Axion-IA.com.",
   revoirApercu: "Revoir l'aperçu",
   bandeauApercu: "Aperçu : votre page n'est pas encore en ligne.",
+  vueChoix: "Voir l'aperçu sur",
+  /** Les 4 étapes visibles de Ma page web (décision de Will, 11/12/2026). */
+  etapes: ["Votre photo", "Votre prénom et quelques lignes", "L'aperçu", "Envoyer"],
+  etats: {
+    "a-faire": "À faire",
+    preparation: "En préparation",
+    apercu: "Aperçu prêt",
+    relecture: "En relecture",
+    "en-ligne": "En ligne",
+  },
+  vueOrdinateur: "Ordinateur",
+  vueMobile: "Mobile",
   revenir: "← Revenir à Ma page web",
   precisionsTitre: "Axion-IA.com vous propose quelques précisions :",
   precisionsMot: "Un mot de Williams : ",

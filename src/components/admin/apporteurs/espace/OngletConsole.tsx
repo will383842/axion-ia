@@ -46,6 +46,7 @@ import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/inte
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 import { lireKitPourVue } from "@/features/apporteurs-reseau/supports/kit-pour-vue";
 import { VueKitReseauxConsole } from "./VueKitReseauxConsole";
+import { VueMaPageConsole } from "./VueMaPageConsole";
 import { VueSupports } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueSupports";
 import { VueStats } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueStats";
 
@@ -117,9 +118,7 @@ export async function OngletConsole({
           titre="Ma page"
           contexte={contexte}
         >
-          <p className="mt-4 text-[17px]">
-            La page de l&apos;apporteur se suit dans le bloc « Page équipe » de sa fiche.
-          </p>
+          {await VueMaPageConsole({ dossierId: dossier.id, base })}
         </EspaceCadre>
       );
     case "commissions": {

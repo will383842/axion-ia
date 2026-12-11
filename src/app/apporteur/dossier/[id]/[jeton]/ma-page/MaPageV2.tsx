@@ -10,6 +10,7 @@ import { EspaceCadre } from "../EspaceCadre";
 
 import { annulerRefusAction, refuserMaPageAction, validerApercuAction } from "./actions-v2";
 import { BoutonRedemander } from "./BoutonRedemander";
+import { EtapesMaPage, etatAffiche } from "./EtapesMaPage";
 import { FormulaireMaPageV2 } from "./FormulaireMaPageV2";
 import { Picto } from "./Pictos";
 import type { QrPage } from "./qr-page";
@@ -141,6 +142,7 @@ export function MaPageV2({
         prenom={dossier.prenom}
         titre={T1.titre}
       >
+        <EtapesMaPage etat="en-ligne" />
         <p role="status" className="bg-sage-soft mt-5 rounded-xl p-3 text-[18px] font-semibold">
           {L.titre}
         </p>
@@ -195,6 +197,7 @@ export function MaPageV2({
         prenom={dossier.prenom}
         titre={T1.titre}
       >
+        <EtapesMaPage etat={etatAffiche(vue.etat, false)} />
         {vue.etat === "preparation" ? (
           <>
             <meta httpEquiv="refresh" content="6" />
@@ -284,6 +287,7 @@ export function MaPageV2({
       titre={T1.titre}
     >
       {vue.slug === null ? <BandeauPageWeb base={base} /> : null}
+      <EtapesMaPage etat="a-faire" />
       <p className="text-fg-soft mt-5 text-[18px] leading-relaxed">{T.intro}</p>
       <ul className="mt-4 grid gap-2 sm:grid-cols-3">
         {(["gratuit", "facultatif", "valider"] as const).map((p, i) => (

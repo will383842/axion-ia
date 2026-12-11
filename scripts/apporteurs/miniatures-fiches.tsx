@@ -88,7 +88,7 @@ async function main(): Promise<void> {
   });
   try {
     const page = await navigateur.newPage();
-    let pdfCourant = Buffer.alloc(0);
+    let pdfCourant: Buffer = Buffer.alloc(0);
     await page.route("http://miniatures.local/**", (route) => {
       const chemin = new URL(route.request().url()).pathname;
       if (chemin === "/pdfjs.mjs")
