@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Maquette · Cartes de visite des apporteurs · Axion-IA.com</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@1,9..144,400,0..100&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--sans:"Manrope",-apple-system,"Segoe UI",Roboto,sans-serif;--serif:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;--brique:#b23f16;--brique-f:#8c3010;--ivoire:#faf8f3;--ivoire-c:#f7f3ea;--sable:#f0e9da;--mocha:#2a2520;--encre:#14100e;--texte:#1a1815;--doux:#524b41}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--ivoire);color:var(--texte);font:400 1.0625rem/1.5 var(--sans)}
+.nw{white-space:nowrap}
+.bandeau-maquette{background:var(--encre);color:var(--ivoire-c);text-align:center;font-size:.875rem;padding:.4rem 1rem}
+/* ---------- en-tête de la page ---------- */
+.heros{position:relative;overflow:hidden;color:var(--ivoire-c);padding:3.5rem 1.5rem 4.5rem;background:radial-gradient(40rem 26rem at 0% 100%,rgba(140,29,94,.75),transparent 70%),radial-gradient(40rem 26rem at 100% 0%,rgba(178,63,22,.85),transparent 70%),linear-gradient(160deg,#14100e,#2a2520)}
+.heros::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.075) 1px,transparent 1.7px) 0 0/8px 8px;pointer-events:none}
+.enveloppe{max-width:1180px;margin:0 auto;position:relative;z-index:1}
+.heros img{height:44px;width:auto}
+h1{font-weight:800;font-size:clamp(2.4rem,1rem + 5vw,4.6rem);line-height:.98;letter-spacing:-.05em;margin:1.6rem 0 1rem;max-width:16ch}
+h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:400;font-variation-settings:"opsz" 144,"SOFT" 100;letter-spacing:-.01em}
+h1 em{color:#f2c867}
+.heros .chapo{font-weight:700;font-size:clamp(1.15rem,1rem + .8vw,1.5rem);line-height:1.25;max-width:34ch;margin:0 0 1.4rem}
+.pilules{display:flex;flex-wrap:wrap;gap:.6rem;padding:0;margin:0;list-style:none}
+.pilules li{background:#e5a419;color:#14100e;font-weight:700;border-radius:999px;padding:.35rem 1rem;rotate:-2deg}
+.pilules li:nth-child(2){background:#ffb000;rotate:1.5deg}.pilules li:nth-child(3){background:#f2c867;rotate:-1deg}
+.reglages{margin-top:1.6rem;font-weight:600}
+.reglages input{width:1.1rem;height:1.1rem;accent-color:#b23f16;vertical-align:-2px}
+/* ---------- sections ---------- */
+section{padding:3.5rem 1.5rem}
+.ivoire{background:var(--ivoire)}.sable{background:var(--sable)}.mocha{background:var(--mocha);color:var(--ivoire-c)}
+h2{font-weight:800;font-size:clamp(1.85rem,1rem + 3vw,3.2rem);line-height:1;letter-spacing:-.035em;margin:.2rem 0 .6rem;max-width:20ch}
+h2 em{color:var(--brique)}.mocha h2 em{color:#eb8560}
+.num{display:inline-block;background:var(--encre);color:var(--ivoire-c);border:2px solid #ffb000;border-radius:999px;padding:.2rem .9rem;font-weight:800;rotate:-3deg;margin:0}
+.sous{color:var(--doux);margin:0 0 1.6rem;max-width:62ch}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:1.2rem;margin-bottom:2rem}
+.opt{background:#fff;border-radius:24px;padding:1.2rem 1.3rem 1.4rem;border:2px solid #e6dcc4}
+.opt.reco{border-color:var(--brique);box-shadow:0 18px 34px -22px rgba(178,63,22,.7)}
+.opt h3{font-size:1.2rem;font-weight:800;letter-spacing:-.02em;margin:0 0 .4rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.opt p{margin:.2rem 0;font-size:1rem;max-width:56ch}
+.tag{background:var(--brique);color:#fff;border-radius:999px;padding:.15rem .7rem;font-size:.875rem;font-weight:800}
+.tag.gris{background:#5a4f44}
+.pal{display:inline-block;background:#f5e3d8;border-radius:999px;padding:0 .6rem;font-size:.875rem;font-weight:700;color:var(--brique-f)}
+.echelle{font-weight:800;font-size:.9375rem;color:var(--brique-f);margin:1rem 0 .5rem}
+.paire{display:flex;flex-wrap:wrap;gap:1.2rem 1.6rem;align-items:flex-start}
+figure{margin:0}
+
+figcaption{font-size:.875rem;font-weight:700;color:var(--doux);margin-top:.45rem}
+.mocha figcaption{color:#b5aa9c}
+.z3{gap:1.6rem 2.4rem}
+.z3 .cadre{zoom:3}
+.cadre{width:85mm;height:55mm;overflow:hidden;border-radius:3mm;box-shadow:0 10px 24px -14px rgba(20,16,14,.7);background:#fff}
+body:has(#coins:not(:checked)) .cadre{border-radius:0}
+.grille-reco{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem;margin-top:1.4rem}
+.tuile{border-radius:24px;padding:1.2rem 1.3rem}
+.tuile h3{margin:0 0 .4rem;font-size:1.2rem;font-weight:800;letter-spacing:-.02em}
+.tuile p{margin:0;font-size:1rem}
+.t1{background:#e5a419;color:#14100e;rotate:-1deg}.t2{background:#f7f3ea;color:#1a1815}.t3{background:#ff8a4c;color:#14100e;rotate:1deg}
+.liste{padding-left:1.2rem;max-width:72ch}.liste li{margin:.35rem 0}
+.mocha .liste strong{color:#f2c867}
+/* ---------- LA CARTE (unités en mm : 85 x 55, fond perdu 3 mm) ---------- */
+.carte{position:relative;width:85mm;height:55mm;font-family:var(--sans);color:#1a1815;line-height:1.2}
+.carte .fond{position:absolute;inset:-3mm}
+.carte .trait{position:absolute;pointer-events:none;overflow:visible}
+.carte .trait path{fill:none;stroke-linecap:round}
+/* recto : héros sombre */
+.recto .fond{background:radial-gradient(70mm 52mm at -4% 110%,var(--halo),transparent 72%),radial-gradient(58mm 44mm at 104% -6%,rgba(178,63,22,.85),transparent 70%),linear-gradient(160deg,#14100e 35%,var(--nuit))}
+.recto .points{position:absolute;inset:-3mm;background:radial-gradient(rgba(255,255,255,.08) .22mm,transparent .38mm) 0 0/2mm 2mm}
+.recto .logo{position:absolute;left:4.5mm;top:4.5mm;width:25mm;height:auto}
+.recto .arche{position:absolute;right:5mm;bottom:-3mm;width:23mm;height:37mm;border-radius:999px 999px 0 0;background:linear-gradient(170deg,var(--tendre),var(--sol));border:.8mm solid #f7f3ea;border-bottom:0;box-shadow:0 3mm 5mm -2mm rgba(0,0,0,.55);display:grid;justify-items:center;align-content:start}
+.recto .arche span{font-family:var(--serif);font-style:italic;font-weight:400;font-size:46pt;line-height:1;color:var(--nuit);margin-top:4mm;font-variation-settings:"opsz" 144,"SOFT" 100}
+.recto .bulle{position:absolute;border-radius:50%}
+.recto .b1{right:26.5mm;top:13mm;width:3.6mm;height:3.6mm;background:var(--sol)}
+.recto .b2{right:3.5mm;top:9mm;width:6mm;height:6mm;border:.6mm solid var(--clair)}
+.recto .ident{position:absolute;left:4.5mm;bottom:12.2mm;display:flex;flex-direction:column;color:#f7f3ea;max-width:52mm}
+.recto .pn{position:relative;font-weight:800;font-size:22pt;letter-spacing:-.045em;line-height:.95}
+.recto .pn .trait{left:-.8mm;bottom:-1.9mm;width:10mm;height:2.2mm}
+.recto .pn .trait path{stroke:#eb8560;stroke-width:3.2}
+.recto .nm{font-weight:800;font-size:13pt;letter-spacing:-.03em;color:var(--solc);margin-top:2mm;line-height:1}
+.recto .nm.long{font-size:9.5pt}
+.recto.seul .pn{font-size:30pt}
+.recto .pilule{position:absolute;left:4mm;bottom:4.6mm;z-index:2;background:var(--sol);color:#14100e;font-weight:700;font-size:8pt;line-height:1.15;padding:.9mm 2.6mm;border-radius:999px;rotate:-2deg;white-space:nowrap;box-shadow:0 1.2mm 2mm -1mm rgba(0,0,0,.55)}
+/* verso : clair, coordonnées, QR */
+.verso .fond{background:var(--fond)}
+.verso .tache{position:absolute;right:2.5mm;bottom:-3mm;width:31mm;height:45mm;border-radius:999px 999px 0 0;background:var(--tendre)}
+.verso .phrase{position:absolute;left:4.5mm;top:4.8mm;margin:0;font-weight:800;font-size:10.5pt;letter-spacing:-.025em;line-height:1.1;max-width:47mm}
+.verso .phrase em{position:relative;font-family:var(--serif);font-style:italic;font-weight:400;font-size:12.5pt;color:var(--vif);letter-spacing:0;font-variation-settings:"opsz" 144,"SOFT" 100}
+.verso .phrase .trait{left:0;bottom:-1.3mm;width:100%;height:1.8mm}
+.verso .phrase .trait path{stroke:#ff5a1f;stroke-width:3}
+.verso .coord{position:absolute;left:4.5mm;bottom:10.5mm;margin:0;padding:0;list-style:none;display:grid;gap:1.5mm;max-width:46mm}
+.verso .coord li{display:flex;align-items:center;gap:1.7mm;font-weight:700;font-size:9pt;line-height:1.15}
+.verso .coord li.mail{font-weight:600;font-size:8pt}
+.verso .coord b{flex:none;width:4.4mm;height:4.4mm;border-radius:50%;background:var(--vif);display:grid;place-items:center}
+.verso .coord svg{width:2.6mm;height:2.6mm;fill:#f7f3ea}
+.verso .site{position:absolute;left:4.5mm;bottom:4.3mm;font-weight:800;font-size:8.5pt;color:#b23f16;letter-spacing:-.01em}
+.verso .qr{position:absolute;right:6.5mm;top:8mm;width:26mm;height:26mm;background:#fff;border-radius:2.5mm;padding:2.2mm;box-shadow:0 2.5mm 4mm -2mm color-mix(in srgb,var(--vif) 65%,transparent)}
+.verso .qr svg{display:block;width:100%;height:100%}
+.verso .qrlib{position:absolute;right:6.5mm;top:36.3mm;width:26mm;text-align:center;background:var(--vif);color:#f7f3ea;font-weight:800;font-size:8pt;padding:.8mm 1mm;border-radius:999px;rotate:-3deg;white-space:nowrap}
+/* ---------- planche A4 ---------- */
+.planches{display:flex;flex-wrap:wrap;gap:2rem;align-items:flex-start}
+.a4{position:relative;width:210mm;height:297mm;background:#fff;box-shadow:0 18px 40px -20px rgba(20,16,14,.6);overflow:hidden;flex:none}
+.cell{position:absolute;width:91mm;height:61mm}
+.cell .carte{position:absolute;left:3mm;top:3mm}
+.mv{position:absolute;width:0;height:5mm;border-left:.15mm solid #000}
+.mh{position:absolute;height:0;width:6mm;border-top:.15mm solid #000}
+.a4lib{position:absolute;left:24mm;top:290.5mm;font-size:6.5pt;color:#524b41;font-family:var(--sans)}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  body>*:not(#planches){display:none}
+  #planches{padding:0}#planches .enveloppe>*:not(.planches){display:none}
+  .planches{display:block}.a4{box-shadow:none;break-after:page}
+}
+</style>
+</head>
+<body>
+<p class="bandeau-maquette">Maquette · personnes, téléphones, adresses et pages d’exemple · aucun code produit</p>
+
+<header class="heros">
+  <div class="enveloppe">
+    <img src="img/logo-couleur.svg" alt="Axion-IA.com">
+    <h1>Une carte de visite pour chaque <em>apporteur</em></h1>
+    <p class="chapo">Générée à son nom, dans son espace. Recto sombre, verso clair, QR vers sa page.</p>
+    <ul class="pilules"><li>85 × 55 mm</li><li>Fond perdu 3 mm</li><li>Planche A4 de 10</li></ul>
+    <p class="reglages"><label><input type="checkbox" id="coins" checked> Coins arrondis 3 mm (option de l’imprimeur)</label></p>
+  </div>
+</header>
+
+<section class="mocha" id="couleurs">
+  <div class="enveloppe">
+    <p class="num">La question</p>
+    <h2>Une couleur pour les femmes, une pour les <em>hommes</em>&nbsp;?</h2>
+    <p style="max-width:62ch">Les pages de l’équipe ont déjà deux familles : prune et or, vert et anis. Le site les choisit d’après la réponse de la personne (« présentée comme collaboratrice ou collaborateur »), jamais d’après son prénom.</p>
+    <div class="grille-reco">
+      <div class="tuile t1"><h3>Option A, recommandée</h3><p>La carte reprend la palette de sa page. Carte et page se répondent, et c’est la personne qui a choisi.</p></div>
+      <div class="tuile t2"><h3>Sans page&nbsp;?</h3><p>Brique et safran, les couleurs neutres de la marque. Aucune déduction.</p></div>
+      <div class="tuile t3"><h3>Option B, déconseillée</h3><p>Couleur selon le genre : il faut le deviner (prénom) ou le demander. Erreurs sur les prénoms épicènes.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="ex ivoire">
+  <div class="enveloppe">
+    <p class="num">Exemple 1</p>
+    <h2>Léa <em>Marchand</em></h2>
+    <p class="sous">Femme · page en ligne, présentée comme « collaboratrice »</p>
+    <div class="options">
+      <div class="opt reco"><h3><span class="tag">Option A · recommandée</span> Palette de sa page</h3><p>Palette de sa page : prune et or. <span class="pal">Prune et or (« elle »)</span></p>
+        <p class="echelle">Taille réelle (85 × 55 mm)</p><div class="paire"><figure><div class="cadre"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa Marchand, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Marchand</span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><figcaption>Recto</figcaption></figure><figure><div class="cadre"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 12 34 56 78, QR code vers axion-ia.com/fr/equipe/lea">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>lea.marchand<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m3 0h3m3 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m1 0h6m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h6m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m5 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m1 0h1m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m4 0h1m1 0h1m2 0h5M1 9.5h1m2 0h1m3 0h1m4 0h3m2 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h1m1 0h2m3 0h4m3 0h1m1 0h2M0 11.5h3m1 0h1m2 0h1m5 0h1m1 0h1m4 0h4m1 0h1m1 0h1M1 12.5h3m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h1m3 0h2m1 0h1m1 0h1m1 0h1m4 0h1m2 0h6m3 0h1M0 14.5h2m1 0h1m2 0h1m4 0h1m3 0h2m1 0h1m1 0h1m1 0h5M0 15.5h1m1 0h4m1 0h6m1 0h3m2 0h2m6 0h1M1 16.5h4m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2M0 17.5h2m1 0h2m2 0h8m1 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h2m1 0h2m1 0h1m2 0h4m4 0h3m1 0h1m1 0h1M0 19.5h1m4 0h1m3 0h5m1 0h2m2 0h1m7 0h1M0 20.5h1m3 0h3m4 0h1m2 0h1m2 0h1m2 0h5m1 0h3M8 21.5h1m2 0h2m3 0h3m1 0h1m3 0h5M0 22.5h7m8 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h2m1 0h4m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h10M0 27.5h1m5 0h1m8 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m2 0h2m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><figcaption>Verso</figcaption></figure></div></div>
+      <div class="opt"><h3><span class="tag gris">Option B</span> Couleur selon le genre</h3><p>Femme → prune et or. <strong>Identique à l’option A.</strong> <span class="pal">Prune et or (« elle »)</span></p>
+        <p class="echelle">Taille réelle (85 × 55 mm)</p><div class="paire"><figure><div class="cadre"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa Marchand, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Marchand</span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><figcaption>Recto</figcaption></figure><figure><div class="cadre"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 12 34 56 78, QR code vers axion-ia.com/fr/equipe/lea">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>lea.marchand<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m3 0h3m3 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m1 0h6m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h6m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m5 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m1 0h1m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m4 0h1m1 0h1m2 0h5M1 9.5h1m2 0h1m3 0h1m4 0h3m2 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h1m1 0h2m3 0h4m3 0h1m1 0h2M0 11.5h3m1 0h1m2 0h1m5 0h1m1 0h1m4 0h4m1 0h1m1 0h1M1 12.5h3m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h1m3 0h2m1 0h1m1 0h1m1 0h1m4 0h1m2 0h6m3 0h1M0 14.5h2m1 0h1m2 0h1m4 0h1m3 0h2m1 0h1m1 0h1m1 0h5M0 15.5h1m1 0h4m1 0h6m1 0h3m2 0h2m6 0h1M1 16.5h4m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2M0 17.5h2m1 0h2m2 0h8m1 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h2m1 0h2m1 0h1m2 0h4m4 0h3m1 0h1m1 0h1M0 19.5h1m4 0h1m3 0h5m1 0h2m2 0h1m7 0h1M0 20.5h1m3 0h3m4 0h1m2 0h1m2 0h1m2 0h5m1 0h3M8 21.5h1m2 0h2m3 0h3m1 0h1m3 0h5M0 22.5h7m8 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h2m1 0h4m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h10M0 27.5h1m5 0h1m8 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m2 0h2m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><figcaption>Verso</figcaption></figure></div></div>
+    </div>
+    <p class="echelle">Agrandi × 3 · option A</p><div class="paire z3"><figure><div class="cadre"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa Marchand, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Marchand</span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><figcaption>Recto</figcaption></figure><figure><div class="cadre"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 12 34 56 78, QR code vers axion-ia.com/fr/equipe/lea">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>lea.marchand<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m3 0h3m3 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m1 0h6m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h6m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m5 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m1 0h1m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m4 0h1m1 0h1m2 0h5M1 9.5h1m2 0h1m3 0h1m4 0h3m2 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h1m1 0h2m3 0h4m3 0h1m1 0h2M0 11.5h3m1 0h1m2 0h1m5 0h1m1 0h1m4 0h4m1 0h1m1 0h1M1 12.5h3m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h1m3 0h2m1 0h1m1 0h1m1 0h1m4 0h1m2 0h6m3 0h1M0 14.5h2m1 0h1m2 0h1m4 0h1m3 0h2m1 0h1m1 0h1m1 0h5M0 15.5h1m1 0h4m1 0h6m1 0h3m2 0h2m6 0h1M1 16.5h4m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2M0 17.5h2m1 0h2m2 0h8m1 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h2m1 0h2m1 0h1m2 0h4m4 0h3m1 0h1m1 0h1M0 19.5h1m4 0h1m3 0h5m1 0h2m2 0h1m7 0h1M0 20.5h1m3 0h3m4 0h1m2 0h1m2 0h1m2 0h5m1 0h3M8 21.5h1m2 0h2m3 0h3m1 0h1m3 0h5M0 22.5h7m8 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h2m1 0h4m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h10M0 27.5h1m5 0h1m8 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m2 0h2m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><figcaption>Verso</figcaption></figure></div>
+    <p class="echelle">Agrandi × 3 · option B (identique à A)</p><div class="paire z3"><figure><div class="cadre"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa Marchand, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Marchand</span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><figcaption>Recto</figcaption></figure><figure><div class="cadre"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 12 34 56 78, QR code vers axion-ia.com/fr/equipe/lea">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>lea.marchand<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m3 0h3m3 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m1 0h6m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h6m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m5 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m1 0h1m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m4 0h1m1 0h1m2 0h5M1 9.5h1m2 0h1m3 0h1m4 0h3m2 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h1m1 0h2m3 0h4m3 0h1m1 0h2M0 11.5h3m1 0h1m2 0h1m5 0h1m1 0h1m4 0h4m1 0h1m1 0h1M1 12.5h3m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h1m3 0h2m1 0h1m1 0h1m1 0h1m4 0h1m2 0h6m3 0h1M0 14.5h2m1 0h1m2 0h1m4 0h1m3 0h2m1 0h1m1 0h1m1 0h5M0 15.5h1m1 0h4m1 0h6m1 0h3m2 0h2m6 0h1M1 16.5h4m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2M0 17.5h2m1 0h2m2 0h8m1 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h2m1 0h2m1 0h1m2 0h4m4 0h3m1 0h1m1 0h1M0 19.5h1m4 0h1m3 0h5m1 0h2m2 0h1m7 0h1M0 20.5h1m3 0h3m4 0h1m2 0h1m2 0h1m2 0h5m1 0h3M8 21.5h1m2 0h2m3 0h3m1 0h1m3 0h5M0 22.5h7m8 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h2m1 0h4m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h10M0 27.5h1m5 0h1m8 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m2 0h2m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><figcaption>Verso</figcaption></figure></div>
+  </div>
+</section>
+<section class="ex sable">
+  <div class="enveloppe">
+    <p class="num">Exemple 2</p>
+    <h2>Karim <em>Delorme</em></h2>
+    <p class="sous">Homme · pas encore de page publique (QR vers la Journée IA)</p>
+    <div class="options">
+      <div class="opt reco"><h3><span class="tag">Option A · recommandée</span> Palette de sa page</h3><p>Pas de page, donc pas de palette déclarée : brique et safran, les couleurs neutres de la marque. <span class="pal">Brique et safran (neutre)</span></p>
+        <p class="echelle">Taille réelle (85 × 55 mm)</p><div class="paire"><figure><div class="cadre"><div class="carte recto" style="--vif:#b23f16;--clair:#eb8560;--sol:#ffb000;--solc:#ffd27a;--tendre:#f5e3d8;--fond:#faf8f3;--nuit:#2a2520;--halo:rgba(255,176,0,.5)" role="img" aria-label="Recto : Karim Delorme, Apporteur d’affaires indépendant, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>K</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Karim<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Delorme</span></div>
+  <span class="pilule">Apporteur d’affaires indépendant</span>
+</div></div><figcaption>Recto</figcaption></figure><figure><div class="cadre"><div class="carte verso" style="--vif:#b23f16;--clair:#eb8560;--sol:#ffb000;--solc:#ffd27a;--tendre:#f5e3d8;--fond:#faf8f3;--nuit:#2a2520;--halo:rgba(255,176,0,.5)" role="img" aria-label="Verso : 07 98 76 54 32, QR code vers axion-ia.com/fr/journee-ia">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>07 98 76 54 32</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>karim.delorme<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m1 0h8m3 0h2m1 0h7M0 1.5h1m5 0h1m1 0h1m2 0h3m2 0h1m3 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m2 0h2m5 0h1m3 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m2 0h1m1 0h1m1 0h1m1 0h6m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m1 0h3m2 0h5M0 8.5h1m1 0h2m1 0h3m1 0h5m1 0h4m3 0h1m2 0h1m1 0h2M4 9.5h1m5 0h1m1 0h4m1 0h3m1 0h4m3 0h1M1 10.5h1m2 0h3m1 0h1m2 0h3m2 0h1m4 0h2m1 0h1m1 0h2M4 11.5h1m5 0h1m5 0h1m2 0h2m2 0h2m3 0h1M0 12.5h1m1 0h3m1 0h1m2 0h1m4 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h2m1 0h3m1 0h1m2 0h3m1 0h3m2 0h1m2 0h1m3 0h3M0 14.5h1m5 0h1m1 0h1m1 0h2m1 0h1m3 0h5m1 0h1m2 0h3M0 15.5h4m1 0h1m2 0h1m1 0h2m2 0h2m3 0h2m6 0h1M0 16.5h2m1 0h1m2 0h1m1 0h1m2 0h1m2 0h2m2 0h4m1 0h3m1 0h1M1 17.5h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m1 0h3M0 18.5h1m1 0h2m2 0h1m1 0h4m1 0h4m3 0h3m1 0h1m1 0h1M3 19.5h1m1 0h1m1 0h1m1 0h1m2 0h3m1 0h6m1 0h2m1 0h1M1 20.5h7m1 0h1m1 0h1m1 0h14M8 21.5h4m8 0h1m3 0h5M0 22.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1M0 23.5h1m5 0h1m1 0h1m1 0h1m2 0h2m5 0h1m3 0h2M0 24.5h1m1 0h3m1 0h1m2 0h1m5 0h1m1 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h1m2 0h3m1 0h2m4 0h1m2 0h2m2 0h1M0 26.5h1m1 0h3m1 0h1m1 0h3m3 0h1m2 0h2m1 0h1m2 0h1m2 0h1m1 0h1M0 27.5h1m5 0h1m5 0h2m1 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m1 0h2m1 0h1m3 0h1m1 0h2m1 0h1m3 0h1"/></svg></div>
+  <span class="qrlib">La Journée IA</span>
+</div></div><figcaption>Verso</figcaption></figure></div></div>
+      <div class="opt"><h3><span class="tag gris">Option B</span> Couleur selon le genre</h3><p>Homme → vert et anis, déduit du prénom ou d’une case « genre » qui n’existe pas aujourd’hui. <span class="pal">Vert et anis (« lui »)</span></p>
+        <p class="echelle">Taille réelle (85 × 55 mm)</p><div class="paire"><figure><div class="cadre"><div class="carte recto" style="--vif:#1c5b38;--clair:#6fbf8c;--sol:#bcc93c;--solc:#d6df7a;--tendre:#d4efb4;--fond:#f7f9ee;--nuit:#0e2217;--halo:rgba(111,191,140,.62)" role="img" aria-label="Recto : Karim Delorme, Apporteur d’affaires indépendant, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>K</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Karim<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Delorme</span></div>
+  <span class="pilule">Apporteur d’affaires indépendant</span>
+</div></div><figcaption>Recto</figcaption></figure><figure><div class="cadre"><div class="carte verso" style="--vif:#1c5b38;--clair:#6fbf8c;--sol:#bcc93c;--solc:#d6df7a;--tendre:#d4efb4;--fond:#f7f9ee;--nuit:#0e2217;--halo:rgba(111,191,140,.62)" role="img" aria-label="Verso : 07 98 76 54 32, QR code vers axion-ia.com/fr/journee-ia">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>07 98 76 54 32</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>karim.delorme<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m1 0h8m3 0h2m1 0h7M0 1.5h1m5 0h1m1 0h1m2 0h3m2 0h1m3 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m2 0h2m5 0h1m3 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m2 0h1m1 0h1m1 0h1m1 0h6m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m1 0h3m2 0h5M0 8.5h1m1 0h2m1 0h3m1 0h5m1 0h4m3 0h1m2 0h1m1 0h2M4 9.5h1m5 0h1m1 0h4m1 0h3m1 0h4m3 0h1M1 10.5h1m2 0h3m1 0h1m2 0h3m2 0h1m4 0h2m1 0h1m1 0h2M4 11.5h1m5 0h1m5 0h1m2 0h2m2 0h2m3 0h1M0 12.5h1m1 0h3m1 0h1m2 0h1m4 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h2m1 0h3m1 0h1m2 0h3m1 0h3m2 0h1m2 0h1m3 0h3M0 14.5h1m5 0h1m1 0h1m1 0h2m1 0h1m3 0h5m1 0h1m2 0h3M0 15.5h4m1 0h1m2 0h1m1 0h2m2 0h2m3 0h2m6 0h1M0 16.5h2m1 0h1m2 0h1m1 0h1m2 0h1m2 0h2m2 0h4m1 0h3m1 0h1M1 17.5h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m1 0h3M0 18.5h1m1 0h2m2 0h1m1 0h4m1 0h4m3 0h3m1 0h1m1 0h1M3 19.5h1m1 0h1m1 0h1m1 0h1m2 0h3m1 0h6m1 0h2m1 0h1M1 20.5h7m1 0h1m1 0h1m1 0h14M8 21.5h4m8 0h1m3 0h5M0 22.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1M0 23.5h1m5 0h1m1 0h1m1 0h1m2 0h2m5 0h1m3 0h2M0 24.5h1m1 0h3m1 0h1m2 0h1m5 0h1m1 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h1m2 0h3m1 0h2m4 0h1m2 0h2m2 0h1M0 26.5h1m1 0h3m1 0h1m1 0h3m3 0h1m2 0h2m1 0h1m2 0h1m2 0h1m1 0h1M0 27.5h1m5 0h1m5 0h2m1 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m1 0h2m1 0h1m3 0h1m1 0h2m1 0h1m3 0h1"/></svg></div>
+  <span class="qrlib">La Journée IA</span>
+</div></div><figcaption>Verso</figcaption></figure></div></div>
+    </div>
+    <p class="echelle">Agrandi × 3 · option A</p><div class="paire z3"><figure><div class="cadre"><div class="carte recto" style="--vif:#b23f16;--clair:#eb8560;--sol:#ffb000;--solc:#ffd27a;--tendre:#f5e3d8;--fond:#faf8f3;--nuit:#2a2520;--halo:rgba(255,176,0,.5)" role="img" aria-label="Recto : Karim Delorme, Apporteur d’affaires indépendant, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>K</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Karim<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Delorme</span></div>
+  <span class="pilule">Apporteur d’affaires indépendant</span>
+</div></div><figcaption>Recto</figcaption></figure><figure><div class="cadre"><div class="carte verso" style="--vif:#b23f16;--clair:#eb8560;--sol:#ffb000;--solc:#ffd27a;--tendre:#f5e3d8;--fond:#faf8f3;--nuit:#2a2520;--halo:rgba(255,176,0,.5)" role="img" aria-label="Verso : 07 98 76 54 32, QR code vers axion-ia.com/fr/journee-ia">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>07 98 76 54 32</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>karim.delorme<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m1 0h8m3 0h2m1 0h7M0 1.5h1m5 0h1m1 0h1m2 0h3m2 0h1m3 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m2 0h2m5 0h1m3 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m2 0h1m1 0h1m1 0h1m1 0h6m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m1 0h3m2 0h5M0 8.5h1m1 0h2m1 0h3m1 0h5m1 0h4m3 0h1m2 0h1m1 0h2M4 9.5h1m5 0h1m1 0h4m1 0h3m1 0h4m3 0h1M1 10.5h1m2 0h3m1 0h1m2 0h3m2 0h1m4 0h2m1 0h1m1 0h2M4 11.5h1m5 0h1m5 0h1m2 0h2m2 0h2m3 0h1M0 12.5h1m1 0h3m1 0h1m2 0h1m4 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h2m1 0h3m1 0h1m2 0h3m1 0h3m2 0h1m2 0h1m3 0h3M0 14.5h1m5 0h1m1 0h1m1 0h2m1 0h1m3 0h5m1 0h1m2 0h3M0 15.5h4m1 0h1m2 0h1m1 0h2m2 0h2m3 0h2m6 0h1M0 16.5h2m1 0h1m2 0h1m1 0h1m2 0h1m2 0h2m2 0h4m1 0h3m1 0h1M1 17.5h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m1 0h3M0 18.5h1m1 0h2m2 0h1m1 0h4m1 0h4m3 0h3m1 0h1m1 0h1M3 19.5h1m1 0h1m1 0h1m1 0h1m2 0h3m1 0h6m1 0h2m1 0h1M1 20.5h7m1 0h1m1 0h1m1 0h14M8 21.5h4m8 0h1m3 0h5M0 22.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1M0 23.5h1m5 0h1m1 0h1m1 0h1m2 0h2m5 0h1m3 0h2M0 24.5h1m1 0h3m1 0h1m2 0h1m5 0h1m1 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h1m2 0h3m1 0h2m4 0h1m2 0h2m2 0h1M0 26.5h1m1 0h3m1 0h1m1 0h3m3 0h1m2 0h2m1 0h1m2 0h1m2 0h1m1 0h1M0 27.5h1m5 0h1m5 0h2m1 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m1 0h2m1 0h1m3 0h1m1 0h2m1 0h1m3 0h1"/></svg></div>
+  <span class="qrlib">La Journée IA</span>
+</div></div><figcaption>Verso</figcaption></figure></div>
+    <p class="echelle">Agrandi × 3 · option B</p><div class="paire z3"><figure><div class="cadre"><div class="carte recto" style="--vif:#1c5b38;--clair:#6fbf8c;--sol:#bcc93c;--solc:#d6df7a;--tendre:#d4efb4;--fond:#f7f9ee;--nuit:#0e2217;--halo:rgba(111,191,140,.62)" role="img" aria-label="Recto : Karim Delorme, Apporteur d’affaires indépendant, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>K</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Karim<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Delorme</span></div>
+  <span class="pilule">Apporteur d’affaires indépendant</span>
+</div></div><figcaption>Recto</figcaption></figure><figure><div class="cadre"><div class="carte verso" style="--vif:#1c5b38;--clair:#6fbf8c;--sol:#bcc93c;--solc:#d6df7a;--tendre:#d4efb4;--fond:#f7f9ee;--nuit:#0e2217;--halo:rgba(111,191,140,.62)" role="img" aria-label="Verso : 07 98 76 54 32, QR code vers axion-ia.com/fr/journee-ia">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>07 98 76 54 32</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>karim.delorme<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m1 0h8m3 0h2m1 0h7M0 1.5h1m5 0h1m1 0h1m2 0h3m2 0h1m3 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m2 0h2m5 0h1m3 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m2 0h1m1 0h1m1 0h1m1 0h6m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m1 0h3m2 0h5M0 8.5h1m1 0h2m1 0h3m1 0h5m1 0h4m3 0h1m2 0h1m1 0h2M4 9.5h1m5 0h1m1 0h4m1 0h3m1 0h4m3 0h1M1 10.5h1m2 0h3m1 0h1m2 0h3m2 0h1m4 0h2m1 0h1m1 0h2M4 11.5h1m5 0h1m5 0h1m2 0h2m2 0h2m3 0h1M0 12.5h1m1 0h3m1 0h1m2 0h1m4 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h2m1 0h3m1 0h1m2 0h3m1 0h3m2 0h1m2 0h1m3 0h3M0 14.5h1m5 0h1m1 0h1m1 0h2m1 0h1m3 0h5m1 0h1m2 0h3M0 15.5h4m1 0h1m2 0h1m1 0h2m2 0h2m3 0h2m6 0h1M0 16.5h2m1 0h1m2 0h1m1 0h1m2 0h1m2 0h2m2 0h4m1 0h3m1 0h1M1 17.5h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m1 0h3M0 18.5h1m1 0h2m2 0h1m1 0h4m1 0h4m3 0h3m1 0h1m1 0h1M3 19.5h1m1 0h1m1 0h1m1 0h1m2 0h3m1 0h6m1 0h2m1 0h1M1 20.5h7m1 0h1m1 0h1m1 0h14M8 21.5h4m8 0h1m3 0h5M0 22.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1M0 23.5h1m5 0h1m1 0h1m1 0h1m2 0h2m5 0h1m3 0h2M0 24.5h1m1 0h3m1 0h1m2 0h1m5 0h1m1 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h1m2 0h3m1 0h2m4 0h1m2 0h2m2 0h1M0 26.5h1m1 0h3m1 0h1m1 0h3m3 0h1m2 0h2m1 0h1m2 0h1m2 0h1m1 0h1M0 27.5h1m5 0h1m5 0h2m1 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m1 0h2m1 0h1m3 0h1m1 0h2m1 0h1m3 0h1"/></svg></div>
+  <span class="qrlib">La Journée IA</span>
+</div></div><figcaption>Verso</figcaption></figure></div>
+  </div>
+</section>
+<section class="ex ivoire">
+  <div class="enveloppe">
+    <p class="num">Exemple 3</p>
+    <h2>Dominique <em>Vandenberghe-Lefebvre</em></h2>
+    <p class="sous">Nom long · page en ligne, présenté comme « collaborateur »</p>
+    <div class="options">
+      <div class="opt reco"><h3><span class="tag">Option A · recommandée</span> Palette de sa page</h3><p>Palette de sa page : vert et anis. Nom réduit automatiquement pour tenir. <span class="pal">Vert et anis (« lui »)</span></p>
+        <p class="echelle">Taille réelle (85 × 55 mm)</p><div class="paire"><figure><div class="cadre"><div class="carte recto" style="--vif:#1c5b38;--clair:#6fbf8c;--sol:#bcc93c;--solc:#d6df7a;--tendre:#d4efb4;--fond:#f7f9ee;--nuit:#0e2217;--halo:rgba(111,191,140,.62)" role="img" aria-label="Recto : Dominique Vandenberghe-Lefebvre, Apporteur d’affaires indépendant, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>D</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Dominique<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm long">Vandenberghe-Lefebvre</span></div>
+  <span class="pilule">Apporteur d’affaires indépendant</span>
+</div></div><figcaption>Recto</figcaption></figure><figure><div class="cadre"><div class="carte verso" style="--vif:#1c5b38;--clair:#6fbf8c;--sol:#bcc93c;--solc:#d6df7a;--tendre:#d4efb4;--fond:#f7f9ee;--nuit:#0e2217;--halo:rgba(111,191,140,.62)" role="img" aria-label="Verso : 06 45 23 17 89, QR code vers axion-ia.com/fr/equipe/dominique">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 45 23 17 89</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>dominique.vandenberghe<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m1 0h3m2 0h1m2 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m3 0h1m1 0h2m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h4m2 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m1 0h5m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h1m4 0h3m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m1 0h2m1 0h2m3 0h2M0 8.5h1m1 0h5m2 0h2m1 0h3m2 0h1m1 0h1m2 0h5M11 9.5h2m1 0h1m1 0h1m1 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h4m1 0h2m1 0h3m3 0h1m1 0h2M3 11.5h2m2 0h1m2 0h1m1 0h1m1 0h3m3 0h4m1 0h1m1 0h1M2 12.5h5m2 0h2m2 0h2m2 0h1m1 0h1m1 0h1m3 0h2M2 13.5h2m3 0h1m1 0h2m1 0h1m3 0h1m2 0h6m3 0h1M3 14.5h4m2 0h2m1 0h1m1 0h3m1 0h1m1 0h1m1 0h5M0 15.5h2m1 0h1m1 0h1m2 0h1m5 0h1m1 0h1m2 0h2m6 0h1M1 16.5h1m1 0h1m1 0h7m5 0h1m1 0h1m5 0h2M0 17.5h3m1 0h2m2 0h1m2 0h3m2 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h1m1 0h3m5 0h3m4 0h3m1 0h1m1 0h1M0 19.5h1m1 0h2m1 0h1m4 0h4m1 0h2m2 0h1m7 0h1M0 20.5h1m2 0h1m2 0h1m2 0h2m3 0h2m1 0h1m2 0h5m1 0h3M8 21.5h1m3 0h1m3 0h3m1 0h1m3 0h5M0 22.5h7m3 0h2m3 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h2m1 0h2m1 0h1m1 0h1m2 0h2m3 0h1m2 0h1M0 24.5h1m1 0h3m1 0h1m1 0h5m4 0h1m2 0h5m1 0h3M0 25.5h1m1 0h3m1 0h1m1 0h2m3 0h2m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h3m1 0h10M0 27.5h1m5 0h1m4 0h6m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h3m2 0h1m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><figcaption>Verso</figcaption></figure></div></div>
+      <div class="opt"><h3><span class="tag gris">Option B</span> Couleur selon le genre</h3><p>Prénom épicène : la déduction se trompe (ici « elle »). La carte ne répond plus à sa page. <span class="pal">Prune et or (« elle »)</span></p>
+        <p class="echelle">Taille réelle (85 × 55 mm)</p><div class="paire"><figure><div class="cadre"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Dominique Vandenberghe-Lefebvre, Apporteur d’affaires indépendant, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>D</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Dominique<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm long">Vandenberghe-Lefebvre</span></div>
+  <span class="pilule">Apporteur d’affaires indépendant</span>
+</div></div><figcaption>Recto</figcaption></figure><figure><div class="cadre"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 45 23 17 89, QR code vers axion-ia.com/fr/equipe/dominique">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 45 23 17 89</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>dominique.vandenberghe<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m1 0h3m2 0h1m2 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m3 0h1m1 0h2m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h4m2 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m1 0h5m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h1m4 0h3m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m1 0h2m1 0h2m3 0h2M0 8.5h1m1 0h5m2 0h2m1 0h3m2 0h1m1 0h1m2 0h5M11 9.5h2m1 0h1m1 0h1m1 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h4m1 0h2m1 0h3m3 0h1m1 0h2M3 11.5h2m2 0h1m2 0h1m1 0h1m1 0h3m3 0h4m1 0h1m1 0h1M2 12.5h5m2 0h2m2 0h2m2 0h1m1 0h1m1 0h1m3 0h2M2 13.5h2m3 0h1m1 0h2m1 0h1m3 0h1m2 0h6m3 0h1M3 14.5h4m2 0h2m1 0h1m1 0h3m1 0h1m1 0h1m1 0h5M0 15.5h2m1 0h1m1 0h1m2 0h1m5 0h1m1 0h1m2 0h2m6 0h1M1 16.5h1m1 0h1m1 0h7m5 0h1m1 0h1m5 0h2M0 17.5h3m1 0h2m2 0h1m2 0h3m2 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h1m1 0h3m5 0h3m4 0h3m1 0h1m1 0h1M0 19.5h1m1 0h2m1 0h1m4 0h4m1 0h2m2 0h1m7 0h1M0 20.5h1m2 0h1m2 0h1m2 0h2m3 0h2m1 0h1m2 0h5m1 0h3M8 21.5h1m3 0h1m3 0h3m1 0h1m3 0h5M0 22.5h7m3 0h2m3 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h2m1 0h2m1 0h1m1 0h1m2 0h2m3 0h1m2 0h1M0 24.5h1m1 0h3m1 0h1m1 0h5m4 0h1m2 0h5m1 0h3M0 25.5h1m1 0h3m1 0h1m1 0h2m3 0h2m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h3m1 0h10M0 27.5h1m5 0h1m4 0h6m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h3m2 0h1m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><figcaption>Verso</figcaption></figure></div></div>
+    </div>
+    <p class="echelle">Agrandi × 3 · option A</p><div class="paire z3"><figure><div class="cadre"><div class="carte recto" style="--vif:#1c5b38;--clair:#6fbf8c;--sol:#bcc93c;--solc:#d6df7a;--tendre:#d4efb4;--fond:#f7f9ee;--nuit:#0e2217;--halo:rgba(111,191,140,.62)" role="img" aria-label="Recto : Dominique Vandenberghe-Lefebvre, Apporteur d’affaires indépendant, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>D</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Dominique<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm long">Vandenberghe-Lefebvre</span></div>
+  <span class="pilule">Apporteur d’affaires indépendant</span>
+</div></div><figcaption>Recto</figcaption></figure><figure><div class="cadre"><div class="carte verso" style="--vif:#1c5b38;--clair:#6fbf8c;--sol:#bcc93c;--solc:#d6df7a;--tendre:#d4efb4;--fond:#f7f9ee;--nuit:#0e2217;--halo:rgba(111,191,140,.62)" role="img" aria-label="Verso : 06 45 23 17 89, QR code vers axion-ia.com/fr/equipe/dominique">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 45 23 17 89</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>dominique.vandenberghe<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m1 0h3m2 0h1m2 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m3 0h1m1 0h2m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h4m2 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m1 0h5m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h1m4 0h3m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m1 0h2m1 0h2m3 0h2M0 8.5h1m1 0h5m2 0h2m1 0h3m2 0h1m1 0h1m2 0h5M11 9.5h2m1 0h1m1 0h1m1 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h4m1 0h2m1 0h3m3 0h1m1 0h2M3 11.5h2m2 0h1m2 0h1m1 0h1m1 0h3m3 0h4m1 0h1m1 0h1M2 12.5h5m2 0h2m2 0h2m2 0h1m1 0h1m1 0h1m3 0h2M2 13.5h2m3 0h1m1 0h2m1 0h1m3 0h1m2 0h6m3 0h1M3 14.5h4m2 0h2m1 0h1m1 0h3m1 0h1m1 0h1m1 0h5M0 15.5h2m1 0h1m1 0h1m2 0h1m5 0h1m1 0h1m2 0h2m6 0h1M1 16.5h1m1 0h1m1 0h7m5 0h1m1 0h1m5 0h2M0 17.5h3m1 0h2m2 0h1m2 0h3m2 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h1m1 0h3m5 0h3m4 0h3m1 0h1m1 0h1M0 19.5h1m1 0h2m1 0h1m4 0h4m1 0h2m2 0h1m7 0h1M0 20.5h1m2 0h1m2 0h1m2 0h2m3 0h2m1 0h1m2 0h5m1 0h3M8 21.5h1m3 0h1m3 0h3m1 0h1m3 0h5M0 22.5h7m3 0h2m3 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h2m1 0h2m1 0h1m1 0h1m2 0h2m3 0h1m2 0h1M0 24.5h1m1 0h3m1 0h1m1 0h5m4 0h1m2 0h5m1 0h3M0 25.5h1m1 0h3m1 0h1m1 0h2m3 0h2m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h3m1 0h10M0 27.5h1m5 0h1m4 0h6m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h3m2 0h1m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><figcaption>Verso</figcaption></figure></div>
+    <p class="echelle">Agrandi × 3 · option B</p><div class="paire z3"><figure><div class="cadre"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Dominique Vandenberghe-Lefebvre, Apporteur d’affaires indépendant, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>D</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Dominique<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm long">Vandenberghe-Lefebvre</span></div>
+  <span class="pilule">Apporteur d’affaires indépendant</span>
+</div></div><figcaption>Recto</figcaption></figure><figure><div class="cadre"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 45 23 17 89, QR code vers axion-ia.com/fr/equipe/dominique">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 45 23 17 89</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>dominique.vandenberghe<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m1 0h3m2 0h1m2 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m3 0h1m1 0h2m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h4m2 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m1 0h5m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h1m4 0h3m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m1 0h2m1 0h2m3 0h2M0 8.5h1m1 0h5m2 0h2m1 0h3m2 0h1m1 0h1m2 0h5M11 9.5h2m1 0h1m1 0h1m1 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h4m1 0h2m1 0h3m3 0h1m1 0h2M3 11.5h2m2 0h1m2 0h1m1 0h1m1 0h3m3 0h4m1 0h1m1 0h1M2 12.5h5m2 0h2m2 0h2m2 0h1m1 0h1m1 0h1m3 0h2M2 13.5h2m3 0h1m1 0h2m1 0h1m3 0h1m2 0h6m3 0h1M3 14.5h4m2 0h2m1 0h1m1 0h3m1 0h1m1 0h1m1 0h5M0 15.5h2m1 0h1m1 0h1m2 0h1m5 0h1m1 0h1m2 0h2m6 0h1M1 16.5h1m1 0h1m1 0h7m5 0h1m1 0h1m5 0h2M0 17.5h3m1 0h2m2 0h1m2 0h3m2 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h1m1 0h3m5 0h3m4 0h3m1 0h1m1 0h1M0 19.5h1m1 0h2m1 0h1m4 0h4m1 0h2m2 0h1m7 0h1M0 20.5h1m2 0h1m2 0h1m2 0h2m3 0h2m1 0h1m2 0h5m1 0h3M8 21.5h1m3 0h1m3 0h3m1 0h1m3 0h5M0 22.5h7m3 0h2m3 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h2m1 0h2m1 0h1m1 0h1m2 0h2m3 0h1m2 0h1M0 24.5h1m1 0h3m1 0h1m1 0h5m4 0h1m2 0h5m1 0h3M0 25.5h1m1 0h3m1 0h1m1 0h2m3 0h2m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h3m1 0h10M0 27.5h1m5 0h1m4 0h6m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h3m2 0h1m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><figcaption>Verso</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="mocha">
+  <div class="enveloppe">
+    <p class="num">Variante</p>
+    <h2>Prénom seul ou nom <em>complet</em>&nbsp;?</h2>
+    <p style="max-width:62ch">Sa page publique n’affiche que le prénom. Sur une carte qu’il remet lui-même, le nom complet est l’usage. Le choix peut lui être laissé dans son espace.</p>
+    <div class="paire z3"><figure><div class="cadre"><div class="carte recto seul" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><figcaption>Variante « prénom seul » (comme sur sa page)</figcaption></figure><figure><div class="cadre"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa Marchand, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Marchand</span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><figcaption>Nom complet (recommandé sur une carte)</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="ivoire" id="planches">
+  <div class="enveloppe">
+    <p class="num">Impression</p>
+    <h2>La planche A4 de <em>10 cartes</em></h2>
+    <p class="sous">Cartes jointives, 2 colonnes × 5 rangées, marges de 20 mm et 11 mm, fond perdu de 3 mm sur le pourtour, traits de coupe. Imprimer la page (Ctrl+P) sort seulement ces deux feuilles, à 100 %.</p>
+    <div class="planches"><div class="a4"><div class="cell" style="left:17mm;top:8mm;clip-path:inset(0mm 3mm 3mm 0mm)"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa Marchand, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Marchand</span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><div class="cell" style="left:102mm;top:8mm;clip-path:inset(0mm 0mm 3mm 3mm)"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa Marchand, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Marchand</span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><div class="cell" style="left:17mm;top:63mm;clip-path:inset(3mm 3mm 3mm 0mm)"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa Marchand, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Marchand</span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><div class="cell" style="left:102mm;top:63mm;clip-path:inset(3mm 0mm 3mm 3mm)"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa Marchand, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Marchand</span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><div class="cell" style="left:17mm;top:118mm;clip-path:inset(3mm 3mm 3mm 0mm)"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa Marchand, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Marchand</span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><div class="cell" style="left:102mm;top:118mm;clip-path:inset(3mm 0mm 3mm 3mm)"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa Marchand, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Marchand</span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><div class="cell" style="left:17mm;top:173mm;clip-path:inset(3mm 3mm 3mm 0mm)"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa Marchand, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Marchand</span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><div class="cell" style="left:102mm;top:173mm;clip-path:inset(3mm 0mm 3mm 3mm)"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa Marchand, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Marchand</span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><div class="cell" style="left:17mm;top:228mm;clip-path:inset(3mm 3mm 0mm 0mm)"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa Marchand, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Marchand</span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><div class="cell" style="left:102mm;top:228mm;clip-path:inset(3mm 0mm 0mm 3mm)"><div class="carte recto" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Recto : Léa Marchand, Apporteuse d’affaires indépendante, Axion-IA.com">
+  <div class="fond"></div><div class="points"></div>
+  <img class="logo" src="img/logo-couleur.svg" alt="">
+  <div class="arche"><span>L</span></div>
+  <i class="bulle b1"></i><i class="bulle b2"></i>
+  <div class="ident"><span class="pn">Léa<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></span><span class="nm">Marchand</span></div>
+  <span class="pilule">Apporteuse d’affaires indépendante</span>
+</div></div><i class="mv" style="left:20mm;top:3mm"></i><i class="mv" style="left:20mm;top:289mm"></i><i class="mv" style="left:105mm;top:3mm"></i><i class="mv" style="left:105mm;top:289mm"></i><i class="mv" style="left:190mm;top:3mm"></i><i class="mv" style="left:190mm;top:289mm"></i><i class="mh" style="top:11mm;left:9mm"></i><i class="mh" style="top:11mm;left:195mm"></i><i class="mh" style="top:66mm;left:9mm"></i><i class="mh" style="top:66mm;left:195mm"></i><i class="mh" style="top:121mm;left:9mm"></i><i class="mh" style="top:121mm;left:195mm"></i><i class="mh" style="top:176mm;left:9mm"></i><i class="mh" style="top:176mm;left:195mm"></i><i class="mh" style="top:231mm;left:9mm"></i><i class="mh" style="top:231mm;left:195mm"></i><i class="mh" style="top:286mm;left:9mm"></i><i class="mh" style="top:286mm;left:195mm"></i><span class="a4lib">Recto · Léa Marchand · imprimer à 100 %</span></div><div class="a4"><div class="cell" style="left:17mm;top:8mm;clip-path:inset(0mm 3mm 3mm 0mm)"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 12 34 56 78, QR code vers axion-ia.com/fr/equipe/lea">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>lea.marchand<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m3 0h3m3 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m1 0h6m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h6m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m5 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m1 0h1m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m4 0h1m1 0h1m2 0h5M1 9.5h1m2 0h1m3 0h1m4 0h3m2 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h1m1 0h2m3 0h4m3 0h1m1 0h2M0 11.5h3m1 0h1m2 0h1m5 0h1m1 0h1m4 0h4m1 0h1m1 0h1M1 12.5h3m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h1m3 0h2m1 0h1m1 0h1m1 0h1m4 0h1m2 0h6m3 0h1M0 14.5h2m1 0h1m2 0h1m4 0h1m3 0h2m1 0h1m1 0h1m1 0h5M0 15.5h1m1 0h4m1 0h6m1 0h3m2 0h2m6 0h1M1 16.5h4m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2M0 17.5h2m1 0h2m2 0h8m1 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h2m1 0h2m1 0h1m2 0h4m4 0h3m1 0h1m1 0h1M0 19.5h1m4 0h1m3 0h5m1 0h2m2 0h1m7 0h1M0 20.5h1m3 0h3m4 0h1m2 0h1m2 0h1m2 0h5m1 0h3M8 21.5h1m2 0h2m3 0h3m1 0h1m3 0h5M0 22.5h7m8 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h2m1 0h4m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h10M0 27.5h1m5 0h1m8 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m2 0h2m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><div class="cell" style="left:102mm;top:8mm;clip-path:inset(0mm 0mm 3mm 3mm)"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 12 34 56 78, QR code vers axion-ia.com/fr/equipe/lea">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>lea.marchand<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m3 0h3m3 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m1 0h6m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h6m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m5 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m1 0h1m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m4 0h1m1 0h1m2 0h5M1 9.5h1m2 0h1m3 0h1m4 0h3m2 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h1m1 0h2m3 0h4m3 0h1m1 0h2M0 11.5h3m1 0h1m2 0h1m5 0h1m1 0h1m4 0h4m1 0h1m1 0h1M1 12.5h3m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h1m3 0h2m1 0h1m1 0h1m1 0h1m4 0h1m2 0h6m3 0h1M0 14.5h2m1 0h1m2 0h1m4 0h1m3 0h2m1 0h1m1 0h1m1 0h5M0 15.5h1m1 0h4m1 0h6m1 0h3m2 0h2m6 0h1M1 16.5h4m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2M0 17.5h2m1 0h2m2 0h8m1 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h2m1 0h2m1 0h1m2 0h4m4 0h3m1 0h1m1 0h1M0 19.5h1m4 0h1m3 0h5m1 0h2m2 0h1m7 0h1M0 20.5h1m3 0h3m4 0h1m2 0h1m2 0h1m2 0h5m1 0h3M8 21.5h1m2 0h2m3 0h3m1 0h1m3 0h5M0 22.5h7m8 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h2m1 0h4m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h10M0 27.5h1m5 0h1m8 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m2 0h2m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><div class="cell" style="left:17mm;top:63mm;clip-path:inset(3mm 3mm 3mm 0mm)"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 12 34 56 78, QR code vers axion-ia.com/fr/equipe/lea">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>lea.marchand<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m3 0h3m3 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m1 0h6m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h6m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m5 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m1 0h1m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m4 0h1m1 0h1m2 0h5M1 9.5h1m2 0h1m3 0h1m4 0h3m2 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h1m1 0h2m3 0h4m3 0h1m1 0h2M0 11.5h3m1 0h1m2 0h1m5 0h1m1 0h1m4 0h4m1 0h1m1 0h1M1 12.5h3m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h1m3 0h2m1 0h1m1 0h1m1 0h1m4 0h1m2 0h6m3 0h1M0 14.5h2m1 0h1m2 0h1m4 0h1m3 0h2m1 0h1m1 0h1m1 0h5M0 15.5h1m1 0h4m1 0h6m1 0h3m2 0h2m6 0h1M1 16.5h4m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2M0 17.5h2m1 0h2m2 0h8m1 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h2m1 0h2m1 0h1m2 0h4m4 0h3m1 0h1m1 0h1M0 19.5h1m4 0h1m3 0h5m1 0h2m2 0h1m7 0h1M0 20.5h1m3 0h3m4 0h1m2 0h1m2 0h1m2 0h5m1 0h3M8 21.5h1m2 0h2m3 0h3m1 0h1m3 0h5M0 22.5h7m8 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h2m1 0h4m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h10M0 27.5h1m5 0h1m8 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m2 0h2m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><div class="cell" style="left:102mm;top:63mm;clip-path:inset(3mm 0mm 3mm 3mm)"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 12 34 56 78, QR code vers axion-ia.com/fr/equipe/lea">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>lea.marchand<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m3 0h3m3 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m1 0h6m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h6m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m5 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m1 0h1m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m4 0h1m1 0h1m2 0h5M1 9.5h1m2 0h1m3 0h1m4 0h3m2 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h1m1 0h2m3 0h4m3 0h1m1 0h2M0 11.5h3m1 0h1m2 0h1m5 0h1m1 0h1m4 0h4m1 0h1m1 0h1M1 12.5h3m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h1m3 0h2m1 0h1m1 0h1m1 0h1m4 0h1m2 0h6m3 0h1M0 14.5h2m1 0h1m2 0h1m4 0h1m3 0h2m1 0h1m1 0h1m1 0h5M0 15.5h1m1 0h4m1 0h6m1 0h3m2 0h2m6 0h1M1 16.5h4m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2M0 17.5h2m1 0h2m2 0h8m1 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h2m1 0h2m1 0h1m2 0h4m4 0h3m1 0h1m1 0h1M0 19.5h1m4 0h1m3 0h5m1 0h2m2 0h1m7 0h1M0 20.5h1m3 0h3m4 0h1m2 0h1m2 0h1m2 0h5m1 0h3M8 21.5h1m2 0h2m3 0h3m1 0h1m3 0h5M0 22.5h7m8 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h2m1 0h4m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h10M0 27.5h1m5 0h1m8 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m2 0h2m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><div class="cell" style="left:17mm;top:118mm;clip-path:inset(3mm 3mm 3mm 0mm)"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 12 34 56 78, QR code vers axion-ia.com/fr/equipe/lea">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>lea.marchand<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m3 0h3m3 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m1 0h6m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h6m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m5 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m1 0h1m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m4 0h1m1 0h1m2 0h5M1 9.5h1m2 0h1m3 0h1m4 0h3m2 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h1m1 0h2m3 0h4m3 0h1m1 0h2M0 11.5h3m1 0h1m2 0h1m5 0h1m1 0h1m4 0h4m1 0h1m1 0h1M1 12.5h3m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h1m3 0h2m1 0h1m1 0h1m1 0h1m4 0h1m2 0h6m3 0h1M0 14.5h2m1 0h1m2 0h1m4 0h1m3 0h2m1 0h1m1 0h1m1 0h5M0 15.5h1m1 0h4m1 0h6m1 0h3m2 0h2m6 0h1M1 16.5h4m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2M0 17.5h2m1 0h2m2 0h8m1 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h2m1 0h2m1 0h1m2 0h4m4 0h3m1 0h1m1 0h1M0 19.5h1m4 0h1m3 0h5m1 0h2m2 0h1m7 0h1M0 20.5h1m3 0h3m4 0h1m2 0h1m2 0h1m2 0h5m1 0h3M8 21.5h1m2 0h2m3 0h3m1 0h1m3 0h5M0 22.5h7m8 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h2m1 0h4m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h10M0 27.5h1m5 0h1m8 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m2 0h2m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><div class="cell" style="left:102mm;top:118mm;clip-path:inset(3mm 0mm 3mm 3mm)"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 12 34 56 78, QR code vers axion-ia.com/fr/equipe/lea">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>lea.marchand<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m3 0h3m3 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m1 0h6m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h6m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m5 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m1 0h1m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m4 0h1m1 0h1m2 0h5M1 9.5h1m2 0h1m3 0h1m4 0h3m2 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h1m1 0h2m3 0h4m3 0h1m1 0h2M0 11.5h3m1 0h1m2 0h1m5 0h1m1 0h1m4 0h4m1 0h1m1 0h1M1 12.5h3m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h1m3 0h2m1 0h1m1 0h1m1 0h1m4 0h1m2 0h6m3 0h1M0 14.5h2m1 0h1m2 0h1m4 0h1m3 0h2m1 0h1m1 0h1m1 0h5M0 15.5h1m1 0h4m1 0h6m1 0h3m2 0h2m6 0h1M1 16.5h4m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2M0 17.5h2m1 0h2m2 0h8m1 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h2m1 0h2m1 0h1m2 0h4m4 0h3m1 0h1m1 0h1M0 19.5h1m4 0h1m3 0h5m1 0h2m2 0h1m7 0h1M0 20.5h1m3 0h3m4 0h1m2 0h1m2 0h1m2 0h5m1 0h3M8 21.5h1m2 0h2m3 0h3m1 0h1m3 0h5M0 22.5h7m8 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h2m1 0h4m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h10M0 27.5h1m5 0h1m8 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m2 0h2m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><div class="cell" style="left:17mm;top:173mm;clip-path:inset(3mm 3mm 3mm 0mm)"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 12 34 56 78, QR code vers axion-ia.com/fr/equipe/lea">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>lea.marchand<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m3 0h3m3 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m1 0h6m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h6m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m5 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m1 0h1m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m4 0h1m1 0h1m2 0h5M1 9.5h1m2 0h1m3 0h1m4 0h3m2 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h1m1 0h2m3 0h4m3 0h1m1 0h2M0 11.5h3m1 0h1m2 0h1m5 0h1m1 0h1m4 0h4m1 0h1m1 0h1M1 12.5h3m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h1m3 0h2m1 0h1m1 0h1m1 0h1m4 0h1m2 0h6m3 0h1M0 14.5h2m1 0h1m2 0h1m4 0h1m3 0h2m1 0h1m1 0h1m1 0h5M0 15.5h1m1 0h4m1 0h6m1 0h3m2 0h2m6 0h1M1 16.5h4m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2M0 17.5h2m1 0h2m2 0h8m1 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h2m1 0h2m1 0h1m2 0h4m4 0h3m1 0h1m1 0h1M0 19.5h1m4 0h1m3 0h5m1 0h2m2 0h1m7 0h1M0 20.5h1m3 0h3m4 0h1m2 0h1m2 0h1m2 0h5m1 0h3M8 21.5h1m2 0h2m3 0h3m1 0h1m3 0h5M0 22.5h7m8 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h2m1 0h4m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h10M0 27.5h1m5 0h1m8 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m2 0h2m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><div class="cell" style="left:102mm;top:173mm;clip-path:inset(3mm 0mm 3mm 3mm)"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 12 34 56 78, QR code vers axion-ia.com/fr/equipe/lea">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>lea.marchand<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m3 0h3m3 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m1 0h6m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h6m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m5 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m1 0h1m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m4 0h1m1 0h1m2 0h5M1 9.5h1m2 0h1m3 0h1m4 0h3m2 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h1m1 0h2m3 0h4m3 0h1m1 0h2M0 11.5h3m1 0h1m2 0h1m5 0h1m1 0h1m4 0h4m1 0h1m1 0h1M1 12.5h3m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h1m3 0h2m1 0h1m1 0h1m1 0h1m4 0h1m2 0h6m3 0h1M0 14.5h2m1 0h1m2 0h1m4 0h1m3 0h2m1 0h1m1 0h1m1 0h5M0 15.5h1m1 0h4m1 0h6m1 0h3m2 0h2m6 0h1M1 16.5h4m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2M0 17.5h2m1 0h2m2 0h8m1 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h2m1 0h2m1 0h1m2 0h4m4 0h3m1 0h1m1 0h1M0 19.5h1m4 0h1m3 0h5m1 0h2m2 0h1m7 0h1M0 20.5h1m3 0h3m4 0h1m2 0h1m2 0h1m2 0h5m1 0h3M8 21.5h1m2 0h2m3 0h3m1 0h1m3 0h5M0 22.5h7m8 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h2m1 0h4m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h10M0 27.5h1m5 0h1m8 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m2 0h2m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><div class="cell" style="left:17mm;top:228mm;clip-path:inset(3mm 3mm 0mm 0mm)"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 12 34 56 78, QR code vers axion-ia.com/fr/equipe/lea">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>lea.marchand<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m3 0h3m3 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m1 0h6m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h6m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m5 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m1 0h1m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m4 0h1m1 0h1m2 0h5M1 9.5h1m2 0h1m3 0h1m4 0h3m2 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h1m1 0h2m3 0h4m3 0h1m1 0h2M0 11.5h3m1 0h1m2 0h1m5 0h1m1 0h1m4 0h4m1 0h1m1 0h1M1 12.5h3m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h1m3 0h2m1 0h1m1 0h1m1 0h1m4 0h1m2 0h6m3 0h1M0 14.5h2m1 0h1m2 0h1m4 0h1m3 0h2m1 0h1m1 0h1m1 0h5M0 15.5h1m1 0h4m1 0h6m1 0h3m2 0h2m6 0h1M1 16.5h4m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2M0 17.5h2m1 0h2m2 0h8m1 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h2m1 0h2m1 0h1m2 0h4m4 0h3m1 0h1m1 0h1M0 19.5h1m4 0h1m3 0h5m1 0h2m2 0h1m7 0h1M0 20.5h1m3 0h3m4 0h1m2 0h1m2 0h1m2 0h5m1 0h3M8 21.5h1m2 0h2m3 0h3m1 0h1m3 0h5M0 22.5h7m8 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h2m1 0h4m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h10M0 27.5h1m5 0h1m8 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m2 0h2m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><div class="cell" style="left:102mm;top:228mm;clip-path:inset(3mm 0mm 0mm 3mm)"><div class="carte verso" style="--vif:#8c1d5e;--clair:#d97bb0;--sol:#e5a419;--solc:#f2c867;--tendre:#ffcfb0;--fond:#fff3e6;--nuit:#2a0d22;--halo:rgba(217,123,176,.8)" role="img" aria-label="Verso : 06 12 34 56 78, QR code vers axion-ia.com/fr/equipe/lea">
+  <div class="fond"></div><div class="tache"></div>
+  <p class="phrase"><em>Transformez<svg class="trait" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 3, 66 2, 97 6"/></svg></em> votre entreprise<br>par l’IA</p>
+  <ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li class="mail"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b><span>lea.marchand<wbr>@exemple.fr</span></li></ul>
+  <span class="site">Axion-IA.com</span>
+  <div class="qr"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#14100e" d="M0 0.5h7m2 0h1m3 0h3m3 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m1 0h6m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h6m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m5 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m1 0h1m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m4 0h1m1 0h1m2 0h5M1 9.5h1m2 0h1m3 0h1m4 0h3m2 0h2m1 0h4m3 0h1M0 10.5h2m2 0h1m1 0h1m1 0h2m3 0h4m3 0h1m1 0h2M0 11.5h3m1 0h1m2 0h1m5 0h1m1 0h1m4 0h4m1 0h1m1 0h1M1 12.5h3m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2M0 13.5h1m3 0h2m1 0h1m1 0h1m1 0h1m4 0h1m2 0h6m3 0h1M0 14.5h2m1 0h1m2 0h1m4 0h1m3 0h2m1 0h1m1 0h1m1 0h5M0 15.5h1m1 0h4m1 0h6m1 0h3m2 0h2m6 0h1M1 16.5h4m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2M0 17.5h2m1 0h2m2 0h8m1 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h2m1 0h2m1 0h1m2 0h4m4 0h3m1 0h1m1 0h1M0 19.5h1m4 0h1m3 0h5m1 0h2m2 0h1m7 0h1M0 20.5h1m3 0h3m4 0h1m2 0h1m2 0h1m2 0h5m1 0h3M8 21.5h1m2 0h2m3 0h3m1 0h1m3 0h5M0 22.5h7m8 0h2m1 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h2m1 0h4m5 0h1m2 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m1 0h10M0 27.5h1m5 0h1m8 0h2m1 0h1m1 0h2m1 0h3m1 0h1M0 28.5h7m1 0h2m2 0h2m1 0h1m1 0h1m6 0h1m1 0h1"/></svg></div>
+  <span class="qrlib">Ma page</span>
+</div></div><i class="mv" style="left:20mm;top:3mm"></i><i class="mv" style="left:20mm;top:289mm"></i><i class="mv" style="left:105mm;top:3mm"></i><i class="mv" style="left:105mm;top:289mm"></i><i class="mv" style="left:190mm;top:3mm"></i><i class="mv" style="left:190mm;top:289mm"></i><i class="mh" style="top:11mm;left:9mm"></i><i class="mh" style="top:11mm;left:195mm"></i><i class="mh" style="top:66mm;left:9mm"></i><i class="mh" style="top:66mm;left:195mm"></i><i class="mh" style="top:121mm;left:9mm"></i><i class="mh" style="top:121mm;left:195mm"></i><i class="mh" style="top:176mm;left:9mm"></i><i class="mh" style="top:176mm;left:195mm"></i><i class="mh" style="top:231mm;left:9mm"></i><i class="mh" style="top:231mm;left:195mm"></i><i class="mh" style="top:286mm;left:9mm"></i><i class="mh" style="top:286mm;left:195mm"></i><span class="a4lib">Verso · Léa Marchand · imprimer à 100 %</span></div></div>
+  </div>
+</section>
+
+<section class="sable">
+  <div class="enveloppe">
+    <p class="num">Ce que la carte respecte</p>
+    <ul class="liste">
+      <li>Statut écrit sur le recto, en clair : « Apporteur d’affaires indépendant » (contrat, article 22 bis.3 : jamais salarié ni représentant).</li>
+      <li>Logo officiel non redessiné, 25 mm de large, version couleur sur fond sombre (pilule blanche).</li>
+      <li>Ses coordonnées à lui, jamais celles d’Axion-IA.com. Aucun prix, délai ni résultat promis (contrat, article 8.3).</li>
+      <li>Manrope 800 et un seul mot en Fraunces italique par face. Texte de 8 pt au moins. Aucun bleu.</li>
+      <li>QR sans paramètre de suivi, vers l’adresse publique, comme le QR de « Ma page » aujourd’hui.</li>
+    </ul>
+  </div>
+</section>
+</body>
+</html>

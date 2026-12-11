@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit réseaux v4</title>
+<style>
+@font-face{font-family:"Manrope";src:url(fonts/manrope-variable.woff2) format("woff2");font-weight:200 800}
+:root{--mocha:#2a2520;--encre:#14100e;--ivoire:#faf8f3;--sable:#f0e9da;--brique:#b23f16;--corail:#eb8560;--texte:#1a1815;--doux:#5a4f44}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivoire);color:var(--texte);font-family:Manrope,system-ui,sans-serif;line-height:1.5}
+.tete{background:radial-gradient(rgba(255,255,255,.075) 1px,transparent 1.7px) 0 0/8px 8px,radial-gradient(46% 62% at 90% 24%,rgba(178,63,22,.78),transparent 72%),radial-gradient(62% 80% at 0% 104%,rgba(140,29,94,.82),transparent 74%),radial-gradient(50% 80% at 50% 110%,rgba(28,110,66,.7),transparent 72%),var(--mocha);color:#f7f3ea;padding:48px 16px 56px}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+h1{font-size:clamp(2.4rem,1.5rem + 4vw,4.5rem);font-weight:800;letter-spacing:-.045em;line-height:.95;margin:0 0 16px}
+.tete p{max-width:760px;margin:0 0 10px;color:#e8dfd2}
+.tete .note{font-size:.875rem;color:#b5aa9c}
+.barre{position:sticky;top:0;z-index:5;background:var(--ivoire);border-bottom:1px solid #e6dcc4}
+.barre .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-top:10px;padding-bottom:10px}
+.barre a{font-weight:800;color:var(--texte);text-decoration:none;padding:6px 14px;border-radius:999px}
+.barre a.elle{background:#e5a419}.barre a.lui{background:#bcc93c}
+.barre label{font-weight:700;font-size:.9375rem;display:flex;gap:8px;align-items:center;cursor:pointer}
+section.fam{padding:48px 0 24px}
+section.fam>.w>h2{font-size:clamp(2rem,1.4rem + 2.6vw,3.4rem);font-weight:800;letter-spacing:-.04em;margin:0 0 6px}
+section.fam>.w>h2 span{display:inline-block;padding:.1em .55em .14em;border-radius:999px;rotate:-2deg;font-size:.5em;vertical-align:middle;margin-left:.4em}
+#elle h2 span{background:#e5a419}#lui h2 span{background:#bcc93c}
+.intro{color:var(--doux);max-width:760px;margin:0 0 28px}
+h3{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin:36px 0 14px}
+.grille{display:flex;flex-wrap:wrap;gap:22px}
+figure{margin:0;flex:1 1 300px;max-width:100%;background:#fff;border-radius:20px;padding:14px;box-shadow:0 22px 44px -30px rgba(26,24,21,.6)}
+figure.large{flex-basis:100%}
+.cadre{position:relative;width:100%;overflow:hidden;border-radius:10px;background:var(--encre)}
+.cadre .z{position:absolute;pointer-events:none;display:none}
+body.zones .cadre .z{display:block}
+.z.m{background:repeating-linear-gradient(45deg,rgba(20,16,14,.55) 0 6px,rgba(235,133,96,.55) 6px 12px)}
+.z.t{outline:3px dashed #fff;outline-offset:-3px}
+.z.s{outline:2px solid #e5a419;outline-offset:-2px}
+.z.c{border-radius:50%;outline:3px dashed #fff;outline-offset:-3px}
+figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:10px;font-size:.875rem}
+figcaption b{font-size:1rem}
+figcaption a{color:#8c3010;font-weight:700}
+.legende{font-size:.8125rem;color:var(--doux);margin-top:12px;display:none;gap:16px;flex-wrap:wrap}
+body.zones .legende{display:flex}
+.legende i{display:inline-block;width:18px;height:12px;vertical-align:-1px;margin-right:6px}
+.marque{background:#fff;color:var(--texte);border-left:6px solid var(--brique);border-radius:14px;padding:14px 18px;margin:0 0 18px;max-width:860px;font-size:.9375rem;box-shadow:0 22px 44px -30px rgba(0,0,0,.6)}
+.marque b{font-weight:800}.marque a{color:#8c3010;font-weight:700}.marque p{margin:0;color:var(--texte)}
+.change{background:#fff;color:var(--texte);border-left:6px solid var(--corail);border-radius:14px;padding:14px 18px;margin:0 0 18px;max-width:860px;font-size:.9375rem;box-shadow:0 22px 44px -30px rgba(0,0,0,.6)}
+.change b{font-weight:800}.change ol{margin:6px 0 0;padding-left:1.3em}.change li{margin:2px 0}
+.vues{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px}
+.vue{flex:1 1 280px;min-width:0}
+.vue h4{margin:0 0 6px;font-size:.875rem;font-weight:800;letter-spacing:-.01em}
+.vue .ecran{position:relative;padding-bottom:var(--deb,0%)}
+.vue .crop{position:relative;width:100%;overflow:hidden;border-radius:8px;background:var(--encre)}
+.vue .crop img{position:absolute;max-width:none;display:block}
+.vue .av{position:absolute;border-radius:50%;border:3px solid #fff;background:#ccc center/cover;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
+.vue.tel .ecran{max-width:390px}
+.mini{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:.8125rem;color:var(--doux)}
+.mini img{border-radius:50%;display:block}
+.cadre img.png{position:absolute;inset:0;width:100%;height:100%;display:block}
+code{font-size:.875em}
+footer{padding:40px 16px;color:var(--doux);font-size:.875rem;text-align:center}
+</style>
+</head>
+<body>
+<header class="tete"><div class="w">
+  <aside class="change" aria-label="Ce qui a changé"><b>Ce qui a changé (v4.1, retours de Will du 09/12)</b>
+    <ol>
+      <li>Couleurs relevées dans les pages validées : elle = prune #8c1d5e, or #e5a419 ; lui = vert #1c5b38, anis #bcc93c ; prénom, cartes et textes sur or/anis identiques aux pages (#faf8f3, #1a1815).</li>
+      <li>Logo officiel Axion-IA.com (pilule blanche) sur TOUS les visuels, photo de profil comprise : la version avec logo devient la version par défaut.</li>
+      <li>Cachet « Réseau Axion-IA.com · ville » dans les bannières et couvertures, avec le logo (logo en haut, cachet plus petit en dessous).</li>
+      <li>Bannières et couvertures recomposées pour téléphone ET ordinateur : aperçus « Sur ordinateur » / « Sur téléphone » ci-dessous, photo de profil posée à sa place.</li>
+      <li>Carte « 69 / Rhône » remplacée par la carte brique des pages « 12 ans de métier » ; sans ce chiffre, elle disparaît et la composition se rééquilibre (variantes en bas de chaque section).</li>
+    </ol></aside>
+  <aside class="marque" aria-label="Choix de marque"><b>Choix de marque</b> (détail : <a href="../MESSAGES-MARQUE.md">MESSAGES-MARQUE.md</a>)
+    <p>1. Une <b>société</b>, pas un freelance : « start-up française », jamais « indépendant », « mes services » ni « mise en relation ».</p>
+    <p>2. Un <b>réseau national</b> : ruban « Start-up française · Formation et intégration de l’IA · Partout en France ».</p>
+    <p>3. Un <b>résultat concret</b> : « Devis, relances, factures : l’IA peut vous rendre du temps. » (variante par secteur).</p></aside>
+  <h1>Kit réseaux, maquettes v4.1</h1>
+  <p>Chaque visuel est montré tel que le PNG final (vraie taille dans le lien « vraie taille »). Pour chaque bannière ou couverture : le visuel entier, puis ce qu’on voit <b>sur ordinateur</b> et <b>sur téléphone</b> (recadrage du réseau et rond de la photo de profil à sa place).</p>
+  <p>Elle : prune et or, comme la page de Camille. Lui : vert profond et anis, comme la page de Thomas. Communs : orange brique, mocha, ivoire, corail.</p>
+  <p class="note"><b>Google Business</b> : pas de fiche Google au nom d’un collaborateur (GOOGLE-BUSINESS-AUDIT.md) ; les visuels Google servent la fiche d’Axion-IA.com, aperçus Maps et recherche <a href="#google" style="color:#f2c867">en bas de page</a>. Camille et Thomas sont des personnes d’exemple ; photo d’exemple. Recadrages : valeurs relevées le 09/12/2026 (détail et réserves dans SPEC.md § 4.0).</p>
+</div></header>
+<nav class="barre"><div class="w">
+  <a class="elle" href="#elle">Elle · Camille</a><a class="lui" href="#lui">Lui · Thomas</a>
+  <label><input type="checkbox" id="zones"> Afficher les zones (masquées, téléphone, sûres)</label>
+  <a href="SPEC.md">SPEC.md</a>
+</div></nav>
+<main id="contenu"></main>
+<!-- ── Google Business : aperçus simulés (GOOGLE-BUSINESS-AUDIT.md § 4) ── -->
+<style>
+#google{padding:48px 0 24px;border-top:1px solid #e6dcc4}
+#google h2{font-size:clamp(2rem,1.4rem + 2.6vw,3.4rem);font-weight:800;letter-spacing:-.04em;margin:0 0 6px}
+#google .alerte{background:#fff;border-left:6px solid var(--brique);border-radius:14px;padding:14px 18px;margin:0 0 18px;max-width:860px;font-size:.9375rem;box-shadow:0 22px 44px -30px rgba(0,0,0,.6)}
+#google .alerte p{margin:0 0 6px}#google .alerte p:last-child{margin:0}
+#google .choix{display:flex;gap:10px;margin:0 0 22px;flex-wrap:wrap}
+#google .choix button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:6px 16px;cursor:pointer;background:#efe7d6;color:var(--texte)}
+#google .choix button[aria-pressed="true"].elle{background:#e5a419}#google .choix button[aria-pressed="true"].lui{background:#bcc93c}
+.apercus{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.apercus figure{flex:0 1 auto;background:none;box-shadow:none;padding:0;margin:0}
+.apercus figure.pc-f{flex:1 1 640px;max-width:980px}
+.apercus figcaption{display:block;margin-top:10px;font-size:.875rem;color:var(--doux);max-width:440px}
+.apercus figcaption b{display:block;color:var(--texte)}
+/* Téléphone : 390 px de large, comme un iPhone courant */
+.tel{width:min(390px,100%);border-radius:44px;background:#14100e;padding:12px;box-shadow:0 30px 60px -30px rgba(20,16,14,.8)}
+.tel .ecran{border-radius:34px;overflow:hidden;background:#fff;color:#202124;font-family:Roboto,Arial,system-ui,sans-serif}
+.tel .carte{height:92px;background:repeating-linear-gradient(0deg,#e8eaed 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,#e8eaed 0 1px,transparent 1px 22px),#f1f3f4}
+.tel .couv{position:relative;width:100%;aspect-ratio:2/1;overflow:hidden;background:#ddd}
+.tel .couv img{position:absolute;left:0;top:50%;width:100%;transform:translateY(-50%)}
+.tel .corps{padding:12px 16px 16px}
+.tel .ligne1{display:flex;gap:12px;align-items:center}
+.tel .rond{width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;border:1px solid #dadce0}
+.tel .rond img{width:100%;height:100%;display:block}
+.tel .nom{font-size:1.375rem;line-height:1.2;font-weight:400}
+.tel .gris{color:#5f6368;font-size:.875rem;line-height:1.45}
+.tel .note{display:inline-block;width:92px;height:9px;border-radius:5px;background:#e8eaed;vertical-align:middle}
+.tel .boutons{display:flex;gap:8px;margin:14px 0 10px;overflow:hidden}
+.tel .boutons span{flex:none;border:1px solid #dadce0;border-radius:999px;padding:6px 12px;font-size:.8125rem;color:#0b57d0}
+.tel .boutons span:first-child{background:#0b57d0;border-color:#0b57d0;color:#fff}
+.tel .onglets{display:flex;gap:18px;border-bottom:1px solid #e8eaed;font-size:.875rem;color:#5f6368;margin:0 -16px 10px;padding:0 16px}
+.tel .onglets span{padding:8px 0}.tel .onglets span:first-child{color:#0b57d0;border-bottom:3px solid #0b57d0}
+.tel .desc{font-size:.875rem;line-height:1.45;margin:0}
+.tel .photos{display:flex;gap:6px;margin-top:12px}
+.tel .photos div{flex:1;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eee}.tel .photos img{width:100%;height:100%;object-fit:cover;display:block}
+/* Ordinateur : panneau de droite de la recherche (≈ 440 px), résultats à gauche */
+.pc{width:100%;border-radius:16px;background:#fff;box-shadow:0 30px 60px -30px rgba(20,16,14,.6);overflow:hidden;font-family:Roboto,Arial,system-ui,sans-serif;color:#202124}
+.pc .barre-r{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid #ebebeb}
+.pc .champ{flex:1;max-width:520px;border:1px solid #dfe1e5;border-radius:24px;padding:9px 18px;font-size:.9375rem}
+.pc .page{display:flex;gap:28px;padding:18px 20px 24px;flex-wrap:wrap}
+.pc .resultats{flex:1 1 300px;min-width:0}
+.pc .res{margin:0 0 22px}.pc .res i{display:block;height:9px;border-radius:5px;background:#e8eaed;margin:6px 0}
+.pc .res i.t{height:14px;width:62%;background:#d2e3fc}
+.pc .panneau{flex:0 1 420px;min-width:0;border:1px solid #dadce0;border-radius:12px;overflow:hidden}
+.pc .grille-p{display:flex;gap:2px}
+.pc .grande{flex:0 0 66%;aspect-ratio:3/2;position:relative;overflow:hidden}
+.pc .grande img{position:absolute;height:100%;left:50%;top:0;transform:translateX(-50%)}
+.pc .petites{flex:1;display:flex;flex-direction:column;gap:2px}
+.pc .petites div{flex:1;overflow:hidden;position:relative}.pc .petites img{width:100%;height:100%;object-fit:cover;display:block}
+.pc .petites span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff;font-size:.8125rem}
+.pc .infos{padding:14px 16px 16px}
+.pc .ligne1{display:flex;gap:12px;align-items:center}
+.pc .rond{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;border:1px solid #dadce0}.pc .rond img{width:100%;height:100%;display:block}
+.pc .nom{font-size:1.5rem;line-height:1.2}
+.pc .gris{color:#5f6368;font-size:.8125rem}
+.pc .boutons{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.pc .boutons span{border:1px solid #dadce0;border-radius:999px;padding:6px 14px;font-size:.8125rem;color:#1a0dab}
+.pc .desc{font-size:.8125rem;line-height:1.5;margin:0 0 8px}
+.pc dl{margin:0;font-size:.8125rem;line-height:1.6}.pc dt{display:inline;font-weight:700}.pc dd{display:inline;margin:0}
+.zones-g{font-size:.8125rem;color:var(--doux);margin-top:18px;max-width:860px}
+</style>
+<section id="google"><div class="w">
+  <h2>Google Business · la fiche d’Axion-IA.com</h2>
+  <div class="alerte">
+    <p><b>Une seule fiche Google : celle d’Axion-IA.com.</b> Un collaborateur n’a pas de fiche à son nom : Google exclut « les agents de génération de prospects pour les sociétés » (détail et sources : <a href="../GOOGLE-BUSINESS-AUDIT.md">GOOGLE-BUSINESS-AUDIT.md</a>).</p>
+    <p>Les trois visuels servent donc la fiche officielle, publiés par Axion-IA.com : le <b>logo officiel</b> dans la case « logo » (Google l’affiche en rond), une <b>vraie photo</b> en couverture, et la <b>photo d’équipe</b> de chaque collaborateur qui l’accepte. Aucun mot sur les photos : Google veut qu’elles représentent la réalité.</p>
+  </div>
+  <div class="choix" role="group" aria-label="Famille de couleurs">
+    <button type="button" class="elle" aria-pressed="true" data-fam="elle">Elle · prune et or</button>
+    <button type="button" class="lui" aria-pressed="false" data-fam="lui">Lui · vert et anis</button>
+  </div>
+  <div class="apercus">
+    <figure>
+      <div class="tel" id="apercu-tel"><div class="ecran">
+        <div class="carte" aria-hidden="true"></div>
+        <div class="couv"><img data-g="google-couverture" alt="Couverture"></div>
+        <div class="corps">
+          <div class="ligne1"><div class="rond"><img data-g="google-logo" alt="Logo"></div>
+            <div><div class="nom">Axion-IA.com</div><div class="gris"><span class="note"></span> avis</div></div></div>
+          <div class="gris">Centre de formation · Zone desservie</div>
+          <div class="boutons"><span>Appeler</span><span>Site Web</span><span>Enregistrer</span><span>Partager</span></div>
+          <div class="onglets"><span>Présentation</span><span>Avis</span><span>Photos</span><span>Infos</span></div>
+          <p class="desc">Axion-IA.com est une start-up française qui forme les équipes à l’intelligence artificielle et l’intègre dans les outils qu’elles utilisent déjà… <span style="color:#0b57d0">Plus</span></p>
+          <div class="photos"><div><img data-g="google-photo" alt="Équipe"></div><div><img data-g="google-couverture" alt=""></div><div><img data-g="google-logo" alt=""></div></div>
+        </div>
+      </div></div>
+      <figcaption><b>Sur Google Maps, téléphone</b>La couverture est rognée en bandeau ≈ 2:1 (y 32 → 544, haut et bas perdus) ; le logo s’affiche en rond, à environ 52 px.</figcaption>
+    </figure>
+    <figure class="pc-f">
+      <div class="pc" id="apercu-pc">
+        <div class="barre-r"><div class="champ">formation IA entreprise</div></div>
+        <div class="page">
+          <div class="resultats" aria-hidden="true">
+            <div class="res"><i class="t"></i><i></i><i style="width:80%"></i></div>
+            <div class="res"><i class="t" style="width:48%"></i><i></i><i style="width:70%"></i></div>
+            <div class="res"><i class="t" style="width:56%"></i><i></i><i style="width:76%"></i></div>
+            <div class="res"><i class="t" style="width:40%"></i><i></i><i style="width:64%"></i></div>
+          </div>
+          <div class="panneau">
+            <div class="grille-p">
+              <div class="grande"><img data-g="google-couverture" alt="Couverture"></div>
+              <div class="petites"><div><img data-g="google-photo" alt="Équipe"></div><div><img data-g="google-couverture" alt=""><span>Voir les photos</span></div></div>
+            </div>
+            <div class="infos">
+              <div class="ligne1"><div class="rond"><img data-g="google-logo" alt="Logo"></div>
+                <div><div class="nom">Axion-IA.com</div><div class="gris">Centre de formation</div></div></div>
+              <div class="boutons"><span>Site Web</span><span>Enregistrer</span><span>Appeler</span></div>
+              <p class="desc">Axion-IA.com est une start-up française qui forme les équipes à l’intelligence artificielle et l’intègre dans les outils qu’elles utilisent déjà. La porte d’entrée est la Journée IA…</p>
+              <dl><dt>Zone desservie : </dt><dd>la base et ses environs (20 zones au plus)</dd></dl>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Sur la recherche Google, ordinateur</b>Panneau de droite : la couverture prend la grande vignette ≈ 3:2 (x 80 → 944, côtés perdus), la photo d’équipe une petite vignette.</figcaption>
+    </figure>
+  </div>
+  <p class="zones-g">Simulation, pas une capture de Google : les recadrages sont ceux constatés sur les fiches en ligne, Google ne les publie pas et peut les changer. À vérifier sur un vrai téléphone et un vrai ordinateur à la première mise en ligne. Couverture : zone commune du visage x 224 → 800, y 32 → 544 (cochez « Afficher les zones » plus haut). Note et nombre d’avis laissés en gris : rien n’est inventé.</p>
+</div></section>
+<script>
+(()=>{const s=document.getElementById("google");const poser=f=>{s.querySelectorAll("img[data-g]").forEach(i=>{i.src=`captures/${f}-${i.dataset.g}.png`});s.querySelectorAll(".choix button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fam===f))};s.querySelectorAll(".choix button").forEach(b=>b.addEventListener("click",()=>poser(b.dataset.fam)));poser(new URLSearchParams(location.search).get("g")||"elle")})();
+</script>
+<footer>Captures PNG à la vraie taille : dossier <code>captures/</code>. Régénérer : <code>node generer.mjs && node capturer.cjs</code>.</footer>
+<script src="manifeste.js"></script>
+<script>
+const FAM={elle:{titre:"Elle",nom:"Camille, Lyon · 69",pastille:"prune et or"},lui:{titre:"Lui",nom:"Thomas, Nantes · 44",pastille:"vert profond et anis"}};
+const pc=(a,b)=>a/b*100+"%";
+function vue(fam,v,a){
+  const [x,y,w,h]=a.cadre;
+  const d=document.createElement("div");d.className="vue"+(a.nom.includes("téléphone")?" tel":"");
+  const av=a.avatar;
+  // place sous le cadre pour l'avatar qui déborde
+  const deb=av?Math.max(0,av[1]+av[2]-(y+h)):0;
+  d.innerHTML=`<h4>${a.nom}</h4>`;
+  const e=document.createElement("div");e.className="ecran";e.style.setProperty("--deb",pc(deb,w));
+  const c=document.createElement("div");c.className="crop";c.style.aspectRatio=`${w}/${h}`;
+  const im=document.createElement("img");im.src=`captures/${fam}-${v.id}.png`;im.alt="";im.style.width=pc(v.W,w);im.style.left=pc(-x,w);im.style.top=pc(-y,h);c.append(im);e.append(c);
+  if(av){const r=document.createElement("div");r.className="av";r.style.left=pc(av[0]-av[2]-x,w);r.style.top=((av[1]-av[2]-y)/w*100)+"cqw";r.style.width=pc(2*av[2],w);r.style.aspectRatio="1";r.style.backgroundImage=`url(captures/${fam}-photo-profil.png)`;e.style.containerType="inline-size";e.append(r);}
+  d.append(e);return d;
+}
+(m=>{
+  const main=document.getElementById("contenu");
+  for(const fam of ["elle","lui"]){
+    const s=document.createElement("section");s.className="fam";s.id=fam;
+    s.innerHTML=`<div class="w"><h2>${FAM[fam].titre} · ${FAM[fam].nom}<span>${FAM[fam].pastille}</span></h2><p class="intro">${fam==="elle"?"« collaboratrice Axion-IA.com à Lyon » sur or.":"« collaborateur Axion-IA.com à Nantes » sur anis."} Mêmes secteurs : BTP et second œuvre, artisanat, commerce de proximité.</p></div>`;
+    const w=s.firstElementChild;let groupe=null,grille=null;
+    for(const v of m.filter(x=>x.fam===fam)){
+      if(v.groupe!==groupe){groupe=v.groupe;const h=document.createElement("h3");h.textContent=groupe;w.append(h);grille=document.createElement("div");grille.className="grille";w.append(grille);}
+      const z=v.zones||{};
+      const f=document.createElement("figure");if(v.W/v.H>1.7||z.apercus)f.className="large";
+      const c=document.createElement("div");c.className="cadre";c.style.aspectRatio=`${v.W}/${v.H}`;
+      if(z.apercus)c.style.maxWidth=v.W/v.H>3?"100%":"720px";
+      const im=document.createElement("img");im.className="png";im.src=`captures/${fam}-${v.id}.png`;im.alt=v.libelle;im.loading="lazy";c.append(im);
+      const rect=(r,k)=>{const d=document.createElement("div");d.className="z "+k;d.style.left=r[0]/v.W*100+"%";d.style.top=r[1]/v.H*100+"%";d.style.width=r[2]/v.W*100+"%";d.style.height=r[3]/v.H*100+"%";c.append(d)};
+      (z.masquees||[]).forEach(r=>rect(r,"m"));if(z.visibleTel)rect(z.visibleTel,"t");(z.sure||[]).forEach(r=>rect(r,"s"));if(z.cercle)rect([0,0,v.W,v.H],"c");if(z.cercleUne)rect(z.cercleUne,"c");
+      f.append(c);
+      if(z.apercus){const vs=document.createElement("div");vs.className="vues";z.apercus.forEach(a=>vs.append(vue(fam,v,a)));f.append(vs);}
+      if(z.mini){const mi=document.createElement("div");mi.className="mini";mi.innerHTML=`<img src="captures/${fam}-${v.id}.png" width="${z.mini}" height="${z.mini}" alt=""><img src="captures/${fam}-${v.id}.png" width="40" height="40" alt=""><span>Vue à ${z.mini} px (profil sur téléphone) et à 40 px (commentaires) : le logo doit rester reconnaissable.</span>`;f.append(mi);}
+      const cap=document.createElement("figcaption");cap.innerHTML=`<b>${v.libelle}</b><span>${v.W} × ${v.H} · ${v.reseaux}</span><span><a href="${fam}/${v.id}.html">vraie taille</a> · <a href="captures/${fam}-${v.id}.png">PNG</a></span>`;
+      f.append(cap);grille.append(f);
+    }
+    const lg=document.createElement("p");lg.className="legende";lg.innerHTML='<span><i style="background:repeating-linear-gradient(45deg,#14100e 0 4px,#eb8560 4px 8px)"></i>caché par l’interface</span><span><i style="outline:2px dashed #888"></i>ce que montre le téléphone / le cercle</span><span><i style="outline:2px solid #e5a419"></i>zone sûre commune (ordinateur et téléphone)</span>';w.append(lg);
+    main.append(s);
+  }
+})(window.MANIFESTE);
+const cb=document.getElementById("zones");cb.addEventListener("change",()=>document.body.classList.toggle("zones",cb.checked));
+</script>
+</body>
+</html>

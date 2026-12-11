@@ -1,0 +1,135 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Maquette S03 · La Journée IA · Axion-IA.com</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@1,9..144,400,0..100&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--sans:"Manrope",-apple-system,"Segoe UI",Roboto,sans-serif;--serif:"Fraunces","Iowan Old Style",Georgia,serif;--brique:#b23f16;--brique-f:#8c3010;--ivoire:#faf8f3;--ivoire-c:#f7f3ea;--sable:#f0e9da;--mocha:#2a2520;--encre:#14100e;--doux:#524b41;--safran:#ffb000;--miel:#ffd27a;--corail:#ff8a4c}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#d9d3c7;font:500 10.5pt/1.4 var(--sans);color:#1a1815}
+.bandeau{background:var(--encre);color:var(--ivoire-c);text-align:center;font-size:9pt;padding:.35rem}
+.a4{position:relative;width:210mm;height:297mm;margin:8mm auto;background:var(--ivoire);overflow:hidden;box-shadow:0 14px 34px -18px rgba(20,16,14,.7);display:flex;flex-direction:column}
+.hero{position:relative;color:var(--ivoire-c);padding:11mm 14mm 12mm;background:radial-gradient(120mm 80mm at 0% 100%,rgba(178,63,22,.8),transparent 70%),radial-gradient(120mm 80mm at 100% 0%,rgba(178,63,22,.9),transparent 70%),linear-gradient(160deg,#14100e,#2a2520);overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.08) .3mm,transparent .5mm) 0 0/2.2mm 2.2mm}
+.hero>*{position:relative;z-index:1}
+.hero img{height:14mm;width:auto;display:block}
+h1{font-weight:800;font-size:36pt;line-height:.98;letter-spacing:-.045em;margin:7mm 0 3mm;max-width:13em}
+h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:400;font-variation-settings:"opsz" 144,"SOFT" 100;letter-spacing:-.01em}
+h1 em{color:var(--miel)}
+.chapo{font-weight:700;font-size:13pt;line-height:1.25;max-width:30em;margin:0 0 4mm}
+.pil{display:flex;gap:2.5mm;flex-wrap:wrap;padding:0;margin:0;list-style:none}
+.pil li{background:var(--safran);color:var(--encre);font-weight:800;font-size:10.5pt;border-radius:99px;padding:1mm 4mm;rotate:-1.5deg}
+.pil li:nth-child(2){background:var(--miel);rotate:1deg}.pil li:nth-child(3){background:var(--corail);rotate:-.5deg}
+.arche{position:absolute;right:14mm;bottom:-6mm;width:34mm;height:48mm;border-radius:99px 99px 0 0;background:linear-gradient(170deg,var(--corail),var(--brique));border:1mm solid var(--ivoire-c);border-bottom:0;display:grid;justify-items:center;align-content:start;z-index:1}
+.arche span{font-family:var(--serif);font-style:italic;font-size:44pt;line-height:1;color:var(--encre);margin-top:5mm}
+.corps{flex:1;padding:7mm 14mm 0;display:flex;flex-direction:column;gap:5mm}
+h2{font-weight:800;font-size:17pt;line-height:1.05;letter-spacing:-.03em;margin:0 0 1.5mm}
+h2 em{color:var(--brique)}
+p{margin:0}
+.vedette{position:relative;background:var(--safran);border-radius:7mm;padding:6mm 7mm;display:grid;grid-template-columns:1fr auto;gap:5mm;align-items:center;rotate:-.6deg}
+.vedette p{max-width:34em}
+.prix{background:var(--encre);color:var(--miel);border-radius:5mm;padding:3mm 5mm;text-align:center;font-weight:800;font-size:25pt;letter-spacing:-.04em;line-height:1;white-space:nowrap;rotate:2deg}
+.prix small{display:block;font-size:10.5pt;font-weight:700;color:var(--ivoire-c);letter-spacing:0;margin-top:1.5mm}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.tuile{border-radius:6mm;padding:4.5mm 5mm;display:flex;gap:3.5mm;align-items:flex-start}
+.tuile .rond{flex:none;width:11mm;height:11mm;border-radius:50%;background:var(--encre);color:var(--miel);display:grid;place-items:center;font-weight:800;font-size:14pt}
+.tuile h3{margin:0 0 1mm;font-size:12.5pt;font-weight:800;letter-spacing:-.02em}
+.tuile .dv{display:inline-block;margin-top:1.5mm;background:var(--encre);color:var(--ivoire-c);font-size:10.5pt;font-weight:700;border-radius:99px;padding:.3mm 3mm}
+.c1{background:var(--sable)}.c2{background:#f5e3d8}.c3{background:var(--miel)}.c4{background:#f5e3d8}
+.diag{background:var(--mocha);color:var(--ivoire-c);border-radius:7mm;padding:5.5mm 7mm;display:flex;gap:6mm;align-items:center}
+.diag .min{flex:none;font-weight:800;font-size:30pt;letter-spacing:-.05em;color:var(--miel);line-height:1;text-align:center}
+.diag .min small{display:block;font-size:10.5pt;color:var(--ivoire-c);font-weight:700;letter-spacing:0}
+.diag h2{color:var(--ivoire-c)}.diag h2 em{color:#eb8560}
+.contact{margin:auto -14mm 0;padding:6mm 14mm 5mm;background:var(--sable);display:grid;grid-template-columns:1fr auto;gap:6mm;align-items:center;border-top:1.2mm solid var(--brique)}
+.contact h2{font-size:13pt;color:var(--brique-f)}
+.nom{font-weight:800;font-size:17pt;letter-spacing:-.03em;line-height:1}
+.coord{list-style:none;margin:2.5mm 0;padding:0;display:grid;gap:1.5mm}
+.coord li{display:flex;align-items:center;gap:2.5mm;font-weight:700;font-size:11pt}
+.coord b{flex:none;width:6mm;height:6mm;border-radius:50%;background:var(--brique);display:grid;place-items:center}
+.coord svg{width:3.6mm;height:3.6mm;fill:#f7f3ea}
+.mention{font-size:8pt;color:var(--doux);font-weight:600}
+.qr{width:28mm;text-align:center;font-weight:800;font-size:8.5pt;color:var(--brique-f)}
+.qr div{background:#fff;border-radius:3mm;padding:2mm;box-shadow:0 2.5mm 4mm -2mm rgba(178,63,22,.6);margin-bottom:1.2mm}
+.qr svg{display:block;width:100%}
+.pied{background:var(--encre);color:var(--ivoire-c);text-align:center;font-weight:700;font-size:9pt;padding:2.6mm}
+.etapes{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;position:relative}
+.etape{border-radius:6mm;padding:5mm 4.5mm;position:relative}
+.etape .n{width:10mm;height:10mm;border-radius:50%;background:var(--encre);color:var(--miel);display:grid;place-items:center;font-weight:800;font-size:14pt;margin-bottom:2.5mm}
+.etape h3{margin:0 0 1mm;font-size:13pt;font-weight:800;letter-spacing:-.02em}
+.garantie{background:#fff;border:.8mm solid var(--brique);border-radius:7mm;padding:5.5mm 7mm;position:relative}
+.garantie .tag{position:absolute;top:-3.2mm;left:7mm;background:var(--brique);color:#fff;font-weight:800;font-size:10.5pt;border-radius:99px;padding:.5mm 4mm;rotate:-2deg}
+.garantie p{font-size:12pt;font-weight:700;line-height:1.35}
+.garantie .cond{font-size:10.5pt;font-weight:500;color:var(--doux);margin-top:2mm}
+.mise{display:flex;justify-content:space-between;align-items:center;gap:4mm}
+.mise .m{font-size:10.5pt;font-weight:700;color:var(--doux)}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}.bandeau{display:none}.a4{margin:0;box-shadow:none}}
+
+/* retouche flyer 2026-12-09 */
+.a4{background:linear-gradient(180deg,#faf8f3,#f5e3d8 60%,#f0e9da)}
+.hero{padding:7mm 14mm 11mm;flex:none}.hero h1{margin:4mm 0 2.5mm!important}.corps{min-height:0}
+.hero::before{content:"";position:absolute;right:-22mm;top:-26mm;width:92mm;height:92mm;border-radius:50%;border:3mm solid rgba(242,200,103,.55);z-index:0}
+.hero h1{font-size:35pt;max-width:128mm}
+.arche{width:42mm;height:60mm;bottom:-10mm;right:12mm;box-shadow:0 4mm 7mm -2mm rgba(0,0,0,.5)}
+.arche span{font-size:56pt;margin-top:7mm}
+.corps{position:relative;padding-top:6mm;gap:4.5mm}
+.corps::before{content:"";position:absolute;left:-30mm;top:38%;width:80mm;height:80mm;border-radius:50%;background:radial-gradient(circle,rgba(255,138,76,.38),transparent 68%);z-index:0}
+.corps::after{content:"";position:absolute;right:-18mm;top:8mm;width:48mm;height:48mm;border-radius:50%;background:rgba(229,164,25,.28);z-index:0}
+.corps>*{position:relative;z-index:1}
+.contact{position:relative;overflow:hidden;background:#2a2520;color:#fff;border-top:0;padding:6mm 14mm 5mm;margin-top:auto;border-radius:0;gap:8mm}
+.contact::before{content:"";position:absolute;right:-16mm;top:-24mm;width:70mm;height:70mm;border-radius:50%;background:rgba(178,63,22,.8);z-index:0}
+.contact::after{content:"";position:absolute;left:62%;bottom:-16mm;width:44mm;height:44mm;border-radius:50%;border:2.5mm solid rgba(255,255,255,.22);z-index:0}
+.contact>*{position:relative;z-index:1}
+.contact h2{color:#fff;font-size:15pt}
+.nom{font-size:20pt;color:#fff}
+.coord li{font-size:12pt;color:#fff}
+.coord b{background:#ffb000;width:7mm;height:7mm}
+.coord svg{fill:#14100e}
+.mention{color:#fff;font-size:8pt}
+.qr{width:30mm;color:#fff;font-size:9pt}
+.qr div{border-radius:6mm;padding:3mm;box-shadow:0 3mm 6mm -2mm rgba(0,0,0,.5)}
+.pied{background:#b23f16;color:#fff;font-size:9pt;padding:2.4mm}
+.coord b{background:#ff8a4c}.contact::after{border-color:rgba(242,200,103,.35)}</style><style>/* PEPS v2 : plus de couleur, de relief, de gestes à la main (charte § 5.2, D3, D4) */
+.a4{background:#faf8f3}
+.hero h1{font-size:40pt;line-height:1.02;max-width:140mm}
+.hero h1 em{position:relative;color:#ffd27a;display:inline-block}
+.hero h1 em::after{content:"";position:absolute;left:-2%;right:-2%;bottom:-2.2mm;height:3.2mm;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'><path d='M2 9 C 25 2, 62 1, 98 6' fill='none' stroke='%23ff5a1f' stroke-width='3.4' stroke-linecap='round'/></svg>") center/100% 100% no-repeat}
+.hero .chapo{font-size:13pt}
+.pil li{font-size:12pt;padding:1.4mm 5mm;box-shadow:0 2mm 3mm -1.5mm rgba(0,0,0,.45)}
+.corps{padding-top:0;gap:4mm}
+.corps::before,.corps::after{display:none}
+.etapes{margin:0 -14mm;padding:7mm 14mm 8mm;background:#ffb000;position:relative;clip-path:polygon(0 0,100% 3mm,100% 100%,0 calc(100% - 3mm));gap:5mm}
+.etapes::before{content:"";position:absolute;right:-12mm;top:-14mm;width:46mm;height:46mm;border-radius:50%;background:#ff5a1f;opacity:.9;z-index:0}
+.etapes>*{position:relative;z-index:1;box-shadow:0 3mm 5mm -2mm rgba(20,16,14,.45)}
+.etape.c3{background:#fff}.etape.c4{background:#2a2520;color:#f7f3ea}.etape.c4 h3,.etape.c4 p{color:#f7f3ea}.etape.c4 .n{background:#ffb000;color:#14100e}
+.etape.c1{background:#ffd27a}
+.etape h3{font-size:15pt}.etape p{font-size:11.5pt}
+.garantie{border-width:1.2mm;transform:rotate(-.8deg);box-shadow:0 3mm 6mm -3mm rgba(178,63,22,.6);margin-top:1mm}
+.garantie .tag{background:#ff5a1f;color:#14100e;font-size:11.5pt}
+.diag{background:#b23f16;color:#fff;border-radius:7mm;padding:4.5mm 8mm;transform:rotate(.6deg);position:relative;overflow:hidden}
+.diag::after{content:"";position:absolute;right:-10mm;bottom:-14mm;width:42mm;height:42mm;border-radius:50%;background:#ffb000;opacity:.95}
+.diag .min{color:#ffd27a;font-size:36pt}.diag h2,.diag p{color:#fff}.diag h2 em{color:#ffd27a!important}
+.diag>*{position:relative;z-index:1}
+.mise{font-size:10pt;margin-top:-1mm}.contact{padding-top:5mm!important}
+</style></head><body>
+<p class="bandeau">Maquette · personne, téléphone, e-mail et QR d’exemple · aucun code produit · à valider par Will</p>
+<div class="a4"><div class="hero"><img src="img/logo-couleur.svg" alt="Axion-IA.com">
+<h1>La <em>Journée IA</em>, dans vos locaux</h1>
+<p class="chapo">Un audit le matin, la formation de vos équipes l’après-midi. Partout en France.</p>
+<ul class="pil"><li>1 490 € HT</li><li>Par journée</li><li>Rapport complet</li></ul>
+<div class="arche"><span>1 j</span></div></div>
+<div class="corps">
+<div class="etapes">
+<div class="etape c3"><div class="n">1</div><h3>Le matin</h3><p>Audit de vos tâches, avec vos équipes.</p></div>
+<div class="etape c4"><div class="n">2</div><h3>L’après-midi</h3><p>Formation de vos équipes, 4 h, sur vos vrais cas.</p></div>
+<div class="etape c1"><div class="n">3</div><h3>Ensuite</h3><p>Votre rapport complet sous 10 jours ouvrés.</p></div>
+</div>
+<div class="garantie"><span class="tag">La garantie</span>
+<p>« Si les gains identifiés dans votre rapport n’atteignent pas 3 fois le prix HT de la journée, vous êtes remboursé sur demande écrite. »</p>
+<p class="cond">Condition : le décideur et les personnes prévues sont présents pendant l’audit.</p></div>
+<div class="diag"><div class="min">1 490 €<small>HT par journée</small></div><div><h2>Un prix, <em>une journée</em></h2><p>Le seul tarif public d’Axion-IA.com. Tout le reste se fait sur devis.</p></div></div>
+<div class="mise"><span class="m">Tarif à jour : axion-ia.com/fr/journee-ia</span><span class="m">Fiche du 09/12/2026</span></div>
+<div class="contact"><div><h2>Votre contact</h2><div class="nom">Camille DURAND</div>
+<ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b>camille.durand@exemple.fr</li></ul>
+<p class="mention">Apporteur d’affaires indépendant Axion-IA.com</p></div>
+<div class="qr"><div><svg viewBox="0 0 21 21" shape-rendering="crispEdges" aria-label="QR d’exemple" fill="#14100e"><rect x="0" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="0" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="14" y="1" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="0" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="16" y="0" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="16" y="3" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="16" y="6" width="1" height="1"/><rect x="17" y="0" width="1" height="1"/><rect x="17" y="2" width="1" height="1"/><rect x="17" y="3" width="1" height="1"/><rect x="17" y="4" width="1" height="1"/><rect x="17" y="6" width="1" height="1"/><rect x="18" y="0" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="19" y="0" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="20" y="0" width="1" height="1"/><rect x="20" y="1" width="1" height="1"/><rect x="20" y="2" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="0" y="14" width="1" height="1"/><rect x="0" y="15" width="1" height="1"/><rect x="0" y="16" width="1" height="1"/><rect x="0" y="17" width="1" height="1"/><rect x="0" y="18" width="1" height="1"/><rect x="0" y="19" width="1" height="1"/><rect x="0" y="20" width="1" height="1"/><rect x="1" y="14" width="1" height="1"/><rect x="1" y="20" width="1" height="1"/><rect x="2" y="14" width="1" height="1"/><rect x="2" y="16" width="1" height="1"/><rect x="2" y="17" width="1" height="1"/><rect x="2" y="18" width="1" height="1"/><rect x="2" y="20" width="1" height="1"/><rect x="3" y="14" width="1" height="1"/><rect x="3" y="16" width="1" height="1"/><rect x="3" y="17" width="1" height="1"/><rect x="3" y="18" width="1" height="1"/><rect x="3" y="20" width="1" height="1"/><rect x="4" y="14" width="1" height="1"/><rect x="4" y="16" width="1" height="1"/><rect x="4" y="17" width="1" height="1"/><rect x="4" y="18" width="1" height="1"/><rect x="4" y="20" width="1" height="1"/><rect x="5" y="14" width="1" height="1"/><rect x="5" y="20" width="1" height="1"/><rect x="6" y="14" width="1" height="1"/><rect x="6" y="15" width="1" height="1"/><rect x="6" y="16" width="1" height="1"/><rect x="6" y="17" width="1" height="1"/><rect x="6" y="18" width="1" height="1"/><rect x="6" y="19" width="1" height="1"/><rect x="6" y="20" width="1" height="1"/><rect x="0" y="12" width="1" height="1"/><rect x="1" y="8" width="1" height="1"/><rect x="1" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="1" y="12" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="3" y="12" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="8" y="11" width="1" height="1"/><rect x="8" y="14" width="1" height="1"/><rect x="8" y="17" width="1" height="1"/><rect x="8" y="19" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="9" y="11" width="1" height="1"/><rect x="9" y="12" width="1" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="9" y="16" width="1" height="1"/><rect x="9" y="20" width="1" height="1"/><rect x="10" y="0" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="10" y="13" width="1" height="1"/><rect x="10" y="14" width="1" height="1"/><rect x="10" y="16" width="1" height="1"/><rect x="10" y="17" width="1" height="1"/><rect x="11" y="0" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="11" y="4" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="11" y="8" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="11" y="11" width="1" height="1"/><rect x="11" y="12" width="1" height="1"/><rect x="11" y="13" width="1" height="1"/><rect x="11" y="14" width="1" height="1"/><rect x="11" y="15" width="1" height="1"/><rect x="11" y="16" width="1" height="1"/><rect x="11" y="17" width="1" height="1"/><rect x="11" y="19" width="1" height="1"/><rect x="12" y="0" width="1" height="1"/><rect x="12" y="1" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="12" y="3" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="12" y="7" width="1" height="1"/><rect x="12" y="8" width="1" height="1"/><rect x="12" y="10" width="1" height="1"/><rect x="12" y="12" width="1" height="1"/><rect x="12" y="15" width="1" height="1"/><rect x="12" y="19" width="1" height="1"/><rect x="13" y="10" width="1" height="1"/><rect x="13" y="11" width="1" height="1"/><rect x="13" y="12" width="1" height="1"/><rect x="13" y="13" width="1" height="1"/><rect x="13" y="14" width="1" height="1"/><rect x="13" y="16" width="1" height="1"/><rect x="13" y="17" width="1" height="1"/><rect x="13" y="18" width="1" height="1"/><rect x="14" y="9" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/><rect x="14" y="11" width="1" height="1"/><rect x="14" y="12" width="1" height="1"/><rect x="14" y="13" width="1" height="1"/><rect x="14" y="14" width="1" height="1"/><rect x="14" y="15" width="1" height="1"/><rect x="14" y="19" width="1" height="1"/><rect x="15" y="8" width="1" height="1"/><rect x="15" y="9" width="1" height="1"/><rect x="15" y="10" width="1" height="1"/><rect x="15" y="11" width="1" height="1"/><rect x="15" y="12" width="1" height="1"/><rect x="15" y="14" width="1" height="1"/><rect x="15" y="16" width="1" height="1"/><rect x="15" y="17" width="1" height="1"/><rect x="15" y="18" width="1" height="1"/><rect x="15" y="19" width="1" height="1"/><rect x="15" y="20" width="1" height="1"/><rect x="16" y="8" width="1" height="1"/><rect x="16" y="9" width="1" height="1"/><rect x="16" y="10" width="1" height="1"/><rect x="16" y="17" width="1" height="1"/><rect x="16" y="18" width="1" height="1"/><rect x="16" y="20" width="1" height="1"/><rect x="17" y="10" width="1" height="1"/><rect x="17" y="16" width="1" height="1"/><rect x="18" y="13" width="1" height="1"/><rect x="18" y="14" width="1" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="18" y="16" width="1" height="1"/><rect x="18" y="17" width="1" height="1"/><rect x="19" y="11" width="1" height="1"/><rect x="19" y="17" width="1" height="1"/><rect x="19" y="19" width="1" height="1"/><rect x="19" y="20" width="1" height="1"/><rect x="20" y="8" width="1" height="1"/><rect x="20" y="10" width="1" height="1"/><rect x="20" y="14" width="1" height="1"/><rect x="20" y="15" width="1" height="1"/><rect x="20" y="20" width="1" height="1"/></svg></div>Scannez pour me joindre</div></div>
+</div><div class="pied">Axion-IA.com · AXION IA SAS</div></div></body></html>

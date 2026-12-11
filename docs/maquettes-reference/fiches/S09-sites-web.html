@@ -1,0 +1,113 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>S09 Sites web · Axion-IA.com</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@1,9..144,400,0..100&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--sans:"Manrope",-apple-system,"Segoe UI",Roboto,sans-serif;--serif:"Fraunces",Georgia,serif;--brique:#b23f16;--brique-f:#8c3010;--ivoire:#faf8f3;--ivoire-c:#f7f3ea;--sable:#f0e9da;--sable-d:#e6dcc4;--peche:#f5e3d8;--mocha:#2a2520;--encre:#14100e;--texte:#1a1815;--doux:#524b41;--safran:#ffb000;--corail:#eb8560}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#8a8277;font:500 10.5pt/1.4 var(--sans);color:var(--texte)}
+.bandeau{background:var(--encre);color:var(--ivoire-c);text-align:center;font-size:9pt;padding:6px}
+.feuille{width:var(--W);height:var(--H);margin:14px auto;background:var(--ivoire);position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.haut{position:relative;color:var(--ivoire-c);padding:9mm var(--P) 8mm;background:radial-gradient(120mm 80mm at 100% 0%,rgba(178,63,22,.9),transparent 70%),radial-gradient(90mm 60mm at 0% 100%,rgba(235,133,96,.35),transparent 70%),linear-gradient(160deg,#14100e,#2a2520)}
+.haut::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.08) .25mm,transparent .4mm) 0 0/2mm 2mm}
+.haut>*{position:relative;z-index:1}
+.haut img{height:9mm;width:auto;display:block}
+.sur{display:inline-block;margin:3mm 0 0;background:var(--safran);color:var(--encre);font-weight:800;font-size:9pt;border-radius:99px;padding:.8mm 3.5mm;rotate:-2deg}
+h1{margin:3mm 0 2mm;font-weight:800;font-size:var(--H1);line-height:1;letter-spacing:-.04em;max-width:17ch}
+h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:#ffd27a;letter-spacing:-.01em}
+.chapo{margin:0;font-weight:700;font-size:12pt;line-height:1.3;max-width:42ch;color:var(--ivoire-c)}
+.corps{flex:1;padding:8mm var(--P) 6mm;display:flex;flex-direction:column;gap:4mm;min-height:0}
+h2{margin:0;font-weight:800;font-size:15pt;letter-spacing:-.03em;line-height:1.1}
+h2 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--brique)}
+p{margin:0}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.tuile{border-radius:5mm;padding:3.5mm 4.5mm;background:#fff;border:.4mm solid var(--sable-d);display:flex;flex-direction:column;gap:1.5mm}
+.tuile .ico{width:9mm;height:9mm;border-radius:50%;background:var(--brique);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13pt}
+.tuile h3{margin:0;font-size:12.5pt;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.tuile p{font-size:10.5pt;line-height:1.35}
+.tuile.t2{background:var(--safran)}.tuile.t2 .ico{background:var(--encre)}
+.tuile.t3{background:var(--peche)}
+.tuile.t4{background:var(--mocha);color:var(--ivoire-c)}.tuile.t4 .ico{background:var(--corail);color:var(--encre)}
+.frise{display:flex;align-items:stretch;gap:3mm}
+.etape{flex:1;background:var(--sable);border-radius:4mm;padding:3.5mm 3mm;text-align:center;font-size:10.5pt;line-height:1.25;font-weight:600}
+.etape b{display:grid;place-items:center;width:9mm;height:9mm;margin:0 auto 1.5mm;border-radius:50%;background:var(--encre);color:#ffb000;border:.5mm solid #ffb000;font-weight:800}
+.pastilles{display:flex;flex-wrap:wrap;gap:2.5mm;margin:0;padding:0;list-style:none}
+.pastilles li{background:var(--peche);color:var(--brique-f);font-weight:800;border-radius:99px;padding:1.5mm 4mm;font-size:10.5pt}
+.contact{margin-top:auto;display:flex;gap:5mm;align-items:center;background:#fff;border:.5mm solid var(--brique);border-radius:5mm;padding:4mm 5mm}
+.cqr{width:27mm;flex:none;text-align:center;font-weight:800;font-size:9pt;color:var(--brique-f)}
+.cqr svg{display:block;width:27mm;height:27mm;border:1mm solid #fff;outline:.3mm solid var(--sable-d)}
+.cinfo{flex:1}
+.cl{font-size:9pt;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--brique)}
+.cn{font-size:15pt;font-weight:800;letter-spacing:-.03em;margin:.5mm 0 1.5mm}
+.cinfo ul{margin:0;padding:0;list-style:none;font-size:10.5pt;font-weight:700;display:grid;gap:.6mm}
+.cinfo b{color:var(--brique);display:inline-block;min-width:11mm}
+.mention{font-size:8pt;line-height:1.3;color:var(--doux);margin-top:2mm;font-weight:500}
+.pied{background:var(--encre);color:var(--ivoire-c);text-align:center;font-size:9pt;font-weight:700;padding:3mm;letter-spacing:.02em}
+@media print{@page{size:var(--S);margin:0}body{background:none}.bandeau{display:none}.feuille{margin:0;box-shadow:none;break-after:page}}
+
+:root{--W:210mm;--H:297mm;--P:13mm;--H1:34pt}
+@page{size:A4;margin:0}
+
+/* ---- retouche flyer ---- */
+.haut::before{content:"";position:absolute;right:-22mm;top:-26mm;width:78mm;height:78mm;border-radius:50%;border:3.5mm solid rgba(242,200,103,.28);z-index:0}
+.haut .arche{position:absolute;right:12mm;bottom:-1px;width:30mm;height:15mm;border-radius:30mm 30mm 0 0;background:var(--safran);opacity:.92;z-index:0}
+.haut .arche::after{content:"";position:absolute;left:7mm;right:7mm;bottom:0;top:7mm;border-radius:30mm 30mm 0 0;background:var(--brique)}
+.corps{position:relative;background:linear-gradient(180deg,var(--ivoire) 0%,var(--peche) 100%)}
+.corps::before{content:"";position:absolute;left:-26mm;bottom:8mm;width:62mm;height:62mm;border-radius:50%;background:rgba(229,164,25,.22);z-index:0;pointer-events:none}
+.corps>*{position:relative;z-index:1}
+h2 em{color:var(--brique-f)}
+.pastilles li:nth-child(3n+2){background:var(--safran);color:var(--encre)}
+.pastilles li:nth-child(3n){background:var(--mocha);color:var(--ivoire-c)}
+.contact{position:relative;overflow:hidden;margin:auto calc(-1*var(--P)) -6mm;border:0;border-radius:0;background:var(--brique);color:#fff;padding:6mm var(--P)}
+.contact::before{content:"";position:absolute;right:-18mm;top:-24mm;width:70mm;height:70mm;border-radius:50%;background:rgba(255,255,255,.10)}
+.contact::after{content:"";position:absolute;right:30mm;bottom:-1px;width:26mm;height:13mm;border-radius:26mm 26mm 0 0;background:var(--safran);opacity:.9}
+.contact>*{position:relative;z-index:1}
+.cqr{color:#fff}
+.cqr svg{background:#fff;border:2mm solid #fff;border-radius:4mm;outline:0;box-sizing:content-box}
+.cqr span{display:block;margin-top:1mm}
+.cl{display:inline-block;color:var(--encre);background:var(--safran);border-radius:99px;padding:.5mm 3mm}
+.cn{color:#fff}
+.cinfo b{color:#ffe2b0}
+.mention{color:#fff}
+.pied{background:var(--encre);color:var(--ivoire-c)}
+.cqr svg{width:24mm;height:24mm}.corps{gap:3.5mm}</style><style>/* PEPS v2 (même énergie que S03) */
+.haut h1{font-size:calc(var(--H1) + 6pt);line-height:1.02;max-width:none}
+.haut h1 em{position:relative;display:inline-block;color:#ffd27a}
+.haut h1 em::after{content:"";position:absolute;left:-2%;right:-2%;bottom:-2mm;height:3mm;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'><path d='M2 9 C 25 2, 62 1, 98 6' fill='none' stroke='%23ff5a1f' stroke-width='3.4' stroke-linecap='round'/></svg>") center/100% 100% no-repeat}
+.sur{font-size:10.5pt;box-shadow:0 1.5mm 3mm -1mm rgba(0,0,0,.5)}
+.chapo{font-size:13pt}
+.corps{background:var(--ivoire)}.corps::before{display:none}
+.band{margin:0 calc(-1*var(--P));padding:7mm var(--P) 8mm;background:#ffb000;position:relative;clip-path:polygon(0 0,100% 3mm,100% 100%,0 calc(100% - 3mm))}
+.band::before{content:"";position:absolute;right:-12mm;top:-14mm;width:46mm;height:46mm;border-radius:50%;background:#ff5a1f;opacity:.9;z-index:0}
+.band>*{position:relative;z-index:1;box-shadow:0 3mm 5mm -2mm rgba(20,16,14,.45)}
+.contact{background:var(--mocha)}
+.contact::before{background:rgba(255,176,0,.14)}
+.contact::after{background:#ff5a1f;opacity:1}
+.pied{background:var(--brique);color:#fff}
+.pastilles li{box-shadow:0 2mm 3mm -1.5mm rgba(0,0,0,.4);font-size:11pt}
+.pastilles li:nth-child(odd){transform:rotate(-1.2deg)}.pastilles li:nth-child(even){transform:rotate(1deg)}
+</style>
+<style>.tuiles.band{gap:5mm;padding:7mm var(--P) 8mm}.tuiles.band>.tuile{border:0}.tuile.t2{background:#fff}.tuile.t3{background:#ffd27a}.tuile.t1{background:#fff}
+.tuile.t4 h3,.tuile.t4 p{color:#f7f3ea}.tuile.t4 .ico{background:#ffb000}
+.frise .etape{box-shadow:0 2mm 4mm -2mm rgba(20,16,14,.4)}.frise .etape:nth-child(2){background:#ffd27a}.frise .etape:nth-child(3){background:var(--mocha);color:#f7f3ea}
+.corps{gap:3mm}</style><style>.haut{padding-top:7mm;padding-bottom:6mm}.haut h1{font-size:38pt}.tuiles.band{gap:3.5mm;padding:5.5mm var(--P) 6.5mm}.tuile{padding:3mm 4.5mm}.corps{padding-top:5mm;gap:2.5mm}.etape{padding:2.5mm 3mm}.contact{padding:4.5mm var(--P)}.cqr svg{width:21mm;height:21mm}.mention{margin-top:1mm}.pastilles li{padding:1mm 3.5mm}</style></head><body>
+<p class="bandeau">Maquette S09 · A4 · coordonnées fictives · aucun code produit</p>
+<div class="feuille"><header class="haut"><img src="img/logo-couleur.svg" alt="Axion-IA.com"><span class="sur">Sur devis · partout en France</span>
+<h1>Votre site répond à vos clients, <em>jour et nuit</em></h1>
+<p class="chapo">Un assistant IA nourri de vos contenus, ajouté à votre site actuel. Sans refonte.</p><span class="arche"></span></header>
+<main class="corps">
+<h2>Ce que votre site <em>sait faire</em></h2>
+<div class="tuiles band">
+<div class="tuile"><span class="ico">1</span><h3>Chatbot sur vos contenus</h3><p>Il répond aux questions qui reviennent toujours, à partir de vos pages et de vos documents.</p></div>
+<div class="tuile t2"><span class="ico">2</span><h3>Recherche qui comprend</h3><p>Vos visiteurs écrivent comme ils parlent et trouvent le bon produit ou la bonne page.</p></div>
+<div class="tuile t3"><span class="ico">3</span><h3>Suggestions intelligentes</h3><p>Le site propose à chaque visiteur ce qui lui correspond le mieux.</p></div>
+<div class="tuile t4"><span class="ico">4</span><h3>Parcours personnalisé</h3><p>Les messages et les contenus s’adaptent au visiteur, selon ce qu’il vient chercher.</p></div>
+</div>
+<h2>Votre site actuel, <em>conservé</em></h2>
+<ul class="pastilles"><li>Shopify</li><li>WooCommerce</li><li>PrestaShop</li><li>WordPress</li><li>Magento</li><li>Autre site</li></ul>
+<div class="frise"><div class="etape"><b>1</b>Nous étudions votre site</div><div class="etape"><b>2</b>Devis détaillé</div><div class="etape"><b>3</b>Mise en place sur votre site</div></div>
+<ul class="pastilles"><li>Hébergement en Europe</li><li>Conforme au RGPD</li><li>Un seul interlocuteur</li></ul>
+<div class="contact"><div class="cqr"><svg viewBox="0 0 21 21" fill="#14100e" shape-rendering="crispEdges" aria-label="QR factice"><rect x="0" y="0" width="1.02" height="1.02"/><rect x="0" y="1" width="1.02" height="1.02"/><rect x="0" y="2" width="1.02" height="1.02"/><rect x="0" y="3" width="1.02" height="1.02"/><rect x="0" y="4" width="1.02" height="1.02"/><rect x="0" y="5" width="1.02" height="1.02"/><rect x="0" y="6" width="1.02" height="1.02"/><rect x="0" y="8" width="1.02" height="1.02"/><rect x="0" y="9" width="1.02" height="1.02"/><rect x="0" y="11" width="1.02" height="1.02"/><rect x="0" y="14" width="1.02" height="1.02"/><rect x="0" y="15" width="1.02" height="1.02"/><rect x="0" y="16" width="1.02" height="1.02"/><rect x="0" y="17" width="1.02" height="1.02"/><rect x="0" y="18" width="1.02" height="1.02"/><rect x="0" y="19" width="1.02" height="1.02"/><rect x="0" y="20" width="1.02" height="1.02"/><rect x="1" y="0" width="1.02" height="1.02"/><rect x="1" y="6" width="1.02" height="1.02"/><rect x="1" y="8" width="1.02" height="1.02"/><rect x="1" y="9" width="1.02" height="1.02"/><rect x="1" y="11" width="1.02" height="1.02"/><rect x="1" y="12" width="1.02" height="1.02"/><rect x="1" y="14" width="1.02" height="1.02"/><rect x="1" y="20" width="1.02" height="1.02"/><rect x="2" y="0" width="1.02" height="1.02"/><rect x="2" y="2" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="2" y="4" width="1.02" height="1.02"/><rect x="2" y="6" width="1.02" height="1.02"/><rect x="2" y="8" width="1.02" height="1.02"/><rect x="2" y="9" width="1.02" height="1.02"/><rect x="2" y="10" width="1.02" height="1.02"/><rect x="2" y="12" width="1.02" height="1.02"/><rect x="2" y="14" width="1.02" height="1.02"/><rect x="2" y="16" width="1.02" height="1.02"/><rect x="2" y="17" width="1.02" height="1.02"/><rect x="2" y="18" width="1.02" height="1.02"/><rect x="2" y="20" width="1.02" height="1.02"/><rect x="3" y="0" width="1.02" height="1.02"/><rect x="3" y="2" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/><rect x="3" y="4" width="1.02" height="1.02"/><rect x="3" y="6" width="1.02" height="1.02"/><rect x="3" y="8" width="1.02" height="1.02"/><rect x="3" y="12" width="1.02" height="1.02"/><rect x="3" y="14" width="1.02" height="1.02"/><rect x="3" y="16" width="1.02" height="1.02"/><rect x="3" y="17" width="1.02" height="1.02"/><rect x="3" y="18" width="1.02" height="1.02"/><rect x="3" y="20" width="1.02" height="1.02"/><rect x="4" y="0" width="1.02" height="1.02"/><rect x="4" y="2" width="1.02" height="1.02"/><rect x="4" y="3" width="1.02" height="1.02"/><rect x="4" y="4" width="1.02" height="1.02"/><rect x="4" y="6" width="1.02" height="1.02"/><rect x="4" y="9" width="1.02" height="1.02"/><rect x="4" y="11" width="1.02" height="1.02"/><rect x="4" y="12" width="1.02" height="1.02"/><rect x="4" y="14" width="1.02" height="1.02"/><rect x="4" y="16" width="1.02" height="1.02"/><rect x="4" y="17" width="1.02" height="1.02"/><rect x="4" y="18" width="1.02" height="1.02"/><rect x="4" y="20" width="1.02" height="1.02"/><rect x="5" y="0" width="1.02" height="1.02"/><rect x="5" y="6" width="1.02" height="1.02"/><rect x="5" y="8" width="1.02" height="1.02"/><rect x="5" y="9" width="1.02" height="1.02"/><rect x="5" y="11" width="1.02" height="1.02"/><rect x="5" y="14" width="1.02" height="1.02"/><rect x="5" y="20" width="1.02" height="1.02"/><rect x="6" y="0" width="1.02" height="1.02"/><rect x="6" y="1" width="1.02" height="1.02"/><rect x="6" y="2" width="1.02" height="1.02"/><rect x="6" y="3" width="1.02" height="1.02"/><rect x="6" y="4" width="1.02" height="1.02"/><rect x="6" y="5" width="1.02" height="1.02"/><rect x="6" y="6" width="1.02" height="1.02"/><rect x="6" y="9" width="1.02" height="1.02"/><rect x="6" y="11" width="1.02" height="1.02"/><rect x="6" y="12" width="1.02" height="1.02"/><rect x="6" y="14" width="1.02" height="1.02"/><rect x="6" y="15" width="1.02" height="1.02"/><rect x="6" y="16" width="1.02" height="1.02"/><rect x="6" y="17" width="1.02" height="1.02"/><rect x="6" y="18" width="1.02" height="1.02"/><rect x="6" y="19" width="1.02" height="1.02"/><rect x="6" y="20" width="1.02" height="1.02"/><rect x="7" y="8" width="1.02" height="1.02"/><rect x="7" y="10" width="1.02" height="1.02"/><rect x="7" y="11" width="1.02" height="1.02"/><rect x="8" y="0" width="1.02" height="1.02"/><rect x="8" y="1" width="1.02" height="1.02"/><rect x="8" y="4" width="1.02" height="1.02"/><rect x="8" y="9" width="1.02" height="1.02"/><rect x="8" y="11" width="1.02" height="1.02"/><rect x="8" y="12" width="1.02" height="1.02"/><rect x="8" y="14" width="1.02" height="1.02"/><rect x="8" y="16" width="1.02" height="1.02"/><rect x="9" y="0" width="1.02" height="1.02"/><rect x="9" y="4" width="1.02" height="1.02"/><rect x="9" y="7" width="1.02" height="1.02"/><rect x="9" y="9" width="1.02" height="1.02"/><rect x="9" y="14" width="1.02" height="1.02"/><rect x="9" y="15" width="1.02" height="1.02"/><rect x="9" y="17" width="1.02" height="1.02"/><rect x="9" y="18" width="1.02" height="1.02"/><rect x="9" y="19" width="1.02" height="1.02"/><rect x="9" y="20" width="1.02" height="1.02"/><rect x="10" y="0" width="1.02" height="1.02"/><rect x="10" y="2" width="1.02" height="1.02"/><rect x="10" y="3" width="1.02" height="1.02"/><rect x="10" y="4" width="1.02" height="1.02"/><rect x="10" y="6" width="1.02" height="1.02"/><rect x="10" y="7" width="1.02" height="1.02"/><rect x="10" y="12" width="1.02" height="1.02"/><rect x="10" y="13" width="1.02" height="1.02"/><rect x="10" y="14" width="1.02" height="1.02"/><rect x="10" y="17" width="1.02" height="1.02"/><rect x="10" y="18" width="1.02" height="1.02"/><rect x="10" y="19" width="1.02" height="1.02"/><rect x="10" y="20" width="1.02" height="1.02"/><rect x="11" y="2" width="1.02" height="1.02"/><rect x="11" y="3" width="1.02" height="1.02"/><rect x="11" y="4" width="1.02" height="1.02"/><rect x="11" y="5" width="1.02" height="1.02"/><rect x="11" y="12" width="1.02" height="1.02"/><rect x="11" y="17" width="1.02" height="1.02"/><rect x="11" y="18" width="1.02" height="1.02"/><rect x="11" y="19" width="1.02" height="1.02"/><rect x="12" y="0" width="1.02" height="1.02"/><rect x="12" y="1" width="1.02" height="1.02"/><rect x="12" y="2" width="1.02" height="1.02"/><rect x="12" y="3" width="1.02" height="1.02"/><rect x="12" y="4" width="1.02" height="1.02"/><rect x="12" y="5" width="1.02" height="1.02"/><rect x="12" y="6" width="1.02" height="1.02"/><rect x="12" y="7" width="1.02" height="1.02"/><rect x="12" y="8" width="1.02" height="1.02"/><rect x="12" y="9" width="1.02" height="1.02"/><rect x="12" y="10" width="1.02" height="1.02"/><rect x="12" y="13" width="1.02" height="1.02"/><rect x="12" y="14" width="1.02" height="1.02"/><rect x="12" y="15" width="1.02" height="1.02"/><rect x="12" y="16" width="1.02" height="1.02"/><rect x="12" y="17" width="1.02" height="1.02"/><rect x="12" y="20" width="1.02" height="1.02"/><rect x="13" y="9" width="1.02" height="1.02"/><rect x="13" y="10" width="1.02" height="1.02"/><rect x="13" y="11" width="1.02" height="1.02"/><rect x="13" y="12" width="1.02" height="1.02"/><rect x="13" y="14" width="1.02" height="1.02"/><rect x="13" y="15" width="1.02" height="1.02"/><rect x="13" y="18" width="1.02" height="1.02"/><rect x="13" y="20" width="1.02" height="1.02"/><rect x="14" y="0" width="1.02" height="1.02"/><rect x="14" y="1" width="1.02" height="1.02"/><rect x="14" y="2" width="1.02" height="1.02"/><rect x="14" y="3" width="1.02" height="1.02"/><rect x="14" y="4" width="1.02" height="1.02"/><rect x="14" y="5" width="1.02" height="1.02"/><rect x="14" y="6" width="1.02" height="1.02"/><rect x="14" y="12" width="1.02" height="1.02"/><rect x="14" y="13" width="1.02" height="1.02"/><rect x="14" y="14" width="1.02" height="1.02"/><rect x="14" y="18" width="1.02" height="1.02"/><rect x="14" y="19" width="1.02" height="1.02"/><rect x="15" y="0" width="1.02" height="1.02"/><rect x="15" y="6" width="1.02" height="1.02"/><rect x="15" y="13" width="1.02" height="1.02"/><rect x="15" y="15" width="1.02" height="1.02"/><rect x="15" y="16" width="1.02" height="1.02"/><rect x="15" y="17" width="1.02" height="1.02"/><rect x="15" y="18" width="1.02" height="1.02"/><rect x="15" y="19" width="1.02" height="1.02"/><rect x="16" y="0" width="1.02" height="1.02"/><rect x="16" y="2" width="1.02" height="1.02"/><rect x="16" y="3" width="1.02" height="1.02"/><rect x="16" y="4" width="1.02" height="1.02"/><rect x="16" y="6" width="1.02" height="1.02"/><rect x="16" y="9" width="1.02" height="1.02"/><rect x="16" y="13" width="1.02" height="1.02"/><rect x="16" y="14" width="1.02" height="1.02"/><rect x="16" y="15" width="1.02" height="1.02"/><rect x="16" y="16" width="1.02" height="1.02"/><rect x="16" y="17" width="1.02" height="1.02"/><rect x="17" y="0" width="1.02" height="1.02"/><rect x="17" y="2" width="1.02" height="1.02"/><rect x="17" y="3" width="1.02" height="1.02"/><rect x="17" y="4" width="1.02" height="1.02"/><rect x="17" y="6" width="1.02" height="1.02"/><rect x="17" y="8" width="1.02" height="1.02"/><rect x="17" y="11" width="1.02" height="1.02"/><rect x="17" y="16" width="1.02" height="1.02"/><rect x="17" y="17" width="1.02" height="1.02"/><rect x="17" y="19" width="1.02" height="1.02"/><rect x="18" y="0" width="1.02" height="1.02"/><rect x="18" y="2" width="1.02" height="1.02"/><rect x="18" y="3" width="1.02" height="1.02"/><rect x="18" y="4" width="1.02" height="1.02"/><rect x="18" y="6" width="1.02" height="1.02"/><rect x="18" y="9" width="1.02" height="1.02"/><rect x="18" y="10" width="1.02" height="1.02"/><rect x="18" y="13" width="1.02" height="1.02"/><rect x="18" y="14" width="1.02" height="1.02"/><rect x="18" y="15" width="1.02" height="1.02"/><rect x="18" y="18" width="1.02" height="1.02"/><rect x="19" y="0" width="1.02" height="1.02"/><rect x="19" y="6" width="1.02" height="1.02"/><rect x="19" y="9" width="1.02" height="1.02"/><rect x="19" y="11" width="1.02" height="1.02"/><rect x="19" y="12" width="1.02" height="1.02"/><rect x="19" y="17" width="1.02" height="1.02"/><rect x="19" y="20" width="1.02" height="1.02"/><rect x="20" y="0" width="1.02" height="1.02"/><rect x="20" y="1" width="1.02" height="1.02"/><rect x="20" y="2" width="1.02" height="1.02"/><rect x="20" y="3" width="1.02" height="1.02"/><rect x="20" y="4" width="1.02" height="1.02"/><rect x="20" y="5" width="1.02" height="1.02"/><rect x="20" y="6" width="1.02" height="1.02"/><rect x="20" y="8" width="1.02" height="1.02"/><rect x="20" y="9" width="1.02" height="1.02"/><rect x="20" y="10" width="1.02" height="1.02"/><rect x="20" y="12" width="1.02" height="1.02"/><rect x="20" y="13" width="1.02" height="1.02"/><rect x="20" y="14" width="1.02" height="1.02"/><rect x="20" y="16" width="1.02" height="1.02"/><rect x="20" y="17" width="1.02" height="1.02"/><rect x="20" y="20" width="1.02" height="1.02"/></svg><span>Scannez</span></div>
+<div class="cinfo"><p class="cl">Votre contact</p><p class="cn">Léa Marchand</p>
+<ul><li><b>Tél.</b> 06 12 34 56 78</li><li><b>@</b> lea.marchand@exemple.fr</li><li><b>Web</b> axion-ia.com/c/exemple</li></ul>
+<p class="mention">Apporteuse d’affaires indépendante Axion-IA.com. Coordonnées et QR fictifs, pour la maquette.</p></div></div></main><footer class="pied">Axion-IA.com · AXION IA SAS</footer></div></body></html>
