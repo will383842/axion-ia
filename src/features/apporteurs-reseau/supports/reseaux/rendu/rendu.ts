@@ -36,14 +36,11 @@ function cle(p: PersonneKit, reseau: CleReseau, id: string, o: OptionsRendu): st
 }
 
 /**
- * Ce visuel exige-t-il la photo publique de la personne ? (sans elle : pas de visuel, jamais un faux.) Tous, sauf le
- * logo Google et les quatre couvertures « À la une » à picto (secteurs, Journée IA, avis, contact).
+ * Ce visuel exige-t-il la VRAIE photo de la personne ? Seuls ceux dont la photo est tout le visuel (Google :
+ * couverture et photo d'équipe). Les autres montrent, sans photo, le monogramme de l'initiale du prénom.
  */
 export function exigePhoto(spec: SpecVisuel): boolean {
-  return (
-    spec.gabarit !== "gbp-logo" &&
-    !/^instagram-a-la-une-(secteurs|journee|avis|contact)$/.test(spec.gabarit)
-  );
+  return visuelExigeVraiePhoto(spec.gabarit);
 }
 
 let mesureurs: Promise<Record<700 | 800, Mesureur>> | null = null;
@@ -63,11 +60,10 @@ export async function construireArbre(
 ): Promise<ReactElement | null> {
   const gabarit = GABARITS[spec.gabarit];
   if (!gabarit) return null;
-  // Sans page : le monogramme remplace la photo, sauf là où la photo réelle est tout le visuel (Google).
-  if (p.sansPage && visuelExigeVraiePhoto(spec.gabarit)) return null;
-  if (exigePhoto(spec) && !p.sansPage && !p.jetonPhoto) return null;
+  // Sans photo : le monogramme remplace la photo, sauf là où la photo réelle est tout le visuel (Google).
+  if (exigePhoto(spec) && (p.sansPage || !p.jetonPhoto)) return null;
   const photo = await photoPng(p.jetonPhoto);
-  if (exigePhoto(spec) && !p.sansPage && !photo) return null;
+  if (exigePhoto(spec) && !photo) return null;
   const m = await mesureursManrope();
   return await gabarit({
     p,
