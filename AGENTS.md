@@ -148,7 +148,7 @@ Source de vérité : `_AUDIT/AUDIT-WEB-VITALS-2026-BUDGETS.md`.
 
 - **🔵 2026-11-27 (CI rapide, PR 1).** Le goulot est la file, pas la durée d'un run : ce qui compte est le nombre de minutes-machine par PR. Gate A rouge sur une PR **prête** ou en file de fusion ⇒ le job `coupe-circuit` annule le run (couverture et Gate B s'arrêtent, leurs verdicts rendent rouge) : les tests et l'E2E ne sont plus rendus dans la même passe que Gate A. Jamais sur `schedule`.
 - Gate A met en cache ESLint, Prettier et `tsconfig.tsbuildinfo` (clé = lockfile + configs, `--cache-strategy content`) ; le passage quotidien tourne **sans cache**. Une règle ESLint typée ferait sortir le cache ESLint.
-- Gate B : l'attente du nettoyage disque est après l'installation de Playwright, toujours avant `.next` et le build. Verrouillé par `tests/unit/ci/coupe-circuit-ne-rend-jamais-vert.spec.ts` et `gate-a-caches-surs.spec.ts`.
+- Gate B : l'attente du nettoyage disque est après l'installation de Playwright, toujours avant `.next` et le build. Depuis le 2026-12-11 les runners font 145 Go dont 86 Go libres (run 48667196537) : le nettoyage ne s'exécute que s'il reste moins de 40 Go libres, sinon le marqueur `/tmp/liberation-disque.fini` est posé tout de suite et l'attente dure moins de 2 s. Verrouillé par `tests/unit/ci/coupe-circuit-ne-rend-jamais-vert.spec.ts` et `gate-a-caches-surs.spec.ts`.
 
 - **🔵 2026-12-09 (discipline de PR, file des runners saturée : 352 runs de `ci.yml` en 24 h, 41 % annulés par un push).** Ouvrir la PR en **brouillon**, pousser tous les commits, passer en « prête » **une seule fois**.
 - Pas d'update-branch ni de rebase inutile (`strict: false`) ; ne pas pousser pendant que la CI tourne (un push annule le run).

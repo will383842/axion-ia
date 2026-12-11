@@ -542,7 +542,14 @@ jobs:
       # Les tests qui lisent le PDF rendu (bord à 8 mm, fond perdu, mots interdits, décodage du QR) se
       # sautent sans `pdftoppm` / `zbarimg` (« skipIf ») : sans ces paquets ils passaient « skipped » en CI.
       - name: Poppler et zbar pour la lecture des PDF rendus (tests des supports)
-        run: sudo apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=120 poppler-utils zbar-tools
+        run: |
+          bash scripts/ci/apt-resistant.sh
+          for i in 1 2 3; do
+            sudo apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=120 poppler-utils zbar-tools && break
+            [ "$i" = 3 ] && exit 1
+            sudo apt-get update -o Acquire::Retries=3; sleep 10
+          done
+          command -v pdftoppm && command -v zbarimg
       - name: Vitest (with coverage) — morceau
         run: pnpm test:coverage --shard=${{ matrix.shard }}/3 --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-3.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary
       # Téléversé même si un test a échoué : le blob porte l'échec, et le job
@@ -747,7 +754,9 @@ jobs:
       #
       # Mesuré sur 20 runs : l'étape de nettoyage coûtait 1,4 à 2,2 min sur le
       # chemin critique, alors que l'installation des dépendances qui la suit
-      # n'a pas besoin de cet espace (le runner démarre à ~14 Go libres).
+      # n'a pas besoin de cet espace.
+      # 🔵 2026-12-11 : les runners font désormais 145 Go dont 86 Go libres (run 48667196537) ;
+      # le nettoyage ne s'exécute plus que si moins de 40 Go sont libres (marqueur posé tout de suite).
       #
       # Ici on LANCE le nettoyage en arrière-plan ; l'étape « Libérer le disque
       # — ATTENDRE la fin » est placée APRÈS l'installation des dépendances
@@ -766,6 +775,8 @@ jobs:
         run: |
           df -h /
           rm -f /tmp/liberation-disque.fini /tmp/liberation-disque.log
+          libre=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+          if [ "$libre" -ge 40 ]; then echo "Disque : ${libre} Go libres >= 40, nettoyage inutile (image runner >= 145 Go)"; touch /tmp/liberation-disque.fini; exit 0; fi
           cat > /tmp/liberation-disque.sh <<'SCRIPT'
           # Le marqueur est posé à la sortie, quel que soit le résultat de rm :
           # l'ancienne étape tolérait déjà l'échec (`|| true`), l'attente, elle,
@@ -1170,7 +1181,9 @@ jobs:
       #
       # Mesuré sur 20 runs : l'étape de nettoyage coûtait 1,4 à 2,2 min sur le
       # chemin critique, alors que l'installation des dépendances qui la suit
-      # n'a pas besoin de cet espace (le runner démarre à ~14 Go libres).
+      # n'a pas besoin de cet espace.
+      # 🔵 2026-12-11 : les runners font désormais 145 Go dont 86 Go libres (run 48667196537) ;
+      # le nettoyage ne s'exécute plus que si moins de 40 Go sont libres (marqueur posé tout de suite).
       #
       # Ici on LANCE le nettoyage en arrière-plan ; l'étape « Libérer le disque
       # — ATTENDRE la fin » est placée APRÈS l'installation de
@@ -1189,6 +1202,8 @@ jobs:
         run: |
           df -h /
           rm -f /tmp/liberation-disque.fini /tmp/liberation-disque.log
+          libre=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+          if [ "$libre" -ge 40 ]; then echo "Disque : ${libre} Go libres >= 40, nettoyage inutile (image runner >= 145 Go)"; touch /tmp/liberation-disque.fini; exit 0; fi
           cat > /tmp/liberation-disque.sh <<'SCRIPT'
           # Le marqueur est posé à la sortie, quel que soit le résultat de rm :
           # l'ancienne étape tolérait déjà l'échec (`|| true`), l'attente, elle,
@@ -1252,7 +1267,8 @@ jobs:
       # « personne ne lit mon résultat », et c'est ainsi qu'un motif inventé tient
       # des mois. Avant de rendre un de ces steps strict, LIRE SON COMPTE DE TESTS.
       # Free disk space avant le build SSG — le runner ubuntu-latest démarre à
-      # ~14 GB free, insuffisant depuis les données villes (build + copie
+      # ~14 GB free (avant 2026-12 ; désormais 145 Go dont 86 Go libres, run 48667196537, donc le
+      # nettoyage est sauté sous condition), insuffisant depuis les données villes (build + copie
       # standalone .next saturait le disque → « ENOSPC: no space left on device »).
       # Même cleanup que deploy-coolify.yml. (Fix 2026-05-29, aligné PR #45.)
       # 🔵 2026-10-17 (lot 8 CI, P6) — LE NETTOYAGE EST LANCÉ EN TÊTE DE JOB
@@ -1276,7 +1292,13 @@ jobs:
       # texte du PDF du contrat avec lui ; absent du runner (« spawnSync pdftotext ENOENT »). Posé APRÈS
       # Playwright (qui a fini avec apt, donc plus de course sur le verrou) et AVANT l'attente du disque.
       - name: Poppler (pdftotext) pour la lecture des PDF des parcours apporteurs
-        run: sudo apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=120 poppler-utils
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=120 poppler-utils && break
+            [ "$i" = 3 ] && exit 1
+            sudo apt-get update -o Acquire::Retries=3; sleep 10
+          done
+          command -v pdftotext
       # 🔵 2026-11-27 (CI rapide, PR 1) — l'ATTENTE du nettoyage est ICI, APRÈS
       # l'installation de Playwright (qui la recouvre : −1 à −1,8 min de chemin
       # critique) et AVANT « Relocate .next to /mnt », le build et le semis : rien de
