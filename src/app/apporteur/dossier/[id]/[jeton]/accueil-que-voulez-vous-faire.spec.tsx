@@ -180,7 +180,9 @@ describe("accueil simplifié (fiches allumées)", () => {
     expect(t).toContain("Faites d'abord votre page web");
     expect(html).toContain('href="/apporteur/dossier/' + ID + '/jeton-valide/ma-page"');
     // Étapes 2 et 3 grisées : sans lien tant que la page n'est pas faite.
-    expect(html).not.toContain('href="/apporteur/dossier/' + ID + '/jeton-valide/supports/kit-reseaux"');
+    expect(html).not.toContain(
+      'href="/apporteur/dossier/' + ID + '/jeton-valide/supports/kit-reseaux"',
+    );
   });
 
   it("une entreprise déclarée : plus de premier jour, l'entreprise est listée", async () => {
