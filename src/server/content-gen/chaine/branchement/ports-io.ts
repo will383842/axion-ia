@@ -1,0 +1,405 @@
+/**
+ * Ports RÉELS de la chaîne éditoriale (lot L4, conception du branchement § 3.2).
+ *
+ * Fichier d'entrées-sorties : seul endroit du branchement qui touche la base, le réseau et
+ * l'environnement. L'orchestrateur, lui, reste pur. Éteint par défaut : rien n'appelle ce module
+ * tant que `chaineDoitTraiter` rend faux (voir `execution-io.ts`).
+ *
+ * Contrat « stub.invalid » (ADR 0026) : sous l'URL factice du build, rien ne part.
+ */
+
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
+import { prisma } from "@/lib/prisma";
+import { logStep } from "../../shared/generation-log";
+import { chargerCarteRequetes } from "../../strategie/carte-requetes-source";
+import type { CarteRequetes } from "../../strategie/carte-requetes";
+import { briefSchema } from "../../equipe/brief";
+import { readContentGenConfigDirect } from "../../config-store";
+import {
+  declarerIntentionReelle,
+  enrichirContexteReel,
+} from "../../porte-qualite-contexte-reel-io";
+import { evaluerPorte } from "../../porte-qualite/porte";
+import {
+  CLE_CONFIG_PORTE,
+  contexteDepuisEnv,
+  reglagesDepuisConfig,
+} from "../../porte-qualite/observation";
+import type { PortsChaine, BriefPret, LigneRefusChaine, EvenementJournal } from "../orchestrateur";
+import type { EntreePorte, ResultatAppelPorte } from "../contrat-porte";
+import type { FaitSource } from "../roles/collecteur-faits";
+import { hotePublic, type ResultatLien } from "../roles/verificateur-faits";
+import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
+import { PlafondAtteintError, type AppelModele } from "../roles/commun";
+import { ChaineEteinteError } from "../roles/interrupteur";
+import { creerAppelModeleChaine } from "./appel-modele-io";
+import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adaptateur";
+
+const SITE_DEFAUT = "https://axion-ia.com";
+const DELAI_LIEN_MS = 5000;
+const REDIRECTIONS_MAX = 3;
+
+export function urlSiteChaine(): string {
+  return process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE_DEFAUT;
+}
+
+export const estUrlStub = (env: Readonly<Record<string, string | undefined>> = process.env) =>
+  env["DATABASE_URL"]?.includes("stub.invalid") === true;
+
+// ── Test d'un lien externe (R6) : redirections à la main, hôtes publics seulement ────────────────
+
+/** Adresse résolue privée, locale ou réservée : refusée à chaque saut (anti-SSRF). */
+export function adressePrivee(adresse: string): boolean {
+  const v = isIP(adresse);
+  if (v === 4) {
+    const [a = 0, b = 0] = adresse.split(".").map(Number);
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 198 && (b === 18 || b === 19)) ||
+      (a === 192 && b === 0 && Number(adresse.split(".")[2]) === 0) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      a >= 224
+    );
+  }
+  if (v === 6) {
+    const m = adresse.toLowerCase();
+    return (
+      m === "::1" ||
+      m === "::" ||
+      m.startsWith("fc") ||
+      m.startsWith("fd") ||
+      m.startsWith("fe8") ||
+      m.startsWith("fe9") ||
+      m.startsWith("fea") ||
+      m.startsWith("feb") ||
+      m.startsWith("::ffff:") ||
+      m.startsWith("64:ff9b:") ||
+      m.startsWith("2002:")
+    );
+  }
+  return true; // illisible : refusé
+}
+
+type Resolveur = (hote: string) => Promise<ReadonlyArray<string>>;
+type Requeteur = (
+  url: string,
+  methode: "HEAD" | "GET",
+) => Promise<{ status: number; location: string | null }>;
+
+/**
+ * Suit les redirections À LA MAIN (3 au plus). À chaque saut : hôte public (`hotePublic`) ET toutes
+ * les adresses résolues publiques. Lève en cas d'erreur réseau ou d'hôte refusé (jamais « ok »).
+ */
+export async function testerLienExterne(
+  urlDepart: string,
+  deps: { readonly resoudre?: Resolveur; readonly requeter?: Requeteur } = {},
+): Promise<ResultatLien> {
+  const resoudre: Resolveur =
+    deps.resoudre ??
+    (async (h) => (await lookup(h, { all: true })).map((a: { address: string }) => a.address));
+  const requeter: Requeteur =
+    deps.requeter ??
+    (async (url, methode) => {
+      const r = await fetch(url, {
+        method: methode,
+        redirect: "manual",
+        signal: AbortSignal.timeout(DELAI_LIEN_MS),
+        headers: { "user-agent": "Axion-IA-verification-liens/1.0" },
+      });
+      // Le corps n'est jamais lu : la connexion est libérée.
+      await r.body?.cancel().catch(() => undefined);
+      return { status: r.status, location: r.headers.get("location") };
+    });
+
+  let url = urlDepart;
+  for (let saut = 0; saut <= REDIRECTIONS_MAX; saut++) {
+    const u = new URL(url);
+    if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error("schéma refusé");
+    if (!hotePublic(url)) throw new Error("hôte non public");
+    const adresses = await resoudre(u.hostname);
+    if (adresses.length === 0 || adresses.some(adressePrivee)) {
+      throw new Error("adresse résolue non publique");
+    }
+    let r = await requeter(url, "HEAD");
+    // HEAD refusé ou en erreur côté serveur : le GET tranche.
+    if (r.status === 405 || r.status === 501 || r.status === 403) r = await requeter(url, "GET");
+    if (r.status >= 300 && r.status < 400) {
+      if (!r.location) return { statut: r.status, urlFinale: url };
+      url = new URL(r.location, url).toString();
+      continue;
+    }
+    return { statut: r.status, urlFinale: url };
+  }
+  return { statut: 310, urlFinale: url }; // trop de redirections : jamais « 200 »
+}
+
+// ── Porte réelle ────────────────────────────────────────────────────────────────────────────────
+
+/** Évalue la porte qualité sur le contenu final de la chaîne. Erreur = « erreur » (échec fermé). */
+export async function appelerPorteReelle(
+  jobId: string,
+  contentType: string,
+  entree: EntreePorte,
+): Promise<ResultatAppelPorte> {
+  try {
+    if (estUrlStub()) return { etat: "erreur", message: "base factice (build)" };
+    const maintenant = new Date();
+    const contenu = contenuPorteDepuisEntree(entree, contentType, maintenant);
+    if (!contenu) return { etat: "erreur", message: "contenu inexploitable pour la porte" };
+    const reglages = reglagesDepuisConfig(await readContentGenConfigDirect(CLE_CONFIG_PORTE, null));
+    const base = contexteDepuisEnv(reglages, maintenant, process.env);
+    // B05 : le contenu déclare son intention AVANT que la porte ne la lise (idempotent, ne lève jamais).
+    await declarerIntentionReelle(jobId, entree.brief.requetePrincipale);
+    const contexte = await enrichirContexteReel(base, {
+      jobId,
+      contenu,
+      sortie: { primaryKeyword: entree.brief.requetePrincipale },
+    });
+    const verdict = evaluerPorte(contenu, contexte);
+    return { etat: "ok", sortie: sortiePorteDepuisVerdict(verdict), coutUsd: 0 };
+  } catch (e) {
+    return { etat: "erreur", message: e instanceof Error ? e.message.slice(0, 200) : "erreur" };
+  }
+}
+
+// ── Points de reprise : brief et faits ──────────────────────────────────────────────────────────
+
+const ENVELOPPE_VERSION = 1;
+
+interface EnveloppeBrief {
+  readonly version: typeof ENVELOPPE_VERSION;
+  readonly brief: unknown;
+  readonly structure: unknown;
+  readonly relectureHumaineObligatoire: boolean;
+}
+
+/** Brief relu : validé par zod, la structure par ses champs structurants. Sinon `null` (pas de demi-rejeu). */
+export function briefPretDepuisJson(valeur: unknown): BriefPret | null {
+  if (typeof valeur !== "object" || valeur === null || Array.isArray(valeur)) return null;
+  const e = valeur as Partial<EnveloppeBrief>;
+  if (e.version !== ENVELOPPE_VERSION) return null;
+  const brief = briefSchema.safeParse(e.brief);
+  if (!brief.success) return null;
+  const s = e.structure as Record<string, unknown> | null | undefined;
+  if (
+    !s ||
+    typeof s !== "object" ||
+    s["versionStructure"] !== 1 ||
+    typeof s["h1"] !== "string" ||
+    !Array.isArray(s["planHn"]) ||
+    !Array.isArray(s["faitsACollecter"]) ||
+    typeof s["appelAction"] !== "string"
+  ) {
+    return null;
+  }
+  return {
+    verdict: "brief_pret",
+    brief: brief.data,
+    structure: s as unknown as BriefPret["structure"],
+    relectureHumaineObligatoire: e.relectureHumaineObligatoire === true,
+  };
+}
+
+async function ligneBrief(jobId: string): Promise<{ id: string } | null> {
+  return prisma.contenuBrief.findFirst({
+    where: { jobId },
+    orderBy: { createdAt: "asc" },
+    select: { id: true },
+  });
+}
+
+async function memoriserBrief(jobId: string, brief: BriefPret): Promise<void> {
+  const enveloppe: EnveloppeBrief = {
+    version: ENVELOPPE_VERSION,
+    brief: brief.brief,
+    structure: brief.structure,
+    relectureHumaineObligatoire: brief.relectureHumaineObligatoire,
+  };
+  const donnees = {
+    statut: "valide",
+    motCle: brief.brief.motCle.slice(0, 200),
+    intentionRecherche: brief.brief.intention,
+    angleUnique: brief.structure.angleUnique.slice(0, 500),
+    brief: enveloppe as never,
+  };
+  const existant = await ligneBrief(jobId);
+  if (existant) await prisma.contenuBrief.update({ where: { id: existant.id }, data: donnees });
+  else await prisma.contenuBrief.create({ data: { jobId, ...donnees } });
+}
+
+async function relireBrief(jobId: string): Promise<BriefPret | null> {
+  const ligne = await prisma.contenuBrief.findFirst({
+    where: { jobId, statut: "valide" },
+    orderBy: { createdAt: "asc" },
+    select: { brief: true },
+  });
+  return ligne ? briefPretDepuisJson(ligne.brief) : null;
+}
+
+async function memoriserFaits(jobId: string, faits: ReadonlyArray<FaitSource>): Promise<void> {
+  // Voie dépôt : R2 n'est jamais lancé, donc aucun brief n'existe : une ligne vide le porte.
+  const brief =
+    (await ligneBrief(jobId)) ??
+    (await prisma.contenuBrief.create({ data: { jobId, statut: "valide" }, select: { id: true } }));
+  const lecture = new Date();
+  await prisma.$transaction([
+    // On NEUTRALISE les faits d'une passe précédente (cliquet RGPD 39-5 : aucune suppression) :
+    // `retire` les écarte de la relecture, la ligne reste.
+    prisma.contenuFait.updateMany({
+      where: { briefId: brief.id, statut: { not: "retire" } },
+      data: { statut: "retire" },
+    }),
+    prisma.contenuFait.createMany({
+      data: faits.map((f) => ({
+        briefId: brief.id,
+        enonce: f.enonce.slice(0, 1000),
+        extrait: f.extrait,
+        url: f.url.slice(0, 1000),
+        editeur: f.editeur?.slice(0, 200) ?? null,
+        datePublication: new Date(`${f.datePublication}T00:00:00Z`),
+        dateLecture: lecture,
+        confiance: f.confiance,
+        valeur: f.valeur?.slice(0, 100) ?? null,
+        statut: "propose",
+      })),
+    }),
+  ]);
+}
+
+async function relireFaits(jobId: string): Promise<ReadonlyArray<FaitSource> | null> {
+  const brief = await ligneBrief(jobId);
+  if (!brief) return null;
+  const lignes = await prisma.contenuFait.findMany({
+    where: { briefId: brief.id, statut: { not: "retire" } },
+    orderBy: { createdAt: "asc" },
+  });
+  if (lignes.length === 0) return null;
+  const faits: FaitSource[] = [];
+  for (const l of lignes) {
+    // Une ligne illisible rend le dossier entier inutilisable : on repaie R3 plutôt que de rejouer à moitié.
+    if (!l.datePublication || (l.confiance !== "haute" && l.confiance !== "moyenne")) return null;
+    faits.push({
+      enonce: l.enonce,
+      valeur: l.valeur,
+      extrait: l.extrait,
+      url: l.url,
+      editeur: l.editeur,
+      datePublication: l.datePublication.toISOString().slice(0, 10),
+      confiance: l.confiance,
+      texteReference: false,
+    });
+  }
+  return faits;
+}
+
+// ── Refus et journal ────────────────────────────────────────────────────────────────────────────
+
+async function enregistrerRefus(jobId: string, l: LigneRefusChaine): Promise<void> {
+  const brief = await ligneBrief(jobId);
+  await prisma.contenuRefus.create({
+    data: {
+      jobId,
+      briefId: brief?.id ?? null,
+      tentative: l.tentative,
+      role: l.role.slice(0, 40),
+      code: l.code,
+      critere: l.critere?.slice(0, 10) ?? null,
+      detail: l.raison,
+      sectionEnCause: l.section?.slice(0, 300) ?? null,
+      preuve: l.preuve ?? null,
+      coutDepenseUsd: l.coutUsd,
+      versionPorte: l.versionPorte?.slice(0, 60) ?? null,
+    },
+  });
+}
+
+async function journaliser(jobId: string, e: EvenementJournal): Promise<void> {
+  // Nombres et codes seulement, jamais de texte de contenu.
+  await logStep(jobId, "validation", `chaîne : ${e.etat}`, {
+    cout_usd: e.coutUsd,
+    par_role: e.parRole,
+    ...(e.detail !== undefined ? { detail: e.detail } : {}),
+  });
+  if (e.etat === "abandonne") {
+    await prisma.contenuBrief.updateMany({ where: { jobId }, data: { statut: "abandonne" } });
+  }
+}
+
+/** Refus du blog Claude qui MÉTENT le contenu en attente (plafonds, suspension, coupure), jamais un abandon. */
+const REFUS_QUI_REPORTENT: ReadonlySet<string> = new Set([
+  "eteint",
+  "suspendu",
+  "plafond_jour",
+  "plafond_mois",
+  "reserve_qualiopi",
+  "juge_limite",
+  "base_indisponible",
+  "credit_refuse",
+  "plafond_pilotage_jour",
+  "plafond_pilotage_mois",
+]);
+
+/**
+ * Plafond du jour ou du mois, suspension, coupure : le contenu est REPORTÉ (l'orchestrateur traite
+ * `ChaineEteinteError` ainsi), jamais abandonné : le sujet du plan ne doit pas être brûlé par un
+ * plafond. `modele_interdit`, `config_invalide` et `plafond_job` restent des erreurs franches.
+ */
+export function appelQuiReporte(appel: AppelModele): AppelModele {
+  return async (requete) => {
+    try {
+      return await appel(requete);
+    } catch (e) {
+      if (e instanceof BlogClaudeRefusError && REFUS_QUI_REPORTENT.has(e.code)) {
+        throw new ChaineEteinteError(`Blog Claude : ${e.code}`);
+      }
+      // Plafond du job entier : un abandon motivé (plafond atteint), pas une erreur inattendue.
+      if (e instanceof BlogClaudeRefusError && e.code === "plafond_job") {
+        throw new PlafondAtteintError(e.message, requete.role);
+      }
+      throw e;
+    }
+  };
+}
+
+/** Ports réels pour un job de génération du plan 365 (voie API). */
+export async function creerPortsChaine(jobId: string, contentType: string): Promise<PortsChaine> {
+  // Carte des requêtes : lue UNE fois. Illisible ou vide = « couvert » partout (abandon fermé),
+  // jamais « libre ».
+  let carte: CarteRequetes | null = null;
+  try {
+    const c = await chargerCarteRequetes();
+    carte = c.carte.size > 0 ? c : null;
+  } catch {
+    carte = null;
+  }
+  const urlSite = urlSiteChaine();
+  return {
+    appel: appelQuiReporte(creerAppelModeleChaine(jobId, contentType)),
+    maintenant: () => new Date(),
+    urlSite,
+    urlCouvrante: (requete) => (carte ? carte.proprietaire(requete) : `${urlSite}/fr`),
+    pageProprietaire: (requete) => (carte ? carte.proprietaire(requete) : `${urlSite}/fr`),
+    testerLien: (url) => testerLienExterne(url),
+    appelerPorte: (entree) => appelerPorteReelle(jobId, contentType, entree),
+    enregistrerRefus: (l) => enregistrerRefus(jobId, l),
+    journaliser: (e) => journaliser(jobId, e),
+    // Sur la voie API, le worker continue avec la sortie et pose lui-même `needs_review` et la
+    // fiche de relecture : ce port ne confirme que le brief (idempotent), ne dépose rien.
+    deposerEnRelecture: async () => {
+      await prisma.contenuBrief.updateMany({
+        where: { jobId, statut: "brouillon" },
+        data: { statut: "valide" },
+      });
+    },
+    relireBrief: () => relireBrief(jobId),
+    relireFaits: () => relireFaits(jobId),
+    memoriserBrief: (_id, brief) => memoriserBrief(jobId, brief),
+    memoriserFaits: (_id, faits) => memoriserFaits(jobId, faits),
+  };
+}

@@ -1,0 +1,61 @@
+# Empreintes gitleaks ignorées — une ligne = UN commit, UN fichier, UNE ligne.
+# Jamais de motif large ici : l'allowlist de `.gitleaks.toml` reste la seule
+# exemption générale.
+#
+# FAC-4 (PR « fabrique commune de liens signés ») : secret de TEST fictif écrit
+# en littéral dans le premier commit, puis réécrit sans littéral au commit
+# suivant. L'historique ne se réécrit pas (pas de push forcé) : ces deux
+# empreintes, propres au commit 71b66f47, sont donc ignorées ici.
+71b66f472aea2a64dfc1ae66f3cdf988b7558eb9:src/lib/security/__tests__/lien-signe.spec.ts:generic-api-key:11
+71b66f472aea2a64dfc1ae66f3cdf988b7558eb9:src/features/apporteurs-reseau/__tests__/le-jeton-apporteur-passe-par-la-fabrique.spec.ts:generic-api-key:12
+#
+# Vérification n° 1 (banc @formateurs, PR #1534) : clé de chiffrement FICTIVE du banc
+# (0123…cdef), écrite en littéral dans le workflow au commit 5e72cfd5, puis remplacée par
+# une clé tirée au hasard à chaque run. L'historique ne se réécrit pas.
+5e72cfd5c150d93c01ebf6f941bf85a3434bccc8:.github/workflows/banc-formateurs.yml:generic-api-key:122
+
+# QNC L03 (recueil du besoin) : AUTH_SECRET de TEST fictif injecté par vi.stubEnv dans lancement.spec.ts.
+d0d8c2a0ba94fd66beee226362789b8d0037b940:src/server/qualiopi/recueil/__tests__/lancement.spec.ts:generic-api-key:21
+
+# PR #1630 (disque du VPS) : FAUX POSITIF, clé de dédoublonnage d'alerte écrite en littéral
+# dans un test (etat-serveur.spec.ts), remplacée par une chaîne assemblée au commit suivant.
+# Le commit 16a5a9cf recopiait cette chaîne dans le commentaire ci-dessous : même faux
+# positif, retiré au commit suivant. Ne jamais recopier la chaîne signalée ici. L'historique
+# ne se réécrit pas.
+563e385f843052edff4b42cfe8ca80650bf4eba2:src/server/admin/__tests__/etat-serveur.spec.ts:generic-api-key:75
+16a5a9cf0a20339809acca6a4c3448f2ac2cea90:.gitleaksignore:generic-api-key:21
+
+# PR #1773 (fournisseur du rapport avant audit) : FAUX POSITIF, le nom de variable d'environnement
+# ANTHROPIC_API_KEY_2 écrit en littéral (liste de noms dans fournisseur.ts et son test), pas une
+# valeur de clé. Présent dans quatre commits déjà poussés ; l'historique ne se réécrit pas.
+96f8009147e4f14ec7fc07e622eb0848318153de:src/features/rapport-avant-audit/fournisseur.ts:generic-api-key:28
+41fc10b2cd6190c9642f5e4427b9ed1fb715b310:src/features/rapport-avant-audit/__tests__/fournisseur.spec.ts:generic-api-key:15
+c4366748ef9eb811dd1439d4b477b07253fef6b5:src/features/rapport-avant-audit/fournisseur.ts:generic-api-key:28
+6154f4f8f5e57378b9e27cbadc8400f0a942ef93:src/features/rapport-avant-audit/__tests__/fournisseur.spec.ts:generic-api-key:15
+# Faux positif : `r2Key: <variable>` (clé d'objet R2 passée en pièce jointe, aucune valeur secrète). PR #1813.
+dbdfd2dec2a5386019804ca8b7c6229e22e8178d:src/server/qualiopi/devis/confirmation-commande.ts:generic-api-key:160
+
+# PR #1806 (oppositions réseau) : FAUX POSITIF, valeur de test inventée pour AUTH_SECRET dans
+# oppositions-reseau.spec.ts (aucune clé réelle). Remplacée par "t".repeat(48) au commit suivant ;
+# le commit d'origine porte toujours la chaîne et l'historique ne se réécrit pas.
+55b0e21a4b8ba5cb3f61de68e0a2f316e09b1598:src/server/guides-reseau/__tests__/oppositions-reseau.spec.ts:generic-api-key:495
+
+# PR #2071 (aperçus apporteurs) : FAUX POSITIF, URL d'opposition factice d'un test (jeton inventé, aucune clé réelle).
+# Remplacée par une construction à l'exécution au commit suivant ; les deux commits d'origine portent
+# toujours le littéral et l'historique ne se réécrit pas.
+78b097ff6db51ad7f963b881ed955caaac1fdac7:src/features/admin-rendezvous/__tests__/l-issue-apporteur-s-enregistre-et-n-envoie-qu-une-fois.spec.ts:generic-api-key:468
+53f86baba5c6910a32f40cba3d428368709ff8e0:src/features/admin-rendezvous/__tests__/l-issue-apporteur-s-enregistre-et-n-envoie-qu-une-fois.spec.ts:generic-api-key:473
+# 18/11 — faux positif : jeton factice (qrToken) des fixtures de test des documents de formation, PR #2145 ; la valeur a été remplacée dans un commit suivant, mais l'ancien commit reste dans l'historique de la branche.
+459d2893b00b46c8319b6ef185fdce0e96f898f3:src/server/qualiopi/documents/templates/__tests__/fixtures-documents-formation.tsx:generic-api-key:131
+459d2893b00b46c8319b6ef185fdce0e96f898f3:src/server/qualiopi/documents/templates/__tests__/fixtures-documents-formation.tsx:generic-api-key:162
+# Lot I3 (scan papier) : FAUX POSITIF, constante d'identifiant de version (aucune clé réelle). Exemptée par `gitleaks:allow` au commit suivant ; le commit d'origine porte toujours la ligne nue et l'historique ne se réécrit pas.
+a2d5b24a2ef7c325d13d728fa41017dfcd5e1ec8:src/server/qualiopi/documents/signature/mentions-papier.ts:generic-api-key:20
+# 27/11 — faux positif : secret AUTH_SECRET FICTIF d'un test (PR « chaîne du contrat de bout en bout ») ; remplacé par une valeur courte au commit suivant, mais le commit d'origine reste dans l'historique de la branche (pas de push forcé).
+acbe2fa9a29d0afae328665291d0a52d6fc27594:src/features/apporteurs-reseau/__tests__/chaine-du-contrat-de-bout-en-bout.spec.tsx:generic-api-key:151
+# 05/12 — faux positif : nom de constante (clé de configuration du plan 365, aucune clé réelle), PR « aucun sujet perdu » ; renommée au commit suivant, le commit d'origine reste dans l'historique de la branche (pas de push forcé).
+1dfed72eabff95ec2aa8b9179c190520250efe15:src/server/content-gen/plan-365/vue-console-io.ts:generic-api-key:25
+1dfed72eabff95ec2aa8b9179c190520250efe15:src/server/content-gen/plan-365/vue-console-io.ts:generic-api-key:85
+1dfed72eabff95ec2aa8b9179c190520250efe15:src/server/content-gen/plan-365/vue-console-io.ts:generic-api-key:93
+1dfed72eabff95ec2aa8b9179c190520250efe15:src/server/content-gen/plan-365/plan-365-io.ts:generic-api-key:211
+# 09/12 — faux positif : nom d'export « GABARITS_LINKEDIN » (aucun secret, registre vide), PR « [H0] socle du kit réseaux » ; renommé au commit suivant, le commit d'origine reste dans l'historique de la branche (pas de push forcé).
+0f5cd1bd6316a9fb93c8fea753956005fd92b6a4:src/features/apporteurs-reseau/supports/reseaux/gabarits/linkedin.tsx:linkedin-client-secret:4

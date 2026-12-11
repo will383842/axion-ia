@@ -1,0 +1,830 @@
+/**
+ * Hub facturation — factures LIBRES multi-activités, avoirs et encaissements.
+ *
+ * Une facture « libre » est une FactureFormation rattachée à un Client CRM
+ * (et optionnellement à un Devis ou une AuditMission), SANS TrainingSession ni
+ * CoachingContract : c'est le chemin de facturation des audits, implémentations
+ * et sites web augmentés — et de toute prestation hors session.
+ *
+ * Règle TVA centrale (cf. legal/tva.ts) : l'exonération 261-4-4° CGI ne couvre
+ * QUE la formation professionnelle continue. En régime `exoneration_261`, les
+ * lignes d'une activité hors champ (audit/implementation/site_web) sont donc
+ * taxées au taux standard, sauf taux explicite par ligne. `franchise_293b` et
+ * `assujetti` s'appliquent au niveau de l'entité (aucun forçage par activité).
+ *
+ * Avoirs : facture rectificative à montants NÉGATIFS (numéro AXI-AVO-YYYY-NNN),
+ * liée à l'origine via `avoirDeId` — on ne modifie JAMAIS une facture émise.
+ * Encaissements : `Payment` (provider manual_*) rattaché à la facture — SSOT
+ * partagé avec le booking. Statut recalculé : payee / partiellement_payee.
+ *
+ * Stub-aware : early-return si DATABASE_URL contient "stub.invalid".
+ */
+
+import { estNumeroEssai, numeroEssai } from "@/server/qualiopi/essai/numerotation";
+import React from "react";
+import { prisma } from "@/lib/prisma";
+import type {
+  ActiviteFacturation,
+  FactureFormationDestinataire,
+  Prisma,
+} from "../../../../prisma/generated/client";
+import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+import { generateDocument } from "@/server/qualiopi/documents/documents-service";
+import { assertOrganismeComplet } from "@/server/qualiopi/documents/conformite";
+import { getQualiopiConfig } from "@/server/qualiopi/config/site-settings";
+import {
+  computeTotauxFacture,
+  isRegimeTva,
+  regimeTvaDepuisConfig,
+  REGIME_TVA_DEFAUT,
+  TAUX_TVA_STANDARD,
+  type RegimeTva,
+} from "@/server/qualiopi/legal/tva";
+import { nextNumero } from "@/server/qualiopi/numbering/allocate";
+import { FacturePdf } from "@/server/qualiopi/documents/templates/facture";
+import type { FactureData, LigneFacture } from "@/server/qualiopi/documents/templates/facture";
+import { resolveRibFacture } from "@/lib/legal-identity";
+import { destinataireEstPersonnePhysique } from "./destinataire-facture";
+import { resoudreConditions } from "./conditions-client";
+import { marquerPaiementRecuSiSoldee } from "@/server/qualiopi/financements/dossier-financement";
+import { preparerTransmissionRemboursementOpco } from "./transmission-remboursement-opco";
+import {
+  emettreFaitFacture,
+  emettreFaitPaiement,
+  transactionFaitFacturation,
+} from "@/server/partners-sync/producteurs/facturation";
+import {
+  normaliserLignesPourActivite,
+  construireLignesAvoir,
+  calculerStatutEncaissement,
+  htPourTtcAvoir,
+} from "@/server/qualiopi/financements/facture-libre-pur";
+
+// Ré-export de la logique pure (SSOT : facture-libre-pur.ts, testée isolément).
+export {
+  ACTIVITES_EXONERABLES,
+  ACTIVITE_LABELS,
+  normaliserLignesPourActivite,
+  construireLignesAvoir,
+  calculerStatutEncaissement,
+} from "@/server/qualiopi/financements/facture-libre-pur";
+
+const MAX_ATTEMPTS = 5;
+
+/** Ce qu'il faut à l'émission d'un avoir : un `$transaction(travail)` (vrai ou prêté). */
+type ExecuteurTransaction = {
+  $transaction: <R>(travail: (tx: Prisma.TransactionClient) => Promise<R>) => Promise<R>;
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Facture libre
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface GenererFactureLibreInput {
+  clientId: string;
+  activite: ActiviteFacturation;
+  /** Lignes libres (designation, quantite, PU HT centimes, taux TVA/ligne optionnel). */
+  lignes: LigneFacture[];
+  refClient?: string;
+  devisId?: string;
+  auditMissionId?: string;
+  destinataire?: FactureFormationDestinataire;
+  /** Période/date de réalisation affichée sur le PDF (art. 242 nonies A CGI). */
+  periodePrestation?: string;
+}
+
+export interface GenererFactureLibreResult {
+  factureId: string;
+  numero: string;
+  documentId: string | null;
+  /** Client secteur public → dépôt Chorus Pro OBLIGATOIRE (alerte UI). */
+  chorusProRequis: boolean;
+}
+
+/** Assemble l'adresse d'affichage : structurée si présente, sinon champ libre. */
+function adresseClient(client: {
+  adresse: string | null;
+  adresseRue: string | null;
+  adresseCodePostal: string | null;
+  adresseVille: string | null;
+}): string | undefined {
+  if (client.adresseRue && client.adresseVille) {
+    return [
+      client.adresseRue,
+      [client.adresseCodePostal, client.adresseVille].filter(Boolean).join(" "),
+    ]
+      .filter(Boolean)
+      .join(", ");
+  }
+  return client.adresse ?? undefined;
+}
+
+/**
+ * Émet une facture libre (statut `emise`) + PDF. Miroir de
+ * `genererFactureFormation` (facturation-service.ts) pour une prestation sans
+ * session : mêmes garanties (identité OF complète bloquante, numéro séquentiel
+ * AXI-FACT avec retry P2002, snapshot du régime de TVA, RIB depuis
+ * legal_overrides, échéance configurable).
+ */
+export async function genererFactureLibre(
+  input: GenererFactureLibreInput,
+): Promise<GenererFactureLibreResult> {
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
+    return {
+      factureId: "stub",
+      numero: "AXI-FACT-0000-000",
+      documentId: null,
+      chorusProRequis: false,
+    };
+  }
+  if (input.lignes.length === 0) {
+    throw new Error("Une facture doit comporter au moins une ligne.");
+  }
+
+  const client = await prisma.client.findUniqueOrThrow({
+    where: { id: input.clientId },
+    select: {
+      id: true,
+      raisonSociale: true,
+      siret: true,
+      tvaIntracom: true,
+      adresse: true,
+      adresseRue: true,
+      adresseCodePostal: true,
+      adresseVille: true,
+      contactEmail: true,
+      estPublic: true,
+      delaiPaiementJours: true,
+    },
+  });
+
+  const identite = await getOrganismeIdentite();
+  assertOrganismeComplet(identite, "facture");
+
+  // Régime + taux (snapshot) et normalisation TVA par activité.
+  const regimeTvaConfig = await getQualiopiConfig("regime_tva");
+  const regimeTva: RegimeTva = regimeTvaDepuisConfig(regimeTvaConfig);
+  const tauxStandard = (await getQualiopiConfig("taux_tva_standard_percent")) || TAUX_TVA_STANDARD;
+  const lignes = normaliserLignesPourActivite(
+    input.lignes,
+    input.activite,
+    regimeTva,
+    tauxStandard,
+  );
+  const totaux = computeTotauxFacture(lignes, regimeTva, tauxStandard);
+
+  // Échéance (délai client — une facture libre n'est pas subrogée) + RIB.
+  //
+  // 🔴 Vérification E2E 2026-07-26 — le délai propre au client n'était pas lu :
+  // F61 posait la colonne et le résolveur, mais aucun émetteur ne les branchait.
+  const [delaiGlobal, rib] = await Promise.all([
+    getQualiopiConfig("delai_paiement_jours"),
+    resolveRibFacture(),
+  ]);
+  const delaiClient = resoudreConditions(
+    {
+      delaiPaiementJours: client.delaiPaiementJours ?? null,
+      tauxAcomptePct: null,
+      modeFacturation: null,
+    },
+    { delaiPaiementJours: delaiGlobal, tauxAcomptePct: 0, modeFacturation: "acompte_solde" },
+  ).delaiPaiementJours;
+  const now = new Date();
+  const echeance = new Date(now);
+  echeance.setDate(
+    echeance.getDate() + (Number.isFinite(delaiClient) && delaiClient > 0 ? delaiClient : 30),
+  );
+  const formatDate = (d: Date) => d.toLocaleDateString("fr-FR");
+
+  const destinataireAdresse = adresseClient(client);
+  const annee = now.getFullYear();
+
+  let factureCreee: { id: string; numero: string } | null = null;
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    // 🔴 V20 — borne haute. Boucle de reprise conservée, désormais convergente.
+    const numero = await nextNumero("facture", annee, (prefixe) =>
+      prisma.factureFormation.findMany({
+        where: { numero: { startsWith: prefixe } },
+        select: { numero: true },
+      }),
+    );
+
+    try {
+      // INT-T05 : l'émission et `facture.emise` vivent et meurent ensemble. Une collision de
+      // numéro (P2002) annule la transaction entière, et la reprise en ouvre une neuve.
+      const facture = await transactionFaitFacturation(prisma, async (tx) => {
+        const creee = await tx.factureFormation.create({
+          data: {
+            numero,
+            activite: input.activite,
+            clientId: client.id,
+            ...(input.devisId !== undefined ? { devisId: input.devisId } : {}),
+            ...(input.auditMissionId !== undefined ? { auditMissionId: input.auditMissionId } : {}),
+            ...(input.refClient !== undefined ? { refClient: input.refClient } : {}),
+            destinataire: input.destinataire ?? "entreprise",
+            destinataireNom: client.raisonSociale,
+            ...(client.siret !== null ? { destinataireSiret: client.siret } : {}),
+            ...(client.tvaIntracom !== null ? { destinataireTvaIntracom: client.tvaIntracom } : {}),
+            ...(destinataireAdresse !== undefined ? { destinataireAdresse } : {}),
+            montantHtCents: totaux.totalHtCents,
+            tvaExoneree: totaux.totalTvaCents === 0,
+            regimeTva,
+            montantTvaCents: totaux.totalTvaCents,
+            montantTtcCents: totaux.totalTtcCents,
+            lignes: lignes as never,
+            statut: "emise",
+            emiseAt: now,
+            echeanceAt: echeance,
+          },
+          select: { id: true, numero: true },
+        });
+        await emettreFaitFacture(tx, creee.id);
+        return creee;
+      });
+      factureCreee = facture;
+      break;
+    } catch (err: unknown) {
+      const isP2002 =
+        typeof err === "object" &&
+        err !== null &&
+        "code" in err &&
+        (err as { code: string }).code === "P2002";
+      if (isP2002 && attempt < MAX_ATTEMPTS) continue;
+      throw err;
+    }
+  }
+
+  if (!factureCreee) {
+    throw new Error(
+      `[genererFactureLibre] Impossible d'allouer un numéro unique après ${MAX_ATTEMPTS} tentatives.`,
+    );
+  }
+
+  // PDF APRÈS le create réussi (revue adversariale C2) : élément PRÉ-CONSTRUIT
+  // portant le numéro DB de la facture — le numéro du registre DocumentGenere
+  // reste interne (jamais affiché). Fail-soft : facture émise sans PDF si le
+  // renderer échoue, et aucun DocumentGenere orphelin en cas de retry P2002.
+  const factureData: FactureData = {
+    numero: factureCreee.numero,
+    dateEmission: formatDate(now),
+    dateEcheance: formatDate(echeance),
+    ...(input.periodePrestation !== undefined
+      ? { periodePrestation: input.periodePrestation }
+      : {}),
+    ...(input.refClient !== undefined ? { refClient: input.refClient } : {}),
+    identite,
+    regimeTva,
+    tauxTvaStandardPercent: tauxStandard,
+    client: {
+      raisonSociale: client.raisonSociale,
+      ...(client.siret !== null ? { siret: client.siret } : {}),
+      ...(client.tvaIntracom !== null ? { numeroTvaIntracom: client.tvaIntracom } : {}),
+      ...(destinataireAdresse !== undefined ? { adresse: destinataireAdresse } : {}),
+      ...(client.contactEmail !== null ? { email: client.contactEmail } : {}),
+    },
+    lignes,
+    ...(rib !== null ? { rib } : {}),
+  };
+  let documentId: string | null = null;
+  try {
+    const docResult = await generateDocument({
+      type: "facture",
+      identite,
+      element: React.createElement(FacturePdf, { data: factureData }),
+      refs: { clientId: client.id },
+    });
+    documentId = docResult.id;
+    await prisma.factureFormation.update({
+      where: { id: factureCreee.id },
+      data: { documentId },
+    });
+  } catch {
+    // Fail-soft : la facture reste émise sans PDF si le renderer échoue.
+  }
+
+  return {
+    factureId: factureCreee.id,
+    numero: factureCreee.numero,
+    documentId,
+    chorusProRequis: client.estPublic,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Avoir
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface GenererAvoirInput {
+  factureId: string;
+  /** Absent = avoir TOTAL (négation de toutes les lignes). Sinon montant HT partiel. */
+  montantPartielHtCents?: number;
+  /**
+   * TTC à rendre (exclusif de `montantPartielHtCents`). Égal au reste TTC rectifiable → avoir du
+   * reste (négation intégrale des lignes s'il n'y a aucun avoir antérieur). Sinon le HT est déduit
+   * par `htPourTtcAvoir` (jamais un TTC arrondi en silence : refus si inatteignable).
+   */
+  montantTtcCents?: number;
+  motif: string;
+  /**
+   * Geste commercial (bon d'achat offert à titre exceptionnel, hors délai) : marqueur POSÉ SUR LA PIÈCE
+   * d'avoir ; la commission de l'apporteur est gardée (#2464 pt 18). Absent = avoir normal (reprise).
+   */
+  gesteCommercial?: boolean;
+}
+
+export interface GenererAvoirResult {
+  avoirId: string;
+  numero: string;
+  documentId: string | null;
+  montantHtCents: number;
+  /** TTC de l'avoir, valeur ABSOLUE (positive). */
+  montantTtcCents: number;
+  /** Présent seulement avec `options.tx` : produit le PDF (fail-soft) une fois la transaction validée. */
+  produirePdf?: () => Promise<string | null>;
+}
+
+export interface AvoirCree {
+  id: string;
+  numero: string;
+  montantHtCents: number;
+  montantTtcCents: number;
+}
+
+/**
+ * Crochets exécutés DANS la même transaction que la création de l'avoir (verrou consultatif par
+ * facture d'origine posé avant). Une exception dans l'un ou l'autre annule TOUT : ni avoir, ni
+ * numéro consommé. Fournir un crochet force une vraie transaction (même canal partners fermé).
+ */
+export interface OptionsAvoir {
+  /**
+   * Transaction OUVERTE par l'appelant (remboursement de garantie sur plusieurs factures : un avoir par
+   * facture, tous ou aucun). L'avoir y est créé sans transaction propre ; le numéro est lu dans cette
+   * transaction (les avoirs non validés y sont visibles) ; pas de nouvel essai sur conflit de numéro
+   * (la transaction est déjà abandonnée par la base : l'erreur remonte, tout est annulé) ; le PDF n'est
+   * PAS produit ici (rien n'est validé) : l'appelant appelle `produirePdf()` du résultat APRÈS commit.
+   */
+  tx?: Prisma.TransactionClient;
+  avant?: (tx: Prisma.TransactionClient) => Promise<void>;
+  apres?: (tx: Prisma.TransactionClient, avoir: AvoirCree) => Promise<void>;
+}
+
+/**
+ * Émet un avoir (facture rectificative à montants négatifs) lié à la facture
+ * d'origine. Une facture émise ne se modifie jamais : l'avoir est LE mécanisme
+ * légal de correction. Le régime de TVA de l'ORIGINE est conservé (on rectifie
+ * la TVA facturée à l'époque, pas celle d'aujourd'hui).
+ */
+export async function genererAvoirFacture(
+  input: GenererAvoirInput,
+  options: OptionsAvoir = {},
+): Promise<GenererAvoirResult> {
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
+    return {
+      avoirId: "stub",
+      numero: "AXI-AVO-0000-000",
+      documentId: null,
+      montantHtCents: 0,
+      montantTtcCents: 0,
+    };
+  }
+  if (input.montantTtcCents !== undefined && input.montantPartielHtCents !== undefined) {
+    throw new Error("Montant d'avoir ambigu : HT et TTC ensemble.");
+  }
+
+  const origine = await prisma.factureFormation.findUniqueOrThrow({
+    where: { id: input.factureId },
+    // Type du client de la session éventuelle : même lecture que l'émission d'une facture.
+    include: { session: { select: { client: { select: { type: true } } } } },
+  });
+
+  if (origine.avoirDeId !== null) {
+    throw new Error("Impossible d'émettre un avoir sur un avoir.");
+  }
+  if (origine.statut === "brouillon" || origine.statut === "annulee") {
+    throw new Error(
+      "Un avoir ne s'émet que sur une facture émise (brouillon → modifier ; annulée → rien à rectifier).",
+    );
+  }
+
+  // Plafond : Σ avoirs (valeur absolue) ≤ montant HT d'origine.
+  const avoirsExistants = await prisma.factureFormation.aggregate({
+    where: { avoirDeId: origine.id, statut: { not: "annulee" } },
+    _sum: { montantHtCents: true, montantTvaCents: true, montantTtcCents: true },
+  });
+  const dejaAvoirHtCents = Math.abs(avoirsExistants._sum.montantHtCents ?? 0);
+  const restantHtCents = origine.montantHtCents - dejaAvoirHtCents;
+  const origineTtcCents =
+    origine.montantTtcCents ?? origine.montantHtCents + origine.montantTvaCents;
+  // HT + TVA (toujours renseignés) : un TTC nul sur UNE ligne ne fausse pas la somme.
+  const dejaAvoirTtcCents = Math.abs(
+    (avoirsExistants._sum.montantHtCents ?? 0) + (avoirsExistants._sum.montantTvaCents ?? 0),
+  );
+  const restantTtcCents = origineTtcCents - dejaAvoirTtcCents;
+  if (
+    input.montantTtcCents !== undefined &&
+    (input.montantTtcCents <= 0 || input.montantTtcCents > restantTtcCents)
+  ) {
+    throw new Error(
+      `Montant d'avoir invalide : ${input.montantTtcCents} centimes TTC (restant rectifiable : ${restantTtcCents}).`,
+    );
+  }
+  const demandeHtCents = input.montantPartielHtCents ?? restantHtCents;
+  if (demandeHtCents <= 0 || demandeHtCents > restantHtCents) {
+    throw new Error(
+      `Montant d'avoir invalide : ${demandeHtCents} centimes HT (restant rectifiable : ${restantHtCents}).`,
+    );
+  }
+
+  // ⛔ PAS `regimeTvaDepuisConfig` ICI, et c'est délibéré (ADR 0050 §7).
+  //
+  // Un avoir ANNULE une facture : il doit porter le régime de CETTE facture,
+  // pas le régime courant. Verrouiller ici émettrait un avoir à 20 % contre une
+  // facture exonérée — l'avoir ne l'annulerait plus, et les deux pièces
+  // resteraient au registre en se contredisant.
+  //
+  // « Une facture émise fige son régime » : c'est ce qui la rend opposable, et
+  // le verrou de la TVA ne s'applique qu'aux pièces à VENIR.
+  const regimeTva: RegimeTva = isRegimeTva(origine.regimeTva)
+    ? origine.regimeTva
+    : REGIME_TVA_DEFAUT;
+  const tauxStandard = (await getQualiopiConfig("taux_tva_standard_percent")) || TAUX_TVA_STANDARD;
+  const lignesOrigine = (origine.lignes ?? []) as unknown as LigneFacture[];
+
+  // Négation intégrale seulement si aucun avoir antérieur (sinon on
+  // dépasserait le restant) ; partiel ↔ ligne unique AU TAUX DE LA FACTURE.
+  // Garde M6 (revue adversariale) : un partiel sur facture MULTI-taux est
+  // refusé — le taux de la rectification serait ambigu (TVA due au Trésor
+  // sans contrepartie). L'admin passe par un avoir total, ou par des lignes
+  // explicites après avis comptable.
+  const avoirDuRestantTtc =
+    input.montantTtcCents !== undefined && input.montantTtcCents === restantTtcCents;
+  const negationIntegrale =
+    dejaAvoirHtCents === 0 &&
+    ((input.montantPartielHtCents === undefined && input.montantTtcCents === undefined) ||
+      avoirDuRestantTtc);
+  const tauxEffectifs = new Set(
+    lignesOrigine.map((l) => l.tauxTvaPercent ?? (regimeTva === "assujetti" ? tauxStandard : 0)),
+  );
+  if (!negationIntegrale && tauxEffectifs.size > 1) {
+    throw new Error(
+      "Avoir partiel impossible sur une facture multi-taux — émettre un avoir total (le taux de la rectification serait ambigu).",
+    );
+  }
+  const tauxUniforme = [...tauxEffectifs][0] ?? 0;
+  let montantHtPartiel = demandeHtCents;
+  if (input.montantTtcCents !== undefined && !negationIntegrale) {
+    // Jamais le reste HT « à la main » : le TTC porté par l'avoir doit être EXACTEMENT le TTC demandé.
+    const conv = htPourTtcAvoir(input.montantTtcCents, regimeTva, tauxUniforme, tauxStandard);
+    if (!conv.ok) throw new Error(conv.message);
+    if (conv.htCents > restantHtCents) {
+      throw new Error(
+        `Montant d'avoir invalide : ${conv.htCents} centimes HT (restant rectifiable : ${restantHtCents}).`,
+      );
+    }
+    montantHtPartiel = conv.htCents;
+  }
+  const lignesAvoir = construireLignesAvoir(
+    lignesOrigine,
+    negationIntegrale ? undefined : montantHtPartiel,
+    input.motif,
+    tauxUniforme,
+  );
+  const totaux = computeTotauxFacture(lignesAvoir, regimeTva, tauxStandard);
+  if (
+    input.montantTtcCents !== undefined &&
+    Math.abs(totaux.totalTtcCents) !== input.montantTtcCents
+  ) {
+    throw new Error(
+      `Avoir impossible au centime : le TTC calculé (${(Math.abs(totaux.totalTtcCents) / 100).toFixed(2).replace(".", ",")} €) diffère du TTC demandé (${(input.montantTtcCents / 100).toFixed(2).replace(".", ",")} €). Passer par le Hub factures.`,
+    );
+  }
+
+  const identite = await getOrganismeIdentite();
+  assertOrganismeComplet(identite, "facture");
+  const rib = await resolveRibFacture();
+  const now = new Date();
+  const annee = now.getFullYear();
+  const formatDate = (d: Date) => d.toLocaleDateString("fr-FR");
+
+  let avoirCree: AvoirCree | null = null;
+  const avecCrochets = Boolean(options.avant || options.apres || options.tx);
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    // 🔴 V20. `facture` et `avoir` partagent la TABLE `factures_formation` mais
+    // ce sont DEUX séries distinctes, discriminées par le préfixe. Partager la
+    // table ne partage pas le compteur — c'est précisément l'amalgame qui
+    // rendait faux le dénominateur de `actions/qualiopi/financements.ts`.
+    // QNC L02 — l'avoir d'une facture d'ESSAI reste hors suite légale.
+    const numero = estNumeroEssai(origine.numero)
+      ? numeroEssai("avoir")
+      : await nextNumero("avoir", annee, (prefixe) =>
+          (options.tx ?? prisma).factureFormation.findMany({
+            where: { numero: { startsWith: prefixe } },
+            select: { numero: true },
+          }),
+        );
+
+    try {
+      // INT-T05 : l'avoir et `avoir.emis` vivent et meurent ensemble (même patron que la facture).
+      // Crochets fournis → vraie transaction, même canal partners fermé (là, `transactionFaitFacturation`
+      // n'en ouvre pas) : l'avoir et l'écriture de la garantie vivent et meurent ensemble.
+      // Un seul `$transaction(travail)` ci-dessous (cliquet E3 : le travail est l'argument direct de
+      // l'appel) ; l'exécuteur choisit la voie, mêmes trois branches qu'avant.
+      const executeur: ExecuteurTransaction = options.tx
+        ? { $transaction: (f) => f(options.tx as Prisma.TransactionClient) }
+        : avecCrochets
+          ? prisma
+          : { $transaction: (f) => transactionFaitFacturation(prisma, f) };
+      const avoir = await executeur.$transaction(async (tx): Promise<AvoirCree> => {
+        if (avecCrochets) {
+          // Verrou par facture d'origine : deux avoirs de GARANTIE simultanés se sérialisent, le second
+          // relit. ⚠️ Le Hub factures (sans crochet) ne prend pas ce verrou : limite connue.
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`avoir-origine:${origine.id}`}))`;
+          const relu = await tx.factureFormation.aggregate({
+            where: { avoirDeId: origine.id, statut: { not: "annulee" } },
+            _sum: { montantHtCents: true },
+          });
+          if (Math.abs(relu._sum.montantHtCents ?? 0) !== dejaAvoirHtCents) {
+            throw new Error(
+              "Un autre avoir vient d'être émis sur cette facture : recharger la page et recommencer.",
+            );
+          }
+          await options.avant?.(tx);
+        }
+        const cree = await tx.factureFormation.create({
+          data: {
+            numero,
+            ...(origine.activite !== null ? { activite: origine.activite } : {}),
+            ...(origine.clientId !== null ? { clientId: origine.clientId } : {}),
+            ...(origine.refClient !== null ? { refClient: origine.refClient } : {}),
+            avoirDeId: origine.id,
+            ...(input.gesteCommercial === true ? { gesteCommercial: true } : {}),
+            destinataire: origine.destinataire,
+            destinataireNom: origine.destinataireNom,
+            ...(origine.destinataireSiret !== null
+              ? { destinataireSiret: origine.destinataireSiret }
+              : {}),
+            ...(origine.destinataireTvaIntracom !== null
+              ? { destinataireTvaIntracom: origine.destinataireTvaIntracom }
+              : {}),
+            ...(origine.destinataireAdresse !== null
+              ? { destinataireAdresse: origine.destinataireAdresse }
+              : {}),
+            montantHtCents: totaux.totalHtCents,
+            tvaExoneree: totaux.totalTvaCents === 0,
+            regimeTva,
+            montantTvaCents: totaux.totalTvaCents,
+            montantTtcCents: totaux.totalTtcCents,
+            lignes: lignesAvoir as never,
+            statut: "emise",
+            emiseAt: now,
+          },
+          select: { id: true, numero: true },
+        });
+        await emettreFaitFacture(tx, cree.id);
+        const complet: AvoirCree = {
+          id: cree.id,
+          numero: cree.numero,
+          montantHtCents: Math.abs(totaux.totalHtCents),
+          montantTtcCents: Math.abs(totaux.totalTtcCents),
+        };
+        await options.apres?.(tx, complet);
+        return complet;
+      });
+      avoirCree = avoir;
+      break;
+    } catch (err: unknown) {
+      const isP2002 =
+        typeof err === "object" &&
+        err !== null &&
+        "code" in err &&
+        (err as { code: string }).code === "P2002";
+      if (isP2002 && attempt < MAX_ATTEMPTS && !options.tx) continue;
+      throw err;
+    }
+  }
+
+  if (!avoirCree) {
+    throw new Error(
+      `[genererAvoirFacture] Impossible d'allouer un numéro unique après ${MAX_ATTEMPTS} tentatives.`,
+    );
+  }
+
+  // PDF APRÈS le create réussi (revue C2) : numéro DB, jamais celui du registre.
+  const factureData: FactureData = {
+    numero: avoirCree.numero,
+    dateEmission: formatDate(now),
+    dateEcheance: formatDate(now),
+    identite,
+    regimeTva,
+    tauxTvaStandardPercent: tauxStandard,
+    client: {
+      // Décision du fondateur : un avoir NEUF pour un particulier affiche « Nom et prénom »,
+      // comme la facture d'origine (même fonction, mêmes arguments que l'émission).
+      estPersonnePhysique: destinataireEstPersonnePhysique(
+        origine.destinataire,
+        origine.session?.client ?? null,
+      ),
+      raisonSociale: origine.destinataireNom,
+      ...(origine.destinataireSiret !== null ? { siret: origine.destinataireSiret } : {}),
+      ...(origine.destinataireTvaIntracom !== null
+        ? { numeroTvaIntracom: origine.destinataireTvaIntracom }
+        : {}),
+      ...(origine.destinataireAdresse !== null ? { adresse: origine.destinataireAdresse } : {}),
+    },
+    lignes: lignesAvoir,
+    ...(origine.refClient !== null ? { refClient: origine.refClient } : {}),
+    ...(rib !== null ? { rib } : {}),
+    estAvoir: true,
+    avoirSurNumero: origine.numero,
+    motifAvoir: input.motif,
+  };
+  const produirePdf = async (): Promise<string | null> => {
+    let documentId: string | null = null;
+    try {
+      const docResult = await generateDocument({
+        type: "avoir",
+        identite,
+        element: React.createElement(FacturePdf, { data: factureData }),
+        ...(origine.clientId !== null ? { refs: { clientId: origine.clientId } } : {}),
+      });
+      documentId = docResult.id;
+      await prisma.factureFormation.update({
+        where: { id: avoirId },
+        data: { documentId },
+      });
+    } catch {
+      // Fail-soft : l'avoir reste émis sans PDF si le renderer échoue.
+    }
+    return documentId;
+  };
+  const avoirId = avoirCree.id;
+  if (options.tx) {
+    return {
+      avoirId,
+      numero: avoirCree.numero,
+      documentId: null,
+      montantHtCents: avoirCree.montantHtCents,
+      montantTtcCents: avoirCree.montantTtcCents,
+      produirePdf,
+    };
+  }
+  const documentId = await produirePdf();
+
+  return {
+    avoirId: avoirCree.id,
+    numero: avoirCree.numero,
+    documentId,
+    montantHtCents: avoirCree.montantHtCents,
+    montantTtcCents: avoirCree.montantTtcCents,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Encaissement
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type ModePaiementManuel = "manual_wire" | "manual_check" | "manual_cash";
+
+export interface EnregistrerPaiementInput {
+  factureId: string;
+  montantCents: number;
+  paidAt: Date;
+  mode: ModePaiementManuel;
+  reference?: string;
+  notes?: string;
+  recordedByAdminId: string;
+}
+
+export interface EnregistrerPaiementResult {
+  paymentId: string;
+  statut: "partiellement_payee" | "payee";
+  resteACents: number;
+}
+
+const MODE_TO_LOW_LEVEL: Record<ModePaiementManuel, string> = {
+  manual_wire: "sepa_credit_transfer",
+  manual_check: "cheque",
+  manual_cash: "cash",
+};
+
+/**
+ * Enregistre un encaissement MANUEL (virement/chèque/espèces) sur une facture
+ * CRM et recalcule son statut. Paiement partiel accepté. Miroir de
+ * `markInvoicePaidManuallyAction` (booking) — même modèle `Payment`, SSOT
+ * commun des encaissements.
+ */
+export async function enregistrerPaiementFacture(
+  input: EnregistrerPaiementInput,
+): Promise<EnregistrerPaiementResult> {
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
+    return { paymentId: "stub", statut: "payee", resteACents: 0 };
+  }
+  if (input.montantCents <= 0) {
+    throw new Error("Le montant encaissé doit être strictement positif.");
+  }
+
+  const result = await prisma.$transaction(async (tx) => {
+    const facture = await tx.factureFormation.findUniqueOrThrow({
+      where: { id: input.factureId },
+      select: {
+        id: true,
+        statut: true,
+        montantTtcCents: true,
+        montantHtCents: true,
+        dossierFinancementId: true,
+        avoirDeId: true,
+      },
+    });
+    if (facture.statut === "brouillon" || facture.statut === "annulee") {
+      throw new Error("Un encaissement ne se saisit que sur une facture émise.");
+    }
+    if (facture.avoirDeId !== null) {
+      throw new Error(
+        "Un encaissement ne se saisit pas sur un avoir (le remboursement se gère à part).",
+      );
+    }
+
+    // Montant dû NET : TTC de la facture MOINS les avoirs émis dessus (revue
+    // M3/M4 — une créance éteinte par avoir ne doit plus rien attendre).
+    const avoirs = await tx.factureFormation.aggregate({
+      where: { avoirDeId: facture.id, statut: { not: "annulee" } },
+      _sum: { montantTtcCents: true },
+    });
+    const avoirsTtcCents = avoirs._sum.montantTtcCents ?? 0; // négatif ou 0
+
+    const payment = await tx.payment.create({
+      data: {
+        factureFormationId: facture.id,
+        provider: input.mode,
+        amountCents: input.montantCents,
+        currency: "EUR",
+        type: "balance",
+        status: "succeeded",
+        paidAt: input.paidAt,
+        ...(input.reference !== undefined ? { receivedReference: input.reference } : {}),
+        mode: MODE_TO_LOW_LEVEL[input.mode],
+        ...(input.notes !== undefined ? { notes: input.notes } : {}),
+        recordedByAdminId: input.recordedByAdminId,
+      },
+      select: { id: true },
+    });
+    // INT-T05 : `paiement.recu`, dans la transaction de l'encaissement (REQ-INT-005).
+    await emettreFaitPaiement(tx, payment.id);
+
+    const agg = await tx.payment.aggregate({
+      where: { factureFormationId: facture.id, status: "succeeded" },
+      _sum: { amountCents: true },
+    });
+    const totalEncaisse = agg._sum.amountCents ?? 0;
+    // Montant dû = TTC net des avoirs (repli HT pour les anciennes factures).
+    const montantDu = (facture.montantTtcCents ?? facture.montantHtCents) + avoirsTtcCents;
+    const statut = calculerStatutEncaissement(montantDu, totalEncaisse);
+    if (statut === "emise") {
+      // Défensif : impossible ici (montant > 0 vient d'être encaissé).
+      throw new Error("Encaissement non pris en compte.");
+    }
+
+    await tx.factureFormation.update({
+      where: { id: facture.id },
+      // En littéraux : le cliquet des écrivains (INT-T05) lit l'état posé. Ni l'un ni l'autre
+      // n'est un fait du contrat — l'encaissement l'est, émis ci-dessus.
+      data:
+        statut === "payee"
+          ? { statut: "payee", paidAt: input.paidAt }
+          : { statut: "partiellement_payee" },
+    });
+
+    return {
+      paymentId: payment.id,
+      statut,
+      resteACents: Math.max(0, montantDu - totalEncaisse),
+      dossierFinancementId: facture.dossierFinancementId,
+    };
+  });
+
+  // Pont dossier de financement (best-effort, hors transaction) : quand la
+  // facture est soldée et rattachée à un dossier `facture`, celui-ci passe à
+  // `paiement_recu` si toutes ses factures sont payées.
+  if (result.statut === "payee" && result.dossierFinancementId !== null) {
+    await marquerPaiementRecuSiSoldee(result.dossierFinancementId);
+  }
+
+  // Lot A8c — circuit REMBOURSEMENT OPCO : la facture de l'entreprise est
+  // soldée, elle reçoit (après validation) la facture acquittée et le
+  // certificat de réalisation pour se faire rembourser. Le service décide si
+  // la facture relève de ce circuit. Best-effort : l'encaissement est acquis.
+  if (result.statut === "payee") {
+    try {
+      await preparerTransmissionRemboursementOpco(input.factureId);
+    } catch (err) {
+      console.error("[facture-libre] pièces de remboursement OPCO non préparées", {
+        factureId: input.factureId,
+        err: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
+  return { paymentId: result.paymentId, statut: result.statut, resteACents: result.resteACents };
+}

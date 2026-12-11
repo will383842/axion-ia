@@ -1,0 +1,60 @@
+.next
+node_modules
+out
+build
+coverage
+playwright-report
+test-results
+lhci
+pnpm-lock.yaml
+*.md.bak
+public
+src/components/ui
+_AUDIT
+.claude/worktrees
+# Trames de kit 1-to-1 (gabarits manuscrits à blancs ASCII : prettier ne peut
+# pas stabiliser les séquences d'astérisques/underscores → non idempotent).
+docs/kits
+
+# ── Canal Axion Partners : DEUX artefacts que prettier ne doit JAMAIS toucher ──
+#
+# 🔴 Défaut RÉEL, attrapé le 2026-09-05 par le test de transcription, APRÈS que le hook
+# pre-commit eut déjà réécrit le fichier : prettier a reformaté `contracts.v1.json` et
+# l'a fait passer de 7 519 à 7 379 octets. Or ce fichier est une COPIE OCTET POUR OCTET
+# du JSON Schema publié par Axion Partners, et son empreinte `contracts.sha256` est la
+# preuve que les deux dépôts parlent du même contrat (REQ-QA-007). Reformater la copie
+# casse l'empreinte : la garde rougit sans qu'aucun contrat n'ait bougé, et le réflexe
+# suivant est de « mettre à jour le hash » — ce qui détruit définitivement le seul
+# mécanisme qui détecte une divergence entre les deux dépôts.
+#
+# `fixtures.v1.json` est GÉNÉRÉE (`pnpm partners:fixtures`) et vérifiée à l'octet par
+# `--verifier`. Un formateur qui la réécrit met la garde en rouge permanent.
+#
+# Règle générale : un fichier dont le CONTENU EXACT est la preuve ne se formate pas.
+src/server/partners/contrat/contracts.v2.json
+src/server/partners/contrat/contracts.sha256
+src/server/partners/contrat/contracts.v3.json
+src/server/partners/contrat/fixtures.v3.json
+# INT-T72-A : la chaîne canonique de la relecture et ses vecteurs, copiés À L'OCTET depuis Partners
+# (`packages/contracts/`), sous l'empreinte de `contracts.sha256`.
+src/server/partners/contrat/signature-relecture.ts
+src/server/partners/contrat/fixtures/signature-relecture.vecteurs.json
+
+# ── Enregistreur Meet (chantier visio, PR 5) : contrat GÉNÉRÉ ─────────────────
+# `pnpm enregistreur:contrat` écrit `contrat.json` et son empreinte
+# `contrat.sha256` ; `le-contrat-genere-suit-le-zod` les compare à l'octet.
+# Même règle que ci-dessus : un fichier dont le contenu exact est la preuve ne
+# se formate pas.
+extensions/enregistreur-meet/contrat.json
+extensions/enregistreur-meet/contrat.sha256
+docs/pdf-hors-ligne-certification
+
+# Copies verbatim du Studio (plan § 2.7) : ne pas reformater, l identique est le contrat
+src/server/epingles/mots-interdits-envoi.ts
+src/server/epingles/prix.ts
+
+# ── Épingles : copie figée de la liste des textes interdits du Studio ─────────
+# Doit rester identique OCTET POUR OCTET au fichier du dépôt Studio ; son
+# sha256 est vérifié par `tests/unit/epingles/textes-interdits.spec.ts`.
+# Un fichier dont le contenu exact est la preuve ne se formate pas.
+docs/epingles/contrat/textes-interdits.exemples.json

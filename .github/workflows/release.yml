@@ -1,0 +1,79 @@
+name: Release · Gate E
+
+# 2026-05-15 fix audit D5+D6 P2-16 : aligné sur API Sanctum Coolify (au lieu
+# du webhook GitHub App legacy COOLIFY_PRODUCTION_WEBHOOK qui était cassé,
+# cf. mémoire `axionia_session_2026-05-09_cloudflare_postdeploy_incident`).
+# Le tag push sur v* déclenche un deploy via la même API que `deploy-coolify.yml`.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Production release (tagged)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://axion-ia.com
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.33.4
+      - uses: actions/setup-node@v7
+        with:
+          # Audit A1 P2-4 (2026-05-15) — aligné Node 24 (LTS Iron) avec
+          # nightly + deploy-coolify + ci. Évite drift CI vs prod.
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build production (smoke)
+        run: pnpm build
+      - name: POST /api/v1/deploy (tag-driven)
+        id: deploy
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${COOLIFY_API_TOKEN:-}" ] || [ -z "${COOLIFY_URL:-}" ] || [ -z "${COOLIFY_APP_UUID:-}" ]; then
+            echo "::error::Missing required secrets (COOLIFY_API_TOKEN, COOLIFY_URL, COOLIFY_APP_UUID)."
+            exit 1
+          fi
+          echo "Triggering tagged release deploy on Coolify (tag ${{ github.ref_name }})…"
+          # 2026-08-28 : Coolify a mis a jour son API — /api/v1/deploy est passe
+          # de GET a POST. Le point d entree repond desormais 405 avec
+          # {"message":"This endpoint has changed to a POST request."} sur un GET.
+          # `-G` transformait --data-urlencode en parametres de requete GET ; sans lui,
+          # curl envoie un POST avec les memes donnees en corps de formulaire.
+          response=$(curl -fsSL -X POST \
+            -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+            -H "Accept: application/json" \
+            --data-urlencode "uuid=${COOLIFY_APP_UUID}" \
+            --data-urlencode "force=true" \
+            --max-time 30 \
+            "${COOLIFY_URL}/api/v1/deploy")
+          echo "Coolify response: ${response}"
+          deployment_uuid=$(echo "${response}" | grep -oE '"deployment_uuid":"[^"]+"' | head -1 | cut -d'"' -f4 || true)
+          echo "deployment_uuid=${deployment_uuid}" >> "$GITHUB_OUTPUT"
+      - name: Notify Telegram (release tagged)
+        if: success()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ]; then
+            echo "::warning::No TELEGRAM_BOT_TOKEN — skipping notif"
+            exit 0
+          fi
+          curl -fsS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" \
+            -d "text=🚀 [RELEASE] Axion-IA tag ${{ github.ref_name }} deployment triggered (deployment ${{ steps.deploy.outputs.deployment_uuid }})"

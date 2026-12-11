@@ -1,0 +1,202 @@
+# Drill mensuel de restauration multi-composant (ADR 0032).
+#
+# Prouve que les backups sont restaurables (pas juste « ils existent ») et écrit
+# un RestoreDrill dans l'admin via /api/internal/backups/drills (HMAC).
+# Gardé par la repo var MONTHLY_RESTORE_DRILL_ENABLED (default actif).
+#
+# Secrets requis (cf. _AUDIT/CI-SECRETS-REQUIRED.md) :
+#   R2_* , BACKUP_ENCRYPTION_PASSPHRASE, BACKUP_INGEST_SECRET, TELEGRAM_* (opt)
+name: restore-drill-monthly
+
+on:
+  schedule:
+    - cron: "0 4 1 * *" # 1er du mois 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restore-postgres:
+    name: Drill restore Postgres (R2 → PG éphémère)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: ${{ vars.MONTHLY_RESTORE_DRILL_ENABLED != 'false' }}
+    services:
+      postgres:
+        # pgvector/pgvector:pg16 (pas postgres:16-alpine) : le dump prod contient
+        # la table KnowledgeEmbedding (type `vector`). Sans l'extension pgvector,
+        # le pg_restore échoue à créer les tables extension-dépendantes → drill faux
+        # négatif. Cf. runbook R33 (un cold-restore réel exige aussi pgvector).
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: axionia_drill
+          POSTGRES_PASSWORD: drill
+          POSTGRES_DB: axionia_drill
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install aws-cli
+        run: aws --version 2>/dev/null || (sudo apt-get update && sudo apt-get install -y awscli)
+      - name: Drill restore + report RestoreDrill
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # Reporting dashboard (prod) :
+          BACKUP_REPORT_URL: https://axion-ia.com
+          BACKUP_INGEST_SECRET: ${{ secrets.BACKUP_INGEST_SECRET }}
+          BACKUP_SOURCE: github_ci
+        run: |
+          chmod +x scripts/restore-postgres-test-r2.sh scripts/backup-lib.sh
+          export COMPONENT="postgres" COMPONENT_LABEL="POSTGRES-DRILL"
+          # shellcheck source=scripts/backup-lib.sh
+          source scripts/backup-lib.sh
+          START=$(date +%s)
+          set +e
+          DATABASE_URL_TEST=postgresql://axionia_drill:drill@localhost:5432/axionia_drill \
+            bash scripts/restore-postgres-test-r2.sh
+          RC=$?
+          set -e
+          DUR=$(( $(date +%s) - START ))
+          if [ "$RC" -eq 0 ]; then
+            report_restore_drill "passed" "null" "$DUR" "r2" "latest-daily"
+            notify_telegram "✅ Drill mensuel Postgres OK (${DUR}s)" "🟢"
+          else
+            report_restore_drill "failed" "null" "$DUR" "r2" "latest-daily" "restore_rc_${RC}"
+            notify_telegram "🔴 Drill mensuel Postgres ÉCHEC (rc=${RC})" "🔴"
+            exit "$RC"
+          fi
+
+  secrets-restore:
+    name: Drill restore Secrets (R2 → déchiffrement réel)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: ${{ vars.MONTHLY_RESTORE_DRILL_ENABLED != 'false' }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install aws-cli
+        run: aws --version 2>/dev/null || (sudo apt-get update && sudo apt-get install -y awscli)
+      - name: Restaurer et vérifier l'archive secrets
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BACKUP_REPORT_URL: https://axion-ia.com
+          BACKUP_INGEST_SECRET: ${{ secrets.BACKUP_INGEST_SECRET }}
+          BACKUP_SOURCE: github_ci
+        run: |
+          chmod +x scripts/restore-secrets-test-r2.sh scripts/backup-lib.sh
+          export COMPONENT="secrets" COMPONENT_LABEL="SECRETS-DRILL"
+          # shellcheck source=scripts/backup-lib.sh
+          source scripts/backup-lib.sh
+          START=$(date +%s)
+          set +e
+          bash scripts/restore-secrets-test-r2.sh
+          RC=$?
+          set -e
+          DUR=$(( $(date +%s) - START ))
+          case "$RC" in
+            0)
+              report_restore_drill "passed" "null" "$DUR" "r2" "latest-secrets"
+              notify_telegram "✅ Drill mensuel Secrets OK (${DUR}s)" "🟢"
+              ;;
+            2)
+              # Archive lisible mais au format v1 : la reprise à froid resterait
+              # incomplète. Ce n'est pas un échec de sauvegarde, c'est un cron
+              # resté sur l'ancien script — d'où `partial` et pas `failed`.
+              report_restore_drill "partial" "null" "$DUR" "r2" "latest-secrets" "format_v1_perimetre_incomplet"
+              notify_telegram "⚠️ Drill Secrets : archive au format v1 (périmètre incomplet)" "🟠"
+              ;;
+            *)
+              report_restore_drill "failed" "null" "$DUR" "r2" "latest-secrets" "restore_rc_${RC}"
+              notify_telegram "🔴 Drill mensuel Secrets ÉCHEC (rc=${RC})" "🔴"
+              exit "$RC"
+              ;;
+          esac
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # restore-docuseal — la PREUVE de signature se restaure-t-elle vraiment ?
+  # ══════════════════════════════════════════════════════════════════════════
+  #
+  # Ajouté le 2026-07-29. `docuseal.sqlite3` porte les signatures électroniques
+  # (conventions, contrats, lettres de mission, émargements). Pour un organisme
+  # certifié, c'est de la preuve opposable, pas du confort : le jour où un
+  # auditeur Qualiopi ou un client la réclame, l'absence de preuve se retourne
+  # contre nous. La sauvegarde existait ; personne n'avait jamais vérifié
+  # qu'elle se ROUVRE.
+  #
+  # Le job va jusqu'au contenu métier (cf. le script) : une archive
+  # parfaitement valide et parfaitement VIDE serait le pire faux positif —
+  # voyant vert, zéro preuve.
+  restore-docuseal:
+    name: Drill restore Docuseal (R2 → SQLite éphémère)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: ${{ vars.MONTHLY_RESTORE_DRILL_ENABLED != 'false' }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install aws-cli + sqlite3
+        run: |
+          aws --version 2>/dev/null || (sudo apt-get update && sudo apt-get install -y awscli)
+          sqlite3 --version >/dev/null 2>&1 || sudo apt-get install -y sqlite3
+      - name: Drill restore Docuseal + report RestoreDrill
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BACKUP_REPORT_URL: https://axion-ia.com
+          BACKUP_INGEST_SECRET: ${{ secrets.BACKUP_INGEST_SECRET }}
+          BACKUP_SOURCE: github_ci
+        run: |
+          chmod +x scripts/restore-docuseal-test-r2.sh scripts/backup-lib.sh
+          export COMPONENT="docuseal" COMPONENT_LABEL="DOCUSEAL-DRILL"
+          # shellcheck source=scripts/backup-lib.sh
+          source scripts/backup-lib.sh
+          START=$(date +%s)
+          set +e
+          bash scripts/restore-docuseal-test-r2.sh --type daily
+          RC=$?
+          set -e
+          DUR=$(( $(date +%s) - START ))
+          if [ "$RC" -eq 0 ]; then
+            report_restore_drill "passed" "null" "$DUR" "r2" "latest-daily"
+          else
+            report_restore_drill "failed" "null" "$DUR" "r2" "latest-daily" "restore_rc_${RC}"
+            exit "$RC"
+          fi
+
+  notify-failure:
+    name: Notify drill failure
+    runs-on: ubuntu-latest
+    needs: [restore-postgres, restore-docuseal, secrets-restore]
+    if: failure()
+    steps:
+      - name: Post Telegram alert
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          [ -z "${TELEGRAM_BOT_TOKEN:-}" ] && { echo "::warning::no token"; exit 0; }
+          curl -sf -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" \
+            -d "text=🔴 Drill mensuel restauration ÉCHEC — run ${{ github.run_id }}" \
+            -d "disable_web_page_preview=true"

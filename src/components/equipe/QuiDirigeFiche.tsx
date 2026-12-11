@@ -1,0 +1,57 @@
+import Image from "next/image";
+import { Link } from "@/i18n/navigation";
+import { FOUNDER } from "@/lib/brand";
+import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
+import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
+import { avecMarque } from "./marque";
+import { Fleche } from "./SectionPersonne";
+
+/**
+ * « Qui dirige Axion-IA.com » dans la fiche (maquette v4 : carte pêche au pied de l'appel final, ronde
+ * photo penchée, trois liens fléchés). Composant propre à la fiche : le bloc du hub (`BlocQuiDirige`)
+ * ne change pas ; les textes en viennent (phrase de confiance) ou des sources du site (nom, rôle, liens).
+ * Serveur seulement.
+ */
+export function QuiDirigeFiche({ surPageFondateur = false }: { surPageFondateur?: boolean }) {
+  return (
+    <div className="dc" role="group" aria-labelledby="qui-dirige-titre">
+      <Image
+        className="mono"
+        src={WILLIAMS_PHOTO}
+        width={240}
+        height={240}
+        sizes="120px"
+        alt={`Portrait de ${FOUNDER.fullName}, fondateur et dirigeant d'Axion-IA.com`}
+        loading="lazy"
+      />
+      <div>
+        <h2 id="qui-dirige-titre">
+          <span>{avecMarque("Qui dirige Axion-IA.com")}</span>
+        </h2>
+        <p>
+          <span>
+            {avecMarque(
+              `Axion-IA.com est dirigée par ${FOUNDER.fullName}. Start-up française, elle forme les équipes à l'IA et l'intègre dans leurs outils.`,
+            )}
+          </span>
+        </p>
+        <div className="dl">
+          {surPageFondateur ? null : (
+            <Link href={{ pathname: "/equipe/[slug]", params: { slug: "williams" } }}>
+              La page de Williams Jullin
+              <Fleche taille={22} />
+            </Link>
+          )}
+          <a href={FOUNDER.linkedin} target="_blank" rel="noopener">
+            Williams Jullin sur LinkedIn
+            <Fleche taille={22} />
+          </a>
+          <a href={COORDONNEES_PUBLIQUES.linkedinEntreprise} target="_blank" rel="noopener">
+            <span>{avecMarque("Axion-IA.com sur LinkedIn")}</span>
+            <Fleche taille={22} />
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}

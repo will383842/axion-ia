@@ -1,0 +1,38 @@
+0 3 * * *  /opt/axion-ia/run-r2-backup.sh daily   >> /var/log/r2-backup.log 2>&1
+0 4 * * 0  /opt/axion-ia/run-r2-backup.sh weekly  >> /var/log/r2-backup.log 2>&1
+0 5 1 * *  /opt/axion-ia/run-r2-backup.sh monthly >> /var/log/r2-backup.log 2>&1
+# Docker cleanup — toutes les 6h (images non utilisées + build cache > 5GB)
+# GARDE posée sur le serveur le 2026-11-18 (accord du fondateur) : juste après `#!/bin/sh`, docker-nettoyage.sh
+# sort SANS rien effacer si un déploiement Coolify est `queued` ou `in_progress`. Cause : le passage de h15
+# faisait `docker rmi` de l'image tout juste construite pendant une mise en ligne (journal Coolify :
+# « pull access denied … repository does not exist » puis « Rolling update failed »).
+#   n=$(docker exec coolify-db psql -U coolify -d coolify -At -c "select count(*) from application_deployment_queues where status in ('queued','in_progress')" 2>/dev/null)
+#   [ "$n" = "0" ] || { echo "$(date -Is) déploiement Coolify en cours (n=$n) : nettoyage sauté"; exit 0; }
+# Sauvegarde de l'ancien script : /opt/axion-ia/docker-nettoyage.sh.avant-garde-2026-11-18
+15 * * * * /opt/axion-ia/docker-nettoyage.sh >> /var/log/docker-image-prune.log 2>&1
+20 * * * * /usr/bin/docker builder prune -af --keep-storage 2GB >> /var/log/docker-builder-prune.log 2>&1
+# Alerte disque si > 80% — envoie dans syslog (visible via journalctl)
+*/30 * * * * USAGE=$(df / | awk "NR==2 {print \$5}" | tr -d "%"); [ "\$USAGE" -gt 80 ] && logger -t disk-alert "DISQUE VPS \${USAGE}% utilise — docker system prune requis" || true
+0 2 * * *  /opt/axion-ia/run-secrets-backup.sh        >> /var/log/secrets-backup.log 2>&1
+45 2 * * * /opt/axion-ia/run-docuseal-backup.sh daily  >> /var/log/docuseal-backup.log 2>&1
+30 3 * * *   /opt/axion-ia/run-plausible-backup.sh daily >> /var/log/plausible-backup.log 2>&1
+20 * * * *   /opt/axion-ia/run-pg-hourly-backup.sh >> /var/log/pg-hourly-backup.log 2>&1
+15 4 * * *   /opt/axion-ia/run-files-backup.sh daily >> /var/log/files-backup.log 2>&1
+30 6 * * *   /opt/axion-ia/run-backup-digest.sh >> /var/log/backup-digest.log 2>&1
+30 4 * * 0   /opt/axion-ia/run-files-backup.sh weekly >> /var/log/files-backup.log 2>&1
+30 5 1 * *   /opt/axion-ia/run-files-backup.sh monthly >> /var/log/files-backup.log 2>&1
+50 4 * * 0   /opt/axion-ia/run-docuseal-backup.sh weekly >> /var/log/docuseal-backup.log 2>&1
+50 5 1 * *   /opt/axion-ia/run-docuseal-backup.sh monthly >> /var/log/docuseal-backup.log 2>&1
+# Miroir R2 -> Hetzner Storage Box : la SECONDE destination hors serveur.
+# 05:30 = apres le dernier envoi R2 (files, 04:15) et AVANT le bilan (06:30),
+# pour que le bilan puisse voir ce que le miroir vient de faire.
+30 5 * * *   /opt/axion-ia/run-storagebox-mirror.sh >> /var/log/storagebox-mirror.log 2>&1
+# Miroir des pieces legales vers le compartiment R2 verrouille. Ajoute le 2026-09-20 :
+# le script existait dans le depot depuis le 2026-08-19 et n était appele par RIEN.
+15 5 * * *   /opt/axion-ia/run-documents-mirror.sh daily >> /var/log/documents-mirror.log 2>&1
+40 3 * * * /opt/usine-axion-ia/sauvegarder.sh >/dev/null 2>&1
+50 3 * * * /opt/usine-axion-ia/sauvegarder-hors-serveur.sh >> /var/log/usine-backup.log 2>&1
+*/5 * * * * /opt/usine-axion-ia/surveiller.sh >/dev/null 2>&1
+30 6 * * * /opt/studio-axion-ia/controle-jetons-zernio.sh  # contrôle jetons Zernio (Studio)
+# --- Lignes AJOUTÉES par installer-garde-fous-disque.sh, dans /etc/cron.d/axion-disque (PAS dans ce crontab ; en commentaire ici, hors « crontab -l » réel) ---
+# 10 5 * * 0 root /opt/axion-ia/exporter-journal.sh >> /var/log/exporter-journal.log 2>&1

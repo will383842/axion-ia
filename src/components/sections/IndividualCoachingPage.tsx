@@ -1,0 +1,463 @@
+// Composant template — pages détail des 2 formats Coaching individuel.
+// Sprint 14.10.7 (Will 2026-05-11) : 2 formats 1 jour différenciés par profil
+// maturité (découverte vs avancé), même objectif fonctionnel (audit poste +
+// automatismes + plan implémentation devis).
+//
+// Le composant template factorise la structure (hero + bénéfices + programme
+// jour + FAQ + CTA) ; les 2 configs `COACHING_CONFIGS` portent les seules
+// variations. Ajouter un 3ᵉ format = 1 entrée dans la map + 1 fichier page.tsx
+// wrapper (~25 lignes).
+
+import type { ReactNode } from "react";
+import { ArrowRight, Mail, Sparkles, Compass, Target, TrendingUp } from "lucide-react";
+import type { Locale } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
+import { Container } from "@/components/layout/Container";
+import { HeroBadge } from "@/components/marketing/HeroBadge";
+import { Section } from "@/components/layout/Section";
+import { Cta } from "@/components/marketing/Cta";
+import { CtaBlock } from "@/components/sections/CtaBlock";
+import { ContactBand } from "@/components/sections/ContactBand";
+import { LocalCoverageSection } from "@/components/sections/LocalCoverageSection";
+import { RelatedKnowledge } from "@/components/services/RelatedKnowledge";
+import { UnAUnSubPageExtras } from "@/components/services/un-a-un/UnAUnSubPageExtras";
+import { JsonLd } from "@/components/marketing/JsonLd";
+import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { InterventionSchedule } from "@/components/sections/intervention-parts/InterventionSchedule";
+import { InterventionBenefitsGrid } from "@/components/sections/intervention-parts/InterventionBenefitsGrid";
+import { InterventionCasUsageGrid } from "@/components/sections/intervention-parts/InterventionCasUsageGrid";
+import { getUnAUnCasUsage } from "@/content/interventions/un-a-un-cas-usage";
+import { InterventionFaqList } from "@/components/sections/intervention-parts/InterventionFaqList";
+import {
+  getFamily,
+  INTERVENTION_FORMATS,
+  type InterventionFormatEntry,
+} from "@/content/interventions-taxonomy";
+import { buildFaqJsonLd, buildHowToJsonLd } from "@/lib/seo";
+import { coachingFormulePath, coachingFormatPath } from "@/content/coaching-1to1";
+import { SERVICE_BY_ID, serviceOfficial } from "@/content/services";
+
+// ----------------------------------------------------------------------------
+// Configs spécifiques aux 2 formats — seules variations vs template commun.
+// ----------------------------------------------------------------------------
+
+export type IndividualCoachingSlug = "coaching-decouverte";
+
+interface CoachingBenefit {
+  icon: typeof Compass;
+  titleFr: string;
+  titleEn: string;
+  bodyFr: string;
+  bodyEn: string;
+}
+
+interface CoachingScheduleItem {
+  time: string;
+  titleFr: string;
+  titleEn: string;
+  descriptionFr?: string;
+  descriptionEn?: string;
+}
+
+interface CoachingConfig {
+  /** Slug intervention (clé dans INTERVENTION_FORMATS). */
+  slug: IndividualCoachingSlug;
+  /** Objet pré-rempli formulaire contact. */
+  contactObject: string;
+  /** H1 hero — variation localisée. */
+  titleFr: string;
+  titleEn: string;
+  titleEmFr: string;
+  titleEmEn: string;
+  /** Promesse 1 ligne sous le H1. */
+  promiseFr: string;
+  promiseEn: string;
+  /** 3 chips ROI sous le hero. */
+  chipsFr: ReadonlyArray<string>;
+  chipsEn: ReadonlyArray<string>;
+  /** 4 bénéfices structurants. */
+  benefits: ReadonlyArray<CoachingBenefit>;
+  /** Programme type de la journée (9 h – 17 h). */
+  schedule: ReadonlyArray<CoachingScheduleItem>;
+  /** FAQ 3-4 questions. */
+  faq: ReadonlyArray<{ qFr: string; qEn: string; aFr: string; aEn: string }>;
+}
+
+const COACHING_CONFIGS: Record<IndividualCoachingSlug, CoachingConfig> = {
+  "coaching-decouverte": {
+    slug: "coaching-decouverte",
+    contactObject: "coaching-decouverte-1j",
+    titleFr: "Coaching IA · Découverte personnelle",
+    titleEn: "AI Coaching · Personal discovery",
+    titleEmFr: "1 jour pour démarrer",
+    titleEmEn: "1 day to get started",
+    promiseFr:
+      "Vous arrivez à votre poste de travail le matin. Le soir, vous maîtrisez les bons outils IA, vous avez appris 3 à 5 méthodes opérationnelles à appliquer immédiatement, et vous savez exactement où l'IA vous fera gagner du temps. Concret, dès le lendemain.",
+    promiseEn:
+      "You arrive at your workstation in the morning. By evening, you master the right AI tools, you've learnt 3 to 5 operational methods to apply immediately, and you know exactly where AI will save you time. Concrete results from day one.",
+    chipsFr: ["3 à 5 méthodes maîtrisées", "Outils IA pris en main", "Plan d'action chiffré"],
+    chipsEn: ["3-5 methods mastered", "AI tools mastered", "Quantified action plan"],
+    benefits: [
+      {
+        icon: Compass,
+        // « Audit » est réservé à la prestation payante distincte (/audit) — le
+        // kit 16 le dit : « Ce n'est pas un audit complet ». Ici : état des lieux.
+        titleFr: "État des lieux complet de votre poste",
+        titleEn: "A complete review of your workstation",
+        bodyFr:
+          "On regarde ensemble vos vrais chronophages : boîte mail, reporting, recherches, comptes-rendus, contenus. On identifie où l'IA va vous faire gagner du temps maintenant et ce qui nécessitera un accompagnement plus long.",
+        bodyEn:
+          "We look at your real time-sinks together: inbox, reporting, research, meeting notes, content. We identify where AI will save you time now and what will need a longer programme.",
+      },
+      {
+        icon: Sparkles,
+        titleFr: "Prise en main des outils essentiels",
+        titleEn: "Hands-on with essential tools",
+        bodyFr:
+          "ChatGPT / Claude, extensions navigateur, transcripteurs de réunion. Vous apprenez à les utiliser efficacement sur vos vraies données, vos vrais documents, votre vrai quotidien. À la sortie, vous êtes autonome.",
+        bodyEn:
+          "ChatGPT / Claude, browser extensions, meeting transcribers. You learn to use them efficiently on your real data, your real documents, your real daily work. You leave autonomous.",
+      },
+      {
+        icon: TrendingUp,
+        titleFr: "3 à 5 méthodes opérationnelles maîtrisées",
+        titleEn: "3 to 5 operational methods mastered",
+        bodyFr:
+          "Pendant la journée, on pratique — pas seulement on parle. Templates de prompts pour vos cas récurrents, méthodes de travail avec l'IA, workflows simples sur vos outils existants. Vous repartez avec les techniques maîtrisées et un cahier de prompts personnel.",
+        bodyEn:
+          "During the day, we practise — not just talk. Prompt templates for your recurring cases, work methods with AI, simple workflows on your existing tools. You leave with the techniques mastered and a personal prompt notebook.",
+      },
+      {
+        icon: Target,
+        titleFr: "Plan d'action chiffré pour aller plus loin",
+        titleEn: "Quantified action plan to go further",
+        bodyFr:
+          "À l'issue de la journée, vous avez en main un plan d'action priorisé : ce que vous pouvez appliquer seul·e dès demain, et ce qui mériterait un accompagnement dédié plus tard (sur devis). Vous décidez en pleine connaissance de cause.",
+        bodyEn:
+          "By the end of the day, you have a prioritised action plan in hand: what you can apply on your own tomorrow, and what would deserve dedicated support later (on request). You decide with full knowledge.",
+      },
+    ],
+    schedule: [
+      {
+        time: "9 h 00",
+        titleFr: "Accueil + tour d'horizon de votre poste",
+        titleEn: "Welcome + tour of your workstation",
+      },
+      {
+        time: "9 h 30",
+        titleFr: "Cartographie des chronophages réels",
+        titleEn: "Mapping real time-sinks",
+        descriptionFr: "On liste vos tâches répétitives, on chiffre le temps perdu, on priorise.",
+        descriptionEn: "We list your repetitive tasks, quantify time lost, prioritise.",
+      },
+      {
+        time: "11 h 00",
+        titleFr: "Prise en main des outils IA essentiels",
+        titleEn: "Hands-on with essential AI tools",
+        descriptionFr:
+          "ChatGPT / Claude, extensions, transcripteurs — on apprend à les utiliser efficacement sur vos vrais cas.",
+        descriptionEn:
+          "ChatGPT / Claude, extensions, transcribers — we learn to use them effectively on your real cases.",
+      },
+      {
+        time: "12 h 30",
+        titleFr: "Pause déjeuner (12 h 30 – 14 h)",
+        titleEn: "Lunch break (12:30 – 14:00)",
+      },
+      {
+        time: "14 h 00",
+        titleFr: "Pratique sur 3 à 5 cas concrets",
+        titleEn: "Practice on 3 to 5 real cases",
+        descriptionFr:
+          "Templates de prompts, méthodes de travail, workflows simples — pratiqués sur vos vrais documents et données.",
+        descriptionEn:
+          "Prompt templates, work methods, simple workflows — practised on your real documents and data.",
+      },
+      {
+        time: "16 h 00",
+        titleFr: "Plan d'implémentation pour aller plus loin",
+        titleEn: "Implementation plan to go further",
+        descriptionFr:
+          "Chiffrage des chantiers plus lourds + recommandations pour vos équipes ou pour nous sur devis.",
+        descriptionEn:
+          "Quantification of heavier projects + recommendations for your teams or us on request.",
+      },
+      {
+        time: "17 h 00",
+        titleFr: "Synthèse + ressources fournies + clôture",
+        titleEn: "Synthesis + resources shared + close",
+      },
+    ],
+    faq: [
+      {
+        qFr: "Je n'ai jamais utilisé l'IA, c'est pour moi ?",
+        qEn: "I've never used AI — is this for me?",
+        aFr: "Oui, le coaching IA découverte est exactement le bon format si vous n'avez jamais utilisé l'IA. La journée est calibrée pour quelqu'un qui démarre : pas de jargon, pas de présupposé. Nous partons de zéro, sur vos vraies tâches, et nous construisons ensemble, pas à pas, jusqu'à ce que vous soyez à l'aise avec les premiers outils.",
+        aEn: "Yes — this is exactly the right format. The day is calibrated for someone starting out. No jargon, no assumptions, we start from zero and build together.",
+      },
+      {
+        qFr: "Vous installez sur quel matériel ?",
+        qEn: "Which hardware do you install on?",
+        aFr: "Le coaching IA se fait sur votre poste de travail habituel, que ce soit Windows, macOS ou Linux. Nous utilisons vos vrais accès (boîte mail, drive, outils métier) pour que vous soyez opérationnel·le dès le lendemain matin, sur les mêmes outils que d'habitude et sans changer votre manière de travailler.",
+        aEn: "Your usual workstation — Windows, macOS, Linux. We use your real logins (inbox, drive, business tools) so you're operational the next morning on the same tools.",
+      },
+      {
+        qFr: "Si je veux aller plus loin après la journée ?",
+        qEn: "What if I want to go further after the day?",
+        aFr: "Après la journée de coaching IA, le plan d'implémentation que vous emportez chiffre ce qui reste à faire. Vous choisissez la suite : mettre en œuvre ce plan avec vos équipes, ou nous le confier sur devis écrit via le module Implémentation IA. Aucune suite n'est engagée sans votre accord, et le plan reste à vous dans tous les cas.",
+        aEn: "The implementation plan you take with you quantifies what remains to do. You can execute it internally, or commission us via the AI Implementation module on request.",
+      },
+    ],
+  },
+};
+
+// ----------------------------------------------------------------------------
+// Composant template
+// ----------------------------------------------------------------------------
+
+interface Props {
+  slug: IndividualCoachingSlug;
+  locale: Locale;
+}
+
+const TIGHT_X = "lg:px-6 xl:px-10";
+
+export function IndividualCoachingPage({ slug, locale }: Props): ReactNode {
+  const isFr = locale === "fr";
+  const config = COACHING_CONFIGS[slug];
+  const casUsage = getUnAUnCasUsage(slug);
+  const entry: InterventionFormatEntry | undefined = INTERVENTION_FORMATS.find(
+    (e) => e.slug === slug,
+  );
+  const family = getFamily("individuel");
+  const contactHref = `/interventions/demande?objet=${encodeURIComponent(config.contactObject)}`;
+
+  // Breadcrumbs : href = clé canonique FR (routing.pathnames) ; next-intl
+  // résout la traduction EN automatiquement via le Link.
+  // hrefs/paths 1-to-1 dérivés du SSOT taxonomie (WS7b). Locale figée "fr" : ce
+  // sont des clés canoniques FR (next-intl résout l'EN via <Link> ; les factories
+  // JSON-LD préfixent la locale sur le path FR) → préserve l'URL live à l'octet.
+  const famillePathFr = coachingFormulePath("membre-equipe", "fr");
+  const formatPathFr = coachingFormatPath(slug, "fr");
+  const breadcrumbItems = [
+    { href: "/un-a-un", label: serviceOfficial(SERVICE_BY_ID.unAUn, isFr) },
+    {
+      href: famillePathFr,
+      label: isFr ? family.labelFr : family.labelEn,
+    },
+    {
+      href: formatPathFr,
+      label: isFr ? config.titleFr : config.titleEn,
+    },
+  ];
+
+  // Pas de Service JSON-LD : un seul Service de coaching existe, celui de /fr/un-a-un (GEO V2-08).
+
+  // FAQPage JSON-LD pour AEO (via factory centralisée seo.ts).
+  const faqJsonLd =
+    config.faq.length > 0
+      ? buildFaqJsonLd({
+          items: config.faq.map((f) => ({
+            question: isFr ? f.qFr : f.qEn,
+            answer: isFr ? f.aFr : f.aEn,
+          })),
+        })
+      : null;
+
+  // HowTo JSON-LD — signal AEO « comment se déroule cette journée » dérivé du
+  // programme heure par heure (distinct par format → pas de duplicate). Aligne
+  // les 2 pages coaching individuel sur le standard /implementation.
+  const howToJsonLd = buildHowToJsonLd({
+    locale,
+    path: formatPathFr,
+    name: isFr
+      ? `Comment se déroule ${config.titleFr.toLowerCase()}`
+      : `How ${config.titleEn.toLowerCase()} unfolds`,
+    description: isFr ? config.promiseFr : config.promiseEn,
+    steps: config.schedule.map((s) => ({
+      name: isFr ? s.titleFr : s.titleEn,
+      text: (isFr ? s.descriptionFr : s.descriptionEn) ?? (isFr ? s.titleFr : s.titleEn),
+    })),
+  });
+
+  return (
+    <>
+      <Container className="border-border border-b py-3">
+        <Breadcrumbs items={breadcrumbItems} />
+      </Container>
+
+      {/* HERO */}
+      <section className="bg-halo-warm relative overflow-hidden py-16 sm:py-20 lg:py-24">
+        <Container className={cn("relative", TIGHT_X)}>
+          {/* Eyebrow → pastille centrée sur la page, au-dessus du contenu. */}
+          <HeroBadge className="mb-8 sm:mb-10">
+            <span
+              aria-hidden="true"
+              className="bg-terracotta inline-block h-1.5 w-1.5 rounded-full"
+            />
+            {isFr ? "Coaching individuel · 1 jour" : "Individual coaching · 1 day"}
+            {entry?.badgeFr ? (
+              <>
+                <span className="mx-2 opacity-50">·</span>
+                {isFr ? entry.badgeFr : entry.badgeEn}
+              </>
+            ) : null}
+          </HeroBadge>
+          <div className="max-w-3xl">
+            <h1 className="display-editorial text-fg">
+              {isFr ? config.titleFr : config.titleEn}{" "}
+              <span
+                className="text-terracotta-deep mx-2 italic"
+                style={{ fontFamily: "var(--font-serif)" }}
+              >
+                {isFr ? config.titleEmFr : config.titleEmEn}
+              </span>
+            </h1>
+
+            <p className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl">
+              {isFr ? config.promiseFr : config.promiseEn}
+            </p>
+
+            {/* 3 chips bénéfice ROI */}
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {(isFr ? config.chipsFr : config.chipsEn).map((chip) => (
+                <li
+                  key={chip}
+                  className="bg-terracotta-soft text-terracotta-deep border-terracotta/25 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12.5px] font-semibold tracking-tight"
+                >
+                  <ArrowRight aria-hidden="true" className="h-3 w-3" strokeWidth={3} />
+                  {chip}
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <Cta
+                href={contactHref}
+                size="lg"
+                className="bg-terracotta text-mocha-fg hover:bg-terracotta-deep shadow-cta-terracotta"
+              >
+                <Mail aria-hidden="true" className="h-4 w-4" />
+                {isFr ? "Demander ce coaching" : "Request this coaching"}
+              </Cta>
+              <Cta href={famillePathFr} variant="outline" size="lg">
+                {isFr ? "← Autres coachings individuels" : "← Other individual coachings"}
+              </Cta>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* PROGRAMME JOUR — JUSTE APRÈS LE HERO (Will 2026-05-12) */}
+      <Section
+        tone="paper"
+        eyebrow={isFr ? "Programme type · 9 h – 17 h" : "Standard programme · 9 a.m. – 5 p.m."}
+        title={isFr ? "Le détail" : "Detailed"}
+        titleEm={isFr ? "de votre journée" : "day breakdown"}
+        description={
+          isFr
+            ? "Programme cadré en amont, adapté en début de matinée selon votre tour d'horizon."
+            : "Programme framed upstream, adapted at the start of the morning based on your overview."
+        }
+        contentClassName={TIGHT_X}
+      >
+        <InterventionSchedule items={config.schedule} isFr={isFr} />
+      </Section>
+
+      {/* 4 BÉNÉFICES */}
+      <Section
+        eyebrow={isFr ? "Ce que vous obtenez" : "What you get"}
+        title={isFr ? "4 bénéfices" : "4 benefits"}
+        titleEm={isFr ? "concrets et chiffrés" : "concrete and quantified"}
+        description={
+          isFr
+            ? "À la fin de la journée, voici ce que vous maîtrisez."
+            : "By the end of the day, here's what you master."
+        }
+        contentClassName={TIGHT_X}
+      >
+        <InterventionBenefitsGrid items={config.benefits} isFr={isFr} />
+      </Section>
+
+      {/* CAS D'USAGE ILLUSTRÉS — parité visuelle avec les fiches formation. */}
+      {casUsage.length > 0 ? (
+        <Section
+          tone="sand"
+          eyebrow={isFr ? "Objectifs & cas d'usage" : "Objectives & use cases"}
+          title={isFr ? "Ce que vous saurez faire —" : "What you will be able to do —"}
+          titleEm={isFr ? "cas d'usage concret" : "concrete use case"}
+          description={
+            isFr
+              ? "Des compétences directement applicables sur vos vrais dossiers, travaillées ensemble."
+              : "Skills directly applicable to your real files, worked on together."
+          }
+          contentClassName={TIGHT_X}
+        >
+          <InterventionCasUsageGrid items={casUsage} isFr={isFr} />
+        </Section>
+      ) : null}
+
+      {/* BANDEAU CONTACT — orientation (parité pages-intention). */}
+      <ContactBand
+        isFr={isFr}
+        eyebrow={isFr ? "Une question sur ce coaching ?" : "A question about this coaching?"}
+        title={isFr ? "On vous oriente," : "We guide you,"}
+        titleEm={isFr ? "à votre rythme" : "at your pace"}
+        description={
+          isFr
+            ? "Un échange pour comprendre votre métier et vos objectifs, et vous dire l'accompagnement individuel qui vous correspond. Sans engagement."
+            : "A chat to understand your role and goals, and tell you which one-to-one support fits you. No commitment."
+        }
+        track="-coaching"
+      />
+
+      {/* FAQ */}
+      <Section
+        tone="sand"
+        eyebrow="FAQ"
+        title={isFr ? "Questions" : "Questions"}
+        titleEm={isFr ? "fréquentes" : "we hear often"}
+        contentClassName={TIGHT_X}
+      >
+        <InterventionFaqList items={config.faq} isFr={isFr} />
+      </Section>
+
+      {/* COUVERTURE FRANCE + KB — maillage national (parité pages-intention). */}
+      <LocalCoverageSection
+        isFr={isFr}
+        serviceLabelFr="L'accompagnement IA individuel"
+        serviceLabelEn="Individual AI coaching"
+        serviceSlug="un-a-un"
+        tone="sand"
+      />
+      <RelatedKnowledge service="un-a-un" />
+
+      {/* Maillage interne — autres accompagnements 1-to-1 (parité /implementation). */}
+      <UnAUnSubPageExtras isFr={isFr} slug={slug} />
+
+      <CtaBlock
+        eyebrow={isFr ? "Démarrer" : "Start"}
+        title={isFr ? "Diagnostic IA de 45 minutes" : "45-minute preliminary call"}
+        description={
+          isFr
+            ? "On vous appelle, on comprend votre contexte et votre poste, on chiffre. Devis sous 48 h ouvrées. Aucun engagement avant signature."
+            : "We call you, understand your context and workstation, quote. Quote within 48 business hours. No commitment before signing."
+        }
+        cta={
+          <Cta
+            href={contactHref}
+            size="lg"
+            className="bg-terracotta text-mocha-fg hover:bg-terracotta-deep shadow-cta-terracotta"
+          >
+            <Mail aria-hidden="true" className="h-4 w-4" />
+            {isFr ? "Demander ce coaching" : "Request this coaching"}
+          </Cta>
+        }
+        tone="dark"
+      />
+
+      {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
+      <JsonLd data={howToJsonLd} />
+    </>
+  );
+}

@@ -1,0 +1,103 @@
+name: Daily IndexNow re-submit
+
+# P1-12 (audit indexation 2026-05-18) — re-ping IndexNow toutes les URLs
+# publiées dans les 7 derniers jours. Insurance contre non-réception aléatoire
+# Bing + Yandex (idempotent, coût zéro).
+#
+# Schedule : daily 02:00 UTC (créneau low-traffic + après cron CRM-Pro 3h UTC
+# pour éviter conflit Storage Box backup).
+#
+# Auth : aucune (script utilise IndexNow universal endpoint api.indexnow.org
+# avec INDEXNOW_KEY déjà set comme secret GH).
+#
+# GH secret requis : INDEXNOW_KEY (32+ chars, set 2026-05-13 mémoire).
+# Si secret absent → script fail-soft → workflow vert avec warning.
+#
+# Output : log seulement (pas de commit/push). Voir GH Actions logs pour
+# le compte URLs pinged.
+#
+# ⚠️ Refus Microsoft (audit GEO 2026-11-11) : `api.indexnow.org` renvoie 403
+# pour ce domaine (cf. `src/lib/indexnow.ts`), et la cascade bascule sur Yandex.
+# Le script émet alors une annotation `::warning title=IndexNow Microsoft refuse::`
+# et un résumé de run : le refus se VOIT sur la page du run, sans rougir ce cron
+# (indépendant du déploiement, qu'il ne peut donc pas casser).
+
+on:
+  schedule:
+    # Tous les jours 02:00 UTC (03h CEST été / 04h CET hiver).
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (skip ping, log only)"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: read
+
+jobs:
+  resubmit:
+    name: Daily IndexNow re-submit recent URLs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      # Le script importe `src/lib/indexnow.ts`, qui tire `src/env.ts` (@t3-oss/env-nextjs) :
+      # sans installation des dépendances, `tsx` échoue en ERR_MODULE_NOT_FOUND (chaque jour
+      # depuis le 21/11/2026). Même mise en place que les autres workflows du dépôt.
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.33.4
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      # Sans scripts : on n'a besoin ni du client Prisma ni d'un build pour ce script.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      # Sans cache, chaque passage repartirait d'un état vide : le quota et le journal seraient
+      # remis à zéro, et les URL « reportées (plafond) » sortiraient de la fenêtre de 26 h avant
+      # d'être envoyées. Clé tournante : on restaure le dernier état, on en sauvegarde un neuf.
+      - name: Restore IndexNow state
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-etat
+          key: indexnow-etat-${{ github.run_id }}
+          restore-keys: indexnow-etat-
+
+      - name: Run re-submit
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://axion-ia.com' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          # `src/env.ts` valide les secrets de production, absents d'un runner de cron.
+          SKIP_ENV_VALIDATION: "true"
+        run: |
+          set -euo pipefail
+          if [ -z "${INDEXNOW_KEY:-}" ]; then
+            echo "::warning::INDEXNOW_KEY secret absent — skipping re-submit"
+            exit 0
+          fi
+          if [ "${DRY_RUN}" = "true" ]; then
+            echo "::notice::DRY_RUN mode — INDEXNOW_KEY unset to log-only"
+            unset INDEXNOW_KEY
+          fi
+          pnpm exec tsx scripts/daily-indexnow-resubmit.ts
+
+      - name: Save IndexNow state
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow-etat
+          key: indexnow-etat-${{ github.run_id }}

@@ -1,0 +1,97 @@
+// Marque employeur Axion-IA.com — texte ORIENTÉ CANDIDAT (page recrutement, pas page
+// client). Ton Welcome to the Jungle : parle de ce que le candidat va faire/vivre
+// en nous rejoignant. Source unique réutilisée sur le hub /carrieres (complet) ET
+// sur chaque page offre (version condensée). FR seul affiché (EN désactivé).
+
+export interface WhyJoinCard {
+  icon: string;
+  titleFr: string;
+  titleEn: string;
+  textFr: string;
+  textEn: string;
+}
+
+export const EMPLOYER_BRAND = {
+  /** Eyebrow au-dessus du H1 du hub. */
+  eyebrowFr: "Rejoignez l'aventure 🚀",
+  eyebrowEn: "Join the adventure 🚀",
+
+  /** Intro hero (sous le H1) — accroche candidat, énergique. */
+  heroIntroFr:
+    "Start-up française de l’IA à taille humaine — nous intervenons partout en France et dans les pays francophones. Nous recrutons dans de nombreux métiers (tech & IA, data, design, vidéo, marketing, commercial, RH, administratif, support…) : quel que soit le vôtre, il y a une place pour vous. 👋",
+  heroIntroEn:
+    "Human-sized French AI start-up — we work across France and French-speaking countries. We're hiring across many roles (tech & AI, data, design, video, marketing, sales, HR, admin, support…): whatever yours is, there's a place for you. 👋",
+
+  /** Qui on est (section « Pourquoi nous rejoindre »), ton startup ambitieux. */
+  aboutFr:
+    "Axion-IA.com est une startup tech IA qui accompagne les entreprises sur toute la chaîne de l'IA : formations, coaching 1 to 1, audits en entreprise, intégration & implémentation d'IA, et sites web & SaaS augmentés à l'IA. Notre ambition est claire : accompagner les entreprises de toute la France dans l'IA appliquée. On construit comme une vraie équipe produit — du code en production, pas des promesses — avec l'envie de grandir vite. On voit grand.",
+  aboutEn:
+    "Axion-IA.com is an AI tech startup supporting businesses across the whole AI chain: training, 1-to-1 coaching, on-site audits, AI integration & implementation, and AI-augmented websites & SaaS. Our ambition is clear: support companies across France in applied AI. We build like a real product team — code in production, not promises — eager to grow fast. We think big.",
+
+  /** Pourquoi rejoindre l'équipe — bénéfices candidat concrets. */
+  whyJoin: [
+    {
+      icon: "🚀",
+      titleFr: "Du code en prod, pas des slides",
+      titleEn: "Real code, not slides",
+      textFr:
+        "Vos projets servent vraiment : vous voyez le résultat tourner chez de vrais clients.",
+      textEn: "Your work actually ships — you see it running at real clients.",
+    },
+    {
+      icon: "🎯",
+      titleFr: "Vous portez vos sujets de A à Z",
+      titleEn: "You own your work end to end",
+      textFr:
+        "Celui qui audite est celui qui code et qui forme. Pas de silos, pas de junior qui hérite d'un truc bricolé.",
+      textEn:
+        "Whoever audits is the one who codes and trains. No silos, no junior inheriting a hacked-together project.",
+    },
+    {
+      icon: "🧠",
+      titleFr: "Vous montez vite en compétence",
+      titleEn: "You level up fast",
+      textFr:
+        "IA de pointe au quotidien, et nous vous formons sur ce que vous ne connaissez pas encore.",
+      textEn: "Cutting-edge AI every day, and we train you on what you don't know yet.",
+    },
+    {
+      icon: "🤝",
+      titleFr: "Autonomie + franchise",
+      titleEn: "Autonomy + straight talk",
+      textFr:
+        "Peu de réunions, beaucoup de confiance. On dit ce qui marche, ce qui ne marchera pas, et on livre.",
+      textEn: "Few meetings, lots of trust. We say what works, what won't, and we ship.",
+    },
+  ] as ReadonlyArray<WhyJoinCard>,
+
+  /** Où on bosse — ancrage géographique. */
+  hqTitleFr: "Où on bosse 🏔️",
+  hqTitleEn: "Where we work 🏔️",
+  hqTextFr:
+    "Siège à Grenoble, missions partout en France. Beaucoup de postes sont en remote ou hybride, et nos formateurs interviennent par secteur.",
+  hqTextEn:
+    "Headquartered in Grenoble, missions across France. Many roles are remote or hybrid, and our trainers work by sector.",
+
+  /** Version condensée (encart sur chaque page offre). */
+  shortAboutFr:
+    "Axion-IA.com, startup tech IA qui accompagne les entreprises sur l'IA : formations, 1 to 1, audits, intégration/implémentation d'IA et sites web & SaaS augmentés à l'IA. Ici on code pour de vrai et on voit grand.",
+  shortAboutEn:
+    "Axion-IA.com, a human-sized tech company in Isère making AI operational. Here you code for real, own your work end to end, and grow fast.",
+
+  /** Bloc « accompagnement » affiché sur chaque offre — 2 parties : formation + intégration. */
+  onboardingTitleFr: "Comment nous vous accompagnons 🤝",
+  onboardingTitleEn: "How we support you 🤝",
+  formationLabelFr: "🎓 Votre formation",
+  formationLabelEn: "🎓 Your training",
+  formationFr:
+    "Dès votre arrivée, nous vous formons à nos méthodes et à nos outils. Vous montez en compétence progressivement, accompagné·e par l'équipe — nous prenons le temps qu'il faut pour que vous soyez vraiment à l'aise.",
+  formationEn:
+    "From day one, we train you on our methods and tools. You ramp up step by step, supported by the team — we take the time you need to get truly comfortable.",
+  integrationLabelFr: "🤝 Votre intégration",
+  integrationLabelEn: "🤝 Your onboarding",
+  integrationFr:
+    "Votre intégration est pensée pour que vous soyez à l'aise avant d'être autonome : vous n'êtes jamais lâché·e dans le grand bain, et vous avez toujours quelqu'un vers qui vous tourner.",
+  integrationEn:
+    "Onboarding is designed so you feel confident before going solo: you're never thrown in at the deep end, and there's always someone to turn to.",
+} as const;

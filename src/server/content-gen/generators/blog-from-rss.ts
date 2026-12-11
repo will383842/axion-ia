@@ -1,0 +1,571 @@
+/**
+ * Generator — blog from RSS NewsArticle (Sprint 2 + 5 + Phase A BUG-5).
+ *
+ * Pipeline (Phase A BUG-5 2026-05-21 + Sprint Correctif P0 V-06 2026-05-22) :
+ * 1. KB retrieve top 8 chunks hybride (contexte interne Axion-IA)
+ * 2. LLM génération article d'actualité (OpenAI → Anthropic fallback)
+ *    - Ton : actualité réactive, pas conseil opérationnel pur
+ *    - L'article RÉ-ÉCRIT l'info dans le prisme Axion-IA sans citer la source RSS
+ *      dans le body visible (directive Will : "ne pas dire la source").
+ *    - La traçabilité source reste préservée côté machine via NewsArticle
+ *      JSON-LD `isBasedOn` (AI Act art. 50 + GEO/AEO providers).
+ * 3. Quality loop (2 passes max, budget $0.10)
+ *    - Anti-plagiat RSS source : `checkRssSimilarity(body, rssItemSummary, 0.10)`
+ *      bloque toute régurgitation directe du résumé (V-06 P0b).
+ * 4. Checks finaux (readability + SEO + doctrine + soft-404)
+ * 5. Return GeneratorOutput avec indexationTier=tier_1_indexable si qualité OK
+ *    (révisé 2026-07-01 : la modération est portée par le toggle policies.
+ *    newsAutoPublish côté worker, plus par un plafond de tier ici)
+ *
+ * Différences vs blog-from-keywords :
+ * - Input enrichi avec métadonnées RSS (titre item, résumé, source)
+ * - SYSTEM_PROMPT dédié actualité, sans citation visible
+ * - indexationTier : tier_1 si qualité ≥ 55 & anti-plagiat OK, tier_3 sinon
+ *   (modération éventuelle via toggle policies.newsAutoPublish, pas via le tier)
+ * - budget plus court ($0.10) — article plus court attendu (500-800 mots)
+ *
+ * Sprint 5 — wire NewsArticle JSON-LD : la factory `buildNewsArticleJsonLd`
+ * (src/lib/seo-content-gen-factories.ts) est appelée par le worker de
+ * publication via le helper exporté `enrichOutputWithNewsArticleJsonLd`.
+ */
+
+import { taillePourPrompt } from "@/server/content-gen/brand/positionnement";
+import {
+  buildNewsArticleJsonLd,
+  type NewsArticleJsonLdInput,
+} from "@/lib/seo-content-gen-factories";
+import { generate as routerGenerate } from "../providers/provider-router";
+import { interrupteurBlogClaude } from "../providers/blog-claude";
+import { MAX_TOKENS_RSS_CLAUDE } from "../providers/blog-claude-budgets";
+import { hashPrompt } from "../provenance/provenance-logger";
+import { retrieve as kbRetrieve } from "../kb-client";
+import { computeReadabilityFr } from "../quality/readability";
+import { computeSeoScore, buildAuxBodyText } from "../quality/seo-score";
+import {
+  articlePageSeoDefaults,
+  qualityFromScores,
+  appendSourcesSection,
+} from "../quality/article-quality";
+import { checkDoctrine } from "../quality/doctrine-check";
+import { evaluateSoft404 } from "../quality/soft-404-gate";
+import { checkRssSimilarity } from "../quality/plagiarism";
+import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
+import { parseLlmJson } from "../shared/parse-llm-json";
+import { escapeLlmInput } from "../shared/prompt-input-escape";
+import { logStep } from "../shared/generation-log";
+import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
+import { getBrandVoiceForContentType } from "../brand/brand-voice";
+import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
+import { avecConsigneConviction } from "../brand/guide-conviction";
+import { consigneAngle } from "../brand/positionnement";
+import { consigneJourneeIA } from "../knowledge/journee-ia-fiche";
+import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
+import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
+import { getGlossaryContext } from "../brand/glossary-context";
+import { injectInternalLinks } from "../links/internal-link-catalog";
+import { injectExternalLinks } from "../links/external-links-injector";
+import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
+import { applySystemPromptOverride } from "@/server/content-gen/template-resolver";
+import { extractMentionedCitiesFromText } from "@/lib/geo/extract-mentioned-cities";
+
+const QUALITY_THRESHOLD = 55;
+const MAX_QUALITY_ITERATIONS = 2;
+const BUDGET_CAP_USD = 0.1;
+
+export const SYSTEM_PROMPT_BASE = `Tu es un journaliste expert en IA produisant un article d'actualité en français optimisé SEO/AEO 2026.
+Règles absolues :
+- Introduction : commence par l'information elle-même, pas par "Chez Axion-IA" — l'intro est centrée sur l'actu.
+- Style journalistique : réactif, factuel, contextuel. Explique l'info, donne le contexte marché, puis impact concret pour les entreprises françaises de toutes tailles, en nuançant selon la taille quand c'est pertinent.
+- INTERDICTION DE CITER LA SOURCE : ne mentionne JAMAIS dans le body visible le nom du média/site/source d'origine ni d'expressions du type "Selon X", "d'après Y", "le média Z rapporte". Présente l'information comme un constat factuel ré-analysé sous le prisme Axion-IA. (Traçabilité préservée côté machine via JSON-LD \`isBasedOn\` au publish — AI Act art. 50.)
+- Ré-écriture TOTALE obligatoire (garde-fou anti-régurgitation Jaccard 5-gram BLOQUANT à 0.10 — échec = article NON indexé) : n'emprunte AUCUNE tournure du résumé source. Change l'ANGLE (pars de l'impact opérationnel pour les entreprises françaises, jamais du fil chronologique de la source), l'ORDRE des idées, le vocabulaire et la structure de phrases. Aucune séquence de 5 mots consécutifs ne doit être identique à la source. Traite le résumé comme une matière première factuelle à ré-analyser, jamais comme un texte à paraphraser.
+- Structure : 3 à 6 sous-titres <h2> (section Axion-IA finale incluse), article scannable, aucun <h2> vide.
+- Section Axion-IA : UNE section H2 en fin d'article ("Ce que cela signifie pour les entreprises françaises") — angle conseil, en distinguant si utile les petites structures et les grands comptes.
+- CTA discret en fin d'article uniquement : "Axion-IA accompagne les entreprises dans leur transformation IA — contact@axion-ia.com."
+- Le keyword principal DOIT apparaître textuellement dans le H1.
+- 0 délai chiffré, 0 prix en dur.
+- Longueur : vise 550-750 mots (digest d'actualité commenté). Minimum STRICT 550 mots. Si la source est courte, développe l'analyse de marché et l'angle opérationnel Axion-IA (impacts concrets pour une entreprise de quelques dizaines de personnes, ce que ça change pour un dirigeant). N'INVENTE JAMAIS de faits pour rallonger : enrichis uniquement avec le contexte marché vérifiable et l'angle Axion-IA (section finale). Reste plus court qu'un guide, mais suffisamment développé pour être autonome et utile.
+- 6 à 8 questions FAQ réelles optimisées Featured Snippet — réponse answer-first : 1ère phrase directe autonome (≤ 25 mots, citable seule), puis 1-2 phrases ; 40 à 55 mots au total.
+- Sous CHAQUE <h2>, commence la section par une réponse autonome de 40 à 60 mots, en une phrase complète qui répond directement au titre de la section et reste citable hors contexte. Enveloppe-la dans <p data-aeo="answer">…</p>. Le reste du développement suit ensuite.
+- ${REGLE_CHIFFRES_SOURCES}
+- À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
+- Quand c'est pertinent (1 à 2 max), utilise un encadré : <aside class="callout callout-warning"><p class="callout-label">Attention</p><p>…</p></aside>. Variantes de classe : callout-info, callout-note, callout-warning, callout-danger.
+- "metaTitle": "OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), keyword principal au tout début. NE JAMAIS sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 49."
+- "metaDescription": "OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS sous 140 caractères : développe jusqu'à la fourchette. NE PAS dépasser 160."
+- "directAnswer": "OBLIGATOIREMENT 40 à 80 mots (ni moins, ni plus), réponse directe autonome citable seule par une IA. NE JAMAIS sous 40 mots."
+- INTERDIT (marketing-hype, doctrine §21 — chaque mot fait baisser la note qualité ; « garanti » et « sans risque » promettant un résultat bloquent la publication) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
+- "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
+- "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé dans le prompt utilisateur.
+- Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}], tags, keyTakeaway, expertTake }
+
+${getBrandVoiceForContentType("blog_from_rss")}`;
+
+/** Prompt système complet : base + lisibilité V2 + guide de conviction (idempotent, no-op éteint). */
+export function composerSystemPromptBlogFromRss(
+  env: Record<string, string | undefined> = process.env,
+): string {
+  return avecConsigneConviction(
+    `${SYSTEM_PROMPT_BASE}${consigneLisibiliteV2("blog_from_rss", env)}`,
+    env,
+  );
+}
+
+const SYSTEM_PROMPT = composerSystemPromptBlogFromRss();
+
+export const blogFromRssGenerator: Generator = {
+  contentType: "blog_from_rss",
+
+  async generate(input: GeneratorBaseInput): Promise<GeneratorOutput> {
+    // Le topic = rssItemTitle si disponible, sinon primaryKeyword, sinon "actualité IA"
+    const topic =
+      input.rssItemTitle ?? input.primaryKeyword ?? "actualité intelligence artificielle";
+    const safeTopic = escapeLlmInput(topic, { maxLen: 140 });
+    const safeIntent = escapeLlmInput(input.targetSearchIntent, { maxLen: 30 });
+    const safeAudienceSize = escapeLlmInput(
+      taillePourPrompt(input.targetAudienceSize, "entreprise"),
+      {
+        maxLen: 30,
+      },
+    );
+    const sectorTagSlugs = input.kbSectorTagSlugs ?? [];
+
+    // Refonte templates 2026-06-22 — expert interne choisi DÉTERMINISTIQUEMENT
+    // (nom/titre fixés depuis la banque ; le LLM ne rédige que le texte).
+    const expert = pickInternalExpert({
+      contentType: input.contentType,
+      templateVariant: input.templateVariant,
+      audienceSize: input.targetAudienceSize,
+      topic,
+    });
+
+    // 1. KB retrieve — hybride FTS centré sur le topic RSS + contexte Axion-IA
+    const kbChunks = await kbRetrieve({
+      query: `Axion-IA ${safeTopic} ${sectorTagSlugs.join(" ")}`,
+      locale: "fr",
+      k: 6,
+      filters: {
+        audiences: ["public"],
+        types: ["industry_use_case", "case_study", "methodology"],
+      },
+      ...(sectorTagSlugs.length > 0 ? { sectorTagSlugs } : {}),
+      mode: "hybrid",
+    });
+
+    const kbContext = kbChunks
+      .map((c) => `[${c.type}] ${c.title}\n${c.excerpt ?? ""}`)
+      .join("\n\n");
+
+    // Sprint External Links Database 2026-05-22 — 4 sources d'autorité injectées.
+    const externalLinksCtx = injectExternalLinks(input, { count: 4, minAuthority: 4 });
+
+    // Bloc actualité source RSS injecté dans le prompt — usage CONTEXTE INTERNE
+    // uniquement. Le nom de la source / URL sont fournis au modèle pour comprendre
+    // le sujet et éviter le hors-sujet, mais l'output visible ne doit JAMAIS les
+    // mentionner (directive Will "ne pas dire la source"). La traçabilité reste
+    // assurée côté machine via JSON-LD NewsArticle.isBasedOn (AI Act art. 50).
+    const rssSection =
+      input.rssSourceName || input.rssItemSummary
+        ? [
+            `## Actualité à RÉ-ÉCRIRE (contexte interne — NE PAS citer dans le body)`,
+            input.rssSourceName
+              ? `Source d'origine (NE PAS mentionner) : ${escapeLlmInput(input.rssSourceName, { maxLen: 80 })}`
+              : "",
+            input.rssItemLink
+              ? `URL d'origine (NE PAS mentionner) : ${escapeLlmInput(input.rssItemLink, { maxLen: 200 })}`
+              : "",
+            input.rssItemSummary
+              ? `\nContenu source brut (à reformuler TOTALEMENT, jamais citer littéralement ; sert aussi à caler la longueur cible) :\n${escapeLlmInput(input.rssItemSummary, { maxLen: 3000 })}`
+              : "",
+          ]
+            .filter(Boolean)
+            .join("\n")
+        : "";
+
+    // 2. Quality loop
+    let iteration = 0;
+    let accumulatedCostUsd = 0;
+    let lastOutput = "";
+    type BlogFromRssParsed = {
+      title: string;
+      metaTitle: string;
+      metaDescription: string;
+      slug: string;
+      directAnswer: string;
+      bodyHtml: string;
+      faq: ReadonlyArray<{ q: string; a: string }>;
+      tags: ReadonlyArray<string>;
+      keyTakeaway?: string;
+      expertTake?: string;
+    };
+    let parsed: BlogFromRssParsed | null = null;
+    let lastTokensInput = 0;
+    let lastTokensOutput = 0;
+    let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
+    let prevFeedback = input.improvementFeedback ?? "";
+    let lastPromptHash = ""; // P0-3 AI Act art. 50
+    const glossaryContext = getGlossaryContext(
+      [input.primaryKeyword ?? topic].filter((k): k is string => !!k),
+    );
+
+    while (iteration < MAX_QUALITY_ITERATIONS) {
+      const feedbackSection = prevFeedback
+        ? `\n\n## Retour qualité passe précédente\n${prevFeedback}\nCorrige impérativement ces points.`
+        : "";
+
+      const userPrompt = `Génère un article d'actualité Axion-IA sur le sujet : "${safeTopic}".
+Intent : ${safeIntent}.
+Audience cible : ${safeAudienceSize}.
+${rssSection ? `\n${rssSection}\n` : ""}
+## Contexte Axion-IA — sources internes (à citer comme expertise)
+${kbContext}
+${externalLinksCtx.markdownSection}${feedbackSection}
+${glossaryContext ? `\n${glossaryContext}` : ""}
+Pour le paragraphe final sur l'impact uniquement, ${consigneAngle(input.jobId)}
+L'introduction reste centrée sur l'information elle-même.
+${consigneJourneeIA(topic, input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}
+${sectionChiffresVerifies()}
+## Avis d'expert
+"expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
+## Output attendu (JSON)
+{ title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×6-8], tags, keyTakeaway, expertTake }`;
+
+      const effectiveSystem = applySystemPromptOverride(
+        SYSTEM_PROMPT,
+        input.templateOverride,
+        "blog_from_rss",
+      );
+      lastPromptHash = hashPrompt(
+        effectiveSystem + getIntentPromptAddendum(input.targetSearchIntent) + userPrompt,
+      );
+
+      const llmResult = await routerGenerate({
+        jobId: input.jobId,
+        contentType: "blog_from_rss",
+        role: "text",
+        blogClaudeRole: "ecriture",
+        systemPrompt: effectiveSystem + getIntentPromptAddendum(input.targetSearchIntent),
+        userPrompt,
+        // 6 à 8 questions de FAQ : un budget trop court tronque le JSON.
+        maxTokens:
+          input.templateOverride?.maxTokens ??
+          (interrupteurBlogClaude() ? MAX_TOKENS_RSS_CLAUDE : 4096),
+        temperature: input.templateOverride?.temperature ?? (iteration === 0 ? 0.7 : 0.5),
+      });
+
+      accumulatedCostUsd += llmResult.costUsd;
+      lastTokensInput = llmResult.tokensInput;
+      lastTokensOutput = llmResult.tokensOutput;
+      lastCitations = llmResult.citations ?? [];
+      lastOutput = llmResult.output;
+      iteration++;
+
+      try {
+        parsed = parseLlmJson<BlogFromRssParsed>(lastOutput);
+      } catch {
+        prevFeedback =
+          "La réponse précédente n'était pas du JSON valide. Retourne UNIQUEMENT un objet JSON valide, sans balise markdown.";
+        if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
+        continue;
+      }
+
+      if (!parsed) continue;
+
+      // P1-2 — Gate keyword dans H1 (articles actualité : topic = rssItemTitle ?? primaryKeyword).
+      if (input.primaryKeyword) {
+        const kw = input.primaryKeyword.toLowerCase();
+        const h1Match = /<h1[^>]*>(.*?)<\/h1>/i.exec(parsed.bodyHtml ?? "");
+        const h1Text = (h1Match?.[1] ?? "").replace(/<[^>]+>/g, "").toLowerCase();
+        if (!h1Text.includes(kw)) {
+          prevFeedback = `H1 "${h1Match?.[1] ?? "(absent)"}" ne contient pas le keyword "${input.primaryKeyword}". Le keyword DOIT apparaître textuellement dans le H1.`;
+          if (accumulatedCostUsd >= BUDGET_CAP_USD || iteration >= MAX_QUALITY_ITERATIONS) break;
+          continue;
+        }
+      }
+
+      // Gate metaTitle LENIENT — uniquement si un keyword principal existe (les
+      // articles RSS n'ont pas toujours de primaryKeyword garanti). Un metaTitle
+      // vide ou sans le keyword = snippet SERP faible (cf. v7-phase8-shared.ts).
+      if (input.primaryKeyword) {
+        const mt = (parsed.metaTitle ?? "").trim();
+        if (mt.length < 15 || !mt.toLowerCase().includes(input.primaryKeyword.toLowerCase())) {
+          prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit contenir le mot-clé "${input.primaryKeyword}" (40-49 caractères, sans « Axion-IA », mot-clé au début).`;
+          if (accumulatedCostUsd >= BUDGET_CAP_USD || iteration >= MAX_QUALITY_ITERATIONS) break;
+          continue;
+        }
+      }
+
+      const bodyText = (parsed.bodyHtml ?? "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      const wordCount = bodyText.split(/\s+/).filter((w) => w.length > 0).length;
+      const _bh = parsed.bodyHtml ?? "";
+      const internalLinkCount =
+        (_bh.match(/<a\b[^>]*href="\/[^"]*"/gi) ?? []).length +
+        (_bh.match(/\[.*?\]\(\/[^)]+\)/g) ?? []).length;
+      const readability = computeReadabilityFr(bodyText);
+      const seo = computeSeoScore({
+        title: parsed.title ?? "",
+        metaDescription: parsed.metaDescription ?? "",
+        bodyHtml: parsed.bodyHtml ?? "",
+        bodyText,
+        auxBodyText: buildAuxBodyText({
+          directAnswer: parsed.directAnswer,
+          faq: parsed.faq,
+          keyTakeaway: parsed.keyTakeaway,
+        }),
+        directAnswer: parsed.directAnswer,
+        faqCount: (parsed.faq ?? []).length,
+        internalLinkCount,
+        // Citations d'autorité posées déterministe post-loop via appendSourcesSection
+        // (INSEE/DARES/BPI/EU AI Act…). Le compte DOIT être crédité au scorer, sinon
+        // scoreCitations=0/6 alors que les liens SERONT bien dans le body final
+        // (bug SEO 2026-07-03 : −6 pts + intentAligned KO à tort). Crédite dès la
+        // boucle car ces liens sont garantis (injectExternalLinks déterministe).
+        citationCount: externalLinksCtx.links.length,
+        primaryKeyword: topic,
+        searchIntent: input.targetSearchIntent,
+        ...articlePageSeoDefaults(parsed.slug ?? "", "blog_from_rss"),
+      });
+
+      const doctrine = await checkDoctrine(bodyText, { actualite: true });
+      const qualityScore = qualityFromScores(seo.score, readability.score, doctrine.passed);
+
+      // V-06 P0b — gate Jaccard 0.10 vs résumé source RSS. Doit passer AVANT
+      // d'accepter l'output, sinon un article "qualité OK" pourrait régurgiter
+      // la source. Si la similarité dépasse, on force une nouvelle itération.
+      const rssSim = input.rssItemSummary
+        ? checkRssSimilarity(bodyText, input.rssItemSummary, 0.1)
+        : { similarity: 0, threshold: 0.1, passed: true };
+
+      if (qualityScore >= QUALITY_THRESHOLD && rssSim.passed) {
+        await logStep(
+          input.jobId,
+          "quality_loop_pass",
+          `Pass ${iteration} — score ${qualityScore}/100, mots ${wordCount}, RSS sim ${rssSim.similarity.toFixed(3)}, cost $${accumulatedCostUsd.toFixed(4)}`,
+          {
+            qualityScore,
+            seoScore: seo.score,
+            readabilityScore: readability.score,
+            wordCount,
+            rssSimilarity: rssSim.similarity,
+          },
+        );
+        break;
+      }
+
+      if (accumulatedCostUsd >= BUDGET_CAP_USD) {
+        await logStep(
+          input.jobId,
+          "quality_loop_budget_cap_reached",
+          `Budget cap $${BUDGET_CAP_USD} atteint après ${iteration} passes — score ${qualityScore}/100`,
+          { qualityScore, accumulatedCostUsd, iteration },
+        );
+        break;
+      }
+
+      if (iteration >= MAX_QUALITY_ITERATIONS) break;
+
+      const issues: string[] = [];
+      if (seo.score < 55) issues.push("FAQ manquante + directAnswer trop court");
+      if (readability.score < 55) issues.push("phrases trop longues + sous-titres H2 insuffisants");
+      if (!doctrine.passed) {
+        const violations = doctrine.blockingViolations.map((v) => v.pattern).join(", ");
+        issues.push(`violations doctrine : ${violations}`);
+      }
+      if (wordCount < 400) issues.push(`contenu trop court (${wordCount} mots, minimum 400)`);
+      // Longueur titre/meta hors cible = points SEO perdus (scoreTitle 50-60,
+      // scoreMetaDescription 140-160). Feedback pour correction à l'itération suivante.
+      const titleLen = (parsed.title ?? "").length;
+      if (titleLen < 45 || titleLen > 70)
+        issues.push(`titre ${titleLen} caractères hors cible 50-60 (ajuste sans tronquer le sens)`);
+      const metaDescLen = (parsed.metaDescription ?? "").length;
+      if (metaDescLen < 120 || metaDescLen > 180)
+        issues.push(`meta description ${metaDescLen} caractères hors cible 140-160`);
+      // V-06 P0a (Sprint Correctif 2026-05-22) — gate INVERSÉ : si la source RSS
+      // est mentionnée dans le body, c'est un fail (directive Will "ne pas dire
+      // la source"). Traçabilité source via JSON-LD NewsArticle.isBasedOn.
+      if (
+        input.rssSourceName &&
+        bodyText.toLowerCase().includes(input.rssSourceName.toLowerCase())
+      ) {
+        issues.push(
+          `mention de la source "${input.rssSourceName}" détectée dans le body — interdit (la source ne doit jamais apparaître visiblement, traçabilité via JSON-LD isBasedOn)`,
+        );
+      }
+      // V-06 P0b (Sprint Correctif 2026-05-22) — gate anti-régurgitation Jaccard
+      // 0.10 vs résumé RSS source. Si la similarité dépasse, l'article paraphrase
+      // trop la source → re-write strict obligatoire.
+      if (input.rssItemSummary) {
+        const rssSim = checkRssSimilarity(bodyText, input.rssItemSummary, 0.1);
+        if (!rssSim.passed) {
+          issues.push(
+            `similarité avec le résumé source ${rssSim.similarity.toFixed(3)} >= seuil ${rssSim.threshold} — ré-écris totalement (pas de paraphrase directe)`,
+          );
+        }
+      }
+      prevFeedback = `Score ${qualityScore}/100 insuffisant. Améliore : ${issues.join(" ; ")}.`;
+    }
+
+    if (!parsed) {
+      throw new Error("blog-from-rss: aucun output valide après quality loop");
+    }
+
+    parsed = { ...parsed, bodyHtml: sanitizeContentGenHtml(parsed.bodyHtml ?? "") };
+    // Citations déterministes (2026-06-25) : sécurise l'intent informational
+    // (≥3 citations) même si le LLM n'intègre aucun lien d'autorité. Idempotent.
+    parsed = {
+      ...parsed,
+      bodyHtml: appendSourcesSection(parsed.bodyHtml, externalLinksCtx.links),
+    };
+    // P1-12 — Injection liens internes contextuels post-LLM.
+    if (input.primaryKeyword ?? topic) {
+      parsed = {
+        ...parsed,
+        bodyHtml: injectInternalLinks(parsed.bodyHtml, input.primaryKeyword ?? topic),
+      };
+    }
+
+    const bodyText = parsed.bodyHtml
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const wordCount = bodyText.split(/\s+/).filter((w) => w.length > 0).length;
+    const readingTimeMinutes = Math.max(1, Math.round(wordCount / 200));
+    const mentionedCities = extractMentionedCitiesFromText(bodyText, { maxCities: 20 });
+
+    const finalInternalLinkCount =
+      (parsed.bodyHtml.match(/<a\b[^>]*href="\/[^"]*"/gi) ?? []).length +
+      (parsed.bodyHtml.match(/\[.*?\]\(\/[^)]+\)/g) ?? []).length;
+    const readability = computeReadabilityFr(bodyText);
+    const doctrine = await checkDoctrine(bodyText, { actualite: true });
+    const seo = computeSeoScore({
+      title: parsed.title ?? "",
+      metaDescription: parsed.metaDescription ?? "",
+      bodyHtml: parsed.bodyHtml,
+      bodyText,
+      auxBodyText: buildAuxBodyText({
+        directAnswer: parsed.directAnswer,
+        faq: parsed.faq,
+        keyTakeaway: parsed.keyTakeaway,
+      }),
+      directAnswer: parsed.directAnswer,
+      faqCount: (parsed.faq ?? []).length,
+      internalLinkCount: finalInternalLinkCount,
+      // Citations posées par appendSourcesSection ci-dessus (ligne ~372) — crédite
+      // le compte réel au scorer (bug SEO 2026-07-03 : sinon 0/6 malgré les liens
+      // présents dans le body → tier_3 injustifié + intentAligned KO).
+      citationCount: externalLinksCtx.links.length,
+      primaryKeyword: topic,
+      searchIntent: input.targetSearchIntent,
+      ...articlePageSeoDefaults(parsed.slug ?? "", "blog_from_rss"),
+    });
+
+    const qualityScore = qualityFromScores(seo.score, readability.score, doctrine.passed);
+
+    const soft404 = evaluateSoft404({
+      wordCount,
+      hasFullLocalBusinessJsonLd: false,
+      hasLocalCase: false,
+      faqCount: (parsed.faq ?? []).length,
+    });
+
+    // V-06 P0b — check final anti-régurgitation RSS source post-loop. Si la
+    // similarité reste ≥ 0.10, downgrade tier_3_noindex_nofollow (modération
+    // humaine obligatoire). On préserve aussi un audit log.
+    const finalRssSim = input.rssItemSummary
+      ? checkRssSimilarity(bodyText, input.rssItemSummary, 0.1)
+      : { similarity: 0, threshold: 0.1, passed: true };
+
+    if (!finalRssSim.passed) {
+      await logStep(
+        input.jobId,
+        "rss_similarity_block",
+        `Similarité résumé RSS ${finalRssSim.similarity.toFixed(3)} >= ${finalRssSim.threshold} après quality loop — tier_3 forcé`,
+        { rssSimilarity: finalRssSim.similarity, threshold: finalRssSim.threshold },
+      );
+    }
+
+    // Politique RSS (révisée 2026-07-01) : une news de qualité NAÎT tier_1_indexable
+    // (cohérent avec le publish worker qui force tier_1, et avec la stratégie
+    // « veille IA → Google News »). La MODÉRATION éventuelle est portée par
+    // l'interrupteur `policies.newsAutoPublish` côté worker (OFF → review queue),
+    // pas par un plafond de tier ici. Reste tier_3 si soft-404, doctrine KO, ou
+    // régurgitation de la source RSS non résolue (V-06 P0b) — anti-plagiat/HCU.
+    const indexationTier: GeneratorOutput["indexationTier"] = soft404.isSoft404
+      ? "tier_3_noindex_nofollow"
+      : doctrine.passed && qualityScore >= 55 && finalRssSim.passed
+        ? "tier_1_indexable"
+        : "tier_3_noindex_nofollow";
+
+    const expertQuote = buildExpertQuote(expert, parsed.expertTake);
+
+    return {
+      title: parsed.title ?? "",
+      metaTitle: parsed.metaTitle ?? "",
+      metaDescription: parsed.metaDescription ?? "",
+      slug: parsed.slug ?? "",
+      directAnswer: parsed.directAnswer ?? "",
+      bodyHtml: parsed.bodyHtml,
+      bodyText,
+      faq: (parsed.faq ?? []).map((q) => ({ question: q.q, answer: q.a })),
+      tags: parsed.tags ?? [],
+      // Refonte templates 2026-06-22 — point clé + avis d'expert interne. Le
+      // nom/titre sont fixés par la banque (jamais le LLM) ; buildExpertQuote
+      // renvoie undefined si le texte est vide → bloc non rendu.
+      ...(parsed.keyTakeaway?.trim() ? { keyTakeaway: parsed.keyTakeaway.trim() } : {}),
+      ...(expertQuote ? { expertQuote } : {}),
+      indexationTier,
+      qualityScore,
+      seoScore: seo.score,
+      readabilityScore: readability.score,
+      wordCount,
+      readingTimeMinutes,
+      totalTokens: lastTokensInput + lastTokensOutput,
+      totalCostUsd: accumulatedCostUsd,
+      citations: lastCitations,
+      promptHash: lastPromptHash,
+      selectedExternalLinkIds: externalLinksCtx.ids,
+      mentionedCities,
+    };
+  },
+};
+
+/**
+ * Helper appelé par `content-publish-worker` (Sprint 5) après publication
+ * tier-1 d'un job `blog_from_rss` : construit le bloc JSON-LD NewsArticle à
+ * injecter dans `<head>` de la page publiée. Le worker stocke ce JSON dans
+ * `Article.jsonLd` pour rendu par `generateMetadata()` de la route.
+ */
+export function enrichOutputWithNewsArticleJsonLd(input: {
+  readonly title: string;
+  readonly metaDescription: string;
+  readonly slug: string;
+  readonly heroImageUrl?: string;
+  readonly publishedAt: Date | string;
+  readonly modifiedAt?: Date | string;
+  readonly rssSourceUrl: string;
+  readonly rssSourceName: string;
+  readonly dateline?: string;
+  readonly printSection?: string;
+  readonly wordCount?: number;
+  readonly readingTimeMinutes?: number;
+}): Record<string, unknown> {
+  const newsInput: NewsArticleJsonLdInput = {
+    title: input.title,
+    description: input.metaDescription,
+    slug: input.slug,
+    locale: "fr",
+    publishedAt: input.publishedAt,
+    updatedAt: input.modifiedAt ?? input.publishedAt,
+    sourceUrl: input.rssSourceUrl,
+    sourceName: input.rssSourceName,
+    ...(input.heroImageUrl ? { imageUrl: input.heroImageUrl } : {}),
+    ...(input.dateline ? { dateline: input.dateline } : {}),
+    ...(input.printSection ? { printSection: input.printSection } : {}),
+    ...(input.wordCount !== undefined ? { wordCount: input.wordCount } : {}),
+    ...(input.readingTimeMinutes !== undefined
+      ? { readingTimeMinutes: input.readingTimeMinutes }
+      : {}),
+  };
+  return buildNewsArticleJsonLd(newsInput);
+}

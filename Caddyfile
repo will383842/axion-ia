@@ -1,0 +1,159 @@
+# Caddyfile production Axion-IA — patch D2 cert 2026-05-08.
+#
+# ⛔ 2026-10-08 : CE FICHIER N'EST PAS SUR LE CHEMIN DU SITE. En production, axion-ia.com passe par
+# Traefik (proxy Coolify) jusqu'au serveur Next (`compress: false`) ; c'est Cloudflare qui
+# compresse. Le seul Caddy du VPS est celui de l'audit (`axion-audit-caddy`). Les mentions
+# ci-dessous (compression, `precompressed`) décrivent une architecture qui n'est plus en place ;
+# la précompression du build est désactivée (scripts/precompress-static.ts). Gardé pour mémoire.
+#
+# Reverse-proxy en frontal de Next 16 standalone (port 3000) avec :
+#   - TLS auto via Let's Encrypt (zero config)
+#   - HTTP/3 (QUIC) auto-activé
+#   - Brotli + Gzip compression (préfère Brotli)
+#   - Headers immutable sur assets statiques /_next/static/*
+#   - Vary header (RSC + Accept-Encoding) pour cache CDN propre
+#   - Server-Timing pour debug perf en dev
+#
+# Aligné ADR 0009 (Hetzner CPX32 + Coolify + Caddy 2 + Cloudflare Free).
+# Cloudflare en amont : Caddy reçoit le HTTPS terminé Cloudflare → Caddy
+# applique les directives compress/headers → forward vers Next localhost:3000.
+#
+# Pré-requis :
+#   - DNS axion-ia.com pointe vers Cloudflare (proxied)
+#   - Cloudflare SSL/TLS mode = Full (strict) — certificate Let's Encrypt
+#     côté Caddy honoré par CF
+#   - Coolify expose port 80+443 vers internet
+#
+# Test local :
+#   caddy run --config Caddyfile
+
+{
+	# Logs structurés JSON pour ingestion Coolify / observability
+	log {
+		output stdout
+		format json
+		level INFO
+	}
+
+	# Auto HTTPS Let's Encrypt
+	auto_https on
+
+	# HTTP/3 enabled by default in Caddy 2.7+
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+axion-ia.com, www.axion-ia.com {
+	# Redirige www → apex pour signal canonical SEO
+	@www host www.axion-ia.com
+	redir @www https://axion-ia.com{uri} permanent
+
+	# Brotli (préféré) + Gzip fallback.
+	# Audit Web Vitals 2026-05-15 §1.5 — niveau 6 → 9 : ratio ~+3-7 % sur les
+	# HTML/JSON longs (gain LCP -50 à -120 ms sur HTML pSEO villes ~80-150 KB),
+	# CPU runtime acceptable (level 9 ~2-3× level 6, level 11 ~10× — éliminé).
+	# `minimum_length 4096` évite de compresser les petits assets où le gain
+	# est négatif (overhead du header > économie). HTML pSEO villes > 4 KB.
+	#
+	# V-04 P6 2026-05-22 — Pre-compression build-time Brotli 11 + Gzip 9 :
+	# scripts/precompress-static.ts génère `.br` (qualité 11, ratio max) et
+	# `.gz` (qualité 9) à côté des assets `.next/static/**`. Caddy `encode`
+	# en runtime préserve la compatibilité (fallback Brotli 9 pour les routes
+	# dynamiques HTML/RSC) mais pour servir directement les `.br`/`.gz` pre-
+	# compressés, il faudrait basculer `/_next/static/*` en `file_server` au
+	# lieu de reverse_proxy (sous-jacent Next standalone). Cette bascule est
+	# DIFFÉRÉE — l'effort opérationnel (mounter .next/static dans Caddy via
+	# bind-mount Docker, tester live-reload pipeline GHCR) > le gain estimé
+	# (~5-10 % bande passante sur les chunks JS, déjà très bien compressés
+	# par Brotli 9 runtime de Caddy). Quand la bascule sera faite, ajouter :
+	#   handle_path /_next/static/* {
+	#     root * /var/www/_next/static
+	#     file_server { precompressed br gzip }
+	#   }
+	# La pré-compression build-time est néanmoins maintenue car :
+	#   - Caddy `encode` peut consommer `.br` via le module précompressé tiers
+	#     (caddy-server/replace-response — futur)
+	#   - Si on bascule un jour vers un CDN type Bunny/Fastly avec pull, les
+	#     `.br`/`.gz` sont directement servis.
+	encode {
+		zstd
+		br 9
+		gzip 6
+		minimum_length 4096
+	}
+
+	# Headers de sécurité supplémentaires (en complément Next.config.ts).
+	# Caddy applique APRÈS Next, donc les directives Next priment sur les CSP/HSTS.
+	header {
+		# Performance
+		Server "Caddy"
+		# CDN-friendly Vary (next.config.ts émet déjà mais redondance OK)
+		Vary "Accept-Encoding, RSC, Next-Router-State-Tree, Next-Router-Prefetch"
+	}
+
+	# Assets statiques Next 16 — immutable cache long max-age (1 an).
+	# Les hashes dans les URLs garantissent invalidation auto au build suivant.
+	@nextStatic path /_next/static/*
+	header @nextStatic {
+		Cache-Control "public, max-age=31536000, immutable"
+	}
+
+	# Public assets (favicon, robots.txt, opengraph fallback, etc.) — 1 jour.
+	@publicAssets path *.ico *.png *.svg *.webp *.avif *.woff2 *.txt
+	header @publicAssets {
+		Cache-Control "public, max-age=86400"
+	}
+
+	# Reverse proxy vers Next 16 standalone server.
+	reverse_proxy localhost:3000 {
+		# Forward des headers réels (IP client + protocole)
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+
+		# Health check passive (Caddy détecte 502/503 et retire de la pool)
+		health_uri /api/healthz
+		health_interval 30s
+		health_timeout 5s
+	}
+}
+
+# ─── Monitoring sous-domaines (Sprint 23 / M11) ─────────────────────────────
+# Reverse-proxy chaque outil self-hosted sur son sous-domaine.
+# Cloudflare proxied (DDoS basic + caching).
+
+sentry.axion-ia.com {
+	encode zstd br gzip
+	reverse_proxy localhost:9000 {
+		flush_interval -1
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
+
+plausible.axion-ia.com {
+	encode zstd br gzip
+	reverse_proxy localhost:8000
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options nosniff
+		# Plausible script.js doit être cacheable côté browser
+		Cache-Control "public, max-age=86400"
+	}
+}
+
+uptime.axion-ia.com {
+	encode zstd br gzip
+	reverse_proxy localhost:3001
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+	}
+}

@@ -1,0 +1,70 @@
+/**
+ * UNE seule règle d'indexabilité d'un article de blog / guide, partagée par le plan du site et par la page.
+ *
+ * Règle : « une page indexable est dans son plan, une page hors plan est noindex ».
+ *
+ * DÉCISION (plan-maître point 6, « barrière non rétroactive ») : la barrière de note ne met JAMAIS en noindex un
+ * article déjà publié et indexable. Un article publié AVANT `BARRIERE_NOTE_DEPUIS` reste indexable ET est au plan,
+ * quelle que soit sa note (nulle ou < 70 comprises) : la règle « page ↔ plan » tient dans ce sens. Seuls les
+ * articles publiés À PARTIR de cette date doivent atteindre `BLOG_SITEMAP_MIN_QUALITY_SCORE` ; en dessous, ils sont
+ * `noindex, follow` et hors plan jusqu'à ce que leur note les rattrape. Sans date de publication : traité comme
+ * existant (jamais de sortie d'index par défaut de donnée).
+ *
+ * Périmètre : articles de base (`Article`), non « actualité ». Les articles du système de fichiers n'ont pas de
+ * note : ils sont dans le plan sans condition (inchangé). Le filtre « étude de cas non conforme » reste propre
+ * à la page et au plan (`casAMasquer` / `slugsCasNonConformes`).
+ */
+
+/** Date de la décision : les articles publiés avant ne sont jamais soumis à la barrière de note. */
+export const BARRIERE_NOTE_DEPUIS = new Date("2026-12-09T00:00:00.000Z");
+
+/** Plancher de qualité du plan blog (lot 9, audit 24/10/2026). */
+export const BLOG_SITEMAP_MIN_QUALITY_SCORE = 70;
+
+export type IndexationTierDb =
+  "tier_1_indexable" | "tier_2_noindex_follow" | "tier_3_noindex_nofollow";
+
+export interface ArticleIndexabilite {
+  readonly indexationTier: IndexationTierDb | null | undefined;
+  readonly isNews?: boolean | null | undefined;
+  readonly qualityScore: number | null | undefined;
+  /** Date de publication ; absente = article existant (barrière non appliquée). */
+  readonly publishedAt?: Date | string | null | undefined;
+}
+
+/** Fragment `where` Prisma du plan blog : la MÊME règle que `articleDansLePlanBlog`. */
+export const WHERE_ARTICLE_DANS_LE_PLAN_BLOG = {
+  indexationTier: "tier_1_indexable" as const,
+  isNews: false as const,
+  OR: [
+    { qualityScore: { gte: BLOG_SITEMAP_MIN_QUALITY_SCORE } },
+    { publishedAt: null },
+    { publishedAt: { lt: BARRIERE_NOTE_DEPUIS } },
+  ],
+};
+
+/** Vrai si la barrière de note s'applique à cet article (publié à partir de la date de décision). */
+export function barriereApplicable(publishedAt: Date | string | null | undefined): boolean {
+  if (publishedAt === null || publishedAt === undefined) return false;
+  const t = new Date(publishedAt).getTime();
+  return Number.isFinite(t) && t >= BARRIERE_NOTE_DEPUIS.getTime();
+}
+
+/** Un article de base est-il dans `sitemap-blog.xml` (hors filtre « étude de cas ») ? */
+export function articleDansLePlanBlog(a: ArticleIndexabilite): boolean {
+  if (a.indexationTier !== "tier_1_indexable" || a.isNews === true) return false;
+  if (!barriereApplicable(a.publishedAt)) return true;
+  return typeof a.qualityScore === "number" && a.qualityScore >= BLOG_SITEMAP_MIN_QUALITY_SCORE;
+}
+
+/**
+ * Tier effectif servi par la page : un tier 1 NOUVEAU (publié depuis la barrière) hors plan devient tier 2
+ * (`noindex, follow`). Un article existant n'est jamais dégradé. Les autres tiers et les actualités sont inchangés.
+ */
+export function tierEffectifArticle(a: ArticleIndexabilite): IndexationTierDb {
+  const tier = a.indexationTier ?? "tier_2_noindex_follow";
+  if (tier === "tier_1_indexable" && a.isNews !== true && !articleDansLePlanBlog(a)) {
+    return "tier_2_noindex_follow";
+  }
+  return tier;
+}

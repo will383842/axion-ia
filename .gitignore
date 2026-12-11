@@ -1,0 +1,157 @@
+# DB dumps de prod (données — JAMAIS committer)
+prod-blog-tables.sql.gz
+*.sql.gz
+dump-err.log
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Sprint S6.3 P0-1 (2026-05-15) — bloque création accidentelle d'un
+# package-lock.json (npm) qui doublonnerait pnpm-lock.yaml.
+package-lock.json
+
+# testing
+/coverage
+/playwright-report
+/test-results
+/test-results-prod
+/playwright-report-prod
+/lhci
+
+# Claude Code agent worktrees + session state (locaux, jamais commités)
+# Sans cette ligne, les agents qui créent des git worktrees sous
+# `.claude/worktrees/` polluent `git status` et déclenchent 4370 faux
+# positifs ESLint. Cf. `_AUDIT/LINT-AUDIT-2026-05-18/`.
+.claude/*
+
+# …sauf les skills : ce sont des documents d’ÉQUIPE, pas de l’état local.
+# Le protocole de la console éditoriale en fait un critère de livraison
+# (« le skill est à jour des pièges rencontrés ») — ignoré, il resterait
+# sur la machine de celui qui l’a écrit, et le piège se repaierait.
+!.claude/skills/
+!.claude/skills/**
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.log
+
+# env files (only *.example variants are committed)
+.env
+.env.*
+!.env.example
+!.env.dev.example
+!.env.production.example
+!.env.ci.example
+
+# Secrets locaux — jetons d'API. Jamais versionnés.
+# ⚠️ Les quatre règles ci-dessus NE SUFFISENT PAS : `.env` et `.env.*` matchent
+# un fichier *nommé* `.env` ou `.env.<suffixe>`, jamais un `<nom>.env`.
+# `.secrets/api-tokens.env` (jeton API Coolify) passait donc au travers et
+# apparaissait en non-suivi dans `git status` — un `git add .` l'aurait publié,
+# le dépôt étant public. Constaté le 2026-08-23 ; le fichier n'a jamais été
+# commité. `*.env` ferme la classe entière, `.secrets/` ferme le dossier.
+.secrets/
+*.env
+
+# vercel (we don't deploy to Vercel but keep ignore)
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# prisma generated
+/prisma/generated
+
+# OS
+Thumbs.db
+
+# Sentry
+.sentryclirc
+.next/build-manifest.json
+
+# Runtime data (RUM Web Vitals ndjson rotatif — P-303)
+/data/
+
+# CV de candidature (dev) — jamais committés
+.cv-storage/
+
+# Console documents (dev local storage, hors web-root)
+.console-docs/
+
+# Planches-contact Unsplash (curation) — intermédiaires, jamais versionnées.
+# Le choix retenu est tracé dans les SSOT de crédits (src/content/**/*-photos.ts).
+_contact/
+
+# Sorties de `pnpm e2e:qualiopi` — une trentaine de PDF + un résumé JSON, produits
+# à chaque exécution sur une base jetable. Ce sont des ARTEFACTS DE RUN, pas des
+# pièces d'audit : `_AUDIT/` étant suivi, sans cette ligne un `git add -A` les
+# ferait entrer dans le dépôt. En CI, le job nocturne les publie en artifact.
+_AUDIT/VERIF-QUALIOPI-CHAINE-COMPLETE/
+
+# Sorties de `pnpm qualiopi:audit-inventory` — 8 inventaires + PROGRESS.csv,
+# regeneres a chaque passage. Artefacts de run, pas pieces d audit.
+_AUDIT-INVENTAIRE/
+
+# Artefacts de `tests/unit/ci/route-admin-sans-entree-de-menu.spec.ts`.
+#
+# 🔴 2026-09-05 — cette spec MUTE deux fichiers sources suivis (`src/lib/admin-nav.ts`
+# et `AdminSidebarNav.tsx`) pour prouver que la garde rougit, puis les restaure dans
+# un `finally` avec une assertion d'egalite a l'octet pres. Le `finally` ne survit pas
+# a un kill brutal — et sur cette machine `vitest` a deja ete tue DEUX FOIS par
+# saturation memoire. Apres un kill, il reste un `.temoin-tmp` a cote du fichier mute.
+#
+# En CI le runner est jetable, donc sans consequence. En local, un fichier provisoire
+# non ignore se glisse dans un `git add -A` sans se faire remarquer. On l'ignore : il
+# n'a de sens que pendant la fraction de seconde qui separe l'ecriture du `rename`.
+*.temoin-tmp
+
+# ---------------------------------------------------------------------------
+# Chantier Axion Apporteurs — documents de travail NON PUBLIABLES (REQ-GOV-031)
+#
+# Ce depot est PUBLIC. Ces fichiers decrivent des faiblesses de conception, des
+# scenarios d'abus et des arbitrages juridiques en cours : publies, ils servent
+# d'abord a celui qui voudrait en tirer parti.
+#
+# 🔴 Mesure du 2026-09-13 : deux rapports d'audit de 80 Ko (`audit-anti-abus-
+# reseau-apporteurs.md` et `audit-outil-apporteurs-bout-en-bout-2026-09-03.md`)
+# vivaient depuis dix jours DANS l'arbre de travail, non suivis et non ignores.
+# Un seul `git add -A` les publiait. La regle posee plus tot ne couvrait que
+# `docs/partners/` et le PLAN : elle visait a cote des fichiers reellement la.
+#
+# 🔑 On nomme donc la FAMILLE (`docs/audit-*apporteur*`), pas les deux fichiers
+# du jour — sinon le troisieme rapport, ecrit la semaine prochaine sous un autre
+# nom, retombera dans le meme trou.
+# ---------------------------------------------------------------------------
+docs/partners/
+docs/PLAN-IMPLEMENTATION-AXION-PARTNERS.md
+docs/audit-anti-abus-*.md
+docs/audit-outil-apporteurs-*.md
+docs/*-apporteurs-bout-en-bout-*.md
+private/apporteurs/*.pdf
+exploration.jsonl
+
+# Essais E2E / revues : état temporaire et médias
+.reviews-media/
+/tests/e2e/pages-collaborateurs/captures/

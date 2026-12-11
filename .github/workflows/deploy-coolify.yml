@@ -1,0 +1,1820 @@
+name: Build & Deploy · GHCR + Coolify (axion-ia.com)
+
+# Pipeline 2026-05-16 — Option F.1 (image publique GHCR).
+#
+# Sprint recovery 2026-05-16 : 9 deploys Coolify ont échoué la nuit du
+# 2026-05-15 → 16 à cause de la saturation disque CPX42 (peak ~117 GB
+# pour build SSG 17 629 routes). On bascule le build sur GitHub Actions
+# (runners gratuits, ~84 GB disque) qui push l'image sur GHCR public.
+# Coolify ne fait plus que pull l'image (~10 GB) → deploy ~2 min au lieu
+# de 25, plus de saturation VPS.
+#
+# Flow :
+#   git push main
+#       ↓
+#   GH Actions job `build` : build + push ghcr.io/<owner>/axion-ia:{sha,latest}
+#       ↓
+#   GH Actions job `deploy` (needs build) : POST Coolify /api/v1/deploy
+#       ↓
+#   Coolify pull ghcr.io/<owner>/axion-ia:latest + redeploy
+#       ↓
+#   GH Actions job `purge` : Cloudflare cache purge
+#       ↓
+#   GH Actions job `deploy_worker` (needs deploy, seulement si le site a fini) : POST Coolify du worker
+#       (tourne EN PARALLÈLE de `lhci`, `warm` et `indexnow`, qui ne dépendent que de `deploy`)
+#   GH Actions job `lhci` : Lighthouse CI gate post-deploy
+#
+# Action humaine OneTime requise :
+#   1. Après 1er push réussi, rendre l'image GHCR PUBLIQUE :
+#        github.com/users/<owner>/packages/container/axion-ia/settings
+#        → "Change visibility" → Public
+#      (Sinon Coolify ne peut pas pull sans creds.)
+#   2. Reconfigurer Coolify : Application → Source → "Docker Image" type,
+#      image = `ghcr.io/<owner>/axion-ia:latest`, Pull on deploy = ON.
+#
+# Required repo secrets :
+#   COOLIFY_API_TOKEN     Sanctum token format `<id>|<plaintext>`.
+#   COOLIFY_URL           e.g. `http://178.105.55.15:8000`.
+#   COOLIFY_APP_UUID      Application UUID.
+#   CLOUDFLARE_API_TOKEN  Zone token with Cache:Purge permission.
+#   CLOUDFLARE_ZONE_ID    Zone ID for axion-ia.com.
+#   (GITHUB_TOKEN auto-injected pour push GHCR.)
+#
+# Manual trigger : workflow_dispatch (Actions tab → Run workflow).
+
+on:
+  # 2026-12-10 (décision de Will, « Oui, toutes les heures » ; R3 de
+  # coordination/AUDIT-DEBIT-LIVRAISON-2026-12-10.md) — TRAIN DE MISE EN LIGNE
+  # HORAIRE : un cron unique, chaque heure à la minute 07 (UTC, valable été
+  # comme hiver : plus aucun calcul d'heure de Paris). Il REMPLACE les anciens
+  # créneaux 12 h / 17 h / 22 h et 1 h 07 / 3 h 07 / 5 h 07 (2026-10-08 et
+  # 2026-10-18) Une fusion sur `main` ne
+  # déclenche toujours RIEN : chaque passage emporte tout ce qui est sur `main`.
+  # Le job `precheck` saute le passage si la prod sert déjà le dernier commit,
+  # ou si un autre run de ce workflow est déjà en cours (un déploiement en vol
+  # n'est jamais annulé).
+  # Lancement à la demande, sans aucun contrôle (comme avant) :
+  #   gh workflow run deploy-coolify.yml
+  # ⛔ NE PAS remettre `push: branches: [main]` sans l'accord de Will.
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+    inputs:
+      skip_deploy:
+        description: "Build & push image only — skip Coolify deploy + CF purge + LHCI (use for first run before Coolify reconfig)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+# Audit 2026-05-15 P0-01 : 8 deploys consécutifs ÉCHEC (`cancelled-by-user via
+# API`). Cause : chaque POST Coolify /api/v1/deploy fait annuler par Coolify le
+# deploy précédent en cours → cascade de cancellations. Correctif d'origine :
+# `concurrency: { group: deploy-coolify, cancel-in-progress: false }` AU NIVEAU
+# WORKFLOW (sérialisait TOUT, build de 25-90 min inclus → la file s'empilait).
+#
+# 2026-06-10 (Will) — concurrence SCINDÉE au niveau JOB pour regrouper les
+# pushes rapprochés en un seul deploy SANS rouvrir le P0-01 :
+#   - job `build`  → groupe `build-*`, cancel-in-progress: TRUE. Un push plus
+#     récent annule le build obsolète en cours. AUCUN effet de bord (le build
+#     ne touche jamais Coolify) → économise les builds redondants de 25-90 min.
+#   - job `deploy` → groupe `deploy-coolify`, cancel-in-progress: FALSE.
+#     L'étape qui POST Coolify reste SÉRIALISÉE (un POST à la fois, jamais
+#     annulée) → P0-01 toujours prévenu.
+# Net : N pushes rapprochés ⇒ au plus 1 build complet + 1 deploy (le plus
+# récent, qui contient tout — `main` est linéaire). ⚠️ NE PAS remettre une
+# `concurrency` au niveau workflow ni passer le job `deploy` à `true` (= P0-01).
+
+jobs:
+  # ───────────────────────────────────────────────────────────────────────
+  # Train horaire (2026-12-10) : un run planifié ne passe que si la prod ne sert
+  # pas déjà le dernier commit de `main` ET si aucun autre run de ce workflow
+  # n'est en cours (ni en file). Toute heure est valable. Un lancement manuel
+  # (workflow_dispatch) passe toujours.
+  # ───────────────────────────────────────────────────────────────────────
+  precheck:
+    name: Créneau de mise en ligne
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      go: ${{ steps.creneau.outputs.go }}
+    steps:
+      - name: Bon créneau et quelque chose de nouveau ?
+        id: creneau
+        env:
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -u
+          if [ "${EVENT}" != "schedule" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Un autre run de ce workflow en cours ou en file : on ne le double pas
+          # (le groupe `build-*` annulerait son build, `deploy` serait serialisé).
+          # Ferme-en-cas-de-doute : réponse illisible = on saute ce passage.
+          autres=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?per_page=100" \
+            --jq "[.workflow_runs[] | select((.status==\"in_progress\" or .status==\"queued\" or .status==\"waiting\" or .status==\"pending\") and .id != ${RUN_ID})] | length" 2>/dev/null || echo "illisible")
+          case "${autres}" in
+            0) ;;
+            *)
+              echo "::notice::Un autre run de deploy-coolify.yml est déjà en cours (${autres}) : passage sauté, le suivant reprendra."
+              echo "go=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
+          # Le dernier passage PLANIFIÉ a échoué sur ce même commit : on ne le rejoue pas
+          # (sinon jusqu'à 24 échecs et notifications par jour si `main` ne compile plus).
+          # Un nouveau commit, ou un lancement manuel, relance. Illisible = on continue.
+          echecs=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?event=schedule&status=completed&head_sha=${SHA}&per_page=100" \
+            --jq '[.workflow_runs[] | select(.conclusion=="failure")] | length' 2>/dev/null || echo "0")
+          case "${echecs}" in
+            0|"") ;;
+            *)
+              echo "::notice::Un passage planifié a déjà échoué sur ${SHA} : passage sauté jusqu'au prochain commit (ou lancement manuel)."
+              echo "go=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
+          prod=$(curl -fsSI --max-time 20 https://axion-ia.com/fr | tr -d '\r' \
+            | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}' || true)
+          if [ -n "${prod}" ]; then
+            case "${SHA}" in
+              "${prod}"*)
+                echo "::notice::La prod sert déjà ${prod} : rien de nouveau à mettre en ligne."
+                echo "go=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
+            esac
+          fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+  # ───────────────────────────────────────────────────────────────────────
+  # Build image Docker sur GitHub Actions + push GHCR.
+  # Sprint recovery 2026-05-16 : externalise le build hors du VPS CPX42
+  # qui saturait à 117 GB peak disque sur SSG 17 629 routes.
+  # ───────────────────────────────────────────────────────────────────────
+  build:
+    name: Build & push image to GHCR
+    needs: precheck
+    if: needs.precheck.outputs.go == 'true'
+    # Concurrence build-only : un push plus récent annule ce build obsolète
+    # (cf. bloc « concurrence SCINDÉE » en tête de fichier). cancel-in-progress
+    # TRUE est SÛR ici — le build ne touche jamais Coolify.
+    concurrency:
+      group: build-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+    # Audit deploy-unstuck 2026-05-18 : streak 12+ deploys ratés depuis fea4b2e
+    # (last green 2026-05-17 13:40 UTC) avec pattern OOM-kill silencieux à ~38 min
+    # sur ubuntu-latest 16 GB. Diagnostic D2/D3/D4 confirme peak RAM 14.8-16.2 GB
+    # (next build SSG ~9 535 routes dont 6 450 villes).
+    # Cycle 5 (ubuntu-latest-large 32 GB) testé : runner non-disponible sur ce
+    # compte (run resté queued 10 min sans assignment). Pivot Cycle 6 sous-cas C :
+    # garder ubuntu-latest + réduire SSG villes via env var BUILD_SSG_VILLES_INDEXABLE_ONLY=true
+    # (cf. src/components/sections/VilleServicePageTemplate.tsx D4-QW1).
+    runs-on: ubuntu-latest
+    # 2026-06-05 : relevé 60 → 90. Le build SSG (~17k routes) est pile à la limite
+    # 60 min et déborde selon la variance du runner (run 26999460963 annulé à 1h0m0s
+    # « exceeded maximum execution time », image jamais poussée). cache-to étant
+    # désactivé (peak disque), le rerun n'accélère pas. 90 min donne la marge.
+    timeout-minutes: 90
+    outputs:
+      image_tag: ${{ steps.meta.outputs.version }}
+      image_digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - name: Free disk space (max headroom)
+        # Ubuntu-latest démarre avec ~30 GB free. Sprint recovery 2026-05-16
+        # build #5 : cleanup TRÈS agressif après échec « no space left on
+        # device » sur build #4 (~38 min). On vise > 75 GB free total.
+        # 2026-10-08 : la suppression et le nettoyage des paquets tournent EN ARRIÈRE-PLAN (ils
+        # bloquaient 2 min 28 s le départ). Mesuré (run 37752195230) : 86 Go libres au départ,
+        # la fabrication en consomme ~38, soit ~48 Go de marge avant même la fin de la suppression.
+        # Le sous-shell continue pendant les étapes suivantes (journal : /tmp/nettoyage-disque.log).
+        # `docker system prune` reste BLOQUANT : l'étape suivante redémarre Docker.
+        run: |
+          set -x
+          df -h /
+          sudo docker system prune --all --force --volumes || true
+          (
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /opt/hostedtoolcache/CodeQL \
+            /opt/hostedtoolcache/Python \
+            /opt/hostedtoolcache/PyPy \
+            /opt/hostedtoolcache/Ruby \
+            /opt/hostedtoolcache/go \
+            /usr/local/share/boost \
+            /usr/local/share/chromium \
+            /usr/local/share/powershell \
+            /usr/lib/jvm \
+            /usr/lib/google-cloud-sdk \
+            /usr/lib/firefox \
+            /opt/az \
+            /opt/microsoft \
+            /opt/google \
+            /opt/pipx \
+            "$AGENT_TOOLSDIRECTORY" || true
+          sudo apt-get autoremove -y --purge \
+            azure-cli \
+            firefox \
+            google-chrome-stable \
+            microsoft-edge-stable \
+            mongodb-* \
+            mysql-* \
+            postgresql-* \
+            mono-* \
+            powershell || true
+          sudo apt-get clean
+          ) > /tmp/nettoyage-disque.log 2>&1 &
+          df -h /
+
+      - name: Relocate Docker storage to /mnt (build headroom)
+        # ubuntu-latest expose DEUX disques : / (~75 GB) et /mnt (~75 GB séparés).
+        # Le pic du build Docker (statique précompressé ~5,5 GB + layers builder
+        # + COPY runner) débordait la partition / MALGRÉ le cleanup ci-dessus →
+        # « no space left on device » à l'assemblage de l'image runner
+        # (run 27429145791, échec à 44 min sur COPY /app/.next/standalone).
+        # On bascule le data-root Docker sur /mnt AVANT setup-buildx pour que le
+        # buildkit (driver docker-container) et ses layers vivent sur /mnt.
+        # Pur infra runner : zéro impact sur l'image, l'app ou les Web Vitals.
+        run: |
+          set -x
+          df -h / /mnt || true
+          sudo systemctl stop docker docker.socket || true
+          sudo mkdir -p /mnt/docker
+          existing=$(cat /etc/docker/daemon.json 2>/dev/null || echo '{}')
+          echo "$existing" | jq '. + {"data-root":"/mnt/docker"}' | sudo tee /etc/docker/daemon.json
+          sudo systemctl start docker
+          sudo docker info | grep -i "Docker Root Dir" || true
+          df -h / /mnt || true
+
+      # Audit deploy-unstuck 2026-05-18 (S10 instrumentation) — background
+      # monitor RAM + disk + load + CPU toutes les 30s. Crucial pour
+      # diagnostiquer si build OOM-kill silencieusement (pattern observé sur
+      # ubuntu-latest 16 GB). Log dumpé en fin de job (success ou failure).
+      - name: Background memory + disk monitor (S10 instrumentation)
+        run: |
+          set +e
+          mkdir -p /tmp
+          ( while true; do
+              ts=$(date -u +%H:%M:%SZ)
+              mem=$(free -m | awk '/Mem:/ {printf "RAM total=%dMB used=%dMB free=%dMB available=%dMB", $2, $3, $4, $7}')
+              disk=$(df -m / | awk 'NR==2 {printf "Disk used=%dMB avail=%dMB", $3, $4}')
+              load=$(uptime | sed -E 's/.*load average: //')
+              cpu=$(top -bn1 -d 0.5 | awk '/Cpu\(s\)/ {print $0; exit}')
+              echo "[$ts] $mem | $disk | load=$load | $cpu"
+              sleep 30
+            done ) > /tmp/build-monitor.log 2>&1 &
+          echo "MONITOR_PID=$!" >> "$GITHUB_ENV"
+          echo "Monitor started (PID $!)"
+
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          # Historique COMPLET requis par `scripts/gen-content-freshness.mjs` :
+          # il lit la date du dernier commit ayant touché chaque famille de
+          # contenu pour alimenter les `<lastmod>` des sitemaps. Le défaut
+          # (`fetch-depth: 1`, clone superficiel) ferait renvoyer la MÊME date
+          # — celle du commit de tête — à toutes les familles, soit exactement
+          # le date-gaming que ce mécanisme doit éviter. Le script détecte de
+          # lui-même un clone superficiel et n'émet alors rien (fallback sur les
+          # constantes figées), mais on lui donne ici de quoi travailler.
+          fetch-depth: 0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          # Lowercase forcé (GHCR rejette le mixed-case).
+          images: ghcr.io/${{ github.repository_owner }}/axion-ia
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=sha-,format=short
+            type=ref,event=branch
+            type=ref,event=tag
+
+      - name: Compute BUILD_TIME (ISO 8601 UTC)
+        id: build_time
+        run: echo "value=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      # Fraîcheur réelle par famille de contenu (dernier commit git de ses
+      # sources) → `src/generated/content-freshness.ts`, lu par `app/sitemap.ts`
+      # pour les `<lastmod>`. DOIT tourner ICI : `.git` est exclu du contexte
+      # Docker (.dockerignore), le script ne peut donc pas s'exécuter dans
+      # l'image ; le fichier généré, lui, entre dans le contexte via `COPY . .`.
+      # Zéro dépendance (node + git), fail-soft : en cas d'échec le sitemap
+      # retombe sur ses constantes figées. Cf. audit indexation 2026-07-31.
+      - name: Générer le manifeste de fraîcheur du contenu
+        run: node scripts/gen-content-freshness.mjs || echo "::warning::content-freshness non généré — fallback constantes figées"
+
+      - name: Build & push image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=https://axion-ia.com
+            NEXT_PUBLIC_APP_ENV=production
+            NEXT_PUBLIC_CALENDLY_APPEL_URL=${{ vars.NEXT_PUBLIC_CALENDLY_APPEL_URL || 'https://calendly.com/axion-ia/premier-contact' }}
+            NEXT_PUBLIC_CALENDLY_DIAGNOSTIC_URL=${{ vars.NEXT_PUBLIC_CALENDLY_DIAGNOSTIC_URL || 'https://calendly.com/axion-ia/diagnostic-ia' }}
+            NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+            NEXT_PUBLIC_PLAUSIBLE_DOMAIN=${{ vars.NEXT_PUBLIC_PLAUSIBLE_DOMAIN || 'axion-ia.com' }}
+            NEXT_PUBLIC_PLAUSIBLE_API_URL=${{ vars.NEXT_PUBLIC_PLAUSIBLE_API_URL || 'https://plausible.axion-ia.com' }}
+            NEXT_PUBLIC_META_PIXEL_ID=${{ vars.NEXT_PUBLIC_META_PIXEL_ID }}
+            BUILD_TIME=${{ steps.build_time.outputs.value }}
+            BUILD_SHA=${{ github.sha }}
+            SKIP_ENV_VALIDATION=true
+            DATABASE_URL=postgresql://stub:stub@stub.invalid:5432/stub
+            REDIS_URL=redis://stub.invalid:6379
+            BUILD_SSG_VILLES_INDEXABLE_ONLY=true
+            SKIP_NEXT_TYPECHECK=true
+            # F32 — lus par des pages SSG, donc évalués AU BUILD. Sans eux,
+            # `notFound()` est figé dans l'image et aucun réglage Coolify ne peut
+            # le lever. Pilotés par des variables de dépôt pour rester
+            # modifiables sans toucher au code ; défaut `false` = rien n'est
+            # affirmé.
+            OF_PUBLIC_DISCLOSURE_ENABLED=${{ vars.OF_PUBLIC_DISCLOSURE_ENABLED || 'false' }}
+            QUALIOPI_CERTIFICATION_OBTENUE=${{ vars.QUALIOPI_CERTIFICATION_OBTENUE || 'false' }}
+          # Secret BuildKit (jamais baké dans l'image GHCR publique) — clé de
+          # chiffrement des Server Actions. Si le secret GH `NEXT_SERVER_ACTIONS_
+          # ENCRYPTION_KEY` est absent → chaîne vide → build INERTE (Next génère
+          # une clé par build = comportement actuel). Voir Dockerfile RUN build.
+          secrets: |
+            server_actions_key=${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
+          # Cache de layers Docker en REGISTRY (GHCR) — ré-activé 2026-06-22.
+          #
+          # Historique : `cache-to type=gha` (inline) construisait un gros tarball
+          # de cache EN RAM pendant le build → saturait le runner 16 GB →
+          # 8 deploys OOM-kill en mai 2026 → cache-to désactivé en urgence
+          # (le `cache-from: type=gha` restant lit un cache GELÉ depuis le
+          # 2026-05-18, d'où le « cache froid » et des builds de plus en plus lents).
+          #
+          # Réparation : on ré-active le cache via le backend REGISTRY. Il STREAME
+          # les blobs de layers vers GHCR au lieu d'un tarball RAM → peak mémoire
+          # bas (pas le pattern OOM du type=gha) et ZÉRO coût disque runner
+          # (le cache vit dans GHCR, pas sur la partition du build → pas d'ENOSPC).
+          # `mode=max` cache aussi les layers du stage `deps` (pnpm install, keyé
+          # sur le lockfile → hit la plupart des builds). 1er build après merge :
+          # légèrement plus lent (peuple le cache) ; suivants : layers chauds.
+          #
+          # ⚠️ Gain réel = MODÉRÉ (réchauffe install/deps/base ~quelques min).
+          # Le coût dominant (compile SSG des ~17k routes) n'est PAS adressé par
+          # un cache de layers : ça demande + de cœurs (runner plus gros) ou ISR.
+          # Validé par la Gate C (Docker smoke) sur la PR avant tout merge.
+          # Revert = `cache-from: type=gha` + retirer la ligne `cache-to`.
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository_owner }}/axion-ia:buildcache
+          # 🔴 2026-10-08 : `mode=max` → `mode=min`. Mesuré (run 37736377320) : l'export du
+          # cache prenait 622 s (10,4 min), car `mode=max` pousse AUSSI les couches du stage
+          # `builder` (le `.next` de plusieurs Go), alors qu'elles ne sont JAMAIS réutilisées
+          # (`COPY . .` les invalide à chaque commit). Les seules couches reprises du cache
+          # étaient deux `apk add` ; `pnpm install` était refait (17 s). `mode=min` n'exporte
+          # que les couches de l'image finale, déjà poussées : le cache reste utile, sans le
+          # coût. Revert : remettre `mode=max`.
+          cache-to: type=registry,ref=ghcr.io/${{ github.repository_owner }}/axion-ia:buildcache,mode=min
+          # Désactive le provenance attestation (génère 50 MB extra de
+          # metadata SLSA inutile pour notre cas).
+          provenance: false
+
+      - name: Print image ref
+        run: |
+          echo "::notice::Image pushed : ghcr.io/${{ github.repository_owner }}/axion-ia:${{ steps.meta.outputs.version }}"
+          echo "::notice::Digest : ${{ steps.build.outputs.digest }}"
+
+      # Audit deploy-unstuck 2026-05-18 (S10 always-run) — dump du monitor
+      # log même si build a fail (récupère l'historique RAM/disk avant OOM-kill).
+      - name: Print monitor log (S10 always run)
+        if: always()
+        run: |
+          if [ -n "${MONITOR_PID:-}" ]; then
+            kill "$MONITOR_PID" 2>/dev/null || true
+          fi
+          echo "=== BUILD MONITOR LOG (last 200 lines) ==="
+          tail -200 /tmp/build-monitor.log 2>/dev/null || echo "(no monitor log)"
+          echo "=== FINAL STATE ==="
+          free -h || true
+          df -h / || true
+          echo "=== CPU INFO ==="
+          nproc || true
+          grep -c "^processor" /proc/cpuinfo || true
+
+  # 2026-10-08 — la vérification des types sort du `next build` de l'image (2 min de chemin
+  # critique en moins) et tourne ICI, en parallèle. `deploy` l'attend : une erreur de types
+  # bloque la mise en ligne comme avant. Même commande et même tas que la Gate A.
+  typecheck:
+    name: TypeScript strict (parallèle au build)
+    # Même créneau que le build : sauté quand `precheck` saute le créneau.
+    needs: precheck
+    if: needs.precheck.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.33.4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate Prisma client
+        run: pnpm prisma:generate
+      - name: TypeScript strict
+        run: pnpm typecheck
+        env:
+          # 2026-12-08 : 12 Go comme la Gate A (ci.yml), même tsc, même plafond atteint à 8 Go.
+          NODE_OPTIONS: --max-old-space-size=12288
+
+  deploy:
+    name: Trigger Coolify deploy
+    needs: [build, typecheck]
+    # Concurrence deploy : SÉRIALISÉE (cancel-in-progress FALSE) → l'étape qui
+    # POST Coolify ne tourne JAMAIS en parallèle et n'est jamais annulée →
+    # correctif P0-01 préservé (cf. bloc en tête de fichier). NE PAS passer à true.
+    concurrency:
+      group: deploy-coolify
+      cancel-in-progress: false
+    # Skip deploy si workflow_dispatch + input skip_deploy=true (1er run avant
+    # reconfiguration Coolify en mode "Docker Image").
+    if: github.event_name != 'workflow_dispatch' || inputs.skip_deploy != true
+    runs-on: ubuntu-latest
+    outputs:
+      site_fini: ${{ steps.attente_site.outputs.site_fini }}
+    steps:
+      # D8 (2026-11-15) — « Coolify au repos » AVANT tout POST. Deux déploiements Coolify
+      # (site + worker) ne doivent pas se chevaucher : on attend qu'aucun déploiement
+      # `in_progress` ou `queued` n'existe, TOUTES applications confondues (le serveur porte aussi le
+      # Studio). LECTURE SEULE côté Coolify (un GET). API muette, vide, non-tableau ou illisible
+      # = occupé : on ne sort 0 que sur un tableau JSON dont le compte vaut 0.
+      # Toujours occupé après 20 min : échec AVANT tout POST. Le groupe de concurrence
+      # `deploy-coolify` (cancel-in-progress: false) et `force=true` ne changent pas.
+      - name: Coolify au repos (attente avant POST)
+        timeout-minutes: 25
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${COOLIFY_API_TOKEN:-}" ] || [ -z "${COOLIFY_URL:-}" ] || [ -z "${COOLIFY_APP_UUID:-}" ]; then
+            echo "::error::Secrets Coolify manquants (COOLIFY_API_TOKEN, COOLIFY_URL, COOLIFY_APP_UUID)."
+            exit 1
+          fi
+          DEADLINE=$((SECONDS + 1200))  # 20 min
+          while :; do
+            occupes=""
+            reponse=$(curl -fsSL -m 15 -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+              "${COOLIFY_URL}/api/v1/deployments" 2>/dev/null || true)
+            # Ferme-en-cas-de-doute : TOUT déploiement in_progress/queued compte (toutes
+            # applications : le serveur porte aussi le Studio). Réponse muette, vide, non-tableau
+            # ou illisible => `occupes` n'est pas « 0 » => occupé.
+            occupes=$(printf '%s' "${reponse}" | jq -r \
+              'if type=="array" then [.[] | select(.status=="in_progress" or .status=="queued")] | length else "illisible" end' 2>/dev/null || true)
+            if [ "${occupes}" = "0" ]; then
+              echo "Coolify au repos ✓ (aucun déploiement en cours ni en file, toutes applications)."
+              exit 0
+            fi
+            echo "[$(date +%H:%M:%S)] Coolify occupé ou API muette (déploiements actifs : '${occupes:-?}') — nouvel essai dans 30 s"
+            if [ $SECONDS -ge $DEADLINE ]; then
+              echo "::error::Coolify toujours occupé après 20 min : AUCUN POST envoyé."
+              echo "::error::Action recommandée : gh workflow run coolify-diagnose.yml -f action=cancel-stuck"
+              exit 1
+            fi
+            sleep 30
+          done
+
+      - name: POST /api/v1/deploy
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${COOLIFY_API_TOKEN:-}" ] || [ -z "${COOLIFY_URL:-}" ] || [ -z "${COOLIFY_APP_UUID:-}" ]; then
+            echo "::error::Missing required secrets (COOLIFY_API_TOKEN, COOLIFY_URL, COOLIFY_APP_UUID). Set them via 'gh secret set'."
+            exit 1
+          fi
+          echo "Triggering deploy on Coolify for app ${COOLIFY_APP_UUID}…"
+          # 2026-08-28 : Coolify a mis a jour son API — /api/v1/deploy est passe
+          # de GET a POST. Le point d entree repond desormais 405 avec
+          # {"message":"This endpoint has changed to a POST request."} sur un GET.
+          # `-G` transformait --data-urlencode en parametres de requete GET ; sans lui,
+          # curl envoie un POST avec les memes donnees en corps de formulaire.
+          response=$(curl -fsSL -X POST \
+            -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+            -H "Accept: application/json" \
+            --data-urlencode "uuid=${COOLIFY_APP_UUID}" \
+            --data-urlencode "force=true" \
+            --max-time 30 \
+            "${COOLIFY_URL}/api/v1/deploy")
+          echo "Coolify response: ${response}"
+          # Extract deployment_uuid for traceability in Actions logs.
+          deployment_uuid=$(echo "${response}" | grep -oE '"deployment_uuid":"[^"]+"' | head -1 | cut -d'"' -f4 || true)
+          if [ -n "${deployment_uuid}" ]; then
+            echo "Deployment queued: ${deployment_uuid}"
+            echo "Track at ${COOLIFY_URL}/deployment/${deployment_uuid}"
+            echo "deployment_uuid=${deployment_uuid}" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Could not extract deployment_uuid from response."
+          fi
+        id: deploy
+
+      - name: Wait for Coolify deployment to finish (max 25 min + early-fail)
+        id: attente_site
+        if: steps.deploy.outputs.deployment_uuid != ''
+        # Pire cas : 25 min (1er déploiement) + ~11 min (attendre_repos : 10 min + dernier sleep 30 s)
+        # + 25 min (DEADLINE repoussé après relance) = 61 min → 65 min avec marge.
+        timeout-minutes: 65
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+          DEPLOYMENT_UUID: ${{ steps.deploy.outputs.deployment_uuid }}
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          # Sprint Web Vitals fix 2026-05-17 — réduction timeout 60→25 min :
+          # ADR 0026 cible "deploy ~2 min" (pull image GHCR + restart). Sur
+          # disque sain (>20 GB free) + GHCR non throttlé, c'est < 10 min.
+          # 25 min couvre une marge généreuse + permet early-fail rapide en
+          # cas de zombie (vs 60 min précédent qui masquait le problème 1h).
+          #
+          # Bonus durcissement §7.6 du runbook deploy recovery :
+          #   - Early-fail si status `queued` > 5 min consécutives (signe
+          #     certain de queue gelée Coolify Horizon dispatcher)
+          #   - Dump logs détaillé sur ANY failure mode (vs ancien : seulement
+          #     sur `failed|cancelled-by-user`)
+          #   - SSH dump disk+docker Hetzner si HETZNER_SSH_KEY présent
+          DEADLINE=$((SECONDS + 1500))  # 25 min
+          POLL_INTERVAL=30  # poll plus rapide pour early-fail efficace
+          QUEUED_STREAK=0
+          QUEUED_MAX=10  # 10 polls × 30s = 5 min queued = considéré gelé
+          RELANCE_FAITE=0  # relance UNIQUE sur « pull access denied » (cf. attendre_repos)
+
+          dump_failure_logs() {
+            local response="$1"
+            local reason="$2"
+            echo "::error::Deployment ${reason}"
+            echo "──── Coolify deployment logs (last 200 entries) ────"
+            # 🔴 2026-09-26 — Le journal Coolify recopie `ARG NOM=valeur` pour CHAQUE variable de build :
+            # deux runs publics de coolify-diagnose l'ont affiché en clair (Hetzner, Cloudflare, AUTH_SECRET,
+            # OAuth Google…). GitHub ne masque que SES secrets, pas ceux que Coolify renvoie. Tout journal
+            # Coolify passe donc par ce filtre avant d'être affiché — jamais `.output` brut.
+            JQ_MASQUE='def masquer: gsub("(?<k>ARG[ ]+[A-Za-z0-9_]+=)[^\n]*"; "\(.k)<masqué>")
+                | gsub("(?<k>[A-Za-z0-9_]*(SECRET|TOKEN|PASSWORD|PASSPHRASE|KEY|SALT|DSN|PRIVATE|CREDENTIAL)[A-Za-z0-9_]*[=:][ ]*)[^ \t\n<]+"; "\(.k)<masqué>"; "i")
+                | gsub("(?<k>://[^:/@ \t\n]+:)[^@ \t\n]+@"; "\(.k)<masqué>@");
+              def entrees: .logs | (if type=="string" then (fromjson? // .) else . end);
+              entrees | if type=="array"
+                then [.[] | select(type=="object" and ((.hidden // false) | not))] | .[-200:] | .[]
+                     | "[\(.timestamp // "?")] \(.output // "" | tostring | masquer)"
+                else (tostring | split("\n") | .[-200:] | .[] | masquer) end'
+            echo "${response}" \
+              | jq -r "$JQ_MASQUE" \
+              2>/dev/null || echo "(could not parse logs)"
+            echo "──── End logs ────"
+            # SSH dump si HETZNER_SSH_KEY accessible (même job depuis Setup SSH)
+            if [ -n "${HETZNER_SSH_KEY:-}" ]; then
+              echo "──── Hetzner state SSH dump ────"
+              mkdir -p ~/.ssh
+              echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
+              chmod 600 ~/.ssh/id_rsa
+              ssh-keyscan -H -T 5 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null || true
+              ssh -o BatchMode=yes -o ConnectTimeout=8 root@178.105.55.15 'echo "=== DISK ===" ; df -h / ; echo "=== DOCKER PS ===" ; docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Image}}" | head -25 ; echo "=== DOCKER DF ===" ; docker system df ; echo "=== AXION CONTAINER LOGS (last 80) ===" ; docker ps -a --format "{{.Names}}" | grep -i axion | head -3 | xargs -I {} docker logs --tail 30 {} 2>&1' 2>&1 | tail -80 || echo "(ssh failed)"
+              echo "──── End SSH dump ────"
+            else
+              echo "(HETZNER_SSH_KEY absent — pas de SSH dump. set via: gh secret set HETZNER_SSH_KEY < ~/.ssh/id_rsa)"
+            fi
+          }
+
+          # 2026-11-18 — Une image effacée par le nettoyage du VPS pendant la mise en ligne fait
+          # échouer Coolify avec « pull access denied … repository does not exist ». Le texte est
+          # cherché dans le journal BRUT (jamais affiché ici, donc le masquage n'est pas en jeu).
+          # Le test est fait DANS jq (`-e` + `any`), sans tube vers grep : sous `pipefail`, un
+          # `grep -q` qui quitte au premier hit tue jq encore en train d'écrire (SIGPIPE, 141) et la
+          # relance ne partait jamais sur un gros journal. Ici jq lit toute l'entrée. `logs` peut être
+          # une chaîne JSON, un tableau d'objets, null ou du texte brut (même lecture que JQ_MASQUE).
+          journal_pull_refuse() {
+            printf '%s' "$1" | jq -e '.logs | (if type=="string" then (fromjson? // .) else . end)
+              | if type=="array"
+                then any(.[]; ((.output? // "") | tostring | test("pull access denied"; "i")))
+                else (tostring | test("pull access denied"; "i")) end' >/dev/null 2>&1
+          }
+
+          # Même contrôle que l'étape « Coolify au repos » : tableau JSON, 0 déploiement
+          # in_progress/queued, sinon occupé. 10 min max puis abandon (pas de POST).
+          attendre_repos() {
+            local fin=$((SECONDS + 600)) rep occ
+            while :; do
+              rep=$(curl -fsSL -m 15 -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+                "${COOLIFY_URL}/api/v1/deployments" 2>/dev/null || true)
+              occ=$(printf '%s' "${rep}" | jq -r \
+                'if type=="array" then [.[] | select(.status=="in_progress" or .status=="queued")] | length else "illisible" end' 2>/dev/null || true)
+              [ "${occ}" = "0" ] && return 0
+              echo "[$(date +%H:%M:%S)] relance : Coolify occupé ou API muette ('${occ:-?}') — nouvel essai dans 30 s"
+              [ $SECONDS -ge $fin ] && return 1
+              sleep 30
+            done
+          }
+
+          # Nouveau POST de déploiement, une seule fois. Rend 0 et met à jour DEPLOYMENT_UUID.
+          relancer_deploiement() {
+            local rep nouveau
+            rep=$(curl -fsSL -X POST \
+              -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+              -H "Accept: application/json" \
+              --data-urlencode "uuid=${COOLIFY_APP_UUID}" \
+              --data-urlencode "force=true" \
+              --max-time 30 \
+              "${COOLIFY_URL}/api/v1/deploy" 2>/dev/null || true)
+            nouveau=$(echo "${rep}" | grep -oE '"deployment_uuid":"[^"]+"' | head -1 | cut -d'"' -f4 || true)
+            [ -n "${nouveau}" ] || return 1
+            echo "Relance : nouveau déploiement ${nouveau}"
+            DEPLOYMENT_UUID="${nouveau}"
+          }
+
+          while [ $SECONDS -lt $DEADLINE ]; do
+            RESPONSE=$(curl -fsSL -m 15 \
+              -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+              "${COOLIFY_URL}/api/v1/deployments/${DEPLOYMENT_UUID}" 2>/dev/null || true)
+            STATUS=$(echo "${RESPONSE}" | jq -r '.status // empty' 2>/dev/null || true)
+            CREATED=$(echo "${RESPONSE}" | jq -r '.created_at // empty' 2>/dev/null || true)
+            FINISHED=$(echo "${RESPONSE}" | jq -r '.finished_at // empty' 2>/dev/null || true)
+            echo "[$(date +%H:%M:%S)] status=${STATUS} created=${CREATED} finished=${FINISHED} (poll=${SECONDS}s/${POLL_INTERVAL}s interval, deadline=$((DEADLINE - SECONDS))s remaining)"
+            case "${STATUS}" in
+              finished)
+                echo "Deployment succeeded ✓ (durée totale: ${SECONDS}s)"
+                echo "site_fini=true" >> "$GITHUB_OUTPUT"
+                exit 0
+                ;;
+              failed|cancelled-by-user|cancelled)
+                if [ "${STATUS}" = "failed" ] && [ "${RELANCE_FAITE}" = "0" ] && journal_pull_refuse "${RESPONSE}"; then
+                  RELANCE_FAITE=1
+                  # Il faut RESTER ≥ 15 min avant DEADLINE pour relancer ; sinon échec fatal, comme avant.
+                  if [ $((DEADLINE - SECONDS)) -lt 900 ]; then
+                    dump_failure_logs "${RESPONSE}" "failed (pull access denied, sans relance : moins de 15 min avant DEADLINE)"
+                    echo "::error::« pull access denied » mais il reste $((DEADLINE - SECONDS)) s avant DEADLINE (< 900 s) : relance non tentée."
+                    exit 1
+                  fi
+                  echo "::warning::Échec « pull access denied » (image effacée pendant la mise en ligne) : UNE relance."
+                  dump_failure_logs "${RESPONSE}" "failed (avant relance unique)"
+                  if attendre_repos && relancer_deploiement; then
+                    QUEUED_STREAK=0
+                    DEADLINE=$((SECONDS + 1500))  # 25 min à compter de la relance
+                    continue
+                  fi
+                  echo "::error::Relance impossible (Coolify toujours occupé ou POST sans deployment_uuid)."
+                  exit 1
+                fi
+                dump_failure_logs "${RESPONSE}" "${STATUS}"
+                exit 1
+                ;;
+              queued)
+                QUEUED_STREAK=$((QUEUED_STREAK + 1))
+                if [ $QUEUED_STREAK -ge $QUEUED_MAX ]; then
+                  echo "::error::Deployment stuck `queued` ${QUEUED_STREAK} polls consécutives (~5 min) — Coolify queue gelée probable (cause #2 §1.5 runbook)."
+                  dump_failure_logs "${RESPONSE}" "queue-stuck-5min"
+                  echo "::error::Action recommandée : gh workflow run coolify-diagnose.yml -f action=cancel-stuck"
+                  exit 1
+                fi
+                sleep $POLL_INTERVAL
+                ;;
+              in_progress)
+                QUEUED_STREAK=0  # reset si on a vu un in_progress
+                sleep $POLL_INTERVAL
+                ;;
+              "")
+                echo "::warning::Empty status from API (retrying)"
+                sleep $POLL_INTERVAL
+                ;;
+              *)
+                echo "::warning::Unknown status '${STATUS}' (retrying)"
+                sleep $POLL_INTERVAL
+                ;;
+            esac
+          done
+          echo "::error::Deployment timeout (25 min)"
+          dump_failure_logs "${RESPONSE:-{}}" "timeout-25min"
+          exit 1
+
+      - name: Purge Cloudflare cache (post-deploy)
+        if: success()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ZONE_ID:-}" ]; then
+            echo "::warning::Skipping CF purge — secrets not set"; exit 0
+          fi
+          echo "Purging Cloudflare cache for zone ${CLOUDFLARE_ZONE_ID}…"
+          response=$(curl -fsSL -m 30 -X POST \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}' \
+            "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache")
+          echo "${response}" | grep -q '"success":true' || {
+            echo "::error::CF purge failed: ${response}"
+            exit 1
+          }
+          echo "Cloudflare cache purged ✓"
+
+      # D8 (2026-11-15) — retrait des ANCIENNES images du site, une fois la nouvelle servie et
+      # saine. Ne tourne que si l'attente du déploiement a vu `finished` (success()) ; best-effort :
+      # un échec ne rougit jamais la mise en ligne. Le script (scripts/vps/) garde toute image
+      # utilisée par un conteneur, l'image `latest`, et abandonne sur la liste noire.
+      - name: Checkout (scripts/vps seulement)
+        if: success() && steps.deploy.outputs.deployment_uuid != ''
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/vps
+          persist-credentials: false
+
+      - name: Retirer l'ancienne image du site
+        if: success() && steps.deploy.outputs.deployment_uuid != '' && hashFiles('scripts/vps/retirer-anciennes-images-site.sh') != ''
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${HETZNER_SSH_KEY:-}" ]; then
+            echo "::warning::HETZNER_SSH_KEY absent — retrait des anciennes images ignoré."
+            exit 0
+          fi
+          if ! [[ "${COOLIFY_APP_UUID:-}" =~ ^[a-z0-9]{20,40}$ ]]; then
+            echo "::warning::COOLIFY_APP_UUID absent ou de forme inattendue — retrait ignoré."
+            exit 0
+          fi
+          # Même contrôle « aucun déploiement actif » qu'avant le POST, refait juste avant le
+          # retrait, mais en BOUCLE BORNÉE. Le worker n'est plus lancé qu'après ce job (job
+          # deploy_worker, D8b) ; la boucle reste une garde contre tout autre déploiement actif
+          # (Studio, workflows manuels). Relevé toutes les 30 s pendant 10 min au plus ; tout
+          # in_progress/queued, réponse muette ou illisible = occupé ; seul un tableau JSON dont le
+          # compte vaut 0 autorise. Délai dépassé => rien n'est retiré (sortie 0).
+          DEADLINE_RETRAIT=$((SECONDS + 600))  # 10 min
+          while :; do
+            reponse=$(curl -fsSL -m 15 -H "Authorization: Bearer ${COOLIFY_API_TOKEN:-}" \
+              "${COOLIFY_URL:-}/api/v1/deployments" 2>/dev/null || true)
+            occupes=$(printf '%s' "${reponse}" | jq -r \
+              'if type=="array" then [.[] | select(.status=="in_progress" or .status=="queued")] | length else "illisible" end' 2>/dev/null || true)
+            if [ "${occupes}" = "0" ]; then
+              break
+            fi
+            if [ $SECONDS -ge $DEADLINE_RETRAIT ]; then
+              echo "::warning::retrait des anciennes images ignoré (Coolify occupé)"
+              exit 0
+            fi
+            echo "[$(date +%H:%M:%S)] Coolify occupé ou API muette (actifs : '${occupes:-?}') — nouvel essai dans 30 s"
+            sleep 30
+          done
+          mkdir -p ~/.ssh
+          echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H -T 5 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null || true
+          ssh -o BatchMode=yes -o ConnectTimeout=8 root@178.105.55.15 \
+            "bash -s -- --appliquer ${COOLIFY_APP_UUID}" < scripts/vps/retirer-anciennes-images-site.sh
+
+      # Cache warming (edge) — Audit indexation 2026-06-20, ÉTENDU 2026-06-23.
+      # Déplacé dans le job dédié `warm` (voir fin de fichier) et passé de ~40 URLs
+      # curées à TOUTE la surface indexable (~1816 villes + hubs + sections, énumérée
+      # depuis le sitemap). Raison du job séparé : la chauffe complète prend plusieurs
+      # minutes ; la laisser ici allongerait la section critique SÉRIALISÉE
+      # `deploy-coolify` (cf. doctrine P0-01 en tête de fichier). Le job `warm`
+      # (`needs: deploy`) tourne donc APRÈS le deploy (et après la purge CF ci-dessus),
+      # sur son propre runner, best-effort.
+
+  # ───────────────────────────────────────────────────────────────────────
+  # D8b (2026-11-16) — le worker n'est redéployé QU'APRÈS le site.
+  # Avant : le POST du worker partait dans le job `deploy`, juste après celui du site, et
+  # les deux déploiements Coolify se chevauchaient. Désormais ce job ne tourne que si le
+  # job `deploy` a vu le site `finished` (sortie `site_fini`), même si une étape ultérieure
+  # de `deploy` (purge, retrait d'image) a rougi. `!cancelled()` et non success()/always() :
+  # success() exclurait un `deploy` rouge APRÈS un site fini ; always() ignorerait l'annulation.
+  # Groupe de concurrence propre, jamais annulé en cours (comme `deploy`).
+  # Échec ici = site en ligne, worker non redéployé : `gh run rerun <run_id> --failed`.
+  # ───────────────────────────────────────────────────────────────────────
+  deploy_worker:
+    name: Mise en ligne du worker (après le site)
+    needs: deploy
+    # Aucun droit GitHub requis : le job n'utilise que des secrets Coolify passés dans `env`.
+    permissions: {}
+    if: ${{ !cancelled() && needs.deploy.outputs.site_fini == 'true' }}
+    concurrency:
+      group: deploy-coolify-worker
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Coolify au repos (avant le worker)
+        id: repos_worker
+        timeout-minutes: 25
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${COOLIFY_WORKER_APP_UUID:-}" ]; then
+            echo "::warning::COOLIFY_WORKER_APP_UUID non défini — redéploiement du worker IGNORÉ. Le code worker NE sera PAS mis à jour en prod. Ajoute le secret pour activer."
+            echo "actif=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "${COOLIFY_API_TOKEN:-}" ] || [ -z "${COOLIFY_URL:-}" ]; then
+            echo "::error::Missing COOLIFY_API_TOKEN / COOLIFY_URL."
+            exit 1
+          fi
+          DEADLINE=$((SECONDS + 1200))  # 20 min
+          while :; do
+            occupes=""
+            reponse=$(curl -fsSL -m 15 -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+              "${COOLIFY_URL}/api/v1/deployments" 2>/dev/null || true)
+            # Ferme-en-cas-de-doute (même contrôle que le job `deploy`) : réponse muette, vide,
+            # non-tableau ou illisible => `occupes` n'est pas « 0 » => occupé.
+            occupes=$(printf '%s' "${reponse}" | jq -r \
+              'if type=="array" then [.[] | select(.status=="in_progress" or .status=="queued")] | length else "illisible" end' 2>/dev/null || true)
+            if [ "${occupes}" = "0" ]; then
+              echo "Coolify au repos ✓ (aucun déploiement en cours ni en file, toutes applications)."
+              echo "actif=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "[$(date +%H:%M:%S)] Coolify occupé ou API muette (déploiements actifs : '${occupes:-?}') — nouvel essai dans 30 s"
+            if [ $SECONDS -ge $DEADLINE ]; then
+              echo "::error::Coolify toujours occupé après 20 min : worker NON redéployé (le site, lui, est en ligne)."
+              echo "::error::Action recommandée : gh workflow run coolify-diagnose.yml -f action=cancel-stuck"
+              exit 1
+            fi
+            sleep 30
+          done
+
+      - name: POST /api/v1/deploy (worker BullMQ — axion-ia-worker)
+        if: steps.repos_worker.outputs.actif == 'true'
+        # P0 2026-06-13 : le worker BullMQ est une 2e app Coolify (Dockerfile.worker)
+        # qui consomme les files BullMQ (génération, publication, indexation, lifecycle…).
+        # Coolify rebuild l'app worker depuis la source à ce POST. Déplacé ici le 2026-11-16 (D8b).
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+        run: |
+          set -euo pipefail
+          echo "Triggering deploy on Coolify for WORKER app ${COOLIFY_WORKER_APP_UUID}…"
+          # 2026-08-28 : /api/v1/deploy est un POST (un GET répond 405).
+          response=$(curl -fsSL -X POST \
+            -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+            -H "Accept: application/json" \
+            --data-urlencode "uuid=${COOLIFY_WORKER_APP_UUID}" \
+            --data-urlencode "force=true" \
+            --max-time 30 \
+            "${COOLIFY_URL}/api/v1/deploy")
+          # Ne jamais afficher la réponse entière de Coolify : seul deployment_uuid est sûr.
+          deployment_uuid=$(echo "${response}" | grep -oE '"deployment_uuid":"[^"]+"' | head -1 | cut -d'"' -f4 || true)
+          if [ -n "${deployment_uuid}" ]; then
+            echo "Worker deployment queued: ${deployment_uuid}"
+            echo "deployment_uuid=${deployment_uuid}" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Could not extract deployment_uuid from worker response (contenu non affiché)."
+          fi
+        id: deploy_worker
+
+      - name: Attendre la fin du déploiement du worker (max 25 min)
+        # La durée réelle du build du worker n'est PAS mesurée ; la limite de 25 min est une
+        # borne prudente, pas une mesure. Pour la mesurer :
+        #   gh workflow run coolify-diagnose.yml -f action=dump-state
+        if: steps.deploy_worker.outputs.deployment_uuid != ''
+        timeout-minutes: 30
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          DEPLOYMENT_UUID: ${{ steps.deploy_worker.outputs.deployment_uuid }}
+        run: |
+          set -euo pipefail
+          # Pas de dump de journal ni de SSH ici : le journal Coolify recopie des secrets
+          # (cf. étape du site). On n'affiche que status / created_at / finished_at.
+          DEADLINE=$((SECONDS + 1500))  # 25 min
+          POLL_INTERVAL=30
+          QUEUED_STREAK=0
+          QUEUED_MAX=10  # 10 relevés × 30 s = 5 min en file = gelé
+          while [ $SECONDS -lt $DEADLINE ]; do
+            RESPONSE=$(curl -fsSL -m 15 \
+              -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+              "${COOLIFY_URL}/api/v1/deployments/${DEPLOYMENT_UUID}" 2>/dev/null || true)
+            STATUS=$(echo "${RESPONSE}" | jq -r '.status // empty' 2>/dev/null || true)
+            CREATED=$(echo "${RESPONSE}" | jq -r '.created_at // empty' 2>/dev/null || true)
+            FINISHED=$(echo "${RESPONSE}" | jq -r '.finished_at // empty' 2>/dev/null || true)
+            echo "[$(date +%H:%M:%S)] worker status=${STATUS} created=${CREATED} finished=${FINISHED}"
+            case "${STATUS}" in
+              finished)
+                echo "Worker deployment succeeded ✓"
+                exit 0
+                ;;
+              failed|cancelled-by-user|cancelled)
+                echo "::error::Déploiement du worker ${STATUS} (le site, lui, est en ligne)."
+                echo "::error::Diagnostic : gh workflow run coolify-diagnose.yml -f action=dump-state"
+                exit 1
+                ;;
+              queued)
+                QUEUED_STREAK=$((QUEUED_STREAK + 1))
+                if [ $QUEUED_STREAK -ge $QUEUED_MAX ]; then
+                  echo "::error::Déploiement du worker en file ${QUEUED_STREAK} relevés consécutifs (~5 min) — file Coolify gelée probable."
+                  echo "::error::Action recommandée : gh workflow run coolify-diagnose.yml -f action=cancel-stuck"
+                  exit 1
+                fi
+                sleep $POLL_INTERVAL
+                ;;
+              in_progress)
+                QUEUED_STREAK=0
+                sleep $POLL_INTERVAL
+                ;;
+              "")
+                echo "::warning::Empty status from API (retrying)"
+                sleep $POLL_INTERVAL
+                ;;
+              *)
+                echo "::warning::Unknown status '${STATUS}' (retrying)"
+                sleep $POLL_INTERVAL
+                ;;
+            esac
+          done
+          echo "::error::Délai dépassé (25 min) : déploiement du worker non terminé."
+          exit 1
+
+  # ───────────────────────────────────────────────────────────────────────
+  # Lighthouse CI hard fail post-deploy — Audit E2E 2026-05-11 P0-CONF-17.
+  # AGENTS.md déclare « Lighthouse CI gate les PR » mais `pnpm lhci` n'était
+  # câblé nulle part. Cette gate :
+  #   - hit la prod live (post-purge CF, donc HTML frais)
+  #   - 5 URLs stratégiques (FR home, EN home, /audit, /reserver, /paris)
+  #   - assertions strictes via lighthouserc.json (budgets LCP/INP/CLS/TBT)
+  #   - hard fail si budgets dépassés → bloque le verdict de la pipeline
+  #
+  # En cas de fail isolé sans régression code (CrUX bruit, latence Hetzner),
+  # workflow_dispatch permet de re-trigger après stabilisation. Si un
+  # incident persistant survient, désactiver `if: success()` ici en attendant
+  # le fix puis ouvrir une issue tag `lhci-flake`.
+  lhci:
+    name: Lighthouse CI post-deploy gate
+    needs: deploy
+    # Skip explicitement si deploy a été skip (workflow_dispatch + skip_deploy=true).
+    # `if: success()` ne suffit pas car skipped est considéré comme success.
+    if: needs.deploy.result == 'success'
+    runs-on: ubuntu-latest
+    # 🔴 2026-09-02 — 20 minutes ne suffisaient plus. Le job fait désormais
+    # 1 passe de chauffe (6 URL) + 2 runs desktop (12) + 3 runs mobile (18),
+    # soit 36 audits d'environ 35 s, plus l'installation : ~24 min. Au premier
+    # déploiement après #924 (run 33606616435), le job a été tué à 20 min 16 s,
+    # en pleine passe mobile — conclusion « cancelled », lue d'abord comme une
+    # annulation par la fusion suivante. C'était le délai. Un gate qui meurt
+    # de son propre chronomètre ne mesure rien : 45 min laissent une marge.
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+        with:
+          version: 10.33.4
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install LHCI + deps
+        run: pnpm install --frozen-lockfile --filter . --prod=false
+
+      - name: Run lhci collect + assert (prod URLs)
+        env:
+          LHCI_BUILD_CONTEXT__CURRENT_HASH: ${{ github.sha }}
+        # Audit A1 P2-5 (2026-05-15) — `pnpm exec lhci` au lieu de
+        # `npx --yes @lhci/cli@0.15`. @lhci/cli déjà installé via
+        # `pnpm install --frozen-lockfile --filter . --prod=false` ci-dessus.
+        run: |
+          set -euo pipefail
+          # Hit la prod live (déploiement validé par steps deploy précédent).
+          # `/en` retiré 2026-05-16 : EN locale désactivé (cf. AGENTS.md
+          # "EN re-enable procedure"), `/en` répond 301 → /fr, ce qui faisait
+          # fail le LHCI gate (SEO penalty pour URL testée qui redirect).
+          # Quand EN sera réactivé, restore `--url=https://axion-ia.com/en`.
+          #
+          # Audit indexation 2026-06-17 — URLs de test = pages INDEXABLES uniquement.
+          # `/fr/interventions` (301 → /formations) et `/fr/reserver` (noindex, funnel)
+          # faisaient échouer l'assertion SEO `is-crawlable` (>=0.9) du gate sans que ce
+          # soit une régression. Remplacés par `/fr/formations` (cible canonique du 301)
+          # et `/fr/contact` (page stratégique indexable). Les Web Vitals de `/reserver`
+          # restent couverts par `nightly.yml`.
+          # 2026-08-31 — `/fr/appel` AJOUTÉE. C'était la seule page du dépôt à
+          # porter un budget DÉROGATOIRE (AGENTS.md : INP <= 150 ms, First Load
+          # <= 110 KB gz) et elle ne figurait dans AUCUNE liste d'URLs mesurées :
+          # ni ici, ni dans lighthouserc.json. Une exception de budget que rien
+          # ne mesure n'est pas une exception, c'est un angle mort — d'autant
+          # que c'est la page de conversion du tunnel de réservation.
+          #
+          # ⚠️ Ses assertions sont en WARN (cf. lighthouserc.postdeploy.json,
+          # motif dédié) : mesurée le 2026-08-31 elle rend LCP 3196 ms / FCP
+          # 2855 ms / perf 0.67 contre des seuils error à 1800/1500/0.9. La
+          # poser en ERROR ouvrirait un rouge permanent sur tous les
+          # déploiements — exactement ce qu'AGENTS.md interdit (« seuil aligné
+          # d'abord, blocage ensuite »). On MESURE d'abord, on serre ensuite.
+          # 2026-12-03 (lot S-4 des infographies, plan § 3.3 et D9) — `/fr/secteurs/btp_immobilier`
+          # AJOUTÉE : une page secteur qui peut porter une épingle (image `lazy`, sous la ligne de
+          # flottaison). Mesurée sur 3 passes en médiane côté mobile ; entrée desktop en WARN
+          # (cf. lighthouserc.postdeploy.json) tant qu'aucune ligne de base n'est lue.
+          URLS=(
+            --url=https://axion-ia.com/fr
+            --url=https://axion-ia.com/fr/formations
+            --url=https://axion-ia.com/fr/audit
+            --url=https://axion-ia.com/fr/contact
+            --url=https://axion-ia.com/fr/implantations/ile-de-france/paris
+            --url=https://axion-ia.com/fr/appel
+            --url=https://axion-ia.com/fr/secteurs/btp_immobilier
+            --url=https://axion-ia.com/fr/equipe
+          )
+          LH_SETTINGS=(--settings.preset=desktop --settings.throttlingMethod=devtools)
+
+          # ── Warm-up anti cold-start CLS (2026-06-10) ───────────────────────
+          # Juste après un deploy, le conteneur + le cache Cloudflare sont
+          # froids : le tout premier chargement sert les polices web (Fraunces)
+          # à froid → FOUT/swap du hero → CLS transitoire (~0.09 mesuré sur
+          # /fr/audit, 0 à chaud — vérifié au navigateur). Les vrais visiteurs
+          # n'en voient rien (HTML + polices servis depuis le cache CF). On fait
+          # donc UNE passe navigateur jetable qui amorce conteneur + CF (HTML,
+          # JS, polices), on jette son rapport, puis on MESURE à chaud. Sans ça,
+          # le gate clignotait rouge ~5/7 deploys sur du bruit cold-start, ce
+          # qui masquait les vraies régressions Web Vitals.
+          pnpm exec lhci collect "${URLS[@]}" --numberOfRuns=1 "${LH_SETTINGS[@]}" || true
+          rm -rf .lighthouseci
+
+          # -- Seconde passe de warm-up, /fr/appel SEULE (2026-09-13) --------
+          # UNE passe ne suffit pas pour cette page : elle porte l'iframe
+          # Calendly et reste froide au premier run MESURE.
+          #
+          # Mesure au run 34730241209 (deploy de 6192d366c), desktop, 2 runs :
+          #   passe 1 : perf 66, LCP 3081 ms, FCP 2963 ms
+          #   passe 2 : perf 78, LCP 2110 ms, FCP 2110 ms
+          # Le gate a rougi sur `performance >= 0.9` (0.78) et `FCP <= 1500`
+          # (2110). Les CINQ autres URLs etaient a 100 avec CLS 0.
+          #
+          # CE N'ETAIT PAS UNE REGRESSION, verifiable en trois points :
+          #   - le seul commit depuis le run vert precedent (#1061) touche
+          #     l'ecran des alertes de la CONSOLE ADMIN, il ne peut pas
+          #     ralentir une page publique ;
+          #   - la passe 2 est deja bien meilleure que la passe 1 dans le MEME
+          #     run : signature d'un cache qui se rechauffe, pas d'un code plus
+          #     lent ;
+          #   - la RELANCE seule du job est passee au vert sans qu'une ligne
+          #     bouge : /fr/appel y rend 74 puis 99 (LCP 2405 puis 831 ms).
+          #
+          # ON NE DESSERRE AUCUN SEUIL. Le fichier de config le dit lui-meme,
+          # « serrer sans lire les chiffres, c'est parier » — et l'inverse est
+          # vrai aussi : relacher un cliquet pour faire taire un bruit de
+          # mesure masquerait la regression qu'il doit attraper. On corrige
+          # l'INSTRUMENT, pas le contrat.
+          #
+          # Pourquoi cette page seule : la passe ci-dessus suffit aux cinq
+          # autres (100/100 aux deux passes). Rechauffer tout le parc une
+          # seconde fois couterait six passes pour en sauver une.
+          for u in "${URLS[@]}"; do
+            case "$u" in
+              *"/fr/appel"*)
+                pnpm exec lhci collect "$u" --numberOfRuns=1 "${LH_SETTINGS[@]}" || true
+                rm -rf .lighthouseci
+                ;;
+            esac
+          done
+
+          # Mesure réelle (à chaud) + assertions strictes.
+          pnpm exec lhci collect "${URLS[@]}" --numberOfRuns=2 "${LH_SETTINGS[@]}"
+
+          # Audit 2026-06-20 — assert via config DÉDIÉE post-deploy. Le warm-up
+          # ci-dessus réchauffe conteneur+CF mais PAS le cache police du
+          # navigateur Lighthouse (neuf à chaque run) : sur /fr/audit le swap
+          # Manrope/Fraunces pousse le footer → CLS déterministe 0.0925743
+          # (identique sur 2 deploys distincts — vérifié layout-shifts =
+          # body>footer, cause "Web font loaded"). Artefact cold-lab ; vrais
+          # visiteurs ≈0 (servis chauds depuis CF). lighthouserc.postdeploy.json
+          # gate /fr/audit à CLS≤0.1 (Google « good ») et garde 0.05 strict pour
+          # toutes les autres URLs → stoppe la fausse alerte qui masquait les
+          # vraies régressions, sans relâcher le PR-gate (lighthouserc.json,
+          # mesuré chaud en localhost, reste 0.05 partout). Voir le bloc
+          # `//doctrine` du fichier de config pour le détail + la réversibilité.
+          # ── Valeurs mesurees, TOUTES (2026-09-02) ──────────────────────────
+          # `lhci assert` n'imprime que ce qui DEPASSE : une valeur conforme est
+          # invisible, donc aucune ligne de base ne se relit apres coup. Le 2026-09-02,
+          # la premiere lecture des chiffres mobiles n'a pu dire que « ≤ seuil » pour
+          # tout ce qui passait. On imprime desormais chaque rapport, colonne par
+          # colonne, AVANT l'assert — c'est ce tableau qu'on lit pour serrer un seuil.
+          imprimer_valeurs() {
+            echo "url | perf | LCP | FCP | SI | TBT | CLS  ($1)"
+            for f in .lighthouseci/lhr-*.json; do
+              jq -r '[.finalDisplayedUrl, (.categories.performance.score*100|floor),
+                (.audits["largest-contentful-paint"].numericValue|floor),
+                (.audits["first-contentful-paint"].numericValue|floor),
+                (.audits["speed-index"].numericValue|floor),
+                (.audits["total-blocking-time"].numericValue|floor),
+                (.audits["cumulative-layout-shift"].numericValue*1000|floor/1000)] | @tsv' "$f"
+            done | sort
+          }
+          imprimer_valeurs desktop
+          # Les rapports COMPLETS (elements qui decalent la page, element LCP,
+          # arbre des requetes) partent en artefact : c'est la seule facon de
+          # diagnostiquer un CLS que le poste de dev ne reproduit pas — le
+          # 2026-09-02, 0,222 sur le runner et 0 en local sur la meme page.
+          mkdir -p lighthouse-rapports/desktop
+          cp .lighthouseci/lhr-*.json lighthouse-rapports/desktop/ 2>/dev/null || true
+          # 🔴 2026-09-02 — LE VERDICT EST DIFFÉRÉ, PAS AVALÉ.
+          #
+          # `set -euo pipefail` est actif : un assert desktop en échec arrêtait
+          # l'étape SUR-LE-CHAMP, donc la passe mobile ne tournait pas du tout.
+          # Constaté au déploiement de #933 (run 33631339912) : LCP desktop de
+          # /fr/appel à 1835 ms contre 1800, et « Passe mobile : … » n'apparaît
+          # NULLE PART dans le journal. Le desktop tenait le mobile en otage —
+          # soit exactement l'angle mort que la passe mobile devait fermer.
+          #
+          # On collecte donc les DEUX verdicts, et on sort en erreur à la fin si
+          # l'un des deux a rougi. Le job reste bloquant ; il mesure d'abord.
+          VERDICT=0
+          pnpm exec lhci assert --config=lighthouserc.postdeploy.json || VERDICT=1
+
+          # ── GEO-121 — passe MOBILE (audit GEO/AEO 2026-08-14, lot 16) ──────
+          # Aucune porte ne mesurait le mobile : ce gate tournait desktop seul, or
+          # l'indexation de Google est mobile-first — la version mesuree n'etait
+          # pas celle qui est classee.
+          #
+          # 🔴 CORRIGE LE 2026-08-31 — CETTE PASSE N'A JAMAIS MESURE QUOI QUE CE SOIT.
+          # `--settings.preset=mobile` n'existe pas (Lighthouse : perf, experimental,
+          # desktop ; le mobile est le DEFAUT, il s'obtient en OMETTANT l'option).
+          # Chaque run mourait, le `|| true` avalait l'echec, l'assert tournait sur un
+          # dossier vide : « Checking assertions against 0 URL(s) ». Dix-sept jours
+          # (2026-08-14 → 2026-08-31) sans mesurer ce que Google indexe.
+          #
+          # 🔴 2026-09-02 — LES ASSERTIONS PASSENT EN ERROR. Elles etaient toutes en
+          # WARN « faute de ligne de base ». Trois deploiements du 2026-09-01 l'ont
+          # etablie (runs 33542614678, 33557264126, 33566337853) : score < 0,9 sur 6
+          # pages sur 6, TBT hors budget partout (371–717 ms pour 150), CLS
+          # deterministe a 0,222 / 0,194 / 0,153 sur formations / ville / audit, LCP a
+          # 4 s sur /contact et 7 a 10 s sur /appel. lighthouserc.postdeploy.mobile.json
+          # porte donc une matrice PAR PAGE : le contrat en error la ou les 3 runs
+          # passaient, un cliquet en error (pire valeur + marge) la ou il est depasse,
+          # jamais un seuil deja franchi — AGENTS.md : « seuil aligne d'abord, blocage
+          # ensuite ». INP reste en WARN : non mesurable en navigation.
+          #
+          # Trois runs et une mediane, au lieu d'un run : sur la home le TBT a oscille
+          # de 421 a 707 ms d'un deploiement a l'autre — un seul run ferait basculer
+          # le verdict sur du bruit de runner.
+          #
+          # Le `|| true` sur le collect RESTE (une passe mobile qui echoue ne doit pas
+          # faire tomber un deploiement par ailleurs sain), mais il ne peut plus
+          # masquer le cas « rien n'a ete collecte » : le garde-fou ci-dessous compte
+          # les rapports produits et ROUGIT s'il n'y en a aucun.
+          rm -rf .lighthouseci
+          pnpm exec lhci collect "${URLS[@]}" --numberOfRuns=3 --settings.throttlingMethod=devtools || true
+
+          # ⚠️ `set -euo pipefail` est actif : un `ls` sans correspondance rend 1
+          # et, via pipefail, tuerait l'etape AVANT le message ci-dessous — la
+          # garde mourrait donc precisement dans le cas qu'elle doit signaler.
+          # `find` sur un dossier existant reussit toujours ; le `-d` couvre le
+          # cas ou la collecte n'a meme pas cree le dossier.
+          RAPPORTS=0
+          if [ -d .lighthouseci ]; then
+            RAPPORTS=$(find .lighthouseci -maxdepth 1 -name 'lhr-*.json' | wc -l)
+          fi
+          echo "Passe mobile : ${RAPPORTS} rapport(s) collecte(s) pour ${#URLS[@]} URL(s)."
+          if [ "$RAPPORTS" -eq 0 ]; then
+            echo "::error::Passe Lighthouse MOBILE : 0 rapport collecte. Les assertions vont porter sur 0 URL et le job serait vert pour une mauvaise raison. Lire l'erreur de collecte ci-dessus (option invalide, Chrome absent, prod injoignable)."
+            exit 1
+          fi
+          imprimer_valeurs mobile
+          mkdir -p lighthouse-rapports/mobile
+          cp .lighthouseci/lhr-*.json lighthouse-rapports/mobile/ 2>/dev/null || true
+
+          # Depuis le 2026-09-02 l'assert PEUT echouer sur les seuils — c'est le but.
+          # Pas de `|| true` : un rouge ici est une regression ou un cliquet a lire,
+          # jamais un bruit a avaler.
+          pnpm exec lhci assert --config=lighthouserc.postdeploy.mobile.json || VERDICT=1
+
+          # Verdict unique des deux passes. Rouge = régression ou cliquet à
+          # relire, jamais un bruit avalé.
+          if [ "$VERDICT" -ne 0 ]; then
+            echo "::error::Gate Lighthouse : au moins une assertion a échoué (desktop et/ou mobile). Lire les deux tableaux « url | perf | LCP | … » ci-dessus, puis l'artefact lighthouse-rapports-<sha>."
+            exit 1
+          fi
+
+      - name: Rapports Lighthouse complets (desktop + mobile)
+        # `always()` : un assert rouge est precisement le moment ou l'on veut le rapport.
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-rapports-${{ github.sha }}
+          path: lighthouse-rapports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # ───────────────────────────────────────────────────────────────────────
+  # IndexNow post-deploy — Audit indexation 2026-06-20.
+  # `scripts/indexnow-ping.ts` tourne en `postbuild` DANS le builder Docker, où
+  # `INDEXNOW_KEY` (secret Coolify scope RUN) est ABSENT → le ping no-op (exit 0)
+  # → les ~1776 villes indexables n'étaient JAMAIS soumises à IndexNow
+  # (Bing/Yandex/Seznam/Naver). Ce job ré-exécute le ping APRÈS le deploy, avec la
+  # clé injectée, contre la prod live. Best-effort : `if: always()`-friendly via
+  # `|| true`, ne bloque jamais le verdict pipeline (la soumission moteur est une
+  # optimisation, pas un critère de santé du deploy).
+  indexnow:
+    name: IndexNow ping (post-deploy)
+    needs: deploy
+    if: needs.deploy.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+        with:
+          version: 10.33.4
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install deps
+        run: pnpm install --frozen-lockfile --filter . --prod=false
+
+      - name: Ping IndexNow (strategic paths + villes indexables)
+        env:
+          # ⚠️ La valeur DOIT correspondre exactement au fichier servi
+          # `/public/3a5c32d22b04f1430690cc33eaec6be9.txt` (sinon IndexNow 403/422).
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          # Voie directe Bing (SubmitUrlBatch) : elle ne passe PAS par
+          # api.indexnow.org, donc elle n'est pas concernee par le 403
+          # `UserForbiddedToAccessSite` que Microsoft renvoie a ce domaine
+          # depuis 2026-08. Sans cette cle ici, `submitUrlsToBing` rendait
+          # `configured: false` et ne soumettait rien — en silence, car
+          # l'avertissement est supprime quand NODE_ENV=production.
+          BING_WMT_API_KEY: ${{ secrets.BING_WMT_API_KEY }}
+          NEXT_PUBLIC_SITE_URL: "https://axion-ia.com"
+        run: |
+          set -uo pipefail
+          if [ -z "${INDEXNOW_KEY:-}" ]; then
+            echo "::warning::INDEXNOW_KEY secret absent — ping IndexNow skip (no-op)."
+            exit 0
+          fi
+          # Le script gère lui-même l'absence de clé (no-op exit 0) et n'échoue pas
+          # le pipeline ; `|| true` en ceinture-bretelles.
+          pnpm exec tsx scripts/indexnow-ping.ts || true
+
+  # ───────────────────────────────────────────────────────────────────────
+  # Cache warmer post-deploy — Audit indexation 2026-06-20, ÉTENDU 2026-06-23.
+  #
+  # PROBLÈME (vérifié) : `purge_everything` (step du job deploy) vide TOUT le
+  # cache edge Cloudflare à chaque deploy → 100% `cf-cache-status: MISS` sur le
+  # HTML. Sur un domaine jeune à faible trafic, c'est alors l'origine VPS
+  # mono-instance qui rend CHAQUE page au 1er hit de Googlebot → réponses lentes
+  # → crawl-rate plafonné (cause #3 de l'audit). L'ancien warmer ne couvrait que
+  # ~40 URLs sur les ~1816 villes indexables ⇒ le gros de la surface restait froid.
+  #
+  # CE JOB fait deux choses, dans l'ordre :
+  #   1. Revalidation ISR des pages d'INDEX DB-dependent (actualites / connaissances
+  #      / ressources / galerie). Sous le stub de build, ces pages sont pré-rendues
+  #      avec une LISTE VIDE et l'ISR (`revalidate=3600`) les tient « fraîches » 1h →
+  #      un simple GET cacherait le vide. `revalidatePath` force la régén immédiate
+  #      avec la vraie DB ; le GET de l'étape 2 met ensuite en cache la version peuplée.
+  #      Gated sur le secret REVALIDATE_SECRET (no-op propre si absent).
+  #   2. Chauffe GET de TOUTE la surface indexable, énumérée depuis le sitemap
+  #      (villes + hubs + sections) → 1er hit = MISS (CF re-cache depuis l'origine),
+  #      les hits suivants (Googlebot, visiteurs) = HIT, origine non sollicitée.
+  #
+  # Best-effort : ce job n'échoue JAMAIS le verdict pipeline (warming = optimisation,
+  # pas un critère de santé du deploy). Job SÉPARÉ (pas un step de `deploy`) pour
+  # ne pas allonger la section critique sérialisée (P0-01).
+  # ⚠️ Concurrence GET volontairement modérée : l'origine est mono-instance et vient
+  # de redémarrer ; les villes sont du SSG (lecture disque rapide) donc -P 6 est sûr.
+  warm:
+    name: Warm edge cache (full indexable surface)
+    needs: deploy
+    if: needs.deploy.result == 'success'
+    # Si un deploy plus récent arrive, son warmer annule celui-ci (inutile de
+    # chauffer 2× en parallèle → ménage l'origine).
+    concurrency:
+      group: warm-edge-cache
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SITE: "https://axion-ia.com"
+      REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+    steps:
+      - name: Revalidate DB-dependent index pages (anti-empty-ISR)
+        run: |
+          set -uo pipefail
+          if [ -z "${REVALIDATE_SECRET:-}" ]; then
+            echo "::warning::REVALIDATE_SECRET absent côté GitHub Actions — revalidation ISR des index DB SKIP. Ces pages se ré-hydratent quand même d'elles-mêmes sous 1h (revalidate=3600). Ajoute le secret (= REVALIDATE_SECRET du runtime Coolify) pour combler la fenêtre vide post-deploy."
+            exit 0
+          fi
+          # Ces pages lisent la DB → pré-rendues VIDES sous le stub de build.
+          #
+          # `/fr/diagnostic` ajoutée le 2026-08-14 : la page d'atterrissage
+          # publicitaire porte désormais la note agrégée, le mur d'avis clients
+          # et les comptes par secteur, tous lus en base (PR #597). Sans cette
+          # entrée, CHAQUE déploiement remettait la page en version vide pendant
+          # ~1-2 h — vécu deux fois le jour même : le déploiement de #598 a
+          # écrasé la page réparée à la main une heure plus tôt. C'est la page
+          # qui reçoit le trafic PAYANT : une heure de blocs vides s'y paie au
+          # clic. (`/fr/roi` n'a pas besoin d'être listée : elle ne lit pas la
+          # base — tout son contenu vient de fichiers du dépôt.)
+          # `/fr/blog` ajoutée le 2026-08-15 (audit e2e du générateur de contenus) :
+          # l'index du blog lit la base en premier et retombe sur les fichiers du
+          # dépôt au build (stub.invalid). Il servait donc une liste appauvrie
+          # jusqu'à une heure après chaque déploiement, puis se figeait à l'edge —
+          # exactement le mécanisme qui a mordu `/fr/diagnostic` la veille. C'est
+          # la porte d'entrée de tout le contenu généré : la manquer annule une
+          # partie du bénéfice de la production.
+          #
+          # ÉLARGISSEMENT 2026-08-15 (audit GEO/AEO E2E, GEO-023 — prescrit par
+          # 8 agents indépendants). Deux familles de pages manquaient :
+          #   • les pages qui lisent la BASE hors des quatre index historiques :
+          #     `/fr` (note agrégée + mur d'avis), `/fr/blog` (index articles),
+          #     `/fr/memo-isere`, `/fr/sites-web-augmentes`, `/fr/audit`,
+          #     `/fr/formations`, `/fr/implementation` ;
+          #   • les pages dont le JSON-LD `#organization` du layout dépend de
+          #     `env.COMPANY_VAT_NUMBER` / `COMPANY_REGISTRATION_NUMBER`, ABSENTS
+          #     du build GitHub Actions et présents seulement au runtime Coolify :
+          #     `/fr/mentions-legales` (qui affichait « communiqué sur demande »
+          #     six fois trois heures après un deploy) et `/fr/conditions-generales`.
+          #     C'est LA page que Google et les LLM recoupent avec SIRENE pour la
+          #     fusion d'entité — la servir amputée coûte le Knowledge Panel.
+          #
+          # ⚠️ CETTE LISTE ET CELLE DU STEP SUIVANT (purge CF `FILES`) DOIVENT
+          # RESTER IDENTIQUES, au préfixe `https://axion-ia.com` près. Verrouillé
+          # par `tests/unit/ci/deploy-warm-listes.spec.ts` : revalider sans
+          # purger laisse la version amputée figée à l'edge pour s-maxage=3600.
+          # Plafond Cloudflare Free : 30 URLs par appel de purge par liste — 14 ici.
+          PATHS='["/fr","/fr/actualites","/fr/connaissances","/fr/ressources","/fr/galerie","/fr/diagnostic","/fr/blog","/fr/memo-isere","/fr/mentions-legales","/fr/conditions-generales","/fr/politique-confidentialite","/fr/cookies","/fr/sites-web-augmentes","/fr/audit","/fr/formations","/fr/implementation","/fr/blog/page/2","/fr/blog/page/3","/fr/blog/page/4","/fr/blog/page/5","/fr/connaissances/page/2","/fr/connaissances/page/3","/fr/connaissances/page/4","/fr/connaissances/page/5"]'
+          echo "POST /api/internal/revalidate paths=${PATHS}"
+          code=$(curl -sS -o /tmp/reval.json -w "%{http_code}" -m 30 -X POST \
+            -H "Content-Type: application/json" \
+            -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
+            --data "{\"paths\":${PATHS}}" \
+            "${SITE}/api/internal/revalidate" || echo "000")
+          echo "  HTTP ${code} — $(cat /tmp/reval.json 2>/dev/null || echo '(no body)')"
+          if [ "${code}" != "200" ]; then
+            echo "::warning::Revalidation index DB non confirmée (HTTP ${code}) — non bloquant. Vérifie que REVALIDATE_SECRET côté GitHub == côté Coolify (RUN)."
+          fi
+
+      # ── Préchauffage des épingles sur pages (lot S-5, plan infographies § 2.5) ──
+      # Les pages sont construites sous la base bouchon : sans image épinglée. La route
+      # revalide (étiquette puis chemin) chaque page qui en porte une et purge l'edge par
+      # paquets de 30 URL. ⛔ NE PEUT PAS FAIRE ÉCHOUER LA MISE EN LIGNE : `continue-on-error`,
+      # aucun `exit` non nul, tout code autre que 200 n'est qu'un avertissement. Sans l'appel,
+      # l'ISR rattrape en 1 h. Les listes `PATHS` et `FILES` ci-dessus ne changent pas.
+      - name: Préchauffer les épingles sur pages
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          if [ -z "${REVALIDATE_SECRET:-}" ]; then
+            echo "::warning::REVALIDATE_SECRET absent — préchauffage des épingles SKIP (l'ISR rattrape sous 1h)."
+            exit 0
+          fi
+          code=$(curl -sS -o /tmp/reval-epingles.json -w "%{http_code}" -m 120 -X POST \
+            -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
+            "${SITE}/api/internal/revalidate/epingles" || echo "000")
+          echo "  HTTP ${code} — $(head -c 300 /tmp/reval-epingles.json 2>/dev/null || echo '(no body)')"
+          if [ "${code}" != "200" ]; then
+            echo "::warning::Préchauffage des épingles non confirmé (HTTP ${code}) — non bloquant."
+          fi
+          exit 0
+
+      # ── Purge CF ciblée des pages tout juste revalidées ──────────────────
+      # La purge globale du job `deploy` arrive AVANT la revalidation ci-dessus :
+      # tout visiteur (ou le LHCI) qui passe dans l'intervalle refige la version
+      # STUB chez Cloudflare pour s-maxage=3600. Vécu le 2026-08-14 sur
+      # /fr/diagnostic : origin frais, edge vide pendant une heure. Purger ces
+      # cinq URLs APRÈS la revalidation ferme la fenêtre : le prochain hit
+      # re-cache la version peuplée. Purge par LISTE D'URLS, pas
+      # `purge_everything` — le sweep de chauffe qui suit repartirait de zéro.
+      # Best-effort comme le reste du job : jamais bloquant.
+      - name: Purge CF des pages revalidées (anti-stub-figé)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+        run: |
+          set -uo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ZONE_ID:-}" ] || [ -z "${REVALIDATE_SECRET:-}" ]; then
+            echo "::warning::Purge ciblée SKIP (secret CF ou REVALIDATE_SECRET absent) — l'edge se rafraîchit seul sous 1h."
+            exit 0
+          fi
+          # ⚠️ MÊME ENSEMBLE QUE `PATHS` DU STEP PRÉCÉDENT, au préfixe près.
+          # Verrouillé par `tests/unit/ci/deploy-warm-listes.spec.ts`.
+          FILES='["https://axion-ia.com/fr","https://axion-ia.com/fr/actualites","https://axion-ia.com/fr/connaissances","https://axion-ia.com/fr/ressources","https://axion-ia.com/fr/galerie","https://axion-ia.com/fr/diagnostic","https://axion-ia.com/fr/blog","https://axion-ia.com/fr/memo-isere","https://axion-ia.com/fr/mentions-legales","https://axion-ia.com/fr/conditions-generales","https://axion-ia.com/fr/politique-confidentialite","https://axion-ia.com/fr/cookies","https://axion-ia.com/fr/sites-web-augmentes","https://axion-ia.com/fr/audit","https://axion-ia.com/fr/formations","https://axion-ia.com/fr/implementation","https://axion-ia.com/fr/blog/page/2","https://axion-ia.com/fr/blog/page/3","https://axion-ia.com/fr/blog/page/4","https://axion-ia.com/fr/blog/page/5","https://axion-ia.com/fr/connaissances/page/2","https://axion-ia.com/fr/connaissances/page/3","https://axion-ia.com/fr/connaissances/page/4","https://axion-ia.com/fr/connaissances/page/5"]'
+          code=$(curl -sS -o /tmp/cfpurge.json -w "%{http_code}" -m 30 -X POST \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data "{\"files\":${FILES}}" \
+            "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache" || echo "000")
+          echo "  HTTP ${code} — $(cat /tmp/cfpurge.json 2>/dev/null | head -c 300 || echo '(no body)')"
+          if [ "${code}" != "200" ]; then
+            echo "::warning::Purge CF ciblée non confirmée (HTTP ${code}) — non bloquant."
+          fi
+
+      # ── Hubs villes pré-rendus : revalidation + purge (GEO-118) ──────────
+      # Ces pages affichent un bloc « articles mentionnant {ville} » qui LIT LA
+      # BASE. Le build tourne sous les URLs stub (ADR 0026) : la requête rend
+      # `[]`, le bloc n'est pas rendu. Avec `revalidate = 86400` et des
+      # déploiements plus fréquents qu'une fois par jour, ces pages ne repassent
+      # JAMAIS par un rendu peuplé — le bloc est structurellement absent, et ce
+      # sont Paris, Lyon, Marseille…
+      #
+      # Les ~2 100 autres villes vont bien : `dynamicParams` les rend au RUNTIME,
+      # avec la vraie base. Le défaut ne touche QUE les villes pré-rendues.
+      # (L'audit annonçait « ~480 hubs villes » : le compte et la population
+      # touchée étaient tous deux inexacts. La nuance rend le correctif borné.)
+      #
+      # ⚠️ LA LISTE N'EST PAS ÉCRITE ICI, ET C'EST LE POINT. Ce job n'a ni
+      # checkout ni Node — cinq `curl` sur un runner nu, et c'est très bien
+      # ainsi. Il lit donc un fichier versionné, ARTEFACT de
+      # `src/content/villes/prerendu.ts` — la MÊME source que
+      # `generateStaticParams`. Recopier le seuil de population ici rejouerait le
+      # défaut d'origine : deux endroits qui décrivent le même ensemble finissent
+      # par diverger. `tests/unit/ci/deploy-warm-listes.spec.ts` recalcule la
+      # liste et rougit si le fichier a dérivé.
+      #
+      # Régénérer : pnpm tsx scripts/ci/hubs-villes-prerendus.ts --ecrire
+      - name: Revalidate + purge hubs villes pré-rendus (anti-empty-ISR)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          LISTE: .github/warm/hubs-villes-prerendus.json
+        run: |
+          set -uo pipefail
+          if [ -z "${REVALIDATE_SECRET:-}" ]; then
+            echo "::warning::REVALIDATE_SECRET absent — hubs villes non revalidés. Le bloc « articles mentionnant {ville} » restera absent sur les villes pré-rendues."
+            exit 0
+          fi
+          # Ce job n'a pas de checkout : on récupère la liste depuis le dépôt au
+          # commit déployé, pas depuis `main` — sinon on chaufferait une liste
+          # qui ne correspond pas à l'image en ligne.
+          if ! curl -sSfL -m 30 -o /tmp/hubs-villes.json               "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/${LISTE}"; then
+            echo "::warning::Liste des hubs villes introuvable au commit ${GITHUB_SHA} — étape ignorée."
+            exit 0
+          fi
+          NB=$(jq 'length' /tmp/hubs-villes.json)
+          echo "Hubs villes pré-rendus : ${NB}"
+
+          PATHS_VILLES=$(jq -c '.' /tmp/hubs-villes.json)
+          code=$(curl -sS -o /tmp/reval-villes.json -w "%{http_code}" -m 60 -X POST             -H "Content-Type: application/json"             -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}"             --data "{\"paths\":${PATHS_VILLES}}"             "${SITE}/api/internal/revalidate" || echo "000")
+          echo "  revalidate HTTP ${code}"
+          if [ "${code}" != "200" ]; then
+            echo "::warning::Revalidation des hubs villes non confirmée (HTTP ${code}) — non bloquant."
+          fi
+
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ZONE_ID:-}" ]; then
+            echo "::warning::Purge CF des hubs villes SKIP (secret absent) — l'edge se rafraîchit seul sous 24h."
+            exit 0
+          fi
+          # Purge APRÈS la revalidation : l'inverse laisse le prochain hit refiger
+          # la version vide à l'edge pour s-maxage=3600 (vécu le 2026-08-14 sur
+          # /fr/diagnostic).
+          #
+          # Découpage en lots de 30 = plafond du plan Free PAR APPEL. Au-delà,
+          # Cloudflare rejette l'appel ENTIER : pas une seule URL purgée, et sans
+          # lire le corps de la réponse ça ressemble à un succès. Le découpage est
+          # une garde, pas une politesse.
+          I=0
+          while [ "${I}" -lt "${NB}" ]; do
+            LOT=$(jq -c --argjson i "${I}" --arg s "${SITE}"               '[.[$i:$i+30][] | $s + .]' /tmp/hubs-villes.json)
+            code=$(curl -sS -o /tmp/cfpurge-villes.json -w "%{http_code}" -m 30 -X POST               -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}"               -H "Content-Type: application/json"               --data "{\"files\":${LOT}}"               "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache" || echo "000")
+            echo "  purge lot ${I}..$((I + 30)) HTTP ${code} — $(head -c 160 /tmp/cfpurge-villes.json 2>/dev/null || echo '(no body)')"
+            I=$((I + 30))
+          done
+
+      # 2026-07-20 — Chauffe PRIORITAIRE des pages stratégiques + de leurs images
+      # LCP. Deux problèmes que le sweep sitemap ci-dessous ne couvre pas :
+      #   1. Ordre : le sweep parcourt ~1122 URLs triées ; si un deploy plus récent
+      #      annule ce job (concurrency cancel-in-progress, fréquent en période de
+      #      merges rapprochés), les hubs critiques (audit, formations, home) peuvent
+      #      rester froids. On les chauffe donc EN PREMIER.
+      #   2. Images : le sweep fait `curl -o /dev/null` sur le HTML uniquement — les
+      #      images optimisées à la volée (`/_next/image`, ex. ~265 sur /fr/audit)
+      #      restent FROIDES → le 1er vrai navigateur paie l'optimisation Sharp →
+      #      LCP p75 catastrophique (mesuré 39 s sur /fr/audit). On pré-chauffe les
+      #      premières variantes above-fold pour que Cloudflare les serve en HIT.
+      # Best-effort strict (`|| true` partout) : ne bloque JAMAIS la pipeline.
+      - name: Warm strategic pages + above-fold LCP images (priority)
+        run: |
+          set -uo pipefail
+          UA="AxionIA-CacheWarmer/1.0"
+          # `/fr/diagnostic` ajoutée 2026-08-14 : hors sitemap (noindex) donc
+          # invisible du sweep, mais c'est la page du trafic PAYANT — le premier
+          # clic publicitaire ne doit pas payer l'optimisation des images.
+          # `/fr/sites-web-augmentes` ajoutée 2026-08-15 (audit GEO/AEO E2E) :
+          # c'est la seule des quatre pages de service à ne figurer dans AUCUNE
+          # des trois listes de ce job.
+          STRATEGIC="/fr /fr/diagnostic /fr/audit /fr/formations /fr/sites-web-augmentes /fr/interventions /fr/implementation /fr/cas-concrets /fr/methodologie /fr/comparaisons /fr/stack-ia /fr/guide-ia /fr/connaissances /fr/faq /fr/contact /fr/appel"
+          for p in ${STRATEGIC}; do
+            url="${SITE}${p}"
+            html=$(curl -sS -m 25 -A "${UA}" "${url}" || true)
+            [ -z "${html}" ] && { echo "  ${p} : HTML vide/erreur (skip)"; continue; }
+            # Extrait les 1ères URLs /_next/image (above-fold approx), déséchappe
+            # &amp; → & et chauffe chaque variante (HIT Cloudflare pour les visiteurs).
+            imgs=$(printf '%s' "${html}" | grep -oE '/_next/image\?url=[^"'"'"' ]+' \
+              | sed 's/\&amp;/\&/g' | sort -u | head -12 || true)
+            n=0
+            while IFS= read -r img; do
+              [ -z "${img}" ] && continue
+              curl -sS -o /dev/null -m 20 -A "${UA}" "${SITE}${img}" || true
+              n=$((n + 1))
+            done <<< "${imgs}"
+            echo "  ${p} : HTML + ${n} image(s) LCP chauffées"
+          done
+          echo "::notice::Pages stratégiques + images LCP chauffées (best-effort, prioritaire)."
+
+      - name: Warm full indexable surface from sitemap
+        run: |
+          set -uo pipefail
+          tmp=$(mktemp -d)
+          UA="AxionIA-CacheWarmer/1.0"
+          # 1. sitemap-index → liste des sous-sitemaps (exclut les sitemaps IMAGES :
+          #    on chauffe des pages HTML, pas des assets ; fallback /sitemap.xml).
+          curl -sS -m 30 -A "${UA}" "${SITE}/sitemap-index.xml" -o "${tmp}/index.xml" || true
+          grep -oE '<loc>[^<]+</loc>' "${tmp}/index.xml" 2>/dev/null \
+            | sed -E 's#</?loc>##g' | grep -vi 'image' > "${tmp}/submaps.txt" || true
+          [ -s "${tmp}/submaps.txt" ] || echo "${SITE}/sitemap.xml" > "${tmp}/submaps.txt"
+          echo "Sous-sitemaps détectés : $(wc -l < "${tmp}/submaps.txt" | tr -d ' ')"
+          # 2. chaque sous-sitemap → URLs de pages.
+          : > "${tmp}/urls.txt"
+          while IFS= read -r sm; do
+            [ -z "${sm}" ] && continue
+            curl -sS -m 30 -A "${UA}" "${sm}" -o "${tmp}/sm.xml" || continue
+            grep -oE '<loc>[^<]+</loc>' "${tmp}/sm.xml" 2>/dev/null \
+              | sed -E 's#</?loc>##g' >> "${tmp}/urls.txt" || true
+          done < "${tmp}/submaps.txt"
+          # dédup + retire les .xml résiduels (on veut des pages, pas des sitemaps).
+          sort -u "${tmp}/urls.txt" | grep -vE '\.xml$' > "${tmp}/pages.txt" || true
+          total=$(wc -l < "${tmp}/pages.txt" | tr -d ' ')
+          # Garde-fou : borne le nombre d'origin-renders post-deploy. ~1816 villes +
+          # hubs ≈ 2000 ; 4000 couvre large. Au-delà (gros volume blog), le reste se
+          # réchauffe au fil du trafic + des crawls — JAMAIS bloquant.
+          cap=4000
+          echo "::notice::Warmer — ${total} URLs indexables (cap ${cap}, concurrence 6)"
+          if [ "${total}" -eq 0 ]; then
+            echo "::warning::0 URL extraite du sitemap — warmer no-op (sitemap vide/indisponible ?)."
+            exit 0
+          fi
+          # 3. chauffe à concurrence modérée. Chaque GET passe par Cloudflare :
+          #    MISS → CF rend depuis l'origine et met en cache ; hits suivants = HIT.
+          head -n "${cap}" "${tmp}/pages.txt" \
+            | xargs -P 6 -I {} curl -sS -o /dev/null -m 25 -A "${UA}" "{}" || true
+          if [ "${total}" -gt "${cap}" ]; then
+            echo "::warning::Warmer capé ${cap}/${total} — surplus chauffé par trafic/crawl."
+          fi
+          echo "::notice::Warm terminé (best-effort, non bloquant)."
+
+      # Pages services × villes (5 gabarits × villes publiables) — préchauffage ET contrôle.
+      # Ces pages ne sont PLUS prérendues au build : elles sont fabriquées à la demande, avec
+      # l'état RÉEL de VILLES_PORTE_QUALITE_ACTIVE (lu à l'exécution). Cette étape les appelle
+      # après la mise en ligne et ÉCHOUE si l'une est en erreur ou porte `noindex` (balise ou
+      # en-tête) : c'est le défaut des 190 pages servies noindex alors que le plan les annonçait.
+      # L'étape « Warm full indexable surface from sitemap » a déjà balayé ces URL (elles sont à
+      # l'index du plan, dans la limite de son plafond) : ici on ne chauffe pas, on CONTRÔLE ; la
+      # plupart des GET sont donc servis par le cache, seuls les rendus expirés vont à l'origine.
+      # Aucun retour arrière automatique : l'échec alerte (Telegram, via /api/internal/deploy-notify
+      # et REVALIDATE_SECRET, comme le job `notify`) et un humain décide. Alerte best-effort : son
+      # propre échec ne change pas le verdict de l'étape. Le job `warm` reste hors de `notify`
+      # (best-effort, il ne rend pas le verdict du déploiement) : d'où l'alerte directe ici.
+      # Drapeau éteint : les sous-plans n'existent pas (404) → rien à contrôler, pas d'échec.
+      # ⚠️ Concurrence : le groupe `warm-edge-cache` est en `cancel-in-progress: true` — un `warm` plus
+      # récent annule le contrôle en cours, donc son alerte, sans le signaler. Acceptable : le nouveau
+      # run recontrôle les mêmes pages.
+      - name: Préchauffage + contrôle des pages services × villes
+        id: controle-villes
+        # Plafond dur : 8 min (≈ 190 pages, 4 à la fois, 15 s max par requête, un deuxième essai).
+        timeout-minutes: 8
+        run: |
+          set -uo pipefail
+          tmp=$(mktemp -d)
+          UA="AxionIA-CacheWarmer/1.0"
+          : > "${tmp}/urls.txt"
+          for svc in audit interventions implementation un-a-un sites-web-augmentes; do
+            # `-w` écrit déjà « 000 » quand curl échoue : un `|| echo 000` donnerait « 000000 ».
+            code=$(curl -sS -m 30 -A "${UA}" -o "${tmp}/sm.xml" -w '%{http_code}' "${SITE}/sitemap/services-villes-${svc}.xml") || true
+            code="${code:-000}"
+            if [ "${code}" != "200" ]; then
+              echo "::notice::Sous-plan services-villes-${svc} : HTTP ${code} — absent (interrupteur éteint ?), rien à contrôler."
+              continue
+            fi
+            grep -oE '<loc>[^<]+</loc>' "${tmp}/sm.xml" | sed -E 's#</?loc>##g' >> "${tmp}/urls.txt" || true
+          done
+          sort -u "${tmp}/urls.txt" > "${tmp}/pages.txt"
+          total=$(wc -l < "${tmp}/pages.txt" | tr -d ' ')
+          echo "Pages services × villes à contrôler : ${total}"
+          if [ "${total}" -eq 0 ]; then
+            echo "::notice::Aucune page services × villes au plan du site — contrôle sans objet."
+            exit 0
+          fi
+          controler() {
+            url="$1"
+            hdr="$(mktemp)"; body="$(mktemp)"
+            code=$(curl -sS -m 15 -A "AxionIA-CacheWarmer/1.0" -D "${hdr}" -o "${body}" -w '%{http_code}' "${url}") || true
+            code="${code:-000}"
+            err=""
+            if [ "${code}" != "200" ]; then
+              err="HTTP ${code}"
+            elif grep -qiE '^x-robots-tag:.*noindex' "${hdr}"; then
+              err="X-Robots-Tag noindex"
+            elif grep -qiE '<meta[^>]+name="robots"[^>]+content="[^"]*noindex' "${body}" \
+              || grep -qiE '<meta[^>]+content="[^"]*noindex[^"]*"[^>]+name="robots"' "${body}"; then
+              err="meta robots noindex"
+            fi
+            rm -f "${hdr}" "${body}"
+            [ -z "${err}" ] || echo "ECART ${url} ${err}"
+          }
+          export -f controler
+          # 4 à la fois : ménage l'origine. Un deuxième essai avant de retenir un écart.
+          xargs -P 4 -I {} bash -c 'r=$(controler "{}"); if [ -n "$r" ]; then sleep 5; r=$(controler "{}"); fi; [ -z "$r" ] || echo "$r"' < "${tmp}/pages.txt" > "${tmp}/ecarts.txt"
+          n=$(wc -l < "${tmp}/ecarts.txt" | tr -d ' ')
+          if [ "${n}" -gt 0 ]; then
+            head -n 50 "${tmp}/ecarts.txt" | while IFS= read -r l; do echo "::error::${l}"; done
+            echo "::error::${n}/${total} pages services × villes en écart (non 200 ou noindex). Pas de retour arrière automatique."
+            # Résumé pour l'étape d'alerte ci-dessous (l'alerte vit hors de cette étape : elle doit
+            # aussi partir quand l'étape est tuée par son délai de 8 min, cas d'une origine lente).
+            echo "${n} pages en écart sur ${total}" > "${RUNNER_TEMP}/warm-villes-resume.txt"
+            exit 1
+          fi
+          echo "::notice::${total}/${total} pages services × villes : 200, aucun noindex."
+
+      # Alerte du contrôle ci-dessus : écart constaté OU étape tuée par son délai (le résumé manque alors).
+      # Best-effort : son propre échec ne change rien au verdict. Le site est EN LIGNE : le libellé le dit.
+      # ⚠️ `sha` porte le suffixe « -warm » : la route déduplique sur `deploy-{ok|ko}-{sha}` pendant
+      # 600 s ; avec le `sha` nu, cette alerte avalerait celle du job `notify` (échec du worker).
+      # ⚠️ Le service refuse un champ de plus de 40 caractères (`deployResult`) : libellés courts.
+      - name: Alerte du contrôle services × villes
+        if: failure() && steps.controle-villes.outcome == 'failure'
+        run: |
+          set -uo pipefail
+          if [ -z "${REVALIDATE_SECRET:-}" ]; then
+            echo "::warning::REVALIDATE_SECRET absent — alerte Telegram ignorée."
+            exit 0
+          fi
+          resume="contrôle interrompu (délai ou erreur)"
+          court="warm : contrôle interrompu"
+          if [ -s "${RUNNER_TEMP}/warm-villes-resume.txt" ]; then
+            resume="$(cat "${RUNNER_TEMP}/warm-villes-resume.txt")"
+            court="warm : ${resume%% sur *}"
+          fi
+          payload=$(jq -nc \
+            --arg sha "${GITHUB_SHA:0:8}-warm" \
+            --arg branch "${GITHUB_REF_NAME}" \
+            --arg actor "${GITHUB_ACTOR}" \
+            --arg subject "Site EN LIGNE — contrôle SEO : pages services × villes, ${resume} (non 200 ou noindex). Voir le job warm." \
+            --arg deployResult "${court:0:40}" \
+            --arg runUrl "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            '{success:false,sha:$sha,branch:$branch,actor:$actor,subject:$subject,buildResult:"success",deployResult:$deployResult,runUrl:$runUrl}')
+          acode=$(curl -sS -o /dev/null -w '%{http_code}' -m 20 \
+            -X POST "${SITE}/api/internal/deploy-notify" \
+            -H "Content-Type: application/json" \
+            -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
+            --data "${payload}") || true
+          echo "Alerte Telegram : HTTP ${acode:-000}"
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # notify — annonce Telegram du résultat du déploiement (2026-07-29)
+  # ══════════════════════════════════════════════════════════════════════════
+  #
+  # POURQUOI CE JOB : les catégories `DEPLOY_SUCCESS` / `DEPLOY_FAILED` du hub
+  # de notifications existaient, étaient routées et formatées… mais n'avaient
+  # AUCUN émetteur. `scripts/deploy-prod.sh` appelle bien Telegram, seulement ce
+  # n'est plus le chemin réel : depuis l'externalisation du build (ADR 0026),
+  # c'est CE workflow qui déploie — et il était muet. Un déploiement raté
+  # passait donc totalement inaperçu.
+  #
+  # POURQUOI IL APPELLE L'APPLICATION plutôt que Telegram en direct :
+  #   • AUCUN NOUVEAU SECRET — `REVALIDATE_SECRET` est déjà configuré ici (le
+  #     job `warm` s'en sert) et côté conteneur. Un `curl` direct vers Telegram
+  #     aurait imposé de dupliquer `TELEGRAM_BOT_TOKEN` dans GitHub, donc
+  #     d'attendre une action humaine avant que quoi que ce soit fonctionne.
+  #   • le message passe par le hub : routage vers le groupe « 🔔 Système »,
+  #     déduplication, rate-limit, format cohérent avec les autres alertes.
+  #
+  # TROIS GARDE-FOUS pour qu'il ne puisse JAMAIS casser un déploiement :
+  #   1. `needs: [build, deploy]` + `if: always()` → il s'exécute quel que soit
+  #      leur sort, y compris en échec (c'est justement le cas intéressant) ;
+  #   2. `continue-on-error: true` → son propre échec n'affecte pas la
+  #      conclusion du workflow ;
+  #   3. sans `REVALIDATE_SECRET`, il sort AVANT tout appel réseau.
+  #
+  # ⚠️ Au TOUT PREMIER run après fusion, la route n'existe pas encore dans le
+  # conteneur en ligne (elle arrive avec ce même déploiement) → 404 attendu et
+  # signalé en warning. Le run suivant fonctionnera.
+  notify:
+    name: Telegram — résultat du déploiement
+    # `typecheck` (2026-10-08) : s'il échoue, `deploy` est « skipped » ; sans lui ici, ce skipped
+    # passait pour un succès et l'annonce disait « déploiement réussi » alors que rien n'était en
+    # ligne. Son résultat compte donc comme celui du build.
+    needs: [build, typecheck, deploy, deploy_worker]
+    # Un créneau sans rien de nouveau saute le build : ce n'est pas un échec,
+    # aucune notification (sinon une fausse alarme jusqu'à 3 fois par jour).
+    if: always() && needs.build.result != 'skipped'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - name: Annoncer le résultat
+        env:
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          TYPECHECK_RESULT: ${{ needs.typecheck.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          WORKER_RESULT: ${{ needs.deploy_worker.result }}
+        run: |
+          set -u
+          if [ -z "${REVALIDATE_SECRET:-}" ]; then
+            echo "::notice::REVALIDATE_SECRET absent — notification ignorée (aucun appel réseau)."
+            exit 0
+          fi
+
+          # 2026-09-26 — `cancelled` n'est PAS un échec : c'est la fusion suivante
+          # qui annule ce run (`concurrency: cancel-in-progress`) et elle
+          # déploiera à sa place. Mesuré : Sentry AXION-IA-R, 31 « Échec
+          # déploiement » en 14 jours, tous des runs annulés — zéro vrai échec.
+          # Une alarme qui sonne à chaque fusion rapprochée finit ignorée.
+          if [ "${BUILD_RESULT}" = "cancelled" ] || [ "${TYPECHECK_RESULT}" = "cancelled" ] || [ "${DEPLOY_RESULT}" = "cancelled" ] || [ "${WORKER_RESULT}" = "cancelled" ]; then
+            echo "::notice::Run annulé (remplacé par un run plus récent) — aucune notification."
+            exit 0
+          fi
+
+          # Succès = build ET deploy OK. `skipped` (workflow_dispatch avec
+          # skip_deploy) n'est pas un échec et ne doit pas déclencher d'alarme.
+          # `typecheck` doit réussir : en échec, `deploy` est « skipped » et rien n'est en ligne.
+          if [ "${BUILD_RESULT}" = "success" ] && [ "${TYPECHECK_RESULT}" = "success" ] && { [ "${DEPLOY_RESULT}" = "success" ] || [ "${DEPLOY_RESULT}" = "skipped" ]; } && { [ "${DEPLOY_RESULT}" != "success" ] || [ "${WORKER_RESULT}" = "success" ]; } && { [ "${WORKER_RESULT}" = "success" ] || [ "${WORKER_RESULT}" = "skipped" ]; }; then
+            success=true
+          else
+            success=false
+          fi
+          # Le message dit pourquoi : le service ne lit que build et deploy, la vérification des
+          # types est rapportée avec deploy. ⚠️ Le service refuse un champ de plus de 40 caractères
+          # (deploy-notify/route.ts) : libellé court.
+          deployLabel="${DEPLOY_RESULT}"
+          if [ "${TYPECHECK_RESULT}" != "success" ]; then
+            deployLabel="${DEPLOY_RESULT} (types : ${TYPECHECK_RESULT})"
+          fi
+          # D8b : le worker est redéployé par un job à part ; son échec (site en ligne) doit se lire.
+          # Site déployé (deploy=success) mais worker « skipped » = worker pas redéployé (ex. réponse
+          # du POST du site sans deployment_uuid) : compte comme NON réussi. Avec skip_deploy, deploy
+          # est « skipped » : worker « skipped » reste normal. Libellé seulement si deploy=success.
+          if [ "${DEPLOY_RESULT}" = "success" ] && [ "${WORKER_RESULT}" != "success" ]; then
+            deployLabel="${DEPLOY_RESULT} (worker : ${WORKER_RESULT})"
+          fi
+
+          subject=$(git log -1 --pretty=%s 2>/dev/null || echo "")
+          payload=$(jq -nc \
+            --argjson success "${success}" \
+            --arg sha "${GITHUB_SHA:0:8}" \
+            --arg branch "${GITHUB_REF_NAME}" \
+            --arg actor "${GITHUB_ACTOR}" \
+            --arg subject "${subject}" \
+            --arg buildResult "${BUILD_RESULT}" \
+            --arg deployResult "${deployLabel}" \
+            --arg runUrl "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            '{success:$success,sha:$sha,branch:$branch,actor:$actor,subject:$subject,buildResult:$buildResult,deployResult:$deployResult,runUrl:$runUrl}')
+
+          # `|| echo 000` : une app injoignable ne doit pas teinter le run.
+          code=$(curl -sS -o /tmp/notify.out -w '%{http_code}' -m 20 \
+            -X POST "https://axion-ia.com/api/internal/deploy-notify" \
+            -H "Content-Type: application/json" \
+            -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
+            --data "${payload}" || echo "000")
+
+          case "${code}" in
+            200) echo "::notice::Notification de déploiement envoyée (success=${success})." ;;
+            404) echo "::warning::Route /api/internal/deploy-notify absente — normal au premier run après fusion." ;;
+            *)   echo "::warning::Notification non délivrée (HTTP ${code}) — non bloquant."
+                 head -c 300 /tmp/notify.out || true ;;
+          esac

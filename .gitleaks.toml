@@ -1,0 +1,132 @@
+title = "AxionIA gitleaks config"
+
+# Use gitleaks default rules + project-specific allowlist.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow placeholders in env templates and docs."
+
+# ✅ 2026-09-22 — L'ANGLE MORT EST REFERMÉ. Ce bloc décrivait jusqu'ici deux
+# arborescences exemptées en bloc (`docs/**`, `_AUDIT/**`) comme une dette « à
+# mesurer un jour ». La mesure a été faite, elle a trouvé DEUX VRAIS SECRETS, et
+# les deux exemptions ont été retirées — voir la note à l'entrée `paths`.
+#
+# 🔑 Ce que cet épisode enseigne, et qui vaut au-delà de ce fichier : une
+# exemption large ne coûte rien le jour où on l'écrit. Elle coûte le jour où
+# quelqu'un colle une sortie de terminal dans un compte rendu d'incident — et
+# personne ne le saura, puisque c'est précisément l'endroit où plus rien ne
+# regarde.
+paths = [
+  '''\.env\.example''',
+  '''README\.md''',
+  # 🔴 2026-09-22 — CES DEUX ARBORESCENCES NE SONT PLUS EXEMPTÉES EN BLOC.
+  #
+  # `docs/.*\.md` et `_AUDIT/.*\.md` faisaient taire TOUTES les règles, y compris
+  # les plus strictes, sur 2 877 fichiers. Une mesure du 2026-09-22 y a trouvé
+  # DEUX VRAIS SECRETS, publics depuis quatre mois dans un dépôt public :
+  #
+  #   · un jeton d'API DocuSeal (vérifié ENCORE VALIDE — HTTP 200 — au moment
+  #     de la mesure, donc exploitable par quiconque avait lu le dépôt) ;
+  #   · le mot de passe du Redis de production.
+  #
+  # 🔑 Ce n'est pas un hasard que ce soit ARRIVÉ LÀ : ces fichiers sont ceux où
+  # l'on colle une sortie de terminal pour expliquer un incident. C'est
+  # exactement l'endroit qu'il fallait le moins exempter.
+  #
+  # Les deux entrées sont remplacées par une exemption ÉTROITE : les seuls
+  # fichiers de documentation qui portent légitimement des valeurs ressemblant
+  # à des secrets sont les modèles d'environnement et les exemples. Le reste
+  # est scanné comme le code.
+  '''docs/.*\.example\.md''',
+  # Portrait JPEG de la vCard, en base64 — PAS un secret.
+  #
+  # Ajouté 2026-08-16 : `src/lib/vcard/photo.ts` est GÉNÉRÉ par
+  # `scripts/build-vcard-photo.cjs` et ne contient rien d'autre que le portrait
+  # embarqué dans la fiche contact, découpé en lignes de 76 caractères. La règle
+  # `generic-api-key` relève la ligne 180 sur son entropie (5,42) : c'est de la
+  # donnée d'image, que rien ne distingue d'une clé aux yeux d'un détecteur
+  # d'entropie.
+  #
+  # Pourquoi une exception de CHEMIN et non de regex, contrairement aux deux
+  # entrées ci-dessous : le motif fautif est la FORME du base64, pas une valeur.
+  # Une regex du type `"[A-Za-z0-9+/]{76}",` ignorerait toute ligne base64 du
+  # dépôt ENTIER — un vrai secret encodé en base64 y deviendrait invisible.
+  # L'exception de chemin, elle, ne couvre qu'un fichier généré dont l'en-tête
+  # interdit l'édition manuelle. Le trou est donc borné à ce fichier.
+  #
+  # ⚠️ Si un jour on embarque un second binaire par ce procédé, AJOUTER son
+  # chemin — ne pas élargir celui-ci en `src/lib/.*`.
+  '''src/lib/vcard/photo\.ts''',
+]
+regexes = [
+  # 🔑 Une INTERPOLATION n'est pas une valeur. `${MOT_DE_PASSE}`,
+  # `${DOCUSEAL_API_KEY}` : c'est ce par quoi on REMPLACE un secret quand on
+  # nettoie une documentation. Sans cette ligne, le nettoyage du 2026-09-22
+  # ferait rougir la garde qu'il vient de resserrer — et la tentation serait
+  # alors de ré-élargir l'exemption.
+  #
+  # ⚠️ Étroite par construction : uniquement `${MAJUSCULES_ET_SOULIGNES}`, donc
+  # une vraie valeur ne peut pas s'y glisser.
+  '''\$\{[A-Z][A-Z0-9_]*\}''',
+  '''(?i)your[_-]?(api[_-]?key|secret|token)''',
+  '''placeholder''',
+  '''xxxx+''',
+  '''<.*?>''', # angle-bracket placeholders
+  # Valeurs de test qui se nomment elles-mêmes (« test-secret-… »).
+  #
+  # Ajouté 2026-07-27 : `docuseal.test.ts` déclare
+  # `const SECRET = "test-secret-32chars-min-len-ok"` pour satisfaire la
+  # longueur minimale exigée par la vérification de signature du webhook. La
+  # règle `generic-api-key` la relève sur son entropie (3.73) sans voir qu'elle
+  # s'annonce comme factice.
+  #
+  # Volontairement ÉTROIT : le préfixe `test-secret-` ou `test_secret_` est
+  # explicite, aucun secret réel ne le porterait. On ne met PAS `tests/` ni
+  # `*.test.ts` en `paths` — un vrai secret collé dans un test resterait alors
+  # invisible, ce qui est exactement ce que ce gate existe pour empêcher.
+  #
+  # ⚠️ gitleaks scanne l'HISTORIQUE (`git log -p`) : corriger le fichier ne
+  # suffirait pas, le commit d'origine porte toujours la chaîne. L'allowlist est
+  # le seul moyen sans réécrire l'historique.
+  '''(?i)test[_-]secret[_-]''',
+  # Clé localStorage du wizard de candidature commerciale (PAS un secret).
+  #
+  # Ajouté 2026-08-12 : `src/lib/commercial-application/model.ts` déclare
+  # `COMMERCIAL_APPLICATION_STORAGE_KEY = "axionia-candidature-commercial-v1"`
+  # — le nom de la clé de sauvegarde auto du brouillon dans le localStorage du
+  # navigateur. La règle `generic-api-key` la relève sur son entropie (3.80)
+  # parce que la constante s'appelle « …_KEY », sans voir que la valeur est un
+  # simple identifiant public visible par n'importe quel visiteur dans les
+  # DevTools.
+  #
+  # Volontairement ÉTROIT : seule cette valeur précise (version incluse) est
+  # ignorée — un vrai secret ne ressemblerait jamais à ce slug préfixé
+  # `axionia-`.
+  #
+  # ⚠️ gitleaks scanne l'HISTORIQUE (`git log -p`) : renommer la constante ne
+  # suffirait pas, le commit d'origine (b97e7ffe) porte toujours la chaîne.
+  # L'allowlist est le seul moyen sans réécrire l'historique.
+  '''axionia-candidature-commercial-v\d+''',
+  # Noms des variables d'environnement des clés Anthropic (PAS des secrets).
+  #
+  # Ajouté 2026-11-15 : le commentaire d'en-tête du module
+  # de rotation des clés Anthropic (`anthropic-keys.ts`) liste
+  # « ANTHROPIC_API_KEY, ANTHROPIC_API_KEY_2, ANTHROPIC_API_KEY_3 » ; la règle
+  # `generic-api-key` le prend pour une clé. Volontairement ÉTROIT : seule la
+  # chaîne littérale du NOM de variable est ignorée, jamais une valeur `sk-ant-…`.
+  #
+  # ⚠️ gitleaks scanne l'HISTORIQUE : le commit c2a69967 porte la chaîne, d'où
+  # l'allowlist plutôt qu'une simple reformulation du commentaire.
+  '''ANTHROPIC_API_KEY(_\d)?''',
+  # Valeur de test inventée (PAS un secret).
+  #
+  # Ajouté 2026-11-15 : un test de masquage des clés dans les messages d'erreur
+  # Anthropic utilisait la chaîne factice « valeur-secrete-fictive-123 » comme valeur
+  # de ANTHROPIC_API_KEY ; `generic-api-key` la relève sur son entropie. Volontairement
+  # ÉTROIT : seule cette chaîne inventée est ignorée. Remplacée par "t".repeat(24) au
+  # commit suivant ; gitleaks scanne l'HISTORIQUE, qui ne se réécrit pas. (Une entrée
+  # `.gitleaksignore` est impossible : son empreinte porte le chemin du test, et
+  # l'isolation-check refuse ce marqueur hors zones dédiées.)
+  '''valeur-secrete-fictive-\d+''',
+]

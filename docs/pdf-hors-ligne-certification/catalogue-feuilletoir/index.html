@@ -1,0 +1,423 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catalogue Axion-IA 2026-2027 — à feuilleter</title>
+<meta name="description" content="Le catalogue Axion-IA 2026-2027, 48 pages : 21 formations et un séminaire, accompagnement 1-to-1, audit IA, implémentation et automatisation. À feuilleter en doubles pages.">
+
+<!-- APERCU DE PARTAGE
+     Sans ces balises, ce lien s'affiche en URL nue dans WhatsApp, LinkedIn,
+     Slack ou un mail — alors que c'est LE lien qu'on partage, celui qui ouvre
+     le catalogue. Un PDF, lui, ne peut jamais porter d'apercu : aucun reseau
+     ne lit les metadonnees d'un PDF. Le lien a partager reste donc CETTE page.
+     L'URL de l'image doit etre ABSOLUE : les robots des reseaux ne resolvent
+     pas les chemins relatifs. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Axion-IA">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://axion-ia.com/catalogue/index.html">
+<meta property="og:title" content="Catalogue Axion-IA 2026-2027 — 48 pages, à feuilleter">
+<meta property="og:description" content="21 formations et un séminaire, accompagnement 1-to-1, audit IA, implémentation &amp; automatisation. Prix publics, prise en charge OPCO sans avance.">
+<meta property="og:image" content="https://axion-ia.com/catalogue/og-catalogue.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le catalogue Axion-IA 2026-2027 ouvert, 48 pages">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Catalogue Axion-IA 2026-2027 — 48 pages, à feuilleter">
+<meta name="twitter:description" content="21 formations et un séminaire, accompagnement 1-to-1, audit IA, implémentation &amp; automatisation.">
+<meta name="twitter:image" content="https://axion-ia.com/catalogue/og-catalogue.jpg">
+<style>
+  :root { --creme:#faf8f3; --encre:#1a1613; --terracotta:#b23f16; --ratio:1.4123; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; height:100%; background:#14100e; color:var(--creme);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; overscroll-behavior: none; }
+
+  .barre { position:fixed; inset:0 0 auto 0; z-index:30; display:flex; flex-wrap:wrap; gap:10px;
+    align-items:center; justify-content:space-between; padding:10px 16px;
+    background:rgba(20,16,14,.92); backdrop-filter:blur(8px); }
+  .barre h1 { margin:0; font-size:15px; font-weight:800; letter-spacing:-.01em; }
+  .barre .sous { margin:0; font-size:12px; opacity:.62; }
+  .dl { display:inline-block; padding:7px 15px; border-radius:999px; background:var(--terracotta);
+    color:var(--creme); font-weight:700; font-size:13px; text-decoration:none; white-space:nowrap; }
+  .dl:hover { background:#8f320f; }
+
+  /* La scène tient dans l'écran : le livre se cale sur la plus contraignante des
+     deux dimensions, pour qu'aucune page ne soit jamais coupée. */
+  .scene { position:fixed; inset:58px 0 62px 0; display:grid; place-items:center;
+    perspective:2600px; padding:10px; }
+  .livre { position:relative; display:grid; grid-template-columns:1fr 1fr; gap:0;
+    width:min(96vw, calc((100vh - 132px) * 2 / var(--ratio)));
+    aspect-ratio: 2 / var(--ratio);
+    box-shadow:0 18px 50px rgba(0,0,0,.55); transform-style:preserve-3d; }
+  /* Couverture : une page centree, moitie moins large. */
+  .livre.solo { grid-template-columns:1fr;
+    width:min(52vw, calc((100vh - 132px) / var(--ratio)));
+    aspect-ratio: 1 / var(--ratio); }
+  .livre.solo::after { display:none; }
+  .livre img { display:block; width:100%; height:100%; object-fit:contain; background:var(--creme); }
+  /* Le pli central : deux dégradés symétriques, sinon les deux pages semblent
+     une seule image coupée en deux. */
+  .livre::after { content:''; position:absolute; top:0; bottom:0; left:50%; width:34px;
+    transform:translateX(-50%); pointer-events:none; z-index:5;
+    background:linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,.16) 46%, rgba(0,0,0,.16) 54%, rgba(0,0,0,0)); }
+
+  /* ---- la feuille qui tourne ---- */
+  .feuille { position:absolute; top:0; bottom:0; width:50%; z-index:10;
+    transform-style:preserve-3d; transition:transform 640ms cubic-bezier(.31,.06,.24,1); }
+  .feuille.droite { left:50%; transform-origin:left center; }
+  .feuille.gauche { left:0; transform-origin:right center; }
+  .feuille.droite.va { transform:rotateY(-178deg); }
+  .feuille.gauche.va { transform:rotateY(178deg); }
+  .feuille .face { position:absolute; inset:0; backface-visibility:hidden; overflow:hidden;
+    background:var(--creme); }
+  .feuille .face.verso { transform:rotateY(180deg); }
+  .feuille .face::after { content:''; position:absolute; inset:0; opacity:0; pointer-events:none;
+    transition:opacity 640ms; }
+  .feuille.droite .face::after { background:linear-gradient(to left, rgba(0,0,0,.3), rgba(0,0,0,0) 38%); }
+  .feuille.gauche .face::after { background:linear-gradient(to right, rgba(0,0,0,.3), rgba(0,0,0,0) 38%); }
+  .feuille.va .face::after { opacity:1; }
+
+  /* ---- navigation ---- */
+  .nav { position:fixed; left:50%; transform:translateX(-50%); bottom:12px; z-index:30;
+    display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:999px;
+    background:rgba(250,248,243,.1); backdrop-filter:blur(10px);
+    border:1px solid rgba(250,248,243,.16); }
+  .nav button { appearance:none; border:0; cursor:pointer; width:40px; height:40px; border-radius:50%;
+    background:var(--creme); color:var(--encre); font-size:18px; font-weight:700;
+    display:grid; place-items:center; }
+  .nav button:disabled { opacity:.3; cursor:default; }
+  .nav .compte { font-size:13px; font-weight:600; font-variant-numeric:tabular-nums;
+    min-width:96px; text-align:center; }
+  /* Retour au debut et saut a un numero : sur 84 pages, tourner une par une
+     n'est pas une navigation. Les deux commandes sont dans la meme barre, pour
+     rester atteignables au pouce sur mobile. */
+  .nav .rond-sec { width:34px; height:34px; font-size:15px;
+    background:rgba(250,248,243,.16); color:var(--creme); }
+  .nav .rond-sec:hover { background:rgba(250,248,243,.28); }
+  .aller { display:flex; align-items:center; gap:6px; margin:0; }
+  .aller input { width:62px; height:34px; border-radius:999px; border:1px solid rgba(250,248,243,.24);
+    background:rgba(250,248,243,.1); color:var(--creme); font:inherit; font-size:13px;
+    font-weight:600; text-align:center; font-variant-numeric:tabular-nums; }
+  .aller input::placeholder { color:rgba(250,248,243,.5); font-weight:500; }
+  /* Les fleches natives du champ nombre volent la moitie d'une cible deja
+     petite au pouce : on les retire, le clavier numerique reste. */
+  .aller input::-webkit-outer-spin-button,
+  .aller input::-webkit-inner-spin-button { appearance:none; margin:0; }
+  .aller input[type=number] { -moz-appearance:textfield; }
+  .aller button { width:auto; height:34px; padding:0 13px; border-radius:999px; font-size:13px; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .aide { position:fixed; left:50%; transform:translateX(-50%); bottom:64px; z-index:30;
+    padding:6px 14px; border-radius:999px; background:rgba(250,248,243,.12);
+    font-size:12px; font-weight:600; transition:opacity .4s; }
+
+  /* ---- mobile : une page par écran, zoom natif conservé ---- */
+  @media (max-width: 720px) {
+    .scene { inset:74px 0 60px 0; padding:0; }
+    .livre { grid-template-columns:1fr; width:100vw;
+      width:min(100vw, calc((100vh - 140px) / var(--ratio)));
+      aspect-ratio: 1 / var(--ratio); }
+    .livre::after { display:none; }
+    .feuille { display:none; }
+    .barre { padding:8px 12px; }
+    .barre h1 { font-size:14px; }
+    /* La barre porte maintenant six commandes : sans repli elle deborderait de
+       l'ecran sur un telephone etroit, et le bouton « Aller » sortirait du
+       champ tactile. */
+    .nav { bottom:max(10px, env(safe-area-inset-bottom, 0px));
+      flex-wrap:wrap; justify-content:center; max-width:94vw; row-gap:8px; }
+    .nav .compte { min-width:0; order:-1; width:100%; }
+  }
+</style>
+
+<div class="barre">
+  <div>
+    <h1>Catalogue Axion-IA</h1>
+    <p class="sous">Formations, coaching 1-to-1, audits et implémentation · Organisme de formation déclaré</p>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="livre" id="livre">
+    <img id="pgG" alt="" decoding="async">
+    <img id="pgD" alt="" decoding="async">
+  </div>
+</div>
+
+<div class="nav" role="group" aria-label="Navigation dans le catalogue">
+  <button type="button" class="rond-sec" id="debut" aria-label="Revenir à la couverture" title="Revenir à la couverture">&#8676;</button>
+  <button type="button" id="prec" aria-label="Page précédente">&#8249;</button>
+  <span class="compte" id="compte" aria-live="polite"></span>
+  <button type="button" id="suiv" aria-label="Page suivante">&#8250;</button>
+  <form class="aller" id="aller">
+    <label class="sr" for="numPage">Aller à la page</label>
+    <input id="numPage" type="number" inputmode="numeric" min="1" max="47" step="1" placeholder="p." title="Aller à la page (1 à 47)">
+    <button type="submit" title="Aller à cette page">Aller</button>
+  </form>
+</div>
+<div class="aide" id="aide"></div>
+
+<script>
+(function () {
+  'use strict';
+  // Champ c = couverture. Seules les couvertures sont CENTREES — un livre
+  // ferme se regarde de face. Une page interieure isolee (la 01, la 84) n'est
+  // pas centree : elle occupe la moitie qui lui revient, l'autre restant
+  // blanche, parce que c'est la seule chose qui puisse exister sur papier.
+  var PAGES = [{"f":"p01.jpg","n":"","s":true,"c":true},{"f":"p02.jpg","n":"02","s":false,"c":false},{"f":"p03.jpg","n":"03","s":false,"c":false},{"f":"p04.jpg","n":"04","s":false,"c":false},{"f":"p05.jpg","n":"05","s":false,"c":false},{"f":"p06.jpg","n":"06","s":false,"c":false},{"f":"p07.jpg","n":"07","s":false,"c":false},{"f":"p08.jpg","n":"08","s":false,"c":false},{"f":"p09.jpg","n":"09","s":false,"c":false},{"f":"p10.jpg","n":"10","s":false,"c":false},{"f":"p11.jpg","n":"11","s":false,"c":false},{"f":"p12.jpg","n":"12","s":false,"c":false},{"f":"p13.jpg","n":"13","s":false,"c":false},{"f":"p14.jpg","n":"14","s":false,"c":false},{"f":"p15.jpg","n":"15","s":false,"c":false},{"f":"p16.jpg","n":"16","s":false,"c":false},{"f":"p17.jpg","n":"17","s":false,"c":false},{"f":"p18.jpg","n":"18","s":false,"c":false},{"f":"p19.jpg","n":"19","s":false,"c":false},{"f":"p20.jpg","n":"20","s":false,"c":false},{"f":"p21.jpg","n":"21","s":false,"c":false},{"f":"p22.jpg","n":"22","s":false,"c":false},{"f":"p23.jpg","n":"23","s":false,"c":false},{"f":"p24.jpg","n":"24","s":false,"c":false},{"f":"p25.jpg","n":"25","s":false,"c":false},{"f":"p26.jpg","n":"26","s":false,"c":false},{"f":"p27.jpg","n":"27","s":false,"c":false},{"f":"p28.jpg","n":"28","s":false,"c":false},{"f":"p29.jpg","n":"29","s":false,"c":false},{"f":"p30.jpg","n":"30","s":false,"c":false},{"f":"p31.jpg","n":"31","s":false,"c":false},{"f":"p32.jpg","n":"32","s":false,"c":false},{"f":"p33.jpg","n":"33","s":false,"c":false},{"f":"p34.jpg","n":"34","s":false,"c":false},{"f":"p35.jpg","n":"35","s":false,"c":false},{"f":"p36.jpg","n":"36","s":false,"c":false},{"f":"p37.jpg","n":"37","s":false,"c":false},{"f":"p38.jpg","n":"38","s":false,"c":false},{"f":"p39.jpg","n":"39","s":false,"c":false},{"f":"p40.jpg","n":"40","s":false,"c":false},{"f":"p41.jpg","n":"41","s":false,"c":false},{"f":"p42.jpg","n":"42","s":false,"c":false},{"f":"p43.jpg","n":"43","s":false,"c":false},{"f":"p44.jpg","n":"44","s":false,"c":false},{"f":"p45.jpg","n":"45","s":false,"c":false},{"f":"p46.jpg","n":"46","s":false,"c":false},{"f":"p47.jpg","n":"47","s":false,"c":false},{"f":"p48.jpg","n":"","s":true,"c":true}];
+  var BASE = 'pages-web/';
+  var livre = document.getElementById('livre');
+  var pgG = document.getElementById('pgG'), pgD = document.getElementById('pgD');
+  var bPrec = document.getElementById('prec'), bSuiv = document.getElementById('suiv');
+  var bDebut = document.getElementById('debut');
+  var formAller = document.getElementById('aller'), champPage = document.getElementById('numPage');
+  var compte = document.getElementById('compte'), aide = document.getElementById('aide');
+
+  var MOBILE = function () { return window.matchMedia('(max-width: 720px)').matches; };
+  var i = 0;            // index de la page de GAUCHE de la vue courante
+  var enCours = false;
+
+  // Une couverture n'a pas de vis-a-vis : elle avance d'un cran, pas de deux.
+  // La page 01 non plus — c'est le recto qui ouvre le livre (cf. l'appariement
+  // en tete de build-flipbook.cjs).
+  function seule(k) { return !!(PAGES[k] && PAGES[k].s); }
+  function estCouv(k) { return !!(PAGES[k] && PAGES[k].c); }
+  // Demi-page blanche : un GIF transparent 1x1 etire par la cellule, dont le
+  // fond creme vient de la regle .livre img. Pas de src vide, qui afficherait
+  // l'icone d'image cassee du navigateur a la place du contre-plat.
+  var VIDE = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+  // La page d'EN FACE compte aussi : si elle est seule, la vue est solo, et
+  // avancer de deux la sauterait. Sans ce terme, la 4e de couverture devenait
+  // inatteignable des que la 84 se retrouvait seule en fin de livre.
+  function pas() { return (MOBILE() || seule(i) || seule(i + 1)) ? 1 : 2; }
+  function url(k) { return PAGES[k] ? BASE + PAGES[k].f : ''; }
+
+  // Préchargement du voisinage. Fait PENDANT la lecture, jamais pendant le
+  // tournage : au moment du geste l'image d'arrivée est déjà décodée.
+  var cache = {};
+  function precharger(k) {
+    for (var d = -2; d <= 3; d++) {
+      var j = k + d;
+      if (j < 0 || j >= PAGES.length || cache[j]) continue;
+      var im = new Image();
+      im.decoding = 'async';
+      im.src = url(j);
+      cache[j] = im;
+    }
+  }
+
+  function libelle() {
+    var g = PAGES[i], d = PAGES[i + 1];
+    // Le test portait sur s (page isolee) et non sur c (couverture). Depuis
+    // que la 01 est isolee pour ouvrir le livre sur une belle page, elle
+    // s'annoncait « dos de couverture ». On nomme ce qu'on montre.
+    // ATTENTION : la version KDP testait le NOM DE FICHIER (couv1.jpg). Ici les
+    // images s'appellent p01.jpg a p48.jpg, le test ne matchait JAMAIS, et la
+    // PREMIERE de couverture s'annoncait « dos de couverture ». On teste le rang
+    // courant, qui ne depend d'aucune convention de nommage.
+    // (pas de backtick dans ce commentaire : il vit dans un litteral gabarit.)
+    if (g && g.c) return i === 0 ? 'couverture' : 'dos de couverture';
+    var isole = MOBILE() || seule(i) || seule(i + 1);
+    if (isole) return g && g.n ? 'page ' + g.n : (i + 1) + ' / ' + PAGES.length;
+    if (g && g.n && d && d.n) return 'pages ' + g.n + '–' + d.n;
+    return (i + 1) + ' / ' + PAGES.length;
+  }
+
+  function rendre() {
+    var isole = MOBILE() || seule(i) || seule(i + 1);
+    // Centre UNIQUEMENT pour une couverture. La 01 et la 84 sont des pages du
+    // livre : les centrer donnerait une ouverture qui n'existe pas sur papier.
+    var centre = isole && (MOBILE() || estCouv(i));
+    livre.classList.toggle('solo', centre);
+
+    if (!isole) {
+      pgG.style.display = ''; pgD.style.display = '';
+      pgG.src = url(i); pgD.src = url(i + 1);
+    } else if (centre) {
+      pgG.style.display = ''; pgD.style.display = 'none';
+      pgG.src = url(i);
+    } else {
+      // Page interieure isolee : impaire = recto = moitie DROITE, paire = verso
+      // = moitie GAUCHE. En face, une demi-page blanche — le contre-plat pour
+      // la 01, l'interieur de la 4e pour la 84.
+      var n = parseInt(PAGES[i].n, 10);
+      var aDroite = n % 2 === 1;
+      pgG.style.display = ''; pgD.style.display = '';
+      pgG.src = aDroite ? VIDE : url(i);
+      pgD.src = aDroite ? url(i) : VIDE;
+    }
+    compte.textContent = libelle();
+    bPrec.disabled = i <= 0;
+    bDebut.disabled = i <= 0;
+    bSuiv.disabled = i + pas() >= PAGES.length;
+    precharger(i);
+  }
+
+  // Une feuille = un élément, deux faces, deux images. Rien d'autre à animer :
+  // c'est ce qui permet au tournage de tenir dans une image d'affichage.
+  function tourner(sens, fin) {
+    if (MOBILE() || seule(i) || seule(i + 1) || seule(i + pas())) { fin(); return; }
+    var rectoIdx = sens > 0 ? i + 1 : i;           // la face qu'on soulève
+    var versoIdx = sens > 0 ? i + 2 : i - 1;       // ce qu'on découvre au dos
+    if (!PAGES[rectoIdx] || !PAGES[versoIdx]) { fin(); return; }
+
+    var f = document.createElement('div');
+    f.className = 'feuille ' + (sens > 0 ? 'droite' : 'gauche');
+    var recto = document.createElement('div'); recto.className = 'face';
+    var verso = document.createElement('div'); verso.className = 'face verso';
+    var iR = new Image(); iR.src = url(rectoIdx); iR.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block';
+    var iV = new Image(); iV.src = url(versoIdx); iV.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block';
+    recto.appendChild(iR); verso.appendChild(iV);
+    f.appendChild(recto); f.appendChild(verso);
+    livre.appendChild(f);
+
+    // On découvre déjà la page d'arrivée SOUS la feuille : quand celle-ci passe
+    // le quart de tour, ce qui apparaît est la bonne page, pas un trou.
+    if (sens > 0) pgD.src = url(i + 3 <= PAGES.length ? i + 3 : rectoIdx);
+    else pgG.src = url(Math.max(0, i - 2));
+
+    enCours = true;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { f.classList.add('va'); });
+    });
+
+    var fait = false;
+    var finir = function () {
+      if (fait) return; fait = true;
+      if (f.parentNode) f.parentNode.removeChild(f);
+      enCours = false; fin();
+    };
+    // 'transitionend' remonte le DOM : sans ce filtre, la transition d'ombre
+    // d'une face couperait le tournage avant qu'il ait commencé.
+    f.addEventListener('transitionend', function (e) {
+      if (e.target === f && e.propertyName === 'transform') finir();
+    });
+    setTimeout(finir, 900);
+  }
+
+  function suivant() {
+    cacherAide();
+    if (enCours || i + pas() >= PAGES.length) return;
+    tourner(1, function () { i += pas(); rendre(); });
+  }
+  // pas() regarde i et i+1 : c'est le pas pour AVANCER. L'employer pour
+  // reculer fait passer par des vues que la marche avant ne produit jamais :
+  // depuis la 4e de couverture, on tombait sur la page 47 SEULE, alors qu'elle
+  // fait face a la 46. Le pas arriere est le miroir : il regarde ce qui est
+  // DERRIERE i, donc i-1 et i-2.
+  // (aucun backtick dans ce commentaire : il vit dans un litteral gabarit.)
+  function pasArriere() { return (MOBILE() || seule(i - 1) || seule(i - 2)) ? 1 : 2; }
+  function precedent() {
+    cacherAide();
+    if (enCours || i <= 0) return;
+    tourner(-1, function () { i = Math.max(0, i - pasArriere()); rendre(); });
+  }
+
+  // Aller directement a une page imprimee. Un saut ne s'anime pas : on ne
+  // tourne pas quarante feuilles, on repose le livre a l'endroit demande.
+  //
+  // Le numero saisi est celui IMPRIME sur la page, pas un index : on le cherche
+  // dans PAGES au lieu de calculer un decalage. Les couvertures n'en portent
+  // pas, elles ne sont donc jamais des cibles — et le jour ou la pagination
+  // bouge, ce code n'a pas a le savoir.
+  function indexDeLaPage(n) {
+    for (var j = 0; j < PAGES.length; j++) {
+      if (PAGES[j].n && parseInt(PAGES[j].n, 10) === n) return j;
+    }
+    return -1;
+  }
+
+  function allerA(n) {
+    if (enCours) return false;
+    var k = indexDeLaPage(n);
+    if (k < 0) return false;
+    // On se cale sur le DEBUT de la double-page qui contient la page demandee,
+    // sinon demander la 45 afficherait 45|46 — un appariement que le livre n'a
+    // pas. Les pages affichees seules gardent leur position.
+    //
+    // ⚠️ LA PARITE PORTE SUR L'INDEX, PAS SUR LE FOLIO. PAGES[0] est la page 1,
+    // donc une double commence a un index IMPAIR : PAGES[1]|PAGES[2] = 2|3,
+    // PAGES[43]|PAGES[44] = 44|45. Un index PAIR est donc une page de droite,
+    // qu'il faut reculer d'un cran.
+    //
+    // Ce test etait ecrit k % 2 === 1, herite du feuilletoir KDP ou les
+    // couvertures sont des entrees separees et ou la parite est donc inversee.
+    // Ici il faisait exactement le contraire de ce que son propre commentaire
+    // annoncait : demander la 45 affichait 45|46.
+    if (!MOBILE() && !seule(k) && k % 2 === 0) k -= 1;
+    i = k;
+    cacherAide();
+    rendre();
+    return true;
+  }
+
+  function auDebut() { if (enCours) return; i = 0; cacherAide(); rendre(); }
+
+  bSuiv.addEventListener('click', suivant);
+  bPrec.addEventListener('click', precedent);
+  bDebut.addEventListener('click', auDebut);
+
+  formAller.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt(champPage.value, 10);
+    if (!allerA(n)) {
+      // Numero hors catalogue : on le dit par le champ lui-meme plutot que par
+      // une alerte, qui ferait perdre la page en cours de lecture.
+      champPage.setCustomValidity('Page 1 à ' + 47);
+      champPage.reportValidity();
+      return;
+    }
+    champPage.value = '';
+    champPage.blur();
+  });
+  champPage.addEventListener('input', function () { champPage.setCustomValidity(''); });
+
+  document.addEventListener('keydown', function (e) {
+    // Le champ « aller a la page » garde ses touches : sans ce garde-fou, taper
+    // un numero au clavier tournerait les pages sous les doigts.
+    if (e.target === champPage) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); suivant(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); precedent(); }
+    else if (e.key === 'Home') { e.preventDefault(); auDebut(); }
+    else if (e.key === 'End') { i = Math.max(0, PAGES.length - pas()); rendre(); }
+  });
+
+  // Balayage : seuil à 45px et garde verticale, pour ne pas voler le geste au
+  // lecteur qui a zoomé et fait glisser la page.
+  var x0 = null, y0 = null;
+  document.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) { x0 = null; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (x0 === null || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    if (dx < 0) suivant(); else precedent();
+  }, { passive: true });
+
+  var aideVue = false;
+  function cacherAide() {
+    if (aideVue) return; aideVue = true;
+    aide.style.opacity = '0'; setTimeout(function () { aide.style.display = 'none'; }, 400);
+  }
+  aide.textContent = MOBILE()
+    ? 'Balayez pour tourner · saisissez un numéro pour y aller'
+    : 'Flèches ← → pour tourner · saisissez un numéro pour y aller';
+  setTimeout(cacherAide, 6000);
+
+  var etaitMobile = MOBILE();
+  window.addEventListener('resize', function () {
+    var m = MOBILE();
+    if (m === etaitMobile) return;
+    etaitMobile = m;
+    // En double-page on se recale sur un debut de double-page, c'est-a-dire sur
+    // une page PAIRE (le verso de gauche). Les pages qui s'affichent SEULES —
+    // les deux couvertures et la 01 — sont exclues du recalage : ce sont des
+    // positions valides, et les bouger ferait sauter la vue au retour du mobile.
+    if (!m && !seule(i) && i % 2 === 1) i -= 1;
+    rendre();
+  });
+
+  rendre();
+})();
+</script>

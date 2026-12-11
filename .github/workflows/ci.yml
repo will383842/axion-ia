@@ -1,0 +1,2295 @@
+name: CI · Gates A + B
+
+on:
+  # ⚠️ AUCUN filtre `branches:` ici — c'est délibéré, et ça a coûté cher.
+  #
+  # Jusqu'au 2026-09-05, ce déclencheur portait `branches: [main, staging]`.
+  # Le filtre d'un `pull_request` porte sur la **base** de la PR, pas sur sa
+  # tête : une PR empilée sur une branche de feature (`feat/b` basée sur
+  # `feat/a`) n'était donc jamais un événement retenu. Elle ne déclenchait
+  # RIEN, et GitHub l'affichait `mergeStateStatus: CLEAN` — le même mot que
+  # pour une PR dont les quatre gates sont vertes. Trois PR (#989, #990, #992)
+  # ont vécu ainsi, fusionnables sur ZÉRO contrôle.
+  #
+  # 🔑 « Aucun contrôle rapporté » n'est pas une gate rouge : c'est l'ABSENCE
+  # de gate, et l'interface ne les distingue pas.
+  #
+  # Écarté : `types: [opened, synchronize, reopened, edited]`. `edited` couvre
+  # bien le repointage automatique de la base après une fusion, mais il se
+  # déclenche AUSSI sur toute retouche du titre ou de la description — ~50 min
+  # de CI pour une virgule. Le coût était plus grand que le trou.
+  #
+  # ⛔ Ce que ceci ne répare PAS : après la fusion de sa base, GitHub repointe
+  # la PR suivante de la pile sans émettre d'événement d'un type déclencheur.
+  # La PR garde alors sa dernière conclusion, calculée contre l'ANCIENNE base.
+  # Avant de fusionner une pile, forcer un `synchronize` (un push, même un
+  # rebase à vide) sur chaque PR pour que sa gate soit évaluée contre `main`.
+  #
+  # 🟢 2026-11-08 (CI-LOT1) — `types` EXPLICITES, avec `ready_for_review`.
+  # Les trois premiers sont les types PAR DÉFAUT de `pull_request` : rien ne
+  # change pour une PR prête. `ready_for_review` est ajouté parce que les jobs
+  # LOURDS (couverture ×3, Gate B ×2) sautent désormais tant que la PR est en
+  # BROUILLON (condition `draft == false` sur les tranches et sur gate-b SEULS).
+  # Sans ce type, passer une PR en « prête » ne relancerait rien.
+  #
+  # 🔴 Relecture Opus : les deux VERDICTS exigés (« Gate A · couverture » et
+  # « Gate B · per-PR ») ne portent PLUS cette condition. Un contexte exigé
+  # `skipped` compte comme RÉUSSI pour GitHub : en brouillon, puis
+  # `ready_for_review` sur le MÊME SHA, c'était une fenêtre où couverture et
+  # Gate B étaient contournées. Les verdicts tournent donc TOUJOURS et, en
+  # brouillon, leur première étape « Refus en brouillon » les rend ROUGES
+  # (« verdict non rendu »). Un brouillon est ainsi rouge sur ces deux
+  # contextes, jamais `skipped` ; `ready_for_review` les relance.
+  # Gate A (gitleaks, anti-SIREN, admin-gardes, types, lint…) et Gate D
+  # tournent TOUJOURS, brouillon ou non.
+  # ⚠️ « Re-run » d'un VIEUX run lancé en brouillon rejoue `draft: true` : les
+  # verdicts restent rouges. Ne relancer que le run de `ready_for_review`
+  # (ou pousser un commit).
+  #
+  # 🟡 `push: branches: [main]` est REMIS (relecture Opus). Le retirer privait
+  # `main` de Gate A et Gate D après chaque fusion (rien d'autre ne les rejoue
+  # avant le `schedule` quotidien). Gate A et Gate D tournent donc sur push ;
+  # couverture, Gate B et leurs verdicts n'y tournent pas (`!= 'push'`).
+  # `staging` n'existe plus sur `origin` : il n'est pas remis.
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  # ⚠️ 2026-12-09 — `merge_group` est INACTIF ici : le dépôt appartient à un compte
+  # PERSONNEL, qui ne propose pas de file de fusion. Le déclencheur est gardé, sans
+  # effet, pour le jour où le dépôt passerait sous une organisation.
+  #
+  # 🔵 DISCIPLINE DE PR (la file des runners est saturée : 352 runs en 24 h, 41 %
+  # annulés par un push, ~115 min-machine par run complet) :
+  #   - ouvrir la PR en BROUILLON, pousser TOUS les commits, passer en « prête » UNE
+  #     seule fois ;
+  #   - pas d'update-branch ni de rebase inutile (protection `strict: false`) ;
+  #   - ne pas pousser pendant que la CI tourne (un push annule le run en cours).
+  # File de fusion (2026-08-18). SANS ce déclencheur, une file activée attend
+  # indéfiniment des checks qui ne se lancent jamais : elle se bloque au premier
+  # usage. Il s'ajoute AVANT d'activer la file, jamais après.
+  merge_group:
+  # 2026-10-26 : un passage COMPLET par jour (10 h 15 Paris l'hiver, 11 h 15 l'été), car un push sur main ne relance plus
+  # la couverture ×3 ni Gate C (doublon de la CI de PR, ~58 min-machine par push, voir plus bas).
+  # Depuis le 2026-11-08 (CI-LOT1), c'est le seul passage COMPLET (couverture, Gate B) sur `main` ; le push ne lance que Gate A et Gate D.
+  schedule:
+    - cron: "15 9 * * *"
+  # 🔵 MESURE D'ACCESSIBILITÉ À LA DEMANDE (2026-09-12).
+  #
+  # `tests/e2e/a11y-admin-mesure.spec.ts` est l'outil qui débloque le lot a11y :
+  # la gate `@a11y-admin` couvre 18 écrans sur 242, et sa doctrine interdit d'en
+  # inscrire un sans l'avoir MESURÉ. Mesurer demande la pile complète — base
+  # semée, application démarrée, connexion admin — c'est-à-dire exactement ce
+  # que Gate B monte déjà.
+  #
+  # 🔑 ON NE DUPLIQUE PAS GATE B : on lui passe une variable. `A11Y_ROUTES` vide
+  # (tous les runs normaux) ⇒ la suite de mesure se `skip`, coût ZÉRO et
+  # comportement inchangé. Renseignée par un déclenchement manuel ⇒ elle tourne
+  # dans l'environnement déjà éprouvé, et le rapport part en artefact.
+  #
+  # ⚠️ Pourquoi pas la machine de Will : `next dev` y retient 4,4 Go sur 16, et
+  # la pile a été tuée DEUX FOIS pour manque de mémoire le 2026-09-10. Ce n'est
+  # pas un choix de confort, c'est la seule voie qui tienne.
+  workflow_dispatch:
+    inputs:
+      a11y_routes:
+        description: >-
+          Routes admin à mesurer, séparées par des virgules et commençant par
+          « / » (ex. « /,/avis,/blog »). Vide = aucune mesure.
+        required: false
+        default: ""
+
+concurrency:
+  # Le type d'événement entre dans le groupe : sans lui, un push sur main annulerait le passage
+  # quotidien (même ref). Le type d'événement reste aussi dans le groupe
+  # pour qu'un dispatch manuel n'annule pas le passage quotidien.
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Audit A1 P2-4 (2026-05-15) — harmonisation Node 24 (LTS Iron oct 2025)
+  # avec nightly.yml + deploy-coolify.yml + prod CPX42. Auparavant 20.18.0,
+  # ce qui pouvait masquer des incompatibilités runtime entre CI et prod.
+  NODE_VERSION: "24"
+  PNPM_VERSION: 10.33.4
+
+# ─────────────────────────────────────────────────────────────────────────────
+# POURQUOI B, C ET D N'ATTENDENT PLUS A (2026-08-18)
+#
+# Les trois portaient `needs: gate-a`. Mesuré sur le run de #717 : A dure
+# 16 min 49, puis C démarre et dure 32 min → 49 min de cycle. En parallèle, le
+# cycle vaut max(A, C) = 32 min. Dix-sept minutes rendues à CHAQUE passage, et
+# le dépôt est PUBLIC : les minutes Actions sont gratuites.
+#
+# Le `needs` n'était pas une dépendance de données : aucun `needs.<job>.outputs`,
+# aucun artefact échangé entre les jobs. C'était de la mise en file, rien d'autre.
+#
+# Contrepartie assumée : quand A échoue, C et D auront tourné pour rien. En
+# échange, une PR cassée rend TOUS ses défauts en une seule passe, au lieu de les
+# révéler l'un après l'autre, un cycle de 49 min à la fois.
+#
+# 🔵 2026-11-27 (CI rapide, PR 1) — CONTREPARTIE REVUE : LE COUPE-CIRCUIT.
+# Le goulot est la file (jobs en attente), pas la durée d'un run : ce sont les
+# minutes-machine par PR qui comptent. Sur une PR PRÊTE (ou une file de fusion)
+# dont Gate A rougit, le job `coupe-circuit` annule le run : couverture et Gate B
+# s'arrêtent, leurs verdicts (`always()`) tournent quand même et rendent ROUGE.
+# Pas de `needs: gate-a` sur les jobs lourds : une PR verte ne perd aucune minute.
+# Ce que la doctrine ci-dessus perd, sur ce seul cas : les tests et l'E2E ne sont
+# plus rendus dans la même passe que Gate A ; ils le seront au push suivant. Le
+# passage quotidien (`schedule`) n'a PAS de coupe-circuit : il rend tous les
+# défauts. Verrouillé par `tests/unit/ci/coupe-circuit-ne-rend-jamais-vert.spec.ts`.
+# ─────────────────────────────────────────────────────────────────────────────
+
+jobs:
+  # ═══════════════════════════════════════════════════════════════════
+  # 🔵 2026-12-10 (audit débit C2) — PORTÉE DE LA PR.
+  #
+  # Calcule ce que la PR touche, pour ne pas payer ~110 min-machine sur une PR qui ne
+  # change ni code, ni test E2E. DEUX sorties, et un seul principe : EN CAS DE DOUTE,
+  # TOUT TOURNE (`lourd=true`, `e2e=true`).
+  #
+  #   - `lourd=false` : TOUS les fichiers de la PR sont des documents de pur suivi,
+  #     qu'aucun test ni le build ne lit : `.pr/`, `_SESSIONS/`, `_SUIVI/`, `_PLANS/`,
+  #     et `CHANGELOG.md`, `SESSION_LOG.md`, `CONTRIBUTING.md` à la racine. Couverture
+  #     et Gate B sautent, leurs VERDICTS rendent vert (voir plus bas).
+  #     ⚠️ `docs/`, `_AUDIT/`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `Design.md` ne
+  #     sont PAS dans cette liste : une centaine de tests Vitest les lisent (charte,
+  #     gardes de documents…). Un `*.md` sous `src/` ou `prisma/` non plus.
+  #   - `e2e=false` : en plus, la PR ne touche que des fichiers `*.spec.ts(x)` /
+  #     `*.test.ts(x)` sous `tests/unit/` ou `__tests__/`. Couverture tourne, Gate B
+  #     (build + E2E) saute. `tests/e2e/**` et tout le reste déclenchent l'E2E.
+  #
+  # Tout fichier `src/**`, `prisma/**`, `package.json`, `pnpm-lock.yaml`, `next.config*`,
+  # `Dockerfile*`, `.github/**`, `scripts/**`, `tests/e2e/**`… est du « code » : il rend
+  # `lourd=true` ET `e2e=true`. Hors `pull_request` (push, schedule, merge_group,
+  # dispatch), ou si le diff ne se calcule pas : tout. La liste des chemins est
+  # verrouillée par `tests/unit/ci/portee-ne-saute-jamais-du-code.spec.ts`.
+  #
+  # Pas de `paths:` sur le déclencheur (il laisserait les contextes exigés « en attente »,
+  # cf. `brouillon-sans-ci-lourde.spec.ts`) : le tri se fait ICI, au niveau des jobs, et les
+  # quatre contextes exigés sont TOUJOURS rendus.
+  # ═══════════════════════════════════════════════════════════════════
+  portee:
+    name: Portée de la PR
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      lourd: ${{ steps.calc.outputs.lourd }}
+      e2e: ${{ steps.calc.outputs.e2e }}
+    steps:
+      # `pull_request` extrait par défaut le commit de FUSION (base + tête) : deux
+      # parents suffisent à lire ce que la PR ajoute à la base, sans historique complet.
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: calc
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -u
+          tout() {
+            { echo "lourd=true"; echo "e2e=true"; } >> "$GITHUB_OUTPUT"
+            echo "Portée : TOUT (${1:-doute})"
+            exit 0
+          }
+          [ "$EVENT" = "pull_request" ] || tout "événement ${EVENT}"
+          [ "$(git rev-list --parents -n 1 HEAD | wc -w)" = "3" ] || tout "HEAD n'est pas un commit de fusion"
+          [ "$(git rev-parse 'HEAD^2')" = "${HEAD_SHA}" ] || tout "la fusion extraite n'est pas celle de la tête de la PR"
+          files=$(git -c core.quotepath=off diff --no-renames --name-only 'HEAD^1' HEAD) || tout "git diff a échoué"
+          [ -n "${files}" ] || tout "diff vide"
+          echo "Fichiers de la PR :"
+          printf '%s\n' "${files}"
+          # 1. Documents de pur suivi : rien ne les lit (ni test, ni build).
+          docs='^(\.pr|_SESSIONS|_SUIVI|_PLANS)/|^(CHANGELOG|SESSION_LOG|CONTRIBUTING)\.md$'
+          code=$(printf '%s\n' "${files}" | grep -Ev "${docs}" || true)
+          if [ -z "${code}" ]; then
+            { echo "lourd=false"; echo "e2e=false"; } >> "$GITHUB_OUTPUT"
+            echo "Portée : documents de suivi seulement -> couverture et Gate B non requises."
+            exit 0
+          fi
+          echo "lourd=true" >> "$GITHUB_OUTPUT"
+          # 2. Tests UNITAIRES seulement : la couverture tourne, pas l'E2E.
+          hors_unit=$(printf '%s\n' "${code}" | grep -Ev '^(tests/unit/|(src|scripts|prisma)/(.*/)?__tests__/).*\.(spec|test)\.tsx?$' || true)
+          if [ -z "${hors_unit}" ]; then
+            echo "e2e=false" >> "$GITHUB_OUTPUT"
+            echo "Portée : tests unitaires seulement -> couverture oui, Gate B non requise."
+          else
+            echo "e2e=true" >> "$GITHUB_OUTPUT"
+            echo "Portée : code -> tout tourne."
+          fi
+
+  gate-a:
+    name: Gate A · per-commit
+    runs-on: ubuntu-latest
+    # 15 → 25 min le 2026-07-29. Ce n'est PAS du confort : le job tournait déjà
+    # à 14 min sur `main` — une marge d'une minute — et a commencé à se faire
+    # couper en plein vol. Le symptôme est trompeur : GitHub annule l'étape en
+    # cours (`use-client justified` selon le run) et marque le job « failed »,
+    # ce qui envoie chercher un défaut dans le code alors que TOUTES les
+    # vérifications ont réussi. Un run coupé saute aussi les gates suivantes.
+    #
+    # La cause est structurelle : la suite Vitest grossit (elle a dépassé
+    # 20 000 tests), et l'exécuter AVEC couverture est de loin l'étape la plus
+    # longue. 25 min redonne une marge réelle sans transformer un job
+    # réellement bloqué en attente interminable.
+    #
+    # Si ce budget redevient juste : ce n'est pas le timeout qu'il faudra
+    # remonter une troisième fois, mais la couverture qu'il faudra sortir du
+    # chemin critique.
+    #
+    # 2026-09-19 — C'EST ARRIVÉ. Gate A mesurée (started_at → completed_at du
+    # job) à 24 min 36 s sur #1112, 24 min 40 s sur #1114 et 24 min 32 s sur
+    # #1115 : moins d'une demi-minute de marge sur 25 min, à chaque PR. L'étape
+    # « Vitest (with coverage) » en prenait à elle seule 19 min 09 s à
+    # 19 min 15 s.
+    #
+    # Premier essai (#1116, run 35425943414) : Vitest SANS couverture ici, et
+    # la couverture dans un job voisin. Mesuré : Vitest nu prenait encore
+    # 15 min 34 s, Gate A 20 min 51 s — l'instrumentation ne coûtait que
+    # ~4 min, et la suite tournait DEUX fois par PR.
+    #
+    # D'où l'état actuel : Gate A NE LANCE PLUS VITEST DU TOUT. La suite entière
+    # tourne UNE fois, avec couverture, dans le job `gate-a-couverture`
+    # (« Gate A · couverture ») ci-dessous, en parallèle. Gate A garde tous les
+    # contrôles statiques (types, lint, format, gardes grep, isolation,
+    # gitleaks…), qui n'ont pas besoin de la suite.
+    # ⚠️ Conséquence : les tests unitaires ne bloquent une fusion QUE si
+    # « Gate A · couverture » est un contexte EXIGÉ de la protection de `main`.
+    # Il faut l'y ajouter à la main, après la fusion de ce changement (un
+    # contexte exigé qui n'existe pas encore sur `main` bloquerait toutes les
+    # PR). Tant que ce n'est pas fait, un test rouge ne bloque rien.
+    timeout-minutes: 25
+    steps:
+      # fetch-depth: 0 requis pour gitleaks (diff commit^..HEAD).
+      # Sans full history, gitleaks fail avec "ambiguous argument" sur les
+      # PRs dont le premier commit a un parent absent du shallow clone
+      # (audit V1 image-bank 2026-05-16 PR #14).
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Required before any TypeScript step: many imports reference
+      # ../prisma/generated/client which is only materialized by prisma generate.
+      # Without this, tsc fails with TS2307 "Cannot find module" + cascade of
+      # TS7006 implicit-any across all admin features and email templates.
+      - name: Generate Prisma client
+        run: pnpm prisma:generate
+      # 🟢 2026-11-08 (CI-LOT1) — `next typegen` AVANT `tsc`. `tsconfig.json` inclut
+      # `.next/types/**/*.ts` (types de routes + `validator.ts` : props des pages et
+      # layouts, `params` en Promise, exports de segment). Sur un checkout À FROID ce
+      # dossier n'existe pas : `tsc` seul ne voyait donc PAS ces contrats, que seul le
+      # typecheck de `next build` (Gate B) vérifiait. Gate B le saute désormais
+      # (`SKIP_NEXT_TYPECHECK`) : c'est ici, sous un contexte EXIGÉ, qu'il est repris.
+      # Coût mesuré : ~1,5 s. `SKIP_ENV_VALIDATION` : next.config est chargé, sans secrets.
+      # 2026-11-27 (CI rapide, PR 1) — caches ESLint, Prettier et tsc. Passage
+      # quotidien : SANS cache (contrôle à froid complet, filet de sécurité). La clé
+      # porte le hachage du lockfile ET des configs ; le préfixe de repli le garde,
+      # donc jamais de cache d'une autre config. `--cache-strategy content` est
+      # obligatoire : les dates de modification sont neuves après chaque checkout.
+      # Verrouillé par `tests/unit/ci/gate-a-caches-surs.spec.ts`.
+      - name: Caches lint / format / types
+        if: github.event_name != 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            node_modules/.cache/eslint
+            node_modules/.cache/prettier
+            tsconfig.tsbuildinfo
+          key: gate-a-v1-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.mjs', '.prettierrc.json', '.prettierignore', 'tsconfig.json', 'package.json') }}-${{ github.sha }}
+          restore-keys: |
+            gate-a-v1-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.mjs', '.prettierrc.json', '.prettierignore', 'tsconfig.json', 'package.json') }}-
+      - name: Types de routes Next (next typegen)
+        run: pnpm exec next typegen
+        env:
+          SKIP_ENV_VALIDATION: "true"
+      - name: TypeScript strict
+        run: pnpm typecheck
+        # 2026-09-29 (chantier visio, PR 4, #1225) — `tsc --noEmit` a dépassé le
+        # tas par défaut de Node (~4 Go) : « Ineffective mark-compacts near heap
+        # limit », 4 080 Mo après 93 s, code 134 (run 36572222973). La base (#1212)
+        # passait juste en dessous : le dépôt a atteint la limite, et toute PR qui
+        # ajoute du code la franchit. Même valeur que le build (plus bas) ; le
+        # runner a 16 Go. Ce n'est PAS une erreur de type masquée : un tas trop
+        # petit fait planter tsc AVANT tout diagnostic.
+        # 2026-12-08 — même panne à 8 Go (« heap out of memory » au bout de ~3 min,
+        # sur la plupart des PR de toutes les sessions, relances comprises) : le dépôt a
+        # de nouveau atteint la limite. 12 Go, toujours sous les 16 Go du runner.
+        env:
+          NODE_OPTIONS: --max-old-space-size=12288
+      - name: ESLint
+        run: pnpm lint --cache --cache-strategy content --cache-location node_modules/.cache/eslint/
+      - name: Prettier
+        run: pnpm format:check --cache --cache-strategy content --cache-location node_modules/.cache/prettier/.prettier-cache
+      # 2026-12-11 (L4) — le quota de cache GitHub était saturé (une entrée par commit,
+      # dont 1 813 venues de PR). Les PR ne font plus que RESTAURER ; seul `main` (push)
+      # écrit, une fois les contrôles réussis. Verrouillé par `gate-a-caches-surs.spec.ts`.
+      - name: Sauvegarde des caches lint, format, types (main)
+        if: github.event_name == 'push' && success()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            node_modules/.cache/eslint
+            node_modules/.cache/prettier
+            tsconfig.tsbuildinfo
+          key: gate-a-v1-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.mjs', '.prettierrc.json', '.prettierignore', 'tsconfig.json', 'package.json') }}-${{ github.sha }}
+      # Pas de Vitest ici (2026-09-19) : la suite entière tourne dans les jobs
+      # `gate-a-couverture-morceau` + `gate-a-couverture` ci-dessous. Voir le commentaire de tête du job.
+      - name: i18n parity
+        run: pnpm i18n:check
+      - name: Anti-SIREN grep
+        run: pnpm anti-siren:check
+      - name: Anti-hex grep
+        run: pnpm anti-hex:check
+      - name: use-client justified
+        run: pnpm use-client:check
+      # 2026-08-27 — `radius:check` existait depuis des mois, sortait en code 1
+      # sur `main` (Footer.tsx:437, `rounded-[10px]`), et n'était câblée NULLE
+      # PART : ni hook, ni gate. Elle ne vivait que dans le script `verify:all`,
+      # que rien n'exécute. Ce n'était donc pas une garde endormie — elle criait
+      # fort, dans une pièce vide. Le rouge est fermé dans le même lot, seuil
+      # aligné AVANT le blocage (doctrine AGENTS.md).
+      - name: Rayons ≤ 8px (Design.md §5)
+        run: pnpm radius:check
+      # Trouvée par le même inventaire : `contrast:check` était l'autre garde
+      # câblée nulle part. Elle est VERTE (39 paires ≥ AA), donc on la branche
+      # sans dette à amorcer.
+      # ⚠️ Ce qu'elle NE fait PAS : elle compare des JETONS déclarés, pas des
+      # pixels rendus. Un audit axe a déjà trouvé des violations qu'elle ne voit
+      # pas (cf. PR #872). La câbler empêche une RÉGRESSION sur ses 39 paires ;
+      # ça ne la rend pas exhaustive, et son vert ne vaut pas « accessible ».
+      - name: Contrastes ≥ AA sur les jetons déclarés
+        run: pnpm contrast:check
+      # Refonte « Boîte de réception » 2026-07-29 — `buildAdminNav()` est un SSOT
+      # de CHAÎNES : rien ne reliait ses href aux fichiers `page.tsx`. Un dossier
+      # renommé laissait donc une entrée de menu vers un 404, sans que typecheck
+      # ni tests ne bronchent. Ce gate résout chaque href sur le disque.
+      - name: Admin nav → routes existantes
+        run: pnpm admin-nav:routes-check
+      # Leçon du contournement du 2026-09-05 : une URL admin finissant par une
+      # extension sortait du proxy, donc de la SEULE authentification du
+      # périmètre, et 48 écrans s'ouvraient d'un coup. La faille est fermée
+      # (#1000) ; ce gate empêche qu'un 27ᵉ écran soit à nouveau écrit sans
+      # garde propre, côté serveur.
+      - name: Chaque page de la console consulte une session
+        run: pnpm admin-gardes:check
+      # Audit 2026-05-15 P1-22 — content-gen module isolation gate (§ 4.1bis
+      # master prompt). Garantit qu'aucun fichier hors zones whitelisted
+      # (src/server/content-gen/**, src/app/[locale]/(admin)/[adminPrefix]/
+      # content-gen/**, src/components/admin/content-gen/**, etc.) ne mentionne
+      # le marqueur `content-gen` — protège la séparation modulaire qui permet
+      # le rollback chirurgical V1 → V2 sans casser le reste du frontend.
+      - name: Content-gen isolation check
+        run: pnpm content-gen:isolation-check
+      # 🔴 2026-08-24 — `qualiopi:isolation-check` existait depuis des mois et
+      # n'était appelé PAR RIEN : ni ce workflow, ni un hook. Son en-tête se
+      # disait pourtant « câblé dans verify:all + pre-push » — faux pour le hook,
+      # et sans effet pour `verify:all`, qui n'a lui-même aucun appelant.
+      # Résultat mesurable : 24 violations le 2026-07-30, 58 le 2026-08-24. La
+      # garde enregistrait la dérive au lieu de l'arrêter, pendant que
+      # `content-gen:isolation-check` juste au-dessus — le seul des trois câblé —
+      # tenait 0 violation sur 11 268 fichiers. Une garde qu'on n'exécute pas ne
+      # garde rien.
+      - name: Qualiopi isolation check
+        run: pnpm qualiopi:isolation-check
+      # Même histoire, même jour : 31 fichiers signalés, dont 3 seulement
+      # portaient un import. Les 28 autres ne faisaient que MENTIONNER le mot —
+      # `.env.example` pour une ligne de config, `admin.css` pour des
+      # commentaires. La garde promettait de vérifier que le module reste
+      # « arrachable » d'un bloc (rollback V1 → V2) ; Will a tranché le
+      # 2026-08-24 que ce scénario n'est plus prévu, donc elle surveille
+      # désormais les dépendances, comme ses deux voisines.
+      - name: Image-bank isolation check
+        run: pnpm image-bank:isolation-check
+      - name: Zod schemas have tests
+        run: pnpm zod:check
+      # INT-T02 (2026-09-26) — inertie du canal Axion Partners (REQ-INT-008).
+      # Refuse tout point d'entrée qui ne commence pas par le verrou, tout effet
+      # au chargement, toute page qui l'importe. Son vert imprime ce qu'il a
+      # confronté ; une mesure à zéro rougit. Contre-témoins :
+      # `src/server/partners-sync/__tests__/la-garde-d-inertie-voit-ses-rouges.spec.ts`.
+      - name: Inertie du canal Axion Partners
+        run: pnpm partners:inertie
+      # ── Ce que ce bloc a coûté à apprendre, écrit pour la prochaine fois ──
+      #
+      # 1. `config-path` N'EST PAS une entrée de `gitleaks-action@v3` (son
+      #    `action.yml` ne déclare AUCUN `inputs:`). Un `with:` inconnu ne fait
+      #    pas échouer un workflow : il est ignoré, en silence.
+      #
+      # 2. 🔑 MAIS L'ALLOWLIST ÉTAIT LUE QUAND MÊME, et c'est le point qu'une
+      #    première version de ce commentaire affirmait faussement. L'action ne
+      #    passe pas `--source`, donc gitleaks scanne `.` et charge
+      #    `./.gitleaks.toml` par sa résolution automatique. Le journal de `main`
+      #    le dit mot pour mot :
+      #      DBG using existing gitleaks config .gitleaks.toml from `(--source)/.gitleaks.toml`
+      #    `config-path` était donc REDONDANT, jamais nuisible.
+      #
+      # 3. 🔴 Et une première tentative de « réparation » a CASSÉ LE SCAN :
+      #    `GITLEAKS_CONFIG` pointait `.../axionia/.gitleaks.toml`, un chemin qui
+      #    n'existe pas — `axionia` est le dossier PARENT en local, pas un
+      #    répertoire du dépôt. gitleaks meurt alors au chargement
+      #    (`FTL unable to load gitleaks config`) et n'inspecte plus AUCUN commit.
+      #
+      # Le chemin explicite est conservé parce qu'il échoue FORT (le run rougit)
+      # là où la résolution automatique échoue en silence si l'action se met un
+      # jour à passer `--source`. Il est désormais juste : `.gitleaks.toml` est à
+      # la RACINE du dépôt.
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: ${{ github.workspace }}/.gitleaks.toml
+
+  # Gate A rouge sur une PR prête ⇒ on annule le run : couverture et Gate B
+  # s'arrêtent, leurs verdicts (always()) tournent quand même et rendent ROUGE.
+  # N'est JAMAIS exigé ; ne peut que rendre un contexte non vert plus tôt.
+  # Job à part et pas dernière étape de Gate A : annuler depuis Gate A le ferait
+  # finir « cancelled » au lieu de « failure ». Pas sur `schedule` (le quotidien
+  # rend tous les défauts) ni en brouillon (rien de lourd n'y tourne).
+  coupe-circuit:
+    name: Coupe-circuit (Gate A rouge)
+    needs: gate-a
+    if: >-
+      failure() && (
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false) ||
+      github.event_name == 'merge_group')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "${{ github.run_id }}" -R "${{ github.repository }}"
+
+  # 2026-09-19 — LA suite Vitest du dépôt : c'est la SEULE famille de jobs qui
+  # la lance (voir le commentaire de tête de `gate-a`). Elle tourne avec
+  # couverture ; « Gate A · couverture » rougit si un test échoue OU si la
+  # couverture descend sous les seuils de `coverage.thresholds` dans
+  # vitest.config.ts (source unique : ne pas les recopier ici). Aucun `needs`
+  # vers Gate A : la matrice démarre en même temps qu'elle.
+  # Chaque job refait l'installation et `prisma generate` : un job GitHub part
+  # d'une machine vierge, rien n'est hérité de Gate A.
+  #
+  # 2026-10-10 — LA SUITE EST DÉCOUPÉE EN 3 MORCEAUX PARALLÈLES. Le job unique
+  # prenait 22 à 38 min et était le chemin critique de chaque PR (la suite
+  # instrumentée sur un seul runner, `maxForks: 3`). Désormais :
+  #   1. `gate-a-couverture-morceau` (matrice 1/3, 2/3, 3/3) lance CHACUN un
+  #      tiers des FICHIERS de test (`--shard`, découpage déterministe de
+  #      Vitest), avec couverture, et téléverse son rapport `blob` (résultats
+  #      des tests + carte de couverture brute) ;
+  #   2. `gate-a-couverture` (« Gate A · couverture », le contexte EXIGÉ par la
+  #      protection de `main`, nom inchangé) fusionne les trois blobs
+  #      (`vitest run --merge-reports --coverage`) : il rejoue le verdict des
+  #      tests ET applique les seuils de vitest.config.ts à la couverture
+  #      FUSIONNÉE de toute la suite.
+  #
+  # 🔑 Pourquoi les seuils sont à 0 DANS LES MORCEAUX : Vitest 2.1.9 vérifie
+  # `coverage.thresholds` à la fin de CHAQUE run, y compris d'un `--shard`. Un
+  # tiers de la suite couvre mécaniquement moins qu'elle entière : avec les
+  # seuils du dépôt, chaque morceau rougirait sans qu'aucun test n'ait échoué.
+  # Ce n'est PAS un affaiblissement : les seuils réels s'appliquent, une fois,
+  # à la couverture fusionnée, dans le job de fusion — seul endroit où le
+  # chiffre a un sens. Les morceaux restent rouges si un de leurs tests échoue.
+  #
+  # Les morceaux ne produisent que `text-summary` : leurs rapports html/lcov
+  # (des milliers de fichiers) ne serviraient à rien — le blob porte la
+  # couverture BRUTE, et c'est la fusion qui écrit les rapports complets avec
+  # les reporters de vitest.config.ts. Effet de bord voulu : le résumé des
+  # tests reste lisible en fin de journal de chaque morceau.
+  #
+  # Les blobs vont dans `rapports-blob/`, pas dans `.vitest-reports/` (défaut
+  # de Vitest) : un dossier caché est ignoré EN SILENCE par upload-artifact
+  # (≥ v4.4), et le mot « vitest » dans un chemin ferait compter la ligne comme
+  # un lancement de la suite par tests/unit/ci/la-suite-vitest-tourne-une-fois.
+  #
+  # ⚠️ Les trois morceaux s'affichent comme trois contrôles DE PLUS sur chaque
+  # PR (verts quand tout va bien). Le seul contexte exigé reste « Gate A ·
+  # couverture », qui ne peut être vert que si les trois morceaux le sont.
+  gate-a-couverture-morceau:
+    name: Gate A · couverture (morceau ${{ matrix.shard }}/3)
+    needs: portee
+    runs-on: ubuntu-latest
+    # Un tiers de la suite : ~10-15 min attendues. 30 min laisse une marge
+    # réelle (le job unique était plafonné à 40 pour la suite entière).
+    timeout-minutes: 30
+    # Pas sur un push vers main/staging : la PR l'a déjà passé (~48 min-machine économisées).
+    # Il reste exécuté sur PR, file de fusion, passage quotidien et à la demande.
+    # (`!= 'push'` : pas de couverture sur un push vers main ; la garde
+    # la-suite-vitest-tourne-une-fois l'exige.)
+    # 2026-11-08 (CI-LOT1) : ni sur une PR en BROUILLON (relancé par `ready_for_review`).
+    # 2026-12-10 (audit débit C2) : ni sur une PR de documents de suivi seulement
+    # (`portee.lourd == 'false'`, job `portee`) : le verdict ci-dessous rend alors vert.
+    if: >-
+      github.event_name != 'push' && needs.portee.outputs.lourd != 'false' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    strategy:
+      # Un morceau rouge n'annule pas les autres : une PR cassée rend TOUS ses
+      # tests rouges en une seule passe (même doctrine que B/C/D sans `needs`).
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate Prisma client
+        run: pnpm prisma:generate
+      # Les tests qui lisent le PDF rendu (bord à 8 mm, fond perdu, mots interdits, décodage du QR) se
+      # sautent sans `pdftoppm` / `zbarimg` (« skipIf ») : sans ces paquets ils passaient « skipped » en CI.
+      - name: Poppler et zbar pour la lecture des PDF rendus (tests des supports)
+        run: |
+          bash scripts/ci/apt-resistant.sh
+          for i in 1 2 3; do
+            sudo apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=120 poppler-utils zbar-tools && break
+            [ "$i" = 3 ] && exit 1
+            sudo apt-get update -o Acquire::Retries=3 || true; sleep 10
+          done
+          command -v pdftoppm && command -v zbarimg
+      - name: Vitest (with coverage) — morceau
+        run: pnpm test:coverage --shard=${{ matrix.shard }}/3 --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-3.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary
+      # Téléversé même si un test a échoué : le blob porte l'échec, et le job
+      # de fusion l'affiche avec le reste de la suite.
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-blob-${{ github.run_id }}-${{ matrix.shard }}
+          path: rapports-blob/
+          if-no-files-found: error
+          retention-days: 3
+
+  gate-a-couverture:
+    name: Gate A · couverture
+    needs: [portee, gate-a-couverture-morceau]
+    # `always()` : ce job doit TOUJOURS rendre un verdict sous le nom exigé.
+    # Sans lui, un morceau rouge le ferait `skipped` — et un contexte exigé
+    # sauté n'est pas un contexte rouge. La première étape transforme tout
+    # résultat autre que `success` (échec, annulation, saut) en rouge.
+    # Le verdict ne porte PAS la condition « brouillon » des morceaux (relecture Opus) :
+    # `skipped` compterait comme réussi. En brouillon, « Refus en brouillon » le rend rouge.
+    if: always() && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Refus en brouillon
+        if: github.event_name == 'pull_request' && github.event.pull_request.draft
+        run: 'echo "::error::PR en brouillon : verdict non rendu" && exit 1'
+      # 2026-12-10 (audit débit C2) : PR de documents de suivi seulement -> les morceaux n'ont
+      # pas tourné ; le verdict est VERT sous le même nom (jamais `skipped`). Toutes les étapes
+      # suivantes portent la même condition. `portee.lourd` vide (job `portee` en échec) = lourd.
+      - name: Documents de suivi seulement — couverture non requise
+        if: needs.portee.outputs.lourd == 'false'
+        run: 'echo "Portée = documents de suivi seulement (job portee), couverture non requise."'
+      - name: Les trois morceaux ont réussi
+        if: needs.portee.outputs.lourd != 'false'
+        env:
+          RESULTAT: ${{ needs.gate-a-couverture-morceau.result }}
+        run: |
+          if [ "${RESULTAT}" != "success" ]; then
+            echo "::error::Morceaux de la suite Vitest : « ${RESULTAT} » (attendu : success). Gate A · couverture ne peut pas être verte."
+            exit 1
+          fi
+      - if: needs.portee.outputs.lourd != 'false'
+        uses: actions/checkout@v6
+      - if: needs.portee.outputs.lourd != 'false'
+        uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - if: needs.portee.outputs.lourd != 'false'
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - if: needs.portee.outputs.lourd != 'false'
+        run: pnpm install --frozen-lockfile
+      - name: Download blob reports
+        if: needs.portee.outputs.lourd != 'false'
+        uses: actions/download-artifact@v7
+        with:
+          pattern: rapport-blob-${{ github.run_id }}-*
+          path: rapports-blob/
+          merge-multiple: true
+      - name: Exactement trois rapports, un par morceau
+        if: needs.portee.outputs.lourd != 'false'
+        run: |
+          ls -la rapports-blob/
+          for s in 1 2 3; do
+            if [ ! -s "rapports-blob/blob-${s}-3.json" ]; then
+              echo "::error::Rapport du morceau ${s}/3 absent ou vide."
+              exit 1
+            fi
+          done
+          n=$(find rapports-blob -type f | wc -l)
+          if [ "${n}" -ne 3 ]; then
+            echo "::error::${n} fichiers dans rapports-blob (attendu : 3)."
+            exit 1
+          fi
+      # Rejoue le verdict des tests (un test rouge dans un blob ⇒ code 1) et
+      # applique les seuils de `coverage.thresholds` (vitest.config.ts, non
+      # surchargés ici) à la couverture fusionnée de TOUTE la suite.
+      - name: Vitest (fusion des morceaux + seuils de couverture)
+        if: needs.portee.outputs.lourd != 'false'
+        run: pnpm exec vitest run --merge-reports=rapports-blob --coverage
+      - name: Upload coverage report
+        if: always() && needs.portee.outputs.lourd != 'false'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ github.run_id }}
+          path: coverage/
+          retention-days: 7
+
+  # ═══════════════════════════════════════════════════════════════════
+  # 🔵 2026-11-05 — GATE B EST DÉCOUPÉE EN DEUX TRANCHES PARALLÈLES.
+  #
+  # Mesuré sur 10 runs de PR verts (41868746865 → 41986727435) : job de
+  # 23,4 à 32,4 min, médiane ~30 min, dont Build 10,6 min (médiane) et
+  # « Playwright suite » 16,2 min (médiane, 12,3-17,1). Installation pnpm,
+  # client Prisma, navigateurs Playwright et semis : < 1 min à eux tous.
+  # Ce qui domine est donc la suite E2E, puis le build.
+  #
+  # Chaque tranche refait EXACTEMENT le même job qu'avant (mêmes services,
+  # même build, même semis, mêmes gardes, même `bundle:check`) et ne joue
+  # que la moitié des tests (`--shard=i/2`). Aucun test n'est retiré : les
+  # deux tranches forment une partition de la même sélection
+  # (`--project=chromium --grep-invert "@baseline|@formateurs"`).
+  #
+  # 🔴 POURQUOI DEUX ET PAS TROIS — mesuré sur le run 41994729311 (+ sa relance).
+  # `--shard` découpe dans l'ORDRE des fichiers. En 3, la tranche 3 recevait
+  # les 131 audits `qualiopi/public-routes` SANS les specs `flows/` qui, dans
+  # la suite entière, visitent `/fr/formations` avant eux. Sur un serveur
+  # froid, ces pages (dont les fiches `[slug]` rendues à la demande, ISR
+  # `dynamicParams`) dépassaient le `networkidle` de 45 s : 6 puis 3 échecs,
+  # toujours `/fr/formations*`, `/fr/catalogue`, `/fr/audit`. En 2, la
+  # tranche 2 garde `flows/` AVANT `qualiopi/`, comme la suite entière.
+  # ⚠️ Cette dépendance d'ordre (serveur « chauffé » par d'autres specs) est
+  # PRÉEXISTANTE ; le découpage l'a seulement révélée. Ne pas passer à 3+
+  # tranches sans la traiter d'abord.
+  #
+  # 🔑 Le contexte EXIGÉ par la protection de `main` reste « Gate B · per-PR » :
+  # c'est le job `gate-b-verdict` ci-dessous, qui ne peut être vert que si les
+  # DEUX tranches le sont (même patron que « Gate A · couverture »).
+  # ═══════════════════════════════════════════════════════════════════
+  # ═══════════════════════════════════════════════════════════════════
+  # 🔵 2026-12-10 (audit débit C1) — LE BUILD DE GATE B N'EST FAIT QU'UNE FOIS.
+  #
+  # Avant : chacune des deux tranches refaisait `next build` (8,1 min médiane,
+  # 16 min-machine par passage) puis `bundle:check` et `bundle:apporteur`. Ce job
+  # construit UNE fois, mesure le poids UNE fois (mêmes étapes, mêmes commandes,
+  # toujours bloquantes), archive `.next` (sans `.next/cache`) et les tranches le
+  # restaurent. Les tranches ne dépendent plus que de ce job : ajouter une tranche
+  # ne coûte plus un build.
+  #
+  # ⛔ Ne change rien à ce qui est vérifié : mêmes variables d'environnement (stubs
+  # `stub.invalid`, ADR 0026), même `SKIP_NEXT_TYPECHECK`, même heap. Chaque tranche
+  # prouve ensuite `.next/BUILD_ID` APRÈS la restauration (incident du 2026-08-21 :
+  # « Playwright mesure le vide »).
+  #
+  # ⚠️ À MESURER au premier passage « prête » : la taille de l'archive est écrite
+  # dans le résumé du job (« Archiver .next »). Règle : revert de C1 seulement (garder C2
+  # et C3) si Archiver + Téléverser + 2 × (Récupérer + Restaurer) ≥ durée de l'étape
+  # Build, mesurée au premier run prêt.
+  # ═══════════════════════════════════════════════════════════════════
+  gate-b-build:
+    name: Gate B · build
+    needs: portee
+    permissions:
+      contents: read
+    # 2026-12-10 (audit débit C1/C2, `coordination/AUDIT-DEBIT-LIVRAISON-2026-12-10.md`).
+    # Même condition que les tranches : brouillon sauté, `merge_group` et mesure a11y inclus.
+    # S'y ajoute la PORTÉE : une PR qui ne touche que des tests unitaires ne joue pas l'E2E.
+    # `e2e` vaut 'true' dès le moindre doute (voir le job `portee`).
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false
+        && needs.portee.outputs.e2e != 'false') ||
+      github.event_name == 'merge_group' ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.a11y_routes != '')
+    runs-on: ubuntu-latest
+    # Build ~8-14 min + poids ~1 s + archive : même marge que l'ancien job (90 min) serait
+    # excessive ; 45 min laissent le triple de la médiane mesurée.
+    timeout-minutes: 45
+    env:
+      SKIP_ENV_VALIDATION: "true"
+      BULLMQ_DISABLED: "true"
+      # `pnpm start` tourne en NODE_ENV=production : sans ces deux racines, la photo de « Ma page sur le site »
+      # s'écrit sous /var/data/... (absent et non inscriptible sur le runner) et le dépôt échoue (parcours 16.7).
+      TEAM_PHOTO_PUBLIC_PATH: "/tmp/e2e-equipe-photos/public"
+      TEAM_PHOTO_PRIVATE_PATH: "/tmp/e2e-equipe-photos/prive"
+      DATABASE_URL: "postgresql://stub:stub@stub.invalid:5432/stub"
+      REDIS_URL: "redis://stub.invalid:6379"
+      AUTH_SECRET: "ci-dummy-auth-secret-not-used-in-build-32chars-min"
+      # 🔴 NextAuth v5 refuse l'hôte tant que ni `AUTH_URL` ni `AUTH_TRUST_HOST`
+      # ne sont posés. Le premier run où le serveur a réellement démarré
+      # (32447074166) porte **14 136** lignes
+      # `UntrustedHost: Host must be trusted. URL was: http://localhost:3000/api/auth/session`.
+      #
+      # Sans ce drapeau, semer la base ne sert à rien : `loginAsAdmin` échoue
+      # quand même, et les quatre specs de console retombent dans le silence du
+      # `test.skip` — c'est-à-dire exactement l'état qu'on vient de corriger.
+      #
+      # Posé au niveau JOB parce que deux étapes démarrent un serveur (Playwright
+      # et Lighthouse) et que les deux en ont besoin. `AUTH_URL` n'est
+      # volontairement PAS posé : `AUTH_TRUST_HOST` suffit à faire confiance à
+      # l'en-tête d'hôte, et une URL codée en dur au niveau du job traverserait
+      # aussi l'étape `Build`.
+      AUTH_TRUST_HOST: "true"
+      ADMIN_URL_PREFIX: "admin-ci-build"
+      STRIPE_SECRET_KEY: "sk_test_ci_dummy_not_used_in_build"
+      STRIPE_PUBLISHABLE_KEY: "pk_test_ci_dummy_not_used_in_build"
+      STRIPE_WEBHOOK_SECRET: "whsec_ci_dummy_not_used_in_build"
+      BACKUP_ENCRYPTION_PASSPHRASE: "ci-dummy-backup-pass-not-used-in-build"
+      IP_HASH_SALT: "ci-dummy-ip-hash-salt-not-used-in-build-32chars"
+      PII_ENCRYPTION_KEY: "ci-dummy-pii-encryption-key-not-used-in-build-32"
+      NEXT_PUBLIC_SITE_URL: "https://axion-ia.com"
+      NEXT_PUBLIC_APP_ENV: "production"
+    steps:
+      - uses: actions/checkout@v6
+      # ═══════════════════════════════════════════════════════════════════
+      # 🔵 2026-10-17 (lot 8 CI, P6) — LA LIBÉRATION DU DISQUE SE FAIT PENDANT
+      # L'INSTALLATION, PAS À LA PLACE D'ELLE.
+      #
+      # Mesuré sur 20 runs : l'étape de nettoyage coûtait 1,4 à 2,2 min sur le
+      # chemin critique, alors que l'installation des dépendances qui la suit
+      # n'a pas besoin de cet espace.
+      # 🔵 2026-12-11 : les runners font désormais 145 Go dont 86 Go libres (run 48667196537) ;
+      # le nettoyage ne s'exécute plus que si moins de 40 Go sont libres (marqueur posé tout de suite).
+      #
+      # Ici on LANCE le nettoyage en arrière-plan ; l'étape « Libérer le disque
+      # — ATTENDRE la fin » est placée APRÈS l'installation des dépendances
+      # (ce job n'installe pas Playwright), donc avant
+      # `.next`, le build et tout ce qui a besoin des Go libérés).
+      #
+      # ⚠️ Le `wait` est OBLIGATOIRE, et il est BLOQUANT : un nettoyage qui
+      # n'aurait pas fini laisserait le build dans l'ENOSPC (correctifs des
+      # 2026-06-21 et 2026-06-22). L'attente échoue explicitement au bout de
+      # 10 min — elle ne laisse jamais passer un disque à moitié libéré.
+      #
+      # Le travail reste le MÊME, au caractère près : mêmes dossiers retirés,
+      # `/opt/google` conservé (Chrome pour size-limit), `apt-get clean` après.
+      # Le seul changement est QUAND on attend.
+      - name: Libérer le disque — lancement en arrière-plan (attente obligatoire plus bas)
+        run: |
+          df -h /
+          rm -f /tmp/liberation-disque.fini /tmp/liberation-disque.log
+          libre=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+          if [ "$libre" -ge 40 ]; then echo "Disque : ${libre} Go libres >= 40, nettoyage inutile (image runner >= 145 Go)"; touch /tmp/liberation-disque.fini; exit 0; fi
+          cat > /tmp/liberation-disque.sh <<'SCRIPT'
+          # Le marqueur est posé à la sortie, quel que soit le résultat de rm :
+          # l'ancienne étape tolérait déjà l'échec (`|| true`), l'attente, elle,
+          # ne doit jamais dépendre d'un code de retour.
+          trap 'touch /tmp/liberation-disque.fini' EXIT
+          rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost \
+            /usr/local/share/powershell \
+            /usr/lib/jvm \
+            /usr/lib/google-cloud-sdk \
+            /usr/lib/firefox \
+            /opt/az \
+            /opt/microsoft \
+            /opt/pipx || true
+          SCRIPT
+          setsid nohup sudo bash /tmp/liberation-disque.sh > /tmp/liberation-disque.log 2>&1 < /dev/null &
+          echo "Libération du disque lancée en arrière-plan (pid $!)"
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Same rationale as gate-a: prisma client must exist before build/test
+      # steps that import @prisma/client / generated types.
+      - name: Generate Prisma client
+        run: pnpm prisma:generate
+      # Ordre repris du job des tranches : l'attente du nettoyage du disque précède `.next` et
+      # le build (ENOSPC de juin 2026). Playwright et Poppler ne sont PAS installés ici : ni
+      # `bundle:check` (size-limit en `running: false`, pas de Chrome) ni le build n'en ont besoin.
+      # 🔵 2026-11-27 (CI rapide, PR 1) — l'ATTENTE du nettoyage est ICI, APRÈS
+      # les dépendances et AVANT « Relocate .next to /mnt » et le build (ce job n'installe
+      # pas Playwright et ne sème rien) : rien de ce qui consomme beaucoup de disque ne
+      # démarre avant que le nettoyage soit fini (ENOSPC de juin).
+      - name: Libérer le disque — ATTENDRE la fin (obligatoire avant .next et build)
+        run: |
+          attente=0
+          while [ ! -f /tmp/liberation-disque.fini ] && [ "$attente" -lt 600 ]; do
+            sleep 1
+            attente=$((attente + 1))
+          done
+          if [ ! -f /tmp/liberation-disque.fini ]; then
+            echo "::error::Le nettoyage du disque n'a pas fini en 10 min : on n'enchaîne pas sur un disque à moitié libéré (ENOSPC au build, cf. correctifs du 2026-06-21)."
+            cat /tmp/liberation-disque.log || true
+            df -h /
+            exit 1
+          fi
+          echo "Nettoyage terminé — attente restante au point de reprise : ${attente} s (0 = entièrement recouvert par l'installation)"
+          cat /tmp/liberation-disque.log || true
+          # NB : on NE supprime PAS /opt/google — il contient Google Chrome dont
+          # `size-limit` (estimo/puppeteer) a besoin pour mesurer le JS au step
+          # « Bundle size ». Les suppressions du lancement libèrent déjà ~15 GB.
+          sudo apt-get clean || true
+          df -h /
+      # ENOSPC fix 2026-06-21 : la sortie SSG (~18k pages) + la copie `.next/standalone`
+      # (qui DUPLIQUE `.next/server`) dépassent les ~15 GB libérés sur `/` (cause du
+      # « ENOSPC: no space left on device » à la copie standalone, build pourtant
+      # « ✓ Compiled successfully »). On relocalise `.next` sur le 2e disque `/mnt`
+      # (~65 GB libres) — symlink transparent pour `next build`. Même philosophie que
+      # le data-root `/mnt` de deploy-coolify.yml.
+      # IMPORTANT : on utilise un BIND MOUNT, pas un symlink. Un `ln -s .next →
+      # /mnt/...` met `.next` HORS de l'arbre repo → Node ne résout plus
+      # `node_modules` (racine repo) quand `next build` exécute les routes au
+      # « collect page data » (échec « Cannot find module 'argon2' » sur les routes
+      # admin natives). Le bind mount garde `.next` comme vrai dossier DANS le repo
+      # (résolution modules OK) tout en stockant les Go sur `/mnt` (~65 GB, espace OK).
+      - name: Relocate .next to /mnt (bind mount, ENOSPC headroom)
+        run: |
+          df -h / /mnt
+          sudo mkdir -p /mnt/axion-next
+          rm -rf .next && mkdir -p .next
+          sudo mount --bind /mnt/axion-next .next
+          sudo chown -R "$(id -u):$(id -g)" .next
+          df -h / /mnt
+      # 2026-11-08 (CI-LOT1) — le cache de `.next/cache/.tsbuildinfo` (lot 8 CI, P4,
+      # 2026-10-17) est RETIRÉ avec ses étapes de restauration, de diagnostic et de
+      # sauvegarde : ce fichier n'était produit que par la vérification des types de
+      # `next build`, qui ne tourne plus ici (`SKIP_NEXT_TYPECHECK`, cf. l'étape Build).
+      # Il n'y a plus rien à mettre en cache.
+      - name: Build
+        # `next build` DIRECT (pas `pnpm build`) pour SKIPPER le `postbuild` :
+        # `scripts/precompress-static.ts` (Brotli-11 sur ~18k fichiers SSG) fait
+        # dépasser le timeout Gate B, et `indexnow-ping.ts` ne doit JAMAIS tourner
+        # en CI (il pingue les moteurs de recherche). La compression .br est
+        # DÉSACTIVÉE partout depuis le 2026-10-08 (aucun proxy ne la sert ; voir
+        # src/server/compression/precompression-activee.ts).
+        # Le Gate B ne valide QUE la compilation du build. (Fix 2026-05-29.)
+        #
+        # NODE_OPTIONS : le webpack compile du SSG (~18k pages) dépassait le heap
+        # Node par défaut sur ubuntu-latest → « JavaScript heap out of memory »
+        # (cause du Gate B rouge chronique). Env scoppé à CE step uniquement (pas
+        # job-level) pour ne pas impacter Playwright/Lighthouse.
+        # (Fix OOM Gate B 2026-06-14 — heap posé à 6144, aligné sur le Dockerfile ;
+        # désaligné à 8192 le 2026-08-07, motif détaillé juste en dessous.)
+        # 🔴 OOM Gate B 2026-08-07 — heap DÉLIBÉRÉMENT désaligné du Dockerfile.
+        #
+        # Constat : après +1,3 Mo de contenu pédagogique rédigé, ce build nu échoue
+        # en « JavaScript heap out of memory » PENDANT LA COMPILATION (~4 min, avant
+        # « Compiled successfully »), alors que Gate C — qui exécute le `docker build`
+        # du Dockerfile de production, boote le conteneur et vérifie /api/healthz —
+        # compile en 4,2 min et passe, au MÊME heap de 6144, sur les MÊMES routes
+        # (`BUILD_SSG_VILLES_INDEXABLE_ONLY=true` des deux côtés).
+        #
+        # Pourquoi on ne remonte PAS le Dockerfile en écho : il est à 6144 parce
+        # qu'à 8192, BuildKit se faisait OOM-killer SILENCIEUSEMENT à l'export des
+        # layers (~38 min) — 8+ déploiements ratés d'affilée en mai 2026 (cf. le
+        # commentaire du Dockerfile, lignes 148-162). Le budget 16 Go y est compté
+        # au demi-giga près. Toucher à cette valeur rouvre un trou de production
+        # pour réparer un vert de CI : le remède serait pire que le mal.
+        #
+        # Pourquoi ce n'est PAS un vert trompeur : les deux builds ne valident pas
+        # la même chose. Gate B ne vérifie QUE la compilation ; c'est Gate C qui
+        # atteste que l'artefact réellement déployé se construit, démarre et répond.
+        # La fidélité au déploiement est donc portée par Gate C, aux réglages réels,
+        # et elle est verte. Donner ici la marge de compilation ne masque rien.
+        #
+        # `NEXT_PRIVATE_WORKER_THREADS=1` reste aligné sur le Dockerfile (ligne 164) :
+        # les workers parallèles de webpack tiennent chacun leur copie du graphe.
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+          NEXT_PRIVATE_WORKER_THREADS: "1"
+          # ENOSPC fix 2026-06-22 : aligné sur deploy-coolify.yml + Gate C. Le build de
+          # TOUTES les villes par-service en FR ET EN dépassait /mnt à la copie
+          # .next/standalone (« ENOSPC » sur /en/sites-web-augmentes/par-ville/...). On
+          # build en indexable-only (villes < SEUIL_PRERENDU_HUB_VILLE (100 000), rendues à la demande), comme l'artefact réellement déployé.
+          # Le flag ne gate QUE VilleServicePageTemplate (pages service×ville) : les URLs
+          # Lighthouse (pages HUB /implantations/<region>/<ville>) restent construites.
+          BUILD_SSG_VILLES_INDEXABLE_ONLY: "true"
+          # 🟢 2026-11-08 (CI-LOT1) — vérification des types SORTIE de ce build, comme au
+          # déploiement (deploy-coolify.yml, `SKIP_NEXT_TYPECHECK=true` ; lu par
+          # next.config.ts → `typescript.ignoreBuildErrors`). Elle n'est PAS perdue :
+          # « Gate A · per-commit », contexte EXIGÉ, lance `pnpm typecheck` (`tsc --noEmit`,
+          # même tsconfig strict) à froid sur le même commit. La refaire ici coûtait
+          # ~2 min × 2 tranches par passage pour un verdict déjà rendu. La COMPILATION
+          # (webpack, SSG, bundle) reste intégralement vérifiée par ce build.
+          SKIP_NEXT_TYPECHECK: "true"
+        run: pnpm exec next build --webpack
+      # ⚠️ Le paragraphe qui suit décrit une intention de 2026-05-22 (« Bundle delta
+      # + LHCI passés en STRICT ») que le fichier CONTREDIT depuis : les deux portent
+      # `continue-on-error: true`. AGENTS.md a d'ailleurs été corrigé le 2026-08-17
+      # sur ce point précis — aucun gate de budget ne bloque une PR. On garde le
+      # texte pour la traçabilité, pas comme description de l'état.
+      # 🔴 2026-08-24 — CE QUE CETTE ÉTAPE MESURE VRAIMENT, ET CE QU'ELLE A TROUVÉ.
+      #
+      # NON-BLOQUANT depuis le 2026-05-29. Le motif écrit alors était juste sur un
+      # point (« il SOMME tous les `page-*.js` du glob vs une limite par route »)
+      # et faux sur la suite : il renvoyait l'autorité per-route à Lighthouse CI,
+      # qui ne l'a jamais exercée et qui est retiré depuis (voir le pavé en fin de
+      # job). Personne ne mesurait donc le First Load JS par route.
+      #
+      # L'entrée fautive est corrigée dans `package.json` : elle s'appelle
+      # désormais pour ce qu'elle est — un CLIQUET ANTI-CROISSANCE sur la somme,
+      # pas un budget par route.
+      #
+      # ⚠️ ET ELLE A UN VRAI DÉPASSEMENT À MONTRER, resté invisible sous le
+      # `continue-on-error` : le SHELL PARTAGÉ. Mesuré sur la dernière CI verte
+      # (run 32701301987, 2026-08-24) : **dépassement de 35,75 kB** sur un budget
+      # de 100 KB, soit **135,75 kB**. Celui-là est honnête — cumulatif comme son
+      # nom l'annonce. Dette ouverte, cf. `AGENTS.md`.
+      #
+      # 🔴 2026-08-24 — `continue-on-error` RETIRÉ, et le raisonnement qui le
+      # justifiait était un FAUX DILEMME.
+      #
+      # Ce commentaire posait deux options : garder l'étape muette, ou la rendre
+      # bloquante à 100 KB et fermer toutes les PR jusqu'à ce que quelqu'un ait
+      # fait les 35 kB de réduction. La première ne garde rien ; la seconde
+      # n'arrivera jamais. Il en existait une troisième : **aligner le seuil sur
+      # la mesure, puis bloquer**. C'est la doctrine déjà écrite dans AGENTS.md
+      # (« Seuil aligné d'abord, blocage ensuite ») — elle n'avait simplement
+      # jamais été appliquée à ce bucket.
+      #
+      # Le bucket « Shell partagé » porte donc un CLIQUET à 138 KB (relevé à 139 KB le 2026-11-11, ADR 0075 ; mesure
+      # 135,75 + ~2 KB de marge pour le bruit d'une montée de dépendance), et la
+      # CIBLE de 100 KB reste écrite dans son nom : c'est une dette, pas un
+      # budget atteint. Le cliquet n'excuse rien — il empêche la dette de
+      # GROSSIR, ce qui est le risque réel et le seul qu'une gate puisse traiter.
+      #
+      # Les cinq autres buckets étaient DÉJÀ verts sur cette même mesure
+      # (/appel 110 KB, somme anti-croissance 700 KB, /galerie 75 KB,
+      # /implantations 72 KB, et le dernier à 30 KB). Retirer le
+      # `continue-on-error` ne rougit donc AUCUNE PR aujourd'hui : l'étape
+      # devient bloquante en passant, ce qui est exactement l'état dans lequel
+      # une gate doit être posée.
+      #
+      # ⛔ NE PAS remettre `continue-on-error` ici. Verrouillé par
+      # `tests/unit/ci/poids-du-bundle-garde-vraiment.spec.ts`.
+      # ═══════════════════════════════════════════════════════════════════
+      # POIDS DU BUNDLE — REMONTÉ JUSTE APRÈS « Build » LE 2026-12-09 (échec rapide).
+      #
+      # Historique : placé avant Playwright jusqu'au 2026-09-06, puis déplacé APRÈS la
+      # suite E2E (run 33989952957 : un dépassement de 2,9 kB avait `skipped` toute la
+      # suite fonctionnelle). Ce raisonnement valait quand la CI avait des runners à
+      # revendre. La file des runners est aujourd'hui saturée (352 runs de ci.yml en 24 h,
+      # 41 % annulés par un push, ~115 min-machine par run complet) : un dépassement de
+      # cliquet découvert APRÈS ~20 min de Playwright coûte ~35 min-machine et ~25 min
+      # de délai par PR rougie. Le contrôle lit le `.next` qui vient d'être bâti (~1 s) :
+      # il rougit donc ici, à la minute où le build existe.
+      #
+      # Rien n'est retiré ni affaibli : mêmes commandes, mêmes conditions, même caractère
+      # bloquant (pas de `continue-on-error`, verrouillé par
+      # `tests/unit/ci/poids-du-bundle-garde-vraiment.spec.ts`). Seul l'ORDRE change : ces
+      # étapes précèdent « Prouver que le build de production a survécu » et Playwright.
+      # Contrepartie assumée : un cliquet dépassé masque désormais le signal fonctionnel du
+      # même run (le défaut du run 33989952957) ; on le corrige en un push, sans payer la
+      # suite E2E pour rien.
+      #
+      # `!cancelled()` est conservé tel quel (conditions inchangées).
+      # ═══════════════════════════════════════════════════════════════════
+      - name: Poids du bundle (gate bloquante — cliquet anti-croissance, PAS un budget per-route)
+        if: ${{ !cancelled() }}
+        run: pnpm bundle:check
+
+      # Plafond PAR PAGE de l'espace apporteur (mesuré + 5 Ko, ADR 0079) : relit le
+      # `.next` déjà bâti, ~1 s, aucun build en plus. Bloquant, même condition que ci-dessus.
+      - name: Poids par page de l'espace apporteur (plafond = mesuré + 5 Ko)
+        if: ${{ !cancelled() }}
+        run: pnpm bundle:apporteur
+      - name: Prouver que le build de production a survécu
+        run: |
+          if [ ! -f .next/BUILD_ID ]; then
+            echo "::error::.next/BUILD_ID absent — une étape précédente a détruit le build de production."
+            ls -la .next || true
+            exit 1
+          fi
+          echo "BUILD_ID présent :"
+          cat .next/BUILD_ID
+      - name: Archiver .next (sans le cache) et mesurer la taille
+        run: |
+          set -e
+          du -sh .next || true
+          tar --exclude=.next/cache --exclude=.next/standalone -I 'zstd -T0 -3' -cf next-build.tar.zst .next
+          octets=$(stat -c %s next-build.tar.zst)
+          echo "Archive .next : ${octets} octets"
+          {
+            echo "### Gate B · build — archive de .next"
+            echo ""
+            echo "- taille de l'archive : ${octets} octets"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Téléverser le build
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate-b-next-${{ github.run_id }}
+          path: next-build.tar.zst
+          # Déjà compressé par zstd : pas de seconde compression.
+          compression-level: 0
+          # Un « Re-run » complet reconstruit puis remplace l'archive du même run.
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 3
+
+  gate-b:
+    name: Gate B · tranche ${{ matrix.tranche }}/2
+    # `merge_group` doit figurer ici : en file de fusion, un job SKIPPÉ sur un
+    # contexte EXIGÉ n'est pas un job vert — la file resterait bloquée dessus.
+    # 🔴 2026-09-12 — `workflow_dispatch` AJOUTÉ, ET C'EST UN DÉFAUT MESURÉ.
+    #
+    # La mesure a11y (`A11Y_ROUTES`, cf. le déclencheur en tête de fichier) vit
+    # DANS ce job. Sans cette troisième branche, un déclenchement manuel rendait
+    # `Gate B · per-PR → skipped` : le câblage entrée → variable → artefact était
+    # correct et entièrement INERTE. Constaté au premier usage réel, run
+    # 34683555610 — 40 écrans demandés, zéro mesuré, aucune erreur.
+    #
+    # 🔑 La garde `la-mesure-a11y-est-reellement-declenchable` vérifiait les trois
+    # maillons du câblage et PAS que le job s'exécute. Un quatrième maillon a été
+    # ajouté là-bas : vérifier des raccords sans vérifier que le moteur démarre
+    # est précisément le « vert qui ne regarde pas ».
+    #
+    # La condition sur `a11y_routes` est délibérée : un dispatch SANS routes ne
+    # doit pas payer les ~37 min de Gate B pour rien.
+    #
+    # 2026-11-08 (CI-LOT1) : une PR en BROUILLON ne lance pas Gate B ; le
+    # passage en « prête » (`ready_for_review`) la relance.
+    needs: [portee, gate-b-build]
+    # 2026-12-10 (audit débit C1/C2, `coordination/AUDIT-DEBIT-LIVRAISON-2026-12-10.md`).
+    # Même condition que les tranches : brouillon sauté, `merge_group` et mesure a11y inclus.
+    # S'y ajoute la PORTÉE : une PR qui ne touche que des tests unitaires ne joue pas l'E2E.
+    # `e2e` vaut 'true' dès le moindre doute (voir le job `portee`).
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false
+        && needs.portee.outputs.e2e != 'false') ||
+      github.event_name == 'merge_group' ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.a11y_routes != '')
+    runs-on: ubuntu-latest
+    # 45 → 75 (2026-05-29) : une fois l'ENOSPC résolu (free-disk ci-dessous), le
+    # build SSG (17 928 pages) + bundle + E2E + Lighthouse dépassait de peu 45 min.
+    #
+    # 75 → 90 (2026-08-21) : le plafond de l'étape Playwright passe de 15 à 30 min
+    # (voir son commentaire — les deux premiers runs réels ont été coupés). La
+    # somme des plafonds d'étapes atteindrait sinon ~74 min sur un job à 75, et un
+    # job tué en « cancelled » ne rend AUCUN résultat — c'est déjà arrivé le
+    # 2026-05-30 (run 26674394530), Lighthouse jamais lancé.
+    timeout-minutes: 90
+    strategy:
+      # Une tranche rouge n'annule pas les autres : une PR cassée rend TOUS ses
+      # tests E2E rouges en une seule passe (même doctrine que Gate A).
+      fail-fast: false
+      matrix:
+        tranche: [1, 2]
+    # 🔴 BASE DE DONNÉES E2E (2026-08-21) — LE HARNAIS DOIT AVOIR UNE BASE.
+    #
+    # Quatre specs Playwright (`a11y-admin`, `admin-nav-clic`, `admin-booking-flow`,
+    # `qualiopi/vente-parcours`) commencent par un `loginAsAdmin`. Sans base semée,
+    # elles se `test.skip` — et un skip n'est pas un vert, c'est une absence de preuve.
+    # Pire : `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD`, qui les activent, n'étaient
+    # définis DANS AUCUN FICHIER du dépôt. Ces quatre specs n'avaient donc jamais
+    # exécuté une seule assertion, nulle part.
+    #
+    # Image alignée sur Gate D : `CREATE EXTENSION vector` est requise par la
+    # migration `20260514020000_kb_v4_pgvector_embeddings`.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: axion_ia_e2e
+          POSTGRES_PASSWORD: ci_password_dummy
+          POSTGRES_DB: axion_ia_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U axion_ia_e2e"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      # 🔴 2026-08-21 — SANS REDIS, LA CONNEXION ADMIN EST REFUSÉE, PAS LENTE.
+      #
+      # `REDIS_URL` vaut `redis://stub.invalid` au niveau du job (ADR 0026, le
+      # build ne peut joindre aucun service). `src/lib/redis.ts` rend alors un
+      # Proxy qui répond `null` à tout. `checkRateLimit` y voit une PANNE du
+      # compteur de tentatives, et `signInAction` applique `surPanne: "refuser"` :
+      #
+      #     Connexion momentanément indisponible : le compteur de tentatives ne
+      #     répond pas. Réessayez dans quelques minutes.
+      #
+      # C'est la bonne posture — un limiteur de tentatives qui ne compte plus
+      # doit fermer, pas ouvrir. Mais en CI, cela refusait **toutes** les
+      # connexions admin : 84 échecs sur le run 32506915097, tous lus comme des
+      # délais dépassés. J'ai d'abord cru à de la lenteur et porté l'attente de
+      # 15 s à 60 s — un cataplasme sur une jambe de bois. C'est le TEXTE DE
+      # L'ÉCRAN, que le fixture emporte désormais dans son message d'échec, qui a
+      # nommé la cause.
+      #
+      # 🔑 Un délai dépassé ne dit pas POURQUOI. Sans le texte visible, on
+      # allonge des timeouts indéfiniment devant un refus catégorique.
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    # Job-level env vars : héritées par TOUS les steps (Build + Playwright
+    # webServer + Lighthouse CI). Évite de dupliquer les dummy values dans
+    # chaque step et fix le ECONNREFUSED Playwright (le dev server pour
+    # webServer démarre dans un sub-process Node qui hérite des env du job).
+    env:
+      SKIP_ENV_VALIDATION: "true"
+      BULLMQ_DISABLED: "true"
+      # `pnpm start` tourne en NODE_ENV=production : sans ces deux racines, la photo de « Ma page sur le site »
+      # s'écrit sous /var/data/... (absent et non inscriptible sur le runner) et le dépôt échoue (parcours 16.7).
+      TEAM_PHOTO_PUBLIC_PATH: "/tmp/e2e-equipe-photos/public"
+      TEAM_PHOTO_PRIVATE_PATH: "/tmp/e2e-equipe-photos/prive"
+      DATABASE_URL: "postgresql://stub:stub@stub.invalid:5432/stub"
+      REDIS_URL: "redis://stub.invalid:6379"
+      AUTH_SECRET: "ci-dummy-auth-secret-not-used-in-build-32chars-min"
+      # 🔴 NextAuth v5 refuse l'hôte tant que ni `AUTH_URL` ni `AUTH_TRUST_HOST`
+      # ne sont posés. Le premier run où le serveur a réellement démarré
+      # (32447074166) porte **14 136** lignes
+      # `UntrustedHost: Host must be trusted. URL was: http://localhost:3000/api/auth/session`.
+      #
+      # Sans ce drapeau, semer la base ne sert à rien : `loginAsAdmin` échoue
+      # quand même, et les quatre specs de console retombent dans le silence du
+      # `test.skip` — c'est-à-dire exactement l'état qu'on vient de corriger.
+      #
+      # Posé au niveau JOB parce que deux étapes démarrent un serveur (Playwright
+      # et Lighthouse) et que les deux en ont besoin. `AUTH_URL` n'est
+      # volontairement PAS posé : `AUTH_TRUST_HOST` suffit à faire confiance à
+      # l'en-tête d'hôte, et une URL codée en dur au niveau du job traverserait
+      # aussi l'étape `Build`.
+      AUTH_TRUST_HOST: "true"
+      ADMIN_URL_PREFIX: "admin-ci-build"
+      STRIPE_SECRET_KEY: "sk_test_ci_dummy_not_used_in_build"
+      STRIPE_PUBLISHABLE_KEY: "pk_test_ci_dummy_not_used_in_build"
+      STRIPE_WEBHOOK_SECRET: "whsec_ci_dummy_not_used_in_build"
+      BACKUP_ENCRYPTION_PASSPHRASE: "ci-dummy-backup-pass-not-used-in-build"
+      IP_HASH_SALT: "ci-dummy-ip-hash-salt-not-used-in-build-32chars"
+      PII_ENCRYPTION_KEY: "ci-dummy-pii-encryption-key-not-used-in-build-32"
+      NEXT_PUBLIC_SITE_URL: "https://axion-ia.com"
+      NEXT_PUBLIC_APP_ENV: "production"
+    steps:
+      - uses: actions/checkout@v6
+      # ═══════════════════════════════════════════════════════════════════
+      # 🔵 2026-10-17 (lot 8 CI, P6) — LA LIBÉRATION DU DISQUE SE FAIT PENDANT
+      # L'INSTALLATION, PAS À LA PLACE D'ELLE.
+      #
+      # Mesuré sur 20 runs : l'étape de nettoyage coûtait 1,4 à 2,2 min sur le
+      # chemin critique, alors que l'installation des dépendances qui la suit
+      # n'a pas besoin de cet espace.
+      # 🔵 2026-12-11 : les runners font désormais 145 Go dont 86 Go libres (run 48667196537) ;
+      # le nettoyage ne s'exécute plus que si moins de 40 Go sont libres (marqueur posé tout de suite).
+      #
+      # Ici on LANCE le nettoyage en arrière-plan ; l'étape « Libérer le disque
+      # — ATTENDRE la fin » est placée APRÈS l'installation de
+      # Playwright (2026-11-27, CI rapide PR 1), donc avant
+      # `.next`, le build et tout ce qui a besoin des Go libérés).
+      #
+      # ⚠️ Le `wait` est OBLIGATOIRE, et il est BLOQUANT : un nettoyage qui
+      # n'aurait pas fini laisserait le build dans l'ENOSPC (correctifs des
+      # 2026-06-21 et 2026-06-22). L'attente échoue explicitement au bout de
+      # 10 min — elle ne laisse jamais passer un disque à moitié libéré.
+      #
+      # Le travail reste le MÊME, au caractère près : mêmes dossiers retirés,
+      # `/opt/google` conservé (Chrome pour size-limit), `apt-get clean` après.
+      # Le seul changement est QUAND on attend.
+      - name: Libérer le disque — lancement en arrière-plan (attente obligatoire plus bas)
+        run: |
+          df -h /
+          rm -f /tmp/liberation-disque.fini /tmp/liberation-disque.log
+          libre=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+          if [ "$libre" -ge 40 ]; then echo "Disque : ${libre} Go libres >= 40, nettoyage inutile (image runner >= 145 Go)"; touch /tmp/liberation-disque.fini; exit 0; fi
+          cat > /tmp/liberation-disque.sh <<'SCRIPT'
+          # Le marqueur est posé à la sortie, quel que soit le résultat de rm :
+          # l'ancienne étape tolérait déjà l'échec (`|| true`), l'attente, elle,
+          # ne doit jamais dépendre d'un code de retour.
+          trap 'touch /tmp/liberation-disque.fini' EXIT
+          rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost \
+            /usr/local/share/powershell \
+            /usr/lib/jvm \
+            /usr/lib/google-cloud-sdk \
+            /usr/lib/firefox \
+            /opt/az \
+            /opt/microsoft \
+            /opt/pipx || true
+          SCRIPT
+          setsid nohup sudo bash /tmp/liberation-disque.sh > /tmp/liberation-disque.log 2>&1 < /dev/null &
+          echo "Libération du disque lancée en arrière-plan (pid $!)"
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Same rationale as gate-a: prisma client must exist before build/test
+      # steps that import @prisma/client / generated types.
+      - name: Generate Prisma client
+        run: pnpm prisma:generate
+      # ORDRE DES ÉTAPES — RÉVISÉ LE 2026-08-21, ET L'ORDRE EST LA CORRECTION.
+      #
+      #   1. Install Playwright browsers EN PREMIER, puis l'attente du disque (2026-11-27) (résout la dépendance chrome
+      #      exigée par puppeteer-core de size-limit pour mesurer DevTools).
+      #   2. Build — `next build --webpack`, sur les stubs DATABASE/REDIS du job.
+      #   3. Bundle size (`size-limit` seul : il LIT `.next/static`, il n'y touche pas).
+      #   4. Garde : `.next/BUILD_ID` existe encore. BLOQUANTE.
+      #   5. Playwright suite — `pnpm start`, donc a besoin du build de l'étape 2.
+      #
+      # ⚠️ 2026-08-24 — LES ÉTAPES 6 ET 7 N'EXISTENT PLUS. « Lighthouse CI » et
+      # « Bundle delta vs main » ont été retirées : la première mesurait le
+      # runner (11 URL en faute sur 11, quand la prod passe propre), la seconde
+      # ne pouvait pas aboutir (build de 8 min sous un cap de 6) et détruisait
+      # `.next`. Le pavé qui remplace les deux, en fin de job, porte les mesures.
+      # L'ordre reste néanmoins la correction : rien de ce qui écrit dans `.next`
+      # ne doit passer devant ce qui le lit.
+      #
+      # L'ordre précédent plaçait le 7 en position 3. Conséquence mesurée sur le
+      # run 32443013208 : `.next` détruit à 03:31:24, et les 237 tests Playwright
+      # partis à 03:34:52 contre un serveur qui n'a jamais démarré — 209 échecs,
+      # 17 skipped, 11 non joués, ZÉRO passé. Idem pour Lighthouse à 03:40.
+      # Reproduit à l'identique sur le run 32440227474.
+      #
+      # ⚠️ Les commentaires qui accompagnaient ces deux étapes attribuaient l'échec
+      # à des causes qui n'existaient pas — « bugs UI réels pas fixés » d'un côté,
+      # « le serveur ne bind pas sur loopback en CI » de l'autre. Un gate
+      # `continue-on-error` ne dit pas seulement « je ne bloque pas » : il dit
+      # « personne ne lit mon résultat », et c'est ainsi qu'un motif inventé tient
+      # des mois. Avant de rendre un de ces steps strict, LIRE SON COMPTE DE TESTS.
+      # Free disk space avant le build SSG — le runner ubuntu-latest démarre à
+      # ~14 GB free (avant 2026-12 ; désormais 145 Go dont 86 Go libres, run 48667196537, donc le
+      # nettoyage est sauté sous condition), insuffisant depuis les données villes (build + copie
+      # standalone .next saturait le disque → « ENOSPC: no space left on device »).
+      # Même cleanup que deploy-coolify.yml. (Fix 2026-05-29, aligné PR #45.)
+      # 🔵 2026-10-17 (lot 8 CI, P6) — LE NETTOYAGE EST LANCÉ EN TÊTE DE JOB
+      # (étape « Libérer le disque — lancement en arrière-plan »). Cette étape-ci
+      # en est l'ATTENTE, à l'emplacement exact de l'ancienne : rien de ce qui
+      # consomme du disque (Playwright, `.next`, build, semis) ne démarre avant
+      # que le nettoyage soit fini.
+      #
+      # Ordre réel des étapes (depuis la PR 1 du 2026-11-27) : miroir apt de secours,
+      # installation de Playwright, PUIS cette attente (qui porte `apt-get clean`).
+      # Playwright a donc fini et libéré le verrou apt avant `apt-get clean` : aucune
+      # course sur ce verrou.
+      # Panne du 2026-11-11 : les machines ne résolvaient plus l'archive Ubuntu,
+      # `--with-deps` (9 paquets de polices) échouait après 12 min sur toutes les PR.
+      # Le script bascule sur un miroir de secours, ou échoue en moins d'une minute.
+      - name: Paquets Ubuntu — miroir de secours si l'archive est injoignable
+        run: bash scripts/ci/apt-resistant.sh
+      - name: Install Playwright browsers (avant build pour chrome dep)
+        run: pnpm exec playwright install --with-deps chromium
+      # `pdftotext` (poppler-utils) : le parcours apporteurs 10.5 (`10-documents-aide.spec.ts`) lit le
+      # texte du PDF du contrat avec lui ; absent du runner (« spawnSync pdftotext ENOENT »). Posé APRÈS
+      # Playwright (qui a fini avec apt, donc plus de course sur le verrou) et AVANT l'attente du disque.
+      - name: Poppler (pdftotext) pour la lecture des PDF des parcours apporteurs
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=120 poppler-utils && break
+            [ "$i" = 3 ] && exit 1
+            sudo apt-get update -o Acquire::Retries=3 || true; sleep 10
+          done
+          command -v pdftotext
+      # 🔵 2026-11-27 (CI rapide, PR 1) — l'ATTENTE du nettoyage est ICI, APRÈS
+      # l'installation de Playwright (qui la recouvre : −1 à −1,8 min de chemin
+      # critique) et AVANT « Relocate .next to /mnt », le build et le semis : rien de
+      # ce qui consomme beaucoup de disque ne démarre avant que le nettoyage soit
+      # fini (ENOSPC de juin). `apt-get clean` reste dans l'attente : Playwright a
+      # fini, donc plus aucune course sur le verrou apt.
+      - name: Libérer le disque — ATTENDRE la fin (obligatoire avant .next et build)
+        run: |
+          attente=0
+          while [ ! -f /tmp/liberation-disque.fini ] && [ "$attente" -lt 600 ]; do
+            sleep 1
+            attente=$((attente + 1))
+          done
+          if [ ! -f /tmp/liberation-disque.fini ]; then
+            echo "::error::Le nettoyage du disque n'a pas fini en 10 min : on n'enchaîne pas sur un disque à moitié libéré (ENOSPC au build, cf. correctifs du 2026-06-21)."
+            cat /tmp/liberation-disque.log || true
+            df -h /
+            exit 1
+          fi
+          echo "Nettoyage terminé — attente restante au point de reprise : ${attente} s (0 = entièrement recouvert par l'installation)"
+          cat /tmp/liberation-disque.log || true
+          # NB : on NE supprime PAS /opt/google — il contient Google Chrome dont
+          # `size-limit` (estimo/puppeteer) a besoin pour mesurer le JS au step
+          # « Bundle size ». Les suppressions du lancement libèrent déjà ~15 GB.
+          sudo apt-get clean || true
+          df -h /
+      # ENOSPC fix 2026-06-21 : la sortie SSG (~18k pages) + la copie `.next/standalone`
+      # (qui DUPLIQUE `.next/server`) dépassent les ~15 GB libérés sur `/` (cause du
+      # « ENOSPC: no space left on device » à la copie standalone, build pourtant
+      # « ✓ Compiled successfully »). On relocalise `.next` sur le 2e disque `/mnt`
+      # (~65 GB libres) — symlink transparent pour `next build`. Même philosophie que
+      # le data-root `/mnt` de deploy-coolify.yml.
+      # IMPORTANT : on utilise un BIND MOUNT, pas un symlink. Un `ln -s .next →
+      # /mnt/...` met `.next` HORS de l'arbre repo → Node ne résout plus
+      # `node_modules` (racine repo) quand `next build` exécute les routes au
+      # « collect page data » (échec « Cannot find module 'argon2' » sur les routes
+      # admin natives). Le bind mount garde `.next` comme vrai dossier DANS le repo
+      # (résolution modules OK) tout en stockant les Go sur `/mnt` (~65 GB, espace OK).
+      - name: Relocate .next to /mnt (bind mount, ENOSPC headroom)
+        run: |
+          df -h / /mnt
+          sudo mkdir -p /mnt/axion-next
+          rm -rf .next && mkdir -p .next
+          sudo mount --bind /mnt/axion-next .next
+          sudo chown -R "$(id -u):$(id -g)" .next
+          df -h / /mnt
+      # 2026-11-08 (CI-LOT1) — le cache de `.next/cache/.tsbuildinfo` (lot 8 CI, P4,
+      # 2026-10-17) est RETIRÉ avec ses étapes de restauration, de diagnostic et de
+      # sauvegarde : ce fichier n'était produit que par la vérification des types de
+      # `next build`, qui ne tourne plus ici (`SKIP_NEXT_TYPECHECK`, cf. l'étape Build).
+      # Il n'y a plus rien à mettre en cache.
+      # 🔵 2026-12-10 (audit débit C1) — `Build`, `Poids du bundle` et `Poids par page de
+      # l'espace apporteur` ont QUITTÉ ce job : ils tournent une fois dans « Gate B · build »
+      # (toujours bloquants). Ici on restaure le `.next` construit, puis la garde BUILD_ID
+      # ci-dessous (inchangée) prouve qu'il est entier avant tout démarrage de serveur.
+      - name: Récupérer le build de « Gate B · build »
+        uses: actions/download-artifact@v7
+        with:
+          name: gate-b-next-${{ github.run_id }}
+      - name: Restaurer .next (zstd) — et refuser un build absent
+        run: |
+          set -e
+          tar -I zstd -xf next-build.tar.zst
+          rm -f next-build.tar.zst
+          test -f .next/BUILD_ID || { echo "::error::.next/BUILD_ID absent après la restauration de l'archive : Playwright ne mesurerait rien."; exit 1; }
+          cat .next/BUILD_ID
+          df -h / /mnt
+
+      # ⚠️ `DATABASE_URL` reste `stub.invalid` AU NIVEAU DU JOB, et ce n'est pas un
+      # oubli : le contrat d'ADR 0026 veut que le BUILD tourne sur les stubs Prisma
+      # (cf. AGENTS.md, « magic string stub.invalid »). Seules les étapes d'exécution
+      # ci-dessous reçoivent la vraie URL, en `env:` de step. Le build reste identique
+      # à celui de la production ; c'est le SERVEUR qui gagne une base.
+      - name: Secrets éphémères des parcours apporteurs (aléatoires, masqués, avant le serveur)
+        run: |
+          # Tirés au hasard à CHAQUE run, masqués dans les journaux, écrits dans $GITHUB_ENV : le serveur
+          # (`pnpm start`, lancé par Playwright) et le semis les héritent. Aucun littéral dans le dépôt.
+          iban_secret="$(openssl rand -hex 32)"
+          pii_key="$(openssl rand -hex 32)"
+          echo "::add-mask::${iban_secret}"
+          echo "::add-mask::${pii_key}"
+          {
+            echo "IBAN_EMPREINTE_SECRET=${iban_secret}"
+            echo "PII_ENCRYPTION_KEY=${pii_key}"
+            echo "APPORTEUR_CHANGEMENT_IBAN_ENABLED=true"
+          } >> "$GITHUB_ENV"
+
+      - name: Migrer et semer la base E2E (runtime uniquement, jamais le build)
+        env:
+          DATABASE_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+          DIRECT_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+        run: |
+          set -e
+          pnpm prisma migrate deploy
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_e2e -d axion_ia_e2e             -f prisma/migrations_fts/0002_fts_setup.sql
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_e2e -d axion_ia_e2e             -f prisma/migrations_fts/kb_fts_setup.sql
+          pnpm db:seed
+          pnpm qualiopi:seed
+          # 🔴 2026-08-22 — LE DOSSIER EDITORIAL MANQUAIT AUSSI, exactement
+          # comme le dossier Qualiopi la veille (#782).
+          #
+          # `console-editoriale.spec.ts` affirme « le calendrier de septembre
+          # 2026 montre les 15 publications du profil ». Ce chiffre vient de
+          # l'import du dossier LinkedIn du T4 — que rien ne jouait ici. Le
+          # test mesurait donc une base editoriale VIDE, et le disait :
+          #
+          #     expected /15 publications/i to be visible
+          #
+          # 🔑 Le semis est ajoute plutot que le test affaibli. Un `skip` sur
+          # base vide aurait rendu le critere invérifiable en CI — c'est-a-dire
+          # vert sans rien prouver, ce que ce depot passe son temps a corriger.
+          #
+          # Effet de bord VOULU : la chaine d'amorcage editorial (referentiels
+          # + import + idempotence) s'execute a chaque PR. Elle n'avait jamais
+          # tourne ailleurs que sur une machine de developpement.
+          pnpm editorial:seed
+          pnpm editorial:import --source tests/fixtures/editorial/linkedin-q4
+          # 🔴 2026-08-21 — LE DOSSIER DE DÉMONSTRATION MANQUAIT, ET LES PARCOURS
+          # LE DISAIENT.
+          #
+          # `qualiopi:seed` pose les données de RÉFÉRENCE (grille, indicateurs,
+          # barèmes). Il ne crée aucun dossier : ni client, ni session réalisée,
+          # ni attestation. Les sept parcours de la phase 6 en ont besoin — et
+          # dès qu'ils ont pu s'exécuter en CI, ils l'ont nommé sans ambiguïté :
+          #
+          #     session AXI-SES-DEMO-001 introuvable dans la liste
+          #     aucun client en base — `pnpm qualiopi:seed-demo` incomplet
+          #
+          # 🔑 C'est exactement ce qu'on attend d'un parcours : qu'il dise ce qui
+          # lui manque, au lieu de se sauter en silence. Les quatre écrans de
+          # facturation qui expiraient dans `admin-nav-clic` relevaient
+          # probablement de la même cause — aucune facture à afficher.
+          pnpm qualiopi:seed-demo
+          # 🔴 2026-09-03 — LE DOSSIER RECRUTEMENT MANQUAIT, comme le dossier
+          # Qualiopi et le dossier éditorial avant lui, et pour la même raison.
+          #
+          # `db:seed` ne crée AUCUNE candidature. Toute la console des
+          # candidatures se mesurait donc sur une base vide — et l'audit
+          # Qualiopi du 2026-09-02 a chiffré ce que cela coûte : neuf défauts
+          # sur onze y étaient INVISIBLES. Un écran jugé sur zéro ligne ne
+          # prouve ni sa pagination, ni son tri, ni son état vide, ni ce qui
+          # déborde.
+          #
+          # Le seed pose 6 offres (publiée, brouillon, archivée, pourvue,
+          # périmée pour Google, à permis obligatoire) et 60 candidatures avec
+          # leurs cas limites NOMMÉS — dont une candidature RECRUTÉE de plus de
+          # deux ans, témoin vivant de la décision D4 : la purge doit la laisser
+          # intacte.
+          pnpm recrutement:seed-scenarios
+      # 🔴 GARDE (2026-08-21) — LE BUILD DE PRODUCTION DOIT SURVIVRE JUSQU'ICI.
+      #
+      # Playwright (`pnpm start`) et Lighthouse (`next start -H 0.0.0.0`) démarrent
+      # tous deux un serveur de PRODUCTION : sans `.next/BUILD_ID`, Next refuse de
+      # démarrer et TOUT ce qui suit échoue — ERR_CONNECTION_REFUSED côté Playwright,
+      # CHROME_INTERSTITIAL_ERROR côté Lighthouse.
+      #
+      # C'est exactement ce qui se passait : `andresz1/size-limit-action` relançait
+      # `pnpm run build` DANS LE MÊME RÉPERTOIRE, sans `NODE_OPTIONS` — donc vidait
+      # `.next` puis mourait en « JavaScript heap out of memory » (4 Go par défaut,
+      # là où le step Build en réclame 8). Mesuré sur le run 32443013208 :
+      # `.next` complet à 03:31:22, détruit à 03:31:24, OOM à 03:33:55, et à 03:34:52
+      # les 237 tests Playwright partaient sur un serveur mort — 209 échecs,
+      # 17 skipped, 11 non joués, ZÉRO passé. L'étape a été déplacée en fin de job.
+      #
+      # Cette assertion rougit à l'endroit où le build disparaît, pas trois étapes
+      # plus loin sous un diagnostic inventé. Elle est VOLONTAIREMENT bloquante :
+      # une garde qui ne peut pas rougir ne garde rien.
+      - name: Prouver que le build de production a survécu
+        run: |
+          if [ ! -f .next/BUILD_ID ]; then
+            echo "::error::.next/BUILD_ID absent — une étape précédente a détruit le build de production. Playwright et Lighthouse ne mesureraient rien."
+            ls -la .next || true
+            exit 1
+          fi
+          echo "BUILD_ID présent :"
+          cat .next/BUILD_ID
+      - name: Playwright suite
+        # 🔑 Les identifiants sont ceux que `prisma/seed.ts` crée réellement
+        # (`admin@axion-ia.com` / `AdminAxion2026!`). Les valeurs par défaut du
+        # fixture — `admin@axion-ia.local` / `ChangeMe!2026Axion` — ne
+        # correspondaient à AUCUN compte semé : les recopier n'aurait pas suffi.
+        env:
+          DATABASE_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+          DIRECT_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+          ADMIN_SEED_EMAIL: "admin@axion-ia.com"
+          ADMIN_SEED_PASSWORD: "AdminAxion2026!"
+          # Redis RÉEL pour ce step seulement — le job garde `stub.invalid`,
+          # que le BUILD exige (ADR 0026). Sans lui, le compteur de tentatives
+          # de connexion ne répond pas et `signInAction` refuse toute connexion
+          # admin par sécurité : voir le commentaire du service `redis`.
+          REDIS_URL: "redis://localhost:6379"
+          # Clé secrète de TEST PUBLIQUE de Cloudflare (« toujours valide »), documentée par
+          # Cloudflare et reconnue par `DEV_KEYS` dans `src/lib/turnstile.ts` : JAMAIS un secret
+          # réel. Sans elle, ce job (NEXT_PUBLIC_APP_ENV=production) refuse toute vérification
+          # anti-robot (refus par défaut voulu) et `score-ia-pme.spec.ts` ne peut pas aboutir.
+          # Lue à l'exécution par le serveur (`pnpm start`) : pas besoin au build. Aucune clé de
+          # site : le formulaire envoie un jeton fictif sans widget et n'appelle pas Cloudflare.
+          TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA"
+          # Vide sur tous les runs normaux ⇒ `a11y-admin-mesure` se `skip`.
+          # Renseigné par `workflow_dispatch` ⇒ la mesure tourne ici.
+          A11Y_ROUTES: ${{ github.event.inputs.a11y_routes || '' }}
+          # Espace apporteur : ouvre « Mes commissions » (+ stats, factures) et les challenges pour que
+          # `apporteurs-ui/11-espace-toutes-les-pages.spec.ts` visite tout le menu. Éteints = absents du menu.
+          APPORTEUR_MES_COMMISSIONS_ENABLED: "true"
+          APPORTEUR_CHALLENGES_ESPACE_ENABLED: "true"
+          # Console admin des challenges : sans lui la page rend l'écran « éteint » (ni lien « ← Apporteurs »
+          # ni « Nouveau challenge »), et `apporteurs-ui/13-lot8-releves-challenges.spec.ts` (armé en CI
+          # par la garde de `11-espace-toutes-les-pages.spec.ts`) échouait sur ce lien.
+          APPORTEUR_CHALLENGES_CONSOLE_ENABLED: "true"
+          # Parcours apporteurs armés EN CI par `tests/e2e/apporteurs-ui/outillage/bac-a-sable.ts` (base locale
+          # d'e2e seulement). Interrupteur du parcours 03 (validation des rendez-vous). Le parcours 07 (changement
+          # de RIB) lit IBAN_EMPREINTE_SECRET, APPORTEUR_CHANGEMENT_IBAN_ENABLED et PII_ENCRYPTION_KEY : posés par
+          # l'étape « Secrets éphémères des parcours apporteurs » (aléatoires à chaque run, jamais en dur).
+          APPORTEURS_VALIDATION_RDV: "true"
+          # File d'e-mails ALLUMÉE pour cette étape seulement (le job la coupe pour le build) : les
+          # parcours apporteurs lisent la file. Redis est le service LOCAL du job et AUCUN worker ne
+          # tourne : les messages restent en file, rien n'est envoyé.
+          BULLMQ_DISABLED: "false"
+          # 🔴 2026-08-22 — SANS CE DRAPEAU, QUATRE ÉCRANS N'ÉTAIENT PAS COUVERTS.
+          #
+          # `admin-nav-clic` rendait « 4 entrée(s) de navigation en panne »,
+          # toutes sous `/qualiopi/facturation`, toutes en « locator.waitFor:
+          # Timeout 15000ms ». Ce n'était pas une panne : le hub facturation est
+          # derrière `FACTURATION_HUB_ENABLED` (rollout progressif, cf.
+          # `src/server/qualiopi/config/flag.ts`), et les pages appellent
+          # `notFound()`.
+          #
+          # 🔑 POURQUOI ÇA RESSEMBLAIT À UN DÉLAI ET PAS À UN 404 : le dossier
+          # porte un `loading.tsx`. La réponse commence donc à être diffusée —
+          # statut 200 déjà parti — et `notFound()` ne fait que remplacer la
+          # suite du flux. Le test voyait 200, puis attendait un `<h1>` qui ne
+          # viendrait jamais. C'est exactement le cas que son propre commentaire
+          # anticipait ; il lui manquait de le NOMMER.
+          #
+          # La nav liste ces entrées même drapeau baissé — décision de rollout
+          # explicite et documentée (« c'est la PAGE qui gate »). On ne la touche
+          # pas : on lève le drapeau EN CI, pour que les quatre écrans soient
+          # réellement traversés au lieu d'être comptés en panne.
+          FACTURATION_HUB_ENABLED: "true"
+        # ✅ 2026-08-23 — `continue-on-error` RETIRÉ. CE GATE PEUT ENFIN ROUGIR.
+        #
+        # Trajectoire mesurée, run par run :
+        #
+        #     avant     0 passés / 237 — le harnais ne mesurait RIEN (`.next` détruit)
+        #     32520282915   206 / 19   — 1er relevé avec Redis
+        #     32525749387   210 / 17   — après `qualiopi:seed-demo`
+        #     32598142374   224 /  3   — après instruction des dix-sept
+        #
+        # Les trois derniers étaient un seul et même artefact, et c'est
+        # l'INSTRUMENT qui l'a nommé, pas le raisonnement : une fois que le
+        # message d'échec a porté le type de requête et sa chaîne de
+        # redirection, il a dit `type=fetch, redirigée depuis …?_rsc=…`.
+        # Un prefetch RSC traversant la garde Edge, dont Chromium upgradait la
+        # cible. Corrigé dans `src/lib/csp.ts` (bouclage seulement).
+        #
+        # ⚠️ CE RETRAIT EST IRRÉVERSIBLE EN PRATIQUE : `Gate B · per-PR` est un
+        # contexte EXIGÉ par la protection de `main`, avec `strict: true`. Un
+        # rouge ici bloque 100 % des PR, pas seulement la sienne. C'est
+        # exactement ce qu'on veut d'une garde — et exactement pourquoi il ne
+        # fallait pas le faire avant d'avoir le zéro.
+        # 🔴 `--grep-invert @baseline` — la suite `admin-baseline-screenshots`
+        # se déclare OPT-IN dans son propre en-tête :
+        #
+        #     Tag `@baseline` : opt-in. Les suites smoke par défaut ne lancent
+        #     pas ces tests. Pour exécuter :
+        #       pnpm exec playwright test --grep "@baseline" --update-snapshots
+        #
+        # L'intention était écrite ; le câblage manquait. Gate B l'exécutait, et
+        # ses douze tests échouaient tous sur « A snapshot doesn't exist » —
+        # aucune capture de référence n'étant versionnée, et pour cause : elles
+        # seraient prises sur le poste d'un développeur, avec ses polices, pour
+        # être comparées sur un runner Linux.
+        #
+        # 🔑 Douze rouges permanents sans rapport avec un défaut, c'est douze
+        # bonnes raisons de ne jamais rendre ce gate bloquant. La règle est
+        # générale : une suite qui se déclare facultative doit l'ÊTRE, ou cesser
+        # de le dire.
+        #
+        # Garde : `tests/unit/ci/suite-facultative-non-executee.spec.ts`.
+        #
+        # 🔵 2026-10-10 (lot X1-bis) — `@formateurs` sort aussi, et pour la raison
+        # inverse : ce n'est pas une suite facultative, c'est une suite qui a
+        # besoin de ce que Gate B n'a pas (file BullMQ allumée, worker, puits
+        # SMTP). Elle tourne dans son job, `banc-formateurs.yml`. Une spec
+        # d'ÉCRAN ou de GARDE du chantier reste ici : elle ne porte pas le tag.
+        # Garde : `tests/unit/ci/le-banc-formateurs-a-son-job.spec.ts`.
+        # `--shard` : chaque tranche joue la moitié de la MÊME sélection. Les
+        # groupes `describe.serial` restent entiers dans une seule tranche.
+        run: pnpm test:e2e --project=chromium --grep-invert "@baseline|@formateurs" --shard=${{ matrix.tranche }}/2
+        # 🔴 15 → 30 (2026-08-21). Les DEUX premiers runs où la suite a réellement
+        # tourné ont été COUPÉS par ce plafond, pas terminés :
+        #   run 32447074166 — 04:39:06 → 04:54:30 = 15 min 24 s
+        #   run 32449266900 — 05:19:04 → 05:34:17 = 15 min 13 s
+        # Un plafond atteint à la seconde près sur deux runs consécutifs n'est pas
+        # une coïncidence. Les 15 min tenaient tant que les 237 tests échouaient
+        # en quelques secondes sur un serveur mort ; ils ne tiennent plus dès que
+        # les tests s'exécutent — `auditerPage` fait un `networkidle`, une passe
+        # axe-core et quatre mesures de viewport par route, sur 119 routes.
+        #
+        # ⚠️ Conséquence à retenir : les comptes d'échecs lus sur ces deux runs
+        # sont PARTIELS. Un `continue-on-error` transforme un dépassement de délai
+        # en « success », et un relevé fait sur une suite tronquée ressemble
+        # exactement à un relevé complet.
+        timeout-minutes: 30
+
+      # Parcours 19 (espace apporteur réorganisé, menu à 5 entrées, « Mes supports ») : il ne se joue
+      # qu'INTERRUPTEUR ALLUMÉ, alors que les parcours 11, 16 et 17 mesurent l'ancien menu (interrupteur
+      # éteint) sur le serveur ci-dessus. On ne peut donc pas allumer l'interrupteur pour toute la suite :
+      # un SECOND serveur (port 3001, même build, même base) porte APPORTEUR_SUPPORTS_FICHES_ENABLED, et
+      # `E2E_SUPPORTS_FICHES=1` ne se pose que pour ce spec, qui sinon se saute (serveur sans l'interrupteur).
+      - name: Parcours 19 — espace apporteur, interrupteur des supports allumé (second serveur)
+        if: ${{ !cancelled() }}
+        env:
+          DATABASE_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+          DIRECT_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+          REDIS_URL: "redis://localhost:6379"
+          TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA"
+          APPORTEUR_MES_COMMISSIONS_ENABLED: "true"
+          APPORTEUR_CHALLENGES_ESPACE_ENABLED: "true"
+          APPORTEURS_VALIDATION_RDV: "true"
+          BULLMQ_DISABLED: "false"
+          APPORTEUR_SUPPORTS_FICHES_ENABLED: "true"
+          APPORTEUR_CARTE_VISITE_ENABLED: "true"
+          APPORTEUR_KIT_RESEAUX_ENABLED: "true"
+          E2E_SUPPORTS_FICHES: "1"
+          E2E_KIT_RESEAUX: "1"
+          E2E_BASE_URL: "http://localhost:3001"
+        run: |
+          set -e
+          PORT=3001 pnpm start > "$RUNNER_TEMP/serveur-parcours-19.log" 2>&1 &
+          for i in $(seq 1 90); do
+            curl -fs -o /dev/null http://localhost:3001/fr && break
+            sleep 2
+          done
+          pnpm test:e2e --project=chromium tests/e2e/apporteurs-ui/19-espace-menu-5-entrees-supports.spec.ts tests/e2e/apporteurs-ui/20-kit-reseaux.spec.ts
+        timeout-minutes: 15
+
+      # 🔵 Rapport de mesure a11y — récupéré quand il y en a un.
+      #
+      # `if: always()` NU, et pas `${{ always() && inputs.a11y_routes != '' }}` :
+      # `gate-b-a-ses-services.spec.ts` exige la forme littérale pour toute étape
+      # placée après la suite E2E. Sa raison est bonne — une étape aval sans
+      # échappatoire disparaît au premier rouge de Playwright, donc exactement le
+      # jour où son rapport sert.
+      #
+      # 🔑 J'ai d'abord ÉLARGI cette garde pour qu'elle accepte ma condition
+      # composée. C'était le mauvais réflexe : on ne desserre pas un cliquet pour
+      # y faire entrer son propre code. La condition métier n'a d'ailleurs aucune
+      # raison de vivre dans le `if` — hors mesure, `_AUDIT/a11y-console-*.json`
+      # n'existe tout simplement pas, et `if-no-files-found: ignore` rend l'étape
+      # muette. Même comportement, aucune garde affaiblie.
+      - name: Rapport a11y (mesure à la demande)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-console-mesure-${{ matrix.tranche }}
+          path: _AUDIT/a11y-console-*.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+      # ═══════════════════════════════════════════════════════════════════
+      # 🔴 2026-08-24 — DEUX ÉTAPES RETIRÉES ICI, ET C'EST UNE MESURE QUI LE DIT
+      # ═══════════════════════════════════════════════════════════════════
+      #
+      # Il y avait à cet endroit « Lighthouse CI » (13 min) et « Bundle delta vs
+      # main » (3 min). Seize minutes sur les trente-sept du job. Ni l'une ni
+      # l'autre ne produisait un signal exploitable — mesuré sur le run
+      # 32666732630, PAS supposé.
+      #
+      # ── « Lighthouse CI » mesurait le RUNNER, pas le produit ─────────────
+      #
+      # Elle échouait sur 11 URL sur 11, toujours sur les mêmes métriques :
+      # FCP 7,2 s, LCP 11,5 s, Speed Index 7,2 s, TBT 357 ms, performance 0,50.
+      # Au même moment, le lhci POST-DEPLOY sur l'URL prod LIVE
+      # (`deploy-coolify.yml`, job `lhci`, run 32668725236) ne rendait AUCUN
+      # échec — un seul avertissement, `interaction-to-next-paint / auditRan`,
+      # qui ne se mesure pas en laboratoire et n'a rien à voir.
+      #
+      # 🔑 Une gate qui déclare TOUTES ses cibles en faute pendant que la même
+      # mesure passe propre en production ne mesure pas ses cibles. Elle
+      # mesurait un runner à 2 cœurs, chauffé par les 8 min de Playwright qui la
+      # précèdent immédiatement, sous quatre workers.
+      #
+      # Le commentaire qu'elle portait annonçait le plan : « on laisse le step en
+      # REPORTING pour CE passage : il faut d'abord voir ce qu'il mesure une fois
+      # qu'il mesure vraiment quelque chose ». C'est fait, on a vu, on tranche.
+      #
+      # ⚠️ Le contrôle Web Vitals qui fait foi reste — et était DÉJÀ — le lhci
+      # post-deploy sur l'URL prod live. `AGENTS.md` le dit depuis le 2026-08-17.
+      # `lighthouserc.json` est conservé pour un usage manuel (`pnpm lhci:autorun`)
+      # mais n'est plus joué par aucun workflow.
+      #
+      # ── « Bundle delta vs main » ne pouvait PAS aboutir ──────────────────
+      #
+      # `size-limit-action` relance un `pnpm run build` complet pour comparer à
+      # `main`. Le step Build de ce même job prend 8 min. L'action portait
+      # `timeout-minutes: 6`. Elle n'avait donc pas le temps de finir un seul des
+      # deux builds qu'elle doit faire — indépendamment de l'OOM à ~4 Go qui la
+      # tuait d'abord (faute de la marge de heap du step Build). Sur le run
+      # 32666732630 : morte à 3 min, `FATAL ERROR: … heap out of memory`.
+      #
+      # 🔑 Un cap de 6 min sur un travail de 8 min n'est pas un garde-fou, c'est
+      # une garantie d'échec. Et cette étape DÉTRUISAIT `.next` en partant : elle
+      # a déjà fait mesurer le vide à Playwright et Lighthouse (run 32443013208,
+      # 209 échecs, zéro passé). Le risque disparaît avec elle.
+      #
+      # ── CE QUI RESTE, ET CE QUI N'EST PLUS MESURÉ DU TOUT ────────────────
+      #
+      # Reste : `pnpm bundle:check` (étape « Poids du bundle », plus haut, 0 min)
+      # et la garde bloquante `.next/BUILD_ID`.
+      #
+      # ⛔ N'EST MESURÉ PAR AUCUNE GATE : le **First Load JS par route** (cible
+      # AGENTS.md ≤ 75 KB gz). `size-limit` ne sait pas exprimer un budget par
+      # route sur un glob — il SOMME. La doctrine renvoyait la question à
+      # Lighthouse ; Lighthouse n'y répondait pas. Le trou est réel, il est
+      # documenté dans `AGENTS.md`, et il se comble à la main
+      # (`next build --experimental-build-mode compile`, ~2 min).
+      # ═══════════════════════════════════════════════════════════════════
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          # Un nom par tranche : deux artefacts du même nom dans un run sont refusés.
+          name: gate-b-${{ github.run_id }}-${{ matrix.tranche }}
+          path: |
+            playwright-report/
+            test-results/
+            lhci/
+          retention-days: 7
+
+  gate-b-verdict:
+    # ⛔ CE NOM EST LE CONTEXTE EXIGÉ PAR LA PROTECTION DE `main`. Ne pas le changer.
+    name: Gate B · per-PR
+    needs: [portee, gate-b-build, gate-b]
+    # `always()` : ce job doit TOUJOURS rendre un verdict sous le nom exigé.
+    # Sans lui, une tranche rouge le ferait `skipped` — et un contexte exigé
+    # sauté n'est pas un contexte rouge. L'étape transforme tout résultat autre
+    # que `success` (échec, annulation, saut) en rouge. Hors brouillon, les trois autres
+    # conditions sont celles de `gate-b` ; le brouillon est refusé par la 1re étape. Hors de ces
+    # événements, Gate B n'a jamais tourné et ne tourne toujours pas.
+    if: >-
+      always() && (
+      (github.event_name == 'pull_request') ||
+      github.event_name == 'merge_group' ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.a11y_routes != ''))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Refus en brouillon
+        if: github.event_name == 'pull_request' && github.event.pull_request.draft
+        run: 'echo "::error::PR en brouillon : verdict non rendu" && exit 1'
+      # 2026-12-10 (audit débit C1/C2). PR dont la portée ne demande pas d'E2E (tests unitaires ou
+      # documents de suivi seulement) : build et tranches n'ont pas tourné, le verdict est VERT sous
+      # le même nom (jamais `skipped`). Sinon : build ET tranches doivent être `success`. Une
+      # sortie `e2e` vide (job `portee` en échec) n'est PAS 'false' : on exige alors Gate B.
+      - name: Gate B non requise (portée de la PR)
+        if: github.event_name == 'pull_request' && needs.portee.outputs.e2e == 'false'
+        run: 'echo "Portée = pas d E2E requis (job portee), Gate B non requise."'
+      - name: Le build et les deux tranches ont réussi
+        if: github.event_name != 'pull_request' || needs.portee.outputs.e2e != 'false'
+        env:
+          RESULTAT_BUILD: ${{ needs.gate-b-build.result }}
+          RESULTAT: ${{ needs.gate-b.result }}
+        run: |
+          if [ "${RESULTAT_BUILD}" != "success" ]; then
+            echo "::error::Build de Gate B : « ${RESULTAT_BUILD} » (attendu : success). Gate B · per-PR ne peut pas être verte."
+            exit 1
+          fi
+          if [ "${RESULTAT}" != "success" ]; then
+            echo "::error::Tranches de Gate B : « ${RESULTAT} » (attendu : success). Gate B · per-PR ne peut pas être verte."
+            exit 1
+          fi
+          echo "Le build et les deux tranches de Gate B sont verts."
+
+  gate-c-docker:
+    # Boots the production Dockerfile end-to-end against ephemeral Redis +
+    # Postgres and verifies /api/healthz returns 200. Catches issues that
+    # `pnpm build` alone cannot: Dockerfile regressions, eager-init crashes
+    # at container start, missing env vars, healthcheck mis-config, etc.
+    #
+    # NOTE 2026-05-10: marked continue-on-error because the smoke build
+    # currently fails on Zod env validation at `next build` time — the
+    # smoke step doesn't pass all required env (DATABASE_URL etc.). This
+    # is a CI-only issue (real Coolify build supplies all env). Gate-c
+    # should not block deploys until it gets a proper env fixture.
+    # TODO follow-up: pass full mock env (e.g. via `--build-arg` or a
+    # .env.smoke file) so this gate can re-enable as required.
+    # ─────────────────────────────────────────────────────────────────────────
+    # 🔴 GATE C N'EST PLUS UN CONTEXTE EXIGÉ (2026-08-18) — ET POURQUOI
+    #
+    # Ce job porte `continue-on-error: true` (plus bas, posé le 2026-05-10 : le
+    # smoke build échoue sur la validation Zod faute d'env complet). Il ne PEUT
+    # donc pas rougir. Mesuré sur les 25 runs précédant le 2026-08-18 :
+    # 15 succès, 3 annulés, 1 skippé, ZÉRO échec.
+    #
+    # Il restait pourtant exigé par la protection de `main`, et il dure ~32 min.
+    # C'était donc, à lui seul, le PLAFOND de chaque cycle : avec `strict: true`,
+    # chaque fusion périme les PR restantes et fait repayer ce cycle. Retiré des
+    # contextes exigés, le cycle tombe de ~32 min à ~20 min.
+    #
+    # Le retirer ne perd AUCUNE sécurité : un contrôle qui ne peut pas échouer
+    # ne protège de rien. Le job continue de tourner et de journaliser.
+    #
+    # ⚠️ COUPLAGE À NE PAS PERDRE. Le jour où quelqu'un donne à ce job sa
+    # fixture d'env complète et RETIRE le `continue-on-error`, il redevient un
+    # vrai garde-fou — et il faut alors le REMETTRE dans les contextes exigés de
+    # la protection de `main`, sinon il rougira sans jamais rien bloquer.
+    # ─────────────────────────────────────────────────────────────────────────
+    name: Gate C · Docker smoke test
+    # 2026-10-25 : plus lancé sur les PR. Il ne peut pas rougir (continue-on-error),
+    # n'est pas exigé pour fusionner et dure ~30 min de machine par push : il saturait
+    # la file des machines gratuites. Il tourne toujours sur main/staging, en file de
+    # fusion et à la demande.
+    if: github.event_name != 'pull_request' && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    # 30 → 60 (2026-06-02) : une fois l'ENOSPC réglé (step free-disk ci-dessus),
+    # le `docker build` complet (compile + 18k pages SSG ~12min + copie standalone
+    # + export image) + boot conteneur + healthcheck dépasse 30 min → le job était
+    # cancelled par timeout alors que le build réussissait. 60 min laisse la marge
+    # (cf. gate-b à 75). Permet enfin à Gate C de valider le boot du conteneur.
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+
+      # Free disk space avant le `docker build` SSG (17,9k pages) — le runner
+      # ubuntu-latest démarre à ~14 GB libres, insuffisant : le build + la copie
+      # standalone .next saturaient le disque (« ENOSPC: no space left on device »),
+      # ce qui faisait échouer ce smoke test EN PERMANENCE à l'étape build, avant
+      # même de booter le conteneur (donc 0 signal réel). Même cleanup que gate-b ;
+      # ici on retire EN PLUS /opt/google (Chrome, inutile sans size-limit) et on
+      # prune les images Docker pré-installées — inséré avant le pull de Redis pour
+      # que le prune soit sans risque. (Fix Gate C 2026-06-02 — ENOSPC chronique.)
+      - name: Free disk space (max headroom)
+        run: |
+          df -h /
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost \
+            /usr/local/share/powershell \
+            /usr/lib/jvm \
+            /usr/lib/google-cloud-sdk \
+            /usr/lib/firefox \
+            /opt/google \
+            /opt/az \
+            /opt/microsoft \
+            /opt/pipx || true
+          sudo apt-get clean || true
+          docker image prune -af || true
+          df -h /
+
+      # ENOSPC fix 2026-06-21 : le `docker build` (compile + 18k pages SSG + copie
+      # standalone + export image) sature `/` malgré le free-disk → on déplace le
+      # data-root Docker sur le 2e disque `/mnt` (~65 GB), comme deploy-coolify.yml.
+      # DOIT précéder tout `docker run`/`docker build` (sinon images sur l'ancien root).
+      - name: Relocate Docker data-root to /mnt (ENOSPC headroom)
+        run: |
+          df -h / /mnt
+          sudo systemctl stop docker docker.socket || true
+          sudo mkdir -p /mnt/docker
+          echo '{"data-root":"/mnt/docker"}' | sudo tee /etc/docker/daemon.json
+          sudo systemctl start docker
+          sleep 3
+          docker info | grep -i "docker root dir" || true
+          df -h / /mnt
+
+      - name: Generate ephemeral test secrets
+        id: secrets
+        run: |
+          echo "auth_secret=$(openssl rand -base64 48 | tr -d '\n')" >> "$GITHUB_OUTPUT"
+          echo "backup_pass=$(openssl rand -base64 48 | tr -d '\n')" >> "$GITHUB_OUTPUT"
+          echo "redis_pass=$(openssl rand -hex 24)" >> "$GITHUB_OUTPUT"
+          # Secrets factices éphémères pour la validation Zod prod (src/env.ts).
+          # IP_HASH_SALT min 32 → hex 24 = 48 chars ✓.
+          # PII_ENCRYPTION_KEY regex /^[0-9a-fA-F]{64}$/ → hex 32 = 64 chars EXACT.
+          echo "ip_hash_salt=$(openssl rand -hex 24)" >> "$GITHUB_OUTPUT"
+          echo "pii_key=$(openssl rand -hex 32)" >> "$GITHUB_OUTPUT"
+
+      - name: Start ephemeral Redis on host network
+        run: |
+          docker run -d --name redis-smoke --network host \
+            redis:7-alpine \
+            redis-server --requirepass "${{ steps.secrets.outputs.redis_pass }}"
+          for i in $(seq 1 20); do
+            if docker exec redis-smoke redis-cli -a '${{ steps.secrets.outputs.redis_pass }}' PING 2>/dev/null | grep -q PONG; then
+              echo "redis ready"; break
+            fi
+            sleep 1
+          done
+
+      - name: Build production Dockerfile
+        run: |
+          # SKIP_ENV_VALIDATION + stubs DB/Redis au BUILD (contrat AGENTS.md,
+          # identique à deploy-coolify.yml) : le SSG ne dispose pas des secrets
+          # prod au build, et la DB/Redis stub.invalid court-circuite les appels
+          # Prisma/Redis au build. La VRAIE validation env tourne au runtime
+          # (étape « Run container » ci-dessous, avec les 8 secrets factices).
+          # BUILD_SSG_VILLES_INDEXABLE_ONLY=true : ALIGNÉ sur deploy-coolify.yml:250.
+          # Sans ce flag, le SSG pré-rendait les ~6 450 villes COMPLÈTES → `.next/server`
+          # gonflé, puis la copie `.next/standalone` (qui DUPLIQUE `.next/server`) saturait
+          # même les ~65 GB de /mnt → « ENOSPC: no space left on device » au copyfile
+          # (échec chronique Gate C, ex. saint-pryve-saint-mesmin.segments). Le déploiement
+          # réel build de toute façon en indexable-only (~1 776 villes) : le smoke test doit
+          # valider le MÊME artefact (Dockerfile + boot + healthz), pas une SSG plus large.
+          # (Fix ENOSPC Gate C 2026-06-22.)
+          docker build \
+            --build-arg NEXT_PUBLIC_SITE_URL=https://smoke.test \
+            --build-arg NEXT_PUBLIC_APP_ENV=production \
+            --build-arg SKIP_ENV_VALIDATION=true \
+            --build-arg DATABASE_URL=postgresql://stub:stub@stub.invalid:5432/stub \
+            --build-arg REDIS_URL=redis://stub.invalid:6379 \
+            --build-arg BULLMQ_DISABLED=true \
+            --build-arg BUILD_SSG_VILLES_INDEXABLE_ONLY=true \
+            -t axion-ia:smoke .
+
+      - name: Run container with smoke env
+        run: |
+          # Runtime : NODE_ENV=production SANS SKIP_ENV_VALIDATION → la validation
+          # Zod (src/env.ts prodRequired) tourne réellement au boot. C'est l'intérêt
+          # du smoke test : détecter toute régression « env requis manquant ».
+          # Les 8 secrets sont des FACTICES éphémères (jamais les vrais — fuite CI).
+          # Contraintes Zod réelles (src/env.ts) : AUTH_SECRET≥32, ADMIN_URL_PREFIX≥16,
+          # BACKUP≥32, IP_HASH_SALT≥32, PII = 64 hex exact, STRIPE_SECRET sk_test_*,
+          # STRIPE_PUBLISHABLE pk_test_*, STRIPE_WEBHOOK whsec_* (≥20).
+          # DATABASE_URL=stub.invalid (proxy Prisma court-circuit) + BULLMQ_DISABLED
+          # (pas de worker au boot) ; healthz est DB/Redis-free.
+          docker run -d --name axion-ia-smoke --network host \
+            -e NODE_ENV=production \
+            -e PORT=3000 \
+            -e HOSTNAME=0.0.0.0 \
+            -e NEXT_PUBLIC_SITE_URL=https://smoke.test \
+            -e NEXT_PUBLIC_APP_ENV=production \
+            -e NEXT_PUBLIC_DEFAULT_LOCALE=fr \
+            -e AUTH_SECRET='${{ steps.secrets.outputs.auth_secret }}' \
+            -e ADMIN_URL_PREFIX=admin-smoke-test-1234 \
+            -e STRIPE_SECRET_KEY=sk_test_smoke_ci_ephemeral \
+            -e STRIPE_PUBLISHABLE_KEY=pk_test_smoke_ci_ephemeral \
+            -e STRIPE_WEBHOOK_SECRET=whsec_smoke_ci_ephemeral \
+            -e BACKUP_ENCRYPTION_PASSPHRASE='${{ steps.secrets.outputs.backup_pass }}' \
+            -e IP_HASH_SALT='${{ steps.secrets.outputs.ip_hash_salt }}' \
+            -e PII_ENCRYPTION_KEY='${{ steps.secrets.outputs.pii_key }}' \
+            -e DATABASE_URL=postgresql://stub:stub@stub.invalid:5432/stub \
+            -e BULLMQ_DISABLED=true \
+            -e REDIS_URL='redis://default:${{ steps.secrets.outputs.redis_pass }}@localhost:6379/0' \
+            axion-ia:smoke
+
+      - name: Wait for Docker HEALTHCHECK to pass (max 5 min)
+        run: |
+          for i in $(seq 1 60); do
+            STATUS=$(docker inspect --format='{{.State.Health.Status}}' axion-ia-smoke 2>/dev/null || echo unknown)
+            echo "[$i/60] container health: $STATUS"
+            if [ "$STATUS" = healthy ]; then exit 0; fi
+            if [ "$STATUS" = unhealthy ]; then echo '::error::container went unhealthy'; exit 1; fi
+            sleep 5
+          done
+          echo '::error::timeout waiting for healthy'
+          exit 1
+
+      - name: Verify /api/healthz returns 200 + status:ok
+        run: |
+          set -e
+          BODY=$(curl -fsS --max-time 10 http://localhost:3000/api/healthz)
+          echo "$BODY"
+          echo "$BODY" | grep -q '"status":"ok"'
+
+      - name: Container logs (always)
+        if: always()
+        run: |
+          echo "=== axion-ia-smoke logs (last 200) ==="
+          docker logs --tail 200 axion-ia-smoke 2>&1 || true
+          echo "=== redis-smoke logs (last 50) ==="
+          docker logs --tail 50 redis-smoke 2>&1 || true
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f axion-ia-smoke 2>/dev/null || true
+          docker rm -f redis-smoke 2>/dev/null || true
+
+  gate-d-migration:
+    # Audit A7 (2026-05-15) follow-up P1-1 : applique séquentiellement TOUTES les
+    # migrations Prisma sur un Postgres pgvector ephemère pour attraper les
+    # régressions DDL avant prod (duplicate CREATE TYPE/TABLE, FK orpheline,
+    # type cast incompat, RENAME index sur source manquante, etc.).
+    #
+    # Aurait attrapé le P0-1 duplicate KeywordTracking dans `add_content_gen_core`
+    # qui restait dormant jusqu'au 1er `migrate deploy` Coolify.
+    #
+    # Image `pgvector/pgvector:pg16` requise pour la migration
+    # `20260514020000_kb_v4_pgvector_embeddings` (`CREATE EXTENSION vector`).
+    # FTS raw SQL (`prisma/migrations_fts/`) appliqué après migrate deploy pour
+    # détecter aussi les régressions FTS GIN + trgm.
+    name: Gate D · Prisma migrate deploy (DB fresh)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: axion_ia_ci
+          POSTGRES_PASSWORD: ci_password_dummy
+          POSTGRES_DB: axion_ia_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U axion_ia_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://axion_ia_ci:ci_password_dummy@localhost:5432/axion_ia_ci?schema=public
+      DIRECT_URL: postgresql://axion_ia_ci:ci_password_dummy@localhost:5432/axion_ia_ci?schema=public
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate Prisma client
+        run: pnpm prisma:generate
+      - name: Wait for Postgres ready
+        run: |
+          for i in $(seq 1 30); do
+            if pg_isready -h localhost -p 5432 -U axion_ia_ci >/dev/null 2>&1; then
+              echo "postgres ready after ${i}s"; exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::postgres not ready after 30s"; exit 1
+      - name: Verify pgvector extension available
+        run: |
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+            -c "SELECT default_version FROM pg_available_extensions WHERE name = 'vector';" \
+            | grep -E "[0-9]+\.[0-9]+" || (echo "::error::pgvector not available"; exit 1)
+      - name: Apply all Prisma migrations (fresh DB)
+        run: pnpm prisma migrate deploy
+      # 🔴 `fr_unaccent` AVANT les fichiers FTS, sinon rien ne s'applique.
+      #
+      # `0002_fts_setup.sql` dit lui-meme d'ou vient cette configuration :
+      # « creee par docker/postgres/init.sql a l'init du conteneur ». Vrai en
+      # local et en production ; FAUX ici, ou le journal du service affiche
+      # `ignoring /docker-entrypoint-initdb.d/*`.
+      #
+      # Consequence, restee invisible jusqu'au 2026-08-22 : chaque instruction
+      # citant `fr_unaccent` echouait, et `psql` SANS `ON_ERROR_STOP` sort en 0
+      # meme apres une erreur. La gate etait donc verte en n'appliquant rien.
+      # C'est `ON_ERROR_STOP=1`, ajoute juste en dessous, qui l'a revele.
+      #
+      # On rejoue donc l'init du conteneur, pour que la gate mesure la MEME
+      # base que la production — et non une base a laquelle il manque la
+      # moitie de sa configuration.
+      - name: Apply container init (extensions + fr_unaccent)
+        run: |
+          set -e
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+            -v ON_ERROR_STOP=1 -f docker/postgres/init.sql
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+            -tAc "SELECT cfgname FROM pg_ts_config WHERE cfgname = 'fr_unaccent';" \
+            | grep -q fr_unaccent \
+            || (echo "::error::fr_unaccent absente apres init"; exit 1)
+
+      # La gate applique TOUS les fichiers du dossier, par boucle — comme le
+      # fait `scripts/docker-entrypoint.sh` au boot de production.
+      #
+      # Avant, deux fichiers etaient nommes en dur. Un troisieme est arrive
+      # (`editorial_fts.sql`) sans que la gate le voie : elle validait donc un
+      # schema FTS qui n'etait PAS celui que la prod applique. C'est le §1 du
+      # protocole — « une gate qui mesurait un fichier de configuration pendant
+      # que le conteneur tournait avec une autre valeur ». Signale par la passe
+      # 2 de la verification de la console editoriale.
+      #
+      # La boucle est volontairement identique a celle de l'entrypoint : le
+      # prochain fichier FTS sera couvert sans que personne ait a y penser.
+      - name: Apply FTS raw migrations post Prisma
+        run: |
+          set -e
+          shopt -s nullglob
+          fichiers=(prisma/migrations_fts/*.sql)
+          if [ ${#fichiers[@]} -eq 0 ]; then
+            echo "::error::aucun fichier dans prisma/migrations_fts/"; exit 1
+          fi
+          for sql in "${fichiers[@]}"; do
+            echo "[fts] $sql"
+            PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+              -v ON_ERROR_STOP=1 -f "$sql"
+          done
+      # ── Chantier visio (PR 2) — le SQL brut du dossier client ─────────────
+      #
+      # Prisma n'exprime ni index partiels, ni CHECK, ni clés composées, ni
+      # triggers : ils vivent en SQL brut dans la migration du chantier, et
+      # chacun est déclaré dans `prisma/objets-sql-bruts.ts`. Trois contrôles,
+      # sur CETTE base fraîchement migrée — la seule du dépôt :
+      #   1. dérive : chaque objet déclaré existe, aucun objet non déclaré ;
+      #   2. comportement : chaque objet refuse ce qu'il doit refuser (chaque
+      #      cas dans sa transaction ANNULÉE : la base reste vide pour la
+      #      vérification « zéro ligne » plus bas) ;
+      #   3. comportements par le vrai client Prisma (le drapeau d'effacement
+      #      ne fuit pas hors de sa transaction).
+      - name: Visio — garde de dérive du SQL brut
+        run: pnpm exec tsx scripts/ci/garde-derive-sql-brut.ts
+      - name: Visio — comportement SQL
+        run: |
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+            -v ON_ERROR_STOP=1 -f tests/sql/dossier-client-comportement.sql
+      # Registre append-only des numéros émis (2026-09-30) : un numéro écrit
+      # entre au registre et y reste quand sa ligne métier disparaît ; UPDATE,
+      # DELETE et TRUNCATE y sont refusés. Chaque cas est ANNULÉ (ROLLBACK).
+      - name: Numéros émis — comportement SQL
+        run: |
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+            -v ON_ERROR_STOP=1 -f tests/sql/numeros-emis-comportement.sql
+      # Archive immuable des versions de CGV (2026-11-05) : UPDATE, DELETE et
+      # TRUNCATE refusés par déclencheur, empreintes bornées par CHECK. Cas ANNULÉS.
+      - name: Archive des CGV — comportement SQL
+        run: |
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+            -v ON_ERROR_STOP=1 -f tests/sql/cgv-archives-comportement.sql
+      # Signature renforcée du devis (2026-11-07) : déclaration du signataire tout-ou-rien par CHECK,
+      # horodatage RFC 3161 en ajout seul, jeton obtenu définitif. Cas ANNULÉS.
+      - name: Signature renforcée du devis — comportement SQL
+        run: |
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+            -v ON_ERROR_STOP=1 -f tests/sql/signature-renforcee-comportement.sql
+      # Changement d'IBAN des apporteurs (2026-11-26) : IBAN chiffré seulement (CHECK enc:v2), historique
+      # en ajout seul, une demande ouverte et un compte en vigueur par apporteur, validation impossible
+      # avant 72 h réelles (déclencheurs). Cas ANNULÉS.
+      - name: Changement d'IBAN des apporteurs — comportement SQL
+        run: |
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+            -v ON_ERROR_STOP=1 -f tests/sql/apporteur-changement-iban-comportement.sql
+      # Numéros de pièces d'autofacture des apporteurs (#2464 pt 13) : un numéro ne sert qu'à UN apporteur, y compris
+      # en concurrence (table de réservation à clé primaire) ; doublon historique accepté ; rejeu. Cas ANNULÉS.
+      - name: Numéros de pièces des apporteurs — comportement SQL
+        run: |
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+            -v ON_ERROR_STOP=1 -f tests/sql/apporteurs-numeros-pieces-comportement.sql
+      # Purge RGPD des apporteurs (2026-11-28, PR N #2464) : l'IBAN chiffré ne devient 'purge' que sous le réglage
+      # local `axion.reecriture_pii = 'purge'`, sans autre colonne modifiée, sans retour ; journal en ajout seul. Cas ANNULÉS.
+      - name: Purge RGPD des apporteurs — comportement SQL
+        run: |
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+            -v ON_ERROR_STOP=1 -f tests/sql/apporteurs-purge-rgpd-comportement.sql
+      # Relevé mensuel des apporteurs (migration 20261127200000) — les écritures de envoi.ts / preparation.ts /
+      # rectificatif.ts rejouées face au déclencheur et aux CHECK (renvoi des échecs, déjà-envoyé, figement),
+      # avec les refus qui DOIVENT avoir lieu. Cas ANNULÉS.
+      - name: Relevé mensuel des apporteurs — comportement SQL
+        run: |
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+            -v ON_ERROR_STOP=1 -f tests/sql/releve-mensuel-comportement.sql
+      # ADR 0060 (2026-09-30) — le journal des réouvertures de dossier de session
+      # est en ajout seul : UPDATE/DELETE refusés par trigger, motif de
+      # réouverture ≥ 10 caractères par CHECK, deux réouvertures = deux lignes,
+      # et la garde de dérive lit pg_trigger/pg_constraint (le SQL brut est
+      # invisible à `migrate diff`). Chaque cas est ANNULÉ : aucune ligne ne reste.
+      - name: Verrou du dossier de session — ajout seul et dérive (Postgres réel)
+        run: pnpm test:integration tests/integration/verrou-dossier
+      # ADR 0063 — documents du projet : les 33 cas du SQL brut (clé composée
+      # « même client », lien https, taille, empreinte recalculée, rien ne se
+      # supprime ni ne se réécrit, journal des ouvertures en ajout seul) et la
+      # garde de dérive lue dans pg_trigger/pg_constraint. Chaque cas est ANNULÉ.
+      - name: Documents du projet — SQL brut et comportement (Postgres réel)
+        run: pnpm test:integration tests/integration/documents-projet
+      # INT-T65-A (2026-10-04) — condition suspensive OPCO (forme d'A02) : case
+      # cochée sans seuil, avec deux seuils ou sans date refusée ; 0 et 10 001
+      # points de base refusés ; une convention existante reste intacte ; aucun
+      # DEFAULT de seuil. Chaque cas est ANNULÉ : aucune ligne ne reste.
+      - name: Condition suspensive OPCO — CHECK (Postgres réel)
+        run: pnpm test:integration tests/integration/condition-suspensive
+      - name: "Devis : tests d'intégration (expiration, envoi concurrent)"
+        run: pnpm test:integration tests/integration/devis
+      - name: "E-mails écrits à la main : pièces jointes concurrentes (Postgres réel)"
+        run: pnpm test:integration tests/integration/emails-manuels
+      - name: Visio — comportements sur base réelle
+        run: pnpm exec tsx scripts/ci/gate-d-visio.ts
+      - name: Verify _prisma_migrations table healthy
+        run: |
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+            -c "SELECT migration_name, finished_at IS NOT NULL AS finished, rolled_back_at IS NULL AS not_rolled_back FROM _prisma_migrations ORDER BY started_at;"
+          ROLLED=$(PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci -tAc "SELECT COUNT(*) FROM _prisma_migrations WHERE rolled_back_at IS NOT NULL;")
+          if [ "$ROLLED" != "0" ]; then
+            echo "::error::at least one migration rolled back ($ROLLED)"; exit 1
+          fi
+          UNFINISHED=$(PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci -tAc "SELECT COUNT(*) FROM _prisma_migrations WHERE finished_at IS NULL;")
+          if [ "$UNFINISHED" != "0" ]; then
+            echo "::error::at least one migration unfinished ($UNFINISHED)"; exit 1
+          fi
+      - name: Sanity smoke — schema reachable via Prisma client
+        env:
+          NODE_ENV: production
+        run: |
+          node --experimental-vm-modules -e "
+          const { PrismaClient } = require('./prisma/generated/client');
+          const p = new PrismaClient();
+          (async () => {
+            await p.\$queryRaw\`SELECT 1\`;
+            const counts = await Promise.all([
+              p.contentGenJob.count(),
+              p.coverageCampaign.count(),
+              p.providerConfig.count(),
+              p.authorProfile.count(),
+              p.keywordTracking.count(),
+              p.knowledgeEntry.count(),
+            ]);
+            console.log('counts (should all be 0 on fresh DB):', counts);
+            const allZero = counts.every(n => n === 0);
+            if (!allZero) { console.error('::error::expected zero rows on fresh DB'); process.exit(1); }
+            await p.\$disconnect();
+          })().catch(err => { console.error('::error::', err.message); process.exit(1); });
+          "
+
+      # INT-T02 (2026-09-26) — la file de sortie Axion Partners contre un VRAI
+      # Postgres : retour arrière → 0 ligne, validation → 1 ; deux transactions
+      # validées dans l'ordre inverse ne font sauter aucune ligne ; deux relais
+      # concurrents ne posent jamais deux fois le même numéro ; le corps revient
+      # octet pour octet. Un faux client ne peut prouver aucune de ces quatre
+      # choses, et Gate D est le seul endroit qui a une base migrée à neuf. Le
+      # test ne laisse aucune ligne derrière lui (volumétrie juste en dessous).
+      - name: File de sortie Axion Partners (Postgres réel)
+        run: pnpm test:integration tests/integration/partners-sync
+
+      # Lot A9 (2026-10-04) — la migration `siren_deduit_du_siret` jouée telle
+      # quelle sur une table temporaire : elle ne recopie le SIREN que d'un SIRET
+      # valide (relecture A09 : `00000000000000` donnait `000000000`). Le témoin
+      # statique lit le fichier ; seul un vrai Postgres prouve ce qu'il écrit.
+      - name: SIREN déduit du SIRET (Postgres réel)
+        run: pnpm test:integration tests/integration/siren-deduit-du-siret
+
+      # S0-ter (2026-10-10) — allumer / couper un interrupteur formateurs écrit
+      # le réglage ET sa ligne de journal sur la vraie base. Un faux client
+      # acceptait une clé texte dans `activity_logs.target_id` (uuid) : en prod,
+      # Postgres refusait et la page cassait. Transaction ANNULÉE : rien ne reste.
+      - name: Interrupteurs formateurs — allumer et couper (Postgres réel)
+        run: pnpm test:integration tests/integration/formateurs-interrupteurs
+
+      # Vidéos du site (W1, ADR 0070) — la migration additive `site_videos_reception`
+      # jouée sur le vrai Postgres : unicité du slug, du studio_video_id et du nonce.
+      # Transaction ANNULÉE : rien ne reste.
+      - name: Vidéos du site — schéma (Postgres réel)
+        run: pnpm test:integration tests/integration/videos/schema
+
+      # Vidéos du site (W1) — studio factice → réception signée, sur le vrai Postgres.
+      # Fabrique une vidéo de 31 s avec ffmpeg, installé ici faute de garantie sur l'image.
+      - name: Vidéos du site — studio factice de bout en bout (Postgres réel)
+        run: |
+          # Miroir de secours si l'archive Ubuntu est injoignable (panne du 2026-11-11).
+          if ! command -v ffmpeg > /dev/null 2>&1; then
+            bash scripts/ci/apt-resistant.sh
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          pnpm test:integration tests/integration/videos/bout-en-bout
+
+      # Isolation entre apporteurs (PR #3469) — un apporteur ne lit ni n'écrit rien de ce
+      # qui appartient à un autre, sur le vrai Postgres. Le fichier arrive avec #3469 : tant
+      # qu'il est absent, l'étape est sautée (`hashFiles` vide).
+      - name: Isolation entre apporteurs (Postgres réel)
+        if: hashFiles('tests/integration/apporteurs/isolation-entre-apporteurs.spec.ts') != ''
+        run: pnpm test:integration tests/integration/apporteurs/isolation-entre-apporteurs.spec.ts
+
+      # ── T0 — volumétrie (plan de tenue à la charge, § T0) ─────────────────
+      #
+      # 🔴 Pourquoi ici, et pas dans un job à part : Gate D est le SEUL endroit
+      # du dépôt qui dispose d'un Postgres migré à neuf. Un job dédié devrait
+      # réinstaller les dépendances et re-migrer pour la même chose — quinze
+      # minutes de CI pour recréer ce qui existe déjà trois lignes plus haut.
+      #
+      # La vérification « zéro ligne sur base fraîche » ci-dessus tourne AVANT :
+      # on ne seede qu'après l'avoir passée, sinon la fixture la ferait échouer.
+      - name: Fixture volumétrique (1 200 sessions, 8 000 inscriptions)
+        run: pnpm volumetrie:seed
+      - name: Mesure des surfaces admin au volume cible
+        # Rouge si une liste admin n'a pas de baseline committée, ou si elle est
+        # plus lente que son budget. C'est l'exigence du plan T0 : « la CI refuse
+        # un merge touchant les listes admin si aucune baseline volumétrique
+        # n'est committée ». Le journal imprime les valeurs à committer.
+        run: pnpm volumetrie:mesure

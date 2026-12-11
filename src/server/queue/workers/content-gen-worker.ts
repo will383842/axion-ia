@@ -1,0 +1,2362 @@
+/**
+ * Content Generator — BullMQ worker (Sprint 2 AGT-H).
+ *
+ * V1 = squelette. Pipeline (§ 13.1 master prompt + § 25.3) :
+ *
+ * 1. Job arrive sur queue `content-gen`
+ * 2. Lookup ContentGenJob DB → status running
+ * 3. Hard gate KB ready (kb-health.assertKbReady)
+ * 4. Pre-IA dedup-guard check (4 couches v1.7)
+ * 5. Resolve generator via getGenerator(contentType)
+ * 6. Call generator.generate(input) → GeneratorOutput
+ * 7. Post-process : Q/R extraction (enqueue 8 micro-jobs qa_extract_and_publish)
+ * 8. Insert Article DB (review-queue) — le tier est décidé par le publish worker,
+ *    qui force `tier_1_indexable` depuis la décision Will du 2026-06-17
+ * 9. Update ContentGenJob status → needs_review
+ * 10. Publish Telegram alert (§ 12.3bis)
+ *
+ * Concurrency 5 par defaut (config DB ContentGenConfig.workers_concurrency).
+ * Rate-limit 10/min (alignée OpenAI tier 5).
+ */
+
+import { entreesGuideConviction } from "@/server/content-gen/contenus-recents-secteur";
+import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
+import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
+import { barriereJourneeIA } from "@/server/content-gen/quality/relecture-journee-ia";
+import { DelayedError, Queue, Worker, type Job, UnrecoverableError } from "bullmq";
+import { traiterChaineRelecture } from "@/server/content-gen/chaine/branchement/relecture-depot-io";
+import {
+  NOM_TACHE_RELECTURE,
+  replierEnRelectureHumaine,
+} from "@/server/content-gen/chaine/branchement/repli-depot-io";
+import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
+import { chaineDoitTraiter } from "@/server/content-gen/chaine/branchement/selection";
+import {
+  chaineTraiteCeJob,
+  produireParChaine,
+  prochainMatinParis,
+  reprendreEnAvalChaine,
+  sujetDepuisCharge,
+  terminerJobChaine,
+} from "@/server/content-gen/chaine/branchement/execution-io";
+import { prisma } from "@/lib/prisma";
+import { getGenerator } from "@/server/content-gen/generators";
+import { generate as routerGenerate } from "@/server/content-gen/providers/provider-router";
+import { interrupteurBlogClaude } from "@/server/content-gen/providers/blog-claude";
+import { typeClaudeAutorise } from "@/server/content-gen/providers/types-claude";
+import { ProviderError } from "@/server/content-gen/providers/IProvider";
+import { ensureDirectAnswer } from "@/server/content-gen/shared/ensure-direct-answer";
+import { assertKbReady, KbNotReadyError } from "@/server/content-gen/kb-health";
+import { checkDedup, titleOfPayload } from "@/server/content-gen/quality/dedup-guard";
+import { checkPlagiarism } from "@/server/content-gen/quality/plagiarism";
+import { validateIntentAlignment } from "@/server/content-gen/quality/search-intent-validator";
+import {
+  enforceIntentRequirements,
+  hasRecognizedCta,
+} from "@/server/content-gen/quality/intent-enforcement";
+import { checkDoctrine } from "@/server/content-gen/quality/doctrine-check";
+import { fautesDures, surfaceDepuisSortie } from "@/server/content-gen/quality/doctrine-surface";
+import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
+import {
+  evaluerBarrieresRelecture,
+  observerTutoiement,
+} from "@/server/content-gen/quality/barrieres-publication";
+import {
+  decisionFidelite,
+  modeControleFidelite,
+} from "@/server/content-gen/fact-check/fidelite-branchement";
+import {
+  controleFideliteLlmActif,
+  barriereFideliteLlm,
+  decisionFideliteLlm,
+  type DecisionFideliteLlm,
+} from "@/server/content-gen/fact-check/fidelite-llm";
+import {
+  jugerAvecClaude,
+  rechercherFichesPertinentes,
+} from "@/server/content-gen/fact-check/fidelite-llm-sources";
+import { faitsReferenceOffre } from "@/server/content-gen/fact-check/faits-offre";
+import {
+  decisionFactCheckClaude,
+  factCheckClaudeActif,
+  MARQUEUR_FACT_CHECK_CLAUDE,
+} from "@/server/content-gen/fact-check/fact-check-claude";
+import { equipeEditorialeActive } from "@/server/content-gen/fact-check/equipe-editoriale-drapeau";
+import { coutCumuleJobUsd } from "@/server/content-gen/providers/blog-claude-ledger";
+import { equipeEnMarche } from "@/server/content-gen/equipe/pilotage";
+import { produireBrief } from "@/server/content-gen/equipe/strategie";
+import {
+  decider as deciderGardien,
+  type DecisionGardien,
+} from "@/server/content-gen/equipe/gardien";
+import { chargerCarteRequetes } from "@/server/content-gen/strategie/carte-requetes-source";
+import type { Brief } from "@/server/content-gen/equipe/brief";
+import type { GeneratorOutput } from "@/server/content-gen/generators/types";
+import {
+  ErreurEquipeTransitoire,
+  SuiviEquipe,
+  apresEcriture,
+  avantEcriture,
+  premiereEcriture,
+  type JournalEquipe,
+} from "@/server/content-gen/equipe/orchestration";
+import {
+  conformiteSortie,
+  consigneRenvoi,
+  editerSeoSortie,
+  enChefSortie,
+  mailler,
+} from "@/server/content-gen/equipe/circuit-article";
+import type { BarriereRelecture } from "@/server/content-gen/quality/barrieres-publication";
+import type { LienControle } from "@/server/content-gen/equipe/maillage";
+import {
+  constituerDossierPreuves,
+  PLAFOND_RECHERCHES_PHASE_A,
+  type DossierPreuves,
+} from "@/server/content-gen/fact-check/verificateur-deux-phases";
+import { financementPublicCitable } from "@/server/qualiopi/config/financing";
+import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
+// Fix 2026-08-15 (audit e2e, C8) — lecture du kill switch en fail-SAFE : une
+// erreur DB transitoire « dé-gelait » silencieusement un arrêt d'urgence
+// (readContentGenConfig avale l'erreur et rend {active:false}).
+import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
+import { observerJobPorte } from "@/server/content-gen/porte-qualite-io";
+// Fix 2026-08-15 (audit e2e, C2) — politique de retries partagée pour les files
+// créées à la volée (sans elle : attempts=1, un throw kill-switch tuait le job).
+import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
+// Fix 2026-08-15 (audit e2e, C5) — la re-génération demandée par la boucle
+// qualité doit alimenter le compteur de dépense mensuel de la boucle (le cap
+// 100 $/mois comparait une clé que personne n'incrémentait — garde morte).
+import { addQualityLoopSpend } from "./content-quality-improver-worker";
+import { logStep, logStepError } from "@/server/content-gen/shared/generation-log";
+import {
+  alertBatchFail,
+  alertKbNotReady,
+  alertNewReview,
+} from "@/server/content-gen/shared/content-gen-alerts";
+import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
+import type { ContentType, SearchIntent } from "../../../../prisma/generated/client";
+// B.5 P1.5 — Rotation 747 keyword seeds.
+import {
+  selectKeywordRich,
+  resolveEffectiveIntent,
+  validateKeywordInTitle,
+} from "@/server/content-gen/keyword-selector";
+// B.6 P1.5 P0-4 — Assignment hero image depuis image-bank (read-only).
+import { selectHeroImage } from "@/server/content-gen/images/select-hero-image";
+// B.7 P1.5 P0-6 — Outline SimHash dedup (couche A.3 post-IA).
+import { checkOutlineDedup } from "@/server/content-gen/quality/dedup-guard";
+// #2 2026-06-14 — Dedup sémantique cross-entry (topic-fingerprint Voyage SimHash).
+import {
+  computeTopicFingerprint,
+  classifyTopicDuplicateWithSource,
+  hammingToSimilarityPct,
+} from "@/server/content-gen/dedup/topic-fingerprint";
+// Sprint Final P1-14 — Global keyword lock Redis (Fl-08 multi-campagnes parallèles).
+// Fix 2026-08-15 (C3) — le lock est désormais acquis AVEC token de propriété
+// (contentGenJobId) : une re-génération de boucle qualité ou un retry BullMQ
+// qui retombe sur SON PROPRE lock ne se fait plus `cancelled` à tort.
+import {
+  acquireKeywordLock,
+  releaseKeywordLock,
+  KEYWORD_LOCK_TTL_SEC,
+} from "@/server/content-gen/lib/keyword-lock";
+import { inscrirePlafondJob } from "@/server/content-gen/providers/plafond-job";
+// 2026-06-15 — Branche les ContentTemplate (console) au pipeline (override prompt).
+import {
+  resolveTemplateOverride,
+  type TemplateOverride,
+} from "@/server/content-gen/template-resolver";
+import {
+  resolveQualityProfile,
+  QUALITY_PROFILE_GATES,
+} from "@/server/content-gen/profiles/quality-profile-table";
+import { evaluateBenefitConcreteness } from "@/server/content-gen/quality/benefit-concreteness-gate";
+import { judgeBenefitConcreteness } from "@/server/content-gen/quality/benefit-judge-llm";
+import {
+  getSectorPainContext,
+  type Secteur,
+  type Verticale,
+} from "@/server/content-gen/kb/sector-pain-matrix";
+import { getVilleCore, getRegionByDepartement } from "@/content/villes/core";
+import {
+  autoPublicationBlogActive,
+  autoPublicationNewsActive,
+} from "@/server/content-gen/quality/relecture-obligatoire";
+
+interface PoliciesConfig {
+  readonly plagiarismJaccardInternal?: number;
+  readonly plagiarismJaccardRss?: number;
+  /** Score qualité minimum pour auto-publication RSS (§ 14.2 master prompt). */
+  readonly rssAutoPublishMinScore?: number;
+  /**
+   * Audit indexation 2026-05-18 — auto-publish étendu blog_article + landing_ville.
+   * Default false (safe). Active via admin policies pour scale 500/jour.
+   */
+  readonly factoryAutoPublishAllBlogTypes?: boolean;
+  /**
+   * Audit indexation 2026-05-18 — promotion tier-1 DIRECTE si score >= seuil.
+   * Default 50 (décision Will 2026-06-16 ; corrigé 2026-08-15, la JSDoc disait
+   * encore « 75 » alors que le code applique `?? 50`). Articles factory >= 50 →
+   * publish direct tier_1_indexable (sitemap immédiat + IndexNow + Google
+   * Indexing ping). 999 pour désactiver.
+   */
+  readonly factoryAutoPromoteTier1MinScore?: number;
+  /**
+   * Taille du corpus anti-plagiat (nb de derniers articles comparés en Jaccard).
+   * Default 200 (cf. PLAGIARISM_CORPUS_SIZE). Tunable console sans redeploy ;
+   * plus grand = détection de quasi-doublons plus large mais latence ↑ (~1ms/art.).
+   */
+  readonly plagiarismCorpusSize?: number;
+  /**
+   * 2026-07-01 — Interrupteur dédié « auto-publier les news en Actualités ».
+   * C2 : n'agit que si publicationSansRelectureAutorisee=true ; sinon → review queue.
+   */
+  readonly newsAutoPublish?: boolean;
+  /**
+   * C2 (2026-11) — sans ce réglage à `true`, AUCUNE auto-publication (blog, pages, actualités),
+   * quelles que soient les deux cases ci-dessus. Absent = relecture obligatoire.
+   */
+  readonly publicationSansRelectureAutorisee?: boolean;
+}
+
+interface QualityLoopConfig {
+  readonly enabled?: boolean;
+  readonly minScoreThreshold?: number;
+  readonly maxAttemptsAuto?: number;
+}
+
+const RSS_AUTOPUBLISH_MIN_SCORE_DEFAULT = 60;
+const QUALITY_LOOP_THRESHOLD_DEFAULT = 75;
+const QUALITY_LOOP_MAX_ATTEMPTS_DEFAULT = 2;
+
+const PLAGIARISM_CORPUS_SIZE = 200;
+const PLAGIARISM_THRESHOLD_DEFAULT = 0.3;
+const PLAGIARISM_THRESHOLD_RSS_DEFAULT = 0.1;
+
+/**
+ * Charge le corpus des derniers articles publiés (tier-1 + tier-2) pour
+ * comparaison plagiarism shingling Jaccard. Taille = 200 par défaut (montée de
+ * 50→200 en Phase 2 2026-06-21 pour détecter les quasi-doublons sur un corpus
+ * plus large à l'échelle ; 5-gram shingles × 200 ≈ 200ms, négligeable vs la
+ * génération LLM). Tunable via policies.plagiarismCorpusSize sans redeploy.
+ *
+ * Doctrine § 10.1 master prompt — anti-plagiat 3 couches.
+ */
+async function loadPlagiarismCorpus(size = PLAGIARISM_CORPUS_SIZE): Promise<Map<string, string>> {
+  const rows = await prisma.article.findMany({
+    where: {
+      status: "published",
+      indexationTier: { in: ["tier_1_indexable", "tier_2_noindex_follow"] },
+    },
+    orderBy: { publishedAt: "desc" },
+    take: Math.max(1, Math.min(1000, size)),
+    include: {
+      translations: {
+        where: { locale: "fr" },
+        select: { slug: true, bodyText: true, body: true },
+        take: 1,
+      },
+    },
+  });
+  const corpus = new Map<string, string>();
+  for (const row of rows) {
+    const tr = row.translations[0];
+    if (!tr) continue;
+    const text =
+      tr.bodyText ??
+      tr.body
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    if (text.length > 100) corpus.set(tr.slug, text);
+  }
+  return corpus;
+}
+
+class KillSwitchActiveError extends Error {
+  constructor() {
+    super("Kill switch content-gen actif — job requeue");
+    this.name = "KillSwitchActiveError";
+  }
+}
+
+const QUEUE_NAME = "content-gen";
+
+let qualityImproverQueue: Queue | null = null;
+function getQualityImproverQueue(): Queue | null {
+  if (qualityImproverQueue) return qualityImproverQueue;
+  const redisUrl = process.env.REDIS_URL;
+  if (!redisUrl) return null;
+  // Fix 2026-08-15 (audit e2e, C2) — sans `defaultJobOptions`, cette file ad-hoc
+  // héritait du défaut BullMQ (attempts=1) : un job improver qui rencontrait le
+  // kill switch (throw volontaire pour re-livraison) mourait définitivement à la
+  // 1ʳᵉ tentative au lieu d'être re-livré, laissant la ligne DB zombie.
+  qualityImproverQueue = new Queue("content-quality-improver", {
+    connection: { url: redisUrl },
+    defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
+  });
+  return qualityImproverQueue;
+}
+
+let publishQueue: Queue | null = null;
+function getPublishQueue(): Queue | null {
+  if (publishQueue) return publishQueue;
+  const redisUrl = process.env.REDIS_URL;
+  if (!redisUrl) return null;
+  // Fix 2026-08-15 (audit e2e, C2) — même correctif que ci-dessus : la file
+  // publish ad-hoc n'avait qu'une tentative, un incident passager au publish
+  // (Redis/DB/kill switch) perdait le job définitivement.
+  publishQueue = new Queue("content-publish", {
+    connection: { url: redisUrl },
+    defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
+  });
+  return publishQueue;
+}
+
+export interface ContentGenJobPayload {
+  readonly contentGenJobId: string;
+  readonly contentType: ContentType;
+  readonly targetSearchIntent: SearchIntent;
+  readonly inputPayload: Record<string, unknown>;
+  /**
+   * B4 (CONTENT-GEN-UX 2026) — template explicitement choisi via le bouton
+   * « Tester » de /templates/[id]. Présent → le worker applique CE template
+   * précis (override par id) au lieu de résoudre par contentType+isActive.
+   * Absent (campagnes, quick actions) → résolution par contentType (inchangé).
+   */
+  readonly templateId?: string;
+}
+
+/**
+ * B4 (CONTENT-GEN-UX 2026) — Résout un ContentTemplate par son id exact (override
+ * « Tester ce template »). Contrairement à `resolveTemplateOverride(contentType)`
+ * (le plus récent ACTIF pour le type), on cible LE template demandé même s'il
+ * n'est pas le plus récent / pas `isActive`. Garde-fou : on n'applique l'override
+ * que si le template existe ET correspond au `contentType` du job (sécurité :
+ * un prompt de type X ne doit pas piloter une génération de type Y).
+ *
+ * Fail-soft, miroir de `resolveTemplateOverride` : DB stub (build) / introuvable /
+ * type incohérent / erreur → null → fallback prompt code (zéro régression).
+ */
+async function resolveTemplateById(
+  templateId: string,
+  contentType: ContentType,
+): Promise<TemplateOverride | null> {
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return null;
+  try {
+    const tpl = await prisma.contentTemplate.findUnique({
+      where: { id: templateId },
+      select: {
+        id: true,
+        contentType: true,
+        systemPrompt: true,
+        defaultTemperature: true,
+        defaultMaxTokens: true,
+      },
+    });
+    if (!tpl || tpl.contentType !== contentType) return null;
+    const sp = tpl.systemPrompt?.trim();
+    return {
+      templateId: tpl.id,
+      ...(sp ? { systemPrompt: sp } : {}),
+      ...(tpl.defaultTemperature != null ? { temperature: Number(tpl.defaultTemperature) } : {}),
+      ...(tpl.defaultMaxTokens != null ? { maxTokens: tpl.defaultMaxTokens } : {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Chemin Claude (interrupteur allumé + type autorisé par CONTENT_GEN_CLAUDE_TYPES) : une erreur du fournisseur Anthropic
+ * devient `UnrecoverableError` (BullMQ ne la rejoue pas : chaque essai serait facturé).
+ * Rend `null` pour tout le reste (OpenAI, interrupteur éteint, autre type) : l'erreur
+ * d'origine est alors relancée telle quelle. Exporté pour les tests.
+ */
+export function erreurNonRelancableCheminClaude(
+  err: unknown,
+  contentType: string,
+): UnrecoverableError | null {
+  if (
+    interrupteurBlogClaude() &&
+    typeClaudeAutorise(contentType) &&
+    !(err instanceof UnrecoverableError) &&
+    err instanceof ProviderError &&
+    err.provider === "anthropic"
+  ) {
+    return new UnrecoverableError(err.message);
+  }
+  return null;
+}
+
+async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promise<void> {
+  const { contentGenJobId, contentType, inputPayload } = job.data;
+  // Intent EFFECTIF du job — réassignable. Le garde-fou (plus bas, après la
+  // sélection du mot-clé) peut le remplacer par l'intent NATIF du mot-clé si la
+  // campagne n'a pas forcé d'intent (`inputPayload.allowKeywordIntent`). Toutes
+  // les étapes en aval (generator input + gates) lisent cette variable.
+  let targetSearchIntent = job.data.targetSearchIntent;
+  // B4 (CONTENT-GEN-UX 2026) — template explicitement testé : payload BullMQ en
+  // priorité, sinon `ContentGenJob.templateId` (persisté par enqueueDirectGen).
+  const explicitTemplateId = job.data.templateId;
+
+  // 0. Kill switch hard-gate (§ 12 master prompt) — checked AVANT lookup DB
+  // pour économiser les queries quand le switch est ON. Le worker BullMQ
+  // requeue le job avec backoff exponentiel quand on throw — pas de fail.
+  // Fix 2026-08-15 (C8) — lecture fail-SAFE : si l'état du switch est illisible
+  // (panne DB), on le considère ACTIF au lieu de continuer à produire.
+  const killSwitch = await readKillSwitchFailSafe();
+  if (killSwitch.active) {
+    await logStep(contentGenJobId, "kill_switch_check", "Kill switch active — job requeued");
+    throw new KillSwitchActiveError();
+  }
+
+  // Tâche nommée de la chaîne éditoriale (lot L6a) : relecture d'un article DÉPOSÉ hors de
+  // l'application. Ce n'est pas une génération : elle ne passe pas par le pipeline ci-dessous. Le
+  // dépôt ne l'émet (L6b) que lorsque ce worker la sait traiter (fenêtre app/worker, D8b).
+  if (job.name === NOM_TACHE_RELECTURE) {
+    await traiterChaineRelecture(contentGenJobId, {
+      derniereTentative: job.attemptsMade + 1 >= (job.opts.attempts ?? 1),
+    });
+    return;
+  }
+
+  // 1. Lookup ContentGenJob DB
+  const dbJob = await prisma.contentGenJob.findUnique({ where: { id: contentGenJobId } });
+  if (!dbJob) {
+    // Pas de retry sur job introuvable — UnrecoverableError marque le job fail
+    // sans backoff inutile.
+    throw new UnrecoverableError(`ContentGenJob ${contentGenJobId} not found`);
+  }
+  // Brouillon d'essai : jamais régénéré ni publié par le worker (même si un rejeu l'a enfilé).
+  if (
+    estJobEssaiClaude({ idempotencyKey: dbJob.idempotencyKey, inputPayload: dbJob.inputPayload })
+  ) {
+    throw new UnrecoverableError(
+      `ContentGenJob ${contentGenJobId} : brouillon d'essai, jamais généré par le worker`,
+    );
+  }
+  // Dépôt manuel (article rédigé hors de l'application) : JAMAIS généré. Un texte humain ne se
+  // régénère pas, même si une reprise ou un balayage remet ce job dans la file de génération.
+  if (dbJob.createdBy === CREATEUR_DEPOT) {
+    throw new UnrecoverableError(
+      `ContentGenJob ${contentGenJobId} : dépôt manuel, jamais généré par le worker`,
+    );
+  }
+  // Sprint A-suite P6 — Item 3. Log correlationId pour traçabilité end-to-end.
+  if (dbJob.correlationId) {
+    console.log("[gen] correlationId=", dbJob.correlationId, "jobId=", contentGenJobId);
+  }
+  await logStep(contentGenJobId, "kb_retrieve", "Job found, starting pipeline", {
+    contentType,
+    targetSearchIntent,
+    ...(dbJob.correlationId ? { correlationId: dbJob.correlationId } : {}),
+  });
+
+  // 2. Hard gate KB ready
+  try {
+    await assertKbReady();
+  } catch (err) {
+    if (err instanceof KbNotReadyError) {
+      await logStepError(contentGenJobId, "kb_retrieve", err.message);
+      await prisma.contentGenJob.update({
+        where: { id: contentGenJobId },
+        data: { status: "failed", errorMessage: err.message },
+      });
+      // P1-17 fix audit opérationnel : alerte Telegram KB pas prête.
+      // Champs minChunks/canonicalRatio approximatifs (audit/log précis dans
+      // generationLog). Throttle implicite côté Telegram (rate-limit BullMQ).
+      void alertKbNotReady(0, 50, 0).catch(() => undefined);
+      return;
+    }
+    throw err;
+  }
+
+  // Fix 2026-08-15 (audit e2e, C4) — le try/catch d'échec s'ouvrait APRÈS le
+  // passage à `running` et le dedup pré-IA : une erreur DB dans ces étapes
+  // (update dedup, checkDedup) laissait le job en `running` pour toujours —
+  // aucun code ne le repassait jamais en `failed` — et le slot de campagne
+  // restait consommé par un fantôme. On ouvre le try AVANT ces étapes : toute
+  // erreur y bascule désormais le job en `failed` via le catch commun.
+  let cleanupPlafondJob: (() => void) | undefined;
+  try {
+    // 3. Status → running + dedup pre-IA
+    await prisma.contentGenJob.update({
+      where: { id: contentGenJobId },
+      data: { status: "running", startedAt: new Date() },
+    });
+
+    // 2026-09-02 — `rssTitle` compris : les news RSS échappaient au contrôle.
+    const title = titleOfPayload(inputPayload);
+    if (title) {
+      const dedup = await checkDedup({
+        title,
+        excludeJobId: contentGenJobId,
+        ...(typeof inputPayload["primaryKeyword"] === "string"
+          ? { primaryKeyword: inputPayload["primaryKeyword"] }
+          : {}),
+        ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
+        ...(dbJob.targetAudienceSize ? { targetAudienceSize: dbJob.targetAudienceSize } : {}),
+        ...(dbJob.targetAudienceOrganisation
+          ? { targetAudienceOrganisation: dbJob.targetAudienceOrganisation }
+          : {}),
+      });
+      if (!dedup.passed) {
+        await logStep(
+          contentGenJobId,
+          "dedup_check",
+          `Dedup blocked: ${dedup.reason ?? "unknown"}`,
+          {
+            reason: dedup.reason,
+          },
+        );
+        await prisma.contentGenJob.update({
+          where: { id: contentGenJobId },
+          data: {
+            status: "cancelled",
+            errorMessage: `Dedup pre-IA: ${dedup.reason ?? "unknown"}`,
+          },
+        });
+        return;
+      }
+      await logStep(contentGenJobId, "dedup_check", "Dedup passed");
+    }
+
+    // 4. Resolve generator + generate
+    const generator = getGenerator(contentType);
+    // B.5 P1.5 — Si aucun primaryKeyword dans le payload, selectionner depuis
+    // les seeds (rotation equitable lastUsedAt ASC, fallback in-memory 747 seeds).
+    // Applicable pour blog_article, blog_from_keywords, guide_pilier, landing_ville.
+    let resolvedKeyword: string | undefined =
+      typeof inputPayload["primaryKeyword"] === "string"
+        ? inputPayload["primaryKeyword"]
+        : undefined;
+    if (!resolvedKeyword && contentType !== "blog_from_rss") {
+      // P1 2026-06-13 — Fix bug : le vertical était lu sur un champ INEXISTANT
+      // (`dbJob.campaignSector` via cast) → toujours "transversal", donc les
+      // pools par vertical (audits/formations/…) n'étaient jamais ciblés. On le
+      // dérive désormais du `serviceSector` de la campagne (CoverageCampaign).
+      let campaignSector = "transversal";
+      // Multi-axes (2026-06-21) — l'activité peut être échantillonnée PAR JOB
+      // (axe 2) et portée par inputPayload.vertical. On la préfère au singleton
+      // serviceSector de la campagne (qui reste le fallback rétro-compat).
+      if (typeof inputPayload["vertical"] === "string") {
+        campaignSector = inputPayload["vertical"];
+      } else if (dbJob.campaignId) {
+        const campaign = await prisma.coverageCampaign.findUnique({
+          where: { id: dbJob.campaignId },
+          select: { serviceSector: true },
+        });
+        if (campaign?.serviceSector) campaignSector = campaign.serviceSector;
+      }
+      // P1-3 (audit content-gen 2026-06-15) — Mode géo du keyword-selector.
+      // Si le job est ancré sur une ville (campagne ville-anchored,
+      // `anchorVilleSlug`), on fournit un CityRef au selector → il génère un
+      // keyword GÉO ("<vertical> IA <ville/région>") via keyword-templates au
+      // lieu d'un keyword transversal. Avant, `anchorVilleSlug` n'était JAMAIS
+      // passé à selectKeyword → le mode géo (pourtant implémenté) restait inerte.
+      const anchorVille = dbJob.anchorVilleSlug ? getVilleCore(dbJob.anchorVilleSlug) : undefined;
+      const cityRef = anchorVille
+        ? {
+            name: anchorVille.nameFr,
+            regionName:
+              getRegionByDepartement(anchorVille.departement)?.nameFr ?? anchorVille.region,
+            departmentName: anchorVille.departementLabel ?? anchorVille.departement,
+            inseeCode: anchorVille.inseeCode,
+          }
+        : undefined;
+      // P1-8 — Passer campaignId pour log structuré keyword_select_exhausted
+      // et préparer l'isolation future des pools par campagne.
+      // Note: spread conditionnel requis (exactOptionalPropertyTypes: true).
+      // 2026-08-15 — `rotationSeed` : graine stable pour la rotation des
+      // gabarits géo de REPLI. Le `slotIndex` du job est croissant et
+      // reproductible, là où le compteur en mémoire du worker repartait de zéro
+      // à chaque redémarrage (chaque ville reprenait alors au même gabarit).
+      const slotSeed = inputPayload["slotIndex"];
+      const selected = await selectKeywordRich({
+        vertical: campaignSector,
+        contentType,
+        ...(cityRef ? { city: cityRef } : {}),
+        ...(dbJob.campaignId ? { campaignId: dbJob.campaignId } : {}),
+        ...(typeof slotSeed === "number" ? { rotationSeed: slotSeed } : {}),
+      });
+      if (selected) {
+        resolvedKeyword = selected.term;
+        // Garde-fou intent (2026-06-25) : si la campagne n'a PAS forcé d'intent
+        // (flag posé par l'orchestrateur) ET le mot-clé porte un intent natif
+        // valide, il prime → le contenu est généré pour l'intent RÉEL du mot-clé
+        // (commercial → tableau, informational → citations…) au lieu du défaut
+        // campagne. Sinon (campagne avec distribution d'intent) : aucun override.
+        const allowKeywordIntent = inputPayload["allowKeywordIntent"] === true;
+        const effectiveIntent = resolveEffectiveIntent(
+          targetSearchIntent,
+          selected.searchIntent,
+          allowKeywordIntent,
+          contentType,
+        );
+        const intentOverridden = effectiveIntent !== targetSearchIntent;
+        targetSearchIntent = effectiveIntent;
+        await logStep(contentGenJobId, "keyword_select", `Keyword selected: ${selected.term}`, {
+          vertical: campaignSector,
+          source: "keyword-selector",
+          ...(selected.clusterId ? { clusterId: selected.clusterId } : {}),
+          ...(selected.searchIntent ? { keywordIntent: selected.searchIntent } : {}),
+          ...(intentOverridden ? { intentOverriddenTo: effectiveIntent } : {}),
+        });
+      }
+    }
+
+    // Sprint Final P1-14 — Global keyword lock Redis (Fl-08 multi-campagnes
+    // parallèles). Audit final 23/25 — défense N+1 vs keyword-selector DB lock.
+    // Évite que 3 campagnes parallèles avec un keyword commun (ex: blog-from-
+    // title forçant `primaryKeyword="formation IA Paris"`) publient en double.
+    // TTL 30 min = couvre gen + judge + improve + publish (typique 5-15 min).
+    // Released par content-publish-worker. Auto-release via TTL si crash.
+    // Stub-aware build SSG : acquire=true no-op.
+    if (resolvedKeyword) {
+      // Fix 2026-08-15 (audit e2e, C3) — token de propriété = contentGenJobId.
+      // Symptôme corrigé : une re-génération de boucle qualité (< 30 min) ou un
+      // retry BullMQ retombait sur SON PROPRE lock (posé à la passe précédente,
+      // relâché uniquement au publish) et se faisait `cancelled` « Keyword lock
+      // held by another worker ». Avec le token, retrouver son propre lock =
+      // acquis (ré-entrant, TTL rafraîchi) ; seul un job CONCURRENT est refusé.
+      const locked = await acquireKeywordLock(
+        resolvedKeyword,
+        KEYWORD_LOCK_TTL_SEC,
+        contentGenJobId,
+      );
+      if (!locked) {
+        await logStep(
+          contentGenJobId,
+          "keyword_lock",
+          `Keyword "${resolvedKeyword}" en cours de génération par un autre worker — skip`,
+          {
+            keyword: resolvedKeyword,
+            campaign_id: dbJob.campaignId ?? null,
+            reason: "global_keyword_lock_held",
+          },
+        );
+        // Job complété sans publication. Le keyword sera ré-éligible après
+        // expiration du lock (30 min max). Le keyword-selector le repassera
+        // naturellement via rotation `last_used_at ASC`. Pas d'erreur thrown :
+        // le job est marqué cancelled (pas failed) pour éviter pollution
+        // métriques "batch fail" Telegram (alertBatchFail).
+        await prisma.contentGenJob.update({
+          where: { id: contentGenJobId },
+          data: {
+            status: "cancelled",
+            errorMessage: `Keyword lock held by another worker (concurrent campaign): ${resolvedKeyword}`,
+            completedAt: new Date(),
+          },
+        });
+        return;
+      }
+      await logStep(contentGenJobId, "keyword_lock", `Keyword lock acquired: ${resolvedKeyword}`, {
+        keyword: resolvedKeyword,
+        ttl_sec: KEYWORD_LOCK_TTL_SEC,
+      });
+    }
+
+    // BUG-4 — Feedback LLM-judge : si c'est une re-génération (quality-improver
+    // a persisté outputJsonRaw.judgeIssues), on l'injecte comme
+    // improvementFeedback pour que le generator ré-oriente le prompt.
+    const prevOutput = dbJob.outputJsonRaw as Record<string, unknown> | null;
+    const improvementFeedback =
+      prevOutput && typeof prevOutput["judgeIssues"] === "string"
+        ? prevOutput["judgeIssues"]
+        : undefined;
+
+    // Phase A BUG-5 — Métadonnées RSS pour blog_from_rss : extraites de
+    // inputPayload (rempli par content-rss-fetch-worker) et passées au
+    // generator pour forcer la citation source et le ton actualité.
+    const rssSourceName =
+      contentType === "blog_from_rss" && typeof inputPayload["rssSourceName"] === "string"
+        ? inputPayload["rssSourceName"]
+        : undefined;
+    const rssItemTitle =
+      contentType === "blog_from_rss" && typeof inputPayload["rssTitle"] === "string"
+        ? inputPayload["rssTitle"]
+        : undefined;
+    const rssItemSummary =
+      contentType === "blog_from_rss" &&
+      typeof (inputPayload["rssContent"] ?? inputPayload["rssDescription"]) === "string"
+        ? String(inputPayload["rssContent"] ?? inputPayload["rssDescription"])
+        : undefined;
+    const rssItemLink =
+      contentType === "blog_from_rss" && typeof inputPayload["rssLink"] === "string"
+        ? inputPayload["rssLink"]
+        : undefined;
+
+    // 2026-06-15 — Résout un éventuel ContentTemplate (éditable console
+    // /content-gen/templates) pour ce contentType. Présent → override prompt ;
+    // absent / DB indispo → null → fallback prompt code (zéro régression).
+    //
+    // B4 (CONTENT-GEN-UX 2026) — OVERRIDE PAR ID. Si le job référence un template
+    // précis (`templateId` du payload BullMQ, sinon `dbJob.templateId` persisté
+    // par enqueueDirectGen) — typiquement le bouton « Tester » de /templates/[id]
+    // — on résout CE template précis (même s'il n'est pas le plus récent / pas
+    // `isActive`), pour que « Tester » teste bien le template affiché. Sinon
+    // (campagnes, quick actions) → résolution par contentType+isActive (inchangé).
+    const targetTemplateId = explicitTemplateId ?? dbJob.templateId ?? undefined;
+    const templateOverride = targetTemplateId
+      ? await resolveTemplateById(targetTemplateId, contentType)
+      : await resolveTemplateOverride(contentType);
+    if (templateOverride) {
+      await logStep(contentGenJobId, "llm_call", "Template DB appliqué (override prompt)", {
+        template_id: templateOverride.templateId,
+        has_system_prompt: Boolean(templateOverride.systemPrompt),
+        resolved_by: targetTemplateId ? "explicit_id" : "content_type",
+      });
+      // 2026-09-02 — le job garde le template qui l'a produit (résolution par
+      // type comprise) : sans cela la console ne pouvait compter aucun usage.
+      // Fail-soft : un échec d'écriture ne doit pas coûter une génération.
+      if (!dbJob.templateId) {
+        await prisma.contentGenJob
+          .update({
+            where: { id: contentGenJobId },
+            data: { templateId: templateOverride.templateId },
+          })
+          .catch(() => undefined);
+      }
+    }
+
+    // PR 7 — phase A du vérificateur (`CONTENT_EQUIPE_EDITORIALE` + fact-check Claude actifs,
+    // éteint par défaut) : dossier de preuves AVANT la rédaction. Une erreur n'arrête pas la
+    // génération : la phase B tournera sans dossier et marquera tout à retirer (fail-closed).
+    let dossierPreuves: DossierPreuves | undefined;
+    const constituerPhaseA = async (): Promise<{ coutUsd: number; detail?: string }> => {
+      try {
+        dossierPreuves = await constituerDossierPreuves({
+          jobId: contentGenJobId,
+          contentType,
+          sujet: resolvedKeyword ?? targetSearchIntent ?? contentType,
+        });
+        await logStep(
+          contentGenJobId,
+          "validation",
+          `Dossier de preuves : ${dossierPreuves.preuves.length} preuve(s), ${dossierPreuves.refusees} refusée(s)`,
+          { recherches: dossierPreuves.recherches, cout_usd: dossierPreuves.coutUsd },
+        );
+        return {
+          coutUsd: dossierPreuves.coutUsd,
+          detail: `${dossierPreuves.preuves.length} preuve(s), ${dossierPreuves.refusees} refusée(s)`,
+        };
+      } catch (err) {
+        await logStep(
+          contentGenJobId,
+          "validation",
+          `Dossier de preuves indisponible : ${err instanceof Error ? err.message : String(err)}`,
+          {},
+        );
+        // Des recherches ont pu partir avant l'échec : la phase B garde le plafond de 6.
+        dossierPreuves = {
+          preuves: [],
+          refusees: 0,
+          recherches: PLAFOND_RECHERCHES_PHASE_A,
+          coutUsd: 0,
+          sources: [],
+        };
+        return { coutUsd: 0, detail: "dossier indisponible" };
+      }
+    };
+
+    // PR 12 — équipe éditoriale (`CONTENT_EQUIPE_EDITORIALE` = « true », types Claude seulement).
+    // Éteint : aucune de ces variables n'est utilisée et le chemin d'avant est inchangé.
+    // PR 17 : la console peut aussi l'arrêter (`equipe_marche`) ; arrêt console = pas d'équipe.
+    // Chaîne éditoriale (lot L4, voie API) : `CONTENT_CHAINE_EDITORIALE` + rôles + origine « plan
+    // 365 » + réglage console, tous éteints par défaut. Éteinte, `chaineDoitTraiter` rend faux
+    // avant toute lecture et le chemin d'avant est strictement inchangé. Exclusive avec l'équipe
+    // éditoriale (un seul brief, un seul dossier, un seul plafond par job) ; jamais sur une reprise
+    // de la boucle qualité.
+    const sujetChaine = sujetDepuisCharge(inputPayload);
+    // Guide de conviction (PR 3) : public déduit + contenus récents du secteur, lecture seule.
+    // Éteint : aucune requête. Erreur de lecture : liste vide (journalisée), jamais un échec.
+    const guide = await entreesGuideConviction({
+      jobId: contentGenJobId,
+      contentType,
+      size: dbJob.targetAudienceSize,
+      org: dbJob.targetAudienceOrganisation,
+      secteurPayload: inputPayload["targetSecteur"],
+      secteurPlan: sujetChaine?.secteurSlug,
+    });
+    const parChaine =
+      sujetChaine !== null &&
+      improvementFeedback === undefined &&
+      (await chaineTraiteCeJob(chaineDoitTraiter(inputPayload, process.env)));
+    const equipeOrchestree =
+      !parChaine &&
+      equipeEditorialeActive() &&
+      interrupteurBlogClaude() &&
+      typeClaudeAutorise(contentType) &&
+      (await equipeEnMarche());
+    const reprise = improvementFeedback !== undefined;
+    // La carte des requêtes est lue ICI, dans un try : une erreur de lecture = repli sur le chemin
+    // d'avant (équipe non construite), jamais un job planté.
+    let carte: Awaited<ReturnType<typeof chargerCarteRequetes>> | undefined;
+    let carteEchec = false;
+    if (equipeOrchestree && !reprise) {
+      try {
+        carte = await chargerCarteRequetes();
+      } catch (err) {
+        carteEchec = true;
+        await logStep(
+          contentGenJobId,
+          "validation",
+          `Équipe éditoriale non lancée (carte des requêtes illisible) : ${err instanceof Error ? err.message : String(err)} — chemin d'avant`,
+          {},
+        ).catch(() => undefined);
+      }
+    }
+    const suiviEquipe =
+      equipeOrchestree && !carteEchec
+        ? new SuiviEquipe(() => coutCumuleJobUsd(contentGenJobId))
+        : undefined;
+    // Plafond de 3,00 $ vérifié avant CHAQUE appel du routeur de ce job (générateur, réparation de
+    // la réponse directe…). Retirée en sortie du traitement (finally plus bas).
+    const retirerPlafondJob = suiviEquipe
+      ? inscrirePlafondJob(contentGenJobId, () => suiviEquipe.verifierPlafond("appel du routeur"))
+      : undefined;
+    cleanupPlafondJob = retirerPlafondJob;
+    let briefEquipe: Brief | undefined;
+    let decisionGardienEquipe: DecisionGardien | undefined;
+    let angleGardien: string | undefined;
+    let debutRegistreEquipe = 0;
+    // Mot-clé verrouillé plus haut : relâché sur tout arrêt avant écriture (sinon il resterait
+    // bloqué 30 min pour rien).
+    const libererVerrouMotCle = async (): Promise<void> => {
+      // Jeton = ce job : le verrou d'un autre job (ou repris après expiration) n'est jamais touché.
+      if (resolvedKeyword) {
+        await releaseKeywordLock(resolvedKeyword, contentGenJobId).catch(() => undefined);
+      }
+    };
+    // Reprise de la boucle qualité : brief et angle du gardien déjà arbitrés, relus dans le journal.
+    const equipePrecedente = prevOutput?.["equipe"] as
+      { brief?: Brief; angle?: unknown } | undefined;
+    const angleRepli =
+      reprise && typeof equipePrecedente?.angle === "string" && equipePrecedente.angle
+        ? equipePrecedente.angle
+        : undefined;
+    // `outputJsonRaw` d'un arrêt : en reprise, l'article est gardé et le journal conserve le brief
+    // et l'angle (sinon la reprise suivante les perdrait).
+    const sortieArret = (journal: JournalEquipe) =>
+      ({
+        ...(reprise ? (prevOutput ?? {}) : {}),
+        equipe: {
+          ...journal,
+          ...(reprise && equipePrecedente?.brief ? { brief: equipePrecedente.brief } : {}),
+          ...(angleRepli ? { angle: angleRepli } : {}),
+        },
+      }) as never;
+    // Reprise arrêtée avant ou pendant la réécriture : ce qui a été dépensé compte pour le plafond
+    // mensuel de la boucle qualité (comme à la fin normale de l'exécution).
+    const compterDepenseReprise = async (): Promise<void> => {
+      if (!reprise || !suiviEquipe) return;
+      await addQualityLoopSpend(
+        await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe),
+        contentGenJobId,
+      );
+    };
+    // Erreur avant la fin d'une étape de l'équipe : le journal est écrit AVANT l'échec du job
+    // (le catch commun ne touche pas à `outputJsonRaw`), puis l'erreur repart telle quelle.
+    const journaliserPuisRelancer = async (err: unknown): Promise<never> => {
+      if (suiviEquipe) {
+        const raison = err instanceof Error ? err.message : String(err);
+        const journal = await suiviEquipe.journal("arret", 0, raison);
+        await prisma.contentGenJob
+          .update({
+            where: { id: contentGenJobId },
+            data: { outputJsonRaw: sortieArret(journal) },
+          })
+          .catch(() => undefined);
+      }
+      throw err;
+    };
+    if (suiviEquipe) {
+      const titreBrief = title || resolvedKeyword || contentType;
+      const briefRepli = equipePrecedente?.brief;
+      if (reprise) debutRegistreEquipe = await coutCumuleJobUsd(contentGenJobId).catch(() => 0);
+      const avant = await avantEcriture(suiviEquipe, {
+        // Reprise de la boucle qualité : même article, déjà arbitré (pas de second brief payé).
+        brief: async () =>
+          reprise
+            ? {
+                statut: "brief" as const,
+                coutUsd: 0,
+                brief:
+                  briefRepli ??
+                  ({
+                    motCle: resolvedKeyword ?? titreBrief,
+                    entites: [],
+                    questions: [],
+                  } as unknown as Brief),
+              }
+            : produireBrief(
+                {
+                  jobId: contentGenJobId,
+                  sujet: titreBrief,
+                  ...(resolvedKeyword ? { motCleVise: resolvedKeyword } : {}),
+                  siPossede: "mise-a-jour",
+                },
+                { carte: carte! },
+              ),
+        gardien: async (brief) =>
+          reprise
+            ? { decision: "feu_vert" as const, raison: "Reprise de la boucle qualité" }
+            : deciderGardien(brief, {
+                carte: carte!,
+                // Aucun embedding du brief avant l'écriture : la carte des requêtes et la FAQ du
+                // site font ce contrôle ; la comparaison sémantique reste faite par le dedup Voyage.
+                voisins: async () => [],
+              }),
+        dossier: async () =>
+          factCheckClaudeActif(contentType)
+            ? constituerPhaseA()
+            : { coutUsd: 0, detail: "sans fact-check" },
+      }).catch(journaliserPuisRelancer);
+      if (avant.statut === "arret") {
+        const journal = await suiviEquipe.journal(avant.issue, 0, avant.raison);
+        await logStep(
+          contentGenJobId,
+          "validation",
+          `Équipe éditoriale : arrêt avant écriture (${avant.issue}) — ${avant.raison}`,
+          {
+            issue: avant.issue,
+          },
+        );
+        await prisma.contentGenJob.update({
+          where: { id: contentGenJobId },
+          data: {
+            // Reprise de la boucle qualité : l'article existe déjà, on le garde pour la relecture.
+            status:
+              reprise && (avant.issue === "relecture_humaine" || avant.issue === "plafond")
+                ? "needs_review"
+                : "cancelled",
+            errorMessage: `Équipe éditoriale (${avant.issue}) : ${avant.raison}`.slice(0, 1000),
+            completedAt: new Date(),
+            outputJsonRaw: sortieArret(journal),
+          },
+        });
+        await compterDepenseReprise();
+        if (reprise && (avant.issue === "relecture_humaine" || avant.issue === "plafond")) {
+          await prisma.reviewQueue
+            .create({ data: { jobId: contentGenJobId, status: "pending" } })
+            .catch(() => undefined);
+        } else {
+          await libererVerrouMotCle();
+        }
+        return;
+      }
+      briefEquipe = avant.brief;
+      // Reprise : le gardien n'est pas rejoué, l'angle persisté à la première passe est réutilisé.
+      angleGardien = avant.angle ?? angleRepli;
+      decisionGardienEquipe = angleGardien
+        ? { decision: "reorienter", angle: angleGardien, raison: "gardien : angle proposé" }
+        : { decision: "feu_vert", raison: "gardien passé" };
+    } else if (!parChaine && equipeEditorialeActive() && factCheckClaudeActif(contentType)) {
+      await constituerPhaseA();
+    }
+
+    const startedAt = Date.now();
+    const genererArticle = (feedbackRenvoi?: string) =>
+      generator.generate({
+        jobId: contentGenJobId,
+        contentType,
+        targetSearchIntent,
+        ...(dossierPreuves ? { dossierPreuves } : {}),
+        ...(templateOverride ? { templateOverride } : {}),
+        ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
+        ...(dbJob.anchorDepartementCode
+          ? { anchorDepartementCode: dbJob.anchorDepartementCode }
+          : {}),
+        ...(dbJob.anchorRegionSlug ? { anchorRegionSlug: dbJob.anchorRegionSlug } : {}),
+        // PH3b — secteur/vertical (pain-matrix), injectés par une campagne pilote
+        // via inputPayload. Absents = pas de contexte douleur (augmentation no-op).
+        ...(typeof inputPayload["targetSecteur"] === "string"
+          ? { targetSecteur: inputPayload["targetSecteur"] }
+          : {}),
+        ...(typeof inputPayload["vertical"] === "string"
+          ? { vertical: inputPayload["vertical"] }
+          : {}),
+        ...(guide.secteur && typeof inputPayload["targetSecteur"] !== "string"
+          ? { targetSecteur: guide.secteur }
+          : {}),
+        ...(guide.targetPublic ? { targetPublic: guide.targetPublic } : {}),
+        ...(guide.contenusRecentsSecteur.length > 0
+          ? { contenusRecentsSecteur: guide.contenusRecentsSecteur }
+          : {}),
+        ...(dbJob.targetAudienceSize ? { targetAudienceSize: dbJob.targetAudienceSize } : {}),
+        ...(dbJob.targetAudienceOrganisation
+          ? { targetAudienceOrganisation: dbJob.targetAudienceOrganisation }
+          : {}),
+        ...(resolvedKeyword ? { primaryKeyword: resolvedKeyword } : {}),
+        ...(improvementFeedback || feedbackRenvoi || angleGardien
+          ? {
+              improvementFeedback: [
+                improvementFeedback,
+                angleGardien
+                  ? `Angle à adopter (le gardien a repéré un risque de doublon avec le site) : ${angleGardien}`
+                  : undefined,
+                feedbackRenvoi,
+              ]
+                .filter((x): x is string => Boolean(x))
+                .join("\n\n"),
+            }
+          : {}),
+        ...(rssSourceName ? { rssSourceName } : {}),
+        ...(rssItemTitle ? { rssItemTitle } : {}),
+        ...(rssItemSummary ? { rssItemSummary } : {}),
+        ...(rssItemLink ? { rssItemLink } : {}),
+      });
+    let output: GeneratorOutput;
+    if (parChaine && sujetChaine) {
+      const r = await produireParChaine({
+        jobId: contentGenJobId,
+        contentType,
+        sujet: sujetChaine,
+      });
+      if (r.issue === "deja_traite") {
+        // Idempotence : issue déjà écrite, rien à repayer, rien à perdre. L'aval a échoué après
+        // l'écriture : le job part en relecture humaine (ou reste annulé), jamais en `failed`.
+        await logStep(contentGenJobId, "validation", `chaîne : déjà traité (${r.etat})`, {});
+        await reprendreEnAvalChaine(contentGenJobId, r.etat, dbJob.status);
+        await libererVerrouMotCle();
+        return;
+      }
+      if (r.issue !== "a_relire") {
+        await terminerJobChaine(contentGenJobId, r, startedAt);
+        await libererVerrouMotCle();
+        if (r.issue === "reporte") {
+          // Reporté au lendemain matin, aucun essai BullMQ consommé ; reprise aux points de reprise.
+          await job.moveToDelayed(
+            prochainMatinParis(new Date(), sujetChaine.n % 90).getTime(),
+            token,
+          );
+          throw new DelayedError();
+        }
+        return;
+      }
+      output = r.sortie;
+    } else if (suiviEquipe) {
+      const premiere = await premiereEcriture(suiviEquipe, async () => {
+        const o = await genererArticle();
+        return { output: o, decision: "écrit", coutUsd: o.totalCostUsd };
+      }).catch(journaliserPuisRelancer);
+      if ("arret" in premiere) {
+        const journal = await suiviEquipe.journal("plafond", 0, premiere.arret);
+        await logStep(contentGenJobId, "validation", `Équipe éditoriale : ${premiere.arret}`, {
+          issue: "plafond",
+        });
+        await prisma.contentGenJob.update({
+          where: { id: contentGenJobId },
+          data: {
+            // Reprise de la boucle qualité : l'article existe déjà, on le garde pour la relecture.
+            status: reprise ? "needs_review" : "cancelled",
+            errorMessage: `Équipe éditoriale (plafond) : ${premiere.arret}`.slice(0, 1000),
+            completedAt: new Date(),
+            outputJsonRaw: sortieArret(journal),
+          },
+        });
+        await compterDepenseReprise();
+        if (reprise) {
+          await prisma.reviewQueue
+            .create({ data: { jobId: contentGenJobId, status: "pending" } })
+            .catch(() => undefined);
+        } else {
+          await libererVerrouMotCle();
+        }
+        return;
+      }
+      output = premiere.output;
+    } else {
+      output = await genererArticle();
+    }
+
+    // B.5 — Validation keyword dans le titre (warning si absent, pas de blocage).
+    if (resolvedKeyword && output.title) {
+      const kwInTitle = validateKeywordInTitle(output.title, resolvedKeyword);
+      if (!kwInTitle) {
+        await logStep(
+          contentGenJobId,
+          "keyword_validation",
+          `Keyword absent du titre (non-bloquant): "${resolvedKeyword}"`,
+          { keyword: resolvedKeyword, title: output.title },
+        );
+      }
+    }
+
+    // B.6 P0-4 — Assignment hero image depuis image-bank (doctrine 0 IA generative).
+    // Pour blog_from_rss, on conserve la hero image RSS si presente (heroImageUrl).
+    // Pour les autres contentTypes, on selectionne dans l'image-bank par module/city/keyword.
+    const heroFromRss = contentType === "blog_from_rss" && Boolean(output.heroImage);
+    // D1 fix (2026-06-15) — `campaignSector` n'existe PAS sur ContentGenJob : le
+    // cast ci-dessous renvoyait TOUJOURS undefined → la hero était sélectionnée
+    // sans vertical (mauvais ciblage image-bank). On dérive le vertical du
+    // `serviceSector` de la campagne, comme le fait déjà la sélection keyword.
+    const campaignSectorForHero = dbJob.campaignId
+      ? ((
+          await prisma.coverageCampaign.findUnique({
+            where: { id: dbJob.campaignId },
+            select: { serviceSector: true },
+          })
+        )?.serviceSector ?? undefined)
+      : undefined;
+    // 2026-07-04 — Hero Unsplash pour les NEWS RSS. Avant, `!resolvedKeyword`
+    // court-circuitait selectHeroImage pour toute news `blog_from_rss` (l'ingestion
+    // RSS ne fournit jamais de `primaryKeyword`) → `featuredImage` restait null sur
+    // 100 % des news → détail sans photo hero ET cartes du hub /actualites sans
+    // miniature (« blocosse », trop textuel). On dérive donc une requête Unsplash du
+    // TITRE RSS (fallback : titre généré) pour les news, exactement comme le blog
+    // obtient sa photo. `selectHeroImage` est agnostique du contentType et garantit
+    // une photo via sa cascade + requête générique de dernier recours.
+    const heroKeyword =
+      resolvedKeyword ??
+      (contentType === "blog_from_rss" ? (rssItemTitle ?? output.title ?? undefined) : undefined);
+    const hero =
+      heroFromRss || !heroKeyword
+        ? null
+        : await selectHeroImage({
+            jobId: contentGenJobId,
+            contentType,
+            ...(campaignSectorForHero ? { vertical: campaignSectorForHero } : {}),
+            primaryKeyword: heroKeyword,
+            ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
+            ...(dbJob.anchorRegionSlug ? { anchorRegionSlug: dbJob.anchorRegionSlug } : {}),
+          });
+    if (hero) {
+      await logStep(contentGenJobId, "hero_image_assigned", `Hero image (${hero.source})`, {
+        source: hero.source,
+        asset_id: hero.assetId,
+        photographer: hero.photographerName,
+      });
+    } else if (!heroFromRss) {
+      await logStep(
+        contentGenJobId,
+        "hero_image_pending",
+        "Aucune image-bank match — Article.featuredImage restera null (Will assigne via admin)",
+        { vertical: campaignSectorForHero ?? null },
+      );
+    }
+
+    await logStep(contentGenJobId, "llm_call", "Generator output ready", {
+      duration_ms: Date.now() - startedAt,
+      quality_score: output.qualityScore,
+      seo_score: output.seoScore,
+      readability_score: output.readabilityScore,
+      total_tokens: output.totalTokens,
+      total_cost_usd: output.totalCostUsd,
+    });
+
+    // Retouches déterministes du texte (réparation directAnswer, plancher d'intent) : une
+    // fonction pour pouvoir les rejouer sur le texte d'un renvoi de l'équipe éditoriale.
+    const retoucherSortie = async (entree: GeneratorOutput): Promise<GeneratorOutput> => {
+      let output = entree;
+      // 4bis-pre0. Réparation directAnswer (P0 auto-publish 2026-07-03) — le gate de
+      // complétude `data-quality-gate` exige ≥ 40 mots ; le PLAN des générateurs le
+      // rend parfois trop court et la boucle d'expansion n'étoffe QUE le corps. On
+      // ré-génère UNIQUEMENT le directAnswer sous plancher via un appel LLM court.
+      // Fail-open & non-régressif (cf. ensure-direct-answer.ts) : aucune altération
+      // si déjà conforme, jamais plus court que l'original.
+      try {
+        const daRepair = await ensureDirectAnswer({
+          current: output.directAnswer,
+          title: output.title || resolvedKeyword || rssItemTitle || "",
+          bodyText: output.bodyText,
+          generate: async (req) => {
+            const r = await routerGenerate({
+              jobId: contentGenJobId,
+              contentType,
+              role: "text",
+              blogClaudeRole: "court",
+              systemPrompt: req.systemPrompt,
+              userPrompt: req.userPrompt,
+              maxTokens: req.maxTokens,
+              temperature: req.temperature,
+            });
+            return { output: r.output, costUsd: r.costUsd };
+          },
+        });
+        if (daRepair.repaired) {
+          output = {
+            ...output,
+            directAnswer: daRepair.directAnswer,
+            totalCostUsd: output.totalCostUsd + daRepair.costUsd,
+          };
+          await logStep(
+            contentGenJobId,
+            "direct_answer_repair",
+            `directAnswer ré-généré (${daRepair.directAnswer.split(/\s+/).filter(Boolean).length} mots, +$${daRepair.costUsd.toFixed(4)})`,
+            { cost_usd: daRepair.costUsd },
+          );
+        }
+      } catch {
+        // Fail-open : aucune altération si la réparation échoue.
+      }
+
+      // 4bis-pre. Intent enforcement déterministe (2026-06-27) — plancher AVANT la
+      // validation d'intent : garantit ≥ 3 sources externes (intents AEO/info) + un
+      // CTA reconnu (transactional). Évite que des contenus par ailleurs bons soient
+      // déviés en needs_review (blockingFail → tier_3) sur des faux positifs de
+      // détection. Fail-open : aucune altération si la sélection échoue. NB : on ne
+      // touche QUE bodyHtml/citations (navigationnel) — bodyText (prose) reste tel
+      // quel pour le plagiat/readability déjà scorés par le generator.
+      try {
+        const enforced = enforceIntentRequirements({
+          intent: targetSearchIntent,
+          bodyHtml: output.bodyHtml,
+          citations: output.citations,
+          ...(output.selectedExternalLinkIds
+            ? { excludeLinkIds: output.selectedExternalLinkIds }
+            : {}),
+          ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
+          ...(dbJob.anchorRegionSlug ? { anchorRegionSlug: dbJob.anchorRegionSlug } : {}),
+        });
+        if (enforced.changed) {
+          output = { ...output, bodyHtml: enforced.bodyHtml, citations: enforced.citations };
+          await logStep(
+            contentGenJobId,
+            "intent_enforcement",
+            `Plancher intent appliqué (+${enforced.sourcesInjected} sources, CTA=${enforced.ctaInjected})`,
+            {
+              intent: targetSearchIntent,
+              sources_injected: enforced.sourcesInjected,
+              cta_injected: enforced.ctaInjected,
+            },
+          );
+        }
+      } catch (err) {
+        await logStep(contentGenJobId, "intent_enforcement", "Enforcement skipped (fail-open)", {
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+      return output;
+    };
+    output = await retoucherSortie(output);
+
+    // PR 12 — suite de l'équipe éditoriale : vérificateur (phase B) → mailleur → éditeur SEO →
+    // conformité (sur le texte final) → rédacteur en chef (publier / renvoyer / abandonner).
+    // Elle remplace, sans les doubler, le fact-check et la fidélité par Claude plus bas.
+    // Éteint : `suiviEquipe` est absent, ce bloc est ignoré.
+    let journalEquipe: JournalEquipe | undefined;
+    const barrieresEquipe: BarriereRelecture[] = [];
+    let sourcesFactCheck: ReadonlyArray<{ url: string; title: string }> | null = null;
+    let factCheckClaudeAboutiSansReserve = false;
+    let coutFactCheckUsd = 0;
+    const nomCampagneJourneeIA = dbJob.campaignId
+      ? ((
+          await prisma.coverageCampaign
+            .findUnique({ where: { id: dbJob.campaignId }, select: { name: true } })
+            .catch(() => null)
+        )?.name ?? null)
+      : null;
+    if (suiviEquipe && briefEquipe) {
+      const briefFin = briefEquipe;
+      let liensRapport: ReadonlyArray<LienControle> = [];
+      let barriereB: BarriereRelecture | null = null;
+      const depsFidelite = {
+        rechercherFiches: rechercherFichesPertinentes,
+        juger: jugerAvecClaude,
+        faitsOffre: faitsReferenceOffre,
+      };
+      const fin = await apresEcriture<GeneratorOutput>(suiviEquipe, output, {
+        verificateurB: async (o) => {
+          if (!factCheckClaudeActif(contentType)) {
+            return { output: o, decision: "fact-check Claude éteint" };
+          }
+          const d = await decisionFactCheckClaude(
+            {
+              jobId: contentGenJobId,
+              contentType,
+              texte: [o.title, o.directAnswer, o.bodyHtml, ...o.faq.map((f) => f.answer)].join(
+                ". ",
+              ),
+            },
+            undefined,
+            dossierPreuves ? { dossier: dossierPreuves } : {},
+          );
+          sourcesFactCheck = d.sources;
+          coutFactCheckUsd += d.coutUsd;
+          factCheckClaudeAboutiSansReserve = d.barriere === null;
+          barriereB = d.barriere;
+          await logStep(
+            contentGenJobId,
+            "validation",
+            d.barriere
+              ? `Fact-check par Claude : ${d.barriere.libelle}`
+              : `Fact-check par Claude : ${d.affirmations} affirmation(s) vérifiée(s), ${d.sources.length} source(s)`,
+            { affirmations: d.affirmations, recherches: d.recherches, cout_usd: d.coutUsd },
+          );
+          return {
+            output: o,
+            decision: d.barriere ? "non vérifié" : "vérifié",
+            coutUsd: d.coutUsd,
+            ...(d.barriere ? { detail: d.barriere.libelle } : {}),
+          };
+        },
+        mailleur: async (o) => {
+          const r = await mailler(o);
+          liensRapport = r.liens;
+          return r;
+        },
+        editeurSeo: (o) => editerSeoSortie(contentGenJobId, o, briefFin, { contentType }),
+        conformite: (o) =>
+          conformiteSortie(contentGenJobId, contentType, o, depsFidelite, {
+            financementPublicAutorise: financementPublicCitable(),
+          }),
+        enChef: (o, ctx) =>
+          enChefSortie(o, {
+            jobId: contentGenJobId,
+            contentType,
+            brief: briefFin,
+            dossier: dossierPreuves,
+            gardien: decisionGardienEquipe,
+            liens: liensRapport,
+            conformite: ctx.conformite,
+            renvoisFaits: ctx.renvoisFaits,
+            coutDepenseUsd: ctx.coutDepenseUsd,
+            journeeIA: {
+              output: o,
+              inputPayload: dbJob.inputPayload,
+              campaignName: nomCampagneJourneeIA,
+            },
+          }),
+        renvoyer: async (o, renvois) => {
+          const reecrire = renvois.some((r) =>
+            ["redacteur", "architecte", "verificateur"].includes(r.role),
+          );
+          if (!reecrire) {
+            // Mailleur / éditeur SEO seuls : rien à réécrire, un nouveau tour payerait pour le même texte.
+            throw new Error(
+              "Renvoi sans réécriture possible (mailleur / éditeur SEO) : relecture humaine",
+            );
+          }
+          // Le texte va changer : la vérification du tour précédent ne vaut plus pour lui. Sans
+          // cette remise à zéro, un arrêt avant la phase B du tour suivant (plafond, erreur) laisserait
+          // le marqueur « fact-check abouti » et les sources de l'ancien texte sur un texte non vérifié.
+          factCheckClaudeAboutiSansReserve = false;
+          sourcesFactCheck = null;
+          barriereB = null;
+          const nouveau = await retoucherSortie(await genererArticle(consigneRenvoi(renvois)));
+          return {
+            output: nouveau,
+            decision: "réécrit",
+            coutUsd: nouveau.totalCostUsd,
+            detail: renvois.map((r) => `${r.role}:${r.criteres.join("+")}`).join(" ; "),
+          };
+        },
+      });
+      output = fin.output;
+      // Abandon par le rédacteur en chef APRÈS écriture : l'article reste en relecture, donc le
+      // verrou du mot-clé est GARDÉ (il expire seul, ou est relâché à la publication).
+      if (fin.statut === "stop") {
+        barrieresEquipe.push({
+          code: "equipe-editoriale",
+          libelle: `Équipe éditoriale (${fin.issue}) : ${fin.raison}`,
+          detail: { issue: fin.issue, causes: fin.causes.slice(0, 5) },
+        });
+      }
+      if (barriereB) barrieresEquipe.push(barriereB);
+      journalEquipe = await suiviEquipe.journal(
+        fin.statut === "publier" ? "publier" : fin.issue,
+        fin.renvois,
+        fin.statut === "stop" ? fin.raison : undefined,
+      );
+      await logStep(
+        contentGenJobId,
+        "validation",
+        `Équipe éditoriale : ${journalEquipe.issue} (${fin.renvois} renvoi(s), ${journalEquipe.coutTotalUsd.toFixed(2)} $)`,
+        { issue: journalEquipe.issue, renvois: fin.renvois, cout_usd: journalEquipe.coutTotalUsd },
+      );
+    }
+
+    // 4bis. Anti-plagiarism shingling Jaccard (§ 10.1 master prompt v1.7).
+    // Comparaison vs top 50 articles publiés récents. Seuils DB-managed via
+    // ContentGenConfig.policies (plagiat 0.30 interne / 0.10 RSS).
+    const policies = await readContentGenConfig<PoliciesConfig>("policies", {});
+    const plagiarismThreshold =
+      contentType === "blog_from_rss"
+        ? (policies.plagiarismJaccardRss ?? PLAGIARISM_THRESHOLD_RSS_DEFAULT)
+        : (policies.plagiarismJaccardInternal ?? PLAGIARISM_THRESHOLD_DEFAULT);
+    const corpus = await loadPlagiarismCorpus(
+      policies.plagiarismCorpusSize ?? PLAGIARISM_CORPUS_SIZE,
+    );
+    const plagiarism = checkPlagiarism(output.bodyText, corpus, plagiarismThreshold);
+    await logStep(
+      contentGenJobId,
+      "plagiarism_check",
+      plagiarism.passed
+        ? `Plagiarism OK (max=${plagiarism.maxSimilarity.toFixed(3)} < ${plagiarismThreshold})`
+        : `Plagiarism BLOCKED (max=${plagiarism.maxSimilarity.toFixed(3)} ≥ ${plagiarismThreshold})`,
+      {
+        max_similarity: plagiarism.maxSimilarity,
+        threshold: plagiarismThreshold,
+        passed: plagiarism.passed,
+        top_matches: plagiarism.topMatches.map((m) => ({
+          corpus_id: m.corpusId,
+          similarity: m.similarity,
+        })),
+        corpus_size: corpus.size,
+      },
+    );
+
+    // 4ter. Intent alignment validator (§ 26.3 master prompt v1.7).
+    // hardFails downgrade tier → tier_3_noindex_nofollow. Warnings = info only.
+    const intent = validateIntentAlignment({
+      intent: targetSearchIntent,
+      slug: output.slug,
+      title: output.title,
+      metaDescription: output.metaDescription,
+      bodyHtml: output.bodyHtml,
+      hasLocalBusinessJsonLd: targetSearchIntent === "local" && Boolean(dbJob.anchorVilleSlug),
+      hasGeoMeta: Boolean(dbJob.anchorVilleSlug || dbJob.anchorRegionSlug),
+      hasComparisonTable: /<table[\s>]/i.test(output.bodyHtml),
+      // SSOT détection CTA — reconnaît les vraies pages de conversion Axion-IA
+      // (/audit, /formations, /interventions, /implementations, /un-a-un…) en plus
+      // de reserver/appel/contact, et le CTA de repli injecté par l'enforcement.
+      hasPrimaryCta: hasRecognizedCta(output.bodyHtml),
+      // CORRECTIF 2026-06-20 — le tableau `output.citations` n'est rempli que si
+      // le LLM remplit explicitement le champ JSON `citations` (quasi jamais), ce
+      // qui faisait échouer le hard-gate « Intent informational sans citations »
+      // ALORS QUE le body contient bien ≥4 liens d'autorité injectés par
+      // `appendSourcesSection`/`injectExternalLinks` → demote tier_3_noindex +
+      // needs_review à tort. On prend le max avec le nombre RÉEL de liens externes
+      // présents dans le body rendu (aligné avec le scorer SEO + le commentaire du
+      // validator « max(citationCount, liens externes) »).
+      citationCount: Math.max(
+        output.citations.length,
+        (output.bodyHtml.match(/<a\b[^>]*href=["']https?:\/\//gi) ?? []).length,
+      ),
+    });
+    await logStep(
+      contentGenJobId,
+      "intent_check",
+      intent.aligned
+        ? `Intent aligned (${intent.warnings.length} warnings)`
+        : `Intent MISALIGNED (${intent.hardFails.length} hardFails)`,
+      {
+        aligned: intent.aligned,
+        intent: targetSearchIntent,
+        warnings: intent.warnings,
+        hard_fails: intent.hardFails,
+      },
+    );
+
+    // B.7 P0-6 — Couche A.3 outline SimHash dedup (post-IA pre-publish).
+    // Compare outline (sequence h2/h3) vs corpus 1000 derniers publies sur 365j.
+    // Verdict duplicate_template (Hamming <= 4) → flag pour review humain
+    // (downgrade tier_3 + status pending). Similar (5-8) → publish OK + log warn.
+    const outlineDedup = await checkOutlineDedup({ bodyHtml: output.bodyHtml });
+    await logStep(
+      contentGenJobId,
+      "dedup_check",
+      outlineDedup.verdict === "duplicate_template"
+        ? `Outline DUPLICATE (Hamming ${outlineDedup.minDistance} vs ${outlineDedup.matchedArticleId})`
+        : `Outline ${outlineDedup.verdict} (Hamming ${outlineDedup.minDistance})`,
+      {
+        verdict: outlineDedup.verdict,
+        outline_simhash: outlineDedup.outlineSimhash,
+        min_distance: outlineDedup.minDistance,
+        matched_article_id: outlineDedup.matchedArticleId,
+      },
+    );
+    // 2026-07-04 — Les NEWS (`blog_from_rss`) partagent LÉGITIMEMENT une structure
+    // de brève (directAnswer AEO + 3-6 h2 + FAQ + point clé), ce qui produit un
+    // outline SimHash quasi identique (Hamming 0) d'une news à l'autre. L'outline-
+    // dedup — conçu contre le template-farming doorway des pages LONGUES (villes) —
+    // les classait donc TOUTES `duplicate_template` → `blockingFail` → tier_3 +
+    // needs_review, alors que ce sont des CONTENUS distincts (plagiat ~0.04,
+    // topic-fingerprint distinct, anti-régurgitation RSS OK). C'était la cause du
+    // backlog de news non auto-publiées. On EXEMPTE les news de ce gate : leur
+    // anti-duplication reste couverte par le plagiat lexical Jaccard + le dedup
+    // sémantique Voyage (topicDuplicateFail) + l'anti-régurgitation source RSS.
+    const outlineBlockingFail =
+      outlineDedup.verdict === "duplicate_template" && contentType !== "blog_from_rss";
+
+    // P0 2026-06-13 (décision Will) — Gate « fautes DURES » : un contenu avec une
+    // donnée fausse ne doit PAS être publié (même en noindex), car une donnée
+    // fausse indexée érode la confiance SEO du domaine entier. On RETIENT
+    // l'article pour correction humaine (needs_review) au lieu de le publier.
+    //
+    // Fautes dures retenues :
+    //   - Interdits de doctrine sur TOUTE la surface (titre, méta, slug, réponse
+    //     directe, FAQ, point clé, avis d'expert, tags, alt/title, corps) :
+    //     Qualiopi, CPF, financement 100 %, faux partenariats, Grenoble,
+    //     « garanti »… (module `lib/contenu/interdits-publication`). Audit
+    //     24/10/2026 : seul le SIREN bloquait, le reste baissait seulement la note.
+    //   - SIREN/SIRET/RCS : un identifiant légal inventé est un problème de
+    //     conformité/confiance (le vrai n'est qu'un placeholder). Quasi zéro
+    //     faux-positif (9/14 chiffres consécutifs en prose = rare).
+    //   - Prix non-SSOT : DÉSACTIVÉ par défaut (`hard_fault_gate.retainNonSsotPrice`)
+    //     car `findNonSsotPrices` extrait le chiffre de TOUT montant € (ex.
+    //     « 35 millions d'euros » → 35), omniprésent en contenu RGPD/AI Act →
+    //     faux-positifs massifs. Ces prix restent en tier_3 noindex (non publié
+    //     à l'index) via le generator. Flippable par Will si besoin.
+    // Les autres écarts doctrine (naming, ratio, hype) gardent le comportement
+    // actuel (downgrade tier, publication normale).
+    const hardFaultGate = await readContentGenConfig<{ retainNonSsotPrice?: boolean }>(
+      "hard_fault_gate",
+      {},
+    );
+    const doctrine = await checkDoctrine(output.bodyText);
+    const violationsSurface = detecterInterditsSurface(surfaceDepuisSortie(output), {
+      actualite: contentType === "blog_from_rss",
+      financementPublicAutorise: financementPublicCitable(),
+    });
+    const doctrineHardFaults = fautesDures(doctrine, violationsSurface, {
+      retainNonSsotPrice: hardFaultGate.retainNonSsotPrice === true,
+    });
+    const doctrineHardFail = doctrineHardFaults.length > 0;
+    await logStep(
+      contentGenJobId,
+      "doctrine_check",
+      doctrineHardFail
+        ? `Doctrine HARD FAULT → retenu pour correction : ${doctrineHardFaults.map((v) => (v.champ ? `${v.code}@${v.champ}` : v.code)).join(", ")}`
+        : "Doctrine hard-fault OK (interdits/SIREN/prix)",
+      {
+        hard_fault: doctrineHardFail,
+        faults: doctrineHardFaults.map((v) => (v.champ ? `${v.code}@${v.champ}` : v.code)),
+      },
+    );
+
+    // Audit 24/10/2026 (lot L2) — barrières de RELECTURE : section indisponible,
+    // sections manquantes au plan, soft-404, moins de 850 mots (articles longs),
+    // aucun fait de la base, accroche trop proche d'un article publié. Elles
+    // envoient en `needs_review` (via `blockingFail`) et ne touchent JAMAIS au
+    // niveau d'indexation (décision Will « tout indexable »).
+    const barrieresRelecture = evaluerBarrieresRelecture({
+      contentType,
+      output,
+      corpus,
+      ancreVille: Boolean(dbJob.anchorVilleSlug),
+    });
+    barrieresRelecture.push(...barrieresEquipe);
+
+    // Vague 3 (11/11/2026) — contrôle de FIDÉLITÉ aux fiches (`CONTENT_FIDELITY_CHECK`, ÉTEINT
+    // par défaut ; « dry-run » = journal seul). Actif : envoie en RELECTURE, jamais de
+    // suppression ni de dépublication. Fail-open. Cf. docs/knowledge/CONTROLE-FIDELITE.md.
+    const modeFidelite = modeControleFidelite();
+    if (modeFidelite !== "eteint") {
+      try {
+        const decision = await decisionFidelite({
+          mode: modeFidelite,
+          kbEntryIds: output.kbEntryIds,
+          bodyHtml: output.bodyHtml,
+          lireFiches: async (ids) => {
+            const fichesKb = await prisma.knowledgeTranslation.findMany({
+              where: { entryId: { in: [...ids] }, locale: "fr" },
+              select: { entryId: true, title: true, body: true, bodyText: true },
+            });
+            return fichesKb.map((t) => ({
+              id: t.entryId,
+              titre: t.title,
+              texte: t.bodyText || t.body,
+            }));
+          },
+        });
+        if (decision.executee) {
+          const barriereFidelite = decision.barriere;
+          await logStep(
+            contentGenJobId,
+            "validation",
+            barriereFidelite
+              ? `Contrôle de fidélité (${modeFidelite === "actif" ? "actif" : "essai à blanc, sans effet"}) : ${barriereFidelite.libelle}`
+              : `Contrôle de fidélité (${modeFidelite}) : aucune affirmation à relire (${decision.fiches} fiches)`,
+            { mode: modeFidelite, fiches: decision.fiches, ...(barriereFidelite?.detail ?? {}) },
+          );
+          if (decision.aAjouter) barrieresRelecture.push(decision.aAjouter);
+        }
+      } catch (err) {
+        await logStep(
+          contentGenJobId,
+          "validation",
+          `Contrôle de fidélité ignoré (erreur de lecture des fiches) : ${err instanceof Error ? err.message : String(err)}`,
+          { mode: modeFidelite, erreur: true },
+        );
+      }
+    }
+
+    // K5 — contrôle de fidélité PAR CLAUDE (`CONTENT_FIDELITY_CHECK` = exactement « true » ;
+    // ÉTEINT par défaut : aucun appel, aucune clé ajoutée). FAIL-CLOSED : contradiction, erreur,
+    // plafond atteint ou réponse inexploitable ajoutent une barrière → needs_review, jamais de
+    // publication par défaut. Coût compté dans le budget Claude existant (porte blog-claude).
+    let coutFideliteLlmUsd = 0;
+    let statutFideliteLlm: string | null = null;
+    if (controleFideliteLlmActif() && !suiviEquipe) {
+      let d: DecisionFideliteLlm;
+      try {
+        d = await decisionFideliteLlm(
+          {
+            actif: true,
+            jobId: contentGenJobId,
+            contentType,
+            output,
+            kbEntryIds: output.kbEntryIds,
+          },
+          {
+            rechercherFiches: rechercherFichesPertinentes,
+            juger: jugerAvecClaude,
+            faitsOffre: faitsReferenceOffre,
+          },
+        );
+      } catch (err) {
+        d = {
+          executee: true,
+          fiches: 0,
+          verdict: null,
+          coutUsd: 0,
+          barriere: barriereFideliteLlm({
+            erreur: err instanceof Error ? err.message : String(err),
+          }),
+        };
+      }
+      coutFideliteLlmUsd = d.coutUsd;
+      statutFideliteLlm = d.verdict?.statut ?? "erreur";
+      await logStep(
+        contentGenJobId,
+        "validation",
+        d.barriere
+          ? `Contrôle de fidélité par Claude : ${d.barriere.libelle}`
+          : `Contrôle de fidélité par Claude : conforme (${d.fiches} fiches)`,
+        { fiches: d.fiches, cout_usd: d.coutUsd, ...(d.barriere?.detail ?? {}) },
+      );
+      if (d.barriere) barrieresRelecture.push(d.barriere);
+    } else if (modeFidelite === "actif" && !suiviEquipe) {
+      await logStep(
+        contentGenJobId,
+        "validation",
+        "Contrôle de fidélité par Claude éteint : CONTENT_FIDELITY_CHECK doit valoir exactement « true »",
+        {},
+      );
+    }
+
+    // PR 5 — fact-check par Claude avec recherche web (`CONTENT_GEN_FACTCHECK_CLAUDE`, ÉTEINT
+    // par défaut : le bloc ne s'exécute pas et rien ne change). Allumé : une affirmation non
+    // vérifiée, une erreur, un plafond atteint ou une recherche indisponible ajoutent une
+    // barrière de relecture (article NON publié) ; jamais de repli sur OpenAI/Perplexity.
+    // Les sources trouvées (URL) sont gardées dans `sourcesFactCheck` du résultat persisté.
+    if (factCheckClaudeActif(contentType) && !suiviEquipe) {
+      const decisionFc = await decisionFactCheckClaude(
+        {
+          jobId: contentGenJobId,
+          contentType,
+          texte: [
+            output.title,
+            output.directAnswer,
+            output.bodyHtml,
+            ...output.faq.map((f) => f.answer),
+          ].join(". "),
+        },
+        undefined,
+        dossierPreuves ? { dossier: dossierPreuves } : {},
+      );
+      sourcesFactCheck = decisionFc.sources;
+      coutFactCheckUsd = decisionFc.coutUsd;
+      factCheckClaudeAboutiSansReserve = decisionFc.barriere === null;
+      await logStep(
+        contentGenJobId,
+        "validation",
+        decisionFc.barriere
+          ? `Fact-check par Claude : ${decisionFc.barriere.libelle}`
+          : `Fact-check par Claude : ${decisionFc.affirmations} affirmation(s) vérifiée(s), ${decisionFc.sources.length} source(s)`,
+        {
+          affirmations: decisionFc.affirmations,
+          recherches: decisionFc.recherches,
+          cout_usd: decisionFc.coutUsd,
+          ...(decisionFc.barriere?.detail ?? {}),
+        },
+      );
+      if (decisionFc.barriere) barrieresRelecture.push(decisionFc.barriere);
+    }
+
+    // Offre « Journée IA » : jamais de publication automatique, quelle que soit la note.
+    // Le job part en relecture humaine (`blockingFail`), l'approbation manuelle reste possible.
+    const barriereJourneeIa = barriereJourneeIA({
+      output,
+      inputPayload: dbJob.inputPayload,
+      campaignName: nomCampagneJourneeIA,
+    });
+    if (barriereJourneeIa) barrieresRelecture.push(barriereJourneeIa);
+
+    const barrieresFail = barrieresRelecture.length > 0;
+    if (barrieresFail) {
+      await logStep(
+        contentGenJobId,
+        "validation",
+        `Barrières de relecture : ${barrieresRelecture.map((b) => b.code).join(", ")}`,
+        {
+          barrieres: barrieresRelecture.map((b) => ({
+            code: b.code,
+            libelle: b.libelle,
+            ...(b.detail ?? {}),
+          })),
+        },
+      );
+    }
+
+    // Observation du vouvoiement (lot R6, 08/11/2026) : JOURNALISÉE seulement. Elle n'entre
+    // ni dans `barrieresFail`, ni dans `blockingFail` : la publication automatique et le
+    // niveau d'indexation ne changent pas.
+    const tutoiement = observerTutoiement(output);
+    if (tutoiement) {
+      await logStep(
+        contentGenJobId,
+        "validation",
+        `Observation (sans effet sur la publication) : texte au tutoiement, ${tutoiement.occurrences} occurrences`,
+        { observation: "tutoiement", ...tutoiement },
+      );
+    }
+
+    // #2 2026-06-14 — Dedup SÉMANTIQUE cross-entry (topic-fingerprint Voyage).
+    // Détecte la redondance THÉMATIQUE (même sujet, mots différents) que le
+    // plagiat lexical Jaccard rate — notamment 2 sources RSS couvrant le même
+    // événement, rédigées différemment. Fail-soft : sans clé Voyage / embedding
+    // stub / erreur réseau → fingerprint null → aucun blocage (zéro régression).
+    // Comparé à TOUT l'historique publié porteur d'un fingerprint (cap 50 000 =
+    // ~7 ans à 20/j). Anti-doublon DURABLE : une relance même des mois/années
+    // plus tard est comparée aux anciens articles, pas seulement aux ~300
+    // récents (~15 j). Hamming 64-bit = négligeable même sur des dizaines de
+    // milliers de fingerprints ; la requête ne tourne qu'1×/génération.
+    const topicText = `${output.title}\n\n${output.bodyText}`.slice(0, 4000);
+    const topicFingerprint = await computeTopicFingerprint(topicText);
+    let topicDuplicateFail = false;
+    if (topicFingerprint) {
+      // Corpus léger (fingerprint + id) pour la comparaison de masse ; le
+      // titre/slug de l'article le plus proche n'est résolu qu'en cas de doublon
+      // (1 requête ciblée) → pas de jointure sur 50 000 lignes à chaque job.
+      const recentFp = await prisma.article.findMany({
+        where: {
+          status: "published",
+          topicFingerprint: { not: null },
+          NOT: { generatedByJobId: contentGenJobId },
+        },
+        orderBy: { publishedAt: "desc" },
+        take: 50_000,
+        select: { topicFingerprint: true, id: true },
+      });
+      const fpCorpus = recentFp
+        .filter(
+          (r): r is { topicFingerprint: string; id: string } =>
+            typeof r.topicFingerprint === "string",
+        )
+        .map((r) => ({ fingerprint: r.topicFingerprint, id: r.id }));
+      const topicVerdict = classifyTopicDuplicateWithSource(topicFingerprint, fpCorpus);
+      topicDuplicateFail = topicVerdict.verdict === "duplicate";
+      const similarityPct = hammingToSimilarityPct(topicVerdict.minDistance);
+      // Log LISIBLE : « bloqué car trop proche de « <titre> » (X %) » au lieu de
+      // « Hamming 6 ». On résout le titre/slug FR de l'article le plus proche
+      // UNIQUEMENT quand il y en a un (doublon ou similaire) — 1 requête ciblée.
+      let nearestTitle: string | null = null;
+      let nearestSlug: string | null = null;
+      if (topicVerdict.nearest && topicVerdict.verdict !== "ok") {
+        const near = await prisma.articleTranslation.findFirst({
+          where: { articleId: topicVerdict.nearest.id, locale: "fr" },
+          select: { slug: true, title: true },
+        });
+        if (near) {
+          nearestTitle = near.title;
+          nearestSlug = near.slug;
+        }
+      }
+      const nearestLabel = nearestTitle
+        ? `« ${nearestTitle} » (/${nearestSlug})`
+        : "un article existant";
+      const dedupMessage =
+        topicVerdict.verdict === "duplicate"
+          ? `Dedup sémantique (Voyage) : trop similaire à ${nearestLabel} — ${similarityPct} % → déclassé en noindex`
+          : topicVerdict.verdict === "similar"
+            ? `Dedup sémantique (Voyage) : proche de ${nearestLabel} — ${similarityPct} % (à surveiller)`
+            : "Dedup sémantique (Voyage) : sujet original, aucun doublon proche";
+      await logStep(contentGenJobId, "dedup_check", dedupMessage, {
+        verdict: topicVerdict.verdict,
+        min_distance: topicVerdict.minDistance,
+        similarity_pct: similarityPct,
+        nearest_slug: nearestSlug,
+        nearest_title: nearestTitle,
+      });
+    }
+
+    // PH1+PH2 (plan §2/§4) — Profil qualité + benefit-gate COMMERCIAL-ONLY.
+    // DORMANT par défaut : flag `QUALITY_PROFILES_ENABLED` (profil) + config
+    // `benefit_gate.enabled` (gate). Les 2 OFF ⇒ qualityProfile=null ⇒ AUCUNE
+    // lecture config supplémentaire ⇒ benefitFail=false ⇒ blockingFail bit-à-bit
+    // identique à l'actuel. Calculé AVANT blockingFail car le benefit-gate en est
+    // un membre conditionnel.
+    const qualityProfile =
+      process.env.QUALITY_PROFILES_ENABLED === "true"
+        ? resolveQualityProfile(contentType, targetSearchIntent)
+        : null;
+    // Config gate lue UNIQUEMENT pour le profil commercial (zéro surcoût sinon).
+    const benefitGateConfig =
+      qualityProfile === "commercial"
+        ? await readContentGenConfig<{ enabled: boolean; minScore?: number; llmJudge?: boolean }>(
+            "benefit_gate",
+            { enabled: false },
+          )
+        : { enabled: false, minScore: undefined as number | undefined, llmJudge: false };
+    // PH2 — benefit-concreteness UNIQUEMENT commercial + gate ON. fail-open : un
+    // score faible ne bloque QUE s'il a été évalué (le corpus informationnel/AEO
+    // n'est jamais évalué → jamais désindexé).
+    const benefitGateActive = qualityProfile === "commercial" && benefitGateConfig.enabled === true;
+    const benefit = benefitGateActive ? evaluateBenefitConcreteness(output.bodyText) : null;
+    const benefitMin =
+      benefitGateConfig.minScore ?? QUALITY_PROFILE_GATES.commercial.benefitMin ?? 70;
+    // PH3 — juge LLM COST-TRACKÉ (provider-router), DORMANT : seulement si benefit
+    // évalué (commercial + gate ON) ET flag `benefit_gate.llmJudge` ON ET un
+    // sectorPainContext résolu (pain-matrix) depuis le job (targetSecteur + vertical
+    // que le pilote injecte). fail-open : juge null (skip/erreur réseau) → ignoré.
+    const painCtx =
+      benefit !== null &&
+      benefitGateConfig.llmJudge === true &&
+      typeof inputPayload["targetSecteur"] === "string" &&
+      typeof inputPayload["vertical"] === "string"
+        ? getSectorPainContext(
+            inputPayload["targetSecteur"] as Secteur,
+            inputPayload["vertical"] as Verticale,
+          )
+        : undefined;
+    const benefitJudge = painCtx
+      ? await judgeBenefitConcreteness({
+          content: output.bodyText,
+          context: {
+            painStatement: painCtx.painStatement,
+            benefitMeasured: painCtx.benefitMeasured,
+            sectorLexicon: painCtx.sectorLexicon,
+          },
+          jobId: contentGenJobId,
+          contentType,
+        })
+      : null;
+    const benefitFail =
+      benefit !== null &&
+      (benefit.score < benefitMin || (benefitJudge !== null && !benefitJudge.passed));
+    if (qualityProfile) {
+      await logStep(contentGenJobId, "validation", `Quality profile: ${qualityProfile}`, {
+        quality_profile: qualityProfile,
+        content_type: contentType,
+        search_intent: targetSearchIntent,
+        benefit_gate_active: benefitGateActive,
+        benefit_score: benefit?.score ?? null,
+        benefit_fail: benefitFail,
+      });
+    }
+
+    // Tier final : downgrade tier_3 si plagiat OR intent hardFails OR outline dup
+    // OR faute dure doctrine OR doublon sémantique OR benefit-gate (commercial).
+    // Sinon indexationTier generator.
+    const blockingFail =
+      !plagiarism.passed ||
+      !intent.aligned ||
+      outlineBlockingFail ||
+      doctrineHardFail ||
+      topicDuplicateFail ||
+      barrieresFail ||
+      benefitFail;
+    const finalIndexationTier = blockingFail ? "tier_3_noindex_nofollow" : output.indexationTier;
+
+    // Log LISIBLE de la CAUSE du déclassement noindex — dit clairement QUI a
+    // déclassé (Voyage vs plagiat vs structure vs doctrine vs …), en français
+    // simple, pour le pilotage admin. Ne s'affiche qu'en cas de déclassement.
+    if (blockingFail) {
+      const blockCauses: string[] = [];
+      if (topicDuplicateFail)
+        blockCauses.push("Dedup sémantique Voyage (même sujet qu'un article existant)");
+      if (!plagiarism.passed) blockCauses.push("Plagiat lexical (texte trop proche d'un existant)");
+      if (outlineBlockingFail) blockCauses.push("Structure trop proche (plan H2/H3 d'un existant)");
+      if (!intent.aligned) blockCauses.push("Intention de recherche non respectée");
+      if (doctrineHardFail)
+        blockCauses.push(
+          "Doctrine (mots interdits : Qualiopi, CPF, financement, partenariat, garanti, SIREN, prix…)",
+        );
+      for (const b of barrieresRelecture) blockCauses.push(b.libelle);
+      if (benefitFail) blockCauses.push("Bénéfice concret insuffisant");
+      // Fix 2026-08-15 — le journal annonçait un déclassement « en noindex »
+      // qui n'a plus lieu à la publication : `content-publish-worker.ts` force
+      // `tier_1_indexable` depuis la décision Will du 2026-06-17. Ce que ce
+      // verdict produit réellement, c'est un `blockingFail` → le job part en
+      // `needs_review` au lieu de s'auto-publier. Le message le dit désormais.
+      await logStep(
+        contentGenJobId,
+        "validation",
+        `Publication automatique refusée — cause${blockCauses.length > 1 ? "s" : ""} : ${blockCauses.join(" + ")}`,
+        {
+          causes: blockCauses,
+          computed_tier: "tier_3_noindex_nofollow",
+          auto_publish_blocked: true,
+        },
+      );
+    }
+
+    // 5. Update job + persist outputs (Sprint 2 Day 5 — Article DB row insert).
+    // `outputJsonRaw` est la source de vérité que `content-publish-worker.ts`
+    // lit pour créer la row Article. Sans ça, la publication throwait
+    // « ContentGenJob has no outputJsonRaw » en prod.
+    const persistedOutput = {
+      ...output,
+      // PH1/PH2 dormant : présents UNIQUEMENT si flag(s) ON (sinon clés ABSENTES
+      // ⇒ persistedOutput bit-à-bit identique à l'actuel). `qualityProfile` et le
+      // calcul benefit sont résolus plus haut (avant blockingFail).
+      ...(qualityProfile ? { qualityProfile } : {}),
+      ...(benefit ? { benefitConcretenessScore: benefit.score } : {}),
+      finalIndexationTier,
+      intentAligned: intent.aligned,
+      intentWarnings: intent.warnings,
+      intentHardFails: intent.hardFails,
+      plagiarismMaxSimilarity: plagiarism.maxSimilarity,
+      plagiarismThreshold,
+      plagiarismCorpusSize: corpus.size,
+      // Hero image — Unsplash primaire (Option A 2026-06-16) ou image-bank fallback.
+      // content-publish-worker lit ces champs et les persiste dans Article.featuredImage
+      // + featuredImagePhotographerName/Url (attribution CGU §6, Unsplash uniquement).
+      heroImageAssetId: hero?.assetId ?? null,
+      heroImageFilePath: hero?.url ?? null,
+      heroImageAlt: hero?.alt ?? null,
+      heroImageSource: hero?.source ?? null,
+      heroImagePhotographerName: hero?.photographerName ?? null,
+      heroImagePhotographerUrl: hero?.photographerUrl ?? null,
+      // B.7 P0-6 — Outline SimHash + verdict dedup.
+      outlineSimhash: outlineDedup.outlineSimhash,
+      outlineDedupVerdict: outlineDedup.verdict,
+      outlineDedupMatchedArticleId: outlineDedup.matchedArticleId,
+      // #2 2026-06-14 — Fingerprint sémantique (persisté sur Article au publish
+      // pour alimenter la dedup cross-entry des prochaines générations).
+      topicFingerprint,
+      // PR 5 — sources du fact-check par Claude (clé ABSENTE tant que le drapeau est éteint).
+      ...(sourcesFactCheck ? { sourcesFactCheck, coutFactCheckUsd } : {}),
+      // PR 12 — journal de l'équipe éditoriale (clé ABSENTE tant que le drapeau est éteint).
+      // `angle` (facultatif) : l'angle du gardien, relu par la reprise de la boucle qualité.
+      ...(journalEquipe
+        ? {
+            equipe: {
+              ...journalEquipe,
+              brief: briefEquipe,
+              ...(angleGardien ? { angle: angleGardien } : {}),
+            },
+          }
+        : {}),
+      ...(statutFideliteLlm
+        ? { fideliteLlm: { statut: statutFideliteLlm, coutUsd: coutFideliteLlmUsd } }
+        : {}),
+      // Preuve de vérification : seule sa présence permet de sauter le fact-check d'avant
+      // et de publier (cf. content-publish-worker, content-fact-check-worker).
+      ...(factCheckClaudeAboutiSansReserve ? { [MARQUEUR_FACT_CHECK_CLAUDE]: true } : {}),
+      // Lot L2 — barrières de relecture franchies (traçabilité console).
+      ...(barrieresFail
+        ? {
+            barrieresRelecture: barrieresRelecture.map((b) => ({
+              code: b.code,
+              libelle: b.libelle,
+            })),
+          }
+        : {}),
+      // P0 2026-06-13 — Traçabilité des fautes dures (SIREN/prix non-SSOT) ayant
+      // retenu l'article pour correction humaine.
+      doctrineHardFaults: doctrineHardFaults.map((v) => ({
+        pattern: v.code,
+        reason: [v.champ ? `champ « ${v.champ} »` : null, v.extrait ? `« ${v.extrait} »` : null]
+          .filter(Boolean)
+          .join(" : "),
+      })),
+    };
+
+    // 5bis. Décision orchestration post-gen (§ 14 + § 27 + § 14.2 master prompt) :
+    //   - Boucle qualité (§ 27) : si score < seuil ET quality_loop.enabled ET
+    //     attempts < maxAttemptsAuto → bascule `quality_improving` + enqueue
+    //     worker dédié (re-prompt sections faibles). Skip auto-pub + skip review.
+    //   - Auto-pub RSS (§ 14.2) : si contentType=blog_from_rss ET autoPublish
+    //     ET score ≥ rssAutoPublishMinScore ET pas blockingFail → ReviewQueue
+    //     direct en `approved` + enqueue content-publish (tier-2 noindex).
+    //   - Sinon (cas par défaut) → `needs_review` + ReviewQueue.pending pour
+    //     validation humaine Will.
+    const qualityLoop = await readContentGenConfig<QualityLoopConfig>("quality_loop", {});
+    const qualityLoopEnabled = qualityLoop.enabled !== false; // default ON
+    const qualityThreshold = qualityLoop.minScoreThreshold ?? QUALITY_LOOP_THRESHOLD_DEFAULT;
+    const qualityMaxAttempts = qualityLoop.maxAttemptsAuto ?? QUALITY_LOOP_MAX_ATTEMPTS_DEFAULT;
+    const score = output.qualityScore ?? 0;
+    // Un article de la chaîne ne retourne jamais au générateur d'avant : la boucle qualité le
+    // réécrirait et écraserait l'objet `chaine`. Il part en relecture humaine.
+    const eligibleQualityLoop =
+      !parChaine &&
+      qualityLoopEnabled &&
+      !blockingFail &&
+      score > 0 &&
+      score < qualityThreshold &&
+      dbJob.qualityImprovementAttempts < qualityMaxAttempts;
+
+    const isRss = contentType === "blog_from_rss";
+
+    // 2026-07-01 — Auto-publication des NEWS pilotée par un interrupteur DÉDIÉ
+    // `policies.newsAutoPublish` (page admin Actualités, pôle Lancer), indépendant
+    // du full-auto global. Remplace l'ancien gate qui dépendait du flag par-source
+    // `inputPayload.autoPublish` : désormais UN seul interrupteur Google News.
+    //   newsAutoPublish=true  → news auto-publiées tier_1 dès score ≥ seuil RSS.
+    //   newsAutoPublish=false → news → review queue (modération humaine).
+    const rssAutoPublishMinScore =
+      policies.rssAutoPublishMinScore ?? RSS_AUTOPUBLISH_MIN_SCORE_DEFAULT;
+    // C2 (2026-11) : relecture d'abord. L'actualité RSS n'est plus publiée sur sa seule note ;
+    // il faut l'autorisation explicite (relecture-obligatoire.ts). Sinon → file de relecture.
+    const newsAutoPublishEnabled = autoPublicationNewsActive(policies);
+    const rssAutoPublishRequested =
+      isRss && newsAutoPublishEnabled && !blockingFail && score >= rssAutoPublishMinScore;
+
+    // 2026-06-14 (décision Will « full auto ») — Publication automatique de TOUS
+    // les types de contenu, sans relecture humaine, dès lors que la policy
+    // `factoryAutoPublishAllBlogTypes` n'est pas explicitement désactivée
+    // (défaut TRUE désormais). La policy EST l'opt-in (pas besoin du flag
+    // autoPublish dans le payload). Les blocages DURS de doctrine (`blockingFail`)
+    // divergent vers needs_review.
+    //
+    // P1-1 (audit content-gen 2026-06-15) — PLANCHER DE QUALITÉ. L'auto-publish
+    // exige désormais `score >= qualityThreshold` (même seuil que la boucle
+    // qualité, 75 par défaut — corrigé 2026-08-15, le commentaire disait « 60 »
+    // alors que QUALITY_LOOP_THRESHOLD_DEFAULT vaut 75). Sans ce plancher, deux
+    // trous laissaient passer du
+    // contenu faible/indexable sans relecture :
+    //   (a) `score === 0` (scorer raté/absent) : NON éligible à la boucle
+    //       (qui exige score>0) → était auto-publié tel quel.
+    //   (b) `0 < score < seuil` mais boucle épuisée (attempts ≥ max) : idem.
+    // Ce plancher est ALIGNÉ avec l'intention de Will (« la boucle améliore
+    // d'abord les contenus faibles ») : un contenu encore faible après la boucle
+    // (ou non scoré) part en needs_review au lieu d'être indexé. Les contenus
+    // ≥ seuil restent en full-auto (throughput préservé). RSS garde son propre
+    // plancher `rssAutoPublishMinScore` (60 par défaut — corrigé 2026-08-15, le
+    // commentaire disait « 75 » alors que RSS_AUTOPUBLISH_MIN_SCORE_DEFAULT
+    // vaut 60).
+    //
+    // 2026-07-01 — Les NEWS (`blog_from_rss`) sont EXCLUES du full-auto global :
+    // elles ont leur gate dédié `rssAutoPublishRequested` (toggle newsAutoPublish).
+    // Sinon une news se publierait via le full-auto même toggle news désactivé.
+    // C2 (2026-11) : idem pour tous les autres types (blog, pages gabaritées…).
+    const fullAutoPublishEnabled = autoPublicationBlogActive(policies);
+    const fullAutoPublishRequested =
+      !isRss && fullAutoPublishEnabled && !blockingFail && score >= qualityThreshold;
+
+    // 2026-07-03 — Priorité auto-publish NEWS sur la boucle qualité.
+    // Bug corrigé : une news (`blog_from_rss`) scorée entre `rssAutoPublishMinScore`
+    // (60) et le seuil de boucle qualité (75 par défaut — corrigé 2026-08-15, le
+    // commentaire disait « 65 ») partait d'abord en `quality_improving`
+    // (la boucle était prioritaire), PUIS restait piégée en `needs_review` à la
+    // sortie de la boucle — le worker `content-quality-improver-worker` ne
+    // réapplique JAMAIS la décision auto-publish RSS. Résultat concret : 0 news
+    // publiée sur /actualites malgré `newsAutoPublish=true` (6 news bloquées).
+    // Fix : une news qui remplit déjà les critères d'auto-publication publie
+    // directement via le chemin `approved` (ci-dessous, déjà éprouvé), SANS détour
+    // par la boucle. Les news encore sous le seuil RSS continuent de passer par la
+    // boucle (regénération ciblée) et publient automatiquement dès qu'une passe
+    // repasse au-dessus du seuil. Comportement des types non-RSS inchangé
+    // (`rssAutoPublishRequested` est faux hors RSS).
+    // Plan 365 (CONTENT_PLAN_365_PUBLICATION_AUTO) : approuvé sans humain seulement si le réglage
+    // est allumé, la vérification des faits a abouti sans réserve et il n'y a aucun blocage dur
+    // ni note sous le seuil. La porte qualité est rejouée par le worker de publication.
+    const plan365AutoRequested =
+      !isRss &&
+      !blockingFail &&
+      score >= qualityThreshold &&
+      verifierConditionsAvantPorte({
+        inputPayload,
+        contentType,
+        output: persistedOutput,
+        env: process.env,
+      }).autorise;
+    let nextStatus: "quality_improving" | "approved" | "needs_review" = "needs_review";
+    if (rssAutoPublishRequested) nextStatus = "approved";
+    else if (eligibleQualityLoop) nextStatus = "quality_improving";
+    else if (fullAutoPublishRequested || plan365AutoRequested) nextStatus = "approved";
+
+    // Dépense de CETTE exécution (coût du job + boucle qualité). Équipe allumée, le registre est
+    // cumulatif sur toutes les passes du job : on prend max(somme déclarée par cette exécution,
+    // registre − registre au début de l'exécution), jamais les deux additionnés, ni les passes
+    // précédentes recomptées. Éteinte : somme d'avant, inchangée.
+    const depenseDeclareeUsd = output.totalCostUsd + coutFactCheckUsd + coutFideliteLlmUsd;
+    const depenseExecutionUsd =
+      suiviEquipe && journalEquipe
+        ? Math.max(depenseDeclareeUsd, await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe))
+        : depenseDeclareeUsd;
+    await prisma.contentGenJob.update({
+      where: { id: contentGenJobId },
+      data: {
+        status: nextStatus,
+        completedAt: nextStatus === "quality_improving" ? null : new Date(),
+        durationMs: Date.now() - startedAt,
+        qualityScore: output.qualityScore,
+        seoScore: output.seoScore,
+        readabilityScore: output.readabilityScore,
+        plagiarismScore: plagiarism.maxSimilarity,
+        doctrineCheckPassed: !blockingFail,
+        tokensInput: 0, // détaillé via CostLedger
+        tokensOutput: output.totalTokens,
+        costUsd: depenseExecutionUsd,
+        outputJsonRaw: persistedOutput as never,
+      },
+    });
+    await logStep(contentGenJobId, "validation", `Job persisted to ${nextStatus}`, {
+      blocking_fail: blockingFail,
+      final_tier: finalIndexationTier,
+      quality_score: score,
+      quality_threshold: qualityThreshold,
+      quality_loop_eligible: eligibleQualityLoop,
+      rss_auto_publish: rssAutoPublishRequested,
+    });
+
+    // Porte qualité EN OBSERVATION (Q7) : note la sortie persistée, écrit son verdict dans
+    // `content_quality_verdicts` et ne décide de rien (statut, revue, publication inchangés).
+    // Interrupteur CONTENT_PORTE_OBSERVATION, éteint par défaut ; ne lève jamais.
+    await observerJobPorte(contentGenJobId, contentType, persistedOutput);
+
+    // Fix 2026-08-15 (audit e2e, C5) — si cette exécution est une RE-génération
+    // demandée par la boucle qualité (feedback juge injecté), son coût LLM EST
+    // une dépense de la boucle : on l'ajoute au compteur mensuel que le cap
+    // `monthlyBudgetCapUsd` (100 $/mois) du quality-improver compare. Jusqu'ici,
+    // AUCUN code n'incrémentait cette clé — le cap était une garde morte.
+    // Fail-open dans le helper : un échec d'écriture ne casse jamais le job.
+    if (improvementFeedback !== undefined) {
+      await addQualityLoopSpend(depenseExecutionUsd, contentGenJobId);
+    }
+
+    if (nextStatus === "quality_improving") {
+      // Enqueue quality-improver-worker (le worker pickera, ré-évaluera ou
+      // basculera vers needs_review/failed selon cap auto). § 27 master prompt.
+      const queue = getQualityImproverQueue();
+      if (queue) {
+        // Fix 2026-08-15 (audit e2e, C1 BLOQUANT) — le jobId était FIXE
+        // (`quality-<id>`) : le job Redis de la passe 1 restant en mémoire
+        // (removeOnComplete count:1000), BullMQ ignorait SILENCIEUSEMENT le
+        // `add` de la passe 2 → le ContentGenJob restait `quality_improving` à
+        // vie (56 cas en prod depuis le 20/07). On suffixe par le numéro de
+        // tentative : chaque passe a sa propre clé, plus aucune collision.
+        // ⚠️ Format `quality-<id>-a<attempts>` = EXACTEMENT celui du balayage de
+        // reprise (recovery/backlog-recovery.ts, sweepStrandedQualityJobs) —
+        // toute divergence recréerait des doublons ou des trous.
+        await queue.add(
+          "improve",
+          { contentGenJobId, previousScore: score },
+          { jobId: `quality-${contentGenJobId}-a${dbJob.qualityImprovementAttempts}` },
+        );
+        await logStep(contentGenJobId, "quality_check", "Enqueued quality-improver", {
+          previous_score: score,
+          target_threshold: qualityThreshold,
+        });
+      } else {
+        // Redis absent — fail-soft : remet le job en needs_review pour ne pas
+        // bloquer le pipeline (Will pourra le valider manuellement).
+        await prisma.contentGenJob.update({
+          where: { id: contentGenJobId },
+          data: { status: "needs_review", completedAt: new Date() },
+        });
+        await prisma.reviewQueue
+          .create({ data: { jobId: contentGenJobId, status: "pending" } })
+          .catch(() => undefined);
+      }
+      return; // skip review-queue insert + publish
+    }
+
+    // 6. Insert ReviewQueue row (status=pending OU approved si auto-pub RSS).
+    // Sans cette row, /review-queue/[id] ne trouve rien et le flow approve/promote
+    // n'a pas de cible. Idempotent via unique jobId.
+    const reviewStatus = nextStatus === "approved" ? "approved" : "pending";
+    try {
+      await prisma.reviewQueue.create({
+        data: {
+          jobId: contentGenJobId,
+          status: reviewStatus,
+          ...(nextStatus === "approved"
+            ? {
+                reviewedAt: new Date(),
+                reviewNotes: rssAutoPublishRequested
+                  ? `[auto-pub RSS] score ${score} ≥ seuil ${rssAutoPublishMinScore}`
+                  : plan365AutoRequested && !fullAutoPublishRequested
+                    ? "[auto-pub plan 365] vérification des faits réussie ; porte qualité rejouée à la publication"
+                    : `[auto-pub] score ${score} ≥ seuil ${qualityThreshold}`,
+              }
+            : {}),
+        },
+      });
+    } catch (err) {
+      // P2002 unique conflict = déjà créé (retry idempotent), no-op
+      if (process.env.NODE_ENV !== "production") {
+        console.warn(`[content-gen-worker] reviewQueue create skipped (likely retry):`, err);
+      }
+    }
+
+    if (nextStatus === "needs_review") {
+      // C2 : après « Demander des modifications » (fiche `needs_edits`) puis régénération, la
+      // création ci-dessus échoue (la ligne existe) : sans cette remise la fiche resterait en
+      // `needs_edits`, état que ni approuver ni refuser n'acceptent.
+      await prisma.reviewQueue
+        .updateMany({
+          where: { jobId: contentGenJobId, status: "needs_edits" },
+          data: { status: "pending", reviewedBy: null, reviewedAt: null },
+        })
+        .catch(() => undefined);
+    }
+
+    if (nextStatus === "approved") {
+      // ⚠️ Fix 2026-08-15 — CE QUE `shouldPromoteTier1` FAIT RÉELLEMENT.
+      //
+      // Ce drapeau ne décide PLUS du tier de l'article. Depuis la décision Will
+      // du 2026-06-17, `content-publish-worker.ts` force `tier_1_indexable` pour
+      // TOUTE publication, quel que soit `promoteToTier1`. Le seul effet restant
+      // du drapeau est le PING d'indexation (IndexNow + Google) : à false,
+      // l'article est publié, entre au sitemap et sert `index,follow` — il n'est
+      // simplement pas signalé activement aux moteurs.
+      //
+      // Les commentaires et journaux qui promettaient ici un déclassement en
+      // `tier_2_noindex_follow` étaient donc faux depuis deux mois : le
+      // garde-fou anti-doorway décrit ci-dessous n'existe plus côté publication.
+      // Ils sont réécrits plutôt que supprimés, pour que la prochaine lecture ne
+      // reparte pas sur la même croyance. Le comportement, lui, est INCHANGÉ :
+      // c'est une décision métier, pas un bug à corriger ici.
+      const autoPromoteTier1MinScore = policies.factoryAutoPromoteTier1MinScore ?? 50;
+      const shouldPromoteTier1 =
+        score >= autoPromoteTier1MinScore && finalIndexationTier !== "tier_3_noindex_nofollow";
+
+      const review = await prisma.reviewQueue.findUnique({
+        where: { jobId: contentGenJobId },
+        select: { id: true },
+      });
+      const queue = getPublishQueue();
+      if (review && queue) {
+        await queue.add(
+          "publish",
+          { reviewQueueId: review.id, promoteToTier1: shouldPromoteTier1 },
+          { jobId: `publish-${review.id}` },
+        );
+        await logStep(
+          contentGenJobId,
+          "publish",
+          shouldPromoteTier1
+            ? `Auto-publication tier-1 indexable + ping moteurs (score ${score} >= ${autoPromoteTier1MinScore})`
+            : // Le journal disait « tier-2 » ; c'était faux (le publish force
+              // tier-1). Seul le ping est omis.
+              `Auto-publication tier-1 indexable SANS ping moteurs (score ${score} < ${autoPromoteTier1MinScore})`,
+          {
+            review_queue_id: review.id,
+            score,
+            threshold_publish: rssAutoPublishMinScore,
+            threshold_tier1: autoPromoteTier1MinScore,
+            promote_to_tier_1: shouldPromoteTier1,
+            content_type: contentType,
+          },
+        );
+      }
+    }
+
+    // P1-17 fix audit opérationnel — Telegram alert "Nouveau contenu en review".
+    // Seuil 5 (anti-spam) : on n'alerte que si pendingCount == multiple de 5.
+    if (nextStatus === "needs_review") {
+      const pendingCount = await prisma.reviewQueue.count({ where: { status: "pending" } });
+      if (pendingCount > 0 && pendingCount % 5 === 0) {
+        void alertNewReview(contentType, pendingCount).catch(() => undefined);
+      }
+    }
+  } catch (err) {
+    // Report voulu (chaîne) : le job est déjà `queued`, rien n'a échoué.
+    if (err instanceof Error && err.name === "DelayedError") throw err;
+    const errMsg = err instanceof Error ? err.message : String(err);
+    await logStepError(contentGenJobId, "error", errMsg, {
+      error_name: err instanceof Error ? err.name : "Unknown",
+    });
+    await prisma.contentGenJob.update({
+      where: { id: contentGenJobId },
+      data: {
+        status: "failed",
+        errorMessage: errMsg,
+        completedAt: new Date(),
+      },
+    });
+    // P1-17 — alerte batch fail : si 5 jobs failed consécutifs sur même type
+    // (5 dernières heures), trigger Telegram pour pause manuelle Will.
+    try {
+      const fiveHoursAgo = new Date(Date.now() - 5 * 60 * 60 * 1000);
+      const recentFails = await prisma.contentGenJob.count({
+        where: {
+          contentType,
+          status: "failed",
+          completedAt: { gte: fiveHoursAgo },
+        },
+      });
+      if (recentFails >= 5 && recentFails % 5 === 0) {
+        void alertBatchFail(contentType, dbJob.campaignId, recentFails).catch(() => undefined);
+      }
+    } catch {
+      // best-effort
+    }
+    // Chemin Claude (interrupteur allumé + type blog) : un refus de la porte ou une
+    // erreur Anthropic n'est jamais rejoué par BullMQ (attempts > 1) : échec définitif.
+    // Le comportement OpenAI (autres fournisseurs, interrupteur éteint) ne change pas.
+    // Erreur transitoire de l'équipe avant écriture : BullMQ réessaie (rien d'écrit, rien de payé deux fois).
+    if (err instanceof ErreurEquipeTransitoire) throw err;
+    const convertie = erreurNonRelancableCheminClaude(err, contentType);
+    if (convertie) throw convertie;
+    throw err;
+  } finally {
+    // Garde de plafond du routeur (équipe éditoriale) : jamais laissée en place après le job.
+    cleanupPlafondJob?.();
+  }
+}
+
+let workerInstance: Worker<ContentGenJobPayload> | null = null;
+
+/**
+ * Démarre le worker BullMQ (V1 concurrency 5 hardcoded — V2 DB-managed).
+ * À appeler depuis `src/server/queue/index.ts` au démarrage de l'app.
+ */
+export function startContentGenWorker(): Worker<ContentGenJobPayload> {
+  if (workerInstance) return workerInstance;
+  const redisUrl = process.env.REDIS_URL;
+  if (!redisUrl) {
+    throw new Error("REDIS_URL not set — content-gen-worker cannot start");
+  }
+  workerInstance = new Worker<ContentGenJobPayload>(
+    QUEUE_NAME,
+    (job, token) => processJob(job, token),
+    {
+      connection: { url: redisUrl },
+      concurrency: 5,
+      limiter: { max: 10, duration: 60_000 }, // 10/min — alignée OpenAI tier 5
+      // Lock BullMQ étendu à 2min pour éviter stall sur jobs LLM long (génération
+      // peut prendre 30-90s selon provider). Défaut BullMQ = 30s insuffisant.
+      lockDuration: 120_000,
+      // P2-23 audit indexation 2026-05-18 — bornage retention Redis :
+      // garde 1000 jobs completed + 5000 jobs failed max (BullMQ purge auto).
+      // Évite saturation Redis long-terme sur high-volume workers.
+      removeOnComplete: { count: 1000 },
+      removeOnFail: { count: 5000 },
+    },
+  );
+  workerInstance.on("failed", (job, err) => {
+    console.error(`[content-gen-worker] job ${job?.id} failed:`, err);
+    // Relecture d'un dépôt épuisée : l'article part en relecture humaine, jamais caché en `running_qa`.
+    if (
+      job?.name === NOM_TACHE_RELECTURE &&
+      job.attemptsMade >= (job.opts.attempts ?? 1) &&
+      typeof job.data?.contentGenJobId === "string"
+    ) {
+      void replierEnRelectureHumaine(job.data.contentGenJobId, "chaine_echec").catch(
+        () => undefined,
+      );
+    }
+    // Sprint S+4-C (audit content-gen deep 2026-05-18 P1-7) — Sentry capture
+    // additif. Kill-switch est volontairement skip (équivalent business pause,
+    // pas un bug). KbNotReady déjà Telegram-alerted via alertKbNotReady — on
+    // capture quand même côté Sentry pour suivi groupé (fréquence vs cause).
+    const errMsg = err instanceof Error ? err.message : String(err);
+    const errName = err instanceof Error ? err.name : "Error";
+    if (
+      errName !== "KillSwitchActiveError" &&
+      errMsg !== "Kill switch content-gen actif — job requeue"
+    ) {
+      captureWorkerError("gen", QUEUE_NAME, job, err);
+    }
+  });
+  workerInstance.on("completed", (job) => {
+    console.log(`[content-gen-worker] job ${job.id} completed`);
+  });
+  return workerInstance;
+}
+
+export async function stopContentGenWorker(): Promise<void> {
+  if (workerInstance) {
+    await workerInstance.close();
+    workerInstance = null;
+  }
+}

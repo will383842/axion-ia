@@ -1,0 +1,251 @@
+// Réseau d'apporteurs : alertes Telegram dans les salons DÉDIÉS « Apporteurs »
+// (`TELEGRAM_CHAT_ID_APPORTEURS`, signature/contresignature) et « Entreprise présentée
+// par apporteur » (`TELEGRAM_CHAT_ID_PRESENTATIONS`), deux salons DISTINCTS.
+// Variable absente = rien n'est envoyé, sans erreur.
+// Et « 💬 Message apporteur » (`TELEGRAM_CHAT_ID_MESSAGES_APPORTEURS`) : une demande d'aide
+// envoyée depuis l'espace ; ce salon a un repli (commercial-memo…), il n'est jamais muet.
+//
+// 🔑 FAIL-SOFT : ces fonctions ne lèvent JAMAIS. Une signature ou une contresignature déjà
+// actée ne doit pas échouer parce que Telegram est muet.
+//
+// 🔴 Aucun nom complet ne part : prénom + initiale du nom (règle du dépôt pour Telegram,
+// verrouillée par `telegram-sans-donnees-personnelles.spec.ts`), jamais d'e-mail ni de téléphone.
+//
+// Idempotence : une clé Redis par fait (même horodatage que l'alerte e-mail pour la signature,
+// une fois par apporteur pendant 7 jours pour la contresignature), libérée si l'envoi échoue.
+
+import * as Sentry from "@sentry/nextjs";
+
+import { sendTelegramRaw } from "@/server/notifications/channels/telegram";
+import { isDuplicate, libererDedup } from "@/server/notifications/dedup";
+import { prenomEtInitiale } from "@/server/notifications/personne";
+import { adminPath } from "@/lib/admin-path";
+import { SITE_URL } from "@/lib/site-url";
+import { resolveTelegramTarget, type TelegramGroup } from "@/server/notifications/routing";
+
+const CATEGORIE_DEDUP = "apporteurs-telegram";
+const TTL_DEDUP_SEC = 7 * 86400;
+
+type Statut = "envoye" | "deja_envoye" | "non_configure" | "echec";
+
+async function alerter(
+  cle: string,
+  texte: string,
+  etape: string,
+  groupe: TelegramGroup = "apporteurs",
+): Promise<Statut> {
+  let dedupPose = false;
+  try {
+    const cible = resolveTelegramTarget(groupe);
+    if (!cible) return "non_configure";
+    if (await isDuplicate(CATEGORIE_DEDUP, cle, TTL_DEDUP_SEC)) return "deja_envoye";
+    dedupPose = true;
+    const ok = await sendTelegramRaw({
+      text: texte,
+      brut: true,
+      silent: false,
+      sansApercuLien: true,
+      chatId: cible.chatId,
+      botToken: cible.botToken,
+    });
+    if (!ok) {
+      await libererDedup(CATEGORIE_DEDUP, cle);
+      return signaler(etape, "echec");
+    }
+    return "envoye";
+  } catch {
+    if (dedupPose) {
+      try {
+        await libererDedup(CATEGORIE_DEDUP, cle);
+      } catch {
+        // La clé expirera d'elle-même.
+      }
+    }
+    return signaler(etape, "echec");
+  }
+}
+
+/** Journal et Sentry SANS donnée personnelle : l'étape et le résultat seulement. */
+function signaler(etape: string, resultat: Statut): Statut {
+  console.warn(`[apporteur-dossier] alerte Telegram « ${etape} » non partie`);
+  try {
+    Sentry.captureMessage("apporteur-dossier : alerte Telegram non envoyée", {
+      level: "warning",
+      tags: { service: "apporteur-dossier", etape, resultat },
+    });
+  } catch {
+    // Sentry muet : rien d'autre à faire.
+  }
+  return resultat;
+}
+
+const FORMAT_DATE_PARIS = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+const FORMAT_HEURE_PARIS = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+/** « 05/10/2026 à 14:30 » (heure de Paris), puis « (Paris) » ajouté par l'appelant. */
+function dateHeureParis(d: Date): string {
+  return `${FORMAT_DATE_PARIS.format(d)} à ${FORMAT_HEURE_PARIS.format(d)}`;
+}
+
+/** Signature de l'apporteur. `cleSignature` = la clé d'idempotence de l'alerte e-mail. */
+export function alerterSignatureApporteur(e: {
+  cleSignature: string;
+  prenom: string;
+  nom: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  return alerter(
+    e.cleSignature,
+    `✍️ Un apporteur a signé son contrat : ${qui}. À vérifier puis contresigner : ${e.lienConsole}`,
+    "signature",
+  );
+}
+
+/**
+ * Une entreprise déclarée par un apporteur. Salon DÉDIÉ « Entreprise présentée par apporteur »
+ * (`TELEGRAM_CHAT_ID_PRESENTATIONS`), séparé du salon des signatures. Une alerte par
+ * présentation (clé `presentation-<id>`).
+ *
+ * 🔴 Prénom + initiale seulement, jamais le nom complet ni une coordonnée.
+ */
+export function alerterEntreprisePresentee(e: {
+  presentationId: string;
+  denomination: string;
+  /** `null` tant que la fiche n'a pas de ville : rendu « ville inconnue ». */
+  ville: string | null;
+  recueAt: Date;
+  prenom: string;
+  nom: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  const ville = e.ville && e.ville.trim() ? e.ville.trim() : "ville inconnue";
+  return alerter(
+    `presentation-${e.presentationId}`,
+    `🏢 Entreprise présentée : ${e.denomination} (${ville}) · par ${qui} · le ${dateHeureParis(e.recueAt)} (Paris) · ${e.lienConsole}`,
+    "presentation",
+    "presentations",
+  );
+}
+
+/** Contresignature par Axion réussie. Une alerte par apporteur pendant 7 jours (durée de la clé). */
+export function alerterContresignature(e: {
+  apporteurId: string;
+  prenom: string;
+  nom: string;
+  /** Résultat de l'envoi de l'e-mail au contrat (« envoye » si parti). */
+  envoi: string;
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  return alerter(
+    `contresignature-${e.apporteurId}`,
+    e.envoi === "envoye"
+      ? `✅ Contrat contresigné : ${qui}, e-mail et pièces jointes envoyés.`
+      : e.envoi === "en-validation"
+        ? `✅ Contrat contresigné : ${qui}. L'e-mail est en attente de validation dans la console.`
+        : `⚠️ Contrat contresigné : ${qui}, mais l'e-mail n'est PAS parti (${e.envoi}). À relancer depuis la console.`,
+    "contresignature",
+  );
+}
+
+/**
+ * Une page « équipe » d'apporteur attend la relecture (lot 39, PR 3). Prénom + initiale seulement ; aucun lien
+ * d'espace ni jeton. Une alerte par demande (clé = fiche + minute) : un double clic n'en envoie pas deux.
+ */
+export function alerterPageEquipeAttendRelecture(e: {
+  memberId: string;
+  prenom: string;
+  nom: string;
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  const minute = Math.floor(Date.now() / 60_000);
+  return alerter(
+    `page-equipe-${e.memberId}-${minute}`,
+    `🧑‍💼 Une page équipe attend votre relecture : ${qui} (console, Collaborateurs, À valider).`,
+    "page-equipe",
+  );
+}
+
+/**
+ * « Ma page web » (lot 6) : l'équipe d'agents IA n'a pas pu rendre une page « prête » (cause en code court : personne,
+ * photo, gabarit, texte, cycles, coût…). Prénom + initiale seulement, jamais d'e-mail ni de texte. Une alerte par
+ * fiche et par cause (dédoublonnage existant, 7 jours).
+ */
+export function alerterPageEquipeBloquee(e: {
+  memberId: string;
+  prenom: string;
+  nom: string;
+  cause: string;
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  const code = e.cause.replace(/[^a-z0-9_]/g, "").slice(0, 40);
+  return alerter(
+    `page-equipe-bloquee-${e.memberId}-${code}`,
+    `⚠️ Bloquée par l'équipe IA : la page de ${qui} demande votre regard (${code}). Console, Collaborateurs, À valider.`,
+    "page-equipe-bloquee",
+  );
+}
+
+/**
+ * Une demande d'aide envoyée depuis l'espace de l'apporteur. Salon « 💬 Message apporteur »,
+ * qui SONNE (`silent: false`). Une alerte par demande (clé = fiche + minute) : un double clic
+ * n'en envoie pas deux.
+ *
+ * 🔴 Prénom + initiale, sujet et lien console SEULEMENT : jamais le corps du message, l'e-mail,
+ * le téléphone ni le nom complet.
+ */
+export function alerterDemandeAide(e: {
+  apporteurId: string;
+  prenom: string;
+  nom: string;
+  sujet: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  const minute = Math.floor(Date.now() / 60_000);
+  return alerter(
+    `demande-aide-${e.apporteurId}-${minute}`,
+    `💬 Message apporteur : ${qui} · ${e.sujet} · ${e.lienConsole}`,
+    "demande-aide",
+    "messages-apporteurs",
+  );
+}
+
+/**
+ * A0-01 : la photo d'un apporteur vient d'être publiée (après vérification automatique) ou remise (photo précédente).
+ * Salon « 💬 Message apporteur ». Une alerte par photo et par événement (clé `photo:<id>:<événement>`).
+ * Le lien « Retirer cette photo » ouvre la fiche de l'apporteur dans la console, où l'acte se pose.
+ *
+ * 🔴 Prénom + initiale seulement : jamais le nom complet, une coordonnée, un chemin ni l'image.
+ */
+export function alerterPhotoApporteur(e: {
+  photoId: string;
+  apporteurId: string;
+  prenom: string;
+  nom: string;
+  evenement: "publiee" | "revenue";
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  const lien = `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `apporteurs/${e.apporteurId}`)}`;
+  const titre =
+    e.evenement === "revenue"
+      ? `Photo d'apporteur remise, photo précédente : ${qui}`
+      : `Photo d'apporteur mise à jour : ${qui}`;
+  return alerter(
+    `photo:${e.photoId}:${e.evenement}`,
+    `💬 Message apporteur · ${titre}\nPubliée après vérification automatique. Rien à valider.\nRetirer cette photo : ${lien}`,
+    "photo-apporteur",
+    "messages-apporteurs",
+  );
+}

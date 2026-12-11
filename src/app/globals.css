@@ -1,0 +1,1503 @@
+@import "tailwindcss";
+/* Tailwind lit tout le dépôt : il tirait du CSS de noms de scripts et de préfixes de journaux
+   (ex. `[qualiopi:seed]`) écrits hors du site. On exclut ce qui n'est pas du site. */
+@source not "../../package.json";
+@source not "../../prisma";
+@source not "../../scripts";
+@source not "../../tests";
+@source not "../../docs";
+@source not "../../_AUDIT";
+@source not "../../_LMS-ELEARNING";
+@source not "../../_SESSIONS";
+@source not "../../.claude";
+@source not "../../.github";
+@source not "../../.husky";
+@source not "../../_KIT";
+@source not "../../_PLANS";
+@source not "../../_PRESSE";
+@source not "../../_PROSPECTION-BASE-ENTREPRISES";
+@source not "../../_SUIVI";
+@source not "../../Documents";
+@source not "../../audit-content-engine";
+@source not "../../careers-gen";
+@source not "../../deploy";
+@source not "../../infra";
+@source not "../../private";
+@source not "../../extensions";
+@source not "../../*.md";
+@source not "../../*.json";
+@source not "../server";
+@source not "../instrumentation.ts";
+
+/* =============================================================
+ * Axion-IA · Design System tokens v3 (Editorial Premium Light)
+ * Direction "Anthropic / Mistral" : ivoire chaud + sand + mocha + terracotta,
+ * serif Fraunces sur titres, pas de noir pur. Validée Will 2026-05-06.
+ *
+ * Hex codes are intentionally hardcoded HERE — this is the single token file
+ * (`anti-hex` linter excludes globals.css). Application code consumes these
+ * via Tailwind utilities only (`bg-canvas`, `text-fg`, `font-serif`, …).
+ * =============================================================*/
+
+/* CLS — replis métriques calés sur le POIDS RÉELLEMENT AFFICHÉ (2026-10-17).
+ Méthode = celle de next/font (calcAverageWidth : chaîne « aaabcdeeeefghiijklmnnoopqrrssttuvwxyz » + 6 espaces,
+ largeur moyenne / unitsPerEm, rapportée à celle du repli) mesurée avec fontTools sur l'instance du fichier
+ variable au poids de la face (axes autres que wght à leur défaut). Référence = la police locale réellement
+ appelée par src: local() (Liberation = métriques Arial/Times New Roman, Regular/Bold/Italic/Bold Italic).
+ ascent/descent-override = métrique hhea / unitsPerEm / size-adjust (exprimés avant ajustement, comme next/font).
+ next/font fige les faces fixes 400 et 600 (Manrope) : le 500 s'affiche donc en wght 400.
+ next/font calibre sinon son repli sur l'instance PAR DÉFAUT du fichier variable : Manrope = wght 200,
+ Fraunces = wght 900 → au swap le hero reflue (CLS prod 0,22-0,27 sur /formations, /implantations/…/paris).
+ ⚠️ Jamais « étoile + barre oblique » dans ce commentaire : il le fermait, et le navigateur jetait la face Manrope 400 qui suit.
+ Chrome n'accepte qu'un nom EXACT pour local() (pas de substitution fontconfig) : sans les noms Liberation, la face
+ échouait en silence sur Linux (runner Lighthouse) et sur Android, et le CLS restait à 0,27 (run 40848411969).
+ adjustFontFallback est donc coupé dans layout.tsx et ces faces prennent le relais (--font-sans / --font-serif). */
+@font-face {
+  font-family: "Manrope Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  font-style: normal;
+  size-adjust: 103.76%;
+  ascent-override: 102.74%;
+  descent-override: 28.91%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Fallback";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("LiberationSans-Bold");
+  font-weight: 600 800;
+  font-style: normal;
+  size-adjust: 99.27%;
+  ascent-override: 107.38%;
+  descent-override: 30.22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback";
+  src:
+    local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"),
+    local("LiberationSerif");
+  font-weight: 400;
+  font-style: normal;
+  size-adjust: 115.46%;
+  ascent-override: 84.71%;
+  descent-override: 22.09%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback";
+  src:
+    local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"),
+    local("LiberationSerif");
+  font-weight: 500;
+  font-style: normal;
+  size-adjust: 117.37%;
+  ascent-override: 83.33%;
+  descent-override: 21.73%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback";
+  src:
+    local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold"),
+    local("LiberationSerif-Bold");
+  font-weight: 600 900;
+  font-style: normal;
+  size-adjust: 112.22%;
+  ascent-override: 87.15%;
+  descent-override: 22.72%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback";
+  src:
+    local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"),
+    local("Liberation Serif Italic"), local("LiberationSerif-Italic");
+  font-weight: 400;
+  font-style: italic;
+  size-adjust: 111.67%;
+  ascent-override: 87.58%;
+  descent-override: 22.84%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback";
+  src:
+    local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"),
+    local("Liberation Serif Italic"), local("LiberationSerif-Italic");
+  font-weight: 500;
+  font-style: italic;
+  size-adjust: 114.32%;
+  ascent-override: 85.55%;
+  descent-override: 22.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback";
+  src:
+    local("Times New Roman Bold Italic"), local("TimesNewRomanPS-BoldItalicMT"),
+    local("Liberation Serif Bold Italic"), local("LiberationSerif-BoldItalic");
+  font-weight: 600 900;
+  font-style: italic;
+  size-adjust: 114.07%;
+  ascent-override: 85.74%;
+  descent-override: 22.35%;
+  line-gap-override: 0%;
+}
+
+/* Pages équipe : repli métrique par graisse (Manrope 200-800 réel, cf. src/app/[locale]/equipe/layout.tsx).
+   Même méthode que ci-dessus, au poids de chaque face ; 400-500 sur Arial Regular, 600-800 sur Arial Bold. */
+@font-face {
+  font-family: "Manrope Equipe Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400;
+  font-style: normal;
+  size-adjust: 103.75%;
+  ascent-override: 102.74%;
+  descent-override: 28.92%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Equipe Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 500;
+  font-style: normal;
+  size-adjust: 105.57%;
+  ascent-override: 100.97%;
+  descent-override: 28.42%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Equipe Fallback";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("LiberationSans-Bold");
+  font-weight: 600;
+  font-style: normal;
+  size-adjust: 99.26%;
+  ascent-override: 107.39%;
+  descent-override: 30.22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Equipe Fallback";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("LiberationSans-Bold");
+  font-weight: 700;
+  font-style: normal;
+  size-adjust: 100.93%;
+  ascent-override: 105.62%;
+  descent-override: 29.72%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Equipe Fallback";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("LiberationSans-Bold");
+  font-weight: 800;
+  font-style: normal;
+  size-adjust: 102.61%;
+  ascent-override: 103.89%;
+  descent-override: 29.24%;
+  line-gap-override: 0%;
+}
+
+/* `static` : TOUS les jetons sont émis, utilisés ou non. Sans lui, Tailwind v4 retire de la sortie
+   (--color-role-partenaire, --color-chart-*, --color-pep-anis…, mesuré : 54 sur 195) tout jeton qu'il ne
+   voit référencé nulle part ; or le hub équipe les lit par `var()` dans une feuille posée en ligne (hors de
+   sa vue). Un jeton absent rend `color: var(--ivory)` invalide, donc hérité du corps : texte brun sur fond
+   sombre, invisible. Verrouillé par src/components/equipe/hub-maquette/__tests__/hub-textes-visibles.spec.ts. */
+@theme static {
+  /* ----- Surfaces : 4 tons éditoriaux (sans noir) ----- */
+  --color-bg: #faf8f3; /* canvas — ivoire chaud (était blanc froid) */
+  --color-paper: #ffffff; /* papier blanc pur — cards, sections de contraste */
+  --color-sand: #f0e9da; /* sable — sections "intermissions" */
+  --color-sand-deep: #e6dcc4; /* sable saturé — bordures, badges */
+  --color-mocha: #2a2520; /* brun-aubergine — sections premium (PAS du noir) */
+  --color-mocha-soft: #3d362f; /* mocha plus doux — gradients */
+  /* Encre — surface la plus sombre de la charte, réservée aux pages
+     d'atterrissage publicitaires (cf. `.bg-vsl`). Un visiteur qui arrive d'un
+     fil Facebook lumineux doit sentir une rupture immédiate ; `--color-mocha`
+     seul, sur un téléphone en plein jour, ne la produit pas.
+     Ce n'est PAS du noir pur : la charte l'interdit, et un #000 sous un texte
+     ivoire crée un halo de scintillement désagréable sur écran OLED. On reste
+     dans la famille chaude de la marque, brun très sombre.
+     Contraste vérifié par `pnpm contrast:check` : mocha-fg 18,3:1 ·
+     mocha-fg-muted 8,3:1 · terracotta-on-mocha 7,3:1 — tous AAA. */
+  --color-ink: #14100e;
+  --color-mocha-fg: #f7f3ea; /* texte sur mocha — ivoire */
+  /* Texte SECONDAIRE sur mocha (libellés inactifs, sous-titres des espaces
+     connectés). 6,64:1 sur --color-mocha — au-delà du seuil AA 4,5. Ne pas
+     l'obtenir par opacité sur --color-mocha-fg : une opacité ne se calcule pas,
+     donc elle ne se vérifie pas, et le gate de contraste ne la voit pas. */
+  --color-mocha-fg-muted: #b5aa9c;
+  /* Terracotta ÉCLAIRCI pour surface sombre — accent des espaces connectés.
+     🔴 Le terracotta de marque (#b23f16) donne 2,61:1 sur --color-mocha : très
+     en dessous d'AA. Il est calibré pour servir de FOND sous du texte ivoire
+     (5,24:1), pas de texte sur fond sombre. Même teinte (15,8°), même
+     saturation, luminosité portée à 65 % → 5,82:1 sur --color-mocha et 4,56:1
+     sur --color-mocha-soft. Mesuré, pas estimé. */
+  --color-terracotta-on-mocha: #eb8560;
+
+  /* ----- Foreground (texte) ----- */
+  --color-fg: #1a1815; /* anthracite-brun — texte principal (PAS du noir) */
+  --color-fg-soft: #524b41; /* gris-brun moyen — texte secondaire */
+  --color-fg-muted: #5a4f44; /* gris-sable durci — texte tertiaire, captions (WCAG AA strict 5.0:1 sur paper #fff + 4.8:1 sur bg ivoire ; Sprint A11y 2026-05-17 anciennement #6b6155 = 4.4:1 borderline) */
+
+  /* ----- Accent identitaire : bleu profond éditorial + chaleur ----- */
+  --color-primary: #1a4dd9; /* bleu dense éditorial v3 (Editorial Premium Light, ADR 0002) */
+  --color-primary-hover: #0f3aae;
+  --color-primary-fg: #ffffff;
+  --color-primary-soft: #e8efff; /* halo bleu très doux pour fonds d'icônes */
+
+  /* ----- Accent éditorial : terracotta brique ----- */
+  --color-terracotta: #b23f16; /* brique chaude — accents éditoriaux, italiques.
+     Audit a11y 2026-07-26 : #c24a1b donnait 4,42:1 avec --color-mocha-fg (seuil AA
+     4,5), et 4,09:1 dans le header qui l'applique à 95 % d'opacité (bg-terracotta/95
+     → mélange #c55326). 45 nœuds en échec sur 5 pages. #b23f16 : 5,24 en plein,
+     4,82 à 95 %. Miroir obligatoire dans brand-tokens.ts (test de parité). */
+  --color-terracotta-soft: #f5e3d8; /* halo terracotta doux */
+  --color-terracotta-deep: #8c3010; /* terracotta foncé — hover */
+
+  /* ----- Accent doux : vert sauge (proof/succès) ----- */
+  --color-sage: #5e6c54; /* assombri pour WCAG AA sur paper (5.0:1) */
+  --color-sage-soft: #e6ebe2;
+
+  /* ----- Accent chaud : ocre / or — 5e ton palette services (« pep par activité ») -----
+     Complète terracotta/bleu/sauge pour donner à chacun des 5 services SA couleur.
+     Ancré ivoire chaud (charte Editorial Premium Light). Ne PAS réutiliser hors
+     du système de cartes services (services-visual.ts) sans arbitrage Will. */
+  --color-ochre: #b06a12; /* or brûlé — accent 1-to-1 */
+  --color-ochre-soft: #f6e7cf; /* halo ocre doux (fond d'icône) */
+  --color-ochre-deep: #7d4a0a; /* ocre foncé — texte/hover (WCAG ~8:1 sur paper) */
+
+  /* ----- Accent profond : prune — 5e ton palette services ----- */
+  --color-plum: #7c4a63; /* prune sourde — accent sites web & SaaS */
+  --color-plum-soft: #efe2ea; /* halo prune doux (fond d'icône) */
+  --color-plum-deep: #5a3348; /* prune foncée — texte/hover (WCAG ~9:1 sur paper) */
+
+  /* ----- Borders & dividers ----- */
+  --color-border: #e5ddc8; /* sable doux pour bordures */
+  --color-border-strong: #c8bda0; /* sable saturé pour focus rings, dividers marqués */
+  --color-border-field: #8a7f6c; /* contour des champs de saisie — 3,9:1 sur paper (WCAG 1.4.11 ; V2-N-13) */
+  --color-border-on-mocha: #4a4239;
+
+  /* ----- Compatibilité v1/v2 (ne pas supprimer — composants existants) ----- */
+  --color-primary-400: #4a73e0;
+  --color-primary-300: #1a4dd9;
+  --color-accent-purple: #7a3dff;
+  --color-accent-pink: #ed52cb;
+  --color-accent-green: #00d722;
+  --color-accent-orange: #ff6b00;
+  --color-accent-yellow: #ffae13;
+  --color-accent-red: #ee1d36;
+  --color-gray-800: #2a2520;
+  --color-gray-700: #524b41;
+  --color-gray-600: #6b6155;
+  --color-gray-300: #c8bda0;
+  --color-border-hover: #c8bda0;
+  --color-success: #5e7050;
+  --color-warning: #c24a1b;
+  --color-error: #b8341c;
+  --color-info: #1a4dd9;
+
+  /* ----- Charte Axion-IA.com : couleurs d'appoint (docs/charte/CHARTE-AXION-IA-COM.md § 3 et § 11) -----
+     Ajoutées le 2026-12-05 SANS être utilisées : aucun changement visuel. Elles viennent des maquettes
+     validées (hub, contact, pages de personne v4). Règles : couleurs sombres (prune, vert, framboise,
+     mandarine-deep, rôles) = fond ou texte sur clair ; couleurs claires (or, anis, safran, braise,
+     *-light) = fond avec texte --color-fg dessus, ou texte sur mocha, JAMAIS texte sur ivoire/sable.
+     Les jetons --color-plum / --color-sage ci-dessus restent les accents sourds hérités. */
+  /* Famille « elle » */
+  --color-pep-prune: #8c1d5e; /* 8,07:1 sur ivoire */
+  --color-pep-prune-light: #d97bb0; /* texte sur mocha : 5,35:1 */
+  --color-pep-prune-soft: #f6dcea;
+  --color-pep-or: #e5a419; /* le jaune or de l'étiquette ; fond, texte --color-fg dessus 8,15:1 */
+  --color-pep-or-light: #f2c867;
+  --color-pep-or-soft: #fbeccb;
+  --color-pep-creme-abricot: #fff3e6;
+  /* Famille « lui » */
+  --color-pep-vert: #1c5b38; /* 7,60:1 sur ivoire */
+  --color-pep-vert-light: #6fbf8c; /* texte sur mocha : 6,87:1 */
+  --color-pep-vert-soft: #d9ecdf;
+  --color-pep-anis: #bcc93c; /* fond, texte --color-fg dessus 9,75:1 */
+  --color-pep-anis-light: #d6df7a;
+  --color-pep-anis-soft: #eef2c4;
+  --color-pep-creme-lin: #f7f9ee;
+  /* Touches vives et douces (hub, contact) */
+  --color-pep-safran: #ffb000; /* décor seulement */
+  --color-pep-braise: #ff5a1f; /* décor seulement */
+  --color-pep-framboise: #b0174a; /* 6,45:1 sur ivoire */
+  --color-pep-framboise-vif: #ff4f7b;
+  --color-pep-framboise-soft: #ffe3ea;
+  --color-pep-mandarine: #ff8a4c;
+  --color-pep-mandarine-deep: #b34200; /* 5,35:1 sur ivoire */
+  --color-pep-mandarine-soft: #ffe9d2;
+  --color-pep-peche: #ffcfb0;
+  --color-pep-lime: #d4efb4;
+  --color-pep-jaune-clair: #ffd27a;
+  /* Couleurs de rôle : toujours avec une forme et un libellé (WCAG 1.4.1) ; texte blanc dessus */
+  --color-role-specialiste: #7a2c96;
+  --color-role-developpement: #14704e;
+  --color-role-relation: #9a5a00;
+  --color-role-partenaire: #2a2520;
+
+  /* Jetons du hub fidèle à la maquette validée (gabarit/final/maquette-hub.html, décision de Will du 08/12/2026).
+     Valeurs lues dans la maquette ; documentées en charte § 5.5. Décor (aplats, dégradés), SAUF cinq jetons de texte :
+     ivoire-doux, corail-clair, peche-claire, sable-clair (sur fond sombre) et vert-lien (sur fond clair). */
+  --color-hm-braise-vive: #e2491a;
+  --color-hm-brique-pale: #f9c4a8;
+  --color-hm-carte-bas: #241f1b;
+  --color-hm-carte-haut: #3b312a;
+  --color-hm-carte-region: #352e28;
+  --color-hm-corail-clair: #ffb08f;
+  --color-hm-peche-chaude: #f5b08f;
+  --color-hm-france-bas: #f7cfb4;
+  --color-hm-france-haut: #fffdf8;
+  --color-hm-france-milieu: #fdeadb;
+  --color-hm-ivoire-doux: #e6dfd2;
+  --color-hm-jaune-pale: #fff0bd;
+  --color-hm-mocha-clair: #4a4038;
+  --color-hm-mocha-tuile: #3a322b;
+  --color-hm-ocre-brun: #744300;
+  --color-hm-ocre-fonce: #8a5000;
+  --color-hm-ocre-nuit: #4f2e00;
+  --color-hm-ocre-sombre: #33220a;
+  --color-hm-orange-pale: #ffe2c2;
+  --color-hm-orange-vif: #ff7a1a;
+  --color-hm-peche-claire: #ffe3c9;
+  --color-hm-rose-pale: #ffd3de;
+  --color-hm-sable-clair: #d8cfc0;
+  --color-hm-vert-lien: #0d5538;
+  --color-hm-vert-nuit: #0a3f2c;
+  --color-hm-vert-profond: #0f5c40;
+  --color-hm-vert-sombre: #0f2a20;
+  --color-hm-violet-nuit: #4e1a62;
+  --color-hm-violet-sombre: #2b1433;
+  --color-hm-violet-vif: #9a3bbd;
+  /* Graphiques : 6 couleurs dans l'ordre, sans bleu ; sur mocha, prendre les *-light */
+  --color-chart-1: #b23f16;
+  --color-chart-2: #8c1d5e;
+  --color-chart-3: #e5a419;
+  --color-chart-4: #1c5b38;
+  --color-chart-5: #bcc93c;
+  --color-chart-6: #7a6a5c;
+  /* Page fondateur SEULEMENT (/fr/equipe/williams, charte § 5.5, décision du 07/12/2026) :
+     doré sur nuit 7,23:1, terracotta sur ivoire 6,88:1, blanc sur terracotta 7,31:1.
+     Jamais le doré en texte sur ivoire (2,28:1). */
+  --color-pep-fondateur-terracotta: #9a3412;
+  --color-pep-fondateur-terracotta-fonce: #7c2a0e;
+  --color-pep-fondateur-or: #c9a227;
+  --color-pep-fondateur-nuit: #1c1917;
+  /* Fiche collaborateur v4 (maquettes validées du 05/12/2026, décision de Will du 08/12/2026) : fiche-pop et rôles de la carte. */
+  --color-carte-creme: #fff4dc; /* fiche ouverte d'un point de carte ; texte --color-fg dessus */
+  --color-role-carte-formateur: #ff4d5e; /* losange « formateur » de la carte, décor ; texte --color-ink dessus */
+  --color-role-carte-equipe: #e6b52e; /* étoile « équipe » de la carte, décor ; texte --color-ink dessus */
+
+  /* ----- Typography v3 ----- */
+  --font-sans:
+    var(--font-manrope), "Manrope Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    system-ui, sans-serif;
+  /* P-105 : chaîne désormais `--font-fraunces` (variable next/font renommée)
+     pour éviter l'auto-référence `--font-serif: var(--font-serif)` qui
+     empêchait les fallbacks intermédiaires d'être actifs. */
+  --font-serif:
+    var(--font-fraunces), "Fraunces Fallback", "Iowan Old Style", "Palatino Linotype", Palatino,
+    "URW Palladio L", P052, serif;
+  --font-mono: var(--font-inconsolata), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type scale v3.2 — Modular hierarchy 2026 (ADR 0007, anchored body 18px Major Third 1.25)
+   *
+   * Override des Tailwind v4 defaults : `text-base` (16→18 px), `text-sm` (14→15 px),
+   * + `text-lg` (18→20), `text-xl` (20→22), `text-2xl` (24→26), `text-3xl` (30→32),
+   * `text-4xl` (36→40), `text-5xl` (48→52), `text-6xl` (60→64), `text-7xl` (72→80).
+   *
+   * Pourquoi : pré-v3.2 le saut H3/body était 1.11× (text-xl=20 / body=18) et le hero
+   * `display-editorial` montait à 112 px, soit ratio hero/body 6.2× — médiane 2026 = 4.4×.
+   * v3.2 lisse la pyramide : H3 ratio 1.22-1.44, H2 ratio 2.22-2.89, hero capped 4.89×
+   * (display 88 px / body 18 px ≈ Stripe Press / Anthropic premium ceiling).
+   *
+   * Manrope x-height 0.515 < Inter 0.546 → on bump 1-2 px chaque palier pour parité perceptive. */
+  --text-base: 1.125rem; /* 18 px — body anchor (était 16 Tailwind default) */
+  --text-base--line-height: 1.7;
+  --text-base--letter-spacing: -0.005em;
+  --text-sm: 0.9375rem; /* 15 px — caption (était 14 Tailwind default) */
+  --text-sm--line-height: 1.55;
+  --text-lg: 1.25rem; /* 20 px — lead, h6 (était 18 Tailwind default) */
+  --text-lg--line-height: 1.55;
+  --text-lg--letter-spacing: -0.005em;
+  --text-xl: 1.375rem; /* 22 px — h5, h3 small (était 20 Tailwind default) */
+  --text-xl--line-height: 1.45;
+  --text-xl--letter-spacing: -0.01em;
+  --text-2xl: 1.625rem; /* 26 px — h4 (était 24 Tailwind default) */
+  --text-2xl--line-height: 1.35;
+  --text-2xl--letter-spacing: -0.015em;
+  --text-3xl: 2rem; /* 32 px — h3 desktop (était 30 Tailwind default) */
+  --text-3xl--line-height: 1.2;
+  --text-3xl--letter-spacing: -0.02em;
+  --text-4xl: 2.5rem; /* 40 px — h2 (était 36 Tailwind default) */
+  --text-4xl--line-height: 1.1;
+  --text-4xl--letter-spacing: -0.025em;
+  --text-5xl: 3.25rem; /* 52 px — h2 hero (était 48 Tailwind default) */
+  --text-5xl--line-height: 1.05;
+  --text-5xl--letter-spacing: -0.03em;
+  --text-6xl: 4rem; /* 64 px — h1 (était 60 Tailwind default) */
+  --text-6xl--line-height: 1.02;
+  --text-6xl--letter-spacing: -0.035em;
+  --text-7xl: 5rem; /* 80 px — h1 hero MAX cap (était 72 Tailwind default) */
+  --text-7xl--line-height: 1;
+  --text-7xl--letter-spacing: -0.04em;
+
+  /* display Fraunces italique — capped 88 px (Stripe Press ceiling, ADR 0007) */
+  --text-display: 5.5rem; /* 88 px — était 112 px ; cap 2026 hero/body 4.89× */
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.04em;
+  --text-section: 3rem; /* 48 px — sync avec text-4xl/5xl band (était 64 px) */
+  --text-section--line-height: 1.08;
+  --text-sub: 2rem; /* 32 px — sync avec text-3xl (était 36 px) */
+  --text-sub--line-height: 1.2;
+  --text-feature: 1.625rem; /* 26 px — sync avec text-2xl (était 24 px) */
+  --text-feature--line-height: 1.3;
+  --text-lead: 1.4375rem; /* 23 px — entre text-xl (22) et text-2xl (26), ratio body 1.28 */
+  --text-lead--line-height: 1.5;
+  --text-body: 1.125rem; /* 18 px — sync avec text-base */
+  --text-body--line-height: 1.7;
+  --text-body--letter-spacing: -0.005em;
+  --text-label-up: 0.8125rem;
+  --text-label-up--line-height: 1.3;
+  --text-label-up--letter-spacing: 0.16em;
+  --text-caption: 0.9375rem; /* 15 px — sync avec text-sm */
+  --text-caption--line-height: 1.55;
+  --text-badge-up: 0.75rem;
+  --text-badge-up--line-height: 1.2;
+  --text-micro-up: 0.625rem;
+  --text-micro-up--line-height: 1.3;
+  --text-micro-up--letter-spacing: 0.1em;
+
+  /* ----- Radius — éditorial : doux mais conservateur ----- */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px; /* cards éditoriales */
+  --radius-2xl: 28px; /* hero blocks */
+  --radius-full: 9999px;
+
+  /* ----- Spacing — fractional scale (héritée v1, conservée v3) ----- */
+  --spacing-0_25: 0.0625rem;
+  --spacing-0_5: 0.15rem;
+  --spacing-0_75: 0.2rem;
+  --spacing-1_5: 0.35rem;
+
+  /* ----- Shadows v3 — feutrées, ton chaud ----- */
+  --shadow-card:
+    rgba(42, 37, 32, 0) 0px 84px 24px, rgba(42, 37, 32, 0.02) 0px 54px 22px,
+    rgba(42, 37, 32, 0.05) 0px 30px 18px, rgba(42, 37, 32, 0.08) 0px 13px 13px,
+    rgba(42, 37, 32, 0.09) 0px 3px 7px;
+  --shadow-elevated:
+    rgba(42, 37, 32, 0) 0px 110px 30px, rgba(42, 37, 32, 0.03) 0px 70px 28px,
+    rgba(42, 37, 32, 0.07) 0px 40px 24px, rgba(42, 37, 32, 0.1) 0px 18px 16px,
+    rgba(42, 37, 32, 0.11) 0px 4px 9px;
+  --shadow-subtle: rgba(42, 37, 32, 0.04) 0px 1px 2px, rgba(42, 37, 32, 0.06) 0px 4px 8px;
+  --shadow-inset-soft: inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
+  /* CTA primary terracotta — halo coloré signature. Token centralisé
+     (audit 2026-05-12) pour éviter le RGB literal `rgba(205,107,72,0.6)`
+     répété sur ~11 fichiers. La valeur RGB est différente de
+     --color-terracotta (#c24a1b → rgb(194,74,27)) — c'est volontaire : c'est
+     une teinte terracotta plus claire pour le glow. */
+  --shadow-cta-terracotta: 0 8px 24px -8px rgba(205, 107, 72, 0.6);
+
+  /* ----- Motion ----- */
+  /* `--ease-out-editorial` : courbe de sortie éditoriale v3. Renommée
+     depuis `--ease-out-editorial` (résidu doctrine v1, ADR 0001 obsolète).
+     La courbe physique est inchangée — seul le nom évolue pour cohérence
+     avec la doctrine v3 Editorial Premium Light (ADR 0002). */
+  --ease-out-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+
+  /* ----- Breakpoints (479/640/768/992/1280) -----
+     🔴 `--breakpoint-sm` AJOUTÉ le 2026-08-10. Il manquait, et son absence
+     était un BUG SILENCIEUX À L'ÉCHELLE DU SITE.
+
+     Tailwind v4 ordonne les règles de variantes selon l'ordre de déclaration
+     des jetons `--breakpoint-*`. xs/md/lg/xl étant redéclarés ici et `sm` ne
+     l'étant pas, `sm` (640px, valeur par défaut) était émis EN DERNIER dans la
+     feuille — donc APRÈS md et lg. Mesuré sur le CSS servi en dev :
+       md:grid-cols-3 → octet 304 863
+       lg:grid-cols-3 → octet 313 993
+       sm:grid-cols-2 → octet 336 531
+     Résultat : sur tout écran ≥ 640 px, `sm:*` écrasait `md:*` ET `lg:*`.
+     88 fichiers combinent `sm:grid-cols-*` avec un palier supérieur (site
+     public ET console admin) : partout, c'est la valeur `sm` qui s'affichait
+     sur desktop. C'est ce qui faisait rendre 2 colonnes là où le code en
+     demandait 3.
+
+     Le déclarer ici à sa valeur par défaut (640px) ne change AUCUN seuil — il
+     rétablit seulement l'ordre d'émission sm → md → lg → xl. Les mises en page
+     font enfin ce que leur code dit.
+
+     ⚠️ Ne jamais retirer cette ligne, et déclarer TOUT nouveau point de rupture
+     dans l'ordre croissant : un jeton omis retombe dans le même piège. */
+  --breakpoint-xs: 479px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1280px;
+
+  /* ----- Seuils PROPRES au header public -----
+     Refonte en-tête/pied du 2026-11-11 (maquette validée par Williams) : la barre
+     passe de 7 onglets à 4 — Accueil · La Journée IA · Nos prestations ▾ · Tarifs —
+     et « Nous écrire » est visible dès que la barre l'est. Le seuil intermédiaire
+     `--breakpoint-navcta` (1700 px, apparition de « Nous écrire ») n'a donc plus
+     d'objet et disparaît.
+
+     Historique : le 2026-08-04, la barre de 7 onglets réclamait 1397 px et se
+     montrait dès 1280 — débordement horizontal sur la quasi-totalité des
+     portables. Le 2026-08-21, on a découvert que les seuils avaient été comparés à
+     la largeur de l'ÉCRAN en oubliant le rembourrage. La règle qui en reste :
+     comparer la rangée à sa BOÎTE DE CONTENU (écran − rembourrage `lg:px-10`, soit
+     80 px), avec une réserve.
+
+     Largeurs de rangée MESURÉES (Chromium, page `/fr` servie par `next dev`,
+     rangée la plus large : onglet actif compris) — voir `Header.budget.spec.ts`
+     pour les nombres et `header-tient-dans-sa-boite.spec.ts` pour la mesure
+     vivante à chaque largeur :
+       · bande nav    (1280–1365), sans tagline             → 1105 px
+         (boîte de contenu à 1280 : 1200 px → réserve 95 px)
+       · bande navair (≥ 1366), tagline + écarts aérés      → 1173 px
+         (boîte de contenu à 1366 : 1286 px → réserve 113 px)
+     Identiques sur `/fr` et `/fr/tarifs` (l'onglet actif ne change plus la
+     graisse, seulement le soulignement).
+
+     ⚠️ Ces seuils sont un BUDGET, pas un goût. Ajouter un onglet ou rallonger
+     un libellé les invalide — `Header.budget.spec.ts` rougit dans ce cas. */
+  --breakpoint-nav: 1280px; /* tiroir → nav horizontale + « Nous écrire » */
+  --breakpoint-navair: 1366px; /* tagline sous le logo + écarts aérés */
+
+  /* ----- Hauteur du header public collant -----
+     🔴 Vérification en production du 2026-08-04 : la barre latérale des espaces
+     connectés était en `h-screen` + `sticky top-0`, alors qu'elle est rendue
+     SOUS ce header collant. Elle mesurait donc 81 px de plus que la place
+     disponible : l'identité et « Se déconnecter » commençaient sous le pli, et
+     il fallait faire défiler pour se déconnecter.
+
+     Une seule source de vérité, et le header la RELIT (`h-[var(--header-h)]`)
+     plutôt que de porter un `h-20` en double : sans ça, changer la hauteur du
+     header remettrait la barre latérale hors écran EN SILENCE.
+
+     `--header-total-h` ajoute le filet `border-b` d'un pixel — c'est cette
+     valeur-là qui décale réellement le contenu qui suit. */
+  --header-h: 5rem;
+  --header-total-h: calc(var(--header-h) + 1px);
+}
+
+/* =============================================================
+ * Base layer
+ * =============================================================*/
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* Smooth scroll pour les anchors du matcher /audit (#level-X).
+       Désactivé via prefers-reduced-motion plus bas. */
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-fg);
+    background: var(--color-bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
+  /* Anneau de focus des fiches : couleur de la palette (jamais le bleu primaire du site). */
+  [data-fiche] :focus-visible {
+    outline-color: var(--fiche-anneau, var(--color-terracotta));
+  }
+  [data-fiche] [data-fond="fonce"] :focus-visible,
+  [data-fiche] [data-fond="fonce"]:focus-visible {
+    outline-color: var(--fiche-anneau-sur-fort, var(--color-mocha-fg));
+  }
+
+  ::selection {
+    background: var(--color-terracotta);
+    color: var(--color-mocha-fg);
+  }
+
+  /* Italic emphasis on serif headings (signature éditoriale) */
+  em.editorial {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--color-terracotta);
+    font-weight: 500;
+  }
+}
+
+/* =============================================================
+ * Utilities — éditorial signature + halos
+ * =============================================================*/
+@layer utilities {
+  /* Halo gradient sand → terracotta très doux (Hero, intro) */
+  .bg-halo-warm {
+    background-color: var(--color-bg);
+    background-image:
+      radial-gradient(at 92% 8%, rgba(194, 74, 27, 0.1) 0px, transparent 55%),
+      radial-gradient(at 8% 92%, rgba(26, 77, 217, 0.06) 0px, transparent 60%);
+  }
+
+  /* Halo cool sand → blue subtle (alternance) */
+  .bg-halo-cool {
+    background-color: var(--color-sand);
+    background-image:
+      radial-gradient(at 88% 88%, rgba(26, 77, 217, 0.08) 0px, transparent 55%),
+      radial-gradient(at 12% 12%, rgba(122, 136, 112, 0.06) 0px, transparent 50%);
+  }
+
+  /* Mocha section avec gradient subtil — alternative au noir */
+  .bg-mocha-rich {
+    background-color: var(--color-mocha);
+    background-image:
+      radial-gradient(at 80% 20%, rgba(194, 74, 27, 0.18) 0px, transparent 55%),
+      radial-gradient(at 20% 80%, rgba(26, 77, 217, 0.14) 0px, transparent 55%);
+  }
+
+  /* Page d'atterrissage publicitaire (VSL) — encre + halo terracotta.
+     Plus sombre que `.bg-mocha-rich`, et halo décalé vers le haut à droite pour
+     porter le regard vers le titre puis la vidéo. Le second halo, très discret
+     en bas à gauche, évite que le bas de page paraisse mort au défilement. */
+  .bg-vsl {
+    background-color: var(--color-ink);
+    background-image:
+      radial-gradient(at 78% 6%, rgba(235, 133, 96, 0.16) 0px, transparent 55%),
+      radial-gradient(at 10% 94%, rgba(178, 63, 22, 0.1) 0px, transparent 50%);
+  }
+
+  /* ── Thème du simulateur de gains ────────────────────────────────────────
+     Le simulateur est servi à DEUX endroits qui n'ont pas la même identité :
+       • `/roi` — page éditoriale publique, fond ivoire ;
+       • `/simulateur` — étape du tunnel publicitaire, dans la continuité de
+         `/diagnostic`, fond encre.
+     Coder deux jeux de composants serait le meilleur moyen de les faire
+     diverger : une correction sur l'un et pas sur l'autre, et le tunnel se
+     dégrade sans que personne ne le voie. Les composants utilisent donc des
+     variables, et seul le SCOPE change.
+     Les couleurs d'accent (`bg-terracotta` + `text-paper`) restent littérales :
+     terracotta sur blanc tient sur les deux fonds (5,81:1, vérifié par le
+     gate), le thématiser ne ferait qu'ajouter un risque. */
+  .sim-scope {
+    --sim-bg: var(--color-canvas);
+    --sim-surface: var(--color-paper);
+    --sim-subtle: var(--color-sand);
+    --sim-fg: var(--color-fg);
+    --sim-fg-soft: var(--color-fg-soft);
+    --sim-fg-muted: var(--color-fg-muted);
+    --sim-border: var(--color-border);
+    --sim-border-strong: var(--color-border-strong);
+    /* Terracotta pour du TEXTE — pas pour un fond. */
+    --sim-accent-text: var(--color-terracotta);
+    --sim-accent-strong: var(--color-terracotta-deep);
+    --sim-accent-soft: var(--color-terracotta-soft);
+    --sim-accent-border: var(--color-terracotta);
+  }
+
+  .sim-scope[data-tone="dark"] {
+    --sim-bg: var(--color-ink);
+    --sim-surface: var(--color-mocha);
+    --sim-subtle: var(--color-mocha-soft);
+    --sim-fg: var(--color-mocha-fg);
+    --sim-fg-soft: var(--color-mocha-fg-muted);
+    --sim-fg-muted: var(--color-mocha-fg-muted);
+    --sim-border: var(--color-border-on-mocha);
+    --sim-border-strong: var(--color-mocha-fg-muted);
+    /* 🔴 Le terracotta de marque ne donne que 2,61:1 sur mocha : illisible.
+       C'est exactement ce pour quoi `--color-terracotta-on-mocha` existe. */
+    --sim-accent-text: var(--color-terracotta-on-mocha);
+    --sim-accent-strong: var(--color-terracotta-on-mocha);
+    --sim-accent-soft: color-mix(in srgb, var(--color-terracotta) 26%, var(--color-mocha));
+    --sim-accent-border: var(--color-terracotta-on-mocha);
+  }
+
+  /* Halo du bloc de résultat — se substitue à `bg-halo-warm`, qui est calibré
+     pour l'ivoire et disparaît sur fond sombre. */
+  .sim-halo {
+    background-color: var(--sim-surface);
+    background-image: radial-gradient(
+      at 82% 8%,
+      color-mix(in srgb, var(--sim-accent-text) 22%, transparent) 0px,
+      transparent 60%
+    );
+  }
+
+  /* Diviseur éditorial : ligne fine sable centrée */
+  .divider-editorial {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--color-border-strong), transparent);
+  }
+
+  /* Hero schema visual container — harmonisé v3.3 (2026-05-08 follow-up).
+     Cap 36rem (576px = max-w-xl) sur tous les breakpoints + lock hauteur 36rem
+     (carré 576×576) au lg+. Centré (mx-auto) en mobile/tablet, aligné gauche
+     (mx-0) en lg+ pour matcher la colonne droite du grid hero 2-col `1fr 1fr`.
+     Au lg+ : flex column + justify-center → contenu HTML court (cards) centré
+     verticalement, contenu SVG à viewBox carré (560×560) fit-to-container.
+     Standardise tous les hero schemas (Audit, CaseStudies, Methodology,
+     Comparisons, Help, Stack, Detail, Blog, Interventions, Implementation,
+     Contact + DetailHeroSchema produits + home inline SVG) pour cohérence
+     visuelle stricte. Doctrine : hero schema = invariant 576×576 lg+. */
+  .hero-schema {
+    position: relative;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    max-width: 36rem;
+  }
+  @media (min-width: 992px) {
+    .hero-schema {
+      margin-left: 0;
+      margin-right: 0;
+      height: 36rem;
+      display: flex;
+      flex-direction: column;
+      /* flex-start (et non center) : si le contenu dépasse 36rem (ex.
+         AuditHeroSchema), l'overflow part vers le bas et n'envahit jamais
+         l'espace du header. Will 2026-05-08 — graphique audit passait sous
+         le header avec center. */
+      justify-content: flex-start;
+    }
+  }
+
+  /* Display giant — Fraunces italique + tracking serré (signature Anthropic).
+     v3.2 (ADR 0007) : cap 7rem→5.5rem (112→88 px) pour ratio hero/body 4.89× (médiane 2026 = 4.4×).
+     v3.3 (2026-07-19, Will) : cap 5.5rem→4rem (88→64 px) + slope 7.5vw→4.5vw + min 3rem→2.5rem.
+       Motif : les H1 français (souvent longs) débordaient sur les petits écrans laptop (1280-1366 px)
+       où le clamp saturait dès ~1173 px à 88 px. Nouveau clamp : 40 px mobile → ~58 px @1280 → 64 px cap
+       (atteint @1422 px). Réaligne aussi sur l'intention documentée dans Heading.tsx (« clamp 2.5-4 rem »). */
+  .display-editorial {
+    font-family: var(--font-serif);
+    font-size: clamp(2.5rem, 4.5vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+  }
+
+  /* Italic editorial accent — pour 1-2 mots-clés dans un titre */
+  .italic-editorial {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  /* CTA hover lift — 2px translate up + shadow growth (signature éditoriale) */
+  .cta-lift {
+    transition:
+      transform var(--duration-base) var(--ease-out-editorial),
+      box-shadow var(--duration-base) var(--ease-out-editorial),
+      background-color var(--duration-base) var(--ease-out-editorial);
+  }
+  .cta-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+/* =============================================================
+ * Form on dark — wrapper `[data-tone='dark']` adapte les inputs UI
+ * primitifs sur fond mocha (header CTA, footer newsletter).
+ * Tokens-only, pas de hex hardcodé.
+ * =============================================================*/
+[data-tone="dark"] input[type="email"],
+[data-tone="dark"] input[type="text"],
+[data-tone="dark"] input[type="search"],
+[data-tone="dark"] input[type="tel"],
+[data-tone="dark"] input[type="url"],
+[data-tone="dark"] textarea {
+  background-color: rgba(247, 243, 234, 0.06);
+  border-color: var(--color-border-on-mocha);
+  color: var(--color-mocha-fg);
+}
+[data-tone="dark"] input::placeholder,
+[data-tone="dark"] textarea::placeholder {
+  color: rgba(247, 243, 234, 0.45);
+}
+[data-tone="dark"] input:focus,
+[data-tone="dark"] textarea:focus {
+  border-color: var(--color-terracotta-soft);
+  background-color: rgba(247, 243, 234, 0.1);
+}
+[data-tone="dark"] label {
+  color: var(--color-mocha-fg);
+}
+[data-tone="dark"] button[role="checkbox"] {
+  border-color: var(--color-border-on-mocha);
+  background-color: rgba(247, 243, 234, 0.04);
+}
+[data-tone="dark"] button[role="checkbox"][data-state="checked"] {
+  background-color: var(--color-terracotta-soft);
+  border-color: var(--color-terracotta-soft);
+  color: var(--color-mocha);
+}
+
+/* Flash terracotta — titre calendrier quand l'intervention change.
+   Sprint A11y 2026-05-17 — remplacé scale(1.03) par opacity flash pour
+   éviter CLS (Lighthouse audit dom-size + cumulative-layout-shift).
+   Le scale créait un micro-shift du layout autour du titre. */
+@keyframes title-flash {
+  0% {
+    opacity: 1;
+    text-shadow: 0 0 0 rgba(194, 74, 27, 0);
+  }
+  35% {
+    opacity: 0.85;
+    text-shadow: 0 0 22px rgba(194, 74, 27, 0.45);
+  }
+  100% {
+    opacity: 1;
+    text-shadow: 0 0 0 rgba(194, 74, 27, 0);
+  }
+}
+
+.title-flash {
+  animation: title-flash 800ms ease-out;
+  will-change: opacity, text-shadow;
+}
+
+/* Sprint Quality 2026 — CaseStudyMarquee : carousel infini horizontal.
+   Pattern : track = items + items (dupliqués) → on translate de -50% pour boucler
+   sans saut visible. `prefers-reduced-motion` désactive auto.
+   Pause au hover du parent `.group` pour permettre lecture. */
+@keyframes caseScrollX {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.case-marquee-track {
+  will-change: transform;
+}
+
+.group:hover .case-marquee-track,
+.group:focus-within .case-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-marquee-track {
+    animation: none !important;
+  }
+}
+
+/* prefers-reduced-motion strict */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  .cta-lift:hover {
+    transform: none !important;
+  }
+  .title-flash {
+    animation: none !important;
+  }
+  /* P-205 — anticipe l'activation future de View Transitions (V4 / Sprint 17).
+     Tant que `experimental.viewTransition` n'est pas activé, ce bloc est sans
+     effet. Quand il le sera, les utilisateurs avec `prefers-reduced-motion`
+     verront des transitions instantanées au lieu d'animations directionnelles
+     (cf. doctrine prompt §12.5 + ADR 0013 refus motivé Sprint 14). */
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+/* =============================================================
+ * Article prose — `.prose-axionia`
+ * Couche typographique éditoriale du CORPS des contenus générés
+ * (/blog, /guides, /actualites, /connaissances). Rendu via
+ * `<div class="prose prose-axionia" dangerouslySetInnerHTML>`.
+ *
+ * Contexte (refonte templates blog, juin 2026) : `@tailwindcss/typography`
+ * n'est PAS installé et aucune règle `.prose` n'existait → le corps des
+ * articles s'affichait avec les marges navigateur par défaut (« bloc de
+ * texte sans mise en page »). Cette couche restaure le rythme vertical, la
+ * hiérarchie Hn, les listes/citations/tableaux/figures chartés.
+ *
+ * Contraintes : tokens uniquement (anti-hex exclut globals.css), 100 % CSS
+ * (0 JS / 0 CLS), aligné sur le design system « Editorial Premium Light »
+ * (Manrope semibold sur Hn comme les <Section>, accents terracotta, Fraunces
+ * italique sur citations). Largeur de lecture pilotée par le conteneur parent.
+ * =============================================================*/
+@layer components {
+  .prose-axionia {
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 1.125rem; /* 18px — body anchor du design system */
+    line-height: 1.75;
+    letter-spacing: -0.005em;
+    text-wrap: pretty;
+  }
+
+  /* Rythme vertical : pas de marge en tête/pied du bloc */
+  .prose-axionia > :first-child {
+    margin-top: 0;
+  }
+  .prose-axionia > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* Paragraphes */
+  .prose-axionia p {
+    margin: 0 0 1.25rem;
+  }
+  .prose-axionia :where(p, li) {
+    overflow-wrap: break-word;
+  }
+
+  /* Chapô — le 1er paragraphe du corps, plus grand (entrée de lecture moderne). */
+  .prose-axionia > p:first-of-type {
+    font-size: 1.25rem;
+    line-height: 1.7;
+    color: var(--color-fg-soft);
+  }
+
+  /* Titres de section — Manrope semibold (parité avec les <Section>) */
+  .prose-axionia :where(h2, h3, h4) {
+    font-family: var(--font-sans);
+    color: var(--color-fg);
+    font-weight: 650;
+    text-wrap: balance;
+  }
+  .prose-axionia h2 {
+    font-size: 2.1rem; /* ~34px */
+    line-height: 1.2;
+    letter-spacing: -0.022em;
+    margin: 3.5rem 0 1rem;
+    scroll-margin-top: 6rem; /* ancres TOC sous le header sticky */
+  }
+  /* Accent éditorial : petit filet terracotta au-dessus de chaque section →
+     rythme visuel, casse le « mur de texte » (0 JS, 0 CLS, statique). */
+  .prose-axionia h2::before {
+    content: "";
+    display: block;
+    width: 2.25rem;
+    height: 3px;
+    margin-bottom: 1rem;
+    border-radius: var(--radius-full);
+    background: var(--color-terracotta);
+  }
+  .prose-axionia h3 {
+    font-size: 1.5rem; /* 24px */
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    margin: 2.25rem 0 0.6rem;
+    scroll-margin-top: 6rem;
+  }
+  .prose-axionia h4 {
+    font-size: 1.1875rem; /* 19px */
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    margin: 1.6rem 0 0.45rem;
+  }
+
+  /* Emphases */
+  .prose-axionia strong {
+    font-weight: 650;
+    color: var(--color-fg);
+  }
+  .prose-axionia em {
+    font-style: italic;
+  }
+
+  /* Liens inline — bleu primary, soulignement raffiné, hover terracotta */
+  .prose-axionia a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    transition:
+      color var(--duration-fast) var(--ease-out-editorial),
+      text-decoration-color var(--duration-fast) var(--ease-out-editorial);
+  }
+  .prose-axionia a:hover {
+    color: var(--color-terracotta);
+    text-decoration-color: var(--color-terracotta);
+  }
+
+  /* Listes — puces/numéros terracotta */
+  .prose-axionia :where(ul, ol) {
+    margin: 0 0 1.5rem;
+    padding-left: 1.5rem;
+  }
+  .prose-axionia ul {
+    list-style: disc;
+  }
+  .prose-axionia ol {
+    list-style: decimal;
+  }
+  .prose-axionia li {
+    margin-bottom: 0.5rem;
+    padding-left: 0.25rem;
+  }
+  .prose-axionia li::marker {
+    color: var(--color-terracotta);
+    font-weight: 600;
+  }
+  .prose-axionia :where(ul, ol) :where(ul, ol) {
+    margin: 0.5rem 0 0.5rem;
+  }
+
+  /* Citations — Fraunces italique, filet terracotta */
+  .prose-axionia blockquote {
+    margin: 2.25rem 0;
+    padding: 1.15rem 1.5rem;
+    border-left: 4px solid var(--color-terracotta);
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    background: var(--color-terracotta-soft);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.3rem;
+    line-height: 1.55;
+    color: var(--color-fg);
+  }
+  .prose-axionia blockquote p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Tableaux — en-tête sable, zébrage doux */
+  /* Tableaux comparatifs (centraux pour les contenus `comparison`/`vs_*`) —
+     bordure + rayon + scroll horizontal sur mobile (0 JS, pattern responsive
+     standard : `display:block` rend la table scrollable sans wrapper). */
+  .prose-axionia table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 1.85rem 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+  .prose-axionia :where(th, td) {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose-axionia th {
+    background: var(--color-sand-deep);
+    font-weight: 650;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-fg-soft);
+    border-bottom: 2px solid var(--color-terracotta);
+    white-space: nowrap;
+  }
+  .prose-axionia td {
+    border-top: 1px solid var(--color-border);
+  }
+  .prose-axionia tbody tr:nth-child(even) {
+    background: var(--color-sand);
+  }
+  .prose-axionia tbody tr:hover {
+    background: var(--color-sand-deep);
+  }
+
+  /* =====================================================================
+   * Graphiques à barres 0-JS (contenus `comparison` / `vs_*` / `calculator_roi`
+   * / `barometer_insight`). Le sanitizer INTERDIT `style` et `svg` → la largeur
+   * de barre est portée par une CLASSE `ax-bar-N` (N arrondi à 5 %), pas par un
+   * style inline. 100 % CSS, 0 JS, 0 CLS. Markup émis par le générateur :
+   *   <figure class="ax-chart" data-aeo="chart">
+   *     <figcaption>Titre</figcaption>
+   *     <div class="ax-chart-row">
+   *       <span class="ax-chart-label">Option A</span>
+   *       <span class="ax-chart-track"><span class="ax-chart-fill ax-bar-80"></span></span>
+   *       <span class="ax-chart-num">80</span>
+   *     </div>
+   *   </figure>
+   * ===================================================================== */
+  .prose-axionia .ax-chart {
+    margin: 1.85rem 0;
+    padding: 1.25rem 1.35rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-paper);
+  }
+  .prose-axionia .ax-chart figcaption {
+    margin: 0 0 1rem;
+    text-align: left;
+    font-weight: 650;
+    font-size: 1rem;
+    color: var(--color-fg);
+  }
+  .prose-axionia .ax-chart-row {
+    display: grid;
+    grid-template-columns: minmax(5rem, 9rem) 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 0.65rem;
+  }
+  .prose-axionia .ax-chart-row:last-child {
+    margin-bottom: 0;
+  }
+  .prose-axionia .ax-chart-label {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-fg);
+    line-height: 1.3;
+  }
+  .prose-axionia .ax-chart-track {
+    position: relative;
+    height: 0.65rem;
+    border-radius: var(--radius-full);
+    background: var(--color-sand-deep);
+    overflow: hidden;
+  }
+  .prose-axionia .ax-chart-fill {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(to right, var(--color-terracotta), var(--color-terracotta-deep));
+  }
+  .prose-axionia .ax-chart-num {
+    font-size: 0.875rem;
+    font-weight: 650;
+    color: var(--color-terracotta-deep);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* Largeurs discrètes (sanitizer interdit `style`) — pas de 100 valeurs, on
+     couvre 0,5,…,100 (arrondi au multiple de 5 le plus proche côté générateur). */
+  .prose-axionia .ax-bar-0 {
+    width: 0%;
+  }
+  .prose-axionia .ax-bar-5 {
+    width: 5%;
+  }
+  .prose-axionia .ax-bar-10 {
+    width: 10%;
+  }
+  .prose-axionia .ax-bar-15 {
+    width: 15%;
+  }
+  .prose-axionia .ax-bar-20 {
+    width: 20%;
+  }
+  .prose-axionia .ax-bar-25 {
+    width: 25%;
+  }
+  .prose-axionia .ax-bar-30 {
+    width: 30%;
+  }
+  .prose-axionia .ax-bar-35 {
+    width: 35%;
+  }
+  .prose-axionia .ax-bar-40 {
+    width: 40%;
+  }
+  .prose-axionia .ax-bar-45 {
+    width: 45%;
+  }
+  .prose-axionia .ax-bar-50 {
+    width: 50%;
+  }
+  .prose-axionia .ax-bar-55 {
+    width: 55%;
+  }
+  .prose-axionia .ax-bar-60 {
+    width: 60%;
+  }
+  .prose-axionia .ax-bar-65 {
+    width: 65%;
+  }
+  .prose-axionia .ax-bar-70 {
+    width: 70%;
+  }
+  .prose-axionia .ax-bar-75 {
+    width: 75%;
+  }
+  .prose-axionia .ax-bar-80 {
+    width: 80%;
+  }
+  .prose-axionia .ax-bar-85 {
+    width: 85%;
+  }
+  .prose-axionia .ax-bar-90 {
+    width: 90%;
+  }
+  .prose-axionia .ax-bar-95 {
+    width: 95%;
+  }
+  .prose-axionia .ax-bar-100 {
+    width: 100%;
+  }
+
+  /* Bloc « chiffre clé » — forte cassure visuelle anti-monotonie dans le corps.
+     Markup générateur (sanitizer-safe : aside/span/class/data-aeo) :
+       <aside class="ax-stat" data-aeo="stat">
+         <span class="ax-stat-num">+40 %</span>
+         <span class="ax-stat-label">de temps gagné sur la rédaction</span>
+       </aside>  */
+  .prose-axionia aside.ax-stat {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin: 2.25rem 0;
+    padding: 1.35rem 1.6rem;
+    border-left: 4px solid var(--color-terracotta);
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    background: var(--color-terracotta-soft);
+  }
+  .prose-axionia .ax-stat-num {
+    font-family: var(--font-serif);
+    font-size: 2.5rem;
+    line-height: 1;
+    font-weight: 600;
+    color: var(--color-terracotta-deep);
+    letter-spacing: -0.02em;
+  }
+  .prose-axionia .ax-stat-label {
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--color-fg);
+  }
+
+  /* Figures & images intercalées */
+  .prose-axionia :where(figure, img) {
+    margin: 1.85rem 0;
+  }
+  .prose-axionia img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    border-radius: var(--radius-lg);
+  }
+  .prose-axionia figcaption {
+    margin-top: 0.6rem;
+    text-align: center;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-fg-muted);
+  }
+
+  /* Code */
+  .prose-axionia :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--color-sand);
+    color: var(--color-terracotta-deep);
+    padding: 0.15em 0.4em;
+    border-radius: var(--radius-sm);
+  }
+  .prose-axionia pre {
+    margin: 1.6rem 0;
+    padding: 1rem 1.25rem;
+    background: var(--color-mocha);
+    color: var(--color-mocha-fg);
+    border-radius: var(--radius-lg);
+    overflow-x: auto;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .prose-axionia pre code {
+    font-family: var(--font-mono);
+    background: transparent;
+    color: inherit;
+    padding: 0;
+  }
+
+  /* Séparateur éditorial */
+  .prose-axionia hr {
+    border: 0;
+    height: 1px;
+    margin: 2.5rem 0;
+    background: linear-gradient(to right, transparent, var(--color-border-strong), transparent);
+  }
+
+  /* Encadrés sémantiques (callouts) — aérent le corps, structurent l'info.
+     Contrat HTML émis par le générateur (survit au sanitizer : aside + class) :
+       <aside class="callout callout-warning">
+         <p class="callout-label">Attention</p>
+         <p>…</p>
+       </aside>
+     Variantes : info / note (« Bon à savoir ») / warning (« Attention ») /
+     danger (« Erreurs à éviter »). 100 % CSS, icône via ::before. */
+  .prose-axionia aside.callout {
+    margin: 2rem 0;
+    padding: 1.15rem 1.35rem 1.15rem 1.5rem;
+    border: 1px solid var(--color-border);
+    border-left: 4px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--color-sand);
+    box-shadow: var(--shadow-subtle);
+  }
+  .prose-axionia aside.callout > :first-child {
+    margin-top: 0;
+  }
+  .prose-axionia aside.callout > :last-child {
+    margin-bottom: 0;
+  }
+  .prose-axionia .callout-label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.4rem;
+    font-weight: 650;
+    font-size: 0.9375rem;
+    letter-spacing: 0.005em;
+  }
+  .prose-axionia .callout-label::before {
+    font-size: 1.05em;
+    line-height: 1;
+  }
+  .prose-axionia .callout-info {
+    border-left-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+  .prose-axionia .callout-info .callout-label {
+    color: var(--color-primary);
+  }
+  .prose-axionia .callout-info .callout-label::before {
+    content: "ℹ️";
+  }
+  .prose-axionia .callout-note {
+    border-left-color: var(--color-sage);
+    background: var(--color-sage-soft);
+  }
+  .prose-axionia .callout-note .callout-label {
+    color: var(--color-sage);
+  }
+  .prose-axionia .callout-note .callout-label::before {
+    content: "💡";
+  }
+  .prose-axionia .callout-warning {
+    border-left-color: var(--color-terracotta);
+    background: var(--color-terracotta-soft);
+  }
+  .prose-axionia .callout-warning .callout-label {
+    color: var(--color-terracotta-deep);
+  }
+  .prose-axionia .callout-warning .callout-label::before {
+    content: "⚠️";
+  }
+  .prose-axionia .callout-danger {
+    border-left-color: var(--color-error);
+    background: var(--color-terracotta-soft);
+  }
+  .prose-axionia .callout-danger .callout-label {
+    color: var(--color-error);
+  }
+  .prose-axionia .callout-danger .callout-label::before {
+    content: "🚫";
+  }
+
+  /* Glossaire inline — terme défini, tooltip natif via `title` (0 JS).
+     Contrat : <span class="glossary-term" title="définition…">terme</span> */
+  .prose-axionia :where(dfn, .glossary-term) {
+    font-style: normal;
+    border-bottom: 1px dashed var(--color-border-strong);
+    cursor: help;
+    text-decoration: none;
+  }
+
+  /* Surlignage doux (mise en avant d'un fragment) */
+  .prose-axionia mark {
+    background: var(--color-terracotta-soft);
+    color: inherit;
+    padding: 0.05em 0.25em;
+    border-radius: var(--radius-xs);
+  }
+}
+
+/* =============================================================
+ * Barre de progression de lecture — `.reading-progress`
+ * Filet terracotta en haut de page qui se remplit au scroll. 100 % CSS via
+ * scroll-driven animation (0 JS). Garde `@supports` : sur un navigateur sans
+ * `animation-timeline: scroll()`, la barre reste à scaleX(0) (invisible) →
+ * dégradation propre, jamais de barre pleine parasite. Masquée en
+ * prefers-reduced-motion.
+ * =============================================================*/
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  height: 4px;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(to right, var(--color-terracotta), var(--color-terracotta-deep));
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  @keyframes reading-progress-grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  .reading-progress {
+    animation: reading-progress-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress {
+    display: none;
+  }
+}
+
+/* =============================================================
+ * ⚠️ GARDE — NE PAS réintroduire de classes `.admin-*` ici.
+ * Les ~1250 lignes de classes utilitaires `.admin-*` ont été relocalisées
+ * dans src/app/admin.css (Étape 1 unification design console, juin 2026,
+ * ADR 0028 cloisonnement admin). globals.css ne doit plus contenir AUCUN
+ * style admin. Toute règle admin va dans admin.css (tokens + classes +
+ * composants src/components/admin/ui partagent la même source).
+ * `check-radius.ts` saute désormais admin.css (doctrine rayons admin propre).
+ * =============================================================*/
+
+/* P1-20 audit Sprint A — sticky header (max 96px) masque les cibles d'ancre.
+   scroll-margin-top global évite que chaque composant gère ça individuellement. */
+[id] {
+  scroll-margin-top: 6rem;
+}
+
+/* Pages équipe : graisses réelles de Manrope (200-800) et de Fraunces (100-900), comme les maquettes.
+   Les variables --font-*-equipe sont posées par src/app/[locale]/equipe/layout.tsx ; hors de ce périmètre,
+   --font-sans et --font-serif gardent leur valeur (aucun autre rendu ne change). */
+.police-equipe {
+  --font-sans:
+    var(--font-manrope-equipe), "Manrope Equipe Fallback", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", system-ui, sans-serif;
+  --font-serif:
+    var(--font-fraunces-equipe), "Fraunces Fallback", "Iowan Old Style", "Palatino Linotype",
+    Palatino, "URW Palladio L", P052, serif;
+  font-family: var(--font-sans);
+}

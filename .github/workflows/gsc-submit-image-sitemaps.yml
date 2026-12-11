@@ -1,0 +1,131 @@
+name: GSC · Submit image sitemaps
+
+# Soumet les 4 sitemaps images à Google Search Console via API OAuth2.
+# Réutilise les credentials GSC déjà configurés (GSC_OAUTH_CLIENT_ID/SECRET/REFRESH_TOKEN).
+# Idempotent — safe à relancer.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (log URLs, pas de soumission GSC)"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    name: Submit 4 image sitemaps to GSC
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Validate secrets
+        env:
+          GSC_OAUTH_CLIENT_ID: ${{ secrets.GSC_OAUTH_CLIENT_ID }}
+          GSC_OAUTH_CLIENT_SECRET: ${{ secrets.GSC_OAUTH_CLIENT_SECRET }}
+          GSC_OAUTH_REFRESH_TOKEN: ${{ secrets.GSC_OAUTH_REFRESH_TOKEN }}
+        run: |
+          for v in GSC_OAUTH_CLIENT_ID GSC_OAUTH_CLIENT_SECRET GSC_OAUTH_REFRESH_TOKEN; do
+            if [ -z "${!v:-}" ]; then
+              echo "::error::Missing secret $v"
+              exit 1
+            fi
+          done
+          echo "Secrets OK"
+
+      - name: Get OAuth2 access token
+        id: token
+        env:
+          GSC_OAUTH_CLIENT_ID: ${{ secrets.GSC_OAUTH_CLIENT_ID }}
+          GSC_OAUTH_CLIENT_SECRET: ${{ secrets.GSC_OAUTH_CLIENT_SECRET }}
+          GSC_OAUTH_REFRESH_TOKEN: ${{ secrets.GSC_OAUTH_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          RESP=$(curl -s -X POST "https://oauth2.googleapis.com/token" \
+            -d "client_id=${GSC_OAUTH_CLIENT_ID}" \
+            -d "client_secret=${GSC_OAUTH_CLIENT_SECRET}" \
+            -d "refresh_token=${GSC_OAUTH_REFRESH_TOKEN}" \
+            -d "grant_type=refresh_token")
+          ACCESS_TOKEN=$(echo "$RESP" | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
+          # 2026-09-26 — sans ce masque, le jeton `ya29.…` s'affichait en clair dans les étapes
+          # suivantes (13 runs publics). Un jeton obtenu à l'exécution n'est pas un secret GitHub.
+          echo "::add-mask::$ACCESS_TOKEN"
+          if [ -z "$ACCESS_TOKEN" ]; then
+            echo "::error::Failed to get access token. Response: $RESP"
+            exit 1
+          fi
+          echo "Access token OK (${#ACCESS_TOKEN} chars)"
+          echo "access_token=$ACCESS_TOKEN" >> "$GITHUB_OUTPUT"
+
+      - name: Submit sitemaps (dry-run)
+        if: inputs.dry_run == 'true'
+        run: |
+          echo "::notice::DRY_RUN — sitemaps qui seraient soumis :"
+          echo "  https://axion-ia.com/sitemap-images-services.xml"
+          echo "  https://axion-ia.com/sitemap-images-villes-t1.xml"
+
+      - name: Add URL-prefix property + submit sitemaps
+        if: inputs.dry_run != 'true'
+        env:
+          ACCESS_TOKEN: ${{ steps.token.outputs.access_token }}
+          TARGET_SITE: "https://axion-ia.com/"
+        run: |
+          set -euo pipefail
+          SITE_ENCODED=$(python3 -c "import urllib.parse; print(urllib.parse.quote('${TARGET_SITE}', safe=''))")
+          BASE_SITES="https://www.googleapis.com/webmasters/v3/sites"
+
+          # Étape 1 : ajouter la URL-prefix property si elle n'existe pas
+          # (auto-vérifiée par Google car sc-domain:axion-ia.com est déjà vérifié)
+          echo "── Ajout property URL-prefix: ${TARGET_SITE} ──"
+          HTTP_ADD=$(curl -s -o /tmp/add_resp.json -w "%{http_code}" \
+            -X PUT "${BASE_SITES}/${SITE_ENCODED}" \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}")
+          echo "HTTP add: $HTTP_ADD"
+          cat /tmp/add_resp.json 2>/dev/null || true
+          echo ""
+          if [ "$HTTP_ADD" = "204" ] || [ "$HTTP_ADD" = "200" ]; then
+            echo "::notice::✅ Property ajoutée : ${TARGET_SITE}"
+          elif [ "$HTTP_ADD" = "400" ]; then
+            echo "::notice::Property déjà existante ou token insuffisant — tentative soumission quand même"
+          else
+            echo "::warning::Add property HTTP $HTTP_ADD — on tente quand même"
+          fi
+
+          # Étape 2 : soumettre les 2 sitemaps
+          SITEMAPS=(
+            "https://axion-ia.com/sitemap-images-services.xml"
+            "https://axion-ia.com/sitemap-images-villes-t1.xml"
+          )
+
+          ALL_OK=true
+          for SITEMAP in "${SITEMAPS[@]}"; do
+            SM_ENCODED=$(python3 -c "import urllib.parse; print(urllib.parse.quote('$SITEMAP', safe=''))")
+            echo "── Submitting: $SITEMAP ──"
+            HTTP=$(curl -s -o /tmp/gsc_resp.json -w "%{http_code}" \
+              -X POST "${BASE_SITES}/${SITE_ENCODED}/sitemaps/${SM_ENCODED}" \
+              -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+              -H "Content-Type: application/json")
+            echo "HTTP: $HTTP"
+            cat /tmp/gsc_resp.json 2>/dev/null || true
+            echo ""
+            if [ "$HTTP" = "200" ] || [ "$HTTP" = "204" ]; then
+              echo "::notice::✅ Submitted: $SITEMAP"
+            else
+              echo "::warning::GSC response $HTTP for $SITEMAP"
+              ALL_OK=false
+            fi
+          done
+
+          if [ "$ALL_OK" = "false" ]; then
+            echo "::error::Au moins une soumission a échoué."
+            echo "::error::Si HTTP 403 : le token n'a que le scope readonly."
+            echo "::error::Solution : régénérer GSC_OAUTH_REFRESH_TOKEN avec scope 'webmasters' (pas readonly)."
+            exit 1
+          fi
+          echo "── Toutes les soumissions réussies ──"

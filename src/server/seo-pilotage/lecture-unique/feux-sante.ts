@@ -1,0 +1,279 @@
+/**
+ * Feux de l'onglet « Santé » (lot C5 du plan I, 2026-12-07) : un feu par domaine.
+ *
+ * Fonction PURE, construite UNIQUEMENT depuis la vue « Aujourd'hui » (`construireAujourdhui`),
+ * la même source que la liste « À faire maintenant » (C4) : aucune lecture, aucune écriture,
+ * donc aucun chiffre en double.
+ *
+ * Règle d'or : une donnée absente n'est JAMAIS un vert. Une tâche sans trace, éteinte ou non
+ * branchée donne « indisponible » ; une tâche trop ancienne donne « périmé » ; le pire état du
+ * domaine l'emporte.
+ */
+import type { LigneTache, VueAujourdhui } from "../ecran/aujourdhui";
+import type { VueInventaire } from "./inventaire";
+import {
+  CATALOGUE_TACHES,
+  NON_VERIFIE_DEPENSES,
+  NON_VERIFIE_PAGES_ABSENTES,
+  PREFIXE_PROBLEME_DEPENSE,
+} from "../ecran/aujourdhui";
+
+export type EtatFeu = "ok" | "attention" | "alerte" | "perime" | "indisponible";
+
+export type CleDomaine =
+  | "indexation"
+  | "exploration"
+  | "ia-bing"
+  | "prospects"
+  | "equipe"
+  | "depenses"
+  | "inventaire"
+  | "ecarts";
+
+export interface FeuSante {
+  readonly cle: CleDomaine;
+  readonly titre: string;
+  readonly etat: EtatFeu;
+  /** Une phrase : ce qui est constaté (jamais vide). */
+  readonly constat: string;
+  /** Dernier passage réussi d'une tâche du domaine (ISO), `null` si aucun relevé. */
+  readonly derniereReussite: string | null;
+  /** Onglet où voir le détail. */
+  readonly onglet: string;
+}
+
+interface DomaineDef {
+  readonly cle: CleDomaine;
+  readonly titre: string;
+  readonly onglet: string;
+  readonly taches: ReadonlyArray<string>;
+}
+
+export const DOMAINES: ReadonlyArray<DomaineDef> = [
+  {
+    cle: "indexation",
+    titre: "Indexation",
+    onglet: "google",
+    taches: ["ingestion-gsc", "inspection", "tendances-indexation"],
+  },
+  {
+    cle: "exploration",
+    titre: "Exploration",
+    onglet: "exploration",
+    taches: ["exploration", "exploration-dossiers", "sondes", "hote"],
+  },
+  {
+    cle: "ia-bing",
+    titre: "IA et Bing",
+    onglet: "ia-bing",
+    taches: ["robots-ia", "panel-geo", "bing-releve", "citabilite"],
+  },
+  // Ce feu ne mesure QUE l'arrivée des visites (relevé Plausible `sources-site`), pas les prospects.
+  {
+    cle: "prospects",
+    titre: "Visites du site",
+    onglet: "prospects",
+    taches: ["sources-site"],
+  },
+  {
+    cle: "equipe",
+    titre: "Équipe",
+    onglet: "equipe",
+    taches: ["opportunites", "propositions", "propositions-maj", "mesure-effets"],
+  },
+  { cle: "depenses", titre: "Dépenses", onglet: "depenses", taches: [] },
+  // K6 : l'inventaire des adresses connues de Google (tâche quotidienne : périmé au-delà de 2 jours) et
+  // ses écarts (lus dans `lecture-unique/inventaire.ts`, pas dans la vue « Aujourd'hui »).
+  { cle: "inventaire", titre: "Inventaire", onglet: "exploration", taches: ["inventaire-urls"] },
+  { cle: "ecarts", titre: "Écarts", onglet: "exploration", taches: [] },
+];
+
+const GRAVITE: Readonly<Record<EtatFeu, number>> = {
+  ok: 0,
+  indisponible: 1,
+  attention: 2,
+  perime: 3,
+  alerte: 4,
+};
+
+const MS_JOUR = 86_400_000;
+
+/** Cadence en jours d'une tâche du catalogue (`cadenceJours` si posée, sinon quotidienne → 1, sinon 7). */
+export function cadenceEnJours(cle: string): number {
+  const t = CATALOGUE_TACHES.find((x) => x.cle === cle);
+  if (t === undefined) return 7;
+  if (t.cadenceJours !== undefined) return t.cadenceJours;
+  return t.quotidienne ? 1 : 7;
+}
+
+/** Au-delà de deux fois la cadence, un relevé est périmé. */
+export const FACTEUR_PERIME = 2;
+
+const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+const pluriel = (n: number, un: string, plusieurs: string): string => (n > 1 ? plusieurs : un);
+
+interface Lecture {
+  readonly etat: EtatFeu;
+  readonly constat: string;
+}
+
+function lireTache(t: LigneTache, maintenant: number): Lecture {
+  switch (t.etat) {
+    case "echec":
+      return {
+        etat: "alerte",
+        constat: `« ${t.libelle} » a échoué${t.quand ? ` le ${jourFr(t.quand)}` : ""}.`,
+      };
+    case "saute":
+      return { etat: "attention", constat: `« ${t.libelle} » est passée sans rien faire.` };
+    case "eteinte":
+      return { etat: "indisponible", constat: `« ${t.libelle} » est éteinte : pas de relevé.` };
+    case "non_branchee":
+      return {
+        etat: "indisponible",
+        constat: `« ${t.libelle} » n'est pas encore branchée : pas de relevé.`,
+      };
+    case "inconnu":
+      return { etat: "indisponible", constat: `« ${t.libelle} » : pas encore de relevé.` };
+    case "fait": {
+      const age = t.quand === null ? NaN : maintenant - Date.parse(t.quand);
+      if (!Number.isFinite(age)) {
+        return { etat: "indisponible", constat: `« ${t.libelle} » : date du relevé inconnue.` };
+      }
+      if (age > FACTEUR_PERIME * cadenceEnJours(t.cle) * MS_JOUR) {
+        return {
+          etat: "perime",
+          constat: `« ${t.libelle} » : dernier relevé le ${jourFr(t.quand!)}, au-delà de deux fois la cadence prévue.`,
+        };
+      }
+      return { etat: "ok", constat: `« ${t.libelle} » : à jour.` };
+    }
+  }
+}
+
+/** Problèmes de la vue rattachés à un domaine (id du problème → domaine, état imposé). */
+function problemesDuDomaine(
+  cle: CleDomaine,
+  vue: Pick<VueAujourdhui, "problemes">,
+): ReadonlyArray<Lecture> {
+  const sorties: Lecture[] = [];
+  for (const p of vue.problemes) {
+    if (cle === "indexation" && p.id === "pages-non-indexees") {
+      sorties.push({ etat: "attention", constat: p.titre });
+    } else if (cle === "indexation" && p.id === "donnees-en-retard") {
+      sorties.push({ etat: "perime", constat: p.titre });
+    } else if (cle === "indexation" && p.id === "donnees-absentes") {
+      sorties.push({ etat: "alerte", constat: p.titre });
+    } else if (cle === "depenses" && p.id.startsWith(PREFIXE_PROBLEME_DEPENSE)) {
+      sorties.push({ etat: p.gravite === "alerte" ? "alerte" : "attention", constat: p.titre });
+    }
+  }
+  return sorties;
+}
+
+/** Feu « Écarts » : Google contredit-il ce qu'on attend d'une adresse à indexer ? Donnée absente ≠ vert. */
+function lireEcarts(inventaire: VueInventaire | null | undefined): Lecture {
+  if (inventaire === undefined || inventaire === null) {
+    return {
+      etat: "indisponible",
+      constat: "L'inventaire des adresses n'a pas pu être lu : pas de relevé.",
+    };
+  }
+  if (inventaire.ecartsIndexables === null) {
+    return {
+      etat: "indisponible",
+      constat:
+        "Aucune adresse de l'inventaire n'a encore été contrôlée chez Google : pas de relevé.",
+    };
+  }
+  if (inventaire.ecartsIndexables > 0) {
+    const n = inventaire.ecartsIndexables;
+    return {
+      etat: "attention",
+      constat: `${n} ${pluriel(n, "adresse à indexer est contredite", "adresses à indexer sont contredites")} par Google.`,
+    };
+  }
+  return { etat: "ok", constat: "Aucun écart sur les adresses à indexer." };
+}
+
+export function construireFeuxSante(
+  vue: Pick<VueAujourdhui, "problemes" | "nonVerifie" | "taches">,
+  maintenantIso: string,
+  inventaire?: VueInventaire | null,
+): ReadonlyArray<FeuSante> {
+  const maintenant = Date.parse(maintenantIso);
+  return DOMAINES.map<FeuSante>((d) => {
+    const lectures: Lecture[] = [...problemesDuDomaine(d.cle, vue)];
+    let derniere: string | null = null;
+
+    if (d.taches.length > 0) {
+      if (vue.taches.etat === "indisponible") {
+        lectures.push({
+          etat: "indisponible",
+          constat: "L'état des tâches n'a pas pu être lu : pas de relevé.",
+        });
+      } else {
+        for (const cle of d.taches) {
+          const ligne = vue.taches.lignes.find((l) => l.cle === cle);
+          if (ligne === undefined) {
+            lectures.push({ etat: "indisponible", constat: `Tâche « ${cle} » : pas de relevé.` });
+            continue;
+          }
+          lectures.push(lireTache(ligne, maintenant));
+          if (ligne.etat === "fait" && ligne.quand !== null) {
+            if (derniere === null || ligne.quand > derniere) derniere = ligne.quand;
+          }
+        }
+      }
+    }
+
+    if (d.cle === "ecarts") lectures.push(lireEcarts(inventaire));
+    if (d.cle === "depenses" && vue.nonVerifie.includes(NON_VERIFIE_DEPENSES)) {
+      lectures.push({
+        etat: "indisponible",
+        constat: "La dépense du mois n'a pas pu être lue : pas encore de relevé.",
+      });
+    }
+    if (d.cle === "indexation" && vue.nonVerifie.includes(NON_VERIFIE_PAGES_ABSENTES)) {
+      lectures.push({
+        etat: "indisponible",
+        constat: "Les pages absentes de Google n'ont pas pu être lues : pas de relevé.",
+      });
+    }
+
+    // Aucune lecture du tout (ex. dépenses sans problème) : le plafond a été lu et rien ne
+    // dépasse → en règle ; c'est la seule absence de lecture qui vaut vert.
+    if (lectures.length === 0) {
+      return {
+        cle: d.cle,
+        titre: d.titre,
+        etat: "ok",
+        constat: "Aucun plafond approché ce mois-ci.",
+        derniereReussite: null,
+        onglet: d.onglet,
+      };
+    }
+
+    const pire = lectures.reduce((a, b) => (GRAVITE[b.etat] > GRAVITE[a.etat] ? b : a));
+    if (pire.etat === "ok") {
+      return {
+        cle: d.cle,
+        titre: d.titre,
+        etat: "ok",
+        constat: `${lectures.length} ${pluriel(lectures.length, "contrôle", "contrôles")} à jour.`,
+        derniereReussite: derniere,
+        onglet: d.onglet,
+      };
+    }
+    const autres = lectures.filter((l) => l !== pire && l.etat !== "ok").length;
+    return {
+      cle: d.cle,
+      titre: d.titre,
+      etat: pire.etat,
+      constat:
+        autres > 0 ? `${pire.constat} (et ${autres} autre${autres > 1 ? "s" : ""}).` : pire.constat,
+      derniereReussite: derniere,
+      onglet: d.onglet,
+    };
+  });
+}

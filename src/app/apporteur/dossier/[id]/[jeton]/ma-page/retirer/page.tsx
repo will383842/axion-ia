@@ -1,0 +1,90 @@
+// « Retirer ma page web ? » : confirmation avant le retrait (page en ligne, en aperçu ou à valider).
+// Serveur, jamais indexée. Le retrait lui-même passe par la fonction unique `retirerPageEquipeDeLApporteur`.
+
+import type { Metadata } from "next";
+
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
+import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
+import {
+  lireVuePageEquipe,
+  lireVuePageEquipeV2,
+} from "@/features/apporteurs-reseau/page-equipe-lecture";
+import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+
+import { Coquille, EcranInvalide } from "../../Coquille";
+import { EspaceCadre } from "../../EspaceCadre";
+import { retirerMaPageAction } from "../actions-v2";
+import { TEXTES_MA_PAGE_V2 as T } from "../textes-v2";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: { absolute: "Retirer ma page web — Axion-IA.com" },
+  robots: { index: false, follow: false, nocache: true },
+  referrer: "same-origin",
+};
+
+interface PageProps {
+  params: Promise<{ id: string; jeton: string }>;
+}
+
+const LIEN =
+  "text-terracotta-deep inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4";
+
+export default async function RetirerMaPage({ params }: PageProps) {
+  const { id, jeton } = await params;
+  const dossier =
+    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
+  if (!dossier || etatDeLaPage(dossier.statut) !== "signe" || dossier.restreint) {
+    return (
+      <Coquille>
+        <EcranInvalide />
+      </Coquille>
+    );
+  }
+  const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  // Interrupteur éteint (retour arrière) : la vue v1 sert, le retrait reste possible.
+  const vue = (await maPageV2Active())
+    ? await lireVuePageEquipeV2(dossier)
+    : await lireVuePageEquipe(dossier);
+  const retirable =
+    vue.etat === "en_ligne" ||
+    vue.etat === "apercu_pret" ||
+    vue.etat === "apercu_repli" ||
+    vue.etat === "en_relecture";
+  if (!retirable) {
+    return (
+      <Coquille>
+        <EcranInvalide />
+      </Coquille>
+    );
+  }
+  const R = T.retrait;
+  const demande = vue.etat !== "en_ligne";
+  return (
+    <EspaceCadre
+      actif="mapage"
+      base={base}
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      titre={R.titre}
+    >
+      <p className="mt-5 text-[17px] leading-relaxed">{R.texte}</p>
+      <form action={retirerMaPageAction} className="mt-6">
+        <input type="hidden" name="id" value={dossier.id} />
+        <input type="hidden" name="jeton" value={jeton} />
+        <button
+          type="submit"
+          className="bg-terracotta min-h-[48px] rounded-xl px-5 text-[17px] font-bold text-white"
+        >
+          {demande ? R.oui_demande : R.oui}
+        </button>
+      </form>
+      <a href={`${base}/ma-page`} className={`${LIEN} mt-4`}>
+        {R.non}
+      </a>
+    </EspaceCadre>
+  );
+}

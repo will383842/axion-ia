@@ -1,0 +1,230 @@
+/**
+ * Public route — `/[locale]/galerie/[slug]/telecharger/route.ts`
+ *
+ * Download avec watermark on-the-fly via Sharp composite.
+ * Rate-limit Redis 10 downloads/min/IP (anti-abus).
+ * Track `image_download_logs` (RGPD : IP SHA-256 hashée avec IP_HASH_SALT).
+ *
+ * Deux familles de stockage :
+ *   - Slug-based  : filePath = "images/axion-ia-*.webp" → lu depuis public/ (Next.js)
+ *   - UUID-based  : filePath = "/image-bank/{uuid}/…"   → lu depuis Docker volume
+ *
+ * Query param `?format=jpeg` → conversion WebP → JPEG via Sharp.
+ */
+
+import fs from "node:fs/promises";
+import path from "node:path";
+
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+import { headers } from "next/headers";
+
+import { prisma } from "@/lib/prisma";
+import { lireAvecFiletSlug } from "@/lib/galerie/filet-slug-g9-3";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { imageWatermarkService } from "@/server/image-bank/services/image-watermark.service";
+import { hashImageBankIp } from "@/server/image-bank/utils/ip-hash";
+import { getStorageBasePath } from "@/server/image-bank/utils/paths";
+import { ipDepuisEntetes } from "@/lib/client-ip";
+import { imageEstUnLogo } from "@/content/galerie/classement";
+import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
+import { resolveCreditHolder } from "@/server/image-bank/services/image-seo.service";
+import { xmpBanque } from "@/server/image-bank/xmp-banque";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
+
+const RATE_LIMIT_MAX = 10;
+const RATE_LIMIT_WINDOW_SEC = 60;
+const RATE_LIMIT_KEY_PREFIX = "image-bank:download:ip:";
+
+const ALLOWED_VARIANTS = ["sm", "md", "lg", "xl", "original"] as const;
+type VariantKey = (typeof ALLOWED_VARIANTS)[number];
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ locale: "fr" | "en"; slug: string }> },
+) {
+  const { locale, slug } = await params;
+  const url = new URL(request.url);
+  const variantParam = url.searchParams.get("variant") ?? "lg";
+  const withWatermark = url.searchParams.get("watermark") !== "false";
+  const format = url.searchParams.get("format"); // "jpeg"/"jpg" → JPEG conversion
+
+  if (!ALLOWED_VARIANTS.includes(variantParam as VariantKey)) {
+    return NextResponse.json({ error: "Invalid variant" }, { status: 400 });
+  }
+  const variant = variantParam as VariantKey;
+
+  const reqHeaders = await headers();
+  const ip = ipDepuisEntetes(reqHeaders);
+  const ipHash = hashImageBankIp(ip);
+
+  const rate = await checkRateLimit(`${RATE_LIMIT_KEY_PREFIX}${ipHash}`, {
+    limit: RATE_LIMIT_MAX,
+    windowSec: RATE_LIMIT_WINDOW_SEC,
+  });
+
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many downloads. Try again in a minute." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(Math.ceil((rate.resetAt - Date.now()) / 1000)),
+          "X-RateLimit-Limit": String(RATE_LIMIT_MAX),
+          "X-RateLimit-Remaining": String(rate.remaining),
+        },
+      },
+    );
+  }
+
+  // G9-3 : un slug renommé est aussi cherché sous son ancien nom.
+  const { ligne: image, filet } = await lireAvecFiletSlug(locale, slug, (slugLu) =>
+    prisma.imageAsset.findFirst({
+      where: {
+        translations: { some: { slug: slugLu, languageCode: locale } },
+        deletedAt: null,
+        publishedAt: { not: null },
+        isActive: true,
+        AND: [SANS_IMAGES_RETIREES],
+      },
+      include: { translations: { where: { languageCode: locale }, take: 1 } },
+    }),
+  );
+
+  if (!image) {
+    return NextResponse.json({ error: "Image not found" }, { status: 404 });
+  }
+
+  // ── Résolution du fichier selon le type de stockage ─────────────────────────
+  const isSlugBased = image.filePath && !image.filePath.startsWith("/image-bank");
+
+  let buffer: Buffer;
+  if (isSlugBased) {
+    // Images seedées dans public/ — lecture directe depuis le filesystem Next.js
+    const relativePath = image.filePath.replace(/^\//, "");
+    const fullPath = path.join(process.cwd(), "public", relativePath);
+    try {
+      buffer = await fs.readFile(fullPath);
+    } catch {
+      return NextResponse.json({ error: "Image file not found" }, { status: 404 });
+    }
+  } else {
+    // Images admin uploadées dans le volume Docker.
+    //
+    // 🔴 GEO-094 — cette ligne recopiait la résolution du chemin avec un défaut
+    // DIFFÉRENT de celui de l'écriture : `/data/image-bank` ici contre
+    // `/var/data/image-bank` dans le pipeline d'import. Comme la variable n'est
+    // déclarée nulle part, les deux défauts s'appliquaient réellement en
+    // production — on lisait donc dans un dossier où rien n'a jamais été écrit.
+    // On appelle désormais la MÊME fonction que l'écriture : la divergence
+    // devient impossible par construction.
+    const storageBasePath = getStorageBasePath();
+    const variantFilename = variant === "original" ? "original" : `image-${variant}.webp`;
+    const variantPath = path.join(storageBasePath, image.id, variantFilename);
+    try {
+      buffer = await fs.readFile(variantPath);
+    } catch {
+      return NextResponse.json({ error: "Variant not found" }, { status: 404 });
+    }
+  }
+
+  // ── Watermark (WebP uniquement, avant conversion éventuelle) ──────────────────
+  let outputBuffer: Buffer = buffer;
+  if (image.watermarkEnabled && withWatermark && format !== "jpeg" && format !== "jpg") {
+    outputBuffer = await imageWatermarkService.apply(buffer, {
+      position: "bottom-right",
+      opacity: 0.65,
+      // Logo : le filigrane ne doit pas annoncer une licence libre.
+      ...(imageEstUnLogo({ slug, module: image.module }) || estSousDroitsReserves(image)
+        ? { text: `© ${new Date().getFullYear()} Axion IA SAS — tous droits réservés` }
+        : {}),
+    });
+  }
+
+  // ── Conversion JPEG on-the-fly si demandée ────────────────────────────────────
+  let contentType = "image/webp";
+  let fileExtension = "webp";
+
+  if (format === "jpeg" || format === "jpg") {
+    const sharp = (await import("sharp")).default;
+    let jpeg = sharp(buffer).jpeg({ quality: 92 });
+    // Image à droits réservés : le JPG garde ses métadonnées de droits (XMP). Sans cela,
+    // la conversion les efface et le fichier circule sans mention.
+    if (estSousDroitsReserves(image)) {
+      const xmpSource = (await sharp(buffer).metadata()).xmp;
+      const titulaire = resolveCreditHolder(image.copyrightHolder);
+      const xmp = xmpSource
+        ? xmpSource.toString("utf8")
+        : xmpBanque({
+            creditText: titulaire,
+            copyrightNotice: mentionDroitsReserves(
+              titulaire,
+              (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear(),
+              "fr",
+            ),
+            droitsReserves: true,
+            ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
+          });
+      jpeg = jpeg.withXmp(xmp);
+    }
+    outputBuffer = await jpeg.toBuffer();
+    contentType = "image/jpeg";
+    fileExtension = "jpg";
+  }
+
+  // ── Tracking download (non-blocking) ─────────────────────────────────────────
+  void prisma.imageDownloadLog
+    .create({
+      data: {
+        imageId: image.id,
+        variant,
+        ipHash,
+        userAgent: reqHeaders.get("user-agent")?.slice(0, 255) ?? "",
+        downloadedAt: new Date(),
+      },
+    })
+    .catch((err) => console.error("[telecharger] track failed:", err));
+
+  // 🔴 GEO-036 (audit GEO/AEO 2026-08-14) — ÉCRITURE BRUTE, et ce n'est pas une
+  // coquetterie : `prisma.imageAsset.update()` déclenche le `@updatedAt` du
+  // modèle, et `sitemaps/images-fr.xml` lit précisément `updatedAt` pour son
+  // `<lastmod>`. Chaque téléchargement — donc chaque passage de robot sur les
+  // 576 URLs `/telecharger` exposées par les pages galerie — réécrivait la date
+  // de dernière modification de l'image. Résultat mesuré par l'audit : 7 lignes
+  // bumpées en 8 h 20 de nuit, sans publication, sans seed, sans activité
+  // humaine. Le signal de fraîcheur envoyé à Google devenait du bruit de crawl.
+  //
+  // Un `UPDATE` SQL direct ne touche QUE le compteur : `@updatedAt` est appliqué
+  // par le client Prisma, pas par la base. Le compteur reste vivant (il est
+  // affiché dans la console d'administration, `image-bank/_v2/OverviewV2.tsx`) et
+  // la ligne éditoriale cesse d'être polluée.
+  //
+  // Non bloquant comme avant (`void` + `catch`) : un compteur perdu ne doit
+  // jamais faire échouer un téléchargement.
+  void prisma.$executeRaw`UPDATE image_assets SET download_count = download_count + 1 WHERE id = ${image.id}`.catch(
+    () => undefined,
+  );
+
+  const t = image.translations[0];
+  const nomFichier = filet ? slug : (t?.slug ?? image.id);
+  const filename = `${nomFichier}-${variant}.${fileExtension}`;
+
+  return new NextResponse(new Uint8Array(outputBuffer), {
+    status: 200,
+    headers: {
+      "Content-Type": contentType,
+      "Content-Length": String(outputBuffer.length),
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "no-store, max-age=0",
+      "X-Robots-Tag": "noindex, nofollow",
+    },
+  });
+}
+
+export async function HEAD(
+  request: NextRequest,
+  context: { params: Promise<{ locale: "fr" | "en"; slug: string }> },
+) {
+  const response = await GET(request, context);
+  return new NextResponse(null, { status: response.status, headers: response.headers });
+}

@@ -1,0 +1,76 @@
+/** Cadences du robot « pilotage SEO » (P4). Fichier léger : lisible par un test sans charger BullMQ. */
+
+/** 06 h 37 à Paris : ni sur la minute 0 de `site-route-gsc` / `content-keyword-sync` (04:00 UTC). */
+export const PATTERN_SEO_INGESTION = "37 6 * * *";
+/** Rattrapage : jusqu'à 30 jours d'historique à :07, :27 et :47 (≈ 6 h pour 16 mois, voir `JOURS_PAR_PASSAGE`). */
+export const PATTERN_SEO_RATTRAPAGE = "7,27,47 * * * *";
+/** Purge : le dimanche, 03 h 17 à Paris. */
+export const PATTERN_SEO_PURGE = "17 3 * * 0";
+/** Inspection d'URL en rotation : tous les jours, 07 h 00 à Paris. */
+export const PATTERN_SEO_INSPECTION = "0 7 * * *";
+export const FUSEAU_SEO_PILOTAGE = "Europe/Paris";
+/** Recalcul (P6a) : 07 h 07 à Paris, après l'ingestion de 06 h 37 ; jamais sur la minute 0. */
+export const PATTERN_SEO_RECALCUL = "7 7 * * *";
+/** Robots d'IA (P10) : tous les jours à 07 h 07 à Paris, après la collecte Search Console de 06 h 37. */
+export const PATTERN_SEO_ROBOTS_IA = "7 7 * * *";
+/** Suivi des résultats de la chaîne éditoriale (C12) : 08 h 17 à Paris, après la collecte de 06 h 37 et le recalcul de 07 h 07. */
+export const PATTERN_CHAINE_SUIVI = "17 8 * * *";
+/** Analyse hebdomadaire de la chaîne éditoriale (C15) : lundi 09 h 17 à Paris, après le suivi de 08 h 17. */
+export const PATTERN_CHAINE_ANALYSE = "17 9 * * 1";
+/** Panel GEO (P11) : jours ouvrés, 08 h 17 à Paris (3 questions par passage) ; jamais sur la minute 0. */
+export const PATTERN_SEO_PANEL_GEO = "17 8 * * 1-5";
+/** Relevé Bing (P17) : le lundi, 08 h 37 à Paris, hebdomadaire ; jamais sur la minute 0. Éteint par `BING_RELEVE_ENABLED`. */
+export const PATTERN_SEO_BING_RELEVE = "37 8 * * 1";
+/** Cohortes de la porte qualité (Q12) : le lundi, 08 h 47 à Paris, après le suivi de 08 h 17. */
+export const PATTERN_PORTE_COHORTES = "47 8 * * 1";
+/** Opportunités (lot 1 SEO-GSC, P7) : le lundi, 10 h 07 à Paris, après la collecte, le recalcul et les relevés du lundi matin. */
+export const PATTERN_SEO_OPPORTUNITES = "7 10 * * 1";
+/** Propositions de titres et descriptions (lot 2) : le lundi, 10 h 27 à Paris, après les opportunités. Non branchée au lot 1. */
+export const PATTERN_SEO_PROPOSITIONS = "27 10 * * 1";
+/** Propositions de mise à jour d'articles (lot 22) : le lundi, 10 h 47 à Paris, après les opportunités (10 h 07). Éteinte par `MAJ_ARTICLES_OPPORTUNITES`. */
+export const PATTERN_SEO_PROPOSITIONS_MAJ = "47 10 * * 1";
+/** Mesure d'effet (lot 4) : tous les jours, 11 h 07 à Paris (relevés J+21 et J+28). Non branchée au lot 1. */
+export const PATTERN_SEO_MESURE_EFFETS = "7 11 * * *";
+/** Citabilité (lot 9, P12) : le lundi, 11 h 37 à Paris, après les opportunités ; jamais sur la minute 0. Éteinte par `CITABILITE_ENABLED`. */
+export const PATTERN_SEO_CITABILITE = "37 11 * * 1";
+/** Méta des pages statiques (lot 23) : tous les jours, 10 h 47 à Paris, AVANT la mesure d'effets de 11 h 07 qui la lit ; jamais sur la minute 0. */
+export const PATTERN_SEO_META_STATIQUES = "47 10 * * *";
+/** Exploration maison (lot 16) : tous les jours, 07 h 37 à Paris, après les robots d'IA de 07 h 07 ; jamais sur la minute 0. */
+export const PATTERN_SEO_EXPLORATION = "37 7 * * *";
+/** Exploration par dossier (lot 26) : le lundi, 07 h 57 à Paris, hebdomadaire ; jamais sur la minute 0. Éteinte par `EXPLORATION_DOSSIERS_ENABLED`. */
+export const PATTERN_SEO_EXPLORATION_DOSSIERS = "57 7 * * 1";
+/** Statistiques d'exploration Search Console (H12) : le lundi, 08 h 07 à Paris, hebdomadaire ; jamais sur la minute 0. Éteinte par `EXPLORATION_STATS_GSC_ENABLED`. */
+export const PATTERN_SEO_STATS_EXPLORATION_GSC = "7 8 * * 1";
+/** Sondeur des robots (H8) : tous les jours, 07 h 47 à Paris, après la collecte ; jamais sur la minute 0. Éteint par `EXPLORATION_SONDEUR_ROBOTS_ENABLED`. */
+export const PATTERN_SEO_SONDEUR_ROBOTS = "47 7 * * *";
+/** Sources du site (lot 31) : tous les jours, 09 h 57 à Paris, après la collecte et le recalcul ; jamais sur la minute 0. Éteinte par `SOURCES_SITE_ENABLED`. */
+export const PATTERN_SEO_SOURCES_SITE = "57 9 * * *";
+
+/** Sondes hors API (lot 15) : le mardi, 09 h 07 à Paris (hors des créneaux du lundi). Éteintes par `SEO_SONDES_ENABLED`. */
+export const PATTERN_SEO_SONDES = "7 9 * * 2";
+/** Liens branchés (lot 21) : le 1er du mois, 11 h 37 à Paris ; jamais sur la minute 0. Éteint par `LIENS_PILOTAGE_ENABLED`. */
+export const PATTERN_SEO_LIENS = "37 11 1 * *";
+/** Types de recherche image/vidéo/Discover/Actualités (lot 24) : tous les jours, 07 h 17 à Paris, après l'ingestion web de 06 h 37. Éteinte par `GSC_TYPES_ENABLED`. */
+export const PATTERN_SEO_GSC_TYPES = "17 7 * * *";
+/** Apparences dans les résultats (lot 24) : le mardi, 07 h 27 à Paris. Éteinte par `GSC_APPARENCES_ENABLED`. */
+export const PATTERN_SEO_APPARENCES = "27 7 * * 2";
+/** Hôte (lot 25) : tous les jours, 07 h 27 à Paris ; jamais sur la minute 0. Éteinte par `HOTE_ENABLED`. */
+export const PATTERN_SEO_HOTE = "27 7 * * *";
+/** Contrôle des images (lot 30) : le lundi, 12 h 07 à Paris, après la citabilité de 11 h 37 ; jamais sur la minute 0. Éteint par `CONTROLE_IMAGES_ENABLED`. */
+export const PATTERN_SEO_CONTROLE_IMAGES = "7 12 * * 1";
+
+/** Tendances d'indexation (lot 29) : le lundi à 08 h 17 à Paris. Éteinte par `TENDANCES_INDEXATION_ENABLED`. */
+export const PATTERN_SEO_TENDANCES = "17 8 * * 1";
+/** Alertes e-mail immédiates (pilotage) : toutes les 6 h (01 h 47, 07 h 47, 13 h 47, 19 h 47 à Paris) ; jamais sur la minute 0. Éteintes par `CONTENT_PILOTAGE_ALERTES`. */
+export const PATTERN_SEO_ALERTES = "47 1,7,13,19 * * *";
+/**
+ * Contrôle de cohérence du plan (V2-1) : 02 h 12, 03 h 12, 04 h 12, 05 h 12 et 06 h 12 à Paris. Chaque passage reprend au
+ * curseur (budget de 20 min) ; une fois le jour terminé, les suivants sautent. Éteint par `SEO_COHERENCE_PLAN_ENABLED`.
+ */
+export const PATTERN_SEO_COHERENCE_PLAN = "12 2,3,4,5,6 * * *";
+/** Battement de cœur (V2-2) : toutes les heures à la minute 23 (Paris) ; jamais sur la minute 0. Éteint par `SEO_BATTEMENT_ENABLED`. */
+export const PATTERN_SEO_BATTEMENT = "23 * * * *";
+/** Inventaire des adresses connues de Google (V2-4) : tous les jours à 06 h 52 à Paris, après l'ingestion de 06 h 37 ; jamais sur la minute 0. Éteint par `SEO_INVENTAIRE_ENABLED`. */
+export const PATTERN_SEO_INVENTAIRE = "52 6 * * *";
+/** Inspection hors liste (V2-4 b) : tous les jours à 07 h 52 à Paris, derrière l'`inspection` de 07 h 00 dans la même voie ; jamais sur la minute 0. Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`. */
+export const PATTERN_SEO_INSPECTION_HORS_LISTE = "52 7 * * *";

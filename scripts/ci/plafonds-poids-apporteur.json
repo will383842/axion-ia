@@ -1,0 +1,122 @@
+{
+  "_doc": "Plafond par page = poids mesuré + 5 Ko (First Load JS gzippé, ADR 0079 ; pages publiques d'équipe /equipe/[slug] et /devenir-commercial-ia : ADR 0082). Cliquet : ne monte que par ADR. /apporteur mesuré le 2026-12-05, pages d'équipe le 2026-12-08 (état de main avant les lots F1·F2·F3), build --experimental-build-mode compile, scripts/ci/mesure-poids-routes.mjs.",
+  "marge_ko": 5,
+  "routes": {
+    "/apporteur/dossier/[id]/[jeton]": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/aide": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/avenant": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/avenant-page": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/challenge": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/challenge/reglement/[challengeId]": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/challenge/reglements": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/commissions": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/demandes": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/documents": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/entreprises": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/factures": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/ma-page": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/ma-page/corriger": {
+      "mesure_ko": 132.6,
+      "plafond_ko": 137.6
+    },
+    "/apporteur/dossier/[id]/[jeton]/ma-page/apercu": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/ma-page/retirer": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/mes-commissions": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/outils": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/stats": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/supports/kit-reseaux": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/supports": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/compte/[demande]/[signature]": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/demande-contrat/[fiche]/[signature]": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/retrouver": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/[locale]/devenir-commercial-ia": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/[locale]/devenir-commercial-ia/candidature": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/[locale]/equipe": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/[locale]/equipe/[slug]": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/[locale]/equipe/[slug]/contact": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    }
+  }
+}

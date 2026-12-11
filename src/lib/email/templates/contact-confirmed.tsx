@@ -1,0 +1,174 @@
+// Email — accuse reception contact (Sprint 15 / M8 step 4).
+
+import { Text } from "@react-email/components";
+import { EmailLayout, emailStyles } from "./_layout";
+import { PiecesJointesRecues } from "./_pieces-jointes-recues";
+import { salutation } from "../salutation";
+import type { Locale } from "../../../../prisma/generated/client";
+
+interface Payload {
+  /** Hérité, jamais utilisé pour saluer (voir `salutation`). */
+  contactName?: string;
+  civilite?: string;
+  prenom?: string;
+  nomFamille?: string;
+  submissionId: string;
+  /** [E2] Demande venue de la page d'un collaborateur : accusé fusionné (champ facultatif). */
+  equipe?: EquipePayload;
+}
+
+interface EquipePayload {
+  prenom: string;
+  accord?: "f" | "m";
+  informe: boolean;
+  rappelSouhaite: boolean;
+  /** Chaîne complète, ex. `equipe-marie-lyon-email`. */
+  depuis: string;
+  /** [DEM-1g] Jour de Paris où Axion-IA.com rappelle, ex. `lundi 7 décembre` (facultatif). */
+  rappelLe?: string;
+}
+
+/** Jour + quantième + mois, rien d'autre : la valeur est insérée telle quelle dans l'e-mail. */
+const JOUR_RAPPEL =
+  /^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) (1er|[1-9]|[12]\d|3[01]) (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)$/;
+
+/** Lecture défensive du champ `equipe` (jamais de confiance à la charge). */
+function lireEquipe(v: unknown): EquipePayload | null {
+  if (!v || typeof v !== "object") return null;
+  const e = v as Record<string, unknown>;
+  if (typeof e.prenom !== "string" || e.prenom === "") return null;
+  if (typeof e.depuis !== "string" || e.depuis === "") return null;
+  return {
+    prenom: e.prenom,
+    ...(e.accord === "f" || e.accord === "m" ? { accord: e.accord } : {}),
+    informe: e.informe === true,
+    rappelSouhaite: e.rappelSouhaite === true,
+    depuis: e.depuis,
+    ...(typeof e.rappelLe === "string" && JOUR_RAPPEL.test(e.rappelLe)
+      ? { rappelLe: e.rappelLe }
+      : {}),
+  };
+}
+
+/** Textes de l'accusé fusionné (§14.3, #13). */
+const EQUIPE_FR = {
+  objet: "Axion-IA.com a bien reçu votre message",
+  recu: "Axion-IA.com a bien reçu votre message et vous répond.",
+  informe: (prenom: string, accord: "f" | "m" | undefined) =>
+    accord === "f"
+      ? `${prenom}, collaboratrice du réseau Axion-IA.com, en est informée.`
+      : accord === "m"
+        ? `${prenom}, collaborateur du réseau Axion-IA.com, en est informé.`
+        : `${prenom}, du réseau des collaborateurs d'Axion-IA.com, peut en être informé(e).`,
+  rappel: (prenom: string, accord: "f" | "m" | undefined, rappelLe?: string) =>
+    `Vous avez indiqué souhaiter, si possible, être rappelé par ${prenom} : ${prenom} est ${accord === "f" ? "informée" : accord === "m" ? "informé" : "informé(e)"} de votre souhait. ${rappelLe ? EQUIPE_FR.rappelLe(rappelLe) : "Axion-IA.com vous rappelle dans tous les cas."}`,
+  /** [DEM-1g] Phrase F2 de l'e-mail : Axion-IA.com seule, toujours une date. */
+  rappelLe: (jour: string) => `Axion-IA.com vous rappelle le ${jour}, entre 9 h et 19 h.`,
+  question: "Une simple question ? Répondez à cet e-mail.",
+  cta: "Réserver un appel (45 min, gratuit)",
+} as const;
+
+const COPY = {
+  fr: {
+    title: "Message bien reçu",
+    // Pré-en-tête (§3.5) : il PROLONGE l'objet au lieu de le répéter. L'objet dit
+    // que le message est arrivé ; celui-ci rappelle que la référence de la demande
+    // est dans le message. Aucun délai de réponse n'est promis (décision du 11/11/2026).
+    preview: "Message bien reçu — la référence de votre demande est dans le message.",
+    // §12.2 question 2 : « La première phrase parle-t-elle de LUI plutôt que
+    // de nous ? » « Nous avons bien reçu… » parlait de nous. La refonte du
+    // 2026-08-31 avait corrigé l'ORDRE (l'info avant la politesse) sans
+    // corriger la VOIX — deux choses distinctes.
+    body: "Votre message est bien arrivé. Nous revenons vers vous.",
+    // 🔴 Corrigé le 2026-08-16. Le texte promettait « notre calendrier de
+    // réservation » et le bouton disait « Voir le calendrier » — alors que le
+    // site n'expose pas de calendrier public, mais une page de réservation
+    // d'appel. Changer la destination sans changer le libellé aurait laissé la
+    // moitié du défaut : un bouton qui annonce autre chose que ce qu'il ouvre.
+    next: "Pour les sujets urgents (intervention sous 7 jours), réservez directement un appel avec nous.",
+    cta: "Réserver un appel",
+    // Ajout du 2026-11-06 (ordre de Will) : le formulaire accepte n'importe quelle
+    // adresse ; si quelqu'un a saisi celle d'un tiers, ce tiers sait quoi faire.
+    pasVous:
+      "Si vous n'êtes pas à l'origine de ce message, ignorez-le ou répondez-nous : nous effaçons vos données.",
+    refRow: (id: string) => `Référence : ${id}`,
+  },
+  en: {
+    title: "Message received",
+    preview: "Message received — your request reference is in the message.",
+    body: "Your message has arrived. We will get back to you.",
+    next: "For urgent topics (session within 7 days), book a call with us directly.",
+    cta: "Book a call",
+    pasVous:
+      "If you did not send this message, please ignore it or reply to us: we will erase your data.",
+    refRow: (id: string) => `Reference: ${id}`,
+  },
+} as const;
+
+export const contactConfirmedSubject = (locale: Locale, p: Record<string, unknown>): string =>
+  locale === "fr"
+    ? lireEquipe(p["equipe"])
+      ? EQUIPE_FR.objet
+      : "Message bien reçu"
+    : "Message received";
+
+export function ContactConfirmedEmail({
+  locale,
+  payload,
+}: {
+  locale: Locale;
+  payload: Record<string, unknown>;
+}) {
+  const p = payload as unknown as Payload;
+  const t = COPY[locale];
+  // EN désactivé (AGENTS.md) : l'accusé fusionné n'existe qu'en français, l'anglais garde son texte.
+  const equipe = locale === "fr" ? lireEquipe(p.equipe) : null;
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
+  return (
+    <EmailLayout
+      famille="B"
+      signature="equipe"
+      preview={t.preview}
+      title={t.title}
+      // 🔴 Corrigé le 2026-08-16 : le bouton « Voir le calendrier » pointait sur
+      // `/interventions`, une page de présentation des prestations — pas un
+      // calendrier. Un destinataire qui suivait la promesse du texte (« passez
+      // directement par notre calendrier de réservation ») atterrissait sur
+      // autre chose. La page de réservation du site est `/appel`.
+      cta={{
+        label: equipe ? EQUIPE_FR.cta : t.cta,
+        href: equipe
+          ? `${baseUrl}/fr/appel?depuis=${equipe.depuis}`
+          : `${baseUrl}/${locale === "en" ? "en/book-a-call" : "fr/appel"}?depuis=email-contact`,
+      }}
+      locale={locale}
+    >
+      <Text style={emailStyles.paragraphStyle}>
+        {equipe
+          ? equipe.informe
+            ? `${EQUIPE_FR.recu} ${EQUIPE_FR.informe(equipe.prenom, equipe.accord)}`
+            : EQUIPE_FR.recu
+          : t.body}
+      </Text>
+      {equipe?.informe && equipe.rappelSouhaite ? (
+        <Text style={emailStyles.paragraphStyle}>
+          {EQUIPE_FR.rappel(equipe.prenom, equipe.accord, equipe.rappelLe)}
+        </Text>
+      ) : equipe?.rappelLe ? (
+        <Text style={emailStyles.paragraphStyle}>{EQUIPE_FR.rappelLe(equipe.rappelLe)}</Text>
+      ) : null}
+      <PiecesJointesRecues locale={locale} payload={payload} />
+      <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
+        {t.refRow(p.submissionId)}
+      </Text>
+      <Text style={emailStyles.paragraphStyle}>
+        {salutation(p, locale)}
+        <br />
+        {equipe ? EQUIPE_FR.question : t.next}
+      </Text>
+      <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
+        {t.pasVous}
+      </Text>
+    </EmailLayout>
+  );
+}

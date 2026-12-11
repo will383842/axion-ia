@@ -1,0 +1,1 @@
+Remplacé le 2026-12-05 par la charte unique : [`docs/charte/CHARTE-AXION-IA-COM.md`](../../../../docs/charte/CHARTE-AXION-IA-COM.md) (documents PDF, réglementaires et supports de formation : § 13.3). Ancien texte : historique git.

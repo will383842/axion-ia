@@ -1,0 +1,178 @@
+/**
+ * Console — « Visibilité » (ex-« Pilotage SEO & IA », P8). 7 onglets ; lecture seule, sauf l'onglet « Équipe »
+ * (actions réservées aux admins). Cible aussi des anciennes adresses `analytics`, `keyword-tracking` et
+ * `keyword-strategy` (redirections 308). Server Component, force-dynamic, noindex.
+ * Éteint sauf `CONTENT_PILOTAGE_SEO=true`.
+ */
+
+import type { Metadata } from "next";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import {
+  chargerAujourdhui,
+  chargerCalendrierGoogle,
+  chargerDecisionsSeo,
+  chargerIaBing,
+  chargerRequeteProspect,
+  chargerOpportunitesValeur,
+  chargerObjectifs,
+  chargerMajArticlesAValider,
+  chargerIndexationSeo,
+  chargerPilotageSeo,
+  chargerSitemapsSeo,
+} from "@/server/actions/content-gen/pilotage";
+import { chargerProspects } from "@/server/actions/content-gen/prospects";
+import { env } from "@/env";
+import { gardePage } from "@/server/auth/garde-page";
+import { prisma } from "@/lib/prisma";
+import { lireDepenses } from "@/server/seo-pilotage/lecture-unique/depenses";
+import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
+import { resoudreOnglet } from "./_v2/onglets";
+import { PilotageV2 } from "./_v2/PilotageV2";
+import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Visibilité | Axion-IA.com",
+  robots: { index: false, follow: false },
+};
+
+interface PageProps {
+  params: Promise<{ locale: string; adminPrefix: string }>;
+  searchParams: Promise<{ onglet?: string; type?: string; resultat?: string }>;
+}
+
+/** État des balises de vérification posées sur le site (lecture des réglages, aucun calcul). */
+function lireVerifications(): ReadonlyArray<VerificationMoteur> {
+  return [
+    {
+      nom: "Google",
+      ok: Boolean(env.GOOGLE_SITE_VERIFICATION),
+      detail: env.GOOGLE_SITE_VERIFICATION
+        ? "Balise de vérification posée : à confirmer dans la Search Console."
+        : "Balise de vérification absente (variable GOOGLE_SITE_VERIFICATION).",
+      lien: "https://search.google.com/search-console?resource_id=sc-domain%3Aaxion-ia.com",
+    },
+    {
+      nom: "Bing",
+      ok: Boolean(env.BING_SITE_VERIFICATION),
+      detail: env.BING_SITE_VERIFICATION
+        ? "Balise de vérification posée."
+        : "Balise de vérification absente (variable BING_SITE_VERIFICATION).",
+      lien: "https://www.bing.com/webmasters/home",
+    },
+    {
+      nom: "Pinterest",
+      ok: true,
+      detail: "Balise de vérification posée en dur dans le site (aucune variable).",
+      lien: "https://www.pinterest.com/axion_ia/",
+    },
+  ];
+}
+
+export default async function PilotageSeoPage({ params, searchParams }: PageProps) {
+  const { adminPrefix } = await params;
+  const sp = await searchParams;
+  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  if (!acces.autorise) {
+    return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}/content-gen`} />;
+  }
+  // La garde d'écran ouvre aussi à d'autres rôles d'écriture : l'action, elle, est réservée à
+  // super_admin, admin et editor. On refuse proprement au lieu de laisser planter la page.
+  if (!["super_admin", "admin", "editor"].includes(acces.role)) {
+    return (
+      <AccesRefuse
+        motif="Cet écran est réservé aux administrateurs et aux éditeurs."
+        retourHref={`/fr/${adminPrefix}/content-gen`}
+      />
+    );
+  }
+  // Ancien ou nouvel onglet : un seul onglet à ouvrir (cf. `ANCIENS_ONGLETS`).
+  const ouvert = resoudreOnglet(sp.onglet);
+  const modele = await chargerPilotageSeo({ type: ouvert === "google" ? sp.type : undefined });
+  const decisions =
+    ouvert === "equipe" && modele.etat === "actif" ? await chargerDecisionsSeo() : null;
+  const majArticles =
+    ouvert === "equipe" && modele.etat === "actif" ? await chargerMajArticlesAValider() : null;
+  const indexation =
+    ouvert === "google" && modele.etat === "actif" ? await chargerIndexationSeo() : null;
+  const calendrier =
+    ouvert === "google" && modele.etat === "actif"
+      ? await chargerCalendrierGoogle().catch(() => null)
+      : null;
+  // Données de personnes (demandes de contact) : administrateurs seulement, comme l'onglet Prospects.
+  const requeteProspect =
+    ouvert === "google" &&
+    modele.etat === "actif" &&
+    (acces.role === "super_admin" || acces.role === "admin")
+      ? await chargerRequeteProspect().catch(() => null)
+      : null;
+  const sitemaps = ouvert === "sante" ? await chargerSitemapsSeo() : null;
+  const aujourdhui =
+    ouvert === "sante" && modele.etat === "actif"
+      ? await chargerAujourdhui(modele.source).catch(() => null)
+      : null;
+  const opportunitesValeur =
+    ouvert === "sante" && modele.etat === "actif"
+      ? await chargerOpportunitesValeur().catch(() => null)
+      : undefined;
+  const objectifs =
+    ouvert === "sante" && modele.etat === "actif"
+      ? await chargerObjectifs().catch(() => null)
+      : undefined;
+  // K6 : l'inventaire sert l'onglet Exploration et le feu « Écarts » de la Santé.
+  const inventaire =
+    ouvert === "exploration" || (ouvert === "sante" && modele.etat === "actif")
+      ? await lireInventaire(prisma)
+      : undefined;
+  const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
+  const verifications = ouvert === "sante" ? lireVerifications() : undefined;
+  const audience =
+    ouvert === "prospects"
+      ? {
+          lienPartage: env.PLAUSIBLE_SHARED_LINK,
+          domaine: env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ?? "axion-ia.com",
+          adresseOutil: env.NEXT_PUBLIC_PLAUSIBLE_API_URL ?? "https://plausible.axion-ia.com",
+        }
+      : undefined;
+  // C7c : les demandes de contact sont des données de personnes : administrateurs seulement.
+  const prospectsAutorise = acces.role === "super_admin" || acces.role === "admin";
+  const prospects =
+    ouvert === "prospects" && prospectsAutorise ? await chargerProspects().catch(() => null) : null;
+  // Argent : lu seulement pour super_admin et admin ; un éditeur reçoit « réservé ».
+  const voitLArgent = acces.role === "super_admin" || acces.role === "admin";
+  const maintenant = new Date();
+  const depenses =
+    ouvert === "depenses"
+      ? voitLArgent
+        ? await lireDepenses(prisma, maintenant)
+        : ("reserve" as const)
+      : undefined;
+  return (
+    <PilotageV2
+      depenses={depenses}
+      depensesLueLe={maintenant.toISOString()}
+      modele={modele}
+      aujourdhui={aujourdhui}
+      indexation={indexation}
+      sitemaps={sitemaps}
+      decisions={decisions}
+      majArticles={majArticles}
+      verifications={verifications}
+      audience={audience}
+      prospects={prospects}
+      prospectsAutorise={prospectsAutorise}
+      indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
+      iaBing={iaBing}
+      calendrier={calendrier}
+      requeteProspect={requeteProspect}
+      opportunitesValeur={opportunitesValeur}
+      objectifs={objectifs}
+      inventaire={inventaire}
+      voitLArgent={voitLArgent}
+      resultat={sp.resultat}
+      adminPrefix={adminPrefix}
+      onglet={sp.onglet}
+      type={sp.type}
+    />
+  );
+}

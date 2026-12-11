@@ -1,0 +1,4267 @@
+{
+  "scannedAt": "2026-05-28T04:57:24.924Z",
+  "totalVilles": 2157,
+  "problematicCount": 355,
+  "problematic": [
+    {
+      "slug": "albi",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 898,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "alfortville",
+      "qualityScore": 50,
+      "model": "gpt-4o.",
+      "charsUnique": 1010,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 50 (<75)"
+      ]
+    },
+    {
+      "slug": "allauch",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 859,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "ambares-et-lagrave",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1024,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "amberieu-en-bugey",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1082,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "angouleme",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 868,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "ann-ullin",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 982,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "antony",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 969,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "armentieres",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 880,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "arques",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 963,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "arras",
+      "qualityScore": 55,
+      "model": "gpt-4o.",
+      "charsUnique": 867,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 55 (<75)"
+      ]
+    },
+    {
+      "slug": "athis-mons",
+      "qualityScore": 50,
+      "model": "gpt-4o.",
+      "charsUnique": 907,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 50 (<75)"
+      ]
+    },
+    {
+      "slug": "aubervilliers",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 966,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "auch",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 1000,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "aulnay-sous-bois",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 962,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "aurillac",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 859,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "auxerre",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 919,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "ballancourt-sur-essonne",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 876,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "balma",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 943,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "barberaz",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1105,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "bassens-73",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1049,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "bassens",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 985,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "bastia",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 881,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "begles",
+      "qualityScore": 55,
+      "model": "gpt-4o.",
+      "charsUnique": 876,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 55 (<75)"
+      ]
+    },
+    {
+      "slug": "betton",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1074,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "beuvrages",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1111,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "beziers",
+      "qualityScore": 73,
+      "model": "gpt-4o.",
+      "charsUnique": 977,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 73 (<75)"
+      ]
+    },
+    {
+      "slug": "bezons",
+      "qualityScore": 50,
+      "model": "gpt-4o.",
+      "charsUnique": 885,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 3,
+      "issues": [
+        "Quality score gpt-4o = 50 (<75)"
+      ]
+    },
+    {
+      "slug": "biganos",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 942,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "blanquefort",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1020,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "bompas",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 940,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "boucau",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1018,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "bouguenais",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 947,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "bouillargues",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1015,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "bourg-la-reine",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 868,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "boussy-saint-antoine",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 941,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "brignais",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 959,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "brindas",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 945,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "brou-sur-chantereine",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 924,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "bruay-la-buissiere",
+      "qualityScore": 55,
+      "model": "gpt-4o.",
+      "charsUnique": 904,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 55 (<75)"
+      ]
+    },
+    {
+      "slug": "brumath",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1145,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "brunoy",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 943,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "bussy-saint-georges",
+      "qualityScore": 50,
+      "model": "gpt-4o.",
+      "charsUnique": 878,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 3,
+      "issues": [
+        "Quality score gpt-4o = 50 (<75)"
+      ]
+    },
+    {
+      "slug": "cachan",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 875,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "cadaujac",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 888,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "cagnes-sur-mer",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 1005,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "cahors",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 983,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "cambrai",
+      "qualityScore": 55,
+      "model": "gpt-4o.",
+      "charsUnique": 894,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 55 (<75)"
+      ]
+    },
+    {
+      "slug": "canohes",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 907,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "carbon-blanc",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 909,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "carpentras",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 896,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "carrieres-sous-poissy",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 901,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 3,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "castelnau-le-lez",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 1087,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "cavaillon",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 929,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "cenon",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 962,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "cergy",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 946,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "chalon-sur-saone",
+      "qualityScore": 65,
+      "model": "gpt-4o.",
+      "charsUnique": 908,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 65 (<75)"
+      ]
+    },
+    {
+      "slug": "champagne-au-mont-d-or",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 931,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "charbonnieres-les-bains",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1052,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "charenton-le-pont",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 1000,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "charnay-les-macon",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 953,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "chatenay-malabry",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 890,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "chatillon",
+      "qualityScore": 60,
+      "model": "gpt-4o.",
+      "charsUnique": 899,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 60 (<75)"
+      ]
+    },
+    {
+      "slug": "chatuzange-le-goubet",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1091,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "chaumont",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 1018,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "chelles",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 990,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "chemille-en-anjou",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 862,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 3,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "cherbourg-en-cotentin",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 904,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "choisy-le-roi",
+      "qualityScore": 50,
+      "model": "gpt-4o.",
+      "charsUnique": 877,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 50 (<75)"
+      ]
+    },
+    {
+      "slug": "cholet",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 898,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "clichy-sous-bois",
+      "qualityScore": 68,
+      "model": "gpt-4o.",
+      "charsUnique": 960,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 68 (<75)"
+      ]
+    },
+    {
+      "slug": "cognin",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1059,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "colombes",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 1022,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "combs-la-ville",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 934,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "compiegne",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 892,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "concarneau",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 983,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "conde-sur-l-escaut",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 988,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "contes",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1104,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "cormeilles-en-parisis",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 988,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "cornebarrieu",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 960,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "coueron",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 899,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 3,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "courtry",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1043,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "cranves-sales",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1155,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "craponne",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 946,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "cusset",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 924,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "dardilly",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1039,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "denain",
+      "qualityScore": 60,
+      "model": "gpt-4o.",
+      "charsUnique": 1052,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 3,
+      "issues": [
+        "Quality score gpt-4o = 60 (<75)"
+      ]
+    },
+    {
+      "slug": "deuil-la-barre",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 906,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "douchy-les-mines",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1026,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "draguignan",
+      "qualityScore": 60,
+      "model": "gpt-4o.",
+      "charsUnique": 987,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 60 (<75)"
+      ]
+    },
+    {
+      "slug": "drancy",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 1075,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "drap",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1095,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "dunkerque",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 871,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 5,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "echirolles",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 929,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "ecully",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1167,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "elancourt",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 1018,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 3,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "epernon",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1068,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "epinal",
+      "qualityScore": 65,
+      "model": "gpt-4o.",
+      "charsUnique": 979,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 65 (<75)"
+      ]
+    },
+    {
+      "slug": "epinay-sur-seine",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 889,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "escaudain",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 923,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "etampes",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 958,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "evry-courcouronnes",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 1088,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "eysines",
+      "qualityScore": 55,
+      "model": "gpt-4o.",
+      "charsUnique": 940,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 55 (<75)"
+      ]
+    },
+    {
+      "slug": "firminy",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1241,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "fleury-les-aubrais",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 954,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "fleury-merogis",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 998,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "fondettes",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 962,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "fontaine",
+      "qualityScore": 70,
+      "model": "gpt-4o.",
+      "charsUnique": 1021,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 70 (<75)"
+      ]
+    },
+    {
+      "slug": "fontaines-sur-saone",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 929,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "forbach",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 867,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "francheville",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1025,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "gagny",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 884,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "gardanne",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 942,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "garges-les-gonesse",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 868,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "genas",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 985,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "gennevilliers",
+      "qualityScore": 50,
+      "model": "gpt-4o.",
+      "charsUnique": 888,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 50 (<75)"
+      ]
+    },
+    {
+      "slug": "gerzat",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 859,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "gleize",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1010,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "gonesse",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 910,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "grande-synthe",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 881,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "grasse",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 861,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "grezieu-la-varenne",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 889,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "grigny-sur-rhone",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 984,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "grigny",
+      "qualityScore": 60,
+      "model": "gpt-4o.",
+      "charsUnique": 897,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 60 (<75)"
+      ]
+    },
+    {
+      "slug": "gueugnon",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 906,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "guilherand-granges",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 885,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "haguenau",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 881,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "halluin",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 940,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "hazebrouck",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 994,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "houilles",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 1026,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "idron",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 958,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "illkirch-graffenstaden",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 981,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "irigny",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 932,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "issy-les-moulineaux",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 930,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 5,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "ivry-sur-seine",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 1115,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "jeumont",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1079,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "jurancon",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1050,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "juvisy-sur-orge",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 989,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "l-arbresle",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 968,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "la-celle-saint-cloud",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 976,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 3,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "la-chapelle-d-armentieres",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 990,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "la-colle-sur-loup",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1166,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "la-creche",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1112,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "la-gaude",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1139,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "la-madeleine",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 935,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "la-motte-servolex",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1094,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "la-mulatiere",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 939,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "la-ravoire",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1110,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "la-ricamarie",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1065,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "la-roche-sur-yon",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 882,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "la-roquette-sur-siagne",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1021,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "la-seyne-sur-mer",
+      "qualityScore": 68,
+      "model": "gpt-4o.",
+      "charsUnique": 892,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 68 (<75)"
+      ]
+    },
+    {
+      "slug": "la-talaudiere",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1068,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "la-trinite",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1171,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "la-valette-du-var",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 909,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "la-ville-du-bois",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 885,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "lagny-sur-marne",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 921,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "lanester",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 906,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "lannion",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 914,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "laon",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 875,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "laval",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 917,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "le-barp",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 900,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "le-blanc-mesnil",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 983,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "le-bouscat",
+      "qualityScore": 50,
+      "model": "gpt-4o.",
+      "charsUnique": 864,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 50 (<75)"
+      ]
+    },
+    {
+      "slug": "le-cannet",
+      "qualityScore": 68,
+      "model": "gpt-4o.",
+      "charsUnique": 947,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 68 (<75)"
+      ]
+    },
+    {
+      "slug": "le-cateau-cambresis",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1126,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "le-cendre",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 908,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 5,
+      "totalSectors": 5,
+      "issues": [
+        "5/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "le-chambon-feugerolles",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1113,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "le-coteau",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1058,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "le-creusot",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 930,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "le-grand-quevilly",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 925,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "le-haillan",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 982,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "le-kremlin-bicetre",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 964,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 3,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "le-perreux-sur-marne",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 981,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "le-petit-quevilly",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 941,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "le-pian-medoc",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 862,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "le-plessis-trevise",
+      "qualityScore": 50,
+      "model": "gpt-4o.",
+      "charsUnique": 1003,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 50 (<75)"
+      ]
+    },
+    {
+      "slug": "le-soler",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 945,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "le-taillan-medoc",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 970,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "le-teich",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 948,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "lens",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 1072,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "lentilly",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 889,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "les-angles",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1024,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "les-lilas",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 962,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "les-pavillons-sous-bois",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 882,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "lescar",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1004,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "libercourt",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 937,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "libourne",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 901,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "lievin",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 952,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "limeil-brevannes",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 863,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 3,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "livry-gargan",
+      "qualityScore": 50,
+      "model": "gpt-4o.",
+      "charsUnique": 978,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 50 (<75)"
+      ]
+    },
+    {
+      "slug": "loriol-sur-drome",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1074,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "lormont",
+      "qualityScore": 60,
+      "model": "gpt-4o.",
+      "charsUnique": 914,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 60 (<75)"
+      ]
+    },
+    {
+      "slug": "luisant",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 992,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "lunel",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 910,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "mably",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1017,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "mainvilliers",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1111,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "maisons-alfort",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 935,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "maisons-laffitte",
+      "qualityScore": 60,
+      "model": "gpt-4o.",
+      "charsUnique": 1058,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 60 (<75)"
+      ]
+    },
+    {
+      "slug": "malakoff",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 905,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "marguerittes",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1023,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "marly-57",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1319,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "martignas-sur-jalle",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1003,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "martigues",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 911,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "maubeuge",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 999,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "meaux",
+      "qualityScore": 65,
+      "model": "gpt-4o.",
+      "charsUnique": 999,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 65 (<75)"
+      ]
+    },
+    {
+      "slug": "melun",
+      "qualityScore": 60,
+      "model": "gpt-4o.",
+      "charsUnique": 1091,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 60 (<75)"
+      ]
+    },
+    {
+      "slug": "milhaud",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 966,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "mions",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1003,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "mitry-mory",
+      "qualityScore": 50,
+      "model": "gpt-4o.",
+      "charsUnique": 869,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 50 (<75)"
+      ]
+    },
+    {
+      "slug": "monistrol-sur-loire",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 916,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "mont-de-marsan",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 937,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "mont-saint-aignan",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 924,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "montaigu-vendee",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 873,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "montauban",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 991,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "montelimar",
+      "qualityScore": 55,
+      "model": "gpt-4o.",
+      "charsUnique": 867,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 55 (<75)"
+      ]
+    },
+    {
+      "slug": "montereau-fault-yonne",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 977,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "montfermeil",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 864,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "montgeron",
+      "qualityScore": 55,
+      "model": "gpt-4o.",
+      "charsUnique": 895,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 55 (<75)"
+      ]
+    },
+    {
+      "slug": "montigny-les-cormeilles",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 860,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 3,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "montigny-les-metz",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 873,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "montrouge",
+      "qualityScore": 55,
+      "model": "gpt-4o.",
+      "charsUnique": 909,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 55 (<75)"
+      ]
+    },
+    {
+      "slug": "morangis",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 926,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "morsang-sur-orge",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 958,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "mouguerre",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 978,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "mourenx",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 968,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "moyeuvre-grande",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1051,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "muret",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 942,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "nanteuil-les-meaux",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1089,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "neuilly-plaisance",
+      "qualityScore": 60,
+      "model": "gpt-4o.",
+      "charsUnique": 984,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 60 (<75)"
+      ]
+    },
+    {
+      "slug": "neuilly-sur-marne",
+      "qualityScore": 68,
+      "model": "gpt-4o.",
+      "charsUnique": 1113,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 68 (<75)"
+      ]
+    },
+    {
+      "slug": "neuilly-sur-seine",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 882,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "neuville-sur-saone",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 971,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "niort",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 885,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "noisy-le-sec",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 908,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "oignies",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1010,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "oyonnax",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 940,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "ozoir-la-ferriere",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 878,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "pace",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1028,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "palaiseau",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 868,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 3,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "pantin",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 895,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "parempuyre",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 916,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "pau",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 1014,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "pegomas",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1102,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "perigueux",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 879,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "pessac",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 980,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "petite-foret",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1068,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "peymeinade",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1135,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "pia",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1017,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "plaisance-du-touch",
+      "qualityScore": 50,
+      "model": "gpt-4o.",
+      "charsUnique": 908,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 50 (<75)"
+      ]
+    },
+    {
+      "slug": "pollestres",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 924,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "pont-du-chateau",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 891,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "puteaux",
+      "qualityScore": 55,
+      "model": "gpt-4o.",
+      "charsUnique": 929,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 55 (<75)"
+      ]
+    },
+    {
+      "slug": "quimper",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 861,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "quincy-voisins",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 904,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "rambouillet",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 863,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "raon-l-etape",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1175,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "reichshoffen",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1197,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "reze",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 870,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "rive-de-gier",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1104,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "roanne",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 905,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "roche-la-moliere",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1066,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "rochefort-du-gard",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 988,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "roissy-en-brie",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 1033,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "romagnat",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1085,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "romans-sur-isere",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 881,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "roquefort-les-pins",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1108,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "rosny-sous-bois",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 1004,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "saint-alban-leysse",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1037,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-andre-de-la-roche",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1117,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-aubin-de-medoc",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 955,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-brieuc",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 931,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "saint-chamond",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 926,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "saint-cloud",
+      "qualityScore": 60,
+      "model": "gpt-4o.",
+      "charsUnique": 942,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 60 (<75)"
+      ]
+    },
+    {
+      "slug": "saint-cyr-au-mont-d-or",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 971,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-cyr-l-ecole",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 860,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 3,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "saint-denis-de-pile",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 876,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-didier-au-mont-d-or",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 978,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-esteve",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 979,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-fons",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1127,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-genis-les-ollieres",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 894,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-germain-en-laye",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 892,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 3,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "saint-herblain",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 974,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "saint-jean-de-braye",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 868,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 3,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "saint-loubes",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 968,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-louis",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 867,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "saint-mande",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 981,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "saint-marcellin-en-forez",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 997,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-martin-d-heres",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 882,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "saint-maur-des-fosses",
+      "qualityScore": 55,
+      "model": "gpt-4o.",
+      "charsUnique": 950,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 55 (<75)"
+      ]
+    },
+    {
+      "slug": "saint-max",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1073,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-michel-sur-orge",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 929,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "saint-ouen-l-aumone",
+      "qualityScore": 50,
+      "model": "gpt-4o.",
+      "charsUnique": 861,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 50 (<75)"
+      ]
+    },
+    {
+      "slug": "saint-ouen-sur-seine",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 875,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "saint-pierre-d-irube",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1012,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 5,
+      "totalSectors": 5,
+      "issues": [
+        "5/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-pierre-les-nemours",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 954,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-priest-en-jarez",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1075,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-privat-des-vieux",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1080,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-remy",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 915,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-symphorien-d-ozon",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 901,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "saint-vallier",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 965,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "sainte-foy-les-lyon",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 930,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "sainte-genevieve-des-bois",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 861,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "saintes",
+      "qualityScore": 55,
+      "model": "gpt-4o.",
+      "charsUnique": 1024,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 55 (<75)"
+      ]
+    },
+    {
+      "slug": "saleilles",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 925,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "salon-de-provence",
+      "qualityScore": 68,
+      "model": "gpt-4o.",
+      "charsUnique": 955,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 68 (<75)"
+      ]
+    },
+    {
+      "slug": "sannois",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 907,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "sarcelles",
+      "qualityScore": 50,
+      "model": "gpt-4o.",
+      "charsUnique": 920,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 50 (<75)"
+      ]
+    },
+    {
+      "slug": "sartrouville",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 1005,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "sathonay-camp",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 984,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "savigny-le-temple",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 1025,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "sceaux",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 886,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 5,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "schiltigheim",
+      "qualityScore": 65,
+      "model": "gpt-4o.",
+      "charsUnique": 930,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 65 (<75)"
+      ]
+    },
+    {
+      "slug": "sens",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 908,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "septemes-les-vallons",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1118,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "sete",
+      "qualityScore": 50,
+      "model": "gpt-4o.",
+      "charsUnique": 894,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 50 (<75)"
+      ]
+    },
+    {
+      "slug": "sevremoine",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 933,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "sevres",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 1037,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "sorbiers",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1077,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "souffelweyersheim",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1155,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "suresnes",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 991,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "talence",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 860,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "tarare",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1096,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "taverny",
+      "qualityScore": 65,
+      "model": "gpt-4o.",
+      "charsUnique": 1086,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 65 (<75)"
+      ]
+    },
+    {
+      "slug": "thizy-les-bourgs",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1050,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "toulouges",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 963,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "tremblay-en-france",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 1002,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 5,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "trevoux",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 996,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "trilport",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1195,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "trith-saint-leger",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1179,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "unieux",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1107,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "valdoie",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1044,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "vallauris",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 896,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "vanves",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 898,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "vaugneray",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 955,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "venissieux",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 881,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "vernaison",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 873,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "verrieres-le-buisson",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 951,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 4,
+      "totalSectors": 5,
+      "issues": [
+        "4/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "vieux-conde",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1043,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "vif",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1181,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "villecresnes",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 960,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "villenave-d-ornon",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 950,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "villeneuve-d-ascq",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 928,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "villeneuve-saint-georges",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 1005,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "villenoy",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1116,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "villeparisis",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 999,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "villepinte",
+      "qualityScore": 63,
+      "model": "gpt-4o.",
+      "charsUnique": 964,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 0,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 63 (<75)"
+      ]
+    },
+    {
+      "slug": "villepreux",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 968,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "villerest",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 1035,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "villiers-le-bel",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 978,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "villiers-sur-marne",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 864,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    },
+    {
+      "slug": "vincennes",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 876,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "vindry-sur-turdine",
+      "qualityScore": null,
+      "model": null,
+      "charsUnique": 862,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 3,
+      "totalSectors": 5,
+      "issues": [
+        "3/5 secteurs génériques"
+      ]
+    },
+    {
+      "slug": "voiron",
+      "qualityScore": 53,
+      "model": "gpt-4o.",
+      "charsUnique": 880,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 1,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 53 (<75)"
+      ]
+    },
+    {
+      "slug": "wattrelos",
+      "qualityScore": 58,
+      "model": "gpt-4o.",
+      "charsUnique": 992,
+      "hasHardcodedPrices": false,
+      "genericSectorsCount": 2,
+      "totalSectors": 4,
+      "issues": [
+        "Quality score gpt-4o = 58 (<75)"
+      ]
+    }
+  ]
+}

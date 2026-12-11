@@ -1,0 +1,475 @@
+// Export art. 15 du réseau d'apporteurs : module à part de `rgpd-dossier-client.ts`, car
+// ses colonnes sont chiffrées par `encryptPii` (formulaire), pas par `chiffrer-parole`.
+
+import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
+import { decryptPii } from "@/lib/pii-crypto";
+import { prisma } from "@/lib/prisma";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
+
+// ═════════════════════════════════════════════════════════════════════════════
+// RÉSEAU D'APPORTEURS — démarrage manuel (2026-10-05)
+//
+// Deux personnes peuvent demander leurs données :
+//  · l'APPORTEUR (par son e-mail) : son dossier, ses pièces (liste, sans les octets),
+//    les entreprises qu'il a présentées (entreprise et date, SANS les coordonnées de la
+//    personne présentée, qui sont celles d'un tiers) ;
+//  · la PERSONNE PRÉSENTÉE (par l'empreinte de son e-mail) : qui l'a présentée, quand,
+//    et ce que la Société a enregistré sur elle.
+// ═════════════════════════════════════════════════════════════════════════════
+
+export interface PreuveSignatureExport {
+  readonly nomTape: string | null;
+  readonly signeLe: string | null;
+  readonly navigateur: string | null;
+  readonly empreinteTexte: string | null;
+  readonly acceptations: readonly string[];
+  readonly declarations: readonly string[];
+}
+
+export interface ExportReseauApporteur {
+  readonly apporteur: null | {
+    readonly prenom: string;
+    readonly nom: string;
+    readonly email: string;
+    readonly telephone: string | null;
+    /** IBAN déchiffré : c'est SA donnée (art. 15). */
+    readonly iban: string | null;
+    /** Note interne de la Société sur son dossier : c'est une donnée le concernant (art. 15). */
+    readonly noteInterne: string | null;
+    readonly siren: string | null;
+    /** SIRET de l'établissement (plusieurs activités), sinon `null`. */
+    readonly siret: string | null;
+    readonly entreprise: string | null;
+    readonly adresse: string | null;
+    readonly statut: string;
+    readonly regimeTva: string | null;
+    readonly signeLe: Date | null;
+    readonly contresigneLe: Date | null;
+    readonly pieces: ReadonlyArray<{
+      readonly type: string;
+      readonly statut: string;
+      readonly deposeeLe: Date;
+    }>;
+    /** Preuve de sa signature : sans le texte complet du contrat (seulement son empreinte). */
+    readonly preuveSignature: PreuveSignatureExport | null;
+    readonly commissions: ReadonlyArray<{
+      readonly activite: string;
+      readonly parrainage: boolean;
+      /** Absent (null) pour une ligne de parrainage : aucun montant par filleul (art. 4.6). */
+      readonly factureHtCents: number | null;
+      readonly montantCents: number | null;
+      readonly statut: string;
+      readonly creeLe: Date;
+      readonly verseeLe: Date | null;
+      readonly autofacture: string | null;
+    }>;
+    readonly entreprisesPresentees: ReadonlyArray<{
+      readonly entreprise: string;
+      readonly presenteeLe: Date;
+      readonly statut: string;
+    }>;
+    /** Primes de challenge qui le concernent (statut, jour où le seuil est atteint, nombre de Journées). */
+    readonly primesChallenge?: ReadonlyArray<{
+      readonly statut: string;
+      readonly atteintLe: Date;
+      readonly nbJournees: number;
+      readonly creeLe: Date;
+    }>;
+    /** Annonces de challenge qui le concernent (une ligne = il a été traité pour ce challenge : issue et date). */
+    readonly annoncesChallenge?: ReadonlyArray<{
+      readonly issue: string;
+      readonly creeLe: Date;
+    }>;
+    /** Messages reçus de lui (e-mails, demandes d'aide) : objet, date, extrait déchiffré. */
+    readonly messagesRecus?: ReadonlyArray<{
+      readonly recuLe: Date;
+      readonly source: string;
+      readonly objet: string;
+      readonly extrait: string | null;
+    }>;
+    /** Appels de relance (« À appeler ») : date, joint ou non, notes déchiffrées, décision, date de rappel. */
+    readonly appelsRelance?: ReadonlyArray<{
+      readonly le: Date;
+      readonly joint: boolean;
+      readonly notes: string | null;
+      readonly decision: string;
+      readonly revoirLe: Date | null;
+    }>;
+    /** Historique de SES photos d'équipe (A0-01) : métadonnées seulement, jamais le fichier ni son chemin. */
+    readonly photos?: ReadonlyArray<{
+      readonly id: string;
+      readonly etat: string;
+      readonly origine: string;
+      readonly creeLe: Date;
+      readonly publieeLe: Date | null;
+      readonly retireeLe: Date | null;
+    }>;
+    /** Historique des connexions à son espace (date, événement, appareil…). Jamais l'empreinte d'IP. */
+    readonly connexions?: ReadonlyArray<{
+      readonly le: Date;
+      readonly evenement: string;
+      readonly nombre: number;
+      readonly appareil: string | null;
+      readonly systeme: string | null;
+      readonly navigateur: string | null;
+      readonly pays: string | null;
+      readonly ville: string | null;
+    }>;
+  };
+  /** Réponses en cours de « Ma page » (jamais le chemin de la photo). `null` : aucun dossier, aucune ligne ou table absente. */
+  readonly pageBrouillon: {
+    readonly reponses: unknown;
+    readonly afficherVille: boolean;
+    readonly photoEnregistree: boolean;
+    readonly majAt: Date;
+  } | null;
+  /** Refus de page, avec sa date d'annulation éventuelle. */
+  readonly pageRefus: { readonly refuseAt: Date; readonly annuleAt: Date | null } | null;
+  readonly presenteePar: ReadonlyArray<{
+    readonly entreprise: string;
+    readonly nom: string;
+    /** Prénom, nom de famille et adresse séparés (déclarations d'après le 2026-12-10), sinon `null`. */
+    readonly prenom: string | null;
+    readonly nomFamille: string | null;
+    readonly adresse: string | null;
+    readonly fonction: string | null;
+    readonly telephone: string | null;
+    readonly presenteeLe: Date;
+    /** Date du contact déclarée par l'apporteur (formulaire de déclaration). */
+    readonly contactLe: Date | null;
+  }>;
+}
+
+/** La preuve de signature, SANS le texte du contrat ni les valeurs d'identité qu'il contient. */
+function preuveDeSignature(json: unknown): PreuveSignatureExport | null {
+  if (!json || typeof json !== "object") return null;
+  const j = json as Record<string, unknown>;
+  const chaine = (x: unknown) => (typeof x === "string" ? x : null);
+  const liste = (x: unknown) =>
+    Array.isArray(x) ? x.filter((y): y is string => typeof y === "string") : [];
+  return {
+    nomTape: chaine(j.nomTape),
+    signeLe: chaine(j.signeAt),
+    navigateur: chaine(j.navigateur),
+    empreinteTexte: chaine(j.texteSha256),
+    acceptations: liste(j.acceptations),
+    declarations: liste(j.declarations),
+  };
+}
+
+export async function exporterReseauApporteurPour(email: string): Promise<ExportReseauApporteur> {
+  const empreinte = hashEmailForLookup(email);
+  if (!empreinte)
+    return { apporteur: null, presenteePar: [], pageBrouillon: null, pageRefus: null };
+  const [a, presentee] = await Promise.all([
+    prisma.apporteurReseau.findUnique({
+      where: { emailHash: empreinte },
+      select: {
+        id: true,
+        prenom: true,
+        nom: true,
+        email: true,
+        telephone: true,
+        iban: true,
+        noteInterne: true,
+        signatureApporteur: true,
+        siren: true,
+        denomination: true,
+        adresse: true,
+        statut: true,
+        regimeTva: true,
+        signeParApporteurAt: true,
+        signeParSocieteAt: true,
+      },
+    }),
+    prisma.presentationEntreprise.findMany({
+      where: { personneEmailHash: empreinte },
+      select: {
+        id: true,
+        denomination: true,
+        personneNom: true,
+        personneFonction: true,
+        personneTelephone: true,
+        dateEchange: true,
+        recueAt: true,
+      },
+    }),
+  ]);
+  // Prénom, nom de famille et adresse des déclarations d'après le 2026-12-10 (table absente : rien).
+  const coordonnees = new Map<
+    string,
+    { prenom: string | null; nomFamille: string | null; adresse: string | null }
+  >();
+  try {
+    const lignes = await prisma.presentationCoordonnees.findMany({
+      where: { presentationId: { in: presentee.map((p) => p.id) } },
+      select: {
+        presentationId: true,
+        personnePrenom: true,
+        personneNomFamille: true,
+        adresse: true,
+      },
+    });
+    for (const l of lignes)
+      coordonnees.set(l.presentationId, {
+        prenom: decryptPii(l.personnePrenom),
+        nomFamille: decryptPii(l.personneNomFamille),
+        adresse: decryptPii(l.adresse),
+      });
+  } catch (err) {
+    if (!estTableAbsente(err)) throw err;
+  }
+  const pieces = a
+    ? await prisma.pieceApporteur.findMany({
+        where: { apporteurId: a.id },
+        select: { type: true, statut: true, deposeeAt: true },
+      })
+    : [];
+  const commissions = a
+    ? await prisma.commissionApporteur.findMany({
+        where: { apporteurId: a.id },
+        select: {
+          activite: true,
+          parrainage: true,
+          factureHtCents: true,
+          montantCents: true,
+          statut: true,
+          creeAt: true,
+          verseeAt: true,
+          autofactureNumero: true,
+          avoirNumero: true,
+        },
+      })
+    : [];
+  const siennes = a
+    ? await prisma.presentationEntreprise.findMany({
+        where: { apporteurId: a.id },
+        select: { denomination: true, recueAt: true, statut: true },
+      })
+    : [];
+  // Table pas encore migrée (fenêtre app/worker) : liste vide.
+  const messages = a
+    ? await Promise.resolve(
+        prisma.apporteurMessageRecu.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { receivedAt: "desc" },
+          select: { receivedAt: true, source: true, subject: true, excerpt: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return []; // table pas encore migrée (fenêtre app/worker)
+        throw e;
+      })
+    : [];
+  // Appels de relance (« À appeler », 2026-12-09). Table pas encore migrée : liste vide.
+  const appels = a
+    ? await Promise.resolve(
+        prisma.apporteurAppel.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { appeleAt: "desc" },
+          select: { appeleAt: true, joint: true, notes: true, decision: true, revoirLe: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
+  // Photos d'équipe (A0-01) : filtrées par SON identifiant d'apporteur (jamais une autre personne), métadonnées seulement.
+  // Table pas encore migrée (fenêtre app/worker) : liste vide.
+  // `apporteurId` est nullable (photo de « reprise » portée par sa seule fiche) : on lit aussi les photos de SES fiches.
+  const photos = a
+    ? await Promise.resolve(
+        prisma.teamMember.findMany({
+          where: { apporteurReseauId: a.id },
+          select: { id: true },
+        }),
+      )
+        .then((fiches) => fiches.map((f) => f.id))
+        .then((idsDesFiches) =>
+          prisma.teamMemberPhoto.findMany({
+            where: { OR: [{ apporteurId: a.id }, { memberId: { in: idsDesFiches } }] },
+            orderBy: { creeAt: "asc" },
+            select: {
+              id: true,
+              etat: true,
+              origine: true,
+              creeAt: true,
+              publieeAt: true,
+              retireeAt: true,
+            },
+          }),
+        )
+        .catch((e: unknown) => {
+          if (estTableAbsente(e)) return [];
+          throw e;
+        })
+    : [];
+  // Historique des connexions (plan 2026-12-04, lot 7), SANS `ip_hash`. Table pas encore migrée : liste vide.
+  const connexions = a
+    ? await Promise.resolve(
+        prisma.apporteurConnexion.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { debutAt: "desc" },
+          select: {
+            debutAt: true,
+            evenement: true,
+            nombre: true,
+            appareil: true,
+            systeme: true,
+            navigateur: true,
+            pays: true,
+            ville: true,
+          },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return []; // table pas encore migrée (fenêtre app/worker)
+        throw e;
+      })
+    : [];
+  // Primes de challenge (lot I, #2464) : table pas encore migrée (fenêtre app/worker) : liste vide.
+  const primes = a
+    ? await Promise.resolve(
+        prisma.challengePrime.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { creeAt: "asc" },
+          select: { statut: true, atteintLe: true, nbJournees: true, creeAt: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
+  // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
+  const brouillon = a
+    ? await Promise.resolve(
+        prisma.teamPageBrouillon.findUnique({ where: { apporteurId: a.id } }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return null;
+        throw e;
+      })
+    : null;
+  const refus = a
+    ? await Promise.resolve(
+        prisma.teamPageRefus.findUnique({ where: { apporteurId: a.id } }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return null;
+        throw e;
+      })
+    : null;
+  // Annonces de challenge (fiche A1) : table pas encore migrée (fenêtre app/worker) : liste vide.
+  const annonces = a
+    ? await Promise.resolve(
+        prisma.challengeAnnonce.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { creeAt: "asc" },
+          select: { issue: true, creeAt: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
+  return {
+    pageBrouillon: brouillon
+      ? {
+          reponses: brouillon.reponses,
+          afficherVille: brouillon.afficherVille,
+          photoEnregistree: brouillon.photoChemin !== null,
+          majAt: brouillon.majAt,
+        }
+      : null,
+    pageRefus: refus ? { refuseAt: refus.refuseAt, annuleAt: refus.annuleAt } : null,
+    apporteur: a
+      ? {
+          photos: photos.map((x) => ({
+            id: x.id,
+            etat: x.etat,
+            origine: x.origine,
+            creeLe: x.creeAt,
+            publieeLe: x.publieeAt,
+            retireeLe: x.retireeAt,
+          })),
+          annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
+          primesChallenge: primes.map((p) => ({
+            statut: p.statut,
+            atteintLe: p.atteintLe,
+            nbJournees: p.nbJournees,
+            creeLe: p.creeAt,
+          })),
+          prenom: decryptPii(a.prenom) ?? "",
+          nom: decryptPii(a.nom) ?? "",
+          email: decryptPii(a.email) ?? "",
+          telephone: decryptPii(a.telephone),
+          iban: decryptPii(a.iban),
+          noteInterne: a.noteInterne ?? null,
+          preuveSignature: preuveDeSignature(a.signatureApporteur),
+          commissions: commissions.map((c) => ({
+            // Parrainage : pas même l'activité de la commande du filleul (art. 4.6).
+            activite: c.parrainage ? "parrainage" : c.activite,
+            parrainage: c.parrainage,
+            // Parrainage : ni prix facturé ni palier du filleul (contrat art. 4.6).
+            factureHtCents: c.parrainage ? null : c.factureHtCents,
+            montantCents: c.montantCents,
+            statut: c.statut,
+            creeLe: c.creeAt,
+            verseeLe: c.verseeAt,
+            autofacture: c.autofactureNumero,
+            avoir: c.avoirNumero,
+          })),
+          siren: a.siren,
+          siret:
+            (
+              await prisma.apporteurReseauSiret.findUnique({
+                where: { apporteurId: a.id },
+                select: { siret: true },
+              })
+            )?.siret ?? null,
+          entreprise: a.denomination,
+          adresse: a.adresse,
+          statut: a.statut,
+          regimeTva: a.regimeTva,
+          signeLe: a.signeParApporteurAt,
+          contresigneLe: a.signeParSocieteAt,
+          pieces: pieces.map((p) => ({ type: p.type, statut: p.statut, deposeeLe: p.deposeeAt })),
+          messagesRecus: messages.map((m) => ({
+            recuLe: m.receivedAt,
+            source: m.source,
+            objet: m.subject,
+            extrait: decryptPii(m.excerpt),
+          })),
+          appelsRelance: appels.map((x) => ({
+            le: x.appeleAt,
+            joint: x.joint,
+            notes: decryptPii(x.notes),
+            decision: x.decision,
+            revoirLe: x.revoirLe,
+          })),
+          connexions: connexions.map((c) => ({
+            le: c.debutAt,
+            evenement: c.evenement,
+            nombre: c.nombre,
+            appareil: c.appareil,
+            systeme: c.systeme,
+            navigateur: c.navigateur,
+            pays: c.pays,
+            ville: c.ville,
+          })),
+          entreprisesPresentees: siennes.map((p) => ({
+            entreprise: p.denomination,
+            presenteeLe: p.recueAt,
+            statut: p.statut,
+          })),
+        }
+      : null,
+    presenteePar: presentee.map((p) => ({
+      entreprise: p.denomination,
+      nom: decryptPii(p.personneNom) ?? "",
+      prenom: coordonnees.get(p.id)?.prenom ?? null,
+      nomFamille: coordonnees.get(p.id)?.nomFamille ?? null,
+      adresse: coordonnees.get(p.id)?.adresse ?? null,
+      fonction: p.personneFonction,
+      telephone: decryptPii(p.personneTelephone),
+      presenteeLe: p.recueAt,
+      contactLe: p.dateEchange,
+    })),
+  };
+}

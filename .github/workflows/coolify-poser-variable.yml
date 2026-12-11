@@ -1,0 +1,367 @@
+name: Coolify — poser une variable d'environnement (manuel)
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  POURQUOI CE WORKFLOW EXISTE, ET POURQUOI IL PASSE PAR GITHUB ACTIONS
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# Le jeton d'API Coolify vit dans les secrets GitHub, et NULLE PART sur un poste
+# de travail — c'est la conséquence de la rotation du 2026-08-30. Poser une
+# variable dans Coolify depuis une machine locale supposerait donc d'en sortir le
+# jeton, ce qu'on refuse. Ce workflow est le chemin qui n'expose rien : la valeur
+# est un secret GitHub, elle voyage dans un runner, et elle n'apparaît dans aucun
+# journal.
+#
+# ⚠️ IL N'ACCEPTE QUE DES VARIABLES DÉCLARÉES ICI. Un workflow qui poserait
+#    n'importe quelle clé à partir d'une saisie libre serait une porte d'écriture
+#    en production ouverte à qui peut lancer un workflow. La liste est fermée, et
+#    chaque entrée nomme le secret GitHub qui la porte.
+#
+# ⚠️ IL NE REDÉPLOIE PAS. Une variable de portée `RUN` n'est prise en compte
+#    qu'au prochain démarrage du conteneur. Forcer un redéploiement ici
+#    ajouterait un second producteur à la file Coolify — la famine mesurée le
+#    2026-08-27, ~1 h de déploiement au lieu de 25 min. Le prochain déploiement
+#    la prendra ; s'il faut l'avancer, c'est une décision humaine.
+
+on:
+  workflow_dispatch:
+    inputs:
+      variable:
+        description: "La variable à poser (liste fermée)"
+        required: true
+        type: choice
+        options:
+          - MCP_SHARED_SECRET
+          # Jeton GitHub à grain fin, LECTURE SEULE (Actions: read sur ce seul dépôt),
+          # lu par `src/server/deploiement/etat.ts` pour l'outil MCP `deploiement.etat`.
+          # Sans lui, l'outil se rabat sur GH_DISPATCH_TOKEN — qui sait DÉCLENCHER un
+          # workflow, soit bien plus que lire. Le moindre privilège est ce jeton-ci.
+          # Porté par le secret GitHub GH_READ_TOKEN (voir l'étape « Poser »).
+          - GITHUB_READ_TOKEN
+          # ── Tunnel Facebook apporteurs (2026-09-03) ──────────────────────
+          # Jeton système de l'API Conversions Meta, lu UNIQUEMENT côté serveur
+          # (`src/server/meta/conversions-api.ts`). Portée RUN : c'est bien ici
+          # qu'il se pose.
+          #
+          # ⚠️ NE PAS ajouter `NEXT_PUBLIC_META_PIXEL_ID` à cette liste. C'est
+          #    un `NEXT_PUBLIC_*` lu par un composant « use client » : il est
+          #    INLINÉ AU BUILD et le poser au runtime ne servirait à RIEN (même
+          #    piège que Plausible, cf. l'en-tête du Dockerfile). Il passe par
+          #    `vars.NEXT_PUBLIC_META_PIXEL_ID` en build-arg dans
+          #    `deploy-coolify.yml`.
+          - META_CAPI_ACCESS_TOKEN
+          # Code « Événements de test » du Gestionnaire d'événements Meta :
+          # posé, les envois serveur atterrissent dans l'onglet de test au lieu
+          # de la production. À RETIRER une fois l'installation vérifiée.
+          - META_CAPI_TEST_EVENT_CODE
+          # ── Échange de 15 minutes des apporteurs (2026-09-19) ────────────
+          # Lien de réservation Calendly, lu CÔTÉ SERVEUR à l'exécution (il
+          # pré-remplit l'invitation envoyée depuis la console). Pas un secret,
+          # mais il passe par le même chemin : un secret GitHub du même nom.
+          - CALENDLY_APPORTEUR_URL
+          # ── Rotation du 2026-09-26 ─────────────────────────────────────────
+          # Clé HMAC de `POST /api/internal/kb/ingest`. L'ancienne valeur était
+          # PUBLIQUE (`.env.production.example`, du 2026-05-22 au 2026-09-26) :
+          # quiconque l'avait lue pouvait écrire dans la base de connaissances.
+          # Porté par le secret GitHub du même nom.
+          - KB_INGEST_SECRET
+          # ── Rotation du 2026-09-26, suite ─────────────────────────────────
+          # Valeurs lues en clair dans deux journaux Actions PUBLICS (runs
+          # 25993848523 et 33198266099, supprimés le 26/09). Chacune est portée
+          # par le secret GitHub du même nom. Si la variable existe AUSSI sur le
+          # worker, elle y est posée dans le même run (« Poser sur le worker »).
+          - AUTH_SECRET
+          - SITE_SYNC_HMAC_SECRET
+          - HETZNER_API_TOKEN
+          - CLOUDFLARE_API_TOKEN
+          - GSC_OAUTH_CLIENT_SECRET
+          - GSC_OAUTH_REFRESH_TOKEN
+          - INDEXING_OAUTH_REFRESH_TOKEN
+          - TELEGRAM_CALENDLY_BOT_TOKEN
+          - DOCUSEAL_WEBHOOK_SECRET
+          - STRIPE_WEBHOOK_SECRET
+          # ── Canal Axion Partners (INT-T02, REQ-INT-031) ────────────────────
+          # Signe chaque envoi vers Partners (« t.corps exact ») et chaque
+          # réponse de relecture. Même valeur que `AXIONIA_WEBHOOK_SECRET` côté
+          # Partners. Portée par le secret GitHub du même nom ; le worker la
+          # reçoit ensuite par `coolify-worker-aligner-variable.yml`.
+          - PARTNERS_SYNC_SECRET
+          # Le secret que Partners présente pour RELIRE la file
+          # (`GET /api/partners/evenements`). Distinct du précédent : un secret
+          # par sens. Web seulement. ≥ 32 caractères, sinon la route reste 404.
+          - PARTNERS_RELECTURE_SECRET
+          # Secret du lien signé de la page guide (`/guide-reseau?j=…`), même valeur
+          # que côté Studio, lu au démarrage du conteneur. Web seulement.
+          - GUIDES_RESEAU_LIEN_SECRET
+          # ── Pilotage SEO & IA ───────────────────────────────────────────────
+          # Zone Cloudflare des robots d'IA (worker), clés des trois moteurs du panel GEO
+          # (worker), jeton de l'API de l'équipe SEO (site). Chacun est porté par le secret
+          # GitHub du même nom ; le worker n'en reçoit que si la variable y existe déjà, sauf les trois clés du panel
+          # GEO, posées sur le worker SEULEMENT (créées si absentes, jamais sur le site).
+          - CLOUDFLARE_ZONE_ID
+          - PANEL_GEO_OPENAI_API_KEY
+          - PANEL_GEO_PERPLEXITY_API_KEY
+          - PANEL_GEO_GEMINI_API_KEY
+          - SEO_EQUIPE_JETON
+          - lister-seulement
+      confirmer:
+        description: "Taper OUI pour écrire réellement. Toute autre valeur = simulation."
+        required: true
+        default: "non"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  poser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Vérifier la configuration
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+        run: |
+          set -euo pipefail
+          manque=0
+          for nom in COOLIFY_API_TOKEN COOLIFY_URL COOLIFY_APP_UUID; do
+            if [ -z "${!nom:-}" ]; then echo "::error::secret $nom absent"; manque=1; fi
+          done
+          [ "$manque" -eq 0 ] || exit 1
+          echo "Configuration présente."
+
+      - name: Inventaire des variables (NOMS seuls, jamais les valeurs)
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+        run: |
+          set -euo pipefail
+          # ⚠️ `-f` est volontairement ABSENT pour récupérer le code HTTP, mais le corps
+          #    d'une réponse en erreur n'est JAMAIS imprimé (risque de secrets dans le journal).
+          reponse=$(curl -sS -m 20 -w '\n%{http_code}' \
+            -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+            "${COOLIFY_URL}/api/v1/applications/${COOLIFY_APP_UUID}/envs")
+          code=$(printf '%s' "$reponse" | tail -n1)
+          corps=$(printf '%s' "$reponse" | sed '$d')
+          echo "HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::error::l'API a répondu $code"
+            exit 1
+          fi
+          # is_preview distingue les paires Production/Preview : deux lignes de
+          # même nom ne sont PAS un doublon (mesuré le 2026-08-31).
+          printf '%s' "$corps" | jq -r '
+            [.[] | {key, is_preview, is_build_time}]
+            | sort_by(.key)
+            | .[] | "\(.key)\tpreview=\(.is_preview)\tbuild=\(.is_build_time)"'
+          echo ""
+          echo "Total : $(printf '%s' "$corps" | jq 'length') variable(s)."
+          printf '%s' "$corps" > /tmp/envs.json
+
+      - name: Poser la variable
+        if: ${{ inputs.variable != 'lister-seulement' }}
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+          MCP_SHARED_SECRET: ${{ secrets.MCP_SHARED_SECRET }}
+          # ⚠️ Le secret GitHub s'appelle GH_READ_TOKEN : l'API refuse tout nom de
+          #    secret commençant par « GITHUB_ » (422, mesuré le 2026-09-02). La
+          #    variable Coolify, elle, garde le nom que le code lit : GITHUB_READ_TOKEN.
+          GITHUB_READ_TOKEN: ${{ secrets.GH_READ_TOKEN }}
+          META_CAPI_ACCESS_TOKEN: ${{ secrets.META_CAPI_ACCESS_TOKEN }}
+          META_CAPI_TEST_EVENT_CODE: ${{ secrets.META_CAPI_TEST_EVENT_CODE }}
+          CALENDLY_APPORTEUR_URL: ${{ secrets.CALENDLY_APPORTEUR_URL }}
+          KB_INGEST_SECRET: ${{ secrets.KB_INGEST_SECRET }}
+          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+          SITE_SYNC_HMAC_SECRET: ${{ secrets.SITE_SYNC_HMAC_SECRET }}
+          HETZNER_API_TOKEN: ${{ secrets.HETZNER_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GSC_OAUTH_CLIENT_SECRET: ${{ secrets.GSC_OAUTH_CLIENT_SECRET }}
+          GSC_OAUTH_REFRESH_TOKEN: ${{ secrets.GSC_OAUTH_REFRESH_TOKEN }}
+          INDEXING_OAUTH_REFRESH_TOKEN: ${{ secrets.INDEXING_OAUTH_REFRESH_TOKEN }}
+          TELEGRAM_CALENDLY_BOT_TOKEN: ${{ secrets.TELEGRAM_CALENDLY_BOT_TOKEN }}
+          DOCUSEAL_WEBHOOK_SECRET: ${{ secrets.DOCUSEAL_WEBHOOK_SECRET }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          PARTNERS_SYNC_SECRET: ${{ secrets.PARTNERS_SYNC_SECRET }}
+          PARTNERS_RELECTURE_SECRET: ${{ secrets.PARTNERS_RELECTURE_SECRET }}
+          # Secret du lien signé de la page guide, même valeur que côté Studio.
+          GUIDES_RESEAU_LIEN_SECRET: ${{ secrets.GUIDES_RESEAU_LIEN_SECRET }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          CIBLE: ${{ inputs.variable }}
+          CONFIRMER: ${{ inputs.confirmer }}
+        run: |
+          set -euo pipefail
+          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo`, importé seulement par le worker) :
+          #    jamais écrites sur l'application web (surface d'exposition sans usage).
+          #    Liste fermée ; elles passent par l'étape « Poser sur le worker ».
+          case "$CIBLE" in
+            PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY)
+              echo "Clé réservée au worker : rien n'est écrit sur l'application web."
+              exit 0 ;;
+          esac
+
+          # La valeur vient d'un secret GitHub portant le MÊME nom que la
+          # variable Coolify. Aucune saisie libre n'entre ici.
+          valeur="${!CIBLE:-}"
+          # ⚠️ Un secret posé par `… | gh secret set` porte le RETOUR À LA LIGNE du
+          #    pipe (mesuré le 2026-09-02 : 94 caractères pour un jeton de 93). Posé
+          #    tel quel dans Coolify, il ferait un en-tête « Bearer xxx\n » que
+          #    GitHub refuse. On retire les fins de ligne terminales, rien d'autre.
+          valeur="${valeur%%[$'\r\n']*}"
+          # ... et une marque d'ordre d'octets (BOM UTF-8) qu'un pipe PowerShell peut
+          #     placer EN TETE. Mesure du 2026-09-02 : 94 caracteres lus apres le trim
+          #     des fins de ligne -> le parasite n'etait pas a la fin.
+          valeur="${valeur#$'\xEF\xBB\xBF'}"
+          # Aucune information sur la valeur n'est journalisée (ni caractère, ni code).
+          if [[ ! "${valeur:0:1}" =~ ^[A-Za-z0-9_]$ || ! "${valeur: -1}" =~ ^[A-Za-z0-9_]$ ]]; then
+            echo "bornes non alphanumériques"
+          fi
+          if [ -z "$valeur" ]; then
+            echo "::error::le secret GitHub « $CIBLE » est vide ou absent."
+            exit 1
+          fi
+          echo "Valeur trouvée pour $CIBLE (${#valeur} caractères — la valeur n'est pas affichée)."
+
+          # SONDE : un jeton de lecture GitHub se presente a GitHub AVANT d'etre pose.
+          # Un 401 ici vaut mieux qu'un outil MCP muet apres le prochain deploiement.
+          if [ "$CIBLE" = "GITHUB_READ_TOKEN" ]; then
+            sonde=$(curl -sS -m 20 -o /dev/null -w '%{http_code}'  -H "Authorization: Bearer ${valeur}" -H 'Accept: application/vnd.github+json'  "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs?per_page=1")
+            echo "Sonde GitHub Actions (lecture) : HTTP $sonde"
+            [ "$sonde" = "200" ] || { echo "::error::le jeton est refuse par GitHub ($sonde) : ne pas le poser"; exit 1; }
+          fi
+          existe=$(jq --arg k "$CIBLE" '[.[] | select(.key == $k and .is_preview == false)] | length' /tmp/envs.json)
+          echo "Présente en Production : $existe"
+
+          if [ "$CONFIRMER" != "OUI" ]; then
+            echo "SIMULATION — rien n'est écrit. Relancer avec confirmer=OUI."
+            exit 0
+          fi
+
+          # Le corps est construit par jq : la valeur ne passe jamais par la
+          # ligne de commande, donc jamais par un journal de processus.
+          # ⚠️ PAS DE `is_build_time` : mesuré le 2026-09-02 (run 33611251858), l API
+          #    rend 422 « This field is not allowed ». Coolify se met à jour seul et
+          #    change son API — c est le CORPS de la réponse qui l a dit.
+          jq -n --arg k "$CIBLE" --arg v "$valeur" \
+            '{key: $k, value: $v, is_preview: false, is_literal: true}' \
+            > /tmp/corps.json
+
+          if [ "$existe" -gt 0 ]; then
+            methode=PATCH
+          else
+            methode=POST
+          fi
+          echo "Méthode : $methode"
+
+          reponse=$(curl -sS -m 20 -w '\n%{http_code}' -X "$methode" \
+            -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data @/tmp/corps.json \
+            "${COOLIFY_URL}/api/v1/applications/${COOLIFY_APP_UUID}/envs")
+          code=$(printf '%s' "$reponse" | tail -n1)
+          corps=$(printf '%s' "$reponse" | sed '$d')
+          echo "HTTP $code"
+          case "$code" in
+            200 | 201) echo "" ; echo "Écriture acceptée." ;;
+            *) echo "::error::écriture refusée ($code)" ; exit 1 ;;
+          esac
+
+      - name: Vérifier que la variable est bien là (par son NOM)
+        if: ${{ inputs.variable != 'lister-seulement' && inputs.confirmer == 'OUI' }}
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+          CIBLE: ${{ inputs.variable }}
+        run: |
+          set -euo pipefail
+          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo`, importé seulement par le worker) :
+          #    jamais écrites sur l'application web (surface d'exposition sans usage).
+          #    Liste fermée ; elles passent par l'étape « Poser sur le worker ».
+          case "$CIBLE" in
+            PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY)
+              echo "Clé réservée au worker : rien à vérifier sur l'application web."
+              exit 0 ;;
+          esac
+
+          # ⚠️ Relire depuis l'API, pas depuis le fichier d'avant : une écriture
+          #    qui rend 200 sans rien persister est un cas réel.
+          corps=$(curl -sS -m 20 \
+            -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+            "${COOLIFY_URL}/api/v1/applications/${COOLIFY_APP_UUID}/envs")
+          trouve=$(printf '%s' "$corps" | jq --arg k "$CIBLE" \
+            '[.[] | select(.key == $k and .is_preview == false)] | length')
+          echo "« $CIBLE » en Production : $trouve occurrence(s)"
+          [ "$trouve" -ge 1 ] || { echo "::error::variable absente APRÈS écriture"; exit 1; }
+          echo ""
+          echo "⚠️ La variable ne sera prise en compte qu'au PROCHAIN déploiement."
+          echo "   Ce workflow ne redéploie pas volontairement : deux producteurs"
+          echo "   dans la file Coolify font passer un déploiement de 25 min à ~1 h."
+
+      # 2026-09-26 — le worker (BullMQ) lit la plupart des mêmes secrets. Ne poser
+      # que sur l'application web laisserait l'ancienne valeur, publique, active
+      # côté worker. On ne CRÉE rien sur le worker : on ne met à jour que si la
+      # variable y existe déjà — sauf les trois clés du panel GEO, réservées au worker,
+      # qui y sont créées si elles sont absentes.
+      - name: Poser sur le worker (si la variable y existe)
+        if: ${{ inputs.variable != 'lister-seulement' && inputs.confirmer == 'OUI' }}
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+          KB_INGEST_SECRET: ${{ secrets.KB_INGEST_SECRET }}
+          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+          SITE_SYNC_HMAC_SECRET: ${{ secrets.SITE_SYNC_HMAC_SECRET }}
+          HETZNER_API_TOKEN: ${{ secrets.HETZNER_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GSC_OAUTH_CLIENT_SECRET: ${{ secrets.GSC_OAUTH_CLIENT_SECRET }}
+          GSC_OAUTH_REFRESH_TOKEN: ${{ secrets.GSC_OAUTH_REFRESH_TOKEN }}
+          INDEXING_OAUTH_REFRESH_TOKEN: ${{ secrets.INDEXING_OAUTH_REFRESH_TOKEN }}
+          TELEGRAM_CALENDLY_BOT_TOKEN: ${{ secrets.TELEGRAM_CALENDLY_BOT_TOKEN }}
+          DOCUSEAL_WEBHOOK_SECRET: ${{ secrets.DOCUSEAL_WEBHOOK_SECRET }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          PARTNERS_SYNC_SECRET: ${{ secrets.PARTNERS_SYNC_SECRET }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          PANEL_GEO_OPENAI_API_KEY: ${{ secrets.PANEL_GEO_OPENAI_API_KEY }}
+          PANEL_GEO_PERPLEXITY_API_KEY: ${{ secrets.PANEL_GEO_PERPLEXITY_API_KEY }}
+          PANEL_GEO_GEMINI_API_KEY: ${{ secrets.PANEL_GEO_GEMINI_API_KEY }}
+          CIBLE: ${{ inputs.variable }}
+        run: |
+          set -euo pipefail
+          if [ -z "${COOLIFY_WORKER_APP_UUID:-}" ]; then
+            echo "::error::secret COOLIFY_WORKER_APP_UUID absent"; exit 1
+          fi
+          envs=$(curl -sS -m 20 -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+            "${COOLIFY_URL}/api/v1/applications/${COOLIFY_WORKER_APP_UUID}/envs")
+          existe=$(printf '%s' "$envs" | jq --arg k "$CIBLE" \
+            '[.[] | select(.key == $k and .is_preview == false)] | length')
+          echo "Présente sur le worker : $existe"
+          # Clés réservées au worker : POST si absentes, PATCH sinon (liste fermée).
+          methode=PATCH
+          if [ "$existe" -eq 0 ]; then
+            case "$CIBLE" in
+              PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY) methode=POST ;;
+              *)
+                echo "Absente du worker : rien à faire."
+                exit 0 ;;
+            esac
+          fi
+          valeur="${!CIBLE:-}"
+          valeur="${valeur%%[$'\r\n']*}"
+          valeur="${valeur#$'\xEF\xBB\xBF'}"
+          [ -n "$valeur" ] || { echo "::error::secret GitHub « $CIBLE » vide"; exit 1; }
+          jq -n --arg k "$CIBLE" --arg v "$valeur" \
+            '{key: $k, value: $v, is_preview: false, is_literal: true}' > /tmp/corps.json
+          code=$(curl -sS -m 20 -o /tmp/rep.json -w '%{http_code}' -X "$methode" \
+            -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+            -H "Content-Type: application/json" --data @/tmp/corps.json \
+            "${COOLIFY_URL}/api/v1/applications/${COOLIFY_WORKER_APP_UUID}/envs")
+          echo "HTTP $code"
+          case "$code" in
+            200 | 201) echo "Écriture worker acceptée." ;;
+            *) echo "::error::écriture worker refusée ($code)"; exit 1 ;;
+          esac

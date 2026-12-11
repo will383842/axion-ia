@@ -1,0 +1,3546 @@
+/* =============================================================
+ * Axion-IA · Admin Design System tokens v1 (Mai 2026)
+ *
+ * Refonte admin mai 2026 — ADR 0028 + _AUDIT/ADMIN-REFONTE-2026-05-17/
+ *
+ * IMPORTANT :
+ *  - Ce fichier est importé UNIQUEMENT par
+ *    src/app/[locale]/(admin)/[adminPrefix]/layout.tsx (cloisonnement strict).
+ *  - Tokens préfixés `--*-admin-*` pour éviter tout conflit avec globals.css.
+ *  - Les hex codes sont autorisés ici (le linter anti-hex exclut les .css).
+ *  - JAMAIS modifier globals.css `@theme` (intouchable, doctrine ADR 0028).
+ *  - JAMAIS importer ce fichier hors du layout admin (gate isolation-check).
+ *
+ * Doctrine visuelle : « console métier dense, productive, sobre »
+ * Références : Linear, Vercel Dashboard, Stripe Dashboard.
+ * Light only (pas de dark mode admin).
+ * =============================================================*/
+
+@layer admin-tokens {
+  /* `.admin-layout-v2` est la classe portée par le shell V2 (cf.
+     `[locale]/(admin)/[adminPrefix]/layout.tsx` quand `isAdminV2Enabled()` est
+     vrai). Sans ce sélecteur, toutes les variables `--*-admin-*` sont
+     `undefined` dans le sous-arbre V2 → cartes sans bordures, sidebar
+     minuscule, espacement nul (rendu "HTML brut"). */
+  :where(.admin-layout, .admin-v2, .admin-layout-v2) {
+    /* ----- Surfaces ----- */
+    /* Passe « pep's » 2026-08-02 (retour Will : « manque de contraste sur
+       toutes les pages ») : canvas approfondi d'un cran — les cartes blanches
+       et leurs ombres se détachent enfin au lieu de se fondre. */
+    --color-admin-bg: #f1ede3;
+    --color-admin-paper: #ffffff; /* surface cards/tables */
+    --color-admin-paper-alt: #faf8f3; /* alt rows tables, équivalent --color-bg public */
+    --color-admin-surface-hover: #f0e9da; /* hover rows = --color-sand public */
+    --color-admin-border: #e5ddc8; /* = --color-border public */
+    --color-admin-border-strong: #c8bda0; /* dividers marqués */
+
+    /* ----- Foreground ----- */
+    --color-admin-fg: #1a1815; /* anthracite-brun = --color-fg public */
+    --color-admin-fg-soft: #524b41; /* gris-brun moyen = --color-fg-soft */
+    --color-admin-fg-muted: #5a4f44; /* tertiaire = --color-fg-muted */
+    --color-admin-fg-disabled: #a89e8d; /* WCAG 3:1 sur paper */
+
+    /* ----- Status (étend Design.md sans conflit public) ----- */
+    --color-admin-success: #2f7d3a; /* vert plus saturé que --color-sage pour distinction badges */
+    --color-admin-success-soft: #e6f1e2;
+    --color-admin-success-fg: #1a4720;
+
+    --color-admin-warning: #a8651b; /* ambré pour distinguer de terracotta éditoriale */
+    --color-admin-warning-soft: #fbeed4;
+    --color-admin-warning-fg: #5c3408;
+
+    --color-admin-destructive: #b13a2b; /* rouge-brique destructive (vs --color-error site) */
+    --color-admin-destructive-soft: #f7e1dd;
+    --color-admin-destructive-fg: #6a1c10;
+    /* Alias historique : ~84 composants (dont les alertes d'erreur de l'émargement,
+       B6/L6/L7) référencent `--color-admin-error`, jamais défini → les messages
+       d'échec s'affichaient en couleur héritée (texte normal) au lieu de rouge.
+       Un alias unique les répare tous plutôt que 84 remplacements. */
+    --color-admin-error: var(--color-admin-destructive);
+    --color-admin-error-soft: var(--color-admin-destructive-soft);
+    --color-admin-error-fg: var(--color-admin-destructive-fg);
+
+    --color-admin-terracotta: #c24a1b; /* terracotta éditoriale — brand Axion-IA, CTA admin */
+
+    /* 🔴 `accent` et `accent-fg` étaient RÉFÉRENCÉS PAR 84 FICHIERS et DÉFINIS
+       NULLE PART.
+
+       Conséquence constatée en production le 2026-07-29 : le bouton « Approuver
+       et envoyer » de la file d'e-mails s'écrit
+       `bg-[color:var(--color-admin-accent)] text-white`. Le fond ne s'appliquait
+       jamais — il restait donc du texte BLANC sur le beige de la page, illisible.
+       Le bouton existait, il était invisible.
+
+       ⚠️ Un jeton absent ne casse rien bruyamment : la propriété CSS est
+       simplement ignorée. C'est la panne la plus difficile à voir en revue de
+       diff, et elle touche chaque bouton principal de la console.
+
+       Même remède que pour `error` ci-dessus : un alias unique répare les 84
+       usages plutôt que 84 remplacements — et la prochaine référence à `accent`
+       fonctionnera d'office.
+
+       Contraste vérifié : #c24a1b sur blanc = 4,90:1, au-dessus du seuil AA de
+       4,5:1 pour du texte normal. */
+    --color-admin-accent: var(--color-admin-terracotta);
+    /* Piste des jauges de données : le MÊME ton éclairci — jamais un gris
+       étranger, l'état se lit sur toute la longueur de la barre (spec meter). */
+    --color-admin-accent-track: color-mix(in srgb, var(--color-admin-terracotta) 14%, transparent);
+    /* Texte d'action sur fond teinté accent : un cran plus profond que la
+       terracotta pour garder AA sur la teinte (vague « tonal » 2026-08-02). */
+    --color-admin-accent-strong: #9e3a12;
+
+    /* =====================================================================
+     * PALETTE D'IDENTITÉ — une teinte par FAMILLE MÉTIER (2026-08-02).
+     * Réponse au retour « toujours du blanc et du terracotta » : la couleur
+     * SIGNIFIE — financier = or, planning = bleu, formateurs = violet… — la
+     * même famille porte la même teinte sur toutes les pages. Palette
+     * validée par le validateur dataviz (daltonisme, chroma, contraste) :
+     * ΔE CVD adjacent min 12,9 · tous ≥ 3:1 sur surface.
+     * Les STATUTS (succès/alerte/danger) restent une palette réservée.
+     *
+     * ⚠️ CONTRAT D'EMPLOI — LA TEINTE NE PORTE JAMAIS L'INFORMATION SEULE.
+     *
+     * La validation ci-dessus vaut sur la liste ADJACENTE. Sous comparaison
+     * TOUTES PAIRES elle échoue, et c'est attendu : six teintes mutuellement
+     * distinguables à luminosité constante n'existent pas. Mesuré au
+     * validateur, le pire couple est bleu ↔ violet — ΔE 2,2 en protanopie, et
+     * 12,5 même en VISION NORMALE, sous le plancher de 15. Deux personnes sur
+     * trois ne les sépareraient pas côte à côte.
+     *
+     * Ces teintes sont donc un renfort DÉCORATIF, jamais le porteur. Là où
+     * elles cohabitent — la boîte de réception, quatre canaux dans la même
+     * colonne — chaque ligne porte DÉJÀ une icône de forme distincte ET son
+     * libellé en toutes lettres ; la couleur ne fait qu'aider l'œil à trier
+     * plus vite.
+     *
+     * Si vous introduisez une vue où deux de ces teintes seraient la SEULE
+     * distinction entre deux choses, ce n'est pas la palette qu'il faut
+     * retoucher : ajoutez une forme et un mot, ou réduisez le nombre de
+     * catégories affichées ensemble.
+     * ===================================================================== */
+    --color-admin-id-terracotta: var(--color-admin-terracotta);
+    --color-admin-id-teal: #0a9587;
+    --color-admin-id-violet: #7a4fd0;
+    --color-admin-id-or: #9c7a0c;
+    --color-admin-id-bleu: #1a4dd9;
+    --color-admin-id-magenta: #bb2d6d;
+    --color-admin-id-vert: #4a7d12;
+    --color-admin-id-terracotta-soft: color-mix(
+      in srgb,
+      var(--color-admin-terracotta) 12%,
+      transparent
+    );
+    --color-admin-id-teal-soft: color-mix(in srgb, #0a9587 12%, transparent);
+    --color-admin-id-violet-soft: color-mix(in srgb, #7a4fd0 12%, transparent);
+    --color-admin-id-or-soft: color-mix(in srgb, #9c7a0c 14%, transparent);
+    --color-admin-id-bleu-soft: color-mix(in srgb, #1a4dd9 10%, transparent);
+    --color-admin-id-magenta-soft: color-mix(in srgb, #bb2d6d 10%, transparent);
+    --color-admin-id-vert-soft: color-mix(in srgb, #4a7d12 12%, transparent);
+    --color-admin-accent-fg: #ffffff;
+
+    --color-admin-info: #1a4dd9; /* = --color-primary public, CTA primaire admin */
+    --color-admin-info-soft: #e8efff; /* = --color-primary-soft */
+    --color-admin-info-fg: #ffffff;
+
+    --color-admin-neutral: #6b6155;
+    --color-admin-neutral-soft: #ede8db;
+
+    /* ----- Spacing dense (4-12 prioritaire admin, vs public 8-64) ----- */
+    --space-admin-1: 2px;
+    --space-admin-2: 4px;
+    --space-admin-3: 6px;
+    --space-admin-4: 8px;
+    --space-admin-5: 12px;
+    --space-admin-6: 16px;
+    --space-admin-7: 24px;
+    --space-admin-8: 32px;
+    --space-admin-9: 48px;
+    /* Padding intérieur des cartes (P2 respiration juin 2026) — palier 20px
+       intermédiaire entre 16 et 24 : assez d'air pour ne plus paraître
+       « tassé » sans casser la densité. Consommé par AdminCard. */
+    --space-admin-card: 24px;
+
+    /* ----- Typography (P3 « densité aérée » 2026-07-08, alignement style SOS
+       Expat : chaque cran +1-2px + interligne un peu plus généreux. Corps 16px
+       (= échelle Tailwind par défaut, plus lisible), en-têtes plus affirmés.
+       Reste ≤ public 16-18. Propagé par tokens → toute la console d'un coup. ----- */
+    --text-admin-xs: 12px;
+    --text-admin-sm: 13px;
+    --text-admin-md: 14px;
+    --text-admin-base: 16px;
+    --text-admin-lg: 18px;
+    --text-admin-xl: 22px;
+    --text-admin-2xl: 26px;
+    --lh-admin-tight: 1.4;
+    --lh-admin-body: 1.55;
+    --lh-admin-loose: 1.7;
+
+    /* ----- Border radius — modernisé juin 2026 (P1 audit design console)
+     * Était 4/6/8/12. Cartes/boutons/tables/inputs consomment surtout `md`
+     * (6→10) et `lg` (8→12) : à 6px le rendu tombait en « Bootstrap 2016 »
+     * (trop carré). 10-12px = standard dashboard 2026 (Linear/Vercel/Stripe,
+     * réfs citées en tête de ce fichier). `sm` (4px) conservé pour les micro-
+     * éléments (chips, focus rings). Toujours < public (16-28px). ----- */
+    --radius-admin-sm: 4px;
+    --radius-admin-md: 10px;
+    --radius-admin-lg: 12px;
+    --radius-admin-xl: 16px;
+
+    /* ----- Shadows — adoucies juin 2026 (P1 audit design console)
+     * Étaient quasi plates (`1` = 0 1px 0) → cartes « collées » au fond,
+     * effet daté. Nouvelles ombres : douces + diffuses, échelle d'élévation
+     * monotone (1<2<3<4) pour que les états hover (cards interactives → `3`,
+     * stat cards → `2`) restent lisibles. ----- */
+    --shadow-admin-1: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.06);
+    --shadow-admin-2: 0 2px 6px rgb(0 0 0 / 0.05), 0 8px 18px rgb(0 0 0 / 0.07);
+    --shadow-admin-3: 0 6px 16px rgb(0 0 0 / 0.08), 0 3px 6px rgb(0 0 0 / 0.05);
+    --shadow-admin-4: 0 16px 32px rgb(0 0 0 / 0.12), 0 6px 12px rgb(0 0 0 / 0.07);
+
+    /* ----- Z-index ----- */
+    --z-admin-base: 0;
+    --z-admin-sticky: 10;
+    --z-admin-dropdown: 50;
+    --z-admin-modal: 100;
+    --z-admin-toast: 500;
+
+    /* ----- Targets size (WCAG 2.2 §2.5.8) ----- */
+    --target-admin-min-desktop: 24px;
+    --target-admin-min-mobile: 44px;
+
+    /* ----- Transition timings ----- */
+    --duration-admin-fast: 80ms;
+    --duration-admin-base: 160ms;
+    --duration-admin-slow: 240ms;
+    --easing-admin: cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* =====================================================================
+     * Sidebar « rail mocha premium » (refonte juin 2026 — ADR 0028 suite).
+     * Le rail est un accent sombre contrastant SUR une app claire (pattern
+     * Vercel / Linear / Stripe). Ce n'est PAS un dark mode (doctrine light
+     * only respectée : seul le rail de navigation est sombre, tout le reste
+     * de l'admin demeure ivoire). Tokens cloisonnés `--color-admin-rail-*`.
+     * Contrastes vérifiés WCAG AA sur fond mocha #2a2520 :
+     *   - fg #f3ede2  → 13.4:1 (AAA)
+     *   - fg-soft #cbc1b2 → 8.6:1 (AAA)
+     *   - fg-muted #968b7b → 4.6:1 (AA)
+     *   - accent #e0683a (barre active + icône) → graphique, 3:1 OK
+     * ===================================================================== */
+    --admin-topbar-h: 49px; /* hauteur topbar — sert au calc() de hauteur du rail */
+
+    --color-admin-rail-bg: #2a2520; /* mocha rich — fond du rail */
+    --color-admin-rail-bg-elevated: #332d27; /* header / footer / champ recherche */
+    --color-admin-rail-border: #3d362e; /* dividers internes subtils */
+    --color-admin-rail-fg: #f5f0e7; /* texte principal ivoire (un cran plus clair) */
+    --color-admin-rail-fg-soft: #dcd3c5; /* liens nav au repos (contraste relevé ~10:1) */
+    --color-admin-rail-fg-muted: #ada291; /* labels / méta / niveau 3 (~6.3:1) */
+    --color-admin-rail-hover: rgb(255 255 255 / 0.06); /* fond hover lien */
+    --color-admin-rail-active-bg: rgb(237 124 77 / 0.18); /* tuile active (terracotta tint) */
+    --color-admin-rail-active-fg: #fdf5ee; /* texte lien actif */
+
+    /* =====================================================================
+     * 🔴 2026-08-21 — LA CONSOLE N'AVAIT JAMAIS ÉTÉ PASSÉE À axe-core.
+     *
+     * `tests/e2e/a11y-admin.spec.ts` couvrait quatre pages depuis sa création,
+     * mais son canari visait `nav[aria-label="Navigation admin"]` — libellé qui
+     * existe, porté par un `<aside>`. Les quatre tests mouraient sur
+     * « element(s) not found » avant la moindre analyse. Canari corrigé, axe a
+     * tourné pour la première fois et a rendu TROIS familles de violations
+     * `serious`, toutes dans ce rail, donc sur CHAQUE page de la console :
+     *
+     *   #ffffff sur #e5484d (badge danger, 10 px gras)   = 3,91   < 4,5
+     *   #ffffff sur #ed7c4d (pastille avatar, 10 px gras) = 2,77   < 4,5
+     *   #ed7c4d sur #4d3528 (texte de la tuile active)    = 4,09   < 4,5
+     *
+     * 🔑 LA TROISIÈME EST LA PLUS INSTRUCTIVE. Le commentaire de l'accent
+     * annonçait « ~5,2:1 sur mocha » — et c'est VRAI sur `--color-admin-rail-bg`
+     * (#2a2520). Mais la tuile active pose un voile terracotta à 18 % par-dessus,
+     * ce qui donne #4d3528 : le même texte y tombe à 4,09. Un ratio mesuré dans
+     * un contexte ne se transporte pas dans un autre. C'est la même erreur que
+     * mesurer une rangée contre le viewport au lieu de sa boîte de contenu.
+     *
+     * ⚠️ QUATRIÈME FAMILLE, LATENTE ET NON MESURÉE : `badge-warn` (#f5a623)
+     * portait lui aussi `text-white` — soit 2,03:1. Elle n'est pas apparue au
+     * relevé parce qu'aucune alerte ops n'était en base ce jour-là. La corriger
+     * maintenant, c'est refuser qu'un gate passe au vert par manque de données.
+     * ===================================================================== */
+
+    /* Éclairci pour tenir 4,5:1 SUR LA TUILE ACTIVE (#4d3528 → 4,95) et non
+       seulement sur le fond du rail (#2a2520 → 6,64). */
+    --color-admin-rail-accent: #f3936a;
+    /* Encre sombre pour les surfaces VIVES (accent, avatar, badge ambre), où le
+       blanc ne peut pas tenir : 5,9:1 sur terracotta, 8,1:1 sur ambre. */
+    --color-admin-rail-on-bright: #241f1a;
+    --color-admin-rail-ring: rgb(243 147 106 / 0.5); /* focus ring sur fond sombre */
+    /* Rouge assombri : le blanc y passe de 3,91 à 4,93. On garde l'idiome
+       « badge rouge, chiffre blanc », qui est ce qu'un opérateur reconnaît. */
+    --color-admin-rail-badge-danger: #d13438;
+    --color-admin-rail-badge-warn: #f5a623; /* badge ambre — encre SOMBRE obligatoire */
+    --color-admin-rail-avatar-bg: #ed7c4d; /* pastille avatar footer — encre sombre */
+    --color-admin-rail-text: var(--color-admin-rail-fg); /* alias — cf. bloc « jetons fantômes » */
+
+    /* =====================================================================
+     * JETONS FANTÔMES — alias de compatibilité (refonte UI 2026-08-01).
+     *
+     * 🔴 CONSTAT MESURÉ : 25 jetons `--*-admin-*` étaient RÉFÉRENCÉS par le
+     * code de la console et DÉFINIS NULLE PART — 295 occurrences réparties
+     * sur ~100 fichiers. `--color-admin-surface` à lui seul : 120 usages
+     * dans 65 fichiers, presque toujours en `bg-[color:var(…)]`.
+     *
+     * Un jeton absent ne casse RIEN bruyamment : la déclaration CSS est
+     * simplement ignorée. Les cartes concernées n'avaient donc aucun fond
+     * (elles héritaient du beige de la page), les textes « danger » aucune
+     * couleur rouge, les fonds d'alerte aucun halo. C'est la cause première
+     * du rendu « plat / inachevé » de la console.
+     *
+     * Même remède que pour `accent` et `error` plus haut : un alias unique
+     * répare tous les usages plutôt que 295 remplacements — et la prochaine
+     * référence à l'un de ces noms fonctionnera d'office.
+     *
+     * ⚠️ Un test de non-régression interdit désormais toute NOUVELLE
+     * référence à un jeton non défini :
+     *   src/components/admin/ui/__tests__/admin-tokens-defined.test.ts
+     * Si ce test échoue, c'est qu'un jeton a été inventé au fil de l'eau :
+     * soit on le définit ici, soit on corrige la référence.
+     * ===================================================================== */
+
+    /* Surfaces — « surface » = la surface d'une carte/panneau, donc papier. */
+    --color-admin-surface: var(--color-admin-paper);
+    --color-admin-surface-1: var(--color-admin-paper);
+    --color-admin-surface-2: var(--color-admin-paper-alt);
+    --color-admin-surface-alt: var(--color-admin-paper-alt);
+    --color-admin-surface-soft: var(--color-admin-paper-alt);
+    --color-admin-surface-subtle: var(--color-admin-paper-alt);
+    --color-admin-bg-subtle: var(--color-admin-paper-alt);
+    --color-admin-canvas: var(--color-admin-bg);
+    --color-admin-hover: var(--color-admin-surface-hover);
+
+    /* Foreground */
+    --color-admin-fg-default: var(--color-admin-fg);
+    --color-admin-muted: var(--color-admin-fg-muted);
+    --color-admin-text-muted: var(--color-admin-fg-muted);
+
+    /* Bordures */
+    --color-admin-border-default: var(--color-admin-border);
+
+    /* Action primaire — « primary » désigne l'accent de marque (terracotta),
+       PAS le bleu éditorial public : dans la console, le bleu est réservé à
+       l'information (badges, liens), l'action est terracotta comme le rail. */
+    --color-admin-primary: var(--color-admin-accent);
+
+    /* Statuts — familles `danger` (synonyme de destructive) et `*-subtle`. */
+    --color-admin-danger: var(--color-admin-destructive);
+    --color-admin-danger-fg: var(--color-admin-destructive-fg);
+    --color-admin-danger-bg: var(--color-admin-destructive-soft);
+    --color-admin-danger-border: var(--color-admin-destructive);
+    --color-admin-error-subtle: var(--color-admin-destructive-soft);
+    --color-admin-success-subtle: var(--color-admin-success-soft);
+    --color-admin-warning-subtle: var(--color-admin-warning-soft);
+    --color-admin-warning-bg: var(--color-admin-warning-soft);
+    --color-admin-warning-border: var(--color-admin-warning);
+
+    /* Espacement — palier zéro (utilisé en `py-[var(--space-admin-0)]`). */
+    --space-admin-0: 0px;
+
+    /* Graisses — référencées en `font-[var(--font-weight-admin-semibold)]`.
+       Sans ces jetons, les titres et libellés concernés s'affichaient en
+       graisse normale : la hiérarchie voulue disparaissait silencieusement. */
+    --font-weight-admin-medium: 500;
+    --font-weight-admin-semibold: 600;
+    --font-weight-admin-bold: 700;
+
+    /* Chasse fixe de la console. Les huit règles qui en ont besoin pointaient
+       `--font-inconsolata` en direct — un jeton déclaré par le layout du site
+       PUBLIC. La console emprunte encore la fonte (il n'y en a qu'une), mais
+       elle passe désormais par un jeton à elle : le jour où l'on change la
+       police de code de l'admin, ou celle du site, un seul endroit bouge. */
+    --font-admin-mono: var(--font-inconsolata, ui-monospace, monospace);
+
+    /* =====================================================================
+     * Contrôles de formulaire (refonte UI 2026-08-01).
+     *
+     * La console n'avait AUCUN jeton de gabarit de contrôle : chaque champ,
+     * bouton et select fixait ses propres paddings, d'où des hauteurs qui ne
+     * s'alignaient jamais sur une même ligne. Ces jetons donnent une grille
+     * de hauteurs unique, consommée par `.admin-button`, `.admin-input`,
+     * `.admin-select` et la couche de normalisation `@layer base` plus bas.
+     * ===================================================================== */
+    --control-admin-h-sm: 30px;
+    --control-admin-h-md: 36px;
+    --control-admin-h-lg: 42px;
+    --control-admin-px: 12px;
+    --radius-admin-pill: 999px;
+
+    /* Anneau de focus unique pour toute la console (le bleu et le terracotta
+       coexistaient au hasard des composants). Terracotta = accent de marque. */
+    --color-admin-ring: color-mix(in srgb, var(--color-admin-accent) 45%, transparent);
+    --ring-admin-width: 3px;
+
+    /* Surface « creusée » — en-têtes de tableau, blocs de code, puits JSON.
+       Distincte de `paper-alt` (qui reste une surface posée, pas creusée). */
+    --color-admin-surface-sunken: #f4f1ea;
+
+    /* Ombres de survol pour les surfaces cliquables — un cran au-dessus de
+       l'élévation au repos, sans « saut » de mise en page. */
+    --shadow-admin-hover: 0 4px 10px rgb(0 0 0 / 0.06), 0 12px 24px rgb(0 0 0 / 0.08);
+
+    /* ----- Socle « dossier » (D0, 2026-10-25) — jetons NEUFS, inutilisés tant
+       que `.admin-ton-dossier` n'est pas posé (cf. fin de fichier, PLAN-DESIGN-
+       CLIENTS). Aucun rendu existant ne les lit : D0 ne change rien à l'écran.
+       Contrastes calculés (WCAG) : control-border 4,92:1, placeholder 6,06:1,
+       ghost-border 3,45:1 sur blanc. ----- */
+    --color-admin-control-border: #7a6f5f;
+    --color-admin-placeholder: #6b6155;
+    --color-admin-mocha: #2a2520;
+    --color-admin-ghost-border: #ca7353;
+    --shadow-admin-cta: 0 6px 16px rgb(194 74 27 / 0.28);
+    /* Pastilles PLEINES (texte blanc, ≥ 4,5:1). */
+    --color-admin-solid-success: #1f6b4a;
+    --color-admin-solid-warning: #8a5a0b;
+    --color-admin-solid-destructive: #b13a2b;
+    --color-admin-solid-info: #2f5f8f;
+    --color-admin-solid-neutral: #5e5548;
+    /* Blocs colorés : fond / bord / liseré / titre, par teinte. La couleur ne
+       porte jamais seule le sens (titre + libellé en toutes lettres). */
+    --color-admin-bloc-terracotta-bg: #fbe3d6;
+    --color-admin-bloc-terracotta-border: #efc3ae;
+    --color-admin-bloc-terracotta-accent: #b13a2b;
+    --color-admin-bloc-terracotta-title: #7a2c0d;
+    --color-admin-bloc-bleu-bg: #e1ebf7;
+    --color-admin-bloc-bleu-border: #b9cde6;
+    --color-admin-bloc-bleu-accent: #2f5f8f;
+    --color-admin-bloc-bleu-title: #173a5e;
+    --color-admin-bloc-vert-bg: #dfeee4;
+    --color-admin-bloc-vert-border: #b5d5c1;
+    --color-admin-bloc-vert-accent: #1f6b4a;
+    --color-admin-bloc-vert-title: #1f5a3e;
+    --color-admin-bloc-ambre-bg: #f8eac8;
+    --color-admin-bloc-ambre-border: #e3cd94;
+    --color-admin-bloc-ambre-accent: #8a5a0b;
+    --color-admin-bloc-ambre-title: #5a4106;
+    --color-admin-bloc-violet-bg: #ebe4f5;
+    --color-admin-bloc-violet-border: #cfc2e6;
+    --color-admin-bloc-violet-accent: #6a4c9c;
+    --color-admin-bloc-violet-title: #3d2766;
+    --color-admin-bloc-gris-bg: #ede8e1;
+    --color-admin-bloc-gris-border: #d4c9bb;
+    --color-admin-bloc-gris-accent: #5e5548;
+    --color-admin-bloc-gris-title: #2f2a24;
+  }
+}
+
+/* =============================================================
+ * Refonte admin juin 2026 — police Inter sur TOUTE la console.
+ * On pose la font-family sur le shell admin ET on remappe `--font-sans`
+ * localement : ainsi même les éléments utilisant l'utilitaire Tailwind
+ * `font-sans` (Manrope par défaut) basculent sur Inter à l'intérieur de
+ * l'admin. Cloisonné aux shells admin — globals.css intact (doctrine ADR 0028).
+ * Règle non-layered (priorité forte) pour garantir l'application.
+ * =============================================================*/
+.admin-layout-v2,
+.admin-layout {
+  font-family:
+    var(--font-admin),
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    roboto,
+    sans-serif;
+  --font-sans:
+    var(--font-admin), ui-sans-serif, system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
+}
+
+/* =============================================================
+ * Normalisation des contrôles natifs (refonte UI 2026-08-01).
+ *
+ * 🔴 CONSTAT MESURÉ : la console compte 107 `<select>` natifs, 51 cases à
+ * cocher natives et des centaines de champs sans classe. Aucun composant
+ * `AdminSelect` / `AdminCheckbox` n'existait. Ces contrôles s'affichaient
+ * donc avec le rendu par défaut du système d'exploitation — c'est ce qui
+ * data le plus violemment l'interface (chevron gris Windows, case bleue
+ * système), bien plus que les couleurs ou les rayons.
+ *
+ * ⚠️ POURQUOI `@layer base` ET PAS UNE COUCHE MAISON :
+ * en cascade CSS, l'ordre des couches prime sur la spécificité, et une règle
+ * HORS couche l'emporte sur toutes les couches. Une couche maison déclarée
+ * ici arriverait APRÈS `utilities` (Tailwind déclare `theme, base, components,
+ * utilities` dès `globals.css`) et écraserait alors les classes utilitaires
+ * posées sur les champs par les pages — exactement l'inverse de ce qu'on veut.
+ * En réinjectant dans la couche `base` EXISTANTE, ces règles se placent AVANT
+ * `utilities` : elles fournissent un défaut soigné que n'importe quelle classe
+ * Tailwind d'une page peut encore surcharger. Aucun site d'appel à modifier.
+ *
+ * Cloisonné aux shells admin — le site public n'est pas touché.
+ * =============================================================*/
+@layer base {
+  /* ----- Champs texte, zones de texte, listes déroulantes ----- */
+  :where(.admin-layout-v2, .admin-layout) :is(select, textarea),
+  :where(.admin-layout-v2, .admin-layout)
+    input:is(
+      [type="text"],
+      [type="email"],
+      [type="url"],
+      [type="tel"],
+      [type="number"],
+      [type="password"],
+      [type="search"],
+      [type="date"],
+      [type="time"],
+      [type="datetime-local"],
+      [type="month"],
+      [type="week"]
+    ) {
+    background-color: var(--color-admin-paper);
+    color: var(--color-admin-fg);
+    border: 1px solid var(--color-admin-border-strong);
+    border-radius: var(--radius-admin-md);
+    padding: 0 var(--control-admin-px);
+    font-size: var(--text-admin-md);
+    font-family: inherit;
+    line-height: var(--lh-admin-tight);
+    transition:
+      border-color var(--duration-admin-fast) var(--easing-admin),
+      box-shadow var(--duration-admin-fast) var(--easing-admin);
+  }
+
+  /* Hauteur : imposée aux contrôles d'une seule ligne uniquement. Une zone de
+     texte doit rester libre de grandir, d'où l'exclusion de `textarea`. */
+  :where(.admin-layout-v2, .admin-layout) select,
+  :where(.admin-layout-v2, .admin-layout)
+    input:is(
+      [type="text"],
+      [type="email"],
+      [type="url"],
+      [type="tel"],
+      [type="number"],
+      [type="password"],
+      [type="search"],
+      [type="date"],
+      [type="time"],
+      [type="datetime-local"],
+      [type="month"],
+      [type="week"]
+    ) {
+    height: var(--control-admin-h-md);
+  }
+
+  :where(.admin-layout-v2, .admin-layout) textarea {
+    padding-block: 8px;
+    line-height: var(--lh-admin-body);
+    resize: vertical;
+  }
+
+  :where(.admin-layout-v2, .admin-layout) :is(input, textarea, select)::placeholder {
+    color: var(--color-admin-fg-disabled);
+  }
+
+  :where(.admin-layout-v2, .admin-layout)
+    :is(input, textarea, select):hover:not(:disabled, [readonly]) {
+    border-color: var(--color-admin-fg-disabled);
+  }
+
+  :where(.admin-layout-v2, .admin-layout) :is(input, textarea, select):focus-visible {
+    outline: none;
+    border-color: var(--color-admin-accent);
+    box-shadow: 0 0 0 var(--ring-admin-width) var(--color-admin-ring);
+  }
+
+  :where(.admin-layout-v2, .admin-layout) :is(input, textarea, select):disabled {
+    background-color: var(--color-admin-surface-sunken);
+    color: var(--color-admin-fg-disabled);
+    cursor: not-allowed;
+  }
+
+  /* ----- Liste déroulante : chevron maison (le chevron système est LA
+     signature « formulaire de 2010 » la plus visible de la console) ----- */
+  :where(.admin-layout-v2, .admin-layout) select {
+    appearance: none;
+    /* Chevron SVG inline — `%23` encode le `#` d'une couleur hexadécimale,
+       obligatoire dans une URL de données. Teinte = --color-admin-fg-soft. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23524b41' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 16px 16px;
+    padding-right: 32px;
+    cursor: pointer;
+  }
+  /* `multiple` et `size>1` s'affichent en liste : ni chevron, ni hauteur fixe. */
+  :where(.admin-layout-v2, .admin-layout) select:is([multiple], [size]:not([size="1"])) {
+    height: auto;
+    padding-right: var(--control-admin-px);
+    padding-block: 6px;
+    background-image: none;
+  }
+
+  /* ----- Filet de sécurité : boutons jamais stylés -----
+   *
+   * Le reset Tailwind (preflight) rend un <button> SANS classe totalement
+   * invisible : fond transparent, aucune bordure — il se lit comme du texte
+   * posé là. L'audit du 2026-08-02 en compte 223 dans la console, écrits à la
+   * main au fil des mois. C'est le « manque d'encadrement de certains
+   * boutons » constaté en production.
+   *
+   * Ce filet donne à ces boutons NÉGLIGÉS le rendu du bouton secondaire de la
+   * charte. Étant en couche `base`, il perd contre toute classe utilitaire :
+   * un bouton que sa page a réellement stylé garde son rendu. Exclusions :
+   *   - `admin-button*`   : déjà pris en charge par les classes hors couche ;
+   *   - `bg-*`            : la page a posé un fond → choix de design assumé ;
+   *   - `absolute`/`fixed`: boutons-calques (surfaces cliquables invisibles)
+   *     qu'un fond et une bordure rendraient soudain visibles par-dessus le
+   *     contenu.
+   */
+  :where(.admin-layout-v2, .admin-layout)
+    button:not(
+      [class*="admin-button"],
+      [class*="bg-"],
+      [class*="absolute"],
+      [class*="fixed"],
+      [class*="unstyled"]
+    ) {
+    min-height: var(--control-admin-h-sm);
+    padding: 0 var(--space-admin-5);
+    border: 1px solid var(--color-admin-border-strong);
+    border-radius: var(--radius-admin-md);
+    background-color: var(--color-admin-paper);
+    color: var(--color-admin-fg);
+    font-size: var(--text-admin-sm);
+    font-weight: 500;
+    line-height: var(--lh-admin-tight);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-admin-fast) var(--easing-admin),
+      border-color var(--duration-admin-fast) var(--easing-admin);
+  }
+  :where(.admin-layout-v2, .admin-layout)
+    button:not(
+      [class*="admin-button"],
+      [class*="bg-"],
+      [class*="absolute"],
+      [class*="fixed"],
+      [class*="unstyled"]
+    )
+    :is(svg) {
+    vertical-align: middle;
+  }
+  :where(.admin-layout-v2, .admin-layout)
+    button:not(
+      [class*="admin-button"],
+      [class*="bg-"],
+      [class*="absolute"],
+      [class*="fixed"],
+      [class*="unstyled"]
+    ):hover:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--color-admin-surface-hover);
+    border-color: var(--color-admin-fg-disabled);
+  }
+  :where(.admin-layout-v2, .admin-layout)
+    button:not(
+      [class*="admin-button"],
+      [class*="bg-"],
+      [class*="absolute"],
+      [class*="fixed"],
+      [class*="unstyled"]
+    ):focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--ring-admin-width) var(--color-admin-ring);
+  }
+  :where(.admin-layout-v2, .admin-layout)
+    button:not(
+      [class*="admin-button"],
+      [class*="bg-"],
+      [class*="absolute"],
+      [class*="fixed"],
+      [class*="unstyled"]
+    ):disabled {
+    background-color: var(--color-admin-surface-sunken);
+    color: var(--color-admin-fg-disabled);
+    cursor: not-allowed;
+  }
+
+  /* ----- Cases à cocher et boutons radio ----- */
+  :where(.admin-layout-v2, .admin-layout) input:is([type="checkbox"], [type="radio"]) {
+    appearance: none;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1.5px solid var(--color-admin-border-strong);
+    background-color: var(--color-admin-paper);
+    background-repeat: no-repeat;
+    background-position: center;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-admin-fast) var(--easing-admin),
+      border-color var(--duration-admin-fast) var(--easing-admin);
+  }
+  :where(.admin-layout-v2, .admin-layout) input[type="checkbox"] {
+    border-radius: 5px;
+  }
+  :where(.admin-layout-v2, .admin-layout) input[type="radio"] {
+    border-radius: 50%;
+  }
+  :where(.admin-layout-v2, .admin-layout)
+    input:is([type="checkbox"], [type="radio"]):hover:not(:disabled) {
+    border-color: var(--color-admin-accent);
+  }
+  :where(.admin-layout-v2, .admin-layout) input:is([type="checkbox"], [type="radio"]):checked {
+    background-color: var(--color-admin-accent);
+    border-color: var(--color-admin-accent);
+  }
+  :where(.admin-layout-v2, .admin-layout) input[type="checkbox"]:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+  /* État indéterminé (case « tout sélectionner » d'une liste partiellement
+     cochée) : sans cette règle, `appearance: none` le rendait indistinguable
+     d'une case vide. */
+  :where(.admin-layout-v2, .admin-layout) input[type="checkbox"]:indeterminate {
+    background-color: var(--color-admin-accent);
+    border-color: var(--color-admin-accent);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+  }
+  :where(.admin-layout-v2, .admin-layout) input[type="radio"]:checked {
+    background-image: radial-gradient(circle, #ffffff 0 3px, transparent 3.5px);
+  }
+  :where(.admin-layout-v2, .admin-layout)
+    input:is([type="checkbox"], [type="radio"]):focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--ring-admin-width) var(--color-admin-ring);
+  }
+  :where(.admin-layout-v2, .admin-layout) input:is([type="checkbox"], [type="radio"]):disabled {
+    background-color: var(--color-admin-surface-sunken);
+    border-color: var(--color-admin-border);
+    cursor: not-allowed;
+  }
+
+  /* ----- Sélecteur de fichier : le bouton natif porte le style du secondaire ----- */
+  :where(.admin-layout-v2, .admin-layout) input[type="file"] {
+    font-size: var(--text-admin-md);
+    color: var(--color-admin-fg-soft);
+  }
+  :where(.admin-layout-v2, .admin-layout) input[type="file"]::file-selector-button {
+    margin-right: var(--space-admin-5);
+    height: var(--control-admin-h-sm);
+    padding-inline: var(--space-admin-5);
+    border: 1px solid var(--color-admin-border-strong);
+    border-radius: var(--radius-admin-md);
+    background-color: var(--color-admin-paper);
+    color: var(--color-admin-fg);
+    font-family: inherit;
+    font-size: var(--text-admin-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  :where(.admin-layout-v2, .admin-layout) input[type="file"]::file-selector-button:hover {
+    background-color: var(--color-admin-surface-hover);
+  }
+
+  /* ----- Curseurs et barres de progression ----- */
+  :where(.admin-layout-v2, .admin-layout) :is(input[type="range"], progress) {
+    accent-color: var(--color-admin-accent);
+  }
+}
+
+/* =============================================================
+ * Refonte sidebar juin 2026 — rail mocha : scrollbar fine + ring focus.
+ * Cloisonné `.admin-rail` (porté par <aside> de AdminSidebarNav).
+ * =============================================================*/
+@layer admin-rail {
+  .admin-rail {
+    /* Police Inter (var. exposée par le layout admin) — fallback système. */
+    font-family:
+      var(--font-admin),
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      "Segoe UI",
+      roboto,
+      sans-serif;
+    /* Lissage : texte clair sur fond sombre = bien plus net en antialiased. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    letter-spacing: 0.005em;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-admin-rail-border) transparent;
+  }
+  .admin-rail ::-webkit-scrollbar {
+    width: 8px;
+  }
+  .admin-rail ::-webkit-scrollbar-thumb {
+    background-color: var(--color-admin-rail-border);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  .admin-rail ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-admin-rail-fg-muted);
+  }
+  .admin-rail ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  /* Focus visible adapté au fond sombre (le ring info bleu disparaît). */
+  .admin-rail a:focus-visible,
+  .admin-rail button:focus-visible,
+  .admin-rail input:focus-visible,
+  .admin-rail summary:focus-visible {
+    outline: 2px solid var(--color-admin-rail-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-admin-md);
+  }
+}
+
+/* =============================================================
+ * Refonte largeur juin 2026 (P0 audit design console 2026-06-20).
+ *
+ * PROBLÈME : le conteneur du shell V2 (layout.tsx) porte `.admin-main`, défini
+ * à admin.css:894 avec `max-width: 960px` + `padding: 32px 24px`. Ce cap
+ * 960px écrasait silencieusement le `max-w-[1440px]` d'AdminPageShell → tout
+ * le contenu admin était bridé à 960px centrés, d'où d'énormes marges vides
+ * sur grand écran (« pas assez de largeur »).
+ *
+ * FIX cloisonné `.admin-layout-v2` (le login V1 `.admin-layout` garde son
+ * cadrage 960px centré, voulu pour un formulaire étroit) :
+ *  1. On lève le cap : le shell redevient la SSOT de largeur.
+ *  2. On annule le padding legacy du conteneur UNIQUEMENT quand la page passe
+ *     par AdminPageShell (`:has(.admin-page-shell)`, ~95 % des pages) — le
+ *     shell porte déjà gouttières + largeur, sinon on doublait le padding.
+ *     Les rares pages SANS shell (ex. /coaching) conservent le padding du
+ *     conteneur et ne se collent donc pas au rail.
+ *
+ * ⚠️ Règle NON-LAYERED volontairement : `.admin-main` est défini plus bas dans
+ * CE fichier (admin.css:894) SANS @layer — et NON dans globals.css, où il
+ * n'apparaît pas (vérifié le 2026-08-22 : zéro occurrence). En cascade CSS, une règle non-layered l'emporte
+ * sur toute règle layered indépendamment de la spécificité — un override
+ * placé dans `@layer admin-fixes` serait donc inopérant ici. On reste donc
+ * hors layer (même choix que le bloc font-family ci-dessus), la spécificité
+ * `.admin-layout-v2 .admin-main` (0,2,0) > `.admin-main` (0,1,0) tranche.
+ * =============================================================*/
+.admin-layout-v2 .admin-main {
+  max-width: none;
+}
+.admin-layout-v2 .admin-main:has(.admin-page-shell) {
+  padding: 0;
+}
+
+/* L'ancien bloc override P3 « surfaces legacy » a été supprimé : les rayons
+   modernes (10-12px) + l'ombre douce sont désormais bakés DIRECTEMENT dans les
+   règles `.admin-card / .admin-input / .admin-button / .admin-alert / …`
+   relocalisées plus bas dans ce fichier (plus besoin d'override cross-fichier). */
+
+/* =============================================================
+ * Reduced motion strict (audit A5 critère 8 — déjà conforme globals.css
+ * mais on étend explicitement aux composants admin v2).
+ * =============================================================*/
+@media (prefers-reduced-motion: reduce) {
+  :where(.admin-v2, .admin-layout-v2) *,
+  :where(.admin-v2, .admin-layout-v2) *::before,
+  :where(.admin-v2, .admin-layout-v2) *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}
+
+/* =============================================================
+ * P0 Sprint P5.5 — .admin-button-cta (terracotta #c24a1b)
+ * Classe CTA primaire editorial — "Nouvelle campagne" etc.
+ * WCAG ratio terracotta sur ivoire ~4.0:1 (borderline AA — acceptable
+ * pour grands textes/boutons selon WCAG 2.1 §1.4.3).
+ * =============================================================*/
+@layer admin-actions {
+  /* Refonte UI 2026-08-01 — aligné sur `.admin-button` (même couleur, même
+     hauteur de contrôle). Les deux classes coexistaient avec des gabarits
+     différents : deux boutons primaires côte à côte n'avaient pas la même
+     hauteur (visible sur « Générateur de contenus »). */
+  .admin-button-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-admin-4);
+    background-color: var(--color-admin-accent);
+    color: var(--color-admin-accent-fg);
+    min-height: var(--control-admin-h-md);
+    padding: 0 var(--space-admin-6);
+    border-radius: var(--radius-admin-md);
+    font-size: var(--text-admin-sm);
+    font-weight: 600;
+    line-height: var(--lh-admin-tight);
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color var(--duration-admin-fast) var(--easing-admin);
+    white-space: nowrap;
+  }
+  .admin-button-cta:hover {
+    background-color: #a83d17;
+  }
+  .admin-button-cta:focus-visible {
+    outline: 2px solid #c24a1b;
+    outline-offset: 2px;
+  }
+  .admin-button-cta:disabled,
+  .admin-button-cta[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* =============================================================
+ * Classes utilitaires `.admin-*` — RELOCALISÉES depuis globals.css
+ * (Étape 1 unification design console, juin 2026, audit 2026-06-20).
+ *
+ * Ces ~1250 lignes étaient à l'origine dans globals.css (« Pages temporaires
+ * V1 minimal », cf. ancien commentaire). Elles sont déplacées ici VERBATIM
+ * (cloisonnement admin, ADR 0028 — globals.css ne contient plus aucun
+ * `.admin-*`). Désormais TOUT le style admin vit dans ce seul fichier
+ * (tokens + classes utilitaires) + la lib de composants src/components/admin/ui
+ * qui consomme les mêmes tokens → un seul système.
+ *
+ * NON-LAYERED (comme dans globals.css à l'origine) : priorité forte volontaire.
+ * Référencent des tokens publics (--color-bg, --font-manrope, …) résolus
+ * globalement via globals.css @theme — pattern déjà utilisé plus haut.
+ *
+ * Modernisation appliquée (ex-override P0/P3, désormais baké à la source) :
+ *  - rayons cartes/inputs/boutons/alertes 6-8px → 10-12px (tokens admin)
+ *  - .admin-card : ombre douce --shadow-admin-1
+ *  - .admin-layout : font-family retirée (Inter géré plus haut, sinon Manrope
+ *    réapparaîtrait par ordre source)
+ *  - largeur .admin-main : voir override P0 conservé plus haut
+ * =============================================================*/
+/* =============================================================
+ * Sprint 15 step 5 / M9 V1 — Admin pages classes
+ * Pages temporaires V1 minimal. M9 livrera des composants stylises plus
+ * complets (sidebar, topbar, breadcrumbs, etc.) — ces classes seront
+ * remplacees a ce moment-la.
+ * Tokens : --color-bg, --color-paper, --color-fg, --color-fg-muted,
+ *          --color-primary, --color-border, --color-sand-deep.
+ * ============================================================= */
+
+.admin-layout {
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  /* font-family retirée à la relocalisation : Inter est imposé plus haut
+     (`.admin-layout-v2, .admin-layout`). Sinon Manrope réapparaîtrait ici
+     par ordre source (régression police admin). */
+  color: var(--color-admin-fg);
+}
+.admin-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--color-admin-border);
+  background-color: var(--color-admin-paper);
+}
+.admin-header-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.admin-brand {
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.admin-tagline {
+  font-size: 12px;
+  color: var(--color-admin-fg-muted);
+}
+.admin-main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.admin-h1 {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.admin-h1-large {
+  font-size: 32px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.admin-h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+.admin-h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.admin-form-block {
+  border: 1px solid var(--color-admin-border);
+  border-radius: var(--radius-admin-md); /* 6 → 10px */
+  padding: 16px;
+  margin-bottom: 16px;
+  background-color: var(--color-bg);
+}
+.admin-lede {
+  font-size: 14px;
+  color: var(--color-admin-fg-muted);
+  margin: 0 0 24px;
+}
+.admin-meta {
+  font-size: 14px;
+  color: var(--color-admin-fg-muted);
+  margin: 0;
+}
+.admin-meta-block {
+  font-size: 13px;
+  color: var(--color-admin-fg-muted);
+  margin: 0 0 16px;
+}
+.admin-meta-block:last-child {
+  margin-bottom: 0;
+}
+/* Lien de la console — 2026-08-02.
+ *
+ * Il portait `--color-primary`, le bleu du SITE PUBLIC : au milieu d'une
+ * interface ivoire et terracotta, il se lisait comme un corps étranger. Et
+ * souligné en permanence, il ajoutait du bruit à chaque ligne de tableau.
+ *
+ * Désormais : voix accent de la charte, soulignement au survol seulement,
+ * graisse moyenne pour se distinguer du texte courant. 57 fichiers gagnent
+ * la couleur d'un coup. */
+.admin-link {
+  color: var(--color-admin-accent-strong);
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: var(--radius-admin-sm);
+  transition: color var(--duration-admin-fast) var(--easing-admin);
+}
+.admin-link:hover {
+  color: var(--color-admin-terracotta);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.admin-link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--ring-admin-width) var(--color-admin-ring);
+}
+
+.admin-login-section {
+  max-width: 420px;
+  margin: 48px auto;
+}
+.admin-2fa-section {
+  max-width: 560px;
+  margin: 32px auto;
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* Refonte UI 2026-08-01 — un bouton enfant DIRECT d'un `.admin-form` (colonne
+   flex) héritait de `align-items: stretch` et s'étirait sur toute la largeur
+   du formulaire. Invisible tant que `.admin-button` valait `width: 100%` ;
+   flagrant une fois la largeur passée en automatique. Les boutons rangés dans
+   `.admin-form-actions` ne sont pas concernés (rangée flex).
+   Un `w-full` explicite (connexion, 2FA) reste prioritaire : une largeur
+   déclarée l'emporte sur la taille intrinsèque d'un `align-self`. */
+.admin-form
+  > :is(
+    .admin-button,
+    .admin-button-secondary,
+    .admin-button-ghost,
+    .admin-button-danger,
+    .admin-button-cta
+  ) {
+  align-self: flex-start;
+}
+.admin-field {
+  display: block;
+}
+.admin-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+/* Refonte UI 2026-08-01 — `.admin-input` consomme désormais les jetons ADMIN
+   (et non les jetons publics `--color-paper` / `--color-border-strong`) : la
+   console avait deux vocabulaires de couleur concurrents pour le même champ.
+   Hauteur alignée sur la grille de contrôles, focus terracotta unique. */
+.admin-input {
+  width: 100%;
+  height: var(--control-admin-h-md);
+  padding: 0 var(--control-admin-px);
+  border: 1px solid var(--color-admin-border-strong);
+  border-radius: var(--radius-admin-md);
+  font-size: var(--text-admin-md);
+  line-height: var(--lh-admin-tight);
+  background-color: var(--color-admin-paper);
+  color: var(--color-admin-fg);
+  transition:
+    border-color var(--duration-admin-fast) var(--easing-admin),
+    box-shadow var(--duration-admin-fast) var(--easing-admin);
+}
+.admin-input::placeholder {
+  color: var(--color-admin-fg-disabled);
+}
+.admin-input:hover:not(:disabled, [readonly]) {
+  border-color: var(--color-admin-fg-disabled);
+}
+.admin-input:focus-visible {
+  outline: none;
+  border-color: var(--color-admin-accent);
+  box-shadow: 0 0 0 var(--ring-admin-width) var(--color-admin-ring);
+}
+.admin-input:disabled {
+  background-color: var(--color-admin-surface-sunken);
+  color: var(--color-admin-fg-disabled);
+  cursor: not-allowed;
+}
+/* Largeurs de champ — remplacent les `w-20` / `w-24` / `w-40` posés sur
+   `.admin-input`, qui étaient INERTES (cf. `.admin-button-block`) : ces champs
+   destinés à un nombre court s'étalaient sur toute la largeur disponible.
+   Définis ici, donc au même niveau de cascade que `.admin-input`. */
+.admin-input-w-sm {
+  width: 6rem;
+}
+.admin-input-w-md {
+  width: 10rem;
+}
+
+/* Taille, chasse et alignement des champs — mêmes causes que les largeurs
+   ci-dessus, et même remède. Le `text-[length:…]`, le `font-mono` et le
+   `text-right` posés À CÔTÉ de `.admin-input` n'ont jamais rien rendu :
+   la classe est hors couche, l'utilitaire ne l'atteint pas.
+   Ce que ces trois modificateurs réparent concrètement :
+     · les matrices de réglage de content-gen s'affichaient à 14 px au lieu
+       de 13 dans des grilles conçues pour du dense ;
+     · les éditeurs de gabarit, de JSON et de llms.txt n'étaient PAS en chasse
+       fixe — leurs colonnes ne s'alignaient donc pas ;
+     · le champ de poids d'une campagne affichait son nombre collé à gauche.
+   ⚠️ Ne jamais remplacer un de ces modificateurs par un utilitaire Tailwind :
+   `admin-design-tokens.test.ts` fait échouer la suite si le motif revient. */
+.admin-input-sm {
+  font-size: var(--text-admin-sm);
+}
+.admin-input-mono {
+  font-family: var(--font-admin-mono);
+  font-variant-numeric: tabular-nums;
+}
+.admin-input-right {
+  text-align: right;
+}
+/* Champ saisi au doigt — 16 px sur téléphone (en dessous, iOS zoome la page
+   au focus), taille console au-delà. Remplace le `text-base sm:text-sm` posé à
+   côté de `.admin-input`, INERTE pour la même raison que les largeurs. */
+@media (max-width: 639.98px) {
+  .admin-input-tactile {
+    font-size: 16px;
+  }
+}
+
+/* Liste déroulante stylée — classe RÉFÉRENCÉE par 9 champs et jamais définie
+   avant cette refonte (les selects concernés tombaient sur le rendu système). */
+.admin-select {
+  width: 100%;
+  height: var(--control-admin-h-md);
+  padding: 0 32px 0 var(--control-admin-px);
+  border: 1px solid var(--color-admin-border-strong);
+  border-radius: var(--radius-admin-md);
+  font-size: var(--text-admin-md);
+  background-color: var(--color-admin-paper);
+  color: var(--color-admin-fg);
+  cursor: pointer;
+}
+.admin-input-totp {
+  letter-spacing: 0.2em;
+  font-family: var(--font-admin-mono);
+}
+.admin-input-totp-large {
+  font-size: 16px;
+  letter-spacing: 0.4em;
+  font-family: var(--font-admin-mono);
+  text-align: center;
+}
+/* =============================================================
+ * Boutons de la console — refonte UI 2026-08-01.
+ *
+ * 🔴 DEUX DÉFAUTS STRUCTURELS corrigés ici :
+ *
+ * 1. `width: 100%` par défaut. `.admin-button` est posé 257 fois. Hors d'un
+ *    conteneur flex, le bouton s'étirait sur toute la largeur : d'où les
+ *    énormes pavés bleus pleine largeur de « Salle de presse ». Deux sites
+ *    d'appel ajoutaient déjà `w-full` explicitement — preuve que la largeur
+ *    automatique était bien l'attente des auteurs. Passage en `inline-flex` ;
+ *    les rares formulaires qui veulent la pleine largeur (connexion, 2FA)
+ *    portent désormais `w-full` explicitement.
+ *
+ * 2. Couleur `--color-primary` = le BLEU éditorial du site public. La console
+ *    affichait donc des actions bleues à côté d'actions terracotta
+ *    (`.admin-button-cta`) sans règle discernable, et le rail actif est
+ *    terracotta. Une seule couleur d'action désormais : terracotta.
+ *    Le bleu reste réservé à l'information (badges, liens de contexte).
+ *
+ * `.admin-button-cta` devient un alias de `.admin-button` (même rendu) — les
+ * 13 sites d'appel restent valides, sans divergence possible.
+ * =============================================================*/
+.admin-button {
+  box-shadow: var(--shadow-admin-1);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, white 14%, transparent),
+    transparent 55%
+  );
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-admin-4);
+  width: auto;
+  min-height: var(--control-admin-h-md);
+  padding: 0 var(--space-admin-6);
+  background-color: var(--color-admin-accent);
+  color: var(--color-admin-accent-fg);
+  border: 1px solid transparent;
+  border-radius: var(--radius-admin-md);
+  font-size: var(--text-admin-sm);
+  font-weight: 600;
+  line-height: var(--lh-admin-tight);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  /*
+    ⚠️ `margin-top: 0` A ÉTÉ RETIRÉ ICI (2026-09-13). Ne pas le remettre.
+
+    Cette règle vit au NIVEAU RACINE de ce fichier — hors de toute couche. Une
+    règle non-layered bat TOUTE règle layered, quelle que soit sa spécificité :
+    son `margin-top: 0` gagnait donc contre les utilitaires Tailwind posés à côté
+    d'elle, et onze boutons de la console portaient un `mt-[…]` parfaitement
+    INERTE. Ils restaient collés au texte qui les précède, sans que rien ne le
+    signale — ni à l'écran, ni en revue.
+
+    🔑 Le retrait ne change RIEN là où aucun utilitaire n'est posé : le reset de
+    Tailwind (preflight) met déjà `margin: 0` sur tous les éléments. La valeur
+    calculée reste 0 partout ailleurs. C'est la raison pour laquelle ce correctif
+    ne demande pas de recette visuelle : il n'a pas d'autre effet que de rendre
+    aux onze boutons la marge que leur auteur avait demandée.
+
+    ⛔ CE N'EST QU'UNE MOITIÉ DU DÉFAUT. 277 règles `.admin-*` de ce fichier sont
+    hors couche (contre 11 dans une couche), et le même piège vaut pour chacune —
+    `.admin-help`, `.admin-alert` et `.admin-h2` déclarent `margin: 0` et rendent
+    inertes les utilitaires de marge posés à côté d'elles. Les remettre toutes
+    dans `@layer components` réparerait l'ensemble d'un coup, et la question qui
+    bloquait ce déplacement est désormais TRANCHÉE : mesuré en production le
+    2026-09-13, `utilities` l'emporte bien sur `components` dans cette
+    application, donc le déplacement aurait l'effet voulu.
+
+    Ce qui manque n'est plus la théorie, c'est la RECETTE : le déplacement change
+    l'aspect de ~112 endroits d'un coup, et partout où quelqu'un a compensé une
+    marge inerte par un autre moyen, l'espacement s'appliquerait deux fois.
+    Aucun test ne voit cela. Cf. `_AUDIT/` et la note de reprise.
+  */
+  transition:
+    background-color var(--duration-admin-fast) var(--easing-admin),
+    box-shadow var(--duration-admin-fast) var(--easing-admin);
+}
+.admin-button:hover:not(:disabled, [aria-disabled="true"]) {
+  background-color: #a83d17;
+}
+.admin-button:active:not(:disabled, [aria-disabled="true"]) {
+  background-color: #93350f;
+}
+.admin-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--ring-admin-width) var(--color-admin-ring);
+}
+.admin-button:disabled,
+.admin-button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Secondaire — action de même importance mais non destructrice ni primaire.
+   🔴 Classe RÉFÉRENCÉE 16 fois et JAMAIS DÉFINIE avant cette refonte : ces
+   boutons s'affichaient donc avec le rendu gris par défaut du navigateur. */
+.admin-button-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-admin-4);
+  min-height: var(--control-admin-h-md);
+  padding: 0 var(--space-admin-6);
+  border: 1px solid var(--color-admin-border-strong);
+  border-radius: var(--radius-admin-md);
+  background-color: var(--color-admin-paper);
+  color: var(--color-admin-fg);
+  font-size: var(--text-admin-sm);
+  font-weight: 600;
+  line-height: var(--lh-admin-tight);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-admin-fast) var(--easing-admin),
+    border-color var(--duration-admin-fast) var(--easing-admin);
+}
+.admin-button-secondary:hover:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--color-admin-surface-hover);
+  border-color: var(--color-admin-fg-disabled);
+}
+.admin-button-secondary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--ring-admin-width) var(--color-admin-ring);
+}
+
+/* Fantôme — action tertiaire, discrète (liens de liste, actions de ligne). */
+.admin-button-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-admin-3);
+  min-height: var(--control-admin-h-sm);
+  padding: 0 var(--space-admin-5);
+  border: 1px solid color-mix(in srgb, var(--color-admin-accent) 22%, transparent);
+  border-radius: var(--radius-admin-md);
+  /* Vague « tonal » 2026-08-02 (retour Will : « plein de boutons sans
+     couleur de fond, ça fait fade ») : le fantôme porte un fond teinté —
+     le bouton se voit AVANT le survol. */
+  background-color: var(--color-admin-accent-track);
+  /* Passe « pep's » 2026-08-02 : le fantôme parlait gris — une action se
+     lisait comme du texte mort. Voix accent (4,90:1 sur blanc, AA). */
+  color: var(--color-admin-accent-strong);
+  cursor: pointer;
+  font-size: var(--text-admin-sm);
+  font-weight: 600;
+  line-height: var(--lh-admin-tight);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-admin-fast) var(--easing-admin),
+    color var(--duration-admin-fast) var(--easing-admin);
+}
+.admin-button-ghost:hover:not(:disabled, [aria-disabled="true"]) {
+  background-color: color-mix(in srgb, var(--color-admin-terracotta) 22%, transparent);
+  border-color: color-mix(in srgb, var(--color-admin-accent) 55%, transparent);
+  color: var(--color-admin-accent-strong);
+}
+.admin-button-ghost:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--ring-admin-width) var(--color-admin-ring);
+}
+/* Variante destructive du bouton discret — action irréversible proposée dans
+   une liste d'actions (retirer une photo, supprimer définitivement un avis).
+   Remplace les `text-red-600` qui traînaient : d'une part ce rouge Tailwind
+   brut est hors charte, d'autre part il était INERTE (cf. `.admin-button-block`
+   plus bas) — les boutons de suppression s'affichaient donc en noir. */
+.admin-button-ghost-danger {
+  color: var(--color-admin-destructive);
+  border-color: color-mix(in srgb, var(--color-admin-destructive) 35%, transparent);
+}
+.admin-button-ghost-danger:hover:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--color-admin-destructive-soft);
+  color: var(--color-admin-destructive-fg);
+}
+
+/* Destructive — 🔴 également référencée 7 fois et jamais définie. */
+.admin-button-danger {
+  box-shadow: var(--shadow-admin-1);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-admin-4);
+  min-height: var(--control-admin-h-md);
+  padding: 0 var(--space-admin-6);
+  border: 1px solid transparent;
+  border-radius: var(--radius-admin-md);
+  background-color: var(--color-admin-destructive);
+  color: #ffffff;
+  font-size: var(--text-admin-sm);
+  font-weight: 600;
+  line-height: var(--lh-admin-tight);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-admin-fast) var(--easing-admin);
+}
+.admin-button-danger:hover:not(:disabled, [aria-disabled="true"]) {
+  background-color: #96301f;
+}
+.admin-button-danger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--ring-admin-width) var(--color-admin-ring);
+}
+.admin-button-danger:disabled,
+.admin-button-danger[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Gabarit compact — actions de ligne dans une liste ou un tableau, où la
+   hauteur standard de 36 px casse le rythme vertical des lignes. S'applique à
+   toutes les variantes (primaire, secondaire, discret, destructif). */
+.admin-button-sm {
+  min-height: var(--control-admin-h-sm);
+  padding-inline: var(--space-admin-5);
+  font-size: var(--text-admin-sm);
+}
+/* Gabarit très compact — actions de ligne des listes denses et barre collante
+   de content-gen. Le `text-[length:var(--text-admin-xs)]` posé à côté de
+   `.admin-button-ghost` / `.admin-button-cta` était inerte : ces boutons
+   s'affichaient à la taille standard et rompaient la hauteur de leur ligne. */
+.admin-button-xs {
+  min-height: var(--control-admin-h-sm);
+  padding-inline: var(--space-admin-4);
+  font-size: var(--text-admin-xs);
+}
+
+/* Micro-interaction : l'action ENFONCE — retour tactile discret, sans
+   translation de mise en page (transform ne participe pas au flux). */
+.admin-button:active:not(:disabled),
+.admin-button-secondary:active:not(:disabled),
+.admin-button-danger:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.995);
+}
+
+/* Bouton pleine largeur — formulaires verticaux étroits (connexion, 2FA).
+ *
+ * ⚠️ PIÈGE DE CASCADE : l'utilitaire Tailwind `w-full` NE PEUT PAS servir ici.
+ * Les classes `.admin-*` de ce fichier sont volontairement HORS COUCHE (choix
+ * documenté en tête de section), et une règle hors couche l'emporte sur toute
+ * règle en couche — donc sur `utilities`, où vit `w-full`. Un
+ * `className="admin-button w-full"` rend donc un bouton de largeur
+ * automatique : la classe est là, elle ne fait rien, et rien ne le signale.
+ * (Vérifié au navigateur : `getComputedStyle(...).width === "auto"`.)
+ *
+ * D'où ce modificateur, défini dans le même fichier et donc au même niveau de
+ * cascade. Un test interdit la combinaison `.admin-button` + `w-full`. */
+.admin-button-block {
+  width: 100%;
+  align-self: stretch;
+}
+
+/* Cible tactile de 44 px (WCAG 2.2 §2.5.8) — remplace les `min-h-11` /
+   `min-w-11` posés à côté de `.admin-button*`, INERTES : la classe fixe déjà
+   `min-height`. `-carre` y ajoute la largeur, pour un bouton à pictogramme seul
+   (fermer « × »). Valent pour toutes les variantes de bouton. */
+.admin-button-tactile {
+  min-height: var(--target-admin-min-mobile);
+}
+.admin-button-tactile-carre {
+  min-height: var(--target-admin-min-mobile);
+  min-width: var(--target-admin-min-mobile);
+}
+
+/* État désactivé porté par un `<span>` (pas de pseudo-classe `:disabled`
+   possible) — 🔴 référencée 2 fois, jamais définie. */
+.admin-button-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Refonte UI 2026-08-01 — bandeaux : jetons admin (l'erreur empruntait un fond
+   TERRACOTTA au site public, donc la même teinte que le bouton d'action, et un
+   texte rouge dessus : le message d'échec se confondait avec un CTA). Bordure
+   ramenée à un filet de la même famille que le fond, texte en ton « fg ». */
+.admin-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-admin-4);
+  font-size: var(--text-admin-sm);
+  line-height: var(--lh-admin-body);
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-admin-md);
+}
+.admin-alert-error {
+  color: var(--color-admin-destructive-fg);
+  background-color: var(--color-admin-destructive-soft);
+  border: 1px solid var(--color-admin-destructive);
+}
+.admin-alert-success {
+  color: var(--color-admin-success-fg);
+  background-color: var(--color-admin-success-soft);
+  border: 1px solid var(--color-admin-success);
+}
+/* 🔴 Ton « information » référencé par le code et jamais défini. */
+.admin-alert-info {
+  color: var(--color-admin-fg);
+  background-color: var(--color-admin-info-soft);
+  border: 1px solid var(--color-admin-info);
+}
+.admin-alert-warning {
+  color: var(--color-admin-warning-fg);
+  background-color: var(--color-admin-warning-soft);
+  border: 1px solid var(--color-admin-warning);
+}
+
+.admin-dashboard-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+/* Refonte UI 2026-08-01 — rayon aligné sur `AdminCard` (16px) et jetons admin
+   au lieu des jetons publics, pour que les cartes « legacy » et les cartes de
+   la bibliothèque de composants soient indiscernables sur une même page. */
+.admin-card {
+  padding: var(--space-admin-card);
+  background-color: var(--color-admin-paper);
+  border: 1px solid var(--color-admin-border);
+  border-radius: var(--radius-admin-xl);
+  box-shadow: var(--shadow-admin-1);
+}
+.admin-card-label {
+  font-size: var(--text-admin-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-admin-fg-muted);
+  margin: 0;
+  text-transform: uppercase;
+}
+.admin-kpi-value {
+  font-size: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  margin: 8px 0 0;
+}
+.admin-kpi-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+.admin-kpi-link:hover {
+  background-color: var(--color-bg);
+  border-color: var(--color-terracotta);
+}
+.admin-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 0;
+  min-height: calc(100vh - 64px);
+}
+.admin-shell-noaside {
+  grid-template-columns: 1fr;
+}
+.admin-input-with-toggle {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+.admin-input-with-toggle .admin-input {
+  flex: 1;
+  padding-right: 88px;
+}
+.admin-input-toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--color-admin-fg-muted);
+  border-radius: 4px;
+}
+.admin-input-toggle:hover {
+  color: var(--color-admin-fg);
+  background-color: var(--color-bg);
+}
+.admin-status-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-admin-border);
+  white-space: nowrap;
+}
+.admin-status-ok {
+  color: var(--color-success);
+}
+.admin-status-degraded,
+.admin-status-down {
+  color: var(--color-warning);
+}
+.admin-status-down {
+  color: var(--color-error);
+}
+.admin-status-not-configured,
+.admin-status-unknown,
+.admin-status-not-checked {
+  color: var(--color-admin-fg-muted);
+}
+.admin-severity-critical {
+  color: var(--color-error);
+}
+.admin-severity-warning {
+  color: var(--color-warning);
+}
+.admin-severity-info {
+  color: var(--color-admin-fg-muted);
+}
+.admin-alert-badge {
+  display: inline-block;
+  background-color: var(--color-error);
+  color: var(--color-bg);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: 8px;
+}
+.admin-infra-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease;
+}
+.admin-infra-card:hover {
+  border-color: var(--color-admin-fg);
+}
+.admin-infra-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.admin-2fa-secret-card {
+  padding: 20px;
+  margin-bottom: 24px;
+}
+.admin-2fa-code {
+  display: block;
+  padding: 12px;
+  background-color: var(--color-bg);
+  font-family: var(--font-admin-mono);
+  font-size: 13px;
+  word-break: break-all;
+  border: 1px solid var(--color-admin-border);
+  border-radius: 4px;
+  margin: 8px 0 0;
+}
+.admin-2fa-uri-hint {
+  font-size: 11px;
+  color: var(--color-admin-fg-muted);
+  margin: 8px 0 0;
+}
+.admin-2fa-uri {
+  word-break: break-all;
+}
+
+/* Admin tableau + filtres + detail (M9 Tier 1 section 1 — Soumissions) */
+
+.admin-back {
+  display: inline-block;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.admin-meta-small {
+  font-size: 12px;
+  color: var(--color-admin-fg-muted);
+}
+
+.admin-filters {
+  margin-bottom: 24px;
+}
+.admin-filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.admin-filters-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* Refonte UI 2026-08-01 — tableaux : jetons admin, en-tête sur surface
+   creusée, chiffres en chasse fixe (les colonnes de montants ne s'alignaient
+   pas verticalement), et suppression du filet sous la dernière ligne (il
+   doublait la bordure de la carte englobante). */
+.admin-table-wrapper {
+  padding: 0;
+  overflow-x: auto;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-admin-sm);
+  font-variant-numeric: tabular-nums;
+}
+.admin-table th,
+.admin-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-admin-border);
+  vertical-align: top;
+}
+
+/* =============================================================
+ * 🔴 2026-09-09 — VINGT-HUIT CELLULES DEMANDAIENT `text-right` ET
+ * S'AFFICHAIENT À GAUCHE, EN PRODUCTION.
+ *
+ * La règle juste au-dessus est HORS COUCHE, et les utilitaires Tailwind sont
+ * dans `@layer utilities` (vérifié dans la feuille RÉELLEMENT SERVIE en prod :
+ * `properties, theme, base, components, utilities`). En cascade CSS, une règle
+ * non-layered l'emporte sur TOUTE règle layered, quelle que soit la
+ * spécificité. Donc `<td className="text-right">` perdait, silencieusement.
+ *
+ * Mesuré : 28 cellules, 7 fichiers — et ce sont des colonnes d'ARGENT.
+ * `qualiopi/remuneration` (10 : total HT, TVA, total TTC), le rapprochement de
+ * relevé bancaire (6), `qualiopi/audits` (2, montant HT), plus des effectifs.
+ * Des montants alignés à gauche sous `tabular-nums`, c'est-à-dire exactement le
+ * défaut que `.admin-table` avait été écrite pour corriger.
+ *
+ * 🔑 CE DÉFAUT ÉTAIT DÉCRIT DANS LE DÉPÔT AU FUTUR, PAS AU PRÉSENT.
+ * `admin-table-ne-diverge-pas-de-sa-classe.spec.ts` annonçait que ces colonnes
+ * « repasseraient toutes à gauche, EN SILENCE, le jour de la fusion » de
+ * `<AdminTable>` avec `.admin-table`. La fusion n'a jamais eu lieu — mais les
+ * cellules portant déjà l'utilitaire, elles, étaient DÉJÀ à gauche. Un risque
+ * décrit comme futur peut être en cours : les 28 cellules existaient au moment
+ * où la phrase a été écrite.
+ *
+ * ## Pourquoi une surcharge par spécificité, et PAS un déplacement en couche
+ *
+ * Envelopper la règle dans `@layer components` la ferait passer sous
+ * `utilities` et marcherait — MAIS cela repose sur une hypothèse invérifiable
+ * depuis ce fichier : que l'ordre des couches soit bien établi par
+ * `globals.css` AVANT que `admin.css` ne soit inséré. `admin.css` est une
+ * feuille SÉPARÉE, chargée par le layout admin ; si elle était insérée en
+ * premier, c'est ELLE qui fixerait l'ordre, et `theme` / `base` se
+ * retrouveraient après `components`. Cette hypothèse ne se vérifie qu'à
+ * l'écran, sur une page de la console.
+ *
+ * Les trois règles ci-dessous ne supposent RIEN : elles sont hors couche comme
+ * celle qu'elles surchargent, et `(0,2,1)` bat `(0,1,1)` par simple
+ * spécificité. Déterministe, lisible, et ça déverrouille `ALIGN_CLASS` de
+ * `<AdminTable>` — donc la fusion des deux rendus, qui était bloquée par ça.
+ *
+ * ⚠️ Les trois noms de classe viennent de `ALIGN_CLASS` (AdminTable.tsx). Le
+ * test `l-alignement-demande-est-l-alignement-rendu.spec.ts` les DÉRIVE de là :
+ * ajouter une valeur d'alignement au composant sans l'ajouter ici rougit.
+ * =============================================================*/
+.admin-table th.text-left,
+.admin-table td.text-left {
+  text-align: left;
+}
+.admin-table th.text-center,
+.admin-table td.text-center {
+  text-align: center;
+}
+.admin-table th.text-right,
+.admin-table td.text-right {
+  text-align: right;
+}
+.admin-table th {
+  background-color: var(--color-admin-surface-sunken);
+  font-weight: 600;
+  font-size: var(--text-admin-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-admin-fg-muted);
+  white-space: nowrap;
+}
+.admin-table tbody tr {
+  transition: background-color var(--duration-admin-fast) var(--easing-admin);
+}
+.admin-table tbody tr:hover {
+  background-color: var(--color-admin-surface-hover);
+}
+.admin-table tbody tr:last-child :is(td, th) {
+  border-bottom: 0;
+}
+.admin-table-empty {
+  text-align: center;
+  padding: 32px;
+  color: var(--color-admin-fg-muted);
+}
+
+/* Refonte UI 2026-08-01 — pastille : forme « pilule » alignée sur `AdminBadge`
+   de la bibliothèque, qui cohabitait avec ces badges rectangulaires à 4px sur
+   les mêmes pages. */
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-admin-2);
+  padding: 3px 10px;
+  border-radius: var(--radius-admin-pill);
+  font-size: var(--text-admin-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+/* 🔴 Deux tons référencés par le code et jamais définis : les pastilles
+   concernées n'avaient ni fond ni couleur (texte nu dans le tableau). */
+.admin-badge-warning {
+  background-color: var(--color-admin-warning-soft);
+  color: var(--color-admin-warning-fg);
+}
+.admin-badge-error {
+  background-color: var(--color-admin-destructive-soft);
+  color: var(--color-admin-destructive-fg);
+}
+/* Refonte UI 2026-08-01 — les tons empruntaient les jetons PUBLICS, dont les
+   variantes « soft » sont pensées comme fonds de section, pas comme fonds de
+   pastille : `--color-sage` sur `--color-sage-soft` donnait un vert pâle sur
+   vert pâle, quasi illisible (« TRAITÉ », « VALIDÉ », « CONFIRMÉ »). On
+   repasse sur les jetons de statut admin, dont les `*-fg` sont précisément
+   calibrés pour être lus sur leur `*-soft`. */
+.admin-badge-new {
+  background-color: var(--color-admin-info-soft);
+  color: var(--color-admin-info);
+}
+.admin-badge-in_progress {
+  background-color: var(--color-admin-warning-soft);
+  color: var(--color-admin-warning-fg);
+}
+.admin-badge-processed {
+  background-color: var(--color-admin-success-soft);
+  color: var(--color-admin-success-fg);
+}
+.admin-badge-archived {
+  background-color: var(--color-admin-neutral-soft);
+  color: var(--color-admin-neutral);
+}
+.admin-badge-pending {
+  background-color: var(--color-admin-warning-soft);
+  color: var(--color-admin-warning-fg);
+}
+.admin-badge-confirmed,
+.admin-badge-validated {
+  background-color: var(--color-admin-success-soft);
+  color: var(--color-admin-success-fg);
+}
+.admin-badge-prereserved {
+  background-color: var(--color-admin-warning-soft);
+  color: var(--color-admin-warning-fg);
+}
+.admin-badge-reserved {
+  background-color: var(--color-admin-info-soft);
+  color: var(--color-admin-info);
+}
+.admin-badge-available {
+  background-color: var(--color-admin-neutral-soft);
+  color: var(--color-admin-neutral);
+}
+.admin-badge-blocked {
+  background-color: var(--color-admin-neutral-soft);
+  color: var(--color-admin-neutral);
+}
+.admin-badge-cancelled,
+.admin-badge-refused,
+.admin-badge-expired {
+  background-color: var(--color-admin-destructive-soft);
+  color: var(--color-admin-destructive-fg);
+}
+
+.admin-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+.admin-pagination-info {
+  font-size: 13px;
+  color: var(--color-admin-fg-muted);
+}
+
+.admin-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.admin-card-wide {
+  grid-column: 1 / -1;
+}
+.admin-dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  font-size: 13px;
+}
+.admin-dt {
+  font-weight: 600;
+  color: var(--color-admin-fg-muted);
+  margin: 0;
+}
+.admin-dd {
+  margin: 0;
+}
+.admin-json {
+  background-color: var(--color-bg);
+  padding: 12px;
+  border-radius: 4px;
+  font-family: var(--font-admin-mono);
+  font-size: 12px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  border: 1px solid var(--color-admin-border);
+}
+.admin-textarea {
+  resize: vertical;
+  min-height: 80px;
+  border-radius: var(
+    --radius-admin-md
+  ); /* 10px — cohérence inputs (était hérité de .admin-input) */
+  /* 🔴 2026-09-06 — la police du site public (Manrope) est retiree ici.
+     Manrope est la police du site PUBLIC ; la console est en Inter depuis la
+     refonte de juin 2026. Cette règle est hors couche, elle écrasait donc le
+     `font-family: inherit` posé par `@layer base` sur les contrôles : toutes
+     les zones de texte de la console (réponses aux contacts, gabarits) étaient
+     rendues dans une AUTRE police que les champs juste au-dessus. Ne rien
+     remettre ici — l'héritage donne Inter. */
+}
+
+/* M9 T1.2 — Options admin urgency + boutons */
+.admin-button-active {
+  background-color: var(--color-admin-info-soft);
+  color: var(--color-admin-info);
+  border-color: var(--color-admin-info);
+}
+.admin-urgency-critical {
+  background-color: var(--color-terracotta-soft);
+}
+.admin-urgency-high {
+  background-color: var(--color-terracotta-soft);
+}
+.admin-urgency-medium td:first-child::before {
+  content: "⚠ ";
+  color: var(--color-terracotta);
+}
+/* Valider / Refuser — alignés sur les jetons de statut admin (refonte UI
+   2026-08-01). Ils s'appuyaient sur les jetons publics `--color-sage` et
+   `--color-accent-red`, moins saturés, d'où un texte blanc limite lisible. */
+.admin-button-validate {
+  background-color: var(--color-admin-success);
+  color: #ffffff;
+}
+.admin-button-validate:hover:not(:disabled) {
+  background-color: var(--color-admin-success);
+  filter: brightness(0.92);
+}
+.admin-button-refuse {
+  background-color: var(--color-admin-destructive);
+  color: #ffffff;
+}
+.admin-button-refuse:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+.admin-form-refuse {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px dashed var(--color-admin-border-strong);
+  border-radius: 8px;
+}
+
+/* M9 T1.3 — Calendrier admin grid */
+.admin-calendar-grid-wrapper {
+  padding: 16px;
+}
+.admin-calendar-headers {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.admin-calendar-header {
+  padding: 8px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-admin-fg-muted);
+}
+.admin-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.admin-calendar-cell {
+  min-height: 90px;
+  padding: 8px;
+  border: 1px solid var(--color-admin-border);
+  border-radius: 4px;
+  background-color: var(--color-admin-paper);
+  font-size: 12px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.admin-calendar-cell-empty {
+  border: 1px dashed var(--color-admin-border);
+  background-color: var(--color-bg);
+}
+.admin-calendar-cell-date {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.admin-calendar-cell-today {
+  outline: 2px solid var(--color-admin-info);
+  outline-offset: -2px;
+}
+.admin-calendar-cell-available {
+  background-color: var(--color-admin-paper);
+}
+.admin-calendar-cell-reserved {
+  background-color: var(--color-sage-soft);
+}
+/* Pré-réservation publique (option_pending → awaiting_admin_validation) :
+   ambre = action admin attendue (valider). Validé = confirmé (verrouillé). */
+.admin-calendar-cell-prereserved {
+  background-color: var(--color-terracotta-soft);
+}
+.admin-calendar-cell-validated {
+  background-color: var(--color-sage-soft);
+}
+/* Journée cliquable (a des demandes) → ouvre /reservations?date= */
+.admin-calendar-cell-link {
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+.admin-calendar-cell-link:hover {
+  box-shadow: 0 0 0 2px var(--color-terracotta);
+  transform: translateY(-1px);
+}
+/* Compteurs demandes/validées : badges côte à côte qui peuvent passer à la ligne */
+.admin-calendar-cell-counts {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.admin-calendar-cell-blocked {
+  background-color: var(--color-bg);
+  color: var(--color-admin-fg-muted);
+}
+.admin-calendar-cell-status {
+  display: flex;
+}
+.admin-calendar-cell-meta {
+  font-size: 11px;
+  color: var(--color-admin-fg-muted);
+}
+.admin-calendar-panel {
+  margin-top: 16px;
+}
+
+/* M9 T2.1 — FAQ admin form rows */
+.admin-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+/* M9 T2.3 — Categories details */
+.admin-details {
+  margin: 16px 0;
+  border: 1px solid var(--color-admin-border);
+  border-radius: var(--radius-admin-lg); /* 8 → 12px */
+}
+.admin-details-summary {
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-admin-fg);
+  user-select: none;
+}
+.admin-details[open] .admin-details-summary {
+  border-bottom: 1px solid var(--color-admin-border);
+}
+.admin-details > .admin-form-row {
+  padding: 16px;
+}
+
+/* M9 T2.4 — Tiptap editor + Blog tabs */
+.tiptap-wrapper {
+  border: 1px solid var(--color-admin-border-strong);
+  border-radius: 6px;
+  background-color: var(--color-admin-paper);
+}
+.tiptap-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border-bottom: 1px solid var(--color-admin-border);
+  background-color: var(--color-bg);
+  border-radius: 6px 6px 0 0;
+}
+.tiptap-toolbar button {
+  padding: 4px 10px;
+  background-color: var(--color-admin-paper);
+  border: 1px solid var(--color-admin-border);
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  /* Manrope retiré — cf. `.admin-textarea` (2026-09-06). */
+}
+.tiptap-toolbar button:hover:not(:disabled) {
+  background-color: var(--color-admin-surface-hover);
+}
+.tiptap-toolbar button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.tiptap-toolbar .tiptap-btn-active {
+  background-color: var(--color-primary-soft);
+  color: var(--color-admin-info);
+  border-color: var(--color-admin-info);
+}
+.tiptap-divider {
+  width: 1px;
+  height: 20px;
+  background-color: var(--color-admin-border);
+  margin: 0 4px;
+}
+.tiptap-editor {
+  padding: 12px 16px;
+  min-height: 240px;
+}
+.tiptap-content {
+  outline: none;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.tiptap-content h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 24px 0 8px;
+}
+.tiptap-content h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 16px 0 8px;
+}
+.tiptap-content p {
+  margin: 8px 0;
+}
+.tiptap-content ul,
+.tiptap-content ol {
+  margin: 8px 0;
+  padding-left: 24px;
+}
+.tiptap-content blockquote {
+  border-left: 3px solid var(--color-admin-info);
+  padding-left: 16px;
+  margin: 12px 0;
+  color: var(--color-admin-fg-muted);
+  font-style: italic;
+}
+.tiptap-content code {
+  background-color: var(--color-bg);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: var(--font-admin-mono);
+  font-size: 12px;
+}
+.tiptap-content hr {
+  border: none;
+  border-top: 1px solid var(--color-admin-border);
+  margin: 24px 0;
+}
+
+/* Blog form: tags + tabs */
+.admin-tags-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-admin-border);
+  border-radius: 6px;
+  background-color: var(--color-bg);
+}
+.admin-tag-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background-color: var(--color-admin-paper);
+  border: 1px solid var(--color-admin-border);
+  border-radius: 16px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.admin-tag-checkbox:hover {
+  border-color: var(--color-admin-info);
+}
+.admin-tag-checkbox input {
+  margin: 0;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--color-admin-border);
+  margin: 16px 0 0;
+}
+.admin-tab {
+  padding: 10px 20px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-admin-fg-muted);
+  /* Manrope retiré — cf. `.admin-textarea` (2026-09-06). */
+}
+.admin-tab-active {
+  color: var(--color-admin-info);
+  border-bottom-color: var(--color-admin-info);
+}
+.admin-tab-content {
+  padding: 16px 0;
+}
+.admin-tab-content-hidden {
+  display: none;
+}
+
+.admin-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  padding: 10px 0;
+}
+
+/* M9 T2.5 — Mono input pour JSON */
+.admin-mono {
+  font-family: var(--font-admin-mono);
+  font-size: 12px;
+}
+
+/* M9 T3.2 — Settings JSON cell display */
+.admin-json-cell {
+  max-width: 320px;
+  max-height: 100px;
+  overflow: auto;
+  margin: 0;
+}
+
+/* M9 T3.3 — Users role badges + actions stack */
+.admin-badge-super_admin {
+  background-color: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  border: 1px solid var(--color-terracotta);
+}
+.admin-badge-admin {
+  background-color: var(--color-primary-soft);
+  color: var(--color-admin-info);
+}
+.admin-badge-editor {
+  background-color: var(--color-admin-surface-hover);
+  color: var(--color-admin-fg);
+}
+.admin-badge-reader {
+  background-color: var(--color-bg);
+  color: var(--color-admin-fg-muted);
+  border: 1px solid var(--color-admin-border);
+}
+.admin-badge-active {
+  background-color: var(--color-sage-soft);
+  color: var(--color-sage);
+}
+.admin-badge-suspended {
+  background-color: var(--color-bg);
+  color: var(--color-admin-fg-muted);
+  border: 1px solid var(--color-admin-border);
+}
+.admin-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.admin-card-inline {
+  padding: 16px;
+}
+/*
+ * Surface EN CREUX à l'intérieur d'une carte — l'aperçu d'un message avant
+ * envoi, sur la fiche candidat.
+ *
+ * 🔴 Cette classe était POSÉE et n'existait PAS. Rien ne cassait : le navigateur
+ * ignore une classe inconnue en silence, et l'aperçu s'affichait simplement
+ * sans sa surface — indiscernable du texte de saisie juste au-dessus, c'est-à-
+ * dire exactement ce que l'aperçu doit distinguer. C'est
+ * `admin-design-tokens.test.ts` qui l'a trouvée, pas l'œil.
+ *
+ * 🔑 Le fond est `--color-admin-bg`, PAS `--color-admin-surface` : ce dernier
+ * vaut `--color-admin-paper`, donc la même valeur que la carte qui contient
+ * l'aperçu — le creux aurait été invisible. Le fond de PAGE, lui, se lit comme
+ * une découpe dans le papier.
+ */
+.admin-card-inset {
+  padding: var(--space-admin-5);
+  background-color: var(--color-admin-bg);
+  border: 1px solid var(--color-admin-border);
+  border-radius: var(--radius-admin-md);
+}
+/*
+ * 🔴 CONSTAT MESURÉ (revue visuelle 2026-08-03, bibliothèque d'images).
+ *
+ * `.admin-card` pose padding + fond + bordure + ombre mais ne pose JAMAIS
+ * `display`. Sur un `<div>` ou un `<li>` c'est sans conséquence. Sur un
+ * `<a>` / `<Link>`, la carte reste `display: inline` : le `padding: 16px`
+ * n'entre plus dans la mise en page, la hauteur de la boîte s'effondre et
+ * le FOND DE LA CARTE se peint par-dessus le début de la ligne suivante.
+ *
+ * Rendu réel avant ce correctif, sur les vignettes de `/image-bank/library`
+ * (60 cartes) : la ligne de métadonnées « ville · score 90 · publié »
+ * s'affichait « le · score 90 · publié », ses premiers caractères recouverts.
+ *
+ * On corrige au plus près : seuls les ANCRES sont visées. Poser `display`
+ * sur `.admin-card` tout court écraserait les `flex` / `grid` posés en
+ * utilitaire sur les cartes `<div>` — admin.css n'est pas dans une couche,
+ * il gagne donc contre Tailwind (cf. le piège `admin-button w-full` inerte).
+ *
+ * `.admin-infra-card` (infra, alertes) posait déjà `display: block` de son
+ * côté : le défaut avait été rencontré puis rustiné localement, sans être
+ * nommé. `admin-card-anchor-display.test.ts` verrouille les deux sens.
+ */
+a.admin-card-inline {
+  display: block;
+}
+
+/* Sprint E — drag-drop calendar reschedule (D60) */
+.admin-reschedule-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+@media (max-width: 768px) {
+  .admin-reschedule-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.admin-reschedule-bookings {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+.admin-reschedule-booking {
+  padding: 12px;
+  border: 1px solid var(--color-admin-border);
+  border-radius: 6px;
+  background: var(--color-admin-paper);
+  cursor: grab;
+  user-select: none;
+  transition:
+    background-color 120ms,
+    border-color 120ms,
+    transform 80ms;
+}
+.admin-reschedule-booking:hover {
+  border-color: var(--color-terracotta);
+  background: var(--color-bg);
+}
+.admin-reschedule-booking-dragging {
+  opacity: 0.5;
+  transform: scale(0.97);
+  cursor: grabbing;
+}
+.admin-reschedule-slots {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.admin-reschedule-slot {
+  padding: 8px 4px;
+  border: 1px solid var(--color-admin-border);
+  border-radius: 4px;
+  text-align: center;
+  min-height: 56px;
+  background: var(--color-admin-paper);
+  transition:
+    background-color 120ms,
+    border-color 120ms;
+}
+.admin-reschedule-slot-available {
+  background: var(--color-sage-soft);
+  border-color: var(--color-sage);
+}
+.admin-reschedule-slot-reserved {
+  background: var(--color-terracotta-soft);
+  border-color: var(--color-terracotta);
+  color: var(--color-terracotta-deep);
+}
+.admin-reschedule-slot-blocked {
+  background: var(--color-bg);
+  color: var(--color-admin-fg-muted);
+  opacity: 0.6;
+}
+.admin-reschedule-slot-over {
+  background: var(--color-sage);
+  color: var(--color-admin-paper);
+  border-color: var(--color-sage);
+  transform: scale(1.03);
+}
+.admin-reschedule-slot-date {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+/* Modal generic */
+.admin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+.admin-modal-close-area {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  z-index: 0;
+}
+
+/* Sprint F — Cmd+K palette */
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.admin-cmdk-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--color-admin-border);
+  border-radius: 4px;
+  background: var(--color-admin-paper);
+  color: var(--color-admin-fg-muted);
+  cursor: pointer;
+}
+.admin-cmdk-trigger:hover {
+  border-color: var(--color-terracotta);
+  color: var(--color-terracotta);
+}
+.admin-cmdk-dialog {
+  position: fixed;
+  top: 15vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(640px, 90vw);
+  max-height: 70vh;
+  background: var(--color-admin-paper);
+  border: 1px solid var(--color-admin-border);
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.admin-cmdk-input {
+  padding: 14px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--color-admin-border);
+  font-size: 15px;
+  outline: none;
+  background: transparent;
+  color: var(--color-admin-fg);
+  font-family: inherit;
+}
+.admin-cmdk-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px;
+}
+.admin-cmdk-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--color-admin-fg-muted);
+  font-size: 13px;
+}
+.admin-cmdk-group {
+  margin-bottom: 6px;
+}
+.admin-cmdk-group [cmdk-group-heading] {
+  padding: 6px 12px 4px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-admin-fg-muted);
+  font-weight: 700;
+}
+.admin-cmdk-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.admin-cmdk-item[data-selected="true"],
+.admin-cmdk-item:hover {
+  background: var(--color-bg);
+  color: var(--color-terracotta);
+}
+.admin-cmdk-icon {
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.admin-cmdk-hint {
+  margin-left: auto;
+  font-family: var(--font-admin-mono);
+  font-size: 11px;
+  color: var(--color-admin-fg-muted);
+}
+.admin-modal {
+  background: var(--color-admin-paper);
+  border-radius: var(--radius-admin-lg); /* 8 → 12px */
+  padding: 24px;
+  max-width: 480px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+
+/* Generic admin grid + KPI helpers (extension Sprint 3 admin UI). */
+.admin-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.admin-kpi-card {
+  padding: 16px;
+}
+.admin-kpi-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--color-admin-fg-muted);
+  margin: 0;
+}
+.admin-inline-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.admin-inline-list > li {
+  font-size: 14px;
+}
+.admin-quick-actions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* Loi UX 2026-08-02 (Will) : toute ACTION est un bouton encadré visible —
+   jamais un texte cliquable discret. Ces listes rendaient des blocs sans
+   bordure sur un jeton du SITE PUBLIC (--color-bg). Alignées sur le rendu
+   du bouton fantôme de la charte, voix accent comprise. */
+.admin-quick-actions > li > a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-admin-3);
+  min-height: var(--control-admin-h-sm);
+  padding: 6px var(--space-admin-5);
+  border: 1px solid color-mix(in srgb, var(--color-admin-accent) 22%, transparent);
+  border-radius: var(--radius-admin-md);
+  background-color: var(--color-admin-accent-track);
+  color: var(--color-admin-accent-strong);
+  font-size: var(--text-admin-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-admin-fast) var(--easing-admin),
+    border-color var(--duration-admin-fast) var(--easing-admin);
+}
+.admin-quick-actions > li > a:hover {
+  background-color: var(--color-admin-accent-track);
+  border-color: color-mix(in srgb, var(--color-admin-accent) 45%, transparent);
+}
+.admin-quick-actions > li > a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--ring-admin-width) var(--color-admin-ring);
+}
+.admin-dashboard-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Utilitaires admin partagés (ajout module prospection — comblent des classes
+   utilisées par plusieurs pages console sans définition). Non-layered pour
+   gagner la cascade, cohérent avec .admin-card. */
+.admin-section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-admin-fg);
+  margin: 0 0 12px;
+}
+.admin-muted {
+  color: var(--color-admin-fg-muted);
+  font-size: 13px;
+}
+.admin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.admin-list > li {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--color-admin-border);
+}
+.admin-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.admin-form-field > span,
+.admin-form-field > legend {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-admin-fg-soft);
+}
+.admin-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.admin-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+/* =============================================================
+ * CLASSES FANTÔMES — refonte UI 2026-08-01.
+ *
+ * 🔴 CONSTAT MESURÉ : 18 classes `.admin-*` étaient posées en `className`
+ * par le code de la console et DÉFINIES NULLE PART. Comme pour les jetons
+ * (cf. bloc « jetons fantômes » en tête de fichier), rien ne casse
+ * bruyamment : l'élément s'affiche simplement avec le rendu par défaut du
+ * navigateur. Concrètement, les 16 boutons `.admin-button-secondary` de la
+ * salle de presse et des documents Qualiopi étaient de VRAIS boutons gris
+ * système, au milieu d'une console stylée.
+ *
+ * Les styles ci-dessous ont été déduits du site d'appel de chaque classe,
+ * pas inventés — chaque bloc cite le fichier qui la consomme.
+ *
+ * ⚠️ Un test de non-régression interdit désormais toute nouvelle classe
+ * `.admin-*` non définie :
+ *   src/components/admin/ui/__tests__/admin-tokens-defined.test.ts
+ * =============================================================*/
+
+/* Grille à deux colonnes des écrans d'édition (connaissances/[id]). */
+.admin-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-admin-6);
+  align-items: start;
+}
+
+/* Barre d'actions en pied de formulaire (connaissances, échéanciers…). */
+.admin-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-admin-5);
+  margin-top: var(--space-admin-5);
+}
+
+/* Rangée d'actions groupées d'une fiche (offres-emploi/[id]). */
+.admin-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-admin-4);
+}
+
+/* Micro-formulaire à un seul bouton posé dans une rangée d'actions : sans
+   cette règle, chaque `<form>` étant un bloc, les boutons s'empilaient
+   verticalement au lieu de s'aligner (offres-emploi/[id]). */
+.admin-inline-form {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-admin-4);
+}
+
+/* Zone danger — carte de suppression définitive (connaissances/[id]).
+   Le fond très légèrement teinté signale le risque sans crier. */
+.admin-danger-zone {
+  border-color: var(--color-admin-destructive);
+  background-color: color-mix(
+    in srgb,
+    var(--color-admin-destructive-soft) 45%,
+    var(--color-admin-paper)
+  );
+}
+
+/* Étiquette de banque d'images (image-bank/library/[id]). */
+.admin-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border: 1px solid var(--color-admin-border);
+  border-radius: var(--radius-admin-pill);
+  background-color: var(--color-admin-surface-sunken);
+  color: var(--color-admin-fg-soft);
+  font-size: var(--text-admin-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Fragment de code dans une phrase (content-gen/external-links). */
+.admin-code-inline {
+  padding: 1px 6px;
+  border: 1px solid var(--color-admin-border);
+  border-radius: var(--radius-admin-sm);
+  background-color: var(--color-admin-surface-sunken);
+  font-family: var(--font-admin-mono);
+  font-size: 0.9em;
+  word-break: break-word;
+}
+
+/* Valeur d'une ligne de fiche descriptive (image-bank) — le pendant appuyé
+   de `.admin-meta`, qui reste la version atténuée. */
+.admin-meta-strong {
+  font-size: var(--text-admin-sm);
+  font-weight: 600;
+  color: var(--color-admin-fg);
+}
+
+/* Réserve visuelle d'une image non encore chargée (image-bank). Sans style,
+   la div était de hauteur nulle : la carte s'affichait donc sans son visuel
+   ET sans emplacement réservé — d'où un décalage à l'arrivée de l'image. */
+.admin-image-placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px dashed var(--color-admin-border-strong);
+  border-radius: var(--radius-admin-lg);
+  background-color: var(--color-admin-surface-sunken);
+}
+.admin-image-placeholder-large {
+  aspect-ratio: 3 / 2;
+}
+
+/* Vraie miniature (image-bank) — remplace le carré gris quand thumbnailPath/
+   filePath est disponible (correctif P0 audit UX 2026-08 : aucune vignette
+   nulle part dans la console). Mêmes dimensions que .admin-image-placeholder
+   (aspect-ratio réservé → 0 CLS) ; le LQIP (si présent) sert de fond flou
+   pendant le chargement lazy de l'image réelle. */
+.admin-image-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-admin-lg);
+  background-color: var(--color-admin-surface-sunken);
+  background-size: cover;
+  background-position: center;
+}
+.admin-image-thumb-large {
+  aspect-ratio: 3 / 2;
+}
+.admin-image-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Aperçu d'un brouillon de connaissance (connaissances/[id]/apercu). */
+.admin-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-admin-6);
+  max-width: 760px;
+  margin-inline: auto;
+}
+.admin-preview-banner {
+  padding: 10px 14px;
+  border: 1px solid var(--color-admin-warning);
+  border-radius: var(--radius-admin-md);
+  background-color: var(--color-admin-warning-soft);
+  color: var(--color-admin-warning-fg);
+  font-size: var(--text-admin-sm);
+}
+.admin-preview-content {
+  padding: var(--space-admin-8);
+  border: 1px solid var(--color-admin-border);
+  border-radius: var(--radius-admin-xl);
+  background-color: var(--color-admin-paper);
+  box-shadow: var(--shadow-admin-1);
+}
+.admin-preview-content h1 {
+  font-size: var(--text-admin-2xl);
+  font-weight: 700;
+  line-height: var(--lh-admin-tight);
+  letter-spacing: -0.02em;
+  margin: 0 0 var(--space-admin-5);
+}
+.admin-preview-excerpt {
+  font-size: var(--text-admin-lg);
+  line-height: var(--lh-admin-body);
+  color: var(--color-admin-fg-soft);
+  margin: 0 0 var(--space-admin-5);
+}
+/* Corps rendu depuis du HTML assaini : aucune classe ne peut être posée sur
+   les balises produites, la typographie doit donc être décrite ici. */
+.admin-preview-body {
+  font-size: var(--text-admin-base);
+  line-height: var(--lh-admin-loose);
+  color: var(--color-admin-fg);
+}
+.admin-preview-body > * + * {
+  margin-top: var(--space-admin-5);
+}
+.admin-preview-body :is(h2, h3, h4) {
+  font-weight: 700;
+  line-height: var(--lh-admin-tight);
+  margin-top: var(--space-admin-8);
+}
+.admin-preview-body h2 {
+  font-size: var(--text-admin-xl);
+}
+.admin-preview-body h3 {
+  font-size: var(--text-admin-lg);
+}
+.admin-preview-body :is(ul, ol) {
+  padding-left: 1.4em;
+  list-style-position: outside;
+}
+.admin-preview-body ul {
+  list-style-type: disc;
+}
+.admin-preview-body ol {
+  list-style-type: decimal;
+}
+.admin-preview-body li + li {
+  margin-top: var(--space-admin-3);
+}
+.admin-preview-body a {
+  color: var(--color-admin-info);
+  text-decoration: underline;
+}
+.admin-preview-body blockquote {
+  padding-left: var(--space-admin-6);
+  border-left: 3px solid var(--color-admin-accent);
+  color: var(--color-admin-fg-soft);
+}
+.admin-preview-body :is(code, pre) {
+  font-family: var(--font-admin-mono);
+  font-size: 0.9em;
+}
+.admin-preview-body pre {
+  padding: var(--space-admin-5);
+  border-radius: var(--radius-admin-md);
+  background-color: var(--color-admin-surface-sunken);
+  overflow-x: auto;
+}
+
+/* Panneau latéral de workflow éditorial (connaissances/[id]). Chaque
+   transition est un `<form>` distinct : sans séparateur ni espacement, les
+   boutons se touchaient et l'on ne voyait pas où finissait une action. */
+.admin-workflow-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-admin-5);
+  position: sticky;
+  top: var(--space-admin-6);
+}
+.admin-workflow-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-admin-4);
+  padding-top: var(--space-admin-5);
+  border-top: 1px solid var(--color-admin-border);
+}
+.admin-workflow-danger {
+  border-top-color: var(--color-admin-destructive);
+}
+
+/* Messages de résultat d'action serveur — 21 usages, jamais définis : les
+   « ✓ Enregistré » et les « Erreur : … » s'affichaient dans la couleur du
+   texte courant, donc strictement identiques l'un à l'autre. */
+.admin-success {
+  margin: 0;
+  font-size: var(--text-admin-sm);
+  font-weight: 500;
+  color: var(--color-admin-success);
+}
+.admin-error {
+  margin: 0;
+  font-size: var(--text-admin-sm);
+  font-weight: 500;
+  color: var(--color-admin-destructive);
+}
+
+/* Texte d'aide sous un champ ou un bloc (content-gen/observatoire, 7 usages).
+   🔴 Référencée et jamais définie : ces paragraphes explicatifs s'affichaient
+   à la même taille et dans la même couleur que le contenu principal, alors
+   qu'ils sont censés s'effacer derrière lui. */
+.admin-help {
+  margin: 0;
+  font-size: var(--text-admin-sm);
+  line-height: var(--lh-admin-body);
+  color: var(--color-admin-fg-muted);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Boîtes de dialogue natives et enveloppe d'état vide — 2026-08-02.
+
+   Ces quatre classes étaient ÉCRITES dans les composants mais définies NULLE
+   PART. Écrire une classe inexistante ne produit aucune erreur : ni tsc, ni
+   ESLint, ni le build ne s'en aperçoivent — le style manque, simplement.
+
+   Conséquence réelle : `<dialog className="admin-confirm-modal">` s'affichait
+   avec le style PAR DÉFAUT du navigateur — bordure fine, aucun rembourrage,
+   aucune ombre, largeur collée au contenu. C'est la surface la plus visible de
+   la console (on y confirme les suppressions) et c'était la moins soignée.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.admin-confirm-modal,
+.admin-conflict-modal,
+.admin-session-expiry-modal {
+  width: min(30rem, calc(100vw - var(--space-admin-7)));
+  padding: var(--space-admin-7);
+  border: 1px solid var(--color-admin-border);
+  border-radius: var(--radius-admin-xl);
+  background-color: var(--color-admin-paper);
+  color: var(--color-admin-fg);
+  box-shadow: var(--shadow-admin-3);
+}
+
+/* Centrage explicite : le reset (`* { margin: 0 }`, dans `@layer base`) supprime le `margin: auto`
+   natif d'un <dialog> modal, qui se collait alors en haut à gauche de l'écran.
+   Dans une COUCHE (déclarée après `base`) : le cliquet des règles hors couche ne monte pas, et
+   aucune règle hors couche ne pose position, inset, marge ni hauteur sur ces boîtes. */
+@layer admin-actions {
+  .admin-confirm-modal:modal,
+  .admin-conflict-modal:modal,
+  .admin-session-expiry-modal:modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    max-height: calc(100dvh - var(--space-admin-7));
+    overflow-y: auto;
+  }
+}
+
+/* Le voile : sans lui, la page reste pleinement lisible derrière la boîte et
+   rien ne dit qu'une décision est attendue. */
+.admin-confirm-modal::backdrop,
+.admin-conflict-modal::backdrop,
+.admin-session-expiry-modal::backdrop {
+  background-color: rgb(0 0 0 / 0.32);
+}
+
+.admin-confirm-modal > h2,
+.admin-conflict-modal > h2,
+.admin-session-expiry-modal > h2 {
+  margin: 0 0 var(--space-admin-3);
+  font-size: var(--text-admin-lg);
+  font-weight: 600;
+  line-height: var(--lh-admin-tight);
+}
+
+.admin-confirm-modal > p,
+.admin-conflict-modal > p,
+.admin-session-expiry-modal > p {
+  margin: 0;
+  font-size: var(--text-admin-sm);
+  line-height: var(--lh-admin-body);
+  color: var(--color-admin-fg-soft);
+}
+
+/* La boîte de conflit propose deux issues opposées (garder / écraser) : ses
+   actions ont besoin d'air, pas d'être collées au texte. */
+.admin-confirm-modal form,
+.admin-conflict-modal form,
+.admin-session-expiry-modal form {
+  margin-top: var(--space-admin-6);
+}
+
+/* Enveloppe d'état vide d'un tableau : l'illustration et le message flottaient
+   en haut à gauche, sans marge, comme un rendu inachevé. */
+.admin-table-empty-wrapper {
+  padding: var(--space-admin-8) var(--space-admin-6);
+  border: 1px solid var(--color-admin-border);
+  border-radius: var(--radius-admin-xl);
+  background-color: var(--color-admin-paper);
+}
+
+/* ---------------------------------------------------------------------------
+ * .admin-field-row — une case a cocher A COTE de son libelle, pas au-dessus.
+ *
+ * Mesure du 2026-09-13 : deux libelles de la console ecrivent
+ * `admin-field flex-row items-center gap-2` en attendant une rangee. Les trois
+ * utilitaires sont INERTES : `.admin-field { display: block }` (l. 1010) est
+ * hors couche, donc il bat toute regle layered, y compris un `flex` qu'on
+ * ajouterait a cote. La case et son libelle restent empiles.
+ *
+ * Fichiers : `AcompteFormationPanel.tsx` (« Acompte percu »),
+ * `AuditManagePanel.tsx` (« Audit realise »). Deux cases a cocher d'ARGENT et
+ * de CONFORMITE, pas de decor.
+ *
+ * 🔑 Meme remede que pour les 28 cellules de montants ci-dessus, et pour la
+ * meme raison : une surcharge par SPECIFICITE (0,2,0 contre 0,1,0), et non un
+ * deplacement en `@layer`. `admin.css` est une feuille separee ; l'ordre des
+ * couches n'est pas verifiable depuis ici. Voir le raisonnement complet au bloc
+ * precedent — il vaut mot pour mot.
+ * ------------------------------------------------------------------------- */
+.admin-field.admin-field-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-admin-2, 8px);
+}
+
+/* =============================================================
+ * « PEAU DOSSIER » — `.admin-ton-dossier` (D0, 2026-10-25, PLAN-DESIGN-CLIENTS)
+ *
+ * INACTIVE tant qu'aucun élément ne porte la classe : D0 ne change rien à
+ * l'écran. Elle est posée par deux `layout.tsx` (D1) sur la fiche client, la
+ * liste des clients et les rendez-vous. Elle REDÉFINIT les variables de la
+ * console sur son sous-arbre : tout ce qui est écrit à la main (`var(--color-
+ * admin-*)`) prend le nouveau style sans qu'on touche aux fichiers.
+ * Retour arrière : retirer les deux layouts.
+ *
+ * ⚠️ Les variables calculées par color-mix (ring, accent-track) sont
+ * résolues là où elles sont déclarées : il faut les redéfinir ici.
+ * Les règles « hors couche » ci-dessous reprennent, avec `:not(:disabled,
+ * [aria-disabled="true"])`, la même forme que celles de base pour que les
+ * survols gagnent par spécificité.
+ * =============================================================*/
+/* Variables : dans la couche des jetons (une déclaration sur un descendant bat
+   de toute façon la valeur héritée du shell). */
+@layer admin-tokens {
+  .admin-ton-dossier {
+    --color-admin-border: #dcd0c0;
+    --color-admin-border-strong: #857a69;
+    --color-admin-fg-soft: #3a332b;
+    --color-admin-fg-muted: #4a4238;
+    --color-admin-accent: #b8441a;
+    --color-admin-accent-track: #f8ece8;
+    --color-admin-ring: #1a4dd9;
+    --radius-admin-sm: 8px;
+    --radius-admin-md: 12px;
+    --text-admin-xs: 13px;
+    --text-admin-sm: 14px;
+    --text-admin-md: 15px;
+    --text-admin-xl: 30px;
+    --control-admin-h-sm: 36px;
+    --control-admin-h-md: 44px;
+    --control-admin-h-lg: 48px;
+    --shadow-admin-1: 0 2px 4px rgb(122 44 13 / 0.06), 0 12px 32px rgb(122 44 13 / 0.08);
+  }
+  @media (max-width: 639.98px) {
+    .admin-ton-dossier {
+      --text-admin-xl: 24px;
+    }
+  }
+}
+
+/* Champs : bordure lisible (>= 3:1), 44 px, 16 px, placeholder lisible. */
+.admin-ton-dossier .admin-input:not(.admin-input-sm, .admin-input-mono, .admin-input-totp) {
+  font-size: 16px;
+}
+.admin-ton-dossier .admin-input {
+  border-color: var(--color-admin-control-border);
+  min-height: 44px;
+  border-radius: 8px;
+}
+.admin-ton-dossier .admin-input:hover:not(:disabled, [readonly]) {
+  border-color: var(--color-admin-fg-soft);
+}
+.admin-ton-dossier .admin-input:focus-visible {
+  border-color: var(--color-admin-accent);
+}
+.admin-ton-dossier .admin-input::placeholder {
+  color: var(--color-admin-placeholder);
+}
+.admin-ton-dossier input[type="checkbox"],
+.admin-ton-dossier input[type="radio"] {
+  width: 20px;
+  height: 20px;
+}
+
+/* Boutons : ombre CTA, 15 px, graisse 700 ; ghost à bordure visible. */
+.admin-ton-dossier .admin-button {
+  box-shadow: var(--shadow-admin-cta);
+  font-weight: 700;
+}
+.admin-ton-dossier .admin-button:focus-visible {
+  box-shadow:
+    0 0 0 var(--ring-admin-width) var(--color-admin-ring),
+    var(--shadow-admin-cta);
+}
+.admin-ton-dossier
+  :is(.admin-button, .admin-button-secondary, .admin-button-ghost):not(
+    .admin-button-sm,
+    .admin-button-xs
+  ) {
+  font-size: 15px;
+}
+.admin-ton-dossier .admin-button:hover:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--color-admin-accent-strong);
+}
+.admin-ton-dossier .admin-button-secondary,
+.admin-ton-dossier .admin-button-ghost {
+  font-weight: 700;
+}
+.admin-ton-dossier .admin-button-ghost {
+  border-color: var(--color-admin-ghost-border);
+}
+.admin-ton-dossier .admin-button-ghost-danger {
+  border-color: color-mix(in srgb, var(--color-admin-destructive) 35%, transparent);
+}
+.admin-ton-dossier .admin-button-ghost:hover:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--color-admin-accent);
+}
+.admin-ton-dossier .admin-button-secondary:hover:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--color-admin-control-border);
+}
+/* Grand bouton : l'action principale d'une carte (48 px, 16 px, graisse 800). */
+.admin-button-lg {
+  min-height: 48px;
+  padding-inline: 24px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.admin-ton-dossier .admin-button-lg {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* Onglets de filtre : conteneur blanc bordé, actif = mocha + texte blanc. */
+.admin-ton-dossier .admin-filter-tabs > div {
+  background-color: var(--color-admin-paper);
+  border-color: var(--color-admin-border-strong);
+}
+.admin-ton-dossier .admin-filter-tabs a {
+  min-height: 44px;
+  font-weight: 700;
+}
+.admin-ton-dossier .admin-filter-tabs a[aria-current="page"] {
+  background-color: var(--color-admin-mocha);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* Titres : la police Inter est GARDÉE (décision de Will, point 3 du plan) ; pas de
+   serif, ce que la garde « palette publique » interdit de toute façon. Cartes de
+   chiffres = bloc bleu à liseré haut. */
+.admin-ton-dossier .admin-stat-card {
+  background-color: var(--color-admin-bloc-bleu-bg);
+  border-color: var(--color-admin-bloc-bleu-border);
+  border-top: 4px solid var(--color-admin-bloc-bleu-accent);
+}
+.admin-ton-dossier .admin-table th {
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.admin-ton-dossier .admin-badge-v2 {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Classes NEUVES du socle : dans une couche `admin-dossier`, déclarée ICI donc
+   après `utilities` : les utilitaires Tailwind ne les ajustent PAS (l'ordre des
+   couches n'est pas vérifiable depuis ce fichier). Marges et largeurs se règlent
+   dans le parent ou par un modificateur défini ici. Aucune règle de base à battre. */
+@layer admin-dossier {
+  /* Pastille PLEINE (AdminBadge plein) : texte blanc sur fond foncé. */
+  .admin-badge-plein {
+    color: #fff;
+  }
+  .admin-badge-plein.admin-badge-plein--success {
+    background-color: var(--color-admin-solid-success);
+  }
+  .admin-badge-plein.admin-badge-plein--warning {
+    background-color: var(--color-admin-solid-warning);
+  }
+  .admin-badge-plein.admin-badge-plein--destructive {
+    background-color: var(--color-admin-solid-destructive);
+  }
+  .admin-badge-plein.admin-badge-plein--info {
+    background-color: var(--color-admin-solid-info);
+  }
+  .admin-badge-plein.admin-badge-plein--neutral {
+    background-color: var(--color-admin-solid-neutral);
+  }
+
+  /* Carte « dossier » et blocs colorés. */
+  .admin-carte {
+    background-color: var(--color-admin-paper);
+    border: 1px solid var(--color-admin-border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-admin-1);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .admin-carte-titre {
+    margin: 0 0 12px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-admin-fg);
+  }
+  .admin-bloc {
+    border: 1px solid var(--bloc-border);
+    border-radius: 12px;
+    background-color: var(--bloc-bg);
+    color: var(--color-admin-fg);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .admin-bloc--haut {
+    border-top: 4px solid var(--bloc-accent);
+  }
+  .admin-bloc-titre {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--bloc-title);
+  }
+  .admin-bloc--terracotta {
+    --bloc-bg: var(--color-admin-bloc-terracotta-bg);
+    --bloc-border: var(--color-admin-bloc-terracotta-border);
+    --bloc-accent: var(--color-admin-bloc-terracotta-accent);
+    --bloc-title: var(--color-admin-bloc-terracotta-title);
+  }
+  .admin-bloc--bleu {
+    --bloc-bg: var(--color-admin-bloc-bleu-bg);
+    --bloc-border: var(--color-admin-bloc-bleu-border);
+    --bloc-accent: var(--color-admin-bloc-bleu-accent);
+    --bloc-title: var(--color-admin-bloc-bleu-title);
+  }
+  .admin-bloc--vert {
+    --bloc-bg: var(--color-admin-bloc-vert-bg);
+    --bloc-border: var(--color-admin-bloc-vert-border);
+    --bloc-accent: var(--color-admin-bloc-vert-accent);
+    --bloc-title: var(--color-admin-bloc-vert-title);
+  }
+  .admin-bloc--ambre {
+    --bloc-bg: var(--color-admin-bloc-ambre-bg);
+    --bloc-border: var(--color-admin-bloc-ambre-border);
+    --bloc-accent: var(--color-admin-bloc-ambre-accent);
+    --bloc-title: var(--color-admin-bloc-ambre-title);
+  }
+  .admin-bloc--violet {
+    --bloc-bg: var(--color-admin-bloc-violet-bg);
+    --bloc-border: var(--color-admin-bloc-violet-border);
+    --bloc-accent: var(--color-admin-bloc-violet-accent);
+    --bloc-title: var(--color-admin-bloc-violet-title);
+  }
+  .admin-bloc--gris {
+    --bloc-bg: var(--color-admin-bloc-gris-bg);
+    --bloc-border: var(--color-admin-bloc-gris-border);
+    --bloc-accent: var(--color-admin-bloc-gris-accent);
+    --bloc-title: var(--color-admin-bloc-gris-title);
+  }
+  /* Pastille d'étape numérotée. */
+  .admin-etape {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background-color: var(--color-admin-mocha);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  /* Aperçu d'e-mail : enveloppe De/À/Objet + cadre sandbox de hauteur FIXE
+     (CLS 0). La bascule Ordinateur/Téléphone est en CSS seul (radios cachés). */
+  .admin-apercu-email {
+    border: 1px solid var(--color-admin-border-strong);
+    border-radius: 12px;
+    background-color: var(--color-admin-paper);
+    overflow: hidden;
+  }
+  .admin-apercu-email-enveloppe {
+    margin: 0;
+    padding: 12px 16px;
+    background-color: var(--color-admin-surface-sunken);
+    border-bottom: 1px solid var(--color-admin-border);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    font-size: 14px;
+  }
+  .admin-apercu-email-enveloppe dt {
+    font-weight: 700;
+    color: var(--color-admin-fg-muted);
+  }
+  .admin-apercu-email-enveloppe dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .admin-apercu-email-bascule {
+    position: relative;
+    display: flex;
+    gap: 8px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--color-admin-border);
+  }
+  .admin-apercu-email-bascule input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .admin-apercu-email-bascule label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--color-admin-control-border);
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .admin-apercu-email-bascule input:checked + label {
+    background-color: var(--color-admin-mocha);
+    color: #fff;
+  }
+  .admin-apercu-email-bascule input:focus-visible + label {
+    outline: 3px solid var(--color-admin-ring);
+    outline-offset: 2px;
+  }
+  .admin-apercu-email-cadre {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: 720px;
+    margin: 0 auto;
+    border: 0;
+    background-color: #fff;
+  }
+  .admin-apercu-email:has(input[value="telephone"]:checked) .admin-apercu-email-cadre {
+    max-width: 390px;
+  }
+  @media (max-width: 639.98px) {
+    .admin-apercu-email-cadre {
+      height: 560px;
+    }
+  }
+  /* Lecteur d'e-mail commun (lot I0) : grande hauteur, trois bascules en CSS seul. */
+  .admin-lecteur-email-barre {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--color-admin-border);
+  }
+  .admin-lecteur-email-bascule {
+    display: flex;
+    gap: 8px;
+  }
+  .admin-lecteur-email-choix {
+    position: relative;
+    display: inline-flex;
+  }
+  .admin-lecteur-email-choix input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .admin-lecteur-email-choix label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--color-admin-control-border);
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .admin-lecteur-email-choix input:checked + label {
+    background-color: var(--color-admin-mocha);
+    color: #fff;
+  }
+  .admin-lecteur-email-choix input:focus-visible + label {
+    outline: 3px solid var(--color-admin-ring);
+    outline-offset: 2px;
+  }
+  .admin-lecteur-email-notes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 8px 16px;
+    font-size: 13px;
+    border-top: 1px solid var(--color-admin-border-strong);
+  }
+  .admin-lecteur-email-note {
+    margin: 0;
+  }
+  .admin-lecteur-email-plein-ecran {
+    margin-left: auto;
+    text-decoration: underline;
+  }
+  .admin-lecteur-email-pieces {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .admin-lecteur-email-ouvrir,
+  .admin-lecteur-email-liens a,
+  .admin-lecteur-email-plein-ecran {
+    text-decoration: underline;
+  }
+  .admin-lecteur-email-ouvrir:focus-visible,
+  .admin-lecteur-email-liens a:focus-visible,
+  .admin-lecteur-email-plein-ecran:focus-visible {
+    outline: 3px solid var(--color-admin-ring);
+    outline-offset: 2px;
+  }
+  .admin-lecteur-email-liens {
+    padding: 8px 16px 16px;
+    font-size: 13px;
+    border-top: 1px solid var(--color-admin-border-strong);
+  }
+  .admin-lecteur-email-liens h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .admin-lecteur-email-liens ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .admin-lecteur-email-liens li {
+    overflow-wrap: anywhere;
+    padding: 2px 0;
+  }
+  .admin-lecteur-email-lien-note {
+    color: var(--color-admin-text-muted, inherit);
+  }
+  .admin-lecteur-email-scene {
+    padding: 16px;
+    background-color: var(--color-admin-surface-sunken);
+  }
+  .admin-lecteur-email-cadre {
+    display: block;
+    width: 100%;
+    max-width: 680px;
+    height: max(720px, calc(100dvh - 16rem));
+    margin: 0 auto;
+    border: 0;
+    background-color: #fff;
+  }
+  .admin-lecteur-email-texte {
+    display: none;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 16px;
+    background-color: var(--color-admin-paper);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .admin-lecteur-email:has(input[value="telephone"]:checked) .admin-lecteur-email-cadre,
+  .admin-lecteur-email:has(input[value="telephone"]:checked) .admin-lecteur-email-texte {
+    max-width: 390px;
+  }
+  .admin-lecteur-email:has(input[value="sombre"]:checked) .admin-lecteur-email-cadre {
+    color-scheme: dark;
+    background-color: transparent;
+  }
+  .admin-lecteur-email:has(input[value="texte"]:checked) .admin-lecteur-email-cadre {
+    display: none;
+  }
+  .admin-lecteur-email:has(input[value="texte"]:checked) .admin-lecteur-email-texte {
+    display: block;
+  }
+}
+
+/* =============================================================
+ * « PEAU APPORTEURS » — `.admin-ton-apporteurs` (refonte console des apporteurs, lot 0)
+ *
+ * Posée avec `admin-ton-dossier` par le layout de /apporteurs. Elle ne fait QUE retirer
+ * le bleu de la peau dossier : la couleur de la marque est le terracotta, jamais le bleu.
+ * La peau des clients n'est pas touchée (aucune règle ne la cible).
+ * Doit rester EN FIN DE FICHIER : même spécificité que `.admin-ton-dossier`, elle gagne
+ * par l'ordre.
+ * =============================================================*/
+@layer admin-tokens {
+  .admin-ton-apporteurs {
+    --color-admin-ring: var(--color-admin-accent);
+    --color-admin-info: var(--color-admin-solid-neutral);
+    --color-admin-info-soft: var(--color-admin-neutral-soft);
+    /* Les cartes de chiffres de la peau dossier lisent ces trois jetons « bloc bleu » :
+       on les remet en terracotta ici, plutôt que de réécrire la règle (hors couche). */
+    --color-admin-bloc-bleu-bg: var(--color-admin-bloc-terracotta-bg);
+    --color-admin-bloc-bleu-border: var(--color-admin-bloc-terracotta-border);
+    --color-admin-bloc-bleu-accent: var(--color-admin-bloc-terracotta-accent);
+    --color-admin-bloc-bleu-title: var(--color-admin-bloc-terracotta-title);
+  }
+}
+
+/* Liste de définitions étroite : sous 480 px, libellé au-dessus de la valeur
+   (la colonne `max-content` élargissait la carte au-delà de l'écran). */
+@media (max-width: 480px) {
+  .admin-dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px 0;
+  }
+  .admin-dd {
+    overflow-wrap: anywhere;
+    margin-bottom: 8px;
+  }
+}

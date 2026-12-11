@@ -1,0 +1,63 @@
+/**
+ * L'archive du texte des CGV sorti de vigueur doit rester identique à ce que le client a signé :
+ * son empreinte est celle du cliquet qui verrouillait ce texte avant la v3.
+ */
+import { createHash } from "node:crypto";
+import { describe, it, expect } from "vitest";
+import { CGV_ARCHIVES, texteArchiveCgv } from "@/content/cgv-archives";
+
+describe("cgv-archives", () => {
+  it("la version 2026-11-18 est archivée à l'identique (empreinte du cliquet d'origine)", () => {
+    const fr = CGV_ARCHIVES["2026-11-18"].fr;
+    const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
+    expect(sha).toBe("f01365341d95733c97f4bbba52bc96d4aa7094cc159ae42cf594ed9413a971b2");
+  });
+  it("la version 2026-11-19 est archivée à l'identique (empreinte du cliquet v3)", () => {
+    const fr = CGV_ARCHIVES["2026-11-19"].fr;
+    const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
+    expect(sha).toBe("e00474b466af4504593fe5e0fd1bde46b84cf69045efa86d5e6c0572ea4f67eb");
+  });
+  it("la version 2026-11-21 est archivée à l'identique (empreinte du cliquet de cette version)", () => {
+    const fr = CGV_ARCHIVES["2026-11-21"].fr;
+    const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
+    expect(sha).toBe("736508673f5ab9171c83838c73a9b0282186674ab3871f7df3f804b4f15d5b14");
+  });
+  it("la version 2026-11-26 est archivée à l'identique (empreinte du cliquet de cette version)", () => {
+    const fr = CGV_ARCHIVES["2026-11-26"].fr;
+    const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
+    expect(sha).toBe("759812726cf76bd5c87fcab50a2c307534096478f79a6a5d84f8dbfb1d7c5074");
+  });
+  it("la version 2026-11-27 est archivée à l'identique (empreinte du cliquet de cette version)", () => {
+    const fr = CGV_ARCHIVES["2026-11-27"].fr;
+    const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
+    expect(sha).toBe("e862de3fa32074b9298f5e23e164ea062c197ba6de124277baf1e532e9403d43");
+  });
+  it("la version 2026-11-28 est archivée à l'identique (empreinte du cliquet de cette version)", () => {
+    const fr = CGV_ARCHIVES["2026-11-28"].fr;
+    const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
+    expect(sha).toBe("5ada8e2212a962f2502b30504faf88cd6f9897326e8e612254fb91b2d27d03d9");
+  });
+  it("la version 2026-11-29 est archivée à l'identique (empreinte du cliquet de cette version)", () => {
+    const fr = CGV_ARCHIVES["2026-11-29"].fr;
+    const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
+    expect(sha).toBe("8179aecd6519eb4c3456f09f36aba1858246d04b7a661c2b72d6acad2e2a9841");
+  });
+  it("la version 2026-11-30 est archivée à l'identique (empreinte du cliquet de cette version)", () => {
+    const fr = CGV_ARCHIVES["2026-11-30"].fr;
+    const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
+    expect(sha).toBe("e26c43f0d48ada7eb7727fdd8396cc75ab2bc37c16c4715b1f555674017e0104");
+  });
+  it("la version 2026-12-05 est archivée à l'identique (texte de main avant la règle des 10 000 €)", () => {
+    const fr = CGV_ARCHIVES["2026-12-05"].fr;
+    const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
+    expect(sha).toBe("f4d393741b5bb673caf5efabcfa1dca604ac3f1d6e6b00a27d9bb0cfbb614412");
+    expect(texteArchiveCgv("2026-12-05")?.libelle).toBe("5 décembre 2026");
+  });
+  it("texteArchiveCgv rend le libellé de la version 2026-11-19", () => {
+    expect(texteArchiveCgv("2026-11-19")?.libelle).toBe("19 novembre 2026");
+  });
+  it("texteArchiveCgv rend le texte d'une version archivée, null sinon", () => {
+    expect(texteArchiveCgv("2026-11-18")?.libelle).toBe("18 novembre 2026");
+    expect(texteArchiveCgv("2026-10-04")).toBeNull();
+  });
+});

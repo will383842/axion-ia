@@ -1,0 +1,47 @@
+{
+  "title": "De l'artisan à l'ETI : une bannière pour toutes les tailles",
+  "alt": "Bandeau Audit IA, grand titre, cartes Artisans (marteau), Commerçants (boutique), TPE (groupe), PME et ETI (immeubles)",
+  "caption": "Utile pour illustrer une page qui s'adresse à toutes les tailles d'entreprise, de l'artisan à l'ETI. Les textes sont coupés sur les bords gauche et droit.",
+  "description": "Vous jonglez entre devis, factures et relances, et ces nouveaux outils vous semblent faits pour les grands groupes ? Sur cette bannière, un bandeau orange marqué Audit IA surmonte un grand titre et un court texte. Un encadré bleu orné d'une cible complète la partie gauche. À droite, une rangée de cartes : Artisans avec un marteau, Commerçants avec une boutique, TPE avec un groupe. Les cartes PME et ETI montrent des immeubles, et celle de droite est coupée. Les cartes portent de courtes phrases, et le texte de gauche est rogné au bord. Quand vous portez tout sur vos épaules, vous vous dites vite que ce n'est pas pour vous. Les soirées passent dans les papiers, et les relances attendent. Le but : passer moins de soirées dans la paperasse et gagner du temps sur vos devis et vos relances. L'IA peut y aider, avec des outils comme ChatGPT ou Claude, réglés pour votre métier. On commence par une journée, dans vos locaux, sans rien de technique à préparer. Le matin, l'audit, c'est-à-dire un état des lieux de votre façon de travailler, repère vos priorités. L'après-midi, votre équipe se forme sur vos vrais dossiers, avec une attestation par participant. Parlons-en : écrivez-nous (/fr/contact). Pour commencer : la Journée IA (/fr/journee-ia).",
+  "aiSummary": "Cette bannière montre que l'accompagnement d'Axion-IA s'adresse aux artisans, commerçants, TPE, PME et ETI, quel que soit leur secteur. Pour une petite entreprise, on commence par une journée dans vos locaux, à partir de vos vrais dossiers.",
+  "metaTitle": "Bannière Audit IA : de l'artisan à l'ETI",
+  "metaDescription": "Un marteau pour les artisans, une boutique pour les commerçants, des immeubles pour PME et ETI : une bannière qui parle à toutes les tailles d'entreprise.",
+  "ogTitle": "De l'artisan à l'ETI, une bannière pour toutes les tailles",
+  "ogDescription": "Des cartes illustrées pour les artisans, les commerçants, les TPE, les PME et les ETI. Pour une petite entreprise : moins de soirées dans les papiers.",
+  "embedTitle": "Bannière Audit IA avec les cartes Artisans, Commerçants, TPE, PME et ETI",
+  "keywordsPrimary": "IA pour petites entreprises",
+  "keywordsSecondary": [
+    "IA pour artisans",
+    "IA pour commerçants",
+    "Journée IA",
+    "moins de paperasse",
+    "gagner du temps sur les devis",
+    "accompagnement partout en France"
+  ],
+  "liens": ["/fr/journee-ia", "/fr/contact"],
+  "faq": [
+    {
+      "question": "Ces outils sont-ils vraiment pour une petite entreprise ?",
+      "reponse": "Oui. On part de votre quotidien : devis, factures, relances. Le but est de vous faire passer moins de soirées dans les papiers, avec des outils réglés pour votre métier."
+    },
+    {
+      "question": "Faut-il préparer quelque chose avant de commencer ?",
+      "reponse": "Rien de technique. On vient dans vos locaux et on part de vos vrais dossiers. L'audit, c'est-à-dire un état des lieux de votre façon de travailler, se fait avec vous."
+    },
+    {
+      "question": "Par où commencer ?",
+      "reponse": "Par la Journée IA. Le matin, on fait le point avec vous sur vos priorités. L'après-midi, votre équipe se forme sur ses propres dossiers, avec une attestation par participant."
+    },
+    {
+      "question": "Puis-je réutiliser cette image ?",
+      "reponse": "Oui, elle est publiée sous licence Creative Commons CC BY. Vous pouvez la réutiliser en créditant « AXION IA SAS »."
+    }
+  ],
+  "angle": {
+    "profil": "TPE",
+    "situation": "Le dirigeant d'une petite entreprise, pris par les devis et la paperasse, pense que l'IA est réservée aux grands groupes",
+    "secteur": "aucun",
+    "processus": ["paperasse-facturation", "devis-relances"],
+    "offre": "journeeIa"
+  }
+}

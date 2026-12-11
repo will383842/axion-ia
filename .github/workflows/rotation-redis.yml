@@ -1,0 +1,483 @@
+# Rotation du mot de passe Redis de production.
+#
+# 🔑 CE QU'IL A FALLU DEUX HEURES POUR COMPRENDRE (2026-09-22).
+# `PATCH /api/v1/databases/{uuid}` avec `{"redis_password": …}` répond **200 et
+# n'écrit rien**. Ce n'est pas un caprice de l'API : dans le modèle
+# `StandaloneRedis`, `redis_password` est un **attribut calculé en LECTURE
+# SEULE** — un `Attribute` avec un `get` et pas de `set` (ligne 395) — qui va
+# lire la variable d'environnement `REDIS_PASSWORD` de la ressource. La colonne
+# n'existe même pas en base : une écriture directe rend
+# « column "redis_password" of relation "standalone_redis" does not exist ».
+# Le contrôleur, lui, liste le champ dans ses `$allowedFields` et le documente
+# dans son schéma OpenAPI. **L'API expose donc un champ qu'elle ne peut
+# structurellement pas écrire, et répond 200.**
+#
+# Quatre lancements ont cru avoir tourné le mot de passe. Aucun ne l'avait fait,
+# et le troisième a mis la production en « redis: error » pendant onze minutes.
+#
+# 🔑 LA BONNE PORTE est `PATCH /api/v1/databases/{uuid}/envs`, qui écrit la
+# variable `REDIS_PASSWORD` — celle que l'accesseur lit et que `StartRedis`
+# reporte sur la ligne de commande du conteneur. Et cette porte-là se **relit** :
+# le GET des variables rend leur valeur, donc l'écriture se PROUVE au lieu de se
+# supposer. C'est la première fois de toute cette affaire qu'on dispose d'un
+# oracle direct.
+#
+name: Sécurité · rotation du mot de passe Redis
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Taper exactement TOURNER pour confirmer (les e-mails et les crons seront retardés de quelques minutes)"
+        required: true
+        type: string
+      redis_uuid:
+        description: "UUID de la base Redis dans Coolify (= son nom d'hôte)"
+        required: true
+        default: "hdfknlij6yqebr09p379m9q6"
+        type: string
+      etat_de_depart:
+        description: "sain = refuser de tourner si Redis ne répond pas déjà (défaut). deja-en-panne = RÉPARER un désaccord en cours."
+        required: true
+        default: "sain"
+        type: choice
+        options:
+          - sain
+          - deja-en-panne
+
+permissions:
+  contents: read
+
+jobs:
+  tourner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # ── 1. PRÉAMBULE : tout vérifier AVANT de rien changer ──────────────
+      - name: Confirmation explicite
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          if [ "$CONFIRMATION" != "TOURNER" ]; then
+            echo "::error::Confirmation absente ou incorrecte. Rien n'a été modifié."
+            exit 1
+          fi
+
+      - name: Les quatre accès existent
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+        run: |
+          set -euo pipefail
+          for v in COOLIFY_API_TOKEN COOLIFY_URL COOLIFY_APP_UUID COOLIFY_WORKER_APP_UUID; do
+            if [ -z "${!v:-}" ]; then
+              echo "::error::Secret $v absent. Rien n'a été modifié."
+              exit 1
+            fi
+          done
+          echo "Les quatre secrets sont présents."
+
+      - name: La base Redis existe et l'API accepte de l'écrire
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          REDIS_UUID: ${{ inputs.redis_uuid }}
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -m 20 -o /tmp/db -w "%{http_code}" \
+            -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+            "${COOLIFY_URL}/api/v1/databases/${REDIS_UUID}")
+          if [ "$code" != "200" ]; then
+            echo "::error::La base ${REDIS_UUID} est introuvable (HTTP $code). Rien n'a été modifié."
+            exit 1
+          fi
+          # 🔴 CE CONTRÔLE A DÉJÀ ÉTÉ FAUX DEUX FOIS, et les deux erreurs sont la
+          # même erreur : chercher la preuve d'une ÉCRITURE dans une LECTURE.
+          #   • run 35703761957 — exigeait « redis_password » dans la réponse GET.
+          #     Une API ne rend jamais un champ secret : le workflow refusait de
+          #     tourner pour une raison inexistante.
+          #   • run 35720918385 — exigeait que `config_hash` bouge après le PATCH.
+          #     Il ne bouge pas : cette route ne le recalcule pas. Le PATCH, lui,
+          #     **avait bien écrit** (`$database->update($request->all())`,
+          #     DatabasesController::update_by_uuid). La garde a donc déclaré un
+          #     échec sur une écriture réussie — le pire des deux mondes, car elle
+          #     a laissé le mot de passe stocké et le conteneur en désaccord.
+          #
+          # 🔑 La bonne preuve est ailleurs, et elle est SPÉCIFIQUE à cette API :
+          # Coolify refuse tout champ hors liste blanche par un **422 « This field
+          # is not allowed »**, AVANT la moindre écriture. Donc si — et seulement
+          # si — on constate en direct que l'API sait dire 422 sur un nom
+          # inventé, alors un 200 sur `redis_password` prouve que le champ a été
+          # accepté. C'est ce que fait le canari ci-dessous. Il n'écrit rien :
+          # il est rejeté par construction.
+          type_base=$(jq -r '.database_type // "inconnu"' /tmp/db)
+          case "$type_base" in
+            *redis*) : ;;
+            *) echo "::error::La base ${REDIS_UUID} est de type « $type_base », pas redis. Rien n'a été modifié."; exit 1 ;;
+          esac
+          code_canari=$(curl -sS -m 30 -o /tmp/canari -w "%{http_code}" -X PATCH             -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" -H "Content-Type: application/json"             -d '{"champ_qui_n_existe_pas_canari": "x"}'             "${COOLIFY_URL}/api/v1/databases/${REDIS_UUID}")
+          if [ "$code_canari" != "422" ]; then
+            echo "::error::Canari : un champ inventé a reçu $code_canari au lieu de 422."
+            echo "::error::Cette API n'écarte donc PAS les champs inconnus, et un 200 sur"
+            echo "::error::« redis_password » ne prouverait rien. Rien n'a été modifié."
+            echo "::error::Réponse : $(head -c 300 /tmp/canari)"
+            exit 1
+          fi
+          echo "Base Redis trouvée (type $type_base). Canari : l'API rend bien 422 sur un champ inconnu."
+
+          # 🔴 PIÈGE VOISIN, lu dans StartRedis::generate_environment_variables.
+          # Si la ressource Redis porte une variable « REDIS_PASSWORD » **partagée**
+          # (`is_shared`), Coolify fait l'inverse de ce qu'on attend au démarrage :
+          # il ÉCRASE `redis_password` avec la valeur de la variable. Notre écriture
+          # serait donc défaite au restart, Redis repartirait sur un autre mot de
+          # passe que celui donné aux applications, et on ne s'en apercevrait qu'à
+          # la panne. On regarde AVANT.
+          code_envs=$(curl -sS -m 20 -o /tmp/envs -w "%{http_code}"             -H "Authorization: Bearer ${COOLIFY_API_TOKEN}"             "${COOLIFY_URL}/api/v1/databases/${REDIS_UUID}/envs" || echo 000)
+          if [ "$code_envs" = "200" ]; then
+            partagee=$(jq -r '[.[] | select(.key=="REDIS_PASSWORD" and (.is_shared==true))] | length' /tmp/envs 2>/dev/null || echo 0)
+            if [ "${partagee:-0}" != "0" ]; then
+              echo "::error::La base porte une variable REDIS_PASSWORD PARTAGÉE. Au redémarrage,"
+              echo "::error::Coolify écraserait le mot de passe qu'on vient d'écrire avec la sienne."
+              echo "::error::Il faut tourner la variable partagée, pas le champ. Rien n'a été modifié."
+              exit 1
+            fi
+            echo "Aucune variable REDIS_PASSWORD partagée : le champ fera autorité au démarrage."
+          else
+            echo "::notice::Liste des variables de la base indisponible (HTTP $code_envs)."
+            echo "::notice::Le cas « REDIS_PASSWORD partagée » n'a pas pu être écarté d'avance ;"
+            echo "::notice::il reste couvert par la vérification healthz de la dernière étape."
+          fi
+
+      - name: Santé de DÉPART (le témoin de la comparaison finale)
+        env:
+          ETAT_DE_DEPART: ${{ inputs.etat_de_depart }}
+        run: |
+          set -euo pipefail
+          # 🔑 Sans cette mesure, un « redis: ok » à l'arrivée ne prouverait rien :
+          # il faut savoir que c'était ok AVANT, sinon on ne sait pas si on a
+          # réparé, cassé, ou rien fait du tout.
+          sante=$(curl -sS -m 20 https://axion-ia.com/api/healthz || echo '{}')
+          echo "healthz avant : $sante"
+          etat=$(echo "$sante" | jq -r '.redis // "absent"')
+          if [ "$etat" = "ok" ]; then
+            echo "Redis répond avant la rotation : la comparaison finale aura un témoin."
+            exit 0
+          fi
+          # 🔴 CETTE GARDE A BLOQUÉ SA PROPRE RÉPARATION (run 35729601528, 22/09).
+          # Elle refuse de tourner un mot de passe sur un système en panne — c'est
+          # juste quand on rote par hygiène, et exactement faux quand la panne EST
+          # un désaccord de mot de passe : le seul remède est alors de réécrire la
+          # même valeur aux trois endroits, c'est-à-dire de relancer ce workflow.
+          #
+          # 🔑 Une garde qui ne peut pas être levée délibérément n'est pas une
+          # garde, c'est une impasse. On la lève par une DÉCLARATION explicite,
+          # pas par un contournement : l'opérateur dit dans quel état il trouve le
+          # système, et le journal garde cette déclaration.
+          if [ "${ETAT_DE_DEPART}" = "deja-en-panne" ]; then
+            echo "::warning::Redis répond « $etat » et le lancement déclare « déjà en panne »."
+            echo "::warning::Mode RÉPARATION : on réécrit la même valeur aux trois endroits."
+            exit 0
+          fi
+          echo "::error::Redis n'est PAS sain avant la rotation (« $etat »). On ne tourne pas un"
+          echo "::error::mot de passe sur un système déjà en panne : on ne saurait plus quoi"
+          echo "::error::attribuer à quoi. Si la panne EST le mot de passe, relancer avec"
+          echo "::error::etat_de_depart = deja-en-panne."
+          exit 1
+
+      # ── 2. LE MOT DE PASSE, FABRIQUÉ ICI ────────────────────────────────
+      - name: Fabriquer le nouveau mot de passe (jamais affiché)
+        id: secret
+        run: |
+          set -euo pipefail
+          # 64 caractères alphanumériques : même forme que celui de Coolify, et
+          # aucun caractère qui demanderait un échappement dans une URL — un
+          # arobase, un deux-points ou une barre couperait la chaîne en deux.
+          #
+          # 🔴 PAS DE TUYAU ICI, ET C'EST LE FOND DU CORRECTIF (run 35711230444).
+          # `tr -dc … </dev/urandom | head -c 64` échoue sous `pipefail` : `head`
+          # ferme le tuyau dès le 64ᵉ caractère, `tr` reçoit un « broken pipe »,
+          # et le code de sortie du tuyau devient celui de `tr`. Le mot de passe
+          # était pourtant CORRECTEMENT fabriqué — l'échec portait sur la
+          # plomberie, pas sur le résultat.
+          #
+          # 🔑 `openssl rand -hex 32` rend 64 caractères hexadécimaux en une
+          # seule commande : pas de tuyau, pas de signal, 256 bits d'entropie.
+          nouveau=$(openssl rand -hex 32)
+          if [ "${#nouveau}" -ne 64 ]; then
+            echo "::error::Génération ratée (${#nouveau} caractères). Rien n'a été modifié."
+            exit 1
+          fi
+          echo "::add-mask::$nouveau"
+          echo "mdp=$nouveau" >> "$GITHUB_OUTPUT"
+          echo "Mot de passe fabriqué : 64 caractères alphanumériques (masqué)."
+
+      # ── 3. ÉCRITURE : Redis d'abord, puis les deux applications ─────────
+      - name: Écrire le mot de passe dans la VARIABLE (une seule, vérifiée)
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          REDIS_UUID: ${{ inputs.redis_uuid }}
+          MDP: ${{ steps.secret.outputs.mdp }}
+        run: |
+          set -euo pipefail
+          # On écrit la VARIABLE `REDIS_PASSWORD`, pas le champ `redis_password`
+          # du modèle : ce dernier est un accesseur en lecture seule (voir l'en-tête
+          # du fichier). C'est la variable que l'accesseur lit et que `StartRedis`
+          # reporte sur la ligne de commande du conteneur.
+          payload=$(jq -nc --arg v "$MDP" '{
+            key: "REDIS_PASSWORD", value: $v,
+            is_preview: false, is_literal: false, is_multiline: false, is_shown_once: false
+          }')
+          code=$(curl -sS -m 30 -o /tmp/resp -w "%{http_code}" -X PATCH             -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" -H "Content-Type: application/json"             -d "$payload" "${COOLIFY_URL}/api/v1/databases/${REDIS_UUID}/envs")
+          if [ "${code:0:1}" != "2" ]; then
+            # La variable n'existe peut-être pas encore : on la crée.
+            code=$(curl -sS -m 30 -o /tmp/resp -w "%{http_code}" -X POST               -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" -H "Content-Type: application/json"               -d "$payload" "${COOLIFY_URL}/api/v1/databases/${REDIS_UUID}/envs")
+          fi
+          if [ "${code:0:1}" != "2" ]; then
+            echo "::error::Écriture de REDIS_PASSWORD refusée (HTTP $code) : $(head -c 300 /tmp/resp)"
+            echo "::error::Rien d'autre n'a été modifié."
+            exit 1
+          fi
+
+          # 🔴 LA RELECTURE EST IMPOSSIBLE, ET C'EST MESURÉ (run 35788627369).
+          # Le GET des variables d'une base rend leurs CLÉS mais pas leurs
+          # VALEURS : le modèle masque les champs sensibles en sérialisation, et
+          # il faut un jeton portant `read:sensitive` pour les voir. Le nôtre ne
+          # l'a pas. `config_hash` ne sert pas davantage : il n'est recalculé
+          # qu'au DÉMARRAGE de la base (`isConfigurationChanged`), jamais à
+          # l'écriture d'une variable.
+          #
+          # 🔑 On vérifie donc ici ce qui est vérifiable — l'API a répondu 2xx et
+          # il existe EXACTEMENT une variable REDIS_PASSWORD — et la vraie preuve
+          # est reportée à l'étape suivante, où l'on redémarre Redis et où l'on
+          # S'AUTHENTIFIE auprès de lui.
+          #
+          # ⚠️ Un doublon serait pire qu'une absence : `StartRedis` parcourt les
+          # variables dans l'ordre et pourrait retenir l'ancienne.
+          sleep 2
+          curl -sS -m 25 -o /tmp/envs.json \
+            -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+            "${COOLIFY_URL}/api/v1/databases/${REDIS_UUID}/envs"
+          combien=$(jq '[.[] | select(.key == "REDIS_PASSWORD")] | length' /tmp/envs.json)
+          if [ "$combien" != "1" ]; then
+            echo "::error::$combien variable(s) REDIS_PASSWORD sur la ressource, il en faut exactement une."
+            echo "::error::Un doublon rendrait le démarrage de Redis imprévisible. On s'arrête AVANT"
+            echo "::error::de toucher aux applications — elles sont intactes."
+            exit 1
+          fi
+          echo "REDIS_PASSWORD écrit (HTTP $code), une seule variable de ce nom."
+
+      - name: Accès SSH au serveur (pour PROUVER l'écriture)
+        env:
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${HETZNER_SSH_KEY:-}" ]; then
+            echo "::error::HETZNER_SSH_KEY absent : on ne pourrait prouver l'écriture que par un"
+            echo "::error::code de retour, ce qui ne prouve rien. On s'arrête — applications intactes."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Redémarrer Redis et PROUVER qu'il a pris le nouveau mot de passe
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          REDIS_UUID: ${{ inputs.redis_uuid }}
+          MDP: ${{ steps.secret.outputs.mdp }}
+        run: |
+          set -euo pipefail
+          # 🔑 CETTE ÉTAPE EST SANS DANGER, ET C'EST LE POINT DE TOUTE LA
+          # RÉORGANISATION. On redémarre Redis AVANT de toucher aux applications :
+          #   • si l'écriture a pris, Redis repart sur le nouveau mot de passe et
+          #     les applications décrochent — le temps qu'on les redéploie, juste
+          #     après ;
+          #   • si l'écriture n'a PAS pris, Redis repart sur l'ANCIEN, les
+          #     applications ne s'aperçoivent de rien, et on s'arrête sans avoir
+          #     rien cassé.
+          # Le seul cas où l'on touche aux applications est donc celui où l'on a
+          # la PREUVE que Redis a changé.
+          echo "── Redémarrage de la base (Stop + Start : la variable est relue au démarrage)"
+          code=$(curl -sS -m 30 -o /tmp/r -w "%{http_code}" -X POST \
+            -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" -H "Accept: application/json" \
+            "${COOLIFY_URL}/api/v1/databases/${REDIS_UUID}/restart")
+          if [ "${code:0:1}" != "2" ]; then
+            echo "::error::Redémarrage refusé (HTTP $code) : $(head -c 300 /tmp/r)"
+            echo "::error::Les applications sont intactes."
+            exit 1
+          fi
+          echo "restart → $code"
+
+          echo "── Preuve : on s'authentifie auprès de Redis avec le nouveau mot de passe"
+          for i in $(seq 1 24); do
+            sleep 10
+            pong=$(ssh -o BatchMode=yes -o ConnectTimeout=15 root@178.105.55.15 \
+              "docker exec ${REDIS_UUID} redis-cli --no-auth-warning -a '$MDP' ping" 2>&1 | tr -d '\r' | tail -1)
+            echo "  essai $i : $pong"
+            if [ "$pong" = "PONG" ]; then
+              echo "Redis a adopté le nouveau mot de passe. On peut tourner les applications."
+              exit 0
+            fi
+          done
+          echo "::error::Après quatre minutes, Redis n'accepte toujours pas le nouveau mot de passe."
+          echo "::error::L'écriture de la variable n'a donc pas pris — l'API avait pourtant répondu 2xx."
+          echo "::error::Redis tourne sur son ANCIENNE valeur et les applications fonctionnent :"
+          echo "::error::rien n'est cassé, rien n'a été modifié de leur côté."
+          exit 1
+
+      - name: Écrire REDIS_URL dans le SITE et le WORKER
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+          REDIS_UUID: ${{ inputs.redis_uuid }}
+          MDP: ${{ steps.secret.outputs.mdp }}
+        run: |
+          set -euo pipefail
+          url="redis://default:${MDP}@${REDIS_UUID}:6379/0"
+          echo "::add-mask::$url"
+          # ⚠️ is_preview:false — on ne touche jamais la ligne Preview, comme
+          # pour le jeton Calendly : un déploiement éphémère n'a rien à faire
+          # dans le Redis de production.
+          payload=$(jq -nc --arg value "$url" '{
+            key: "REDIS_URL",
+            value: $value,
+            is_preview: false,
+            is_literal: false,
+            is_multiline: false,
+            is_shown_once: false
+          }')
+          ecrire() {
+            local uuid="$1" nom="$2" code
+            code=$(curl -sS -m 20 -o /tmp/resp -w "%{http_code}" -X PATCH \
+              -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" -H "Content-Type: application/json" \
+              -d "$payload" "${COOLIFY_URL}/api/v1/applications/${uuid}/envs")
+            if [ "$code" = "200" ] || [ "$code" = "201" ]; then echo "$nom : écrit ($code)"; return 0; fi
+            code=$(curl -sS -m 20 -o /tmp/resp -w "%{http_code}" -X POST \
+              -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" -H "Content-Type: application/json" \
+              -d "$payload" "${COOLIFY_URL}/api/v1/applications/${uuid}/envs")
+            if [ "$code" = "200" ] || [ "$code" = "201" ]; then echo "$nom : créé ($code)"; return 0; fi
+            echo "::error::$nom : écriture impossible ($code) : $(head -c 300 /tmp/resp)"
+            return 1
+          }
+          # 🔴 Les DEUX ou rien. Si la seconde échoue, on le dit très fort : le
+          # système est alors dans l'état le plus dangereux — Redis a un nouveau
+          # mot de passe, une seule application le connaît.
+          ecrire "$COOLIFY_APP_UUID" "site"
+          if ! ecrire "$COOLIFY_WORKER_APP_UUID" "worker"; then
+            echo "::error::ÉTAT INCOHÉRENT : le site a la nouvelle URL, pas le worker."
+            echo "::error::Relancer ce workflow immédiatement, ou corriger le worker à la main."
+            exit 1
+          fi
+
+      # ── 4. APPLIQUER, puis MESURER ──────────────────────────────────────
+      - name: Redéployer les deux applications
+        id: appliquer
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+          REDIS_UUID: ${{ inputs.redis_uuid }}
+        run: |
+          set -euo pipefail
+          # 🔴 CE BLOC A DÉJÀ ÉCHOUÉ EN SILENCE (run 35728174752, 22/09). Les trois
+          # appels partaient en GET, Coolify répondait **405** aux trois, et le
+          # `|| true` avalait tout : rien n'a redémarré, et l'étape suivante a
+          # déclaré la rotation réussie quinze secondes plus tard.
+          #
+          # 🔑 La réponse était DÉJÀ dans le dépôt : `deploy-coolify.yml` porte
+          # depuis le 28/08 le commentaire « /api/v1/deploy est passé de GET à
+          # POST … répond 405 sur un GET ». On copie donc l'appel qui marche, et
+          # surtout : **plus un seul `|| true` sur un appel qui modifie**.
+          echo "── Applications (deploy, PAS restart : Restart ne recharge pas les variables)"
+          # 🔑 La fonction n'écrit PAS son résultat sur la sortie standard, et
+          # personne ne la met dans un tuyau : `x=$(f | tail -1)` rend le code de
+          # sortie de `tail`, donc **zéro**, quoi qu'ait fait `f`. C'est la même
+          # famille d'erreur que le `|| true` d'hier — un échec qui traverse la
+          # garde sans la faire rougir.
+          deployer() {
+            uuid="$1"; nom="$2"
+            rep=$(curl -sS -m 30 -X POST               -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" -H "Accept: application/json"               --data-urlencode "uuid=${uuid}" --data-urlencode "force=true"               "${COOLIFY_URL}/api/v1/deploy")
+            du=$(printf '%s' "$rep" | grep -oE '"deployment_uuid":"[^"]+"' | head -1 | cut -d'"' -f4 || true)
+            if [ -z "$du" ]; then
+              echo "::error::$nom : Coolify n'a pas rendu de deployment_uuid : $(printf '%s' "$rep" | head -c 300)"
+              echo "::error::Redis a redémarré avec le NOUVEAU mot de passe et $nom ne s'est pas"
+              echo "::error::redéployé : ce côté-là est en panne. Relancer ce workflow."
+              exit 1
+            fi
+            echo "$nom : déploiement $du"
+            printf '%s' "$du" > "/tmp/du_$nom"
+          }
+          deployer "$COOLIFY_APP_UUID" "site"
+          deployer "$COOLIFY_WORKER_APP_UUID" "worker"
+          echo "du_site=$(cat /tmp/du_site)" >> "$GITHUB_OUTPUT"
+          echo "du_worker=$(cat /tmp/du_worker)" >> "$GITHUB_OUTPUT"
+
+      - name: Vérifier — les DEUX conteneurs portent la valeur, puis healthz
+        env:
+          REDIS_UUID: ${{ inputs.redis_uuid }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+          MDP: ${{ steps.secret.outputs.mdp }}
+        run: |
+          set -euo pipefail
+          # 🔴 ON NE SUIT PLUS LA COMPTABILITÉ DES DÉPLOIEMENTS (run 35788924673).
+          # `GET /api/v1/deployments/{uuid}` rend un objet où le PREMIER champ
+          # « status » est celui de l'APPLICATION (« running:healthy »), pas celui
+          # du déploiement. La garde attendait « finished », ne l'a jamais vu, et
+          # a déclaré un échec alors que la rotation était parfaitement réussie —
+          # un faux négatif de plus, pour avoir lu à côté.
+          #
+          # 🔑 On mesure l'EFFET, sur le serveur : les deux conteneurs doivent
+          # porter le nouveau mot de passe. C'est ce qu'on veut savoir, et cela ne
+          # dépend d'aucun vocabulaire d'API.
+          # 🔴 `tr -d '\n'` CÔTÉ SERVEUR, ET CE N'EST PAS UN DÉTAIL. `printenv`
+          # rend la valeur SUIVIE d'un retour à la ligne ; `sha256sum` le prend
+          # dans son calcul. Sans ce `tr`, l'empreinte distante ne coïncide
+          # JAMAIS avec celle d'ici (calculée par `printf '%s'`, sans saut de
+          # ligne) : la garde échouerait à tous les coups, sur une rotation
+          # parfaitement réussie. Vérifié à la main dans les deux sens le 22/09 —
+          # f9f3124ad5cf avec le saut de ligne, bcde250ea2b9 sans.
+          attendu=$(printf '%s' "$MDP" | sha256sum | cut -c1-12)
+          echo "Empreinte attendue : $attendu"
+          ok=0
+          for i in $(seq 1 60); do
+            rapport=$(ssh -o BatchMode=yes -o ConnectTimeout=15 root@178.105.55.15 \
+              "for p in ${COOLIFY_APP_UUID} ${COOLIFY_WORKER_APP_UUID}; do c=\$(docker ps --format '{{.Names}}' | grep \"^\$p\" | head -1); if [ -z \"\$c\" ]; then echo absent; else docker exec \$c printenv REDIS_URL 2>/dev/null | sed -E 's#^redis://[^:]*:([^@]*)@.*#\1#' | tr -d '\n' | sha256sum | cut -c1-12; fi; done" 2>/dev/null | tr -d '\r' || true)
+            site=$(printf '%s\n' "$rapport" | sed -n '1p')
+            worker=$(printf '%s\n' "$rapport" | sed -n '2p')
+            echo "  essai $i : site=$site worker=$worker"
+            if [ "$site" = "$attendu" ] && [ "$worker" = "$attendu" ]; then ok=1; break; fi
+            sleep 15
+          done
+          if [ "$ok" != "1" ]; then
+            echo "::error::Après quinze minutes, les conteneurs ne portent pas tous les deux le"
+            echo "::error::nouveau mot de passe. Redis, lui, l'a adopté : les e-mails et les crons"
+            echo "::error::sont ARRÊTÉS du côté qui n'a pas suivi."
+            echo "::error::Relancer ce workflow — il converge depuis n'importe quel état."
+            exit 1
+          fi
+          echo "Les deux conteneurs portent la nouvelle valeur."
+
+          verts=0
+          for i in $(seq 1 30); do
+            etat=$(curl -sS -m 15 https://axion-ia.com/api/healthz | jq -r '.redis // "injoignable"' || echo injoignable)
+            echo "  santé $i : redis=$etat"
+            if [ "$etat" = "ok" ]; then verts=$((verts+1)); else verts=0; fi
+            if [ "$verts" -ge 3 ]; then
+              echo "Rotation terminée : Redis et les deux applications portent le nouveau mot de passe."
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Les conteneurs portent la bonne valeur mais healthz ne se stabilise pas."
+          echo "::error::Regarder les journaux des deux applications."
+          exit 1

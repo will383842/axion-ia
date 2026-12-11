@@ -1,0 +1,274 @@
+// Challenges d'apporteurs — les primes d'un challenge, à valider ou refuser par le dirigeant.
+// Liste triée par NOM d'apporteur, jamais par nombre de journées. Aucun rang, aucune médaille,
+// aucun « top » : chaque apporteur au seuil gagne la même prime.
+
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
+import { AdminBadge, AdminCard, AdminPageHeader, AdminTable } from "@/components/admin/ui";
+import type { AdminTableColumn } from "@/components/admin/ui";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import {
+  confirmerReprisePrimeAction,
+  garderPrimeAction,
+  refuserPrimeAction,
+  relancerConstatAction,
+  validerPrimeAction,
+} from "@/features/apporteurs-reseau/actions-primes-console";
+import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
+import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
+import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
+import { gardeLectureEchanges } from "@/features/dossier-client/acces";
+import { decryptPii } from "@/lib/pii-crypto";
+import { prisma } from "@/lib/prisma";
+import { peutEngager } from "@/server/auth/habilitations";
+
+export const dynamic = "force-dynamic";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const dateFr = (iso: string) => iso.split("-").reverse().join("/");
+
+const LIBELLE_STATUT: Readonly<Record<string, string>> = {
+  a_valider: "À valider",
+  validee: "Validée",
+  refusee: "Refusée",
+  a_reprendre: "À reprendre",
+  reprise: "Reprise",
+};
+
+const TON_STATUT: Readonly<Record<string, "neutral" | "warning" | "success" | "destructive">> = {
+  a_valider: "warning",
+  validee: "success",
+  refusee: "destructive",
+  a_reprendre: "warning",
+  reprise: "neutral",
+};
+
+const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
+  validee: "Prime validée : la commission part au prochain passage horaire.",
+  refusee: "Prime refusée.",
+  reprise: "Reprise confirmée : la commission de la prime est reprise, l'apporteur est prévenu.",
+  gardee: "Prime gardée : la commission reprend son cours.",
+  constat: "Constat relancé.",
+};
+
+const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
+  eteint: "La validation des primes est éteinte.",
+  session: "Session expirée : reconnectez-vous.",
+  role: "Seul un super administrateur peut valider ou refuser une prime.",
+  inconnu: "Prime introuvable.",
+  deja_decidee: "Cette prime a déjà été décidée.",
+  commission_non_gardable:
+    "La commission de cette prime n'est plus gardable (annulée, retenue ou déjà reprise) : confirmez la reprise pour terminer la prime.",
+  contrat: "Aucun contrat en cours au jour d'atteinte du seuil.",
+  registre: "L'entreprise n'est pas active au registre public.",
+  sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
+  litige: "Une commission retenue est en litige.",
+  challenge_annule: "Ce challenge a été archivé avant de commencer : aucune prime n'est due.",
+  source: "Le recompte est indisponible.",
+  constat_source:
+    "Le constat n'a pas pu être relancé : une source de données est indisponible. Aucune prime n'a été modifiée. Réessayez plus tard.",
+  constat_technique: "Le constat n'a pas pu être relancé. Réessayez plus tard.",
+  motif: "Indiquez un motif de 3 à 300 caractères.",
+  compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
+  reprise_impossible: "La reprise n'a pas pu être enregistrée.",
+  technique: "Validation impossible. Réessayez.",
+};
+
+const texte = (code: string | undefined, table: Readonly<Record<string, string>>): string | null =>
+  code !== undefined && Object.hasOwn(table, code) ? (table[code] ?? null) : null;
+
+interface LignePrime {
+  id: string;
+  nom: string;
+  nbJournees: number;
+  atteintLe: string;
+  statut: string;
+}
+
+const colonnes: ReadonlyArray<AdminTableColumn<LignePrime>> = [
+  { key: "apporteur", header: "Apporteur", cell: (l) => l.nom || "Apporteur" },
+  { key: "journees", header: "Journées retenues", cell: (l) => l.nbJournees, align: "right" },
+  { key: "atteintLe", header: "Jour d'atteinte", cell: (l) => l.atteintLe },
+  {
+    key: "statut",
+    header: "Statut",
+    cell: (l) => (
+      <AdminBadge tone={TON_STATUT[l.statut] ?? "neutral"}>
+        {LIBELLE_STATUT[l.statut] ?? l.statut}
+      </AdminBadge>
+    ),
+  },
+];
+
+interface PageProps {
+  params: Promise<{ adminPrefix: string; id: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
+}
+
+export default async function PrimesChallengePage({ params, searchParams }: PageProps) {
+  const { adminPrefix, id } = await params;
+  const acces = await gardeLectureEchanges(`/fr/${adminPrefix}/login`);
+  if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
+  if (!challengesConsoleActifs() || !challengesPrimesActifs()) return <ChallengesEteints />;
+  if (!UUID.test(id)) notFound();
+  const challenge = await lireChallenge(id);
+  if (!challenge) notFound();
+
+  const peutDecider = peutEngager(acces.role, "valider_prime");
+  const sp = await searchParams;
+  const finPassee = new Date().toISOString().slice(0, 10) > challenge.finLe;
+  const retour = `/fr/${adminPrefix}/apporteurs/challenges`;
+
+  const primes = await prisma.challengePrime.findMany({ where: { challengeId: id } });
+  const apporteurs = await prisma.apporteurReseau.findMany({
+    where: { id: { in: [...new Set(primes.map((p) => p.apporteurId))] } },
+    select: { id: true, prenom: true, nom: true },
+  });
+  const nomDe = new Map(
+    apporteurs.map((a) => [
+      a.id,
+      [decryptPii(a.prenom), decryptPii(a.nom)].filter(Boolean).join(" ").trim(),
+    ]),
+  );
+  const lignes: LignePrime[] = primes
+    .map((p) => ({
+      id: p.id,
+      nom: nomDe.get(p.apporteurId) ?? "",
+      nbJournees: p.nbJournees,
+      atteintLe: dateFr(p.atteintLe.toISOString().slice(0, 10)),
+      statut: p.statut,
+    }))
+    .sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.id.localeCompare(b.id));
+
+  return (
+    <div className="flex flex-col gap-[var(--space-admin-5)]">
+      <Link href={`${retour}/${id}`} className="text-[length:var(--text-admin-sm)] underline">
+        ← Challenge
+      </Link>
+      <AdminPageHeader
+        title={`Primes — ${challenge.titre}`}
+        description="Chaque apporteur au seuil gagne la même prime. Liste triée par nom, jamais par nombre."
+      />
+      {texte(sp.retour, MESSAGES_RETOUR) ? (
+        <p role="status" className="admin-alert admin-alert-success">
+          {sp.retour === "constat" && /^\d{1,4}$/.test(sp.n ?? "")
+            ? `Constat relancé : ${sp.n} prime(s) créée(s).`
+            : texte(sp.retour, MESSAGES_RETOUR)}
+        </p>
+      ) : null}
+      {peutDecider && finPassee ? (
+        <form action={relancerConstatAction}>
+          <input type="hidden" name="challengeId" value={id} />
+          <button type="submit" className="admin-button">
+            Relancer le constat
+          </button>
+        </form>
+      ) : null}
+      {texte(sp.erreur, MESSAGES_ERREUR) ? (
+        <p role="alert" className="admin-alert admin-alert-error">
+          {texte(sp.erreur, MESSAGES_ERREUR)}
+        </p>
+      ) : null}
+      <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+        Une prime « à reprendre » a sa commission gelée. Confirmer la reprise l&apos;annule, la
+        retient ou la déduit de la prochaine autofacture, selon qu&apos;elle a été facturée ou
+        virée.
+      </p>
+      <AdminCard as="section">
+        <AdminTable
+          columns={colonnes}
+          rows={lignes}
+          getRowId={(l) => l.id}
+          caption="Primes à valider ou à refuser"
+          emptyState={<p>Aucune prime pour ce challenge.</p>}
+          {...(peutDecider
+            ? {
+                rowAction: (l: LignePrime) =>
+                  l.statut === "a_valider" ? (
+                    <div className="flex flex-wrap items-center justify-end gap-[var(--space-admin-3)]">
+                      <form action={validerPrimeAction}>
+                        <input type="hidden" name="id" value={l.id} />
+                        <input type="hidden" name="challengeId" value={id} />
+                        <button type="submit" className="admin-button">
+                          Valider
+                        </button>
+                      </form>
+                      <form
+                        action={refuserPrimeAction}
+                        className="flex items-center gap-[var(--space-admin-2)]"
+                      >
+                        <input type="hidden" name="id" value={l.id} />
+                        <input type="hidden" name="challengeId" value={id} />
+                        <label className="sr-only" htmlFor={`motif-${l.id}`}>
+                          Motif du refus
+                        </label>
+                        <input
+                          id={`motif-${l.id}`}
+                          type="text"
+                          name="motif"
+                          required
+                          minLength={3}
+                          maxLength={300}
+                          placeholder="Motif du refus"
+                          className="admin-input"
+                        />
+                        <button type="submit" className="admin-button-danger">
+                          Refuser
+                        </button>
+                      </form>
+                    </div>
+                  ) : l.statut === "a_reprendre" ? (
+                    <div className="flex flex-wrap items-start justify-end gap-[var(--space-admin-3)]">
+                      {[
+                        {
+                          action: confirmerReprisePrimeAction,
+                          bouton: "Confirmer la reprise",
+                          classe: "admin-button-danger",
+                        },
+                        {
+                          action: garderPrimeAction,
+                          bouton: "Garder la prime",
+                          classe: "admin-button",
+                        },
+                      ].map((f) => (
+                        <form
+                          key={f.bouton}
+                          action={f.action}
+                          className="flex items-center gap-[var(--space-admin-2)]"
+                        >
+                          <input type="hidden" name="id" value={l.id} />
+                          <input type="hidden" name="challengeId" value={id} />
+                          <label className="sr-only" htmlFor={`motif-${f.bouton}-${l.id}`}>
+                            Motif : {f.bouton}
+                          </label>
+                          <input
+                            id={`motif-${f.bouton}-${l.id}`}
+                            type="text"
+                            name="motif"
+                            required
+                            minLength={3}
+                            maxLength={300}
+                            placeholder="Motif"
+                            className="admin-input"
+                          />
+                          <button type="submit" className={f.classe}>
+                            {f.bouton}
+                          </button>
+                        </form>
+                      ))}
+                    </div>
+                  ) : null,
+              }
+            : {})}
+        />
+      </AdminCard>
+      <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+        Rien n&apos;est montré à l&apos;apporteur avant la validation. Après, la ligne « Prime
+        exceptionnelle » apparaît comme une commission ordinaire.
+      </p>
+    </div>
+  );
+}

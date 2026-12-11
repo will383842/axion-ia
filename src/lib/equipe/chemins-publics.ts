@@ -1,0 +1,42 @@
+/**
+ * Fichier pur : aucun import de `next/cache`, utilisable depuis le worker.
+ */
+
+import { adressePhoto, type FormatAdressePhoto, type LargeurAdressePhoto } from "./photo-adresse";
+import type { Accord } from "./types";
+
+const LARGEURS: readonly LargeurAdressePhoto[] = [1024, 640, 256];
+const FORMATS: readonly FormatAdressePhoto[] = ["avif", "webp"];
+
+/**
+ * Adresses MÉDIAS d'une fiche à purger chez Cloudflare au retrait (audit ZA D2) : les six adresses lisibles
+ * de la photo (si elle en a une) et l'image de partage `/api/og/equipe/<slug>`. Sans cela, la photo d'une
+ * personne qui a retiré son accord reste servie par l'edge jusqu'à l'expiration de son `s-maxage`.
+ */
+export function cheminsMediasFiche(
+  slug: string,
+  photo: { jeton: string; accord: Accord } | null,
+): string[] {
+  const photos = photo
+    ? LARGEURS.flatMap((l) =>
+        FORMATS.map((f) => adressePhoto({ slug, accord: photo.accord, jeton: photo.jeton }, l, f)),
+      )
+    : [];
+  return [`/api/og/equipe/${slug}`, ...photos];
+}
+
+// Liste UNIQUE des chemins publics d'une fiche. C3, LLMS-1, L-REG, D10, F3 et DUP-1a s'en servent ; aucune autre liste. Un chemin pas encore servi (plan des images avant C3) répond 404 : le purger est sans effet. extras = chemins de région/ville (L-REG) et adresses de photo (retrait).
+export function cheminsPublicsFiche(slug: string, extras: ReadonlyArray<string> = []): string[] {
+  const ordre = [
+    `/fr/equipe/${slug}`,
+    "/fr/equipe",
+    ...extras,
+    "/sitemap/pages.xml",
+    "/sitemaps/images-equipe.xml",
+    "/sitemap-index.xml",
+    "/llms.txt",
+    "/llms-full.txt",
+  ];
+  // Ordre = priorité (le plafond de purge coupe la fin).
+  return [...new Set(ordre)];
+}

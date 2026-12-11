@@ -1,0 +1,201 @@
+"use client";
+// use-client: les 2 cases de l'article 7 de l'avenant, et les deux boutons « J'accepte » /
+// « Je préfère garder ma version actuelle ». Le serveur revérifie tout.
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+
+import {
+  CASES_AVENANT,
+  casesCompletesAvenant,
+  casesConnuesAvenant,
+} from "@/features/apporteurs-reseau/avenant/acceptation-regles";
+
+import { accepterAvenantAction, declinerAvenantAction, type Resultat } from "./actions";
+
+const carte = "bg-paper shadow-card rounded-2xl p-4 sm:p-5";
+const boutonPrincipal =
+  "bg-terracotta hover:bg-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl px-6 text-[18px] font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid disabled:bg-sand-deep disabled:text-fg-soft disabled:cursor-not-allowed";
+const boutonSecondaire =
+  "border-border-strong text-fg hover:bg-sand inline-flex min-h-[56px] items-center justify-center rounded-2xl border px-5 text-[17px] font-semibold";
+
+function Erreur({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <p
+      role="alert"
+      className="bg-terracotta-soft text-error mt-4 rounded-xl p-3 text-[16px] font-semibold"
+    >
+      {message}
+    </p>
+  );
+}
+
+export function AcceptationAvenant({
+  id,
+  jeton,
+  empreinteLue,
+}: {
+  id: string;
+  jeton: string;
+  /** SHA-256 du texte de l'avenant affiché : renvoyé tel quel à l'acceptation. */
+  empreinteLue: string;
+}) {
+  const router = useRouter();
+  const [cases, setCases] = useState<string[]>([]);
+  const [enCours, demarrer] = useTransition();
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [fini, setFini] = useState<"accepte" | "decline" | null>(null);
+  const [confirmeRefus, setConfirmeRefus] = useState(false);
+
+  const cochees = casesConnuesAvenant(cases);
+  const completes = casesCompletesAvenant(cases);
+
+  function basculer(cle: string) {
+    setErreur(null);
+    setCases((c) => (c.includes(cle) ? c.filter((x) => x !== cle) : [...c, cle]));
+  }
+
+  function envoyer(action: (fd: FormData) => Promise<Resultat>, decision: "accepte" | "decline") {
+    setErreur(null);
+    const fd = new FormData();
+    fd.set("id", id);
+    fd.set("jeton", jeton);
+    fd.set("empreinteLue", empreinteLue);
+    for (const c of cochees) fd.append("cases", c);
+    demarrer(async () => {
+      try {
+        const r = await action(fd);
+        if (r.ok) {
+          setFini(decision);
+          router.refresh();
+        } else {
+          setErreur(r.message);
+        }
+      } catch {
+        // Les cases restent cochées à l'écran.
+        setErreur("Connexion perdue. Réessayez dans un instant.");
+      }
+    });
+  }
+
+  if (fini === "accepte") {
+    // L'acceptation vient d'être reçue : l'enregistrement (et donc la date d'effet) est
+    // postérieur. Ne jamais afficher « enregistrée » ici.
+    return (
+      <section
+        aria-labelledby="avenant-accepte"
+        className="bg-paper bg-halo-warm shadow-card rounded-3xl p-6 text-center sm:p-8"
+      >
+        <h2
+          id="avenant-accepte"
+          className="font-serif text-[26px] leading-tight font-medium tracking-tight"
+        >
+          Votre acceptation est bien reçue
+        </h2>
+        <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">
+          Merci. La version 2.8 s&apos;appliquera à partir de la date d&apos;effet
+          qu&apos;Axion-IA.com vous indiquera par e-mail.
+        </p>
+      </section>
+    );
+  }
+
+  if (fini === "decline") {
+    return (
+      <section
+        aria-labelledby="avenant-decline"
+        className="bg-paper bg-halo-warm shadow-card rounded-3xl p-6 text-center sm:p-8"
+      >
+        <h2
+          id="avenant-decline"
+          className="font-serif text-[26px] leading-tight font-medium tracking-tight"
+        >
+          Vous gardez votre version actuelle
+        </h2>
+        <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">
+          C&apos;est noté : votre contrat continue de s&apos;appliquer sans changement, et cela
+          n&apos;a aucune conséquence pour vous. Si vous changez d&apos;avis, répondez simplement à
+          notre e-mail : nous vous proposerons à nouveau la mise à jour.
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <section aria-labelledby="avenant-cases">
+      <h2 id="avenant-cases" className="font-serif text-[22px] font-medium">
+        Votre choix
+      </h2>
+      <p className="text-fg-soft mt-1 text-[15px]">
+        Les deux cases doivent être cochées pour accepter la mise à jour.
+      </p>
+      {CASES_AVENANT.map((c) => (
+        <label
+          key={c.cle}
+          className={`${carte} hover:bg-sand mt-4 flex cursor-pointer items-start gap-3`}
+        >
+          <input
+            type="checkbox"
+            checked={cochees.includes(c.cle)}
+            onChange={() => basculer(c.cle)}
+            className="accent-terracotta mt-1 h-6 w-6 shrink-0"
+          />
+          <span className="text-[16px] leading-snug">{c.texte}</span>
+        </label>
+      ))}
+      {!completes ? (
+        <p className="text-fg-soft mt-4 text-[15px]">
+          Cochez les deux cases avant d&apos;accepter.
+        </p>
+      ) : null}
+      <Erreur message={erreur} />
+      {confirmeRefus ? (
+        <div className="mt-5 grid gap-3">
+          <p className="text-fg-soft text-[15px]" role="status">
+            Vous garderez alors votre version actuelle, sans changement. Confirmez-vous votre refus
+            ?
+          </p>
+          <button
+            type="button"
+            className={boutonSecondaire}
+            disabled={enCours}
+            onClick={() => envoyer(declinerAvenantAction, "decline")}
+          >
+            Oui, je refuse
+          </button>
+          <button
+            type="button"
+            className={boutonSecondaire}
+            disabled={enCours}
+            onClick={() => setConfirmeRefus(false)}
+          >
+            Annuler
+          </button>
+        </div>
+      ) : (
+        <div className="mt-5 grid gap-3">
+          <button
+            type="button"
+            className={boutonPrincipal}
+            disabled={enCours || !completes}
+            onClick={() => envoyer(accepterAvenantAction, "accepte")}
+          >
+            J&apos;accepte
+          </button>
+          <button
+            type="button"
+            className={boutonSecondaire}
+            disabled={enCours}
+            onClick={() => {
+              setErreur(null);
+              setConfirmeRefus(true);
+            }}
+          >
+            Je préfère garder ma version actuelle
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

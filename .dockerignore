@@ -1,0 +1,74 @@
+# .dockerignore — patch D2 cert 2026-05-08.
+# Réduit le contexte build Docker (sinon pull node_modules + .next entier
+# = build slow + image gonflée).
+
+# Build outputs
+.next
+out
+dist
+build
+*.tsbuildinfo
+
+# Deps
+node_modules
+.pnpm-store
+
+# Test artifacts
+coverage
+playwright-report
+test-results
+lhci
+
+# Git + IDE
+.git
+.gitignore
+.github
+.vscode
+.idea
+
+# Env files (NE JAMAIS embarquer dans image — passer via --env-file ou Coolify)
+.env
+.env.*
+!.env.example
+!.env.dev.example
+!.env.production.example
+
+# Extension Chrome de l'enregistreur Meet (PR 5) : chargée sur le poste de
+# Will, jamais servie par le site.
+# ⚠️ Ses tests partent AVEC elle : `next build` vérifie les types de tout le
+# contexte (tsconfig `**/*.ts`), et un test qui importe `extensions/…` absent
+# de l'image casse le build de production (mesuré sur Gate C, run 36571…).
+extensions
+tests/unit/extension-enregistreur
+
+# Docs / audits (pas needed runtime)
+docs
+_AUDIT
+# _PRESSE : communiqués de presse. Le PDF livrable pèse 655 Ko à lui seul et
+# n'a aucun rôle au runtime — sans cette ligne, il entrait dans le contexte de
+# build à chaque déploiement.
+_PRESSE
+AGENTS.md
+CHANGELOG.md
+SESSION_LOG.md
+README.md
+
+# Tooling configs (non runtime)
+.husky
+.prettierrc*
+.editorconfig
+commitlint.config.mjs
+playwright.config.ts
+vitest.config.ts
+vitest.integration.config.ts
+lighthouserc.json
+
+# Logs / data ops
+data/vitals/*.ndjson
+*.log
+
+# Misc
+.DS_Store
+Thumbs.db
+*.tmp
+.claude_*

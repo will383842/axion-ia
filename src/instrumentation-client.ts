@@ -1,0 +1,68 @@
+// P0-05 (audit re-run 2026-05-15 ~15h00 AGENT 1+6+8) — lazy-load Sentry client.
+//
+// Avant : `import * as Sentry from "@sentry/nextjs"` synchrone au top du module
+// → bundle Sentry inclus dans le shell JS (chunks `1302-*.js` 137 KB br +
+// `3c1d9ecb-*.js` 63 KB br = ~200 KB br = 53-61 % shell sur 5/6 pages tier-1).
+// Le batch 2 (`df5b9ed` slim `defaultIntegrations:false`) a réduit la surface
+// d'intégrations mais le SDK reste statiquement inclus dans le shell.
+//
+// Stratégie : dynamic import + init différée via `requestIdleCallback` (3s
+// timeout fallback). Le bundle Sentry devient un chunk async chargé après
+// que le main thread soit idle → shell tombe à ~120-130 KB br (gain ~80 KB).
+// LCP mobile attendu -1200 à -1800 ms, TBT -1200 à -1400 ms selon AGENT 1
+// §2.4 P0-A1.3.
+//
+// `onRouterTransitionStart` reste exporté synchrone (Next 16 doit pouvoir
+// l'appeler immédiatement au montage du root) mais devient no-op tant que
+// Sentry n'est pas hydraté. Une fois init terminé, les transitions futures
+// sont tracées normalement.
+//
+// V2 perf Sprint 17 : ré-évaluer si on bascule RUM Web Vitals via Sentry
+// (auquel cas init synchrone pour capter LCP/INP/CLS de la première nav)
+// vs garder notre WebVitalSample maison (qui n'a pas besoin du SDK Sentry).
+//
+// 🔴 2026-09-09 — LE COMPROMIS AVAIT UNE CONSÉQUENCE NON ÉCRITE, ET ELLE A
+// COÛTÉ UN DIAGNOSTIC. « Les erreurs survenant durant les ~3 s avant init ne
+// sont pas capturées (acceptable V1) » : c'est exactement la fenêtre où vit une
+// erreur d'HYDRATATION. Trois frontières React étaient donc muettes, dont une
+// qui appelait pourtant `captureException`. Le mécanisme de chargement vit
+// désormais dans `lib/observability/sentry-client-lazy.ts`, qu'une erreur de
+// frontière peut FORCER au lieu d'attendre l'inactivité. Ce fichier ne garde
+// que l'ordonnancement du chemin nominal — inchangé.
+
+import { chargerSentry, sentryDejaCharge } from "./lib/observability/sentry-client-lazy";
+
+// Schedule init durant idle time pour minimiser l'impact LCP/TBT.
+// `requestIdleCallback` disponible sur Chrome/Edge/Firefox 100%, Safari 18+.
+// Fallback `setTimeout` 3s pour Safari < 18 (~5% trafic mobile).
+if (typeof window !== "undefined") {
+  if ("requestIdleCallback" in window) {
+    (
+      window as Window & {
+        requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void;
+      }
+    ).requestIdleCallback(
+      () => {
+        void chargerSentry();
+      },
+      { timeout: 3000 },
+    );
+  } else {
+    setTimeout(() => {
+      void chargerSentry();
+    }, 3000);
+  }
+}
+
+// Next 16 instrumentation-client API — appelée au début de chaque transition
+// router côté client (navigation App Router). Avant que Sentry soit hydraté
+// (~3s post-load), c'est un no-op silencieux. Une fois init terminé, déléguée
+// au handler natif Sentry.
+export function onRouterTransitionStart(href: string, navigationType: string): void {
+  const Sentry = sentryDejaCharge();
+  if (Sentry) {
+    Sentry.captureRouterTransitionStart(href, navigationType);
+  }
+  // Pas de queue/replay des transitions manquées avant init —
+  // un fire-and-forget early transition est acceptable V1.
+}
