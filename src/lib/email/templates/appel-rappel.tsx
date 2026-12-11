@@ -651,7 +651,7 @@ export function formatDuRendezVous(p: { lieu?: string; format?: string }): Canal
 
 /** Fond ivoire + filet : la carte se détache sans peser comme un bloc plein. */
 const carteRecap: React.CSSProperties = {
-  backgroundColor: "#f6f1e8",
+  backgroundColor: "#faf8f3",
   border: `1px solid ${emailStyles.COLORS.border}`,
   borderRadius: "16px",
   padding: "20px 22px",
