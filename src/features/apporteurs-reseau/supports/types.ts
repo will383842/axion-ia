@@ -51,6 +51,8 @@ export type BlocFiche =
       sous: string;
       titre: string;
       accent: string;
+      /** Fin du titre après le mot d'accent (S02 : « Le Diagnostic IA gratuit »). */
+      fin?: string;
       texte: string;
     };
 
