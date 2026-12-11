@@ -57,12 +57,19 @@ export function clePalette(pageEnLigne: boolean, palette: PaletteFiche | null): 
   return pageEnLigne && palette ? palette : "neutre";
 }
 
-/** Couleurs fixes de la maquette (hors palette) : partagées par l'aperçu HTML et le PDF. */
-export const COULEURS_CARTE = {
-  ivoire: "#f7f3ea",
-  encre: "#14100e",
-  texte: "#1a1815",
-  traitVerso: "#ff5a1f",
-  marque: "#b23f16",
+/** Couleurs fixes de la carte (celles de la maquette, communes aux trois palettes) : aperçu HTML et PDF. */
+export const COULEURS_FIXES_CARTE = {
+  /** Ivoire du texte clair, du bord de l'arche et des pictos. */
+  papier: "#f7f3ea",
+  /** Texte courant du verso et de la mention. */
+  encre: "#1a1815",
+  /** Noir chaud : fond du recto, mention, modules du QR. */
+  nuit: "#14100e",
+  /** Trait ondulé sous le prénom. */
+  corail: "#eb8560",
+  /** Trait orange sous « Transformez ». */
+  orange: "#ff5a1f",
+  /** Adresse du site, toujours en brique de la marque. */
+  brique: "#b23f16",
   blanc: "#ffffff",
 } as const;

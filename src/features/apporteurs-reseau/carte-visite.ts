@@ -50,10 +50,9 @@ export function tailleNom(nom: string): number {
   return n <= 14 ? 13 : n <= 18 ? 11 : 9.5;
 }
 
-/** Corps (pt) du PRÉNOM : 22, réduit pour un prénom long ; 30 quand il est seul (sans nom). */
-export function taillePrenom(prenom: string, seul = false): number {
+/** Corps (pt) du PRÉNOM : 22, réduit pour un prénom long. */
+export function taillePrenom(prenom: string): number {
   const n = prenom.trim().length;
-  if (seul) return n <= 10 ? 30 : n <= 13 ? 24 : 18;
   return n <= 10 ? 22 : n <= 13 ? 18 : 14;
 }
 
@@ -103,8 +102,8 @@ export function modeleCarte(identite: IdentiteCarte, ctx: ContexteModele): Model
   return {
     prenomLignes: lignesCoupees(prenom, 13),
     initiale: ([...prenom][0] ?? "").toLocaleUpperCase("fr-FR"),
-    taillePrenom: taillePrenom(prenom, nom === ""),
-    nomLignes: lignesCoupees(nom, 14),
+    taillePrenom: taillePrenom(prenom),
+    nomLignes: lignesCoupees(nom, 24),
     tailleNom: tailleNom(nom),
     mention: ctx.accord === "f" ? LIBELLES_CARTE.mentionF : LIBELLES_CARTE.mentionM,
     phrase: LIBELLES_CARTE.phrase,
