@@ -56,3 +56,13 @@ export const PALETTES_CARTE: Readonly<Record<ClePalette, PaletteCarte>> = {
 export function clePalette(pageEnLigne: boolean, palette: PaletteFiche | null): ClePalette {
   return pageEnLigne && palette ? palette : "neutre";
 }
+
+/** Couleurs fixes de la maquette (hors palette) : partagées par l'aperçu HTML et le PDF. */
+export const COULEURS_CARTE = {
+  ivoire: "#f7f3ea",
+  encre: "#14100e",
+  texte: "#1a1815",
+  traitVerso: "#ff5a1f",
+  marque: "#b23f16",
+  blanc: "#ffffff",
+} as const;

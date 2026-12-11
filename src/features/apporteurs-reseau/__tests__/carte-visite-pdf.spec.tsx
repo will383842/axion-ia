@@ -129,6 +129,28 @@ describe("qualité d'impression : tout est vectoriel", () => {
   });
 });
 
+describe("fidélité à la maquette", () => {
+  it("sans photo ni page, sans téléphone : les trois formats se rendent", async () => {
+    const neutre = modeleCarte(
+      { prenom: "Hugo", nom: "", telephone: null, email: "hugo@exemple.test" },
+      { palette: "neutre", accord: "m", pageEnLigne: false, urlQr: URL_QR },
+    );
+    expect(neutre.taillePrenom).toBe(30);
+    for (const format of FORMATS_CARTE) {
+      expect(pages(await rendreCartePdf(neutre, format))).toBe(NB_PAGES[format]);
+    }
+  });
+  it("arche dégradée, pilule inclinée à -2°, pastille QR à -3° (source)", () => {
+    const src = readFileSync(
+      join(process.cwd(), "src/features/apporteurs-reseau/carte-visite-pdf.tsx"),
+      "utf8",
+    );
+    expect(src).toContain("rotate(-2deg)");
+    expect(src).toContain("rotate(-3deg)");
+    expect(src).toMatch(/de=\{p\.tendre\} vers=\{p\.sol\}/);
+  });
+});
+
 describe("métadonnées neutres", () => {
   it("props du <Document> : titre, auteur, créateur ; ni sujet ni mots-clés ni donnée de la personne", () => {
     for (const format of FORMATS_CARTE) {
