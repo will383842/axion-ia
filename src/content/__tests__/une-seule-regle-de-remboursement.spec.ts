@@ -64,6 +64,14 @@ const EXCEPTIONS: Readonly<Record<string, string>> = {
   "src/server/garanties-journee-ia/regles.ts": "idem : plafond de l'avoir offert",
   "src/app/[locale]/(admin)/[adminPrefix]/garanties-journee-ia/[id]/page.tsx":
     "idem : plafond de l'avoir offert",
+  "src/server/qualiopi/devis/assistant/textes-rubriques.ts":
+    "texte FIGÉ lu par les gabarits de convention archivés v9 à v12 (conventions déjà signées) : jamais modifié",
+  "src/server/qualiopi/devis/conditions-particulieres.ts":
+    "migre un brouillon de devis enregistré avec l'ancien paragraphe (commentaire d'historique)",
+  "src/server/qualiopi/documents/templates/archives/convention.v12.tsx":
+    "gabarit ARCHIVÉ de la convention v12 (commentaire d'en-tête) : verrouillé par empreinte",
+  "src/server/qualiopi/documents/templates/gabarit-versions.ts":
+    "historique des versions de gabarit (ligne de la v13)",
   "src/lib/contenu/interdits-publication.ts":
     "barrière : bloque l'ancien montant dans les textes générés",
   "src/lib/knowledge/pack-journee-ia.ts":
