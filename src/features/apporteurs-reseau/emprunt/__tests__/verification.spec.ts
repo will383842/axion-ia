@@ -10,7 +10,13 @@
  *   · ÉCRITURE sur un apporteur réel en consultation → refusée ET journalisée ;
  *     en mode « Agir comme lui » → acceptée ET journalisée ; dossier d'essai → acceptée ;
  *   · lecture (page, PDF) : aucune trace par requête, aucune écriture ;
- *   · aucune trace ne contient la valeur du cookie ni un jeton.
+ *   · aucune trace ne contient la valeur du cookie ni un jeton ;
+ *   · B1 (audit 2026-12-11) : l'écriture se juge sur la MÉTHODE attestée par le proxy. Un `POST`
+ *     multipart portant `rsc: 1` sans `next-action` est une écriture (bloquée, journalisée) ; une
+ *     attestation absente, forgée ou expirée vaut écriture ;
+ *   · N1 : signature et avenant interdits en emprunt d'un apporteur réel, même en « Agir comme lui » ;
+ *   · N2 : « essai » ne se fonde que sur les critères posés par l'équipe ;
+ *   · N4 : le chemin du référent n'est gardé que dans l'espace emprunté de CET apporteur.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -59,8 +65,18 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import { etatLienDossier } from "../../donnees";
-import { JETON_EMPRUNT, signerEmprunt, type ModeEmprunt } from "../jeton-emprunt";
-import { etatEmpruntBrut } from "../verification";
+import {
+  cheminCookieEmprunt,
+  JETON_EMPRUNT,
+  signerEmprunt,
+  type ModeEmprunt,
+} from "../jeton-emprunt";
+import { attesterMethode, ENTETE_METHODE_EMPRUNT } from "../methode-requete";
+import {
+  cheminDepuisReferent,
+  etatEmpruntBrut,
+  signatureInterditeEnEmprunt,
+} from "../verification";
 
 const ADMIN = "aaaaaaaa-1111-4111-8111-111111111111";
 const AUTRE_ADMIN = "bbbbbbbb-2222-4222-8222-222222222222";
@@ -91,17 +107,25 @@ function poser(
     expireA: Math.floor(Date.now() / 1000) + dansS,
   })!;
 }
-const ecriture = () => {
+/** Ce que le proxy pose : l'attestation signée de la méthode HTTP (écrase toute valeur reçue). */
+async function methode(m: string | null): Promise<void> {
+  if (m === null) h.entetes.delete(ENTETE_METHODE_EMPRUNT);
+  else h.entetes.set(ENTETE_METHODE_EMPRUNT, (await attesterMethode(m))!);
+}
+/** Une Server Action appelée par JavaScript, depuis la page « ma-page » de l'espace de `id`. */
+async function ecriture(id: string = A): Promise<void> {
+  await methode("POST");
   h.entetes.set("next-action", "7f00aa");
   h.entetes.set("content-type", "text/plain;charset=UTF-8");
-  h.entetes.set("referer", "https://axion-ia.com/apporteur/dossier/x/voir-en-tant-que/ma-page?a=1");
-};
+  h.entetes.set("referer", `https://axion-ia.com${cheminCookieEmprunt(id)}/ma-page?a=1`);
+}
 
-beforeEach(() => {
+beforeEach(async () => {
   process.env["AUTH_SECRET"] = "secret-de-test-de-plus-de-trente-deux-caracteres";
   delete process.env["DATABASE_URL"];
   h.cookie = undefined;
   h.entetes = new Map();
+  await methode("GET");
   h.session = { user: { id: ADMIN, role: "admin" } };
   h.fiches = {
     [A]: { ...ficheReelle },
@@ -176,7 +200,7 @@ describe("session d'emprunt : lecture", () => {
 describe("session d'emprunt : écritures", () => {
   it("apporteur RÉEL en consultation : refusée, journalisée", async () => {
     poser(A);
-    ecriture();
+    await ecriture();
     expect(await etatLienDossier(A, JETON_EMPRUNT)).toBe("invalide");
     expect(await etatEmpruntBrut(A)).toEqual({ refuse: "consultation" });
     expect(h.traces[0]).toMatchObject({
@@ -189,22 +213,23 @@ describe("session d'emprunt : écritures", () => {
   });
   it("sans JavaScript (formulaire, pas d'en-tête next-action) : refusée aussi", async () => {
     poser(A);
+    await methode("POST");
     h.entetes.set("content-type", "application/x-www-form-urlencoded");
     expect(await etatLienDossier(A, JETON_EMPRUNT)).toBe("invalide");
   });
   it("« Agir comme lui » confirmé : acceptée, journalisée", async () => {
     poser(A, "action");
-    ecriture();
+    await ecriture();
     expect(await etatLienDossier(A, JETON_EMPRUNT)).toMatchObject({ ok: true });
     expect(h.traces).toHaveLength(1);
     expect(h.traces[0]).toMatchObject({
       action: "apporteur_reseau.emprunt_action",
-      changes: { mode: "action", chemin: "/apporteur/dossier/x/voir-en-tant-que/ma-page" },
+      changes: { mode: "action", methode: "POST", chemin: `${cheminCookieEmprunt(A)}/ma-page` },
     });
   });
   it("dossier d'ESSAI : tout est actif en consultation, journalisé", async () => {
     poser(ESSAI);
-    ecriture();
+    await ecriture(ESSAI);
     expect(await etatLienDossier(ESSAI, JETON_EMPRUNT)).toMatchObject({ ok: true });
     expect(h.traces[0]).toMatchObject({
       action: "apporteur_reseau.emprunt_action",
@@ -213,7 +238,7 @@ describe("session d'emprunt : écritures", () => {
   });
   it("aucune trace ne contient le cookie, sa signature ni un jeton", async () => {
     poser(A, "action");
-    ecriture();
+    await ecriture();
     await etatLienDossier(A, JETON_EMPRUNT);
     poser(A);
     await etatLienDossier(A, JETON_EMPRUNT);
@@ -222,5 +247,147 @@ describe("session d'emprunt : écritures", () => {
     expect(texte).not.toContain(signature);
     expect(texte).not.toContain(h.cookie!);
     expect(texte).not.toMatch(/[A-Za-z0-9_-]{43}/);
+  });
+});
+
+describe("B1 — l'écriture se juge sur la méthode attestée par le proxy, pas sur les en-têtes", () => {
+  it("POST multipart avec `rsc: 1`, SANS next-action : écriture, bloquée et journalisée", async () => {
+    poser(A);
+    await methode("POST");
+    h.entetes.set("content-type", "multipart/form-data; boundary=----x");
+    h.entetes.set("rsc", "1");
+    expect(await etatLienDossier(A, JETON_EMPRUNT)).toBe("invalide");
+    expect(h.traces).toHaveLength(1);
+    expect(h.traces[0]).toMatchObject({
+      adminUserId: ADMIN,
+      action: "apporteur_reseau.emprunt_action_refusee",
+      targetId: A,
+      changes: { mode: "consultation", essai: false, methode: "POST", actionId: null },
+    });
+  });
+
+  it("même requête en « Agir comme lui » : acceptée, mais JOURNALISÉE (plus de contournement)", async () => {
+    poser(A, "action");
+    await methode("POST");
+    h.entetes.set("content-type", "multipart/form-data; boundary=----x");
+    h.entetes.set("rsc", "1");
+    expect(await etatLienDossier(A, JETON_EMPRUNT)).toMatchObject({ ok: true });
+    expect(h.traces[0]).toMatchObject({
+      action: "apporteur_reseau.emprunt_action",
+      changes: { methode: "POST" },
+    });
+  });
+
+  it("GET interne après redirection (ré-attesté GET par le proxy) : lecture, sans trace", async () => {
+    poser(A);
+    await methode("GET");
+    h.entetes.set("content-type", "multipart/form-data; boundary=----x");
+    h.entetes.set("rsc", "1");
+    expect(await etatLienDossier(A, JETON_EMPRUNT)).toMatchObject({ ok: true });
+    expect(h.traces).toEqual([]);
+  });
+
+  it("HEAD attesté : lecture", async () => {
+    poser(A);
+    await methode("HEAD");
+    expect(await etatLienDossier(A, JETON_EMPRUNT)).toMatchObject({ ok: true });
+  });
+
+  it("attestation ABSENTE (le proxy n'est pas passé) : écriture par prudence, refusée", async () => {
+    poser(A);
+    await methode(null);
+    expect(await etatLienDossier(A, JETON_EMPRUNT)).toBe("invalide");
+    expect(h.traces[0]).toMatchObject({
+      action: "apporteur_reseau.emprunt_action_refusee",
+      changes: { methode: null },
+    });
+  });
+
+  it("attestation FORGÉE par le client (« GET » sans la bonne signature) : refusée", async () => {
+    poser(A);
+    const vraie = (await attesterMethode("GET"))!;
+    const t = vraie.split(".")[1];
+    h.entetes.set(ENTETE_METHODE_EMPRUNT, `GET.${t}.${"A".repeat(43)}`);
+    expect(await etatLienDossier(A, JETON_EMPRUNT)).toBe("invalide");
+    // Une attestation POST maquillée en GET ne passe pas non plus (la méthode est signée).
+    const post = (await attesterMethode("POST"))!;
+    h.entetes.set(ENTETE_METHODE_EMPRUNT, post.replace(/^POST/, "GET"));
+    expect(await etatLienDossier(A, JETON_EMPRUNT)).toBe("invalide");
+  });
+
+  it("attestation GET REJOUÉE après sa validité : refusée", async () => {
+    poser(A);
+    const ancienne = (await attesterMethode("GET", Math.floor(Date.now() / 1000) - 600))!;
+    h.entetes.set(ENTETE_METHODE_EMPRUNT, ancienne);
+    expect(await etatLienDossier(A, JETON_EMPRUNT)).toBe("invalide");
+  });
+});
+
+describe("N2 — « essai » : seulement les critères posés par l'équipe", () => {
+  it("nom ESSAI + adresse +essai@ (saisis par le candidat) : traité comme un apporteur RÉEL", async () => {
+    h.fiches[A] = { ...ficheReelle, nom: "ESSAI", email: "camille+essai@example.test" };
+    poser(A);
+    await ecriture();
+    expect(await etatLienDossier(A, JETON_EMPRUNT)).toBe("invalide");
+    expect(h.traces[0]).toMatchObject({
+      action: "apporteur_reseau.emprunt_action_refusee",
+      changes: { essai: false },
+    });
+  });
+  it("note interne « ESSAI recette … » (posée par l'équipe) : essai", async () => {
+    h.fiches[A] = { ...ficheReelle, noteInterne: "ESSAI recette 11/12/2026 : test" };
+    poser(A);
+    await ecriture();
+    expect(await etatLienDossier(A, JETON_EMPRUNT)).toMatchObject({ ok: true });
+  });
+});
+
+describe("N4 — chemin du référent : seulement l'espace emprunté de CET apporteur", () => {
+  it("garde le chemin de l'espace emprunté, sans requête", () => {
+    expect(
+      cheminDepuisReferent(`https://axion-ia.com${cheminCookieEmprunt(A)}/supports?q=1`, A),
+    ).toBe(`${cheminCookieEmprunt(A)}/supports`);
+    expect(cheminDepuisReferent(`https://axion-ia.com${cheminCookieEmprunt(A)}`, A)).toBe(
+      cheminCookieEmprunt(A),
+    );
+  });
+  it("un lien personnel (jeton), l'espace d'un autre apporteur ou un voisin : null", () => {
+    const jeton = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCd";
+    expect(
+      cheminDepuisReferent(`https://axion-ia.com/apporteur/dossier/${A}/${jeton}`, A),
+    ).toBeNull();
+    expect(cheminDepuisReferent(`https://axion-ia.com${cheminCookieEmprunt(B)}/x`, A)).toBeNull();
+    expect(cheminDepuisReferent(`https://axion-ia.com${cheminCookieEmprunt(A)}-bis`, A)).toBeNull();
+    expect(cheminDepuisReferent("pas une adresse", A)).toBeNull();
+    expect(cheminDepuisReferent(null, A)).toBeNull();
+  });
+});
+
+describe("N1 — signature et avenant interdits en emprunt d'un apporteur RÉEL", () => {
+  it.each(["consultation", "action"] as const)(
+    "apporteur réel, mode %s : interdit, refus journalisé (sans cookie ni jeton)",
+    async (mode) => {
+      poser(A, mode);
+      expect(await signatureInterditeEnEmprunt(A, "signature_contrat")).toBe(true);
+      expect(h.traces).toEqual([
+        expect.objectContaining({
+          adminUserId: ADMIN,
+          action: "apporteur_reseau.emprunt_signature_refusee",
+          targetId: A,
+          changes: { mode, acte: "signature_contrat" },
+        }),
+      ]);
+      expect(JSON.stringify(h.traces)).not.toContain(h.cookie!);
+    },
+  );
+  it("dossier d'ESSAI : permis (tout reste actif)", async () => {
+    poser(ESSAI);
+    expect(await signatureInterditeEnEmprunt(ESSAI, "avenant")).toBe(false);
+    expect(h.traces).toEqual([]);
+  });
+  it("sans session d'emprunt valide : rien à refuser ici (le lien sera refusé plus loin)", async () => {
+    expect(await signatureInterditeEnEmprunt(A, "avenant_page")).toBe(false);
+    poser(A, "action", 1800, AUTRE_ADMIN);
+    expect(await signatureInterditeEnEmprunt(A, "avenant_page")).toBe(false);
   });
 });

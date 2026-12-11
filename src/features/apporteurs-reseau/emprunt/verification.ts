@@ -24,15 +24,17 @@ import { auth } from "@/auth";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
-import { estDossierEssaiParIdentite } from "../dossier-essai";
+import { estDossierEssaiPoseParLEquipe } from "../dossier-essai";
 import { signalerErreurReseau } from "../signaler";
 import {
+  cheminCookieEmprunt,
   COOKIE_EMPRUNT,
   estRequeteEcriture,
   lireEmprunt,
   peutEmprunterEspace,
   type ModeEmprunt,
 } from "./jeton-emprunt";
+import { ENTETE_METHODE_EMPRUNT, methodeAttestee } from "./methode-requete";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -60,27 +62,24 @@ export const empruntDeLaRequete = cache(async function empruntDeLaRequete(
 });
 
 /**
- * Prénom, nom (pour le bandeau) et dossier d'ESSAI ou non (SIREN de la Société, note
- * « ESSAI recette », ou nom ESSAI + `+essai@` : `estDossierEssaiParIdentite`). Mémoïsée par requête.
+ * Prénom, nom (pour le bandeau) et dossier d'ESSAI ou non. Pour l'emprunt, seuls les critères POSÉS
+ * PAR L'ÉQUIPE comptent (SIREN de la Société, note interne « ESSAI recette ») : le nom « ESSAI » et
+ * l'adresse `+essai@` sont saisis par le candidat lui-même, un apporteur réel pourrait s'en servir
+ * pour se faire classer « essai » et ouvrir toutes les écritures sans confirmation (N2 de l'audit du
+ * 2026-12-11). Mémoïsée par requête.
  */
 export const identiteEmprunt = cache(async function identiteEmprunt(
   id: string,
 ): Promise<{ prenom: string; nom: string; essai: boolean } | null> {
   const a = await prisma.apporteurReseau.findUnique({
     where: { id },
-    select: { prenom: true, siren: true, nom: true, email: true, noteInterne: true },
+    select: { prenom: true, siren: true, nom: true, noteInterne: true },
   });
   if (!a) return null;
-  const nom = decryptPii(a.nom);
   return {
     prenom: decryptPii(a.prenom) ?? "",
-    nom: nom ?? "",
-    essai: estDossierEssaiParIdentite({
-      siren: a.siren,
-      nomClair: nom,
-      emailClair: decryptPii(a.email),
-      noteInterne: a.noteInterne,
-    }),
+    nom: decryptPii(a.nom) ?? "",
+    essai: estDossierEssaiPoseParLEquipe({ siren: a.siren, noteInterne: a.noteInterne }),
   };
 });
 
@@ -106,12 +105,17 @@ export async function tracerEmprunt(
   }
 }
 
-/** Le chemin de la page d'où part l'action (sans requête ni fragment), s'il est dans l'espace. */
-function cheminDepuisReferent(referent: string | null): string | null {
+/**
+ * Le chemin de la page d'où part l'action (sans requête ni fragment), SEULEMENT s'il est dans
+ * l'espace emprunté de CET apporteur : un `Referer` forgé ne peut pas inscrire au journal le lien
+ * personnel (jeton) d'un apporteur (N4 de l'audit du 2026-12-11).
+ */
+export function cheminDepuisReferent(referent: string | null, apporteurId: string): string | null {
   if (!referent) return null;
   try {
     const p = new URL(referent).pathname;
-    return p.startsWith("/apporteur/dossier/") ? p.slice(0, 300) : null;
+    const base = cheminCookieEmprunt(apporteurId);
+    return p === base || p.startsWith(`${base}/`) ? p.slice(0, 300) : null;
   } catch {
     return null;
   }
@@ -135,13 +139,16 @@ export async function etatEmpruntBrut(apporteurId: string): Promise<EtatEmprunt>
   if (!a) return "invalide";
 
   const entetes = await headers();
-  if (estRequeteEcriture(entetes)) {
+  const methode = await methodeAttestee(entetes.get(ENTETE_METHODE_EMPRUNT));
+  if (estRequeteEcriture(entetes, methode)) {
     const essai = (await identiteEmprunt(s.apporteurId))?.essai === true;
     const details = {
       mode: s.mode,
       essai,
+      // Méthode attestée par le proxy ; `null` = attestation absente ou invalide (classée écriture).
+      methode,
       actionId: (entetes.get("next-action") ?? "").slice(0, 80) || null,
-      chemin: cheminDepuisReferent(entetes.get("referer")),
+      chemin: cheminDepuisReferent(entetes.get("referer"), s.apporteurId),
     };
     if (!essai && s.mode !== "action") {
       await tracerEmprunt(
@@ -159,3 +166,26 @@ export async function etatEmpruntBrut(apporteurId: string): Promise<EtatEmprunt>
 
 /** Mémoïsée par requête : layout, page et action partagent la même vérification (et la trace). */
 export const etatEmprunt = cache(etatEmpruntBrut);
+
+/**
+ * Décision de Will (N1, 2026-12-11) : la signature du contrat et la réponse à un avenant sont
+ * INTERDITES en emprunt sur un apporteur RÉEL, même en mode « Agir comme lui ». Vrai si la requête
+ * est un emprunt valide d'un dossier réel : le refus est alors inscrit au journal d'audit
+ * (`emprunt_signature_refusee`) et l'appelant rend `MESSAGE_SIGNATURE_EMPRUNT` SANS rien écrire.
+ * Faux pour un dossier d'ESSAI (tout reste actif), et sans session d'emprunt valide (le lien est
+ * alors refusé plus loin, comme n'importe quel lien invalide).
+ */
+export async function signatureInterditeEnEmprunt(
+  apporteurId: string,
+  acte: "signature_contrat" | "avenant" | "avenant_page",
+): Promise<boolean> {
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return true;
+  const s = await empruntDeLaRequete(apporteurId);
+  if (!s) return false;
+  if ((await identiteEmprunt(s.apporteurId))?.essai === true) return false;
+  await tracerEmprunt(s.adminId, "apporteur_reseau.emprunt_signature_refusee", s.apporteurId, {
+    mode: s.mode,
+    acte,
+  });
+  return true;
+}

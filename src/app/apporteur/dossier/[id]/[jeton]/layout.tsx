@@ -23,8 +23,6 @@ import {
 } from "@/features/apporteurs-reseau/journal-connexions-requete";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
-import { BandeauEmprunt } from "./_emprunt/BandeauEmprunt";
-
 export default async function JournalConnexionsLayout({
   children,
   params,
@@ -71,8 +69,11 @@ async function avecBandeauEmprunt(
   id: string,
   children: React.ReactNode,
 ): Promise<React.JSX.Element> {
+  // Imports PARESSEUX (vérification ET bandeau) : le bandeau tire les commandes, donc la session
+  // admin (`@/auth`) ; le lien d'un apporteur ne charge rien de tout cela.
   const { empruntDeLaRequete, identiteEmprunt } =
     await import("@/features/apporteurs-reseau/emprunt/verification");
+  const { BandeauEmprunt } = await import("./_emprunt/BandeauEmprunt");
   const s = await empruntDeLaRequete(id);
   const qui = s ? await identiteEmprunt(s.apporteurId) : null;
   if (!s || !qui) return <>{children}</>;

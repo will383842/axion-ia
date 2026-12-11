@@ -104,18 +104,32 @@ describe("les rôles", () => {
 
 describe("écriture ou lecture", () => {
   const e = (o: Record<string, string>) => ({ get: (n: string) => o[n] ?? null });
-  it("Server Action (next-action) : écriture", () => {
-    expect(estRequeteEcriture(e({ "next-action": "x" }))).toBe(true);
-    expect(estRequeteEcriture(e({ "next-action": "x", rsc: "1" }))).toBe(true);
+  it("Server Action (next-action) : écriture, quelle que soit la méthode", () => {
+    expect(estRequeteEcriture(e({ "next-action": "x" }), "POST")).toBe(true);
+    expect(estRequeteEcriture(e({ "next-action": "x", rsc: "1" }), "GET")).toBe(true);
   });
-  it("formulaire sans JavaScript : écriture", () => {
-    expect(estRequeteEcriture(e({ "content-type": "multipart/form-data; boundary=a" }))).toBe(true);
+  it("POST : écriture, même avec `rsc: 1` et sans next-action (B1)", () => {
+    expect(
+      estRequeteEcriture(e({ "content-type": "multipart/form-data; boundary=a" }), "POST"),
+    ).toBe(true);
+    expect(
+      estRequeteEcriture(
+        e({ "content-type": "multipart/form-data; boundary=a", rsc: "1" }),
+        "POST",
+      ),
+    ).toBe(true);
+    expect(estRequeteEcriture(e({}), "PUT")).toBe(true);
   });
-  it("page, PDF, navigation RSC : lecture", () => {
-    expect(estRequeteEcriture(e({}))).toBe(false);
-    expect(estRequeteEcriture(e({ rsc: "1" }))).toBe(false);
+  it("méthode non attestée (proxy non passé, attestation forgée ou expirée) : écriture", () => {
+    expect(estRequeteEcriture(e({}), null)).toBe(true);
+    expect(estRequeteEcriture(e({ rsc: "1" }), null)).toBe(true);
+  });
+  it("page, PDF, navigation RSC (GET/HEAD attestés) : lecture", () => {
+    expect(estRequeteEcriture(e({}), "GET")).toBe(false);
+    expect(estRequeteEcriture(e({ rsc: "1" }), "GET")).toBe(false);
+    expect(estRequeteEcriture(e({}), "HEAD")).toBe(false);
   });
   it("GET interne après la redirection d'une action (content-type recopié, rsc: 1) : lecture", () => {
-    expect(estRequeteEcriture(e({ "content-type": "text/plain", rsc: "1" }))).toBe(false);
+    expect(estRequeteEcriture(e({ "content-type": "text/plain", rsc: "1" }), "GET")).toBe(false);
   });
 });

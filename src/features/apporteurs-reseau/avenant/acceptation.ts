@@ -31,6 +31,8 @@ import { STATUTS_JURIDIQUES } from "@/lib/statut-juridique";
 import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
 import { empreinte } from "../contrat-pdf";
 import { lireDossierParLien } from "../donnees";
+import { JETON_EMPRUNT } from "../emprunt/jeton-emprunt";
+import { MESSAGE_SIGNATURE_EMPRUNT } from "../emprunt/message-signature";
 import { dateFrancaise, etatDeLaPage, valeursDuContrat } from "../signature-regles";
 import { AvenantErreur, changerStatut } from "./depot";
 import { rendreAvenantPdf } from "./acceptation-pdf";
@@ -125,6 +127,14 @@ export async function deciderAvenant(e: {
   empreinteLue: string;
   maintenant?: Date;
 }): Promise<ResultatDecision> {
+  // « Voir en tant que » sur un apporteur RÉEL : aucune réponse à un avenant, même en « Agir comme
+  // lui » (décision de Will, N1). Contrôlé AVANT toute lecture ; import paresseux, rien sinon.
+  if (e.jeton === JETON_EMPRUNT) {
+    const { signatureInterditeEnEmprunt } = await import("../emprunt/verification");
+    if (await signatureInterditeEnEmprunt(e.apporteurId, "avenant")) {
+      return { ok: false, raison: "refus", message: MESSAGE_SIGNATURE_EMPRUNT };
+    }
+  }
   const dossier = await lireDossierParLien(e.apporteurId, e.jeton);
   // Mode restreint (retiré du réseau) : aucune acceptation (résilié : plus de lien).
   if (!dossier || dossier.restreint) {

@@ -27,6 +27,12 @@ import {
   isLectureEmailPath,
 } from "./lib/csp";
 import { cheminMalEncode, reponseEncodageInvalide } from "./lib/http/encodage-url";
+// « Voir en tant que » — module PUR (Web Crypto seulement).
+import {
+  ENTETE_METHODE_EMPRUNT,
+  attesterMethode,
+  estCheminEmprunt,
+} from "./features/apporteurs-reseau/emprunt/methode-requete";
 import { isEnLocaleDisabled, mapEnToFr } from "./lib/i18n/en-to-fr-redirect";
 import { resolveLegacyRedirect } from "./lib/legacy-redirects";
 import { cheminRedirectionGalerie } from "./lib/galerie/redirections-g9-3";
@@ -519,6 +525,19 @@ export default async function proxy(req: NextRequest, ev: NextFetchEvent) {
   // le reste ; une adresse bien encodée (accentuée ou non) n'est pas touchée, et la
   // logique /en/* (301 vers /fr) s'applique ensuite telle quelle.
   if (cheminMalEncode(req.nextUrl.pathname)) return reponseEncodageInvalide();
+  // « Voir en tant que » (B1, audit de sécurité du 2026-12-11) : sur l'espace emprunté, on ÉCRASE
+  // l'en-tête interne de méthode avec une attestation signée de `req.method`, puis on rend la main
+  // SANS rien d'autre (ni Auth.js, ni next-intl, ni redirection : la route est hors `[locale]`, ses
+  // en-têtes viennent de `next.config.ts`). Le serveur classe l'écriture sur cette méthode, que le
+  // client ne peut pas choisir à la place d'un en-tête. Seules les adresses de l'emprunt passent
+  // ici (second motif du `matcher`) ; le dossier d'un apporteur, lui, reste hors du proxy.
+  if (estCheminEmprunt(req.nextUrl.pathname)) {
+    const entetes = new Headers(req.headers);
+    entetes.delete(ENTETE_METHODE_EMPRUNT);
+    const attestation = await attesterMethode(req.method);
+    if (attestation !== null) entetes.set(ENTETE_METHODE_EMPRUNT, attestation);
+    return NextResponse.next({ request: { headers: entetes } });
+  }
   const res = await (
     authPipeline as unknown as (r: NextRequest, e: NextFetchEvent) => Promise<Response | undefined>
   )(req, ev);
@@ -691,5 +710,10 @@ export const config = {
     // en-têtes (`next.config.ts`). `/fr/formateurs` et `/fr/espace-formateur/…` restent
     // couverts (le motif exige `formateur/dossier/` en tête).
     "/((?!api/|widget/|qr/|c(?:/|$)|rdv(?:/|$)|videos/|medias/|questionnaire/|guide-reseau(?:/|$)|document/|apporteur/dossier/|formateur/dossier/|maintenance|_next/static|_next/image|favicon\\.ico|sitemap|opengraph-image|twitter-image|manifest\\.webmanifest|\\.well-known/|^icon$|^apple-icon$|(?!(?:fr|en)/).*\\.txt$|(?!(?:fr|en|tour-france-ia)/).*\\.(?:png|jpg|jpeg|svg|webp|avif|ico|woff2|woff|pdf|html|vcf)$).*)",
+    // « Voir en tant que » (B1, 2026-12-11) : SEULE partie de `apporteur/dossier/` que le proxy
+    // voit, pour attester la méthode HTTP (branche de tête de `proxy`, qui rend la main aussitôt).
+    // Le lien personnel d'un apporteur reste exclu par le motif ci-dessus.
+    "/apporteur/dossier/:id/voir-en-tant-que",
+    "/apporteur/dossier/:id/voir-en-tant-que/:path*",
   ],
 };

@@ -22,9 +22,10 @@ import {
   MOTIF_REFUS_EMPRUNT,
   TEXTES_OUVERTURE,
 } from "@/components/admin/apporteurs/espace/textes-console";
-import { estDossierEssaiParIdentite } from "@/features/apporteurs-reseau/dossier-essai";
+import { estDossierEssaiPoseParLEquipe } from "@/features/apporteurs-reseau/dossier-essai";
 import { ouvrirEmpruntAction } from "@/features/apporteurs-reseau/emprunt/commandes";
 import { peutEmprunterEspace } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
+import { peutVoirLesEchanges } from "@/features/dossier-client/roles-echanges";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { gardePage } from "@/server/auth/garde-page";
@@ -52,8 +53,11 @@ export default async function VoirEspaceApporteurPage({ params }: PageProps) {
   const { adminPrefix, id, onglet: segments } = await params;
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
-  // Rien n'est lu avant ce contrôle : « voir en tant que » est réservé aux administrateurs.
-  if (!peutEmprunterEspace(acces.role)) {
+  // Rien n'est lu avant ce contrôle : « voir en tant que » est réservé aux administrateurs. L'espace
+  // ouvert montre les échanges de l'apporteur (demandes reçues, clients) : la liste A2 du dossier
+  // client (`peutVoirLesEchanges`) s'applique aussi — même liste aujourd'hui, et si l'une se resserre,
+  // l'emprunt se ferme avec elle.
+  if (!peutEmprunterEspace(acces.role) || !peutVoirLesEchanges(acces.role)) {
     return <AccesRefuse motif={MOTIF_REFUS_EMPRUNT} retourHref={`/fr/${adminPrefix}`} />;
   }
   const sousChemin = sousCheminEspace(segments);
@@ -62,19 +66,15 @@ export default async function VoirEspaceApporteurPage({ params }: PageProps) {
 
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: id.toLowerCase() },
-    select: { id: true, prenom: true, nom: true, email: true, siren: true, noteInterne: true },
+    select: { id: true, prenom: true, nom: true, siren: true, noteInterne: true },
   });
   if (!a) notFound();
 
   const prenom = decryptPii(a.prenom) ?? "";
   const nom = decryptPii(a.nom) ?? "";
   const nomComplet = `${prenom} ${nom}`.trim() || "cet apporteur";
-  const essai = estDossierEssaiParIdentite({
-    siren: a.siren,
-    nomClair: nom || null,
-    emailClair: decryptPii(a.email),
-    noteInterne: a.noteInterne,
-  });
+  // Mêmes critères que l'emprunt lui-même (`identiteEmprunt`) : ceux posés par l'équipe seulement.
+  const essai = estDossierEssaiPoseParLEquipe({ siren: a.siren, noteInterne: a.noteInterne });
   const ficheHref = `/fr/${adminPrefix}/apporteurs/${a.id}`;
 
   return (

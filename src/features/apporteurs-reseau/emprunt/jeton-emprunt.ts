@@ -115,17 +115,21 @@ export function peutEmprunterEspace(role: string | null | undefined): boolean {
 }
 
 /**
- * La requête est-elle une ÉCRITURE (Server Action) ? Les pages et les téléchargements de
- * l'espace sont des GET sans corps ; une Server Action porte l'en-tête `next-action` (appel
- * JavaScript) ou, soumise sans JavaScript, un corps de formulaire (`content-type`) sans en-tête
- * `rsc`.
+ * La requête est-elle une ÉCRITURE ? Fondé sur la MÉTHODE HTTP attestée par le proxy
+ * (`methode-requete.ts`, B1 de l'audit du 2026-12-11), jamais sur un en-tête que le client choisit :
  *
- * Exception mesurée dans `next/dist/server/app-render/action-handler.js` : quand une action
- * redirige, Next rend la page cible par un GET INTERNE qui recopie les en-têtes de l'action
- * (dont `content-type`) mais retire `next-action` et pose `rsc: 1`. Ce GET est une lecture.
- * Dans le doute, on répond « écriture » : le pire cas est un refus, jamais une écriture laissée passer.
+ *   · `next-action` présent : écriture (appel JavaScript d'une Server Action) ;
+ *   · méthode attestée `GET` ou `HEAD` : lecture (pages, téléchargements, et le GET que Next fait
+ *     après une action qui redirige : il repasse par le proxy, qui le ré-atteste) ;
+ *   · tout le reste — `POST` (avec ou sans `next-action`, avec ou sans `rsc`), autre méthode, ou
+ *     attestation ABSENTE, forgée ou expirée (`null`) — : écriture.
+ *
+ * Dans le doute, « écriture » : le pire cas est un refus, jamais une écriture laissée passer sans trace.
  */
-export function estRequeteEcriture(entetes: Pick<Headers, "get">): boolean {
+export function estRequeteEcriture(
+  entetes: Pick<Headers, "get">,
+  methodeAttestee: string | null,
+): boolean {
   if (entetes.get("next-action") !== null) return true;
-  return entetes.get("content-type") !== null && entetes.get("rsc") === null;
+  return methodeAttestee !== "GET" && methodeAttestee !== "HEAD";
 }
