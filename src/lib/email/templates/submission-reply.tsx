@@ -12,13 +12,19 @@ import { EmailLayout, emailStyles } from "./_layout";
 // chantier recrutement en réclamait une troisième ; c'était le bon moment pour
 // n'en garder qu'une.
 import { paragraphes, preEnTeteDepuisCorps, rendreParagraphe } from "./_markdown-leger";
+import { corpsEnTexte, type CorpsReponse, type EnLigneCorps } from "../corps-reponse";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   /** Sujet pré-rendu (h1 du mail). */
   subject: string;
   /** Body en markdown léger (paragraphes + ** + * + [link](url)). */
-  bodyMarkdown: string;
+  bodyMarkdown?: string;
+  /**
+   * Corps écrit dans l'éditeur de la console (document validé par `analyserCorps`). Prioritaire
+   * sur `bodyMarkdown`, gardé pour les réponses déjà enregistrées.
+   */
+  corps?: CorpsReponse;
   /** Signature optionnelle (défaut "Williams Jullin"). */
   signature?: string;
   /** Excerpt optionnel du message original du user (style "quote" mail). */
@@ -31,6 +37,48 @@ interface Payload {
    * Absent : réponse à un client, inchangée.
    */
   apporteur?: boolean;
+}
+
+/** Rend un fragment du document de l'éditeur : texte échappé par React, marques en balises. */
+function rendreEnLigne(n: EnLigneCorps, cle: number): React.ReactNode {
+  if (n.type === "hardBreak") return <br key={cle} />;
+  let noeud: React.ReactNode = n.text;
+  for (const m of n.marks ?? []) {
+    if (m.type === "bold") noeud = <strong>{noeud}</strong>;
+    else if (m.type === "italic") noeud = <em>{noeud}</em>;
+    else
+      noeud = (
+        <a
+          href={m.attrs.href}
+          style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+        >
+          {noeud}
+        </a>
+      );
+  }
+  return <span key={cle}>{noeud}</span>;
+}
+
+function CorpsDocument({ corps }: { corps: CorpsReponse }) {
+  return (
+    <>
+      {(corps.content ?? []).map((b, i) =>
+        b.type === "paragraph" ? (
+          <Text key={i} style={emailStyles.paragraphStyle}>
+            {(b.content ?? []).map(rendreEnLigne)}
+          </Text>
+        ) : (
+          <ul key={i} style={{ ...emailStyles.paragraphStyle, paddingLeft: "22px" }}>
+            {b.content.map((e, j) => (
+              <li key={j} style={{ margin: "0 0 6px 0" }}>
+                {e.content.flatMap((p) => (p.content ?? []).map(rendreEnLigne))}
+              </li>
+            ))}
+          </ul>
+        ),
+      )}
+    </>
+  );
 }
 
 export const submissionReplySubject = (
@@ -52,7 +100,7 @@ export function SubmissionReplyEmail({
   // Signature : « Williams » (JAMAIS « Williams Jullin » — règle de marque).
   const signature = p.signature ?? "Williams\nAxion-IA.com · cabinet IA opérationnel";
   const [sigName, ...sigRest] = signature.split("\n");
-  const paragraphs = paragraphes(p.bodyMarkdown);
+  const paragraphs = p.corps ? [] : paragraphes(p.bodyMarkdown ?? "");
   const isEn = locale === "en";
   // Pré-en-tête (§3.5) : l'objet de ce message est SAISI par l'admin, et le
   // pré-en-tête le recopiait à l'identique — Gmail affichait donc deux fois la
@@ -64,7 +112,7 @@ export function SubmissionReplyEmail({
   // des astérisques ; et un repli couvre le corps vide, car un pré-en-tête vide
   // laisse Gmail afficher le début du HTML à la place.
   const preEnTete = preEnTeteDepuisCorps(
-    p.bodyMarkdown,
+    p.corps ? corpsEnTexte(p.corps) : (p.bodyMarkdown ?? ""),
     isEn ? "A reply from Williams." : "Une réponse de Williams.",
   );
 
@@ -87,6 +135,7 @@ export function SubmissionReplyEmail({
             trust: true,
           })}
     >
+      {p.corps ? <CorpsDocument corps={p.corps} /> : null}
       {paragraphs.map((para, i) => (
         <Text key={i} style={emailStyles.paragraphStyle}>
           {rendreParagraphe(para)}

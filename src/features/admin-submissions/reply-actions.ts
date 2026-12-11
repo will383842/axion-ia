@@ -31,6 +31,9 @@ import { refusSiDossierOuvert } from "@/features/admin-rendezvous/dossier-ouvert
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
 import { garderSuppressionCandidat } from "./garde-suppression-candidat";
+import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
+import { rendreLiensOuvrables } from "@/lib/email/apercu-lecteur";
+import { analyserCorps, corpsEstVide, type CorpsReponse } from "@/lib/email/corps-reponse";
 import { annulerRelancesLeadApporteur } from "@/features/commercial-application/relances-lead-apporteur";
 
 async function requireAdminWriteSession() {
@@ -51,12 +54,62 @@ async function requireAdminWriteSession() {
 const replySchema = z.object({
   submissionId: z.string().uuid(),
   subject: z.string().min(2).max(500),
-  bodyMarkdown: z.string().min(1).max(50_000),
+  // Ancien champ (markdown léger), gardé pour les appelants existants. Le composeur envoie `corps`.
+  bodyMarkdown: z.string().min(1).max(50_000).optional(),
+  // Document de l'éditeur : validé à part par `analyserCorps` (schéma strict).
+  corps: z.unknown().optional(),
   template: z
     .enum(["default", "audit_followup", "intervention_followup", "custom"])
     .default("default"),
   internalNote: z.string().max(2000).optional(),
 });
+
+/**
+ * Lit le corps d'une demande : le document de l'éditeur (prioritaire) ou l'ancien texte.
+ * Sert à l'aperçu ET à l'envoi, pour que les deux montrent exactement le même HTML.
+ */
+function lireCorps(data: {
+  corps?: unknown;
+  bodyMarkdown?: string | undefined;
+}): { ok: true; corps?: CorpsReponse; bodyMarkdown?: string } | { ok: false; error: string } {
+  if (data.corps !== undefined) {
+    const r = analyserCorps(data.corps);
+    if (!r.ok) return { ok: false, error: "corps_invalide" };
+    if (corpsEstVide(r.corps)) return { ok: false, error: "corps_vide" };
+    return { ok: true, corps: r.corps };
+  }
+  if (data.bodyMarkdown && data.bodyMarkdown.trim() !== "") {
+    return { ok: true, bodyMarkdown: data.bodyMarkdown };
+  }
+  return { ok: false, error: "corps_vide" };
+}
+
+/** Rendu partagé par l'envoi et l'aperçu : une seule fonction, un seul HTML. */
+async function rendreReponse(
+  submission: {
+    locale: Parameters<typeof renderEmailTemplate>[1];
+    details: unknown;
+    contactEmail: string;
+  },
+  subject: string,
+  contenu: { corps?: CorpsReponse | undefined; bodyMarkdown?: string | undefined },
+): Promise<{ subject: string; html: string; text: string }> {
+  const charge = {
+    subject,
+    ...(contenu.corps ? { corps: contenu.corps } : { bodyMarkdown: contenu.bodyMarkdown ?? "" }),
+  };
+  // 🔑 Un candidat APPORTEUR reçoit l'habillage apporteur (sans bouton d'appel client ni
+  // signature de cabinet) et le lien d'opposition : l'adresse déchiffrée sert au jeton du lien.
+  // Pour toute autre réponse, le rendu est celui d'avant, à l'octet près.
+  return estApporteur(submission.details)
+    ? renderEmailTemplate(
+        "submission-reply",
+        submission.locale,
+        { ...charge, apporteur: true },
+        { destinataire: decryptPii(submission.contactEmail) },
+      )
+    : renderEmailTemplate("submission-reply", submission.locale, charge);
+}
 
 export type ReplyToSubmissionState =
   | { ok: true; replyId: string }
@@ -83,6 +136,8 @@ export async function replyToSubmissionAction(
     };
   }
   const data = parsed.data;
+  const contenu = lireCorps(data);
+  if (!contenu.ok) return { ok: false, error: contenu.error };
 
   const submission = await prisma.submission.findUnique({
     where: { id: data.submissionId },
@@ -99,21 +154,7 @@ export async function replyToSubmissionAction(
   // 1. Pre-render template HTML + plain text via @react-email/render.
   let rendered: { subject: string; html: string; text: string };
   try {
-    // 🔑 Un candidat APPORTEUR reçoit l'habillage apporteur (sans bouton d'appel client ni
-    // signature de cabinet) et le lien d'opposition : l'adresse déchiffrée au pré-vol sert au
-    // jeton du lien. Pour toute autre réponse, le rendu est celui d'avant, à l'octet près.
-    const aUnApporteur = estApporteur(submission.details);
-    rendered = aUnApporteur
-      ? await renderEmailTemplate(
-          "submission-reply",
-          submission.locale,
-          { subject: data.subject, bodyMarkdown: data.bodyMarkdown, apporteur: true },
-          { destinataire: decryptPii(submission.contactEmail) },
-        )
-      : await renderEmailTemplate("submission-reply", submission.locale, {
-          subject: data.subject,
-          bodyMarkdown: data.bodyMarkdown,
-        });
+    rendered = await rendreReponse(submission, data.subject, contenu);
   } catch (e) {
     Sentry.captureException(e);
     return { ok: false, error: "render_failed" };
@@ -237,6 +278,52 @@ export async function replyToSubmissionAction(
   }
 
   return { ok: true, replyId };
+}
+
+// ============================================================
+// apercuReponseAction — l'aperçu est le HTML que l'envoi produira (même fonction).
+// ============================================================
+
+const apercuSchema = z.object({
+  submissionId: z.string().uuid(),
+  subject: z.string().max(500),
+  corps: z.unknown(),
+});
+
+export type ApercuReponse =
+  { ok: true; html: string; objet: string } | { ok: false; error: string };
+
+export async function apercuReponseAction(
+  input: z.input<typeof apercuSchema>,
+): Promise<ApercuReponse> {
+  try {
+    await requireAdminWriteSession();
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "unauthorized" };
+  }
+  const parsed = apercuSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid_input" };
+  const contenu = lireCorps({ corps: parsed.data.corps });
+  if (!contenu.ok) return { ok: false, error: contenu.error };
+  const submission = await prisma.submission.findUnique({
+    where: { id: parsed.data.submissionId },
+    select: { locale: true, details: true, contactEmail: true },
+  });
+  if (!submission) return { ok: false, error: "submission_not_found" };
+  try {
+    const rendu = await rendreReponse(submission, parsed.data.subject.trim() || "Réponse", contenu);
+    // Aperçu : le HTML est celui de l'envoi, mais ses secrets sont masqués et ses liens personnels
+    // rendus inertes (le lien d'opposition d'un apporteur ne doit jamais atteindre le navigateur).
+    const masque = masquerSecretsEmail({
+      subject: rendu.subject,
+      html: rendu.html,
+      text: rendu.text,
+    });
+    return { ok: true, html: rendreLiensOuvrables(masque.html), objet: masque.subject };
+  } catch (e) {
+    Sentry.captureException(e);
+    return { ok: false, error: "render_failed" };
+  }
 }
 
 // ============================================================
