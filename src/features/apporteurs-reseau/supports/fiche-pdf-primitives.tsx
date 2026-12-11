@@ -13,6 +13,7 @@ import {
   Circle,
   Defs,
   Document,
+  Font,
   LinearGradient,
   Page,
   Path,
@@ -26,10 +27,11 @@ import {
 } from "@react-pdf/renderer";
 import QRCode from "qrcode";
 
-import { enBuffer, txt } from "@/features/conformite-rgpd/registre-pdf";
+import { enBuffer, txt as txtBrut } from "@/features/conformite-rgpd/registre-pdf";
 import { CONSULTATION, ENREGISTREMENT, enTeteContentDisposition } from "@/lib/content-disposition";
 
 import { lireLogo } from "../carte-visite-logo";
+import { hauteurTexte, tailleGrand } from "./fiche-mesure";
 import { PHRASE_MISSION, PHRASE_STATUT } from "./mention";
 import {
   IDENTITE_FICHE,
@@ -37,7 +39,34 @@ import {
   type ModeleFiche,
   versImpression,
 } from "./modele-fiche";
-import type { BlocFiche, CarteFiche } from "./types";
+import type { BlocFiche, CarteFiche, EncadreFiche } from "./types";
+
+/**
+ * Typographie française : espace insécable avant « : ; ? ! % € » et les sigles HT / TTC, après « et avant »,
+ * dans les nombres à milliers, et entre les deux derniers mots d'un texte long (jamais un mot seul à la dernière ligne). Un signe de ponctuation ne commence jamais une ligne (« précis / : à distance »).
+ */
+export function typo(v: string | null | undefined): string {
+  return (v ?? "")
+    .replace(/[\u202f\u2009]/g, " ")
+    .replace(/ ([:;?!%€»])/g, "\u00a0$1")
+    .replace(/« /g, "«\u00a0")
+    .replace(/(\d) (?=\d{3}\b)/g, "$1\u00a0")
+    .replace(/ (HT|TTC)\b/g, "\u00a0$1")
+    .replace(
+      /(\S) (\S{1,12})$/,
+      (tout, avant: string, dernier: string, _pos: number, entier: string) =>
+        entier.length > 32 ? `${avant}\u00a0${dernier}` : tout,
+    );
+}
+
+/** Le texte d'une fiche, prêt pour le PDF : typographie, espaces fines sans glyphe, jamais vide. */
+export function txt(v: string | null | undefined): string {
+  return txtBrut(typo(v));
+}
+
+// Jamais de césure : le motif de coupure par défaut de react-pdf est ANGLAIS (« conc-ernées », « fi-nance »,
+// « com-merciaux »). Un mot long passe entier à la ligne ; les hauteurs sont calculées pour cela (fiche-mesure.ts).
+Font.registerHyphenationCallback((mot) => [mot]);
 
 export const PT = 72 / 25.4;
 export const mm = (v: number): number => v * PT;
@@ -114,12 +143,55 @@ export interface Theme {
   /** Hauteur (mm) du bloc contact et du bloc « mise en avant » : réduites sur la fiche dense (S04). */
   hauteurContact: number;
   hauteurAppel: number;
+  /** Corps (pt) du texte courant des cartes et des blocs : 10,5 ; 9 sur la fiche dense (frise, S04). */
+  corps: number;
+  /** Corps (pt) du duo d'encadrés (sanctions, TVA…). */
+  corpsDuo: number;
+}
+
+/**
+ * Hauteur (mm) que demande le contenu du hero : logo, surtitre, titre, chapô, pastilles, plus un souffle de
+ * 4 mm. Un hero plus court que cela ferait passer le chapô ou les pastilles sous la bande.
+ */
+export function hauteurHeroNecessaire(m: ModeleFiche): number {
+  const { hero } = m.textes;
+  const large = hero.arche === "";
+  const taille = themeDeBase(m).tailleTitre;
+  const titre = hauteurTexte(
+    `${hero.avant}${hero.accent}${hero.apres}`,
+    large ? 176 : 140,
+    taille,
+    1.04,
+    "serif", // gras pour le début, italique serré pour l'accent : la moyenne des deux
+  );
+  const surtitre = hero.surtitre ? (11 * 1.25) / PT + 1.5 : 0;
+  const chapo = (large ? 2 : 3) + hauteurTexte(hero.chapo, large ? 170 : 138, 12, 1.25, "gras");
+  let pastilles = 0;
+  if (hero.pastilles.length > 0) {
+    const maxMm = large ? 176 : 138;
+    let rangees = 1;
+    let courant = 0;
+    for (const p of hero.pastilles) {
+      const w = (p.length * 10.5 * 0.46) / PT + 7;
+      if (courant > 0 && courant + 1.8 + w > maxMm) {
+        rangees += 1;
+        courant = w;
+      } else {
+        courant += (courant > 0 ? 1.8 : 0) + w;
+      }
+    }
+    pastilles = (large ? 2.5 : 3.5) + rangees * ((10.5 * 1.4) / PT + 2.4) + (rangees - 1) * 1.8;
+  }
+  return Math.ceil(19 + surtitre + titre + chapo + pastilles + 3);
 }
 
 export function theme(m: ModeleFiche): Theme {
   const base = themeDeBase(m);
   const h = m.textes.hero.hauteur;
-  return h === undefined ? base : { ...base, hauteurHero: h };
+  // 60 mm au plus bas : l'arche (54 mm) doit tenir dans le hero.
+  const plancher = m.textes.hero.arche === "" ? 0 : 60;
+  const hauteurHero = Math.max(h ?? base.hauteurHero, hauteurHeroNecessaire(m), plancher);
+  return { ...base, hauteurHero };
 }
 
 export function themeDeBase(m: ModeleFiche): Theme {
@@ -138,10 +210,13 @@ export function themeDeBase(m: ModeleFiche): Theme {
         disque: null,
       },
       // Un chapô long (S09 : 4 lignes) demande un hero plus haut ; sinon il passe sous la bande.
-      hauteurHero: hauteur ?? (m.textes.hero.chapo.length > 170 ? 98 : 71),
+      hauteurHero: hauteur ?? 0,
       tailleTitre: m.textes.carteStyle === "frise" ? 26 : 32,
-      hauteurContact: m.textes.carteStyle === "frise" ? 42 : HAUTEUR_CONTACT,
-      hauteurAppel: m.textes.carteStyle === "frise" ? 19 : 26,
+      hauteurContact:
+        m.textes.carteStyle === "frise" || m.textes.contactCompact ? 42 : HAUTEUR_CONTACT,
+      hauteurAppel: m.textes.carteStyle === "frise" ? 19 : 18,
+      corps: m.textes.carteStyle === "frise" ? CORPS_DENSE : 10.5,
+      corpsDuo: m.textes.carteStyle === "frise" ? CORPS_DUO_DENSE : 10.5,
     };
   }
   return {
@@ -156,10 +231,12 @@ export function themeDeBase(m: ModeleFiche): Theme {
       accent: C.miel,
       disque: C.safran,
     },
-    hauteurHero: hauteur ?? 99,
+    hauteurHero: hauteur ?? 0,
     tailleTitre: 28,
-    hauteurContact: HAUTEUR_CONTACT,
-    hauteurAppel: 26,
+    hauteurContact: m.textes.contactCompact ? 42 : HAUTEUR_CONTACT,
+    hauteurAppel: 18,
+    corps: 10.5,
+    corpsDuo: 10.5,
   };
 }
 /**
@@ -279,7 +356,7 @@ export function Hero({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
           position: "absolute",
           left: mm(MARGE + fp),
           top: mm(19 + fp),
-          width: mm(large ? 176 : 134),
+          width: mm(large ? 176 : 140),
         }}
       >
         {hero.surtitre ? (
@@ -327,7 +404,7 @@ export function Hero({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
             lineHeight: 1.25,
             color: C.ivoireClair,
             marginTop: mm(large ? 2 : 3),
-            width: mm(large ? 170 : 128),
+            width: mm(large ? 170 : 138),
           }}
         >
           {txt(hero.chapo)}
@@ -366,7 +443,15 @@ export function Hero({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
   );
 }
 
-export function Arche({ texte, hauteurHero, fp }: { texte: string; hauteurHero: number; fp: number }) {
+export function Arche({
+  texte,
+  hauteurHero,
+  fp,
+}: {
+  texte: string;
+  hauteurHero: number;
+  fp: number;
+}) {
   if (!texte) return null;
   const w = mm(40);
   const h = mm(54);
@@ -487,9 +572,40 @@ export function Etiquette({
   );
 }
 
+/** Largeur utile (mm) du texte d'une carte « étapes » : trois cartes, 4 mm entre elles, 4 mm de marge intérieure. */
+const LARGEUR_TEXTE_ETAPE = (L - 2 * MARGE - 8) / 3 - 8;
+
+/** Hauteur (mm) du contenu d'une carte « étapes » : calculée sur son texte, jamais devinée. */
+export function hauteurCarteEtape(c: CarteFiche): number {
+  const rangee = Math.max(
+    9,
+    c.etiquette ? hauteurTexte(c.etiquette, LARGEUR_TEXTE_ETAPE - 11, 10.5, 1.2, "gras") : 0,
+  );
+  return (
+    8 +
+    rangee +
+    2 +
+    hauteurTexte(c.titre, LARGEUR_TEXTE_ETAPE, 12.5, 1.15, "gras") +
+    1.2 +
+    hauteurTexte(c.texte, LARGEUR_TEXTE_ETAPE, 10.5, 1.28) +
+    0.5
+  );
+}
+
+/** Hauteur commune (mm) des cartes « étapes » : 50 mm au moins, plus si un texte le demande. */
+export function hauteurCartesEtapes(cartes: readonly CarteFiche[]): number {
+  return Math.ceil(Math.max(50, ...cartes.map(hauteurCarteEtape)));
+}
+
+/** Hauteur (mm) de la bande safran « étapes » : les cartes + 12 mm. */
+export function hauteurBandeEtapes(cartes: readonly CarteFiche[]): number {
+  return hauteurCartesEtapes(cartes) + 10;
+}
+
 export function Etapes({ m, fp }: { m: ModeleFiche; fp: number }) {
   const fonds = [m.couleurs.carteDouce, C.mocha, C.miel];
-  const hauteur = 62;
+  const carte = hauteurCartesEtapes(m.textes.cartes);
+  const hauteur = carte + 10;
   return (
     <View style={{ height: mm(hauteur), width: mm(L + 2 * fp) }}>
       <FondBande hauteur={hauteur} fp={fp} />
@@ -498,7 +614,7 @@ export function Etapes({ m, fp }: { m: ModeleFiche; fp: number }) {
           flexDirection: "row",
           gap: mm(4),
           paddingHorizontal: mm(MARGE + fp),
-          paddingTop: mm(6),
+          paddingTop: mm(5),
         }}
       >
         {m.textes.cartes.map((c: CarteFiche, i: number) => {
@@ -508,7 +624,7 @@ export function Etapes({ m, fp }: { m: ModeleFiche; fp: number }) {
               key={c.numero}
               style={{
                 flex: 1,
-                height: mm(50),
+                height: mm(carte),
                 borderRadius: mm(6),
                 backgroundColor: fonds[i] ?? C.miel,
                 paddingVertical: mm(4),
@@ -521,7 +637,7 @@ export function Etapes({ m, fp }: { m: ModeleFiche; fp: number }) {
                   fond={sombre ? C.safran : C.encre}
                   texte={sombre ? C.encre : C.miel}
                 />
-                <Etiquette c={c} sombre={sombre} />
+                <Etiquette c={c} sombre={sombre} etire />
               </View>
               <Text
                 style={{
@@ -554,20 +670,45 @@ export function Etapes({ m, fp }: { m: ModeleFiche; fp: number }) {
   );
 }
 
+/** Largeur utile (mm) du texte d'une tuile : deux tuiles, 4 mm entre elles, 4,5 mm de marge, disque de 9 mm. */
+const LARGEUR_TEXTE_TUILE = (L - 2 * MARGE - 4) / 2 - 9 - 9 - 3;
+
+/** Hauteur (mm) du contenu d'une tuile. */
+export function hauteurCarteTuile(c: CarteFiche): number {
+  const haut = c.etiquette || c.pastille ? 5.4 : 0;
+  return (
+    6 +
+    haut +
+    0.8 +
+    hauteurTexte(c.titre, LARGEUR_TEXTE_TUILE, 12, 1.15, "gras") +
+    0.8 +
+    hauteurTexte(c.texte, LARGEUR_TEXTE_TUILE, 10.5, 1.22) +
+    0.5
+  );
+}
+
+/** Hauteur (mm) de chaque rangée de tuiles : deux tuiles par rangée, la plus haute fixe la rangée. */
+export function hauteursRangeesTuiles(cartes: readonly CarteFiche[]): number[] {
+  const nb = cartes.length;
+  const rangees = Math.max(2, Math.ceil(nb / 2));
+  // Quatre tuiles : deux rangées de 30 mm au moins (S02). Six tuiles : trois rangées de 21 mm au moins (S07).
+  const plancher = nb <= 4 ? 30 : 21;
+  return Array.from({ length: rangees }, (_, r) =>
+    Math.ceil(Math.max(plancher, ...cartes.slice(2 * r, 2 * r + 2).map(hauteurCarteTuile))),
+  );
+}
+
+/** Hauteur (mm) de la bande des tuiles. */
+export function hauteurBandeTuiles(cartes: readonly CarteFiche[]): number {
+  const h = hauteursRangeesTuiles(cartes);
+  return h.reduce((a, b) => a + b, 0) + (h.length - 1) * 3 + 10;
+}
+
 export function Tuiles({ m, fp }: { m: ModeleFiche; fp: number }) {
   const douce = m.cle === "neutre" ? C.papier : m.couleurs.carteDouce;
   const fonds = [douce, C.mocha, C.miel, douce, douce, C.miel];
-  const nb = m.textes.cartes.length;
-  // Quatre tuiles : deux rangées de 30 mm (S02). Six tuiles : trois rangées de 23 mm (S07), corps inchangé.
-  const rangees = Math.max(2, Math.ceil(nb / 2));
-  // Six tuiles : une rangée dont un titre passe sur deux lignes est plus haute (le titre ne chevauche pas le texte).
-  const hauteurRangee = (r: number): number => {
-    if (nb <= 4) return 30;
-    const deux = m.textes.cartes.slice(2 * r, 2 * r + 2).some((c) => c.titre.length > 30);
-    return deux ? 28 : 21;
-  };
-  const hauteurs = Array.from({ length: rangees }, (_, r) => hauteurRangee(r));
-  const hauteur = hauteurs.reduce((a, b) => a + b, 0) + (rangees - 1) * 4 + 12;
+  const hauteurs = hauteursRangeesTuiles(m.textes.cartes);
+  const hauteur = hauteurBandeTuiles(m.textes.cartes);
   return (
     <View style={{ height: mm(hauteur), width: mm(L + 2 * fp) }}>
       <FondBande hauteur={hauteur} fp={fp} />
@@ -575,9 +716,9 @@ export function Tuiles({ m, fp }: { m: ModeleFiche; fp: number }) {
         style={{
           flexDirection: "row",
           flexWrap: "wrap",
-          gap: mm(4),
+          gap: mm(3),
           paddingHorizontal: mm(MARGE + fp),
-          paddingTop: mm(6),
+          paddingTop: mm(5),
         }}
       >
         {m.textes.cartes.map((c, i) => {
@@ -590,7 +731,7 @@ export function Tuiles({ m, fp }: { m: ModeleFiche; fp: number }) {
                 height: mm(hauteurs[Math.floor(i / 2)] ?? 30),
                 borderRadius: mm(6),
                 backgroundColor: fonds[i] ?? C.miel,
-                paddingVertical: mm(3.5),
+                paddingVertical: mm(3),
                 paddingHorizontal: mm(4.5),
                 flexDirection: "row",
                 gap: mm(3),
@@ -695,7 +836,7 @@ export function FondArrondi({
 export const LARGEUR_BLOC = L - 2 * MARGE;
 
 export function Vedette({ b, fp }: { b: Extract<BlocFiche, { type: "vedette" }>; fp: number }) {
-  const hauteur = b.garantie ? 52 : 30;
+  const hauteur = b.garantie ? 47 : 30;
   return (
     <View
       style={{
@@ -759,7 +900,7 @@ export function Vedette({ b, fp }: { b: Extract<BlocFiche, { type: "vedette" }>;
         </Text>
       </View>
       {b.garantie ? (
-        <View style={{ position: "absolute", left: mm(7), right: mm(7), top: mm(27) }}>
+        <View style={{ position: "absolute", left: mm(7), right: mm(7), top: mm(25) }}>
           <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 10.5, color: C.miel }}>
             {txt(b.garantie.etiquette)}
           </Text>
@@ -853,6 +994,37 @@ export function Garantie({
   );
 }
 
+/** Géométrie (mm) d'une « mise en avant » : colonne du grand mot, début et largeur du texte. */
+function geometrieMiseEnAvant(largeur: number) {
+  const petit = largeur < LARGEUR_BLOC;
+  const colonne = petit ? 30 : 38;
+  const gauche = petit ? 3 : 5;
+  const debutTexte = petit ? 36 : 46;
+  const largeurTexte = largeur - debutTexte - (petit ? 9 : 4);
+  return { petit, colonne, gauche, debutTexte, largeurTexte };
+}
+
+/**
+ * Hauteur (mm) d'une « mise en avant » : `minimum` (celle du thème), plus si le texte ou la colonne du grand
+ * mot le demandent : le cadre prend la hauteur de son contenu, jamais l'inverse.
+ */
+export function hauteurMiseEnAvant(
+  b: Extract<BlocFiche, { type: "mise-en-avant" }>,
+  minimum: number,
+  suite?: string,
+  largeur: number = LARGEUR_BLOC,
+): number {
+  const g = geometrieMiseEnAvant(largeur);
+  const droite =
+    hauteurTexte(`${b.titre}${b.accent}`, g.largeurTexte, 15, 1.2, "gras") +
+    1 +
+    hauteurTexte(suite ? `${b.texte} ${suite}` : b.texte, g.largeurTexte, 10.5, 1.3);
+  const gauche =
+    (tailleGrand(b.grand, g.colonne - 2) * 1.2) / PT +
+    hauteurTexte(b.sous, g.colonne - 2, 10.5, 1.2, "gras");
+  return Math.ceil(Math.max(minimum, droite + 5.5, gauche + 5.5) * 2) / 2;
+}
+
 export function MiseEnAvant({
   b,
   t,
@@ -867,21 +1039,19 @@ export function MiseEnAvant({
   t: Theme;
   /** Phrase ajoutée au texte (le QR de l'appel à l'action). */
   suite?: string;
-  /** Largeur et hauteur du bloc (mm), marge gauche depuis le bord fini : A4 par défaut, A5 pour S10. */
+  /** Largeur et hauteur MINIMALE du bloc (mm), marge gauche depuis le bord fini : A4 par défaut, A5 pour S10. */
   largeur?: number;
   hauteur?: number;
   marge?: number;
 }) {
   const e = t.miseEnAvant;
-  const petit = largeur < LARGEUR_BLOC;
-  const colonne = petit ? 30 : 34;
-  const gauche = petit ? 3 : 6;
-  const debutTexte = petit ? 36 : 44;
+  const { petit, colonne, gauche, debutTexte, largeurTexte } = geometrieMiseEnAvant(largeur);
+  const h = hauteurMiseEnAvant(b, hauteur, suite, largeur);
   return (
-    <View style={{ width: mm(largeur), height: mm(hauteur), marginLeft: mm(marge + fp) }}>
+    <View style={{ width: mm(largeur), height: mm(h), marginLeft: mm(marge + fp) }}>
       <FondArrondi
         largeur={largeur}
-        hauteur={hauteur}
+        hauteur={h}
         fond={e.fond}
         disque={e.disque}
         rayon={petit ? 13 : 21}
@@ -895,12 +1065,28 @@ export function MiseEnAvant({
           width: mm(colonne),
           justifyContent: "center",
           alignItems: "center",
+          paddingHorizontal: mm(1),
         }}
       >
-        <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 26, color: e.grand }}>
+        <Text
+          style={{
+            fontFamily: F.sans,
+            fontWeight: GRAS,
+            fontSize: tailleGrand(b.grand, colonne - 2),
+            color: e.grand,
+          }}
+        >
           {txt(b.grand)}
         </Text>
-        <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 10.5, color: e.texte }}>
+        <Text
+          style={{
+            fontFamily: F.sans,
+            fontWeight: GRAS,
+            fontSize: 10.5,
+            color: e.texte,
+            textAlign: "center",
+          }}
+        >
           {txt(b.sous)}
         </Text>
       </View>
@@ -910,7 +1096,7 @@ export function MiseEnAvant({
           left: mm(debutTexte),
           top: 0,
           bottom: 0,
-          width: mm(largeur - debutTexte - (petit ? 9 : 4)),
+          width: mm(largeurTexte),
           justifyContent: "center",
         }}
       >
@@ -1044,15 +1230,78 @@ export function Lignes({
 }
 
 /** S04 : quatre colonnes dans la bande safran (une date par colonne : date, état, titre, texte). */
+const ECART_FRISE = 3;
+/** Corps (pt) du texte des colonnes de la frise et des blocs de la fiche dense : celui des maquettes (9 à 9,5 pt). */
+export const CORPS_DENSE = 9;
+/** Corps (pt) des deux encadrés « sanctions / par où commencer » de la fiche dense : un peu plus grand que le reste. */
+export const CORPS_DUO_DENSE = 9.5;
+
+/**
+ * Largeur (mm) de chaque colonne de la frise : on part d'une répartition ∝ longueur du texte, puis on déplace de
+ * la largeur de la colonne la plus basse vers la plus haute (pas de 1 mm) tant que la hauteur maximale baisse :
+ * les quatre colonnes finissent à peu près de la même hauteur, sans blanc perdu.
+ */
+export function largeursFrise(cartes: readonly CarteFiche[]): number[] {
+  const poids = cartes.map((c) => c.texte.length + c.titre.length + 40);
+  const total = poids.reduce((x, y) => x + y, 0);
+  const utile = L - 2 * MARGE - (cartes.length - 1) * ECART_FRISE;
+  const l = poids.map((p) => (utile * p) / total);
+  const cout = (w: number[]): number => {
+    const h = cartes.map((c, i) => hauteurCarteFrise(c, w[i] ?? 40));
+    return Math.max(...h) * 1000 + h.reduce((x, y) => x + y * y, 0) / 1000;
+  };
+  for (let k = 0; k < 120; k++) {
+    let meilleur = cout(l);
+    let choix: [number, number, number] | null = null;
+    for (const pas of [1, 2, 4, 8]) {
+      for (let i = 0; i < l.length; i++) {
+        for (let j = 0; j < l.length; j++) {
+          if (i === j || (l[i] ?? 0) - pas < 30) continue;
+          const essai = l.slice();
+          essai[i] = (essai[i] ?? 0) - pas;
+          essai[j] = (essai[j] ?? 0) + pas;
+          const c = cout(essai);
+          if (c < meilleur - 1e-9) {
+            meilleur = c;
+            choix = [i, j, pas];
+          }
+        }
+      }
+    }
+    if (!choix) break;
+    l[choix[0]] = (l[choix[0]] ?? 0) - choix[2];
+    l[choix[1]] = (l[choix[1]] ?? 0) + choix[2];
+  }
+  return l;
+}
+
+/** Hauteur (mm) du contenu d'une colonne de la frise. */
+export function hauteurCarteFrise(c: CarteFiche, largeur: number): number {
+  const w = largeur - 6;
+  return (
+    6 +
+    (c.etiquette ? hauteurTexte(c.etiquette, w, 10.5, 1.2, "gras") : 0) +
+    (c.pastille ? hauteurTexte(c.pastille, w, 10.5, 1.2, "gras") : 0) +
+    1.2 +
+    hauteurTexte(c.titre, w, 11.5, 1.12, "gras") +
+    1 +
+    hauteurTexte(c.texte, w, CORPS_DENSE, 1.22) +
+    0.5
+  );
+}
+
+/** Hauteur (mm) des colonnes de la frise : `minimum` (celle du texte de la fiche), plus si un texte le demande. */
+export function hauteurCartesFrise(cartes: readonly CarteFiche[], minimum = 52): number {
+  const l = largeursFrise(cartes);
+  return Math.ceil(Math.max(minimum, ...cartes.map((c, i) => hauteurCarteFrise(c, l[i] ?? 40))));
+}
+
 export function Frise({ m, fp }: { m: ModeleFiche; fp: number }) {
   const fonds = [C.papier, C.mocha, C.miel, C.papier];
-  const carte = m.textes.hauteurCarte ?? 52;
+  const carte = hauteurCartesFrise(m.textes.cartes, m.textes.hauteurCarte ?? 52);
   const hauteur = carte + 10;
-  const gap = 3;
-  // Largeur de chaque colonne ∝ longueur de son texte : les dates courtes cèdent de la place aux longues.
-  const poids = m.textes.cartes.map((c) => c.texte.length + c.titre.length + 40);
-  const total = poids.reduce((a, b) => a + b, 0);
-  const utile = L - 2 * MARGE - (m.textes.cartes.length - 1) * gap;
+  const gap = ECART_FRISE;
+  const largeurs = largeursFrise(m.textes.cartes);
   return (
     <View style={{ height: mm(hauteur), width: mm(L + 2 * fp) }}>
       <FondBande hauteur={hauteur} fp={fp} />
@@ -1071,7 +1320,7 @@ export function Frise({ m, fp }: { m: ModeleFiche; fp: number }) {
             <View
               key={c.numero}
               style={{
-                width: mm((utile * (poids[i] ?? 1)) / total),
+                width: mm(largeurs[i] ?? 40),
                 height: mm(carte),
                 borderRadius: mm(5),
                 backgroundColor: fonds[i] ?? C.miel,
@@ -1096,7 +1345,7 @@ export function Frise({ m, fp }: { m: ModeleFiche; fp: number }) {
                 style={{
                   fontFamily: F.sans,
                   fontWeight: GRAS,
-                  fontSize: 12,
+                  fontSize: 11.5,
                   lineHeight: 1.12,
                   marginTop: mm(1.2),
                   color: encre,
@@ -1107,8 +1356,8 @@ export function Frise({ m, fp }: { m: ModeleFiche; fp: number }) {
               <Text
                 style={{
                   fontFamily: F.sans,
-                  fontSize: 10.5,
-                  lineHeight: 1.2,
+                  fontSize: CORPS_DENSE,
+                  lineHeight: 1.22,
                   marginTop: mm(1),
                   color: encre,
                 }}
@@ -1199,11 +1448,19 @@ export function Test({ b, fp }: { b: Extract<BlocFiche, { type: "test" }>; fp: n
 }
 
 /** S04 : trois affirmations entendues, chacune suivie de la réponse (une ligne de pastille « Faux »). */
-export function VraiFaux({ b, fp }: { b: Extract<BlocFiche, { type: "vrai-faux" }>; fp: number }) {
+export function VraiFaux({
+  b,
+  fp,
+  corps = 10.5,
+}: {
+  b: Extract<BlocFiche, { type: "vrai-faux" }>;
+  fp: number;
+  corps?: number;
+}) {
   return (
     <View style={{ marginHorizontal: mm(MARGE + fp) }}>
       <TitreBloc titre={b.titre} accent={b.accent} taille={13} />
-      <View style={{ marginTop: mm(1), gap: mm(1.2) }}>
+      <View style={{ marginTop: mm(0.8), gap: mm(0.8) }}>
         {b.items.map((it, i) => (
           <View
             key={i}
@@ -1215,7 +1472,7 @@ export function VraiFaux({ b, fp }: { b: Extract<BlocFiche, { type: "vrai-faux" 
               borderLeftWidth: mm(1.6),
               borderLeftColor: C.braise,
               borderRadius: mm(2),
-              paddingVertical: mm(0.9),
+              paddingVertical: mm(0.6),
               paddingHorizontal: mm(3),
             }}
           >
@@ -1224,7 +1481,7 @@ export function VraiFaux({ b, fp }: { b: Extract<BlocFiche, { type: "vrai-faux" 
                 width: mm(50),
                 fontFamily: F.sans,
                 fontWeight: GRAS,
-                fontSize: 10.5,
+                fontSize: corps,
                 lineHeight: 1.15,
                 color: C.texte,
               }}
@@ -1235,7 +1492,7 @@ export function VraiFaux({ b, fp }: { b: Extract<BlocFiche, { type: "vrai-faux" 
               style={{
                 flex: 1,
                 fontFamily: F.sans,
-                fontSize: 10.5,
+                fontSize: corps,
                 lineHeight: 1.15,
                 color: C.texte,
               }}
@@ -1296,12 +1553,50 @@ export function Pas({ b, fp }: { b: Extract<BlocFiche, { type: "pas" }>; fp: num
   );
 }
 
-/** Deux encadrés côte à côte : un clair (détail en 8 pt permis), un mocha (texte 10,5 pt ivoire). */
-export function Duo({ b, fp }: { b: Extract<BlocFiche, { type: "duo" }>; fp: number }) {
-  // Largeur ∝ longueur du texte (le détail en 8 pt compte pour 0,7) : les deux encadrés finissent à la même hauteur.
+/** Hauteur (mm) d'un encadré du duo, dans une colonne de `largeur` mm (marges de 4 mm comprises). */
+export function hauteurEncadre(e: EncadreFiche, largeur: number, corps: number): number {
+  const w = largeur - 8;
+  return (
+    4.4 +
+    (12 * 1.2) / PT +
+    0.8 +
+    hauteurTexte(e.texte, w, corps, 1.2) +
+    (e.detail ? 1.2 + hauteurTexte(e.detail, w, Math.max(8.5, corps - 0.5), 1.3) : 0)
+  );
+}
+
+/** Largeurs (mm) des deux encadrés : la répartition qui rend la hauteur du plus haut la plus petite. */
+export function largeursDuo(
+  b: Extract<BlocFiche, { type: "duo" }>,
+  corps: number,
+): [number, number] {
   const utile = L - 2 * MARGE - 4;
-  const a = b.clair.texte.length + 0.7 * (b.clair.detail?.length ?? 0) + 25;
-  const c = b.sombre.texte.length + 25;
+  let meilleur: [number, number] = [utile / 2, utile / 2];
+  let min = Infinity;
+  for (let a = 60; a <= utile - 60; a += 1) {
+    const h = Math.max(
+      hauteurEncadre(b.clair, a, corps),
+      hauteurEncadre(b.sombre, utile - a, corps),
+    );
+    if (h < min - 1e-9) {
+      min = h;
+      meilleur = [a, utile - a];
+    }
+  }
+  return meilleur;
+}
+
+/** Deux encadrés côte à côte : un clair (détail permis), un mocha ; mêmes hauteurs, largeurs au plus juste. */
+export function Duo({
+  b,
+  fp,
+  corps = 10.5,
+}: {
+  b: Extract<BlocFiche, { type: "duo" }>;
+  fp: number;
+  corps?: number;
+}) {
+  const [largeurClair, largeurSombre] = largeursDuo(b, corps);
   const base = {
     borderRadius: mm(5),
     paddingVertical: mm(2.2),
@@ -1309,14 +1604,14 @@ export function Duo({ b, fp }: { b: Extract<BlocFiche, { type: "duo" }>; fp: num
   } as const;
   return (
     <View style={{ flexDirection: "row", gap: mm(4), marginHorizontal: mm(MARGE + fp) }}>
-      <View style={{ ...base, width: mm((utile * a) / (a + c)), backgroundColor: C.miel }}>
+      <View style={{ ...base, width: mm(largeurClair), backgroundColor: C.miel }}>
         <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 12, color: C.encre }}>
           {txt(b.clair.titre)}
         </Text>
         <Text
           style={{
             fontFamily: F.sans,
-            fontSize: 10.5,
+            fontSize: corps,
             lineHeight: 1.2,
             marginTop: mm(0.8),
             color: C.encre,
@@ -1328,7 +1623,7 @@ export function Duo({ b, fp }: { b: Extract<BlocFiche, { type: "duo" }>; fp: num
           <Text
             style={{
               fontFamily: F.sans,
-              fontSize: 8,
+              fontSize: Math.max(8.5, corps - 0.5),
               lineHeight: 1.3,
               marginTop: mm(1.2),
               color: C.encre,
@@ -1338,14 +1633,14 @@ export function Duo({ b, fp }: { b: Extract<BlocFiche, { type: "duo" }>; fp: num
           </Text>
         ) : null}
       </View>
-      <View style={{ ...base, width: mm((utile * c) / (a + c)), backgroundColor: C.mocha }}>
+      <View style={{ ...base, width: mm(largeurSombre), backgroundColor: C.mocha }}>
         <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 12, color: C.miel }}>
           {txt(b.sombre.titre)}
         </Text>
         <Text
           style={{
             fontFamily: F.sans,
-            fontSize: 10.5,
+            fontSize: corps,
             lineHeight: 1.2,
             marginTop: mm(0.8),
             color: C.ivoireClair,
@@ -1384,9 +1679,9 @@ export function Bloc({ b, m, t, fp }: { b: BlocFiche; m: ModeleFiche; t: Theme; 
   if (b.type === "vedette") return <Vedette b={b} fp={fp} />;
   if (b.type === "garantie") return <Garantie b={b} m={m} fp={fp} />;
   if (b.type === "test") return <Test b={b} fp={fp} />;
-  if (b.type === "vrai-faux") return <VraiFaux b={b} fp={fp} />;
+  if (b.type === "vrai-faux") return <VraiFaux b={b} fp={fp} corps={t.corps} />;
   if (b.type === "pas") return <Pas b={b} fp={fp} />;
-  if (b.type === "duo") return <Duo b={b} fp={fp} />;
+  if (b.type === "duo") return <Duo b={b} fp={fp} corps={t.corpsDuo} />;
   return <MiseEnAvant b={b} t={t} fp={fp} />;
 }
 
@@ -1443,9 +1738,32 @@ export function Contact({
   const cote = geometrieQr(m.urlQr).cote;
   // A5 : la colonne du nom est plus étroite (≈ 93 mm) : le corps baisse avec la plus longue ligne du nom.
   const plusLongue = Math.max(...m.nomLignes.map((x) => x.length));
-  const tailleNom = l < L ? (plusLongue <= 16 ? 20 : plusLongue <= 22 ? 16 : 13) : m.tailleNom;
+  let tailleNom = l < L ? (plusLongue <= 16 ? 20 : plusLongue <= 22 ? 16 : 13) : m.tailleNom;
+  // Un nom coupé en deux lignes tient souvent sur UNE seule, à 14 pt au moins : on le garde entier plutôt
+  // que de prendre 6 mm de plus (le nom très long ne doit jamais pousser l'e-mail sous le pied).
+  let nomLignes = m.nomLignes;
+  if (nomLignes.length > 1) {
+    const colonne = l - 2 * marge - cote - 6;
+    const entier = nomLignes.join(" ");
+    const tenir = Math.floor((colonne * PT) / (entier.length * 0.6));
+    if (tenir >= 14) {
+      nomLignes = [entier];
+      tailleNom = Math.min(tailleNom, tenir);
+    }
+  }
   // Fiche dense (S04) : bloc plus bas ; interlignes resserrés pour qu'un nom et un e-mail très longs tiennent.
-  const dense = t.hauteurContact < HAUTEUR_CONTACT;
+  // Même régime quand le contenu, calculé, ne tient pas dans le bloc au pas normal (nom ET e-mail très longs).
+  const hauteurNormale =
+    4.5 +
+    (15 * 1.4) / PT +
+    1.2 +
+    (nomLignes.length * tailleNom * 1.1) / PT +
+    2 +
+    (m.telephone ? 8.2 : 0) +
+    Math.max(7, (m.email.lignes.length * m.email.taille * 1.4) / PT) +
+    2 +
+    (9 * 1.4) / PT;
+  const dense = t.hauteurContact < HAUTEUR_CONTACT || hauteurNormale > hauteur - 1;
   return (
     <View style={{ width: W, height: HH }}>
       <Svg
@@ -1481,7 +1799,7 @@ export function Contact({
         style={{
           position: "absolute",
           left: mm(marge + fp),
-          top: mm(t.hauteurContact < HAUTEUR_CONTACT ? 3.2 : 4.5),
+          top: mm(dense ? 3.2 : 4.5),
           width: mm(l - 2 * marge - cote - 6),
         }}
       >
@@ -1496,7 +1814,7 @@ export function Contact({
           Votre contact
         </Text>
         <View style={{ marginTop: mm(dense ? 0.5 : 1.2) }}>
-          {m.nomLignes.map((l, i) => (
+          {nomLignes.map((l, i) => (
             <Text
               key={i}
               style={{
@@ -1562,7 +1880,7 @@ export function Contact({
         style={{
           position: "absolute",
           right: mm(marge + fp - 3),
-          top: mm(t.hauteurContact < HAUTEUR_CONTACT ? 3.4 : 5),
+          top: mm(dense ? 3.4 : 5),
           width: mm(cote),
           alignItems: "center",
         }}
@@ -1632,4 +1950,3 @@ export function Pied({
     </View>
   );
 }
-

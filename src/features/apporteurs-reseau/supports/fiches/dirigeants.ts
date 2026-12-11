@@ -20,8 +20,8 @@ export function ficheDirigeants(): FicheTextes {
         "Un expert d’Axion-IA.com passe la journée avec vous, sur vos vrais sujets. Vous repartez avec vos priorités, puis une note écrite sous 7 jours.",
       pastilles: [
         "1 journée de 7 à 8 h",
-        "note écrite sous 7 jours",
-        "sur site, à distance ou les deux",
+        "Note écrite sous 7 jours",
+        "Sur site, à distance ou les deux",
       ],
       arche: "1 j",
     },

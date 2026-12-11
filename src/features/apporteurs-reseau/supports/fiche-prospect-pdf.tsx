@@ -48,12 +48,12 @@ import {
   type Sortie,
   mm,
   theme,
+  txt,
   TAILLE_FICHE,
   TAILLE_FICHE_A5,
   TAILLE_FICHE_A5_IMPRIMEUR,
   TAILLE_FICHE_IMPRIMEUR,
 } from "./fiche-pdf-primitives";
-import { txt } from "@/features/conformite-rgpd/registre-pdf";
 import { PAGES_SUR_MESURE } from "./rendu";
 import { type CouleursFiche, type ModeleFiche, versImpression } from "./modele-fiche";
 
@@ -108,7 +108,7 @@ function Fiche({ m, fp }: { m: ModeleFiche; fp: number }) {
           <Text
             style={{
               fontFamily: F.sans,
-              fontSize: 8,
+              fontSize: 8.5,
               lineHeight: 1.3,
               color: C.texteDoux,
               marginHorizontal: mm(MARGE + fp),
@@ -125,8 +125,10 @@ function Fiche({ m, fp }: { m: ModeleFiche; fp: number }) {
               paddingHorizontal: mm(MARGE + fp),
             }}
           >
-            <Text style={ligne}>{txt(m.textes.mise.gauche)}</Text>
-            {m.textes.mise.droite ? <Text style={ligne}>{txt(m.textes.mise.droite)}</Text> : null}
+            <Text style={{ ...ligne, flex: 1 }}>{txt(m.textes.mise.gauche)}</Text>
+            {m.textes.mise.droite ? (
+              <Text style={{ ...ligne, marginLeft: mm(4) }}>{txt(m.textes.mise.droite)}</Text>
+            ) : null}
           </View>
         ) : null}
       </View>
