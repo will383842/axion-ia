@@ -547,7 +547,7 @@ jobs:
           for i in 1 2 3; do
             sudo apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=120 poppler-utils zbar-tools && break
             [ "$i" = 3 ] && exit 1
-            sudo apt-get update -o Acquire::Retries=3; sleep 10
+            sudo apt-get update -o Acquire::Retries=3 || true; sleep 10
           done
           command -v pdftoppm && command -v zbarimg
       - name: Vitest (with coverage) — morceau
@@ -1296,7 +1296,7 @@ jobs:
           for i in 1 2 3; do
             sudo apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=120 poppler-utils && break
             [ "$i" = 3 ] && exit 1
-            sudo apt-get update -o Acquire::Retries=3; sleep 10
+            sudo apt-get update -o Acquire::Retries=3 || true; sleep 10
           done
           command -v pdftotext
       # 🔵 2026-11-27 (CI rapide, PR 1) — l'ATTENTE du nettoyage est ICI, APRÈS
