@@ -34,7 +34,7 @@ on:
         description: "Compte API essayé en premier (le robot teste A, B et C et prend le premier qui a du crédit ; bascule automatique ensuite)"
         type: choice
         options: [A, B, C]
-        default: B
+        default: A
       tours_max:
         description: "Nombre maximal de tours"
         type: choice
