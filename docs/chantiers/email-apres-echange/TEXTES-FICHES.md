@@ -64,7 +64,7 @@ Prix, garantie, détails : c'est nous qui les présentons au dirigeant. Vous n'a
 - **1 490 € HT**, prix ferme, le même pour toutes les entreprises. [S32]
 - **Dans leurs locaux, partout en France.** Un audit le matin, la formation des équipes l'après-midi. [S31]
 - **Un rapport sous 10 jours ouvrés** : les gains chiffrés et un plan d'action sur 90 jours. [S33]
-- **La garantie d'Axion-IA.com** : « Si les gains identifiés dans votre rapport n'atteignent pas 3 fois le prix HT de la journée, vous êtes remboursé sur demande écrite. » [S33]
+- **Le remboursement d'Axion-IA.com** : « Si les gains identifiés dans votre rapport n’atteignent pas 10 000 € HT par an, la journée vous est remboursée intégralement, sur demande écrite. » (règle unique, `REGLE_REMBOURSEMENT`) [S33]
 
 _Cette garantie engage Axion-IA.com envers son client. Vous n'avez pas à la présenter : nous le faisons._ [S12][S20]
 
