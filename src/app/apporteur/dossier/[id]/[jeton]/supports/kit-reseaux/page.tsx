@@ -76,7 +76,11 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
         raison={
           personne ? undefined : (etat.etat as "page-hors-ligne" | "sans-accord" | "indisponible")
         }
-        sansPage={etat.etat === "sans-page" ? { refus: etat.refusPage } : undefined}
+        sansPage={
+          etat.etat === "sans-page"
+            ? { refus: etat.refusPage, photo: etat.personne.jetonPhoto !== null }
+            : undefined
+        }
         reseauDemande={reseau}
       />
     </EspaceCadre>

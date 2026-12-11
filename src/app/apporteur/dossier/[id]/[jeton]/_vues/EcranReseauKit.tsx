@@ -66,7 +66,11 @@ export function EcranReseauKit({
 
       <h3 className="mt-8 font-serif text-[22px] leading-snug font-medium">{T.imagesTitre}</h3>
       <p className="text-fg-soft mt-1 text-[18px]">
-        {personne.sansPage ? T.sansPage.imagesAide : T.imagesAide}
+        {personne.sansPage
+          ? personne.jetonPhoto
+            ? T.sansPage.imagesAidePhoto
+            : T.sansPage.imagesAide
+          : T.imagesAide}
       </p>
       {reseau.visuels.length === 0 ? (
         <p className="mt-3 text-[18px] leading-relaxed">{T.imagesBientot}</p>
