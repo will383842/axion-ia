@@ -1,0 +1,24 @@
+{
+  "_note": "Un seul jeu de faits pour les deux maquettes (espace.html et console.html). Données fictives. Toute valeur ci-dessous se lit ici avant de s'écrire dans une page.",
+  "apporteur": {
+    "prenom": "Camille",
+    "nom": "Roux",
+    "ville": "Lyon",
+    "attestationVigilance": { "etat": "En vérification", "depose": true },
+    "pieceIdentite": "Validée",
+    "justificatifActivite": "Reçu",
+    "ventes": { "total": 7, "trouveesParLui": 6 }
+  },
+  "pageWeb": {
+    "motifModification": "Pouvez-vous préciser le secteur dont vous parlez le plus ? Deux lignes suffisent."
+  },
+  "contrat": {
+    "avenant": "2.8",
+    "annexes": "2.6",
+    "source": "src/server/email/outbox-policy.ts, « avenant 2.8 »"
+  },
+  "offre": {
+    "garantie": "Au moins 10 000 € HT de gains identifiés par an. Sinon, la journée est remboursée.",
+    "brasDroitIA": "votre assistant intelligent, offert pendant 1 an, qui vous fait gagner des heures, tous les jours"
+  }
+}

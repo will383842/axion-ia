@@ -103,3 +103,43 @@ Contrôles relancés : voir `CONTROLES.md` (tout à 0, passe au rendu comprise).
 
 - Aucun changement de `pnpm-lock.yaml`, de `src/`, de `.github/` ni de `package.json`. Branche non rebasée.
 
+## Troisième jury : section B de CORRECTIONS.md + section C
+
+Contrôles relancés : voir `CONTROLES.md` (tous à 0). Chaque ligne : **appliquée** ou **non appliquée** (avec la raison). Les lignes « A-n » de l'espace ne sont pas dans cette maquette ; celles qui touchent la console sont reprises ici.
+
+### P0
+
+- **B-1 / A-8 · attestation de vigilance : appliquée côté console.** « En vérification » (fiche, onglet Dossier, « À faire pour Camille »), comme l'espace ; données dans `docs/maquettes-v10/donnees-communes.json`. Reste à faire dans la maquette de l'espace : la lire dans ce même fichier (autre branche).
+- **B-2 · neuf écrans « Existant » : non appliquée.** Il faut des captures de la console réelle (états vide, erreur, sans droit) ou l'accord écrit de Will pour les juger hors maquette ; aucun des deux n'est disponible dans cet environnement (pas d'accès à la console en ligne). Écrans inchangés.
+- **P0 (1) barre du bas sur ordinateur : sans objet ici** (console : pas de barre du bas ; mesuré, aucun élément du téléphone affiché à 1280 px).
+- **P0 (4) textes provisoires : appliquée** (aucune formule « à valider », garantie ni Bras droit IA dans la console ; contrôle ajouté).
+- **P0 (5) un seul jeu de données : appliquée côté console** (fichier commun créé ; vigilance, motif de modification, avenant 2.8).
+- **P0 (7) polices ≥ 15 px : appliquée** (0 sous 15 px, mesuré au rendu à 360, 390 et 1280 px ; texte, rail, barre, erreurs).
+- **P0 (7) Interdits : appliquée** (écran C-10, liste entreprises et personnes, motif, date, par qui ; ajout, retrait, états). Périmètre du mot à confirmer par Will.
+- **P0 (7) contrôles avant validation : appliquée** (cinq lignes cochées, bouton fermé si une ligne est rouge).
+- **P0 (7) Pilotage et Challenges raccourcis : appliquée** (226 et 89 mots à l'arrivée).
+- **P0 (2), (3), (6) Bien démarrer, supports, « Mon activité en bref » : sans objet console** (maquette de l'espace).
+
+### P1
+
+- **B-3 · Pilotage 300 mots : appliquée** (226 mots ; « À faire maintenant » et quatre compteurs ouverts, le reste replié).
+- **B-4 · Challenges 250 mots, 12 onglets : appliquée** (89 mots ; arrivée « À faire maintenant » ; calendrier, import, produits, règlements, interrupteurs, annonce, modèles sous « Réglages » ; paliers et temps forts rangés dans « Réglages »).
+- **B-5 · contrôles avant « Valider » : appliquée** (dates sans chevauchement, budget calculé, produits éligibles, règlement rédigé, annonce future ; exemple « une ligne rouge »).
+- **B-6 · Interdits : appliquée** (voir ci-dessus).
+- **B-7 · liaisons par lot : appliquée sous réserve.** Chaque `a-creer` (343) porte `data-lot` C-L1 à C-L9 ; découpage proposé, à valider par Will. Rien n'a été retiré de la maquette : aucun élément n'est resté sans lot.
+- **B-8 · 18 gabarits : appliquée, chiffre corrigé.** Recalculés contre `catalogue.ts` : **20** gabarits exclus, listés un par un avec leur raison (12 candidats, 3 équipe, 5 compte bancaire) ; quatre autres noms sont déjà listés sous un autre nom d'écran.
+- **B-9 · fiche à 360 px : appliquée** (document de 360 px, mesuré ; aucun débordement).
+- **B-10 · cibles du rail : appliquée** (44 px ; liens du Studio, Rendez-vous, Agenda, À traiter, Prospection et lien de marque).
+- **C-1 jeu de données unique : appliquée côté console.**
+- **C-2 charte d'abord (offre, Vistaprint, mention neutre) : non appliquée.** Décision de Will, charte § 17, hors périmètre.
+- **C-3 contrôle au rendu : appliquée** (tailles calculées et commandes sous 44 px dans le pied de la page ; « Ma page » insensible à la casse).
+
+### P2
+
+- **B-11 · fiche « À faire pour Camille » : appliquée** (colonne d'action de 200 px, boutons alignés à droite).
+- **B-12 · pastilles de Commissions : appliquée** (`white-space:nowrap` à partir de 768 px).
+- **B-13 · jargon « equipe.invitation_groupee » : appliquée** (« À allumer dans les interrupteurs »).
+- **B-14 · nom : appliquée** (« validée par Will », nom à confirmer par lui).
+- **Motif de modification de page (A-24) : appliquée** (même phrase que l'espace : « préciser le secteur dont vous parlez le plus »).
+
+Fichiers : `console.html`, `CONTROLES.md`, `RESUME.md`, `SPEC-CHANGEMENTS.md`, `../donnees-communes.json`. Aucun changement hors `docs/maquettes-v10/` ; pnpm-lock.yaml non touché ; aucune PR.
