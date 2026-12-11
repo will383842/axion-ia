@@ -79,7 +79,7 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     format: "A4",
     audience: "client",
     sorties: ["bureau", "imprimeur"],
-    valideeParWill: false,
+    valideeParWill: true,
   },
   {
     cle: "audit",
@@ -91,7 +91,7 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     format: "A4",
     audience: "client",
     sorties: ["bureau", "imprimeur"],
-    valideeParWill: false,
+    valideeParWill: true,
   },
   {
     cle: "dirigeants",
@@ -103,7 +103,7 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     format: "A4",
     audience: "client",
     sorties: ["bureau", "imprimeur"],
-    valideeParWill: false,
+    valideeParWill: true,
   },
   {
     cle: "sites-web",
@@ -115,7 +115,7 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     format: "A4",
     audience: "client",
     sorties: ["bureau", "imprimeur"],
-    valideeParWill: false,
+    valideeParWill: true,
   },
   {
     cle: "aide-memoire",
@@ -127,7 +127,7 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     format: "A4",
     audience: "apporteur",
     sorties: ["bureau"],
-    valideeParWill: false,
+    valideeParWill: true,
   },
   {
     cle: "mise-en-place",
@@ -139,7 +139,7 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     format: "A4",
     audience: "client",
     sorties: ["bureau", "imprimeur"],
-    valideeParWill: false,
+    valideeParWill: true,
   },
   {
     cle: "prochaine-etape",
@@ -151,7 +151,7 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     format: "A5",
     audience: "client",
     sorties: ["bureau", "imprimeur"],
-    valideeParWill: false,
+    valideeParWill: true,
   },
   {
     cle: "loi-ia",
@@ -164,7 +164,7 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     audience: "client",
     sorties: ["bureau", "imprimeur"],
     // Éteinte tant que Will n'a pas décidé de l'allumer (pas d'avocat : information générale, VERIFICATION-LOI-IA.md).
-    valideeParWill: false,
+    valideeParWill: true,
   },
   {
     cle: "paiement",
@@ -177,7 +177,7 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     audience: "apporteur",
     sorties: ["bureau"],
     // Éteinte tant que Will n'a pas validé le texte.
-    valideeParWill: false,
+    valideeParWill: true,
   },
 ];
 
