@@ -12,7 +12,17 @@ import { CATALOGUE_FICHES, ficheServie } from "../catalogue";
 import { ficheAudit } from "../fiches/audit";
 import { ficheFormation } from "../fiches/formation";
 import { textesDeLaFiche } from "../fiches";
-import { ficheMiseEnPlace } from "../fiches/mise-en-place";
+import {
+  CACHET_S07,
+  ETAPES_S07,
+  FORMATS_S07,
+  PASTILLE_S07,
+  TITRE_ETAPES_S07,
+  TITRE_FORMATS_S07,
+  TITRE_TUILES_S07,
+  ficheMiseEnPlace,
+} from "../fiches/mise-en-place";
+import { COUPES_S07 } from "../rendu/s07-mise-en-place";
 import { ficheProchaineEtape } from "../fiches/prochaine-etape";
 import { ficheServices } from "../fiches/services";
 import { PHRASE_MISSION, PHRASE_STATUT, mentionApporteur } from "../mention";
@@ -157,52 +167,75 @@ describe("S05 formation et S06 audit", () => {
 
 describe("la mise en place (S07)", () => {
   const f = ficheMiseEnPlace();
-  it("titre, sous-titre et accroche de TEXTES-CLIENTS-CLARTE.md", () => {
-    expect(f.hero.avant + f.hero.accent + f.hero.apres).toBe(
-      "Les tâches répétitives, faites par l’IA",
-    );
-    expect(f.hero.chapo).toBe(
-      "Axion-IA.com installe l’IA dans vos outils, et l’essaie d’abord sur un cas.",
-    );
-    expect(f.avant[0]).toMatchObject({
-      type: "note",
-      texte:
-        "Nous installons l’outil d’IA dans votre entreprise, relié à vos logiciels. Exemple : un assistant qui lit les bons de commande reçus par e-mail et les saisit dans votre logiciel.",
-    });
+  const extras = [
+    CACHET_S07.grand,
+    CACHET_S07.petit,
+    TITRE_TUILES_S07.avant + TITRE_TUILES_S07.accent,
+    TITRE_FORMATS_S07.avant + TITRE_FORMATS_S07.accent + TITRE_FORMATS_S07.apres,
+    ...FORMATS_S07.flatMap((x) => [x.format, x.texte]),
+    TITRE_ETAPES_S07.avant + TITRE_ETAPES_S07.accent,
+    ...ETAPES_S07,
+    PASTILLE_S07,
+  ];
+  it("titre et sous-titre de la maquette validée (S07-mise-en-place.html)", () => {
+    expect(f.hero.avant + f.hero.accent + f.hero.apres).toBe("Mettre l’IA au travail");
+    expect(f.hero.chapo).toBe("Un pilote d’abord, pour essayer avant de généraliser.");
+    expect(CACHET_S07).toEqual({ grand: "Pilote", petit: "d’abord" });
+    expect(PASTILLE_S07).toBe("Sur devis");
   });
-  it("six tuiles, dans l'ordre du texte, sans le jargon retiré", () => {
-    expect(f.cartes.map((c) => c.titre)).toEqual([
-      "Assistants",
-      "Assistant pour vos clients",
-      "Vos logiciels de gestion et de suivi clients",
-      "Documents",
-      "Logiciels reliés",
-      "Automatisations simples",
+  it("six tuiles A à F, dans l'ordre de la maquette", () => {
+    expect(f.cartes.map((c) => [c.numero, c.titre])).toEqual([
+      ["A", "Assistants et agents"],
+      ["B", "Chatbot"],
+      ["C", "CRM et ERP"],
+      ["D", "Documents"],
+      ["E", "Intégrations"],
+      ["F", "Sans code"],
     ]);
-    expect(tout(f)).not.toMatch(
-      /agents|CRM|ERP|intégrations|sans code|cas d.usage|transverse|grand programme/i,
-    );
-  });
-  it("trois blocs (essai, extension, entretien), ce qu'il obtient, le raccourci, « Sur devis »", () => {
-    const notes = f.apres.filter((b) => b.type === "note");
-    expect(notes.map((b) => b.titre)).toEqual([
-      "D’abord un essai. ",
-      "Puis on étend ce qui marche. ",
-      "Et on l’entretient. ",
-      undefined,
-      undefined,
+    expect(f.cartes.map((c) => c.texte)).toEqual([
+      "Des assistants qui prennent en charge des tâches répétitives.",
+      "Un assistant qui répond à vos clients et à vos équipes.",
+      "L’IA reliée aux outils que vous utilisez déjà.",
+      "Lecture, tri et rédaction de vos documents courants.",
+      "Vos logiciels reliés entre eux, sans ressaisie.",
+      "Des automatisations simples, sans développement lourd.",
     ]);
-    expect(notes[3]).toMatchObject({
-      texte:
-        "Des outils qui tournent dans vos logiciels, essayés sur un vrai cas avant d’être étendus.",
-      pastille: "Sur devis",
-    });
-    expect(notes[4]?.texte).toBe(
-      "Vous ne savez pas par où commencer : la Journée IA repère vos 3 à 5 meilleures tâches. Son prix est déduit d’un devis de mise en place signé ensuite, sous conditions (voir la fiche Journée IA).",
-    );
   });
-  it("aucun montant : tout est sur devis ; format A4", () => {
-    expect(tout(f)).not.toMatch(/€|\d\s?euros?/i);
+  it("quatre formats de mission et trois étapes, mot pour mot", () => {
+    expect(TITRE_TUILES_S07).toEqual({ avant: "Ce que nous ", accent: "mettons en place" });
+    expect(TITRE_FORMATS_S07).toEqual({
+      avant: "Quatre ",
+      accent: "formats",
+      apres: " de mission",
+    });
+    expect(FORMATS_S07).toEqual([
+      { format: "Pilote IA", texte: "Un cas d’usage prioritaire" },
+      { format: "PME", texte: "Plusieurs cas, équipes formées" },
+      { format: "ETI", texte: "Déploiement transverse" },
+      { format: "Grand programme", texte: "Programme annuel" },
+    ]);
+    expect(TITRE_ETAPES_S07).toEqual({ avant: "Comment ", accent: "ça se passe" });
+    expect(ETAPES_S07).toEqual([
+      "Nous choisissons un cas d’usage prioritaire avec vous.",
+      "Nous réalisons un pilote, que vous testez en conditions réelles.",
+      "Nous étendons ce qui fonctionne, puis nous en assurons la maintenance.",
+    ]);
+  });
+  it("les coupes de ligne de la page recollent exactement le texte, et aucun texte n'est oublié", () => {
+    for (const [texte, lignes] of Object.entries(COUPES_S07)) expect(lignes.join(" ")).toBe(texte);
+    const longs = [
+      ...f.cartes.map((c) => c.texte),
+      ...FORMATS_S07.map((x) => x.texte),
+      ...ETAPES_S07,
+    ];
+    for (const texte of longs.filter((x) => x !== "Programme annuel"))
+      expect(COUPES_S07[texte]).toBeDefined();
+  });
+  it("aucun « ! », aucun mot interdit, aucun montant : tout est sur devis ; format A4", () => {
+    const tous = [tout(f), ...extras].join("\n");
+    expect(tous).not.toContain("!");
+    expect(tous).not.toMatch(/apporteu|indépendan|garanti|Grenoble|depuis 2023|Google Business/i);
+    expect(tous).not.toMatch(/€|\d\s?euros?/i);
     expect(f.format ?? "A4").toBe("A4");
   });
 });
