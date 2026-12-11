@@ -24,6 +24,7 @@ import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
 import { FicheAvecPalette } from "../FicheAvecPalette";
 import { ProfilCollaborateur } from "../ProfilCollaborateur";
 import { CSS_FICHE_V4 } from "../fiche-v4-css";
+import { CSS_FICHE_V4_AJOUTS } from "../fiche-v4-ajouts-css";
 
 vi.mock("next/image", () => ({
   default: ({ fill: _f, priority: _p, unoptimized: _u, ...props }: Record<string, unknown>) => (
@@ -188,9 +189,9 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       [2, "Pourquoi Camille a choisi de travailler avec Axion-IA.com"],
       [2, "Ce qu'Axion-IA.com réalise pour les entreprises"],
       [3, "La Journée IA"],
-      [3, "Formations IA"],
-      [3, "Implémentation IA"],
-      [3, "Coaching IA"],
+      [3, "Former vos équipes"],
+      [3, "Intégrer l'IA dans vos outils"],
+      [3, "Coaching du dirigeant"],
       [2, "Axion-IA.com partout en France"],
       [2, "Écrire à Camille ou réserver une visio"],
       [2, "Qui dirige Axion-IA.com"],
@@ -284,17 +285,17 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     }
   });
 
-  it("4 · boutons : 3 × « Écrire à Axion-IA.com » et 3 × « Réserver un appel avec Axion-IA.com »", () => {
+  it("4 · boutons : 2 × « Écrire à Axion-IA.com » et 2 × « Réserver un appel avec Axion-IA.com » (haut, bas)", () => {
     const depuis = "equipe-camille-lyon";
     const ecrire = camille.liens.filter((a) => a.textContent?.trim() === "Écrire à Axion-IA.com");
     const reserver = camille.liens.filter(
       (a) => a.textContent?.trim() === "Réserver un appel avec Axion-IA.com",
     );
     expect(ecrire.map((a) => a.getAttribute("href"))).toEqual(
-      Array(3).fill(`/fr/contact?depuis=${depuis}`),
+      Array(2).fill(`/fr/contact?depuis=${depuis}`),
     );
     expect(reserver.map((a) => a.getAttribute("href"))).toEqual(
-      Array(3).fill(`/fr/appel?depuis=${depuis}`),
+      Array(2).fill(`/fr/appel?depuis=${depuis}`),
     );
     expect(camille.texte).not.toMatch(/transmis|transmettons|nous transmettons|transmission/i);
   });
@@ -315,6 +316,11 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
         const href = a.getAttribute("href") ?? "";
         if (/^https?:\/\//.test(href)) {
           externes.push(href);
+          continue;
+        }
+        if (href.startsWith("#")) {
+          // Ancre de la page (pilule « Dirigée par … ») : sa cible existe.
+          expect(c.racine.querySelector(href), `ancre sans cible : ${href}`).not.toBeNull();
           continue;
         }
         expect(href.startsWith("/fr"), `href interne hors /fr : ${href}`).toBe(true);
@@ -501,7 +507,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     // Les éléments propres au département (carte, communes, code) diffèrent légitimement.
     const sansDepartement = (r: ReturnType<typeof rendre>) => {
       const clone = r.racine.cloneNode(true) as HTMLElement;
-      clone.querySelectorAll(".zp, .tu1, .cdep").forEach((e) => e.remove());
+      clone.querySelectorAll(".zp, .tl, .mp2, .stamp, .stk, .zn, .cap").forEach((e) => e.remove());
       return (clone.textContent ?? "").replace(/\s+/g, " ").trim();
     };
     const commeLyon = sansDepartement(g)
@@ -513,7 +519,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     expect(lyon.texte).not.toContain("Grenoble");
   });
 
-  it("17 · largeurs (rendu serveur) : aucune largeur fixe > 320 px, texte borné, boutons ≥ 44 px, barre collante mobile", () => {
+  it("17 · largeurs (rendu serveur) : aucune largeur fixe > 320 px, texte borné, boutons ≥ 44 px, boutons du héros fixes sur téléphone", () => {
     for (const c of [camille, thomas]) {
       const main = c.racine.querySelector("main") ?? c.racine;
       for (const e of Array.from(main.querySelectorAll("*"))) {
@@ -536,14 +542,17 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
           a.textContent?.trim() ?? "",
         ),
       );
-      expect(boutons.length).toBe(6);
+      expect(boutons.length).toBe(4);
       for (const b of boutons) {
         expect(b.getAttribute("class") ?? "", b.textContent ?? "").toMatch(
           /\bbtn\b|min-h-(11|12|14)|h-1[1-9]/,
         );
       }
-      const barre = c.racine.querySelector('nav[aria-label="Contacter Axion-IA.com"]');
-      expect(barre?.getAttribute("class") ?? "").toContain("md:hidden");
+      // Maquettes : sous 600 px, les boutons du héros forment la barre fixe (CSS seul, plus de seconde barre).
+      expect(c.racine.querySelector('nav[aria-label="Contacter Axion-IA.com"]')).toBeNull();
+      expect(CSS_FICHE_V4_AJOUTS).toContain(
+        "@media(max-width:599px){.fv4 .hero .actions{position:fixed;",
+      );
       const img = c.racine.querySelector("picture img");
       expect(`${img?.getAttribute("class") ?? ""} ${img?.getAttribute("style") ?? ""}`).toMatch(
         /max-w-full|max-width:\s*100%|w-full/,

@@ -103,7 +103,7 @@ export function modeleCarte(identite: IdentiteCarte, ctx: ContexteModele): Model
     prenomLignes: lignesCoupees(prenom, 13),
     initiale: ([...prenom][0] ?? "").toLocaleUpperCase("fr-FR"),
     taillePrenom: taillePrenom(prenom),
-    nomLignes: lignesCoupees(nom, 14),
+    nomLignes: lignesCoupees(nom, 24),
     tailleNom: tailleNom(nom),
     mention: ctx.accord === "f" ? LIBELLES_CARTE.mentionF : LIBELLES_CARTE.mentionM,
     phrase: LIBELLES_CARTE.phrase,

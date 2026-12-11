@@ -73,7 +73,12 @@ export function SectionsPersonneB({
   }
   if (v2.citations.length === 0) return null;
   return (
-    <SectionPersonne id="terrain" titre={titreDeSection("terrain", prenom, accord)} fond="noir">
+    <SectionPersonne
+      id="terrain"
+      titre={titreDeSection("terrain", prenom, accord)}
+      fond="noir"
+      surligne="entend"
+    >
       <div className="tg">
         {v2.citations.slice(0, 3).map((c, i) =>
           i === 0 ? (

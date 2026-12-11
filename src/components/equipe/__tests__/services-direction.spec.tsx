@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
-import { PRESTATIONS_NAV } from "@/components/nav/prestations-nav";
 import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
-import { WILLIAMS_PARCOURS } from "@/content/equipe/williams";
 import { FOUNDER } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { QuiDirigeFiche } from "../QuiDirigeFiche";
@@ -48,7 +46,9 @@ const V2_VILLE = {
 describe("ServicesEtDirection (GAB-6)", () => {
   it("(a) garantie mot pour mot, importée", () => {
     const { container } = render(<ServicesEtDirection v2={V2_VILLE} ville="Lyon" />);
-    expect(container.textContent).toContain(`${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`);
+    expect(container.textContent).toContain(GARANTIE_PHRASE);
+    // La condition est un paragraphe à part (maquettes), pas collée à la phrase.
+    expect(container.querySelector(".gar .cond")?.textContent).toBe(CONDITION_GARANTIE);
   });
 
   it("(b) aucun prix, aucun « salarié », aucun jeton", () => {
@@ -63,10 +63,12 @@ describe("ServicesEtDirection (GAB-6)", () => {
   it("(c) quatre H3 (Journée IA + trois cartes), aucun H3 dans la carte « Qui dirige »", () => {
     const { container } = render(<ServicesEtDirection v2={V2_VILLE} ville="Lyon" />);
     const h3 = Array.from(container.querySelectorAll("h3")).map((e) => e.textContent);
-    const cartes = ["formations", "implementation", "unAUn"].map(
-      (id) => PRESTATIONS_NAV.find((p) => p.id === id)?.labelFr,
-    );
-    expect(h3).toEqual(["La Journée IA", ...cartes]);
+    expect(h3).toEqual([
+      "La Journée IA",
+      "Former vos équipes",
+      "Intégrer l'IA dans vos outils",
+      "Coaching du dirigeant",
+    ]);
     const h2 = Array.from(container.querySelectorAll("h2")).map((e) => e.textContent);
     expect(h2).toEqual(["Ce qu'Axion-IA.com réalise pour les entreprises"]);
     // La carte « Qui dirige » est au pied de l'appel final (QuiDirigeFiche) : aucun H3.
@@ -77,7 +79,7 @@ describe("ServicesEtDirection (GAB-6)", () => {
     ]);
   });
 
-  it("(d) carte : portrait réel, alt exact, nom, rôle, trois lignes, phrase de confiance", () => {
+  it("(d) carte : portrait réel, alt exact, titre, une phrase qui nomme le dirigeant", () => {
     const { container } = render(<QuiDirigeFiche />);
     const carte = container.querySelector(".dc");
     expect(carte).not.toBeNull();
@@ -87,20 +89,18 @@ describe("ServicesEtDirection (GAB-6)", () => {
       "Portrait de Williams Jullin, fondateur et dirigeant d'Axion-IA.com",
     );
     expect(img?.getAttribute("loading")).toBe("lazy");
-    const t = carte?.textContent ?? "";
-    expect(t).toContain(FOUNDER.fullName);
-    expect(t).toContain(FOUNDER.jobTitleFr);
-    for (const b of WILLIAMS_PARCOURS.blocs) expect(t).toContain(b.titre);
-    expect(t).toContain(
-      "Axion-IA.com est une start-up française (SAS). Son dirigeant est identifié et joignable : vous savez à qui vous parlez.",
+    // Maquettes : le titre, une phrase, trois liens (le rôle détaillé et les blocs de parcours n'y sont plus).
+    expect(carte?.querySelector("p")?.textContent).toBe(
+      `Axion-IA.com est dirigée par ${FOUNDER.fullName}. Start-up française, elle forme les équipes à l'IA et l'intègre dans leurs outils.`,
     );
+    expect(carte?.querySelector("ul")).toBeNull();
   });
 
   it("(e) trois liens dans l'ordre, libellés et href exacts, pictogramme, jamais rel=me", () => {
     const { container } = render(<QuiDirigeFiche />);
     const liens = Array.from(container.querySelectorAll(".dc a"));
     expect(liens.map((a) => a.textContent)).toEqual([
-      "Voir la page de Williams Jullin",
+      "La page de Williams Jullin",
       "Williams Jullin sur LinkedIn",
       "Axion-IA.com sur LinkedIn",
     ]);

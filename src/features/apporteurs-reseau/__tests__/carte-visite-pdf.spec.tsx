@@ -87,6 +87,40 @@ describe("rendreCartePdf : une seule carte, trois formats", () => {
   });
 });
 
+describe("palettes et téléphone : la maquette (Léa prune/or, Karim vert/anis, neutre brique)", () => {
+  const cas = [
+    ["collaboratrice", "f", true, "#8c1d5e"],
+    ["collaborateur", "m", true, "#1c5b38"],
+    ["neutre", "m", false, "#b23f16"],
+  ] as const;
+  it.each(cas)(
+    "palette %s : 2 pages, couleur vive de la maquette",
+    async (palette, accord, en, vif) => {
+      const mod = m({ palette, accord, pageEnLigne: en });
+      expect(mod.palette.vif).toBe(vif);
+      expect(pages(await rendreCartePdf(mod, "complet"))).toBe(2);
+    },
+  );
+  it("sans téléphone : la ligne disparaît (verso plus léger, pas de crash)", async () => {
+    const avec = await rendreCartePdf(m(), "verso");
+    const sans = await rendreCartePdf(
+      modeleCarte(
+        { prenom: "Lea", nom: "Marchand", telephone: "", email: "lea@exemple.test" },
+        { palette: "neutre", accord: "f", pageEnLigne: false, urlQr: URL_QR },
+      ),
+      "verso",
+    );
+    expect(pages(sans)).toBe(1);
+    expect(contenu(sans)).not.toContain("06 12 34 56 78");
+    expect(m().telephone).toBe("06 12 34 56 78");
+    expect(avec.length).toBeGreaterThan(0);
+  });
+  it("la mention garde sa formulation (décision du 08/12)", () => {
+    expect(m().mention).toBe("Apporteuse d'affaires indépendante");
+    expect(m({ accord: "m" }).mention).toBe("Apporteur d'affaires indépendant");
+  });
+});
+
 describe("qualité d'impression : tout est vectoriel", () => {
   it("aucune image matricielle (ni QR, ni logo) ; polices incorporées", async () => {
     const b = await rendreCartePdf(m(), "complet");
@@ -107,17 +141,18 @@ describe("qualité d'impression : tout est vectoriel", () => {
     // le QR ajoute des dizaines de rectangles : le verso en compte nettement plus que le recto
     expect(rects(verso)).toBeGreaterThan(rects(recto) + 40);
   });
-  it("zone de silence ≥ 4 modules, module ≥ 0,4 mm", async () => {
+  it("zone de silence ≥ 4 modules (modules de silence + liseré blanc de 2,2 mm), module ≥ 0,4 mm", async () => {
     const src = readFileSync(
       join(process.cwd(), "src/features/apporteurs-reseau/carte-visite-pdf.tsx"),
       "utf8",
     );
     const calme = Number(/const calme = (\d+);/.exec(src)?.[1]);
     const cote = Number(/const cote = (\d+(?:\.\d+)?);/.exec(src)?.[1]);
-    expect(calme).toBeGreaterThanOrEqual(4);
     const QRCode = await vi.importActual<typeof import("qrcode")>("qrcode");
     const n = QRCode.create(URL_QR, { errorCorrectionLevel: "M" }).modules.size;
-    expect(cote / (n + 2 * calme)).toBeGreaterThanOrEqual(0.4);
+    const tailleModule = cote / (n + 2 * calme);
+    expect(tailleModule).toBeGreaterThanOrEqual(0.4);
+    expect(calme + 2.2 / tailleModule).toBeGreaterThanOrEqual(4);
   });
   it("le fond déborde jusqu'au bord de la page ; aucun trait de coupe", () => {
     const src = readFileSync(
@@ -126,6 +161,39 @@ describe("qualité d'impression : tout est vectoriel", () => {
     );
     expect(src).toMatch(/<Rect x=\{0\} y=\{0\} width=\{W\} height=\{H\} fill="url\(#fond\)"/);
     expect(src).not.toMatch(/TraitsDeCoupe|<Line\b|planche/i);
+  });
+});
+
+describe("fidélité à la maquette", () => {
+  it("sans photo ni page, sans téléphone : les trois formats se rendent", async () => {
+    const neutre = modeleCarte(
+      { prenom: "Hugo", nom: "", telephone: null, email: "hugo@exemple.test" },
+      { palette: "neutre", accord: "m", pageEnLigne: false, urlQr: URL_QR },
+    );
+    expect(neutre.taillePrenom).toBe(22);
+    for (const format of FORMATS_CARTE) {
+      expect(pages(await rendreCartePdf(neutre, format))).toBe(NB_PAGES[format]);
+    }
+  });
+  it("rend la carte (trois formats) pour Hugo, Maximilien et un prénom de 13 lettres, sur chaque palette", async () => {
+    const prenoms = ["Hugo", "Maximilien", "Bartholomeuse"];
+    expect(prenoms[2]?.length).toBe(13);
+    for (const palette of ["collaboratrice", "collaborateur", "neutre"] as const) {
+      for (const prenom of prenoms) {
+        const modele = modeleCarte(
+          { prenom, nom: "Marchand", telephone: "0612345678", email: "x@exemple.test" },
+          {
+            palette,
+            accord: palette === "collaboratrice" ? "f" : "m",
+            pageEnLigne: palette !== "neutre",
+            urlQr: URL_QR,
+          },
+        );
+        for (const format of FORMATS_CARTE) {
+          expect(pages(await rendreCartePdf(modele, format))).toBe(NB_PAGES[format]);
+        }
+      }
+    }
   });
 });
 

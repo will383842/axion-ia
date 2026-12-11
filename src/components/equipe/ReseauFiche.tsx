@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { Link } from "@/i18n/navigation";
 import { nomsRegions, villesPhares } from "@/lib/equipe/villes-phares";
 import { HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe/geo";
@@ -26,10 +27,13 @@ const LIBELLES_LEGENDE: Readonly<Record<Categorie, string>> = {
 
 export function ReseauFiche({
   ville,
+  prenom,
   carte,
   ici,
 }: {
   ville?: string | undefined;
+  /** Prénom de la personne : l'étiquette « Prénom · vous êtes ici » au-dessus de son point. */
+  prenom?: string | undefined;
   /** Points réels de la carte des membres (même source que le hub) ; absent ou vide : villes où Axion-IA.com intervient. */
   carte?: DonneesCarte | undefined;
   /** Position de la personne dont on lit la page (ville choisie seulement). */
@@ -111,8 +115,31 @@ export function ReseauFiche({
                     />
                   ) : null,
                 )}
-            {ici ? <circle cx={ici.x} cy={ici.y} r={16} className="pin-ici" /> : null}
+            {ici ? (
+              <use
+                href="#m-pin"
+                x={ici.x - 15}
+                y={ici.y - 30}
+                width="30"
+                height="30"
+                className="pin-ici-u"
+              />
+            ) : null}
           </svg>
+          {ici && prenom ? (
+            <span
+              className="ici-l"
+              aria-hidden="true"
+              style={
+                {
+                  "--x": `${((ici.x / LARGEUR_CARTE) * 100).toFixed(1)}%`,
+                  "--y": `${((ici.y / HAUTEUR_CARTE) * 100).toFixed(1)}%`,
+                } as React.CSSProperties
+              }
+            >
+              {prenom} · vous êtes ici
+            </span>
+          ) : null}
         </div>
         <div className="rt">
           <dl className={avecMembres ? "rn rn3" : "rn"} aria-label="Axion-IA.com en chiffres">
@@ -160,13 +187,14 @@ export function ReseauFiche({
               {ici ? (
                 <li>
                   <svg
-                    viewBox="0 0 20 20"
-                    width="20"
-                    height="20"
+                    viewBox="0 0 36 36"
+                    width="30"
+                    height="30"
                     aria-hidden="true"
                     focusable="false"
+                    className="pin-ici-u"
                   >
-                    <circle cx="10" cy="10" r="7" className="pin-ici" />
+                    <use href="#m-pin" />
                   </svg>
                   Vous êtes ici
                 </li>

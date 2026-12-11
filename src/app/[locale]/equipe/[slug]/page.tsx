@@ -376,20 +376,14 @@ export default async function PublicAuthorPage({ params }: Props) {
     if (!publique || publique.slug !== fiche.slug) notFound();
     const { indexable } = evaluerIndexabilite(resolu.membre);
     const carteFrance = await carteDesMembres();
+    const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
     return (
       <>
         <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu, { indexable })} />
-        <Container className="border-border border-b py-3">
-          <Breadcrumbs
-            emitJsonLd={false}
-            items={[
-              { href: "/equipe", label: "Équipe" },
-              { href: `/equipe/${publique.slug}`, label: publique.nom },
-            ]}
-          />
-        </Container>
         <FicheAvecPalette palette={paletteDe(resolu.membre.categoryAnswers)}>
           <ProfilCollaborateur
+            filAriane
+            contactPage={contactPage}
             fiche={publique}
             contenu={contenu}
             indexable={indexable}

@@ -20,6 +20,7 @@ import {
   Texte,
   familleDe,
   positionAbsolue,
+  rotationExacte,
   rgbaCss,
   type FamilleKit,
   type Lueur,
@@ -33,7 +34,7 @@ async function tiktok(ctx: ContexteGabarit) {
   const avecMetier = Boolean(ctx.p.metier);
   return Racine(ctx, [
     FondHeros(1080, 1920, F, { pas: 12 }),
-    RubanSocle(-80, 1556, 1240, 72, 2.4, 32, 90),
+    RubanSocle(ctx, -80, 1556, 1240, 72, 2.4, 32, 90),
     Arche(ctx, 176, 330, 560, 740, 1.5),
     CarteDep(ctx, 62, 820, 240, 272, 1.3, -5),
     avecMetier ? CarteMetier(ctx, 668, 880, 236, 206, 1.3, 4) : null,
@@ -136,7 +137,7 @@ function aLaUne(cle: CleALaUne, mot: string) {
             lineHeight: 1.12,
             letterSpacing: "-0.02em",
             whiteSpace: "nowrap",
-            transform: "rotate(-2deg)",
+            transform: rotationExacte(-2, 540, 330 + 88 / 2),
             boxShadow: OMBRE(),
           },
           `${ctx.p.nom}${lieu}`,
