@@ -134,6 +134,7 @@ beforeEach(() => {
   h.iban = true;
   h.vigilance = false;
   delete process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED;
+  delete process.env.APPORTEUR_KIT_RESEAUX_ENABLED;
   process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "true";
   process.env.APPORTEUR_CARTE_VISITE_ENABLED = "true";
 });
@@ -168,6 +169,25 @@ describe("accueil simplifié (fiches allumées)", () => {
     // Les anciens blocs ont disparu de l'accueil.
     expect(t).not.toContain("Versé ces 6 derniers mois");
     expect(t).not.toContain("Dernières nouvelles");
+  });
+
+  it("premier jour : page web, kit réseaux (si allumé), cartes et affiche", async () => {
+    process.env.APPORTEUR_KIT_RESEAUX_ENABLED = "true";
+    const html = await rendre();
+    const t = texte(html);
+    expect(t).toContain("Ma page web");
+    expect(t).toContain("Mon kit réseaux : bannières et photos de profil");
+    expect(t).toContain("Mes cartes de visite et mon affiche");
+    expect(html).toContain('href="/apporteur/dossier/' + ID + '/jeton-valide/ma-page"');
+    expect(html).toContain(
+      'href="/apporteur/dossier/' + ID + '/jeton-valide/supports/kit-reseaux"',
+    );
+  });
+
+  it("premier jour : pas de kit réseaux quand son interrupteur est éteint", async () => {
+    const html = await rendre();
+    expect(html).not.toContain("data-jour-kit");
+    expect(texte(html)).not.toContain("Mon kit réseaux");
   });
 
   it("une entreprise déclarée : plus de premier jour, l'entreprise est listée", async () => {

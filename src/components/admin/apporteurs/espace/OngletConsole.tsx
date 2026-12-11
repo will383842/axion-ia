@@ -38,6 +38,13 @@ import { VueDocuments } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueDocu
 import { VueEntreprises } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueEntreprises";
 import { VueFactures } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueFactures";
 import { VueMesCommissions } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueMesCommissions";
+import { VueMesSupports } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueMesSupports";
+import { MES_SUPPORTS } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/textes-mes-supports";
+import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
+import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
+import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
+import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
+import { VueKitReseauxConsole } from "./VueKitReseauxConsole";
 import { VueSupports } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueSupports";
 import { VueStats } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueStats";
 
@@ -68,7 +75,10 @@ export function ongletOuvert(onglet: Onglet, d: DossierVue): boolean {
     case "challenge":
       return challengesEspaceActifs() && estSigneHorsRestreint(d);
     case "supports":
-      return carteVisiteActive() && estSigneHorsRestreint(d);
+      return (
+        (carteVisiteActive() || supportsFichesActifs() || kitReseauxActif()) &&
+        estSigneHorsRestreint(d)
+      );
   }
 }
 
@@ -77,8 +87,11 @@ export async function OngletConsole({
   dossier,
   base,
   mois,
+  kit = false,
 }: {
   onglet: Onglet;
+  /** `…/supports/kit-reseaux` : le kit réseaux en lecture seule. */
+  kit?: boolean;
   dossier: DossierVue;
   /** `/fr/<adminPrefix>/apporteurs/<id>/espace`, construit côté serveur avec `dossier.id`. */
   base: string;
@@ -184,25 +197,57 @@ export async function OngletConsole({
       );
     }
     case "supports": {
-      // Lecture seule : `lireCodeCarte`, JAMAIS `assurerCodeCarte` (la console ne crée aucun code).
-      const code = await lireCodeCarte(dossier.id).catch(() => null);
-      const contexteCarte = await lireContexteCarte(dossier.id);
+      if (kit) {
+        if (!kitReseauxActif()) return null;
+        return (
+          <EspaceCadre
+            actif="supports"
+            base={base}
+            id={dossier.id}
+            prenom={dossier.prenom}
+            titre={KIT_RESEAUX.titre}
+            contexte={contexte}
+          >
+            {await VueKitReseauxConsole({ dossierId: dossier.id, prenom: dossier.prenom })}
+          </EspaceCadre>
+        );
+      }
+      // Mêmes drapeaux que la page apporteur `supports/page.tsx`. Lecture seule : `lireCodeCarte`,
+      // JAMAIS `assurerCodeCarte` (la console ne crée aucun code) ; liens inertes (`lienDocument` = null).
+      const fiches = supportsFichesActifs();
+      const code = carteVisiteActive() ? await lireCodeCarte(dossier.id).catch(() => null) : null;
+      const contexteCarte = carteVisiteActive() ? await lireContexteCarte(dossier.id) : null;
+      const accord = contexteCarte?.accordPage === "f" ? "f" : "m";
+      const carte = contexteCarte
+        ? await VueSupports({
+            ctx: contexte,
+            identite: identiteCarteDe(dossier),
+            code,
+            contexteCarte,
+            accord,
+          })
+        : null;
       return (
         <EspaceCadre
           actif="supports"
           base={base}
           id={dossier.id}
           prenom={dossier.prenom}
-          titre="Ma carte de visite"
+          titre={fiches ? MES_SUPPORTS.titre : "Ma carte de visite"}
           contexte={contexte}
         >
-          {await VueSupports({
-            ctx: contexte,
-            identite: identiteCarteDe(dossier),
-            code,
-            contexteCarte,
-            accord: contexteCarte.accordPage === "f" ? "f" : "m",
-          })}
+          {fiches ? (
+            <VueMesSupports
+              ctx={contexte}
+              q=""
+              carte={carte}
+              accord={null}
+              kitReseaux={kitReseauxActif()}
+              afficheJourneeIa={await afficheJourneeIaActive()}
+            />
+          ) : (
+            carte
+          )}
         </EspaceCadre>
       );
     }
