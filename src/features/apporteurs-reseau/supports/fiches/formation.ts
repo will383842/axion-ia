@@ -1,9 +1,49 @@
 import type { FicheTextes } from "../types";
-import { APPEL_DIAGNOSTIC } from "./commun";
+
+/** Un titre à mot d'accent : « Trois » + « niveaux » (italique) + « , un seul interlocuteur ». */
+export interface TitreAccent {
+  avant: string;
+  accent: string;
+  apres?: string;
+}
+
+/** Un segment de ligne du titre du hero : `accent` = Fraunces italique, ocre clair, souligné d'un trait ondulé. */
+export interface SegmentTitre {
+  texte: string;
+  accent?: boolean;
+}
 
 /**
- * S05 : les textes de `TEXTES-CLIENTS-CLARTE.md` § S05. Aucun montant (sur devis, par groupe) ; jamais de
- * déduction Journée IA, de financement ni de certification sur cette fiche.
+ * Ce que la maquette S05 / S06 montre et que `FicheTextes` n'exprime pas : cachet rond du hero, coupes du titre,
+ * encadré de pastilles, frise « Comment ça se passe », bande de chiffres. Lu par `rendu/s05-formation.tsx` et
+ * `rendu/s06-audit.tsx` ; aucun montant (tout est « sur devis »).
+ */
+export interface PageFicheDonnees {
+  /** Cachet rond safran incliné du hero : le chiffre (gras) et sa précision. */
+  cachet: { grand: string; petit: string };
+  /** Le titre du hero, coupé comme la maquette (une ligne du tableau = une ligne imprimée). */
+  titreLignes: SegmentTitre[][];
+  /** Titre de la bande safran qui porte les cartes. */
+  titreCartes: TitreAccent;
+  /** Les deux encadrés de pastilles : le premier cerné de brique, le second miel. */
+  encadres: [
+    { titre: TitreAccent; pastilles: string[] },
+    { titre: TitreAccent; pastilles: string[] },
+  ];
+  /** « Comment ça se passe » : trois étapes. */
+  etapesTitre: TitreAccent;
+  etapes: [string, string, string];
+}
+
+/** S05 : les durées et le « Sur devis » de la bande de chiffres (la maquette en fait une bande, puis une pastille). */
+export interface DonneesFormation extends PageFicheDonnees {
+  durees: { nombre: string; unite: string; libelle: string }[];
+  devis: string;
+}
+
+/**
+ * S05 : « Former vos équipes à l'IA », mot pour mot comme la maquette validée par Will. Aucun montant (sur
+ * devis, par groupe) ; jamais de déduction Journée IA, de financement ni de certification sur cette fiche.
  */
 export function ficheFormation(): FicheTextes {
   return {
@@ -11,59 +51,78 @@ export function ficheFormation(): FicheTextes {
     titreDocument: "Former vos équipes à l’IA · Axion-IA.com",
     carteStyle: "etapes",
     hero: {
-      surtitre: "La formation IA d’Axion-IA.com, partout en France",
-      avant: "Vos équipes apprennent l’IA sur leurs ",
-      accent: "propres dossiers",
+      avant: "Former vos équipes à ",
+      accent: "l’IA",
       apres: "",
-      chapo:
-        "Pas de démonstration : chacun travaille sur ses vrais dossiers. Exemple : un commercial apprend à préparer ses relances clients à partir de ses vrais e-mails.",
-      pastilles: [
-        "2 à 15 personnes par groupe",
-        "4 h, 1 jour ou 2 jours",
-        "Dans vos locaux ou à distance",
-      ],
-      arche: "IA",
+      chapo: "Sur site, avec vos vrais dossiers. Partout en France.",
+      pastilles: [],
+      arche: "",
     },
     cartes: [
       {
         numero: "1",
-        etiquette: "Pour tous",
-        titre: "Formation générale",
-        texte:
-          "Une première prise en main pour toute l’équipe, même sans aucune expérience. 4 h, 1 jour ou 2 jours.",
+        titre: "Générale",
+        texte: "Une première prise en main pour toute l’équipe, même sans aucune expérience.",
       },
       {
         numero: "2",
-        etiquette: "Par métier",
-        titre: "Formation par métier",
-        texte:
-          "Chaque service s’exerce sur ses propres tâches : commerciaux, RH, marketing, finance, achats, juridique, relation client, informatique, production. 1 ou 2 jours.",
+        titre: "Par métier",
+        texte: "Des exercices sur les tâches de chaque service, avec ses propres documents.",
       },
       {
         numero: "3",
-        etiquette: "Par secteur",
-        titre: "Formation par secteur",
-        texte:
-          "Des cas tirés de votre activité, avec ses règles et son vocabulaire : BTP, commerce, industrie, santé, immobilier, hôtellerie-restauration, banque-assurance, transport-logistique. 1 ou 2 jours.",
+        titre: "Par secteur",
+        texte: "Des cas concrets de votre activité, avec ses règles et son vocabulaire.",
       },
     ],
     avant: [],
-    apres: [
-      {
-        type: "mise-en-avant",
-        grand: "Sur devis",
-        sous: "par groupe",
-        titre: "Chacun repart avec ses ",
-        accent: "méthodes et son attestation",
-        texte:
-          "Des méthodes déjà appliquées à ses dossiers, et une attestation individuelle. Prix par groupe, jamais par personne.",
-      },
-    ],
-    appel: APPEL_DIAGNOSTIC,
-    mise: {
-      gauche:
-        "Nous choisissons avec vous le type de formation et sa durée, puis nous formons vos équipes.",
-      droite: "Sur devis",
-    },
+    apres: [],
   };
 }
+
+export const DONNEES_FORMATION: DonneesFormation = {
+  cachet: { grand: "4 h", petit: "à 2 jours" },
+  titreLignes: [[{ texte: "Former vos équipes à" }], [{ texte: "l’IA", accent: true }]],
+  titreCartes: { avant: "Trois ", accent: "niveaux", apres: ", un seul interlocuteur" },
+  durees: [
+    { nombre: "4", unite: "h", libelle: "Demi-journée" },
+    { nombre: "1", unite: "jour", libelle: "Journée complète" },
+    { nombre: "2", unite: "jours", libelle: "Pour aller plus loin" },
+  ],
+  encadres: [
+    {
+      titre: { avant: "Les ", accent: "métiers" },
+      pastilles: [
+        "Commerciaux",
+        "RH",
+        "Marketing",
+        "Finance",
+        "Achats",
+        "Juridique",
+        "Relation client",
+        "Informatique",
+        "Production",
+      ],
+    },
+    {
+      titre: { avant: "Les ", accent: "secteurs" },
+      pastilles: [
+        "BTP",
+        "Commerce",
+        "Industrie",
+        "Santé",
+        "Immobilier",
+        "Hôtellerie-restauration",
+        "Banque-assurance",
+        "Transport-logistique",
+      ],
+    },
+  ],
+  etapesTitre: { avant: "Comment ", accent: "ça se passe" },
+  etapes: [
+    "Nous choisissons l’outil et le niveau avec vous.",
+    "Nous formons vos équipes sur site, sur leurs vrais dossiers.",
+    "Chacun repart avec son dossier de travail.",
+  ],
+  devis: "Sur devis",
+};

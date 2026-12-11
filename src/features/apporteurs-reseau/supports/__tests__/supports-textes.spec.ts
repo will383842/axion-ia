@@ -9,8 +9,8 @@ import {
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 import { CATALOGUE_FICHES, ficheServie } from "../catalogue";
-import { ficheAudit } from "../fiches/audit";
-import { ficheFormation } from "../fiches/formation";
+import { DONNEES_AUDIT, ficheAudit } from "../fiches/audit";
+import { DONNEES_FORMATION, ficheFormation } from "../fiches/formation";
 import { textesDeLaFiche } from "../fiches";
 import {
   CACHET_S07,
@@ -37,6 +37,9 @@ const chaines = (o: object): string[] =>
 function tout(f: FicheTextes): string {
   return [
     f.titreDocument,
+    // S05 et S06 : ce que la maquette imprime en plus de `FicheTextes` (cachet, titres de blocs, pastilles, étapes…)
+    ...(f.cle === "formation" ? chaines(DONNEES_FORMATION) : []),
+    ...(f.cle === "audit" ? chaines(DONNEES_AUDIT) : []),
     ...chaines(f.hero),
     ...f.cartes.flatMap((c) => chaines(c)),
     ...f.avant.flatMap((b) => chaines(b)),
@@ -94,7 +97,8 @@ describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
     for (const mt of montants) expect(attendu.replace(/\s/g, "")).toContain(mt.replace(/\s/g, ""));
     expect(formatTierPrice(JOURNEE_IA_TIER)).toMatch(/€/);
   });
-  it("l'appel à l'action est le Diagnostic IA gratuit de 45 minutes, sans engagement", () => {
+  it("l'appel à l'action est le Diagnostic IA gratuit de 45 minutes, sans engagement (hors S05, dont la maquette n'en porte pas)", () => {
+    if (f.cle === "formation") return;
     expect(texte).toContain("Diagnostic IA");
     expect(texte).toContain("gratuit");
     // « 45 minutes » (gabarit) ou « 45 min » (S02, mot pour mot de sa maquette)
@@ -140,27 +144,59 @@ describe("les services", () => {
   });
 });
 
-describe("S05 formation et S06 audit", () => {
+describe("S05 formation et S06 audit (mot pour mot comme les maquettes validées)", () => {
   const form = ficheFormation();
   const audit = ficheAudit();
-  it("S05 : titre bénéfice d'abord, trois types, groupe de 2 à 15, aucun montant, ni déduction ni financement", () => {
-    expect(form.hero.avant + form.hero.accent).toBe(
-      "Vos équipes apprennent l’IA sur leurs propres dossiers",
-    );
-    expect(form.cartes.map((c) => c.etiquette)).toEqual(["Pour tous", "Par métier", "Par secteur"]);
-    expect(form.hero.pastilles).toContain("2 à 15 personnes par groupe");
-    expect(tout(form)).not.toMatch(/€|déduit|Trois niveaux|niveau/i);
+  it("S05 : « Former vos équipes à l'IA », trois niveaux, cachet 4 h à 2 jours, durées, métiers et secteurs, aucun montant", () => {
+    expect(form.hero.avant + form.hero.accent).toBe("Former vos équipes à l’IA");
+    expect(form.hero.chapo).toBe("Sur site, avec vos vrais dossiers. Partout en France.");
+    expect(form.cartes.map((c) => c.titre)).toEqual(["Générale", "Par métier", "Par secteur"]);
+    expect(DONNEES_FORMATION.cachet).toEqual({ grand: "4 h", petit: "à 2 jours" });
+    expect(DONNEES_FORMATION.titreCartes).toEqual({
+      avant: "Trois ",
+      accent: "niveaux",
+      apres: ", un seul interlocuteur",
+    });
+    expect(DONNEES_FORMATION.durees.map((d) => `${d.nombre} ${d.unite}`)).toEqual([
+      "4 h",
+      "1 jour",
+      "2 jours",
+    ]);
+    expect(DONNEES_FORMATION.encadres[0].pastilles).toHaveLength(9);
+    expect(DONNEES_FORMATION.encadres[1].pastilles).toHaveLength(8);
+    expect(DONNEES_FORMATION.devis).toBe("Sur devis");
+    expect(tout(form)).not.toMatch(/€|déduit/i);
     expect(form.bonus).toBeUndefined();
   });
-  it("S06 : « Sur devis », 2 à 6 semaines, jamais les formules Solo/Standard/Avancé ; seul prix : la Journée IA", () => {
+  it("S06 : « L'audit IA de votre entreprise », quatre formules, 45 min / 1 contact / Sur devis, aucun montant", () => {
     const t = tout(audit);
-    expect(audit.hero.avant + audit.hero.accent).toBe(
-      "Savoir où l’IA vous rapporte, avant d’acheter quoi que ce soit",
+    expect(audit.hero.avant + audit.hero.accent + audit.hero.apres).toBe(
+      "L’audit IA de votre entreprise",
     );
-    expect(t).toContain("De 2 à 6 semaines selon le périmètre");
-    expect(t).not.toMatch(/Solo|Standard|Avancé|multi-acteurs|calibr|pilotage|quatre formules/i);
-    expect(t).toContain(formatTierPrice(JOURNEE_IA_TIER));
+    expect(audit.hero.chapo).toBe("Voir où l’IA fait gagner du temps, avant d’investir.");
+    expect(audit.cartes.map((c) => c.titre)).toEqual([
+      "Audit sur place · 1 journée",
+      "Audit ciblé",
+      "Stratégique PME",
+      "Stratégique ETI",
+    ]);
+    expect(DONNEES_AUDIT.cachet).toEqual({ grand: "1 jour", petit: "sur place" });
+    expect(DONNEES_AUDIT.titreCartes.accent).toBe("quatre");
+    expect(DONNEES_AUDIT.bande.map((b) => b.grand + (b.petit ?? ""))).toEqual([
+      "45 min",
+      "1 contact",
+      "Sur devis",
+    ]);
+    expect(t).toContain("Solo : à distance");
+    expect(t).not.toMatch(/€|\d\s?euros/i);
     expect(audit.bonus).toBeUndefined();
+  });
+  it("jamais de point d'exclamation, de « garanti » ni de mention de lieu ou d'ancienneté dans les deux fiches", () => {
+    for (const f of [form, audit]) {
+      const t = tout(f);
+      expect(t).not.toContain("!");
+      expect(t).not.toMatch(/garanti|garantir|Grenoble|depuis 2023|indépendan|Google/i);
+    }
   });
 });
 
