@@ -161,9 +161,9 @@ export interface PersonneKit {
   /** Jeton de la photo publique validée, ou null (pas de photo de profil sans photo). */
   jetonPhoto: string | null;
   /**
-   * Kit « sans page » : la personne n'a pas de page en ligne. Seul le PRÉNOM vient du dossier ; ni nom, ni photo,
-   * ni ville, ni secteur ; `accord` n'est alors qu'un repli de type (jamais lu : mention neutre) ; `url` est
-   * l'accueil d'Axion-IA.com ; la photo est remplacée par le monogramme de l'initiale.
+   * Kit « sans page » : la personne n'a pas de page en ligne. Seul le PRÉNOM vient du dossier ; ni nom, ni ville, ni secteur ;
+   * `accord` n'est alors qu'un repli de type (jamais lu : mention neutre) ; `url` est l'accueil d'Axion-IA.com ;
+   * la photo est celle de la fiche envoyée et acceptée (`jetonPhoto`), sinon le monogramme de l'initiale.
    */
   sansPage?: true;
   /**

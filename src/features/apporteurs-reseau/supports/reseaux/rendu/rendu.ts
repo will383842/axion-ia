@@ -63,11 +63,13 @@ export async function construireArbre(
 ): Promise<ReactElement | null> {
   const gabarit = GABARITS[spec.gabarit];
   if (!gabarit) return null;
-  // Sans page : le monogramme remplace la photo, sauf là où la photo réelle est tout le visuel (Google).
-  if (p.sansPage && visuelExigeVraiePhoto(spec.gabarit)) return null;
+  // Sans page : le monogramme remplace la photo (sauf si la fiche en porte une, envoyée et acceptée), sauf là où la
+  // photo réelle est tout le visuel (Google) : alors seulement avec elle.
+  if (p.sansPage && !p.jetonPhoto && visuelExigeVraiePhoto(spec.gabarit)) return null;
   if (exigePhoto(spec) && !p.sansPage && !p.jetonPhoto) return null;
   const photo = await photoPng(p.jetonPhoto);
   if (exigePhoto(spec) && !p.sansPage && !photo) return null;
+  if (p.sansPage && p.jetonPhoto && !photo && visuelExigeVraiePhoto(spec.gabarit)) return null;
   const m = await mesureursManrope();
   return await gabarit({
     p,

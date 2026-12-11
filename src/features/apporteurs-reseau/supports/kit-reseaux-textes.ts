@@ -26,9 +26,13 @@ export const KIT_RESEAUX = {
     "sans-accord": "Indiquez-le dans Ma page web : collaborateur ou collaboratrice.",
     indisponible: "Votre kit n'est pas disponible pour le moment. Revenez dans quelques minutes.",
   },
-  /** Kit « sans page » : prénom seul, accueil d'Axion-IA.com, aucune photo. */
+  /** Kit « sans page » : prénom seul, accueil d'Axion-IA.com ; la photo de la fiche dès qu'elle est envoyée et acceptée. */
   sansPage: {
     ligne: "Avec votre page, vos visuels porteront votre photo et un lien à votre nom.",
+    lignePhoto:
+      "Vos visuels portent déjà votre photo. Avec votre page en ligne, ils auront un lien à votre nom.",
+    imagesAidePhoto:
+      "Générées avec votre prénom et votre photo, aux couleurs d'Axion-IA.com. Le logo d'Axion-IA.com n'est jamais modifié.",
     creer: "Créer ma page",
     refus: "Votre page reste possible à tout moment :",
     creerDiscret: "Créer ma page",
