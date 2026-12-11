@@ -4,7 +4,7 @@
  * Ces barrières s'appliquent toujours : elles ne font que refuser des textes.
  */
 
-import { MULTIPLE_GARANTIE } from "@/content/journee-ia-commun";
+import { REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
 import { describe, expect, it } from "vitest";
 import {
   detecterInterdits,
@@ -45,6 +45,7 @@ const BLOQUANTS: ReadonlyArray<[CodeInterdit, string]> = [
   ["multiple-garantie", "Remboursé si les gains ne valent pas le double du prix."],
   ["multiple-garantie", "Garantie : 500 % du prix en gains."],
   ["multiple-garantie", "Garantie x3,5 sur le prix."],
+  ["multiple-garantie", "Garantie : 3 fois le prix HT en gains identifiés."],
   ["seuil-garantie-euros", "Garantie : 3 fois le prix HT, soit 4 470 € de gains identifiés."],
   ["seuil-garantie-euros", "Garantie de 4 470 € de gains identifiés."],
   ["seuil-garantie-euros", "La garantie s'applique si les gains sont inférieurs à 4 470 €."],
@@ -62,8 +63,8 @@ const SAINS: ReadonlyArray<string> = [
   "Automatiser la saisie des frais de vos salariés.",
   "Le repas du midi est un bon moment pour échanger entre collègues.",
   "Le prix annoncé est de 1 490 € HT.",
-  "Garantie : 3 fois le prix HT en gains identifiés dans le rapport.",
-  "Si les gains identifiés n'atteignent pas 3 fois le prix, vous êtes remboursé.",
+  "Si les gains identifiés dans votre rapport n’atteignent pas 10 000 € HT par an, la journée vous est remboursée intégralement.",
+  "Moins de 10 000 € HT de gains identifiés par an : journée remboursée sur demande écrite.",
   "Vous pouvez régler en 2 fois selon les conditions des CGV.",
   "Le rapport est remis sous 5 jours ouvrés.",
   "Une équipe 2 fois plus rapide sur la saisie.",
@@ -84,9 +85,8 @@ const SAINS: ReadonlyArray<string> = [
   "Le seuil de rentabilité de 50 000 € est atteint en mars.",
   "Il faut garantir la fiabilité : relire deux fois le montant saisi.",
   "Un écran 2560 x 1440, garantie 3 ans.",
-  "Paiement en 4x, garantie 3 fois le prix HT.",
   "Le remboursement d'un prêt coûte parfois deux fois le montant emprunté.",
-  "Garantie : 3 fois le prix HT en gains identifiés, ou remboursement de 100 % du montant payé.",
+  "Journée remboursée à 100 % du montant payé si les gains identifiés restent sous 10 000 € HT.",
   "La caution bancaire garantit 100 % du montant de l'acompte.",
   "Un tarif normal pour ce type de prestation en France.",
 ];
@@ -119,8 +119,8 @@ describe("barrières de code — volume et réutilisation", () => {
     expect(SAINS.length).toBeGreaterThanOrEqual(15);
   });
 
-  it("le « 3 » des barrières suit le multiple de la garantie du site", () => {
-    expect(MULTIPLE_GARANTIE).toBe(3);
+  it("le seuil admis par les barrières est celui de la règle unique de remboursement", () => {
+    expect(REGLE_REMBOURSEMENT.seuilGainsEur).toBe(10000);
   });
 
   it("motifInterdit rend un motif sans état (sans drapeau g) pour chaque code", () => {

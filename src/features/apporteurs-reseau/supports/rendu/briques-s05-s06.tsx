@@ -188,7 +188,7 @@ export function Cachet({ grand, petit, fp }: { grand: string; petit: string; fp:
             fontWeight: XG,
             fontSize: 24,
             lineHeight: 0.95,
-            letterSpacing: -0.05 * 24,
+            letterSpacing: -0.035 * 24,
             color: C.encre,
             textAlign: "center",
           }}
@@ -203,7 +203,7 @@ export function Cachet({ grand, petit, fp }: { grand: string; petit: string; fp:
             lineHeight: 1.05,
             color: C.encre,
             textAlign: "center",
-            marginTop: mm(0.4),
+            marginTop: mm(1.2),
           }}
         >
           {txt(petit)}

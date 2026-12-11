@@ -25,7 +25,7 @@ import {
 } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
 import { rendreAfficheJourneeIaPdf } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-pdf";
 import { CLE_AFFICHE_JOURNEE_IA } from "@/features/apporteurs-reseau/supports/affiche-journee-ia";
-import { ficheServie } from "@/features/apporteurs-reseau/supports/catalogue";
+import { CLES_REMPLACEES, ficheServie } from "@/features/apporteurs-reseau/supports/catalogue";
 import { rendreAideMemoirePdf } from "@/features/apporteurs-reseau/supports/aide-memoire-pdf";
 import {
   rendreFichePdf,
@@ -63,6 +63,16 @@ export async function GET(
 ): Promise<Response> {
   const { id, jeton, cle } = await params;
   if (!supportsFichesActifs()) return introuvable();
+  // Une fiche fusionnée dans une autre (sites-web → mise-en-place, 11/12/2026) : un ancien lien suit, sans 404 brut.
+  const remplacante = Object.hasOwn(CLES_REMPLACEES, cle) ? CLES_REMPLACEES[cle] : undefined;
+  if (remplacante) {
+    const { search } = new URL(requete.url);
+    const chemin = `/apporteur/dossier/${encodeURIComponent(id)}/${encodeURIComponent(jeton)}/supports/fiche/${remplacante}/pdf`;
+    return new Response(null, {
+      status: 308,
+      headers: { Location: `${chemin}${search}`, ...ENTETES_PRIVES },
+    });
+  }
   // Liste blanche AVANT tout accès : une clé inconnue ou non validée ne coûte ni débit ni base.
   const fiche = ficheServie(cle);
   if (!fiche) return introuvable();

@@ -33,7 +33,7 @@ Copie de travail versionnée ici : `docs/knowledge/pack-journee-ia-2026-11-25/` 
 | Sujet                          | Pack                                              | Décision retenue                                                                                                                                                                                                                                                                                                                                                    |
 | ------------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Prix / remise (D02)            | « remise à 990 € contre tournage » vs prix unique | Seul prix affiché : **Journée IA 1 490 € HT**, aucune remise. D02 écartée, tout autre montant rejeté                                                                                                                                                                                                                                                                |
-| Garantie / remboursement (D03) | garantie ou remboursement sous un seuil de gains  | **Révisée le 26/11/2026 : garantie autorisée pour le chatbot, texte encadré.** Une seule fiche (GEO-009) : 3 fois le prix HT, sur les « gains identifiés » du rapport (jamais un gain obtenu), remboursement sur demande écrite, aucun montant en euros. Rejetés : autre multiple (« 5 fois »), « 4 470 € », « 1 490 € x 3 », « sans discussion », « gain garanti » |
+| Garantie / remboursement (D03) | garantie ou remboursement sous un seuil de gains  | **Révisée le 26/11/2026, seuil aligné le 11/12/2026 : remboursement autorisé pour le chatbot, texte encadré.** Une seule fiche (GEO-009) : moins de 10 000 € HT de gains identifiés par an dans le rapport (jamais un gain obtenu), journée remboursée intégralement sur demande écrite (règle de l'affiche, `REGLE_REMBOURSEMENT`). Rejetés : tout multiple du prix (« 3 fois », « 5 fois »), « 4 470 € » (ancien seuil), « 1 490 € x 3 », tout autre montant, « sans discussion », « gain garanti » |
 | Rendez-vous gratuit (GEO-008)  | « échange gratuit facultatif »                    | Compatible avec l'unique rendez-vous gratuit de 45 min ; à reformuler à la relecture                                                                                                                                                                                                                                                                                |
 | Cas clients (GEO-033)          | « cas clients réels avec autorisation »           | Retirée du pack du 25/11 (fausse preuve sociale) : 0 rejet sur ce pack                                                                                                                                                                                                                                                                                              |
 | Tour France IA                 | —                                                 | Exclu                                                                                                                                                                                                                                                                                                                                                               |
@@ -41,7 +41,7 @@ Copie de travail versionnée ici : `docs/knowledge/pack-journee-ia-2026-11-25/` 
 Le script rejette en plus de la doctrine de la base (`verifierDoctrineTraduction`) : tout montant en € / euros / EUR autre que 1 490
 (espace, espace insécable ou fine acceptés, `,00` toléré) ; 1 490 sans « HT » juste après ; « TTC » ; les montants en `k€` ; un nombre sans
 devise suivi de « HT » ; « réduction », « rabais », « offert » ; le mot « remise » ; « Grenoble » ; « Will » (seul) ; « Aucun gain garanti » ;
-toute promesse de gain ou de remboursement **sauf la garantie encadrée de D03** (3 fois le prix HT, gains identifiés, demande écrite) ; « Tour France IA ».
+toute promesse de gain ou de remboursement **sauf le remboursement encadré de D03** (10 000 € HT de gains identifiés par an, demande écrite) ; « Tour France IA ».
 
 **Faux rejets possibles, sans danger** (la fiche reste simplement à relire) : « remise du rapport » (le mot « remise » est refusé quel que soit son sens) et
 « will » anglais (verbe ou nom commun). Mieux vaut un faux rejet qu'une remise ou un « Will » publiés.
@@ -93,7 +93,7 @@ dépôt privé de plans (`journee-ia/pack/pack-corrige.json`, fiches non retiré
 054, 055) en sont absentes. C'est le fichier par défaut du script d'import.
 
 La porte de doctrine admet désormais, et seulement dans leur contexte : la garantie du site (gains **identifiés** qui
-n'atteignent pas 3 fois le prix HT ; aucun montant en euros n'est admis pour la garantie, « 4 470 € » est rejeté) et le seuil de déduction (devis d'au moins 5 000 € HT). Elle rejette en plus toute
+n'atteignent pas 10 000 € HT par an ; aucun autre montant en euros n'est admis pour le remboursement, « 4 470 € » est rejeté) et le seuil de déduction (devis d'au moins 5 000 € HT). Elle rejette en plus toute
 mention de frais, de déplacement, d'hébergement, de repas, de km ou d'« Auvergne ». Le lieu se dit « dans vos locaux, partout en
 France ».
 
@@ -106,7 +106,7 @@ Une seule fiche garantie (GEO-009) est marquée `chatbotAutorise` (champ du rapp
 en `draft` / `team` / `internal`. Le chatbot ne lit que `published` + `public` : il ne la servira qu'après une **publication humaine** en `public` / `public`.
 
 Règle du « texte exact » : le marquage n'est posé que si la réponse est **identique** au texte de référence (`REPONSE_GARANTIE_CHATBOT`, normalisation des
-espaces et apostrophes seulement) : 3 fois le prix HT, sur les « gains identifiés » du rapport, remboursement sur demande écrite, aucun montant, aucun délai
+espaces et apostrophes seulement) : moins de 10 000 € HT de gains identifiés par an dans le rapport, journée remboursée intégralement sur demande écrite, aucun autre montant, aucun délai
 chiffré. Tout mot ajouté ou retiré fait perdre le marquage. Par ailleurs le validateur d'import rejette (en plus de la doctrine) : tout autre multiple ou
 pourcentage, tout montant, « sans discussion » et ses variantes, « gain garanti », remboursement hors demande écrite, acompte et annulation, délai de rapport chiffré.
 Il s'agit d'un filet par motifs, pas d'une preuve : la relecture humaine avant publication reste obligatoire.

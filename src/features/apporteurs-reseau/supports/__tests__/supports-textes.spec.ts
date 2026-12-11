@@ -4,9 +4,10 @@ import {
   CONDITION_GARANTIE,
   DEDUCTION_JOURNEE_IA,
   GARANTIE_PHRASE,
+  prixJourneeTtcEur,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
-import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
+import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
 
 import { CATALOGUE_FICHES, ficheServie } from "../catalogue";
 import { DONNEES_AUDIT, ficheAudit } from "../fiches/audit";
@@ -93,8 +94,16 @@ describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
   it("le seul prix est celui de la Journée IA (jamais en dur) ; le seuil de la déduction vient du code", () => {
     const sansDeduction = texte.replace(remplacerJetons(DEDUCTION_JOURNEE_IA), "");
     const montants = sansDeduction.match(/\d[\d\s  ]*\s?€/g) ?? [];
-    const attendu = formatTierPrice(JOURNEE_IA_TIER, "fr", { compact: true });
-    for (const mt of montants) expect(attendu.replace(/\s/g, "")).toContain(mt.replace(/\s/g, ""));
+    // Le prix HT, et son TTC calculé (fiche Services seulement) : jamais un autre montant.
+    const attendu = [
+      formatTierPrice(JOURNEE_IA_TIER, "fr", { compact: true }),
+      formatAmount(prixJourneeTtcEur(), "fr", { compact: true }),
+    ].map((x) => x.replace(/\s/g, ""));
+    for (const mt of montants)
+      expect(
+        attendu.some((a) => a.includes(mt.replace(/\s/g, ""))),
+        mt,
+      ).toBe(true);
     expect(formatTierPrice(JOURNEE_IA_TIER)).toMatch(/€/);
   });
   it("l'appel à l'action est le Diagnostic IA gratuit de 45 minutes, sans engagement (hors S05, dont la maquette n'en porte pas)", () => {
@@ -229,7 +238,7 @@ describe("la mise en place (S07)", () => {
     ]);
     expect(f.cartes.map((c) => c.texte)).toEqual([
       "Des assistants qui prennent en charge des tâches répétitives.",
-      "Un assistant qui répond à vos clients et à vos équipes.",
+      "Un assistant sur votre site, jour et nuit, sans refaire le site.",
       "L’IA reliée aux outils que vous utilisez déjà.",
       "Lecture, tri et rédaction de vos documents courants.",
       "Vos logiciels reliés entre eux, sans ressaisie.",
@@ -318,14 +327,13 @@ describe("la mention contractuelle", () => {
 });
 
 describe("le catalogue", () => {
-  it("liste blanche : les 11 fiches validées par Will (décision du 11/12/2026)", () => {
+  it("liste blanche : les 10 fiches validées par Will (S09 fusionnée dans S07, décision du 11/12/2026)", () => {
     expect(CATALOGUE_FICHES.map((c) => [c.id, c.cle, c.format, c.valideeParWill])).toEqual([
       ["S03", "journee-ia", "A4", true],
       ["S02", "services", "A4", true],
       ["S05", "formation", "A4", true],
       ["S06", "audit", "A4", true],
       ["S08", "dirigeants", "A4", true],
-      ["S09", "sites-web", "A4", true],
       ["S11", "aide-memoire", "A4", true],
       ["S07", "mise-en-place", "A4", true],
       ["S10", "prochaine-etape", "A5", true],

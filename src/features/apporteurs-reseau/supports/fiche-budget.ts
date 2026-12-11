@@ -39,9 +39,7 @@ export function hauteurBloc(b: BlocFiche, t: Theme, suite?: string): number {
       );
     }
     case "vedette":
-      return b.garantie ? 47 : 30;
-    case "garantie":
-      return 10 + hauteurTexte(b.phrase, LARGEUR_BLOC - 14, 12, 1.35, "gras") + 8;
+      return 30;
     case "lignes":
       return 4 + (13 * 1.2) / PT + b.nombre * 7 + 2;
     case "test": {

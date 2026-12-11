@@ -30,7 +30,7 @@ const chaines = (o: object): string[] =>
   Object.values(o).flatMap((v) =>
     typeof v === "string" ? [v] : v && typeof v === "object" ? chaines(v) : [],
   );
-const TYPES = ["mise-en-avant", "vedette", "garantie", "test", "vrai-faux", "pas", "duo"];
+const TYPES = ["mise-en-avant", "vedette", "test", "vrai-faux", "pas", "duo"];
 /** Tout le texte imprimé d'une fiche, à plat (une chaîne par ligne), espaces insécables normalisés. */
 function tout(f: FicheTextes): string {
   return [
@@ -68,10 +68,14 @@ function contenu(b: Buffer): string {
   const brut = b.toString("latin1");
   const flux: string[] = [brut];
   for (const f of brut.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
-    try {
-      flux.push(inflateSync(Buffer.from(f[1] ?? "", "latin1")).toString("latin1"));
-    } catch {
-      /* flux binaire : ignoré */
+    // Le motif `\r?\nendstream` peut manger un octet 0x0D qui termine les données compressées : on réessaie avec lui.
+    for (const suffixe of ["", "\r"]) {
+      try {
+        flux.push(inflateSync(Buffer.from(`${f[1] ?? ""}${suffixe}`, "latin1")).toString("latin1"));
+        break;
+      } catch {
+        /* flux binaire ou tronqué : on essaie l'autre forme, puis on l'ignore */
+      }
     }
   }
   return flux.join("\n");
@@ -144,7 +148,7 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
     expect(vf.items.map((i) => i.reponse)).toEqual([
       "Faux : ni certificat, ni organisme agréé, ni durée imposée.",
       "Faux : la règle vaut pour toutes. Les PME ont des allègements, pas une dispense.",
-      "Faux : reformulée en 2026, il faut agir sans avoir à répondre d’un niveau précis pour chacun.",
+      "Faux : réécrite en 2026. Il faut agir, sans répondre du niveau de chacun.",
     ]);
   });
   it("sanctions : 35 M€ ou 7 % / 15 M€ ou 3 %, le plus faible des deux pour une PME ; par où commencer", () => {
@@ -179,14 +183,14 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
   it("vocabulaire client : ni « apporteur », ni « indépendant », ni « freelance », ni mise en relation", () => {
     expect(texte).not.toMatch(/apporteu|indépendan|freelance|mise en relation/i);
   });
-  it("aucun « ! », aucun prix, aucune garantie (elle reste dans S03), aucun mot interdit", () => {
+  it("aucun « ! », aucun prix, aucun remboursement (la règle reste dans S03), aucun mot interdit", () => {
     expect(texte).not.toContain("!");
     // (« Commission européenne » est une source officielle, pas une commission d'apporteur.)
     expect(texte.replace(/Commission européenne/g, "")).not.toMatch(
       /prix ferme|devis ferme|commission|marge|agent commercial|représentant/i,
     );
     expect(texte).not.toMatch(/générée par IA|aucun gain garanti|Grenoble/i);
-    // La Journée IA n'est qu'un moyen : ni tarif, ni garantie « 3 fois le prix » (VERIFICATION-LOI-IA.md n° 24).
+    // La Journée IA n'est qu'un moyen : ni tarif, ni règle de remboursement (VERIFICATION-LOI-IA.md n° 24).
     expect(texte).not.toMatch(/garantie|rembours|1\s?490|€ HT/i);
     // Les seuls montants sont les plafonds de sanction du règlement.
     expect((texte.match(/\d[\d\s]*\s?M€/g) ?? []).map((x) => x.trim())).toEqual(["35 M€", "15 M€"]);
@@ -372,7 +376,7 @@ describe("S04 et S17 : un PDF d'une page, géométrie", () => {
           "Êtes-vous",
           "Un logiciel d’IA trie vos CV",
           "Produits",
-          "Reformulée en 2026",
+          "Réécrite en 2026",
           "Les sanctions",
           "ni une certification",
           "Information générale, à jour au 09/12/2026",

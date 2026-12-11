@@ -454,17 +454,20 @@ describe("evaluerGardeCommit — garde-fou production", () => {
 
 describe("porte de doctrine alignée sur le site (pack du 25/11/2026)", () => {
   const accepte = (t: string) => controlerFiche(faq({ answer_draft: t })).ok;
-  it("accepte la garantie réelle : gains identifiés, 3 fois le prix HT, sans montant", () => {
+  it("accepte la règle réelle : gains identifiés sous 10 000 € HT par an, journée remboursée sur demande écrite", () => {
     expect(
       accepte(
-        "Si les gains identifiés dans votre rapport n’atteignent pas 3 fois le prix HT de la journée, vous êtes remboursé sur demande écrite.",
+        "Si les gains identifiés dans votre rapport n’atteignent pas 10 000 € HT par an, la journée vous est remboursée intégralement, sur demande écrite.",
       ),
     ).toBe(true);
-    expect(
-      accepte(
-        "Si les gains identifiés n’atteignent pas trois fois le prix de la journée, vous êtes remboursé sur demande écrite.",
-      ),
-    ).toBe(true);
+  });
+  it("refuse l’ancienne règle « 3 fois le prix », abandonnée le 11/12/2026", () => {
+    for (const t of [
+      "Si les gains identifiés dans votre rapport n’atteignent pas 3 fois le prix HT de la journée, vous êtes remboursé sur demande écrite.",
+      "Si les gains identifiés n’atteignent pas trois fois le prix de la journée, vous êtes remboursé sur demande écrite.",
+    ]) {
+      expect(accepte(t), t).toBe(false);
+    }
   });
   it("refuse « 4 470 € » sous toutes ses formes, même dans la phrase de la garantie", () => {
     for (const t of [

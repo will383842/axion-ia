@@ -12,6 +12,7 @@ import {
   ClipPath,
   Circle,
   Defs,
+  Font,
   LinearGradient,
   Path,
   Polygon,
@@ -24,13 +25,40 @@ import {
 } from "@react-pdf/renderer";
 import QRCode from "qrcode";
 
-import { txt } from "@/features/conformite-rgpd/registre-pdf";
+import { txt as txtBrut } from "@/features/conformite-rgpd/registre-pdf";
 
 import { lireLogo } from "../carte-visite-logo";
 import { hauteurTexte, tailleGrand } from "./fiche-mesure";
 import { PHRASE_MISSION, PHRASE_STATUT } from "./mention";
 import { IDENTITE_FICHE, type ModeleFiche, versImpression } from "./modele-fiche";
-import type { BlocFiche, CarteFiche } from "./types";
+import type { BlocFiche, CarteFiche, EncadreFiche } from "./types";
+
+/**
+ * Typographie française : espace insécable avant « : ; ? ! % € » et les sigles HT / TTC, après « et avant »,
+ * dans les nombres à milliers, et entre les deux derniers mots d'un texte long (jamais un mot seul à la dernière ligne). Un signe de ponctuation ne commence jamais une ligne (« précis / : à distance »).
+ */
+export function typo(v: string | null | undefined): string {
+  return (v ?? "")
+    .replace(/[\u202f\u2009]/g, " ")
+    .replace(/ ([:;?!%€»])/g, "\u00a0$1")
+    .replace(/« /g, "«\u00a0")
+    .replace(/(\d) (?=\d{3}\b)/g, "$1\u00a0")
+    .replace(/ (HT|TTC)\b/g, "\u00a0$1")
+    .replace(
+      /(\S) (\S{1,12})$/,
+      (tout, avant: string, dernier: string, _pos: number, entier: string) =>
+        entier.length > 32 ? `${avant}\u00a0${dernier}` : tout,
+    );
+}
+
+/** Le texte d'une fiche, prêt pour le PDF : typographie, espaces fines sans glyphe, jamais vide. */
+export function txt(v: string | null | undefined): string {
+  return txtBrut(typo(v));
+}
+
+// Jamais de césure : le motif de coupure par défaut de react-pdf est ANGLAIS (« conc-ernées », « fi-nance »,
+// « com-merciaux »). Un mot long passe entier à la ligne ; les hauteurs sont calculées pour cela (fiche-mesure.ts).
+Font.registerHyphenationCallback((mot) => [mot]);
 
 export const PT = 72 / 25.4;
 export const mm = (v: number): number => v * PT;
@@ -800,7 +828,7 @@ export function FondArrondi({
 export const LARGEUR_BLOC = L - 2 * MARGE;
 
 export function Vedette({ b, fp }: { b: Extract<BlocFiche, { type: "vedette" }>; fp: number }) {
-  const hauteur = b.garantie ? 47 : 30;
+  const hauteur = 30;
   return (
     <View
       style={{
@@ -863,102 +891,10 @@ export function Vedette({ b, fp }: { b: Extract<BlocFiche, { type: "vedette" }>;
           {txt(b.prixSous)}
         </Text>
       </View>
-      {b.garantie ? (
-        <View style={{ position: "absolute", left: mm(7), right: mm(7), top: mm(25) }}>
-          <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 10.5, color: C.miel }}>
-            {txt(b.garantie.etiquette)}
-          </Text>
-          <Text
-            style={{
-              fontFamily: F.sans,
-              fontWeight: GRAS,
-              fontSize: 10.5,
-              lineHeight: 1.3,
-              color: C.papier,
-              marginTop: mm(0.8),
-            }}
-          >
-            {txt(b.garantie.phrase)}
-          </Text>
-          <Text
-            style={{
-              fontFamily: F.sans,
-              fontSize: 10.5,
-              lineHeight: 1.3,
-              color: C.papier,
-              marginTop: mm(0.8),
-            }}
-          >
-            {txt(b.garantie.condition)}
-          </Text>
-        </View>
-      ) : null}
     </View>
   );
 }
 
-export function Garantie({
-  b,
-  m,
-  fp,
-}: {
-  b: Extract<BlocFiche, { type: "garantie" }>;
-  m: ModeleFiche;
-  fp: number;
-}) {
-  return (
-    <View
-      style={{
-        marginHorizontal: mm(MARGE + fp),
-        borderWidth: mm(1.2),
-        borderColor: C.brique,
-        borderRadius: mm(7),
-        backgroundColor: C.papier,
-        paddingVertical: mm(5),
-        paddingHorizontal: mm(7),
-      }}
-    >
-      <View
-        style={{
-          position: "absolute",
-          top: -mm(4.8),
-          left: mm(6),
-          backgroundColor: m.couleurs.accent === C.brique ? C.braise : m.couleurs.accent,
-          borderRadius: 99,
-          paddingVertical: mm(0.5),
-          paddingHorizontal: mm(4),
-        }}
-      >
-        <Text
-          style={{
-            fontFamily: F.sans,
-            fontWeight: GRAS,
-            fontSize: 11.5,
-            color: m.couleurs.surAccent,
-          }}
-        >
-          {txt(b.etiquette)}
-        </Text>
-      </View>
-      <Text
-        style={{
-          fontFamily: F.sans,
-          fontWeight: GRAS,
-          fontSize: 12,
-          lineHeight: 1.35,
-          color: C.texte,
-        }}
-      >
-        {txt(b.phrase)}
-      </Text>
-      <Text style={{ fontFamily: F.sans, fontSize: 10.5, color: C.texteDoux, marginTop: mm(2) }}>
-        {txt(b.condition)}
-      </Text>
-    </View>
-  );
-}
-
-/** Géométrie (mm) d'une « mise en avant » : colonne du grand mot, début et largeur du texte. */
 function geometrieMiseEnAvant(largeur: number) {
   const petit = largeur < LARGEUR_BLOC;
   const colonne = petit ? 30 : 38;
@@ -1641,7 +1577,6 @@ export function Bloc({ b, m, t, fp }: { b: BlocFiche; m: ModeleFiche; t: Theme; 
   if (b.type === "note") return <Note b={b} fp={fp} largeur={b.largeur ?? LARGEUR_BLOC} />;
   if (b.type === "lignes") return <Lignes b={b} fp={fp} largeur={LARGEUR_BLOC} marge={MARGE} />;
   if (b.type === "vedette") return <Vedette b={b} fp={fp} />;
-  if (b.type === "garantie") return <Garantie b={b} m={m} fp={fp} />;
   if (b.type === "test") return <Test b={b} fp={fp} />;
   if (b.type === "vrai-faux") return <VraiFaux b={b} fp={fp} corps={t.corps} />;
   if (b.type === "pas") return <Pas b={b} fp={fp} />;

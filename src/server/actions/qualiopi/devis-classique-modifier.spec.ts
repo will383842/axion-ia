@@ -721,7 +721,7 @@ describe("modifierDevisClassiqueBrouillonAction : case « Journée IA » (colonn
     });
     await appeler({ journeeIa: true });
     expect(m.devisUpdateMany.mock.calls[0]![0].data.conditionsParticulieres).toMatch(
-      /^Texte déjà enregistré\n\nGarantie de remboursement de la Journée IA/,
+      /^Texte déjà enregistré\n\nRemboursement de la Journée IA/,
     );
   });
 });

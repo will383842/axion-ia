@@ -78,9 +78,10 @@ export const COUPES_S07: Readonly<Record<string, readonly string[]>> = {
     "en charge des tâches",
     "répétitives.",
   ],
-  "Un assistant qui répond à vos clients et à vos équipes.": [
-    "Un assistant qui répond à vos",
-    "clients et à vos équipes.",
+  "Un assistant sur votre site, jour et nuit, sans refaire le site.": [
+    "Un assistant sur votre site,",
+    "jour et nuit, sans refaire",
+    "le site.",
   ],
   "L’IA reliée aux outils que vous utilisez déjà.": [
     "L’IA reliée aux outils que vous",
@@ -461,11 +462,13 @@ function Cachet({ fp }: { fp: number }) {
         }}
       >
         <Text
-          style={{ ...XB(), fontSize: 24, lineHeight: 0.95, letterSpacing: -1.2, color: ENCRE }}
+          style={{ ...XB(), fontSize: 24, lineHeight: 0.95, letterSpacing: -0.5, color: ENCRE }}
         >
           {txt(CACHET_S07.grand)}
         </Text>
-        <Text style={{ ...XB(), fontSize: 10.5, lineHeight: 1.05, color: ENCRE }}>
+        <Text
+          style={{ ...XB(), fontSize: 10.5, lineHeight: 1.05, color: ENCRE, marginTop: mm(1.2) }}
+        >
           {txt(CACHET_S07.petit)}
         </Text>
       </View>

@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Lot « supports 4 » : S08 (dirigeants), S09 (sites web) = fiches CLIENT ; S11 = aide-mémoire de l'APPORTEUR SEUL
+// Lot « supports 4 » : S08 (dirigeants) = fiche CLIENT, S09 (sites web) fusionnée dans S07 le 11/12/2026 ; S11 = aide-mémoire de l'APPORTEUR SEUL
 // (bureau uniquement, jamais dans le pack imprimeur). Ces tests rougissent si on casse le code : textes fidèles à
 // `TEXTES-CLIENTS-CLARTE.md`, géométrie (MediaBox, 8 mm du bord), mots interdits, QR, valeurs lues dans le code.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -17,7 +17,7 @@ import { TEXTES_DECLARATION as T } from "../../../../app/apporteur/dossier/[id]/
 import { RESERVATION_PROVISOIRE_JOURS } from "../../regle-attribution";
 import { PROTECTION_MOIS } from "../../regles";
 import { DocumentAideMemoire, rendreAideMemoirePdf } from "../aide-memoire-pdf";
-import { CATALOGUE_FICHES } from "../catalogue";
+import { CATALOGUE_FICHES, CLES_REMPLACEES, ficheServie } from "../catalogue";
 import {
   BORD_IMPRIMEUR,
   TAILLE_FICHE,
@@ -25,9 +25,9 @@ import {
   rendreFichePdf,
 } from "../fiche-prospect-pdf";
 import { textesAideMemoire, textesDeLaFiche } from "../fiches";
+import { ficheMiseEnPlace } from "../fiches/mise-en-place";
 import { ficheAideMemoire } from "../fiches/aide-memoire";
 import { MAQUETTE_DIRIGEANTS, ficheDirigeants } from "../fiches/dirigeants";
-import { MAQUETTE_SITES_WEB, ficheSitesWeb } from "../fiches/sites-web";
 import { PHRASE_MISSION, PHRASE_STATUT } from "../mention";
 import { modeleFiche } from "../modele-fiche";
 import type { AideMemoireTextes, FicheTextes } from "../types";
@@ -108,10 +108,7 @@ const INTERDITS =
 
 /* ───────────────────────── S08 et S09 : fiches client ───────────────────────── */
 
-const CLIENTS = [
-  ["dirigeants", ficheDirigeants(), MAQUETTE_DIRIGEANTS],
-  ["sites-web", ficheSitesWeb(), MAQUETTE_SITES_WEB],
-] as const;
+const CLIENTS = [["dirigeants", ficheDirigeants(), MAQUETTE_DIRIGEANTS]] as const;
 
 describe.each(CLIENTS)("fiche client %s : textes", (_cle, f, maquette) => {
   const texte = toutClient(f, maquette);
@@ -174,115 +171,26 @@ describe("S08 : fidèle à la maquette validée par Will (S08-dirigeants)", () =
   });
 });
 
-describe("S09 : fidèle à la maquette validée par Will (S09-sites-web)", () => {
-  const f = ficheSitesWeb();
-  it("titre, pastille « Sur devis », accroche", () => {
-    expect(f.hero.surtitre).toBe("Sur devis · partout en France");
-    expect(f.hero.avant + f.hero.accent).toBe("Votre site répond à vos clients, jour et nuit");
-    expect(f.hero.chapo).toBe(
-      "Un assistant IA nourri de vos contenus, ajouté à votre site actuel. Sans refonte.",
-    );
+describe("S09 fusionnée dans S07 (11/12/2026) : l'utile du site web y est repris", () => {
+  const f = ficheMiseEnPlace();
+  it("l'assistant du site, les plateformes, l'hébergement UE et le RGPD", () => {
+    const t = toutClient(f);
+    expect(t).toContain("Un assistant sur votre site");
+    expect(t).toContain("sans refaire le site");
+    expect(t).toContain("Shopify, WooCommerce, PrestaShop, WordPress, Magento ou autre");
+    expect(f.bonus).toContain("Hébergement en Union européenne, conforme RGPD");
+    expect(t).not.toMatch(INTERDITS);
+    expect(t).not.toMatch(/€|\beuros?\b/i);
   });
-  it("quatre tuiles, plateformes conservées, trois étapes, trois repères", () => {
-    expect(f.cartes.map((c) => c.titre)).toEqual([
-      "Chatbot sur vos contenus",
-      "Recherche qui comprend",
-      "Suggestions intelligentes",
-      "Parcours personnalisé",
-    ]);
-    expect(MAQUETTE_SITES_WEB.plateformes).toEqual([
-      "Shopify",
-      "WooCommerce",
-      "PrestaShop",
-      "WordPress",
-      "Magento",
-      "Autre site",
-    ]);
-    expect(MAQUETTE_SITES_WEB.etapes).toEqual([
-      "Nous étudions votre site",
-      "Devis détaillé",
-      "Mise en place sur votre site",
-    ]);
-    expect(MAQUETTE_SITES_WEB.preuves).toEqual([
-      "Hébergement en Europe",
-      "Conforme au RGPD",
-      "Un seul interlocuteur",
-    ]);
+  it("aucune carte en double : six tuiles aux titres tous différents", () => {
+    const titres = f.cartes.map((c) => c.titre);
+    expect(titres).toHaveLength(6);
+    expect(new Set(titres).size).toBe(6);
   });
-});
-
-describe.each(CLIENTS)("PDF client %s", (cle, f) => {
-  it("une page, A4 exact (bureau) et 216 × 303 mm (imprimeur)", async () => {
-    const bureau = await rendreFichePdf(modele(f), "bureau");
-    const imp = await rendreFichePdf(modele(f), "imprimeur");
-    for (const b of [bureau, imp]) {
-      expect(b.subarray(0, 4).toString()).toBe("%PDF");
-      expect(nbPages(b)).toBe(1);
-    }
-    expect(boite(bureau)[0]).toBeCloseTo(TAILLE_FICHE[0], 1);
-    expect(boite(bureau)[1]).toBeCloseTo(TAILLE_FICHE[1], 1);
-    expect(boite(imp)[0]).toBeCloseTo(216 * PT, 1);
-    expect(boite(imp)[1]).toBeCloseTo(303 * PT, 1);
-    expect(cle).toBeTruthy();
+  it("la clé « sites-web » n'existe plus comme fiche : elle renvoie vers « mise-en-place »", () => {
+    expect(textesDeLaFiche("sites-web")).toBeNull();
+    expect(CLES_REMPLACEES["sites-web"]).toBe("mise-en-place");
   });
-  it("aucune taille de texte sous 8 pt ; tout est vectoriel", async () => {
-    for (const s of ["bureau", "imprimeur"] as const) {
-      const b = await rendreFichePdf(modele(f), s);
-      const tailles = [...contenu(b).matchAll(/\/F\d+ ([\d.]+) Tf/g)].map((x) => Number(x[1]));
-      expect(Math.min(...tailles)).toBeGreaterThanOrEqual(8);
-      expect(contenu(b)).not.toMatch(/\/Subtype\s*\/Image|\/DCTDecode|\/JPXDecode/);
-    }
-  });
-  it("le QR encode l'adresse du modèle (correction M), code noir ≥ 22 mm", async () => {
-    const espion = vi.spyOn(QRCode, "create");
-    try {
-      const b = await rendreFichePdf(modele(f), "imprimeur");
-      expect(espion).toHaveBeenCalled();
-      for (const [url, opts] of espion.mock.calls) {
-        expect(url).toBe(URL_QR);
-        expect(opts).toMatchObject({ errorCorrectionLevel: "M" });
-      }
-      expect(
-        QRCode.create(URL_QR, { errorCorrectionLevel: "M" }).modules.size * 0.76,
-      ).toBeGreaterThanOrEqual(22);
-      expect((contenu(b).match(/\nh\nf\n/g) ?? []).length).toBeGreaterThan(60);
-    } finally {
-      espion.mockRestore();
-    }
-  });
-  it.skipIf(!poppler)(
-    "imprimeur : tout mot reste à 8 mm au moins du bord de la page",
-    async () => {
-      const b = await rendreFichePdf(modele(f), "imprimeur");
-      const [W, H] = TAILLE_FICHE_IMPRIMEUR;
-      const bord = BORD_IMPRIMEUR * PT - 0.5;
-      const mots = [
-        ...pdftotext(b, ["-bbox"]).matchAll(
-          /xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)"/g,
-        ),
-      ];
-      expect(mots.length).toBeGreaterThan(50);
-      for (const [, x0, y0, x1, y1] of mots) {
-        expect(Number(x0)).toBeGreaterThanOrEqual(bord);
-        expect(Number(y0)).toBeGreaterThanOrEqual(bord);
-        expect(Number(x1)).toBeLessThanOrEqual(W - bord);
-        expect(Number(y1)).toBeLessThanOrEqual(H - bord);
-      }
-    },
-    60_000,
-  );
-  it.skipIf(!poppler)(
-    "le texte imprimé : mention, statut, mission ; aucun mot interdit",
-    async () => {
-      const t = pdftotext(await rendreFichePdf(modele(f, "f"), "bureau"), []).replace(/\s+/g, " ");
-      expect(t).toContain("Collaboratrice Axion-IA.com");
-      expect(t).toContain(PHRASE_STATUT);
-      expect(t).toContain(PHRASE_MISSION);
-      expect(t).not.toMatch(/apporteu|indépendan|!/i);
-      expect(t).not.toMatch(INTERDITS);
-    },
-    60_000,
-  );
 });
 
 /* ───────────────────────── S11 : aide-mémoire de l'apporteur ───────────────────────── */
@@ -382,7 +290,11 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
       expect(a.phrase.texte).toBe(
         "« Je connais une équipe qui, en une journée dans votre entreprise, repère ce que l’IA peut vous faire gagner et forme vos équipes. Je vous mets en contact ? »",
       );
-      expect(a.nePasDire.liste).toEqual(["Le prix", "La garantie", "Les détails de la mission"]);
+      expect(a.nePasDire.liste).toEqual([
+        "Le prix",
+        "Le remboursement",
+        "Les détails de la mission",
+      ]);
       expect(a.motJuste.mot).toBe("collaborateur Axion-IA.com");
     });
     it("aucun « ! », aucun mot interdit, aucun montant ; « Axion-IA.com » en entier", () => {

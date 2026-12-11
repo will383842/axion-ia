@@ -14,7 +14,7 @@ import { textesDeLaFiche } from "../fiches";
 import { modeleFiche } from "../modele-fiche";
 
 /**
- * Aucun texte ne déborde de son cadre, n'est tronqué ni ne se superpose, sur les neuf fiches. Deux filets :
+ * Aucun texte ne déborde de son cadre, n'est tronqué ni ne se superpose, sur les huit fiches. Deux filets :
  *   1. le BUDGET de hauteur, calculé sur les textes (fiche-budget.ts) : ce que la page doit contenir tient dans
  *      297 mm avec un espace régulier d'au moins `ESPACE_MIN` entre les blocs ;
  *   2. le RENDU réel (poppler) : aucun mot ne recouvre un autre mot, aucun mot ne sort de la page.
@@ -25,7 +25,6 @@ const A4 = [
   "formation",
   "audit",
   "dirigeants",
-  "sites-web",
   "mise-en-place",
   "loi-ia",
   "paiement",

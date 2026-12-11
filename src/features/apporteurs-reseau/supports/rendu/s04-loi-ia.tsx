@@ -659,7 +659,9 @@ function Mentions({ m, fp }: { m: ModeleFiche; fp: number }) {
   return (
     <View style={{ marginHorizontal: mm(MARGE + fp) }}>
       {note ? (
-        <T style={{ ...base, fontWeight: GRAS, fontSize: 8, lineHeight: 1.25, color: C.texteDoux }}>
+        <T
+          style={{ ...base, fontWeight: GRAS, fontSize: 8.5, lineHeight: 1.25, color: C.texteDoux }}
+        >
           {txt(note)}
         </T>
       ) : null}
@@ -667,7 +669,7 @@ function Mentions({ m, fp }: { m: ModeleFiche; fp: number }) {
         style={{
           ...base,
           fontWeight: GRAS,
-          fontSize: 8,
+          fontSize: 8.5,
           lineHeight: 1.25,
           color: C.texteDoux,
           marginTop: mm(0.6),

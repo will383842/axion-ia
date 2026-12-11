@@ -83,7 +83,7 @@ export function ServicesEtDirection({
             {lienLocal}
           </div>
           <div className="gar">
-            <p className="gt">La garantie de la Journée IA</p>
+            <p className="gt">Le remboursement de la Journée IA</p>
             <blockquote>
               {GARANTIE_PHRASE} {CONDITION_GARANTIE}
             </blockquote>

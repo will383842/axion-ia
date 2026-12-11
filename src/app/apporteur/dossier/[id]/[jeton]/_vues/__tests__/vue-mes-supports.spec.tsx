@@ -1,4 +1,4 @@
-// « Mes supports » en trois familles : la liste vient du CATALOGUE (jamais en dur), la recherche est un
+// « Mes supports » en familles visibles (me présenter, parler d'un sujet, après un échange, pour moi) : la liste vient du CATALOGUE (jamais en dur), la recherche est un
 // formulaire natif, aucun JavaScript client, aucun « ! ». Données fictives.
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -25,7 +25,7 @@ const texte = (x: string) =>
     .replace(/&quot;/g, '"')
     .replace(/\s+/g, " ");
 
-describe("Mes supports : trois familles", () => {
+describe("Mes supports : familles visibles", () => {
   it("la recherche garde le choix « accord » de la carte dans un champ caché", () => {
     const avec = renderToStaticMarkup(
       <VueMesSupports ctx={apporteur} q="" carte={<p>CARTE</p>} accord="f" />,
@@ -48,13 +48,26 @@ describe("Mes supports : trois familles", () => {
     expect(t).toContain("Quand : Premier contact, quand le besoin est encore flou.");
     expect(t).toContain("Pour qui : Toute entreprise");
     expect(t).toContain("A4 · 1 page");
-    expect(t).toContain("À remettre à un client");
-    expect(t).toContain("Pour moi");
+    // Les familles, chacune avec son petit sous-titre.
+    for (const [nom, sous] of [
+      ["Me présenter", "Pour faire connaître Axion-IA.com dès le premier contact."],
+      ["Parler d'un sujet", "Une fiche par thème, à remettre quand la conversation y vient."],
+      ["Après un échange", "Un petit mot à laisser derrière vous."],
+      ["Pour moi", "À garder pour vous, jamais à remettre à un client."],
+    ] as const) {
+      expect(t).toContain(`${nom} ${sous}`);
+    }
+    // Chaque carte porte « Pour qui » ET « Quand », dans le même ordre.
+    const cartes = html.split("data-carte-support").length - 1;
+    expect(html.split("Pour qui :").length - 1).toBe(cartes);
+    expect(html.split("Quand :").length - 1).toBe(cartes);
     expect(t).toContain("Pour vous seul");
     expect(t).toContain("À imprimer");
     expect(t).toContain("Imprimer chez moi");
     expect(t).toContain("Ma carte de visite");
-    expect(html).toContain('id="remettre"');
+    expect(html).toContain('id="me-presenter"');
+    expect(html).toContain('id="parler-d-un-sujet"');
+    expect(html).toContain('id="apres-un-echange"');
     expect(html).toContain('id="pour-moi"');
     expect(html).toContain('id="imprimer"');
     expect(html).toContain("<details");
@@ -64,13 +77,34 @@ describe("Mes supports : trois familles", () => {
     expect(t).not.toMatch(/Axion-IA(?!\.com)/);
   });
 
-  it("le guide et les outils sont « pour vous seul », jamais dans « à remettre »", () => {
+  it("chaque fiche est rangée dans la famille de son catalogue ; le guide n'a plus de carte (aide-mémoire seul)", () => {
+    const html = renderToStaticMarkup(
+      <VueMesSupports ctx={apporteur} q="" carte={null} afficheJourneeIa />,
+    );
+    const ordre = ["me-presenter", "parler-d-un-sujet", "apres-un-echange", "pour-moi", "imprimer"];
+    const debuts = ordre.map((id) => html.indexOf(`id="${id}"`));
+    expect(debuts.every((d) => d > -1)).toBe(true);
+    expect([...debuts].sort((x, y) => x - y)).toEqual(debuts);
+    const corps = (id: string, suivant: string) =>
+      html.slice(html.indexOf(`id="${id}"`), html.indexOf(`id="${suivant}"`));
+    const familles = {
+      "Me présenter": corps("me-presenter", "parler-d-un-sujet"),
+      "Parler d'un sujet": corps("parler-d-un-sujet", "apres-un-echange"),
+      "Après un échange": corps("apres-un-echange", "pour-moi"),
+      "Pour moi": corps("pour-moi", "imprimer"),
+    } as const;
+    for (const f of CATALOGUE_FICHES) {
+      expect(familles[f.categorie], f.cle).toContain(`/supports/fiche/${f.cle}/pdf`);
+    }
+    expect(html).not.toContain(`${apporteur.base}/guide`);
+    expect(texte(html)).not.toContain("Guide de démarrage");
+  });
+
+  it("« Mes outils en ligne » reste, dans « Pour moi » : signature, visuels et logo n'existent pas ailleurs", () => {
     const html = renderToStaticMarkup(<VueMesSupports ctx={apporteur} q="" carte={null} />);
-    const apres = html.slice(html.indexOf('id="pour-moi"'));
-    expect(apres).toContain(`${apporteur.base}/guide`);
-    expect(apres).toContain(`${apporteur.base}/outils`);
-    const avant = html.slice(html.indexOf('id="remettre"'), html.indexOf('id="pour-moi"'));
-    expect(avant).not.toContain("/guide");
+    const pourMoi = html.slice(html.indexOf('id="pour-moi"'), html.indexOf('id="imprimer"'));
+    expect(pourMoi).toContain(`${apporteur.base}/outils`);
+    expect(texte(pourMoi)).toContain("Mes outils en ligne");
   });
 
   it("sans la carte : pas d'aperçu de carte, mais « Imprimer chez moi » reste", () => {

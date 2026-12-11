@@ -1,3 +1,5 @@
+import { DUREE_RDV } from "@/content/offre";
+
 import type { FicheTextes } from "../types";
 
 /**

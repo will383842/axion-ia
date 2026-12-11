@@ -62,7 +62,7 @@ export function ficheMiseEnPlace(): FicheTextes {
       {
         numero: "B",
         titre: "Chatbot",
-        texte: "Un assistant qui répond à vos clients et à vos équipes.",
+        texte: "Un assistant sur votre site, jour et nuit, sans refaire le site.",
       },
       {
         numero: "C",
@@ -87,5 +87,7 @@ export function ficheMiseEnPlace(): FicheTextes {
     ],
     apres: [],
     appel: APPEL_DIAGNOSTIC,
+    bonus:
+      "Sites vitrines et boutiques en ligne (Shopify, WooCommerce, PrestaShop, WordPress, Magento ou autre). Hébergement en Union européenne, conforme RGPD ; vos contenus ne servent pas à entraîner de modèle tiers.",
   };
 }

@@ -24,10 +24,7 @@ export type BlocFiche =
       texte: string;
       prix: string;
       prixSous: string;
-      /** La garantie de la Journée IA, mot pour mot, dans la vedette (S02). */
-      garantie?: { etiquette: string; phrase: string; condition: string };
     }
-  | { type: "garantie"; etiquette: string; phrase: string; condition: string }
   /** Un paragraphe (S07, S10) : attaque en gras, pastille « Sur devis » et largeur (mm, pour éviter l'arche) facultatives. */
   | { type: "note"; titre?: string; texte: string; pastille?: string; largeur?: number }
   /** Lignes à remplir à la main (S10, A5) : un titre et `nombre` traits. */

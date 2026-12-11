@@ -1,6 +1,6 @@
 /**
- * La garantie de remboursement de la Journée IA entre dans les CGV (alinéa 47.10).
- * Aucun montant n'est tapé : le seuil se calcule depuis `pricing.ts`.
+ * Le remboursement de la Journée IA entre dans les CGV (alinéa 47.10). Règle unique du 11/12/2026 :
+ * moins de 10 000 € HT de gains identifiés par an. Aucun montant n'est tapé : le seuil vient de `journee-ia-commun.ts`.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,7 +8,6 @@ import { describe, expect, it } from "vitest";
 import { getLegal } from "@/content/legal";
 import {
   MAJORATION_PLANCHER_COUT_HORAIRE_PCT,
-  MULTIPLE_GARANTIE,
   SEUIL_DEVIS_DEDUCTION_EUR,
   seuilGarantieEur,
 } from "@/content/journee-ia-commun";
@@ -22,13 +21,14 @@ const corps = (n: number): string => {
   return section.body;
 };
 
-describe("CGV : garantie de la Journée IA (art. 47.10)", () => {
+describe("CGV : remboursement de la Journée IA (art. 47.10)", () => {
   it("l'article 47 porte l'alinéa 47.10, les gains identifiés et le seuil calculé", () => {
     const a47 = corps(47);
-    expect(a47).toContain("47.10 Garantie de remboursement de la Journée IA");
+    expect(a47).toContain("47.10 Remboursement de la Journée IA");
     expect(a47).toContain("gains identifiés");
     expect(a47).toContain(`${milliers(seuilGarantieEur())} euros HT`);
-    expect(a47).toContain(`${MULTIPLE_GARANTIE} fois le prix HT`);
+    expect(a47).toContain(`n'atteint pas ${milliers(seuilGarantieEur())} euros HT par an`);
+    expect(a47).not.toMatch(/\d fois le prix HT/);
   });
 
   it("l'article 47 ne nomme aucune ville, n'a plus de rayon ni de déclaration du Client", () => {
@@ -51,7 +51,9 @@ describe("CGV : garantie de la Journée IA (art. 47.10)", () => {
     const a47 = corps(47);
     expect(a47).not.toContain("sans autre formalité");
     expect(a47).not.toContain("Axion-IA rembourse le Client");
-    expect(a47).toContain("le Client peut obtenir le remboursement de la journée selon (f)");
+    expect(a47).toContain(
+      "le Client peut obtenir le remboursement intégral de la journée, TVA comprise, selon (f)",
+    );
   });
 
   it("les articles 16.2 et 48.3 renvoient à l'article 47.10", () => {
@@ -103,7 +105,7 @@ describe("CGV : garantie de la Journée IA (art. 47.10)", () => {
       "ne s'applique pas à l'exercice du droit de rétractation prévu à l'article 53.2",
       "ne sont pas une annulation par le Client : l'acompte n'y est pas acquis et suit le sort des autres sommes versées",
       "par exception à l'article 9.2",
-      "La garantie ne couvre que la journée tenue",
+      "Le remboursement ne couvre que la journée tenue",
       "le prix de mise en place, par Axion-IA ou par un tiers, n'est pas retiré",
       `majoré de ${MAJORATION_PLANCHER_COUT_HORAIRE_PCT} %`,
       "la déduction est reprise",
@@ -123,10 +125,10 @@ describe("CGV : garantie de la Journée IA (art. 47.10)", () => {
     describe("47.10 ne dépend plus du questionnaire de préparation", () => {
       const a4710 = () => {
         const a47 = corps(47);
-        return a47.slice(a47.indexOf("47.10 Garantie"));
+        return a47.slice(a47.indexOf("47.10 Remboursement"));
       };
       it("l'alinéa 47.10 est bien présent", () => {
-        expect(corps(47).indexOf("47.10 Garantie")).toBeGreaterThan(-1);
+        expect(corps(47).indexOf("47.10 Remboursement")).toBeGreaterThan(-1);
       });
       it("ne mentionne aucun questionnaire", () => {
         expect(a4710()).not.toMatch(/questionnaire/i);
@@ -143,7 +145,7 @@ describe("CGV : garantie de la Journée IA (art. 47.10)", () => {
 
     it("n'écrit plus « à la fin de la journée » dans 47.10, hors l'alinéa (d)", () => {
       const a47 = corps(47);
-      const a4710 = a47.slice(a47.indexOf("47.10 Garantie"));
+      const a4710 = a47.slice(a47.indexOf("47.10 Remboursement"));
       const hors = a4710.replace(/avant la fin de la journée/g, "");
       expect(hors).not.toContain("à la fin de la journée");
       expect(hors).not.toContain("pendant la journée, ce que");
