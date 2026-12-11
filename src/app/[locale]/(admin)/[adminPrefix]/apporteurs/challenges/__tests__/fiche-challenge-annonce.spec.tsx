@@ -70,6 +70,14 @@ vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
     annonceTermineeAt: h.decision === "envoyee" ? new Date("2098-12-20T07:30:00.000Z") : null,
   }),
 }));
+vi.mock("@/lib/email/templates", () => ({
+  renderEmailTemplate: async () => ({
+    subject: "Objet",
+    html: "<p>x</p>",
+    text: "x",
+    famille: null,
+  }),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: { challengeAnnonce: { count: async () => 12 }, challengePrime: { count: async () => 0 } },
 }));
@@ -114,7 +122,6 @@ describe("A5 : bloc « Annonce par e-mail » à la publication", () => {
       expect(screen.queryByText("Annonce par e-mail")).toBeNull();
       expect(document.querySelector('input[name="case5"]')).toBeNull();
       expect(screen.getByText("Aucun e-mail d'annonce ne partira pour ce challenge.")).toBeTruthy();
-      expect(h.compter).not.toHaveBeenCalled();
     },
   );
 });

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
-import { EncartApercu } from "@/components/admin/apporteurs/challenges/EncartApercu";
+import { ApercusApporteur } from "@/components/admin/apporteurs/challenges/ApercusApporteur";
 import { FormulaireChallenge } from "@/components/admin/apporteurs/challenges/FormulaireChallenge";
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
@@ -18,6 +18,8 @@ import {
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { verifierAjoutCartes } from "@/features/apporteurs-reseau/challenge-affiche-ajout";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
+import { chargeEmailApercu, recapitulatif } from "@/features/apporteurs-reseau/challenge-apercu";
+import { rendreEmailApercu } from "@/features/apporteurs-reseau/challenge-apercu-email";
 import { vueDeChallenge } from "@/features/apporteurs-reseau/challenge-vue-console";
 import { libelleEtatAnnonce } from "@/features/apporteurs-reseau/etat-annonce-console";
 import { compterDestinataires } from "@/features/apporteurs-reseau/etape-annonce-challenge";
@@ -99,6 +101,13 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
   const nbDestinataires = voirAnnonce
     ? await compterDestinataires(aAnnoncer, maintenant).catch(() => null)
     : null;
+  // Aperçu et récapitulatif : lecture seule. Le nombre d'apporteurs vient du même décompte que
+  // l'envoi (opposition respectée) ; il est calculé même si l'annonce est éteinte.
+  const nbConcernes =
+    c.statut === "archive"
+      ? null
+      : (nbDestinataires ?? (await compterDestinataires(aAnnoncer, maintenant).catch(() => null)));
+  const emailApercu = await rendreEmailApercu(chargeEmailApercu(vueDeChallenge(c)));
   const jourEnvoi = dateFr(jourAnnonce({ debutLe: c.debutLe, annonceDecideeAt: maintenant }));
   const nbEnvoyes =
     c.annonceDecision === "envoyee"
@@ -113,6 +122,12 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
     : 0;
 
   const vue = vueDeChallenge(c);
+  const resume = recapitulatif({
+    statut: c.statut,
+    nb: nbConcernes,
+    annonceActive,
+    annonceDecision: c.annonceDecision,
+  });
   // Aperçu de l'affiche : la dernière version enregistrée, liens inertes (rien vers l'espace).
   const apercuAffiche = (
     <section aria-label="Aperçu de l'affiche">
@@ -167,6 +182,13 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         </p>
       ) : null}
 
+      <AdminCard as="section">
+        <ApercusApporteur vue={vue} reglement={c.reglement} email={emailApercu} />
+        <p data-testid="recapitulatif" className="mt-[var(--space-admin-3)] font-semibold">
+          {resume}
+        </p>
+      </AdminCard>
+
       {c.statut === "brouillon" && peutEcrire ? (
         <>
           <AdminCard as="section">
@@ -206,10 +228,6 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 </p>
               ) : null}
               {apercuAffiche}
-              <EncartApercu vue={vue} />
-              <pre className="mt-[var(--space-admin-3)] max-h-80 overflow-auto rounded-lg border p-3 whitespace-pre-wrap">
-                {c.reglement}
-              </pre>
               <form
                 action={publierChallengeAction}
                 className="mt-[var(--space-admin-4)] flex flex-col gap-[var(--space-admin-2)]"
@@ -330,12 +348,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           <pre className="mt-[var(--space-admin-3)] max-h-80 overflow-auto rounded-lg border p-3 whitespace-pre-wrap">
             {c.reglement}
           </pre>
-          {c.statut !== "brouillon" ? (
-            <>
-              {apercuAffiche}
-              <EncartApercu vue={vue} />
-            </>
-          ) : null}
+          {c.statut !== "brouillon" ? <>{apercuAffiche}</> : null}
         </AdminCard>
       )}
       {peutAjouterCartes ? (

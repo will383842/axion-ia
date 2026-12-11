@@ -4,10 +4,13 @@
 
 import Link from "next/link";
 
+import { CarteChallenge } from "@/components/admin/apporteurs/challenges/CarteChallenge";
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
-import { AdminBadge, AdminCard, AdminPageHeader } from "@/components/admin/ui";
+import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
+import { etatCarte } from "@/features/apporteurs-reseau/challenge-apercu";
+import { compterDestinataires } from "@/features/apporteurs-reseau/etape-annonce-challenge";
 import { listerChallenges } from "@/features/apporteurs-reseau/challenge-donnees";
 import {
   etatDansLaListe,
@@ -47,6 +50,19 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
   const base = `/fr/${adminPrefix}/apporteurs/challenges`;
   const aujourdhui = jourParis(new Date());
   const tous = await listerChallenges();
+  // Apporteurs concernés : seulement pour un challenge encore devant ou en cours (même décompte que
+  // l'envoi, opposition respectée). Un nombre illisible n'est pas affiché.
+  const effectifs = new Map<string, number>();
+  await Promise.all(
+    tous
+      .filter((c) => ["brouillon", "a_venir", "en_cours"].includes(etatDansLaListe(c, aujourdhui)))
+      .map(async (c) => {
+        const n = await compterDestinataires({ ...c, annonceDecideeAt: null }, new Date()).catch(
+          () => null,
+        );
+        if (n !== null) effectifs.set(c.id, n);
+      }),
+  );
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
@@ -92,20 +108,17 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
             <h2 className="mb-[var(--space-admin-3)] font-semibold">
               {titre} ({lignes.length})
             </h2>
-            <ul className="flex flex-col gap-[var(--space-admin-3)]">
+            <ul className="grid gap-[var(--space-admin-3)] md:grid-cols-2">
               {lignes.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
-                  <Link href={`${base}/${c.id}`} className="underline">
-                    {c.titre}
-                  </Link>
-                  <span>
-                    {LIBELLE_PRODUIT[c.produit]} · du {dateFr(c.debutLe)} au {dateFr(c.finLe)} ·{" "}
-                    {montantEnLettres(c.primeHtCents)} HT
-                  </span>
-                  {c.statut === "brouillon" ? (
-                    <AdminBadge>Non visible des apporteurs</AdminBadge>
-                  ) : null}
-                </li>
+                <CarteChallenge
+                  key={c.id}
+                  href={`${base}/${c.id}`}
+                  titre={c.titre}
+                  periode={`${LIBELLE_PRODUIT[c.produit]} · du ${dateFr(c.debutLe)} au ${dateFr(c.finLe)}`}
+                  montant={`${montantEnLettres(c.primeHtCents)} HT`}
+                  etat={etatCarte(cle, c)}
+                  nbApporteurs={effectifs.get(c.id) ?? null}
+                />
               ))}
             </ul>
           </AdminCard>

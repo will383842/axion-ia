@@ -84,6 +84,14 @@ vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
     version: 1,
   }),
 }));
+vi.mock("@/lib/email/templates", () => ({
+  renderEmailTemplate: async () => ({
+    subject: "Objet",
+    html: "<p>x</p>",
+    text: "x",
+    famille: null,
+  }),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     challengePrime: {
@@ -166,7 +174,7 @@ describe("Fiche d'un challenge (lot 8)", () => {
       expect(hrefs).toEqual([`${base}/pdf`, `${base}/pdf?dl=1`, base]);
       expect(screen.getByText("Ouvrir le PDF")).toBeTruthy();
       // L'encart texte reste en dessous (l'accueil de l'espace l'affiche toujours).
-      expect(screen.getByRole("group", { name: "Aperçu de l'encart de l'espace" })).toBeTruthy();
+      expect(screen.getByRole("region", { name: "Aperçus pour l'apporteur" })).toBeTruthy();
       r.unmount();
     }
   });

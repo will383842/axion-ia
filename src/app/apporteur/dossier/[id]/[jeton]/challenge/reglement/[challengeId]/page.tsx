@@ -15,6 +15,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
 import { EspaceCadre } from "../../../EspaceCadre";
+import { CorpsReglement } from "../../CorpsReglement";
 
 export const dynamic = "force-dynamic";
 
@@ -57,18 +58,17 @@ export default async function ReglementChallengePage({ params }: PageProps) {
       prenom={dossier.prenom}
       titre={vue.titre}
     >
-      {vue.arreteLe ? (
-        <p className="text-fg-soft mt-3 text-[17px]">Challenge arrêté le {jourFr(vue.arreteLe)}</p>
-      ) : null}
-      <div className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed whitespace-pre-line">
-        {vue.reglement}
-      </div>
-      <a
-        href={`/apporteur/dossier/${dossier.id}/${jeton}`}
-        className="text-terracotta-deep mt-5 inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4"
+      <CorpsReglement
+        reglement={vue.reglement}
+        arreteLe={vue.arreteLe ? jourFr(vue.arreteLe) : null}
       >
-        ← Retour à mon espace
-      </a>
+        <a
+          href={`/apporteur/dossier/${dossier.id}/${jeton}`}
+          className="text-terracotta-deep mt-5 inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4"
+        >
+          ← Retour à mon espace
+        </a>
+      </CorpsReglement>
     </EspaceCadre>
   );
 }
