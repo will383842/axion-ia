@@ -1,4 +1,4 @@
-# Maquette de l'espace apporteur — changements (v4.0)
+# Maquette de l'espace apporteur — changements (v4.1)
 
 Base : `docs/maquettes-v10/validees/espace.html` et `journee-ia.html` (validés). Sortie : `espace/espace.html`. `journee-ia.html` ne fait plus que renvoyer vers l'onglet `espace.html#esp-journee`. Rien n'a été touché dans `src/`, `.github/`, `package.json`.
 
@@ -48,7 +48,7 @@ Bandeau Journée payée, Autofacture, Virement ; texte des factures : « Axion-I
 ## Limites
 
 - « Présenter un contact » (prime de parrainage) est inchangé : c'est un autre mécanisme que « Déclarer une entreprise ».
-- Textes à 18 px au moins, sauf libellés du rail et de la barre du bas (14 px, comme dans la base validée).
+- Textes à 18 px au moins, sans exception (rail, barre du haut, barre du bas, messages d'erreur, graphiques SVG compris, au téléphone aussi).
 - La recherche de supports est gardée (état « aucun résultat »).
 - Vérifié par captures (Chrome) à 390 et 1280 px : pas de débordement, pas d'erreur JS. Pas de test complet.
 
@@ -70,4 +70,16 @@ Hors périmètre de cette maquette : c'est une page d'accès par lien signé, sa
 
 ## 13. Nouveautés v4.1
 
-Ma page web : 3 états de retour de l'équipe. Mon compte : formulaire de changement de compte bancaire, page de confirmation par lien (3 cas), lecture de l'avenant, régime de TVA. Prime du mois : tête de 3 lignes, replis. Rendez-vous : « Voir l'entreprise », état « Annulé ». Tout texte à 18 px au moins, sans exception (la note « 14 px » de la section Limites est périmée).
+Ma page web : 3 états de retour de l'équipe. Mon compte : formulaire de changement de compte bancaire, page de confirmation par lien (3 cas), lecture de l'avenant, régime de TVA. Prime du mois : tête de 3 lignes, replis. Rendez-vous : « Voir l'entreprise », état « Annulé ». Tout texte à 18 px au moins, sans exception.
+
+## 14. Corrections du jury 2 (v4.1)
+
+- **Barre du bas** : « Accueil · Journée · Entreprises · Argent · Plus » (les noms complets restent dans le rail et dans `aria-label`). Mesurée à 360 px : aucun chevauchement.
+- **Dates** : une seule date par carte (« Réservée jusqu'au … » ou « Protégée jusqu'au … » selon l'état), retour à la ligne autorisé.
+- **Genre** : l'accord se lit dans `presenteeComme` (« collaboratrice », « collaborateur », sinon neutre), jamais dans le prénom. Trois cas, un exemple de chacun : elle (Camille, « Collaboratrice Axion-IA.com »), lui (Hugo, « Collaborateur Axion-IA.com »), neutre (« Équipe Axion-IA.com », formule d'exemple **à valider par Will** ; couleurs neutres prévues par le code). Le sélecteur « Présentée comme » de la barre de maquette et les trois boutons de E-10 écrivent la même valeur. Les phrases adressées à la personne sont neutres (« Quand vous voulez », « Que l'on vous trouve », « Tous vos liens seront coupés », « le versement arrive au plus tard le … »).
+- **Adresse technique** : la page de confirmation du compte bancaire est ouverte depuis le lien de l'e-mail, `/apporteur/dossier/compte/[demande]/[signature]` (note de maquette, plus affichée à l'écran).
+- **Avenant** : « Avenant 2.8 » (texte d'exemple, le vrai texte vient de `ContratLisible`). Nouvel écran E-25 « Demandes reçues par votre page » (`/avenant-page`, lecture, 3 points, accepter / décliner).
+- **Règlements précédents** (`/challenge/reglements`) : écran de liste dans E-21. **Retrait de la page web** : confirmation puis « Votre page est retirée » dans E-17.
+- **Bras droit IA** : la ligne « Texte de Will à fournir » est retirée de l'écran ; le texte reste à fournir par Will.
+- **Garantie 10 000 € HT** : la condition affichée est l'ancienne ; elle attend la décision de Will, puis la charte (§ 17), puis `journee-ia-commun.ts`. Non modifiée ici.
+- **Jeu de données unique (Camille)** : voir `DONNEES-EXEMPLE.md`.

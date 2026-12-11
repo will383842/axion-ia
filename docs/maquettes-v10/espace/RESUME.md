@@ -1,49 +1,45 @@
-# RESUME — maquette espace v4.1 (corrections du jury, section A de CORRECTIONS.md)
+# RESUME — maquette espace v4.1 (jury 2, section A de CORRECTIONS.md + section C)
 
-Légende : **appliquée**, **partielle**, **non appliquée** (avec la raison). Contrôles par script : voir `CONTROLES.md` (tout à 0).
+Légende : **appliquée**, **partielle**, **non appliquée** (avec la raison). Contrôles par script (grep) et au rendu : voir `CONTROLES.md`.
 
 ## P0
 
-1. Tailles : **appliquée.** Toute déclaration sous 18 px passe à 18 px (feuille, styles en ligne, rail, barre du haut, barre du bas, erreurs, pastilles). Aucune exception. Contrôle en pied de page. Risque : libellés de la barre du bas serrés à 360 px.
-2. E-17, 3 états : **appliquée.** « Une modification est demandée », « Une nouvelle photo est demandée », « Votre page n'a pas été retenue », chacun avec motif et bouton (Corriger ma page, Changer ma photo, Nous écrire). Ajoutés à la liste des états.
-3. E-15, compte bancaire : **appliquée.** Formulaire (IBAN, titulaire, justificatif), « Regardez vos e-mails », page de confirmation en trois cas (confirmée, lien expiré, demande bloquée).
-4. E-15, avenant : **appliquée.** « Lire l'avenant » ouvre un écran de lecture (texte, PDF, 3 points) ; « Accepter » et « Décliner » seulement en bas de ce texte. Texte d'exemple, à remplacer par le vrai.
-5. E-02, tuiles de prime : **appliquée.** Décembre : 700 € pour 6 Journées ; la grille de janvier est dans « Cas particuliers » de E-16.
+1. Barre du bas au téléphone : **appliquée.** Libellés « Accueil · Journée · Entreprises · Argent · Plus » (noms complets en `aria-label`), barre en flex, pastille d'icône de 44 px. Mesurée à 360 px : les cinq libellés tiennent chacun sur une ligne, sans chevauchement (écarts de 5 px au plus serrés).
+2. Date de réservation qui sort de la carte (E-02, E-04) : **appliquée.** Retour à la ligne autorisé (`.jl` ne force plus `nowrap`).
+3. E-04, une seule date par carte, bon mot : **appliquée.** La ligne en double sous le nom est retirée (39 occurrences) ; les entreprises protégées disent « Protégée jusqu'au … » partout.
+4. E-23, « Texte de Will à fournir » : **appliquée.** Ligne retirée de l'écran ; la note reste dans la SPEC (§ 14).
+5. E-24, « Voir l'entreprise » : **appliquée.** Présent sur les quatre lignes (prévu, tenus, annulé).
+6. Genre, accords au masculin : **appliquée.** « Quand vous voulez », « Que l'on vous trouve près de chez vous », « Tous vos liens seront coupés », « le versement arrive au plus tard le … », « votre régime est « non assujetti » », « Comment arrive mon versement » (au lieu de « Comment je suis payé »). Crible « vous êtes / serez + participe » passé sur tout le texte visible.
 
 ## P1
 
-6. Accueil, premier jour : **appliquée.** Un seul parcours (3 étapes) ; la carte Bien démarrer est retirée de cet état ; « Ce que rapporte une Journée IA » est replié.
-7. Formule codée : **partielle.** « En décembre : 150 € dès 2 Journées, 700 € dès 6, 2 000 € dès 10. » partout ; la ligne de janvier n'est que dans le repli « Cas particuliers » de E-16, pas dans chaque repli de l'accueil et de E-05.
-8. « Ce qui compte » : **appliquée.** Nouvelle formule et « Nous vous versons une prime quand le client a payé. »
-9. E-16, longueur : **partielle.** Trois lignes en tête (avancement, palier suivant, versement) ; règles, cas particuliers, avancement détaillé, paliers et règlements sont dans des replis. Les 150 mots visibles n'ont pas été comptés ; l'état « rempli » a la tête de 3 lignes, les autres états ont seulement les replis. Pas de repli « Exemples » séparé : les exemples sont dans « Les règles ».
-10. E-23, garantie : **appliquée.** Condition et « sur demande écrite » sous la promesse. **À faire valider par Will** (nouvelle garantie).
-11. E-23, Bras droit IA : **non appliquée.** Le texte doit venir de Will, rien n'est inventé ; une ligne « Texte de Will à fournir » marque la place.
-12. E-23, source unique : **appliquée dans la SPEC** (voir SPEC-CHANGEMENTS.md § 9).
-13. E-24 : **partielle.** « Voir l'entreprise » sur chaque ligne ; état « Annulé » ajouté (existe dans le code : `CalendlyEventStatus.canceled`). « À replanifier » n'existe pas dans le code lu (`scheduled`, `canceled`, `completed`, `no_show`) : non dessiné. Le lien exact entre ces états et les rendez-vous de l'apporteur n'a pas été vérifié.
-14. E-15, régime de TVA : **appliquée.** Carte « Ma TVA » (non assujetti) avec « Demander un changement » ; E-05b dit que l'autofacture ne porte pas de TVA.
-15. « Ma page web » : **appliquée.** Libellés de Mon compte et de Ma photo corrigés ; plus de « page publique ».
-16. Compteurs : **appliquée.** « Bien démarrer : en cours / terminé » ; plus de « N sur 9 » visible. Le rond de progression ne porte plus de chiffre.
-17. Délais : **appliquée.** « Réservée jusqu'au 1ᵉʳ février 2027 » (les 47 occurrences, dates calculées depuis le 9 décembre 2026).
-18. E-22, message : **appliquée.**
-19. Accessibilité : **appliquée.** Lien « Aller au contenu » en premier ; `min-height` à 44 px au moins. Les icônes décoratives de 24 à 40 px ne sont pas des cibles.
-20. E-21 : **appliquée.** Lien « Règlements précédents » (ouvre une infobulle de maquette) ; « Version 1 du 18 décembre 2026, texte figé ».
+7. État neutre : **appliquée.** `presenteeComme = neutre` (sélecteur « Présentée comme » dans la barre de maquette et état E-10 « neutre »). Mention neutre d'exemple « Équipe Axion-IA.com » : **à décider par Will.** Les couleurs neutres du code ne sont pas redessinées : le code rend `null` pour le neutre (`palette.ts`), la maquette garde la palette de base.
+8. E-10, accord : **appliquée.** Trois choix Elle / Lui / Neutre qui écrivent la même valeur pour la carte, la page web, la signature et les visuels ; mention « Utilisé partout : carte, page web, visuels ». L'accord ne dépend plus du prénom : il est porté par `data-accord` (f, m, n), seuls les noms d'exemple (Camille, Hugo) restent liés au cas d'exemple.
+9. E-15, Ma TVA : **appliquée.** Une seule fois, après Mon compte bancaire.
+10. E-15, adresse technique : **appliquée.** Retirée de l'écran ; en note dans la SPEC (§ 14).
+11. E-15, avenant : **appliquée.** « Avenant 2.8 » et bandeau « Texte d'exemple ». Le vrai texte vient de `ContratLisible` (non branché, hors maquette).
+12. E-23, garantie : **non appliquée.** La nouvelle condition de la garantie « 10 000 € HT » doit d'abord être validée par Will, puis inscrite dans la charte (§ 17) et dans `journee-ia-commun.ts`. La maquette garde le texte actuel ; noté en SPEC § 9 et § 14.
+13. E-16, longueur : **appliquée.** Mesure (mots visibles, hors replis fermés, onglets compris) : rempli 64, mois clos 50, temps fort 57, année 58, premier jour 60, escalier vide 55, escalier complet 59 (avant : 228 à 615 ; le comptage d'avant comptait aussi le contenu des replis imbriqués). Même tête de 3 lignes, tout le reste replié.
+14. E-02, état rempli : **appliquée.** « Ce que rapporte une Journée IA », la prime du mois et « Présenter un contact » sont dans un seul repli ; 188 mots visibles dans l'état rempli (avant : 524 ; cible 250). Redite « Montants hors taxes (HT) » retirée.
+15. `/avenant-page` : **appliquée.** Écran E-25 (lecture, 3 points, accepter, décliner, chargement, erreur), ouvert depuis Mon compte. Texte d'exemple ; les boutons sont à `a-creer` : je n'ai pas trouvé l'action dans le code.
+16. E-21, règlements précédents : **appliquée.** État « liste » (titre, période, « Lire »), ouvert par le lien.
+17. E-17, retrait : **appliquée.** « Retirer ma page web ? » (une phrase, « Retirer », « Annuler »), puis « Votre page est retirée ».
+18. E-17, liaisons : **partielle.** E-17 : 23 boutons passent à `existe` avec `data-interrupteur="equipe.ma_page_v2"` (aperçu, validation de l'aperçu, corriger, retirer, étapes) ; `simuler-en-ligne` passe à `maquette`. E-20 : 10 boutons à `existe` (choisir une photo, enregistrer ; route `photo-espace`). **Non appliquée** pour le reste de E-20 (prendre, recadrer, retirer, revenir à la précédente : pas trouvé dans le code) et pour E-19 (309 boutons « propose » : non relus un par un).
+19. E-03, graphiques au téléphone : **appliquée.** Texte SVG à 21 px de viewBox : au moins 18 px rendus à 360 et à 390 px (mesuré). Une capture à 360 px reste à regarder pour les collisions de libellés.
 
 ## P2
 
-21. Note du cadre : **appliquée.**
-22. Dimensions : **appliquée.** Retirées sous les visuels ; gardées dans l'infobulle et le texte d'accessibilité. « Marge de coupe incluse ».
-23. Carte, impression : **appliquée.** Lien « Guide d'impression », « marge de coupe incluse » ; le guide était déjà replié.
-24. Message à copier : **appliquée.** « Collaboratrice Axion-IA.com ».
-25. Autofacture : **appliquée.**
-26. SIREN : **partielle.** Retiré de la carte où il apparaissait ; la maquette n'a pas de détail replié où le remettre.
-27. Me former : **appliquée.** « Nos couleurs et notre logo ».
-28. Google Business : **appliquée dans la SPEC** (§ 10). La décision de Will y est citée comme donnée par la consigne de la v4.0.
-29. `/outils` : **appliquée dans la SPEC** (§ 11).
-30. `/demande-contrat/[fiche]/[signature]` : **appliquée dans la SPEC** (§ 12) : déclarée hors périmètre, avec la raison.
+20. E-17, avatar « H » : **appliquée.** « CR » devant « Camille Roux ».
+21. E-02, Premiers pas : **appliquée.** « Vous avez 120 jours à partir de cette date (ou de votre signature, si elle est plus tardive). »
+22. E-05, « Pourquoi ce montant ? » : **appliquée.** Une explication en tête de liste ; le détail d'une ligne s'ouvre au clic sur son montant (bouton). Les blocs « Pourquoi ce montant ? » de la Prime du mois (dans les replis) sont gardés.
+23. Pied de page v4.1 et SPEC : **appliquée.** Pied et titre en « v4.1 » ; la ligne « 14 px » de la section Limites est remplacée.
+24. Points-virgules : **appliquée.** 19 remplacés par deux phrases ; 0 reste dans le texte visible.
 
 ## Commun (C)
 
-- C1, contrôle par script en pied : **appliquée** (pied de page + `CONTROLES.md`).
-- C2, jeu de données unique : **non appliquée.** Il touche la console et un fichier partagé ; hors de cette maquette.
+- C1, contrôle au rendu : **partielle.** Contrôle navigateur passé à la main (script Playwright : tailles calculées SVG compris, débordement, barre du bas) à 360, 390 et 1280 px, résultats dans `CONTROLES.md`. Le contrôle intégré à la page (pied de page) reste celui du texte et de la feuille de style ; il n'est pas étendu au rendu.
+- C2, jeu de données unique : **partielle.** `DONNEES-EXEMPLE.md` fixe les faits de Camille (7 ventes dont 6 trouvées par elle, pièce « Validée », attestation « déposée le 8 décembre, en vérification », texte de page web). L'espace est aligné ; la console doit l'être (autre branche, non modifiée ici). Pas de fichier unique lu par les deux maquettes.
+- C3, charte d'abord : **non appliquée.** Décision de Will, puis charte, puis constantes.
+- C4, règle du genre : **appliquée** pour l'espace (SPEC § 14, un exemple de chaque cas : elle, lui, neutre).
 
-Fichiers : `espace.html`, `journee-ia.html` (renvoi), `SPEC-CHANGEMENTS.md`, `CONTROLES.md`, `RESUME.md`.
+Fichiers : `espace.html`, `SPEC-CHANGEMENTS.md`, `DONNEES-EXEMPLE.md`, `CONTROLES.md`, `RESUME.md`.

@@ -1,19 +1,32 @@
-# CONTROLES — maquette espace (v4.1)
+# CONTROLES — maquette espace (v4.1, jury 2)
 
-Contrôle rejoué après les corrections du jury, sur `espace.html`. Texte visible = tout le HTML hors `<script>` et `<style>`, plus les attributs `aria-label`, `title`, `alt`, `placeholder` et `data-toast`. Le même contrôle tourne dans la page elle-même (pied de page, `#maquette-controle`) : en Chrome sans interface, il rend « Contrôle automatique : 0 écart. ».
+## 1. Contrôles par script sur le texte et la feuille de style
 
-| Contrôle                                                                                                                                                               | Attendu | Résultat |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------- |
-| « Ma page » sans « web » (le bouton « Corriger ma page », demandé tel quel par le jury, est en minuscules et n'est pas compté)                                         | 0       | 0        |
-| « indépendant »                                                                                                                                                        | 0       | 0        |
-| « Grenoble »                                                                                                                                                           | 0       | 0        |
-| « YouTube »                                                                                                                                                            | 0       | 0        |
-| « reprise » (mot entier ; « entreprise » ne compte pas)                                                                                                                | 0       | 0        |
-| « prorata »                                                                                                                                                            | 0       | 0        |
-| « Google Business » visible                                                                                                                                            | 0       | 0        |
-| « Axion-IA » sans « .com »                                                                                                                                             | 0       | 0        |
-| « ! » dans le texte visible                                                                                                                                            | 0       | 0        |
-| Déclarations de taille de police sous 18 px (feuille de style, styles en ligne, `font-size` et raccourci `font`, rail, barre du haut, barre du bas, messages d'erreur) | 0       | 0        |
-| `min-height` sous 44 px                                                                                                                                                | 0       | 0        |
+Rejoués sur `espace.html`. Texte visible = HTML hors `<script>` et `<style>`, plus les attributs `aria-label`, `title`, `alt`, `placeholder` et `data-toast`.
 
-Réserve : la barre du bas passe à 18 px, comme le demande le jury (pas d'exception). Les libellés longs (« Commissions », « Entreprises ») sont serrés sur un téléphone de 360 px ; à vérifier sur capture avant la prochaine demande de jugement.
+| Contrôle                                                                                                                                  | Attendu | Résultat |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------- |
+| « Ma page » sans « web »                                                                                                                  | 0       | 0        |
+| « indépendant »                                                                                                                           | 0       | 0        |
+| « Grenoble »                                                                                                                              | 0       | 0        |
+| « YouTube »                                                                                                                               | 0       | 0        |
+| « reprise » (mot entier)                                                                                                                  | 0       | 0        |
+| « prorata »                                                                                                                               | 0       | 0        |
+| « Google Business » visible                                                                                                               | 0       | 0        |
+| « Axion-IA » sans « .com »                                                                                                                | 0       | 0        |
+| « ! » dans le texte visible                                                                                                               | 0       | 0        |
+| Déclarations `font-size` / `font` sous 18 px (feuille, styles en ligne, rail, barre du haut, barre du bas, erreurs ; `.sr` passé à 18 px) | 0       | 0        |
+| `min-height` sous 44 px                                                                                                                   | 0       | 0        |
+| Points-virgules dans le texte visible                                                                                                     | 0       | 0        |
+
+## 2. Contrôle au rendu (Chromium, Playwright, tous les écrans et tous les états)
+
+Tailles calculées (SVG compris, mises à l'échelle du viewBox), débordement à droite du cadre, position des libellés de la barre du bas.
+
+- **360 px** : aucun texte rendu sous 18 px, SVG compris (graphiques E-03 : 21 px de viewBox, plus de 18 px rendus). Seul relevé : le texte `.sr` (1 px, réservé aux lecteurs d'écran) qui héritait de 13,3 px ; corrigé depuis (18 px).
+- **390 px** : même mesure sur E-03 (le cas relevé par le jury) : 0 texte sous 18 px.
+- **1280 px** : même résultat ; le relevé `.sr` est le même.
+- **Débordement** : aucune date ne déborde (E-02, E-04). Seuls éléments au-delà du cadre : les pastilles de secteur de E-04c (« Restauration », « Bâtiment », « Santé », « Services » à 360 px ; « Industrie » à 1280 px), une rangée à défilement horizontal voulu. Les onglets de rubrique défilent aussi par construction et sont exclus du relevé.
+- **Barre du bas à 360 px** : libellés mesurés Accueil 7–70, Journée 75–143, Entreprises (pastille 203–226), Argent 248–304, Plus 314–349 ; sur une ligne chacun, sans chevauchement.
+
+Limites : le contrôle au rendu est un script lancé à la main, pas celui du pied de page. Aucune capture à 360 px n'a été relue pour les collisions de libellés à l'intérieur des graphiques.
