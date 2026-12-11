@@ -14,8 +14,7 @@ export const SUPPORTS_BIENTOT = {
 
 export const SUPPORTS_TEXTES = {
   titre: "Ma carte de visite",
-  intro:
-    "Votre carte de visite Axion-IA.com, prête à imprimer. Elle porte votre nom, vos coordonnées et un QR code qui mène à votre page sur le site, ou à l'accueil si votre page n'est pas en ligne.",
+  intro: "Son QR code mène à votre page, ou à l'accueil si elle n'est pas en ligne.",
   recto: "Recto",
   verso: "Verso",
   accordTitre: "Votre mention",
@@ -30,9 +29,10 @@ export const SUPPORTS_TEXTES = {
     "Une seule carte de 85 × 55 mm, avec 3 mm de fond perdu. Les fichiers sont vectoriels, en haute qualité d'impression.",
   telechargerRecto: "Télécharger le recto",
   telechargerVerso: "Télécharger le verso",
-  telechargerComplet: "Télécharger recto + verso (un seul fichier)",
+  telechargerComplet: "Télécharger recto + verso",
   completAide: "Pour les imprimeurs qui acceptent un seul fichier de deux pages.",
   conseilsTitre: "Conseils d'impression",
+  conseilsReplie: "Conseils pour commander et imprimer",
   conseils: [
     "Demandez toujours une épreuve papier avant de lancer une série : les couleurs d'un écran et d'une imprimante diffèrent.",
     "Papier mat ou satiné, de 350 g environ. Évitez le vernis qui masque le QR code.",

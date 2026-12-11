@@ -44,6 +44,7 @@ import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-t
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
+import { lireKitPourVue } from "@/features/apporteurs-reseau/supports/kit-pour-vue";
 import { VueKitReseauxConsole } from "./VueKitReseauxConsole";
 import { VueSupports } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueSupports";
 import { VueStats } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueStats";
@@ -208,7 +209,11 @@ export async function OngletConsole({
             titre={KIT_RESEAUX.titre}
             contexte={contexte}
           >
-            {await VueKitReseauxConsole({ dossierId: dossier.id, prenom: dossier.prenom })}
+            {await VueKitReseauxConsole({
+              dossierId: dossier.id,
+              prenom: dossier.prenom,
+              contexte,
+            })}
           </EspaceCadre>
         );
       }
@@ -243,6 +248,7 @@ export async function OngletConsole({
               carte={carte}
               accord={null}
               kitReseaux={kitReseauxActif()}
+              {...(kitReseauxActif() ? await lireKitPourVue(dossier.id, dossier.prenom) : {})}
               afficheJourneeIa={await afficheJourneeIaActive()}
             />
           ) : (

@@ -30,6 +30,10 @@ import { SUPPORTS_TEXTES as T } from "./textes-supports";
 
 const LIEN =
   "text-terracotta-deep inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4";
+const BOUTON_PRINCIPAL =
+  "bg-terracotta-deep inline-flex min-h-[48px] max-w-full items-center rounded-xl px-5 text-[18px] font-bold text-white";
+const BOUTON_SECONDAIRE =
+  "border-terracotta text-terracotta-deep inline-flex min-h-[48px] max-w-full items-center rounded-xl border-2 px-5 text-[18px] font-bold";
 
 /** Cotes de la maquette : 1 mm = 100/85 de la largeur de la carte (85 mm), 1 pt = 1/241 (85 mm = 241 pt). */
 const mm = (v: number): string => `${((v * 100) / 85).toFixed(3)}cqw`;
@@ -46,7 +50,8 @@ async function qrEnDonnees(url: string): Promise<string> {
 }
 
 const CADRE = {
-  width: "min(100%, 85mm)",
+  // Grande et lisible : jusqu'à 460 px de large, jamais plus que l'écran (le dessin suit en unités `cqw`).
+  width: "min(100%, 460px)",
   aspectRatio: "85 / 55",
   containerType: "inline-size",
 } as const;
@@ -450,9 +455,9 @@ export async function VueSupports({
   const lienPdf = (format: "recto" | "verso" | "complet"): string | null =>
     lienDocument(ctx, `/supports/carte/pdf?format=${format}&accord=${accord}&dl=1`);
   const boutons = [
-    { format: "recto", texte: T.telechargerRecto, aide: null },
-    { format: "verso", texte: T.telechargerVerso, aide: null },
-    { format: "complet", texte: T.telechargerComplet, aide: T.completAide },
+    { format: "recto", texte: T.telechargerRecto },
+    { format: "verso", texte: T.telechargerVerso },
+    { format: "complet", texte: T.telechargerComplet },
   ] as const;
 
   return (
@@ -461,14 +466,42 @@ export async function VueSupports({
       {enConsole ? <p className="text-fg-soft mt-2 text-[18px]">{T.consoleLecture}</p> : null}
 
       <section className="mt-6 grid gap-5 min-[700px]:grid-cols-2" aria-label={T.apercuAlt}>
-        <figure>
+        <figure className="min-w-0">
           <figcaption className="mb-2 text-[18px] font-bold">{T.recto}</figcaption>
           <Recto m={modele} />
         </figure>
-        <figure>
+        <figure className="min-w-0">
           <figcaption className="mb-2 text-[18px] font-bold">{T.verso}</figcaption>
           <Verso m={modele} qr={qr} />
         </figure>
+      </section>
+
+      <section className="mt-5" aria-labelledby="telecharger-carte">
+        <h3 id="telecharger-carte" className="sr-only">
+          {T.telechargerTitre}
+        </h3>
+        <ul className="flex flex-wrap gap-3">
+          {boutons.map((b) => {
+            const lien = lienPdf(b.format);
+            return (
+              <li key={b.format} className="max-w-full">
+                {lien ? (
+                  <a
+                    href={lien}
+                    className={b.format === "complet" ? BOUTON_PRINCIPAL : BOUTON_SECONDAIRE}
+                    data-telechargement={b.format}
+                  >
+                    ↓ {b.texte}
+                  </a>
+                ) : (
+                  <p className="text-fg-soft text-[18px]">
+                    <LienInerte texte={b.texte} />
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       {choix ? (
@@ -476,7 +509,6 @@ export async function VueSupports({
           <form method="get" className="border-border bg-paper mt-6 rounded-2xl border p-5">
             <fieldset>
               <legend className="font-serif text-[20px] font-medium">{T.accordTitre}</legend>
-              <p className="text-fg-soft mt-1 text-[18px]">{T.accordAide}</p>
               {(["m", "f"] as const).map((v) => (
                 <label key={v} className="mt-2 flex min-h-[48px] items-center gap-3 text-[18px]">
                   <input
@@ -502,57 +534,32 @@ export async function VueSupports({
         <p className="text-fg-soft mt-4 text-[18px]">{T.accordVerrouille}</p>
       )}
 
-      <section
-        className="border-border bg-paper mt-6 rounded-2xl border p-5"
-        aria-labelledby="telecharger-carte"
+      <details
+        className="bg-paper border-border mt-6 rounded-2xl border p-5"
+        data-conseils-carte=""
       >
-        <h2 id="telecharger-carte" className="font-serif text-[22px] font-medium">
-          {T.telechargerTitre}
-        </h2>
+        <summary className="min-h-[48px] cursor-pointer text-[20px] font-bold">
+          {T.conseilsReplie}
+        </summary>
         <p className="text-fg-soft mt-2 text-[18px]">{T.telechargerAide}</p>
-        <ul className="mt-2">
-          {boutons.map((b) => {
-            const lien = lienPdf(b.format);
-            return (
-              <li key={b.format} className="mt-2">
-                {lien ? (
-                  <a href={lien} className={LIEN} data-telechargement={b.format}>
-                    ↓ {b.texte}
-                  </a>
-                ) : (
-                  <p className="text-fg-soft text-[18px]">
-                    <LienInerte texte={b.texte} />
-                  </p>
-                )}
-                {b.aide ? <p className="text-fg-soft text-[18px]">{b.aide}</p> : null}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <section className="mt-6" aria-labelledby="guide-commande">
-        <h2 id="guide-commande" className="font-serif text-[22px] font-medium">
+        <p className="text-fg-soft mt-2 text-[18px]">{T.completAide}</p>
+        <h4 id="guide-commande" className="mt-4 font-serif text-[20px] font-medium">
           {T.guideTitre}
-        </h2>
-        <p className="text-fg-soft mt-1 text-[18px]">{T.guideIntro}</p>
+        </h4>
         <ol className="mt-2 list-decimal pl-6 text-[18px] leading-relaxed">
           {T.guideEtapes.map((e) => (
             <li key={e}>{e}</li>
           ))}
         </ol>
-      </section>
-
-      <section className="mt-6" aria-labelledby="conseils-impression">
-        <h2 id="conseils-impression" className="font-serif text-[22px] font-medium">
+        <h4 id="conseils-impression" className="mt-4 font-serif text-[20px] font-medium">
           {T.conseilsTitre}
-        </h2>
+        </h4>
         <ul className="mt-2 list-disc pl-6 text-[18px] leading-relaxed">
           {T.conseils.map((c) => (
             <li key={c}>{c}</li>
           ))}
         </ul>
-      </section>
+      </details>
 
       {enConsole ? null : (
         <a href={ctx.base} className={`${LIEN} mt-8`}>

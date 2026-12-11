@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/features/apporteurs-reseau/supports/kit-pour-vue", () => ({
+  lireKitPourVue: async () => ({ kit: null, kitRaison: "indisponible" }),
+}));
 vi.mock("@/features/apporteurs-reseau/supports/reseaux", () => ({
   kitDe: () => ({ reseaux: [] }),
   lirePersonneKit: async () => ({ etat: "indisponible" }),

@@ -145,19 +145,20 @@ describe("l'aperçu", () => {
     }
     expect(html).not.toMatch(/planche|format=imprimeur/i);
     const t = texte(principal(html));
-    for (const l of [
-      "Télécharger le recto",
-      "Télécharger le verso",
-      "Télécharger recto + verso (un seul fichier)",
-    ])
+    for (const l of ["Télécharger le recto", "Télécharger le verso", "Télécharger recto + verso"])
       expect(t).toContain(l);
   });
-  it("guide « Commander mes cartes » en 5 étapes, sans nom d'imprimeur", async () => {
+  it("guide « Commander mes cartes » en 5 étapes, replié dans les conseils, sans nom d'imprimeur", async () => {
     const html = await rendre();
     const t = texte(principal(html));
     expect(t).toContain("Commander mes cartes");
-    const guide = /aria-labelledby="guide-commande"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    const guide = /id="guide-commande"[\s\S]*?<\/ol>/.exec(html)?.[0] ?? "";
     expect(guide.match(/<li>/g)?.length).toBe(5);
+    // Les conseils sont dans un bloc replié, sous les boutons de téléchargement.
+    expect(html).toMatch(/<details[^>]*data-conseils-carte[\s\S]*id="guide-commande"/);
+    expect(html.indexOf('data-telechargement="complet"')).toBeLessThan(
+      html.indexOf("data-conseils-carte"),
+    );
     expect(t).not.toMatch(/Vistaprint|Moo\b|Printoclock|Exaprint/i);
     expect(t).toContain("CMJN");
   });

@@ -14,6 +14,7 @@ import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { apercuWebp } from "@/features/apporteurs-reseau/supports/apercu-kit";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 import {
   CLES_RESEAUX,
@@ -78,6 +79,18 @@ export async function GET(
     if (!catalogue?.visuels.some((v) => v.id === visuel)) return introuvable();
     const fichier = await rendreVisuelKit(etat.personne, cle, visuel);
     if (!fichier) return introuvable();
+    // `?apercu=1` : l'aperçu affiché dans l'espace, WebP réduit (le téléchargement reste le PNG exact).
+    if (q.get("apercu") === "1" && q.get("dl") !== "1") {
+      const webp = await apercuWebp(fichier.octets, fichier.largeur);
+      return new Response(new Uint8Array(webp), {
+        status: 200,
+        headers: {
+          "Content-Type": "image/webp",
+          "Content-Length": String(webp.length),
+          ...ENTETES_PRIVES,
+        },
+      });
+    }
     return new Response(new Uint8Array(fichier.octets), {
       status: 200,
       headers: {
