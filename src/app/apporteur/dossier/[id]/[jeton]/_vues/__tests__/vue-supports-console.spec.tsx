@@ -11,6 +11,8 @@ vi.mock("@/features/apporteurs-reseau/carte-code", async (importOriginal) => ({
   lireCodeCarte: h.lire,
 }));
 
+import { PALETTES_CARTE } from "@/features/apporteurs-reseau/carte-visite-palettes";
+
 import { VueSupports } from "../VueSupports";
 
 const ctx = {
@@ -60,7 +62,7 @@ describe("VueSupports en console", () => {
     expect(html).toContain("data-carte-logo");
     expect(html).toMatch(/data-carte-arche[^>]*>[\s\S]*?>H<\/span>/);
     expect(html).toContain("data-carte-bandeau");
-    expect(html).toContain("#b23f16");
+    expect(html).toContain(PALETTES_CARTE.neutre.vif);
     expect(html).toContain("Apporteur d&#x27;affaires indépendant");
     expect(html).toContain("<em");
     expect(html.match(/<path /g)?.length ?? 0).toBeGreaterThanOrEqual(3);
