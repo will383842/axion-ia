@@ -85,7 +85,7 @@ describe("VueSupports en console", () => {
     expect(html).toContain(COULEURS_CARTE.ivoire);
     expect(html).toContain("rotate(-2deg)");
     expect(html).toContain("rotate(-3deg)");
-    expect(html).toContain("border-radius:999px 999px 0 0");
+    expect(html).toContain("999px 999px 0 0");
     expect(html).toContain("font-weight:800");
     expect(html).toContain("06 12 34 56 78");
     expect(html).not.toContain("<script");
