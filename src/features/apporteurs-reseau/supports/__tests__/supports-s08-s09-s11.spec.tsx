@@ -17,28 +17,15 @@ import { TEXTES_DECLARATION as T } from "../../../../app/apporteur/dossier/[id]/
 import { RESERVATION_PROVISOIRE_JOURS } from "../../regle-attribution";
 import { PROTECTION_MOIS } from "../../regles";
 import { DocumentAideMemoire, rendreAideMemoirePdf } from "../aide-memoire-pdf";
-import { CATALOGUE_FICHES, CLES_REMPLACEES, ficheServie } from "../catalogue";
-import {
-  BORD_IMPRIMEUR,
-  TAILLE_FICHE,
-  TAILLE_FICHE_IMPRIMEUR,
-  rendreFichePdf,
-} from "../fiche-prospect-pdf";
+import { CATALOGUE_FICHES, CLES_REMPLACEES } from "../catalogue";
+import { TAILLE_FICHE } from "../fiche-prospect-pdf";
 import { textesAideMemoire, textesDeLaFiche } from "../fiches";
 import { ficheMiseEnPlace } from "../fiches/mise-en-place";
 import { ficheAideMemoire } from "../fiches/aide-memoire";
 import { MAQUETTE_DIRIGEANTS, ficheDirigeants } from "../fiches/dirigeants";
-import { PHRASE_MISSION, PHRASE_STATUT } from "../mention";
-import { modeleFiche } from "../modele-fiche";
+import { PHRASE_STATUT } from "../mention";
 import type { AideMemoireTextes, FicheTextes } from "../types";
 
-const URL_QR = "https://axion-ia.com/c/abcdefghjk";
-const ID = {
-  prenom: "Camille",
-  nom: "Durand",
-  telephone: "0612345678",
-  email: "camille@exemple.test",
-};
 const PT = 72 / 25.4;
 const poppler = spawnSync("pdftotext", ["-v"]).error === undefined;
 
@@ -90,8 +77,6 @@ function pdftotext(b: Buffer, args: string[]): string {
     rmSync(dossier, { recursive: true, force: true });
   }
 }
-const modele = (t: FicheTextes, accord: "f" | "m" = "f") =>
-  modeleFiche(t, ID, { palette: "neutre", accord, urlQr: URL_QR });
 
 // Le code seulement : les commentaires du fichier disent justement « pas de QR, pas d'imprimeur ».
 const codeSeul = (fichier: string): string =>
