@@ -85,6 +85,20 @@ export function EcranReseauKit({
                 <p className="text-fg-soft mt-1 text-[18px]">
                   {`PNG · ${v.largeur} × ${v.hauteur}`}
                 </p>
+                {lienBrut && !sansPhoto ? (
+                  // Aperçu réduit du visuel : la même route PNG que le téléchargement, chargée à la demande.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={lienBrut}
+                    alt={`Aperçu : ${v.libelle}`}
+                    width={v.largeur}
+                    height={v.hauteur}
+                    loading="lazy"
+                    decoding="async"
+                    data-apercu-visuel={v.id}
+                    className="border-border mt-3 block h-auto max-h-[240px] w-auto max-w-full self-start rounded-lg border"
+                  />
+                ) : null}
                 <div className="mt-auto">
                   {lien ? (
                     <a href={lienTelechargement(lien)} className={BOUTON}>

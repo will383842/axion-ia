@@ -73,6 +73,8 @@ export function mettreEmail(email: string): EmailMis {
 
 export interface ModeleCarte {
   prenomLignes: string[];
+  /** Première lettre du prénom, en capitale : le monogramme de l'arche (la carte reste sans photo). */
+  initiale: string;
   taillePrenom: number;
   nomLignes: string[];
   tailleNom: number;
@@ -99,6 +101,7 @@ export function modeleCarte(identite: IdentiteCarte, ctx: ContexteModele): Model
   const nom = identite.nom.trim();
   return {
     prenomLignes: lignesCoupees(prenom, 13),
+    initiale: ([...prenom][0] ?? "").toLocaleUpperCase("fr-FR"),
     taillePrenom: taillePrenom(prenom),
     nomLignes: lignesCoupees(nom, 14),
     tailleNom: tailleNom(nom),

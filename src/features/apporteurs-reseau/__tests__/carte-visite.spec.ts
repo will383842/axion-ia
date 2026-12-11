@@ -140,3 +140,13 @@ describe("formaterTelephone", () => {
     ["", null],
   ])("%j → %j", (a, b) => expect(formaterTelephone(a)).toBe(b));
 });
+
+describe("monogramme de l'arche", () => {
+  it("l'initiale du prénom, en capitale ; jamais de photo", () => {
+    const m = modeleCarte(
+      { prenom: "élodie", nom: "Durand", telephone: null, email: "e@x.test" },
+      { palette: "neutre", accord: "f", pageEnLigne: false, urlQr: "https://axion-ia.com/c/x" },
+    );
+    expect(m.initiale).toBe("É");
+  });
+});

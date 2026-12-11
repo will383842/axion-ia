@@ -2,8 +2,8 @@
 // vue administrateur (lecture seule). Composant SERVEUR, sans JavaScript client, sans nouvelle feuille de style :
 // dimensions fixes par `aspect-ratio`, couleurs en `style`. Le QR d'aperçu est un SVG `data:` fabriqué ici.
 //
-// L'aperçu n'est PAS un lien : aucun `<a href>` vers le lien court du QR. Il ne montre que le prénom, le nom complet, le
-// téléphone, l'e-mail et la mention : le même modèle pur que le PDF (`modeleCarte`).
+// L'aperçu n'est PAS un lien : aucun `<a href>` vers le lien court du QR. Il montre le logo, le prénom, le nom complet,
+// l'initiale dans l'arche, le téléphone, l'e-mail et la mention : le même modèle pur que le PDF (`modeleCarte`).
 
 import QRCode from "qrcode";
 
@@ -15,6 +15,11 @@ import {
 } from "@/features/apporteurs-reseau/carte-visite";
 import type { ContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
 import { clePalette } from "@/features/apporteurs-reseau/carte-visite-palettes";
+import {
+  PICTO_EMAIL,
+  PICTO_TELEPHONE,
+  TRAIT_ONDULE,
+} from "@/features/apporteurs-reseau/carte-visite-pictos";
 
 import { estConsole, lienDocument, type ContexteEspace } from "./contexte";
 import { LienInerte } from "./LienInerte";
@@ -37,25 +42,66 @@ const CADRE = {
   containerType: "inline-size",
 } as const;
 
+const LOGO_COULEUR = "/images/axion-ia-logo-vectoriel-couleur.svg";
+
+function Picto({ d, couleur }: { d: string; couleur: string }): React.JSX.Element {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      style={{ width: cqw(9), height: cqw(9), flex: "none" }}
+    >
+      <path d={d} fill={couleur} />
+    </svg>
+  );
+}
+
 function Recto({ m }: { m: ModeleCarte }): React.JSX.Element {
   const p = m.palette;
   return (
     <div
       data-carte="recto"
       className="relative overflow-hidden rounded-md"
-      style={{ ...CADRE, background: `linear-gradient(135deg, ${p.nuit}, ${p.nuit})` }}
+      style={{ ...CADRE, background: p.nuit }}
     >
       <div
         aria-hidden="true"
         className="absolute inset-0"
         style={{ background: `radial-gradient(circle at 80% 0%, ${p.halo}, transparent 60%)` }}
       />
+      {/* Trame de points. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{
+          backgroundImage: "radial-gradient(rgba(255,255,255,.14) 0.6px, transparent 0.9px)",
+          backgroundSize: "5.5% 8.5%",
+        }}
+      />
       <div
         aria-hidden="true"
         className="absolute top-0 right-0 left-0"
         style={{ height: "2.4%", background: p.vif }}
       />
-      <div className="absolute" style={{ left: "8%", top: "36%", right: "8%" }}>
+      {/* Logo officiel en pastille blanche. */}
+      <div
+        data-carte-logo=""
+        className="absolute flex items-center rounded-full bg-white"
+        style={{ left: "7%", top: "9%", width: "27%", padding: "1.6% 3%" }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={LOGO_COULEUR}
+          alt="Axion-IA.com"
+          width={1229}
+          height={521}
+          loading="lazy"
+          decoding="async"
+          className="block h-auto w-full"
+        />
+      </div>
+      <div className="absolute" style={{ left: "7%", top: "30%", width: "55%" }}>
         {m.prenomLignes.map((l, i) => (
           <p
             key={i}
@@ -65,6 +111,14 @@ function Recto({ m }: { m: ModeleCarte }): React.JSX.Element {
             {l}
           </p>
         ))}
+        <svg
+          viewBox="0 0 48 6"
+          aria-hidden="true"
+          focusable="false"
+          style={{ width: "36%", height: "auto", display: "block", marginTop: "1%" }}
+        >
+          <path d={TRAIT_ONDULE} stroke={p.sol} strokeWidth="1.4" fill="none" />
+        </svg>
         {m.nomLignes.map((l, i) => (
           <p
             key={i}
@@ -74,19 +128,45 @@ function Recto({ m }: { m: ModeleCarte }): React.JSX.Element {
             {l}
           </p>
         ))}
-        <p style={{ color: p.tendre, fontSize: cqw(7), marginTop: "1.5%" }}>{m.mention}</p>
       </div>
-      <div className="absolute text-right" style={{ right: "8%", bottom: "9%", color: "white" }}>
-        {m.telephone ? (
-          <p className="font-bold" style={{ fontSize: cqw(8) }}>
-            {m.telephone}
-          </p>
-        ) : null}
-        {m.email.lignes.map((l, i) => (
-          <p key={i} style={{ fontSize: cqw(m.email.taille) }}>
-            {l}
-          </p>
-        ))}
+      {/* Bandeau incliné, couleur safran, portant la mention. */}
+      <p
+        data-carte-bandeau=""
+        className="absolute font-bold"
+        style={{
+          left: "5%",
+          bottom: "10%",
+          background: p.sol,
+          color: p.nuit,
+          fontSize: cqw(7),
+          padding: "1% 3%",
+          transform: "rotate(-4deg)",
+          transformOrigin: "left bottom",
+        }}
+      >
+        {m.mention}
+      </p>
+      {/* Arche : sommet arrondi, bord ivoire ; l'initiale en serif italique (la carte reste sans photo). */}
+      <div
+        data-carte-arche=""
+        className="absolute flex items-center justify-center"
+        style={{
+          right: "7%",
+          top: "12%",
+          width: "29%",
+          height: "72%",
+          borderRadius: "999px 999px 0 0",
+          border: `0.6cqw solid ${p.fond}`,
+          background: p.vif,
+        }}
+      >
+        <span
+          aria-hidden="true"
+          className="font-serif italic"
+          style={{ color: p.solc, fontSize: cqw(46), lineHeight: 1 }}
+        >
+          {m.initiale}
+        </span>
       </div>
     </div>
   );
@@ -94,6 +174,7 @@ function Recto({ m }: { m: ModeleCarte }): React.JSX.Element {
 
 function Verso({ m, qr }: { m: ModeleCarte; qr: string }): React.JSX.Element {
   const p = m.palette;
+  const [premier = "", ...reste] = m.phrase.split(" ");
   return (
     <div
       data-carte="verso"
@@ -105,17 +186,48 @@ function Verso({ m, qr }: { m: ModeleCarte; qr: string }): React.JSX.Element {
         className="absolute top-0 right-0 left-0"
         style={{ height: "2.4%", background: p.vif }}
       />
-      <div className="absolute" style={{ left: "8%", top: "14%", width: "46%" }}>
+      <div className="absolute" style={{ left: "8%", top: "14%", width: "50%" }}>
         <p
           className="font-serif font-bold"
           style={{ color: p.nuit, fontSize: cqw(11), lineHeight: 1.2 }}
         >
-          {m.phrase}
-        </p>
-        <p className="font-bold" style={{ color: p.vif, fontSize: cqw(8), marginTop: "6%" }}>
-          {m.marque}
+          <em
+            style={{
+              color: p.vif,
+              textDecoration: "underline",
+              textDecorationColor: p.clair,
+              textUnderlineOffset: "0.15em",
+            }}
+          >
+            {premier}
+          </em>
+          {` ${reste.join(" ")}`}
         </p>
       </div>
+      <div className="absolute" style={{ left: "8%", top: "52%", width: "56%", color: p.nuit }}>
+        {m.telephone ? (
+          <p className="flex items-center font-bold" style={{ gap: "3%", fontSize: cqw(8) }}>
+            <Picto d={PICTO_TELEPHONE} couleur={p.vif} />
+            {m.telephone}
+          </p>
+        ) : null}
+        <div className="flex items-center" style={{ gap: "3%", marginTop: "2%" }}>
+          <Picto d={PICTO_EMAIL} couleur={p.vif} />
+          <div>
+            {m.email.lignes.map((l, i) => (
+              <p key={i} style={{ fontSize: cqw(m.email.taille) }}>
+                {l}
+              </p>
+            ))}
+          </div>
+        </div>
+      </div>
+      <p
+        className="absolute font-bold"
+        style={{ left: "8%", bottom: "9%", color: p.vif, fontSize: cqw(8) }}
+      >
+        {m.marque}
+      </p>
       <div
         className="absolute flex flex-col items-center"
         style={{ right: "8%", top: "12%", width: "31%" }}
