@@ -221,7 +221,7 @@ describe("S17 · comment je suis payé (apporteur seul)", () => {
   });
   it("les délais (échéance, contestation) viennent de l'autofacture, pas d'un « 30 » en dur", () => {
     expect(texte).toContain(`${ECHEANCE_JOURS} jours après l’encaissement`);
-    expect(texte).toContain(`${DELAI_CONTESTATION_APPORTEUR_JOURS} jours à compter`);
+    expect(texte).toContain(`${DELAI_CONTESTATION_APPORTEUR_JOURS} jours pour la contester`);
     expect(f.hero.arche).toBe(`${ECHEANCE_JOURS} j`);
   });
   it("catalogue : catégorie « Pour moi », bureau seulement, jamais chez l'imprimeur", () => {
@@ -234,7 +234,7 @@ describe("S17 · comment je suis payé (apporteur seul)", () => {
     });
   });
   it("la commission est acquise à l'encaissement INTÉGRAL, même si le travail n'est pas terminé (art. 4.2, 4.3)", () => {
-    expect(texte).toContain("La commission est acquise quand le client a payé la totalité.");
+    expect(texte).toContain("La commission naît quand le client a payé la totalité.");
     expect(texte).toContain(
       "Un paiement partiel ne donne rien tant que le solde n’est pas encaissé.",
     );
@@ -246,10 +246,9 @@ describe("S17 · comment je suis payé (apporteur seul)", () => {
   });
   it("autofacture émise le jour de l'encaissement et envoyée par e-mail, avec son décompte (art. 5.1, 5.2)", () => {
     expect(texte).toContain(
-      "Le jour de l’encaissement, nous établissons votre facture à votre place.",
+      "Le jour de l’encaissement, nous établissons votre facture à votre place",
     );
-    expect(texte).toContain("« Autofacturation »");
-    expect(texte).toContain("envoyée par e-mail");
+    expect(texte).toContain("(autofacturation) et vous l’envoyons par e-mail avec son décompte");
     expect(contrat).toContain("Le jour de l'encaissement intégral qui rend une commission acquise");
     expect(contrat).toContain("par courrier électronique");
     expect(contrat).toContain("Chaque facture porte la mention « Autofacturation »");
@@ -257,9 +256,7 @@ describe("S17 · comment je suis payé (apporteur seul)", () => {
   });
   it("virement au plus tard 30 jours après l'encaissement ; contestation de la facture sous 30 jours (art. 4.2, 5.2, 5.3)", () => {
     expect(texte).toContain("Le virement arrive au plus tard 30 jours après cet encaissement.");
-    expect(texte).toContain(
-      "Vous avez 30 jours à compter de l’envoi de l’e-mail pour la contester",
-    );
+    expect(texte).toContain("Vous avez 30 jours pour la contester");
     expect(contrat).toContain("au plus tard 30 jours après cet encaissement");
     expect(contrat).toContain(
       "L'Apporteur peut contester une facture ou un avoir dans un délai de trente jours",
@@ -276,16 +273,12 @@ describe("S17 · comment je suis payé (apporteur seul)", () => {
     expect(contrat).toContain("le régime que l'Apporteur a déclaré");
   });
   it("suspension : contestation ÉCRITE du client, ni facturée ni versée, versée ou reprise à l'issue (art. 4.2 bis)", () => {
-    expect(texte).toContain(
-      "Une contestation écrite du client sur la prestation ou sur sa facture.",
-    );
-    expect(texte).toContain("n’est ni facturée ni versée");
+    expect(texte).toContain("Une contestation écrite du client sur la prestation ou sa facture.");
     expect(contrat).toContain("Tant qu'une contestation **écrite** du client");
     expect(contrat).toContain("elle n'est ni facturée ni versée");
     expect(contrat).toContain("elle est versée, ou fait l'objet d'une reprise");
   });
-  it("remboursement du client : commission recalculée, différence reprise (art. 4.5)", () => {
-    expect(texte).toContain("Un avoir ou un remboursement diminue la commission");
+  it("la reprise après remboursement (art. 4.5) reste au contrat ; la maquette S17 ne la dit pas", () => {
     expect(contrat).toContain("Un avoir ou un remboursement partiel diminue le prix facturé");
   });
   it("aucun montant ni pourcentage (le barème est dans « Mes commissions »), aucun « ! »", () => {
@@ -444,11 +437,12 @@ describe("S04 et S17 : un PDF d'une page, géométrie", () => {
           ...bbox.matchAll(/xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)"/g),
         ];
         expect(mots.length).toBeGreaterThan(100);
-        const bord = 8 * PT - 0.5;
+        // Bureau seul : le pied est collé au bas de la page, comme sur la maquette (2 mm de bord au moins).
+        const bord = 2 * PT - 0.5;
         for (const [, x0, , x1, y1] of mots) {
           expect(Number(x0)).toBeGreaterThanOrEqual(bord);
           expect(Number(x1)).toBeLessThanOrEqual(W - bord);
-          expect(Number(y1)).toBeLessThanOrEqual(H - 5 * PT + 0.5);
+          expect(Number(y1)).toBeLessThanOrEqual(H - bord);
         }
       } finally {
         rmSync(dossier, { recursive: true, force: true });

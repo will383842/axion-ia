@@ -93,10 +93,14 @@ const modele = (t: FicheTextes, accord: "f" | "m" = "f") =>
   modeleFiche(t, ID, { palette: "neutre", accord, urlQr: URL_QR });
 
 // Le code seulement : les commentaires du fichier disent justement « pas de QR, pas d'imprimeur ».
-const SRC_AIDE = readFileSync(join(__dirname, "../aide-memoire-pdf.tsx"), "utf8")
-  .split("\n")
-  .filter((l) => !/^(\/\/|\/\*|\*)/.test(l.trim()))
-  .join("\n");
+const codeSeul = (fichier: string): string =>
+  readFileSync(join(__dirname, fichier), "utf8")
+    .split("\n")
+    .filter((l) => !/^(\/\/|\/\*|\*)/.test(l.trim()))
+    .join("\n");
+const SRC_AIDE = codeSeul("../aide-memoire-pdf.tsx");
+// Le pied et les autres briques que S11 partage avec S17.
+const SRC_BRIQUES = codeSeul("../rendu/briques-apporteur.tsx");
 
 const INTERDITS =
   /commission|marge|agent commercial|représentant|freelance|mise en relation|générée par IA|aucun gain garanti|prix ferme|devis ferme|CPF|OPCO|Qualiopi|certifi|financement|Grenoble/i;
@@ -313,8 +317,8 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
   });
   it("le rendu n'a ni sortie imprimeur, ni fond perdu, ni QR, ni identité de personne", () => {
     expect(SRC_AIDE).not.toMatch(/imprimeur|\bFP\b|SECU|QRCode|urlQr|telephone|email/);
-    expect(SRC_AIDE).not.toMatch(/fontSize: [1-7](?:\.\d+)?[,\s}]/);
-    expect(SRC_AIDE).not.toMatch(/boxShadow|shadow|dotted|trame|<Pattern/i);
+    expect(SRC_AIDE + SRC_BRIQUES).not.toMatch(/fontSize: [1-7](?:\.\d+)?[,\s}]/);
+    expect(SRC_AIDE + SRC_BRIQUES).not.toMatch(/boxShadow|shadow|dotted|trame|<Pattern/i);
     expect(DocumentAideMemoire.length).toBe(1); // un seul argument : { textes }, pas de `sortie`
   });
   it("une page A4 exacte (210 × 297 mm), polices incorporées, vectoriel, aucun QR généré", async () => {
@@ -336,11 +340,11 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
     }
   });
   it.skipIf(!poppler)(
-    "tout mot reste à 8 mm au moins du bord de la page A4",
+    "tout mot reste dans la page A4, à 2 mm au moins du bord (bureau seul : le pied est collé au bas, comme la maquette)",
     async () => {
       const b = await rendreAideMemoirePdf(a);
       const [W, H] = TAILLE_FICHE;
-      const bord = 8 * PT - 0.5;
+      const bord = 2 * PT - 0.5;
       const mots = [
         ...pdftotext(b, ["-bbox"]).matchAll(
           /xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)"/g,
@@ -370,9 +374,10 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
     60_000,
   );
   it("pied : 9 pt gras au moins, sur fond foncé", () => {
-    expect(SRC_AIDE).toMatch(
+    expect(SRC_BRIQUES).toMatch(
       /const style = \{ fontFamily: F\.sans, fontWeight: GRAS, fontSize: 9, color: C\.papier \}/,
     );
+    expect(SRC_BRIQUES).toMatch(/backgroundColor: C\.mocha,\s*alignItems: "center"/);
   });
 
   describe("textes", () => {
@@ -407,9 +412,9 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
       const p = a.parcours.pas[0]!;
       expect(p.titre).toBe(`Dans votre espace, « ${T.titre} ».`);
       expect(T.siret).toContain("14 chiffres");
-      expect(p.texte).toContain("SIRET de l’établissement visité (14 chiffres)");
-      expect(p.texte).toContain("le nom de l’entreprise se remplit tout seul, sinon saisissez-le");
-      expect(p.texte).toContain("la personne rencontrée");
+      expect(p.texte).toContain("**numéro SIRET** de l’établissement visité (14 chiffres)");
+      expect(p.texte).toContain("le nom de l’entreprise se remplit tout seul");
+      expect(p.texte).toContain("la personne rencontrée (nom, fonction, e-mail, téléphone)");
       expect(p.texte).toContain("la date du contact");
       expect(T.dateContact).toBe("Date du contact");
     });
@@ -420,24 +425,22 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
         `L’entreprise vous est gardée ${RESERVATION_PROVISOIRE_JOURS} jours.`,
       );
       expect(a.parcours.pas[2]!.texte).toContain(
-        `pris dans ces ${RESERVATION_PROVISOIRE_JOURS} jours`,
+        `**pris dans ces ${RESERVATION_PROVISOIRE_JOURS} jours**`,
       );
-      expect(a.parcours.pas[3]!.texte).toContain(
-        `pour ${PROTECTION_MOIS} mois à compter du jour de ce rendez-vous`,
-      );
+      expect(a.parcours.pas[2]!.texte).toContain(`pour ${PROTECTION_MOIS} mois`);
     });
-    it("SIRET d'abord, rendez-vous ensuite : un rendez-vous pris avant la déclaration ne compte pas", () => {
+    it("trois pas comme la maquette : déclaration, réservation, rendez-vous (pris dans les 60 jours, il peut avoir lieu après)", () => {
+      expect(a.parcours.pas).toHaveLength(3);
       const p3 = a.parcours.pas[2]!;
-      expect(p3.titre).toBe("Un rendez-vous avec nous, pris après votre déclaration.");
-      expect(p3.texte).toContain("Un rendez-vous pris avant votre déclaration ne compte pas.");
+      expect(p3.titre).toBe("Un rendez-vous avec nous.");
       expect(p3.texte).toContain("il peut avoir lieu après");
-      expect(p3.texte).toContain("En visio, par téléphone ou en personne");
+      // Le code ne limite pas le rendez-vous à la visio (contrat : visio, téléphone ou en personne) : le mot « visio »
+      // de la maquette n'est pas repris.
+      expect(texte).not.toMatch(/visio/i);
     });
-    it("l'apporteur n'a rien à organiser : il peut signaler un rendez-vous, sans y être tenu", () => {
-      expect(a.parcours.astuces[0]).toBe(
-        "L’entreprise peut prendre ce rendez-vous elle-même. Vous pouvez aussi nous en signaler un, sans y être tenu.",
-      );
-      expect(a.parcours.astuces[1]).toContain(`« ${T.listeTitre} »`);
+    it("le suivi : la rubrique « Vos déclarations » de l'espace", () => {
+      expect(a.parcours.astuces).toHaveLength(1);
+      expect(a.parcours.astuces[0]).toContain(`« ${T.listeTitre} »`);
     });
     it("ne promet rien que le code ne fait pas : ni délai, ni résultat, ni commission", () => {
       expect(texte).not.toMatch(

@@ -88,6 +88,7 @@ const boite = (b: Buffer): [number, number] => {
 const FICHIERS_RENDU = [
   "../fiche-prospect-pdf.tsx",
   "../fiche-pdf-primitives.tsx",
+  "../aide-memoire-pdf.tsx",
   ...readdirSync(join(__dirname, "../rendu"))
     .filter((f) => f.endsWith(".tsx"))
     .map((f) => `../rendu/${f}`),
