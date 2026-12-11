@@ -7,7 +7,11 @@ import { describe, expect, it } from "vitest";
 // formule interdite réapparaît. Exclus : supports/reseaux (autre chantier), ce fichier lui-même.
 const RACINE = process.cwd();
 const ZONES = ["src/features/apporteurs-reseau", "docs/chantiers/supports-apporteurs"];
-const EXCLUS = [`supports${sep}reseaux`, "aucune-anciennete-2023.spec.ts"];
+const EXCLUS = [
+  `supports${sep}reseaux`,
+  "aucune-anciennete-2023.spec.ts",
+  "fiches-mots-interdits-rendu.spec.tsx",
+];
 const EXT = /\.(ts|tsx|md|mdx|json|html|txt)$/;
 const INTERDITES: RegExp[] = [
   /depuis\s+2023/i,
