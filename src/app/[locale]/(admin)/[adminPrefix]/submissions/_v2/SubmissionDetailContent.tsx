@@ -12,7 +12,11 @@ import { notFound, redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
 import { auth } from "@/auth";
 import { getSubmissionDetailAction } from "@/features/admin-submissions/actions";
-import { findClientByEmail } from "@/server/qualiopi/crm/entrees";
+import { findClientById, fichesDeLAdresse } from "@/server/qualiopi/crm/entrees";
+import {
+  EtatCommercialFiche,
+  type FicheEtat,
+} from "@/components/admin/contacts/EtatCommercialFiche";
 import { AdminPageShell, AdminPageHeader } from "@/components/admin/ui";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { lireFichePersonne } from "@/features/personne/fiche-personne";
@@ -104,15 +108,25 @@ export async function SubmissionDetailContent({
   // audit réservation 2026-08-26). Même appariement que qualiopi/entrees.
   //
   // 🔴 Aucun geste CLIENT sur un apporteur (2026-09-19). La fiche est partagée
-  //    par tous les canaux : elle proposait « Convertir en client » (ou « Créer
+  //    par tous les canaux : elle proposait « Convertir » (ou « Créer
   //    le devis » quand l'adresse était connue) et une carte « Identité
   //    société » vide à quelqu'un qui RECOMMANDE Axion-IA. Au pire, une fiche
   //    client et un devis créés pour un apporteur. La recherche du client
   //    n'est donc même pas faite : son seul usage est ce bouton.
-  const clientExistant =
-    !estContactApporteur && submission.contactEmail
-      ? await findClientByEmail(submission.contactEmail)
-      : null;
+  // Depuis le lot L1a : la fiche liée au message (`ficheClientId`) passe d'abord, l'adresse
+  // ensuite. Plusieurs fiches à la même adresse = « à trancher » : aucun devis proposé.
+  let etatFiche: FicheEtat = { type: "aucune" };
+  if (!estContactApporteur) {
+    const liee = submission.ficheClientId ? await findClientById(submission.ficheClientId) : null;
+    if (liee) {
+      etatFiche = { type: "fiche", ...liee };
+    } else if (submission.contactEmail) {
+      const fiches = await fichesDeLAdresse(submission.contactEmail);
+      if (fiches.length === 1 && fiches[0]) etatFiche = { type: "fiche", ...fiches[0] };
+      else if (fiches.length > 1) etatFiche = { type: "a-trancher", nombre: fiches.length };
+    }
+  }
+  const clientExistant = etatFiche.type === "fiche" ? etatFiche : null;
 
   // Présentation lisible : on SORT le message + les métas utiles (ville/source)
   // du JSON brut pour les afficher en clair. Le reste (JSON, IP, User-Agent) part
@@ -229,34 +243,27 @@ export async function SubmissionDetailContent({
         }
         actions={
           <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
-            {empreintePersonne && autresTraces > 0 ? (
+            {empreintePersonne ? (
               <a
                 href={`/fr/${adminPrefix}/contacts/personne/${empreintePersonne}`}
                 className="admin-button-secondary"
               >
-                Voir la personne · {autresTraces} autre{autresTraces > 1 ? "s" : ""} trace
-                {autresTraces > 1 ? "s" : ""}
+                Voir la personne
+                {autresTraces > 0
+                  ? ` · ${autresTraces} autre${autresTraces > 1 ? "s" : ""} trace${autresTraces > 1 ? "s" : ""}`
+                  : ""}
               </a>
             ) : null}
-            {/* Raccourci CRM : pré-remplit le formulaire « nouveau client » avec
-                les coordonnées de ce lead (déchiffrées côté serveur sur la page
-                cible). Évite la re-saisie manuelle inbox → CRM Qualiopi. L'URL
-                ne porte que l'id — aucune PII n'y transite. */}
-            {estContactApporteur ? null : clientExistant ? (
+            {/* Le devis ne se propose que sur UNE fiche sûre. « Convertir » a disparu :
+                un prospect devient client tout seul quand un devis est accepté. */}
+            {clientExistant ? (
               <a
                 href={`/fr/${adminPrefix}/qualiopi/devis/new?clientId=${clientExistant.id}`}
                 className="admin-button"
               >
                 Créer le devis · {clientExistant.raisonSociale}
               </a>
-            ) : (
-              <a
-                href={`/fr/${adminPrefix}/qualiopi/clients/new?fromSubmission=${submission.id}`}
-                className="admin-button"
-              >
-                Convertir en client
-              </a>
-            )}
+            ) : null}
             <ReplyComposer
               submissionId={submission.id}
               contactName={submission.contactName}
@@ -269,6 +276,9 @@ export async function SubmissionDetailContent({
         }
       />
       <div className="admin-detail-grid">
+        {estContactApporteur ? null : (
+          <EtatCommercialFiche etat={etatFiche} adminPrefix={adminPrefix} />
+        )}
         {estContactApporteur ? (
           <>
             {/* Ordre de la fiche apporteur : où en est la personne, ce qu'elle a

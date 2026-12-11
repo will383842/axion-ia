@@ -79,7 +79,8 @@ vi.mock("@/features/admin-submissions/actions", () => ({
   getSubmissionDetailAction: () => Promise.resolve(soumissionCourante()),
 }));
 vi.mock("@/server/qualiopi/crm/entrees", () => ({
-  findClientByEmail: () => Promise.resolve(null),
+  findClientById: () => Promise.resolve(null),
+  fichesDeLAdresse: () => Promise.resolve([]),
 }));
 vi.mock("@/features/personne/fiche-personne", () => ({
   lireFichePersonne: () => Promise.resolve({ traces: [{}] }),
