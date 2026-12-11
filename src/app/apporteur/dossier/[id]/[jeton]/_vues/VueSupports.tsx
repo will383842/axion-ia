@@ -14,7 +14,10 @@ import {
   modeleCarte,
 } from "@/features/apporteurs-reseau/carte-visite";
 import type { ContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
-import { clePalette } from "@/features/apporteurs-reseau/carte-visite-palettes";
+import {
+  COULEURS_FIXES_CARTE as C,
+  clePalette,
+} from "@/features/apporteurs-reseau/carte-visite-palettes";
 import {
   PICTO_EMAIL,
   PICTO_TELEPHONE,
@@ -37,7 +40,7 @@ async function qrEnDonnees(url: string): Promise<string> {
     type: "svg",
     margin: 2,
     errorCorrectionLevel: "M",
-    color: { dark: "#14100e", light: "#ffffff" },
+    color: { dark: C.nuit, light: C.blanc },
   });
   return `data:image/svg+xml;base64,${Buffer.from(svg, "utf8").toString("base64")}`;
 }
@@ -49,7 +52,7 @@ const CADRE = {
 } as const;
 
 const LOGO_COULEUR = "/images/axion-ia-logo-vectoriel-couleur.svg";
-const PAPIER = "#f7f3ea";
+const PAPIER = C.papier;
 
 /** Trait ondulé de la maquette, étiré sur sa boîte (viewBox 100 × 12). */
 function Trait({
@@ -109,8 +112,8 @@ function Recto({ m }: { m: ModeleCarte }): React.JSX.Element {
         ...CADRE,
         fontFamily: "var(--font-sans)",
         lineHeight: 1.2,
-        color: "#1a1815",
-        background: `radial-gradient(70mm 52mm at -4% 110%, ${p.halo}, transparent 72%), radial-gradient(58mm 44mm at 104% -6%, rgba(178,63,22,.85), transparent 70%), linear-gradient(160deg, #14100e 35%, ${p.nuit})`,
+        color: C.encre,
+        background: `radial-gradient(70mm 52mm at -4% 110%, ${p.halo}, transparent 72%), radial-gradient(58mm 44mm at 104% -6%, rgba(178,63,22,.85), transparent 70%), linear-gradient(160deg, ${C.nuit} 35%, ${p.nuit})`,
       }}
     >
       {/* Trame de points : un point tous les 2 mm. */}
@@ -207,7 +210,7 @@ function Recto({ m }: { m: ModeleCarte }): React.JSX.Element {
             {l}
             {i === m.prenomLignes.length - 1 ? (
               <Trait
-                couleur="#eb8560"
+                couleur={C.corail}
                 epaisseur={3.2}
                 style={{ left: mm(-0.8), bottom: mm(-1.9), width: mm(10), height: mm(2.2) }}
               />
@@ -240,7 +243,7 @@ function Recto({ m }: { m: ModeleCarte }): React.JSX.Element {
           bottom: mm(4.6),
           zIndex: 2,
           background: p.sol,
-          color: "#14100e",
+          color: C.nuit,
           fontSize: pt(8),
           lineHeight: 1.15,
           padding: `${mm(0.9)} ${mm(2.6)}`,
@@ -268,7 +271,7 @@ function Verso({ m, qr }: { m: ModeleCarte; qr: string }): React.JSX.Element {
         ...CADRE,
         fontFamily: "var(--font-sans)",
         lineHeight: 1.2,
-        color: "#1a1815",
+        color: C.encre,
         background: p.fond,
       }}
     >
@@ -311,7 +314,7 @@ function Verso({ m, qr }: { m: ModeleCarte; qr: string }): React.JSX.Element {
         >
           {premier}
           <Trait
-            couleur="#ff5a1f"
+            couleur={C.orange}
             epaisseur={3}
             style={{ left: 0, bottom: mm(-1.3), width: "100%", height: mm(1.8) }}
           />
@@ -363,7 +366,7 @@ function Verso({ m, qr }: { m: ModeleCarte; qr: string }): React.JSX.Element {
           margin: 0,
           fontSize: pt(8.5),
           letterSpacing: "-.01em",
-          color: "#b23f16",
+          color: C.brique,
         }}
       >
         {m.marque}
@@ -378,7 +381,7 @@ function Verso({ m, qr }: { m: ModeleCarte; qr: string }): React.JSX.Element {
           height: mm(26),
           boxSizing: "border-box",
           padding: mm(2.2),
-          background: "#fff",
+          background: C.blanc,
           borderRadius: mm(2.5),
           boxShadow: `0 ${mm(2.5)} ${mm(4)} ${mm(-2)} color-mix(in srgb, ${p.vif} 65%, transparent)`,
         }}
