@@ -173,9 +173,7 @@ function Ombre({
     <G transform={`translate(0 ${mm(decalage)})`}>
       {Array.from({ length: couches }, (_, i) => {
         const g = etalement + flou / 2 - (i / (couches - 1)) * flou;
-        return (
-          <G key={i}>{dessin(g, couleur, opacite / couches)}</G>
-        );
+        return <G key={i}>{dessin(g, couleur, opacite / couches)}</G>;
       })}
     </G>
   );
@@ -190,7 +188,7 @@ function FondRecto({ m }: { m: ModeleCarte }) {
   const halo = rgba(p.halo);
   const brique = rgba("rgba(178,63,22,.85)");
   const lin = degrade(160, 0, 0, W, H);
-  const lin2 = degrade(170, cx(57.8), cx(21.8) , mm(21.4), mm(36.2));
+  const lin2 = degrade(170, cx(57.8), cx(21.8), mm(21.4), mm(36.2));
   // Trame de points : un point tous les 2 mm sur toute la page (une seule forme).
   let trame = "";
   const r = mm(0.3);
@@ -202,7 +200,10 @@ function FondRecto({ m }: { m: ModeleCarte }) {
   const AL = mm(23);
   const AH = H - AY;
   return (
-    <Svg viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}>
+    <Svg
+      viewBox={`0 0 ${W} ${H}`}
+      style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}
+    >
       <Defs>
         <LinearGradient id="fond" gradientUnits="userSpaceOnUse" {...lin}>
           <Stop offset="0.35" stopColor="#14100e" />
@@ -257,10 +258,20 @@ function FondRecto({ m }: { m: ModeleCarte }) {
         )}
       />
       <Path d={archePath(AX, AY, AL, AH)} fill={COULEUR_PAPIER} />
-      <Path d={archePath(AX + mm(0.8), AY + mm(0.8), AL - mm(1.6), AH - mm(0.8))} fill="url(#arche)" />
+      <Path
+        d={archePath(AX + mm(0.8), AY + mm(0.8), AL - mm(1.6), AH - mm(0.8))}
+        fill="url(#arche)"
+      />
       {/* Deux bulles : pleine (safran) et anneau (clair). */}
       <Circle cx={cx(56.7)} cy={cx(14.8)} r={mm(1.8)} fill={p.sol} />
-      <Circle cx={cx(78.5)} cy={cx(12)} r={mm(2.7)} fill="none" stroke={p.clair} strokeWidth={mm(0.6)} />
+      <Circle
+        cx={cx(78.5)}
+        cy={cx(12)}
+        r={mm(2.7)}
+        fill="none"
+        stroke={p.clair}
+        strokeWidth={mm(0.6)}
+      />
     </Svg>
   );
 }
@@ -268,7 +279,10 @@ function FondRecto({ m }: { m: ModeleCarte }) {
 function FondVerso({ m }: { m: ModeleCarte }) {
   const p = m.palette;
   return (
-    <Svg viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}>
+    <Svg
+      viewBox={`0 0 ${W} ${H}`}
+      style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}
+    >
       <Defs>
         <LinearGradient id="fond" x1="0" y1="0" x2="0" y2="0">
           <Stop offset="0" stopColor={p.fond} />
@@ -328,7 +342,13 @@ function Trait({
       preserveAspectRatio="none"
       style={{ position: "absolute", width: mm(largeur), height: mm(hauteur), ...style }}
     >
-      <Path d={TRAIT_ONDULE} stroke={couleur} strokeWidth={epaisseur} strokeLinecap="round" fill="none" />
+      <Path
+        d={TRAIT_ONDULE}
+        stroke={couleur}
+        strokeWidth={epaisseur}
+        strokeLinecap="round"
+        fill="none"
+      />
     </Svg>
   );
 }
@@ -353,7 +373,15 @@ function Recto({ m }: { m: ModeleCarte }) {
           alignItems: "center",
         }}
       >
-        <Text style={{ fontFamily: F.serif, fontStyle: "italic", fontSize: 46, lineHeight: 1, color: p.nuit }}>
+        <Text
+          style={{
+            fontFamily: F.serif,
+            fontStyle: "italic",
+            fontSize: 46,
+            lineHeight: 1,
+            color: p.nuit,
+          }}
+        >
           {txt(m.initiale)}
         </Text>
       </View>
@@ -429,7 +457,15 @@ function Recto({ m }: { m: ModeleCarte }) {
             paddingHorizontal: mm(2.6),
           }}
         >
-          <Text style={{ fontFamily: F.sans, fontWeight: 700, fontSize: 8, lineHeight: 1.15, color: "#14100e" }}>
+          <Text
+            style={{
+              fontFamily: F.sans,
+              fontWeight: 700,
+              fontSize: 8,
+              lineHeight: 1.15,
+              color: "#14100e",
+            }}
+          >
             {txt(m.mention)}
           </Text>
         </View>
@@ -575,7 +611,15 @@ function Verso({ m }: { m: ModeleCarte }) {
           transform: "rotate(-3deg)",
         }}
       >
-        <Text style={{ fontFamily: F.sans, fontWeight: 800, fontSize: 8, lineHeight: 1.2, color: COULEUR_PAPIER }}>
+        <Text
+          style={{
+            fontFamily: F.sans,
+            fontWeight: 800,
+            fontSize: 8,
+            lineHeight: 1.2,
+            color: COULEUR_PAPIER,
+          }}
+        >
           {m.libelleQr}
         </Text>
       </View>

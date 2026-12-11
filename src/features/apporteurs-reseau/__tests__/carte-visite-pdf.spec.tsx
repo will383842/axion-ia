@@ -93,11 +93,14 @@ describe("palettes et téléphone : la maquette (Léa prune/or, Karim vert/anis,
     ["collaborateur", "m", true, "#1c5b38"],
     ["neutre", "m", false, "#b23f16"],
   ] as const;
-  it.each(cas)("palette %s : 2 pages, couleur vive de la maquette", async (palette, accord, en, vif) => {
-    const mod = m({ palette, accord, pageEnLigne: en });
-    expect(mod.palette.vif).toBe(vif);
-    expect(pages(await rendreCartePdf(mod, "complet"))).toBe(2);
-  });
+  it.each(cas)(
+    "palette %s : 2 pages, couleur vive de la maquette",
+    async (palette, accord, en, vif) => {
+      const mod = m({ palette, accord, pageEnLigne: en });
+      expect(mod.palette.vif).toBe(vif);
+      expect(pages(await rendreCartePdf(mod, "complet"))).toBe(2);
+    },
+  );
   it("sans téléphone : la ligne disparaît (verso plus léger, pas de crash)", async () => {
     const avec = await rendreCartePdf(m(), "verso");
     const sans = await rendreCartePdf(
@@ -147,9 +150,9 @@ describe("qualité d'impression : tout est vectoriel", () => {
     const cote = Number(/const cote = (\d+(?:\.\d+)?);/.exec(src)?.[1]);
     const QRCode = await vi.importActual<typeof import("qrcode")>("qrcode");
     const n = QRCode.create(URL_QR, { errorCorrectionLevel: "M" }).modules.size;
-    const module = cote / (n + 2 * calme);
-    expect(module).toBeGreaterThanOrEqual(0.4);
-    expect(calme + 2.2 / module).toBeGreaterThanOrEqual(4);
+    const tailleModule = cote / (n + 2 * calme);
+    expect(tailleModule).toBeGreaterThanOrEqual(0.4);
+    expect(calme + 2.2 / tailleModule).toBeGreaterThanOrEqual(4);
   });
   it("le fond déborde jusqu'au bord de la page ; aucun trait de coupe", () => {
     const src = readFileSync(

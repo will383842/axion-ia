@@ -384,13 +384,7 @@ function Verso({ m, qr }: { m: ModeleCarte; qr: string }): React.JSX.Element {
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={qr}
-          alt=""
-          width={120}
-          height={120}
-          className="block h-full w-full"
-        />
+        <img src={qr} alt="" width={120} height={120} className="block h-full w-full" />
       </div>
       <p
         className="font-extrabold"
