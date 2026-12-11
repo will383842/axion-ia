@@ -51,7 +51,7 @@ export const DESCRIPTION_META = `Une journée dans vos locaux pour voir ce que l
 export const OG_IMAGE_ALT = "Journée IA d’Axion-IA : vos gains chiffrés, dans vos locaux, {{PRIX}}";
 
 /** Début de la promesse, mis en gras dans `GARANTIE_PHRASE`. */
-export const DEBUT_PROMESSE = "vous êtes remboursé sur demande écrite";
+export const DEBUT_PROMESSE = "la journée vous est remboursée intégralement";
 
 export const CONTENU = {
   accroche: {
@@ -231,7 +231,7 @@ export const CONTENU = {
     lien: "Calculez le vôtre",
   },
   prix: {
-    surtitre: "Un prix, une garantie",
+    surtitre: "Un prix, un remboursement",
     titre: "Combien coûte la Journée IA\u202f?",
     montant: JETON_PRIX,
     unite: "la journée",

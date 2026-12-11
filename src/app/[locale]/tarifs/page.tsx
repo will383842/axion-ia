@@ -81,7 +81,7 @@ function titreMeta(isFr: boolean): string {
 
 function descriptionMeta(isFr: boolean): string {
   return isFr
-    ? `La Journée IA : ${formatTierPrice(JOURNEE_IA_TIER, "fr")}, rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés et garantie écrite. Formations, audit approfondi et projets IA : sur devis écrit.`
+    ? `La Journée IA : ${formatTierPrice(JOURNEE_IA_TIER, "fr")}, rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés et remboursement écrit. Formations, audit approfondi et projets IA : sur devis écrit.`
     : `The AI Day: ${formatTierPrice(JOURNEE_IA_TIER, "en")}, full report within ${DELAI_RAPPORT_JOURS_OUVRES} business days and a written guarantee. Trainings, in-depth audit and AI projects: on written quote.`;
 }
 

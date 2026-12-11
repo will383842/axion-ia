@@ -163,7 +163,7 @@ export function SectionsPub({
               </p>
               <p>
                 <b>La Journée IA</b>&nbsp;: audit le matin, formation de l’équipe l’après-midi, dans
-                les locaux de l’entreprise, partout en France. {p.prix} HT, garantie écrite sous
+                les locaux de l’entreprise, partout en France. {p.prix} HT, remboursement écrit sous
                 condition.
               </p>
               {p.commissionPublique ? (

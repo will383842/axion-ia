@@ -40,7 +40,11 @@ const RE_GARANTIE = /satisfait\s+ou\s+rembours|n atteignent\s+pas\s+10\s*000\s+(
 
 /** Montants de l'offre : HT (SSOT pricing.ts), TTC à 20 %, seuil de remboursement (10 000 € HT, règle unique). */
 const PRIX_HT = JOURNEE_IA_TIER.priceFlat ?? 1490;
-const MONTANTS_OFFRE: ReadonlyArray<number> = [PRIX_HT, Math.round(PRIX_HT * 1.2), SEUIL_REMBOURSEMENT_EUR];
+const MONTANTS_OFFRE: ReadonlyArray<number> = [
+  PRIX_HT,
+  Math.round(PRIX_HT * 1.2),
+  SEUIL_REMBOURSEMENT_EUR,
+];
 
 const ENTITES: ReadonlyArray<readonly [RegExp, string]> = [
   [/&nbsp;|&#160;|&#xa0;|&thinsp;|&#8239;/gi, " "],

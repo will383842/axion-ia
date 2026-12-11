@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   CONDITION_GARANTIE,
+  REGLE_REMBOURSEMENT,
   GARANTIE_PHRASE,
   RAPPORT_COMPLET,
   gainExempleEur,
@@ -235,13 +236,10 @@ describe("Journée IA — contenu.ts", () => {
 
   it("reprend la garantie mot pour mot, d'une seule constante", () => {
     // Le texte historique, déplacé dans le module commun, reste exporté tel quel.
-    expect(GARANTIE).toBe(
-      "Sous 10 jours ouvrés après la journée, vous recevez votre rapport complet : vos gains chiffrés, les tâches à automatiser classées par rentabilité, et votre plan d’action sur 90 jours. Si les gains identifiés dans votre rapport n’atteignent pas 3 fois le prix HT de la journée, vous êtes remboursé sur demande écrite.",
-    );
-    // La page affiche la phrase de remboursement, la condition, puis le rapport (sans doublon).
-    expect(GARANTIE_PHRASE).toBe(
-      "Si les gains identifiés dans votre rapport n’atteignent pas 3 fois le prix HT de la journée, vous êtes remboursé sur demande écrite.",
-    );
+    expect(GARANTIE).toBe(`${RAPPORT_COMPLET} ${GARANTIE_PHRASE}`);
+    // La page affiche la règle unique de remboursement (seuil fixe, règle de l'affiche), la condition, puis le rapport.
+    expect(GARANTIE_PHRASE).toBe(REGLE_REMBOURSEMENT.phrase);
+    expect(GARANTIE_PHRASE.replace(/[\s\u202f\u00a0]+/g, " ")).toContain("10 000 € HT par an");
     expect(GARANTIE.endsWith(GARANTIE_PHRASE)).toBe(true);
     expect(CONTENU.prix.garantie).toBe(GARANTIE_PHRASE);
     expect(CONTENU.prix.condition).toBe(CONDITION_GARANTIE);

@@ -106,7 +106,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
             </p>
             <p>
               <b>La Journée IA</b>&nbsp;: audit le matin, formation de l’équipe l’après-midi, dans
-              les locaux de l’entreprise, partout en France. {p.prix} HT, garantie écrite sous
+              les locaux de l’entreprise, partout en France. {p.prix} HT, remboursement écrit sous
               condition.
             </p>
             <p>
@@ -207,7 +207,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
             Ce que vous présentez
           </p>
           <h2 id="h-offre">Une seule offre, facile à recommander</h2>
-          <p className="appui">Pas de catalogue. Une journée, un prix, une garantie écrite.</p>
+          <p className="appui">Pas de catalogue. Une journée, un prix, un remboursement écrit.</p>
           <div className="produit-grille">
             <article className="carte-produit" aria-labelledby="cp-titre">
               <div className="haut">
