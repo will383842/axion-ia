@@ -259,8 +259,12 @@ describe("rendu", () => {
   it("inconnu, gabarit non écrit ou photo absente : null", async () => {
     expect(await rendreVisuel(CAMILLE, "facebook", "inconnu")).toBeNull();
     expect(await rendreVisuel(CAMILLE, "facebook", "banniere-telephone")).not.toBeNull(); // gabarit écrit
+    // Sans photo : le monogramme de l'initiale, pas de 404 (la photo réelle n'est exigée que par Google).
     expect(
       await rendreVisuel({ ...CAMILLE, jetonPhoto: null }, "facebook", "photo-profil"),
+    ).not.toBeNull();
+    expect(
+      await rendreVisuel({ ...CAMILLE, jetonPhoto: null }, "google-business", "gbp-couverture"),
     ).toBeNull();
   });
 

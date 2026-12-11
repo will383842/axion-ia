@@ -52,7 +52,7 @@ export async function boitesDe(arbre: ReactElement): Promise<BoitesGabarit> {
       const enfant = (e.props.children as El[])[0]!;
       const T = num(enfant.props.style?.fontSize);
       r.prenom = { x, y, l: m[800](texteDe(enfant), T, -0.045), h: T };
-    } else if (s.transform === "rotate(-2deg)") {
+    } else if (typeof s.transform === "string" && s.transform.endsWith("rotate(-2deg)")) {
       const t = num(s.fontSize);
       r.etiquette = { x, y, l: m[700](texteDe(e), t, -0.02) + 1.4 * t, h: t * 1.12 + t * 0.6 };
     } else if (s.borderRadius === 999 && s.width === s.height) {

@@ -61,17 +61,20 @@ for (const largeur of [320, 1280] as const) {
       expect(defilement, "défilement horizontal").toBeLessThanOrEqual(0);
     });
 
-    test(`20.${largeur}.c chaque image proposée est un vrai PNG au nom du kit`, async ({
+    test(`20.${largeur}.c l'image proposée est un vrai PNG au nom du kit`, async ({
       page,
       request,
     }) => {
       await refuserCookies(page);
-      // Fiche de la fixture SANS photo : seules les couvertures sans visage (Instagram « À la une ») se téléchargent.
+      // Fiche de la fixture SANS photo : toutes les images Instagram se téléchargent (monogramme de l'initiale à
+      // la place du visage). La route est limitée à 20 PNG par IP et par 15 min, aperçus compris : on ne
+      // télécharge que la première pour rester sous ce plafond sur les deux largeurs (les aperçus comptent déjà).
       await page.goto(`${base()}/supports/kit-reseaux?reseau=instagram`, {
         waitUntil: "domcontentloaded",
       });
-      const liens = await page.getByRole("link", { name: "Télécharger l'image" }).all();
-      expect(liens.length, "aucun lien « Télécharger l'image »").toBeGreaterThan(0);
+      const tous = await page.getByRole("link", { name: "Télécharger l'image" }).all();
+      expect(tous.length, "aucun lien « Télécharger l'image »").toBeGreaterThan(0);
+      const liens = tous.slice(0, 1);
       for (const lien of liens) {
         const href = (await lien.getAttribute("href")) ?? "";
         const r = await request.get(href);

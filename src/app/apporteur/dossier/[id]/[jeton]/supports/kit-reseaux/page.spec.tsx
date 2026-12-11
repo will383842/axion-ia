@@ -290,14 +290,14 @@ describe("la vue du kit", () => {
     expect(x).toContain("data-lien-inerte");
   });
 
-  it("fiche sans photo validée : pas de lien vers une image que la route refuserait (404)", () => {
+  it("fiche sans photo validée : les images restent proposées (monogramme de l'initiale, pas de 404)", () => {
     const sansPhoto = {
       ...(kit as object),
       personne: { url: "https://x.test/p", jetonPhoto: null },
     } as never;
     const x = renderToStaticMarkup(<VueKitReseaux ctx={ctx} kit={sansPhoto} />);
-    expect(x).not.toContain("/png");
-    expect(x).toContain("data-sans-photo");
+    expect(x).toContain("/png");
+    expect(x).not.toContain("data-sans-photo");
   });
 
   it("aucun texte sous 18 px", () => {

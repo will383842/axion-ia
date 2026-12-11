@@ -24,7 +24,7 @@ async function couverture(ctx: ContexteGabarit) {
   const avecMetier = Boolean(ctx.p.metier);
   return Racine(ctx, [
     FondHeros(1640, 924, F),
-    RubanSocle(-60, 766, 1760, 58, 1.6, 26, 60),
+    RubanSocle(ctx, -60, 766, 1760, 58, 1.6, 26, 60),
     Arche(ctx, 1140, 190, 270, 380, 1),
     avecMetier
       ? CarteDep(ctx, 1430, 268, 186, 196, 1, 3)

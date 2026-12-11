@@ -166,15 +166,24 @@ export function testsVisuelsV41(
       });
   });
 
-  it("sans photo publique : pas de visuel (jamais un faux)", async () => {
-    const id = ids[0]!;
-    const spec = specVisuel(reseau, id)!;
-    const r = await rendreVisuel({ ...PERSONNES_REF[0], jetonPhoto: null }, reseau, id);
-    if (
-      spec.gabarit === "gbp-logo" ||
-      /a-la-une-(secteurs|journee|avis|contact)/.test(spec.gabarit)
-    )
-      expect(r).not.toBeNull();
-    else expect(r).toBeNull();
+  it("sans photo : monogramme de l'initiale (jamais un faux visage), photo réelle seule pour Google", async () => {
+    for (const p of PERSONNES_REF) {
+      for (const id of ids) {
+        const spec = specVisuel(reseau, id)!;
+        const r = await rendreVisuel({ ...p, jetonPhoto: null }, reseau, id);
+        if (spec.gabarit === "gbp-couverture" || spec.gabarit === "gbp-photo") {
+          expect(r, `${reseau}/${id}`).toBeNull();
+          continue;
+        }
+        expect(r, `${reseau}/${id}`).not.toBeNull();
+        expect([r!.largeur, r!.hauteur]).toEqual([spec.largeur, spec.hauteur]);
+        const { data } = await donnees(r!.octets);
+        const propres = COULEURS[p.palette as keyof typeof COULEURS];
+        expect(
+          Math.max(compter(data, propres.vif), compter(data, propres.solaire)),
+          `${id} : couleurs de la famille`,
+        ).toBeGreaterThan(300);
+      }
+    }
   });
 }
