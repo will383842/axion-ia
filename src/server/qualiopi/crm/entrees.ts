@@ -19,6 +19,7 @@
 import { prisma } from "@/lib/prisma";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
+import type { ClientStatut } from "../../../../prisma/generated/client";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -30,6 +31,8 @@ export interface ClientExistant {
   id: string;
   numero: string;
   raisonSociale: string;
+  /** État commercial de la fiche (lecture seule : prospect, client…). */
+  statut: ClientStatut;
 }
 
 export interface EntreeRecente {
@@ -280,6 +283,7 @@ export async function clientsParEmail(
         id: true,
         numero: true,
         raisonSociale: true,
+        statut: true,
         contactEmail: true,
         contacts: {
           select: { adresses: { where: { effaceLe: null }, select: { emailHash: true } } },
@@ -304,7 +308,12 @@ export async function clientsParEmail(
     // Premier client créé gagne en cas de doublon (orderBy createdAt asc).
     for (const t of trouvees) {
       if (!parEmail.has(t)) {
-        parEmail.set(t, { id: c.id, numero: c.numero, raisonSociale: c.raisonSociale });
+        parEmail.set(t, {
+          id: c.id,
+          numero: c.numero,
+          raisonSociale: c.raisonSociale,
+          statut: c.statut,
+        });
       }
     }
   }
@@ -320,4 +329,55 @@ export async function findClientByEmail(email: string): Promise<ClientExistant |
   const cle = emailCle(email);
   if (cle === null) return null;
   return (await clientsParEmail([cle])).get(cle) ?? null;
+}
+
+/**
+ * Une fiche précise, par son identifiant (le lien `Submission.ficheClientId`). Lecture seule,
+ * stub-safe → null. Une fiche absorbée par une fusion vivante n'est plus « la fiche ».
+ */
+export async function findClientById(id: string): Promise<ClientExistant | null> {
+  try {
+    const c = await prisma.client.findFirst({
+      where: { id, fusionsAbsorbee: { none: { defaiteLe: null } } },
+      select: { id: true, numero: true, raisonSociale: true, statut: true },
+    });
+    return c ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * TOUTES les fiches d'une adresse (même critère que `clientsParEmail`, mais sans retenir « la
+ * première » : la fiche d'un message doit pouvoir dire « à trancher » quand il y en a plusieurs).
+ * Stub-safe → [].
+ */
+export async function fichesDeLAdresse(email: string): Promise<ClientExistant[]> {
+  const cle = emailCle(email);
+  if (cle === null) return [];
+  const h = (() => {
+    try {
+      return hashEmailForLookup(cle);
+    } catch {
+      return null;
+    }
+  })();
+  try {
+    const lignes = await prisma.client.findMany({
+      where: {
+        OR: [
+          { contactEmail: { in: [cle], mode: "insensitive" } },
+          ...(h !== null
+            ? [{ contacts: { some: { adresses: { some: { emailHash: h, effaceLe: null } } } } }]
+            : []),
+        ],
+        fusionsAbsorbee: { none: { defaiteLe: null } },
+      },
+      select: { id: true, numero: true, raisonSociale: true, statut: true },
+      orderBy: { createdAt: "asc" },
+    });
+    return lignes ?? [];
+  } catch {
+    return [];
+  }
 }

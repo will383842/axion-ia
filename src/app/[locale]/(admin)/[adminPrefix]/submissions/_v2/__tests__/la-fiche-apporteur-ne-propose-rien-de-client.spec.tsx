@@ -19,6 +19,8 @@ import type { ReactElement } from "react";
 
 const getSubmissionDetailAction = vi.fn();
 const findClientByEmail = vi.fn();
+const findClientById = vi.fn();
+const fichesDeLAdresse = vi.fn();
 
 vi.mock("@/auth", () => ({ auth: () => Promise.resolve({ user: { id: "admin-1" } }) }));
 vi.mock("@/features/admin-submissions/actions", () => ({
@@ -26,6 +28,8 @@ vi.mock("@/features/admin-submissions/actions", () => ({
 }));
 vi.mock("@/server/qualiopi/crm/entrees", () => ({
   findClientByEmail: (...a: unknown[]) => findClientByEmail(...a),
+  findClientById: (...a: unknown[]) => findClientById(...a),
+  fichesDeLAdresse: (...a: unknown[]) => fichesDeLAdresse(...a),
 }));
 vi.mock("@/features/personne/fiche-personne", () => ({
   lireFichePersonne: () => Promise.resolve({ traces: [{}] }),
@@ -91,8 +95,10 @@ vi.mock("../../[id]/SubmissionUpdateForm", () => ({ SubmissionUpdateForm: () => 
 
 import { SubmissionDetailContent } from "../SubmissionDetailContent";
 
-function soumission(details: Record<string, unknown>) {
+function soumission(details: Record<string, unknown>, extra: Record<string, unknown> = {}) {
   return {
+    ficheClientId: null,
+    ...extra,
     id: "sub-1",
     type: "contact",
     status: "new",
@@ -128,6 +134,10 @@ const GESTES_CLIENT = ["Convertir en client", /Créer le devis/, "Identité soci
 beforeEach(() => {
   getSubmissionDetailAction.mockReset();
   findClientByEmail.mockReset();
+  findClientById.mockReset();
+  fichesDeLAdresse.mockReset();
+  findClientById.mockResolvedValue(null);
+  fichesDeLAdresse.mockResolvedValue([]);
 });
 afterEach(cleanup);
 
@@ -149,25 +159,78 @@ describe("fiche d'un message — gestes clients", () => {
     expect(screen.getByText("bloc-invitation")).toBeTruthy();
   });
 
-  it("une demande client sans fiche existante : « Convertir en client » et « Identité société »", async () => {
+  it("une demande client sans fiche : plus de « Convertir en client », mais « Voir la personne »", async () => {
     getSubmissionDetailAction.mockResolvedValue(soumission({ unifiedType: "audit" }));
-    findClientByEmail.mockResolvedValue(null);
 
     await afficher();
 
-    expect(screen.getByText("Convertir en client")).toBeTruthy();
+    expect(screen.queryByText("Convertir en client")).toBeNull();
     expect(screen.getByText("Identité société")).toBeTruthy();
     expect(screen.queryByText("bloc-invitation")).toBeNull();
+    expect(screen.getByText(/Voir la personne/)).toBeTruthy();
   });
 
-  it("une demande client déjà connue : « Créer le devis » et « Identité société »", async () => {
-    getSubmissionDetailAction.mockResolvedValue(soumission({ unifiedType: "audit" }));
-    findClientByEmail.mockResolvedValue({ id: "cli-1", raisonSociale: "Atelier Martin" });
+  it("une fiche prospect : pastille « Prospect », jamais « Client », et la phrase d'explication", async () => {
+    getSubmissionDetailAction.mockResolvedValue(
+      soumission({ unifiedType: "audit" }, { ficheClientId: "cli-1" }),
+    );
+    findClientById.mockResolvedValue({
+      id: "cli-1",
+      numero: "N1",
+      raisonSociale: "Atelier Martin",
+      statut: "prospect",
+    });
 
     await afficher();
 
+    expect(screen.getByText("Prospect")).toBeTruthy();
+    expect(screen.queryByText("Client")).toBeNull();
+    expect(
+      screen.getByText(/Devient client automatiquement quand un devis est accepté/),
+    ).toBeTruthy();
     expect(screen.getByText(/Créer le devis/)).toBeTruthy();
-    expect(screen.getByText("Identité société")).toBeTruthy();
+  });
+
+  it("la fiche liée passe avant l'adresse : l'adresse n'est même pas cherchée", async () => {
+    getSubmissionDetailAction.mockResolvedValue(
+      soumission({ unifiedType: "audit" }, { ficheClientId: "cli-1" }),
+    );
+    findClientById.mockResolvedValue({
+      id: "cli-1",
+      numero: "N1",
+      raisonSociale: "Atelier Martin",
+      statut: "client_actif",
+    });
+
+    await afficher();
+
+    expect(fichesDeLAdresse).not.toHaveBeenCalled();
+    expect(screen.getByText("Client")).toBeTruthy();
+  });
+
+  it("sans lien, une seule fiche à cette adresse : on la retrouve par l'adresse", async () => {
+    getSubmissionDetailAction.mockResolvedValue(soumission({ unifiedType: "audit" }));
+    fichesDeLAdresse.mockResolvedValue([
+      { id: "cli-1", numero: "N1", raisonSociale: "Atelier Martin", statut: "devis_envoye" },
+    ]);
+
+    await afficher();
+
+    expect(screen.getByText("Devis envoyé")).toBeTruthy();
+    expect(screen.getByText(/Créer le devis/)).toBeTruthy();
+  });
+
+  it("plusieurs fiches à cette adresse : « à trancher », aucun devis proposé", async () => {
+    getSubmissionDetailAction.mockResolvedValue(soumission({ unifiedType: "audit" }));
+    fichesDeLAdresse.mockResolvedValue([
+      { id: "a", numero: "N1", raisonSociale: "A", statut: "prospect" },
+      { id: "b", numero: "N2", raisonSociale: "B", statut: "client_actif" },
+    ]);
+
+    await afficher();
+
+    expect(screen.getByText(/à trancher/i)).toBeTruthy();
+    expect(screen.queryByText(/Créer le devis/)).toBeNull();
   });
 
   it("le bloc de suivi s'appelle « Suivi », plus « Workflow admin »", async () => {
