@@ -19,6 +19,7 @@
 // 2026-05-20). La V1 (src/components/admin/AdminSidebar.tsx) a été SUPPRIMÉE
 // le 2026-06-27 (code mort : aucun import, aucun JSX, styles CSS dédiés morts).
 
+import { effacerTousLesBrouillons } from "@/components/admin/contacts/brouillon-reponse";
 import { useEffect, useState, useMemo } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -1392,7 +1393,11 @@ export function AdminSidebarNav({
                 ) : null}
               </Link>
               {!collapsed && logoutAction ? (
-                <form action={logoutAction} className="shrink-0">
+                <form
+                  action={logoutAction}
+                  onSubmit={effacerTousLesBrouillons}
+                  className="shrink-0"
+                >
                   <button
                     type="submit"
                     aria-label="Se déconnecter"

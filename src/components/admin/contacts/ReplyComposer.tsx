@@ -1,15 +1,36 @@
 "use client";
-// use-client: composer modal interactif (états locaux subject/body + submit).
-// Sprint Notif Infra 2026-05-26 / fix P1-3 audit 2026-05-27 — preview live
-// du markdown léger à droite du textarea.
+// use-client: composeur modal interactif (états locaux, éditeur, aperçu, brouillon navigateur).
+// L'éditeur est chargé à l'ouverture (`next/dynamic`) : il n'alourdit pas le reste de la console.
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import type { JSONContent } from "@tiptap/react";
 import {
   replyToSubmissionAction,
   retryFailedReplyAction,
   getReplyDeliveryStatusAction,
+  apercuReponseAction,
 } from "@/features/admin-submissions/reply-actions";
+import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
+import { analyserCorps, corpsEstVide } from "@/lib/email/corps-reponse";
+import { estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
+import {
+  ecrireBrouillon,
+  effacerBrouillon,
+  lireBrouillon,
+  type BrouillonReponse,
+} from "./brouillon-reponse";
+import { MODELES_REPONSE, type ValeurModele } from "./modeles-reponse";
+
+const EditeurReponse = dynamic(() => import("./EditeurReponse"), {
+  ssr: false,
+  loading: () => (
+    <p role="status" className="text-sm text-[color:var(--color-admin-fg-muted)]">
+      Chargement de l&apos;éditeur…
+    </p>
+  ),
+});
 
 /** Machine d'états de l'envoi d'une réponse (feedback honnête à l'admin). */
 type ReplyUiState =
@@ -30,75 +51,25 @@ const REPLY_ERROR_LABELS: Record<string, string> = {
   forbidden: "Droits insuffisants.",
   not_found: "Réponse introuvable.",
   not_retryable: "Cette réponse n'est pas rejouable.",
+  corps_vide: "Le message est vide.",
+  corps_invalide: "Le message contient une mise en forme que l'envoi ne sait pas rendre.",
 };
 function replyErrorLabel(code: string): string {
   return REPLY_ERROR_LABELS[code] ?? `Échec de l'envoi (${code}).`;
 }
 
-/**
- * Rendu inline du markdown léger pour la preview composer. Mêmes règles que
- * le template email (`src/lib/email/templates/submission-reply.tsx`) :
- * paragraphes séparés double-newline, **bold**, *italic*, [label](url).
- */
-function renderMarkdownPreview(text: string): React.ReactNode {
-  const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
-  const boldRegex = /\*\*([^*]+)\*\*/g;
-  const italicRegex = /(?<!\*)\*([^*]+)\*(?!\*)/g;
-  type Part = { type: "text" | "bold" | "italic" | "link"; value: string; href?: string };
+const dateParis = (ms: number): string =>
+  new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(new Date(ms));
 
-  const paragraphs = text.split(/\n\s*\n/).filter((p) => p.trim().length > 0);
-  return paragraphs.map((para, pi) => {
-    let parts: Part[] = [{ type: "text", value: para }];
-    const apply = (regex: RegExp, kind: "bold" | "italic" | "link") => {
-      const next: Part[] = [];
-      for (const p of parts) {
-        if (p.type !== "text") {
-          next.push(p);
-          continue;
-        }
-        let lastIdx = 0;
-        let m: RegExpExecArray | null;
-        regex.lastIndex = 0;
-        while ((m = regex.exec(p.value)) !== null) {
-          if (m.index > lastIdx)
-            next.push({ type: "text", value: p.value.slice(lastIdx, m.index) });
-          if (kind === "link") {
-            next.push({ type: "link", value: m[1] ?? "", href: m[2] ?? "" });
-          } else {
-            next.push({ type: kind, value: m[1] ?? "" });
-          }
-          lastIdx = m.index + m[0].length;
-        }
-        if (lastIdx < p.value.length) next.push({ type: "text", value: p.value.slice(lastIdx) });
-      }
-      parts = next;
-    };
-    apply(linkRegex, "link");
-    apply(boldRegex, "bold");
-    apply(italicRegex, "italic");
-    return (
-      <p key={pi} className="mb-3 whitespace-pre-line last:mb-0">
-        {parts.map((p, i) => {
-          if (p.type === "bold") return <strong key={i}>{p.value}</strong>;
-          if (p.type === "italic") return <em key={i}>{p.value}</em>;
-          if (p.type === "link" && p.href) {
-            return (
-              <a
-                key={i}
-                href={p.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[color:var(--color-admin-info)] underline"
-              >
-                {p.value}
-              </a>
-            );
-          }
-          return <span key={i}>{p.value}</span>;
-        })}
-      </p>
-    );
-  });
+/** Vrai si le document de l'éditeur contient du texte. */
+function aDuTexte(doc: JSONContent | null): boolean {
+  if (!doc) return false;
+  const r = analyserCorps(doc);
+  return r.ok ? !corpsEstVide(r.corps) : true;
 }
 
 const MESSAGE_PERTE_BROUILLON = "Fermer sans envoyer ? Le message en cours sera perdu.";
@@ -111,23 +82,6 @@ interface Props {
   readonly defaultSubject?: string;
 }
 
-const TEMPLATES = [
-  { value: "default", label: "Réponse par défaut", body: "" },
-  {
-    value: "audit_followup",
-    label: "Suivi audit",
-    body: "Bonjour,\n\nMerci pour votre demande d'audit IA. Je reviens vers vous pour planifier un premier échange et cadrer le périmètre.\n\nQuelles sont vos disponibilités cette semaine pour un appel de 45 minutes ?\n\nCordialement,",
-  },
-  {
-    value: "intervention_followup",
-    label: "Suivi intervention",
-    body: "Bonjour,\n\nMerci pour votre demande d'intervention. Je vous propose les créneaux suivants :\n\n- ...\n- ...\n- ...\n\nDites-moi celui qui vous convient le mieux.\n\nCordialement,",
-  },
-  { value: "custom", label: "Personnalisée", body: "" },
-] as const;
-
-type TemplateValue = (typeof TEMPLATES)[number]["value"];
-
 export function ReplyComposer({
   submissionId,
   contactName,
@@ -135,17 +89,28 @@ export function ReplyComposer({
   defaultSubject,
 }: Props): React.ReactElement {
   const router = useRouter();
+  const sujetParDefaut = defaultSubject ?? "Re: votre demande Axion-IA";
   const [open, setOpen] = useState(false);
-  const [template, setTemplate] = useState<TemplateValue>("default");
-  const [subject, setSubject] = useState(defaultSubject ?? "Re: votre demande Axion-IA");
-  const [body, setBody] = useState("");
+  const [template, setTemplate] = useState<ValeurModele>("default");
+  const [subject, setSubject] = useState(sujetParDefaut);
+  const [body, setBody] = useState<JSONContent | null>(null);
+  /** Change à chaque remplacement du contenu depuis l'extérieur (modèle, brouillon repris). */
+  const [versionEditeur, setVersionEditeur] = useState(0);
   const [internalNote, setInternalNote] = useState("");
+  const [brouillonRepris, setBrouillonRepris] = useState<number | null>(null);
+  // Résultat de l'aperçu, avec la saisie (`cle`) qu'il a servie : si la saisie a changé depuis,
+  // l'aperçu affiché est « en préparation » (calculé au rendu, sans état à resynchroniser).
+  const [apercuRendu, setApercuRendu] = useState<{
+    cle: string;
+    html: string | null;
+  } | null>(null);
   const [, startTransition] = useTransition();
   const [state, setState] = useState<ReplyUiState>({ phase: "idle" });
+  const dernierEnvoiAccepte = useRef(false);
 
-  // Le vrai « ✓ envoyée » vient du worker (envoi asynchrone). Tant qu'on est
-  // « queued », on interroge le statut réel toutes les 2 s (max ~12 s) jusqu'à
-  // sent/delivered (succès) ou failed/bounced (erreur). Au-delà → « en arrière-plan ».
+  // Le vrai « Partie » vient du worker (envoi asynchrone). Tant qu'on est « queued », on
+  // interroge le statut réel toutes les 2 s (max ~12 s) jusqu'à sent/delivered (succès) ou
+  // failed/bounced (erreur). Au-delà → « en arrière-plan ».
   useEffect(() => {
     if (state.phase !== "queued" || state.background) return;
     const replyId = state.replyId;
@@ -174,27 +139,101 @@ export function ReplyComposer({
     };
   }, [state, router]);
 
+  // Brouillon : repris à l'ouverture, réécrit à chaque frappe tant que rien n'est parti.
+  function ouvrir() {
+    const b = lireBrouillon(submissionId);
+    if (b && (aDuTexte(b.corps as JSONContent | null) || b.note.trim() !== "")) {
+      setBody((b.corps as JSONContent | null) ?? null);
+      setSubject(b.sujet || sujetParDefaut);
+      setInternalNote(b.note);
+      setTemplate((b.modele as ValeurModele) ?? "default");
+      setBrouillonRepris(b.enregistreLe);
+      setVersionEditeur((v) => v + 1);
+    }
+    setOpen(true);
+  }
+
+  useEffect(() => {
+    if (!open || dernierEnvoiAccepte.current) return;
+    if (state.phase !== "idle" && state.phase !== "failed") return;
+    if (!aDuTexte(body) && internalNote.trim() === "") {
+      effacerBrouillon(submissionId);
+      return;
+    }
+    const b: BrouillonReponse = {
+      corps: body,
+      sujet: subject,
+      note: internalNote,
+      modele: template,
+      enregistreLe: Date.now(),
+    };
+    ecrireBrouillon(submissionId, b);
+  }, [open, body, subject, internalNote, template, state.phase, submissionId]);
+
+  // Aperçu : le HTML est fabriqué par le serveur, avec la fonction même de l'envoi.
+  const cleApercu = JSON.stringify([body, subject]);
+  const apercuVide = !aDuTexte(body);
+  useEffect(() => {
+    if (!open || apercuVide) return;
+    let annule = false;
+    const minuterie = setTimeout(async () => {
+      const r = await apercuReponseAction({ submissionId, subject, corps: body }).catch(() => null);
+      if (annule) return;
+      setApercuRendu({ cle: cleApercu, html: r && r.ok ? r.html : null });
+    }, 600);
+    return () => {
+      annule = true;
+      clearTimeout(minuterie);
+    };
+  }, [open, apercuVide, cleApercu, body, subject, submissionId]);
+  const apercu: { etat: "vide" | "calcul" | "erreur" } | { etat: "pret"; html: string } = apercuVide
+    ? { etat: "vide" }
+    : apercuRendu && apercuRendu.cle === cleApercu
+      ? apercuRendu.html === null
+        ? { etat: "erreur" }
+        : { etat: "pret", html: apercuRendu.html }
+      : { etat: "calcul" };
+
   const inputsDisabled =
     state.phase === "sending" || state.phase === "queued" || state.phase === "sent";
 
-  function onTemplateChange(value: TemplateValue) {
+  function onTemplateChange(value: ValeurModele) {
+    const modele = MODELES_REPONSE.find((x) => x.value === value);
+    if (!modele) return;
+    // Jamais d'écrasement silencieux d'un texte tapé.
+    if (
+      modele.corps &&
+      aDuTexte(body) &&
+      !window.confirm("Remplacer le texte déjà écrit par ce modèle ?")
+    ) {
+      return;
+    }
     setTemplate(value);
-    const t = TEMPLATES.find((x) => x.value === value);
-    if (t && t.body) setBody(t.body);
+    if (modele.corps) {
+      setBody(modele.corps);
+      setVersionEditeur((v) => v + 1);
+    }
   }
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!aDuTexte(body)) {
+      setState({ phase: "failed", message: replyErrorLabel("corps_vide") });
+      return;
+    }
     setState({ phase: "sending" });
     startTransition(async () => {
       const r = await replyToSubmissionAction({
         submissionId,
         subject,
-        bodyMarkdown: body,
+        corps: body,
         template,
         ...(internalNote ? { internalNote } : {}),
       });
       if (r.ok) {
+        // Le brouillon n'est effacé qu'ici : jamais avant que le serveur ait accepté.
+        dernierEnvoiAccepte.current = true;
+        effacerBrouillon(submissionId);
         setState({ phase: "queued", replyId: r.replyId });
         router.refresh();
       } else {
@@ -228,19 +267,23 @@ export function ReplyComposer({
   function demanderFermeture() {
     const brouillonEnCours =
       (state.phase === "idle" || state.phase === "failed") &&
-      (body.trim() !== "" || internalNote.trim() !== "");
+      (aDuTexte(body) || internalNote.trim() !== "");
     if (brouillonEnCours && !window.confirm(MESSAGE_PERTE_BROUILLON)) return;
     onClose();
   }
 
   function onClose() {
-    // 🔴 Fermer VIDE le brouillon : la confirmation dit « le message sera
-    // perdu », et un message envoyé ne doit pas réapparaître prérempli (il
-    // partirait une seconde fois). Les seuls appels à `onClose` sont la
-    // fermeture confirmée et la fermeture après envoi.
-    setBody("");
+    // 🔴 Fermer VIDE le brouillon : la confirmation dit « le message sera perdu », et un
+    // message envoyé ne doit pas réapparaître prérempli (il partirait une seconde fois). Les
+    // seuls appels à `onClose` sont la fermeture confirmée et la fermeture après envoi.
+    effacerBrouillon(submissionId);
+    dernierEnvoiAccepte.current = false;
+    setBody(null);
+    setVersionEditeur((v) => v + 1);
     setInternalNote("");
+    setSubject(sujetParDefaut);
     setTemplate("default");
+    setBrouillonRepris(null);
     setState({ phase: "idle" });
     setOpen(false);
     router.refresh();
@@ -248,11 +291,13 @@ export function ReplyComposer({
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="admin-button">
+      <button type="button" onClick={ouvrir} className="admin-button">
         Répondre
       </button>
     );
   }
+
+  const incertain = state.phase === "failed" && estIssueInconnue(state.message);
 
   return (
     <div
@@ -276,6 +321,12 @@ export function ReplyComposer({
         </h2>
         <p className="mt-1 text-sm text-[color:var(--color-admin-fg-muted)]">{contactEmail}</p>
 
+        {brouillonRepris !== null && (
+          <p role="status" className="admin-alert admin-alert-info mt-3">
+            Brouillon du {dateParis(brouillonRepris)} repris.
+          </p>
+        )}
+
         <form onSubmit={onSubmit} className="admin-form mt-4 space-y-4">
           <div className="admin-field">
             <label htmlFor="reply-template" className="admin-label">
@@ -284,11 +335,11 @@ export function ReplyComposer({
             <select
               id="reply-template"
               value={template}
-              onChange={(e) => onTemplateChange(e.target.value as TemplateValue)}
+              onChange={(e) => onTemplateChange(e.target.value as ValeurModele)}
               className="admin-input"
               disabled={inputsDisabled}
             >
-              {TEMPLATES.map((t) => (
+              {MODELES_REPONSE.map((t) => (
                 <option key={t.value} value={t.value}>
                   {t.label}
                 </option>
@@ -312,33 +363,32 @@ export function ReplyComposer({
           </div>
 
           <div className="admin-field">
-            <label htmlFor="reply-body" className="admin-label">
-              Message{" "}
-              <span className="text-xs">(markdown léger : **gras**, *italique*, [lien](url))</span>
-            </label>
+            <span id="reply-body-label" className="admin-label">
+              Message
+            </span>
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-              <textarea
+              <EditeurReponse
+                key={versionEditeur}
                 id="reply-body"
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-                rows={12}
-                maxLength={50_000}
-                required
-                className="admin-input admin-textarea admin-input-mono"
+                contenuInitial={body}
+                onChange={setBody}
                 disabled={inputsDisabled}
-                aria-describedby="reply-body-preview"
               />
               <div
                 id="reply-body-preview"
                 aria-label="Aperçu du message"
-                className="rounded-lg border border-[color:var(--color-admin-border-default)] bg-[color:var(--color-admin-bg-subtle)] p-4 text-sm leading-relaxed"
+                className="rounded-lg border border-[color:var(--color-admin-border-default)] bg-[color:var(--color-admin-bg-subtle)] p-2 text-sm"
               >
-                {body.trim() === "" ? (
-                  <p className="text-[color:var(--color-admin-fg-muted)] italic">
-                    L&apos;aperçu apparaîtra ici (markdown léger rendu).
-                  </p>
+                {apercu.etat === "pret" ? (
+                  <LecteurEmail html={apercu.html} liensOuvrables titre="Aperçu du message" />
                 ) : (
-                  renderMarkdownPreview(body)
+                  <p className="p-2 text-[color:var(--color-admin-fg-muted)] italic">
+                    {apercu.etat === "calcul"
+                      ? "Préparation de l'aperçu…"
+                      : apercu.etat === "erreur"
+                        ? "Aperçu indisponible pour le moment. L'envoi reste possible."
+                        : "L'aperçu apparaîtra ici : c'est l'e-mail tel que la personne le recevra."}
+                  </p>
                 )}
               </div>
             </div>
@@ -363,16 +413,18 @@ export function ReplyComposer({
             <p role="status" aria-live="polite" className="admin-alert admin-alert-info">
               {state.background
                 ? "Réponse enregistrée. L'envoi se poursuit en arrière-plan — voir l'historique ci-dessous."
-                : "Réponse enregistrée, envoi en cours…"}
+                : "En attente d'envoi : la réponse est enregistrée."}
             </p>
           )}
           {state.phase === "sent" && (
             <p role="status" aria-live="polite" className="admin-alert admin-alert-success">
-              Réponse envoyée à {contactName}.
+              Partie : la réponse à {contactName} a été acceptée par notre service d&apos;envoi.
+              Cela ne prouve pas encore qu&apos;elle est arrivée.
             </p>
           )}
           {state.phase === "failed" && (
             <p role="alert" className="admin-alert admin-alert-error">
+              {incertain ? "Envoi incertain : à vérifier avant de renvoyer. " : ""}
               {state.message}
             </p>
           )}
@@ -388,7 +440,7 @@ export function ReplyComposer({
                 <button type="button" onClick={demanderFermeture} className="admin-button-ghost">
                   Fermer
                 </button>
-                {state.replyId ? (
+                {incertain ? null : state.replyId ? (
                   <button
                     type="button"
                     onClick={() => onRetry(state.replyId as string)}
