@@ -1,5 +1,5 @@
 // Parcours 20 — « Mon kit réseaux » (4e famille de « Mes supports »), lien signé. À 320 px et à 1280 px :
-// la famille se voit dans le hub, la page parcours montre un onglet par réseau, ses textes, le lien de la page,
+// la famille se voit dans le hub avec ses visuels, la page montre toutes les images par réseau, ses textes, le lien de la page,
 // les images du réseau choisi (PNG téléchargeables) et le prompt ; aucun défilement horizontal, corps ≥ 18 px,
 // cibles ≥ 44 px. Demande le serveur lancé avec APPORTEUR_KIT_RESEAUX_ENABLED=true (et les interrupteurs du
 // parcours 19) et E2E_KIT_RESEAUX=1 ; sinon la spec se saute. Données 100 % fictives (bac à sable seulement).
@@ -29,7 +29,14 @@ for (const largeur of [320, 1280] as const) {
       await expect(page.getByRole("heading", { name: "Mon kit réseaux", level: 2 })).toBeVisible({
         timeout: 120_000,
       });
-      await page.getByRole("link", { name: "Ouvrir le kit" }).click();
+      // Les visuels se voient déjà dans le hub : bannière (ou publication) et photo de profil par réseau.
+      for (const r of ["facebook", "instagram", "linkedin", "tiktok"])
+        await expect(page.locator(`[data-kit-visuels] [data-reseau="${r}"]`)).toBeVisible();
+      await expect(page.locator("[data-kit-visuels] img").first()).toHaveAttribute(
+        "loading",
+        "lazy",
+      );
+      await page.getByRole("link", { name: "Tout le kit : images, étapes, textes" }).click();
       await expect(page.getByRole("heading", { name: "Mon kit réseaux", level: 1 })).toBeVisible();
     });
 
@@ -41,8 +48,20 @@ for (const largeur of [320, 1280] as const) {
       await expect(page.getByRole("heading", { name: "Mon kit réseaux", level: 1 })).toBeVisible({
         timeout: 120_000,
       });
-      for (const n of ["Facebook", "Instagram", "LinkedIn", "TikTok"])
-        await expect(page.locator(`[data-onglet]`).filter({ hasText: n }).first()).toBeVisible();
+      // Aucun onglet à ouvrir : les images de chaque réseau sont là tout de suite (ni Google ni YouTube).
+      for (const r of ["facebook", "instagram", "linkedin", "tiktok"])
+        await expect(page.locator(`[data-visuels-reseaux] [data-reseau="${r}"]`)).toBeVisible();
+      await expect(
+        page.locator('[data-reseau="google-business"], [data-reseau="youtube"]'),
+      ).toHaveCount(0);
+      // Aucune image plus large que l'écran.
+      const tropLarges = await page
+        .locator("main img")
+        .evaluateAll(
+          (imgs) =>
+            imgs.filter((i) => i.getBoundingClientRect().right > window.innerWidth + 1).length,
+        );
+      expect(tropLarges, "image plus large que l'écran").toBe(0);
       await expect(page.locator("[data-champ]").first()).toContainText("Axion-IA.com");
       await expect(page.locator("[data-lien-page]")).toHaveValue(/\/fr\/equipe\/[a-z0-9-]+$/);
       await expect(page.locator("[data-prompt-photo]")).toContainText(
@@ -70,7 +89,10 @@ for (const largeur of [320, 1280] as const) {
       await page.goto(`${base()}/supports/kit-reseaux?reseau=instagram`, {
         waitUntil: "domcontentloaded",
       });
-      const liens = await page.getByRole("link", { name: "Télécharger l'image" }).all();
+      const liens = await page
+        .locator('[data-visuels-reseaux] [data-reseau="instagram"]')
+        .getByRole("link", { name: "Télécharger l'image" })
+        .all();
       expect(liens.length, "aucun lien « Télécharger l'image »").toBeGreaterThan(0);
       for (const lien of liens) {
         const href = (await lien.getAttribute("href")) ?? "";
