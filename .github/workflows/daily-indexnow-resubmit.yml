@@ -70,7 +70,7 @@ jobs:
       # remis à zéro, et les URL « reportées (plafond) » sortiraient de la fenêtre de 26 h avant
       # d'être envoyées. Clé tournante : on restaure le dernier état, on en sauvegarde un neuf.
       - name: Restore IndexNow state
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .indexnow-etat
           key: indexnow-etat-${{ github.run_id }}
@@ -97,7 +97,7 @@ jobs:
 
       - name: Save IndexNow state
         if: ${{ !cancelled() }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .indexnow-etat
           key: indexnow-etat-${{ github.run_id }}
