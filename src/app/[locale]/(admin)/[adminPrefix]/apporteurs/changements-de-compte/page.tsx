@@ -17,6 +17,8 @@ import {
   listerDemandesConsole,
 } from "@/features/apporteurs-reseau/requetes-changements-iban";
 import { gardePage } from "@/server/auth/garde-page";
+import { ComptesBancairesV10 } from "@/components/admin/apporteurs/v10/argent/ComptesBancairesV10";
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +42,8 @@ export default async function ChangementsDeComptePage({
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const etat = etatConsole();
   const lignes = await listerDemandesConsole();
+  if (consoleV10Active())
+    return <ComptesBancairesV10 adminPrefix={adminPrefix} lignes={lignes} etat={etat} />;
   const base = `/fr/${adminPrefix}/apporteurs/changements-de-compte`;
   return (
     <AdminPageShell width="wide">

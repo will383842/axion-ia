@@ -10,6 +10,10 @@
  * Prisma seul (pas d'`@/auth`, pas de rendu) : fail-soft, chaque compteur retombe à 0.
  */
 
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
+import { origineEnBase } from "@/features/apporteurs-reseau/expiration-lien";
+import { lireAppelsListe } from "@/features/commercial-application/appels-relance-lecture";
+import { AUCUN_APPEL, estAAppeler } from "@/lib/commercial-application/a-appeler";
 import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
 import { idsRetires } from "@/features/apporteurs-reseau/retrait";
 import { prisma } from "@/lib/prisma";
@@ -20,6 +24,8 @@ export interface ApporteursNavCounts {
   propositions: number;
   pieces: number;
   virements: number;
+  /** Candidats à appeler (lot DS-20) : clé présente SEULEMENT console V10 allumée. */
+  aAppeler?: number;
 }
 
 export const APPORTEURS_NAV_VIDES: ApporteursNavCounts = {
@@ -30,7 +36,7 @@ export const APPORTEURS_NAV_VIDES: ApporteursNavCounts = {
 };
 
 export async function compterApporteursNav(
-  _maintenant: Date = new Date(),
+  maintenant: Date = new Date(),
 ): Promise<ApporteursNavCounts> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return APPORTEURS_NAV_VIDES;
   // Les pièces d'un apporteur RETIRÉ du réseau ne comptent pas dans la pastille (relecture de
@@ -55,7 +61,33 @@ export async function compterApporteursNav(
       .catch(() => 0),
     virementsAFaire().catch(() => 0),
   ]);
-  return { presentations, propositions, pieces, virements };
+  if (!consoleV10Active()) return { presentations, propositions, pieces, virements };
+  const aAppeler = await candidatsAAppeler(retires, maintenant).catch(() => 0);
+  return { presentations, propositions, pieces, virements, aAppeler };
+}
+
+/**
+ * Les candidats dont le contrat est parti depuis 10 jours sans signature, ou dont le rappel prévu
+ * est arrivé : la même sélection que l'alerte du passage quotidien (`etapeAAppeler`) et que
+ * l'onglet « À appeler » de la liste, sans le plancher de retard (la liste montre aussi les
+ * retards). Aucun nom, aucune note : un nombre. Lu seulement console V10 allumée.
+ */
+async function candidatsAAppeler(retires: ReadonlySet<string>, maintenant: Date): Promise<number> {
+  const candidats = await prisma.apporteurReseau.findMany({
+    where: { statut: "dossier_en_cours", signeParApporteurAt: null, effaceLe: null },
+    select: { id: true, submissionId: true },
+  });
+  const actifs = candidats.filter((c) => !retires.has(c.id));
+  if (actifs.length === 0) return 0;
+  const appels = await lireAppelsListe(actifs.map((c) => c.id));
+  let n = 0;
+  for (const c of actifs) {
+    const origine = await origineEnBase(c.id, c.submissionId, { partisSeulement: true });
+    if (!origine) continue;
+    const etape = { type: "contrat-envoye", le: origine } as const;
+    if (estAAppeler(etape, appels.get(c.id) ?? AUCUN_APPEL, maintenant)) n += 1;
+  }
+  return n;
 }
 
 async function virementsAFaire(): Promise<number> {

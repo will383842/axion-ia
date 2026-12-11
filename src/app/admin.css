@@ -3544,3 +3544,36 @@ a.admin-card-inline {
     margin-bottom: 8px;
   }
 }
+
+/* =============================================================
+ * PEAU APPORTEURS V10 (lot DS-19) — console des apporteurs, interrupteur
+ * APPORTEUR_CONSOLE_V10_ENABLED. Posée avec `admin-ton-dossier admin-ton-apporteurs` par
+ * les layouts des apporteurs et des candidats. UN seul bloc ; toutes les règles sont
+ * rooted sous `.admin-ton-apporteurs-v10`, aucune ne vise un autre sélecteur. Corps 15 px,
+ * badges 15 px, cibles de 44 px, fonds de sections alternés ivoire, sable, blanc (jetons de
+ * la charte) ; aucune couleur en dur. L'ombre douce est celle de `.admin-ton-dossier`.
+ * =============================================================*/
+@layer admin-tokens {
+  .admin-ton-apporteurs-v10 {
+    --text-admin-md: 15px;
+    --text-admin-xs: 15px;
+    --text-admin-sm: 15px;
+    --control-admin-h-sm: 44px;
+    --control-admin-h-md: 44px;
+    --control-admin-h-lg: 48px;
+    --fond-section-ivoire: var(--color-bg);
+    --fond-section-sable: var(--color-sand);
+    --fond-section-blanc: var(--color-paper);
+  }
+}
+/* Fonds de sections alternés : ivoire, sable, blanc, pour les <section> posées directement
+   dans la peau (jamais un fond sur un élément de formulaire ou de tableau). */
+.admin-ton-apporteurs-v10 > section:nth-of-type(3n + 1) {
+  background-color: var(--fond-section-ivoire);
+}
+.admin-ton-apporteurs-v10 > section:nth-of-type(3n + 2) {
+  background-color: var(--fond-section-sable);
+}
+.admin-ton-apporteurs-v10 > section:nth-of-type(3n) {
+  background-color: var(--fond-section-blanc);
+}

@@ -59,6 +59,10 @@ import { ouvrirRibAVirerAction } from "@/features/apporteurs-reseau/actions-comm
 import { changementIbanActif } from "@/features/apporteurs-reseau/interrupteur-changement-iban";
 import { enrichirVirements } from "@/features/apporteurs-reseau/virement-compte";
 import { gardePage } from "@/server/auth/garde-page";
+import { OngletsCommissions } from "@/components/admin/apporteurs/v10/argent/OngletsCommissions";
+import { statutDemande } from "@/components/admin/apporteurs/v10/argent/regroupement";
+import { TiroirVerse } from "@/components/admin/apporteurs/v10/argent/TiroirVerse";
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import type { StatutCommissionApporteur } from "../../../../../../../prisma/generated/client";
 
 export const dynamic = "force-dynamic";
@@ -190,8 +194,10 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   const maintenant = new Date();
   const jour = jourParis(maintenant);
   const comptes = await compterCommissions();
+  const v10 = consoleV10Active();
   const ongletDefaut = comptes.a_qualifier > 0 ? "a_qualifier" : "due";
-  const onglet = ONGLETS.find((o) => o.cle === sp.statut)?.cle ?? ongletDefaut;
+  const statutLu = v10 ? statutDemande(sp.statut, comptes) : sp.statut;
+  const onglet = ONGLETS.find((o) => o.cle === statutLu)?.cle ?? ongletDefaut;
   const pages = Math.max(1, Math.ceil(comptes[onglet] / COMMISSIONS_PAR_PAGE));
   const page = Math.min(pages, Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1));
   const [lignes, virements] = await Promise.all([
@@ -236,22 +242,24 @@ export default async function CommissionsApporteursPage({ params, searchParams }
       ) : null}
 
       {/* Quatre cartes = quatre statuts ; les trois autres statuts sont les onglets plus bas. */}
-      <div className="grid grid-cols-2 gap-[var(--space-admin-3)] md:grid-cols-4">
-        {CARTES.map((cle) => {
-          const o = ONGLETS.find((x) => x.cle === cle)!;
-          return (
-            <AdminStatCard
-              key={cle}
-              label={cle === "due" ? "Dues" : o.libelle}
-              value={comptes[cle]}
-              href={`${base}?statut=${cle}`}
-              {...(onglet === cle
-                ? { className: "ring-2 ring-[color:var(--color-admin-accent)]" }
-                : {})}
-            />
-          );
-        })}
-      </div>
+      {v10 ? null : (
+        <div className="grid grid-cols-2 gap-[var(--space-admin-3)] md:grid-cols-4">
+          {CARTES.map((cle) => {
+            const o = ONGLETS.find((x) => x.cle === cle)!;
+            return (
+              <AdminStatCard
+                key={cle}
+                label={cle === "due" ? "Dues" : o.libelle}
+                value={comptes[cle]}
+                href={`${base}?statut=${cle}`}
+                {...(onglet === cle
+                  ? { className: "ring-2 ring-[color:var(--color-admin-accent)]" }
+                  : {})}
+              />
+            );
+          })}
+        </div>
+      )}
 
       {aAttribuer.length > 0 ? (
         // Contrat 2.6 (art. 3.1) : une commande sans attribution exacte n'est jamais perdue en
@@ -291,6 +299,16 @@ export default async function CommissionsApporteursPage({ params, searchParams }
             {virements.map((v) => {
               const e = enrichis.get(v.numero);
               const gel = e?.gel ?? null;
+              const verser = (
+                <VerserForm
+                  apporteurId={v.apporteurId}
+                  numero={v.numero}
+                  montant={euros(v.totalCents)}
+                  fin4Exigee={controleFin4 || e?.precedentFin4 != null}
+                  compteFin4={e?.compteFin4 ?? null}
+                  precedentFin4={e?.precedentFin4 ?? null}
+                />
+              );
               return (
                 <li
                   key={v.numero}
@@ -343,14 +361,11 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                           RIB. Cette ouverture est enregistrée.
                         </p>
                       </form>
-                      <VerserForm
-                        apporteurId={v.apporteurId}
-                        numero={v.numero}
-                        montant={euros(v.totalCents)}
-                        fin4Exigee={controleFin4 || e?.precedentFin4 != null}
-                        compteFin4={e?.compteFin4 ?? null}
-                        precedentFin4={e?.precedentFin4 ?? null}
-                      />
+                      {v10 ? (
+                        <TiroirVerse montant={euros(v.totalCents)}>{verser}</TiroirVerse>
+                      ) : (
+                        verser
+                      )}
                     </div>
                   ) : null}
                 </li>
@@ -360,15 +375,19 @@ export default async function CommissionsApporteursPage({ params, searchParams }
         )}
       </AdminBloc>
 
-      <AdminFilterTabs
-        current={CARTES.includes(onglet) ? "" : onglet}
-        options={ONGLETS.filter((o) => !CARTES.includes(o.cle)).map((o) => ({
-          value: o.cle,
-          label: o.libelle,
-          href: `${base}?statut=${o.cle}`,
-          count: comptes[o.cle],
-        }))}
-      />
+      {v10 ? (
+        <OngletsCommissions base={base} comptes={comptes} statutActif={onglet} />
+      ) : (
+        <AdminFilterTabs
+          current={CARTES.includes(onglet) ? "" : onglet}
+          options={ONGLETS.filter((o) => !CARTES.includes(o.cle)).map((o) => ({
+            value: o.cle,
+            label: o.libelle,
+            href: `${base}?statut=${o.cle}`,
+            count: comptes[o.cle],
+          }))}
+        />
+      )}
 
       {lignes.length === 0 ? (
         <p className="text-[color:var(--color-admin-fg-muted)]">Rien ici.</p>
