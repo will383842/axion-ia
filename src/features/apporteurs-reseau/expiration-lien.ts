@@ -121,3 +121,64 @@ export async function origineEnBase(
     : [];
   return origineDuLien([...lien, ...retenu]);
 }
+
+/**
+ * Comme `origineEnBase`, pour plusieurs candidats à la fois : DEUX requêtes groupées au total
+ * (`entityId in [...]`) au lieu de une à deux par candidat. Même résultat, candidat par candidat :
+ * les 20 envois les plus récents du lien et les 5 plus récents de l'issue retenue, passés à
+ * `origineDuLien`. Sert le compteur de la barre latérale, lu à chaque page.
+ */
+export async function origineEnBaseGroupee(
+  candidats: ReadonlyArray<{ id: string; submissionId: string | null }>,
+  options: { readonly partisSeulement?: boolean } = {},
+): Promise<Map<string, Date | null>> {
+  const resultat = new Map<string, Date | null>();
+  if (candidats.length === 0) return resultat;
+  const statut: Pick<Prisma.EmailLogWhereInput, "status" | "sentAt"> = options.partisSeulement
+    ? { status: "sent", sentAt: { not: null } }
+    : { status: { not: "failed" } };
+  const select = {
+    status: true,
+    sentAt: true,
+    createdAt: true,
+    jobId: true,
+    entityId: true,
+  } as const;
+  const submissions = [
+    ...new Set(candidats.flatMap((c) => (c.submissionId ? [c.submissionId] : []))),
+  ];
+  const [liens, retenus] = await Promise.all([
+    prisma.emailLog.findMany({
+      where: {
+        template: "apporteur-dossier-lien",
+        entityType: "ApporteurReseau",
+        entityId: { in: candidats.map((c) => c.id) },
+        ...statut,
+      },
+      orderBy: { createdAt: "desc" },
+      select,
+    }),
+    submissions.length === 0
+      ? Promise.resolve([])
+      : prisma.emailLog.findMany({
+          where: {
+            template: "apporteur-issue-retenu",
+            entityType: "Submission",
+            entityId: { in: submissions },
+            ...statut,
+          },
+          orderBy: { createdAt: "desc" },
+          select,
+        }),
+  ]);
+  const parEntite = (lignes: typeof liens, id: string, max: number) =>
+    lignes.filter((l) => l.entityId === id).slice(0, max);
+  for (const c of candidats) {
+    const lignes = [
+      ...parEntite(liens, c.id, 20),
+      ...(c.submissionId ? parEntite(retenus, c.submissionId, 5) : []),
+    ];
+    resultat.set(c.id, origineDuLien(lignes));
+  }
+  return resultat;
+}

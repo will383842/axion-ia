@@ -15,7 +15,13 @@
  * connaître la page active. C'est la petite île client `SousNavApporteurs`
  * (`useSelectedLayoutSegments`) qui la lit.
  */
+import { auth } from "@/auth";
 import { SousNavApporteurs } from "@/components/admin/apporteurs/SousNavApporteurs";
+import { NavigationSectionV10 } from "@/components/admin/apporteurs/NavigationSectionV10";
+import { sectionsConsoleV10 } from "@/components/admin/apporteurs/v10/sections";
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
+import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
+import { peutEngager } from "@/server/auth/habilitations";
 
 export default async function ApporteursLayout({
   children,
@@ -25,6 +31,21 @@ export default async function ApporteursLayout({
   params: Promise<{ adminPrefix: string }>;
 }): Promise<React.ReactElement> {
   const { adminPrefix } = await params;
+  // Console V10 (interrupteur éteint par défaut) : sections calculées ici (droits compris), page active lue côté client.
+  if (consoleV10Active()) {
+    const role = ((await auth())?.user as { role?: string | null } | undefined)?.role ?? null;
+    const sections = sectionsConsoleV10({
+      challengesActifs: challengesConsoleActifs(),
+      annee: new Date().getFullYear(),
+      peutFacturer: peutEngager(role, "facturer"),
+    });
+    return (
+      <div className="admin-ton-dossier admin-ton-apporteurs admin-ton-apporteurs-v10">
+        <NavigationSectionV10 adminPrefix={adminPrefix} sections={sections} />
+        {children}
+      </div>
+    );
+  }
   return (
     <div className="admin-ton-dossier admin-ton-apporteurs">
       <SousNavApporteurs base={`/fr/${adminPrefix}/apporteurs`} />

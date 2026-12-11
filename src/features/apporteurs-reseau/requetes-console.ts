@@ -20,6 +20,7 @@ import { lireContenuPiece } from "./pieces-chiffrement";
 import { STATUTS_CUMUL, cumulVigilanceCents, piecesVigilanceConformes } from "./commissions";
 import { lireDossier } from "./donnees";
 import { SEUIL_VIGILANCE_CENTS } from "./regles";
+import { totauxCommissions } from "./totaux-commissions";
 import { idsRetires } from "./retrait";
 import { lireSourceRendezVous, rendezVousNonTenu } from "./statut-rendez-vous";
 
@@ -216,12 +217,7 @@ export async function listerApporteurs(
     statut: a.statut,
     denomination: a.denomination,
     entreprises: a._count.presentations,
-    commissionsDuesCents: a.commissions
-      .filter((c) => c.statut === "due" || c.statut === "en_attente_vigilance")
-      .reduce((s, c) => s + (c.montantCents ?? 0), 0),
-    commissionsVerseesCents: a.commissions
-      .filter((c) => c.statut === "versee")
-      .reduce((s, c) => s + (c.montantCents ?? 0), 0),
+    ...totauxCommissions(a.commissions),
     creeAt: a.creeAt,
     signeParSocieteAt: a.signeParSocieteAt,
     piecesAJuger: parApporteur.get(a.id) ?? 0,
@@ -345,6 +341,8 @@ export async function lireFicheApporteur(id: string) {
     parrainsPossibles: parrains.map((p) => ({ id: p.id, nom: nom(p) })),
     entreprises: presentations as EntrepriseDeLApporteur[],
     commissions: commissions as CommissionDeLApporteur[],
+    /** Mêmes totaux que la liste des apporteurs (`totauxCommissions`) : jamais resommés par un écran. */
+    ...totauxCommissions(commissions),
     /** Cumul vers le seuil de 5 000 € (art. 5.4) et état des deux pièces demandées. */
     vigilance: {
       cumulCents: cumulTtc,
