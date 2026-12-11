@@ -282,18 +282,11 @@ function Tampon({ lieu }: { lieu: string | null | undefined }) {
       aria-hidden="true"
       focusable="false"
     >
-      <circle cx="52" cy="52" r="52" fill="#b23f16" />
-      <circle cx="52" cy="52" r="14" fill="#f7f3ea" />
-      <path
-        d="M45 59 52 44l7 15M47.5 54.5h9"
-        fill="none"
-        stroke="#b23f16"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path id="cercle" d="M16 52a36 36 0 1 1 72 0a36 36 0 1 1-72 0" fill="none" />
-      <text fontSize={taille.toFixed(2)} fontWeight="800" fill="#fff">
+      <circle cx="52" cy="52" r="52" className="sb" />
+      <circle cx="52" cy="52" r="14" className="sc" />
+      <path d="M45 59 52 44l7 15M47.5 54.5h9" className="sp" />
+      <path id="cercle" className="sn" d="M16 52a36 36 0 1 1 72 0a36 36 0 1 1-72 0" />
+      <text fontSize={taille.toFixed(2)} fontWeight="800" className="st">
         <textPath href="#cercle" textLength="218" lengthAdjust="spacing">
           {texte}
         </textPath>

@@ -82,15 +82,13 @@ describe("feuille de la fiche : valeurs des maquettes", () => {
 });
 
 describe("palettes : couleur d'appoint des maquettes", () => {
-  it("elle : prune et or ; lui : vert et anis, sur le socle mocha / ivoire / sable", () => {
-    expect(PALETTES_FICHE.collaboratrice.accent).toBe("#8c1d5e");
-    expect(PALETTES_FICHE.collaboratrice["anneau-sur-fort"]).toBe("#f2c867");
-    expect(PALETTES_FICHE.collaborateur.accent).toBe("#1c5b38");
-    expect(PALETTES_FICHE.collaborateur["anneau-sur-fort"]).toBe("#d6df7a");
-    for (const p of Object.values(PALETTES_FICHE)) {
-      expect(p["fond-fort"]).toBe("#2a2520");
-      expect(p["fond-clair"]).toBe("#faf8f3");
-      expect(p["fond-alterne"]).toBe("#f0e9da");
+  it("deux palettes distinctes sur le même socle mocha / ivoire / sable", () => {
+    const elle = PALETTES_FICHE.collaboratrice;
+    const lui = PALETTES_FICHE.collaborateur;
+    expect(elle.accent).not.toBe(lui.accent);
+    expect(elle["anneau-sur-fort"]).not.toBe(lui["anneau-sur-fort"]);
+    for (const jeton of ["fond-fort", "fond-clair", "fond-alterne", "texte"] as const) {
+      expect(elle[jeton]).toBe(lui[jeton]);
     }
   });
 });

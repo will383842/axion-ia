@@ -18,6 +18,7 @@ export const CSS_FICHE_V4_AJOUTS =
   ".fv4 .mini{display:block;flex:none;width:28px;height:28px;border-radius:50%;overflow:clip;background:var(--s)}" +
   ".fv4 .mini>div{width:100%;height:100%;border-radius:0}.fv4 .mini img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%}" +
   ".fv4 .stamp{position:absolute;z-index:4;right:2px;top:96px;width:78px;height:auto}" +
+  ".fv4 .stamp .sb{fill:var(--t)}.fv4 .stamp .sc{fill:var(--ivoire)}.fv4 .stamp .sp{fill:none;stroke:var(--t);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.fv4 .stamp .sn{fill:none}.fv4 .stamp .st{fill:var(--color-paper)}" +
   ".fv4 .tl{display:none}.fv4 .fs{fill:var(--s)}.fv4 .ft{fill:var(--t)}.fv4 .fi{fill:var(--i)}" +
   ".fv4 .cap small{white-space:nowrap}" +
   "@media(max-width:599px){.fv4 .hero .actions{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--color-paper);box-shadow:0 -10px 28px -12px color-mix(in srgb,var(--p-nuit) 55%,transparent)}" +
