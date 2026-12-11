@@ -97,16 +97,15 @@ describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
   it("l'appel à l'action est le Diagnostic IA gratuit de 45 minutes, sans engagement", () => {
     expect(texte).toContain("Diagnostic IA");
     expect(texte).toContain("gratuit");
-    expect(texte).toContain("45 minutes");
+    // « 45 minutes » (gabarit) ou « 45 min » (S02, mot pour mot de sa maquette)
+    expect(texte).toMatch(/45 min/);
     expect(texte).toMatch(/sans engagement/i);
   });
   it("la garantie est citée mot pour mot (apostrophes ’ comprises) là où la fiche la porte", () => {
-    if (f.cle !== "services") {
-      expect(texte).not.toMatch(/garantie|rembours/i);
-      return;
-    }
-    expect(texte).toContain(GARANTIE_PHRASE);
-    expect(texte).toContain(CONDITION_GARANTIE);
+    // Aucune des cinq fiches ne cite la garantie : elle est à la Journée IA seule (S03, affiche).
+    expect(texte).not.toMatch(/garantie|rembours/i);
+    void GARANTIE_PHRASE;
+    void CONDITION_GARANTIE;
   });
   it("chaque paragraphe tient en 40 mots au plus, hors la déduction (phrase juridique du code)", () => {
     for (const ligne of texte.split("\n")) {
@@ -122,10 +121,8 @@ describe("les services", () => {
     expect(f.bonus).toBeUndefined();
   });
   it("titres bénéfice d'abord ; quatre tuiles « Sur devis » ; seule la vedette porte un prix", () => {
-    expect(f.hero.avant + f.hero.accent + f.hero.apres).toBe(
-      "L’IA qui fait gagner du temps à vos équipes",
-    );
-    expect(f.cartes.map((c) => c.etiquette)).toEqual([
+    expect(f.hero.avant + f.hero.accent + f.hero.apres).toBe("Tous nos services, en une page");
+    expect(f.cartes.map((c) => c.titre)).toEqual([
       "Audit",
       "Formation",
       "Mise en place",
@@ -134,10 +131,12 @@ describe("les services", () => {
     expect(f.cartes.every((c) => c.pastille === "Sur devis")).toBe(true);
     expect(f.avant[0]).toMatchObject({ type: "vedette", prix: formatTierPrice(JOURNEE_IA_TIER) });
   });
-  it("la garantie de la Journée IA est dans la vedette, mot pour mot", () => {
-    expect(f.avant[0]).toMatchObject({
-      garantie: { phrase: `« ${GARANTIE_PHRASE} »`, condition: CONDITION_GARANTIE },
-    });
+  it("la maquette validée de S02 ne porte pas la garantie : elle reste à la Journée IA (S03)", () => {
+    expect(f.avant[0]).not.toHaveProperty("garantie");
+    expect(f.avant[0]).toMatchObject({ titre: "La Journée IA ", accent: "chez vous" });
+  });
+  it("le Diagnostic IA de la maquette : 45 min, visio ou téléphone, sans engagement", () => {
+    expect(f.appel).toMatchObject({ grand: "45 min", sous: "visio ou téléphone" });
   });
 });
 
