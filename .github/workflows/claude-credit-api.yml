@@ -145,15 +145,20 @@ jobs:
           DEMANDE: ${{ inputs.compte }}
         run: |
           case "$DEMANDE" in A) ordre="A B C" ;; B) ordre="B C A" ;; C) ordre="C A B" ;; *) ordre="B C A" ;; esac
-          choisi=""; essayes=""
-          for n in $ordre; do
+          choisi=""
+          for n in A B C; do
             v="CLE_$n"; k="${!v}"
             if [ -z "$k" ]; then echo "Compte $n : clé absente du dépôt (secret ANTHROPIC_API_KEY_COMPTE_$n à créer)."; continue; fi
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 https://api.anthropic.com/v1/messages \
+            curl -s -o /dev/null -D "$RUNNER_TEMP/entetes-$n.txt" --max-time 30 https://api.anthropic.com/v1/messages \
               -H "x-api-key: $k" -H "anthropic-version: 2023-06-01" -H "content-type: application/json" \
-              -d '{"model":"claude-haiku-5-5","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}' || echo 000)
-            echo "Compte $n : HTTP $code"
-            if [ "$code" = "200" ]; then choisi="$n"; break; fi
+              -d '{"model":"claude-haiku-5-5","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}' || true
+            code=$(head -1 "$RUNNER_TEMP/entetes-$n.txt" 2>/dev/null | awk '{print $2}'); code="${code:-000}"
+            org=$(grep -i '^anthropic-organization-id:' "$RUNNER_TEMP/entetes-$n.txt" 2>/dev/null | awk '{print $2}' | tr -d '\r' || true)
+            echo "Compte $n : HTTP $code, identifiant d'organisation Anthropic : ${org:-inconnu}"
+            eval "CODE_$n=$code"
+          done
+          for n in $ordre; do
+            v="CODE_$n"; if [ "${!v:-}" = "200" ]; then choisi="$n"; break; fi
           done
           if [ -z "$choisi" ]; then
             echo "::warning::Aucun compte ne répond 200 au test : on lance quand même avec le compte demandé ($DEMANDE) ; la bascule en cours d'exécution prendra le relais."
