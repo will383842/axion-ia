@@ -26,6 +26,7 @@ import { CONSULTATION, ENREGISTREMENT, enTeteContentDisposition } from "@/lib/co
 
 import { LIBELLES_CARTE, NOMS_FICHIERS_CARTE } from "./carte-visite-libelles";
 import { lireLogo } from "./carte-visite-logo";
+import { PICTO_EMAIL, PICTO_TELEPHONE, TRAIT_ONDULE } from "./carte-visite-pictos";
 import type { FormatCarte, ModeleCarte } from "./carte-visite";
 
 const PT = 72 / 25.4;
@@ -89,6 +90,15 @@ function Fond({ m, face }: { m: ModeleCarte; face: Face }) {
   const p = m.palette;
   const W = mm(FACE.l);
   const H = mm(FACE.h);
+  // Trame de points du recto (vectorielle) : un point tous les 5 mm.
+  // Un seul tracé pour toute la trame (sous-chemins en cercles).
+  let trame = "";
+  if (face === "recto") {
+    const r = 0.6;
+    for (let y = mm(2.5); y < H; y += mm(5))
+      for (let x = mm(2.5); x < W; x += mm(5))
+        trame += `M ${x - r} ${y} a ${r} ${r} 0 1 0 ${2 * r} 0 a ${r} ${r} 0 1 0 ${-2 * r} 0 Z `;
+  }
   return (
     <Svg
       viewBox={`0 0 ${W} ${H}`}
@@ -106,13 +116,23 @@ function Fond({ m, face }: { m: ModeleCarte; face: Face }) {
       </Defs>
       <Rect x={0} y={0} width={W} height={H} fill="url(#fond)" />
       <Rect x={W * 0.3} y={-H * 0.9} width={W * 1.2} height={H * 1.8} fill="url(#halo)" />
-      {/* Arche : un quart d'anneau en bas à gauche, dans la couleur vive. */}
-      <Path
-        d={`M 0 ${H} L 0 ${H * 0.55} A ${H * 0.45} ${H * 0.45} 0 0 1 ${H * 0.45} ${H} Z`}
-        fill={face === "recto" ? p.vif : p.clair}
-        fillOpacity={face === "recto" ? 0.85 : 0.35}
-      />
+      {trame ? <Path d={trame} fill="#ffffff" fillOpacity={0.14} /> : null}
+      {face === "verso" ? (
+        <Path
+          d={`M 0 ${H} L 0 ${H * 0.55} A ${H * 0.45} ${H * 0.45} 0 0 1 ${H * 0.45} ${H} Z`}
+          fill={p.clair}
+          fillOpacity={0.35}
+        />
+      ) : null}
       <Rect x={0} y={0} width={W} height={mm(1.4)} fill={p.vif} />
+    </Svg>
+  );
+}
+
+function Picto({ d, couleur, cote }: { d: string; couleur: string; cote: number }) {
+  return (
+    <Svg viewBox="0 0 24 24" style={{ width: mm(cote), height: mm(cote) }}>
+      <Path d={d} fill={couleur} />
     </Svg>
   );
 }
@@ -121,18 +141,31 @@ function Recto({ m }: { m: ModeleCarte }) {
   const p = m.palette;
   const bord = mm(CARTE.fp + CARTE.sur);
   const pos = { position: "absolute" as const };
+  const long = m.prenomLignes.length + m.nomLignes.length > 2;
+  const AR = { l: 26, h: 42 } as const;
   return (
     <View style={{ width: mm(FACE.l), height: mm(FACE.h) }}>
       <Fond m={m} face="recto" />
-      <View style={{ ...pos, left: bord, top: bord }}>
-        <Logo variante="blanc" largeur={24} />
+      {/* Logo officiel en pastille blanche. */}
+      <View
+        style={{
+          ...pos,
+          left: bord,
+          top: bord,
+          backgroundColor: "#ffffff",
+          borderRadius: 12,
+          paddingVertical: mm(1.4),
+          paddingHorizontal: mm(2.6),
+        }}
+      >
+        <Logo variante="couleur" largeur={18} />
       </View>
       <View
         style={{
           ...pos,
           left: bord,
-          top: mm(m.prenomLignes.length + m.nomLignes.length > 2 ? 20.5 : 24),
-          width: mm(FACE.l) - 2 * bord,
+          top: mm(long ? 21 : 24),
+          width: mm(FACE.l) - 2 * bord - mm(AR.l + 4),
         }}
       >
         {m.prenomLignes.map((l, i) => (
@@ -149,6 +182,9 @@ function Recto({ m }: { m: ModeleCarte }) {
             {txt(l)}
           </Text>
         ))}
+        <Svg viewBox="0 0 48 6" style={{ width: mm(20), height: mm(2.5), marginTop: 2 }}>
+          <Path d={TRAIT_ONDULE} stroke={p.sol} strokeWidth={1.4} fill="none" />
+        </Svg>
         {m.nomLignes.map((l, i) => (
           <Text
             key={i}
@@ -164,21 +200,43 @@ function Recto({ m }: { m: ModeleCarte }) {
             {txt(l)}
           </Text>
         ))}
-        <Text style={{ fontFamily: F.sans, fontSize: 7, color: p.tendre, marginTop: 4 }}>
+      </View>
+      {/* Bandeau incliné, couleur safran, portant la mention. */}
+      <View
+        style={{
+          ...pos,
+          left: bord - mm(1),
+          bottom: mm(CARTE.fp + 5.5),
+          backgroundColor: p.sol,
+          paddingVertical: 3,
+          paddingHorizontal: 8,
+          transform: "rotate(-4deg)",
+        }}
+      >
+        <Text style={{ fontFamily: F.sans, fontWeight: "bold", fontSize: 7, color: p.nuit }}>
           {txt(m.mention)}
         </Text>
       </View>
-      <View style={{ ...pos, right: bord, bottom: bord, alignItems: "flex-end" }}>
-        {m.telephone ? (
-          <Text style={{ fontFamily: F.sans, fontWeight: "bold", fontSize: 8, color: "#ffffff" }}>
-            {txt(m.telephone)}
-          </Text>
-        ) : null}
-        {m.email.lignes.map((l, i) => (
-          <Text key={i} style={{ fontFamily: F.sans, fontSize: m.email.taille, color: "#ffffff" }}>
-            {txt(l)}
-          </Text>
-        ))}
+      {/* Arche : sommet arrondi, bord ivoire ; l'initiale en serif italique (la carte reste sans photo). */}
+      <View
+        style={{
+          ...pos,
+          right: bord,
+          top: mm(CARTE.fp + 5),
+          width: mm(AR.l),
+          height: mm(AR.h),
+          borderTopLeftRadius: mm(AR.l / 2),
+          borderTopRightRadius: mm(AR.l / 2),
+          borderWidth: 1.6,
+          borderColor: p.fond,
+          backgroundColor: p.vif,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Text style={{ fontFamily: F.serif, fontStyle: "italic", fontSize: 44, color: p.solc }}>
+          {txt(m.initiale)}
+        </Text>
       </View>
     </View>
   );
@@ -189,32 +247,64 @@ function Verso({ m }: { m: ModeleCarte }) {
   const bord = mm(CARTE.fp + CARTE.sur);
   const pos = { position: "absolute" as const };
   const cote = 27;
+  const [premier = "", ...reste] = m.phrase.split(" ");
+  const ligne = { flexDirection: "row" as const, alignItems: "center" as const, marginTop: 3 };
   return (
     <View style={{ width: mm(FACE.l), height: mm(FACE.h) }}>
       <Fond m={m} face="verso" />
-      <View style={{ ...pos, left: bord, top: bord, width: mm(40) }}>
-        <Logo variante="couleur" largeur={26} />
+      <View style={{ ...pos, left: bord, top: bord, width: mm(42) }}>
         <Text
           style={{
             fontFamily: F.serif,
             fontWeight: "bold",
             fontSize: 11,
             color: p.nuit,
-            marginTop: mm(5),
             lineHeight: 1.2,
           }}
         >
-          {m.phrase}
+          <Text
+            style={{
+              fontStyle: "italic",
+              color: p.vif,
+              textDecoration: "underline",
+              textDecorationColor: p.clair,
+            }}
+          >
+            {txt(premier)}
+          </Text>
+          {txt(` ${reste.join(" ")}`)}
         </Text>
-        <Text
-          style={{
-            fontFamily: F.sans,
-            fontWeight: "bold",
-            fontSize: 8,
-            color: p.vif,
-            marginTop: mm(4),
-          }}
-        >
+      </View>
+      <View style={{ ...pos, left: bord, top: mm(33), width: mm(46) }}>
+        {m.telephone ? (
+          <View style={ligne}>
+            <Picto d={PICTO_TELEPHONE} couleur={p.vif} cote={3.4} />
+            <Text
+              style={{
+                fontFamily: F.sans,
+                fontWeight: "bold",
+                fontSize: 8,
+                color: p.nuit,
+                marginLeft: 4,
+              }}
+            >
+              {txt(m.telephone)}
+            </Text>
+          </View>
+        ) : null}
+        <View style={ligne}>
+          <Picto d={PICTO_EMAIL} couleur={p.vif} cote={3.4} />
+          <View style={{ marginLeft: 4 }}>
+            {m.email.lignes.map((l, i) => (
+              <Text key={i} style={{ fontFamily: F.sans, fontSize: m.email.taille, color: p.nuit }}>
+                {txt(l)}
+              </Text>
+            ))}
+          </View>
+        </View>
+      </View>
+      <View style={{ ...pos, left: bord, bottom: bord }}>
+        <Text style={{ fontFamily: F.sans, fontWeight: "bold", fontSize: 8, color: p.vif }}>
           {m.marque}
         </Text>
       </View>

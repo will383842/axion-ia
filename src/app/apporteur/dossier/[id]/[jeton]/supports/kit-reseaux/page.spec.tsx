@@ -129,6 +129,12 @@ describe("la page « Mon kit réseaux »", () => {
     expect(t).toContain("Ouvrez Facebook");
     expect(x).toContain("/supports/kit-reseaux/facebook/banniere-telephone/png");
     expect(x).toContain("dl=1");
+    // Aperçu image réduit, paresseux, au-dessus du bouton de téléchargement (qui reste).
+    expect(x).toMatch(
+      /<img[^>]*src="[^"]*\/supports\/kit-reseaux\/facebook\/banniere-telephone\/png"[^>]*loading="lazy"/,
+    );
+    expect(x).toContain('data-apercu-visuel="banniere-telephone"');
+    expect(x.indexOf("data-apercu-visuel")).toBeLessThan(x.indexOf("dl=1"));
     expect(x).toContain("Court démo");
     expect(x).toMatch(/value="https:\/\/axion-ia\.com\/fr\/equipe\/lea"/);
     expect(x).toContain("data-prompt-photo");

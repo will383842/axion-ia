@@ -37,11 +37,33 @@ describe("VueSupports en console", () => {
       await VueSupports({ ctx, identite, code: "abcdefghjk", contexteCarte, accord: "m" }),
     );
     expect(html).toContain('data-carte="recto"');
+    expect(html).toContain("data-carte-logo");
+    expect(html).toContain("axion-ia-logo-vectoriel-couleur.svg");
+    expect(html).toContain("data-carte-arche");
+    expect(html).toContain("data-carte-bandeau");
     expect(html).not.toContain("supports/carte/pdf");
     expect(html).not.toContain("<form");
     expect(html).not.toMatch(/href="[^"]*\/c\//);
     expect(html).toContain("data-lien-inerte");
     expect(h.assurer).not.toHaveBeenCalled();
+  });
+  it("sans page ni photo (palette neutre) : logo, arche à initiale, bandeau, verso avec pictos", async () => {
+    const html = renderToStaticMarkup(
+      await VueSupports({
+        ctx,
+        identite: { ...identite, prenom: "Hugo", nom: "Essai" },
+        code: "abcdefghjk",
+        contexteCarte: { pageEnLigne: false, palette: null, accordPage: "n" },
+        accord: "m",
+      }),
+    );
+    expect(html).toContain("data-carte-logo");
+    expect(html).toMatch(/data-carte-arche[^>]*>[\s\S]*?>H<\/span>/);
+    expect(html).toContain("data-carte-bandeau");
+    expect(html).toContain("#b23f16");
+    expect(html).toContain("Apporteur d&#x27;affaires indépendant");
+    expect(html).toContain("<em");
+    expect(html.match(/<path /g)?.length ?? 0).toBeGreaterThanOrEqual(3);
   });
   it("sans code : une phrase neutre, aucune création", async () => {
     const html = renderToStaticMarkup(
