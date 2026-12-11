@@ -87,6 +87,37 @@ describe("rendreCartePdf : une seule carte, trois formats", () => {
   });
 });
 
+describe("palettes et téléphone : la maquette (Léa prune/or, Karim vert/anis, neutre brique)", () => {
+  const cas = [
+    ["collaboratrice", "f", true, "#8c1d5e"],
+    ["collaborateur", "m", true, "#1c5b38"],
+    ["neutre", "m", false, "#b23f16"],
+  ] as const;
+  it.each(cas)("palette %s : 2 pages, couleur vive de la maquette", async (palette, accord, en, vif) => {
+    const mod = m({ palette, accord, pageEnLigne: en });
+    expect(mod.palette.vif).toBe(vif);
+    expect(pages(await rendreCartePdf(mod, "complet"))).toBe(2);
+  });
+  it("sans téléphone : la ligne disparaît (verso plus léger, pas de crash)", async () => {
+    const avec = await rendreCartePdf(m(), "verso");
+    const sans = await rendreCartePdf(
+      modeleCarte(
+        { prenom: "Lea", nom: "Marchand", telephone: "", email: "lea@exemple.test" },
+        { palette: "neutre", accord: "f", pageEnLigne: false, urlQr: URL_QR },
+      ),
+      "verso",
+    );
+    expect(pages(sans)).toBe(1);
+    expect(contenu(sans)).not.toContain("06 12 34 56 78");
+    expect(m().telephone).toBe("06 12 34 56 78");
+    expect(avec.length).toBeGreaterThan(0);
+  });
+  it("la mention garde sa formulation (décision du 08/12)", () => {
+    expect(m().mention).toBe("Apporteuse d'affaires indépendante");
+    expect(m({ accord: "m" }).mention).toBe("Apporteur d'affaires indépendant");
+  });
+});
+
 describe("qualité d'impression : tout est vectoriel", () => {
   it("aucune image matricielle (ni QR, ni logo) ; polices incorporées", async () => {
     const b = await rendreCartePdf(m(), "complet");
@@ -107,17 +138,18 @@ describe("qualité d'impression : tout est vectoriel", () => {
     // le QR ajoute des dizaines de rectangles : le verso en compte nettement plus que le recto
     expect(rects(verso)).toBeGreaterThan(rects(recto) + 40);
   });
-  it("zone de silence ≥ 4 modules, module ≥ 0,4 mm", async () => {
+  it("zone de silence ≥ 4 modules (modules de silence + liseré blanc de 2,2 mm), module ≥ 0,4 mm", async () => {
     const src = readFileSync(
       join(process.cwd(), "src/features/apporteurs-reseau/carte-visite-pdf.tsx"),
       "utf8",
     );
     const calme = Number(/const calme = (\d+);/.exec(src)?.[1]);
     const cote = Number(/const cote = (\d+(?:\.\d+)?);/.exec(src)?.[1]);
-    expect(calme).toBeGreaterThanOrEqual(4);
     const QRCode = await vi.importActual<typeof import("qrcode")>("qrcode");
     const n = QRCode.create(URL_QR, { errorCorrectionLevel: "M" }).modules.size;
-    expect(cote / (n + 2 * calme)).toBeGreaterThanOrEqual(0.4);
+    const module = cote / (n + 2 * calme);
+    expect(module).toBeGreaterThanOrEqual(0.4);
+    expect(calme + 2.2 / module).toBeGreaterThanOrEqual(4);
   });
   it("le fond déborde jusqu'au bord de la page ; aucun trait de coupe", () => {
     const src = readFileSync(
