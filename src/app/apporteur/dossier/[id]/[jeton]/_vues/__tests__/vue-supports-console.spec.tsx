@@ -40,7 +40,7 @@ describe("VueSupports en console", () => {
     );
     expect(html).toContain('data-carte="recto"');
     expect(html).toContain("data-carte-logo");
-    expect(html).toContain("axion-ia-logo-vectoriel-couleur.svg");
+    expect(html).toContain("axion-ia-logo-vectoriel-blanc-fond-sombre.svg");
     expect(html).toContain("data-carte-arche");
     expect(html).toContain("data-carte-bandeau");
     expect(html).not.toContain("supports/carte/pdf");
@@ -66,6 +66,32 @@ describe("VueSupports en console", () => {
     expect(html).toContain("Apporteur d&#x27;affaires indépendant");
     expect(html).toContain("<em");
     expect(html.match(/<path /g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+  });
+  it("fidèle à la maquette : arche pâle→safran à bord ivoire, pilule à -2°, bulles, pastille QR à -3°", async () => {
+    const rendu = async (telephone: string | null) =>
+      renderToStaticMarkup(
+        await VueSupports({
+          ctx,
+          identite: { ...identite, telephone },
+          code: "abcdefghjk",
+          contexteCarte: { pageEnLigne: false, palette: null, accordPage: "n" },
+          accord: "f",
+        }),
+      );
+    const html = await rendu("0612345678");
+    const n = PALETTES_CARTE.neutre;
+    expect(html).toContain(`linear-gradient(170deg, ${n.tendre}, ${n.sol})`);
+    expect(html).toContain("border-bottom:0");
+    expect(html).toContain("#f7f3ea");
+    expect(html).toContain("rotate(-2deg)");
+    expect(html).toContain("rotate(-3deg)");
+    expect(html).toContain("border-radius:999px 999px 0 0");
+    expect(html).toContain("font-weight:800");
+    expect(html).toContain("06 12 34 56 78");
+    expect(html).not.toContain("<script");
+    const sans = await rendu(null);
+    expect(sans).not.toContain("06 12 34 56 78");
+    expect(sans).toContain("lea@exemple.test");
   });
   it("sans code : une phrase neutre, aucune création", async () => {
     const html = renderToStaticMarkup(

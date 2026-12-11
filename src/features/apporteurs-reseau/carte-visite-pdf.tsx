@@ -86,45 +86,73 @@ function CodeQr({ url, cote, couleur }: { url: string; cote: number; couleur: st
   );
 }
 
+/** « rgba(r,g,b,a) » → couleur hexadécimale + opacité (les dégradés SVG de react-pdf veulent les deux). */
+function decomposer(c: string): { hex: string; a: number } {
+  const m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)/.exec(c);
+  if (!m) return { hex: c, a: 1 };
+  const h = [m[1], m[2], m[3]].map((v) => Number(v).toString(16).padStart(2, "0")).join("");
+  return { hex: `#${h}`, a: m[4] === undefined ? 1 : Number(m[4]) };
+}
+
+const IVOIRE = "#f7f3ea";
+const ENCRE = "#14100e";
+
 function Fond({ m, face }: { m: ModeleCarte; face: Face }) {
   const p = m.palette;
   const W = mm(FACE.l);
   const H = mm(FACE.h);
-  // Trame de points du recto (vectorielle) : un point tous les 5 mm.
-  // Un seul tracé pour toute la trame (sous-chemins en cercles).
+  const halo = decomposer(p.halo);
+  // Trame de points du recto (vectorielle) : un point tous les 2 mm, rayon ~0,3 mm, blanc à 8 %.
   let trame = "";
   if (face === "recto") {
-    const r = 0.6;
-    for (let y = mm(2.5); y < H; y += mm(5))
-      for (let x = mm(2.5); x < W; x += mm(5))
+    const r = mm(0.3);
+    for (let y = mm(1); y < H; y += mm(2))
+      for (let x = mm(1); x < W; x += mm(2))
         trame += `M ${x - r} ${y} a ${r} ${r} 0 1 0 ${2 * r} 0 a ${r} ${r} 0 1 0 ${-2 * r} 0 Z `;
   }
+  // Ellipse de la maquette : centre (cx, cy) en mm dans le fond, demi-axes (rx, ry) en mm.
+  const ellipse = (cx: number, cy: number, rx: number, ry: number, id: string) => (
+    <Rect
+      x={mm(cx - rx)}
+      y={mm(cy - ry)}
+      width={mm(2 * rx)}
+      height={mm(2 * ry)}
+      fill={`url(#${id})`}
+    />
+  );
   return (
     <Svg
       viewBox={`0 0 ${W} ${H}`}
       style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}
     >
       <Defs>
-        <LinearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={face === "recto" ? p.nuit : p.fond} />
-          <Stop offset="1" stopColor={face === "recto" ? p.nuit : p.tendre} />
+        <LinearGradient id="fond" x1="0.33" y1="0.03" x2="0.67" y2="0.97">
+          <Stop offset="0" stopColor={face === "recto" ? ENCRE : p.fond} />
+          <Stop
+            offset={face === "recto" ? 0.35 : 1}
+            stopColor={face === "recto" ? ENCRE : p.fond}
+          />
+          <Stop offset="1" stopColor={face === "recto" ? p.nuit : p.fond} />
         </LinearGradient>
         <RadialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
-          <Stop offset="0" stopColor={p.sol} stopOpacity={face === "recto" ? 0.45 : 0.3} />
-          <Stop offset="1" stopColor={p.sol} stopOpacity={0} />
+          <Stop offset="0" stopColor={halo.hex} stopOpacity={halo.a} />
+          <Stop offset="0.72" stopColor={halo.hex} stopOpacity={0} />
+          <Stop offset="1" stopColor={halo.hex} stopOpacity={0} />
+        </RadialGradient>
+        <RadialGradient id="brique" cx="0.5" cy="0.5" r="0.5">
+          <Stop offset="0" stopColor="#b23f16" stopOpacity={0.85} />
+          <Stop offset="0.7" stopColor="#b23f16" stopOpacity={0} />
+          <Stop offset="1" stopColor="#b23f16" stopOpacity={0} />
         </RadialGradient>
       </Defs>
       <Rect x={0} y={0} width={W} height={H} fill="url(#fond)" />
-      <Rect x={W * 0.3} y={-H * 0.9} width={W * 1.2} height={H * 1.8} fill="url(#halo)" />
-      {trame ? <Path d={trame} fill="#ffffff" fillOpacity={0.14} /> : null}
-      {face === "verso" ? (
-        <Path
-          d={`M 0 ${H} L 0 ${H * 0.55} A ${H * 0.45} ${H * 0.45} 0 0 1 ${H * 0.45} ${H} Z`}
-          fill={p.clair}
-          fillOpacity={0.35}
-        />
+      {face === "recto" ? (
+        <>
+          {ellipse(-0.04 * FACE.l, 1.1 * FACE.h, 70, 52, "halo")}
+          {ellipse(1.04 * FACE.l, -0.06 * FACE.h, 58, 44, "brique")}
+          {trame ? <Path d={trame} fill="#ffffff" fillOpacity={0.08} /> : null}
+        </>
       ) : null}
-      <Rect x={0} y={0} width={W} height={mm(1.4)} fill={p.vif} />
     </Svg>
   );
 }
@@ -137,55 +165,106 @@ function Picto({ d, couleur, cote }: { d: string; couleur: string; cote: number 
   );
 }
 
+/** Arche (sommet en demi-cercle) de l × h mm, pleine, dégradé haut→bas ; bord ivoire optionnel (jamais en bas). */
+function Arche({
+  l,
+  h,
+  de,
+  vers,
+  bord,
+  id,
+}: {
+  l: number;
+  h: number;
+  de: string;
+  vers: string;
+  bord?: string;
+  id: string;
+}) {
+  const r = l / 2;
+  const forme = (i: number) =>
+    `M ${i} ${h} L ${i} ${r} A ${r - i} ${r - i} 0 0 1 ${l - i} ${r} L ${l - i} ${h}`;
+  return (
+    <Svg viewBox={`0 0 ${l} ${h}`} style={{ width: mm(l), height: mm(h) }}>
+      <Defs>
+        <LinearGradient id={id} x1="0.4" y1="0" x2="0.6" y2="1">
+          <Stop offset="0" stopColor={de} />
+          <Stop offset="1" stopColor={vers} />
+        </LinearGradient>
+      </Defs>
+      <Path d={`${forme(0)} Z`} fill={`url(#${id})`} />
+      {bord ? <Path d={forme(0.4)} stroke={bord} strokeWidth={0.8} fill="none" /> : null}
+    </Svg>
+  );
+}
+
 function Recto({ m }: { m: ModeleCarte }) {
   const p = m.palette;
-  const bord = mm(CARTE.fp + CARTE.sur);
+  const fp = CARTE.fp;
   const pos = { position: "absolute" as const };
-  const long = m.prenomLignes.length + m.nomLignes.length > 2;
-  const AR = { l: 26, h: 42 } as const;
+  const nom = m.nomLignes.filter(Boolean);
+  const AR = { l: 23, h: 37 } as const;
   return (
     <View style={{ width: mm(FACE.l), height: mm(FACE.h) }}>
       <Fond m={m} face="recto" />
-      {/* Logo officiel en pastille blanche. */}
-      <View
-        style={{
-          ...pos,
-          left: bord,
-          top: bord,
-          backgroundColor: "#ffffff",
-          borderRadius: 12,
-          paddingVertical: mm(1.4),
-          paddingHorizontal: mm(2.6),
-        }}
-      >
-        <Logo variante="couleur" largeur={18} />
+      {/* Logo officiel, blanc, directement sur le fond (sans pastille). */}
+      <View style={{ ...pos, left: mm(fp + 4.5), top: mm(fp + 4.5) }}>
+        <Logo variante="blanc" largeur={25} />
       </View>
+      {/* Bulles. */}
       <View
         style={{
           ...pos,
-          left: bord,
-          top: mm(long ? 21 : 24),
-          width: mm(FACE.l) - 2 * bord - mm(AR.l + 4),
+          right: mm(fp + 26.5),
+          top: mm(fp + 13),
+          width: mm(3.6),
+          height: mm(3.6),
+          borderRadius: mm(1.8),
+          backgroundColor: p.sol,
         }}
-      >
+      />
+      <View
+        style={{
+          ...pos,
+          right: mm(fp + 3.5),
+          top: mm(fp + 9),
+          width: mm(6),
+          height: mm(6),
+          borderRadius: mm(3),
+          borderWidth: mm(0.6),
+          borderColor: p.clair,
+        }}
+      />
+      {/* Arche : de pâle (tendre) à safran (sol), bord ivoire, jusqu'au bas de la page (fond perdu). */}
+      <View style={{ ...pos, right: mm(fp + 5), bottom: 0 }}>
+        <Arche l={AR.l} h={AR.h + fp} de={p.tendre} vers={p.sol} bord={IVOIRE} id="arche" />
+        <View style={{ ...pos, left: 0, right: 0, top: mm(4), alignItems: "center" }}>
+          <Text style={{ fontFamily: F.serif, fontStyle: "italic", fontSize: 46, color: p.nuit }}>
+            {txt(m.initiale)}
+          </Text>
+        </View>
+      </View>
+      {/* Identité : prénom en gras serré, trait ondulé, nom. */}
+      <View style={{ ...pos, left: mm(fp + 4.5), bottom: mm(fp + 12.2), width: mm(52) }}>
         {m.prenomLignes.map((l, i) => (
           <Text
             key={i}
             style={{
-              fontFamily: F.serif,
+              fontFamily: F.sans,
               fontWeight: "bold",
               fontSize: m.taillePrenom,
-              color: "#ffffff",
-              lineHeight: 1.05,
+              color: IVOIRE,
+              letterSpacing: -0.045 * m.taillePrenom,
+              lineHeight: 0.95,
             }}
           >
             {txt(l)}
           </Text>
         ))}
-        <Svg viewBox="0 0 48 6" style={{ width: mm(20), height: mm(2.5), marginTop: 2 }}>
-          <Path d={TRAIT_ONDULE} stroke={p.sol} strokeWidth={1.4} fill="none" />
+        <Svg viewBox="0 0 48 6" style={{ width: mm(10), height: mm(1.25), marginTop: mm(0.8) }}>
+          <Path d={TRAIT_ONDULE} stroke={p.clair} strokeWidth={3.2} fill="none" />
         </Svg>
-        {m.nomLignes.map((l, i) => (
+        {nom.map((l, i) => (
           <Text
             key={i}
             style={{
@@ -194,48 +273,28 @@ function Recto({ m }: { m: ModeleCarte }) {
               fontSize: m.tailleNom,
               color: p.solc,
               lineHeight: 1.1,
-              marginTop: i === 0 ? 2 : 0,
+              marginTop: i === 0 ? mm(2) : 0,
             }}
           >
             {txt(l)}
           </Text>
         ))}
       </View>
-      {/* Bandeau incliné, couleur safran, portant la mention. */}
+      {/* Pilule safran inclinée portant la mention. */}
       <View
         style={{
           ...pos,
-          left: bord - mm(1),
-          bottom: mm(CARTE.fp + 5.5),
+          left: mm(fp + 4),
+          bottom: mm(fp + 4.6),
           backgroundColor: p.sol,
-          paddingVertical: 3,
-          paddingHorizontal: 8,
-          transform: "rotate(-4deg)",
+          borderRadius: mm(3),
+          paddingVertical: mm(0.9),
+          paddingHorizontal: mm(2.6),
+          transform: "rotate(-2deg)",
         }}
       >
-        <Text style={{ fontFamily: F.sans, fontWeight: "bold", fontSize: 7, color: p.nuit }}>
+        <Text style={{ fontFamily: F.sans, fontWeight: "bold", fontSize: 8, color: ENCRE }}>
           {txt(m.mention)}
-        </Text>
-      </View>
-      {/* Arche : sommet arrondi, bord ivoire ; l'initiale en serif italique (la carte reste sans photo). */}
-      <View
-        style={{
-          ...pos,
-          right: bord,
-          top: mm(CARTE.fp + 5),
-          width: mm(AR.l),
-          height: mm(AR.h),
-          borderTopLeftRadius: mm(AR.l / 2),
-          borderTopRightRadius: mm(AR.l / 2),
-          borderWidth: 1.6,
-          borderColor: p.fond,
-          backgroundColor: p.vif,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Text style={{ fontFamily: F.serif, fontStyle: "italic", fontSize: 44, color: p.solc }}>
-          {txt(m.initiale)}
         </Text>
       </View>
     </View>
@@ -244,48 +303,65 @@ function Recto({ m }: { m: ModeleCarte }) {
 
 function Verso({ m }: { m: ModeleCarte }) {
   const p = m.palette;
-  const bord = mm(CARTE.fp + CARTE.sur);
+  const fp = CARTE.fp;
   const pos = { position: "absolute" as const };
-  const cote = 27;
+  const cote = 21.6;
   const [premier = "", ...reste] = m.phrase.split(" ");
-  const ligne = { flexDirection: "row" as const, alignItems: "center" as const, marginTop: 3 };
+  const ligne = {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    marginTop: mm(1.4),
+  };
+  const rond = {
+    width: mm(4.4),
+    height: mm(4.4),
+    borderRadius: mm(2.2),
+    backgroundColor: p.vif,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+  };
   return (
     <View style={{ width: mm(FACE.l), height: mm(FACE.h) }}>
       <Fond m={m} face="verso" />
-      <View style={{ ...pos, left: bord, top: bord, width: mm(42) }}>
+      {/* Tache : arche pâle derrière les coordonnées, jusqu'au bas de la page. */}
+      <View style={{ ...pos, right: mm(fp + 2.5), bottom: 0 }}>
+        <Arche l={31} h={45 + fp} de={p.tendre} vers={p.tendre} id="tache" />
+      </View>
+      <View style={{ ...pos, left: mm(fp + 4.5), top: mm(fp + 4.8), width: mm(47) }}>
         <Text
           style={{
-            fontFamily: F.serif,
+            fontFamily: F.sans,
             fontWeight: "bold",
-            fontSize: 11,
-            color: p.nuit,
-            lineHeight: 1.2,
+            fontSize: 10.5,
+            color: ENCRE,
+            lineHeight: 1.25,
           }}
         >
-          <Text
-            style={{
-              fontStyle: "italic",
-              color: p.vif,
-              textDecoration: "underline",
-              textDecorationColor: p.clair,
-            }}
-          >
+          <Text style={{ fontFamily: F.serif, fontStyle: "italic", fontSize: 12.5, color: p.vif }}>
             {txt(premier)}
           </Text>
           {txt(` ${reste.join(" ")}`)}
         </Text>
+        <Svg
+          viewBox="0 0 48 6"
+          style={{ ...pos, left: 0, top: mm(5.1), width: mm(21), height: mm(2.6) }}
+        >
+          <Path d={TRAIT_ONDULE} stroke="#ff5a1f" strokeWidth={1.6} fill="none" />
+        </Svg>
       </View>
-      <View style={{ ...pos, left: bord, top: mm(33), width: mm(46) }}>
+      <View style={{ ...pos, left: mm(fp + 4.5), bottom: mm(fp + 10.5) }}>
         {m.telephone ? (
           <View style={ligne}>
-            <Picto d={PICTO_TELEPHONE} couleur={p.vif} cote={3.4} />
+            <View style={rond}>
+              <Picto d={PICTO_TELEPHONE} couleur="#ffffff" cote={2.6} />
+            </View>
             <Text
               style={{
                 fontFamily: F.sans,
                 fontWeight: "bold",
-                fontSize: 8,
-                color: p.nuit,
-                marginLeft: 4,
+                fontSize: 9,
+                color: ENCRE,
+                marginLeft: mm(1.6),
               }}
             >
               {txt(m.telephone)}
@@ -293,36 +369,63 @@ function Verso({ m }: { m: ModeleCarte }) {
           </View>
         ) : null}
         <View style={ligne}>
-          <Picto d={PICTO_EMAIL} couleur={p.vif} cote={3.4} />
-          <View style={{ marginLeft: 4 }}>
+          <View style={rond}>
+            <Picto d={PICTO_EMAIL} couleur="#ffffff" cote={2.6} />
+          </View>
+          <View style={{ marginLeft: mm(1.6) }}>
             {m.email.lignes.map((l, i) => (
-              <Text key={i} style={{ fontFamily: F.sans, fontSize: m.email.taille, color: p.nuit }}>
+              <Text
+                key={i}
+                style={{
+                  fontFamily: F.sans,
+                  fontWeight: 500,
+                  fontSize: m.email.taille,
+                  color: ENCRE,
+                }}
+              >
                 {txt(l)}
               </Text>
             ))}
           </View>
         </View>
       </View>
-      <View style={{ ...pos, left: bord, bottom: bord }}>
-        <Text style={{ fontFamily: F.sans, fontWeight: "bold", fontSize: 8, color: p.vif }}>
+      <View style={{ ...pos, left: mm(fp + 4.5), bottom: mm(fp + 4.3) }}>
+        <Text style={{ fontFamily: F.sans, fontWeight: "bold", fontSize: 8.5, color: "#b23f16" }}>
           {m.marque}
         </Text>
       </View>
-      <View style={{ ...pos, right: bord, top: bord, width: mm(cote), alignItems: "center" }}>
-        <CodeQr url={m.urlQr} cote={cote} couleur={p.nuit} />
-        <View
-          style={{
-            marginTop: mm(1.5),
-            backgroundColor: p.vif,
-            borderRadius: 8,
-            paddingVertical: 2,
-            paddingHorizontal: 7,
-          }}
-        >
-          <Text style={{ fontFamily: F.sans, fontWeight: "bold", fontSize: 7, color: "#ffffff" }}>
-            {m.libelleQr}
-          </Text>
-        </View>
+      {/* QR : carte blanche arrondie de 26 mm, marge 2,2 mm. */}
+      <View
+        style={{
+          ...pos,
+          right: mm(fp + 6.5),
+          top: mm(fp + 8),
+          width: mm(26),
+          height: mm(26),
+          backgroundColor: "#ffffff",
+          borderRadius: mm(2.5),
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <CodeQr url={m.urlQr} cote={cote} couleur={ENCRE} />
+      </View>
+      <View
+        style={{
+          ...pos,
+          right: mm(fp + 6.5),
+          top: mm(fp + 36.3),
+          width: mm(26),
+          backgroundColor: p.vif,
+          borderRadius: mm(3),
+          paddingVertical: mm(0.9),
+          alignItems: "center",
+          transform: "rotate(-3deg)",
+        }}
+      >
+        <Text style={{ fontFamily: F.sans, fontWeight: "bold", fontSize: 8, color: IVOIRE }}>
+          {m.libelleQr}
+        </Text>
       </View>
     </View>
   );
