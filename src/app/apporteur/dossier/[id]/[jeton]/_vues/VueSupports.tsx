@@ -14,7 +14,7 @@ import {
   modeleCarte,
 } from "@/features/apporteurs-reseau/carte-visite";
 import type { ContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
-import { clePalette } from "@/features/apporteurs-reseau/carte-visite-palettes";
+import { COULEURS_CARTE, clePalette } from "@/features/apporteurs-reseau/carte-visite-palettes";
 import {
   PICTO_EMAIL,
   PICTO_TELEPHONE,
@@ -47,8 +47,8 @@ const LOGO_BLANC = "/images/axion-ia-logo-vectoriel-blanc-fond-sombre.svg";
 /** Millimètres de la carte (85 mm = 100 cqw) : l'aperçu garde les proportions de la maquette à toute largeur. */
 const mmq = (v: number): string => `${((v / 85) * 100).toFixed(3)}cqw`;
 
-const IVOIRE = "#f7f3ea";
-const ENCRE = "#14100e";
+const IVOIRE = COULEURS_CARTE.ivoire;
+const ENCRE = COULEURS_CARTE.encre;
 
 function Picto({ d, couleur }: { d: string; couleur: string }): React.JSX.Element {
   return (
@@ -70,7 +70,7 @@ function Recto({ m }: { m: ModeleCarte }): React.JSX.Element {
     <div
       data-carte="recto"
       className="relative overflow-hidden"
-      style={{ ...CADRE, color: "#1a1815", lineHeight: 1.2 }}
+      style={{ ...CADRE, color: COULEURS_CARTE.texte, lineHeight: 1.2 }}
     >
       {/* Fond perdu : déborde de 3 mm, rogné par la carte. */}
       <div
@@ -231,7 +231,7 @@ function Verso({ m, qr }: { m: ModeleCarte; qr: string }): React.JSX.Element {
     <div
       data-carte="verso"
       className="relative overflow-hidden"
-      style={{ ...CADRE, background: p.fond, color: "#1a1815", lineHeight: 1.2 }}
+      style={{ ...CADRE, background: p.fond, color: COULEURS_CARTE.texte, lineHeight: 1.2 }}
     >
       {/* Tache : arche pâle derrière les coordonnées. */}
       <div
@@ -269,7 +269,12 @@ function Verso({ m, qr }: { m: ModeleCarte; qr: string }): React.JSX.Element {
             style={{ bottom: mmq(-1.2), width: "100%", height: mmq(2.4) }}
             preserveAspectRatio="none"
           >
-            <path d={TRAIT_ONDULE} stroke="#ff5a1f" strokeWidth="1.6" fill="none" />
+            <path
+              d={TRAIT_ONDULE}
+              stroke={COULEURS_CARTE.traitVerso}
+              strokeWidth="1.6"
+              fill="none"
+            />
           </svg>
         </span>
         {` ${reste.join(" ")}`}
@@ -281,14 +286,14 @@ function Verso({ m, qr }: { m: ModeleCarte; qr: string }): React.JSX.Element {
             style={{ gap: mmq(1.6), fontWeight: 700, fontSize: cqw(9), marginTop: mmq(1.4) }}
           >
             <span className="flex items-center justify-center rounded-full" style={rond}>
-              <Picto d={PICTO_TELEPHONE} couleur="#fff" />
+              <Picto d={PICTO_TELEPHONE} couleur={COULEURS_CARTE.blanc} />
             </span>
             {m.telephone}
           </p>
         ) : null}
         <div className="flex items-center" style={{ gap: mmq(1.6), marginTop: mmq(1.4) }}>
           <span className="flex items-center justify-center rounded-full" style={rond}>
-            <Picto d={PICTO_EMAIL} couleur="#fff" />
+            <Picto d={PICTO_EMAIL} couleur={COULEURS_CARTE.blanc} />
           </span>
           <div>
             {m.email.lignes.map((l, i) => (
@@ -306,7 +311,7 @@ function Verso({ m, qr }: { m: ModeleCarte; qr: string }): React.JSX.Element {
           bottom: mmq(4.3),
           fontWeight: 800,
           fontSize: cqw(8.5),
-          color: "#b23f16",
+          color: COULEURS_CARTE.marque,
         }}
       >
         {m.marque}

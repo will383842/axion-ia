@@ -11,7 +11,7 @@ vi.mock("@/features/apporteurs-reseau/carte-code", async (importOriginal) => ({
   lireCodeCarte: h.lire,
 }));
 
-import { PALETTES_CARTE } from "@/features/apporteurs-reseau/carte-visite-palettes";
+import { COULEURS_CARTE, PALETTES_CARTE } from "@/features/apporteurs-reseau/carte-visite-palettes";
 
 import { VueSupports } from "../VueSupports";
 
@@ -82,7 +82,7 @@ describe("VueSupports en console", () => {
     const n = PALETTES_CARTE.neutre;
     expect(html).toContain(`linear-gradient(170deg, ${n.tendre}, ${n.sol})`);
     expect(html).toContain("border-bottom:0");
-    expect(html).toContain("#f7f3ea");
+    expect(html).toContain(COULEURS_CARTE.ivoire);
     expect(html).toContain("rotate(-2deg)");
     expect(html).toContain("rotate(-3deg)");
     expect(html).toContain("border-radius:999px 999px 0 0");

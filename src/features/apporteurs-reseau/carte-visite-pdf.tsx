@@ -27,6 +27,7 @@ import { CONSULTATION, ENREGISTREMENT, enTeteContentDisposition } from "@/lib/co
 import { LIBELLES_CARTE, NOMS_FICHIERS_CARTE } from "./carte-visite-libelles";
 import { lireLogo } from "./carte-visite-logo";
 import { PICTO_EMAIL, PICTO_TELEPHONE, TRAIT_ONDULE } from "./carte-visite-pictos";
+import { COULEURS_CARTE } from "./carte-visite-palettes";
 import type { FormatCarte, ModeleCarte } from "./carte-visite";
 
 const PT = 72 / 25.4;
@@ -94,8 +95,8 @@ function decomposer(c: string): { hex: string; a: number } {
   return { hex: `#${h}`, a: m[4] === undefined ? 1 : Number(m[4]) };
 }
 
-const IVOIRE = "#f7f3ea";
-const ENCRE = "#14100e";
+const IVOIRE = COULEURS_CARTE.ivoire;
+const ENCRE = COULEURS_CARTE.encre;
 
 function Fond({ m, face }: { m: ModeleCarte; face: Face }) {
   const p = m.palette;
