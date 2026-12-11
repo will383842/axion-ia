@@ -31,10 +31,10 @@ on:
         options: [claude-sonnet-5-5, claude-opus-5-5]
         default: claude-sonnet-5-5
       compte:
-        description: "Compte API essayé en premier (A : expire le 01/12 ; B ensuite)"
+        description: "Compte API essayé en premier (le robot teste A, B et C et prend le premier qui a du crédit ; bascule automatique ensuite)"
         type: choice
-        options: [A, B]
-        default: A
+        options: [A, B, C]
+        default: B
       tours_max:
         description: "Nombre maximal de tours"
         type: choice
@@ -136,12 +136,38 @@ jobs:
           EOF
           git ls-remote --heads origin | sort > "$RUNNER_TEMP/branches-avant.txt"
 
+      - name: Choisir le premier compte qui a du crédit (A, B, C testés sans afficher aucune valeur)
+        id: choix
+        env:
+          CLE_A: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_A }}
+          CLE_B: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B }}
+          CLE_C: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C }}
+          DEMANDE: ${{ inputs.compte }}
+        run: |
+          case "$DEMANDE" in A) ordre="A B C" ;; B) ordre="B C A" ;; C) ordre="C A B" ;; *) ordre="B C A" ;; esac
+          choisi=""; essayes=""
+          for n in $ordre; do
+            v="CLE_$n"; k="${!v}"
+            if [ -z "$k" ]; then echo "Compte $n : clé absente du dépôt (secret ANTHROPIC_API_KEY_COMPTE_$n à créer)."; continue; fi
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 https://api.anthropic.com/v1/messages \
+              -H "x-api-key: $k" -H "anthropic-version: 2023-06-01" -H "content-type: application/json" \
+              -d '{"model":"claude-haiku-5-5","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}' || echo 000)
+            echo "Compte $n : HTTP $code"
+            if [ "$code" = "200" ]; then choisi="$n"; break; fi
+          done
+          if [ -z "$choisi" ]; then
+            echo "::warning::Aucun compte ne répond 200 au test : on lance quand même avec le compte demandé ($DEMANDE) ; la bascule en cours d'exécution prendra le relais."
+            choisi="$DEMANDE"
+          fi
+          echo "Compte retenu : $choisi"
+          echo "compte=$choisi" >> "$GITHUB_OUTPUT"
+
       - name: Claude (premier compte)
         id: run1
         continue-on-error: true
         env:
-          ANTHROPIC_API_KEY: ${{ inputs.compte == 'B' && secrets.ANTHROPIC_API_KEY_COMPTE_B || inputs.compte != 'B' && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
-          COMPTE_DEMANDE: ${{ inputs.compte == 'B' && 'B' || 'A' }}
+          ANTHROPIC_API_KEY: ${{ steps.choix.outputs.compte == 'B' && secrets.ANTHROPIC_API_KEY_COMPTE_B || steps.choix.outputs.compte == 'C' && secrets.ANTHROPIC_API_KEY_COMPTE_C || secrets.ANTHROPIC_API_KEY_COMPTE_A }}
+          COMPTE_DEMANDE: ${{ steps.choix.outputs.compte }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
           MODELE: ${{ inputs.modele }}
@@ -175,21 +201,24 @@ jobs:
         if: always()
         env:
           FICHIER: ${{ steps.run1.outputs.execution_file }}
-          COMPTE: ${{ inputs.compte }}
+          COMPTE: ${{ steps.choix.outputs.compte }}
           CLE_A_PRESENTE: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_A != '' }}
           CLE_B_PRESENTE: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B != '' }}
+          CLE_C_PRESENTE: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C != '' }}
         run: |
           suivant=""
           if [ -n "$FICHIER" ] && [ -f "$FICHIER" ] && jq -e '
                any(.[]; .type == "result" and .is_error == true
                         and ((.result // "") | test("credit balance|usage limit|spend limit"; "i")))' "$FICHIER" >/dev/null 2>&1; then
-            case "$COMPTE" in A) suivant=B ;; B) suivant=A ;; esac
-            presente="CLE_${suivant}_PRESENTE"
-            if [ "${!presente}" = "true" ]; then
+            for n in A B C; do
+              [ "$n" = "$COMPTE" ] && continue
+              presente="CLE_${n}_PRESENTE"
+              if [ "${!presente}" = "true" ]; then suivant="$n"; break; fi
+            done
+            if [ -n "$suivant" ]; then
               echo "Crédit épuisé ou plafond atteint sur le compte $COMPTE : bascule vers $suivant."
             else
-              echo "::error::Crédit épuisé sur le compte $COMPTE, mais la clé du compte $suivant est absente du dépôt axion-ia : secret ANTHROPIC_API_KEY_COMPTE_$suivant à créer. Pas de bascule."
-              suivant=""
+              echo "::error::Crédit épuisé sur le compte $COMPTE et aucune autre clé (A, B, C) n'est présente dans le dépôt axion-ia. Pas de bascule."
             fi
           fi
           echo "suivant=$suivant" >> "$GITHUB_OUTPUT"
@@ -199,7 +228,7 @@ jobs:
         if: steps.bascule.outputs.suivant != ''
         continue-on-error: true
         env:
-          ANTHROPIC_API_KEY: ${{ steps.bascule.outputs.suivant == 'B' && secrets.ANTHROPIC_API_KEY_COMPTE_B || steps.bascule.outputs.suivant == 'A' && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
+          ANTHROPIC_API_KEY: ${{ steps.bascule.outputs.suivant == 'B' && secrets.ANTHROPIC_API_KEY_COMPTE_B || steps.bascule.outputs.suivant == 'C' && secrets.ANTHROPIC_API_KEY_COMPTE_C || steps.bascule.outputs.suivant == 'A' && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
           COMPTE_DEMANDE: ${{ steps.bascule.outputs.suivant }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
@@ -234,7 +263,7 @@ jobs:
         env:
           F1: ${{ steps.run1.outputs.execution_file }}
           F2: ${{ steps.run2.outputs.execution_file }}
-          COMPTE: ${{ inputs.compte }}
+          COMPTE: ${{ steps.choix.outputs.compte }}
           SUIVANT: ${{ steps.bascule.outputs.suivant }}
         run: |
           rm -f .consigne-claude.md
@@ -245,7 +274,7 @@ jobs:
           {
             echo "### Coût Claude (crédit API)"
             echo "- Compte $COMPTE : $(num "$(cout "$F1")") \$ US, $(num "$(tours "$F1")") tours"
-            if [[ "$SUIVANT" =~ ^(A|B)$ ]]; then
+            if [[ "$SUIVANT" =~ ^(A|B|C)$ ]]; then
               echo "- Compte $SUIVANT (bascule) : $(num "$(cout "$F2")") \$ US, $(num "$(tours "$F2")") tours"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
