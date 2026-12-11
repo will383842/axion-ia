@@ -25,6 +25,8 @@ import { TEXTES_CADRE as T } from "./textes-v10/cadre";
 type PropsCadre = Parameters<typeof EspaceCadre>[0] & {
   /** La date de contresignature, si la page la connaît : sinon la ligne « depuis » est absente. */
   signeLe?: Date | string | null;
+  /** La vue pose elle-même ses sous-onglets (« Mes commissions », DS-7) : le cadre ne pose pas les siens. */
+  sousOngletsParLaVue?: boolean;
 };
 
 const ICONE: Record<Onglet, NomIcone> = {
@@ -193,7 +195,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
 
   const sousOnglets: OngletSouligne[] = [];
   const entree = entreeDuMenu(actif);
-  if (simplifie && (entree === "commissions" || entree === "documents")) {
+  if (simplifie && !p.sousOngletsParLaVue && (entree === "commissions" || entree === "documents")) {
     const table: Partial<Record<Onglet, string>> = SOUS_ONGLETS[entree];
     for (const cle of Object.keys(table) as Onglet[]) {
       if (cle === "challenge" && !challengesEspaceActifs()) continue;
