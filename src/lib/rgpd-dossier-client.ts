@@ -98,7 +98,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ApporteurChangementEmail",
     motif:
-      "vos changements d'adresse e-mail (date, origine, état, adresses masquées et appareil utilisé) : ils vous sont rendus sur demande écrite sous un mois (contact@axion-ia.com) ; l'export automatique des adresses elles-mêmes est livré avec le lot 2 du chantier, avant l'allumage.",
+      "vos changements d'adresse e-mail (date, origine, état, adresses masquées et appareil utilisé) : ils sont exportés avec votre dossier d'apporteur (`reseauApporteurs.apporteur.changementsEmail`), adresses masquées ; les adresses en clair ne sont pas rendues car elles peuvent être celles d'un tiers (copie sur demande écrite sous un mois, contact@axion-ia.com).",
   },
   {
     modele: "ApporteurAvenant",
@@ -710,7 +710,7 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
     // fiche ABSORBÉE. On y ajoute donc les fiches absorbées (fusion non défaite) dans une de SES
     // fiches, transitivement (A dans B puis B dans C). Lecture seule, rien n'est modifié.
     const clientIds = [...new Set(contacts.map((c) => c.clientId))];
-    for (let frontiere = [...clientIds]; frontiere.length > 0;) {
+    for (let frontiere = [...clientIds]; frontiere.length > 0; ) {
       const fusions = await prisma.clientFusion.findMany({
         where: { absorbantId: { in: frontiere }, defaiteLe: null },
         select: { absorbeId: true },

@@ -31,6 +31,8 @@ const m = vi.hoisted(() => {
       updateMany: f(),
     },
     apporteurChangementIbanRib: { create: f(), findUnique: f() },
+    // Changement d'adresse e-mail (plan 2026-12-12, lot 2) : la demande d'IBAN lit la dernière confirmation.
+    apporteurChangementEmail: { findFirst: f() },
     apporteurIbanHistorique: { findMany: f(), findFirst: f(), create: f(), updateMany: f() },
     pieceApporteur: { findFirst: f(), updateMany: f(), create: f() },
     $transaction: f(),
@@ -145,6 +147,7 @@ beforeEach(() => {
   m.journaliser.mockResolvedValue(true);
   m.enqueueEmail.mockResolvedValue({ enqueued: true });
   m.prisma.apporteurReseau.findUnique.mockResolvedValue(ficheSignee());
+  m.prisma.apporteurChangementEmail.findFirst.mockResolvedValue(null);
   m.prisma.apporteurChangementIban.findMany.mockResolvedValue([]);
   m.prisma.apporteurChangementIban.updateMany.mockResolvedValue({ count: 1 });
   m.prisma.apporteurChangementIban.create.mockResolvedValue({});
@@ -278,6 +281,63 @@ describe("demande", () => {
     m.controlerPiece.mockResolvedValue({ ok: false, message: "refusé" });
     expect((await demander()).ok).toBe(false);
     expect(m.prisma.apporteurChangementIban.create).not.toHaveBeenCalled();
+  });
+
+  describe("blocage de 7 jours après un changement d'adresse e-mail (plan 2026-12-12)", () => {
+    const jours = (n: number) => new Date(Date.now() - n * 86_400_000);
+
+    it("changement d'adresse confirmé depuis 6 jours : demande refusée avec la date de fin du blocage, rien d'écrit", async () => {
+      const confirmeeAt = jours(6);
+      m.prisma.apporteurChangementEmail.findFirst.mockResolvedValue({ confirmeeAt });
+      const r = await demander();
+      expect(r.ok).toBe(false);
+      const fin = new Date(confirmeeAt.getTime() + 7 * 86_400_000).toLocaleDateString("fr-FR", {
+        timeZone: "Europe/Paris",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+      expect(r).toMatchObject({
+        message: `Votre adresse e-mail vient de changer. Par sécurité, le changement de compte bancaire sera possible à partir du ${fin}.`,
+      });
+      expect(m.prisma.apporteurChangementIban.create).not.toHaveBeenCalled();
+      expect(m.prisma.apporteurChangementIbanRib.create).not.toHaveBeenCalled();
+      expect(m.envoyer).not.toHaveBeenCalled();
+      // La lecture porte sur les deux états (confirmé ET remis en arrière), sur la fenêtre de 7 jours.
+      const where = m.prisma.apporteurChangementEmail.findFirst.mock.calls[0]![0].where;
+      expect(where.apporteurId).toBe(APPORTEUR);
+      expect(where.statut).toEqual({ in: ["confirmee", "annulee_retour"] });
+      expect(where.confirmeeAt.gt.getTime()).toBeLessThanOrEqual(Date.now() - 7 * 86_400_000 + 5);
+    });
+
+    it("à 8 jours (aucune ligne dans la fenêtre) : la demande passe", async () => {
+      m.prisma.apporteurChangementEmail.findFirst.mockResolvedValue(null);
+      expect((await demander()).ok).toBe(true);
+    });
+
+    it("à 7 jours pile (borne) : permis ; juste avant : bloqué", async () => {
+      m.prisma.apporteurChangementEmail.findFirst.mockResolvedValue({
+        confirmeeAt: new Date(Date.now() - 7 * 86_400_000 - 1),
+      });
+      expect((await demander()).ok).toBe(true);
+      m.prisma.apporteurChangementEmail.findFirst.mockResolvedValue({
+        confirmeeAt: new Date(Date.now() - 7 * 86_400_000 + 60_000),
+      });
+      expect((await demander()).ok).toBe(false);
+    });
+
+    it("table des changements d'adresse absente (P2021) : pas de blocage, la demande suit son cours", async () => {
+      m.prisma.apporteurChangementEmail.findFirst.mockRejectedValue(
+        Object.assign(new Error("table"), { code: "P2021" }),
+      );
+      expect((await demander()).ok).toBe(true);
+    });
+
+    it("toute autre erreur de lecture remonte : on ne laisse pas passer une demande d'IBAN à l'aveugle", async () => {
+      m.prisma.apporteurChangementEmail.findFirst.mockRejectedValue(new Error("base muette"));
+      await expect(demander()).rejects.toThrow("base muette");
+      expect(m.prisma.apporteurChangementIban.create).not.toHaveBeenCalled();
+    });
   });
 
   it("trois demandes sur 30 jours au plus", async () => {

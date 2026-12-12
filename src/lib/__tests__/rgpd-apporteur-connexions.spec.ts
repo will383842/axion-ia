@@ -39,6 +39,11 @@ vi.mock("@/lib/prisma", () => ({
     teamMember: { findMany: async () => [] },
     teamMemberPhoto: { findMany: async () => [] },
     apporteurConnexion: { findMany: (...a: unknown[]) => m.connexions(...a) },
+    apporteurChangementEmail: {
+      findMany: async () => [],
+      findFirst: async () => null,
+      updateMany: async () => ({ count: 0 }),
+    },
   },
 }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));

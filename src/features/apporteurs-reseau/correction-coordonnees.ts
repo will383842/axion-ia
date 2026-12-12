@@ -26,12 +26,12 @@ import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 import { masquerAdresse } from "@/lib/email/templates/apporteur-coordonnees";
 
+import { EMAIL_VALIDE } from "./changement-email-regles";
 import { envoyer, type ResultatEnvoi } from "./envois";
 import { urlDossier } from "./jeton";
 import { retraitDe } from "./retrait";
 import { signalerErreurReseau } from "./signaler";
 
-const EMAIL_VALIDE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[A-Za-z]{2,}$/;
 const TELEPHONE_VALIDE = /^[0-9+().\s-]{6,30}$/;
 const ADRESSE_INTERDITE = /[<>]/;
 

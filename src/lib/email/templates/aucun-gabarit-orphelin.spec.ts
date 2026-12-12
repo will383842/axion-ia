@@ -142,12 +142,6 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "entreprise-demande-page-relance",
         "apporteur-page-precisions",
         "apporteur-page-en-ligne",
-        // Changement d'adresse e-mail (lot 1, 2026-12-12) : libellés exigés par le type avant l'émetteur (lot 2).
-        "apporteur-email-a-confirmer",
-        "apporteur-email-alerte-ancienne",
-        "apporteur-email-deja-utilisee",
-        "apporteur-email-change",
-        "apporteur-email-demande-bloquee",
       ],
       // B3a1 + B6a + F1a : `envois.ts` NOMME les gabarits de l'apporteur (type, listes) sans les émettre ;
       // les émetteurs arrivent avec B3a2, B6b et PUB-1b.
@@ -155,12 +149,6 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "apporteur-page-invitation",
         "apporteur-page-precisions",
         "apporteur-page-en-ligne",
-        // Changement d'adresse e-mail (lot 1, 2026-12-12) : type et listes, émetteur au lot 2.
-        "apporteur-email-a-confirmer",
-        "apporteur-email-alerte-ancienne",
-        "apporteur-email-deja-utilisee",
-        "apporteur-email-change",
-        "apporteur-email-demande-bloquee",
       ],
       // Console des apporteurs (CON-2b, #3095) : LIT `email_logs` pour afficher la dernière invitation
       // envoyée ; le nom est un filtre de lecture, pas un envoi.

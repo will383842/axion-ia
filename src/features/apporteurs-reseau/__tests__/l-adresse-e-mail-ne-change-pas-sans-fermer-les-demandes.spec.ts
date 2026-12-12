@@ -174,6 +174,15 @@ const ECRITURES_ATTENDUES: readonly EcritureCoordonnee[] = [
     appel: "update",
     cles: ["email", "emailHash", "telephone"],
   },
+  // Changement d'adresse e-mail par l'apporteur (plan 2026-12-12, lot 2) : `appliquerNouvelleAdresse` est le SEUL
+  // nouvel écrivain. Il écrit `email` et `emailHash` conditionnés à l'ancienne empreinte (`count === 1`) et ferme, dans
+  // la MÊME transaction, les demandes d'IBAN ouvertes ; verrouillé par `changement-email.spec.ts`. Au lot 4, la
+  // console (L8) passera par lui et l'entrée de `correction-coordonnees.ts` ne gardera que le téléphone.
+  {
+    fichier: "src/features/apporteurs-reseau/changement-email.ts",
+    appel: "updateMany",
+    cles: ["email", "emailHash"],
+  },
 ];
 
 const cle = (e: EcritureCoordonnee) => `${e.fichier} · ${e.appel} · ${e.cles.join("+")}`;
@@ -200,7 +209,7 @@ describe("les coordonnées de la fiche (e-mail, téléphone) ne changent que par
     expect(lues.sql).toEqual([]);
   });
 
-  it("l'adresse (email, emailHash) n'est écrite que par les créations, l'effacement et la correction de la console (L8)", () => {
+  it("l'adresse (email, emailHash) n'est écrite que par les créations, l'effacement, la correction de la console (L8) et le changement d'adresse (lot 2)", () => {
     const adresses = lues.ecritures.filter((e) =>
       e.cles.some((k) => k === "email" || k === "emailHash"),
     );
@@ -210,7 +219,9 @@ describe("les coordonnées de la fiche (e-mail, téléphone) ne changent que par
         (e.appel === "updateMany" && e.fichier === "src/features/apporteurs-reseau/retrait.ts") ||
         (e.appel === "update" && e.fichier === "src/lib/rgpd-erase.ts") ||
         (e.appel === "update" &&
-          e.fichier === "src/features/apporteurs-reseau/correction-coordonnees.ts");
+          e.fichier === "src/features/apporteurs-reseau/correction-coordonnees.ts") ||
+        (e.appel === "updateMany" &&
+          e.fichier === "src/features/apporteurs-reseau/changement-email.ts");
       expect(permis, cle(e)).toBe(true);
     }
   });
