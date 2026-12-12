@@ -32,6 +32,7 @@ import { sortirCandidatDeLaCorbeille } from "./sortir-candidat-corbeille";
 import { alerterPieceVigilance } from "./alerte-vigilance";
 import { chiffrerContenuPiece } from "./pieces-chiffrement";
 import { jetonDossierValide, lienDossierBienForme } from "./jeton";
+import { JETON_EMPRUNT } from "./emprunt/jeton-emprunt";
 import { lienConcerne, lienExpire, origineEnBase } from "./expiration-lien";
 import {
   estStatutJuridique,
@@ -410,6 +411,15 @@ async function etatLienDossierBrut(
   maintenant: Date = new Date(),
 ): Promise<EtatLienDossier> {
   if (process.env.DATABASE_URL?.includes("stub.invalid")) return "invalide";
+  // « Voir en tant que » (2026-12-11) : le segment `voir-en-tant-que` n'est jamais un jeton ; il
+  // n'ouvre l'espace qu'avec la session d'emprunt d'un administrateur (cookie signé + session
+  // admin, vérifiés à CHAQUE requête). Une écriture sur un apporteur réel sans « Agir comme lui »
+  // est refusée ici, comme un lien invalide. Import paresseux : rien n'est chargé sinon.
+  if (jeton === JETON_EMPRUNT) {
+    const { etatEmprunt } = await import("./emprunt/verification");
+    const e = await etatEmprunt(apporteurId);
+    return typeof e === "object" && "ok" in e ? e : "invalide";
+  }
   // Lien tronqué ou mal formé : page neutre, SANS requête (un id non UUID ferait lever
   // Prisma sur la colonne `@db.Uuid`).
   if (!lienDossierBienForme(apporteurId, jeton)) return "invalide";

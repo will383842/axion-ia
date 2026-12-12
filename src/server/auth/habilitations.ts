@@ -532,14 +532,16 @@ export function peutLireContratEtPiecesApporteur(role: string | null | undefined
 }
 
 /**
- * Droit de « Voir son espace » : afficher dans la console l'espace d'un apporteur tel qu'il le
- * voit, en LECTURE SEULE (plan `docs/plans/ACCES-ESPACE-APPORTEUR-ET-HISTORIQUE-CONNEXIONS-2026-12-04.md`,
- * § 2.3). Décision de Williams : `responsable_qualite` et `secretaire` y ont droit, comme pour
- * les données personnelles de la fiche. Fonction à part pour pouvoir diverger sans toucher
- * aux écrans ; elle vaut aujourd'hui `peutOuvrirDossierApporteur`.
+ * Droit de « Voir son espace » : ouvrir l'espace d'un apporteur COMME LUI (« voir en tant que »,
+ * session d'emprunt, vrais écrans et liens actifs — demande de Will du 2026-12-11).
+ *
+ * Administrateurs seulement (`super_admin`, `admin`) : « aucun accès pour un rôle non
+ * administrateur ». Cela REMPLACE la décision du plan ACCES-ESPACE-APPORTEUR (§ 2.3), qui ouvrait
+ * l'ancienne vue en lecture seule à `responsable_qualite` et `secretaire` : ces deux rôles gardent
+ * la fiche (contrat, pièces, connexions), plus l'espace. Refus par défaut.
  */
 export function peutVoirEspaceApporteur(role: string | null | undefined): boolean {
-  return peutOuvrirDossierApporteur(role);
+  return role === "super_admin" || role === "admin";
 }
 
 /**

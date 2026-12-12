@@ -31,3 +31,14 @@ export function estDossierEssaiParIdentite(a: {
   if (a.noteInterne !== null && a.noteInterne.startsWith(PREFIXE_NOTE_ESSAI)) return true;
   return a.nomClair === NOM_ESSAI && ADRESSE_ESSAI.test(a.emailClair ?? "");
 }
+
+/** Dossier d'essai reconnu par le SEUL critère posé par l'équipe : une note interne commençant par
+ *  `PREFIXE_NOTE_ESSAI`. Ni le SIREN (un candidat peut saisir celui de la Société : l'ancien critère
+ *  « SIREN seul » a été retiré, N2 du 2026-12-12), ni le nom ni l'adresse, saisis par le candidat,
+ *  ne comptent. Utilisé par « voir en tant que », où « essai » ouvre toutes les écritures. */
+export function estDossierEssaiPoseParLEquipe(a: {
+  siren?: string | null;
+  noteInterne: string | null;
+}): boolean {
+  return a.noteInterne !== null && a.noteInterne.startsWith(PREFIXE_NOTE_ESSAI);
+}

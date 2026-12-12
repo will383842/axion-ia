@@ -167,6 +167,7 @@ export const TEXTES_MA_PAGE_V2 = {
     limite: "Trop de tentatives. Réessayez dans une heure : vos réponses sont gardées.",
     erreur:
       "Votre page n'a pas pu être enregistrée de notre côté. Réessayez dans quelques minutes : vos réponses sont gardées.",
+    emprunt: "Cette action doit être faite par l'apporteur lui-même.",
     indisponible:
       "Cette demande n'est pas disponible pour le moment. Si vous pensez qu'il s'agit d'une erreur, écrivez-nous depuis votre espace.",
   } as Record<string, string>,
