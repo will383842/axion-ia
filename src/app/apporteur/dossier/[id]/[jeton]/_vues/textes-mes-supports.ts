@@ -3,8 +3,7 @@
 
 export const MES_SUPPORTS = {
   titre: "Mes supports",
-  intro:
-    "Choisissez selon ce que vous voulez faire : vous présenter, parler d'un sujet, ou vous aider.",
+  intro: "Vos fiches, votre carte et vos images, à votre nom, prêtes à télécharger.",
   /** Les familles de fiches, dans l'ordre : une ancre, un titre, un sous-titre d'une ligne. */
   familles: {
     "Me présenter": {
@@ -49,7 +48,9 @@ export const MES_SUPPORTS = {
     format: "Page de votre espace",
   },
   carteResume: "Ma carte de visite",
-  carteAide: "À commander une fois, à donner partout.",
+  carteAide: "Recto et verso, prêts pour l'imprimeur.",
+  /** Le bloc replié en bas de page : remise, impression. */
+  conseilsTitre: "Conseils",
   imprimerChezMoiTitre: "Imprimer chez moi",
   imprimerChezMoi:
     "Papier A4 blanc de 90 g ou plus, impression couleur, « taille réelle » (pas « ajuster à la page »).",

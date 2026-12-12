@@ -1249,6 +1249,14 @@ const PAGES: PageDef[] = [
     neutre: "invalide",
   },
   {
+    // La fiche seule, chargée dans l'iframe « Mobile » de l'aperçu : mêmes gardes que l'aperçu.
+    nom: "ma-page/apercu/cadre",
+    charger: () =>
+      import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/apercu/cadre/page") as never,
+    temoin: "rend",
+    neutre: "invalide",
+  },
+  {
     nom: "ma-page/corriger",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/corriger/page") as never,
     temoin: "rend",

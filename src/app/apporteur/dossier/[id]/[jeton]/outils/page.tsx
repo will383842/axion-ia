@@ -75,9 +75,8 @@ export default async function OutilsCommunicationPage({ params }: PageProps) {
       titre="Mes outils de communication"
     >
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">
-        Des pièces prêtes à l&apos;emploi, conformes à la charte de marque : téléchargez-les ou
-        copiez-les, sans rien retoucher. La mention « apporteur d&apos;affaires indépendant » y
-        figure déjà.
+        Prêtes à l&apos;emploi : téléchargez ou copiez, sans rien retoucher. La mention «
+        Collaborateur Axion-IA.com » y figure déjà.
       </p>
       {textePage ? (
         <section

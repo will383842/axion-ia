@@ -4,14 +4,14 @@
 export const KIT_RESEAUX = {
   famille: {
     titre: "Mon kit réseaux",
-    quand: "Pour présenter votre activité sur vos réseaux, sans rien inventer.",
+    quand: "Bannière et photo de profil, à votre nom, pour chaque réseau.",
     format: "Parcours pas à pas et images",
-    ouvrir: "Ouvrir le kit",
+    ouvrir: "Tout le kit : images, étapes, textes",
     pastille: "Mon kit",
   },
   titre: "Mon kit réseaux",
-  intro:
-    "Un parcours pas à pas par réseau, des images à votre nom et un descriptif identique partout. Rien n'est obligatoire : prenez ce qui vous sert.",
+  intro: "Vos images à votre nom, réseau par réseau. Prenez ce qui vous sert.",
+  etapesEtTextes: "Étapes et textes à copier",
   retour: "Retour à Mes supports",
   reseauxTitre: "Choisissez un réseau",
   etapesTitre: "Le parcours pas à pas",

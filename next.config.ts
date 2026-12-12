@@ -1049,7 +1049,10 @@ const nextConfig: NextConfig = {
       // le texte. La route reste protégée par son jeton HMAC (10 min), `no-store`
       // et `noindex`.
       {
-        source: "/((?!api\\/content-gen\\/preview\\/|.*\\/carrieres\\/widget(?:\\/|$)).*)",
+        // 2026-12-11 : l'aperçu « Mobile » de Ma page web charge `…/ma-page/apercu/cadre` dans une iframe
+        // same-origin (390 px) : ce chemin reçoit `SAMEORIGIN` (règle plus bas), jamais `DENY`.
+        source:
+          "/((?!api\\/content-gen\\/preview\\/|.*\\/carrieres\\/widget(?:\\/|$)|apporteur\\/dossier\\/[^/]+\\/[^/]+\\/ma-page\\/apercu\\/cadre\\/?$).*)",
         headers: [{ key: "X-Frame-Options", value: "DENY" }],
       },
       // ADR 0063 (2026-10-01) — lien public d'une page envoyée au client,
@@ -1258,6 +1261,30 @@ const nextConfig: NextConfig = {
               "connect-src 'self'",
               "form-action 'self'",
               "frame-ancestors 'none'",
+              "base-uri 'none'",
+              "object-src 'none'",
+            ].join("; "),
+          },
+        ],
+      },
+      // Aperçu « Mobile » de Ma page web (2026-12-11) : la fiche seule, chargée dans une iframe de 390 px par
+      // la page d'aperçu. Seul chemin de l'espace apporteur autorisé en cadre, et par le site LUI-MÊME seulement
+      // (`frame-ancestors 'self'` + `SAMEORIGIN`). Placée APRÈS la règle de l'espace : la dernière gagne.
+      {
+        source: "/apporteur/dossier/:id/:jeton/ma-page/apercu/cadre",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          {
+            key: "Content-Security-Policy",
+            value: [
+              "default-src 'self'",
+              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`,
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: blob:",
+              "font-src 'self'",
+              "connect-src 'self'",
+              "form-action 'self'",
+              "frame-ancestors 'self'",
               "base-uri 'none'",
               "object-src 'none'",
             ].join("; "),

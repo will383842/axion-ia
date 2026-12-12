@@ -66,7 +66,7 @@ describe("VueSupports en console", () => {
     expect(html).toMatch(/data-carte-arche[^>]*>[\s\S]*?>H<\/span>/);
     expect(html).toContain("data-carte-bandeau");
     expect(html).toContain(PALETTES_CARTE.neutre.vif);
-    expect(html).toContain("Apporteur d&#x27;affaires indépendant");
+    expect(html).toContain("Collaborateur Axion-IA.com");
     expect(html).toContain("<em");
     expect(html.match(/<path /g)?.length ?? 0).toBeGreaterThanOrEqual(3);
   });

@@ -35,7 +35,7 @@ describe("Mes supports : familles visibles", () => {
     expect(sans).not.toContain('name="accord"');
   });
 
-  it("les fiches validées du catalogue, avec Quand / Pour qui / format et un seul bouton", () => {
+  it("chaque fiche validée : sa miniature, son titre, une ligne « quand · format », un bouton « Télécharger le PDF » dessous", () => {
     const html = renderToStaticMarkup(
       <VueMesSupports ctx={apporteur} q="" carte={<p>CARTE</p>} afficheJourneeIa />,
     );
@@ -44,9 +44,23 @@ describe("Mes supports : familles visibles", () => {
     for (const f of CATALOGUE_FICHES.filter((x) => x.valideeParWill)) {
       expect(t).toContain(f.titre);
       expect(html).toContain(`${apporteur.base}/supports/fiche/${f.cle}/pdf`);
+      // Miniature de la première page, dimensions fixes (CLS nul), puis le bouton juste dessous.
+      const carte = new RegExp(`<li[^>]*data-fiche="${f.cle}"[\\s\\S]*?</li>`).exec(html)?.[0];
+      expect(carte, f.cle).toBeDefined();
+      expect(carte).toMatch(
+        new RegExp(`<img[^>]*src="/images/apporteurs/supports/miniatures/${f.cle}\\.webp"`),
+      );
+      expect(carte).toMatch(/width="300"[^>]*height="424"/);
+      expect(carte!.indexOf("<img")).toBeLessThan(carte!.indexOf("data-telecharger-fiche"));
+      expect(texte(carte!)).toContain("Télécharger le PDF");
     }
-    expect(t).toContain("Quand : Premier contact, quand le besoin est encore flou.");
-    expect(t).toContain("Pour qui : Toute entreprise");
+    // Une seule image chargée tout de suite (la première), les autres à la demande.
+    expect(html.match(/loading="eager"/g)?.length).toBe(1);
+    expect(html.match(/data-miniature=/g)?.length).toBe(
+      html.match(/data-miniature="[^"]+"[^>]*loading="lazy"|loading="lazy"[^>]*data-miniature=/g)!
+        .length + 1,
+    );
+    expect(t).toContain("Premier contact, quand le besoin est encore flou.");
     expect(t).toContain("A4 · 1 page");
     // Les familles, chacune avec son petit sous-titre.
     for (const [nom, sous] of [
@@ -57,14 +71,13 @@ describe("Mes supports : familles visibles", () => {
     ] as const) {
       expect(t).toContain(`${nom} ${sous}`);
     }
-    // Chaque carte porte « Pour qui » ET « Quand », dans le même ordre.
-    const cartes = html.split("data-carte-support").length - 1;
-    expect(html.split("Pour qui :").length - 1).toBe(cartes);
-    expect(html.split("Quand :").length - 1).toBe(cartes);
     expect(t).toContain("Pour vous seul");
-    expect(t).toContain("À imprimer");
-    expect(t).toContain("Imprimer chez moi");
+    // La carte est visible tout de suite (pas dans un bloc replié) ; les conseils sont repliés, en bas.
     expect(t).toContain("Ma carte de visite");
+    expect(html).toMatch(/<section[^>]*data-ma-carte[^>]*>[\s\S]*CARTE/);
+    expect(html).not.toMatch(/<details[^>]*>[\s\S]*?CARTE[\s\S]*?<\/details>/);
+    expect(t).toContain("Conseils");
+    expect(t).toContain("Imprimer chez moi");
     expect(html).toContain('id="me-presenter"');
     expect(html).toContain('id="parler-d-un-sujet"');
     expect(html).toContain('id="apres-un-echange"');

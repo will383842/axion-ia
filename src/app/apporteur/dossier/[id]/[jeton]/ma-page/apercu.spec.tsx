@@ -277,6 +277,39 @@ describe("aperçu réel : contexte next-intl", () => {
   });
 });
 
+describe("aperçu réel : pleine largeur, Ordinateur / Mobile", () => {
+  it("Ordinateur : la fiche n'est enfermée dans aucun conteneur à largeur limitée (pas de bandes blanches)", async () => {
+    const html = await rendreApercu();
+    expect(html).toContain('<main class="w-full" data-apercu-plein-ecran');
+    const avant = html.slice(0, html.indexOf("data-apercu-inert"));
+    // Le seul conteneur limité est celui du bandeau, refermé avant la fiche.
+    const ouverts = (avant.match(/<div[^>]*max-w-/g) ?? []).length;
+    const bandeau = avant.slice(avant.lastIndexOf("max-w-"));
+    expect(ouverts).toBe(1);
+    expect(bandeau).toContain("</nav></div>");
+    expect(html).toMatch(
+      /data-vue="ordinateur"[^>]*|aria-current="page"[^>]*data-vue="ordinateur"/,
+    );
+    expect(html).not.toContain("<iframe");
+  });
+
+  it("Mobile : la page `cadre` dans une iframe de 390 px, dans un cadre de téléphone", async () => {
+    const el = await ApercuMaPage({
+      params: Promise.resolve({ id: ID, jeton: JETON }),
+      searchParams: Promise.resolve({ vue: "mobile" }),
+    });
+    const html = renderToStaticMarkup(el);
+    expect(html).toContain("data-cadre-telephone");
+    expect(html).toMatch(
+      new RegExp(
+        `<iframe[^>]*src="/apporteur/dossier/${ID}/${JETON}/ma-page/apercu/cadre"[^>]*width="390"`,
+      ),
+    );
+    expect(html).toMatch(/aria-current="page"[^>]*data-vue="mobile"/);
+    expect(html).not.toContain("data-apercu-inert");
+  });
+});
+
 describe("aperçu réel", () => {
   it("(d) bandeau, inert, aucun JSON-LD, noindex", async () => {
     const html = await rendreApercu();

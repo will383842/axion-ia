@@ -80,6 +80,23 @@ for (const largeur of [320, 1280] as const) {
       const cartes = page.locator("[data-carte-support]");
       expect(await cartes.count()).toBeGreaterThanOrEqual(2);
       await expect(page.getByRole("link", { name: "Télécharger le PDF" }).first()).toBeVisible();
+      // Visuels d'abord : la miniature de la première fiche se voit tout de suite (chargée sans attendre), les
+      // autres à la demande ; la carte recto/verso est affichée sans rien déplier ; rien ne dépasse l'écran.
+      const premiere = page.locator("[data-miniature]").first();
+      await expect(premiere).toBeVisible();
+      await expect(premiere).toHaveAttribute("loading", "eager");
+      expect(
+        await premiere.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0),
+      ).toBe(true);
+      await expect(page.locator('[data-ma-carte] [data-carte="recto"]')).toBeVisible();
+      await expect(page.locator('[data-ma-carte] [data-carte="verso"]')).toBeVisible();
+      const tropLarges = await page
+        .locator("main img")
+        .evaluateAll(
+          (imgs) =>
+            imgs.filter((i) => i.getBoundingClientRect().right > window.innerWidth + 1).length,
+        );
+      expect(tropLarges, "image plus large que l'écran").toBe(0);
       // La recherche : un formulaire natif ; une requête sans réponse montre la phrase prévue.
       await page.getByRole("searchbox").fill("zzzz");
       await page.getByRole("button", { name: "OK" }).click();

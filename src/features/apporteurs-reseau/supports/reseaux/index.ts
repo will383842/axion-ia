@@ -24,11 +24,15 @@ export async function rendreVisuelKit(
   p: PersonneKit,
   reseau: CleReseau,
   visuel: string,
-  opts?: { format?: "png" | "svg" },
+  opts?: { format?: "png" | "svg"; apercu?: boolean; signal?: AbortSignal },
 ): Promise<FichierKit | null> {
   if (reseau === "google-business") {
     if (specVisuel(reseau, visuel)?.reserveConsole) return null;
     if ((await googleFiche()) === null) return null;
   }
-  return rendreVisuel(p, reseau, visuel, { format: opts?.format ?? "png" });
+  return rendreVisuel(p, reseau, visuel, {
+    format: opts?.format ?? "png",
+    apercu: opts?.apercu === true,
+    ...(opts?.signal ? { signal: opts.signal } : {}),
+  });
 }

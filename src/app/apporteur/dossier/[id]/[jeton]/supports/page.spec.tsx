@@ -113,7 +113,7 @@ describe("l'aperçu", () => {
     for (const v of [
       "Lea",
       "Marchand",
-      "Apporteur d'affaires indépendant",
+      "Collaborateur Axion-IA.com",
       "06 12 34 56 78",
       "lea@exemple.test",
     ])
@@ -124,12 +124,12 @@ describe("l'aperçu", () => {
   it("accord « f » de la page : mention au féminin, aucun choix affiché", async () => {
     h.contexte.accordPage = "f";
     const html = await rendre();
-    expect(texte(html)).toContain("Apporteuse d'affaires indépendante");
+    expect(texte(html)).toContain("Collaboratrice Axion-IA.com");
     expect(html).not.toContain('type="radio"');
   });
   it("accord « n » : le choix est proposé, et `accord=f` l'applique", async () => {
     expect(await rendre()).toContain('type="radio"');
-    expect(texte(await rendre({ accord: "f" }))).toContain("Apporteuse d'affaires indépendante");
+    expect(texte(await rendre({ accord: "f" }))).toContain("Collaboratrice Axion-IA.com");
   });
   it("aucun lien vers /c/ ; le QR n'est qu'une image `data:`", async () => {
     const html = await rendre();
@@ -145,19 +145,20 @@ describe("l'aperçu", () => {
     }
     expect(html).not.toMatch(/planche|format=imprimeur/i);
     const t = texte(principal(html));
-    for (const l of [
-      "Télécharger le recto",
-      "Télécharger le verso",
-      "Télécharger recto + verso (un seul fichier)",
-    ])
+    for (const l of ["Télécharger le recto", "Télécharger le verso", "Télécharger recto + verso"])
       expect(t).toContain(l);
   });
-  it("guide « Commander mes cartes » en 5 étapes, sans nom d'imprimeur", async () => {
+  it("guide « Commander mes cartes » en 5 étapes, replié dans les conseils, sans nom d'imprimeur", async () => {
     const html = await rendre();
     const t = texte(principal(html));
     expect(t).toContain("Commander mes cartes");
-    const guide = /aria-labelledby="guide-commande"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    const guide = /id="guide-commande"[\s\S]*?<\/ol>/.exec(html)?.[0] ?? "";
     expect(guide.match(/<li>/g)?.length).toBe(5);
+    // Les conseils sont dans un bloc replié, sous les boutons de téléchargement.
+    expect(html).toMatch(/<details[^>]*data-conseils-carte[\s\S]*id="guide-commande"/);
+    expect(html.indexOf('data-telechargement="complet"')).toBeLessThan(
+      html.indexOf("data-conseils-carte"),
+    );
     expect(t).not.toMatch(/Vistaprint|Moo\b|Printoclock|Exaprint/i);
     expect(t).toContain("CMJN");
   });

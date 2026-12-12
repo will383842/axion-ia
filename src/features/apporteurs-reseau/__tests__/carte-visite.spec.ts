@@ -76,8 +76,8 @@ describe("textes", () => {
   const m = modeleCarte(identiteCarteDe(dossier()), ctx);
   const f = modeleCarte(identiteCarteDe(dossier()), { ...ctx, accord: "f" });
   it("mention m / f", () => {
-    expect(m.mention).toBe("Apporteur d'affaires indépendant");
-    expect(f.mention).toBe("Apporteuse d'affaires indépendante");
+    expect(m.mention).toBe("Collaborateur Axion-IA.com");
+    expect(f.mention).toBe("Collaboratrice Axion-IA.com");
   });
   it("« Axion-IA.com » en entier, jamais « Axion-IA » seul ; ni « ! », ni formule, ni lieu, ni somme", () => {
     const textes = Object.values(LIBELLES_CARTE).join(" ") + tout(m);

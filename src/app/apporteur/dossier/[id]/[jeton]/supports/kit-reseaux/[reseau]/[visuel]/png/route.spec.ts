@@ -75,7 +75,8 @@ describe("les images du kit réseaux", () => {
     expect(r.headers.get("X-Robots-Tag")).toContain("noindex");
     expect(r.headers.get("Content-Disposition")).toBe(`inline; filename="${NOM}"`);
     expect(r.headers.get("Content-Disposition")).not.toMatch(/Marchand/);
-    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "banniere-telephone"]);
+    // Un téléchargement ne passe jamais par la file des aperçus.
+    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "banniere-telephone", { apercu: false }]);
   });
 
   it("sans page : servi aussi, avec le prénom du dossier ; dossier retiré : 404", async () => {

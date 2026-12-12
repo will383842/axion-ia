@@ -17,6 +17,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
+import { lireKitPourVue } from "@/features/apporteurs-reseau/supports/kit-pour-vue";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 
@@ -103,6 +104,7 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
         carte={carte}
         accord={code && contexteCarte?.accordPage === "n" ? choisi : null}
         kitReseaux={kitReseauxActif()}
+        {...(kitReseauxActif() ? await lireKitPourVue(dossier.id, dossier.prenom) : {})}
         afficheJourneeIa={await afficheJourneeIaActive()}
       />,
     );

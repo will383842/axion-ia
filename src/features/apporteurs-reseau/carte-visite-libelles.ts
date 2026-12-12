@@ -5,8 +5,9 @@
 export const LIBELLES_CARTE = {
   marque: "Axion-IA.com",
   phrase: "Transformez votre entreprise par l'IA",
-  mentionM: "Apporteur d'affaires indépendant",
-  mentionF: "Apporteuse d'affaires indépendante",
+  /** Décision de Will (11/12/2026, règle de fer) : jamais « apporteur d'affaires », « indépendant » ni « freelance ». */
+  mentionM: "Collaborateur Axion-IA.com",
+  mentionF: "Collaboratrice Axion-IA.com",
   titrePdf: "Carte de visite Axion-IA.com",
   auteurPdf: "Axion-IA.com",
 } as const;
