@@ -41,7 +41,7 @@ vi.mock("@/lib/prisma", () => ({
     rendezVousSuivi: { count: async () => 0 },
     emailLog: { findFirst: async () => null },
     emailOutbox: { findFirst: async () => null },
-    apporteurReseau: { findUnique: async () => null },
+    apporteurReseau: { findUnique: async () => null, findMany: async () => [] },
   },
 }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: (...a: unknown[]) => h.enqueue(...a) }));

@@ -32,7 +32,7 @@ vi.mock("@/lib/prisma", () => ({
       findUnique: vi.fn(async () => null),
     },
     activityLog: { create: vi.fn(async () => ({})) },
-    apporteurReseau: { findUnique: vi.fn(async () => null) },
+    apporteurReseau: { findUnique: vi.fn(async () => null), findMany: vi.fn(async () => []) },
   },
 }));
 const assurer = vi.fn(async (..._a: unknown[]) => {

@@ -63,6 +63,10 @@ vi.mock("@/lib/prisma", () => ({
     apporteurAvenant: { findMany: async () => [] },
     apporteurReseau: {
       findUnique: (...a: unknown[]) => p.apporteurFindUnique(...a),
+      findMany: async (...a: unknown[]) => {
+        const r = await p.apporteurFindUnique(...a);
+        return r ? [r] : [];
+      },
       update: (...a: unknown[]) => p.apporteurUpdate(...a),
       create: (...a: unknown[]) => p.apporteurCreate(...a),
     },

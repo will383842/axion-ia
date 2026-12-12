@@ -29,7 +29,10 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     calendlyEvent: { findUnique: vi.fn(async () => db.evenement) },
     // Le dossier d'apporteur de la personne (aucun par défaut) — lu AVANT l'ouverture.
-    apporteurReseau: { findUnique: vi.fn(async () => dossierExistant.valeur) },
+    apporteurReseau: {
+      findUnique: vi.fn(async () => dossierExistant.valeur),
+      findMany: vi.fn(async () => (dossierExistant.valeur ? [dossierExistant.valeur] : [])),
+    },
     submission: {
       findUnique: vi.fn(async () => db.fiche),
       findMany: vi.fn(async () => (db.fiche ? [{ id: db.fiche["id"] }, { id: "sub_autre" }] : [])),

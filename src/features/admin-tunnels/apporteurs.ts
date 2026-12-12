@@ -232,15 +232,24 @@ export async function chargerTableauApporteurs(
       hashes.length === 0
         ? Promise.resolve([])
         : prisma.apporteurReseau.findMany({
-            where: { emailHash: { in: hashes } },
+            // La candidature (`submissionId`) est cherchée aussi : après un changement d'e-mail,
+            // l'empreinte de la fiche n'est plus celle de la candidature.
+            where: {
+              OR: [
+                { emailHash: { in: hashes } },
+                ...(tousIds.length > 0 ? [{ submissionId: { in: tousIds } }] : []),
+              ],
+            },
             select: {
               emailHash: true,
+              submissionId: true,
               signeParSocieteAt: true,
               presentations: { select: { recueAt: true } },
             },
           }),
     [] as Array<{
       emailHash: string;
+      submissionId: string | null;
       signeParSocieteAt: Date | null;
       presentations: Array<{ recueAt: Date }>;
     }>,
@@ -287,6 +296,9 @@ export async function chargerTableauApporteurs(
       .map((d) => d.contactEmailHash as string),
   );
   const reseauDe = new Map(reseau.v.map((r) => [r.emailHash, r]));
+  const reseauParCandidature = new Map(
+    reseau.v.filter((r) => r.submissionId).map((r) => [r.submissionId as string, r]),
+  );
 
   const leads: LeadSuivi[] = fiches.v.map((f) => {
     const d = enregistrement(f.details);
@@ -294,7 +306,9 @@ export async function chargerTableauApporteurs(
     const vsl = enregistrement(d["vsl"]);
     const cand = enregistrement(d["candidature"]);
     const mes = rdvParFiche.get(f.id) ?? [];
-    const r = f.contactEmailHash ? reseauDe.get(f.contactEmailHash) : undefined;
+    const r =
+      reseauParCandidature.get(f.id) ??
+      (f.contactEmailHash ? reseauDe.get(f.contactEmailHash) : undefined);
     const signeLe = r?.signeParSocieteAt ?? null;
     const presente = (r?.presentations.length ?? 0) > 0;
     const canal =
@@ -336,7 +350,9 @@ export async function chargerTableauApporteurs(
     const apres = (rdvParFiche.get(f.id) ?? []).filter(
       (m) => m.capturedAt.getTime() >= revenuLe.getTime(),
     );
-    const r = f.contactEmailHash ? reseauDe.get(f.contactEmailHash) : undefined;
+    const r =
+      reseauParCandidature.get(f.id) ??
+      (f.contactEmailHash ? reseauDe.get(f.contactEmailHash) : undefined);
     return {
       id: f.id,
       revenuLe,

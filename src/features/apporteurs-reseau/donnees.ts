@@ -115,10 +115,22 @@ export async function ouvrirDossierDepuisCandidature(
   const emailHash = hashEmailForLookup(email);
   if (!email || !emailHash)
     return { ok: false, message: "Cette candidature n'a pas d'adresse e-mail utilisable." };
-  const existant = await prisma.apporteurReseau.findUnique({
-    where: { emailHash },
-    select: { id: true, versionLien: true, prenom: true, statut: true, refuseAt: true },
+  // Le dossier se retrouve d'abord par la candidature (`submissionId`), puis par l'empreinte de
+  // l'adresse : après un changement d'e-mail, l'empreinte de la fiche n'est plus celle de la
+  // candidature, et chercher par l'empreinte seule ouvrirait un doublon (P2002 sur `submissionId`).
+  const existants = await prisma.apporteurReseau.findMany({
+    where: { OR: [{ submissionId: s.id }, { emailHash }] },
+    select: {
+      id: true,
+      versionLien: true,
+      prenom: true,
+      statut: true,
+      refuseAt: true,
+      submissionId: true,
+    },
+    take: 2,
   });
+  const existant = existants.find((e) => e.submissionId === s.id) ?? existants[0] ?? null;
   if (existant && existant.statut === "refuse" && options.creer !== false) {
     // Dossier refusé puis « Retenu » plus tard : on le rouvre PROPREMENT. Le lien envoyé au
     // refus est mort (`versionLien` incrémentée) ; on en ouvre un nouveau, et les pièces
