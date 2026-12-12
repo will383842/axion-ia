@@ -57,6 +57,8 @@ import {
   verifierAvantSignature,
 } from "./signature-regles";
 import { nomErreurNeutre } from "./nom-erreur-neutre";
+import { JETON_EMPRUNT } from "./emprunt/jeton-emprunt";
+import { MESSAGE_SIGNATURE_EMPRUNT } from "./emprunt/message-signature";
 
 export * from "./signature-regles";
 
@@ -113,6 +115,14 @@ export async function signerContrat(e: {
   empreinteLue: string;
   maintenant?: Date;
 }): Promise<ResultatSignature> {
+  // « Voir en tant que » sur un apporteur RÉEL : jamais de signature, même en « Agir comme lui »
+  // (décision de Will, N1). Contrôlé AVANT toute lecture ; import paresseux, rien sinon.
+  if (e.jeton === JETON_EMPRUNT) {
+    const { signatureInterditeEnEmprunt } = await import("./emprunt/verification");
+    if (await signatureInterditeEnEmprunt(e.apporteurId, "signature_contrat")) {
+      return { ok: false, raison: "refus", message: MESSAGE_SIGNATURE_EMPRUNT };
+    }
+  }
   const dossier = await lireDossierParLien(e.apporteurId, e.jeton);
   // Mode restreint (retiré du réseau, 2026-10-07) : aucune signature.
   if (!dossier || dossier.restreint) {
