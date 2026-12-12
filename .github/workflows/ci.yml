@@ -1622,7 +1622,9 @@ jobs:
       # un SECOND serveur (port 3001, même build, même base) porte APPORTEUR_SUPPORTS_FICHES_ENABLED, et
       # `E2E_SUPPORTS_FICHES=1` ne se pose que pour ce spec, qui sinon se saute (serveur sans l'interrupteur).
       - name: Parcours 19 — espace apporteur, interrupteur des supports allumé (second serveur)
-        if: ${{ !cancelled() }}
+        # Une seule tranche (la 2, la moins chargée) : joué dans les deux, il coûtait un second serveur
+        # et ~2 à 4 min de plus au chemin critique (analyse goulots du 11/12/2026).
+        if: ${{ !cancelled() && matrix.tranche == 2 }}
         env:
           DATABASE_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
           DIRECT_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
