@@ -11,6 +11,8 @@ const h = vi.hoisted(() => ({
   google: false,
   fichier: null as Record<string, unknown> | null,
   appels: [] as unknown[][],
+  appelsApercu: [] as unknown[][],
+  apercu: null as Record<string, unknown> | null,
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash" }));
@@ -32,6 +34,10 @@ vi.mock("@/features/apporteurs-reseau/supports/reseaux", () => ({
       { cle: "facebook", visuels: [{ id: "banniere-telephone" }, { id: "photo-profil" }] },
       ...(h.google ? [{ cle: "google-business", visuels: [{ id: "photo-activite" }] }] : []),
     ],
+  }),
+  rendreApercuVisuelKit: vi.fn(async (...a: unknown[]) => {
+    h.appelsApercu.push(a);
+    return h.apercu;
   }),
   rendreVisuelKit: vi.fn(async (...a: unknown[]) => {
     h.appels.push(a);
@@ -55,6 +61,8 @@ beforeEach(() => {
   h.permis = true;
   h.google = false;
   h.appels.length = 0;
+  h.appelsApercu.length = 0;
+  h.apercu = { octets: Buffer.from([0x52, 0x49, 0x46, 0x46]), type: "image/webp" };
   h.etat = { etat: "pret", personne: { nom: "Lea" } };
   h.fichier = {
     octets: Buffer.from([0x89, 0x50, 0x4e, 0x47]),
@@ -67,6 +75,17 @@ beforeEach(() => {
 });
 
 describe("les images du kit réseaux", () => {
+  it("?apercu=1 : le WebP réduit du rendu d'aperçu, jamais le PNG ; le téléchargement n'est pas touché", async () => {
+    const rep = await appel("facebook", "banniere-telephone", "apercu=1");
+    expect(rep.status).toBe(200);
+    expect(rep.headers.get("Content-Type")).toBe("image/webp");
+    expect(h.appelsApercu).toHaveLength(1);
+    expect(h.appels).toHaveLength(0);
+    const dl = await appel("facebook", "banniere-telephone", "apercu=1&dl=1");
+    expect(dl.headers.get("Content-Type")).toBe("image/png");
+    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "banniere-telephone", { apercu: false }]);
+  });
+
   it("apporteur signé : PNG de rendreVisuelKit, privé, non indexé, nom fourni par l'API", async () => {
     const r = await appel();
     expect(r.status).toBe(200);

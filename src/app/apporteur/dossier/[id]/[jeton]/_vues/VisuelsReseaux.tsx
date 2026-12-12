@@ -15,6 +15,7 @@ import { KIT_RESEAUX as T } from "@/features/apporteurs-reseau/supports/kit-rese
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
 import { lienApercuKit, lienDocument, type ContexteEspace } from "./contexte";
+import { CadreApercu } from "./CadreApercu";
 import { LienInerte } from "./LienInerte";
 
 type Reseau = KitPersonne["reseaux"][number];
@@ -66,21 +67,20 @@ function UnVisuel({
           {T.photoRequise}
         </p>
       ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <CadreApercu
           src={lienApercuKit(ctx, reseau.cle, v.id)}
           alt={`${v.libelle} — ${reseau.nom}`}
-          width={rond ? 160 : d.largeur}
-          height={rond ? 160 : d.hauteur}
-          loading="lazy"
-          decoding="async"
-          data-apercu-visuel={v.id}
-          className={
+          largeur={rond ? 160 : d.largeur}
+          hauteur={rond ? 160 : d.hauteur}
+          idVisuel={v.id}
+          rond={rond}
+          texte={T.apercuPrepare}
+          classe={
             rond
               ? "border-paper block h-[160px] w-[160px] max-w-full rounded-full border-4 shadow-md"
               : vertical
-                ? "border-border block h-auto w-[180px] max-w-full rounded-lg border"
-                : "border-border block h-auto w-full max-w-full rounded-lg border"
+                ? "border-border block w-[180px] max-w-full rounded-lg border"
+                : "border-border block w-full max-w-full rounded-lg border"
           }
         />
       )}
