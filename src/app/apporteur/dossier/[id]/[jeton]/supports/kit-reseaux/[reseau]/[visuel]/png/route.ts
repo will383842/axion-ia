@@ -77,10 +77,15 @@ export async function GET(
     if (etat.etat !== "pret" && etat.etat !== "sans-page") return introuvable();
     const catalogue = kitDe(etat.personne).reseaux.find((r) => r.cle === cle);
     if (!catalogue?.visuels.some((v) => v.id === visuel)) return introuvable();
-    const fichier = await rendreVisuelKit(etat.personne, cle, visuel);
+    // `?apercu=1` : l'aperçu affiché dans l'espace, WebP réduit (le téléchargement reste le PNG exact). Son
+    // rendu attend son tour dans la file des aperçus ; un téléchargement ne la traverse jamais.
+    const apercu = q.get("apercu") === "1" && q.get("dl") !== "1";
+    const fichier = await rendreVisuelKit(etat.personne, cle, visuel, {
+      apercu,
+      ...(apercu ? { signal: requete.signal } : {}),
+    });
     if (!fichier) return introuvable();
-    // `?apercu=1` : l'aperçu affiché dans l'espace, WebP réduit (le téléchargement reste le PNG exact).
-    if (q.get("apercu") === "1" && q.get("dl") !== "1") {
+    if (apercu) {
       const webp = await apercuWebp(fichier.octets, fichier.largeur);
       return new Response(new Uint8Array(webp), {
         status: 200,

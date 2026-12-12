@@ -63,7 +63,17 @@ for (const largeur of [320, 1280] as const) {
         );
       expect(tropLarges, "image plus large que l'écran").toBe(0);
       await expect(page.locator("[data-champ]").first()).toContainText("Axion-IA.com");
-      await expect(page.locator("[data-lien-page]")).toHaveValue(/\/fr\/equipe\/[a-z0-9-]+$/);
+      // Un champ « lien de la page » par réseau montré (Facebook, Instagram, LinkedIn, TikTok), chacun replié sous
+      // son réseau : 4, tous vers la même page d'équipe de la personne.
+      const liensPage = page.locator("[data-detail-reseau] [data-lien-page]");
+      await expect(liensPage).toHaveCount(4);
+      const pages = new Set<string>();
+      for (const champ of await liensPage.all()) {
+        await expect(champ).toHaveValue(/\/fr\/equipe\/[a-z0-9-]+$/);
+        pages.add(await champ.inputValue());
+      }
+      expect(pages.size, "les 4 réseaux pointent vers la même page").toBe(1);
+      await expect(page.locator("[data-detail-reseau]")).toHaveCount(4);
       await expect(page.locator("[data-prompt-photo]")).toContainText(
         "Ne modifie jamais mon visage",
       );

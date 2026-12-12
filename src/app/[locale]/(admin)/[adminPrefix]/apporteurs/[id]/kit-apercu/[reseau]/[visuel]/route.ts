@@ -41,7 +41,7 @@ const refus = (statut: number, texte: string): NextResponse =>
   });
 
 export async function GET(
-  _req: Request,
+  requete: Request,
   {
     params,
   }: {
@@ -73,7 +73,10 @@ export async function GET(
     if (etat.etat !== "pret" && etat.etat !== "sans-page") return refus(404, "Aperçu introuvable.");
     const r = kitDe(etat.personne).reseaux.find((x) => x.cle === cle);
     if (!r?.visuels.some((v) => v.id === visuel)) return refus(404, "Aperçu introuvable.");
-    const fichier = await rendreVisuelKit(etat.personne, cle, visuel);
+    const fichier = await rendreVisuelKit(etat.personne, cle, visuel, {
+      apercu: true,
+      signal: requete.signal,
+    });
     if (!fichier) return refus(404, "Aperçu introuvable.");
     const webp = await apercuWebp(fichier.octets, fichier.largeur);
     return new NextResponse(new Uint8Array(webp), {

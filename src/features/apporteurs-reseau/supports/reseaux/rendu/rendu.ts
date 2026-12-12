@@ -20,11 +20,58 @@ export const VERSION_GABARITS = 2;
 
 export interface OptionsRendu {
   format?: "png" | "svg";
+  /**
+   * Rendu demandé pour un APERÇU affiché dans l'espace ou la console (pas un téléchargement) : il attend son tour
+   * dans la file des aperçus (`APERCUS_SIMULTANES`). Le fichier rendu est le même (même clé de cache).
+   */
+  apercu?: boolean;
+  /** Demande abandonnée (page fermée) : un aperçu encore en file n'est pas rendu, il rend `null`. */
+  signal?: AbortSignal;
 }
 
 const CACHE_MAX = 24;
 /** LRU en mémoire : le plus récent en dernier. Un tableau (pas de `.delete`, compté par le cliquet RGPD). */
 let cache: [string, FichierKit][] = [];
+
+/**
+ * Rendus EN COURS, par clé : une seconde demande du même visuel (l'aperçu puis le téléchargement, deux onglets)
+ * attend le rendu en vol au lieu d'en relancer un.
+ */
+let enVol: [string, Promise<FichierKit | null>][] = [];
+
+/**
+ * Au plus UN aperçu rastérisé à la fois. Mesuré le 2026-12-12 : la rastérisation d'un visuel (librsvg, ombres
+ * floues sur de grandes zones) prend 2,5 à 5 s d'un fil du pool libuv (4 fils), et une page « Mon kit réseaux »
+ * en demande ~19 d'un coup (~28 s de calcul). Sans file, ces rendus occupaient tout le pool : la navigation
+ * suivante et les téléchargements attendaient derrière (Gate B, PR #3585 : clic et PNG expirés à 15 s). Les
+ * téléchargements ne passent PAS par cette file : ils ne font jamais la queue derrière des aperçus.
+ */
+const APERCUS_SIMULTANES = 1;
+let apercusEnCours = 0;
+const fileApercus: (() => void)[] = [];
+
+function prendreTourApercu(): Promise<void> {
+  if (apercusEnCours < APERCUS_SIMULTANES) {
+    apercusEnCours++;
+    return Promise.resolve();
+  }
+  return new Promise((suite) => {
+    fileApercus.push(suite);
+  });
+}
+
+function rendreTourApercu(): void {
+  const suivant = fileApercus.shift();
+  // Le tour passe directement au suivant (le compte ne bouge pas) ; sinon il se libère.
+  if (suivant) suivant();
+  else apercusEnCours--;
+}
+
+function lireCache(k: string): FichierKit | undefined {
+  const deja = cache.find(([c]) => c === k)?.[1];
+  if (deja) cache = [...cache.filter(([c]) => c !== k), [k, deja]];
+  return deja;
+}
 
 function cle(p: PersonneKit, reseau: CleReseau, id: string, o: OptionsRendu): string {
   const trie = JSON.stringify(
@@ -92,11 +139,51 @@ export async function rendreVisuel(
   const spec = specVisuel(reseau, idVisuel);
   if (!spec) return null;
   const k = cle(p, reseau, idVisuel, opts);
-  const deja = cache.find(([c]) => c === k)?.[1];
-  if (deja) {
-    cache = [...cache.filter(([c]) => c !== k), [k, deja]];
-    return deja;
+  const deja = lireCache(k);
+  if (deja) return deja;
+  if (!opts.apercu) return rendreUneFois(k, p, spec, reseau, idVisuel, opts);
+  await prendreTourApercu();
+  try {
+    // Le visuel a pu être rendu pendant l'attente (téléchargement, autre aperçu).
+    const pendantLAttente = lireCache(k);
+    if (pendantLAttente) return pendantLAttente;
+    // Personne n'attend plus cet aperçu : ne pas occuper le tour pour rien.
+    if (opts.signal?.aborted) return null;
+    return await rendreUneFois(k, p, spec, reseau, idVisuel, opts);
+  } finally {
+    rendreTourApercu();
   }
+}
+
+/** Un seul rendu par clé à la fois : une demande pendant le rendu reçoit le même résultat. */
+function rendreUneFois(
+  k: string,
+  p: PersonneKit,
+  spec: SpecVisuel,
+  reseau: CleReseau,
+  idVisuel: string,
+  opts: OptionsRendu,
+): Promise<FichierKit | null> {
+  const vol = enVol.find(([c]) => c === k)?.[1];
+  if (vol) return vol;
+  const promesse = produire(k, p, spec, reseau, idVisuel, opts);
+  enVol = [...enVol, [k, promesse]];
+  void promesse
+    .finally(() => {
+      enVol = enVol.filter(([c]) => c !== k);
+    })
+    .catch(() => undefined);
+  return promesse;
+}
+
+async function produire(
+  k: string,
+  p: PersonneKit,
+  spec: SpecVisuel,
+  reseau: CleReseau,
+  idVisuel: string,
+  opts: OptionsRendu,
+): Promise<FichierKit | null> {
   const arbre = await construireArbre(p, spec);
   if (!arbre) return null;
   const svg = await satori(arbre, {
@@ -151,4 +238,5 @@ export async function rendreVisuel(
 /** Vide le cache (tests). */
 export function viderCacheRendu(): void {
   cache = [];
+  enVol = [];
 }
