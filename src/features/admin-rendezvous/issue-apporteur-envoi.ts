@@ -356,6 +356,8 @@ export async function preparerIssueApporteur(input: {
   // l'e-mail part sans lui (l'apporteur recevra le lien à la main).
   let dossierUrl: string | null = null;
   let dossierSigne = false;
+  // Adresse du DOSSIER quand il existe (elle peut différer de celle de la candidature).
+  let adresseDossier: string | null = null;
   if (gabarit === "apporteur-issue-retenu") {
     // 🔴 AVANT d'ouvrir le dossier (relecture de a1, 07/10) : ouvrir un dossier REFUSÉ le
     // rouvre (nouveau lien). Un apporteur retiré, ou au contrat résilié, ne doit donc
@@ -375,6 +377,7 @@ export async function preparerIssueApporteur(input: {
       });
       if (dossier.ok) {
         dossierUrl = urlDossier(dossier.apporteurId, dossier.versionLien);
+        adresseDossier = dossier.email.trim() || null;
         dossierSigne = dossier.statut === "a_verifier" || dossier.statut === "signe";
         if (!dossierUrl && input.ouvrirDossier === true) return panne;
       } else if (dossier.ferme) {
@@ -413,7 +416,7 @@ export async function preparerIssueApporteur(input: {
     ...base,
     envoi: {
       gabarit,
-      destinataire: email.trim(),
+      destinataire: adresseDossier ?? email.trim(),
       locale: ligne.locale === "en" ? "en" : "fr",
       payload,
       ...(annexes && annexes.attachments.length > 0 ? { attachments: annexes.attachments } : {}),

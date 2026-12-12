@@ -34,6 +34,7 @@ vi.mock("@/lib/prisma", () => ({
     },
     apporteurReseau: {
       // La fiche n'est filtrée que par ce que la requête demande : on rend ce que la base rendrait.
+      findUnique: async () => null, // ancienne recherche : par empreinte seule
       findMany: (...a: unknown[]) => h.fiches(...a),
       create: (...a: unknown[]) => h.creer(...a),
     },
@@ -51,6 +52,7 @@ const FICHE_ADRESSE_CHANGEE = {
   statut: "dossier_en_cours",
   refuseAt: null,
   submissionId: "s1",
+  email: "enc:nouvelle@x.fr",
 };
 
 /** Simule la base : une fiche n'est rendue que si la requête la cherche par ce qui la relie. */
@@ -76,6 +78,11 @@ describe("ouvrirDossierDepuisCandidature : fiche à l'adresse changée", () => {
     expect(r).toMatchObject({ ok: true, apporteurId: "a1", versionLien: 3 });
     expect(h.transaction).not.toHaveBeenCalled();
     expect(h.creer).not.toHaveBeenCalled();
+  });
+
+  it("🔴 l'adresse rendue est celle de la FICHE, pas celle de la candidature", async () => {
+    const r = await ouvrirDossierDepuisCandidature("s1");
+    expect(r).toMatchObject({ ok: true, email: "nouvelle@x.fr" });
   });
 
   it("cherche par la candidature ET par l'empreinte", async () => {

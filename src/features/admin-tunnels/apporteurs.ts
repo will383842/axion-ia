@@ -229,14 +229,14 @@ export async function chargerTableauApporteurs(
   // 5. Contrat et présentations (tables de l'autre chantier, en lecture seule).
   const reseau = await lire(
     () =>
-      hashes.length === 0
+      hashes.length === 0 && tousIds.length === 0
         ? Promise.resolve([])
         : prisma.apporteurReseau.findMany({
             // La candidature (`submissionId`) est cherchée aussi : après un changement d'e-mail,
             // l'empreinte de la fiche n'est plus celle de la candidature.
             where: {
               OR: [
-                { emailHash: { in: hashes } },
+                ...(hashes.length > 0 ? [{ emailHash: { in: hashes } }] : []),
                 ...(tousIds.length > 0 ? [{ submissionId: { in: tousIds } }] : []),
               ],
             },

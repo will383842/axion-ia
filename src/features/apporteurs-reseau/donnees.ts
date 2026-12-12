@@ -127,9 +127,11 @@ export async function ouvrirDossierDepuisCandidature(
       statut: true,
       refuseAt: true,
       submissionId: true,
+      email: true,
     },
     take: 2,
   });
+  // submissionId d'abord, puis empreinte (comportement changé le 12/12/2026).
   const existant = existants.find((e) => e.submissionId === s.id) ?? existants[0] ?? null;
   if (existant && existant.statut === "refuse" && options.creer !== false) {
     // Dossier refusé puis « Retenu » plus tard : on le rouvre PROPREMENT. Le lien envoyé au
@@ -160,7 +162,7 @@ export async function ouvrirDossierDepuisCandidature(
       apporteurId: existant.id,
       versionLien: rouvert.versionLien,
       statut: "dossier_en_cours",
-      email,
+      email: decryptPii(existant.email) ?? email,
       prenom: decryptPii(existant.prenom) ?? "",
     };
   }
@@ -191,7 +193,7 @@ export async function ouvrirDossierDepuisCandidature(
       apporteurId: existant.id,
       versionLien: existant.versionLien,
       statut: existant.statut,
-      email,
+      email: decryptPii(existant.email) ?? email,
       prenom: decryptPii(existant.prenom) ?? "",
     };
   }
