@@ -122,6 +122,20 @@ jobs:
           # Ferme-en-cas-de-doute : réponse illisible = on saute ce passage.
           autres=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?per_page=100" \
             --jq "[.workflow_runs[] | select((.status==\"in_progress\" or .status==\"queued\" or .status==\"waiting\" or .status==\"pending\") and .id != ${RUN_ID})] | length" 2>/dev/null || echo "illisible")
+          # Exception (analyse goulots 11/12) : un run dont le site ET le worker sont déjà en ligne
+          # n'attend plus que Lighthouse (~25 min) : il ne bloque plus le passage suivant.
+          if [ "${autres}" != "0" ] && [ "${autres}" != "illisible" ]; then
+            ids=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?per_page=100" \
+              --jq ".workflow_runs[] | select((.status==\"in_progress\" or .status==\"queued\" or .status==\"waiting\" or .status==\"pending\") and .id != ${RUN_ID}) | .id" 2>/dev/null || echo "illisible")
+            if [ "${ids}" != "illisible" ]; then
+              autres=0
+              for id in ${ids}; do
+                fini=$(gh api "repos/${REPO}/actions/runs/${id}/jobs?per_page=100" \
+                  --jq '[.jobs[] | select(.name=="Trigger Coolify deploy" or .name=="Mise en ligne du worker (après le site)") | select(.status=="completed")] | length' 2>/dev/null || echo "0")
+                [ "${fini}" = "2" ] || autres=$((autres + 1))
+              done
+            fi
+          fi
           case "${autres}" in
             0) ;;
             *)
