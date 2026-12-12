@@ -95,7 +95,7 @@ export async function GET(
         },
       });
     }
-    const fichier = await rendreVisuelKit(etat.personne, cle, visuel, { apercu: false });
+    const fichier = await rendreVisuelKit(etat.personne, cle, visuel);
     if (!fichier) return introuvable();
     return new Response(new Uint8Array(fichier.octets), {
       status: 200,

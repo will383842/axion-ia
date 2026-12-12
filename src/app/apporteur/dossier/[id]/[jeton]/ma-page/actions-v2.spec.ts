@@ -25,6 +25,10 @@ const m = vi.hoisted(() => ({
   rate: vi.fn(),
   ecrire: vi.fn(),
   findFirst: vi.fn(),
+  statut: vi.fn(),
+  evenement: vi.fn(),
+  valider: vi.fn(),
+  dejaEnvoyee: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
@@ -58,14 +62,24 @@ vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.rate }));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     teamMemberTexte: { findFirst: m.findFirst },
+    teamMember: { findUnique: m.statut },
+    teamMemberEvent: { create: m.evenement },
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
   return { prisma };
 });
+vi.mock("@/features/apporteurs-reseau/page-equipe-apercu", () => ({
+  validerApercu: m.valider,
+  pageDejaEnvoyee: m.dejaEnvoyee,
+}));
 vi.mock("@/server/equipe/textes/ecrire", () => ({ ecrireTexte: m.ecrire }));
 
 import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 } from "./textes-v2";
-import { enregistrerBrouillonAction, preparerMaPageAction } from "./actions-v2";
+import {
+  enregistrerBrouillonAction,
+  preparerMaPageAction,
+  validerApercuAction,
+} from "./actions-v2";
 
 const longue = (n: number) => "a".repeat(n);
 const COMPLET: Record<string, string> = {
@@ -130,6 +144,10 @@ beforeEach(() => {
     memberId: "fiche-1",
   });
   m.findFirst.mockResolvedValue(null);
+  m.statut.mockResolvedValue({ status: "en_apercu" });
+  m.evenement.mockResolvedValue({});
+  m.valider.mockResolvedValue({ appliquee: true });
+  m.dejaEnvoyee.mockResolvedValue(false);
   m.ecrire.mockResolvedValue({ id: "t" });
   m.vider.mockResolvedValue(undefined);
 });
@@ -304,5 +322,49 @@ describe("preparerMaPageAction", () => {
     await destination(preparerMaPageAction(fd()));
     expect(m.enregistrer).not.toHaveBeenCalled();
     expect(m.demander).not.toHaveBeenCalled();
+  });
+});
+
+describe("reprise pendant la relecture (« Modifier mes réponses » depuis l'état envoyé)", () => {
+  it("fiche a_valider : une trace « reprise_par_apporteur » est écrite, sans texte de la page", async () => {
+    m.statut.mockResolvedValue({ status: "a_valider" });
+    expect(await destination(preparerMaPageAction(fd()))).toBe(BASE);
+    expect(m.evenement).toHaveBeenCalledTimes(1);
+    const data = m.evenement.mock.calls[0]![0].data;
+    expect(data).toMatchObject({
+      memberId: "fiche-1",
+      action: "reprise_par_apporteur",
+      actor: "espace_apporteur",
+    });
+    expect(JSON.stringify(data)).not.toContain("Camille");
+  });
+  it("fiche en_apercu (cas ordinaire) : aucune trace", async () => {
+    await destination(preparerMaPageAction(fd()));
+    expect(m.evenement).not.toHaveBeenCalled();
+  });
+  it("la trace ne bloque jamais la reprise", async () => {
+    m.statut.mockResolvedValue({ status: "a_valider" });
+    m.evenement.mockRejectedValue(new Error("base"));
+    expect(await destination(preparerMaPageAction(fd()))).toBe(BASE);
+  });
+});
+
+describe("validerApercuAction", () => {
+  it("envoi appliqué : ?ok=envoye", async () => {
+    expect(await destination(validerApercuAction(fd({}, false)))).toBe(`${BASE}?ok=envoye`);
+  });
+  it("double clic : rien d'appliqué mais la page est déjà envoyée : ?ok=envoye", async () => {
+    m.valider.mockResolvedValue({ appliquee: false });
+    m.dejaEnvoyee.mockResolvedValue(true);
+    expect(await destination(validerApercuAction(fd({}, false)))).toBe(`${BASE}?ok=envoye`);
+  });
+  it("rien d'appliqué et pas envoyée (fiche passée en préparation) : retour à l'écran, sans erreur", async () => {
+    m.valider.mockResolvedValue({ appliquee: false });
+    m.dejaEnvoyee.mockResolvedValue(false);
+    expect(await destination(validerApercuAction(fd({}, false)))).toBe(BASE);
+  });
+  it("exception : ?e=erreur", async () => {
+    m.valider.mockRejectedValue(new Error("base"));
+    expect(await destination(validerApercuAction(fd({}, false)))).toBe(`${BASE}?e=erreur`);
   });
 });

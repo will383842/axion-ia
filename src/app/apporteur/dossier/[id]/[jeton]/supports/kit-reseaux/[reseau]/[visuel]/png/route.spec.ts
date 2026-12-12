@@ -83,7 +83,7 @@ describe("les images du kit réseaux", () => {
     expect(h.appels).toHaveLength(0);
     const dl = await appel("facebook", "banniere-telephone", "apercu=1&dl=1");
     expect(dl.headers.get("Content-Type")).toBe("image/png");
-    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "banniere-telephone", { apercu: false }]);
+    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "banniere-telephone"]);
   });
 
   it("apporteur signé : PNG de rendreVisuelKit, privé, non indexé, nom fourni par l'API", async () => {
@@ -95,7 +95,7 @@ describe("les images du kit réseaux", () => {
     expect(r.headers.get("Content-Disposition")).toBe(`inline; filename="${NOM}"`);
     expect(r.headers.get("Content-Disposition")).not.toMatch(/Marchand/);
     // Un téléchargement ne passe jamais par la file des aperçus.
-    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "banniere-telephone", { apercu: false }]);
+    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "banniere-telephone"]);
   });
 
   it("sans page : servi aussi, avec le prénom du dossier ; dossier retiré : 404", async () => {

@@ -25,6 +25,11 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
   alerterPageEquipeAttendRelecture: m.alerte,
 }));
+// `equipe.preparation_auto` ALLUMÉ : le clic doit passer quand même (régression d'origine : il ne faisait rien).
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { preparationAuto: "equipe.preparation_auto" },
+  interrupteurEquipeActif: async () => true,
+}));
 vi.mock("@/server/equipe/textes/lecture", () => ({ lireTextesEnVigueur: m.textes }));
 vi.mock("@/server/equipe/examen/demander", () => ({ demanderExamen: m.examen }));
 vi.mock("@/server/equipe/textes/demander", () => ({
@@ -77,6 +82,13 @@ describe("validerApercu", () => {
     expect(m.alerte).toHaveBeenCalledWith({ memberId: "f1", prenom: "Camille", nom: "Durand" });
     // [DUP-1b] la ressemblance avec les autres pages est demandée au clic
     expect(m.similarite).toHaveBeenCalledWith("f1", "apercu_valide");
+  });
+
+  it("(a bis) preparation_auto allumé et fiche en_apercu : le clic passe en a_valider", async () => {
+    expect(await validerApercu(dossier)).toEqual({ appliquee: true });
+    expect(m.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { status: "a_valider" } }),
+    );
   });
 
   it("(b) déjà a_valider : aucune seconde alerte, aucune écriture", async () => {

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ReactElement } from "react";
@@ -24,13 +24,6 @@ export const VERSION_GABARITS = 2;
 
 export interface OptionsRendu {
   format?: "png" | "svg";
-  /**
-   * Rendu demandé pour un APERÇU affiché dans l'espace ou la console (pas un téléchargement) : il attend son tour
-   * dans la file des aperçus (`APERCUS_SIMULTANES`). Le fichier rendu est le même (même clé de cache).
-   */
-  apercu?: boolean;
-  /** Demande abandonnée (page fermée) : un aperçu encore en file n'est pas rendu, il rend `null`. */
-  signal?: AbortSignal;
 }
 
 /**
@@ -151,18 +144,7 @@ export async function rendreVisuel(
   const k = cle(p, reseau, idVisuel, opts);
   const deja = lireCache(k);
   if (deja) return deja;
-  if (!opts.apercu) return rendreUneFois(k, p, spec, reseau, idVisuel, opts);
-  await prendreTourApercu();
-  try {
-    // Le visuel a pu être rendu pendant l'attente (téléchargement, autre aperçu).
-    const pendantLAttente = lireCache(k);
-    if (pendantLAttente) return pendantLAttente;
-    // Personne n'attend plus cet aperçu : ne pas occuper le tour pour rien.
-    if (opts.signal?.aborted) return null;
-    return await rendreUneFois(k, p, spec, reseau, idVisuel, opts);
-  } finally {
-    rendreTourApercu();
-  }
+  return rendreUneFois(k, p, spec, reseau, idVisuel, opts);
 }
 
 /** Un seul rendu par clé à la fois : une demande pendant le rendu reçoit le même résultat. */
@@ -282,7 +264,9 @@ function lireApercuMemoire(k: string): ApercuKit | undefined {
 }
 
 function memoriserApercu(k: string, a: ApercuKit): void {
-  cacheApercus = [...cacheApercus.filter(([c]) => c !== k), [k, a]].slice(-APERCUS_EN_MEMOIRE_MAX);
+  cacheApercus = [...cacheApercus.filter(([c]) => c !== k), [k, a] as [string, ApercuKit]].slice(
+    -APERCUS_EN_MEMOIRE_MAX,
+  );
 }
 
 /** L'aperçu du disque : `null` s'il manque ou s'il est abîmé (on le rend de nouveau). Ne lève jamais. */
@@ -298,6 +282,29 @@ async function lireApercuDisque(k: string, spec: SpecVisuel): Promise<ApercuKit 
   }
 }
 
+/** Âge maximal d'un aperçu sur disque, et délai minimal entre deux ménages. */
+const AGE_MAX_APERCU_DISQUE_MS = 7 * 24 * 3600 * 1000;
+const DELAI_MENAGE_MS = 3600 * 1000;
+let dernierMenage = 0;
+
+/** Retire du disque les aperçus de plus de 7 jours (au plus une fois par heure). Ne lève jamais. */
+async function menagerApercusDisque(dossier: string): Promise<void> {
+  const maintenant = Date.now();
+  if (maintenant - dernierMenage < DELAI_MENAGE_MS) return;
+  dernierMenage = maintenant;
+  try {
+    for (const nom of await readdir(dossier)) {
+      if (!nom.endsWith(".webp") && !nom.endsWith(".tmp")) continue;
+      const chemin = join(dossier, nom);
+      const { mtimeMs } = await stat(chemin);
+      if (maintenant - mtimeMs > AGE_MAX_APERCU_DISQUE_MS)
+        await unlink(chemin).catch(() => undefined);
+    }
+  } catch {
+    // Dossier absent ou illisible : rien à ménager.
+  }
+}
+
 /** Écriture atomique (fichier temporaire puis renommage), droits du propriétaire seul. Ne lève jamais. */
 async function ecrireApercuDisque(k: string, octets: Buffer): Promise<void> {
   try {
@@ -306,6 +313,7 @@ async function ecrireApercuDisque(k: string, octets: Buffer): Promise<void> {
     const tmp = join(dossier, `${k}.${process.pid}.${Date.now()}.tmp`);
     await writeFile(tmp, octets, { mode: 0o600 });
     await rename(tmp, join(dossier, `${k}.webp`));
+    await menagerApercusDisque(dossier);
   } catch {
     // Disque plein ou en lecture seule : l'aperçu reste servi depuis la mémoire.
   }
@@ -335,52 +343,54 @@ export async function rendreApercuReduit(
   const k = cleApercu(p, reseau, idVisuel);
   const enMemoire = lireApercuMemoire(k);
   if (enMemoire) return enMemoire;
-  const vol = apercusEnVol.find(([c]) => c === k)?.[1];
-  if (vol) return vol;
-  const promesse = (async (): Promise<ApercuKit | null> => {
-    const surDisque = await lireApercuDisque(k, spec);
-    if (surDisque) {
-      memoriserApercu(k, surDisque);
-      return surDisque;
-    }
-    await prendreTourApercu();
+  const surDisque = await lireApercuDisque(k, spec);
+  if (surDisque) {
+    memoriserApercu(k, surDisque);
+    return surDisque;
+  }
+  // Chaque appelant attend SON tour et teste SON signal : un appelant abandonné ne prive jamais les suivants.
+  await prendreTourApercu();
+  try {
+    const pendantLAttente = lireApercuMemoire(k);
+    if (pendantLAttente) return pendantLAttente;
+    if (opts.signal?.aborted) return null;
+    // Le dédoublonnage ne couvre que le rendu lui-même.
+    const vol = apercusEnVol.find(([c]) => c === k)?.[1];
+    if (vol) return await vol;
+    const promesse = produireApercu(k, p, spec);
+    apercusEnVol = [...apercusEnVol, [k, promesse]];
     try {
-      const pendantLAttente = lireApercuMemoire(k);
-      if (pendantLAttente) return pendantLAttente;
-      if (opts.signal?.aborted) return null;
-      const arbre = await construireArbre(p, spec);
-      if (!arbre) return null;
-      const svg = await satori(arbre, {
-        width: spec.largeur,
-        height: spec.hauteur,
-        fonts: await chargerPolices(),
-      });
-      const d = dimensionsReduites(spec);
-      const octets = await sharp(Buffer.from(svg), { density: (72 * d.largeur) / spec.largeur })
-        .resize(d.largeur, d.hauteur, { fit: "fill" })
-        .toColourspace("srgb")
-        .webp({ quality: 74 })
-        .toBuffer();
-      const apercu: ApercuKit = {
-        octets,
-        type: "image/webp",
-        largeur: d.largeur,
-        hauteur: d.hauteur,
-      };
-      memoriserApercu(k, apercu);
-      await ecrireApercuDisque(k, octets);
-      return apercu;
+      return await promesse;
     } finally {
-      rendreTourApercu();
-    }
-  })();
-  apercusEnVol = [...apercusEnVol, [k, promesse]];
-  void promesse
-    .finally(() => {
       apercusEnVol = apercusEnVol.filter(([c]) => c !== k);
-    })
-    .catch(() => undefined);
-  return promesse;
+    }
+  } finally {
+    rendreTourApercu();
+  }
+}
+
+async function produireApercu(
+  k: string,
+  p: PersonneKit,
+  spec: SpecVisuel,
+): Promise<ApercuKit | null> {
+  const arbre = await construireArbre(p, spec);
+  if (!arbre) return null;
+  const svg = await satori(arbre, {
+    width: spec.largeur,
+    height: spec.hauteur,
+    fonts: await chargerPolices(),
+  });
+  const d = dimensionsReduites(spec);
+  const octets = await sharp(Buffer.from(svg), { density: (72 * d.largeur) / spec.largeur })
+    .resize(d.largeur, d.hauteur, { fit: "fill" })
+    .toColourspace("srgb")
+    .webp({ quality: 74 })
+    .toBuffer();
+  const apercu: ApercuKit = { octets, type: "image/webp", largeur: d.largeur, hauteur: d.hauteur };
+  memoriserApercu(k, apercu);
+  await ecrireApercuDisque(k, octets);
+  return apercu;
 }
 
 /** Vide le cache (tests). */
@@ -389,4 +399,5 @@ export function viderCacheRendu(): void {
   enVol = [];
   cacheApercus = [];
   apercusEnVol = [];
+  dernierMenage = 0;
 }

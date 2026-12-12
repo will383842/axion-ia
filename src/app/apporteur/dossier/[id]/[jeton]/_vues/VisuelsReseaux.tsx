@@ -2,7 +2,8 @@
 // la bannière (ou la publication à épingler) et la photo de profil, à son nom et aux couleurs de sa page, chacune
 // avec son bouton « Télécharger ». Partagé par « Mes supports », « Mon kit réseaux » et la console (lecture seule).
 //
-// Composant SERVEUR, aucun JavaScript client. Les aperçus sont des WebP réduits (`?apercu=1` ou route console),
+// Composant SERVEUR ; seul le cadre de chaque aperçu (`CadreApercu`, petit composant client) suit le chargement
+// de l'image (« Préparation… », `aria-busy`). Les aperçus sont des WebP réduits (`?apercu=1` ou route console),
 // chargés à la demande (`loading="lazy"`), avec `width`/`height` posés : CLS nul. Ils ne dépassent jamais la
 // largeur de l'écran (`max-w-full`, grilles à `minmax(min(100%, …))`).
 // Décisions de Will : ni YouTube ni Google Business ; aucune bannière ni photo ne porte téléphone, e-mail ou QR
@@ -75,6 +76,7 @@ function UnVisuel({
           idVisuel={v.id}
           rond={rond}
           texte={T.apercuPrepare}
+          texteErreur={T.apercuIndisponible}
           classe={
             rond
               ? "border-paper block h-[160px] w-[160px] max-w-full rounded-full border-4 shadow-md"

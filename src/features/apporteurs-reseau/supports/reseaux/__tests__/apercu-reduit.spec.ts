@@ -1,7 +1,7 @@
 // @vitest-environment node
 // L'APERÇU RÉDUIT du kit réseaux (`rendreApercuReduit`) : rendu à la taille d'affichage (≈ 3 s au lieu de ~10 s),
 // caches mémoire + disque (clé = visuel + données de la personne + versions), SANS toucher au téléchargement.
-import { mkdtemp, readdir } from "node:fs/promises";
+import { mkdtemp, readdir, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
@@ -134,6 +134,20 @@ describe("rendu réduit, caches et non-régression visuelle", () => {
       await rendreApercuReduit(p, "tiktok", "photo-profil-cachet", { signal: stop.signal }),
     ).toBeNull();
     expect(suivi.appels).toBe(0);
+  });
+
+  it("le disque est ménagé : un aperçu de plus de 7 jours est retiré à l'écriture, un récent reste", async () => {
+    const dossier = process.env["KIT_APERCUS_DIR"]!;
+    const vieux = join(dossier, "vieux.webp");
+    const recent = join(dossier, "recent.webp");
+    await writeFile(vieux, "x");
+    await writeFile(recent, "x");
+    const il_y_a_8_jours = new Date(Date.now() - 8 * 24 * 3600 * 1000);
+    await utimes(vieux, il_y_a_8_jours, il_y_a_8_jours);
+    await rendreApercuReduit(p, "instagram", "photo-profil");
+    const fichiers = await readdir(dossier);
+    expect(fichiers).not.toContain("vieux.webp");
+    expect(fichiers).toContain("recent.webp");
   });
 
   it("le téléchargement reste le PNG exact du réseau", async () => {
