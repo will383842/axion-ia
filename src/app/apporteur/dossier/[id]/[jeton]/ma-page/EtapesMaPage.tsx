@@ -15,7 +15,6 @@ export function etapeCourante(etat: EtatMaPage): number {
     case "apercu":
       return 3;
     case "relecture":
-      return 4;
     case "en-ligne":
       return 5;
   }

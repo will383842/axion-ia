@@ -36,7 +36,7 @@ import {
   ficheAUnePhotoUtilisable,
   photoEspaceAReprendre,
 } from "@/features/apporteurs-reseau/page-equipe-photo-espace";
-import { validerApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
+import { pageDejaEnvoyee, validerApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
 import { annulerRefus, enregistrerRefus } from "@/features/apporteurs-reseau/page-equipe-refus";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import {
@@ -459,11 +459,14 @@ export async function validerApercuAction(fd: FormData): Promise<void> {
   if (!ctx) redirect(retour);
   const interdit = await refusEmprunt(ctx, fd, "validation_apercu");
   if (interdit) redirect(interdit);
+  let envoyee = false;
   try {
-    await validerApercu(ctx.dossier);
+    const r = await validerApercu(ctx.dossier);
+    // Double clic : le premier a envoyé, le second ne fait rien. On ne dit « envoyée » que si la base le confirme.
+    envoyee = r.appliquee || (await pageDejaEnvoyee(ctx.dossier));
   } catch {
     signalerErreur();
     redirect(`${ctx.base}/ma-page?e=erreur`);
   }
-  redirect(`${ctx.base}/ma-page?ok=envoye`);
+  redirect(envoyee ? `${ctx.base}/ma-page?ok=envoye` : `${ctx.base}/ma-page?e=erreur`);
 }

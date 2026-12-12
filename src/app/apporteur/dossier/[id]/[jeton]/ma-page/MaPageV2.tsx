@@ -32,6 +32,8 @@ const BOUTON_PLEIN =
   "bg-terracotta hover:bg-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl px-6 text-[18px] font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid sm:w-auto";
 const BOUTON_CONTOUR =
   "border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 px-6 text-[18px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid sm:w-auto";
+const LIEN_DISCRET_SANS_MARGE =
+  "text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4";
 const LIEN_DISCRET =
   "text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4";
 
@@ -209,17 +211,29 @@ export function MaPageV2({
                   : T.preparationTexte}
               </p>
             </section>
-            <a href={`${base}/ma-page`} className={LIEN_DISCRET}>
-              {T.actualiser}
-            </a>
+            <div className="mt-3 flex flex-col items-start">
+              <a href={`${base}/ma-page`} className={LIEN_DISCRET_SANS_MARGE}>
+                {T.actualiser}
+              </a>
+            </div>
           </>
         ) : vue.etat === "en_relecture" ? (
-          <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
-            <p className="text-[18px] font-bold">
+          <section
+            className="bg-sage-soft mt-5 rounded-2xl p-4"
+            aria-live="polite"
+            data-page-envoyee=""
+          >
+            <h2 className="text-[20px] font-bold">{T.envoyeeTitre}</h2>
+            <p className="mt-1 text-[18px] leading-relaxed">
               {vue.dernierRegard ? T.dernierRegard : T.enRelecture}
             </p>
-            <a href={`${base}/ma-page/apercu`} className={LIEN_DISCRET}>
-              {T.revoirApercu}
+            <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+              <a href={`${base}/ma-page/apercu`} className={BOUTON_CONTOUR}>
+                {T.revoirApercu}
+              </a>
+            </div>
+            <a href={`${base}/ma-page?modifier=1`} className={LIEN_DISCRET}>
+              {T.modifier}
             </a>
           </section>
         ) : (
@@ -267,12 +281,14 @@ export function MaPageV2({
             />
           </>
         )}
-        <a
-          href={base}
-          className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
-        >
-          {T1.retour}
-        </a>
+        <div className="mt-8 flex flex-col items-start">
+          <a
+            href={base}
+            className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
+          >
+            {T1.retour}
+          </a>
+        </div>
       </EspaceCadre>
     );
   }

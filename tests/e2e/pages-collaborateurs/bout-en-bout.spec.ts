@@ -86,7 +86,7 @@ test("S1a collaboratrice : brouillon, reprise, aperçu, correction, envoi, accor
   await expect(page.locator("main")).toContainText("Votre page est prête", { timeout: 20_000 });
   // Envoi.
   await page.getByRole("button", { name: /C'est bon pour moi/ }).click();
-  await expect(page.locator("main")).toContainText("Votre page est chez Axion-IA.com");
+  await expect(page.locator("main")).toContainText("Envoyée à Axion-IA.com");
   const [accord, statut] = sql(
     "select (page_clause_accord_at is not null)::text, status from team_members where first_name='Camille'",
   )[0]!.split("|");

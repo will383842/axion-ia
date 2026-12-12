@@ -35,13 +35,20 @@ describe("Ma page web : 4 étapes visibles et l'état", () => {
   it.each([
     ["preparation", "En préparation", 3],
     ["apercu_pret", "Aperçu prêt", 3],
-    ["en_relecture", "En relecture", 4],
   ] as const)("état %s : « %s », étape %i en cours", (etat, libelle, n) => {
     const e = etatAffiche(etat, false);
     const html = renderToStaticMarkup(<EtapesMaPage etat={e} />);
     expect(texte(html)).toContain(libelle);
     expect(etapeCourante(e)).toBe(n);
     expect(html).toMatch(new RegExp(`aria-current="step"[^>]*data-etape="${n}"`));
+  });
+
+  it("en relecture (page envoyée) : « En relecture », les 4 étapes cochées, aucune en cours", () => {
+    const e = etatAffiche("en_relecture", false);
+    const html = renderToStaticMarkup(<EtapesMaPage etat={e} />);
+    expect(texte(html)).toContain("En relecture");
+    expect(html.match(/data-etape-etat="fait"/g)?.length).toBe(4);
+    expect(html).not.toContain('aria-current="step"');
   });
 
   it("en ligne : toutes les étapes faites, pastille « En ligne »", () => {

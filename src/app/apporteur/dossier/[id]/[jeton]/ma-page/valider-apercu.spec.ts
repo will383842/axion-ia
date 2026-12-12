@@ -32,7 +32,11 @@ vi.mock("@/server/equipe/textes/demander", () => ({
   demanderSimilarite: m.similarite,
 }));
 
-import { empreinteTextes, validerApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
+import {
+  empreinteTextes,
+  pageDejaEnvoyee,
+  validerApercu,
+} from "@/features/apporteurs-reseau/page-equipe-apercu";
 
 const dossier = { id: "d1", prenom: "Camille", nom: "Durand" } as never;
 const vigueur = (t: Record<string, string>) =>
@@ -134,5 +138,25 @@ describe("validerApercu", () => {
     m.findFirst.mockResolvedValue({ id: "f1" });
     m.examen.mockRejectedValue(new Error("file"));
     expect(await validerApercu(dossier)).toEqual({ appliquee: true });
+  });
+});
+
+describe("pageDejaEnvoyee (double clic sur « envoyer »)", () => {
+  it("vrai quand la fiche du dossier est déjà a_valider ou en ligne", async () => {
+    m.findFirst.mockResolvedValue({ id: "f1" });
+    expect(await pageDejaEnvoyee(dossier)).toBe(true);
+    expect(m.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          apporteurReseauId: "d1",
+          status: { in: ["a_valider", "publie"] },
+        }),
+      }),
+    );
+  });
+
+  it("faux quand la fiche est encore en aperçu : on ne dit jamais « envoyée » sans la base", async () => {
+    m.findFirst.mockResolvedValue(null);
+    expect(await pageDejaEnvoyee(dossier)).toBe(false);
   });
 });

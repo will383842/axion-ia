@@ -12,7 +12,6 @@ import { fichePublique } from "@/lib/equipe/regles";
 import type { ContenuFiche } from "@/lib/equipe/contenu";
 import type { FichePublique } from "@/lib/equipe/types";
 import { CONSENTEMENT_PAGE_EQUIPE_V2 } from "./page-equipe-regles";
-import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { demanderExamen } from "@/server/equipe/examen/demander";
 import { demanderSimilarite, lireEtatAmelioration } from "@/server/equipe/textes/demander";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
@@ -120,10 +119,9 @@ export async function lireApercu(dossier: DossierVue, base: string): Promise<Ape
  * l'alerte à Will. Une seule ligne change : un second clic, ou un autre dossier, ne fait rien et n'alerte pas.
  */
 export async function validerApercu(dossier: DossierVue): Promise<{ appliquee: boolean }> {
-  // Préparation par les agents allumée : la page passe par eux, jamais par ce clic.
-  if (await interrupteurEquipeActif(CLES_EQUIPE.preparationAuto).catch(() => false)) {
-    return { appliquee: false };
-  }
+  // Pas de garde sur `equipe.preparation_auto` : une fiche « en_apercu » (aperçu de repli, mise en forme refusée)
+  // n'est plus entre les mains des agents (elle est « en_preparation » tant qu'ils travaillent) ; sans ce clic,
+  // l'apporteur resterait bloqué sur « Aperçu prêt » sans que rien ne parte (défaut constaté en test réel).
   const f = await prisma.teamMember.findFirst({
     where: { apporteurReseauId: dossier.id, status: "en_apercu", erasureRequestedAt: null },
     select: { id: true },
@@ -164,4 +162,20 @@ export async function validerApercu(dossier: DossierVue): Promise<{ appliquee: b
     () => undefined,
   );
   return { appliquee: true };
+}
+
+/**
+ * La page est-elle déjà chez Axion-IA.com ? Vrai quand la fiche du dossier est `a_valider` (ou plus loin) : sert
+ * au double clic sur « envoyer » (le second ne change rien, mais ne doit pas montrer une erreur).
+ */
+export async function pageDejaEnvoyee(dossier: DossierVue): Promise<boolean> {
+  const f = await prisma.teamMember.findFirst({
+    where: {
+      apporteurReseauId: dossier.id,
+      status: { in: ["a_valider", "publie"] },
+      erasureRequestedAt: null,
+    },
+    select: { id: true },
+  });
+  return f !== null;
 }

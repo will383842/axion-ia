@@ -204,6 +204,9 @@ describe("écrans de « Ma page web » après « Préparer ma page »", () => {
     expect(html).toContain(T.preparationTitre);
     expect(html).toContain(">Actualiser<");
     expect(html).not.toContain(esc(T.envoyer));
+    // « Actualiser » et « Retour à l'accueil » ne sont plus collés sur une même ligne : chacun a son bloc.
+    expect(html).toMatch(/>Actualiser<\/a><\/div>/);
+    expect(html).toMatch(/<div class="mt-8 flex flex-col items-start"><a [^>]*>[^<]*accueil/i);
   });
 
   it("apercu_pret : les boutons dans l'ordre, textes mot pour mot", async () => {
@@ -226,11 +229,18 @@ describe("écrans de « Ma page web » après « Préparer ma page »", () => {
     expect(html).toContain(esc(T.envoyer));
   });
 
-  it("en_relecture : merci et « Revoir l'aperçu »", async () => {
+  it("en_relecture : « Envoyée », merci, aperçu et modifier restent, pas de bouton d'envoi, étape 4 cochée", async () => {
     h.vueV2 = { ...base, etat: "en_relecture", brouillon: null };
     const html = await rendreMaPage();
-    expect(html).toContain("Merci. Votre page est chez Axion-IA.com.");
+    expect(html).toContain("Envoyée à Axion-IA.com");
+    expect(html).toContain(
+      "Merci. Axion-IA.com relit votre page et vous prévient par e-mail dès qu&#x27;elle est en ligne.",
+    );
     expect(html).toContain("Revoir l&#x27;aperçu");
+    expect(html).toContain("Modifier mes réponses");
+    expect(html).toMatch(
+      /data-etape="4"[^>]*data-etape-etat="fait"|data-etape-etat="fait"[^>]*data-etape="4"/,
+    );
     expect(html).not.toContain(esc(T.envoyer));
   });
 });
