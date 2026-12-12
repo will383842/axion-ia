@@ -393,3 +393,9 @@ jeton). Aucune migration. Chaque e-mail apparaît dans « Historique des e-mails
 3. Poser `APPORTEURS_KBIS_AUTO=true` sur le conteneur **worker** (Coolify), redéployer le worker.
 4. Éteindre : retirer la variable ou la passer à autre chose que `true` ; les relances en vol
    n'ont pas d'autre effet.
+
+## Interrupteur `REPONSES_ENTETES_FIL` (lot L4f, échanges console)
+
+Lu par le **worker** d'e-mails seulement (cible `worker` dans `coolify-drapeau.yml`), **éteint par défaut** : valeur exactement `true` pour allumer. Allumé, une réponse écrite à la main (`submission-reply` uniquement) part avec un `Message-ID` calculé `<reponse-<id>@axion-ia.com>`, `In-Reply-To` / `References` = dernier `Message-ID` reçu de la personne (s'il existe) et le nom d'expéditeur « Williams · Axion-IA.com ». Éteint : envoi identique à avant.
+
+À vérifier avant d'allumer : une sonde manuelle doit prouver que le relais (ZeptoMail, par SMTP) garde notre `Message-ID` (lot L4e). À noter aussi dans le registre des interrupteurs de Will (`_INTERRUPTEURS-2026-12-05/REGISTRE-INTERRUPTEURS.md`, hors dépôt).

@@ -19,6 +19,8 @@ import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "../lib/sentry-worker";
 import { redactEmailValue, sansAdresse } from "../lib/sanitize-job-data";
 import { sendEmail, verifyTransport } from "@/lib/email/client";
+import { composerEnTetesFil, reponsesEntetesFilActives } from "@/lib/email/entetes-fil";
+import type { EnTetesFil } from "@/lib/email/entetes-fil";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import * as gabarits from "@/lib/email/templates";
 import { renderEmailTemplate } from "@/lib/email/templates";
@@ -859,6 +861,11 @@ interface AdaptateurReponse<L extends LigneReponse> {
   reparerEnvoye(id: string): Promise<unknown>;
   /** Écrit l'envoi réussi (et ce qui va avec). */
   marquerEnvoye(ligne: L, messageId: string, maintenant: Date): Promise<unknown>;
+  /**
+   * Lot L4f (facultatif) : en-têtes de fil, lus seulement si `REPONSES_ENTETES_FIL` est allumé.
+   * Ne doit jamais lever (une erreur de lecture = pas d'en-têtes de fil, l'envoi part comme avant).
+   */
+  enTetesFil?(ligne: L): Promise<EnTetesFil | null>;
 }
 
 const attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -1213,6 +1220,17 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
       return;
     }
 
+    // Lot L4f : en-têtes de fil (interrupteur éteint = aucun appel, envoi identique à avant).
+    // Lecture seule, AVANT l'envoi tenté, après le verrou : l'ordre verrou → relecture → envoi reste.
+    let fil: EnTetesFil | null = null;
+    if (a.enTetesFil && reponsesEntetesFilActives()) {
+      try {
+        fil = await a.enTetesFil(ligne);
+      } catch {
+        fil = null;
+      }
+    }
+
     let messageId: string;
     envoiTente = true;
     try {
@@ -1222,6 +1240,7 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
         html: ligne.bodyHtml,
         text: ligne.bodyText,
         replyTo,
+        ...(fil ? fil : {}),
       });
       messageId = resultat.messageId;
     } catch (e) {
@@ -1389,6 +1408,15 @@ function adaptateurSubmissionReply(): AdaptateurReponse<LigneSubmissionReply> {
         where: { id, deliveryStatus: { in: ["pending", "failed"] }, sentAt: { not: null } },
         data: { deliveryStatus: "sent" },
       }),
+    // Lot L4f : dernier `internetMessageId` reçu de la personne (réponses humaines d'abord).
+    enTetesFil: async (ligne) => {
+      const recu = await prisma.submissionInboundReply.findFirst({
+        where: { submissionId: ligne.submissionId, internetMessageId: { not: null } },
+        orderBy: { receivedAt: "desc" },
+        select: { internetMessageId: true },
+      });
+      return composerEnTetesFil(ligne.id, recu?.internetMessageId);
+    },
     // `failedAt`/`errorMsg` remis à null : un `sent` tardif efface un « issue inconnue ».
     marquerEnvoye: (ligne, messageId, now) =>
       prisma.$transaction([
