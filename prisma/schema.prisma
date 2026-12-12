@@ -717,11 +717,18 @@ model EmailZohoEnvoye {
 // J+3 / J+7 ; une réponse automatique (absence, accusé) est gardée, marquée
 // `auto`, et n'arrête rien.
 //
-// Minimisation : ni le corps complet, ni les pièces jointes, ni l'adresse en
-// clair — l'empreinte de l'expéditeur, l'objet, un extrait court CHIFFRÉ.
-// Rétention : suit la fiche (suppression en cascade avec elle, purgée 24 mois
-// après classement par `retention-purge-worker.ts`) ; effacée par l'art. 17
-// (`eraseReponsesEntrantesForEmail`), restituée par l'art. 15.
+// Minimisation : ni les pièces jointes (leur nombre seulement), ni l'adresse
+// en clair — l'empreinte de l'expéditeur, l'objet, un extrait court CHIFFRÉ.
+// Décision de Will (2026-12) : le texte ENTIER d'une réponse reçue d'un
+// contact est gardé, CHIFFRÉ (`encryptPii`, colonne `corps_chiffre`), avec
+// revue à 3 ans et AUCUNE suppression automatique. Les colonnes `corps_chiffre`
+// à `notifie_le` (lot L5a) sont nullables et sans lecteur ni écrivain tant que
+// le lot L5b n'est pas en ligne.
+// Rétention : suit la fiche (suppression en cascade avec elle). Mise à l'écart
+// (demande d'effacement) : le relevé ne garde plus rien de l'adresse ; seule
+// suppression réelle : « Supprimer définitivement » (cascade depuis Submission) ;
+// art. 15 : extrait aujourd'hui, `corps_chiffre` déchiffré au lot L7.
+/// rgpd: dossier-client
 model SubmissionInboundReply {
   id                String   @id @default(cuid())
   submissionId      String   @map("submission_id") @db.Uuid
@@ -740,6 +747,20 @@ model SubmissionInboundReply {
   /// Réponse automatique (absence, accusé) : gardée, n'arrête pas les rappels.
   auto              Boolean  @default(false)
   createdAt         DateTime @default(now()) @map("created_at")
+  /// Texte entier de la réponse, chiffré par `encryptPii` (≤ 20 000 caractères avant chiffrement).
+  corpsChiffre      String?   @map("corps_chiffre") @db.Text
+  /// 'apporteur' | 'contact' ; NULL = ancienne ligne (apporteur).
+  origine           String?   @db.VarChar(12)
+  /// 'entete' | 'adresse' : comment la réponse a été rattachée à la demande.
+  rattachement      String?   @db.VarChar(12)
+  /// `SubmissionReply.id` reconnue par en-tête ; volontairement sans clé étrangère.
+  reponseAId        String?   @map("reponse_a_id")
+  /// En-tête `In-Reply-To` du courriel.
+  inReplyTo         String?   @map("in_reply_to") @db.VarChar(500)
+  /// Nombre de pièces jointes (le nombre seulement, jamais leur contenu).
+  piecesJointes     Int?      @map("pieces_jointes")
+  /// Date de l'alerte Telegram envoyée pour cette réponse.
+  notifieLe         DateTime? @map("notifie_le") @db.Timestamptz(3)
 
   submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
 
