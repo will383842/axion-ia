@@ -81,6 +81,28 @@ describe("corps-reponse — schéma strict", () => {
   });
 });
 
+describe("corps-reponse — lien tel que l'éditeur le sérialise", () => {
+  it("accepte les cinq attributs de l'extension Link, dont title: null (relecture #3580, B1)", () => {
+    const r = analyserCorps(
+      doc(
+        para("notre site", [
+          {
+            type: "link",
+            attrs: {
+              href: "https://axion-ia.com",
+              target: "_blank",
+              rel: "noopener noreferrer",
+              class: null,
+              title: null,
+            },
+          },
+        ]),
+      ),
+    );
+    expect(r.ok).toBe(true);
+  });
+});
+
 describe("corps-reponse — rendu texte et vide", () => {
   it("rend les paragraphes séparés par une ligne vide et les puces par « - »", () => {
     const r = analyserCorps(
