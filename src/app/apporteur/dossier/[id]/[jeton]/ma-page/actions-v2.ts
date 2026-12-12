@@ -36,7 +36,7 @@ import {
   ficheAUnePhotoUtilisable,
   photoEspaceAReprendre,
 } from "@/features/apporteurs-reseau/page-equipe-photo-espace";
-import { validerApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
+import { pageDejaEnvoyee, validerApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
 import { annulerRefus, enregistrerRefus } from "@/features/apporteurs-reseau/page-equipe-refus";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import {
@@ -290,6 +290,35 @@ async function ecrireLesOrigines(
   });
 }
 
+/** Statut actuel de la fiche du dossier (`null` : aucune, ou lecture impossible). Ne lève jamais. */
+async function statutDeLaFiche(apporteurId: string): Promise<string | null> {
+  try {
+    const f = await prisma.teamMember.findUnique({
+      where: { apporteurReseauId: apporteurId },
+      select: { status: true },
+    });
+    return f?.status ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Trace « l'apporteur a repris sa page pendant la relecture », visible en console. Ne lève jamais. */
+async function tracerReprisePendantRelecture(memberId: string): Promise<void> {
+  try {
+    await prisma.teamMemberEvent.create({
+      data: {
+        memberId,
+        action: "reprise_par_apporteur",
+        actor: "espace_apporteur",
+        details: { texte: "L'apporteur a repris sa page pendant la relecture" },
+      },
+    });
+  } catch {
+    // La trace ne bloque jamais la reprise.
+  }
+}
+
 async function traiterPreparation(fd: FormData): Promise<string> {
   const { ctx, retour } = await contexte(fd);
   if (!ctx) return retour;
@@ -340,6 +369,7 @@ async function traiterPreparation(fd: FormData): Promise<string> {
       const v = reponses[id];
       if (v) categorie[id] = v;
     }
+    const statutAvant = await statutDeLaFiche(dossier.id);
     const r = await demanderMaPage({
       apporteurId: dossier.id,
       jeton,
@@ -376,6 +406,10 @@ async function traiterPreparation(fd: FormData): Promise<string> {
     if (r.photo === "echec") return `${base}/ma-page?e=erreur`;
     // Fiche déjà en ligne : rien n'a été modifié.
     if (!r.appliquee) return `${base}/ma-page`;
+
+    // Reprise pendant la relecture : la page quitte la file « à relire » ; l'équipe le voit dans l'historique
+    // de la fiche (aucun e-mail à l'apporteur).
+    if (statutAvant === "a_valider") await tracerReprisePendantRelecture(r.memberId);
 
     // 4. Les textes d'origine (une seule transaction), puis le brouillon est vidé.
     try {
@@ -459,11 +493,16 @@ export async function validerApercuAction(fd: FormData): Promise<void> {
   if (!ctx) redirect(retour);
   const interdit = await refusEmprunt(ctx, fd, "validation_apercu");
   if (interdit) redirect(interdit);
+  let envoyee = false;
   try {
-    await validerApercu(ctx.dossier);
+    const r = await validerApercu(ctx.dossier);
+    // Double clic : le premier a envoyé, le second ne fait rien. On ne dit « envoyée » que si la base le confirme.
+    envoyee = r.appliquee || (await pageDejaEnvoyee(ctx.dossier));
   } catch {
     signalerErreur();
     redirect(`${ctx.base}/ma-page?e=erreur`);
   }
-  redirect(`${ctx.base}/ma-page?ok=envoye`);
+  // Pas envoyée et pas en erreur (par ex. la fiche est passée « en préparation » entre l'affichage et le clic) :
+  // on revient à l'écran, qui montre l'état réel, sans code d'erreur.
+  redirect(envoyee ? `${ctx.base}/ma-page?ok=envoye` : `${ctx.base}/ma-page`);
 }

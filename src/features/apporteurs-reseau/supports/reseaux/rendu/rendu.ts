@@ -1,6 +1,9 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
+import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { ReactElement } from "react";
 import satori from "satori";
 import sharp from "sharp";
@@ -9,6 +12,7 @@ import { visuelExigeVraiePhoto } from "../../kit-reseaux-photo";
 import { specVisuel } from "../zones";
 import { OCTETS_MIN_GOOGLE } from "../zones";
 import type { CleReseau, FichierKit, PersonneKit, SpecVisuel } from "../types";
+import { LARGEUR_RENDU_APERCU_KIT } from "../../miniatures";
 import { GABARITS } from "./registre";
 import { logoOfficiel } from "./logo";
 import { photoPng } from "./photo";
@@ -20,14 +24,13 @@ export const VERSION_GABARITS = 2;
 
 export interface OptionsRendu {
   format?: "png" | "svg";
-  /**
-   * Rendu demandé pour un APERÇU affiché dans l'espace ou la console (pas un téléchargement) : il attend son tour
-   * dans la file des aperçus (`APERCUS_SIMULTANES`). Le fichier rendu est le même (même clé de cache).
-   */
-  apercu?: boolean;
-  /** Demande abandonnée (page fermée) : un aperçu encore en file n'est pas rendu, il rend `null`. */
-  signal?: AbortSignal;
 }
+
+/**
+ * Monte à CHAQUE changement du rendu réduit des aperçus (taille, qualité, méthode) : invalide les caches des
+ * aperçus, mémoire et disque. Le téléchargement n'en dépend pas.
+ */
+export const VERSION_APERCUS = 1;
 
 const CACHE_MAX = 24;
 /** LRU en mémoire : le plus récent en dernier. Un tableau (pas de `.delete`, compté par le cliquet RGPD). */
@@ -141,18 +144,7 @@ export async function rendreVisuel(
   const k = cle(p, reseau, idVisuel, opts);
   const deja = lireCache(k);
   if (deja) return deja;
-  if (!opts.apercu) return rendreUneFois(k, p, spec, reseau, idVisuel, opts);
-  await prendreTourApercu();
-  try {
-    // Le visuel a pu être rendu pendant l'attente (téléchargement, autre aperçu).
-    const pendantLAttente = lireCache(k);
-    if (pendantLAttente) return pendantLAttente;
-    // Personne n'attend plus cet aperçu : ne pas occuper le tour pour rien.
-    if (opts.signal?.aborted) return null;
-    return await rendreUneFois(k, p, spec, reseau, idVisuel, opts);
-  } finally {
-    rendreTourApercu();
-  }
+  return rendreUneFois(k, p, spec, reseau, idVisuel, opts);
 }
 
 /** Un seul rendu par clé à la fois : une demande pendant le rendu reçoit le même résultat. */
@@ -235,8 +227,177 @@ async function produire(
   return fichier;
 }
 
+/** Un aperçu réduit : WebP à la taille d'affichage, jamais un fichier à télécharger. */
+export interface ApercuKit {
+  octets: Buffer;
+  type: "image/webp";
+  largeur: number;
+  hauteur: number;
+}
+
+const APERCUS_EN_MEMOIRE_MAX = 64;
+let cacheApercus: [string, ApercuKit][] = [];
+let apercusEnVol: [string, Promise<ApercuKit | null>][] = [];
+
+/** Dossier d'aperçus du CONTENEUR (disque temporaire, perdu au redémarrage : seulement un accélérateur). */
+export function dossierApercusDisque(): string {
+  return process.env["KIT_APERCUS_DIR"] ?? join(tmpdir(), "axion-kit-apercus");
+}
+
+/**
+ * Clé d'un aperçu : visuel + empreinte de TOUTES les données de la personne (prénom, couleurs, photo…) + version
+ * du gabarit + version du rendu réduit. Une donnée change : une autre clé, jamais un aperçu périmé.
+ */
+export function cleApercu(p: PersonneKit, reseau: CleReseau, id: string): string {
+  const trie = JSON.stringify(
+    Object.fromEntries(Object.entries(p).sort(([a], [b]) => a.localeCompare(b))),
+  );
+  return createHash("sha256")
+    .update(`apercu|${VERSION_GABARITS}|${VERSION_APERCUS}|${reseau}|${id}|${trie}`)
+    .digest("hex");
+}
+
+function lireApercuMemoire(k: string): ApercuKit | undefined {
+  const deja = cacheApercus.find(([c]) => c === k)?.[1];
+  if (deja) cacheApercus = [...cacheApercus.filter(([c]) => c !== k), [k, deja]];
+  return deja;
+}
+
+function memoriserApercu(k: string, a: ApercuKit): void {
+  cacheApercus = [...cacheApercus.filter(([c]) => c !== k), [k, a] as [string, ApercuKit]].slice(
+    -APERCUS_EN_MEMOIRE_MAX,
+  );
+}
+
+/** L'aperçu du disque : `null` s'il manque ou s'il est abîmé (on le rend de nouveau). Ne lève jamais. */
+async function lireApercuDisque(k: string, spec: SpecVisuel): Promise<ApercuKit | null> {
+  try {
+    const octets = await readFile(join(dossierApercusDisque(), `${k}.webp`));
+    const m = await sharp(octets).metadata();
+    const d = dimensionsReduites(spec);
+    if (m.format !== "webp" || m.width !== d.largeur || m.height !== d.hauteur) return null;
+    return { octets, type: "image/webp", largeur: d.largeur, hauteur: d.hauteur };
+  } catch {
+    return null;
+  }
+}
+
+/** Âge maximal d'un aperçu sur disque, et délai minimal entre deux ménages. */
+const AGE_MAX_APERCU_DISQUE_MS = 7 * 24 * 3600 * 1000;
+const DELAI_MENAGE_MS = 3600 * 1000;
+let dernierMenage = 0;
+
+/** Retire du disque les aperçus de plus de 7 jours (au plus une fois par heure). Ne lève jamais. */
+async function menagerApercusDisque(dossier: string): Promise<void> {
+  const maintenant = Date.now();
+  if (maintenant - dernierMenage < DELAI_MENAGE_MS) return;
+  dernierMenage = maintenant;
+  try {
+    for (const nom of await readdir(dossier)) {
+      if (!nom.endsWith(".webp") && !nom.endsWith(".tmp")) continue;
+      const chemin = join(dossier, nom);
+      const { mtimeMs } = await stat(chemin);
+      if (maintenant - mtimeMs > AGE_MAX_APERCU_DISQUE_MS)
+        await unlink(chemin).catch(() => undefined);
+    }
+  } catch {
+    // Dossier absent ou illisible : rien à ménager.
+  }
+}
+
+/** Écriture atomique (fichier temporaire puis renommage), droits du propriétaire seul. Ne lève jamais. */
+async function ecrireApercuDisque(k: string, octets: Buffer): Promise<void> {
+  try {
+    const dossier = dossierApercusDisque();
+    await mkdir(dossier, { recursive: true, mode: 0o700 });
+    const tmp = join(dossier, `${k}.${process.pid}.${Date.now()}.tmp`);
+    await writeFile(tmp, octets, { mode: 0o600 });
+    await rename(tmp, join(dossier, `${k}.webp`));
+    await menagerApercusDisque(dossier);
+  } catch {
+    // Disque plein ou en lecture seule : l'aperçu reste servi depuis la mémoire.
+  }
+}
+
+/** Les dimensions de l'aperçu réduit : même rapport que le visuel, jamais agrandi. */
+export function dimensionsReduites(spec: SpecVisuel): { largeur: number; hauteur: number } {
+  const l = Math.min(spec.largeur, LARGEUR_RENDU_APERCU_KIT);
+  return { largeur: l, hauteur: Math.round((spec.hauteur * l) / spec.largeur) };
+}
+
+/**
+ * L'APERÇU d'un visuel (WebP réduit), pour l'espace et la console : rastérisé DIRECTEMENT à la taille d'affichage
+ * (le SVG de satori est vectoriel : librsvg dessine moins de pixels, donc ses masques et ses flous coûtent
+ * d'autant moins), au lieu de rastériser la taille exacte du réseau puis de la réduire. Caches : mémoire, puis
+ * disque du conteneur. Il attend son tour dans la file des aperçus. `null` = visuel inconnu, gabarit absent, photo
+ * manquante, ou demande abandonnée. Le téléchargement (`rendreVisuel`) est inchangé.
+ */
+export async function rendreApercuReduit(
+  p: PersonneKit,
+  reseau: CleReseau,
+  idVisuel: string,
+  opts: { signal?: AbortSignal } = {},
+): Promise<ApercuKit | null> {
+  const spec = specVisuel(reseau, idVisuel);
+  if (!spec) return null;
+  const k = cleApercu(p, reseau, idVisuel);
+  const enMemoire = lireApercuMemoire(k);
+  if (enMemoire) return enMemoire;
+  const surDisque = await lireApercuDisque(k, spec);
+  if (surDisque) {
+    memoriserApercu(k, surDisque);
+    return surDisque;
+  }
+  // Chaque appelant attend SON tour et teste SON signal : un appelant abandonné ne prive jamais les suivants.
+  await prendreTourApercu();
+  try {
+    const pendantLAttente = lireApercuMemoire(k);
+    if (pendantLAttente) return pendantLAttente;
+    if (opts.signal?.aborted) return null;
+    // Le dédoublonnage ne couvre que le rendu lui-même.
+    const vol = apercusEnVol.find(([c]) => c === k)?.[1];
+    if (vol) return await vol;
+    const promesse = produireApercu(k, p, spec);
+    apercusEnVol = [...apercusEnVol, [k, promesse]];
+    try {
+      return await promesse;
+    } finally {
+      apercusEnVol = apercusEnVol.filter(([c]) => c !== k);
+    }
+  } finally {
+    rendreTourApercu();
+  }
+}
+
+async function produireApercu(
+  k: string,
+  p: PersonneKit,
+  spec: SpecVisuel,
+): Promise<ApercuKit | null> {
+  const arbre = await construireArbre(p, spec);
+  if (!arbre) return null;
+  const svg = await satori(arbre, {
+    width: spec.largeur,
+    height: spec.hauteur,
+    fonts: await chargerPolices(),
+  });
+  const d = dimensionsReduites(spec);
+  const octets = await sharp(Buffer.from(svg), { density: (72 * d.largeur) / spec.largeur })
+    .resize(d.largeur, d.hauteur, { fit: "fill" })
+    .toColourspace("srgb")
+    .webp({ quality: 74 })
+    .toBuffer();
+  const apercu: ApercuKit = { octets, type: "image/webp", largeur: d.largeur, hauteur: d.hauteur };
+  memoriserApercu(k, apercu);
+  await ecrireApercuDisque(k, octets);
+  return apercu;
+}
+
 /** Vide le cache (tests). */
 export function viderCacheRendu(): void {
   cache = [];
   enVol = [];
+  cacheApercus = [];
+  apercusEnVol = [];
+  dernierMenage = 0;
 }

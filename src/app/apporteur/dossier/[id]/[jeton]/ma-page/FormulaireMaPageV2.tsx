@@ -97,6 +97,8 @@ function Question({
   annee: number;
 }) {
   const necessaire = q.obligatoire || q.id === "secteurs_choix";
+  // « Précisez le secteur » : le champ n'apparaît que si « Autre » est coché, et il est alors nécessaire.
+  const siAutre = q.id === "secteur_autre";
   const titreQ = libelle ?? q.libelle;
   const id = `q-${q.id}`;
   const nom = `q_${q.id}`;
@@ -110,7 +112,16 @@ function Question({
       ) : (
         <label htmlFor={id} className={etiquette}>
           {titreQ}
-          <Marque necessaire={necessaire} />
+          {siAutre ? (
+            <span
+              data-necessaire-si-autre=""
+              className="border-border text-fg-soft ml-2 rounded-md border px-2 py-0.5 align-middle text-[16px] font-normal"
+            >
+              {T.necessaireSiAutre}
+            </span>
+          ) : (
+            <Marque necessaire={necessaire} />
+          )}
         </label>
       )}
       {q.id === "presenteeComme" ? (
@@ -166,7 +177,14 @@ function Question({
           />
         </div>
       ) : q.max <= 120 ? (
-        <input id={id} name={nom} maxLength={q.max} defaultValue={valeur} className={champ} />
+        <input
+          id={id}
+          name={nom}
+          maxLength={q.max}
+          defaultValue={valeur}
+          className={champ}
+          {...(siAutre ? { "aria-required": true } : {})}
+        />
       ) : (
         <textarea
           id={id}

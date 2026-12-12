@@ -203,10 +203,10 @@ describe("Ma page v2", () => {
     expect(html).toMatch(/Encore \d+ caractères : quelques phrases de plus suffisent/);
   });
 
-  it("(e3) le formulaire porte noValidate et aucun minLength ni required", async () => {
+  it("(e3) le formulaire porte noValidate et aucun minLength ni required (seul aria-required du champ « Autre »)", async () => {
     const html = await rendre();
     expect(html).toMatch(/<form[^>]*noValidate=""/);
-    expect(html).not.toMatch(/minLength|minlength|required/);
+    expect(html).not.toMatch(/minLength|minlength|(?<!aria-)required/);
   });
 
   it("(f) le bouton brouillon porte formNoValidate ; un seul formulaire natif", async () => {

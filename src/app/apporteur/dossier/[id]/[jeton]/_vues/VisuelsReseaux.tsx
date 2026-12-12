@@ -2,7 +2,8 @@
 // la bannière (ou la publication à épingler) et la photo de profil, à son nom et aux couleurs de sa page, chacune
 // avec son bouton « Télécharger ». Partagé par « Mes supports », « Mon kit réseaux » et la console (lecture seule).
 //
-// Composant SERVEUR, aucun JavaScript client. Les aperçus sont des WebP réduits (`?apercu=1` ou route console),
+// Composant SERVEUR ; seul le cadre de chaque aperçu (`CadreApercu`, petit composant client) suit le chargement
+// de l'image (« Préparation… », `aria-busy`). Les aperçus sont des WebP réduits (`?apercu=1` ou route console),
 // chargés à la demande (`loading="lazy"`), avec `width`/`height` posés : CLS nul. Ils ne dépassent jamais la
 // largeur de l'écran (`max-w-full`, grilles à `minmax(min(100%, …))`).
 // Décisions de Will : ni YouTube ni Google Business ; aucune bannière ni photo ne porte téléphone, e-mail ou QR
@@ -15,6 +16,7 @@ import { KIT_RESEAUX as T } from "@/features/apporteurs-reseau/supports/kit-rese
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
 import { lienApercuKit, lienDocument, type ContexteEspace } from "./contexte";
+import { CadreApercu } from "./CadreApercu";
 import { LienInerte } from "./LienInerte";
 
 type Reseau = KitPersonne["reseaux"][number];
@@ -66,21 +68,21 @@ function UnVisuel({
           {T.photoRequise}
         </p>
       ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <CadreApercu
           src={lienApercuKit(ctx, reseau.cle, v.id)}
           alt={`${v.libelle} — ${reseau.nom}`}
-          width={rond ? 160 : d.largeur}
-          height={rond ? 160 : d.hauteur}
-          loading="lazy"
-          decoding="async"
-          data-apercu-visuel={v.id}
-          className={
+          largeur={rond ? 160 : d.largeur}
+          hauteur={rond ? 160 : d.hauteur}
+          idVisuel={v.id}
+          rond={rond}
+          texte={T.apercuPrepare}
+          texteErreur={T.apercuIndisponible}
+          classe={
             rond
               ? "border-paper block h-[160px] w-[160px] max-w-full rounded-full border-4 shadow-md"
               : vertical
-                ? "border-border block h-auto w-[180px] max-w-full rounded-lg border"
-                : "border-border block h-auto w-full max-w-full rounded-lg border"
+                ? "border-border block w-[180px] max-w-full rounded-lg border"
+                : "border-border block w-full max-w-full rounded-lg border"
           }
         />
       )}

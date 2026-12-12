@@ -19,6 +19,14 @@ export function cheminMiniature(cle: string): string {
 /** Largeur maximale de l'aperçu d'un visuel du kit réseaux, en pixels (2× la plus grande largeur affichée). */
 export const LARGEUR_APERCU_KIT = 960;
 
+/**
+ * Largeur à laquelle un aperçu est RASTÉRISÉ (pixels). Plus petite que `LARGEUR_APERCU_KIT` : la plus grande largeur
+ * affichée est 460 px (bannières) ou 180 px (verticaux), donc 640 px reste net (1,4× à 3,5×) ; le coût de la
+ * rastérisation suit le nombre de pixels (mesuré le 2026-12-12 : ~8 s pour un 1080 × 1920 pleine taille).
+ * Le téléchargement n'est PAS concerné : il garde la taille exacte du réseau.
+ */
+export const LARGEUR_RENDU_APERCU_KIT = 640;
+
 /** Les dimensions de l'aperçu d'une image `largeur × hauteur` : même rapport, jamais agrandie. */
 export function dimensionsApercu(
   largeur: number,

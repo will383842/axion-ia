@@ -13,13 +13,12 @@ import { auth } from "@/auth";
 import { lireEspacePourConsole } from "@/features/apporteurs-reseau/donnees";
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
-import { apercuWebp } from "@/features/apporteurs-reseau/supports/apercu-kit";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 import {
   CLES_RESEAUX,
   kitDe,
   lirePersonneKit,
-  rendreVisuelKit,
+  rendreApercuVisuelKit,
 } from "@/features/apporteurs-reseau/supports/reseaux";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 import { peutVoirEspaceApporteur } from "@/server/auth/habilitations";
@@ -73,15 +72,17 @@ export async function GET(
     if (etat.etat !== "pret" && etat.etat !== "sans-page") return refus(404, "Aperçu introuvable.");
     const r = kitDe(etat.personne).reseaux.find((x) => x.cle === cle);
     if (!r?.visuels.some((v) => v.id === visuel)) return refus(404, "Aperçu introuvable.");
-    const fichier = await rendreVisuelKit(etat.personne, cle, visuel, {
-      apercu: true,
+    const reduit = await rendreApercuVisuelKit(etat.personne, cle, visuel, {
       signal: requete.signal,
     });
-    if (!fichier) return refus(404, "Aperçu introuvable.");
-    const webp = await apercuWebp(fichier.octets, fichier.largeur);
-    return new NextResponse(new Uint8Array(webp), {
+    if (!reduit) return refus(404, "Aperçu introuvable.");
+    return new NextResponse(new Uint8Array(reduit.octets), {
       status: 200,
-      headers: { "Content-Type": "image/webp", "Content-Length": String(webp.length), ...PRIVE },
+      headers: {
+        "Content-Type": reduit.type,
+        "Content-Length": String(reduit.octets.length),
+        ...PRIVE,
+      },
     });
   } catch (err) {
     console.error(`[console-kit-apercu] rendu en échec (${cle}/${visuel})`, nomErreurNeutre(err));

@@ -89,9 +89,18 @@ describe("Mes supports : les visuels réseaux tout de suite", () => {
       expect(img).toContain('loading="lazy"');
       expect(img).toMatch(/width="\d+"/);
       expect(img).toMatch(/height="\d+"/);
-      expect(img).toContain("max-w-full");
       expect(img).toMatch(/src="[^"]*\/png\?apercu=1"/);
     }
+    // Le cadre : de la bonne taille d'emblée (rapport posé), « Préparation… » et aria-busy le temps du chargement,
+    // jamais plus large que l'écran.
+    const cadres = kit.match(/<div[^>]*data-cadre-apercu="prepare"[^>]*>/g) ?? [];
+    expect(cadres.length).toBe(8);
+    for (const c of cadres) {
+      expect(c).toContain('aria-busy="true"');
+      expect(c).toMatch(/aspect-ratio:\s*\d+ \/ \d+/);
+      expect(c).toContain("max-w-full");
+    }
+    expect(kit.match(/Préparation…/g)?.length).toBe(8);
     // Couverture Facebook 1640 × 924 → aperçu 960 × 541 : même rapport.
     expect(kit).toMatch(
       /facebook\/banniere-ordinateur\/png\?apercu=1"[^>]*width="960"[^>]*height="541"/,

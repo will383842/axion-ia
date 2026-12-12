@@ -137,7 +137,9 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
     // « Modifier mes réponses » : le formulaire, pré-rempli depuis la dernière réponse envoyée.
     if (
       recherche["modifier"] === "1" &&
-      (vueV2.etat === "apercu_pret" || vueV2.etat === "apercu_repli")
+      (vueV2.etat === "apercu_pret" ||
+        vueV2.etat === "apercu_repli" ||
+        vueV2.etat === "en_relecture")
     ) {
       vueV2 = {
         ...vueV2,

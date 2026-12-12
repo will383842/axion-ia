@@ -14,12 +14,12 @@ import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
-import { apercuWebp } from "@/features/apporteurs-reseau/supports/apercu-kit";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 import {
   CLES_RESEAUX,
   kitDe,
   lirePersonneKit,
+  rendreApercuVisuelKit,
   rendreVisuelKit,
 } from "@/features/apporteurs-reseau/supports/reseaux";
 
@@ -80,22 +80,23 @@ export async function GET(
     // `?apercu=1` : l'aperçu affiché dans l'espace, WebP réduit (le téléchargement reste le PNG exact). Son
     // rendu attend son tour dans la file des aperçus ; un téléchargement ne la traverse jamais.
     const apercu = q.get("apercu") === "1" && q.get("dl") !== "1";
-    const fichier = await rendreVisuelKit(etat.personne, cle, visuel, {
-      apercu,
-      ...(apercu ? { signal: requete.signal } : {}),
-    });
-    if (!fichier) return introuvable();
     if (apercu) {
-      const webp = await apercuWebp(fichier.octets, fichier.largeur);
-      return new Response(new Uint8Array(webp), {
+      // Rendu réduit, mis en cache (mémoire + disque du conteneur) : voir `rendreApercuReduit`.
+      const reduit = await rendreApercuVisuelKit(etat.personne, cle, visuel, {
+        signal: requete.signal,
+      });
+      if (!reduit) return introuvable();
+      return new Response(new Uint8Array(reduit.octets), {
         status: 200,
         headers: {
-          "Content-Type": "image/webp",
-          "Content-Length": String(webp.length),
+          "Content-Type": reduit.type,
+          "Content-Length": String(reduit.octets.length),
           ...ENTETES_PRIVES,
         },
       });
     }
+    const fichier = await rendreVisuelKit(etat.personne, cle, visuel);
+    if (!fichier) return introuvable();
     return new Response(new Uint8Array(fichier.octets), {
       status: 200,
       headers: {

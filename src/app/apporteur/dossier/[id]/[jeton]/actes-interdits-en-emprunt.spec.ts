@@ -150,6 +150,7 @@ vi.mock("@/features/apporteurs-reseau/page-equipe-retrait", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/page-equipe-apercu", () => ({
   validerApercu: (...a: unknown[]) => h.ecritures.validerApercu(...a),
+  pageDejaEnvoyee: async () => false,
 }));
 vi.mock("@/features/apporteurs-reseau/page-equipe-refus", () => ({
   enregistrerRefus: (...a: unknown[]) => h.ecritures.enregistrerRefus(...a),

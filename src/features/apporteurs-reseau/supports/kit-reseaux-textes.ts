@@ -11,6 +11,9 @@ export const KIT_RESEAUX = {
   },
   titre: "Mon kit réseaux",
   intro: "Vos images à votre nom, réseau par réseau. Prenez ce qui vous sert.",
+  /** Dans le cadre de l'image, le temps qu'elle se prépare. */
+  apercuPrepare: "Préparation…",
+  apercuIndisponible: "Aperçu indisponible, actualisez la page",
   etapesEtTextes: "Étapes et textes à copier",
   retour: "Retour à Mes supports",
   reseauxTitre: "Choisissez un réseau",

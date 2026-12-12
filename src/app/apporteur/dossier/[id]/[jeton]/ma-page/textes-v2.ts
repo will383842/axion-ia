@@ -34,6 +34,7 @@ export const TEXTES_MA_PAGE_V2 = {
   necessaire: "nécessaire pour publier",
   necessaireLigne: "* nécessaire pour publier",
   facultatif: "facultatif",
+  necessaireSiAutre: "nécessaire si vous cochez « Autre »",
   etapeSur: "Étape {n} sur {total}",
   precedent: "Précédent",
   suivant: "Suivant",
@@ -195,7 +196,9 @@ export const TEXTES_MA_PAGE_V2 = {
   } as Record<string, string>,
   modifier: "Modifier mes réponses",
   enRelecture:
-    "Merci. Votre page est chez Axion-IA.com. Nous vous écrivons dès qu'elle est en ligne.",
+    "Merci. Axion-IA.com relit votre page et vous prévient par e-mail dès qu'elle est en ligne.",
+  /** Titre de l'état « envoyée » (relecture par l'équipe). */
+  envoyeeTitre: "Envoyée à Axion-IA.com",
   /** Lot 6 : 48 h après la demande, la page n'est pas encore en ligne. */
   dernierRegard: "Votre page web demande un dernier regard de l'équipe d'Axion-IA.com.",
   revoirApercu: "Revoir l'aperçu",
