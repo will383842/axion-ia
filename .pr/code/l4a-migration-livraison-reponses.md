@@ -3,7 +3,6 @@
 ## Ce que ça change
 
 - Une migration (`20261211100000_livraison_reponses`) ajoute **quatre colonnes facultatives** à `submission_replies` : `livraison_evenement`, `livraison_le`, `livraison_motif`, `alerte_livraison_le`.
-- Une migration (`20261211100000_livraison_reponses`) ajoute **quatre colonnes facultatives** à `submission_replies` : `livraison_evenement`, `livraison_le`, `livraison_motif`, `livraison_le`, `livraison_motif`, `alerte_livraison_le`.
 - `prisma/schema.prisma` : les quatre champs optionnels sur `SubmissionReply`, et la classification `rgpd: dossier-client` sur le modèle (le motif stocké doit être masqué par `redactEmail` avant écriture, jamais d'adresse en clair).
 - Un test de garde (`livraison-reponses-migration-additive.spec.ts`) : aucun DROP, NOT NULL, DEFAULT ni renommage.
 - **Aucun code ne lit ni n'écrit ces colonnes** : c'est voulu (contrat app/worker d'AGENTS.md, migrations seules d'abord).

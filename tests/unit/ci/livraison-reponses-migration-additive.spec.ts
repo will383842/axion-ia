@@ -25,7 +25,15 @@ describe("migration livraison_reponses : additive", () => {
   });
 
   it("ne supprime, ne renomme et n'écrit rien", () => {
-    for (const re of [/\bDROP\b/i, /\bDELETE\b/i, /\bUPDATE\b/i, /\bINSERT\b/i, /\bRENAME\b/i]) {
+    for (const re of [
+      /\bDROP\b/i,
+      /\bDELETE\b/i,
+      /\bUPDATE\b/i,
+      /\bINSERT\b/i,
+      /\bRENAME\b/i,
+      /\bTRUNCATE\b/i,
+      /\bALTER COLUMN\b/i,
+    ]) {
       expect(sql).not.toMatch(re);
     }
   });

@@ -615,6 +615,7 @@ model Submission {
 // (relance, complément d'info). Historique propre + multi-réponses +
 // tracking delivery par message. Cf. ADR 0031 reply-system.
 
+// Effacement par cascade depuis Submission ; export art. 15 de ces colonnes : à faire (lot L7).
 /// rgpd: dossier-client — réponse écrite à la main à une personne ; les colonnes de livraison (L4a) ne portent aucune adresse en clair (motif masqué par redactEmail)
 model SubmissionReply {
   id                String                @id @default(cuid())
