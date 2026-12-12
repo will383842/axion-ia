@@ -8,3 +8,6 @@
  */
 export const MESSAGE_SIGNATURE_EMPRUNT =
   "Signature impossible en « voir en tant que » : signer le contrat ou répondre à un avenant engage l'apporteur lui-même. Il doit le faire depuis son propre lien. Rien n'a été enregistré.";
+
+/** Autres actes réservés à l'apporteur (IBAN, compte bancaire, consentement, retrait de sa page…). */
+export const MESSAGE_ACTE_EMPRUNT = "Cette action doit être faite par l'apporteur lui-même.";

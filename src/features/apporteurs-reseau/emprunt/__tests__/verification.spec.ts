@@ -15,7 +15,7 @@
  *     multipart portant `rsc: 1` sans `next-action` est une écriture (bloquée, journalisée) ; une
  *     attestation absente, forgée ou expirée vaut écriture ;
  *   · N1 : signature et avenant interdits en emprunt d'un apporteur réel, même en « Agir comme lui » ;
- *   · N2 : « essai » ne se fonde que sur les critères posés par l'équipe ;
+ *   · N2 : « essai » ne se fonde que sur la note interne posée par l'équipe (pas le SIREN seul) ;
  *   · N4 : le chemin du référent n'est gardé que dans l'espace emprunté de CET apporteur.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -46,7 +46,10 @@ vi.mock("@/lib/pii-crypto", () => ({
   encryptPii: (v: string | null) => v,
 }));
 vi.mock("../../signaler", () => ({ signalerErreurReseau: vi.fn() }));
-vi.mock("../../retrait", () => ({ retraitDe: async () => null, argentEnJeu: async () => false }));
+vi.mock("../../retrait", () => ({
+  retraitDe: async () => h.retire,
+  argentEnJeu: async () => false,
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseau: {
@@ -73,6 +76,7 @@ import {
 } from "../jeton-emprunt";
 import { attesterMethode, ENTETE_METHODE_EMPRUNT } from "../methode-requete";
 import {
+  acteInterditEnEmprunt,
   cheminDepuisReferent,
   etatEmpruntBrut,
   signatureInterditeEnEmprunt,
@@ -130,10 +134,11 @@ beforeEach(async () => {
   h.fiches = {
     [A]: { ...ficheReelle },
     [B]: { ...ficheReelle, prenom: "Dominique", versionLien: 9 },
-    [ESSAI]: { ...ficheReelle, siren: "108018631" },
+    [ESSAI]: { ...ficheReelle, noteInterne: "ESSAI recette 12/12/2026 : dossier d'essai" },
   };
   h.traces = [];
   h.lectures = [];
+  h.retire = null;
 });
 
 describe("session d'emprunt : lecture", () => {
@@ -334,11 +339,64 @@ describe("N2 — « essai » : seulement les critères posés par l'équipe", ()
       changes: { essai: false },
     });
   });
+  it("SIREN de la Société SEUL (saisissable par le candidat) : apporteur RÉEL", async () => {
+    h.fiches[A] = { ...ficheReelle, siren: "108018631" };
+    poser(A);
+    await ecriture();
+    expect(await etatLienDossier(A, JETON_EMPRUNT)).toBe("invalide");
+    expect(await acteInterditEnEmprunt(A, "iban_saisie")).toBe(true);
+  });
   it("note interne « ESSAI recette … » (posée par l'équipe) : essai", async () => {
     h.fiches[A] = { ...ficheReelle, noteInterne: "ESSAI recette 11/12/2026 : test" };
     poser(A);
     await ecriture();
     expect(await etatLienDossier(A, JETON_EMPRUNT)).toMatchObject({ ok: true });
+  });
+});
+
+describe("fiche RETIRÉE du réseau : « Agir comme lui » n'ouvre aucune écriture", () => {
+  it("apporteur réel retiré, mode action : écriture refusée et journalisée (retiree)", async () => {
+    h.retire = new Date();
+    poser(A, "action");
+    await ecriture();
+    expect(await etatEmpruntBrut(A)).toEqual({ refuse: "consultation" });
+    expect(h.traces[0]).toMatchObject({
+      action: "apporteur_reseau.emprunt_action_refusee",
+      changes: { mode: "action", retiree: true },
+    });
+  });
+  it("lecture d'une fiche retirée : toujours permise, sans trace", async () => {
+    h.retire = new Date();
+    poser(A, "action");
+    expect(await etatEmpruntBrut(A)).toMatchObject({ ok: true });
+    expect(h.traces).toEqual([]);
+  });
+  it("dossier d'ESSAI retiré : tout reste actif", async () => {
+    h.retire = new Date();
+    poser(ESSAI, "action");
+    await ecriture(ESSAI);
+    expect(await etatEmpruntBrut(ESSAI)).toMatchObject({ ok: true });
+  });
+});
+
+describe("actes interdits en emprunt réel : journal", () => {
+  it.each(["iban_saisie", "changement_compte", "retrait_ma_page"] as const)(
+    "%s : refus journalisé avec le nom de l'acte (action emprunt_acte_refuse)",
+    async (acte) => {
+      poser(A, "action");
+      expect(await acteInterditEnEmprunt(A, acte)).toBe(true);
+      expect(h.traces).toEqual([
+        expect.objectContaining({
+          action: "apporteur_reseau.emprunt_acte_refuse",
+          changes: { mode: "action", acte },
+        }),
+      ]);
+    },
+  );
+  it("la signature garde son action d'audit historique", async () => {
+    poser(A, "action");
+    await acteInterditEnEmprunt(A, "avenant");
+    expect(h.traces[0]).toMatchObject({ action: "apporteur_reseau.emprunt_signature_refusee" });
   });
 });
 

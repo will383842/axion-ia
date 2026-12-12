@@ -150,7 +150,7 @@ describe("le formulaire d'ouverture", () => {
     expect(html).toContain("Agir comme lui");
   });
   it("dossier d'essai : le texte annonce que tout est actif", async () => {
-    h.fiches = { [ID_A]: fiche({ siren: "108018631" }) };
+    h.fiches = { [ID_A]: fiche({ noteInterne: "ESSAI recette 12/12/2026 : essai" }) };
     expect(await rendre()).toContain("Dossier d&#x27;essai");
   });
 });

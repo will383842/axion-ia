@@ -14,6 +14,8 @@ import { redirect } from "next/navigation";
 
 import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
 import { lireDossierParLien, type DossierVue } from "@/features/apporteurs-reseau/donnees";
+import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
+import type { ActeInterditEnEmprunt } from "@/features/apporteurs-reseau/emprunt/verification";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import { retirerPageEquipeDeLApporteur } from "@/features/apporteurs-reseau/page-equipe-retrait";
@@ -148,6 +150,20 @@ async function contexte(
 }
 
 /**
+ * « Voir en tant que » sur un apporteur RÉEL : ces actes (consentement de publication, retrait, envoi
+ * de l'aperçu, refus) sont ceux de l'apporteur, même en « Agir comme lui ». Rend l'adresse de retour
+ * (code `?e=emprunt`, message clair) SANS rien écrire ; `null` : l'acte est permis.
+ */
+async function refusEmprunt(
+  ctx: Contexte,
+  fd: FormData,
+  acte: ActeInterditEnEmprunt,
+): Promise<string | null> {
+  const refus = await refusActeEnEmprunt(ctx.dossier.id, txt(fd, "jeton"), acte);
+  return refus ? `${ctx.base}/ma-page?e=emprunt` : null;
+}
+
+/**
  * La photo à enregistrer : le fichier déposé, sinon (choix « garder ») la photo de l'espace relue côté serveur pour CE
  * dossier. `reprise` dit que la photo vient de l'espace : un refus de contrôle devient alors « photo_espace ».
  */
@@ -279,6 +295,10 @@ async function traiterPreparation(fd: FormData): Promise<string> {
   if (!ctx) return retour;
   const { dossier, base } = ctx;
   const jeton = txt(fd, "jeton");
+  // L'accord de publication et de photo est l'accord de l'apporteur (consentement daté, avec l'IP de
+  // l'auteur de la requête) : jamais posé par l'administrateur. Le brouillon (texte), lui, reste permis.
+  const interdit = await refusEmprunt(ctx, fd, "consentement_publication");
+  if (interdit) return interdit;
   try {
     if (await limiteBrouillonAtteinte(dossier.id)) return `${base}/ma-page?e=limite`;
     const ancien = await lireBrouillon(dossier.id);
@@ -387,6 +407,8 @@ export async function preparerMaPageAction(fd: FormData): Promise<void> {
 export async function retirerMaPageAction(fd: FormData): Promise<void> {
   const { ctx, retour } = await contexte(fd, { exigerInterrupteur: false });
   if (!ctx) redirect(retour);
+  const interdit = await refusEmprunt(ctx, fd, "retrait_ma_page");
+  if (interdit) redirect(interdit);
   try {
     const r = await retirerPageEquipeDeLApporteur(ctx.dossier.id, "personne");
     if (r.etat === "retiree" || r.etat === "aucune_fiche")
@@ -402,6 +424,8 @@ export async function retirerMaPageAction(fd: FormData): Promise<void> {
 export async function refuserMaPageAction(fd: FormData): Promise<void> {
   const { ctx, retour } = await contexte(fd);
   if (!ctx) redirect(retour);
+  const interdit = await refusEmprunt(ctx, fd, "refus_ma_page");
+  if (interdit) redirect(interdit);
   try {
     await enregistrerRefus(ctx.dossier.id, "espace");
   } catch {
@@ -415,6 +439,8 @@ export async function refuserMaPageAction(fd: FormData): Promise<void> {
 export async function annulerRefusAction(fd: FormData): Promise<void> {
   const { ctx, retour } = await contexte(fd);
   if (!ctx) redirect(retour);
+  const interdit = await refusEmprunt(ctx, fd, "annulation_refus_ma_page");
+  if (interdit) redirect(interdit);
   try {
     await annulerRefus(ctx.dossier.id);
   } catch {
@@ -431,6 +457,8 @@ export async function annulerRefusAction(fd: FormData): Promise<void> {
 export async function validerApercuAction(fd: FormData): Promise<void> {
   const { ctx, retour } = await contexte(fd);
   if (!ctx) redirect(retour);
+  const interdit = await refusEmprunt(ctx, fd, "validation_apercu");
+  if (interdit) redirect(interdit);
   try {
     await validerApercu(ctx.dossier);
   } catch {

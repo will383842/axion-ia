@@ -7,7 +7,7 @@
  *   1. le cookie d'emprunt est intact, non expiré, et fait pour CET apporteur ;
  *   2. la session admin courante (`auth()`) est celle du compte qui a ouvert l'emprunt ;
  *   3. ce compte a toujours un rôle administrateur (`super_admin` ou `admin`) ;
- *   4. pour une ÉCRITURE (Server Action) : le dossier est un dossier d'ESSAI, ou l'administrateur
+ *   4. pour une ÉCRITURE (Server Action) : le dossier est un dossier d'ESSAI (note interne posée par l'équipe), ou l'administrateur
  *      a confirmé « Agir comme lui » (mode `action`). Chaque écriture acceptée ou refusée est
  *      inscrite au journal d'audit.
  *
@@ -63,8 +63,8 @@ export const empruntDeLaRequete = cache(async function empruntDeLaRequete(
 
 /**
  * Prénom, nom (pour le bandeau) et dossier d'ESSAI ou non. Pour l'emprunt, seuls les critères POSÉS
- * PAR L'ÉQUIPE comptent (SIREN de la Société, note interne « ESSAI recette ») : le nom « ESSAI » et
- * l'adresse `+essai@` sont saisis par le candidat lui-même, un apporteur réel pourrait s'en servir
+ * PAR L'ÉQUIPE comptent : la note interne « ESSAI recette » SEULE (le SIREN de la Société, le nom « ESSAI »
+ * et l'adresse `+essai@` sont saisissables par le candidat lui-même), un apporteur réel pourrait s'en servir
  * pour se faire classer « essai » et ouvrir toutes les écritures sans confirmation (N2 de l'audit du
  * 2026-12-11). Mémoïsée par requête.
  */
@@ -73,13 +73,13 @@ export const identiteEmprunt = cache(async function identiteEmprunt(
 ): Promise<{ prenom: string; nom: string; essai: boolean } | null> {
   const a = await prisma.apporteurReseau.findUnique({
     where: { id },
-    select: { prenom: true, siren: true, nom: true, noteInterne: true },
+    select: { prenom: true, nom: true, noteInterne: true },
   });
   if (!a) return null;
   return {
     prenom: decryptPii(a.prenom) ?? "",
     nom: decryptPii(a.nom) ?? "",
-    essai: estDossierEssaiPoseParLEquipe({ siren: a.siren, noteInterne: a.noteInterne }),
+    essai: estDossierEssaiPoseParLEquipe({ noteInterne: a.noteInterne }),
   };
 });
 
@@ -142,6 +142,13 @@ export async function etatEmpruntBrut(apporteurId: string): Promise<EtatEmprunt>
   const methode = await methodeAttestee(entetes.get(ENTETE_METHODE_EMPRUNT));
   if (estRequeteEcriture(entetes, methode)) {
     const essai = (await identiteEmprunt(s.apporteurId))?.essai === true;
+    // Fiche RETIRÉE du réseau : sur un apporteur réel, « Agir comme lui » n'ouvre aucune écriture
+    // (l'espace reste consultable). Lue seulement dans ce cas précis : pas de requête en plus sinon.
+    let retiree = false;
+    if (!essai && s.mode === "action") {
+      const { retraitDe } = await import("../retrait");
+      retiree = (await retraitDe(s.apporteurId)) !== null;
+    }
     const details = {
       mode: s.mode,
       essai,
@@ -149,8 +156,9 @@ export async function etatEmpruntBrut(apporteurId: string): Promise<EtatEmprunt>
       methode,
       actionId: (entetes.get("next-action") ?? "").slice(0, 80) || null,
       chemin: cheminDepuisReferent(entetes.get("referer"), s.apporteurId),
+      ...(retiree ? { retiree: true } : {}),
     };
-    if (!essai && s.mode !== "action") {
+    if (!essai && (s.mode !== "action" || retiree)) {
       await tracerEmprunt(
         s.adminId,
         "apporteur_reseau.emprunt_action_refusee",
@@ -167,25 +175,74 @@ export async function etatEmpruntBrut(apporteurId: string): Promise<EtatEmprunt>
 /** Mémoïsée par requête : layout, page et action partagent la même vérification (et la trace). */
 export const etatEmprunt = cache(etatEmpruntBrut);
 
+/** Les actes que l'administrateur ne fait JAMAIS à la place d'un apporteur RÉEL (même « Agir comme lui »). */
+export type ActeInterditEnEmprunt =
+  | "signature_contrat"
+  | "avenant"
+  | "avenant_page"
+  | "iban_saisie"
+  | "siren_societe"
+  | "changement_compte"
+  | "annulation_changement_compte"
+  | "consentement_publication"
+  | "retrait_ma_page"
+  | "validation_apercu"
+  | "refus_ma_page"
+  | "annulation_refus_ma_page";
+
+const ACTES_SIGNATURE: ReadonlySet<string> = new Set([
+  "signature_contrat",
+  "avenant",
+  "avenant_page",
+]);
+/** Actes d'ARGENT : leur nom est inscrit au journal même quand ils sont permis (dossier d'essai). */
+const ACTES_ARGENT: ReadonlySet<string> = new Set([
+  "iban_saisie",
+  "changement_compte",
+  "annulation_changement_compte",
+]);
+
 /**
- * Décision de Will (N1, 2026-12-11) : la signature du contrat et la réponse à un avenant sont
- * INTERDITES en emprunt sur un apporteur RÉEL, même en mode « Agir comme lui ». Vrai si la requête
- * est un emprunt valide d'un dossier réel : le refus est alors inscrit au journal d'audit
- * (`emprunt_signature_refusee`) et l'appelant rend `MESSAGE_SIGNATURE_EMPRUNT` SANS rien écrire.
- * Faux pour un dossier d'ESSAI (tout reste actif), et sans session d'emprunt valide (le lien est
- * alors refusé plus loin, comme n'importe quel lien invalide).
+ * Décision de Will (N1, 2026-12-11, étendue le 2026-12-12) : en emprunt sur un apporteur RÉEL, même en
+ * mode « Agir comme lui », l'administrateur ne signe pas, ne touche ni à l'IBAN ni au compte bancaire,
+ * ne pose aucun consentement de publication et ne retire / valide / refuse pas la page web à sa place :
+ * ces actes engagent l'apporteur (preuves, e-mails, consentement portant l'IP de l'admin). Vrai si la
+ * requête est un emprunt valide d'un dossier réel : le refus est alors inscrit au journal d'audit et
+ * l'appelant rend `MESSAGE_ACTE_EMPRUNT` (ou `MESSAGE_SIGNATURE_EMPRUNT`) SANS rien écrire ni envoyer.
+ * Faux pour un dossier d'ESSAI (tout reste actif ; les actes d'argent sont alors nommés au journal),
+ * et sans session d'emprunt valide (le lien est alors refusé plus loin, comme n'importe quel lien invalide).
  */
-export async function signatureInterditeEnEmprunt(
+export async function acteInterditEnEmprunt(
   apporteurId: string,
-  acte: "signature_contrat" | "avenant" | "avenant_page",
+  acte: ActeInterditEnEmprunt,
 ): Promise<boolean> {
   if (process.env.DATABASE_URL?.includes("stub.invalid")) return true;
   const s = await empruntDeLaRequete(apporteurId);
   if (!s) return false;
-  if ((await identiteEmprunt(s.apporteurId))?.essai === true) return false;
-  await tracerEmprunt(s.adminId, "apporteur_reseau.emprunt_signature_refusee", s.apporteurId, {
-    mode: s.mode,
-    acte,
-  });
+  if ((await identiteEmprunt(s.apporteurId))?.essai === true) {
+    if (ACTES_ARGENT.has(acte)) {
+      await tracerEmprunt(s.adminId, "apporteur_reseau.emprunt_acte_argent", s.apporteurId, {
+        mode: s.mode,
+        acte,
+      });
+    }
+    return false;
+  }
+  await tracerEmprunt(
+    s.adminId,
+    ACTES_SIGNATURE.has(acte)
+      ? "apporteur_reseau.emprunt_signature_refusee"
+      : "apporteur_reseau.emprunt_acte_refuse",
+    s.apporteurId,
+    { mode: s.mode, acte },
+  );
   return true;
+}
+
+/** Les trois actes de signature : cas particulier de `acteInterditEnEmprunt` (message propre). */
+export async function signatureInterditeEnEmprunt(
+  apporteurId: string,
+  acte: "signature_contrat" | "avenant" | "avenant_page",
+): Promise<boolean> {
+  return acteInterditEnEmprunt(apporteurId, acte);
 }

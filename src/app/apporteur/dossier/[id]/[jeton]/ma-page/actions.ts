@@ -10,6 +10,7 @@
 import { captureException } from "@sentry/nextjs";
 
 import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
+import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
 import { demanderMaPage } from "@/features/apporteurs-reseau/page-equipe";
 import { QUESTIONNAIRES } from "@/lib/equipe/donnees/questionnaires";
 
@@ -23,6 +24,14 @@ const txt = (fd: FormData, nom: string, max = 900): string => {
 
 export async function demanderMaPageAction(fd: FormData): Promise<ResultatPageEquipe> {
   try {
+    // « Voir en tant que » sur un apporteur RÉEL : l'accord de publication est celui de l'apporteur
+    // (consentement daté avec l'IP de la requête) ; rien n'est lu ni écrit.
+    const refus = await refusActeEnEmprunt(
+      txt(fd, "id", 100).toLowerCase(),
+      txt(fd, "jeton", 100),
+      "consentement_publication",
+    );
+    if (refus) return { ok: false, message: refus };
     const categorie: Record<string, string> = {};
     for (const q of QUESTIONNAIRES.apporteur.v1!.questions) {
       const v = txt(fd, `q_${q.id}`, q.max);

@@ -20,6 +20,7 @@
 
 import { redirect } from "next/navigation";
 
+import { peutVoirLesEchanges } from "@/features/dossier-client/roles-echanges";
 import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
 
@@ -49,7 +50,9 @@ export async function ouvrirEmpruntAction(fd: FormData): Promise<void> {
   const apporteurId = texte(fd, "apporteurId").toLowerCase();
   const sousChemin = texte(fd, "sousChemin", 130);
   const admin = await adminCourant();
-  if (!admin) redirect(NEUTRE);
+  // Même droit que la page de la console qui porte le bouton : le contrôle est refait ICI, une action
+  // serveur s'appelle sans passer par cette page.
+  if (!admin || !peutVoirLesEchanges(admin.role)) redirect(NEUTRE);
   if (!UUID.test(apporteurId)) redirect(adminPath("fr", "apporteurs"));
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
