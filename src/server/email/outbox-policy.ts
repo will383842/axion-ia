@@ -169,6 +169,13 @@ export const EMAILS_AUTOMATIQUES_PAR_DEFAUT: readonly string[] = [
   // la demande de l'attestation de vigilance, exigée par la loi au seuil de 5 000 €.
   "apporteur-dossier-a-verifier",
   "apporteur-vigilance",
+  // Changement d'adresse e-mail d'un apporteur (2026-12-12) : e-mails de SÉCURITÉ (lien valable 24 h, alerte
+  // « ce n'est pas moi »). Retenus en corbeille, ils arriveraient trop tard pour servir : ils partent seuls.
+  "apporteur-email-a-confirmer",
+  "apporteur-email-alerte-ancienne",
+  "apporteur-email-deja-utilisee",
+  "apporteur-email-change",
+  "apporteur-email-demande-bloquee",
 ] as const;
 
 /**
@@ -231,6 +238,12 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-compte-refuse": "Apporteur : changement de compte refusé",
   "apporteur-compte-expire": "Apporteur : demande de changement de compte non confirmée",
   "apporteur-coordonnees-corrigees": "Apporteur : adresse e-mail corrigée par la console",
+  "apporteur-email-a-confirmer": "Apporteur : confirmer sa nouvelle adresse e-mail",
+  "apporteur-email-alerte-ancienne":
+    "Apporteur : alerte sur l'ancienne adresse (changement demandé)",
+  "apporteur-email-deja-utilisee": "Apporteur : adresse e-mail déjà reliée à un autre espace",
+  "apporteur-email-change": "Apporteur : adresse e-mail changée",
+  "apporteur-email-demande-bloquee": "Apporteur : changement d'adresse e-mail annulé",
   "apporteur-page-invitation": "Apporteur : invitation à créer sa page sur le site (et rappels)",
   "apporteur-photo-a-refaire": "Apporteur : photo de la page Équipe à refaire",
   "apporteur-page-precisions": "Apporteur : précisions possibles sur sa page",

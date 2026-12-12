@@ -149,6 +149,12 @@ describe("le catalogue décrit le code réel", () => {
       // d'autres gabarits, d'où l'association du scan : exemption nominative, par fichier ET par nom.
       const NOMME_SANS_ETRE_ENVOYE: Readonly<Record<string, string>> = {
         "apporteur-page-precisions": "features/apporteurs-reseau/envois.ts",
+        // Changement d'adresse e-mail (lot 1, 2026-12-12) : `envois.ts` les NOMME (type, listes), sans les émettre.
+        "apporteur-email-a-confirmer": "features/apporteurs-reseau/envois.ts",
+        "apporteur-email-alerte-ancienne": "features/apporteurs-reseau/envois.ts",
+        "apporteur-email-deja-utilisee": "features/apporteurs-reseau/envois.ts",
+        "apporteur-email-change": "features/apporteurs-reseau/envois.ts",
+        "apporteur-email-demande-bloquee": "features/apporteurs-reseau/envois.ts",
       };
       const reels = [...(APPELANTS.get(nom) ?? [])].filter(
         (f) => f.split(sep).join("/") !== NOMME_SANS_ETRE_ENVOYE[nom as string],
@@ -169,6 +175,12 @@ describe("le catalogue décrit le code réel", () => {
     // `newsletter-confirm-optin` : dormant depuis le lot L2 (amendement de Will
     // du 24/09, plus aucun double opt-in pour une inscription neuve).
     expect([...DORMANTS].sort(), "la liste des gabarits dormants a changé").toEqual([
+      // Changement d'adresse e-mail (plan 2026-12-12, lot 1) : dormants jusqu'au lot 2 (l'émetteur).
+      "apporteur-email-a-confirmer",
+      "apporteur-email-alerte-ancienne",
+      "apporteur-email-change",
+      "apporteur-email-deja-utilisee",
+      "apporteur-email-demande-bloquee",
       // Rappels d'invitation arrêtés le 26/10/2026 : plus aucun passage ne les programme.
       "apporteur-invitation-relance",
       "cancellation-confirmed-by-user",

@@ -86,4 +86,21 @@ export const COLONNES_CHIFFREES: readonly ColonneChiffree[] = [
     aad: (l) => `iban-historique:${l.id}`,
     declencheur: true,
   },
+  // Changement d'adresse e-mail d'un apporteur (2026-12-12, lot 1) : les deux adresses, en v2 avec donnée liée.
+  // Pas de `declencheur` : la table n'interdit que DELETE et TRUNCATE, aucun déclencheur ne garde l'UPDATE ; la
+  // rotation réécrit donc par un `updateMany` ordinaire (le plan disait `declencheur: true`, écart voulu).
+  {
+    modele: "apporteurChangementEmail",
+    cle: "id",
+    champ: "ancienEmail",
+    format: "v2",
+    aad: (l) => `changement-email:${l.id}:ancien`,
+  },
+  {
+    modele: "apporteurChangementEmail",
+    cle: "id",
+    champ: "nouvelEmail",
+    format: "v2",
+    aad: (l) => `changement-email:${l.id}:nouvel`,
+  },
 ];

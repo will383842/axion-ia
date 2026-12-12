@@ -78,7 +78,23 @@ export type GabaritApporteur =
   | "apporteur-compte-change"
   | "apporteur-compte-refuse"
   | "apporteur-compte-expire"
-  | "apporteur-coordonnees-corrigees";
+  | "apporteur-coordonnees-corrigees"
+  // Changement d'adresse e-mail (lot 1 du plan 2026-12-12) : livrés au worker AVANT leur émetteur (lot 2).
+  | "apporteur-email-a-confirmer"
+  | "apporteur-email-alerte-ancienne"
+  | "apporteur-email-deja-utilisee"
+  | "apporteur-email-change"
+  | "apporteur-email-demande-bloquee";
+
+function GABARITS_CHANGEMENT_EMAIL_LISTE(): GabaritApporteur[] {
+  return [
+    "apporteur-email-a-confirmer",
+    "apporteur-email-alerte-ancienne",
+    "apporteur-email-deja-utilisee",
+    "apporteur-email-change",
+    "apporteur-email-demande-bloquee",
+  ];
+}
 
 function GABARITS_COMPTE_BANCAIRE_LISTE(): GabaritApporteur[] {
   return [
@@ -98,6 +114,8 @@ const GABARITS_SANS_LIEN_ESPACE: ReadonlySet<string> = new Set([
   ...GABARITS_COMPTE_BANCAIRE_LISTE(),
   // Correction de l'adresse e-mail depuis la console : aucun lien personnel non plus.
   "apporteur-coordonnees-corrigees",
+  // Changement d'adresse e-mail : aucun lien personnel non plus (liens signés propres, plan 2026-12-12).
+  ...GABARITS_CHANGEMENT_EMAIL_LISTE(),
 ]);
 
 export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
@@ -154,6 +172,8 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   ...GABARITS_COMPTE_BANCAIRE_LISTE(),
   // Correction des coordonnées depuis la console : jamais de repli non plus (un repli dirait faux).
   "apporteur-coordonnees-corrigees",
+  // Changement d'adresse e-mail : jamais de repli non plus ; livrés AVANT leur émetteur (lot 2).
+  ...GABARITS_CHANGEMENT_EMAIL_LISTE(),
 ];
 
 export interface EnvoiApporteur {
