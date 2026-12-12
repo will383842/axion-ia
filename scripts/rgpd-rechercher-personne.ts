@@ -130,10 +130,36 @@ async function main(): Promise<void> {
   const empreinte = hashEmailForLookup(recherche);
   let photosCompte = 0;
   if (empreinte) {
+    // Repli (changement d'adresse e-mail, plan 2026-12-12) : une adresse QUITTÉE ou récemment prise ne figure plus
+    // sur la fiche ; les lignes de `apporteur_changements_email` la retrouvent par l'empreinte, ancienne ou nouvelle.
+    // Table pas encore migrée : pas de repli.
+    let changements: Array<{ id: string; apporteurId: string; demandeeAt: Date }> = [];
+    try {
+      changements = await prisma.apporteurChangementEmail.findMany({
+        where: { OR: [{ ancienEmailHash: empreinte }, { nouvelEmailHash: empreinte }] },
+        select: { id: true, apporteurId: true, demandeeAt: true },
+      });
+    } catch (err) {
+      if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+    }
+    const idsParChangement = [...new Set(changements.map((c) => c.apporteurId))];
     const apporteurs = await prisma.apporteurReseau.findMany({
-      where: { emailHash: empreinte },
+      where: {
+        OR: [
+          { emailHash: empreinte },
+          ...(idsParChangement.length > 0 ? [{ id: { in: idsParChangement } }] : []),
+        ],
+      },
       select: { id: true, creeAt: true },
     });
+    for (const c of changements) {
+      trouvailles.push({
+        table: "apporteur_changements_email",
+        id: c.id,
+        cree: c.demandeeAt.toISOString().slice(0, 10),
+        apercu: "changement d'adresse e-mail (adresses chiffrées, masquées)",
+      });
+    }
     const fiches = await prisma.teamMember.findMany({
       where: {
         OR: [

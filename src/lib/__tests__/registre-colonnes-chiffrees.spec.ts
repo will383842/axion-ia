@@ -38,6 +38,12 @@ const ATTRIBUTION: Record<string, readonly string[]> = {
     "apporteurReseau",
   ],
   "/changement-iban.ts:octets": ["apporteurChangementIbanRib"],
+  // Changement d'adresse e-mail (2026-12-12) : l'écrivain unique de l'adresse et ses recopies.
+  "/changement-email.ts:email": ["apporteurReseau"],
+  "/changement-email.ts:contactEmailEnc": ["teamMember"],
+  "/changement-email.ts:emailEnc": ["reviewInvitation"],
+  "/changement-email.ts:ancienEmail": ["apporteurChangementEmail"],
+  "/changement-email.ts:nouvelEmail": ["apporteurChangementEmail"],
   "/affectation-forcee.ts:personneNom": ["presentationEntreprise"],
   "/affectation-forcee.ts:personneEmail": ["presentationEntreprise"],
   "/affectation-forcee.ts:personneTelephone": ["presentationEntreprise"],
