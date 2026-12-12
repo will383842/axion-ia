@@ -1,4 +1,4 @@
-"use client";
+"use client"; // use-client: l'image d'aperçu se charge côté navigateur (état « Préparation… » / erreur, événements load et error).
 
 // Le CADRE d'un aperçu du kit réseaux : de la bonne taille dès le premier affichage (rapport largeur/hauteur posé :
 // aucun saut de mise en page), avec « Préparation… » tant que l'image se prépare (le premier rendu peut durer
