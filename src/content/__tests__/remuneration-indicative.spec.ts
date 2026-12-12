@@ -402,6 +402,8 @@ const GABARITS_APRES_SIGNATURE: readonly string[] = [
   // Déclaration, lot 2 : accusé, point des 10 jours et fin de réservation — envoyés à un apporteur SIGNÉ qui
   // a déclaré une entreprise ; aucun barème ni montant.
   "apporteur-reservation.tsx",
+  // Changement d'adresse e-mail (lot 1, 2026-12-12) : e-mails de sécurité à un apporteur SIGNÉ ; aucun barème ni montant.
+  "apporteur-email.tsx",
 ];
 const CITE_UN_MONTANT =
   /commission\s*\(|€|\d\s?%|\}\s?%|COMMISSION_FORMATION|getCommissionById|COMMERCIAL_COMMISSIONS/;
