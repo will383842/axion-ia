@@ -25,6 +25,7 @@ const h = vi.hoisted(() => ({
   entetes: new Map<string, string>(),
   session: null as unknown,
   fiches: {} as Record<string, Record<string, unknown>>,
+  retire: null as Date | null,
   traces: [] as Array<Record<string, unknown>>,
   lectures: [] as string[],
 }));
