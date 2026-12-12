@@ -22,11 +22,13 @@ const marqueLien = z
     type: z.literal("link"),
     attrs: z
       .object({
-        // `target`, `rel`, `class` posés par l'éditeur sont acceptés mais ignorés au rendu.
+        // `target`, `rel`, `class`, `title` posés par l'éditeur sont acceptés mais ignorés au rendu.
         href: z.string().max(2000).refine(hrefEstSur, "lien non autorisé"),
         target: z.string().nullish(),
         rel: z.string().nullish(),
         class: z.string().nullish(),
+        // `title: null` est sérialisé par l'extension Link de Tiptap (relecture #3580, B1) ; ignoré au rendu.
+        title: z.string().nullish(),
       })
       .strict(),
   })
