@@ -22,6 +22,7 @@ import {
   type BrouillonReponse,
 } from "./brouillon-reponse";
 import { MODELES_REPONSE, type ValeurModele } from "./modeles-reponse";
+import { LIBELLES_REFUS_ENVOI } from "@/features/admin-submissions/libelles-renvoi";
 
 const EditeurReponse = dynamic(() => import("./EditeurReponse"), {
   ssr: false,
@@ -42,6 +43,9 @@ type ReplyUiState =
 
 /** Codes d'erreur bruts → messages FR lisibles. */
 const REPLY_ERROR_LABELS: Record<string, string> = {
+  // Refus du pré-vol (adresse morte, personne mise à l'écart, vérification) : mots partagés.
+  adresse_en_rebond_dur: LIBELLES_REFUS_ENVOI["adresse_en_rebond_dur"] as string,
+  personne_ecartee: LIBELLES_REFUS_ENVOI["personne_ecartee"] as string,
   submission_not_found: "Demande introuvable.",
   render_failed: "Erreur de génération de l'email.",
   db_failed: "Échec d'enregistrement en base.",

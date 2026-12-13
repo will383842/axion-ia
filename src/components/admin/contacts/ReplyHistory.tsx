@@ -6,6 +6,9 @@
 // est toujours MASQUÉ à l'affichage : il peut porter le lien d'opposition du
 // destinataire (jeton), qu'aucun écran de la console ne doit montrer.
 //
+// Lot L4c : bandeaux de pré-vol (adresse morte, mise à l'écart, opposition, plainte), boutons
+// « Renvoyer » / « Renvoyer à une autre adresse », lien « Appeler » (`tel:`) pour le rôle autorisé.
+//
 // Lot L4b : les libellés d'état viennent d'`etatLivraison` (source unique, honnête : « Partie » n'est
 // jamais « Reçue »). Police jamais sous 14 px (`text-sm` = 15 px) ; la forme et le libellé disent
 // l'état, la couleur n'est qu'un renfort.
@@ -16,10 +19,23 @@ import { enveloppeExpedition } from "@/lib/email/enveloppe";
 import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
 import { etatLivraison, type TonEtatLivraison } from "@/lib/email/etat-livraison";
 import { lireDernierAppelWebhook } from "@/server/email/webhook-battement";
+import { estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
+import { lireBandeauPreVol } from "@/features/admin-submissions/pre-vol-reponse";
+import {
+  delaiRenvoiAtteint,
+  libelleRefusEnvoi,
+  lienAppel,
+} from "@/features/admin-submissions/libelles-renvoi";
+import { BoutonsRenvoiReponse } from "./BoutonsRenvoiReponse";
 import { RetryFailedReplyButton } from "./RetryFailedReplyButton";
 
 interface Props {
   submissionId: string;
+  /**
+   * Numéro de la personne, DÉJÀ filtré par l'appelant : il ne le donne que si le rôle voit les
+   * coordonnées des fiches (`peutVoirEmailsDesFiches`). Sans numéro, aucun lien « Appeler ».
+   */
+  numeroAppel?: string | null;
 }
 
 // Classes de pastille existantes dans `admin.css` (le ton « success » / « danger » d'avant n'y était
@@ -62,6 +78,7 @@ function lireAvecColonnes(submissionId: string) {
       errorMsg: true,
       retryCount: true,
       livraisonEvenement: true,
+      livraisonLe: true,
       livraisonMotif: true,
     },
   });
@@ -89,6 +106,7 @@ async function lireSansColonnes(submissionId: string) {
   return lignes.map((l) => ({
     ...l,
     livraisonEvenement: null as string | null,
+    livraisonLe: null as Date | null,
     livraisonMotif: null as string | null,
   }));
 }
@@ -108,8 +126,14 @@ async function lireReponses(
   }
 }
 
-export async function ReplyHistory({ submissionId }: Props): Promise<React.ReactElement> {
+export async function ReplyHistory({
+  submissionId,
+  numeroAppel = null,
+}: Props): Promise<React.ReactElement> {
   const replies = await lireReponses(submissionId);
+  const bandeau = await lireBandeauPreVol(submissionId);
+  const lienTel = lienAppel(numeroAppel);
+  const aUnePlainte = replies.some((r) => r.deliveryStatus === "complained");
   const contexte = {
     dernierAppelWebhook: await lireDernierAppelWebhook(),
     maintenant: new Date(),
@@ -117,10 +141,41 @@ export async function ReplyHistory({ submissionId }: Props): Promise<React.React
 
   const enveloppe = enveloppeExpedition();
 
+  const bandeaux = (
+    <>
+      {bandeau?.refus && (
+        <p
+          role="alert"
+          className="mt-3 rounded bg-[color:var(--color-admin-danger-bg)] p-2 text-sm text-[color:var(--color-admin-danger-fg)]"
+        >
+          {libelleRefusEnvoi(bandeau.refus)}
+        </p>
+      )}
+      {bandeau?.opposition && (
+        <p
+          role="status"
+          className="mt-3 rounded bg-[color:var(--color-admin-warning-bg)] p-2 text-sm text-[color:var(--color-admin-warning-fg)]"
+        >
+          ⚠ Cette personne a demandé à ne plus être sollicitée. Une réponse à sa demande peut
+          partir, mais n&apos;ajoutez rien qui ressemble à une relance.
+        </p>
+      )}
+      {aUnePlainte && (
+        <p
+          role="status"
+          className="mt-3 rounded bg-[color:var(--color-admin-warning-bg)] p-2 text-sm text-[color:var(--color-admin-warning-fg)]"
+        >
+          ⚠ Cette personne a déjà classé l&apos;une de vos réponses en indésirable.
+        </p>
+      )}
+    </>
+  );
+
   if (replies.length === 0) {
     return (
       <div className="admin-card admin-card-wide">
         <h2 className="admin-h2">Réponses envoyées depuis la console</h2>
+        {bandeaux}
         <p className="text-sm text-[color:var(--color-admin-fg-muted)]">
           Aucune réponse envoyée pour le moment.
         </p>
@@ -131,6 +186,7 @@ export async function ReplyHistory({ submissionId }: Props): Promise<React.React
   return (
     <div className="admin-card admin-card-wide">
       <h2 className="admin-h2">Réponses envoyées depuis la console ({replies.length})</h2>
+      {bandeaux}
       <ul className="mt-4 space-y-3">
         {replies.map((r) => {
           const etat = etatLivraison(
@@ -148,6 +204,20 @@ export async function ReplyHistory({ submissionId }: Props): Promise<React.React
           const nonRemise = r.deliveryStatus === "bounced" || r.deliveryStatus === "complained";
           const consigne =
             r.deliveryStatus === "complained" ? CONSIGNE_INDESIRABLE : CONSIGNE_NON_REMISE;
+          const incertain = estIssueInconnue(r.errorMsg);
+          // « Renvoyer » : une réponse non remise, ou « retardée » depuis plus de 24 h. Jamais sur
+          // une plainte (la personne a demandé qu'on n'écrive plus) ni sur une réponse en cours.
+          const retardeeAssezLongtemps =
+            etat.code === "retardee" && delaiRenvoiAtteint(r.sentAt, contexte.maintenant);
+          const peutRenvoyer =
+            etat.code === "non-remise-adresse" ||
+            etat.code === "non-remise-refusee" ||
+            retardeeAssezLongtemps;
+          const peutAppeler =
+            lienTel !== null &&
+            (etat.code === "non-remise-adresse" ||
+              etat.code === "non-remise-refusee" ||
+              etat.code === "retardee");
           const masque = masquerSecretsEmail({
             subject: r.subject,
             html: r.bodyHtml,
@@ -226,7 +296,26 @@ export async function ReplyHistory({ submissionId }: Props): Promise<React.React
                 </div>
               </details>
 
-              {isRetryable && <RetryFailedReplyButton replyId={r.id} />}
+              {etat.code === "retardee" && !retardeeAssezLongtemps && (
+                <p className="mt-2 text-sm text-[color:var(--color-admin-fg-muted)]">
+                  Notre service réessaie seul. Le renvoi sera possible 24 h après le premier essai.
+                </p>
+              )}
+
+              {isRetryable && <RetryFailedReplyButton replyId={r.id} incertain={incertain} />}
+              {peutRenvoyer && (
+                <BoutonsRenvoiReponse
+                  replyId={r.id}
+                  memeAdresse={etat.code !== "non-remise-adresse"}
+                />
+              )}
+              {peutAppeler && lienTel && (
+                <p className="mt-3">
+                  <a href={lienTel} className="admin-button-ghost">
+                    Appeler
+                  </a>
+                </p>
+              )}
             </li>
           );
         })}

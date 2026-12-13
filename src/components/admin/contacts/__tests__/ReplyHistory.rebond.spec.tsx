@@ -15,6 +15,14 @@ vi.mock("@/server/email/webhook-battement", () => ({
 vi.mock("../RetryFailedReplyButton", () => ({
   RetryFailedReplyButton: () => <button type="button">Réessayer l&apos;envoi</button>,
 }));
+vi.mock("../BoutonsRenvoiReponse", () => ({
+  BoutonsRenvoiReponse: () => <button type="button">Renvoyer</button>,
+}));
+// Le bandeau de pré-vol lit la demande : par défaut, rien à dire (les cas à bandeau sont dans
+// `ReplyHistory.renvoi-appel.spec.tsx`).
+vi.mock("@/features/admin-submissions/pre-vol-reponse", () => ({
+  lireBandeauPreVol: () => Promise.resolve(null),
+}));
 
 import { ReplyHistory } from "../ReplyHistory";
 
