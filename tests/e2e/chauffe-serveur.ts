@@ -5,7 +5,7 @@
  * `/fr/catalogue`, `/fr/audit`) dépassent le `networkidle` de 45 s des audits `qualiopi/public-routes`.
  * Cela interdisait de passer Gate B de 2 à 3 tranches : la tranche 3 recevait ces audits SANS les specs
  * `flows/` qui, dans la suite entière, chauffaient ces pages avant eux. Ce globalSetup les charge
- * AVANT le premier test, dans CHAQUE tranche.
+ * AVANT le premier test, dans CHAQUE tranche, avec les images optimisées (`/_next/image`) de /fr/formations.
  *
  * Ordre Playwright : le `webServer` démarre AVANT le globalSetup ; on attend quand même que
  * `baseURL` réponde (jusqu'à 180 s) par prudence.
@@ -38,6 +38,10 @@ async function charger(
     const reponse = await fetch(new URL(chemin, base), {
       signal: AbortSignal.timeout(delaiMax),
       redirect: "follow",
+      // `/_next/image` négocie le format selon `Accept` : on demande ce que demande Chromium.
+      ...(chemin.startsWith("/_next/image?")
+        ? { headers: { accept: "image/avif,image/webp,image/*" } }
+        : {}),
     });
     return await reponse.text();
   } catch {
@@ -91,7 +95,7 @@ export default async function chauffeServeur(config: FullConfig): Promise<void> 
     }
     // Images optimisées de la page (`src` et `srcset`), pour ne pas payer leur 1re génération en test.
     const images = new Set<string>();
-    for (const m of html.matchAll(/(?:src|srcset)="([^"]*\/_next\/image\?[^"]*)"/g)) {
+    for (const m of html.matchAll(/(?:src|srcset)="([^"]*\/_next\/image\?[^"]*)"/gi)) {
       for (const morceau of (m[1] ?? "").split(",")) {
         const url = morceau.trim().split(/\s+/)[0]?.replaceAll("&amp;", "&");
         if (url?.startsWith("/_next/image?")) images.add(url);

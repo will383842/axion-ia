@@ -674,17 +674,16 @@ jobs:
   # trois tranches forment une partition de la même sélection
   # (`--project=chromium --grep-invert "@baseline|@formateurs"`).
   #
-  # 🔴 POURQUOI DEUX ET PAS TROIS — mesuré sur le run 41994729311 (+ sa relance).
+  # 🔴 POURQUOI TROIS TRANCHES SANS RISQUE — mesuré sur le run 41994729311 (+ sa relance).
   # `--shard` découpe dans l'ORDRE des fichiers. En 3, la tranche 3 recevait
   # les 131 audits `qualiopi/public-routes` SANS les specs `flows/` qui, dans
   # la suite entière, visitent `/fr/formations` avant eux. Sur un serveur
   # froid, ces pages (dont les fiches `[slug]` rendues à la demande, ISR
   # `dynamicParams`) dépassaient le `networkidle` de 45 s : 6 puis 3 échecs,
-  # toujours `/fr/formations*`, `/fr/catalogue`, `/fr/audit`. En 2, la
-  # tranche 2 garde `flows/` AVANT `qualiopi/`, comme la suite entière.
-  # ⚠️ Cette dépendance d'ordre (serveur « chauffé » par d'autres specs) est
-  # PRÉEXISTANTE ; le découpage l'a seulement révélée. Ne pas passer à 3+
-  # tranches sans la traiter d'abord.
+  # toujours `/fr/formations*`, `/fr/catalogue`, `/fr/audit`.
+  # ✅ Cette dépendance d'ordre (serveur « chauffé » par d'autres specs) est
+  # désormais TRAITÉE par `tests/e2e/chauffe-serveur.ts` (globalSetup de CI,
+  # chaque tranche charge ces pages et leurs images avant son premier test).
   #
   # 🔑 Le contexte EXIGÉ par la protection de `main` reste « Gate B · per-PR » :
   # c'est le job `gate-b-verdict` ci-dessous, qui ne peut être vert que si les
@@ -1645,7 +1644,7 @@ jobs:
           E2E_KIT_RESEAUX: "1"
           E2E_BASE_URL: "http://localhost:3001"
           # Rapport JSON à part : sinon il écraserait `rapports-e2e/resultats.json` de la suite.
-          PLAYWRIGHT_JSON_OUTPUT_NAME: "rapports-e2e/parcours-19.json"
+          PLAYWRIGHT_JSON_OUTPUT_FILE: "rapports-e2e/parcours-19.json"
         run: |
           set -e
           PORT=3001 pnpm start > "$RUNNER_TEMP/serveur-parcours-19.log" 2>&1 &
