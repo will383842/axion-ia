@@ -5,9 +5,10 @@
 // contrôle). Avec JavaScript, la photo est réduite puis remplace le fichier de l'`input` (DataTransfer) : le
 // formulaire reste natif. Aucun import hors React : le poids du paquet client de la route compte.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { reduire } from "./reduire-photo";
+import { RecadragePhoto } from "./RecadragePhoto";
+import { reduire, type Cadre } from "./reduire-photo";
 
 export function ChampPhoto({
   choisir,
@@ -25,6 +26,10 @@ export function ChampPhoto({
   const [apercu, setApercu] = useState<string | null>(null);
   const [prepare, setPrepare] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  // Recadrage à la main : la photo d'origine et ses dimensions (sans JavaScript, rien de tout cela n'existe).
+  const [source, setSource] = useState<{ f: File; url: string; l: number; h: number } | null>(null);
+  const inputPhoto = useRef<HTMLInputElement | null>(null);
+  useEffect(() => () => (source ? URL.revokeObjectURL(source.url) : undefined), [source]);
   useEffect(() => () => (apercu ? URL.revokeObjectURL(apercu) : undefined), [apercu]);
 
   async function auChangement(e: React.ChangeEvent<HTMLInputElement>) {
@@ -48,6 +53,31 @@ export function ChampPhoto({
       /* navigateur sans DataTransfer : l'original part tel quel */
     }
     setApercu(URL.createObjectURL(pret));
+    // La photo entière est déjà en place ; le recadrage la remplace si on le valide.
+    try {
+      const b = await createImageBitmap(f, { imageOrientation: "from-image" });
+      setSource({ f, url: URL.createObjectURL(f), l: b.width, h: b.height });
+    } catch {
+      setSource(null);
+    }
+  }
+
+  async function valider(cadre: Cadre) {
+    const input = inputPhoto.current;
+    if (!source || !input) return;
+    setPrepare(true);
+    const pret = await reduire(source.f, cadre);
+    setPrepare(false);
+    if (!pret) return setErreur(tropLourde);
+    try {
+      const dt = new DataTransfer();
+      dt.items.add(pret);
+      input.files = dt.files;
+    } catch {
+      /* navigateur sans DataTransfer : la photo entière part telle quelle */
+    }
+    setApercu(URL.createObjectURL(pret));
+    setSource(null);
   }
 
   return (
@@ -66,11 +96,22 @@ export function ChampPhoto({
           name="photo"
           accept="image/jpeg,image/png,image/webp"
           className="sr-only"
-          onChange={auChangement}
+          onChange={(e) => {
+            inputPhoto.current = e.target;
+            void auChangement(e);
+          }}
           aria-label={choisir}
         />
         {prepare ? preparation : apercu ? changer : choisir}
       </label>
+      {source ? (
+        <RecadragePhoto
+          src={source.url}
+          largeur={source.l}
+          hauteur={source.h}
+          onValider={valider}
+        />
+      ) : null}
       {erreur ? (
         <p role="alert" className="text-error mt-2 text-[18px] font-semibold">
           {erreur}
