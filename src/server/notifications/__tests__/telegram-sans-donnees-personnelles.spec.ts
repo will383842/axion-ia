@@ -318,6 +318,13 @@ const PAYLOADS: Record<NotificationCategory, Record<string, unknown>> = {
   MONITORING_ALERT: { kind: "test", details: {} },
   CRM_SYNC_ALERT: { kind: "backlog", count: 3 },
   DATA_INCIDENT_ALERT: { numero: 7, palier: "declare", echeance: "2026-10-14T09:00:00.000Z" },
+  REPONSE_NON_REMISE: {
+    submissionId: "sub_1",
+    typeDemande: "Audit IA",
+    nature: "adresse-inexistante",
+    envoyeeLe: "2026-12-11T09:30:00.000Z",
+    recueLe: "2026-12-09T08:00:00.000Z",
+  },
 };
 
 /** Catégories qui concernent une personne : elles doivent porter un lien console. */
@@ -385,6 +392,12 @@ describe("Telegram — le salon « Clients » est la SEULE exception, et elle es
 
   it("🔴 seules les catégories du groupe « clients » peuvent l'emprunter", () => {
     for (const c of ALL_NOTIFICATION_CATEGORIES) {
+      // Seule exception : l'alerte de livraison (L4b). Elle PART au salon « Clients » mais n'a
+      // ni gabarit complet ni doublon privé : aucune donnée personnelle dans son payload.
+      if (c === "REPONSE_NON_REMISE") {
+        expect(estCategorieClient(c), c).toBe(false);
+        continue;
+      }
       expect(estCategorieClient(c), c).toBe(telegramGroupFor(c) === "clients");
     }
   });

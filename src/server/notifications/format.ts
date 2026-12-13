@@ -8,6 +8,7 @@ import type {
   CrmSyncAlertKind,
   NotificationCategory,
   NotificationEvent,
+  NatureReponseNonRemise,
   NotificationSeverity,
   PalierAlerteIncident,
   QuestionnairePreauditTelegram,
@@ -137,6 +138,7 @@ const TITLES: Record<NotificationCategory, string> = {
   MONITORING_ALERT: "Alerte monitoring",
   CRM_SYNC_ALERT: "Synchro CRM — anomalie",
   DATA_INCIDENT_ALERT: "Délai CNIL de 72 h",
+  REPONSE_NON_REMISE: "Une réponse n'est pas arrivée",
 };
 
 /**
@@ -999,7 +1001,65 @@ function formatBody(event: NotificationEvent): string {
         `Ouvrir la fiche : ${escapeMarkdownV2(lienFicheIncident(p.numero))}`,
       ].join("\n");
     }
+    case "REPONSE_NON_REMISE":
+      return lignesReponseNonRemise(event.payload)
+        .map((l) => escapeMarkdownV2(l))
+        .join("\n");
   }
+}
+
+/** Ce que dit chaque nature de problème, en français simple (aucune donnée personnelle). */
+const PHRASE_NATURE_NON_REMISE: Readonly<Record<NatureReponseNonRemise, string>> = {
+  "adresse-inexistante": "l'adresse n'existe pas",
+  refusee: "refusée par la messagerie de la personne",
+  indesirable: "signalée comme indésirable par la personne",
+  echec: "rien n'est parti (échec d'envoi)",
+  incertain: "envoi incertain, à vérifier dans ZeptoMail avant de renvoyer",
+  retardee: "retardée depuis plus de 24 h (boîte pleine ou serveur indisponible)",
+};
+
+/** « 11/12 », jour et mois à Paris. */
+function jourMoisParis(d: Date): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    day: "2-digit",
+    month: "2-digit",
+  }).format(d);
+}
+
+/** « 10:30 », heure de Paris. */
+function heureParis(d: Date): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(d);
+}
+
+function dateValide(iso: string | undefined): Date | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * Les lignes (texte brut) de l'alerte « réponse non arrivée » : type de demande de catalogue,
+ * dates, nature du problème et lien console. 🔴 Jamais d'adresse, de nom, d'objet ni d'extrait.
+ */
+export function lignesReponseNonRemise(
+  p: Extract<NotificationEvent, { category: "REPONSE_NON_REMISE" }>["payload"],
+): string[] {
+  const recue = dateValide(p.recueLe);
+  const envoyee = dateValide(p.envoyeeLe);
+  const phrase = PHRASE_NATURE_NON_REMISE[p.nature];
+  return [
+    `Demande : ${p.typeDemande ?? "non précisée"}${recue ? `, reçue le ${jourMoisParis(recue)}` : ""}`,
+    envoyee
+      ? `Réponse partie le ${jourMoisParis(envoyee)} à ${heureParis(envoyee)} : ${phrase}`
+      : `Réponse : ${phrase}`,
+    `Ouvrir : ${lienConsole(`contacts/messages/${p.submissionId}`)}#echanges`,
+  ];
 }
 
 /** Le lien console de la fiche d'un incident. */
