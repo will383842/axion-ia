@@ -16,16 +16,14 @@ export type FaqOffreItem = { id: string; question: string; answer: string };
 
 /**
  * Ce que l'annonce dit de la disponibilité du poste (décision de Will,
- * 2026-10-11). Les annonces restent en ligne pour constituer un vivier : aucun
- * poste n'est forcément ouvert le jour où la personne postule, et l'entreprise
- * ne recrute pas encore régulièrement — ne PAS écrire « nous recrutons
- * régulièrement », ce serait faux. Le Code du travail (art. L5331-3) interdit
- * de laisser croire qu'un poste est disponible ; cette phrase dit ce qui est,
- * sans bandeau.
+ * 2026-10-11, reprise le 2026-12-09). Ces annonces restent des annonces dans Google
+ * (JobPosting) : le texte visible doit donc concorder avec le balisage et dire
+ * honnêtement ce qui est — une réception continue des candidatures, sans promettre
+ * un poste immédiatement disponible (Code du travail, art. L5331-3).
  */
 export const RECRUTEMENT_REGULIER = {
-  fr: "Nous préparons nos prochains recrutements : chaque candidature est étudiée et conservée pour le moment où ce poste s'ouvrira.",
-  en: "We are preparing our next hires: every application is reviewed and kept for when this role opens.",
+  fr: "Recrutement permanent : nous recevons les candidatures en continu.",
+  en: "Ongoing recruitment: we accept applications on a rolling basis.",
 } as const;
 
 // FAQ par offre (AEO / AI Overviews) : questions/réponses FACTUELLES dérivées des
