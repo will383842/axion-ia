@@ -20,6 +20,12 @@ describe("calculator_roi : plus de promesse d'outil inexistant", () => {
     expect(contientPromesseOutilFutur(txt)).toBe(true);
   });
 
+  it("ne touche pas un texte légitime qui parle d'une session de formation", () => {
+    const html = "<p>La session 2 de formation dure une journée.</p>";
+    expect(contientPromesseOutilFutur(html)).toBe(false);
+    expect(retirerPromesseOutilFutur(html)).toBe(html);
+  });
+
   it("ne signale pas un texte normal", () => {
     expect(contientPromesseOutilFutur("Utilisez le simulateur ROI du site.")).toBe(false);
   });
