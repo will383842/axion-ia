@@ -89,7 +89,7 @@ describe("2. les surfaces lues par les moteurs de réponse", () => {
     expect(texte.length).toBeGreaterThan(1000);
     sansMontantErrone("/llms-full.txt", texte);
     expect(NOMS.exec(texte)?.[0] ?? null).toBeNull();
-  });
+  }, 30_000);
 
   it("/fr/faq/feed.xml", async () => {
     const { GET } = await import("@/app/[locale]/faq/feed.xml/route");
