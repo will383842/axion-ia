@@ -1,0 +1,116 @@
+# Import du pack RAG Journée IA (manuel) — 58 fiches en BROUILLON, en PRODUCTION.
+#
+# CONTEXTE : même mécanisme que seed-kb-manual.yml (checkout complet, tunnel SSH vers la
+#   base prod via le VPS, DATABASE_URL récupérée dynamiquement et jamais affichée).
+#   Accord explicite de Williams le 13/12/2026 (--confirmer-prod). Seuls des brouillons
+#   sont écrits ; aucune fiche n'est publiée.
+#
+# PROCÉDURE :
+#   1. Actions → "Import pack RAG Journée IA (manuel)" → confirm=IMPORT, dry_run=true
+#      (par défaut) : passage --avec-base en lecture seule, rapport affiché.
+#   2. Relire le rapport, puis relancer avec confirm=IMPORT et dry_run=false :
+#      passage --avec-base puis import --commit --confirmer-prod.
+#
+# PRÉ-REQUIS : secret VPS_SSH_KEY (seul secret nécessaire).
+# SÉCURITÉ : la DATABASE_URL n'est jamais affichée ; seul le rapport JSON du script l'est.
+
+name: Import pack RAG Journée IA (manuel)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Tape IMPORT pour confirmer l import du pack RAG Journée IA en PRODUCTION (brouillons)'
+        required: true
+        default: ''
+      dry_run:
+        description: 'Lecture seule : seul le passage --avec-base s exécute (décocher pour écrire)'
+        type: boolean
+        required: false
+        default: true
+
+concurrency:
+  group: import-pack-journee-ia-prod
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  import-pack:
+    # Garde-fou : ne s'exécute QUE si l'utilisateur a tapé exactement "IMPORT".
+    if: ${{ github.event.inputs.confirm == 'IMPORT' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VPS_HOST: 178.105.55.15
+      PG_CONTAINER: u7zlql3bpb1xy5t4kg6jnvpm
+      # Le seed n'a pas besoin des 8 secrets prod (cf. contrat stub build) :
+      SKIP_ENV_VALIDATION: 'true'
+      BULLMQ_DISABLED: 'true'
+      DRY_RUN: ${{ github.event.inputs.dry_run }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Prisma generate
+        run: pnpm exec prisma generate
+
+      - name: Setup SSH key
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          # tr -d '\r' : si la cle est stockee en CRLF (upload depuis Windows),
+          # OpenSSH renvoie "error in libcrypto" / "Permission denied (publickey)".
+          # On force du LF pour rendre le workflow robuste quelle que soit la source.
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > ~/.ssh/id_vps
+          chmod 600 ~/.ssh/id_vps
+
+      - name: Tunnel SSH vers la base prod + import du pack
+        run: |
+          set -euo pipefail
+          SSH="ssh -i ~/.ssh/id_vps -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15"
+
+          # IP du conteneur Postgres sur le réseau docker interne (joignable depuis le VPS)
+          PGIP=$($SSH "root@${VPS_HOST}" "docker inspect ${PG_CONTAINER} -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'")
+          echo "Postgres container IP: ${PGIP}"
+
+          # Détection robuste du conteneur app (celui qui contient le package.json axion-ia)
+          APP=$($SSH "root@${VPS_HOST}" "for C in \$(docker ps --format '{{.Names}}'); do docker exec \$C sh -lc 'test -f package.json && grep -q axion-ia package.json' 2>/dev/null && echo \$C && break; done")
+          echo "App container: ${APP}"
+
+          # DATABASE_URL prod (non loggée) — récupérée depuis le conteneur app
+          DBURL=$($SSH "root@${VPS_HOST}" "docker exec ${APP} printenv DATABASE_URL")
+          # Réécrit l'hôte interne -> tunnel local 127.0.0.1:15432 (préserve les query params)
+          LOCAL_DBURL=$(printf '%s' "$DBURL" | sed -E 's#@[^/]+/#@127.0.0.1:15432/#')
+
+          # Ouvre le tunnel en arrière-plan
+          $SSH -f -N -L 15432:"${PGIP}":5432 "root@${VPS_HOST}"
+          sleep 3
+
+          # Passage 1 : lecture seule (dry-run + liste des fiches existantes), rapport sans secret
+          echo "::group::Rapport --avec-base (lecture seule)"
+          DATABASE_URL="$LOCAL_DBURL" pnpm exec tsx scripts/import-knowledge-pack-journee-ia.ts --avec-base --confirmer-prod
+          echo "::endgroup::"
+
+          # Passage 2 : écriture (brouillons uniquement), sauf dry_run
+          if [ "${DRY_RUN}" = "true" ]; then
+            echo "dry_run=true : aucune écriture. Relancer avec dry_run=false pour importer."
+          else
+            echo "::group::Import --commit (crees, misAJour, rejets)"
+            DATABASE_URL="$LOCAL_DBURL" pnpm exec tsx scripts/import-knowledge-pack-journee-ia.ts --commit --confirmer-prod
+            echo "::endgroup::"
+          fi
