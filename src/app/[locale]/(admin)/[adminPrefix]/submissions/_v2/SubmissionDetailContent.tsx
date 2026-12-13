@@ -279,7 +279,13 @@ export async function SubmissionDetailContent({
       />
       <div className="admin-detail-grid">
         {estContactApporteur ? null : (
-          <EtatCommercialFiche etat={etatFiche} adminPrefix={adminPrefix} />
+          <EtatCommercialFiche
+            etat={etatFiche}
+            adminPrefix={adminPrefix}
+            {...(submission.deletedAt || submission.archivedAt || !submission.contactEmail
+              ? {}
+              : { submissionId: submission.id })}
+          />
         )}
         {estContactApporteur ? (
           <>
