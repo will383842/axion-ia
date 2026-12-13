@@ -37,7 +37,7 @@
 // `admin-job-applications/reads.ts`.
 
 import { prisma } from "@/lib/prisma";
-import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
+import { decryptPii, isDecryptedEmailUsable, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
 import { normaliserAdresses } from "@/features/admin-emails/emails-de-la-personne";
 import { estApporteur as estDetailsApporteur } from "@/lib/commercial-application/est-apporteur";
 
@@ -112,6 +112,15 @@ function dechiffrer(v: string | null | undefined): string | null {
   } catch {
     return null;
   }
+}
+
+/** Le premier numéro lisible, déchiffré ; le texte « clé manquante » est écarté. */
+function premierNumeroLisible(valeurs: Array<string | null | undefined>): string | null {
+  for (const v of valeurs) {
+    const clair = dechiffrer(v);
+    if (clair !== null && clair !== PII_DECRYPT_PLACEHOLDER) return clair;
+  }
+  return null;
 }
 
 /**
@@ -294,8 +303,12 @@ export async function lireFichePersonne(empreinte: string): Promise<FichePersonn
     desDeuxCotes: compte.apporteur > 0 && compte.emploi > 0,
     adresses,
     submissionIds: demandes.map((s) => s.id),
-    telephone: demandes.find((s) => s.contactPhone)?.contactPhone ?? null,
+    // Chiffré en base (`encryptPii`) : relu ici, jamais rendu tel quel. Le texte de remplacement
+    // « clé manquante » n'est pas un numéro : il est écarté, et on passe à la demande suivante.
+    telephone: premierNumeroLisible(demandes.map((s) => s.contactPhone)),
     ficheClientId: demandes[0]?.ficheClientId ?? null,
-    adresseDemande: adresseDechiffree(demandes[0]?.contactEmail),
+    // De la plus récente à la plus ancienne (`submittedAt desc`) : la première adresse lisible.
+    adresseDemande:
+      demandes.map((s) => adresseDechiffree(s.contactEmail)).find((a) => a !== null) ?? null,
   };
 }

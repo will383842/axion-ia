@@ -171,6 +171,10 @@ export default async function FichePersonnePage({ params }: PageProps) {
               <div className="mt-[var(--space-admin-3)]">
                 <EtatCommercialFiche etat={etatFiche} adminPrefix={adminPrefix} />
               </div>
+            ) : aDesDemandes ? (
+              <p className="admin-help mt-[var(--space-admin-3)]">
+                État commercial illisible pour l&apos;instant : réessayez dans un moment.
+              </p>
             ) : null}
           </AdminCard>
           {fil ? (
