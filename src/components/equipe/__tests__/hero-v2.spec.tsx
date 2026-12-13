@@ -89,7 +89,9 @@ describe("GAB-2 : haut de page v2", () => {
     expect(h1[0]?.querySelector('[data-origine="personne"]')?.textContent).toBe("Camille");
     const img = container.querySelector(".arche img");
     expect(img?.getAttribute("alt")).toBe(`Portrait de ${h1[0]?.textContent}`);
-    expect(container.querySelector("figcaption")?.textContent).toBe(`Portrait de ${h1[0]?.textContent}`);
+    expect(container.querySelector("figcaption")?.textContent).toBe(
+      `Portrait de ${h1[0]?.textContent}`,
+    );
     expect(img?.getAttribute("alt")).not.toBe("x");
   });
 
