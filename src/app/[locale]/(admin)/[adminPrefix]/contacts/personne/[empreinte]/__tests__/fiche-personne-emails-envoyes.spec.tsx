@@ -65,6 +65,10 @@ vi.mock("@/features/personne/fiche-personne", () => ({
     compte: { apporteur: 1, emploi: 0, autre: 0 },
     desDeuxCotes: false,
     adresses: d.adresses,
+    submissionIds: [],
+    telephone: null,
+    ficheClientId: null,
+    adresseDemande: null,
   }),
 }));
 // Seule la LECTURE est doublée : `peutVoirEmailsDesFiches` reste le vrai
