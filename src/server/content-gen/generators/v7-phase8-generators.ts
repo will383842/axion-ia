@@ -63,7 +63,7 @@ const LONG_TAIL_KEYWORD_CONFIG = buildConfig(
   `## Focus LONG-TAIL KEYWORD
 Cible une requête longue (4-7 mots) avec intent informationnel ou commercial.
 Body : 1200-1800 mots, structure H2/H3 logique. FAQ × 6 répond aux variations
-de la requête. CTA final : offre Axion-IA « sur devis, parlons-en lors d'un premier échange gratuit et sans engagement » (aucun montant).
+de la requête. CTA final : offre Axion-IA « sur devis, parlons-en lors d'un premier échange gratuit et sans engagement » (aucun montant).`,
   "/audit",
   "Demander un audit IA",
 );
