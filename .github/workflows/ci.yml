@@ -723,6 +723,7 @@ jobs:
       (github.event_name == 'pull_request' && github.event.pull_request.draft == false
         && needs.portee.outputs.e2e != 'false') ||
       github.event_name == 'merge_group' ||
+      github.event_name == 'schedule' ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.a11y_routes != '')
     runs-on: ubuntu-latest
     # Build ~8-14 min + poids ~1 s + archive : même marge que l'ancien job (90 min) serait
@@ -878,6 +879,23 @@ jobs:
       # sauvegarde : ce fichier n'était produit que par la vérification des types de
       # `next build`, qui ne tourne plus ici (`SKIP_NEXT_TYPECHECK`, cf. l'étape Build).
       # Il n'y a plus rien à mettre en cache.
+      # 2026-12-13 (L3) — cache du compilateur webpack de Next (`.next/cache/webpack`).
+      # 1. Restauré PARTOUT (PR, merge_group, passage quotidien) : clé = lockfile + run_id, repli sur
+      #    le préfixe du lockfile, donc jamais le cache d'un autre jeu de dépendances.
+      # 2. Écrit SEULEMENT par le passage quotidien sur main, une fois le build ET les poids
+      #    réussis (dernière étape) : une PR ne peut jamais empoisonner le cache.
+      # 3. Seul `webpack/` est gardé (ni fetch-cache ni images) ; `CI_WEBPACK_CACHE` lève, pour ce
+      #    seul build, le `cache = false` de next.config.ts (la production le garde).
+      # 4. Webpack invalide seul son cache si la config ou une version change ; le résultat du build
+      #    (donc la mesure de `bundle:check`) ne dépend que des sources.
+      # 5. Verrouillé par `tests/unit/ci/gate-b-cache-webpack-sur.spec.ts`.
+      - name: Cache webpack Next (restauration)
+        uses: actions/cache/restore@v4
+        with:
+          path: .next/cache/webpack
+          key: next-webpack-v1-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.run_id }}
+          restore-keys: |
+            next-webpack-v1-${{ hashFiles('pnpm-lock.yaml') }}-
       - name: Build
         # `next build` DIRECT (pas `pnpm build`) pour SKIPPER le `postbuild` :
         # `scripts/precompress-static.ts` (Brotli-11 sur ~18k fichiers SSG) fait
@@ -920,6 +938,7 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=8192
           NEXT_PRIVATE_WORKER_THREADS: "1"
+          CI_WEBPACK_CACHE: "true"
           # ENOSPC fix 2026-06-22 : aligné sur deploy-coolify.yml + Gate C. Le build de
           # TOUTES les villes par-service en FR ET EN dépassait /mnt à la copie
           # .next/standalone (« ENOSPC » sur /en/sites-web-augmentes/par-ville/...). On
@@ -1048,6 +1067,12 @@ jobs:
           overwrite: true
           if-no-files-found: error
           retention-days: 3
+      - name: Cache webpack Next (sauvegarde, passage quotidien sur main)
+        if: github.event_name == 'schedule' && success()
+        uses: actions/cache/save@v4
+        with:
+          path: .next/cache/webpack
+          key: next-webpack-v1-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.run_id }}
 
   gate-b:
     name: Gate B · tranche ${{ matrix.tranche }}/3

@@ -124,8 +124,11 @@ const nextConfig: NextConfig = {
   // de garder ~17,6k routes de modules en mémoire pendant la compilation →
   // réduit le pic heap. Recommandé par le guide mémoire Next (« Disable
   // Webpack cache »). Build only (`!dev`), dev inchangé.
+  // 2026-12-13 (CI L3) : exception posée UNIQUEMENT par l'étape Build de « Gate B · build »
+  // (`CI_WEBPACK_CACHE=true`), pour que `.next/cache/webpack` existe et soit mis en cache.
+  // Ni le Dockerfile ni le déploiement ne la posent : la production garde `cache = false`.
   webpack: (config, { dev }) => {
-    if (!dev && config.cache) {
+    if (!dev && config.cache && process.env.CI_WEBPACK_CACHE !== "true") {
       config.cache = false;
     }
     return config;
