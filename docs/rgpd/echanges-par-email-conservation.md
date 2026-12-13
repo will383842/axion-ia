@@ -22,6 +22,13 @@ Registre, fichier `registre.json` du Drive). Ajouter ce traitement lors de la pr
 | Droit d'accès (art.15) | `/api/gdpr-export` : rubriques `reponsesRecues` (texte déchiffré) et `reponsesEnvoyees`                                                                                                   |
 | Effacement (art. 17)   | Mise à l'écart de l'adresse (le relevé ne garde plus rien) ; « Supprimer définitivement » emporte tout par cascade                                                                        |
 
+## Compteurs d'échecs du relevé des réponses
+
+Clé `settings` `contacts.reponses-entrantes.echecs` : pour chaque message que le relevé n'a pas pu ranger,
+elle garde l'identifiant Zoho du message, le nombre d'échecs et la date du premier échec. Aucune adresse,
+aucun nom, aucun texte. Durée : 30 jours, puis l'entrée est purgée. Ces valeurs ne sont jamais journalisées.
+À ajouter à la fiche du registre ci-dessus (rubriques « Données » et « Durée »).
+
 ## Revue à 3 ans
 
 `src/server/rgpd/revue-echanges-trois-ans.ts` (`demandesARevoir`) liste, en lecture seule, les

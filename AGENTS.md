@@ -155,6 +155,10 @@ Source de vérité : `_AUDIT/AUDIT-WEB-VITALS-2026-BUDGETS.md`.
 - `merge_group` est **inactif** sur un dépôt de compte personnel (pas de file de fusion possible).
 - Gate B : « Poids du bundle » et « Poids par page de l'espace apporteur » tournent **juste après « Build »**, avant Playwright : un cliquet dépassé rougit en minutes, pas après ~20 min d'E2E. Toujours bloquantes.
 
+- **🔵 2026-12-13 (CI complète ≈ 22 min, 37 le 10/12).** Gate A couverture en 4 morceaux ; Gate B = un build puis 4 tranches Playwright découpées PAR CHEMIN.
+- **Gate 0 · forme** (#3639) : Prettier + ESLint sur les fichiers de la PR. Forme rouge ⇒ le run est annulé en 2-3 min ; ne rend jamais un contexte exigé vert. Avant de passer « prête » : `prettier --write` avec la version du dépôt (3.9.6).
+- Robot de mesure quotidien `mesure-ci.yml` (#3635) : durées de la CI relevées chaque jour.
+
 ## Pré-contrôle avant PR (lot L7, 2026-12-11)
 
 - `pnpm pre-pr` (`scripts/ci/pre-pr.sh`) se lance en **routine cloud**, sur la branche de travail, **avant `gh pr ready`** (jamais sur un PC à court de mémoire : il fait `pnpm install` et peut construire le site). Base : `origin/main` (variable `PRE_PR_BASE`).
@@ -211,11 +215,12 @@ En outre, `src/server/exporters/knowledge-rss.ts` + `knowledge-sitemap.ts` font 
 > ci-dessous est l'ancienne mesure du 2026-09-03**, gardée comme historique.
 >
 > **L'avertissement « fusionner pendant un build en vol le TUE » n'est plus vrai pour une
-> fusion** : depuis le 2026-10-08 une fusion ne déclenche aucun run (cf. plus bas), et
-> `_FILE-FUSION/fusion.ps1` ne teste plus les déploiements en vol (le commentaire d'en-tête du
-> script, ligne 4, est périmé). Seul subsiste : le job `build` porte
-> `cancel-in-progress: true` dans le groupe `build-<workflow>-<ref>`, donc **lancer un second run
-> sur `main` (créneau ou `gh workflow run`) pendant qu'un build tourne annule le premier**.
+> fusion** : depuis le 2026-12-13 chaque fusion déclenche un passage, mais `precheck` le saute
+> si un run plus ancien est en cours (cf. plus bas), et `_FILE-FUSION/fusion.ps1` ne teste plus
+> les déploiements en vol (le commentaire d'en-tête du script, ligne 4, est périmé). Seul
+> subsiste : le job `build` porte `cancel-in-progress: true` dans le groupe
+> `build-<workflow>-<ref>`, donc **lancer un second run sur `main` (`gh workflow run`) pendant
+> qu'un build tourne annule le premier**.
 
 Ce paragraphe a annoncé « Job `build` (~25 min) » jusqu'au 2026-09-03. **C'est faux d'un
 facteur deux**, et mesuré sur **trois runs**, par **deux sessions indépendantes**, en lisant
@@ -277,18 +282,18 @@ curl -sI https://axion-ia.com/fr | grep -i x-axion-build-sha
 La cause est structurelle (SSG de 17 629 routes), pas imputable à une PR : #947 était du
 code serveur, 29 fichiers, aucune route nouvelle.
 
-### 🕛 Depuis le 2026-12-13 : mise en ligne À LA FUSION, PAR LOTS (`push` sur `main`, cron `3-59/10 * * * *` UTC en filet de secours, `workflow_dispatch` pour l'urgence) — décision de Will
+### 🕛 Depuis le 2026-12-13 : mise en ligne À CHAQUE FUSION sur `main`, PAR LOTS (#3640 ; `push` sur `main`, cron `3-59/10 * * * *` UTC en filet de secours, `workflow_dispatch` pour l'urgence) — décision de Will
 
 **Pourquoi** : GitHub ne déclenche presque plus les `schedule` du dépôt (4 passages planifiés constatés sur ~490 attendus en une journée) ; le cron seul ne mettait plus rien en ligne. Le déclencheur `push` sur `main` est donc le déclencheur principal ; le cron reste un filet.
 
-**Durée** : ~23 min entre le lancement et le site en ligne ; ~45 min pour le workflow entier (Lighthouse, préchauffage et IndexNow suivent, sans rien bloquer depuis le commit 01eb748).
+**Durée** : code en ligne ≈ 23 min après la fusion ; ~45 min pour le workflow entier (Lighthouse, préchauffage et IndexNow suivent, sans rien bloquer depuis le commit 01eb748).
 
 **Règles de Will, tenues par le job `precheck`** (verrouillées par `tests/unit/ci/deploiement-a-heures-fixes.spec.ts`) :
 
 - **Pas une mise en ligne par fusion** : un seul déploiement à la fois. Si un run PLUS ANCIEN est en cours ou en file (hors queue Lighthouse une fois site + worker en ligne), le run de la fusion est SAUTÉ en quelques secondes. Un build en cours n'est **jamais tué** (le groupe `build-*` annule, mais `precheck` empêche tout chevauchement ; pas de `concurrency` au niveau du workflow, qui tiendrait le groupe pendant Lighthouse).
 - **Aucune fusion perdue** : le job `relance` (après site ET worker réussis) relance un passage (`gh workflow run`, `relance=true`, mêmes contrôles) si `main` a avancé depuis le commit déployé. Un seul passage en attente, toujours le plus récent : `main` est linéaire, il emporte tout le lot.
 - Sauté aussi si la prod sert déjà `main`, ou si un passage (planifié ou à la fusion) a déjà échoué sur ce SHA.
-- **Une seule migration par mise en ligne** : si plus d'un dossier `prisma/migrations/*` est nouveau entre la prod et le commit, `precheck` ÉCHOUE avec un message (run rouge, build sauté). Choix : échec net plutôt que « déployer jusqu'à la première migration », qui exigerait de construire un commit intermédiaire. Déblocage : fusionner par lots d'une migration, ou lancement manuel `gh workflow run deploy-coolify.yml` (sur demande de Will ; il ne passe par aucun contrôle).
+- **Une seule migration par mise en ligne** : si plus d'un dossier `prisma/migrations/*` est nouveau entre la prod et le commit, `precheck` ÉCHOUE avec un message (run rouge, build sauté, alerte Telegram). Choix : échec net plutôt que « déployer jusqu'à la première migration », qui exigerait de construire un commit intermédiaire. Une migration par lot. Déblocage : fusionner par lots d'une migration, ou lancement manuel `gh workflow run deploy-coolify.yml` (sur demande de Will ; il ne passe par aucun contrôle).
 
 Conséquences : fusionner à toute heure ; la mise en ligne part dès que la précédente est finie. Tout ce qui précède sur la famine et les créneaux fixes décrit les anciens régimes ; la durée du build (47-56 min en septembre, 17-24 min le 2026-10-17) et la fenêtre app/worker restent vraies à partir du lancement.
 

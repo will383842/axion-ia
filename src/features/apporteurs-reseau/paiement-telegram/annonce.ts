@@ -99,7 +99,7 @@ export async function montantAVirer(numero: string, montantCents?: number): Prom
   // inutile de relancer cette lecture lourde pour chaque numéro.
   if (montantCents !== undefined) return montantCents > 0 ? montantCents : null;
   const v = (await lireVirementsAFaire()).find((x) => x.numero === numero);
-  return v ? v.totalCents : null;
+  return v && v.totalCents > 0 ? v.totalCents : null;
 }
 
 /**

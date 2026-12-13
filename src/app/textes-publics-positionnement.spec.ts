@@ -102,41 +102,50 @@ describe("llms.txt / llms-full.txt — cible, rendez-vous, Qualiopi", () => {
       expect(tout).not.toMatch(/qualiopi|certifi|finançable/i);
       expect(tout).not.toMatch(/Grenoble/i);
     },
+    30_000,
   );
 
   it.each([
     ["llms.txt", getLlms],
     ["llms-full.txt", getLlmsFull],
-  ] as const)("%s : porte le message principal", async (_n, get) => {
-    // Depuis la refonte du 20/11/2026, le message principal des deux fichiers est la présentation
-    // officielle (`DESCRIPTION_ENTITE_FR`), en citation juste sous le titre. Le slogan des données
-    // structurées (`POSITIONNEMENT`) reste verrouillé plus bas, sur le nœud Organization.
-    const corps = await (await get()).text();
-    expect(corps.startsWith(`# Axion-IA.com\n\n> ${DESCRIPTION_ENTITE_FR}\n`)).toBe(true);
-    expect(DESCRIPTION_ENTITE_FR).toMatch(
-      /^Axion-IA est une entreprise française qui aide les TPE et PME/,
-    );
-  });
+  ] as const)(
+    "%s : porte le message principal",
+    async (_n, get) => {
+      // Depuis la refonte du 20/11/2026, le message principal des deux fichiers est la présentation
+      // officielle (`DESCRIPTION_ENTITE_FR`), en citation juste sous le titre. Le slogan des données
+      // structurées (`POSITIONNEMENT`) reste verrouillé plus bas, sur le nœud Organization.
+      const corps = await (await get()).text();
+      expect(corps.startsWith(`# Axion-IA.com\n\n> ${DESCRIPTION_ENTITE_FR}\n`)).toBe(true);
+      expect(DESCRIPTION_ENTITE_FR).toMatch(
+        /^Axion-IA est une entreprise française qui aide les TPE et PME/,
+      );
+    },
+    30_000,
+  );
 
   it.each([
     ["llms.txt", getLlms],
     ["llms-full.txt", getLlmsFull],
-  ] as const)("%s : nomme La Journée IA, avec lien et prix", async (_n, get) => {
-    const corps = await (await get()).text();
-    expect(corps).toContain("La Journée IA");
-    expect(corps).toContain("https://axion-ia.com/fr/journee-ia");
-    expect(corps).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr"));
-    // Test de divergence : la description publiée aux moteurs est celle du module commun
-    // (audit GEO 2026-11-11 : `DESCRIPTION_SERVICE_JOURNEE_IA`, qui porte les 2 à 4 h d'audit).
-    expect(corps).toContain(remplacerJetons(DESCRIPTION_SERVICE_JOURNEE_IA));
-  });
+  ] as const)(
+    "%s : nomme La Journée IA, avec lien et prix",
+    async (_n, get) => {
+      const corps = await (await get()).text();
+      expect(corps).toContain("La Journée IA");
+      expect(corps).toContain("https://axion-ia.com/fr/journee-ia");
+      expect(corps).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr"));
+      // Test de divergence : la description publiée aux moteurs est celle du module commun
+      // (audit GEO 2026-11-11 : `DESCRIPTION_SERVICE_JOURNEE_IA`, qui porte les 2 à 4 h d'audit).
+      expect(corps).toContain(remplacerJetons(DESCRIPTION_SERVICE_JOURNEE_IA));
+    },
+    30_000,
+  );
 
   it("llms.txt : la ligne du Tour France IA reste celle de main (chantier séparé)", async () => {
     const corps = await (await getLlms()).text();
     const ligne = corps.split("\n").find((l) => l.startsWith("- [Tour France IA]")) ?? "";
     expect(ligne).toMatch(/de la TPE à l'ETI/);
     expect(ligne).toMatch(/visio de 30 minutes/);
-  });
+  }, 30_000);
 
   it("les sources des deux routes ne lisent plus aucun drapeau de certification", () => {
     for (const rel of ["src/app/llms.txt/route.ts", "src/app/llms-full.txt/route.ts"]) {

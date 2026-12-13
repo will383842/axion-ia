@@ -77,8 +77,8 @@ export async function creerCommissionTestAction(
       etat: "ok",
       message:
         r.statut === "due"
-          ? "Commission de test de 1,00 € HT créée : elle sera facturée au prochain passage."
-          : "Commission de test de 1,00 € HT créée : elle attend les pièces de vigilance.",
+          ? "Commission de test créée : 1,00 € HT (1,20 € TTC si l'apporteur facture la TVA), facturée au prochain passage." // price-exempt: montant d'essai fixe
+          : "Commission de test de 1,00 € HT créée : elle attend les pièces de vigilance.", // price-exempt: montant d'essai fixe
     };
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {

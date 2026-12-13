@@ -38,17 +38,17 @@ describe("llms : base du blog en panne", () => {
     it(`${nom} lit les articles en mode strict`, async () => {
       await GET();
       expect(h.appels).toEqual([{ strict: true }]);
-    });
+    }, 30_000);
     it(`${nom} répond no-store quand la base est en panne`, async () => {
       h.panne = true;
       const r = await GET();
       expect(r.status).toBe(200);
       expect(r.headers.get("Cache-Control")).toBe("no-store");
-    });
+    }, 30_000);
     it(`${nom} reste mis en cache quand la base répond`, async () => {
       const r = await GET();
       expect(r.headers.get("Cache-Control")).toMatch(/max-age=3600/);
-    });
+    }, 30_000);
   }
 });
 

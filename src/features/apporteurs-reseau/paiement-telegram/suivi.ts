@@ -81,6 +81,25 @@ export async function lireSuivis(numeros?: string[]): Promise<LigneSuivi[]> {
 }
 
 /**
+ * Numéros d'autofactures dont le paiement a été noté PAR Telegram (`payeVia = "telegram"`, `payeAt` posé).
+ * UNE requête groupée, lecture seule ; table absente (P2021) → ensemble vide ; autre erreur relancée.
+ */
+export async function lirePayesViaTelegram(numeros: readonly string[]): Promise<Set<string>> {
+  const uniques = [...new Set(numeros)];
+  if (uniques.length === 0) return new Set();
+  try {
+    const lignes = await prisma.apporteurPaiementTelegram.findMany({
+      where: { autofactureNumero: { in: uniques }, payeVia: "telegram", payeAt: { not: null } },
+      select: { autofactureNumero: true },
+    });
+    return new Set(lignes.map((l) => l.autofactureNumero));
+  } catch (err) {
+    if (absente(err)) return new Set();
+    throw err;
+  }
+}
+
+/**
  * Réserve l'annonce AVANT l'envoi : `true` pour un seul appelant (annonce non encore réservée, pas payée),
  * `false` si elle est déjà prise (ou table absente).
  */
@@ -202,6 +221,9 @@ export async function noterPaye(
     // Déjà `payeAt` posé (ex. : rouvert à tort par un passage de rappels concurrent) : seul `payeAt` est
     // réécrit (le plus récent), pour qu'une réouverture conditionnelle sur l'ancien `payeAt` échoue. La
     // trace du premier payeur (canal, administrateur) n'est jamais écrasée par un second paiement noté.
+    // ⚠️ Conséquence : après un second paiement, `payeAt` est la date du DERNIER geste alors que `payeVia` et
+    // `payeParAdminId` décrivent le PREMIER ; `payeAt` n'est donc plus attribuable à `payeVia` (aucune migration,
+    // aucun journal propre au suivi). La pastille « Payé via Telegram » reste vraie : le premier paiement l'était.
     await prisma.apporteurPaiementTelegram.updateMany({
       where: { autofactureNumero: numero, payeAt: { not: null } },
       data: { payeAt: e.now },

@@ -428,8 +428,8 @@ export default async function FaqPage({ params }: Props) {
         titleEm={isFr ? "votre cas" : "your case"}
         description={
           isFr
-            ? "Écrivez-nous à contact@axion-ia.com ou réservez un rendez-vous gratuit de 45 minutes : nous répondons précisément à votre contexte, sans engagement."
-            : "Email us at contact@axion-ia.com or book a free 45-minute meeting: we answer your exact context, no strings attached."
+            ? "Écrivez-nous à contact@axion-ia.com ou réservez un premier échange gratuit, en visio ou par téléphone : nous répondons précisément à votre contexte, sans engagement."
+            : "Email us at contact@axion-ia.com or book a free first call: we answer your exact context, no strings attached."
         }
         cta={
           <>

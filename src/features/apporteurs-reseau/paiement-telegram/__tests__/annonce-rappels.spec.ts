@@ -498,4 +498,34 @@ describe("passerRappelsPaiements", () => {
     await passerRappelsPaiements(new Date("2026-12-26T07:00:00Z"));
     for (const e of h.envois) expect(e.texte).not.toMatch(/Dupont|IBAN|FR76|@/i);
   });
+
+  it("total nul ou négatif : ni annonce ni réouverture, la ligne payée garde sa trace", async () => {
+    h.virements.push(virement({ totalCents: 0 }));
+    h.suivis.push({
+      autofactureNumero: NUM,
+      apporteurId: "a1",
+      messageId: 5,
+      annonceAt: new Date("2026-11-25T10:00:00Z"),
+      rappelJ3At: null,
+      rappelJ5At: null,
+      rappelJ0At: null,
+      payeAt: new Date("2026-11-30T10:00:00Z"),
+      payeVia: "telegram",
+    });
+    await passerRappelsPaiements(new Date("2026-12-26T07:00:00Z"));
+    expect(h.envois).toHaveLength(0);
+    expect(h.suivis[0]).toMatchObject({ payeVia: "telegram" });
+    expect(h.suivis[0]!.payeAt).toBeInstanceOf(Date);
+    expect(h.suivis[0]!.annonceAt).toBeInstanceOf(Date);
+  });
+
+  it("annoncerAVirer relit la source : total nul ou négatif → rien à annoncer", async () => {
+    h.virements.length = 0;
+    h.virements.push(virement({ totalCents: 0 }));
+    expect(await annoncerAVirer(ARGS)).toBe(false);
+    h.virements.length = 0;
+    h.virements.push(virement({ totalCents: -500 }));
+    expect(await annoncerAVirer(ARGS)).toBe(false);
+    expect(h.envois).toHaveLength(0);
+  });
 });
