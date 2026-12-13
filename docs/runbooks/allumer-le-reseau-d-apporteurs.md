@@ -66,3 +66,33 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
 - Un apporteur « à vérifier » depuis plus de 2 jours ouvrés déclenche une alerte interne.
 - Limite : un worker entièrement arrêté ne peut pas s'alerter lui-même ; la supervision
   Coolify reste nécessaire.
+
+## Paiements Telegram
+
+Le salon Telegram « paiements apporteurs » annonce chaque autofacture à virer (prénom + initiale, montant, numéro, date limite : jamais d'IBAN ni de nom complet) et porte le bouton « Payé ». Le bouton n'envoie aucun argent : il enregistre « Virement fait » (`marquerVerse`) après un virement fait à la main. La console affiche alors la pastille « Payé via Telegram » sur la ligne de l'autofacture (page Commissions).
+
+**Variables** (noms seulement ; les valeurs se posent dans Coolify, site, runtime) :
+
+| Variable                                     | Rôle                                                                                   |
+| -------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS`      | identifiant du salon (voir ci-dessous : il change quand le groupe devient supergroupe) |
+| `APPORTEUR_PAIEMENT_TELEGRAM_ENABLED`        | annonces et rappels                                                                    |
+| `APPORTEUR_PAIEMENT_TELEGRAM_BOUTON_ENABLED` | webhook : le bouton « Payé » répond                                                    |
+| `APPORTEUR_PAIEMENT_TELEGRAM_ADMINS`         | liste blanche `idTelegram:uuidAdmin`, séparés par des virgules                         |
+| `TELEGRAM_PAIEMENTS_BOT_TOKEN`               | jeton du bot dédié aux paiements                                                       |
+| `TELEGRAM_PAIEMENTS_WEBHOOK_SECRET`          | secret du webhook (en-tête `X-Telegram-Bot-Api-Secret-Token`) ; absent ou faux → 401   |
+
+Absent = éteint pour chaque interrupteur : seule la valeur exacte `true` allume.
+
+**Webhook.** Dans le terminal Coolify du conteneur du site :
+
+```bash
+node scripts/telegram-paiements-webhook.ts            # pose le webhook
+node scripts/telegram-paiements-webhook.ts --info     # état du webhook
+node scripts/telegram-paiements-webhook.ts --retirer  # retire le webhook
+node scripts/telegram-paiements-webhook.ts --purger   # purge les mises à jour en attente
+```
+
+**Supergroupe.** Quand le bot est promu administrateur du groupe, Telegram convertit le groupe en supergroupe et son identifiant change : relever le nouvel identifiant, mettre à jour `TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS`, redémarrer, puis vérifier avec `--info`. Tant que l'identifiant est ancien, le webhook ignore le salon.
+
+**Outil de test 1 €** : `APPORTEUR_COMMISSION_TEST_ENABLED` (valeur exacte `true`). Il est posé à la main dans Coolify (site, runtime) et n'est PAS dans `coolify-drapeau.yml`. Il crée UNE commission de 1,00 € HT (1,20 € TTC si l'apporteur facture la TVA) par apporteur signé, pour essayer le circuit complet ; réservé au super administrateur. Éteindre (retirer la variable) après l'essai.

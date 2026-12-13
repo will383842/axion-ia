@@ -60,6 +60,7 @@ import { changementIbanActif } from "@/features/apporteurs-reseau/interrupteur-c
 import { enrichirVirements } from "@/features/apporteurs-reseau/virement-compte";
 import { gardePage } from "@/server/auth/garde-page";
 import { BlocCommissionTest } from "@/components/admin/apporteurs/commissions/BlocCommissionTest";
+import { lirePayesViaTelegram } from "@/features/apporteurs-reseau/paiement-telegram/suivi";
 import { lireApporteursSignes } from "@/features/apporteurs-reseau/commission-test";
 import { commissionTestActive } from "@/features/apporteurs-reseau/interrupteur-commission-test";
 import type { StatutCommissionApporteur } from "../../../../../../../prisma/generated/client";
@@ -208,8 +209,12 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   // Outil d'essai : super administrateur seul ET interrupteur allumé (éteint par défaut).
   const apporteursDeTest =
     commissionTestActive() && peutEngager(acces.role, "valider_prime")
-      ? await lireApporteursSignes()
+      ? await lireApporteursSignes().catch(() => [])
       : null;
+  // Pastille « Payé via Telegram » : UNE requête groupée sur les numéros affichés, lecture seule.
+  const payesViaTelegram = await lirePayesViaTelegram(
+    lignes.flatMap((c) => (c.autofactureNumero ? [c.autofactureNumero] : [])),
+  ).catch(() => new Set<string>());
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
@@ -439,6 +444,9 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       {c.parrainage ? <AdminBadge tone="neutral">Parrainage</AdminBadge> : null}
                       {c.autofactureNumero ? (
                         <AdminBadge tone="outline">{c.autofactureNumero}</AdminBadge>
+                      ) : null}
+                      {c.autofactureNumero && payesViaTelegram.has(c.autofactureNumero) ? (
+                        <AdminBadge tone="neutral">Payé via Telegram</AdminBadge>
                       ) : null}
                     </div>
                   </div>

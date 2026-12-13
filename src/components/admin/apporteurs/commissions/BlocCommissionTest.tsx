@@ -11,10 +11,11 @@ const INITIAL: EtatActionCommission = { etat: "initial" };
 // Montant d'essai fixe (outil de test), pas un tarif : chaque ligne porte l'exemption du garde-fou SSOT.
 const TITRE = "Commission de test 1 €"; // price-exempt: montant d'essai fixe
 const BOUTON = "Créer la commission de test 1 €"; // price-exempt: montant d'essai fixe
-const CONFIRMATION = "{CONFIRMATION}"; // price-exempt: montant d'essai fixe
+const CONFIRMATION = "Je confirme : créer 1,00 € HT de test"; // price-exempt: montant d'essai fixe
 const EXPLICATION_1 =
   "Crée UNE commission de 1,00 € HT pour un apporteur signé, afin d'essayer le circuit complet d'Axion-IA.com : autofacture, alerte Telegram, bouton « Payé », relevé."; // price-exempt: montant d'essai fixe
-const EXPLICATION_2 = "Une seule par apporteur. Le virement de 1 € reste à faire à la main."; // price-exempt: montant d'essai fixe
+const EXPLICATION_2 =
+  "Une seule par apporteur. Le virement reste à faire à la main : 1,00 € HT (1,20 € TTC si l'apporteur facture la TVA)."; // price-exempt: montant d'essai fixe
 
 export function BlocCommissionTest({
   apporteurs,

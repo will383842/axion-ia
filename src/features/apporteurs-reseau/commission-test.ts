@@ -17,9 +17,12 @@
 
 import { createHash } from "node:crypto";
 
+import * as Sentry from "@sentry/nextjs";
+
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
+import { erreurNeutre } from "./nom-erreur-neutre";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 import { versionContratSignee } from "./regles";
@@ -79,12 +82,18 @@ export async function creerCommissionTest(
       id: true,
       statut: true,
       signeParSocieteAt: true,
+      signeParApporteurAt: true,
       resilieAt: true,
       signatureApporteur: true,
     },
   });
   if (!apporteur) return refus("inconnu");
-  if (apporteur.statut !== "signe" || !apporteur.signeParSocieteAt || apporteur.resilieAt)
+  if (
+    apporteur.statut !== "signe" ||
+    !apporteur.signeParApporteurAt ||
+    !apporteur.signeParSocieteAt ||
+    apporteur.resilieAt
+  )
     return refus("non_signe");
 
   const existante = await prisma.commissionApporteur.findFirst({
@@ -125,8 +134,11 @@ export async function creerCommissionTest(
   if (vigilance.demander) {
     try {
       await demanderVigilance(apporteurId, "premiere");
-    } catch {
-      // l'écriture est faite ; la demande sera reprise par le passage
+    } catch (err) {
+      // l'écriture est faite ; la demande sera reprise par le passage. L'échec est visible (nom neutre seulement).
+      Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+        tags: { action: "apporteurs-commission-test-vigilance" },
+      });
     }
   }
   return { ok: true, commissionId: creee.id, statut: vigilance.statut };
