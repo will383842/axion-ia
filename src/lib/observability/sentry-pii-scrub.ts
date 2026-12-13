@@ -120,6 +120,9 @@ function masquerSegmentsSensibles(url: string): string {
 function redactString(input: unknown): unknown {
   if (typeof input !== "string") return input;
   const texte = masquerSegmentsSensibles(input)
+    // Jeton de bot Telegram dans l'URL `https://api.telegram.org/bot<id>:<secret>/<méthode>`
+    // (breadcrumbs et spans de `fetch`) : en premier, avant les autres motifs.
+    .replace(/\/bot\d+:[A-Za-z0-9_-]+/g, "/bot[REDACTED]")
     .replace(JWT_RE, "[JWT]")
     .replace(MAGIC_TOKEN_RE, "[TOKEN]")
     .replace(EMAIL_RE, "[EMAIL]")
@@ -347,6 +350,26 @@ export function piiScrubBeforeSendTransaction(
     if (cookies !== undefined) event.request.cookies = cookies as Record<string, string>;
   }
   if (event.extra) event.extra = redactRecord(event.extra) ?? {};
+  // Spans : l'URL d'un `fetch` sortant (description, data) peut porter un jeton.
+  if (Array.isArray(event.spans)) {
+    for (const span of event.spans) {
+      if (typeof span.description === "string") {
+        span.description = redactString(span.description) as string;
+      }
+      const donnees = redactRecord(span.data as Record<string, unknown> | undefined);
+      if (donnees !== undefined) span.data = donnees as typeof span.data;
+    }
+  }
+  // Fil d'Ariane éventuel porté par la transaction.
+  if (Array.isArray(event.breadcrumbs)) {
+    event.breadcrumbs = event.breadcrumbs.map((b) => {
+      const next = { ...b };
+      if (typeof b.message === "string") next.message = redactString(b.message) as string;
+      const d = redactRecord(b.data);
+      if (d !== undefined) next.data = d;
+      return next;
+    });
+  }
   nettoyerContexts(event);
   return event;
 }
