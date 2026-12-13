@@ -5,7 +5,10 @@ const h = vi.hoisted(() => ({
   lireSuivi: vi.fn(),
   editerMessage: vi.fn(),
   adminFind: vi.fn(),
+  lireVirementsAFaire: vi.fn(),
 }));
+
+vi.mock("../../facturation", () => ({ lireVirementsAFaire: h.lireVirementsAFaire }));
 
 vi.mock("../suivi", () => ({ noterPaye: h.noterPaye }));
 vi.mock("../jetons", () => ({ lireSuivi: h.lireSuivi }));
@@ -20,6 +23,7 @@ const NOW = new Date("2026-12-13T10:00:00Z");
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.lireVirementsAFaire.mockResolvedValue([{ numero: "AUTRE" }]);
   h.noterPaye.mockResolvedValue(true);
   h.lireSuivi.mockResolvedValue({ messageId: 42, payeAt: NOW });
   h.editerMessage.mockResolvedValue({ ok: true });
@@ -33,6 +37,7 @@ describe("signalerPayeDepuisConsole", () => {
       via: "console",
       adminId: "adm1",
       now: NOW,
+      aVirer: [{ numero: "AUTRE" }],
     });
     expect(h.editerMessage).toHaveBeenCalledWith({
       messageId: 42,
@@ -65,9 +70,9 @@ describe("signalerPayeDepuisConsole", () => {
     await expect(signalerPayeDepuisConsole(["C"], "adm1", NOW)).resolves.toBeUndefined();
   });
 
-  it("numéro encore à virer (noterPaye rend false) : l'annonce n'est PAS figée en « Payé »", async () => {
-    h.noterPaye.mockResolvedValue(false);
-    await signalerPayeDepuisConsole(["AXI-1"], "adm1", NOW);
-    expect(h.editerMessage).not.toHaveBeenCalled();
+  it("la source des virements à faire n'est lue qu'une fois pour plusieurs numéros", async () => {
+    await signalerPayeDepuisConsole(["A", "B", "C"], "adm1", NOW);
+    expect(h.lireVirementsAFaire).toHaveBeenCalledTimes(1);
+    expect(h.noterPaye).toHaveBeenCalledTimes(3);
   });
 });

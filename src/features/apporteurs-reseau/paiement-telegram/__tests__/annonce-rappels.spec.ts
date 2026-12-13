@@ -357,18 +357,40 @@ describe("passerRappelsPaiements", () => {
     expect(h.jetons.map((j) => j.empreinte)).toEqual(["recent"]);
   });
 
-  it("versement partiel (payeAt ancien, numéro encore à virer) : jamais d'envoi sur ce suivi, sans lever", async () => {
-    h.virements.push(virement());
-    annoncee("2026-11-24T10:00:00Z", { payeAt: new Date("2026-11-26T10:00:00Z") });
-    await expect(passerRappelsPaiements(new Date("2026-12-26T07:00:00Z"))).resolves.toBeDefined();
-    expect(h.envois).toHaveLength(0);
+  it("versement partiel (payeAt posé, numéro de nouveau à virer) : suivi rouvert, complément réannoncé UNE fois", async () => {
+    h.virements.push(virement({ totalCents: 30000 }));
+    annoncee("2026-11-24T10:00:00Z", {
+      payeAt: new Date("2026-11-26T10:00:00Z"),
+      payeVia: "telegram",
+      rappelJ3At: new Date("2026-11-27T10:00:00Z"),
+    });
+    const bilan = await passerRappelsPaiements(new Date("2026-12-01T07:00:00Z"));
+    expect(bilan.annonces).toBe(1);
+    expect(h.envois).toHaveLength(1);
+    expect(h.envois[0]!.texte).toContain("300,00");
+    expect(h.suivis[0]).toMatchObject({ payeAt: null, payeVia: null, rappelJ3At: null });
+    expect(h.suivis[0]!.annonceAt).not.toBeNull();
+    // Passage suivant : plus d'annonce.
+    await passerRappelsPaiements(new Date("2026-12-01T07:10:00Z"));
+    expect(h.envois).toHaveLength(1);
   });
 
-  it("autofacture versée : rien", async () => {
-    h.virements.push(virement());
+  it("autofacture versée (sortie des virements à faire) : rien", async () => {
     annoncee("2026-11-24T10:00:00Z", { payeAt: new Date("2026-11-26T10:00:00Z") });
     await passerRappelsPaiements(new Date("2026-12-26T07:00:00Z"));
     expect(h.envois).toHaveLength(0);
+  });
+
+  it("le plafond de 20 ne compte que les annonces réussies", async () => {
+    for (let i = 1; i <= 25; i++) {
+      h.virements.push(
+        virement({ numero: `AXI-APP-2026-${String(i).padStart(4, "0")}`, apporteurId: `a${i}` }),
+      );
+    }
+    h.echecEnvoi = true;
+    const bilan = await passerRappelsPaiements(new Date("2026-12-01T07:00:00Z"));
+    expect(bilan.annonces).toBe(0);
+    expect(h.suivis.every((l) => l.annonceAt === null)).toBe(true);
   });
 
   it("autofacture sortie des virements à faire : rien", async () => {

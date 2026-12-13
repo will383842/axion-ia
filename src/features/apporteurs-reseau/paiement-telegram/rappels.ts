@@ -18,6 +18,7 @@ import {
   lireSuivis,
   purgerJetonsExpires,
   reserverRappel,
+  rouvrirSuivi,
   type LigneSuivi,
   type PalierRappel,
 } from "./suivi";
@@ -31,7 +32,7 @@ const GRAVITE: PalierRappel[] = ["j0", "j5", "j3"];
 const CHAMP = { j3: "rappelJ3At", j5: "rappelJ5At", j0: "rappelJ0At" } as const;
 
 export interface BilanRappels {
-  /** Annonces de rattrapage tentées. */
+  /** Annonces de rattrapage postées. */
   annonces: number;
   rappels: number;
 }
@@ -61,28 +62,31 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
     } catch (err) {
       signalerErreurReseau("paiement Telegram : purge des jetons", err);
     }
+    // Les suivis sont lus AVANT la source : un paiement noté entre les deux lectures ne rouvre pas à tort.
+    const suivis = new Map((await lireSuivis()).map((s) => [s.autofactureNumero, s]));
     const virements = await lireVirementsAFaire();
-    const suivis = new Map(
-      (await lireSuivis(virements.map((v) => v.numero))).map((s) => [s.autofactureNumero, s]),
-    );
     for (const v of virements) {
       try {
         const echeance = echeancePaiement(v.emissionAt, v.paiementIntegralAt);
         const prenomInitiale = prenomEtInitialeDepuisNomComplet(v.apporteur);
-        const ligne = suivis.get(v.numero);
-        // Un numéro encore dans `lireVirementsAFaire` (versement partiel) n'est pas soldé : jamais sauté ici
-        // sur la foi de `payeAt` seul ; `reserverRappel` refuse de toute façon une ligne `payeAt` posée.
+        let ligne = suivis.get(v.numero);
+        // Un numéro encore dans `lireVirementsAFaire` alors que `payeAt` est posé : suspension levée après un
+        // versement partiel. Le suivi est rouvert et le rattrapage réannonce le complément.
+        if (ligne?.payeAt) {
+          await rouvrirSuivi(v.numero);
+          ligne = undefined;
+        }
         if (!ligne?.annonceAt) {
           // Rattrapage : jamais annoncée (envoi raté, interrupteur allumé après coup).
           if (bilan.annonces >= MAX_RATTRAPAGES) continue;
-          await annoncerAVirer({
+          const poste = await annoncerAVirer({
             montantCents: v.totalCents,
             apporteurId: v.apporteurId,
             numero: v.numero,
             echeance,
             prenomInitiale,
           });
-          bilan.annonces += 1;
+          if (poste) bilan.annonces += 1;
           continue;
         }
         const echus = paliersEchus(ligne, echeance, now);

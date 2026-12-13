@@ -79,6 +79,21 @@ describe("extraireEvenement", () => {
     expect(e).toMatchObject({ type: "message", messageId: 1, fromId: "1", modifie: false });
     expect(JSON.stringify(e)).not.toMatch(/ab12/);
   });
+  it("réponse à un message du bot sans texte (photo avec légende) : type « message », pas null", () => {
+    const e = extraireEvenement({
+      update_id: 4,
+      message: {
+        message_id: 9,
+        from: { id: 111 },
+        chat: { id: -100 },
+        caption: "ab12",
+        photo: [{ file_id: "x" }],
+        reply_to_message: { message_id: 4, from: { id: 9, is_bot: true } },
+      },
+    });
+    expect(e).toMatchObject({ type: "message", messageId: 9, modifie: false });
+    expect(JSON.stringify(e)).not.toMatch(/ab12/);
+  });
   it("réponse à un humain : message simple, pas une réponse au bot", () => {
     const e = extraireEvenement({
       update_id: 2,

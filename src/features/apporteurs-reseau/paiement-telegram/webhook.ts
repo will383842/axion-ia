@@ -122,8 +122,9 @@ export function extraireEvenement(update: unknown): EvenementPaiement | null {
     // Seulement une réponse à un message d'un BOT (le nôtre : le jeton de saisie le confirme ensuite) ;
     // toute autre réponse est un message simple.
     const cible = m.reply_to_message.from;
-    if (!entier(m.reply_to_message.message_id) || typeof m.text !== "string") return null;
-    if (!objet(cible) || cible.is_bot !== true) {
+    if (!entier(m.reply_to_message.message_id)) return null;
+    // Sans `text` (photo avec légende…) : message simple, pour passer par le contrôle de saisie en attente.
+    if (!objet(cible) || cible.is_bot !== true || typeof m.text !== "string") {
       return {
         type: "message",
         updateId,

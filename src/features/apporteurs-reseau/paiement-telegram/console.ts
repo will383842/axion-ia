@@ -14,9 +14,18 @@ export async function signalerPayeDepuisConsole(
   adminId: string | null | undefined,
   now: Date = new Date(),
 ): Promise<void> {
+  // Une seule lecture (lourde) de la source pour tous les numéros, faite à la demande.
+  let aVirer: ReadonlyArray<{ numero: string }> | undefined;
   for (const numero of numeros) {
     try {
-      const nouveau = await noterPaye(numero, { via: "console", adminId: adminId ?? null, now });
+      // Import dynamique : `facturation` importe ce module ; un import statique ferait un cycle.
+      aVirer ??= await (await import("../facturation")).lireVirementsAFaire();
+      const nouveau = await noterPaye(numero, {
+        via: "console",
+        adminId: adminId ?? null,
+        now,
+        aVirer,
+      });
       if (!nouveau) continue; // pas de ligne de suivi, ou déjà noté payé
       const suivi = await lireSuivi(numero);
       if (suivi?.messageId == null) continue;

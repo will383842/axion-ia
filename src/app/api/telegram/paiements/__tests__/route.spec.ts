@@ -9,6 +9,11 @@ const h = vi.hoisted(() => ({
   lireJeton: vi.fn(),
   saisieEnAttentePour: vi.fn(),
   supprimerMessage: vi.fn(),
+  envoyerAvecBoutons: vi.fn(),
+}));
+
+vi.mock("@/server/notifications/channels/telegram-interactif", () => ({
+  envoyerAvecBoutons: h.envoyerAvecBoutons,
 }));
 
 vi.mock("@/lib/redis", () => ({ redis: { set: h.redisSet } }));
@@ -67,6 +72,7 @@ beforeEach(() => {
   h.lireJeton.mockResolvedValue(null);
   h.saisieEnAttentePour.mockResolvedValue(false);
   h.supprimerMessage.mockResolvedValue({ ok: true });
+  h.envoyerAvecBoutons.mockResolvedValue({ ok: true });
 });
 
 describe("webhook Telegram des paiements", () => {
@@ -255,6 +261,35 @@ describe("les 4 caractères tapés sont toujours supprimés", () => {
     expect(h.supprimerMessage).toHaveBeenCalledWith(31);
     expect(h.traiterReponse).not.toHaveBeenCalled();
     expect(h.traiterClic).not.toHaveBeenCalled();
+    // Consigne neutre, sans reprendre le texte tapé.
+    expect(h.envoyerAvecBoutons).toHaveBeenCalledTimes(1);
+    const consigne = JSON.stringify(h.envoyerAvecBoutons.mock.calls[0]![0]);
+    expect(consigne).toContain("Réponds au message de demande");
+    expect(consigne).not.toContain("ab12");
+  });
+
+  it("réponse à un AUTRE message du bot pendant une saisie en attente : supprimée, avant la vérification admin", async () => {
+    h.lireJeton.mockResolvedValue({ action: "payer" });
+    h.saisieEnAttentePour.mockResolvedValue(true);
+    await appeler(requete(reponse({ update: 40 })));
+    expect(h.supprimerMessage).toHaveBeenCalledWith(77);
+    expect(h.envoyerAvecBoutons).toHaveBeenCalledTimes(1);
+    expect(h.adminUser).not.toHaveBeenCalled();
+    expect(h.traiterReponse).not.toHaveBeenCalled();
+  });
+
+  it("réponse à un autre message du bot sans saisie en attente : traitée normalement", async () => {
+    h.lireJeton.mockResolvedValue({ action: "payer" });
+    await appeler(requete(reponse({ update: 41 })));
+    expect(h.supprimerMessage).not.toHaveBeenCalled();
+    expect(h.traiterReponse).toHaveBeenCalledTimes(1);
+  });
+
+  it("lireJeton lève : la réponse est quand même supprimée", async () => {
+    h.lireJeton.mockRejectedValue(new Error("panne"));
+    await appeler(requete(reponse({ update: 42 })));
+    expect(h.supprimerMessage).toHaveBeenCalledWith(77);
+    expect(h.traiterReponse.mock.calls[0]![0]).toMatchObject({ dejaSupprime: true });
   });
 
   it("message simple sans saisie en attente : rien", async () => {

@@ -10,7 +10,8 @@
  *  3. `update_id` dédupliqué (Redis SET NX 24 h) ;
  *  4. seulement un clic de bouton ou une réponse à un message, dans le salon attendu ;
  *     (une réponse à une demande des 4 caractères est SUPPRIMÉE dès ici, avant les contrôles 5 et 6) ;
- *  5. identifiant Telegram présent dans `APPORTEUR_PAIEMENT_TELEGRAM_ADMINS` ;
+ *  5. identifiant Telegram présent dans `APPORTEUR_PAIEMENT_TELEGRAM_ADMINS` (juste après : une réponse à un
+ *     autre message du bot pendant une saisie en attente est supprimée) ;
  *  6. administrateur actif, habilité `facturer`.
  * Toute erreur → 200 neutre (un 500 ferait rejouer Telegram) + Sentry SANS donnée personnelle.
  */
@@ -33,6 +34,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { peutEngager } from "@/server/auth/habilitations";
+import { envoyerAvecBoutons } from "@/server/notifications/channels/telegram-interactif";
 import { supprimerMessage } from "@/server/notifications/channels/telegram-reponse";
 
 export const runtime = "nodejs";
@@ -41,6 +43,17 @@ export const dynamic = "force-dynamic";
 const TTL_UPDATE_SEC = 24 * 60 * 60;
 
 const neutre = () => new Response(null, { status: 200 });
+
+const CONSIGNE = "Réponds au message de demande (glisser pour répondre)";
+
+/** Consigne neutre après la suppression d'un message libre : jamais le texte reçu. Ne lève jamais. */
+async function rappelerLaConsigne(): Promise<void> {
+  try {
+    await envoyerAvecBoutons({ texte: CONSIGNE });
+  } catch {
+    // best effort
+  }
+}
 
 export async function POST(req: NextRequest): Promise<Response> {
   // 1. Secret, en temps constant.
@@ -79,14 +92,34 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     // Réponse à une demande des 4 caractères : supprimée tout de suite, quel que soit l'auteur et son droit.
     let dejaSupprime: boolean | undefined;
+    let autreReponse = false;
     if (evt.type === "reponse") {
-      const jeton = await lireJeton(jetonDeSaisie(evt.chatId, evt.repondAMessageId));
-      if (jeton?.action === "fin4") dejaSupprime = (await supprimerMessage(evt.messageId)).ok;
+      let jeton: Awaited<ReturnType<typeof lireJeton>> = null;
+      let lectureEnPanne = false;
+      try {
+        jeton = await lireJeton(jetonDeSaisie(evt.chatId, evt.repondAMessageId));
+      } catch (err) {
+        // Lecture impossible : on ne sait pas si c'est la demande des 4 caractères, on supprime par prudence.
+        lectureEnPanne = true;
+        Sentry.captureException(erreurNeutre(err, "telegram-paiements-jeton"));
+      }
+      if (lectureEnPanne || jeton?.action === "fin4") {
+        dejaSupprime = (await supprimerMessage(evt.messageId)).ok;
+      } else {
+        autreReponse = true;
+      }
     }
 
     // 5. Liste blanche des identifiants Telegram.
     const adminId = lireAdmins(process.env.APPORTEUR_PAIEMENT_TELEGRAM_ADMINS).get(evt.fromId);
     if (!adminId) return neutre();
+
+    // Réponse à un AUTRE message du bot pendant une saisie en attente : elle pourrait porter les 4 caractères.
+    if (autreReponse && (await saisieEnAttentePour(evt.fromId, new Date()))) {
+      await supprimerMessage(evt.messageId);
+      await rappelerLaConsigne();
+      return neutre();
+    }
 
     // 6. Administrateur actif et habilité.
     const admin = await prisma.adminUser.findUnique({
@@ -99,7 +132,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     // Message simple ou modifié pendant qu'une saisie des 4 caractères attend cette personne : supprimé et
     // refusé (il pourrait porter les caractères). Le texte n'est jamais lu.
     if (evt.type === "message") {
-      if (await saisieEnAttentePour(evt.fromId, new Date())) await supprimerMessage(evt.messageId);
+      if (await saisieEnAttentePour(evt.fromId, new Date())) {
+        await supprimerMessage(evt.messageId);
+        await rappelerLaConsigne();
+      }
       return neutre();
     }
 

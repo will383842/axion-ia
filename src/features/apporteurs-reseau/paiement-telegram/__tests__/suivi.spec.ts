@@ -182,6 +182,24 @@ describe("noterPaye et versement partiel", () => {
   });
 });
 
+describe("noterPaye avec la liste déjà lue", () => {
+  it("la liste fournie évite la lecture de la source ; numéro présent → suivi rouvert (payeVia compris)", async () => {
+    await creerSuiviSiAbsent({ numero: NUM, apporteurId: "a1", chatId: "-100" });
+    await noterAnnonce(NUM, 42, MAINTENANT);
+    Object.assign(h.suivis[0]!, { payeAt: MAINTENANT, payeVia: "console", payeParAdminId: "ad1" });
+    h.aFaire.push({ numero: "ne-doit-pas-etre-lu" });
+    const base = { via: "telegram" as const, adminId: "ad1", now: APRES };
+    expect(await noterPaye(NUM, { ...base, aVirer: [{ numero: NUM }] })).toBe(false);
+    expect(h.suivis[0]).toMatchObject({
+      annonceAt: null,
+      payeAt: null,
+      payeVia: null,
+      payeParAdminId: null,
+    });
+    expect(await noterPaye(NUM, { ...base, aVirer: [] })).toBe(true);
+  });
+});
+
 describe("purgerJetonsExpires", () => {
   it("supprime les jetons expirés depuis plus de 30 jours, garde les autres", async () => {
     const maintenant = new Date("2026-12-13T09:00:00Z");

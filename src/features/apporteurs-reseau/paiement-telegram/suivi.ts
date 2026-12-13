@@ -58,12 +58,12 @@ export interface LigneSuivi {
   payeAt: Date | null;
 }
 
-/** Lit les lignes de suivi ; table absente (P2021) → liste vide ; autre erreur relancée. */
-export async function lireSuivis(numeros: string[]): Promise<LigneSuivi[]> {
-  if (numeros.length === 0) return [];
+/** Lit les lignes de suivi (toutes si `numeros` est absent) ; table absente (P2021) → liste vide ; autre erreur relancée. */
+export async function lireSuivis(numeros?: string[]): Promise<LigneSuivi[]> {
+  if (numeros !== undefined && numeros.length === 0) return [];
   try {
     return await prisma.apporteurPaiementTelegram.findMany({
-      where: { autofactureNumero: { in: numeros } },
+      where: numeros === undefined ? {} : { autofactureNumero: { in: numeros } },
       select: {
         autofactureNumero: true,
         messageId: true,
@@ -143,6 +143,27 @@ export async function libererRappel(numero: string, palier: PalierRappel): Promi
 }
 
 /**
+ * Rouvre le suivi d'un numéro : paiement, annonce et trois rappels remis à vide, pour que le rattrapage
+ * réannonce le complément restant à virer (versement partiel, suspension levée). Table absente : sans effet.
+ */
+export async function rouvrirSuivi(numero: string): Promise<void> {
+  await tolerant(async () => {
+    await prisma.apporteurPaiementTelegram.updateMany({
+      where: { autofactureNumero: numero },
+      data: {
+        annonceAt: null,
+        rappelJ3At: null,
+        rappelJ5At: null,
+        rappelJ0At: null,
+        payeAt: null,
+        payeVia: null,
+        payeParAdminId: null,
+      },
+    });
+  }, undefined);
+}
+
+/**
  * Note le paiement, une seule fois : `false` s'il était déjà noté (ou table absente).
  *
  * `payeAt` n'est posé que si le numéro n'est PLUS dans `lireVirementsAFaire`. Versement partiel (ligne
@@ -151,25 +172,23 @@ export async function libererRappel(numero: string, palier: PalierRappel): Promi
  */
 export async function noterPaye(
   numero: string,
-  e: { via: CanalPaiement; adminId: string | null; now: Date },
+  e: {
+    via: CanalPaiement;
+    adminId: string | null;
+    now: Date;
+    /** Liste des virements à faire DÉJÀ lue par l'appelant (évite une seconde lecture lourde). */
+    aVirer?: ReadonlyArray<{ numero: string }>;
+  },
 ): Promise<boolean> {
   return tolerant(async () => {
-    // Import dynamique : `facturation` importe ce module (annonce, console) ; un import statique ferait un cycle.
-    const { lireVirementsAFaire } = await import("../facturation");
-    const encore = (await lireVirementsAFaire()).some((v) => v.numero === numero);
-    if (encore) {
-      await prisma.apporteurPaiementTelegram.updateMany({
-        where: { autofactureNumero: numero },
-        data: {
-          annonceAt: null,
-          rappelJ3At: null,
-          rappelJ5At: null,
-          rappelJ0At: null,
-          payeAt: null,
-          payeVia: null,
-          payeParAdminId: null,
-        },
-      });
+    let liste = e.aVirer;
+    if (!liste) {
+      // Import dynamique : `facturation` importe ce module (annonce, console) ; un import statique ferait un cycle.
+      const { lireVirementsAFaire } = await import("../facturation");
+      liste = await lireVirementsAFaire();
+    }
+    if (liste.some((v) => v.numero === numero)) {
+      await rouvrirSuivi(numero);
       return false;
     }
     const r = await prisma.apporteurPaiementTelegram.updateMany({

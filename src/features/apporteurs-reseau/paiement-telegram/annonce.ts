@@ -105,7 +105,7 @@ export async function montantAVirer(numero: string, montantCents?: number): Prom
 /**
  * Annonce une autofacture à virer. Idempotente : un seul message par autofacture, même si deux passages
  * arrivent en même temps (l'annonce est RÉSERVÉE en base avant l'envoi, libérée si l'envoi échoue).
- * Le montant n'est pas fourni par l'appelant : il est relu à la source (`montantAVirer`). Ne lève jamais.
+ * Rend `true` si le message est parti (« posté »). Le montant n'est pas fourni par l'appelant : il est relu à la source (`montantAVirer`). Ne lève jamais.
  */
 export async function annoncerAVirer(e: {
   apporteurId: string;
@@ -114,29 +114,32 @@ export async function annoncerAVirer(e: {
   prenomInitiale: string;
   /** Total déjà lu à la source (`v.totalCents`) ; absent : relu par `montantAVirer`. */
   montantCents?: number;
-}): Promise<void> {
+}): Promise<boolean> {
   try {
-    if (!paiementTelegramActif()) return;
+    if (!paiementTelegramActif()) return false;
     const chatId = salonPaiements();
-    if (!chatId) return;
+    if (!chatId) return false;
     const montantCents = await montantAVirer(e.numero, e.montantCents);
-    if (montantCents === null) return;
+    if (montantCents === null) return false;
     const now = new Date();
     const suivi = await creerSuiviSiAbsent({
       numero: e.numero,
       apporteurId: e.apporteurId,
       chatId,
     });
-    if (suivi === "indisponible") return;
-    if (!(await reserverAnnonce(e.numero, now))) return;
+    if (suivi === "indisponible") return false;
+    if (!(await reserverAnnonce(e.numero, now))) return false;
     let messageId: number | null = null;
     try {
       messageId = await posterAvecBoutons({ ...e, montantCents, entete: "💶 À payer", now });
     } finally {
       if (messageId === null) await libererAnnonce(e.numero);
     }
-    if (messageId !== null) await noterAnnonce(e.numero, messageId, now);
+    if (messageId === null) return false;
+    await noterAnnonce(e.numero, messageId, now);
+    return true;
   } catch (err) {
     signalerErreurReseau("paiement Telegram : annonce", err);
+    return false;
   }
 }
