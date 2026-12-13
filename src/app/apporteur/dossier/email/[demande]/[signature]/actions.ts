@@ -14,7 +14,7 @@ import {
   opposerChangementEmail,
 } from "@/features/apporteurs-reseau/changement-email";
 
-export type ResultatLienEmail = { ok: true; message?: string } | { ok: false };
+export type ResultatLienEmail = { ok: true; message?: string } | { ok: false; reessayer?: string };
 
 const v = (x: FormDataEntryValue | null) => (typeof x === "string" ? x.slice(0, 200) : "");
 
@@ -51,6 +51,7 @@ export async function opposerLienEmailAction(fd: FormData): Promise<ResultatLien
     ip: await ip(),
     userAgent: await ua(),
   });
-  if (!r.ok) return { ok: false };
+  // Panne technique du compteur : on dit de réessayer (le lien reste valable) au lieu de « lien périmé ».
+  if (!r.ok) return r.code === "technique" ? { ok: false, reessayer: r.message } : { ok: false };
   return "message" in r && r.message ? { ok: true, message: r.message } : { ok: true };
 }

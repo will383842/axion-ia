@@ -18,6 +18,7 @@ const etat = vi.hoisted(() => ({
   envois: [] as Array<Record<string, unknown>>,
   echecUnicite: false,
   marque: false,
+  marqueDansTx: true,
   ficheChangee: false,
   appliquer: [] as Array<Record<string, unknown>>,
   ip: "203.0.113.9" as string | null,
@@ -29,7 +30,9 @@ const { FicheChangeeSimulee } = vi.hoisted(() => ({
   FicheChangeeSimulee: class FicheChangee extends Error {},
 }));
 vi.mock("../changement-email-blocages", () => ({
-  oppositionSansRetourActive: vi.fn(async () => etat.marque),
+  oppositionSansRetourActive: vi.fn(async (_id: string, client?: unknown) =>
+    client ? etat.marque && etat.marqueDansTx : etat.marque,
+  ),
 }));
 vi.mock("../changement-email", () => ({
   FicheChangee: FicheChangeeSimulee,
@@ -159,6 +162,7 @@ beforeEach(() => {
   etat.envois = [];
   etat.echecUnicite = false;
   etat.marque = false;
+  etat.marqueDansTx = true;
   etat.ficheChangee = false;
   etat.appliquer = [];
   etat.ip = "203.0.113.9";
@@ -434,13 +438,16 @@ describe("(b ter) changement d'e-mail : une ligne de trace « console » dans la
     expect(r.ok).toBe(true);
   });
 
-  it("N1 : adresse IDENTIQUE saisie alors qu'une marque « sans retour » est active : ligne console confirmée (ancien = nouveau), adresse et versionLien intacts, journal « adresse vérifiée »", async () => {
+  it("M2 : « Adresse vérifiée par appel » (drapeau explicite) avec marque active : ligne console confirmée (ancien = nouveau), adresse et versionLien intacts, journal « adresse vérifiée »", async () => {
     etat.marque = true;
-    const r = await corriger({ email: "ancienne@exemple.fr" });
+    const r = await corrigerCoordonnees({
+      apporteurId: ID,
+      acteurId: "admin-1",
+      email: "ancienne@exemple.fr",
+      adresseVerifiee: true,
+    });
     expect(r).toEqual({ ok: true, message: REFUS.adresseVerifiee, champs: [] });
-    expect(REFUS.adresseVerifiee).toBe(
-      "Adresse vérifiée : l'accès par l'espace est de nouveau permis.",
-    );
+    expect(REFUS.adresseVerifiee).toContain("Renvoyez-lui un lien d'accès (révocation et renvoi)");
     const trace = ecriture("trace.create")?.args["data"] as Record<string, unknown>;
     expect(trace).toMatchObject({
       statut: "confirmee",
@@ -456,18 +463,57 @@ describe("(b ter) changement d'e-mail : une ligne de trace « console » dans la
     expect(ecriture("journal.create")?.args["data"]).toMatchObject({
       action: "apporteur_reseau.adresse_verifiee",
     });
-    // Aucune écriture de la fiche ni de la copie d'adresse, aucun e-mail.
     expect(ecriture("fiche.update")).toBeUndefined();
     expect(etat.appliquer).toEqual([]);
     expect(etat.envois).toEqual([]);
   });
 
-  it("N1 : adresse identique SANS marque active : toujours refusée (« aucun changement »)", async () => {
-    etat.marque = false;
+  it("M2 : un « Enregistrer » ordinaire avec l'adresse actuelle reste REFUSÉ même marque active (aucun drapeau)", async () => {
+    etat.marque = true;
     expect(await corriger({ email: "ancienne@exemple.fr" })).toEqual({
       ok: false,
       message: REFUS.rien,
     });
+    expect(etat.ecritures).toEqual([]);
+  });
+
+  it("M2 : drapeau sans marque active : refusé ; drapeau avec une autre adresse ou un téléphone : refusé", async () => {
+    etat.marque = false;
+    expect(
+      await corrigerCoordonnees({
+        apporteurId: ID,
+        acteurId: "admin-1",
+        email: "ancienne@exemple.fr",
+        adresseVerifiee: true,
+      }),
+    ).toEqual({ ok: false, message: REFUS.aucuneMarque });
+    etat.marque = true;
+    for (const autre of [
+      { email: "autre@exemple.fr" },
+      { email: "ancienne@exemple.fr", telephone: "06 99 99 99 99" },
+    ]) {
+      expect(
+        await corrigerCoordonnees({
+          apporteurId: ID,
+          acteurId: "admin-1",
+          adresseVerifiee: true,
+          ...autre,
+        }),
+      ).toEqual({ ok: false, message: REFUS.verifierSansChanger });
+    }
+    expect(etat.ecritures).toEqual([]);
+  });
+
+  it("M2 : la marque est relue DANS la transaction : levée entre-temps, aucune ligne créée", async () => {
+    etat.marque = true;
+    etat.marqueDansTx = false;
+    const r = await corrigerCoordonnees({
+      apporteurId: ID,
+      acteurId: "admin-1",
+      email: "ancienne@exemple.fr",
+      adresseVerifiee: true,
+    });
+    expect(r).toEqual({ ok: false, message: REFUS.aucuneMarque });
     expect(etat.ecritures).toEqual([]);
   });
 

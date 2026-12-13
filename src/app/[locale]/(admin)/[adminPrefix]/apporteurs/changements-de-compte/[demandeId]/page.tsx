@@ -100,7 +100,8 @@ export default async function DetailChangementPage({
             Accès à l&apos;espace coupé après contestation : à vérifier avant de valider.
           </strong>{" "}
           L&apos;apporteur a contesté un changement d&apos;adresse e-mail et l&apos;adresse de sa
-          fiche n&apos;a pas été revérifiée depuis : rappelez-le au numéro de sa fiche.
+          fiche n&apos;a pas été revérifiée depuis : rappelez-le au numéro de sa fiche, puis
+          utilisez « Adresse vérifiée par appel » sur sa fiche.
         </p>
       ) : null}
       {adresseChangeeLe ? (

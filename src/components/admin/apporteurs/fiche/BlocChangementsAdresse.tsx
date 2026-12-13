@@ -52,11 +52,17 @@ export function BlocChangementsAdresse({ donnees }: { donnees: ChangementsAdress
                 {l.ancienMasque} → {l.nouveauMasque}
               </span>
               <span className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
-                <AdminBadge>{libelleStatutChangementAdresse(l.statut)}</AdminBadge>
+                <AdminBadge>
+                  {l.origine === "console" &&
+                  l.statut === "confirmee" &&
+                  l.ancienMasque === l.nouveauMasque
+                    ? "Adresse vérifiée par appel"
+                    : libelleStatutChangementAdresse(l.statut)}
+                </AdminBadge>
                 {l.aVerifier ? (
                   <AdminBadge>
-                    Contesté, accès coupé : à vérifier. Pour réactiver, saisir de nouveau
-                    l&apos;adresse actuelle depuis la correction de coordonnées.
+                    Contesté, accès coupé : à vérifier. Pour réactiver, utiliser « Adresse vérifiée
+                    par appel » dans la correction de coordonnées.
                   </AdminBadge>
                 ) : null}
                 {l.opposeeAt ? (

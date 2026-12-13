@@ -68,7 +68,7 @@ describe("BlocChangementsAdresse", () => {
       />,
     );
     expect(marque).toContain(
-      "Contesté, accès coupé : à vérifier. Pour réactiver, saisir de nouveau l&#x27;adresse actuelle depuis la correction de coordonnées.",
+      "Contesté, accès coupé : à vérifier. Pour réactiver, utiliser « Adresse vérifiée par appel » dans la correction de coordonnées.",
     );
   });
 

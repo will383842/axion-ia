@@ -118,6 +118,21 @@ describe("dernierChangementAdresse", () => {
     expect(await dernierChangementAdresse(APPORTEUR, il(7))).toBeNull();
   });
 
+  it("F1 : une ligne de VÉRIFICATION (ancien = nouveau, « Adresse vérifiée par appel ») n'est pas un changement d'adresse", async () => {
+    h.lignes.push(
+      ligne({
+        origine: "console",
+        confirmeeAt: il(1),
+        ancienEmailHash: "H1",
+        nouvelEmailHash: "H1",
+      }),
+    );
+    expect(await dernierChangementAdresse(APPORTEUR, il(30))).toBeNull();
+    // Un vrai changement antérieur reste vu ; la vérification ne le masque ni ne le remplace.
+    h.lignes.push(ligne({ confirmeeAt: il(10), ancienEmailHash: "H0", nouvelEmailHash: "H1" }));
+    expect(await dernierChangementAdresse(APPORTEUR, il(30))).toEqual(il(10));
+  });
+
   it("table absente (P2021) : pas de blocage ; autre erreur : remontée", async () => {
     h.erreur = Object.assign(new Error("t"), { code: "P2021" });
     expect(await dernierChangementAdresse(APPORTEUR, il(7))).toBeNull();
@@ -145,6 +160,20 @@ describe("oppositionSansRetourActive", () => {
     expect(await oppositionSansRetourActive(APPORTEUR)).toBe(false);
     h.lignes = [marque(il(1)), ligne({ origine: "console", confirmeeAt: il(5) })];
     expect(await oppositionSansRetourActive(APPORTEUR)).toBe(true);
+  });
+
+  it("F1 : la ligne de vérification, ignorée par dernierChangementAdresse, LÈVE bien la marque", async () => {
+    h.lignes.push(
+      marque(il(5)),
+      ligne({
+        origine: "console",
+        confirmeeAt: il(1),
+        ancienEmailHash: "H1",
+        nouvelEmailHash: "H1",
+      }),
+    );
+    expect(await oppositionSansRetourActive(APPORTEUR)).toBe(false);
+    expect(await dernierChangementAdresse(APPORTEUR, il(30))).toEqual(il(5));
   });
 
   it("une correction faite par l'espace ne lève rien", async () => {

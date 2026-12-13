@@ -51,6 +51,23 @@ export async function alerterDemandeLienRefusee(
 }
 
 /**
+ * Demande de lien refusée parce qu'une contestation « sans retour » est active (l'adresse de la fiche est douteuse) :
+ * rien n'est envoyé, l'administrateur est prévenu (au plus une alerte par jour).
+ */
+export async function alerterLienBloqueParContestation(
+  id: string,
+  maintenant: Date = new Date(),
+): Promise<void> {
+  await alerter(
+    id,
+    maintenant,
+    "apporteur_lien_bloque_contestation",
+    "Demande de lien d'accès bloquée : adresse contestée à vérifier",
+    `Une demande de lien d'accès pour la fiche ${id} a été reçue alors qu'une contestation de changement d'adresse est à vérifier : aucun lien n'a été envoyé. Rappeler l'apporteur au numéro de sa fiche, puis utiliser « Adresse vérifiée par appel » (console › Apporteurs › fiche).`,
+  );
+}
+
+/**
  * Renouvelle un lien expiré : nouvelle version (révoque l'ancien), journal, envoi à l'adresse
  * ENREGISTRÉE sur la fiche, alerte interne. `versionVue` garde contre deux demandes concurrentes.
  * Les contrôles de `preparerLien` (fiche retirée, statut, secret) passent AVANT la version : un

@@ -12,6 +12,11 @@ const h = vi.hoisted(() => ({
   logs: vi.fn(async (..._a: unknown[]) => [] as unknown[]),
   noter: vi.fn(async (..._a: unknown[]) => undefined),
   argent: vi.fn<(...a: unknown[]) => Promise<boolean>>(async () => false),
+  marque: vi.fn<(...a: unknown[]) => Promise<boolean>>(async () => false),
+  alerteMarque: vi.fn(async (..._a: unknown[]) => undefined),
+}));
+vi.mock("@/features/apporteurs-reseau/changement-email-blocages", () => ({
+  oppositionSansRetourActive: (...a: unknown[]) => h.marque(...a),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -22,6 +27,7 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/features/apporteurs-reseau/renouvellement-lien", () => ({
   renouvelerLienExpire: (...a: unknown[]) => h.renouveler(...a),
   alerterDemandeLienRefusee: (...a: unknown[]) => h.refusee(...a),
+  alerterLienBloqueParContestation: (...a: unknown[]) => h.alerteMarque(...a),
 }));
 vi.mock("@/features/apporteurs-reseau/envois", () => ({
   envoyer: (...a: unknown[]) => h.envoyer(...a),
@@ -63,6 +69,7 @@ beforeEach(() => {
   h.limite.mockResolvedValue({ allowed: true });
   h.envoyer.mockResolvedValue("envoye");
   h.fiche.mockResolvedValue(null);
+  h.marque.mockResolvedValue(false);
 });
 
 describe("la réponse est toujours la même", () => {
@@ -268,5 +275,54 @@ describe("lien du dossier expiré (30 jours)", () => {
     await demande({ email: "claire@exemple.fr" });
     expect(h.renouveler).not.toHaveBeenCalled();
     expect(h.envoyer).toHaveBeenCalled();
+  });
+});
+
+describe("contestation « sans retour » active (réaudit 3592, M1)", () => {
+  const fiche = {
+    id: ID,
+    prenom: "Claire",
+    statut: "signe",
+    versionLien: 3,
+    email: "chiffre:claire.enregistree@exemple.fr",
+  };
+
+  it("aucun lien ne part, la réponse est la MÊME, l'équipe est prévenue", async () => {
+    h.fiche.mockResolvedValue(fiche);
+    h.marque.mockResolvedValue(true);
+    expect(await demande({ email: "claire@exemple.fr" })).toEqual({
+      envoye: true,
+      message: MESSAGE_RETROUVER,
+    });
+    expect(h.marque).toHaveBeenCalledWith(ID);
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(h.noter).not.toHaveBeenCalled();
+    expect(h.alerteMarque).toHaveBeenCalledWith(ID);
+  });
+
+  it("le renouvellement d'un lien expiré est bloqué aussi", async () => {
+    h.fiche.mockResolvedValue({
+      ...fiche,
+      statut: "dossier_en_cours",
+      signeParApporteurAt: null,
+      submissionId: null,
+      creeAt: new Date("2020-01-01T00:00:00Z"),
+    });
+    h.marque.mockResolvedValue(true);
+    await demande({ email: "claire@exemple.fr" });
+    expect(h.renouveler).not.toHaveBeenCalled();
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(h.alerteMarque).toHaveBeenCalledTimes(1);
+  });
+
+  it("sans marque, le lien part comme avant ; adresse inconnue : marque jamais lue", async () => {
+    h.fiche.mockResolvedValue(fiche);
+    await demande({ email: "claire@exemple.fr" });
+    expect(h.envoyer).toHaveBeenCalledTimes(1);
+    expect(h.alerteMarque).not.toHaveBeenCalled();
+    h.fiche.mockResolvedValue(null);
+    h.marque.mockClear();
+    await demande({ email: "inconnue@exemple.fr" });
+    expect(h.marque).not.toHaveBeenCalled();
   });
 });

@@ -618,6 +618,7 @@ async function OngletDossier({
                 email={d.email}
                 telephone={d.telephone}
                 adresse={d.adresse}
+                marqueActive={changementsAdresse.lignes.some((l) => l.aVerifier)}
               />
             ) : null}
             {/* Historique des changements d'adresse e-mail (plan 2026-12-12, lot 4) : adresses masquées. */}

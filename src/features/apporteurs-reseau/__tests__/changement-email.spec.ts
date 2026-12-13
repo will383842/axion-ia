@@ -265,8 +265,8 @@ vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: vi.fn(async (cle: string, cfg: Ligne) => {
     s.limites.push({ cle, cfg });
     // Fermée en cas de panne : le compteur est muet, l'action est refusée (`surPanne: "refuser"`).
-    if (s.panneLimiteur) return { allowed: cfg["surPanne"] === "laisser-passer" };
-    return { allowed: !s.limiteAtteinte.some((p) => cle.startsWith(p)) };
+    if (s.panneLimiteur) return { allowed: cfg["surPanne"] === "laisser-passer", panne: true };
+    return { allowed: !s.limiteAtteinte.some((p) => cle.startsWith(p)), panne: false };
   }),
 }));
 vi.mock("@/server/journal/journaliser", () => ({
@@ -1170,9 +1170,67 @@ describe("« Ce n'est pas moi » avant la confirmation", () => {
     const ip = s.limites.find((l) => l.cle.startsWith("apporteur:email:opposer:ip:"))!;
     const dem = s.limites.find((l) => l.cle === `apporteur:email:opposer:demande:${id}`)!;
     expect(ip.cfg).toMatchObject({ limit: 10, windowSec: 900, surPanne: "refuser" });
-    expect(dem.cfg).toMatchObject({ limit: 5, windowSec: 3600, surPanne: "refuser" });
+    // F2 : la limite PAR DEMANDE (décomptée après une signature valide) laisse passer en cas de panne.
+    expect(dem.cfg).toMatchObject({ limit: 5, windowSec: 3600, surPanne: "laisser-passer" });
+  });
+
+  it("F2 : compteur en panne : la limite par IP refuse avec « Réessayez dans quelques minutes » (pas « lien périmé ») et prévient l'équipe", async () => {
+    await demander();
+    const { id, signature } = parLien(
+      envoisDe("apporteur-email-alerte-ancienne")[0]!["payload"].lienOpposerEmail,
+    );
+    s.enfilages.length = 0;
     s.panneLimiteur = true;
-    expect((await opposer(id, signature)).ok).toBe(false);
+    const r = await opposer(id, signature);
+    expect(r).toMatchObject({ ok: false, code: "technique" });
+    expect(r.message).toBe("Réessayez dans quelques minutes.");
+    expect(r.message).not.toContain("plus valable");
+    const alerte = s.enfilages.find((x) => x.nom === "qualiopi-alerte-interne");
+    expect(alerte?.args[3]).toMatchObject({
+      code: "apporteur_changement_email_limiteur_en_panne",
+      niveau: "important",
+    });
+    // Rien n'a été coupé ni écrit : le lien reste valable une fois le compteur rétabli.
+    s.panneLimiteur = false;
+    expect((await opposer(id, signature)).ok).toBe(true);
+  });
+
+  it("F2 : limite par IP réellement atteinte (pas une panne) : réponse NEUTRE, aucune alerte de panne", async () => {
+    await demander();
+    const { id, signature } = parLien(
+      envoisDe("apporteur-email-alerte-ancienne")[0]!["payload"].lienOpposerEmail,
+    );
+    s.enfilages.length = 0;
+    s.limiteAtteinte = ["apporteur:email:opposer:ip:"];
+    expect(await opposer(id, signature)).toMatchObject({
+      ok: false,
+      message: "Ce lien n'est plus valable.",
+    });
+    expect(s.enfilages.find((x) => x.nom === "qualiopi-alerte-interne")).toBeUndefined();
+  });
+
+  it("F2 : panne du compteur PAR DEMANDE : l'opposition passe (laisser-passer)", async () => {
+    await demander();
+    const { id, signature } = parLien(
+      envoisDe("apporteur-email-alerte-ancienne")[0]!["payload"].lienOpposerEmail,
+    );
+    // Seule la clé par demande est en panne : on simule un compteur muet pour elle seule.
+    const { checkRateLimit } = await import("@/lib/rate-limit");
+    const base = vi.mocked(checkRateLimit).getMockImplementation()!;
+    vi.mocked(checkRateLimit).mockImplementation(async (cle, cfg) =>
+      cle.startsWith("apporteur:email:opposer:demande:")
+        ? {
+            allowed: cfg.surPanne === "laisser-passer",
+            count: 0,
+            remaining: 0,
+            resetAt: 0,
+            panne: true,
+          }
+        : base(cle, cfg),
+    );
+    const ok = (await opposer(id, signature)).ok;
+    vi.mocked(checkRateLimit).mockImplementation(base);
+    expect(ok).toBe(true);
   });
 
   it("5 appels à signature fausse n'épuisent pas le budget de la demande", async () => {
@@ -1262,6 +1320,30 @@ describe("retour en arrière après la confirmation (7 jours)", () => {
     expect(s.ecritures).toEqual([]);
     expect(fiche()["versionLien"]).toBe(2);
     expect(s.envois).toEqual([]);
+  });
+
+  it("M-a : si l'écriture de la marque échoue, l'alerte critique le dit (blocage non actif)", async () => {
+    const { opposerLien } = await confirmeeIlYA(8);
+    const table = prismaFaux["apporteurChangementEmail"] as unknown as {
+      updateMany: ReturnType<typeof vi.fn>;
+    };
+    const normale = table.updateMany.getMockImplementation()!;
+    let ecrituresDeMarque = 0;
+    table.updateMany.mockImplementation(async (a: { data: Ligne }) => {
+      // Deux écritures de la marque : celle de la transaction passe, la seconde (hors transaction) échoue.
+      if (a.data["motifAbandon"] === "opposition_sans_retour" && ++ecrituresDeMarque > 1)
+        throw new Error("base muette");
+      return normale(a);
+    });
+    try {
+      expect(await opposer(opposerLien.id, opposerLien.signature)).toEqual(OK_VERIFICATION);
+    } finally {
+      table.updateMany.mockImplementation(normale);
+    }
+    const alerte = s.enfilages.find((x) => x.nom === "qualiopi-alerte-interne");
+    const msg = String((alerte?.args[3] as Record<string, unknown>)["message"]);
+    expect(msg).toContain("La marque de blocage n'a PAS pu être écrite");
+    expect(msg).toContain("Adresse vérifiée par appel");
   });
 
   it("à J+31 : lien NEUTRE, la fiche ne bouge pas", async () => {

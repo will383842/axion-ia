@@ -60,6 +60,8 @@ export async function corrigerCoordonneesAction(input: {
   email?: string;
   telephone?: string;
   adresse?: string;
+  /** Bouton « Adresse vérifiée par appel » : lève la marque d'une contestation, sans rien changer. */
+  adresseVerifiee?: boolean;
 }): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
   const session = await auth();
   if (!session?.user?.id) return { ok: false, message: "Session expirée : reconnectez-vous." };
@@ -77,6 +79,7 @@ export async function corrigerCoordonneesAction(input: {
       email: texte(input.email),
       telephone: texte(input.telephone),
       adresse: texte(input.adresse),
+      adresseVerifiee: input.adresseVerifiee === true,
       acteurId: session.user.id,
       ip,
       userAgent,

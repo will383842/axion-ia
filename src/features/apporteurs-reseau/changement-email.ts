@@ -114,11 +114,11 @@ function ouvert(): boolean {
 type LimiteNom = keyof typeof LIMITES_DE_DEBIT;
 
 /** Une limite de débit, FERMÉE en cas de panne : pas de compteur, pas d'action. */
-async function sousLaLimite(
+async function limiteDetail(
   nom: LimiteNom,
   variable: string,
   surPanne: "refuser" | "laisser-passer" = "refuser",
-): Promise<boolean> {
+): Promise<{ allowed: boolean; panne: boolean }> {
   const l = LIMITES_DE_DEBIT[nom];
   const cle = l.cle.replace("<ip>", variable).replace("<id>", variable).replace("<hash>", variable);
   const r = await checkRateLimit(cle, {
@@ -126,7 +126,15 @@ async function sousLaLimite(
     windowSec: l.fenetreSecondes,
     surPanne,
   });
-  return r.allowed;
+  return { allowed: r.allowed, panne: r.panne === true };
+}
+
+async function sousLaLimite(
+  nom: LimiteNom,
+  variable: string,
+  surPanne: "refuser" | "laisser-passer" = "refuser",
+): Promise<boolean> {
+  return (await limiteDetail(nom, variable, surPanne)).allowed;
 }
 
 const empreinteIp = (ip: string | null | undefined): string => hashIp(ip) ?? "inconnue";
@@ -230,6 +238,37 @@ async function alerteInterne(
     );
   } catch (err) {
     signalerErreurReseau("alerte interne : changement d'adresse e-mail", err);
+  }
+}
+
+/** Le compteur de débit est en panne pendant une opposition : une alerte par heure, sans apporteur ni adresse. */
+async function alertePanneLimiteur(): Promise<void> {
+  try {
+    const heure = new Date().toISOString().slice(0, 13);
+    await enqueueEmail(
+      "qualiopi-alerte-interne",
+      destinataireAlertesInternes(),
+      "fr",
+      {
+        niveau: "important",
+        code: "apporteur_changement_email_limiteur_en_panne",
+        titre: "Compteur de limite en panne : liens « Ce n'est pas moi » refusés",
+        message:
+          "Le compteur de limite de débit (Redis) est injoignable : les liens « Ce n'est pas moi » des e-mails de changement d'adresse répondent « Réessayez dans quelques minutes » au lieu de couper l'accès. À rétablir vite : un apporteur victime d'un pirate ne peut pas se défendre tant que dure la panne.",
+        cibleType: "Systeme",
+        cibleId: "limite-de-debit",
+        createdAt: new Date().toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }),
+        rubrique: "apporteurs",
+        chemin: "apporteurs",
+      },
+      {
+        jobId: "apporteur-email-limiteur-panne-" + heure,
+        entityType: "Systeme",
+        entityId: "limite-de-debit",
+      },
+    );
+  } catch (err) {
+    signalerErreurReseau("alerte interne : compteur de limite en panne", err);
   }
 }
 
@@ -337,6 +376,7 @@ export interface EntreeDemandeEmail {
 }
 
 const REFUS_TECHNIQUE = "Un souci technique. Réessayez dans un instant.";
+const REFUS_REESSAYER = "Réessayez dans quelques minutes.";
 
 /**
  * Une erreur inattendue (lecture de la fiche, de la base…) ne remonte jamais en erreur 500 : seul le nom de
@@ -785,7 +825,15 @@ async function opposerInterne(
   ctx: { apporteurId: string | null; demandeId: string | null },
 ): Promise<ReponseOpposition> {
   // L'opposition reste OUVERTE interrupteur éteint : c'est la protection de l'apporteur (la confirmation, elle, se ferme).
-  if (!(await sousLaLimite("opposerParIp", empreinteIp(e.ip)))) return NEUTRE;
+  const parIp = await limiteDetail("opposerParIp", empreinteIp(e.ip));
+  if (!parIp.allowed) {
+    // Compteur en panne : on ne dit pas « lien périmé » à quelqu'un qui n'a rien fait de mal, et l'équipe est prévenue.
+    if (parIp.panne) {
+      await alertePanneLimiteur();
+      return refus(REFUS_REESSAYER, "technique");
+    }
+    return NEUTRE;
+  }
   let d = await lireDemande(e.demandeId);
   if (!d) return NEUTRE;
   let empreintes = empreintesDe(d);
@@ -794,7 +842,9 @@ async function opposerInterne(
   ctx.demandeId = d.id;
   // Le plafond par demande ne se décompte QU'APRÈS une signature valide : un tiers qui connaît l'identifiant
   // (visible dans le chemin) ne peut pas épuiser le budget de l'apporteur légitime.
-  if (!(await sousLaLimite("opposerParDemande", d.id))) return NEUTRE;
+  // Décomptée seulement après une signature valide : en panne du compteur on LAISSE PASSER (un tiers ne peut pas
+  // l'épuiser sans signature, et l'opposition protège l'apporteur) ; la limite par IP reste fermée en amont.
+  if (!(await sousLaLimite("opposerParDemande", d.id, "laisser-passer"))) return NEUTRE;
 
   const maintenant = new Date();
   // Deux tours au plus : une transition concurrente (count !== 1) est relue puis rejouée une fois.
@@ -907,19 +957,24 @@ async function opposerUnTour(
 async function sansRetour(d: Demande, e: EntreeOpposition): Promise<ReponseOpposition> {
   // La marque : elle bloque l'espace (IBAN, adresse) jusqu'à une correction console, et fait rejouer le message de
   // vérification (écrasement du motif d'origine accepté, il reste au journal).
+  let marqueEcrite = true;
   try {
     await prisma.apporteurChangementEmail.updateMany({
       where: { id: d.id },
       data: { motifAbandon: MOTIF_OPPOSITION_SANS_RETOUR },
     });
   } catch (err) {
+    marqueEcrite = false;
     signalerErreurReseau("marque d'une opposition sans retour", err);
   }
   await alerteInterne(
     "critique",
     "apporteur_changement_email_opposition_sans_retour",
     "Changement d'adresse e-mail contesté : accès coupé, adresse de la fiche douteuse",
-    "Un apporteur conteste un changement d'adresse e-mail. Son accès à l'espace est coupé. L'adresse de la fiche n'est plus celle qui a contesté et peut être aux mains d'un tiers : aucun message ne lui est envoyé. Le changement de compte bancaire depuis l'espace est bloqué jusqu'à une correction d'adresse par la console. Rappeler l'apporteur au numéro de sa fiche.",
+    "Un apporteur conteste un changement d'adresse e-mail. Son accès à l'espace est coupé. L'adresse de la fiche n'est plus celle qui a contesté et peut être aux mains d'un tiers : aucun message ne lui est envoyé. Le changement de compte bancaire depuis l'espace est bloqué jusqu'à « Adresse vérifiée par appel » (ou une correction d'adresse) dans la console. Rappeler l'apporteur au numéro de sa fiche." +
+      (marqueEcrite
+        ? ""
+        : " ⚠️ La marque de blocage n'a PAS pu être écrite (erreur technique) : le blocage du changement de compte bancaire et d'adresse depuis l'espace n'est pas actif ; refaire l'opposition ou bloquer à la main."),
     d.apporteurId,
     `apporteur-email-opposition-sans-retour-${d.id}`,
   );
@@ -955,8 +1010,10 @@ async function coupureSansRetour(
       data: opposition,
     });
     if (m.count !== 1) return "course" as const;
-    // `versionLien` D'ABORD : l'écriture verrouille la ligne de la fiche jusqu'à la fin de la transaction, un
-    // changement d'adresse concurrent passe avant (lu ensuite) ou après (refusé sur l'empreinte), jamais au milieu.
+    // `versionLien` D'ABORD : l'écriture prend le verrou de ligne de la fiche jusqu'à la fin de la transaction, la
+    // lecture de l'empreinte qui suit porte donc sur un état stable. Un changement d'adresse fait APRÈS la
+    // transaction n'est pas vu ici : c'est la revérification de `ecrireALaFiche` (juste avant d'écrire) qui le
+    // rattrape.
     await tx.apporteurReseau.update({
       where: { id: d.apporteurId },
       data: { versionLien: { increment: 1 } },

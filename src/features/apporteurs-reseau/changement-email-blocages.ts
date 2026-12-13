@@ -44,10 +44,18 @@ export async function dernierChangementAdresse(
         { confirmeeAt: { sort: "desc", nulls: "last" } },
       ],
       take: 20,
-      select: { statut: true, confirmeeAt: true, opposeeAt: true },
+      select: {
+        statut: true,
+        confirmeeAt: true,
+        opposeeAt: true,
+        ancienEmailHash: true,
+        nouvelEmailHash: true,
+      },
     });
     let plus: Date | null = null;
     for (const l of lignes) {
+      // Une ligne de VÉRIFICATION (ancien = nouveau : « Adresse vérifiée par appel ») n'est pas un changement.
+      if (l.ancienEmailHash && l.ancienEmailHash === l.nouvelEmailHash) continue;
       const d = dateDuChangement(l);
       if (d && d.getTime() > depuis.getTime() && (!plus || d.getTime() > plus.getTime())) plus = d;
     }
@@ -62,14 +70,17 @@ export async function dernierChangementAdresse(
  * Une opposition « sans retour » est-elle active ? Oui s'il existe une ligne marquée dont l'opposition est
  * POSTÉRIEURE à la dernière correction d'adresse faite par la console (celle-ci lève la marque).
  */
-export async function oppositionSansRetourActive(apporteurId: string): Promise<boolean> {
+export async function oppositionSansRetourActive(
+  apporteurId: string,
+  client: Pick<typeof prisma, "apporteurChangementEmail"> = prisma,
+): Promise<boolean> {
   try {
-    const marques = await prisma.apporteurChangementEmail.findMany({
+    const marques = await client.apporteurChangementEmail.findMany({
       where: { apporteurId, motifAbandon: MOTIF_OPPOSITION_SANS_RETOUR },
       select: { opposeeAt: true },
     });
     if (marques.length === 0) return false;
-    const console = await prisma.apporteurChangementEmail.findFirst({
+    const console = await client.apporteurChangementEmail.findFirst({
       where: { apporteurId, origine: "console", statut: "confirmee" },
       orderBy: { confirmeeAt: "desc" },
       select: { confirmeeAt: true },
