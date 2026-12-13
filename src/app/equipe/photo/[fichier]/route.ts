@@ -14,6 +14,7 @@ import {
   versionPhoto,
 } from "@/lib/equipe/photo-adresse";
 import { racinePublique } from "@/server/equipe/photo-collaborateur";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { lireVariantePublique } from "@/server/equipe/photo-logo";
 import { jetonDeUrl, type LargeurPhoto } from "@/server/equipe/photo-variantes";
 
@@ -41,8 +42,20 @@ const NON_TROUVE = () =>
 
 const TYPES = { avif: "image/avif", webp: "image/webp" } as const;
 
+// ETag fort : version de la photo, largeur, format, présence du logo. Il change avec l'adresse
+// (version) ET avec l'interrupteur du logo ; la fiche retirée répond 404 avant toute comparaison.
+const etagPhoto = (version: string, largeur: number, format: string, logo: boolean) =>
+  `"${version}-${largeur}-${format}-${logo ? "l" : "n"}"`;
+
+const correspond = (entete: string | null, etag: string) =>
+  entete !== null &&
+  entete
+    .split(",")
+    .map((v) => v.trim())
+    .some((v) => v === "*" || v === etag);
+
 export async function GET(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ fichier: string }> },
 ): Promise<Response> {
   const { fichier } = await params;
@@ -60,6 +73,21 @@ export async function GET(
       const jeton = jetonDeUrl(m.photoUrl256);
       if (!jeton || versionPhoto(jeton) !== nom.version) return NON_TROUVE();
       if (nom.mot !== motPhoto(accordPourPhoto(m.categoryAnswers))) return NON_TROUVE();
+      const etag = etagPhoto(
+        nom.version,
+        nom.largeur,
+        nom.format,
+        await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto),
+      );
+      const commun = {
+        ETag: etag,
+        // Courte durée : un retrait doit se voir vite, y compris côté CDN.
+        "Cache-Control": CACHE_COURT,
+        Vary: "Accept-Encoding",
+      };
+      if (correspond(req.headers.get("if-none-match"), etag)) {
+        return new Response(null, { status: 304, headers: commun });
+      }
       // Logo Axion-IA.com : variante `-l` si `equipe.logo_photo` est allumé (C2), sinon sans logo.
       const octets = await lireVariantePublique(
         racinePublique(),
@@ -69,9 +97,8 @@ export async function GET(
       );
       return new Response(new Uint8Array(octets), {
         headers: {
+          ...commun,
           "Content-Type": TYPES[nom.format],
-          // Courte durée : un retrait doit se voir vite, y compris côté CDN.
-          "Cache-Control": CACHE_COURT,
           "X-Content-Type-Options": "nosniff",
         },
       });

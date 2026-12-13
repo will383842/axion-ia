@@ -96,7 +96,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fr_FR",
     url: URL_CANONIQUE,
-    siteName: "Axion-IA",
+    siteName: "Axion-IA.com",
     title: META.titre,
     description: META.description,
   },

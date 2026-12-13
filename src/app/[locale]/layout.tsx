@@ -226,7 +226,7 @@ export async function generateMetadata({
       type: "website",
       locale: isFr ? "fr_FR" : "en_US",
       url: `${SITE_URL}/${locale}`,
-      siteName: "Axion-IA",
+      siteName: "Axion-IA.com",
     },
     twitter: { card: "summary_large_image" },
     // Refonte AEO 2026-06-22 — directives fines (snippet/-image/-video preview)
