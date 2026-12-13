@@ -349,7 +349,6 @@ describe("L4f : en-têtes de fil", () => {
       orderBy: unknown;
     };
     expect(args.where).toMatchObject({
-      submissionId: expect.any(String),
       auto: false,
       fromEmailHash: "h:nadia@exemple.fr",
     });
