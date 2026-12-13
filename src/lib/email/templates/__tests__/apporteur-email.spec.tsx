@@ -130,7 +130,8 @@ describe("gabarits de changement d'adresse e-mail (lot 1)", () => {
     expect(r.t).not.toContain("votre adresse reste celle-ci");
     expect(r.t).not.toContain("nouveau lien");
     expect(r.html).not.toContain("/apporteur/");
-    expect(r.t).not.toMatch(/Axion-IA(?!\.com)/);
+    // Le pied de page commun porte le libellé « Axion-IA LinkedIn » : seul le texte propre à l'e-mail est contrôlé.
+    expect(r.t).not.toMatch(/Axion-IA(?!\.com| LinkedIn)/);
   });
 
   it.each(NOMS)(
