@@ -47,16 +47,16 @@ describe("gabarit « Journée IA d'abord » (lot B)", () => {
     expect(t).toContain(GARANTIE_PHRASE);
     expect(t).toContain(CONDITION_GARANTIE);
     expect(t).not.toMatch(/\d ?h\b/i);
-    expect(t).not.toMatch(/gratuit|45 ?min|1 an/i);
+    expect(t).not.toMatch(/gratuit|offert|payant|45 ?min|\bun an\b|1 an/i);
+    expect(t).not.toMatch(/gratuitement/i);
     expect(t).not.toMatch(/\bmembre|depuis 2023|indépendant|Grenoble/i);
     // « Axion-IA.com » jamais seul : aucune occurrence nue de la marque.
     expect(t.replace(/Axion-IA\.com/g, "")).not.toMatch(/Axion-IA(?!\.com)/);
   });
 
-  it("le bloc reste hors du calcul de similarité : aucune origine « personne »", () => {
+  it("le bloc n'est pas du texte de la personne : aucune origine « personne »", () => {
     const { container } = render(<ServicesEtDirection />);
     expect(container.querySelector('[data-origine="personne"]')).toBeNull();
-    expect(container.querySelector("[data-hors-similarite]")).not.toBeNull();
   });
 
   it("services juste après « En bref », avant parcours et secteurs", () => {
@@ -79,6 +79,25 @@ describe("gabarit « Journée IA d'abord » (lot B)", () => {
     expect(ids.indexOf("services")).toBe(ids.indexOf("presentation") + 1);
     const apres = ids.slice(ids.indexOf("services") + 1);
     expect(apres.length).toBeGreaterThan(0);
+  });
+
+  it("ruban avec lieux : formation reste en dernier", () => {
+    const { container } = render(<RubanFiche secteurs={["BTP"]} lieux={["Lyon", "Annecy"]} />);
+    const lieux = Array.from(container.querySelectorAll(".b-ter ul:first-of-type li:not(.d)")).map(
+      (e) => e.textContent,
+    );
+    expect(lieux).toEqual(["Lyon", "Annecy"]);
+    const mots = Array.from(container.querySelectorAll(".b-sol ul:first-of-type li:not(.d)")).map(
+      (e) => e.textContent,
+    );
+    expect(mots.slice(-4)).toEqual(["Journée IA", "Intégration", "Transformation", "Formation"]);
+  });
+
+  it("carte Former : lien au nom explicite", () => {
+    const { container } = render(<ServicesEtDirection />);
+    const liens = Array.from(container.querySelectorAll("a")).map((a) => a.textContent);
+    expect(liens).toContain("Les formations");
+    expect(liens).not.toContain("En savoir plus");
   });
 
   it("ruban : formation en dernier", () => {

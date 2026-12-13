@@ -61,7 +61,7 @@ const COPIE_SERVICES: Readonly<
   formations: {
     titre: "Former vos équipes",
     texte: "Pratique, sur vos tâches réelles.",
-    lien: "En savoir plus",
+    lien: "Les formations",
     ill: "ill-former",
   },
 };
@@ -84,7 +84,8 @@ export function ServicesEtDirection({
   /** Nom de la ville, seulement si la personne a choisi de l'afficher. */
   ville?: string | undefined;
 }) {
-  // « Transformer l'entreprise » n'a pas d'entrée propre dans la navigation : elle mène à l'intégration.
+  // « Transformer l'entreprise » n'a pas d'entrée propre dans la navigation : elle mène à la même adresse
+  // que « Intégrer l'IA dans vos outils ». Deux cartes, un seul lien : voulu, à confirmer avec Will.
   const services = IDS_SERVICES.map((id) => {
     const entree = PRESTATIONS_NAV.find(
       (p) => p.id === (id === "transformation" ? "implementation" : id),
@@ -122,7 +123,7 @@ export function ServicesEtDirection({
       titre="Ce qu'Axion-IA.com réalise pour les entreprises"
       fond="vif"
     >
-      <div className="vg" data-hors-similarite="">
+      <div className="vg">
         <article className="vedette rv" data-service-vedette="">
           <div className="vh">
             <span className="bdg">La porte d&apos;entrée</span>
