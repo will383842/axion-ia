@@ -13,7 +13,6 @@ const TEXTES = [
   NOM_COMPLET_BRAS_DROIT_IA,
   BRAS_DROIT_IA.ligne,
   BRAS_DROIT_IA.paragraphe,
-  BRAS_DROIT_IA.limite,
   ...BRAS_DROIT_IA.benefices,
   BRAS_DROIT_IA.faq.question,
   BRAS_DROIT_IA.faq.reponse,
@@ -30,15 +29,12 @@ describe("Bras droit IA : source unique", () => {
     }
   });
 
-  it("tout « gratuit » est accolé à ses bénéficiaires", () => {
-    for (const t of TEXTES) {
-      expect(
-        /(?<!Avec la Journée IA, l'accès )gratuit(?![^.]{0,40}(?:client|pour eux|compris avec))/i.test(
-          t,
-        ),
-        t,
-      ).toBe(false);
-    }
+  it("jamais gratuit, payant, offert ni sans frais ; mis à disposition dès que vous êtes client", () => {
+    const touche = (t: string) => INTERDITS_BRAS_DROIT_IA.some((re) => re.test(t));
+    for (const mot of ["gratuit", "payant", "offert", "sans frais"])
+      expect(touche(`un accès ${mot}`)).toBe(true);
+    for (const t of [BRAS_DROIT_IA.ligne, BRAS_DROIT_IA.paragraphe, BRAS_DROIT_IA.faq.reponse])
+      expect(t).toContain("mis à votre disposition dès que vous êtes client");
   });
 
   it("la réponse de la FAQ fait 40 à 81 mots (texte du plan mot pour mot : 81)", () => {
@@ -52,10 +48,5 @@ describe("Bras droit IA : source unique", () => {
     expect(touche("Il est lancé")).toBe(true);
     expect(touche("disponible dès demain")).toBe(true);
     expect(touche("des relances clients")).toBe(false);
-  });
-
-  it("la limite parle du micro-forfait et de l'accord écrit", () => {
-    expect(BRAS_DROIT_IA.limite).toContain("micro-forfait");
-    expect(BRAS_DROIT_IA.limite).toContain("accord écrit");
   });
 });

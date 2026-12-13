@@ -183,8 +183,6 @@ export async function GET() {
     `## ${NOM_COMPLET_BRAS_DROIT_IA}`,
     "",
     BRAS_DROIT_IA.paragraphe,
-    "",
-    BRAS_DROIT_IA.limite,
   ].join("\n");
 
   const body = `${enteteLlms(SITE_URL)}
