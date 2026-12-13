@@ -103,8 +103,8 @@ function dimensionsJpeg(octets: Buffer): { largeur: number; hauteur: number } | 
 }
 
 describe("🔑 l'interrupteur", () => {
-  it("le Tour est OUVERT, sous /tour-france-ia", () => {
-    expect(TOUR_PUBLIC).toBe(true);
+  it("le Tour est ÉTEINT (page répondant par 301 vers /fr/journee-ia), sous /tour-france-ia", () => {
+    expect(TOUR_PUBLIC).toBe(false);
     expect(TOUR_PREFIX).toBe("/tour-france-ia");
   });
 });
@@ -136,10 +136,11 @@ describe("🔑 le proxy capte la landing et ne la 301 jamais vers /fr", () => {
   it("quand elle laisse passer, c'est sans redirection, avec les en-têtes de sécurité de toute page", () => {
     const i = proxy.indexOf("await verdictDeLaPorte(");
     const bloc = proxy.slice(i, proxy.indexOf("0a-ter") > i ? proxy.indexOf("0a-ter") : i + 1500);
-    expect(bloc).toContain('if (verdict === "refuser") return reponseTourIntrouvable()');
+    // Éteint : refus = 301 permanente vers la Journée IA.
+    expect(bloc).toContain('if (verdict === "refuser")');
+    expect(bloc).toContain('new URL("/fr/journee-ia", req.url), 301');
     expect(bloc).toContain("NextResponse.next(");
     expect(bloc).toContain("poserEnTetesDeSecurite(");
-    expect(bloc).not.toMatch(/redirect\(/);
     // Le pipeline normal pose toujours les mêmes en-têtes (comportement inchangé).
     expect(proxy).toMatch(/if \(response\) poserEnTetesDeSecurite\(/);
   });
@@ -289,12 +290,12 @@ describe("🔴 la route d'aperçu /api/tour-france-ia/apercu", () => {
 });
 
 describe("🔴 ouvert : le sitemap, l'index et llms.txt citent la route", () => {
-  it("le sitemap du Tour liste la page", async () => {
+  it("le sitemap du Tour est vide (page éteinte)", async () => {
     const { GET } = await import("@/app/sitemap-tour-france-ia.xml/route");
     const xml = await GET().text();
     expect(xml).toContain("<urlset");
-    expect(xml.match(/<url>/g)).toHaveLength(1);
-    expect(xml).toMatch(/<loc>https?:\/\/[^<]+\/tour-france-ia<\/loc>/);
+    expect(xml).not.toContain("<url>");
+    expect(xml).not.toContain("tour-france-ia");
   });
 
   it("l'index cite le sitemap du Tour (et ne le liste que si TOUR_PUBLIC)", () => {
@@ -861,5 +862,14 @@ describe("🔴 le nom « Tour France IA » et l'adresse /tour-france-ia (correct
     expect(sousChemin?.destination.replace(":path*", "conditions-generales")).toBe(
       "/tour-france-ia/conditions-generales",
     );
+  });
+});
+
+describe("🔴 page éteinte : redirection 301 vers la Journée IA", () => {
+  it("next.config redirige les variantes de langue de /tour-france-ia vers /fr/journee-ia (301)", () => {
+    const cfg = lire("next.config.ts");
+    expect(cfg).toContain('source: "/:locale(fr|en)/tour-france-ia/:path*"');
+    expect(cfg).toContain('source: "/:locale(fr|en)/tour-france-ia"');
+    expect(cfg).toContain('destination: "/fr/journee-ia"');
   });
 });

@@ -545,6 +545,17 @@ const nextConfig: NextConfig = {
         // 27/10 : ne JAMAIS retirer ces 308. Les redirections de `next.config`
         // passent AVANT le proxy : la règle 0bis ne les localise pas en
         // `/fr/tourdefrance-ia`. Gardées par `src/app/tour-france-ia/__tests__/`.
+        // Tour France IA éteint (2026-12-13) : variantes de langue vers la Journée IA.
+        {
+          source: "/:locale(fr|en)/tour-france-ia/:path*",
+          destination: "/fr/journee-ia",
+          permanent: true,
+        },
+        {
+          source: "/:locale(fr|en)/tour-france-ia",
+          destination: "/fr/journee-ia",
+          permanent: true,
+        },
         {
           source: "/tourdefrance-ia",
           destination: "/tour-france-ia",
