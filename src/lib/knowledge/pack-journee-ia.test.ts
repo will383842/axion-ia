@@ -44,6 +44,18 @@ describe("controlerFiche — doctrine et décisions de Williams", () => {
   it("accepte le seul prix autorisé : Journée IA 1 490 € HT", () => {
     expect(controlerFiche(faq({ answer_draft: "La Journée IA coûte 1 490 € HT." })).ok).toBe(true);
   });
+  it("accepte le prix outre-mer seulement avec outre-mer et article 47.5 (GEO-075)", () => {
+    const ok =
+      "En outre-mer et pour les entreprises françaises à l’étranger, elle coûte 1 690 € HT (CGV, article 47.5).";
+    expect(controlerFiche(faq({ answer_draft: ok })).ok).toBe(true);
+    for (const t of [
+      "Elle coûte 1 690 € HT.",
+      "1 690 € HT en outre-mer.",
+      "1 790 € HT en outre-mer (CGV, article 47.5).",
+    ]) {
+      expect(controlerFiche(faq({ answer_draft: t })).ok, t).toBe(false);
+    }
+  });
   it("refuse tout autre prix ou remise", () => {
     for (const t of [
       "Remise à 990 € en échange d’un tournage.",

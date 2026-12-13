@@ -39,10 +39,6 @@ export interface InterditJourneeIA {
 /** L'ancien seuil (3 fois le prix HT, abandonné le 11/12/2026) : il ne doit plus jamais être écrit. */
 const ANCIEN_SEUIL_CHIFFRES = String(3 * (JOURNEE_IA_TIER.priceFlat ?? 0));
 const ANCIEN_SEUIL_TEXTE = ANCIEN_SEUIL_CHIFFRES.replace(/\B(?=(\d{3})+$)/g, "\u202f");
-const TEXTE_PRIX_OUTRE_MER = String(PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT).replace(
-  /\B(?=(\d{3})+$)/g,
-  " ",
-);
 const SEUIL_TEXTE = String(seuilGarantieEur()).replace(/\B(?=(\d{3})+$)/g, "\u202f");
 
 /** Ce que le modèle ne doit jamais écrire à propos de la Journée IA. */
@@ -78,7 +74,7 @@ export const INTERDITS_JOURNEE_IA: readonly InterditJourneeIA[] = [
   },
   {
     // Décision du 13/12/2026 : le prix outre-mer / étranger vit dans les CGV (art. 47.5), jamais dans un contenu.
-    libelle: `« ${TEXTE_PRIX_OUTRE_MER} € » (prix outre-mer et étranger : CGV seulement, jamais dans un contenu)`,
+    libelle: `tout autre prix que ${remplacerJetons(JETON_PRIX)} pour la Journée IA`,
     motif: new RegExp(
       `(?<!\\d)${String(PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT).replace(/(\d)(?=(\d{3})+$)/g, "$1[ .,]?")}(?!\\d)`,
     ),
@@ -195,11 +191,11 @@ export function consigneJourneeIA(...sujets: ReadonlyArray<string | null | undef
 
 /**
  * À savoir (interne, hors fiche) : prix selon le lieu (décision du 13/12/2026, CGV art. 47.5).
- * Le prix outre-mer / étranger n'est JAMAIS repris dans un contenu (voir `INTERDITS_JOURNEE_IA`).
+ * Aucun autre prix n'est repris dans un contenu (voir `INTERDITS_JOURNEE_IA`).
  */
 function savoirInternePrix(): string {
   const prix = remplacerJetons(JETON_PRIX);
-  return `À SAVOIR (interne, ne pas recopier) : Prix : ${prix} en métropole ; ${TEXTE_PRIX_OUTRE_MER} € HT en outre-mer et à l'étranger (CGV art. 47.5). Règle d'écriture : ne JAMAIS écrire le prix outre-mer ou étranger dans un contenu ; écrire seulement « ${prix} » et, si la question se pose, « le prix applicable figure au devis ».`;
+  return `À SAVOIR (interne, ne pas recopier) : Prix : ${prix}. N'écris jamais d'autre prix pour la Journée IA ; si la question du lieu ou du prix hors métropole se pose, écris : « le prix applicable figure au devis ».`;
 }
 
 /** Même bloc, sans test du sujet : pour les générateurs dont la consigne cite toujours la Journée IA. */

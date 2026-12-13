@@ -12,7 +12,9 @@
  *    gain garanti, pas de Grenoble, « Williams » et jamais « Will ».
  *
  * Doctrine du site au 25/11/2026 (`journee-ia-commun.ts`, CGV art. 47.7 et 47.10), seule
- * exception à « aucun montant autre que 1 490 € HT » et à « aucun remboursement » :
+ * exception à « aucun montant autre que 1 490 € HT » et à « aucun remboursement » (la fiche
+ * interne GEO-075 est la seule autorisée à citer le prix outre-mer / étranger, 1 690 € HT,
+ * avec « outre-mer » et « article 47.5 » dans la même phrase) :
  *  - le remboursement : si les GAINS IDENTIFIÉS n'atteignent pas 10 000 € HT par an (règle unique,
  *    `REGLE_REMBOURSEMENT`), journée remboursée sur demande écrite ; aucun autre montant (4 470 € est rejeté) ; jamais une promesse de gain obtenu.
  *    D03 révisée le 26/11/2026 : UNE fiche « garantie » conforme au texte encadré ci-dessous est
