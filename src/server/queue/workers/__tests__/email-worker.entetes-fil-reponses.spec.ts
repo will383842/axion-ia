@@ -240,7 +240,6 @@ function poser(g: (typeof GABARITS)[number], over: Partial<Ligne> = {}) {
   return d.lignes[g.nom] as Ligne;
 }
 
-let livres = 0;
 beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers({ toFake: ["Date"] });
