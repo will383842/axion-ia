@@ -80,6 +80,7 @@ function demande(statut = "confirmee") {
       decidable: true,
     },
     alertes: [],
+    adresseChangeeLe: null as Date | null,
   };
 }
 const params = { adminPrefix: "x", demandeId: ID };
@@ -106,6 +107,26 @@ describe("Détail d'une demande de changement de compte", () => {
     expect(html).toContain('/fr/x/apporteurs/changements-de-compte"');
     expect(html).toContain(`/fr/x/apporteurs/${APP}`);
     expect(html).not.toMatch(/FR\d{2}\s?\d{4}/);
+  });
+
+  it("adresse e-mail changée depuis moins de 7 jours : alerte orange avec la date ; sinon rien", async () => {
+    h.detail = { ...demande(), adresseChangeeLe: new Date("2026-12-10T09:00:00Z") };
+    const avec = renderToStaticMarkup(
+      (await DetailChangementPage({
+        params: Promise.resolve(params),
+        searchParams: Promise.resolve({}),
+      })) as ReactElement,
+    );
+    expect(avec).toContain("admin-alert-warning");
+    expect(avec).toContain("Adresse e-mail changée le 10 décembre 2026");
+    h.detail = demande();
+    const sans = renderToStaticMarkup(
+      (await DetailChangementPage({
+        params: Promise.resolve(params),
+        searchParams: Promise.resolve({}),
+      })) as ReactElement,
+    );
+    expect(sans).not.toContain("Adresse e-mail changée");
   });
 
   it("« Valider » est plein, « Refuser » est en danger", async () => {

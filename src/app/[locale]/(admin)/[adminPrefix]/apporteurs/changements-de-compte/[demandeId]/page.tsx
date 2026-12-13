@@ -18,6 +18,7 @@ import {
   refuserChangementCompteAction,
   validerChangementCompteAction,
 } from "@/features/apporteurs-reseau/actions-changement-iban";
+import { dateLisible } from "@/features/apporteurs-reseau/changement-email-regles";
 import { lireDetailDemande } from "@/features/apporteurs-reseau/requetes-changements-iban";
 import { peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
@@ -49,7 +50,7 @@ export default async function DetailChangementPage({
   if (!UUID.test(demandeId)) notFound();
   const detail = await lireDetailDemande(demandeId.toLowerCase());
   if (!detail) notFound();
-  const { demande: d, alertes } = detail;
+  const { demande: d, alertes, adresseChangeeLe } = detail;
   const peutDecider = peutEngager(acces.role, "valider_changement_iban");
   const base = `/fr/${adminPrefix}/apporteurs/changements-de-compte/${d.id}`;
   const sp = await searchParams;
@@ -91,6 +92,14 @@ export default async function DetailChangementPage({
       {sp.erreur ? (
         <p role="alert" className="admin-alert admin-alert-error">
           {sp.erreur.slice(0, 200)}
+        </p>
+      ) : null}
+      {adresseChangeeLe ? (
+        <p role="alert" className="admin-alert admin-alert-warning">
+          <strong>Adresse e-mail changée le {dateLisible(adresseChangeeLe)}</strong> (il y a moins
+          de 7 jours). La confirmation de cette demande est partie à une adresse très récente :
+          rappelez l&apos;apporteur au numéro de sa fiche, et pas à celui d&apos;un message reçu,
+          avant de valider.
         </p>
       ) : null}
       {alertes.map((a) => (
