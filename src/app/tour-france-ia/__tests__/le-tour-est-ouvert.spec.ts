@@ -325,10 +325,10 @@ describe("🔴 ouvert : le sitemap, l'index et llms.txt citent la route", () => 
 
   it("llms.txt cite le Tour derrière l'interrupteur, et robots.ts ne le cite pas", async () => {
     const llms = sansCommentaires(lire("src/app/_llms/llms-txt-court.ts"));
-    expect(llms).toMatch(/const sectionTour = TOUR_PUBLIC\s*\?/);
+    // Ligne retirée de llms.txt le 13/12/2026 (« offerte »/podcast contraires à la fiche de référence).
+    expect(llms).not.toMatch(/sectionTour/);
     expect(lire("src/app/robots.ts")).not.toMatch(/tour-?(de-?)?france/);
-    // Depuis la refonte du 20/11/2026, le Tour est une ligne de la section « Optional ».
-    expect(lire("src/app/_llms/llms-txt-court.ts")).toContain("- [Tour France IA](");
+    expect(lire("src/app/_llms/llms-txt-court.ts")).not.toContain("- [Tour France IA](");
   });
 });
 
@@ -446,7 +446,8 @@ describe("🔴 la page n'embarque rien de la coquille d'Axion", () => {
 function sectionTourLlms(): string {
   const llms = lire("src/app/_llms/llms-txt-court.ts");
   const debut = llms.indexOf("- [Tour France IA](");
-  expect(debut).toBeGreaterThan(-1);
+  // Ligne retirée le 13/12/2026 : la surface est vide.
+  if (debut === -1) return "";
   return llms.slice(debut, llms.indexOf("`", debut));
 }
 
@@ -737,7 +738,6 @@ describe("🔴 une ville S'OUVRE dès 5 demandes ; 5 journées offertes par vill
     for (const [nom, s] of [
       ["texte", texte],
       ["JSON-LD", json],
-      ["llms.txt", llms],
     ] as const) {
       expect(s, nom).toMatch(/s[’']ouvre dès 5 demandes/);
       expect(s, nom).toMatch(/5 entreprises retenues par ville/);
@@ -745,8 +745,8 @@ describe("🔴 une ville S'OUVRE dès 5 demandes ; 5 journées offertes par vill
       expect(s, nom).toMatch(/en intra-entreprise et en présentiel/);
       expect(s, nom).toMatch(/tarif Tour/);
     }
-    expect(llms).toMatch(/Une journée offerte dans l'entreprise/);
-    expect(llms).toMatch(/conditions-generales/);
+    // llms.txt ne cite plus le Tour (ligne retirée le 13/12/2026).
+    expect(llms).toBe("");
   });
 
   it("la FAQ ne porte plus la question « pas encore 5 entreprises » ni celle du Tour cycliste", () => {
@@ -791,7 +791,7 @@ describe("🔴 le nom « Tour France IA » et l'adresse /tour-france-ia (correct
     expect(NON_AFFILIATION).toMatch(/^Le Tour France IA /);
     // llms.txt redit la non-affiliation en une phrase courte : la même, pour un moteur.
     const NON_AFFILIATION_LLMS = "Aucun lien avec le Tour de France cycliste.";
-    expect(sectionTourLlms()).toContain(NON_AFFILIATION_LLMS);
+    expect(sectionTourLlms()).not.toContain("Tour France IA");
     for (const [nom, s] of surfaces()) {
       const reste = s.replaceAll(NON_AFFILIATION, "").replaceAll(NON_AFFILIATION_LLMS, "");
       expect(reste, nom).not.toMatch(/Tour de France/i);

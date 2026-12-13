@@ -114,7 +114,7 @@ describe("llms.txt / llms-full.txt — cible, rendez-vous, Qualiopi", () => {
     const corps = await (await get()).text();
     expect(corps.startsWith(`# Axion-IA.com\n\n> ${DESCRIPTION_ENTITE_FR}\n`)).toBe(true);
     expect(DESCRIPTION_ENTITE_FR).toMatch(
-      /^Axion-IA est une entreprise française qui aide les TPE et PME/,
+      /^Axion-IA est une entreprise française qui aide les entreprises, associations et collectivités/,
     );
   });
 
@@ -131,11 +131,9 @@ describe("llms.txt / llms-full.txt — cible, rendez-vous, Qualiopi", () => {
     expect(corps).toContain(remplacerJetons(DESCRIPTION_SERVICE_JOURNEE_IA));
   });
 
-  it("llms.txt : la ligne du Tour France IA reste celle de main (chantier séparé)", async () => {
+  it("llms.txt : la ligne du Tour France IA est retirée (13/12/2026)", async () => {
     const corps = await (await getLlms()).text();
-    const ligne = corps.split("\n").find((l) => l.startsWith("- [Tour France IA]")) ?? "";
-    expect(ligne).toMatch(/de la TPE à l'ETI/);
-    expect(ligne).toMatch(/visio de 30 minutes/);
+    expect(corps).not.toContain("- [Tour France IA]");
   });
 
   it("les sources des deux routes ne lisent plus aucun drapeau de certification", () => {

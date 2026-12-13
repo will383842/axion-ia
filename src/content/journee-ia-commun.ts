@@ -19,6 +19,11 @@ export const ZONE_LANGUES_JOURNEE_IA =
 /** Le public visé, écrit partout de la même façon (décision du 13/12/2026). */
 export const CIBLE_PUBLIQUE = "entreprises, associations et collectivités";
 
+/** Pendant anglais de `CIBLE_PUBLIQUE` et de la zone (descriptions anglaises). */
+const CIBLE_PUBLIC_EN = "businesses, non-profits and public bodies";
+const ZONE_EN =
+  "across France, overseas territories included, and for French companies abroad; in French or English";
+
 /** Le jeton que les textes portent à la place du prix de la journée. */
 export const JETON_PRIX = "{{PRIX}}";
 
@@ -111,7 +116,7 @@ export const NUMERO_DECLARATION_ACTIVITE = "84381100438";
 export const MENTION_DECLARATION_OF = `Enregistré sous le numéro ${NUMERO_DECLARATION_ACTIVITE}. Cet enregistrement ne vaut pas agrément de l’État.`;
 
 /** Le bloc « En bref » de l'accueil (le prix est un jeton). */
-export const EN_BREF_ACCUEIL = `Axion-IA, partenaire IA des entreprises, associations et collectivités fondé par Williams Jullin, intervient ${ZONE_LANGUES_JOURNEE_IA}. Sa Journée IA se déroule dans les locaux de l’entreprise pour {{PRIX}}. Le matin, l’audit cartographie l’entreprise et repère ses plus gros gains, classés par priorité. L’après-midi, les équipes sont formées sur leurs propres tâches, avec une attestation par participant. Le rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre ces gains en heures et en euros. Premier pas possible : un Diagnostic IA, un échange gratuit et sans engagement, en visio ou par téléphone.`;
+export const EN_BREF_ACCUEIL = `Axion-IA, partenaire IA des ${CIBLE_PUBLIQUE} fondé par Williams Jullin, intervient ${ZONE_LANGUES_JOURNEE_IA}. Sa Journée IA se déroule dans les locaux de l’entreprise pour {{PRIX}}. Le matin, l’audit cartographie l’entreprise et repère ses plus gros gains, classés par priorité. L’après-midi, les équipes sont formées sur leurs propres tâches, avec une attestation par participant. Le rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre ces gains en heures et en euros. Premier pas possible : un Diagnostic IA, un échange gratuit et sans engagement, en visio ou par téléphone.`;
 
 /**
  * La présentation officielle d'Axion-IA (décision du dirigeant, 20/11/2026). SOURCE UNIQUE :
@@ -125,23 +130,19 @@ export const EN_BREF_ACCUEIL = `Axion-IA, partenaire IA des entreprises, associa
  * un résultat ; la Journée IA, offre phare. Aucun montant : le prix reste porté par le seul
  * nœud Service de la Journée IA (`JOURNEE_IA_TIER`).
  */
-export const DESCRIPTION_ENTITE_FR =
-  "Axion-IA est une entreprise française qui aide les entreprises, associations et collectivités à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard. Partout en France, outre-mer compris, elle audite, forme selon l’entreprise et son secteur, et met en place des solutions sur mesure : implémentation, intégration, automatisation. Chaque prestation peut être prise seule ou s’inscrire dans un plan d’ensemble. Le but : moins de tâches répétitives, plus de temps, de productivité, de rentabilité et de chiffre d’affaires. Offre phare, pour savoir par où commencer : la Journée IA, avec un audit le matin et, l’après-midi, une formation des équipes qui s’inscrit dans l’article 4 du règlement européen sur l’IA, avec une attestation par participant.";
+export const DESCRIPTION_ENTITE_FR = `Axion-IA est une entreprise française qui aide les ${CIBLE_PUBLIQUE} à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard. Elle intervient ${ZONE_LANGUES_JOURNEE_IA}. Elle audite, forme selon l’entreprise et son secteur, et met en place des solutions sur mesure : implémentation, intégration, automatisation. Chaque prestation peut être prise seule ou s’inscrire dans un plan d’ensemble. Le but : moins de tâches répétitives, plus de temps, de productivité, de rentabilité et de chiffre d’affaires. Offre phare, pour savoir par où commencer : la Journée IA, avec un audit le matin et, l’après-midi, une formation des équipes qui s’inscrit dans l’article 4 du règlement européen sur l’IA, avec une attestation par participant.`;
 
 /**
  * Pendant anglais de `DESCRIPTION_ENTITE_FR`, pour le même nœud `#organization`
  * (layout `seo.ts` et graphe de la banque d'images) : traduction fidèle, rien d'ajouté.
  */
-export const DESCRIPTION_ENTITE_EN =
-  "Axion-IA is a French company that helps businesses, non-profits and public bodies adopt AI knowing where it pays off for them, rather than buying tools at random. Across France, overseas territories included, it audits, trains according to the company and its sector, and puts tailor-made solutions in place: implementation, integration, automation. Each service can be taken on its own or be part of an overall plan. The aim: fewer repetitive tasks, more time, productivity, profitability and revenue. Flagship offer, to know where to start: La Journée IA, with an audit in the morning and, in the afternoon, team training that falls within Article 4 of the European AI regulation, with an attestation for each participant.";
+export const DESCRIPTION_ENTITE_EN = `Axion-IA is a French company that helps ${CIBLE_PUBLIC_EN} adopt AI knowing where it pays off for them, rather than buying tools at random. ${ZONE_EN}, it audits, trains according to the company and its sector, and puts tailor-made solutions in place: implementation, integration, automation. Each service can be taken on its own or be part of an overall plan. The aim: fewer repetitive tasks, more time, productivity, profitability and revenue. Flagship offer, to know where to start: La Journée IA, with an audit in the morning and, in the afternoon, team training that falls within Article 4 of the European AI regulation, with an attestation for each participant.`;
 
 /** Version courte de la présentation, pour le nœud `WebSite` et les usages limités en longueur. */
-export const DESCRIPTION_SITE_FR =
-  "Axion-IA aide les entreprises, associations et collectivités à passer à l’IA en sachant où elle leur rapporte : audit, formation, implémentation, intégration, automatisation, partout en France, outre-mer compris. Offre phare : la Journée IA.";
+export const DESCRIPTION_SITE_FR = `Axion-IA aide les ${CIBLE_PUBLIQUE} à passer à l’IA en sachant où elle leur rapporte : audit, formation, implémentation, intégration, automatisation, ${ZONE_LANGUES_JOURNEE_IA}. Offre phare : la Journée IA.`;
 
 /** Pendant anglais de `DESCRIPTION_SITE_FR`, nœud `WebSite`. */
-export const DESCRIPTION_SITE_EN =
-  "Axion-IA helps businesses, non-profits and public bodies adopt AI knowing where it pays off for them: audit, training, implementation, integration, automation, across France, overseas territories included. Flagship offer: La Journée IA.";
+export const DESCRIPTION_SITE_EN = `Axion-IA helps ${CIBLE_PUBLIC_EN} adopt AI knowing where it pays off for them: audit, training, implementation, integration, automation, ${ZONE_EN}. Flagship offer: La Journée IA.`;
 
 /** Les trois paragraphes du « En bref » de la landing (le prix est un jeton). */
 export const EN_BREF_JOURNEE_IA_PARAGRAPHES = [
@@ -155,7 +156,7 @@ export const EN_BREF_JOURNEE_IA_PARAGRAPHES = [
  * (décision du dirigeant, 18/11/2026). Jamais applicable à une formation : ne l'écrire
  * sur aucune page formations. Le prix est le jeton, remplacé par `remplacerJetons()`.
  */
-export const DEDUCTION_JOURNEE_IA = `Si, dans les ${DELAI_DEDUCTION_JOURS} jours après la journée, vous signez un devis de mise en place d'une automatisation ou d'une intégration recommandée dans votre rapport, et que son prix de mise en place atteint au moins ${formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr")} HT (hors abonnements, hébergement et maintenance), les {{PRIX}} de la journée sont déduits de ce devis. Une seule fois. Les formations et les audits ne sont pas concernés. Pas de déduction si la journée vous a été remboursée.`;
+export const DEDUCTION_JOURNEE_IA = `Si, dans les ${DELAI_DEDUCTION_JOURS} jours après la journée, vous signez un devis de mise en place d'une automatisation ou d'une intégration recommandée dans votre rapport, et que son prix de mise en place atteint au moins ${formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true })} HT (hors abonnements, hébergement et maintenance), les {{PRIX}} de la journée sont déduits de ce devis. Une seule fois. Les formations et les audits ne sont pas concernés. Pas de déduction si la journée vous a été remboursée.`;
 
 /** Le chemin de la landing (préfixé par la locale au rendu : `/fr/journee-ia`). */
 export const CHEMIN_JOURNEE_IA = "/journee-ia";

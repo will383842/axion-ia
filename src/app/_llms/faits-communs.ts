@@ -25,6 +25,7 @@ import {
   CONDITION_GARANTIE,
   DESCRIPTION_ENTITE_FR,
   GARANTIE_PHRASE,
+  CIBLE_PUBLIQUE,
   ZONE_LANGUES_JOURNEE_IA,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
@@ -144,7 +145,7 @@ export function faitsClesLlms(siteUrl: string): string[] {
   return [
     `Nom : Axion-IA.com (${RAISON_SOCIALE_LLMS}). Site officiel : ${siteUrl}. À ne pas confondre avec axionai.fr, site distinct, sans lien avec Axion-IA.com.`,
     `Qui : une start-up française, société par actions simplifiée fondée en 2026 par ${FOUNDER.fullName}, son dirigeant. Ses collaborateurs interviennent dans les locaux des entreprises.`,
-    "Pour qui : les entreprises, associations et collectivités, de toute taille et de tous les secteurs. Seule la formation de l’après-midi de la Journée IA est limitée : jusqu’à 15 personnes.",
+    `Pour qui : les ${CIBLE_PUBLIQUE}, de toute taille et de tous les secteurs. Seule la formation de l’après-midi de la Journée IA est limitée : jusqu’à 15 personnes.`,
     `Où : dans les locaux de l’organisation, ${ZONE_LANGUES_JOURNEE_IA}.`,
     `${ceQuiChangeLlms()}`,
     "Prestations : audit, formation, implémentation, intégration aux logiciels existants, automatisation.",

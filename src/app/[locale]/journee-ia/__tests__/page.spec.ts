@@ -145,7 +145,7 @@ describe("jsonLdJourneeIa()", () => {
     expect(webPage.name).toBe(TITRE);
     expect(webPage.description).toContain(prixDeLaJournee("fr"));
     expect(webPage.about).toEqual({ "@id": service["@id"] });
-    expect(webPage.dateModified).toBe("2026-11-09");
+    expect(webPage.dateModified).toBe("2026-12-13");
     expect(JSON.stringify(webPage)).toContain("primaryImageOfPage");
     expect(JSON.stringify(webPage)).toContain("#primaryimage");
   });
@@ -161,7 +161,7 @@ describe("jsonLdJourneeIa()", () => {
     expect(faq.mainEntity.map((q) => q.acceptedAnswer.text)).toEqual(
       CONTENU.faq.map((f) => remplacerJetons(f.reponse)),
     );
-    expect(faq.dateModified).toBe("2026-11-09");
+    expect(faq.dateModified).toBe("2026-12-13");
     // Williams signe la page : la FAQ ne crédite pas la persona éditoriale.
     expect(JSON.stringify(faq.author)).not.toContain("manon");
   });

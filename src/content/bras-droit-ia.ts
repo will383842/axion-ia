@@ -77,10 +77,14 @@ export const INTERDITS_BRAS_DROIT_IA: RegExp[] = [
   /[ÉE]tabli IA/i,
   /bient[ôo]t/i,
   /en pr[ée]paration/i,
-  /lancement|\blanc[ée]s?\b/i,
+  /lancement|\blanc[ée]e?s?(?![\p{L}])/iu,
   /ouverture|ouvert(?:e)? (?:le|en|à)/i,
   /disponible (?:d[èe]s|à partir|prochainement)/i,
   /prochainement|à venir|janvier/i,
+  /faire exploser/i,
+  /vous met en conformité/i,
+  /remplace vos salariés/i,
+  /pour toutes les entreprises/i,
   // Une date : « décembre 2026 », « 13/12/2026 ».
   /(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\s+\d{4}|\d{1,2}\/\d{1,2}\/\d{2,4}/i,
 ];

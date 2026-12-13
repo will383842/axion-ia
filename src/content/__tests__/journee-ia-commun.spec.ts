@@ -7,6 +7,7 @@ import { describe, it, expect } from "vitest";
 
 import {
   CONDITION_GARANTIE,
+  DEDUCTION_JOURNEE_IA,
   DELAI_RAPPORT_JOURS_OUVRES,
   DATE_MISE_A_JOUR_JOURNEE_IA,
   DESCRIPTION_SERVICE_JOURNEE_IA,
@@ -79,6 +80,12 @@ describe("journee-ia-commun : aucun montant écrit à la main", () => {
     expect(EN_BREF_ACCUEIL).toContain(JETON_PRIX);
     expect(EN_BREF_JOURNEE_IA).toContain(JETON_PRIX);
     expect(DESCRIPTION_SERVICE_JOURNEE_IA).toContain(JETON_PRIX);
+  });
+});
+
+describe("déduction : pas de « HT HT »", () => {
+  it("le texte résolu ne double pas HT", () => {
+    expect(remplacerJetons(DEDUCTION_JOURNEE_IA)).not.toContain("HT HT");
   });
 });
 

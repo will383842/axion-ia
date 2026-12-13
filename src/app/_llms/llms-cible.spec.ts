@@ -162,7 +162,9 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     expect(DESCRIPTION_ENTITE_FR).toMatch(
       /^Axion-IA est une entreprise française qui aide les entreprises, associations et collectivités à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard\./,
     );
-    expect(DESCRIPTION_ENTITE_FR).toContain("Partout en France, outre-mer compris,");
+    expect(DESCRIPTION_ENTITE_FR).toContain(
+      "Elle intervient partout en France, outre-mer compris,",
+    );
     expect(DESCRIPTION_ENTITE_FR).toContain(
       "Chaque prestation peut être prise seule ou s’inscrire dans un plan d’ensemble.",
     );

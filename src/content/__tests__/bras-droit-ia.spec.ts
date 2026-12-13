@@ -41,10 +41,17 @@ describe("Bras droit IA : source unique", () => {
     }
   });
 
-  it("la réponse de la FAQ fait environ 40 à 80 mots (81 dans le texte du plan)", () => {
+  it("la réponse de la FAQ fait 40 à 81 mots (texte du plan mot pour mot : 81)", () => {
     const mots = BRAS_DROIT_IA.faq.reponse.trim().split(/\s+/).length;
     expect(mots).toBeGreaterThanOrEqual(40);
-    expect(mots).toBeLessThanOrEqual(85);
+    expect(mots).toBeLessThanOrEqual(81);
+  });
+
+  it("les interdits attrapent « lancé » mais pas « relances »", () => {
+    const touche = (t: string) => INTERDITS_BRAS_DROIT_IA.some((re) => re.test(t));
+    expect(touche("Il est lancé")).toBe(true);
+    expect(touche("disponible dès demain")).toBe(true);
+    expect(touche("des relances clients")).toBe(false);
   });
 
   it("la limite parle du micro-forfait et de l'accord écrit", () => {
