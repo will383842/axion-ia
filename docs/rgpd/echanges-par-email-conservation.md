@@ -12,7 +12,7 @@ Registre, fichier `registre.json` du Drive). Ajouter ce traitement lors de la pr
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Traitement             | Suivi des échanges par e-mail avec une personne qui nous a écrit                                                                                |
 | Finalité               | Suivre l'échange et lui répondre                                                                                                                |
-| Base légale            | 6.1.b quand la personne nous a sollicités ; 6.1.f quand elle répond à un message que nous lui avons adressé en premier                         |
+| Base légale            | 6.1.b quand la personne nous a sollicités ; 6.1.f quand elle répond à un message que nous lui avons adressé en premier                          |
 | Personnes              | Prospects, contacts, personnes invitées                                                                                                         |
 | Données                | Réponses envoyées (objet, texte, état d'envoi, note interne) ; réponses reçues (objet, extrait, texte entier chiffré, nombre de pièces jointes) |
 | Pièces jointes         | Non copiées (leur nombre seulement)                                                                                                             |
