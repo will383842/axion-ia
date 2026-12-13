@@ -231,7 +231,9 @@ export async function approveReview(id: string, notes?: string): Promise<void> {
     } catch (e) {
       // Pas de fiche « approuvée » sans publication : on la remet en attente (si intacte).
       await annulerApprobationNonEnfilee(prisma, { id, userId: session.userId, reviewedAt });
-      Sentry.captureException(e, { tags: { area: "content-gen", action: "approveReview.enqueue" } });
+      Sentry.captureException(e, {
+        tags: { area: "content-gen", action: "approveReview.enqueue" },
+      });
       throw new Error(ERREUR_PUBLICATION_NON_ENFILEE, { cause: e });
     }
     await logActivity({

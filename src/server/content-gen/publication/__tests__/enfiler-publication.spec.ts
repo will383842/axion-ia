@@ -4,10 +4,7 @@ vi.mock("bullmq", () => ({
   Queue: vi.fn().mockImplementation(() => ({ add: vi.fn(), getJob: vi.fn() })),
 }));
 
-import {
-  enqueuePublish,
-  estProductionReelle,
-} from "../enfiler-publication";
+import { enqueuePublish, estProductionReelle } from "../enfiler-publication";
 
 describe("estProductionReelle", () => {
   it("vrai seulement en production avec une vraie base", () => {
