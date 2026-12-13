@@ -13,11 +13,12 @@ vi.mock("@/server/queue/lib/sentry-worker", () => ({
 }));
 
 import { normaliserEntetes } from "@/lib/commercial-application/reponse-entrante";
-import { creerClientZohoMail, type ClientZohoMail } from "@/server/zoho-mail/client";
+import { creerClientZohoMail } from "@/server/zoho-mail/client";
 import {
   ADRESSE_SONDE,
   CLE_DERNIER,
   CLE_ETAT,
+  type ClientSonde,
   passerSondeLivraison,
   reinitialiserJournauxSonde,
   verdictSonde,
@@ -139,7 +140,11 @@ describe("passerSondeLivraison", () => {
       if (v === undefined) delete process.env["SONDE_LIVRAISON_ENABLED"];
       else process.env["SONDE_LIVRAISON_ENABLED"] = v;
       const envoyer = vi.fn();
-      const client = { listerMessagesRecus: vi.fn(), lireEntetes: vi.fn() };
+      const client = {
+        listerMessagesRecus: vi.fn(),
+        listerMessagesIndesirables: vi.fn(),
+        lireEntetes: vi.fn(),
+      };
       const r = await passerSondeLivraison({ maintenant: T0, envoyer, client });
       expect(r.action).toBe("eteint");
       expect(envoyer).not.toHaveBeenCalled();
@@ -159,7 +164,7 @@ describe("passerSondeLivraison", () => {
     expect(envoyer.mock.calls[0]?.[0].to).toBe(ADRESSE_SONDE);
     const jeton = (base.store.get(CLE_ETAT) as { jeton: string }).jeton;
 
-    const client: ClientZohoMail = {
+    const client: ClientSonde = {
       listerMessagesRecus: vi.fn(async () => ({
         complet: true,
         messages: [
@@ -173,6 +178,7 @@ describe("passerSondeLivraison", () => {
           },
         ],
       })),
+      listerMessagesIndesirables: vi.fn(async () => ({ complet: true, messages: [] })),
       lireEntetes: vi.fn(async () => BONS),
     };
     const t1 = new Date(T0.getTime() + 10 * 60_000);
@@ -195,8 +201,9 @@ describe("passerSondeLivraison", () => {
       }),
     );
     await passerSondeLivraison({ maintenant: T0, envoyer });
-    const client: ClientZohoMail = {
+    const client: ClientSonde = {
       listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [] })),
+      listerMessagesIndesirables: vi.fn(async () => ({ complet: true, messages: [] })),
       lireEntetes: vi.fn(),
     };
     const t1 = new Date(T0.getTime() + 10 * 60_000);
@@ -216,10 +223,11 @@ describe("passerSondeLivraison", () => {
       }),
     );
     await passerSondeLivraison({ maintenant: T0, envoyer });
-    const client: ClientZohoMail = {
+    const client: ClientSonde = {
       listerMessagesRecus: vi.fn(async () => {
         throw new Error("zoho 500");
       }),
+      listerMessagesIndesirables: vi.fn(async () => ({ complet: true, messages: [] })),
       lireEntetes: vi.fn(),
     };
     const t2 = new Date(T0.getTime() + 35 * 60_000);
@@ -235,8 +243,9 @@ describe("passerSondeLivraison", () => {
       }),
     );
     await passerSondeLivraison({ maintenant: T0, envoyer });
-    const client: ClientZohoMail = {
+    const client: ClientSonde = {
       listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [] })),
+      listerMessagesIndesirables: vi.fn(async () => ({ complet: true, messages: [] })),
       lireEntetes: vi.fn(),
     };
     const lendemain = new Date(T0.getTime() + 24 * 3600_000);
@@ -249,6 +258,122 @@ describe("passerSondeLivraison", () => {
     });
     expect((base.store.get(CLE_ETAT) as { jour: string }).jour).toBe("2026-12-15");
     expect(envoyer).toHaveBeenCalledTimes(2);
+  });
+
+  const doublure = (p: { to: string; subject: string; html: string; text: string }) =>
+    Promise.resolve({ messageId: "<abc@axion-ia.com>", _p: p }).then(({ messageId }) => ({
+      messageId,
+    }));
+  const messageSonde = (jeton: string) => ({
+    messageId: "z1",
+    folderId: "f1",
+    fromAddress: "contact@axion-ia.com",
+    subject: `Sonde de livraison Axion-IA.com ${jeton}`,
+    summary: "",
+    receivedAt: new Date(T0.getTime() + 15_000),
+  });
+
+  it("lireEntetes qui échoue : sonde du jour reprise au suivant, jamais « erreur »", async () => {
+    await passerSondeLivraison({ maintenant: T0, envoyer: doublure });
+    const jeton = (base.store.get(CLE_ETAT) as { jeton: string }).jeton;
+    const client: ClientSonde = {
+      listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [messageSonde(jeton)] })),
+      listerMessagesIndesirables: vi.fn(),
+      lireEntetes: vi.fn(async () => {
+        throw new Error("zoho 500");
+      }),
+    };
+    const t1 = new Date(T0.getTime() + 10 * 60_000);
+    expect((await passerSondeLivraison({ maintenant: t1, client })).action).toBe("en-attente");
+    expect(base.store.has(CLE_DERNIER)).toBe(false);
+    expect(h.alertes).toEqual([]);
+  });
+
+  it("lireEntetes qui échoue sur un état de la veille : état vidé, sonde du jour envoyée", async () => {
+    await passerSondeLivraison({ maintenant: T0, envoyer: doublure });
+    const jeton = (base.store.get(CLE_ETAT) as { jeton: string }).jeton;
+    const client: ClientSonde = {
+      listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [messageSonde(jeton)] })),
+      listerMessagesIndesirables: vi.fn(),
+      lireEntetes: vi.fn(async () => {
+        throw new Error("zoho 500");
+      }),
+    };
+    const envoyer = vi.fn(doublure);
+    const lendemain = new Date(T0.getTime() + 24 * 3600_000);
+    expect((await passerSondeLivraison({ maintenant: lendemain, envoyer, client })).action).toBe(
+      "envoyee",
+    );
+    expect(envoyer).toHaveBeenCalledTimes(1);
+    expect((base.store.get(CLE_ETAT) as { jour: string }).jour).toBe("2026-12-15");
+  });
+
+  it("état provisoire écrit AVANT l'envoi : si l'écriture finale échoue, pas de second envoi", async () => {
+    const ordre: string[] = [];
+    base.setting.upsert.mockImplementation(async (a: { update: { value: unknown } }) => {
+      ordre.push("ecrit");
+      if (ordre.filter((o) => o === "ecrit").length === 2) throw new Error("base");
+      base.store.set(CLE_ETAT, a.update.value);
+      return {};
+    });
+    const envoyer = vi.fn(
+      async (p: { to: string; subject: string; html: string; text: string }) => {
+        ordre.push("envoi");
+        return doublure(p);
+      },
+    );
+    expect((await passerSondeLivraison({ maintenant: T0, envoyer })).action).toBe("erreur");
+    expect(ordre).toEqual(["ecrit", "envoi", "ecrit"]);
+    const provisoire = base.store.get(CLE_ETAT) as { jeton: string; messageId: string };
+    expect(provisoire.jeton).toBeTruthy();
+
+    // Le passage suivant cherche le message (jeton) : aucun nouvel envoi.
+    const client: ClientSonde = {
+      listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [] })),
+      listerMessagesIndesirables: vi.fn(async () => ({ complet: true, messages: [] })),
+      lireEntetes: vi.fn(),
+    };
+    const t1 = new Date(T0.getTime() + 10 * 60_000);
+    expect((await passerSondeLivraison({ maintenant: t1, envoyer, client })).action).toBe(
+      "en-attente",
+    );
+    expect(envoyer).toHaveBeenCalledTimes(1);
+  });
+
+  it("arrivé en indésirables : verdict à corriger nommant les indésirables, pas « non reçu »", async () => {
+    await passerSondeLivraison({ maintenant: T0, envoyer: doublure });
+    const jeton = (base.store.get(CLE_ETAT) as { jeton: string }).jeton;
+    const client: ClientSonde = {
+      listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [] })),
+      listerMessagesIndesirables: vi.fn(async () => ({
+        complet: true,
+        messages: [messageSonde(jeton)],
+      })),
+      lireEntetes: vi.fn(async () => BONS),
+    };
+    const t2 = new Date(T0.getTime() + 35 * 60_000);
+    expect((await passerSondeLivraison({ maintenant: t2, client })).action).toBe(
+      "verdict-a-corriger",
+    );
+    const dernier = await lireDerniereSonde();
+    expect(dernier?.etat).toBe("recu");
+    expect(dernier?.verdict?.ok).toBe(false);
+    expect(dernier?.verdict?.problemes).toContain("arrivé en indésirables");
+    expect(h.alertes.join(" ")).toContain("indésirables");
+  });
+
+  it("indésirables illisibles : pas de « non reçu » sur une preuve incomplète", async () => {
+    await passerSondeLivraison({ maintenant: T0, envoyer: doublure });
+    const client: ClientSonde = {
+      listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [] })),
+      listerMessagesIndesirables: vi.fn(async () => {
+        throw new Error("zoho 500");
+      }),
+      lireEntetes: vi.fn(),
+    };
+    const t2 = new Date(T0.getTime() + 35 * 60_000);
+    expect((await passerSondeLivraison({ maintenant: t2, client })).action).toBe("en-attente");
+    expect(base.store.has(CLE_DERNIER)).toBe(false);
   });
 
   it("trop tard dans la matinée pour être relue le jour même : aucun envoi", async () => {

@@ -19,6 +19,9 @@ vi.mock("@/lib/prisma", () => ({
 
 import {
   CLE_CURSEUR,
+  CLE_ECHECS,
+  ECHECS_DUREE_MIN_MS,
+  ECHECS_MAX_PAR_MESSAGE,
   LECTURES_ENTETES_INCONNUS_MAX,
   passerReponsesContacts,
   reinitialiserJournalConfig,
@@ -43,6 +46,8 @@ interface Etat {
   invitations: Array<{ entityId: string; createdAt: Date; sentAt: Date | null }>;
   lignes: Array<Record<string, unknown>>;
   curseur: { depuis: string } | null;
+  /** Compteurs d'échecs par message (L5b2), autre clé de `settings` que le curseur. */
+  echecs: { messages: Record<string, { n: number; a: string }> } | null;
   majDemandes: Array<Record<string, unknown>>;
   erreurCreation: unknown;
   erreurLecture: unknown;
@@ -56,6 +61,7 @@ function etatVierge(): Etat {
     invitations: [],
     lignes: [],
     curseur: null,
+    echecs: null,
     majDemandes: [],
     erreurCreation: null,
     erreurLecture: null,
@@ -65,11 +71,17 @@ function etatVierge(): Etat {
 function creerPrisma(e: Etat) {
   return {
     setting: {
-      findUnique: vi.fn(async () => (e.curseur ? { value: e.curseur } : null)),
-      upsert: vi.fn(async (a: { update: { value: { depuis: string } } }) => {
-        e.curseur = a.update.value;
-        return {};
+      findUnique: vi.fn(async (a: { where: { key: string } }) => {
+        if (a.where.key === CLE_ECHECS) return e.echecs ? { value: e.echecs } : null;
+        return e.curseur ? { value: e.curseur } : null;
       }),
+      upsert: vi.fn(
+        async (a: { where: { key: string }; update: { value: Record<string, unknown> } }) => {
+          if (a.where.key === CLE_ECHECS) e.echecs = a.update.value as Etat["echecs"];
+          else e.curseur = a.update.value as { depuis: string };
+          return {};
+        },
+      ),
     },
     submission: {
       findMany: vi.fn(
@@ -687,5 +699,209 @@ describe("curseur et erreurs (relecture)", () => {
     expect(etat.lignes[0]!["rattachement"]).toBe("adresse+spam");
     expect(String(etat.lignes[0]!["rattachement"]).length).toBeLessThanOrEqual(12);
     expect(etat.majDemandes).toHaveLength(0);
+  });
+});
+
+describe("🔴 L5b2 : curseur et fenêtre tronquée", () => {
+  it("(a) fenêtre Zoho tronquée : le curseur avance jusqu'au plus récent message LU, pas au-delà", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    const { c, listerMessagesRecus } = client({
+      inbox: [message({ messageId: "m1" })],
+      complet: false,
+    });
+    const r = await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(r.tronque).toBe(true);
+    expect(r.enregistrees.humaines).toBe(1); // les messages lus sont rangés
+    expect(etat.curseur?.depuis).toBe("2026-12-10T09:00:00.000Z");
+    // La boîte est demandée du plus ancien au plus récent.
+    expect(listerMessagesRecus).toHaveBeenCalledWith(expect.any(Date), { plusAnciensDabord: true });
+  });
+
+  it("(a) fenêtre tronquée sans aucun message lu : le curseur n'avance pas", async () => {
+    const { c } = client({ inbox: [], complet: false });
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(etat.curseur).toBeNull();
+  });
+
+  it("(a) fenêtre tronquée : le curseur ne recule jamais", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    etat.curseur = { depuis: "2026-12-12T00:00:00.000Z" };
+    const { c } = client({ inbox: [message({ messageId: "m1" })], complet: false });
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(etat.curseur?.depuis).toBe("2026-12-12T00:00:00.000Z");
+  });
+
+  it("🔴 L5b3 : boîte dense sur plusieurs passages — le relevé progresse, aucune perte, aucun doublon", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    const HEURE = 3_600_000;
+    const debutBoite = t("2026-12-10T00:00:00Z").getTime();
+    // 5 messages espacés de 5 h ; la boîte n'en rend que 2 à la fois (les plus anciens).
+    const boite = [1, 2, 3, 4, 5].map((n) =>
+      message({ messageId: `m${n}`, receivedAt: new Date(debutBoite + n * 5 * HEURE) }),
+    );
+    const { c, listerMessagesRecus } = client();
+    listerMessagesRecus.mockImplementation((async (depuis: Date) => {
+      const dedans = boite.filter((m) => m.receivedAt >= depuis);
+      return { messages: dedans.slice(0, 2), complet: dedans.length <= 2 };
+    }) as never);
+    const curseurs: Array<string | undefined> = [];
+    for (let i = 0; i < 4; i++) {
+      await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+      curseurs.push(etat.curseur?.depuis);
+    }
+    expect(etat.lignes.map((l) => l["zohoMessageId"]).sort()).toEqual([
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m5",
+    ]);
+    // Le curseur monte à chaque passage tronqué, puis rejoint « maintenant » quand la boîte est lue.
+    expect(curseurs[0]).toBe(boite[1]!.receivedAt.toISOString());
+    expect(curseurs[1]).toBe(boite[2]!.receivedAt.toISOString());
+    expect(curseurs[2]).toBe(boite[3]!.receivedAt.toISOString());
+    expect(curseurs[3]).toBe(MAINTENANT.toISOString());
+    // Un cinquième passage ne ré-enregistre rien (idempotence).
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(etat.lignes).toHaveLength(5);
+  });
+
+  it("(a) fenêtre complète : le curseur avance comme avant", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    const { c } = client({ inbox: [message({ messageId: "m1" })] });
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(etat.curseur?.depuis).toBe(MAINTENANT.toISOString());
+  });
+});
+
+describe("🔴 L5b2 : un message qui échoue toujours ne bloque pas le curseur", () => {
+  const panne = () => new ErreurZohoMail("panne", 500);
+
+  it("(b) les premiers échecs retiennent le curseur et sont comptés ; au plafond ET après 24 h, le curseur avance", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    const { c } = client({
+      inbox: [message({ messageId: "m1" })],
+      contenu: () => panne(),
+    });
+    for (let i = 1; i < ECHECS_MAX_PAR_MESSAGE; i++) {
+      const r = await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+      expect(r.erreurs).toBe(1);
+      expect(etat.curseur).toBeNull();
+      expect(etat.echecs?.messages["m1"]?.n).toBe(i);
+    }
+    const plusTard = new Date(MAINTENANT.getTime() + ECHECS_DUREE_MIN_MS + 1000);
+    const dernier = await passerReponsesContacts({ client: c, maintenant: plusTard, env: ALLUME });
+    expect(dernier.erreurs).toBe(0);
+    expect(dernier.abandonnes).toBe(1);
+    expect(etat.lignes).toHaveLength(0);
+    expect(etat.curseur?.depuis).toBe(plusTard.toISOString());
+  });
+
+  it("(b) 5 passages (et plus) en panne de Zoho en moins de 24 h : rien n'est abandonné", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    const { c } = client({
+      inbox: [message({ messageId: "m1" })],
+      contenu: () => panne(),
+    });
+    for (let i = 1; i <= ECHECS_MAX_PAR_MESSAGE + 3; i++) {
+      const r = await passerReponsesContacts({
+        client: c,
+        maintenant: new Date(MAINTENANT.getTime() + i * 15 * 60 * 1000),
+        env: ALLUME,
+      });
+      expect(r.erreurs).toBe(1);
+      expect(r.abandonnes).toBeUndefined();
+      expect(etat.curseur).toBeNull();
+    }
+    expect(etat.echecs?.messages["m1"]?.n).toBe(ECHECS_MAX_PAR_MESSAGE + 3);
+  });
+
+  it("(b) même message en échec depuis plus de 24 h : abandonné et compté", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    etat.echecs = {
+      messages: {
+        m1: {
+          n: ECHECS_MAX_PAR_MESSAGE + 2,
+          a: new Date(MAINTENANT.getTime() - ECHECS_DUREE_MIN_MS - 1000).toISOString(),
+        },
+      },
+    };
+    const { c } = client({
+      inbox: [message({ messageId: "m1" })],
+      contenu: () => panne(),
+    });
+    const r = await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(r.abandonnes).toBe(1);
+    expect(r.erreurs).toBe(0);
+    expect(etat.curseur?.depuis).toBe(MAINTENANT.toISOString());
+  });
+
+  it("(b) un message qui finit par réussir : son compteur est effacé", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    let panneEncore = true;
+    const { c } = client({
+      inbox: [message({ messageId: "m1" })],
+      contenu: () => (panneEncore ? panne() : "<p>Oui.</p>"),
+    });
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(etat.echecs?.messages["m1"]?.n).toBe(1);
+    panneEncore = false;
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(etat.lignes).toHaveLength(1);
+    expect(etat.echecs?.messages["m1"]).toBeUndefined();
+  });
+
+  it("(b) un message qui échoue ne retient pas un autre : seul LUI compte ses échecs", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    etat.echecs = {
+      messages: {
+        m1: {
+          n: ECHECS_MAX_PAR_MESSAGE - 1,
+          a: new Date(MAINTENANT.getTime() - ECHECS_DUREE_MIN_MS - 1000).toISOString(),
+        },
+      },
+    };
+    const { c } = client({
+      inbox: [message({ messageId: "m1" }), message({ messageId: "m2" })],
+      contenu: (id) => (id === "m1" ? panne() : "<p>Oui.</p>"),
+    });
+    const r = await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(r.abandonnes).toBe(1);
+    expect(r.erreurs).toBe(0);
+    expect(etat.lignes.map((l) => l["zohoMessageId"])).toEqual(["m2"]);
+    expect(etat.curseur?.depuis).toBe(MAINTENANT.toISOString());
+  });
+
+  it("(b) les compteurs plus vieux que la fenêtre de rattrapage sont oubliés", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    etat.echecs = { messages: { vieux: { n: 4, a: "2026-01-01T00:00:00.000Z" } } };
+    const { c } = client({ inbox: [message({ messageId: "m1" })] });
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(etat.echecs?.messages["vieux"]).toBeUndefined();
+  });
+});
+
+describe("🔴 L5b2 : la garde de chiffrement vaut aussi pour l'extrait", () => {
+  it("(c) sans clé de chiffrement : ni le corps NI l'extrait ne sont gardés en clair", async () => {
+    delete process.env["PII_ENCRYPTION_KEY"];
+    process.env["PII_EMPREINTE_SECRET"] = "secret-d-essai";
+    try {
+      etat.demandes.push(demandeContact("s1"));
+      const { c } = client({ inbox: [message({ messageId: "m1" })] });
+      const r = await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+      expect(r.enregistrees.humaines).toBe(1);
+      expect(etat.lignes[0]!["corpsChiffre"]).toBeNull();
+      expect(etat.lignes[0]!["excerpt"]).toBeNull();
+      expect(JSON.stringify(etat.lignes)).not.toContain("jeudi");
+    } finally {
+      delete process.env["PII_EMPREINTE_SECRET"];
+    }
+  });
+
+  it("(c) avec la clé : l'extrait est chiffré", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    const { c } = client({ inbox: [message({ messageId: "m1" })] });
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(String(etat.lignes[0]!["excerpt"]).startsWith("enc:")).toBe(true);
   });
 });

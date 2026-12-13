@@ -94,8 +94,16 @@ export interface ResultatListe {
 }
 
 export interface ClientZohoMail {
-  /** Messages de la boîte de réception reçus à partir de `depuis`, du plus récent au plus ancien. */
-  listerMessagesRecus(depuis: Date): Promise<ResultatListe>;
+  /**
+   * Messages de la boîte de réception reçus à partir de `depuis`, du plus récent au plus ancien.
+   * Avec `{ plusAnciensDabord: true }` (L5b3, boîtes denses) : toute la fenêtre est lue, rendue du plus
+   * ANCIEN au plus récent et coupée aux `MESSAGES_MAX_ENVOYES` plus anciens (`complet: false` si elle
+   * en contient davantage) : le relevé peut avancer son curseur jusqu'au plus récent message rendu.
+   */
+  listerMessagesRecus(
+    depuis: Date,
+    options?: { readonly plusAnciensDabord?: boolean },
+  ): Promise<ResultatListe>;
   /** En-têtes d'un message, noms en minuscules. */
   lireEntetes(folderId: string, messageId: string): Promise<Entetes>;
 }
@@ -278,16 +286,21 @@ export function creerClientZohoMail(
   async function listerDossier(
     type: "inbox" | "sent" | "spam",
     depuis: Date,
+    plusAnciensDabord = false,
   ): Promise<ResultatListe> {
+    // Lecture « fenêtre entière puis coupe aux plus anciens » : Envoyés toujours, Réception à la demande.
+    // LIMITE : au-delà de PAGES_MAX_ENVOYES pages (~95 000 messages dans la fenêtre), l'appel LÈVE « trop
+    // dense » ; l'appelant doit s'abandonner (curseur figé) plutôt que sauter des messages.
+    const fenetreEntiere = type === "sent" || (type === "inbox" && plusAnciensDabord);
     const acc = await idCompte();
     const folderId = await idDossier(type);
     if (!folderId) return { messages: [], complet: true };
     const messages: MessageZoho[] = [];
     const vus = new Set<string>();
-    const pas = type === "sent" ? TAILLE_PAGE - CHEVAUCHEMENT_PAGES : TAILLE_PAGE;
-    const pagesMax = type === "sent" ? PAGES_MAX_ENVOYES : PAGES_MAX;
+    const pas = fenetreEntiere ? TAILLE_PAGE - CHEVAUCHEMENT_PAGES : TAILLE_PAGE;
+    const pagesMax = fenetreEntiere ? PAGES_MAX_ENVOYES : PAGES_MAX;
     const fin = (complet: boolean): ResultatListe => {
-      if (type !== "sent") return { messages, complet };
+      if (!fenetreEntiere) return { messages, complet };
       // Du plus ancien au plus récent (tri stable), coupé aux plus anciens.
       const ranges = [...messages].sort((a, b) => a.receivedAt.getTime() - b.receivedAt.getTime());
       return ranges.length > MESSAGES_MAX_ENVOYES
@@ -342,9 +355,9 @@ export function creerClientZohoMail(
       }
       if (lignes.length < TAILLE_PAGE) return fin(true);
     }
-    if (type === "sent") {
+    if (fenetreEntiere) {
       throw new ErreurZohoMail(
-        "dossier des envoyés : fenêtre trop dense pour être lue en entier",
+        `dossier ${type === "sent" ? "des envoyés" : "de réception"} : fenêtre trop dense pour être lue en entier`,
         null,
       );
     }
@@ -352,7 +365,8 @@ export function creerClientZohoMail(
   }
 
   return {
-    listerMessagesRecus: (depuis: Date) => listerDossier("inbox", depuis),
+    listerMessagesRecus: (depuis: Date, options?: { readonly plusAnciensDabord?: boolean }) =>
+      listerDossier("inbox", depuis, options?.plusAnciensDabord === true),
     listerMessagesEnvoyes: (depuis: Date) => listerDossier("sent", depuis),
     listerMessagesIndesirables: (depuis: Date) => listerDossier("spam", depuis),
 

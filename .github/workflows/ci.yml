@@ -142,6 +142,99 @@ env:
 
 jobs:
   # ═══════════════════════════════════════════════════════════════════
+  # 🟢 2026-12-13 — PORTE 0 : la FORME d'une PR se juge en ~2 min, pas en 8 à 15.
+  #
+  # Mesuré le 13/12 : trois sessions sur quatre perdaient 30 à 45 min sur une erreur bête
+  # (Prettier, ESLint, TypeScript) vue 8 à 15 min après le départ. Deux causes :
+  #   1. dans Gate A, Prettier est APRÈS install, prisma, typegen, tsc et ESLint ;
+  #   2. le `coupe-circuit` n'agit qu'à la FIN de Gate A (`needs: gate-a`), quand la
+  #      couverture et les tranches Gate B tournent déjà depuis longtemps.
+  #
+  # Ici : un job SANS `needs` (il part en même temps que tout le reste, une PR verte ne perd
+  # donc AUCUNE minute) qui ne contrôle que les fichiers de la PR (Prettier, ESLint). Les types
+  # restent jugés par Gate A (sans cache, un tsc ici refaisait install + prisma + typegen pour
+  # un gain nul). Si Prettier ou ESLint rougit, un coupe-circuit annule le run : même
+  # mécanisme que `coupe-circuit` ci-dessus, mêmes garanties, mais SEULEMENT sur un vrai rouge
+  # de forme, jamais sur une panne d'infrastructure (installation, réseau, mémoire). Annuler ne peut que rendre un
+  # contexte exigé NON vert : Gate A et Gate D finissent « cancelled », les deux verdicts
+  # (`always()`) rendent ROUGE. Aucun contexte exigé n'est renommé, sauté ou rendu vert.
+  #
+  # Jamais exigés par la protection de `main`. Pas sur `schedule` ni sur `push` (le quotidien
+  # rend tous les défauts ; Gate A garde le contrôle COMPLET de tout le dépôt), ni en brouillon
+  # (rien de lourd n'y tourne). Si la liste des fichiers ne se calcule pas : rien n'est contrôlé
+  # ici, Gate A reste juge. Verrouillé par `tests/unit/ci/coupe-circuit-ne-rend-jamais-vert.spec.ts`.
+  # ═══════════════════════════════════════════════════════════════════
+  gate-0:
+    name: Gate 0 · forme (Prettier + ESLint, fichiers de la PR)
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      rouge: ${{ steps.prettier.outcome == 'failure' || steps.eslint.outcome == 'failure' }}
+    steps:
+      # Même base que `portee` : le commit de fusion extrait a deux parents, `HEAD^1` est la base.
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Fichiers de la PR
+        id: fichiers
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -u
+          pas_de_liste() { echo "::notice::Gate 0 : liste des fichiers non calculable (${1}), Gate A reste juge."; echo "liste=non" >> "$GITHUB_OUTPUT"; exit 0; }
+          [ "$(git rev-list --parents -n 1 HEAD | wc -w)" = "3" ] || pas_de_liste "HEAD n'est pas un commit de fusion"
+          [ "$(git rev-parse 'HEAD^2')" = "${HEAD_SHA}" ] || pas_de_liste "fusion extraite différente de la tête de la PR"
+          git -c core.quotepath=off diff --no-renames --diff-filter=d --name-only -z 'HEAD^1' HEAD > "${RUNNER_TEMP}/tous.lst" || pas_de_liste "git diff a échoué"
+          # `./` devant chaque chemin : un nom commençant par `-` ne sera pas lu comme une option.
+          grep -zE '\.(ts|tsx|js|jsx|mjs|json|md|css)$' "${RUNNER_TEMP}/tous.lst" | sed -z 's|^|./|' > "${RUNNER_TEMP}/format.lst" || true
+          grep -zE '\.(ts|tsx|js|jsx|mjs)$' "${RUNNER_TEMP}/tous.lst" | sed -z 's|^|./|' > "${RUNNER_TEMP}/lint.lst" || true
+          echo "liste=oui" >> "$GITHUB_OUTPUT"
+          echo "À formater : $(tr -cd '\0' < "${RUNNER_TEMP}/format.lst" | wc -c) fichier(s) ; à linter : $(tr -cd '\0' < "${RUNNER_TEMP}/lint.lst" | wc -c) fichier(s)"
+      # Mêmes réglages que Gate A (`.prettierrc.json`, `.prettierignore`) ; seuls les fichiers changent.
+      - name: Prettier (fichiers de la PR)
+        id: prettier
+        if: steps.fichiers.outputs.liste == 'oui'
+        run: |
+          [ -s "${RUNNER_TEMP}/format.lst" ] || { echo "Aucun fichier à formater."; exit 0; }
+          xargs -0 -a "${RUNNER_TEMP}/format.lst" pnpm exec prettier --check --no-error-on-unmatched-pattern
+      - name: ESLint (fichiers de la PR)
+        id: eslint
+        if: ${{ !cancelled() && steps.fichiers.outputs.liste == 'oui' }}
+        run: |
+          [ -s "${RUNNER_TEMP}/lint.lst" ] || { echo "Aucun fichier à linter."; exit 0; }
+          xargs -0 -a "${RUNNER_TEMP}/lint.lst" pnpm exec eslint --no-warn-ignored
+
+  # Même rôle et mêmes règles que `coupe-circuit`, une porte plus tôt. N'agit que si Prettier
+  # ou ESLint a VRAIMENT rougi (`rouge`), pas sur un échec d'installation, de réseau ou de mémoire.
+  # N'est JAMAIS exigé ; ne peut que rendre un contexte non vert plus tôt.
+  coupe-circuit-0-forme:
+    name: Coupe-circuit (Gate 0 forme rouge)
+    needs: gate-0
+    if: >-
+      failure() && needs.gate-0.outputs.rouge == 'true' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "${{ github.run_id }}" -R "${{ github.repository }}"
+
+  # ═══════════════════════════════════════════════════════════════════
   # 🔵 2026-12-10 (audit débit C2) — PORTÉE DE LA PR.
   #
   # Calcule ce que la PR touche, pour ne pas payer ~110 min-machine sur une PR qui ne
@@ -1683,7 +1776,7 @@ jobs:
       # muette. Même comportement, aucune garde affaiblie.
       - name: Rapport a11y (mesure à la demande)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: a11y-console-mesure-${{ matrix.tranche }}
           path: _AUDIT/a11y-console-*.json
