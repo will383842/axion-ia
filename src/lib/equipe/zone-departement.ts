@@ -47,8 +47,7 @@ export function collaborateursDuDepartement(
 
   const limitrophes = new Set(departementsLimitrophes(code));
   const region = getRegionByDepartement(code);
-  const memeRegion = new Set(region?.departements ?? []);
-  memeRegion.delete(code);
+  const memeRegion = new Set((region?.departements ?? []).filter((c) => c !== code));
   const autres = indexables.filter((m) => {
     const c = codeDuMembre(m);
     return c !== null && c !== code;
