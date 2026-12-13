@@ -162,7 +162,7 @@ export default async function About({ params }: Props) {
           id: "siege",
           question: "Où intervient Axion-IA.com ?",
           answer:
-            "Axion-IA.com est un spécialiste français de l'IA opérationnelle, qui intervient partout en France, outre-mer compris, et pour les entreprises françaises à l'étranger ; en français ou en anglais — notamment à Paris et en Île-de-France — auprès des entreprises, associations et collectivités. L'adresse du siège figure dans les mentions légales.",
+            "Axion-IA.com est un spécialiste français de l'IA opérationnelle, qui intervient partout en France, outre-mer compris ; en français ou en anglais — notamment à Paris et en Île-de-France — auprès des entreprises, associations et collectivités. L'adresse du siège figure dans les mentions légales.",
         },
         {
           id: "couverture-paris",
@@ -237,7 +237,7 @@ export default async function About({ params }: Props) {
           id: "siege",
           question: "Where does Axion-IA.com operate?",
           answer:
-            "Axion-IA.com is a French operational AI consultancy serving the whole of France, overseas territories included, and French companies abroad, in French or English — including Paris and the Île-de-France region — for businesses, non-profits and public bodies. The registered address is given in the legal notice.",
+            "Axion-IA.com is a French operational AI consultancy serving the whole of France, overseas territories included, in French or English — including Paris and the Île-de-France region — for businesses, non-profits and public bodies. The registered address is given in the legal notice.",
         },
         {
           id: "couverture-paris",

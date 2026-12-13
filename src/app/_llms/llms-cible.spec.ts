@@ -512,7 +512,8 @@ describe("6. Mots et sujets interdits", () => {
       expect(corps.split("\n## ").slice(0, 2).join("\n")).not.toMatch(/45 ?min/);
       expect(corps).not.toContain("TPE et les PME");
       expect(corps).not.toContain("Tour France IA");
-      expect(corps).toContain("pour les entreprises françaises à l’étranger");
+      expect(corps).toContain("partout en France, outre-mer compris ; en français ou en anglais");
+      expect(corps).not.toMatch(/à l[’']étranger/);
       expect(corps).toContain(NOM_COMPLET_BRAS_DROIT_IA);
     }
   });

@@ -42,7 +42,7 @@ export function buildJourneeIaServiceJsonLd() {
     areasServed: [{ type: "Country", name: "France" }],
     availableChannels: [
       {
-        name: "Dans les locaux du client, partout en France, outre-mer compris, et pour les entreprises françaises à l’étranger",
+        name: "Dans les locaux du client, partout en France, outre-mer compris",
       },
     ],
     providerId: ORGANIZATION_ID,
