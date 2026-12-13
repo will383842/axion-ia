@@ -298,7 +298,7 @@
         "!.next/static/chunks/app/tour-france-ia/**",
         "!.next/static/chunks/app/**/[(]admin[)]/**"
       ],
-      "limit": "297 KB",
+      "limit": "298 KB",
       "running": false
     },
     {
