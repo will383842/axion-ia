@@ -109,7 +109,7 @@ export default async function About({ params }: Props) {
       ? "Axion-IA.com, start-up française de l’IA en entreprise"
       : "Axion-IA.com — Operational B2B AI consultancy (serving all of France)",
     description: isFr
-      ? "Axion-IA.com est une start-up française de l’IA en entreprise. Ses collaborateurs interviennent partout en France auprès des TPE et des PME : audits, formations, mise en place de l’IA, coaching et sites web augmentés."
+      ? "Axion-IA.com est une start-up française de l’IA en entreprise. Ses collaborateurs interviennent partout en France auprès des entreprises, associations et collectivités : audits, formations, mise en place de l’IA, coaching et sites web augmentés."
       : "Axion-IA.com is an operational AI consultancy serving the whole of France — including Paris and the Île-de-France region — for small and medium-sized businesses: audits, training, implementations, 1-to-1 coaching and AI-augmented websites.",
     areaServed: { type: "AdministrativeArea", name: "France" },
     address: { country: "FR" },
@@ -162,7 +162,7 @@ export default async function About({ params }: Props) {
           id: "siege",
           question: "Où intervient Axion-IA.com ?",
           answer:
-            "Axion-IA.com est un spécialiste français de l'IA opérationnelle, qui intervient partout en France — notamment à Paris et en Île-de-France — auprès des PME et des TPE. L'adresse du siège figure dans les mentions légales.",
+            "Axion-IA.com est un spécialiste français de l'IA opérationnelle, qui intervient partout en France — notamment à Paris et en Île-de-France — auprès des entreprises, associations et collectivités. L'adresse du siège figure dans les mentions légales.",
         },
         {
           id: "couverture-paris",
@@ -202,7 +202,7 @@ export default async function About({ params }: Props) {
           id: "contact",
           question: "Comment contacter Axion-IA.com ?",
           answer:
-            "Le plus simple est de passer par la page Contact : un formulaire unique couvre les devis, audits, formations, implémentations, 1-à-1 et partenariats, avec une réponse humaine. Vous pouvez aussi réserver directement un Diagnostic IA de 45 minutes.",
+            "Le plus simple est de passer par la page Contact : un formulaire unique couvre les devis, audits, formations, implémentations, 1-à-1 et partenariats, avec une réponse humaine. Vous pouvez aussi réserver directement un échange gratuit et sans engagement, en visio ou par téléphone.",
         },
         // Q/R Qualiopi / financement — émises UNIQUEMENT en Phase B (flag OF).
         // Doctrine financement : jamais de CPF, jamais « 100 % / gratuit »,

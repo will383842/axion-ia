@@ -222,8 +222,8 @@ export default async function PricingPage({ params }: Props) {
         ? "Pilote, assistant sur vos documents, agents IA, automatisations, IA sur mesure. Mise en production en 4 à 12 semaines."
         : "Pilot, assistant on your documents, AI agents, automations, custom AI. In production in 4 to 12 weeks.",
       detail: isFr
-        ? "Chaque chantier est chiffré sur devis écrit, après un cadrage de 45 minutes."
-        : "Each build is priced on written quote, after a 45-minute scoping call.",
+        ? "Chaque chantier est chiffré sur devis écrit, après un premier échange gratuit."
+        : "Each build is priced on written quote, after a free first call.",
       ctaLabel: isFr ? "Voir la mise en place" : "See the builds",
     },
     {
@@ -235,8 +235,8 @@ export default async function PricingPage({ params }: Props) {
         ? "Plateforme web conçue pour l'IA, ou IA greffée sur votre outil existant (assistant sur vos documents, recherche, automatisations, agents)."
         : "AI-native custom web platform or AI graft on your existing stack (document assistant, semantic search, automations, agents).",
       detail: isFr
-        ? "Devis écrit sous 48 h après un cadrage de 45 minutes. Le périmètre varie selon vos outils, vos intégrations et la complexité : c'est pourquoi nous établissons un devis plutôt qu'une fourchette."
-        : "Written quote within 48 h after a 45-minute scoping call. Scope varies with your tools, integrations and complexity — that's why we write a quote rather than a range.",
+        ? "Devis écrit sous 48 h après un premier échange gratuit. Le périmètre varie selon vos outils, vos intégrations et la complexité : c'est pourquoi nous établissons un devis plutôt qu'une fourchette."
+        : "Written quote within 48 h after a free first call. Scope varies with your tools, integrations and complexity — that's why we write a quote rather than a range.",
       ctaLabel: isFr ? "Voir les plateformes web" : "See web platforms",
     },
   ];
@@ -273,7 +273,7 @@ export default async function PricingPage({ params }: Props) {
           id: "devis-personnalise",
           question: "Puis-je avoir un devis personnalisé ?",
           answer:
-            "Oui. Décrivez votre besoin via la page Contact : nous établissons un devis écrit adapté à votre situation. Pour un projet de mise en place, nous proposons aussi un cadrage gratuit de 45 minutes avant le devis détaillé.",
+            "Oui. Décrivez votre besoin via la page Contact : nous établissons un devis écrit adapté à votre situation. Pour un projet de mise en place, nous proposons aussi un premier échange gratuit avant le devis détaillé.",
         },
       ]
     : [
@@ -308,7 +308,7 @@ export default async function PricingPage({ params }: Props) {
           id: "devis-personnalise",
           question: "Can I get a custom quote?",
           answer:
-            "Yes — describe your need via the Contact page and we prepare a written quote for your situation. For deployment projects, we also offer a free 45-minute scoping call before the detailed quote.",
+            "Yes — describe your need via the Contact page and we prepare a written quote for your situation. For deployment projects, we also offer a free first call before the detailed quote.",
         },
       ];
 

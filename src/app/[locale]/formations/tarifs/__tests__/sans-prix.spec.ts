@@ -22,10 +22,10 @@ describe("/formations/tarifs", () => {
     expect(src).not.toMatch(/\d[  ]?€/);
   });
 
-  it("dit « sur devis » et envoie vers le rendez-vous gratuit de 45 minutes", () => {
+  it("dit « sur devis » et envoie vers un premier échange gratuit, sans durée", () => {
     expect(src).toMatch(/sur devis/i);
     expect(src).toContain("/appel");
-    expect(src).toContain("45 minutes");
+    expect(src).not.toMatch(/45 min/);
     expect(src).not.toContain("15 minutes");
   });
 });
