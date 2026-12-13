@@ -55,6 +55,8 @@ describe("aucune adresse de console en clair", () => {
       const { html } = await renderEmailTemplate(name as never, "fr", payloadTemoin);
       expect(html).toContain(URL_TEMOIN); // le bouton existe
       expect(sansHref(html)).not.toContain(TEMOIN);
+      // Premier rendu d'un gabarit lourd : 5 s par défaut expirent sur une CI chargée.
     },
+    60_000,
   );
 });
