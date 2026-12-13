@@ -1155,13 +1155,7 @@ async function apresOpposition(
     d.apporteurId,
     `apporteur-email-opposition-alerte-${d.id}`,
   );
-  await journalChangement(
-    "opposee",
-    d.apporteurId,
-    { demandeId: d.id },
-    e.ip,
-    e.userAgent,
-  );
+  await journalChangement("opposee", d.apporteurId, { demandeId: d.id }, e.ip, e.userAgent);
   return { ok: true };
 }
 
