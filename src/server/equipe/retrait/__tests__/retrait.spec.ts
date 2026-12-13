@@ -206,6 +206,7 @@ describe("retrait TOTAL par lien", () => {
     });
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
       "/fr/implantations/auvergne-rhone-alpes",
+      "/fr/implantations/auvergne-rhone-alpes/departement/69",
       "/fr/implantations/auvergne-rhone-alpes/lyon",
       ...MEDIAS,
     ]);
@@ -308,6 +309,7 @@ describe("retrait PARTIEL par lien", () => {
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
       "/fr/implantations/auvergne-rhone-alpes",
+      "/fr/implantations/auvergne-rhone-alpes/departement/69",
       "/fr/implantations/auvergne-rhone-alpes/lyon",
       ...MEDIAS,
     ]);
@@ -376,6 +378,7 @@ describe("effacement RÉEL", () => {
     });
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
       "/fr/implantations/auvergne-rhone-alpes",
+      "/fr/implantations/auvergne-rhone-alpes/departement/69",
       "/fr/implantations/auvergne-rhone-alpes/lyon",
       ...MEDIAS,
     ]);
