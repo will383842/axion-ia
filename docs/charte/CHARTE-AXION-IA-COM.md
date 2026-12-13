@@ -4263,7 +4263,7 @@ Base : la signature e-mail actuelle, mise à la charte :
 
 L'offre principale d'Axion-IA.com. Source de vérité des décisions : décisions de la direction du 10/12/2026. Les textes viennent de `src/content/journee-ia-commun.ts` et de `src/content/offre.ts`, jamais retapés.
 
-- **Nom** : « La Journée IA ». Le prix (1 490 € HT, dans vos locaux, partout en France, outre-mer compris, et pour les entreprises françaises à l'étranger ; la journée se fait en français ou en anglais) est lu dans `pricing.ts`.
+- **Nom** : « La Journée IA ». Le prix (1 490 € HT, dans vos locaux, partout en France, outre-mer compris ; la journée se fait en français ou en anglais) est lu dans `pricing.ts`.
 - **Ce que le client obtient** (les 6 gains, concrets, zéro terme technique) :
   1. au moins 10 000 € de gains identifiés par an, sinon la journée est remboursée intégralement (sur demande écrite, conditions : CGV art. 47.10) ;
   2. la formation de vos équipes l'après-midi, jusqu'à 15 personnes, avec une attestation par personne ;
@@ -4276,7 +4276,7 @@ L'offre principale d'Axion-IA.com. Source de vérité des décisions : décision
 - **Premier contact** : « un échange, en visio ou par téléphone, gratuit, sans engagement ». « Diagnostic IA » est le nom interne : le public lit « un échange » (`PREMIER_CONTACT` dans `src/content/offre.ts`). **Jamais de durée.**
 - **Bouton** : « Réserver un appel » (vers `/appel`), un seul bouton principal par écran (V12).
 - **Version apporteur** : jamais de lien ni de bouton qui contourne l'apporteur (pas de « Réserver un appel », pas d'`axion-ia.com/appel`). L'appel à l'action est l'apporteur : prénom, téléphone en grand, QR de sa page. La version générique garde `/appel`.
-- **Interdits** : jamais « prix ferme » ; jamais « 45 minutes » ni aucune durée pour le premier contact ; jamais « garanti », « offert », « GRATUIT 1 AN », « chiffre d'affaires » comme résultat promis ; jamais « TPE et PME » seuls (entreprises, associations, collectivités, organisations) ; jamais « partout en France » seul quand la place le permet ; jamais « Grenoble » ; jamais de fausse urgence, faux témoignage ni fausse rareté.
+- **Interdits** : jamais « prix ferme » ; jamais « 45 minutes » ni aucune durée pour le premier contact ; jamais « garanti », « offert », « GRATUIT 1 AN », « chiffre d'affaires » comme résultat promis ; jamais « TPE et PME » seuls (entreprises, associations, collectivités, organisations) ; jamais « partout en France » seul quand la place le permet ; jamais « Grenoble » ; jamais de fausse urgence, faux témoignage ni fausse rareté ; jamais l'étranger ni son prix en public : uniquement dans les CGV (décision de la direction du 13/12/2026).
 - **Avant toute mise en ligne ou impression** des 6 gains : Le Bras droit IA ouvert chez un vrai client et son nom vérifié (INPI, EUIPO) ; la page entreprise réellement livrée ; les CGV (art. 47.7 et 47.10) publiées avec la déduction. Tant que ce n'est pas fait, le public garde la garantie actuelle des CGV. La règle des 10 000 € est déjà en vigueur.
 
 ## 14. Accessibilité
