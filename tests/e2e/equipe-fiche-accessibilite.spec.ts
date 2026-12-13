@@ -97,7 +97,10 @@ async function controlesDeBase(page: Page): Promise<void> {
     .evaluateAll((els) => els.map((e) => Number(e.tagName.slice(1))));
   niveaux.forEach((niveau, i) => {
     if (i === 0) return;
-    expect(niveau - niveaux[i - 1]!, `saut de titre : h${niveaux[i - 1]} puis h${niveau}`).toBeLessThanOrEqual(1);
+    expect(
+      niveau - niveaux[i - 1]!,
+      `saut de titre : h${niveaux[i - 1]} puis h${niveau}`,
+    ).toBeLessThanOrEqual(1);
   });
 
   // Une image sans alt est une faute ; `alt=""` n'est admis que pour une image décorative
