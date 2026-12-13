@@ -641,6 +641,7 @@ async function executePublishPipeline(
   // Preuve de la double condition (Q2) : posée seulement ici, après le verdict de la porte rendu
   // à l'instant ; décide du tier de naissance. Jamais lue dans l'entrée du job.
   let doubleConditionVerifiee = false;
+  let doubleConditionArticle = false;
   if (!existingArticle) {
     const porte = await appliquerPointFinalPorte(
       cgJob.id,
@@ -649,22 +650,22 @@ async function executePublishPipeline(
       review.reviewedBy,
     );
     doubleConditionVerifiee =
-      (autoPlan365 &&
-        doubleConditionPlan365Verifiee({
-          inputPayload: cgJob.inputPayload,
-          contentType: cgJob.contentType,
-          output,
-          env: process.env,
-          porte,
-        })) ||
-      doubleConditionArticleVerifiee({
+      autoPlan365 &&
+      doubleConditionPlan365Verifiee({
+        inputPayload: cgJob.inputPayload,
         contentType: cgJob.contentType,
         output,
         env: process.env,
         porte,
-        reviewedBy: review.reviewedBy,
-        existingArticle: false,
       });
+    doubleConditionArticle = doubleConditionArticleVerifiee({
+      contentType: cgJob.contentType,
+      output,
+      env: process.env,
+      porte,
+      reviewedBy: review.reviewedBy,
+      existingArticle: false,
+    });
     // Plan 365 sans humain : la porte doit avoir rendu « publier » (mode réel, aucun critère
     // toléré). Report B17 et retenue : traités juste après (code précis). Tout autre cas : relecture.
     if (autoPlan365 && porte.action !== "reporter" && porte.action !== "retenir") {
@@ -1089,6 +1090,7 @@ async function executePublishPipeline(
   const indexationTier = tierNaissancePublication({
     reviewedBy: review.reviewedBy,
     doubleConditionPlan365Verifiee: doubleConditionVerifiee,
+    doubleConditionArticleVerifiee: doubleConditionArticle,
   });
 
   // Sprint A-suite P6 — Item 3. Log correlationId pour traçabilité end-to-end.

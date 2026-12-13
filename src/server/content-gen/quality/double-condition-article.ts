@@ -17,6 +17,12 @@ import {
 import { texteVerifie, verifierPorteSansTolerance } from "../plan-365/publication-auto";
 import type { IssuePointFinal } from "../porte-qualite/point-final";
 
+const TYPES_ARTICLE: ReadonlySet<string> = new Set([
+  "blog_article",
+  "blog_from_keywords",
+  "blog_from_title",
+]);
+
 export function doubleConditionArticleVerifiee(args: {
   readonly contentType: string;
   readonly output: unknown;
@@ -27,7 +33,9 @@ export function doubleConditionArticleVerifiee(args: {
 }): boolean {
   if (typeof args.reviewedBy === "string" && args.reviewedBy.trim().length > 0) return false;
   if (args.existingArticle) return false;
-  if (args.contentType === "blog_from_rss") return false;
+  // Liste blanche : seuls les articles de blog écrits par Claude (jamais RSS, jamais un autre type,
+  // même si CONTENT_GEN_CLAUDE_TYPES vaut « tous »).
+  if (!TYPES_ARTICLE.has(args.contentType)) return false;
   if (!factCheckClaudeActif(args.contentType, args.env)) return false;
   if (!factCheckClaudePasse(args.output)) return false;
   const nb = extractClaims(texteVerifie(args.output)).length;

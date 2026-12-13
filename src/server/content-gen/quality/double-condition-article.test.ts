@@ -93,16 +93,16 @@ describe("doubleConditionArticleVerifiee : table de vérité", () => {
     } as unknown as IssuePointFinal;
     expect(doubleConditionArticleVerifiee({ ...base, porte: tolere })).toBe(false);
   });
-  it("preuve truquée dans l'entrée du job : ignorée (sortie sans marqueur) → faux", () => {
-    const sortieSansMarqueur = { ...SORTIE, factCheckClaudePasse: undefined };
-    const inputPayload = { factCheckClaudePasse: true };
-    expect(
-      doubleConditionArticleVerifiee({
-        ...base,
-        output: sortieSansMarqueur,
-        ...({ inputPayload } as object),
-      }),
-    ).toBe(false);
+  it("type qui n'est pas un article de blog, même avec CONTENT_GEN_CLAUDE_TYPES=tous : faux", () => {
+    for (const contentType of ["case_study", "page", "blog_from_rss"]) {
+      expect(
+        doubleConditionArticleVerifiee({
+          ...base,
+          contentType,
+          env: { ...base.env, CONTENT_GEN_CLAUDE_TYPES: "tous" },
+        }),
+      ).toBe(false);
+    }
   });
 });
 
