@@ -100,5 +100,5 @@ export const CSS_FICHE_V4_AJOUTS =
   ".fv4 .arche.plein{aspect-ratio:auto}@media(max-width:599px){.fv4 .arche.plein{height:146px}}@media(min-width:600px){.fv4 .arche.plein{height:auto;aspect-ratio:9/10}}" +
   ".fv4 .vedette .pj{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px;padding:0;list-style:none}" +
   ".fv4 .vedette .pj li{padding:10px 14px;border-radius:999px;background:rgba(250,248,243,.14);font-size:.9375rem;line-height:1.3}" +
-  ".fv4 .vedette .pj b{display:block;font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;opacity:.85}" +
+  ".fv4 .vedette .pj b{display:block;font-size:.9375rem;letter-spacing:.06em;text-transform:uppercase;opacity:.85}" +
   ".fv4 .vedette .att,.fv4 .vedette .bd-ia{font-size:.9375rem}";
