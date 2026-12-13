@@ -1,9 +1,8 @@
 // @vitest-environment node
 
 /**
- * Un vivier ne porte aucun JobPosting : on ne le soumet jamais à l'API d'indexation Google,
- * mais on retire l'URL (URL_DELETED) à l'archivage. À la PUBLICATION, une page servie en 200
- * ne doit JAMAIS être signalée supprimée.
+ * Décision de Will (09/12/2026) : un vivier est une annonce comme les autres. À la PUBLICATION
+ * il reçoit URL_UPDATED (jamais URL_DELETED : la page répond 200) ; à l'archivage, URL_DELETED.
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,7 +24,7 @@ vi.mock("@/lib/prisma", () => ({
       update: async (a: { where: { id: string }; data: Record<string, unknown> }) => ({
         id: a.where.id,
         slug: "monteur-video",
-        status: "published",
+        status: a.data.status ?? "published",
         filledAt: null,
         indexationTier: "tier_1_indexable",
         validThrough: null,
@@ -65,10 +64,11 @@ function formulaire(status: "published" | "archived"): FormData {
 
 beforeEach(() => vi.clearAllMocks());
 
-describe("vivier : URL_DELETED seulement à l'archivage", () => {
-  it("publier un vivier n'envoie aucun URL_DELETED", async () => {
+describe("vivier : annonce comme les autres", () => {
+  it("publier un vivier envoie URL_UPDATED (publish), jamais URL_DELETED", async () => {
     await upsertJobOfferAction({ ok: false, error: "" }, formulaire("published"));
-    expect(enqueue).not.toHaveBeenCalled();
+    expect(enqueue).toHaveBeenCalledTimes(1);
+    expect(enqueue).toHaveBeenCalledWith(expect.objectContaining({ lifecycleEvent: "publish" }));
   });
 
   it("archiver un vivier envoie URL_DELETED", async () => {

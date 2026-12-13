@@ -119,6 +119,7 @@ const SELECTION_EXISTANT = {
   slug: true,
   status: true,
   category: true,
+  publishedAt: true,
   erasureRequestedAt: true,
   withdrawnAt: true,
   photoConsentAt: true,
@@ -284,6 +285,8 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
         throw new Abandon("photo");
       }
 
+      // Les agents préparent la page : une nouvelle soumission attend la fin de leur passage.
+      if (existant?.status === "en_preparation") throw new Abandon("en_preparation");
       const publiee = existant?.status === "publie";
       let memberId = existant?.id ?? "";
       // Fiche déjà publiée retrouvée par l'empreinte de l'adresse, pas encore reliée : on la relie, sans toucher
@@ -337,11 +340,27 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
             : {}),
         };
         if (existant) {
+          // B1 : tant que la page n'a JAMAIS été en ligne, l'adresse suit la case « Afficher ma ville » de la
+          // dernière demande (coché puis décoché ⇒ plus de ville dans l'URL). Une adresse déjà publiée est figée
+          // (D9/D10 : redirections). L'adresse actuelle est gardée si elle est déjà la bonne (racine ou racine-N).
+          if (existant.publishedAt === null) {
+            const racine =
+              racineSlugPage(prenom.prenom, {
+                ville: lieu.citySlug ? lieu.locationLabel.replace(/\s*\(.*\)$/, "") : null,
+                codeDepartement: lieu.departmentCode,
+                afficherVille: entree.afficherVille === true,
+              }) ?? "collaborateur";
+            const dejaBonne =
+              existant.slug === racine ||
+              (existant.slug.startsWith(`${racine}-`) &&
+                /^\d+$/.test(existant.slug.slice(racine.length + 1)));
+            if (!dejaBonne) Object.assign(donnees, { slug: await premierSlugLibre(t, racine) });
+          }
           const r = await t.teamMember.updateMany({
             where: {
               id: existant.id,
               erasureRequestedAt: null,
-              status: { not: "publie" },
+              status: { notIn: ["publie", "en_preparation"] },
               // Une fiche retrouvée par l'empreinte ne doit pas être prise à un autre dossier entre-temps.
               OR: [{ apporteurReseauId: null }, { apporteurReseauId: dossier.id }],
             },
@@ -490,6 +509,12 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
     }
   } catch (e) {
     if (e instanceof Abandon) {
+      if (e.message === "en_preparation") {
+        return refus(
+          "indisponible",
+          "Votre page est en cours de préparation : vous pourrez la modifier dans un instant.",
+        );
+      }
       return e.message === "photo"
         ? refus("photo", "Ajoutez votre photo : elle est nécessaire pour votre page.")
         : refus("indisponible", MESSAGE_PAGE_INDISPONIBLE);

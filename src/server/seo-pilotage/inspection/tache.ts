@@ -13,6 +13,7 @@ import {
   resumerResultatsEnrichis,
   type RedisPassages,
 } from "./donnees";
+import { inspectionHorsListeActive } from "./hors-liste";
 import { cheminsEnAttenteReexploration } from "./reexploration";
 import { magasinQuotaRedis } from "./quota";
 import { executerRotation, type BilanRotation, type ResultatInspection } from "./rotation";
@@ -64,6 +65,8 @@ export async function tacheInspection(deps: {
   return executerRotation({
     magasinQuota: magasinQuotaRedis(deps.redis),
     maintenant,
+    // K4 : hors liste allumée ⇒ la rotation ne dispose plus que de 1 000 par jour (400 cédées).
+    horsListeActif: inspectionHorsListeActive(),
     attendre: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     chargerCandidats: async () => {
       const candidats = await chargerCandidats(deps.prisma, deps.redis, maintenant());

@@ -37,9 +37,48 @@ export const CLES_EQUIPE = {
   hubsParType: "equipe.hubs_par_type",
   /** F3 : page « Rejoindre l'équipe » (`/fr/devenir-commercial-ia`). */
   pageRejoindre: "equipe.page_rejoindre",
+  /** Kit réseaux : la carte « Google (fiche d'Axion-IA.com) » et ses visuels. Éteint par défaut (décision de Will, 09/12). */
+  kitGoogleFicheOfficielle: "equipe.kit_google_fiche_officielle",
+  /** A0-01 : la photo de l'apporteur est publiée après vérification automatique. Éteint par défaut. */
+  photoAuto: "equipe.photo_auto",
+  /** « Ma page web » (lot 4) : le chef prépare la page et s'arrête à « prête » ; rien ne se publie sans le clic « Valider et publier » d'Axion-IA.com. Éteint par défaut. */
+  preparationAuto: "equipe.preparation_auto",
+  /** Analyste local (mots-clés de la ville). Éteint par défaut. */
+  analyseLocale: "equipe.analyse_locale",
+  /** Anti-doublon actif (réécriture ciblée puis blocage). Éteint par défaut. */
+  antiDoublonActif: "equipe.anti_doublon_actif",
+  /** Accord v3 (« nos agents IA rédigent »). Éteint par défaut. */
+  accordV3: "equipe.accord_v3",
+  /** Choix à cliquer dans les questions de rédaction. Éteint par défaut. */
+  redactionChoix: "equipe.redaction_choix",
+  /** « Demander une modification » d'une page en ligne. Éteint par défaut. */
+  modificationPage: "equipe.modification_page",
+  /**
+   * L'AFFICHE A4 de la Journée IA dans « Mes supports » (PDF rempli au nom de l'apporteur). Éteint par défaut, à
+   * n'allumer qu'une fois les quatre conditions réunies : Le Bras droit IA réel et nom vérifié (INPI), page
+   * entreprise livrée, axion-ia.com/appel réel, CGV 47.7 et 47.10 basculées.
+   */
+  afficheJourneeIaApporteur: "equipe.apporteur_affiche_journee_ia",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
+
+/**
+ * Registre de l'ALLUMAGE DES PAGES des collaborateurs : les interrupteurs que la commande
+ * `cli/interrupteur.ts pages allumer` pose ensemble, dans cet ordre. Rien ne s'allume tout seul :
+ * éteints par défaut, seule la commande du pilote (avec `--appliquer`) les écrit.
+ * Les trois derniers (signalement aux moteurs, logo sur les photos, section « Collaborateurs »
+ * du `llms.txt`) font partie de l'allumage : sans eux, des pages en ligne ne seraient ni
+ * signalées à IndexNow/Bing, ni marquées, ni citées dans `llms.txt`.
+ */
+export const ALLUMAGE_PAGES_COLLABORATEURS: readonly CleEquipe[] = [
+  "equipe.contact_page",
+  "equipe.mini_fiche_carte",
+  "equipe.bloc_regions",
+  "equipe.signalement_moteurs",
+  "equipe.logo_photo",
+  "equipe.llms_collaborateurs",
+];
 
 /**
  * Réglages hors de la liste fermée : même valeur JSON qu'un interrupteur, éteints par défaut,
@@ -48,6 +87,10 @@ export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
 export const REGLAGES_EQUIPE = {
   /** Regard visuel de la photo ; lu seulement si `equipe.examen_pages` est allumé. */
   examenPagesVision: "equipe.examen_pages.vision",
+  /** 2e relecture d'écriture par un autre modèle ; lue seulement si `equipe.examen_pages` est allumé. */
+  examenPagesRelectureEcriture: "equipe.examen_pages.relecture_ecriture",
+  /** A0-01 : regard visuel sur la photo déposée ; lu seulement si `equipe.photo_auto` est allumé. Éteint par défaut. */
+  photoAutoVision: "equipe.photo_auto.vision",
 } as const;
 
 export type CleReglageEquipe = (typeof REGLAGES_EQUIPE)[keyof typeof REGLAGES_EQUIPE];
@@ -157,6 +200,32 @@ export async function examenVisionActif(db: Db = prisma): Promise<boolean> {
   return etats[CLES_EQUIPE.examenPages].actif && etats[REGLAGES_EQUIPE.examenPagesVision].actif;
 }
 
+/** A0-01 : le circuit « photo de l'apporteur » est-il allumé ? Éteint par défaut (clé absente, erreur, build). */
+export async function photoAutoActive(db: Db = prisma): Promise<boolean> {
+  return interrupteurEquipeActif(CLES_EQUIPE.photoAuto, db);
+}
+
+/** A0-01 : vision de la photo déposée : vrai seulement si le circuit ET son réglage de vision sont allumés. */
+export async function examenPhotoVisionActif(db: Db = prisma): Promise<boolean> {
+  const etats = await lireInterrupteursEquipe(
+    [CLES_EQUIPE.photoAuto, REGLAGES_EQUIPE.photoAutoVision],
+    db,
+  );
+  return etats[CLES_EQUIPE.photoAuto].actif && etats[REGLAGES_EQUIPE.photoAutoVision].actif;
+}
+
+/** Relecture d'écriture : vrai seulement si l'examen ET son sous-réglage sont allumés. */
+export async function relectureEcritureActive(db: Db = prisma): Promise<boolean> {
+  const etats = await lireInterrupteursEquipe(
+    [CLES_EQUIPE.examenPages, REGLAGES_EQUIPE.examenPagesRelectureEcriture],
+    db,
+  );
+  return (
+    etats[CLES_EQUIPE.examenPages].actif &&
+    etats[REGLAGES_EQUIPE.examenPagesRelectureEcriture].actif
+  );
+}
+
 /** Lit la liste brute de `{ "adminIds": [...] }` ; tout ce qui n'est pas lisible = personne. */
 export function adminIdsDepuisValeur(value: unknown): string[] {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return [];
@@ -258,6 +327,57 @@ export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
   { nom: string; allume: string; eteint: string }
 > = {
+  [CLES_EQUIPE.photoAuto]: {
+    nom: "Photo des apporteurs publiée après vérification automatique",
+    allume:
+      "l'apporteur change sa photo depuis son espace : elle est examinée en quelques secondes puis publiée partout (3 changements par jour) ; retour à la photo précédente ; le retrait depuis la console garde la photo à l'écart avec un motif",
+    eteint:
+      "aucune photo d'apporteur ne passe par ce circuit : actions de l'espace « indisponible », retrait console par masquage comme avant ; rien ne change pour les photos en place",
+  },
+  [CLES_EQUIPE.kitGoogleFicheOfficielle]: {
+    nom: "Kit réseaux : fiche Google officielle",
+    allume:
+      "la carte « Google (fiche d'Axion-IA.com) » et la photo d'équipe Google apparaissent dans le kit (si le lien de la fiche est renseigné)",
+    eteint: "l'apporteur ne voit rien de Google dans son kit ; les visuels Google répondent 404",
+  },
+  [CLES_EQUIPE.preparationAuto]: {
+    nom: "Préparation automatique par les agents",
+    allume:
+      "la tâche `chef` prépare la page et s'arrête à « prête » ; rien ne se publie sans le clic « Valider et publier » d'Axion-IA.com",
+    eteint:
+      "aucune préparation : la tâche `chef` rend « éteinte », aucun appel au modèle, aucune écriture",
+  },
+  [CLES_EQUIPE.analyseLocale]: {
+    nom: "Analyste local des mots-clés",
+    allume: "la tâche `analyse_locale` lit les données de recherche internes pour la page",
+    eteint:
+      "la tâche `analyse_locale` rend « éteinte » : la ligne en attente passe à « éteinte », aucune autre écriture, aucun appel au modèle",
+  },
+  [CLES_EQUIPE.antiDoublonActif]: {
+    nom: "Anti-doublon actif",
+    allume: "une page trop ressemblante est réécrite de façon ciblée, puis bloquée si besoin",
+    eteint: "comportement actuel : mesure et `noindex` seulement, jamais bloquant",
+  },
+  [CLES_EQUIPE.accordV3]: {
+    nom: "Accord v3 de publication",
+    allume: "l'apporteur signe l'accord v3 : ses pages sont rédigées et publiées par les agents",
+    eteint: "l'accord v2 reste le seul demandé, avec aperçu et validation",
+  },
+  [CLES_EQUIPE.redactionChoix]: {
+    nom: "Choix à cliquer pour la rédaction",
+    allume: "les questions de rédaction proposent des choix à cliquer",
+    eteint: "questions de rédaction actuelles, texte libre",
+  },
+  [CLES_EQUIPE.afficheJourneeIaApporteur]: {
+    nom: "Affiche Journée IA des apporteurs",
+    allume: "l'affiche A4 (PDF à son nom) apparaît dans « Mes supports » et se télécharge",
+    eteint: "affiche absente de « Mes supports », son adresse répond 404",
+  },
+  [CLES_EQUIPE.modificationPage]: {
+    nom: "Demander une modification de sa page",
+    allume: "bouton « Demander une modification » sur une page en ligne",
+    eteint: "bouton absent ; « Signaler une correction » et « Retirer ma page » inchangés",
+  },
   [CLES_EQUIPE.maPageV2]: {
     nom: "« Ma page » v2",
     allume:

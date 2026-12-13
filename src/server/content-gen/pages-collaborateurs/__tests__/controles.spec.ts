@@ -88,3 +88,37 @@ describe("retenirSections", () => {
     ).toEqual({});
   });
 });
+
+describe("fidélité (lot 10) : fait daté, chiffré ou nommé absent des réponses", () => {
+  const origine = "J'aide les artisans de Lyon à choisir leurs outils.";
+  it("fait ajouté ⇒ fait_absent, la section garde l'origine", () => {
+    const r = retenirSections(
+      { presentation: origine },
+      {
+        presentation: "J'aide les artisans de Lyon à choisir leurs outils, comme chez Salesforce.",
+      },
+      { villePropre: "Lyon" },
+    );
+    expect(r.constats["presentation"]).toContain("fait_absent");
+    expect(r.retenues["presentation"]).toBe(origine);
+  });
+  it("faux positif : un fait donné dans une autre réponse n'est pas bloqué", () => {
+    const c = controlerSection(
+      "presentation",
+      origine,
+      "J'aide les artisans de Lyon à choisir leurs outils, avec Notion.",
+      { max: 800, villePropre: "Lyon", reponses: [origine, "Je travaille avec Notion."] },
+    );
+    expect(c).not.toContain("fait_absent");
+  });
+  it("« écrit par une IA » et « générés par des IA » ⇒ mention_ia", () => {
+    for (const t of ["Texte écrit par une IA.", "Des pages générées par des IA."]) {
+      expect(
+        controlerSection("presentation", origine, `${origine} ${t}`, {
+          max: 800,
+          villePropre: "Lyon",
+        }),
+      ).toContain("mention_ia");
+    }
+  });
+});

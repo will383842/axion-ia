@@ -19,6 +19,10 @@ import {
   CLAUSE_PAGE_EQUIPE,
   CRITERES_PHOTO,
 } from "@/features/apporteurs-reseau/page-equipe-regles";
+import {
+  ficheAUnePhotoUtilisable,
+  reprisePhotoEspaceProposee,
+} from "@/features/apporteurs-reseau/page-equipe-photo-espace";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { QUESTIONNAIRES, QUESTIONS_COMMUNES_V1 } from "@/lib/equipe/donnees";
 import { prisma } from "@/lib/prisma";
@@ -28,18 +32,20 @@ import { REDEMANDES_MA_PAGE_PAR_MOIS, debutDuMoisParis } from "@/server/equipe/t
 import { Coquille, EcranInvalide } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 
+import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
 import { FormulairePage } from "./FormulairePage";
 import { lienPageExemple } from "@/lib/equipe/page-exemple";
 import { lecteurPagesExemple } from "@/server/equipe/page-exemple-serveur";
 
 import { MaPageV2 } from "./MaPageV2";
 import { fabriquerQrPage } from "./qr-page";
+import { mapageSousTitre } from "../textes-espace";
 import { TEXTES_PAGE as T } from "./textes";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Ma page sur le site — Axion-IA.com" },
+  title: { absolute: "Ma page web — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
@@ -111,7 +117,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
     );
   }
 
-  // « Ma page » v2 (interrupteur `equipe.ma_page_v2`) : formulaire pour les états « à remplir » ; les autres
+  // « Ma page web » v2 (interrupteur `equipe.ma_page_v2`) : formulaire pour les états « à remplir » ; les autres
   // états gardent l'écran v1 tant que leurs fiches ne sont pas en ligne.
   if (await maPageV2Active()) {
     let vueV2 = await lireVuePageEquipeV2(dossier);
@@ -131,7 +137,9 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
     // « Modifier mes réponses » : le formulaire, pré-rempli depuis la dernière réponse envoyée.
     if (
       recherche["modifier"] === "1" &&
-      (vueV2.etat === "apercu_pret" || vueV2.etat === "apercu_repli")
+      (vueV2.etat === "apercu_pret" ||
+        vueV2.etat === "apercu_repli" ||
+        vueV2.etat === "en_relecture")
     ) {
       vueV2 = {
         ...vueV2,
@@ -145,6 +153,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
       vueV2.etat === "aucune" ||
       vueV2.etat === "brouillon" ||
       vueV2.etat === "refusee" ||
+      vueV2.etat === "non_retenue" ||
       vueV2.etat === "accord_a_renouveler" ||
       vueV2.etat === "retiree" ||
       vueV2.etat === "photo_a_refaire" ||
@@ -161,6 +170,12 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
           recherche={recherche}
           lienExemple={await lienPageExemple(lecteurPagesExemple())}
           redemande={await lireRedemande(dossier.id, vueV2.etat)}
+          choixRedaction={await interrupteurEquipeActif(CLES_EQUIPE.redactionChoix)}
+          reprisePhoto={await reprisePhotoEspaceProposee({
+            apporteurId: dossier.id,
+            brouillonAUnePhoto: (vueV2.brouillon ?? vueV2.preRemplissage)?.aUnePhoto === true,
+            ficheAUnePhoto: ficheAUnePhotoUtilisable(vueV2),
+          }).catch(() => false)}
         />
       );
     }
@@ -184,7 +199,9 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
       jeton={jeton}
       prenom={dossier.prenom}
       titre={T.titre}
+      sousTitre={mapageSousTitre}
     >
+      {vue.slug === null ? <BandeauPageWeb base={base} /> : null}
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{T.intro}</p>
 
       {phrase ? (

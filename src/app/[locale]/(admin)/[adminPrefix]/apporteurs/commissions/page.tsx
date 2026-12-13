@@ -59,6 +59,9 @@ import { ouvrirRibAVirerAction } from "@/features/apporteurs-reseau/actions-comm
 import { changementIbanActif } from "@/features/apporteurs-reseau/interrupteur-changement-iban";
 import { enrichirVirements } from "@/features/apporteurs-reseau/virement-compte";
 import { gardePage } from "@/server/auth/garde-page";
+import { BlocCommissionTest } from "@/components/admin/apporteurs/commissions/BlocCommissionTest";
+import { lireApporteursSignes } from "@/features/apporteurs-reseau/commission-test";
+import { commissionTestActive } from "@/features/apporteurs-reseau/interrupteur-commission-test";
 import type { StatutCommissionApporteur } from "../../../../../../../prisma/generated/client";
 
 export const dynamic = "force-dynamic";
@@ -202,6 +205,11 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   const enrichis = await enrichirVirements(virements, maintenant);
   const controleFin4 = changementIbanActif();
   const annee = maintenant.getUTCFullYear();
+  // Outil d'essai : super administrateur seul ET interrupteur allumé (éteint par défaut).
+  const apporteursDeTest =
+    commissionTestActive() && peutEngager(acces.role, "valider_prime")
+      ? await lireApporteursSignes()
+      : null;
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
@@ -224,6 +232,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
           </div>
         }
       />
+      {apporteursDeTest ? <BlocCommissionTest apporteurs={apporteursDeTest} /> : null}
       {sp.retour ? (
         <p role="status" className="admin-alert admin-alert-success">
           {sp.retour.slice(0, 300)}

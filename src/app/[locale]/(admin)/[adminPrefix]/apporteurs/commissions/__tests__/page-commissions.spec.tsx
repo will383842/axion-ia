@@ -32,6 +32,12 @@ vi.mock("@/features/apporteurs-reseau/actions-commissions", () => {
     marquerVerseAction: f,
   };
 });
+vi.mock("@/features/apporteurs-reseau/actions-commission-test", () => ({
+  creerCommissionTestAction: async () => undefined,
+}));
+vi.mock("@/features/apporteurs-reseau/commission-test", () => ({
+  lireApporteursSignes: async () => [{ id: "a1", libelle: "Alice Martin" }],
+}));
 vi.mock("@/features/apporteurs-reseau/actions-etablissement", () => ({
   deciderAttributionAction: async () => undefined,
 }));
@@ -192,6 +198,20 @@ describe("page des commissions", () => {
     const html = await rendre("secretaire");
     expect(html).not.toContain("Annuler la réalisation");
     expect(html).not.toContain("Suspendre la commission");
+  });
+
+  it("commission de test 1 € : cachée interrupteur éteint, visible super_admin interrupteur allumé, jamais pour un admin", async () => {
+    delete process.env.APPORTEUR_COMMISSION_TEST_ENABLED;
+    expect(await rendre("super_admin")).not.toContain("Créer la commission de test 1 €");
+    process.env.APPORTEUR_COMMISSION_TEST_ENABLED = "true";
+    try {
+      const html = await rendre("super_admin");
+      expect(html).toContain("Créer la commission de test 1 €");
+      expect(html).toContain("Alice Martin");
+      expect(await rendre("admin")).not.toContain("Créer la commission de test 1 €");
+    } finally {
+      delete process.env.APPORTEUR_COMMISSION_TEST_ENABLED;
+    }
   });
 
   it("un statut inconnu retombe sur l'onglet par défaut", async () => {

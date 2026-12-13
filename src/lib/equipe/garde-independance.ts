@@ -7,6 +7,10 @@ import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-texte
 export type ProfilTexte = "public" | "prive";
 
 export const VOCABULAIRE_PUBLIC_INTERDIT: ReadonlyArray<{ motif: RegExp; libelle: string }> = [
+  // Décision n° 63 : « indépendant » n'est permis que sur la page de recrutement (jamais sous cette garde).
+  { motif: /\bind[ée]pendante?s?\b/i, libelle: "« indépendant »" },
+  // Décision n° 57 : la marque s'écrit « Axion-IA.com », jamais « Axion-IA » seul.
+  { motif: /\bAxion-IA(?!\.com)/i, libelle: "« Axion-IA » sans « .com »" },
   { motif: /\bapporteurs?\s+d'affaires\b/i, libelle: "« apporteur d'affaires »" },
   { motif: /\bcommerciale?s?\b|\bcommerciaux\b/i, libelle: "« commercial »" },
   { motif: /\bsalari[ée](?:e)?s?\b/i, libelle: "« salarié »" },
@@ -28,6 +32,14 @@ export const VOCABULAIRE_PUBLIC_INTERDIT: ReadonlyArray<{ motif: RegExp; libelle
   { motif: /\bresponsable de\b/i, libelle: "« responsable de »" },
   { motif: /\brejoint notre [ée]quipe\b/i, libelle: "« rejoint notre équipe »" },
   { motif: /\bg[ée]n[ée]r[ée]e? par (?:l'|l’)?IA\b/i, libelle: "« générée par IA »" },
+  // Lot 10 (plan « Ma page web ») : le masculin, « une IA » et « rédigée par IA ».
+  {
+    motif:
+      /(?<![\p{L}\d])(?:g[ée]n[ée]r[ée]|r[ée]dig[ée]|[ée]crit|cr[ée][ée]|produit)e?s? par (?:l'|l’|une? |des )?(?:IA|intelligence artificielle)\b/iu,
+    libelle: "« généré / rédigé par une IA »",
+  },
+  { motif: /\bdepuis 2023\b/i, libelle: "« depuis 2023 »" },
+  { motif: /\baucun gain garanti\b/i, libelle: "« Aucun gain garanti »" },
 ];
 
 const GRENOBLE = "« Grenoble »";

@@ -42,10 +42,23 @@ export async function processJob(job: Job<EquipeTextesJobData>): Promise<void> {
     console.warn(`[pages-collaborateurs-worker] examen ${id} : ${issue}`);
     return;
   }
+  if (job.data.tache === "chef" || job.data.tache === "analyse_locale") {
+    // Lot 4 « Ma page web » : le worker connaît ces tâches AVANT que l'application ne les émette
+    // (AGENTS.md, contrat app ↔ worker). Interrupteur éteint = la ligne en_attente passe à eteinte, aucune autre écriture, aucun appel au modèle.
+    const { executerTacheAgent } =
+      await import("@/server/content-gen/pages-collaborateurs/taches-agents");
+    const issue = await executerTacheAgent(job.data.tache, job.data.ameliorationId);
+    console.warn(`[pages-collaborateurs-worker] ${job.data.tache} : ${issue}`);
+    return;
+  }
   console.warn("[pages-collaborateurs-worker] tâche inconnue ignorée");
 }
 
 let workerInstance: Worker<EquipeTextesJobData> | null = null;
+let minuteurReprise: NodeJS.Timeout | null = null;
+
+/** Lot 6 : toutes les 10 min, relance une tâche `chef` perdue (éteint par défaut : l'interrupteur est relu à chaque passage). */
+const INTERVALLE_REPRISE_MS = 10 * 60_000;
 
 export function startPagesCollaborateursWorker(): Worker<EquipeTextesJobData> {
   if (workerInstance) return workerInstance;
@@ -59,6 +72,30 @@ export function startPagesCollaborateursWorker(): Worker<EquipeTextesJobData> {
     lockDuration: 120_000,
     removeOnComplete: { count: 200 },
     removeOnFail: { count: 200 },
+  });
+  minuteurReprise ??= setInterval(() => {
+    void import("@/server/equipe/chef/reprise-perdue")
+      .then(async ({ reprendreChefsPerimes }) => {
+        const { alerterPageEquipeBloquee } =
+          await import("@/features/apporteurs-reseau/alerte-telegram");
+        const { lireIdentiteAlerte } = await import("@/server/equipe/chef/identite-alerte");
+        await reprendreChefsPerimes({
+          alerter: async (memberId, cause) => {
+            const { prenom, nom } = await lireIdentiteAlerte(memberId);
+            return alerterPageEquipeBloquee({ memberId, prenom, nom, cause });
+          },
+        });
+      })
+      .catch(() =>
+        console.warn("[pages-collaborateurs-worker] reprise des tâches perdues : erreur"),
+      );
+  }, INTERVALLE_REPRISE_MS);
+  minuteurReprise.unref();
+  // Arrêt du worker (SIGTERM) : la reprise des tâches perdues s'arrête avec lui.
+  workerInstance.on("closing", () => {
+    if (minuteurReprise) clearInterval(minuteurReprise);
+    minuteurReprise = null;
+    workerInstance = null;
   });
   workerInstance.on("failed", (job, err) => {
     console.error(`[pages-collaborateurs-worker] job ${job?.id} failed`);

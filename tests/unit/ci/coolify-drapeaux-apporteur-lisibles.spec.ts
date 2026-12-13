@@ -35,6 +35,7 @@ describe("drapeaux APPORTEUR_* : posables, déclarés, lisibles", () => {
   it("la liste fermée contient bien des drapeaux APPORTEUR_* (le test ne tourne pas à vide)", () => {
     expect(apporteur).toContain("APPORTEUR_CARTE_VISITE_ENABLED");
     expect(apporteur).toContain("APPORTEUR_SUPPORTS_FICHES_ENABLED");
+    expect(apporteur).toContain("APPORTEUR_KIT_RESEAUX_ENABLED");
   });
 
   it.each(apporteur)("%s figure dans src/env.ts", (cle) => {
@@ -44,4 +45,13 @@ describe("drapeaux APPORTEUR_* : posables, déclarés, lisibles", () => {
   it.each(apporteur)("%s est lisible par coolify-lire-drapeaux.yml", (cle) => {
     expect(clesLues()).toContain(cle);
   });
+});
+
+describe("drapeaux du design V10 de l'espace : lisibles", () => {
+  it.each(["APPORTEUR_ESPACE_V10_ENABLED", "APPORTEUR_ESPACE_V10_PILOTES"])(
+    "%s est lisible par coolify-lire-drapeaux.yml",
+    (cle) => {
+      expect(clesLues()).toContain(cle);
+    },
+  );
 });

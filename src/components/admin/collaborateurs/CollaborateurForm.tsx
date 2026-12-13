@@ -107,13 +107,32 @@ export function messagePhotosNonSupprimees(n: number): string {
   return `Données effacées, mais ${n} fichiers photo n'ont pas pu être supprimés du disque : à supprimer à la main.`;
 }
 
+/**
+ * Le rechargement qui suit un refus change la version de la fiche, donc la clé du formulaire, donc
+ * l'état local est perdu : le message du refus disparaissait avec lui (premier clic « sans effet »).
+ * On le garde ici, le temps du remontage, et le formulaire neuf le reprend une seule fois.
+ */
+let refusEnAttente: { id: string; message: string } | null = null;
+function garderRefus(id: string | undefined, message: string): void {
+  if (id) refusEnAttente = { id, message };
+}
+function reprendreRefus(id: string | undefined): string | null {
+  const r = refusEnAttente;
+  if (!id || r === null || r.id !== id) return null;
+  refusEnAttente = null;
+  return r.message;
+}
+
 export function CollaborateurForm({
   initial,
   modeValidation = false,
   textes,
   categories,
+  ficheDApporteur = false,
 }: {
   initial: FicheInitiale;
+  /** Fiche liée à un apporteur : la note de refus lui est envoyée par e-mail et affichée dans son espace. */
+  ficheDApporteur?: boolean;
   /** F2 : catégories ouvertes (liste figée ∪ types actifs de la base), lues par la page. Absent : liste figée. */
   categories?: ReadonlyArray<{ slug: string; libelle: string }> | undefined;
   /** Fiche v2 : textes de la page, section par section (CON-1b). */
@@ -125,7 +144,7 @@ export function CollaborateurForm({
   const [f, setF] = useState(initial);
   const [lieux, setLieux] = useState<LieuTrouve[]>([]);
   const [recherche, setRecherche] = useState("");
-  const [erreur, setErreur] = useState<string | null>(null);
+  const [erreur, setErreur] = useState<string | null>(() => reprendreRefus(initial.id));
   const [champs, setChamps] = useState<Record<string, string>>({});
   const [info, setInfo] = useState<string | null>(null);
   const [avertissement, setAvertissement] = useState<string | null>(null);
@@ -193,7 +212,10 @@ export function CollaborateurForm({
         setErreur(r.erreur ?? "Échec.");
         setChamps(r.champs ?? {});
         // Une décision peut avoir enregistré les modifications avant de refuser : version à jour.
-        if (modeValidation) router.refresh();
+        if (modeValidation) {
+          garderRefus(f.id, r.erreur ?? "Échec.");
+          router.refresh();
+        }
         return;
       }
       setInfo(message);
@@ -259,6 +281,7 @@ export function CollaborateurForm({
       if (!r.ok) {
         setErreur(r.erreur ?? "Échec.");
         setChamps(r.champs ?? {});
+        garderRefus(f.id, r.erreur ?? "Échec.");
         router.refresh();
         return;
       }
@@ -675,6 +698,11 @@ export function CollaborateurForm({
                 maxLength={2000}
                 onChange={(e) => setNoteRefus(e.target.value)}
               />
+              {ficheDApporteur ? (
+                <span className="text-sm">
+                  Ce mot est envoyé à la personne par e-mail et affiché dans son espace.
+                </span>
+              ) : null}
             </label>
             <AdminButton
               type="button"

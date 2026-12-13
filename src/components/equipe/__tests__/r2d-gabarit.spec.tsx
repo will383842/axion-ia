@@ -3,6 +3,7 @@
  * fictives (une par catégorie). Les mots interdits se cherchent dans le TEXTE rendu, jamais dans
  * le HTML brut (les attributs contiennent des `%` légitimes).
  */
+import { sansRegleRemboursement } from "@/content/__tests__/helpers-regle-remboursement";
 import { renderSansStyle } from "./sans-style";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -188,7 +189,8 @@ function verifierGabarit(c: Cas) {
   // Mots et classes interdits, dans le TEXTE rendu ; classes dans le HTML.
   const t = texte(racine);
   expect(t).not.toMatch(/Grenoble|freelance|Aucun gain garanti/i);
-  expect(t).not.toMatch(/[%€]/);
+  // Le seul « € » admis est le seuil de la règle de remboursement, dite mot pour mot.
+  expect(sansRegleRemboursement(t)).not.toMatch(/[%€]/);
   expect(racine.innerHTML).not.toMatch(
     /text-primary|bg-primary|ring-primary|halo-cool|accent-purple|mocha-rich/,
   );

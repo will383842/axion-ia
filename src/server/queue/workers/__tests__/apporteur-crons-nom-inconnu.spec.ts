@@ -68,6 +68,8 @@ describe("🔴 apporteur-crons : la liste des noms connus est liée au type", ()
       [
         "demandes-pages",
         "demandes-reprise",
+        "contact-auto",
+        "contacts-reponses-entrantes",
         "emails-zoho-envoyes",
         "invitation-auto",
         "releve-mensuel",
@@ -75,6 +77,7 @@ describe("🔴 apporteur-crons : la liste des noms connus est liée au type", ()
         "reponses-entrantes",
         "reseau-facturation",
         "reseau-quotidien",
+        "sonde-livraison",
       ].sort(),
     );
   });

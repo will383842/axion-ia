@@ -10,6 +10,7 @@ import {
   aujourdhuiParis,
   capture,
   emailsCaptures,
+  remplirPersonneEtAdresse,
   refuserCookies,
   semer,
   siretDe,
@@ -26,13 +27,14 @@ test.use({ viewport: { width: 1280, height: 900 } });
 async function remplir(page: Page, siret: string, nom: string, extra: Record<string, string> = {}) {
   await page.getByLabel("Numéro SIRET de l'établissement", { exact: false }).first().fill(siret);
   await page.getByLabel("Nom de l'entreprise", { exact: false }).first().fill(nom);
-  await page.locator('input[name="personneNom"]').fill("Dupont Fictif");
+  await remplirPersonneEtAdresse(page);
   await page.locator('input[name="personneFonction"]').fill("Directrice");
   await page
     .locator('input[name="personneEmail"]')
     .fill(extra["email"] ?? "contact.fictif@exemple.invalid");
   await page.locator('input[name="personneTelephone"]').fill(extra["tel"] ?? "0639980001");
   await page.locator('input[name="dateContact"]').fill(extra["date"] ?? aujourdhuiParis());
+  await page.locator('input[name="prevenue"]').check(); // lot 4 : case obligatoire
 }
 
 let a: ApporteurSeme;

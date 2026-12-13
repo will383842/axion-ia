@@ -148,7 +148,22 @@ Source de vérité : `_AUDIT/AUDIT-WEB-VITALS-2026-BUDGETS.md`.
 
 - **🔵 2026-11-27 (CI rapide, PR 1).** Le goulot est la file, pas la durée d'un run : ce qui compte est le nombre de minutes-machine par PR. Gate A rouge sur une PR **prête** ou en file de fusion ⇒ le job `coupe-circuit` annule le run (couverture et Gate B s'arrêtent, leurs verdicts rendent rouge) : les tests et l'E2E ne sont plus rendus dans la même passe que Gate A. Jamais sur `schedule`.
 - Gate A met en cache ESLint, Prettier et `tsconfig.tsbuildinfo` (clé = lockfile + configs, `--cache-strategy content`) ; le passage quotidien tourne **sans cache**. Une règle ESLint typée ferait sortir le cache ESLint.
-- Gate B : l'attente du nettoyage disque est après l'installation de Playwright, toujours avant `.next` et le build. Verrouillé par `tests/unit/ci/coupe-circuit-ne-rend-jamais-vert.spec.ts` et `gate-a-caches-surs.spec.ts`.
+- Gate B : l'attente du nettoyage disque est après l'installation de Playwright, toujours avant `.next` et le build. Depuis le 2026-12-11 les runners font 145 Go dont 86 Go libres (run 48667196537) : le nettoyage ne s'exécute que s'il reste moins de 40 Go libres, sinon le marqueur `/tmp/liberation-disque.fini` est posé tout de suite et l'attente dure moins de 2 s. Verrouillé par `tests/unit/ci/coupe-circuit-ne-rend-jamais-vert.spec.ts` et `gate-a-caches-surs.spec.ts`.
+
+- **🔵 2026-12-09 (discipline de PR, file des runners saturée : 352 runs de `ci.yml` en 24 h, 41 % annulés par un push).** Ouvrir la PR en **brouillon**, pousser tous les commits, passer en « prête » **une seule fois**.
+- Pas d'update-branch ni de rebase inutile (`strict: false`) ; ne pas pousser pendant que la CI tourne (un push annule le run).
+- `merge_group` est **inactif** sur un dépôt de compte personnel (pas de file de fusion possible).
+- Gate B : « Poids du bundle » et « Poids par page de l'espace apporteur » tournent **juste après « Build »**, avant Playwright : un cliquet dépassé rougit en minutes, pas après ~20 min d'E2E. Toujours bloquantes.
+
+- **🔵 2026-12-13 (CI complète ≈ 22 min, 37 le 10/12).** Gate A couverture en 4 morceaux ; Gate B = un build puis 4 tranches Playwright découpées PAR CHEMIN.
+- **Gate 0 · forme** (#3639) : Prettier + ESLint sur les fichiers de la PR. Forme rouge ⇒ le run est annulé en 2-3 min ; ne rend jamais un contexte exigé vert. Avant de passer « prête » : `prettier --write` avec la version du dépôt (3.9.6).
+- Robot de mesure quotidien `mesure-ci.yml` (#3635) : durées de la CI relevées chaque jour.
+
+## Pré-contrôle avant PR (lot L7, 2026-12-11)
+
+- `pnpm pre-pr` (`scripts/ci/pre-pr.sh`) se lance en **routine cloud**, sur la branche de travail, **avant `gh pr ready`** (jamais sur un PC à court de mémoire : il fait `pnpm install` et peut construire le site). Base : `origin/main` (variable `PRE_PR_BASE`).
+- Il rejoue, sur les fichiers touchés : Prettier, ESLint, types (si 13 Go de mémoire disponible), les gardes statiques de Gate A (liste lue dans `ci.yml`, vide = rouge), Vitest lié aux fichiers (plus les tests qui lisent des fichiers si le diff touche `.github`, `package.json`, `*.md`, `docs`, `prisma`), et `next build` + `bundle:check` + `bundle:apporteur` (si le diff touche le code du site et 14 Go libres).
+- Résumé en trois listes OK / ROUGE / NON JOUÉ, code de sortie 1 s'il y a du rouge. **Indicatif : ne remplace aucune gate, la CI fait foi.**
 
 ## Build externalisé GitHub Actions + stubs Prisma/Redis (ADR 0026)
 
@@ -200,11 +215,12 @@ En outre, `src/server/exporters/knowledge-rss.ts` + `knowledge-sitemap.ts` font 
 > ci-dessous est l'ancienne mesure du 2026-09-03**, gardée comme historique.
 >
 > **L'avertissement « fusionner pendant un build en vol le TUE » n'est plus vrai pour une
-> fusion** : depuis le 2026-10-08 une fusion ne déclenche aucun run (cf. plus bas), et
-> `_FILE-FUSION/fusion.ps1` ne teste plus les déploiements en vol (le commentaire d'en-tête du
-> script, ligne 4, est périmé). Seul subsiste : le job `build` porte
-> `cancel-in-progress: true` dans le groupe `build-<workflow>-<ref>`, donc **lancer un second run
-> sur `main` (créneau ou `gh workflow run`) pendant qu'un build tourne annule le premier**.
+> fusion** : depuis le 2026-12-13 chaque fusion déclenche un passage, mais `precheck` le saute
+> si un run plus ancien est en cours (cf. plus bas), et `_FILE-FUSION/fusion.ps1` ne teste plus
+> les déploiements en vol (le commentaire d'en-tête du script, ligne 4, est périmé). Seul
+> subsiste : le job `build` porte `cancel-in-progress: true` dans le groupe
+> `build-<workflow>-<ref>`, donc **lancer un second run sur `main` (`gh workflow run`) pendant
+> qu'un build tourne annule le premier**.
 
 Ce paragraphe a annoncé « Job `build` (~25 min) » jusqu'au 2026-09-03. **C'est faux d'un
 facteur deux**, et mesuré sur **trois runs**, par **deux sessions indépendantes**, en lisant
@@ -266,27 +282,24 @@ curl -sI https://axion-ia.com/fr | grep -i x-axion-build-sha
 La cause est structurelle (SSG de 17 629 routes), pas imputable à une PR : #947 était du
 code serveur, 29 fichiers, aucune route nouvelle.
 
-### 🕛 Depuis le 2026-10-08 : mise en ligne À HEURES FIXES (décision de Will)
+### 🕛 Depuis le 2026-12-13 : mise en ligne À CHAQUE FUSION sur `main`, PAR LOTS (#3640 ; `push` sur `main`, cron `3-59/10 * * * *` UTC en filet de secours, `workflow_dispatch` pour l'urgence) — décision de Will
 
-**Une fusion sur `main` ne déclenche plus de déploiement.** Le workflow tourne à
-**12 h, 17 h et 22 h, heure de Paris** — plus, depuis le 2026-10-18 (décision de Will), trois
-créneaux de nuit à **1 h 07, 3 h 07 et 5 h 07** (crons UTC doublés été/hiver ; le cron de
-23:07 UTC, 1 h 07 d'été, appartient à la veille : `precheck` gère le passage de minuit), filtrés par le job
-`precheck`, qui saute aussi le créneau si la prod sert déjà le dernier commit), ou à la
-demande : `gh workflow run deploy-coolify.yml` (seulement quand Will le demande).
+**Pourquoi** : GitHub ne déclenche presque plus les `schedule` du dépôt (4 passages planifiés constatés sur ~490 attendus en une journée) ; le cron seul ne mettait plus rien en ligne. Le déclencheur `push` sur `main` est donc le déclencheur principal ; le cron reste un filet.
 
-Conséquences : **on fusionne à toute heure, sans réserver de créneau** — plus aucune
-fusion ne tue un build. Tout ce qui précède sur la famine et les créneaux de fusion
-décrit l'ancien régime (déclencheur `push`) ; la durée du build (47-56 min
-mesurés en septembre, 17-24 min mesurés le 2026-10-17, voir plus haut) et la
-fenêtre app/worker restent vraies **à partir du lancement du créneau**. Pour savoir
-quand un code atterrit : au prochain créneau, + la durée du build + celle du job `deploy`
-(non remesuré en octobre ; ~55 min au total en septembre). Verrouillé par
-`tests/unit/ci/deploiement-a-heures-fixes.spec.ts`.
+**Durée** : code en ligne ≈ 23 min après la fusion ; ~45 min pour le workflow entier (Lighthouse, préchauffage et IndexNow suivent, sans rien bloquer depuis le commit 01eb748).
+
+**Règles de Will, tenues par le job `precheck`** (verrouillées par `tests/unit/ci/deploiement-a-heures-fixes.spec.ts`) :
+
+- **Pas une mise en ligne par fusion** : un seul déploiement à la fois. Si un run PLUS ANCIEN est en cours ou en file (hors queue Lighthouse une fois site + worker en ligne), le run de la fusion est SAUTÉ en quelques secondes. Un build en cours n'est **jamais tué** (le groupe `build-*` annule, mais `precheck` empêche tout chevauchement ; pas de `concurrency` au niveau du workflow, qui tiendrait le groupe pendant Lighthouse).
+- **Aucune fusion perdue** : le job `relance` (après site ET worker réussis) relance un passage (`gh workflow run`, `relance=true`, mêmes contrôles) si `main` a avancé depuis le commit déployé. Un seul passage en attente, toujours le plus récent : `main` est linéaire, il emporte tout le lot.
+- Sauté aussi si la prod sert déjà `main`, ou si un passage (planifié ou à la fusion) a déjà échoué sur ce SHA.
+- **Une seule migration par mise en ligne** : si plus d'un dossier `prisma/migrations/*` est nouveau entre la prod et le commit, `precheck` ÉCHOUE avec un message (run rouge, build sauté, alerte Telegram). Choix : échec net plutôt que « déployer jusqu'à la première migration », qui exigerait de construire un commit intermédiaire. Une migration par lot. Déblocage : fusionner par lots d'une migration, ou lancement manuel `gh workflow run deploy-coolify.yml` (sur demande de Will ; il ne passe par aucun contrôle).
+
+Conséquences : fusionner à toute heure ; la mise en ligne part dès que la précédente est finie. Tout ce qui précède sur la famine et les créneaux fixes décrit les anciens régimes ; la durée du build (47-56 min en septembre, 17-24 min le 2026-10-17) et la fenêtre app/worker restent vraies à partir du lancement.
 
 ### Pipeline complet
 
-1. Créneau (12 h / 17 h / 22 h, + 1 h 07 / 3 h 07 / 5 h 07) ou `gh workflow run deploy-coolify.yml` → workflow `.github/workflows/deploy-coolify.yml` (avant le 2026-10-08 : `git push main`)
+1. Fusion sur `main` (filtrée par `precheck`), filet planifié ou `gh workflow run deploy-coolify.yml` → workflow `.github/workflows/deploy-coolify.yml`
 2. **Job `build`** (⚠️ **17-24 min mesurés le 2026-10-17** ; 47-56 min en septembre — voir ci-dessus) :
    - Free disk space agressif (~75 GB free)
    - `docker build axionia/Dockerfile` avec build-args stubs

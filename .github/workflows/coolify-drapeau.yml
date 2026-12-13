@@ -65,6 +65,9 @@ on:
           # Salon Telegram « Questionnaire audit » (identifiant, ex. -1001234567890). Sans lui :
           # Clients, puis Système. Cible : worker.
           - "TELEGRAM_CHAT_ID_QUESTIONNAIRE_AUDIT"
+          # Salon Telegram « 💬 Message apporteur » (identifiant, ex. -5458205056). Sans lui : repli sur
+          # commercial-memo. Cible : les deux (le site reçoit les demandes d'aide, le worker relève les e-mails).
+          - "TELEGRAM_CHAT_ID_MESSAGES_APPORTEURS"
           # Boîte d'Axion IA qui reçoit les essais (« M'envoyer un essai »). Cible : les deux.
           - "QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI"
           # Synchro du dossier client avec le CRM Pro (2026-10-26). Valeurs : true | false.
@@ -72,6 +75,10 @@ on:
           # RENVOIE le code NAF (cible : site, route signée). Aucune suppression propagée.
           - "CRM_SYNC_DOSSIER_ENABLED"
           - "CRM_INBOUND_DOSSIER_ENABLED"
+          # En-têtes de fil des réponses écrites à la main (lot L4f) : `Message-ID` calculé, `In-Reply-To` /
+          # `References`, nom d'expéditeur. Lu par le WORKER d'e-mails seulement. Cible : worker. ÉTEINT par
+          # défaut ; à allumer après une sonde manuelle prouvant que le relais garde notre `Message-ID`.
+          - "REPONSES_ENTETES_FIL"
           # Parcours viral — guides par réseau (docs/guides-reseau-interrupteurs.md). Cible : site seulement
           # (lus par le conteneur app). Valeurs : true | false. Aucune donnée personnelle.
           # OPPOSITIONS_RESEAU_ENABLED s'allume AVANT GUIDES_RESEAU_ENABLED et ne s'éteint JAMAIS sauf
@@ -127,6 +134,7 @@ on:
           # Cible : site seulement. Valeurs : true | false. ÉTEINTS par défaut.
           - "APPORTEUR_CARTE_VISITE_ENABLED"
           - "APPORTEUR_SUPPORTS_FICHES_ENABLED"
+          - "APPORTEUR_KIT_RESEAUX_ENABLED"
           # Écriture plus lisible des contenus générés (#2410). Lue au démarrage du worker : cible les-deux.
           # Valeurs : true | false. ÉTEINT par défaut.
           - "CONTENU_LISIBILITE_V2"
@@ -215,6 +223,15 @@ on:
           # réservation d'appel, onglet Prospects). La purge à 13 mois du worker ne lit PAS le drapeau : elle
           # tourne toujours, même éteint. Cible « site ». Valeurs : true | false. ÉTEINT par défaut. Aucun secret.
           - "PROSPECTS_ARRIVEE_ENABLED"
+          # Relevé des réponses des CONTACTS du site dans la boîte Zoho (lot L5b, échanges console) : lu par le
+          # WORKER seulement (job `contacts-reponses-entrantes`). Cible : worker. Valeurs : true | false. ÉTEINT par
+          # défaut. À allumer après les lots L4f et L5a en ligne et `REPONSES_ENTETES_FIL` ; garde le texte entier
+          # des réponses reçues, chiffré (docs/guides-reseau-interrupteurs.md). Aucun secret.
+          - "CONTACTS_REPONSES_RECUES_ENABLED"
+          # Sonde de livraison quotidienne (lot L4e) : envoie un message de contrôle à la boîte de la sonde et lit
+          # ses en-têtes (SPF, DKIM, DMARC, Message-ID, délai). Lu par le WORKER seulement : cible « worker ».
+          # Valeurs : true | false. ÉTEINT par défaut. Exige l'alias Zoho de la sonde (docs/guides-reseau-interrupteurs.md).
+          - "SONDE_LIVRAISON_ENABLED"
       valeur:
         description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS, ORIGINES_SUIVANTES_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
         required: false
@@ -303,6 +320,9 @@ jobs:
           if [[ "$CLE" =~ ^APPORTEUR_(CHALLENGES_(CONSOLE|ESPACE)|CHANGEMENT_IBAN|CARTE_VISITE|SUPPORTS_FICHES)_ENABLED$ ]] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
+          if [ "$CLE" = "REPONSES_ENTETES_FIL" ] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
           if [ "$CLE" = "GUIDES_RESEAU_FABRIQUE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
@@ -311,6 +331,9 @@ jobs:
           fi
           if [ "$CLE" = "CONFIRMATIONS_PAGE_GUIDE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "SONDE_LIVRAISON_ENABLED" ] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           # Guides réseaux : le catalogue est lu par le site seulement ; la livraison et les adresses d'essai
           # par le site ET le worker (le rattrapage du worker appelle resoudreGuide).
@@ -373,6 +396,11 @@ jobs:
           if [ "$CLE" = "PROSPECTS_ARRIVEE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
+          # Réponses des contacts : relevé du worker seulement (le site ne lit jamais ce drapeau). Poser « les-deux »
+          # redéploierait le site pour rien (fenêtre app ↔ worker rouverte).
+          if [ "$CLE" = "CONTACTS_REPONSES_RECUES_ENABLED" ] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
           if [ "$CLE" = "ORIGINES_SUIVANTES_DEPUIS" ] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
@@ -390,7 +418,7 @@ jobs:
             if [ "$depuis" -gt "$(( $(date -u +%s) + 366 * 86400 ))" ]; then
               echo "::error::Refus : $VALEUR dépasse l'heure du run de plus de 366 jours (faute de frappe probable)."; exit 1
             fi
-          elif [ "$CLE" = "TELEGRAM_CHAT_ID_QUESTIONNAIRE_AUDIT" ]; then
+          elif [ "$CLE" = "TELEGRAM_CHAT_ID_QUESTIONNAIRE_AUDIT" ] || [ "$CLE" = "TELEGRAM_CHAT_ID_MESSAGES_APPORTEURS" ]; then
             [[ "$VALEUR" =~ ^-?[0-9]+$ ]] || { echo "::error::Identifiant de salon Telegram attendu"; exit 1; }
           elif [ "$CLE" = "GUIDES_RESEAU_ESSAI_ADRESSES" ]; then
             # Jamais l'adresse d'une personne réelle : seul le domaine d'Axion IA passe. Vide = retirer.

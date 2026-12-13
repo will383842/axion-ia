@@ -28,9 +28,13 @@ const db = vi.hoisted(() => ({
 const revalider = vi.hoisted(() => vi.fn(async (_slug: string) => true));
 const signaler = vi.hoisted(() => vi.fn());
 const alerte = vi.hoisted(() => vi.fn(async (_a: { jobId: string }) => true));
+const vider = vi.hoisted(() => vi.fn(async (_id: string) => undefined));
+const signalerRetrait = vi.hoisted(() => vi.fn(async (..._a: unknown[]) => true));
 const dejaEnvoyeMock = vi.hoisted(() => vi.fn(async (_j: string) => false));
 
 vi.mock("@/lib/equipe/revalider-distant", () => ({ revaliderFicheDepuisLeWorker: revalider }));
+vi.mock("../page-equipe-brouillon-vidage", () => ({ viderBrouillon: vider }));
+vi.mock("@/lib/equipe/signaler-retrait", () => ({ signalerRetraitAuxMoteurs: signalerRetrait }));
 vi.mock("../alerte-interne", () => ({ alerteInterne: alerte }));
 vi.mock("../commissions", () => ({ dejaEnvoye: dejaEnvoyeMock }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: signaler }));
@@ -195,6 +199,57 @@ beforeEach(() => {
   db.evenementsCasses = false;
   revalider.mockClear();
   signaler.mockClear();
+  vider.mockClear();
+  signalerRetrait.mockClear();
+});
+
+describe("B2/B3 : brouillon « Ma page » vidé et retrait signalé aux moteurs", () => {
+  it.each(["personne", "fin_contrat", "retrait_reseau", "purge"] as const)(
+    "motif %s : le brouillon (fichier privé) est vidé et le retrait est signalé",
+    async (motif) => {
+      db.membres.push(fiche());
+      await retirerPageEquipeDeLApporteur("APP1", motif, { dateEffet: MAINT, maintenant: MAINT });
+      expect(vider).toHaveBeenCalledWith("APP1");
+      expect(signalerRetrait).toHaveBeenCalledWith("camille", expect.any(Array));
+    },
+  );
+
+  it("purge RGPD sans fiche : le brouillon est tout de même vidé (il tient à l'apporteur, pas à la fiche)", async () => {
+    expect(await retirerPageEquipeDeLApporteur("APP9", "purge", { maintenant: MAINT })).toEqual({
+      etat: "aucune_fiche",
+    });
+    expect(vider).toHaveBeenCalledWith("APP9");
+    expect(signalerRetrait).not.toHaveBeenCalled();
+  });
+
+  it("fin de contrat pas encore effective : rien n'est vidé ni signalé", async () => {
+    db.membres.push(fiche());
+    const futur = new Date(MAINT.getTime() + 10 * JOUR);
+    expect(
+      await retirerPageEquipeDeLApporteur("APP1", "fin_contrat", {
+        dateEffet: futur,
+        maintenant: MAINT,
+      }),
+    ).toEqual({ etat: "pas_encore" });
+    expect(vider).not.toHaveBeenCalled();
+    expect(signalerRetrait).not.toHaveBeenCalled();
+  });
+
+  it("une panne du vidage ou du signalement ne fait jamais échouer le retrait", async () => {
+    db.membres.push(fiche());
+    vider.mockRejectedValueOnce(new Error("disque"));
+    signalerRetrait.mockRejectedValueOnce(new Error("réseau"));
+    const r = await retirerPageEquipeDeLApporteur("APP1", "personne", { maintenant: MAINT });
+    expect(r).toMatchObject({ etat: "retiree", ecritures: true });
+  });
+
+  it("aucune suppression de personne : le vidage ne touche que le brouillon (l'original privé de la fiche reste)", async () => {
+    const f = fiche();
+    db.membres.push(f);
+    await retirerPageEquipeDeLApporteur("APP1", "purge", { maintenant: MAINT });
+    expect(existsSync(f.photoStoragePath as string)).toBe(true);
+    expect(vider).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("retirerPageEquipeDeLApporteur", () => {

@@ -1,79 +1,92 @@
-// « MES SUPPORTS » en trois familles : à remettre à un client, pour moi, à imprimer. Le corps de la page,
-// partagé entre l'espace de l'apporteur et la vue administrateur (lecture seule). Composant SERVEUR, aucun
-// JavaScript client : la recherche est un `<form method="get">` natif, les replis sont des `<details>`.
+// « MES SUPPORTS » : des VISUELS d'abord, tout de suite, sans rien déplier. Chaque fiche en miniature (première
+// page) avec « Télécharger le PDF » dessous ; la carte de visite recto et verso ; les bannières et photos de profil
+// par réseau. Les conseils (impression, remise) sont repliés en bas, dans « Conseils ».
+// Partagé entre l'espace de l'apporteur et la vue administrateur (lecture seule). Composant SERVEUR, aucun
+// JavaScript client : la recherche est un `<form method="get">` natif, le repli un `<details>`.
 // La liste des fiches vient du catalogue (`supports/catalogue.ts`) : rien n'est écrit en dur ici.
-// Hauteurs de carte libres mais sans image : CLS nul.
+// Images : miniatures statiques (CDN) à dimensions fixes, la première chargée tout de suite, les autres à la
+// demande ; CLS nul ; jamais plus larges que l'écran.
 
 import {
+  CLE_AFFICHE_JOURNEE_IA,
+  FAMILLES_SUPPORTS,
   familleDe,
   fichesAffichables,
   fichesCorrespondantes,
   formatLibelle,
   type SupportCatalogue,
 } from "@/features/apporteurs-reseau/supports/catalogue";
+import {
+  HAUTEUR_MINIATURE,
+  LARGEUR_MINIATURE,
+  cheminMiniature,
+} from "@/features/apporteurs-reseau/supports/miniatures";
+import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
+import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
 import { estConsole, lienDocument, lienOnglet, type ContexteEspace } from "./contexte";
 import { LienInerte } from "./LienInerte";
 import { MES_SUPPORTS as T } from "./textes-mes-supports";
+import { BOUTON_TELECHARGER, VisuelsReseaux } from "./VisuelsReseaux";
 
 const BOUTON =
-  "border-terracotta text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center rounded-xl border-2 px-5 text-[18px] font-bold";
-const CARTE = "bg-paper border-border flex min-w-0 flex-col rounded-2xl border p-5";
+  "border-terracotta text-terracotta-deep inline-flex min-h-[48px] items-center rounded-xl border-2 px-5 text-[18px] font-bold";
+const CARTE = "bg-paper border-border flex min-w-0 flex-col gap-3 rounded-2xl border p-4";
+const GRILLE = "mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-5";
+const H2 = "font-serif text-[26px] leading-tight font-medium scroll-mt-20";
 
 function Pastille(): React.JSX.Element {
   return (
-    <span className="bg-mocha text-mocha-fg mb-2 inline-block self-start rounded-full px-3 py-1 text-[16px] font-bold">
+    <span className="bg-mocha text-mocha-fg inline-block self-start rounded-full px-3 py-1 text-[18px] font-bold">
       {T.pourVousSeul}
     </span>
   );
 }
 
-function Carte({
-  titre,
-  quand,
-  pourQui,
-  format,
-  lien,
-  texteLien,
-  pourVousSeul,
-  nouvelOnglet,
+function CarteFiche({
+  f,
+  ctx,
+  prioritaire,
 }: {
-  titre: string;
-  quand: string | null;
-  pourQui: string | null;
-  format: string;
-  lien: string | null;
-  texteLien: string;
-  pourVousSeul: boolean;
-  nouvelOnglet: boolean;
+  f: SupportCatalogue;
+  ctx: ContexteEspace;
+  prioritaire: boolean;
 }): React.JSX.Element {
+  const lien = lienDocument(ctx, `/supports/fiche/${f.cle}/pdf`);
   return (
-    <li className={CARTE} data-carte-support="">
-      {pourVousSeul ? <Pastille /> : null}
-      <h3 className="font-serif text-[22px] leading-snug font-medium">{titre}</h3>
-      {quand ? (
-        <p className="mt-2 text-[18px] leading-relaxed">
-          <span className="font-bold">{T.quand}</span> {quand}
-        </p>
-      ) : null}
-      {pourQui ? (
-        <p className="mt-1 text-[18px] leading-relaxed">
-          <span className="font-bold">{T.pourQui}</span> {pourQui}
-        </p>
-      ) : null}
-      <p className="text-fg-soft mt-1 text-[18px]">{format}</p>
+    <li className={CARTE} data-carte-support="" data-fiche={f.cle}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={cheminMiniature(f.cle)}
+        alt={`Première page : ${f.titre}`}
+        width={LARGEUR_MINIATURE}
+        height={HAUTEUR_MINIATURE}
+        loading={prioritaire ? "eager" : "lazy"}
+        decoding="async"
+        {...(prioritaire ? { fetchPriority: "high" as const } : {})}
+        data-miniature={f.cle}
+        className="border-border block h-auto w-full max-w-full rounded-lg border object-cover object-top"
+        style={{ aspectRatio: `${LARGEUR_MINIATURE} / ${HAUTEUR_MINIATURE}` }}
+      />
+      {familleDe(f) === "pour-moi" ? <Pastille /> : null}
+      <h3 className="font-serif text-[22px] leading-snug font-medium">{f.titre}</h3>
+      <p className="text-fg-soft text-[18px] leading-snug">
+        {f.quand} <span className="whitespace-nowrap">· {formatLibelle(f)}</span>
+      </p>
       <div className="mt-auto">
         {lien ? (
           <a
             href={lien}
-            className={BOUTON}
-            {...(nouvelOnglet ? { target: "_blank", rel: "noopener" } : {})}
+            className={`${BOUTON_TELECHARGER} w-full`}
+            target="_blank"
+            rel="noopener"
+            data-telecharger-fiche={f.cle}
           >
-            {texteLien}
+            {T.telecharger}
           </a>
         ) : (
-          <p className="mt-3 text-[18px] font-bold">
-            <LienInerte texte={texteLien} />
+          <p className="text-[18px] font-bold">
+            <LienInerte texte={T.telecharger} />
           </p>
         )}
       </div>
@@ -81,33 +94,25 @@ function Carte({
   );
 }
 
-function carteFiche(f: SupportCatalogue, ctx: ContexteEspace): React.JSX.Element {
-  return (
-    <Carte
-      key={f.cle}
-      titre={f.titre}
-      quand={f.quand ?? null}
-      pourQui={f.pourQui ?? (f.publics.length > 0 ? f.publics.join(", ") : null)}
-      format={formatLibelle(f)}
-      lien={lienDocument(ctx, `/supports/fiche/${f.cle}/pdf`)}
-      texteLien={T.telecharger}
-      pourVousSeul={familleDe(f) === "pour-moi"}
-      nouvelOnglet
-    />
-  );
-}
-
-const GRILLE = "mt-4 grid gap-4 min-[900px]:grid-cols-2 min-[1200px]:grid-cols-3";
-const H2 = "font-serif text-[26px] leading-tight font-medium scroll-mt-20";
-
 export interface PropsVueMesSupports {
   readonly ctx: ContexteEspace;
   /** Ce que la personne a tapé dans « Chercher une fiche ». */
   readonly q: string;
-  /** La carte de visite (aperçu et téléchargements), déjà rendue ; `null` : interrupteur éteint. */
+  /** La carte de visite (aperçu recto/verso et téléchargements), déjà rendue ; `null` : interrupteur éteint. */
   readonly carte: React.ReactNode | null;
   /** Le choix « accord » de la carte (`?accord=`) : repris par la recherche, qui sinon le perdrait. */
   readonly accord?: "m" | "f" | null;
+  /** « Mon kit réseaux » (interrupteur `APPORTEUR_KIT_RESEAUX_ENABLED`) : absent si éteint. */
+  readonly kitReseaux?: boolean;
+  /** Le kit de la personne (visuels par réseau) ; `null` : pas encore de kit (page hors ligne, accord manquant…). */
+  readonly kit?: KitPersonne | null;
+  /** Pourquoi il n'y a pas de kit (texte court affiché à la place des visuels). */
+  readonly kitRaison?: keyof typeof KIT_RESEAUX.pasDeKit | undefined;
+  /**
+   * L'affiche Journée IA (interrupteur `equipe.apporteur_affiche_journee_ia`) : absente de la liste tant qu'il est
+   * éteint (défaut).
+   */
+  readonly afficheJourneeIa?: boolean;
 }
 
 export function VueMesSupports({
@@ -115,15 +120,25 @@ export function VueMesSupports({
   q,
   carte,
   accord = null,
+  kitReseaux = false,
+  kit = null,
+  kitRaison = "indisponible",
+  afficheJourneeIa = false,
 }: PropsVueMesSupports): React.JSX.Element {
   const recherche = q.trim();
-  const toutes = fichesAffichables();
+  const toutes = fichesAffichables().filter(
+    (f) => f.cle !== CLE_AFFICHE_JOURNEE_IA || afficheJourneeIa,
+  );
   const trouvees = fichesCorrespondantes(toutes, recherche);
-  const aRemettre = trouvees.filter((f) => familleDe(f) === "remettre");
-  const pourMoi = trouvees.filter((f) => familleDe(f) === "pour-moi");
-  const guide = lienDocument(ctx, "/guide");
+  const parFamille = FAMILLES_SUPPORTS.map((nom) => ({
+    nom,
+    fiches: trouvees.filter((f) => f.categorie === nom),
+  })).filter((f) => f.fiches.length > 0 || (f.nom === "Pour moi" && recherche === ""));
   const outils = lienDocument(ctx, "/outils");
   const sansResultat = recherche !== "" && trouvees.length === 0;
+  const montreKit = kitReseaux && recherche === "";
+  const montreCarte = carte !== null && recherche === "";
+  const premiere = parFamille.find((f) => f.fiches.length > 0)?.fiches[0]?.cle;
 
   return (
     <>
@@ -132,9 +147,9 @@ export function VueMesSupports({
       <nav aria-label={T.titre} className="mt-4 flex flex-wrap gap-2">
         {(
           [
-            ["remettre", T.pastilles.remettre],
-            ["pour-moi", T.pastilles.pourMoi],
-            ["imprimer", T.pastilles.imprimer],
+            ...parFamille.map((f) => [T.familles[f.nom].ancre, f.nom] as const),
+            ...(montreCarte ? ([["ma-carte", T.carteResume]] as const) : []),
+            ...(montreKit ? ([["kit-reseaux", KIT_RESEAUX.famille.pastille]] as const) : []),
           ] as const
         ).map(([ancre, texte]) => (
           <a
@@ -150,7 +165,7 @@ export function VueMesSupports({
       {estConsole(ctx) ? null : (
         <form method="get" className="mt-4 flex gap-2" role="search">
           {accord ? <input type="hidden" name="accord" value={accord} /> : null}
-          <label htmlFor="q-supports" className="sr-only">
+          <label htmlFor="q-supports" className="sr-only text-[18px]">
             {T.rechercheLibelle}
           </label>
           <input
@@ -174,7 +189,7 @@ export function VueMesSupports({
       {sansResultat ? (
         <div className="bg-paper border-border mt-6 rounded-2xl border p-5" data-aucun-resultat="">
           <p className="text-[18px] leading-relaxed">{T.vide(recherche)}</p>
-          <a href={lienOnglet(ctx, "/supports")} className={BOUTON}>
+          <a href={lienOnglet(ctx, "/supports")} className={`${BOUTON} mt-3`}>
             {T.voirToutes}
           </a>
         </div>
@@ -184,72 +199,86 @@ export function VueMesSupports({
         <p className="mt-6 text-[18px] leading-relaxed">{T.aucuneFiche}</p>
       ) : null}
 
-      {aRemettre.length > 0 ? (
-        <section className="mt-8" aria-labelledby="remettre">
-          <h2 id="remettre" className={H2}>
-            {T.remettreTitre}
+      {parFamille.map(({ nom, fiches }) => {
+        const { ancre, sousTitre } = T.familles[nom];
+        return (
+          <section key={nom} className="mt-8" aria-labelledby={ancre} data-famille={ancre}>
+            <h2 id={ancre} className={H2}>
+              {nom}
+            </h2>
+            <p className="text-fg-soft mt-1 text-[18px]">{sousTitre}</p>
+            <ul className={GRILLE}>
+              {fiches.map((f) => (
+                <CarteFiche key={f.cle} f={f} ctx={ctx} prioritaire={f.cle === premiere} />
+              ))}
+              {nom === "Pour moi" && recherche === "" ? (
+                <li className={CARTE} data-carte-support="">
+                  <Pastille />
+                  <h3 className="font-serif text-[22px] leading-snug font-medium">
+                    {T.outils.titre}
+                  </h3>
+                  <p className="text-fg-soft text-[18px] leading-snug">{T.outils.quand}</p>
+                  <div className="mt-auto">
+                    {outils ? (
+                      <a href={outils} className={BOUTON}>
+                        {T.ouvrir}
+                      </a>
+                    ) : (
+                      <p className="text-[18px] font-bold">
+                        <LienInerte texte={T.ouvrir} />
+                      </p>
+                    )}
+                  </div>
+                </li>
+              ) : null}
+            </ul>
+          </section>
+        );
+      })}
+
+      {montreCarte ? (
+        <section className="mt-10" aria-labelledby="ma-carte" data-ma-carte="">
+          <h2 id="ma-carte" className={H2}>
+            {T.carteResume}
           </h2>
-          <p className="text-fg-soft mt-1 text-[18px]">{T.remettreAide}</p>
-          <ul className={GRILLE}>{aRemettre.map((f) => carteFiche(f, ctx))}</ul>
+          <p className="text-fg-soft mt-1 text-[18px]">{T.carteAide}</p>
+          {carte}
         </section>
       ) : null}
 
-      <section className="mt-8" aria-labelledby="pour-moi">
-        <h2 id="pour-moi" className={H2}>
-          {T.pourMoiTitre}
-        </h2>
-        <p className="text-fg-soft mt-1 text-[18px]">{T.pourMoiAide}</p>
-        <ul className={GRILLE}>
-          {pourMoi.map((f) => carteFiche(f, ctx))}
-          {recherche === "" ? (
-            <>
-              <Carte
-                titre={T.guide.titre}
-                quand={T.guide.quand}
-                pourQui={null}
-                format={T.guide.format}
-                lien={guide}
-                texteLien={T.ouvrir}
-                pourVousSeul
-                nouvelOnglet
-              />
-              <Carte
-                titre={T.outils.titre}
-                quand={T.outils.quand}
-                pourQui={null}
-                format={T.outils.format}
-                lien={outils}
-                texteLien={T.ouvrir}
-                pourVousSeul
-                nouvelOnglet={false}
-              />
-            </>
-          ) : null}
-        </ul>
-      </section>
+      {montreKit ? (
+        <section className="mt-10" aria-labelledby="kit-reseaux" data-kit-visuels="">
+          <h2 id="kit-reseaux" className={H2}>
+            {KIT_RESEAUX.famille.titre}
+          </h2>
+          <p className="text-fg-soft mt-1 text-[18px]">{KIT_RESEAUX.famille.quand}</p>
+          {kit ? (
+            <VisuelsReseaux ctx={ctx} kit={kit} />
+          ) : (
+            <p className="mt-4 text-[18px] leading-relaxed" data-pas-de-kit={kitRaison}>
+              {KIT_RESEAUX.pasDeKit[kitRaison]}
+            </p>
+          )}
+          <a href={lienOnglet(ctx, "/supports/kit-reseaux")} className={`${BOUTON} mt-4`}>
+            {KIT_RESEAUX.famille.ouvrir}
+          </a>
+        </section>
+      ) : null}
 
       {carte || toutes.length > 0 ? (
-        <section className="mt-8" aria-labelledby="imprimer">
-          <h2 id="imprimer" className={H2}>
-            {T.imprimerTitre}
-          </h2>
-          <p className="text-fg-soft mt-1 text-[18px]">{T.imprimerAide}</p>
-          {carte ? (
-            <details className="bg-paper border-border mt-4 rounded-2xl border p-5">
-              <summary className="min-h-[48px] cursor-pointer text-[20px] font-bold">
-                {T.carteResume}
-                <span className="text-fg-soft block text-[18px] font-normal">{T.carteAide}</span>
-              </summary>
-              <div className="mt-2">{carte}</div>
-            </details>
-          ) : null}
-          <details className="bg-paper border-border mt-4 rounded-2xl border p-5">
-            <summary className="min-h-[48px] cursor-pointer text-[20px] font-bold">
-              {T.imprimerChezMoiTitre}
-            </summary>
-            <p className="mt-2 text-[18px] leading-relaxed">{T.imprimerChezMoi}</p>
-          </details>
-        </section>
+        <details className="bg-paper border-border mt-10 rounded-2xl border p-5" id="imprimer">
+          <summary className="min-h-[48px] cursor-pointer text-[20px] font-bold">
+            {T.conseilsTitre}
+          </summary>
+          <ul className="mt-2 list-disc pl-6 text-[18px] leading-relaxed">
+            <li>{T.remettreAide}</li>
+            <li>
+              <span className="font-bold">{T.imprimerChezMoiTitre} : </span>
+              {T.imprimerChezMoi}
+            </li>
+            <li>{T.imprimerAide}</li>
+          </ul>
+        </details>
       ) : null}
 
       {estConsole(ctx) ? null : <p className="text-fg-soft mt-8 text-[18px]">{T.aide}</p>}

@@ -43,9 +43,9 @@ export interface ExtensionContenuR2c2 {
 
 const TITRE_MAX = 60;
 
-/** « {prénom}, {fonction} · Axion-IA », 60 caractères au plus (fonction tronquée au besoin). */
+/** « {prénom}, {fonction} · Axion-IA.com », 60 caractères au plus (fonction tronquée au besoin). */
 export function titreCollaborateur(prenom: string, fonction: string): string {
-  const suffixe = " · Axion-IA";
+  const suffixe = " · Axion-IA.com";
   if (!fonction) return `${prenom}${suffixe}`;
   const entete = `${prenom}, `;
   const place = Math.max(0, TITRE_MAX - entete.length - suffixe.length);
@@ -260,10 +260,10 @@ function contenuV2(m: MembrePublic, ville: string, options: OptionsFiche): Conte
     etapes.push({ periode, texte: t, ...(annee ? { annee: Number(annee) } : {}) });
   }
   const secteurs: ContenuV2["secteurs"] = [];
-  for (let n = 1; n <= 3; n++) {
+  for (let n = 1; n <= 5; n++) {
     const nom = texte(`secteur_${n}_nom`);
-    const phrase = texte(`secteur_${n}_phrase`);
-    if (nom && phrase) secteurs.push({ nom, phrase });
+    const phrase = n <= 3 ? texte(`secteur_${n}_phrase`) : undefined;
+    if (nom) secteurs.push({ nom, phrase: phrase ?? "" });
   }
   const citations = ["terrain_phrase", "terrain_temps_perdu", "terrain_comprendre"]
     .map(propreBrut)
@@ -506,8 +506,8 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
       (v2Contenu && pub ? metaFicheV2(pub) : "") ||
       reponsePropre ||
       (fonctionPropre
-        ? `${m.firstName}, ${fonctionPropre} chez Axion-IA.`
-        : `${m.firstName}, de l'équipe Axion-IA.`),
+        ? `${m.firstName}, ${fonctionPropre} chez Axion-IA.com.`
+        : `${m.firstName}, de l'équipe Axion-IA.com.`),
     sousTitre: fonctionPropre,
     dateMiseAJour: m.updatedAt.toISOString(),
     publishedAt: m.publishedAt ? m.publishedAt.toISOString() : null,
@@ -520,7 +520,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
       titre: "Parlons de votre projet",
       texte:
         modele.actions.length > 0 && !modele.actions.some((a) => a.href === "/appel")
-          ? "Décrivez votre besoin : l'équipe Axion-IA vous répond et organise la suite avec vous."
+          ? "Décrivez votre besoin : l'équipe Axion-IA.com vous répond et organise la suite avec vous."
           : `Réservez un appel pour voir ensemble ce que l'IA peut faire concrètement dans votre entreprise.`,
       bouton: "Réserver un appel",
       boutonSecondaire: "Nous écrire",

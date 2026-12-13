@@ -20,7 +20,7 @@ import {
   DELAI_REPONSE_REMBOURSEMENT_JOURS,
   DELAI_VIREMENT_REMBOURSEMENT_JOURS,
   GARANTIE_PHRASE,
-  MULTIPLE_GARANTIE,
+  SEUIL_REMBOURSEMENT_EUR,
   RAPPORT_COMPLET,
 } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
@@ -68,8 +68,8 @@ export interface OffreJourneeIa {
   readonly garantie: {
     readonly phrase: string;
     readonly condition: string;
-    /** Multiple du prix HT sous lequel le remboursement peut être demandé. */
-    readonly multiplePrixHt: number;
+    /** Gains identifiés par an (€ HT) sous lesquels la journée est remboursée intégralement. */
+    readonly seuilGainsEur: number;
     /** Délai, après la remise du rapport, pour demander par écrit (jours). */
     readonly delaiDemandeJours: number;
     /** Délai de réponse écrite d'Axion-IA (jours). */
@@ -109,7 +109,7 @@ export const OFFRE_JOURNEE_IA: OffreJourneeIa = {
   garantie: {
     phrase: GARANTIE_PHRASE,
     condition: CONDITION_GARANTIE,
-    multiplePrixHt: MULTIPLE_GARANTIE,
+    seuilGainsEur: SEUIL_REMBOURSEMENT_EUR,
     delaiDemandeJours: DELAI_DEMANDE_REMBOURSEMENT_JOURS,
     delaiReponseJours: DELAI_REPONSE_REMBOURSEMENT_JOURS,
     delaiVirementJours: DELAI_VIREMENT_REMBOURSEMENT_JOURS,

@@ -21,6 +21,9 @@ const h = vi.hoisted(() => ({
   brouillonFind: vi.fn(),
   refusFind: vi.fn(),
   annoncesFindMany: vi.fn(),
+  changementFindMany: vi.fn(),
+  changementFindFirst: vi.fn(),
+  changementUpdateMany: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -30,6 +33,8 @@ vi.mock("@/lib/prisma", () => ({
     // Primes de challenge (lot I, #2464) : aucune dans ces scénarios.
     challengePrime: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     challengeAnnonce: { findMany: (...a: unknown[]) => h.annoncesFindMany(...a) },
+    teamMember: { findMany: async () => [] },
+    teamMemberPhoto: { findMany: async () => [] },
     apporteurMessageRecu: {
       findMany: (...a: unknown[]) => h.messagesFindMany(...a),
       deleteMany: async () => ({ count: 0 }),
@@ -38,6 +43,12 @@ vi.mock("@/lib/prisma", () => ({
     apporteurAppel: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     // Historique des connexions (lot 7) : aucun dans ces scénarios.
     apporteurConnexion: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    // Changements d'adresse e-mail (plan 2026-12-12) : aucun dans la plupart des scénarios.
+    apporteurChangementEmail: {
+      findMany: (...a: unknown[]) => h.changementFindMany(...a),
+      findFirst: (...a: unknown[]) => h.changementFindFirst(...a),
+      updateMany: (...a: unknown[]) => h.changementUpdateMany(...a),
+    },
     teamPageBrouillon: { findUnique: (...a: unknown[]) => h.brouillonFind(...a) },
     teamPageRefus: { findUnique: (...a: unknown[]) => h.refusFind(...a) },
     // File d'attente du réseau (2026-11-30) : les déclarations d'un apporteur effacé s'éteignent.
@@ -47,6 +58,10 @@ vi.mock("@/lib/prisma", () => ({
     apporteurReseau: {
       findUnique: (...a: unknown[]) => h.appFindUnique(...a),
       update: (...a: unknown[]) => h.appUpdate(...a),
+    },
+    presentationCoordonnees: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
     },
     presentationEntreprise: {
       updateMany: (...a: unknown[]) => h.presUpdateMany(...a),
@@ -92,6 +107,12 @@ beforeEach(() => {
   h.brouillonFind.mockResolvedValue(null);
   h.refusFind.mockResolvedValue(null);
   h.annoncesFindMany.mockResolvedValue([]);
+  h.changementFindMany.mockReset();
+  h.changementFindFirst.mockReset();
+  h.changementUpdateMany.mockReset();
+  h.changementFindMany.mockResolvedValue([]);
+  h.changementFindFirst.mockResolvedValue(null);
+  h.changementUpdateMany.mockResolvedValue({ count: 0 });
 });
 
 describe("effacement : la file d'attente du réseau s'éteint", () => {
@@ -121,6 +142,54 @@ describe("effacement : la file d'attente du réseau s'éteint", () => {
     h.fileUpdateMany.mockRejectedValue(Object.assign(new Error("absente"), { code: "P2021" }));
     const r = await eraseReseauApporteurForEmail("claire@exemple.fr");
     expect(r.apporteur).toBe("efface");
+  });
+});
+
+describe("effacement : les changements d'adresse e-mail sont neutralisés, jamais supprimés", () => {
+  const fiche = (commissions: number) => ({
+    id: ID,
+    signeParSocieteAt: null,
+    contratCle: null,
+    contratSigneCle: null,
+    _count: { commissions },
+  });
+
+  it.each([
+    ["dossier effacé", 0, "efface"],
+    ["dossier conservé (commissions)", 1, "conserve_obligation_legale"],
+  ])(
+    "%s : adresses, empreintes et masques vidés, efface_at posé, ligne gardée",
+    async (_n, commissions, attendu) => {
+      h.appFindUnique.mockResolvedValue(fiche(commissions));
+      const r = await eraseReseauApporteurForEmail("claire@exemple.fr");
+      expect(r.apporteur).toBe(attendu);
+      expect(h.changementUpdateMany).toHaveBeenCalledTimes(1);
+      const a = h.changementUpdateMany.mock.calls[0]![0];
+      expect(a.where).toEqual({ apporteurId: ID, effaceAt: null });
+      expect(a.data).toMatchObject({
+        ancienEmail: null,
+        nouvelEmail: null,
+        ancienEmailHash: null,
+        nouvelEmailHash: null,
+        ancienMasque: "[effacé]",
+        nouveauMasque: "[effacé]",
+      });
+      expect(a.data.effaceAt).toBeInstanceOf(Date);
+    },
+  );
+
+  it("table absente (P2021) : l'effacement aboutit quand même", async () => {
+    h.appFindUnique.mockResolvedValue(fiche(0));
+    h.changementUpdateMany.mockRejectedValue(
+      Object.assign(new Error("absente"), { code: "P2021" }),
+    );
+    expect((await eraseReseauApporteurForEmail("claire@exemple.fr")).apporteur).toBe("efface");
+  });
+
+  it("toute autre panne remonte (pas d'effacement à moitié silencieux)", async () => {
+    h.appFindUnique.mockResolvedValue(fiche(0));
+    h.changementUpdateMany.mockRejectedValue(new Error("base muette"));
+    await expect(eraseReseauApporteurForEmail("claire@exemple.fr")).rejects.toThrow("base muette");
   });
 });
 
@@ -265,6 +334,78 @@ describe("export art. 15 : l'apporteur retrouve tout ce qui le concerne", () => 
       acceptations: ["a1", "a2"],
       declarations: ["d1"],
     });
+  });
+
+  it("changements d'adresse e-mail : lignes restituées avec les adresses MASQUÉES, jamais en clair ni l'empreinte d'IP", async () => {
+    h.changementFindMany.mockResolvedValue([
+      {
+        demandeeAt: new Date("2026-12-12T10:00:00Z"),
+        origine: "espace",
+        statut: "confirmee",
+        ancienMasque: "a***@exemple.invalid",
+        nouveauMasque: "n***@exemple.invalid",
+        confirmeeAt: new Date("2026-12-12T11:00:00Z"),
+        demandeNavigateur: "Chrome · Windows",
+      },
+    ]);
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(h.changementFindMany.mock.calls[0]![0].where).toEqual({ apporteurId: ID });
+    expect(r.apporteur!.changementsEmail).toEqual([
+      {
+        le: new Date("2026-12-12T10:00:00Z"),
+        origine: "espace",
+        statut: "confirmee",
+        ancienne: "a***@exemple.invalid",
+        nouvelle: "n***@exemple.invalid",
+        confirmeLe: new Date("2026-12-12T11:00:00Z"),
+        appareil: "Chrome · Windows",
+      },
+    ]);
+    const demande = h.changementFindMany.mock.calls[0]![0].select;
+    expect(Object.keys(demande)).not.toContain("demandeIpHash");
+    expect(Object.keys(demande)).not.toContain("ancienEmail");
+    expect(Object.keys(demande)).not.toContain("nouvelEmail");
+  });
+
+  it("table des changements absente (P2021) : liste vide, l'export aboutit", async () => {
+    h.changementFindMany.mockRejectedValue(Object.assign(new Error("absente"), { code: "P2021" }));
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(r.apporteur!.changementsEmail).toEqual([]);
+  });
+
+  it("JAMAIS de repli par une adresse d'historique : l'ANCIENNE adresse d'une ligne confirmée ne livre rien (aucun IBAN, téléphone ni note interne)", async () => {
+    const fiche = await h.appFindUnique({ where: { id: ID } });
+    // La fiche ne porte plus l'ancienne empreinte : la recherche directe ne trouve rien.
+    h.appFindUnique.mockImplementation(async (a: { where: { emailHash?: string; id?: string } }) =>
+      a.where.emailHash ? null : a.where.id === ID ? fiche : null,
+    );
+    h.changementFindFirst.mockResolvedValue({ apporteurId: ID });
+    h.changementFindMany.mockResolvedValue([{ apporteurId: ID }]);
+    const r = await exporterReseauApporteurPour("ancienne@exemple.invalid");
+    expect(r.apporteur).toBeNull();
+    expect(JSON.stringify(r)).not.toMatch(
+      /FR7630006000011234567890189|0612345678|Rappeler en novembre/,
+    );
+    expect(h.changementFindFirst).not.toHaveBeenCalled();
+  });
+
+  it("idem pour la NOUVELLE adresse d'une ligne remise en arrière (peut être celle d'un pirate) : apporteur null", async () => {
+    const fiche = await h.appFindUnique({ where: { id: ID } });
+    h.appFindUnique.mockImplementation(async (a: { where: { emailHash?: string; id?: string } }) =>
+      a.where.emailHash ? null : a.where.id === ID ? fiche : null,
+    );
+    h.changementFindFirst.mockResolvedValue({ apporteurId: ID, statut: "annulee_retour" });
+    const r = await exporterReseauApporteurPour("pirate@exemple.invalid");
+    expect(r.apporteur).toBeNull();
+    expect(h.changementFindFirst).not.toHaveBeenCalled();
+  });
+
+  it("aucune fiche à cette adresse : aucun dossier (on ne devine pas), table absente ou non", async () => {
+    h.appFindUnique.mockImplementation(async () => null);
+    expect((await exporterReseauApporteurPour("inconnue@exemple.invalid")).apporteur).toBeNull();
+    h.changementFindFirst.mockRejectedValue(Object.assign(new Error("absente"), { code: "P2021" }));
+    expect((await exporterReseauApporteurPour("inconnue@exemple.invalid")).apporteur).toBeNull();
+    expect(h.changementFindFirst).not.toHaveBeenCalled();
   });
 
   it("annonces de challenge : filtrées sur l'apporteur, restituées avec issue et date", async () => {

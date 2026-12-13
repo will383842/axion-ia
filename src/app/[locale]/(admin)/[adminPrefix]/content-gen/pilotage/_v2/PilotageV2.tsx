@@ -33,9 +33,12 @@ import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
 import { Aujourdhui } from "./Aujourdhui";
+import { Exploration } from "./Exploration";
+import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import { SanteFeux } from "./SanteFeux";
 import { ProspectsObjectifsBloc } from "./ProspectsObjectifs";
 import type { ProspectsObjectifs } from "@/server/seo-pilotage/lecture-unique/prospects-objectifs";
+import { IaGenerativeBloc } from "./IaGenerative";
 import { ObjectifsTendance } from "./ObjectifsTendance";
 import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
 import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
@@ -456,6 +459,18 @@ const RESULTATS: Readonly<Record<string, string>> = {
   import_eteint: "Le dépôt d'exports est éteint : rien n'a été écrit.",
   lecture_refusee:
     "Lecture refusée, rien n'a été écrit : une note est obligatoire pour « À signaler » et les 10 réponses Copilot sont exigées.",
+  ia_deposee: "Fichier déposé : les chiffres sont à jour.",
+  ia_deja_deposee: "Ce fichier est identique au dernier dépôt : rien n'a changé.",
+  ia_interdit: "Le dépôt est réservé aux administrateurs : rien n'a été écrit.",
+  ia_type_inconnu: "Type de fichier inconnu : rien n'a été écrit.",
+  ia_fichier_vide: "Fichier vide ou absent : rien n'a été écrit.",
+  ia_fichier_trop_gros: "Fichier trop gros (2 Mo au plus) : rien n'a été écrit.",
+  ia_colonnes_google:
+    "Colonnes non reconnues : il faut une colonne « Clics » ou « Impressions », et une colonne « Date » ou « Page ». Vérifier que le fichier est bien un export Google et que le type choisi est le bon : rien n'a été écrit.",
+  ia_colonnes_bing:
+    "Colonnes non reconnues : il faut une colonne « Citations », et une colonne « Date » ou « Page ». Vérifier que le fichier est bien un export Bing et que le type choisi est le bon : rien n'a été écrit.",
+  ia_aucune_ligne: "Aucune ligne lisible dans ce fichier : rien n'a été écrit.",
+  ia_indisponible: "Fichier non déposé : le stockage est indisponible, réessayer.",
   lecture_indisponible: "Lecture non déposée : le stockage est indisponible, réessayer.",
   deja_traitee: "Cette proposition a déjà été traitée.",
   eteint: "Le pilotage est éteint : rien n'a été écrit.",
@@ -513,6 +528,8 @@ interface Props {
   readonly opportunitesValeur?: ReadonlyArray<OpportunitePageValeur> | null | undefined;
   /** Onglet « Santé » : objectifs chiffrés et tendance (G14) ; `null` = illisible, absent = non chargé. */
   readonly objectifs?: VueObjectifs | null | undefined;
+  /** Onglets « Exploration » et « Santé » : inventaire des adresses (`null` = illisible, absent = non chargé). */
+  readonly inventaire?: VueInventaire | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -540,15 +557,6 @@ function Section({
       </h2>
       {children}
     </section>
-  );
-}
-
-function BientotDisponible({ titre }: { readonly titre: string }) {
-  return (
-    <AdminEmptyState
-      title="Bientôt disponible"
-      description={`${titre} : cet onglet sera rempli dans une prochaine mise à jour. Rien n'est perdu, rien n'est à faire ici pour l'instant.`}
-    />
   );
 }
 
@@ -581,6 +589,7 @@ export function PilotageV2({
   requeteProspect = null,
   opportunitesValeur,
   objectifs,
+  inventaire,
   voitLArgent = false,
   resultat,
   adminPrefix,
@@ -652,6 +661,7 @@ export function PilotageV2({
                   base={base}
                   maintenant={maintenantIso}
                   opportunites={opportunitesValeur}
+                  inventaire={inventaire}
                 />
                 <Aujourdhui vue={aujourdhui} base={base} listes={false} />
               </>
@@ -712,7 +722,9 @@ export function PilotageV2({
           </Section>
         </div>
       ) : null}
-      {actif === "exploration" ? <BientotDisponible titre="L'exploration du site" /> : null}
+      {actif === "exploration" ? (
+        <Exploration inventaire={inventaire} adminPrefix={adminPrefix} />
+      ) : null}
       {actif === "ia-bing" ? (
         <div className="space-y-8">
           <Section id="sec-citabilite" titre="Note de citabilité">
@@ -724,6 +736,18 @@ export function PilotageV2({
           </Section>
           <Section id="sec-bing" titre="Bing">
             <BingBloc donnees={iaBing?.bing ?? null} />
+          </Section>
+          <Section id="sec-ia-generative" titre="Réponses d'IA : Google et Bing">
+            <IaGenerativeBloc
+              source="google"
+              donnees={iaBing?.iaGenerative?.google ?? null}
+              peutDeposer={voitLArgent}
+            />
+            <IaGenerativeBloc
+              source="bing"
+              donnees={iaBing?.iaGenerative?.bing ?? null}
+              peutDeposer={voitLArgent}
+            />
           </Section>
           <Section id="sec-indexnow" titre="IndexNow">
             <IndexNowJoursBloc donnees={iaBing?.indexNow ?? null} />

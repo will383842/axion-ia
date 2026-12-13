@@ -98,8 +98,8 @@ describe("l'onglet « À faire »", () => {
     ]);
   });
 
-  it("les onglets de la maquette sont onze, « À faire » en tête", () => {
-    expect(ONGLETS_CANDIDATS).toHaveLength(11);
+  it("les onglets de la maquette sont douze, « À faire » en tête", () => {
+    expect(ONGLETS_CANDIDATS).toHaveLength(12);
     expect(ONGLETS_CANDIDATS[0]).toEqual({ onglet: "a-faire", libelle: "À faire" });
   });
 });

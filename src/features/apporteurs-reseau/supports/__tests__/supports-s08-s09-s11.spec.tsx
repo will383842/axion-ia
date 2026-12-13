@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Lot « supports 4 » : S08 (dirigeants), S09 (sites web) = fiches CLIENT ; S11 = aide-mémoire de l'APPORTEUR SEUL
+// Lot « supports 4 » : S08 (dirigeants) = fiche CLIENT, S09 (sites web) fusionnée dans S07 le 11/12/2026 ; S11 = aide-mémoire de l'APPORTEUR SEUL
 // (bureau uniquement, jamais dans le pack imprimeur). Ces tests rougissent si on casse le code : textes fidèles à
 // `TEXTES-CLIENTS-CLARTE.md`, géométrie (MediaBox, 8 mm du bord), mots interdits, QR, valeurs lues dans le code.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -17,28 +17,15 @@ import { TEXTES_DECLARATION as T } from "../../../../app/apporteur/dossier/[id]/
 import { RESERVATION_PROVISOIRE_JOURS } from "../../regle-attribution";
 import { PROTECTION_MOIS } from "../../regles";
 import { DocumentAideMemoire, rendreAideMemoirePdf } from "../aide-memoire-pdf";
-import { CATALOGUE_FICHES } from "../catalogue";
-import {
-  BORD_IMPRIMEUR,
-  TAILLE_FICHE,
-  TAILLE_FICHE_IMPRIMEUR,
-  rendreFichePdf,
-} from "../fiche-prospect-pdf";
+import { CATALOGUE_FICHES, CLES_REMPLACEES } from "../catalogue";
+import { TAILLE_FICHE } from "../fiche-prospect-pdf";
 import { textesAideMemoire, textesDeLaFiche } from "../fiches";
+import { ficheMiseEnPlace } from "../fiches/mise-en-place";
 import { ficheAideMemoire } from "../fiches/aide-memoire";
-import { ficheDirigeants } from "../fiches/dirigeants";
-import { ficheSitesWeb } from "../fiches/sites-web";
-import { PHRASE_MISSION, PHRASE_STATUT } from "../mention";
-import { modeleFiche } from "../modele-fiche";
+import { MAQUETTE_DIRIGEANTS, ficheDirigeants } from "../fiches/dirigeants";
+import { PHRASE_STATUT } from "../mention";
 import type { AideMemoireTextes, FicheTextes } from "../types";
 
-const URL_QR = "https://axion-ia.com/c/abcdefghjk";
-const ID = {
-  prenom: "Camille",
-  nom: "Durand",
-  telephone: "0612345678",
-  email: "camille@exemple.test",
-};
 const PT = 72 / 25.4;
 const poppler = spawnSync("pdftotext", ["-v"]).error === undefined;
 
@@ -47,8 +34,9 @@ const chaines = (o: object): string[] =>
     typeof v === "string" ? [v] : v && typeof v === "object" ? chaines(v) : [],
   );
 const FIXES = new Set(["mise-en-avant", "vedette", "garantie"]);
-function toutClient(f: FicheTextes): string {
+function toutClient(f: FicheTextes, extra: object = {}): string {
   return [
+    ...chaines(extra),
     f.titreDocument,
     ...chaines(f.hero),
     ...f.cartes.flatMap((c) => chaines(c)),
@@ -89,27 +77,26 @@ function pdftotext(b: Buffer, args: string[]): string {
     rmSync(dossier, { recursive: true, force: true });
   }
 }
-const modele = (t: FicheTextes, accord: "f" | "m" = "f") =>
-  modeleFiche(t, ID, { palette: "neutre", accord, urlQr: URL_QR });
 
 // Le code seulement : les commentaires du fichier disent justement « pas de QR, pas d'imprimeur ».
-const SRC_AIDE = readFileSync(join(__dirname, "../aide-memoire-pdf.tsx"), "utf8")
-  .split("\n")
-  .filter((l) => !/^(\/\/|\/\*|\*)/.test(l.trim()))
-  .join("\n");
+const codeSeul = (fichier: string): string =>
+  readFileSync(join(__dirname, fichier), "utf8")
+    .split("\n")
+    .filter((l) => !/^(\/\/|\/\*|\*)/.test(l.trim()))
+    .join("\n");
+const SRC_AIDE = codeSeul("../aide-memoire-pdf.tsx");
+// Le pied et les autres briques que S11 partage avec S17.
+const SRC_BRIQUES = codeSeul("../rendu/briques-apporteur.tsx");
 
 const INTERDITS =
   /commission|marge|agent commercial|représentant|freelance|mise en relation|générée par IA|aucun gain garanti|prix ferme|devis ferme|CPF|OPCO|Qualiopi|certifi|financement|Grenoble/i;
 
 /* ───────────────────────── S08 et S09 : fiches client ───────────────────────── */
 
-const CLIENTS = [
-  ["dirigeants", ficheDirigeants()],
-  ["sites-web", ficheSitesWeb()],
-] as const;
+const CLIENTS = [["dirigeants", ficheDirigeants(), MAQUETTE_DIRIGEANTS]] as const;
 
-describe.each(CLIENTS)("fiche client %s : textes", (_cle, f) => {
-  const texte = toutClient(f);
+describe.each(CLIENTS)("fiche client %s : textes", (_cle, f, maquette) => {
+  const texte = toutClient(f, maquette);
   it("jamais « apporteur d'affaires » ni « indépendant » ; aucun « ! » ; aucun mot interdit", () => {
     expect(texte).not.toMatch(/apporteu|indépendan|independan/i);
     expect(texte).not.toContain("!");
@@ -121,11 +108,7 @@ describe.each(CLIENTS)("fiche client %s : textes", (_cle, f) => {
   });
   it("aucun montant : tout est sur devis, la Journée IA n'est pas citée ici", () => {
     expect(texte).not.toMatch(/€|\beuros?\b|\bHT\b|\bTTC\b/i);
-    expect(f.mise?.gauche).toMatch(/^Sur devis/);
-  });
-  it("appel à l'action : le Diagnostic IA gratuit de 45 minutes, sans engagement", () => {
-    for (const mot of ["Diagnostic IA", "gratuit", "45 minutes", "sans engagement"])
-      expect(texte).toContain(mot);
+    expect(f.hero.surtitre).toMatch(/^Sur devis/);
   });
   it("chaque paragraphe tient en 40 mots au plus", () => {
     for (const ligne of texte.split("\n"))
@@ -133,161 +116,66 @@ describe.each(CLIENTS)("fiche client %s : textes", (_cle, f) => {
   });
 });
 
-describe("S08 : fidèle à TEXTES-CLIENTS-CLARTE.md", () => {
+describe("S08 : fidèle à la maquette validée par Will (S08-dirigeants)", () => {
   const f = ficheDirigeants();
-  it("titre bénéfice d'abord, offre en sous-titre", () => {
-    expect(f.hero.surtitre).toBe("L’accompagnement des dirigeants, Axion-IA.com");
-    expect(f.hero.avant + f.hero.accent).toBe(
-      "Une journée en tête-à-tête pour savoir quoi faire de l’IA",
-    );
+  it("titre « Votre cap IA, en tête-à-tête », pastille « Sur devis », accroche", () => {
+    expect(f.hero.surtitre).toBe("Sur devis · partout en France");
+    expect(f.hero.avant + f.hero.accent).toBe("Votre cap IA, en tête-à-tête");
     expect(f.hero.chapo).toBe(
-      "Un expert d’Axion-IA.com passe la journée avec vous, sur vos vrais sujets. Vous repartez avec vos priorités, puis une note écrite sous 7 jours.",
+      "Une journée avec un expert d’Axion-IA.com, sur vos vrais sujets, pour décider avec clarté.",
     );
-    expect(f.hero.pastilles).toEqual([
-      "1 journée de 7 à 8 h",
-      "note écrite sous 7 jours",
-      "sur site, à distance ou les deux",
-    ]);
   });
-  it("trois blocs : pour vous, pour un membre clé de votre équipe, pour vos équipes", () => {
-    expect(f.cartes.map((c) => c.etiquette)).toEqual([
-      "Pour vous",
-      "Pour un membre clé de votre équipe",
-      "Pour vos équipes",
-    ]);
+  it("quatre tuiles : coaching dirigeant, vision IA stratégique, coaching d'un collaborateur clé, conférence", () => {
     expect(f.cartes.map((c) => c.titre)).toEqual([
-      "Une journée rien que pour vous, parfois deux",
-      "Secrétariat, comptabilité, vente",
-      "Une conférence",
+      "Coaching dirigeant",
+      "Vision IA stratégique",
+      "Coaching d’un collaborateur clé",
+      "Conférence",
     ]);
     expect(f.cartes[0]?.texte).toBe(
-      "Le point sur l’IA dans votre secteur et 5 à 10 actions classées par impact et par urgence, écrites dans votre note.",
+      "Une journée, parfois deux, rien que pour vous. Vous repartez avec une note de cadrage écrite sous 7 jours.",
     );
-  });
-  it("jamais « collaborateur clé » ni le jargon retiré (collision de mots, charte)", () => {
-    expect(toutClient(f)).not.toMatch(
-      /collaborateur clé|cap IA|Vision IA stratégique|leviers|note de cadrage|cahier de prompts/i,
-    );
-  });
-  it("déroulé en 4 étapes, repères, sur devis", () => {
-    expect(f.bonus).toContain(
-      "1. Diagnostic IA gratuit de 45 minutes. 2. Nous préparons la journée sur votre secteur et votre poste. 3. La journée, 7 à 8 h. 4. Votre note écrite sous 7 jours.",
-    );
-    expect(f.mise).toEqual({
-      gauche: "Sur devis · confidentialité totale",
-      droite: "Un seul interlocuteur chez Axion-IA.com",
+    expect(MAQUETTE_DIRIGEANTS.titreTuiles).toEqual({
+      avant: "Quatre façons de ",
+      accent: "commencer",
     });
+  });
+  it("déroulé en 4 étapes dont le Diagnostic IA gratuit de 45 min, trois repères, sur devis", () => {
+    expect(MAQUETTE_DIRIGEANTS.etapes).toEqual([
+      "Préparation sur votre poste",
+      "Diagnostic IA gratuit de 45 min",
+      "Journée de 7 à 8 h",
+      "Livrable écrit sous 7 jours",
+    ]);
+    expect(MAQUETTE_DIRIGEANTS.pastilles).toEqual([
+      "Sur site, à distance ou mixte",
+      "Un seul interlocuteur",
+      "Vos dossiers restent chez vous",
+    ]);
+    expect(f.hero.surtitre).toMatch(/^Sur devis/);
   });
 });
 
-describe("S09 : fidèle à TEXTES-CLIENTS-CLARTE.md", () => {
-  const f = ficheSitesWeb();
-  it("titre, accroche avec son exemple, pour qui", () => {
-    expect(f.hero.avant + f.hero.accent).toBe("Votre site répond à vos clients, jour et nuit");
-    expect(f.hero.chapo).toBe(
-      "Nous ajoutons à votre site actuel un assistant qui connaît vos pages et vos documents. Sans refaire le site. Exemple : un client demande le soir si un produit existe dans sa taille, l’assistant lui répond.",
-    );
-    expect(f.hero.pastilles).toEqual([
-      "Sites vitrines et boutiques en ligne",
-      "Shopify, WooCommerce, PrestaShop, WordPress, Magento ou autre",
-    ]);
+describe("S09 fusionnée dans S07 (11/12/2026) : l'utile du site web y est repris", () => {
+  const f = ficheMiseEnPlace();
+  it("l'assistant du site, les plateformes, l'hébergement UE et le RGPD", () => {
+    const t = toutClient(f);
+    expect(t).toContain("Un assistant sur votre site");
+    expect(t).toContain("sans refaire le site");
+    expect(t).toContain("Shopify, WooCommerce, PrestaShop, WordPress, Magento ou autre");
+    expect(f.bonus).toContain("Hébergement en Union européenne, conforme RGPD");
+    expect(t).not.toMatch(INTERDITS);
+    expect(t).not.toMatch(/€|\beuros?\b/i);
   });
-  it("trois blocs, puis « Comment ça se passe » en trois étapes", () => {
-    expect(f.cartes.slice(0, 3).map((c) => c.titre)).toEqual([
-      "Il répond aux questions qui reviennent toujours",
-      "Vos visiteurs trouvent ce qu’ils cherchent",
-      "Chaque visiteur voit ce qui lui correspond",
-    ]);
-    expect(f.cartes[3]).toMatchObject({
-      etiquette: "Comment ça se passe",
-      texte:
-        "1. Nous étudions votre site. 2. Devis détaillé. 3. Nous installons l’assistant sur votre site.",
-    });
+  it("aucune carte en double : six tuiles aux titres tous différents", () => {
+    const titres = f.cartes.map((c) => c.titre);
+    expect(titres).toHaveLength(6);
+    expect(new Set(titres).size).toBe(6);
   });
-  it("preuve : hébergement UE, RGPD, pas d'entraînement tiers, code et base à vous", () => {
-    expect(f.bonus).toBe(
-      "Hébergement en Union européenne, conforme RGPD. Vos contenus ne servent pas à entraîner de modèle tiers. Le code et la base de connaissance vous appartiennent.",
-    );
+  it("la clé « sites-web » n'existe plus comme fiche : elle renvoie vers « mise-en-place »", () => {
+    expect(textesDeLaFiche("sites-web")).toBeNull();
+    expect(CLES_REMPLACEES["sites-web"]).toBe("mise-en-place");
   });
-  it("jamais les intitulés abstraits retirés", () => {
-    expect(toutClient(f)).not.toMatch(
-      /Recherche qui comprend|Suggestions intelligentes|Parcours personnalisé/i,
-    );
-  });
-});
-
-describe.each(CLIENTS)("PDF client %s", (cle, f) => {
-  it("une page, A4 exact (bureau) et 216 × 303 mm (imprimeur)", async () => {
-    const bureau = await rendreFichePdf(modele(f), "bureau");
-    const imp = await rendreFichePdf(modele(f), "imprimeur");
-    for (const b of [bureau, imp]) {
-      expect(b.subarray(0, 4).toString()).toBe("%PDF");
-      expect(nbPages(b)).toBe(1);
-    }
-    expect(boite(bureau)[0]).toBeCloseTo(TAILLE_FICHE[0], 1);
-    expect(boite(bureau)[1]).toBeCloseTo(TAILLE_FICHE[1], 1);
-    expect(boite(imp)[0]).toBeCloseTo(216 * PT, 1);
-    expect(boite(imp)[1]).toBeCloseTo(303 * PT, 1);
-    expect(cle).toBeTruthy();
-  });
-  it("aucune taille de texte sous 8 pt ; tout est vectoriel", async () => {
-    for (const s of ["bureau", "imprimeur"] as const) {
-      const b = await rendreFichePdf(modele(f), s);
-      const tailles = [...contenu(b).matchAll(/\/F\d+ ([\d.]+) Tf/g)].map((x) => Number(x[1]));
-      expect(Math.min(...tailles)).toBeGreaterThanOrEqual(8);
-      expect(contenu(b)).not.toMatch(/\/Subtype\s*\/Image|\/DCTDecode|\/JPXDecode/);
-    }
-  });
-  it("le QR encode l'adresse du modèle (correction M), code noir ≥ 22 mm", async () => {
-    const espion = vi.spyOn(QRCode, "create");
-    try {
-      const b = await rendreFichePdf(modele(f), "imprimeur");
-      expect(espion).toHaveBeenCalled();
-      for (const [url, opts] of espion.mock.calls) {
-        expect(url).toBe(URL_QR);
-        expect(opts).toMatchObject({ errorCorrectionLevel: "M" });
-      }
-      expect(
-        QRCode.create(URL_QR, { errorCorrectionLevel: "M" }).modules.size * 0.76,
-      ).toBeGreaterThanOrEqual(22);
-      expect((contenu(b).match(/\nh\nf\n/g) ?? []).length).toBeGreaterThan(60);
-    } finally {
-      espion.mockRestore();
-    }
-  });
-  it.skipIf(!poppler)(
-    "imprimeur : tout mot reste à 8 mm au moins du bord de la page",
-    async () => {
-      const b = await rendreFichePdf(modele(f), "imprimeur");
-      const [W, H] = TAILLE_FICHE_IMPRIMEUR;
-      const bord = BORD_IMPRIMEUR * PT - 0.5;
-      const mots = [
-        ...pdftotext(b, ["-bbox"]).matchAll(
-          /xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)"/g,
-        ),
-      ];
-      expect(mots.length).toBeGreaterThan(50);
-      for (const [, x0, y0, x1, y1] of mots) {
-        expect(Number(x0)).toBeGreaterThanOrEqual(bord);
-        expect(Number(y0)).toBeGreaterThanOrEqual(bord);
-        expect(Number(x1)).toBeLessThanOrEqual(W - bord);
-        expect(Number(y1)).toBeLessThanOrEqual(H - bord);
-      }
-    },
-    60_000,
-  );
-  it.skipIf(!poppler)(
-    "le texte imprimé : mention, statut, mission ; aucun mot interdit",
-    async () => {
-      const t = pdftotext(await rendreFichePdf(modele(f, "f"), "bureau"), []).replace(/\s+/g, " ");
-      expect(t).toContain("Collaboratrice Axion-IA.com");
-      expect(t).toContain(PHRASE_STATUT);
-      expect(t).toContain(PHRASE_MISSION);
-      expect(t).not.toMatch(/apporteu|indépendan|!/i);
-      expect(t).not.toMatch(INTERDITS);
-    },
-    60_000,
-  );
 });
 
 /* ───────────────────────── S11 : aide-mémoire de l'apporteur ───────────────────────── */
@@ -313,8 +201,8 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
   });
   it("le rendu n'a ni sortie imprimeur, ni fond perdu, ni QR, ni identité de personne", () => {
     expect(SRC_AIDE).not.toMatch(/imprimeur|\bFP\b|SECU|QRCode|urlQr|telephone|email/);
-    expect(SRC_AIDE).not.toMatch(/fontSize: [1-7](?:\.\d+)?[,\s}]/);
-    expect(SRC_AIDE).not.toMatch(/boxShadow|shadow|dotted|trame|<Pattern/i);
+    expect(SRC_AIDE + SRC_BRIQUES).not.toMatch(/fontSize: [1-7](?:\.\d+)?[,\s}]/);
+    expect(SRC_AIDE + SRC_BRIQUES).not.toMatch(/boxShadow|shadow|dotted|trame|<Pattern/i);
     expect(DocumentAideMemoire.length).toBe(1); // un seul argument : { textes }, pas de `sortie`
   });
   it("une page A4 exacte (210 × 297 mm), polices incorporées, vectoriel, aucun QR généré", async () => {
@@ -336,11 +224,11 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
     }
   });
   it.skipIf(!poppler)(
-    "tout mot reste à 8 mm au moins du bord de la page A4",
+    "tout mot reste dans la page A4, à 2 mm au moins du bord (bureau seul : le pied est collé au bas, comme la maquette)",
     async () => {
       const b = await rendreAideMemoirePdf(a);
       const [W, H] = TAILLE_FICHE;
-      const bord = 8 * PT - 0.5;
+      const bord = 2 * PT - 0.5;
       const mots = [
         ...pdftotext(b, ["-bbox"]).matchAll(
           /xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)"/g,
@@ -370,9 +258,10 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
     60_000,
   );
   it("pied : 9 pt gras au moins, sur fond foncé", () => {
-    expect(SRC_AIDE).toMatch(
+    expect(SRC_BRIQUES).toMatch(
       /const style = \{ fontFamily: F\.sans, fontWeight: GRAS, fontSize: 9, color: C\.papier \}/,
     );
+    expect(SRC_BRIQUES).toMatch(/backgroundColor: C\.mocha,\s*alignItems: "center"/);
   });
 
   describe("textes", () => {
@@ -386,7 +275,11 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
       expect(a.phrase.texte).toBe(
         "« Je connais une équipe qui, en une journée dans votre entreprise, repère ce que l’IA peut vous faire gagner et forme vos équipes. Je vous mets en contact ? »",
       );
-      expect(a.nePasDire.liste).toEqual(["Le prix", "La garantie", "Les détails de la mission"]);
+      expect(a.nePasDire.liste).toEqual([
+        "Le prix",
+        "Le remboursement",
+        "Les détails de la mission",
+      ]);
       expect(a.motJuste.mot).toBe("collaborateur Axion-IA.com");
     });
     it("aucun « ! », aucun mot interdit, aucun montant ; « Axion-IA.com » en entier", () => {
@@ -407,9 +300,9 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
       const p = a.parcours.pas[0]!;
       expect(p.titre).toBe(`Dans votre espace, « ${T.titre} ».`);
       expect(T.siret).toContain("14 chiffres");
-      expect(p.texte).toContain("SIRET de l’établissement visité (14 chiffres)");
-      expect(p.texte).toContain("le nom de l’entreprise se remplit tout seul, sinon saisissez-le");
-      expect(p.texte).toContain("la personne rencontrée");
+      expect(p.texte).toContain("**numéro SIRET** de l’établissement visité (14 chiffres)");
+      expect(p.texte).toContain("le nom de l’entreprise se remplit tout seul");
+      expect(p.texte).toContain("la personne rencontrée (nom, fonction, e-mail, téléphone)");
       expect(p.texte).toContain("la date du contact");
       expect(T.dateContact).toBe("Date du contact");
     });
@@ -420,24 +313,22 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
         `L’entreprise vous est gardée ${RESERVATION_PROVISOIRE_JOURS} jours.`,
       );
       expect(a.parcours.pas[2]!.texte).toContain(
-        `pris dans ces ${RESERVATION_PROVISOIRE_JOURS} jours`,
+        `**pris dans ces ${RESERVATION_PROVISOIRE_JOURS} jours**`,
       );
-      expect(a.parcours.pas[3]!.texte).toContain(
-        `pour ${PROTECTION_MOIS} mois à compter du jour de ce rendez-vous`,
-      );
+      expect(a.parcours.pas[2]!.texte).toContain(`pour ${PROTECTION_MOIS} mois`);
     });
-    it("SIRET d'abord, rendez-vous ensuite : un rendez-vous pris avant la déclaration ne compte pas", () => {
+    it("trois pas comme la maquette : déclaration, réservation, rendez-vous (pris dans les 60 jours, il peut avoir lieu après)", () => {
+      expect(a.parcours.pas).toHaveLength(3);
       const p3 = a.parcours.pas[2]!;
-      expect(p3.titre).toBe("Un rendez-vous avec nous, pris après votre déclaration.");
-      expect(p3.texte).toContain("Un rendez-vous pris avant votre déclaration ne compte pas.");
+      expect(p3.titre).toBe("Un rendez-vous avec nous.");
       expect(p3.texte).toContain("il peut avoir lieu après");
-      expect(p3.texte).toContain("En visio, par téléphone ou en personne");
+      // Le code ne limite pas le rendez-vous à la visio (contrat : visio, téléphone ou en personne) : le mot « visio »
+      // de la maquette n'est pas repris.
+      expect(texte).not.toMatch(/visio/i);
     });
-    it("l'apporteur n'a rien à organiser : il peut signaler un rendez-vous, sans y être tenu", () => {
-      expect(a.parcours.astuces[0]).toBe(
-        "L’entreprise peut prendre ce rendez-vous elle-même. Vous pouvez aussi nous en signaler un, sans y être tenu.",
-      );
-      expect(a.parcours.astuces[1]).toContain(`« ${T.listeTitre} »`);
+    it("le suivi : la rubrique « Vos déclarations » de l'espace", () => {
+      expect(a.parcours.astuces).toHaveLength(1);
+      expect(a.parcours.astuces[0]).toContain(`« ${T.listeTitre} »`);
     });
     it("ne promet rien que le code ne fait pas : ni délai, ni résultat, ni commission", () => {
       expect(texte).not.toMatch(

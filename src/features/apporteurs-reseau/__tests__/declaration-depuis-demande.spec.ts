@@ -63,7 +63,12 @@ const FIN = new Date("2026-12-10T22:59:59.999Z");
 const BONNE = {
   siret: SIRET,
   denomination: "Boulangerie Martin",
-  personneNom: "Claire Durand",
+  adresseRue: "12 rue des Fleurs",
+  adresseCodePostal: "69006",
+  adresseVille: "Lyon",
+  adresseOrigine: "modifiee",
+  personnePrenom: "Claire",
+  personneNomFamille: "Durand",
   personneFonction: "Gérante",
   personneEmail: "claire@exemple.fr",
   personneTelephone: "06 12 34 56 78",

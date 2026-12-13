@@ -10,6 +10,7 @@
  * domaine l'emporte.
  */
 import type { LigneTache, VueAujourdhui } from "../ecran/aujourdhui";
+import type { VueInventaire } from "./inventaire";
 import {
   CATALOGUE_TACHES,
   NON_VERIFIE_DEPENSES,
@@ -20,7 +21,14 @@ import {
 export type EtatFeu = "ok" | "attention" | "alerte" | "perime" | "indisponible";
 
 export type CleDomaine =
-  "indexation" | "exploration" | "ia-bing" | "prospects" | "equipe" | "depenses";
+  | "indexation"
+  | "exploration"
+  | "ia-bing"
+  | "prospects"
+  | "equipe"
+  | "depenses"
+  | "inventaire"
+  | "ecarts";
 
 export interface FeuSante {
   readonly cle: CleDomaine;
@@ -74,6 +82,10 @@ export const DOMAINES: ReadonlyArray<DomaineDef> = [
     taches: ["opportunites", "propositions", "propositions-maj", "mesure-effets"],
   },
   { cle: "depenses", titre: "Dépenses", onglet: "depenses", taches: [] },
+  // K6 : l'inventaire des adresses connues de Google (tâche quotidienne : périmé au-delà de 2 jours) et
+  // ses écarts (lus dans `lecture-unique/inventaire.ts`, pas dans la vue « Aujourd'hui »).
+  { cle: "inventaire", titre: "Inventaire", onglet: "exploration", taches: ["inventaire-urls"] },
+  { cle: "ecarts", titre: "Écarts", onglet: "exploration", taches: [] },
 ];
 
 const GRAVITE: Readonly<Record<EtatFeu, number>> = {
@@ -159,9 +171,35 @@ function problemesDuDomaine(
   return sorties;
 }
 
+/** Feu « Écarts » : Google contredit-il ce qu'on attend d'une adresse à indexer ? Donnée absente ≠ vert. */
+function lireEcarts(inventaire: VueInventaire | null | undefined): Lecture {
+  if (inventaire === undefined || inventaire === null) {
+    return {
+      etat: "indisponible",
+      constat: "L'inventaire des adresses n'a pas pu être lu : pas de relevé.",
+    };
+  }
+  if (inventaire.ecartsIndexables === null) {
+    return {
+      etat: "indisponible",
+      constat:
+        "Aucune adresse de l'inventaire n'a encore été contrôlée chez Google : pas de relevé.",
+    };
+  }
+  if (inventaire.ecartsIndexables > 0) {
+    const n = inventaire.ecartsIndexables;
+    return {
+      etat: "attention",
+      constat: `${n} ${pluriel(n, "adresse à indexer est contredite", "adresses à indexer sont contredites")} par Google.`,
+    };
+  }
+  return { etat: "ok", constat: "Aucun écart sur les adresses à indexer." };
+}
+
 export function construireFeuxSante(
   vue: Pick<VueAujourdhui, "problemes" | "nonVerifie" | "taches">,
   maintenantIso: string,
+  inventaire?: VueInventaire | null,
 ): ReadonlyArray<FeuSante> {
   const maintenant = Date.parse(maintenantIso);
   return DOMAINES.map<FeuSante>((d) => {
@@ -189,6 +227,7 @@ export function construireFeuxSante(
       }
     }
 
+    if (d.cle === "ecarts") lectures.push(lireEcarts(inventaire));
     if (d.cle === "depenses" && vue.nonVerifie.includes(NON_VERIFIE_DEPENSES)) {
       lectures.push({
         etat: "indisponible",

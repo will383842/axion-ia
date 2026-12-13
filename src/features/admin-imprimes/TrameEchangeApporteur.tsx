@@ -14,6 +14,15 @@
 
 import type { ReactElement } from "react";
 
+import {
+  DELAI_RAPPORT_JOURS_OUVRES,
+  REGLE_REMBOURSEMENT,
+  SEUIL_REMBOURSEMENT_EUR,
+} from "@/content/journee-ia-commun";
+import { formatAmount } from "@/content/pricing";
+
+const SEUIL_REMBOURSEMENT = formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr");
+
 const CSS = `
 .trame-apporteur{--o:#c2410c;--f:#1c1917;--g:#57534e;--l:#e7e5e4;--c:#fff7ed;--v:#166534;--r:#991b1b;color:var(--f);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:980px;margin:0 auto;padding:28px 22px 60px}
 .trame-apporteur *{box-sizing:border-box}
@@ -96,14 +105,17 @@ export function TrameEchangeApporteur({
             ensuite déduite d&apos;une commande de mise en place.
           </li>
           <li>
-            <b>Garantie : la règle est celle de l&apos;article 47.10 des conditions de vente.</b> Si
-            les gains identifiés n&apos;atteignent pas 3 fois le prix HT de la journée, nous
-            remboursons le client sous 30 jours. Seule condition : la présence du décideur et des
-            personnes prévues pendant l&apos;audit. Le total écrit des gains lui est remis à la fin
-            de la journée, le rapport complet sous 10 jours ouvrés. Ce texte est pour vous : en
-            appel, ne présentez pas et ne commentez pas la garantie (votre contrat le prévoit).
-            Dites seulement : « la garantie est écrite sur la page de la Journée IA, et Williams la
-            détaille au rendez-vous ».
+            <b>
+              Remboursement : la règle est celle de l&apos;article 47.10 des conditions de vente.
+            </b>{" "}
+            Si les gains identifiés n&apos;atteignent pas {SEUIL_REMBOURSEMENT} par an, nous
+            remboursons la journée au client (demande écrite sous{" "}
+            {REGLE_REMBOURSEMENT.delaiDemandeJours} jours). Seule condition : la présence du
+            décideur et des personnes prévues pendant l&apos;audit. Le total écrit des gains lui est
+            remis à la fin de la journée, le rapport complet sous {DELAI_RAPPORT_JOURS_OUVRES} jours
+            ouvrés. Ce texte est pour vous : en appel, ne présentez pas et ne commentez pas le
+            remboursement (votre contrat le prévoit). Dites seulement : « le remboursement est écrit
+            sur la page de la Journée IA, et Williams le détaille au rendez-vous ».
           </li>
         </ul>
       </div>
@@ -234,13 +246,14 @@ export function TrameEchangeApporteur({
               </tr>
               <tr>
                 <td>
-                  <b>Garantie</b>
+                  <b>Remboursement</b>
                 </td>
                 <td>
-                  Si les gains identifiés n&apos;atteignent pas 3 fois le prix HT de la journée,
-                  remboursement sous 30 jours. Seule condition : la présence du décideur et des
-                  personnes prévues pendant l&apos;audit. (Pour vous seulement : au client, renvoyez
-                  vers la page et le rendez-vous.)
+                  Si les gains identifiés n&apos;atteignent pas {SEUIL_REMBOURSEMENT} par an,
+                  journée remboursée sur demande écrite sous {REGLE_REMBOURSEMENT.delaiDemandeJours}{" "}
+                  jours. Seule condition : la présence du décideur et des personnes prévues pendant
+                  l&apos;audit. (Pour vous seulement : au client, renvoyez vers la page et le
+                  rendez-vous.)
                 </td>
               </tr>
               <tr>

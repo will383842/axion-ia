@@ -1,10 +1,13 @@
+import type * as React from "react";
 import { Link } from "@/i18n/navigation";
 import { aVille, enRegion } from "@/content/villes/journee-ia-locale";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
 import { localiserDansDepartement, nomDepartement } from "@/lib/equipe/departements";
 import { titreDeSection } from "@/lib/equipe/sections-page";
 import type { Accord } from "@/lib/equipe/types";
-import { aUnContour, CarteDepartement, villesDuDepartement } from "./CarteDepartement";
+import { aUnContour, villesDuDepartement, type VilleDeCarte } from "./CarteDepartement";
+import { CONTOURS_DEPARTEMENTS } from "./contours-departements";
+import { avecMarque } from "./marque";
 import { Fleche, SectionPersonne } from "./SectionPersonne";
 
 /**
@@ -40,6 +43,7 @@ export function ZoneCollaborateur({
     v2.regionSlug && v2.regionNom ? { slug: v2.regionSlug, nom: v2.regionNom } : null;
   const lieuCarte = villeChoisie ?? nomDepartement(departement) ?? null;
   const region = lienRegion?.nom ?? null;
+  const nomDep = nomDepartement(departement) ?? null;
   const avecCarte = aUnContour(departement);
   const villes = villesDuDepartement(departement, villeChoisie);
   return (
@@ -47,8 +51,8 @@ export function ZoneCollaborateur({
       <figure className={avecCarte ? "cz rv cz-carte" : "cz rv"} aria-hidden="true">
         {avecCarte ? (
           <>
-            <CarteDepartement departement={departement} villes={villes} />
-            {region ? <span className="zn">{region}</span> : null}
+            <CarteZone departement={departement} villes={villes} />
+            {nomDep || region ? <span className="zn">{nomDep ?? region}</span> : null}
           </>
         ) : (
           <>
@@ -61,7 +65,7 @@ export function ZoneCollaborateur({
         )}
       </figure>
       <div className="rv">
-        <h2 id="zone-titre">{titre}</h2>
+        <h2 id="zone-titre">{avecMarque(titre)}</h2>
         {v2.zone ? (
           <p className="cit" data-origine="personne">
             {v2.zone}
@@ -87,7 +91,7 @@ export function ZoneCollaborateur({
                   params: { region: lienVille.regionSlug, ville: lienVille.slug },
                 }}
               >
-                <span>Axion-IA.com {aVille(villeChoisie)}</span>
+                <span>{avecMarque(`Axion-IA.com ${aVille(villeChoisie)}`)}</span>
                 <Fleche taille={26} />
               </Link>
             </li>
@@ -101,7 +105,9 @@ export function ZoneCollaborateur({
                 }}
               >
                 <span>
-                  Axion-IA.com {enRegion({ slug: lienRegion.slug, nameFr: lienRegion.nom })}
+                  {avecMarque(
+                    `Axion-IA.com ${enRegion({ slug: lienRegion.slug, nameFr: lienRegion.nom })}`,
+                  )}
                 </span>
                 <Fleche taille={26} />
               </Link>
@@ -109,12 +115,67 @@ export function ZoneCollaborateur({
           ) : null}
           <li>
             <Link href="/equipe">
-              <span>Les collaborateurs d&apos;Axion-IA.com</span>
+              <span>{avecMarque("Les collaborateurs d'Axion-IA.com")}</span>
               <Fleche taille={26} />
             </Link>
           </li>
         </ul>
       </div>
     </SectionPersonne>
+  );
+}
+
+/**
+ * Carte de la zone (maquette) : le contour du département sur l'arche colorée, un point par ville et,
+ * pour les villes à l'écart les unes des autres, une pastille qui la nomme (la ville de la personne en
+ * terracotta). Positions en pourcentage du cadre : aucun JavaScript.
+ */
+function CarteZone({
+  departement,
+  villes,
+}: {
+  departement: string | undefined;
+  villes: ReadonlyArray<VilleDeCarte>;
+}) {
+  const brut = (departement ?? "").trim().toUpperCase();
+  const code = /^\d$/.test(brut) ? `0${brut}` : brut;
+  const c = CONTOURS_DEPARTEMENTS[code];
+  if (!c) return null;
+  const marge = 8;
+  const w = c.w + marge * 2;
+  const h = c.h + marge * 2;
+  const pct = (x: number, y: number) => ({
+    "--x": `${(((x + marge) / w) * 100).toFixed(1)}%`,
+    "--y": `${(((y + marge) / h) * 100).toFixed(1)}%`,
+  });
+  const cotes = ["a-r", "a-br", "a-r", "a-b"] as const;
+  let rang = 0;
+  return (
+    <div className="mp2">
+      <svg viewBox={`${-marge} ${-marge} ${w} ${h}`} aria-hidden="true" focusable="false">
+        <path
+          d={c.p}
+          className="fd"
+          style={{ stroke: "var(--p-tendre)", strokeWidth: 11, strokeLinejoin: "round" }}
+        />
+        <path d={c.p} className="fs" />
+      </svg>
+      <ul className="pm" aria-hidden="true">
+        {villes.map((v) => (
+          <li key={`d-${v.nom}`} className="d" style={pct(v.x, v.y) as React.CSSProperties} />
+        ))}
+        {villes
+          .filter((v) => v.etiquette)
+          .map((v) => (
+            <li
+              key={v.nom}
+              className={v.ici ? "a-l ici" : (cotes[rang++ % cotes.length] ?? "a-r")}
+              style={pct(v.x, v.y) as React.CSSProperties}
+            >
+              {v.nom}
+            </li>
+          ))}
+      </ul>
+    </div>
   );
 }

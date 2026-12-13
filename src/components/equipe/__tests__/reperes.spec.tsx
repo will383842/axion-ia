@@ -26,7 +26,10 @@ const REF = 2026;
 const rendu = (v2: ContenuV2, accord: "f" | "m" | "n" = "f") =>
   render(<RepereCollaborateur v2={v2} accord={accord} anneeReference={REF} />);
 const lignes = (v2: ContenuV2, accord: "f" | "m" | "n" = "f") =>
-  Array.from(rendu(v2, accord).container.querySelectorAll("li")).map((li) => li.textContent);
+  Array.from(rendu(v2, accord).container.querySelectorAll("dl > div")).map(
+    (c) =>
+      `${c.querySelector("dd")?.textContent ?? ""} ${c.querySelector("dt")?.textContent ?? ""}`,
+  );
 
 describe("RepereCollaborateur", () => {
   it("un seul repère : rien", () => {
@@ -66,7 +69,7 @@ describe("RepereCollaborateur", () => {
   it("deux repères seulement : classe nums2 (deux colonnes)", () => {
     const sans = { ...camille, etapes: [{ periode: "récemment", texte: "a" }] };
     expect(lignes(sans)).toEqual(["2 secteurs qu'elle connaît", "2026 Arrivée chez Axion-IA.com"]);
-    expect(rendu(sans).container.querySelector("ul")?.className).toContain("nums2");
+    expect(rendu(sans).container.querySelector("dl")?.className).toContain("nums2");
   });
   it("aria-label « Repères », aucun titre, valeurs en origine « personne », mots fixes en commun", () => {
     const { container } = rendu(camille);
@@ -76,7 +79,7 @@ describe("RepereCollaborateur", () => {
       (e) => e.textContent,
     );
     expect(valeurs).toEqual(["22 ans", "2", "2026"]);
-    expect(container.querySelector("li")?.getAttribute("data-origine")).toBe("commun");
+    expect(container.querySelector("dl > div")?.getAttribute("data-origine")).toBe("commun");
   });
   it("le mot « réseau » n'apparaît pas", () => {
     expect(lignes(camille).join(" ")).not.toMatch(/r[ée]seau/i);

@@ -37,13 +37,13 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe("page d'une fiche retirée ou déplacée", () => {
-  it("retire → permanentRedirect vers la liste", async () => {
+describe("page d'une fiche retirée (404) ou déplacée (308)", () => {
+  it("B3 : retire → 404 (notFound), plus de 308 vers la liste (désindexation rapide)", async () => {
     resoudre.mockResolvedValue({ type: "retire" });
     await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(
-      "NEXT_REDIRECT:/fr/equipe",
+      "NEXT_NOT_FOUND",
     );
-    expect(permanentRedirect).toHaveBeenCalledWith("/fr/equipe");
+    expect(permanentRedirect).not.toHaveBeenCalled();
   });
 
   it("deplace → permanentRedirect vers la nouvelle adresse", async () => {

@@ -73,6 +73,8 @@ describe("challenges : invitation libre", () => {
       "src/server/email/apercu/catalogue.ts",
       "src/server/email/apercu/payloads-exemple.ts",
       "src/server/email/outbox-policy.ts",
+      // 2026-12-09 (R-03) : la liste fermée des sollicitations soumises à l'opposition.
+      "src/server/email/verdict-envoi.ts",
       "src/features/apporteurs-reseau/envois.ts",
       "src/features/apporteurs-reseau/libelle-gabarit.ts",
       // L'unique émetteur, posé par la fiche A3 (pas encore présent : le gabarit est INERTE).

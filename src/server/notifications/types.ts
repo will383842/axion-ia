@@ -786,7 +786,51 @@ export type NotificationEvent =
         /** Échéance des 72 h (ISO 8601). */
         echeance: string;
       };
+    }
+  // === Réponse écrite à la main qui n'est pas arrivée (lot L4b, 2026-12) ===
+  //
+  // 🔴 AUCUNE DONNÉE PERSONNELLE DANS CE PAYLOAD : ni adresse, ni nom, ni objet, ni extrait.
+  // Seuls un identifiant de demande (pour le lien console), un libellé de catalogue (« Audit IA »),
+  // la nature du problème et deux dates. Le détail se lit dans la console.
+  | {
+      category: "REPONSE_NON_REMISE";
+      payload: {
+        submissionId: string;
+        /** Libellé de catalogue du type de demande (jamais un champ saisi). */
+        typeDemande?: string;
+        nature: NatureReponseNonRemise;
+        /** Date d'envoi de la réponse (ISO 8601). */
+        envoyeeLe?: string;
+        /** Date de réception de la demande (ISO 8601). */
+        recueLe?: string;
+      };
+    }
+  // === Réponse reçue d'une personne qui a écrit par le site (lot L5c, 2026-12) ===
+  //
+  // 🔴 AUCUNE DONNÉE PERSONNELLE DANS CE PAYLOAD : ni nom, ni initiale, ni adresse, ni objet, ni
+  // extrait. Un identifiant de demande (lien console), un libellé de catalogue (« Audit IA »),
+  // l'état commercial (Prospect / Client) et deux dates. Le message se lit dans la console.
+  | {
+      category: "CONTACT_REPLIED";
+      payload: {
+        submissionId: string;
+        /** Libellé de catalogue du type de demande (jamais un champ saisi). */
+        typeDemande?: string;
+        /** Date de réception de la demande (ISO 8601). */
+        recueLe?: string;
+        /** Date de réception de la réponse (ISO 8601). */
+        receivedAt: string;
+        /** Prospect tant qu'aucun devis n'est accepté. */
+        etat: "prospect" | "client";
+      };
     };
+
+/**
+ * Pourquoi une réponse n'est pas arrivée. `retardee` : plusieurs rebonds mous espacés de plus de
+ * 24 h (boîte pleine qui dure).
+ */
+export type NatureReponseNonRemise =
+  "adresse-inexistante" | "refusee" | "indesirable" | "echec" | "incertain" | "retardee";
 
 /**
  * Le moment de l'alerte : la déclaration, puis les rappels tant que la décision

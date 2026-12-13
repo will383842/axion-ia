@@ -8,6 +8,7 @@ import {
   type EntreeAujourdhui,
 } from "../../ecran/aujourdhui";
 import { construireFeuxSante, cadenceEnJours, DOMAINES } from "../feux-sante";
+import type { VueInventaire } from "../inventaire";
 
 const MAINTENANT = "2026-12-07T10:00:00.000Z";
 const RECENT = "2026-12-07T05:00:00.000Z";
@@ -34,7 +35,18 @@ function entree(surcharge: Partial<EntreeAujourdhui> = {}): EntreeAujourdhui {
     ...surcharge,
   };
 }
-const feux = (e: EntreeAujourdhui) => construireFeuxSante(construireAujourdhui(e), MAINTENANT);
+const INVENTAIRE: VueInventaire = {
+  total: 100,
+  suivies: 60,
+  parFamille: [],
+  horsListeInspectees: 10,
+  aClasser: 0,
+  controlees: 80,
+  ecartsIndexables: 0,
+  majLe: "2026-12-07",
+};
+const feux = (e: EntreeAujourdhui, inventaire: VueInventaire | null | undefined = INVENTAIRE) =>
+  construireFeuxSante(construireAujourdhui(e), MAINTENANT, inventaire);
 const de = (e: EntreeAujourdhui, cle: string) => feux(e).find((f) => f.cle === cle)!;
 
 describe("construireFeuxSante", () => {
@@ -146,5 +158,73 @@ describe("construireFeuxSante", () => {
       })),
     });
     expect(de(e, "ia-bing").etat).toBe("alerte");
+  });
+});
+
+describe("feux « Inventaire » et « Écarts » (K6)", () => {
+  const ecarts = (inv: VueInventaire | null | undefined) =>
+    feux(entree(), inv).find((f) => f.cle === "ecarts")!;
+
+  it("l'inventaire est lu depuis la tâche quotidienne `inventaire-urls`, cadence 1 jour", () => {
+    expect(DOMAINES.find((d) => d.cle === "inventaire")!.taches).toEqual(["inventaire-urls"]);
+    expect(cadenceEnJours("inventaire-urls")).toBe(1);
+    expect(de(entree(), "inventaire").etat).toBe("ok");
+  });
+
+  it("inventaire périmé au-delà de 2 jours : « périmé »", () => {
+    const e = entree({
+      taches: CATALOGUE_TACHES.map((t) => ({
+        cle: t.cle,
+        dernier: {
+          quand: t.cle === "inventaire-urls" ? "2026-12-04T05:00:00.000Z" : RECENT,
+          issue: "fait" as const,
+          motif: null,
+        },
+      })),
+    });
+    expect(de(e, "inventaire").etat).toBe("perime");
+  });
+
+  it("inventaire sans trace (tâche éteinte) : « indisponible », jamais vert", () => {
+    const e = entree({
+      taches: CATALOGUE_TACHES.filter((t) => t.cle !== "inventaire-urls").map((t) => ({
+        cle: t.cle,
+        dernier: { quand: RECENT, issue: "fait" as const, motif: null },
+      })),
+    });
+    expect(de(e, "inventaire").etat).toBe("indisponible");
+  });
+
+  it("écarts : aucun sur les pages à indexer ⇒ vert", () => {
+    expect(ecarts(INVENTAIRE).etat).toBe("ok");
+  });
+
+  it("écarts sur une famille à indexer ⇒ attention, avec le nombre", () => {
+    const f = ecarts({ ...INVENTAIRE, ecartsIndexables: 3 });
+    expect(f.etat).toBe("attention");
+    expect(f.constat).toContain("3 adresses à indexer");
+    expect(ecarts({ ...INVENTAIRE, ecartsIndexables: 1 }).constat).toContain(
+      "1 adresse à indexer est",
+    );
+  });
+
+  it("inventaire illisible, non chargé ou jamais contrôlé : « indisponible », jamais vert ni zéro", () => {
+    expect(ecarts(null).etat).toBe("indisponible");
+    const nonCharge = construireFeuxSante(construireAujourdhui(entree()), MAINTENANT);
+    expect(nonCharge.find((f) => f.cle === "ecarts")!.etat).toBe("indisponible");
+    const f = ecarts({ ...INVENTAIRE, controlees: 0, ecartsIndexables: null });
+    expect(f.etat).toBe("indisponible");
+    expect(f.constat).not.toMatch(/\b0\b/);
+  });
+
+  it("adresses contrôlées mais aucune à indexer (écarts à indexer inconnus) ⇒ indisponible, jamais vert", () => {
+    const f = ecarts({ ...INVENTAIRE, controlees: 4, ecartsIndexables: null });
+    expect(f.etat).toBe("indisponible");
+    expect(f.etat).not.toBe("ok");
+    expect(f.constat).not.toMatch(/Aucun écart/);
+  });
+
+  it("le feu Écarts pointe vers l'onglet Exploration", () => {
+    expect(ecarts(INVENTAIRE).onglet).toBe("exploration");
   });
 });

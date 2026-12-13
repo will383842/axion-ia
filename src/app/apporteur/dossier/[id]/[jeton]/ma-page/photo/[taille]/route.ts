@@ -1,4 +1,4 @@
-// Photo de l'aperçu de « Ma page » (B2c1) : la variante 256 ou 1024 de LA fiche liée au dossier, quel que soit son
+// Photo de l'aperçu de « Ma page web » (B2c1) : la variante 256 ou 1024 de LA fiche liée au dossier, quel que soit son
 // statut (la route publique répond 404 avant la mise en ligne). Le lien est contrôlé AVANT toute lecture de la
 // fiche ; jamais de cache ; 404 neutre pour tout le reste.
 

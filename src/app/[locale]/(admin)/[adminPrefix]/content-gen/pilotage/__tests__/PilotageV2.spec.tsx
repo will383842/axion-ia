@@ -6,6 +6,9 @@ vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   refuserPropositionSeo: async () => {},
   annulerEnMesureSeo: async () => {},
 }));
+vi.mock("@/server/actions/content-gen/pilotage-ia-generative", () => ({
+  deposerIaGenerative: async () => {},
+}));
 vi.mock("@/server/actions/content-gen/pilotage-lecture-mensuelle", () => ({
   deposerLectureMensuelleSeo: async () => {},
 }));
@@ -278,10 +281,10 @@ describe("PilotageV2 : écran « Visibilité » à 7 onglets", () => {
     }
   });
 
-  it("Exploration : état vide « Bientôt disponible »", () => {
-    for (const cle of ["exploration"]) {
-      expect(rendre(base, cle), cle).toContain("Bientôt disponible");
-    }
+  it("Exploration : sans inventaire lu, « indisponible » (jamais « Bientôt disponible », jamais 0)", () => {
+    const h = rendre(base, "exploration");
+    expect(h).toContain("Inventaire indisponible");
+    expect(h).not.toContain("Bientôt disponible");
   });
 
   it("l'audience (cadre Plausible) est dans Prospects", () => {

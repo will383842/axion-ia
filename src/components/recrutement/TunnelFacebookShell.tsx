@@ -31,37 +31,52 @@ body:has(.tunnel-facebook) footer.bg-mocha-rich,
 body:has(.tunnel-facebook) aside.bg-sage-soft { display: none !important; }
 `.trim();
 
+// `/apporteur-affaires` (décision de Will, 11/12/2026) : le MENU COMPLET du site, comme toutes les pages publiques.
+// L'en-tête est déjà rendu par le layout racine (son JavaScript est déjà dans la page) : on cesse seulement de le
+// masquer, donc 0 octet de JavaScript en plus. Le pied de page du site reste masqué (le pied légal suffit).
+const STYLE_AVEC_MENU = `
+body:has(.tunnel-facebook) footer.bg-mocha-rich,
+body:has(.tunnel-facebook) aside.bg-sage-soft { display: none !important; }
+`.trim();
+
 export function TunnelFacebookShell({
   children,
   sousTitre,
+  avecMenuDuSite = false,
 }: {
   children: ReactNode;
   /** Ce que dit la barre, à droite du nom (« Réseau d'apporteurs d'affaires »). */
   sousTitre: string;
+  /** Montrer l'en-tête complet du site (menu) au lieu de la barre « nom seul ». */
+  avecMenuDuSite?: boolean;
 }) {
   return (
-    <div className="tunnel-facebook">
-      <style dangerouslySetInnerHTML={{ __html: STYLE_SANS_CHROME }} />
+    <div className="tunnel-facebook" data-avec-menu={avecMenuDuSite ? "" : undefined}>
+      <style
+        dangerouslySetInnerHTML={{ __html: avecMenuDuSite ? STYLE_AVEC_MENU : STYLE_SANS_CHROME }}
+      />
 
       {/* Barre haute : nom + contexte. Pas de lien vers l'accueil — c'est une
-          sortie, et le nom suffit à dire où l'on est. */}
-      <div className="border-border bg-paper border-b">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <span
-            className="text-fg text-xl leading-none font-medium tracking-tight"
-            style={{ fontFamily: "var(--font-serif)" }}
-          >
-            Axion
-            <span aria-hidden="true" className="text-fg/70 mx-0.5">
-              -
+          sortie, et le nom suffit à dire où l'on est. Absente avec le menu du site (il porte déjà le logo). */}
+      {avecMenuDuSite ? null : (
+        <div className="border-border bg-paper border-b">
+          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+            <span
+              className="text-fg text-xl leading-none font-medium tracking-tight"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              Axion
+              <span aria-hidden="true" className="text-fg/70 mx-0.5">
+                -
+              </span>
+              <span className="text-terracotta italic">IA</span>
             </span>
-            <span className="text-terracotta italic">IA</span>
-          </span>
-          <span className="text-fg-muted text-[14px] font-semibold tracking-[0.12em] uppercase">
-            {sousTitre}
-          </span>
+            <span className="text-fg-muted text-[14px] font-semibold tracking-[0.12em] uppercase">
+              {sousTitre}
+            </span>
+          </div>
         </div>
-      </div>
+      )}
 
       {children}
 

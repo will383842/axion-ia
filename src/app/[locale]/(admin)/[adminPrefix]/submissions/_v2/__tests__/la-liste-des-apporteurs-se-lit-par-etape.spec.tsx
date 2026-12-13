@@ -114,6 +114,7 @@ function resultat(over: Record<string, unknown> = {}) {
     dossiers: new Map(),
     motifs: new Map(),
     retenusSansFiche: [] as Array<Record<string, unknown>>,
+    appelDe: new Map(),
     interdits: new Map<string, string>(),
     etapeDe: new Map([["p1", etape]]),
     ongletDe: new Map([["p1", "contrat-a-envoyer"]]),
@@ -139,7 +140,7 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("les onglets", () => {
-  it("un SEUL rang d'étapes : onze onglets avec compteur, « À faire » en premier et par défaut", async () => {
+  it("un SEUL rang d'étapes : douze onglets avec compteur, « À faire » en premier et par défaut", async () => {
     await rendre();
     const nav = screen.getByRole("navigation", { name: "Étapes" });
     const premier = nav.querySelector(".admin-filter-tabs")!;

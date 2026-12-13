@@ -20,8 +20,11 @@ export type ActionRetrouver = (
  */
 export function FormulaireRetrouver({
   demanderLienAction,
+  apresEnvoi,
 }: {
   demanderLienAction: ActionRetrouver;
+  /** Nouveau design : un bloc serveur affiché après la réponse neutre (défaut : rien). */
+  apresEnvoi?: React.ReactNode;
 }) {
   const [etat, action, enCours] = useActionState<EtatRetrouver | undefined, FormData>(
     demanderLienAction,
@@ -29,9 +32,12 @@ export function FormulaireRetrouver({
   );
   if (etat?.envoye) {
     return (
-      <p role="status" className="bg-sand mt-6 rounded-2xl p-5 text-[16px] leading-relaxed">
-        {etat.message}
-      </p>
+      <>
+        <p role="status" className="bg-sand mt-6 rounded-2xl p-5 text-[16px] leading-relaxed">
+          {etat.message}
+        </p>
+        {apresEnvoi}
+      </>
     );
   }
   return (

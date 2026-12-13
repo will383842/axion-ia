@@ -14,15 +14,14 @@ export const SUPPORTS_BIENTOT = {
 
 export const SUPPORTS_TEXTES = {
   titre: "Ma carte de visite",
-  intro:
-    "Votre carte de visite Axion-IA.com, prête à imprimer. Elle porte votre nom, vos coordonnées et un QR code qui mène à votre page sur le site, ou à l'accueil si votre page n'est pas en ligne.",
+  intro: "Son QR code mène à votre page, ou à l'accueil si elle n'est pas en ligne.",
   recto: "Recto",
   verso: "Verso",
   accordTitre: "Votre mention",
   accordAide:
     "La mention s'accorde. Choisissez celle qui vous convient, puis mettez l'aperçu à jour.",
-  accordM: "Apporteur d'affaires indépendant",
-  accordF: "Apporteuse d'affaires indépendante",
+  accordM: "Collaborateur Axion-IA.com",
+  accordF: "Collaboratrice Axion-IA.com",
   accordVerrouille: "Votre mention suit celle de votre page.",
   majApercu: "Mettre l'aperçu à jour",
   telechargerTitre: "Télécharger",
@@ -30,9 +29,10 @@ export const SUPPORTS_TEXTES = {
     "Une seule carte de 85 × 55 mm, avec 3 mm de fond perdu. Les fichiers sont vectoriels, en haute qualité d'impression.",
   telechargerRecto: "Télécharger le recto",
   telechargerVerso: "Télécharger le verso",
-  telechargerComplet: "Télécharger recto + verso (un seul fichier)",
+  telechargerComplet: "Télécharger recto + verso",
   completAide: "Pour les imprimeurs qui acceptent un seul fichier de deux pages.",
   conseilsTitre: "Conseils d'impression",
+  conseilsReplie: "Conseils pour commander et imprimer",
   conseils: [
     "Demandez toujours une épreuve papier avant de lancer une série : les couleurs d'un écran et d'une imprimante diffèrent.",
     "Papier mat ou satiné, de 350 g environ. Évitez le vernis qui masque le QR code.",
@@ -49,7 +49,9 @@ export const SUPPORTS_TEXTES = {
     "Commandez 100 cartes pour commencer. Scannez d'abord le QR code d'une épreuve.",
   ],
   consoleSansCode:
-    "Cet apporteur n'a pas encore ouvert l'onglet Supports : aucun code de carte n'existe.",
+    "Cet apporteur n'a pas encore consulté Mes supports. Sa carte de visite apparaîtra ici dès sa première visite dans cet onglet de son espace.",
+  consoleSansCodeAide:
+    "Le code de la carte (celui du QR code) est créé automatiquement quand l'apporteur ouvre Mes supports pour la première fois ; la console ne le crée jamais à sa place.",
   consoleLecture:
     "Aperçu en lecture seule. Les téléchargements se font depuis l'espace de l'apporteur.",
   retour: "← Retour à mon espace",
