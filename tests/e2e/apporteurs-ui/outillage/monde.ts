@@ -350,6 +350,21 @@ async function main(): Promise<void> {
       sortie = { ok: true };
       break;
     }
+    case "supprimer-fiche-equipe": {
+      // Nettoyage ciblé d'une fiche d'équipe créée par un test (base LOCALE de test) : la fiche liée
+      // au dossier de l'apporteur `apporteurId`, événements d'abord (`TeamMemberEvent.member`), puis fiche.
+      const apporteurId = String(a["apporteurId"]);
+      const fiche = await prisma.teamMember.findUnique({
+        where: { apporteurReseauId: apporteurId },
+        select: { id: true },
+      });
+      if (fiche) {
+        await prisma.teamMemberEvent.deleteMany({ where: { memberId: fiche.id } });
+        await prisma.teamMember.delete({ where: { id: fiche.id } });
+      }
+      sortie = { supprimee: Boolean(fiche) };
+      break;
+    }
     case "purger-challenges": {
       // Base de test LOCALE : les challenges des exécutions précédentes bloqueraient la période.
       sortie = await prisma.challengeApporteur.deleteMany({});

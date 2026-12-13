@@ -26,10 +26,17 @@ const MAX_URLS = 200;
 
 const PAGES_DE_BASE = ["/fr", "/fr/formations", "/fr/catalogue", "/fr/audit"];
 
-async function charger(base: string, chemin: string): Promise<string | null> {
+const MAX_IMAGES = 40;
+
+/** `delaiMax` : plafond de cette requête (le reste du budget total, jamais moins de 1 ms). */
+async function charger(
+  base: string,
+  chemin: string,
+  delaiMax: number = DELAI_URL_MS,
+): Promise<string | null> {
   try {
     const reponse = await fetch(new URL(chemin, base), {
-      signal: AbortSignal.timeout(DELAI_URL_MS),
+      signal: AbortSignal.timeout(delaiMax),
       redirect: "follow",
     });
     return await reponse.text();
@@ -40,7 +47,7 @@ async function charger(base: string, chemin: string): Promise<string | null> {
 
 async function attendreLeServeur(base: string, fin: number): Promise<boolean> {
   while (Date.now() < fin) {
-    const texte = await charger(base, "/fr");
+    const texte = await charger(base, "/fr", Math.max(1, Math.min(DELAI_URL_MS, fin - Date.now())));
     if (texte !== null) return true;
     await new Promise((resolve) => setTimeout(resolve, 2_000));
   }
@@ -71,23 +78,38 @@ export default async function chauffeServeur(config: FullConfig): Promise<void> 
     for (const r of routesQuiCommencentPar(["/fr/formations", "/fr/catalogue", "/fr/audit"]))
       urls.add(r);
     // Les fiches `[slug]` : liens trouvés sur la page des formations.
-    const html = (await charger(base, "/fr/formations")) ?? "";
+    const html =
+      Date.now() >= fin
+        ? ""
+        : ((await charger(
+            base,
+            "/fr/formations",
+            Math.max(1, Math.min(DELAI_URL_MS, fin - Date.now())),
+          )) ?? "");
     for (const m of html.matchAll(/href="(\/fr\/formations\/[a-z0-9-]+)"/g)) {
       if (m[1]) urls.add(m[1]);
     }
-    const liste = [...urls].slice(0, MAX_URLS);
+    // Images optimisées de la page (`src` et `srcset`), pour ne pas payer leur 1re génération en test.
+    const images = new Set<string>();
+    for (const m of html.matchAll(/(?:src|srcset)="([^"]*\/_next\/image\?[^"]*)"/g)) {
+      for (const morceau of (m[1] ?? "").split(",")) {
+        const url = morceau.trim().split(/\s+/)[0]?.replaceAll("&amp;", "&");
+        if (url?.startsWith("/_next/image?")) images.add(url);
+      }
+    }
+    const liste = [...[...urls].slice(0, MAX_URLS), ...[...images].slice(0, MAX_IMAGES)];
     let suivante = 0;
     const ouvrier = async (): Promise<void> => {
       while (Date.now() < fin) {
         const i = suivante++;
         const chemin = liste[i];
         if (chemin === undefined) return;
-        await charger(base, chemin);
+        await charger(base, chemin, Math.max(1, Math.min(DELAI_URL_MS, fin - Date.now())));
       }
     };
     await Promise.all(Array.from({ length: CONCURRENCE }, ouvrier));
     console.log(
-      `[chauffe-serveur] ${liste.length} pages chargées en ${Math.round((Date.now() - debut) / 1000)} s.`,
+      `[chauffe-serveur] ${liste.length} pages et images chargées en ${Math.round((Date.now() - debut) / 1000)} s.`,
     );
   } catch (erreur) {
     console.log(
