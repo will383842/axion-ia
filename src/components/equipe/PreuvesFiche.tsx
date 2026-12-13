@@ -20,7 +20,7 @@ export function RubanFiche({
   secteurs: readonly string[];
   lieux: readonly string[];
 }) {
-  const sec = [...secteurs, "Journée IA", "Formation", "Intégration"];
+  const sec = [...secteurs, "Journée IA", "Intégration", "Transformation", "Formation"];
   const rubans = [
     { classe: "b-sol", piste: "piste", mots: sec },
     ...(lieux.length >= 2 ? [{ classe: "b-ter", piste: "piste piste-r", mots: lieux }] : []),

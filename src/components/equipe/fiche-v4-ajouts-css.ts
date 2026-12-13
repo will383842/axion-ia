@@ -97,4 +97,8 @@ export const CSS_FICHE_V4_AJOUTS =
   // Page des collaborateurs seulement : la feuille partagée (`fiche-v4-css.ts`) reste celle de la page de Williams, reprise de main.
   ".fv4 .nav a,.fv4 .cap,.fv4 .nums dt,.fv4 .nums .nl,.fv4 .note,.fv4 .au,.fv4 .pav,.fv4 .rn dt,.fv4 .lg li,.fv4 .pil,.fv4 .sc p,.fv4 .c2 p,.fv4 .c3 p,.fv4 .rs p,.fv4 .ps,.fv4 .ps small,.fv4 .maj,.fv4 .pied-fiche .legal,.fv4 .av-t,.fv4 .stk,.fv4 .qui,.fv4 .bdg,.fv4 .ll small,.fv4 .fiche i,.fv4 .fiche u,.fv4 .fiche s,.fv4 .pos footer{font-size:.9375rem}" +
   ".fv4 .hero:has(.ar){padding-top:clamp(16px,2vw,24px)}" +
-  ".fv4 .arche.plein{aspect-ratio:auto}@media(max-width:599px){.fv4 .arche.plein{height:146px}}@media(min-width:600px){.fv4 .arche.plein{height:auto;aspect-ratio:9/10}}";
+  ".fv4 .arche.plein{aspect-ratio:auto}@media(max-width:599px){.fv4 .arche.plein{height:146px}}@media(min-width:600px){.fv4 .arche.plein{height:auto;aspect-ratio:9/10}}" +
+  ".fv4 .vedette .pj{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px;padding:0;list-style:none}" +
+  ".fv4 .vedette .pj li{padding:10px 14px;border-radius:999px;background:rgba(250,248,243,.14);font-size:.9375rem;line-height:1.3}" +
+  ".fv4 .vedette .pj b{display:block;font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;opacity:.85}" +
+  ".fv4 .vedette .att,.fv4 .vedette .bd-ia{font-size:.9375rem}";

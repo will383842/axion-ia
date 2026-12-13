@@ -50,7 +50,10 @@ export function SectionsPersonneA({
   portrait,
   tuiles,
   note = "Le travail est réalisé par Axion-IA.com.",
+  apresPresentation,
 }: {
+  /** Posé juste après « Qui est X » (et son « En bref »), avant les sections propres à la personne. */
+  apresPresentation?: ReactNode;
   personne: PersonneA;
   v2: ContenuV2;
   /** Portrait rond du bloc « en bref » (photo ou initiales), posé par la page. */
@@ -182,7 +185,10 @@ export function SectionsPersonneA({
   return (
     <>
       {ordre.map((s) => (
-        <Fragment key={s.id}>{rendu[s.id as IdSectionA]()}</Fragment>
+        <Fragment key={s.id}>
+          {rendu[s.id as IdSectionA]()}
+          {s.id === "presentation" ? apresPresentation : null}
+        </Fragment>
       ))}
     </>
   );
