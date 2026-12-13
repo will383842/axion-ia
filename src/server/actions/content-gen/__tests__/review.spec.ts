@@ -191,6 +191,14 @@ describe("approveReview", () => {
     expect(activityLogMock).not.toHaveBeenCalled();
   });
 
+  it("la compensation échoue elle-même : l'erreur publication_non_enfilee remonte quand même", async () => {
+    queueAddMock.mockRejectedValueOnce(new Error("redis down"));
+    reviewUpdateManyMock
+      .mockResolvedValueOnce({ count: 1 })
+      .mockRejectedValueOnce(new Error("base en panne"));
+    await expect(approveReview("rev-1")).rejects.toThrow("publication_non_enfilee");
+  });
+
   it("compensation gardée sur reviewedAt : une fiche réapprouvée entre-temps n'est pas touchée", async () => {
     queueAddMock.mockRejectedValueOnce(new Error("redis down"));
     // La garde ne trouve rien (autre reviewedAt) : count 0 pour la compensation.
@@ -315,6 +323,20 @@ describe("requestEdits", () => {
 // ─── promoteToTier1 ───────────────────────────────────────────────────────────
 
 describe("promoteToTier1", () => {
+  it("envoi raté : retour en attente, job en relecture, erreur publication_non_enfilee", async () => {
+    queueAddMock.mockRejectedValueOnce(new Error("redis down"));
+    await expect(promoteToTier1("rev-1")).rejects.toThrow("publication_non_enfilee");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const compensation = reviewUpdateManyMock.mock.calls.map((c) => c[0] as any).at(-1);
+    expect(compensation.where.status).toBe("promoted_t1");
+    expect(compensation.data).toMatchObject({ status: "pending", promotedToTier1At: null });
+    expect(jobUpdateMock).toHaveBeenLastCalledWith({
+      where: { id: "job-1" },
+      data: { status: "needs_review" },
+    });
+    expect(activityLogMock).not.toHaveBeenCalled();
+  });
+
   it("appelle updateMany avec status=promoted_t1", async () => {
     reviewFindUniqueMock
       .mockResolvedValueOnce({ jobId: "job-1", status: "pending" }) // pour le findUnique post-update
@@ -344,6 +366,17 @@ describe("promoteToTier1", () => {
 // ─── bulkApproveReviews ───────────────────────────────────────────────────────
 
 describe("bulkApproveReviews", () => {
+  it("envoi raté : la fiche revient en attente et n'est pas comptée approuvée", async () => {
+    reviewFindManyMock.mockResolvedValue([{ id: "rev-1", job: { id: "job-1" } }]);
+    queueAddMock.mockRejectedValueOnce(new Error("redis down"));
+    const result = await bulkApproveReviews(75, 50);
+    expect(result.approved).toBe(0);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const compensation = reviewUpdateManyMock.mock.calls.map((c) => c[0] as any).at(-1);
+    expect(compensation.where.status).toBe("approved");
+    expect(compensation.data).toMatchObject({ status: "pending", reviewedBy: null });
+  });
+
   it("retourne { approved: N } après upsert en boucle", async () => {
     reviewFindManyMock.mockResolvedValue([
       { id: "rev-1", job: { id: "job-1" } },

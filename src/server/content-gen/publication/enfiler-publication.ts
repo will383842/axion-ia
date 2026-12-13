@@ -16,6 +16,27 @@ import { resolveReenqueueAction } from "@/server/content-gen/queue/reenqueue-pol
 
 export const ERREUR_PUBLICATION_NON_ENFILEE = "publication_non_enfilee";
 
+/** Redis coupé : BullMQ garde les commandes en attente ; sans délai l'action ne rendrait jamais la main. */
+const DELAI_FILE_MS = 8000;
+function avecDelai<T>(p: Promise<T>, quoi: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(
+      () => reject(new Error(`redis_delai : ${quoi} sans réponse en ${DELAI_FILE_MS} ms`)),
+      DELAI_FILE_MS,
+    );
+    p.then(
+      (v) => {
+        clearTimeout(t);
+        resolve(v);
+      },
+      (err: unknown) => {
+        clearTimeout(t);
+        reject(err);
+      },
+    );
+  });
+}
+
 let publishQueue: Queue | null = null;
 export function getPublishQueue(): Queue | null {
   if (publishQueue) return publishQueue;
@@ -55,11 +76,14 @@ export async function enqueuePublish(
   }
   // Motif anti-zombie : un job `publish-<id>` terminé squatte la clé et BullMQ ignorerait l'`add`.
   const bullJobId = `publish-${reviewQueueId}`;
-  const existing = await queue.getJob(bullJobId);
+  const existing = await avecDelai(queue.getJob(bullJobId), "getJob");
   const action = resolveReenqueueAction(existing ? await existing.getState() : null);
-  if (action === "remove-then-enqueue" && existing) await existing.remove();
+  if (action === "remove-then-enqueue" && existing) await avecDelai(existing.remove(), "remove");
   if (action === "skip-in-flight") return;
-  await queue.add("publish", { reviewQueueId, promoteToTier1 }, { jobId: bullJobId });
+  await avecDelai(
+    queue.add("publish", { reviewQueueId, promoteToTier1 }, { jobId: bullJobId }),
+    "add",
+  );
 }
 
 export interface PortAnnulationApprobation {
