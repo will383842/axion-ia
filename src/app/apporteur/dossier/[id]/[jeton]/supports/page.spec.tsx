@@ -125,11 +125,17 @@ describe("l'aperçu", () => {
     h.contexte.accordPage = "f";
     const html = await rendre();
     expect(texte(html)).toContain("Collaboratrice Axion-IA.com");
-    expect(html).not.toContain('type="radio"');
+    expect(html).not.toContain("data-choix-accord");
   });
-  it("accord « n » : le choix est proposé, et `accord=f` l'applique", async () => {
-    expect(await rendre()).toContain('type="radio"');
-    expect(texte(await rendre({ accord: "f" }))).toContain("Collaboratrice Axion-IA.com");
+  it("accord « n » : deux grands boutons, carte neutre sans choix, prune avec `accord=f`", async () => {
+    const sans = await rendre();
+    expect(sans).toContain('data-choix-accord="f"');
+    expect(sans).toContain('data-choix-accord="m"');
+    expect(sans).not.toContain("accord=m&amp;dl=1");
+    const f = await rendre({ accord: "f" });
+    expect(texte(f)).toContain("Collaboratrice Axion-IA.com");
+    expect(f).toContain("accord=f&amp;dl=1");
+    expect(f).not.toBe(sans);
   });
   it("aucun lien vers /c/ ; le QR n'est qu'une image `data:`", async () => {
     const html = await rendre();
@@ -140,7 +146,7 @@ describe("l'aperçu", () => {
     const html = await rendre();
     for (const f of ["recto", "verso", "complet"]) {
       expect(html).toContain(
-        `/apporteur/dossier/${ID}/jeton-valide/supports/carte/pdf?format=${f}&amp;accord=m&amp;dl=1`,
+        `/apporteur/dossier/${ID}/jeton-valide/supports/carte/pdf?format=${f}&amp;dl=1`,
       );
     }
     expect(html).not.toMatch(/planche|format=imprimeur/i);

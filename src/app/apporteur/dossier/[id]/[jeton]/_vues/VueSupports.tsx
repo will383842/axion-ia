@@ -16,7 +16,8 @@ import {
 import type { ContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
 import {
   COULEURS_FIXES_CARTE as C,
-  clePalette,
+  PALETTES_CARTE,
+  apparenceCarte,
 } from "@/features/apporteurs-reseau/carte-visite-palettes";
 import {
   PICTO_EMAIL,
@@ -424,8 +425,8 @@ export interface PropsVueSupports {
   /** Le code de carte de l'apporteur ; `null` : aucun (console) — l'espace de l'apporteur n'appelle pas la vue sans code. */
   readonly code: string | null;
   readonly contexteCarte: ContexteCarte;
-  /** « f » ou « m » : celui de la fiche si elle tranche, sinon le choix de l'onglet. */
-  readonly accord: "f" | "m";
+  /** Le choix EXPLICITE de l'onglet (« f » ou « m »), `null` sinon : la fiche, si elle tranche, passe avant. */
+  readonly accord: "f" | "m" | null;
 }
 
 export async function VueSupports({
@@ -444,16 +445,20 @@ export async function VueSupports({
       </div>
     );
   }
+  const apparence = apparenceCarte(contexteCarte, accord);
   const modele = modeleCarte(identite, {
-    palette: clePalette(contexteCarte.pageEnLigne, contexteCarte.palette),
-    accord,
+    palette: apparence.cle,
+    accord: apparence.accord,
     pageEnLigne: contexteCarte.pageEnLigne,
     urlQr: urlCarte(code),
   });
   const qr = await qrEnDonnees(modele.urlQr);
   const choix = contexteCarte.accordPage === "n";
   const lienPdf = (format: "recto" | "verso" | "complet"): string | null =>
-    lienDocument(ctx, `/supports/carte/pdf?format=${format}&accord=${accord}&dl=1`);
+    lienDocument(
+      ctx,
+      `/supports/carte/pdf?format=${format}${apparence.connu ? `&accord=${apparence.accord}` : ""}&dl=1`,
+    );
   const boutons = [
     { format: "recto", texte: T.telechargerRecto },
     { format: "verso", texte: T.telechargerVerso },
@@ -509,25 +514,35 @@ export async function VueSupports({
           <form method="get" className="border-border bg-paper mt-6 rounded-2xl border p-5">
             <fieldset>
               <legend className="font-serif text-[20px] font-medium">{T.accordTitre}</legend>
-              {(["m", "f"] as const).map((v) => (
-                <label key={v} className="mt-2 flex min-h-[48px] items-center gap-3 text-[18px]">
-                  <input
-                    type="radio"
+              <p className="text-fg-soft mt-2 text-[18px]">{T.accordAide}</p>
+              <div className="mt-3 grid gap-3 min-[560px]:grid-cols-2">
+                {(["f", "m"] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="submit"
                     name="accord"
                     value={v}
-                    defaultChecked={accord === v}
-                    className="h-5 w-5"
-                  />
-                  {v === "m" ? T.accordM : T.accordF}
-                </label>
-              ))}
+                    aria-pressed={accord === v}
+                    data-choix-accord={v}
+                    className={`min-h-[64px] rounded-2xl border-2 px-5 text-[22px] font-bold ${
+                      accord === v
+                        ? "border-transparent text-white"
+                        : "border-border text-fg bg-white"
+                    }`}
+                    style={
+                      accord === v
+                        ? {
+                            background:
+                              PALETTES_CARTE[v === "f" ? "collaboratrice" : "collaborateur"].vif,
+                          }
+                        : undefined
+                    }
+                  >
+                    {v === "f" ? T.choixF : T.choixM}
+                  </button>
+                ))}
+              </div>
             </fieldset>
-            <button
-              type="submit"
-              className="bg-terracotta mt-3 inline-flex min-h-[48px] items-center rounded-xl px-5 text-[18px] font-bold text-white"
-            >
-              {T.majApercu}
-            </button>
           </form>
         )
       ) : (

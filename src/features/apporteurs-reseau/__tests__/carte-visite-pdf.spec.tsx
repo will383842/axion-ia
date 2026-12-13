@@ -128,7 +128,8 @@ describe("qualité d'impression : tout est vectoriel", () => {
     expect(tout).not.toMatch(/\/Subtype\s*\/Image/);
     // les seuls XObject admis sont des « Form » (transparence des dégradés), jamais des images
     expect(tout).not.toMatch(/\/Subtype\s*\/Image|\/DCTDecode|\/JPXDecode/);
-    expect(tout).not.toMatch(/\bBI\b[\s\S]*?\bEI\b/);
+    // image en ligne : BI /W … ID <octets> EI (les opérateurs entourés d'espaces, pas deux octets au hasard d'une police)
+    expect(tout).not.toMatch(/\sBI\s+\/[A-Za-z]+[\s\S]{0,120}?\sID\s/);
     // polices : sous-ensembles incorporés (FontFile2 = TrueType, FontFile3 = CFF/OpenType)
     expect(tout).toMatch(/\/FontFile[23]?\s/);
     expect(tout).not.toMatch(/\/BaseFont\s*\/(?:Helvetica|Times|Courier)\b/);

@@ -78,7 +78,7 @@ describe("VueSupports en console", () => {
           identite: { ...identite, telephone },
           code: "abcdefghjk",
           contexteCarte: { pageEnLigne: false, palette: null, accordPage: "n" },
-          accord: "f",
+          accord: null,
         }),
       );
     const html = await rendu("0612345678");

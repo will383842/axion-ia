@@ -15,7 +15,7 @@ import { assurerCodeCarte, urlCarte } from "@/features/apporteurs-reseau/carte-c
 import { identiteCarteDe } from "@/features/apporteurs-reseau/carte-visite";
 import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
-import { clePalette } from "@/features/apporteurs-reseau/carte-visite-palettes";
+import { apparenceCarte } from "@/features/apporteurs-reseau/carte-visite-palettes";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
@@ -131,12 +131,11 @@ export async function GET(
       const code = await assurerCodeCarte(dossier.id);
       if (!code) return introuvable();
       const ctx = await lireContexteCarte(dossier.id);
-      // « f » ou « m » de la fiche : choix verrouillé. Sinon, le choix de l'onglet (défaut « m »).
-      const accord =
-        ctx.accordPage === "n" ? (q.get("accord") === "f" ? "f" : "m") : ctx.accordPage;
+      // Fiche (`presenteeComme`) > choix explicite de l'onglet (`accord=f|m`) > neutre.
+      const a = apparenceCarte(ctx, q.get("accord"));
       modele = modeleFiche(textes, identiteCarteDe(dossier), {
-        palette: clePalette(ctx.pageEnLigne, ctx.palette),
-        accord,
+        palette: a.cle,
+        accord: a.accord,
         urlQr: urlCarte(code),
         pageEnLigne: ctx.pageEnLigne,
       });

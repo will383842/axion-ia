@@ -27,7 +27,7 @@ describe("lireContexteCarte", () => {
     expect(c.palette).toBe("collaboratrice");
     expect(c.accordPage).toBe("f");
   });
-  it("fiche hors ligne : neutre, mais l'accord de la fiche reste connu", async () => {
+  it("fiche hors ligne : la palette et l'accord de la fiche restent connus", async () => {
     h.membre.mockResolvedValue({
       slug: "a-1",
       categoryAnswers: reponses({ presenteeComme: "collaborateur" }),
@@ -35,7 +35,7 @@ describe("lireContexteCarte", () => {
     h.fiche.mockResolvedValue({ type: "retire" });
     const c = await lireContexteCarte("id");
     expect(c.pageEnLigne).toBe(false);
-    expect(c.palette).toBeNull();
+    expect(c.palette).toBe("collaborateur");
     expect(c.accordPage).toBe("m");
   });
   it("accord « n » : le choix revient à l'onglet", async () => {
