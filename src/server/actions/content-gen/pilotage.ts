@@ -29,6 +29,10 @@ import {
   type RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
 import {
+  lireProspectsObjectifs,
+  type ProspectsObjectifs,
+} from "@/server/seo-pilotage/lecture-unique/prospects-objectifs";
+import {
   lireIaGenerative,
   type IaGenerative,
 } from "@/server/seo-pilotage/lecture-unique/ia-generative";
@@ -196,4 +200,10 @@ export async function chargerIaBing(): Promise<DonneesIaBing> {
     lireIaGenerative(prisma, maintenant),
   ]);
   return { robots, bing, indexNow, iaGenerative };
+}
+
+/** Onglet « Prospects » (G1) : conversions par page d'arrivée × objectif. `null` = illisible. Lecture seule. */
+export async function chargerProspectsObjectifs(): Promise<ProspectsObjectifs | null> {
+  await requireAdmin();
+  return lireProspectsObjectifs(prisma, new Date());
 }

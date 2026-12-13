@@ -47,6 +47,43 @@ export type ResultatPagesArrivee =
     }
   | Indisponible;
 
+/**
+ * G1 — conversions par page d'ARRIVÉE × objectif × canal, sur 28 jours. `conversions` = visiteurs
+ * distincts ayant atteint l'objectif pendant leur visite (Plausible, métrique `visitors`).
+ */
+export interface LigneObjectifArrivee {
+  /** Chemin seul : jamais d'URL complète, de requête ni de fragment. */
+  readonly page: string;
+  /** Nom exact de l'objectif dans Plausible (liste `PLAUSIBLE_GOALS`). */
+  readonly objectif: string;
+  readonly google: number;
+  readonly bing: number;
+  readonly ia: number;
+  readonly direct: number;
+  readonly autres: number;
+  readonly conversions: number;
+}
+
+/** Conversions d'un objectif un jour donné (AAAA-MM-JJ). */
+export interface JourObjectif {
+  readonly jour: string;
+  readonly objectif: string;
+  readonly conversions: number;
+}
+
+export type ResultatObjectifs =
+  | {
+      readonly statut: "ok";
+      /** Les objectifs demandés, dans l'ordre de la configuration. */
+      readonly objectifs: readonly string[];
+      readonly lignes: readonly LigneObjectifArrivee[];
+      /** Série par jour ; `null` : sa requête n'a pas répondu (jamais 0). */
+      readonly jours: readonly JourObjectif[] | null;
+      /** Vrai si la liste est incomplète (limite de lignes atteinte ou pages en surnombre). */
+      readonly tronque: boolean;
+    }
+  | Indisponible;
+
 export interface LigneErreursPage {
   readonly chemin: string;
   readonly serveur: number;
@@ -67,5 +104,7 @@ export interface InstantaneSourcesSite {
   readonly plausible: ResultatPlausible;
   /** C7b — pages d'arrivée sur 28 jours. Absent des instantanés antérieurs : voir `pagesArriveeDeLInstantane`. */
   readonly pagesArrivee28j: ResultatPagesArrivee;
+  /** G1 — conversions par page d'arrivée × objectif. Absent si l'interrupteur est éteint ou d'un ancien instantané. */
+  readonly objectifs28j?: ResultatObjectifs;
   readonly sentry: ResultatSentry;
 }
