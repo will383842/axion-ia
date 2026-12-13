@@ -22,6 +22,9 @@ function job(id: string): string {
 }
 
 const COUPE = job("coupe-circuit");
+// Porte 0 (2026-12-13) : deux coupe-circuits de plus, un par job de contrôle rapide.
+const COUPES_0 = ["coupe-circuit-0-forme", "coupe-circuit-0-types"];
+const PORTES_0 = { "coupe-circuit-0-forme": "gate-0", "coupe-circuit-0-types": "gate-0-types" };
 const EXIGES = [
   "Gate A · per-commit",
   "Gate A · couverture",
@@ -48,15 +51,49 @@ describe("coupe-circuit", () => {
     expect(COUPE).not.toMatch(/uses:/);
   });
 
-  it("`actions: write` n'apparaît que sur ce job", () => {
+  it("`actions: write` n'apparaît que sur les trois coupe-circuits", () => {
     expect(COUPE).toMatch(/permissions:\s*\n\s+actions: write/);
-    expect([...yaml.matchAll(/actions:\s*write/g)]).toHaveLength(1);
+    for (const id of COUPES_0) {
+      expect(job(id), id).toMatch(/permissions:\s*\n\s+actions: write/);
+    }
+    expect([...yaml.matchAll(/actions:\s*write/g)]).toHaveLength(1 + COUPES_0.length);
   });
 
   it("son nom n'est pas un des contextes exigés", () => {
-    const nom = /^ {4}name: (.+)$/m.exec(COUPE)?.[1]?.trim();
-    expect(nom).toBeTruthy();
-    expect(EXIGES).not.toContain(nom);
+    for (const bloc of [COUPE, ...COUPES_0.map(job), job("gate-0"), job("gate-0-types")]) {
+      const nom = /^ {4}name: (.+)$/m.exec(bloc)?.[1]?.trim();
+      expect(nom).toBeTruthy();
+      expect(EXIGES).not.toContain(nom);
+    }
+  });
+
+  it("porte 0 : chaque coupe-circuit n'agit que sur l'échec de SON job, PR prête, sans autre commande", () => {
+    for (const id of COUPES_0) {
+      const bloc = job(id);
+      const porte = PORTES_0[id as keyof typeof PORTES_0];
+      expect(bloc, id).toMatch(new RegExp(`^ {4}needs: ${porte}\\s*$`, "m"));
+      expect(bloc, id).toMatch(/^ {4}if: >-\s*\n\s+failure\(\) && github\.event_name == 'pull_request'/m);
+      expect(bloc, id).toContain("github.event.pull_request.draft == false");
+      expect(/^ {4}if: >-\s*\n(.+\n)/m.exec(bloc)?.[1] ?? "", id).not.toContain("schedule");
+      expect(bloc, id).not.toMatch(/uses:/);
+      const commandes = [...bloc.matchAll(/^\s+run:\s*(.+)$/gm)].map((m) => m[1]);
+      expect(commandes, id).toHaveLength(1);
+      expect(commandes[0], id).toMatch(/^gh run cancel /);
+    }
+  });
+
+  it("porte 0 : aucun job lourd n'attend gate-0 (une PR verte ne perd aucune minute)", () => {
+    for (const lourd of ["gate-a", "gate-a-couverture-morceau", "gate-a-couverture", "gate-b-build", "gate-b", "gate-b-verdict", "gate-d-migration"]) {
+      expect(job(lourd), lourd).not.toMatch(/gate-0/);
+    }
+    expect(yaml).not.toMatch(/needs:\s*\n(\s+- .+\n)*\s+- coupe-circuit-0/);
+  });
+
+  it("porte 0 : ne tourne que sur une PR prête (jamais sur push, schedule, brouillon)", () => {
+    for (const id of ["gate-0", "gate-0-types"]) {
+      expect(job(id), id).toMatch(/^ {4}if: >-\s*\n\s+github\.event_name == 'pull_request' && github\.event\.pull_request\.draft == false/m);
+      expect(job(id), id).not.toMatch(/needs:/);
+    }
   });
 
   it("aucun autre job ne le cite dans `needs`", () => {
