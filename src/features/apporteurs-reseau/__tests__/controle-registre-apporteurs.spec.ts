@@ -20,6 +20,7 @@ const etat = vi.hoisted(() => ({
   lectures: [] as string[],
   alertes: [] as Array<Record<string, unknown>>,
   argent: new Set<string>(),
+  pieces: new Set<string>(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -27,6 +28,16 @@ vi.mock("@/lib/prisma", () => ({
     apporteurReseau: {
       findMany: vi.fn(async (a: { where: { statut: { in: string[] } } }) =>
         etat.apporteurs.filter((x) => a.where.statut.in.includes(x.statut as string)),
+      ),
+    },
+    pieceApporteur: {
+      findFirst: vi.fn(async (a: { where: { apporteurId: string } }) =>
+        etat.pieces.has(a.where.apporteurId)
+          ? {
+              verifieeAt: new Date("2026-12-05T10:00:00Z"),
+              deposeeAt: new Date("2026-12-01T10:00:00Z"),
+            }
+          : null,
       ),
     },
     apporteurReseauSiret: {
@@ -107,6 +118,7 @@ beforeEach(() => {
   etat.lectures = [];
   etat.alertes = [];
   etat.argent.clear();
+  etat.pieces.clear();
   etat.erreurFindMany = null;
 });
 
@@ -145,6 +157,25 @@ describe("controle du registre des apporteurs", () => {
     ajouter("a1");
     ligne("a1", { etat: "introuvable", consecutifs: 1, dernierControleAt: jours(8) });
     etat.registre.set("123456789", INTROUVABLE);
+    await controlerRegistreApporteurs(MAINT);
+    expect(etat.alertes).toHaveLength(1);
+  });
+
+  it("introuvable + justificatif conforme : ligne écrite, aucune alerte", async () => {
+    ajouter("a1");
+    etat.pieces.add("a1");
+    ligne("a1", { etat: "introuvable", consecutifs: 1, dernierControleAt: jours(8) });
+    etat.registre.set("123456789", INTROUVABLE);
+    await controlerRegistreApporteurs(MAINT);
+    expect(etat.alertes).toHaveLength(0);
+    expect(etat.lignes.get("a1")).toMatchObject({ etat: "introuvable", consecutifs: 2 });
+  });
+
+  it("fermée malgré un justificatif conforme : l'alerte reste", async () => {
+    ajouter("a1");
+    etat.pieces.add("a1");
+    ligne("a1", { etat: "fermee", consecutifs: 1, dernierControleAt: jours(8) });
+    etat.registre.set("123456789", FERMEE);
     await controlerRegistreApporteurs(MAINT);
     expect(etat.alertes).toHaveLength(1);
   });

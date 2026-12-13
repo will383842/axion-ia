@@ -35,6 +35,10 @@ import { peutForcerPublication } from "@/components/admin/collaborateurs/forcage
 import { visibiliteDe } from "@/components/admin/collaborateurs/visibilite-de";
 import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale";
 import { chargerTextesConsole } from "@/components/admin/collaborateurs/textes-de-la-page-donnees";
+import {
+  justificatifImmatriculationConforme,
+  libelleValideSurJustificatif,
+} from "@/features/apporteurs-reseau/controle-registre";
 import { lireReponseQuestionnaire } from "@/lib/equipe/console/reponse-questionnaire";
 
 export const dynamic = "force-dynamic";
@@ -57,7 +61,8 @@ const JJMMAAAA = (d: Date | string) =>
 type ControleRegistre = { dernierControleAt: Date; etat: string; etatDepuis: Date };
 
 /** Phrase du contrôle périodique du registre (table du contrôle, jamais une lecture en direct). */
-function phraseRegistre(c: ControleRegistre | null | undefined): string {
+function phraseRegistre(c: ControleRegistre | null | undefined, valideLe?: Date | null): string {
+  if (c && c.etat === "introuvable" && valideLe) return libelleValideSurJustificatif(valideLe);
   if (!c) return "Registre (SIREN) : aucun contrôle depuis la contresignature.";
   const debut = `Registre (SIREN) : dernier contrôle le ${JJMMAAAA(c.dernierControleAt)}`;
   if (c.etat === "active") return `${debut} — entreprise active.`;
@@ -154,7 +159,7 @@ export default async function AValiderPage({
       ) : fiches.length === 0 ? (
         <p>Aucune fiche à valider.</p>
       ) : (
-        fiches.map(({ m, reponse, registre }) => {
+        fiches.map(({ m, reponse, registre, valideSurJustificatif }) => {
           const lue = reponse ? lireReponseQuestionnaire(reponse.answers) : null;
           const lignes: Array<[string, string | null, string | null]> = [
             ["Prénom", m.firstName, lue?.prenom ?? null],
@@ -222,7 +227,17 @@ export default async function AValiderPage({
                 <h3 className="font-semibold">Accords et attestation</h3>
                 <ul className="list-disc pl-5">
                   <li>{phraseAccordPublication(m)}</li>
-                  {m.apporteurReseauId ? <li>{phraseRegistre(registre)}</li> : null}
+                  {m.apporteurReseauId ? (
+                    <li>
+                      {phraseRegistre(registre, valideSurJustificatif)}
+                      {registre?.etat === "introuvable" && valideSurJustificatif ? (
+                        <span
+                          aria-hidden="true"
+                          className="ml-1 inline-block size-2 rounded-full bg-green-600"
+                        />
+                      ) : null}
+                    </li>
+                  ) : null}
                   <li>
                     Photo :{" "}
                     {m.photoConsentAt
@@ -370,11 +385,18 @@ async function lire() {
       : await prisma.apporteurControleRegistre.findMany({
           where: { apporteurId: { in: dossiers } },
         });
+  const valides = new Map<string, Date>();
+  for (const c of controles) {
+    if (c.etat !== "introuvable") continue;
+    const d = await justificatifImmatriculationConforme(c.apporteurId);
+    if (d) valides.set(c.apporteurId, d);
+  }
   // [DUP-1b] Une requête de plus pour toute la liste ; carte vide si `equipe.anti_doublon` est éteint.
   const similarites = await lireSimilarites(membres.map((m) => m.id));
   return membres.map((m) => ({
     m: { ...m, similariteMax: similarites.get(m.id) ?? null },
     reponse: reponses.find((r) => r.memberId === m.id) ?? null,
     registre: controles.find((c) => c.apporteurId === m.apporteurReseauId) ?? null,
+    valideSurJustificatif: (m.apporteurReseauId && valides.get(m.apporteurReseauId)) || null,
   }));
 }

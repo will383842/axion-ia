@@ -27,6 +27,36 @@ export type EtatRegistre = "active" | "fermee" | "introuvable";
 
 const JOUR_MS = 86_400_000;
 
+/**
+ * Décision du 13/12/2026 : une pièce « immatriculation » courante au statut `conforme` vaut validation du SIREN.
+ * Rend la date de validation (vérification, à défaut dépôt), ou `null`. Lecture seule, aucun effet sur le contrôle.
+ */
+export async function justificatifImmatriculationConforme(
+  apporteurId: string,
+): Promise<Date | null> {
+  try {
+    const p = await prisma.pieceApporteur.findFirst({
+      where: { apporteurId, type: "immatriculation", statut: "conforme", remplaceeAt: null },
+      orderBy: { deposeeAt: "desc" },
+      select: { verifieeAt: true, deposeeAt: true },
+    });
+    return p ? (p.verifieeAt ?? p.deposeeAt) : null;
+  } catch {
+    return null; // lecture ratée : on retombe sur le comportement d'avant (affichage inchangé)
+  }
+}
+
+/** « Validé sur justificatif (JJ/MM/AAAA) », heure de Paris. */
+export function libelleValideSurJustificatif(date: Date): string {
+  const jour = new Intl.DateTimeFormat("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Europe/Paris",
+  }).format(date);
+  return `Validé sur justificatif (${jour})`;
+}
+
 function tableAbsente(err: unknown): boolean {
   return !!err && typeof err === "object" && (err as { code?: unknown }).code === "P2021";
 }
@@ -57,7 +87,16 @@ async function controlerUn(
   const etatDepuis = suite && avant ? avant.etatDepuis : maintenant;
   let alerteeAt: Date | null = suite && avant ? avant.alerteeAt : null;
 
-  if (nouvel !== "active" && consecutifs >= CONTROLES_AVANT_ALERTE && !alerteeAt) {
+  // « Introuvable » + justificatif conforme : le SIREN est validé sur pièce, pas d'alerte (l'état reste écrit ;
+  // un registre qui répond « fermée » plus tard redevient visible et alerte).
+  const valideSurPiece =
+    nouvel === "introuvable" && (await justificatifImmatriculationConforme(a.id));
+  if (
+    nouvel !== "active" &&
+    !valideSurPiece &&
+    consecutifs >= CONTROLES_AVANT_ALERTE &&
+    !alerteeAt
+  ) {
     const partie = await alerteInterne({
       jobId: `apporteur-registre-ferme-${a.id}-${etatDepuis.getTime()}`,
       code: "apporteur_registre_ferme",

@@ -6,7 +6,11 @@ import Link from "next/link";
 import { AdminBadge, AdminCard, AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
-import { listerRegistreEnDefaut } from "@/features/apporteurs-reseau/controle-registre";
+import {
+  justificatifImmatriculationConforme,
+  libelleValideSurJustificatif,
+  listerRegistreEnDefaut,
+} from "@/features/apporteurs-reseau/controle-registre";
 import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +29,13 @@ export default async function RegistreApporteursPage({
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const lignes = await listerRegistreEnDefaut();
+  // Justificatif conforme = SIREN validé : « introuvable » ne s'affiche plus (l'état reste en base).
+  const valides = new Map<string, Date>();
+  for (const l of lignes) {
+    if (l.etat !== "introuvable") continue;
+    const d = await justificatifImmatriculationConforme(l.apporteurId);
+    if (d) valides.set(l.apporteurId, d);
+  }
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
@@ -42,11 +53,19 @@ export default async function RegistreApporteursPage({
               <Link href={`/fr/${adminPrefix}/apporteurs/${l.apporteurId}`} className="underline">
                 Apporteur {l.apporteurId.slice(0, 8)}
               </Link>
-              <AdminBadge>{LIBELLE[l.etat] ?? l.etat}</AdminBadge>
-              <span>
-                depuis le {jourParis(l.etatDepuis)} ({l.consecutifs} contrôle
-                {l.consecutifs > 1 ? "s" : ""})
-              </span>
+              {valides.has(l.apporteurId) ? (
+                <AdminBadge tone="success" dot>
+                  {libelleValideSurJustificatif(valides.get(l.apporteurId) as Date)}
+                </AdminBadge>
+              ) : (
+                <>
+                  <AdminBadge>{LIBELLE[l.etat] ?? l.etat}</AdminBadge>
+                  <span>
+                    depuis le {jourParis(l.etatDepuis)} ({l.consecutifs} contrôle
+                    {l.consecutifs > 1 ? "s" : ""})
+                  </span>
+                </>
+              )}
               {l.alerteeAt ? <AdminBadge>Alerte envoyée</AdminBadge> : null}
             </li>
           ))}

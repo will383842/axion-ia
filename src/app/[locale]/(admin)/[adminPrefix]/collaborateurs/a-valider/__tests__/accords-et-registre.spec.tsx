@@ -5,7 +5,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ membres: vi.fn(), controles: vi.fn() }));
+const m = vi.hoisted(() => ({ membres: vi.fn(), controles: vi.fn(), piece: vi.fn() }));
 
 vi.mock("@/components/admin/collaborateurs/forcage-autorise", () => ({
   peutForcerPublication: async () => false,
@@ -33,6 +33,7 @@ vi.mock("@/lib/prisma", () => ({
     teamMember: { findMany: m.membres },
     teamQuestionnaireSubmission: { findMany: async () => [] },
     apporteurControleRegistre: { findMany: m.controles },
+    pieceApporteur: { findFirst: m.piece },
   },
 }));
 vi.mock("@/components/admin/collaborateurs/PhotoApporteurDecision", () => ({
@@ -88,6 +89,7 @@ async function rendre(over: Record<string, unknown>) {
 beforeEach(() => {
   vi.clearAllMocks();
   m.controles.mockResolvedValue([]);
+  m.piece.mockResolvedValue(null);
 });
 
 describe("accord de publication", () => {
@@ -159,6 +161,23 @@ describe("registre (SIREN)", () => {
     expect(await rendre(lie)).toContain(
       "Registre (SIREN) : dernier contrôle le 02/12/2026 — entreprise introuvable.",
     );
+  });
+  it("introuvable + justificatif conforme : « Validé sur justificatif (date) »", async () => {
+    m.controles.mockResolvedValue([
+      {
+        apporteurId: DOSSIER,
+        dernierControleAt: new Date("2026-12-02T07:00:00Z"),
+        etat: "introuvable",
+        etatDepuis: new Date("2026-12-02T07:00:00Z"),
+      },
+    ]);
+    m.piece.mockResolvedValue({
+      verifieeAt: new Date("2026-12-05T10:00:00Z"),
+      deposeeAt: new Date("2026-12-01T10:00:00Z"),
+    });
+    const html = await rendre(lie);
+    expect(html).toContain("Validé sur justificatif (05/12/2026)");
+    expect(html).not.toContain("entreprise introuvable");
   });
 });
 
