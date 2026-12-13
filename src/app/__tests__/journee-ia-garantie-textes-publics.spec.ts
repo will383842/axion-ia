@@ -156,6 +156,7 @@ describe("Journée IA : aucun mot interdit dans les textes publics", () => {
       /n[’']atteignent pas .* HT par an, la journée vous est remboursée intégralement/,
     );
     expect(GARANTIE_PHRASE).toContain("CGV art. 47.10");
+    expect(GARANTIE_PHRASE).toContain("hors heures de dépassement");
   });
 
   for (const [nom, texte] of Object.entries(TEXTES)) {
