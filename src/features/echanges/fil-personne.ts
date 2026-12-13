@@ -9,7 +9,10 @@
 
 import {
   LIBELLE_SOURCE,
+  LIMITE_ENVOYES_PAR_FIL,
+  lireEnvoyesZoho,
   lireFilConversation,
+  type LigneEnvoyeeZoho,
   type Fil,
   type OptionsFil,
   type SourceFil,
@@ -46,15 +49,41 @@ export function reunirFils(fils: readonly Fil[]): Fil {
   return { entrees, enPanne };
 }
 
+/** Ce qu'on lit d'un coup pour toutes les demandes d'une même adresse (le plus ancien d'abord). */
+const LIMITE_LECTURE_PARTAGEE = LIMITE_ENVOYES_PAR_FIL * MAX_DEMANDES_DU_FIL;
+
+/**
+ * Une seule lecture des e-mails Zoho par empreinte pour tout le fil (L6 bis). Chaque demande en
+ * tire ses lignes (depuis sa date, au plus `LIMITE_ENVOYES_PAR_FIL`). Si la lecture partagée a
+ * atteint son plafond, elle peut avoir coupé des lignes récentes : la demande relit alors seule.
+ */
+export function lectureEnvoyesPartagee(): NonNullable<OptionsFil["lireEnvoyes"]> {
+  const lectures = new Map<string, Promise<LigneEnvoyeeZoho[]>>();
+  return async (hash, depuis) => {
+    let lecture = lectures.get(hash);
+    if (!lecture) {
+      lecture = lireEnvoyesZoho(hash, null, LIMITE_LECTURE_PARTAGEE);
+      lectures.set(hash, lecture);
+    }
+    const toutes = await lecture;
+    const siennes = toutes.filter((l) => l.envoyeLe >= depuis);
+    if (toutes.length >= LIMITE_LECTURE_PARTAGEE && siennes.length < LIMITE_ENVOYES_PAR_FIL) {
+      return lireEnvoyesZoho(hash, depuis);
+    }
+    return siennes.slice(0, LIMITE_ENVOYES_PAR_FIL);
+  };
+}
+
 export async function lireFilPersonne(
   submissionIds: readonly string[],
   options: OptionsFil,
   onErreur?: (source: SourceFil, e: unknown) => void,
 ): Promise<Fil> {
+  const partagee = lectureEnvoyesPartagee();
   const fils = await Promise.all(
     submissionIds
       .slice(0, MAX_DEMANDES_DU_FIL)
-      .map((id) => lireFilConversation(id, options, onErreur)),
+      .map((id) => lireFilConversation(id, { lireEnvoyes: partagee, ...options }, onErreur)),
   );
   return reunirFils(fils);
 }

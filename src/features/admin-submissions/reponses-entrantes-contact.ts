@@ -476,7 +476,7 @@ async function releverContacts(
   // ── 1. Les messages ────────────────────────────────────────────────────────
   let reception: Awaited<ReturnType<ClientZohoMailContact["listerMessagesRecus"]>>;
   try {
-    reception = await client.listerMessagesRecus(depuis);
+    reception = await client.listerMessagesRecus(depuis, { plusAnciensDabord: true });
   } catch (e) {
     console.warn(
       `[reponses-contacts] boîte Zoho illisible (${nomErreurNeutre(e)}) — passage abandonné, repris au suivant.`,
@@ -495,11 +495,26 @@ async function releverContacts(
     );
   }
 
-  // L5b2 : une fenêtre TRONQUÉE (les messages les plus anciens n'ont pas été lus) n'avance JAMAIS le
-  // curseur : il sauterait des messages jamais lus. Les messages lus sont idempotents (relus sans
-  // dommage au passage suivant) ; la troncature est dite dans le compte rendu et le journal.
-  const avancer = (a: Date): Promise<void> =>
-    reception.complet ? avancerCurseur(a, erreurs) : Promise.resolve();
+  // L5b3 : la boîte est lue du plus ANCIEN au plus récent. Une fenêtre TRONQUÉE (trop dense) a donc
+  // lu les plus anciens messages : le curseur avance jusqu'au plus récent message réellement lu (au
+  // plus tard à `a`, le `curseurMax` du passage : si le plafond des en-têtes s'applique, `a` peut être
+  // PLUS ANCIEN que le curseur courant, donc le curseur peut reculer ; il reprend alors de là). Le
+  // passage suivant relit avec 2 h de recouvrement, messages déjà vus ignorés : aucun doublon.
+  // LIMITE : si plus de MESSAGES_MAX_ENVOYES (2 000) messages tombent dans ces 2 h de recouvrement
+  // (`dernierLu <= curseur`), le curseur ne peut plus avancer : le passage le dit dans le journal
+  // (ci-dessous) et reste bloqué jusqu'à intervention. Une fenêtre de plus de ~95 000 messages fait
+  // lever « trop dense » au client : le passage s'abandonne en `zoho-injoignable`, curseur figé.
+  const dernierLu = reception.messages.reduce<Date | null>(
+    (max, m) => (max === null || m.receivedAt > max ? m.receivedAt : max),
+    null,
+  );
+  const curseurBloque =
+    !reception.complet && (dernierLu === null || (curseur !== null && dernierLu <= curseur));
+  const avancer = (a: Date): Promise<void> => {
+    if (reception.complet) return avancerCurseur(a, erreurs);
+    if (dernierLu === null || curseurBloque) return Promise.resolve();
+    return avancerCurseur(dernierLu < a ? dernierLu : a, erreurs);
+  };
 
   const ecartes: Record<string, number> = {};
   const vus = new Set<string>();
@@ -832,10 +847,16 @@ async function releverContacts(
   }
 
   if (reportes === 0) await avancer(curseurMax);
+  if (curseurBloque) {
+    console.warn(
+      "[reponses-contacts] fenêtre tronquée sans progrès possible : plus de 2 000 messages dans le " +
+        "recouvrement du curseur — le curseur ne peut pas avancer, intervention nécessaire.",
+    );
+  }
   if (!reception.complet) {
     console.warn(
       `[reponses-contacts] fenêtre tronquée : plus de ${reception.messages.length} messages depuis ` +
-        `${depuis.toISOString()} — les plus anciens n'ont pas été lus.`,
+        `${depuis.toISOString()} — les plus récents seront lus au passage suivant.`,
     );
   }
   return compteRendu({

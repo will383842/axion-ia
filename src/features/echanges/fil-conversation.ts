@@ -160,9 +160,43 @@ function objetOuDefaut(objet: string | null | undefined, defaut: string): string
   return t || defaut;
 }
 
+/** Les e-mails écrits depuis Zoho à une adresse (par empreinte), à partir de `depuis`, du plus ancien au plus récent. */
+export async function lireEnvoyesZoho(
+  destinataireHash: string,
+  depuis: Date | null,
+  limite: number = LIMITE_ENVOYES,
+) {
+  return prisma.emailZohoEnvoye.findMany({
+    where: {
+      destinataireHash,
+      effaceLe: null,
+      ...(depuis ? { envoyeLe: { gte: depuis } } : {}),
+    },
+    orderBy: { envoyeLe: "asc" },
+    take: limite,
+    select: {
+      id: true,
+      zohoMessageId: true,
+      envoyeLe: true,
+      objet: true,
+      extraitChiffre: true,
+    },
+  });
+}
+
+export type LigneEnvoyeeZoho = Awaited<ReturnType<typeof lireEnvoyesZoho>>[number];
+
+/** Combien d'e-mails Zoho au plus par fil (la limite de chaque demande). */
+export const LIMITE_ENVOYES_PAR_FIL = LIMITE_ENVOYES;
+
 export interface OptionsFil {
   /** L'appelant peut lire le texte des e-mails des fiches (`peutVoirEmailsDesFiches`). */
   readonly voitCorps: boolean;
+  /**
+   * Lecture des e-mails Zoho d'une adresse (L6 bis) : par défaut une requête par demande ;
+   * `lireFilPersonne` y met une lecture PARTAGÉE entre les demandes de la même empreinte.
+   */
+  readonly lireEnvoyes?: (destinataireHash: string, depuis: Date) => Promise<LigneEnvoyeeZoho[]>;
 }
 
 /**
@@ -292,22 +326,7 @@ export async function lireFilConversation(
     garde("zoho", async () => {
       // Sans le droit de lire les e-mails des fiches : ni objet ni lien, la source n'est pas lue.
       if (!options.voitCorps || !contactEmailHash) return [];
-      const lignes = await prisma.emailZohoEnvoye.findMany({
-        where: {
-          destinataireHash: contactEmailHash,
-          effaceLe: null,
-          envoyeLe: { gte: submittedAt },
-        },
-        orderBy: { envoyeLe: "asc" },
-        take: LIMITE_ENVOYES,
-        select: {
-          id: true,
-          zohoMessageId: true,
-          envoyeLe: true,
-          objet: true,
-          extraitChiffre: true,
-        },
-      });
+      const lignes = await (options.lireEnvoyes ?? lireEnvoyesZoho)(contactEmailHash, submittedAt);
       return lignes.map((l): EntreeFil => ({
         cle: `zoho:${l.id}`,
         source: "zoho",
