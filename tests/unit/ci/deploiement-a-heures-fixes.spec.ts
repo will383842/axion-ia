@@ -41,8 +41,9 @@ describe("🕛 mise en ligne à heures fixes", () => {
     expect(on).not.toMatch(/^\s{2}push:/m);
     expect(on).toMatch(/^\s{2}workflow_dispatch:/m);
     const crons = [...on.matchAll(/cron:\s*"([^"]+)"/g)].map((m) => m[1]);
-    // 2026-12-10 (Will) : un seul cron, toutes les heures à la minute 07 UTC.
-    expect(crons).toEqual(["7 * * * *"]);
+    // 2026-12-13 (Will) : un seul cron, toutes les 10 minutes (avant : toutes
+    // les heures à la minute 07 UTC, 2026-12-10). `precheck` saute les passages inutiles.
+    expect(crons).toEqual(["*/10 * * * *"]);
   });
 
   it("precheck : rien de nouveau ou un autre run en cours = rien à faire", () => {

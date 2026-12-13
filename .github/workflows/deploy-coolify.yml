@@ -56,8 +56,14 @@ on:
   # Lancement à la demande, sans aucun contrôle (comme avant) :
   #   gh workflow run deploy-coolify.yml
   # ⛔ NE PAS remettre `push: branches: [main]` sans l'accord de Will.
+  # 2026-12-13 (Will : « mise en ligne plus rapide », feu vert donné) : le
+  # passage est ramené d'une heure à 10 minutes. Mesuré : 64 min en moyenne entre
+  # la fusion et la mise en ligne, dont ~30 min d'attente du prochain passage.
+  # Un passage de plus ne coûte presque rien : `precheck` le saute en quelques
+  # secondes si la prod sert déjà `main` ou si un autre run est en cours (un
+  # déploiement en vol n'est jamais annulé, `deploy` reste sérialisé).
   schedule:
-    - cron: "7 * * * *"
+    - cron: "*/10 * * * *"
   workflow_dispatch:
     inputs:
       skip_deploy:
