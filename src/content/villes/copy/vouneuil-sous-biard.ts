@@ -49,7 +49,7 @@ export const VOUNEUIL_SOUS_BIARD_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Vouneuil-sous-Biard et Grand Poitiers ouest ?",
-      a: "Oui, Axion-IA intervient à Vouneuil-sous-Biard et toute l'agglomération Grand Poitiers ouest (Poitiers centre à 10 min, Biard, Béruges, Lusignan). L'aéroport Poitiers-Biard est sur la commune.",
+      a: "Oui, Axion-IA intervient à Vouneuil-sous-Biard et dans toute l'agglomération Grand Poitiers ouest (Poitiers centre, Biard, Béruges, Lusignan).",
     },
     {
       q: "Travaillez-vous avec les PME des zones d'activités ?",
@@ -64,8 +64,8 @@ export const VOUNEUIL_SOUS_BIARD_COPY: VilleCopy = {
       a: "Pour les TPE artisans et commerçants à Vouneuil-sous-Biard, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation pratique, coaching 1-to-1. Cas typiques : automatisation devis, gestion stocks, agents IA prise de RDV, marketing digital.",
     },
     {
-      q: "Comment se déroule une mission depuis Paris ?",
-      a: "Nos consultants viennent de Paris en TGV direct gare Poitiers (1h40) puis 10 min ouest. Alternative : vol direct aéroport Poitiers-Biard (sur la commune).",
+      q: "Comment se déroule une mission à Vouneuil-sous-Biard ?",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site ou en visio.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const SCAER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Scaër et dans le centre Finistère ?",
-      a: "Oui, Axion-IA intervient à Scaër et dans tout le centre Finistère (Rosporden, Bannalec, Le Faouët, Gourin, Carhaix-Plouguer). Nos consultants se déplacent depuis Quimper en 35 minutes.",
+      a: "Oui, Axion-IA intervient à Scaër et dans tout le centre Finistère (Rosporden, Bannalec, Le Faouët, Gourin, Carhaix-Plouguer). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME agroalimentaires du secteur de Scaër ?",
@@ -65,7 +65,7 @@ export const SCAER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA à Scaër ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Scaër ou en visio. Chaque mission inclut un livrable actionnable, un plan IA chiffré et un suivi post-mission de 30 jours.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Scaër ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

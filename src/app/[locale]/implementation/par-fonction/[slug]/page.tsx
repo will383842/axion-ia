@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
@@ -22,6 +23,8 @@ interface Props {
 // params correspondant au slug DE LA LOCALE, pas le slug FR canonique.
 // Audit indexation 2026-05-18 P0-7 — anti-soft 404 (slugs FS-only).
 export const dynamicParams = false;
+// ISR (plan infographies S-3, D7) : les 13 pages étaient figées au build ; `dynamicParams` reste `false`.
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return AUTOMATISATIONS.flatMap((cat) =>
@@ -113,13 +116,13 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
           id: `q-${slug}-gain`,
           question: `Quel ROI pour l'IA dans la fonction ${cat.fr.pageTitle} ${cat.fr.pageTitleEm} ?`,
           answer:
-            "En général : 20-40 % de gain de productivité sur les tâches répétitives, réduction de 30-50 % des délais de traitement, et amélioration de la qualité via la détection d'erreurs automatique. Les résultats précis dépendent de votre volume de données et de l'adoption équipe.",
+            "Les gains dépendent de votre volume de données et de l'adoption par vos équipes : ils s'évaluent tâche par tâche, avec vous, sur vos propres processus.",
         },
         {
           id: `q-${slug}-delai`,
           question: "Combien de temps pour implémenter l'IA dans cette fonction ?",
           answer:
-            "De 2 semaines (automatisation simple via no-code) à 8 semaines (agent sur mesure intégré dans votre SI). Le premier résultat mesurable est visible dès la 1ère semaine pour les quick-wins. Devis ferme à partir de 24-48 h selon la complexité du projet.",
+            "De 2 semaines (automatisation simple via no-code) à 8 semaines (agent sur mesure intégré dans votre SI). Devis ferme à partir de 24-48 h selon la complexité du projet.",
         },
         {
           id: `q-${slug}-prerequis`,
@@ -221,11 +224,10 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
         <FaqAccordion items={faqs} className="mx-auto max-w-3xl" emitJsonLd={false} />
       </Section>
 
-      <JsonLd
-        data={faqJsonLd}
-        strategy="afterInteractive"
-        scriptId={`jsonld-par-fonction-${slug}-faq`}
-      />
+      {/* Infographies reçues pour cette page — avant le CTA final. */}
+      <InfographiesDeLaPage chemin={`/fr/implementation/par-fonction/${slug}`} locale={loc} />
+
+      <JsonLd data={faqJsonLd} scriptId={`jsonld-par-fonction-${slug}-faq`} />
 
       <CtaBlock
         eyebrow={isFr ? "Forfait fixe · sans abonnement" : "Fixed fee · no subscription"}

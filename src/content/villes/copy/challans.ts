@@ -74,7 +74,7 @@ export const CHALLANS_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : e-boutique terroir multi-CMS, moteur de réservation directe, chatbot RAG multilingue, recherche sémantique, agents de devis et de gestion de stock. Démos hebdomadaires en visio depuis nos bureaux, à 40 minutes de Nantes.",
+              "Greffe IA sur l'existant ou build IA-native : e-boutique terroir multi-CMS, moteur de réservation directe, chatbot RAG multilingue, recherche sémantique, agents de devis et de gestion de stock. Démos hebdomadaires en visio.",
           },
           {
             step: "Recette + mise en ligne",
@@ -160,7 +160,7 @@ export const CHALLANS_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : e-boutique terroir multi-CMS, moteur de réservation directe, chatbot RAG multilingue, recherche sémantique, agents de devis et de gestion de stock. Démos hebdomadaires en visio depuis nos bureaux, à 40 minutes de Nantes.",
+              "Greffe IA sur l'existant ou build IA-native : e-boutique terroir multi-CMS, moteur de réservation directe, chatbot RAG multilingue, recherche sémantique, agents de devis et de gestion de stock. Démos hebdomadaires en visio.",
           },
           {
             step: "Recette + mise en ligne",
@@ -250,7 +250,7 @@ export const CHALLANS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Challans ?",
-      a: "Nous démarrons par un audit, puis intervenons sur site ou en visio, à 40 min de Nantes. Livrables documentés, équipes formées, aucune dépendance technique imposée.",
+      a: "Nous démarrons par un audit, puis intervenons sur site ou en visio. Livrables documentés, équipes formées, aucune dépendance technique imposée.",
     },
   ],
 };

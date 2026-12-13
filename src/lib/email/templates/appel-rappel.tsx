@@ -293,7 +293,15 @@ function besoinDe(p: { besoin?: unknown }): string | null {
   return b.length > 80 ? `${b.slice(0, 79)}…` : b;
 }
 
-const momentDe = (p: { moment?: MomentAppel }): MomentAppel => p.moment ?? "h1";
+/**
+ * Le moment du message, ou `"sans_moment"` quand la charge n'en porte pas (anciens jobs
+ * posés avant que les émetteurs le fournissent). Ce cas ne doit JAMAIS annoncer « dans
+ * une heure » : sans moment, on ne sait pas quand le rendez-vous a lieu par rapport à
+ * l'envoi. Rendu neutre : « Rappel de votre rendez-vous », avec date et heure si présentes.
+ */
+type MomentRendu = MomentAppel | "sans_moment";
+const momentDe = (p: { moment?: unknown }): MomentRendu =>
+  p.moment === "confirmation" || p.moment === "j1" || p.moment === "h1" ? p.moment : "sans_moment";
 
 /** Une chaîne non vide, ou `null`. Aucune branche ne doit rendre « undefined ». */
 const texteOuNull = (v: unknown): string | null => {
@@ -326,6 +334,15 @@ export const appelRappelSubject = (locale: Locale, payload: Record<string, unkno
   const p = payload as unknown as PayloadAppel;
   const m = momentDe(p);
   const quand = quandTexte(locale, p);
+  if (m === "sans_moment") {
+    return locale === "fr"
+      ? quand
+        ? objetCompose("Rappel de votre rendez-vous :", quand)
+        : "Rappel de votre rendez-vous"
+      : quand
+        ? objetCompose("Reminder of your meeting:", quand)
+        : "Reminder of your meeting";
+  }
   const v = varianteDe(locale, p);
   if (v) {
     const heure = texteOuNull(p.heure);
@@ -512,7 +529,7 @@ const COPY = {
           : `Rien à préparer. Les liens pour reporter ou annuler sont dans le message.`,
       eyebrow: "Rendez-vous de découverte",
       title: "C'est confirmé",
-      signature: "À très vite,\nL'équipe Axion-IA",
+      signature: "À très vite,\nWilliams",
     },
     j1: {
       preview: (d: string | null) =>
@@ -522,7 +539,21 @@ const COPY = {
       title: "Votre rendez-vous a lieu demain",
       quand: (h: string, d: string | null) =>
         `Petit rappel : nous nous retrouvons demain à ${h} (heure de Paris)${d ? `, pour ${d}` : ""}.`,
-      signature: "À demain,\nL'équipe Axion-IA",
+      signature: "À demain,\nWilliams",
+    },
+    sansMoment: {
+      preview: (d: string | null) =>
+        d ? `${d}, rien à préparer de votre côté.` : `Rien à préparer de votre côté.`,
+      title: "Rappel de votre rendez-vous",
+      quand: (date: string | null, heure: string | null) =>
+        date && heure
+          ? `Petit rappel : votre rendez-vous a lieu le ${date} à ${heure} (heure de Paris).`
+          : heure
+            ? `Petit rappel : votre rendez-vous a lieu à ${heure} (heure de Paris).`
+            : date
+              ? `Petit rappel : votre rendez-vous a lieu le ${date}.`
+              : "Petit rappel de votre rendez-vous.",
+      signature: "À bientôt,\nWilliams",
     },
     h1: {
       preview: (d: string | null) =>
@@ -530,7 +561,7 @@ const COPY = {
       title: "Votre rendez-vous a lieu dans une heure",
       quand: (h: string, d: string | null) =>
         `Petit rappel : nous nous retrouvons à ${h} (heure de Paris)${d ? `, pour ${d}` : ""}.`,
-      signature: "À tout à l'heure,\nL'équipe Axion-IA",
+      signature: "À tout à l'heure,\nWilliams",
     },
   },
   en: {
@@ -541,7 +572,7 @@ const COPY = {
           : `Nothing to prepare. Links to reschedule or cancel are inside.`,
       eyebrow: "Discovery meeting",
       title: "You're all set",
-      signature: "Talk soon,\nThe Axion-IA team",
+      signature: "Talk soon,\nWilliams",
     },
     j1: {
       preview: (d: string | null) =>
@@ -551,7 +582,21 @@ const COPY = {
       title: "Your meeting is tomorrow",
       quand: (h: string, d: string | null) =>
         `A quick reminder: we meet tomorrow at ${h} (Paris time)${d ? `, for ${d}` : ""}.`,
-      signature: "Talk tomorrow,\nThe Axion-IA team",
+      signature: "Talk tomorrow,\nWilliams",
+    },
+    sansMoment: {
+      preview: (d: string | null) =>
+        d ? `${d}, nothing to prepare on your side.` : `Nothing to prepare on your side.`,
+      title: "Reminder of your meeting",
+      quand: (date: string | null, heure: string | null) =>
+        date && heure
+          ? `A quick reminder: your meeting is on ${date} at ${heure} (Paris time).`
+          : heure
+            ? `A quick reminder: your meeting is at ${heure} (Paris time).`
+            : date
+              ? `A quick reminder: your meeting is on ${date}.`
+              : "A quick reminder of your meeting.",
+      signature: "Talk soon,\nWilliams",
     },
     h1: {
       preview: (d: string | null) =>
@@ -559,7 +604,7 @@ const COPY = {
       title: "Your meeting is in one hour",
       quand: (h: string, d: string | null) =>
         `A quick reminder: we meet at ${h} (Paris time)${d ? `, for ${d}` : ""}.`,
-      signature: "Talk soon,\nThe Axion-IA team",
+      signature: "Talk soon,\nWilliams",
     },
   },
 } as const;
@@ -606,7 +651,7 @@ export function formatDuRendezVous(p: { lieu?: string; format?: string }): Canal
 
 /** Fond ivoire + filet : la carte se détache sans peser comme un bloc plein. */
 const carteRecap: React.CSSProperties = {
-  backgroundColor: "#f6f1e8",
+  backgroundColor: "#faf8f3",
   border: `1px solid ${emailStyles.COLORS.border}`,
   borderRadius: "16px",
   padding: "20px 22px",
@@ -635,7 +680,7 @@ const valeurRecap: React.CSSProperties = {
   fontSize: "17px",
   lineHeight: 1.35,
   fontWeight: 600,
-  color: "#241d15",
+  color: "#1a1815",
 };
 const precisionRecap: React.CSSProperties = {
   margin: "4px 0 0 0",
@@ -741,7 +786,10 @@ function lignesRecap(
           // du texte, que beaucoup de clients ne transforment pas. Un prospect
           // qui devrait recopier un lien Meet à la main, à l'heure du
           // rendez-vous, ne le fait pas — il ne vient pas.
-          <Link href={lieu} style={{ color: emailStyles.COLORS.accent }}>
+          <Link
+            href={lieu}
+            style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+          >
             {lieu}
           </Link>
         ) : (
@@ -805,7 +853,7 @@ export function RecapRendezVous({
   if (lignes.length === 0) return null;
 
   return (
-    <Section style={carteRecap}>
+    <Section style={carteRecap} className="ax-recap">
       <Text style={surtitreRecap}>{c.recapTitre}</Text>
       {lignes.map((ligne, i) => (
         // Filet de séparation plutôt qu'un simple espace : à trois entrées,
@@ -976,7 +1024,10 @@ function GuideAvantLAppel({ locale }: { locale: Locale }) {
   return (
     <Text style={{ ...emailStyles.paragraphStyle, margin: "22px 0 0 0" }}>
       {g.avant}
-      <Link href={urlGuideIa()} style={{ color: emailStyles.COLORS.accent }}>
+      <Link
+        href={urlGuideIa()}
+        style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+      >
         {g.lien}
       </Link>
       {g.apres}
@@ -1049,6 +1100,24 @@ export function AppelRappelEmail({
   // 20 à 30 % », mais seulement s'il se lit en deux secondes : le récapitulatif
   // et le bloc « ce qui se passe maintenant » y coûteraient de la surface pour
   // une information déjà lue à la confirmation. Ne pas les propager ici.
+  if (m === "sans_moment") {
+    const tn = COPY[locale].sansMoment;
+    return (
+      <EmailLayout famille="C" preview={tn.preview(duree)} title={tn.title} locale={locale}>
+        <Text style={emailStyles.paragraphStyle}>
+          {tn.quand(texteOuNull(p.date), texteOuNull(p.heure))}
+        </Text>
+        <LigneLieu lieu={p.lieu} format={format} c={c} />
+        <Text style={emailStyles.paragraphStyle}>
+          {c.intro(p.prenom)}
+          <br />
+          {v ? v.attendu(besoin) : c.attendu}
+        </Text>
+        <ActionsSecondaires p={p} c={c} encadre={false} />
+        <Text style={emailStyles.paragraphStyle}>{tn.signature}</Text>
+      </EmailLayout>
+    );
+  }
   const t = COPY[locale][m === "j1" ? "j1" : "h1"];
   const heure = texteOuNull(p.heure) ?? (locale === "fr" ? "l'heure prévue" : "the agreed time");
   return (

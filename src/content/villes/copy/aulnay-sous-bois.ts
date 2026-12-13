@@ -11,9 +11,9 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA accompagne les TPE et PME d'Aulnay-sous-Bois (93600, Seine-Saint-Denis, 87 599 habitants en 2023) dans leur transition vers une IA opérationnelle, code custom et conforme RGPD. Quatrième ville du département, Aulnay concentre un tissu mixte de PME logistiques autour de Garonor et Parinor, de commerces de gros, d'artisans du BTP et de prestataires de services tertiaires. Le Centre hospitalier Robert-Ballanger emploie plus de 2 240 personnes. La fermeture en 2014 de l'usine PSA a réorienté le territoire vers la logistique (entrepôts SEGRO) et le Grand Paris Express ligne 16.",
   directAnswerFr:
-    "Axion-IA intervient à Aulnay-sous-Bois auprès des TPE, PME et plus ponctuellement ETI pour cadrer, prototyper et industrialiser des cas d'usage IA en code custom (pas de no-code). Nos consultants se déplacent sur site depuis Paris (14 km) ou via le RER B en gare d'Aulnay-sous-Bois. Audit sur place à partir de {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:impl-poc|entry}}. Cibles prioritaires : entrepôts logistiques de Garonor et Parinor, commerces de gros, cabinets dentaires et médicaux du secteur Robert-Ballanger, artisans BTP. Tous nos livrables intègrent un plan RGPD documenté.",
+    "Axion-IA intervient à Aulnay-sous-Bois auprès des TPE, PME et plus ponctuellement ETI pour cadrer, prototyper et industrialiser des cas d'usage IA en code custom (pas de no-code). Nous intervenons partout en France, sur place ou à distance. Audit sur place à partir de {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:impl-poc|entry}}. Cibles prioritaires : entrepôts logistiques de Garonor et Parinor, commerces de gros, cabinets dentaires et médicaux du secteur Robert-Ballanger, artisans BTP. Tous nos livrables intègrent un plan RGPD documenté.",
   directAnswerEn:
-    "Axion-IA intervient à Aulnay-sous-Bois auprès des TPE, PME et plus ponctuellement ETI pour cadrer, prototyper et industrialiser des cas d'usage IA en code custom (pas de no-code). Nos consultants se déplacent sur site depuis Paris (14 km) ou via le RER B en gare d'Aulnay-sous-Bois. Audit sur place à partir de {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:impl-poc|entry}}. Cibles prioritaires : entrepôts logistiques de Garonor et Parinor, commerces de gros, cabinets dentaires et médicaux du secteur Robert-Ballanger, artisans BTP. Tous nos livrables intègrent un plan RGPD documenté.",
+    "Axion-IA intervient à Aulnay-sous-Bois auprès des TPE, PME et plus ponctuellement ETI pour cadrer, prototyper et industrialiser des cas d'usage IA en code custom (pas de no-code). Nous intervenons partout en France, sur place ou à distance. Audit sur place à partir de {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:impl-poc|entry}}. Cibles prioritaires : entrepôts logistiques de Garonor et Parinor, commerces de gros, cabinets dentaires et médicaux du secteur Robert-Ballanger, artisans BTP. Tous nos livrables intègrent un plan RGPD documenté.",
   seoHook: "logistique Garonor & commerce gros",
   ecosystemFr:
     "Aulnay-sous-Bois s'est restructurée après la fermeture de l'usine PSA en 2014 (160 hectares reconvertis). Le territoire est aujourd'hui marqué par les zones logistiques Garonor et Parinor (parmi les plus importantes d'Europe), des entrepôts SEGRO sur l'ancien site PSA, et la future gare du Grand Paris Express ligne 16 (mise en service prévue fin 2027). Le tissu local est constitué majoritairement de TPE et PME de services, de logistique et de commerce de gros, complété par le Centre hospitalier Robert-Ballanger (2 240 salariés). La ville fait partie de la Métropole du Grand Paris et de l'EPT Paris Terres d'Envol.",
@@ -122,7 +122,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis site web ou SaaS à Aulnay-sous-Bois ?",
-            a: "Le devis est établi à partir de 24-48 h selon la complexité du projet, après un premier échange de cadrage. Nous nous déplaçons sur site à Aulnay (RER B, A1/A3) pour comprendre vos flux avant de chiffrer.",
+            a: "Le devis est établi à partir de 24-48 h selon la complexité du projet, après un premier échange de cadrage. Nous intervenons sur site à Aulnay pour comprendre vos flux avant de chiffrer.",
           },
           {
             q: "Gérez-vous les contraintes de traçabilité des industriels de la ZI Les Mardelles ?",
@@ -208,7 +208,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
           },
           {
             q: "What's the lead time for a website or SaaS quote in Aulnay-sous-Bois?",
-            a: "The quote is issued from 24-48 h depending on project complexity, after an initial framing exchange. We travel on site in Aulnay (RER B, A1/A3) to understand your flows before pricing.",
+            a: "The quote is issued from 24-48 h depending on project complexity, after an initial framing exchange. Axion-IA works anywhere in France, on site or remotely, including in Aulnay, to understand your flows before pricing.",
           },
           {
             q: "Do you handle the traceability constraints of ZI Les Mardelles manufacturers?",
@@ -232,11 +232,11 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Aulnay-sous-Bois (93600) ?",
-      a: "Nous intervenons sous 5 à 10 jours ouvrés à Aulnay-sous-Bois. Le RER B (14 km de Paris) et l'A1/A3 facilitent un déplacement rapide sur Garonor ou Parinor.",
+      a: "Nous intervenons sous 5 à 10 jours ouvrés à Aulnay-sous-Bois, notamment sur les zones de Garonor et de Parinor.",
     },
     {
       q: "Intervenez-vous dans les communes proches d'Aulnay-sous-Bois ?",
-      a: "Oui, nous nous déplaçons aussi à Sevran, Le Blanc-Mesnil, Villepinte, Gonesse, Bondy, Livry-Gargan et Les Pavillons-sous-Bois, au même tarif.",
+      a: "Oui, nous nous déplaçons aussi à Sevran, Le Blanc-Mesnil, Villepinte, Gonesse, Bondy, Livry-Gargan et Les Pavillons-sous-Bois.",
     },
     {
       q: "Comment Axion-IA garantit-il la conformité RGPD à Aulnay-sous-Bois ?",
@@ -248,7 +248,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
     },
     {
       q: "Vous déplacez-vous sur site à Aulnay-sous-Bois ?",
-      a: "Oui. Nos consultants se rendent directement dans vos locaux à Aulnay, depuis Paris via le RER B ou en voiture par l'A3.",
+      a: "Oui. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

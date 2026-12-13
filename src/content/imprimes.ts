@@ -140,19 +140,14 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
     format: "A5 plié / A4 · 148 × 210 mm fini · piqûre à cheval, 12 feuillets",
     resume:
       "Le catalogue complet des prestations : 21 formations et un séminaire, accompagnement 1-to-1, audit IA, implémentation. Distribué en main propre et lisible en ligne.",
-    fichiersPublics: [
-      {
-        chemin: "catalogue/index.html",
-        nom: "Le feuilletoir",
-        role: "Le catalogue qui se tourne page par page, en doubles. C’est le lien à partager : il porte un aperçu Open Graph, donc il s’affiche avec une image dans WhatsApp ou LinkedIn.",
-      },
-      {
-        chemin: "catalogue/og-catalogue.jpg",
-        nom: "L’image de partage",
-        role: "1200 × 630. La vignette que WhatsApp, LinkedIn ou Slack affichent quand on partage le lien du feuilletoir.",
-      },
-    ],
+    fichiersPublics: [],
     fichiersHorsLigne: [
+      {
+        nom: "Le feuilletoir (index.html, og-catalogue.jpg, pages-web/p01…p48)",
+        ou: "docs/pdf-hors-ligne-certification/catalogue-feuilletoir/ (dans le dépôt)",
+        pourquoi:
+          "Retiré du site le 2026-11-08 (audit d'harmonie) : les pages p36 et p37 revendiquent une certification qualité non délivrée et une prise en charge à 100 %, et l'aperçu de partage promet une prise en charge OPCO sans avance. L'adresse /catalogue/index.html (cible d'un QR imprimé) redirige vers /fr/formations (next.config.ts). Ne pas remettre sous public/ sans décision écrite de Williams.",
+      },
       {
         nom: "catalogue-formations-ia-axion-ia.pdf (48 pages à l’unité)",
         ou: "docs/pdf-hors-ligne-certification/ (dans le dépôt)",
@@ -193,7 +188,7 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
       "A3 ouvert / A4 fermé · 420 × 297 mm à plat, 210 × 297 mm plié · pli central · " +
       "pages 2-3 conçues comme une seule double page, bandeau traversant le pli",
     resume:
-      "Les 21 formations et le séminaire sur une seule page, avec les prix publics et la prise en charge OPCO. Le format à laisser après un rendez-vous quand le catalogue 48 p. est trop lourd.",
+      "Les 21 formations et le séminaire sur une seule page, avec les prix publics. Le format à laisser après un rendez-vous quand le catalogue 48 p. est trop lourd.",
     fichiersPublics: [],
     fichiersHorsLigne: [
       {
@@ -217,7 +212,7 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
     icon: "Newspaper",
     nom: "Flyer A5 · recto-verso",
     format: "A5 · 148 × 210 mm fini · 154 × 216 mm avec 3 mm de fond perdu",
-    resume: `La présentation courte d’Axion-IA : les cinq activités, la prise en charge OPCO jusqu’au reste à charge nul, et le coup de projecteur — podcast, interviews, page dédiée — affiché ${VALEUR_BARREE} barré puis ${GRATUIT}. À laisser après un rendez-vous ou à diffuser en salon.`,
+    resume: `La présentation courte d’Axion-IA : les cinq activités, le financement indiqué au premier échange, et le coup de projecteur — podcast, interviews, page dédiée — affiché ${VALEUR_BARREE} barré puis ${GRATUIT}. À laisser après un rendez-vous ou à diffuser en salon.`,
     fichiersPublics: [],
     fichiersHorsLigne: [
       {
@@ -240,14 +235,16 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
     format: "A4 paysage · 297 × 210 mm · 13 pages, lecture à l'écran",
     resume:
       "Le document de présentation du réseau d'apporteurs d'affaires : commissions, fonctionnement, prestations à recommander, profils recherchés. RETIRÉ des e-mails, de la page de remerciement et du composeur de la console depuis le 2026-10-01 (décision de Williams, JUR-T44 et JUR-T44b) : il n'est plus envoyé aux candidats jusqu'à sa réécriture (JUR-T45).",
-    fichiersPublics: [
-      {
-        chemin: DOCUMENT_APPORTEUR_CHEMIN,
-        nom: "Le PDF, 13 pages",
-        role: "Le lien que portaient les e-mails du réseau d'apporteurs et la page de remerciement du tunnel Facebook, retiré depuis le 2026-10-01 (JUR-T44). ⚠️ Ne pas renommer : le chemin part dans des e-mails déjà envoyés.",
-      },
-    ],
+    fichiersPublics: [],
     fichiersHorsLigne: [
+      {
+        nom: "devenir-apporteur-d-affaires-axion-ia.pdf (13 pages)",
+        ou: "docs/pdf-hors-ligne-certification/apporteur/ (dans le dépôt)",
+        pourquoi:
+          "Retiré du site le 2026-11-08 (audit d'harmonie) : le PDF cite le financement par les OPCO ou France Travail, la ville de Grenoble et des ventes fictives. Son ancienne adresse (" +
+          DOCUMENT_APPORTEUR_CHEMIN +
+          ", déjà dans des e-mails envoyés) redirige vers la page /fr/apporteur-affaires (next.config.ts). Ne pas le régénérer ni le remettre sous public/ sans décision de Williams.",
+      },
       {
         nom: "devenir-apporteur-d-affaires.html",
         ou: "docs/imprimes/ (dans le dépôt)",
@@ -263,7 +260,7 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
   {
     id: "trame-echange-apporteur",
     icon: "MessagesSquare",
-    nom: "Trame de l'échange découverte apporteur (15 min)",
+    nom: "Trame de l'entretien apporteur (15 min)",
     format: "A4 portrait · 8 pages · usage interne",
     resume:
       "La trame pour conduire et noter l'échange de 15 minutes avec un candidat apporteur d'affaires : déroulé minute par minute, questions sur des faits vécus, présentation du réseau, réponses aux questions fréquentes, mots à dire et à bannir, critères éliminatoires fixés avant l'appel, et une fiche de notes à grille qui débouche sur une décision structurée juste après l'échange.",
@@ -298,12 +295,12 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
     nom: `Guide IA entreprise · ${GUIDE_IA_PAGES} pages`,
     format: `A4 portrait · 210 × 297 mm · ${GUIDE_IA_PAGES} pages, lecture à l'écran`,
     resume:
-      "Le guide promis par la page /guide-ia : comprendre l'IA générative, les usages prouvés, les coûts réels, la gouvernance, le retour sur investissement et les écueils. Envoyé par e-mail dès la demande (page du guide ou encart de fin d'article), et proposé en lien dans la confirmation d'un appel de découverte.",
+      "Le guide promis par la page /guide-ia : comprendre l'IA générative, les usages prouvés, les coûts réels, la gouvernance, le retour sur investissement et les écueils. Envoyé par e-mail dès la demande (page du guide ou encart de fin d'article), et proposé en lien dans la confirmation d'un Diagnostic IA.",
     fichiersPublics: [
       {
         chemin: GUIDE_IA_CHEMIN,
         nom: `Le PDF, ${GUIDE_IA_PAGES} pages`,
-        role: "La cible du lien personnel de l'e-mail « Votre guide » (`/api/guide-ia/telecharger`, qui y redirige après le clic), de la page de confirmation de la lettre et de l'e-mail de confirmation d'un appel de découverte. ⚠️ Ne pas renommer : le chemin part dans des e-mails déjà envoyés. Une nouvelle édition remplace le fichier sous le même nom.",
+        role: "La cible du lien personnel de l'e-mail « Votre guide » (`/api/guide-ia/telecharger`, qui y redirige après le clic), de la page de confirmation de la lettre et de l'e-mail de confirmation d'un Diagnostic IA. ⚠️ Ne pas renommer : le chemin part dans des e-mails déjà envoyés. Une nouvelle édition remplace le fichier sous le même nom.",
       },
     ],
     fichiersHorsLigne: [

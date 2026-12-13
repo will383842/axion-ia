@@ -44,7 +44,7 @@ export type CategorieEmail =
 
 export const LIBELLE_CATEGORIE: Readonly<Record<CategorieEmail, string>> = {
   "rendez-vous": "Rendez-vous & Calendly",
-  formation: "Formation (Qualiopi)",
+  formation: "Formation",
   commerce: "Commerce & facturation",
   recrutement: "Recrutement",
   rgpd: "RGPD",
@@ -198,19 +198,19 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     categorie: "rendez-vous",
     quand: "Formulaire /contact envoyé, demande de type « audit »",
     destinataire: "le demandeur",
-    source: "features/unified-contact/actions.ts",
+    source: "features/unified-contact/traiter.ts",
   },
   "implementation-confirmed": {
     categorie: "rendez-vous",
     quand: "Formulaire /contact envoyé, demande de type « implémentation »",
     destinataire: "le demandeur",
-    source: "features/unified-contact/actions.ts",
+    source: "features/unified-contact/traiter.ts",
   },
   "contact-confirmed": {
     categorie: "rendez-vous",
     quand: "Formulaire /contact envoyé, demande générale",
     destinataire: "le demandeur",
-    source: "features/unified-contact/actions.ts",
+    source: "features/unified-contact/traiter.ts",
   },
   "cancellation-confirmed-by-user": {
     categorie: "rendez-vous",
@@ -219,7 +219,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     source: null,
   },
 
-  // ── Formation (Qualiopi) ──────────────────────────────────────────────────
+  // ── Formation ──────────────────────────────────────────────────
   "qualiopi-convocation": {
     categorie: "formation",
     quand: "Convocation à une session, cron quotidien (J-5)",
@@ -361,7 +361,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   },
   "qualiopi-alerte-interne": {
     categorie: "formation",
-    quand: "Anomalie détectée sur la chaîne Qualiopi",
+    quand: "Anomalie détectée sur la chaîne de formation",
     destinataire: "interne",
     source: "server/qualiopi/alertes/envoi-groupe.ts",
   },
@@ -392,6 +392,20 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "chaque signataire, sauf l'organisme",
     source: "server/qualiopi/documents/signature/transmission-exemplaire.ts",
   },
+  "devis-commande-confirmation": {
+    categorie: "commerce",
+    quand:
+      "Axion-IA contresigne un devis (action explicite uniquement) — confirmation de commande (formule, automatisations et lignes récurrentes retenues) avec devis signé et CGV en pièces jointes ; TOUJOURS garée dans la corbeille « à valider », jamais envoyée seule",
+    destinataire: "le client",
+    source: "server/qualiopi/devis/confirmation-commande.ts",
+  },
+  "devis-code-signature": {
+    categorie: "commerce",
+    quand:
+      "Le signataire clique « Recevoir mon code » sur la page de signature de son devis — code à usage unique (10 minutes), jamais automatique",
+    destinataire: "le signataire du devis (adresse figée sur le lien de signature)",
+    source: "server/qualiopi/devis/code-signature-devis.ts",
+  },
   "autofacture-transmission": {
     categorie: "commerce",
     quand:
@@ -421,7 +435,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     categorie: "commerce",
     quand: "Formulaire /contact envoyé, demande de devis",
     destinataire: "le demandeur",
-    source: "features/unified-contact/actions.ts",
+    source: "features/unified-contact/traiter.ts",
   },
   "payment-link": {
     categorie: "commerce",
@@ -485,9 +499,9 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-invitation-relance": {
     categorie: "recrutement",
     quand:
-      "J+3 puis J+7 après l'invitation à l'échange, si la personne n'a ni réservé, ni reçu de réponse, ni été archivée — passage quotidien à 10 h (Paris), deux rappels au plus",
+      "DORMANT depuis l'arrêt des rappels d'invitation du 26/10/2026 : plus aucun passage ne le programme (l'entrée répétable est retirée au démarrage du worker), donc rien ne part. Le code des rappels (J+3 puis J+7) est gardé tel quel ; le rallumer demande de reprogrammer le passage.",
     destinataire: "la personne invitée à l'échange apporteur",
-    source: "features/commercial-application/relances-invitation-apporteur.ts",
+    source: null,
   },
   "apporteur-issue-absent": {
     categorie: "recrutement",
@@ -506,7 +520,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-dossier-lien": {
     categorie: "recrutement",
     quand:
-      "Bouton « Envoyer le lien du dossier » de la fiche apporteur, après aperçu (le lien part aussi dans l'e-mail « Retenu »)",
+      "Bouton « Envoyer le contrat et les documents » de la fiche apporteur, après aperçu (le lien part aussi dans l'e-mail « Retenu »)",
     destinataire: "l'apporteur retenu qui doit compléter son dossier",
     source: "features/apporteurs-reseau/envois.ts",
   },
@@ -515,6 +529,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Bouton « À compléter » de la vérification d'un dossier signé : pièces à retransmettre et note de Williams",
     destinataire: "l'apporteur dont le dossier est incomplet",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-pieces-a-renvoyer": {
+    categorie: "recrutement",
+    quand:
+      "Bouton « Envoyer » du bloc « Demander les pièces à l'apporteur » de la fiche, après aperçu : pièces à retransmettre et, si le registre est indisponible, justificatif d'immatriculation",
+    destinataire: "l'apporteur dont le dossier signé attend des pièces",
     source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-dossier-refuse": {
@@ -532,7 +553,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-commission-avoir-client": {
     categorie: "recrutement",
     quand:
-      "Passage horaire : la facture du client est annulée par un avoir alors que la commission était facturée et pas versée (art. 4.5)",
+      "Passage horaire : un avoir du client réduit ou annule la commission (pas encore facturée), la retient (facturée, pas versée) ou en reprend une part (déjà versée) (art. 4.5)",
     destinataire: "l'apporteur (et le parrain dont la part est annulée)",
     source: "features/apporteurs-reseau/envois.ts",
   },
@@ -542,6 +563,158 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
       "Fiche de l'entreprise présentée : « Manquement ou fraude » avec les faits (contrat, art. 4.5 bis)",
     destinataire: "l'apporteur qui a déclaré l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-resiliation-notifiee": {
+    categorie: "recrutement",
+    quand:
+      "Fiche de l'apporteur : « Notifier la résiliation » (article 11.1 avec préavis de 30 jours, 11.2 ou 12.5)",
+    destinataire: "l'apporteur dont le contrat est résilié",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-resiliation-effective": {
+    categorie: "recrutement",
+    quand:
+      "Le jour de la prise d'effet de la résiliation (passage quotidien, ou aussitôt en 11.2 et 12.5)",
+    destinataire: "l'apporteur dont le contrat prend fin",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-compte-a-confirmer": {
+    categorie: "recrutement",
+    quand:
+      "À la demande de changement de compte bancaire (lien « Je confirme », valable 24 heures)",
+    destinataire: "l'apporteur qui a demandé le changement",
+    source: "features/apporteurs-reseau/changement-iban.ts",
+  },
+  "apporteur-compte-demande-bloquee": {
+    categorie: "recrutement",
+    quand: "Après une opposition (« Bloquer cette demande »)",
+    destinataire: "l'apporteur qui a demandé le changement",
+    source: "features/apporteurs-reseau/changement-iban.ts",
+  },
+  "apporteur-compte-change": {
+    categorie: "recrutement",
+    quand: "Après la validation du nouveau compte par le super administrateur",
+    destinataire: "l'apporteur qui a demandé le changement",
+    source: "features/apporteurs-reseau/changement-iban.ts",
+  },
+  "apporteur-compte-refuse": {
+    categorie: "recrutement",
+    quand: "Après le refus de la demande, avec le motif de l'administrateur",
+    destinataire: "l'apporteur qui a demandé le changement",
+    source: "features/apporteurs-reseau/changement-iban.ts",
+  },
+  "apporteur-compte-expire": {
+    categorie: "recrutement",
+    quand: "Demande non confirmée dans les 24 heures, au retour sur l'espace",
+    destinataire: "l'apporteur qui a demandé le changement",
+    source: "features/apporteurs-reseau/changement-iban.ts",
+  },
+  "apporteur-coordonnees-corrigees": {
+    categorie: "recrutement",
+    quand:
+      "Console, fiche apporteur : « Corriger les coordonnées » avec une nouvelle adresse e-mail (deux envois : l'ancienne et la nouvelle adresse)",
+    destinataire: "l'apporteur, sur son ancienne ET sur sa nouvelle adresse",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  // Changement d'adresse e-mail d'un apporteur (plan 2026-12-12, lot 2) : émis par `changement-email.ts`, interrupteur
+  // `APPORTEUR_CHANGEMENT_EMAIL_ENABLED` éteint tant que Will n'a pas allumé.
+  "apporteur-email-a-confirmer": {
+    categorie: "recrutement",
+    quand:
+      "À la demande de changement d'adresse faite depuis l'espace de l'apporteur (service allumé seulement), sur la NOUVELLE adresse, avec le lien « Je confirme cette adresse » (valable 24 heures)",
+    destinataire: "l'apporteur, sur la nouvelle adresse demandée",
+    source: "features/apporteurs-reseau/changement-email.ts",
+  },
+  "apporteur-email-alerte-ancienne": {
+    categorie: "recrutement",
+    quand:
+      "À la demande de changement d'adresse (service allumé seulement), sur l'ANCIENNE adresse, avec le lien « Ce n'est pas moi : annuler »",
+    destinataire: "l'apporteur, sur son adresse actuelle",
+    source: "features/apporteurs-reseau/changement-email.ts",
+  },
+  "apporteur-email-deja-utilisee": {
+    categorie: "recrutement",
+    quand:
+      "Quand l'adresse demandée est déjà reliée à un autre espace (service allumé seulement) : envoyé à cette boîte, sans prénom ni lien",
+    destinataire: "le titulaire de l'adresse demandée",
+    source: "features/apporteurs-reseau/changement-email.ts",
+  },
+  "apporteur-email-change": {
+    categorie: "recrutement",
+    quand:
+      "À la confirmation du changement d'adresse (service allumé seulement) : deux envois, l'ancienne adresse avec « Ce n'est pas moi » pendant 7 jours, et la nouvelle",
+    destinataire: "l'apporteur, sur son ancienne ET sur sa nouvelle adresse",
+    source: "features/apporteurs-reseau/changement-email.ts",
+  },
+  "apporteur-email-demande-bloquee": {
+    categorie: "recrutement",
+    quand:
+      "Après « Ce n'est pas moi » (service allumé seulement) : le lien d'accès est coupé, un nouveau part dans un message séparé",
+    destinataire: "l'apporteur, sur l'adresse alors enregistrée",
+    source: "features/apporteurs-reseau/changement-email.ts",
+  },
+  "apporteur-page-invitation": {
+    categorie: "recrutement",
+    quand:
+      "Console, fiche apporteur : « Inviter à créer sa page » (puis, en V1b, deux jours après la contresignature ; rappels à 5 et 12 jours)",
+    destinataire: "l'apporteur signé",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-photo-a-refaire": {
+    categorie: "recrutement",
+    quand:
+      "Console, écran « À valider » : « Photo à refaire » sur la photo d'une page Équipe d'apporteur",
+    destinataire: "l'apporteur dont la photo est refusée",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-page-precisions": {
+    categorie: "recrutement",
+    quand: "Console, « À valider » : « Demander des précisions » sur une page d'apporteur",
+    destinataire: "l'apporteur dont la page est relue",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-page-refusee": {
+    categorie: "recrutement",
+    quand: "Console, « À valider » : « Refuser cette fiche » sur une page d'apporteur",
+    destinataire: "l'apporteur dont la page n'est pas retenue",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-page-en-ligne": {
+    categorie: "recrutement",
+    quand: "Mise en ligne d'une page d'apporteur par la console",
+    destinataire: "le collaborateur dont la page est mise en ligne",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-demande-via-page": {
+    categorie: "recrutement",
+    quand:
+      "Une entreprise écrit depuis la page d'un collaborateur (avec ou sans coordonnées) — gabarit livré (E4a), émetteur non encore branché (E4b) : rien ne part",
+    destinataire: "le collaborateur dont la page a été utilisée",
+    // Pas `null` : le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (type et liste exigés par
+    // la fiche E4a), donc un gabarit déclaré dormant y serait pris pour un envoi caché. À remplacer par
+    // le fichier de l'émetteur par E4b.
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "entreprise-demande-page-relance": {
+    categorie: "commerce",
+    quand:
+      "Relance à J+2 puis J+7 ouvrés d'une entreprise qui a écrit depuis la page d'un collaborateur (passage planifié ; interrupteur éteint : rien ne part)",
+    destinataire: "l'entreprise qui a écrit",
+    source: "server/equipe/demandes/relances.ts",
+  },
+  "equipe-questionnaire-invitation": {
+    categorie: "recrutement",
+    quand:
+      "Console, Collaborateurs : « Envoyer le questionnaire » (catégories autres qu'apporteur)",
+    destinataire: "la personne invitée",
+    source: "server/equipe/questionnaire/inviter.ts",
+  },
+  "equipe-page-en-ligne": {
+    categorie: "recrutement",
+    quand:
+      "Publication d'une fiche collaborateur qui a une adresse e-mail (lien personnel de retrait)",
+    destinataire: "la personne dont la fiche est publiée",
+    source: "server/equipe/retrait/retrait.ts",
   },
   "apporteur-non-commissionne": {
     categorie: "recrutement",
@@ -555,6 +728,20 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Console Commissions : « suspendre » (contestation écrite du client) puis « Lever la suspension »",
     destinataire: "l'apporteur dont la commission est suspendue, puis libérée",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-regime-tva": {
+    categorie: "recrutement",
+    quand:
+      "Console, fiche apporteur : « Changer le régime de TVA » enregistré (ou annulé avant sa date d'effet)",
+    destinataire: "l'apporteur dont le régime de TVA change",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-kbis-a-deposer": {
+    categorie: "recrutement",
+    quand:
+      "Registre public muet sur le SIREN d'un dossier signé : demande d'un justificatif d'immatriculation (envoi automatique, une fois, relance à 7 jours — pas encore branché)",
+    destinataire: "l'apporteur dont le registre ne confirme pas l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-dossier-recu": {
@@ -575,9 +762,51 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur qui a présenté l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-presentation-recue-rendez-vous": {
+    categorie: "recrutement",
+    quand:
+      "Bouton « Bien reçu » d'une entreprise présentée par un apporteur sous la validation par rendez-vous (interrupteur allumé ET contrat signé ≥ 2.8), après aperçu",
+    destinataire: "l'apporteur qui a présenté l'entreprise",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-declaration-accuse": {
+    categorie: "recrutement",
+    quand:
+      "À la déclaration d'une entreprise, avec la date de fin LUE en base (éteint par défaut : APPORTEURS_DECLARATION_EMAILS_ENABLED)",
+    destinataire: "l'apporteur qui déclare l'entreprise",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-reservation-j10": {
+    categorie: "recrutement",
+    quand:
+      "Une fois, 10 jours avant le terme d'une réservation sans rendez-vous (passage quotidien ; éteint par défaut : APPORTEURS_DECLARATION_EMAILS_ENABLED)",
+    destinataire: "l'apporteur dont la réservation approche de son terme",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-reservation-terminee": {
+    categorie: "recrutement",
+    quand:
+      "Une fois, quand une réservation prend fin sans validation (passage quotidien ; éteint par défaut : APPORTEURS_DECLARATION_EMAILS_ENABLED)",
+    destinataire: "l'apporteur dont la réservation est terminée",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-presentation-refusee": {
     categorie: "recrutement",
     quand: "Bouton « Déjà connue » ou « Hors champ » d'une entreprise présentée, après aperçu",
+    destinataire: "l'apporteur qui a présenté l'entreprise",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-presentation-non-retenue": {
+    categorie: "recrutement",
+    quand:
+      "Le dirigeant écarte une entreprise présentée (démentie, déjà connue, hors champ) ; envoi éteint tant que APPORTEURS_EMAIL_REFUS n'est pas « true »",
+    destinataire: "l'apporteur qui a présenté l'entreprise",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-proposition-ecartee": {
+    categorie: "recrutement",
+    quand:
+      "Le dirigeant écarte une proposition de rendez-vous (« Ce n'est pas lui ») ; le motif saisi est transmis à l'apporteur",
     destinataire: "l'apporteur qui a présenté l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
   },
@@ -610,7 +839,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-attribution-confirmee": {
     categorie: "recrutement",
     quand:
-      "Quand une attribution devient définitive (console, ou confirmation réputée acquise au passage quotidien) et quand la protection est prolongée de trois mois",
+      "Quand une attribution devient définitive (rendez-vous tenu ou commande signée validé en console, ou confirmation réputée acquise au passage quotidien), avec la date de la validation et la fin de la protection ; et quand la protection est prolongée de trois mois",
     destinataire: "l'apporteur qui a présenté l'entreprise",
     source: "features/apporteurs-reseau/attribution-annonce.ts",
   },
@@ -621,19 +850,74 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur dont la commission vient d'être facturée",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-releve-mensuel": {
+    categorie: "recrutement",
+    quand:
+      "Pas encore émis (gabarit en attente) : à terme, bouton console « Envoyer les relevés à tout le monde », une fois par mois, pour le mois précédent",
+    destinataire: "l'apporteur dont le relevé du mois a été préparé et vérifié",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-file-attente-premier-rang": {
+    categorie: "recrutement",
+    quand:
+      "Pas encore émis (gabarit livré au worker avant son émetteur) : à terme, quand une entreprise déclarée par l'apporteur redevient disponible et qu'il est au premier rang de la file d'attente",
+    destinataire: "l'apporteur au premier rang de la file d'attente de l'article 3.5",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-avenant-propose": {
+    categorie: "recrutement",
+    quand:
+      "Pas encore émis (gabarit livré au worker avant son émetteur) : à terme, console « Proposer l'avenant » (avenant 2.8)",
+    destinataire: "l'apporteur dont le contrat signé peut recevoir l'avenant",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-avenant-relance": {
+    categorie: "recrutement",
+    quand:
+      "Pas encore émis (gabarit livré au worker avant son émetteur) : à terme, console « Relancer », une seule fois, 14 jours après la proposition",
+    destinataire: "l'apporteur qui n'a pas encore répondu à l'avenant",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-avenant-enregistre": {
+    categorie: "recrutement",
+    quand:
+      "À l'enregistrement de l'acceptation de l'avenant par la console (date d'effet), avec l'avenant, le contrat 2.8 et la preuve d'acceptation en pièces jointes",
+    destinataire: "l'apporteur qui a accepté l'avenant",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-virement-fait": {
     categorie: "recrutement",
     quand: "Console : bouton « Virement fait » sur une autofacture",
     destinataire: "l'apporteur dont la commission vient d'être virée",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  // Annonce d'un challenge (fiches A2 et A3) : envoyée par l'étape du worker, éteinte par défaut
+  // (`APPORTEUR_CHALLENGES_ANNONCE_ENABLED`).
+  "apporteur-challenge-annonce": {
+    categorie: "recrutement",
+    quand:
+      "Une fois, au passage du matin, le jour d'annonce d'un challenge publié (interrupteur éteint par défaut)",
+    destinataire: "l'apporteur sous contrat avant le jour d'annonce",
+    // Le fichier qui met en file est `envois.ts` (comme les autres gabarits du réseau) ; l'étape qui le déclenche est
+    // `etape-annonce-challenge.ts`.
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-lien-espace": {
     categorie: "recrutement",
-    quand: "Page « Retrouver mon espace » : l'apporteur tape son adresse e-mail",
-    destinataire: "l'apporteur du réseau qui a demandé son lien",
+    quand:
+      "Page « Retrouver mon espace » : l'apporteur tape son adresse e-mail ; ou bouton « Envoyer le lien de son espace » de la fiche d'un apporteur au dossier signé",
+    destinataire:
+      "l'apporteur du réseau qui a demandé son lien, ou à qui un administrateur l'envoie depuis la console (le texte ne dit alors pas « comme vous l'avez demandé »)",
     // L'action de la page appelle `envoyer()`, qui pose le job : comme les autres gabarits
     // apporteur, l'appelant réel de `enqueueEmail` est `envois.ts`.
     source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-apres-echange": {
+    categorie: "recrutement",
+    quand:
+      "Après la visio, à la main : bouton « Envoyer l'e-mail après l'échange » de la fiche du candidat apporteur (quel que soit son statut), aperçu puis confirmation, avec les fiches en pièces jointes. Ensuite deux rappels sans pièce jointe, à J+3 et J+5, par le passage quotidien, tant que le contrat n'est ni demandé ni envoyé",
+    destinataire: "le candidat apporteur, après l'échange en visio",
+    source: "features/commercial-application/apres-echange.ts",
   },
   "apporteur-issue-non-retenu": {
     categorie: "recrutement",
@@ -712,6 +996,20 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "la personne qui a répondu",
     source: "features/questionnaire-preaudit/suivi.ts",
   },
+  "alerte-demande-client": {
+    categorie: "rendez-vous",
+    quand:
+      "Une demande de client arrive (message, rendez-vous Calendly, annulation, report) — doublon instantané du salon Telegram « Clients », avec toutes les informations",
+    destinataire: "interne",
+    source: "server/notifications/doublon-client.ts",
+  },
+  "recap-demandes-clients": {
+    categorie: "rendez-vous",
+    quand:
+      "Chaque jour à 7 h 30 (heure de Paris), même sans demande : tout ce que les clients ont envoyé la veille (messages, rendez-vous, annulations), avec toutes les informations",
+    destinataire: "interne",
+    source: "server/alertes-clients/recap.ts",
+  },
   "devis-signe-a-contresigner": {
     categorie: "commerce",
     quand:
@@ -756,13 +1054,15 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   },
   "rgpd-effacement-confirme": {
     categorie: "rgpd",
-    quand: "Effacement effectué, confirmation",
+    quand:
+      "DORMANT depuis le 11/11/2026 (décision de Williams) : une demande d'effacement met la personne à l'écart, rien n'est supprimé, et ce courriel affirmerait un effacement qui n'a pas eu lieu. Il ne peut de toute façon plus partir après une mise à l'écart : l'adresse est bloquée pour tout envoi, tous modèles confondus. Gardé pour un effacement fait à la main ; l'accusé de réception de la demande est à trancher par Williams.",
     destinataire: "la personne concernée",
-    source: "app/api/gdpr-erase/route.ts",
+    source: null,
   },
   "gdpr-export-link": {
     categorie: "rgpd",
-    quand: "Lien d'export des données personnelles",
+    quand:
+      "Lien d'export des données personnelles, en réponse à la demande d'accès de la personne elle-même. Seul modèle qui part encore vers une adresse mise à l'écart après une demande d'effacement (réponse à un droit, aucun contenu commercial) ; tous les autres restent bloqués.",
     destinataire: "la personne concernée",
     source: "app/api/gdpr-export/request/route.ts",
   },
@@ -790,7 +1090,35 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     categorie: "divers",
     quand: "Un avis client vient d'être soumis",
     destinataire: "l'auteur de l'avis",
-    source: "features/review-submission/actions.ts",
+    source: "features/review-submission/creer-avis.ts",
+  },
+  "apporteur-demande-avis": {
+    categorie: "divers",
+    quand:
+      "Demande d'avis après la contresignature du contrat d'apporteur — balayage de 9 h, jamais avant l'interrupteur « collaborateurs »",
+    destinataire: "l'apporteur",
+    source: "server/reviews/envoi-avis.ts",
+  },
+  "avis-demande-client": {
+    categorie: "divers",
+    quand:
+      "3 jours après la fin de la prestation, puis une seule relance 10 jours plus tard — balayage de 9 h, interrupteur « clients »",
+    destinataire: "le client",
+    source: "server/reviews/envoi-avis.ts",
+  },
+  "avis-refuse": {
+    categorie: "divers",
+    quand:
+      "Avis refusé à la modération — automatique, avec le motif en clair et la possibilité de redéposer",
+    destinataire: "l'auteur de l'avis",
+    source: "server/reviews/envoi-avis.ts",
+  },
+  "avis-publie": {
+    categorie: "divers",
+    quand:
+      "Avis publié après modération (déclenché par server/reviews/publication.ts) — première publication seulement, derrière l'interrupteur « avis.publication.notifier » (éteint par défaut)",
+    destinataire: "l'auteur de l'avis",
+    source: "server/reviews/envoi-avis.ts",
   },
   "roi-report": {
     categorie: "divers",

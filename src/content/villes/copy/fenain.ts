@@ -60,8 +60,8 @@ export const FENAIN_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les PME logistique et entreposage du bassin minier. Cas typiques IA : automatisation flux entrepôts, prédiction commandes, optimisation tournées, classification documents transport.",
     },
     {
-      q: "Comment se passe une mission à Fenain depuis Lille ou Douai ?",
-      a: "Nos consultants rejoignent Fenain en 15 min depuis Douai ou 45 min depuis Lille via A21/A1. Pour les missions multi-jours, hébergement local possible.",
+      q: "Comment se déroule une mission à Fenain ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Fenain, comme partout en France, ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Fenain ?",

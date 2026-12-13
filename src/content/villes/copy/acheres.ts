@@ -230,7 +230,7 @@ export const ACHERES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Achères et dans les Yvelines ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME d'Achères et du secteur de Saint-Germain-en-Laye et Cergy-Pontoise. Nos consultants se déplacent sur site, à 35 minutes de Paris par le RER A, ou interviennent en visio.",
+      a: "Oui, Axion-IA accompagne les TPE et PME d'Achères et du secteur de Saint-Germain-en-Laye et Cergy-Pontoise. Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Travaillez-vous avec les prestataires logistiques et ferroviaires d'Achères ?",
@@ -245,8 +245,8 @@ export const ACHERES_COPY: VilleCopy = {
       a: "Oui, les TPE sont notre priorité. Pour artisans et commerçants, nous déployons devis automatisés, gestion de planning, relances et facturation intelligente, après un audit qui chiffre le retour attendu.",
     },
     {
-      q: "Comment se déroule une mission depuis Paris ou La Défense ?",
-      a: "Achères est à 35 minutes de Paris-centre et 25 minutes de La Défense par le RER A. Nos consultants se déplacent sur site ou interviennent en visio.",
+      q: "Comment se déroule une mission à Achères ?",
+      a: "Nos consultants se déplacent sur site ou interviennent en visio.",
     },
   ],
 };

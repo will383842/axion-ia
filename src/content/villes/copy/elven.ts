@@ -49,7 +49,7 @@ export const ELVEN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Elven et dans le pays de Vannes ?",
-      a: "Oui, Axion-IA intervient à Elven et dans tout le pays de Vannes (Vannes à 20 min, Rennes à 1h). Gare TGV Vannes à 20 min, aéroport Nantes-Atlantique à 1h45.",
+      a: "Oui, Axion-IA intervient à Elven et dans tout le pays de Vannes (Vannes, Rennes), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les exploitants agricoles bretons ?",
@@ -64,8 +64,8 @@ export const ELVEN_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se passe une mission depuis Vannes ou Rennes ?",
-      a: "Vannes (20 min), Rennes (1h). Gare TGV Vannes à 20 min.",
+      q: "Comment se déroule une mission à Elven ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Elven, comme partout en France, ou à distance.",
     },
   ],
 };

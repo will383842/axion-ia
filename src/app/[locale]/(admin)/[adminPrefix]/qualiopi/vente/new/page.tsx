@@ -17,6 +17,9 @@ import { VenteWizard } from "@/components/admin/qualiopi/VenteWizard";
 import { prisma } from "@/lib/prisma";
 import { listOffres } from "@/server/qualiopi/offres/offres";
 import { estOffreUnAUn } from "@/server/qualiopi/offres/famille-prestation";
+import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
+import { assistantDevisActif } from "@/server/qualiopi/devis/interrupteur-assistant";
+import { filtreJetonClientVivant } from "@/server/qualiopi/vente/jeton-client-vivant";
 import type { ChecklistVenteInput, VenteFinancement } from "@/server/qualiopi/vente/checklist";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { gardePage } from "@/server/auth/garde-page";
@@ -54,6 +57,9 @@ export default async function QualiopiVenteNewPage({ params, searchParams }: Pag
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) redirect(`/${locale}/${adminPrefix}/login`);
+
+  // « essai » vaut éteint ici : sans cible, l'assistant n'agit que s'il est allumé.
+  const assistantActif = await assistantDevisActif();
 
   const [offresWithPrice, formations, clients, mesBrouillons] = await Promise.all([
     listOffres({ actifOnly: true }),
@@ -143,7 +149,10 @@ export default async function QualiopiVenteNewPage({ params, searchParams }: Pag
         sentAt: string | null;
         fichierPdfUrl: string | null;
         docusealSubmissionId: string | null;
+        signatureMaison: boolean;
         montantTotalHtCents: number;
+        parAssistant: boolean;
+        classique: boolean;
       }
     | undefined;
   let sessionInitiale:
@@ -192,11 +201,20 @@ export default async function QualiopiVenteNewPage({ params, searchParams }: Pag
               sentAt: true,
               fichierPdfUrl: true,
               docusealSubmissionId: true,
+              documentGenereId: true,
               montantTotalHtCents: true,
+              offre: true,
+              devisAssistantBrouillon: { select: { id: true } },
             },
           })
           .catch(() => null);
         if (d !== null) {
+          // Canal MAISON : un jeton de signature a été émis pour la pièce du devis.
+          const signatureMaison =
+            d.documentGenereId !== null &&
+            (await prisma.documentSignatureToken
+              .count({ where: filtreJetonClientVivant(d.documentGenereId, new Date()) })
+              .catch(() => 0)) > 0;
           devisInitial = {
             id: d.id,
             numero: d.numero,
@@ -204,7 +222,10 @@ export default async function QualiopiVenteNewPage({ params, searchParams }: Pag
             sentAt: d.sentAt?.toISOString() ?? null,
             fichierPdfUrl: d.fichierPdfUrl,
             docusealSubmissionId: d.docusealSubmissionId,
+            signatureMaison,
             montantTotalHtCents: d.montantTotalHtCents,
+            parAssistant: d.devisAssistantBrouillon !== null,
+            classique: d.offre === null,
           };
         }
       }
@@ -253,6 +274,7 @@ export default async function QualiopiVenteNewPage({ params, searchParams }: Pag
                   statut: devisInitial.statut,
                   fichierPdfUrl: devisInitial.fichierPdfUrl,
                   docusealSubmissionId: devisInitial.docusealSubmissionId,
+                  signatureMaison: devisInitial.signatureMaison,
                   sentAt: devisInitial.sentAt,
                 }
               : null,
@@ -287,7 +309,9 @@ export default async function QualiopiVenteNewPage({ params, searchParams }: Pag
   return (
     <VenteWizard
       adminPrefix={adminPrefix}
+      certificationObtenue={isQualiopiCertificationObtenue()}
       role={role}
+      assistantDevisActif={assistantActif}
       clients={clients}
       offres={offres}
       formations={formations}

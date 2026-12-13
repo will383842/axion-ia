@@ -49,7 +49,7 @@ export const ROQUEFORT_LA_BEDOULE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Roquefort-la-Bédoule et dans le sud-est marseillais ?",
-      a: "Oui, Axion-IA intervient à Roquefort-la-Bédoule et dans tout le sud-est marseillais (Cassis à 10 min, Aubagne à 10 min, La Ciotat, Carnoux). Couverture complète bassin est marseillais.",
+      a: "Axion IA intervient partout en France, sur site ou à distance. Couverture complète bassin est marseillais.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Roquefort-la-Bédoule  ?",
@@ -65,7 +65,7 @@ export const ROQUEFORT_LA_BEDOULE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Roquefort-la-Bédoule ?",
-      a: "Nos consultants interviennent sur site à Roquefort-la-Bédoule sous 5 jours ouvrés. Aubagne à 10 min, Marseille à 25 min via A50.",
+      a: "Nos consultants interviennent sur site à Roquefort-la-Bédoule sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

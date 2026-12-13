@@ -6,7 +6,9 @@
 import Image from "next/image";
 
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { dateLisible } from "@/lib/date-lisible";
 import { SITE_URL } from "@/lib/seo";
+import { LIBELLE_PLUME_IA, SLUG_PLUME_IA, idNoeudPlumeIa } from "@/lib/seo/plume-ia";
 
 /**
  * Une URL d'avatar servie depuis `public/` (donc optimisable par `next/image`)
@@ -50,14 +52,22 @@ export function AuthorByline(props: AuthorBylineProps) {
   } = props;
   const isFr = locale === "fr";
 
+  // V1-18 : la plume IA (slug manon) est une Organization, jamais une Person.
+  const estPlumeIa = authorSlug === SLUG_PLUME_IA;
   const personJsonLd = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: authorName,
+    "@type": estPlumeIa ? "Organization" : "Person",
+    ...(estPlumeIa ? { "@id": idNoeudPlumeIa(SITE_URL) } : {}),
+    name: estPlumeIa ? LIBELLE_PLUME_IA : authorName,
     ...(authorAvatarUrl ? { image: authorAvatarUrl } : {}),
     ...(authorBio ? { description: authorBio } : {}),
     ...(authorLinkedinUrl ? { sameAs: [authorLinkedinUrl] } : {}),
-    ...(authorSlug ? { url: `${SITE_URL}/${locale}/equipe/${authorSlug}` } : {}),
+    ...(authorSlug
+      ? {
+          // La plume IA n'a qu'une page canonique (FR) : même @id et même URL quelle que soit la langue.
+          url: `${SITE_URL}/${estPlumeIa ? "fr" : locale}/equipe/${authorSlug}`,
+        }
+      : {}),
   };
 
   return (
@@ -99,7 +109,7 @@ export function AuthorByline(props: AuthorBylineProps) {
           />
         )
       ) : null}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-40">
         <p className="text-fg-muted text-[11px] font-semibold tracking-[0.16em] uppercase">
           {isFr ? "Auteur" : "Author"}
         </p>
@@ -117,7 +127,7 @@ export function AuthorByline(props: AuthorBylineProps) {
             <span>
               {isFr ? "Publié le " : "Published "}
               <time dateTime={publishedAt.toISOString()} className="tabular-nums">
-                {publishedAt.toISOString().slice(0, 10)}
+                {dateLisible(publishedAt.toISOString(), locale)}
               </time>
             </span>
           ) : null}
@@ -125,9 +135,9 @@ export function AuthorByline(props: AuthorBylineProps) {
             <>
               {publishedAt ? <span aria-hidden="true">·</span> : null}
               <span>
-                {isFr ? "Dernière revue " : "Last reviewed "}
+                {isFr ? "Mis à jour le " : "Updated "}
                 <time dateTime={lastReviewedAt.toISOString()} className="tabular-nums">
-                  {lastReviewedAt.toISOString().slice(0, 10)}
+                  {dateLisible(lastReviewedAt.toISOString(), locale)}
                 </time>
               </span>
             </>
@@ -143,7 +153,7 @@ export function AuthorByline(props: AuthorBylineProps) {
             href={authorLinkedinUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:text-terracotta-deep mt-2 inline-flex items-center gap-1 text-xs font-medium transition-colors"
+            className="text-primary hover:text-terracotta-deep mt-1 inline-flex min-h-6 items-center gap-1 text-xs font-medium transition-colors"
           >
             LinkedIn <span aria-hidden="true">↗</span>
           </a>

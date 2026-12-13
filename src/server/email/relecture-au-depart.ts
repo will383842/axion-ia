@@ -22,6 +22,7 @@
  * Le code F17 l'est sur son échéance.
  */
 
+import { eligibiliteInvitationPage } from "@/features/apporteurs-reseau/page-equipe-eligibilite";
 import { motifRetenueRelanceInvitation } from "@/features/commercial-application/relance-invitation-etat";
 import { GABARIT_RELANCE_INVITATION } from "@/lib/commercial-application/relance-invitation";
 import {
@@ -31,6 +32,7 @@ import {
   type GabaritFormateurIndependant,
 } from "@/lib/email/templates/formateur-independant-textes";
 import { decryptPii } from "@/lib/pii-crypto";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { CLE_CODE_SIGNATURE } from "@/server/email/code-en-file";
 import { CLE_DEPART_RELANCE, reponsesFormateurs } from "@/server/relances/reponses-formateurs";
 import {
@@ -40,6 +42,7 @@ import {
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { prisma } from "@/lib/prisma";
 import { VARIANTES_VALIDEES_A_PART } from "@/server/email/textes-formateurs-a-valider";
+import { blocageCumule } from "@/server/qualiopi/documents/signature/echecs-cumules";
 import { estTexteValide } from "@/server/email/textes-valides";
 import { lireTextesValides } from "@/server/email/textes-valides-lecture";
 import { interrupteurAllume } from "@/server/qualiopi/formateurs-independants/interrupteur-allume";
@@ -59,6 +62,8 @@ export interface JobAuDepart {
   readonly entityId?: string | undefined;
   /** Le payload du job (relances de pièces : `origineRelance`, jamais une adresse). */
   readonly payload?: unknown;
+  /** L'identifiant du job BullMQ (`job.id`) : la clé d'enfilage dit quel chemin l'a posé. */
+  readonly jobId?: string | undefined;
 }
 
 export type LecteurAuDepart = (job: JobAuDepart) => Promise<string | null>;
@@ -69,6 +74,34 @@ const relireRelanceInvitationApporteur: LecteurAuDepart = async (job) => {
     return "rappel d'invitation sans fiche liée — état invérifiable";
   }
   return motifRetenueRelanceInvitation(job.entityId);
+};
+
+/**
+ * Invitation à créer sa page, rang 0 (15 minutes après la contresignature) : l'éligibilité est relue AU DÉPART.
+ * Page demandée, brouillon commencé, refus, préavis, retrait ou contrat non signé entre-temps → retenue
+ * (clos « annulé », sans essai compté). Rappels (rang 1 et 2) et accord v2 : inchangés (rien de plus à lire).
+ * Échec fermé : une base muette fait réessayer le job (jamais d'envoi sans relecture).
+ */
+const relireInvitationPageRang0: LecteurAuDepart = async (job) => {
+  const p = (job.payload ?? {}) as { variante?: unknown; rappel?: unknown };
+  const estRang0 =
+    (p.variante === undefined || p.variante === "invitation") &&
+    (p.rappel === undefined || p.rappel === 0);
+  if (!estRang0) return null;
+  if (job.entityType !== "ApporteurReseau" || !job.entityId) return null;
+  const e = await eligibiliteInvitationPage(job.entityId);
+  if (!e.ok) return `invitation à créer sa page : plus d'actualité (${e.motif})`;
+  // Interrupteur `equipe.invitation_auto` : relu au départ pour la seule invitation AUTOMATIQUE, reconnue à la
+  // clé du job (`-r0-contresignature`, seule clé sans date : `jobIdInvitationPage`). On ne cherche pas une ligne
+  // de rang 0 par apporteur : il peut y en avoir plusieurs (console, groupe) et elle ne dit pas quel job part.
+  // Console et groupe (clés datées) restent gardés par `equipe.ma_page_v2` à l'enfilage. Base muette : l'erreur remonte.
+  if (
+    job.jobId?.endsWith("-r0-contresignature") === true &&
+    !(await interrupteurEquipeActif(CLES_EQUIPE.invitationAuto))
+  ) {
+    return "invitation à créer sa page : invitation automatique éteinte (equipe.invitation_auto)";
+  }
+  return null;
 };
 
 /**
@@ -597,6 +630,50 @@ const relireCodeSignature: LecteurAuDepart = async (job) => {
   }
 };
 
+/**
+ * Code de signature d'un DEVIS (lot 4 bis) : même règle que F17 — le code doit être encore VIVANT au
+ * départ (ni utilisé, ni remplacé, ni expiré, ni pièce bloquée), sinon l'e-mail ne part pas. Pas de
+ * fiche formateur ici : la ligne du code est la seule source. Sans identifiant, on retient.
+ */
+const relireCodeDevis: LecteurAuDepart = async (job) => {
+  try {
+    const id = champ(job.payload, CLE_CODE_SIGNATURE);
+    if (typeof id !== "string") return "ligne du code absente — retenu par prudence";
+    const code = await prisma.documentSignatureCode.findUnique({
+      where: { id },
+      select: {
+        expiresAt: true,
+        utiliseAt: true,
+        invalideAt: true,
+        documentGenereId: true,
+        partie: true,
+      },
+    });
+    if (code === null) return "code de signature introuvable";
+    if (code.utiliseAt !== null) return "le code de signature a déjà servi";
+    if (code.invalideAt !== null) return "le code de signature a été remplacé";
+    if (code.expiresAt.getTime() <= Date.now()) return "le code de signature a expiré";
+    // Pièce BLOQUÉE (cinq échecs sur un code, ou plafond cumulé) : aucun code n'est accepté, donc
+    // un e-mail qui en porterait un n'a plus d'objet — et relancerait l'attaquant.
+    const maintenant = new Date();
+    const bloque = await prisma.documentSignatureCode.findFirst({
+      where: {
+        documentGenereId: code.documentGenereId,
+        partie: code.partie,
+        bloqueJusquA: { gt: maintenant },
+      },
+      select: { id: true },
+    });
+    if (bloque !== null) return "la saisie du code est bloquée";
+    if ((await blocageCumule(code.documentGenereId, code.partie, maintenant)) !== null) {
+      return "la saisie du code est bloquée";
+    }
+    return null;
+  } catch {
+    return "état illisible au départ — retenu par prudence";
+  }
+};
+
 /** Le registre : gabarit → lecteur d'état. */
 export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Map<
   string,
@@ -624,4 +701,6 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   [F21, relireRelanceNda],
   [F61, relireRelanceBilan],
   [F17, relireCodeSignature],
+  ["apporteur-page-invitation", relireInvitationPageRang0],
+  ["devis-code-signature", relireCodeDevis],
 ]);

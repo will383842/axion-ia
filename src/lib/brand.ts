@@ -13,7 +13,7 @@ import { env } from "@/env";
 // fichier : `brand.ts` tire `@/env`, et le rendu d'e-mail tourne dans le
 // worker, sur un trajet qui ne charge pas la validation Zod des secrets.
 // Déplacer le littéral plutôt que le recopier — cf. `identite-legale-ssot.ts`.
-import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
+import { COORDONNEES_PUBLIQUES, IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
 
 export const BRAND = {
   /** Nom canonique customer-facing (logo, header, JSON-LD `name`, OG, titles). */
@@ -37,9 +37,9 @@ export const BRAND = {
   /** Tagline courte EN. */
   taglineEn: "operational AI consultancy",
   /** Slogan long FR — hero principal, meta descriptions, pitch commercial. */
-  sloganFr: "De l'idée à l'impact. Un seul partenaire IA.",
+  sloganFr: "Le partenaire IA de bout en bout des PME : on chiffre, on forme, on met en place.",
   /** Slogan long EN. */
-  sloganEn: "From idea to impact. One AI partner.",
+  sloganEn: "The end-to-end AI partner for SMEs: we cost it, we train, we implement.",
   /** URL canonique du site (déduite de env, jamais hardcodée). */
   url: env.NEXT_PUBLIC_SITE_URL,
   /**
@@ -51,6 +51,27 @@ export const BRAND = {
 } as const;
 
 export type Brand = typeof BRAND;
+
+/**
+ * Coordonnées PUBLIQUES de l'entreprise, à UN seul endroit pour les données
+ * structurées (`src/lib/seo*.ts`). Avant (audit SEO du 2026-11-11) : l'e-mail
+ * de contact et l'URL LinkedIn entreprise étaient recopiés en dur dans plusieurs
+ * fabriques JSON-LD (`seo.ts`, `seo/job-posting.ts`…) ; une correction devait
+ * être propagée à la main, fichier par fichier.
+ *
+ * Les deux valeurs dérivent de `COORDONNEES_PUBLIQUES`
+ * (`identite-legale-ssot.ts`, module pur) — la même source que
+ * `EMAIL_LEGAL.contactEmail` et que le lien LinkedIn des gabarits d'e-mail.
+ *
+ * - `email` : adresse de contact affichée publiquement (repli quand
+ *   `COMPANY_EMAIL` n'est pas posé côté Coolify).
+ * - `linkedinEntreprise` : page ENTREPRISE, jamais le profil personnel du
+ *   fondateur (`FOUNDER.linkedin`).
+ */
+export const CONTACT_PUBLIC = {
+  email: COORDONNEES_PUBLIQUES.contactEmail,
+  linkedinEntreprise: COORDONNEES_PUBLIQUES.linkedinEntreprise,
+} as const;
 
 /**
  * SSOT identité du fondateur (audit E-E-A-T 2026-06-22, P1).
@@ -73,6 +94,10 @@ export type Brand = typeof BRAND;
  * (qui dérive son identité d'ici). Les copies visibles i18n
  * (`messages/*.json` → `home.founder*`) restent gérées en traduction.
  */
+const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/williamsjullin/";
+const FOUNDER_INSTAGRAM = "https://www.instagram.com/williamsjullin/";
+const FOUNDER_TIKTOK = "https://www.tiktok.com/@williamsjullin";
+
 export const FOUNDER = {
   /** Nom complet canonique — entité Person (JSON-LD, /equipe/williams, sameAs). */
   fullName: "Williams Jullin",
@@ -81,20 +106,29 @@ export const FOUNDER = {
   /** Slug de la page d'autorité d'entité (`/equipe/williams`). */
   slug: "williams",
   /** Fonction FR — jobTitle JSON-LD. */
-  jobTitleFr: "Fondateur & CEO d'Axion-IA",
+  jobTitleFr: "Fondateur & CEO d'Axion-IA.com",
   /** Fonction EN. */
-  jobTitleEn: "Founder & CEO of Axion-IA",
+  jobTitleEn: "Founder & CEO of Axion-IA.com",
   /** Variante courte « · » pour les sous-titres de carte. */
   roleLineFr: "Fondateur & CEO · Axion-IA",
   roleLineEn: "Founder & CEO · Axion-IA",
   /** Profil LinkedIn réel — `sameAs` (vérification d'entité, pas de link juice). */
-  linkedin: "https://www.linkedin.com/in/williamsjullin/",
+  linkedin: FOUNDER_LINKEDIN,
+  /** Profil Instagram réel — `sameAs`. */
+  instagram: FOUNDER_INSTAGRAM,
+  /** Profil TikTok réel — `sameAs`. */
+  tiktok: FOUNDER_TIKTOK,
+  /**
+   * Profils sociaux du fondateur, SOURCE UNIQUE du `sameAs` de tout nœud Person du
+   * fondateur (organisation, page d'autorité, auteur d'article). Ordre stable.
+   */
+  profilsSociaux: [FOUNDER_LINKEDIN, FOUNDER_INSTAGRAM, FOUNDER_TIKTOK] as readonly string[],
   /** Domaines d'expertise — `knowsAbout` JSON-LD (page d'entité). */
   knowsAbout: [
     "Stratégie IA en entreprise",
     "Direction et création d'entreprise",
     "Audit et implémentation IA",
-    "Transformation digitale TPE, PME, ETI et grands groupes",
+    "Mise en place de l’IA dans les TPE et PME",
     "Conduite du changement",
   ] as const,
   /**

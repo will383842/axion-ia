@@ -25,7 +25,7 @@ export interface ExtractedClaim {
 }
 
 const MAX_SENTENCE_CHARS = 280;
-const MAX_CLAIMS_PER_ARTICLE = 30;
+export const MAX_CLAIMS_PER_ARTICLE = 30;
 
 const PATTERN_PERCENT = /\b\d{1,3}(?:[,.]\d{1,2})?\s*%/g;
 // Exporté pour réutilisation par le price-gate SSOT (quality/price-gate.ts).
@@ -36,7 +36,7 @@ const PATTERN_ATTRIBUTION = /\bselon\s+[A-ZÉÈÀÔÎ][^.,;]{2,40}/gi;
 const PATTERN_STAT_YEAR =
   /\b(?:en|in|année|year)\s+(?:20\d{2}|19\d{2})\b.{0,80}\b\d{1,3}(?:[,.]\d{1,2})?\s*%?/gi;
 
-function splitSentences(text: string): ReadonlyArray<string> {
+export function splitSentences(text: string): ReadonlyArray<string> {
   return text
     .replace(/<[^>]+>/g, " ") // strip HTML tags
     .replace(/\s+/g, " ")
@@ -45,8 +45,41 @@ function splitSentences(text: string): ReadonlyArray<string> {
     .filter((s) => s.length > 0);
 }
 
+/**
+ * Section bibliographique posée par la PLATEFORME (`appendSourcesSection`) : titres de sources et
+ * « consulté le jj/mm/aaaa », jamais des affirmations. Reconnue par sa structure EXACTE (id, titre,
+ * liste de liens générés, rien d'autre) et non par un simple titre « Sources » : un rédacteur ne
+ * peut pas y cacher un fait. Tout ce qui est hors de cette liste de liens reste vérifié.
+ */
+const SECTION_SOURCES_PLATEFORME =
+  /<section id="sources-axion"><h2>Sources<\/h2><ul>((?:<li><a href="[^"<>]*" target="_blank" rel="noopener noreferrer">[^<>]*<\/a><\/li>)+)<\/ul><\/section>/g;
+const LIBELLE_LIEN = /<a [^>]*>([^<>]*)<\/a>/g;
+const SUFFIXE_CONSULTE = /\(consulté le [^)]*\)/gi;
+
+/** Un libellé de lien qui porte lui-même une affirmation chiffrée ou attribuée n'est pas une référence. */
+function libelleContientUneAffirmation(libelle: string): boolean {
+  const nu = libelle.replace(SUFFIXE_CONSULTE, " ");
+  return [
+    PATTERN_PERCENT,
+    PATTERN_AMOUNT_EUR,
+    PATTERN_RATIO,
+    PATTERN_ATTRIBUTION,
+    PATTERN_STAT_YEAR,
+  ].some((re) => new RegExp(re.source, re.flags).test(nu));
+}
+
+export function retirerSectionSourcesPlateforme(texte: string): string {
+  return texte.replace(SECTION_SOURCES_PLATEFORME, (section, liste: string) => {
+    for (const m of liste.matchAll(LIBELLE_LIEN)) {
+      // Le libellé vient parfois d'un rédacteur : s'il contient un fait, TOUT reste vérifié.
+      if (libelleContientUneAffirmation(m[1] ?? "")) return section;
+    }
+    return " ";
+  });
+}
+
 export function extractClaims(body: string): ReadonlyArray<ExtractedClaim> {
-  const sentences = splitSentences(body);
+  const sentences = splitSentences(retirerSectionSourcesPlateforme(body));
   const claims: ExtractedClaim[] = [];
   const seen = new Set<string>();
 

@@ -17,6 +17,8 @@ interface AdminPageHeaderProps {
   actions?: React.ReactNode;
   /** Badges / statuts (AdminStatusBadge, AdminBadge) — sous le titre. */
   meta?: React.ReactNode;
+  /** Le titre passe à la ligne au lieu d'être tronqué (titres longs, actions larges). */
+  titreSurPlusieursLignes?: boolean;
   className?: string;
 }
 
@@ -26,6 +28,7 @@ export function AdminPageHeader({
   breadcrumbs,
   actions,
   meta,
+  titreSurPlusieursLignes = false,
   className,
 }: AdminPageHeaderProps): React.ReactElement {
   return (
@@ -66,7 +69,7 @@ export function AdminPageHeader({
               "text-[length:var(--text-admin-xl,22px)] font-bold tracking-tight",
               "leading-[var(--lh-admin-tight,1.4)]",
               "text-[color:var(--color-admin-fg)]",
-              "truncate",
+              titreSurPlusieursLignes ? "break-words" : "truncate",
             )}
           >
             {title}
@@ -97,7 +100,7 @@ export function AdminPageHeader({
           <div
             className={cn(
               "flex flex-wrap items-center gap-[var(--space-admin-3,6px)]",
-              "sm:shrink-0 sm:flex-nowrap",
+              titreSurPlusieursLignes ? "sm:justify-end" : "sm:shrink-0 sm:flex-nowrap",
             )}
           >
             {actions}

@@ -49,7 +49,7 @@ export const SAINT_JULIEN_DE_CONCELLES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Saint-Julien-de-Concelles ?",
-      a: "Oui, Axion-IA intervient à Saint-Julien-de-Concelles et tout le vignoble nantais (Basse-Goulaine, Vertou, Le Loroux-Bottereau, La Chapelle-Heulin). Couverture complète Loire-Atlantique, Nantes centre à 20 min.",
+      a: "Oui, Axion-IA intervient à Saint-Julien-de-Concelles et tout le vignoble nantais (Basse-Goulaine, Vertou, Le Loroux-Bottereau, La Chapelle-Heulin).",
     },
     {
       q: "Accompagnez-vous les maraîchers et vignerons ?",
@@ -65,7 +65,7 @@ export const SAINT_JULIEN_DE_CONCELLES_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission sur une exploitation ?",
-      a: "Nos consultants se déplacent directement sur votre exploitation maraîchère ou domaine viticole à Saint-Julien-de-Concelles (20 min depuis Nantes). Intervention adaptée à votre rythme d'activité.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention adaptée à votre rythme d'activité.",
     },
   ],
 };

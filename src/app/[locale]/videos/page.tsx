@@ -8,11 +8,18 @@ import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import { EnteteListe, SectionSeries, SectionsTheme } from "@/components/videos/ListesVideos";
+import {
+  EnteteListe,
+  EntreesClassement,
+  FilAriane,
+  SectionSeries,
+  SectionsTheme,
+} from "@/components/videos/ListesVideos";
 import { routing } from "@/i18n/routing";
 import { buildProductMetadata, SITE_URL } from "@/lib/seo";
 import { buildListeVideosJsonLd } from "@/lib/seo/video-jsonld";
 import { groupesParSerie, groupesParTheme } from "@/server/videos/groupes";
+import { groupesParBesoin } from "@/server/videos/liees";
 import { videosPubliees } from "@/server/videos/lecture";
 
 interface Props {
@@ -21,9 +28,12 @@ interface Props {
 
 export const revalidate = 3600;
 
-const TITRE = "Vidéos Axion-IA : l'IA expliquée simplement";
+/** Titre et H1 (sans la marque, ajoutée par le gabarit). */
+const TITRE = "Vidéos : l’IA en entreprise expliquée simplement";
 const DESCRIPTION =
-  "Des vidéos courtes pour comprendre ce que l'IA peut faire concrètement dans votre entreprise : formation, audit, automatisation, sites web. Chaque vidéo est résumée par écrit.";
+  "Des vidéos courtes pour comprendre l’IA en entreprise. Formation, audit, automatisation, site web : chaque vidéo est résumée par écrit. Par thème ou besoin.";
+const INTRO =
+  "Ces vidéos courtes expliquent simplement ce que l’IA peut faire dans une entreprise : formation, audit, automatisation, site web. Elles se regardent par thème ou par besoin (gagner du temps, ne rien oublier, répondre plus vite), et chacune est résumée par écrit pour qu’on puisse aussi la lire vite.";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -58,7 +68,9 @@ export default async function GalerieVideos({ params }: Props) {
         })}
       />
       <div className="mx-auto w-full max-w-5xl px-4 py-8 md:py-12">
-        <EnteteListe titre={TITRE} intro={DESCRIPTION} />
+        <FilAriane etapes={[{ libelle: "Vidéos" }]} />
+        <EnteteListe titre={TITRE} intro={INTRO} />
+        <EntreesClassement themes={groupesParTheme(videos)} besoins={groupesParBesoin(videos)} />
         <SectionsTheme groupes={groupesParTheme(videos)} />
         <SectionSeries groupes={groupesParSerie(videos)} />
       </div>

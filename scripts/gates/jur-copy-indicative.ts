@@ -15,8 +15,10 @@
  *     « vente » ce que son article 1.2 dit n'être pas une vente ;
  *   — `jsonld_remuneration` : aucun balisage structuré de rémunération (JobPosting, baseSalary,
  *     incentiveCompensation, MonetaryAmount) sur une surface apporteur. Il a été retiré le
- *     2026-09-19 (décision B5 de Williams : un apporteur n'occupe pas un poste) ; la garde
- *     l'empêche de revenir.
+ *     2026-09-19 (décision B5). B5 est levée le 25/11/2026 pour la seule page principale : le
+ *     seul JobPosting apporteur est construit hors des surfaces (`src/lib/seo/job-posting-apporteur.ts`),
+ *     verrouillé par la spec `plus-d-offre-d-emploi-google-pour-les-apporteurs`. La garde, elle,
+ *     reste entière sur les surfaces.
  *
  * LA PHRASE, PAS LA LIGNE. Le JSX coupe une phrase sur plusieurs lignes : la mention indicative
  * est cherchée dans la ligne fautive et ses deux voisines de chaque côté (hors commentaires).
@@ -166,38 +168,8 @@ export const EXCEPTIONS_REMUNERATION: ReadonlyArray<{
   readonly ligne: string;
   readonly motif: string;
 }> = [
-  {
-    chemin: "src/components/recrutement/PartenaireLandingPage.tsx",
-    ligne: `"Aucune limite d'âge, et les commerciaux à la retraite`,
-    motif: "« aucune limite » d'ÂGE : une condition d'accès, pas un revenu illimité.",
-  },
-  {
-    chemin: "src/components/recrutement/PartenaireLandingPage.tsx",
-    ligne: "{/* 7 ── À qui ça va + aucune limite d'âge */}",
-    motif: "Commentaire JSX (non servi) sur la limite d'ÂGE, pas sur un revenu.",
-  },
-  {
-    chemin: "src/components/recrutement/PartenaireLandingPage.tsx",
-    ligne: "Aucune limite d&apos;âge</h3>",
-    motif: "Titre « Aucune limite d'âge » : une condition d'accès, pas un revenu illimité.",
-  },
-  {
-    chemin: "src/app/[locale]/apporteur-affaires-independant-formation-ia-entreprise/page.tsx",
-    ligne: "Aucune limite d&apos;âge</h3>",
-    motif: "Titre « Aucune limite d'âge » : une condition d'accès, pas un revenu illimité.",
-  },
-  {
-    chemin: "src/app/[locale]/apporteur-affaires-independant-formation-ia-entreprise/page.tsx",
-    ligne: "L&apos;activité est ouverte à tout indépendant en capacité de facturer, sans limite",
-    motif:
-      "« sans limite » d'ÂGE, dont « d'âge » ouvre la ligne suivante (JSX coupé) : une condition " +
-      "d'accès, pas un revenu illimité.",
-  },
-  {
-    chemin: "src/app/[locale]/memo-isere/page.tsx",
-    ligne: `"Oui. L'activité est 100 % à la commission et sans quota horaire`,
-    motif: "« 100 % à la commission » dit le MODE de rémunération (aucun fixe), pas un taux.",
-  },
+  // Exceptions retirées le 09/11/2026 : les pages qui les portaient (PartenaireLandingPage, page « apporteur
+  // indépendant », memo-isere) sont générées depuis les maquettes et ne contiennent plus ces lignes.
 ];
 
 export function fautesDeRemuneration(

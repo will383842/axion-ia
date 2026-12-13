@@ -16,7 +16,7 @@ import {
   getFormationsV2ByCategorie,
   getFormationV2EntryPrice,
 } from "@/content/formations/catalog-v2";
-import { formatAmount } from "@/content/pricing";
+import { PRIX_PUBLICS_AFFICHES, formatMontantPublic } from "@/content/pricing";
 import { buildProductMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -42,11 +42,11 @@ export async function generateMetadata({
     path: "/formations/metiers",
     title:
       locale === "fr"
-        ? "Formations IA par métier · Axion-IA"
+        ? "Formation IA par métier, sur vos vraies tâches · Axion-IA"
         : "Role-specific AI trainings · Axion-IA",
     description:
       locale === "fr"
-        ? `${formations.length} formations IA par métier — RH, marketing, commerciaux, finance, juridique, production, achats, relation client, IT. Intra-entreprise, prix par groupe${typeof min === "number" ? ` dès ${formatAmount(min, "fr")}` : ""}.`
+        ? `${formations.length} formations IA par métier : RH, marketing, ventes, finance, juridique, production, achats, relation client, IT. Usages concrets. ${PRIX_PUBLICS_AFFICHES && typeof min === "number" ? `Par groupe, dès ${formatMontantPublic(min, "fr")}.` : "Sur devis."}`
         : `${formations.length} role-specific AI trainings — HR, marketing, sales, finance, legal, operations, procurement, customer service, IT. In-house, priced per group.`,
   });
 }

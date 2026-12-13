@@ -145,7 +145,14 @@ describe("le catalogue décrit le code réel", () => {
     "%s : déclaré dormant, et vraiment sans appelant",
     (nom) => {
       if ((nom as string) === "(aucun)") return;
-      const reels = [...(APPELANTS.get(nom) ?? [])];
+      // `envois.ts` NOMME ces gabarits dans ses listes sans les envoyer (B3a1, B6a) ; il appelle `enqueueEmail` pour
+      // d'autres gabarits, d'où l'association du scan : exemption nominative, par fichier ET par nom.
+      const NOMME_SANS_ETRE_ENVOYE: Readonly<Record<string, string>> = {
+        "apporteur-page-precisions": "features/apporteurs-reseau/envois.ts",
+      };
+      const reels = [...(APPELANTS.get(nom) ?? [])].filter(
+        (f) => f.split(sep).join("/") !== NOMME_SANS_ETRE_ENVOYE[nom as string],
+      );
       expect(
         reels,
         `« ${nom} » est affiché comme dormant dans la console alors qu'il est ` +
@@ -162,12 +169,17 @@ describe("le catalogue décrit le code réel", () => {
     // `newsletter-confirm-optin` : dormant depuis le lot L2 (amendement de Will
     // du 24/09, plus aucun double opt-in pour une inscription neuve).
     expect([...DORMANTS].sort(), "la liste des gabarits dormants a changé").toEqual([
+      // Rappels d'invitation arrêtés le 26/10/2026 : plus aucun passage ne les programme.
+      "apporteur-invitation-relance",
       "cancellation-confirmed-by-user",
       "force-majeure-notice",
       "newsletter-confirm-optin",
       "payment-failed",
       "payment-link",
       "payment-receipt",
+      // 11/11/2026 (décision de Williams) : la demande d'effacement met à l'écart ; le courriel
+      // « vos données ont été effacées » ne part plus (il serait faux).
+      "rgpd-effacement-confirme",
       // Lot présence 2/3 (NC6) : les deux gabarits de présence ne sont plus dormants, le
       // lot pose leur `source` (`confirmation-presence/envois.ts`).
     ]);

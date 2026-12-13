@@ -49,7 +49,7 @@ export const BELIN_BELIET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Belin-Béliet ?",
-      a: "Oui, Axion-IA intervient à Belin-Béliet et dans la vallée de la Leyre (Salles, Le Barp, Mios, Hostens). Depuis Bordeaux (40 min A63) ou Paris (TGV 2h + 40 min).",
+      a: "Oui, Axion-IA intervient à Belin-Béliet et dans la vallée de la Leyre (Salles, Le Barp, Mios, Hostens).",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Belin-Béliet  ?",
@@ -65,7 +65,7 @@ export const BELIN_BELIET_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Belin-Béliet ?",
-      a: "Nos consultants interviennent dans vos locaux ou en visio. Gare TER Belin-Béliet. Noeud A63/A65 accessible. Livrables documentés.",
+      a: "Nos consultants interviennent dans vos locaux ou en visio. Livrables documentés.",
     },
   ],
 };

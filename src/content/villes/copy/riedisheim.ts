@@ -49,7 +49,7 @@ export const RIEDISHEIM_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Riedisheim ?",
-      a: "Oui, Axion-IA intervient à Riedisheim et dans l'agglomération mulhousienne est (Mulhouse, Rixheim, Brunstatt). Consultants via A36 ou gare de Mulhouse-Ville (10 min). Proximité de l'aéroport Bâle-Mulhouse (20 min) et de la Suisse.",
+      a: "Oui, Axion-IA intervient à Riedisheim et dans l'agglomération mulhousienne est (Mulhouse, Rixheim, Brunstatt).",
     },
     {
       q: "Travaillez-vous avec les TPE/PME services et professions libérales ?",
@@ -65,7 +65,7 @@ export const RIEDISHEIM_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Riedisheim ?",
-      a: "Nos consultants se déplacent via autoroute A36 (10 min) ou gare de Mulhouse-Ville (10 min). Position périurbaine immédiate de Mulhouse, accès Suisse-Allemagne facile.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

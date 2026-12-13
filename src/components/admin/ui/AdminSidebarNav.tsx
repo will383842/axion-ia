@@ -19,6 +19,7 @@
 // 2026-05-20). La V1 (src/components/admin/AdminSidebar.tsx) a été SUPPRIMÉE
 // le 2026-06-27 (code mort : aucun import, aucun JSX, styles CSS dédiés morts).
 
+import { effacerTousLesBrouillons } from "@/components/admin/contacts/brouillon-reponse";
 import { useEffect, useState, useMemo } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -32,7 +33,10 @@ import {
   CalendarDays,
   CalendarClock,
   CalendarRange,
+  Clapperboard,
+  Factory,
   Activity,
+  Radar,
   ChevronRight,
   Menu,
   X,
@@ -63,6 +67,7 @@ import { navIcon } from "@/lib/admin-nav-icons";
 import type { AdminNavItem, AdminNavGroup } from "@/lib/admin-nav";
 import {
   ADMIN_LIENS_EPINGLES,
+  ADMIN_LIENS_STUDIO,
   ADMIN_NAV_GROUP_LABELS,
   ordreDesGroupesNav,
   GROUP_POLE_LABELS,
@@ -72,6 +77,9 @@ import {
 import { cn } from "@/lib/utils";
 import { agregerBadges, type BadgeTone as BadgeToneRollup } from "./badge-rollup";
 import { badgeApporteurs, type ApporteursNavCountsProp } from "./badges-apporteurs";
+import { badgeCollaborateurs, type CollaborateursCountsProp } from "./badges-collaborateurs";
+import { badgeDemandes, type DemandesCountsProp } from "./badges-demandes";
+import { badgeAvis, type AvisNavCountsProp } from "./badges-avis";
 import { badgeFormateurs, type FormateursNavCountsProp } from "./badges-formateurs";
 
 // Toutes les clés de pôles, tous groupes confondus (content_gen + qualiopi).
@@ -84,6 +92,8 @@ const ALL_POLE_KEYS: ReadonlyArray<string> = Object.values(GROUP_POLE_ORDER).fla
 // lucide) résolu par `navIcon()` — l'ancien ICON_MAP par label est supprimé
 // (refonte visuelle console 2026-08, chantier icônes).
 const GROUP_ICON_MAP: Record<AdminNavGroup, LucideIcon> = {
+  // Créé en C1 : l'écran « Visibilité », premier groupe du menu.
+  visibilite: Radar,
   // Créé le 2026-10-25 : fiches clients en tête du menu.
   clients: Building2,
   // « Planification » (ex-« Activité quotidienne ») depuis le 2026-09-28.
@@ -165,6 +175,27 @@ function initialsFromEmail(email: string | undefined): string {
   return email[0]!.toUpperCase();
 }
 
+const LIENS_STUDIO_BARRE = [
+  {
+    cle: "studio",
+    libelle: "Studio",
+    titre: "Ouvrir le Studio (nouvel onglet)",
+    Icone: Clapperboard,
+  },
+  {
+    cle: "usine",
+    libelle: "Usine à contenu",
+    titre: "Ouvrir l'usine à contenu du Studio (nouvel onglet)",
+    Icone: Factory,
+  },
+  {
+    cle: "calendrier",
+    libelle: "Calendrier éditorial",
+    titre: "Ouvrir le calendrier éditorial du Studio (nouvel onglet)",
+    Icone: CalendarRange,
+  },
+] as const;
+
 interface AdminSidebarNavProps {
   items: ReadonlyArray<AdminNavItem>;
   /** Permet l'override server-side du collapse initial (SSR). */
@@ -218,6 +249,10 @@ interface AdminSidebarNavProps {
   apporteursCounts?: ApporteursNavCountsProp;
   /** Pastilles du groupe « Formateurs freelance » (lot F) : « reste à faire », descend à zéro. */
   formateursCounts?: FormateursNavCountsProp;
+  /** Avis « à valider » (clients, collaborateurs) : descend à zéro. */
+  avisCounts?: AvisNavCountsProp;
+  collaborateursCounts?: CollaborateursCountsProp;
+  demandesCounts?: DemandesCountsProp;
   /** Email de l'utilisateur connecté (footer profil). */
   userEmail?: string | null;
   /** Href base admin (ex. /fr/<adminPrefix>) — lien profil/paramètres. */
@@ -261,6 +296,9 @@ export function AdminSidebarNav({
   rendezVousAFaireCount = 0,
   apporteursCounts,
   formateursCounts,
+  avisCounts,
+  collaborateursCounts,
+  demandesCounts,
   userEmail,
   accountHref,
   logoutAction,
@@ -568,6 +606,13 @@ export function AdminSidebarNav({
     // ── Formateurs freelance (lot F) ─────────────────────────────────────
     const formateurs = badgeFormateurs(href, accountHref ?? "", formateursCounts);
     if (formateurs) return formateurs;
+    // ── Avis à valider ───────────────────────────────────────────────────
+    const avis = badgeAvis(href, accountHref ?? "", avisCounts);
+    if (avis) return avis;
+    const collaborateurs = badgeCollaborateurs(href, accountHref ?? "", collaborateursCounts);
+    if (collaborateurs) return collaborateurs;
+    const demandes = badgeDemandes(href, accountHref ?? "", demandesCounts);
+    if (demandes) return demandes;
     // ── Console Qualiopi (refonte phase 1, 2026-08-01) ───────────────────
     // Égalité EXACTE (même précaution que la boîte de réception) : sans elle,
     // « À traiter » capterait /qualiopi/a-traiter/* et « Alertes » capterait
@@ -866,7 +911,7 @@ export function AdminSidebarNav({
                 "rounded-[var(--radius-admin-md)] p-[var(--space-admin-2)]",
                 "text-[color:var(--color-admin-rail-fg-muted)]",
                 "transition-colors hover:bg-[color:var(--color-admin-rail-hover)] hover:text-[color:var(--color-admin-rail-fg)]",
-                "min-h-[var(--target-admin-min-desktop)] min-w-[var(--target-admin-min-desktop)]",
+                "min-h-[var(--target-admin-min-desktop)] min-w-[var(--target-admin-min-desktop)] pointer-coarse:min-h-11 pointer-coarse:min-w-11",
               )}
             >
               <PanelLeftClose size={16} />
@@ -916,7 +961,7 @@ export function AdminSidebarNav({
                 "rounded-[var(--radius-admin-md)] p-[var(--space-admin-3)]",
                 "text-[color:var(--color-admin-rail-fg-muted)]",
                 "transition-colors hover:bg-[color:var(--color-admin-rail-hover)] hover:text-[color:var(--color-admin-rail-fg)]",
-                "min-h-[var(--target-admin-min-desktop)] min-w-[var(--target-admin-min-desktop)]",
+                "min-h-[var(--target-admin-min-desktop)] min-w-[var(--target-admin-min-desktop)] pointer-coarse:min-h-11 pointer-coarse:min-w-11",
               )}
             >
               <PanelLeft size={16} />
@@ -946,6 +991,46 @@ export function AdminSidebarNav({
               Aujourd&apos;hui
             </p>
           ) : null}
+          {/* Studio (AX-1, 2026-12) : trois liens sortants, nouvel onglet, en tête. */}
+          {!collapsed ? (
+            <p
+              className={cn(
+                "px-[var(--space-admin-3)] pb-[var(--space-admin-2)]",
+                "text-[10px] font-semibold tracking-wider uppercase",
+                "text-[color:var(--color-admin-rail-fg-muted)]",
+              )}
+            >
+              Studio
+            </p>
+          ) : null}
+          {LIENS_STUDIO_BARRE.map(({ cle, libelle, titre, Icone }) => (
+            <a
+              key={cle}
+              href={ADMIN_LIENS_STUDIO[cle]}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={titre}
+              aria-label={collapsed ? `${libelle} (nouvel onglet)` : undefined}
+              className={cn(
+                "mb-[var(--space-admin-3)] flex items-center gap-[var(--space-admin-4)]",
+                "rounded-[var(--radius-admin-md)] px-[var(--space-admin-3)] py-[var(--space-admin-3)]",
+                "text-[color:var(--color-admin-rail-text)] ring-1 ring-[color:var(--color-admin-rail-border)]",
+                "transition-opacity hover:opacity-80",
+                collapsed && "justify-center",
+              )}
+            >
+              <Icone className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden />
+              {!collapsed && (
+                <>
+                  <span className="flex-1 text-sm font-medium">{libelle}</span>
+                  <span aria-hidden className="text-sm opacity-60">
+                    ↗
+                  </span>
+                </>
+              )}
+            </a>
+          ))}
+
           {/* Rendez-vous — épinglé le 2026-09-27, en TÊTE depuis le 2026-09-28.
               L'Agenda dit « où suis-je libre ? » ; cet écran dit « qui
               j'appelle, et comment je le rejoins ? » : une carte par appel à
@@ -1019,28 +1104,6 @@ export function AdminSidebarNav({
           >
             <ListOrdered className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden />
             {!collapsed && <span className="flex-1 text-sm font-medium">À traiter</span>}
-          </Link>
-
-          {/* Console éditoriale — épinglée (au-dessus de Prospection jusqu'au 2026-09-28), pour la même
-              raison : c'est un poste de travail quotidien, pas une section
-              qu'on visite. On l'ouvre le matin et on y reste.
-
-              ⚠️ Lien INTERNE, contrairement à Prospection : la console vit
-              dans cette application. Pas de `target="_blank"`, pas de flèche
-              sortante — les deux annonceraient un départ qui n'a pas lieu. */}
-          <Link
-            href={`${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.consoleEditoriale}`}
-            title="Ouvrir la console éditoriale"
-            className={cn(
-              "mb-[var(--space-admin-3)] flex items-center gap-[var(--space-admin-4)]",
-              "rounded-[var(--radius-admin-md)] px-[var(--space-admin-3)] py-[var(--space-admin-3)]",
-              "text-[color:var(--color-admin-rail-text)] ring-1 ring-[color:var(--color-admin-rail-border)]",
-              "transition-opacity hover:opacity-80",
-              collapsed && "justify-center",
-            )}
-          >
-            <CalendarRange className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden />
-            {!collapsed && <span className="flex-1 text-sm font-medium">Console éditoriale</span>}
           </Link>
 
           {/* Accès direct à Axion CRM Pro — outil de prospection dédié (appli séparée,
@@ -1330,7 +1393,11 @@ export function AdminSidebarNav({
                 ) : null}
               </Link>
               {!collapsed && logoutAction ? (
-                <form action={logoutAction} className="shrink-0">
+                <form
+                  action={logoutAction}
+                  onSubmit={effacerTousLesBrouillons}
+                  className="shrink-0"
+                >
                   <button
                     type="submit"
                     aria-label="Se déconnecter"
@@ -1340,7 +1407,7 @@ export function AdminSidebarNav({
                       "rounded-[var(--radius-admin-md)] p-[var(--space-admin-2)]",
                       "text-[color:var(--color-admin-rail-fg-muted)]",
                       "transition-colors hover:bg-[color:var(--color-admin-rail-hover)] hover:text-[color:var(--color-admin-rail-badge-danger)]",
-                      "min-h-[var(--target-admin-min-desktop)] min-w-[var(--target-admin-min-desktop)]",
+                      "min-h-[var(--target-admin-min-desktop)] min-w-[var(--target-admin-min-desktop)] pointer-coarse:min-h-11 pointer-coarse:min-w-11",
                     )}
                   >
                     <LogOut size={16} />

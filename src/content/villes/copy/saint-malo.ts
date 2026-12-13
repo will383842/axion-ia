@@ -18,9 +18,9 @@ export const SAINT_MALO_COPY: VilleCopy = {
   ecosystemEn:
     "Saint-Malo, cité corsaire et port d'Ille-et-Vilaine, vit du tourisme et de l'hôtellerie-restauration concentrés autour d'Intra-Muros, d'une activité portuaire dense (ferries transmanche vers l'Angleterre, pêche, nautisme et départ de la Route du Rhum) et d'un solide socle agroalimentaire — le groupe Roullier, via Timac Agro, y a son siège historique. Ce tissu mêle TPE saisonnières, commerces, PME agroalimentaires et acteurs du nautisme. Pour ces structures à forte charge administrative et saisonnalité marquée, l'IA bien cadrée fluidifie la gestion.",
   distancesFr:
-    "Saint-Malo dispose d'une gare TGV reliant Paris-Montparnasse en environ 2h30 via Rennes. La N137 connecte directement la cité à Rennes, à une cinquantaine de kilomètres, et à son aéroport de Rennes-Bretagne, à environ 75 km. Le port de Saint-Malo assure les liaisons ferries vers l'Angleterre et les îles anglo-normandes. Cette desserte facilite nos déplacements sur site dans toute la côte d'Émeraude et le pays malouin.",
+    "Saint-Malo dispose d'une gare TGV reliant Paris-Montparnasse en environ 2h30 via Rennes. La N137 connecte directement la cité à Rennes, à une cinquantaine de kilomètres, et à son aéroport de Rennes-Bretagne, à environ 75 km. Le port de Saint-Malo assure les liaisons ferries vers l'Angleterre et les îles anglo-normandes. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
-    "Saint-Malo dispose d'une gare TGV reliant Paris-Montparnasse en environ 2h30 via Rennes. La N137 connecte directement la cité à Rennes, à une cinquantaine de kilomètres, et à son aéroport de Rennes-Bretagne, à environ 75 km. Le port de Saint-Malo assure les liaisons ferries vers l'Angleterre et les îles anglo-normandes. Cette desserte facilite nos déplacements sur site dans toute la côte d'Émeraude et le pays malouin.",
+    "Saint-Malo dispose d'une gare TGV reliant Paris-Montparnasse en environ 2h30 via Rennes. La N137 connecte directement la cité à Rennes, à une cinquantaine de kilomètres, et à son aéroport de Rennes-Bretagne, à environ 75 km. Le port de Saint-Malo assure les liaisons ferries vers l'Angleterre et les îles anglo-normandes. Nous intervenons partout en France, sur place ou à distance.",
   topSectorsNaf: [
     "Hébergement et restauration (tourisme Intra-Muros)",
     "Industrie agroalimentaire (groupe Roullier / Timac Agro)",
@@ -233,8 +233,8 @@ export const SAINT_MALO_COPY: VilleCopy = {
       a: "Oui. Les acteurs du tourisme d'Intra-Muros et de la côte d'Émeraude figurent parmi nos cibles prioritaires. Nous automatisons réservations, relances et gestion administrative, en tenant compte de la forte saisonnalité de l'activité malouine.",
     },
     {
-      q: "Axion-IA se déplace-t-il sur site à Saint-Malo ?",
-      a: "Oui, nos experts IA interviennent dans vos locaux, d'Intra-Muros aux zones d'activités du pays malouin et aux sites du port. L'audit terrain reste le meilleur moyen de cibler des automatisations vraiment utiles à votre métier.",
+      q: "Intervenez-vous à Saint-Malo ?",
+      a: "Oui. Nous intervenons dans vos locaux à Saint-Malo, d'Intra-Muros aux zones d'activités du pays malouin et aux sites du port. L'audit terrain reste le meilleur moyen de cibler des automatisations vraiment utiles à votre métier.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires du bassin malouin ?",
@@ -242,7 +242,7 @@ export const SAINT_MALO_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une première intervention à Saint-Malo ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités. La desserte TGV via Rennes et la N137 nous permettent d'intervenir sur toute la côte d'Émeraude et le pays malouin.",
+      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Saint-Malo ?",

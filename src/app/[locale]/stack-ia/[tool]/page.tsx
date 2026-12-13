@@ -12,7 +12,7 @@
  * - 11 slugs statiques générés par `getAllStackToolSlugs()` (cf. STACK_TOOLS).
  * - ISR `revalidate=3600` (les fiches outils bougent peu).
  * - Bilingue FR canonique + EN miroir.
- * - JSON-LD : Product (offers via pricingTier) + BreadcrumbList +
+ * - JSON-LD : WebPage (jamais Product) + BreadcrumbList +
  *   FAQ Speakable (questions canoniques dérivées de l'usage Axion-IA).
  * - Anti-doorway HCU 2024 : wordCount serveur ≥ 200 mots min → si seuil non
  *   atteint, page noindex (la donnée est riche par construction mais on
@@ -38,12 +38,7 @@ import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ToolLogo } from "@/components/sections/ToolLogo";
 import { Badge } from "@/components/ui/badge";
-import {
-  buildProductMetadata,
-  buildProductJsonLd,
-  buildFaqSpeakableJsonLd,
-  SITE_URL,
-} from "@/lib/seo";
+import { buildProductMetadata, buildWebPageJsonLd, buildFaqSpeakableJsonLd } from "@/lib/seo";
 import { STACK_CATEGORIES, type StackTool } from "@/content/stack-ia";
 import {
   getAllStackToolSlugs,
@@ -131,8 +126,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isFr = loc === "fr";
 
   const title = isFr
-    ? `${tool.name} (${tool.vendor}) — fiche outil IA · cabinet Axion-IA`
-    : `${tool.name} (${tool.vendor}) — AI tool sheet · Axion-IA consultancy`;
+    ? `${tool.name} (${tool.vendor}) — fiche outil IA · Axion-IA`
+    : `${tool.name} (${tool.vendor}) — AI tool sheet · Axion-IA`;
   const description = detail[loc].summary.slice(0, 158);
 
   const meta = await buildProductMetadata({
@@ -182,55 +177,15 @@ export default async function StackToolPage({ params }: Props) {
     },
   ];
 
-  // ----- JSON-LD Product -----
-  const productJsonLd = buildProductJsonLd({
+  // ----- JSON-LD WebPage -----
+  // Jamais `Product` : Axion-IA ne vend pas ces outils (audit SEO, V0-43).
+  // Le fil d'Ariane est émis par <Breadcrumbs />.
+  const webPageJsonLd = buildWebPageJsonLd({
     locale: loc,
     path: isFr ? `/stack-ia/${toolSlug}` : `/ai-stack/${toolSlug}`,
-    name: tool.name,
+    name: `${tool.name} — fiche Axion-IA`,
     description: detail[loc].summary,
-    brand: tool.vendor,
-    category: category ? category[loc].title : isFr ? "Outil IA" : "AI tool",
-    offer: {
-      availability: "InStock",
-      url: tool.url,
-    },
   });
-
-  // Enrich avec `additionalProperty` (Type SaaS + Hébergement) + `subjectOf`
-  // (lie l'item au WebPage parent pour AEO 2026) — étend l'objet retourné
-  // par la factory sans modifier la factory (qui sert d'autres pages).
-  const productJsonLdEnriched: Record<string, unknown> = {
-    ...productJsonLd,
-    subjectOf: {
-      "@type": "WebPage",
-      "@id": `${SITE_URL}/${loc}${isFr ? "/stack-ia" : "/ai-stack"}/${toolSlug}#webpage`,
-      url: `${SITE_URL}/${loc}${isFr ? "/stack-ia" : "/ai-stack"}/${toolSlug}`,
-      name: `${tool.name} — fiche Axion-IA`,
-      inLanguage: loc,
-    },
-    additionalProperty: [
-      {
-        "@type": "PropertyValue",
-        name: isFr ? "Type" : "Type",
-        value: "SaaS",
-      },
-      {
-        "@type": "PropertyValue",
-        name: isFr ? "Tier pricing" : "Pricing tier",
-        value: pricingTierLabel[detail.pricingTier][loc],
-      },
-      {
-        "@type": "PropertyValue",
-        name: isFr ? "Hébergement" : "Hosting",
-        value: detail.hostingRegions.map((r) => hostingRegionLabel[r]).join(", "),
-      },
-      {
-        "@type": "PropertyValue",
-        name: isFr ? "Maturité d'adoption" : "Adoption maturity",
-        value: tool.maturity,
-      },
-    ],
-  };
 
   // ----- JSON-LD FAQ Speakable -----
   // Questions canoniques dérivées de l'usage Axion-IA — 4 Q/R par outil.
@@ -285,10 +240,9 @@ export default async function StackToolPage({ params }: Props) {
 
   return (
     <>
-      {/* V-04 P1 (Sprint Correctif suite 2026-05-22) — Product inline (SEO
-          critique), FAQ déféré afterInteractive (-100 à -180 ms TBT). */}
-      <JsonLd data={productJsonLdEnriched} />
-      <JsonLd data={faqJsonLd} strategy="afterInteractive" scriptId="jsonld-stack-ia-tool-faq" />
+      {/* JSON-LD rendu dans le HTML servi (audit SEO 2026-11-11, I1) : visible des robots sans JS. */}
+      <JsonLd data={webPageJsonLd} />
+      <JsonLd data={faqJsonLd} scriptId="jsonld-stack-ia-tool-faq" />
 
       <Container className="border-border border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
@@ -568,13 +522,13 @@ export default async function StackToolPage({ params }: Props) {
         titleEm={isFr ? ` ${tool.name} dans votre contexte ?` : ` ${tool.name} in your context?`}
         description={
           isFr
-            ? "30 minutes en visio, gratuit. On regarde ensemble si l'outil mérite sa place dans votre stack — et avec quoi on le pairerait."
-            : "30 minutes on video, free. Together we look at whether the tool earns its slot in your stack — and what we'd pair it with."
+            ? "45 minutes en visio ou par téléphone, gratuit. On regarde ensemble si l'outil mérite sa place dans votre stack — et avec quoi on le pairerait."
+            : "45 minutes by video or phone, free. Together we look at whether the tool earns its slot in your stack — and what we'd pair it with."
         }
         cta={
           <>
-            <Cta href="/audit/tpe-1-jour" size="lg">
-              {isFr ? "Réserver l'audit flash" : "Book the flash audit"}
+            <Cta href="/appel" size="lg">
+              {isFr ? "Réserver mon rendez-vous gratuit" : "Book my free meeting"}
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Cta>
             <Link

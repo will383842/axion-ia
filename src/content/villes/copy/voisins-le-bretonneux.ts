@@ -49,7 +49,7 @@ export const VOISINS_LE_BRETONNEUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Voisins-le-Bretonneux et Saint-Quentin-en-Yvelines ?",
-      a: "Oui, Axion-IA intervient à Voisins-le-Bretonneux et sur tout le technopôle SQY (gare SQY RER C à 10 min, Versailles à 15 min, Paris-Montparnasse à 30 min via Transilien N).",
+      a: "Oui. Axion-IA intervient à Voisins-le-Bretonneux et sur tout le technopôle de Saint-Quentin-en-Yvelines, notamment à Versailles.",
     },
     {
       q: "Travaillez-vous avec les PME tech et ingénierie du technopôle SQY ?",
@@ -64,8 +64,8 @@ export const VOISINS_LE_BRETONNEUX_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1, implémentation outils IA métier.",
     },
     {
-      q: "Comment se déroule une mission depuis Paris ?",
-      a: "Paris-Montparnasse (30 min Transilien N), gare SQY à 10 min de Voisins-le-Bretonneux. Aéroport Orly à 25 min. Tarifs publics.",
+      q: "Comment se déroule une mission à Voisins-le-Bretonneux ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Voisins-le-Bretonneux, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -35,7 +35,8 @@ const catalogueSeeds: KeywordSeed[] = FORMATIONS_V2.map((f) => ({
   urlCible: `/fr/formations/${f.slugFr}`,
   injection: {
     h1: f.h1Fr,
-    metaTitle: `${f.metaTitleFr} | Axion-IA`,
+    // SEO méta V5a : le titre de la fiche porte déjà la marque (« · Axion-IA ») ; ne pas la doubler.
+    metaTitle: f.metaTitleFr.includes("Axion-IA") ? f.metaTitleFr : `${f.metaTitleFr} | Axion-IA`,
     metaDescription: f.metaDescriptionFr,
   },
 }));

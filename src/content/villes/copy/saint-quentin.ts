@@ -18,9 +18,9 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
   ecosystemEn:
     "Saint-Quentin, principale ville de l'Aisne, conserve un solide tissu industriel hérité de son histoire textile et métallurgique : on y trouve des PME de mécanique, de plasturgie et de travail des métaux, complétées par la logistique de la ZAC du Bois de la Chocque, idéalement située sur l'axe Paris-Nord. Le centre, dominé par la basilique, abrite un tissu dense de commerces et de services. Pour ces petites structures industrielles et commerciales, souvent sans service informatique, l'IA bien cadrée offre des gains de productivité rapides et tangibles.",
   distancesFr:
-    "Saint-Quentin est reliée à Paris-Nord en environ 1h40 par le train depuis sa gare, et la gare TGV Haute-Picardie se trouve à une trentaine de kilomètres. L'A26 et l'A29 desservent directement la ville, qui occupe une position de carrefour logistique sur l'axe Paris-Nord et vers la Belgique. L'aéroport de Paris-Roissy-Charles-de-Gaulle est à environ 130 km. Cette accessibilité routière facilite nos déplacements sur site dans tout le Saint-Quentinois.",
+    "Saint-Quentin est reliée à Paris-Nord en environ 1h40 par le train depuis sa gare, et la gare TGV Haute-Picardie se trouve à une trentaine de kilomètres. L'A26 et l'A29 desservent directement la ville, qui occupe une position de carrefour logistique sur l'axe Paris-Nord et vers la Belgique. L'aéroport de Paris-Roissy-Charles-de-Gaulle est à environ 130 km. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
-    "Saint-Quentin est reliée à Paris-Nord en environ 1h40 par le train depuis sa gare, et la gare TGV Haute-Picardie se trouve à une trentaine de kilomètres. L'A26 et l'A29 desservent directement la ville, qui occupe une position de carrefour logistique sur l'axe Paris-Nord et vers la Belgique. L'aéroport de Paris-Roissy-Charles-de-Gaulle est à environ 130 km. Cette accessibilité routière facilite nos déplacements sur site dans tout le Saint-Quentinois.",
+    "Saint-Quentin est reliée à Paris-Nord en environ 1h40 par le train depuis sa gare, et la gare TGV Haute-Picardie se trouve à une trentaine de kilomètres. L'A26 et l'A29 desservent directement la ville, qui occupe une position de carrefour logistique sur l'axe Paris-Nord et vers la Belgique. L'aéroport de Paris-Roissy-Charles-de-Gaulle est à environ 130 km. Nous intervenons partout en France, sur place ou à distance.",
   topSectorsNaf: [
     "Industrie mécanique et travail des métaux",
     "Plasturgie et fabrication industrielle",
@@ -132,7 +132,7 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis à Saint-Quentin ?",
-            a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Les axes A26 et A29 et la liaison ferroviaire vers Paris-Nord nous permettent de venir lancer le projet sur site dans tout le Saint-Quentinois.",
+            a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage.",
           },
         ],
         guarantees:
@@ -233,8 +233,8 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
       a: "Oui. Les PME de mécanique, de plasturgie et de travail des métaux, héritières du tissu industriel saint-quentinois, figurent parmi nos cibles prioritaires. Nous automatisons leurs flux administratifs et de production documentaire, sans toucher à leurs lignes de fabrication.",
     },
     {
-      q: "Axion-IA se déplace-t-il sur site à Saint-Quentin ?",
-      a: "Oui, nos experts IA interviennent dans vos locaux, du centre historique aux ateliers et à la ZAC du Bois de la Chocque. L'audit terrain reste le meilleur moyen de cibler des automatisations vraiment utiles à votre métier.",
+      q: "Intervenez-vous sur site à Saint-Quentin ?",
+      a: "Oui. Nous intervenons dans vos locaux, du centre historique aux ateliers et à la ZAC du Bois de la Chocque. L'audit terrain reste le meilleur moyen de cibler des automatisations vraiment utiles à votre métier.",
     },
     {
       q: "Quelles entreprises accompagnez-vous en priorité ici ?",
@@ -242,7 +242,7 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Saint-Quentin ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités. Les axes A26 et A29 et la liaison ferroviaire vers Paris-Nord nous permettent d'intervenir rapidement dans toute la Picardie.",
+      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Saint-Quentin ?",

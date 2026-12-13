@@ -18,9 +18,9 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
   ecosystemEn:
     "Saint-Nazaire est l'une des grandes villes industrielles de France, portée par les Chantiers de l'Atlantique, qui y construisent les plus grands paquebots du monde, et par Airbus, qui y assemble des ailes et tronçons de fuselage pour la famille A320. Autour de ces donneurs d'ordre gravite un réseau dense de sous-traitants et de PME de la filière naval-aéronautique, complété par les énergies marines, le port industriel de l'estuaire et un tissu de commerces et services. Ces petites structures, soumises aux exigences qualité de la filière, gagnent beaucoup à automatiser leur administratif avec l'IA.",
   distancesFr:
-    "Saint-Nazaire dispose d'une gare TGV en centre-ville reliant Paris-Montparnasse en environ 3h via Nantes. La N171 et la N165 desservent directement la ville vers Nantes, à une cinquantaine de kilomètres, et son aéroport de Nantes-Atlantique, à environ 60 km. Le port industriel de l'estuaire de la Loire structure l'accès aux sites des grands donneurs d'ordre. Cette desserte rend nos déplacements sur site fluides dans toute la presqu'île et l'agglomération nazairienne.",
+    "Saint-Nazaire dispose d'une gare TGV en centre-ville reliant Paris-Montparnasse en environ 3h via Nantes. La N171 et la N165 desservent directement la ville vers Nantes, à une cinquantaine de kilomètres, et son aéroport de Nantes-Atlantique, à environ 60 km. Le port industriel de l'estuaire de la Loire structure l'accès aux sites des grands donneurs d'ordre. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
-    "Saint-Nazaire dispose d'une gare TGV en centre-ville reliant Paris-Montparnasse en environ 3h via Nantes. La N171 et la N165 desservent directement la ville vers Nantes, à une cinquantaine de kilomètres, et son aéroport de Nantes-Atlantique, à environ 60 km. Le port industriel de l'estuaire de la Loire structure l'accès aux sites des grands donneurs d'ordre. Cette desserte rend nos déplacements sur site fluides dans toute la presqu'île et l'agglomération nazairienne.",
+    "Saint-Nazaire dispose d'une gare TGV en centre-ville reliant Paris-Montparnasse en environ 3h via Nantes. La N171 et la N165 desservent directement la ville vers Nantes, à une cinquantaine de kilomètres, et son aéroport de Nantes-Atlantique, à environ 60 km. Le port industriel de l'estuaire de la Loire structure l'accès aux sites des grands donneurs d'ordre. Nous intervenons partout en France, sur place ou à distance.",
   topSectorsNaf: [
     "Construction navale (Chantiers de l'Atlantique)",
     "Aéronautique (Airbus, ailes et tronçons A320)",
@@ -233,8 +233,8 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
       a: "Oui. Les sous-traitants et PME de la filière naval-aéronautique de Saint-Nazaire figurent parmi nos cibles prioritaires. Nous automatisons leurs flux administratifs et reporting qualité, sans intervenir sur leurs procédés industriels ni leurs systèmes critiques.",
     },
     {
-      q: "Axion-IA se déplace-t-il sur site à Saint-Nazaire ?",
-      a: "Oui, nos experts IA viennent dans vos locaux, des zones d'activités proches des Chantiers de l'Atlantique et d'Airbus aux PME de la presqu'île. L'observation terrain est le meilleur point de départ pour cibler des automatisations vraiment utiles.",
+      q: "Intervenez-vous sur site à Saint-Nazaire ?",
+      a: "Oui. Nous intervenons dans vos locaux, des zones d'activités proches des Chantiers de l'Atlantique et d'Airbus aux PME de la presqu'île. L'observation terrain est le meilleur point de départ pour cibler des automatisations vraiment utiles.",
     },
     {
       q: "Quelles entreprises accompagnez-vous en priorité ici ?",
@@ -242,7 +242,7 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Saint-Nazaire ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités. La desserte TGV et l'axe Nantes nous permettent d'intervenir rapidement sur toute la presqu'île et l'agglomération.",
+      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
     },
     {
       q: "Comment assurez-vous la conformité RGPD à Saint-Nazaire ?",

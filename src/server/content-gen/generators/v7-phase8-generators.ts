@@ -15,26 +15,25 @@
 import type { ContentType } from "../../../../prisma/generated/client";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { runV7Phase8Pipeline, type V7Phase8GeneratorConfig } from "./v7-phase8-shared";
-import { INTERVENTION_TIERS, getTierById, formatAmount } from "@/content/pricing";
+import { INTERVENTION_TIERS, getTierById, formatPricePublic } from "@/content/pricing";
 
-// Prix de la formation d'une journée (FORMATION_PRICE_MATRIX) dérivé de la SSOT (pricing.ts) pour les CTA — évite
-// tout montant en dur. (Avant : « 490 € » en dur, faux : 490 = Audit Flash, et
-// la formation d'une journée vaut le prix ci-dessous.)
-const FORMATION_JOUR_CTA_PRICE = formatAmount(
-  getTierById(INTERVENTION_TIERS, "formation-generale-1j").priceFlat!,
+// Libellé prix de la formation d'une journée pour les CTA, dérivé de la SSOT (pricing.ts).
+// R7 (08/11/2026) : passe par l'interrupteur des prix publics → « Sur devis » tant que
+// seuls les montants de la Journée IA sont affichables (avant : montant brut injecté).
+const FORMATION_JOUR_CTA_PRICE = formatPricePublic(
+  getTierById(INTERVENTION_TIERS, "formation-generale-1j"),
   "fr",
-  { compact: true },
 );
 
 // Doctrine commune partagée par les 12 (rappel doctrine Manon brand-voice
 // + AI Act art. 50 disclosure + interdiction superlatifs marketing creux).
-const DOCTRINE_COMMUNE = `Tu es Manon, plume éditoriale d'Axion-IA (société française).
+const DOCTRINE_COMMUNE = `Tu es Manon, la plume IA d'Axion-IA (société française ; assistance IA générative supervisée par l'équipe).
 Cabinet IA opérationnel français. Doctrine v2.5 stricte :
 - Axion-IA-centric ≥ 90 % (méthodologie + cas concrets + tarifs SSOT)
 - Anti-doorway HCU 2024 : angle unique par contenu
 - Mots bannis : "révolutionner", "disruptif", "game-changer", "innovation", "transformation digitale"
 - FR uniquement (FR-FR + x-default)
-- metaTitle OBLIGATOIREMENT 50 à 60 chars (jamais sous 50 : si trop court ajoute une précision utile), keyword principal au début
+- metaTitle OBLIGATOIREMENT 40 à 49 chars, sans « Axion-IA » (la page l'ajoute) (jamais sous 40 : si trop court ajoute une précision utile), keyword principal au début
 - metaDescription OBLIGATOIREMENT 140 à 160 chars (jamais sous 140 : développe jusqu'à la fourchette), phrase complète bénéfice clair
 - directAnswer (quand demandé) OBLIGATOIREMENT 40 à 80 mots, jamais sous 40`;
 
@@ -64,7 +63,8 @@ const LONG_TAIL_KEYWORD_CONFIG = buildConfig(
   `## Focus LONG-TAIL KEYWORD
 Cible une requête longue (4-7 mots) avec intent informationnel ou commercial.
 Body : 1200-1800 mots, structure H2/H3 logique. FAQ × 6 répond aux variations
-de la requête. Mention tarif Axion-IA en CTA final.`,
+de la requête. CTA final : offre Axion-IA « sur devis, parlons-en lors du rendez-vous
+gratuit de 45 minutes » (aucun montant).`,
   "/audit",
   "Demander un audit IA",
 );
@@ -196,11 +196,26 @@ Pas de body long, juste FAQ.`,
 
 const CASE_STUDY_LOCAL_CONFIG = buildConfig(
   "case_study_local",
-  "Cas concret client local",
-  `## Focus CASE STUDY LOCAL
-Cas client anonymisé localisé : contexte (ville + secteur), problème,
-solution Axion-IA (méthodo 5 étapes), résultats chiffrés (KPI avant/après),
-témoignage anonymisé. FAQ × 4 sur la reproductibilité.`,
+  "Démarche concrète par secteur",
+  `## Focus DÉMARCHE CONCRÈTE (guide d'expert par secteur et par taille d'entreprise)
+Écris un guide d'expert pour une entreprise de CE secteur et de CETTE taille : comment
+y introduire l'IA, pas à pas. 1 500 mots au moins, structure H2/H3 claire.
+À traiter, dans cet ordre :
+- les usages de l'IA à lancer, classés dans l'ordre où les engager, avec la raison de l'ordre ;
+- les outils, par leur nom réel (éditeurs et produits existants), avec ce que chacun fait ;
+- les étapes détaillées de mise en œuvre, avec un point de contrôle à la fin de chaque étape ;
+- les pièges et les erreurs fréquentes, et comment les éviter ;
+- les délais et les budgets, uniquement en fourchettes ET avec leur source citée ;
+- des cas réels PUBLICS (étude, rapport, publication d'éditeur, INSEE, CCI, DARES, data.gouv),
+  chacun cité avec sa source et un lien.
+Règles strictes :
+- AUCUN témoignage, aucune citation attribuée à un dirigeant, un directeur ou un client ;
+- AUCUN client inventé, aucune entreprise fictive, aucun nom de ville collé comme faux client ;
+- aucun pourcentage, durée ou montant sans source citée dans la même section ;
+- au moins 4 sources réelles distinctes, citées dans le texte, chacune avec un lien <a href> ;
+- pas de bandeau « exemple fictif » : le texte est un guide, pas une histoire ;
+- remplis la fiche contexte : secteur, taille d'entreprise, durée type, outils, étapes.
+FAQ × 4 sur la reproductibilité dans d'autres secteurs ou d'autres tailles.`,
   "/audit",
   "Auditer votre situation",
 );

@@ -10,9 +10,9 @@ export const DEUIL_LA_BARRE_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA accompagne les TPE et PME de Deuil-la-Barre, commune de 23 099 habitants du Val-d'Oise située à environ 9 km au nord de Paris. Notre cabinet intervient sur site dans la ZAC du Moutier et auprès des professions libérales, commerces de proximité et acteurs de santé locaux. Nous concevons des solutions IA sur-mesure en code custom (pas de no-code), adaptées au tissu de proximité d'Enghien-les-Bains, Montmorency et Épinay-sur-Seine. Les ETI sont également accompagnées en complément.",
   directAnswerFr:
-    "À Deuil-la-Barre (Val-d'Oise, 23 099 habitants), Axion-IA accompagne en priorité les TPE et PME locales — commerces de la ZAC du Moutier, restaurateurs, professions libérales et les 50 professionnels de santé du territoire. Nos consultants se déplacent depuis Paris (13 minutes via la ligne H Transilien depuis Paris-Nord) pour réaliser des audits IA, automatiser les processus métiers et déployer des outils en code custom. Les ETI viennent en complément. Aucun lien avec Cap Digital ou Station F : nous restons un cabinet indépendant centré sur le tissu francophone de proximité.",
+    "À Deuil-la-Barre (Val-d'Oise, 23 099 habitants), Axion-IA accompagne en priorité les TPE et PME locales — commerces de la ZAC du Moutier, restaurateurs, professions libérales et les 50 professionnels de santé du territoire. Nous intervenons partout en France, sur place ou à distance, pour réaliser des audits IA, automatiser les processus métiers et déployer des outils en code custom. Les ETI viennent en complément. Aucun lien avec Cap Digital ou Station F : nous restons un cabinet indépendant centré sur le tissu francophone de proximité.",
   directAnswerEn:
-    "À Deuil-la-Barre (Val-d'Oise, 23 099 habitants), Axion-IA accompagne en priorité les TPE et PME locales — commerces de la ZAC du Moutier, restaurateurs, professions libérales et les 50 professionnels de santé du territoire. Nos consultants se déplacent depuis Paris (13 minutes via la ligne H Transilien depuis Paris-Nord) pour réaliser des audits IA, automatiser les processus métiers et déployer des outils en code custom. Les ETI viennent en complément. Aucun lien avec Cap Digital ou Station F : nous restons un cabinet indépendant centré sur le tissu francophone de proximité.",
+    "À Deuil-la-Barre (Val-d'Oise, 23 099 habitants), Axion-IA accompagne en priorité les TPE et PME locales — commerces de la ZAC du Moutier, restaurateurs, professions libérales et les 50 professionnels de santé du territoire. Nous intervenons partout en France, sur place ou à distance, pour réaliser des audits IA, automatiser les processus métiers et déployer des outils en code custom. Les ETI viennent en complément. Aucun lien avec Cap Digital ou Station F : nous restons un cabinet indépendant centré sur le tissu francophone de proximité.",
   seoHook: "commerces de proximité & santé",
   ecosystemFr:
     "Deuil-la-Barre s'insère dans l'agglomération Plaine Vallée, à 9 km au nord de Paris. La commune compte la ZAC du Moutier (environ 20 entreprises), un marché couvert à Mortefontaines, plusieurs supermarchés, restaurants et un centre d'imagerie médicale. Les communes limitrophes — Montmorency, Groslay, Montmagny, Enghien-les-Bains et Épinay-sur-Seine — élargissent le bassin économique accessible à nos clients TPE et PME.",
@@ -50,7 +50,7 @@ export const DEUIL_LA_BARRE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Deuil-la-Barre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 23 099 habitants du Val-d'Oise, à 9 km au nord de Paris, où l'économie repose sur un tissu dense de TPE : les quelque 88 entreprises de la ZAC du Moutier (rue Galliéni), les commerçants du marché des Mortefontaines, les restaurateurs, les professions libérales et les acteurs de santé du territoire. Deux pôles commerçants se côtoient depuis l'ouverture de la halte La Barre-Ormesson en 1891. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Deuil-la-Barre, itérations à distance — Paris à 13 minutes en Transilien ligne H.",
+        hero: "Axion-IA conçoit et augmente à Deuil-la-Barre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 23 099 habitants du Val-d'Oise, où l'économie repose sur un tissu dense de TPE : les quelque 88 entreprises de la ZAC du Moutier (rue Galliéni), les commerçants du marché des Mortefontaines, les restaurateurs, les professions libérales et les acteurs de santé du territoire. Deux pôles commerçants se côtoient depuis l'ouverture de la halte La Barre-Ormesson en 1891. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Deuil-la-Barre, itérations à distance.",
         whyHere: [
           "Tissu de proximité piloté par le commerce de détail : la ZAC du Moutier (2,24 ha, rue Galliéni, environ 88 entreprises) côtoie le marché des Mortefontaines et ses quelque vingt commerçants alimentaires présents trois fois par semaine. On construit des vitrines e-commerce multi-CMS — WordPress, Shopify, WooCommerce, PrestaShop — et des parcours d'achat mobile-first calibrés pour cette clientèle de proximité du Val-d'Oise.",
           "Acteurs de santé présents sur la commune (centre d'imagerie médicale, professionnels de santé du territoire) : nos formulaires de prise de rendez-vous, espaces patients et chatbots restent hébergeables en UE et conformes RGPD pour les données sensibles, sans transit hors Europe sans DPA, avec chiffrement et registre des traitements à l'appui des cabinets libéraux deuillois.",
@@ -125,7 +125,7 @@ export const DEUIL_LA_BARRE_COPY: VilleCopy = {
           },
           {
             q: "Couvrez-vous les communes autour de Deuil-la-Barre dans l'agglomération Plaine Vallée ?",
-            a: "Oui. Depuis Deuil-la-Barre, on accompagne aussi les TPE, PME et ETI de Montmorency, Groslay, Montmagny, Enghien-les-Bains et Épinay-sur-Seine. On conçoit des plateformes et sites multilingues pensés pour rayonner sur tout le bassin nord parisien, tout en gardant le kick-off en présentiel sur le territoire deuillois.",
+            a: "Oui. On accompagne aussi les TPE, PME et ETI de Montmorency, Groslay, Montmagny, Enghien-les-Bains et Épinay-sur-Seine. On conçoit des plateformes et sites multilingues pensés pour rayonner sur tout le bassin nord parisien, tout en gardant le kick-off en présentiel sur le territoire deuillois.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -136,7 +136,7 @@ export const DEUIL_LA_BARRE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant d'un commerce de la ZAC du Moutier ou d'un cabinet de santé en activité. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé, solution transférable à tout prestataire local du Val-d'Oise ou de l'agglomération Plaine Vallée, ou reprise en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Deuil-la-Barre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 23 099 habitants du Val-d'Oise, à 9 km au nord de Paris, où l'économie repose sur un tissu dense de TPE : les quelque 88 entreprises de la ZAC du Moutier (rue Galliéni), les commerçants du marché des Mortefontaines, les restaurateurs, les professions libérales et les acteurs de santé du territoire. Deux pôles commerçants se côtoient depuis l'ouverture de la halte La Barre-Ormesson en 1891. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Deuil-la-Barre, itérations à distance — Paris à 13 minutes en Transilien ligne H.",
+        hero: "Axion-IA conçoit et augmente à Deuil-la-Barre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 23 099 habitants du Val-d'Oise, où l'économie repose sur un tissu dense de TPE : les quelque 88 entreprises de la ZAC du Moutier (rue Galliéni), les commerçants du marché des Mortefontaines, les restaurateurs, les professions libérales et les acteurs de santé du territoire. Deux pôles commerçants se côtoient depuis l'ouverture de la halte La Barre-Ormesson en 1891. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Deuil-la-Barre, itérations à distance.",
         whyHere: [
           "Tissu de proximité piloté par le commerce de détail : la ZAC du Moutier (2,24 ha, rue Galliéni, environ 88 entreprises) côtoie le marché des Mortefontaines et ses quelque vingt commerçants alimentaires présents trois fois par semaine. On construit des vitrines e-commerce multi-CMS — WordPress, Shopify, WooCommerce, PrestaShop — et des parcours d'achat mobile-first calibrés pour cette clientèle de proximité du Val-d'Oise.",
           "Acteurs de santé présents sur la commune (centre d'imagerie médicale, professionnels de santé du territoire) : nos formulaires de prise de rendez-vous, espaces patients et chatbots restent hébergeables en UE et conformes RGPD pour les données sensibles, sans transit hors Europe sans DPA, avec chiffrement et registre des traitements à l'appui des cabinets libéraux deuillois.",
@@ -211,7 +211,7 @@ export const DEUIL_LA_BARRE_COPY: VilleCopy = {
           },
           {
             q: "Couvrez-vous les communes autour de Deuil-la-Barre dans l'agglomération Plaine Vallée ?",
-            a: "Oui. Depuis Deuil-la-Barre, on accompagne aussi les TPE, PME et ETI de Montmorency, Groslay, Montmagny, Enghien-les-Bains et Épinay-sur-Seine. On conçoit des plateformes et sites multilingues pensés pour rayonner sur tout le bassin nord parisien, tout en gardant le kick-off en présentiel sur le territoire deuillois.",
+            a: "Oui. On accompagne aussi les TPE, PME et ETI de Montmorency, Groslay, Montmagny, Enghien-les-Bains et Épinay-sur-Seine. On conçoit des plateformes et sites multilingues pensés pour rayonner sur tout le bassin nord parisien, tout en gardant le kick-off en présentiel sur le territoire deuillois.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -231,11 +231,11 @@ export const DEUIL_LA_BARRE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le délai pour une intervention à Deuil-la-Barre ?",
-      a: "Déplacement sur site sous 5 jours ouvrés après confirmation. Trajet rapide depuis Paris (13 minutes en Transilien ligne H) facilitant la réactivité.",
+      a: "Déplacement sur site sous 5 jours ouvrés après confirmation. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quelles communes proches sont également couvertes ?",
-      a: "Nos consultants couvrent depuis Deuil-la-Barre les communes limitrophes : Montmorency, Groslay, Montmagny, Enghien-les-Bains et Épinay-sur-Seine.",
+      a: "Nous intervenons partout en France, sur place ou à distance, y compris à Montmorency, Groslay, Montmagny, Enghien-les-Bains et Épinay-sur-Seine.",
     },
     {
       q: "Comment Axion-IA assure-t-il la conformité RGPD à Deuil-la-Barre ?",

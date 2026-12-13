@@ -18,9 +18,9 @@ export const PLAISIR_COPY: VilleCopy = {
   ecosystemEn:
     "Plaisir structure son économie autour du pôle commercial Grand Plaisir, l'un des plus vastes des Yvelines, et de ses zones d'activités des Gâtines et de la Clef-Saint-Pierre. La commune profite de la proximité immédiate de la technopole de Saint-Quentin-en-Yvelines : un tissu dense de TPE de commerce, d'artisans du bâtiment, de garages et de PME de sous-traitance mécanique et électronique. Ce maillage de petites structures, souvent sans service informatique dédié, constitue la cible naturelle d'Axion-IA pour des gains de productivité rapides et mesurables.",
   distancesFr:
-    "Plaisir est desservie par la gare Plaisir-Grignon (ligne N, Transilien vers Paris-Montparnasse en ~35 min) et la gare Plaisir-Les Clayes. L'A12 et la N12 relient directement la commune à Versailles et au pôle de Saint-Quentin-en-Yvelines, à une dizaine de kilomètres. L'aéroport de Paris-Orly se trouve à environ 40 km par l'A86, celui de Roissy-Charles-de-Gaulle à environ 55 km. Cette accessibilité routière facilite nos déplacements sur site, partout dans l'ouest francilien.",
+    "Plaisir est desservie par la gare Plaisir-Grignon (ligne N, Transilien vers Paris-Montparnasse en ~35 min) et la gare Plaisir-Les Clayes. L'A12 et la N12 relient directement la commune à Versailles et au pôle de Saint-Quentin-en-Yvelines, à une dizaine de kilomètres. L'aéroport de Paris-Orly se trouve à environ 40 km par l'A86, celui de Roissy-Charles-de-Gaulle à environ 55 km. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
-    "Plaisir est desservie par la gare Plaisir-Grignon (ligne N, Transilien vers Paris-Montparnasse en ~35 min) et la gare Plaisir-Les Clayes. L'A12 et la N12 relient directement la commune à Versailles et au pôle de Saint-Quentin-en-Yvelines, à une dizaine de kilomètres. L'aéroport de Paris-Orly se trouve à environ 40 km par l'A86, celui de Roissy-Charles-de-Gaulle à environ 55 km. Cette accessibilité routière facilite nos déplacements sur site, partout dans l'ouest francilien.",
+    "Plaisir est desservie par la gare Plaisir-Grignon (ligne N, Transilien vers Paris-Montparnasse en ~35 min) et la gare Plaisir-Les Clayes. L'A12 et la N12 relient directement la commune à Versailles et au pôle de Saint-Quentin-en-Yvelines, à une dizaine de kilomètres. L'aéroport de Paris-Orly se trouve à environ 40 km par l'A86, celui de Roissy-Charles-de-Gaulle à environ 55 km. Nous intervenons partout en France, sur place ou à distance.",
   topSectorsNaf: [
     "Commerce de détail (pôle Grand Plaisir)",
     "Construction et travaux du bâtiment",
@@ -82,9 +82,9 @@ export const PLAISIR_COPY: VilleCopy = {
               "Tests sur vos vrais flux (commandes, formulaires, devis, expéditions), optimisation des performances web et du référencement local Plaisir/Yvelines, contrôle d'accessibilité et de conformité. Mise en production puis formation de vos équipes à l'administration courante.",
           },
           {
-            step: "Autonomie et suivi",
+            step: "Autonomie",
             detail:
-              "Remise de la documentation et passation : vous gérez contenus, produits et campagnes sans nous. Suivi post-lancement optionnel pour mesurer trafic, conversions et performance des briques IA, ajustable selon la saisonnalité retail ou les cycles de la sous-traitance industrielle.",
+              "Remise de la documentation et passation : vous gérez contenus, produits et campagnes sans nous.",
           },
         ],
         pricing: [
@@ -168,9 +168,9 @@ export const PLAISIR_COPY: VilleCopy = {
               "Testing on your real flows (orders, forms, quotes, shipments), web performance and Plaisir/Yvelines local SEO optimization, accessibility and compliance checks. Production release followed by training your teams on day-to-day administration.",
           },
           {
-            step: "Autonomy and follow-up",
+            step: "Autonomy",
             detail:
-              "Documentation and handover: you manage content, products and campaigns without us. Optional post-launch follow-up to measure traffic, conversions and AI-brick performance, adjustable to retail seasonality or industrial subcontracting cycles.",
+              "Documentation and handover: you manage content, products and campaigns without us.",
           },
         ],
         pricing: [
@@ -229,8 +229,8 @@ export const PLAISIR_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA se déplace-t-il vraiment sur site à Plaisir ?",
-      a: "Oui. Nos experts IA viennent dans vos locaux à Plaisir, qu'il s'agisse d'un commerce du pôle Grand Plaisir, d'un atelier des Gâtines ou d'une PME de la Clef-Saint-Pierre. L'audit terrain reste le meilleur moyen de cibler les automatisations utiles.",
+      q: "Intervenez-vous à Plaisir ?",
+      a: "Oui. Nos experts IA interviennent dans vos locaux à Plaisir, qu'il s'agisse d'un commerce du pôle Grand Plaisir, d'un atelier des Gâtines ou d'une PME de la Clef-Saint-Pierre. L'audit terrain reste le meilleur moyen de cibler les automatisations utiles.",
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Plaisir ?",
@@ -238,7 +238,7 @@ export const PLAISIR_COPY: VilleCopy = {
     },
     {
       q: "Combien de temps avant une première intervention à Plaisir ?",
-      a: "Nous nous engageons généralement à démarrer sous cinq jours ouvrés après validation, selon nos disponibilités. La proximité de Plaisir avec l'axe A12 nous permet d'être réactifs sur tout l'ouest des Yvelines.",
+      a: "Nous nous engageons généralement à démarrer sous cinq jours ouvrés après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Plaisir ?",

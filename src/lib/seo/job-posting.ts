@@ -1,24 +1,32 @@
 // JobPosting JSON-LD (Google for Jobs) pour une offre d'emploi DB.
-// Crée ex nihilo (le JobPosting de /devenir-commercial-ia est inline, multi-lieux
-// et 100% commission — non réutilisable pour une offre single-location salariée).
-// Gère : remote→TELECOMMUTE vs Place ; baseSalary vs incentiveCompensation ;
+// Crée ex nihilo (le JobPosting de /devenir-commercial-ia, mono-lieu et à distance, est
+// construit à part dans `job-posting-apporteur.ts` — non réutilisable ici).
+// Gère : remote→TELECOMMUTE vs Place ; baseSalary ;
 // validThrough déterministe ; garde-fou published & !filled.
-import { SITE_URL } from "@/lib/seo";
+import { BRAND_LOGO, ORGANIZATION_SAME_AS, SITE_URL } from "@/lib/seo";
+import { buildOrganizationSameAs } from "@/lib/seo/wikidata-sameas";
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
 import { careerImage } from "@/content/careers/careers-images";
-import { applicantCountryLabel, normalizeApplicantCountries } from "@/lib/careers/format";
+import {
+  applicantCountryLabel,
+  normalizeApplicantCountries,
+  salaryLabel,
+} from "@/lib/careers/format";
 import type { JobOffer } from "../../../prisma/generated/client";
 
 // Aligné sur le nœud Organization canonique (`seo.ts` `#organization`) : même
 // `@id` (résolution d'entité Google/LLM), même `name`, `logo` (affiché dans la
 // fiche Google for Jobs) et `sameAs` autoritatif (profil externe réel, pas la home).
-const HIRING_ORG = {
+export const HIRING_ORG = {
   "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,
-  name: "Axion-IA",
+  name: "Axion-IA.com",
   url: SITE_URL,
-  logo: `${SITE_URL}/opengraph-image`,
-  sameAs: ["https://www.linkedin.com/company/axion-ia-france"],
+  // Vrai logo carré (`BRAND_LOGO`, 512×512), pas la bannière OpenGraph 1200×630
+  // que Google for Jobs recadrait (audit SEO 2026-11-11, M3).
+  logo: BRAND_LOGO.url,
+  // Identique au layout (`seo.ts`) : même liste, même ordre, aucune dérive d'entité.
+  sameAs: [...buildOrganizationSameAs(), ...ORGANIZATION_SAME_AS],
 } as const;
 
 /**
@@ -62,6 +70,8 @@ export function buildJobPostingJsonLd(
    */
   options: { readonly formateurFreelance?: boolean } = {},
 ): Record<string, unknown> | null {
+  // Décision de Will (09/12/2026) : toute offre publiée reste une annonce, y compris
+  // « vivier » (recrutement permanent) et à commission. Seules les gardes ci-dessous coupent.
   // Garde-fou cohérent avec l'indexabilité : pas de JobPosting si non-publiée,
   // pourvue, noindex (tier≠1) ou expirée (sinon Google for Jobs indexe une offre
   // qu'on a voulu cacher/clôturer).
@@ -87,7 +97,7 @@ export function buildJobPostingJsonLd(
     description,
     identifier: {
       "@type": "PropertyValue",
-      name: "Axion-IA",
+      name: "Axion-IA.com",
       value: offer.slug,
     },
     datePosted: posted.toISOString(),
@@ -151,15 +161,23 @@ export function buildJobPostingJsonLd(
       jsonLd.applicantLocationRequirements = applicantLocationRequirements(offer, isFr);
     }
   } else if (offer.city) {
-    jsonLd.jobLocation = {
-      "@type": "Place",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: offer.city,
-        ...(offer.region ? { addressRegion: offer.region } : {}),
-        addressCountry: offer.country,
+    // Jamais la seule ville du siège : le poste est ouvert dans le pays entier
+    // (« France entière » côté texte visible) — un second lieu, le pays seul.
+    jsonLd.jobLocation = [
+      {
+        "@type": "Place",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: offer.city,
+          ...(offer.region ? { addressRegion: offer.region } : {}),
+          addressCountry: offer.country,
+        },
       },
-    };
+      {
+        "@type": "Place",
+        address: { "@type": "PostalAddress", addressCountry: offer.country },
+      },
+    ];
     // Hybride = présentiel + télétravail : signaler les DEUX à Google for Jobs
     // (Place ci-dessus + TELECOMMUTE), sinon Google ne remonte pas l'offre sur
     // les recherches « télétravail ».
@@ -171,16 +189,18 @@ export function buildJobPostingJsonLd(
     jsonLd.applicantLocationRequirements = applicantLocationRequirements(offer, isFr);
   }
 
-  // Rémunération : commission → incentiveCompensation ; sinon baseSalary
+  // Rémunération : baseSalary
   // (uniquement si fourchette renseignée ET affichée publiquement).
   if (options.formateurFreelance) {
     // Une mission confiée à un indépendant : CONTRACTOR seul, jamais de
     // salaire de base. Le tarif se lit dans la description de l'offre.
     jsonLd.employmentType = "CONTRACTOR";
   } else if (offer.isCommission) {
-    jsonLd.incentiveCompensation = isFr
-      ? "Rémunération à la commission, déplafonnée."
-      : "Uncapped commission-based pay.";
+    // Offre à commission : pas de salaire de base ; le texte visible dit « Commission
+    // déplafonnée » (`salaryLabel`), repris tel quel ici.
+    // Vigilance (plan N § 1.2) : une offre à commission balisée peut sortir du rapport Google
+    // (règle « affiliation/MLM ») sans erreur visible : surveiller la Search Console.
+    jsonLd.incentiveCompensation = salaryLabel(offer, isFr);
   } else if (offer.salaryVisible && (offer.salaryMin != null || offer.salaryMax != null)) {
     jsonLd.baseSalary = {
       "@type": "MonetaryAmount",

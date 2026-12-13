@@ -49,7 +49,7 @@ export const BEAUGENCY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Beaugency et dans le Val de Loire ?",
-      a: "Oui, Axion-IA intervient à Beaugency et dans tout le Val de Loire entre Orléans et Blois (Meung-sur-Loire, Mer, Cléry-Saint-André, Tavers). Couverture nationale, déplacement sur site inclus dans le forfait mission.",
+      a: "Oui, Axion-IA intervient à Beaugency et dans tout le Val de Loire entre Orléans et Blois (Meung-sur-Loire, Mer, Cléry-Saint-André, Tavers). Couverture nationale.",
     },
     {
       q: "Travaillez-vous avec les TPE commerçants et artisans de Beaugency ?",
@@ -65,7 +65,7 @@ export const BEAUGENCY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission sur site à Beaugency ?",
-      a: "Nos consultants se déplacent à Beaugency depuis Orléans (25 min A10) ou Paris (1h30 TGV+TER). Audit sur place : 4h sur site. Interventions : 1 à 5 jours selon le besoin.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Audit sur place : 4h sur site. Interventions : 1 à 5 jours selon le besoin.",
     },
   ],
 };

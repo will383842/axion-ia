@@ -1,4 +1,12 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+
+// Ces tests portent sur la FORME du JobPosting : on le suppose émis pour une offre
+// ouverte. La règle « un vivier n'émet aucun JobPosting » est dans offre-vivier.spec.ts.
+vi.mock("@/lib/careers/offre-ouverte", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/careers/offre-ouverte")>()),
+  estOffreExplicitementOuverte: () => true,
+  estOffreVivier: () => false,
+}));
 import { buildJobPostingJsonLd } from "../job-posting";
 import type { JobOffer } from "../../../../prisma/generated/client";
 
@@ -113,10 +121,11 @@ describe("buildJobPostingJsonLd", () => {
     expect(j.incentiveCompensation).toBeUndefined();
   });
 
-  it("utilise incentiveCompensation si commission (pas de baseSalary)", () => {
+  it("une offre à commission donne un JobPosting, sans salaire de base", () => {
     const j = buildJobPostingJsonLd(makeOffer({ isCommission: true }))!;
+    expect(j["@type"]).toBe("JobPosting");
     expect(j.baseSalary).toBeUndefined();
-    expect(j.incentiveCompensation).toBeTruthy();
+    expect(j.incentiveCompensation).toBe("Commission déplafonnée");
   });
 
   it("omet baseSalary si salaire masqué", () => {

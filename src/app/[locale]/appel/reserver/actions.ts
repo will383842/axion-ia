@@ -28,9 +28,14 @@
 
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import {
+  provenanceAcceptee,
+  provenanceDeLaReservation,
+  suiviSelonAccord,
+} from "@/lib/arrivee-accord";
 
 import { prevenir, signalerRepliPermanent } from "@/server/calendly/alertes-reservation";
-import { readUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
+import { readArriveeCookie, readUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/client-ip";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
@@ -48,19 +53,21 @@ import {
 } from "@/server/calendly/formulaire-reservation";
 import { deposerLaReprise } from "@/server/calendly/reprise-formulaire";
 import { resoudreEventTypePourReservation } from "@/server/calendly/availability";
+import { lireInterdiction } from "@/server/calendly/emails-bloques";
 import { reserverCreneau } from "@/server/calendly/reservation";
 import {
   lireChoixRendezVous,
   lireDepuis,
   lireSuiviArrivee,
   parametresDuChoix,
-  provenanceEnBloc,
   resoudreChoix,
   utmSourceParDefaut,
   avecParametre,
   lienDuCalendrier,
 } from "@/server/calendly/choix-rendez-vous";
 import { formatsProposes } from "@/server/calendly/types-reservables";
+import { enregistrerArrivee } from "@/server/calendly/arrivee-ecriture";
+import { enregistrerPageOrigine } from "@/server/calendly/page-origine-ecriture";
 
 /**
  * ## 🔴 DEUX QUOTAS, ET C'EST LA LEÇON D'UN DÉFAUT DÉJÀ PAYÉ
@@ -155,7 +162,12 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
   const depuis = lireDepuis(fd.get(CHAMP_DEPUIS));
   // Les UTM d'arrivée, recopiés par la page en champs cachés (L5a) : chaque
   // renvoi (erreur, drapeau éteint) les garde dans l'URL.
-  const suivi = lireSuiviArrivee(Object.fromEntries(fd.entries()));
+  // C7d : sans accord à la provenance, les `utm_*` recopiés par la page ne servent à rien, ni dans
+  // les liens de renvoi ni dans le bloc envoyé à Calendly (le formulaire peut avoir été forgé).
+  const jarAccord = await cookies();
+  const provenanceOk = provenanceAcceptee((nom) => jarAccord.get(nom)?.value);
+  const suiviBrut = lireSuiviArrivee(Object.fromEntries(fd.entries()));
+  const suivi = suiviSelonAccord(suiviBrut, provenanceOk) ?? suiviBrut;
   const params = parametresDuChoix(choix, depuis, suivi);
   // Le calendrier DU BON TYPE (`lienDuCalendrier`) : l'adresse historique pour les
   // deux types publics, la leur pour l'échange apporteur et le salon.
@@ -253,7 +265,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
     // La provenance en BLOC (L5a) : celle de l'arrivée recopiée par le
     // parcours si elle porte une UTM, sinon celle du cookie (réécrit à chaque
     // URL avec UTM, donc la DERNIÈRE vue). Jamais un mélange des deux.
-    ...provenanceEnBloc(suivi, utm),
+    ...provenanceDeLaReservation(suivi, utm, provenanceOk),
     // Le Tour France IA se reconnaît à sa source même sans campagne.
     utmSourceParDefaut: utmSourceParDefaut(choix),
     // Les formats DE CE TYPE, jugés comme la page du formulaire les a annoncés.
@@ -287,6 +299,25 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
     redirect(urlDuFormulaire(locale, debutBrut, params));
   }
 
+  // 2 bis. Adresse interdite : rien chez Calendly, quota intact, message neutre.
+  //        (`reserverCreneau` refuse aussi : filet pour les autres chemins.)
+  if ((await lireInterdiction(validation.demande.email)).interdit) {
+    await prevenir(
+      "reservation_email_bloque",
+      "info",
+      "bloque",
+      "Tentative de reservation par une adresse interdite (decision du 07/12/2026). " +
+        "Rien n'a ete ecrit chez Calendly. Adresse non recopiee ici.",
+    );
+    await replier(
+      locale,
+      debutBrut,
+      { [CHAMPS.debut]: "Ce créneau ne peut pas être réservé." },
+      validation.valeurs,
+      params,
+    );
+  }
+
   // 3. Quota de reservation, consomme SEULEMENT ici : la saisie est valide et
   //    on s'apprete a ecrire chez Calendly. Une tentative refusee plus haut ne
   //    l'a pas entame — voir le commentaire de `QUOTA_RESERVATION`.
@@ -307,6 +338,15 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
   const r = await reserverCreneau(validation.demande);
 
   if (r.ok) {
+    // C12 : l'article lu avant la réservation (attribution « au dernier article lu »). Éteint par
+    // défaut, jamais bloquant : la réservation est faite, une mesure manquée se tait.
+    await enregistrerPageOrigine({ eventUri: r.eventUri, po: suivi.po, choix });
+    // C7a : page et canal d'arrivée (cookie posé après « Accepter » seulement). Éteint par défaut,
+    // jamais bloquant, silencieux si la table n'est pas encore migrée.
+    await enregistrerArrivee({
+      eventUri: r.eventUri,
+      arrivee: readArriveeCookie(jar.get(UTM_COOKIE_NAME)?.value),
+    });
     if (!r.numeroTransmis) {
       // 🔴 LE CHAMP OBLIGATOIRE N'A SERVI À RIEN, ET C'EST LE GENRE DE PANNE
       // QUI NE SE VOIT PAS.
@@ -438,6 +478,16 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
 
     case "non_configure":
       redirect(calendrier);
+      break;
+
+    case "email_bloque":
+      await replier(
+        locale,
+        debutBrut,
+        { [CHAMPS.debut]: "Ce créneau ne peut pas être réservé." },
+        validation.valeurs,
+        params,
+      );
       break;
 
     case "portee_manquante":

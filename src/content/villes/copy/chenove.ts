@@ -49,7 +49,7 @@ export const CHENOVE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Chenôve et dans le sud dijonnais ?",
-      a: "Oui, Axion-IA intervient à Chenôve et dans toute l'agglomération dijonnaise sud (Marsannay-la-Côte, Longvic, Ouges, Perrigny-lès-Dijon). Nos consultants se déplacent depuis Dijon en 10 minutes via le tram T2.",
+      a: "Oui, Axion-IA intervient à Chenôve et dans toute l'agglomération dijonnaise sud (Marsannay-la-Côte, Longvic, Ouges, Perrigny-lès-Dijon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Chenôve  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const CHENOVE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA à Chenôve ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Chenôve ou en visio. Chaque mission inclut un livrable actionnable, un plan IA chiffré et un suivi post-mission de 30 jours.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Chenôve ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

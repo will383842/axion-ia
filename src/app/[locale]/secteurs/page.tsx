@@ -4,6 +4,7 @@ import Link from "next/link";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 
 import { routing, type Locale } from "@/i18n/routing";
 import { Container } from "@/components/layout/Container";
@@ -16,7 +17,6 @@ import { getRepresentativePageImage } from "@/lib/seo/page-images";
 import {
   buildProductMetadata,
   buildItemListJsonLd,
-  buildBreadcrumbJsonLd,
   buildCollectionPageJsonLd,
   buildPageImageGraphJsonLd,
   buildPrimaryImageOfPage,
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const isFr = locale === "fr";
   const title = isFr
-    ? "L'IA par secteur d'activité · cas d'usage métier · Axion-IA"
+    ? "L’IA par secteur d’activité : ce qu’elle change · Axion-IA"
     : "AI by business sector · industry use cases · Axion-IA";
   return {
     ...(await buildProductMetadata({
@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       path: "/secteurs",
       title,
       description: isFr
-        ? "L'intelligence artificielle appliquée à votre secteur : comptabilité, BTP, santé, juridique, commerce, industrie, RH, collectivités… Cas d'usage concrets, bénéfices chiffrés et feuille de route par métier."
+        ? "Comptabilité, BTP, santé, commerce, RH… Pour chaque métier, ce que l’IA change dans la journée. Choisissez votre secteur et voyez par où commencer."
         : "AI applied to your sector: accounting, construction, healthcare, legal, retail, industry, HR, public sector… Concrete use cases, quantified benefits and a roadmap per industry.",
     })),
     title: { absolute: title },
@@ -65,14 +65,6 @@ export default async function SecteursHub({ params }: Props) {
   const isFr = loc === "fr";
 
   const breadcrumbItems = [{ href: "/secteurs", label: isFr ? "Secteurs" : "Sectors" }];
-
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd({
-    locale: loc,
-    items: [
-      { name: isFr ? "Accueil" : "Home", href: "/" },
-      { name: isFr ? "Secteurs" : "Sectors", href: "/secteurs" },
-    ],
-  });
 
   // Image représentative (héro) : rendue à droite du h1 ET propagée au JSON-LD
   // ImageObject + sitemap images via le SSOT `page-images.ts` (même URL crawlable).
@@ -100,10 +92,10 @@ export default async function SecteursHub({ params }: Props) {
     locale: loc,
     path: "/secteurs",
     name: isFr
-      ? "L'IA par secteur d'activité · cas d'usage métier · Axion-IA"
+      ? "L’IA par secteur d’activité : ce qu’elle change · Axion-IA"
       : "AI by business sector · industry use cases · Axion-IA",
     description: isFr
-      ? "L'intelligence artificielle appliquée à votre secteur : comptabilité, BTP, santé, juridique, commerce, industrie, RH, collectivités… Cas d'usage concrets, bénéfices chiffrés et feuille de route par métier."
+      ? "Comptabilité, BTP, santé, commerce, RH… Pour chaque métier, ce que l’IA change dans la journée. Choisissez votre secteur et voyez par où commencer."
       : "AI applied to your sector: accounting, construction, healthcare, legal, retail, industry, HR, public sector… Concrete use cases, quantified benefits and a roadmap per industry.",
     speakable: true,
     ...(primaryImageOfPage ? { extra: { primaryImageOfPage } } : {}),
@@ -135,12 +127,12 @@ export default async function SecteursHub({ params }: Props) {
         eyebrow={isFr ? "Secteurs d'activité" : "Business sectors"}
         title={
           isFr
-            ? "L'IA concrète, dans le langage de votre métier."
+            ? "L’IA par secteur d’activité : ce qu’elle change dans votre métier"
             : "Practical AI, in the language of your trade."
         }
         description={
           isFr
-            ? "Chaque secteur a ses contraintes, son vocabulaire et ses gisements de temps. On part de vos cas d'usage réels — pas d'un discours générique — pour vous montrer où l'IA fait gagner du temps et de l'argent."
+            ? "Chaque métier a ses contraintes, son vocabulaire et ses tâches qui prennent du temps. Cette page rassemble nos secteurs, de l’artisanat aux collectivités, en passant par le BTP, la santé, le commerce et l’industrie. Choisissez le vôtre pour voir ce que l’IA y change, avec vos mots, et par où commencer."
             : "Every sector has its constraints, vocabulary and time sinks. We start from your real use cases — not a generic pitch — to show where AI saves time and money."
         }
         media={heroMedia}
@@ -211,14 +203,12 @@ export default async function SecteursHub({ params }: Props) {
         threshold={500}
       />
 
+      {/* Bloc « Infographies » : dernier bloc éditorial (page mince), sous la ligne de flottaison. */}
+      <InfographiesDeLaPage chemin="/fr/secteurs" locale={loc} />
+
       <JsonLd data={collectionPageJsonLd} />
-      <JsonLd data={breadcrumbJsonLd} />
       {secteursImagesJsonLd ? <JsonLd data={secteursImagesJsonLd} /> : null}
-      <JsonLd
-        data={itemListJsonLd}
-        strategy="afterInteractive"
-        scriptId="jsonld-secteurs-itemlist"
-      />
+      <JsonLd data={itemListJsonLd} scriptId="jsonld-secteurs-itemlist" />
     </>
   );
 }

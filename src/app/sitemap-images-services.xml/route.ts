@@ -40,8 +40,8 @@ import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 // base ni Redis (il lit un manifeste statique) et la réponse porte déjà
 // `SITEMAP_CACHE_HEADER` (max-age 3600) avec Cloudflare devant — le coût est
 // donc nul en pratique, et le drapeau suit désormais le conteneur, comme les
-// pages `/certification-qualiopi` et `/financement-opco-france-travail`
-// (toutes deux en `revalidate = 3600`).
+// page `/certification-qualiopi`
+// (en `revalidate = 3600`).
 //
 // ⚠️ Conséquence à connaître : après un changement de drapeau côté Coolify, ce
 // sitemap suit sous 1 h — pas immédiatement. C'est le même délai que les pages
@@ -94,6 +94,21 @@ export const revalidate = 3600;
 // relu au runtime, donc le geste côté Coolify produit son effet sous 1 h.
 const PAGES_RESERVEES_AUX_CERTIFIES = new Set(["/certification-qualiopi"]);
 
+// Pages servies en 301 (next.config, 2026-11) : une URL redirigée n'a pas à figurer dans un sitemap.
+// L'entrée reste dans le manifeste d'images (lu par images-declarees-vs-rendues.spec.ts).
+//
+// 2026-12-04 : `/cas-concrets` (301 → /methodologie, next.config) et `/audit/tpe-1-jour`
+// (`permanentRedirect` → /journee-ia) s'y ajoutent ; `/interventions/individuel` et
+// `/interventions/dirigeants` déclarent `/un-a-un` pour canonique (V2-08) : un sitemap ne liste
+// que des URL canoniques d'elles-mêmes. Mêmes entrées toujours dans le manifeste, non retirées.
+const PAGES_REDIRIGEES = new Set([
+  "/formations/entreprise",
+  "/cas-concrets",
+  "/audit/tpe-1-jour",
+  "/interventions/individuel",
+  "/interventions/dirigeants",
+]);
+
 // GEO-037 (audit GEO/AEO 2026-08-14) — cette licence n'est déclarée QUE sur les
 // images dont Axion-IA détient les droits (`origin` absent ou `"own"` dans le
 // manifeste). Les photos tierces curées localement (`origin: "unsplash"`) sont
@@ -115,6 +130,7 @@ export function GET(): Response {
     // Tant que la certification n'est pas obtenue, ces images (et leurs légendes
     // affirmatives) ne partent pas à l'indexation — cf. le bloc d'en-tête.
     if (!certifie && PAGES_RESERVEES_AUX_CERTIFIES.has(page.path)) continue;
+    if (PAGES_REDIRIGEES.has(page.path)) continue;
     const absPageUrl = `${SITE_URL}/fr${page.path === "/" ? "" : page.path}`;
     const imageBlocks = page.images.map((img) => {
       totalImages += 1;
@@ -137,7 +153,7 @@ export function GET(): Response {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <!-- ${urlBlocks.length} pages de services — ${totalImages} images -->
-  <!-- CC BY 4.0 — © 2026 Axion-IA — aiGenerated:true (AI Act art. 50) -->
+  <!-- CC BY 4.0 — © 2026 Axion-IA -->
   <!-- Les photos tierces (Unsplash) sont indexables mais NON licenciées : voir GEO-037 -->
 ${urlBlocks.join("\n")}
 </urlset>

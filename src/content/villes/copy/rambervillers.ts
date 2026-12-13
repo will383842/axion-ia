@@ -49,7 +49,7 @@ export const RAMBERVILLERS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Rambervillers ?",
-      a: "Oui, Axion-IA intervient à Rambervillers et dans toute la Plaine des Vosges (Épinal, Saint-Dié, Bruyères, Charmes). Consultants via gare SNCF Rambervillers ou RN420.",
+      a: "Oui, Axion-IA intervient à Rambervillers et dans toute la Plaine des Vosges (Épinal, Saint-Dié, Bruyères, Charmes).",
     },
     {
       q: "Travaillez-vous avec les PME céramique/faïence et bois ?",
@@ -65,7 +65,7 @@ export const RAMBERVILLERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Rambervillers ?",
-      a: "Nos consultants se déplacent via gare SNCF Rambervillers (ligne TER Lorraine) ou RN420/RD32. Épinal à 30 min, Saint-Dié à 35 min, Nancy à 1h.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

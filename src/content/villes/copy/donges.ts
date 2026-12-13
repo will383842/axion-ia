@@ -49,7 +49,7 @@ export const DONGES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Donges ?",
-      a: "Oui, Axion-IA intervient à Donges et tout l'estuaire de la Loire (Montoir-de-Bretagne, Saint-Nazaire, Trignac, Savenay). Couverture complète Loire-Atlantique, gare TER Donges desservie.",
+      a: "Oui, Axion-IA intervient à Donges et tout l'estuaire de la Loire (Montoir-de-Bretagne, Saint-Nazaire, Trignac, Savenay). Couverture complète Loire-Atlantique.",
     },
     {
       q: "Accompagnez-vous les PME sous-traitantes industrielles ?",
@@ -64,8 +64,8 @@ export const DONGES_COPY: VilleCopy = {
       a: "Oui, l'IA apporte des gains concrets au secteur industriel : maintenance prédictive, planification production, gestion qualité, traçabilité réglementaire. Adapté aux PME et sous-traitants de l'estuaire de la Loire.",
     },
     {
-      q: "Comment se passe une mission à Donges depuis Nantes ?",
-      a: "Nos consultants se déplacent à Donges depuis Nantes (45 min) ou Saint-Nazaire (15 min). Gare TER Donges desservie. Hébergement local pour missions multi-jours.",
+      q: "Comment se déroule une mission à Donges ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Donges, comme partout en France, ou à distance.",
     },
   ],
 };

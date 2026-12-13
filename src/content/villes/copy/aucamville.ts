@@ -14,9 +14,9 @@ export const AUCAMVILLE_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aucamville (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce détail",
   ecosystemFr:
-    "Aucamville est une commune résidentielle et commerçante du nord de Toulouse. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Proximité de la zone d'emploi nord toulousaine et de l'axe A62.",
+    "Aucamville est une commune résidentielle et commerçante du nord de Toulouse. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Proche de la zone d'emploi nord toulousaine.",
   ecosystemEn:
-    "Aucamville est une commune résidentielle et commerçante du nord de Toulouse. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Proximité de la zone d'emploi nord toulousaine et de l'axe A62.",
+    "Aucamville est une commune résidentielle et commerçante du nord de Toulouse. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Proche de la zone d'emploi nord toulousaine.",
   distancesFr:
     "Toulouse centre à 12 min (D4). Gare Matabiau à 15 min. Aéroport Toulouse-Blagnac à 20 min. Castelginest à 3 min. Fenouillet à 5 min.",
   distancesEn:
@@ -49,7 +49,7 @@ export const AUCAMVILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Aucamville ?",
-      a: "Oui, Axion-IA intervient à Aucamville et dans tout le nord de Toulouse (Castelginest, Fenouillet, Launaguet). Nos consultants se déplacent en 12 min depuis Toulouse.",
+      a: "Oui, Axion-IA intervient à Aucamville et dans tout le nord de Toulouse (Castelginest, Fenouillet, Launaguet). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Aucamville ?",
@@ -61,7 +61,7 @@ export const AUCAMVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Aucamville ?",
-      a: "Nos consultants se déplacent à Aucamville depuis Toulouse (12 min D4). Intervention 1 journée minimum, atelier pratique dans vos locaux.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique dans vos locaux.",
     },
     {
       q: "Proposez-vous du coaching individuel à Aucamville ?",

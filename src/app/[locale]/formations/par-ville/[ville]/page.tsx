@@ -16,6 +16,8 @@ interface Props {
   params: Promise<{ locale: string; ville: string }>;
 }
 
+// Renvoie [] : rien n'est prérendu, pour que la balise robots lise l'interrupteur
+// d'exécution (VILLES_PORTE_QUALITE_ACTIVE). Voir `buildStaticParams`.
 export const generateStaticParams = buildStaticParams;
 
 // ISR sur pSEO villes (P1-13).

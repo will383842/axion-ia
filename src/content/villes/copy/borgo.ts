@@ -49,7 +49,7 @@ export const BORGO_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Borgo et agglomération Bastia ?",
-      a: "Oui, Axion-IA intervient à Borgo et toute l'agglomération bastiaise (Bastia, Furiani, Biguglia, Lucciana). Nos consultants arrivent via l'aéroport Bastia-Poretta situé directement sur la commune (vols directs continent).",
+      a: "Oui, Axion-IA intervient à Borgo et toute l'agglomération bastiaise (Bastia, Furiani, Biguglia, Lucciana). L'aéroport Bastia-Poretta est situé directement sur la commune (vols directs continent).",
     },
     {
       q: "Travaillez-vous avec les entreprises de logistique et transport aérien ?",
@@ -64,8 +64,8 @@ export const BORGO_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP à Borgo et plaine orientale, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation pratique, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV, classification photos chantiers, gestion planning.",
     },
     {
-      q: "Comment se passe une mission en Corse depuis le continent ?",
-      a: "Nos consultants arrivent directement à l'aéroport Bastia-Poretta (sur la commune de Borgo, vols directs Paris/Lyon/Marseille/Nice). Borgo est à 5 min de l'aéroport.",
+      q: "Comment se déroule une mission en Corse ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place en Corse, comme partout en France, ou à distance.",
     },
   ],
 };

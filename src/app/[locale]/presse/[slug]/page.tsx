@@ -18,7 +18,7 @@
  *     publisher Axion-IA, image OG dynamique, mainEntityOfPage)
  *   - JSON-LD `BreadcrumbList` via `<Breadcrumbs>` (Home → Espace presse → Titre)
  *   - JSON-LD `WebPage` + `Speakable` cssSelector `[data-aeo="press-release-tldr"]`
- *   - Anti-doorway HCU 2024 : `robots: noindex` si body < 250 mots
+ *   - Anti-doorway HCU 2024 : `robots: noindex` si body < 60 mots et pas de PDF
  *   - Réutilisation `<Container>`, `<Breadcrumbs>`, `<JsonLd>`, `<AnswerCard>`,
  *     `<PressImageBank>`
  *   - Pas d'AiContentDisclaimer (les communiqués sont éditoriaux humains, pas IA)
@@ -49,6 +49,7 @@ import {
   getPublishedPressReleases,
 } from "@/server/press/queries";
 import { formatPressReleaseBody } from "@/server/press/format-body";
+import { communiqueIndexable, countWords, MIN_BODY_WORDS } from "@/server/press/indexabilite";
 import { fmtDate } from "@/lib/intl";
 
 interface Props {
@@ -70,22 +71,6 @@ export const revalidate = 3600;
  * `getPressReleaseBySlug() === null` → `notFound()` (vrai 404).
  */
 export const dynamicParams = true;
-
-/**
- * Seuil HCU 2024 anti-doorway : un communiqué de presse digne d'indexation
- * Google News + AI Overviews fait ≥ 60 mots cumulés (body). En dessous, on
- * noindex pour ne pas être pénalisé "thin content".
- *
- * 60 mots = baseline V1 calibrée sur les fixtures `press.ts` (les communiqués
- * Axion-IA V1 font 77-200 mots — minimum éditorial cohérent avec dek = 25-40
- * mots + body ≥ 60 mots). Les communiqués Phase 2+ visent 150-300 mots pour
- * profiter pleinement de Google Discover / Top Stories (signal Authority).
- */
-const MIN_BODY_WORDS = 60;
-
-function countWords(text: string): number {
-  return text.trim().split(/\s+/).filter(Boolean).length;
-}
 
 const TAG_LABEL_FR: Record<PressReleaseTag, string> = {
   launch: "Lancement",
@@ -121,8 +106,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Communiqué déjà résolu dans la locale (plat) — plus de release.fr/.en.
   const copy = release;
 
-  // Description ≤ 160 chars (cap SERP Google).
-  const desc = copy.dek.length > 160 ? `${copy.dek.slice(0, 157).trim()}…` : copy.dek;
+  // Description ≤ 155 caractères : au-delà, coupée à la dernière fin de phrase ≤ 155, sinon au
+  // dernier mot entier, sans « … » (règle V5b/V6a).
+  const desc = (() => {
+    const dek = copy.dek;
+    if (dek.length <= 155) return dek;
+    const fenetre = dek.slice(0, 155);
+    const finPhrase = Math.max(
+      fenetre.lastIndexOf(". "),
+      fenetre.lastIndexOf("! "),
+      fenetre.lastIndexOf("? "),
+      fenetre.endsWith(".") ? fenetre.length - 1 : -1,
+    );
+    if (finPhrase > 0) return fenetre.slice(0, finPhrase + 1).trim();
+    const dernierEspace = fenetre.lastIndexOf(" ");
+    return fenetre.slice(0, dernierEspace > 0 ? dernierEspace : 155).trim();
+  })();
 
   const meta = await buildProductMetadata({
     locale: loc,
@@ -136,7 +135,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   // Anti-doorway HCU 2024 : noindex si body < seuil. Les communiqués PDF (body
   // vide, contenu = le PDF embarqué) sont indexables → on saute le check.
-  if (!release.pdfUrl && countWords(copy.body) < MIN_BODY_WORDS) {
+  if (!communiqueIndexable(release)) {
     return {
       ...meta,
       robots: {
@@ -411,8 +410,8 @@ export default async function PressReleaseDetailPage({ params }: Props) {
             </h2>
             <p className="text-fg-soft mb-5 text-base leading-relaxed">
               {isFr
-                ? "Notre équipe répond aux journalistes sous 48 h ouvrées, en français et en anglais. Interviews, exclusivités sectorielles, vérification de chiffres : écrivez-nous directement."
-                : "Our team replies to journalists within 48 business hours, in French and English. Interviews, sector exclusives, fact-checking: reach out directly."}
+                ? "Notre équipe répond aux journalistes en français et en anglais. Interviews, exclusivités sectorielles, vérification de chiffres : écrivez-nous directement."
+                : "Our team replies to journalists in French and English. Interviews, sector exclusives, fact-checking: reach out directly."}
             </p>
             <div className="flex flex-wrap gap-3">
               <Button asChild size="lg" shape="pill">

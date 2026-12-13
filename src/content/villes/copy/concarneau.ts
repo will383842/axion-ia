@@ -36,8 +36,8 @@ export const CONCARNEAU_COPY: VilleCopy = {
       en: "À Concarneau, l'audit Axion-IA cible les conserveries, mareyeurs et hôtels-restaurants saisonniers : cartographie des tâches manuelles (saisie criée, facturation, devis, planning saisonnier) et chiffrage des automatisations rentables. Audit sur place 4h à partir de {{price:audit-flash|flat}} sur site.",
     },
     interventions: {
-      fr: "Nos interventions à Concarneau couvrent les TPE-PME du port de pêche et de la Ville Close : automatisation des bons de commande mareyage, devis chantiers navals, suivi des réservations hôtelières via OTA. Intervention essentielle dès {{price:intervention-4h|flat}}, équipe nationale déplacée sur site.",
-      en: "Nos interventions à Concarneau couvrent les TPE-PME du port de pêche et de la Ville Close : automatisation des bons de commande mareyage, devis chantiers navals, suivi des réservations hôtelières via OTA. Intervention essentielle dès {{price:intervention-4h|flat}}, équipe nationale déplacée sur site.",
+      fr: "Nos interventions à Concarneau couvrent les TPE-PME du port de pêche et de la Ville Close : automatisation des bons de commande mareyage, devis chantiers navals, suivi des réservations hôtelières via OTA. Intervention essentielle dès {{price:intervention-4h|flat}}, réalisée sur site.",
+      en: "Nos interventions à Concarneau couvrent les TPE-PME du port de pêche et de la Ville Close : automatisation des bons de commande mareyage, devis chantiers navals, suivi des réservations hôtelières via OTA. Intervention essentielle dès {{price:intervention-4h|flat}}, réalisée sur site.",
     },
     implementation: {
       fr: "L'implémentation à Concarneau s'adresse aux PME de l'agroalimentaire et de l'industrie navale qui veulent un outil IA codé sur mesure (Python/Node), hébergé en France, sans abonnement Zapier ou Make. Dès {{price:impl-poc|entry}}, code livré et documenté.",
@@ -72,7 +72,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native depuis nos bureaux : boutique e-commerce de produits de la mer, réservation directe pour l'hôtellerie de la Ville Close, chatbot RAG multilingue, recherche sémantique, agents de saisie et d'automatisation. Démos hebdomadaires en visio, code versionné et lisible.",
+              "Greffe IA sur l'existant ou build IA-native, sur place ou à distance : boutique e-commerce de produits de la mer, réservation directe pour l'hôtellerie de la Ville Close, chatbot RAG multilingue, recherche sémantique, agents de saisie et d'automatisation. Démos hebdomadaires en visio, code versionné et lisible.",
           },
           {
             step: "Recette + mise en ligne",
@@ -158,7 +158,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native depuis nos bureaux : boutique e-commerce de produits de la mer, réservation directe pour l'hôtellerie de la Ville Close, chatbot RAG multilingue, recherche sémantique, agents de saisie et d'automatisation. Démos hebdomadaires en visio, code versionné et lisible.",
+              "Greffe IA sur l'existant ou build IA-native, sur place ou à distance : boutique e-commerce de produits de la mer, réservation directe pour l'hôtellerie de la Ville Close, chatbot RAG multilingue, recherche sémantique, agents de saisie et d'automatisation. Démos hebdomadaires en visio, code versionné et lisible.",
           },
           {
             step: "Recette + mise en ligne",
@@ -228,7 +228,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs d'Axion-IA pour une intervention IA à Concarneau ?",
-      a: "L'Audit sur place 4h démarre à {{price:audit-flash|flat}}, l'intervention essentielle sur site à {{price:intervention-4h|flat}}, et une implémentation codée sur mesure à {{price:impl-poc|entry}}. Les tarifs sont publiés sur axion-ia.com/tarifs et identiques en Finistère.",
+      a: "L'Audit sur place 4h démarre à {{price:audit-flash|flat}}, l'intervention essentielle sur site à {{price:intervention-4h|flat}}, et une implémentation codée sur mesure à {{price:impl-poc|entry}}. Les tarifs sont publiés sur axion-ia.com/tarifs.",
     },
     {
       q: "Axion-IA se déplace-t-il dans les communes limitrophes de Concarneau ?",

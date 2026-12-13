@@ -1,17 +1,18 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
+import { BOTS_BLOQUES } from "@/lib/seo/robots-agents";
 
-// Doctrine AI bots 2026 (révisée Will 2026-06-22 — « bloquer training / garder citation ») :
-// - ALLOW les LLM bots de SEARCH/CITATION (visibilité AEO/GEO + citations directes)
-// - DISALLOW les LLM bots de TRAINING (le contenu éditorial n'a pas à entraîner
-//   gratuitement les modèles ; les bots de citation sont DISTINCTS des bots de
-//   training, donc bloquer le training ne coûte AUCUNE citation)
-// - DISALLOW les scrapers parasites sans valeur retour (omgili, Diffbot…)
-//
-// Pourquoi sans perte de citation : OAI-SearchBot (≠ GPTBot), Claude-Web/
-// Claude-SearchBot (≠ ClaudeBot), PerplexityBot, Bingbot crawlent pour CITER.
-// Les AI Overviews Google citent via l'index Search (Googlebot), PAS via
-// Google-Extended → bloquer Google-Extended ne retire pas des AI Overviews.
+// Doctrine AI bots — décision de Williams du 09/11/2026 : « être cité par les IA »
+// (option A « cité partout »). Remplace la doctrine du 22/06/2026 « bloquer le
+// training, garder la citation ».
+// - AUCUN robot d'IA n'est nommé : GPTBot, ClaudeBot, anthropic-ai, Google-Extended,
+//   CCBot, Applebot-Extended, OAI-SearchBot, Claude-SearchBot, PerplexityBot, etc.
+//   héritent tous du groupe `User-agent: *`. Pour un organisme de formation encore
+//   peu connu, être dans les données d'entraînement est un gain, pas une perte.
+// - Seuls les scrapers parasites sans valeur retour (Bytespider, omgili, Diffbot)
+//   restent en `Disallow: /`.
+// - Pas de groupe Bingbot ni de `crawl-delay`, pas de directive `Host:` (lue
+//   seulement par Yandex).
 const COMMON_DISALLOW = [
   "/api/",
   "/_next/",
@@ -30,6 +31,9 @@ const COMMON_DISALLOW = [
   // Surfaces privées / utilisateur authentifié : pas d'indexation.
   "/mes-donnees/",
   "/fr/mes-donnees/",
+  // Pages équipe PRIVÉES (lien personnel : questionnaire et retrait), aussi noindex et hors sitemap.
+  "/*/equipe/questionnaire/",
+  "/*/equipe/retrait/",
   "/en/my-data/",
   // Espace admin obfuscé par ADMIN_URL_PREFIX, mais wildcard `/admin*`
   // bloque les conventions usuelles (admin / fr/admin / en/admin) au cas où
@@ -52,6 +56,38 @@ const COMMON_DISALLOW = [
   // Disallow longest-match > Allow `/` : empêche Googlebot-Image de les fetcher.
   // Les logos restent visibles pour les visiteurs (le navigateur ignore robots.txt).
   "/logos/clients/",
+  // PIÈGE À ROBOTS /appel (2026-11-20, Cloudflare AI Crawl Control) : 548 580 des
+  // 628 610 requêtes de robots d'IA en 7 jours visaient `/fr/appel/reserver`.
+  // Chaque créneau du calendrier est un lien unique (`?debut=<instant>&rdv&depuis
+  // &utm_*`), renouvelé tous les quarts d'heure sur un horizon de 32 jours ; un
+  // créneau expiré répond 307 vers `/appel?…`, qui émet une nouvelle fournée de
+  // créneaux. Les variantes à paramètres de `/appel` (UTM libres, `depuis`) la
+  // multiplient encore. Aucune de ces URL n'est un document : ce sont des étapes
+  // de transaction, toutes déjà en `noindex`.
+  //
+  // 🔑 Ne bloque NI `/fr/appel`, NI ses variantes à paramètres SIMPLES
+  // (`/fr/appel?depuis=entete`, `?rdv=diagnostic&depuis=pied` : cibles des CTA
+  // d'en-tête et de pied de page de tout le site, dont le canonical consolide la
+  // page de conversion), NI les pages d'offre nues (`/fr/appel/<type>`). Dans
+  // robots.txt, `?` est littéral. Seuls les paramètres LIBRES (`utm_*`, `ref=`),
+  // qui viennent de liens externes, sont fermés. L'espace infini, ce sont les
+  // créneaux : `/*/appel/reserver` et `/reporter`.
+  // Variante EN (`/*/book-a-call`) : `/en/*` répond 301 vers FR tant que
+  // EN_LOCALE_ENABLED n'est pas rétabli ; à ce moment-là, ajouter
+  // `/*/book-a-call?*utm_` et `/*/book-a-call?*ref=`.
+  "/*/appel/reserver",
+  "/*/appel/reporter",
+  "/*/appel/annuler",
+  "/*/appel/confirme",
+  "/*/appel?*utm_",
+  "/*/appel?*ref=",
+  "/*/appel/*?",
+  // H1 (exploration des robots, 2026-12) : `?_rsc=` / `&_rsc=` sont les requêtes
+  // de données de navigation (React Server Components) émises par le préfetch des
+  // <Link> ; ce ne sont pas des pages. Les variantes `?depuis=` de `/appel` restent
+  // explorables (liens du pied de page et de l'en-tête) : la canonique les consolide.
+  "/*?_rsc=",
+  "/*&_rsc=",
 ];
 
 // Audit GSC 2026-05-18 — "Bloquée par robots.txt" sur `/api/og?title=...`.
@@ -86,7 +122,7 @@ const COMMON_DISALLOW = [
 // ressources : Googlebot rend la page pour l'évaluer, et sans feuille de style ni
 // script il la voit cassée (mise en page, contenu injecté, Core Web Vitals).
 // C'est un risque bien plus documenté et bien plus concret que la question
-// `Google-Extended` (cf. commentaire l.13-14). Longest-match : cet `Allow`
+// de l'entraînement des IA. Longest-match : cet `Allow`
 // l'emporte sur le `Disallow: /_next/`, sans rouvrir `/_next/data` ni le reste.
 // AUDIT GEO/AEO — `/api/markdown/` AJOUTÉ (verrou n°2 de l'audit du 2026-07-20,
 // resté ouvert).
@@ -102,13 +138,7 @@ const COMMON_DISALLOW = [
 // contenu qu'aucun crawler respectueux n'avait le droit de lire — les deux
 // fichiers se contredisaient, et c'est le silencieux qui gagnait.
 //
-// 🔴 CE CORRECTIF NE TOUCHE PAS À LA DOCTRINE `Google-Extended` (cf. l.4-14).
-// `COMMON_ALLOW` n'est distribué qu'aux blocs AUTORISÉS (`*`, Bingbot, bots de
-// citation). Les bots d'entraînement ont `disallow: "/"` SANS liste d'`allow`,
-// et robots.txt fait correspondre un agent à son groupe le PLUS SPÉCIFIQUE :
-// GPTBot, ClaudeBot, anthropic-ai, Google-Extended et Applebot-Extended restent
-// intégralement bloqués. Le correctif SERT la doctrine « bloquer training,
-// garder citation » au lieu de la contredire.
+// Tous les robots (IA comprises) héritent du groupe `*` : cet Allow vaut pour eux.
 //
 // Longest-match : cet `Allow` l'emporte sur `Disallow: /api/`, exactement comme
 // `/api/og` et `/api/avis/photo` ci-dessus, sans rouvrir `/api/auth`,
@@ -127,10 +157,12 @@ const COMMON_DISALLOW = [
 // ces deux routes, toutes deux publiques — mais le préfixe autoriserait par
 // avance toute route future ajoutée sous ce dossier, y compris une route
 // d'écriture ou d'administration. On n'ouvre que ce qu'on a vérifié.
+// `/api/equipe/photo/` : photos des pages des collaborateurs EN LIGNE (la route rend 404 sinon). À garder après C1b : les fiches hors catégorie « apporteur » et la console servent encore leurs photos ici.
 const COMMON_ALLOW = [
   "/",
   "/api/og",
   "/api/avis/photo",
+  "/api/equipe/photo/",
   "/api/markdown/",
   "/api/observatoire/export-csv",
   "/api/observatoire/export-json",
@@ -138,46 +170,8 @@ const COMMON_ALLOW = [
   "/_next/static",
 ];
 
-const AI_BOTS_ALLOWED = [
-  // SEARCH / CITATION uniquement (ces UA citent, ils n'entraînent pas) :
-  "OAI-SearchBot", // ChatGPT Search (≠ GPTBot training)
-  "ChatGPT-User", // ChatGPT browsing (action utilisateur)
-  "Claude-Web", // Claude.ai citations
-  "Claude-SearchBot", // Anthropic search/citation (UA distinct du ClaudeBot training)
-  "PerplexityBot", // Perplexity
-  "Perplexity-User", // Perplexity browsing
-  "Mistral-User", // Mistral chat
-  "Bingbot", // Bing + Copilot
-  "Meta-ExternalAgent", // Meta AI
-  // City Domination 2026-05-18 P1-3 (audit A6 P1-B) — visibilité YandexGPT +
-  // Yandex Neuro Europe Est. Yandex couvre ~50 M users russophones (Russie,
-  // Biélorussie, Kazakhstan, francophone Europe Est). Couverture wildcard `*`
-  // y donnait déjà accès, mais déclaration explicite cohérente avec doctrine
-  // « ALLOW search + answer engines ».
-  "YandexBot",
-  // Audit GEO/AEO 2026-05-20 — déclaration explicite Googlebot-Image pour indexation
-  // des images marketing (visibilité Google Images). Déjà couvert par la règle `*`
-  // mais explicite pour cohérence avec la doctrine AI bots.
-  "Googlebot-Image",
-];
-
-// Bots de TRAINING LLM — bloqués (doctrine 2026-06-22 : protéger le contenu
-// éditorial de l'entraînement gratuit, sans perdre les citations qui passent
-// par les UA de search ci-dessus).
-const AI_BOTS_TRAINING_DISALLOWED = [
-  "GPTBot", // OpenAI training
-  "ClaudeBot", // Anthropic training
-  "anthropic-ai", // legacy Anthropic training
-  "Google-Extended", // Google AI training (Gemini) — ≠ Googlebot (Search/AI Overviews)
-  "Applebot-Extended", // Apple Intelligence training — ≠ Applebot (Search)
-];
-
-const AI_BOTS_DISALLOWED = [
-  "CCBot", // CommonCrawl indiscriminé
-  "Bytespider", // TikTok
-  "omgili", // scraper parasite
-  "Diffbot", // scraper SaaS sans retour
-];
+// Scrapers parasites sans valeur retour : seuls robots bloqués. Liste partagée avec
+// `ai.txt` (src/lib/seo/robots-agents.ts) pour que les deux fichiers ne divergent plus.
 
 export default function robots(): MetadataRoute.Robots {
   // EN locale désactivé : neutralisation par 301 1-hop UNIQUEMENT (proxy.ts → mapEnToFr).
@@ -197,26 +191,10 @@ export default function robots(): MetadataRoute.Robots {
         allow: COMMON_ALLOW,
         disallow: dynamicDisallow,
       },
-      // P1-16 audit indexation 2026-05-15 — Bingbot Crawl-delay 1 s.
-      // Bingbot est historiquement 10× plus agressif que Googlebot. Sur ~13K
-      // routes pSEO villes + factory 100/jour, sans throttle, il peut écraser
-      // l'origin Coolify (cache MISS prolongé observé prod). Le delay 1s reste
-      // safe pour le ranking (Bing tolère jusqu'à 30s).
       {
-        userAgent: "Bingbot",
-        allow: COMMON_ALLOW,
-        disallow: dynamicDisallow,
-        crawlDelay: 1,
-      },
-      ...AI_BOTS_ALLOWED.filter((u) => u !== "Bingbot").map((userAgent) => ({
-        userAgent,
-        allow: COMMON_ALLOW,
-        disallow: dynamicDisallow,
-      })),
-      ...[...AI_BOTS_TRAINING_DISALLOWED, ...AI_BOTS_DISALLOWED].map((userAgent) => ({
-        userAgent,
+        userAgent: [...BOTS_BLOQUES],
         disallow: "/",
-      })),
+      },
     ],
     // /sitemap-index.xml = root sitemap-index listing all sub-sitemaps emitted
     // via `generateSitemaps()` in `app/sitemap.ts`. Next 16 reserves /sitemap.xml
@@ -225,6 +203,5 @@ export default function robots(): MetadataRoute.Robots {
     // via `app/sitemap-index.xml/route.ts`. Googlebot follows this directive
     // and discovers the ~17 500 SSG routes through the indexed sub-sitemaps.
     sitemap: `${SITE_URL}/sitemap-index.xml`,
-    host: SITE_URL,
   };
 }

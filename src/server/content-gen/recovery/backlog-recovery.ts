@@ -39,10 +39,14 @@
  * - Fail-open : toute erreur est journalisée sans interrompre le tick.
  */
 
+import { estJobEssaiClaude } from "../essai-claude";
 import type { Queue } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { resolveReenqueueAction, type BullJobState } from "../queue/reenqueue-policy";
 import { isAutoRetryable, isTopicStillFresh } from "./failure-classifier";
+import { PREFIXE_CLE_PLAN_365 } from "../plan-365/plan-365";
+import { idTacheRelecture, replierEnRelectureHumaine } from "../chaine/branchement/repli-depot-io";
+import { PREFIXE_INTERROMPU_FIGE } from "../plan-365/reprise";
 
 /** Réglages de la reprise, surchargeables via la clé ContentGenConfig `backlog_recovery`. */
 export interface BacklogRecoverySettings {
@@ -241,6 +245,9 @@ export async function requeueContentGenJob(
     readonly retryCount: number;
   },
 ): Promise<boolean> {
+  // Un brouillon d'essai (script essai-blog-claude-brouillon) ne se rejoue JAMAIS : le worker
+  // le régénérerait via OpenAI puis le publierait seul. Point commun de tous les rejeux.
+  if (estJobEssaiClaude({ inputPayload: job.inputPayload })) return false;
   const jobId = `gen-${job.id}`;
   const existing = await queue.getJob(jobId);
   const state = existing ? ((await existing.getState()) as BullJobState) : null;
@@ -343,7 +350,14 @@ export async function drainFailedJobs(
   // La page suivante commence donc à `scanned - requeued`.
   const PAGE_SIZE = Math.max(budget * 6, 100);
   const MAX_SCAN_PER_TICK = 600;
-  const candidatesWhere = { status: "failed", retryCount: { lt: settings.maxRetries } } as const;
+  // Les sujets du plan 365 ont leur PROPRE reprise (plan-365/reprise.ts) : prioritaire, bornée par
+  // la place du jour, et visible en console quand elle abandonne. Le drain générique les ignore
+  // pour ne pas doubler cette reprise ni contourner la cadence du plan.
+  const candidatesWhere = {
+    status: "failed",
+    retryCount: { lt: settings.maxRetries },
+    NOT: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
+  } as const;
   const candidatesSelect = {
     id: true,
     contentType: true,
@@ -581,6 +595,8 @@ export async function sweepStuckJobs(
       inputPayload: true,
       retryCount: true,
       status: true,
+      idempotencyKey: true,
+      createdBy: true,
     },
   });
 
@@ -588,6 +604,60 @@ export async function sweepStuckJobs(
   let skipped = 0;
   let closed = 0;
   for (const job of stuck) {
+    // -1. Dépôt manuel (article rédigé hors de l'application) : un texte humain n'est JAMAIS régénéré
+    //     ni clos « figé ». `running_qa` = la chaîne le relit (tâche `chaine-relecture-<id>`) : tant
+    //     que cette tâche est vivante, il est en vol ; sinon il part en relecture humaine (fiche).
+    if (job.createdBy === "depot-manuel") {
+      try {
+        const tache = await queue.getJob(idTacheRelecture(job.id));
+        const etat = tache ? await tache.getState() : null;
+        if (
+          etat === "waiting" ||
+          etat === "active" ||
+          etat === "delayed" ||
+          etat === "prioritized"
+        ) {
+          skipped++;
+        } else if (
+          job.status === "running_qa" &&
+          (await replierEnRelectureHumaine(job.id, "chaine_relecture_figee"))
+        ) {
+          closed++;
+        } else {
+          skipped++;
+        }
+      } catch (err) {
+        skipped++;
+        console.warn(
+          `[backlog-recovery] dépôt figé non traité job=${job.id}:`,
+          err instanceof Error ? err.message : err,
+        );
+      }
+      continue;
+    }
+
+    // 0. Sujet du plan 365 : jamais remis en file ici (ce serait hors du compteur des 5 par jour
+    //    et sans contrôle du budget, avec le plafond d'essais générique). On le passe en `failed`
+    //    avec un motif que la reprise DU PLAN reconnaît : elle le reprend sous le verrou du jour
+    //    et le budget, avec ses 6 essais. Clore ne dépense rien : indépendant du budget partagé.
+    if ((job.idempotencyKey ?? "").startsWith(PREFIXE_CLE_PLAN_365)) {
+      try {
+        const ok = await closeStuckJob(queue, job.id, {
+          status: "failed",
+          reason: `${PREFIXE_INTERROMPU_FIGE}resté ${job.status} sans exécutant`,
+        });
+        if (ok) closed++;
+        else skipped++;
+      } catch (err) {
+        skipped++;
+        console.warn(
+          `[backlog-recovery] job du plan 365 figé non repris job=${job.id}:`,
+          err instanceof Error ? err.message : err,
+        );
+      }
+      continue;
+    }
+
     // 1. Irrécupérable → état terminal. Volontairement AVANT le contrôle de
     //    budget et sans `break` : clore ne déclenche aucun appel provider, donc
     //    ne dépense rien. Un budget serré ne doit pas laisser la tête de fenêtre

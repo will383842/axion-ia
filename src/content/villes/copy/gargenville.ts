@@ -49,7 +49,7 @@ export const GARGENVILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Gargenville et dans le Mantois ?",
-      a: "Oui, Axion-IA intervient à Gargenville et dans tout le bassin Mantois (Mantes-la-Jolie à 10 min, Issou, Limay, Porcheville, Poissy à 20 min). Couverture ouest Yvelines et accès direct Paris Saint-Lazare via Transilien J (50 min).",
+      a: "Oui, Axion-IA intervient à Gargenville et dans tout le bassin Mantois (Mantes-la-Jolie, Issou, Limay, Porcheville, Poissy), avec une couverture de l'ouest des Yvelines.",
     },
     {
       q: "Accompagnez-vous les artisans et TPE à Gargenville ?",
@@ -61,7 +61,7 @@ export const GARGENVILLE_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous en présentiel à Gargenville ?",
-      a: "Oui, nos consultants se déplacent à Gargenville depuis Paris (55 min Transilien J). Interventions sur site dans vos locaux ou en format hybride visio + présentiel.",
+      a: "Oui. Nous intervenons partout en France, sur place ou à distance. Interventions sur site dans vos locaux ou en format hybride visio + présentiel.",
     },
     {
       q: "Quels cas IA pour les PME de services du Mantois ?",

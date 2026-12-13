@@ -34,6 +34,7 @@ const ROUTING: Record<NotificationCategory, RoutingEntry> = {
   VIDEO_EDITOR_APPLICATION_RECEIVED: { channels: ["telegram"], severity: "info" },
   COMMERCIAL_APPLICATION_RECEIVED: { channels: ["telegram"], severity: "info" },
   REVIEW_SUBMITTED: { channels: ["telegram"], severity: "info" },
+  COLLABORATOR_REVIEW_SUBMITTED: { channels: ["telegram"], severity: "info" },
   // Demande de tournage podcast (2026-07-21) — lead entrant, Telegram groupe
   // « Messages ». `rateLimitPerHour` volontairement absent : le volume attendu
   // est faible et le rate-limit IP côté Server Action suffit.
@@ -84,7 +85,8 @@ const ROUTING: Record<NotificationCategory, RoutingEntry> = {
   // --- Reply admin (Chantier 5) — décision Will figée : pas de notif ---
   ADMIN_REPLIED_TO_SUBMISSION: { channels: [], severity: "info" },
   // --- Réponse entrante d'un candidat apporteur (2026-09-27) ---
-  APPORTEUR_REPLIED: { channels: ["telegram"], severity: "info" },
+  // `warn` : le message SONNE (`info` part en silencieux). Salon « 💬 Message apporteur ».
+  APPORTEUR_REPLIED: { channels: ["telegram"], severity: "warn" },
   CANDIDAT_REPLIED: { channels: ["telegram"], severity: "info" },
   TRAINER_DOSSIER_RECU: { channels: ["telegram"], severity: "info" },
   // Questionnaire avant audit (2026-10-26) : une réponse SONNE (warn), le suivi est silencieux
@@ -149,10 +151,50 @@ const ROUTING: Record<NotificationCategory, RoutingEntry> = {
   // silencieux (`info` seul l'est) : un délai légal de 72 h court.
   // Pas de `rateLimitPerHour` : un message par incident et par palier, au plus.
   DATA_INCIDENT_ALERT: { channels: ["telegram"], severity: "warn" },
+
+  // --- Réponse écrite à la main qui n'est pas arrivée (lot L4b, 2026-12) ---
+  //
+  // `warn` : jamais silencieux (`info` seul l'est). Le dédoublonnage vient de l'appelant (clé
+  // `reponse-non-remise:<id>:<nature>`) ; le plafond horaire n'est qu'une seconde ceinture contre
+  // une campagne qui rebondirait en masse.
+  REPONSE_NON_REMISE: { channels: ["telegram"], severity: "warn", rateLimitPerHour: 30 },
+
+  // --- Réponse reçue d'une personne qui a écrit par le site (lot L5c, 2026-12) ---
+  //
+  // `warn` : jamais silencieux. Le dédoublonnage vient de l'appelant (clé `contact-replied:<id>`) ;
+  // le plafond horaire n'est qu'une ceinture contre un rattrapage massif.
+  CONTACT_REPLIED: { channels: ["telegram"], severity: "warn", rateLimitPerHour: 60 },
 };
 
+/**
+ * Catégories MUETTES (décision du fondateur, 14/11/2026) : candidatures, recrutement,
+ * formateurs et apporteurs n'envoient plus aucune alerte (sauf la réponse e-mail d'un apporteur,
+ * rallumée le 2026-12-09 vers le salon « Message apporteur »). La table `ROUTING` reste
+ * intacte : pour rallumer une catégorie, retirer sa ligne de cette liste.
+ *
+ * Exceptions volontaires, qui gardent leur route : `TRAINER_CHANGEMENT_DEMANDE` (garde
+ * anti-fraude au changement de coordonnées) et `CANDIDAT_SELF_ERASED` (effacement demandé
+ * par la personne : le fondateur est alerté et décide).
+ */
+export const CATEGORIES_SANS_ALERTE: ReadonlySet<NotificationCategory> =
+  new Set<NotificationCategory>([
+    "JOB_APPLICATION_RECEIVED",
+    "RECRUITMENT_RECEIVED",
+    "JOB_OFFERS_STALE",
+    "JOB_APPLICATIONS_STALE",
+    "CANDIDAT_REPLIED",
+    "TRAINER_DOSSIER_RECU",
+    "TRAINER_PIECE_DEPOSEE",
+    "FORMATEUR_REPLIED",
+    "VIDEO_EDITOR_APPLICATION_RECEIVED",
+    "COMMERCIAL_APPLICATION_RECEIVED",
+    // `APPORTEUR_REPLIED` RALLUMÉ le 2026-12-09 (décision de Will) : salon « 💬 Message apporteur »,
+    // qui sonne dès qu'un apporteur écrit.
+  ]);
+
 export function getRouting(category: NotificationCategory): RoutingEntry {
-  return ROUTING[category];
+  const entry = ROUTING[category];
+  return CATEGORIES_SANS_ALERTE.has(category) ? { ...entry, channels: [] } : entry;
 }
 
 /** Décide si on dispatch sync ou async. */
@@ -192,6 +234,16 @@ export type TelegramGroup =
   | "questionnaire-audit"
   // Tour France IA (2026-10-29) : mini-demandes et villes ouvertes.
   | "tour"
+  // Réseau d'apporteurs (2026-11-27) : signature et contresignature d'un contrat. Aucune
+  // catégorie du hub n'y mène : les messages partent de `apporteurs-reseau/alerte-telegram.ts`.
+  | "apporteurs"
+  // Réseau d'apporteurs — ENTREPRISE PRÉSENTÉE : salon DISTINCT de celui de la
+  // signature/contresignature. Aucune catégorie du hub n'y mène non plus.
+  | "presentations"
+  // Réseau d'apporteurs — MESSAGE REÇU (2026-12-09) : salon « 💬 Message apporteur », qui SONNE.
+  // Reçoit la réponse e-mail d'un apporteur (catégorie `APPORTEUR_REPLIED`) ; la demande d'aide
+  // de l'espace y part depuis `apporteurs-reseau/demande-aide.ts`.
+  | "messages-apporteurs"
   | "system";
 
 /**
@@ -220,6 +272,13 @@ const CATEGORY_GROUP: Record<NotificationCategory, TelegramGroup> = {
   CLIENT_CALL_BOOKED: "clients",
   CLIENT_CALL_CANCELED: "clients",
   CLIENT_CALL_RESCHEDULED: "clients",
+  // Réponse manuelle non arrivée (L4b) : salon « Clients » MAIS gabarit allégé, sans aucune donnée
+  // personnelle. Ce n'est PAS une `CategorieClient` : jamais le message complet ni le doublon privé
+  // (voir `REPLI_REPONSE_NON_REMISE`).
+  REPONSE_NON_REMISE: "clients",
+  // Réponse reçue d'une personne (L5c) : même règle — salon « Clients », gabarit allégé, aucune
+  // donnée personnelle (voir `REPLI_CONTACT_REPLIED`).
+  CONTACT_REPLIED: "clients",
 
   // 📅 Calendly — les rendez-vous qui ne sont PAS des clients : candidats
   // apporteurs et formateurs (décision Will 15/10).
@@ -252,14 +311,14 @@ const CATEGORY_GROUP: Record<NotificationCategory, TelegramGroup> = {
   // call-site (`videoEditorNotificationCategory`), pas ici.
   VIDEO_EDITOR_APPLICATION_RECEIVED: "monteur-video",
 
-  // 🧲 Commercial Mémo — les candidatures commerciales du tunnel sans CV
+  // 🧲 Commercial Mémo (alertes coupées le 14/11, décision du fondateur) — les candidatures commerciales du tunnel sans CV
   // `/devenir-commercial-ia/candidature` (annonce Mémorial de l'Isère) SEULEMENT,
   // dans leur propre salon (même logique que le monteur vidéo : une campagne de
   // recrutement = un fil, jamais mélangée aux autres candidatures).
   COMMERCIAL_APPLICATION_RECEIVED: "commercial-memo",
   // La réponse d'un candidat apporteur à son invitation (2026-09-27) : même
   // fil que sa candidature — c'est la suite de la même conversation.
-  APPORTEUR_REPLIED: "commercial-memo",
+  APPORTEUR_REPLIED: "messages-apporteurs",
 
   // 📰 Presse
   PRESS_REQUEST_SUBMITTED: "presse",
@@ -269,6 +328,7 @@ const CATEGORY_GROUP: Record<NotificationCategory, TelegramGroup> = {
 
   // ⭐ Avis clients — sortent du groupe Système, où ils n'avaient rien à faire.
   REVIEW_SUBMITTED: "avis",
+  COLLABORATOR_REVIEW_SUBMITTED: "avis",
 
   // 💬 Messages — le reste de ce qu'écrit un humain. (Le formulaire de contact
   // et le support client sont partis au salon « Clients » le 15/10.)
@@ -362,6 +422,20 @@ const REPLI_CLIENTS: Record<CategorieClient, Exclude<TelegramGroup, "clients">> 
   CLIENT_CALL_RESCHEDULED: "calendly",
 };
 
+/**
+ * Route de la « réponse non arrivée » AVANT le salon « Clients » (L4b) : celle qu'elle reprend tant
+ * que `TELEGRAM_CHAT_ID_CLIENTS` n'est pas posé, pour ne rien perdre. Les réponses manuelles
+ * partent depuis l'écran des messages : même repli que le formulaire de contact.
+ */
+const REPLI_REPONSE_NON_REMISE: Exclude<TelegramGroup, "clients"> = "messages";
+
+/**
+ * Route de la « réponse reçue d'une personne » AVANT le salon « Clients » (L5c) : le salon des
+ * messages, comme le formulaire de contact dont elle est la suite. Comme `REPONSE_NON_REMISE`, ce
+ * n'est PAS une `CategorieClient` : jamais de message complet ni de doublon privé.
+ */
+const REPLI_CONTACT_REPLIED: Exclude<TelegramGroup, "clients"> = "messages";
+
 /** Vrai si la catégorie est une demande de CLIENT (salon « Clients »). */
 export function estCategorieClient(category: NotificationCategory): category is CategorieClient {
   return category in REPLI_CLIENTS;
@@ -370,6 +444,40 @@ export function estCategorieClient(category: NotificationCategory): category is 
 /** La route d'avant le salon « Clients » d'une catégorie client. */
 export function groupeDeRepliClient(category: CategorieClient): Exclude<TelegramGroup, "clients"> {
   return REPLI_CLIENTS[category];
+}
+
+/**
+ * Catégories dont le message COMPLET (nom, coordonnées, message intégral) part au salon
+ * DÉDIÉ de leur groupe — décision du fondateur, 14/11/2026. Jamais dans un salon de repli :
+ * sans salon dédié, c'est le gabarit allégé.
+ *
+ * Non concernées : `RGPD_REQUEST_SUBMITTED`, `QUESTIONNAIRE_PREAUDIT_*`, `GUIDE_REQUESTED`,
+ * `TOUR_DEMANDE_RECUE`.
+ */
+export type CategorieDetail =
+  | "CALENDLY_INVITEE_CREATED"
+  | "CALENDLY_INVITEE_CANCELED"
+  | "CALENDLY_INVITEE_RESCHEDULED"
+  | "PRESS_REQUEST_SUBMITTED"
+  | "INVESTOR_INQUIRY_RECEIVED"
+  | "REVIEW_SUBMITTED"
+  | "PODCAST_REQUEST_SUBMITTED"
+  | "SPEAKER_INVITATION_RECEIVED";
+
+const CATEGORIES_DETAIL: ReadonlySet<NotificationCategory> = new Set<CategorieDetail>([
+  "CALENDLY_INVITEE_CREATED",
+  "CALENDLY_INVITEE_CANCELED",
+  "CALENDLY_INVITEE_RESCHEDULED",
+  "PRESS_REQUEST_SUBMITTED",
+  "INVESTOR_INQUIRY_RECEIVED",
+  "REVIEW_SUBMITTED",
+  "PODCAST_REQUEST_SUBMITTED",
+  "SPEAKER_INVITATION_RECEIVED",
+]);
+
+/** Vrai si la catégorie envoie son message complet au salon dédié de son groupe. */
+export function aDetailComplet(category: NotificationCategory): category is CategorieDetail {
+  return CATEGORIES_DETAIL.has(category);
 }
 
 /**
@@ -383,54 +491,14 @@ export function groupeDeRepliClient(category: CategorieClient): Exclude<Telegram
  */
 export const ALL_NOTIFICATION_CATEGORIES = Object.keys(CATEGORY_GROUP) as NotificationCategory[];
 
-// ── Canal WhatsApp (CallMeBot) — périmètre resserré le 2026-08-09 ───────────
+// ── Canal WhatsApp (CallMeBot) — COUPÉ le 14/11/2026 (décision du fondateur) ──
 //
-// ⚠️ CallMeBot n'écrit que dans UNE conversation (une clé = un destinataire, pas
-// de groupes). La séparation par thème ne peut donc PAS passer par le
-// destinataire comme sur Telegram : elle passe par l'EN-TÊTE du message, posé en
-// première ligne par `format.ts` (c'est ce que l'écran verrouillé affiche).
-//
-// Conséquence directe : ce fil unique ne se subdivise pas, donc tout ce qu'on y
-// met dilue le reste. La liste ci-dessous est celle que Will a arrêtée le
-// 2026-08-09 — « ce à quoi je dois réagir dans l'heure », et rien d'autre.
-//
-// ⚠️ Le canal reste no-op tant que WHATSAPP_CALLMEBOT_APIKEY + WHATSAPP_NOTIFY_PHONE
-// ne sont pas définis (cf. `channels/whatsapp.ts`) — cette liste ne fait qu'AUTORISER
-// le doublon, elle ne déclenche rien seule.
-const WHATSAPP_LEAD_CATEGORIES: ReadonlySet<NotificationCategory> = new Set<NotificationCategory>([
-  // 🔥 Décision Will 15/10 : WhatsApp devient la SONNETTE des CLIENTS, et rien
-  // d'autre. Exactement les catégories du salon « Clients » — le texte ne porte
-  // aucune donnée (`formatNotificationWhatsApp`, décision D6-5-C1 maintenue) et
-  // renvoie au salon Telegram, où se lit tout le détail.
-  "CONTACT_FORM_SUBMITTED",
-  "AUDIT_REQUEST_SUBMITTED",
-  "INTERVENTION_REQUEST_SUBMITTED",
-  "IMPLEMENTATION_REQUEST_SUBMITTED",
-  "QUOTE_REQUEST_RECEIVED",
-  "CUSTOMER_SUPPORT_REQUEST",
-  "CHATBOT_LEAD_CAPTURED",
-  "CHATBOT_ESCALATION",
-  "CLIENT_CALL_BOOKED",
-  "CLIENT_CALL_CANCELED",
-  "CLIENT_CALL_RESCHEDULED",
+// Le canal, sa liste de catégories et ses variables d'environnement sont retirés.
+// Seule reste cette fonction, dépréciée, pour ne pas casser un import ancien.
 
-  // ── RETIRÉS de WhatsApp le 15/10 (décision Will) — ils restent sur Telegram ──
-  // Ne pas les remettre sans le lui redemander : `__tests__/whatsapp.test.ts`
-  // verrouille que ce fil ne sonne QUE pour un client.
-  //
-  //  · `CALENDLY_INVITEE_*` — désormais les rendez-vous des candidats apporteurs
-  //    et des formateurs seulement (ceux des clients sont `CLIENT_CALL_*`) ;
-  //  · `PRESS_REQUEST_SUBMITTED`, `INVESTOR_INQUIRY_RECEIVED`,
-  //    `SPEAKER_INVITATION_RECEIVED`, `PODCAST_REQUEST_SUBMITTED` ;
-  //  · `REVIEW_SUBMITTED` ;
-  //  · `VIDEO_EDITOR_APPLICATION_RECEIVED`, `COMMERCIAL_APPLICATION_RECEIVED`,
-  //    `JOB_APPLICATION_RECEIVED`, `RECRUITMENT_RECEIVED` ;
-  //  · tout le groupe Système (ops, newsletter, Stripe…) — jamais ajouté.
-]);
-
-/** Vrai si la catégorie doit AUSSI notifier WhatsApp (leads humains). */
-export function shouldNotifyWhatsApp(category: NotificationCategory): boolean {
-  return WHATSAPP_LEAD_CATEGORIES.has(category);
+/** @deprecated WhatsApp est coupé : renvoie toujours `false`. */
+export function shouldNotifyWhatsApp(_category: NotificationCategory): boolean {
+  return false;
 }
 
 // ── Résolution (bot, salon) ─────────────────────────────────────────────────
@@ -451,6 +519,9 @@ const CHAT_ID_ENV: Record<TelegramGroup, string> = {
   incidents: "TELEGRAM_CHAT_ID_INCIDENTS",
   "questionnaire-audit": "TELEGRAM_CHAT_ID_QUESTIONNAIRE_AUDIT",
   tour: "TELEGRAM_CHAT_ID_TOUR",
+  apporteurs: "TELEGRAM_CHAT_ID_APPORTEURS",
+  presentations: "TELEGRAM_CHAT_ID_PRESENTATIONS",
+  "messages-apporteurs": "TELEGRAM_CHAT_ID_MESSAGES_APPORTEURS",
   system: "TELEGRAM_CHAT_ID_SYSTEM",
 };
 
@@ -489,6 +560,7 @@ const CHAT_ID_FALLBACKS: Record<TelegramGroup, readonly string[]> = {
   interventions: ["TELEGRAM_CHAT_ID_MESSAGES", "TELEGRAM_CHAT_ID"],
   // L'avis tombait dans Système avant le 2026-08-09 — on y retombe.
   avis: ["TELEGRAM_CHAT_ID_SYSTEM", "TELEGRAM_CHAT_ID"],
+  // Dernier repli : le salon général « 🔧 Axion-IA — Technique ».
   messages: ["TELEGRAM_CHAT_ID"],
   // Tant que le salon 🔗 dédié n'existe pas, ces alertes techniques retombent
   // dans 🔔 Système — là où elles seraient allées si on n'avait pas créé de
@@ -505,6 +577,21 @@ const CHAT_ID_FALLBACKS: Record<TelegramGroup, readonly string[]> = {
   ],
   // Tour France IA (2026-10-29) : même repli que le questionnaire (Clients, Système, général).
   tour: ["TELEGRAM_CHAT_ID_CLIENTS", "TELEGRAM_CHAT_ID_SYSTEM", "TELEGRAM_CHAT_ID"],
+  // Apporteurs (2026-11-27) : AUCUN repli. Variable absente = rien n'est envoyé (ces salons
+  // de repli ont d'autres membres).
+  apporteurs: [],
+  // Entreprises présentées (2026-11-30) : AUCUN repli, comme « apporteurs ». Variable absente
+  // = rien n'est envoyé, sans erreur (ces salons de repli ont d'autres membres).
+  presentations: [],
+  // Message apporteur (2026-12-09) : tant que le salon 💬 n'existe pas, repli sur le salon
+  // d'avant (commercial-memo, puis ses propres replis) : rien ne change sans la variable.
+  "messages-apporteurs": [
+    "TELEGRAM_CHAT_ID_COMMERCIAL_MEMO",
+    "TELEGRAM_CHAT_ID_CANDIDATURES",
+    "TELEGRAM_CHAT_ID_MESSAGES",
+    "TELEGRAM_CHAT_ID",
+  ],
+  // Le salon général (`TELEGRAM_CHAT_ID`) se nomme « 🔧 Axion-IA — Technique » dans Telegram.
   system: ["TELEGRAM_CHAT_ID"],
 };
 
@@ -577,6 +664,40 @@ export function resolveSalonClients(): TelegramTarget | undefined {
   return t?.dedicated ? t : undefined;
 }
 
+/** Le salon DÉDIÉ d'un groupe, ou `undefined` tant qu'il n'est pas créé (jamais de repli). */
+export function resolveSalonDedie(group: TelegramGroup): TelegramTarget | undefined {
+  const t = resolveTelegramTarget(group);
+  return t?.dedicated ? t : undefined;
+}
+
+/**
+ * La conversation PRIVÉE du fondateur avec le robot (doublon des demandes de clients, 14/11/2026).
+ *
+ * Bot historique + `TELEGRAM_CHAT_ID_PRIVE`, SANS repli : si l'un des deux manque, `undefined`
+ * (jamais un salon à la place : cette conversation reçoit le détail d'une personne, aucun autre
+ * salon n'a à le recevoir).
+ */
+export function resolveConversationPrivee(): TelegramTarget | undefined {
+  const botToken = envValue("TELEGRAM_BOT_TOKEN");
+  const chatId = envValue("TELEGRAM_CHAT_ID_PRIVE");
+  if (!botToken || !chatId) return undefined;
+  return { botToken, chatId, dedicated: true };
+}
+
+/**
+ * La route de REPLI d'un groupe, salon dédié exclu : celle que le message allégé reprend quand
+ * le détail complet n'a pas pu partir au salon dédié (ou quand il n'existe pas).
+ */
+export function resolveTelegramRepli(group: TelegramGroup): TelegramTarget | undefined {
+  const bot = envValue("TELEGRAM_BOT_TOKEN");
+  if (!bot) return undefined;
+  for (const name of CHAT_ID_FALLBACKS[group]) {
+    const chatId = envValue(name);
+    if (chatId) return { botToken: bot, chatId, dedicated: false };
+  }
+  return undefined;
+}
+
 /**
  * Le couple (bot, salon) d'une catégorie : son groupe, ou — pour une catégorie
  * client dont le salon n'existe pas encore — la route qu'elle avait avant.
@@ -586,6 +707,12 @@ export function resolveTelegramTargetPourCategorie(
 ): TelegramTarget | undefined {
   if (estCategorieClient(category)) {
     return resolveSalonClients() ?? resolveTelegramTarget(groupeDeRepliClient(category));
+  }
+  if (category === "REPONSE_NON_REMISE") {
+    return resolveSalonClients() ?? resolveTelegramTarget(REPLI_REPONSE_NON_REMISE);
+  }
+  if (category === "CONTACT_REPLIED") {
+    return resolveSalonClients() ?? resolveTelegramTarget(REPLI_CONTACT_REPLIED);
   }
   return resolveTelegramTarget(telegramGroupFor(category));
 }

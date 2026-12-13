@@ -60,8 +60,8 @@ export const BAISIEUX_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les acteurs transfrontaliers à Baisieux. Cas typiques IA : agents conversationnels bilingues FR/NL, automatisation documents douaniers, optimisation flux logistique cross-border Lille-Tournai-Bruxelles.",
     },
     {
-      q: "Comment se passe une mission à Baisieux depuis Lille ?",
-      a: "Nos consultants rejoignent Baisieux en 20 min depuis Lille centre via A27. Aéroport Lille-Lesquin à 15 min. Pour les missions multi-jours, hébergement local possible.",
+      q: "Comment se déroule une mission à Baisieux ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Baisieux, comme partout en France, ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Baisieux ?",

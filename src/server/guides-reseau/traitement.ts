@@ -15,12 +15,12 @@
  * confidentialité et aucune proposition d'autres envois.
  * 🔴 Une adresse OPPOSÉE (`email_oppositions`) ne reçoit ni guide ni bouton : aucune réponse à la
  * personne, aucune ligne créée. Rien n'est supprimé.
- * 🔴 L'adresse n'est jamais journalisée en clair (`redactEmail`).
+ * 🔴 L'adresse n'est jamais journalisée, même partiellement : seul le début de l'empreinte de
+ * recherche (`empreinteCourte`, non réversible) identifie une ligne de journal.
  */
 import crypto from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { redactEmail } from "@/lib/pii-redaction";
 import { recordConsentEvent } from "@/lib/consents";
 import { estOpposee } from "@/server/email/opposition";
 import { domaineRecoitDesEmails } from "@/server/guide-ia/mx";
@@ -30,8 +30,14 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { occurredAtValide, type DemandeGuideReseau } from "./contrat";
 import { LIMITE_JOUR_PAR_PERSONNE, LIMITE_JOUR_PAR_POST } from "./config";
 import * as Sentry from "@sentry/nextjs";
-import { CleHmacManquanteError, construireOrigine, enregistrerOrigine } from "./origines";
-import { transmettreOriginesV3 } from "./synchro-v3";
+import {
+  CleHmacManquanteError,
+  cleDedoublonnage,
+  construireOrigine,
+  enregistrerOrigine,
+  type OrigineAEcrire,
+} from "./origines";
+import { transmettreOriginesSuivantes } from "./synchro-v3";
 
 export type ResultatTraitement =
   | { readonly ok: false; readonly erreur: "adresse_refusee" | "trop_de_requetes" }
@@ -47,19 +53,35 @@ function estConflitUnique(e: unknown): boolean {
   return typeof e === "object" && e !== null && (e as { code?: unknown }).code === "P2002";
 }
 
-async function retrouverOuCreerDemande(
-  d: DemandeGuideReseau,
+/** Ce dont la création de la demande a besoin : la demande du Studio, ou celle de la page. */
+export type EntreeDemande = Pick<
+  DemandeGuideReseau,
+  "email" | "mot" | "reseau" | "guide" | "locale" | "versionTexteM1"
+>;
+
+/** Client Prisma ou transaction : la page y écrit le contact dans la MÊME transaction. */
+export type ClientDemande = Pick<typeof prisma, "guideRequest">;
+
+/**
+ * Crée ou retrouve la demande du guide (cœur réutilisé par la page, lot S2 — comportement du
+ * chemin « adresse tapée dans la conversation » inchangé). Dans une transaction (`db` ≠ client
+ * global), un conflit d'unicité n'est PAS rattrapé : l'erreur a déjà fait échouer la transaction,
+ * l'appelant la rejoue ; la page se protège par un verrou consultatif de l'adresse.
+ */
+export async function retrouverOuCreerDemande(
+  d: EntreeDemande,
   emailKey: string,
   maintenant: Date,
+  db: ClientDemande = prisma,
 ): Promise<{ id: string; downloadToken: string; nouvelle: boolean }> {
   const source = sourceReseau(d.mot, d.reseau);
   const cle = { emailKey_aimant: { emailKey, aimant: d.guide } };
-  const existante = await prisma.guideRequest.findUnique({
+  const existante = await db.guideRequest.findUnique({
     where: cle,
     select: { id: true, downloadToken: true, origine: true },
   });
   if (existante) {
-    await prisma.guideRequest.update({
+    await db.guideRequest.update({
       where: { id: existante.id },
       data: {
         locale: d.locale,
@@ -73,7 +95,7 @@ async function retrouverOuCreerDemande(
     return { id: existante.id, downloadToken: existante.downloadToken, nouvelle: false };
   }
   try {
-    const creee = await prisma.guideRequest.create({
+    const creee = await db.guideRequest.create({
       data: {
         email: d.email,
         emailKey,
@@ -89,7 +111,7 @@ async function retrouverOuCreerDemande(
     });
     return { ...creee, nouvelle: true };
   } catch (e) {
-    if (!estConflitUnique(e)) throw e;
+    if (!estConflitUnique(e) || db !== prisma) throw e;
     const gagnante = await prisma.guideRequest.findUniqueOrThrow({
       where: cle,
       select: { id: true, downloadToken: true },
@@ -98,10 +120,14 @@ async function retrouverOuCreerDemande(
   }
 }
 
-async function sousLesLimites(
-  d: DemandeGuideReseau,
+/**
+ * Limites par jour (cœur réutilisé par la page) : par personne, puis — si la demande vient d'un
+ * post — par (post_ref, canal). `post` est `null` quand la demande n'en porte pas.
+ */
+export async function sousLesLimites(
   emailKey: string,
   maintenant: Date,
+  post: { readonly ref: string; readonly canal: string | null } | null,
 ): Promise<boolean> {
   const jour = maintenant.toISOString().slice(0, 10);
   // Toutes versions signées (v1 comprise) : le débit par personne ne dépend pas du schéma.
@@ -110,9 +136,9 @@ async function sousLesLimites(
     windowSec: 86_400,
   });
   if (!parPersonne.allowed) return false;
-  if (d.schemaVersion !== 3 || !d.post_ref) return true;
+  if (post === null) return true;
   const parPost = await checkRateLimit(
-    `guides-reseau:post:${d.post_ref}:${d.canal ?? "-"}:${jour}`,
+    `guides-reseau:post:${post.ref}:${post.canal ?? "-"}:${jour}`,
     { limit: LIMITE_JOUR_PAR_POST, windowSec: 86_400 },
   );
   return parPost.allowed;
@@ -124,14 +150,31 @@ export async function noterOrigineV3(
   emailKey: string,
   quand: Date,
 ): Promise<void> {
+  // Lot S3 (D1) : rien au CRM à la réception d'une PREMIÈRE demande ; l'événement part au clic du
+  // lien. Lot guide réseau 4 : une origine suivante d'une personne qui a déjà cliqué part tout de
+  // suite, en charge cumulative (interrupteur dédié, éteint par défaut).
+  await noterOrigineAvec(() => construireOrigine(d, quand), d.email, emailKey);
+}
+
+/**
+ * Cœur de `noterOrigineV3`, partagé avec la page « Recevoir le guide » (lot S2) : écrit l'origine
+ * dans `guide_reseau_origines` puis tente la transmission des origines suivantes (jamais avant un
+ * clic : `transmettreOriginesSuivantes` le vérifie). Ne lève jamais. La construction de l'origine
+ * reste DANS le `try` (clé HMAC absente → alerte).
+ */
+export async function noterOrigineAvec(
+  construire: () => OrigineAEcrire,
+  email: string,
+  emailKey: string,
+): Promise<void> {
   try {
-    const origine = construireOrigine(d, quand);
+    const origine = construire();
     await enregistrerOrigine(emailKey, origine);
-    await transmettreOriginesV3({
-      email: d.email,
-      cleIdempotence: d.cleIdempotence,
-      origines: [origine],
-      quand,
+    await transmettreOriginesSuivantes({
+      email,
+      emailKey,
+      guide: origine.guide,
+      declenchante: cleDedoublonnage(origine),
     });
   } catch (e) {
     // Clé HMAC absente en production : ce n'est pas un aléa, c'est une panne de configuration.
@@ -168,6 +211,11 @@ export interface CrochetsTraitement {
   }) => Promise<void>;
 }
 
+/** Début (8 car.) de l'empreinte de recherche : suffit à relier deux lignes, ne dit rien de l'adresse. */
+function empreinteCourte(emailKey: string): string {
+  return emailKey.slice(0, 8);
+}
+
 export async function traiterDemande(
   d: DemandeGuideReseau,
   maintenant: Date = new Date(),
@@ -185,7 +233,7 @@ export async function traiterDemande(
     console.warn(
       JSON.stringify({
         event: "guides_reseau_demande",
-        adresse: redactEmail(d.email),
+        adresse_empreinte: empreinteCourte(emailKey),
         reseau: d.reseau,
         guide: "opposee",
       }),
@@ -194,14 +242,17 @@ export async function traiterDemande(
   }
 
   // I3 : limites par jour, par personne (v1 ET v3) et par (post_ref, canal) (v3). Rien n'est écrit avant.
-  if (!(await sousLesLimites(d, emailKey, maintenant))) {
+  const post =
+    d.schemaVersion === 3 && d.post_ref ? { ref: d.post_ref, canal: d.canal ?? null } : null;
+  if (!(await sousLesLimites(emailKey, maintenant, post))) {
     return { ok: false, erreur: "trop_de_requetes" };
   }
 
   const quand = occurredAtValide(d.occurredAt, maintenant);
   const demande = await retrouverOuCreerDemande(d, emailKey, maintenant);
 
-  if (d.schemaVersion === 3) await noterOrigineV3(d, emailKey, quand);
+  // D4 (lot guide réseau 4) : une demande v1 laisse aussi une origine minimale (mot, réseau, guide).
+  await noterOrigineV3(d, emailKey, quand);
 
   await recordConsentEvent({
     email: d.email,
@@ -217,6 +268,7 @@ export async function traiterDemande(
       email: d.email,
       locale: d.locale,
       downloadToken: demande.downloadToken,
+      aimant: d.guide,
     },
     { reseau: true, maintenant },
   );
@@ -232,7 +284,7 @@ export async function traiterDemande(
   console.warn(
     JSON.stringify({
       event: "guides_reseau_demande",
-      adresse: redactEmail(d.email),
+      adresse_empreinte: empreinteCourte(emailKey),
       reseau: d.reseau,
       guide,
       nouvelle: demande.nouvelle,

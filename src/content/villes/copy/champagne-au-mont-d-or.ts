@@ -49,7 +49,7 @@ export const CHAMPAGNE_AU_MONT_D_OR_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Champagne-au-Mont-d'Or et monts d'Or ?",
-      a: "Oui, Axion-IA intervient à Champagne-au-Mont-d'Or et tous les monts d'Or (Écully à 5 min, Dardilly, Saint-Didier-au-Mont-d'Or). Consultants depuis Lyon (10 min).",
+      a: "Oui, Axion-IA intervient à Champagne-au-Mont-d'Or et dans tous les monts d'Or (Écully, Dardilly, Saint-Didier-au-Mont-d'Or). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales ?",
@@ -64,8 +64,8 @@ export const CHAMPAGNE_AU_MONT_D_OR_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ?",
-      a: "Nos consultants viennent de Lyon (10 min).",
+      q: "Comment se déroule une mission à Champagne-au-Mont-d'Or ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Champagne-au-Mont-d'Or, comme partout en France, ou à distance.",
     },
   ],
 };

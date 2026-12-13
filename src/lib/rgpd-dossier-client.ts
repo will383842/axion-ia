@@ -22,7 +22,11 @@
  *     (type, date, version du texte annoncé) ;
  *   · les questions qu'on lui a adressées et ses réponses ;
  *   · les e-mails de suivi qui lui ont été préparés (le message lui-même est
- *     rendu avec `email_outbox` / `email_logs`).
+ *     rendu avec `email_outbox` / `email_logs`) ;
+ *   · les e-mails écrits à la main qui lui sont adressés (fiche F1b) : dates, statut, objet, texte
+ *     (ou texte source d'un brouillon), nom, format et taille des pièces jointes — retrouvés par
+ *     l'empreinte de l'une de ses adresses OU par une de ses fiches personne ; jamais l'adresse
+ *     d'un tiers.
  *
  * Tout texte issu d'une conversation est déchiffré par `chiffrer-parole`, qui
  * LÈVE plutôt que de rendre du chiffré ou un texte de remplacement. Une
@@ -35,6 +39,7 @@ import {
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { dechiffrerParole, dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
 import { prisma } from "@/lib/prisma";
+import { lireExtraitChiffre } from "@/features/admin-emails/zoho-envoyes/extrait";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 /**
@@ -47,6 +52,81 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   readonly modele: string;
   readonly motif: string;
 }> = [
+  {
+    modele: "TeamMember",
+    motif:
+      "fiche collaborateur publiée sur le site : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de la console qui la remplit.",
+  },
+  {
+    modele: "TeamMemberPhoto",
+    motif:
+      "historique des photos d'un apporteur (états, motifs, dates, verdict de l'examen automatique) : exporté par la route `gdpr-export` avec la fiche (`photosEquipe`), sans les octets, le chemin de l'original ni le jeton.",
+  },
+  {
+    modele: "TeamPagePost",
+    motif: "état et lien public des trois posts d'une page, exportés avec la fiche `TeamMember`.",
+  },
+  {
+    modele: "TeamMemberTexte",
+    motif: "textes de la page publique d'un collaborateur, exportés avec sa fiche `TeamMember`.",
+  },
+  {
+    modele: "TeamPageExamen",
+    motif:
+      "avis de relecture de la page publique d'un collaborateur, exportés avec sa fiche `TeamMember`.",
+  },
+  {
+    modele: "TeamQuestionnaireInvite",
+    motif:
+      "fiche collaborateur publiée sur le site : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de la console qui la remplit.",
+  },
+  {
+    modele: "TeamQuestionnaireSubmission",
+    motif:
+      "fiche collaborateur publiée sur le site : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de la console qui la remplit.",
+  },
+  {
+    modele: "ApporteurChangementIban",
+    motif:
+      "vos demandes de changement de compte bancaire déposées depuis votre espace d'apporteur : leur date, leur état et les quatre derniers caractères du compte demandé vous sont rendus sur demande écrite sous un mois (contact@axion-ia.com) ; l'IBAN d'une demande refusée ou contestée n'est pas rendu, car il peut être celui d'un tiers.",
+  },
+  {
+    modele: "ApporteurChangementIbanRib",
+    motif:
+      "le RIB joint à une demande de changement de compte : il peut porter les coordonnées d'un tiers ; sa copie vous est rendue sur demande écrite sous un mois (contact@axion-ia.com), tiers occultés.",
+  },
+  {
+    modele: "ApporteurChangementEmail",
+    motif:
+      "vos changements d'adresse e-mail (date, origine, état, adresses masquées et appareil utilisé) : ils sont exportés avec votre dossier d'apporteur (`reseauApporteurs.apporteur.changementsEmail`), adresses masquées ; les adresses en clair ne sont pas rendues car elles peuvent être celles d'un tiers (copie sur demande écrite sous un mois, contact@axion-ia.com).",
+  },
+  {
+    modele: "ApporteurAvenant",
+    motif:
+      "avenant au contrat proposé à l'apporteur (#2512, lot S1) : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec la page d'acceptation et le bloc « Mes documents » (lots S2 et S6).",
+  },
+  {
+    modele: "TeamPageAvenant",
+    motif:
+      "avenant « Demandes reçues par votre page » proposé à l'apporteur : table créée vide par M1b ; son export (art. 15) est livré avec la page d'acceptation (E9a).",
+  },
+  {
+    modele: "ApporteurIbanHistorique",
+    motif:
+      "l'historique de vos comptes bancaires successifs : les comptes validés vous sont rendus sur demande écrite sous un mois (contact@axion-ia.com).",
+  },
+  {
+    modele: "ApporteurVirementCompte",
+    motif:
+      "le compte (empreinte et quatre derniers caractères, jamais l'IBAN) sur lequel chaque virement vous a été déclaré, par autofacture : rendu sur demande écrite sous un mois (contact@axion-ia.com).",
+  },
+  {
+    modele: "ConsoleCommande",
+    motif:
+      "la copie, transmise à notre console des automatisations, de ce que vous avez choisi en " +
+      "signant votre devis : votre choix et votre signature figurent déjà dans le devis signé " +
+      "et son exemplaire, qui vous ont été remis.",
+  },
   {
     modele: "QuestionnaireAvantAuditBrouillon",
     motif:
@@ -200,15 +280,32 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   },
 ];
 
+/**
+ * Modèles du changement d'IBAN : déclarés ci-dessus pour la garde de concordance, mais NON annoncés dans la
+ * notice de l'export tant que la fonction n'est pas en service (lot 8 du chantier : durées arrêtées, allumage).
+ * Une notice ne promet pas un droit d'accès sur des données que personne ne collecte encore.
+ * Au lot 8 : vider cette liste.
+ */
+export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
+  "ApporteurChangementIban",
+  "ApporteurChangementIbanRib",
+  "ApporteurIbanHistorique",
+  "ApporteurVirementCompte",
+];
+
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */
-export const NOTICE_EXCLUSIONS_DOSSIER = EXCLUSIONS_EXPORT_DOSSIER.map(
-  (e) => `dossier client — ${e.modele} (${e.motif})`,
-);
+export const NOTICE_EXCLUSIONS_DOSSIER = EXCLUSIONS_EXPORT_DOSSIER.filter(
+  (e) => !MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8.includes(e.modele),
+).map((e) => `dossier client — ${e.modele} (${e.motif})`);
 
 export interface ExportDossierClient {
   readonly personnes: ReadonlyArray<{
     readonly entreprise: string;
     readonly nom: string;
+    /** Identité de salutation des e-mails (B4) : « madame » | « monsieur », prénom, nom de famille. */
+    readonly civilite: string | null;
+    readonly prenom: string | null;
+    readonly nomFamille: string | null;
     readonly fonction: string | null;
     readonly telephone: string | null;
     readonly statut: string;
@@ -253,6 +350,31 @@ export interface ExportDossierClient {
     readonly questions: ReadonlyArray<{ readonly texte: string; readonly reponse: string | null }>;
   }>;
   readonly emailsSuiviPrepares: ReadonlyArray<{ readonly preparesLe: Date }>;
+  /** E-mails écrits à la main à cette personne (fiche F1b) : jamais l'adresse du destinataire. */
+  /**
+   * E-mails écrits à la main dans Zoho Mail (dossier « Envoyés ») à cette personne (2026-12) :
+   * date, expéditeur d'Axion, objet, court extrait — jamais le corps, jamais l'adresse du
+   * destinataire. Une ligne effacée (art. 17) rend un objet et un extrait `null`.
+   */
+  readonly emailsZohoEcritsALaMain: ReadonlyArray<{
+    readonly envoyeLe: Date;
+    readonly expediteur: string;
+    readonly objet: string | null;
+    readonly extrait: string | null;
+  }>;
+  readonly emailsEcritsALaMain: ReadonlyArray<{
+    readonly creeLe: Date;
+    readonly envoyeLe: Date | null;
+    readonly statut: string;
+    readonly objet: string;
+    /** `corps_source` pour un brouillon, `corps_texte` sinon ; `null` si le contenu a été effacé. */
+    readonly corps: string | null;
+    readonly piecesJointes: ReadonlyArray<{
+      readonly nomFichier: string;
+      readonly format: string;
+      readonly tailleOctets: number;
+    }>;
+  }>;
   /** Tâches de suivi de la fiche liées à cette personne (`client_taches.contact_id`). */
   readonly tachesVousConcernant: ReadonlyArray<{
     readonly intitule: string;
@@ -283,6 +405,18 @@ export interface ExportDossierClient {
     readonly termineLe: Date | null;
     readonly misALecartLe: Date | null;
   }>;
+  /**
+   * Brouillons de l'assistant de devis de SA fiche (S17) : sans coordonnées de personne — id, dates,
+   * statut, contenu de travail (payload) et lien vers la fiche.
+   */
+  readonly brouillonsDevis: ReadonlyArray<{
+    readonly id: string;
+    readonly creeLe: Date;
+    readonly modifieLe: Date;
+    readonly statut: string;
+    readonly payload: unknown;
+    readonly ficheLien: string;
+  }>;
   readonly avertissements: readonly string[];
 }
 
@@ -302,10 +436,13 @@ const VIDE: ExportDossierClient = {
   preuvesAccord: [],
   questionnairesRecus: [],
   emailsSuiviPrepares: [],
+  emailsEcritsALaMain: [],
+  emailsZohoEcritsALaMain: [],
   tachesVousConcernant: [],
   questionnairesPreauditEnvoyes: [],
   questionnairesPreaudit: [],
   rapportsAvantAudit: [],
+  brouillonsDevis: [],
   avertissements: [],
 };
 
@@ -354,13 +491,19 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
             select: {
               id: true,
               nom: true,
+              civilite: true,
+              prenom: true,
+              nomFamille: true,
               fonction: true,
               telephone: true,
               statut: true,
               partiLe: true,
               oppositionIaLe: true,
+              clientId: true,
               client: { select: { raisonSociale: true } },
-              adresses: { select: { email: true, nature: true, emailHash: true } },
+              // Export d'accès : les adresses neutralisées restent LUES (la personne voit que sa ligne existe),
+              // mais elles sont rendues « adresse effacée », jamais le pseudonyme (plan 39-4).
+              adresses: { select: { email: true, nature: true, emailHash: true, effaceLe: true } },
             },
           });
     const toutesEmpreintes = [
@@ -500,6 +643,57 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
             select: { creeLe: true },
           });
 
+    // E-mails écrits à la main (fiche F1b) : par l'empreinte de l'une de SES adresses (une ligne sans
+    // `contact_id`, ex. entité `CalendlyEvent`, n'est retrouvable que par là) OU par une de SES
+    // fiches personne. Jamais par la fiche entreprise : les e-mails d'un collègue ne sont pas les siens.
+    const emailsManuels = await prisma.emailManuel.findMany({
+      where: {
+        OR: [{ destinataireHash: { in: toutesEmpreintes } }, { contactId: { in: contactIds } }],
+      },
+      select: {
+        id: true,
+        creeLe: true,
+        envoyeLe: true,
+        statut: true,
+        objet: true,
+        corpsSource: true,
+        corpsTexte: true,
+      },
+      orderBy: { creeLe: "asc" },
+    });
+    // E-mails écrits à la main dans Zoho (2026-12) : par l'empreinte de l'une de SES adresses.
+    // Table absente (fenêtre app/worker) : rien, jamais d'échec de l'export pour si peu.
+    let envoisZoho: Array<{
+      envoyeLe: Date;
+      expediteur: string;
+      objet: string;
+      extraitChiffre: string | null;
+      effaceLe: Date | null;
+    }> = [];
+    try {
+      envoisZoho = await prisma.emailZohoEnvoye.findMany({
+        where: { destinataireHash: { in: toutesEmpreintes } },
+        select: {
+          envoyeLe: true,
+          expediteur: true,
+          objet: true,
+          extraitChiffre: true,
+          effaceLe: true,
+        },
+        orderBy: { envoyeLe: "asc" },
+      });
+    } catch (e) {
+      if ((e as { code?: unknown } | null)?.code !== "P2021") throw e;
+    }
+    const piecesManuelles =
+      emailsManuels.length === 0
+        ? []
+        : await prisma.emailManuelPieceJointe.findMany({
+            where: { emailManuelId: { in: emailsManuels.map((e) => e.id) } },
+            select: { emailManuelId: true, nomFichier: true, format: true, tailleOctets: true },
+            orderBy: { creeLe: "asc" },
+          });
+
     // Les tâches de la fiche liées à SES fiches personne seulement (jamais celles d'une autre
     // personne ni d'une autre fiche) : `responsableLabel` est un libellé interne, pas rendu.
     const taches =
@@ -509,6 +703,37 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
             where: { contactId: { in: contactIds } },
             select: { intitule: true, echeanceLe: true, faiteLe: true },
             orderBy: { echeanceLe: "asc" },
+          });
+
+    // Brouillons de l'assistant de devis (S17) : rattachés à la FICHE (`client_id`), sans coordonnée.
+    // Fusion : elle déplace les PERSONNES vers la fiche absorbante mais laisse les brouillons sur la
+    // fiche ABSORBÉE. On y ajoute donc les fiches absorbées (fusion non défaite) dans une de SES
+    // fiches, transitivement (A dans B puis B dans C). Lecture seule, rien n'est modifié.
+    const clientIds = [...new Set(contacts.map((c) => c.clientId))];
+    for (let frontiere = [...clientIds]; frontiere.length > 0;) {
+      const fusions = await prisma.clientFusion.findMany({
+        where: { absorbantId: { in: frontiere }, defaiteLe: null },
+        select: { absorbeId: true },
+      });
+      frontiere = [...new Set(fusions.map((f) => f.absorbeId))].filter(
+        (id) => !clientIds.includes(id),
+      );
+      clientIds.push(...frontiere);
+    }
+    const brouillons =
+      clientIds.length === 0
+        ? []
+        : await prisma.devisAssistantBrouillon.findMany({
+            where: { clientId: { in: clientIds } },
+            select: {
+              id: true,
+              clientId: true,
+              createdAt: true,
+              updatedAt: true,
+              statut: true,
+              payload: true,
+            },
+            orderBy: { createdAt: "asc" },
           });
 
     const siens = new Set(contactIds);
@@ -530,12 +755,18 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
       personnes: contacts.map((c) => ({
         entreprise: c.client.raisonSociale,
         nom: c.nom,
+        civilite: c.civilite ?? null,
+        prenom: c.prenom ?? null,
+        nomFamille: c.nomFamille ?? null,
         fonction: c.fonction,
         telephone: c.telephone,
         statut: c.statut,
         partiLe: c.partiLe,
         oppositionTraitementIaLe: c.oppositionIaLe,
-        adresses: c.adresses.map((a) => ({ email: a.email, nature: a.nature })),
+        adresses: c.adresses.map((a) => ({
+          email: a.effaceLe ? "(adresse effacée)" : a.email,
+          nature: a.nature,
+        })),
       })),
       projets: projets.flatMap((p) => {
         const fiche = fichesProjet.find((f) => f.id === p.projetId);
@@ -595,6 +826,42 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
           })),
       })),
       emailsSuiviPrepares: emails.map((e) => ({ preparesLe: e.creeLe })),
+      emailsZohoEcritsALaMain: envoisZoho.map((e) => {
+        const lu = e.effaceLe
+          ? { extrait: null, illisible: false }
+          : lireExtraitChiffre(e.extraitChiffre);
+        if (lu.illisible) {
+          avertir(
+            "emailsZohoEcritsALaMain : un extrait n'a pas pu être déchiffré au moment de l'export.",
+          );
+        }
+        const extrait = lu.extrait;
+        return {
+          envoyeLe: e.envoyeLe,
+          expediteur: e.expediteur,
+          objet: e.effaceLe ? null : e.objet,
+          extrait,
+        };
+      }),
+      emailsEcritsALaMain: emailsManuels.map((e) => {
+        // Le texte écrit par le fondateur (`corpsSource`, NOT NULL) quand il n'y a pas de rendu texte ;
+        // une ligne neutralisée (vide) rend `null`.
+        const brut = e.statut === "brouillon" ? e.corpsSource : (e.corpsTexte ?? e.corpsSource);
+        return {
+          creeLe: e.creeLe,
+          envoyeLe: e.envoyeLe,
+          statut: e.statut,
+          objet: e.objet,
+          corps: brut === "" ? null : brut,
+          piecesJointes: piecesManuelles
+            .filter((x) => x.emailManuelId === e.id)
+            .map((x) => ({
+              nomFichier: x.nomFichier,
+              format: x.format,
+              tailleOctets: x.tailleOctets,
+            })),
+        };
+      }),
       tachesVousConcernant: taches.map((t) => ({
         intitule: t.intitule,
         echeanceLe: t.echeanceLe,
@@ -619,6 +886,14 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
         termineLe: r.finLe,
         misALecartLe: r.ecarteLe,
       })),
+      brouillonsDevis: brouillons.map((b) => ({
+        id: b.id,
+        creeLe: b.createdAt,
+        modifieLe: b.updatedAt,
+        statut: b.statut,
+        payload: b.payload,
+        ficheLien: `client:${b.clientId}`,
+      })),
       avertissements,
     };
   } catch {
@@ -629,6 +904,39 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
           "incomplète. Écrivez à contact@axion-ia.com pour une vérification manuelle.",
       ],
     };
+  }
+}
+
+/**
+ * Droit d'accès (art. 15) à la page et au canal d'ARRIVÉE de ses rendez-vous (C7a, `rendez_vous_arrivees`).
+ * La ligne ne porte que l'URI de l'événement : on la retrouve par les rendez-vous DE CETTE ADRESSE
+ * (`inviteeEmail` désigne le titulaire, jamais ses invités). Ne lève pas : une lecture impossible rend
+ * `null`, et la route l'écrit en avertissement.
+ */
+export async function exporterArriveesRendezVousPour(email: string): Promise<ReadonlyArray<{
+  readonly pageArrivee: string | null;
+  readonly canalArrivee: string | null;
+  readonly creeLe: Date;
+}> | null> {
+  try {
+    const evenements = await prisma.calendlyEvent.findMany({
+      where: { inviteeEmail: email },
+      select: { eventUri: true },
+    });
+    const uris = evenements.map((e) => e.eventUri).filter((u): u is string => !!u);
+    if (uris.length === 0) return [];
+    const lignes = await prisma.rendezVousArrivee.findMany({
+      where: { eventUri: { in: uris } },
+      orderBy: { createdAt: "desc" },
+      select: { pageArrivee: true, canalArrivee: true, createdAt: true },
+    });
+    return lignes.map((l) => ({
+      pageArrivee: l.pageArrivee,
+      canalArrivee: l.canalArrivee,
+      creeLe: l.createdAt,
+    }));
+  } catch {
+    return null;
   }
 }
 

@@ -1,0 +1,118 @@
+/**
+ * État d'une demande reçue depuis une page de personne : il se CALCULE à partir de dates
+ * déjà en base, il ne se stocke pas. Module pur (ni base, ni horloge : `maintenant` est donné).
+ *
+ * Garde-fou : la seule durée calculée est celle d'Axion-IA.com (`minutesOuvreesTourAxion`).
+ * Le clic de la personne est un fait (`rappelPersonneAt`), jamais l'opérande d'un calcul.
+ */
+import { ALERTE_NON_RECONTACTE_MINUTES_OUVREES } from "@/lib/equipe/fenetre-rappel";
+import { minutesOuvreesEntre } from "@/lib/heures-ouvrees";
+
+export type MotifReprise = "echeance" | "will" | "sans_fenetre" | "email_non_remis";
+
+export interface LigneRappel {
+  informe: string;
+  creeAt: Date;
+  transmiseAt: Date | null;
+  fenetreRappelFinAt: Date | null;
+  rappelPersonneAt: Date | null;
+  repriseAt: Date | null;
+  repriseMotif: MotifReprise | null;
+  rappelAxionAt: Date | null;
+  rappelAxionIssue: "joint" | "pas_joint" | null;
+  relance1At: Date | null;
+  relance2At: Date | null;
+  relancesMotif: string | null;
+  calendlyEventId: string | null;
+  issue: string;
+}
+
+export interface ContexteRappel {
+  emailNonRemis: boolean;
+  prenom: string;
+}
+
+export interface EtatRappel {
+  phase: "fenetre" | "axion_maintenant" | "alerte" | "relance" | "rappele" | "termine";
+  rang: 1 | 2 | 3 | 4 | 5 | 6;
+  debutTour: Date | null;
+  finFenetre: Date | null;
+  minutesOuvreesRestantes: number | null;
+  minutesOuvreesTourAxion: number | null;
+  rappelePar: "personne" | "axion" | null;
+  sousEtat: "j2_prevue" | "j2_envoyee" | "j7_envoyee" | null;
+  motifFin: "visio" | "issue" | "relances_finies" | "arret" | null;
+}
+
+const ARRETS = ["archivee", "opposition", "repondu_ailleurs"];
+
+function vide(): Omit<EtatRappel, "phase" | "rang"> {
+  return {
+    debutTour: null,
+    finFenetre: null,
+    minutesOuvreesRestantes: null,
+    minutesOuvreesTourAxion: null,
+    rappelePar: null,
+    sousEtat: null,
+    motifFin: null,
+  };
+}
+
+function motifDeFin(l: LigneRappel): EtatRappel["motifFin"] {
+  if (l.issue !== "en_cours") return "issue";
+  if (l.calendlyEventId || l.relancesMotif === "visio") return "visio";
+  if (l.relancesMotif && ARRETS.includes(l.relancesMotif)) return "arret";
+  if (l.relance2At && (l.rappelAxionAt || l.rappelPersonneAt)) return "relances_finies";
+  return null;
+}
+
+/** Début du tour d'Axion-IA.com : reprise inscrite, sinon fin de fenêtre, sinon réception. */
+function debutDuTour(l: LigneRappel): Date {
+  return l.repriseAt ?? l.fenetreRappelFinAt ?? l.creeAt;
+}
+
+export function etatRappel(l: LigneRappel, contexte: ContexteRappel, maintenant: Date): EtatRappel {
+  const fin = motifDeFin(l);
+  if (fin) return { ...vide(), phase: "termine", rang: 6, motifFin: fin };
+
+  if (l.rappelAxionIssue === "joint" || l.rappelPersonneAt) {
+    return {
+      ...vide(),
+      phase: "rappele",
+      rang: 5,
+      rappelePar: l.rappelAxionIssue === "joint" ? "axion" : "personne",
+    };
+  }
+
+  if (l.rappelAxionIssue === "pas_joint") {
+    const sousEtat = l.relance2At ? "j7_envoyee" : l.relance1At ? "j2_envoyee" : "j2_prevue";
+    return { ...vide(), phase: "relance", rang: 4, sousEtat };
+  }
+
+  const fenetreOuverte =
+    l.fenetreRappelFinAt !== null &&
+    maintenant.getTime() < l.fenetreRappelFinAt.getTime() &&
+    l.repriseAt === null &&
+    !contexte.emailNonRemis;
+  if (fenetreOuverte && l.fenetreRappelFinAt) {
+    return {
+      ...vide(),
+      phase: "fenetre",
+      rang: 3,
+      finFenetre: l.fenetreRappelFinAt,
+      minutesOuvreesRestantes: minutesOuvreesEntre(maintenant, l.fenetreRappelFinAt),
+    };
+  }
+
+  const debutTour = debutDuTour(l);
+  const minutesTour = minutesOuvreesEntre(debutTour, maintenant);
+  const alerte = minutesTour >= ALERTE_NON_RECONTACTE_MINUTES_OUVREES;
+  return {
+    ...vide(),
+    phase: alerte ? "alerte" : "axion_maintenant",
+    rang: alerte ? 1 : 2,
+    debutTour,
+    finFenetre: l.fenetreRappelFinAt,
+    minutesOuvreesTourAxion: minutesTour,
+  };
+}

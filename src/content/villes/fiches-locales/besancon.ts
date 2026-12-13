@@ -1,0 +1,242 @@
+// Fiche locale Besançon : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-12-02.
+// Aucun chiffre sans source (voir les champs url*) ; la prose ne reprend que ces champs.
+import type { FicheLocale } from "./types";
+
+export const FICHE_BESANCON: FicheLocale = {
+  slug: "besancon",
+  nomVille: "Besançon",
+  dateFiche: "2026-12-02",
+  population: {
+    valeur: 118489,
+    source: "INSEE, population municipale, via geo.api.gouv.fr",
+    url: "https://geo.api.gouv.fr/communes/25056?fields=nom,population,epci",
+    consulteLe: "2026-12-02",
+  },
+  epci: {
+    nom: "Grand Besançon Métropole",
+    code: "242500361",
+    population: 197061,
+    nombreCommunes: 67,
+    source: "geo.api.gouv.fr (intercommunalités)",
+    url: "https://geo.api.gouv.fr/epcis/242500361/communes?fields=nom,code,population",
+    urlPopulation: "https://geo.api.gouv.fr/epcis/242500361?fields=nom,population",
+    communes: [
+      "Amagney",
+      "Audeux",
+      "Avanne-Aveney",
+      "Besançon",
+      "Beure",
+      "Bonnay",
+      "Boussières",
+      "Braillans",
+      "Busy",
+      "Byans-sur-Doubs",
+      "Chalezeule",
+      "Chalèze",
+      "Champagney",
+      "Champoux",
+      "Champvans-les-Moulins",
+      "Chaucenne",
+      "Chemaudin et Vaux",
+      "Chevroz",
+      "Châtillon-le-Duc",
+      "Cussey-sur-l'Ognon",
+      "Dannemarie-sur-Crète",
+      "Deluz",
+      "Devecey",
+      "Fontain",
+      "Franois",
+      "Geneuille",
+      "Gennes",
+      "Grandfontaine",
+      "La Chevillotte",
+      "La Vèze",
+      "Larnod",
+      "Les Auxons",
+      "Mamirolle",
+      "Marchaux-Chaudefontaine",
+      "Mazerolles-le-Salin",
+      "Miserey-Salines",
+      "Montfaucon",
+      "Montferrand-le-Château",
+      "Morre",
+      "Mérey-Vieilley",
+      "Nancray",
+      "Noironte",
+      "Novillars",
+      "Osselle-Routelle",
+      "Palise",
+      "Pelousey",
+      "Pirey",
+      "Pouilley-Français",
+      "Pouilley-les-Vignes",
+      "Pugey",
+      "Rancenay",
+      "Roche-lez-Beaupré",
+      "Roset-Fluans",
+      "Saint-Vit",
+      "Saône",
+      "Serre-les-Sapins",
+      "Tallenay",
+      "Thise",
+      "Thoraise",
+      "Torpes",
+      "Vaire",
+      "Velesmes-Essarts",
+      "Venise",
+      "Vieilley",
+      "Villars-Saint-Georges",
+      "Vorges-les-Pins",
+      "École-Valentin",
+    ],
+    consulteLe: "2026-12-02",
+  },
+  entreprises: {
+    millesime: 2025,
+    perimetre: "commune",
+    etablissements: 3626,
+    salaries: 39209,
+    urlTotal:
+      "https://open.urssaf.fr/api/explore/v2.1/catalog/datasets/etablissements-et-effectifs-salaries-au-niveau-commune-x-ape-last/records?select=sum(nombre_d_etablissements_2025)%20as%20e%2C%20sum(effectifs_salaries_2025)%20as%20s&where=code_commune%20in%20(%2225056%22)",
+    urlSecteurs:
+      "https://open.urssaf.fr/api/explore/v2.1/catalog/datasets/etablissements-et-effectifs-salaries-au-niveau-commune-x-ape-last/records?select=secteur_na17%2C%20sum(nombre_d_etablissements_2025)%20as%20e%2C%20sum(effectifs_salaries_2025)%20as%20s&group_by=secteur_na17&order_by=e%20desc&where=code_commune%20in%20(%2225056%22)&limit=20",
+    source:
+      "Urssaf, établissements employeurs et effectifs salariés du secteur privé, par commune et APE (au 31/12/2025)",
+    consulteLe: "2026-12-02",
+    secteurs: [
+      {
+        code: "GZ",
+        libelle: "Commerce",
+        etablissements: 755,
+        salaries: 5700,
+      },
+      {
+        code: "MN",
+        libelle: "Activités scientifiques, techniques et services administratifs",
+        etablissements: 669,
+        salaries: 6625,
+      },
+      {
+        code: "RU",
+        libelle: "Autres activités de services",
+        etablissements: 532,
+        salaries: 2726,
+      },
+      {
+        code: "OQ",
+        libelle: "Administration, enseignement, santé et action sociale (part privée)",
+        etablissements: 493,
+        salaries: 8644,
+      },
+      {
+        code: "C5",
+        libelle: "Autres produits industriels",
+        etablissements: 76,
+        salaries: 2713,
+      },
+      {
+        code: "C3",
+        libelle: "Équipements électriques, électroniques, informatiques",
+        etablissements: 29,
+        salaries: 2276,
+      },
+      {
+        code: "HZ",
+        libelle: "Transports",
+        etablissements: 60,
+        salaries: 2060,
+      },
+    ],
+    infoCom: {
+      etablissements: 102,
+      salaries: 1050,
+    },
+    extras: {
+      transports: {
+        etablissements: 60,
+        salaries: 2060,
+      },
+      agroalimentaire: {
+        etablissements: 70,
+        salaries: 809,
+      },
+    },
+  },
+  institutions: [
+    {
+      nom: "Université Marie & Louis Pasteur",
+      categorie: "universite",
+      url: "https://www.umlp.fr/",
+      role: "université de Besançon et de Franche-Comté",
+      consulteLe: "2026-12-02",
+    },
+    {
+      nom: "SUPMICROTECH",
+      categorie: "ecole",
+      url: "https://www.supmicrotech.fr/",
+      role: "école nationale supérieure de mécanique et des microtechniques",
+      consulteLe: "2026-12-02",
+    },
+    {
+      nom: "ISIFC",
+      categorie: "ecole",
+      url: "https://isifc.univ-fcomte.fr/",
+      role: "école d’ingénieurs spécialiste du dispositif médical",
+      consulteLe: "2026-12-02",
+    },
+    {
+      nom: "Institut supérieur des beaux-arts de Besançon",
+      categorie: "ecole",
+      url: "https://www.isba-besancon.fr/",
+      role: "établissement d’enseignement supérieur artistique",
+      consulteLe: "2026-12-02",
+    },
+  ],
+  prose: {
+    tissu:
+      "Au 31 décembre 2025, Besançon rassemble 3 626 employeurs privés (établissements) et 39 209 salariés selon l’Urssaf. Le commerce prend le premier rang par le nombre d’établissements (755) ; en effectifs, la part privée de l’administration, de l’enseignement et de la santé (8 644) devance les services scientifiques et administratifs (6 625). Le trait distinctif : 29 établissements d’équipements électriques, électroniques et informatiques pour 2 276 salariés, donc des sites de grande taille, et 76 établissements de produits industriels divers pour 2 713 salariés. Services de proximité et industrie technique cohabitent : voilà un terrain où les tâches administratives répétitives existent dans les bureaux comme à côté des ateliers, et où l’on peut gagner du temps sans toucher au savoir-faire.",
+    ecosysteme:
+      "Les microtechniques donnent le ton : SUPMICROTECH est l’école nationale supérieure de mécanique et des microtechniques, et l’ISIFC forme en trois ans, après bac+2, des ingénieurs spécialistes du dispositif médical. L’Université Marie & Louis Pasteur couvre Besançon et la Franche-Comté, et l’institut supérieur des beaux-arts propose un enseignement artistique, notamment en art et communication visuelle. Rien de tout cela n’implique un partenariat avec nous ; aucune entreprise n’est nommée, afin de ne pas laisser croire à une liste de références.",
+    zone: "Grand Besançon Métropole rassemble 67 communes et 197 061 habitants, dont 118 489 à Besançon. Chalezeule, Saint-Vit, Thise et Pirey appartiennent au même périmètre. Aucun bureau local de notre côté : l’audit, de 2 à 4 h selon la structuration de l’entreprise, puis la formation de 4 h, réservée à 15 personnes au maximum, se déroulent dans vos locaux. Lieu et date sont arrêtés avec vous à l’issue du Diagnostic IA gratuit, un échange court de 45 minutes.",
+  },
+  faqLocale: [
+    {
+      q: "Quelle place pour l’industrie technique dans le tissu bisontin ?",
+      a: "Selon l’Urssaf (31 décembre 2025), 29 établissements d’équipements électriques, électroniques et informatiques emploient 2 276 salariés, et 76 établissements de produits industriels divers 2 713. Cela dessine un territoire où l’atelier côtoie le bureau, sans préjuger de votre secteur. La Journée IA reste bâtie sur vos propres tâches répétitives, quelle que soit votre activité.",
+    },
+    {
+      q: "Les communes autour de Besançon sont-elles concernées ?",
+      a: "Oui, les 67 communes de Grand Besançon Métropole, de Saint-Vit à Thise. Faute de bureau à Besançon, tout se déroule chez vous : une demi-journée d’audit, puis une formation de 4 h pour 15 personnes au plus. L’adresse et la date se fixent pendant le Diagnostic IA gratuit, avant toute réservation de la journée.",
+    },
+    {
+      q: "Quelles écoles et institutions publiques connaître à Besançon ?",
+      a: "L’Université Marie & Louis Pasteur, SUPMICROTECH pour les microtechniques, l’ISIFC pour le dispositif médical et l’institut supérieur des beaux-arts pour l’enseignement artistique. Aucun n’est membre ou partenaire d’Axion-IA, et nous ne citons aucune entreprise privée. Chaque lien officiel figure en bas de page, accompagné de sa date de consultation. Ce sont des repères pour comprendre le territoire, jamais des références commerciales.",
+    },
+  ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "La citadelle de Vauban, qui domine la boucle du Doubs, fait partie des fortifications de Vauban inscrites au patrimoine mondial de l’UNESCO le 7 juillet 2008, avec le fort Griffon ; le palais Granvelle, au centre-ville, abrite le Musée du Temps, consacré à la tradition horlogère de la ville.",
+        sources: [
+          "https://www.besancon-tourisme.com/wp-content/uploads/2023/03/DOSSIER_PRESSE_FR.pdf",
+          "https://www.culture.gouv.fr/es/mc/content/download/301028/pdf_file/VAUBAN-PG19-24-BESANCON_V5_compressed.pdf?version=2",
+        ],
+      },
+      {
+        texte:
+          "Selon l’Insee, le Grand Besançon rassemble 40 % de l’emploi horloger de Bourgogne-Franche-Comté, sans que l’horlogerie dépasse 1,6 % de son emploi total ; le pôle de compétitivité des microtechniques y est installé. C’est un tissu d’ateliers de précision où l’on se connaît d’un sous-traitant à l’autre.",
+        sources: [
+          "https://www.insee.fr/fr/statistiques/5433838",
+          "https://www.insee.fr/fr/statistiques/fichier/version-html/5433838/bf_ina_88.pdf",
+        ],
+      },
+      {
+        texte:
+          "Le dimanche matin, de 7 h à 13 h, le marché de Battant anime le quartier du même nom, au bord du Doubs : pour qui a une entreprise en ville, c’est le moment de croiser clients et fournisseurs en dehors des agendas.",
+        sources: ["https://besancon-tourisme.com/en/good-food/open-air-markets"],
+      },
+    ],
+  },
+};

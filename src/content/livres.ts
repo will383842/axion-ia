@@ -58,6 +58,10 @@ export interface Livre {
 
   /** Accroche ≤ 150 mots — LA MÊME que la 4e de couverture. */
   readonly hook: string;
+  /** Méta-description de la fiche (≤ 158 car.) ; à défaut, le premier paragraphe du résumé. */
+  readonly metaDescription?: string;
+  /** Réponse directe affichée en tête de fiche ; à défaut, l'accroche. */
+  readonly reponse?: string;
   /** Résumé long (150–250 mots), en paragraphes. */
   readonly summary: readonly string[];
   /** Bio auteur courte, telle qu'imprimée dans le livre. */
@@ -103,6 +107,8 @@ const LE_SECOND: Livre = {
   },
 
   hook: "On ne configure pas un second. On le recrute.",
+  metaDescription: `Un assistant IA qui rend un résumé tiède ? Il lui manque un mandat. Le Second, guide de 118 pages de ${FOUNDER.fullName}, vous apprend à l’écrire.`,
+  reponse: `Le Second est un guide de 118 pages de ${FOUNDER.fullName}, fondateur d’Axion-IA, pour confier du travail à un assistant IA. Il se recrute comme un collaborateur : un mandat d’une page, cinq lignes rouges, une revue de sortie en trois passes. Neuf chapitres, neuf gestes ; le premier se pose lundi matin.`,
   summary: [
     "Vous avez déjà demandé un résumé de compte rendu à un assistant. Le résultat était correct, et tiède. Vous en avez conclu que l'outil manquait de finesse. Il manquait surtout un mandat.",
     "Ce guide part d'une idée simple : votre second se recrute avant de s'outiller. Vous savez écrire une annonce de poste — la mission, les livrables, ce qui n'entre pas dans le poste. Le mandat reprend ce geste, en quatre rubriques, sur une seule page.",

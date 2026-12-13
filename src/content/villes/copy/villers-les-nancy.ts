@@ -49,7 +49,7 @@ export const VILLERS_LES_NANCY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Villers-lès-Nancy et agglo Nancy ?",
-      a: "Oui, Axion-IA intervient à Villers-lès-Nancy et toute la métropole du Grand Nancy (Nancy centre, Vandœuvre-lès-Nancy, Laxou, Maxéville, Saint-Max). Consultants via gare Nancy-Ville TGV Est.",
+      a: "Oui, Axion-IA intervient à Villers-lès-Nancy et toute la métropole du Grand Nancy (Nancy centre, Vandœuvre-lès-Nancy, Laxou, Maxéville, Saint-Max).",
     },
     {
       q: "Travaillez-vous avec les labos et chercheurs du campus Brabois ?",
@@ -65,7 +65,7 @@ export const VILLERS_LES_NANCY_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Villers-lès-Nancy ?",
-      a: "Nos consultants se déplacent via gare Nancy-Ville TGV Est (Paris 1h30). Couverture campus Brabois, zones d'activités et commune résidentielle.",
+      a: "La gare Nancy-Ville TGV Est dessert la commune. Couverture campus Brabois, zones d'activités et commune résidentielle.",
     },
   ],
 };

@@ -42,9 +42,14 @@ import {
   buildProductMetadata,
   buildItemListJsonLd,
   buildCollectionPageJsonLd,
+  buildBreadcrumbJsonLd,
   SITE_URL,
 } from "@/lib/seo";
 import { loadGuidesIndexForView } from "@/server/content-gen/guides/loader";
+import {
+  hubGuidesEstIndexable,
+  ROBOTS_HUB_GUIDES_VIDE,
+} from "@/server/content-gen/guides/hub-indexable";
 
 // ISR pure : revalidate=3600 → nouveaux guides visibles sous 1h.
 // `force-dynamic` annulerait silencieusement `revalidate`, donc NE PAS le set.
@@ -57,7 +62,9 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  return buildProductMetadata({
+  // V1-17 : noindex tant qu'aucun guide n'est publié ; se rétablit seul ensuite.
+  const indexable = await hubGuidesEstIndexable();
+  const meta = await buildProductMetadata({
     locale,
     path: "/guides",
     title:
@@ -69,6 +76,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ? "Guides piliers Axion-IA : étapes claires, exemples concrets, repères ROI pour cadrer vos chantiers IA en TPE, PME et ETI."
         : "Axion-IA pillar guides: clear steps, concrete examples, ROI benchmarks to scope your AI initiatives for SMBs and mid-market.",
   });
+  return indexable ? meta : { ...meta, robots: ROBOTS_HUB_GUIDES_VIDE };
 }
 
 export default async function GuidesHubPage({ params }: Props) {
@@ -101,6 +109,14 @@ export default async function GuidesHubPage({ params }: Props) {
   // CollectionPage + BreadcrumbList + Speakable AEO 2026 — single @graph
   // pour réduire le coût de parsing côté Google/LLMs (1 seul block JSON-LD
   // par page hub vs 3 blocks séparés).
+  const filItems = [{ href: "/guides", label: "Guides" }];
+  const fil = buildBreadcrumbJsonLd({
+    locale: loc,
+    items: [
+      { name: isFr ? "Accueil" : "Home", href: "/" },
+      ...filItems.map((i) => ({ name: i.label, href: i.href })),
+    ],
+  });
   const collectionGraph = {
     "@context": "https://schema.org",
     "@graph": [
@@ -113,28 +129,11 @@ export default async function GuidesHubPage({ params }: Props) {
         isPartOf: { "@type": "WebSite", name: "Axion-IA", url: SITE_URL },
         speakable: { selectors: ['[data-aeo="guides-hub-intro"]'] },
       }),
-      {
-        "@type": "BreadcrumbList",
-        "@id": `${hubUrl}#breadcrumb`,
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: isFr ? "Accueil" : "Home",
-            item: `${SITE_URL}/${locale}`,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: isFr ? "Guides" : "Guides",
-            item: hubUrl,
-          },
-        ],
-      },
+      // Le fil visible (`<Breadcrumbs emitJsonLd={false}>`) ne ré-émet rien : un seul
+      // BreadcrumbList sur la page, celui-ci, depuis la même liste de libellés.
+      { ...fil, "@context": undefined },
     ],
   } as const;
-
-  const breadcrumbItems = [{ href: "/guides", label: isFr ? "Guides" : "Guides" }];
 
   return (
     <>
@@ -142,7 +141,7 @@ export default async function GuidesHubPage({ params }: Props) {
       {guides.length > 0 && <JsonLd data={itemListJsonLd} />}
 
       <Container className="border-border border-b py-3">
-        <Breadcrumbs items={breadcrumbItems} />
+        <Breadcrumbs items={filItems} emitJsonLd={false} />
       </Container>
 
       {/* HERO sobre — pas de schema 2-col (les guides n'ont pas de hero image

@@ -49,7 +49,7 @@ export const HAUBOURDIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Haubourdin et dans l'ouest lillois ?",
-      a: "Oui, Axion-IA intervient à Haubourdin et dans tout l'ouest de la Métropole Européenne de Lille (Loos, Lomme, Santes, Wavrin, Sequedin). Nos consultants sont basés sur Lille, déplacement en 12 min.",
+      a: "Oui, Axion-IA intervient à Haubourdin et dans tout l'ouest de la Métropole Européenne de Lille (Loos, Lomme, Santes, Wavrin, Sequedin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Haubourdin  ?",
@@ -65,7 +65,7 @@ export const HAUBOURDIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA à Haubourdin ?",
-      a: "Nos consultants interviennent depuis Lille en 12 min. Haubourdin fait partie de la MEL, déplacements quotidiens sans surcoût hébergement. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Haubourdin fait partie de la MEL. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

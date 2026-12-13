@@ -49,7 +49,7 @@ export const BRECH_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Brech et dans le pays d'Auray ?",
-      a: "Oui, Axion-IA intervient à Brech et dans tout le pays d'Auray (Auray, Sainte-Anne-d'Auray, Pluneret, Ploemel, Carnac). Nos consultants se déplacent depuis Auray en 5 minutes.",
+      a: "Oui, Axion-IA intervient à Brech et dans tout le pays d'Auray (Auray, Sainte-Anne-d'Auray, Pluneret, Ploemel, Carnac). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les TPE et PME touristiques de Brech ?",
@@ -65,7 +65,7 @@ export const BRECH_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA à Brech ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Brech ou en visio. Chaque mission inclut un livrable actionnable, un plan IA chiffré et un suivi post-mission de 30 jours.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Brech ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

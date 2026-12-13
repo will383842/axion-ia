@@ -49,7 +49,7 @@ export const VIC_LE_COMTE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Vic-le-Comte et sud Clermont ?",
-      a: "Oui, Axion-IA intervient à Vic-le-Comte et tout le sud clermontois (Issoire à 15 min, Le Cendre à 10 min, Clermont-Ferrand à 25 min). Aéroport Clermont à 30 min.",
+      a: "Oui. Axion-IA intervient à Vic-le-Comte et dans tout le sud clermontois, notamment à Issoire, au Cendre et à Clermont-Ferrand.",
     },
     {
       q: "Travaillez-vous avec les exploitants agricoles vallée Allier ?",
@@ -64,8 +64,8 @@ export const VIC_LE_COMTE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se passe une mission depuis Clermont-Ferrand ?",
-      a: "Clermont-Ferrand (25 min). Aéroport Clermont à 30 min.",
+      q: "Comment se déroule une mission à Vic-le-Comte ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Vic-le-Comte, comme partout en France, ou à distance.",
     },
   ],
 };

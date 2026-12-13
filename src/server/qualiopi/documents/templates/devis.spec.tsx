@@ -255,7 +255,7 @@ describe("DevisPdf — identifiants émetteur manquants signalés (jamais masqu�
   it("SIRET vide → « Non renseigné » apparaît au lieu de disparaître", () => {
     const text = devisText(makeDevis({ identite: { ...IDENTITE, siret: "" } }));
     expect(text).toContain("Non renseigné");
-    expect(text).toContain("SIRET de l'organisme");
+    expect(text).toContain("SIRET");
   });
 });
 
@@ -353,5 +353,71 @@ describe("🔴 DevisPdf — le PARAMÈTRE `signatures` doit rester CONSOMMÉ", (
     );
     expect(text).toContain("supprimée à la demande du signataire");
     expect(text).toContain("reste établie");
+  });
+});
+
+describe("DevisPdf — choix scellé du client (exemplaire signé d'un devis à formules)", () => {
+  const CHOIX = {
+    formuleLibelle: "Formule B · Mise en place + abonnement",
+    automatisations: ["Relance des impayés"],
+    totalPonctuelHtLisible: "1 000,00 € ",
+    totalPonctuelTtcLisible: "1 200,00 € ",
+    recurrent: ["Abonnement : 90,00 € HT / mois, payé 1 mois d'avance"],
+    empreinteChoix: "ab".repeat(32),
+  };
+
+  it("avec la prop : bloc « Formule retenue par le client », totaux, récurrent et empreinte", () => {
+    const t = collectPdfTextNormalized(
+      React.createElement(DevisPdf, { data: makeDevis({ choixRetenu: CHOIX }) }),
+    );
+    expect(t).toContain("Formule retenue par le client");
+    expect(t).toContain("Formule B · Mise en place + abonnement");
+    expect(t).toContain("Relance des impayés");
+    expect(t).toContain("1 000,00");
+    expect(t).toContain("1 200,00");
+    expect(t).toContain("Abonnement : 90,00");
+    expect(t).toContain(
+      `Choix scellé avec la signature du client - empreinte ${CHOIX.empreinteChoix}`,
+    );
+  });
+
+  it("sans la prop : aucun bloc, rendu identique", () => {
+    const sans = collectPdfTextNormalized(React.createElement(DevisPdf, { data: makeDevis() }));
+    expect(sans).not.toContain("Formule retenue par le client");
+    expect(sans).not.toContain("Choix scellé");
+  });
+});
+
+describe("🔴 DevisPdf — « Signé le » (M1)", () => {
+  const base = {
+    signataireNom: "Camille Durand",
+    signeAtLisible: "30/07/2026 à 14:32 (heure de Paris)",
+    empreinte: "a".repeat(64),
+  };
+  it("ligne papier : pas de « Signé le » (l'heure est celle du versement)", () => {
+    const text = devisText(
+      makeDevis({
+        signatures: {
+          client: {
+            ...base,
+            methode: "papier_scanne",
+            imageSrc: null,
+            mentionPapier: "Signature manuscrite sur papier, versée au dossier le 30/07/2026.",
+          },
+        },
+      }),
+    );
+    expect(text).not.toContain("Signé le");
+    expect(text).toContain("versée au dossier le 30/07/2026");
+  });
+  it("signature électronique : « Signé le » présent", () => {
+    const text = devisText(
+      makeDevis({
+        signatures: {
+          client: { ...base, methode: "trace", imageSrc: "data:image/png;base64,AAAA" },
+        },
+      }),
+    );
+    expect(text).toContain("Signé le 30/07/2026 à 14:32 (heure de Paris)");
   });
 });

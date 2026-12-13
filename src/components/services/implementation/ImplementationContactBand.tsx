@@ -16,11 +16,14 @@ export interface ImplementationContactBandProps {
   readonly isFr: boolean;
   /** Suffixe de tracking pour distinguer les multiples instances sur la page. */
   readonly trackSuffix?: string;
+  /** Bandeau du bas de page : titre distinct de celui du milieu (pas deux h2 identiques). */
+  readonly finale?: boolean;
 }
 
 export function ImplementationContactBand({
   isFr,
   trackSuffix = "",
+  finale = false,
 }: ImplementationContactBandProps): ReactNode {
   return (
     <section className="bg-terracotta py-16 sm:py-20">
@@ -34,9 +37,13 @@ export function ImplementationContactBand({
               className="text-mocha-fg text-[clamp(1.75rem,3.5vw,2.75rem)] leading-tight font-semibold tracking-tight"
               style={{ fontFamily: "var(--font-serif)" }}
             >
-              {isFr ? "On cadre votre projet IA," : "We scope your AI project,"}{" "}
+              {isFr
+                ? finale
+                  ? "Un agent IA ou une automatisation,"
+                  : "On cadre votre projet IA,"
+                : "We scope your AI project,"}{" "}
               <span className="text-paper italic" style={{ fontFamily: "var(--font-serif)" }}>
-                {isFr ? "au bon niveau" : "at the right level"}
+                {isFr ? (finale ? "parlons-en" : "au bon niveau") : "at the right level"}
               </span>
             </h2>
             <p className="text-mocha-fg/90 mt-3 text-base leading-relaxed sm:text-lg">
@@ -47,9 +54,9 @@ export function ImplementationContactBand({
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
             <Cta
-              href="/appel?depuis=page-integration"
+              href="/appel"
               size="lg"
-              className="bg-primary text-primary-fg hover:bg-primary-hover shadow-[0_8px_24px_-8px_rgba(26,77,217,0.6)] hover:shadow-[0_12px_32px_-8px_rgba(26,77,217,0.7)]"
+              className="plausible-event-name=Appel+clic plausible-event-depuis=page-integration bg-primary text-primary-fg hover:bg-primary-hover shadow-[0_8px_24px_-8px_rgba(26,77,217,0.6)] hover:shadow-[0_12px_32px_-8px_rgba(26,77,217,0.7)]"
               track={`impl-terracotta-band-call${trackSuffix}`}
             >
               {isFr ? "Réserver un appel" : "Book a call"}

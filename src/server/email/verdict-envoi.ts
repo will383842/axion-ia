@@ -24,14 +24,19 @@
 // ne retient que le marketing ; une opposition retient le marketing ET les
 // sollicitations du réseau d'apporteurs.
 //
-// ⚠️ Repli assumé : si la base ne répond pas, on N'ARRÊTE PAS l'envoi, et on
-// le dit en erreur. Retenir toute la chaîne sur un hoquet Postgres serait pire
-// que le rebond qu'on cherche à éviter.
+// 🔴 Décision de Williams D-STOP-1 (« Ne pas envoyer, réessayer ») : quand l'opposition ou le
+// désabonnement ne peut pas être VÉRIFIÉ au moment du départ (`auDepart`), RIEN ne part — l'erreur
+// remonte au worker, BullMQ réessaie. Cela vaut pour le marketing et les sollicitations seulement ;
+// les envois transactionnels (facture, convocation…) ne lisent jamais ces tables et sont inchangés.
+// À l'enfilage (sans `auDepart`), on journalise et on laisse passer : le worker relira au départ.
+// Le contrôle des REBONDS, lui, garde son repli ouvert (un rebond n'est pas une opposition).
+// Aucun journal de ce module ne porte d'adresse e-mail : un code d'erreur, rien d'autre.
 
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { estAdresseDuDomaineDEnvoi } from "./domaine-d-envoi";
 
-export type MotifRetenue = "rebond_dur" | "desabonne" | "oppose";
+export type MotifRetenue = "rebond_dur" | "desabonne" | "oppose" | "ecarte_effacement";
 
 export type VerdictEnvoi =
   | { readonly retenu: false }
@@ -57,6 +62,17 @@ export const GABARITS_EXEMPTES_DU_DESABONNEMENT: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * 🔴 Réponses à un DROIT exercé par la personne elle-même (décision du 11/11/2026).
+ *
+ * Une personne mise à l'écart après une demande d'effacement ne reçoit plus rien — SAUF la
+ * réponse à sa propre demande d'accès : le lien d'export de ses données, sans aucun contenu
+ * commercial. Ensemble FERMÉ et nommé : tout autre modèle reste bloqué, y compris
+ * `rgpd-effacement-confirme` (dormant : il affirmerait un effacement qui n'a pas eu lieu).
+ * Ne lève que la mise à l'écart : rebond dur, désabonnement et opposition restent lus après.
+ */
+export const MODELES_REPONSE_A_UN_DROIT: ReadonlySet<string> = new Set(["gdpr-export-link"]);
+
+/**
  * 🔴 2026-09-19 — Sollicitations du réseau d'apporteurs : non marketing, mais
  * soumises à l'OPPOSITION.
  *
@@ -74,10 +90,17 @@ export const GABARITS_EXEMPTES_DU_DESABONNEMENT: ReadonlySet<string> = new Set([
  */
 export const GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION: ReadonlySet<string> = new Set([
   "lead-apporteur-relance",
+  // Pages des collaborateurs, E7a : relances J+2 / J+7 d'une entreprise qui a écrit depuis une page.
+  "entreprise-demande-page-relance",
   "apporteur-invitation-appel",
   // 2026-09-27 — les rappels J+3 / J+7 de l'invitation : une personne opposée
   // ne les reçoit pas, et l'opposition est relue au départ par le worker.
   "apporteur-invitation-relance",
+  // 2026-12-08 — « après notre échange » et ses rappels J+3 / J+5 : une personne opposée ne les
+  // reçoit pas (l'opposition est relue à l'enfilage et au départ du worker).
+  "apporteur-apres-echange",
+  // Invitation et rappels de la page : sollicitation facultative, l'opposition les retient à l'enfilage et au départ.
+  "apporteur-page-invitation",
   // 2026-09-28 — « on t'a attendu, on reprend un créneau ? » : une nouvelle
   // proposition, donc une sollicitation. Retenu / non retenu, eux, RÉPONDENT à
   // l'échange que la personne a elle-même réservé : ils n'y sont pas.
@@ -86,6 +109,27 @@ export const GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION: ReadonlySet<string> = n
   // aussi. L'invitation (clic de Will) et la confirmation de réception restent des messages
   // de service, hors de cette liste.
   "questionnaire-avant-audit-relance",
+  // 2026-12-04 — le PREMIER message à l'entreprise présentée par un apporteur : c'est une
+  // sollicitation adressée à un tiers qui n'a rien demandé. L'opposition de la personne le retient
+  // à l'enfilage (retenue signalée par `signalerRetenue`) ET au départ du worker. Le gabarit
+  // lui-même est écrit ailleurs : l'inscrire ici avant son arrivée est sans effet, et le jour où il
+  // part, il ne peut pas partir sans cette garde.
+  "entreprise-information-coordonnees",
+  // 2026-12-05 (chantier « Avis », réserve 1 du verdict de #2996, M06) — les DEMANDES D'AVIS (et leur
+  // relance, même gabarit) sont des sollicitations facultatives : une personne opposée ne les
+  // reçoit ni à l'enfilage ni au départ du worker. Le gabarit client porte déjà le lien
+  // d'opposition (châssis famille B). Ajouter ICI tout nouveau gabarit de demande d'avis ;
+  // le test « tous les gabarits de sollicitation d'avis y figurent » le vérifie.
+  "avis-demande-client",
+  "apporteur-demande-avis",
+  // 2026-12-09 (R-03) — l'annonce d'un challenge à tout le réseau : un envoi de masse décidé par
+  // Will, sans démarche de la personne. Son pied de page porte déjà le lien d'opposition ; une
+  // personne opposée ne la reçoit ni à l'enfilage ni au départ du worker (issue « retenu »).
+  "apporteur-challenge-annonce",
+  // Lot 2 de la déclaration : information sur la réservation ; une personne opposée ne la reçoit pas.
+  "apporteur-declaration-accuse",
+  "apporteur-reservation-j10",
+  "apporteur-reservation-terminee",
 ]);
 
 /**
@@ -157,6 +201,13 @@ export function estSollicitationSoumiseAOpposition(
   return VARIANTES_DIFFEREES.has((payload as { variante?: unknown } | null | undefined)?.variante);
 }
 
+/** Code d'erreur seul (jamais le message : une erreur de base peut citer l'adresse). */
+function codeDErreur(e: unknown): string {
+  const code = (e as { code?: unknown } | null)?.code;
+  if (typeof code === "string") return code;
+  return e instanceof Error ? e.name : "erreur";
+}
+
 function estStub(): boolean {
   return process.env["DATABASE_URL"]?.includes("stub.invalid") === true;
 }
@@ -178,6 +229,65 @@ export interface ContexteEnvoi {
    * doit retenir quand même, pas laisser passer.
    */
   readonly sollicitation?: boolean;
+  /**
+   * Appel fait par le worker au moment du départ : une panne de lecture de la mise à l'écart, du
+   * désabonnement ou de l'opposition est RELANCÉE (BullMQ réessaie) au lieu de sauter le contrôle.
+   */
+  readonly auDepart?: boolean;
+}
+
+/**
+ * Date de mise à l'écart (demande d'effacement) d'une adresse, ou `null`.
+ *
+ * Les modèles de `MODELES_REPONSE_A_UN_DROIT` ne sont jamais retenus. Lecture SÉPARÉE
+ * (`findFirst`).
+ *
+ * Repli OUVERT sur UNE seule erreur : `P2022` (colonne absente) — le worker atterrit avant que
+ * l'application ne migre `effacement_demande_le`, aucune marque n'a pu être posée non plus, et les
+ * autres contrôles (rebond, désabonnement, opposition) tiennent. TOUTE AUTRE erreur (délai dépassé,
+ * connexion perdue, pool saturé) est RELANCÉE : sauter le contrôle enverrait une facture à une
+ * personne écartée, alors que BullMQ sait réessayer. Exportée : le worker la relit au départ.
+ */
+export async function dateDeMiseAEcart(adresse: string, template: string): Promise<Date | null> {
+  if (estStub()) return null;
+  const a = adresse.trim();
+  if (a === "" || MODELES_REPONSE_A_UN_DROIT.has(template)) return null;
+  const empreinte = hashEmailForLookup(a);
+  if (empreinte === null) return null;
+  try {
+    const ligne = await prisma.emailOpposition.findFirst({
+      where: { emailHash: empreinte, effacementDemandeLe: { not: null } },
+      select: { effacementDemandeLe: true },
+    });
+    return ligne?.effacementDemandeLe ?? null;
+  } catch (e) {
+    if ((e as { code?: unknown } | null)?.code === "P2022") {
+      console.error(
+        "[email-suppression] colonne effacement_demande_le absente (migration en cours) — contrôle sauté",
+      );
+      return null;
+    }
+    throw e;
+  }
+}
+
+/**
+ * LA lecture du blocage « rebond dur » — une seule requête, partagée par l'enfilage
+ * (`verdictAvantEnvoi`) et le départ du worker (`rebondDurDepuis`), pour qu'elles retiennent
+ * exactement les mêmes lignes (une ligne « hard » sans date compte pour les deux).
+ *
+ * Jamais pour une adresse du domaine d'envoi. Une ligne levée à la main porte
+ * `bounceType = "hard_leve"` : elle n'est plus lue. Peut lever (l'appelant a son repli).
+ */
+export async function lireRebondDur(adresse: string): Promise<{ depuis: Date | null } | null> {
+  if (estAdresseDuDomaineDEnvoi(adresse)) return null;
+  // `recipient` est en citext : l'égalité est insensible à la casse.
+  const ligne = await prisma.emailLog.findFirst({
+    where: { recipient: adresse, status: "bounced", bounceType: "hard" },
+    orderBy: { bouncedAt: "desc" },
+    select: { bouncedAt: true },
+  });
+  return ligne === null ? null : { depuis: ligne.bouncedAt };
 }
 
 export async function verdictAvantEnvoi(
@@ -188,20 +298,40 @@ export async function verdictAvantEnvoi(
   const adresse = destinataire.trim();
   if (adresse === "") return { retenu: false };
 
+  // 🔴 Décision de Williams du 11/11/2026 — une DEMANDE D'EFFACEMENT met la personne à l'écart
+  // au lieu de supprimer ses données (`server/rgpd/ecarter-au-lieu-d-effacer.ts`). Elle ne doit
+  // plus rien recevoir, QUEL QUE SOIT le gabarit : convocation, facture et guide compris. Lu en
+  // premier, pour tous les envois.
+  //
+  // Lecture SÉPARÉE (`findFirst`, pas la `findUnique` de l'opposition plus bas) et en repli
+  // OUVERT : le worker atterrit avant que l'application ne migre la colonne
+  // `effacement_demande_le`. Pendant cette fenêtre, la lecture échoue — aucune marque n'a pu
+  // être posée non plus — et les autres contrôles (rebond, désabonnement, opposition) tiennent.
+  // Panne autre que « colonne absente » : au DÉPART (`auDepart`) l'erreur remonte au worker, le
+  // job est réessayé ; à l'enfilage, le contrôle est sauté (le worker le relira au départ).
+  let ecartee: Date | null = null;
   try {
-    // `recipient` est en citext : l'égalité est insensible à la casse.
-    const rebond = await prisma.emailLog.findFirst({
-      where: { recipient: adresse, status: "bounced", bounceType: "hard" },
-      orderBy: { bouncedAt: "desc" },
-      select: { bouncedAt: true },
-    });
+    ecartee = await dateDeMiseAEcart(adresse, contexte.template);
+  } catch (e) {
+    if (contexte.auDepart === true) throw e;
+    console.error(
+      "[email-suppression] lecture de la mise à l'écart impossible à l'enfilage — relue au départ :",
+      e instanceof Error ? e.name : "erreur",
+    );
+  }
+  if (ecartee !== null) {
+    return { retenu: true, motif: "ecarte_effacement", depuis: ecartee };
+  }
+
+  try {
+    const rebond = await lireRebondDur(adresse);
     if (rebond !== null) {
-      return { retenu: true, motif: "rebond_dur", depuis: rebond.bouncedAt };
+      return { retenu: true, motif: "rebond_dur", depuis: rebond.depuis };
     }
   } catch (e) {
     console.error(
-      `[email-suppression] lecture des rebonds impossible pour ${adresse} — envoi maintenu :`,
-      e instanceof Error ? e.message : String(e),
+      "[email-suppression] lecture des rebonds impossible — envoi maintenu :",
+      codeDErreur(e),
     );
   }
 
@@ -242,12 +372,14 @@ export async function verdictAvantEnvoi(
         return { retenu: true, motif: "oppose", depuis: null };
       }
     } catch (e) {
+      // D-STOP-1 : au départ, une opposition non vérifiable = rien ne part. Le job est réessayé.
+      if (contexte.auDepart === true) throw e;
       console.error(
         // Le `try` couvre les DEUX lectures — désabonnement newsletter et
         // opposition. Nommer la seule première laisserait chercher du côté de la
         // newsletter un incident qui peut venir de `email_opposition`.
-        `[email-suppression] lecture du désabonnement ou de l'opposition impossible pour ${adresse} — envoi maintenu :`,
-        e instanceof Error ? e.message : String(e),
+        "[email-suppression] lecture du désabonnement ou de l'opposition impossible à l'enfilage — relue au départ :",
+        codeDErreur(e),
       );
     }
   }

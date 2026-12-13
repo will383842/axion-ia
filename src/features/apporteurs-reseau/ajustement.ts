@@ -8,7 +8,7 @@
 // La réduction n'est JAMAIS tapée à la main : on saisit le prix HT net conservé, et la commission
 // est RECALCULÉE par la règle du contrat (`calculerCommission` : forfait au prorata pour une
 // formation, art. 4.1 bis ; pourcentage du HT net sinon). La part du PARRAIN née de la même
-// facture suit, par la règle existante (`PARRAINAGE_BPS`, arrondi à l'inférieur, art. 4.6) :
+// facture suit, par la règle existante (`PARRAINAGE_BPS`, arrondi au plus proche, art. 4.6) :
 //   · encore modifiable → réduite ou annulée avec elle ;
 //   · déjà VERSÉE → reprise de la différence (conditions de l'art. 4.5) ;
 //   · facturée mais pas encore versée → AVERTISSEMENT explicite (à reprendre après son versement).
@@ -16,19 +16,44 @@
 // Rien ne disparaît : la ligne reste en base (statut « annulee » ou montant réduit) et chaque geste
 // est tracé au journal d'audit (qui, quand, avant, après, motif).
 
+import { estPrimeChallenge } from "./prime-challenge";
 import { prisma } from "@/lib/prisma";
 
+import { grilleDeLaLigne } from "./commissions";
 import {
+  calculerCommissionSelonGrille,
   calculerCommission,
+  PALIERS_FORMATION_LONGUE,
+  commissionJourneeIaCents,
+  PALIER_JOURNEE_IA,
+  PRIX_REFERENCE_JOURNEE_IA_CENTS,
   euros,
   PALIER_CONFERENCE,
+  MESSAGE_GRILLE_INCONNUE,
   PARRAINAGE_BPS,
+  TAUX_BPS,
   type ActiviteCommission,
+  type GrilleCommission,
 } from "./regles";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 
 const MODIFIABLES = ["a_qualifier", "due", "en_attente_vigilance"] as const;
 const estModifiable = (statut: string) => (MODIFIABLES as readonly string[]).includes(statut);
+
+/** Ce qui vient d'être ÉCRIT sur la part d'un parrain, pour le lui annoncer (relecture du 27/11). */
+export interface EcritureParrain {
+  type: "reduite" | "annulee" | "reprise";
+  apporteurId: string;
+  ligneId: string;
+  avantCents: number;
+  apresCents?: number;
+  reprisCents?: number;
+  /** `reprise` : l'identifiant de la ligne de reprise écrite (clé d'idempotence de l'e-mail). */
+  repriseId?: string;
+}
+
+/** Rappel appelé après chaque écriture réussie sur une part de parrain ; ne doit jamais défaire. */
+export type SurEcritureParrain = (e: EcritureParrain) => Promise<void> | void;
 
 export type ResultatAjustement =
   { ok: true; montantCents?: number; avertissement?: string } | { ok: false; message: string };
@@ -68,6 +93,7 @@ async function lire(id: string) {
       autofactureNumero: true,
       factureId: true,
       parrainage: true,
+      presentationId: true,
     },
   });
   // Valeurs figées : la ligne lue peut être modifiée sous nos yeux.
@@ -79,10 +105,14 @@ const DEJA_FACTUREE =
 
 /** Part du parrain recalculée sur le nouveau montant du filleul (art. 4.6). */
 export const partDuParrain = (commissionFilleulCents: number): number =>
-  Math.floor((Math.max(0, commissionFilleulCents) * PARRAINAGE_BPS) / 10_000);
+  Math.round((Math.max(0, commissionFilleulCents) * PARRAINAGE_BPS) / 10_000);
 
 /** Nombre de sessions retenu à la création (formation) : prix public ÷ prix du palier. */
 function quantiteDe(l: { palier: string | null; prixPublicHtCents: number | null }): number {
+  // 3 jours ou plus : la quantité est le nombre de journées (référence = journées × prix du jour).
+  const longue = PALIERS_FORMATION_LONGUE.find((p) => p.id === l.palier);
+  if (longue)
+    return l.prixPublicHtCents ? Math.round(l.prixPublicHtCents / longue.prixJourCents) : 0;
   const calc = calculerCommission({ activite: "formation", factureHtCents: 0, palier: l.palier });
   if (calc.statut !== "calculee" || !calc.prixPublicCents || !l.prixPublicHtCents) return 1;
   return Math.max(1, Math.round(l.prixPublicHtCents / calc.prixPublicCents));
@@ -94,18 +124,43 @@ export function commissionPourPrixConserve(
     activite: string;
     palier: string | null;
     prixPublicHtCents: number | null;
+    /** Grille du contrat signé de la ligne (`grilleDeLaLigne`) ; `null` : version inconnue → escalade. */
+    grille: GrilleCommission | null;
   },
   prixHtCents: number,
   montantActuelCents?: number,
 ): number | null {
+  // Journée IA (A1.1) : 500 € par journée au prorata du prix net conservé, arrondi au plus proche.
+  // Avoir total (prix net 0) → 0 ; avoir partiel → prorata. Le nombre de journées se déduit du prix
+  // de référence enregistré à la création de la ligne.
+  if (l.palier === PALIER_JOURNEE_IA) {
+    const q = l.prixPublicHtCents
+      ? Math.max(1, Math.round(l.prixPublicHtCents / PRIX_REFERENCE_JOURNEE_IA_CENTS))
+      : 1;
+    return commissionJourneeIaCents(prixHtCents, q);
+  }
   // Conférence : forfait fixe sans prorata (A1.4 bis), seulement plafonné au prix HT facturé.
   if (l.activite === "conference" || l.palier === PALIER_CONFERENCE)
     return montantActuelCents === undefined ? null : Math.min(montantActuelCents, prixHtCents);
-  const calc = calculerCommission({
+  // Anciennes lignes de coaching créées à 30 % avant la décision du 25/11 : réduites à leur taux
+  // d'origine sur le prix net (plafonnées au montant actuel), jamais laissées intactes.
+  if (l.activite === "un_a_un")
+    return montantActuelCents === undefined
+      ? null
+      : Math.min(
+          montantActuelCents,
+          Math.round((Math.max(0, prixHtCents) * TAUX_BPS.un_a_un) / 10_000),
+        );
+  // Version signée inconnue : jamais de montant, la ligne ne bouge pas. L'alerte critique part du
+  // passage des avoirs (`avoir-client.ts`, code apporteur_grille_inconnue_avoir) ; `reduireCommission`
+  // refuse avec MESSAGE_GRILLE_INCONNUE.
+  if (l.grille === null) return null;
+  const calc = calculerCommissionSelonGrille({
     activite: l.activite as ActiviteCommission,
     factureHtCents: prixHtCents,
     palier: l.palier,
     quantite: quantiteDe(l),
+    grille: l.grille,
   });
   return calc.statut === "calculee" ? calc.montantCents : null;
 }
@@ -130,8 +185,8 @@ async function reprendrePart(
   p: { id: string; apporteurId: string; montantCents: number | null },
   cents: number,
   motif: string,
-): Promise<string | null> {
-  if (cents <= 0) return null;
+): Promise<{ avertissement: string | null; repriseId?: string; reprisCents?: number }> {
+  if (cents <= 0) return { avertissement: null };
   const deja = await prisma.commissionApporteur.findMany({
     where: { apporteurId: p.apporteurId, palier: `${PREFIXE_PALIER_REPRISE}${p.id}` },
     select: { montantCents: true },
@@ -139,7 +194,7 @@ async function reprendrePart(
   const restant =
     (p.montantCents ?? 0) - deja.reduce((s, x) => s + Math.abs(x.montantCents ?? 0), 0);
   const montant = Math.min(cents, restant);
-  if (montant <= 0) return null;
+  if (montant <= 0) return { avertissement: null };
   const r = await enregistrerReprise({
     commissionId: p.id,
     apporteurId: p.apporteurId,
@@ -147,8 +202,14 @@ async function reprendrePart(
     motif,
   });
   return r.ok
-    ? null
-    : `La part du parrain (${euros(p.montantCents ?? 0)}) est déjà versée et sa reprise a été refusée : ${r.message}`;
+    ? {
+        avertissement: null,
+        reprisCents: montant,
+        ...(r.repriseId ? { repriseId: r.repriseId } : {}),
+      }
+    : {
+        avertissement: `La part du parrain (${euros(p.montantCents ?? 0)}) est déjà versée et sa reprise a été refusée : ${r.message}`,
+      };
 }
 
 /** Applique un nouveau montant de filleul aux parts du parrain ; rend les avertissements. */
@@ -158,7 +219,15 @@ async function suivreParrain(
   motif: string,
   acteurId: string | null,
   suit: string,
+  surEcriture?: SurEcritureParrain,
 ): Promise<string[]> {
+  const annoncer = async (e: EcritureParrain) => {
+    try {
+      await surEcriture?.(e);
+    } catch {
+      // Prévenir ne défait jamais l'écriture.
+    }
+  };
   const avertissements: string[] = [];
   for (const p of await partsDuParrain(factureId)) {
     const avant = p.montantCents ?? 0;
@@ -178,12 +247,28 @@ async function suivreParrain(
           acteurId,
           { avantCents: avant, apresCents: apres, motif, suitLaCommission: suit },
         );
+        await annoncer({
+          type: nouveauFilleulCents === null ? "annulee" : "reduite",
+          apporteurId: p.apporteurId,
+          ligneId: p.id,
+          avantCents: avant,
+          ...(nouveauFilleulCents === null ? {} : { apresCents: apres }),
+        });
       } else {
         avertissements.push("La part du parrain a changé entre-temps : vérifiez-la.");
       }
     } else if (p.statut === "versee") {
       const a = await reprendrePart(p, avant - apres, motif);
-      if (a) avertissements.push(a);
+      if (a.avertissement) avertissements.push(a.avertissement);
+      else if (a.reprisCents !== undefined)
+        await annoncer({
+          type: "reprise",
+          apporteurId: p.apporteurId,
+          ligneId: p.id,
+          avantCents: avant,
+          reprisCents: a.reprisCents,
+          ...(a.repriseId ? { repriseId: a.repriseId } : {}),
+        });
     } else if (p.statut === "due" && p.autofactureNumero) {
       avertissements.push(
         `La part du parrain est déjà facturée (${p.autofactureNumero}) mais pas versée : elle n'est pas modifiée. Après son versement, enregistrez une reprise de ${euros(avant - apres)}.`,
@@ -199,6 +284,7 @@ export async function reduireCommission(
   prixConserveHtCents: number,
   motif: string,
   acteurId: string | null = null,
+  surEcritureParrain?: SurEcritureParrain,
 ): Promise<ResultatAjustement> {
   const m = motif.trim().slice(0, 300);
   if (!m) return { ok: false, message: "Indiquez le motif de la réduction." };
@@ -221,7 +307,13 @@ export async function reduireCommission(
       ok: false,
       message: `Le prix conservé doit être inférieur au prix facturé (${euros(avant.factureHtCents)} HT).`,
     };
-  const nouveau = commissionPourPrixConserve(avant, prixConserveHtCents, avant.montantCents);
+  const { grille } = await grilleDeLaLigne(avant);
+  if (grille === null) return { ok: false, message: MESSAGE_GRILLE_INCONNUE };
+  const nouveau = commissionPourPrixConserve(
+    { ...avant, grille },
+    prixConserveHtCents,
+    avant.montantCents,
+  );
   if (nouveau === null)
     return { ok: false, message: "La règle de calcul ne s'applique pas à cette ligne." };
   if (nouveau >= avant.montantCents)
@@ -247,7 +339,10 @@ export async function reduireCommission(
     prixConserveHtCents,
     motif: m,
   });
-  const av = await suivreParrain(avant.factureId, nouveau, m, acteurId, id);
+  // Aucune part de parrainage sur une prime de challenge.
+  const av = estPrimeChallenge(avant)
+    ? []
+    : await suivreParrain(avant.factureId, nouveau, m, acteurId, id, surEcritureParrain);
   return { ok: true, montantCents: nouveau, ...(av.length ? { avertissement: av.join(" ") } : {}) };
 }
 
@@ -255,6 +350,7 @@ export async function annulerCommission(
   id: string,
   motif: string,
   acteurId: string | null = null,
+  surEcritureParrain?: SurEcritureParrain,
 ): Promise<ResultatAjustement> {
   const m = motif.trim().slice(0, 300);
   if (!m) return { ok: false, message: "Indiquez le motif de l'annulation." };
@@ -274,6 +370,9 @@ export async function annulerCommission(
     montantAvantCents: avant.montantCents,
     motif: m,
   });
-  const av = avant.parrainage ? [] : await suivreParrain(avant.factureId, null, m, acteurId, id);
+  const av =
+    avant.parrainage || estPrimeChallenge(avant)
+      ? []
+      : await suivreParrain(avant.factureId, null, m, acteurId, id, surEcritureParrain);
   return { ok: true, ...(av.length ? { avertissement: av.join(" ") } : {}) };
 }

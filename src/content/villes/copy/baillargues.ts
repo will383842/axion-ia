@@ -49,11 +49,7 @@ export const BAILLARGUES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Baillargues ?",
-      a: "Oui, Axion-IA intervient à Baillargues et dans toutes les communes est Montpellier (Le Crès, Castries, Vendargues, Mudaison). Nos consultants se déplacent depuis Montpellier en 15 min.",
-    },
-    {
-      q: "La proximité de la gare TGV facilite-t-elle les missions ?",
-      a: "Oui, la gare TGV Montpellier Sud de France est à 5 min de Baillargues. Nos consultants peuvent intervenir en aller-retour journée depuis Paris (3h20 TGV). Missions multi-jours possibles aussi.",
+      a: "Oui, Axion-IA intervient à Baillargues et dans toutes les communes est Montpellier (Le Crès, Castries, Vendargues, Mudaison). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services pour les PME de services tertiaires ?",
@@ -66,6 +62,10 @@ export const BAILLARGUES_COPY: VilleCopy = {
     {
       q: "Quel est le tarif d'entrée pour une mission IA à Baillargues ?",
       a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Les interventions sur site et le coaching 1-to-1 sont sur devis selon la durée et le périmètre. Tarifs publics, pas de devis opaque.",
+    },
+    {
+      q: "Quel délai pour recevoir un devis à Baillargues ?",
+      a: "Devis et calendrier fournis en 48 h, après un premier échange de cadrage.",
     },
   ],
 };

@@ -31,7 +31,10 @@ export default defineConfig({
     // le hook pre-push sans dire pourquoi (constaté trois fois le 2026-08-15).
     // Les fichiers étant déjà sérialisés, plafonner ne coûte rien en durée, et
     // les runners CI (2-4 cœurs) sont en dessous du plafond : inchangé pour eux.
-    poolOptions: { forks: { maxForks: 3 } },
+    // 2026-12-13 (accélération CI, L5a) : 4 forks sur le runner GitHub (4 vCPU) au lieu de 3 ;
+    // le PC de Will reste plafonné à 3 (mémoire). Preuve à lire sur 3 runs : le morceau Vitest le
+    // plus lent baisse d'environ 8 %. Si « ChildProcess.onUnexpectedExit » apparaît : revenir à 3.
+    poolOptions: { forks: { maxForks: process.env.GITHUB_ACTIONS === "true" ? 4 : 3 } },
     environment: "jsdom",
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
@@ -48,6 +51,7 @@ export default defineConfig({
       "tests/e2e-crm-sync/**/*.{test,spec}.{ts,tsx}",
       // T16 — seeds qualiopi (buildDemoData pure, no DB)
       "prisma/seeds/qualiopi/**/*.spec.ts",
+      "prisma/seeds/content-gen/**/*.spec.ts",
       // T0 — fixture volumétrique. 🔴 Sans cette ligne, le spec qui vérifie la
       // garde « ne jamais écrire en production » ne serait JAMAIS exécuté : un
       // fichier de test hors `include` est un fichier mort, et personne ne le
@@ -57,6 +61,8 @@ export default defineConfig({
       // ci-dessus, et le même piège : la garde qui vérifie que ce seed ne peut
       // écrire que dans son propre périmètre serait un fichier mort sans elle.
       "prisma/seeds/recrutement/**/*.spec.ts",
+      // Scripts de sécurité (rotation de la clé PII, #2464 P) : sans cette ligne leurs tests seraient des fichiers morts.
+      "scripts/securite/**/*.spec.ts",
     ],
     exclude: ["node_modules", ".next", "tests/e2e/**", "tests/integration/**"],
     coverage: {

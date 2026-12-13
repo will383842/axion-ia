@@ -11,9 +11,9 @@ export const SEVREMOINE_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA accompagne les TPE et PME de Sèvremoine (25 797 habitants, Maine-et-Loire, Pays de la Loire), commune nouvelle créée le 15 décembre 2015 par la fusion de dix communes déléguées dont Saint-Macaire-en-Mauges (chef-lieu). Située dans l'arrondissement de Cholet, au cœur des Mauges, Sèvremoine accueille notamment le Groupe Grimaud, leader mondial de la sélection génétique animale. Notre cabinet national s'y déplace pour mener audits IA et automatisations en code custom adaptés au tissu agroalimentaire et industriel local.",
   directAnswerFr:
-    "À Sèvremoine (49230 / 49450 / 49660 / 49710, Maine-et-Loire, 25 797 habitants), Axion-IA intervient sur site auprès des TPE et PME, et complémentairement des ETI comme le Groupe Grimaud. Nos consultants accèdent à la commune via la gare TER de Torfou (ligne Nantes-Cholet via Clisson) ou le réseau Aléop. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Sèvremoine (49230 / 49450 / 49660 / 49710, Maine-et-Loire, 25 797 habitants), Axion-IA intervient sur site auprès des TPE et PME, et complémentairement des ETI comme le Groupe Grimaud. Nous intervenons partout en France, sur place ou à distance. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   directAnswerEn:
-    "À Sèvremoine (49230 / 49450 / 49660 / 49710, Maine-et-Loire, 25 797 habitants), Axion-IA intervient sur site auprès des TPE et PME, et complémentairement des ETI comme le Groupe Grimaud. Nos consultants accèdent à la commune via la gare TER de Torfou (ligne Nantes-Cholet via Clisson) ou le réseau Aléop. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Sèvremoine (49230 / 49450 / 49660 / 49710, Maine-et-Loire, 25 797 habitants), Axion-IA intervient sur site auprès des TPE et PME, et complémentairement des ETI comme le Groupe Grimaud. Nous intervenons partout en France, sur place ou à distance. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   seoHook: "Groupe Grimaud, Mauges agroalimentaires & gare TER Torfou",
   ecosystemFr:
     "Sèvremoine, commune nouvelle des Mauges, regroupe dix communes déléguées (Saint-Macaire-en-Mauges siège administratif, plus Torfou et huit autres). Elle s'inscrit dans le bassin économique de Cholet, marqué par l'agroalimentaire, la fabrication de produits métalliques et la sous-traitance industrielle. Le Groupe Grimaud, spécialiste mondial de la biologie humaine et animale, y est un employeur majeur. La commune borde Beaupréau-en-Mauges, Bégrolles-en-Mauges et La Séguinière, formant un bassin de TPE et PME industrielles dense.",
@@ -56,7 +56,7 @@ export const SEVREMOINE_COPY: VilleCopy = {
           "Sèvremoine accueille le Groupe Grimaud, acteur mondial de la sélection génétique animale et de la biologie, employeur majeur des Mauges : pour ce type d'ETI exportatrice, on construit des portails clients multilingues, des plateformes SaaS branchées sur le SI (ERP, traçabilité) et de la recherche sémantique sur catalogues techniques et fiches souches, indexés et interrogeables en langage naturel.",
           "Tissu agroalimentaire et industriel dense entre Saint-Macaire-en-Mauges et Torfou (élevage, transformation, sous-traitance métallique, négoce) : on greffe l'IA sur l'existant — suivi de production, relances clients, traçabilité de lots — via widget, API ou plugin WordPress/WooCommerce, sans refonte coûteuse, pour des TPE et PME souvent encore équipées de sites vitrines vieillissants.",
           "Bassin de Cholet tourné vers l'export, le commerce de gros et l'héritage textile-chaussure : nos boutiques e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop, Magento) et nos chatbots multilingues ouvrent des canaux de vente directe BtoB et BtoC aux fabricants, façonniers et négociants de Sèvremoine et de Beaupréau-en-Mauges voisine.",
-          "Commune nouvelle de dix bourgs accessible par la gare TER de Torfou (ligne Nantes-Cholet via Clisson) et le réseau Aléop : on cadre en présentiel à Saint-Macaire-en-Mauges puis on itère à distance, avec toute la chaîne IA hébergeable en UE, conforme RGPD et AI Act — vos données de production, vos catalogues et vos modèles restent maîtrisés et localisés.",
+          "Commune nouvelle de dix bourgs : on cadre en présentiel à Saint-Macaire-en-Mauges puis on itère à distance, avec toute la chaîne IA hébergeable en UE, conforme RGPD et AI Act — vos données de production, vos catalogues et vos modèles restent maîtrisés et localisés.",
         ],
         methodology: [
           {
@@ -142,7 +142,7 @@ export const SEVREMOINE_COPY: VilleCopy = {
           "Sèvremoine accueille le Groupe Grimaud, acteur mondial de la sélection génétique animale et de la biologie, employeur majeur des Mauges : pour ce type d'ETI exportatrice, on construit des portails clients multilingues, des plateformes SaaS branchées sur le SI (ERP, traçabilité) et de la recherche sémantique sur catalogues techniques et fiches souches, indexés et interrogeables en langage naturel.",
           "Tissu agroalimentaire et industriel dense entre Saint-Macaire-en-Mauges et Torfou (élevage, transformation, sous-traitance métallique, négoce) : on greffe l'IA sur l'existant — suivi de production, relances clients, traçabilité de lots — via widget, API ou plugin WordPress/WooCommerce, sans refonte coûteuse, pour des TPE et PME souvent encore équipées de sites vitrines vieillissants.",
           "Bassin de Cholet tourné vers l'export, le commerce de gros et l'héritage textile-chaussure : nos boutiques e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop, Magento) et nos chatbots multilingues ouvrent des canaux de vente directe BtoB et BtoC aux fabricants, façonniers et négociants de Sèvremoine et de Beaupréau-en-Mauges voisine.",
-          "Commune nouvelle de dix bourgs accessible par la gare TER de Torfou (ligne Nantes-Cholet via Clisson) et le réseau Aléop : on cadre en présentiel à Saint-Macaire-en-Mauges puis on itère à distance, avec toute la chaîne IA hébergeable en UE, conforme RGPD et AI Act — vos données de production, vos catalogues et vos modèles restent maîtrisés et localisés.",
+          "Commune nouvelle de dix bourgs : on cadre en présentiel à Saint-Macaire-en-Mauges puis on itère à distance, avec toute la chaîne IA hébergeable en UE, conforme RGPD et AI Act — vos données de production, vos catalogues et vos modèles restent maîtrisés et localisés.",
         ],
         methodology: [
           {
@@ -231,8 +231,8 @@ export const SEVREMOINE_COPY: VilleCopy = {
       a: "Nos tarifs publics démarrent à {{price:audit-flash|flat}} pour un Audit sur place et {{price:intervention-4h|flat}} pour une formation collective. L'implémentation et l'accompagnement un-à-un débutent à {{price:intervention-dirigeants|flat}}, sans frais cachés.",
     },
     {
-      q: "Axion-IA se déplace-t-il sur site à Sèvremoine (Maine-et-Loire) ?",
-      a: "Oui, nos consultants se rendent à Sèvremoine via la gare TER de Torfou (ligne Nantes-Cholet via Clisson) ou en voiture depuis Cholet (20 km) ou Nantes (50 km).",
+      q: "Comment se déroule une mission à Sèvremoine (Maine-et-Loire) ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Sèvremoine (Maine-et-Loire), comme partout en France, ou à distance.",
     },
     {
       q: "Quels délais pour démarrer un projet IA à Sèvremoine ?",

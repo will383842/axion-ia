@@ -20,11 +20,27 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
-import { enqueueEmail } from "@/server/queue/queues";
+import { enqueueEmail, sonderEnvoiOutboxAvecLien } from "@/server/queue/queues";
+import { cleTacheOutbox, MiseEnFileIncertaine } from "@/server/email/outbox-en-cours";
 import type { MotifRetenue } from "@/server/email/suppression";
+import { CLE_SUJET_CHOISI } from "@/server/qualiopi/devis/contenu-email-devis";
 import type { EmailJobName } from "@/server/queue/types";
 import { estSuperAdmin } from "@/server/auth/habilitations";
+import { gabaritEnSommeil, MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
 import { refusGabaritFormateur } from "@/server/email/outbox-policy";
+import {
+  GABARITS_AVEC_LIEN_SIGNATURE,
+  masquerLienSignaturePayload,
+} from "@/server/email/masquer-lien-signature-payload";
+import { revoquerJetonPrecis } from "@/server/qualiopi/documents/signature/token-document";
+import { ligneDuLien } from "@/server/qualiopi/documents/signature/lien-precedent";
+import {
+  EnvoiOccupe,
+  type SondeDejaFait,
+  envoyerAvecLienALEnvoi,
+} from "@/server/qualiopi/documents/signature/lien-a-l-envoi";
+import * as Sentry from "@sentry/nextjs";
+import type { Prisma } from "../../../../prisma/generated/client";
 
 type ActionResult<T> = { data: T } | { error: string };
 
@@ -41,6 +57,32 @@ const approuverSchema = z.object({
 });
 
 /**
+ * L'objet que le worker doit imposer, ou `undefined` (le gabarit décide).
+ *
+ * Règle d'origine : seul un objet retouché à l'approbation s'impose. Exception unique : un devis
+ * (`devis-envoi`) dont l'objet a été choisi à l'envoi — la ligne porte alors le marqueur
+ * `sujetChoisi` égal à son objet. Sans marqueur, l'objet de la ligne n'est qu'une étiquette de
+ * corbeille (« Devis N — Axion-IA », « Convention à signer — … ») : jamais envoyée au client.
+ */
+function sujetAImposerALEnvoi(
+  email: { template: string; sujet: string },
+  payload: Record<string, unknown>,
+  sujetDemande: string | undefined,
+): string | undefined {
+  if (sujetDemande !== undefined) {
+    return sujetDemande !== email.sujet ? sujetDemande : undefined;
+  }
+  if (
+    email.template === "devis-envoi" &&
+    email.sujet.trim() !== "" &&
+    payload[CLE_SUJET_CHOISI] === email.sujet
+  ) {
+    return email.sujet;
+  }
+  return undefined;
+}
+
+/**
  * Approuve un email en attente ET l'envoie.
  *
  * La mise à jour conditionnelle (`updateMany` sur `statut: "a_valider"`) sert de
@@ -49,7 +91,7 @@ const approuverSchema = z.object({
  */
 export async function approuverEmailAction(
   input: z.infer<typeof approuverSchema>,
-): Promise<ActionResult<{ id: string; envoye: boolean }>> {
+): Promise<ActionResult<{ id: string; envoye: boolean; dejaFait?: boolean }>> {
   if (estStub()) return { error: "Indisponible pendant le build" };
   const session = await requireAdminWrite();
   const parsed = approuverSchema.safeParse(input);
@@ -75,6 +117,8 @@ export async function approuverEmailAction(
     },
   });
   if (!email) return { error: "Email introuvable" };
+  // L9b — e-mail en sommeil : refus AVANT le verrou. Rien n'est écrit ni envoyé, la ligne reste « à valider ».
+  if (gabaritEnSommeil(email.template)) return { error: MESSAGE_EMAIL_EN_SOMMEIL };
   const refusFormateur = refusGabaritFormateur(email.template, estSuperAdmin(session.role));
   if (refusFormateur) return { error: refusFormateur };
   if (email.statut !== "a_valider") {
@@ -105,39 +149,115 @@ export async function approuverEmailAction(
     ...(v.messagePersonnalise ? { messagePersonnalise: v.messagePersonnalise } : {}),
   };
 
+  const sujetAImposer = sujetAImposerALEnvoi(email, payload, v.sujet);
+
   const attachments = Array.isArray(email.attachments)
     ? (email.attachments as Array<{ filename: string; r2Key: string; contentType?: string }>)
     : undefined;
 
   // `enqueueEmail` peut lever (Redis coupé en cours d'appel) : sans ce filet, la
   // ligne resterait en `approuve` — le même tombeau, par une autre porte.
-  let res: { enqueued: boolean; retenu?: MotifRetenue };
+  let res: { enqueued: boolean; retenu?: MotifRetenue; dejaEnFile?: boolean };
   try {
-    res = await enqueueEmail(
-      email.template as EmailJobName,
-      email.recipient,
-      email.locale === "en" ? "en" : "fr",
-      payload,
-      {
-        // 🔴 INDISPENSABLE : sans lui, l'email approuvé serait re-garé et la
-        // corbeille se remplirait d'elle-même à l'infini.
-        bypassValidation: true,
-        // Lot 2 (2026-09-02) : l'objet corrigé par l'admin traverse enfin la file.
-        // Il était persisté, journalisé « modifié », puis jeté : le worker
-        // recalculait l'objet du gabarit. On ne force que s'il a CHANGÉ — un
-        // objet inchangé (ou le nom technique d'un vieux garage) laisse le
-        // gabarit décider, comme avant.
-        ...(v.sujet !== undefined && v.sujet !== email.sujet ? { sujetForce: v.sujet } : {}),
-        ...(email.entityType ? { entityType: email.entityType } : {}),
-        ...(email.entityId ? { entityId: email.entityId } : {}),
-        ...(attachments && attachments.length > 0 ? { attachments } : {}),
+    const resultat = await envoyerAvecLienALEnvoi({
+      ligne: {
+        id: email.id,
+        template: email.template,
+        recipient: email.recipient,
+        entityType: email.entityType ?? "",
+        entityId: email.entityId ?? "",
       },
-    );
-  } catch {
+      payload,
+      acteur: { session },
+      // OUT-1 : sonde sous le verrou du devis, AVANT tout jeton : un envoi déjà fait ou en file
+      // ne forge aucun lien neuf (il révoquerait celui que porte l'e-mail déjà en file).
+      sonder: async (): Promise<SondeDejaFait<Awaited<ReturnType<typeof enqueueEmail>>> | null> => {
+        const sonde = await sonderEnvoiOutboxAvecLien(cleTacheOutbox(email.id));
+        return sonde.dejaFait
+          ? { verdict: { enqueued: true, dejaEnFile: true }, urlEnFile: sonde.urlEnFile }
+          : null;
+      },
+      // Ne lève QUE si l'e-mail n'est pas parti : rien après l'enfilage ne doit remonter.
+      enfiler: async (payloadFinal) => {
+        // Le retour est rendu à l'enveloppe, qui lit `enqueued`.
+        return enqueueEmail(
+          email.template as EmailJobName,
+          email.recipient,
+          email.locale === "en" ? "en" : "fr",
+          payloadFinal,
+          {
+            // 🔴 INDISPENSABLE : sans lui, l'email approuvé serait re-garé et la
+            // corbeille se remplirait d'elle-même à l'infini.
+            bypassValidation: true,
+            // OUT-1 : une seule tâche possible par ligne de corbeille (`outbox-<id>`).
+            cleOutbox: cleTacheOutbox(email.id),
+            // Lot 2 (2026-09-02) : l'objet corrigé par l'admin traverse enfin la file.
+            // Il était persisté, journalisé « modifié », puis jeté : le worker
+            // recalculait l'objet du gabarit. On ne force que s'il a CHANGÉ — un
+            // objet inchangé (ou le nom technique d'un vieux garage) laisse le
+            // gabarit décider, comme avant.
+            ...(sujetAImposer !== undefined ? { sujetForce: sujetAImposer } : {}),
+            ...(email.entityType ? { entityType: email.entityType } : {}),
+            ...(email.entityId ? { entityId: email.entityId } : {}),
+            ...(attachments && attachments.length > 0 ? { attachments } : {}),
+          },
+        );
+      },
+    });
+    if (resultat.type === "refus") {
+      // L'e-mail ne peut plus partir (devis annulé, signé…). Écriture CONDITIONNELLE : seule une
+      // ligne encore `approuve` (celle de notre verrou) devient refusée ; jamais un `envoye`/`refuse`.
+      const refus = await prisma.emailOutbox.updateMany({
+        where: { id: v.id, statut: "approuve" },
+        data: { statut: "refuse", refuseAt: new Date(), refuseMotif: resultat.motif },
+      });
+      if (refus.count === 1) {
+        // Gabarit et motif seulement : ni adresse, ni lien, ni payload.
+        // La ligne est déjà refusée : un journal en panne ne doit ni masquer le motif ni
+        // sauter la revalidation. Sentry reçoit un libellé fixe, le gabarit et le nom de classe.
+        try {
+          await logQualiopiActivity({
+            action: "email.outbox.refus_auto",
+            targetType: "EmailOutbox",
+            targetId: v.id,
+            changes: { template: email.template, motif: resultat.motif },
+            session,
+          });
+        } catch (errJournal) {
+          Sentry.captureException(new Error("Journal du refus automatique impossible"), {
+            tags: {
+              action: "approuverEmailAction",
+              template: email.template,
+              cause: errJournal instanceof Error ? errJournal.name : "inconnue",
+            },
+          });
+        }
+      }
+      revalidatePath("/[locale]/(admin)/[adminPrefix]/qualiopi/emails", "page");
+      return { error: resultat.motif };
+    }
+    res = resultat.res;
+  } catch (err) {
+    // OUT-1 : issue inconnue (la file n'a pas répondu). L'e-mail est peut-être parti : on NE
+    // remet PAS la ligne « à valider » (une 2e approbation enverrait un doublon). Le balayage
+    // horaire tranche d'après le journal et alerte. Libellé fixe : ni adresse, ni lien, ni payload.
+    if (err instanceof MiseEnFileIncertaine) {
+      Sentry.captureException(new Error("Envoi approuvé : mise en file sans réponse"), {
+        tags: { action: "approuverEmailAction", template: email.template, cause: err.name },
+      });
+      revalidatePath("/[locale]/(admin)/[adminPrefix]/qualiopi/emails", "page");
+      return {
+        error:
+          "L'envoi n'a pas pu être confirmé. Ne l'approuvez pas de nouveau : vérifiez dans E-mails envoyés.",
+      };
+    }
     await prisma.emailOutbox.updateMany({
       where: { id: v.id, statut: "approuve" },
       data: { statut: "a_valider", approuveAt: null, approuveById: null },
     });
+    if (err instanceof EnvoiOccupe) {
+      return { error: "Cet e-mail est déjà en cours d'envoi. Réessayez dans un instant." };
+    }
     return { error: "L'envoi a échoué : l'email est retourné dans la corbeille, réessayez." };
   }
 
@@ -152,10 +272,25 @@ export async function approuverEmailAction(
   // le voit et peut réessayer. Perdre un email en silence est le seul défaut
   // qu'une corbeille de validation n'a pas le droit d'avoir.
   if (res.enqueued) {
-    await prisma.emailOutbox.update({
-      where: { id: v.id },
-      data: { statut: "envoye", envoyeAt: new Date() },
+    // B2a — UNE seule écriture : le statut ET le payload masqué. La file a reçu le vrai lien
+    // (lu avant le masquage) ; la base garde la forme masquée. Si la mise en file avait
+    // échoué, on ne serait pas ici : rien n'est masqué.
+    const masque = masquerLienSignaturePayload(email.template, email.payload);
+    const marque = await prisma.emailOutbox.updateMany({
+      where: { id: v.id, statut: "approuve" },
+      data: {
+        statut: "envoye",
+        envoyeAt: new Date(),
+        ...(masque.modifie ? { payload: masque.payload as Prisma.InputJsonValue } : {}),
+      },
     });
+    if (marque.count === 0) {
+      // OUT-1 : la ligne n'est plus « approuvé » (le balayage l'a déjà tranchée) : rien à écraser.
+      Sentry.captureMessage("Envoi approuvé : la ligne n'était plus « approuvé » à l'écriture", {
+        level: "warning",
+        tags: { action: "approuverEmailAction", template: email.template },
+      });
+    }
   } else if (res.retenu !== undefined) {
     // 🔴 2026-09-02 — liste de suppression. L'adresse a rebondi dur (ou la
     // personne s'est désabonnée d'un envoi marketing) : renvoyer l'email en
@@ -169,9 +304,35 @@ export async function approuverEmailAction(
         : res.retenu === "oppose"
           ? `Envoi retenu automatiquement : cette personne s'est opposée aux sollicitations commerciales.`
           : `Envoi retenu automatiquement : cette personne s'est désabonnée des envois marketing.`;
-    await prisma.emailOutbox.updateMany({
+    // B2a — l'e-mail n'est jamais parti : même traitement qu'un refus manuel (lien masqué
+    // dans la MÊME écriture, puis révocation du seul jeton du lien).
+    const masque = masquerLienSignaturePayload(email.template, email.payload);
+    const refus = await prisma.emailOutbox.updateMany({
       where: { id: v.id, statut: "approuve" },
-      data: { statut: "refuse", refuseAt: new Date(), refuseMotif: motif },
+      data: {
+        statut: "refuse",
+        refuseAt: new Date(),
+        refuseMotif: motif,
+        ...(masque.modifie ? { payload: masque.payload as Prisma.InputJsonValue } : {}),
+      },
+    });
+    // Garde : on ne révoque que si CETTE écriture a bien refusé la ligne. Si elle rend 0
+    // (ligne déjà repartie ailleurs), le lien a pu être reçu : aucune révocation.
+    const rev =
+      refus.count === 1
+        ? await revoquerLienNonEnvoye(email.template, email.payload, session.userId)
+        : { revoques: 0, echec: false };
+    await logQualiopiActivity({
+      action: "email.outbox.retenu",
+      targetType: "EmailOutbox",
+      targetId: v.id,
+      changes: {
+        template: email.template,
+        retenu: res.retenu,
+        jetonsRevoques: rev.revoques,
+        ...(rev.echec ? { revocationEchouee: true } : {}),
+      },
+      session,
     });
     return { error: motif };
   } else {
@@ -187,16 +348,66 @@ export async function approuverEmailAction(
     targetId: v.id,
     changes: {
       template: email.template,
-      destinataire: email.recipient,
+      // JRN-1 : jamais d'adresse dans le journal ; `targetId` retrouve la ligne.
       sujetModifie: v.sujet !== undefined && v.sujet !== email.sujet,
       messageAjoute: Boolean(v.messagePersonnalise),
       envoye: res.enqueued,
+      ...(res.dejaEnFile === true ? { dejaFait: true } : {}),
     },
     session,
   });
 
   revalidatePath("/[locale]/(admin)/[adminPrefix]/qualiopi/emails", "page");
-  return { data: { id: v.id, envoye: res.enqueued } };
+  return {
+    data: {
+      id: v.id,
+      envoye: res.enqueued,
+      ...(res.dejaEnFile === true ? { dejaFait: true } : {}),
+    },
+  };
+}
+
+/**
+ * B2a — révoque LE jeton du lien que portait un e-mail qui ne partira jamais, et lui seul.
+ *
+ * Le lien est lu dans le payload (`signatureUrl`), la ligne de jeton retrouvée par son
+ * empreinte, et révoquée seulement si elle est encore vivante. Sans lien, ou jeton introuvable,
+ * déjà révoqué ou expiré : rien ne bouge. Un jeton plus récent de la même pièce (renvoi depuis
+ * la fiche) ou d'une autre partie n'est jamais touché. Ne lève jamais : un échec ne doit pas
+ * empêcher le refus, mais il est signalé (Sentry sans donnée personnelle, journal).
+ */
+async function revoquerLienNonEnvoye(
+  template: string,
+  payload: unknown,
+  parAdminId: string,
+): Promise<{ revoques: number; echec: boolean }> {
+  if (!GABARITS_AVEC_LIEN_SIGNATURE.includes(template)) return { revoques: 0, echec: false };
+  if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
+    return { revoques: 0, echec: false };
+  }
+  const lien = (payload as Record<string, unknown>)["signatureUrl"];
+  if (typeof lien !== "string") return { revoques: 0, echec: false };
+  try {
+    const jeton = await ligneDuLien(lien);
+    if (jeton === null || jeton.revokedAt !== null) return { revoques: 0, echec: false };
+    const revoques = await revoquerJetonPrecis({
+      tokenId: jeton.id,
+      motif: "E-mail refusé en corbeille — lien jamais envoyé",
+      parAdminId,
+    });
+    return { revoques, echec: false };
+  } catch (err) {
+    // Jamais l'erreur brute : elle peut citer la requête. Le gabarit et la classe suffisent.
+    Sentry.captureException(new Error("Révocation du jeton impossible (refus en corbeille)"), {
+      tags: {
+        action: "refuserEmailAction",
+        template,
+        cause: err instanceof Error ? err.name : "inconnue",
+      },
+    });
+    console.warn("[email-outbox] refus : révocation du jeton impossible");
+    return { revoques: 0, echec: true };
+  }
 }
 
 const refuserSchema = z.object({
@@ -213,7 +424,7 @@ const refuserSchema = z.object({
  */
 export async function refuserEmailAction(
   input: z.infer<typeof refuserSchema>,
-): Promise<ActionResult<{ id: string }>> {
+): Promise<ActionResult<{ id: string; jetonsRevoques: number }>> {
   if (estStub()) return { error: "Indisponible pendant le build" };
   const session = await requireAdminWrite();
   const parsed = refuserSchema.safeParse(input);
@@ -222,22 +433,46 @@ export async function refuserEmailAction(
   }
   const v = parsed.data;
 
+  const ligne = await prisma.emailOutbox.findUnique({
+    where: { id: v.id },
+    select: { template: true, payload: true, entityType: true, entityId: true },
+  });
+
+  // B2a — un e-mail refusé ne part jamais : son lien est un lien vivant que personne n'a reçu.
+  // Le masquage est écrit dans la MÊME mise à jour que le refus ; le jeton du lien (et lui
+  // seul) est révoqué ensuite.
+  const masque = ligne
+    ? masquerLienSignaturePayload(ligne.template, ligne.payload)
+    : { payload: null, modifie: false };
   const res = await prisma.emailOutbox.updateMany({
     where: { id: v.id, statut: "a_valider" },
-    data: { statut: "refuse", refuseAt: new Date(), refuseMotif: v.motif },
+    data: {
+      statut: "refuse",
+      refuseAt: new Date(),
+      refuseMotif: v.motif,
+      ...(masque.modifie ? { payload: masque.payload as Prisma.InputJsonValue } : {}),
+    },
   });
   if (res.count === 0) return { error: "Cet email a déjà été traité." };
+
+  const rev = ligne
+    ? await revoquerLienNonEnvoye(ligne.template, ligne.payload, session.userId)
+    : { revoques: 0, echec: false };
 
   await logQualiopiActivity({
     action: "email.outbox.refuser",
     targetType: "EmailOutbox",
     targetId: v.id,
-    changes: { motif: v.motif },
+    changes: {
+      motif: v.motif,
+      jetonsRevoques: rev.revoques,
+      ...(rev.echec ? { revocationEchouee: true } : {}),
+    },
     session,
   });
 
   revalidatePath("/[locale]/(admin)/[adminPrefix]/qualiopi/emails", "page");
-  return { data: { id: v.id } };
+  return { data: { id: v.id, jetonsRevoques: rev.revoques } };
 }
 
 const reglageSchema = z.object({

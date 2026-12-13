@@ -20,7 +20,7 @@ import {
 } from "@/lib/help-articles/reader";
 import { buildProductMetadata, SITE_EDITORIAL_DATE, buildQAPageJsonLd } from "@/lib/seo";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
-import { getManonPersonJsonLd } from "@/lib/seo/manon-person";
+import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { splitTitleEm } from "@/lib/title";
 
 interface Props {
@@ -107,8 +107,8 @@ export default async function HelpArticlePage({ params }: Props) {
     datePublished: SITE_EDITORIAL_DATE,
   });
 
-  // VIS-05 — co-émet le nœud Person Manon (résout l'author @id de l'Article factory).
-  const personJsonLd = await getManonPersonJsonLd();
+  // VIS-05 — co-émet le nœud Person de Williams Jullin (auteur des articles).
+  const personJsonLd = buildPersonWilliamsJsonLd(loc);
 
   // Breadcrumb visuel + JSON-LD intégré (composant unique). L'item "Accueil"
   // est ajouté automatiquement par le composant.
@@ -226,11 +226,7 @@ export default async function HelpArticlePage({ params }: Props) {
 
       <CtaBlock
         title={isFr ? "Question pas couverte ?" : "Question not covered?"}
-        description={
-          isFr
-            ? "Contactez-nous — réponse sous 48 h ouvrées."
-            : "Contact us — reply within 48 business hours."
-        }
+        description={isFr ? "Contactez-nous." : "Contact us."}
         cta={
           <Cta href="/contact" size="lg">
             Contact →
@@ -238,10 +234,10 @@ export default async function HelpArticlePage({ params }: Props) {
         }
       />
 
-      {/* V-04 P1 — Article inline (SEO racine), QAPage déféré afterInteractive. */}
+      {/* JSON-LD rendu dans le HTML servi (audit SEO 2026-11-11, I1) : visible des robots sans JS. */}
       <JsonLd data={articleJsonLd} />
       {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
-      <JsonLd data={qaJsonLd} strategy="afterInteractive" scriptId="jsonld-centre-aide-qa" />
+      <JsonLd data={qaJsonLd} scriptId="jsonld-centre-aide-qa" />
     </>
   );
 }

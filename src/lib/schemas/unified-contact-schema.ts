@@ -11,7 +11,7 @@ import { FORMES_ACCEPTEES, telephoneEstLisible } from "@/lib/telephone";
 
 // ---- Types & enums ---------------------------------------------------------
 
-// 12 types couvrant 100 % des demandes possibles (v2 2026-05-28).
+// 13 types couvrant 100 % des demandes possibles (v2 2026-05-28 ; + journee_ia).
 //
 // Organisation en 2 groupes visuels côté UI (TYPE_GROUPS ci-dessous), mais le
 // schema reste à plat (discriminant unique). Les nouveaux types (presse,
@@ -20,6 +20,7 @@ import { FORMES_ACCEPTEES, telephoneEstLisible } from "@/lib/telephone";
 // notif/email/Telegram routé via les helpers de actions.ts.
 export const UNIFIED_CONTACT_TYPES = [
   // Groupe 1 — Projet IA pour mon entreprise (intent commercial)
+  "journee_ia",
   "audit",
   "implementation",
   "formation",
@@ -36,10 +37,10 @@ export const UNIFIED_CONTACT_TYPES = [
 ] as const;
 export type UnifiedContactType = (typeof UNIFIED_CONTACT_TYPES)[number];
 
-// Groupes UI — partitionnent les 12 types pour le segmented control bi-section.
+// Groupes UI — partitionnent les 13 types pour le segmented control bi-section.
 // Évite la liste de 12 boutons en ligne (cognitive overload).
 export const TYPE_GROUPS = {
-  projet: ["audit", "implementation", "formation", "un_a_un", "devis"],
+  projet: ["journee_ia", "audit", "implementation", "formation", "un_a_un", "devis"],
   autre: [
     "partenariat",
     "presse",
@@ -78,20 +79,23 @@ function emptyToUndefined<T extends z.ZodTypeAny>(schema: T) {
 /**
  * Schema unifié.
  *
- * - Champs base (6) : type, nom, email, telephone, ville, message — tous requis.
+ * - Identité (depuis le 2026-11-17) : `civilite` FACULTATIVE (madame | monsieur,
+ *   jamais présélectionnée ni devinée), `prenom` et `nomFamille` requis. Le
+ *   champ unique `nom` est remplacé ; `unifiedContactSchemaHerite` (module serveur
+ *   `src/features/unified-contact/schema-herite.ts`) l'accepte encore pour une page ouverte avant la mise en ligne.
+ * - Champs base : type, email, telephone, ville, message — tous requis.
  * - Champs avancés (5) : companyName, companySize, companySector,
  *   budgetIndicative, timingWeeks — tous optionnels.
  * - Métadonnées hidden : locale, source, subType, consentVersion.
  * - Consentement obligatoire.
  */
-export const unifiedContactSchema = z.object({
+export const unifiedContactBase = z.object({
   // -- Discriminant
   type: z.enum(UNIFIED_CONTACT_TYPES, {
     errorMap: () => ({ message: "Type de demande requis." }),
   }),
 
   // -- Base (6 champs visibles)
-  nom: z.string().trim().min(2, "Nom requis (2 caractères minimum).").max(80, "Nom trop long."),
   email: z
     .string()
     .trim()
@@ -154,6 +158,19 @@ export const unifiedContactSchema = z.object({
   }),
 });
 
+/** Civilité facultative : valeurs fermées, aucune n'est présélectionnée. */
+export const CIVILITES = ["madame", "monsieur"] as const;
+export type Civilite = (typeof CIVILITES)[number];
+
+const nomPropre = (max: number, requis: string, trop: string) =>
+  z.string().trim().min(1, requis).max(max, trop).regex(/\p{L}/u, requis);
+
+export const unifiedContactSchema = unifiedContactBase.extend({
+  civilite: emptyToUndefined(z.enum(CIVILITES)),
+  prenom: nomPropre(50, "Prénom requis.", "Prénom trop long."),
+  nomFamille: nomPropre(80, "Nom requis.", "Nom trop long."),
+});
+
 export type UnifiedContactInput = z.infer<typeof unifiedContactSchema>;
 
 // ---- Helper : libellé i18n du type ----------------------------------------
@@ -161,6 +178,7 @@ export type UnifiedContactInput = z.infer<typeof unifiedContactSchema>;
 export function unifiedTypeLabel(type: UnifiedContactType, locale: "fr" | "en"): string {
   const labels: Record<UnifiedContactType, { fr: string; en: string }> = {
     // Groupe 1 — Projet IA pour mon entreprise
+    journee_ia: { fr: "Journée IA (1 journée sur site)", en: "AI Day (one on-site day)" },
     audit: { fr: "Audit IA", en: "AI audit" },
     implementation: { fr: "Intégration sur-mesure", en: "Bespoke integration" },
     formation: { fr: "Formation IA", en: "AI training" },
@@ -182,6 +200,10 @@ export function unifiedTypeLabel(type: UnifiedContactType, locale: "fr" | "en"):
 // visiteur vers le bon type (très visible 2026 UX : Linear, Stripe le font).
 export function unifiedTypeHint(type: UnifiedContactType, locale: "fr" | "en"): string {
   const hints: Record<UnifiedContactType, { fr: string; en: string }> = {
+    journee_ia: {
+      fr: "Une journée avec votre équipe pour passer à l'IA",
+      en: "One day with your team to get started with AI",
+    },
     audit: {
       fr: "Diagnostic 360°, opportunités IA dans votre métier",
       en: "360° diagnostic, AI opportunities for your business",
@@ -221,8 +243,8 @@ export function unifiedTypeHint(type: UnifiedContactType, locale: "fr" | "en"): 
       en: "You are an existing client and need help",
     },
     autre: {
-      fr: "Tout autre sujet — on revient sous 48 h",
-      en: "Any other topic — we reply within 48h",
+      fr: "Tout autre sujet — écrivez-nous",
+      en: "Any other topic — write to us",
     },
   };
   return hints[type][locale];

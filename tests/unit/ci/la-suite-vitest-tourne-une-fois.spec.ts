@@ -21,12 +21,12 @@
  *    `if:` (dont `if: false`), `needs`, ou une commande qui avale l'échec
  *    (`|| true`, `|| :`, `; true`, `set +e`…) (revue sécurité, D2).
  *
- * 2026-10-10 — la suite est découpée en 3 morceaux parallèles
- * (`gate-a-couverture-morceau`, `--shard=N/3`), fusionnés par
+ * 2026-10-10 — la suite est découpée en 4 morceaux parallèles
+ * (`gate-a-couverture-morceau`, `--shard=N/4`, 3 avant le 13/12 : le morceau 3/3 durait 21 min), fusionnés par
  * « Gate A · couverture » (`vitest run --merge-reports --coverage`), qui
  * applique les seuils de vitest.config.ts à la couverture FUSIONNÉE. Ce fichier
  * verrouille en plus :
- *  - que la matrice couvre EXACTEMENT 1/3, 2/3 et 3/3 (un morceau oublié =
+ *  - que la matrice couvre EXACTEMENT 1/4, 2/4, 3/4 et 4/4 (un morceau oublié =
  *    un tiers de la suite qui ne tourne plus, en vert) ;
  *  - que le job de fusion attende la matrice, tourne TOUJOURS (`always()`) et
  *    rougisse si elle n'est pas `success` (échec, annulation ou saut) ;
@@ -83,7 +83,7 @@ describe("la suite Vitest tourne une fois, en 3 morceaux fusionnés par « Gate 
   const gateA = corpsDuJob(ci, "gate-a");
 
   const LANCE_UN_MORCEAU =
-    "pnpm test:coverage --shard=${{ matrix.shard }}/3 --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-3.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary";
+    "pnpm test:coverage --shard=${{ matrix.shard }}/4 --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-4.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary";
   const FUSIONNE = "pnpm exec vitest run --merge-reports=rapports-blob --coverage";
 
   it("le job gate-a-couverture existe, sous le nom exact attendu par la protection de main", () => {
@@ -91,9 +91,9 @@ describe("la suite Vitest tourne une fois, en 3 morceaux fusionnés par « Gate 
     expect(couverture).toMatch(/^\s+name:\s+Gate A · couverture\s*$/m);
   });
 
-  it("la matrice lance pnpm test:coverage en morceaux 1/3, 2/3, 3/3, et c'est le seul lancement de la suite", () => {
+  it("la matrice lance pnpm test:coverage en morceaux 1/4, 2/4, 3/4, 4/4, et c'est le seul lancement de la suite", () => {
     expect(morceaux, `🔴 job « gate-a-couverture-morceau » introuvable dans ${CI}`).not.toBeNull();
-    expect(morceaux).toMatch(/^ {8}shard: \[1, 2, 3\]\s*$/m);
+    expect(morceaux).toMatch(/^ {8}shard: \[1, 2, 3, 4\]\s*$/m);
     expect(morceaux).toMatch(/^ {6}fail-fast: false\s*$/m);
     expect(
       lignesQuiLancentVitest(morceaux!).map((l) => l.replace(/^(?:-\s+)?run:\s*/, "")),
@@ -133,14 +133,30 @@ describe("la suite Vitest tourne une fois, en 3 morceaux fusionnés par « Gate 
   it("la matrice n'est ni muette ni conditionnelle, ni en file derrière Gate A", () => {
     expect(morceaux).not.toMatch(/continue-on-error/);
     // Clés de niveau JOB (4 espaces) : le `if:` de l'étape d'upload est légitime.
-    expect(morceaux).not.toMatch(/^ {4}needs:/m);
-    // Seule condition admise : pas sur un push vers main (la PR l'a déjà passé ; passage quotidien planifié).
-    expect(morceaux).toMatch(/^ {4}if: github\.event_name != 'push'\s*$/m);
+    // Seule dépendance admise : le job `portee` (audit débit C2, 2026-12-10), jamais Gate A.
+    expect(morceaux!.match(/^ {4}needs:.*$/gm)).toEqual(["    needs: portee"]);
+    // Seules conditions admises : pas sur un push vers main (la PR l'a déjà passé ; passage quotidien
+    // planifié), pas sur une PR en BROUILLON (CI-LOT1, 2026-11-08 — relancé par `ready_for_review`),
+    // et pas sur une PR de documents de suivi seulement (`portee.lourd == 'false'`, C2).
+    const lignes = morceaux!.split("\n");
+    const i = lignes.findIndex((l) => /^ {4}if:/.test(l));
+    expect(i).toBeGreaterThan(-1);
+    const condition = [lignes[i]!.replace(/^ {4}if:\s*/, "")]
+      .concat(
+        lignes.slice(i + 1).filter((l, k, a) => a.slice(0, k + 1).every((x) => /^ {6}/.test(x))),
+      )
+      .join(" ")
+      .replace(/>-\s*/, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(condition).toBe(
+      "github.event_name != 'push' && needs.portee.outputs.lourd != 'false' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)",
+    );
   });
 
   it("la fusion attend la matrice, tourne toujours, et rougit si elle n'est pas success", () => {
     expect(couverture).not.toMatch(/continue-on-error/);
-    expect(couverture).toMatch(/^ {4}needs: gate-a-couverture-morceau\s*$/m);
+    expect(couverture).toMatch(/^ {4}needs: \[portee, gate-a-couverture-morceau\]\s*$/m);
     expect(couverture).toMatch(/^ {4}if: always\(\) && github\.event_name != 'push'\s*$/m);
     expect(couverture).toContain("RESULTAT: ${{ needs.gate-a-couverture-morceau.result }}");
     expect(couverture).toMatch(/if \[ "\$\{RESULTAT\}" != "success" \]; then[\s\S]*?exit 1/);
@@ -151,7 +167,12 @@ describe("la suite Vitest tourne une fois, en 3 morceaux fusionnés par « Gate 
       const [ligne] = lignesQuiLancentVitest(corps);
       expect(ligne, "aucune ligne ne lance Vitest").toBeDefined();
       const etape = etapeAutour(corps, ligne!);
-      expect(etape).not.toMatch(/^\s+if:/m);
+      // Seule condition admise sur l'étape de FUSION : la portée (C2). Un `lourd` vide
+      // (job `portee` en échec) n'est pas 'false' : l'étape tourne.
+      const conditions = etape.match(/^\s+if:.*$/gm) ?? [];
+      expect(conditions.map((c) => c.trim())).toEqual(
+        corps === couverture ? ["if: needs.portee.outputs.lourd != 'false'"] : [],
+      );
       expect(etape).not.toMatch(/continue-on-error/);
       expect(etape).not.toMatch(AVALE_L_ECHEC);
     }

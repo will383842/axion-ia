@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ArrowRight, FileText } from "lucide-react";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
+import { auteurJsonLd } from "@/lib/seo/plume-ia";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { ArticleCard } from "@/components/marketing/ArticleCard";
@@ -17,13 +18,7 @@ import {
   resolveTier,
   type BlogCompanySize,
 } from "@/content/blog";
-import {
-  buildProductMetadata,
-  buildBreadcrumbJsonLd,
-  buildCollectionPageJsonLd,
-  SITE_URL,
-} from "@/lib/seo";
-import { AUDIT_TIERS, formatAmount, getTierById } from "@/content/pricing";
+import { buildProductMetadata, buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -81,7 +76,7 @@ export default async function BlogCompanySizePage({ params }: Props) {
       url: `${SITE_URL}/${locale}/blog/${p.slug}`,
       datePublished: p.publishedAt,
       ...(p.updatedAt ? { dateModified: p.updatedAt } : {}),
-      author: { "@type": "Person", name: p.author },
+      author: auteurJsonLd(p.author, SITE_URL),
     })),
   });
 
@@ -112,9 +107,7 @@ export default async function BlogCompanySizePage({ params }: Props) {
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Cta>
           <Cta href="/audit" variant="outline" size="lg">
-            {isFr
-              ? `Demander un audit sur place · dès ${formatAmount(getTierById(AUDIT_TIERS, "audit-flash").priceFlat!, "fr", { compact: true })}`
-              : `Request an on-site audit · from ${formatAmount(getTierById(AUDIT_TIERS, "audit-flash").priceFlat!, "en", { compact: true })}`}
+            {isFr ? "Demander un audit sur place" : "Request an on-site audit"}
           </Cta>
         </div>
       </Section>
@@ -144,16 +137,6 @@ export default async function BlogCompanySizePage({ params }: Props) {
           )}
         </Container>
       </Section>
-      <JsonLd
-        data={buildBreadcrumbJsonLd({
-          locale: loc,
-          items: [
-            { name: "Blog", href: "/blog" },
-            { name: label, href: `/blog/taille/${slug}` },
-          ],
-        })}
-        scriptId="jsonld-breadcrumb-blog-taille"
-      />
       <JsonLd data={collectionJsonLd} />
     </>
   );

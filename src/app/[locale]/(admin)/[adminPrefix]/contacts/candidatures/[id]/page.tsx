@@ -11,7 +11,24 @@ import { Fragment } from "react";
 import { redirect, notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { markInboxRead } from "@/features/admin-inbox/reads";
-import { AdminPageShell, AdminPageHeader, AdminCard, AdminBadge } from "@/components/admin/ui";
+import {
+  AdminPageShell,
+  AdminPageHeader,
+  AdminCard,
+  AdminBadge,
+  AdminEmptyState,
+} from "@/components/admin/ui";
+import { Film, MessageSquare, CalendarClock, HelpCircle } from "lucide-react";
+import { LIBELLE_MOTIF_REFUS } from "@/content/recrutement/statuts";
+import {
+  TuilesCandidature,
+  CarteEtat,
+  PastilleEtat,
+  PastilleStatut,
+  EncadreTeinte,
+  estEtatMedia,
+  tonDeEtat,
+} from "./FicheVisuelle";
 import { getApplicationDetailAction } from "@/features/admin-job-applications/actions";
 import { getJobOfferDetailAction } from "@/features/admin-job-offers/actions";
 import { ApplicationStatusForm } from "./ApplicationStatusForm";
@@ -35,6 +52,9 @@ import {
 } from "@/lib/careers/fiche-formateur";
 import { peutEngager } from "@/server/auth/habilitations";
 import { ficheApporteurDeLaCandidature } from "@/features/admin-job-applications/proposer-reseau";
+import { lireEmailsEnvoyesCandidature } from "@/features/admin-job-applications/emails-envoyes-candidature";
+import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesDeLaFiche";
+import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
 import { estLienCalendlyValide } from "@/lib/commercial-application/kit-apporteur";
 import { adminPath } from "@/lib/admin-path";
 // Date affichée en FR (audit UX : ISO brut "2026-07-31" illisible pour Will).
@@ -105,6 +125,21 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
     // déjà née de cette candidature, pour afficher le lien plutôt que le bouton.
     ficheApporteurDeLaCandidature(a.id),
   ]);
+  // E4 — « E-mails envoyés » : ce qui est réellement SORTI vers cette personne.
+  // La frise raconte les faits du dossier ; le journal, lui, dit l'objet parti,
+  // le destinataire et le statut d'envoi — deux mémoires différentes, et un
+  // rebond ne se voit que dans la seconde.
+  //
+  // Réservé aux administrateurs (`peutVoirEmailsDesFiches`) : les objets citent
+  // des décisions et des noms de tiers. `a.email` est DÉJÀ déchiffré par
+  // `getApplicationDetailAction` — lire la colonne brute ne trouverait rien.
+  // La lecture ne lève jamais : un journal illisible se dit à l'écran.
+  const emailsEnvoyes = peutVoirEmailsDesFiches(acteur.role)
+    ? await lireEmailsEnvoyesCandidature({
+        email: a.email,
+        ficheApporteurId: ficheApporteur?.id ?? null,
+      })
+    : null;
   const questions = parseScreeningQuestions(offer?.screeningQuestions);
   const qParId = new Map(questions.map((q) => [q.id, q]));
   const qLabels: Record<string, string> = {};
@@ -226,6 +261,49 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
         }
       />
 
+      <div className="mb-[var(--space-admin-6)] space-y-[var(--space-admin-4)]">
+        <div>
+          <PastilleStatut statut={a.status} />
+        </div>
+
+        {/* Le motif de la décision reste VISIBLE, jamais replié : c'est ce que
+          le fondateur doit relire avant de répondre au candidat. */}
+        {a.rejectionReason && (a.status === "rejected" || a.status === "withdrawn") ? (
+          <EncadreTeinte ton="error" titre="Motif :">
+            {LIBELLE_MOTIF_REFUS[a.rejectionReason]}
+          </EncadreTeinte>
+        ) : null}
+
+        <TuilesCandidature
+          tuiles={[
+            {
+              libelle: "Travaux à voir",
+              valeur: videos.length + liens.length,
+              ton: videos.length + liens.length > 0 ? "success" : "default",
+              icone: Film,
+            },
+            {
+              libelle: "Entretiens",
+              valeur: entretiens.length,
+              ton: entretiens.length > 0 ? "info" : "default",
+              icone: CalendarClock,
+            },
+            {
+              libelle: "Événements au journal",
+              valeur: frise.length,
+              ton: "default",
+              icone: MessageSquare,
+            },
+            {
+              libelle: "Réponses aux questions",
+              valeur: Object.keys(a.answers).length,
+              ton: "default",
+              icone: HelpCircle,
+            },
+          ]}
+        />
+      </div>
+
       <AdminCard>
         <dl className="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">
           <dt className="font-medium">Email</dt>
@@ -328,16 +406,13 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
         {videos.length > 0 ? (
           <div className="mb-[var(--space-admin-4)] space-y-[var(--space-admin-4)]">
             {videos.map((v) => (
-              <div key={v.id}>
+              <CarteEtat key={v.id} ton={estEtatMedia(v.statut) ? tonDeEtat(v.statut) : "neutral"}>
                 <p className="text-sm font-medium">
                   {v.nomOriginal}{" "}
                   <span className="admin-meta-small">· {tailleLisible(v.taille)}</span>{" "}
-                  {v.statut === "analyse" ? (
-                    <AdminBadge tone="warning">analyse antivirus en cours</AdminBadge>
-                  ) : v.statut === "rejetee" ? (
-                    <AdminBadge tone="destructive">
-                      refusée — {v.motifRejet ?? "motif inconnu"}
-                    </AdminBadge>
+                  {estEtatMedia(v.statut) ? <PastilleEtat etat={v.statut} /> : null}
+                  {v.statut === "rejetee" ? (
+                    <span className="admin-meta-small"> · {v.motifRejet ?? "motif inconnu"}</span>
                   ) : null}
                 </p>
                 {v.statut === "disponible" ? (
@@ -348,14 +423,17 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
                     style={{ width: "100%", maxWidth: 360, maxHeight: 480, background: "black" }}
                   />
                 ) : null}
-              </div>
+              </CarteEtat>
             ))}
           </div>
         ) : null}
         {!montreVideo ? (
-          <p className="admin-alert admin-alert-warning mb-[var(--space-admin-3)]">
-            Aucune vidéo ni lien vers son travail. Vous pouvez lui demander 2 ou 3 montages.
-          </p>
+          <AdminEmptyState
+            variant="inline"
+            icon={<Film size={20} />}
+            title="Aucune vidéo ni lien vers son travail"
+            description="Vous pouvez lui demander 2 ou 3 montages."
+          />
         ) : null}
         {liens.length > 0 ? (
           <ul className="space-y-2 text-sm">
@@ -475,6 +553,22 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
         <FriseCandidature entrees={frise} accuse={accuse} />
       </AdminCard>
 
+      {/* E4 — les e-mails partis vers cette personne, dans le tableau que
+          partagent toutes ses fiches. Ici les lignes rattachées à SA
+          candidature sont voulues (accusé de réception, réponses du composeur,
+          invitation à l'échange) : c'est le seul écran qui les demande, et il
+          est déjà réservé aux administrateurs. */}
+      {emailsEnvoyes ? (
+        <EmailsEnvoyesDeLaFiche
+          titre="E-mails envoyés"
+          emails={emailsEnvoyes.emails}
+          base={`/fr/${adminPrefix}`}
+          tronque={emailsEnvoyes.tronque}
+          adresses={emailsEnvoyes.adresses}
+          panne={emailsEnvoyes.panne}
+        />
+      ) : null}
+
       {/* 2026-09-28 (Will) — proposer AUSSI le réseau d'apporteurs d'affaires
           indépendants à une personne qui a postulé à une offre salariée. La
           candidature au poste n'en est pas modifiée. Jamais à un formateur (U3). */}
@@ -506,7 +600,7 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
           />
           {/* V2-N-6 — l'issue de l'échange (« Retenu »…) se note dans Rendez-vous : la
               fiche n'y menait pas, il fallait savoir où chercher. */}
-          <p className="admin-meta-small mt-2">
+          <p className="admin-meta-small mt-[var(--space-admin-3)]">
             L&apos;échange a eu lieu ? Notez son issue dans{" "}
             <Link href={`/fr/${adminPrefix}/rendez-vous?vue=point`} className="admin-link">
               Rendez-vous › À faire le point

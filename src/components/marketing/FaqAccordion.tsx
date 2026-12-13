@@ -6,6 +6,11 @@ interface FaqEntry {
   id: string;
   question: string;
   answer: string;
+  /**
+   * Liens affichés sous la réponse (chemin complet, préfixe de locale compris, comme `permalinkBase`). Ils ne font pas
+   * partie du texte de la réponse : le `FAQPage` JSON-LD n'émet que `answer`.
+   */
+  liens?: ReadonlyArray<{ href: string; label: string }>;
 }
 
 interface FaqAccordionProps {
@@ -21,6 +26,11 @@ interface FaqAccordionProps {
   faqAuthorId?: string;
   className?: string;
   /**
+   * Pose l'identifiant de chaque question sur son `<details>` (ancre `#faq-…`). Faux par défaut :
+   * le HTML des pages existantes ne change pas.
+   */
+  ancres?: boolean;
+  /**
    * If provided, each open answer renders a "permalink" CTA pointing to
    * `${permalinkBase}/${item.id}`. Use on the public FAQ index where each
    * question has its own dedicated, indexable page (QAPage schema).
@@ -28,6 +38,11 @@ interface FaqAccordionProps {
   permalinkBase?: string;
   /** Locale-aware label for the permalink CTA. Default: "Page dédiée". */
   permalinkLabel?: string;
+  /**
+   * Niveau de titre des questions. Absent : la question reste un `<span>` dans le `<summary>` (HTML des pages
+   * existantes inchangé). `"h3"` : la question devient un titre de niveau 3 (plan de page des fiches équipe).
+   */
+  questionAs?: "h3";
 }
 
 // FAQ accordion 100% CSS-only (`<details>/<summary>`) — aucun JS client, aucun
@@ -42,9 +57,12 @@ export function FaqAccordion({
   emitJsonLd = true,
   faqAuthorId,
   className,
+  ancres = false,
   permalinkBase,
   permalinkLabel = "Page dédiée",
+  questionAs,
 }: FaqAccordionProps) {
+  const Question = questionAs ?? "span";
   const jsonLd = emitJsonLd
     ? buildFaqJsonLd(faqAuthorId ? { items, authorId: faqAuthorId } : { items })
     : null;
@@ -54,11 +72,14 @@ export function FaqAccordion({
       <ul role="list" className={className}>
         {items.map((item) => (
           <li key={item.id}>
-            <details className="group border-border border-b">
+            <details
+              id={ancres && item.id ? item.id : undefined}
+              className="group border-border border-b"
+            >
               <summary className="text-fg flex cursor-pointer list-none items-start justify-between gap-4 py-4 text-left text-base font-medium">
-                <span data-faq-q className="flex-1">
+                <Question data-faq-q className="flex-1">
                   {item.question}
-                </span>
+                </Question>
                 <span
                   aria-hidden="true"
                   className="text-fg-muted mt-1 shrink-0 text-xl leading-none transition-transform group-open:rotate-45"
@@ -70,6 +91,20 @@ export function FaqAccordion({
                 <p data-faq-a data-answer className="text-fg-soft text-[15px] leading-relaxed">
                   {item.answer}
                 </p>
+                {item.liens && item.liens.length > 0 ? (
+                  <ul role="list" className="mt-3 flex flex-wrap gap-x-5">
+                    {item.liens.map((lien) => (
+                      <li key={lien.href}>
+                        <a
+                          href={lien.href}
+                          className="text-terracotta inline-flex min-h-11 items-center text-[15px] font-semibold underline underline-offset-2"
+                        >
+                          {lien.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
                 {permalinkBase ? (
                   <a
                     href={`${permalinkBase}/${item.id}`}

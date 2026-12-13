@@ -49,7 +49,7 @@ export const AURIOL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Auriol et vallée de l'Huveaune ?",
-      a: "Oui, Axion-IA intervient à Auriol et dans toute la vallée de l'Huveaune (Roquevaire à 5 min, Aubagne à 15 min, Trets à 15 min). Couverture complète de l'est marseillais et piémont Sainte-Baume.",
+      a: "Oui, Axion-IA intervient à Auriol et dans toute la vallée de l'Huveaune (Roquevaire, Aubagne, Trets). Couverture complète de l'est marseillais et piémont Sainte-Baume.",
     },
     {
       q: "Quels sont les tarifs pour un audit IA à Auriol ?",
@@ -65,7 +65,7 @@ export const AURIOL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Auriol ?",
-      a: "Nos consultants interviennent sur site à Auriol sous 5 jours ouvrés. Déplacement depuis Marseille (30 min) ou Aix-en-Provence (35 min).",
+      a: "Nos consultants interviennent sur site à Auriol sous 5 jours ouvrés. Déplacement sur site.",
     },
   ],
 };

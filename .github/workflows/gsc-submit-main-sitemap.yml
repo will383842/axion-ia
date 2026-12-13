@@ -81,34 +81,17 @@ jobs:
           echo "::notice::DRY_RUN — sitemaps qui seraient soumis :"
           echo "  https://axion-ia.com/sitemap-index.xml"
 
-      - name: Add URL-prefix property + submit main sitemap
+      - name: Submit main sitemap
         if: inputs.dry_run != 'true'
         env:
           ACCESS_TOKEN: ${{ steps.token.outputs.access_token }}
-          TARGET_SITE: "https://axion-ia.com/"
+          TARGET_SITE: ${{ vars.GSC_PROPERTY_URL || 'sc-domain:axion-ia.com' }}
         run: |
           set -euo pipefail
           SITE_ENCODED=$(python3 -c "import urllib.parse; print(urllib.parse.quote('${TARGET_SITE}', safe=''))")
           BASE_SITES="https://www.googleapis.com/webmasters/v3/sites"
 
-          # Étape 1 : s'assurer que la URL-prefix property existe (auto-vérifiée
-          # car sc-domain:axion-ia.com est déjà vérifié). No-op si déjà présente.
-          echo "── Ajout property URL-prefix: ${TARGET_SITE} ──"
-          HTTP_ADD=$(curl -s -o /tmp/add_resp.json -w "%{http_code}" \
-            -X PUT "${BASE_SITES}/${SITE_ENCODED}" \
-            -H "Authorization: Bearer ${ACCESS_TOKEN}")
-          echo "HTTP add: $HTTP_ADD"
-          cat /tmp/add_resp.json 2>/dev/null || true
-          echo ""
-          if [ "$HTTP_ADD" = "204" ] || [ "$HTTP_ADD" = "200" ]; then
-            echo "::notice::✅ Property ajoutée : ${TARGET_SITE}"
-          elif [ "$HTTP_ADD" = "400" ]; then
-            echo "::notice::Property déjà existante ou token insuffisant — tentative soumission quand même"
-          else
-            echo "::warning::Add property HTTP $HTTP_ADD — on tente quand même"
-          fi
-
-          # Étape 2 : soumettre le sitemap-index principal. Google lit récursivement
+          # Soumettre le sitemap-index principal. Google lit récursivement
           # tous les sous-sitemaps qu'il référence (villes par région, pages, etc.).
           SITEMAPS=(
             "https://axion-ia.com/sitemap-index.xml"
@@ -119,7 +102,7 @@ jobs:
             SM_ENCODED=$(python3 -c "import urllib.parse; print(urllib.parse.quote('$SITEMAP', safe=''))")
             echo "── Submitting: $SITEMAP ──"
             HTTP=$(curl -s -o /tmp/gsc_resp.json -w "%{http_code}" \
-              -X POST "${BASE_SITES}/${SITE_ENCODED}/sitemaps/${SM_ENCODED}" \
+              -X PUT "${BASE_SITES}/${SITE_ENCODED}/sitemaps/${SM_ENCODED}" \
               -H "Authorization: Bearer ${ACCESS_TOKEN}" \
               -H "Content-Type: application/json")
             echo "HTTP: $HTTP"
@@ -135,8 +118,9 @@ jobs:
 
           if [ "$ALL_OK" = "false" ]; then
             echo "::error::La soumission a échoué."
-            echo "::error::Si HTTP 403 : le token n'a que le scope readonly."
+            echo "::error::Si HTTP 403 : le token n'a que le droit lecture seule (scope readonly)."
             echo "::error::Solution : régénérer GSC_OAUTH_REFRESH_TOKEN avec scope 'webmasters' (gsc-oauth-refresh-write.yml)."
+            echo "::error::Si HTTP 404 : la propriété (${TARGET_SITE}) n'existe pas dans le compte, ou la méthode n'est pas PUT."
             exit 1
           fi
           echo "── Soumission réussie ──"

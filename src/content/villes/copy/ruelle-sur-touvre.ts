@@ -49,7 +49,7 @@ export const RUELLE_SUR_TOUVRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Ruelle-sur-Touvre ?",
-      a: "Oui, Axion-IA intervient à Ruelle-sur-Touvre et toute l'agglomération GrandAngoulême. Nos consultants accèdent facilement via la gare TGV d'Angoulême à 10 min (Paris 2h05 direct).",
+      a: "Oui, Axion-IA intervient à Ruelle-sur-Touvre et toute l'agglomération GrandAngoulême.",
     },
     {
       q: "Quels services IA pour les PME industrielles à Ruelle-sur-Touvre ?",
@@ -65,7 +65,7 @@ export const RUELLE_SUR_TOUVRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Ruelle-sur-Touvre ?",
-      a: "Nos consultants accèdent à Ruelle-sur-Touvre via la gare TGV d'Angoulême (10 min, Paris 2h05 direct). Mission sur site dans vos locaux industriels, bureau ou atelier.",
+      a: "Axion IA intervient partout en France, sur site ou à distance, dans votre usine, votre bureau ou votre atelier à Ruelle-sur-Touvre.",
     },
   ],
 };

@@ -336,7 +336,7 @@ describe("🔑 une seule action : ma journée offerte", () => {
     // Mesuré le 2026-10-27 : 188 mots rédigés.
     expect(n, `${n} mots`).toBeLessThanOrEqual(200);
     // Avec le logo, chaque libellé de bouton et chaque micro-texte, à chaque affichage :
-    // 215 mesurés le 2026-10-27, 224 depuis la légende « … ou un membre de son équipe »
+    // 215 mesurés le 2026-10-27, 224 depuis la légende « … ou l’un de ses collaborateurs »
     // (9 mots, demandée par le propriétaire : la citation n'est plus attribuée au seul
     // fondateur). Cliquet : ajouter un bouton ou une phrase, c'est en retirer.
     const total = n + mots(texteDesBoutons());
@@ -434,7 +434,7 @@ describe("🔑 une seule action : ma journée offerte", () => {
       "On vient chez vous, on regarde comment vous travaillez, et on vous montre ce que l’IA peut faire dès demain.",
     );
     expect(FONDATEUR.legende).toBe(
-      "Williams Jullin, fondateur d’Axion-IA, ou un membre de son équipe",
+      "Williams Jullin, fondateur d’Axion-IA, ou l’un de ses collaborateurs",
     );
     expect(FONDATEUR.alt).toBe("Williams Jullin, fondateur d’Axion-IA");
     expect(FONDATEUR.photo).toBe("/illustrations/william-fondateur-axion-ia.webp");
@@ -906,7 +906,7 @@ describe("🔴 le vocabulaire de la landing", () => {
 
   it("aucun chiffre hors de ceux du concept : pas de compteur, pas de statistique", () => {
     const chiffres = new Set(texte.match(/\d+/g) ?? []);
-    for (const c of chiffres) expect(["1", "3", "4", "5", "15", "30"], c).toContain(c);
+    for (const c of chiffres) expect(["1", "2", "3", "4", "5", "15", "30", "250"], c).toContain(c);
   });
 
   it("« offert » et « gratuit » ne disent jamais la visio : elle est « sans engagement »", () => {

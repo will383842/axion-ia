@@ -1,0 +1,343 @@
+/**
+ * JSON-LD des fiches « équipe » — un seul `@graph` par page.
+ *
+ * Deux régimes :
+ *  - le dirigeant principal (Williams) DÉLÈGUE à `williams-person.ts`. Son `@id`,
+ *    son `sameAs`, son nom et son image y sont posés une fois pour toutes ; les
+ *    redécrire ici ferait deux sources pour la même entité. `founderUrl()` et
+ *    `FOUNDER_PERSON_ID` restent la source unique ;
+ *  - tout autre collaborateur : nœud bâti depuis la fiche PUBLIQUE, jamais la
+ *    brute. Le nom de famille n'y paraît nulle part (`name` = `givenName` = prénom, ni
+ *    `familyName`).
+ *
+ * Aucun prix, aucune rue, aucun code postal.
+ */
+
+import { BRAND } from "@/lib/brand";
+import { SITE_URL, buildBreadcrumbJsonLd, buildFaqJsonLd } from "@/lib/seo";
+import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
+import {
+  buildPersonWilliamsJsonLd,
+  buildProfilePageWilliamsJsonLd,
+} from "@/lib/seo/williams-person";
+import { SLUG_DIRIGEANT_PRINCIPAL } from "@/lib/equipe";
+import { LIBELLE_PLUME_IA, idNoeudPlumeIa } from "@/lib/seo/plume-ia";
+import { REGIONS } from "@/content/regions";
+import { nomDepartement } from "@/lib/equipe/departements";
+import { codeDepartementConnu, regionsFrance, villeAffichable } from "@/lib/equipe/presence";
+import type { ContenuFiche, FichePublique } from "@/lib/equipe";
+import type { ContenuV2 } from "@/lib/equipe/contenu";
+import { titreFiche } from "@/lib/equipe/reponse-courte";
+
+type Noeud = Record<string, unknown>;
+
+const ORGANISATION = { "@id": `${SITE_URL}/#organization` } as const;
+
+function estWilliams(fiche: Pick<FichePublique, "slug" | "estDirigeantPrincipal">): boolean {
+  return fiche.estDirigeantPrincipal && fiche.slug === SLUG_DIRIGEANT_PRINCIPAL;
+}
+
+/** URL absolue de la fiche (FR uniquement : la route 404 hors FR). */
+export function urlFiche(slug: string): string {
+  return `${BRAND.url}/fr/equipe/${slug}`;
+}
+
+export function idPersonne(slug: string): string {
+  return `${urlFiche(slug)}#person`;
+}
+
+function nonVide(valeur: string | undefined | null): valeur is string {
+  return typeof valeur === "string" && valeur.trim().length > 0;
+}
+
+/**
+ * Zones d'intervention : la France entière (outre-mer compris) puis les régions de France ;
+ * pour un collaborateur, sa ville ou son département SEULEMENT s'ils sont connus. Le filtrage des villes écartées est fait
+ * en amont par `fichePublique` ; jamais de code inventé.
+ */
+export function buildAreaServed(
+  lieu: { ville?: string | null | undefined; departement?: string | null | undefined } = {},
+): ReadonlyArray<Noeud> {
+  const zones: Noeud[] = [
+    { "@type": "Country", name: "France" },
+    ...regionsFrance().map((name) => ({ "@type": "AdministrativeArea", name })),
+  ];
+  const ville = villeAffichable(lieu.ville);
+  if (ville) zones.push({ "@type": "City", name: ville });
+  const dep = codeDepartementConnu(lieu.departement);
+  if (dep) zones.push({ "@type": "AdministrativeArea", name: `Département ${dep}` });
+  return zones;
+}
+
+/** Pages internes vers lesquelles la fiche de Williams pointe (toutes présentes dans le routage). */
+const LIENS_SIGNIFICATIFS = ["/journee-ia", "/implementation", "/formations", "/equipe"] as const;
+
+/** `jobTitle` avec « .com », sans le mot « réseau » (règle de Will, relecture L3 du 08/12/2026) ; remplace la décision n° 50. */
+function jobTitleV2(accord: FichePublique["accord"]): string {
+  return accord === "f"
+    ? "Collaboratrice d'Axion-IA.com"
+    : accord === "m"
+      ? "Collaborateur d'Axion-IA.com"
+      : "Membre de l'équipe d'Axion-IA.com";
+}
+
+/** Nom d'un département sans article (« le Rhône » → « Rhône »). */
+function departementSansArticle(code: string | undefined): string | null {
+  const nom = nomDepartement(code);
+  return nom ? nom.replace(/^(le |la |les |l')/, "") : null;
+}
+
+/**
+ * Lieu de la personne (fiche v2) : ville affichée + région, sinon (ville masquée) le département seul.
+ * Jamais de `PostalAddress`. Région inconnue : pas de `containedInPlace`.
+ */
+function workLocationV2(fiche: FichePublique): Noeud | null {
+  if (fiche.ville) {
+    const region = fiche.departement
+      ? REGIONS.find((r) => r.departements.includes(fiche.departement as string))?.nameFr
+      : undefined;
+    return {
+      "@type": "City",
+      name: fiche.ville,
+      ...(region ? { containedInPlace: { "@type": "AdministrativeArea", name: region } } : {}),
+    };
+  }
+  const dep = departementSansArticle(fiche.departement);
+  return dep ? { "@type": "AdministrativeArea", name: dep } : null;
+}
+
+/**
+ * Zone servie (fiche v2, lot 11) : le département de la personne puis « France » (la personne intervient
+ * partout en France). La ville n'y figure que si elle est affichée (`fiche.ville` est vide sinon : règle RGPD
+ * B1). Jamais de `LocalBusiness` ni d'adresse : la personne n'est pas une entreprise distincte.
+ */
+function areaServedV2(fiche: FichePublique): Noeud[] {
+  const zones: Noeud[] = [];
+  const dep = departementSansArticle(fiche.departement);
+  if (dep) zones.push({ "@type": "AdministrativeArea", name: dep });
+  if (fiche.ville) zones.push({ "@type": "City", name: fiche.ville });
+  zones.push({ "@type": "Country", name: "France" });
+  return zones;
+}
+
+/**
+ * `ImageObject` complet du portrait (C3) : adresse 1024 WebP de la photo publique, toujours absolue.
+ * Ni `license`, ni `acquireLicensePage`, ni `creator` : un portrait de personne n'est pas mis sous licence
+ * et l'auteur de la photo n'est pas connu.
+ */
+function imagePortraitV2(
+  fiche: FichePublique,
+  photo: NonNullable<FichePublique["photo"]>,
+  url: string,
+  lieu: Noeud | null,
+): Noeud {
+  const adresse = `${SITE_URL}${photo.src}`;
+  const legende = titreFiche(fiche);
+  return {
+    "@type": "ImageObject",
+    "@id": `${url}#portrait`,
+    url: adresse,
+    contentUrl: adresse,
+    width: photo.largeur,
+    height: photo.hauteur,
+    ...(photo.src.endsWith(".webp") ? { encodingFormat: "image/webp" } : {}),
+    caption: legende,
+    name: legende,
+    creditText: `${fiche.nom} / Axion-IA.com`,
+    copyrightNotice: `© ${fiche.nom}. Photo publiée par Axion-IA.com avec son accord.`,
+    representativeOfPage: true,
+    ...(lieu ? { contentLocation: lieu } : {}),
+  };
+}
+
+/**
+ * Nœud Person d'une fiche v2 : prénom seul, rattachement par `affiliation`, aucune donnée de contact,
+ * aucun `sameAs`, `worksFor`, `disambiguatingDescription`, `address`, `email`, `telephone`.
+ */
+function buildPersonV2(fiche: FichePublique, contenu: ContenuFiche, v2: ContenuV2): Noeud {
+  const url = urlFiche(fiche.slug);
+  const lieu = workLocationV2(fiche);
+  const secteurs = v2.secteurs.map((s) => s.nom).filter(nonVide);
+  const langues = v2.langues.filter(nonVide);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": idPersonne(fiche.slug),
+    name: fiche.nom,
+    givenName: fiche.nom,
+    jobTitle: jobTitleV2(fiche.accord),
+    ...(nonVide(fiche.reponseQui) ? { description: fiche.reponseQui } : {}),
+    url,
+    mainEntityOfPage: { "@id": `${url}#profilepage` },
+    // L'`@id` `#portrait` est celui que cite `primaryImageOfPage` ; le nœud l'ajoute en place tant
+    // qu'aucun autre nœud du graphe ne définit l'image (pas de référence orpheline).
+    ...(fiche.photo
+      ? {
+          image: imagePortraitV2(fiche, fiche.photo, url, lieu),
+        }
+      : {}),
+    ...(secteurs.length > 0 ? { knowsAbout: secteurs } : {}),
+    ...(langues.length > 0 ? { knowsLanguage: langues } : {}),
+    affiliation: ORGANISATION,
+    ...(lieu ? { workLocation: lieu } : {}),
+    areaServed: areaServedV2(fiche),
+  };
+}
+
+/** Nœud Person d'un collaborateur. */
+export function buildPersonCollaborateurJsonLd(fiche: FichePublique, contenu: ContenuFiche): Noeud {
+  // `@id`, `sameAs` et le reste viennent de `williams-person.ts` (non modifié) ; seul `areaServed`
+  // est ajouté ici, faute de l'y trouver.
+  if (estWilliams(fiche)) {
+    const williams = buildPersonWilliamsJsonLd("fr") as Noeud;
+    return "areaServed" in williams ? williams : { ...williams, areaServed: buildAreaServed() };
+  }
+  if (contenu.v2) return buildPersonV2(fiche, contenu, contenu.v2);
+  const url = urlFiche(fiche.slug);
+  const lieu = fiche.ville ?? undefined;
+  const competences = (contenu.competences ?? []).filter(nonVide);
+  // LinkedIn : `contenu.liens.linkedin` n'est posé par l'adaptateur qu'avec le consentement LinkedIn
+  // daté de la personne. Sans consentement, aucun `sameAs`.
+  const sameAs: string[] = nonVide(contenu.liens.linkedin) ? [contenu.liens.linkedin] : [];
+  const noeud: Noeud = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": idPersonne(fiche.slug),
+    name: fiche.nom,
+    // Prénom seul (jamais `familyName`).
+    givenName: fiche.nom,
+    ...(nonVide(fiche.fonction) ? { jobTitle: fiche.fonction } : {}),
+    ...(nonVide(fiche.reponseQui) ? { description: fiche.reponseQui } : {}),
+    url,
+    mainEntityOfPage: { "@id": `${url}#profilepage` },
+    ...(fiche.photo
+      ? {
+          image: {
+            "@type": "ImageObject",
+            "@id": `${url}#portrait`,
+            url: `${SITE_URL}${fiche.photo.src}`,
+            contentUrl: `${SITE_URL}${fiche.photo.src}`,
+            width: fiche.photo.largeur,
+            height: fiche.photo.hauteur,
+          },
+        }
+      : {}),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+    ...(competences.length > 0 ? { knowsAbout: competences } : {}),
+    // Un collaborateur indépendant est affilié au réseau ; il ne « travaille pas pour » Axion-IA (contrat art. 1 et 2, ADR A11). Seul Williams porte worksFor.
+    affiliation: ORGANISATION,
+    ...(lieu
+      ? {
+          workLocation: {
+            "@type": "Place",
+            name: lieu,
+            address: { "@type": "PostalAddress", addressLocality: lieu, addressCountry: "FR" },
+          },
+        }
+      : {}),
+  };
+  return noeud;
+}
+
+/** `ProfilePage` : « cette URL EST la page de cette personne ». */
+export function buildProfilePageCollaborateurJsonLd(
+  fiche: FichePublique,
+  contenu: ContenuFiche,
+): Noeud {
+  if (estWilliams(fiche)) {
+    return {
+      ...buildProfilePageWilliamsJsonLd(),
+      significantLink: LIENS_SIGNIFICATIFS.map((chemin) => `${SITE_URL}/fr${chemin}`),
+    };
+  }
+  const url = urlFiche(fiche.slug);
+  const id = { "@id": idPersonne(fiche.slug) };
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "@id": `${url}#profilepage`,
+    url,
+    inLanguage: "fr",
+    name: `${fiche.nom}${fiche.fonction ? ` — ${fiche.fonction}` : ""}`,
+    ...(nonVide(fiche.reponseQui) ? { description: fiche.reponseQui } : {}),
+    ...(contenu.publishedAt ? { dateCreated: contenu.publishedAt } : {}),
+    dateModified: contenu.dateMiseAJour,
+    isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
+    about: id,
+    mainEntity: id,
+    ...(fiche.photo ? { primaryImageOfPage: { "@id": `${url}#portrait` } } : {}),
+    breadcrumb: { "@id": `${url}#breadcrumb` },
+    publisher: ORGANISATION,
+    speakable: buildSpeakableSpecification(),
+  };
+}
+
+/**
+ * `ProfilePage` d'une page « auteur » de la base (la plume IA) : même règle que pour toute page de
+ * personne, `mainEntity` = le nœud déjà émis sur la page (`idNoeudPlumeIa`).
+ */
+export function buildProfilePageAuteurJsonLd(profil: {
+  slug: string;
+  displayName: string;
+  updatedAt?: Date | null;
+}): Noeud {
+  const url = urlFiche(profil.slug);
+  const id = { "@id": idNoeudPlumeIa(SITE_URL) };
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "@id": `${url}#profilepage`,
+    url,
+    inLanguage: "fr",
+    name: LIBELLE_PLUME_IA,
+    ...(profil.updatedAt ? { dateModified: profil.updatedAt.toISOString() } : {}),
+    isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
+    about: id,
+    mainEntity: id,
+    publisher: ORGANISATION,
+  };
+}
+
+/** Fil d'ariane : Accueil > Équipe > {nom}. */
+export function buildBreadcrumbCollaborateurJsonLd(fiche: Pick<FichePublique, "slug" | "nom">) {
+  return buildBreadcrumbJsonLd({
+    locale: "fr",
+    items: [
+      { name: "Accueil", href: "/" },
+      { name: "Équipe", href: "/equipe" },
+      { name: fiche.nom, href: `/equipe/${fiche.slug}` },
+    ],
+  }) as unknown as Noeud;
+}
+
+/**
+ * Le `@graph` complet d'une fiche : Person, ProfilePage, BreadcrumbList et,
+ * seulement si la fiche est indexable, FAQPage (auteur = la personne de la fiche).
+ */
+export function buildGrapheCollaborateur(
+  fiche: FichePublique,
+  contenu: ContenuFiche,
+  { indexable }: { indexable: boolean },
+): ReadonlyArray<Noeud> {
+  // Fiche v2 : seules les réponses de la personne sont balisées, et seulement s'il y en a au moins 3.
+  const faq = contenu.v2 ? contenu.faq.filter((q) => q.origine === "personne") : contenu.faq;
+  const seuilFaq = contenu.v2 ? 3 : 1;
+  return [
+    buildPersonCollaborateurJsonLd(fiche, contenu),
+    buildProfilePageCollaborateurJsonLd(fiche, contenu),
+    buildBreadcrumbCollaborateurJsonLd(fiche),
+    ...(indexable && faq.length >= seuilFaq
+      ? [
+          {
+            ...(buildFaqJsonLd({
+              items: faq.map((q) => ({ question: q.question, answer: q.answer })),
+              authorId: idPersonne(fiche.slug),
+              dateModified: contenu.dateMiseAJour,
+            }) as unknown as Noeud),
+            "@id": `${urlFiche(fiche.slug)}#faq`,
+            isPartOf: { "@id": `${urlFiche(fiche.slug)}#profilepage` },
+          },
+        ]
+      : []),
+  ];
+}

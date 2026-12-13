@@ -2,7 +2,15 @@
 // (JobPosting + FAQPage), telles que la page les émet interrupteur allumé :
 // même lexique que la FAQ affichée, `CONTRACTOR` seul, aucun salaire de base.
 // Interrupteur coupé / offre salariée / apporteur : sortie inchangée.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Ces tests portent sur la FORME du JobPosting : on le suppose émis pour une offre
+// ouverte. La règle « un vivier n'émet aucun JobPosting » est dans offre-vivier.spec.ts.
+vi.mock("@/lib/careers/offre-ouverte", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/careers/offre-ouverte")>()),
+  estOffreExplicitementOuverte: () => true,
+  estOffreVivier: () => false,
+}));
 
 import type { JobOffer } from "../../../../prisma/generated/client";
 import { buildFaqJsonLd } from "@/lib/seo";
@@ -140,13 +148,13 @@ describe("JSON-LD — non-régression (interrupteur coupé, offre salariée, app
     expect(JSON.stringify(j.jobLocation)).toContain("Grenoble");
   });
 
-  it("apporteur (commission) : incentiveCompensation, sans baseSalary", () => {
+  it("apporteur (commission) non freelance : JobPosting avec la commission (décision 09/12/2026)", () => {
     const j = buildJobPostingJsonLd(
       offre({ employmentType: "FULL_TIME", isCommission: true }),
       "fr",
-    )!;
-    expect(j.incentiveCompensation).toBeTruthy();
-    expect(j).not.toHaveProperty("baseSalary");
+    );
+    expect(j?.["@type"]).toBe("JobPosting");
+    expect(j?.incentiveCompensation).toBe("Commission déplafonnée");
   });
 
   it("un freelance 'CONTRACTOR' sans l'interrupteur garde sa sortie d'aujourd'hui", () => {

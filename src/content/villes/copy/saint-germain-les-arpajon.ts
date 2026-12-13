@@ -49,7 +49,7 @@ export const SAINT_GERMAIN_LES_ARPAJON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Saint-Germain-lès-Arpajon ?",
-      a: "Oui, Axion-IA intervient à Saint-Germain-lès-Arpajon et tout le Hurepoix (Arpajon à 5 min, Brétigny-sur-Orge, Linas). Gare RER C Arpajon à 5 min, Paris à 35 min.",
+      a: "Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Travaillez-vous avec les artisans et commerçants de proximité ?",
@@ -64,8 +64,8 @@ export const SAINT_GERMAIN_LES_ARPAJON_COPY: VilleCopy = {
       a: "Audit IA (Sur place {{price:audit-flash|flat}} à Stratégique), interventions sur site, implémentation IA (agents conversationnels, automatisations métier), coaching 1-to-1 dirigeants, plateformes web/SaaS IA sur mesure.",
     },
     {
-      q: "Comment se déroule une mission depuis Paris ou Évry ?",
-      a: "RER C Arpajon (5 min à pied) direct depuis Paris (35 min). Évry-Courcouronnes à 20 min. Orly à 20 min.",
+      q: "Comment se déroule une mission à Saint-Germain-lès-Arpajon ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Germain-lès-Arpajon, comme partout en France, ou à distance.",
     },
   ],
 };

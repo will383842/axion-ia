@@ -24,13 +24,27 @@
 // donc `DELETE`, qui répond par un Set-Cookie expiré. Mêmes gardes d'origine et
 // de débit que `POST`.
 //
+// ── Arrivée (C7a) ─────────────────────────────────────────────────────────
+// Corps : `pa` (chemin public, forme stricte, 300 max) et `rh` (hôte du référent). Le cookie ne
+// garde que `{pa, ca, le}` : le canal, jamais l'hôte ni l'adresse du référent. Premier contact
+// seulement. Éteint par défaut (`PROSPECTS_ARRIVEE_ENABLED`).
+//
 // ── Vie privée ────────────────────────────────────────────────────────────
 // 🔴 Rien n'est écrit en base. L'IP ne sert que de clé de limitation de débit.
 
 import type { NextRequest } from "next/server";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/client-ip";
-import { buildUtmSetCookie, buildUtmClearCookie, parseUtmFromUrl } from "@/lib/utm";
+import { arriveeActive } from "@/lib/arrivee";
+import { construireArrivee } from "@/lib/arrivee-canal";
+import {
+  buildUtmSetCookie,
+  buildUtmClearCookie,
+  parseUtmFromUrl,
+  readArriveeCookie,
+  readUtmCookie,
+  UTM_COOKIE_NAME,
+} from "@/lib/utm";
 
 /** Cinq valeurs de 200 caractères au plus : 4 Ko est déjà généreux. */
 const MAX_BODY_BYTES = 4096;
@@ -95,13 +109,35 @@ export async function POST(req: NextRequest): Promise<Response> {
     }
   }
   const utm = parseUtmFromUrl(params);
-  if (Object.keys(utm).length === 0) {
+
+  // C7a — page et canal d'arrivée, derrière `PROSPECTS_ARRIVEE_ENABLED` (éteint par défaut).
+  // La bannière envoie `pa` et `rh` à chaque « Accepter » sans savoir si l'interrupteur est
+  // allumé : éteint, ils sont ignorés et la réponse est celle d'avant (utm seuls).
+  const corps = (brut && typeof brut === "object" ? brut : {}) as Record<string, unknown>;
+  const portePa = "pa" in corps || "rh" in corps;
+  let arrivee = null;
+  if (arriveeActive()) {
+    const brutCookie = req.cookies.get(UTM_COOKIE_NAME)?.value;
+    // PREMIER contact : une arrivée valide (moins de 30 jours) n'est jamais écrasée.
+    arrivee =
+      readArriveeCookie(brutCookie) ??
+      construireArrivee(corps, (req.headers.get("host") ?? "").toLowerCase());
+    if (arrivee && Object.keys(utm).length === 0 && brutCookie) {
+      // Pas de nouveaux utm : on ne fait pas perdre ceux déjà posés.
+      Object.assign(utm, readUtmCookie(brutCookie));
+    }
+  }
+
+  if (Object.keys(utm).length === 0 && !arrivee) {
+    // Corps `pa`/`rh` seulement, interrupteur éteint : rien à déposer, ce n'est pas une erreur.
+    if (portePa && !arriveeActive())
+      return new Response(null, { status: 204, headers: SANS_CACHE });
     return new Response(null, { status: 400, headers: SANS_CACHE });
   }
 
   return new Response(null, {
     status: 204,
-    headers: { ...SANS_CACHE, "Set-Cookie": buildUtmSetCookie(utm) },
+    headers: { ...SANS_CACHE, "Set-Cookie": buildUtmSetCookie(utm, arrivee) },
   });
 }
 

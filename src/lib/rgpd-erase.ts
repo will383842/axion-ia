@@ -23,6 +23,10 @@
  * Tous les appels génèrent un ActivityLog `gdpr.erase.<table>` (forensique).
  */
 
+import {
+  MERCI_STATUT_ECARTE,
+  MERCI_STATUTS_ECARTES_LUS,
+} from "@/server/guides-reseau/merci-statut";
 import { createHash } from "node:crypto";
 import type {
   CibleEffacement,
@@ -31,14 +35,16 @@ import type {
   PrismaClient,
 } from "../../prisma/generated/client";
 import { Prisma as PrismaRuntime } from "../../prisma/generated/client";
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 import {
   envoisDuDirigeant,
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
+import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
-import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
+import { decryptPii, encryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
 import { deleteFromR2 } from "@/lib/r2-storage";
 import { CONSENT_FORM_REFS } from "@/lib/consents";
 import { CONSERVATION_VISIO } from "@/content/visio-annonce-textes";
@@ -175,7 +181,7 @@ export async function erasePiecesJointesContactForEmail(
     try {
       await deleteFromR2(l.cleStockage);
     } catch (err) {
-      Sentry.captureException(err, { tags: { rgpd: "art17", etape: "pieces-jointes-contact" } });
+      capturerException(err, { tags: { rgpd: "art17", etape: "pieces-jointes-contact" } });
     }
   }
   return { supprimees: lignes.length };
@@ -212,7 +218,9 @@ export interface EraseSignatureTokensResult {
  * ## La distinction, qui est tout le sujet
  *
  * `DocumentSignature.signataireEmail` est **scellé** dans le tuple haché
- * (`COLONNES_SCELLEES_DOCUMENT`) : l'écraser ferait rendre `empreinte_invalide`
+ * (`COLONNES_SCELLEES_DOCUMENT`) — comme `signataireNom` et, pour le devis à formules (V4),
+ * `declarationNom` et `declarationFonction` (la déclaration de pouvoir saisie par le signataire) :
+ * l'écraser ferait rendre `empreinte_invalide`
  * à la vérification de chaîne, c'est-à-dire, dans un dossier présenté à un
  * contrôle, le verdict « ces pièces ont été modifiées après coup » sur des
  * pièces intactes. Ce dépôt a déjà payé ce défaut exact côté émargement. On n'y
@@ -262,8 +270,8 @@ export async function eraseSignatureTokensForEmail(
 export interface EraseEmailTracesResult {
   /** Lignes de `email_logs` dont l'adresse a été pseudonymisée. */
   readonly logsPseudonymises: number;
-  /** Lignes de `email_outbox` supprimées (messages non envoyés). */
-  readonly outboxSupprimes: number;
+  /** Lignes de `email_outbox` neutralisées (plan 39-3 : vidées et datées, jamais supprimées). */
+  readonly outboxNeutralises: number;
   /** Copies d'e-mails envoyés (`email_log_contents`) supprimées. */
   readonly copiesSupprimees: number;
   /**
@@ -356,6 +364,244 @@ async function copiesDeFormationAGarder(envois: readonly EnvoiARattacher[]): Pro
  * ⚠️ `bounceReason` est vidé au passage : c'est du texte libre renvoyé par le
  * transporteur, qui contient l'adresse et parfois davantage.
  */
+const DONNEES_ZOHO_NEUTRALISEES = {
+  objet: "",
+  extraitChiffre: null,
+  internetMessageId: null,
+} as const;
+
+/**
+ * La table des envois Zoho existe-t-elle ? Vérifié AVANT toute écriture : dans une transaction, un
+ * P2021 levé par l'`updateMany` fait passer la transaction en 25P02 (« transaction avortée ») et
+ * bloque tout ce qui suit — il ne peut pas être rattrapé après coup. `to_regclass` ne lève jamais.
+ */
+async function tableEnvoisZohoPresente(
+  db: Pick<Prisma.TransactionClient, "$queryRaw">,
+): Promise<boolean> {
+  const r = await db.$queryRaw<Array<{ ok: boolean | null }>>`
+    SELECT to_regclass('public.emails_zoho_envoyes') IS NOT NULL AS ok`;
+  return r[0]?.ok === true;
+}
+
+/**
+ * E-mails écrits à la main dans Zoho (`emails_zoho_envoyes`, 2026-12) : NEUTRALISÉS, jamais
+ * supprimés (règle S8). Par l'empreinte du destinataire : l'objet et l'extrait sont vidés, le
+ * `Message-ID` aussi, la ligne est datée. La clé unique (message × destinataire) reste en place :
+ * le passage suivant (`skipDuplicates`) ne recrée donc rien. Table absente (fenêtre où l'app n'a pas
+ * encore migré) : rien à faire.
+ */
+export async function neutraliserEnvoisZohoPour(
+  email: string,
+): Promise<{ readonly neutralises: number }> {
+  const destinataireHash = hashEmailForLookup(email);
+  if (!destinataireHash) return { neutralises: 0 };
+  return neutraliserEnvoisZohoParEmpreintes([destinataireHash]);
+}
+
+/**
+ * Même neutralisation que `neutraliserEnvoisZohoPour`, par EMPREINTES (toutes les adresses d'une
+ * personne : une adresse pro, une perso…). Jamais de `delete` : rien n'est supprimé. `db` permet de
+ * la jouer dans la transaction de l'effacement ou du rejeu : l'existence de la table est donc
+ * vérifiée par `to_regclass` AVANT l'écriture (un P2021 dans une transaction ne se rattrape pas).
+ * `effaceLe: null` : la date du PREMIER effacement est gardée (idempotent, rien n'est réécrit).
+ */
+export async function neutraliserEnvoisZohoParEmpreintes(
+  empreintes: readonly string[],
+  db: Pick<
+    Prisma.TransactionClient,
+    "emailZohoEnvoye" | "effacementJournal" | "$queryRaw"
+  > = prisma,
+  options: {
+    readonly journaliser?: boolean;
+    /** Motif inscrit au journal d'effacement (défaut `art17`). */
+    readonly motif?: MotifEffacement;
+    /**
+     * `true` : l'appelant est DÉJÀ dans une transaction (`db` en est le client) ; rien n'est ouvert
+     * ici. Sinon (défaut) : une transaction est ouverte, journal et neutralisation passent ensemble.
+     */
+    readonly dansTransaction?: boolean;
+    /**
+     * Rejeu : inscrit au journal (identifiants seulement) les lignes de ces empreintes qui n'y ont
+     * PAS d'entrée, neutralisées avant ou maintenant ; celles déjà au journal ne sont pas réinscrites.
+     */
+    readonly rattraperJournal?: boolean;
+  } = {},
+): Promise<{ readonly neutralises: number }> {
+  const liste = [...new Set(empreintes.filter((h) => h !== ""))];
+  if (liste.length === 0) return { neutralises: 0 };
+  if (!(await tableEnvoisZohoPresente(db))) return { neutralises: 0 };
+  const journaliser = options.journaliser !== false;
+  const motif = options.motif ?? "art17";
+  const rattraper = options.rattraperJournal === true;
+  const neutraliser = async (
+    tx: Pick<Prisma.TransactionClient, "emailZohoEnvoye" | "effacementJournal">,
+  ): Promise<{ readonly neutralises: number }> => {
+    // Les lignes sont lues AVANT l'écriture : leur identifiant va au journal d'effacement (le rejeu
+    // d'une restauration les retrouve par là, sans adresse). Jamais de `delete`.
+    const lues = await tx.emailZohoEnvoye.findMany({
+      where: rattraper
+        ? { destinataireHash: { in: liste } }
+        : { destinataireHash: { in: liste }, effaceLe: null },
+      select: { id: true, effaceLe: true },
+    });
+    const ids = lues.filter((l) => l.effaceLe === null).map((l) => l.id);
+    if (rattraper) {
+      const tous = lues.map((l) => l.id);
+      if (tous.length > 0) {
+        const deja = new Set(
+          (
+            await tx.effacementJournal.findMany({
+              where: { tableCible: "emails_zoho_envoyes", ligneId: { in: tous } },
+              select: { ligneId: true },
+            })
+          ).map((j) => j.ligneId),
+        );
+        await journaliserEffacements(
+          tx,
+          "emails_zoho_envoyes",
+          tous.filter((i) => !deja.has(i)),
+          motif,
+        );
+      }
+    } else if (journaliser) {
+      await journaliserEffacements(tx, "emails_zoho_envoyes", ids, motif);
+    }
+    if (ids.length === 0) return { neutralises: 0 };
+    const r = await tx.emailZohoEnvoye.updateMany({
+      where: { id: { in: ids }, effaceLe: null },
+      data: { ...DONNEES_ZOHO_NEUTRALISEES, effaceLe: new Date() },
+    });
+    return { neutralises: r.count };
+  };
+  // Hors transaction de l'appelant : journal et neutralisation passent ENSEMBLE ou pas du tout.
+  if (options.dansTransaction === true) return neutraliser(db);
+  return prisma.$transaction((tx) => neutraliser(tx));
+}
+
+/**
+ * Rejeu : lignes `emails_zoho_envoyes` encore à neutraliser pour les personnes effacées (adresses
+ * lues avant leur retrait ; une fois retirées, plus rien à compter — idempotent).
+ */
+async function compterEnvoisZohoANeutraliser(
+  db: Pick<Prisma.TransactionClient, "clientContactAdresse" | "emailZohoEnvoye" | "$queryRaw">,
+  contactsEffaces: readonly string[],
+  idsJournalises: readonly string[],
+): Promise<number> {
+  const adresses =
+    contactsEffaces.length === 0
+      ? []
+      : await db.clientContactAdresse.findMany({
+          where: { contactId: { in: [...contactsEffaces] } },
+          select: { emailHash: true },
+        });
+  const empreintes = [...new Set(adresses.map((a) => a.emailHash).filter((h) => h !== ""))];
+  if (
+    (empreintes.length === 0 && idsJournalises.length === 0) ||
+    !(await tableEnvoisZohoPresente(db))
+  ) {
+    return 0;
+  }
+  return db.emailZohoEnvoye.count({
+    where: {
+      effaceLe: null,
+      OR: [{ destinataireHash: { in: empreintes } }, { id: { in: [...idsJournalises] } }],
+    },
+  });
+}
+
+/**
+ * Rejeu (39-3) : neutralise les lignes `email_outbox` inscrites au journal. L'adresse d'origine
+ * n'est plus lue : l'identifiant de la ligne tient lieu de pseudonyme. Ce qui n'était pas parti
+ * est refusé. Idempotent (`effaceLe: null`). Jamais de suppression.
+ */
+async function rejouerNeutralisationCorbeille(
+  tx: Pick<Prisma.TransactionClient, "emailOutbox">,
+  ids: readonly string[],
+): Promise<void> {
+  if (ids.length === 0) return;
+  const maintenant = new Date();
+  for (const id of ids) {
+    await tx.emailOutbox.updateMany({
+      where: { id, effaceLe: null },
+      data: donneesOutboxNeutralisees(`erased:${id}@erased.local`, maintenant),
+    });
+  }
+  await tx.emailOutbox.updateMany({
+    where: { id: { in: [...ids] }, statut: { in: ["a_valider", "approuve"] } },
+    data: { statut: "refuse", refuseAt: maintenant },
+  });
+}
+
+/**
+ * Plan 39-4 — `client_contact_adresses` : NEUTRALISATION (jamais de suppression). L'adresse est
+ * remplacée par `erased:<empreinte>@erased.local`, la ligne est datée (`effaceLe`). L'empreinte est
+ * GARDÉE : elle permet de retrouver une personne déjà effacée (idempotence, Zoho, rejeu) et
+ * d'honorer l'opposition. La personne elle-même est inscrite au journal des effacements par sa
+ * cible `client_contacts` ; une base restaurée la ramène, et le rejeu rappelle cette fonction.
+ * Partagée par l'effacement et le rejeu. Idempotente (`effaceLe: null`).
+ */
+async function neutraliserAdressesDe(
+  tx: Pick<Prisma.TransactionClient, "clientContactAdresse">,
+  contactIds: readonly string[],
+): Promise<number> {
+  if (contactIds.length === 0) return 0;
+  const lignes = await tx.clientContactAdresse.findMany({
+    where: { contactId: { in: [...contactIds] }, effaceLe: null },
+    select: { id: true, emailHash: true },
+  });
+  const maintenant = new Date();
+  for (const l of lignes) {
+    await tx.clientContactAdresse.updateMany({
+      where: { id: l.id, effaceLe: null },
+      data: { email: `erased:${l.emailHash}@erased.local`, effaceLe: maintenant },
+    });
+  }
+  return lignes.length;
+}
+
+/**
+ * Plan 39-3 — `email_outbox` : NEUTRALISATION par l'adresse. Adresse, objet, charge, message libre
+ * et pièces jointes sont vidés, la ligne est datée (`effaceLe`) et inscrite au journal des
+ * effacements (cible `email_outbox`) dans la même transaction. `jobId` est gardé : la clé
+ * d'idempotence des campagnes voit toujours l'envoi comme déjà garé. Ce qui n'était pas parti
+ * (`a_valider`, `approuve`) passe `refuse` et ne partira jamais. Les clés R2 des pièces jointes ne
+ * sont PAS supprimées (décision du 03/12). `effaceLe: null` : second passage sans effet.
+ */
+function donneesOutboxNeutralisees(pseudonyme: string, maintenant: Date) {
+  return {
+    recipient: pseudonyme,
+    sujet: "[effacé]",
+    payload: {},
+    messagePersonnalise: null,
+    attachments: PrismaRuntime.DbNull,
+    refuseMotif: "Effacement RGPD (art. 17)",
+    effaceLe: maintenant,
+  };
+}
+
+async function neutraliserCorbeilleEnvoi(email: string, pseudonyme: string): Promise<number> {
+  return prisma.$transaction(async (tx) => {
+    const lues = await tx.emailOutbox.findMany({
+      where: { recipient: email, effaceLe: null },
+      select: { id: true },
+    });
+    const ids = lues.map((l) => l.id);
+    if (ids.length === 0) return 0;
+    await journaliserEffacements(tx, "email_outbox", ids, "art17");
+    const maintenant = new Date();
+    const r = await tx.emailOutbox.updateMany({
+      where: { id: { in: ids }, effaceLe: null },
+      data: donneesOutboxNeutralisees(pseudonyme, maintenant),
+    });
+    // Ce qui n'est pas parti ne partira jamais.
+    await tx.emailOutbox.updateMany({
+      where: { id: { in: ids }, statut: { in: ["a_valider", "approuve"] } },
+      data: { statut: "refuse", refuseAt: maintenant },
+    });
+    return r.count;
+  });
+}
+
 export async function eraseEmailTracesForEmail(email: string): Promise<EraseEmailTracesResult> {
   // Même forme que `eraseSubmissionsForEmail` : `erased:<empreinte>@erased.local`.
   // Une SEULE écriture de ce format dans le module — un format recopié diverge.
@@ -414,20 +660,66 @@ export async function eraseEmailTracesForEmail(email: string): Promise<EraseEmai
     }
   }
 
-  const [logs, outbox] = await Promise.all([
+  // Plan 39-3 — la corbeille d'envoi est NEUTRALISÉE (jamais supprimée), AVANT le `Promise.all`.
+  const outbox = await neutraliserCorbeilleEnvoi(email, pseudonyme);
+  const [logs] = await Promise.all([
     prisma.emailLog.updateMany({
       where: { recipient: email },
       data: { recipient: pseudonyme, bounceReason: null },
     }),
-    prisma.emailOutbox.deleteMany({ where: { recipient: email } }),
+    // 2026-12 : les e-mails écrits à la main dans Zoho (neutralisés, jamais supprimés).
+    neutraliserEnvoisZohoPour(email),
   ]);
 
   return {
     logsPseudonymises: logs.count,
-    outboxSupprimes: outbox.count,
+    outboxNeutralises: outbox,
     copiesSupprimees: copies.count,
     copiesConserveesFormation,
   };
+}
+
+export interface MasquageAlertesResult {
+  /** Alertes de la cloche dont l'adresse a été masquée (mise à jour, aucune suppression). */
+  readonly alertesMasquees: number;
+}
+
+/**
+ * Geste humain, APRÈS un effacement accepté : masque l'adresse dans les alertes de la cloche
+ * (`rgpd_effacement_a_traiter`, `email_retenu_*`). Depuis la décision du 11/11/2026, une demande
+ * d'effacement MET LA PERSONNE À L'ÉCART au lieu de supprimer (`src/server/rgpd/ecarter-au-lieu-d-effacer.ts`)
+ * et lève une alerte `critique` SANS adresse (ni motif libre) : la personne se retrouve par la
+ * référence de la trace et l'empreinte de l'alerte, et la réponse est due AVANT l'échéance d'un
+ * mois (art. 12.3 RGPD). Ce passage ne sert donc plus qu'aux alertes plus anciennes, qui portent
+ * encore l'adresse en clair ; sans lui elles la gardent sans limite de durée. MISE À JOUR
+ * seulement : l'alerte reste, son adresse devient `[adresse masquée]`.
+ *
+ * À LANCER À LA MAIN avec les autres effaceurs, une fois l'effacement passé : la procédure est
+ * écrite dans `docs/dpo-templates/03-effacement-art-17.md` (aucun automate ne l'appelle, voulu).
+ */
+export async function masquerAdresseDansAlertes(email: string): Promise<MasquageAlertesResult> {
+  const adresse = email.trim();
+  if (adresse === "") return { alertesMasquees: 0 };
+  const lignes = await prisma.alerteSysteme.findMany({
+    where: {
+      OR: [{ code: "rgpd_effacement_a_traiter" }, { code: { startsWith: "email_retenu_" } }],
+      message: { contains: adresse, mode: "insensitive" },
+    },
+    select: { id: true, message: true, titre: true },
+  });
+  let alertesMasquees = 0;
+  for (const l of lignes) {
+    await prisma.alerteSysteme.update({
+      where: { id: l.id },
+      data: {
+        message: masquerAdresseDansTexte(l.message, adresse),
+        titre: masquerAdresseDansTexte(l.titre, adresse),
+      },
+      select: { id: true },
+    });
+    alertesMasquees += 1;
+  }
+  return { alertesMasquees };
 }
 
 export interface EraseCrmOutboxResult {
@@ -464,6 +756,22 @@ export async function eraseCrmOutboxForEmail(email: string): Promise<EraseCrmOut
   // L'adresse telle que saisie ET sa forme normalisée : le filtre JSON est
   // sensible à la casse, contrairement aux colonnes `citext`.
   const formes = [...new Set([email, email.trim().toLowerCase()])];
+  // 🔴 AVANT de vider la file : ferme la porte du CRM pour cette adresse (l'opposition, elle, est
+  // gardée — jamais de suppression). Sans cette marque, un réessai renverrait l'adresse au CRM.
+  // Son échec ne bloque jamais l'effacement.
+  if (empreinte) {
+    try {
+      await prisma.emailOpposition.updateMany({
+        where: { emailHash: empreinte },
+        data: { crmInterditLe: new Date() },
+      });
+    } catch (e) {
+      capturerException(
+        { name: e instanceof Error ? e.name : "erreur" },
+        { tags: { rgpd: "art17", etape: "interdire-crm-opposition" } },
+      );
+    }
+  }
   const r = await prisma.crmSyncOutbox.deleteMany({
     where: {
       OR: [
@@ -637,6 +945,10 @@ export async function eraseClientsForEmail(email: string): Promise<EraseClientsR
         data: {
           contactEmail: hashedEmail,
           contactNom: null,
+          // Identité de salutation (B4) : elle suit le contact dans l'effacement.
+          contactCivilite: null,
+          contactPrenom: null,
+          contactNomFamille: null,
           contactTelephone: null,
           contactFonction: null,
           // Champs de saisie libre : ils portent régulièrement le nom et le
@@ -902,6 +1214,23 @@ export async function eraseCalendlyEventsForEmail(email: string): Promise<EraseC
     data: { luLe: null, luParId: null, destinataire: null, destinataireHash: null },
   });
 
+  // C7a — la page et le canal d'arrivée de SES rendez-vous (`rendez_vous_arrivees`, `rgpd: dossier-client`) :
+  // vidés AVANT l'anonymisation ci-dessous, qui ne touche pas `event_uri` mais ne doit pas laisser
+  // une provenance que l'on pourrait recoller. Retrouvés par les rendez-vous DU TITULAIRE (jamais d'un invité).
+  const evenementsArrivee = await prisma.calendlyEvent.findMany({
+    where: { inviteeEmail: email },
+    select: { eventUri: true },
+  });
+  const urisArrivee = evenementsArrivee.map((e) => e.eventUri).filter((u): u is string => !!u);
+  if (urisArrivee.length > 0) {
+    // NEUTRALISÉE, pas supprimée (cliquet « les suppressions ne font que baisser ») : la ligne reste,
+    // la page et le canal sont vidés ; l'URI seule ne dit rien de la personne.
+    await prisma.rendezVousArrivee.updateMany({
+      where: { eventUri: { in: urisArrivee } },
+      data: { pageArrivee: null, canalArrivee: null },
+    });
+  }
+
   // UNE SEULE instruction, donc atomique : la ligne perd ses coordonnées ET
   // sort de la fenêtre du cron au même instant. En deux temps, un passage de
   // `refresh` glissé entre les deux réécrirait la charge brute.
@@ -997,8 +1326,15 @@ const PARTICIPANT_PSEUDONYMISE = {
   etiquetteVoix: null,
 } as const;
 
-/** Fiche personne effacée : nom pseudonymisé, fonction et téléphone vidés. */
-const CONTACT_PSEUDONYMISE = { nom: PERSONNE_EFFACEE, fonction: null, telephone: null } as const;
+/** Fiche personne effacée : nom pseudonymisé ; fonction, téléphone et identité de salutation vidés. */
+const CONTACT_PSEUDONYMISE = {
+  nom: PERSONNE_EFFACEE,
+  fonction: null,
+  telephone: null,
+  civilite: null,
+  prenom: null,
+  nomFamille: null,
+} as const;
 
 /** Compte rendu partagé avec d'autres voix : vidé, une réécriture sans elle est proposée. */
 const COMPTE_RENDU_A_REGENERER = {
@@ -1091,6 +1427,289 @@ async function pseudonymiserPersonnes(
   return personnes.count;
 }
 
+/** Ce que `neutraliserEmailsManuelsPour` a fait, pour le compte rendu du fondateur. */
+export interface NeutralisationEmailsManuels {
+  readonly emailsNeutralises: number;
+  readonly piecesJointesNeutralisees: number;
+  /**
+   * Clés R2 des pièces jointes de ces e-mails. Aucun objet n'est supprimé ici : le fondateur
+   * décide, avec cette liste, de ce qui part du stockage.
+   */
+  readonly clesStockage: readonly string[];
+  /**
+   * E-mails écrits depuis la fiche de la personne mais envoyés à UNE AUTRE adresse (assistante,
+   * collègue). Listés, jamais touchés sauf option `aussiRattachesAutreAdresse` (le fondateur décide).
+   */
+  readonly rattachesAutreAdresse: readonly string[];
+}
+
+export const OBJET_EMAIL_MANUEL_EFFACE = "[contenu effacé]";
+export const NOM_PIECE_JOINTE_EFFACE = "[nom effacé]";
+/** Motif posé sur un e-mail écrit à la main dont l'envoi est arrêté par une neutralisation. */
+export const MOTIF_EMAIL_MANUEL_NEUTRALISE = "envoi arrêté : effacement demandé";
+
+interface LigneEmailManuelANeutraliser {
+  readonly id: string;
+  readonly entiteType: string;
+  readonly destinataireChiffre: string;
+  readonly destinataireHash: string;
+  readonly objet: string;
+  readonly corpsSource: string;
+  readonly corpsTexte: string | null;
+  readonly statut: string;
+  readonly motif: string | null;
+  readonly inReplyTo: string | null;
+  readonly referencesEntete: string | null;
+  readonly idRelais: string | null;
+  readonly corpsHtml: string | null;
+}
+
+const SELECTION_EMAIL_MANUEL = {
+  id: true,
+  entiteType: true,
+  destinataireChiffre: true,
+  destinataireHash: true,
+  objet: true,
+  corpsSource: true,
+  corpsHtml: true,
+  corpsTexte: true,
+  statut: true,
+  motif: true,
+  inReplyTo: true,
+  referencesEntete: true,
+  idRelais: true,
+} as const;
+
+/** Adresse en clair d'une ligne (null si illisible : la ligne n'est alors pas touchée). */
+function adresseDeLaLigne(l: { readonly destinataireChiffre: string }): string | null {
+  try {
+    const a = decryptPii(l.destinataireChiffre);
+    return typeof a === "string" && a !== "" && a !== PII_DECRYPT_PLACEHOLDER ? a : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Contenu déjà vidé (ligne non stagiaire, ou mode « contenu »). */
+function contenuDejaVide(l: LigneEmailManuelANeutraliser): boolean {
+  return l.objet === OBJET_EMAIL_MANUEL_EFFACE && l.corpsSource === "" && l.corpsTexte === null;
+}
+
+/**
+ * Déjà neutralisée ? Mode « contenu » : le contenu est vide. Mode « destinataire » : l'adresse est
+ * déjà le pseudonyme ET (hors stagiaire) le contenu est vide.
+ */
+function emailManuelDejaNeutralise(
+  l: LigneEmailManuelANeutraliser,
+  mode: "destinataire" | "contenu",
+): boolean {
+  if (mode === "contenu") return contenuDejaVide(l);
+  const adresseEffacee = adresseDeLaLigne(l)?.startsWith("erased:") === true;
+  // Mode « destinataire » : un contenu déjà vidé (par le mode « contenu », pour une autre personne)
+  // ne suffit pas, l'adresse et le nom du destinataire restent à neutraliser.
+  if (l.entiteType !== "Trainee") return contenuDejaVide(l) && adresseEffacee;
+  return adresseEffacee;
+}
+
+/**
+ * Neutralise des lignes d'`emails_manuels` EN PLACE (rien n'est supprimé : clés RESTRICT). Commune à
+ * `neutraliserEmailsManuelsPour` et au rejeu après restauration, pour qu'ils fassent la même chose.
+ *   · `destinataire` : l'adresse devient `erased:<empreinte>@erased.local` (empreinte gardée) et le
+ *     contenu est vidé (stagiaire : seulement masqué, règle formation) ;
+ *   · `contenu` : lignes rattachées à la fiche mais envoyées à une autre adresse ; l'adresse et le nom
+ *     du destinataire (un tiers) sont GARDÉS, seul le contenu est vidé.
+ * Un e-mail `en_file` ou `echec` passe `retenu` (il ne doit plus partir) ; un brouillon reste brouillon
+ * (le CHECK `rendu_si_parti` interdit `retenu` sans rendu). Les lignes déjà neutralisées sont sautées.
+ * `adressesDe` rend les adresses à masquer ; `null` = illisible, la ligne n'est pas touchée.
+ */
+async function neutraliserLignesEmailsManuels(
+  tx: Prisma.TransactionClient,
+  lignes: readonly LigneEmailManuelANeutraliser[],
+  mode: "destinataire" | "contenu",
+  adressesDe: (l: LigneEmailManuelANeutraliser) => readonly string[] | null,
+): Promise<{ readonly modifies: string[]; readonly illisibles: number }> {
+  const modifies: string[] = [];
+  let illisibles = 0;
+  for (const brute of lignes) {
+    // Les colonnes facultatives non lues valent `null` (jamais `undefined`).
+    const l: LigneEmailManuelANeutraliser = {
+      ...brute,
+      corpsHtml: brute.corpsHtml ?? null,
+      corpsTexte: brute.corpsTexte ?? null,
+      motif: brute.motif ?? null,
+      inReplyTo: brute.inReplyTo ?? null,
+      referencesEntete: brute.referencesEntete ?? null,
+      idRelais: brute.idRelais ?? null,
+    };
+    if (emailManuelDejaNeutralise(l, mode)) continue;
+    const stagiaire = mode === "destinataire" && l.entiteType === "Trainee";
+    const adresses = mode === "destinataire" ? adressesDe(l) : [];
+    if (adresses === null) {
+      illisibles += 1;
+      continue;
+    }
+    const masquer = (t: string): string =>
+      adresses.reduce((acc, a) => masquerAdresseDansTexte(acc, a), t);
+    const bascule = l.statut === "en_file" || l.statut === "echec";
+    const destinataire =
+      mode === "destinataire"
+        ? { destinataireChiffre: encryptPii(`erased:${l.destinataireHash}@erased.local`) }
+        : {};
+    const statut = bascule ? { statut: "retenu" } : {};
+    await tx.emailManuel.updateMany({
+      where: { id: l.id },
+      data: stagiaire
+        ? {
+            ...destinataire,
+            ...statut,
+            objet: masquer(l.objet).slice(0, 500),
+            corpsSource: masquer(l.corpsSource),
+            corpsHtml: l.corpsHtml === null ? null : masquer(l.corpsHtml),
+            corpsTexte: l.corpsTexte === null ? null : masquer(l.corpsTexte),
+            motif: bascule
+              ? MOTIF_EMAIL_MANUEL_NEUTRALISE
+              : l.motif === null
+                ? null
+                : masquer(l.motif),
+            inReplyTo: l.inReplyTo === null ? null : masquer(l.inReplyTo).slice(0, 300),
+            referencesEntete: l.referencesEntete === null ? null : masquer(l.referencesEntete),
+            idRelais: l.idRelais === null ? null : masquer(l.idRelais).slice(0, 500),
+            modifieLe: new Date(),
+          }
+        : {
+            ...destinataire,
+            ...statut,
+            ...(mode === "destinataire" ? { destinataireNom: null } : {}),
+            objet: OBJET_EMAIL_MANUEL_EFFACE,
+            corpsSource: "",
+            corpsHtml: "",
+            corpsTexte: null,
+            motif: bascule ? MOTIF_EMAIL_MANUEL_NEUTRALISE : null,
+            inReplyTo: null,
+            referencesEntete: null,
+            // Gardé (masqué) : le webhook du relais retrouve la ligne par cet identifiant.
+            idRelais: l.idRelais === null ? null : masquer(l.idRelais).slice(0, 500),
+            modifieLe: new Date(),
+          },
+    });
+    modifies.push(l.id);
+  }
+  return { modifies, illisibles };
+}
+
+/**
+ * GESTE MANUEL du fondateur (art. 17), jamais appelé par `/api/gdpr-erase` ni par un automate :
+ * neutralise les e-mails écrits à la main dont le destinataire a cette adresse (`destinataire_hash`).
+ * Les lignes et les pièces jointes sont GARDÉES et mises à jour en place — rien n'est supprimé
+ * (clés RESTRICT) ; voir `neutraliserLignesEmailsManuels` pour le détail champ par champ.
+ *   · pièces jointes : lignes gardées, `nom_fichier` neutralisé. Les objets R2 ne sont JAMAIS
+ *     supprimés ici : leurs clés sont rendues au fondateur.
+ *   · chaque ligne modifiée est journalisée (`emails_manuels`, art17) pour que le rejeu après
+ *     restauration la refasse (procédure R33).
+ * Les lignes verrouillées d'abord (`FOR UPDATE`) : un envoi en cours ne passe pas entre la lecture et
+ * l'écriture. Idempotente : une seconde passe ne modifie ni n'écrit rien. À appeler AVANT tout geste
+ * qui retire les adresses de la fiche personne : l'option se fonde sur elles.
+ *
+ * Les e-mails écrits depuis la fiche de la personne mais envoyés à une AUTRE adresse sont LISTÉS
+ * (`rattachesAutreAdresse`) et laissés intacts ; avec `aussiRattachesAutreAdresse: true`, leur contenu
+ * est vidé (l'adresse du tiers est gardée) et le journal reçoit `<id>:contenu`.
+ */
+export async function neutraliserEmailsManuelsPour(
+  email: string,
+  options: { readonly aussiRattachesAutreAdresse?: boolean } = {},
+): Promise<NeutralisationEmailsManuels> {
+  const empreinte = hashEmailForLookup(email);
+  if (!empreinte) {
+    return {
+      emailsNeutralises: 0,
+      piecesJointesNeutralisees: 0,
+      clesStockage: [],
+      rattachesAutreAdresse: [],
+    };
+  }
+  const adresses = [...new Set([email.trim(), normalizeEmail(email)])].filter((a) => a !== "");
+
+  return prisma.$transaction(
+    async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "emails_manuels" WHERE "destinataire_hash" = ${empreinte} FOR UPDATE`;
+      const lignes = await tx.emailManuel.findMany({
+        where: { destinataireHash: empreinte },
+        select: SELECTION_EMAIL_MANUEL,
+      });
+      const { modifies } = await neutraliserLignesEmailsManuels(
+        tx,
+        lignes,
+        "destinataire",
+        () => adresses,
+      );
+      await journaliserEffacements(tx, "emails_manuels", modifies, "art17");
+
+      const ids = lignes.map((l) => l.id);
+      const pieces =
+        ids.length === 0
+          ? []
+          : await tx.emailManuelPieceJointe.findMany({
+              where: { emailManuelId: { in: ids } },
+              select: { cleStockage: true },
+            });
+      if (ids.length > 0) {
+        await tx.emailManuelPieceJointe.updateMany({
+          where: { emailManuelId: { in: ids } },
+          data: { nomFichier: NOM_PIECE_JOINTE_EFFACE },
+        });
+      }
+
+      // Défaut 7 : écrits depuis SA fiche, envoyés à une autre adresse.
+      const fiches = await tx.clientContactAdresse.findMany({
+        where: { emailHash: empreinte },
+        select: { contactId: true },
+      });
+      const ficheIds = [...new Set(fiches.map((f) => f.contactId))];
+      const autres =
+        ficheIds.length === 0
+          ? []
+          : await tx.emailManuel.findMany({
+              where: { contactId: { in: ficheIds }, destinataireHash: { not: empreinte } },
+              select: SELECTION_EMAIL_MANUEL,
+            });
+      let piecesContenu: { cleStockage: string }[] = [];
+      if (options.aussiRattachesAutreAdresse === true && autres.length > 0) {
+        const { modifies: contenus } = await neutraliserLignesEmailsManuels(
+          tx,
+          autres,
+          "contenu",
+          () => [],
+        );
+        await journaliserEffacements(
+          tx,
+          "emails_manuels",
+          contenus.map((i) => `${i}:contenu`),
+          "art17",
+        );
+        // Pièces jointes : même traitement que le mode « destinataire » (nom neutralisé, clés rendues).
+        if (contenus.length > 0) {
+          piecesContenu = await tx.emailManuelPieceJointe.findMany({
+            where: { emailManuelId: { in: contenus } },
+            select: { cleStockage: true },
+          });
+          await tx.emailManuelPieceJointe.updateMany({
+            where: { emailManuelId: { in: contenus } },
+            data: { nomFichier: NOM_PIECE_JOINTE_EFFACE },
+          });
+        }
+      }
+      const toutesPieces = [...pieces, ...piecesContenu];
+      return {
+        emailsNeutralises: modifies.length,
+        piecesJointesNeutralisees: toutesPieces.length,
+        clesStockage: toutesPieces.map((x) => x.cleStockage),
+        rattachesAutreAdresse: autres.map((l) => l.id),
+      };
+    },
+    { timeout: 30_000 },
+  );
+}
+
 /** Périmètre d'une suppression du pilote. */
 interface PerimetrePilote {
   /** Fiches inscrites dans `clients_test_interne`. */
@@ -1100,6 +1719,22 @@ interface PerimetrePilote {
   readonly contactIds: readonly string[];
   /** ADR 0063 — documents de projet journalisés `pilote` (rejeu) ; ceux des projets ci-dessus partent aussi. */
   readonly documentIds: readonly string[];
+}
+
+/**
+ * Personnes d'essai visées par au moins un e-mail écrit à la main (`contact_id`, RESTRICT) : elles ne
+ * sont pas supprimées par la purge du pilote.
+ */
+async function personnesPiloteAvecEmailManuel(
+  db: Pick<Prisma.TransactionClient, "emailManuel">,
+  contactIds: readonly string[],
+): Promise<Set<string>> {
+  if (contactIds.length === 0) return new Set();
+  const lignes = await db.emailManuel.findMany({
+    where: { contactId: { in: [...contactIds] } },
+    select: { contactId: true },
+  });
+  return new Set(lignes.flatMap((l) => (l.contactId === null ? [] : [l.contactId])));
 }
 
 /**
@@ -1118,7 +1753,14 @@ async function supprimerDonneesPilote(
   readonly faits: number;
   readonly preuvesAccord: number;
   readonly documentIds: readonly string[];
+  readonly personnesGardees: readonly string[];
 }> {
+  // Fiche F1b : seule la clé `contact_id` (RESTRICT) d'un e-mail écrit à la main compte ici ; aucune
+  // fiche n'est supprimée, donc `client_id` ne bloque rien. Une personne d'essai visée par au moins un
+  // e-mail écrit à la main est GARDÉE, mise à l'écart de la suppression et signalée au fondateur :
+  // la purge et le rejeu ne lèvent jamais à cause d'elle.
+  const gardees = await personnesPiloteAvecEmailManuel(tx, p.contactIds);
+  const contactsASupprimer = p.contactIds.filter((id) => !gardees.has(id));
   const faits = await tx.fait.deleteMany({
     where: {
       OR: [{ clientId: { in: [...p.clientIds] } }, { rencontreId: { in: [...p.rencontreIds] } }],
@@ -1144,12 +1786,17 @@ async function supprimerDonneesPilote(
   // Suivi de prestation (type, étape, montant) : données de test, purgées sur ordre.
   await tx.projetSuivi.deleteMany({ where: { projetId: { in: [...p.projetIds] } } });
   await tx.projet.deleteMany({ where: { id: { in: [...p.projetIds] } } });
-  await tx.clientContact.deleteMany({ where: { id: { in: [...p.contactIds] } } });
-  return { faits: faits.count, preuvesAccord: preuves.count, documentIds };
+  await tx.clientContact.deleteMany({ where: { id: { in: contactsASupprimer } } });
+  return {
+    faits: faits.count,
+    preuvesAccord: preuves.count,
+    documentIds,
+    personnesGardees: [...gardees],
+  };
 }
 
 async function journaliserEffacements(
-  tx: Prisma.TransactionClient,
+  tx: Pick<Prisma.TransactionClient, "effacementJournal">,
   tableCible: CibleEffacement,
   ids: readonly string[],
   motif: MotifEffacement,
@@ -1252,6 +1899,29 @@ export type EffacementCibleResultat = {
   readonly questions: number;
 };
 
+/**
+ * `contacts_guide_reseau` (page « Recevoir le guide », lot S2) — MISE À L'ÉCART, jamais suppression.
+ *
+ * Décision de Williams : aucune suppression de données de personnes sans sa décision. La ligne reste
+ * (prénom chiffré, preuve du consentement : art. 17(3)(e) pour la preuve) ; elle passe
+ * `merci_statut = 'ecarte'`, état que le remerciement (lot S4) ne traite jamais. Retirer l'envoi
+ * est le rôle de l'opposition (`email_oppositions`), posée par la voie de la demande ; ici on ne
+ * touche à aucun envoi. Idempotent. Le prénom chiffré reste en base jusqu'à décision de Williams.
+ */
+async function mettreAEcartContactsGuideReseau(empreintes: readonly string[]): Promise<number> {
+  const r = await prisma.contactGuideReseau.updateMany({
+    where: {
+      emailKey: { in: [...empreintes] },
+      merciStatut: { notIn: [...MERCI_STATUTS_ECARTES_LUS] },
+    },
+    data: { merciStatut: MERCI_STATUT_ECARTE },
+  });
+  if (r.count > 0) {
+    console.warn(JSON.stringify({ event: "rgpd_guide_reseau_mis_a_l_ecart", lignes: r.count }));
+  }
+  return r.count;
+}
+
 const EFFACEMENT_VIDE: EffacementCibleResultat = {
   personnes: 0,
   segments: 0,
@@ -1319,6 +1989,13 @@ export async function effacerCibleParAdresses(
     ...new Set(emails.map((e) => hashEmailForLookup(e)).filter((h): h is string => !!h)),
   ];
   if (empreintes.length === 0) return EFFACEMENT_VIDE;
+
+  // Page « Recevoir le guide » (lot S2) : MISE À L'ÉCART, avant toute sortie à vide (cette table se
+  // retrouve par l'empreinte d'adresse, sans fiche personne).
+  await mettreAEcartContactsGuideReseau(empreintes);
+  // Envois Zoho écrits à la main : neutralisés (jamais supprimés) AUSSI quand l'adresse n'a ni fiche
+  // ni participation (sortie à vide plus bas) — ils se retrouvent par l'empreinte seule.
+  await neutraliserEnvoisZohoParEmpreintes(empreintes, prisma, { motif });
 
   // La personne, puis TOUTES ses adresses (une adresse pro, une perso…).
   const trouvees = await prisma.clientContactAdresse.findMany({
@@ -1461,7 +2138,13 @@ export async function effacerCibleParAdresses(
 
   // 7. Ses adresses EN DERNIER : si la transaction ci-dessus avait échoué, une
   //    nouvelle demande la retrouverait encore par elles.
-  await prisma.clientContactAdresse.deleteMany({ where: { contactId: { in: contactIds } } });
+  // E-mails écrits à la main dans Zoho : TOUTES les adresses de la personne (neutralisés, jamais
+  // supprimés), avant que ses adresses ne soient retirées.
+  await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes, prisma, { motif });
+  await prisma.$transaction((tx) => neutraliserAdressesDe(tx, contactIds));
+  // Relancée APRÈS la neutralisation : un passage Zoho concurrent a pu enregistrer une ligne entre les deux
+  // (adresse encore connue). Idempotent : les lignes déjà neutralisées ne sont pas touchées.
+  await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes, prisma, { motif });
 
   return resultat;
 }
@@ -1679,6 +2362,8 @@ export interface PurgePiloteResultat {
   readonly projets: number;
   readonly personnes: number;
   readonly preuvesAccord: number;
+  /** Personnes d'essai gardées (visées par un e-mail écrit à la main) : à traiter par le fondateur. */
+  readonly personnesGardees: number;
 }
 
 /**
@@ -1709,13 +2394,15 @@ export async function purgerPilote(): Promise<PurgePiloteResultat> {
       where: { clientId: { in: clientIds } },
       select: { id: true },
     });
-    const { faits, preuvesAccord, documentIds } = await supprimerDonneesPilote(tx, {
+    const perimetre: PerimetrePilote = {
       clientIds,
       rencontreIds,
       projetIds: projets.map((p) => p.id),
       contactIds: personnes.map((p) => p.id),
       documentIds: [],
-    });
+    };
+    const supprime = await supprimerDonneesPilote(tx, perimetre);
+    const { faits, preuvesAccord, documentIds, personnesGardees } = supprime;
 
     await journaliserEffacements(tx, "rencontres", rencontreIds, "pilote");
     // ADR 0063 — journalisés pour que le rejeu après restauration les resupprime.
@@ -1726,10 +2413,13 @@ export async function purgerPilote(): Promise<PurgePiloteResultat> {
       projets.map((p) => p.id),
       "pilote",
     );
+    // Seules les personnes réellement supprimées sont journalisées (le rejeu ne doit pas viser les gardées).
+    const gardees = new Set(personnesGardees);
+    const supprimees = personnes.filter((p) => !gardees.has(p.id));
     await journaliserEffacements(
       tx,
       "client_contacts",
-      personnes.map((p) => p.id),
+      supprimees.map((p) => p.id),
       "pilote",
     );
 
@@ -1737,8 +2427,9 @@ export async function purgerPilote(): Promise<PurgePiloteResultat> {
       rencontres: rencontreIds.length,
       faits,
       projets: projets.length,
-      personnes: personnes.length,
+      personnes: supprimees.length,
       preuvesAccord,
+      personnesGardees: gardees.size,
     };
   });
 }
@@ -1754,6 +2445,99 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   readonly modele: string;
   readonly motif: string;
 }> = [
+  {
+    // Photos d'équipe (A0-01) : une photo est une donnée sur une personne ; décision de Will : aucune purge.
+    modele: "TeamMemberPhoto",
+    motif:
+      "photo mise à l'écart, jamais effacée (décision du 03/12/2026, aucune purge) ; la photo publique est retirée de la page Équipe par le circuit A0-01 ; une demande d'effacement alerte Will, qui décide ; l'export art. 15 la restitue (`photos`, métadonnées seulement).",
+  },
+  {
+    // Annonces de challenge (fiche A1) : une ligne = « cet apporteur est traité pour ce challenge ». Aucune donnée
+    // personnelle (un identifiant et l'issue d'un envoi), gardée comme les primes : c'est aussi la barrière « une seule
+    // fois » — la supprimer ne retirerait rien à la personne et rouvrirait un envoi. Lue par l'export art. 15.
+    modele: "ChallengeAnnonce",
+    motif:
+      "aucune donnée personnelle (identifiants et issue d'envoi) ; conservée : elle est la barrière « une seule fois » de l'annonce, la supprimer ferait renvoyer l'e-mail ; l'export art. 15 la restitue (`annoncesChallenge`).",
+  },
+  {
+    // Chantier « Avis » (L12) : `neutraliserAvisDe` (`rgpd-avis.ts`) existe mais AUCUN parcours ne
+    // l'appelle encore (ni console, ni cet effacement, ni M12 apporteur/formateur) : rattachement prévu
+    // au lot L14. Jusque-là l'effacement ne touche pas ces tables ; Will traite à la main sur demande.
+    modele: "CustomerReview",
+    motif:
+      "effacement des avis non atteignable avant le lot L14 : la neutralisation par adresse " +
+      "(`neutraliserAvisDe`) n'est branchée à aucun geste ni à aucun effacement ; l'export art. 15 " +
+      "est réel (`rgpd-avis.ts`) ; jamais supprimés (ordre permanent), mise à l'écart manuelle.",
+  },
+  {
+    // Chantier « Avis » (L12) : `neutraliserAvisDe` (`rgpd-avis.ts`) existe mais AUCUN parcours ne
+    // l'appelle encore (ni console, ni cet effacement, ni M12 apporteur/formateur) : rattachement prévu
+    // au lot L14. Jusque-là l'effacement ne touche pas ces tables ; Will traite à la main sur demande.
+    modele: "CollaboratorReview",
+    motif:
+      "effacement des avis non atteignable avant le lot L14 : la neutralisation par adresse " +
+      "(`neutraliserAvisDe`) n'est branchée à aucun geste ni à aucun effacement ; l'export art. 15 " +
+      "est réel (`rgpd-avis.ts`) ; jamais supprimés (ordre permanent), mise à l'écart manuelle.",
+  },
+  {
+    // Chantier « Avis » (L12) : `neutraliserAvisDe` (`rgpd-avis.ts`) existe mais AUCUN parcours ne
+    // l'appelle encore (ni console, ni cet effacement, ni M12 apporteur/formateur) : rattachement prévu
+    // au lot L14. Jusque-là l'effacement ne touche pas ces tables ; Will traite à la main sur demande.
+    modele: "ReviewInvitation",
+    motif:
+      "effacement des avis non atteignable avant le lot L14 : la neutralisation par adresse " +
+      "(`neutraliserAvisDe`) n'est branchée à aucun geste ni à aucun effacement ; l'export art. 15 " +
+      "est réel (`rgpd-avis.ts`) ; jamais supprimés (ordre permanent), mise à l'écart manuelle.",
+  },
+  {
+    modele: "TeamMember",
+    motif:
+      "fiche collaborateur publiée sur le site (y compris, pour un apporteur, les colonnes de la page demandée depuis l'espace : accord de clause, état et motif de refus de la photo, choix d'afficher la ville, dates d'effacement). Effacement RÉEL sur demande, à la console (src/server/equipe/retrait/retrait.ts, effacerDefinitivement) : suppression de la fiche, de ses réponses, de ses invitations (y compris celles sans fiche, retrouvées par l'empreinte d'e-mail), de son journal et des preuves ConsentEvent « team-profile-* » liées, en une transaction ; les fichiers photo (original privé et variantes publiques) sont supprimés AVANT la transaction, et un fichier qui résiste ne bloque pas l'effacement : il est journalisé et consigné dans la trace (chemins aléatoires, sans donnée personnelle), à supprimer à la main. Seule reste une ligne d'effacement sans donnée personnelle (dates de demande et de traitement, et chemins des fichiers photo non supprimés s'il y en a). Exception décidée par le propriétaire à la règle de non-suppression ; aucun effacement automatique. Ses textes, ses améliorations de page, ses examens et leurs avis partent en cascade avec la fiche ; une empreinte à clé de son adresse reste dans `team_member_redirections` (aucune donnée en clair).",
+  },
+  {
+    modele: "TeamPagePost",
+    motif:
+      "état des posts d'une page collaborateur ; supprimé avec la fiche par la cascade de la clé étrangère quand `effacerDefinitivement` supprime la fiche.",
+  },
+  {
+    modele: "TeamPageBrouillon",
+    motif:
+      "réponses en cours de la page d'un apporteur, jamais publiées ; vidées quand la page est préparée ; à l'effacement, mises à l'écart avec le dossier (aucune purge, W4) ; une demande qui les vise est traitée à la main, photo de brouillon comprise (fichier privé).",
+  },
+  {
+    modele: "TeamPageRefus",
+    motif:
+      "preuve qu'une page a été refusée, gardée pour prouver le caractère facultatif (ADR A11).",
+  },
+  {
+    modele: "TeamMemberTexte",
+    motif:
+      "textes de la page, supprimés EN CASCADE avec la fiche lors de l'effacement réel (`effacerDefinitivement`) ; l'original n'est jamais modifié.",
+  },
+  {
+    modele: "TeamPageExamen",
+    motif:
+      "examens de la page, supprimés en cascade avec la fiche lors de l'effacement réel (`effacerDefinitivement`) ; leurs avis partent en cascade avec l'examen.",
+  },
+  {
+    modele: "TeamQuestionnaireInvite",
+    motif:
+      "fiche collaborateur publiée sur le site. Effacement RÉEL sur demande, à la console (src/server/equipe/retrait/retrait.ts, effacerDefinitivement) : suppression de la fiche, de ses réponses, de ses invitations (y compris celles sans fiche, retrouvées par l'empreinte d'e-mail), de son journal et des preuves ConsentEvent « team-profile-* » liées, en une transaction ; les fichiers photo (original privé et variantes publiques) sont supprimés AVANT la transaction, et un fichier qui résiste ne bloque pas l'effacement : il est journalisé et consigné dans la trace (chemins aléatoires, sans donnée personnelle), à supprimer à la main. Seule reste une ligne d'effacement sans donnée personnelle (dates de demande et de traitement, et chemins des fichiers photo non supprimés s'il y en a). Exception décidée par le propriétaire à la règle de non-suppression ; aucun effacement automatique.",
+  },
+  {
+    modele: "TeamQuestionnaireSubmission",
+    motif:
+      "fiche collaborateur publiée sur le site. Effacement RÉEL sur demande, à la console (src/server/equipe/retrait/retrait.ts, effacerDefinitivement) : suppression de la fiche, de ses réponses, de ses invitations (y compris celles sans fiche, retrouvées par l'empreinte d'e-mail), de son journal et des preuves ConsentEvent « team-profile-* » liées, en une transaction ; les fichiers photo (original privé et variantes publiques) sont supprimés AVANT la transaction, et un fichier qui résiste ne bloque pas l'effacement : il est journalisé et consigné dans la trace (chemins aléatoires, sans donnée personnelle), à supprimer à la main. Seule reste une ligne d'effacement sans donnée personnelle (dates de demande et de traitement, et chemins des fichiers photo non supprimés s'il y en a). Exception décidée par le propriétaire à la règle de non-suppression ; aucun effacement automatique.",
+  },
+  {
+    // Assistant de devis, fiche S17 — requalifié `dossier-client` AVANT l'allumage de S06.
+    modele: "DevisAssistantBrouillon",
+    motif:
+      "brouillon de travail d'un devis, rattaché à une fiche par un simple lien `client_id` " +
+      "(aucune coordonnée dans son contenu) ; jamais supprimé ni purgé (décision de Williams) : " +
+      "un brouillon abandonné est mis à l'écart, pas effacé. Une demande qui vise un brouillon " +
+      "précis est traitée à la main.",
+  },
   {
     modele: "EnregistrementConsentement",
     motif:
@@ -1794,6 +2578,49 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "les octets d'une pièce de `DocumentProjet` : même règle que la pièce (supprimés avant " +
       "elle par la purge du pilote).",
+  },
+  {
+    // 2026-11-26 — changement d'IBAN après signature (plan apporteurs-changement-iban, lot 1).
+    modele: "ApporteurChangementIban",
+    motif:
+      "preuve de la décision sur un changement de compte bancaire (qui a demandé, confirmé, validé ou refusé, et quand) : conservée comme les autofactures et les virements qu'elle justifie (art. 17(3)(b) et (e) RGPD, art. L.123-22 du code de commerce). Annuler la demande ouverte à l'effacement sera livré avec le lot « RGPD » du chantier, avant l'allumage ; la ligne n'est jamais supprimée.",
+  },
+  {
+    // 2026-11-26 — changement d'IBAN après signature (plan apporteurs-changement-iban, lot 1).
+    modele: "ApporteurChangementIbanRib",
+    motif:
+      "RIB joint à une demande de changement de compte : devenu la pièce RIB du dossier si la demande est validée ; si elle est refusée, expirée, annulée ou contestée, la durée de conservation n'est pas encore arrêtée (décision D-7, avis du délégué à la protection des données attendu ; fixée avec le lot « RGPD » du chantier, avant l'allumage), et le RIB peut être gardé comme preuve d'une tentative de fraude (art. 17(3)(e) RGPD).",
+  },
+  {
+    // 2026-11-26 — changement d'IBAN après signature (plan apporteurs-changement-iban, lot 1).
+    modele: "ApporteurIbanHistorique",
+    motif:
+      "comptes bancaires successifs de l'apporteur, conservés comme preuve du compte payé (art. 17(3)(b) RGPD, art. L.123-22 du code de commerce), en ajout seul.",
+  },
+  {
+    // 2026-11-26 — changement d'IBAN après signature (plan apporteurs-changement-iban, lot 1).
+    modele: "ApporteurVirementCompte",
+    motif:
+      "compte (empreinte et quatre derniers caractères, jamais l'IBAN) sur lequel chaque virement a été déclaré : preuve du paiement, conservée comme les autofactures (art. L.123-22 du code de commerce), en ajout seul.",
+  },
+  {
+    // 2026-12-12 — changement d'adresse e-mail d'un apporteur (plan 2026-12-12, lots 1 et 2) : neutralisation par `neutraliserChangementsEmail` (retrait.ts, effacement RGPD).
+    modele: "ApporteurChangementEmail",
+    motif:
+      "preuve de sécurité d'un changement d'adresse e-mail (qui l'a demandé, confirmé ou contesté, depuis quel appareil, et quand) : conservée parce qu'elle protège l'apporteur contre une prise de contrôle de son compte et la société contre une fraude sur les virements (art. 17(3)(e) RGPD). À l'effacement, les adresses chiffrées, leurs empreintes et les masques sont vidées (`efface_at` posé) ; la ligne n'est jamais supprimée.",
+  },
+  {
+    // 2026-11-28 — avenant 2.8 (#2512, lot S1) : table créée vide, aucun écrivain encore.
+    modele: "ApporteurAvenant",
+    motif:
+      "avenant au contrat et preuve de son acceptation (date, case cochée, empreinte du texte) : pièce contractuelle conservée comme le contrat signé " +
+      "(art. 17(3)(b) et (e) RGPD, art. L.123-22 du code de commerce), en ajout et changement de statut seulement.",
+  },
+  {
+    modele: "TeamPageAvenant",
+    motif:
+      "avenant au contrat et preuve de son acceptation (date, case cochée, empreinte du texte) : pièce contractuelle conservée comme le contrat signé " +
+      "(art. 17(3)(b) et (e) RGPD, art. L.123-22 du code de commerce), en ajout et changement de statut seulement.",
   },
   {
     // 2026-10-08 — SIRET de l'établissement d'un apporteur : comme son SIREN (gardé sur la fiche).
@@ -1865,6 +2692,17 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "à la main, sous le drapeau d'effacement.",
   },
   {
+    // Devis à formules, lot 4 (2026-11-06) : le fait `commande.signee`, rangé avec l'acceptation.
+    modele: "ConsoleCommande",
+    motif:
+      "copie du choix signé (société, nom et fonction du signataire, formule, montants), rangée " +
+      "dans la même transaction que l'acceptation du devis : preuve contractuelle, conservée " +
+      "comme la signature qu'elle copie (art. 17(3)(e)) ; jamais supprimée automatiquement " +
+      "(ordre permanent) et protégée par un déclencheur qui refuse modification du contenu et " +
+      "suppression. Aucune adresse IP, aucun lien de signature. Toute demande d'effacement est " +
+      "traitée à la main par Will.",
+  },
+  {
     // Audit présentiel (2026-11-02, PR1) : journal en ajout seul, jamais supprimé (ordre permanent).
     modele: "AuditTerrainRapport",
     motif:
@@ -1873,6 +2711,16 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "supprime jamais (journal en ajout seul, triggers en base) ; l'alerte à l'opérateur sur " +
       "demande d'effacement N'EXISTE PAS ENCORE (à coder en PR2/PR3) ; d'ici là Will traite " +
       "à la main, sous le drapeau d'effacement.",
+  },
+  {
+    modele: "CollaboratorReview",
+    motif:
+      "table créée par le socle des avis (lot L0), vide : aucun écran ni aucun worker ne l'alimente encore ; son effacement (art. 17) est livré avec le lot RGPD du chantier avis (L12), avant l'ouverture du moindre formulaire d'avis par invitation.",
+  },
+  {
+    modele: "ReviewInvitation",
+    motif:
+      "table créée par le socle des avis (lot L0), vide : aucun écran ni aucun worker ne l'alimente encore ; son effacement (art. 17) est livré avec le lot RGPD du chantier avis (L12), avant l'ouverture du moindre formulaire d'avis par invitation.",
   },
 ];
 
@@ -2222,6 +3070,10 @@ export interface RejeuResultat {
   readonly lues: number;
   /** Cibles encore présentes (restaurées) : ré-effacées, ou à ré-effacer à blanc. */
   readonly reappliquees: number;
+  /** E-mails écrits à la main dont l'adresse est indéchiffrable : non touchés, à traiter à la main. */
+  readonly emailsManuelsIllisibles: number;
+  /** Personnes d'essai gardées par le rejeu (visées par un e-mail écrit à la main). */
+  readonly personnesPiloteGardees: number;
 }
 
 /** Motifs pour lesquels l'effacement d'un compte rendu a TOUJOURS été une suppression. */
@@ -2324,6 +3176,16 @@ export async function rejouerEffacements(
   const documentsPilote = ids("documents_projet").filter((id) => pilote.has(id));
   const contactsPilote = contacts.filter((id) => pilote.has(id));
   const contactsEffaces = contacts.filter((id) => !pilote.has(id));
+  // Fiche F1b : e-mails écrits à la main neutralisés (`<id>` = adresse, `<id>:contenu` = contenu seul).
+  const emailsManuelsJournalises = ids("emails_manuels");
+  const emailsManuelsDestinataire = emailsManuelsJournalises.filter((i) => !i.endsWith(":contenu"));
+  const emailsManuelsContenu = emailsManuelsJournalises
+    .filter((i) => i.endsWith(":contenu"))
+    .map((i) => i.slice(0, -":contenu".length));
+  // Envois Zoho écrits à la main : lignes neutralisées, retrouvées par leur identifiant au journal.
+  const envoisZohoJournalises = ids("emails_zoho_envoyes");
+  // Corbeille d'envoi (plan 39-3) : lignes neutralisées, retrouvées par leur identifiant au journal.
+  const outboxJournalises = ids("email_outbox");
   const unePurgePiloteAEuLieu =
     rencontresPilote.length + projetsPilote.length + contactsPilote.length > 0;
 
@@ -2344,7 +3206,45 @@ export async function rejouerEffacements(
     | "projetContact"
     | "clientTache"
     | "enregistrementConsentement"
+    | "emailManuel"
+    | "emailManuelPieceJointe"
+    | "clientContactAdresse"
+    | "emailZohoEnvoye"
+    | "emailOutbox"
+    | "effacementJournal"
+    | "$queryRaw"
   >;
+
+  /** Lignes d'e-mails écrits à la main du journal, encore à neutraliser (même prédicat que l'écriture). */
+  const emailsManuelsANeutraliser = async (
+    db: Lecteur,
+  ): Promise<{
+    readonly destinataire: LigneEmailManuelANeutraliser[];
+    readonly contenu: LigneEmailManuelANeutraliser[];
+    /** Adresse indéchiffrable : ligne intacte, comptée à part (jamais « à réappliquer »). */
+    readonly illisibles: number;
+  }> => {
+    const lire = async (idsLus: string[]): Promise<LigneEmailManuelANeutraliser[]> =>
+      idsLus.length === 0
+        ? []
+        : db.emailManuel.findMany({
+            where: { id: { in: idsLus } },
+            select: SELECTION_EMAIL_MANUEL,
+          });
+    const aTraiter = (await lire(emailsManuelsDestinataire)).filter(
+      (l) => !emailManuelDejaNeutralise(l, "destinataire"),
+    );
+    const destinataire = aTraiter.filter((l) => adresseDeLaLigne(l) !== null);
+    const illisibles = aTraiter.length - destinataire.length;
+    const contenu = (await lire(emailsManuelsContenu)).filter(
+      (l) => !emailManuelDejaNeutralise(l, "contenu"),
+    );
+    return { destinataire, contenu, illisibles };
+  };
+
+  /** Personnes d'essai gardées : visées par un e-mail écrit à la main (jamais une levée). */
+  const personnesGardees = async (db: Lecteur): Promise<Set<string>> =>
+    personnesPiloteAvecEmailManuel(db, contactsPilote);
 
   /** Périmètre du pilote : celui de `purgerPilote`, rencontres/projets/personnes lus au journal. */
   const perimetrePilote = async (db: Lecteur): Promise<PerimetrePilote> => ({
@@ -2390,12 +3290,19 @@ export async function rejouerEffacements(
   const compter = async (db: Lecteur): Promise<number> => {
     const cr = await trierComptesRendus(db);
     const p = await perimetrePilote(db);
+    const gardees = await personnesGardees(db);
+    const emails = await emailsManuelsANeutraliser(db);
     const questionnaires = (
       await db.questionnaireCadrage.findMany({
         where: { contactDestinataireId: { in: contactsEffaces } },
         select: { id: true },
       })
     ).map((q) => q.id);
+    const envoisZoho = await compterEnvoisZohoANeutraliser(
+      db,
+      contactsEffaces,
+      envoisZohoJournalises,
+    );
     const nombres = await Promise.all([
       db.fait.count({ where: { id: { in: faits }, statut: { not: "efface" } } }),
       db.fait.count({
@@ -2445,13 +3352,33 @@ export async function rejouerEffacements(
         },
       }),
       db.projet.count({ where: { id: { in: [...p.projetIds] } } }),
-      db.clientContact.count({ where: { id: { in: [...p.contactIds] } } }),
+      db.clientContact.count({
+        where: { id: { in: p.contactIds.filter((id) => !gardees.has(id)) } },
+      }),
       db.rencontre.count({ where: { id: { in: rencontresEchues } } }),
+      db.emailOutbox.count({ where: { id: { in: outboxJournalises }, effaceLe: null } }),
+      // Adresses des personnes effacées (39-4) : revenues avec la sauvegarde, `effaceLe` nul.
+      db.clientContactAdresse.count({
+        where: { contactId: { in: contactsEffaces }, effaceLe: null },
+      }),
     ]);
-    return nombres.reduce((a, b) => a + b, 0);
+    return (
+      nombres.reduce((a, b) => a + b, 0) +
+      emails.destinataire.length +
+      emails.contenu.length +
+      envoisZoho
+    );
   };
 
-  if (!options.appliquer) return { lues: lignes.length, reappliquees: await compter(prisma) };
+  if (!options.appliquer) {
+    const emails = await emailsManuelsANeutraliser(prisma);
+    return {
+      lues: lignes.length,
+      reappliquees: await compter(prisma),
+      emailsManuelsIllisibles: emails.illisibles,
+      personnesPiloteGardees: (await personnesGardees(prisma)).size,
+    };
+  }
 
   return executerSousDrapeauEffacement(prisma, async (tx) => {
     const reappliquees = await compter(tx);
@@ -2482,8 +3409,71 @@ export async function rejouerEffacements(
     // Personnes effacées (art. 17) : les fonctions de `effacerCibleParAdresses`.
     await effacerCeQuiSuitLesPersonnes(tx, contactsEffaces);
     await pseudonymiserPersonnes(tx, participantIds, contactsEffaces);
-    await tx.clientContactAdresse.deleteMany({ where: { contactId: { in: contactsEffaces } } });
-    return { lues: lignes.length, reappliquees };
+    // Envois Zoho écrits à la main : les adresses de la personne, relues AVANT leur retrait (elles
+    // reviennent avec la sauvegarde), puis neutralisation par empreintes.
+    const adressesEffacees =
+      contactsEffaces.length === 0
+        ? []
+        : await tx.clientContactAdresse.findMany({
+            where: { contactId: { in: contactsEffaces } },
+            select: { emailHash: true },
+          });
+    await neutraliserEnvoisZohoParEmpreintes(
+      adressesEffacees.map((a) => a.emailHash),
+      tx,
+      // Rejeu : dans la transaction du rejeu ; les lignes absentes du journal y sont inscrites.
+      { journaliser: false, rattraperJournal: true, dansTransaction: true },
+    );
+    // Lignes journalisées à l'origine (retrouvées par leur identifiant, adresse ou non) : rejouées.
+    if (envoisZohoJournalises.length > 0 && (await tableEnvoisZohoPresente(tx))) {
+      await tx.emailZohoEnvoye.updateMany({
+        where: { id: { in: envoisZohoJournalises }, effaceLe: null },
+        data: { ...DONNEES_ZOHO_NEUTRALISEES, effaceLe: new Date() },
+      });
+    }
+    // Corbeille d'envoi (39-3) : lignes journalisées rejouées (fonction hors section conservation).
+    await rejouerNeutralisationCorbeille(tx, outboxJournalises);
+    await neutraliserAdressesDe(tx, contactsEffaces);
+    // Relancée après la neutralisation (même raison que dans `effacerCibleParAdresses`) ; idempotente.
+    await neutraliserEnvoisZohoParEmpreintes(
+      adressesEffacees.map((a) => a.emailHash),
+      tx,
+      // Rejeu : dans la transaction du rejeu ; les lignes absentes du journal y sont inscrites.
+      { journaliser: false, rattraperJournal: true, dansTransaction: true },
+    );
+    // E-mails écrits à la main (fiche F1b) : adresse reprise par déchiffrement ; illisible = intacte.
+    const emails = await emailsManuelsANeutraliser(tx);
+    const resultatDestinataire = await neutraliserLignesEmailsManuels(
+      tx,
+      emails.destinataire,
+      "destinataire",
+      (l) => {
+        const a = adresseDeLaLigne(l);
+        return a === null
+          ? null
+          : [...new Set([a.trim(), normalizeEmail(a)])].filter((x) => x !== "");
+      },
+    );
+    const resultatContenu = await neutraliserLignesEmailsManuels(
+      tx,
+      emails.contenu,
+      "contenu",
+      () => [],
+    );
+    // Pièces jointes : même traitement dans les deux modes (nom neutralisé).
+    const piecesIds = [...resultatDestinataire.modifies, ...resultatContenu.modifies];
+    if (piecesIds.length > 0) {
+      await tx.emailManuelPieceJointe.updateMany({
+        where: { emailManuelId: { in: piecesIds } },
+        data: { nomFichier: NOM_PIECE_JOINTE_EFFACE },
+      });
+    }
+    return {
+      lues: lignes.length,
+      reappliquees,
+      emailsManuelsIllisibles: emails.illisibles,
+      personnesPiloteGardees: (await personnesGardees(tx)).size,
+    };
   });
 }
 
@@ -2502,6 +3492,11 @@ export async function rejouerEffacements(
 export interface EraseReseauApporteurResult {
   apporteur: "aucun" | "efface" | "conserve_obligation_legale";
   presentationsAnonymisees: number;
+  /**
+   * Lignes de l'historique de connexions MISES À L'ÉCART (colonnes descriptives vidées, ligne gardée).
+   * ⚠️ Nombre à REMONTER à Will par l'appelant : rien n'est supprimé, il décide de la suite.
+   */
+  connexionsMisesAEcart?: number;
 }
 
 export async function eraseReseauApporteurForEmail(
@@ -2509,17 +3504,46 @@ export async function eraseReseauApporteurForEmail(
 ): Promise<EraseReseauApporteurResult> {
   const empreinte = hashEmailForLookup(email);
   if (!empreinte) return { apporteur: "aucun", presentationsAnonymisees: 0 };
-  const presentations = await prisma.presentationEntreprise.updateMany({
+  // Coordonnées séparées (prénom, nom de famille, adresse) : la ligne est ANONYMISÉE, jamais supprimée.
+  // Les identifiants se lisent AVANT l'effacement de l'empreinte d'e-mail qui les désigne.
+  const aAnonymiser = await prisma.presentationEntreprise.findMany({
     where: { personneEmailHash: empreinte },
-    data: {
-      personneNom: ERASED_PLACEHOLDER,
-      personneEmail: ERASED_PLACEHOLDER,
-      personneTelephone: null,
-      personneFonction: null,
-      personneEmailHash: null,
-      besoin: null,
-    },
+    select: { id: true },
   });
+  if (aAnonymiser.length > 0) {
+    try {
+      await prisma.presentationCoordonnees.updateMany({
+        where: { presentationId: { in: aAnonymiser.map((l) => l.id) } },
+        data: { personnePrenom: null, personneNomFamille: null, adresse: null },
+      });
+    } catch (err) {
+      // Table pas encore migrée (fenêtre app/worker) : rien à anonymiser.
+      if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+    }
+  }
+  const donneesPresentation = {
+    personneNom: ERASED_PLACEHOLDER,
+    personneEmail: ERASED_PLACEHOLDER,
+    personneTelephone: null,
+    personneFonction: null,
+    personneEmailHash: null,
+    besoin: null,
+  };
+  let presentations: { count: number };
+  try {
+    // Le code de réservation (lien de rendez-vous) désigne la déclaration : il est effacé avec elle.
+    presentations = await prisma.presentationEntreprise.updateMany({
+      where: { personneEmailHash: empreinte },
+      data: { ...donneesPresentation, codeReservation: null },
+    });
+  } catch (err) {
+    // Colonne pas encore migrée (fenêtre app/worker) : on anonymise sans elle.
+    if ((err as { code?: unknown } | null)?.code !== "P2022") throw err;
+    presentations = await prisma.presentationEntreprise.updateMany({
+      where: { personneEmailHash: empreinte },
+      data: donneesPresentation,
+    });
+  }
   const a = await prisma.apporteurReseau.findUnique({
     where: { emailHash: empreinte },
     select: {
@@ -2531,6 +3555,79 @@ export async function eraseReseauApporteurForEmail(
     },
   });
   if (!a) return { apporteur: "aucun", presentationsAnonymisees: presentations.count };
+  // File d'attente du réseau : une déclaration effacée ne doit ni rester premier rang, ni
+  // recevoir d'e-mail (l'adresse est remplacée par le marqueur, en clair), ni bloquer les tiers.
+  // On l'éteint, on ne la supprime pas. Table absente (fenêtre app/worker) : rien à éteindre.
+  try {
+    const file = (
+      prisma as unknown as {
+        declarationEnAttente?: {
+          updateMany: (a: {
+            where: { apporteurId: string; statut: { in: string[] } };
+            data: { statut: string; clotureeAt: Date };
+          }) => Promise<unknown>;
+        };
+      }
+    ).declarationEnAttente;
+    await file?.updateMany({
+      where: { apporteurId: a.id, statut: { in: ["en_attente", "informee"] } },
+      data: { statut: "eteinte", clotureeAt: new Date() },
+    });
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Historique de connexions à son espace (lot 7) : « on ne purge pas les personnes ». La demande
+  // d'effacement MET À L'ÉCART les lignes (empreinte d'IP, appareil, système, navigateur, pays et
+  // ville vidés, `allegee_at` posé), elle ne les SUPPRIME PAS ; l'appelant alerte Will avec le nombre.
+  // Table absente (fenêtre app/worker) : rien à mettre à l'écart.
+  let connexionsMisesAEcart = 0;
+  try {
+    const r = await prisma.apporteurConnexion.updateMany({
+      where: { apporteurId: a.id, allegeeAt: null },
+      data: {
+        ipHash: null,
+        appareil: null,
+        systeme: null,
+        navigateur: null,
+        pays: null,
+        ville: null,
+        allegeeAt: new Date(),
+      },
+    });
+    connexionsMisesAEcart = r.count;
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Les messages reçus de l'apporteur (e-mails, demandes d'aide) : supprimés dans tous les cas,
+  // aucune obligation légale ne les impose (contrairement aux autofactures).
+  await prisma.apporteurMessageRecu.deleteMany({
+    where: { OR: [{ apporteurId: a.id }, { fromEmailHash: empreinte }] },
+  });
+  // Appels de relance « À appeler » : « on ne purge pas les personnes ». Les notes (texte libre) et le nom
+  // de l'auteur sont neutralisés ; la ligne (date, décision, joint ou non) reste, sans donnée personnelle.
+  // Table pas encore migrée (fenêtre app/worker) : rien à neutraliser.
+  try {
+    await prisma.apporteurAppel.updateMany({
+      where: { apporteurId: a.id },
+      data: { notes: null, parNom: null },
+    });
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Primes de challenge (lot I, #2464) : « on ne purge pas les personnes ». Une prime à valider ou refusée
+  // sans commission est mise à l'écart (jamais supprimée) ; validée, à reprendre ou reprise : pièce comptable, gardée.
+  try {
+    await prisma.challengePrime.updateMany({
+      where: { apporteurId: a.id, statut: { in: ["a_valider", "refusee"] }, commissionId: null },
+      data: { statut: "refusee", motif: "effacement RGPD", decideeAt: new Date() },
+    });
+  } catch (err) {
+    // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Annonces de challenge (fiche A1) : « on ne purge pas les personnes ». La ligne ne porte ni nom ni adresse (un
+  // identifiant et l'issue d'un envoi) : elle est GARDÉE, comme les primes. Elle est aussi la barrière « une seule
+  // fois » : la supprimer ne retirerait aucune donnée personnelle et rouvrirait un envoi. Aucune écriture ici.
   await prisma.pieceApporteurContenu.deleteMany({ where: { piece: { apporteurId: a.id } } });
   await prisma.pieceApporteur.updateMany({
     where: { apporteurId: a.id },
@@ -2541,6 +3638,14 @@ export async function eraseReseauApporteurForEmail(
   // après contresignature reste conservé (obligation légale), d'où le PDF et non le statut.
   const conserver =
     (a.signeParSocieteAt !== null && a.contratSigneCle !== null) || a._count.commissions > 0;
+  // Changements d'adresse e-mail (plan 2026-12-12) : « on ne purge pas les personnes ». Les adresses (ancienne et
+  // nouvelle, chiffrées et masquées) sont vidées, la ligne est GARDÉE comme preuve de sécurité (ni suppression ni
+  // retrait de la ligne), que le dossier soit conservé ou non. Table pas encore migrée (fenêtre app/worker) : rien.
+  try {
+    await neutraliserChangementsEmail(prisma, a.id, new Date());
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
   if (conserver) {
     await prisma.apporteurReseau.update({
       where: { id: a.id },
@@ -2549,6 +3654,7 @@ export async function eraseReseauApporteurForEmail(
     return {
       apporteur: "conserve_obligation_legale",
       presentationsAnonymisees: presentations.count,
+      connexionsMisesAEcart,
     };
   }
   // Dossier NON conservé par obligation légale : les PDF signés (nom tapé, identité du
@@ -2560,7 +3666,7 @@ export async function eraseReseauApporteurForEmail(
       const { deleteFromR2 } = await import("@/lib/r2-storage");
       await deleteFromR2(cle);
     } catch (err) {
-      Sentry.captureException(err, { tags: { action: "rgpd-erase", step: "pdf-apporteur-r2" } });
+      capturerException(err, { tags: { action: "rgpd-erase", step: "pdf-apporteur-r2" } });
     }
   }
   await prisma.apporteurReseau.update({
@@ -2584,7 +3690,11 @@ export async function eraseReseauApporteurForEmail(
       versionLien: { increment: 1 },
     },
   });
-  return { apporteur: "efface", presentationsAnonymisees: presentations.count };
+  return {
+    apporteur: "efface",
+    presentationsAnonymisees: presentations.count,
+    connexionsMisesAEcart,
+  };
 }
 
 /** Motif posé sur un rapport avant audit mis à l'écart par une demande d'effacement. */

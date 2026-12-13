@@ -38,6 +38,27 @@ const EXEMPTIONS: ReadonlyArray<{ readonly fichier: string; readonly motif: stri
       "lit `clients.contact_email` (adresse saisie au formulaire, chiffrée par encryptPii) " +
       "pour le préavis de la PR 1 ; aucune parole",
   },
+  {
+    fichier: "src/features/dossier-client/fiche-demande.ts",
+    motif:
+      "lit `submissions.contact_email|contact_name|contact_phone` (colonnes de FORMULAIRE chiffrées par " +
+      "encryptPii, clair possible sur les lignes anciennes) pour créer la fiche prospect d'une demande ; " +
+      "aucune parole. Une clé absente ou fausse y LÈVE (ErreurDechiffrementDemande), elle n'y devient jamais un doute",
+  },
+  {
+    fichier: "src/features/dossier-client/demandes-de-la-fiche.ts",
+    motif:
+      "lit `submissions.contact_email` (colonne de FORMULAIRE chiffrée par encryptPii, clair possible sur " +
+      "les lignes anciennes) pour retrouver l'accusé de réception d'une demande ; l'adresse n'est ni " +
+      "affichée ni journalisée, une adresse illisible ne cherche que le lien exact ; aucune parole",
+  },
+  {
+    fichier: "src/features/dossier-client/fil-des-echanges.ts",
+    motif:
+      "lit l'adresse du destinataire d'un e-mail (colonne de FORMULAIRE chiffrée par encryptPii, clair possible " +
+      "sur les lignes anciennes) pour l'afficher aux seuls administrateurs (décision de Will du 30/11) ; " +
+      "aucune parole, adresse illisible = absente",
+  },
 ];
 
 /** Les modules qui lisent le dossier client hors du circuit. */

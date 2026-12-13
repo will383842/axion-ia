@@ -273,7 +273,7 @@ const CATALOG: Catalog = {
         {
           question: "Combien coûte un audit IA ?",
           answer:
-            "Le coût d'un audit IA dépend du périmètre à étudier et de vos objectifs. Un appel de cadrage gratuit permet de définir le bon format puis d'obtenir un devis clair, sans engagement, adapté à la taille et à la maturité de votre organisation.",
+            "Le coût d'un audit IA dépend du périmètre à étudier et de vos objectifs. Un Diagnostic IA gratuit permet de définir le bon format puis d'obtenir un devis clair, sans engagement, adapté à la taille et à la maturité de votre organisation.",
         },
       ],
     },
@@ -718,7 +718,7 @@ export function getBlogHomeFaq(locale: Locale): ReadonlyArray<CategoryFaqItem> {
       {
         question: "Qui écrit les articles du blog Axion-IA ?",
         answer:
-          "Les articles du blog Axion-IA sont produits et relus par l'équipe Axion-IA, dont Manon et Williams, à partir de missions réelles. La méthodologie partagée est testée sur le terrain, plutôt que tirée d'une théorie générique éloignée du quotidien des entreprises.",
+          "Les articles du blog Axion-IA sont rédigés avec l'assistance d'une IA générative (plume « Manon »), sous la direction de Williams Jullin, à partir de missions réelles. La méthodologie partagée est testée sur le terrain, plutôt que tirée d'une théorie générique éloignée du quotidien des entreprises.",
       },
       {
         question: "À quelle fréquence publiez-vous ?",

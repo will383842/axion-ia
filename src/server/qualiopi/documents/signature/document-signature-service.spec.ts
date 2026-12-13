@@ -32,6 +32,9 @@ vi.mock("@/lib/prisma", () => ({
     documentSignatureCode: { findFirst: vi.fn() },
     trainer: { findUnique: vi.fn() },
     adminUser: { findUnique: vi.fn() },
+    // Garde de version d'un devis (verrou de ligne puis relecture) : aucune ligne = rien à garder.
+    devis: { count: vi.fn(async () => 0) },
+    $queryRaw: vi.fn(async () => []),
     $transaction: vi.fn(),
   },
 }));
@@ -39,6 +42,18 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/server/qualiopi/emargement/storage", () => ({
   storeSignatureImage: vi.fn(),
   supprimerImageSignature: vi.fn(),
+}));
+
+// D1 : le reversement papier ne signe plus que par scan PDF — le stockage R2 du scan est simulé.
+vi.mock("./scan-papier-storage", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./scan-papier-storage")>()),
+  stockerScanPapier: vi.fn(async () => ({
+    key: "documents/2026/devis-signes-papier/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.pdf",
+    sha256: "d".repeat(64),
+    mimeType: "application/pdf",
+    sizeBytes: 8,
+  })),
+  supprimerScanPapier: vi.fn(),
 }));
 
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
@@ -54,6 +69,7 @@ import { verifierChaine } from "@/server/qualiopi/emargement/hash";
 import {
   maillonDocumentDepuisLigne,
   HASH_VERSION_DOCUMENT,
+  COLONNES_V4_VIDES,
   type LigneDocumentSignature,
 } from "./document-signature-hash";
 import {
@@ -110,6 +126,8 @@ function piece(over: Record<string, unknown> = {}) {
     // TOUTES les pièces pour annulées (`undefined !== null`) et rendrait vertes,
     // pour la mauvaise raison, les 36 assertions de refus de ce fichier.
     annuleeAt: null as Date | null,
+    // Relation lue avec la pièce (devis à formules, lot 4) : vide hors devis.
+    devisPortes: [] as Array<Record<string, unknown>>,
     signatures: [] as Array<{ id: string }>,
     session: {
       formateurPrincipalId: null,
@@ -432,6 +450,8 @@ describe("🔴 autorisation du porteur", () => {
     const res = await signerDocument(
       entree({
         methode: "papier_scanne",
+        imageDataUrl: undefined,
+        scanPdf: { octets: Buffer.from("%PDF-1.7\n%%EOF\n") },
         partiesRequises: ["client", "axionia"],
         porteur: {
           type: "reversement_papier",
@@ -519,7 +539,20 @@ describe("🔴 cohérences de forme", () => {
     // ligne sans image, sans certificat de tiers et sans confirmation nominative
     // n'est adossée à rien.
     attendRefus(
-      await signerDocument(entree({ methode: "papier_scanne", imageDataUrl: undefined })),
+      await signerDocument(
+        entree({
+          methode: "papier_scanne",
+          imageDataUrl: undefined,
+          partiesRequises: ["client", "axionia"],
+          porteur: {
+            type: "reversement_papier",
+            adminId: ADMIN,
+            provider: "physical_signed",
+            partie: "client",
+            signataire: { nom: "Camille Durand" },
+          },
+        }),
+      ),
       "image_requise",
     );
   });
@@ -616,6 +649,8 @@ describe("🔴 l'identité vient du serveur sur le canal maison", () => {
     const res = await signerDocument(
       entree({
         methode: "papier_scanne",
+        imageDataUrl: undefined,
+        scanPdf: { octets: Buffer.from("%PDF-1.7\n%%EOF\n") },
         porteur: {
           type: "reversement_papier",
           adminId: ADMIN,
@@ -666,6 +701,7 @@ describe("🔴 ce qui est réellement écrit", () => {
       hashVersion: HASH_VERSION_DOCUMENT,
       facteurVerification: null,
       cgvVersion: null,
+      ...COLONNES_V4_VIDES,
     };
     const rapport = verifierChaine([
       maillonDocumentDepuisLigne(ligne, {
@@ -1004,6 +1040,7 @@ describe("🔴 V1-A-7 — facteur de vérification de l'adresse", () => {
         "facteurVerification"
       ] as LigneDocumentSignature["facteurVerification"],
       cgvVersion: (d["cgvVersion"] ?? null) as string | null,
+      ...COLONNES_V4_VIDES,
     };
   }
 
@@ -1081,6 +1118,7 @@ describe("🔴 CGV avant signature du devis — version scellée, case obligatoi
       hashVersion: d["hashVersion"] as number,
       facteurVerification: null,
       cgvVersion: (d["cgvVersion"] ?? null) as string | null,
+      ...COLONNES_V4_VIDES,
     };
   }
 

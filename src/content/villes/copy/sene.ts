@@ -49,7 +49,7 @@ export const SENE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Séné et dans le Golfe du Morbihan ?",
-      a: "Oui, Axion-IA intervient à Séné et dans tout le bassin du Golfe du Morbihan (Vannes, Arradon, Baden, Île-aux-Moines, Theix-Noyalo). Nos consultants sont basés à proximité immédiate de Vannes, à 10 minutes de Séné.",
+      a: "Oui, Axion-IA intervient à Séné et dans tout le bassin du Golfe du Morbihan (Vannes, Arradon, Baden, Île-aux-Moines, Theix-Noyalo). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les entreprises maritimes et ostréicoles à Séné ?",
@@ -65,7 +65,7 @@ export const SENE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA à Séné ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Séné ou en visio. Chaque mission inclut un livrable actionnable, un plan IA chiffré et un suivi post-mission de 30 jours.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Séné ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

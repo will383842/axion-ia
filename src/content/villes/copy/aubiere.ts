@@ -49,7 +49,7 @@ export const AUBIERE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Aubière et campus Cézeaux ?",
-      a: "Oui, Axion-IA intervient à Aubière, campus Cézeaux et toute l'agglomération clermontoise (Clermont à 10 min, Cournon, Beaumont). Aéroport Clermont à 25 min.",
+      a: "Oui. Axion-IA intervient à Aubière, sur le campus Cézeaux et dans toute l'agglomération clermontoise : Clermont-Ferrand, Cournon et Beaumont.",
     },
     {
       q: "Travaillez-vous avec les startups deeptech du campus ?",
@@ -64,8 +64,8 @@ export const AUBIERE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se passe une mission depuis Clermont-Ferrand ?",
-      a: "Clermont-Ferrand centre (10 min). Aéroport Clermont à 25 min. Tarifs publics.",
+      q: "Comment se déroule une mission à Aubière ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Aubière, comme partout en France, ou à distance.",
     },
   ],
 };

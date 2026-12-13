@@ -28,6 +28,8 @@ import type { GeneratorOutput } from "../generators/types";
 import { verifierAccrocheTropProche } from "./anti-redite-accroche";
 import { surfaceDepuisSortie, type SortiePourSurface } from "./doctrine-surface";
 import { evaluateSoft404 } from "./soft-404-gate";
+import { controlerLisibiliteV2 } from "./lisibilite-v2";
+import { detecterTutoiement } from "./vouvoiement";
 
 /** Plancher de mots des articles longs : en dessous, relecture humaine. */
 export const PLANCHER_MOTS_RELECTURE = 850;
@@ -63,7 +65,13 @@ export type CodeBarriere =
   | "soft-404"
   | "aucun-fait-de-base"
   | "accroche-trop-proche"
-  | "moins-de-850-mots";
+  | "moins-de-850-mots"
+  | "fidelite-kb"
+  | "fidelite-llm"
+  | "fact-check-claude"
+  | "journee-ia"
+  | "equipe-editoriale"
+  | "lisibilite-v2";
 
 export interface BarriereRelecture {
   readonly code: CodeBarriere;
@@ -171,7 +179,43 @@ export function evaluerBarrieresRelecture(entree: EntreeBarrieres): BarriereRele
     });
   }
 
+  // Lisibilité V2 (CONTENU_LISIBILITE_V2) : texte pénible à lire → relecture, jamais refus.
+  // Interrupteur éteint : liste vide, aucune barrière neuve.
+  const lisibilite = controlerLisibiliteV2(html, process.env, contentType);
+  if (lisibilite.length > 0) {
+    barrieres.push({
+      code: "lisibilite-v2",
+      libelle: `Texte difficile à lire : ${lisibilite.map((p) => p.message).join(" ; ")}`,
+      detail: { problemes: lisibilite.map((p) => p.code) },
+    });
+  }
+
   return barrieres;
+}
+
+// ─── Observation du vouvoiement (AUCUN effet sur la publication) ─────────────
+
+export interface ObservationTutoiement {
+  readonly occurrences: number;
+  readonly extrait: string;
+}
+
+/**
+ * Observation, pas une barrière : un texte au tutoiement garde exactement le
+ * même statut de publication. Le worker la journalise (note de relecture) ;
+ * elle ne doit JAMAIS alimenter `evaluerBarrieresRelecture`, `blockingFail`
+ * ni le niveau d'indexation (la publication automatique n'est pas modifiée).
+ */
+export function observerTutoiement(
+  output: Pick<GeneratorOutput, "directAnswer" | "bodyHtml" | "faq">,
+): ObservationTutoiement | null {
+  const textes = [
+    output.directAnswer ?? "",
+    output.bodyHtml ?? "",
+    ...(output.faq ?? []).flatMap((f) => [f.question, f.answer]),
+  ];
+  const r = detecterTutoiement(textes.join("\n"));
+  return r.tutoie ? { occurrences: r.occurrences, extrait: r.extrait } : null;
 }
 
 // ─── Rejeu de la doctrine de surface à la publication ───────────────────────

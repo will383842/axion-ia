@@ -17,6 +17,7 @@ import type { AdminTableColumn } from "@/components/admin/ui";
 import type { AdminReview } from "@/features/admin-reviews/actions";
 import { clientSectorLabel } from "@/content/sectors";
 import { serviceLineLabel } from "@/lib/reviews/service-lines";
+import { AvisSousMenu } from "../_composants/AvisSousMenu";
 import { publishForm, hideForm } from "../actions-form";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -43,6 +44,7 @@ interface Props {
   page: number;
   totalPages: number;
   counts: Record<string, number>;
+  role: string;
 }
 
 export function AvisListV2({
@@ -53,6 +55,7 @@ export function AvisListV2({
   page,
   totalPages,
   counts,
+  role,
 }: Props): React.ReactElement {
   const base = `/fr/${adminPrefix}/avis`;
   // Défaut aligné sur le schéma serveur (`actions.ts`) : `all`, et non
@@ -129,6 +132,7 @@ export function AvisListV2({
         title="Avis clients"
         description={`${total} avis · page ${page}/${totalPages}`}
       />
+      <AvisSousMenu adminPrefix={adminPrefix} role={role} />
 
       {/* Les boutons de modération rendaient `void` : un échec ne produisait
           rien à l'écran, exactement comme un succès. L'erreur revient
@@ -206,12 +210,14 @@ export function AvisListV2({
                 Voir
               </AdminButton>
               {r.status !== "published" ? (
-                <form action={publishForm}>
-                  <input type="hidden" name="id" value={r.id} />
-                  <button type="submit" className="admin-button">
-                    Publier
-                  </button>
-                </form>
+                role === "super_admin" ? (
+                  <form action={publishForm}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <button type="submit" className="admin-button">
+                      Publier
+                    </button>
+                  </form>
+                ) : null
               ) : (
                 <form action={hideForm}>
                   <input type="hidden" name="id" value={r.id} />

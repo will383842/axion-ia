@@ -1,0 +1,69 @@
+name: Meta mesure avant / après (à la demande)
+
+# Mesure Search Console (LECTURE seule, jamais l'API Indexing) des pages dont le
+# titre et la description ont été réécrits : clics, impressions, CTR et position
+# sur 28 jours avant, puis 14 et 28 jours après la date de changement.
+#
+# 🔐 DÉPÔT PUBLIC, JOURNAUX PUBLICS : aucune requête de recherche n'est demandée
+# (dimension page seulement). Journal = comptes ; artefact = URL du site + chiffres.
+#
+# Déclenchement : workflow_dispatch uniquement. Auth : mêmes secrets / variable
+# que gsc-search-analytics-weekly.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "URL du site à mesurer, une par ligne"
+        required: true
+        type: string
+      date:
+        description: "Date de changement (AAAA-MM-JJ) : jour de la réexploration par Google"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  mesure:
+    name: GSC mesure avant / après → artefact
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Mesure
+        env:
+          GSC_OAUTH_CLIENT_ID: ${{ secrets.GSC_OAUTH_CLIENT_ID }}
+          GSC_OAUTH_CLIENT_SECRET: ${{ secrets.GSC_OAUTH_CLIENT_SECRET }}
+          GSC_OAUTH_REFRESH_TOKEN: ${{ secrets.GSC_OAUTH_REFRESH_TOKEN }}
+          GSC_PROPERTY_URL: ${{ vars.GSC_PROPERTY_URL }}
+          # Passées par l'environnement, jamais interpolées dans le script shell.
+          ENTREE_URLS: ${{ inputs.urls }}
+          ENTREE_DATE: ${{ inputs.date }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GSC_OAUTH_REFRESH_TOKEN:-}" ] || [ -z "${GSC_OAUTH_CLIENT_ID:-}" ] || [ -z "${GSC_OAUTH_CLIENT_SECRET:-}" ]; then
+            echo "::error::Secrets GSC_OAUTH_* absents — mesure impossible"
+            exit 1
+          fi
+          mkdir -p work sortie
+          printf '%s\n' "$ENTREE_URLS" > work/urls.txt
+          node scripts/perf/meta-mesure.mjs --urls work/urls.txt --date "$ENTREE_DATE" --out-dir sortie
+
+      - name: Publier l'artefact
+        uses: actions/upload-artifact@v7
+        with:
+          name: meta-mesure
+          path: sortie/
+          retention-days: 7
+          if-no-files-found: error

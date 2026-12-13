@@ -180,8 +180,8 @@ export function ImplementationServices({ isFr }: ImplementationServicesProps): R
           src="/illustrations/implementation-piliers-axion-ia.webp"
           alt={
             isFr
-              ? "Les 4 piliers de l'implémentation IA Axion-IA : Implémentation (de la stratégie à la réalité), Agents IA (vos collaborateurs intelligents), Intégration native (dans votre écosystème) et Performance (mesurable, durable, réelle)."
-              : "The 4 pillars of Axion-IA AI implementation: Implementation, AI agents, Native integration and Performance."
+              ? "Quatre cartes sombres présentant les piliers de l'implémentation : implémentation, agents, intégration native, performance"
+              : "The 4 pillars of Axion-IA.com AI implementation: Implementation, AI agents, Native integration and Performance."
           }
           width={1600}
           height={484}

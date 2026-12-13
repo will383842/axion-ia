@@ -49,7 +49,7 @@ export const AUBIGNY_LES_CLOUZEAUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Aubigny-Les Clouzeaux et dans l'agglo yonnaise ?",
-      a: "Oui, Axion-IA intervient à Aubigny-Les Clouzeaux et dans toute l'agglomération de La Roche-sur-Yon. Centre-ville à 10 min. Déplacements sur site couvrent l'agglo yonnaise.",
+      a: "Oui, Axion-IA intervient à Aubigny-Les Clouzeaux et dans toute l'agglomération de La Roche-sur-Yon. Déplacements sur site couvrent l'agglo yonnaise.",
     },
     {
       q: "Quels services IA pour les PME industrielles d'Aubigny-Les Clouzeaux ?",
@@ -65,7 +65,7 @@ export const AUBIGNY_LES_CLOUZEAUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Aubigny-Les Clouzeaux ?",
-      a: "Nos consultants interviennent depuis La Roche-sur-Yon (10 min) ou Nantes (50 min A87). Déplacement sur site dans vos locaux professionnels, atelier ou exploitation.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, atelier ou exploitation.",
     },
   ],
 };

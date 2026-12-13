@@ -18,9 +18,9 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
   ecosystemEn:
     "Saint-Étienne-du-Rouvray, deuxième ville de la métropole rouennaise, est marquée par l'industrie lourde et la pétrochimie de la vallée de la Seine, qui alimentent un réseau dense de sous-traitants et de PME de maintenance. La commune accueille aussi le technopôle du Madrillet, pôle d'enseignement supérieur, de recherche et d'entreprises innovantes en énergie et matériaux. Autour cohabitent artisans du bâtiment, négoces et prestataires de services. Ces petites structures, souvent dépourvues de service IT, sont la cible idéale d'automatisations IA à forte valeur ajoutée.",
   distancesFr:
-    "Saint-Étienne-du-Rouvray jouxte Rouen, dont la gare Rouen-Rive-Droite se trouve à une dizaine de kilomètres et relie Paris-Saint-Lazare en environ 1h15. L'A13 dessert directement la commune vers la capitale et la Normandie, tandis que la rocade sud de l'agglomération facilite l'accès aux zones industrielles de la vallée de la Seine. L'aéroport de Rouen-Vallée de Seine est tout proche. Cette accessibilité rend nos déplacements sur site fluides dans toute la métropole rouennaise.",
+    "Saint-Étienne-du-Rouvray jouxte Rouen, dont la gare Rouen-Rive-Droite se trouve à une dizaine de kilomètres et relie Paris-Saint-Lazare en environ 1h15. L'A13 dessert directement la commune vers la capitale et la Normandie, tandis que la rocade sud de l'agglomération facilite l'accès aux zones industrielles de la vallée de la Seine. L'aéroport de Rouen-Vallée de Seine est tout proche. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
-    "Saint-Étienne-du-Rouvray jouxte Rouen, dont la gare Rouen-Rive-Droite se trouve à une dizaine de kilomètres et relie Paris-Saint-Lazare en environ 1h15. L'A13 dessert directement la commune vers la capitale et la Normandie, tandis que la rocade sud de l'agglomération facilite l'accès aux zones industrielles de la vallée de la Seine. L'aéroport de Rouen-Vallée de Seine est tout proche. Cette accessibilité rend nos déplacements sur site fluides dans toute la métropole rouennaise.",
+    "Saint-Étienne-du-Rouvray jouxte Rouen, dont la gare Rouen-Rive-Droite se trouve à une dizaine de kilomètres et relie Paris-Saint-Lazare en environ 1h15. L'A13 dessert directement la commune vers la capitale et la Normandie, tandis que la rocade sud de l'agglomération facilite l'accès aux zones industrielles de la vallée de la Seine. L'aéroport de Rouen-Vallée de Seine est tout proche. Nous intervenons partout en France, sur place ou à distance.",
   topSectorsNaf: [
     "Industrie et sous-traitance (vallée de la Seine)",
     "Chimie et pétrochimie",
@@ -233,8 +233,8 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
       a: "Oui. Les sous-traitants industriels et PME de maintenance de la vallée de la Seine, autour de Saint-Étienne-du-Rouvray, font partie de nos cibles prioritaires. Nous automatisons leurs flux administratifs et reporting, sans intervenir sur leurs procédés industriels critiques.",
     },
     {
-      q: "Axion-IA se déplace-t-il sur site à Saint-Étienne-du-Rouvray ?",
-      a: "Oui, nos experts IA viennent dans vos locaux, des zones industrielles de la vallée de la Seine au technopôle du Madrillet. L'observation terrain reste le meilleur point de départ pour cibler des automatisations vraiment utiles.",
+      q: "Intervenez-vous à Saint-Étienne-du-Rouvray ?",
+      a: "Oui. Nous intervenons dans vos locaux à Saint-Étienne-du-Rouvray, des zones industrielles de la vallée de la Seine au technopôle du Madrillet. L'observation terrain reste le meilleur point de départ pour cibler des automatisations vraiment utiles.",
     },
     {
       q: "Quelles entreprises accompagnez-vous en priorité ici ?",
@@ -242,7 +242,7 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Saint-Étienne-du-Rouvray ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités. La proximité de Rouen et l'accès par l'A13 nous permettent d'intervenir rapidement sur toute la métropole.",
+      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
     },
     {
       q: "Comment assurez-vous la conformité RGPD à Saint-Étienne-du-Rouvray ?",

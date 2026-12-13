@@ -49,7 +49,7 @@ export const SAUSSET_LES_PINS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Sausset-les-Pins et sur la Côte Bleue ?",
-      a: "Oui, Axion-IA intervient à Sausset-les-Pins et toute la Côte Bleue (Carry-le-Rouet, Ensuès-la-Redonne, Martigues, Châteauneuf-les-Martigues). Gare TER locale, aéroport Marseille-Provence à 15 min.",
+      a: "Oui, Axion-IA intervient à Sausset-les-Pins et toute la Côte Bleue (Carry-le-Rouet, Ensuès-la-Redonne, Martigues, Châteauneuf-les-Martigues).",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un restaurant à Sausset-les-Pins ?",
@@ -64,8 +64,8 @@ export const SAUSSET_LES_PINS_COPY: VilleCopy = {
       a: "Oui, nous proposons des implémentations IA pour restaurateurs : automatisation gestion stocks et commandes fournisseurs, optimisation menus saisonniers, agents IA réservation, analyse avis clients.",
     },
     {
-      q: "Comment se déplace Axion-IA à Sausset-les-Pins ?",
-      a: "Nos consultants se déplacent dans vos locaux. Sausset-les-Pins est accessible en TER (35 min depuis Marseille) ou par A55 (35 min).",
+      q: "Comment se passe une intervention à Sausset-les-Pins ?",
+      a: "Nous intervenons partout en France, sur place ou à distance, dans vos locaux.",
     },
   ],
 };

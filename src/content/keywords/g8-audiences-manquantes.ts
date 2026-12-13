@@ -469,7 +469,6 @@ const KW_COLLECTIVITE: KeywordSeed[] = [
       h2Variants: [
         "Contenu de la formation IA agents municipaux",
         "IA et service public : ce qui est permis, ce qui est interdit",
-        "Suivi post-formation et mesure des acquis agents",
       ],
     },
     variables: {
@@ -532,7 +531,7 @@ const KW_COLLECTIVITE: KeywordSeed[] = [
     urlCible: "/fr/audit/collectivite",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "AEO — question directe ; deadline AI Act art. 22 août 2026 ; schema.org FAQPage",
+    note: "AEO — question directe ; AI Act, haut risque reporté au 2 décembre 2027 (l'art. 22 relève du RGPD) ; schema.org FAQPage",
   },
   // ── BÉNÉFICE (2 seeds) ────────────────────────────────────────────────────
   {

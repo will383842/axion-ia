@@ -128,7 +128,7 @@ export const YERRES_COPY: VilleCopy = {
           },
           {
             q: "Mon site sera-t-il rapide et bien référencé pour des recherches locales ?",
-            a: "Oui. On livre des sites contrôlés sur les Web Vitals et optimisés SEO/AEO, avec fiches établissement, données structurées et contenus locaux (centre-ville, Mont Griffon, parc Caillebotte) pour ressortir sur les recherches des Yerrois et des visiteurs venus par le RER D.",
+            a: "Oui. On livre des sites contrôlés sur les Web Vitals et optimisés SEO/AEO, avec fiches établissement, données structurées et contenus locaux (centre-ville, Mont Griffon, parc Caillebotte) pour ressortir sur les recherches des Yerrois et des visiteurs.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -214,7 +214,7 @@ export const YERRES_COPY: VilleCopy = {
           },
           {
             q: "Will my site be fast and well ranked for local searches?",
-            a: "Yes. We deliver sites checked on Web Vitals and optimised for SEO/AEO, with business listings, structured data and local content (town centre, Mont Griffon, Caillebotte park) so you show up for searches by Yerres residents and visitors arriving via the RER D.",
+            a: "Yes. We deliver sites checked on Web Vitals and optimised for SEO/AEO, with business listings, structured data and local content (town centre, Mont Griffon, Caillebotte park) so you show up for searches by Yerres residents and visitors. Axion-IA works anywhere in France, on site or remotely, including in Yerres.",
           },
           {
             q: "Is the quote firm and the price fixed?",
@@ -230,7 +230,7 @@ export const YERRES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Yerres et en Essonne ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Yerres, Brunoy et Montgeron. Nos consultants se déplacent sur site, à 25 minutes de Paris-Gare de Lyon par le RER D, ou interviennent en visio selon vos besoins.",
+      a: "Oui, Axion-IA accompagne les TPE et PME de Yerres, Brunoy et Montgeron. Nous intervenons sur site ou en visio selon vos besoins.",
     },
     {
       q: "Travaillez-vous avec les commerces et artisans yerrois ?",
@@ -245,8 +245,8 @@ export const YERRES_COPY: VilleCopy = {
       a: "Prise de rendez-vous IA, rédaction et synthèse de documents, gestion des relances et reporting. Nous démarrons par un audit sur place qui identifie les usages les plus rentables pour votre cabinet.",
     },
     {
-      q: "Comment se déroule une mission depuis Paris ?",
-      a: "Yerres est à 25 minutes de Paris-Gare de Lyon par le RER D et à 15 minutes d'Orly. Nos consultants se déplacent sur site.",
+      q: "Comment se déroule une mission à Yerres ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Yerres, comme partout en France, ou à distance.",
     },
   ],
 };

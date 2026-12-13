@@ -14,9 +14,9 @@ export const CARVIN_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carvin (62). Nous accompagnons tous types d'activités : TPE artisans, PME logistique et transport (axe A1), commerçants, indépendants, professions libérales, entreprises de services et acteurs de la reconversion industrielle du bassin minier.",
   seoHook: "logistique transport & commerce proximité",
   ecosystemFr:
-    "Carvin est située au carrefour de l'A1 (Paris-Lille) et de l'A21, en plein bassin minier du Pas-de-Calais (patrimoine UNESCO). Zones d'activités logistiques (plateforme Carvin-Libercourt), PME transport et entreposage, TPE artisanat BTP, commerces, services aux entreprises. Proximité directe de Lens (15 min), Lille (25 min A1) et Douai (20 min).",
+    "Carvin est située en plein bassin minier du Pas-de-Calais (patrimoine UNESCO). Zones d'activités logistiques (plateforme Carvin-Libercourt), PME transport et entreposage, TPE artisanat BTP, commerces, services aux entreprises. Proximité directe de Lens, de Lille et de Douai.",
   ecosystemEn:
-    "Carvin est située au carrefour de l'A1 (Paris-Lille) et de l'A21, en plein bassin minier du Pas-de-Calais (patrimoine UNESCO). Zones d'activités logistiques (plateforme Carvin-Libercourt), PME transport et entreposage, TPE artisanat BTP, commerces, services aux entreprises. Proximité directe de Lens (15 min), Lille (25 min A1) et Douai (20 min).",
+    "Carvin est située en plein bassin minier du Pas-de-Calais (patrimoine UNESCO). Zones d'activités logistiques (plateforme Carvin-Libercourt), PME transport et entreposage, TPE artisanat BTP, commerces, services aux entreprises. Proximité directe de Lens, de Lille et de Douai.",
   distancesFr:
     "Gare de Carvin (TER Lens-Lille, 25 min Lille-Flandres, 15 min Lens). Autoroute A1 Paris-Lille accès direct. Aéroport Lille-Lesquin à 15 min. Gare TGV Lille-Europe à 30 min. Lens à 15 min, Douai à 20 min.",
   distancesEn:
@@ -49,7 +49,7 @@ export const CARVIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Carvin et dans le bassin minier ?",
-      a: "Oui, Axion-IA intervient à Carvin et tout le bassin minier du Pas-de-Calais (Lens, Liévin, Hénin-Beaumont, Libercourt, Oignies). Nos consultants viennent de Lille (25 min A1) ou Paris (1h15 TGV + TER).",
+      a: "Oui, Axion-IA intervient à Carvin et tout le bassin minier du Pas-de-Calais (Lens, Liévin, Hénin-Beaumont, Libercourt, Oignies). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services pour les TPE artisans et commerçants de Carvin ?",
@@ -64,8 +64,8 @@ export const CARVIN_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les entreprises du bassin minier en reconversion ou diversification sur leurs cas IA : automatisation processus, agents conversationnels, optimisation production, formation équipes. Toutes tailles (TPE, PME) et tous secteurs.",
     },
     {
-      q: "Comment se passe une mission depuis Lille ou Paris ?",
-      a: "Nos consultants viennent de Lille (25 min A1) ou Paris (1h15 TGV Lille + 25 min TER). Carvin est accessible directement par l'A1. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      q: "Comment se déroule une mission à Carvin ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Carvin, comme partout en France, ou à distance.",
     },
   ],
 };

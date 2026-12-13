@@ -1,0 +1,316 @@
+/**
+ * @vitest-environment node
+ */
+import { describe, expect, it } from "vitest";
+
+import {
+  etatEmailCollaborateur,
+  etatEmailEntreprise,
+  etatVisio,
+  jourOuvreDe,
+  lireDemande,
+  lireDemandesPages,
+  libelleDelaiRappel,
+  libelleRappel,
+  pastilleDemandeNonRappelee,
+} from "../console";
+
+const paris = (local: string) => {
+  // Hiver (UTC+1) : décembre 2026.
+  const [j, h] = local.split("T");
+  return new Date(`${j}T${h}:00+01:00`);
+};
+
+describe("états mot pour mot [E3]", () => {
+  const base = { informe: "avec_coordonnees", transmiseAt: new Date() };
+  it("e-mail au collaborateur", () => {
+    expect(etatEmailCollaborateur(base, { status: "sent", bouncedAt: null })).toBe(
+      "parti (avec coordonnées)",
+    );
+    expect(
+      etatEmailCollaborateur(
+        { ...base, informe: "sans_coordonnees_deja_suivie" },
+        { status: "sent", bouncedAt: null },
+      ),
+    ).toBe("parti (sans coordonnées)");
+    expect(etatEmailCollaborateur(base, { status: "sent", bouncedAt: new Date() })).toBe("rebond");
+    expect(etatEmailCollaborateur(base, null)).toBe("en file");
+    expect(etatEmailCollaborateur(base, { status: "pending", bouncedAt: null })).toBe("en file");
+    expect(etatEmailCollaborateur(base, { status: "failed", bouncedAt: null })).toBe(
+      "non envoyé : erreur",
+    );
+    const non = (informe: string) => etatEmailCollaborateur({ informe, transmiseAt: null }, null);
+    expect(non("non_envoye_pause")).toBe("non envoyé : information en pause");
+    expect(non("non_envoye_accord_manquant")).toBe("non envoyé : accord de publication manquant");
+    expect(non("non_envoye_interrupteur")).toBe("non envoyé : information éteinte");
+    expect(non("non_envoye_opposition")).toBe("non envoyé : opposition");
+    expect(non("non_envoye_erreur")).toBe("non envoyé : erreur");
+  });
+  it("e-mail à l'entreprise", () => {
+    expect(etatEmailEntreprise({ status: "sent", bouncedAt: null })).toBe("parti");
+    expect(etatEmailEntreprise({ status: "bounced", bouncedAt: new Date() })).toBe("rebond");
+    expect(etatEmailEntreprise({ status: "pending", bouncedAt: null })).toBe("en file");
+    expect(etatEmailEntreprise(null)).toBe("—");
+  });
+  it("visio", () => {
+    expect(etatVisio(null)).toBe("—");
+    expect(etatVisio("scheduled")).toBe("réservée");
+    expect(etatVisio("completed")).toBe("tenue");
+    expect(etatVisio("canceled")).toBe("annulée");
+    expect(etatVisio("no_show")).toBe("annulée");
+  });
+  it("rappel", () => {
+    expect(
+      libelleRappel({ rappelAxionAt: null, rappelAxionPar: null, rappelAxionIssue: null }),
+    ).toBe("à faire");
+    expect(
+      libelleRappel({
+        rappelAxionAt: paris("2026-12-08T14:05"),
+        rappelAxionPar: "adm-1",
+        rappelAxionIssue: "joint",
+      }),
+    ).toBe("fait le 08/12 à 14 h 05 par adm-1 — joint");
+    expect(
+      libelleRappel({
+        rappelAxionAt: paris("2026-12-08T09:00"),
+        rappelAxionPar: "adm-1",
+        rappelAxionIssue: "pas_joint",
+      }),
+    ).toBe("fait le 08/12 à 09 h 00 par adm-1 — pas joint");
+  });
+  it("délai d'Axion-IA.com, par ligne", () => {
+    expect(libelleDelaiRappel(paris("2026-12-08T10:00"), paris("2026-12-08T11:20"))).toBe(
+      "Rappelée en 1 h 20",
+    );
+    expect(libelleDelaiRappel(paris("2026-12-08T10:00"), paris("2026-12-10T12:00"))).toBe(
+      "Rappelée en 2 j 2 h",
+    );
+  });
+});
+
+describe("pastille #12 [E3]", () => {
+  // 2026-12-04 = vendredi, 2026-12-07 = lundi.
+  it("jour ouvré de la demande", () => {
+    expect(jourOuvreDe(paris("2026-12-04T17:00"))).toBe("2026-12-04");
+    expect(jourOuvreDe(paris("2026-12-04T19:00"))).toBe("2026-12-07");
+    expect(jourOuvreDe(paris("2026-12-05T11:00"))).toBe("2026-12-07");
+  });
+  it("s'allume à 18 h 01 le jour même, pas à 17 h 59", () => {
+    const recue = paris("2026-12-08T10:00");
+    expect(pastilleDemandeNonRappelee(recue, null, paris("2026-12-08T17:59"))).toBe(false);
+    expect(pastilleDemandeNonRappelee(recue, null, paris("2026-12-08T18:01"))).toBe(true);
+  });
+  it("vendredi 17 h → vendredi 18 h 01 ; vendredi 19 h → lundi 18 h 01 ; samedi → lundi 18 h 01", () => {
+    expect(
+      pastilleDemandeNonRappelee(paris("2026-12-04T17:00"), null, paris("2026-12-04T18:01")),
+    ).toBe(true);
+    const vendredi19 = paris("2026-12-04T19:00");
+    expect(pastilleDemandeNonRappelee(vendredi19, null, paris("2026-12-04T23:00"))).toBe(false);
+    expect(pastilleDemandeNonRappelee(vendredi19, null, paris("2026-12-05T20:00"))).toBe(false);
+    expect(pastilleDemandeNonRappelee(vendredi19, null, paris("2026-12-07T18:01"))).toBe(true);
+    const samedi = paris("2026-12-05T11:00");
+    expect(pastilleDemandeNonRappelee(samedi, null, paris("2026-12-07T17:59"))).toBe(false);
+    expect(pastilleDemandeNonRappelee(samedi, null, paris("2026-12-07T18:01"))).toBe(true);
+  });
+  it("jamais allumée une fois rappelée", () => {
+    expect(
+      pastilleDemandeNonRappelee(
+        paris("2026-12-08T10:00"),
+        paris("2026-12-08T11:00"),
+        paris("2026-12-09T20:00"),
+      ),
+    ).toBe(false);
+  });
+});
+
+describe("lecture de la liste [E3]", () => {
+  const maintenant = paris("2026-12-08T20:00");
+  function db(opts: { occupant?: boolean; rappelPar?: string; admins?: boolean } = {}) {
+    return {
+      teamMemberDemande: {
+        findMany: async (a: { where?: { calendlyEventId?: unknown } }) =>
+          a.where && "calendlyEventId" in a.where
+            ? []
+            : [
+                {
+                  id: "d1",
+                  submissionId: "s1",
+                  memberId: "m1",
+                  apporteurId: "a1",
+                  rappelSouhaite: true,
+                  informe: "avec_coordonnees",
+                  transmiseAt: paris("2026-12-08T10:01"),
+                  rappelAxionAt: opts.rappelPar ? paris("2026-12-08T11:00") : null,
+                  rappelAxionPar: opts.rappelPar ?? null,
+                  rappelAxionIssue: opts.rappelPar ? "joint" : null,
+                  calendlyEventId: null,
+                  presentationId: null,
+                  declareeAt: null,
+                  issue: "en_cours",
+                  creeAt: paris("2026-12-08T10:00"),
+                },
+              ],
+      },
+      adminUser: {
+        findMany: async () => (opts.admins ? [{ id: "adm-uuid", name: "Will" }] : []),
+      },
+      submission: {
+        findMany: async () => [
+          { id: "s1", companyName: "Boulangerie Test", submittedAt: paris("2026-12-08T10:00") },
+        ],
+      },
+      teamMember: {
+        findMany: async () => [
+          {
+            id: "m1",
+            slug: "marie-lyon",
+            firstName: "Marie",
+            locationLabel: "Lyon",
+            status: "publie",
+            apporteurReseauId: "a1",
+          },
+        ],
+      },
+      emailLog: {
+        findMany: async (a: { where: { jobId?: unknown } }) =>
+          a.where.jobId
+            ? [{ jobId: "apporteur-demande-via-page-d1", status: "sent", bouncedAt: null }]
+            : [],
+      },
+      calendlyEvent: {
+        findMany: async () => [
+          {
+            id: "ev1",
+            status: "scheduled",
+            capturedAt: paris("2026-12-08T09:00"),
+            inviteeName: "Camille Martin",
+            inviteeEmail: "camille@exemple.fr",
+            utmTerm: "equipe-marie-lyon",
+            utmContent: null,
+            rawPayload: {
+              invitee: {
+                questions_and_answers: [{ question: "Votre entreprise", answer: "Atelier Z" }],
+              },
+            },
+          },
+          {
+            id: "ev2",
+            status: "scheduled",
+            capturedAt: paris("2026-12-08T09:30"),
+            inviteeName: "Y",
+            utmTerm: "equipe-hub",
+            utmContent: null,
+            rawPayload: {},
+          },
+        ],
+      },
+    } as never;
+  }
+
+  it("une demande écrite et une visio directe, sans clé interdite", async () => {
+    const r = await lireDemandesPages({}, maintenant, db());
+    expect(r.lignes).toHaveLength(2);
+    const ecrite = r.lignes.find((l) => l.origine === "Demande écrite");
+    expect(ecrite).toMatchObject({
+      pageDe: "Marie · Lyon",
+      entreprise: "Boulangerie Test",
+      emailCollaborateur: "parti (avec coordonnées)",
+      rappelAxion: "à faire",
+      visio: "—",
+      declaree: "—",
+      pastille: true,
+    });
+    const visio = r.lignes.find((l) => l.origine !== "Demande écrite");
+    expect(visio).toMatchObject({
+      origine: "visio réservée depuis la page de Marie",
+      entreprise: "Atelier Z",
+      visio: "réservée",
+      emailCollaborateur: "—",
+      pastille: false,
+      issueModifiable: false,
+    });
+    // [E10b] Visio directe : de quoi ouvrir « Affecter à Marie » ; demande écrite : rien.
+    expect(visio?.affectation).toEqual({
+      evenementId: "ev1",
+      apporteurId: "a1",
+      prenom: "Marie",
+      personneNom: "Camille Martin",
+      personneEmail: "camille@exemple.fr",
+    });
+    expect(ecrite?.affectation).toBeNull();
+    expect(r.nombrePastille).toBe(1);
+    const json = JSON.stringify(r);
+    expect(json).not.toMatch(/"(moyenne|taux|rang|delaiCollaborateur)"/);
+    expect(json).not.toContain("Jullin");
+  });
+  it("affiche le nom de l'administrateur qui a noté le rappel", async () => {
+    const r = await lireDemandesPages({}, maintenant, db({ rappelPar: "adm-uuid", admins: true }));
+    const ecrite = r.lignes.find((l) => l.origine === "Demande écrite");
+    expect(ecrite?.rappelAxion).toBe("fait le 08/12 à 11 h 00 par Will — joint");
+  });
+  it("garde l'identifiant si le nom est introuvable (jamais bloquant)", async () => {
+    const r = await lireDemandesPages({}, maintenant, db({ rappelPar: "adm-uuid" }));
+    const ecrite = r.lignes.find((l) => l.origine === "Demande écrite");
+    expect(ecrite?.rappelAxion).toBe("fait le 08/12 à 11 h 00 par adm-uuid — joint");
+  });
+});
+
+describe("« Avant de rappeler » [E3, relecture]", () => {
+  it("liste aussi les demandes antérieures du même SIREN, même sans adresse connue", async () => {
+    const creeAt = new Date("2026-12-05T10:00:00Z");
+    const demande = {
+      id: "d2",
+      submissionId: "s2",
+      memberId: "m1",
+      apporteurId: null,
+      rappelSouhaite: true,
+      informe: "avec_coordonnees",
+      transmiseAt: null,
+      rappelAxionAt: null,
+      rappelAxionPar: null,
+      rappelAxionIssue: null,
+      calendlyEventId: null,
+      presentationId: null,
+      declareeAt: null,
+      issue: "en_cours",
+      creeAt,
+      siren: "123456789",
+      siret: "12345678900011",
+      relance1At: null,
+      relance2At: null,
+      relancesArreteesAt: null,
+      relancesMotif: null,
+      fenetreFinAt: null,
+      fenetreRetireeAt: null,
+      issueAt: null,
+    };
+    const antérieure = { id: "d1", submissionId: "s1", creeAt: new Date("2026-12-01T10:00:00Z") };
+    const db = {
+      teamMemberDemande: {
+        findUnique: async () => demande,
+        findMany: async (a: { where: { siren?: string; id?: unknown } }) =>
+          a.where.siren === "123456789" ? [antérieure] : [demande],
+      },
+      submission: {
+        findUnique: async () => ({ details: {}, contactEmailHash: null }),
+        findMany: async (a: { where: { id?: { in?: string[] } } }) =>
+          (a.where.id?.in ?? []).map((id) => ({
+            id,
+            companyName: id === "s1" ? "Société Un" : "Société Deux",
+            submittedAt: id === "s1" ? antérieure.creeAt : creeAt,
+          })),
+      },
+      teamMember: {
+        findMany: async () => [
+          { id: "m1", slug: "m", firstName: "Marie", locationLabel: null, status: "publie" },
+        ],
+      },
+      emailLog: { findMany: async () => [] },
+      calendlyEvent: { findMany: async () => [] },
+    };
+    const f = await lireDemande("d2", new Date("2026-12-07T10:00:00Z"), db as never);
+    expect(f?.anterieures.map((a) => a.texte)).toEqual(["Société Un"]);
+    // [E10b] Le SIRET de la demande sort, pour pré-remplir le formulaire d'affectation.
+    expect(f?.siret).toBe("12345678900011");
+  });
+});

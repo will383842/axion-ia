@@ -49,7 +49,7 @@ export const SAINT_GIRONS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Saint-Girons et dans le Couserans ?",
-      a: "Oui, Axion-IA intervient à Saint-Girons et dans tout le Couserans (Castillon-en-Couserans, Oust, Seix, Aulus-les-Bains, Massat). Nos consultants se déplacent depuis Toulouse (1h30 A64+D117).",
+      a: "Oui, Axion-IA intervient à Saint-Girons et dans tout le Couserans (Castillon-en-Couserans, Oust, Seix, Aulus-les-Bains, Massat). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les fromageries et l'agroalimentaire de montagne ?",
@@ -64,8 +64,8 @@ export const SAINT_GIRONS_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les acteurs du tourisme montagne et thermalisme du Couserans (Aulus-les-Bains, gîtes, refuges, hébergements) : agents conversationnels multilingues, automatisation réservations, gestion saisonnalité, classification avis.",
     },
     {
-      q: "Saint-Girons est-il accessible pour une mission sur site ?",
-      a: "Saint-Girons est accessible en voiture depuis Toulouse (1h30 A64+D117) ou Saint-Gaudens (40 min). Pas de gare directe, mais bus régionaux. Nos consultants interviennent sur site, y compris en vallées de montagne.",
+      q: "Quel délai pour recevoir un devis à Saint-Girons ?",
+      a: "Devis et calendrier fournis en 48 h, après un premier échange de cadrage.",
     },
   ],
 };

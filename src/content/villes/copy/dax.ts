@@ -74,7 +74,7 @@ export const DAX_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : moteur de réservation directe de cures et séjours, e-commerce de produits landais et thermaux, chatbot RAG multilingue, recherche sémantique, agents administratifs branchés sur votre SI. Démos hebdomadaires en visio depuis Dax.",
+              "Greffe IA sur l'existant ou build IA-native : moteur de réservation directe de cures et séjours, e-commerce de produits landais et thermaux, chatbot RAG multilingue, recherche sémantique, agents administratifs branchés sur votre SI. Démos hebdomadaires en visio.",
           },
           {
             step: "Recette + mise en ligne",
@@ -160,7 +160,7 @@ export const DAX_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : moteur de réservation directe de cures et séjours, e-commerce de produits landais et thermaux, chatbot RAG multilingue, recherche sémantique, agents administratifs branchés sur votre SI. Démos hebdomadaires en visio depuis Dax.",
+              "Greffe IA sur l'existant ou build IA-native : moteur de réservation directe de cures et séjours, e-commerce de produits landais et thermaux, chatbot RAG multilingue, recherche sémantique, agents administratifs branchés sur votre SI. Démos hebdomadaires en visio.",
           },
           {
             step: "Recette + mise en ligne",
@@ -245,8 +245,8 @@ export const DAX_COPY: VilleCopy = {
       a: "Oui. Toutes nos implémentations à Dax respectent le RGPD et privilégient des architectures souveraines. Vous gardez la maîtrise de vos données, notamment celles, sensibles, des curistes.",
     },
     {
-      q: "Comment se passe une mission depuis Bordeaux ou Bayonne ?",
-      a: "Dax est à environ 1h de Bordeaux en TGV et à 40 min de Bayonne. Nous nous déplaçons sur site.",
+      q: "Comment se déroule une mission à Dax ?",
+      a: "Nous intervenons sur site à Dax.",
     },
     {
       q: "Proposez-vous un accompagnement individuel pour les dirigeants ?",

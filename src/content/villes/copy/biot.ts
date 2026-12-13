@@ -49,7 +49,7 @@ export const BIOT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Biot et Sophia Antipolis ?",
-      a: "Oui, Axion-IA intervient à Biot et sur tout Sophia Antipolis (Valbonne, Mougins, Antibes, Vallauris). Couverture village et technopôle, accès rapide depuis Nice (25 min) ou Cannes (20 min).",
+      a: "Oui, Axion-IA intervient à Biot et sur tout Sophia Antipolis (Valbonne, Mougins, Antibes, Vallauris). Couverture village et technopôle.",
     },
     {
       q: "Travaillez-vous avec les artisans verriers et métiers d'art ?",
@@ -65,7 +65,7 @@ export const BIOT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Biot ?",
-      a: "Nos consultants interviennent directement au village de Biot ou en zone Sophia Antipolis (5 min). Accès depuis Antibes (10 min), Nice (25 min), aéroport (20 min). Formats flexibles : demi-journée audit, journée intervention, mission multi-semaines.",
+      a: "Nos consultants interviennent directement au village de Biot ou en zone Sophia Antipolis. Formats flexibles : demi-journée audit, journée intervention, mission multi-semaines.",
     },
   ],
 };

@@ -42,11 +42,13 @@
 // hypothèses réutilise `FaqAccordion`, qui est en `<details>/<summary>` pur :
 // zéro octet ajouté au First Load JS.
 
+import { DateMiseAJour } from "@/components/ui/DateMiseAJour";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { ArrowRight, Clock, ListChecks, Route, ShieldCheck } from "lucide-react";
 import { routing, type Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
@@ -63,7 +65,7 @@ import { decodeAnswers, REPORT_QUERY_PARAM, ROI_QUERY_PARAM } from "@/lib/roi/en
 import { ROI_MODEL_CONSTANTS, MATURITY_LEVELS } from "@/content/roi/model/types";
 import { AUTOMATABLE_TASKS } from "@/content/roi/model/tasks";
 import { CLIENT_SECTORS } from "@/content/sectors";
-import { getVillesCoreIndexableNow } from "@/content/villes/core";
+import { getVillesCitablesMaillage } from "@/content/villes/core";
 import { ROI_PHOTO_CREDITS } from "@/content/roi/roi-photos";
 import {
   buildProductMetadata,
@@ -75,6 +77,7 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 import { getPageImages } from "@/lib/seo/page-images";
+import { dateRoute } from "@/lib/seo/fraicheur";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -83,18 +86,21 @@ interface Props {
 
 const PATH = "/roi";
 
-/** Date de dernière révision éditoriale du modèle — alimente `dateModified`. */
-const MODEL_REVISED_AT = "2026-08-12T00:00:00.000Z";
+/**
+ * Date de dernière révision du modèle — alimente `dateModified` et la date affichée.
+ * Même source que le `<lastmod>` du sitemap (`dateRoute`) : les deux ne peuvent plus diverger.
+ */
+const MODEL_REVISED_AT = dateRoute(PATH);
 
 export const revalidate = 3600;
 
 function metaFor(isFr: boolean) {
   return {
     title: isFr
-      ? "Simulateur de gains IA · le rapport que votre entreprise peut récupérer · Axion-IA"
+      ? "Quelles tâches automatiser en premier ? Gratuit · Axion-IA"
       : "AI gains simulator · what your company can recover · Axion-IA",
     description: isFr
-      ? "Répondez à une dizaine de questions sur vos volumes réels et recevez un rapport nominatif : les premières tâches à automatiser, le temps et l'argent récupérables, la feuille de route à 30 jours, 3 mois et 6 mois. Gratuit, sans inscription."
+      ? "Quelles tâches automatiser en premier ? Une dizaine de questions sur vos volumes réels, un rapport gratuit sans inscription, avec feuille de route."
       : "Answer a dozen questions about your real volumes and get a tailored report: the first tasks to automate, the time and money you can recover, and a roadmap at 30 days, 3 months and 6 months. Free, no sign-up.",
   };
 }
@@ -127,7 +133,7 @@ export default async function RoiPage({ params, searchParams }: Props) {
   // Plus de `portrait` : la citation du fondateur a été retirée avec la coupe du
   // 2026-08-14, et l'entrée correspondante a quitté le manifeste `/roi` — le
   // sitemap images ne déclare que des images RÉELLEMENT affichées.
-  const villes = getVillesCoreIndexableNow().slice(0, 60);
+  const villes = getVillesCitablesMaillage().slice(0, 60);
 
   const creditFor = (src: string) => {
     const slot = src.split("/").pop()?.replace(".avif", "") ?? "";
@@ -143,7 +149,7 @@ export default async function RoiPage({ params, searchParams }: Props) {
       icon: ListChecks,
       label: isFr ? "Vos premières tâches à automatiser" : "Your first tasks to automate",
     },
-    { icon: Clock, label: isFr ? "Temps et argent récupérables" : "Time and money recoverable" },
+    { icon: Clock, label: isFr ? "Temps et argent estimés" : "Time and money recoverable" },
     {
       icon: Route,
       label: isFr ? "Feuille de route 30 j / 3 mois / 6 mois" : "Roadmap 30 d / 3 mo / 6 mo",
@@ -361,7 +367,7 @@ export default async function RoiPage({ params, searchParams }: Props) {
     offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
     provider: { "@id": `${SITE_URL}/#organization` },
     description: isFr
-      ? "Établit un diagnostic à partir des volumes réels d'une entreprise et produit un rapport nominatif : premières tâches à automatiser classées par rapport gain/effort, temps et argent récupérables avec fourchette, feuille de route à 30 jours, 3 mois et 6 mois, et limites assumées."
+      ? "Établit un diagnostic à partir des volumes réels d'une entreprise et produit un rapport nominatif : premières tâches à automatiser classées par rapport gain/effort, temps et argent estimés avec fourchette, feuille de route à 30 jours, 3 mois et 6 mois, et limites assumées."
       : "Builds a diagnostic from a company's real volumes and produces a tailored report: first tasks to automate ranked by gain against effort, time and money recoverable with a range, roadmap at 30 days, 3 months and 6 months, and stated limits.",
     featureList: isFr
       ? [
@@ -417,8 +423,9 @@ export default async function RoiPage({ params, searchParams }: Props) {
       <JsonLd data={buildFaqSpeakableJsonLd({ items: faqItems, dateModified: MODEL_REVISED_AT })} />
 
       <div className="bg-halo-warm">
-        <Container className="pt-6">
+        <Container className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 pt-6">
           <Breadcrumbs items={breadcrumbItems} />
+          <DateMiseAJour iso={MODEL_REVISED_AT} locale={locale} />
         </Container>
       </div>
 
@@ -744,6 +751,9 @@ export default async function RoiPage({ params, searchParams }: Props) {
           </ul>
         </details>
       </Section>
+
+      {/* Infographies reçues pour cette page — avant le CTA final. */}
+      <InfographiesDeLaPage chemin="/fr/roi" locale={loc} />
 
       {/* ── CTA FINAL ────────────────────────────────────────────────────── */}
       <CtaBlock

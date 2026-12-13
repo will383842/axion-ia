@@ -8,6 +8,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Charte
+
+**Charte : `docs/charte/CHARTE-AXION-IA-COM.md` est la seule source de vérité ; règle d'or Axion-IA.com.** Couleurs, polices, logo, voix, détails visuels du hub (aperçus et code), déclinaisons par support (site, e-mails, PDF, réseaux, vidéos, console, imprimés), accessibilité et grille de contrôle « pages visuelles d'abord ». Recettes montrées en vrai : `docs/charte/charte-axion-ia-com.html`. Toute page neuve ou refaite la suit ; un changement de style se fait d'abord dans la charte (§ 17), sur décision de Will. Les jetons d'appoint `--color-pep-*`, `--color-role-*` et `--color-chart-*` de `globals.css` en viennent. Les anciennes chartes (`Design.md`, `_AUDIT/visual-style-guide.md`, ADR 0002, skill Qualiopi réf. 03) sont vidées ou réduites à un renvoi ; le bleu `--color-primary` n'est jamais une couleur de marque.
+
 ## Performance budget (Web Vitals 2026 — voir `_AUDIT/AUDIT-WEB-VITALS-2026-*.md`)
 
 Toute PR qui touche le code frontend doit respecter ces seuils sur les **15 pages stratégiques** :
@@ -110,7 +114,7 @@ et l'a toujours été :
   honnête — cumulatif comme son nom l'annonce. ⚠️ Les deux chiffres qui circulaient
   auparavant dans ce fichier (135,78 puis 134,87) étaient tous les deux **faux** : lire la
   sortie de l'étape « Poids du bundle » d'un run récent, jamais cette page.
-  Le bucket porte désormais un **CLIQUET à 138 KB** (mesure + ~2 KB de marge de bruit) et
+  Le bucket porte désormais un **CLIQUET à 138 KB** (mesure + ~2 KB de marge de bruit ; **relevé à 139 KB le 2026-11-11**, ADR 0075 — il ne doit plus monter sans réduction) et
   la **CIBLE de 100 KB reste écrite dans son nom**. Le cliquet n'excuse pas la dette : il
   empêche qu'elle grossisse, ce qui est le seul risque qu'une gate sache traiter. Abaisser
   ce seuil se fait APRÈS le travail de réduction — jamais avant, sous peine de rouvrir un
@@ -132,6 +136,30 @@ dernier à 30 KB) — l'étape est donc devenue bloquante **en passant**, ce qui
 état dans lequel poser une gate.
 
 Source de vérité : `_AUDIT/AUDIT-WEB-VITALS-2026-BUDGETS.md`.
+
+## CI : brouillon = pas de CI lourde (CI-LOT1, 2026-11-08)
+
+- Une PR **reste en brouillon pendant le travail** (règle pour tout agent : ouvrir en brouillon, ne passer en « prête » qu'une fois, à la fin du lot). En brouillon, Gate A (types, lint, gitleaks, anti-SIREN, admin-gardes…) et Gate D tournent ; la couverture ×3 et Gate B ×2 sautent ; `ready_for_review` relance tout.
+- ⛔ Les deux VERDICTS exigés (« Gate A · couverture », « Gate B · per-PR ») **ne sautent jamais** : un contexte exigé `skipped` compte comme réussi pour GitHub (fenêtre de contournement sur le même SHA après `ready_for_review`). En brouillon, leur première étape « Refus en brouillon » les rend **rouges** (« verdict non rendu »). Une PR en brouillon est donc rouge sur ces deux contextes, par construction.
+- `push: branches: [main]` est conservé : Gate A et Gate D tournent après chaque fusion ; couverture, Gate B et verdicts n'y tournent pas. Le passage quotidien (`schedule`) rejoue `main` en entier.
+- Gate B build avec `SKIP_NEXT_TYPECHECK=true` ; la vérification de types (y compris `.next/types` via `next typegen`) est faite par « Gate A · per-commit ».
+- Cache webpack de gate-b essayé puis retiré (#2489 → retour) : next.config.ts coupe le cache webpack en prod (OOM juin 2026), et le cache Playwright ne gagnait rien (19-21 s). Ne pas le refaire sans lever d'abord cette coupure.
+- ⚠️ Un « Re-run » d'un vieux run lancé en brouillon rejoue `draft: true` : les verdicts restent rouges. Ne relancer que le run de `ready_for_review`, ou pousser un commit.
+
+- **🔵 2026-11-27 (CI rapide, PR 1).** Le goulot est la file, pas la durée d'un run : ce qui compte est le nombre de minutes-machine par PR. Gate A rouge sur une PR **prête** ou en file de fusion ⇒ le job `coupe-circuit` annule le run (couverture et Gate B s'arrêtent, leurs verdicts rendent rouge) : les tests et l'E2E ne sont plus rendus dans la même passe que Gate A. Jamais sur `schedule`.
+- Gate A met en cache ESLint, Prettier et `tsconfig.tsbuildinfo` (clé = lockfile + configs, `--cache-strategy content`) ; le passage quotidien tourne **sans cache**. Une règle ESLint typée ferait sortir le cache ESLint.
+- Gate B : l'attente du nettoyage disque est après l'installation de Playwright, toujours avant `.next` et le build. Depuis le 2026-12-11 les runners font 145 Go dont 86 Go libres (run 48667196537) : le nettoyage ne s'exécute que s'il reste moins de 40 Go libres, sinon le marqueur `/tmp/liberation-disque.fini` est posé tout de suite et l'attente dure moins de 2 s. Verrouillé par `tests/unit/ci/coupe-circuit-ne-rend-jamais-vert.spec.ts` et `gate-a-caches-surs.spec.ts`.
+
+- **🔵 2026-12-09 (discipline de PR, file des runners saturée : 352 runs de `ci.yml` en 24 h, 41 % annulés par un push).** Ouvrir la PR en **brouillon**, pousser tous les commits, passer en « prête » **une seule fois**.
+- Pas d'update-branch ni de rebase inutile (`strict: false`) ; ne pas pousser pendant que la CI tourne (un push annule le run).
+- `merge_group` est **inactif** sur un dépôt de compte personnel (pas de file de fusion possible).
+- Gate B : « Poids du bundle » et « Poids par page de l'espace apporteur » tournent **juste après « Build »**, avant Playwright : un cliquet dépassé rougit en minutes, pas après ~20 min d'E2E. Toujours bloquantes.
+
+## Pré-contrôle avant PR (lot L7, 2026-12-11)
+
+- `pnpm pre-pr` (`scripts/ci/pre-pr.sh`) se lance en **routine cloud**, sur la branche de travail, **avant `gh pr ready`** (jamais sur un PC à court de mémoire : il fait `pnpm install` et peut construire le site). Base : `origin/main` (variable `PRE_PR_BASE`).
+- Il rejoue, sur les fichiers touchés : Prettier, ESLint, types (si 13 Go de mémoire disponible), les gardes statiques de Gate A (liste lue dans `ci.yml`, vide = rouge), Vitest lié aux fichiers (plus les tests qui lisent des fichiers si le diff touche `.github`, `package.json`, `*.md`, `docs`, `prisma`), et `next build` + `bundle:check` + `bundle:apporteur` (si le diff touche le code du site et 14 Go libres).
+- Résumé en trois listes OK / ROUGE / NON JOUÉ, code de sortie 1 s'il y a du rouge. **Indicatif : ne remplace aucune gate, la CI fait foi.**
 
 ## Build externalisé GitHub Actions + stubs Prisma/Redis (ADR 0026)
 
@@ -249,27 +277,24 @@ curl -sI https://axion-ia.com/fr | grep -i x-axion-build-sha
 La cause est structurelle (SSG de 17 629 routes), pas imputable à une PR : #947 était du
 code serveur, 29 fichiers, aucune route nouvelle.
 
-### 🕛 Depuis le 2026-10-08 : mise en ligne À HEURES FIXES (décision de Will)
+### 🕛 Depuis le 2026-12-13 : mise en ligne À LA FUSION, PAR LOTS (`push` sur `main`, cron `3-59/10 * * * *` UTC en filet de secours, `workflow_dispatch` pour l'urgence) — décision de Will
 
-**Une fusion sur `main` ne déclenche plus de déploiement.** Le workflow tourne à
-**12 h, 17 h et 22 h, heure de Paris** — plus, depuis le 2026-10-18 (décision de Will), trois
-créneaux de nuit à **1 h 07, 3 h 07 et 5 h 07** (crons UTC doublés été/hiver ; le cron de
-23:07 UTC, 1 h 07 d'été, appartient à la veille : `precheck` gère le passage de minuit), filtrés par le job
-`precheck`, qui saute aussi le créneau si la prod sert déjà le dernier commit), ou à la
-demande : `gh workflow run deploy-coolify.yml` (seulement quand Will le demande).
+**Pourquoi** : GitHub ne déclenche presque plus les `schedule` du dépôt (4 passages planifiés constatés sur ~490 attendus en une journée) ; le cron seul ne mettait plus rien en ligne. Le déclencheur `push` sur `main` est donc le déclencheur principal ; le cron reste un filet.
 
-Conséquences : **on fusionne à toute heure, sans réserver de créneau** — plus aucune
-fusion ne tue un build. Tout ce qui précède sur la famine et les créneaux de fusion
-décrit l'ancien régime (déclencheur `push`) ; la durée du build (47-56 min
-mesurés en septembre, 17-24 min mesurés le 2026-10-17, voir plus haut) et la
-fenêtre app/worker restent vraies **à partir du lancement du créneau**. Pour savoir
-quand un code atterrit : au prochain créneau, + la durée du build + celle du job `deploy`
-(non remesuré en octobre ; ~55 min au total en septembre). Verrouillé par
-`tests/unit/ci/deploiement-a-heures-fixes.spec.ts`.
+**Durée** : ~23 min entre le lancement et le site en ligne ; ~45 min pour le workflow entier (Lighthouse, préchauffage et IndexNow suivent, sans rien bloquer depuis le commit 01eb748).
+
+**Règles de Will, tenues par le job `precheck`** (verrouillées par `tests/unit/ci/deploiement-a-heures-fixes.spec.ts`) :
+
+- **Pas une mise en ligne par fusion** : un seul déploiement à la fois. Si un run PLUS ANCIEN est en cours ou en file (hors queue Lighthouse une fois site + worker en ligne), le run de la fusion est SAUTÉ en quelques secondes. Un build en cours n'est **jamais tué** (le groupe `build-*` annule, mais `precheck` empêche tout chevauchement ; pas de `concurrency` au niveau du workflow, qui tiendrait le groupe pendant Lighthouse).
+- **Aucune fusion perdue** : le job `relance` (après site ET worker réussis) relance un passage (`gh workflow run`, `relance=true`, mêmes contrôles) si `main` a avancé depuis le commit déployé. Un seul passage en attente, toujours le plus récent : `main` est linéaire, il emporte tout le lot.
+- Sauté aussi si la prod sert déjà `main`, ou si un passage (planifié ou à la fusion) a déjà échoué sur ce SHA.
+- **Une seule migration par mise en ligne** : si plus d'un dossier `prisma/migrations/*` est nouveau entre la prod et le commit, `precheck` ÉCHOUE avec un message (run rouge, build sauté). Choix : échec net plutôt que « déployer jusqu'à la première migration », qui exigerait de construire un commit intermédiaire. Déblocage : fusionner par lots d'une migration, ou lancement manuel `gh workflow run deploy-coolify.yml` (sur demande de Will ; il ne passe par aucun contrôle).
+
+Conséquences : fusionner à toute heure ; la mise en ligne part dès que la précédente est finie. Tout ce qui précède sur la famine et les créneaux fixes décrit les anciens régimes ; la durée du build (47-56 min en septembre, 17-24 min le 2026-10-17) et la fenêtre app/worker restent vraies à partir du lancement.
 
 ### Pipeline complet
 
-1. Créneau (12 h / 17 h / 22 h, + 1 h 07 / 3 h 07 / 5 h 07) ou `gh workflow run deploy-coolify.yml` → workflow `.github/workflows/deploy-coolify.yml` (avant le 2026-10-08 : `git push main`)
+1. Fusion sur `main` (filtrée par `precheck`), filet planifié ou `gh workflow run deploy-coolify.yml` → workflow `.github/workflows/deploy-coolify.yml`
 2. **Job `build`** (⚠️ **17-24 min mesurés le 2026-10-17** ; 47-56 min en septembre — voir ci-dessus) :
    - Free disk space agressif (~75 GB free)
    - `docker build axionia/Dockerfile` avec build-args stubs
@@ -280,6 +305,7 @@ quand un code atterrit : au prochain créneau, + la durée du build + celle du j
    - `docker pull` layers manquantes
    - Container restart + entrypoint `prisma migrate deploy` + healthcheck
 4. **Job `purge`** : Cloudflare `purge_everything`
+   - puis job `deploy_worker` : POST du worker seulement après `finished` du site et le retrait (D8b)
 5. **Job `lhci`** : Lighthouse CI gate 5 URLs prod live
 
 ### 🔴 DEUX conteneurs, DEUX vitesses — le worker atterrit ~50 min AVANT l'app
@@ -346,6 +372,61 @@ ssh root@178.105.55.15 'docker exec <worker> grep -rl "<marqueur de la PR>" /app
 - L'écart de **90 s** entre les deux bascules, mesuré le matin du 2026-09-04 et repris
   tel quel par trois sessions, était l'écart entre deux **redémarrages de conteneurs**
   — **pas** entre deux versions de code. Mesure juste, conclusion fausse.
+
+### 🔄 D8b (2026-11-16) : par le workflow, le worker atterrit désormais APRÈS l'app
+
+Le POST Coolify du worker n'est plus dans le job `deploy` : il part dans le job `deploy_worker`
+(`needs: deploy`, seulement si le site a fini), après `finished` du site et après le retrait de
+l'ancienne image. Par le workflow, le worker atterrit donc **après** l'app (de quelques minutes à
+~35 min) : la fenêtre est **inversée**, nouvelle app + ancien worker. Si l'auto-déploiement Coolify
+du worker est actif, une fusion le met encore à jour **avant** l'app (cf. section précédente) : les
+deux sens restent possibles.
+
+**RÈGLE SYMÉTRIQUE** : une PR qui change un contrat app↔worker doit tolérer les deux versions dans
+les deux sens.
+
+- le worker doit savoir lire une nouvelle tâche ou valeur d'énumération **avant** que l'app ne
+  l'émette (PR séparée ou créneau précédent) ;
+- toute nouvelle colonne est nullable ou porte une valeur par défaut ;
+- ne jamais retirer une valeur dans la même PR que son dernier usage.
+
+**Échec du worker après un site réussi** : `precheck` saute le créneau suivant (même SHA), donc rien
+ne le relance seul. Réparer par `gh run rerun <run_id> --failed` (relance les jobs en échec ; si `deploy` est vert, il relance `deploy_worker` puis `notify` ; si `deploy` est rouge, il relance aussi `deploy` (nouveau POST du site hors créneau) et ses suites lhci, warm, indexnow et deploy_worker)
+ou par « Redeploy » du worker dans Coolify.
+
+⚠️ `gh run rerun --failed` relance **TOUS** les jobs en échec : si `deploy` est rouge (purge ou
+retrait d'image), le rerun relance aussi `deploy`, donc un **nouveau POST du site hors créneau**.
+Dans ce cas, préférer « Redeploy » du worker dans Coolify. Et le worker est reconstruit depuis la
+**tête de `main` au moment du POST**, pas depuis le commit du run : un rerun tardif livre le `main`
+du moment.
+
+**`gabaritRepli` (lot S3, chantier e-mails)** : tout **nouveau nom de gabarit** émis par l'application
+porte dans sa charge `gabaritRepli`, le nom d'un gabarit **ancien et sûr** (ex. `"contact-confirmed"`).
+Un worker S3 qui reçoit un nom qu'il ne connaît pas (`estGabaritConnu`) reporte le job de 10 min,
+jusqu'à 9 fois (90 min, au-delà de la fenêtre de ~35 min), sans tentative comptée et journal « en
+attente » ; au-delà, il rend le `gabaritRepli` s'il le connaît, sinon échoue franchement
+(`UnrecoverableError`, motif « gabarit inconnu de ce worker » au journal). Un worker antérieur à S3
+n'a pas ce repli : S3 doit être en ligne **avant** le premier émetteur d'un nouveau nom.
+La charge d'un nouveau nom de gabarit doit aussi satisfaire le gabarit de repli : aucune validation
+n'est faite, et un repli qui reçoit une charge incompatible rend des champs vides ou échoue après
+5 tentatives. Un job reporté apparaît « bloqué en file » dans l'alarme de santé des e-mails pendant
+la fenêtre de mise en ligne : c'est attendu.
+
+### ⛔ Worker d'e-mails : jamais de retour arrière sous la PR #2057 (réponses écrites à la main)
+
+Depuis #2057, le worker envoie les réponses écrites à la main (`submission-reply`, `candidature-reponse`) sous un verrou Redis `verrou:envoi-reponse:<gabarit>:<replyId>` et pose un marqueur `envoye:envoi-reponse:<gabarit>:<replyId>` dès que le relais a accepté. Un worker plus ancien ne lit ni l'un ni l'autre et ne relit pas l'état de la ligne : il renvoie tout job qu'il reprend. Exemple : réponse partie, écriture `sent` en échec, job reporté de 60 s ; l'ancien worker le reprend et la personne reçoit l'e-mail deux fois.
+
+**Interdit** : ramener le conteneur worker sur un commit antérieur à #2057, par quelque moyen que ce soit (retour arrière ou ancienne image dans Coolify, `git revert` de #2057 ou d'une fusion qui la contient, puis mise en ligne). Un incident du worker se corrige vers l'avant.
+
+**Si un retour arrière est forcé malgré tout**, dans cet ordre, AVANT de démarrer l'ancien worker (et sans répondre à une demande ni cliquer « Réessayer » pendant l'opération) :
+
+1. Mettre la file `emails` en pause (`new Queue("emails", { connection: getBullConnectionOrThrow() }).pause()`, fonction de `src/server/queue/connection.ts`, depuis le conteneur worker en place), arrêter le PROCESSUS du worker sans supprimer le conteneur, ou lancer un conteneur ponctuel de la même image pour les étapes 2 à 5 (elles demandent Node, Redis et la base : `node_modules/.bin/tsx -e '…'`), attendre 3 minutes (expiration des verrous BullMQ).
+2. Lister les jobs `active`, `waiting`, `paused`, `delayed` et `prioritized` nommés `submission-reply` ou `candidature-reponse` (`queue.getJobs(["active","waiting","paused","delayed","prioritized"])`). Une file en pause range ses jobs en attente dans `paused` : sans ce nom, ils n'apparaissent pas.
+3. Pour chacun : lire `payload.replyId`, la ligne (`submission_replies` ou `job_application_replies`) et, dans Redis, `envoye:envoi-reponse:<gabarit>:<replyId>` et `verrou:envoi-reponse:<gabarit>:<replyId>`.
+4. Retirer de la file (`job.remove()`) tout job dont la ligne n'est ni `pending` ni `failed`, ou a `sent_at` rempli, ou a un `error_msg` qui commence par `[issue-inconnue]`, ou pour lequel l'une des deux clés existe. Noter ces `replyId` : un humain tranche chacun dans ZeptoMail (page « E-mails envoyés », bouton « ZeptoMail », onglet « Processed emails ») et renvoie à la main ce qui n'est pas parti.
+5. Démarrer l'ancien worker, puis reprendre la file (`resume()`).
+
+Au retour vers l'avant, rien à faire : le nouveau worker relit l'état de chaque ligne avant d'envoyer.
 
 ### ⚠️ Un déploiement vert ne prouve PAS que le schéma a bougé
 
@@ -467,3 +548,14 @@ worker seulement) ; les PR 5 et 6 y ajoutent le circuit de transcription et de c
 - La fenêtre app/worker (~50 min) s'applique : le balayage n'utilise que des tables et des
   énumérations déjà posées par la migration du chantier (PR 2), et aucune forme de tâche
   BullMQ n'y porte de donnée du dossier (`{ tick }` seulement).
+
+## Disque du VPS (axion-prod) : règles depuis l'audit du 14/11/2026
+
+Le VPS (150 Go, aussi hôte du Studio) sature par PICS (mises en ligne rapprochées : images du site de 8,3 Go ; builds du Studio ; `/tmp` des sessions), pas par dérive. Détail : `_PLAN-DISQUE-VPS-2026-10-23/AUDIT-2026-11-14.md`, runbook `docs/runbooks/R20-disk-saturation.md`.
+
+- **Jamais** `docker system prune`, `docker image prune -a`, `docker volume prune`, `--volumes` (efface les retours arrière `studio-*:precedente` et les volumes de conteneurs arrêtés : Plausible, sonde Postgres). Verrouillé par `src/server/ops/__tests__/disque-vps-aucune-purge-dangereuse.spec.ts` (seules exceptions : deux étapes sur un runner GitHub jetable, et le cache de build borné par `--keep-storage`). L'ancien workflow `disk-cleanup-prod.yml` et `scripts/ops/disk-cleanup.sh` sont supprimés.
+- Ne touche jamais à : volumes, bases, sauvegardes, `cv-storage`, `f0-facecam`, `medias-reels`, `contenu-reel-hors-depot`, `avant-reconciliation-*`, images `studio-*`.
+- **Les sessions (Claude ou autres) travaillent dans `/root/travaux-claude/<date>-<session>/`, jamais dans `/tmp`, et nettoient en partant** (après avoir archivé ce qui n'est pas dans git).
+- Surveillance et ménage versionnés dans `scripts/vps/` (`surveiller-disque.sh` toutes les 10 min → Telegram « 🔧 Technique » ; `menage-tmp.sh` quotidien ; journald limité à 500 Mo) : voir `scripts/vps/README.md`, « Garde-fous disque ». Ils sont installés à la main par `installer-garde-fous-disque.sh` ; rien ne s'applique tout seul depuis le dépôt.
+- **Anciennes images du site (D8)** : le job `deploy` attend d'abord que Coolify soit au repos : **tout** déploiement `in_progress` ou `queued` (toutes applications, le serveur porte aussi le Studio) compte comme occupé ; réponse API muette, vide, non-tableau ou illisible = occupé ; sortie 0 seulement si l'API a répondu un tableau JSON dont le compte vaut 0 (20 min max, échec avant tout POST). Après un déploiement `finished` et la purge Cloudflare, l'étape de retrait (best-effort, checkout `scripts/vps` lui aussi best-effort ; ignorée si le script est absent) refait ce même contrôle juste avant la connexion SSH, en boucle (relevé toutes les 30 s, jusqu'à 10 min : le worker n'est lancé qu'après ce job (D8b) ; la boucle protège des autres déploiements (Studio, workflows manuels) ; si plus aucun déploiement n'est actif dans ce délai le retrait a lieu, sinon il est ignoré avec un avertissement, sans rien retirer), puis lance `scripts/vps/retirer-anciennes-images-site.sh --appliquer`. Le script ne retire que les images `<APP_UUID>:*` dont la création est **antérieure** à celle de l'image du conteneur sain (une image en cours de déploiement n'est jamais candidate), garde l'image servie **+ la plus récente des précédentes non servies** (retour arrière Coolify, N=1), jamais `latest` ni l'image d'un conteneur, `rmi` sans `-f`, liste noire, verrou ; un retrait par référence dont l'image existe encore est journalisé « étiquette retirée, image gardée » et non compté. Verrouillé par `tests/unit/ci/deploiement-repos-et-retrait-image.spec.ts`. Essai à blanc serveur (`--essai`) obligatoire avant la première fusion.
+- Les nettoyages Docker de Coolify (`force_docker_cleanup`) et le crontab Studio relèvent de la session Studio ; ClickHouse/Plausible (journaux, TTL) : lot à part.

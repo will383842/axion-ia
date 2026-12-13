@@ -1,0 +1,8 @@
+{
+  "etapeSur": "Step {numero} of {total}",
+  "avantTitre": "Before you start",
+  "avantIntro": "Check these points before you begin: if one is missing, sort it out first.",
+  "tempsLibelle": "Estimated time",
+  "recapTitreDebut": "You are done",
+  "recapTitreEm": "when…"
+}

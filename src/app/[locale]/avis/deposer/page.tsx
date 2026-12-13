@@ -22,7 +22,7 @@ import { avisPublies } from "@/server/reviews/presence";
 import { Link } from "@/i18n/navigation";
 import { ReviewSubmissionForm } from "@/components/forms/ReviewSubmissionForm";
 import { ReviewQrCta } from "@/components/reviews/ReviewQrCta";
-import { buildProductMetadata, buildWebPageJsonLd, SITE_EDITORIAL_DATE } from "@/lib/seo";
+import { buildProductMetadata, buildWebPageJsonLd } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -58,7 +58,6 @@ export default async function DeposerAvisPage({ params }: Props) {
     path: "/avis/deposer",
     name: "Déposer un avis client · Axion-IA",
     description: "Formulaire de dépôt d'un avis client Axion-IA, vérifié avant publication (RGPD).",
-    dateModified: SITE_EDITORIAL_DATE,
     speakable: true,
   });
 
@@ -119,7 +118,11 @@ export default async function DeposerAvisPage({ params }: Props) {
               ))}
             </ol>
             <p className="text-fg-muted text-sm">
-              Nous publions les avis positifs comme négatifs.
+              Nous publions les avis positifs comme négatifs.{" "}
+              <Link href="/avis/charte" className="text-primary underline">
+                Comment nous contrôlons les avis
+              </Link>
+              .
               {hubAvisOuvert ? (
                 <>
                   {" "}

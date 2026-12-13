@@ -16,7 +16,7 @@
  * dans ses entités réelles.
  */
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Circle, CircleCheck, CircleMinus, ExternalLink, OctagonAlert } from "lucide-react";
@@ -94,7 +94,13 @@ export interface VenteDevisEtat {
   sentAt: string | null;
   fichierPdfUrl: string | null;
   docusealSubmissionId: string | null;
+  /** Lien de signature maison émis pour la pièce du devis. */
+  signatureMaison?: boolean;
   montantTotalHtCents: number;
+  /** Devis créé par l'assistant (brouillon d'assistant lié) : seul celui-là s'y rouvre. */
+  parAssistant: boolean;
+  /** Devis classique (sans offre à formules) : il se corrige depuis `/corriger`. */
+  classique?: boolean;
 }
 
 export interface VenteSessionEtat {
@@ -126,6 +132,13 @@ export interface VenteWizardProps {
    */
   projetId?: string;
   /**
+   * Interrupteur de l'assistant de devis (S14), lu CÔTÉ SERVEUR par la page.
+   * Allumé : l'étape 3 ne crée plus le devis ici, elle renvoie vers l'assistant.
+   * Éteint (défaut) : l'ancien parcours (montant, « Créer le devis »,
+   * « Envoyer le devis ») est conservé tel quel comme repli.
+   */
+  assistantDevisActif?: boolean;
+  /**
    * Emplacement rendu CÔTÉ SERVEUR sous l'en-tête, tel quel : le panneau « Ce
    * que le client a dit » (lecture seule, vente ouverte depuis un projet ; rien
    * n'en est recopié dans le devis, décision de Will du 29/09) puis le rappel
@@ -139,6 +152,8 @@ export interface VenteWizardProps {
   sessionInitiale?: VenteSessionEtat;
   /** État checklist assemblé serveur (brouillon repris avec session existante). */
   checklistInitiale?: ChecklistVenteInput;
+  /** Lu CÔTÉ SERVEUR par la page (le drapeau d'environnement n'existe pas dans le navigateur). */
+  certificationObtenue?: boolean;
 }
 
 type Etape = 1 | 2 | 3 | 4;
@@ -187,11 +202,13 @@ export function VenteWizard({
   formations,
   clientInitialId,
   projetId,
+  assistantDevisActif = false,
   aside,
   brouillon,
   devisInitial,
   sessionInitiale,
   checklistInitiale,
+  certificationObtenue = false,
 }: VenteWizardProps): React.ReactElement {
   const router = useRouter();
   const base = `/fr/${adminPrefix}`;
@@ -204,6 +221,8 @@ export function VenteWizard({
     return e >= 1 && e <= 4 ? (e as Etape) : 1;
   });
   const [brouillonId, setBrouillonId] = useState<string | null>(brouillon?.id ?? null);
+  // Identifiant du brouillon lu juste après `persisterBrouillon` (l'état React n'est pas encore à jour).
+  const brouillonIdRef = useRef<string | null>(brouillon?.id ?? null);
   const [sale, setSale] = useState(false);
 
   // ── Étape 1 — client ──
@@ -252,8 +271,10 @@ export function VenteWizard({
   const [nbParticipants, setNbParticipants] = useState(chaine(p, "nbParticipants") || "1");
   const [dureeHeures, setDureeHeures] = useState(chaine(p, "dureeHeures"));
   const [montantEur, setMontantEur] = useState(chaine(p, "montantEur"));
-  const [financement, setFinancement] = useState<VenteFinancement>(
-    (chaine(p, "financement") as VenteFinancement) || "direct",
+  // Plus de choix de financement dans l'interface : la valeur du brouillon est CONSERVÉE (un
+  // ancien brouillon « opco » ne la perd pas en changeant d'étape), jamais proposée ni affichée.
+  const [financement] = useState<VenteFinancement>(
+    () => (chaine(p, "financement") as VenteFinancement) || "direct",
   );
   const [devis, setDevis] = useState<VenteDevisEtat | null>(devisInitial ?? null);
   const [dateDebut, setDateDebut] = useState(chaine(p, "dateDebut"));
@@ -306,10 +327,10 @@ export function VenteWizard({
       nbParticipants,
       dureeHeures,
       montantEur,
-      financement,
       dateDebut,
       dateFin,
       modalite,
+      financement,
     };
   }
 
@@ -326,6 +347,7 @@ export function VenteWizard({
       }
       id = cree.data.id;
       setBrouillonId(id);
+      brouillonIdRef.current = id;
     }
     const r = await updateVenteBrouillonAction({
       id,
@@ -436,7 +458,6 @@ export function VenteWizard({
             ...(offreChoisie.tierId !== null ? { offreTierId: offreChoisie.tierId } : {}),
           },
         ],
-        financementSuggere: financement,
         ...(Number.isFinite(nb) && nb >= 1 ? { nbParticipants: nb } : {}),
         ...(Number.isFinite(duree) && duree > 0 ? { dureeHeures: duree } : {}),
       });
@@ -452,6 +473,8 @@ export function VenteWizard({
         fichierPdfUrl: null,
         docusealSubmissionId: null,
         montantTotalHtCents: montantCents,
+        parAssistant: false,
+        classique: true,
       };
       setDevis(nouveau);
       setSale(true);
@@ -472,6 +495,13 @@ export function VenteWizard({
         toast.error(r.error);
         return;
       }
+      // Interrupteur éteint, e-mail GARÉ dans la corbeille de validation : le devis
+      // n'est pas parti, il reste brouillon et la signature n'est pas touchée.
+      if (r.data.garePourValidation === true) {
+        setDevis({ ...devis, statut: "brouillon" });
+        toast.message(r.data.note ?? "Devis en attente de validation (Emails → À valider)");
+        return;
+      }
       setDevis({
         ...devis,
         statut: "envoye",
@@ -479,12 +509,31 @@ export function VenteWizard({
         // Le PDF est généré par sendDevisAction (fail-soft) — la valeur exacte
         // sera relue de la base à la reprise du brouillon.
         fichierPdfUrl: devis.fichierPdfUrl,
+        signatureMaison: r.data.signatureCreee,
       });
       setSale(true);
       toast.success(
         r.data.emailEnvoye
           ? "Devis envoyé au client"
           : `Devis marqué envoyé${r.data.note !== undefined ? ` — ${r.data.note}` : ""}`,
+      );
+    });
+  }
+
+  /** Assistant allumé : le devis se fait dans l'assistant, la vente est sauvegardée d'abord. */
+  function ouvrirAssistant(): void {
+    if (clientId === "") return;
+    startTransition(async () => {
+      const ok = await persisterBrouillon(3);
+      if (!ok) return;
+      const bId = brouillonIdRef.current;
+      if (bId === null) return;
+      const liaisonProjet =
+        projetId !== undefined && clientId === clientInitialId
+          ? `&projetId=${encodeURIComponent(projetId)}`
+          : "";
+      router.push(
+        `${base}/qualiopi/devis/new?clientId=${encodeURIComponent(clientId)}&venteBrouillonId=${encodeURIComponent(bId)}&modele=formation${liaisonProjet}`,
       );
     });
   }
@@ -546,7 +595,7 @@ export function VenteWizard({
     // Brouillon repris avec session existante : l'état complet (documents,
     // inscriptions, alertes) a été assemblé côté serveur.
     if (checklistInitiale !== undefined && sessionCreee?.id === sessionInitiale?.id) {
-      return construireChecklistVente(checklistInitiale);
+      return construireChecklistVente({ ...checklistInitiale, certificationObtenue });
     }
     // Session fraîchement créée : aucun document ni inscription encore.
     const input: ChecklistVenteInput = {
@@ -556,6 +605,9 @@ export function VenteWizard({
               statut: devis.statut,
               fichierPdfUrl: devis.fichierPdfUrl,
               docusealSubmissionId: devis.docusealSubmissionId,
+              ...(devis.signatureMaison !== undefined
+                ? { signatureMaison: devis.signatureMaison }
+                : {}),
               sentAt: devis.sentAt,
             }
           : null,
@@ -566,9 +618,10 @@ export function VenteWizard({
       documentsGeneres: [],
       enrollmentsActifs: 0,
       alertesOuvertes: [],
+      certificationObtenue,
     };
     return construireChecklistVente(input);
-  }, [checklistInitiale, sessionCreee, sessionInitiale, devis, financement]);
+  }, [checklistInitiale, sessionCreee, sessionInitiale, devis, financement, certificationObtenue]);
 
   // ── Gates de navigation ─────────────────────────────────────────────────────
 
@@ -1032,24 +1085,26 @@ export function VenteWizard({
                 {offreChoisie !== null ? `${offreChoisie.code} (${offreChoisie.prixLabelFr})` : ""}.
               </p>
               <div className="grid grid-cols-1 gap-[var(--space-admin-3,6px)] sm:grid-cols-2">
-                <label className="flex flex-col gap-1 text-[length:var(--text-admin-sm)]">
-                  Montant HT (€)
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={montantEur}
-                    onChange={(e) => {
-                      setMontantEur(e.target.value);
-                      setSale(true);
-                    }}
-                    placeholder={
-                      offreChoisie?.prixHtCents != null
-                        ? (offreChoisie.prixHtCents / 100).toLocaleString("fr-FR")
-                        : "Aucun prix ferme — à chiffrer"
-                    }
-                    className="admin-input"
-                  />
-                </label>
+                {assistantDevisActif ? null : (
+                  <label className="flex flex-col gap-1 text-[length:var(--text-admin-sm)]">
+                    Montant HT (€)
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={montantEur}
+                      onChange={(e) => {
+                        setMontantEur(e.target.value);
+                        setSale(true);
+                      }}
+                      placeholder={
+                        offreChoisie?.prixHtCents != null
+                          ? (offreChoisie.prixHtCents / 100).toLocaleString("fr-FR")
+                          : "Aucun prix ferme — à chiffrer"
+                      }
+                      className="admin-input"
+                    />
+                  </label>
+                )}
                 <label className="flex flex-col gap-1 text-[length:var(--text-admin-sm)]">
                   Stagiaires prévus
                   <input
@@ -1076,23 +1131,11 @@ export function VenteWizard({
                     className="admin-input"
                   />
                 </label>
-                <label className="flex flex-col gap-1 text-[length:var(--text-admin-sm)]">
-                  Financement envisagé
-                  <select
-                    value={financement}
-                    onChange={(e) => {
-                      setFinancement(e.target.value as VenteFinancement);
-                      setSale(true);
-                    }}
-                    className="admin-input"
-                  >
-                    <option value="direct">Direct (entreprise)</option>
-                    <option value="opco">OPCO</option>
-                    <option value="france_travail">France Travail</option>
-                  </select>
-                </label>
               </div>
-              {offreChoisie !== null && offreChoisie.prixHtCents !== null && montantEur === "" ? (
+              {!assistantDevisActif &&
+              offreChoisie !== null &&
+              offreChoisie.prixHtCents !== null &&
+              montantEur === "" ? (
                 <div>
                   <AdminButton
                     variant="secondary"
@@ -1110,9 +1153,19 @@ export function VenteWizard({
               ) : null}
               <BandeauAttributionPartners texte={bandeauAffiche} />
               <div>
-                <AdminButton onClick={creerDevis} loading={isPending} disabled={clientId === ""}>
-                  Créer le devis (brouillon)
-                </AdminButton>
+                {assistantDevisActif ? (
+                  <AdminButton
+                    onClick={ouvrirAssistant}
+                    loading={isPending}
+                    disabled={clientId === ""}
+                  >
+                    Faire le devis dans l&apos;assistant
+                  </AdminButton>
+                ) : (
+                  <AdminButton onClick={creerDevis} loading={isPending} disabled={clientId === ""}>
+                    Créer le devis (brouillon)
+                  </AdminButton>
+                )}
               </div>
             </div>
           ) : (
@@ -1135,9 +1188,30 @@ export function VenteWizard({
 
               {devis.statut === "brouillon" ? (
                 <div>
-                  <AdminButton onClick={envoyerDevis} loading={isPending}>
-                    Envoyer le devis
-                  </AdminButton>
+                  {assistantDevisActif ? (
+                    // L'assistant ne rouvre QUE ses propres devis ; un devis classique se corrige
+                    // ailleurs, un devis à formules hors assistant n'a pas de lien ici. Jamais
+                    // « Envoyer le devis » quand l'interrupteur est allumé.
+                    devis.parAssistant ? (
+                      <Link
+                        href={`${base}/qualiopi/devis/new?devis=${devis.id}`}
+                        className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-accent)] underline hover:no-underline"
+                      >
+                        Ouvrir dans l&apos;assistant
+                      </Link>
+                    ) : devis.classique === true ? (
+                      <Link
+                        href={`${base}/qualiopi/devis/${devis.id}/corriger`}
+                        className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-accent)] underline hover:no-underline"
+                      >
+                        Corriger le brouillon
+                      </Link>
+                    ) : null
+                  ) : (
+                    <AdminButton onClick={envoyerDevis} loading={isPending}>
+                      Envoyer le devis
+                    </AdminButton>
+                  )}
                 </div>
               ) : null}
 

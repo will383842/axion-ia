@@ -10,6 +10,8 @@
 // SOURCE :
 //   - 04-PLAN-EXECUTION Sprint X.18 § « Périmètre — Persistence tracking »
 
+import { normaliserCheminArrivee, DUREE_ARRIVEE_JOURS, type Arrivee } from "./arrivee";
+
 const UTM_COOKIE = "axion_utm";
 const COOKIE_TTL_DAYS = 30; // standard attribution window
 
@@ -67,8 +69,8 @@ export function parseUtmFromUrl(input: URLSearchParams | URL | string): UtmParam
  * Format léger pour respecter la limite cookie 4KB. Porte `v: 2` : seule une
  * valeur marquée est relue (cf. `UTM_COOKIE_VERSION`).
  */
-export function serializeUtmCookie(utm: UtmParams): string {
-  const json = JSON.stringify({ ...utm, v: UTM_COOKIE_VERSION });
+export function serializeUtmCookie(utm: UtmParams, arrivee?: Arrivee | null): string {
+  const json = JSON.stringify({ ...utm, ...(arrivee ? { arrivee } : {}), v: UTM_COOKIE_VERSION });
   // Use btoa (Edge runtime + browser) — base64 simple suffit ici (pas signé).
   if (typeof btoa === "function") {
     return btoa(json).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -81,7 +83,7 @@ export function serializeUtmCookie(utm: UtmParams): string {
     .replace(/=+$/, "");
 }
 
-export function deserializeUtmCookie(value: string): UtmParams {
+function decoderCookie(value: string): Record<string, unknown> | null {
   try {
     const padded = value
       .replace(/-/g, "+")
@@ -95,17 +97,46 @@ export function deserializeUtmCookie(value: string): UtmParams {
       typeof parsed === "object" &&
       (parsed as Record<string, unknown>).v === UTM_COOKIE_VERSION
     ) {
-      const out: UtmParams = {};
-      for (const key of UTM_KEYS) {
-        const v = (parsed as Record<string, unknown>)[key];
-        if (typeof v === "string" && v.length > 0 && v.length <= 200) out[key] = v;
-      }
-      return out;
+      return parsed as Record<string, unknown>;
     }
-    return {};
+    return null;
   } catch {
-    return {};
+    return null;
   }
+}
+
+export function deserializeUtmCookie(value: string): UtmParams {
+  const parsed = decoderCookie(value);
+  const out: UtmParams = {};
+  if (!parsed) return out;
+  for (const key of UTM_KEYS) {
+    const v = parsed[key];
+    if (typeof v === "string" && v.length > 0 && v.length <= 200) out[key] = v;
+  }
+  return out;
+}
+
+/**
+ * C7a — l'arrivée {pa, ca, le} portée par le cookie, ou `null` : absente, de forme douteuse
+ * (revalidée à CHAQUE lecture : le cookie est signé de rien) ou plus vieille que 30 jours.
+ */
+export function deserializeArrivee(value: string, maintenant: Date = new Date()): Arrivee | null {
+  const a = decoderCookie(value)?.arrivee as Record<string, unknown> | undefined;
+  if (!a || typeof a !== "object") return null;
+  const pa = normaliserCheminArrivee(a.pa);
+  const ca = a.ca;
+  const le = a.le;
+  if (!pa || typeof ca !== "string" || !/^[a-z]{1,20}$/.test(ca)) return null;
+  if (typeof le !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(le)) return null;
+  const jour = Date.parse(`${le}T00:00:00Z`);
+  if (!Number.isFinite(jour)) return null;
+  if (maintenant.getTime() - jour > DUREE_ARRIVEE_JOURS * 24 * 60 * 60 * 1000) return null;
+  return { pa, ca, le };
+}
+
+/** Lecture côté Server Action / Route : l'arrivée du cookie `axion_utm`, ou `null`. */
+export function readArriveeCookie(cookieValue: string | undefined): Arrivee | null {
+  return cookieValue ? deserializeArrivee(cookieValue) : null;
 }
 
 /**
@@ -121,8 +152,8 @@ export function deserializeUtmCookie(value: string): UtmParams {
  *   - HttpOnly      → indispo JS client (anti-XSS vol attribution)
  *   - Path=/        → toutes les routes
  */
-export function buildUtmSetCookie(utm: UtmParams): string {
-  const value = serializeUtmCookie(utm);
+export function buildUtmSetCookie(utm: UtmParams, arrivee?: Arrivee | null): string {
+  const value = serializeUtmCookie(utm, arrivee);
   const maxAge = COOKIE_TTL_DAYS * 24 * 60 * 60;
   return `${UTM_COOKIE}=${value}; Max-Age=${maxAge}; Path=/; SameSite=Lax; Secure; HttpOnly`;
 }

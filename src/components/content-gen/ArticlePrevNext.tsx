@@ -34,6 +34,8 @@ export function ArticlePrevNext({ prev, next, locale }: ArticlePrevNextProps) {
       <Container className="max-w-3xl">
         <nav
           data-aeo="prev-next"
+          // Bloc tournant (le voisin change quand un article est publié) : exclu de l'empreinte (V2-6).
+          data-seo-volatil="true"
           aria-label={isFr ? "Navigation entre articles" : "Article navigation"}
           className="grid grid-cols-1 gap-4 sm:grid-cols-2"
         >

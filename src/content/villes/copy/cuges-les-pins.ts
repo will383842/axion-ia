@@ -49,7 +49,7 @@ export const CUGES_LES_PINS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Cuges-les-Pins et Sainte-Baume ?",
-      a: "Oui, Axion-IA intervient à Cuges-les-Pins et dans tout le piémont Sainte-Baume (Gémenos, La Bouilladisse, Roquefort-la-Bédoule, Signes). Accès rapide depuis Aubagne et Marseille.",
+      a: "Oui, Axion-IA intervient à Cuges-les-Pins et dans tout le piémont Sainte-Baume (Gémenos, La Bouilladisse, Roquefort-la-Bédoule, Signes).",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Cuges-les-Pins  ?",
@@ -64,8 +64,8 @@ export const CUGES_LES_PINS_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les acteurs du tourisme et loisirs : agents conversationnels réservation multilingues, yield management saisonnier, automatisation gestion flux visiteurs, marketing ciblé.",
     },
     {
-      q: "Comment se déplace Axion-IA à Cuges-les-Pins ?",
-      a: "Cuges-les-Pins est à 15 min d'Aubagne et 35 min de Marseille. Nos consultants se déplacent dans vos locaux.",
+      q: "Comment se déroule une mission à Cuges-les-Pins ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Cuges-les-Pins, comme partout en France, ou à distance.",
     },
   ],
 };

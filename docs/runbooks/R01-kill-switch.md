@@ -133,6 +133,67 @@ curl -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
   -d "text=🟢 [INCIDENT] Kill switch content-gen RELEASED ($(date +%H:%M)) — fix : <résumé>"
 ```
 
+## Allumer / éteindre le texte du blog via Claude
+
+Interrupteur : variable `CONTENT_GEN_BLOG_CLAUDE`. Éteint = absente ou vide ; seule la valeur exacte `true` allume (lue à chaque appel). Éteint, aucun chemin du blog n'atteint Anthropic. **Geste du fondateur uniquement** : aucune automatisation ni session ne l'allume.
+
+### Allumer (liste Jour J)
+
+1. **Plafonds posés** avec le script (à sec, relire, puis réel). Les valeurs se passent en argument et ne sont jamais écrites dans le dépôt ; le script refuse au-delà des bornes de garde 20 $/jour et 300 $/mois (ce sont des bornes de garde, pas les plafonds réels). ⚠️ L'image du worker **ne contient pas** `scripts/content-gen/` (seuls `node_modules`, `src`, `prisma`, `package.json` et `tsconfig.json` y sont copiés) : copier d'abord le script dans le conteneur, puis le lancer depuis `/app` (l'import `../../prisma/generated/client` s'y résout) :
+   ```
+   docker exec <conteneur-worker> mkdir -p /app/scripts/content-gen
+   docker cp scripts/content-gen/poser-plafonds-blog-claude.ts <conteneur-worker>:/app/scripts/content-gen/
+   docker exec -w /app <conteneur-worker> node_modules/.bin/tsx scripts/content-gen/poser-plafonds-blog-claude.ts --jour <usd> --mois <usd> --reserve <usd> --juge-max <n>
+   ```
+   Relire la sortie (à sec), puis relancer la même commande avec `--reel` : le script relit la base après écriture et échoue si une clé manque. Jamais de SQL à la main en production. Retirer ensuite le script copié du conteneur.
+2. **Clé et solde** : vérifier la clé Anthropic du serveur (pas une clé personnelle à échéance), son organisation, son solde, et qu'un appel d'essai répond avec les deux modèles (comparer les jetons de sortie à la longueur du texte).
+3. **Avant l'allumage** : kill switch actif, files en pause, aucun job de blog répétable, arriéré de jobs en attente compté, solde OpenAI (embeddings, dédoublonnage) vérifié, registre RGPD à jour (Anthropic pour « contenu du blog »).
+4. **Quand** : juste après un créneau de mise en ligne où la prod sert bien la tête de `main` (contrôler l'en-tête `x-axion-build-sha` et le contenu du worker, pas seulement l'étiquette d'image).
+5. **Où** : application **WORKER** seulement, jamais l'application web. Variable en **exécution** seulement : case « Build Variable » **décochée**. Valeur `true`, puis redémarrer le worker.
+6. **Constater** : `docker exec <conteneur-worker> printenv CONTENT_GEN_BLOG_CLAUDE` rend `true`, et le marqueur de la version attendue est présent dans le code du worker (grep dans `/app/src`).
+7. **Lever le kill switch et reprendre les files** (section « Étapes » ci-dessus) : c'est ce qui laisse le job d'essai partir. Sans cette étape, rien ne s'exécute.
+8. **Essai** : plafond du jour bas, UN seul job lancé à la main, relecture des articles, puis arrêt avant tout volume. Observer 24 h (dépense, alertes) et refaire le point 3.
+
+### Contenu via Claude : types autorisés et plafonds de démarrage (PR 2)
+
+Décision du dirigeant : tout le contenu passe sur Claude, budget **200 $ par mois pour les 3 comptes ensemble**. Deux réglages distincts :
+
+1. **Quels types** : variable `CONTENT_GEN_CLAUDE_TYPES` (application worker, en exécution, relue à chaque appel). Absente, vide ou `blog` = les 4 types blog (comportement d'avant). `tous` = toute l'énumération des types. Ou une liste séparée par des virgules (`landing_ville,glossary_term`, le mot `blog` y est admis comme raccourci) : un type inconnu est ignoré avec un avertissement dans les journaux du worker ; une liste sans aucun type connu n'autorise rien (jamais « tous » par défaut). `CONTENT_GEN_BLOG_CLAUDE` reste l'interrupteur général : tant qu'il n'est pas exactement `true`, rien ne change, quelle que soit cette variable.
+2. **Combien** : plafonds en base, **valeurs à poser au démarrage : 10 $ par jour et 200 $ par mois** (tous types confondus). Le cumul du jour et du mois compte tout job de contenu sur Anthropic, pas seulement les types actuellement autorisés : retirer un type de la liste en cours de mois n'efface pas ce qu'il a déjà coûté.
+
+**Le dirigeant les change lui-même dans la console** : Contenu (content-gen) → Réglages → Fournisseurs → ligne Anthropic → bloc « Contenu via Claude : plafonds » (champs « Plafond du jour », « Plafond mensuel du contenu via Claude », « Réserve Qualiopi », « Relectures max par jour »), bouton « Enregistrer les plafonds du contenu via Claude ». Effet immédiat, relu à chaque appel, aucune mise en ligne. Les bornes de garde ne changent pas : 20 $ par jour et 300 $ par mois au maximum (les valeurs de démarrage 10 $ / 200 $ y sont comprises) ; au-delà, l'écran refuse. Les clés en base gardent leur ancien nom (`blog_claude_*`), c'est normal.
+
+Un refus de plafond ne relance jamais le job (échec définitif, aucune régénération payante) et il n'y a **aucun secours vers OpenAI** pour un type autorisé : un job refusé échoue, il faut le relancer à la main après avoir relevé le plafond. Une demande qui n'est pas marquée « contenu via Claude » (notamment le chatbot, type `qa_derived`) ne bascule jamais, même avec `tous`. ⚠️ Le marquage des générateurs hors blog arrive dans une PR suivante : tant qu'elle n'est pas fusionnée, `tous` n'envoie à Claude que ce qui est déjà marqué (le blog).
+
+### Contrôle de fidélité par Claude (K5) : `CONTENT_FIDELITY_CHECK`
+
+Un article qui contredit la base de connaissances (prix 1 490 € HT seul prix public, garantie, présence du dirigeant, présentiel, couverture nationale, acompte, déplacement, ville d'implantation) ne doit jamais partir en ligne. Interrupteur : variable `CONTENT_FIDELITY_CHECK` (application **worker**, en exécution). **Éteint par défaut ; seule la valeur exacte `true` allume** (`TRUE`, ` true`, `dry-run`, `1` n'allument PAS ce contrôle). Éteint : aucun appel, aucune clé ajoutée au résultat.
+
+- Allumé, le worker cherche les fiches publiées pertinentes (recherche existante de la base + fiches de l'offre), puis demande à Claude (modèle de relecture, celui du juge) un verdict `conforme` ou `contradiction` avec citations. Une contradiction ajoute la barrière `fidelite-llm` : le contenu passe en `needs_review` avec la raison, **aucune publication n'est enfilée**.
+- **Fail-closed** : erreur du fournisseur, plafond jour/mois ou `blog_claude_juge_max_jour` atteint, interrupteur `CONTENT_GEN_BLOG_CLAUDE` éteint ou type non autorisé, recherche indisponible, aucune fiche retrouvée, réponse inexploitable → `needs_review` (« article NON vérifié »). Jamais de publication par défaut.
+- **Coût** : compté dans le budget Claude existant (porte `blog-claude` : réservation, plafonds, solde réel), ~0,10 $ par article. Le rôle « relecture » consomme `blog_claude_juge_max_jour` (partagé avec le juge de la boucle qualité) : le dimensionner en conséquence.
+- **Prérequis avant d'allumer** : `CONTENT_GEN_BLOG_CLAUDE=true`, `CONTENT_GEN_CLAUDE_TYPES` couvrant les types générés, plafonds posés, et vérifier qu'une recherche « Journée IA prix garantie » rend bien des fiches **publiées** et correctes (les brouillons ne sont pas lus : sans fiche, tout part en relecture).
+- ⚠️ La même variable pilote aussi le contrôle lexical (`true` = actif, `dry-run` = essai à blanc ; cf. `docs/knowledge/CONTROLE-FIDELITE.md`). `true` allume donc les deux. Valeur non canonique (`TRUE`) : lexical actif, contrôle par Claude éteint, une ligne de journal le dit.
+- **Lire** : `GenerationLog`, étape `validation`, « Contrôle de fidélité par Claude » ; résultat persisté `fideliteLlm: { statut, coutUsd }`.
+- **Retour arrière** : retirer la variable, redémarrer le worker. Rien à nettoyer.
+
+### Si le blog est suspendu
+
+Après plusieurs refus de crédit le drapeau de suspension se pose seul et une alerte part. Seul le fondateur le lève, après avoir rechargé ou corrigé la cause : la même procédure de copie que dans « Allumer » (le script n'est pas dans l'image worker : `docker cp`, puis `docker exec -w /app <conteneur-worker> node_modules/.bin/tsx scripts/content-gen/poser-plafonds-blog-claude.ts --lever-suspension`, à sec), puis avec `--reel`. Les compteurs de refus (clés Redis `blog-claude:refus-credit` et `blog-claude:refus-auth`, fenêtre de 24 h chacune) n'est **pas** remis à zéro par le script : les supprimer à la main dans Redis après la levée, sinon un seul refus de plus peut re-suspendre aussitôt.
+
+**Auto-arrêt (quota-guard) :** seul OpenAI est toujours critique ; Anthropic ne déclenche l'auto-arrêt que si `CONTENT_GEN_BLOG_CLAUDE` vaut `true` (lu à chaque appel) ET que toutes les clés sont épuisées ou refusées. ⚠️ Le garde-fou ne voit que les appels Anthropic passant par le routeur (chatbot si `CHATBOT_LLM_PROVIDER=anthropic`) : le texte du blog Claude et Qualiopi n'y passent pas, le blog a sa propre suspension. Avec l'interrupteur allumé, des réponses de chatbot sans aucune clé utilisable peuvent donc poser le kill switch global.
+
+**Rotation de clés : seuls un 400 « credit balance is too low » / `insufficient_quota` ou un 402 marquent une clé épuisée.** Un 429 portant le même texte ne fait PAS tourner la clé (c'est un rate-limit) ; le mot « billing » seul ne compte plus.
+
+**Après une recharge de crédit ou un changement de clé : effacer les marques Redis.** Une clé refusée est marquée dans Redis, partagée entre l'app et le worker : « épuisée » 6 h (`anthropic:cle:N:epuisee`) ou « invalide » 1 h (`anthropic:cle:N:invalide`), N = 1, 2 ou 3. La marque suit le NUMÉRO de la clé, pas sa valeur : une clé remplacée ou rechargée reste ignorée jusqu'à l'expiration. Pour la libérer : `DEL` de ces clés Redis, puis redémarrer app et worker (une marque posée en mémoire pendant une panne Redis est propre au processus, jusqu'à 6 h, et l'emporte sur Redis). La rotation (`ANTHROPIC_API_KEY_2`, `_3`) vaut aussi pour Qualiopi, et pour le chatbot seulement si `CHATBOT_LLM_PROVIDER=anthropic`.
+
+### Retour arrière (à tester une fois, hors production sensible)
+
+1. Retirer la variable `CONTENT_GEN_BLOG_CLAUDE` de l'application worker (ou la vider), redémarrer le worker.
+2. Constater que `printenv CONTENT_GEN_BLOG_CLAUDE` ne rend rien.
+3. Jobs en cours : ils se terminent ou échouent. Un job en échec définitif n'est pas rejoué automatiquement ; en revanche **un job en attente d'un nouvel essai BullMQ sera rejoué, sur OpenAI, une fois la variable retirée**. Relire la liste des jobs en attente et en échec et trancher à la main.
+4. En cas de doute sur la dépense : engager le kill switch (section « Étapes » ci-dessus). Le plafond mensuel global se remet à zéro à l'heure du serveur, pas à l'heure de Paris : à garder en tête autour du changement de mois.
+
 ## Escalation
 
 | Niveau    | Contact                               | Quand                                                                                         |

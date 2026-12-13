@@ -52,8 +52,15 @@ const rattacher = vi.fn(async (..._a: unknown[]): Promise<IssueRattachementTest>
   rattache: false,
   motif: "aucun_dossier_apporteur",
 }));
-vi.mock("../rattachement-apporteur", () => ({
-  rattacherEchangeApporteur: (...a: unknown[]) => rattacher(...a),
+vi.mock("../assurer-fiche-apporteur", () => ({
+  // Ancienne forme du mock (`rattache` / `motif`) traduite vers `IssueAssurer`.
+  assurerFicheApporteur: async (eventId: string, o: { confirme?: { email: string } }) => {
+    const r = (await rattacher({ id: eventId, inviteeEmail: o.confirme?.email ?? "" })) as
+      { rattache?: boolean; submissionId?: string } | undefined;
+    return r?.rattache
+      ? { etat: "rattache", submissionId: r.submissionId, critere: "email" }
+      : { etat: "ignore", motif: "adresse_non_confirmee" };
+  },
 }));
 const majMessage = vi.fn(async (..._a: unknown[]) => undefined);
 vi.mock("@/features/commercial-application/lead-vsl-details", () => ({

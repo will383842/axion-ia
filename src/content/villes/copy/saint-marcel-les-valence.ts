@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MARCEL_LES_VALENCE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Marcel-lès-Valence (26), commune en banlieue nord de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Proximité immédiate de la gare Valence TGV (LGV Méditerranée). Tissu PME tertiaires, zones d'activités, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA accompagne entreprises et indépendants.",
+    "Saint-Marcel-lès-Valence (26), commune en banlieue nord de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Tissu PME tertiaires, zones d'activités, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA accompagne entreprises et indépendants.",
   pitchEn:
-    "Saint-Marcel-lès-Valence (26), commune en banlieue nord de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Proximité immédiate de la gare Valence TGV (LGV Méditerranée). Tissu PME tertiaires, zones d'activités, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA accompagne entreprises et indépendants.",
+    "Saint-Marcel-lès-Valence (26), commune en banlieue nord de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Tissu PME tertiaires, zones d'activités, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA accompagne entreprises et indépendants.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcel-lès-Valence (26). Nous accompagnons tous types d'activités : PME tertiaires zones d'activités Valence Romans Agglo, TPE artisans BTP, commerçants, agriculteurs périphériques, indépendants, professions libérales et services aux entreprises.",
   directAnswerEn:
@@ -49,7 +49,7 @@ export const SAINT_MARCEL_LES_VALENCE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Saint-Marcel-lès-Valence et Valence Romans Agglo ?",
-      a: "Oui, Axion-IA intervient à Saint-Marcel-lès-Valence et toute Valence Romans Agglo (Valence, Bourg-lès-Valence, Romans-sur-Isère, Portes-lès-Valence). Nos consultants viennent de Paris (TGV Valence 2h15) ou Lyon (1h A7).",
+      a: "Oui, Axion-IA intervient à Saint-Marcel-lès-Valence et toute Valence Romans Agglo (Valence, Bourg-lès-Valence, Romans-sur-Isère, Portes-lès-Valence). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME zones d'activités gare TGV ?",
@@ -64,8 +64,8 @@ export const SAINT_MARCEL_LES_VALENCE_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Saint-Marcel-lès-Valence, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV.",
     },
     {
-      q: "Comment se passe une mission depuis Paris ou Lyon ?",
-      a: "Nos consultants viennent de Paris (TGV Valence 2h15 + 5 min) ou Lyon (1h A7). Pour les multi-jours, hébergement local possible (hôtels Valence).",
+      q: "Comment se déroule une mission à Saint-Marcel-lès-Valence ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Marcel-lès-Valence, comme partout en France, ou à distance.",
     },
   ],
 };

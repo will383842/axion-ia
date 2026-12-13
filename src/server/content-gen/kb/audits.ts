@@ -1,14 +1,16 @@
 /**
  * KB sectorielle — Verticale Audits IA (P4 Sprint P1 KB pilote 2026-05-21).
  *
- * 60 facts vérifiés sourcés sur l'audit IA en entreprise France.
- * Sources : INSEE, BPI France, DARES, France Num, Numeum (ex-Syntec Numérique), CGPME,
- *           ANSSI, CNIL, AI Act eur-lex.europa.eu, AFNOR, ISO.
+ * Fiches sourcées (60 avant le 26/11/2026) sur l'audit IA en entreprise France.
+ * Sources : celles déclarées par chaque fiche (`source` et `sourceUrl`).
  *
  * Format : { id, text, source, sourceUrl, verifiedAt, verticales, confidence }
  *
  * Usage : seed via `prisma/seeds/content-gen/seed-kb-facts.ts`
  * Indexation FTS Postgres déjà en place via KbEntry.content + tsvector.
+ *
+ * ⚠️ 26/11/2026 : les faits tiers chiffrés sans adresse profonde et les « retours terrain » chiffrés
+ * ont été retirés (docs/content-gen/KB-QUARANTAINE-2026-11-26.md). Le nombre de faits n'est plus un objectif.
  */
 
 export interface KbFact {
@@ -23,22 +25,14 @@ export interface KbFact {
 
 export const KB_AUDITS: readonly KbFact[] = [
   {
-    id: "audit-001",
-    text: "85 % des PME françaises n'ont pas effectué d'évaluation formelle de leur exposition aux risques IA avant d'adopter un outil (BPI France, rapport IA PME 2024).",
-    source: "BPI France — Rapport IA & PME 2024",
-    sourceUrl: "https://www.bpifrance.fr",
-    verifiedAt: "2026-05-01",
-    verticales: ["audits"],
-    confidence: 0.85,
-  },
-  {
     id: "audit-002",
-    text: "L'AI Act (Règlement UE 2024/1689) impose depuis août 2026 une évaluation de conformité obligatoire pour les systèmes IA à haut risque déployés dans les RH, crédit, santé et infrastructure critique.",
-    source: "EUR-Lex — Règlement UE 2024/1689 (AI Act)",
-    sourceUrl: "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1689",
-    verifiedAt: "2026-05-01",
+    text: "Le règlement européen sur l'IA (AI Act, Règlement UE 2024/1689) prévoit des obligations renforcées pour les systèmes d'IA dits « à haut risque » (par exemple recrutement et gestion du personnel, évaluation de la solvabilité), avec une évaluation de conformité à la charge du fournisseur du système. Le règlement (UE) 2026/1744 (« omnibus IA », en vigueur le 27 juillet 2026) a reporté ces obligations au 2 décembre 2027 pour les systèmes de l'annexe III et au 2 août 2028 pour l'IA intégrée dans des produits réglementés (annexe I). Vérifier le texte consolidé sur EUR-Lex avant de s'y engager.",
+    source:
+      "EUR-Lex — Règlement (UE) 2024/1689, modifié par le règlement (UE) 2026/1744 (omnibus IA, JO du 24/07/2026)",
+    sourceUrl: "https://eur-lex.europa.eu/eli/reg/2026/1744/oj",
+    verifiedAt: "2026-11-08",
     verticales: ["audits"],
-    confidence: 0.99,
+    confidence: 0.8,
   },
   {
     id: "audit-003",
@@ -59,17 +53,8 @@ export const KB_AUDITS: readonly KbFact[] = [
     confidence: 0.98,
   },
   {
-    id: "audit-005",
-    text: "60 % des entreprises françaises ayant déployé une solution IA constatent des dérives par rapport aux objectifs initiaux dans les 12 premiers mois (Numeum, ex-Syntec Numérique, baromètre IA 2025).",
-    source: "Numeum (ex-Syntec Numérique) — Baromètre IA 2025",
-    sourceUrl: "https://numeum.fr",
-    verifiedAt: "2026-08-11",
-    verticales: ["audits"],
-    confidence: 0.8,
-  },
-  {
     id: "audit-006",
-    text: "Un audit IA externe dure en moyenne 5 à 10 jours pour une PME (< 250 salariés) et couvre entre 3 et 8 cas d'usage IA déployés.",
+    text: "Un audit IA externe pour une PME (< 250 salariés) porte sur les cas d'usage IA déjà déployés ou envisagés ; sa durée dépend du périmètre.",
     source: "Axion-IA — Référentiel audit interne",
     sourceUrl: "https://axion-ia.com/audits",
     verifiedAt: "2026-05-01",
@@ -86,15 +71,6 @@ export const KB_AUDITS: readonly KbFact[] = [
     confidence: 0.92,
   },
   {
-    id: "audit-008",
-    text: "Les PME françaises consacrent en moyenne 2,3 % de leur chiffre d'affaires au numérique, dont 0,4 % à l'IA — un écart signalé par France Num comme facteur de retard compétitif.",
-    source: "France Num — Baromètre France Num 2024",
-    sourceUrl: "https://www.francenum.gouv.fr",
-    verifiedAt: "2026-05-01",
-    verticales: ["audits", "interventions_formations"],
-    confidence: 0.82,
-  },
-  {
     id: "audit-009",
     text: "ISO/IEC 42001 (publiée déc. 2023) est la norme internationale de système de management de l'IA — premier référentiel certifiable au monde pour gouverner l'IA en entreprise.",
     source: "ISO — ISO/IEC 42001:2023",
@@ -102,15 +78,6 @@ export const KB_AUDITS: readonly KbFact[] = [
     verifiedAt: "2026-05-01",
     verticales: ["audits"],
     confidence: 0.98,
-  },
-  {
-    id: "audit-010",
-    text: "Un audit IA révèle en moyenne 3 à 7 non-conformités majeures dans les PME qui n'ont pas de politique IA formalisée, principalement sur la traçabilité des décisions automatisées.",
-    source: "Axion-IA — Retours terrain audits 2026",
-    sourceUrl: "https://axion-ia.com/audits",
-    verifiedAt: "2026-05-01",
-    verticales: ["audits"],
-    confidence: 0.88,
   },
   // ── Gouvernance des données ───────────────────────────────────────────────
   {
@@ -121,15 +88,6 @@ export const KB_AUDITS: readonly KbFact[] = [
     verifiedAt: "2026-05-22",
     verticales: ["audits"],
     confidence: 0.95,
-  },
-  {
-    id: "audit-012",
-    text: "Selon l'OCDE, 67 % des entreprises ayant déployé une IA en production ne disposent pas d'inventaire formel des jeux de données utilisés pour l'entraînement, créant un risque majeur de non-conformité AI Act art. 10.",
-    source: "OCDE — AI Policy Observatory 2024",
-    sourceUrl: "https://oecd.ai",
-    verifiedAt: "2026-05-22",
-    verticales: ["audits"],
-    confidence: 0.82,
   },
   {
     id: "audit-013",
@@ -149,15 +107,6 @@ export const KB_AUDITS: readonly KbFact[] = [
     verticales: ["audits"],
     confidence: 0.95,
   },
-  {
-    id: "audit-015",
-    text: "Un audit de gouvernance données IA identifie en moyenne 12 à 18 jeux de données critiques non documentés dans les PME, principalement issus de scraping ou de partenariats commerciaux non encadrés.",
-    source: "Axion-IA — Retours terrain audits gouvernance 2026",
-    sourceUrl: "https://axion-ia.com/audits",
-    verifiedAt: "2026-05-22",
-    verticales: ["audits"],
-    confidence: 0.85,
-  },
   // ── Qualité du modèle et biais ────────────────────────────────────────────
   {
     id: "audit-016",
@@ -170,39 +119,21 @@ export const KB_AUDITS: readonly KbFact[] = [
   },
   {
     id: "audit-017",
-    text: "Selon Stanford AI Index 2024, 41 % des modèles IA déployés en production présentent des biais démographiques significatifs (genre, âge, origine géographique), justifiant un audit de fairness obligatoire.",
+    text: "Selon Stanford AI Index 2024, une part significative des modèles IA déployés en production présente des biais démographiques (genre, âge, origine géographique), ce qui justifie de les tester avant usage.",
     source: "Stanford HAI — AI Index Report 2024",
     sourceUrl: "https://aiindex.stanford.edu/report/",
-    verifiedAt: "2026-05-22",
+    verifiedAt: "2026-11-08",
     verticales: ["audits"],
-    confidence: 0.88,
-  },
-  {
-    id: "audit-018",
-    text: "L'audit de biais IA repose sur 3 métriques de référence : disparate impact ratio (>0.80), equalized odds (écart <5 %) et demographic parity (écart <10 %), conformément à la norme NIST AI RMF 1.0.",
-    source: "NIST — AI Risk Management Framework 1.0",
-    sourceUrl: "https://www.nist.gov/itl/ai-risk-management-framework",
-    verifiedAt: "2026-05-22",
-    verticales: ["audits"],
-    confidence: 0.93,
-  },
-  {
-    id: "audit-019",
-    text: "Un modèle IA déployé en entreprise voit ses performances se dégrader de 5 à 15 % par an en l'absence de monitoring (concept drift), rendant les audits de réentraînement périodiques (tous les 6-12 mois) indispensables.",
-    source: "Gartner — Predicts 2024 AI Engineering",
-    sourceUrl: "https://www.gartner.com/en/research",
-    verifiedAt: "2026-05-22",
-    verticales: ["audits"],
-    confidence: 0.85,
+    confidence: 0.7,
   },
   {
     id: "audit-020",
-    text: "L'explicabilité (XAI) est désormais un critère d'audit obligatoire pour les systèmes IA à haut risque selon l'AI Act art. 13 : le déployeur doit pouvoir fournir une explication interprétable de chaque décision automatisée.",
+    text: "L'AI Act (art. 13) demande aux fournisseurs de systèmes d'IA à haut risque de concevoir ces systèmes de façon assez transparente pour que l'entreprise qui les utilise puisse interpréter leurs résultats et s'en servir correctement, avec une notice d'utilisation. Il ne crée pas à lui seul une obligation d'audit d'« explicabilité » pour toute entreprise.",
     source: "EUR-Lex — Règlement UE 2024/1689 art. 13",
     sourceUrl: "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1689",
-    verifiedAt: "2026-05-22",
+    verifiedAt: "2026-11-08",
     verticales: ["audits"],
-    confidence: 0.98,
+    confidence: 0.8,
   },
   // ── Conformité RGPD et libertés ───────────────────────────────────────────
   {
@@ -213,15 +144,6 @@ export const KB_AUDITS: readonly KbFact[] = [
     verifiedAt: "2026-05-22",
     verticales: ["audits"],
     confidence: 0.98,
-  },
-  {
-    id: "audit-022",
-    text: "Une DPIA (Data Protection Impact Assessment) IA doit être réalisée avant tout déploiement d'un système de profilage à grande échelle, de surveillance systématique ou de traitement de données sensibles (CNIL liste 14 cas obligatoires).",
-    source: "CNIL — Liste DPIA obligatoires 2018-2024",
-    sourceUrl: "https://www.cnil.fr/fr/intelligence-artificielle",
-    verifiedAt: "2026-05-22",
-    verticales: ["audits"],
-    confidence: 0.97,
   },
   {
     id: "audit-023",
@@ -253,39 +175,40 @@ export const KB_AUDITS: readonly KbFact[] = [
   // ── AI Act et conformité européenne ───────────────────────────────────────
   {
     id: "audit-026",
-    text: "L'AI Act art. 50 (obligations transparence) est applicable depuis le 2 août 2026 : tout contenu généré par IA destiné au public doit comporter une mention explicite — sujet d'audit obligatoire pour les sites web et médias.",
-    source: "EUR-Lex — Règlement UE 2024/1689 art. 50",
-    sourceUrl: "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1689",
-    verifiedAt: "2026-05-22",
+    text: "L'AI Act (art. 50) prévoit des obligations de transparence ciblées, applicables depuis le 2 août 2026 : informer la personne qu'elle échange avec une IA, signaler les hypertrucages (deepfakes) et certains textes d'information du public générés par IA sans relecture éditoriale humaine. Elles ne visent pas tous les contenus produits avec une IA ; l'art. 50(2) impose en outre aux fournisseurs de systèmes d'IA générative de marquer les contenus synthétiques de façon lisible par machine (obligation du fournisseur de l'outil, pas de l'entreprise qui publie). Selon le règlement (UE) 2026/1744, ce marquage bénéficie d'un délai jusqu'au 2 décembre 2026 pour les systèmes déjà sur le marché : à vérifier sur EUR-Lex.",
+    source:
+      "EUR-Lex — Règlement (UE) 2024/1689, modifié par le règlement (UE) 2026/1744 (omnibus IA, JO du 24/07/2026)",
+    sourceUrl: "https://eur-lex.europa.eu/eli/reg/2026/1744/oj",
+    verifiedAt: "2026-11-08",
     verticales: ["audits"],
-    confidence: 0.98,
+    confidence: 0.8,
   },
   {
     id: "audit-027",
-    text: "L'AI Act distingue 4 niveaux de risque IA : inacceptable (interdits — scoring social, manipulation), haut risque (audit conformité obligatoire), risque limité (transparence requise) et risque minimal (libre).",
+    text: "L'AI Act distingue 4 niveaux de risque IA : inacceptable (interdits — scoring social, manipulation), haut risque (exigences strictes et évaluation de conformité à la charge du fournisseur), risque limité (transparence requise) et risque minimal (libre).",
     source: "EUR-Lex — Règlement UE 2024/1689 art. 6-7",
     sourceUrl: "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1689",
-    verifiedAt: "2026-05-22",
+    verifiedAt: "2026-11-08",
     verticales: ["audits"],
-    confidence: 0.97,
+    confidence: 0.85,
   },
   {
     id: "audit-028",
-    text: "Pour un système IA à haut risque, l'AI Act art. 17 impose un système de gestion de la qualité documenté, l'art. 12 une journalisation continue (logs d'au moins 6 mois) et l'art. 14 une supervision humaine effective.",
+    text: "Pour un système IA à haut risque, l'AI Act art. 17 impose un système de gestion de la qualité documenté, l'art. 12 une journalisation automatique des événements (conservation des journaux d'au moins 6 mois selon les art. 19 et 26) et l'art. 14 une supervision humaine effective.",
     source: "EUR-Lex — Règlement UE 2024/1689 art. 12-14-17",
     sourceUrl: "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1689",
-    verifiedAt: "2026-05-22",
+    verifiedAt: "2026-11-08",
     verticales: ["audits"],
-    confidence: 0.97,
+    confidence: 0.85,
   },
   {
     id: "audit-029",
-    text: "Les modèles GPAI (General Purpose AI) entraînés avec plus de 10²⁵ FLOPs sont classés à risque systémique selon l'AI Act art. 51 — obligations d'audit annuel et de partage des évaluations avec l'Office IA européen.",
+    text: "Les modèles d'IA à usage général (GPAI) entraînés avec une puissance de calcul supérieure à 10²⁵ FLOPs sont présumés à risque systémique (AI Act art. 51). Leurs fournisseurs ont des obligations renforcées (art. 55) : évaluation des modèles, tests adverses, signalement des incidents graves et cybersécurité.",
     source: "EUR-Lex — Règlement UE 2024/1689 art. 51",
     sourceUrl: "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1689",
-    verifiedAt: "2026-05-22",
+    verifiedAt: "2026-11-08",
     verticales: ["audits"],
-    confidence: 0.92,
+    confidence: 0.8,
   },
   {
     id: "audit-030",
@@ -315,15 +238,6 @@ export const KB_AUDITS: readonly KbFact[] = [
     verifiedAt: "2026-05-22",
     verticales: ["audits"],
     confidence: 0.94,
-  },
-  {
-    id: "audit-033",
-    text: "Le MITRE ATLAS recense plus de 120 techniques d'attaque IA documentées (model inversion, membership inference, evasion) — l'audit sécurité IA doit cartographier l'exposition aux techniques pertinentes selon le contexte.",
-    source: "MITRE — ATLAS (Adversarial Threat Landscape for AI Systems)",
-    sourceUrl: "https://atlas.mitre.org",
-    verifiedAt: "2026-05-22",
-    verticales: ["audits"],
-    confidence: 0.93,
   },
   {
     id: "audit-034",
@@ -361,33 +275,6 @@ export const KB_AUDITS: readonly KbFact[] = [
     verifiedAt: "2026-05-22",
     verticales: ["audits"],
     confidence: 0.9,
-  },
-  {
-    id: "audit-038",
-    text: "Selon Gartner (Hype Cycle 2024), 30 % des projets IA générative devaient être abandonnés après la phase POC d'ici fin 2025, faute de ROI démontré (projection publiée en 2024) — l'audit early-stage évite l'écueil.",
-    source: "Gartner — Hype Cycle for Generative AI 2024",
-    sourceUrl: "https://www.gartner.com/en/research/methodologies/gartner-hype-cycle",
-    verifiedAt: "2026-05-22",
-    verticales: ["audits"],
-    confidence: 0.85,
-  },
-  {
-    id: "audit-039",
-    text: "Le coût total de possession (TCO) d'un projet IA dépasse en moyenne 3× le coût initial du modèle, en raison des dépenses cachées : infrastructure GPU/cloud, monitoring, MLOps, formation et conformité (Forrester 2024).",
-    source: "Forrester — Total Economic Impact of AI 2024",
-    sourceUrl: "https://www.forrester.com/research/",
-    verifiedAt: "2026-05-22",
-    verticales: ["audits"],
-    confidence: 0.84,
-  },
-  {
-    id: "audit-040",
-    text: "Selon IDC (Worldwide AI Spending Guide 2024), le marché français de l'IA atteindra 12,4 Md€ en 2027 — soit une croissance annuelle moyenne de +29 % sur 2024-2027, justifiant les audits de pertinence des investissements." /* price-exempt: stat marché tierce */,
-    source: "IDC — Worldwide AI Spending Guide 2024",
-    sourceUrl: "https://www.idc.com",
-    verifiedAt: "2026-05-22",
-    verticales: ["audits"],
-    confidence: 0.83,
   },
   // ── Outils, méthodologies, frameworks d'audit ─────────────────────────────
   {
@@ -438,12 +325,12 @@ export const KB_AUDITS: readonly KbFact[] = [
   // ── Cas sectoriels (RH / finance / santé / industrie) ─────────────────────
   {
     id: "audit-046",
-    text: "Les systèmes IA de recrutement et d'évaluation des employés sont classés haut risque par l'AI Act (annexe III §4) : audit annuel obligatoire couvrant biais, transparence et droit de recours du candidat ou salarié.",
+    text: "Les systèmes d'IA utilisés pour le recrutement et la gestion des salariés sont classés « à haut risque » par l'AI Act (annexe III, point 4), sous réserve des exceptions de l'art. 6. Les obligations portent surtout sur le fournisseur (gestion des risques, documentation, évaluation de conformité) et, pour l'entreprise qui l'utilise, sur la supervision humaine, la conservation des journaux et l'information des salariés (art. 26). Le texte ne prévoit pas d'« audit annuel » obligatoire. Dates d'application : à vérifier sur EUR-Lex.",
     source: "EUR-Lex — Règlement UE 2024/1689 annexe III",
     sourceUrl: "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1689",
-    verifiedAt: "2026-05-22",
+    verifiedAt: "2026-11-08",
     verticales: ["audits"],
-    confidence: 0.97,
+    confidence: 0.8,
   },
   {
     id: "audit-047",
@@ -512,44 +399,15 @@ export const KB_AUDITS: readonly KbFact[] = [
   },
   {
     id: "audit-054",
-    text: "Audit IA Axion-IA standard PME (3 cas d'usage, 5 jours) : {{price:audit-strategique-pme|from}}. Audit ETI (8 cas d'usage, 10 jours) : {{price:audit-strategique-eti|from}}.",
-    source: "Axion-IA — Grille tarifaire audit 2026",
+    // R7 (08/11/2026) : plus aucun montant au public hors Journée IA — sur devis.
+    text: "Audit IA Axion-IA pour votre organisation (3 cas d'usage, 5 jours) : sur devis, parlons-en lors du rendez-vous gratuit de 45 minutes.",
+    source: "Axion-IA — Offre audit 2026",
     sourceUrl: "https://axion-ia.com/audits",
     verifiedAt: "2026-05-22",
     verticales: ["audits"],
     confidence: 0.92,
   },
-  {
-    // 2026-06-03 — remplace l'ancien audit-055 (dispositif Bpifrance Diag IA,
-    // retiré pour silence financement) par un fait marché neutre, afin de
-    // conserver le compte de 60 facts attendu par kb-facts.test.ts.
-    id: "audit-055",
-    text: "Selon McKinsey (State of AI 2024), les organisations qui cadrent leurs cas d'usage IA par un diagnostic préalable atteignent un taux de passage en production nettement supérieur à celles qui lancent des projets sans audit structuré.",
-    source: "McKinsey — The state of AI 2024",
-    sourceUrl: "https://www.mckinsey.com",
-    verifiedAt: "2026-05-22",
-    verticales: ["audits"],
-    confidence: 0.78,
-  },
   // ── Statistiques générales d'adoption et marchés ──────────────────────────
-  {
-    id: "audit-056",
-    text: "Selon France Num (Baromètre 2024), 31 % des PME françaises utilisent au moins un outil IA en production en 2024, contre 16 % en 2023 — adoption doublée en 12 mois, créant un retard structurel d'audit.",
-    source: "France Num — Baromètre France Num 2024",
-    sourceUrl: "https://www.francenum.gouv.fr",
-    verifiedAt: "2026-05-22",
-    verticales: ["audits"],
-    confidence: 0.86,
-  },
-  {
-    id: "audit-057",
-    text: "Selon INSEE (enquête TIC 2024), 12 % des entreprises françaises de plus de 10 salariés utilisent l'IA, avec un taux qui atteint 41 % dans les ETI (250-5000 salariés) et 53 % dans les grandes entreprises (>5000).",
-    source: "INSEE — Enquête TIC 2024",
-    sourceUrl: "https://www.insee.fr",
-    verifiedAt: "2026-05-22",
-    verticales: ["audits"],
-    confidence: 0.88,
-  },
   {
     id: "audit-058",
     text: "Le Conseil d'État (étude IA & service public 2022) recommande l'audit systématique des systèmes IA déployés par les administrations publiques — pratique généralisée par la DINUM via la doctrine ALGORITHMES PUBLICS.",
@@ -567,14 +425,5 @@ export const KB_AUDITS: readonly KbFact[] = [
     verifiedAt: "2026-05-22",
     verticales: ["audits"],
     confidence: 0.87,
-  },
-  {
-    id: "audit-060",
-    text: "Le délai moyen entre la première discussion d'audit IA et la livraison du rapport final est de 8 à 12 semaines chez Axion-IA : 2 semaines de cadrage, 4-6 semaines d'instruction, 2-4 semaines de restitution et plan d'action.",
-    source: "Axion-IA — Délai moyen audits livrés 2026",
-    sourceUrl: "https://axion-ia.com/audits",
-    verifiedAt: "2026-05-22",
-    verticales: ["audits"],
-    confidence: 0.9,
   },
 ];

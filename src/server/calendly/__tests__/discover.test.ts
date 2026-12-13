@@ -11,6 +11,7 @@
 //     statuts ; une exception ici emporterait ce travail-là avec elle.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { fauxInterdictions } from "./faux-interdictions";
 
 const enrichMock = vi.fn();
 vi.mock("../enrich", () => ({
@@ -27,6 +28,7 @@ const findUniqueMock = vi.fn();
 const createMock = vi.fn();
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    interdictionReservation: { findFirst: (a: never) => fauxInterdictions.findFirst(a) },
     calendlyEvent: {
       findFirst: (...args: unknown[]) => findFirstMock(...args),
       findUnique: (...args: unknown[]) => findUniqueMock(...args),
@@ -37,6 +39,11 @@ vi.mock("@/lib/prisma", () => ({
 
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
+const syncCrmMock = vi.fn();
+vi.mock("@/server/crm-sync", () => ({
+  syncCalendlyEventToCrm: (...args: unknown[]) => syncCrmMock(...args),
+}));
+
 import { discoverNewCalendlyEvents } from "../discover";
 
 const fetchMock = vi.fn();
@@ -46,6 +53,9 @@ const INVITEE_URI = `${EVENT_URI}/invitees/I1`;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  fauxInterdictions.reinitialiser();
+  fauxInterdictions.inserer("adresse-interdite-test@example.com");
+
   vi.stubGlobal("fetch", fetchMock);
   process.env.CALENDLY_API_TOKEN = "pat_test_token";
   enrichMock.mockResolvedValue({ ok: true, updatedFields: [] });
@@ -204,5 +214,69 @@ describe("discoverNewCalendlyEvents", () => {
       decodeURIComponent(/min_start_time=([^&]+)/.exec(listUrl ?? "")?.[1] ?? ""),
     );
     expect(min.getTime()).toBeLessThan(now);
+  });
+
+  it("🔴 réservation bloquée (adresse interdite) : ni CRM « booked », ni alerte de réservation", async () => {
+    routeFetch([EVENT]);
+    findFirstMock.mockResolvedValue(null);
+    enrichMock.mockResolvedValue({ ok: true, updatedFields: [], answersText: null, bloque: true });
+
+    const res = await discoverNewCalendlyEvents();
+
+    expect(res.created).toBe(1);
+    expect(syncCrmMock).not.toHaveBeenCalled();
+    expect(notifyMock).not.toHaveBeenCalled();
+  });
+
+  it("🔴 enrichissement en échec + adresse interdite capturée : ni CRM « booked », ni alerte", async () => {
+    routeFetch([EVENT], [{ uri: INVITEE_URI, email: "adresse-interdite-test@example.com" }]);
+    findFirstMock.mockResolvedValue(null);
+    enrichMock.mockResolvedValue({ ok: false, reason: "api_error" });
+
+    const res = await discoverNewCalendlyEvents();
+
+    expect(res.created).toBe(1);
+    expect(syncCrmMock).not.toHaveBeenCalled();
+    expect(notifyMock).not.toHaveBeenCalled();
+  });
+
+  it("témoin : enrichissement en échec, adresse normale → parcours inchangé", async () => {
+    routeFetch([EVENT], [{ uri: INVITEE_URI, email: "marie@example.test" }]);
+    findFirstMock.mockResolvedValue(null);
+    enrichMock.mockResolvedValue({ ok: false, reason: "api_error" });
+
+    await discoverNewCalendlyEvents();
+
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(syncCrmMock).not.toHaveBeenCalled();
+  });
+
+  it("🔴 enrichissement en échec + adresse interdite, mais réservation ANTÉRIEURE à l'interdiction : l'alerte part", async () => {
+    routeFetch(
+      [EVENT],
+      [
+        {
+          uri: INVITEE_URI,
+          email: "adresse-interdite-test@example.com",
+          created_at: "2020-01-01T00:00:00Z",
+        },
+      ],
+    );
+    findFirstMock.mockResolvedValue(null);
+    enrichMock.mockResolvedValue({ ok: false, reason: "api_error" });
+
+    await discoverNewCalendlyEvents();
+
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("témoin : non bloquée, l'alerte et le CRM partent", async () => {
+    routeFetch([EVENT]);
+    findFirstMock.mockResolvedValue(null);
+
+    await discoverNewCalendlyEvents();
+
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(syncCrmMock).toHaveBeenCalledTimes(1);
   });
 });

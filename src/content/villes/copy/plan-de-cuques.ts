@@ -49,7 +49,7 @@ export const PLAN_DE_CUQUES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Plan-de-Cuques ?",
-      a: "Oui, Axion-IA intervient à Plan-de-Cuques et dans tout le nord-est de Marseille (Allauch à 5 min, Marseille 11e/12e, Aubagne à 25 min). Couverture complète métropole Aix-Marseille.",
+      a: "Axion IA intervient partout en France, sur site ou à distance. Couverture complète métropole Aix-Marseille.",
     },
     {
       q: "Quels sont les tarifs pour un audit IA à Plan-de-Cuques ?",
@@ -65,7 +65,7 @@ export const PLAN_DE_CUQUES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Plan-de-Cuques ?",
-      a: "Nos consultants interviennent sur site à Plan-de-Cuques sous 5 jours ouvrés. Marseille centre à 15 min, Aix à 30 min.",
+      a: "Nos consultants interviennent sur site à Plan-de-Cuques sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

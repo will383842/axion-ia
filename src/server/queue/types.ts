@@ -20,6 +20,9 @@ export type EmailJobName =
   // (clause 4 bis). Un formateur qui n'a rien reçu ne conteste pas, et une
   // pièce non contestée est réputée acceptée.
   | "autofacture-transmission"
+  // A5a : livrés au worker AVANT leurs émetteurs (A5b).
+  | "equipe-questionnaire-invitation"
+  | "equipe-page-en-ligne"
   | "audit-confirmed"
   | "implementation-confirmed"
   | "newsletter-confirm-optin"
@@ -72,6 +75,16 @@ export type EmailJobName =
   // rappel a quelqu'un qui venait simplement de laisser un avis.
   | "candidature-recue"
   | "avis-recu"
+  // Chantier Avis (L8) : livrés au worker avant leurs émetteurs (L9/L10/L11).
+  | "apporteur-demande-avis"
+  | "apporteur-challenge-annonce"
+  // Lot 2 de la déclaration : livrés au worker avant leurs émetteurs (interrupteur éteint).
+  | "apporteur-declaration-accuse"
+  | "apporteur-reservation-j10"
+  | "apporteur-reservation-terminee"
+  | "avis-demande-client"
+  | "avis-refuse"
+  | "avis-publie"
   // Sprint X.5bis — parcours B (formulaire devis qualifié)
   | "quote-request-received"
   // Sprint X.13 (Booking V1) — paiements Stripe Checkout
@@ -171,6 +184,9 @@ export type EmailJobName =
   // Rappels J+3 / J+7 de cette invitation, posés par un passage quotidien tant
   // que la personne n'a pas réservé (décision Will, 2026-09-27).
   | "apporteur-invitation-relance"
+  // « Après notre échange » (2026-12-08) : envoyé à la main depuis la fiche du candidat, puis
+  // deux rappels (J+3, J+5) posés par le passage quotidien. Un seul nom, variante `rappel`.
+  | "apporteur-apres-echange"
   // L'issue de l'échange de 15 minutes, envoyée par Will depuis la console
   // APRÈS un aperçu confirmé (2026-09-28) — absent, retenu, non retenu.
   | "apporteur-issue-absent"
@@ -179,24 +195,67 @@ export type EmailJobName =
   // Réseau d'apporteurs, démarrage manuel (2026-10-05).
   | "apporteur-dossier-lien"
   | "apporteur-dossier-a-completer"
+  | "apporteur-pieces-a-renvoyer"
   | "apporteur-dossier-refuse"
   | "apporteur-dossier-a-verifier"
   | "apporteur-dossier-recu"
+  // Chantier Kbis (#39, PR 1) : livré au worker AVANT son émetteur (PR 4).
+  | "apporteur-kbis-a-deposer"
   | "apporteur-commission-suspension"
+  | "apporteur-regime-tva"
   | "apporteur-manquement"
+  | "apporteur-resiliation-notifiee"
+  | "apporteur-resiliation-effective"
+  | "apporteur-compte-a-confirmer"
+  | "apporteur-compte-demande-bloquee"
+  | "apporteur-compte-change"
+  | "apporteur-compte-refuse"
+  | "apporteur-compte-expire"
+  | "apporteur-coordonnees-corrigees"
+  // Changement d'adresse e-mail d'un apporteur (plan 2026-12-12, lot 1) : livrés au worker AVANT leur émetteur (lot 2).
+  | "apporteur-email-a-confirmer"
+  | "apporteur-email-alerte-ancienne"
+  | "apporteur-email-deja-utilisee"
+  | "apporteur-email-change"
+  | "apporteur-email-demande-bloquee"
+  // Lot 39, PR 6 : la photo de la page « Équipe » est à refaire (refus d'un administrateur).
+  | "apporteur-photo-a-refaire"
+  // Pages collaborateurs, B6a : livré au worker AVANT son émetteur (B6b).
+  | "apporteur-page-precisions"
+  // Refus d'une page d'apporteur (console, « À valider ») ; repli : apporteur-page-precisions.
+  | "apporteur-page-refusee"
+  // Pages des collaborateurs, F1a : livré au worker AVANT son émetteur (PUB-1b ; repli : equipe-page-en-ligne).
+  | "apporteur-page-en-ligne"
+  | "apporteur-demande-via-page"
+  | "entreprise-demande-page-relance"
+  // Pages collaborateurs, B3a1 : livré au worker AVANT son émetteur (B3a2).
+  | "apporteur-page-invitation"
   | "apporteur-commission-avoir-client"
   | "apporteur-non-commissionne"
   | "apporteur-contrat-signe"
   | "apporteur-presentation-recue"
   | "apporteur-presentation-refusee"
+  | "apporteur-presentation-non-retenue"
   | "entreprise-prise-de-contact-apporteur"
+  // Lot 7b : accusé « 60 jours, rendez-vous » (branché).
+  | "apporteur-presentation-recue-rendez-vous"
+  // L4a : un rendez-vous proposé a été écarté ; le motif est transmis à l'apporteur.
+  | "apporteur-proposition-ecartee"
   | "apporteur-vigilance"
   | "apporteur-commande-signee"
   | "apporteur-commande-non-attribuee"
   | "apporteur-attribution-confirmee"
   | "apporteur-releve"
+  // Relevé mensuel (lot 2, 2026-11-27) : gabarit DORMANT, sans émetteur avant le lot 4a.
+  | "apporteur-releve-mensuel"
+  // File d'attente de l'article 3.5 (PR E #2464) : gabarit livré AVANT son émetteur (PR F).
+  | "apporteur-file-attente-premier-rang"
   | "apporteur-virement-fait"
   | "apporteur-lien-espace"
+  // Lot S4 (#2512) : avenant 2.8, sans émetteur avant le lot S3.
+  | "apporteur-avenant-propose"
+  | "apporteur-avenant-relance"
+  | "apporteur-avenant-enregistre"
   // Lot L4 2026-08-14 — information RGPD au stock de candidatures avant
   // intégration au vivier (lien d'opposition, fenêtre de 30 jours).
   | "vivier-information"
@@ -222,6 +281,18 @@ export type EmailJobName =
   // Devis signé par le client (2026-11-04) — e-mail INTERNE (numéro + lien console, aucune donnée
   // personnelle), enfilé après la signature par lien (`notification-interne-devis.ts`).
   | "devis-signe-a-contresigner"
+  // Doublon e-mail d'une demande de client (14/11/2026) — INTERNE, enfilé par
+  // `notifications/doublon-client.ts`. Nom NOUVEAU : ajouté, rien de retiré (le worker atterrit
+  // avant l'app, `axionia/AGENTS.md`).
+  | "alerte-demande-client"
+  // Récap quotidien des demandes de clients (7 h 30, heure de Paris) — INTERNE, enfilé par
+  // `alertes-clients/recap.ts` depuis le worker. Nom NOUVEAU : ajouté, rien de retiré.
+  | "recap-demandes-clients"
+  // Confirmation de commande au client (CGV 5.2, 6.2) — sur contresignature explicite uniquement.
+  | "devis-commande-confirmation"
+  // Code à usage unique pour SIGNER un devis (lot 4 bis) — transactionnel, déclenché par le clic
+  // « Recevoir mon code » du signataire uniquement ; le code traverse la file scellé.
+  | "devis-code-signature"
   // Questionnaire de pré-audit (2026-10-24) — au prospect, par clic de Will uniquement.
   | "questionnaire-avant-audit"
   // Suivi du questionnaire avant audit (2026-10-26) — relances 1 à 3 et confirmation de
@@ -263,7 +334,7 @@ export interface VivierCronJobData {
  * et des confirmations, sentinelle quotidienne. Types déclarés ICI pour la
  * même raison que ceux du vivier (pas d'arête `queues.ts` → worker).
  */
-export type GuideIaCronJobType = "rattrapage" | "sentinelle";
+export type GuideIaCronJobType = "rattrapage" | "sentinelle" | "preuves";
 
 export interface GuideIaCronJobData {
   readonly type?: GuideIaCronJobType;
@@ -284,10 +355,39 @@ export type ApporteurCronJobType =
   // 2026-10-05 — démarrage manuel du réseau : protections, commissions, vigilance.
   | "reseau-quotidien"
   // 2026-10-06 — facturation des commissions dès qu'elles sont dues : toutes les heures.
-  | "reseau-facturation";
+  | "reseau-facturation"
+  // 2026-11-27 — relevé mensuel des apporteurs : le passage PRÉPARE et alerte, il n'envoie JAMAIS.
+  | "releve-mensuel"
+  // 2026-12 — relevé du dossier « Envoyés » de Zoho : e-mails écrits à la main → historique des
+  // fiches. Planifié ET consommé par le worker ; éteint par `ZOHO_ENVOYES_SYNC`.
+  | "emails-zoho-envoyes"
+  // 2026-12 (lot L5b) — relevé des réponses des CONTACTS du site dans la boîte Zoho, rangées dans le
+  // fil de leur demande. Planifié ET consommé par le worker ; éteint par `CONTACTS_REPONSES_RECUES_ENABLED`.
+  // Un ancien worker ignore ce nom (journalisé).
+  | "contacts-reponses-entrantes"
+  // 2026-12 (DEM-1c) — à l'échéance de la fenêtre de rappel, inscrit la reprise par Axion-IA.com.
+  // Planifié ET consommé par le worker ; éteint par `equipe.fenetre_rappel`.
+  | "demandes-reprise"
+  | "demandes-pages"
+  // 2026-12 (lot 4) — envoi automatique « m'a parlé de vous », 2 h après la déclaration.
+  // Éteint par `APPORTEURS_CONTACT_AUTO`. Un ancien worker ignore ce nom (journalisé).
+  | "contact-auto"
+  // 2026-12 (lot L4e) — sonde de livraison quotidienne (envoi puis lecture). Planifiée ET consommée
+  // par le worker ; éteinte par `SONDE_LIVRAISON_ENABLED`. Un ancien worker ignore ce nom (journalisé).
+  | "sonde-livraison";
 
 export interface ApporteurCronJobData {
   readonly type?: ApporteurCronJobType;
+  readonly tick?: string;
+  /** `contact-auto` seulement : l'identifiant de la déclaration (aucune donnée de personne). */
+  readonly presentationId?: string;
+}
+
+/**
+ * 2026-11-15 — récap quotidien des demandes de clients (7 h 30, Paris). La charge ne porte RIEN
+ * d'une demande : un horodatage. Le contenu est lu en base au passage.
+ */
+export interface AlertesClientsCronJobData {
   readonly tick?: string;
 }
 
@@ -296,6 +396,41 @@ export interface ApporteurCronJobData {
  * les 5 minutes. La charge ne porte RIEN du dossier (PA-12) : un horodatage.
  */
 export interface VisioBalayageJobData {
+  readonly tick?: string;
+}
+
+/**
+ * Chantier « Avis » (L8) — file `avis` : le balayage quotidien des invitations d'avis. La charge ne
+ * porte que le nom de la tâche (aucune donnée de personne).
+ */
+export interface AvisJobData {
+  readonly tache: "avis-invitations";
+}
+
+/**
+ * Pilotage SEO (P4) — file `seo-pilotage`. La charge ne porte que le nom de la tâche et un
+ * horodatage. `tache` est une CHAÎNE LIBRE à dessein : le worker ignore (journalise) toute
+ * valeur qu'il ne connaît pas, pour tolérer une app plus récente que lui.
+ */
+export interface SeoPilotageJobData {
+  readonly tache: string;
+  readonly tick?: string;
+}
+
+/** Suivi des résultats de la chaîne éditoriale (C12) : jamais de donnée de contenu dans la charge. */
+export interface ChaineSuiviJobData {
+  readonly tache: string;
+  readonly tick?: string;
+}
+
+/** Analyse hebdomadaire de la chaîne éditoriale (C15) : la charge ne porte qu'un horodatage. */
+export interface ChaineAnalyseJobData {
+  readonly tache: string;
+  readonly tick?: string;
+}
+
+/** Porte qualité — cohortes (Q12) : la charge ne porte qu'un horodatage. */
+export interface PorteCohortesJobData {
   readonly tick?: string;
 }
 
@@ -336,9 +471,20 @@ export interface EmailJobData {
   /**
    * Pièces jointes (Hub facturation — envoi manuel devis/facture). JAMAIS de
    * binaire dans Redis : uniquement la clé R2 ; le worker télécharge puis
-   * attache (fail-soft : envoi sans PJ si R2 indisponible).
+   * attache. FAIL-HARD : une pièce introuvable arrête l'envoi (nouvelles tentatives), parce
+   * que le gabarit affirme « le document est joint ».
+   *
+   * `facultative` (2026-11-25, champ FACULTATIF) : pièce que le gabarit ne promet pas (annexes
+   * de l'e-mail « contrat signé » d'un apporteur). Introuvable, illisible ou trop lourde à
+   * l'envoi, l'e-mail part sans elle ; c'est journalisé et signalé. Un worker qui ne connaît pas
+   * ce champ exige la pièce, comme avant.
    */
-  attachments?: Array<{ filename: string; r2Key: string; contentType?: string }>;
+  attachments?: Array<{
+    filename: string;
+    r2Key: string;
+    contentType?: string;
+    facultative?: boolean;
+  }>;
   /**
    * Objet FORCÉ — lot 2 (2026-09-02). Posé uniquement quand l'admin a modifié
    * l'objet dans la corbeille de validation. Le worker le préfère à l'objet
@@ -408,4 +554,18 @@ export interface SiteRouteDiscoveryJobData {
 
 export interface SiteRouteGscJobData {
   tick: string;
+}
+
+/**
+ * Pages des collaborateurs — file `equipe-textes`. Charge sans contenu ni nom ; `tache` libre :
+ * `ameliorer`, `similarite`, `examiner`, `reprendre`, et (connues du worker, pas encore émises par
+ * l'application) `chef` et `analyse_locale` ; une valeur inconnue est journalisée et ignorée.
+ */
+export const EQUIPE_TEXTES_QUEUE_NAME = "equipe-textes";
+
+export interface EquipeTextesJobData {
+  readonly tache: string;
+  readonly ameliorationId: string;
+  /** Tâches `examiner` / `reprendre` : l'examen à traiter (l'émetteur pose aussi `ameliorationId` à la même valeur). */
+  readonly examenId?: string;
 }

@@ -49,11 +49,7 @@ export const SAVENAY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Savenay et nord estuaire Loire ?",
-      a: "Oui, Axion-IA intervient à Savenay et tout le nord estuaire de la Loire (Campbon, Lavau-sur-Loire, Prinquiau, Pontchâteau). Nos consultants viennent de Nantes (20 min TER gare Savenay) ou Saint-Nazaire (15 min TER).",
-    },
-    {
-      q: "La gare TGV de Savenay facilite-t-elle les missions ?",
-      a: "Oui, la gare TGV de Savenay permet à nos consultants de venir directement de Paris en 2h40 sans changement (ligne TGV Paris-Le Croisic). Idéal pour les missions nécessitant une expertise nationale rapide.",
+      a: "Oui, Axion-IA intervient à Savenay et tout le nord estuaire de la Loire (Campbon, Lavau-sur-Loire, Prinquiau, Pontchâteau). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles du bocage ?",
@@ -65,7 +61,11 @@ export const SAVENAY_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les PME tertiaires et services ?",
-      a: "Oui, nous accompagnons les PME tertiaires installées à Savenay et nord estuaire sur leurs cas IA : automatisation processus, classification documents, agents conversationnels, reporting automatisé. Gare TGV = accès rapide consultants.",
+      a: "Oui, nous accompagnons les PME tertiaires installées à Savenay et nord estuaire sur leurs cas IA : automatisation processus, classification documents, agents conversationnels, reporting automatisé.",
+    },
+    {
+      q: "Quel délai pour recevoir un devis à Savenay ?",
+      a: "Devis et calendrier fournis en 48 h, après un premier échange de cadrage.",
     },
   ],
 };

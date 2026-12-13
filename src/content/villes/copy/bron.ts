@@ -18,9 +18,9 @@ export const BRON_COPY: VilleCopy = {
   ecosystemEn:
     "Bron, intégrée à la Métropole de Lyon, structure son économie autour de l'aéroport d'affaires Lyon-Bron, du pôle universitaire (Lyon 2) et de la proximité immédiate du grand hôpital Édouard Herriot. Le tissu local associe PME tertiaires et services, professionnels de santé, commerce de détail, petites industries et logistique de l'est lyonnais. Ces TPE et PME, prises dans une concurrence métropolitaine forte, gagnent à automatiser leurs tâches répétitives pour libérer du temps à forte valeur.",
   distancesFr:
-    "Bron est à 8 km du centre de Lyon et de la gare Part-Dieu (15 min en T2/T5), à 15 km de l'aéroport Lyon-Saint-Exupéry et dispose de son propre aéroport d'affaires, Lyon-Bron. Nos consultants se déplacent depuis Lyon sur tout l'est métropolitain : Villeurbanne, Vénissieux, Chassieu, Saint-Priest et Décines.",
+    "Bron est à 8 km du centre de Lyon et de la gare Part-Dieu (15 min en T2/T5), à 15 km de l'aéroport Lyon-Saint-Exupéry et dispose de son propre aéroport d'affaires, Lyon-Bron. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
-    "Bron est à 8 km du centre de Lyon et de la gare Part-Dieu (15 min en T2/T5), à 15 km de l'aéroport Lyon-Saint-Exupéry et dispose de son propre aéroport d'affaires, Lyon-Bron. Nos consultants se déplacent depuis Lyon sur tout l'est métropolitain : Villeurbanne, Vénissieux, Chassieu, Saint-Priest et Décines.",
+    "Bron est à 8 km du centre de Lyon et de la gare Part-Dieu (15 min en T2/T5), à 15 km de l'aéroport Lyon-Saint-Exupéry et dispose de son propre aéroport d'affaires, Lyon-Bron. Nous intervenons partout en France, sur place ou à distance.",
   topSectorsNaf: [
     "PME tertiaires & services",
     "Santé humaine",
@@ -132,7 +132,7 @@ export const BRON_COPY: VilleCopy = {
           },
           {
             q: "Quel est le délai pour recevoir un devis et où vous déplacez-vous ?",
-            a: "Devis à partir de 24-48 h selon la complexité du projet. Nos consultants interviennent sur site à Bron et dans tout l'est de la Métropole — Villeurbanne, Vénissieux, Chassieu, Saint-Priest, Décines — à environ 15 minutes du centre de Lyon par les tramways T2/T5.",
+            a: "Devis à partir de 24-48 h selon la complexité du projet. Nos consultants interviennent sur site à Bron et dans tout l'est de la Métropole — Villeurbanne, Vénissieux, Chassieu, Saint-Priest et Décines.",
           },
         ],
         guarantees:
@@ -218,7 +218,7 @@ export const BRON_COPY: VilleCopy = {
           },
           {
             q: "How long for a quote and where do you travel?",
-            a: "Quote from 24-48 h depending on project complexity. Our consultants work on site in Bron and across the whole east of the Métropole — Villeurbanne, Vénissieux, Chassieu, Saint-Priest, Décines — about 15 minutes from central Lyon via the T2/T5 tramways.",
+            a: "Quote from 24-48 h depending on project complexity. Axion-IA works anywhere in France, on site or remotely, including in Bron.",
           },
         ],
         guarantees:
@@ -230,7 +230,7 @@ export const BRON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Bron et dans l'est lyonnais ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Bron et de tout l'est de la Métropole (Villeurbanne, Vénissieux, Chassieu, Saint-Priest). Nos consultants viennent de Lyon, à 15 min.",
+      a: "Oui, Axion-IA accompagne les TPE et PME de Bron et de tout l'est de la Métropole (Villeurbanne, Vénissieux, Chassieu, Saint-Priest). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professionnels de santé près de l'hôpital Édouard Herriot ?",
@@ -245,8 +245,8 @@ export const BRON_COPY: VilleCopy = {
       a: "Audit sur place, journée de formation sur site et coaching 1-to-1. Nous adaptons les formats aux TPE locales, des commerces aux prestataires de l'aviation d'affaires.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ?",
-      a: "Bron étant dans la Métropole, nos consultants sont sur place en 15 min depuis le centre de Lyon.",
+      q: "Comment se déroule une mission à Bron ?",
+      a: "Oui, Axion-IA intervient à Bron et dans toute la Métropole de Lyon. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

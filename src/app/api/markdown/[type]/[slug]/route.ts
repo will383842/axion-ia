@@ -8,7 +8,7 @@
  *
  * URL canonique : `/api/markdown/{type}/{slug}`
  *   - type : "blog" | "actualites" | "guides" | "cas-concrets" | "centre-aide"
- *            | "faq" | "glossaire"
+ *            | "faq" | "glossaire" | "connaissances"
  *   - slug : slug FR canonique
  *
  * Découvrabilité : les pages HTML correspondantes émettent un
@@ -37,10 +37,13 @@
  * Sitemap : non listé (sert d'alternate format, pas de URL canonique).
  */
 
+import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
+import { reponseConditionnelle } from "@/lib/http/lecture-conditionnelle";
+import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 
 interface RouteParams {
@@ -61,6 +64,7 @@ const ALLOWED_TYPES = new Set([
   "centre-aide",
   "faq",
   "glossaire",
+  "connaissances",
 ]);
 
 interface MarkdownContent {
@@ -69,6 +73,8 @@ interface MarkdownContent {
   readonly body: string;
   readonly updatedAt: Date;
   readonly canonicalSegment: string;
+  /** H3 : la page HTML est indexable. Sinon aucune version Markdown (404), jamais un 200. */
+  readonly indexable: boolean;
 }
 
 /**
@@ -115,6 +121,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       body: translation.bodyText ?? translation.body,
       updatedAt: translation.updatedAt,
       canonicalSegment: type,
+      indexable: paliersIndexable(translation.article.indexationTier),
     };
   }
 
@@ -137,10 +144,13 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       body: translation.bodyText ?? translation.body,
       updatedAt: translation.updatedAt,
       canonicalSegment: "guides",
+      indexable: paliersIndexable(translation.article.indexationTier),
     };
   }
 
   if (type === "cas-concrets") {
+    // Cas concrets éteints (2026-11-08) : cas inventés, 404.
+    if (!CAS_CONCRETS_AFFICHES) return null;
     // 🔴 CORRIGÉ 2026-08-15 (GEO-039) — cette branche lisait
     // `CaseStudyTranslation.bodyText ?? .body`. Ces deux colonnes N'EXISTENT PAS
     // sur ce modèle (cf. `schema.prisma` : `problem` / `solution` +
@@ -168,6 +178,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       body,
       updatedAt: new Date(cs.datePublished ?? SITE_EDITORIAL_DATE),
       canonicalSegment: "cas-concrets",
+      indexable: true,
     };
   }
 
@@ -192,24 +203,58 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       // publique déclare dans son JSON-LD `Article`.
       updatedAt: new Date(SITE_EDITORIAL_DATE),
       canonicalSegment: "centre-aide",
+      indexable: true,
     };
   }
 
   if (type === "glossaire") {
     // GEO-038 — même source que `/glossaire/[slug]` : le SSOT fichier
     // `glossary-extension` (aucun appel DB, donc insensible au stub de build).
-    const { getGlossaryTermBySlug } = await import("@/content/glossary-extension");
+    const { getGlossaryTermBySlug, GLOSSARY_UPDATED_ISO, isGlossaryTermIndexable } =
+      await import("@/content/glossary-extension");
     const term = getGlossaryTermBySlug(slug);
     if (!term) return null;
-    const exemples = term.examples.map((e) => `<p>${e}</p>`).join("\n");
     const alias =
       term.aliases.length > 0 ? `<p>Aussi appelé : ${term.aliases.join(", ")}.</p>` : "";
     return {
       title: term.term,
       excerpt: null,
-      body: [`<p>${term.fr}</p>`, alias, exemples].filter(Boolean).join("\n"),
-      updatedAt: new Date(SITE_EDITORIAL_DATE),
+      body: [
+        `<p>${term.definition}</p>`,
+        `<h2>Comment ça marche</h2>`,
+        `<p>${term.fonctionnement}</p>`,
+        `<h2>Exemple dans une PME</h2>`,
+        `<p>${term.exemple}</p>`,
+        `<h2>Erreur fréquente ou limite</h2>`,
+        `<p>${term.limite}</p>`,
+        alias,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      updatedAt: new Date(GLOSSARY_UPDATED_ISO),
       canonicalSegment: "glossaire",
+      indexable: isGlossaryTermIndexable(slug),
+    };
+  }
+
+  if (type === "connaissances") {
+    // GEO V2-18 — base de connaissances : même lecteur que
+    // `/connaissances/[slug]` (triple filtre public : publiée, audience et
+    // confidentialité publiques, embargo respecté). Un brouillon ou une fiche
+    // interne répond donc 404, jamais du Markdown. Aucun accès base au build :
+    // la route est dynamique (lecture à la requête) et le lecteur est fail-soft
+    // (stub.invalid → null → 404).
+    const { fetchPublicKbBySlug } = await import("@/lib/knowledge/public-fetch");
+    const { sanitizeTiptapHtml } = await import("@/lib/knowledge/tiptap-sanitize");
+    const entry = await fetchPublicKbBySlug(slug);
+    if (!entry) return null;
+    return {
+      title: entry.title,
+      excerpt: entry.excerpt,
+      body: sanitizeTiptapHtml(entry.body),
+      updatedAt: entry.updatedAt,
+      canonicalSegment: "connaissances",
+      indexable: true,
     };
   }
 
@@ -225,9 +270,8 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
     // On lit désormais la MÊME source que la page. La table Prisma reste
     // interrogée en second pour récupérer un `updatedAt` réel quand la Q/R en
     // a un ; sinon on retombe sur la date de révision éditoriale.
-    const { listFaqs } = await import("@/lib/knowledge/readers");
-    const faqs = await listFaqs();
-    const entry = faqs.find((f) => f.slug === slug);
+    const { getFaqBySlug, isFaqItemIndexable } = await import("@/lib/knowledge/readers");
+    const entry = await getFaqBySlug(slug);
     if (!entry) return null;
 
     const dbRow = await prisma.fAQ.findFirst({ where: { slug }, select: { updatedAt: true } });
@@ -237,6 +281,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       body: entry.answerFr,
       updatedAt: dbRow?.updatedAt ?? new Date(entry.reviewedAt ?? FAQ_MARKDOWN_FALLBACK_DATE),
       canonicalSegment: "faq",
+      indexable: isFaqItemIndexable(entry),
     };
   }
 
@@ -277,7 +322,7 @@ Provider: Axion-IA (France, EU)
 `;
 }
 
-export async function GET(_req: NextRequest, ctx: RouteParams): Promise<Response> {
+export async function GET(req: NextRequest, ctx: RouteParams): Promise<Response> {
   const { type, slug } = await ctx.params;
 
   if (!ALLOWED_TYPES.has(type)) {
@@ -291,19 +336,29 @@ export async function GET(_req: NextRequest, ctx: RouteParams): Promise<Response
     // Audit Qualiopi du 16/10/2026 — même réécriture que les pages publiques
     // (articles et FAQ EN BASE), selon l'interrupteur : cf. `affirmations-en-base.ts`.
     const content = neutraliserSelonInterrupteur(await loadContent(type, slug));
-    if (!content) {
+    // H3 : une page noindex n'a pas de version Markdown (404, pas de 200 même noindex).
+    if (!content || !content.indexable) {
       return new Response(`Not found: /${type}/${slug}`, {
         status: 404,
         headers: { "Content-Type": "text/plain; charset=utf-8" },
       });
     }
     const body = buildMarkdown(content, slug, type);
-    return new Response(body, {
+    // H6 : ETag (empreinte du corps servi) → 304 pour Googlebot et pour la revalidation de
+    // Cloudflare. Last-Modified est publié mais NON honoré seul : `updatedAt` retombe parfois sur
+    // une date éditoriale de repli, et le corps dépend de prix résolus à la volée.
+    return reponseConditionnelle(req, body, {
+      modifieeLe: content.updatedAt,
       headers: {
         "Content-Type": "text/markdown; charset=utf-8",
         "Cache-Control":
           "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=604800",
         "X-Content-Type-Options": "nosniff",
+        // GEO V2-18 — la version Markdown est un format alternatif, jamais une
+        // page à indexer : le canonical pointe vers la page HTML, et l'indexation
+        // de la ressource Markdown elle-même est refusée (tous types).
+        Link: `<${SITE_URL}/fr/${content.canonicalSegment}/${slug}>; rel="canonical"`,
+        "X-Robots-Tag": "noindex",
       },
     });
   } catch (err) {

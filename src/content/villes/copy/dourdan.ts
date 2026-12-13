@@ -49,7 +49,7 @@ export const DOURDAN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Dourdan et sud Essonne ?",
-      a: "Oui, Axion-IA intervient à Dourdan et tout le sud Essonne-Hurepoix (Étampes à 15 min, Arpajon à 20 min). Gare RER C Dourdan terminus, Paris à 50 min.",
+      a: "Oui, Axion-IA intervient à Dourdan et dans tout le sud Essonne-Hurepoix (Étampes, Arpajon).",
     },
     {
       q: "Travaillez-vous avec les commerçants du centre historique ?",
@@ -64,8 +64,8 @@ export const DOURDAN_COPY: VilleCopy = {
       a: "Audit IA (Sur place {{price:audit-flash|flat}} à Stratégique), interventions sur site, implémentation IA (agents conversationnels, automatisations métier), coaching 1-to-1 dirigeants, plateformes web/SaaS IA sur mesure.",
     },
     {
-      q: "Comment se déroule une mission depuis Paris ?",
-      a: "RER C Dourdan terminus direct depuis Paris (50 min). Arpajon à 20 min. Orly à 35 min. Nos consultants se déplacent sur site.",
+      q: "Comment se déroule une mission à Dourdan ?",
+      a: "Nous intervenons sur site, dans vos locaux à Dourdan, ou à distance.",
     },
   ],
 };

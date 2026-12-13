@@ -14,9 +14,9 @@ export const CADAUJAC_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cadaujac (33). Nous accompagnons TPE et PME du sud bordelais : vignerons des Graves et Pessac-Léognan, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   seoHook: "viticulture graves & services personne",
   ecosystemFr:
-    "Cadaujac est une commune viticole des Graves, en limite sud de Bordeaux Métropole. Vignoble AOC Pessac-Léognan et Graves, tissu TPE artisanat BTP en croissance, commerces et professions libérales. Proximité Léognan, Villenave-d'Ornon et A62.",
+    "Cadaujac est une commune viticole des Graves, en limite sud de Bordeaux Métropole. Vignoble AOC Pessac-Léognan et Graves, tissu TPE artisanat BTP en croissance, commerces et professions libérales. Proximité de Léognan et de Villenave-d'Ornon.",
   ecosystemEn:
-    "Cadaujac est une commune viticole des Graves, en limite sud de Bordeaux Métropole. Vignoble AOC Pessac-Léognan et Graves, tissu TPE artisanat BTP en croissance, commerces et professions libérales. Proximité Léognan, Villenave-d'Ornon et A62.",
+    "Cadaujac est une commune viticole des Graves, en limite sud de Bordeaux Métropole. Vignoble AOC Pessac-Léognan et Graves, tissu TPE artisanat BTP en croissance, commerces et professions libérales. Proximité de Léognan et de Villenave-d'Ornon.",
   distancesFr:
     "Bordeaux centre à 20 min (A62/rocade). Léognan à 10 min. Gare Bordeaux Saint-Jean à 25 min. Aéroport Bordeaux-Mérignac à 30 min.",
   distancesEn:
@@ -49,7 +49,7 @@ export const CADAUJAC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Cadaujac ?",
-      a: "Oui, Axion-IA intervient à Cadaujac et dans les Graves (Léognan, Martillac, Villenave-d'Ornon). Nos consultants se déplacent depuis Bordeaux (20 min) ou Paris (TGV 2h).",
+      a: "Oui, Axion-IA intervient à Cadaujac et dans les Graves (Léognan, Martillac, Villenave-d'Ornon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Cadaujac  ?",
@@ -65,7 +65,7 @@ export const CADAUJAC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Cadaujac ?",
-      a: "Nos consultants interviennent dans vos locaux ou en visio. Depuis Bordeaux centre (20 min). Livrables documentés, tarifs publics.",
+      a: "Nos consultants interviennent dans vos locaux ou en visio. Nous intervenons partout en France, sur place ou à distance. Livrables documentés, tarifs publics.",
     },
   ],
 };

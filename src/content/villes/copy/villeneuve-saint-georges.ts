@@ -228,15 +228,15 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs Axion-IA à Villeneuve-Saint-Georges ?",
-      a: "Tarifs publics : Audit sur place 4h dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, implémentation ou 1-to-1 dès {{price:intervention-dirigeants|flat}}. Grille identique partout en France, sans surcoût caché de déplacement.",
+      a: "Tarifs publics : Audit sur place 4h dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, implémentation ou 1-to-1 dès {{price:intervention-dirigeants|flat}}.",
     },
     {
       q: "Quels délais pour une intervention à Villeneuve-Saint-Georges ?",
-      a: "Nous intervenons sur site à Villeneuve-Saint-Georges dans les 5 jours ouvrés après validation de la mission. Les deux gares du RER D et la RN6 facilitent la planification.",
+      a: "Nous intervenons sur site à Villeneuve-Saint-Georges dans les 5 jours ouvrés après validation de la mission.",
     },
     {
-      q: "Quelles communes proches couvrez-vous depuis Villeneuve-Saint-Georges ?",
-      a: "Depuis Villeneuve-Saint-Georges, nous couvrons les communes limitrophes : Choisy-le-Roi, Crosne, Montgeron, Orly, Valenton, Vigneux-sur-Seine et Villeneuve-le-Roi (séparée par la Seine).",
+      q: "Quelles communes autour de Villeneuve-Saint-Georges couvrez-vous ?",
+      a: "Nous couvrons les communes limitrophes de Villeneuve-Saint-Georges : Choisy-le-Roi, Crosne, Montgeron, Orly, Valenton, Vigneux-sur-Seine et Villeneuve-le-Roi (séparée par la Seine). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Villeneuve-Saint-Georges ?",
@@ -248,7 +248,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
     },
     {
       q: "Vous déplacez-vous sur site à Villeneuve-Saint-Georges ?",
-      a: "Oui, notre équipe se déplace directement à Villeneuve-Saint-Georges pour audits, interventions et implémentations. Les deux gares RER D et la proximité de la RN6 et de Paris-Orly rendent l'accès simple.",
+      a: "Oui, notre équipe se déplace directement à Villeneuve-Saint-Georges pour audits, interventions et implémentations. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

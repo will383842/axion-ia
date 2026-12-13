@@ -29,12 +29,17 @@ const STATIC_LEGACY_REDIRECTS: ReadonlyMap<string, string> = new Map([
   // Audit — anciens slugs.
   ["/audit/flash", "/audit/tpe-1-jour"],
   ["/audit/process", "/audit/cible"],
+  // 2026-11 — pages en doublon retirées (301 aussi dans next.config pour les formes préfixées).
+  ["/formations/entreprise", "/formations"],
+  ["/formations/tarifs", "/tarifs"],
   // Tunnel apporteurs — `/facebook` renommé `/apporteur-affaires` (2026-09-04).
   // Forme NON préfixée : c'est celle qui circulait dans les publicités Meta
   // (`axion-ia.com/facebook`). Sans cette entrée, elle ferait 2 sauts
   // (`/facebook` → `/fr/facebook` → `/fr/apporteur-affaires`).
   ["/facebook", "/apporteur-affaires"],
-  ["/facebook/merci", "/apporteur-affaires/merci"],
+  ["/facebook/merci", "/appel/apporteur"],
+  // 2026-12-03 (fiche L5) : page merci du formulaire court retirée → réservation en visio.
+  ["/apporteur-affaires/merci", "/appel/apporteur"],
   // Fusion codage-developpement → sites-web-augmentes.
   ["/codage-developpement/web-digital", "/sites-web-augmentes"],
   ["/codage-developpement", "/sites-web-augmentes"],
@@ -55,6 +60,35 @@ const STATIC_LEGACY_REDIRECTS: ReadonlyMap<string, string> = new Map([
   ["/interventions/conference-pleniere", "/formations"],
   ["/interventions/conference-keynote", "/formations"],
   ["/interventions/atelier-ia-cible", "/formations"],
+  // Blog — slugs fusionnés (miroir des redirections `/:locale/blog/<slug>` de next.config).
+  // Search Console 28/11/2026 : des adresses /blog/<slug> SANS /fr reçoivent encore des
+  // impressions ; sans cette carte elles faisaient 2 sauts (/blog/x → /fr/blog/x → /fr/blog/y).
+  ["/blog/cours-ia-grenoble-entreprise", "/blog/cours-ia-grenoble-entreprise-faq"],
+  ["/blog/chatbot-ia-grenoble-entreprise", "/blog/chatbot-ia-grenoble-entreprise-guide"],
+  ["/blog/coaching-ia-dirigeants-grenoble", "/blog/coaching-ia-dirigeant-grenoble"],
+  [
+    "/blog/formation-intelligence-artificielle-grenoble-pme",
+    "/blog/formation-intelligence-artificielle-entreprise-grenoble",
+  ],
+  [
+    "/blog/formation-prompt-engineering-grenoble",
+    "/blog/formation-intelligence-artificielle-entreprise-grenoble",
+  ],
+  ["/blog/audit-ia-grenoble-guide", "/blog/cabinet-audit-ia-grenoble-faq"],
+  [
+    "/blog/audit-intelligence-artificielle-grenoble-entreprise",
+    "/blog/cabinet-audit-ia-grenoble-faq",
+  ],
+  [
+    "/blog/audit-intelligence-artificielle-grenoble-entreprise-faq",
+    "/blog/cabinet-audit-ia-grenoble-faq",
+  ],
+  ["/blog/mentor-ia-dirigeant-grenoble", "/blog/mentor-ia-dirigeant-auvergne-rhone-alpes-grenoble"],
+  [
+    "/blog/mentor-ia-dirigeant-auvergne-rhone-alpes",
+    "/blog/mentor-ia-dirigeant-auvergne-rhone-alpes-grenoble",
+  ],
+  ["/blog/glossaire/formation-ia-colombes", "/blog/formation-ia-colombes"],
   // Formats Claude 1-to-1 retirés → prestation équivalente.
   ["/interventions/claude-dirigeant", "/interventions/dirigeant-vision-strategique"],
   ["/interventions/claude-implementation-individuel", "/interventions/coaching-decouverte"],

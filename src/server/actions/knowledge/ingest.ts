@@ -21,7 +21,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { detectPii } from "@/lib/knowledge/pii-scan";
-import { checkTranslationBannedWords } from "@/lib/knowledge/banned-words";
+import { ficheDestineeAuPublic, verifierDoctrineTraduction } from "@/lib/knowledge/banned-words";
 import { validateAltText } from "@/lib/knowledge/alt-text-validation";
 import { runHeuristicGates } from "@/lib/knowledge/quality-gates";
 import {
@@ -78,6 +78,13 @@ const KILL_SWITCH_DEFAULT_REVIEW = process.env.KB_AUTO_PUBLISH !== "true"; // de
  * Idempotent via `idempotencyKey`. Retourne `accepted=false` si rejet quality/PII/dedup/banned.
  */
 export async function ingestEntry(payload: IngestPayload): Promise<IngestResult> {
+  // ----- 0. Origine réservée -----
+  // « methode-import » est l'ancre d'origine de la couche Méthode : seul l'import du corpus
+  // peut la poser. Un appel d'ingestion ne doit jamais pouvoir la falsifier.
+  if (payload.source.factoryId === "methode-import") {
+    return { accepted: false, status: "rejected", rejectReason: "factory_id_reserve" };
+  }
+
   // ----- 1. Idempotency check -----
   const existing = await prisma.knowledgeIngestRequest.findUnique({
     where: { idempotencyKey: payload.idempotencyKey },
@@ -102,16 +109,24 @@ export async function ingestEntry(payload: IngestPayload): Promise<IngestResult>
   });
 
   // ----- 2. Banned words gate -----
-  const bannedCheck = checkTranslationBannedWords({
-    title: payload.title,
-    excerpt: payload.excerpt ?? null,
-    body: payload.body,
-    bodyText: payload.bodyText ?? null,
-  });
+  // On contrôle la destination DEMANDÉE (public par défaut), pas le « team » de la
+  // file de relecture : sinon il suffirait d'être en relecture pour passer.
+  const bannedCheck = ficheDestineeAuPublic({
+    audience: payload.audience ?? "public",
+    confidentiality: payload.confidentiality ?? "public",
+  })
+    ? verifierDoctrineTraduction({
+        title: payload.title,
+        excerpt: payload.excerpt ?? null,
+        body: payload.body,
+        bodyText: payload.bodyText ?? null,
+      })
+    : { valid: true as const, fieldViolations: [] };
   if (!bannedCheck.valid) {
     await rejectIngest(
       payload.idempotencyKey,
-      `Banned words: ${bannedCheck.fieldViolations.map((v) => v.field).join(", ")}`,
+      bannedCheck.reason ??
+        `Banned words: ${bannedCheck.fieldViolations.map((v) => v.field).join(", ")}`,
     );
     return { accepted: false, status: "rejected", rejectReason: "banned_words" };
   }

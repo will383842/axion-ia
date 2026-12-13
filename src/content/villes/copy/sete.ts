@@ -10,9 +10,9 @@ export const SETE_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA intervient à Sète (45 337 habitants, Hérault), ville singulière enclavée entre la Méditerranée et l'étang de Thau, à 37 km de Montpellier. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas de no-code) pour le tissu portuaire (pêche, conchyliculture, transports maritimes), le tourisme et la restauration, et les activités viticoles environnantes, dans une agglomération (Sète Agglopôle Méditerranée, 95 662 habitants) reliée à Marseillan par un lido de 12 km.",
   directAnswerFr:
-    "À Sète, Axion-IA accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) de l'agglopôle : pêcheurs, conchyliculteurs de l'étang de Thau, transitaires du port (commerce, pêche, plaisance), hôteliers-restaurateurs du front de mer, viticulteurs et agences immobilières. Nous nous déplaçons par la gare de Sète (TGV, Intercités, TER Occitanie) et l'autoroute A9. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché et sans no-code.",
+    "À Sète, Axion-IA accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) de l'agglopôle : pêcheurs, conchyliculteurs de l'étang de Thau, transitaires du port (commerce, pêche, plaisance), hôteliers-restaurateurs du front de mer, viticulteurs et agences immobilières. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché et sans no-code.",
   directAnswerEn:
-    "À Sète, Axion-IA accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) de l'agglopôle : pêcheurs, conchyliculteurs de l'étang de Thau, transitaires du port (commerce, pêche, plaisance), hôteliers-restaurateurs du front de mer, viticulteurs et agences immobilières. Nous nous déplaçons par la gare de Sète (TGV, Intercités, TER Occitanie) et l'autoroute A9. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché et sans no-code.",
+    "À Sète, Axion-IA accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) de l'agglopôle : pêcheurs, conchyliculteurs de l'étang de Thau, transitaires du port (commerce, pêche, plaisance), hôteliers-restaurateurs du front de mer, viticulteurs et agences immobilières. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché et sans no-code.",
   seoHook: "port de Sète & conchyliculture de Thau",
   ecosystemFr:
     "Le tissu économique sétois s'articule autour du port (commerce, pêche, plaisance), de la conchyliculture sur l'étang de Thau (huîtres et moules de Bouzigues), du tourisme balnéaire (lido de 12 km vers Marseillan), de la restauration de spécialités locales et de la viticulture. Sète Agglopôle Méditerranée fédère une unité urbaine de 95 662 habitants. Les communes membres incluent Frontignan, Marseillan, Bouzigues, Loupian, Mèze et Balaruc-les-Bains. Cette diversité TPE/PME maritime, agricole et touristique constitue un terrain unique pour des solutions IA codées sur mesure.",
@@ -129,7 +129,7 @@ export const SETE_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous dans les communes de Sète Agglopôle Méditerranée ?",
-            a: "Oui : Frontignan (Saipol, dépôt GDH/BP), Marseillan, Bouzigues, Loupian, Mèze (Le Corsaire de Thau) et Balaruc-les-Bains, soit l'unité urbaine d'environ 95 662 habitants, ainsi que l'aire montpelliéraine à 37 km. Accès par la gare TGV/Intercités/TER Occitanie et l'A9 ; kick-off et recette systématiquement en présentiel.",
+            a: "Oui. Nous intervenons à Sète et dans Sète Agglopôle Méditerranée : Frontignan (Saipol, dépôt GDH/BP), Marseillan, Bouzigues, Loupian, Mèze (Le Corsaire de Thau) et Balaruc-les-Bains, soit l'unité urbaine d'environ 95 662 habitants, ainsi que l'aire montpelliéraine. Le kick-off et la recette se font systématiquement en présentiel.",
           },
         ],
         guarantees:
@@ -231,11 +231,11 @@ export const SETE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Sète ?",
-      a: "Williams se déplace à Sète sous 5 à 7 jours ouvrés après brief (gare TGV/Intercités/TER directe, A9). Audit sur place livré en 4 heures sur site, implémentations entre 2 et 6 semaines selon le périmètre.",
+      a: "Williams intervient à Sète sous 5 à 7 jours ouvrés après brief. Audit sur place livré en 4 heures sur site, implémentations entre 2 et 6 semaines selon le périmètre.",
     },
     {
       q: "Axion-IA intervient-elle dans les communes autour de Sète ?",
-      a: "Oui, nous couvrons Sète Agglopôle Méditerranée (unité urbaine de 95 662 habitants) : Frontignan, Marseillan, Bouzigues, Loupian, Mèze et Balaruc-les-Bains, ainsi que l'aire montpelliéraine (37 km).",
+      a: "Oui, nous couvrons Sète Agglopôle Méditerranée (unité urbaine de 95 662 habitants) : Frontignan, Marseillan, Bouzigues, Loupian, Mèze et Balaruc-les-Bains, ainsi que l'aire montpelliéraine. Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Comment Axion-IA garantit la conformité RGPD à Sète ?",
@@ -246,8 +246,8 @@ export const SETE_COPY: VilleCopy = {
       a: "Les TPE et PME du port (pêche, transitaires, plaisance), les conchyliculteurs de l'étang de Thau (huîtres et moules de Bouzigues), les hôteliers-restaurateurs du lido et les viticulteurs environnants tirent un bénéfice direct des automatisations IA codées sur mesure.",
     },
     {
-      q: "Williams se déplace-t-il vraiment sur site à Sète ?",
-      a: "Oui, déplacement systématique sur site à Sète via la gare ferroviaire (TGV, Intercités, TER Occitanie) ou l'A9. Aucune mission initiale en distanciel : observation des processus réels dans vos locaux, du quai au comptoir.",
+      q: "Les missions à Sète se font-elles vraiment sur site ?",
+      a: "Oui, les missions se déroulent systématiquement sur site à Sète. Aucune mission initiale en distanciel : observation des processus réels dans vos locaux, du quai au comptoir.",
     },
   ],
 };

@@ -3,7 +3,7 @@
 // compare le nom du contrat aux personnes rattachées. Rendu dans un <Suspense> : la fiche
 // s'affiche sans attendre le registre.
 
-import { lireRegistre } from "@/features/apporteurs-reseau/annuaire";
+import { lireRegistreUneFois } from "@/features/apporteurs-reseau/registre-une-fois";
 import { verdictNomRegistre, type NiveauNom } from "@/features/apporteurs-reseau/nom-registre";
 
 const STYLE: Record<NiveauNom, string> = {
@@ -28,9 +28,9 @@ function Cadre({ niveau, children }: { niveau: NiveauNom | null; children: React
   return (
     <section
       aria-label="Le nom correspond-il à l'entreprise ?"
-      className={`flex flex-col gap-[var(--space-admin-1)] rounded-[var(--radius-admin-md)] border p-[var(--space-admin-3)] ${niveau ? STYLE[niveau] : STYLE.impossible}`}
+      className={`admin-carte flex min-w-0 flex-col gap-[var(--space-admin-1)] [overflow-wrap:anywhere] ${niveau ? STYLE[niveau] : STYLE.impossible}`}
     >
-      <h2 className="font-semibold">Le nom correspond-il à l&apos;entreprise ?</h2>
+      <h3 className="font-semibold">Le nom correspond-il à l&apos;entreprise ?</h3>
       {children}
     </section>
   );
@@ -50,7 +50,7 @@ export async function NomEtEntreprise({
   const identifiant = siret ?? siren;
   const v = verdictNomRegistre(
     { prenom, nom },
-    identifiant ? await lireRegistre(identifiant) : null,
+    identifiant ? await lireRegistreUneFois(siren, siret) : null,
   );
   return (
     <Cadre niveau={v.niveau}>

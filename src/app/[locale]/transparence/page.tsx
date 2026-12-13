@@ -2,7 +2,7 @@
  * Page /transparence — Hub IA Act EU 2026 (méta-cert AGENT 20 P0-2).
  *
  * Consolide la doctrine éparse :
- *  - `/equipe/manon` — persona éditoriale IA disclosed (portrait IA, AI Act art. 50)
+ *  - `/equipe/williams` — fiche de l’auteur signataire des articles
  *  - `/politique-confidentialite` §IA générative — base légale + droits RGPD art. 21
  *  - `/sous-processeurs` — liste exhaustive providers IA + DPA + cadre transfert
  *
@@ -16,7 +16,7 @@
  * Pas de DB, full server component, ISR statique 1j. Cf. ADR 0024.
  *
  * JSON-LD : WebPage (publisher Organization + datePublished + dateModified
- * SITE_EDITORIAL_DATE + speakable h1/FAQ) + FAQPage (via FaqAccordion). Lien retour
+ * date réelle de la route (`dateRoute`) + speakable h1/FAQ) + FAQPage (via FaqAccordion). Lien retour
  * symétrique vers /charte-editoriale.
  */
 
@@ -35,7 +35,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Link } from "@/i18n/navigation";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
-import { buildProductMetadata, buildWebPageJsonLd, SITE_EDITORIAL_DATE } from "@/lib/seo";
+import { buildProductMetadata, buildWebPageJsonLd } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -51,11 +51,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? "/transparence" : "/transparency",
     title: isFr
-      ? "Transparence IA — AI Act EU art. 50 · Axion-IA"
-      : "AI transparency — EU AI Act art. 50 · Axion-IA",
+      ? "Transparence sur l’usage de l’IA"
+      : "AI transparency — EU AI Act art. 50 · Axion-IA.com",
     description: isFr
-      ? "Contenus éditoriaux IA-assistés Axion-IA : politique de transparence conforme AI Act EU 2024/1689, persona Manon, sous-processeurs IA, droits RGPD."
-      : "Axion-IA AI-assisted editorial content: transparency policy under EU AI Act 2024/1689, Manon persona, AI sub-processors, GDPR rights.",
+      ? "Contenus IA-assistés d'Axion-IA.com : transparence AI Act EU 2024/1689, signature de l'auteur, sous-processeurs IA, droits RGPD."
+      : "Axion-IA.com AI-assisted content: transparency under EU AI Act 2024/1689, author byline, AI sub-processors, GDPR rights.",
     alternates: { fr: "/transparence", en: "/transparency" },
   });
 }
@@ -83,27 +83,27 @@ export default async function TransparencePage({ params }: Props) {
       icon: Sparkles,
       title: isFr ? "Contenus IA-assistés" : "AI-assisted content",
       body: isFr
-        ? "Une partie des contenus éditoriaux du site (articles signés Manon, fiches villes, FAQ, guides) est rédigée par des modèles d'IA générative (OpenAI GPT-4o pour la rédaction, Perplexity Sonar pour la vérification factuelle). Chaque contenu passe ensuite par des contrôles AUTOMATISÉS avant publication — vérification factuelle, contrôle éditorial et alignement doctrine, sans relecture humaine systématique."
-        : "Part of the site's editorial content (articles signed by Manon, city pages, FAQs, guides) is written by generative AI models (OpenAI GPT-4o for drafting, Perplexity Sonar for fact-checking). Each piece then goes through AUTOMATED checks before publication — fact-checking, editorial control and doctrine alignment, without systematic human review.",
+        ? "Une partie des contenus éditoriaux du site (articles signés Williams Jullin, fiches villes, FAQ, guides) est rédigée avec l'aide de modèles d'IA (OpenAI GPT-4o pour la rédaction, Perplexity Sonar pour la vérification factuelle). Chaque contenu passe ensuite par des contrôles AUTOMATISÉS avant publication — vérification factuelle, contrôle éditorial et alignement doctrine, sans relecture humaine systématique."
+        : "Part of the site's editorial content (articles signed by Williams Jullin, city pages, FAQs, guides) is written with the help of AI models (OpenAI GPT-4o for drafting, Perplexity Sonar for fact-checking). Each piece then goes through AUTOMATED checks before publication — fact-checking, editorial control and doctrine alignment, without systematic human review.",
       links: [
         {
-          href: "/equipe/manon",
+          href: "/equipe/williams",
           label: isFr
-            ? "Persona Manon (portrait IA disclosed)"
-            : "Manon persona (AI-disclosed portrait)",
+            ? "Williams Jullin, auteur signataire des articles"
+            : "Williams Jullin, signing author of the articles",
         },
       ],
     },
     {
       icon: Sparkles,
-      title: isFr ? "Persona Manon — détail éditorial" : "Manon persona — editorial detail",
+      title: isFr ? "Auteur signataire — détail éditorial" : "Signing author — editorial detail",
       body: isFr
-        ? "Manon est une persona éditoriale assistée par IA (et non une personne physique), explicitement présentée comme telle sur sa fiche /equipe/manon (portrait IA disclosed, doctrine v2.1). Sa voix est codifiée en SSOT versionné dans le repo : ton consultatif, accessible mais rigoureux, première personne du pluriel privilégiée. Sources prioritaires : INSEE, DARES, BPI France, France Num, ANSSI, CNIL, AI Act EUR-Lex. Vocabulaire canonique : « IA » (pas « AI »), « Machine Learning (ML) ». Mots interdits : « révolutionner », « disruptif », « next-gen », « game-changer », « magique », « révolutionnaire », « garanti ». Aucun prix en dur, aucun délai chiffré, aucun numéro de téléphone — contact@axion-ia.com uniquement. Cette persona est injectée dans le system prompt de chacun des 9 générateurs (blog-article, blog-from-keywords, blog-from-title, blog-from-rss, comparison, faq-standalone, guide-pilier, landing-ville, qa-derived) et fait l'objet d'un test de couverture vitest qui interdit toute régression silencieuse."
-        : "Manon is an AI-assisted editorial persona (not a physical person), explicitly disclosed on her /equipe/manon profile (AI-disclosed portrait, doctrine v2.1). Her voice is codified in a versioned SSOT in the repository: consultative tone, accessible yet rigorous, first-person plural preferred. Priority sources: INSEE, DARES, BPI France, France Num, ANSSI, CNIL, AI Act EUR-Lex. Canonical vocabulary: « IA » (not « AI »), « Machine Learning (ML) ». Forbidden words: « revolutionize », « disruptive », « next-gen », « game-changer », « magical », « guaranteed ». No hardcoded prices, no quantified delays, no phone number — contact@axion-ia.com only. This persona is injected into the system prompt of each of the 9 generators and is covered by a vitest test that prevents silent regressions.",
+        ? "Williams Jullin, fondateur d'Axion-IA.com, est l'auteur signataire des articles du site ; sa fiche est publiée sur /equipe/williams. La voix éditoriale des contenus est codifiée en SSOT versionné dans le repo : ton consultatif, accessible mais rigoureux, première personne du pluriel privilégiée. Sources prioritaires : INSEE, DARES, BPI France, France Num, ANSSI, CNIL, AI Act EUR-Lex. Vocabulaire canonique : « IA » (pas « AI »), « Machine Learning (ML) ». Mots interdits : « révolutionner », « disruptif », « next-gen », « game-changer », « magique », « révolutionnaire », « garanti ». Aucun prix en dur, aucun délai chiffré, aucun numéro de téléphone — contact@axion-ia.com uniquement. Cette voix est injectée dans le system prompt de chacun des 9 générateurs (blog-article, blog-from-keywords, blog-from-title, blog-from-rss, comparison, faq-standalone, guide-pilier, landing-ville, qa-derived) et fait l'objet d'un test de couverture vitest qui interdit toute régression silencieuse."
+        : "Williams Jullin, founder of Axion-IA.com, is the signing author of the site's articles; his profile is published at /equipe/williams. The editorial voice of the content is codified in a versioned SSOT in the repository: consultative tone, accessible yet rigorous, first-person plural preferred. Priority sources: INSEE, DARES, BPI France, France Num, ANSSI, CNIL, AI Act EUR-Lex. Canonical vocabulary: « IA » (not « AI »), « Machine Learning (ML) ». Forbidden words: « revolutionize », « disruptive », « next-gen », « game-changer », « magical », « guaranteed ». No hardcoded prices, no quantified delays, no phone number — contact@axion-ia.com only. This voice is injected into the system prompt of each of the 9 generators and is covered by a vitest test that prevents silent regressions.",
       links: [
         {
-          href: "/equipe/manon",
-          label: isFr ? "Fiche Manon complète" : "Full Manon profile",
+          href: "/equipe/williams",
+          label: isFr ? "Fiche de Williams Jullin" : "Williams Jullin profile",
         },
       ],
     },
@@ -176,7 +176,7 @@ export default async function TransparencePage({ params }: Props) {
           // cette question précise, sur une page dédiée à la transparence,
           // était l'écart le plus difficile à défendre de tout l'audit.
           answer:
-            "Pas systématiquement. Chaque contenu passe par des contrôles automatisés avant publication — vérification factuelle par un modèle tiers, contrôle éditorial et alignement avec notre charte. Une relecture humaine intervient sur les contenus sensibles et à la demande, mais elle n'est pas systématique sur l'ensemble de la production. Vous pouvez nous signaler toute erreur à contact@axion-ia.com : nous corrigeons sous 5 jours ouvrés.",
+            "Pas systématiquement. Chaque contenu passe par des contrôles automatisés avant publication (contrôle éditorial et alignement avec notre charte) ; les chiffres sont ensuite vérifiés par un modèle tiers après la mise en ligne. Une relecture humaine intervient lorsque ces contrôles bloquent un contenu, et sur signalement, mais elle n'est pas systématique sur l'ensemble de la production. Vous pouvez nous signaler toute erreur à contact@axion-ia.com : nous corrigeons sous 5 jours ouvrés.",
         },
       ]
     : [
@@ -201,13 +201,13 @@ export default async function TransparencePage({ params }: Props) {
           id: "supervision-humaine",
           question: "Is AI content reviewed by a human?",
           answer:
-            "Yes. Every AI-assisted content piece (Manon persona) is supervised by the Axion-IA team before publication: editorial review, factual verification and alignment with our editorial policy.",
+            "Not systematically. Every AI-assisted content piece (signed by Williams Jullin) goes through automated checks before publication (editorial review and alignment with our editorial policy); figures are then fact-checked by a third-party model after it goes live. Human review applies when those checks block a piece, and when an error is reported, but it is not systematic across all production.",
         },
       ];
 
   // Aligné sur /charte-editoriale : publisher Organization (défaut factory) +
   // dates (freshness AEO). datePublished = création du hub (ADR 0024) ;
-  // dateModified = SITE_EDITORIAL_DATE. isPartOf #website = défaut factory.
+  // dateModified calculé par la fabrique depuis `path` (même source que le sitemap). isPartOf #website = défaut factory.
   const webPageJsonLd = buildWebPageJsonLd({
     locale: locale as Locale,
     path: isFr ? "/transparence" : "/transparency",
@@ -215,7 +215,6 @@ export default async function TransparencePage({ params }: Props) {
     description: tagline,
     inLanguage: isFr ? "fr-FR" : "en-US",
     datePublished: "2026-05-18",
-    dateModified: SITE_EDITORIAL_DATE,
     about: {
       "@type": "Thing",
       name: "EU AI Act 2024/1689 transparency",

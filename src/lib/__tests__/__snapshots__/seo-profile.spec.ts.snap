@@ -1,0 +1,152 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`pages sans champ « profil » : sortie inchangée > instantané / 1`] = `
+{
+  "alternates": {
+    "canonical": "/fr",
+    "languages": {
+      "fr": "/fr",
+      "x-default": "/fr",
+    },
+  },
+  "description": "Formation et intégration de l'IA en entreprise.",
+  "openGraph": {
+    "description": "Formation et intégration de l'IA en entreprise.",
+    "images": [
+      {
+        "alt": "Axion-IA.com",
+        "height": 675,
+        "url": "http://localhost:3000/api/og?title=Axion-IA.com",
+        "width": 1200,
+      },
+    ],
+    "locale": "fr_FR",
+    "siteName": "Axion-IA",
+    "title": "Axion-IA.com",
+    "type": "website",
+    "url": "http://localhost:3000/fr",
+  },
+  "robots": {
+    "follow": true,
+    "googleBot": {
+      "follow": true,
+      "index": true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+    "index": true,
+  },
+  "title": {
+    "absolute": "Axion-IA.com",
+  },
+  "twitter": {
+    "card": "summary_large_image",
+    "description": "Formation et intégration de l'IA en entreprise.",
+    "images": [
+      "http://localhost:3000/api/og?title=Axion-IA.com",
+    ],
+    "title": "Axion-IA.com",
+  },
+}
+`;
+
+exports[`pages sans champ « profil » : sortie inchangée > instantané /blog/x 1`] = `
+{
+  "alternates": {
+    "canonical": "/fr/blog/x",
+    "languages": {
+      "fr": "/fr/blog/x",
+      "x-default": "/fr/blog/x",
+    },
+  },
+  "description": "Une description d'article assez longue pour servir de point de comparaison stable.",
+  "openGraph": {
+    "description": "Une description d'article assez longue pour servir de point de comparaison stable.",
+    "images": [
+      {
+        "alt": "Un article de blog",
+        "height": 675,
+        "url": "http://localhost:3000/api/og?title=Un%20article%20de%20blog",
+        "width": 1200,
+      },
+    ],
+    "locale": "fr_FR",
+    "siteName": "Axion-IA",
+    "title": "Un article de blog",
+    "type": "website",
+    "url": "http://localhost:3000/fr/blog/x",
+  },
+  "robots": {
+    "follow": true,
+    "googleBot": {
+      "follow": true,
+      "index": true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+    "index": true,
+  },
+  "title": "Un article de blog",
+  "twitter": {
+    "card": "summary_large_image",
+    "description": "Une description d'article assez longue pour servir de point de comparaison stable.",
+    "images": [
+      "http://localhost:3000/api/og?title=Un%20article%20de%20blog",
+    ],
+    "title": "Un article de blog",
+  },
+}
+`;
+
+exports[`pages sans champ « profil » : sortie inchangée > instantané /equipe/williams 1`] = `
+{
+  "alternates": {
+    "canonical": "/fr/equipe/williams",
+    "languages": {
+      "fr": "/fr/equipe/williams",
+      "x-default": "/fr/equipe/williams",
+    },
+  },
+  "description": "La page du fondateur.",
+  "openGraph": {
+    "description": "La page du fondateur.",
+    "images": [
+      {
+        "alt": "Williams Jullin, fondateur d'Axion-IA.com",
+        "height": 675,
+        "url": "http://localhost:3000/api/og?title=Williams%20Jullin%2C%20fondateur%20d'Axion-IA.com",
+        "width": 1200,
+      },
+    ],
+    "locale": "fr_FR",
+    "siteName": "Axion-IA",
+    "title": "Williams Jullin, fondateur d'Axion-IA.com",
+    "type": "website",
+    "url": "http://localhost:3000/fr/equipe/williams",
+  },
+  "robots": {
+    "follow": true,
+    "googleBot": {
+      "follow": true,
+      "index": true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+    "index": true,
+  },
+  "title": {
+    "absolute": "Williams Jullin, fondateur d'Axion-IA.com",
+  },
+  "twitter": {
+    "card": "summary_large_image",
+    "description": "La page du fondateur.",
+    "images": [
+      "http://localhost:3000/api/og?title=Williams%20Jullin%2C%20fondateur%20d'Axion-IA.com",
+    ],
+    "title": "Williams Jullin, fondateur d'Axion-IA.com",
+  },
+}
+`;

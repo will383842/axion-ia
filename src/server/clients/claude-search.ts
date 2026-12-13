@@ -13,6 +13,12 @@
  * Sprint External Links Database 2026-05-22 — fallback Claude.
  */
 
+import { ProviderError } from "../content-gen/providers/IProvider";
+import {
+  appelerAnthropicAvecCles,
+  diagnosticClesAnthropic,
+} from "../content-gen/providers/anthropic-rotation-partagee";
+
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_VERSION = "2023-06-01";
 const DEFAULT_TIMEOUT_MS = 60_000;
@@ -20,7 +26,13 @@ const DEFAULT_TIMEOUT_MS = 60_000;
 export interface ClaudeSearchOptions {
   readonly query: string;
   readonly systemPrompt?: string;
-  readonly model?: "claude-sonnet-4-6" | "claude-haiku-4-5-20251001" | "claude-opus-4-7";
+  readonly model?:
+    | "claude-sonnet-4-6"
+    | "claude-haiku-4-5-20251001"
+    | "claude-opus-4-7"
+    | "claude-sonnet-5-5"
+    | "claude-opus-5-5"
+    | "claude-haiku-5-5";
   readonly maxTokens?: number;
   readonly temperature?: number;
   readonly timeoutMs?: number;
@@ -101,22 +113,34 @@ export function extractUrlsFromText(text: string): string[] {
  * Appel unitaire Claude. Sans retry (orchestrateur batch gère).
  */
 export async function claudeSearch(opts: ClaudeSearchOptions): Promise<ClaudeSearchResult> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
+  // Rotation 1→2→3 (anthropic-keys.ts) : on ne dépend plus de la seule ANTHROPIC_API_KEY.
+  const diagnostic = diagnosticClesAnthropic();
+  if (diagnostic === "absente") {
     throw new ClaudeSearchError("ANTHROPIC_API_KEY not set", 401, false);
   }
-  if (apiKey.includes("stub.invalid")) {
+  if (diagnostic === "stub") {
     throw new ClaudeSearchError("ANTHROPIC_API_KEY is build-stub", 503, false);
   }
 
   const model = opts.model ?? "claude-sonnet-4-6";
+  // Prix inconnu (Haiku 5.5) : échec AVANT l'appel payant, pas au calcul du coût.
+  if (!hasKnownPrice(model)) {
+    throw new ClaudeSearchError(
+      `Claude : prix inconnu pour le modèle ${model} — appel refusé avant dépense`,
+      400,
+      false,
+    );
+  }
   const body: Record<string, unknown> = {
     model,
     max_tokens: opts.maxTokens ?? 2000,
     system: opts.systemPrompt ?? ANTI_HALLUCINATION_SYSTEM_PROMPT,
     messages: [{ role: "user", content: opts.query }],
   };
-  if (opts.temperature !== undefined) body.temperature = opts.temperature;
+  // Les modèles 5.5 REFUSENT `temperature` (400 invalid_request_error).
+  if (opts.temperature !== undefined && !SAMPLING_PARAM_REJECTING_MODELS.has(model)) {
+    body.temperature = opts.temperature;
+  }
 
   // Tool web_search natif Anthropic (server-side, 2025-03-05 version).
   // Coût supplémentaire : $10 / 1000 utilisations du tool.
@@ -137,25 +161,46 @@ export async function claudeSearch(opts: ClaudeSearchOptions): Promise<ClaudeSea
   const timeoutHandle = setTimeout(() => controller.abort(), opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
 
   try {
-    const res = await fetch(ANTHROPIC_API_URL, {
-      method: "POST",
-      headers: {
-        "x-api-key": apiKey,
-        "anthropic-version": ANTHROPIC_VERSION,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
-
-    if (!res.ok) {
-      const txt = await res.text();
-      const retryable = res.status === 429 || res.status >= 500;
-      throw new ClaudeSearchError(
-        `Claude ${res.status}: ${txt.slice(0, 200)}`,
-        res.status,
-        retryable,
-      );
+    // La vérification du statut est DANS l'appel : la rotation voit l'erreur avec son statut
+    // HTTP d'origine (400 « credit balance is too low » -> clé suivante ; 429/5xx -> aucune rotation).
+    let res: Response;
+    try {
+      res = await appelerAnthropicAvecCles(async (apiKey) => {
+        const r = await fetch(ANTHROPIC_API_URL, {
+          method: "POST",
+          headers: {
+            "x-api-key": apiKey,
+            "anthropic-version": ANTHROPIC_VERSION,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        });
+        if (!r.ok) {
+          const txt = await r.text();
+          const retryable = r.status === 429 || r.status >= 500;
+          throw new ClaudeSearchError(
+            `Claude ${r.status}: ${txt.slice(0, 200)}`,
+            r.status,
+            retryable,
+          );
+        }
+        return r;
+      });
+    } catch (e) {
+      // Toutes les clés épuisées ou refusées : erreur propre au module, sans nouvel essai.
+      // 401 si toutes sont refusées (authentification), sinon 402 (crédit, ou mixte).
+      if (
+        e instanceof ProviderError &&
+        (e as { toutesEpuisees?: unknown }).toutesEpuisees === true
+      ) {
+        const statut =
+          (e as { motifIndisponibilite?: unknown }).motifIndisponibilite === "authentification"
+            ? 401
+            : 402;
+        throw new ClaudeSearchError(`Claude : ${e.message}`, statut, false);
+      }
+      throw e;
     }
 
     const data = (await res.json()) as AnthropicResponse;
@@ -177,19 +222,34 @@ export async function claudeSearch(opts: ClaudeSearchOptions): Promise<ClaudeSea
   }
 }
 
+/** Modèles qui rejettent `temperature` (400). */
+const SAMPLING_PARAM_REJECTING_MODELS = new Set<string>(["claude-sonnet-5-5", "claude-opus-5-5"]);
+
+/** Prix explicitement inconnu (Haiku 5.5) -> false. */
+function hasKnownPrice(model: string): boolean {
+  return !model.startsWith("claude-haiku-5-5");
+}
+
 /**
- * Coût USD d'une query Claude (Sonnet 4.6 / Haiku 4.5).
+ * Coût USD d'une query Claude (Sonnet 4.6 / Haiku 4.5 / famille 5.5).
  */
 export function computeClaudeCost(
   model: string,
   tokensInput: number,
   tokensOutput: number,
 ): number {
-  const pricing: Record<string, { input: number; output: number }> = {
+  // `null` = prix inconnu (Haiku 5.5) : on échoue plutôt que d'inventer un chiffre.
+  const pricing: Record<string, { input: number; output: number } | null> = {
+    "claude-opus-5-5": { input: 4 / 1_000_000, output: 20 / 1_000_000 },
+    "claude-sonnet-5-5": { input: 2 / 1_000_000, output: 10 / 1_000_000 },
+    "claude-haiku-5-5": null,
     "claude-opus-4-7": { input: 15 / 1_000_000, output: 75 / 1_000_000 },
     "claude-sonnet-4-6": { input: 3 / 1_000_000, output: 15 / 1_000_000 },
     "claude-haiku-4-5-20251001": { input: 1 / 1_000_000, output: 5 / 1_000_000 },
   };
+  if (!hasKnownPrice(model)) {
+    throw new Error(`Claude : prix inconnu pour le modèle ${model} — calcul de coût refusé`);
+  }
   const rates = pricing[model] ?? pricing["claude-sonnet-4-6"];
   return tokensInput * rates!.input + tokensOutput * rates!.output;
 }

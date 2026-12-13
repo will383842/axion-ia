@@ -49,7 +49,7 @@ export const DIVATTE_SUR_LOIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Divatte-sur-Loire et vignoble nantais ?",
-      a: "Oui, Axion-IA intervient à Divatte-sur-Loire et tout le vignoble nantais est (Vallet, Le Loroux-Bottereau, La Chapelle-Heulin). Consultants depuis Nantes (25 min). Couverture complète Loire-Atlantique est.",
+      a: "Oui, Axion-IA intervient à Divatte-sur-Loire et tout le vignoble nantais est (Vallet, Le Loroux-Bottereau, La Chapelle-Heulin). Nous intervenons partout en France, sur place ou à distance. Couverture complète Loire-Atlantique est.",
     },
     {
       q: "Accompagnez-vous les viticulteurs et maraîchers ?",
@@ -65,7 +65,7 @@ export const DIVATTE_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention à Divatte-sur-Loire ?",
-      a: "Nos consultants se déplacent directement dans votre domaine, exploitation ou bureau à Divatte-sur-Loire. Depuis Nantes, 25 min de trajet. Formats demi-journée ou journée complète.",
+      a: "Axion IA intervient partout en France, sur site ou à distance. Nos consultants interviennent directement dans votre domaine, exploitation ou bureau à Divatte-sur-Loire. Formats demi-journée ou journée complète.",
     },
   ],
 };

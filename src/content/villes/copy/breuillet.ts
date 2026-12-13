@@ -14,9 +14,9 @@ export const BREUILLET_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Breuillet (91). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, professions libérales, exploitants agricoles de la vallée de la Renarde, indépendants et PME de services du sud Essonne. Audit sur place sur mesure.",
   seoHook: "commerce proximité & professions libérales",
   ecosystemFr:
-    "Breuillet est une commune résidentielle rurale du sud de l'Essonne, dans la vallée de la Renarde (affluent de l'Orge). Tissu économique mixte rural-péri-urbain : TPE artisans BTP, commerces de centre-bourg, professions libérales, exploitants agricoles (grandes cultures, maraîchage), PME tertiaires et services. Proximité de Dourdan et de la gare RER C d'Arpajon.",
+    "Breuillet est une commune résidentielle rurale du sud de l'Essonne, dans la vallée de la Renarde (affluent de l'Orge). Tissu économique mixte rural-péri-urbain : TPE artisans BTP, commerces de centre-bourg, professions libérales, exploitants agricoles (grandes cultures, maraîchage), PME tertiaires et services. Bassin économique de Dourdan et d'Arpajon.",
   ecosystemEn:
-    "Breuillet est une commune résidentielle rurale du sud de l'Essonne, dans la vallée de la Renarde (affluent de l'Orge). Tissu économique mixte rural-péri-urbain : TPE artisans BTP, commerces de centre-bourg, professions libérales, exploitants agricoles (grandes cultures, maraîchage), PME tertiaires et services. Proximité de Dourdan et de la gare RER C d'Arpajon.",
+    "Breuillet est une commune résidentielle rurale du sud de l'Essonne, dans la vallée de la Renarde (affluent de l'Orge). Tissu économique mixte rural-péri-urbain : TPE artisans BTP, commerces de centre-bourg, professions libérales, exploitants agricoles (grandes cultures, maraîchage), PME tertiaires et services. Bassin économique de Dourdan et d'Arpajon.",
   distancesFr:
     "Gare de Breuillet - Bruyères-le-Châtel (RER C) à 5 min. Paris Austerlitz à 50 min RER C. Aéroport Paris-Orly à 30 min voiture. Dourdan à 10 min. Arpajon à 15 min. Axe N20 vers Étampes et Orléans.",
   distancesEn:
@@ -49,7 +49,7 @@ export const BREUILLET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Breuillet et dans le sud de l'Essonne ?",
-      a: "Oui, Axion-IA intervient à Breuillet et tout le sud de l'Essonne (Dourdan, Arpajon, Saint-Chéron, Bruyères-le-Châtel, Ollainville). Nos consultants accèdent facilement à Breuillet via le RER C depuis Paris (50 min).",
+      a: "Oui, Axion-IA intervient à Breuillet et tout le sud de l'Essonne (Dourdan, Arpajon, Saint-Chéron, Bruyères-le-Châtel, Ollainville). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans de Breuillet ?",
@@ -64,8 +64,8 @@ export const BREUILLET_COPY: VilleCopy = {
       a: "Oui, notre Audit sur place de 4 heures est disponible à partir de {{price:audit-flash|flat}}, idéal pour les PME de Breuillet souhaitant un diagnostic rapide de leurs processus avant toute implémentation IA.",
     },
     {
-      q: "Comment se passe une mission à Breuillet depuis Paris ?",
-      a: "Nos consultants accèdent à Breuillet en 50 min via le RER C (gare de Breuillet - Bruyères-le-Châtel). Pour les multi-jours, hébergement local possible.",
+      q: "Comment se déroule une mission à Breuillet ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Breuillet, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -53,7 +53,7 @@ export const COMMENTRY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Commentry et dans le bassin de Montluçon ?",
-      a: "Oui, Axion-IA intervient à Commentry et tout le bassin montluçonnais (Montluçon à 15 min, Domérat, Désertines, Néris-les-Bains). Nos consultants viennent de Clermont-Ferrand, à 1h15.",
+      a: "Oui. Nous intervenons à Commentry et dans tout le bassin montluçonnais (Montluçon, Domérat, Désertines, Néris-les-Bains), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles ?",
@@ -68,8 +68,8 @@ export const COMMENTRY_COPY: VilleCopy = {
       a: "Agents conversationnels, automatisation de la prise de RDV, classification de dossiers et CRM augmentés. RGPD strict, sans dépendance imposée.",
     },
     {
-      q: "Comment se passe une mission depuis Clermont-Ferrand ?",
-      a: "Nos consultants se déplacent depuis Clermont-Ferrand en 1h15, ou en visio.",
+      q: "Comment se déroule une mission à Commentry ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Commentry, comme partout en France, ou à distance.",
     },
     {
       q: "Vos interventions sont-elles conformes au RGPD ?",

@@ -7,7 +7,7 @@
  * si le passage quotidien et un clic de la console se croisent.
  */
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 
 import { enqueueEmail } from "@/server/queue/queues";
 
@@ -39,7 +39,7 @@ export const envoyerEmailRecueil: PortEnvoi = async (d) => {
     );
     return { parti: r.enqueued === true, garePourValidation: r.garePourValidation === true };
   } catch (err) {
-    Sentry.captureException(err, { tags: { module: "qualiopi-recueil", rang: String(d.rang) } });
+    capturerException(err, { tags: { module: "qualiopi-recueil", rang: String(d.rang) } });
     return { parti: false, garePourValidation: false };
   }
 };

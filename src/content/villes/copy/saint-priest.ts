@@ -18,9 +18,9 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
   ecosystemEn:
     "Saint-Priest, au cœur de l'est de la métropole de Lyon, est un pôle industriel et logistique majeur. Son Parc Technologique de Lyon réunit PME tech, bureaux d'études et entreprises de services, tandis que ses zones d'activités concentrent sous-traitance mécanique, travail des métaux et plateformes logistiques. Le bassin profite de la proximité de grands industriels comme Bosch et Volvo (Renault Trucks). Ce maillage dense de petites structures, soumises à la pression de cadence de la filière industrielle, constitue une cible naturelle pour des automatisations IA à effet rapide.",
   distancesFr:
-    "Saint-Priest est reliée au centre de Lyon par le tramway T2, qui rejoint la Part-Dieu en une vingtaine de minutes. La rocade est et l'A43 desservent directement la commune, plaçant l'aéroport de Lyon-Saint-Exupéry à environ 15 km et la gare de Lyon-Part-Dieu, hub TGV, à une dizaine de kilomètres. Cette situation au carrefour de l'est lyonnais facilite nos déplacements sur site, des zones industrielles au Parc Technologique.",
+    "Saint-Priest est reliée au centre de Lyon par le tramway T2, qui rejoint la Part-Dieu en une vingtaine de minutes. La rocade est et l'A43 desservent directement la commune, plaçant l'aéroport de Lyon-Saint-Exupéry à environ 15 km et la gare de Lyon-Part-Dieu, hub TGV, à une dizaine de kilomètres. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
-    "Saint-Priest est reliée au centre de Lyon par le tramway T2, qui rejoint la Part-Dieu en une vingtaine de minutes. La rocade est et l'A43 desservent directement la commune, plaçant l'aéroport de Lyon-Saint-Exupéry à environ 15 km et la gare de Lyon-Part-Dieu, hub TGV, à une dizaine de kilomètres. Cette situation au carrefour de l'est lyonnais facilite nos déplacements sur site, des zones industrielles au Parc Technologique.",
+    "Saint-Priest est reliée au centre de Lyon par le tramway T2, qui rejoint la Part-Dieu en une vingtaine de minutes. La rocade est et l'A43 desservent directement la commune, plaçant l'aéroport de Lyon-Saint-Exupéry à environ 15 km et la gare de Lyon-Part-Dieu, hub TGV, à une dizaine de kilomètres. Nous intervenons partout en France, sur place ou à distance.",
   topSectorsNaf: [
     "Industrie et sous-traitance mécanique",
     "Logistique, transport et entreposage",
@@ -132,7 +132,7 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis à Saint-Priest ?",
-            a: "Un devis est remis à partir de 24 à 48 h selon la complexité du projet. La desserte par le tram T2, la rocade est et l'A43 nous permet de venir cadrer le projet sur site, de la ZI Mi-Plaine au Parc Technologique de Lyon, sans friction d'agenda.",
+            a: "Un devis est remis à partir de 24 à 48 h selon la complexité du projet.",
           },
         ],
         guarantees:
@@ -233,8 +233,8 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
       a: "Oui. Les sous-traitants industriels et PME mécaniques de Saint-Priest et de l'est lyonnais figurent parmi nos cibles prioritaires. Nous automatisons leurs flux administratifs et leur reporting, sans intervenir sur leurs lignes de production.",
     },
     {
-      q: "Axion-IA se déplace-t-il sur site à Saint-Priest ?",
-      a: "Oui, nos experts IA interviennent dans vos locaux, des zones industrielles au Parc Technologique de Lyon. L'audit terrain reste le meilleur moyen de cibler des automatisations réellement utiles à votre métier.",
+      q: "Intervenez-vous sur site à Saint-Priest ?",
+      a: "Oui. Nous intervenons dans vos locaux, des zones industrielles au Parc Technologique de Lyon. L'audit terrain reste le meilleur moyen de cibler des automatisations réellement utiles à votre métier.",
     },
     {
       q: "Accompagnez-vous les PME tech du Parc Technologique de Lyon ?",
@@ -242,7 +242,7 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une première intervention à Saint-Priest ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités. La desserte par le tramway T2 et la rocade est nous permettent d'être réactifs sur tout l'est de la métropole lyonnaise.",
+      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Saint-Priest ?",

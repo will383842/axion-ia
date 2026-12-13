@@ -14,9 +14,9 @@ export const FENOUILLET_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fenouillet (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
   seoHook: "commerce détail & artisanat",
   ecosystemFr:
-    "Fenouillet est une commune commerçante du nord de Toulouse, avec une zone commerciale importante. Tissu TPE artisans, PME commerciales et de services, professions libérales. Proximité d'Aucamville et de l'axe A62.",
+    "Fenouillet est une commune commerçante du nord de Toulouse, avec une zone commerciale importante. Tissu TPE artisans, PME commerciales et de services, professions libérales.",
   ecosystemEn:
-    "Fenouillet est une commune commerçante du nord de Toulouse, avec une zone commerciale importante. Tissu TPE artisans, PME commerciales et de services, professions libérales. Proximité d'Aucamville et de l'axe A62.",
+    "Fenouillet est une commune commerçante du nord de Toulouse, avec une zone commerciale importante. Tissu TPE artisans, PME commerciales et de services, professions libérales.",
   distancesFr:
     "Toulouse centre à 12 min (D4). Gare Matabiau à 15 min. Aéroport Toulouse-Blagnac à 18 min. Aucamville à 3 min. Beauzelle à 8 min.",
   distancesEn:
@@ -49,7 +49,7 @@ export const FENOUILLET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Fenouillet ?",
-      a: "Oui, Axion-IA intervient à Fenouillet et dans tout le nord de Toulouse (Aucamville, Beauzelle, Saint-Alban). Nos consultants se déplacent en 12 min depuis Toulouse.",
+      a: "Oui, Axion-IA intervient à Fenouillet et dans tout le nord de Toulouse (Aucamville, Beauzelle, Saint-Alban). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Fenouillet ?",
@@ -61,7 +61,7 @@ export const FENOUILLET_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Fenouillet ?",
-      a: "Nos consultants se déplacent à Fenouillet depuis Toulouse (12 min D4). Intervention 1 journée minimum, atelier pratique.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique.",
     },
     {
       q: "L'IA peut-elle aider un commerce à Fenouillet ?",

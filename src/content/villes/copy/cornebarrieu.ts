@@ -14,9 +14,9 @@ export const CORNEBARRIEU_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cornebarrieu (31). Nous accompagnons TPE et PME aéronautiques, sous-traitants industriels, professions libérales et commerçants du pôle aéroportuaire Toulouse. Audit sur place sur mesure.",
   seoHook: "TPE & PME Hte-Garonne",
   ecosystemFr:
-    "Cornebarrieu est une commune stratégique du pôle aéroportuaire toulousain. PME aéronautiques et sous-traitants, TPE de services aux entreprises, zone Aéroconstellation, professions libérales, commerces. Proximité immédiate de l'aéroport Toulouse-Blagnac et de Blagnac.",
+    "Cornebarrieu est une commune stratégique du pôle aéroportuaire toulousain. PME aéronautiques et sous-traitants, TPE de services aux entreprises, zone Aéroconstellation, professions libérales, commerces. Un tissu d'entreprises tourné vers l'aéronautique et ses sous-traitants.",
   ecosystemEn:
-    "Cornebarrieu est une commune stratégique du pôle aéroportuaire toulousain. PME aéronautiques et sous-traitants, TPE de services aux entreprises, zone Aéroconstellation, professions libérales, commerces. Proximité immédiate de l'aéroport Toulouse-Blagnac et de Blagnac.",
+    "Cornebarrieu est une commune stratégique du pôle aéroportuaire toulousain. PME aéronautiques et sous-traitants, TPE de services aux entreprises, zone Aéroconstellation, professions libérales, commerces. Un tissu d'entreprises tourné vers l'aéronautique et ses sous-traitants.",
   distancesFr:
     "Toulouse centre à 20 min (D902). Aéroport Toulouse-Blagnac à 5 min. Gare Matabiau à 25 min. Blagnac à 5 min. Beauzelle à 8 min.",
   distancesEn:
@@ -49,7 +49,7 @@ export const CORNEBARRIEU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Cornebarrieu ?",
-      a: "Oui, Axion-IA intervient à Cornebarrieu et dans tout le pôle aéroportuaire (Blagnac, Beauzelle, Aussonne). Nos consultants se déplacent en 20 min depuis Toulouse.",
+      a: "Oui, Axion-IA intervient à Cornebarrieu et dans tout le pôle aéroportuaire (Blagnac, Beauzelle, Aussonne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Cornebarrieu ?",
@@ -65,7 +65,7 @@ export const CORNEBARRIEU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Cornebarrieu ?",
-      a: "Nos consultants se déplacent à Cornebarrieu (20 min depuis Toulouse, 5 min de l'aéroport). Intervention 1 journée minimum, atelier pratique.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique.",
     },
   ],
 };

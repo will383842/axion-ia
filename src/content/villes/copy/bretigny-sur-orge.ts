@@ -128,7 +128,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous m'aider à vendre au-delà du bassin local ?",
-            a: "Oui. Avec la connexion RER C (30 min d'Austerlitz) et l'axe N20, votre marché dépasse largement Brétigny. On construit une boutique e-commerce et un SEO local calibrés pour Évry-Courcouronnes, Massy, Sainte-Geneviève-des-Bois et le sud-IDF, avec recherche sémantique et parcours d'achat optimisés mobile-first pour convertir cette clientèle régionale.",
+            a: "Oui. Votre marché dépasse largement Brétigny. On construit une boutique e-commerce et un SEO local calibrés pour Évry-Courcouronnes, Massy, Sainte-Geneviève-des-Bois et le sud-IDF, avec recherche sémantique et parcours d'achat optimisés mobile-first pour convertir cette clientèle régionale.",
           },
         ],
         guarantees:
@@ -214,7 +214,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous m'aider à vendre au-delà du bassin local ?",
-            a: "Oui. Avec la connexion RER C (30 min d'Austerlitz) et l'axe N20, votre marché dépasse largement Brétigny. On construit une boutique e-commerce et un SEO local calibrés pour Évry-Courcouronnes, Massy, Sainte-Geneviève-des-Bois et le sud-IDF, avec recherche sémantique et parcours d'achat optimisés mobile-first pour convertir cette clientèle régionale.",
+            a: "Oui. Votre marché dépasse largement Brétigny. On construit une boutique e-commerce et un SEO local calibrés pour Évry-Courcouronnes, Massy, Sainte-Geneviève-des-Bois et le sud-IDF, avec recherche sémantique et parcours d'achat optimisés mobile-first pour convertir cette clientèle régionale.",
           },
         ],
         guarantees:
@@ -226,7 +226,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Brétigny-sur-Orge et sud Essonne ?",
-      a: "Oui, Axion-IA intervient à Brétigny-sur-Orge et tout le sud-Essonne (Évry-Courcouronnes, Massy, Sainte-Geneviève-des-Bois, Saint-Michel-sur-Orge). Couverture sud-IDF et accès rapide depuis Paris (30 min RER C).",
+      a: "Oui, Axion-IA intervient à Brétigny-sur-Orge et tout le sud-Essonne (Évry-Courcouronnes, Massy, Sainte-Geneviève-des-Bois, Saint-Michel-sur-Orge).",
     },
     {
       q: "Travaillez-vous avec les structures de santé bréthignolaises ?",
@@ -241,8 +241,8 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les PME tertiaires installées dans la ZAC Clause-Bois Badeau et les zones d'activités bréthignolaises sur leurs cas IA : agents conversationnels, automatisations workflow, CRM augmentés. Tarifs publics, ROI chiffré contractuel avant mission.",
     },
     {
-      q: "Comment se passe une intervention depuis Paris ?",
-      a: "Nos consultants viennent de Paris en RER C (30 min Gare d'Austerlitz) pour les missions sur site à Brétigny. Tarifs publics et transparents.",
+      q: "Comment se passe une intervention à Brétigny-sur-Orge ?",
+      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs publics et transparents.",
     },
   ],
 };

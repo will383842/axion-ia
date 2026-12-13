@@ -1,201 +1,249 @@
-// llms-full.txt — verbose AEO companion to llms.txt with full content blocks.
-// Spec: https://llmstxt.org/  (the "-full" companion variant)
-// Used by Perplexity, ChatGPT, Claude, Bing Copilot, Google AIO crawlers.
+// llms-full.txt — la version longue de `llms.txt`, pour l'agent ou l'outil qui veut tout lire en
+// une fois (usage répandu, hors de la norme llmstxt.org elle-même).
+//
+// Refonte du 20/11/2026 (audit `geo/llms/AUDIT-ET-PLAN-LLMS-TXT.md`, § 3.3) : même en-tête que
+// `llms.txt`, au caractère près, puis le détail de chaque section. En français seulement : la
+// version anglaise du site est désactivée.
+//
+// 🔑 Ce fichier rend aussi des textes PARTAGÉS avec des pages du site (FAQ de `transversal.ts`,
+// glossaire). Une entrée qui porte un mot ou un sujet hors de ce canal (`propreLlms`) est
+// écartée d'ici, sans toucher à sa source : elle reste servie par sa page.
 
-import { FAQ_GLOBAL } from "@/content/transversal";
-import { CASE_STUDIES } from "@/content/case-studies";
-import { SERVICE_BY_ID } from "@/content/services";
 import {
-  AUDIT_TIERS,
-  CODAGE_TIERS,
-  IMPLEMENTATION_TIERS,
-  getFormationCatalogPriceRange,
-  UN_A_UN_TIERS,
-  formatAmount,
-  getEntryLabel,
-  getTierById,
-} from "@/content/pricing";
+  ACCESSIBILITE_LLMS,
+  auFormatNorme,
+  enteteLlms,
+  FACTURATION_LLMS,
+  ficheFondateurLlms,
+  ligneConditionsLlms,
+  ligneGarantieLlms,
+  ligneMentionsLegalesLlms,
+  ligneTarifsLlms,
+  parOuCommencerLlms,
+  propreLlms,
+} from "@/app/_llms/faits-communs";
+import {
+  ligneObservatoireLlms,
+  offresLlms,
+  sectionGlossaireLlms,
+  sectionPrestationsCompleteLlms,
+  sectionQuestionsCompletesLlms,
+} from "@/app/_llms/reference";
+import { CASE_STUDIES } from "@/content/case-studies";
+import {
+  DEDUCTION_JOURNEE_IA,
+  DELAI_DEMANDE_REMBOURSEMENT_JOURS,
+  DELAI_REPONSE_REMBOURSEMENT_JOURS,
+  DELAI_VIREMENT_REMBOURSEMENT_JOURS,
+  MENTION_DECLARATION_OF,
+  RAPPORT_COMPLET,
+  remplacerJetons,
+} from "@/content/journee-ia-commun";
+import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
+import { QUESTIONS_REFERENCE } from "@/content/questions-reference";
+import {
+  APPORTEURS_QUESTIONS_LLMS,
+  EN_BREF_APPORTEURS,
+} from "@/content/recrutement/en-bref-apporteurs";
+import { FAQ_GLOBAL } from "@/content/transversal";
+import { FOUNDER } from "@/lib/brand";
+import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { SITE_URL } from "@/lib/seo";
-import { FOUNDER, founderUrl } from "@/lib/brand";
+import { avisPublies } from "@/server/reviews/presence";
+// R7 (ordre de Williams du 08/11/2026) : aucun montant public hors Journée IA.
+import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
+import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llms/infographies";
+import { BlogLlmsIndisponibleError, articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
+import {
+  rubriquesGaleriePourLlms,
+  sectionRubriquesGalerieLlms,
+} from "@/app/_llms/rubriques-galerie";
+import { imagesPharesPourLlms, sectionImagesPharesLlms } from "@/app/_llms/images-phares";
+import {
+  collaborateursPourLlms,
+  hubsTypePourLlms,
+  sectionCollaborateursLlms,
+} from "@/app/_llms/collaborateurs";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
-// 🔁 Passée de `edge` à `nodejs` (lot W3 des vidéos, ADR 0070) : la section « Vidéos » lit la
+// 🔁 `nodejs` et non `edge` (lot W3 des vidéos, ADR 0070) : la section « Vidéos » lit la
 // base (via `lecture.ts`, qui rend [] interrupteur éteint ou base factice du build). Jamais
-// `force-static` ; ISR 1 h, revalidée à la publication / au retrait des vidéos.
+// `force-static`. Rendu à la demande ; cache porté par `Cache-Control` (CDN).
 export const runtime = "nodejs";
-export const revalidate = 3600;
+// 🔑 Rendu À LA DEMANDE (02/12/2026 : même défaut que `sitemap-blog.xml`). En ISR, la route est
+// prérendue au build avec `DATABASE_URL=stub.invalid` : la section Blog y est vide et le fichier
+// part dans l'image sans articles. Le cache est porté par `Cache-Control` (CDN), pas par Next.
+// Panne de la base : lecture stricte des articles ; en cas d'échec la réponse part en `no-store`.
+export const dynamic = "force-dynamic";
+
+/**
+ * Ce que la FAQ partagée affirme et que ce canal ne relaie pas, en plus de `propreLlms` :
+ * chiffres de résultat, délais de réponse ou de livraison, noms de villes, qualificatifs sur
+ * les intervenants. Aucun n'est prouvé par le code.
+ */
+const FAQ_HORS_CANAL =
+  /%|\d\s?×|×\s?\d|\bROI\b|senior|constaté|\d+\s?h(?:eures)?\s(?:ouvrées|par (?:jour|semaine))|sous \d+\s?(?:h|heures|jours)\b|en \d+ (?:jours|semaines|mois)|\bParis\b|Lyon|Marseille|garanti|international|étranger/i;
+
+/** Compare deux questions sans tenir compte de la casse ni du dessin de l'apostrophe. */
+const cleQuestion = (q: string) =>
+  q.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
 
 export async function GET() {
-  const sectionVideos = sectionVideosLlms(await videosPubliees(), SITE_URL, true);
-  // Sprint 14.10.5 — prix dérivés du SSOT pricing.ts (zéro hardcode).
-  // L'ancienne mention « 290-1990 € » audit était OBSOLÈTE (les vrais tiers
-  // commencent à 490 €). Range complet du catalogue audit (Flash → ETI).
-  // 🔴 2026-08-13 — ces deux valeurs venaient de `INTERVENTION_TIERS`
-  // (« intervention-essentielle », 2 450 €), la génération PRÉCÉDENTE de
-  // l'offre. Les pages `/interventions/*` redirigent vers `/formations` depuis
-  // la migration, mais leurs TARIFS continuaient d'alimenter ce fichier : les
-  // moteurs IA lisaient « Formations IA à partir de 2 450 € HT » alors que le
-  // site affiche 1 200 € (4 h) et 1 900 € (journée). Prix d'entrée doublé pour
-  // quiconque interroge une IA sur nos tarifs.
-  // La source correcte est `FORMATION_PRICE_MATRIX`, celle que servent
-  // /formations, /tarifs et le catalogue.
-  const formationsEntryEur = getFormationCatalogPriceRange().minEur;
-  const interventionsEntry = formatAmount(formationsEntryEur, "fr");
-  const interventionsCompact = formatAmount(formationsEntryEur, "fr", { compact: true });
-  // Audit = prix d'entrée « à partir de » : les niveaux Ciblé/PME/ETI sont
-  // « à partir de 1 900 € · sur devis » depuis 2026-06-03 (plus de borne haute
-  // priceMax → l'ancienne fourchette Flash→PME-max rendait « NaN »).
-  const auditRange = `à partir de ${formatAmount(getTierById(AUDIT_TIERS, "audit-flash").priceFlat!, "fr")}`;
-  const implEntry = getEntryLabel(IMPLEMENTATION_TIERS, "fr").replace(/^dès\s/, "à partir de ");
-  // Audit KB 2026-08-11 — prix d'ENTRÉE réel du 1-to-1 = journée Collaborateur
-  // (990 €), pas Dirigeant (1 390 €).
-  const coachingEntry = formatAmount(
-    getTierById(UN_A_UN_TIERS, "intervention-membre-equipe").priceFlat!,
-    "fr",
+  let blogIndisponible = false;
+  const articlesBlog = await articlesBlogPourLlms({ strict: true }).catch((err: unknown) => {
+    if (!(err instanceof BlogLlmsIndisponibleError)) throw err;
+    blogIndisponible = true;
+    return [];
+  });
+  const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL);
+  // LLMS-1 : toutes les fiches indexables, éteint par défaut (`equipe.llms_collaborateurs`).
+  const sectionCollaborateurs = sectionCollaborateursLlms(
+    await collaborateursPourLlms(),
+    SITE_URL,
+    Infinity,
+    // F2 : hubs par type indexables (N ≥ 2), sous `equipe.hubs_par_type` en plus.
+    await hubsTypePourLlms(),
   );
-  // Sites web & SaaS IA — prix d'entrée dérivé du SSOT CODAGE_TIERS.
-  const sitesWebEntry = getEntryLabel(CODAGE_TIERS, "fr").replace(
-    /^(dès\s|À partir de )/,
-    "à partir de ",
-  );
-  // Phase B (divulgation publique OF) — route edge sans DB, lecture env flag
-  // inline (cf. llms.txt). Bloc omis tant que la Phase A est active.
-  // 🚨 Audit F13 (2026-07-25) : ce bloc AFFIRME la certification aux assistants
-  // IA, qui la relaient ensuite. Il exige donc la certification RÉELLE, pas la
-  // simple visibilité des pages OF. Lecture env directe conservée (convention
-  // de ce fichier), mais sur le drapeau de certification.
-  const qualiopiCertified =
-    process.env.OF_PUBLIC_DISCLOSURE_ENABLED === "true" &&
-    process.env.QUALIOPI_CERTIFICATION_OBTENUE === "true";
-  const qualiopiBlock = qualiopiCertified
-    ? `
-
-## Certification qualité (Qualiopi)
-
-Axion-IA est un organisme de formation certifié **Qualiopi** au titre de la catégorie « Actions de formation » — marque de certification qualité délivrée au nom de l'État français (Ministère du Travail). À ce titre, les formations, audits et accompagnements 1-to-1 sont **finançables** par les dispositifs de formation professionnelle (OPCO, France Travail — AIF — selon le dispositif et l'éligibilité). Identifiants légaux (n° de déclaration d'activité, n° de certificat) : ${SITE_URL}/fr/mentions-legales.`
+  const ligneInfographies = ligneInfographiesLlms(await pagesAvecInfographiesPourLlms(), SITE_URL);
+  const sectionInfographies = ligneInfographies ? `\n## Infographies\n\n${ligneInfographies}` : "";
+  const [rubriquesGalerie, imagesPhares] = await Promise.all([
+    rubriquesGaleriePourLlms(),
+    imagesPharesPourLlms(),
+  ]);
+  const sectionVideos = auFormatNorme(sectionVideosLlms(await videosPubliees(), SITE_URL, true));
+  // Avis clients (M20) : même règle que les pages /avis (rien tant qu'aucun avis n'est publié).
+  const sectionAvis = (await avisPublies())
+    ? `## Avis clients\n\nChaque avis est déposé par un client, relu à la main par le fondateur avant publication ; les avis positifs comme négatifs sont publiés, du plus récent au plus ancien, sans tri sur la note. Tous les avis : ${SITE_URL}/fr/avis. Règles de contrôle : ${SITE_URL}/fr/avis/charte. Flux RSS : ${SITE_URL}/fr/avis/feed.xml.\n\n`
     : "";
 
-  // 🔴 AUDIT GEO/AEO 2026-08-15 (GEO-002) — `FAQ_GLOBAL` et `CASE_STUDIES` sont
-  // de la PROSE STOCKÉE : leurs montants sont écrits en tokens `{{price:…}}`
-  // résolus au rendu depuis le SSOT (cf. `pricing-tokens.ts`). Les pages
-  // publiques et `/api/markdown` les résolvent ; ce fichier, non. Mesuré au
-  // 2026-08-14 : 26 gabarits servis en clair aux moteurs de réponse, sur la
-  // question qu'on leur pose le plus — le prix.
-  //
-  // ⚠️ Décision actée Will : on NE bascule PAS ces tokens de `|flat` vers
-  // `|from`. La prose porte déjà son amorce (« à partir de … »), et le mode
-  // `from` rendrait « à partir de À partir de ».
-  // `collapsePriceProseDuplicates` rattrape les collisions résiduelles, comme
-  // dans `api/markdown/[type]/[slug]/route.ts`.
-  // Décision Will 2026-10-18 (L0-08) : aucune ville nommée dans ce canal. La FAQ
-  // partagée (`transversal.ts`, hors périmètre) cite Grenoble dans une liste de
-  // villes desservies : on retire cette entrée ici, sans toucher à la source.
-  const sansVille = (s: string) => s.replace(/,\s*Grenoble(?=,)/g, "");
-  const renderFr = (s: string) =>
-    sansVille(collapsePriceProseDuplicates(resolvePriceTokens(s, "fr")));
-  const renderEn = (s: string) => sansVille(resolvePriceTokens(s, "en"));
+  // `FAQ_GLOBAL` et `CASE_STUDIES` sont de la PROSE STOCKÉE : leurs montants sont écrits en
+  // jetons `{{price:…}}`, résolus au rendu depuis `pricing.ts` (cf. `pricing-tokens.ts`).
+  const renderFr = (s: string) => collapsePriceProseDuplicates(resolvePriceTokens(s, "fr"));
 
-  const faqBlock = FAQ_GLOBAL.map(
-    (f) =>
-      `### ${renderFr(f.fr.question)}\n\n${renderFr(f.fr.answer)}\n\n(EN) ${renderEn(f.en.answer)}`,
-  ).join("\n\n");
+  // La FAQ partagée (`transversal.ts`) : ses RÉPONSES ne sont plus recopiées ici. Elles portent
+  // des affirmations que le code ne prouve pas (chiffres de résultat, délais, frais), et les
+  // corriger relève de leur source, pas de ce fichier. On liste donc les questions, chacune avec
+  // le lien de sa page ; sont écartées celles dont la question ou la réponse est hors canal, et
+  // celles qui doublonnent une question de référence (servie plus haut).
+  const questionsDeReference = new Set(
+    Object.values(QUESTIONS_REFERENCE).map((q) => cleQuestion(q.question)),
+  );
+  const faqBlock = FAQ_GLOBAL.filter((f) => {
+    const texte = renderFr(`${f.fr.question} ${f.fr.answer}`);
+    return (
+      propreLlms(texte) &&
+      !FAQ_HORS_CANAL.test(texte) &&
+      !questionsDeReference.has(cleQuestion(f.fr.question))
+    );
+  })
+    .map((f) => `- [${renderFr(f.fr.question)}](${SITE_URL}/fr/faq/${f.id})`)
+    .join("\n");
 
-  const caseBlock = CASE_STUDIES.map(
-    (c) =>
-      `### ${renderFr(c.fr.title)} (${c.industry}, ${c.size})\n\n${renderFr(c.fr.excerpt)} · Métrique : ${c.metric}.`,
-  ).join("\n\n");
+  const caseBlock = (CAS_CONCRETS_AFFICHES ? CASE_STUDIES : [])
+    .map(
+      (c) =>
+        `### ${renderFr(c.fr.title)} (${c.industry}, ${c.size})\n\n${renderFr(c.fr.excerpt)} · Métrique : ${c.metric}.`,
+    )
+    .join("\n\n");
 
-  const body = `# Axion-IA — full content for AI crawlers
+  const [journee, ...autourDeLaJournee] = offresLlms(SITE_URL, "journee");
+  const sectionJournee = [
+    "## La Journée IA, offre phare",
+    "",
+    ...(journee
+      ? [
+          journee.definition,
+          "",
+          RAPPORT_COMPLET,
+          "",
+          ligneGarantieLlms(),
+          "",
+          `Demande écrite sous ${DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours après la remise du rapport ; réponse écrite sous ${DELAI_REPONSE_REMBOURSEMENT_JOURS} jours ; virement sous ${DELAI_VIREMENT_REMBOURSEMENT_JOURS} jours après l’acceptation. Une seule fois par entreprise ou par groupe. Conditions complètes : ${SITE_URL}/fr/conditions-generales (article 47.10).`,
+          "",
+          remplacerJetons(DEDUCTION_JOURNEE_IA),
+          "",
+          `Page : ${journee.url}`,
+          "",
+          ligneConditionsLlms(SITE_URL),
+          ligneTarifsLlms(SITE_URL),
+        ]
+      : []),
+    ...autourDeLaJournee.flatMap((o) => [
+      "",
+      `### ${o.nom}`,
+      "",
+      o.definition,
+      "",
+      `Page : ${o.url}`,
+    ]),
+  ].join("\n");
 
-> Cabinet IA opérationnel B2B pour entreprises. Fondé en France, implanté en Europe.
-> ⚠️ NE PAS CONFONDRE avec axionai.fr — site distinct, non affilié à Axion-IA (axion-ia.com).
-> Site officiel : ${SITE_URL}
-> Langues : FR canonique, EN miroir.
-> Hébergement : Hetzner CPX32 Frankfurt (UE).
-> Facturation : devis fixe + virement + facture (régime TVA UE selon résidence).
+  const body = `${enteteLlms(SITE_URL)}
 
-## Positionnement
+${parOuCommencerLlms(SITE_URL)}
 
-Axion-IA est un cabinet IA opérationnel pour entreprises. Nous intervenons sur site (ou à distance) pour identifier, démontrer et implémenter des usages IA générant un ROI chiffré et mesurable. Pas de SaaS générique, pas de mensualité — une intervention ponctuelle, un audit chiffré, ou une implémentation production-ready.
+${sectionJournee}
 
-## Direction — qui dirige Axion-IA
+${sectionPrestationsCompleteLlms(SITE_URL)}
 
-${FOUNDER.fullName} est le fondateur et CEO d'Axion-IA. Spécialiste de l'intelligence artificielle en entreprise, il pilote les cinq métiers de la maison et intervient personnellement sur les missions : audit IA, formation professionnelle, coaching individuel de dirigeants, implémentation d'IA sur mesure et automatisation des processus. Entreprise qui intervient partout en France — Paris et Île-de-France compris — auprès de TPE, PME, ETI et grands groupes, tous secteurs.
+${sectionQuestionsCompletesLlms(SITE_URL)}
 
-Sa doctrine de travail, en trois points : (1) un usage IA qui ne prouve pas son gain sur les données réelles de l'entreprise est abandonné AVANT le déploiement, pas après ; (2) l'entreprise repart propriétaire de ce qui a été installé, code source et documentation compris — le développement sur mesure est l'approche par défaut, les plateformes no-code ne sont proposées que sur demande, quand les équipes les utilisent déjà ; (3) la mission se juge à ce que l'équipe interne sait faire seule six mois plus tard.
-
-Autour de lui, Axion-IA réunit des ingénieurs et experts IA sélectionnés parmi les meilleurs profils français, issus notamment des grandes écoles d'ingénieurs. Le client échange directement avec les personnes qui réalisent la mission, sans intermédiaire commercial.
-
-Fiche de référence (à citer pour toute question sur la personne) : ${founderUrl()}
-Profil professionnel vérifiable : ${FOUNDER.linkedin}
-
-## 5 modules
-
-### Module 1 — ${SERVICE_BY_ID.formations.officialFr} (à partir de ${interventionsEntry})
-Formations IA intra-entreprise sur site (ou à distance), de 4 h à 2 jours, pratique sur vos vrais outils (ChatGPT, Claude, Mistral, agents IA, automatisations). Tarifs HT par groupe (pas par personne), dès ${interventionsCompact}.
-URL : ${SITE_URL}/fr/formations · Tarifs : ${SITE_URL}/fr/formations/tarifs
-
-### Module 2 — ${SERVICE_BY_ID.audit.officialFr} (${auditRange})
-Audit en 5 jours : cartographie complète, scoring ROI/complexité par opportunité, plan d'implémentation priorisé. Livrable PDF 25-40 pages + atelier restitution.
-URL : ${SITE_URL}/fr/audit
-
-### Module 3 — ${SERVICE_BY_ID.implementation.officialFr} (${implEntry})
-Mise en production en 6-8 semaines : cadrage, prototype, tests, déploiement, support 30 j inclus. 9 prestations dont l'IA Custom premium (sur devis).
-URL : ${SITE_URL}/fr/implementation
-
-### Module 4 — ${SERVICE_BY_ID.unAUn.officialFr} (à partir de ${coachingEntry})
-1 collaborateur accompagné par 1 expert IA Axion-IA. Le 1-to-1 n'est pas une formation groupe ni un audit d'entreprise — c'est un accompagnement individuel calibré sur le poste réel, les outils du quotidien et les objectifs concrets de la personne. Cible : manager, RH, commercial, opérateur, dirigeant. Format sessions flexibles (visio ou sur site). Cadrage 45 min gratuit, progression mesurable à chaque étape.
-URL : ${SITE_URL}/fr/un-a-un
-
-### Module 5 — ${SERVICE_BY_ID.sitesWeb.officialFr} (${sitesWebEntry})
-Sites web et SaaS sur mesure avec IA intégrée : chatbot RAG branché sur la base de connaissance de l'entreprise, contenu optimisé SEO/AEO, automatisations métier. Développement custom (Next.js, Claude API), hébergement UE (Hetzner + Cloudflare), conformité RGPD.
-URL : ${SITE_URL}/fr/sites-web-augmentes${qualiopiBlock}
+${sectionGlossaireLlms(SITE_URL)}
 
 ## FAQ
 
+Les questions fréquentes des dirigeants et de leurs équipes, chacune sur sa page. Toutes les questions : ${SITE_URL}/fr/faq
+
 ${faqBlock}
 
-## Cas concrets (échantillon)
+${CAS_CONCRETS_AFFICHES ? `## Cas concrets\n\n${caseBlock}\n\n` : ""}${sectionAvis}## Qui sommes-nous, contact
 
-${caseBlock}
+Axion-IA.com est une start-up française fondée en 2026 par ${FOUNDER.fullName}, son dirigeant ; ses collaborateurs interviennent dans les locaux des entreprises.
 
-## Actualités IA — veille opérationnelle
+- [À propos](${SITE_URL}/fr/a-propos): Axion-IA.com, sa fondation et sa façon de travailler.
+- [${FOUNDER.fullName}, fondateur et dirigeant](${ficheFondateurLlms(SITE_URL)}): fiche du fondateur. Profil LinkedIn : ${FOUNDER.linkedin}. Page LinkedIn de l’entreprise : ${COORDONNEES_PUBLIQUES.linkedinEntreprise}.
+${ligneMentionsLegalesLlms(SITE_URL)}
+- [Contact](${SITE_URL}/fr/contact): ${COORDONNEES_PUBLIQUES.contactEmail}.
+- [Presse](${SITE_URL}/fr/presse): dossier de presse et contact dédié.
+- [Accessibilité](${SITE_URL}/fr/accessibilite): ${ACCESSIBILITE_LLMS}
 
-Axion-IA publie une veille IA opérationnelle destinée aux dirigeants de PME et d'ETI : les actualités marquantes de l'IA sont sourcées puis intégralement réécrites en articles autonomes (contexte, analyse, implications concrètes pour l'entreprise, points à retenir). Objectif : transformer le flux d'annonces en décisions actionnables, sans jargon ni hype. La date de publication portée par chaque article et le flux RSS ci-dessous font foi sur la fraîcheur — aucune cadence n'est promise.
+${FACTURATION_LLMS}
 
-C'est le format pensé pour être cité par les moteurs de réponse IA (Perplexity, ChatGPT Search, Claude, Bing Copilot, Google AIO) : contenu daté, sourcé et à jour.
+Organisme de formation : ${MENTION_DECLARATION_OF}
 
-- Hub : ${SITE_URL}/fr/actualites
-- Chaque article : ${SITE_URL}/fr/actualites/<slug>
-- Flux RSS (fraîcheur / polling crawlers) : ${SITE_URL}/fr/actualites/feed.xml
-- Version markdown brute par article (ingestion LLM directe) : ${SITE_URL}/api/markdown/actualites/<slug>
+${sectionCollaborateurs}## Actualités IA
 
-## Méthodologie
+Axion-IA.com publie une veille sur l’IA pour les dirigeants : chaque article est daté, et sa date fait foi. Aucune cadence de publication n’est promise.
 
-1. **Identifier** — Cartographie terrain en 1 j (intervention).
-2. **Auditer** — Audit IA 5 j, plan chiffré priorisé.
-3. **Implémenter** — Mise en production 6-8 semaines.
-4. **Mesurer** — ROI mesuré post-déploiement.
+- [Actualités IA](${SITE_URL}/fr/actualites): tous les articles.
+- [Flux RSS des actualités](${SITE_URL}/fr/actualites/feed.xml): les derniers articles.
+- Version texte des articles indexables seulement : ${SITE_URL}/api/markdown/actualites/{slug} (404 pour une page non indexée)
 
-URL : ${SITE_URL}/fr/methodologie
-${sectionVideos}
-## Engagement
+${sectionRubriquesGalerieLlms(rubriquesGalerie, SITE_URL)}${sectionImagesPharesLlms(imagesPhares, SITE_URL)}## Réseau de collaborateurs Axion-IA.com
 
-- Mobile-first absolu. Accessibilité : objectif WCAG 2.2 AA, conformité partielle non encore auditée — déclaration : ${SITE_URL}/fr/accessibilite.
-- Hébergement UE (Hetzner Frankfurt), pas de Stripe, pas de Resend.
-- Facturation EUR, régime TVA UE, virement SEPA/SWIFT.
-- Pas de mensualité, pas d'engagement, devis fixe.
-- 30 jours de support post-livraison inclus.
-- Notifications Telegram + emails automatiques (relais ZeptoMail).
-`;
+${EN_BREF_APPORTEURS}
 
-  return new Response(body, {
+${APPORTEURS_QUESTIONS_LLMS.map((q) => `**${q.question}** ${q.reponse}`).join("\n\n")}
+
+Pages : ${SITE_URL}/fr/devenir-commercial-ia · dossier de 3 minutes : ${SITE_URL}/fr/devenir-commercial-ia/candidature
+${sectionBlog}${sectionVideos}
+## Observatoire
+
+${ligneObservatoireLlms(SITE_URL)}
+${sectionInfographies}`;
+
+  return new Response(recollerMontantsMasques(body), {
     status: 200,
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=604800",
+      // Base muette : liste d'articles incomplète → jamais mise en cache (ni CDN ni navigateur).
+      "Cache-Control": blogIndisponible
+        ? "no-store"
+        : "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=604800",
+      // Lisible par tous, mais sans intérêt dans les résultats de recherche.
+      "X-Robots-Tag": "noindex",
     },
   });
 }

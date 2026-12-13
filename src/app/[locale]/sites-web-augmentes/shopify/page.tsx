@@ -6,6 +6,8 @@ import { routing, type Locale } from "@/i18n/routing";
 import { SitesWebLandingPage } from "@/components/services/sites-web/SitesWebLandingPage";
 import { getSitesWeb } from "@/content/sites-web";
 import { buildProductMetadata } from "@/lib/seo";
+import { TermesGlossaireLies } from "@/components/marketing/TermesGlossaireLies";
+import { termesPourOffre } from "@/content/maillage-glossaire";
 
 const SLUG = "shopify" as const;
 
@@ -24,10 +26,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? c.pathFr : c.pathEn,
     title: isFr
-      ? "IA pour Shopify : assistant d'achat & reco · Axion-IA"
+      ? "IA pour Shopify : un assistant d’achat · Axion-IA"
       : "AI for Shopify: shopping assistant & reco · Axion-IA",
     description: isFr
-      ? "On greffe sur votre Shopify un assistant d'achat IA ancré sur vos fiches produit + des recommandations pertinentes, sans refonte. Moins de support, panier en hausse."
+      ? "Un assistant d’achat IA sur votre boutique Shopify. Il répond aux questions sur vos produits et oriente vers le bon article, sans toucher à votre thème."
       : "We graft onto your Shopify an AI shopping assistant grounded in your product sheets + relevant recommendations, no rebuild. Less support, higher cart.",
     alternates: { fr: c.pathFr, en: c.pathEn },
   });
@@ -37,5 +39,10 @@ export default async function Page({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  return <SitesWebLandingPage slug={SLUG} locale={locale as Locale} />;
+  return (
+    <>
+      <SitesWebLandingPage slug={SLUG} locale={locale as Locale} />
+      <TermesGlossaireLies locale={locale} termes={termesPourOffre("sites-web", SLUG)} />
+    </>
+  );
 }

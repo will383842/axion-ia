@@ -124,7 +124,7 @@ export const VERNON_COPY: VilleCopy = {
           },
           {
             q: "Gérez-vous l'accueil multilingue des visiteurs de Giverny ?",
-            a: "Oui. Pour l'hôtellerie, la restauration et les commerces proches des jardins de Monet, à 5 km de Vernon, on déploie des chatbots et agents conversationnels multilingues, des parcours de réservation directe, de la billetterie et de la gestion d'avis, ancrés sur vos contenus réels et accessibles 24h/24. L'accueil reste fluide même au pic de la saison touristique du printemps et de l'été.",
+            a: "Oui. Pour l'hôtellerie, la restauration et les commerces proches des jardins de Monet, à Giverny, on déploie des chatbots et agents conversationnels multilingues, des parcours de réservation directe, de la billetterie et de la gestion d'avis, ancrés sur vos contenus réels et accessibles 24h/24. L'accueil reste fluide même au pic de la saison touristique du printemps et de l'été.",
           },
           {
             q: "Mes données et celles de mes clients restent-elles en Europe ?",
@@ -210,7 +210,7 @@ export const VERNON_COPY: VilleCopy = {
           },
           {
             q: "Gérez-vous l'accueil multilingue des visiteurs de Giverny ?",
-            a: "Oui. Pour l'hôtellerie, la restauration et les commerces proches des jardins de Monet, à 5 km de Vernon, on déploie des chatbots et agents conversationnels multilingues, des parcours de réservation directe, de la billetterie et de la gestion d'avis, ancrés sur vos contenus réels et accessibles 24h/24. L'accueil reste fluide même au pic de la saison touristique du printemps et de l'été.",
+            a: "Oui. Pour l'hôtellerie, la restauration et les commerces proches des jardins de Monet, à Giverny, on déploie des chatbots et agents conversationnels multilingues, des parcours de réservation directe, de la billetterie et de la gestion d'avis, ancrés sur vos contenus réels et accessibles 24h/24. L'accueil reste fluide même au pic de la saison touristique du printemps et de l'été.",
           },
           {
             q: "Mes données et celles de mes clients restent-elles en Europe ?",
@@ -230,7 +230,7 @@ export const VERNON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Vernon ?",
-      a: "Oui, Axion-IA intervient à Vernon et dans toute la vallée de la Seine, dans l'Eure. Nos consultants se déplacent depuis Paris (gare de Vernon-Giverny, ~45 min) pour rencontrer TPE et PME sur site.",
+      a: "Oui, Axion-IA intervient à Vernon et dans toute la vallée de la Seine, dans l'Eure. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Vernon ?",
@@ -246,7 +246,7 @@ export const VERNON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Vernon ?",
-      a: "Nos consultants interviennent dans vos locaux ou en visio, depuis Paris. Le périmètre, le planning et les tarifs sont fixés en amont, sans engagement caché.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Le périmètre, le planning et les tarifs sont fixés en amont, sans engagement caché.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD ?",

@@ -49,7 +49,7 @@ export const STIRING_WENDEL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Stiring-Wendel ?",
-      a: "Oui, Axion-IA intervient à Stiring-Wendel et dans l'agglomération Sarrebruck-Forbach (Forbach, Petite-Rosselle, Behren-lès-Forbach). Consultants via A4 ou gare SNCF Forbach. Position frontalière avec la Sarre allemande (15 min).",
+      a: "Oui, Axion-IA intervient à Stiring-Wendel et dans l'agglomération Sarrebruck-Forbach (Forbach, Petite-Rosselle, Behren-lès-Forbach).",
     },
     {
       q: "Travaillez-vous avec les TPE/PME industrielles et logistiques ?",
@@ -65,7 +65,7 @@ export const STIRING_WENDEL_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Stiring-Wendel ?",
-      a: "Nos consultants se déplacent via autoroute A4 (accès 10 min) ou gare SNCF Forbach. Position frontalière stratégique agglomération Sarrebruck-Forbach (Sarrebruck à 15 min).",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

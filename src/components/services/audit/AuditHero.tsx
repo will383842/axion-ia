@@ -13,6 +13,7 @@ import { ArrowRight } from "lucide-react";
 import { ServiceHero } from "@/components/sections/ServiceHero";
 import { Cta } from "@/components/marketing/Cta";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import type { VilleContext } from "@/components/services/types";
 
@@ -28,7 +29,7 @@ export function AuditHero({ isFr, villeContext }: AuditHeroProps): ReactNode {
       ? `Audit IA à ${villeContext.name}`
       : `AI Audit in ${villeContext.name}`
     : isFr
-      ? "Audit IA"
+      ? "Audit IA pour PME :"
       : "AI Audit";
 
   const titleEm = villeContext
@@ -36,7 +37,7 @@ export function AuditHero({ isFr, villeContext }: AuditHeroProps): ReactNode {
       ? `& région ${villeContext.region}`
       : `& ${villeContext.region} region`
     : isFr
-      ? "en entreprise"
+      ? "où l’IA vous fait gagner du temps"
       : "for your company";
 
   const description = villeContext
@@ -44,7 +45,7 @@ export function AuditHero({ isFr, villeContext }: AuditHeroProps): ReactNode {
       ? `Le diagnostic qui fait passer votre entreprise à l'IA, à ${villeContext.name} et sa région. On cartographie votre activité de fond en comble, on repère partout où l'IA peut vous faire gagner du temps et de l'argent — et vous repartez avec un plan d'action chiffré et priorisé. Des premières automatisations rentables dès les premières semaines.`
       : `The diagnosis that moves your ${villeContext.name}-area company to AI. We map your whole activity, spot everywhere AI can save you time and money — and you leave with a costed, prioritised action plan. First profitable automations within the first weeks.`
     : isFr
-      ? `Le diagnostic qui fait passer votre entreprise à l'IA : on repère où elle vous fait gagner du temps et de l'argent. Vous repartez avec un plan d'action chiffré — et des gains dès les premières semaines.`
+      ? `L’audit IA repère où l’IA vous fait gagner du temps et de l’argent dans votre entreprise, et dans quel ordre agir. Le point de départ est la Journée IA : nos collaborateurs viennent dans vos locaux, regardent comment vous travaillez, puis chiffrent vos gains en heures et en euros dans un rapport remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`
       : `The diagnosis that moves your company to AI: we spot where it saves you time and money. You leave with a costed action plan — and gains within the first weeks.`;
 
   // Speakable AEO 2026 — ciblage h1 + premier paragraphe du hero.
@@ -68,9 +69,9 @@ export function AuditHero({ isFr, villeContext }: AuditHeroProps): ReactNode {
           // Secondary « Nous écrire » (/contact). Aligné formations / 1-to-1.
           <>
             <Cta
-              href="/appel?depuis=page-audit"
+              href="/appel"
               size="lg"
-              className="bg-primary text-primary-fg hover:bg-primary-hover shadow-[0_8px_24px_-8px_rgba(26,77,217,0.6)] hover:shadow-[0_12px_32px_-8px_rgba(26,77,217,0.7)]"
+              className="plausible-event-name=Appel+clic plausible-event-depuis=page-audit bg-primary text-primary-fg hover:bg-primary-hover shadow-[0_8px_24px_-8px_rgba(26,77,217,0.6)] hover:shadow-[0_12px_32px_-8px_rgba(26,77,217,0.7)]"
               track="audit-hero-book-call"
             >
               {isFr ? "Réserver un appel" : "Book a call"}
@@ -138,7 +139,6 @@ export function AuditHero({ isFr, villeContext }: AuditHeroProps): ReactNode {
       />
       <JsonLd
         data={speakableJsonLd}
-        strategy="afterInteractive"
         scriptId={
           villeContext
             ? `jsonld-audit-hero-speakable-${villeContext.villeSlug}`

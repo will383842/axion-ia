@@ -49,7 +49,7 @@ export const AUBERGENVILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Aubergenville et dans la vallée de Seine ?",
-      a: "Oui, Axion-IA intervient à Aubergenville et toute la vallée de Seine yvelinoise (Mantes-la-Jolie à 10 min, Poissy à 15 min, Paris Saint-Lazare à 45 min transilien J, A13 accès direct).",
+      a: "Oui. Axion-IA intervient à Aubergenville et dans toute la vallée de Seine yvelinoise : Mantes-la-Jolie et Poissy.",
     },
     {
       q: "Travaillez-vous avec les PME industrie et logistique d'Aubergenville ?",
@@ -64,8 +64,8 @@ export const AUBERGENVILLE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Outils IA réservation, gestion salle, fidélisation clientèle.",
     },
     {
-      q: "Comment se passe une mission depuis Mantes ou Paris ?",
-      a: "Mantes-la-Jolie (10 min). Poissy (15 min). Paris Saint-Lazare (45 min transilien J). A13 accès direct.",
+      q: "Comment se déroule une mission à Aubergenville ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Aubergenville, comme partout en France, ou à distance.",
     },
   ],
 };

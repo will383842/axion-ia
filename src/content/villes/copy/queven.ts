@@ -49,7 +49,7 @@ export const QUEVEN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Quéven et dans l'agglomération de Lorient ?",
-      a: "Oui, Axion-IA intervient à Quéven et dans toute l'agglomération lorientaise (Lorient, Lanester, Hennebont, Ploemeur, Larmor-Plage, Guidel). Nos consultants sont à 10 minutes du centre de Lorient.",
+      a: "Oui, Axion-IA intervient à Quéven et dans toute l'agglomération lorientaise (Lorient, Lanester, Hennebont, Ploemeur, Larmor-Plage, Guidel). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME technologiques de Quéven ?",
@@ -65,7 +65,7 @@ export const QUEVEN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA à Quéven ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Quéven ou en visio. Chaque mission inclut un livrable actionnable, un plan IA chiffré et un suivi post-mission de 30 jours.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Quéven ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

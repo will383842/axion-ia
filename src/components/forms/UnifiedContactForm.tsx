@@ -5,7 +5,7 @@
 //
 // CE QUE LE VISITEUR VIVAIT AVANT, MESURÉ EN PRODUCTION
 // -----------------------------------------------------
-// Sur un écran de 390 px, le premier champ saisissable (« Nom complet »)
+// Sur un écran de 390 px, le premier champ saisissable (« Prénom »)
 // tombait à ~1 100 px du haut de la page : deux écrans et demi de défilement
 // avant de pouvoir taper une seule lettre. Le sélecteur d'objet à lui seul
 // occupait cinq grandes cartes à icône, sept pastilles, et TROIS lignes d'aide
@@ -14,7 +14,7 @@
 //
 // CE QUI CHANGE
 // -------------
-//   1. Sélecteur d'objet COMPACT : pastilles à emoji, les cinq intentions
+//   1. Sélecteur d'objet COMPACT : pastilles à emoji, les six intentions
 //      commerciales visibles, les sept autres repliées derrière « Autre sujet ».
 //      Le bloc passe d'environ 480 px de haut à environ 190 px.
 //   2. `<input type="radio">` NATIFS, visuellement masqués, au lieu de
@@ -36,6 +36,7 @@
 // question a été posée, la réponse est « rien ne change »), le honeypot, le
 // Turnstile soft-fail, la server action, et l'API de props du composant.
 
+import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import * as React from "react";
 import { useForm, useWatch, type Control } from "react-hook-form";
 import { useLocale } from "next-intl";
@@ -65,8 +66,11 @@ import {
   controlerListePiecesJointes,
   tailleLisiblePieceJointe,
 } from "@/lib/contact/pieces-jointes";
+import type { UnifiedContactState } from "@/features/unified-contact/traiter";
+import { corpsReussiteEquipe, type IssueEquipe } from "@/lib/equipe/reussite-client";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { Cta } from "@/components/marketing/Cta";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -85,11 +89,13 @@ const LABELS = {
     formAriaLabel: "Formulaire de contact Axion-IA",
     typeLabel: "Votre demande porte sur",
     typeMore: "Autre sujet",
+    nouveau: "Nouveau",
     typeMoreClose: "Masquer les autres sujets",
     typePrompt: "Un seul choix suffit — il oriente votre message vers la bonne personne.",
     // Libellés COURTS : ce sont des pastilles, pas des cartes. Le libellé long
     // reste dans `unifiedTypeLabel` (schema) pour les e-mails et la console.
     typeOptions: {
+      journee_ia: "Journée IA",
       audit: "Audit IA",
       implementation: "Intégration",
       formation: "Formation",
@@ -103,8 +109,14 @@ const LABELS = {
       support_client: "Support client",
       autre: "Autre",
     },
-    nom: "Nom complet",
-    nomPlaceholder: "Prénom Nom",
+    civilite: "Civilité (facultative)",
+    civiliteNonPrecisee: "Non précisée",
+    madame: "Madame",
+    monsieur: "Monsieur",
+    prenom: "Prénom",
+    prenomPlaceholder: "Camille",
+    nomFamille: "Nom",
+    nomFamillePlaceholder: "Dupont",
     email: "Email professionnel",
     emailPlaceholder: "vous@entreprise.com",
     telephone: "Téléphone",
@@ -120,8 +132,8 @@ const LABELS = {
     messageNearLimit: (n: number) => `${n} / 2000`,
     advancedToggle: "Ajouter des détails (facultatif)",
     advancedHint: "Plus de contexte, c'est un devis plus juste et un premier appel plus court.",
-    companyName: "Société",
-    companyNamePlaceholder: "Raison sociale",
+    companyName: "Société (si vous écrivez pour une entreprise)",
+    companyNamePlaceholder: "Nom de votre entreprise",
     companySize: "Effectif",
     companySizeOptions: {
       tpe: "TPE — 1 à 19",
@@ -159,7 +171,7 @@ const LABELS = {
     sending: "Envoi…",
     successTitle: "Demande reçue.",
     successBody:
-      "Un consultant senior Axion-IA vous recontacte personnellement sous 48 h ouvrées. Votre projet a notre entière attention.",
+      "Un consultant senior Axion-IA vous recontacte personnellement. Votre projet a notre entière attention.",
     failure: "Une erreur est survenue. Réessayez ou écrivez à contact@axion-ia.com.",
     captchaBlocked:
       "Le contrôle anti-spam (Cloudflare) est bloqué par votre navigateur ou une extension. Autorisez « challenges.cloudflare.com » (ou désactivez votre bloqueur pour ce site), puis réessayez — ou écrivez-nous directement à contact@axion-ia.com.",
@@ -169,7 +181,7 @@ const LABELS = {
     submitAgain: "Faire une autre demande",
     referenceLabel: "Référence",
     trustPills: [
-      "⏱️ Réponse sous 48 h ouvrées",
+      "✉️ Réponse personnelle",
       "🧑 Lu par un consultant senior",
       "🔒 RGPD · données en UE",
       "🙂 Sans engagement",
@@ -179,9 +191,11 @@ const LABELS = {
     formAriaLabel: "Axion-IA contact form",
     typeLabel: "Your request is about",
     typeMore: "Another topic",
+    nouveau: "New",
     typeMoreClose: "Hide other topics",
     typePrompt: "One choice is enough — it routes your message to the right person.",
     typeOptions: {
+      journee_ia: "AI Day",
       audit: "AI audit",
       implementation: "Integration",
       formation: "Training",
@@ -195,8 +209,14 @@ const LABELS = {
       support_client: "Support",
       autre: "Other",
     },
-    nom: "Full name",
-    nomPlaceholder: "First Last",
+    civilite: "Title (optional)",
+    civiliteNonPrecisee: "Not specified",
+    madame: "Ms",
+    monsieur: "Mr",
+    prenom: "First name",
+    prenomPlaceholder: "Camille",
+    nomFamille: "Last name",
+    nomFamillePlaceholder: "Dupont",
     email: "Work email",
     emailPlaceholder: "you@company.com",
     telephone: "Phone",
@@ -211,7 +231,7 @@ const LABELS = {
     messageNearLimit: (n: number) => `${n} / 2000`,
     advancedToggle: "Add details (optional)",
     advancedHint: "More context means a sharper quote and a shorter first call.",
-    companyName: "Company",
+    companyName: "Company (if you are writing on behalf of a business)",
     companyNamePlaceholder: "Company name",
     companySize: "Headcount",
     companySizeOptions: {
@@ -250,7 +270,7 @@ const LABELS = {
     sending: "Sending…",
     successTitle: "Request received.",
     successBody:
-      "A senior Axion-IA consultant will get back to you personally within 48 business hours. Your project has our full attention.",
+      "A senior Axion-IA consultant will get back to you personally. Your project has our full attention.",
     failure: "An error occurred. Try again or email contact@axion-ia.com.",
     captchaBlocked:
       "The anti-spam check (Cloudflare) is blocked by your browser or an extension. Allow « challenges.cloudflare.com » (or disable your blocker for this site) and try again — or email us directly at contact@axion-ia.com.",
@@ -260,7 +280,7 @@ const LABELS = {
     submitAgain: "Send another request",
     referenceLabel: "Reference",
     trustPills: [
-      "⏱️ Reply within 48 business hours",
+      "✉️ Personal reply",
       "🧑 Read by a senior consultant",
       "🔒 GDPR · data in the EU",
       "🙂 No commitment",
@@ -279,6 +299,7 @@ const LABELS = {
 // seul l'information, donc rien ne dépend de la police emoji du poste ni de la
 // couleur (WCAG 1.4.1).
 const TYPE_EMOJI: Record<UnifiedContactType, string> = {
+  journee_ia: "🗓️",
   audit: "🔍",
   implementation: "⚙️",
   formation: "🎓",
@@ -293,11 +314,12 @@ const TYPE_EMOJI: Record<UnifiedContactType, string> = {
   autre: "💬",
 };
 
-// Groupe 1 = les cinq accents de la palette services (le visiteur retrouve le
+// Groupe 1 = les accents de la palette services (le visiteur retrouve le
 // bleu de l'Audit et le sage de l'Implémentation vus dans le menu).
 // Groupe 2 = terracotta unique, à dessein : la polychromie reste réservée aux
 // intentions commerciales.
 const TYPE_ACCENT: Record<UnifiedContactType, ServiceAccent> = {
+  journee_ia: "terracotta",
   audit: "primary",
   implementation: "sage",
   formation: "terracotta",
@@ -344,6 +366,7 @@ const PILL_CHECKED: Record<ServiceAccent, string> = {
 function messagePlaceholder(type: UnifiedContactType | undefined, locale: "fr" | "en"): string {
   if (!type) return LABELS[locale].messagePlaceholderDefault;
   const fr: Record<UnifiedContactType, string> = {
+    journee_ia: "Votre entreprise, le nombre de personnes, la période souhaitée…",
     audit: "Votre métier, vos outils actuels, et ce que vous aimeriez qu'on regarde en priorité.",
     implementation:
       "Ce que vous voulez automatiser, sur quelles données, et avec quel outil aujourd'hui.",
@@ -361,6 +384,7 @@ function messagePlaceholder(type: UnifiedContactType | undefined, locale: "fr" |
     autre: "Dites-nous simplement de quoi il s'agit.",
   };
   const en: Record<UnifiedContactType, string> = {
+    journee_ia: "Your company, the number of people, the period you have in mind…",
     audit: "Your business, the tools you use today, and what you would like us to look at first.",
     implementation: "What you want to automate, on which data, and with which tool today.",
     formation: "How many people, which roles, starting level, and your possible dates.",
@@ -393,6 +417,16 @@ export interface UnifiedContactFormProps {
   /** Source override (sinon usePathname()). */
   source?: string;
   className?: string;
+  /**
+   * [E1b] Action d'envoi (défaut : `submitUnifiedContactAction`). La sous-page d'un collaborateur
+   * y passe une action liée à son slug.
+   */
+  action?: (prev: UnifiedContactState, fd: FormData) => Promise<UnifiedContactState>;
+  /**
+   * [E1b] Page d'un collaborateur : ajoute le SIRET et la case de rappel, et l'écran de réussite
+   * propre à cette page. `depuisAppel` : origine `?depuis=` du bouton « Réserver un appel ».
+   */
+  champsEquipe?: { prenom: string; depuisAppel?: string };
 }
 
 // ---- Sous-composants -------------------------------------------------------
@@ -483,9 +517,14 @@ function UnifiedContactFormBody({
   advancedOpenByDefault,
   source,
   className,
+  action,
+  champsEquipe,
 }: UnifiedContactFormProps) {
   const locale = (useLocale() === "en" ? "en" : "fr") as "fr" | "en";
   const t = LABELS[locale];
+  const siretRef = React.useRef<HTMLInputElement>(null);
+  const rappelRef = React.useRef<HTMLInputElement>(null);
+  const [issueEquipe, setIssueEquipe] = React.useState<IssueEquipe | null>(null);
   const pathname = usePathname();
 
   // ?type= / ?subType= sont lus APRÈS le montage (useEffect ci-dessous), et non
@@ -628,7 +667,9 @@ function UnifiedContactFormBody({
     try {
       const fd = new FormData();
       fd.set("type", values.type);
-      fd.set("nom", values.nom);
+      fd.set("prenom", values.prenom);
+      fd.set("nomFamille", values.nomFamille);
+      if (values.civilite) fd.set("civilite", values.civilite);
       fd.set("email", values.email);
       fd.set("telephone", values.telephone);
       fd.set("ville", values.ville);
@@ -650,9 +691,14 @@ function UnifiedContactFormBody({
           JSON.stringify(pieces.map((f) => ({ nom: f.name, taille: f.size }))),
         );
       }
+      if (champsEquipe) {
+        fd.set("siret", siretRef.current?.value ?? "");
+        fd.set("rappelSouhaite", rappelRef.current?.checked ? "true" : "false");
+      }
       reporterLeurre(fd, event?.target);
 
-      const result = await submitUnifiedContactAction({ ok: false, error: "" }, fd);
+      const envoyer = action ?? submitUnifiedContactAction;
+      const result = await envoyer({ ok: false, error: "" }, fd);
       if (!result.ok) {
         resetTurnstile();
         const message = result.error || t.failure;
@@ -669,6 +715,7 @@ function UnifiedContactFormBody({
       }
       setPiecesNonRecues(nonRecues);
       setSubmissionId(result.submissionId || null);
+      setIssueEquipe(champsEquipe && result.equipe ? result.equipe : null);
       setEnvoye(true);
     } catch (err) {
       // Deploy-skew (Server Action introuvable car page chargée avant un
@@ -736,9 +783,28 @@ function UnifiedContactFormBody({
           className="text-fg text-2xl leading-snug font-medium tracking-tight sm:text-3xl"
           style={{ fontFamily: "var(--font-serif)" }}
         >
-          {t.successTitle}
+          {champsEquipe && issueEquipe ? "Message bien reçu." : t.successTitle}
         </p>
-        <p className="text-fg-soft mt-3 text-base leading-relaxed">{t.successBody}</p>
+        <p className="text-fg-soft mt-3 text-base leading-relaxed">
+          {champsEquipe && issueEquipe
+            ? corpsReussiteEquipe(champsEquipe.prenom, issueEquipe)
+            : t.successBody}
+        </p>
+        {champsEquipe && issueEquipe ? (
+          <>
+            <p className="text-fg-soft mt-2 text-base leading-relaxed">
+              Une simple question ? Nous vous répondons par e-mail.
+            </p>
+            <Cta
+              href="/appel"
+              variant="terracotta"
+              size="lg"
+              className={`${classeEvenementAppel(champsEquipe.depuisAppel ?? "equipe-page-email")} mt-4`}
+            >
+              Réserver un appel (45 min, gratuit)
+            </Cta>
+          </>
+        ) : null}
         {piecesNonRecues.length > 0 ? (
           <Alert variant="warning" className="mt-4">
             <AlertDescription>
@@ -809,6 +875,9 @@ function UnifiedContactFormBody({
             "peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2",
             compact ? "px-2.5 py-1.5 text-[12px]" : "px-3 py-2 text-[13px]",
             ACCENT_CLASSES[accent].hoverBorder,
+            // Mise en avant permanente : bordure et texte terracotta dès l'état
+            // repos, pour qu'elle se distingue des autres pastilles.
+            opt === "journee_ia" && "border-terracotta text-terracotta-deep",
             PILL_CHECKED[accent],
           )}
         >
@@ -816,6 +885,18 @@ function UnifiedContactFormBody({
             {TYPE_EMOJI[opt]}
           </span>
           {t.typeOptions[opt]}
+          {opt === "journee_ia" ? (
+            // Badge statique, dans le flux de la pastille : il ne change jamais
+            // de taille ni de place au clic (CLS = 0). `aria-hidden` : le nom
+            // accessible reste « Journée IA », sans « Nouveau » collé dedans.
+            <span
+              aria-hidden="true"
+              data-testid="badge-nouveau"
+              className="bg-terracotta rounded-full px-1.5 py-0.5 text-[10px] leading-none font-bold tracking-wide text-white uppercase"
+            >
+              {t.nouveau}
+            </span>
+          ) : null}
         </span>
       </label>
     );
@@ -832,9 +913,9 @@ function UnifiedContactFormBody({
       <HoneypotField />
 
       {/* Objet de la demande — pastilles compactes.
-          Cinq intentions commerciales visibles, sept périphériques repliées :
+          Six intentions commerciales visibles, sept périphériques repliées :
           le bloc tient en ~190 px au lieu de ~480 px, ce qui suffit à faire
-          remonter « Nom complet » dans le premier écran d'un téléphone. */}
+          remonter « Prénom » dans le premier écran d'un téléphone. */}
       {!lockType ? (
         // `min-w-0` est OBLIGATOIRE : un <fieldset> porte
         // `min-inline-size: min-content` par la feuille de style du navigateur et
@@ -920,30 +1001,79 @@ function UnifiedContactFormBody({
         <input type="hidden" {...register("type")} />
       )}
 
-      {/* Nom + Email — empilés sur mobile, appariés dès `sm`. */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      {/* Identité : civilité (facultative, sans présélection), prénom, nom.
+          Empilés sur mobile, sur une rangée dès `sm`. */}
+      <div className="grid gap-4 sm:grid-cols-[10rem_1fr_1fr]">
         <div className="grid gap-1.5">
-          <Label htmlFor="unified-nom">
-            {t.nom}
-            <Req />
-          </Label>
-          <Input
-            id="unified-nom"
-            aria-required="true"
-            autoComplete="name"
-            autoCapitalize="words"
-            enterKeyHint="next"
-            placeholder={t.nomPlaceholder}
-            {...register("nom")}
-            aria-invalid={!!errors.nom}
-            aria-describedby={errors.nom ? "unified-nom-err" : undefined}
-          />
-          {errors.nom ? (
-            <p id="unified-nom-err" role="alert" className="text-accent-red text-xs">
-              {errors.nom.message}
+          <Label htmlFor="unified-civilite">{t.civilite}</Label>
+          <select
+            id="unified-civilite"
+            autoComplete="honorific-prefix"
+            {...register("civilite")}
+            aria-invalid={!!errors.civilite}
+            aria-describedby={errors.civilite ? "unified-civilite-err" : undefined}
+            className="border-border-strong bg-paper text-fg focus-visible:border-terracotta focus-visible:ring-terracotta/20 h-12 rounded-lg border px-3 text-base transition focus-visible:ring-4 focus-visible:outline-none"
+          >
+            <option value="">{t.civiliteNonPrecisee}</option>
+            <option value="madame">{t.madame}</option>
+            <option value="monsieur">{t.monsieur}</option>
+          </select>
+          {errors.civilite ? (
+            <p id="unified-civilite-err" role="alert" className="text-accent-red text-xs">
+              {errors.civilite.message}
             </p>
           ) : null}
         </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="unified-prenom">
+            {t.prenom}
+            <Req />
+          </Label>
+          <Input
+            id="unified-prenom"
+            aria-required="true"
+            autoComplete="given-name"
+            autoCapitalize="words"
+            spellCheck={false}
+            enterKeyHint="next"
+            placeholder={t.prenomPlaceholder}
+            {...register("prenom")}
+            aria-invalid={!!errors.prenom}
+            aria-describedby={errors.prenom ? "unified-prenom-err" : undefined}
+          />
+          {errors.prenom ? (
+            <p id="unified-prenom-err" role="alert" className="text-accent-red text-xs">
+              {errors.prenom.message}
+            </p>
+          ) : null}
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="unified-nom-famille">
+            {t.nomFamille}
+            <Req />
+          </Label>
+          <Input
+            id="unified-nom-famille"
+            aria-required="true"
+            autoComplete="family-name"
+            autoCapitalize="words"
+            spellCheck={false}
+            enterKeyHint="next"
+            placeholder={t.nomFamillePlaceholder}
+            {...register("nomFamille")}
+            aria-invalid={!!errors.nomFamille}
+            aria-describedby={errors.nomFamille ? "unified-nom-famille-err" : undefined}
+          />
+          {errors.nomFamille ? (
+            <p id="unified-nom-famille-err" role="alert" className="text-accent-red text-xs">
+              {errors.nomFamille.message}
+            </p>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Email : pleine largeur. */}
+      <div className="grid gap-4">
         <div className="grid gap-1.5">
           <Label htmlFor="unified-email">
             {t.email}
@@ -969,6 +1099,18 @@ function UnifiedContactFormBody({
               {errors.email.message}
             </p>
           ) : null}
+        </div>
+        {/* Société : facultative, visible d'emblée (sans elle la fiche sort « particulier »). */}
+        <div className="grid gap-1.5">
+          <Label htmlFor="unified-companyName">{t.companyName}</Label>
+          <Input
+            id="unified-companyName"
+            autoComplete="organization"
+            autoCapitalize="words"
+            enterKeyHint="next"
+            placeholder={t.companyNamePlaceholder}
+            {...register("companyName")}
+          />
         </div>
       </div>
 
@@ -1030,6 +1172,36 @@ function UnifiedContactFormBody({
           ) : null}
         </div>
       </div>
+
+      {/* [E1b] Page d'un collaborateur : SIRET (facultatif) et case de rappel, champs natifs. */}
+      {champsEquipe ? (
+        <div className="grid gap-4">
+          <div className="grid gap-1.5">
+            <Label htmlFor="unified-siret">SIRET de votre entreprise (facultatif)</Label>
+            <Input
+              id="unified-siret"
+              ref={siretRef}
+              name="siret"
+              inputMode="numeric"
+              autoComplete="off"
+              aria-describedby="unified-siret-aide"
+            />
+            <p id="unified-siret-aide" className="text-fg-muted text-xs">
+              14 chiffres. Sans SIRET, indiquez simplement le nom de votre entreprise.
+            </p>
+          </div>
+          <label className="flex items-start gap-3 text-sm" htmlFor="unified-rappel">
+            <input
+              id="unified-rappel"
+              ref={rappelRef}
+              type="checkbox"
+              name="rappelSouhaite"
+              className="accent-terracotta mt-1 h-5 w-5 shrink-0"
+            />
+            <span>Je souhaite, si possible, être rappelé par {champsEquipe.prenom}</span>
+          </label>
+        </div>
+      ) : null}
 
       {/* Message — l'amorce s'adapte à l'intention choisie. */}
       <div className="grid gap-1.5">
@@ -1161,15 +1333,6 @@ function UnifiedContactFormBody({
         >
           <p className="text-fg-muted text-[12.5px] leading-relaxed">{t.advancedHint}</p>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="grid gap-1.5">
-              <Label htmlFor="unified-companyName">{t.companyName}</Label>
-              <Input
-                id="unified-companyName"
-                autoComplete="organization"
-                placeholder={t.companyNamePlaceholder}
-                {...register("companyName")}
-              />
-            </div>
             <div className="grid gap-1.5">
               <Label htmlFor="unified-companySize">{t.companySize}</Label>
               <select

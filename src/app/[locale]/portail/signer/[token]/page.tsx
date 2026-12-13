@@ -21,27 +21,40 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CGV_VERSION, CGV_VERSION_LIBELLE } from "@/content/cgv-version";
-import { signedDocumentPdfUrl } from "@/lib/r2-storage";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
-import { getQualiopiConfig } from "@/server/qualiopi/config/site-settings";
-import { verifierTokenDocument } from "@/server/qualiopi/documents/signature/token-document";
+import {
+  statutDevisDuLien,
+  verifierTokenDocument,
+} from "@/server/qualiopi/documents/signature/token-document";
 import { lireDevisASigner } from "@/server/qualiopi/documents/signature/devis-signature-queries";
 import { circuitPour } from "@/server/qualiopi/documents/signature/parties-requises";
-import { mentionCompleteDocument } from "@/server/qualiopi/documents/signature/mentions-document";
 import {
+  MENTION_VERSION_DOCUMENT,
+  mentionCompleteDocument,
+} from "@/server/qualiopi/documents/signature/mentions-document";
+import {
+  CONTACT_PAR_DEFAUT,
+  MENTION_VERSION_DEVIS,
+  estSignatureClientDevis,
+  mentionCompleteDevisV1,
+} from "@/server/qualiopi/documents/signature/mentions-devis";
+import {
+  apercuChoixAction,
+  demanderCodeDevisAction,
   demanderCodeSignatureAction,
   signerPieceParJetonAction,
 } from "@/server/actions/qualiopi/piece-signature";
+import { devisSignableParFormules } from "@/server/qualiopi/devis/choix-signature";
+import { presenterOffre } from "@/server/qualiopi/devis/choix-affichage";
+import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
+import { sha256Offre } from "@/server/qualiopi/devis/offre-calculs";
+import { offreDevisV1 } from "@/server/qualiopi/devis/offre-devis";
+import type { OffreAffichee } from "@/server/qualiopi/devis/choix-affichage";
 import { codeRequis } from "@/server/qualiopi/documents/signature/contrat-cadre-signature";
 import { PieceSignatureForm } from "@/components/portail/PieceSignatureForm";
 import { lienTelechargement } from "@/lib/content-disposition";
 import { prisma } from "@/lib/prisma";
-import {
-  REGIME_TVA_DEFAUT,
-  TAUX_TVA_STANDARD,
-  isRegimeTva,
-  type RegimeTva,
-} from "@/server/qualiopi/legal/tva";
+import { estEmailSimple } from "@/lib/email-simple";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -53,23 +66,107 @@ interface PageProps {
   params: Promise<{ locale: string; token: string }>;
 }
 
-function Message({ titre, detail }: { titre: string; detail: string }) {
+/** Écrans d'un lien révoqué dont le devis est refusé ou expiré (sans successeur). */
+const MESSAGES_DEVIS_REFUSE_EXPIRE = {
+  refuse: {
+    titre: "Ce devis a été refusé",
+    detail:
+      "Ce devis a été refusé et ne peut plus être signé. Contactez votre interlocuteur pour en recevoir un nouveau.",
+  },
+  expire: {
+    titre: "Ce devis a expiré",
+    detail:
+      "Ce devis a dépassé sa durée de validité. Contactez votre interlocuteur pour en recevoir un nouveau.",
+  },
+} as const;
+
+/** « le devis » → « Le devis » (début de phrase). */
+function majusculeInitiale(texte: string): string {
+  return `${texte.charAt(0).toUpperCase()}${texte.slice(1)}`;
+}
+
+interface Contact {
+  email: string;
+  telephone: string;
+}
+
+/** `tel:` n'accepte ni espaces ni ponctuation : on garde les chiffres et un « + » initial. */
+function hrefTel(telephone: string): string {
+  const t = telephone.trim();
+  return `tel:${t.startsWith("+") ? "+" : ""}${t.replace(/\D/g, "")}`;
+}
+
+function Message({
+  titre,
+  detail,
+  contact,
+  pdfHref,
+}: {
+  titre: string;
+  detail: string;
+  contact?: Contact | undefined;
+  /** Lien gardé par le jeton vers l'exemplaire de CETTE pièce (écran « déjà signé »). */
+  pdfHref?: string | undefined;
+}) {
+  const emailBrut = contact?.email.trim() ?? "";
+  // Pas de lien `mailto:` pour une adresse qui n'a pas une forme simple (injection de paramètres).
+  const email = estEmailSimple(emailBrut) ? emailBrut : "";
+  const telephone = contact?.telephone.trim() ?? "";
   return (
     <div className="mx-auto w-full max-w-md px-4 py-16">
-      <h1 className="text-lg font-semibold text-gray-900">{titre}</h1>
-      <p className="mt-2 text-sm text-gray-600">{detail}</p>
+      <h1 className="text-fg text-lg font-semibold">{titre}</h1>
+      <p className="text-fg-soft mt-2 text-sm">{detail}</p>
+      {pdfHref !== undefined && (
+        <p className="mt-4 text-sm">
+          <a
+            href={pdfHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4"
+          >
+            Revoir le document que vous avez signé (PDF)
+          </a>
+        </p>
+      )}
+      {(email !== "" || telephone !== "") && (
+        <p className="text-fg-soft mt-4 text-sm">
+          {email !== "" && (
+            <>
+              <a href={`mailto:${email}`} className="underline underline-offset-4">
+                {email}
+              </a>
+              {telephone !== "" ? " · " : ""}
+            </>
+          )}
+          {telephone !== "" && (
+            <a href={hrefTel(telephone)} className="underline underline-offset-4">
+              {telephone}
+            </a>
+          )}
+        </p>
+      )}
     </div>
   );
 }
 
 export default async function SignerDevisPage({ params }: PageProps) {
-  const { token } = await params;
+  const { locale, token } = await params;
 
   // Le stub du build SSG ne couvre pas les chemins DB de cette page : early-exit
   // obligatoire (contrat ADR 0026).
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) notFound();
 
   const verif = await verifierTokenDocument(token);
+
+  // Contact de l'organisme pour les écrans sans issue, lu APRÈS la vérification du jeton : un
+  // lien invalide ne déclenche aucune lecture d'identité. Une identité illisible ne doit jamais
+  // empêcher d'afficher l'écran : on se contente alors de ne pas afficher de contact.
+  const identiteLue = await getOrganismeIdentite().catch(() => null);
+  const contact: Contact | undefined =
+    identiteLue != null
+      ? { email: identiteLue.email ?? "", telephone: identiteLue.telephone ?? "" }
+      : undefined;
+
   if (!verif.ok) {
     // Motifs différenciés : « votre lien a expiré » est actionnable pour le
     // client et n'apprend rien à un attaquant — ces motifs ne sont atteignables
@@ -86,14 +183,26 @@ export default async function SignerDevisPage({ params }: PageProps) {
           "Une version révisée du devis vous a probablement été adressée. Utilisez le lien le plus récent, ou contactez votre interlocuteur.",
       },
     };
+    // 🔴 Refuser un devis révoque ses liens : le client arrive ici, pas sur l'écran « refusé ».
+    // Un lien révoqué ou périmé parce que le devis est REFUSÉ ou expiré ne doit pas dire
+    // « une version révisée vous a été adressée » : c'est faux. On rend le message « refusé »
+    // ou « expiré ». Les autres cas (remplacement par une version révisée, annulation…) gardent
+    // les messages « lien désactivé » / « lien expiré » ci-dessous, sans nommer de motif de refus.
+    if (verif.raison === "revoque" || verif.raison === "expire") {
+      const statutDevis = await statutDevisDuLien(token);
+      if (statutDevis === "refuse" || statutDevis === "expire") {
+        const m = MESSAGES_DEVIS_REFUSE_EXPIRE[statutDevis];
+        return <Message titre={m.titre} detail={m.detail} contact={contact} />;
+      }
+    }
     const m = messages[verif.raison] ?? {
       titre: "Lien invalide",
       detail: "Ce lien ne permet pas d'accéder à un devis à signer.",
     };
-    return <Message titre={m.titre} detail={m.detail} />;
+    return <Message titre={m.titre} detail={m.detail} contact={contact} />;
   }
 
-  const identite = await getOrganismeIdentite();
+  const identite = identiteLue ?? (await getOrganismeIdentite());
 
   // 🔴 La pièce d'abord, et son CIRCUIT depuis le SSOT. Cette page ne connaît
   // aucune matrice : elle lit ce que `parties-requises.ts` déclare. Une liste
@@ -132,6 +241,23 @@ export default async function SignerDevisPage({ params }: PageProps) {
   const circuit = circuitPour(piece.type);
   if (circuit === null) notFound();
 
+  // Lien de lecture du PDF : une route de l'application gardée par le MÊME jeton, qui signe
+  // l'URL de stockage au moment du clic. Rien de signé au rendu : un lecteur lent ne tombe plus
+  // sur une URL périmée.
+  const pdfHref = `/${locale}/portail/signer/${token}/pdf`;
+
+  // Numéro montré sur les écrans de fin : le client a reçu un devis AXI-DEV-…, pas la référence
+  // interne AXI-DOC-…. Lu seulement dans les retours anticipés (aucune lecture sur le chemin normal).
+  // Aucun devis lié (ancien devis révisé) : repli sur le numéro de la pièce.
+  const numeroAffiche = async (): Promise<string> => {
+    if (piece.type !== "devis") return piece.numero;
+    const lie = await prisma.devis.findFirst({
+      where: { documentGenereId: verif.documentGenereId },
+      select: { numero: true },
+    });
+    return lie?.numero ?? piece.numero;
+  };
+
   // 🔴 Une pièce annulée ne se signe plus — `signerDocument` la refuse. Le dire
   // ICI évite au signataire de lire la pièce puis de tracer sa signature pour
   // rien, et surtout de croire son engagement pris. On NOMME l'annulation
@@ -141,8 +267,9 @@ export default async function SignerDevisPage({ params }: PageProps) {
   if (piece.annuleeAt !== null) {
     return (
       <Message
+        contact={contact}
         titre="Cette pièce a été annulée"
-        detail={`${circuit.libelle} ${piece.numero} ne fait plus foi et ne peut plus être signée. ${identite.raisonSociale} vous adressera la version qui la remplace.`}
+        detail={`${majusculeInitiale(circuit.libelleDefini)} ${await numeroAffiche()} ne fait plus foi et ne peut plus être ${circuit.genre === "masculin" ? "signé" : "signée"}. ${identite.raisonSociale} vous adressera la version qui ${circuit.genre === "masculin" ? "le" : "la"} remplace.`}
       />
     );
   }
@@ -156,8 +283,10 @@ export default async function SignerDevisPage({ params }: PageProps) {
   if (dejaSignee > 0) {
     return (
       <Message
+        contact={contact}
+        pdfHref={piece.pdfUrl != null && piece.pdfUrl !== "" ? pdfHref : undefined}
         titre="Vous avez déjà signé cette pièce"
-        detail={`Votre signature sur ${circuit.libelle} ${piece.numero} est enregistrée. ${identite.raisonSociale} vous adressera l'exemplaire contresigné.`}
+        detail={`Votre signature sur ${circuit.libelleDefini} ${await numeroAffiche()} est enregistrée. ${identite.raisonSociale} vous adressera l'exemplaire contresigné.`}
       />
     );
   }
@@ -170,11 +299,7 @@ export default async function SignerDevisPage({ params }: PageProps) {
   // lien est affiché juste en dessous.
   let devis: Awaited<ReturnType<typeof lireDevisASigner>> = null;
   if (piece.type === "devis") {
-    const regimeConfig = await getQualiopiConfig("regime_tva");
-    const regimeTva: RegimeTva = isRegimeTva(regimeConfig) ? regimeConfig : REGIME_TVA_DEFAUT;
-    const tauxStandard =
-      (await getQualiopiConfig("taux_tva_standard_percent")) || TAUX_TVA_STANDARD;
-    devis = await lireDevisASigner(verif.documentGenereId, regimeTva, tauxStandard);
+    devis = await lireDevisASigner(verif.documentGenereId);
     if (devis === null) notFound();
 
     if (devis.statutBloquant !== null) {
@@ -184,8 +309,12 @@ export default async function SignerDevisPage({ params }: PageProps) {
           detail: `Le devis ${devis.numero} a déjà fait l'objet d'un accord. Aucune nouvelle signature n'est nécessaire.`,
         },
         expire: {
-          titre: "Ce devis n'est plus en cours",
-          detail: `Le devis ${devis.numero} a expiré ou a été refusé. Contactez votre interlocuteur pour en recevoir un nouveau.`,
+          titre: "Ce devis a expiré",
+          detail: `Le devis ${devis.numero} a dépassé sa durée de validité. Contactez votre interlocuteur pour en recevoir un nouveau.`,
+        },
+        refuse: {
+          titre: "Ce devis a été refusé",
+          detail: `Le devis ${devis.numero} a été refusé et ne peut plus être signé. Contactez votre interlocuteur pour en recevoir un nouveau.`,
         },
         brouillon: {
           titre: "Ce devis n'a pas encore été émis",
@@ -193,31 +322,67 @@ export default async function SignerDevisPage({ params }: PageProps) {
         },
       };
       const m = messages[devis.statutBloquant]!;
-      return <Message titre={m.titre} detail={m.detail} />;
+      return <Message titre={m.titre} detail={m.detail} contact={contact} />;
     }
   }
 
-  // Le PDF EXACT que la signature scellera. URL signée COURTE — 15 min suffisent
-  // pour lire avant de signer, et un lien public ne doit pas laisser fuiter une
-  // pièce contractuelle durablement.
+  // ── Devis À FORMULES (lot 4) : l'offre figée, à choisir avant de signer ──
   //
-  // 🔴 2026-08-01 — l'intention ci-dessus était juste, l'argument était faux :
-  // on passait `piece.pdfUrl` à `getSignedUrlR2(key, …)`, donc une URL en guise
-  // de CLÉ R2. La pré-signature étant un calcul hors-ligne, rien ne levait — le
-  // `try/catch` ne se déclenchait jamais — et le lien affiché renvoyait
-  // `NoSuchKey`. Le signataire ne pouvait PAS lire la pièce, alors que la
-  // mention qu'il accepte affirme qu'il a « pu en prendre connaissance dans son
-  // intégralité avant de signer ». `signedDocumentPdfUrl` prend le document,
-  // plus une chaîne : la confusion n'est plus exprimable.
-  let pdfUrl: string | null = null;
-  if (piece.pdfUrl != null && piece.pdfUrl !== "") {
-    try {
-      pdfUrl = await signedDocumentPdfUrl(piece, 15 * 60);
-    } catch {
-      // Un lien de lecture indisponible ne doit pas empêcher de signer.
-      pdfUrl = null;
+  // `offre` NULL = devis classique, écran inchangé. Interrupteur éteint, offre illisible ou
+  // altérée, date de validité dépassée : on le dit, on ne propose pas de signer.
+  let offreAffichee: OffreAffichee | null = null;
+  if (piece.type === "devis") {
+    const lie = await prisma.devis.findFirst({
+      where: { documentGenereId: verif.documentGenereId },
+      select: { numero: true, clientId: true, offre: true, offreSha256: true, dateValidite: true },
+    });
+    if (lie !== null && lie.offre != null && lie.offreSha256 != null) {
+      if (!(await formulesActives(undefined, { clientId: lie.clientId }))) {
+        return (
+          <Message
+            contact={contact}
+            titre="Ce devis n'est pas disponible pour le moment"
+            detail="Contactez votre interlocuteur chez Axion-IA : ce devis ne peut pas encore être signé en ligne."
+          />
+        );
+      }
+      if (!devisSignableParFormules(lie, new Date())) {
+        return (
+          <Message
+            contact={contact}
+            titre="Ce devis a dépassé sa date de validité"
+            detail={`Le devis ${lie.numero} ne peut plus être signé. Contactez votre interlocuteur pour en recevoir un nouveau.`}
+          />
+        );
+      }
+      const offre = offreDevisV1.safeParse(lie.offre);
+      if (!offre.success || sha256Offre(offre.data) !== lie.offreSha256) {
+        return (
+          <Message
+            contact={contact}
+            titre="Ce devis ne peut pas être affiché"
+            detail="Contactez votre interlocuteur chez Axion-IA pour en recevoir une version à jour."
+          />
+        );
+      }
+      offreAffichee = presenterOffre(offre.data);
     }
   }
+
+  // 🔴 Devis classique dont la photo de la pièce est absente ou illisible : on ne
+  // recalcule PAS (ni la configuration actuelle, ni Devis.lignes), on ne propose pas de signer.
+  if (devis !== null && devis.chiffrageIndisponible && offreAffichee === null) {
+    return (
+      <Message
+        contact={contact}
+        titre="Ce devis ne peut pas être affiché"
+        detail="Contactez votre interlocuteur chez Axion-IA pour en recevoir une version à jour."
+      />
+    );
+  }
+
+  // Le PDF EXACT que la signature scellera, via la route gardée par le jeton (`./pdf`).
+  const pdfUrl: string | null = piece.pdfUrl != null && piece.pdfUrl !== "" ? pdfHref : null;
 
   // ── À l'attention de QUI ──
   //
@@ -240,25 +405,47 @@ export default async function SignerDevisPage({ params }: PageProps) {
     null;
 
   const avecCode = codeRequis(piece.type, piece.metadata, verif.partie);
+  // Devis À FORMULES : signature « simple renforcée » (lot 4 bis) — code reçu par e-mail + déclaration.
+  const renforcee = offreAffichee !== null && verif.partie === "client";
 
-  const mentions = mentionCompleteDocument(
-    verif.partie,
-    {
-      pieceLibelle: circuit.libelle,
-      pieceNumero: piece.numero,
-      organisme: identite.raisonSociale,
-    },
-    circuit.canal === "maison",
-    avecCode,
-  );
+  // Signature du CLIENT sur un DEVIS : mentions propres au devis (`devis-v1`). Toute autre pièce
+  // garde les mentions `MENTION_VERSION_DOCUMENT`, inchangées.
+  const clientDevis = estSignatureClientDevis(piece.type, verif.partie);
+  const emailContact = (identite.email ?? "").trim();
+  const mentions = clientDevis
+    ? mentionCompleteDevisV1(
+        {
+          numeroDevis: devis?.numero ?? piece.numero,
+          prestataire: identite.raisonSociale,
+          contact: estEmailSimple(emailContact) ? emailContact : CONTACT_PAR_DEFAUT,
+        },
+        avecCode || renforcee,
+      )
+    : mentionCompleteDocument(
+        verif.partie,
+        {
+          pieceLibelle: circuit.libelle,
+          // Un devis se désigne par SON numéro (AXI-DEV), celui que le client connaît ; le n° de
+          // pièce (AXI-DOC) reste affiché à part par le formulaire.
+          pieceNumero: devis?.numero ?? piece.numero,
+          organisme: identite.raisonSociale,
+        },
+        circuit.canal === "maison",
+        avecCode || renforcee,
+        MENTION_VERSION_DOCUMENT,
+      );
 
   return (
     <PieceSignatureForm
       token={token}
       numero={piece.numero}
+      {...(devis !== null ? { numeroDevis: devis.numero } : {})}
       pieceLibelle={circuit.libelle}
+      pieceLibelleDefini={circuit.libelleDefini}
       dateValiditeLisible={devis?.dateValiditeLisible ?? null}
+      dateValiditeImprimee={devis?.dateValiditeImprimee ?? null}
       organismeNom={identite.raisonSociale}
+      organismeEmail={identite.email ?? ""}
       clientRaisonSociale={destinataire}
       signataireNom={verif.signataireNom}
       signataireQualite={verif.signataireQualite}
@@ -268,6 +455,9 @@ export default async function SignerDevisPage({ params }: PageProps) {
             totalHtLisible: devis.totalHtLisible,
             totalTtcLisible: devis.totalTtcLisible,
             mentionTva: devis.mentionTva,
+            conditionsParticulieres: devis.conditionsParticulieres,
+            // Lue dans la PHOTO de la pièce, jamais une constante.
+            phrasePrimaute: devis.phrasePrimaute,
           }
         : {})}
       pdfUrl={pdfUrl}
@@ -277,6 +467,8 @@ export default async function SignerDevisPage({ params }: PageProps) {
       // Le formulaire reçoit désormais le tableau et le rend structuré ; aucun
       // texte ne change, donc aucune version de mention à incrémenter.
       mentions={mentions}
+      // Version de la mention AFFICHÉE : le formulaire la poste, le serveur refuse si elle a changé.
+      mentionVersion={clientDevis ? MENTION_VERSION_DEVIS : MENTION_VERSION_DOCUMENT}
       // CGV à lire et accepter avant de signer un DEVIS (case séparée, version scellée).
       {...(piece.type === "devis"
         ? {
@@ -288,8 +480,14 @@ export default async function SignerDevisPage({ params }: PageProps) {
             },
           }
         : {})}
+      {...(offreAffichee !== null
+        ? { formules: { offre: offreAffichee, apercuAction: apercuChoixAction } }
+        : {})}
       signerAction={signerPieceParJetonAction}
       {...(avecCode ? { demanderCodeAction: demanderCodeSignatureAction } : {})}
+      {...(renforcee
+        ? { demanderCodeAction: demanderCodeDevisAction, declaration: true as const }
+        : {})}
     />
   );
 }

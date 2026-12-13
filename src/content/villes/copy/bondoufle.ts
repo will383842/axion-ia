@@ -14,9 +14,9 @@ export const BONDOUFLE_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bondoufle (91). Nous accompagnons TPE et PME : entreprises logistique et transport des zones d'activités, commerces, artisans BTP, services aux entreprises, indépendants et professions libérales du bassin Évry-Courcouronnes. Audit sur place sur mesure.",
   seoHook: "logistique transport & commerce gros",
   ecosystemFr:
-    "Bondoufle est située dans le bassin économique d'Évry-Courcouronnes, avec un accès direct aux zones d'activités de Lisses et Courcouronnes. Tissu PME logistique et transport, TPE artisanat BTP, commerces, services aux entreprises. Proximité de la Francilienne (N104) et de l'A6.",
+    "Bondoufle est située dans le bassin économique d'Évry-Courcouronnes, avec un accès direct aux zones d'activités de Lisses et Courcouronnes. Tissu PME logistique et transport, TPE artisanat BTP, commerces, services aux entreprises. Zones d'activités de Lisses et Courcouronnes toutes proches.",
   ecosystemEn:
-    "Bondoufle est située dans le bassin économique d'Évry-Courcouronnes, avec un accès direct aux zones d'activités de Lisses et Courcouronnes. Tissu PME logistique et transport, TPE artisanat BTP, commerces, services aux entreprises. Proximité de la Francilienne (N104) et de l'A6.",
+    "Bondoufle est située dans le bassin économique d'Évry-Courcouronnes, avec un accès direct aux zones d'activités de Lisses et Courcouronnes. Tissu PME logistique et transport, TPE artisanat BTP, commerces, services aux entreprises. Zones d'activités de Lisses et Courcouronnes toutes proches.",
   distancesFr:
     "Paris centre à 40 min via A6. Évry-Courcouronnes à 10 min. Aéroport Orly à 20 min. Gare RER D Évry-Courcouronnes à 10 min. Francilienne N104 à 5 min.",
   distancesEn:
@@ -64,8 +64,8 @@ export const BONDOUFLE_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les PME services aux entreprises du bassin Évry-Courcouronnes sur leurs cas IA : automatisation reporting, CRM intelligent, classification emails, rédaction assistée, gestion RH.",
     },
     {
-      q: "Comment se passe une mission à Bondoufle depuis Paris ?",
-      a: "Nos consultants interviennent à Bondoufle (40 min depuis Paris via A6, Évry-Courcouronnes RER D à 10 min). Aéroport Orly à 20 min.",
+      q: "Comment se déroule une mission à Bondoufle ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Bondoufle, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -34,8 +34,8 @@ export const SAINT_PIERRE_D_IRUBE_COPY: VilleCopy = {
       en: "Audit IA à Saint-Pierre-d'Irube : diagnostic adapté aux TPE artisans, PME de services, professions libérales et commerçants de l'agglomération bayonnaise. Audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Saint-Pierre-d'Irube : déploiement outils IA dans vos bureaux, ateliers ou commerces. Automatisation processus administratifs, gestion client et planning. Agglo Bayonne : déplacement inclus.",
-      en: "Interventions IA sur site à Saint-Pierre-d'Irube : déploiement outils IA dans vos bureaux, ateliers ou commerces. Automatisation processus administratifs, gestion client et planning. Agglo Bayonne : déplacement inclus.",
+      fr: "Interventions IA sur site à Saint-Pierre-d'Irube : déploiement outils IA dans vos bureaux, ateliers ou commerces. Automatisation processus administratifs, gestion client et planning.",
+      en: "Interventions IA sur site à Saint-Pierre-d'Irube : déploiement outils IA dans vos bureaux, ateliers ou commerces. Automatisation processus administratifs, gestion client et planning.",
     },
     implementation: {
       fr: "Implémentation IA à Saint-Pierre-d'Irube : automatisation comptabilité PME, chatbot accueil client, classification documents, optimisation planning et gestion relation client pour entreprises de services bayonnaises.",
@@ -49,7 +49,7 @@ export const SAINT_PIERRE_D_IRUBE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Saint-Pierre-d'Irube ?",
-      a: "Oui, Axion-IA intervient à Saint-Pierre-d'Irube et dans toute l'agglomération Pays Basque (Bayonne, Anglet, Biarritz, Boucau, Mouguerre). Déplacement inclus dans l'agglo bayonnaise.",
+      a: "Oui, Axion-IA intervient à Saint-Pierre-d'Irube et dans toute l'agglomération Pays Basque (Bayonne, Anglet, Biarritz, Boucau, Mouguerre).",
     },
     {
       q: "Quels services IA pour les PME de services de Saint-Pierre-d'Irube ?",
@@ -65,7 +65,7 @@ export const SAINT_PIERRE_D_IRUBE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Saint-Pierre-d'Irube ?",
-      a: "Nos consultants accèdent à Saint-Pierre-d'Irube via la gare de Bayonne (TGV 4h30 Paris, 8 min voiture) ou l'aéroport Biarritz Pays Basque (15 min). Mission sur site dans vos locaux.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux à Saint-Pierre-d'Irube.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const SARZEAU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Sarzeau et sur la presqu'île de Rhuys ?",
-      a: "Oui, Axion-IA intervient à Sarzeau et sur toute la presqu'île de Rhuys (Saint-Gildas-de-Rhuys, Arzon, Le Tour-du-Parc, Surzur). Nos consultants se déplacent depuis Vannes en 25 minutes.",
+      a: "Oui, Axion-IA intervient à Sarzeau et sur toute la presqu'île de Rhuys (Saint-Gildas-de-Rhuys, Arzon, Le Tour-du-Parc, Surzur). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les hébergeurs et restaurateurs à Sarzeau ?",
@@ -65,7 +65,7 @@ export const SARZEAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA à Sarzeau ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Sarzeau ou en visio. Chaque mission inclut un livrable actionnable, un plan IA chiffré et un suivi post-mission de 30 jours.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Sarzeau ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

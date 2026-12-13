@@ -1,5 +1,6 @@
 // KB-8 — RSS 2.0 cross-type pour le hub /ressources/.
 
+import { reponseConditionnelle } from "@/lib/http/lecture-conditionnelle";
 import { routing, type Locale } from "@/i18n/routing";
 import { hasLocale } from "next-intl";
 import { SITE_URL } from "@/lib/seo";
@@ -20,7 +21,7 @@ interface RouteContext {
   params: Promise<{ locale: string }>;
 }
 
-export async function GET(_req: Request, { params }: RouteContext) {
+export async function GET(req: Request, { params }: RouteContext) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     return new Response("Unknown locale", { status: 404 });
@@ -41,8 +42,8 @@ export async function GET(_req: Request, { params }: RouteContext) {
     selfLink: `${SITE_URL}/${locale}/ressources/feed.xml`,
   });
 
-  return new Response(xml, {
-    status: 200,
+  // H6 : ETag (empreinte du flux servi) → 304 sur lecture conditionnelle.
+  return reponseConditionnelle(req, xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
       "Cache-Control": "public, max-age=600, stale-while-revalidate=86400, stale-if-error=604800",

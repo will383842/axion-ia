@@ -49,7 +49,7 @@ export const PLEURTUIT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Pleurtuit et sur la Côte d'Émeraude ?",
-      a: "Oui, Axion-IA intervient à Pleurtuit et sur toute la Côte d'Émeraude (Saint-Malo, Dinard, Dinan, Cancale, Saint-Lunaire). Nos consultants se déplacent depuis Rennes en 1h ou directement sur zone.",
+      a: "Oui, Axion-IA intervient à Pleurtuit et sur toute la Côte d'Émeraude (Saint-Malo, Dinard, Dinan, Cancale, Saint-Lunaire). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Pleurtuit  : quel budget prévoir ?",
@@ -64,8 +64,8 @@ export const PLEURTUIT_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants de Pleurtuit, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV, gestion planning chantiers.",
     },
     {
-      q: "L'aéroport Dinard-Bretagne facilite-t-il vos déplacements ?",
-      a: "L'aéroport Dinard-Bretagne est sur la commune de Pleurtuit, mais nos consultants interviennent principalement depuis Rennes (1h RN176) ou la gare TGV Saint-Malo (15 min).",
+      q: "Quel délai pour recevoir un devis à Pleurtuit ?",
+      a: "Devis et calendrier fournis en 48 h, après un premier échange de cadrage.",
     },
   ],
 };

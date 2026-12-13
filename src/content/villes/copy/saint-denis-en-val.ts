@@ -49,7 +49,7 @@ export const SAINT_DENIS_EN_VAL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Saint-Denis-en-Val et agglo Orléans ?",
-      a: "Oui, Axion-IA intervient à Saint-Denis-en-Val et dans toute l'agglomération Orléans Métropole (Olivet, Saint-Jean-de-Braye, Fleury-les-Aubrais, Saran). Couverture nationale, déplacement sur site inclus dans le forfait mission.",
+      a: "Oui, Axion-IA intervient à Saint-Denis-en-Val et dans toute l'agglomération Orléans Métropole (Olivet, Saint-Jean-de-Braye, Fleury-les-Aubrais, Saran). Couverture nationale.",
     },
     {
       q: "Travaillez-vous avec les professions libérales de Saint-Denis-en-Val ?",
@@ -65,7 +65,7 @@ export const SAINT_DENIS_EN_VAL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission sur site à Saint-Denis-en-Val ?",
-      a: "Nos consultants se déplacent à Saint-Denis-en-Val depuis Orléans (15 min) ou Paris (1h20 train + navette). Audit sur place : 4h sur site. Interventions : 1 à 5 jours selon le besoin.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Audit sur place : 4h sur site. Interventions : 1 à 5 jours selon le besoin.",
     },
   ],
 };

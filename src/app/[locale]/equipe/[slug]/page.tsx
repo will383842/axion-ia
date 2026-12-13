@@ -5,11 +5,17 @@
  *
  *  - `slug === "williams"` → fiche d'AUTORITÉ D'ENTITÉ du fondateur, servie
  *    depuis des définitions statiques (`content/equipe/williams.ts` +
- *    `lib/seo/williams-person.ts`), rendue par `<FounderProfile>`. Elle ne
+ *    `lib/seo/williams-person.ts`), rendue par le gabarit unique
+ *    `<ProfilCollaborateur>` (via `ficheDepuisWilliams()`). Elle ne
  *    dépend d'aucun seed : la page et l'entité `Person` fonctionnent dès le
  *    déploiement, y compris quand le build tourne sur la base stub.
- *  - tout autre slug → `AuthorProfile` en DB (ex. Manon, persona éditoriale IA),
- *    rendu par le gabarit minimal historique.
+ *  - F2 (interrupteur `equipe.hubs_par_type`, éteint par défaut) : adresse d'un HUB PAR TYPE
+ *    (`team_member_types.hub_slug`, ≥ 1 fiche indexable) → `<PageHubType>` ; ancienne adresse d'un
+ *    hub → 301 vers l'actuelle. Le hub passe AVANT les fiches : un `hub_slug` est réservé à la création
+ *    d'une fiche et réciproquement (`console/types`). Éteint : rien ne change.
+ *  - sinon, ordre de résolution (`resoudreFicheEquipe`) : `TeamMember` publié (gabarit
+ *    `<ProfilCollaborateur>`, prénom seul, consentements respectés), puis `AuthorProfile`
+ *    actif (ex. Manon, persona éditoriale IA, gabarit minimal historique). Sinon 404.
  *
  * Anti-doorway HCU 2024 : la page n'agrège pas de listes — chaque slug = page
  * dédiée avec contenu unique.
@@ -21,23 +27,48 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, type Locale } from "@/i18n/routing";
-import { prisma } from "@/lib/prisma";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
-import { buildProductMetadata, buildFaqJsonLd, buildBreadcrumbJsonLd } from "@/lib/seo";
+import { SITE_URL, buildProductMetadata } from "@/lib/seo";
+import { FOUNDER } from "@/lib/brand";
+import { WILLIAMS_FONCTION } from "@/content/equipe/williams";
 import { buildPersonManonJsonLd } from "@/lib/seo-content-gen-factories";
 import {
-  buildPersonWilliamsJsonLd,
-  buildProfilePageWilliamsJsonLd,
-} from "@/lib/seo/williams-person";
-import { FounderProfile } from "@/components/sections/FounderProfile";
-import { buildWilliamsFaq, WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
-import { FOUNDER, FOUNDER_PERSON_ID } from "@/lib/brand";
+  buildGrapheCollaborateur,
+  buildProfilePageAuteurJsonLd,
+} from "@/lib/seo/collaborateur-jsonld";
+import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
+import { preparerCarte, type DonneesCarte } from "@/components/equipe/carte-donnees";
+import { construireHubEquipe } from "@/lib/equipe/hub";
+import { listMapPoints, listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
+import { paletteDe } from "@/lib/equipe/palette";
+import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
+import { titreFiche } from "@/lib/equipe/reponse-courte";
+import { TransparenceIaAuteur } from "@/components/equipe/TransparenceIaAuteur";
+import { LIBELLE_PLUME_IA, SLUG_PLUME_IA } from "@/lib/seo/plume-ia";
+import { cache } from "react";
+import {
+  lireReperesFiche,
+  resoudreFicheEquipe as resoudreSansCache,
+} from "@/lib/equipe/collaborateurs";
+import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
+import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
+import { evaluerIndexabilite } from "@/lib/equipe/donnees/indexabilite";
+import { resoudreHubType as resoudreHubSansCache } from "@/lib/equipe/hubs-type-lecture";
+import { PageHubType } from "@/components/equipe/hub-type/PageHubType";
+import { buildHubTypeJsonLd } from "@/lib/seo/hub-type-jsonld";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { PageFondateur } from "@/components/equipe/fondateur/PageFondateur";
+import { chargerPageFondateurV2 as chargerFondateurSansCache } from "@/lib/equipe/fondateur/page-v2";
+import { buildGrapheFondateur } from "@/lib/seo/fondateur-jsonld";
+import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
 // Doctrine financement : les Q/R OPCO / France Travail ne sont émises que si la
 // certification Qualiopi est RÉELLEMENT obtenue. Le drapeau est la garde
 // primaire — cf. `server/qualiopi/config/flag.ts`.
@@ -45,6 +76,47 @@ import {
   isQualiopiCertificationObtenue,
   isQualiopiPublicDisclosureEnabled,
 } from "@/server/qualiopi/config/flag";
+
+// Une seule lecture par rendu (métadonnées + page).
+const resoudreFicheEquipe = cache(resoudreSansCache);
+const resoudreHubType = cache(resoudreHubSansCache);
+
+/** F1 : page fondateur, lue une fois par rendu ; `null` = interrupteur éteint = page actuelle. */
+const chargerPageFondateurV2 = cache(() =>
+  chargerFondateurSansCache({
+    financementPublic: isQualiopiPublicDisclosureEnabled() && isQualiopiCertificationObtenue(),
+  }),
+);
+
+/** Fiche d'un membre publié : textes en vigueur et année d'arrivée lus une fois (base stub ou erreur : réponses brutes). */
+const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
+  if (membre.category !== "apporteur" || membre.questionnaireVersion !== "v2") {
+    return ficheDepuisMembre(membre);
+  }
+  try {
+    const reperes = await lireReperesFiche(slug);
+    const enVigueur = reperes ? await lireTextesEnVigueur(reperes.memberId) : {};
+    const textes = Object.fromEntries(Object.entries(enVigueur).map(([id, t]) => [id, t.texte]));
+    return ficheDepuisMembre(membre, {
+      textes,
+      ...(reperes?.anneeArrivee != null ? { anneeArrivee: reperes.anneeArrivee } : {}),
+    });
+  } catch {
+    return ficheDepuisMembre(membre);
+  }
+});
+
+/** Points réels de la carte de France d'une fiche (même lecture que le hub) ; base stub ou erreur : `undefined`. */
+const carteDesMembres = cache(async (): Promise<DonneesCarte | undefined> => {
+  try {
+    const [membres, points] = await Promise.all([listPublishedMembers(), listMapPoints()]);
+    const { fichesCarte } = construireHubEquipe(membres, points);
+    const carte = preparerCarte(fichesCarte, [], { avecDirigeant: false });
+    return carte.total > 0 ? carte : undefined;
+  } catch {
+    return undefined;
+  }
+});
 
 // ISR 24h : la fiche fondateur est statique et la bio Manon ne change quasiment
 // jamais (édition via admin /content-gen/author/manon) → cache CDN agressif
@@ -64,29 +136,126 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   // Williams = fiche fondateur statique (vraie personne, pas une persona DB).
   if (slug === "williams") {
-    return buildProductMetadata({
+    const { contenu } = ficheDepuisWilliams();
+    // F1 allumé : titre et description du fondateur ; éteint : ceux d'aujourd'hui.
+    const v2 = await chargerPageFondateurV2();
+    const titre = v2 ? FONDATEUR_V8.titreSeo : contenu.titreSeo;
+    const meta = await buildProductMetadata({
       locale,
       path: `/equipe/williams`,
-      // Le titre porte la marque : `buildProductMetadata` bascule alors en
-      // `{ absolute }` et n'appose pas une seconde fois « · Axion-IA ».
-      title: `${FOUNDER.fullName} — fondateur d'Axion-IA, expert IA en entreprise`,
-      description:
-        "Williams Jullin, fondateur et CEO d'Axion-IA, agence IA opérationnelle basée à Grenoble : audit, formation, coaching et implémentation IA partout en France.",
+      title: titre,
+      description: v2 ? FONDATEUR_V8.metaDescription : contenu.metaDescription,
       alternates: { fr: `/equipe/williams` },
-      ogEyebrow: "Fondateur & CEO",
+      ogEyebrow: WILLIAMS_FONCTION,
     });
+    // 🔑 Titre ABSOLU : le titre SEO est écrit tel quel, sans le suffixe « · Axion-IA.com » du
+    // gabarit racine. Image de partage : le portrait (`/api/og/equipe-williams`), pour ce
+    // slug seulement ; les autres fiches gardent la carte générique `/api/og`.
+    const imageWilliams = {
+      url: `${SITE_URL}/api/og/equipe-williams`,
+      width: 1200,
+      height: 630,
+      alt: `${FOUNDER.fullName}, ${WILLIAMS_FONCTION}`,
+    };
+    return {
+      ...meta,
+      title: { absolute: titre },
+      openGraph: { ...meta.openGraph, images: [imageWilliams] },
+      twitter: { ...meta.twitter, images: [imageWilliams] } as Metadata["twitter"],
+    };
   }
 
-  const profile = await prisma.authorProfile.findUnique({ where: { slug } });
-  if (!profile || !profile.isActive) return { robots: "noindex, nofollow" };
+  // F2 : hub par type (interrupteur éteint → `null`, rien ne change).
+  const hubResolu = await resoudreHubType(slug);
+  if (hubResolu?.type === "ancien") return { robots: "noindex, nofollow" };
+  if (hubResolu?.type === "hub") {
+    const { hub } = hubResolu;
+    // La marque n'est jamais doublée : le titre du hub la porte déjà en général.
+    const titre = hub.type.titreHub.includes("Axion-IA.com")
+      ? hub.type.titreHub
+      : `${hub.type.titreHub} · Axion-IA.com`;
+    const meta = await buildProductMetadata({
+      locale,
+      path: `/equipe/${hub.hubSlug}`,
+      title: titre,
+      description: hub.type.phraseHub || hub.type.titreHub,
+      alternates: { fr: `/equipe/${hub.hubSlug}` },
+    });
+    // N = 1 : aperçu servi `noindex, follow` (hors plan du site, hors llms, aucun lien). N ≥ 2 : indexable.
+    return {
+      ...meta,
+      title: { absolute: titre },
+      robots: hub.etat === "indexable" ? meta.robots : { index: false, follow: true },
+    };
+  }
 
+  const resolu = await resoudreFicheEquipe(slug);
+  if (
+    !resolu ||
+    resolu.type === "williams" ||
+    resolu.type === "deplace" ||
+    resolu.type === "retire"
+  )
+    return { robots: "noindex, nofollow" };
+
+  if (resolu.type === "membre") {
+    const { fiche, contenu } = await ficheDuMembre(slug, resolu.membre);
+    const publique = fichePublique(fiche);
+    if (!publique || publique.slug !== fiche.slug) return { robots: "noindex, nofollow" };
+    const meta = await buildProductMetadata({
+      locale,
+      path: `/equipe/${publique.slug}`,
+      title: contenu.titreSeo,
+      description: contenu.metaDescription,
+      alternates: { fr: `/equipe/${publique.slug}` },
+      // GAB-10a (fiche v2) : page de personne, FR seulement. GAB-10b : image de partage dédiée
+      // (`/api/og/equipe/<slug>`, 1200 × 630, relue à chaque appel).
+      ...(contenu.v2
+        ? {
+            ogType: "profile" as const,
+            profil: { prenom: publique.nom },
+            seulementFr: true,
+            ogImageAlt: titreFiche(publique),
+            ogImage: `${SITE_URL}/api/og/equipe/${publique.slug}`,
+            ogImageWidth: 1200,
+            ogImageHeight: 630,
+          }
+        : {}),
+    });
+    // Indexée seulement si la règle d'indexation est satisfaite ; sinon visible mais `noindex, follow`.
+    return {
+      ...meta,
+      // Titre ABSOLU (≤ 60 caractères, suffixe de marque déjà dans `titreSeo`).
+      title: { absolute: contenu.titreSeo },
+      robots: evaluerIndexabilite(resolu.membre).indexable
+        ? meta.robots
+        : { index: false, follow: true },
+    };
+  }
+
+  const profile = resolu.profil;
+  const libelleAuteur = profile.slug === SLUG_PLUME_IA ? LIBELLE_PLUME_IA : profile.jobTitle;
+  // La plume IA ne signe plus aucun article (signature = Williams Jullin) : sa fiche reste
+  // servie mais sort de l'index (déjà absente du sitemap).
+  if (profile.slug === SLUG_PLUME_IA) {
+    return {
+      ...(await buildProductMetadata({
+        locale,
+        path: `/equipe/${slug}`,
+        title: `${profile.displayName} · ${libelleAuteur} · Axion-IA.com`,
+        description: `${profile.displayName}, ${libelleAuteur}. ${profile.displayName} est un personnage éditorial fictif d'Axion-IA.com.`,
+        alternates: { fr: `/equipe/${slug}` },
+      })),
+      robots: { index: false, follow: true },
+    };
+  }
   return buildProductMetadata({
     locale,
     path: `/equipe/${slug}`,
-    title: `${profile.displayName} · ${profile.jobTitle} · Axion-IA`,
+    title: `${profile.displayName} · ${libelleAuteur} · Axion-IA.com`,
     description:
       profile.personaDisclaimer ??
-      `${profile.displayName}, ${profile.jobTitle} chez Axion-IA. Persona éditoriale transparente — portrait IA disclosed (doctrine v2.1).`,
+      `${profile.displayName}, ${libelleAuteur}. ${profile.displayName} est un personnage éditorial fictif d'Axion-IA.com.`,
     alternates: { fr: `/equipe/${slug}` },
   });
 }
@@ -112,82 +281,148 @@ export default async function PublicAuthorPage({ params }: Props) {
   // ── Fiche fondateur ────────────────────────────────────────────────────
   //
   // Séparée du chemin DB dès le début : elle n'a aucune requête à faire, et
-  // mélanger les deux gabarits obligeait à traiter `WILLIAMS_PROFILE` comme un
+  // mélanger les deux gabarits obligeait à le traiter comme un
   // `AuthorProfile` dégradé — c'est ce qui avait fini par lui donner la même
   // page pauvre qu'une persona.
   if (slug === "williams") {
-    // Les deux drapeaux, pas un seul : `/financement-opco-france-travail`
-    // exige la visibilité des pages OF **et** la certification réelle pour
-    // répondre autre chose qu'un 404.
+    // Les deux drapeaux, pas un seul : la visibilité des pages OF **et** la
+    // certification réelle conditionnent les Q/R de financement de la FAQ.
     const financementPublic =
       isQualiopiPublicDisclosureEnabled() && isQualiopiCertificationObtenue();
-    const faq = buildWilliamsFaq({ certificationObtenue: financementPublic });
+
+    // Infographies reçues pour cette page — après la bio. Branche williams SEULEMENT : jamais une
+    // autre personne. Un seul élément, partagé par les deux gabarits (garde `infographies-pose-pages`).
+    const infographies = <InfographiesDeLaPage chemin="/fr/equipe/williams" locale={locale} />;
+
+    // F1 (`equipe.page_fondateur_v2`) : allumé, gabarit collaborateur (données de Williams) ; éteint, rien ne change.
+    const v2 = await chargerPageFondateurV2();
+    if (v2) {
+      return (
+        <>
+          {/* Un seul `@graph` : Person, ProfilePage, Organization (référence), BreadcrumbList, FAQPage. */}
+          <JsonLdGraph schemas={buildGrapheFondateur(v2)} />
+          {/* Même fil d'Ariane qu'une fiche de collaborateur (le JSON-LD est dans le @graph ci-dessus). */}
+          <Container className="border-border border-b py-3">
+            <Breadcrumbs
+              emitJsonLd={false}
+              items={[
+                { href: "/equipe", label: "Équipe" },
+                { href: `/equipe/williams`, label: FOUNDER.fullName },
+              ]}
+            />
+          </Container>
+          <PageFondateur contenu={v2.contenu} faq={v2.faq} dateModified={v2.dateModified} />
+          <TransparenceIaAuteur />
+          {infographies}
+        </>
+      );
+    }
+    const { fiche, contenu } = ficheDepuisWilliams({ financementPublic });
+    const publique = fichePublique(fiche);
+    if (!publique) notFound();
 
     return (
       <>
         {/*
-          Un seul `<script>` `@graph` plutôt que quatre balises : Person
-          (l'entité), ProfilePage (le type qui dit « cette URL EST la page de
-          cette personne »), FAQPage et BreadcrumbList — `<Breadcrumbs>` reçoit
-          donc `emitJsonLd={false}` plus bas. Rendu `inline` volontairement :
-          les crawlers de LLM n'exécutent pas tous le JS, et c'est précisément
-          eux qu'on vise ici.
+          Un seul `<script>` `@graph` : Person (l'entité, déléguée à
+          `williams-person.ts`), ProfilePage, BreadcrumbList (Accueil > Équipe >
+          Williams Jullin) et FAQPage. `<Breadcrumbs>` reçoit donc
+          `emitJsonLd={false}`. Rendu `inline` : les crawlers de LLM
+          n'exécutent pas tous le JS, et c'est eux qu'on vise.
         */}
         <JsonLdGraph
-          schemas={[
-            buildPersonWilliamsJsonLd(locale),
-            buildProfilePageWilliamsJsonLd(),
-            buildFaqJsonLd({
-              items: faq.map((item) => ({ question: item.question, answer: item.answer })),
-              // La FAQ d'une fiche fondateur est signée du fondateur — pas de
-              // la persona éditoriale IA, qui est le défaut du helper.
-              authorId: FOUNDER_PERSON_ID,
-              dateModified: WILLIAMS_REVISION_DATE,
-            }) as unknown as Record<string, unknown>,
-            buildBreadcrumbJsonLd({
-              locale: "fr",
-              items: [
-                { name: "Accueil", href: "/" },
-                { name: FOUNDER.fullName, href: FOUNDER.pagePath },
-              ],
-            }) as unknown as Record<string, unknown>,
-          ]}
+          schemas={buildGrapheCollaborateur(publique, contenu, { indexable: estIndexable(fiche) })}
         />
         <Container className="border-border border-b py-3">
-          {/* `emitJsonLd={false}` : le BreadcrumbList est déjà dans le `@graph`
-              unique ci-dessus — deux fois le même fil d'Ariane ne le rend pas
-              plus vrai, seulement plus lourd à parser. */}
           <Breadcrumbs
             emitJsonLd={false}
-            items={[{ href: `/equipe/williams`, label: FOUNDER.fullName }]}
+            items={[
+              { href: "/equipe", label: "Équipe" },
+              { href: `/equipe/williams`, label: publique.nom },
+            ]}
           />
         </Container>
-        <FounderProfile faq={faq} financementPublic={financementPublic} />
+        <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={estIndexable(fiche)} />
+        {/* AI Act art. 50 : la charte éditoriale promet cette divulgation sur la page de l'auteur. */}
+        <TransparenceIaAuteur />
+        {infographies}
+      </>
+    );
+  }
+
+  // ── F2 : hub par type (avant les fiches) ─────────────────────────────
+  const hubResolu = await resoudreHubType(slug);
+  if (hubResolu?.type === "ancien") permanentRedirect(`/fr/equipe/${hubResolu.vers}`);
+  if (hubResolu?.type === "hub") {
+    const miniFiches = await interrupteurEquipeActif(CLES_EQUIPE.miniFicheCarte);
+    return (
+      <>
+        <JsonLdGraph schemas={buildHubTypeJsonLd(hubResolu.hub)} />
+        <PageHubType hub={hubResolu.hub} miniFiches={miniFiches} />
+      </>
+    );
+  }
+
+  const resolu = await resoudreFicheEquipe(slug);
+  if (resolu?.type === "deplace") permanentRedirect(`/fr/equipe/${resolu.slug}`);
+  // B3 : une page retirée répond 404 (noindex dans `generateMetadata`), plus un 308 vers la liste : la
+  // désindexation est plus rapide qu'avec une redirection (« soft 404 »).
+  if (!resolu || resolu.type === "retire") notFound();
+
+  // ── Collaborateur publié en base ───────────────────────────────────────
+  if (resolu.type === "membre") {
+    const { fiche, contenu } = await ficheDuMembre(slug, resolu.membre);
+    const publique = fichePublique(fiche);
+    if (!publique || publique.slug !== fiche.slug) notFound();
+    const { indexable } = evaluerIndexabilite(resolu.membre);
+    const carteFrance = await carteDesMembres();
+    const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
+    return (
+      <>
+        <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu, { indexable })} />
+        <FicheAvecPalette palette={paletteDe(resolu.membre.categoryAnswers)}>
+          <ProfilCollaborateur
+            filAriane
+            contactPage={contactPage}
+            fiche={publique}
+            contenu={contenu}
+            indexable={indexable}
+            {...(carteFrance ? { carteFrance } : {})}
+          />
+        </FicheAvecPalette>
       </>
     );
   }
 
   // ── Fiches persona / auteurs en base ───────────────────────────────────
-  const profile = await prisma.authorProfile.findUnique({ where: { slug } });
-  if (!profile || !profile.isActive) notFound();
+  if (resolu.type !== "auteur") notFound();
+  const profile = resolu.profil;
 
   const personJsonLd = profile.slug === "manon" ? buildPersonManonJsonLd(profile) : null;
 
   return (
     <>
       {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
+      {personJsonLd ? <JsonLd data={buildProfilePageAuteurJsonLd(profile)} /> : null}
       {/* VIS / E-E-A-T — fil d'ariane (+ BreadcrumbList JSON-LD) : la fiche
-          auteur était la seule page détail sans breadcrumb. Niveau unique
-          (Accueil > Auteur) car il n'existe pas d'index /equipe. */}
+          auteur était la seule page détail sans breadcrumb. Accueil > Équipe >
+          Auteur, comme les trois autres branches (l'index /equipe existe). */}
       <Container className="border-border border-b py-3">
-        <Breadcrumbs items={[{ href: `/equipe/${slug}`, label: profile.displayName }]} />
+        <Breadcrumbs
+          items={[
+            { href: "/equipe", label: "Équipe" },
+            { href: `/equipe/${slug}`, label: profile.displayName },
+          ]}
+        />
       </Container>
       <Section>
         <Container>
           <header style={{ marginBottom: 32 }}>
             <h1>{profile.displayName}</h1>
             <p>
-              <strong>{profile.jobTitle}</strong>
+              <strong>
+                {profile.slug === SLUG_PLUME_IA ? LIBELLE_PLUME_IA : profile.jobTitle}
+              </strong>
             </p>
             {profile.isPersona && profile.aiGenerated ? (
               <p
@@ -206,7 +441,7 @@ export default async function PublicAuthorPage({ params }: Props) {
                     relecture humaine. Même correction que sur le bandeau IA,
                     /fr/transparence et la charte éditoriale. */}
                 {profile.personaDisclaimer ??
-                  `${profile.displayName} est une persona éditoriale Axion-IA. Le portrait associé est généré par IA. Les contenus signés sont produits par IA générative et contrôlés automatiquement avant publication.`}
+                  `${profile.displayName} est un personnage éditorial fictif d'Axion-IA.com. Les contenus signés sont rédigés avec l'aide de l'IA et contrôlés automatiquement avant publication.`}
               </p>
             ) : null}
           </header>
@@ -216,7 +451,7 @@ export default async function PublicAuthorPage({ params }: Props) {
                 = LCP candidate, priority + fetchpriority=high obligatoires. */}
             <Image
               src={profile.photoUrl1024}
-              alt={profile.photoAlt ?? `${profile.displayName} — portrait éditorial Axion-IA`}
+              alt={profile.photoAlt ?? `${profile.displayName} — portrait éditorial Axion-IA.com`}
               width={420}
               height={420}
               sizes="(max-width: 640px) 100vw, 420px"

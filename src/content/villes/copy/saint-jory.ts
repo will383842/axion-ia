@@ -14,9 +14,9 @@ export const SAINT_JORY_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jory (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
   seoHook: "logistique transport & artisanat",
   ecosystemFr:
-    "Saint-Jory est une commune des bords de Garonne au nord de Toulouse. Tissu TPE artisans, PME de services et logistique, commerces de centre-bourg, professions libérales. Proximité Castelnau-d'Estrétefonds et de l'axe A62.",
+    "Saint-Jory est une commune des bords de Garonne au nord de Toulouse. Tissu TPE artisans, PME de services et logistique, commerces de centre-bourg, professions libérales. Axion-IA y intervient dans vos locaux, comme partout en France.",
   ecosystemEn:
-    "Saint-Jory est une commune des bords de Garonne au nord de Toulouse. Tissu TPE artisans, PME de services et logistique, commerces de centre-bourg, professions libérales. Proximité Castelnau-d'Estrétefonds et de l'axe A62.",
+    "Saint-Jory est une commune des bords de Garonne au nord de Toulouse. Tissu TPE artisans, PME de services et logistique, commerces de centre-bourg, professions libérales. Axion-IA y intervient dans vos locaux, comme partout en France.",
   distancesFr:
     "Toulouse centre à 20 min (D4/A62). Gare Matabiau à 25 min. Aéroport Toulouse-Blagnac à 25 min. Castelnau-d'Estrétefonds à 8 min. Bruguières à 5 min.",
   distancesEn:
@@ -49,7 +49,7 @@ export const SAINT_JORY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Saint-Jory ?",
-      a: "Oui, Axion-IA intervient à Saint-Jory et dans tout le nord de Toulouse (Bruguières, Castelnau-d'Estrétefonds, Grenade). Nos consultants se déplacent en 20 min depuis Toulouse.",
+      a: "Oui, Axion-IA intervient à Saint-Jory et dans tout le nord de Toulouse (Bruguières, Castelnau-d'Estrétefonds, Grenade). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Saint-Jory ?",
@@ -61,7 +61,7 @@ export const SAINT_JORY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Saint-Jory ?",
-      a: "Nos consultants se déplacent à Saint-Jory depuis Toulouse (20 min A62). Intervention 1 journée minimum, atelier pratique dans vos locaux.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique dans vos locaux.",
     },
     {
       q: "Proposez-vous du coaching individuel à Saint-Jory ?",

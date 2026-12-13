@@ -49,7 +49,7 @@ export const CHEVREUSE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Chevreuse et dans la vallée de Chevreuse ?",
-      a: "Oui, Axion-IA intervient à Chevreuse et dans tout le PNR de la Haute Vallée de Chevreuse (Saint-Rémy-lès-Chevreuse à 5 min, Cernay-la-Ville, Dampierre-en-Yvelines, Gif-sur-Yvette à 10 min). Nos consultants se déplacent sur site ou en visio.",
+      a: "Oui, Axion-IA intervient à Chevreuse et dans tout le PNR de la Haute Vallée de Chevreuse (Saint-Rémy-lès-Chevreuse, Cernay-la-Ville, Dampierre-en-Yvelines, Gif-sur-Yvette). Nous intervenons sur site ou en visio.",
     },
     {
       q: "Tarifs audit IA à Chevreuse  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const CHEVREUSE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Chevreuse ?",
-      a: "Nos consultants rejoignent Chevreuse via le RER B (terminus Saint-Rémy-lès-Chevreuse à 5 min, 40 min depuis Paris) ou par la N118/A10.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

@@ -64,7 +64,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
           {
             step: "Cadrage à Viry-Châtillon",
             detail:
-              "Kick-off sur site, dans vos locaux — showroom RN7, atelier, bureau du plateau Kennedy ou bord de lac. On cartographie vos parcours réels (demande de devis auto, prise de RDV atelier, réservation nautique, commande de pièces) et on fixe le périmètre du site ou du SaaS avant toute ligne de code.",
+              "Cadrage sur site, dans vos locaux — showroom automobile, atelier, bureau du plateau Kennedy ou bord de lac. On cartographie vos parcours réels (demande de devis auto, prise de RDV atelier, réservation nautique, commande de pièces) et on fixe le périmètre du site ou du SaaS avant toute ligne de code.",
           },
           {
             step: "Conception UX/UI et contenu",
@@ -150,7 +150,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
           {
             step: "Framing in Viry-Châtillon",
             detail:
-              "Kick-off on site, at your premises — RN7 showroom, workshop, Kennedy plateau office or lakeside. We map your real journeys (car quote request, workshop booking, watersports reservation, parts order) and set the scope of the site or SaaS before any line of code.",
+              "Framing on site, at your premises — dealership showroom, workshop, Kennedy plateau office or lakeside. We map your real journeys (car quote request, workshop booking, watersports reservation, parts order) and set the scope of the site or SaaS before any line of code.",
           },
           {
             step: "UX/UI design and content",
@@ -222,7 +222,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Clear commitment: scope, deliverables and schedule fixed in the quote, delivered within 24-48 h depending on complexity. EU hosting by default, GDPR compliance, DPO on request. No vendor lock-in — documented, transferable code and CMS, executable by any Essonne integrator or in-house. Your team is trained to administer the site and AI automations; maintenance stays optional, never imposed. On-site travel costs to Viry-Châtillon are billed separately by zone.",
+          "Clear commitment: scope, deliverables and schedule fixed in the quote, delivered within 24-48 h depending on complexity. EU hosting by default, GDPR compliance, DPO on request. No vendor lock-in — documented, transferable code and CMS, executable by any Essonne integrator or in-house. Your team is trained to administer the site and AI automations; maintenance stays optional, never imposed.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Viry-Châtillon et en Essonne ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Viry-Châtillon et du nord de l'Essonne. Nos consultants se déplacent sur site, à 30 minutes de Paris par le RER D, ou interviennent en visio selon vos besoins.",
+      a: "Oui, Axion-IA accompagne les TPE et PME de Viry-Châtillon et du nord de l'Essonne. Nous intervenons sur site ou en visio selon vos besoins.",
     },
     {
       q: "Travaillez-vous avec les artisans et PME du bâtiment de Viry-Châtillon ?",
@@ -245,8 +245,8 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
       a: "Optimisation des tournées, suivi automatisé des livraisons, traitement des demandes entrantes et reporting d'activité. L'objectif est de réduire les tâches répétitives et de fiabiliser le pilotage pour des structures à taille humaine.",
     },
     {
-      q: "Comment se déroule une mission depuis Paris ou Orly ?",
-      a: "Viry-Châtillon est à 30 minutes de Paris par le RER D, 10 minutes d'Orly et sur l'A6. Nos consultants se déplacent sur site.",
+      q: "Comment se déroule une mission à Viry-Châtillon ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Viry-Châtillon, comme partout en France, ou à distance.",
     },
   ],
 };

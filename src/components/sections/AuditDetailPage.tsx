@@ -43,9 +43,15 @@ import { ClientLogosMarqueeBand } from "@/components/services/audit/ClientLogosM
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { AUDIT_DETAIL_CONFIGS } from "@/content/audit-detail-configs";
 import { type AuditTier, getAuditTierMeta } from "@/content/audit-taxonomy";
-import { AUDIT_TIERS, formatAmount, getTierById } from "@/content/pricing";
+import {
+  AUDIT_TIERS,
+  formatTierPrice,
+  getTierById,
+  libelleSurDevis,
+  prixAffichable,
+} from "@/content/pricing";
 import { CLIENT_SECTORS } from "@/content/sectors";
-import { getVillesCoreIndexableNow } from "@/content/villes/core";
+import { getVillesCitablesMaillage } from "@/content/villes/core";
 import { buildServiceJsonLd, buildFaqJsonLd, buildHowToJsonLd } from "@/lib/seo";
 
 interface Props {
@@ -53,9 +59,8 @@ interface Props {
   locale: Locale;
 }
 
-/** Ordre canonique des 4 tiers audit — pour le maillage « autres niveaux ». */
+/** Ordre canonique des 3 audits encore en ligne (audit-flash retiré, R5a) — maillage « autres niveaux ». */
 const ALL_AUDIT_TIERS: ReadonlyArray<AuditTier> = [
-  "audit-flash",
   "audit-cible",
   "audit-strategique-pme",
   "audit-strategique-eti",
@@ -70,13 +75,12 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
 
   // ── Prix d'entrée (SSOT pricing.ts) — priceFlat (fixe) ou priceMin (range) ──
   const tierPricing = getTierById(AUDIT_TIERS, tier);
+  // R7 (ordre de Williams du 08/11/2026) : aucun prix d'audit au public — « Sur devis »
+  // tant que l'interrupteur de pricing.ts est coupé (ou que le palier est masqué).
   const entryValue = tierPricing.priceFlat ?? tierPricing.priceMin ?? null;
-  const priceValue =
-    entryValue != null
-      ? formatAmount(entryValue, isFr ? "fr" : "en")
-      : isFr
-        ? "Sur devis"
-        : "On request";
+  // `prixAffichable` couvre `prixPublicMasque` (R5a) ET l'interrupteur R7.
+  const prixMasque = entryValue == null || !prixAffichable(tierPricing);
+  const priceValue = prixMasque ? libelleSurDevis(locale) : formatTierPrice(tierPricing, locale);
 
   // ── CTA héro : réservation calendrier (Flash) ou cadrage par formulaire ────
   const featuredSubTier = config.subTiers.find((s) => s.isFeatured) ?? config.subTiers[0]!;
@@ -121,7 +125,7 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
     {
       icon: GraduationCap,
       label: isFr ? "Intervenant" : "Consultant",
-      value: isFr ? "Un expert IA Axion-IA" : "An Axion-IA AI expert",
+      value: isFr ? "Un expert IA Axion-IA.com" : "An Axion-IA.com AI expert",
     },
     {
       icon: ShieldCheck,
@@ -136,7 +140,7 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
   const serviceJsonLd = buildServiceJsonLd({
     locale,
     path,
-    name: `${isFr ? config.titleFr : config.titleEn} · Axion-IA`,
+    name: `${isFr ? config.titleFr : config.titleEn} · Axion-IA.com`,
     description: isFr ? config.promiseFr : config.promiseEn,
     serviceType: "AI audit",
   });
@@ -175,7 +179,7 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
     };
   });
 
-  const villes = getVillesCoreIndexableNow().slice(0, 48);
+  const villes = getVillesCitablesMaillage().slice(0, 48);
 
   return (
     <>
@@ -198,16 +202,16 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
             <div className="max-w-2xl">
               <h1 className="display-editorial text-fg">
-                {isFr ? config.titleFr : config.titleEn}{" "}
+                {isFr ? (config.h1Fr ?? config.titleFr) : config.titleEn}{" "}
                 <span
                   className="text-terracotta-deep mx-2 italic"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  {isFr ? config.titleEmFr : config.titleEmEn}
+                  {isFr ? (config.h1EmFr ?? config.titleEmFr) : config.titleEmEn}
                 </span>
               </h1>
               <p className="text-fg-soft mt-6 text-lg leading-relaxed md:text-xl" data-speakable>
-                {isFr ? config.promiseFr : config.promiseEn}
+                {isFr ? (config.reponseDirecteFr ?? config.promiseFr) : config.promiseEn}
               </p>
               <ul className="mt-6 flex flex-wrap gap-2">
                 {(isFr ? config.chipsFr : config.chipsEn).map((chip) => (
@@ -245,9 +249,11 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
             {/* CARTE INFOS-CLÉS */}
             <aside className="border-terracotta/25 bg-canvas shadow-card rounded-3xl border-2 p-6 lg:sticky lg:top-24 lg:mt-8 lg:p-7">
               <div className="border-border border-b pb-5">
-                <p className="text-fg-muted text-[12px] font-semibold tracking-wide uppercase">
-                  {isFr ? "À partir de" : "From"}
-                </p>
+                {prixMasque ? null : (
+                  <p className="text-fg-muted text-[12px] font-semibold tracking-wide uppercase">
+                    {isFr ? "À partir de" : "From"}
+                  </p>
+                )}
                 <p
                   className="text-terracotta mt-1 text-[2.5rem] leading-none font-medium tabular-nums"
                   style={{ fontFamily: "var(--font-serif)" }}
@@ -436,8 +442,8 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
                     src={`/illustrations/secteurs/${s.slug}.avif`}
                     alt={
                       isFr
-                        ? `Audit IA « ${config.titleFr} » pour ${s.fullFr} — Axion-IA`
-                        : `AI audit "${config.titleEn}" for ${s.fullFr} — Axion-IA`
+                        ? `Audit IA « ${config.titleFr} » pour ${s.fullFr} — Axion-IA.com`
+                        : `AI audit "${config.titleEn}" for ${s.fullFr} — Axion-IA.com`
                     }
                     fill
                     sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, (min-width: 479px) 50vw, 100vw"
@@ -661,8 +667,8 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
         titleEm={isFr ? "sereinement" : "with confidence"}
         description={
           isFr
-            ? "Un appel où l'on prend le temps de cadrer votre projet à la perfection — pour choisir ensemble le format juste. Réponse sous 48 h ouvrées. Sans engagement."
-            : "A call where we take the time to scope your project perfectly — to choose the right format together. Reply within 48 business hours. No commitment."
+            ? "Un appel où l'on prend le temps de cadrer votre projet à la perfection — pour choisir ensemble le format juste. Sans engagement."
+            : "A call where we take the time to scope your project perfectly — to choose the right format together. No commitment."
         }
         cta={
           <>

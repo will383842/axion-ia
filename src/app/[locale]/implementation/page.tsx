@@ -17,11 +17,13 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, type Locale } from "@/i18n/routing";
 import { Container } from "@/components/layout/Container";
 import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { VisibiliteCallout } from "@/components/visibilite/VisibiliteCallout";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { MisAJourLe } from "@/components/marketing/MisAJourLe";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import {
   buildProductMetadata,
@@ -45,7 +47,8 @@ import { ImplementationContactBand } from "@/components/services/implementation/
 import { ImplementationMethodology } from "@/components/services/implementation/ImplementationMethodology";
 import { ImplementationWhyChooseUs } from "@/components/services/implementation/ImplementationWhyChooseUs";
 import { ImplementationFounderBand } from "@/components/services/implementation/ImplementationFounderBand";
-import { ServiceReviewsSection } from "@/components/reviews/ServiceReviewsSection";
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 import { ImplementationFaq } from "@/components/services/implementation/ImplementationFaq";
 import { RelatedKnowledge } from "@/components/services/RelatedKnowledge";
 import { SERVICE_BY_ID, serviceOfficial } from "@/content/services";
@@ -66,11 +69,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/implementation",
     title:
       loc === "fr"
-        ? "Implémentation IA & agents IA sur-mesure · Axion-IA"
+        ? "Automatiser votre entreprise avec l’IA · Axion-IA"
         : "Custom AI implementation & AI agents · Axion-IA",
     description:
       loc === "fr"
-        ? "Architectes IA : nous concevons, déployons et automatisons sur-mesure pour votre entreprise — chatbots, agents IA et bien plus. Accompagnement de A à Z, sans jargon. Résultats concrets."
+        ? "Moins de ressaisies, des devis et des relances qui partent à la bonne date. Nous automatisons vos tâches avec l’IA, reliée à vos outils. Sur devis écrit."
         : "Custom AI implementation for every company: AI agents, chatbots, automations, CRM/ERP integrations. Real code, yours, no subscription.",
   });
 }
@@ -172,10 +175,10 @@ export default async function ImplementationListing({ params }: Props) {
           : "Build in short sprints with regular demos and business validation at each step. You watch the solution take shape on your real data, with no tunnel effect.",
       },
       {
-        name: isFr ? "Mise en production et suivi" : "Go-live and follow-up",
+        name: isFr ? "Mise en production" : "Go-live",
         text: isFr
-          ? "Recette, mise en production sur vos outils, monitoring et formation des équipes. Le code et la documentation vous sont livrés ; vous faites évoluer à la demande, sans abonnement imposé."
-          : "QA, go-live on your tools, monitoring and team training. Code and docs are delivered to you; you evolve on demand, with no imposed subscription.",
+          ? "Recette, mise en production sur vos outils et formation des équipes. Le code et la documentation vous sont livrés ; vous faites évoluer à la demande, sans abonnement imposé."
+          : "QA, go-live on your tools and team training. Code and docs are delivered to you; you evolve on demand, with no imposed subscription.",
       },
     ],
   });
@@ -198,7 +201,7 @@ export default async function ImplementationListing({ params }: Props) {
     locale: loc,
     path: "/implementation",
     name: isFr
-      ? "Implémentation IA & agents IA sur-mesure · Axion-IA"
+      ? "Automatiser votre entreprise avec l’IA · Axion-IA"
       : "Custom AI implementation & AI agents · Axion-IA",
     description: isFr
       ? "Implémentation IA sur-mesure pour TPE, PME, ETI et grands groupes : agents IA, chatbots, automatisations, intégrations CRM/ERP. Du vrai code, à vous, sans abonnement."
@@ -259,7 +262,7 @@ export default async function ImplementationListing({ params }: Props) {
       <ImplementationWhyChooseUs isFr={isFr} />
 
       {/* AVIS CLIENTS — quotes propres à l'implémentation (anti-duplicate /audit) */}
-      <ServiceReviewsSection serviceLine="implementations" />
+      <BlocAvis portee={PORTEES.implementation} />
 
       {/* Encart « En vidéo » (lots W3-W4, ADR 0070) : rien tant qu'aucune vidéo du thème n'est publiée. */}
       <EncartEnVideo theme="automatisation" />
@@ -278,13 +281,18 @@ export default async function ImplementationListing({ params }: Props) {
           LocalCoverageSection + les pages ville /implantations. */}
       <ImplementationFaq isFr={isFr} />
 
+      {/* Infographies reçues pour cette page — avant le bandeau contact final. */}
+      <InfographiesDeLaPage chemin="/fr/implementation" locale={loc} />
+
       {/* CONNAISSANCES LIÉES — KB V4.1 Service Binding (masqué si vide) */}
       <RelatedKnowledge service="implementation" />
 
       {/* BANDEAU CONTACT FINAL */}
       <VisibiliteCallout isFr={isFr} />
 
-      <ImplementationContactBand isFr={isFr} trackSuffix="-final" />
+      <ImplementationContactBand isFr={isFr} trackSuffix="-final" finale />
+
+      <MisAJourLe locale={loc} chemin="/implementation" />
 
       {/* CTA flottant mobile — visible < lg */}
       <StickyMobileCta

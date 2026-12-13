@@ -21,7 +21,7 @@
 import { mkdir, open, rename, rm, stat, unlink } from "node:fs/promises";
 import { join } from "node:path";
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException, capturerMessage } from "@/lib/observability/sentry-capture";
 
 import { prisma } from "@/lib/prisma";
 import { getCvStorageBasePath } from "@/server/careers/cv-storage";
@@ -153,7 +153,7 @@ export async function analyserVideo(videoId: string): Promise<void> {
           motifRejet: `Refusée par l'antivirus (${verdict.signature}).`,
         },
       });
-      Sentry.captureMessage(`[videos] fichier infecté refusé : ${verdict.signature}`, {
+      capturerMessage(`[videos] fichier infecté refusé : ${verdict.signature}`, {
         level: "warning",
         tags: { videoId: v.id },
       });
@@ -181,7 +181,7 @@ export async function analyserVideo(videoId: string): Promise<void> {
       );
     });
   } catch (e) {
-    Sentry.captureException(e, { tags: { action: "analyserVideo" } });
+    capturerException(e, { tags: { action: "analyserVideo" } });
   } finally {
     enCours.delete(videoId);
   }

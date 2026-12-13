@@ -1,0 +1,42 @@
+{
+  "title": "Des factures papier éparpillées et une sphère orange",
+  "alt": "Logo Axion-IA, factures éparpillées dans un entrepôt sombre, sphère orange lumineuse, homme debout, texte à droite",
+  "caption": "Cette image met en scène une pile de papiers à traiter, pour penser à ce que votre équipe pourrait confier à un assistant.",
+  "description": "Vos piles de factures sont-elles ressaisies à la main chaque soir, une fois la journée finie ? L'image montre un entrepôt sombre, avec des feuilles de factures éparpillées au sol et d'autres en l'air, à gauche. Au centre brille une sphère orange. Un homme se tient debout, plus loin. Le logo Axion-IA et un texte figurent aussi sur l'image. Prenons l'exemple d'une étude comptable de PME : l'équipe retape les mêmes lignes de factures, et la fin de journée s'allonge. Notre réponse est une mise en place sur mesure, adaptée à votre façon de travailler. Un assistant prépare les saisies ; votre équipe relit et valide. Il s'appuie sur un outil d'IA comme ChatGPT ou Claude, réglé pour votre métier. Rien de technique à préparer : on part de vos vrais dossiers, dans vos locaux, avec les logiciels que vous utilisez déjà. Parlons-en : écrivez-nous (/fr/contact). Pour commencer : la Journée IA (/fr/journee-ia).",
+  "aiSummary": "Axion-IA aide les PME à passer moins de temps sur la saisie des factures, avec une mise en place sur mesure faite à partir de vos vrais dossiers. On commence par une journée dans vos locaux.",
+  "metaTitle": "Moins de saisie de factures avec une mise en place sur mesure",
+  "metaDescription": "Des factures papier éparpillées autour d'une sphère orange : voyez comment une mise en place sur mesure peut alléger la saisie de votre PME avec l'IA.",
+  "ogTitle": "Des factures papier et une sphère orange lumineuse",
+  "ogDescription": "Des feuilles de factures dans un entrepôt sombre, face à une sphère orange : une façon d'imaginer une saisie plus légère pour votre PME.",
+  "embedTitle": "Factures papier éparpillées autour d'une sphère orange",
+  "keywordsPrimary": "saisie de factures PME",
+  "keywordsSecondary": [
+    "moins de ressaisie",
+    "paperasse et facturation",
+    "mise en place sur mesure",
+    "comptabilité PME",
+    "gagner du temps sur la saisie"
+  ],
+  "liens": ["/fr/implementation", "/fr/journee-ia", "/fr/contact"],
+  "faq": [
+    {
+      "question": "À qui s'adresse cette mise en place ?",
+      "reponse": "Aux PME qui veulent passer moins de temps sur la saisie des factures et des papiers. Nous venons dans vos locaux, partout en France, et nous partons de vos vrais dossiers."
+    },
+    {
+      "question": "Faut-il préparer quelque chose de technique ?",
+      "reponse": "Non, rien de technique à préparer. L'IA travaille avec les logiciels que vous utilisez déjà, et votre équipe relit ce qui est préparé avant de valider."
+    },
+    {
+      "question": "Par où commencer ?",
+      "reponse": "Par la Journée IA : le matin, un audit repère vos priorités ; l'après-midi, vos équipes sont formées sur leurs propres dossiers, avec une attestation par participant."
+    }
+  ],
+  "angle": {
+    "profil": "PME",
+    "situation": "des piles de factures ressaisies à la main chaque soir",
+    "secteur": "comptabilité",
+    "processus": ["paperasse-facturation"],
+    "offre": "implementation"
+  }
+}

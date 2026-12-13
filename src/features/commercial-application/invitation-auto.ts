@@ -9,6 +9,10 @@
 // par `envoyerInvitationApporteur`, donc par toutes ses gardes (une seule
 // invitation par personne, fiche effacée, opposition, envoi à valider).
 //
+// ⚠️ 2026-12-04 : le délai de « 15 minutes » ci-dessous est devenu 24 HEURES (`DELAI_INVITATION_AUTO_MS`) :
+// l'accusé du dossier propose déjà de réserver ; l'invitation n'est plus qu'un rappel, et seulement
+// si aucune réservation n'existe (`aDejaReserve`).
+//
 // ── Resserré le 2026-09-29 (décision de Will) : DOSSIER COMPLET seulement ──
 // Côté site, l'invitation ne part plus que pour le DOSSIER COMPLET (les neuf
 // écrans de `/devenir-commercial-ia/candidature`), 15 minutes après sa
@@ -43,6 +47,14 @@
 // personne, `invitationAuto` posé après chaque tentative définitive).
 // Une ligne « suspecte » (robot) n'est jamais invitée.
 //
+// ── Ajouté le 2026-11-11 : le lien de réservation part DÈS la confirmation ──
+// Décision de Williams du 11/11 (elle remplace B5 du 19/09 pour le dossier
+// complet) : l'e-mail de confirmation du dossier porte le bouton « Réserver
+// votre échange de 15 minutes » (`candidature-commercial-confirmee`), sans
+// attendre ce passage. L'invitation à +15 min reste — c'est le second message,
+// celui qui dit « votre candidature est retenue » — mais elle ne part plus à
+// une personne qui a déjà réservé (`aDejaReserve`).
+//
 // Hors champ, volontairement :
 //   · la SAISIE MANUELLE de la console : elle a sa propre case « Envoyer
 //     l'invitation », c'est Will qui choisit ;
@@ -66,7 +78,7 @@
 // ⚠️ Tourne dans le worker (tsx, hors Next) : aucun `server-only` ici ni dans
 // ce que ce module importe.
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -78,8 +90,13 @@ import { ORIGINE_CANDIDATURE_OFFRE } from "@/lib/contact/accuse-attendu";
 import { DOSSIER_COMPLET_PATH } from "@/lib/commercial-application/lead-apporteur";
 import { envoyerInvitationApporteur } from "./invitation-apporteur";
 
-/** Délai entre la réception et l'invitation (décision Will). */
-export const DELAI_INVITATION_AUTO_MS = 15 * 60_000;
+/**
+ * Délai entre la réception du dossier complet et l'invitation : 24 h (était 15 minutes jusqu'au
+ * 2026-12-04). L'accusé de réception du dossier porte déjà le bouton de réservation (11/11) : l'inviter
+ * un quart d'heure plus tard redemandait la même chose. L'invitation n'est plus qu'un RAPPEL, pour la
+ * personne qui n'a rien réservé après un jour (`aDejaReserve` l'écarte sinon).
+ */
+export const DELAI_INVITATION_AUTO_MS = 24 * 3600_000;
 
 /**
  * Rien de reçu avant cette date n'est repris : les candidatures plus
@@ -289,19 +306,28 @@ export async function passerInvitationsAuto(
       archivedAt: null,
       status: { in: ["new", "in_progress"] },
     },
-    select: { id: true, details: true },
+    select: { id: true, details: true, contactEmail: true, contactEmailHash: true },
     orderBy: { submittedAt: "asc" },
     take: MAX_PAR_PASSAGE * 2,
   });
   for (const f of fiches) {
     if (!ficheEligible(f.details)) continue;
     try {
+      // 11/11/2026 (Williams) : l'e-mail de confirmation du dossier porte désormais
+      // le bouton « Réserver votre échange de 15 minutes ». Une personne qui a déjà
+      // choisi son créneau ne reçoit pas, un quart d'heure plus tard, un message
+      // qui lui demande de le choisir. Même règle que le filet du tunnel vidéo ;
+      // la fiche n'est pas marquée, elle sort seule de la fenêtre.
+      if (await aDejaReserve(f)) {
+        ecartees["dossier-deja-reserve"] = (ecartees["dossier-deja-reserve"] ?? 0) + 1;
+        continue;
+      }
       const issue = await inviter(f.id, calendlyUrl);
       if (issue === null) aReessayer++;
       else compter(issue);
     } catch (err) {
       aReessayer++;
-      Sentry.captureException(err, { tags: { action: "invitation-auto", step: "fiche" } });
+      capturerException(err, { tags: { action: "invitation-auto", step: "fiche" } });
     }
   }
 
@@ -345,7 +371,7 @@ export async function passerInvitationsAuto(
       else compter(issue);
     } catch (err) {
       aReessayer++;
-      Sentry.captureException(err, { tags: { action: "invitation-auto", step: "filet-vsl" } });
+      capturerException(err, { tags: { action: "invitation-auto", step: "filet-vsl" } });
     }
   }
 

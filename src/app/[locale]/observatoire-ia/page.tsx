@@ -20,8 +20,9 @@ import {
   buildFaqSpeakableJsonLd,
   buildWebPageJsonLd,
   SITE_URL,
-  SITE_EDITORIAL_DATE,
 } from "@/lib/seo";
+import { dateRoute } from "@/lib/seo/fraicheur";
+import { libelleValeurScore } from "@/lib/score-ia-pme/libelles";
 import { KB_SECTOR_TAGS } from "@/content/knowledge/sector-tags";
 import {
   BAROMETER_QUESTIONS,
@@ -134,11 +135,19 @@ export default async function ObservatoirePage({ params, searchParams }: Props) 
   // Résolution des libellés d'options (SSOT pour secteur/région, i18n sinon).
   const sectorLabel = (slug: string) => {
     const tag = KB_SECTOR_TAGS.find((s) => s.slug === slug);
-    return tag ? (isFr ? tag.labelFr : tag.labelEn) : slug;
+    return tag
+      ? isFr
+        ? tag.labelFr
+        : tag.labelEn
+      : (libelleValeurScore("sector", slug, isFr ? "fr" : "en") ?? slug);
   };
   const regionLabel = (slug: string) => {
     const r = STUDY_REGIONS.find((x) => x.slug === slug);
-    return r ? (isFr ? r.nameFr : r.nameEn) : slug;
+    return r
+      ? isFr
+        ? r.nameFr
+        : r.nameEn
+      : (libelleValeurScore("region", slug, isFr ? "fr" : "en") ?? slug);
   };
   const sizeLabel = (v: string) => t(`questions.companySize.options.${v}`);
   const optionLabel = (questionId: string, source: string, value: string): string => {
@@ -245,7 +254,7 @@ export default async function ObservatoirePage({ params, searchParams }: Props) 
     spatialCoverage: "France",
     variableMeasured: [...STUDY_VARIABLES_MEASURED],
     measurementTechnique: STUDY_MEASUREMENT_TECHNIQUE,
-    dateModified: SITE_EDITORIAL_DATE,
+    dateModified: dateRoute("/observatoire-ia"),
     creator: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
@@ -318,7 +327,7 @@ export default async function ObservatoirePage({ params, searchParams }: Props) 
         ) : null}
         <div className="flex flex-wrap gap-4">
           <Button asChild size="lg" shape="pill">
-            <Link href="/observatoire-ia/participer">
+            <Link href="/diagnostic">
               {t("results.participateCta")}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -381,7 +390,7 @@ export default async function ObservatoirePage({ params, searchParams }: Props) 
         </Container>
       ) : null}
 
-      {/* DÉCRYPTAGE — synthèse rédigée par IA, ancrée sur les chiffres vérifiés */}
+      {/* DÉCRYPTAGE — synthèse automatique, ancrée sur les chiffres vérifiés */}
       {analysis ? (
         <Section
           id="decryptage"
@@ -423,8 +432,8 @@ export default async function ObservatoirePage({ params, searchParams }: Props) 
 
             <p className="text-fg-muted text-xs leading-relaxed">
               {isFr
-                ? "Synthèse générée par IA à partir des seules données vérifiées de l'observatoire (aucun chiffre n'est inventé). Mise à jour automatique au fil des réponses."
-                : "AI-generated summary based solely on the observatory's verified data (no figure is fabricated). Updated automatically as responses come in."}
+                ? "Synthèse automatique établie à partir des seules données vérifiées de l'observatoire (aucun chiffre n'est inventé). Mise à jour automatique au fil des réponses."
+                : "Automatic summary established solely from the observatory's verified data (no figure is fabricated). Updated automatically as responses come in."}
             </p>
           </div>
         </Section>
@@ -662,7 +671,7 @@ export default async function ObservatoirePage({ params, searchParams }: Props) 
       {/* CTA participer */}
       <Section tone="mocha" titleAs="h2" title={t("form.hook")} description={t("form.subhook")}>
         <Button asChild size="lg" shape="pill">
-          <Link href="/observatoire-ia/participer">
+          <Link href="/diagnostic">
             {t("results.participateCta")}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>

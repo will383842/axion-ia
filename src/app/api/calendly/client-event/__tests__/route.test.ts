@@ -416,3 +416,53 @@ describe("POST /api/calendly/client-event — la porte est fermée", () => {
     expect("dedupKey" in appel).toBe(false);
   });
 });
+
+// ── Audit PR 3285 (2026-12-07) ─────────────────────────────────────────────
+// `assurerFicheApporteur` tient une charge brute pour CONFIRMÉE quand elle ne porte pas `_ipHash`
+// ou porte `_refreshedAt` (posé par l'enrichissement). Or cette route publique recopiait la charge du
+// navigateur telle quelle : n'importe qui pouvait y poser `_refreshedAt` (et toute autre clé privée :
+// `_detacheALaMain`, `_callBookedServeur`, `_scheduleMeta`…) et faire passer une adresse forgée pour
+// une adresse confirmée par Calendly — puis la voir rattachée à la fiche d'une autre personne.
+describe("POST /api/calendly/client-event — aucune clé privée venue du navigateur", () => {
+  it("🔴 `_refreshedAt` et les autres clés `_…` du navigateur ne sont PAS enregistrées ; `_ipHash` l'est", async () => {
+    const { POST } = await import("../route");
+    const res = await POST(
+      makeRequest(
+        {
+          ...VALID_PAYLOAD,
+          eventTypeSlug: "echange-apporteur-affaires",
+          payload: {
+            _refreshedAt: "2026-12-07T10:00:00Z",
+            _detacheALaMain: { par: "x" },
+            _callBookedServeur: "2026-12-07",
+            _ipHash: "forge",
+            invitee: { name: "Vic Time", email: "victime@exemple.fr" },
+          },
+        },
+        { ip: "1.2.3.4" },
+      ),
+    );
+    expect(res.status).toBe(200);
+    const brut = (
+      calendlyCreate.mock.calls[0]?.[0] as { data: { rawPayload: Record<string, unknown> } }
+    ).data.rawPayload;
+    expect(brut["_refreshedAt"]).toBeUndefined();
+    expect(brut["_detacheALaMain"]).toBeUndefined();
+    expect(brut["_callBookedServeur"]).toBeUndefined();
+    expect(brut["_ipHash"]).toBe("hash-1.2.3.4");
+    // Le reste de la charge est gardé (trace du cas litigieux).
+    expect(brut["invitee"]).toEqual({ name: "Vic Time", email: "victime@exemple.fr" });
+  });
+
+  it("prénom + nom séparés (types d'événement à deux champs) : le nom complet", async () => {
+    const { POST } = await import("../route");
+    await POST(
+      makeRequest({
+        ...VALID_PAYLOAD,
+        payload: { invitee: { first_name: "Andele", last_name: "Fambi", email: "a@exemple.fr" } },
+      }),
+    );
+    const data = (calendlyCreate.mock.calls[0]?.[0] as { data: { inviteeName?: string } }).data;
+    expect(data.inviteeName).toBe("Andele Fambi");
+  });
+});

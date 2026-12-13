@@ -49,7 +49,7 @@ export const FONTENAY_LE_COMTE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Fontenay-le-Comte et en sud-Vendée ?",
-      a: "Oui, Axion-IA intervient à Fontenay-le-Comte et dans tout le sud-Vendée (Luçon, marais poitevin). Consultants accessibles depuis La Roche-sur-Yon (45 min) ou Niort (35 min).",
+      a: "Oui, Axion-IA intervient à Fontenay-le-Comte et dans tout le sud-Vendée (Luçon, marais poitevin). Consultants sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les commerces de Fontenay-le-Comte ?",
@@ -65,7 +65,7 @@ export const FONTENAY_LE_COMTE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Fontenay-le-Comte ?",
-      a: "Nos consultants interviennent via gare SNCF Fontenay-le-Comte ou par route (A83 à 15 min). La Roche-sur-Yon à 45 min, Niort à 35 min. Déplacement sur site dans vos locaux professionnels.",
+      a: "Intervention sur site dans vos locaux professionnels.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const SAINT_VALLIER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Saint-Vallier et dans le bassin Montceau ?",
-      a: "Oui, Axion-IA intervient à Saint-Vallier et tout le bassin Le Creusot-Montceau (Montceau-les-Mines à 5 min, Le Creusot-TGV à 20 min, Chalon-sur-Saône à 40 min).",
+      a: "Oui. Nous intervenons à Saint-Vallier et dans tout le bassin Le Creusot-Montceau : Montceau-les-Mines, Le Creusot et Chalon-sur-Saône.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles en reconversion ?",
@@ -64,8 +64,8 @@ export const SAINT_VALLIER_COPY: VilleCopy = {
       a: "Optimisation tournées livraison, prédiction demande, gestion flotte véhicules, automatisation administrative transport. Intervention sur site entrepôt ou en visio.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ou Chalon ?",
-      a: "Le Creusot-TGV à 20 min de Saint-Vallier. Lyon à 1h30, Chalon-sur-Saône à 40 min.",
+      q: "Comment se déroule une mission à Saint-Vallier ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Vallier, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -23,14 +23,12 @@ import {
   ShieldCheck,
   Workflow,
   Inbox,
-  Users,
   Network,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { AuditTier } from "./audit-taxonomy";
 import type { InterventionSlug } from "@/lib/intervention-type";
 import {
-  formatAmount,
   formatSubTierPrice,
   AUDIT_FLASH_SUB_TIERS,
   AUDIT_CIBLE_SUB_TIERS,
@@ -62,17 +60,10 @@ const SUB_CIBLE_AVANCE = subTierOf(AUDIT_CIBLE_SUB_TIERS, "audit-cible-avance");
 const SUB_PME_20_50 = subTierOf(AUDIT_STRATEGIQUE_PME_SUB_TIERS, "audit-strategique-pme-20-50");
 const SUB_PME_50_250 = subTierOf(AUDIT_STRATEGIQUE_PME_SUB_TIERS, "audit-strategique-pme-50-250");
 
-// Montants bruts — pour la prose (FAQ, promesses) qui écrit déjà « dès X ».
-const PRICE_FLASH_ONSITE = SUB_FLASH_ONSITE.priceFlat;
-const PRICE_CIBLE_SOLO = SUB_CIBLE_SOLO.priceFlat;
-const PRICE_CIBLE_STANDARD = SUB_CIBLE_STANDARD.priceFlat;
-const PRICE_CIBLE_AVANCE = SUB_CIBLE_AVANCE.priceFlat;
-const PRICE_PME_20_50 = SUB_PME_20_50.priceFlat;
-const PRICE_PME_50_250 = SUB_PME_50_250.priceFlat;
+// Aucun montant dans la prose (R5a, décision n°7) : les audits sont sur devis.
 // L'ETI est un plancher (`isFromPrice`), pas un prix ferme — d'où le sous-tier
 // complet et non juste son montant : la carte lit le flag depuis la SSOT.
 const SUB_ETI_BASE = subTierOf(AUDIT_STRATEGIQUE_ETI_SUB_TIERS, "audit-strategique-eti-base");
-const PRICE_ETI_BASE = SUB_ETI_BASE.priceFlat;
 
 export interface AuditBenefit {
   icon: LucideIcon;
@@ -129,6 +120,13 @@ export interface AuditDetailConfig {
   /** Promesse hero. */
   promiseFr: string;
   promiseEn: string;
+  /** SEO méta V3-V5a : méta-description FR propre (sinon `promiseFr`). */
+  metaDescriptionFr?: string;
+  /** SEO méta V3-V5a : 1er paragraphe FR sous le H1 (sinon `promiseFr`). */
+  reponseDirecteFr?: string;
+  /** SEO méta V3-V5a : H1 FR (sinon `titleFr` + `titleEmFr`) ; `titleFr` reste le nom court du fil d'Ariane. */
+  h1Fr?: string;
+  h1EmFr?: string;
   chipsFr: ReadonlyArray<string>;
   chipsEn: ReadonlyArray<string>;
   benefits: ReadonlyArray<AuditBenefit>;
@@ -232,8 +230,8 @@ const FLASH_BENEFITS: ReadonlyArray<AuditBenefit> = [
 const FLASH_SCHEDULE: ReadonlyArray<AuditScheduleItem> = [
   {
     time: "Jour J",
-    titleFr: "Cadrage par appel 15 min",
-    titleEn: "15-min framing call",
+    titleFr: "Point téléphonique de 15 min",
+    titleEn: "15-min phone check-in",
     descriptionFr: "Vous nous décrivez votre contexte, on cale la zone d'usage prioritaire.",
     descriptionEn: "You describe your context, we lock the priority use area.",
   },
@@ -273,8 +271,8 @@ const FLASH_FAQ: ReadonlyArray<AuditFaq> = [
   {
     qFr: "Pour qui est-ce vraiment fait ?",
     qEn: "Who is this really for?",
-    aFr: `TPE (moins de 10 salariés) et petites entreprises jusqu'à 19 salariés, indépendant·e·s, freelances, professions libérales. Si vous avez plus de 20 salariés et plusieurs services concernés, l'audit Ciblé (${PRICE_CIBLE_SOLO}-${PRICE_CIBLE_AVANCE} €) ou Stratégique PME (${PRICE_PME_20_50}-${PRICE_PME_50_250} €) est mieux calibré.`,
-    aEn: `Small businesses (1-19 staff), independents, freelancers. If you have 20+ staff and multiple departments concerned, the Targeted audit (€${PRICE_CIBLE_SOLO}-${PRICE_CIBLE_AVANCE}) or Strategic SME (€${PRICE_PME_20_50}-${PRICE_PME_50_250}) is better calibrated.`,
+    aFr: `TPE (moins de 10 salariés) et petites entreprises jusqu'à 19 salariés, indépendant·e·s, freelances, professions libérales. Si vous avez plus de 20 salariés et plusieurs services concernés, l'audit Ciblé ou Stratégique PME est mieux calibré.`,
+    aEn: `Small businesses (1-19 staff), independents, freelancers. If you have 20+ staff and multiple departments concerned, the Targeted audit or Strategic SME is better calibrated.`,
   },
   {
     qFr: "Que se passe-t-il après l'audit ?",
@@ -375,8 +373,8 @@ const CIBLE_FAQ: ReadonlyArray<AuditFaq> = [
   {
     qFr: "Quelle différence entre les 3 sous-tiers Solo / Standard / Avancé ?",
     qEn: "What's the difference between Solo / Standard / Advanced sub-tiers?",
-    aFr: `Solo (${formatAmount(PRICE_CIBLE_SOLO, "fr", { compact: true })}) : à distance, périmètre simple, 1 sous-fonction d'un département. Standard (${formatAmount(PRICE_CIBLE_STANDARD, "fr", { compact: true })}) : mix site + visio, 1 département complet. Avancé (${formatAmount(PRICE_CIBLE_AVANCE, "fr", { compact: true })}) : service complexe, multi-acteurs, intégrations techniques approfondies. Le cadrage 15 min permet de choisir ensemble.`,
-    aEn: `Solo (${formatAmount(PRICE_CIBLE_SOLO, "en", { compact: true })}): remote, simple scope, 1 sub-function of a department. Standard (${formatAmount(PRICE_CIBLE_STANDARD, "en", { compact: true })}): mix on-site + remote, 1 full department. Advanced (${formatAmount(PRICE_CIBLE_AVANCE, "en", { compact: true })}): complex service, multi-stakeholder, deep technical integrations. The 15-min framing helps choose together.`,
+    aFr: `Solo : à distance, périmètre simple, 1 sous-fonction d'un département. Standard : mix site + visio, 1 département complet. Avancé : service complexe, multi-acteurs, intégrations techniques approfondies. Chaque niveau est chiffré sur devis, après un rendez-vous gratuit de 45 minutes qui permet de choisir ensemble.`,
+    aEn: `Solo: remote, simple scope, 1 sub-function of a department. Standard: mix on-site + remote, 1 full department. Advanced: complex service, multi-stakeholder, deep technical integrations. Each level is quoted on request, after a free 45-minute meeting that helps choose together.`,
   },
   {
     qFr: "Que contient exactement le livrable, et à quoi sert-il ensuite ?",
@@ -518,16 +516,16 @@ const PME_SCHEDULE: ReadonlyArray<AuditScheduleItem> = [
 
 const PME_FAQ: ReadonlyArray<AuditFaq> = [
   {
-    qFr: `Quelle différence entre 20-50 salariés (${formatAmount(PRICE_PME_20_50, "fr", { compact: true })}) et 50-250 salariés (${formatAmount(PRICE_PME_50_250, "fr", { compact: true })}) ?`,
-    qEn: `What's the difference between 20-50 staff (${formatAmount(PRICE_PME_20_50, "en", { compact: true })}) and 50-250 staff (${formatAmount(PRICE_PME_50_250, "en", { compact: true })})?`,
+    qFr: `Quelle différence entre 20-50 salariés et 50-250 salariés ?`,
+    qEn: `What's the difference between 20-50 staff and 50-250 staff?`,
     aFr: "20-50 : 2 services majeurs cartographiés, 8 interviews, plan 25-30 pages, 5 semaines. 50-250 : 3-4 services, 15 interviews, plan 40-60 pages, 6 semaines, restitution COMEX dédiée. La complexité organisationnelle croît exponentiellement avec la taille.",
     aEn: "20-50: 2 major services mapped, 8 interviews, 25-30 page plan, 5 weeks. 50-250: 3-4 services, 15 interviews, 40-60 page plan, 6 weeks, dedicated EXCOM restitution. Organisational complexity grows exponentially with size.",
   },
   {
     qFr: "Que contient le plan remis, et qui peut s'en servir ?",
     qEn: "What does the delivered plan contain, and who can use it?",
-    aFr: "Un document de 25 à 60 pages selon votre taille, remis et déroulé en restitution COMEX. Il réunit la cartographie des 2 à 4 services audités, une fiche par opportunité IA (gain estimé, complexité, délai, coût de mise en œuvre, cadre RGPD et catégorie AI Act), la roadmap 12-24 mois phasée avec ses points de décision, et le lot de 3 à 5 quick-wins activables sous 30 jours. Il sert à trois lectures différentes : la direction y trouve son dossier d'arbitrage budgétaire, les managers leur feuille de route par service, le DPO et le conseil juridique leurs annexes de conformité.",
-    aEn: "A 25 to 60 page document depending on your size, handed over and walked through in an EXCOM restitution. It brings together the map of the 2 to 4 audited departments, one sheet per AI opportunity (estimated gain, complexity, delay, implementation cost, GDPR framing and AI Act category), the phased 12-24 month roadmap with its decision points, and the batch of 3 to 5 quick-wins activable within 30 days. It serves three different readings: leadership finds its budget arbitration file, managers their department roadmap, the DPO and legal counsel their compliance annexes.",
+    aFr: "Le plan remis est un document de 25 à 60 pages, déroulé en restitution COMEX. Il réunit la cartographie des 2 à 4 services audités, une fiche par opportunité IA (gain estimé, complexité, délai, coût, cadre RGPD et catégorie AI Act), une roadmap de 12 à 24 mois et 3 à 5 quick-wins activables sous 30 jours. La direction, les managers et le DPO y trouvent chacun leur lecture.",
+    aEn: "The delivered plan is a 25 to 60 page document, walked through in an EXCOM restitution. It brings together the map of the 2 to 4 audited departments, one sheet per AI opportunity (estimated gain, complexity, delay, cost, GDPR framing and AI Act category), a 12 to 24 month roadmap and 3 to 5 quick-wins activable within 30 days. Leadership, managers and the DPO each find their own reading.",
   },
   {
     qFr: "Quelle charge interne pendant l'audit ?",
@@ -538,8 +536,8 @@ const PME_FAQ: ReadonlyArray<AuditFaq> = [
   {
     qFr: "Et après l'audit, comment passer à l'action ?",
     qEn: "After the audit, how do we move to action?",
-    aFr: "Le plan stratégique liste les quick-wins (activables seuls) et les chantiers structurants (qui nécessitent un sprint dédié). Pour ces derniers, on bascule vers le module Implémentation IA. Vos équipes peuvent aussi exécuter en autonomie — le plan est rédigé pour ça.",
-    aEn: "The strategic plan lists quick-wins (self-activable) and structuring projects (needing a dedicated sprint). For the latter, we switch to the AI Implementation module. Your teams can also execute autonomously — the plan is written for that.",
+    aFr: "Après l'audit, le plan stratégique distingue les quick-wins, activables seuls, et les chantiers structurants, qui demandent un sprint dédié. Pour ces derniers, vous pouvez passer au module Implémentation IA, sur devis écrit. Le plan est rédigé pour que vos équipes sachent quoi lancer en premier, dans quel ordre et avec quels outils, sans attendre.",
+    aEn: "After the audit, the strategic plan separates quick-wins, which can be activated on their own, from structuring projects, which need a dedicated sprint. For the latter you can move to the AI Implementation module, on a written quote. The plan is written so your teams know what to launch first, in which order and with which tools, without waiting.",
   },
 ];
 
@@ -609,15 +607,6 @@ const ETI_BENEFITS: ReadonlyArray<AuditBenefit> = [
     bodyEn:
       "Four documents calibrated for EXCOM, board of directors and audit committee: strategic framing note, opportunity arbitration table, business case per opportunity, costed and phased investment plan. They go to the meeting without your teams reformatting them.",
   },
-  {
-    icon: Users,
-    titleFr: "Accompagnement post-audit inclus",
-    titleEn: "Post-audit support included",
-    bodyFr:
-      "30 jours d'accompagnement inclus après livraison : Q&A illimité, ajustements du plan, préparation de la présentation au board. Vos décisions ne restent pas suspendues à une relecture. Au-delà : retainer mensuel sur devis si nécessaire.",
-    bodyEn:
-      "30 days of support included after delivery: unlimited Q&A, plan adjustments, board presentation preparation. Your decisions do not stay pending a review. Beyond: monthly retainer on request if needed.",
-  },
 ];
 
 const ETI_SCHEDULE: ReadonlyArray<AuditScheduleItem> = [
@@ -640,30 +629,30 @@ const ETI_SCHEDULE: ReadonlyArray<AuditScheduleItem> = [
     titleFr: "Plan stratégique + gouvernance + restitution board",
     titleEn: "Strategic plan + governance + board restitution",
     descriptionFr:
-      "Plan détaillé 18-36 mois, business cases, charte IA et comité, remis en restitution COMEX + board (2 sessions), puis 30 jours d'accompagnement.",
+      "Plan détaillé 18-36 mois, business cases, charte IA et comité, remis en restitution COMEX + board (2 sessions).",
     descriptionEn:
-      "Detailed 18-36 month plan, business cases, AI charter and committee, handed over at EXCOM + board restitution (2 sessions), then 30 days of support.",
+      "Detailed 18-36 month plan, business cases, AI charter and committee, handed over at EXCOM + board restitution (2 sessions).",
   },
 ];
 
 const ETI_FAQ: ReadonlyArray<AuditFaq> = [
   {
-    qFr: `Pourquoi un prix d'entrée à ${formatAmount(PRICE_ETI_BASE, "fr")} ?`,
-    qEn: `Why an entry price of ${formatAmount(PRICE_ETI_BASE, "en", { compact: true })}?`,
+    qFr: `Pourquoi un audit ETI est-il chiffré sur devis ?`,
+    qEn: `Why is a mid-cap audit quoted on request?`,
     aFr: "Un audit ETI 1-2 BU mobilise 9 semaines de cadrage, 20-30 interviews, et quatre livrables board-ready (note stratégique, business cases, plan d'investissement chiffré, kit de gouvernance). À cette échelle, un programme IA se chiffre couramment en centaines de milliers sur deux ans : l'audit sert précisément à instruire cette décision avant de l'engager, pas à la commenter après.",
     aEn: "A 1-2 BU mid-cap audit mobilises 9 weeks of framing, 20-30 interviews, and four board-ready deliverables (strategic note, business cases, costed investment plan, governance kit). At that scale an AI programme commonly runs into the hundreds of thousands over two years: the audit exists to inform that decision before it is committed, not to comment on it afterwards.",
   },
   {
     qFr: "Qu'est-ce qui est remis au board, concrètement ?",
     qEn: "What exactly is handed to the board?",
-    aFr: "Un plan de 60 à 80 pages et quatre pièces autonomes, présentées en restitution COMEX puis en séance board : la note de cadrage stratégique (10-15 pages, lisible en séance), le tableau d'arbitrage qui compare les opportunités BU par BU, un business case par opportunité retenue (coût de mise en œuvre, gains attendus, hypothèses posées, risques), et le plan d'investissement chiffré et phasé sur 18-36 mois. S'y ajoute le kit de gouvernance : charte IA, RACI du comité, processus d'arbitrage, registre des systèmes. Les 30 jours d'accompagnement inclus servent à faire passer ces documents dans vos instances.",
-    aEn: "A 60 to 80 page plan and four standalone pieces, presented at the EXCOM restitution then at the board session: the strategic framing note (10-15 pages, readable in session), the arbitration table comparing opportunities BU by BU, a business case per selected opportunity (implementation cost, expected gains, stated assumptions, risks), and the costed, phased 18-36 month investment plan. Plus the governance kit: AI charter, committee RACI, arbitration process, systems register. The 30 days of included support serve to carry these documents through your governance bodies.",
+    aFr: "Un plan de 60 à 80 pages et quatre pièces autonomes, présentées en restitution COMEX puis en séance board : la note de cadrage stratégique (10-15 pages, lisible en séance), le tableau d'arbitrage qui compare les opportunités BU par BU, un business case par opportunité retenue (coût de mise en œuvre, gains attendus, hypothèses posées, risques), et le plan d'investissement chiffré et phasé sur 18-36 mois. S'y ajoute le kit de gouvernance : charte IA, RACI du comité, processus d'arbitrage, registre des systèmes. Ils sont écrits pour passer dans vos instances sans être retravaillés.",
+    aEn: "A 60 to 80 page plan and four standalone pieces, presented at the EXCOM restitution then at the board session: the strategic framing note (10-15 pages, readable in session), the arbitration table comparing opportunities BU by BU, a business case per selected opportunity (implementation cost, expected gains, stated assumptions, risks), and the costed, phased 18-36 month investment plan. Plus the governance kit: AI charter, committee RACI, arbitration process, systems register. They are written to go through your governance bodies without rework.",
   },
   {
     qFr: "Et pour les groupes très grands (3+ BU, multi-sites, multinational) ?",
     qEn: "What about very large groups (3+ BUs, multi-site, multinational)?",
-    aFr: "Sur devis selon le périmètre : nombre de BU, nombre de sites, langues (FR/EN/autres), profondeur sectorielle. On démarre toujours par 1 phase de cadrage (1-2 semaines) pour figer le périmètre avant engagement ferme. Possible 50k € à 200k € selon ambition." /* price-exempt: fourchette indicative multi-BU hors tiers Axion-IA */,
-    aEn: "On request based on scope: number of BUs, number of sites, languages (FR/EN/others), sector depth. Always start with 1 framing phase (1-2 weeks) to lock scope before firm commitment. Possible €50k to €200k depending on ambition." /* price-exempt: fourchette indicative multi-BU hors tiers Axion-IA */,
+    aFr: "Sur devis selon le périmètre : nombre de BU, nombre de sites, langues (FR/EN/autres), profondeur sectorielle. On démarre toujours par 1 phase de cadrage (1-2 semaines) pour figer le périmètre avant engagement ferme. Le montant est fixé au devis, selon l'ambition.",
+    aEn: "On request based on scope: number of BUs, number of sites, languages (FR/EN/others), sector depth. Always start with 1 framing phase (1-2 weeks) to lock scope before firm commitment. The amount is set in the quote, depending on ambition.",
   },
   {
     qFr: "Quels secteurs ou conformités spécifiques ?",
@@ -683,9 +672,9 @@ const ETI_SUB_TIERS: ReadonlyArray<AuditSubTierCard> = [
     priceLabelFr: formatSubTierPrice(SUB_ETI_BASE, "fr"),
     priceLabelEn: formatSubTierPrice(SUB_ETI_BASE, "en", { compact: true }),
     bodyFr:
-      "Audit stratégique pour ETI 1-2 BU. 9 semaines, 20-30 interviews, plan 60-80 pages et quatre pièces board-ready (note de cadrage, tableau d'arbitrage, business cases, plan d'investissement) + kit de gouvernance. Restitution COMEX + board, 30 j d'accompagnement post-audit inclus.",
+      "Audit stratégique pour ETI 1-2 BU. 9 semaines, 20-30 interviews, plan 60-80 pages et quatre pièces board-ready (note de cadrage, tableau d'arbitrage, business cases, plan d'investissement) + kit de gouvernance. Restitution COMEX + board.",
     bodyEn:
-      "Strategic audit for 1-2 BU mid-cap. 9 weeks, 20-30 interviews, 60-80 page plan and four board-ready pieces (framing note, arbitration table, business cases, investment plan) + governance kit. EXCOM + board restitution, 30 days post-audit support included.",
+      "Strategic audit for 1-2 BU mid-cap. 9 weeks, 20-30 interviews, 60-80 page plan and four board-ready pieces (framing note, arbitration table, business cases, investment plan) + governance kit. EXCOM + board restitution.",
     ctaType: "contact",
     contactObject: "audit-strategique-eti-base",
     isFeatured: true,
@@ -733,8 +722,8 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       deliverableEn:
         "8-15 page report: mapping, costed tools, tested prompts, 3-5 ranked quick-wins — within 48 working hours (7 days max)",
     },
-    promiseFr: `Audit IA complet pour TPE, artisan ou commerçant. Une journée complète sur place : on cartographie toute votre activité, on teste l'IA en live sur vos vrais cas, et vous recevez sous 48 h ouvrées (7 jours au plus tard) un rapport écrit de 8 à 15 pages — outils chiffrés, prompts testés, 3 à 5 quick-wins classés par impact. De quoi décider seul·e par quoi commencer. Réservation directe au calendrier (${formatAmount(PRICE_FLASH_ONSITE, "fr", { compact: true })}).`,
-    promiseEn: `Complete AI audit for a small business, artisan or retailer. One full day on site: we map your entire activity, test AI live on your real cases, and within 48 business hours (7 days at the latest) you receive a written 8 to 15 page report — costed tools, tested prompts, 3 to 5 quick-wins ranked by impact. Enough to decide on your own where to start. Direct calendar booking (${formatAmount(PRICE_FLASH_ONSITE, "en", { compact: true })}).`,
+    promiseFr: `Audit IA complet pour TPE, artisan ou commerçant. Une journée complète sur place : on cartographie toute votre activité, on teste l'IA en live sur vos vrais cas, et vous recevez sous 48 h ouvrées (7 jours au plus tard) un rapport écrit de 8 à 15 pages — outils chiffrés, prompts testés, 3 à 5 quick-wins classés par impact. De quoi décider seul·e par quoi commencer.`,
+    promiseEn: `Complete AI audit for a small business, artisan or retailer. One full day on site: we map your entire activity, test AI live on your real cases, and within 48 business hours (7 days at the latest) you receive a written 8 to 15 page report — costed tools, tested prompts, 3 to 5 quick-wins ranked by impact. Enough to decide on your own where to start.`,
     chipsFr: ["Rapport écrit sous 7 j max", "Prompts testés remis", "Confidentialité totale"],
     chipsEn: [
       "Written report within 7 days max",
@@ -821,8 +810,14 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       deliverableEn:
         "10-40 page report: process map, opportunity sheets, scoring table, costed 3-12 month plan — handed over in a 2 h restitution workshop",
     },
-    promiseFr: `Audit IA focalisé sur 1 département précis (marketing, RH, opérations, finance, juridique, support). Vous repartez avec la carte de ses processus, une fiche par opportunité IA, le tableau de scoring qui les compare et un plan d'exécution 3-12 mois chiffré — remis en atelier de restitution, prêt à défendre en budget. 3 sous-tiers Solo (${formatAmount(PRICE_CIBLE_SOLO, "fr", { compact: true })}) · Standard (${formatAmount(PRICE_CIBLE_STANDARD, "fr", { compact: true })}) · Avancé (${formatAmount(PRICE_CIBLE_AVANCE, "fr", { compact: true })}) selon la complexité.`,
-    promiseEn: `AI audit focused on 1 specific department (marketing, HR, ops, finance, legal, support). You leave with the map of its processes, one sheet per AI opportunity, the scoring table comparing them and a costed 3-12 month execution plan — handed over in a restitution workshop, ready to defend in budget. 3 sub-tiers: Solo (${formatAmount(PRICE_CIBLE_SOLO, "en", { compact: true })}) · Standard (${formatAmount(PRICE_CIBLE_STANDARD, "en", { compact: true })}) · Advanced (${formatAmount(PRICE_CIBLE_AVANCE, "en", { compact: true })}) depending on complexity.`,
+    h1Fr: "Audit IA d’un service :",
+    h1EmFr: "un plan chiffré en main",
+    metaDescriptionFr:
+      "Un service perd des heures ? L’audit IA repère les tâches que l’IA peut prendre, les compare et chiffre le plan pour votre budget. Sur devis écrit.",
+    reponseDirecteFr:
+      "L’audit IA ciblé passe un seul service de votre entreprise au crible : marketing, RH, finance, juridique, opérations ou support. Nos collaborateurs cartographient ses tâches, repèrent celles que l’IA peut prendre en charge et les comparent. Vous recevez un rapport avec un plan chiffré, remis lors d’un atelier de restitution. Sur devis écrit.",
+    promiseFr: `Audit IA focalisé sur 1 département précis (marketing, RH, opérations, finance, juridique, support). Vous repartez avec la carte de ses processus, une fiche par opportunité IA, le tableau de scoring qui les compare et un plan d'exécution 3-12 mois chiffré — remis en atelier de restitution, prêt à défendre en budget. 3 niveaux Solo · Standard · Avancé selon la complexité, sur devis.`,
+    promiseEn: `AI audit focused on 1 specific department (marketing, HR, ops, finance, legal, support). You leave with the map of its processes, one sheet per AI opportunity, the scoring table comparing them and a costed 3-12 month execution plan — handed over in a restitution workshop, ready to defend in budget. 3 levels: Solo · Standard · Advanced depending on complexity, on request.`,
     chipsFr: [
       "Carte des processus remise",
       "Tableau de scoring des opportunités",
@@ -900,8 +895,14 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       deliverableEn:
         "25-60 page plan: mapping, opportunity sheets, costed 12-24 month roadmap, quick-wins within 30 days — handed over in a 3 h EXCOM restitution",
     },
-    promiseFr: `Audit IA complet multi-départements pour PME ambitieuses (20 à 250 salariés). Cartographie de 2 à 4 services majeurs, une fiche par opportunité IA, roadmap 12-24 mois chiffrée phase par phase et 3 à 5 quick-wins activables sous 30 jours — le tout remis et déroulé en restitution COMEX, prêt à servir de dossier d'arbitrage. 2 sous-tiers : 20-50 salariés (${formatAmount(PRICE_PME_20_50, "fr", { compact: true })}) · 50-250 salariés (${formatAmount(PRICE_PME_50_250, "fr", { compact: true })}).`,
-    promiseEn: `Full multi-department AI audit for ambitious SMEs (20 to 250 staff). Mapping of 2 to 4 major departments, one sheet per AI opportunity, a 12-24 month roadmap costed phase by phase and 3 to 5 quick-wins activable within 30 days — all handed over and walked through in an EXCOM restitution, ready to serve as an arbitration file. 2 sub-tiers: 20-50 staff (${formatAmount(PRICE_PME_20_50, "en", { compact: true })}) · 50-250 staff (${formatAmount(PRICE_PME_50_250, "en", { compact: true })}).`,
+    h1Fr: "Audit stratégique IA pour PME :",
+    h1EmFr: "décider avec un plan chiffré",
+    metaDescriptionFr:
+      "Plusieurs services pourraient gagner du temps avec l’IA : par où commencer ? Nous les auditons et chiffrons un plan d’action pour votre direction. Sur devis.",
+    reponseDirecteFr:
+      "L’audit stratégique IA s’adresse aux PME dont plusieurs services peuvent gagner du temps avec l’IA. Nos collaborateurs auditent ces services, repèrent les opportunités et remettent un plan d’action chiffré, phase par phase, présenté à votre comité de direction. Sur devis écrit.",
+    promiseFr: `Audit IA complet multi-départements pour PME ambitieuses (20 à 250 salariés). Cartographie de 2 à 4 services majeurs, une fiche par opportunité IA, roadmap 12-24 mois chiffrée phase par phase et 3 à 5 quick-wins activables sous 30 jours — le tout remis et déroulé en restitution COMEX, prêt à servir de dossier d'arbitrage. 2 niveaux : 20-50 salariés · 50-250 salariés, sur devis.`,
+    promiseEn: `Full multi-department AI audit for ambitious SMEs (20 to 250 staff). Mapping of 2 to 4 major departments, one sheet per AI opportunity, a 12-24 month roadmap costed phase by phase and 3 to 5 quick-wins activable within 30 days — all handed over and walked through in an EXCOM restitution, ready to serve as an arbitration file. 2 levels: 20-50 staff · 50-250 staff, on request.`,
     chipsFr: ["2-4 services cartographiés", "Roadmap chiffrée 12-24 mois", "Restitution COMEX 3 h"],
     chipsEn: ["2-4 departments mapped", "Costed 12-24 month roadmap", "3 h EXCOM restitution"],
     benefits: PME_BENEFITS,
@@ -978,22 +979,24 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       audienceFr: "ETI 250-5000 salariés & grandes entreprises",
       audienceEn: "Mid-caps 250-5000 staff & large enterprises",
       deliverableFr:
-        "Plan 60-80 pages + note de cadrage, tableau d'arbitrage, business cases, plan d'investissement, kit de gouvernance — restitution COMEX + board et 30 j d'accompagnement",
+        "Plan 60-80 pages + note de cadrage, tableau d'arbitrage, business cases, plan d'investissement, kit de gouvernance — restitution COMEX + board",
       deliverableEn:
-        "60-80 page plan + framing note, arbitration table, business cases, investment plan, governance kit — EXCOM + board restitution and 30 days of support",
+        "60-80 page plan + framing note, arbitration table, business cases, investment plan, governance kit — EXCOM + board restitution",
     },
-    promiseFr: `Audit IA transverse pour ETI (250-5000 salariés) et grandes entreprises. Cartographie multi-BU chiffrée, note de cadrage stratégique, tableau d'arbitrage, business case par opportunité, plan d'investissement 18-36 mois et kit de gouvernance rédigé (charte, RACI, comité) : quatre pièces qui passent en séance sans être reformatées, plus 30 jours d'accompagnement pour les faire adopter. Conformité AI Act 2026 + RGPD + sectoriel. À partir de ${formatAmount(PRICE_ETI_BASE, "fr")} pour 1-2 BU, sur devis pour multi-BU.`,
-    promiseEn: `Transverse AI audit for mid-cap (250-5000 staff) and large enterprises. Costed multi-BU mapping, strategic framing note, arbitration table, business case per opportunity, 18-36 month investment plan and a written governance kit (charter, RACI, committee): four pieces that go to the meeting without reformatting, plus 30 days of support to get them adopted. 2026 AI Act + GDPR + sector compliance. From ${formatAmount(PRICE_ETI_BASE, "en", { compact: true })} for 1-2 BU, on request for multi-BU.`,
+    h1Fr: "Audit IA ETI et grand groupe :",
+    h1EmFr: "décider avec un plan chiffré",
+    metaDescriptionFr:
+      "Plusieurs métiers, plusieurs sites : où lancer l’IA ? Un audit chiffré par activité, un plan d’investissement et une charte d’usage. Sur devis écrit.",
+    reponseDirecteFr:
+      "L’audit IA ETI et grand groupe aide votre direction à arbitrer : où engager l’IA, dans quel ordre, avec quel budget. Nos collaborateurs auditent plusieurs activités et remettent une cartographie chiffrée, un dossier par opportunité, un plan d’investissement et une charte d’usage. Sur devis, selon le nombre d’activités.",
+    promiseFr: `Audit IA transverse pour ETI (250-5000 salariés) et grandes entreprises. Cartographie multi-BU chiffrée, note de cadrage stratégique, tableau d'arbitrage, business case par opportunité, plan d'investissement 18-36 mois et kit de gouvernance rédigé (charte, RACI, comité) : quatre pièces qui passent en séance sans être reformatées. Conformité AI Act 2026 + RGPD + sectoriel. Sur devis, selon le nombre de BU.`,
+    promiseEn: `Transverse AI audit for mid-cap (250-5000 staff) and large enterprises. Costed multi-BU mapping, strategic framing note, arbitration table, business case per opportunity, 18-36 month investment plan and a written governance kit (charter, RACI, committee): four pieces that go to the meeting without reformatting. 2026 AI Act + GDPR + sector compliance. On request, depending on the number of BUs.`,
     chipsFr: [
       "Cartographie multi-BU chiffrée",
       "Kit de gouvernance rédigé",
-      "4 livrables board-ready · 30 j d'accompagnement",
+      "4 livrables board-ready",
     ],
-    chipsEn: [
-      "Costed multi-BU mapping",
-      "Written governance kit",
-      "4 board-ready deliverables · 30-day support",
-    ],
+    chipsEn: ["Costed multi-BU mapping", "Written governance kit", "4 board-ready deliverables"],
     benefits: ETI_BENEFITS,
     schedule: ETI_SCHEDULE,
     scheduleEyebrowFr: "Déroulé type · 9 semaines",
@@ -1046,9 +1049,9 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
         titleFr: "Business cases + plan d'investissement 18-36 mois",
         titleEn: "Business cases + 18-36 month investment plan",
         descFr:
-          "Un business case par opportunité retenue (coût de mise en œuvre, gains attendus, hypothèses posées, risques) et le plan d'investissement phasé. Présentés en COMEX puis en board, avec 30 jours d'accompagnement pour les faire adopter.",
+          "Un business case par opportunité retenue (coût de mise en œuvre, gains attendus, hypothèses posées, risques) et le plan d'investissement phasé. Présentés en COMEX puis en board.",
         descEn:
-          "One business case per selected opportunity (implementation cost, expected gains, stated assumptions, risks) and the phased investment plan. Presented at EXCOM then at board, with 30 days of support to get them adopted.",
+          "One business case per selected opportunity (implementation cost, expected gains, stated assumptions, risks) and the phased investment plan. Presented at EXCOM then at board.",
       },
     ],
   },

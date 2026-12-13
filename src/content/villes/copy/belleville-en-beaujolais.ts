@@ -49,7 +49,7 @@ export const BELLEVILLE_EN_BEAUJOLAIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Belleville-en-Beaujolais et vignoble beaujolais ?",
-      a: "Oui, Axion-IA intervient à Belleville-en-Beaujolais et tout le vignoble du Beaujolais (Villefranche-sur-Saône à 15 min, Morgon, Brouilly, Fleurie, Beaujeu). Nos consultants viennent de Lyon (50 min A6).",
+      a: "Oui. Nous intervenons à Belleville-en-Beaujolais et dans tout le vignoble du Beaujolais (Villefranche-sur-Saône, Morgon, Brouilly, Fleurie, Beaujeu), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs AOC Beaujolais et crus ?",
@@ -64,8 +64,8 @@ export const BELLEVILLE_EN_BEAUJOLAIS_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Belleville-en-Beaujolais, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ?",
-      a: "Nos consultants viennent de Lyon (50 min A6). Pour les multi-jours, hébergement local possible (gîtes vignoble).",
+      q: "Comment se déroule une mission à Belleville-en-Beaujolais ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Belleville-en-Beaujolais, comme partout en France, ou à distance.",
     },
   ],
 };

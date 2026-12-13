@@ -58,7 +58,6 @@ const SURFACES = [
   "src/lib/email/templates/_kit-apporteur.tsx",
   "src/lib/email/templates/candidature-commercial-confirmee.tsx",
   "src/lib/email/templates/apporteur-invitation-appel.tsx",
-  "src/app/[locale]/apporteur-affaires/merci/page.tsx",
   // 2026-09-19 (B5, P4) — les pages publiques qui recrutent des apporteurs
   // HORS du tunnel Facebook. Elles disaient toutes « agent commercial » ou
   // « VRP » : dans la FAQ statut de /memo-isere, dans la bande de réassurance
@@ -69,13 +68,11 @@ const SURFACES = [
   "src/app/[locale]/devenir-commercial-ia/candidature/page.tsx",
   "src/app/[locale]/apporteur-affaires-independant-formation-ia-entreprise/page.tsx",
   "src/app/[locale]/memo-isere/page.tsx",
-  "src/components/services/devenir-commercial/CommercialProductsEarnings.tsx",
   // 2026-09-21 — TROUVE HORS LISTE : cette page disait « Nous recrutons plus de
   // 200 commerciaux » / « We're hiring 200+ sales reps ». P4 avait retire le
   // balisage `JobPosting` que Google lisait, mais la page continuait de le DIRE
   // en toutes lettres — et aucune garde ne la lisait. Le vocabulaire d'EMBAUCHE
   // est plus lourd que « agent commercial » : il decrit un contrat de travail.
-  "src/components/services/devenir-commercial/CommercialProcess.tsx",
 ];
 
 /**

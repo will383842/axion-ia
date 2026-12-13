@@ -1,0 +1,11 @@
+-- Retour arrière de 20261205090000_neutralisation_sans_suppression : AUCUNE instruction SQL.
+-- Retirer une colonne serait un DROP (interdit). Les colonnes restent, nulles et inertes tant que rien
+-- ne les écrit. Revenir en arrière = retirer le code de 39-2/39-3/39-4 ; ne PAS lancer
+-- `prisma migrate resolve --rolled-back`.
+-- ⚠️ Une ligne déjà neutralisée NE SE RESTAURE PAS par un retour arrière de code : ses champs
+-- personnels sont vidés. Un ancien code relirait la ligne comme une ligne ordinaire (cf. §6, R3).
+-- Contrôle : SELECT
+--   (SELECT count(*) FROM email_outbox             WHERE efface_le IS NOT NULL) AS outbox,
+--   (SELECT count(*) FROM client_contact_adresses  WHERE efface_le IS NOT NULL) AS adresses,
+--   (SELECT count(*) FROM apporteurs_reseau        WHERE efface_le IS NOT NULL) AS apporteurs,
+--   (SELECT count(*) FROM apporteur_reseau_retrait WHERE remis_le  IS NOT NULL) AS remis;

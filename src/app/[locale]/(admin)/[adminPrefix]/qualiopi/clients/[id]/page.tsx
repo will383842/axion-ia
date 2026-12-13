@@ -32,10 +32,17 @@
  * Garde : `./__tests__/un-lecteur-ne-voit-ni-synthese-ni-echanges.spec.tsx`.
  */
 
+import { idsPiecesDevisAContresigner } from "@/server/qualiopi/documents/signature/pieces-en-attente";
 import * as E from "@/components/admin/dossier-client/fiche/emplacements";
 import { FilDesEchanges } from "@/components/admin/dossier-client/FilDesEchanges";
-import { lireFilDesEchanges } from "@/features/dossier-client/fil-des-echanges";
+import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
+import {
+  demandesEnEchanges,
+  lireDemandesDeLaFiche,
+} from "@/features/dossier-client/demandes-de-la-fiche";
+import { assemblerFil, lireFilDesEchanges } from "@/features/dossier-client/fil-des-echanges";
 import { prisma } from "@/lib/prisma";
+import { devisAvecEmailEnAttente } from "@/server/qualiopi/devis/email-devis-en-attente";
 import { SuiviPrestations } from "@/components/admin/dossier-client/SuiviPrestations";
 import {
   assemblerPrestations,
@@ -101,6 +108,8 @@ import {
 } from "@/features/dossier-client/queries-rencontres";
 import { NouveauRendezVous } from "@/components/admin/dossier-client/NouveauRendezVous";
 import { FusionDeFiches } from "@/components/admin/dossier-client/FusionDeFiches";
+import { titreOngletClient } from "@/server/qualiopi/crm/libelles-fiche-client";
+import { libelleSalutationEmails } from "@/server/qualiopi/crm/libelle-salutation";
 import { BrancheOpcoBloc } from "@/components/admin/qualiopi/BrancheOpcoBloc";
 import { lireMessageDeRetour } from "@/features/dossier-client/message-de-retour";
 import { siteAuditDuClient } from "@/features/site-audit/config";
@@ -146,10 +155,13 @@ async function abri<T, R>(
     );
   }
 }
-export const metadata: Metadata = {
-  title: "Qualiopi — Fiche client | Axion-IA Admin",
-  robots: { index: false, follow: false },
-};
+// Avant la certification, le titre n'emploie pas le mot « Qualiopi ».
+export function generateMetadata(): Metadata {
+  return {
+    title: titreOngletClient("Fiche client"),
+    robots: { index: false, follow: false },
+  };
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Libellés + tonalités FR (convention console : maps locales par page)
@@ -242,6 +254,12 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
 
   // Le rôle est consulté AVANT toute lecture du dossier (régime A2, voir plus bas).
   const voitEchanges = peutVoirLesEchanges(acces.role);
+
+  // Décision de Will (30/11/2026) : l'adresse du destinataire d'un e-mail du fil n'est lisible
+  // que par les administrateurs. Le prédicat est celui des fiches (`peutVoirEmailsDesFiches`),
+  // jamais une liste recopiée ici. Faux pour tout autre rôle : l'adresse n'est alors ni lue, ni
+  // portée par les données du fil.
+  const voitAdressesEmails = peutVoirEmailsDesFiches(acces.role);
 
   const client = await E.lireClient360Cache(id);
   if (!client) notFound();
@@ -338,7 +356,9 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
     const [rendezVous, questionnairesBandeau, filBandeau, prestationsBandeau] = await Promise.all([
       lire("rendez_vous", lireRencontresDuClient(id)),
       lire("questionnaire", lireQuestionnairesDeLaFiche(id)),
-      lire("email", lireFilDesEchanges(id, adminPrefix)),
+      // Même drapeau que l'onglet E-mails : `lireFilDesEchanges` est mémoïsé PAR ARGUMENTS, deux
+      // valeurs différentes feraient lire le journal deux fois pour la même page.
+      lire("email", lireFilDesEchanges(id, adminPrefix, voitAdressesEmails)),
       lire("prestations", lireProjetsDuClient(id)),
     ]);
     rendezVousLus = rendezVous;
@@ -358,13 +378,14 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
 
   let contenuDossier: React.ReactNode = null;
   if (voitEchanges && onglet === "resume") {
-    const [faits, projets, resumeDesTaches, resumeDesPrestations, resumeDesNotes] =
+    const [faits, projets, resumeDesTaches, resumeDesPrestations, resumeDesNotes, demandesRecues] =
       await Promise.all([
         lireFaitsDuClient(id),
         projetsLus ?? lireProjetsDuClient(id),
         abri(() => E.resumeTaches(ctx)),
         abri(() => E.resumePrestations(ctx)),
         abri(() => E.resumeNotes(ctx)),
+        abri(() => E.resumeDemandesRecues(ctx)),
       ]);
     contenuDossier = (
       <>
@@ -374,6 +395,7 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
         {resumeDesPrestations}
         {/* EMPLACEMENT:RESUME-NOTES (lot B4) */}
         {resumeDesNotes}
+        {demandesRecues}
         <OngletSynthese
           consolidation={consoliderFaits(faits, projets, maintenant)}
           projets={projets}
@@ -414,12 +436,24 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
       </>
     );
   } else if (voitEchanges && onglet === "emails") {
-    const fil = await lireFilDesEchanges(id, adminPrefix);
-    // Les rendez-vous ont leur onglet : celui-ci ne montre que les courriers.
+    const [fil, demandesFil] = await Promise.all([
+      // `voitAdressesEmails` : l'adresse du destinataire, et pour les administrateurs seulement.
+      lireFilDesEchanges(id, adminPrefix, voitAdressesEmails),
+      lireDemandesDeLaFiche(id, acces.role).catch(() => null),
+    ]);
+    const panneDemandes =
+      demandesFil === null ||
+      demandesFil.pannes.messages ||
+      demandesFil.pannes.accuses ||
+      demandesFil.pannes.reponses;
+    // Les rendez-vous ont leur onglet : celui-ci ne montre que les courriers (et les demandes, sans corps).
     contenuDossier = (
       <FilDesEchanges
-        fil={fil.fil.filter((x) => x.genre !== "rendez_vous")}
-        sourcesEnPanne={fil.sourcesEnPanne}
+        fil={assemblerFil([
+          fil.fil.filter((x) => x.genre !== "rendez_vous"),
+          demandesFil === null ? [] : demandesEnEchanges(demandesFil),
+        ])}
+        sourcesEnPanne={fil.sourcesEnPanne + (panneDemandes ? 1 : 0)}
         clientId={id}
         adminPrefix={adminPrefix}
       />
@@ -521,6 +555,24 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
           .then((l) => l?.etabliLe ?? null)
           .catch(() => null)
       : null;
+
+  // Badge « E-mail à valider » des devis : lecture d'appoint, groupée (une requête), lecture seule ;
+  // une panne ne cache pas l'onglet (le badge manque, rien d'autre).
+  const devisAvecEmailAttente =
+    voitEchanges && onglet === "devis-factures"
+      ? await devisAvecEmailEnAttente(
+          prisma,
+          client.devis
+            .filter((d) => d.statut === "brouillon" || d.statut === "envoye")
+            .map((d) => d.id),
+        ).catch(() => new Set<string>())
+      : new Set<string>();
+
+  // Pastille « À contresigner » : même lecture mémoïsée que la liste des devis ; une panne ne cache rien.
+  const piecesAContresigner =
+    onglet === "devis-factures"
+      ? await idsPiecesDevisAContresigner().catch(() => new Set<string>())
+      : new Set<string>();
 
   const encoursDuCents = calculerEncoursDuCents(client.facturesFormation);
   // La requête ramène TOUTES les factures (l'encours l'exige) ; l'affichage,
@@ -863,6 +915,10 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
                   <p className={infoValueCls}>{client.contactNom || "—"}</p>
                 </div>
                 <div>
+                  <p className={infoLabelCls}>Salutation des e-mails</p>
+                  <p className={infoValueCls}>{libelleSalutationEmails(client)}</p>
+                </div>
+                <div>
                   <p className={infoLabelCls}>Rôle</p>
                   <p className={infoValueCls}>{client.contactFonction || "—"}</p>
                 </div>
@@ -902,6 +958,8 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
           factureHorsConsoleLe={factureHorsConsoleLe}
           bandeauPartners={bandeauPartners}
           nbEmailsAValider={nbEmailsAValider}
+          devisAvecEmailAttente={devisAvecEmailAttente}
+          piecesAContresigner={piecesAContresigner}
         />
       ) : null}
     </AdminPageShell>

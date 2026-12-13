@@ -14,9 +14,9 @@ export const BRUGUIERES_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruguières (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce détail",
   ecosystemFr:
-    "Bruguières est une commune résidentielle du nord de Toulouse, entre Saint-Jory et Castelginest. Tissu TPE artisans, PME de services, commerces de bourg, professions libérales. Proximité de l'axe A62.",
+    "Bruguières est une commune résidentielle du nord de Toulouse, entre Saint-Jory et Castelginest. Tissu TPE artisans, PME de services, commerces de bourg, professions libérales.",
   ecosystemEn:
-    "Bruguières est une commune résidentielle du nord de Toulouse, entre Saint-Jory et Castelginest. Tissu TPE artisans, PME de services, commerces de bourg, professions libérales. Proximité de l'axe A62.",
+    "Bruguières est une commune résidentielle du nord de Toulouse, entre Saint-Jory et Castelginest. Tissu TPE artisans, PME de services, commerces de bourg, professions libérales.",
   distancesFr:
     "Toulouse centre à 18 min (D4/A62). Gare Matabiau à 22 min. Aéroport Toulouse-Blagnac à 22 min. Saint-Jory à 5 min. Castelginest à 5 min.",
   distancesEn:
@@ -49,7 +49,7 @@ export const BRUGUIERES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Bruguières ?",
-      a: "Oui, Axion-IA intervient à Bruguières et dans tout le nord de Toulouse (Saint-Jory, Castelginest, Castelnau-d'Estrétefonds). Nos consultants se déplacent en 18 min depuis Toulouse.",
+      a: "Oui, Axion-IA intervient à Bruguières et dans tout le nord de Toulouse (Saint-Jory, Castelginest, Castelnau-d'Estrétefonds). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Bruguières ?",
@@ -61,7 +61,7 @@ export const BRUGUIERES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Bruguières ?",
-      a: "Nos consultants se déplacent à Bruguières depuis Toulouse (18 min A62). Intervention 1 journée minimum, atelier pratique dans vos locaux.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique dans vos locaux.",
     },
     {
       q: "Proposez-vous du coaching individuel à Bruguières ?",

@@ -81,16 +81,14 @@ import {
   Text,
 } from "@react-email/components";
 import { AsyncLocalStorage } from "node:async_hooks";
-import { type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import type { ReviewStats } from "../review-stats";
 import { AGGREGATE_MIN_COUNT } from "@/lib/reviews/config";
 // SSOT du pied de page légal — module PUR, valeurs figées au Kbis. Remplace les
 // `process.env.COMPANY_*` dont le repli était la chaîne vide (donc un e-mail
 // sans adresse ni SIREN, en silence). Voir l'en-tête de `legal-footer.ts`.
 import { EMAIL_LEGAL, EMAIL_SIGNATURE } from "../legal-footer";
-// Drapeau d'AFFIRMATION de la certification. Lecture `process.env` pure, aucun
-// import next/prisma : compatible avec le rendu d'e-mail hors requête (worker).
-import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
+import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 
 /**
  * Stats avis injectées par `renderEmailTemplate` juste avant le rendu (valeurs
@@ -134,7 +132,78 @@ export interface DonneesRenduEmail {
    * le lien d'opposition).
    */
   readonly lienEspace: string | null;
+  /**
+   * « Lien perdu ? » dans le pied (2026-11-25) : vrai seulement pour un e-mail adressé à un
+   * APPORTEUR dont l'espace est ouvert (gabarit `apporteur-*` qui porte son `lienEspace`).
+   * Absent = faux : les aperçus et les tests de gabarit seul n'ont pas la ligne.
+   */
+  readonly espaceApporteur?: boolean;
+  /**
+   * Habillage COMMUN de la famille apporteur (2026-12) : salutation seule sur sa ligne,
+   * signature unique (bloc court), mention « Ce lien vous est personnel… » sous chaque bouton à
+   * lien personnel. Posé par `renderEmailTemplate` d'après `habillageApporteur()` — le gabarit
+   * n'a rien à passer. Absent = faux : aperçus de gabarit seul et tests directs inchangés.
+   */
+  readonly habillageApporteur?: boolean;
+  /**
+   * Reconstitution d'une invitation partie AVANT l'ajout de la signature (`payload.sansSignature`,
+   * `reconstitution-invitation.ts`) : l'aperçu doit montrer ce qui est réellement parti.
+   */
+  readonly sansSignature?: boolean;
 }
+
+/** Mention posée sous chaque bouton dont le lien est personnel (famille apporteur). */
+export const MENTION_LIEN_PERSONNEL = "Ce lien vous est personnel : ne le transférez pas.";
+
+const RE_SALUTATION = /^\s*((?:Bonjour|Hello)(?:\s[^,\n]{1,70})?,)(?:\s+|$)/;
+
+function majusculeInitiale(s: string): string {
+  const [premier = "", ...reste] = Array.from(s);
+  return premier.toUpperCase() + reste.join("");
+}
+
+/**
+ * Sépare « Bonjour Prénom, » du reste de la PREMIÈRE phrase du corps : la salutation devient son
+ * propre paragraphe, et la phrase qui suivait garde une majuscule (« Merci… », « Votre… »).
+ * Rend null si le premier contenu du corps n'est pas une salutation (rien n'est alors modifié).
+ * Parcourt les enfants en profondeur jusqu'au premier texte, sans rien lire au-delà.
+ */
+function extraireSalutation(node: ReactNode): { salut: string; reste: ReactNode[] } | null {
+  const enfants = Children.toArray(node);
+  const i = enfants.findIndex((e) => !(typeof e === "string" && e.trim() === ""));
+  if (i === -1) return null;
+  const premier = enfants[i];
+  if (typeof premier === "string" || typeof premier === "number") {
+    let j = i;
+    let tete = "";
+    while (
+      j < enfants.length &&
+      (typeof enfants[j] === "string" || typeof enfants[j] === "number")
+    ) {
+      tete += String(enfants[j]);
+      j += 1;
+    }
+    const m = RE_SALUTATION.exec(tete);
+    if (!m || !m[1]) return null;
+    const suite = majusculeInitiale(tete.slice(m[0].length));
+    const reste: ReactNode[] = [...enfants.slice(0, i)];
+    if (suite !== "") reste.push(suite);
+    else if (isValidElement(enfants[j]) && (enfants[j] as ReactElement).type === "br") j += 1;
+    reste.push(...enfants.slice(j));
+    return { salut: m[1], reste };
+  }
+  if (isValidElement(premier)) {
+    const el = premier as ReactElement<{ children?: ReactNode }>;
+    if (el.props.children === undefined) return null;
+    const r = extraireSalutation(el.props.children);
+    if (!r) return null;
+    const vide = r.reste.every((e) => typeof e === "string" && e.trim() === "");
+    const nouveau = vide ? [] : [cloneElement(el, undefined, ...r.reste)];
+    return { salut: r.salut, reste: [...enfants.slice(0, i), ...nouveau, ...enfants.slice(i + 1)] };
+  }
+  return null;
+}
+
 const RENDU_EN_COURS = new AsyncLocalStorage<DonneesRenduEmail>();
 export function avecDonneesRendu<T>(
   donnees: DonneesRenduEmail,
@@ -143,10 +212,11 @@ export function avecDonneesRendu<T>(
   return RENDU_EN_COURS.run(donnees, rendu);
 }
 
-const BRAND = "Axion-IA";
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
+const BRAND = "Axion-IA.com";
+export const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
+/** La page publique « Retrouver mon espace » des apporteurs (aucun jeton dans cette adresse). */
+export const URL_RETROUVER_ESPACE_APPORTEUR = `${BASE_URL}/apporteur/dossier/retrouver`;
 const LOGO_PILL = `${BASE_URL}/email/axion-ia-logo-pill.png`;
-const QUALIOPI_LOCKUP = `${BASE_URL}/email/axion-qualiopi-lockup.png`;
 const CONTACT_EMAIL = EMAIL_LEGAL.contactEmail;
 
 /**
@@ -163,8 +233,13 @@ const CONTACT_EMAIL = EMAIL_LEGAL.contactEmail;
  * ils sont proscrits en familles A et C.
  */
 const SOCIALS = {
-  linkedinCompany:
-    process.env.COMPANY_LINKEDIN || "https://www.linkedin.com/company/axion-ia-france/",
+  /**
+   * Source unique : `COORDONNEES_PUBLIQUES.linkedinEntreprise` (module pur, pas
+   * de `@/env` dans le worker), la même que `CONTACT_PUBLIC.linkedinEntreprise`
+   * des données structurées. `COMPANY_LINKEDIN` reste une SURCHARGE d'exploitation
+   * (variable préexistante) ; absente, c'est la constante qui fait foi.
+   */
+  linkedinCompany: process.env.COMPANY_LINKEDIN || COORDONNEES_PUBLIQUES.linkedinEntreprise,
   facebookCompany: "https://www.facebook.com/axioniacom",
   /**
    * §5.3 : « Faible impact B2B France, mais gratuit et cohérent. » Manquait.
@@ -359,18 +434,19 @@ export function assertPreEnTeteDistinct(preview: string, title: string, ou: stri
   }
 }
 
-// Palette — terracotta de marque (chaud, éditorial, pas orange criard), ivoire, serif.
+// Palette — charte Axion-IA.com § 13.2 (texte, ivoire, terracotta `#b23f16`, plus aucun lien bleu).
+// Valeurs gardées par `couleurs-charte.spec.tsx` contre `COULEURS_MARQUE` (miroir de globals.css).
 const C = {
-  text: "#241d15",
-  muted: "#6b6153", // assombri (était #7a6f60) — 4,5:1 sur ivoire, exigé §8 pied de page compris
-  heading: "#1c150e",
-  orange: "#c24a1b", // terracotta brique (accent éditorial du site) — CTA + accents
+  text: "#1a1815", // charte § 13.2 : texte
+  muted: "#524b41", // charte § 13.2 : texte secondaire (≥ 4,5:1 sur ivoire, pied de page compris)
+  heading: "#1a1815", // charte § 13.2 : titres dans la couleur du texte
+  orange: "#b23f16", // terracotta de la charte — bouton + lien + accents
   orangeDeep: "#8c3010", // terracotta foncé — hover / glow
   orangeSoft: "#f7ebe2", // halo terracotta doux (bandeau confiance)
   orangeTint: "#ecd9c9",
-  blue: "#1a4dd9", // liens texte inline (contraste)
+  lien: "#b23f16", // liens du corps : terracotta de la charte (jamais de bleu, § 13.2)
   border: "#eee2d2",
-  bgEmail: "#f6f1e8", // ivoire chaud
+  bgEmail: "#faf8f3", // ivoire de la charte (§ 13.2)
   card: "#ffffff",
   white: "#ffffff",
 } as const;
@@ -390,7 +466,7 @@ const topbar: React.CSSProperties = {
   lineHeight: "6px",
   fontSize: "1px",
   backgroundColor: C.orange,
-  backgroundImage: `linear-gradient(90deg, ${C.orange} 0%, #d1561f 55%, ${C.orangeDeep} 100%)`,
+  backgroundImage: `linear-gradient(90deg, ${C.orange} 0%, ${C.orangeDeep} 100%)`,
 };
 /**
  * 600 px — référentiel §8, et arbitrage Will du 2026-08-31.
@@ -450,7 +526,6 @@ const paragraphStyle: React.CSSProperties = {
 // CTA pill orange + glow (bulletproof via <Button> React Email).
 const ctaStyle: React.CSSProperties = {
   backgroundColor: C.orange,
-  backgroundImage: `linear-gradient(180deg, #cf5527 0%, ${C.orange} 100%)`,
   color: C.white,
   // 16 px de padding vertical + la hauteur de ligne ≈ 48 px de haut : au-dessus
   // des 44 × 44 px de zone tactile exigés au §3.8.
@@ -460,7 +535,7 @@ const ctaStyle: React.CSSProperties = {
   fontSize: "16px",
   fontWeight: 700,
   fontFamily: SANS,
-  boxShadow: "0 10px 22px -8px rgba(194,74,27,0.5)",
+  boxShadow: "0 10px 22px -8px rgba(178,63,22,0.5)",
 };
 /** Repli du CTA en texte brut — §3.8. Petit, discret, mais copiable. */
 const ctaFallbackStyle: React.CSSProperties = {
@@ -578,7 +653,7 @@ const DARK_MODE_STYLE = `
     .ax-trust { background-color: #2c1c12 !important; border-color: #5a3620 !important; }
     /* Lot 4 (2026-09-02) — le CORPS des gabarits. Les classes ci-dessus ne
        vivaient que dans le châssis ; les 42 gabarits posent des styles en
-       ligne (encre #241d15) et aucune classe. En mode sombre, la carte passait
+       ligne (encre #1a1815) et aucune classe. En mode sombre, la carte passait
        à #221b13 et chaque paragraphe restait presque noir : noir sur noir. On
        cible les descendants de la carte, en !important, ce qui prime sur un
        style en ligne — sans toucher à un seul gabarit. Le bouton, blanc sur
@@ -588,6 +663,18 @@ const DARK_MODE_STYLE = `
     .ax-card a { color: #f0a070 !important; }
     .ax-card a.ax-cta, .ax-card a.ax-cta span { color: #ffffff !important; }
     .ax-card hr { border-color: #3a3025 !important; }
+    /* Blocs à fond ivoire POSÉ EN LIGNE (récapitulatif « Votre rendez-vous », bloc de
+       partage) : le texte de la carte passe en clair en mode
+       sombre, le fond ivoire restait ivoire — crème sur crème, illisible. Le fond bascule
+       avec le texte. Sélecteur à deux classes + !important : il prime sur le style en ligne. */
+    .ax-card .ax-recap { background-color: #2c241a !important; border-color: #4a3d2e !important; }
+    .ax-card .ax-recap p, .ax-card .ax-recap span { color: #f6efe3 !important; }
+    .ax-card .ax-recap .ax-recap-muted { color: #c9bda9 !important; }
+    /* Pied de page : HORS de la carte, donc hors des règles ci-dessus. Les liens gardaient
+       leur terracotta foncé (#8c3010) sur le fond #15110c, et le gris de pied était trop
+       sombre : on les éclaircit au même niveau que ceux de la carte. */
+    .ax-pied p, .ax-pied span { color: #cfc3af !important; }
+    .ax-pied a { color: #f0a070 !important; }
   }
   /* Lot 4 — sous 600 px : 28 px de marge de chaque côté et un titre de 26 px
      ne laissaient qu'une colonne de 264 px sur un écran de 320. */
@@ -691,6 +778,13 @@ export interface EmailLayoutProps {
    * trop de liens de confort : c'est le corps qu'il faut alléger.
    */
   sansReseauxSociaux?: boolean;
+  /**
+   * Force l'habillage commun de la famille apporteur pour un gabarit rendu HORS du registre
+   * (`renderEmailTemplate` le pose pour tous les gabarits enregistrés : ne pas le passer
+   * dans ce cas). Un gabarit pas encore branché passe ainsi par le même châssis, avec la même
+   * salutation, la même signature et la même mention sous ses boutons.
+   */
+  habillageApporteur?: boolean;
   unsubscribeHref?: string;
   /**
    * Libellé du lien `unsubscribeHref` quand il ne s'agit pas d'un désabonnement de liste
@@ -712,12 +806,11 @@ const TXT = {
     /*
      * Registre revu le 2026-09-01. L'ancienne ligne énumérait cinq prestations
      * à plat — un menu de prestataire, pas le positionnement d'un cabinet. Face
-     * à un acheteur d'ETI ou de grand groupe, une liste de services suggère
+     * à un dirigeant de PME, une liste de services suggère
      * qu'on prend ce qui passe. La ligne dit désormais CE QU'EST la structure.
      */
-    tagline: "Cabinet IA pour entreprises — TPE, PME, ETI et grands groupes",
+    tagline: "Le partenaire IA de bout en bout des PME",
     reviewsWord: "avis clients",
-    qualiopiAlt: "Organisme de formation certifié Qualiopi — Axion-IA",
     ctaFallback: "Le bouton ne fonctionne pas ? Copiez cette adresse :",
     soupape:
       "Une question ? Répondez simplement à cet e-mail — il arrive directement chez nous, et c'est un humain qui lit.",
@@ -741,12 +834,12 @@ const TXT = {
       "Si ce document éclaire une décision qui ne vous appartient pas seul, transférez cet e-mail : il se lit aussi bien sans contexte. En B2B, la décision est collective.",
     referralCta: "Partager sur LinkedIn",
     signatureRole: EMAIL_SIGNATURE.roleFr,
-    signatureEquipe: "L'équipe Axion-IA",
+    signatureEquipe: "L'équipe Axion-IA.com",
     /** Positionnement (Will, 2026-09-23) — même phrase que les signatures Zoho. */
     signaturePositionnement:
       "Vous entendez parler d’IA partout et ne savez plus par où commencer ? On fait le tri, et on s’en occupe pour vous, de bout en bout.",
     signatureServices:
-      "Audit IA · Implémentation de systèmes automatisés · Formation finançable OPCO · Coaching 1-to-1",
+      "Audit IA · Implémentation de systèmes automatisés · Formation · Coaching 1-to-1",
     signatureRdv: "Prendre rendez-vous",
     signatureLinkedin: "LinkedIn",
     legalForm: EMAIL_LEGAL.legalFormFr,
@@ -755,19 +848,18 @@ const TXT = {
     nda: "NDA",
     contact: "Contact :",
     /* « Suivez l'aventure » — registre startup, retiré le 2026-09-01. */
-    followBrand: "Axion-IA",
+    followBrand: "Axion-IA.com",
     followFounder: "Williams Jullin",
     rights: "Tous droits réservés.",
     unsubscribe: "Se désabonner",
-    opposition: "Ne plus recevoir de sollicitations commerciales d'Axion-IA",
+    opposition: "Ne plus recevoir de sollicitations commerciales d'Axion-IA.com",
     /** Pied de page réduit famille A — §6.3. Remplace tout le reste. */
     autoNotice: "Cet e-mail vous a été envoyé automatiquement suite à une action sur votre compte.",
     autoNoticeAsk: "Vous n'êtes pas à l'origine de cette demande ? Écrivez-nous :",
   },
   en: {
-    tagline: "AI consultancy for mid-market and enterprise",
+    tagline: "The end-to-end AI partner for SMEs",
     reviewsWord: "client reviews",
-    qualiopiAlt: "Qualiopi-certified training organisation — Axion-IA",
     ctaFallback: "Button not working? Copy this address:",
     soupape: "A question? Just reply to this email — it reaches us directly, and a human reads it.",
     reviewTitle: "Your feedback",
@@ -779,11 +871,10 @@ const TXT = {
       "If this document informs a decision that is not yours alone, forward this email: it reads just as well without context. In B2B, the decision is collective.",
     referralCta: "Share on LinkedIn",
     signatureRole: EMAIL_SIGNATURE.roleEn,
-    signatureEquipe: "The Axion-IA team",
+    signatureEquipe: "The Axion-IA.com team",
     signaturePositionnement:
       "Hearing about AI everywhere and no longer sure where to start? We cut through the noise, and handle it for you, end to end.",
-    signatureServices:
-      "AI audit · Automated systems implementation · OPCO-fundable training · 1-to-1 coaching",
+    signatureServices: "AI audit · Automated systems implementation · Training · 1-to-1 coaching",
     signatureRdv: "Book a call",
     signatureLinkedin: "LinkedIn",
     legalForm: EMAIL_LEGAL.legalFormEn,
@@ -791,11 +882,11 @@ const TXT = {
     vat: "VAT",
     nda: "Training provider reg. no.",
     contact: "Contact:",
-    followBrand: "Axion-IA",
+    followBrand: "Axion-IA.com",
     followFounder: "Williams Jullin",
     rights: "All rights reserved.",
     unsubscribe: "Unsubscribe",
-    opposition: "Stop receiving commercial messages from Axion-IA",
+    opposition: "Stop receiving commercial messages from Axion-IA.com",
     autoNotice: "This email was sent automatically following an action on your account.",
     autoNoticeAsk: "Didn't request this? Write to us:",
   },
@@ -814,6 +905,7 @@ export function EmailLayout({
   signature,
   campagne,
   sansReseauxSociaux,
+  habillageApporteur: habillageForce,
   unsubscribeHref,
   unsubscribeLabel,
   ctaNote,
@@ -824,36 +916,37 @@ export function EmailLayout({
   const donneesRendu = RENDU_EN_COURS.getStore();
   const oppositionHref = donneesRendu?.oppositionHref ?? null;
   const lienEspace = donneesRendu?.lienEspace ?? null;
+  const espaceApporteur = donneesRendu?.espaceApporteur === true;
   const regime = REGIME_FAMILLE[famille];
   assertPreEnTeteDistinct(preview, title, famille);
 
   const rs = CURRENT_REVIEW_STATS;
   // Ligne avis RÉELLE (masquée sous 5 avis — même seuil que l'AggregateRating du site).
   const showReviews = rs.count >= AGGREGATE_MIN_COUNT && rs.avg > 0;
-  // 🔴 2026-08-19 — `trust` est un booléen de MISE EN PAGE (« ce gabarit affiche
-  // un bandeau de confiance »), pas un drapeau de certification. Le lockup
-  // « Organisme de formation certifié Qualiopi » partirait donc quoi qu'il
-  // arrive, alors que la certification n'est PAS obtenue — cas qualifié
-  // d'ILLÉGAL par l'en-tête de `server/qualiopi/config/flag.ts`.
-  //
-  // On conjugue les deux notions au lieu de remplacer l'une par l'autre : le
-  // bandeau survit (il porte aussi la note d'avis, qui est vraie et vérifiable),
-  // seule l'IMAGE de certification est conditionnée.
-  const afficherLockupQualiopi = isQualiopiCertificationObtenue();
+  // 2026-11-17 — le bandeau ne porte plus que la note d'avis (vraie et
+  // vérifiable) : l'image de certification est retirée, l'entreprise n'a pas
+  // cette certification.
   // 🔑 Le régime de famille PRIME sur la demande du gabarit. Un gabarit de
   // famille A qui passerait `trust` ou `snowball` par mégarde ne les obtient
   // pas : la règle est portée ici, une fois, et non par la discipline de 44
   // fichiers. (Référentiel §5.1 règle 3 et §2.5.)
   const bandeau = regime.bandeauConfiance && trust === true;
   const partage = regime.partage && snowball !== undefined;
-  const signatureVisible =
-    (signature === true ||
-      signature === "fondateur" ||
-      signature === "fondateur-court" ||
-      signature === "equipe") &&
-    (famille === "B" || famille === "D");
-  const signatureEquipe = signature === "equipe";
-  const signatureCourte = signature === "fondateur-court";
+  const habillage = habillageForce === true || donneesRendu?.habillageApporteur === true;
+  // 🔑 Famille apporteur : UNE règle de signature, quelle que soit la famille d'e-mail du gabarit
+  // (A, B ou C) et ce que le gabarit demande : Williams Jullin, nom et rôle (bloc court).
+  const signatureVisible = habillage
+    ? donneesRendu?.sansSignature !== true
+    : (signature === true ||
+        signature === "fondateur" ||
+        signature === "fondateur-court" ||
+        signature === "equipe") &&
+      (famille === "B" || famille === "D");
+  const signatureEquipe = !habillage && signature === "equipe";
+  const signatureCourte = habillage || signature === "fondateur-court";
+  const corps = habillage ? extraireSalutation(children) : null;
+  const noteSousBouton =
+    ctaNote ?? (habillage && ctaSecret === true ? MENTION_LIEN_PERSONNEL : undefined);
 
   const avgFr = rs.avg.toFixed(1).replace(".", locale === "fr" ? "," : ".");
   // Étoiles = moyenne RÉELLE arrondie (jamais cinq étoiles posées d'office).
@@ -907,19 +1000,35 @@ export function EmailLayout({
 
           {/* Carte de contenu */}
           <Container style={card} className="ax-card">
-            {eyebrow && <Text style={eyebrowStyle}>{eyebrow}</Text>}
-            <Heading style={headingStyle} className="ax-heading ax-title">
+            {eyebrow && (
+              <Text style={eyebrowStyle} data-bloc="surtitre">
+                {eyebrow}
+              </Text>
+            )}
+            <Heading style={headingStyle} className="ax-heading ax-title" data-bloc="titre">
               {title}
             </Heading>
-            {children}
+            {/* Marqueurs de mesure (lot S1) : vides et sautés du rendu texte. Les gardes
+                de `__tests__/` lisent la tranche du corps entre ces deux repères. */}
+            <span data-bloc="debut-corps" data-skip-in-text="true" />
+            {corps && (
+              <Text style={paragraphStyle} data-ax="salutation">
+                {corps.salut}
+              </Text>
+            )}
+            {corps ? corps.reste : children}
+            <span data-bloc="fin-corps" data-skip-in-text="true" />
             {cta && (
-              <Section style={{ textAlign: "center", margin: "30px 0 8px 0" }}>
+              <Section style={{ textAlign: "center", margin: "30px 0 8px 0" }} data-bloc="action">
                 <Button href={cta.href} style={ctaStyle} className="ax-cta">
                   {cta.label} &nbsp;→
                 </Button>
-                {ctaNote && (
-                  <Text style={{ margin: "8px 0 0 0", fontSize: "13px", color: C.muted }}>
-                    {ctaNote}
+                {noteSousBouton && (
+                  <Text
+                    style={{ margin: "8px 0 0 0", fontSize: "13px", color: C.muted }}
+                    data-ax="note-bouton"
+                  >
+                    {noteSousBouton}
                   </Text>
                 )}
                 {/*
@@ -945,7 +1054,10 @@ export function EmailLayout({
             )}
             {apresCta}
             {lienEspace && cta?.href !== lienEspace && (
-              <Section style={{ textAlign: "center", margin: "22px 0 4px 0" }}>
+              <Section
+                style={{ textAlign: "center", margin: "22px 0 4px 0" }}
+                data-bloc="lienEspace"
+              >
                 <Link
                   href={lienEspace}
                   style={{
@@ -961,26 +1073,17 @@ export function EmailLayout({
                   Ouvrir mon espace d&apos;apporteur
                 </Link>
                 <Text style={{ margin: "8px 0 0 0", fontSize: "13px", color: C.muted }}>
-                  Ce lien vous est personnel : ne transférez pas cet e-mail.
+                  {MENTION_LIEN_PERSONNEL}
                 </Text>
               </Section>
             )}
-            {bandeau && (afficherLockupQualiopi || showReviews) && (
-              <Section style={trustBand} className="ax-trust">
-                {afficherLockupQualiopi && (
-                  <Img
-                    src={QUALIOPI_LOCKUP}
-                    width="340"
-                    height="227"
-                    alt={t.qualiopiAlt}
-                    style={{ margin: "0 auto", display: "block", border: "0", maxWidth: "100%" }}
-                  />
-                )}
+            {bandeau && showReviews && (
+              <Section style={trustBand} className="ax-trust" data-bloc="bandeau">
                 {showReviews && <Text style={starsStyle}>{reviewLine}</Text>}
               </Section>
             )}
             {partage && (snowball === "review" || snowball === "both") && (
-              <Section style={snowballCard}>
+              <Section style={snowballCard} className="ax-recap" data-bloc="partage">
                 <Text style={snowballTitle} className="ax-heading">
                   {t.reviewTitle}
                 </Text>
@@ -996,7 +1099,7 @@ export function EmailLayout({
               </Section>
             )}
             {partage && (snowball === "referral" || snowball === "both") && (
-              <Section style={snowballCard}>
+              <Section style={snowballCard} className="ax-recap" data-bloc="partage">
                 <Text style={snowballTitle} className="ax-heading">
                   {t.referralTitle}
                 </Text>
@@ -1020,12 +1123,12 @@ export function EmailLayout({
               méfier autrement (formation anti-hameçonnage).
             */}
             {regime.soupapeReponse && (
-              <Text style={soupapeStyle} className="ax-muted">
+              <Text style={soupapeStyle} className="ax-muted" data-bloc="soupape">
                 {t.soupape}
               </Text>
             )}
             {signatureVisible && (
-              <Text style={signatureStyle} className="ax-text">
+              <Text style={signatureStyle} className="ax-text" data-bloc="signature">
                 <span style={signatureNameStyle}>
                   {signatureEquipe ? t.signatureEquipe : EMAIL_SIGNATURE.fullName}
                 </span>
@@ -1053,12 +1156,15 @@ export function EmailLayout({
                     {" · "}
                   </>
                 )}
-                <Link
-                  href={signatureEquipe ? SOCIALS.linkedinCompany : SOCIALS.linkedinWilliams}
-                  style={{ color: C.orangeDeep, fontWeight: 600 }}
-                >
-                  {t.signatureLinkedin}
-                </Link>
+                {/* Famille A (lien d'accès, sécurité) : budget de 2 liens, le LinkedIn cède. */}
+                {habillage && famille === "A" ? null : (
+                  <Link
+                    href={signatureEquipe ? SOCIALS.linkedinCompany : SOCIALS.linkedinWilliams}
+                    style={{ color: C.orangeDeep, fontWeight: 600 }}
+                  >
+                    {t.signatureLinkedin}
+                  </Link>
+                )}
               </Text>
             )}
           </Container>
@@ -1074,7 +1180,7 @@ export function EmailLayout({
 
               Familles B, C, D → forme COMPLÈTE du §6.2.
              ─────────────────────────────────────────────────────────────── */}
-          <Section style={{ padding: "26px 12px 0 12px" }}>
+          <Section style={{ padding: "26px 12px 0 12px" }} className="ax-pied" data-bloc="pied">
             {regime.reseauxSociaux === "complet" && sansReseauxSociaux !== true && (
               <Text style={socialRowStyle} className="ax-muted">
                 {t.followBrand} —{" "}
@@ -1172,6 +1278,16 @@ export function EmailLayout({
                   </Link>
                 </>
               )}
+              {/* « Lien perdu ? » (2026-11-25) : sous tout e-mail adressé à un APPORTEUR,
+                  l'adresse où retrouver son espace. Elle est publique et sans jeton, donc
+                  écrite en clair ; en TEXTE et non en lien, pour ne rien prendre au budget
+                  de liens des familles (§5.4 — 2 en famille A). */}
+              {espaceApporteur && (
+                <>
+                  <br />
+                  Lien perdu ? Retrouvez votre espace : {URL_RETROUVER_ESPACE_APPORTEUR}
+                </>
+              )}
             </Text>
           </Section>
         </Container>
@@ -1188,7 +1304,7 @@ export const emailStyles = {
   COLORS: {
     text: C.text,
     textMuted: C.muted,
-    accent: C.blue,
+    accent: C.lien,
     terracotta: C.orange,
     border: C.border,
   },

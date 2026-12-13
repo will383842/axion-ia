@@ -1,0 +1,520 @@
+// Interrupteurs du chantier « pages des collaborateurs » (INT-1).
+//
+// Clé `equipe.<nom>` dans `SiteSetting`, valeur `{ "actif": true|false, "depuis": "<ISO>" | null }`.
+// Sûreté : clé absente, valeur mal formée, erreur de base ou build (stub.invalid) = ÉTEINT.
+// Lu par l'app ET par le worker : pas de `server-only`, pas de `next/*`.
+// Aucun écran, aucun bouton ne l'écrit : seule la commande `cli/interrupteur.ts` le fait.
+
+import { prisma } from "@/lib/prisma";
+
+export const CLES_EQUIPE = {
+  maPageV2: "equipe.ma_page_v2",
+  redactionAuto: "equipe.redaction_auto",
+  signalementMoteurs: "equipe.signalement_moteurs",
+  controleApresPublication: "equipe.controle_apres_publication",
+  invitationAuto: "equipe.invitation_auto",
+  rappels: "equipe.rappels",
+  invitationGroupee: "equipe.invitation_groupee",
+  contactPage: "equipe.contact_page",
+  informerCollaborateur: "equipe.informer_collaborateur",
+  relancesEntreprise: "equipe.relances_entreprise",
+  visioRattachee: "equipe.visio_rattachee",
+  fenetreDeclarationPage: "equipe.fenetre_declaration_page",
+  affectationForcee: "equipe.affectation_forcee",
+  logoPhoto: "equipe.logo_photo",
+  antiDoublon: "equipe.anti_doublon",
+  miniFicheCarte: "equipe.mini_fiche_carte",
+  llmsCollaborateurs: "equipe.llms_collaborateurs",
+  blocRegions: "equipe.bloc_regions",
+  chiffresPage: "equipe.chiffres_page",
+  listePourStudio: "equipe.liste_pour_studio",
+  etatPostsStudio: "equipe.etat_posts_studio",
+  examenPages: "equipe.examen_pages",
+  fenetreRappel: "equipe.fenetre_rappel",
+  /** F1 : page de Williams refaite (`/fr/equipe/williams`). */
+  pageFondateurV2: "equipe.page_fondateur_v2",
+  /** F2 : hubs par type (`/fr/equipe/<hub_slug>`). */
+  hubsParType: "equipe.hubs_par_type",
+  /** F3 : page « Rejoindre l'équipe » (`/fr/devenir-commercial-ia`). */
+  pageRejoindre: "equipe.page_rejoindre",
+  /** Kit réseaux : la carte « Google (fiche d'Axion-IA.com) » et ses visuels. Éteint par défaut (décision de Will, 09/12). */
+  kitGoogleFicheOfficielle: "equipe.kit_google_fiche_officielle",
+  /** A0-01 : la photo de l'apporteur est publiée après vérification automatique. Éteint par défaut. */
+  photoAuto: "equipe.photo_auto",
+  /** « Ma page web » (lot 4) : le chef prépare la page et s'arrête à « prête » ; rien ne se publie sans le clic « Valider et publier » d'Axion-IA.com. Éteint par défaut. */
+  preparationAuto: "equipe.preparation_auto",
+  /** Analyste local (mots-clés de la ville). Éteint par défaut. */
+  analyseLocale: "equipe.analyse_locale",
+  /** Anti-doublon actif (réécriture ciblée puis blocage). Éteint par défaut. */
+  antiDoublonActif: "equipe.anti_doublon_actif",
+  /** Accord v3 (« nos agents IA rédigent »). Éteint par défaut. */
+  accordV3: "equipe.accord_v3",
+  /** Choix à cliquer dans les questions de rédaction. Éteint par défaut. */
+  redactionChoix: "equipe.redaction_choix",
+  /** « Demander une modification » d'une page en ligne. Éteint par défaut. */
+  modificationPage: "equipe.modification_page",
+  /**
+   * L'AFFICHE A4 de la Journée IA dans « Mes supports » (PDF rempli au nom de l'apporteur). Éteint par défaut, à
+   * n'allumer qu'une fois les quatre conditions réunies : Le Bras droit IA réel et nom vérifié (INPI), page
+   * entreprise livrée, axion-ia.com/appel réel, CGV 47.7 et 47.10 basculées.
+   */
+  afficheJourneeIaApporteur: "equipe.apporteur_affiche_journee_ia",
+} as const;
+
+export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
+
+/**
+ * Registre de l'ALLUMAGE DES PAGES des collaborateurs : les interrupteurs que la commande
+ * `cli/interrupteur.ts pages allumer` pose ensemble, dans cet ordre. Rien ne s'allume tout seul :
+ * éteints par défaut, seule la commande du pilote (avec `--appliquer`) les écrit.
+ * Les trois derniers (signalement aux moteurs, logo sur les photos, section « Collaborateurs »
+ * du `llms.txt`) font partie de l'allumage : sans eux, des pages en ligne ne seraient ni
+ * signalées à IndexNow/Bing, ni marquées, ni citées dans `llms.txt`.
+ */
+export const ALLUMAGE_PAGES_COLLABORATEURS: readonly CleEquipe[] = [
+  "equipe.contact_page",
+  "equipe.mini_fiche_carte",
+  "equipe.bloc_regions",
+  "equipe.signalement_moteurs",
+  "equipe.logo_photo",
+  "equipe.llms_collaborateurs",
+];
+
+/**
+ * Réglages hors de la liste fermée : même valeur JSON qu'un interrupteur, éteints par défaut,
+ * posés par la même commande (option `--reglage`). Ils ne figurent pas dans `CLES_EQUIPE`.
+ */
+export const REGLAGES_EQUIPE = {
+  /** Regard visuel de la photo ; lu seulement si `equipe.examen_pages` est allumé. */
+  examenPagesVision: "equipe.examen_pages.vision",
+  /** 2e relecture d'écriture par un autre modèle ; lue seulement si `equipe.examen_pages` est allumé. */
+  examenPagesRelectureEcriture: "equipe.examen_pages.relecture_ecriture",
+  /** A0-01 : regard visuel sur la photo déposée ; lu seulement si `equipe.photo_auto` est allumé. Éteint par défaut. */
+  photoAutoVision: "equipe.photo_auto.vision",
+} as const;
+
+export type CleReglageEquipe = (typeof REGLAGES_EQUIPE)[keyof typeof REGLAGES_EQUIPE];
+type CleLue = CleEquipe | CleReglageEquipe;
+
+/** Réglage (valeur `{ "adminIds": ["<uuid>"] }`) : qui peut publier une page malgré l'examen. */
+export const CLE_AUTORISES_FORCAGE = "equipe.publication_forcee.autorises";
+
+export interface EtatInterrupteur {
+  actif: boolean;
+  depuis: Date | null;
+  modifieLe: Date | null;
+  modifiePar: string | null;
+}
+
+export const ETEINT: EtatInterrupteur = {
+  actif: false,
+  depuis: null,
+  modifieLe: null,
+  modifiePar: null,
+};
+
+const TTL_MS = 30 * 1000;
+const cache = new Map<string, { at: number; etat: EtatInterrupteur }>();
+
+type Db = Pick<typeof prisma, "siteSetting">;
+
+function isStubBuild(): boolean {
+  return process.env.DATABASE_URL?.includes("stub.invalid") ?? false;
+}
+
+/** Vide le cache mémoire du processus (écriture, tests). */
+export function viderCacheInterrupteursEquipe(): void {
+  cache.clear();
+}
+
+function dateIsoValide(v: unknown): Date | null {
+  if (typeof v !== "string") return null;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function lireValeur(value: unknown): { actif: boolean; depuis: Date | null } {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    return { actif: false, depuis: null };
+  }
+  const v = value as { actif?: unknown; depuis?: unknown };
+  const depuis = dateIsoValide(v.depuis);
+  // Un oui net seulement : booléen JSON vrai ET date valide.
+  return { actif: v.actif === true && depuis !== null, depuis };
+}
+
+/** Un seul `findMany` pour toutes les clés demandées (hors cache). Jamais d'exception. */
+export async function lireInterrupteursEquipe<K extends CleLue>(
+  cles: readonly K[],
+  db: Db = prisma,
+): Promise<Readonly<Record<K, EtatInterrupteur>>> {
+  const resultat = {} as Record<K, EtatInterrupteur>;
+  for (const c of cles) resultat[c] = ETEINT;
+  if (isStubBuild()) return resultat;
+
+  const maintenant = Date.now();
+  const manquantes: K[] = [];
+  for (const c of cles) {
+    const k = cache.get(c);
+    if (k && maintenant - k.at < TTL_MS) resultat[c] = k.etat;
+    else manquantes.push(c);
+  }
+  if (manquantes.length === 0) return resultat;
+
+  try {
+    const lignes = await db.siteSetting.findMany({
+      where: { key: { in: manquantes } },
+      select: { key: true, value: true, updatedAt: true, updatedByAdminId: true },
+    });
+    const parCle = new Map(lignes.map((l) => [l.key, l]));
+    for (const c of manquantes) {
+      const l = parCle.get(c);
+      const etat: EtatInterrupteur = l
+        ? {
+            ...lireValeur(l.value),
+            modifieLe: l.updatedAt ?? null,
+            modifiePar: l.updatedByAdminId ?? null,
+          }
+        : ETEINT;
+      resultat[c] = etat;
+      cache.set(c, { at: maintenant, etat });
+    }
+  } catch {
+    // Base indisponible : éteint, et rien n'est gardé en cache.
+    for (const c of manquantes) resultat[c] = ETEINT;
+  }
+  return resultat;
+}
+
+export async function interrupteurEquipeActif(cle: CleLue, db: Db = prisma): Promise<boolean> {
+  const etats = await lireInterrupteursEquipe([cle], db);
+  return etats[cle].actif;
+}
+
+/** Vision de la photo : vrai seulement si l'examen ET son sous-réglage sont allumés. */
+export async function examenVisionActif(db: Db = prisma): Promise<boolean> {
+  const etats = await lireInterrupteursEquipe(
+    [CLES_EQUIPE.examenPages, REGLAGES_EQUIPE.examenPagesVision],
+    db,
+  );
+  return etats[CLES_EQUIPE.examenPages].actif && etats[REGLAGES_EQUIPE.examenPagesVision].actif;
+}
+
+/** A0-01 : le circuit « photo de l'apporteur » est-il allumé ? Éteint par défaut (clé absente, erreur, build). */
+export async function photoAutoActive(db: Db = prisma): Promise<boolean> {
+  return interrupteurEquipeActif(CLES_EQUIPE.photoAuto, db);
+}
+
+/** A0-01 : vision de la photo déposée : vrai seulement si le circuit ET son réglage de vision sont allumés. */
+export async function examenPhotoVisionActif(db: Db = prisma): Promise<boolean> {
+  const etats = await lireInterrupteursEquipe(
+    [CLES_EQUIPE.photoAuto, REGLAGES_EQUIPE.photoAutoVision],
+    db,
+  );
+  return etats[CLES_EQUIPE.photoAuto].actif && etats[REGLAGES_EQUIPE.photoAutoVision].actif;
+}
+
+/** Relecture d'écriture : vrai seulement si l'examen ET son sous-réglage sont allumés. */
+export async function relectureEcritureActive(db: Db = prisma): Promise<boolean> {
+  const etats = await lireInterrupteursEquipe(
+    [CLES_EQUIPE.examenPages, REGLAGES_EQUIPE.examenPagesRelectureEcriture],
+    db,
+  );
+  return (
+    etats[CLES_EQUIPE.examenPages].actif &&
+    etats[REGLAGES_EQUIPE.examenPagesRelectureEcriture].actif
+  );
+}
+
+/** Lit la liste brute de `{ "adminIds": [...] }` ; tout ce qui n'est pas lisible = personne. */
+export function adminIdsDepuisValeur(value: unknown): string[] {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return [];
+  const ids = (value as { adminIds?: unknown }).adminIds;
+  if (!Array.isArray(ids)) return [];
+  if (!ids.every((i) => typeof i === "string" && i.length > 0)) return [];
+  return [...new Set(ids as string[])];
+}
+
+/** Identifiants autorisés à forcer une mise en ligne. Vide, absent, illisible, erreur ou build = personne. */
+export async function lireAutorisesForcage(db: Db = prisma): Promise<string[]> {
+  if (isStubBuild()) return [];
+  try {
+    const l = await db.siteSetting.findUnique({
+      where: { key: CLE_AUTORISES_FORCAGE },
+      select: { value: true },
+    });
+    return adminIdsDepuisValeur(l?.value);
+  } catch {
+    return [];
+  }
+}
+
+/** Ajoute un compte à la liste des autorisés (commande du pilote seulement). */
+export async function autoriserForcage(adminId: string, par: string | null): Promise<string[]> {
+  const avant = await prisma.siteSetting.findUnique({
+    where: { key: CLE_AUTORISES_FORCAGE },
+    select: { value: true },
+  });
+  const adminIds = [...new Set([...adminIdsDepuisValeur(avant?.value), adminId])];
+  const commun = {
+    category: "general" as const,
+    description: "Chantier pages des collaborateurs — " + CLE_AUTORISES_FORCAGE,
+    updatedByAdminId: par,
+  };
+  await prisma.siteSetting.upsert({
+    where: { key: CLE_AUTORISES_FORCAGE },
+    create: { key: CLE_AUTORISES_FORCAGE, value: { adminIds }, ...commun },
+    update: { value: { adminIds }, ...commun },
+  });
+  try {
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: par,
+        action: "equipe.forcage.autorise",
+        targetType: "site_setting",
+        changes: { cle: CLE_AUTORISES_FORCAGE },
+      },
+    });
+  } catch {
+    // Journal en échec : ignoré.
+  }
+  return adminIds;
+}
+
+/**
+ * Allume ou éteint (commande du pilote seulement). `depuis` est posé au passage
+ * éteint → allumé et gardé sinon. `adminId` nul = commande du pilote.
+ */
+export async function ecrireInterrupteurEquipe(
+  cle: CleLue,
+  actif: boolean,
+  adminId: string | null,
+  maintenant: Date = new Date(),
+): Promise<void> {
+  const avant = await prisma.siteSetting.findUnique({
+    where: { key: cle },
+    select: { value: true },
+  });
+  const precedent = lireValeur(avant?.value);
+  const depuis = actif && !precedent.actif ? maintenant : precedent.depuis;
+  const value = { actif, depuis: depuis ? depuis.toISOString() : null };
+  const commun = {
+    category: "general" as const,
+    description: "Chantier pages des collaborateurs — " + cle,
+    updatedByAdminId: adminId,
+  };
+  await prisma.siteSetting.upsert({
+    where: { key: cle },
+    create: { key: cle, value, ...commun },
+    update: { value, ...commun },
+  });
+  try {
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: adminId,
+        action: actif ? "equipe.interrupteur.allume" : "equipe.interrupteur.eteint",
+        targetType: "site_setting",
+        changes: { cle },
+      },
+    });
+  } catch {
+    // Journal en échec : ignoré, l'interrupteur est déjà écrit.
+  }
+  viderCacheInterrupteursEquipe();
+}
+
+export const LIBELLES_INTERRUPTEURS: Record<
+  CleEquipe,
+  { nom: string; allume: string; eteint: string }
+> = {
+  [CLES_EQUIPE.photoAuto]: {
+    nom: "Photo des apporteurs publiée après vérification automatique",
+    allume:
+      "l'apporteur change sa photo depuis son espace : elle est examinée en quelques secondes puis publiée partout (3 changements par jour) ; retour à la photo précédente ; le retrait depuis la console garde la photo à l'écart avec un motif",
+    eteint:
+      "aucune photo d'apporteur ne passe par ce circuit : actions de l'espace « indisponible », retrait console par masquage comme avant ; rien ne change pour les photos en place",
+  },
+  [CLES_EQUIPE.kitGoogleFicheOfficielle]: {
+    nom: "Kit réseaux : fiche Google officielle",
+    allume:
+      "la carte « Google (fiche d'Axion-IA.com) » et la photo d'équipe Google apparaissent dans le kit (si le lien de la fiche est renseigné)",
+    eteint: "l'apporteur ne voit rien de Google dans son kit ; les visuels Google répondent 404",
+  },
+  [CLES_EQUIPE.preparationAuto]: {
+    nom: "Préparation automatique par les agents",
+    allume:
+      "la tâche `chef` prépare la page et s'arrête à « prête » ; rien ne se publie sans le clic « Valider et publier » d'Axion-IA.com",
+    eteint:
+      "aucune préparation : la tâche `chef` rend « éteinte », aucun appel au modèle, aucune écriture",
+  },
+  [CLES_EQUIPE.analyseLocale]: {
+    nom: "Analyste local des mots-clés",
+    allume: "la tâche `analyse_locale` lit les données de recherche internes pour la page",
+    eteint:
+      "la tâche `analyse_locale` rend « éteinte » : la ligne en attente passe à « éteinte », aucune autre écriture, aucun appel au modèle",
+  },
+  [CLES_EQUIPE.antiDoublonActif]: {
+    nom: "Anti-doublon actif",
+    allume: "une page trop ressemblante est réécrite de façon ciblée, puis bloquée si besoin",
+    eteint: "comportement actuel : mesure et `noindex` seulement, jamais bloquant",
+  },
+  [CLES_EQUIPE.accordV3]: {
+    nom: "Accord v3 de publication",
+    allume: "l'apporteur signe l'accord v3 : ses pages sont rédigées et publiées par les agents",
+    eteint: "l'accord v2 reste le seul demandé, avec aperçu et validation",
+  },
+  [CLES_EQUIPE.redactionChoix]: {
+    nom: "Choix à cliquer pour la rédaction",
+    allume: "les questions de rédaction proposent des choix à cliquer",
+    eteint: "questions de rédaction actuelles, texte libre",
+  },
+  [CLES_EQUIPE.afficheJourneeIaApporteur]: {
+    nom: "Affiche Journée IA des apporteurs",
+    allume: "l'affiche A4 (PDF à son nom) apparaît dans « Mes supports » et se télécharge",
+    eteint: "affiche absente de « Mes supports », son adresse répond 404",
+  },
+  [CLES_EQUIPE.modificationPage]: {
+    nom: "Demander une modification de sa page",
+    allume: "bouton « Demander une modification » sur une page en ligne",
+    eteint: "bouton absent ; « Signaler une correction » et « Retirer ma page » inchangés",
+  },
+  [CLES_EQUIPE.maPageV2]: {
+    nom: "« Ma page » v2",
+    allume:
+      "« Ma page » v2 (questions, exemples, brouillon, refus, état `en_apercu`, aperçu, « C'est bon pour moi ») ; l'e-mail #6 v2 part à la mise en ligne (PUB-1b)",
+    eteint:
+      "« Ma page » v1 actuelle ; à la mise en ligne, l'ancien e-mail `equipe-page-en-ligne` (A5) part comme aujourd'hui",
+  },
+  [CLES_EQUIPE.redactionAuto]: {
+    nom: "Amélioration automatique des textes",
+    allume: "mise en forme automatique à l'envoi, sous plafonds",
+    eteint: "textes tels qu'écrits, aucun appel payant",
+  },
+  [CLES_EQUIPE.signalementMoteurs]: {
+    nom: "Signalement aux moteurs de recherche",
+    allume: "IndexNow et signalements à la mise en ligne et au retrait",
+    eteint: "aucun signalement",
+  },
+  [CLES_EQUIPE.controleApresPublication]: {
+    nom: "Contrôle après mise en ligne",
+    allume: "contrôle de la page publique (200, robots, canonique, plan du site) + alerte #18",
+    eteint: "aucun contrôle",
+  },
+  [CLES_EQUIPE.invitationAuto]: {
+    nom: "Invitation automatique",
+    allume: "#1 à J+2 de la contresignature, pour les contrats contresignés après `depuis`",
+    eteint: "aucun envoi automatique ; bouton manuel inchangé",
+  },
+  [CLES_EQUIPE.rappels]: {
+    nom: "Rappels de l’invitation",
+    allume: "#2 à J+5 et J+12, puis rien",
+    eteint: "aucun rappel",
+  },
+  [CLES_EQUIPE.invitationGroupee]: {
+    nom: "Invitation groupée",
+    allume: "envoi groupé (10 par heure) depuis la console",
+    eteint: "cases et bouton groupé absents",
+  },
+  [CLES_EQUIPE.contactPage]: {
+    nom: "Contact depuis la page",
+    allume: "bouton « Écrire à {Prénom} » et sous-page `/fr/equipe/<slug>/contact` ; #13 fusionné",
+    eteint: "boutons V1a (`/fr/contact?depuis=…`, `/fr/appel?depuis=…`), sous-page 404",
+  },
+  [CLES_EQUIPE.informerCollaborateur]: {
+    nom: "Information du collaborateur sur les demandes",
+    allume: "#7 (avec coordonnées) ou #17 (sans)",
+    eteint: "aucune information ; écran : « non envoyé : interrupteur éteint »",
+  },
+  [CLES_EQUIPE.relancesEntreprise]: {
+    nom: "Relances de l’entreprise",
+    allume: "#15 (J+2 ouvrés) et #16 (J+7 ouvrés), arrêts de l'étude §3",
+    eteint: "aucune relance",
+  },
+  [CLES_EQUIPE.visioRattachee]: {
+    nom: "Visio rattachée à la page",
+    allume: "visio réservée depuis une page rattachée à la demande (`utm_term`)",
+    eteint: "aucun rattachement",
+  },
+  [CLES_EQUIPE.fenetreDeclarationPage]: {
+    nom: "Fenêtre de déclaration de la page",
+    allume: "fenêtre de 10 jours de l'avenant ; phrases W26 dans #6, #7, rubrique, guide",
+    eteint: "droit commun seul, aucune phrase de fenêtre",
+  },
+  [CLES_EQUIPE.affectationForcee]: {
+    nom: "Attribution à un collaborateur",
+    allume: "bouton « Attribuer à un collaborateur » (Will, motif obligatoire)",
+    eteint: "bouton absent",
+  },
+  [CLES_EQUIPE.logoPhoto]: {
+    nom: "Logo Axion-IA.com sur les photos publiées",
+    allume: "logo Axion-IA.com en bas à droite des variantes publiques (10 %)",
+    eteint: "photo sans logo",
+  },
+  [CLES_EQUIPE.antiDoublon]: {
+    nom: "Contrôle anti-doublon",
+    allume: "ressemblance mesurée ; ≥ 30 % ⇒ `noindex` + avertissement",
+    eteint: "aucun calcul, aucun effet",
+  },
+  [CLES_EQUIPE.miniFicheCarte]: {
+    nom: "Petite fiche sur la carte",
+    allume: "petite fiche au survol, au focus, au premier appui",
+    eteint: "carte actuelle",
+  },
+  [CLES_EQUIPE.llmsCollaborateurs]: {
+    nom: "Section « Collaborateurs » du llms.txt",
+    allume: "section « Collaborateurs » du `llms.txt`",
+    eteint: "section absente",
+  },
+  [CLES_EQUIPE.blocRegions]: {
+    nom: "Collaborateurs sur les régions et villes",
+    allume: "régions et villes présentent leurs collaborateurs",
+    eteint: "rien",
+  },
+  [CLES_EQUIPE.chiffresPage]: {
+    nom: "Chiffres de la page",
+    allume: "chiffres de la page en console",
+    eteint: "bloc absent, aucun appel Plausible",
+  },
+  [CLES_EQUIPE.listePourStudio]: {
+    nom: "Liste pour le Studio",
+    allume: "G1 répond",
+    eteint: "503",
+  },
+  [CLES_EQUIPE.etatPostsStudio]: {
+    nom: "État des posts du Studio",
+    allume: "G6 accepte",
+    eteint: "503",
+  },
+  [CLES_EQUIPE.examenPages]: {
+    nom: "Examen des pages avant mise en ligne",
+    allume:
+      "la chaîne d'examen tourne au passage « à valider » et sur « Relancer l'examen » ; la mise en ligne demande une page « prête » (examen frais) ou un forçage",
+    eteint:
+      "aucune tâche, aucun appel ; le bloc de console dit « Examen avant mise en ligne : éteint » ; « Valider et mettre en ligne » marche comme avant",
+  },
+  [CLES_EQUIPE.fenetreRappel]: {
+    nom: "Fenêtre de 4 heures pour rappeler le client",
+    allume:
+      "la fenêtre de 4 heures ouvrées est posée à l'envoi de l'e-mail #7 ; la rubrique « Demandes reçues » montre le compte à rebours et le bouton « J'ai rappelé le client » ; à l'échéance Axion-IA.com reprend la main ; file et pastille de la console",
+    eteint:
+      "aucune fenêtre posée, aucune phrase ajoutée à l'e-mail #7, ni bouton, ni passage de reprise ; la pastille et les textes client restent ceux d'avant",
+  },
+  [CLES_EQUIPE.pageFondateurV2]: {
+    nom: "Page de Williams refaite",
+    allume:
+      "`/fr/equipe/williams` est servie par le gabarit fondateur (blocs affichés seulement s'ils sont renseignés, JSON-LD à jour)",
+    eteint: "page actuelle de Williams, inchangée",
+  },
+  [CLES_EQUIPE.hubsParType]: {
+    nom: "Hubs par type de collaborateur",
+    allume:
+      "`/fr/equipe/<hub>` répond pour chaque type actif (indexable dès 2 personnes publiées, `noindex` à 1) ; lien depuis `/fr/equipe`, plan du site et `llms.txt`",
+    eteint: "aucun hub : `/fr/equipe/<hub>` est une 404, `/fr/equipe` inchangée",
+  },
+  [CLES_EQUIPE.pageRejoindre]: {
+    nom: "Page « Rejoindre l'équipe »",
+    allume:
+      "`/fr/devenir-commercial-ia` est servie par la nouvelle page, avec la carte des régions",
+    eteint: "page actuelle de `/fr/devenir-commercial-ia`, inchangée",
+  },
+};
