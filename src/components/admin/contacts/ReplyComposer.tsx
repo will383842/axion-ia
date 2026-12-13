@@ -14,7 +14,7 @@ import {
 } from "@/features/admin-submissions/reply-actions";
 import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
 import { analyserCorps, corpsEstVide } from "@/lib/email/corps-reponse";
-import { estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
+import { estIssueInconnue, PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 import {
   ecrireBrouillon,
   effacerBrouillon,
@@ -62,6 +62,17 @@ function replyErrorLabel(code: string): string {
   return REPLY_ERROR_LABELS[code] ?? `Échec de l'envoi (${code}).`;
 }
 
+/**
+ * Message de l'aperçu en échec. Un message refusé par le serveur (mise en forme, texte vide)
+ * serait refusé de la même façon à l'envoi : on ne dit alors JAMAIS « l'envoi reste possible ».
+ */
+function messageApercuEnErreur(code: string | null): string {
+  if (code === "corps_invalide" || code === "corps_vide") {
+    return `${replyErrorLabel(code)} Corrigez le message avant d'envoyer.`;
+  }
+  return "Aperçu indisponible pour le moment. Vous pouvez réessayer en modifiant le message.";
+}
+
 const dateParis = (ms: number): string =>
   new Intl.DateTimeFormat("fr-FR", {
     timeZone: "Europe/Paris",
@@ -107,6 +118,8 @@ export function ReplyComposer({
   const [apercuRendu, setApercuRendu] = useState<{
     cle: string;
     html: string | null;
+    /** Code d'erreur du serveur quand l'aperçu a échoué (sinon `null`). */
+    erreur: string | null;
   } | null>(null);
   const [, startTransition] = useTransition();
   const [state, setState] = useState<ReplyUiState>({ phase: "idle" });
@@ -183,18 +196,25 @@ export function ReplyComposer({
     const minuterie = setTimeout(async () => {
       const r = await apercuReponseAction({ submissionId, subject, corps: body }).catch(() => null);
       if (annule) return;
-      setApercuRendu({ cle: cleApercu, html: r && r.ok ? r.html : null });
+      setApercuRendu({
+        cle: cleApercu,
+        html: r && r.ok ? r.html : null,
+        erreur: r && !r.ok ? r.error : null,
+      });
     }, 600);
     return () => {
       annule = true;
       clearTimeout(minuterie);
     };
   }, [open, apercuVide, cleApercu, body, subject, submissionId]);
-  const apercu: { etat: "vide" | "calcul" | "erreur" } | { etat: "pret"; html: string } = apercuVide
+  const apercu:
+    | { etat: "vide" | "calcul" }
+    | { etat: "erreur"; code: string | null }
+    | { etat: "pret"; html: string } = apercuVide
     ? { etat: "vide" }
     : apercuRendu && apercuRendu.cle === cleApercu
       ? apercuRendu.html === null
-        ? { etat: "erreur" }
+        ? { etat: "erreur", code: apercuRendu.erreur }
         : { etat: "pret", html: apercuRendu.html }
       : { etat: "calcul" };
 
@@ -302,6 +322,9 @@ export function ReplyComposer({
   }
 
   const incertain = state.phase === "failed" && estIssueInconnue(state.message);
+  // Le préfixe technique `[issue-inconnue]` sert à la détection, jamais à l'affichage.
+  const messageAffiche =
+    state.phase === "failed" ? state.message.replace(PREFIXE_ISSUE_INCONNUE, "") : "";
 
   return (
     <div
@@ -390,7 +413,7 @@ export function ReplyComposer({
                     {apercu.etat === "calcul"
                       ? "Préparation de l'aperçu…"
                       : apercu.etat === "erreur"
-                        ? "Aperçu indisponible pour le moment. L'envoi reste possible."
+                        ? messageApercuEnErreur(apercu.code)
                         : "L'aperçu apparaîtra ici : c'est l'e-mail tel que la personne le recevra."}
                   </p>
                 )}
@@ -428,8 +451,8 @@ export function ReplyComposer({
           )}
           {state.phase === "failed" && (
             <p role="alert" className="admin-alert admin-alert-error">
-              {incertain ? "Envoi incertain : à vérifier avant de renvoyer. " : ""}
-              {state.message}
+              {incertain ? "Envoi incertain : à vérifier dans ZeptoMail avant de renvoyer. " : ""}
+              {messageAffiche}
             </p>
           )}
 

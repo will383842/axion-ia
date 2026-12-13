@@ -3,7 +3,13 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const submission = {
+const submission: {
+  id: string;
+  locale: string;
+  details: object;
+  contactEmail: string;
+  status: string;
+} = {
   id: "11111111-1111-1111-1111-111111111111",
   locale: "fr",
   details: {},
@@ -44,6 +50,7 @@ vi.mock("@/features/commercial-application/relances-lead-apporteur", () => ({
 
 import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
 import { rendreLiensOuvrables } from "@/lib/email/apercu-lecteur";
+import { jetonOpposition } from "@/server/email/opposition-jeton";
 import { apercuReponseAction, replyToSubmissionAction } from "../reply-actions";
 
 const corps = {
@@ -68,7 +75,10 @@ const corps = {
   ],
 };
 
-beforeEach(() => creer.mockReset().mockResolvedValue({ id: "r1" }));
+beforeEach(() => {
+  creer.mockReset().mockResolvedValue({ id: "r1" });
+  submission.details = {};
+});
 
 describe("apercu = envoi", () => {
   it("le HTML de l'aperçu est celui enregistré pour l'envoi", async () => {
@@ -121,5 +131,32 @@ describe("apercu = envoi", () => {
       bodyMarkdown: "Bonjour **vous**",
     });
     expect(r.ok).toBe(true);
+  });
+});
+
+describe("aperçu d'un candidat apporteur (relecture PR 3580, N8)", () => {
+  it("le lien d'opposition signé est dans l'envoi, jamais dans l'aperçu du navigateur", async () => {
+    submission.details = { unifiedType: "recrutement", subType: "candidature-commerciale" };
+    const jeton = jetonOpposition("test@example.invalid");
+    const envoi = await replyToSubmissionAction({
+      submissionId: submission.id,
+      subject: "Re: votre candidature",
+      corps,
+    });
+    expect(envoi.ok).toBe(true);
+    const html = (creer.mock.calls[0]?.[0] as { data: { bodyHtml: string } }).data.bodyHtml;
+    // Le rendu apporteur porte bien le jeton (sinon ce test ne prouverait rien).
+    expect(html).toContain(encodeURIComponent(jeton));
+
+    const apercu = await apercuReponseAction({
+      submissionId: submission.id,
+      subject: "Re: votre candidature",
+      corps,
+    });
+    expect(apercu.ok).toBe(true);
+    if (apercu.ok) {
+      expect(apercu.html).not.toContain(jeton);
+      expect(apercu.html).not.toContain(encodeURIComponent(jeton));
+    }
   });
 });

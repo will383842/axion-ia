@@ -82,7 +82,7 @@ describe("corps-reponse — schéma strict", () => {
 });
 
 describe("corps-reponse — lien tel que l'éditeur le sérialise", () => {
-  it("accepte les cinq attributs de l'extension Link, dont title: null (relecture #3580, B1)", () => {
+  it("accepte les cinq attributs de l'extension Link, dont title: null (relecture PR 3580, B1)", () => {
     const r = analyserCorps(
       doc(
         para("notre site", [
@@ -129,5 +129,29 @@ describe("corps-reponse — rendu texte et vide", () => {
     const r = analyserCorps(doc({ type: "paragraph" }));
     expect(r.ok).toBe(true);
     if (r.ok) expect(corpsEstVide(r.corps)).toBe(true);
+  });
+});
+
+describe("corps-reponse : puces vides (relecture PR 3580, N6)", () => {
+  const vide = { type: "listItem", content: [{ type: "paragraph" }] };
+
+  it("retire les puces sans texte et garde les autres", () => {
+    const r = analyserCorps(
+      doc({
+        type: "bulletList",
+        content: [vide, { type: "listItem", content: [para("lundi 9 h")] }, vide],
+      }),
+    );
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(corpsEnTexte(r.corps)).toBe("- lundi 9 h");
+  });
+
+  it("supprime une liste dont toutes les puces sont vides", () => {
+    const r = analyserCorps(doc(para("Bonjour"), { type: "bulletList", content: [vide, vide] }));
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.corps.content).toHaveLength(1);
+      expect(corpsEnTexte(r.corps)).toBe("Bonjour");
+    }
   });
 });

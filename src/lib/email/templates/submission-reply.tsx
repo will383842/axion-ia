@@ -79,7 +79,10 @@ function CorpsDocument({ corps }: { corps: CorpsReponse }) {
           <ul key={i} style={{ ...emailStyles.paragraphStyle, paddingLeft: "22px" }}>
             {b.content.map((e, j) => (
               <li key={j} style={{ margin: "0 0 6px 0" }}>
-                {e.content.flatMap((p) => (p.content ?? []).map(rendreEnLigne))}
+                {e.content.flatMap((p, k) => [
+                  ...(k > 0 ? [<br key={`sep-${k}`} />] : []),
+                  ...(p.content ?? []).map((n, m) => rendreEnLigne(n, k * 1000 + m)),
+                ])}
               </li>
             ))}
           </ul>
