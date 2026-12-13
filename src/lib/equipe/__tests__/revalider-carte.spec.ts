@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   revalidatePath: vi.fn(),
   revalidateTag: vi.fn(),
-  purge: vi.fn(async () => ({
+  purge: vi.fn(async (_chemins: string[], ..._reste: unknown[]) => ({
     cheminsRevalides: [],
     urlsPurgees: [],
     edgeConfigure: false,
@@ -23,7 +23,7 @@ describe("revaliderFicheEquipe : étiquette de la carte (G7)", () => {
   it("expire `carte-collaborateurs` et garde les purges de chemins", async () => {
     await revaliderFicheEquipe("alice");
     expect(m.revalidateTag).toHaveBeenCalledWith("carte-collaborateurs", { expire: 0 });
-    const chemins = m.purge.mock.calls[0]![0] as string[];
+    const chemins = m.purge.mock.calls[0]![0];
     expect(chemins).toEqual(
       expect.arrayContaining(["/fr/equipe/alice", "/fr/equipe", "/fr/equipe/hub-x"]),
     );
