@@ -230,8 +230,13 @@ export interface ResumeEtatPlan {
 }
 
 export function resumeVide(r: ResumeEtatPlan): boolean {
-  return r.reportes === 0 && r.perimes === 0 && r.bloques === 0 && r.enReprise === 0 &&
-    r.fileRelectureTotale === undefined;
+  return (
+    r.reportes === 0 &&
+    r.perimes === 0 &&
+    r.bloques === 0 &&
+    r.enReprise === 0 &&
+    r.fileRelectureTotale === undefined
+  );
 }
 
 /**

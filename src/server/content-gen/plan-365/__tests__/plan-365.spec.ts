@@ -125,7 +125,7 @@ describe("tickPlan365", () => {
   });
 
   it("10 jobs hors plan en attente : le tick enfile et une seule alerte « file » part", async () => {
-    const alertes: Array<{ signature: string; fileRelectureTotale?: number }> = [];
+    const alertes: Array<{ signature: string; fileRelectureTotale?: number | undefined }> = [];
     let derniere: string | null = null;
     const enfiler = vi.fn(async () => "enfile" as const);
     const { p } = ports({
