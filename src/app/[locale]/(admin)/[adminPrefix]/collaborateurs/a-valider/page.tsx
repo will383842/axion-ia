@@ -6,6 +6,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
@@ -229,13 +230,13 @@ export default async function AValiderPage({
                   <li>{phraseAccordPublication(m)}</li>
                   {m.apporteurReseauId ? (
                     <li>
-                      {phraseRegistre(registre, valideSurJustificatif)}
                       {registre?.etat === "introuvable" && valideSurJustificatif ? (
-                        <span
-                          aria-hidden="true"
-                          className="ml-1 inline-block size-2 rounded-full bg-green-600"
-                        />
-                      ) : null}
+                        <AdminBadge tone="success" dot>
+                          {phraseRegistre(registre, valideSurJustificatif)}
+                        </AdminBadge>
+                      ) : (
+                        phraseRegistre(registre)
+                      )}
                     </li>
                   ) : null}
                   <li>
