@@ -110,7 +110,7 @@ export default async function About({ params }: Props) {
       : "Axion-IA.com — Operational B2B AI consultancy (serving all of France)",
     description: isFr
       ? "Axion-IA.com est une start-up française de l’IA en entreprise. Ses collaborateurs interviennent partout en France auprès des entreprises, associations et collectivités : audits, formations, mise en place de l’IA, coaching et sites web augmentés."
-      : "Axion-IA.com is an operational AI consultancy serving the whole of France — including Paris and the Île-de-France region — for small and medium-sized businesses: audits, training, implementations, 1-to-1 coaching and AI-augmented websites.",
+      : "Axion-IA.com is an operational AI consultancy serving the whole of France — including Paris and the Île-de-France region — for businesses, non-profits and public bodies: audits, training, implementations, 1-to-1 coaching and AI-augmented websites.",
     areaServed: { type: "AdministrativeArea", name: "France" },
     address: { country: "FR" },
   });
@@ -162,7 +162,7 @@ export default async function About({ params }: Props) {
           id: "siege",
           question: "Où intervient Axion-IA.com ?",
           answer:
-            "Axion-IA.com est un spécialiste français de l'IA opérationnelle, qui intervient partout en France — notamment à Paris et en Île-de-France — auprès des entreprises, associations et collectivités. L'adresse du siège figure dans les mentions légales.",
+            "Axion-IA.com est un spécialiste français de l'IA opérationnelle, qui intervient partout en France, outre-mer compris, et pour les entreprises françaises à l'étranger ; en français ou en anglais — notamment à Paris et en Île-de-France — auprès des entreprises, associations et collectivités. L'adresse du siège figure dans les mentions légales.",
         },
         {
           id: "couverture-paris",
@@ -231,13 +231,13 @@ export default async function About({ params }: Props) {
           id: "definition",
           question: "What is Axion-IA.com?",
           answer:
-            "Axion-IA.com is an operational artificial-intelligence consultancy based in France. It supports small and medium-sized businesses on AI audits, training, production AI implementation, 1-to-1 coaching and AI-augmented websites, with a focus on concrete, measurable results.",
+            "Axion-IA.com is an operational artificial-intelligence consultancy based in France. It supports businesses, non-profits and public bodies on AI audits, training, production AI implementation, 1-to-1 coaching and AI-augmented websites, with a focus on concrete, measurable results.",
         },
         {
           id: "siege",
           question: "Where does Axion-IA.com operate?",
           answer:
-            "Axion-IA.com is a French operational AI consultancy serving the whole of France — including Paris and the Île-de-France region — for small and medium-sized businesses. The registered address is given in the legal notice.",
+            "Axion-IA.com is a French operational AI consultancy serving the whole of France, overseas territories included, and French companies abroad, in French or English — including Paris and the Île-de-France region — for businesses, non-profits and public bodies. The registered address is given in the legal notice.",
         },
         {
           id: "couverture-paris",

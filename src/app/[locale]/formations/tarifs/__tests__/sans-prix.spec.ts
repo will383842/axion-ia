@@ -22,6 +22,18 @@ describe("/formations/tarifs", () => {
     expect(src).not.toMatch(/\d[  ]?€/);
   });
 
+  it("garde une méta-description de 158 signes au plus, suffixe Qualiopi compris", () => {
+    const m = src.match(/description: `([^`]*)\$\{qualiopiSuffix\}`/);
+    expect(m).not.toBeNull();
+    const base = (m as RegExpMatchArray)[1]!.replace(
+      "${EFFECTIF_PLAGE_FR}",
+      "de 2 à 15 stagiaires par session",
+    );
+    const suffixe = " Financement : solutions indiquées au premier échange.";
+    expect((base + suffixe).length).toBeLessThanOrEqual(158);
+    expect(base).not.toContain("de de");
+  });
+
   it("dit « sur devis » et envoie vers un premier échange gratuit, sans durée", () => {
     expect(src).toMatch(/sur devis/i);
     expect(src).toContain("/appel");

@@ -55,7 +55,7 @@ export async function generateMetadata({
     locale,
     path: "/formations/tarifs",
     title: "Tarifs des formations IA en entreprise",
-    description: `Formations IA intra-entreprise, sur devis, pour un groupe de ${EFFECTIF_PLAGE_FR} : jamais par personne. Offres générales, par métier, par secteur. Devis après un premier échange gratuit.${qualiopiSuffix}`,
+    description: `Formations IA en entreprise sur devis, ${EFFECTIF_PLAGE_FR}. Devis après un échange gratuit.${qualiopiSuffix}`,
   });
 }
 
