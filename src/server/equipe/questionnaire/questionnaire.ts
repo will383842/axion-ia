@@ -147,10 +147,70 @@ export interface Lieu {
   departementAPreciser?: boolean;
 }
 
+const sansAccent = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+/** Clé de comparaison d'un nom de commune : sans accent, sans casse, sans tiret ni apostrophe, « St » → « saint ». */
+function cleCommune(t: string): string {
+  return sansAccent(t)
+    .toLowerCase()
+    .replace(/[’'-]/g, " ")
+    .replace(/\bst\b/g, "saint")
+    .replace(/\bste\b/g, "sainte")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** « Lyon 3e », « Paris 15 », « Marseille 8ème arrondissement » → la commune (« Lyon », « Paris », « Marseille »). */
+function communeDeLaSaisie(saisie: string): string {
+  return saisie
+    .trim()
+    .replace(/\s+\d{1,2}\s*(?:er|e|ème|eme|è)?(?:\s+arr(?:ondissement|\.)?)?$/i, "")
+    .trim();
+}
+
+/**
+ * Écritures à essayer côté base (la comparaison `insensitive` de Postgres ne gomme pas les accents) :
+ * la saisie, sans accent, avec les accents les plus courants, tirets ou espaces. On refiltre ensuite sur `cleCommune`.
+ */
+function variantesNom(nom: string): string[] {
+  const bases = new Set([nom, sansAccent(nom)]);
+  const sortie = new Set<string>(bases);
+  const accenter = (t: string, lettre: string, min: string, maj: string, parPosition: boolean) => {
+    const re = new RegExp(lettre, "gi");
+    const remplacer = (c: string) => (c === c.toUpperCase() ? maj : min);
+    sortie.add(t.replace(re, remplacer));
+    if (!parPosition) return;
+    // Une seule lettre accentuée à la fois (« Saint-Etienne » → « Saint-Étienne »), huit positions au plus.
+    let n = 0;
+    for (const m of t.matchAll(re)) {
+      if (n++ >= 8) break;
+      const i = m.index ?? 0;
+      sortie.add(t.slice(0, i) + remplacer(m[0]) + t.slice(i + 1));
+    }
+  };
+  for (const b of bases) {
+    accenter(b, "e", "é", "É", true);
+    accenter(b, "e", "è", "È", true);
+    accenter(b, "e", "ê", "Ê", false);
+    accenter(b, "i", "î", "Î", false);
+    accenter(b, "o", "ô", "Ô", false);
+    accenter(b, "a", "â", "Â", false);
+    accenter(b, "c", "ç", "Ç", false);
+  }
+  for (const v of [...sortie]) {
+    sortie.add(v.replace(/ /g, "-"));
+    sortie.add(v.replace(/-/g, " "));
+  }
+  return [...sortie];
+}
+
 /**
  * Ville ou département reconnus par leur nom ; sinon libellé seul, sans coordonnées (jamais d'adresse).
  * Ordre : `City` (communes de 5 000 habitants et plus), puis `CommuneGeo` (toutes les communes), puis
- * les départements. Homonymes : texte libre et `departementAPreciser`, jamais un département choisi au hasard.
+ * les départements. `City` ne contient que les communes de 5 000 habitants et plus : une ville trouvée
+ * dans `City` est donc AUSSI cherchée dans `CommuneGeo`, car une petite commune du même nom dans un autre
+ * département rend le choix ambigu. Homonymes : texte libre et `departementAPreciser`, jamais un
+ * département choisi au hasard. Accents, casse, tirets et arrondissements (« Lyon 3e ») sont tolérés.
  */
 export async function resoudreLieu(
   tx: Tx,
@@ -164,13 +224,33 @@ export async function resoudreLieu(
     latitude: null,
     longitude: null,
   };
-  const villes = await tx.city.findMany({
-    where: { name: { equals: saisie, mode: "insensitive" } },
-    select: { slug: true, name: true, departmentCode: true, latitude: true, longitude: true },
-    take: 2,
-  });
+  const commune = communeDeLaSaisie(saisie);
+  const cle = cleCommune(commune);
+  const noms = variantesNom(commune).map((n) => ({ equals: n, mode: "insensitive" as const }));
+  const memeNom = <T extends { name?: string; nom?: string }>(rows: T[] | undefined): T[] =>
+    (rows ?? []).filter((r) => cleCommune(r.name ?? r.nom ?? "") === cle);
+
+  const villes = memeNom(
+    await tx.city.findMany({
+      where: { OR: noms.map((name) => ({ name })) },
+      select: { slug: true, name: true, departmentCode: true, latitude: true, longitude: true },
+      take: 10,
+    }),
+  );
+  const communes = memeNom(
+    await tx.communeGeo.findMany({
+      where: { OR: noms.map((nom) => ({ nom })) },
+      select: { nom: true, departement: true, latitude: true, longitude: true },
+      take: 10,
+    }),
+  );
+  if (villes.length > 1) return { ...libre, departementAPreciser: true };
   if (villes.length === 1) {
     const v = villes[0]!;
+    // Une commune du même nom dans un autre département (petite commune absente de `City`) : ambigu.
+    if (communes.some((c) => c.departement !== v.departmentCode)) {
+      return { ...libre, departementAPreciser: true };
+    }
     if (masquerVille) {
       // G7 : ville non affichée (apporteur sans « Afficher ma ville ») : centre du DÉPARTEMENT, jamais la ville.
       const dep = await tx.city.findMany({
@@ -197,13 +277,10 @@ export async function resoudreLieu(
       communeNom: v.name,
     };
   }
-  if (villes.length > 1) return { ...libre, departementAPreciser: true };
-  const communes = await tx.communeGeo.findMany({
-    where: { nom: { equals: saisie, mode: "insensitive" } },
-    select: { nom: true, departement: true, latitude: true, longitude: true },
-    take: 2,
-  });
-  if (communes.length === 1) {
+  if (communes.length > 0) {
+    if (new Set(communes.map((c) => c.departement)).size > 1) {
+      return { ...libre, departementAPreciser: true };
+    }
     const c = communes[0]!;
     return {
       citySlug: null,
@@ -214,7 +291,6 @@ export async function resoudreLieu(
       communeNom: c.nom,
     };
   }
-  if (communes.length > 1) return { ...libre, departementAPreciser: true };
   const dep = await tx.city.findMany({
     where: { departmentName: { equals: saisie, mode: "insensitive" } },
     select: { departmentName: true, departmentCode: true, latitude: true, longitude: true },
@@ -361,7 +437,7 @@ export async function soumettreQuestionnaire(
         // G7 : une fiche d'apporteur dont la ville n'est pas affichée n'enregistre que le centre du département.
         const {
           communeNom,
-          departementAPreciser: _aPreciser,
+          departementAPreciser: _aPreciser, // remonté par la console « À valider » (lieu sans département)
           ...lieu
         } = await resoudreLieu(
           tx,

@@ -294,6 +294,85 @@ describe("soumettreQuestionnaire", () => {
     expect(b.departmentCode).toBeNull();
     expect(b.departementAPreciser).toBe(true);
   });
+  it("City ne suffit pas : une autre commune du même nom ailleurs → département à préciser", async () => {
+    m.city.findMany.mockResolvedValueOnce([
+      {
+        slug: "saint-pierre",
+        name: "Saint-Pierre",
+        departmentCode: "974",
+        latitude: 1,
+        longitude: 1,
+      },
+    ]);
+    m.geo.findMany.mockResolvedValueOnce([
+      { nom: "Saint-Pierre", departement: "974", latitude: 1, longitude: 1 },
+      { nom: "Saint-Pierre", departement: "67", latitude: 2, longitude: 2 },
+    ]);
+    const r = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "Saint-Pierre");
+    expect(r).toMatchObject({ citySlug: null, departmentCode: null, departementAPreciser: true });
+  });
+  it("City + même commune dans CommuneGeo (même département) : ville retenue", async () => {
+    m.city.findMany.mockResolvedValueOnce([
+      { slug: "annecy", name: "Annecy", departmentCode: "74", latitude: 45.9, longitude: 6.12 },
+    ]);
+    m.geo.findMany.mockResolvedValueOnce([
+      { nom: "Annecy", departement: "74", latitude: 45.9, longitude: 6.12 },
+    ]);
+    const r = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "annecy");
+    expect(r).toMatchObject({ citySlug: "annecy", departmentCode: "74" });
+    expect(r.departementAPreciser).toBeUndefined();
+  });
+  it("accents : « Saint-Etienne » retrouve « Saint-Étienne » ; Corse (2A) et Réunion (974)", async () => {
+    m.city.findMany.mockResolvedValueOnce([
+      {
+        slug: "saint-etienne",
+        name: "Saint-Étienne",
+        departmentCode: "42",
+        latitude: 45.43,
+        longitude: 4.39,
+      },
+    ]);
+    const a = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "Saint-Etienne");
+    expect(a).toMatchObject({ citySlug: "saint-etienne", departmentCode: "42" });
+    const demande = m.city.findMany.mock.calls.at(-1)![0].where.OR as Array<{
+      name: { equals: string };
+    }>;
+    expect(demande.map((c) => c.name.equals)).toContain("Saint-Étienne");
+    m.city.findMany.mockResolvedValueOnce([
+      { slug: "ajaccio", name: "Ajaccio", departmentCode: "2A", latitude: 41.9, longitude: 8.7 },
+    ]);
+    expect(
+      await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "Ajaccio"),
+    ).toMatchObject({ departmentCode: "2A", locationLabel: "Ajaccio (2A)" });
+    m.city.findMany.mockResolvedValueOnce([]);
+    m.geo.findMany.mockResolvedValueOnce([
+      { nom: "Cilaos", departement: "974", latitude: -21.1, longitude: 55.47 },
+    ]);
+    expect(
+      await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "Cilaos"),
+    ).toMatchObject({ departmentCode: "974", citySlug: null });
+  });
+  it("arrondissements : « Lyon 3e », « Paris 15 », « Marseille 8ème arrondissement » → la commune", async () => {
+    for (const [saisie, nom, dep] of [
+      ["Lyon 3e", "Lyon", "69"],
+      ["Paris 15", "Paris", "75"],
+      ["Marseille 8ème arrondissement", "Marseille", "13"],
+    ] as const) {
+      m.city.findMany.mockResolvedValueOnce([
+        { slug: nom.toLowerCase(), name: nom, departmentCode: dep, latitude: 1, longitude: 1 },
+      ]);
+      const r = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, saisie);
+      expect(r).toMatchObject({ departmentCode: dep, locationLabel: `${nom} (${dep})` });
+    }
+  });
+  it("lieu inconnu : texte libre, ni département ni coordonnées", async () => {
+    m.city.findMany.mockResolvedValue([]);
+    m.geo.findMany.mockResolvedValue([]);
+    const r = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "Atlantide");
+    expect(r).toMatchObject({ citySlug: null, departmentCode: null, latitude: null });
+    m.city.findMany.mockReset();
+    m.geo.findMany.mockReset();
+  });
   it("trace un consentement par case cochée (photo, LinkedIn)", async () => {
     await soumettreQuestionnaire(
       entree({

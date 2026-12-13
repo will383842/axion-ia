@@ -96,7 +96,7 @@ describe("generateMetadata fiche v2", () => {
   it("méta mot pour mot, ≤ 155 caractères", async () => {
     const m = await meta();
     expect(m.description).toBe(
-      "Camille, collaboratrice du réseau Axion-IA.com à Lyon, Rhône (69), Auvergne-Rhône-Alpes : son parcours, les secteurs qu'elle connaît.",
+      "Camille, collaboratrice du réseau Axion-IA.com à Lyon, Rhône : son parcours, les secteurs qu'elle connaît et comment joindre Axion-IA.com.",
     );
     expect(m.description!.length).toBeLessThanOrEqual(155);
   });
@@ -115,7 +115,7 @@ describe("generateMetadata fiche v2", () => {
       membre({ categoryAnswers: { commun: { presenteeComme: "autre" }, categorie: {} } }),
     );
     expect(m.description).toMatch(
-      /^Camille, du réseau des collaborateurs d'Axion-IA\.com à Lyon, Rhône \(69\), Auvergne-Rhône-Alpes : /,
+      /^Camille, du réseau des collaborateurs d'Axion-IA\.com à Lyon, Rhône (?:\(69\), Auvergne-Rhône-Alpes )?: /,
     );
     expect(m.description!.length).toBeLessThanOrEqual(155);
   });

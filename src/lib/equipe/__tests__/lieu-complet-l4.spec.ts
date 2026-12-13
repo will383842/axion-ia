@@ -24,14 +24,15 @@ describe("L4 : lieu complet (ville, département, région)", () => {
     expect(seul).toContain("Loire-Atlantique");
     expect(seul).not.toContain("Pays de la Loire");
   });
-  it("titre ≤ 60 avec le département ; méta ≤ 155 avec département et région, sans mot coupé", () => {
+  it("titre ≤ 60 avec le département ; méta ≤ 155 avec département et appel à l'action, sans mot coupé", () => {
     const t = titreFicheV2(nantes);
     expect(t.length).toBeLessThanOrEqual(60);
     expect(t).toContain("Loire-Atlantique");
     const m = metaFicheV2(nantes);
     expect(m.length).toBeLessThanOrEqual(155);
-    expect(m).toContain("Loire-Atlantique (44)");
-    expect(m).toContain("Pays de la Loire");
+    // Trop long avec la région : on retire la région et le « (44) », jamais l'appel à l'action.
+    expect(m).toContain("Loire-Atlantique");
+    expect(m).toContain("et comment joindre Axion-IA.com");
     expect(m.endsWith(".")).toBe(true);
     const longue = metaFicheV2({
       ...nantes,
@@ -77,5 +78,81 @@ describe("L4 : lieu complet (ville, département, région)", () => {
       "France",
     ]);
     expect(JSON.stringify(noeud)).not.toContain("PostalAddress");
+  });
+
+  it("JSON-LD ville masquée : pas de City, pas de région fuyante dans areaServed, département seul", () => {
+    const fiche = {
+      ...masquee,
+      slug: "camille-loire-atlantique",
+      categorie: "apporteur",
+      fonction: "x",
+      reponseQui: "y",
+      afficherSurCarte: false,
+    } as never;
+    const noeud = buildPersonCollaborateurJsonLd(fiche, {
+      v2: { secteurs: [], langues: [] },
+      liens: {},
+    } as never) as Record<string, unknown>;
+    const texte = JSON.stringify(noeud);
+    expect(texte).not.toContain('"City"');
+    expect(texte).not.toContain("Nantes");
+    expect(texte).not.toContain("Pays de la Loire");
+    const zones = (noeud.areaServed as Array<{ name: string }>).map((z) => z.name);
+    expect(zones).toContain("Loire-Atlantique");
+    expect(zones).not.toContain("Pays de la Loire");
+  });
+  it("Corse : Ajaccio → 2A Corse-du-Sud, région Corse", () => {
+    expect(libelleLieuComplet("Ajaccio", "2A")).toBe("Ajaccio, Corse-du-Sud (2A), Corse");
+    expect(nomRegionDuDepartement("2B")).toBe("Corse");
+  });
+  it("outre-mer : 974 La Réunion", () => {
+    expect(libelleLieuComplet("Saint-Denis", "974")).toContain("La Réunion (974)");
+    expect(nomRegionDuDepartement("974")).toBe("La Réunion");
+  });
+  it("arrondissements : Paris, Lyon, Marseille ont leur département et leur région", () => {
+    expect(libelleLieuComplet("Paris", "75")).toBe("Paris (75), Île-de-France");
+    expect(libelleLieuComplet("Lyon", "69")).toBe("Lyon, Rhône (69), Auvergne-Rhône-Alpes");
+    expect(libelleLieuComplet("Marseille", "13")).toBe(
+      "Marseille, Bouches-du-Rhône (13), Provence-Alpes-Côte d'Azur",
+    );
+  });
+  it("homonyme dans phraseLieu : sans département, aucune région n'est inventée", () => {
+    const p = phraseLieu("Camille", { ville: "Saint-Pierre", departement: null }) ?? "";
+    expect(p).toContain("Saint-Pierre");
+    expect(p).not.toMatch(/\(\d|Région|Auvergne|Grand Est/);
+  });
+  it("département inconnu : omis, jamais inventé", () => {
+    expect(libelleLieuComplet("Nantes", "99")).toBe("Nantes");
+    expect(phraseLieu("Camille", { ville: "Nantes", departement: "99" })).toContain(
+      "Nantes et intervient",
+    );
+  });
+  it("méta : le dernier repli est borné à ~158 signes, sans mot coupé", () => {
+    const m = metaFicheV2({
+      nom: "Marie-Charlotte-Anne-Sophie",
+      accord: "f",
+      ville: "Saint-Germain-en-Laye-sur-Seine-et-Marne-la-Vallée-des-Hauts",
+      departement: "78",
+    });
+    expect(m.length).toBeLessThanOrEqual(158);
+    expect(m.endsWith(".")).toBe(true);
+    expect(m).toContain("Saint-Germain-en-Laye-sur-Seine-et-Marne-la-Vallée-des-Hauts");
+    expect(m.endsWith(" : son parcours.")).toBe(true);
+  });
+  it("méta : Lyon garde l'appel à l'action, sans la région", () => {
+    const m = metaFicheV2({ nom: "Camille", accord: "f", ville: "Lyon", departement: "69" });
+    expect(m).toContain("et comment joindre Axion-IA.com");
+    expect(m.length).toBeLessThanOrEqual(155);
+  });
+  it("méta longue : jamais coupée au milieu d'un mot", () => {
+    const m = metaFicheV2({
+      nom: "Marie-Charlotte",
+      accord: "m",
+      ville: "Saint-Germain-en-Laye-sur-Seine",
+      departement: "78",
+    });
+    expect(m.length).toBeLessThanOrEqual(155);
+    expect(m.endsWith(".")).toBe(true);
+    expect(m).toMatch(/connaît\.$/);
   });
 });
