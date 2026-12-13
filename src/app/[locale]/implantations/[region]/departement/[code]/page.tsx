@@ -102,7 +102,7 @@ export default async function DepartementPage({ params }: Props) {
 
   const { code, region } = r;
   const zone = collaborateursDuDepartement(await lireMembres(), code);
-  // `zone` est toujours rendue pour un code validé par `resoudre` (pas de 404 possible ici).
+  if (!zone) notFound();
   const nom = nomDepartementAffiche(code);
   const path = `/implantations/${region.slug}/departement/${code.toLowerCase()}`;
   const url = `${SITE_URL}/fr${path}`;
