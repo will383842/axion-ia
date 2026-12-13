@@ -28,7 +28,7 @@ describe("EditeurReponse", () => {
     await waitFor(() => expect(screen.getByText("Bonjour")).toBeTruthy());
   });
 
-  it("le bouton actif garde sa classe de base et prend le gras (relecture #3580, N1)", () => {
+  it("le bouton actif garde sa classe de base et prend le gras (relecture PR 3580, N1)", () => {
     expect(classeBouton(false)).toBe("admin-button-ghost");
     expect(classeBouton(true)).toBe("admin-button-ghost font-semibold underline");
   });
