@@ -15,14 +15,21 @@ import { decryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
 export type ReponseEnvoyeeLue = {
   repliedAt: Date;
   sentAt: Date | null;
+  toEmail: string;
   subject: string;
   bodyText: string;
   deliveryStatus: string;
+  failedAt: Date | null;
   internalNote: string | null;
+  livraisonEvenement: string | null;
+  livraisonLe: Date | null;
+  livraisonMotif: string | null;
 };
 
 export type ReponseRecueLue = {
   receivedAt: Date;
+  /** Empreinte de l'expéditeur : jamais exportée, sert à comparer à celle de la personne. */
+  fromEmailHash: string;
   subject: string;
   excerpt: string | null;
   corpsChiffre: string | null;
@@ -33,15 +40,21 @@ export type ReponseRecueLue = {
 export type ReponseEnvoyeeExportee = {
   ecritLe: Date;
   envoyeLe: Date | null;
+  adresseDestinataire: string;
   objet: string;
   texte: string;
   etat: string;
+  echecLe: Date | null;
+  livraisonEvenement: string | null;
+  livraisonLe: Date | null;
+  livraisonMotif: string | null;
   noteInterne: string | null;
 };
 
 export type ReponseRecueExportee = {
   recueLe: Date;
-  objet: string;
+  /** `null` si la réponse vient d'une autre adresse que la vôtre (rattachée à votre demande). */
+  objet: string | null;
   /** Extrait court (règle d'avant L5b), toujours rendu s'il existe. */
   extrait: string | null;
   /** Texte entier déchiffré ; `null` si rien n'est gardé ou si le texte est illisible. */
@@ -49,7 +62,15 @@ export type ReponseRecueExportee = {
   reponseAutomatique: boolean;
   /** Nombre de pièces jointes (le nombre seulement : elles ne sont pas copiées). */
   piecesJointes: number | null;
+  /** Présente seulement si la réponse vient d'une autre adresse que la vôtre. */
+  mention?: string;
 };
+
+export const MENTION_AUTRE_ADRESSE = "réponse d'une autre adresse rattachée à votre demande";
+
+const AVERTISSEMENT_AUTRE_ADRESSE =
+  "reponsesRecues : une ou plusieurs réponses viennent d'une autre adresse que la vôtre, rattachées à votre demande ; " +
+  "leur contenu n'est pas rendu ici. Écrivez à contact@axion-ia.com pour une vérification manuelle.";
 
 const AVERTISSEMENT_ILLISIBLE =
   "reponsesRecues : le texte d'une ou plusieurs de vos réponses est illisible au moment de l'export — " +
@@ -72,19 +93,42 @@ export function exporterReponsesEnvoyees(
   return lignes.map((r) => ({
     ecritLe: r.repliedAt,
     envoyeLe: r.sentAt,
+    adresseDestinataire: r.toEmail,
     objet: r.subject,
     texte: r.bodyText,
     etat: r.deliveryStatus,
+    echecLe: r.failedAt,
+    livraisonEvenement: r.livraisonEvenement,
+    livraisonLe: r.livraisonLe,
+    livraisonMotif: r.livraisonMotif,
     noteInterne: r.internalNote,
   }));
 }
 
-export function exporterReponsesRecues(lignes: readonly ReponseRecueLue[]): {
+export function exporterReponsesRecues(
+  lignes: readonly ReponseRecueLue[],
+  lookupHash: string | null,
+): {
   reponses: ReponseRecueExportee[];
   avertissements: string[];
 } {
   let illisible = false;
-  const reponses = lignes.map((r) => {
+  let autreAdresse = false;
+  const reponses = lignes.map((r): ReponseRecueExportee => {
+    // Une réponse rattachée à la fiche par en-tête peut venir d'une autre
+    // adresse : son contenu n'est pas celui de cette personne.
+    if (lookupHash == null || r.fromEmailHash !== lookupHash) {
+      autreAdresse = true;
+      return {
+        recueLe: r.receivedAt,
+        objet: null,
+        extrait: null,
+        texte: null,
+        reponseAutomatique: r.auto,
+        piecesJointes: null,
+        mention: MENTION_AUTRE_ADRESSE,
+      };
+    }
     const lu = lireTexte(r.corpsChiffre);
     const extrait = lireTexte(r.excerpt);
     if (lu.illisible || extrait.illisible) illisible = true;
@@ -97,5 +141,9 @@ export function exporterReponsesRecues(lignes: readonly ReponseRecueLue[]): {
       piecesJointes: r.piecesJointes,
     };
   });
-  return { reponses, avertissements: illisible ? [AVERTISSEMENT_ILLISIBLE] : [] };
+  const avertissements = [
+    ...(illisible ? [AVERTISSEMENT_ILLISIBLE] : []),
+    ...(autreAdresse ? [AVERTISSEMENT_AUTRE_ADRESSE] : []),
+  ];
+  return { reponses, avertissements };
 }

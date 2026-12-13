@@ -647,6 +647,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       orderBy: { receivedAt: "desc" },
       select: {
         receivedAt: true,
+        fromEmailHash: true,
         subject: true,
         excerpt: true,
         corpsChiffre: true,
@@ -655,7 +656,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       },
     }),
   );
-  const reponsesRecues = exporterReponsesRecues(reponsesRecuesLues);
+  const reponsesRecues = exporterReponsesRecues(reponsesRecuesLues, lookupHash);
   avertissements.push(...reponsesRecues.avertissements);
   const reponsesEnvoyees = exporterReponsesEnvoyees(
     idsFiches.length > 0
@@ -667,10 +668,15 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             select: {
               repliedAt: true,
               sentAt: true,
+              toEmail: true,
               subject: true,
               bodyText: true,
               deliveryStatus: true,
+              failedAt: true,
               internalNote: true,
+              livraisonEvenement: true,
+              livraisonLe: true,
+              livraisonMotif: true,
             },
           }),
         )
