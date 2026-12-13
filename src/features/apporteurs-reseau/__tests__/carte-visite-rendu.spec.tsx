@@ -93,6 +93,22 @@ describe.skipIf(!dispo)("rendu réel de la carte", () => {
       const { data, w, h } = await rasteriser(await rendreCartePdf(modele(cle), "verso"), 1, 300);
       const r = jsQR(new Uint8ClampedArray(data), w, h);
       expect(r?.data).toBe(URL_QR);
+      // côté du QR mesuré sur le rendu (motifs de repérage) : au moins 20 mm
+      const L = r!.location;
+      const cotePx = Math.hypot(
+        L.topRightCorner.x - L.topLeftCorner.x,
+        L.topRightCorner.y - L.topLeftCorner.y,
+      );
+      expect((cotePx / 300) * 25.4).toBeGreaterThanOrEqual(20);
     },
   );
+  it("verso : le QR reste décodable réduit à ~150 dpi (scan moins parfait)", async () => {
+    const { data, w, h } = await rasteriser(
+      await rendreCartePdf(modele("neutre"), "verso"),
+      1,
+      150,
+    );
+    const r = jsQR(new Uint8ClampedArray(data), w, h);
+    expect(r?.data).toBe(URL_QR);
+  });
 });

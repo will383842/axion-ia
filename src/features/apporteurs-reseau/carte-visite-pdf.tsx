@@ -124,11 +124,11 @@ function Logo({ variante, largeur }: { variante: "blanc" | "couleur"; largeur: n
   );
 }
 
-/** QR vectoriel : modules sombres fusionnés par plages d'une ligne ; `calme` modules de silence + le liseré blanc de la boîte. */
+/** QR vectoriel : modules sombres fusionnés par plages d'une ligne ; `calme` = 2 modules de silence + le liseré blanc de la boîte. */
 function CodeQr({ url, cote, couleur }: { url: string; cote: number; couleur: string }) {
   const qr = QRCode.create(url, { errorCorrectionLevel: "M" });
   const n = qr.modules.size;
-  const calme = 1;
+  const calme = 2;
   const total = n + 2 * calme;
   const rects: { x: number; y: number; w: number }[] = [];
   for (let y = 0; y < n; y++) {
@@ -480,7 +480,7 @@ const LARGEUR_MOT_MM = 24.6;
 function Verso({ m }: { m: ModeleCarte }) {
   const p = m.palette;
   const pos = { position: "absolute" as const };
-  const cote = 21.6; // QR dans sa boîte blanche de 26 mm (liseré 2,2 mm)
+  const cote = 26; // QR (zone de silence de 2 modules comprise) dans sa boîte blanche de 28 mm (liseré 1 mm)
   const [premier = "", ...reste] = m.phrase.split(" ");
   // « Transformez votre / entreprise / par l'IA » : coupes fixes, comme la maquette.
   const fin = reste.join(" ");
@@ -572,7 +572,7 @@ function Verso({ m }: { m: ModeleCarte }) {
           {m.marque}
         </Text>
       </View>
-      {/* QR : boîte blanche de 26 mm, angles de 2,5 mm, ombre teintée ; pastille inclinée de 3° dessous. */}
+      {/* QR : boîte blanche de 28 mm, angles de 2,5 mm, ombre teintée ; pastille inclinée de 3° dessous. */}
       <Svg viewBox={`0 0 ${W} ${H}`} style={{ ...pos, left: 0, top: 0, width: W, height: H }}>
         <Ombre
           couleur={p.vif}
@@ -583,18 +583,18 @@ function Verso({ m }: { m: ModeleCarte }) {
           dessin={(g, fill, o) => (
             <Rect
               x={cx(52.5) - mm(g)}
-              y={cx(8) - mm(g)}
-              width={mm(26 + 2 * g)}
-              height={mm(26 + 2 * g)}
+              y={cx(6) - mm(g)}
+              width={mm(28 + 2 * g)}
+              height={mm(28 + 2 * g)}
               rx={mm(2.5 + g)}
               fill={fill}
               fillOpacity={o}
             />
           )}
         />
-        <Rect x={cx(52.5)} y={cx(8)} width={mm(26)} height={mm(26)} rx={mm(2.5)} fill="#ffffff" />
+        <Rect x={cx(52.5)} y={cx(6)} width={mm(28)} height={mm(28)} rx={mm(2.5)} fill="#ffffff" />
       </Svg>
-      <View style={{ ...pos, left: cx(52.5) + mm(2.2), top: cx(8) + mm(2.2) }}>
+      <View style={{ ...pos, left: cx(52.5) + mm(1), top: cx(6) + mm(1) }}>
         <CodeQr url={m.urlQr} cote={cote} couleur="#14100e" />
       </View>
       <View

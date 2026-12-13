@@ -6,6 +6,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: { teamMember: { findUnique: h.membre } 
 vi.mock("@/lib/equipe/collaborateurs", () => ({ resoudreFicheEquipe: h.fiche }));
 
 import { lireContexteCarte } from "../carte-visite-donnees";
+import { apparenceCarte } from "../carte-visite-palettes";
 
 const REPLI = { pageEnLigne: false, palette: null, accordPage: "n" };
 const reponses = (commun: Record<string, unknown>) => ({ commun, categorie: {} });
@@ -42,6 +43,18 @@ describe("lireContexteCarte", () => {
     h.membre.mockResolvedValue({ slug: "a-1", categoryAnswers: reponses({}) });
     h.fiche.mockResolvedValue({ type: "membre", membre: { slug: "a-1", category: "apporteur" } });
     expect((await lireContexteCarte("id")).accordPage).toBe("n");
+  });
+  it("palette renseignée mais accordPage « n » : apparenceCarte s'appuie sur la palette seule", () => {
+    expect(apparenceCarte({ palette: "collaboratrice", accordPage: "n" }, null)).toMatchObject({
+      cle: "collaboratrice",
+      accord: "f",
+      connu: true,
+    });
+    expect(apparenceCarte({ palette: "collaborateur", accordPage: "n" }, "f")).toMatchObject({
+      cle: "collaborateur",
+      accord: "m",
+      connu: true,
+    });
   });
   it("pas de fiche, ou erreur Prisma : hors ligne, neutre, « n »", async () => {
     h.membre.mockResolvedValue(null);
