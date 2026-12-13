@@ -39,6 +39,7 @@ vi.mock("@/features/admin-submissions/accuse-reception", () => ({
 }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => undefined }),
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
