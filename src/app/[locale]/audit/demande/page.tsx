@@ -22,10 +22,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: "/audit/demande",
-    title: locale === "fr" ? "Demander un audit IA · Axion-IA" : "Request an AI audit · Axion-IA",
+    title:
+      locale === "fr"
+        ? "Demander un audit IA personnalisé : 6 questions · Axion-IA"
+        : "Request an AI audit · Axion-IA",
     description:
       locale === "fr"
-        ? "Formulaire pour demander un audit IA Axion-IA — niveau (Flash / Ciblé / Stratégique PME / ETI), taille, secteur, lieu, périmètre. Devis personnalisé à partir de 24-48 h ouvrées selon la complexité."
+        ? "Demandez un audit IA personnalisé : 6 questions sur votre entreprise. Un collaborateur d’Axion-IA vous répond avec un devis. Sans relance ni engagement."
         : "Form to request an Axion-IA AI audit — level (Flash / Targeted / Strategic SMB / mid-cap), size, sector, location, scope. Personalised quote from 24-48 business hours depending on complexity.",
     alternates: { fr: "/audit/demande", en: "/audit/request" },
   });
@@ -42,7 +45,7 @@ export default async function AuditRequest({ params }: Props) {
   // est ajouté automatiquement par le composant.
   void loc; // loc reserved for future locale-specific helpers
   const breadcrumbItems = [
-    { href: "/audit", label: isFr ? "Audit & optimisation" : "Audit & optimization" },
+    { href: "/audit", label: isFr ? "Audit IA" : "Audit & optimization" },
     { href: "/audit/demande", label: isFr ? "Demande" : "Request" },
   ];
 
@@ -93,7 +96,7 @@ export default async function AuditRequest({ params }: Props) {
           </h1>
           <p className="text-fg-soft mt-4 max-w-2xl text-base leading-relaxed sm:text-lg">
             {isFr
-              ? "6 questions pour cadrer votre projet. Devis personnalisé à partir de 24-48 h ouvrées selon la complexité · PME → grands groupes · France & international."
+              ? "Ce formulaire permet de demander un audit IA personnalisé. Vous répondez à 6 questions sur votre entreprise : taille, secteur, lieu, périmètre. Un collaborateur d’Axion-IA vous répond avec un devis écrit, sans relance ni engagement. Le point de départ habituel reste la Journée IA, dans vos locaux."
               : "6 questions to frame your project. Personalised quote from 24-48 business hours depending on complexity · Small → enterprise · France & worldwide."}
           </p>
 

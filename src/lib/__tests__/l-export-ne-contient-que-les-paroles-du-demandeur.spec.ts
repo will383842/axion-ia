@@ -87,6 +87,9 @@ vi.mock("@/lib/prisma", () => ({
     emailSuivi: { findMany: async () => [] },
     devisAssistantBrouillon: { findMany: async () => [] },
     clientFusion: { findMany: async () => [] },
+    emailManuel: { findMany: async () => [] },
+    emailZohoEnvoye: { findMany: async () => [] },
+    emailManuelPieceJointe: { findMany: async () => [] },
   },
 }));
 

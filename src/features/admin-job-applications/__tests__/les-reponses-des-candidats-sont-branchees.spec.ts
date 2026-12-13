@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { LEGAL_PAGES } from "@/content/legal";
-import { shouldNotifyWhatsApp, telegramGroupFor, getRouting } from "@/server/notifications/routing";
+import { telegramGroupFor, getRouting } from "@/server/notifications/routing";
 import { formatNotificationPlain } from "@/server/notifications/format";
 
 const lire = (chemin: string) => readFileSync(join(process.cwd(), chemin), "utf8");
@@ -26,15 +26,21 @@ describe("le programme du worker", () => {
     );
   });
 
-  it("🔴 la file `apporteur-crons` garde EXACTEMENT ses quatre passages (rappels d'invitation retirés le 26/10), sans celui des candidats", () => {
+  it("🔴 la file `apporteur-crons` garde EXACTEMENT ses dix passages (sonde de livraison ajoutée le 13/12, L4e ; relevé des réponses des contacts du site ajouté le 13/12, L5b, cron 11,26,41,56 ; rappels d'invitation retirés le 26/10 ; relevé mensuel ajouté le 27/11, #2454 ; dossier « Envoyés » de Zoho ajouté le 04/12 ; reprise des demandes ajoutée le 07/12, DEM-1c ; relances des demandes des pages ajoutées le 07/12, E7b), sans celui des candidats", () => {
     const debut = queues.indexOf("if (apporteurCronsQueue) {");
     const programme = queues.slice(debut, queues.indexOf("];", debut));
     const types = [...programme.matchAll(/type: "([^"]+)" as const/g)].map((m) => m[1]);
     expect(types).toEqual([
       "reponses-entrantes",
+      "emails-zoho-envoyes",
+      "contacts-reponses-entrantes",
+      "sonde-livraison",
+      "demandes-reprise",
+      "demandes-pages",
       "invitation-auto",
       "reseau-quotidien",
       "reseau-facturation",
+      "releve-mensuel",
     ]);
     expect(lire("src/server/queue/workers/apporteur-crons-worker.ts")).not.toMatch(
       /reponses-entrantes-candidature|passerReponsesEntrantesCandidats/,
@@ -60,11 +66,11 @@ describe("le programme du worker", () => {
 });
 
 describe("l'alerte `CANDIDAT_REPLIED`", () => {
-  it("va au salon des candidatures, jamais à celui des apporteurs, et pas sur WhatsApp", () => {
+  it("est rattachée au salon des candidatures (jamais à celui des apporteurs) et muette depuis le 14/11", () => {
     expect(telegramGroupFor("CANDIDAT_REPLIED")).toBe("candidatures");
-    expect(telegramGroupFor("APPORTEUR_REPLIED")).toBe("commercial-memo");
-    expect(shouldNotifyWhatsApp("CANDIDAT_REPLIED")).toBe(false);
-    expect(getRouting("CANDIDAT_REPLIED").channels).toEqual(["telegram"]);
+    expect(telegramGroupFor("APPORTEUR_REPLIED")).toBe("messages-apporteurs");
+    // Coupée le 14/11/2026 (`CATEGORIES_SANS_ALERTE`) ; la table garde sa route.
+    expect(getRouting("CANDIDAT_REPLIED").channels).toEqual([]);
   });
 
   it("🔴 ne dit QUE le poste et le lien vers la fiche — ni nom ni objet (relecture 2026-10-09)", () => {

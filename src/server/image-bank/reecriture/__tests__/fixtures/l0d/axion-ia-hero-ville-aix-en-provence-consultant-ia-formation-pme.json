@@ -1,0 +1,53 @@
+{
+  "title": "Aix-en-Provence : plus de temps et de sérénité au travail",
+  "alt": "Carte illustrée d'Aix-en-Provence avec une place à fontaine, des façades ocre, un grand arbre et un brin de lavande",
+  "caption": "Un repère aux couleurs de la Provence, pour les petites entreprises d'Aix qui veulent souffler et retrouver du temps.",
+  "description": "Vous refaites les mêmes tâches chaque soir, une fois la journée finie ? L'image montre une carte découpée aux contours orangés. On y voit une place d'Aix avec sa fontaine, ses façades ocre, un grand arbre et un brin de lavande. Au centre figurent le nom Axion-IA et une mention TPE, PME et ETI. Autour, des pictogrammes : une horloge, une courbe avec un signe euro, un petit robot, une cible. Les textes de l'image évoquent le temps, les tâches répétitives et la sérénité. Prenons l'exemple d'un restaurant du pays d'Aix. Le planning des équipes s'y boucle souvent tard le soir : qui fait le midi, qui remplace un absent ? Ce travail revient chaque semaine, et la pression retombe sur vous. Un outil d'IA peut préparer une première version à partir de vos habitudes. Vous relisez, vous ajustez, vous gardez la main. Avec la Journée IA, on vient dans vos locaux, sans rien de technique à préparer. Le matin, l'audit repère avec vous les pistes prioritaires. L'après-midi, vos équipes se forment sur leurs vrais dossiers, avec une attestation par participant. Parlons-en : écrivez-nous. Pour commencer : la Journée IA.",
+  "aiSummary": "Axion-IA intervient à Aix-en-Provence pour aider les petites entreprises à gagner du temps, par exemple sur les plannings d'un restaurant. On commence par une journée : un audit le matin, la formation des équipes l'après-midi.",
+  "metaTitle": "Axion-IA à Aix-en-Provence : plus de temps, moins de pression",
+  "metaDescription": "À Aix-en-Provence, Axion-IA vient dans vos locaux. Sur la carte, une place à fontaine : commencez par la Journée IA, sans rien de technique à préparer.",
+  "ogTitle": "Axion-IA à Aix-en-Provence : plus de temps pour l'essentiel",
+  "ogDescription": "Restaurateurs et petites entreprises du pays d'Aix : moins de planning le soir, plus de sérénité. On commence par une journée dans vos locaux.",
+  "embedTitle": "Carte d'Aix-en-Provence aux couleurs d'Axion-IA",
+  "keywordsPrimary": "IA Aix-en-Provence",
+  "keywordsSecondary": [
+    "IA pour restaurateur",
+    "planning d'équipe restaurant",
+    "Journée IA Aix-en-Provence",
+    "formation IA des équipes",
+    "gagner du temps TPE",
+    "audit IA petite entreprise",
+    "mise en place sur mesure",
+    "Provence"
+  ],
+  "liens": [
+    "/fr/implantations/provence-alpes-cote-d-azur/aix-en-provence",
+    "/fr/journee-ia",
+    "/fr/contact"
+  ],
+  "faq": [
+    {
+      "question": "Comment une IA peut-elle aider à faire un planning de restaurant ?",
+      "reponse": "Elle prépare une première version à partir de vos habitudes : horaires, absences, jours chargés. Vous relisez, vous ajustez, puis vous validez. Le but est d'y passer moins de soirées, avec moins de pression sur vous et votre équipe."
+    },
+    {
+      "question": "Intervenez-vous dans mes locaux à Aix-en-Provence ?",
+      "reponse": "Oui. La Journée IA se déroule chez vous : l'audit le matin avec vous, puis la formation de vos équipes l'après-midi, sur vos propres dossiers. Il n'y a rien de technique à préparer."
+    },
+    {
+      "question": "Faut-il s'y connaître en IA pour commencer ?",
+      "reponse": "Non. On part de votre quotidien et de vos vrais dossiers. L'audit repère d'abord où l'IA peut vous aider, par ordre de priorité, même si vous n'avez jamais commencé."
+    },
+    {
+      "question": "Comment prendre contact ?",
+      "reponse": "Écrivez-nous via le formulaire de contact. Nous reviendrons vers vous pour voir si la Journée IA correspond à votre situation. Il n'y a pas d'agenda en ligne : l'échange commence par un message."
+    }
+  ],
+  "angle": {
+    "profil": "TPE",
+    "situation": "Restaurateur du pays d'Aix, planning des équipes bouclé tard le soir",
+    "secteur": "hôtellerie-restauration",
+    "processus": ["planning"],
+    "offre": "journeeIa"
+  }
+}

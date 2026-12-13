@@ -153,3 +153,184 @@ describe("la lecture", () => {
     });
   });
 });
+
+describe("🔴 le dossier « Envoyés » (2026-12) : lecture seule, mêmes portées", () => {
+  it("trouve le dossier `Sent` (casse indifférente), lit `toAddress`/`ccAddress`, s'arrête à la date, ne fait que des GET", async () => {
+    const methodes: string[] = [];
+    const dossiersLus: string[] = [];
+    const fetchDouble = vi.fn(async (url: string | URL, init?: RequestInit) => {
+      const u = String(url);
+      methodes.push(init?.method ?? "GET");
+      if (u.includes("/oauth/")) return reponse({ access_token: "j", expires_in: 3600 });
+      if (u.endsWith("/folders")) {
+        return reponse({
+          data: [
+            { folderId: "900", folderType: "INBOX" },
+            { folderId: "800", folderType: "SENT" },
+          ],
+        });
+      }
+      dossiersLus.push(new URL(u).searchParams.get("folderId") ?? "");
+      return reponse(
+        '{"data":[' +
+          '{"messageId":"1","folderId":"800","fromAddress":"contact@axion-ia.com","toAddress":"&quot;A&quot; &lt;a@b.fr&gt;","ccAddress":"c@d.fr","subject":"s","summary":"x","sentDateInGMT":"3000000","receivedTime":"1"},' +
+          '{"messageId":"2","folderId":"800","fromAddress":"contact@axion-ia.com","toAddress":"z@b.fr","subject":"vieux","summary":"","sentDateInGMT":"10"}' +
+          "]}",
+      );
+    });
+    const client = creerClientZohoMail(
+      { ...CONFIG, accountId: "42" },
+      fetchDouble as unknown as typeof fetch,
+    );
+    const r = await client.listerMessagesEnvoyes(new Date(1_000_000));
+    expect(dossiersLus).toEqual(["800"]);
+    expect(r.complet).toBe(true);
+    expect(r.messages).toHaveLength(1);
+    expect(r.messages[0]).toMatchObject({
+      messageId: "1",
+      toAddress: "&quot;A&quot; &lt;a@b.fr&gt;",
+      ccAddress: "c@d.fr",
+      accountId: "42",
+    });
+    expect(r.messages[0]!.receivedAt.getTime()).toBe(3_000_000);
+    // Le POST du jeton est le seul appel qui n'est pas un GET.
+    expect(methodes.filter((m) => m !== "GET")).toEqual(["POST"]);
+  });
+
+  it("pagine : une page pleine appelle la suivante", async () => {
+    let pages = 0;
+    const fetchDouble = vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes("/oauth/")) return reponse({ access_token: "j", expires_in: 3600 });
+      if (u.endsWith("/folders")) return reponse({ data: [{ folderId: "8", folderType: "Sent" }] });
+      pages += 1;
+      const n = pages === 1 ? 200 : 1;
+      const lignes = Array.from(
+        { length: n },
+        (_, i) =>
+          `{"messageId":"${pages}-${i}","folderId":"8","fromAddress":"x","toAddress":"a@b.fr","subject":"s","summary":"","sentDateInGMT":"9000000"}`,
+      );
+      return reponse(`{"data":[${lignes.join(",")}]}`);
+    });
+    const client = creerClientZohoMail(
+      { ...CONFIG, accountId: "42" },
+      fetchDouble as unknown as typeof fetch,
+    );
+    const r = await client.listerMessagesEnvoyes(new Date(0));
+    expect(pages).toBe(2);
+    expect(r.messages).toHaveLength(201);
+  });
+
+  it("🔴 Envoyés : rendus du plus ancien au plus récent, coupés aux 2 000 plus anciens, `complet: false`", async () => {
+    const total = 2500;
+    const fetchDouble = vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes("/oauth/")) return reponse({ access_token: "j", expires_in: 3600 });
+      if (u.endsWith("/folders")) return reponse({ data: [{ folderId: "8", folderType: "Sent" }] });
+      const p = new URL(u).searchParams;
+      const debut = Number(p.get("start")) - 1;
+      const n = Math.max(0, Math.min(Number(p.get("limit")), total - debut));
+      // Dossier du plus récent (rang 0) au plus ancien.
+      const lignes = Array.from({ length: n }, (_, i) => {
+        const age = debut + i;
+        return `{"messageId":"m${total - age}","folderId":"8","fromAddress":"x","toAddress":"a@b.fr","subject":"s","summary":"","sentDateInGMT":"${(total - age) * 1000}"}`;
+      });
+      return reponse(`{"data":[${lignes.join(",")}]}`);
+    });
+    const client = creerClientZohoMail(
+      { ...CONFIG, accountId: "42" },
+      fetchDouble as unknown as typeof fetch,
+    );
+    const r = await client.listerMessagesEnvoyes(new Date(0));
+    expect(r.complet).toBe(false);
+    expect(r.messages).toHaveLength(2000);
+    expect(r.messages[0]!.messageId).toBe("m1");
+    expect(r.messages[1999]!.messageId).toBe("m2000");
+  });
+
+  it("🔴 Envoyés : plus de 10 000 messages dans la fenêtre — les plus anciens sont rendus, aucun perdu", async () => {
+    const total = 12_000;
+    const fetchDouble = vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes("/oauth/")) return reponse({ access_token: "j", expires_in: 3600 });
+      if (u.endsWith("/folders")) return reponse({ data: [{ folderId: "8", folderType: "Sent" }] });
+      const p = new URL(u).searchParams;
+      const debut = Number(p.get("start")) - 1;
+      const n = Math.max(0, Math.min(Number(p.get("limit")), total - debut));
+      const lignes = Array.from({ length: n }, (_, i) => {
+        const age = debut + i;
+        return `{"messageId":"m${total - age}","folderId":"8","fromAddress":"x","toAddress":"a@b.fr","subject":"s","summary":"","sentDateInGMT":"${(total - age) * 1000}"}`;
+      });
+      return reponse(`{"data":[${lignes.join(",")}]}`);
+    });
+    const client = creerClientZohoMail(
+      { ...CONFIG, accountId: "42" },
+      fetchDouble as unknown as typeof fetch,
+    );
+    const r = await client.listerMessagesEnvoyes(new Date(0));
+    expect(r.complet).toBe(false);
+    expect(r.messages).toHaveLength(2000);
+    // Le plus ancien message de la fenêtre (rang 12 000) est bien rendu en premier.
+    expect(r.messages[0]!.messageId).toBe("m1");
+    expect(r.messages[1999]!.messageId).toBe("m2000");
+    // Pas de 190 (pages de 200 qui se chevauchent de 10) : 63 pages pleines et une page courte qui clôt la lecture.
+    expect(
+      fetchDouble.mock.calls.filter(([u]) => String(u).includes("/messages/view")),
+    ).toHaveLength(64);
+  });
+
+  it("🔴 Envoyés : un message supprimé PENDANT la lecture décale les rangs — aucun message n'est perdu", async () => {
+    const total = 500;
+    let dossier = Array.from({ length: total }, (_, i) => total - i); // du plus récent au plus ancien
+    let appels = 0;
+    const fetchDouble = vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes("/oauth/")) return reponse({ access_token: "j", expires_in: 3600 });
+      if (u.endsWith("/folders")) return reponse({ data: [{ folderId: "8", folderType: "Sent" }] });
+      const p = new URL(u).searchParams;
+      const debut = Number(p.get("start")) - 1;
+      const page = dossier.slice(debut, debut + Number(p.get("limit")));
+      appels += 1;
+      // Après la 1re page, 5 messages DÉJÀ lus (les plus récents) sont supprimés : tous les rangs reculent.
+      if (appels === 1) dossier = dossier.filter((n) => n < total - 4);
+      const lignes = page.map(
+        (n) =>
+          `{"messageId":"m${n}","folderId":"8","fromAddress":"x","toAddress":"a@b.fr","subject":"s","summary":"","sentDateInGMT":"${n * 1000}"}`,
+      );
+      return reponse(`{"data":[${lignes.join(",")}]}`);
+    });
+    const client = creerClientZohoMail(
+      { ...CONFIG, accountId: "42" },
+      fetchDouble as unknown as typeof fetch,
+    );
+    const r = await client.listerMessagesEnvoyes(new Date(0));
+    const ids = r.messages.map((m) => m.messageId);
+    expect(new Set(ids).size).toBe(ids.length); // dédoublonné
+    // Tous les messages encore présents sont rendus (rien de sauté entre deux pages).
+    for (let n = 1; n <= total - 5; n++) expect(ids).toContain(`m${n}`);
+  });
+
+  it("`listerMessagesRecus` lit toujours la boîte de réception (non-régression)", async () => {
+    const lus: string[] = [];
+    const fetchDouble = vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes("/oauth/")) return reponse({ access_token: "j", expires_in: 3600 });
+      if (u.endsWith("/folders")) {
+        return reponse({
+          data: [
+            { folderId: "800", folderType: "Sent" },
+            { folderId: "900", folderType: "Inbox" },
+          ],
+        });
+      }
+      lus.push(new URL(u).searchParams.get("folderId") ?? "");
+      return reponse({ data: [] });
+    });
+    const client = creerClientZohoMail(
+      { ...CONFIG, accountId: "42" },
+      fetchDouble as unknown as typeof fetch,
+    );
+    await client.listerMessagesRecus(new Date(0));
+    expect(lus).toEqual(["900"]);
+  });
+});

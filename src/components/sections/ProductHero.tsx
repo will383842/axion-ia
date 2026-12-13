@@ -80,9 +80,12 @@ export function ProductHero({
       >
         {title}
         {titleEm ? (
-          <span className="text-terracotta mx-2 italic" style={{ fontFamily: "var(--font-serif)" }}>
-            {titleEm}
-          </span>
+          <>
+            {/* Espace TEXTUELLE (cf. Section.tsx) : `mx-2` seul collait « pourentreprise » dans le DOM. */}{" "}
+            <span className="text-terracotta italic" style={{ fontFamily: "var(--font-serif)" }}>
+              {titleEm}
+            </span>
+          </>
         ) : null}
         {titleTail}
       </h1>

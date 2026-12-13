@@ -50,10 +50,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? PATH_FR : PATH_EN,
     title: isFr
-      ? "Sous-traitants & sous-processeurs RGPD"
+      ? "Sous-traitants et sous-processeurs RGPD"
       : "Subprocessors & GDPR data sub-processing",
     description: isFr
-      ? "Liste exhaustive et tenue à jour des sous-traitants ayant accès aux données traitées par Axion-IA : finalité, localisation, statut DPA et cadre de transfert (RGPD art. 28)."
+      ? "Qui accède aux données traitées par Axion-IA : liste des sous-traitants, avec finalité, pays, accord de traitement (DPA) et cadre de transfert."
       : "Exhaustive, up-to-date list of subprocessors with access to data handled by Axion-IA: purpose, location, DPA status and transfer framework (GDPR art. 28).",
     alternates: { fr: PATH_FR, en: PATH_EN },
   });
@@ -92,12 +92,14 @@ const LABELS_TRANSFER_FR: Record<Subprocessor["transferFramework"], string> = {
   scc: "Clauses contractuelles types (SCC)",
   adequacy_decision: "Décision d'adéquation",
   self_hosted_eu: "Auto-hébergé UE — aucun transfert",
+  sans_donnee_personnelle: "Sans objet — aucune donnée personnelle transmise",
 };
 const LABELS_TRANSFER_EN: Record<Subprocessor["transferFramework"], string> = {
   intra_eu: "Intra-EU",
   scc: "Standard Contractual Clauses (SCC)",
   adequacy_decision: "Adequacy decision",
   self_hosted_eu: "Self-hosted EU — no transfer",
+  sans_donnee_personnelle: "Not applicable — no personal data transmitted",
 };
 
 const LABELS_CATEGORY_FR: Record<Subprocessor["category"], string> = {

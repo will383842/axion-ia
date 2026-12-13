@@ -483,7 +483,7 @@ export function QualiopiPage({
           <Text style={pdfStyles.specimenBannerTitle}>SPÉCIMEN — sans valeur juridique</Text>
           <Text style={pdfStyles.specimenBannerText}>
             {specimenMotif ??
-              "Identité de l'organisme incomplète : ce document ne peut pas être remis à un client, un financeur ou un auditeur."}
+              "Identité de l'organisme incomplète : ce document ne peut pas être remis à un client ou un auditeur."}
           </Text>
         </View>
       )}
@@ -493,7 +493,7 @@ export function QualiopiPage({
           <Text style={pdfStyles.specimenBannerTitle}>ESSAI — pièce sans valeur</Text>
           <Text style={pdfStyles.specimenBannerText}>
             Pièce d&apos;une session d&apos;essai interne : numéro hors suite légale, jamais remise
-            à un client, un financeur ou un auditeur comme pièce réelle.
+            à un client ou un auditeur comme pièce réelle.
           </Text>
         </View>
       )}
@@ -644,6 +644,12 @@ export interface PreuveSignature {
   imageSrc?: string | null;
   /** Vrai si l'image a été purgée (art. 17). La ligne de preuve, elle, survit. */
   imagePurgee?: boolean;
+  /**
+   * Lot I3 — libellé d'un scan PDF de signature papier (`mentionPapierV1`). Quand il est
+   * présent, il remplace la mention papier générique et « Image de signature indisponible » ne
+   * s'affiche pas : il n'y a pas d'image à montrer, par construction.
+   */
+  mentionPapier?: string;
 }
 
 /**
@@ -793,12 +799,18 @@ function SignatureApposee({ preuve }: { preuve: PreuveSignature }): React.ReactE
           Signature recueillie par confirmation nominative, sans tracé manuscrit (modalité
           accessible). Elle a la même valeur qu'une signature tracée.
         </Text>
-      ) : (
+      ) : preuve.mentionPapier !== undefined ? null : (
         <Text style={signatureLocal.mentionPreuve}>Image de signature indisponible.</Text>
       )}
 
-      <Text style={signatureLocal.horodatage}>{`Signé le ${preuve.signeAtLisible}`}</Text>
-      {preuve.methode === "papier_scanne" ? (
+      {/* Ligne papier : `signeAt` est l'heure du VERSEMENT, pas de la signature ; la mention papier
+          porte déjà « versée au dossier le … ». */}
+      {preuve.mentionPapier === undefined ? (
+        <Text style={signatureLocal.horodatage}>{`Signé le ${preuve.signeAtLisible}`}</Text>
+      ) : null}
+      {preuve.mentionPapier !== undefined ? (
+        <Text style={signatureLocal.mentionPreuve}>{preuve.mentionPapier}</Text>
+      ) : preuve.methode === "papier_scanne" ? (
         <Text style={signatureLocal.mentionPreuve}>
           Signature manuscrite sur papier, versée au dossier par l&apos;organisme.
         </Text>

@@ -28,12 +28,18 @@ import { FaqRelatedResources } from "@/components/sections/FaqRelatedResources";
 import { FaqHeroImage } from "@/components/sections/FaqHeroImage";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
-import { buildProductMetadata, SITE_URL } from "@/lib/seo";
+import { buildProductMetadata, SITE_URL, truncateMetaDescription } from "@/lib/seo";
 import { resolvePriceTokensDeep } from "@/content/pricing-tokens";
 import { buildQAPageJsonLd } from "@/lib/seo-content-gen-factories";
-import { getManonPersonJsonLd } from "@/lib/seo/manon-person";
+import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { splitTitleEm } from "@/lib/title";
-import { listFaqs, isFaqItemIndexable, type FaqItem } from "@/lib/knowledge/readers";
+import {
+  listFaqs,
+  listIndexableFaqs,
+  getFaqBySlug,
+  isFaqItemIndexable,
+  type FaqItem,
+} from "@/lib/knowledge/readers";
 import { WasHelpful } from "@/components/marketing/WasHelpful";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { getFaqCategory, FAQ_CATEGORIES } from "@/content/faq-categories";
@@ -61,7 +67,9 @@ const FAQ_LAST_REVIEWED = "2026-06-01";
 
 export async function generateStaticParams() {
   // KB-6.3 : utilise le reader unifié (FAQ_GLOBAL en mode legacy).
-  const faqs = await listFaqs();
+  // V1-3 : requête directe des FAQ INDEXABLES (sans le plafond de 5 000 de
+  // `listFaqs`). Les autres rendent à la demande (`dynamicParams`).
+  const faqs = await listIndexableFaqs();
   return faqs.flatMap((f) => STATIC_LOCALES.map((locale) => ({ locale, slug: f.slug })));
 }
 
@@ -87,21 +95,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return SOFT_404_META;
   // La description SERP reprend la réponse : même neutralisation que la page.
-  const faqs = neutraliserSelonInterrupteur(await listFaqs());
-  const entry = faqs.find((f) => f.slug === slug);
+  // V1-3 : lecture PAR SLUG (sans plafond), jamais dans la liste plafonnée.
+  const brute = await getFaqBySlug(slug);
+  const entry = brute ? neutraliserSelonInterrupteur([brute])[0] : undefined;
   if (!entry) return SOFT_404_META;
   const isFr = locale === "fr";
   const copy = getCopy(entry, locale as Locale);
-  // Intention de recherche / CTR (perfection FAQ 2026-05-31) : la question EST la
-  // requête (H1 = title). On évite la troncature SERP (~60 car.) : on n'ajoute le
-  // suffixe marque que si la question est courte, sinon on la laisse intacte.
-  const brand = isFr ? "FAQ Axion-IA" : "Axion-IA FAQ";
-  const title = copy.question.length > 50 ? copy.question : `${copy.question} · ${brand}`;
+  // Intention de recherche / CTR : la question EST la requête (H1 = title). La marque
+  // « · Axion-IA » est ajoutée UNE fois par le gabarit du layout (seo.ts) ; une question
+  // qui la contient déjà sort en absolu. Ne jamais ajouter la marque à la main ici.
+  // Titre propre à l'entrée (français seul, `metaTitleFr`) : sinon la question.
+  const title = isFr && entry.metaTitleFr ? entry.metaTitleFr : copy.question;
   const meta = await buildProductMetadata({
     locale,
     path: `/faq/${slug}`,
     title,
-    description: copy.answer.length > 155 ? `${copy.answer.slice(0, 152).trimEnd()}…` : copy.answer,
+    description: truncateMetaDescription(
+      isFr && entry.metaDescriptionFr ? entry.metaDescriptionFr : copy.answer,
+    ),
     // Le flux existe (`/fr/faq/feed.xml`, 200) et était linké visuellement dans
     // le rail, mais jamais déclaré en `<link rel="alternate">` machine-lisible.
     rssFeed: `/${locale}/faq/feed.xml`,
@@ -129,7 +140,15 @@ export default async function FaqEntryPage({ params }: Props) {
     neutraliserSelonInterrupteur(await listFaqs()),
     locale as Locale,
   );
-  const entry = faqs.find((f) => f.slug === slug);
+  // V1-3 : la liste (plafonnée) ne sert qu'aux voisines ; la fiche elle-même est
+  // lue PAR SLUG, sans plafond, pour qu'une Q/R au-delà du plafond reste servie.
+  let entry = faqs.find((f) => f.slug === slug);
+  if (!entry) {
+    const directe = await getFaqBySlug(slug);
+    if (directe) {
+      entry = resolvePriceTokensDeep(neutraliserSelonInterrupteur([directe]), locale as Locale)[0];
+    }
+  }
   if (!entry) {
     // GEO-082 — rattrapage par l'historique de slugs avant de rendre un 404.
     // L'historique etait ecrit pour TOUS les types au renommage, mais lu par
@@ -176,8 +195,8 @@ export default async function FaqEntryPage({ params }: Props) {
     parentArticleUrl: `${SITE_URL}/${loc}/faq`,
     aiGenerated: isAutoGen,
   });
-  // VIS-05 — co-émet le nœud Person Manon pour résoudre l'author @id du QAPage.
-  const personJsonLd = await getManonPersonJsonLd();
+  // VIS-05 — co-émet le nœud Person de Williams Jullin (creator du QAPage).
+  const personJsonLd = buildPersonWilliamsJsonLd(loc);
 
   // Breadcrumb visuel + JSON-LD intégré (composant unique). L'item "Accueil"
   // est ajouté automatiquement par le composant.
@@ -320,8 +339,11 @@ export default async function FaqEntryPage({ params }: Props) {
 
   return (
     <>
-      {/* P1-17 — alternate format markdown brut pour LLM ingestion. */}
-      <link rel="alternate" type="text/markdown" href={`/api/markdown/faq/${slug}`} />
+      {/* P1-17 — alternate format markdown brut pour LLM ingestion. V1-5 : jamais
+          annoncé depuis une page noindex (le double serait lui aussi noindex). */}
+      {isFaqItemIndexable(entry) ? (
+        <link rel="alternate" type="text/markdown" href={`/api/markdown/faq/${slug}`} />
+      ) : null}
 
       <div className="bg-halo-warm">
         <Container className="pt-6">
@@ -337,7 +359,7 @@ export default async function FaqEntryPage({ params }: Props) {
         titleEm={t.em}
         description={
           isFr
-            ? "Réponse directe Axion-IA — courte, sourcée, pensée pour être citée par les moteurs de recherche et les IA."
+            ? "Réponse directe d’Axion-IA, pensée pour être citée par les moteurs de recherche et les IA."
             : "Direct Axion-IA answer — short, sourced, built to be cited by search engines and AI assistants."
         }
         media={<FaqHeroImage slot={entry.category} isFr={isFr} priority />}
@@ -484,7 +506,7 @@ export default async function FaqEntryPage({ params }: Props) {
                       >
                         équipe Axion-IA
                       </a>
-                      , cabinet IA opérationnel français —{" "}
+                      , spécialiste français de l&apos;IA opérationnelle —{" "}
                       {new Date(reviewedAt).toLocaleDateString("fr-FR", {
                         year: "numeric",
                         month: "long",

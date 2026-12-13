@@ -24,9 +24,20 @@ import {
   generateNonce,
   isStrictCspPath,
   isEmbedPath,
+  isLectureEmailPath,
 } from "./lib/csp";
+import { cheminMalEncode, reponseEncodageInvalide } from "./lib/http/encodage-url";
+// « Voir en tant que » — module PUR (Web Crypto seulement).
+import {
+  ENTETE_METHODE_EMPRUNT,
+  attesterMethode,
+  estCheminEmprunt,
+} from "./features/apporteurs-reseau/emprunt/methode-requete";
 import { isEnLocaleDisabled, mapEnToFr } from "./lib/i18n/en-to-fr-redirect";
 import { resolveLegacyRedirect } from "./lib/legacy-redirects";
+import { cheminRedirectionGalerie } from "./lib/galerie/redirections-g9-3";
+import { cibleRedirectionPaginationBlog } from "./lib/blog/redirection-pagination";
+import { cheminVisibilite } from "./lib/visibilite-redirections";
 import { reponseGoneSiRetiree } from "./lib/videos/retirees-edge";
 import { isNoindexStubRoute } from "./lib/seo-noindex-routes";
 import { verifyFormateurSession } from "./lib/formateur-session";
@@ -51,7 +62,7 @@ import {
 // la réponse d'une page. Extraits du pipeline le 2026-10-25 pour que la landing du
 // Tour France IA (règle 0-TDF), qui ne passe pas par next-intl, reçoive
 // EXACTEMENT les mêmes — comportement des autres routes inchangé.
-function poserEnTetesDeSecurite(req: NextRequest, response: Response, nonce: string): void {
+export function poserEnTetesDeSecurite(req: NextRequest, response: Response, nonce: string): void {
   const strict = isStrictCspPath(req.nextUrl.pathname);
   // Route d'embed widget → framable partout (frame-ancestors *) + pas de
   // X-Frame-Options DENY (sinon le navigateur refuse l'iframe quoi qu'en dise
@@ -67,9 +78,16 @@ function poserEnTetesDeSecurite(req: NextRequest, response: Response, nonce: str
   const origineBouclage = estHoteDeBouclage(
     req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? req.nextUrl.hostname,
   );
+  // Lecture plein écran d'un e-mail enregistré (I0b-3) : la route pose la même CSP
+  // (`buildCspHeader({ lectureEmail })`) ; on la rend ici à l'identique, (dans Next 16.3.1 les en-têtes du
+  // proxy et de `next.config` l'emportent sur ceux de la route).
+  // 🔴 Next 16.3.1 : un en-tête posé ICI l'emporte sur celui de la route
+  // (`router-server.js` pose `resHeaders` avant le handler ; `send-response.js` n'ajoute
+  // un en-tête de la route que s'il est absent). C'est donc ce bloc qui protège le corps.
+  const lectureEmail = isLectureEmailPath(req.nextUrl.pathname);
   response.headers.set(
     "Content-Security-Policy",
-    buildCspHeader({ nonce, strict, embed, origineBouclage }),
+    buildCspHeader({ nonce, strict, embed, origineBouclage, lectureEmail }),
   );
   // COEP `unsafe-none` site-wide (audit Calendly 2026-07-07).
   //
@@ -99,7 +117,11 @@ function poserEnTetesDeSecurite(req: NextRequest, response: Response, nonce: str
   response.headers.set("X-Content-Type-Options", "nosniff");
   // X-Frame-Options DENY partout SAUF la route d'embed (qui doit être framable).
   if (!embed) response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  // Lecture plein écran d'un e-mail : l'URL contient le préfixe secret de la console.
+  response.headers.set(
+    "Referrer-Policy",
+    lectureEmail ? "no-referrer" : "strict-origin-when-cross-origin",
+  );
   // Permissions-Policy minimaliste : on bloque les capabilities qu'on n'utilise
   // pas pour réduire la surface d'attaque + les warnings Lighthouse.
   response.headers.set(
@@ -125,7 +147,11 @@ function poserEnTetesDeSecurite(req: NextRequest, response: Response, nonce: str
   // hubs. Whitelist edge-safe : `lib/seo-noindex-routes.ts` (superset sûr,
   // sync test `seo-noindex-routes.test.ts` — jamais de noindex sur une page
   // indexable). Header statique par URL → aucun impact cache CDN.
-  if (isNoindexStubRoute(req.nextUrl.pathname)) {
+  if (
+    isNoindexStubRoute(req.nextUrl.pathname, {
+      VILLES_PORTE_QUALITE_ACTIVE: process.env.VILLES_PORTE_QUALITE_ACTIVE,
+    })
+  ) {
     response.headers.set("X-Robots-Tag", "noindex, follow");
   }
 
@@ -158,10 +184,32 @@ const authPipeline = auth(async (req) => {
   if (isEnLocaleDisabled()) {
     const path = req.nextUrl.pathname;
     if (path === "/en" || path.startsWith("/en/")) {
-      const frPath = mapEnToFr(path);
+      const frPathBrut = mapEnToFr(path);
+      // G9-3 : un doublon de galerie part directement vers sa fiche juste (un seul saut).
+      const frPath = cheminRedirectionGalerie(frPathBrut) ?? frPathBrut;
       const dest = new URL(frPath + req.nextUrl.search, req.url);
       return NextResponse.redirect(dest, 301);
     }
+  }
+
+  // 0-galerie (G9-3). Images de la galerie en double : 301 vers la fiche juste,
+  //   jamais de 404. Placé après la règle 0 (EN → FR, qui traite déjà /en/*) et
+  //   avant 0a-bis / 0bis pour garantir un seul saut.
+  {
+    const destGalerie = cheminRedirectionGalerie(req.nextUrl.pathname);
+    if (destGalerie) {
+      return NextResponse.redirect(new URL(destGalerie + req.nextUrl.search, req.url), 301);
+    }
+  }
+
+  // 0-blog. `/blog?page=N` (N ≥ 2) → `/blog/page/N` sans recopier `page` (cf. lib/blog/redirection-pagination.ts).
+  {
+    const destBlog = cibleRedirectionPaginationBlog(
+      req.nextUrl.pathname,
+      req.nextUrl.searchParams,
+      isEnLocaleDisabled(),
+    );
+    if (destBlog) return NextResponse.redirect(new URL(destBlog, req.url), 301);
   }
 
   // 0a. Racine `/` → 301 (permanent) vers `/fr`. next-intl émet un 307 (temporaire)
@@ -399,6 +447,22 @@ const authPipeline = auth(async (req) => {
     }
   }
 
+  // 0septies. Anciens écrans de la console → onglets de « Visibilité » (lot C3) : VRAI 308, émis avant
+  //   tout rendu (les `loading.tsx` de la console empêchent `permanentRedirect` d'en émettre un).
+  //   GET/HEAD seulement. Le bloc ne dépend pas de la session : la destination applique ses gardes.
+  if (req.method === "GET" || req.method === "HEAD") {
+    const destVisibilite = cheminVisibilite(
+      req.nextUrl.pathname,
+      process.env.ADMIN_URL_PREFIX ?? "admin-dev-x7k2n9",
+    );
+    if (destVisibilite) {
+      const res = NextResponse.redirect(new URL(destVisibilite, req.url), 308);
+      // Page de console : jamais servie par un cache partagé.
+      res.headers.set("Cache-Control", "private, no-store");
+      return res;
+    }
+  }
+
   // 1. Génère un nonce et l'expose à la requête via `x-nonce` AVANT que
   //    next-intl process la requête, pour que les Server Components qui
   //    appellent `cspNonce()` voient le bon header.
@@ -457,6 +521,23 @@ const authPipeline = auth(async (req) => {
 const STRIP_AUTH_SPACE = /^\/(fr|en)\/(espace-formateur|espace-ressources|mes-donnees)(\/|$)/;
 
 export default async function proxy(req: NextRequest, ev: NextFetchEvent) {
+  // Adresse mal encodée (`%E9`, `%C3%28`, `%2`) : 400, jamais 5xx. Placé avant tout
+  // le reste ; une adresse bien encodée (accentuée ou non) n'est pas touchée, et la
+  // logique /en/* (301 vers /fr) s'applique ensuite telle quelle.
+  if (cheminMalEncode(req.nextUrl.pathname)) return reponseEncodageInvalide();
+  // « Voir en tant que » (B1, audit de sécurité du 2026-12-11) : sur l'espace emprunté, on ÉCRASE
+  // l'en-tête interne de méthode avec une attestation signée de `req.method`, puis on rend la main
+  // SANS rien d'autre (ni Auth.js, ni next-intl, ni redirection : la route est hors `[locale]`, ses
+  // en-têtes viennent de `next.config.ts`). Le serveur classe l'écriture sur cette méthode, que le
+  // client ne peut pas choisir à la place d'un en-tête. Seules les adresses de l'emprunt passent
+  // ici (second motif du `matcher`) ; le dossier d'un apporteur, lui, reste hors du proxy.
+  if (estCheminEmprunt(req.nextUrl.pathname)) {
+    const entetes = new Headers(req.headers);
+    entetes.delete(ENTETE_METHODE_EMPRUNT);
+    const attestation = await attesterMethode(req.method);
+    if (attestation !== null) entetes.set(ENTETE_METHODE_EMPRUNT, attestation);
+    return NextResponse.next({ request: { headers: entetes } });
+  }
   const res = await (
     authPipeline as unknown as (r: NextRequest, e: NextFetchEvent) => Promise<Response | undefined>
   )(req, ev);
@@ -538,6 +619,10 @@ export const config = {
     // `qr/` exclu : redirection publique des QR dynamiques (src/app/qr/[slug]/route.ts),
     // route racine NON localisée qui émet elle-même son 302. Sans exclusion, la
     // règle 0bis 301 `/qr/x` → `/fr/qr/x` (404 + fige la cible dans les caches).
+    // `rdv(?:/|$)` exclu : lien personnel de réservation d'une déclaration (src/app/rdv/[[...code]]/route.ts), même doctrine que `c/`.
+    // `c(?:/|$)` exclu : lien stable du QR des cartes de visite (src/app/c/[[...code]]/route.ts),
+    // même doctrine que `qr/` : route racine NON localisée qui émet elle-même son 302 et ses en-têtes.
+    // Le « / » (ou la fin du chemin) est obligatoire : `/contact`, `/carrieres`, `/cgv` restent filtrés.
     // `.html` exclu : un fichier .html ne peut venir que de /public/ — aucune
     // route Next ne se termine par cette extension. Sans l'exclusion, le
     // middleware préfixe la locale et `/catalogue/index.html` (le catalogue à
@@ -624,6 +709,11 @@ export const config = {
     // `formateur/dossier/` exclu (lot L5, formateurs indépendants) : même raison, même
     // en-têtes (`next.config.ts`). `/fr/formateurs` et `/fr/espace-formateur/…` restent
     // couverts (le motif exige `formateur/dossier/` en tête).
-    "/((?!api/|widget/|qr/|videos/|medias/|questionnaire/|guide-reseau(?:/|$)|document/|apporteur/dossier/|formateur/dossier/|maintenance|_next/static|_next/image|favicon\\.ico|sitemap|opengraph-image|twitter-image|manifest\\.webmanifest|\\.well-known/|^icon$|^apple-icon$|(?!(?:fr|en)/).*\\.txt$|(?!(?:fr|en|tour-france-ia)/).*\\.(?:png|jpg|jpeg|svg|webp|avif|ico|woff2|woff|pdf|html|vcf)$).*)",
+    "/((?!api/|widget/|qr/|c(?:/|$)|rdv(?:/|$)|videos/|medias/|questionnaire/|guide-reseau(?:/|$)|document/|apporteur/dossier/|formateur/dossier/|maintenance|_next/static|_next/image|favicon\\.ico|sitemap|opengraph-image|twitter-image|manifest\\.webmanifest|\\.well-known/|^icon$|^apple-icon$|(?!(?:fr|en)/).*\\.txt$|(?!(?:fr|en|tour-france-ia)/).*\\.(?:png|jpg|jpeg|svg|webp|avif|ico|woff2|woff|pdf|html|vcf)$).*)",
+    // « Voir en tant que » (B1, 2026-12-11) : SEULE partie de `apporteur/dossier/` que le proxy
+    // voit, pour attester la méthode HTTP (branche de tête de `proxy`, qui rend la main aussitôt).
+    // Le lien personnel d'un apporteur reste exclu par le motif ci-dessus.
+    "/apporteur/dossier/:id/voir-en-tant-que",
+    "/apporteur/dossier/:id/voir-en-tant-que/:path*",
   ],
 };

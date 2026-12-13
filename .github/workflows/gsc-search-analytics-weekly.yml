@@ -98,6 +98,30 @@ jobs:
           fi
           node scripts/perf/export-gsc-search-analytics.mjs
 
+      # Suivi galerie (G6) : totaux seulement (le depot est public, les journaux
+      # aussi) — ni requete de recherche ni URL. Lecture seule, fail-soft.
+      - name: Suivi galerie (totaux)
+        env:
+          GSC_OAUTH_CLIENT_ID: ${{ secrets.GSC_OAUTH_CLIENT_ID }}
+          GSC_OAUTH_CLIENT_SECRET: ${{ secrets.GSC_OAUTH_CLIENT_SECRET }}
+          GSC_OAUTH_REFRESH_TOKEN: ${{ secrets.GSC_OAUTH_REFRESH_TOKEN }}
+          GSC_PROPERTY_URL: ${{ vars.GSC_PROPERTY_URL }}
+        run: |
+          set -uo pipefail
+          node scripts/perf/suivi-gsc-galerie.mjs | tee galerie-gsc-resume.md
+          if [ "${{ inputs.dry_run }}" != "true" ]; then
+            cat galerie-gsc-resume.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Publier le suivi galerie en artefact
+        if: ${{ inputs.dry_run != 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: gsc-galerie
+          path: _AUDIT/galerie-gsc-*.md
+          retention-days: 90
+          if-no-files-found: warn
+
       # Le CSV part en ARTEFACT, pas dans le dépôt. Il reste téléchargeable
       # 90 jours depuis l'onglet Actions, sans toucher à `main` ni encombrer la
       # file de fusion.

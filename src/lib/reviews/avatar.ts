@@ -4,22 +4,31 @@
 //
 // Fichier PUR — importable client ET serveur, testable.
 
+export type MotifAvatar = "orbite" | "vagues" | "facettes";
+
 export interface AvatarStyle {
   from: string;
   to: string;
   accent: string;
-  /** Rotation du motif orbital en degrés. */
+  /** Rotation du motif en degrés. */
   rotation: number;
+  /** Forme dessinée par-dessus le dégradé. */
+  motif: MotifAvatar;
 }
 
-/** Palettes duotone alignées sur les tokens de marque (globals.css @theme). */
+/**
+ * Palettes chaudes aux couleurs d'Axion-IA : terracotta, braise, sable, brique.
+ * Toutes en « rouge ≥ vert ≥ bleu » (testé) : jamais de bleu ni de vert dans un avatar.
+ */
 const PALETTES: ReadonlyArray<{ from: string; to: string; accent: string }> = [
   { from: "#c24a1b", to: "#8c3010", accent: "#f5e3d8" }, // terracotta
-  { from: "#1a4dd9", to: "#12379e", accent: "#dbe4ff" }, // bleu
-  { from: "#5e6c54", to: "#3f4a38", accent: "#e4e8df" }, // sage
-  { from: "#2a2520", to: "#4a4038", accent: "#e6dcc4" }, // mocha
-  { from: "#a8431c", to: "#c24a1b", accent: "#f0e9da" }, // sable chaud
+  { from: "#d9692f", to: "#a8431c", accent: "#fbeadf" }, // terracotta clair
+  { from: "#a8431c", to: "#6f2a10", accent: "#f0d9c8" }, // braise
+  { from: "#b8683f", to: "#8a4526", accent: "#f3e4d3" }, // argile
+  { from: "#c98b4f", to: "#9a5f2c", accent: "#f7ead6" }, // sable chaud
 ];
+
+const MOTIFS: readonly MotifAvatar[] = ["orbite", "vagues", "facettes"];
 
 /** Hash FNV-1a 32 bits, stable et déterministe. */
 export function hashSeed(seed: string): number {
@@ -35,5 +44,9 @@ export function hashSeed(seed: string): number {
 export function avatarStyle(seed: string): AvatarStyle {
   const h = hashSeed(seed || "axion");
   const p = PALETTES[h % PALETTES.length]!;
-  return { ...p, rotation: h % 360 };
+  return {
+    ...p,
+    rotation: (h >>> 3) % 360,
+    motif: MOTIFS[(h >>> 7) % MOTIFS.length]!,
+  };
 }

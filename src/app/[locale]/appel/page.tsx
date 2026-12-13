@@ -3,9 +3,16 @@ import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import {
+  hotesDuSite,
+  pageOrigineDepuisReferer,
+  suiviOrigineActif,
+} from "@/server/calendly/page-origine";
 import { routing } from "@/i18n/routing";
 import { Container } from "@/components/layout/Container";
 import { Link } from "@/i18n/navigation";
+import { ROUTES } from "@/lib/routes";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { buildProductMetadata, buildServiceJsonLd, SITE_URL } from "@/lib/seo";
@@ -41,6 +48,8 @@ import {
   PARAM_JETON_VSL,
 } from "@/features/commercial-application/identite-reservation-vsl";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 /**
  * 15 minutes — la fraîcheur des CRÉNEAUX, pas celle du texte. Aligné sur
  * `SLOTS_REVALIDATE_SECONDS` (`src/server/calendly/availability.ts`) ; la valeur
@@ -80,7 +89,7 @@ interface Props {
 }
 
 /**
- * UN SEUL rendez-vous gratuit, le « Diagnostic IA gratuit » de 45 minutes (règle r10
+ * UN SEUL rendez-vous gratuit, l’« Diagnostic IA » de 45 minutes (règle r10
  * du Brain, décidée par Williams le 07/11/2026 ; avant : deux rendez-vous au choix,
  * chantier « Types de rendez-vous », L2, 2026-10-04).
  *
@@ -113,7 +122,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // Le titre reprend l'ancre nav/footer « Réserver un appel » pour aligner le
   // label sitelink sur l'intention de recherche (audit sitelinks 2026-07-06).
   const titleStr = isFr
-    ? "Réserver un appel · votre projet IA · Axion-IA"
+    ? "Diagnostic IA gratuit : savoir par où commencer · Axion-IA"
     : "Book a call · your AI project · Axion-IA";
   return {
     ...(await buildProductMetadata({
@@ -132,8 +141,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       // retirée en même temps que ce raccourcissement — le cliquet exige que le
       // chiffre reste exact, il rougit donc si l'un bouge sans l'autre.
       description: isFr
-        ? "Diagnostic IA gratuit, 45 min, en visio ou par téléphone, sans engagement : on fait le point sur votre projet IA avec l’équipe d’Axion-IA."
-        : "Diagnostic IA gratuit, 45 min, en visio ou par téléphone, sans engagement : on fait le point sur votre projet IA avec l’équipe d’Axion-IA.",
+        ? "Vous ne savez plus par où commencer avec l’IA ? Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone : vous repartez avec des pistes concrètes."
+        : "Diagnostic IA, 45 min, en visio ou par téléphone, sans engagement : on fait le point sur votre projet IA avec l’équipe d’Axion-IA.",
       alternates: { fr: "/appel", en: "/book-a-call" },
       // Image de partage dédiée (2026-09-27) : ce lien est épinglé dans la
       // « Sélection » du profil LinkedIn, où la vignette ne fait que ~190 px de
@@ -142,6 +151,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       ogImage: `${SITE_URL}/og/pages/appel-45-min-gratuit.png`,
       ogImageWidth: 1200,
       ogImageHeight: 628,
+      // V8 : l'alt recopie ce que la carte écrit (« PARLONS DE VOTRE PROJET IA · 45 MIN · GRATUIT »).
+      ...(isFr
+        ? {
+            ogImageAlt:
+              "Williams Jullin, fondateur d'Axion-IA, et l'invitation : Parlons de votre projet IA, 45 minutes, gratuit",
+          }
+        : {}),
     })),
     title: { absolute: titleStr },
   };
@@ -156,12 +172,19 @@ export default async function AppelPage({ params, searchParams }: Props) {
 
   const choixBrut = lireChoixRendezVous(sp[PARAM_RDV]);
   // Un seul rendez-vous public (règle r10 du Brain) : l'ancien échange projet s'affiche
-  // comme le Diagnostic IA gratuit.
+  // comme le Diagnostic IA.
   const choix = choixBrut === "projet" ? "diagnostic" : choixBrut;
   const depuis = lireDepuis(sp[PARAM_DEPUIS]);
   // Les UTM d'ARRIVÉE (L5a) : lus une fois, bornés, puis recopiés par chaque
   // lien du parcours — sans quoi le premier clic effaçait l'attribution.
   const suivi = lireSuiviArrivee(sp);
+  // C12 : première page du parcours, l'article d'où vient le visiteur se lit côté serveur dans le
+  // `Referer`, puis voyage avec les autres paramètres de suivi (jamais en `utm_content`). Éteint
+  // par défaut : sans le drapeau, le `Referer` n'est même pas lu.
+  if (!suivi.po && suiviOrigineActif()) {
+    const po = pageOrigineDepuisReferer((await headers()).get("referer"), hotesDuSite(SITE_URL));
+    if (po) suivi.po = po;
+  }
   // Échange apporteur ouvert depuis l'e-mail « C'est noté » (`?j=<jeton>`) : le
   // jeton, s'il est VALIDE, est recopié dans chaque créneau pour que le formulaire
   // de réservation reconnaisse la personne (comme la page merci). Faux, expiré ou
@@ -218,10 +241,10 @@ export default async function AppelPage({ params, searchParams }: Props) {
   const jsonLd = buildServiceJsonLd({
     locale: locale as "fr" | "en",
     path: "/appel",
-    name: isFr ? "Diagnostic IA gratuit · Axion-IA" : "Diagnostic IA gratuit · Axion-IA",
+    name: isFr ? "Diagnostic IA · Axion-IA" : "Diagnostic IA · Axion-IA",
     description: isFr
-      ? "Diagnostic IA gratuit de 45 minutes, en visioconférence Google Meet ou par téléphone, avec l’équipe d’Axion-IA : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement."
-      : "Diagnostic IA gratuit de 45 minutes, en visioconférence Google Meet ou par téléphone, avec l’équipe d’Axion-IA : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement.",
+      ? "Diagnostic IA gratuit de 45 minutes, en visioconférence Google Meet ou par téléphone, avec un collaborateur d’Axion-IA : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement."
+      : "Diagnostic IA de 45 minutes, en visioconférence Google Meet ou par téléphone, avec l’équipe d’Axion-IA : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement.",
   });
 
   const breadcrumbJsonLd = {
@@ -295,8 +318,8 @@ export default async function AppelPage({ params, searchParams }: Props) {
               </h2>
               <p className="text-paper mt-4 text-base leading-relaxed">
                 {isFr
-                  ? "Décrivez votre projet par message — nous vous répondons sous 48 h ouvrées avec une proposition de créneau ou une réponse écrite directe."
-                  : "Describe your project by message — we reply within 48 working hours with a proposed slot or a direct written answer."}
+                  ? "Décrivez votre projet par message — nous vous répondons avec une proposition de créneau ou une réponse écrite directe."
+                  : "Describe your project by message — we reply with a proposed slot or a direct written answer."}
               </p>
               <Link
                 href={"/contact" as never}
@@ -354,7 +377,7 @@ function libelleDuree(resolu: ChoixResolu): string | null {
 }
 
 /**
- * L'ÉCRAN D'ENTRÉE — UNE SEULE carte : le Diagnostic IA gratuit de 45 minutes
+ * L'ÉCRAN D'ENTRÉE — UNE SEULE carte : le Diagnostic IA de 45 minutes
  * (audit harmonie A08, décision n° 12 ; règle r10 du Brain).
  *
  * 🔑 Elle mène au type `diagnostic`. Le type `projet` reste joignable par
@@ -384,8 +407,17 @@ function ChoixDuRendezVous({
             className="text-fg text-[clamp(1.625rem,4vw,2.5rem)] leading-tight font-semibold tracking-tight"
             style={{ fontFamily: "var(--font-serif)" }}
           >
-            Réservez votre rendez-vous gratuit
+            Diagnostic IA gratuit : 45 minutes pour savoir par où commencer
           </h1>
+          <p className="text-fg-soft mt-3 text-[15px]">
+            {locale === "fr" ? "Juste une question ? " : "Just a question? "}
+            <Link
+              href={{ pathname: ROUTES.contact, query: { depuis: "appel" } }}
+              className="text-terracotta-deep plausible-event-name=Appel+question inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
+            >
+              {locale === "fr" ? "Écrivez-nous" : "Write to us"}
+            </Link>
+          </p>
         </div>
 
         <ul className="mx-auto mt-6 max-w-xl sm:mt-8">
@@ -400,17 +432,19 @@ function ChoixDuRendezVous({
               className="text-fg mt-4 text-2xl font-semibold tracking-tight"
               style={{ fontFamily: "var(--font-serif)" }}
             >
-              Diagnostic IA gratuit
+              Diagnostic IA
             </h2>
             <p className="text-terracotta-deep mt-1 text-sm font-semibold">
               Gratuit · 45 minutes · Sans engagement
             </p>
             <p className="text-fg mt-4 text-base font-medium">
-              Vous ne savez pas par où commencer, ou vous savez déjà ce que vous voulez : on fait le
-              point ensemble.
+              Le Diagnostic IA est un échange gratuit de 45 minutes, en visio ou par téléphone, avec
+              un collaborateur d’Axion-IA.
             </p>
             <p className="text-fg-soft mt-1 text-[15px] leading-relaxed">
-              Quelques questions sur votre activité, et vous repartez avec des pistes concrètes.
+              Vous décrivez votre activité et ce qui vous prend du temps ; vous repartez avec des
+              pistes concrètes pour savoir par où commencer. Sans engagement : vous décidez ensuite
+              de la suite.
             </p>
             <ul className="mt-3 flex flex-wrap gap-2" aria-label="Sujets possibles">
               {["Audit", "Formation", "Intégration et automatisation", "Coaching"].map((sujet) => (
@@ -428,7 +462,7 @@ function ChoixDuRendezVous({
                 data-cta="appel_choix_diagnostic"
                 className={`plausible-event-name=Appel+choix plausible-event-rdv=diagnostic ${classeDepuis(depuis)} bg-terracotta text-mocha-fg hover:bg-terracotta-deep focus-visible:ring-terracotta inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none`}
               >
-                Réserver mon diagnostic gratuit
+                Réserver mon Diagnostic IA
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
@@ -657,6 +691,8 @@ function Calendrier({
           </div>
         </Container>
       </section>
+
+      <BlocAvis portee={PORTEES.appel} />
     </>
   );
 }

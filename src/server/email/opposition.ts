@@ -22,12 +22,11 @@
 // le dit, et la suppression ne retient que les envois marketing. C'est la seule
 // portée honnête pour un lien présent sur des e-mails de cycle client.
 //
-// Format du jeton : `op1.<adresse en base64url>.<HMAC-SHA256 tronqué>`. Le
-// préfixe permet à `/api/unsubscribe` de le distinguer d'un jeton newsletter
-// (une chaîne opaque en base). Clé HMAC dérivée d'`AUTH_SECRET` avec séparation
-// de domaine : compromettre ce jeton ne donne rien d'autre qu'une opposition.
+// Format du jeton : voir `opposition-jeton.ts` (`op1`, adresse lisible, et `op2`,
+// opaque — les deux sont lus à vie). Le préfixe permet à `/api/unsubscribe` de le
+// distinguer d'un jeton newsletter (une chaîne opaque en base).
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -71,7 +70,7 @@ async function annulerEnvoisProgrammes(email: string): Promise<void> {
     );
   } catch (e) {
     // Le nom seul : un message d'erreur peut recopier l'adresse.
-    Sentry.captureException(
+    capturerException(
       { name: e instanceof Error ? e.name : "erreur" },
       { tags: { module: "email-opposition", step: "annuler-relances" } },
     );
@@ -81,7 +80,7 @@ async function annulerEnvoisProgrammes(email: string): Promise<void> {
 /** Le nom seul : un message d'erreur peut recopier l'adresse. */
 function signaler(e: unknown, step: string): void {
   try {
-    Sentry.captureException(
+    capturerException(
       { name: e instanceof Error ? e.name : "erreur" },
       { tags: { module: "email-opposition", step } },
     );
@@ -223,10 +222,14 @@ export async function enregistrerOpposition(
  * que la personne clique sur un lien qu'elle ne veut plus recevoir.
  */
 export async function enregistrerOppositionPourAdresse(
-  email: string,
+  adresse: string,
   source: { template?: string | null; origine?: string } = {},
 ): Promise<ResultatOpposition> {
   if (estStub()) return { ok: false, error: "internal" };
+  // RC-19 : UNE seule forme de l'adresse pour l'empreinte, le CRM et l'annulation des envois
+  // programmés — la même que celle relue par `estOpposee`. Une adresse saisie « Jean@X.FR » doit
+  // retirer les relances posées sous « jean@x.fr » : sinon un « stop » ne vaut pas partout.
+  const email = normaliserAdresse(adresse);
   const origine = source.origine ?? "console-admin";
   try {
     // La table ne porte QUE l'empreinte : voir le modèle Prisma pour le
@@ -288,7 +291,7 @@ export async function enregistrerOppositionPourAdresse(
     return { ok: true, email, dejaOpposee: false, crmAverti };
   } catch (e) {
     try {
-      Sentry.captureException(
+      capturerException(
         { name: e instanceof Error ? e.name : "erreur" },
         { tags: { module: "email-opposition", step: "enregistrer" } },
       );

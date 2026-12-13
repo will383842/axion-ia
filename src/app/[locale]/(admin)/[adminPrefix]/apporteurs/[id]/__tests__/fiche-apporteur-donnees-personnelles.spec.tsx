@@ -43,13 +43,39 @@ vi.mock("@/components/admin/apporteurs/fiche/FinDeVieEtVigilance", () => ({
   SoldeNegatifFiche: () => null,
 }));
 // Solde négatif (art. 12.4) : hors du sujet de ce test, simulé.
+vi.mock("@/features/apporteurs-reseau/rendez-vous-calendly-de-la-fiche", () => ({
+  lireRendezVousCalendlyDeLaFiche: async () => ({ etat: "sans_dossier" }),
+}));
 vi.mock("@/features/apporteurs-reseau/solde-negatif", () => ({
   lireSoldeNegatif: async () => null,
 }));
 vi.mock("@/features/apporteurs-reseau/siret-apporteur", () => ({ siretDe: async () => null }));
+// Relevés mensuels (lot 4b'), lecture : hors du sujet de ce test, simulés.
+vi.mock("@/features/apporteurs-reseau/releve-mensuel/statistiques", () => ({
+  lireRelevesDeLApporteur: async () => [],
+}));
+vi.mock("@/components/admin/apporteurs/fiche/ChangerRegimeTva", () => ({
+  ChangerRegimeTva: () => null,
+}));
+vi.mock("@/features/apporteurs-reseau/resiliation", () => ({
+  lireResiliationEnCours: async () => null,
+}));
 // Retirer / supprimer (2026-10-07) : hors du sujet de ce test, simulés.
 vi.mock("@/components/admin/apporteurs/fiche/RetraitDuReseau", () => ({
   RetraitDuReseau: () => null,
+}));
+// Avenant 2.8 (lot S3) : hors du sujet de ce test, simulés.
+vi.mock("@/components/admin/apporteurs/fiche/BlocAvenant", () => ({
+  BlocAvenant: () => null,
+}));
+vi.mock("@/features/apporteurs-reseau/avenant-page/proposition", () => ({
+  lireAvenantPageConsole: async () => null,
+}));
+vi.mock("@/components/admin/apporteurs/fiche/BlocAvenantPage", () => ({
+  BlocAvenantPage: () => null,
+}));
+vi.mock("@/features/apporteurs-reseau/avenant/console", () => ({
+  lireAvenantPourLaConsole: async () => null,
 }));
 vi.mock("@/features/apporteurs-reseau/retrait", () => ({
   retraitDe: async () => null,
@@ -99,6 +125,8 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", async () => {
     piecesPurgeesIds: ["aaaaaaaa-1111-4222-8333-444455556666"],
     aContratApporteur: true,
     aContratSigne: false,
+    submissionId: "99999999-1111-4222-8333-444455556666",
+    creeAt: new Date("2026-09-30T08:05:00Z"),
     filleuls: [],
     parrainsPossibles: [],
     parrainId: null,
@@ -110,8 +138,61 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", async () => {
   return {
     LIBELLE_STATUT_APPORTEUR: { a_verifier: "À vérifier" },
     lireFicheApporteur: () => Promise.resolve(fiche),
+    lirePiecesHistorique: () => Promise.resolve([]),
+    lirePhotoCourante: () => Promise.resolve(null),
+    lireChangementsRegimeTva: async () => [],
+    lireHistoriqueEmailsApporteur: async () => [
+      {
+        id: "eeeeeeee-1111-4222-8333-444455556666",
+        template: "apporteur-lien-espace",
+        objet: "Votre espace apporteur",
+        status: "sent",
+        date: new Date("2026-10-02T09:30:00Z"),
+        error: null,
+      },
+    ],
+    lireHistoriqueEmailsApporteurDetail: async () => ({
+      emails: [
+        {
+          id: "eeeeeeee-1111-4222-8333-444455556666",
+          template: "apporteur-lien-espace",
+          objet: "Votre espace apporteur",
+          status: "sent",
+          date: new Date("2026-10-02T09:30:00Z"),
+          error: null,
+        },
+      ],
+      tronque: false,
+      adresses: [],
+    }),
   };
 });
+
+// Suivi d'envoi du bloc « Contrat et documents » : lu au journal des e-mails, hors du sujet.
+vi.mock("@/features/apporteurs-reseau/suivi-envoi-contrat", () => ({
+  lireSuiviDemandePieces: async () => null,
+  lireSuiviEnvoiContrat: async () => ({ envoiDossier: null, envoiEspace: null, relances: [] }),
+}));
+
+// Historique des changements d'adresse e-mail (lot 4) : lu en base, hors du sujet ; masques seulement.
+vi.mock("@/features/apporteurs-reseau/changements-adresse-console", () => ({
+  lireChangementsAdresse: async () => ({
+    lignes: [
+      {
+        id: "c1",
+        demandeeAt: new Date("2026-12-10T09:00:00Z"),
+        confirmeeAt: new Date("2026-12-10T09:05:00Z"),
+        origine: "espace",
+        nomAdmin: null,
+        ancienMasque: "c***@exemple.test",
+        nouveauMasque: "d***@exemple.test",
+        statut: "confirmee",
+      },
+    ],
+    enAttente: null,
+    panne: false,
+  }),
+}));
 
 import Page from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page";
 
@@ -119,14 +200,20 @@ beforeEach(() => vi.clearAllMocks());
 
 async function rendre(role: string): Promise<string> {
   d.session = { user: { id: "u1", role } };
-  const element = await Page({
-    params: Promise.resolve({
-      adminPrefix: "console",
-      id: "8a1c2f3e-1111-4222-8333-444455556666",
-    }),
-    searchParams: Promise.resolve({}),
-  });
-  return renderToStaticMarkup(element);
+  // Refonte lot 2 : la fiche est découpée en onglets (`?onglet=`) et seul l'onglet actif est lu.
+  // Ces attentes portent sur le CONTENU de la fiche, pas sur l'onglet : on rend les six.
+  let html = "";
+  for (const onglet of ["dossier", "contrat", "activite", "echanges", "reseau", "fin"]) {
+    const element = await Page({
+      params: Promise.resolve({
+        adminPrefix: "console",
+        id: "8a1c2f3e-1111-4222-8333-444455556666",
+      }),
+      searchParams: Promise.resolve({ onglet }),
+    });
+    html += renderToStaticMarkup(element);
+  }
+  return html;
 }
 
 describe("fiche apporteur : données personnelles selon le rôle", () => {
@@ -138,6 +225,19 @@ describe("fiche apporteur : données personnelles selon le rôle", () => {
     expect(html).toContain("FR76 •••• •••• 1234");
     expect(html).toContain("rib.pdf");
     expect(html).toContain("Contrat signé par l&#x27;apporteur");
+  });
+
+  it("un administrateur voit le bloc « Changements d'adresse » avec des adresses MASQUÉES", async () => {
+    const html = await rendre("admin");
+    expect(html).toContain("Changements d&#x27;adresse");
+    expect(html).toContain("c***@exemple.test → d***@exemple.test");
+    expect(html).toContain("10 décembre 2026");
+  });
+
+  it("un compte lecteur ne voit pas le bloc « Changements d'adresse »", async () => {
+    const html = await rendre("reader");
+    expect(html).not.toContain("Changements d&#x27;adresse");
+    expect(html).not.toContain("c***@exemple.test");
   });
 
   it("un compte lecteur ne voit ni e-mail, ni téléphone, ni adresse, ni IBAN, ni pièces, ni contrat", async () => {
@@ -157,11 +257,29 @@ describe("fiche apporteur : données personnelles selon le rôle", () => {
     expect(html).toContain("Camille Durand");
   });
 
-  it("une pièce purgée affiche « Purgée après vérification », sans lien ni bouton Ouvrir", async () => {
+  it("une pièce purgée affiche « Fichier effacé après vérification », sans lien ni bouton Ouvrir", async () => {
     const html = await rendre("admin");
-    expect(html).toContain("Purgée après vérification");
+    expect(html).toContain("Fichier effacé après vérification");
     expect(html).not.toContain('aaaaaaaa-1111-4222-8333-444455556666"');
-    expect(html).toContain("/pieces/bbbbbbbb-1111-4222-8333-444455556666");
-    expect(html.match(/>Ouvrir</g)).toHaveLength(1);
+    // Une seule façon d'ouvrir une pièce : « Agrandir » (la visionneuse porte le lien). La pièce
+    // effacée n'en a pas, et le bouton « Ouvrir » de la ligne n'existe plus.
+    expect(html.match(/>Agrandir</g)).toHaveLength(1);
+    expect(html).not.toContain(">Ouvrir<");
+  });
+
+  it("un administrateur voit l'historique des e-mails, la date d'entrée et le lien vers la fiche contact", async () => {
+    const html = await rendre("admin");
+    expect(html).toContain("Historique des e-mails (1)");
+    expect(html).toContain("Votre espace apporteur");
+    expect(html).toContain("2 oct. 2026, 11:30"); // Europe/Paris (UTC+2)
+    expect(html).toContain("/fr/console/emails-envoyes/eeeeeeee-1111-4222-8333-444455556666");
+    expect(html).toContain("Date d&#x27;entrée");
+    expect(html).toContain("/fr/console/contacts/messages/99999999-1111-4222-8333-444455556666");
+  });
+
+  it("un compte lecteur ne voit pas l'historique des e-mails", async () => {
+    const html = await rendre("reader");
+    expect(html).not.toContain("Historique des e-mails");
+    expect(html).not.toContain("Votre espace apporteur");
   });
 });

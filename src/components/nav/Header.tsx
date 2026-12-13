@@ -104,6 +104,7 @@ export async function Header() {
     // `gate-a11y-cablage.spec.ts` ; `entete-terracotta.spec.tsx` vérifie qu'elle
     // concorde avec `bg-terracotta`.
     <header
+      data-chrome="entete-public"
       data-tone="terracotta"
       className="bg-terracotta border-terracotta-deep text-mocha-fg supports-[backdrop-filter]:bg-terracotta/95 sticky top-0 z-40 border-b backdrop-blur-md"
     >
@@ -119,14 +120,14 @@ export async function Header() {
           plus `xl:px-16` — la place utile à 1280 px passe ainsi de 1152 à 1200 px.
           Budget d'espace mesuré : voir `globals.css` (`--breakpoint-nav`) et
           `tests/e2e/qualiopi/header-tient-dans-sa-boite.spec.ts`. */}
-      <div className="nav:gap-6 navair:gap-8 relative mx-auto flex h-[var(--header-h)] w-full max-w-[1920px] items-center gap-3 px-4 sm:px-6 lg:px-10">
+      <div className="nav:gap-6 navair:gap-8 relative mx-auto flex h-[var(--header-h)] w-full max-w-[1920px] items-center gap-3 px-4 max-[379px]:gap-2 max-[379px]:px-3 sm:px-6 lg:px-10">
         <Link
           href={ROUTES.home}
-          aria-label={isFr ? `${BRAND.name}, accueil` : `${BRAND.name}, home`}
-          className={`bg-paper text-fg shadow-subtle hover:shadow-card ${focusBarre} inline-flex min-h-11 shrink-0 flex-col justify-center rounded-xl px-3 py-1.5 transition-shadow`}
+          aria-label={isFr ? `${BRAND.name}.com, accueil` : `${BRAND.name}.com, home`}
+          className={`bg-paper text-fg shadow-subtle hover:shadow-card ${focusBarre} inline-flex min-h-11 shrink-0 flex-col justify-center rounded-xl px-3 py-1.5 transition-shadow max-[379px]:px-2`}
         >
           <span
-            className="text-2xl leading-none font-medium tracking-tight"
+            className="text-2xl leading-none font-medium tracking-tight max-[379px]:text-xl"
             style={{ fontFamily: "var(--font-serif)" }}
           >
             Axion
@@ -135,6 +136,12 @@ export async function Header() {
             </span>
             <span className="text-terracotta italic" style={{ fontFamily: "var(--font-serif)" }}>
               IA
+            </span>
+            <span
+              className="text-fg-soft text-[0.55em] font-semibold tracking-normal"
+              style={{ fontFamily: "var(--font-sans)" }}
+            >
+              .com
             </span>
           </span>
           {/* Dans le badge ivoire du logo (`fg-muted` sur `paper` : 7,96:1). Masquée
@@ -205,10 +212,11 @@ export async function Header() {
                 </Link>
               </span>
               <Link
-                href={{ pathname: ROUTES.appel, query: { depuis: "entete-megamenu" } }}
+                prefetch={false}
+                href={ROUTES.appel}
                 data-cta="header-megamenu-appel"
                 data-cta-tracking="cta_header_book_call_click"
-                className="text-terracotta hover:text-terracotta-deep focus-visible:ring-terracotta inline-flex min-h-11 items-center rounded-sm font-semibold whitespace-nowrap underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                className="plausible-event-name=Appel+clic plausible-event-depuis=entete-megamenu text-terracotta hover:text-terracotta-deep focus-visible:ring-terracotta inline-flex min-h-11 items-center rounded-sm font-semibold whitespace-nowrap underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
               >
                 {isFr ? "ou réservez un appel" : "or book a call"}
               </Link>
@@ -240,11 +248,12 @@ export async function Header() {
             <span>{ecrireLabel}</span>
           </Link>
           <Link
-            href={{ pathname: ROUTES.appel, query: { depuis: "entete" } }}
+            prefetch={false}
+            href={ROUTES.appel}
             aria-label={t("cta.bookCallAria")}
             data-cta="header-primary"
             data-cta-tracking="cta_header_book_call_click"
-            className={`${btnBarrePrimaire} h-11 px-5 text-base`}
+            className={`plausible-event-name=Appel+clic plausible-event-depuis=entete ${btnBarrePrimaire} h-11 px-5 text-base`}
           >
             <CalendarDays className="h-4 w-4" aria-hidden="true" />
             <span>{t("cta.bookCall")}</span>
@@ -257,24 +266,26 @@ export async function Header() {
             l'`aria-label` dit toujours « Réserver un appel ». */}
         <div className="nav:hidden ml-auto flex items-center gap-2">
           <Link
-            href={{ pathname: ROUTES.appel, query: { depuis: "entete-mobile" } }}
+            prefetch={false}
+            href={ROUTES.appel}
             aria-label={t("cta.bookCallAria")}
             data-cta="header-primary-compact"
             data-cta-tracking="cta_header_book_call_click"
-            className={`${btnBarrePrimaire} h-11 px-4 text-[15px]`}
+            className={`plausible-event-name=Appel+clic plausible-event-depuis=entete-mobile ${btnBarrePrimaire} h-11 px-4 text-[15px] max-[379px]:px-3`}
           >
             <CalendarDays className="h-4 w-4 max-[379px]:hidden" aria-hidden="true" />
             <span className="lg:hidden">{isFr ? "Réserver" : "Book"}</span>
             <span className="hidden lg:inline">{t("cta.bookCall")}</span>
           </Link>
-          <MobileNav>
+          <MobileNav nomMarque={BRAND.name}>
             <nav aria-label={t("nav.primaryLabel")} className="flex flex-col">
               <Link
-                href={{ pathname: ROUTES.appel, query: { depuis: "entete-mobile" } }}
+                prefetch={false}
+                href={ROUTES.appel}
                 aria-label={t("cta.bookCallAria")}
                 data-cta="header-mobile-primary"
                 data-cta-tracking="cta_header_book_call_click"
-                className={`${btnPrimaire} mb-2 min-h-12 w-full px-5 text-base`}
+                className={`plausible-event-name=Appel+clic plausible-event-depuis=entete-mobile ${btnPrimaire} mb-2 min-h-12 w-full px-5 text-base`}
               >
                 <CalendarDays className="h-5 w-5" aria-hidden="true" />
                 <span>{t("cta.bookCall")}</span>

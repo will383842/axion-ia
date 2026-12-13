@@ -251,7 +251,7 @@ export type DecisionAffichee = DecisionSuivi;
  *      plus récemment prise ;
  *   2. sinon, c'est le DERNIER échange non annulé qui parle : « À revoir » ou
  *      « Absent » s'il porte ce point ; rien s'il n'en porte pas (ou
- *      « Reporté ») — une nouvelle réservation après une absence redonne alors
+ *      « Reporté » : « Échange reporté ») — une nouvelle réservation après une absence redonne alors
  *      la main au badge « Échange réservé ».
  */
 export function decisionAffichee(echanges: readonly EchangeAvecPoint[]): DecisionAffichee | null {
@@ -274,5 +274,6 @@ export function decisionAffichee(echanges: readonly EchangeAvecPoint[]): Decisio
   const issue = issueDepuisSuivi(dernier.point.issue, dernier.point.decision);
   if (issue === "a_revoir") return { type: "a-revoir" };
   if (issue === "absent") return { type: "absent", le: dernier.debut };
+  if (issue === "reporte") return { type: "reporte" };
   return null;
 }

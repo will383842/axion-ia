@@ -43,6 +43,7 @@ export const ID_TRAME_ECHANGE_APPORTEUR = "trame-echange-apporteur";
 // « Appels réservés » du groupe `contacts`, désormais organisé par CANAL
 // D'ENTRÉE (appel / message / candidature / podcast) plutôt que par table.
 export type AdminNavGroup =
+  | "visibilite"
   | "clients"
   | "main"
   | "contacts"
@@ -199,6 +200,10 @@ export interface AdminNavItem {
 //    position. Aucune page supprimée, aucune URL changée : seuls les groupes,
 //    leur ordre et les libellés du MENU bougent (les titres de page restent).
 export const ADMIN_NAV_GROUP_LABELS: Record<AdminNavGroup, string> = {
+  // Créé en C1 (centralisation « Visibilité ») : l'écran unique qui dit comment le site se comporte
+  // dans Google, Bing et les IA. Premier niveau, visible en mode Simple ; il remplace « Pilotage SEO & IA »
+  // (Génération > Réglages, avancé, donc caché en mode Simple) et « Statistiques & SEO » (Technique).
+  visibilite: "Visibilité",
   // Créé le 2026-10-25 (demande de Will) : la fiche client est le point d'entrée
   // de tout le reste (rendez-vous, e-mails, questionnaire, prestations). Elle
   // vivait dans « Formations & prestations », comme si un client n'existait que
@@ -392,6 +397,7 @@ export const GROUP_POLE_LABELS: Partial<Record<AdminNavGroup, Readonly<Record<st
 // génération, tunnels), puis ce qu'on consulte rarement, et la technique en
 // dernier.
 export const ADMIN_NAV_GROUP_ORDER: ReadonlyArray<AdminNavGroup> = [
+  "visibilite",
   "clients",
   "contacts",
   "apporteurs",
@@ -434,7 +440,6 @@ export const ADMIN_NAV_GROUP_ORDER: ReadonlyArray<AdminNavGroup> = [
  * réciproque de la garde les reconnaît sans exception à écrire.
  */
 export const ADMIN_LIENS_EPINGLES = {
-  consoleEditoriale: "/console-editoriale",
   agenda: "/agenda",
   // Épinglé sous l'agenda à la demande de Will (2026-09-27) : les prochains
   // appels et leur bouton de visio, à portée de pouce sur téléphone.
@@ -444,6 +449,18 @@ export const ADMIN_LIENS_EPINGLES = {
   // AUSSI une entrée dans `buildAdminNav` (drapeau `epingle`), pour rester
   // dans la palette ⌘K et le fil d'Ariane.
   aTraiter: "/contacts/a-traiter",
+} as const;
+
+/**
+ * Liens ABSOLUS vers le Studio (AX-1, 2026-12). Constante distincte de
+ * `ADMIN_LIENS_EPINGLES` : celle-ci alimente la garde de routes (chemins
+ * relatifs) et une URL absolue la casserait. Aucun identifiant ici : ce dépôt
+ * est PUBLIC, la session est celle du navigateur.
+ */
+export const ADMIN_LIENS_STUDIO = {
+  studio: "https://studio.axion-ia.com",
+  usine: "https://studio.axion-ia.com/usine",
+  calendrier: "https://studio.axion-ia.com/calendrier",
 } as const;
 
 /** Les chemins épinglés, sous la forme que consomme la garde réciproque. */
@@ -527,6 +544,15 @@ export function ordreDesGroupesNav(
 function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
   const base = `/fr/${adminPrefix}`;
   return [
+    // ── Visibilité (C1) — entrée de 1er niveau, SANS `tier` : visible en mode Simple. La route reste
+    //    `content-gen/pilotage` ; les anciens écrans `analytics`, `keyword-tracking` et
+    //    `keyword-strategy` y redirigent (308, lot C3).
+    {
+      href: `${base}/content-gen/pilotage`,
+      label: "Visibilité",
+      icon: "Radar",
+      group: "visibilite",
+    },
     // ── main (« Activité quotidienne ») — 3 pôles (refonte UX 2026-07-08) ───
     // ▸ VUE D'ENSEMBLE (ex-« Agenda & réservations »)
     //   Les pôles « agenda » (Calendrier/Réservations/Options 48h) et
@@ -757,6 +783,14 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       group: "contacts",
       navLevel: 0,
     },
+    {
+      href: `${base}/contacts/appels/interdits`,
+      label: "Adresses interdites",
+      icon: "Ban",
+      group: "contacts",
+      navLevel: 1,
+      parent: `${base}/contacts/appels`,
+    },
     // 🔴 2026-09-23 — « APPORTEURS » N'EST PAS UNE CATÉGORIE DE COURRIER.
     //    Elle était indentée sous « Messages », entre « Conférences » et
     //    « Podcast », comme si recevoir la candidature d'un apporteur était de
@@ -803,6 +837,21 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       href: `${base}/apporteurs/commissions`,
       label: "Commissions apporteurs",
       icon: "Coins",
+      group: "apporteurs",
+      navLevel: 0,
+    },
+    {
+      href: `${base}/apporteurs/releves`,
+      label: "Relevés mensuels",
+      icon: "FileText",
+      group: "apporteurs",
+      navLevel: 0,
+    },
+    // Challenges (invitation libre : jamais un objectif imposé). Écran éteint par interrupteur.
+    {
+      href: `${base}/apporteurs/challenges`,
+      label: "Challenges apporteurs",
+      icon: "Trophy",
       group: "apporteurs",
       navLevel: 0,
     },
@@ -894,6 +943,20 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       label: "Tunnel apporteurs",
       icon: "Handshake",
       group: "tunnels",
+    },
+    // Fiches publiques de l'équipe (réservé aux administrateurs).
+    {
+      href: `${base}/collaborateurs`,
+      label: "Collaborateurs",
+      icon: "Users",
+      group: "content",
+    },
+    // Demandes laissées sur les pages des collaborateurs : file de rappel (réservé aux administrateurs).
+    {
+      href: `${base}/collaborateurs/demandes`,
+      label: "Demandes reçues",
+      icon: "PhoneCall",
+      group: "content",
     },
     // ── contenu ──────────────────────────────────────────────────────────
     {
@@ -991,6 +1054,15 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       subGroup: "suivre",
       tier: "advanced",
     },
+    // Questionnaire du Baromètre 2027 : état de la collecte et export réservé à l'administrateur.
+    {
+      href: `${base}/barometre-questionnaire`,
+      label: "Questionnaire Baromètre 2027",
+      icon: "ClipboardCheck",
+      group: "content_gen",
+      subGroup: "suivre",
+      tier: "advanced",
+    },
     // NB — « Pilotage » (/orchestrator) et « File d'attente » (/queue) NE sont
     // PAS des entrées de nav : ce sont des doublons fusionnés (DECISION-IA §2).
     //   • /orchestrator → 308 → /content-gen : ses KPIs vivent déjà dans le
@@ -1048,7 +1120,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     // et par ⌘K (masquées par `parent`, motif boîte de réception).
     {
       href: `${base}/content-gen/coverage-map`,
-      label: "Couverture des villes",
+      label: "Couverture géographique · villes",
       icon: "Map",
       group: "content_gen",
       subGroup: "villes",
@@ -1074,7 +1146,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     },
     {
       href: `${base}/content-gen/cities-coverage`,
-      label: "Couverture — par palier de population",
+      label: "Couverture géographique · par palier de population",
       icon: "Building2",
       group: "content_gen",
       subGroup: "villes",
@@ -1083,7 +1155,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     },
     {
       href: `${base}/content-gen/city-equity`,
-      label: "Couverture — par type de contenu",
+      label: "Couverture géographique · par type de contenu",
       icon: "Scale",
       group: "content_gen",
       subGroup: "villes",
@@ -1092,7 +1164,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     },
     {
       href: `${base}/content-gen/geo`,
-      label: "Couverture — production par région",
+      label: "Couverture géographique · production par région",
       icon: "Globe",
       group: "content_gen",
       subGroup: "villes",
@@ -1101,7 +1173,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     },
     {
       href: `${base}/content-gen/geo/coverage-table`,
-      label: "Couverture — croisé ville × secteur",
+      label: "Couverture géographique · croisé ville × secteur",
       icon: "Table",
       group: "content_gen",
       subGroup: "villes",
@@ -1113,6 +1185,30 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       href: `${base}/content-gen/quality`,
       label: "Qualité du contenu",
       icon: "ChartLine",
+      group: "content_gen",
+      subGroup: "qualite",
+      tier: "advanced",
+    },
+    {
+      href: `${base}/content-gen/chaine-editoriale`,
+      label: "Chaîne éditoriale (lecture seule)",
+      icon: "Funnel",
+      group: "content_gen",
+      subGroup: "qualite",
+      tier: "advanced",
+    },
+    {
+      href: `${base}/content-gen/plan-365`,
+      label: "Plan 365 (sujets reportés)",
+      icon: "CalendarCheck",
+      group: "content_gen",
+      subGroup: "qualite",
+      tier: "advanced",
+    },
+    {
+      href: `${base}/content-gen/porte-qualite`,
+      label: "Porte qualité (observation)",
+      icon: "ShieldCheck",
       group: "content_gen",
       subGroup: "qualite",
       tier: "advanced",
@@ -1199,17 +1295,6 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       tier: "advanced",
     },
     {
-      href: `${base}/content-gen/keyword-tracking`,
-      label: "Suivi des positions",
-      icon: "Target",
-      group: "content_gen",
-      subGroup: "reglages",
-      tier: "advanced",
-      // Masqué de la sidebar tant que la page est un placeholder (sync GSC/SerpAPI
-      // non câblé, Sprint 12.5). Voir note `parent` sur « Détection de doublons ».
-      parent: `${base}/content-gen`,
-    },
-    {
       href: `${base}/content-gen/landing-variants`,
       label: "Variantes de landing",
       icon: "FlaskConical",
@@ -1225,10 +1310,73 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       subGroup: "reglages",
       tier: "advanced",
     },
+    // Trois onglets « Studio » (AX-1, 2026-12) : épinglés en tête de la barre
+    // (drapeau `epingle`, donc absents des groupes), gardés ici pour ⌘K et le
+    // fil d'Ariane. Nouvel onglet du navigateur ; aucun identifiant (dépôt PUBLIC).
+    {
+      href: ADMIN_LIENS_STUDIO.studio,
+      label: "Studio",
+      icon: "Clapperboard",
+      group: "content",
+      external: true,
+      epingle: true,
+    },
+    {
+      href: ADMIN_LIENS_STUDIO.usine,
+      label: "Usine à contenu",
+      icon: "Factory",
+      group: "content",
+      external: true,
+      epingle: true,
+    },
+    {
+      href: ADMIN_LIENS_STUDIO.calendrier,
+      label: "Calendrier éditorial",
+      icon: "CalendarRange",
+      group: "content",
+      external: true,
+      epingle: true,
+    },
     { href: `${base}/blog`, label: "Blog", icon: "PenLine", group: "content" },
     { href: `${base}/categories`, label: "Catégories", icon: "Tag", group: "content" },
     { href: `${base}/case-studies`, label: "Cas concrets", icon: "Trophy", group: "content" },
     { href: `${base}/avis`, label: "Avis clients", icon: "Star", group: "content" },
+    {
+      href: `${base}/avis/collaborateurs`,
+      label: "Avis collaborateurs",
+      icon: "Quote",
+      group: "content",
+    },
+    {
+      href: `${base}/avis/demandes/clients`,
+      label: "Demandes d'avis clients",
+      icon: "MailCheck",
+      group: "content",
+    },
+    {
+      href: `${base}/avis/demandes/collaborateurs`,
+      label: "Demandes d'avis collaborateurs",
+      icon: "Send",
+      group: "content",
+    },
+    {
+      href: `${base}/avis/sans-demande`,
+      label: "Prestations sans demande d'avis",
+      icon: "ClipboardList",
+      group: "content",
+    },
+    {
+      href: `${base}/avis/reglages`,
+      label: "Réglages des avis",
+      icon: "Settings2",
+      group: "content",
+    },
+    {
+      href: `${base}/avis/effacement`,
+      label: "Effacer les avis d'une personne",
+      icon: "ShieldCheck",
+      group: "content",
+    },
     { href: `${base}/faq`, label: "FAQ", icon: "HelpCircle", group: "content" },
     { href: `${base}/help`, label: "Centre d'aide", icon: "LifeBuoy", group: "content" },
     // ── Formation / Qualiopi (back-office OF) ──────────────────────────────
@@ -1536,6 +1684,13 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       href: `${base}/qualiopi/financements`,
       label: "Alertes financement (sessions)",
       icon: "Siren",
+      group: "finances",
+    },
+    // Garantie Journée IA (CGV 47.10) : suivi des échéances de remboursement (PR 2/3, 2026-11-25).
+    {
+      href: `${base}/garanties-journee-ia`,
+      label: "Garantie Journée IA (remboursements)",
+      icon: "ShieldCheck",
       group: "finances",
     },
     // 🔴 2026-09-23 — DÉPLACÉ EN QUEUE DU GROUPE (cf. le commentaire en tête
@@ -1968,7 +2123,6 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     },
     { href: `${base}/chatbot/reglages`, label: "Réglages", icon: "Settings", group: "chatbot" },
     // ── Technique (ex-« Ops & monitoring » + « Système », 2026-09-28) ───
-    { href: `${base}/analytics`, label: "Statistiques & SEO", icon: "BarChart3", group: "ops" },
     { href: `${base}/web-vitals`, label: "Vitesse du site", icon: "Activity", group: "ops" },
     // ── e-mails ──────────────────────────────────────────────────────────
     // Les 44 gabarits, avec leur rendu reel, leur declencheur et leur

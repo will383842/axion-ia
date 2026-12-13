@@ -68,6 +68,12 @@ const PATTERN_PAR_CODE: Readonly<Record<CodeInterdit, string>> = {
   "reservation-paiement": "reservation-paiement",
   "tva-non-facturee": "tva-non-facturee",
   "texte-admin": "texte-admin",
+  "frais-deplacement": "frais-deplacement",
+  "prix-barre": "prix-barre",
+  "frais-venue": "frais-venue",
+  "multiple-garantie": "multiple-garantie",
+  "seuil-garantie-euros": "seuil-garantie-euros",
+  "preuve-sociale-vague": "preuve-sociale-vague",
 };
 
 const AXIONIA_KEYWORDS = [
@@ -117,7 +123,7 @@ export function financementPublicAutoriseAujourdhui(): boolean {
  */
 export async function checkDoctrine(
   text: string,
-  options: Partial<OptionsInterdits> = {},
+  options: Partial<OptionsInterdits> & { readonly sanctionsLegalesTolerees?: boolean } = {},
 ): Promise<DoctrineCheckResult> {
   const optsInterdits: OptionsInterdits = {
     actualite: options.actualite ?? false,
@@ -270,7 +276,9 @@ export async function checkDoctrine(
   // 3bis. Price-gate SSOT — bloque tout montant € absent de pricing.ts (les
   // tokens {{price:…}} n'ont pas de « € » littéral → jamais flaggés). Force le
   // contenu généré à n'utiliser que des tarifs SSOT ou des tokens.
-  for (const pv of findNonSsotPrices(text)) {
+  for (const pv of findNonSsotPrices(text, {
+    sanctionsLegalesTolerees: options.sanctionsLegalesTolerees === true,
+  })) {
     blocking.push({
       pattern: `prix-non-SSOT:${pv.amount}`,
       severity: "block",

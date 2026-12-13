@@ -10,6 +10,7 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 
@@ -45,11 +46,11 @@ export async function generateMetadata({
     path: "/formations/secteurs",
     title:
       locale === "fr"
-        ? "Formations IA par secteur d'activité · Axion-IA"
+        ? "Formation IA par secteur : santé, BTP, commerce · Axion-IA"
         : "Industry-specific AI trainings · Axion-IA",
     description:
       locale === "fr"
-        ? `${formations.length} formations IA par secteur — santé, BTP, immobilier, commerce, hôtellerie-restauration, industrie, transport-logistique, banque-assurance. Intra-entreprise, prix par groupe${PRIX_PUBLICS_AFFICHES && typeof min === "number" ? ` dès ${formatMontantPublic(min, "fr")}` : ", sur devis"}.`
+        ? `${formations.length} formations IA par secteur, de la santé au BTP, du commerce à la banque. Vos équipes repartent avec des usages concrets. ${PRIX_PUBLICS_AFFICHES && typeof min === "number" ? `Par groupe, dès ${formatMontantPublic(min, "fr")}.` : "Sur devis, par groupe."}`
         : `${formations.length} industry-specific AI trainings — healthcare, construction, real estate, retail, hospitality, industry, transport & logistics, banking & insurance. In-house, priced per group.`,
   });
 }
@@ -59,5 +60,11 @@ export default async function FormationsSecteursPage({ params }: { params: Promi
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  return <FormationCategorieListing categorie="secteur" locale={locale as Locale} />;
+  return (
+    <>
+      <FormationCategorieListing categorie="secteur" locale={locale as Locale} />
+      {/* Infographies reçues pour cette page — sous le listing (son CTA est dans le gabarit partagé). */}
+      <InfographiesDeLaPage chemin="/fr/formations/secteurs" locale={locale} />
+    </>
+  );
 }

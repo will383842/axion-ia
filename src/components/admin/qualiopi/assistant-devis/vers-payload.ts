@@ -15,6 +15,7 @@ import type { TexteCopie } from "../devis-formules/saisie";
 import type { PayloadAssistantV1 } from "@/server/qualiopi/devis/assistant/payload";
 import { deserialiser, etatInitial, propositionEffective, serialiser } from "./etat";
 import type { Etape, EtatAssistant, EtatSerialise } from "./types";
+import { eurosEnCents, quantiteLue } from "./calculs";
 import { versSaisie } from "./vers-offre";
 
 export interface ContexteVersPayload {
@@ -72,10 +73,17 @@ export function etatVersPayload(
   if (classique && f.mode !== "") {
     opco.financementSuggere = f.mode;
     if (f.mode === "opco") {
-      if (f.nbParticipants.trim() !== "") opco.nbParticipants = f.nbParticipants.trim();
-      if (f.dureeHeures.trim() !== "") opco.dureeHeures = f.dureeHeures.trim();
+      // Champs d'un ancien brouillon : plus aucun écran ne les affiche (PR 2050), donc une
+      // valeur illisible n'est pas envoyée (le serveur la refuserait sur un champ que
+      // l'utilisateur ne peut plus corriger) — même règle que `vers-offre.ts`. Une valeur
+      // lisible est envoyée telle quelle : aucune donnée n'est perdue.
+      const nb = f.nbParticipants.trim();
+      if (/^\d+$/.test(nb) && Number(nb) > 0) opco.nbParticipants = nb;
+      const heures = f.dureeHeures.trim();
+      if (quantiteLue(heures) !== null) opco.dureeHeures = heures;
       if (f.modaliteOpco !== "") opco.modaliteOpco = f.modaliteOpco;
-      if (f.enveloppeRestante.trim() !== "") opco.enveloppeRestanteEur = f.enveloppeRestante;
+      if (f.enveloppeRestante.trim() !== "" && eurosEnCents(f.enveloppeRestante) !== null)
+        opco.enveloppeRestanteEur = f.enveloppeRestante;
     }
     if (f.dateDebutSession !== "") opco.dateDebutSessionPrevue = f.dateDebutSession;
   }
@@ -85,6 +93,11 @@ export function etatVersPayload(
   };
   if (etat.garantie.afficher && etat.garantie.phrase.trim() !== "")
     nonImprime["phraseGarantie"] = etat.garantie.phrase.trim();
+  // Délais saisis à l'écran : lus par le serveur pour les conditions particulières du prix unique.
+  const delaisTexte = etat.delais.texte.trim();
+  const delaisFourchette = etat.delais.fourchette.trim();
+  if (delaisTexte !== "" || delaisFourchette !== "")
+    nonImprime["delais"] = { texte: delaisTexte, fourchette: delaisFourchette };
 
   return {
     v: 1,
@@ -116,6 +129,8 @@ export function etatVersPayload(
     // Le SEUL calcul de saisie des formules : celui de l'écran (E04), pas un second.
     formules: versSaisie(etat, ctx.tvaStandardPct).saisie,
     textes: ctx.textes.map((t) => ({ ...t })),
+    // Prix unique seulement : une proposition à formules n'imprime jamais cette garantie.
+    journeeIa: classique && etat.garantieJournee === true,
     nonImprime,
     sync: { devisId: ctx.devisId ?? null, devisMajLe: null },
   };
@@ -138,7 +153,13 @@ export function payloadVersEtat(
   params: ParamsEtatVide = {},
 ): EtatDepuisPayload {
   const lu = deserialiser(ecranDepuisPayload(payload.nonImprime[CLE_ECRAN]));
-  if (lu.ok) return { etat: lu.etat, etape: lu.etape, source: "ecran" };
+  // La case vient du payload (relu de la colonne `Devis.journeeIa`), pas de l'état d'écran figé.
+  if (lu.ok)
+    return {
+      etat: { ...lu.etat, garantieJournee: payload.journeeIa === true },
+      etape: lu.etape,
+      source: "ecran",
+    };
   const etat = etatInitial({
     defaultClientId: payload.clientId ?? undefined,
     projetId: payload.projetId ?? undefined,
@@ -146,5 +167,6 @@ export function payloadVersEtat(
     validiteParDefaut: params.validiteParDefaut ?? payload.dateValidite ?? "",
     formulesActives: params.formulesActives ?? false,
   });
+  etat.garantieJournee = payload.journeeIa === true;
   return { etat, etape: 1, source: "payload" };
 }

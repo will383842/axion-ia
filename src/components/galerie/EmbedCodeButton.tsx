@@ -40,7 +40,7 @@ export function EmbedCodeButton({ imageUrl, pageUrl, alt, label }: EmbedCodeButt
     `<img src="${imageUrl}" alt="${escapeHtmlAttr(alt)}" loading="lazy" />`,
     `</a>`,
     `<br>`,
-    `<small>Image: <a href="${pageUrl}">Axion-IA</a> — CC BY 4.0</small>`,
+    `<small>Image: <a href="${pageUrl}">Axion-IA.com</a> — CC BY 4.0</small>`,
   ].join("");
 
   return (

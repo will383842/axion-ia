@@ -1,0 +1,42 @@
+{
+  "title": "Audit IA : savoir par où commencer, simplement",
+  "alt": "Bannière Audit IA sur fond crème : une question sur la préparation de l'entreprise et une liste de points abordés",
+  "caption": "Un aperçu de ce que l'audit regarde dans votre entreprise, pour vous aider à choisir la suite à votre rythme.",
+  "description": "Vous avez envie d'essayer l'IA, mais sans savoir par où commencer ? La bannière montre, sur fond crème, une question sur la préparation de l'entreprise. À droite figure une liste de points abordés. Un texte y est écrit ; nous ne le reprenons pas ici. Prenons l'exemple d'un artisan. Il gère seul les devis, les commandes et les appels. Il ne sait pas quelle tâche alléger en premier. L'audit répond simplement : on regarde comment vous travaillez, tâche par tâche. Puis on repère ce qui vous ferait gagner du temps. Vous repartez avec une feuille de route claire, classée par priorité. Ensuite, vous choisissez la suite. Rien de technique à préparer. Chaque suite peut se faire seule ou dans un plan d'ensemble. Cela va de la formation à la mise en place sur mesure, partout en France. Parlons-en : écrivez-nous (/fr/contact). Pour commencer : la Journée IA (/fr/journee-ia), avec un audit le matin et une formation de l'équipe l'après-midi. Vous pouvez aussi découvrir l'audit seul (/fr/audit).",
+  "aiSummary": "L'audit d'Axion-IA aide une petite entreprise à voir où l'IA peut lui faire gagner du temps, sans acheter d'outils au hasard. Il débouche sur une feuille de route claire, que vous choisissez ou non de suivre.",
+  "metaTitle": "Audit IA : par où commencer dans votre entreprise",
+  "metaDescription": "Envie d'essayer l'IA sans savoir par où commencer ? Découvrez l'audit Axion-IA, présenté sur cette bannière : une feuille de route claire, à votre rythme.",
+  "ogTitle": "Audit IA : par où commencer ?",
+  "ogDescription": "Un audit pour repérer où l'IA peut vous faire gagner du temps, et repartir avec une feuille de route claire.",
+  "embedTitle": "Bannière de l'audit IA d'Axion-IA",
+  "keywordsPrimary": "audit IA petite entreprise",
+  "keywordsSecondary": [
+    "par où commencer avec l'IA",
+    "feuille de route IA",
+    "diagnostic IA artisan",
+    "gagner du temps au quotidien",
+    "Axion-IA audit"
+  ],
+  "liens": ["/fr/audit", "/fr/contact", "/fr/journee-ia"],
+  "faq": [
+    {
+      "question": "Que contient l'audit présenté sur cette bannière ?",
+      "reponse": "La bannière évoque une analyse de votre façon de travailler et le repérage des pistes où l'IA peut aider. Elle mentionne aussi une feuille de route personnalisée et une estimation de ce que chaque piste peut rapporter. Aucun chiffre n'est donné ici."
+    },
+    {
+      "question": "Faut-il être à l'aise avec la technique pour faire un audit ?",
+      "reponse": "Non. Il n'y a rien de technique à préparer. On part de vos vrais dossiers et de votre manière de travailler, avec des mots simples, que vous n'ayez jamais utilisé l'IA ou que vous ayez déjà essayé."
+    },
+    {
+      "question": "Cette image est-elle réutilisable ?",
+      "reponse": "Oui, elle est publiée sous licence Creative Commons Attribution (CC BY). Vous pouvez la réutiliser en citant le crédit « AXION IA SAS »."
+    }
+  ],
+  "angle": {
+    "profil": "TPE",
+    "situation": "envie d'essayer l'IA sans savoir par où commencer",
+    "secteur": "artisan",
+    "processus": ["devis-relances", "pilotage-chiffres"],
+    "offre": "audit"
+  }
+}

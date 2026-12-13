@@ -43,6 +43,7 @@ async function messageDejaPret(questionnaireId: string): Promise<boolean | null>
         entityType: "QuestionnaireAvantAudit",
         entityId: questionnaireId,
         statut: "a_valider",
+        effaceLe: null,
       },
       select: { id: true },
     });

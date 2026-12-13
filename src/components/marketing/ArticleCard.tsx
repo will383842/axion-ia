@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { dateLisible } from "@/lib/date-lisible";
 
 interface ArticleCardProps {
   href: string;
@@ -95,7 +96,9 @@ export function ArticleCard({
           <div className={cn("flex items-center justify-between gap-3", compact ? "mt-3" : "mt-5")}>
             {publishedAt || readingTime ? (
               <p className="text-fg-muted text-xs">
-                {publishedAt ? <time dateTime={publishedAt}>{publishedAt}</time> : null}
+                {publishedAt ? (
+                  <time dateTime={publishedAt}>{dateLisible(publishedAt, "fr")}</time>
+                ) : null}
                 {publishedAt && readingTime ? <span aria-hidden="true"> · </span> : null}
                 {readingTime}
               </p>

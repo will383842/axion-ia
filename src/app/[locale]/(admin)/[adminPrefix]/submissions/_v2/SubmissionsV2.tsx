@@ -1,10 +1,9 @@
 // Refonte admin mai 2026 — PR 6 — submissions V2.
 // Sprint Notif Infra 2026-05-26 / fix P1-2 audit 2026-05-27 — colonne "Réponse"
 // avec badges Sans réponse / Répondu (N) / Échec / Archivé.
-// 2026-10-07 (Will) — pour la liste des APPORTEURS seulement, « Réponse »
-// devient « Étape » (Candidat → Lien envoyé → … → Contrat contresigné), et les onglets
-// deviennent En cours / Archivés / Tous / Corbeille. Les autres listes ne
-// changent pas.
+// 2026-12-07 — la liste « Candidats apporteurs » n'est plus ici : elle a son
+// propre écran (`contacts/commercial/_liste/`). Ce composant ne sert plus que
+// les listes de messages.
 
 import Link from "next/link";
 import * as Sentry from "@sentry/nextjs";
@@ -43,19 +42,6 @@ import type { PerimetreSubmissions } from "@/features/admin-submissions/query";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 import { LIBELLE_ETAPE } from "@/lib/commercial-application/etape-apporteur";
 import { lireSuiviInvitationListe } from "@/features/commercial-application/invitation-apporteur";
-import {
-  lireDossiersApporteurListe,
-  lireMotifsSansLien,
-} from "@/features/commercial-application/etape-apporteur-liste";
-import {
-  etapeDuSuivi,
-  libelleEtapeSuivi,
-  lienEtapeSuivi,
-  precisionEtapeSuivi,
-  tonEtapeSuivi,
-  type DossierApporteurResume,
-  type MotifSansLien,
-} from "@/lib/commercial-application/etape-suivi-apporteur";
 import { ongletsListe } from "@/features/admin-submissions/onglets-liste";
 import {
   badgeSuiviInvitation,
@@ -119,6 +105,8 @@ function badgeInvitation(b: BadgeSuivi): { label: string; tone: TonBadge; Icone:
       };
     case "echange-annule":
       return { label: "Échange annulé", tone: "warning", Icone: CalendarX };
+    case "reporte":
+      return { label: "Échange reporté", tone: "warning", Icone: CalendarX };
     case "rappel":
       return {
         label: `Rappel ${b.numero} le ${formatDateFrShort(b.le)}`,
@@ -126,7 +114,7 @@ function badgeInvitation(b: BadgeSuivi): { label: string; tone: TonBadge; Icone:
         Icone: BellRing,
       };
     case "invite":
-      return { label: `Invité le ${formatDateFrShort(b.le)}`, tone: "info", Icone: Send };
+      return { label: `Lien envoyé le ${formatDateFrShort(b.le)}`, tone: "info", Icone: Send };
     // 2026-09-28 — l'issue de l'échange, décidée par Will.
     case "retenu":
       return {
@@ -192,7 +180,7 @@ export async function SubmissionsV2({
 }: Props): Promise<React.ReactElement> {
   const includeArchived = searchParams["includeArchived"] === "true";
   const deleted = searchParams["deleted"] === "true";
-  const result = await listSubmissionsAction({
+  const filtres = {
     type: searchParams["type"] as never,
     unifiedType: searchParams["unifiedType"],
     ...(forcedTypes && forcedTypes.length > 0 ? { unifiedTypeIn: [...forcedTypes] } : {}),
@@ -213,7 +201,8 @@ export async function SubmissionsV2({
     pageSize: 25,
     includeArchived,
     deleted,
-  });
+  };
+  const result = await listSubmissionsAction(filtres);
 
   // L'accusé de réception automatique de CHAQUE ligne, en UNE requête pour la
   // page (2026-09-18). « Sans réponse » disait seulement que personne n'avait
@@ -238,9 +227,10 @@ export async function SubmissionsV2({
   // 2026-09-27 (Will) : savoir, DANS LA LISTE, qui a déjà reçu l'invitation à
   // l'échange — sinon une personne invitée reste « Sans réponse » et risque
   // d'être invitée une seconde fois — puis ses rappels et son échange réservé.
-  // Seulement pour les apporteurs ; accessoire comme l'accusé : si le journal ne
-  // répond pas, la liste s'affiche sans.
-  let invitations = new Map<string, SuiviInvitation>();
+  // Les lignes « apporteur » vues depuis Messages : seul le suivi des apporteurs
+  // rencontrés est lu, et il reste accessoire comme l'accusé. (La liste « Candidats
+  // apporteurs » a son propre écran : `contacts/commercial/_liste/`.)
+  let invitations: ReadonlyMap<string, SuiviInvitation> = new Map();
   const idsApporteurs = result.items
     .filter((s) => estApporteur({ unifiedType: s.unifiedType, subType: s.subType }))
     .map((s) => s.id);
@@ -251,31 +241,6 @@ export async function SubmissionsV2({
       Sentry.captureException(err, { tags: { ecran: "messages", etape: "invitations" } });
     }
   }
-
-  // 2026-10-07 — la colonne « Étape » de la liste des apporteurs lit aussi leur
-  // dossier du réseau (contrat envoyé, signé, contresigné). Accessoire : si la
-  // lecture échoue, l'étape s'arrête à l'échange, la liste s'affiche quand même.
-  const listeApporteurs = perimetre === "apporteurs";
-  let dossiers = new Map<string, DossierApporteurResume>();
-  if (listeApporteurs && idsApporteurs.length > 0) {
-    try {
-      dossiers = await lireDossiersApporteurListe(idsApporteurs);
-    } catch (err) {
-      Sentry.captureException(err, { tags: { ecran: "apporteurs", etape: "dossiers" } });
-    }
-  }
-  // Pourquoi le lien de réservation n'est pas parti (« Candidat — dossier à
-  // compléter »…), pour les seules lignes sans invitation. Accessoire aussi.
-  let motifs = new Map<string, MotifSansLien>();
-  const sansLien = idsApporteurs.filter((id) => !invitations.get(id)?.invitation);
-  if (listeApporteurs && sansLien.length > 0) {
-    try {
-      motifs = await lireMotifsSansLien(sansLien);
-    } catch (err) {
-      Sentry.captureException(err, { tags: { ecran: "apporteurs", etape: "motifs" } });
-    }
-  }
-  const maintenant = new Date();
 
   // L'export doit porter le MÊME périmètre que l'écran : filtres de l'URL +
   // types forcés de la vue (Clients / Presse / …). Sans `unifiedTypeIn`, le CSV
@@ -321,7 +286,6 @@ export async function SubmissionsV2({
   // `base` porte déjà la catégorie : chaque catégorie est une ROUTE (cf. la
   // sidebar, où elles sont indentées sous « Messages »).
   const { options: tabOptions, current: currentTab } = ongletsListe({
-    ...(perimetre ? { perimetre } : {}),
     base,
     searchParams,
   });
@@ -330,6 +294,8 @@ export async function SubmissionsV2({
   // date / heure / CONTENU du message directement dans la liste, puis
   // nom / prénom / email / téléphone. Société, statut pipeline et langue
   // restent visibles dans le détail — ils encombraient la liste.
+  // Catégories forcées par la route : la colonne « Type » dirait la même chose partout.
+  const categoriesForcees = Boolean(forcedTypes && forcedTypes.length > 0);
   const rows = result.items.map((s) => {
     // Une vraie réponse (composeur) ou un état terminal prime ; sinon, le suivi
     // de l'invitation (échange réservé, rappel, invité) remplace « Sans réponse ».
@@ -341,87 +307,35 @@ export async function SubmissionsV2({
     const r = suivi ? badgeInvitation(suivi) : base;
     const accuse = accuses.get(s.id);
     const { prenom, nom } = splitNomPrenom(s.contactName, s.prenomSeul === true);
-    // 2026-10-07 — liste des apporteurs : l'ÉTAPE d'un mot, cliquable (le
-    // dossier du réseau s'il existe, sinon la fiche). Le bruit (accusé de
-    // réception, rappels, « Répondu (N) ») reste dans la fiche.
-    const ligneApporteur =
-      listeApporteurs && estApporteur({ unifiedType: s.unifiedType, subType: s.subType });
-    const donneesEtape = {
-      suivi: invitations.get(s.id) ?? null,
-      dossier: dossiers.get(s.id) ?? null,
-      sansSuite: s.sansSuiteAt !== null,
-      motifSansLien: motifs.get(s.id) ?? null,
-    };
-    const etape = ligneApporteur ? etapeDuSuivi(donneesEtape, maintenant) : null;
-    const celluleEtape = etape ? (
-      <span key="etape" className="flex flex-col gap-[var(--space-admin-1)]">
-        {/* relative z-[2] : au-dessus du lien étiré de la ligne cliquable. */}
-        <Link
-          href={lienEtapeSuivi(donneesEtape, {
-            fiche: lienDetail(s),
-            dossier: (id) => `/fr/${adminPrefix}/apporteurs/${id}`,
-          })}
-          className="relative z-[2] self-start"
-          title={dossiers.has(s.id) ? "Ouvrir le dossier apporteur" : "Ouvrir la fiche"}
-        >
-          <AdminBadge tone={tonEtapeSuivi(etape)}>{libelleEtapeSuivi(etape)}</AdminBadge>
-        </Link>
-        {s.pretASignerLe ? (
-          <AdminBadge tone="success" className="gap-1">
-            <FileSignature size={12} aria-hidden="true" className="shrink-0" />
-            Prêt à signer
-          </AdminBadge>
-        ) : null}
-        {/* « Candidat » : pourquoi le lien n'est pas parti, quand une donnée le
-            dit. Sinon, tant que l'échange n'a pas eu lieu, où en est le
-            formulaire (le dossier est-il complet ?). */}
-        {precisionEtapeSuivi(etape) ? (
-          <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
-            {precisionEtapeSuivi(etape)}
-          </span>
-        ) : s.etape && (etape.type === "candidat" || etape.type === "lien-envoye") ? (
-          <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
-            {LIBELLE_ETAPE[s.etape]}
-          </span>
-        ) : null}
-        {s.archivedAt ? (
-          <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
-            Archivé
-          </span>
-        ) : null}
-      </span>
-    ) : null;
     return {
       id: s.id,
       detailHref: lienDetail(s),
       cells: [
-        celluleEtape ?? (
-          <span key="reply" className="flex flex-col gap-[var(--space-admin-1)]">
-            <AdminBadge tone={r.tone} className="gap-1">
-              <r.Icone size={12} aria-hidden="true" className="shrink-0" />
-              {r.label}
-            </AdminBadge>
-            {/* INT-T22 — une pastille À CÔTÉ du badge de réponse, pas à sa place :
+        <span key="reply" className="flex flex-col gap-[var(--space-admin-1)]">
+          <AdminBadge tone={r.tone} className="gap-1">
+            <r.Icone size={12} aria-hidden="true" className="shrink-0" />
+            {r.label}
+          </AdminBadge>
+          {/* INT-T22 — une pastille À CÔTÉ du badge de réponse, pas à sa place :
               « Prêt à signer » ne dit rien de la réponse ni de l'invitation, il
               dit que le candidat est parti vers l'outil du contrat. */}
-            {s.pretASignerLe ? (
-              <AdminBadge tone="success" className="gap-1">
-                <FileSignature size={12} aria-hidden="true" className="shrink-0" />
-                Prêt à signer
-              </AdminBadge>
-            ) : null}
-            {/* Où en est la personne, et combien de formulaires elle a remplis.
+          {s.pretASignerLe ? (
+            <AdminBadge tone="success" className="gap-1">
+              <FileSignature size={12} aria-hidden="true" className="shrink-0" />
+              Prêt à signer
+            </AdminBadge>
+          ) : null}
+          {/* Où en est la personne, et combien de formulaires elle a remplis.
               Le second n'apparaît qu'au-delà de UN : « 1 ligne » sur toute la
               liste n'apprendrait rien et ferait du bruit sur chaque ligne. */}
-            {s.etape ? (
-              <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
-                {LIBELLE_ETAPE[s.etape]}
-                {s.lignesDeLaPersonne > 1 ? ` · ${s.lignesDeLaPersonne} formulaires` : ""}
-              </span>
-            ) : null}
-            {accuse ? <MentionAccuse accuse={accuse} /> : null}
-          </span>
-        ),
+          {s.etape ? (
+            <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
+              {LIBELLE_ETAPE[s.etape]}
+              {s.lignesDeLaPersonne > 1 ? ` · ${s.lignesDeLaPersonne} formulaires` : ""}
+            </span>
+          ) : null}
+          {accuse ? <MentionAccuse accuse={accuse} /> : null}
+        </span>,
         formatDateFrShort(s.submittedAt),
         formatTimeFr(s.submittedAt),
         s.messageExtrait ? (
@@ -438,7 +352,7 @@ export async function SubmissionsV2({
         prenom ?? "—",
         s.contactEmail || "—",
         s.contactPhone ?? "—",
-        resolveSubmissionLabel(s.type, s.unifiedType),
+        ...(categoriesForcees ? [] : [resolveSubmissionLabel(s.type, s.unifiedType)]),
         <SubmissionRowActions
           key="actions"
           id={s.id}
@@ -465,15 +379,6 @@ export async function SubmissionsV2({
         description={`${result.total} message${result.total > 1 ? "s" : ""} · page ${result.page}/${result.totalPages}`}
         actions={
           <>
-            {/* « Ajouter » remplace l'entrée de menu « Nouveau contact
-                apporteur » (2026-09-19) : ce n'était pas une catégorie de
-                Messages mais un geste sur CETTE liste, et c'est ici qu'on le
-                cherche. Aucune autre vue n'a d'écran de saisie. */}
-            {basePath === "contacts/commercial" ? (
-              <Link href={`${base}/nouveau`} className="admin-button">
-                Ajouter
-              </Link>
-            ) : null}
             <Link href={csvUrl} className="admin-button-ghost" download>
               Exporter CSV
             </Link>
@@ -484,10 +389,7 @@ export async function SubmissionsV2({
         <AdminFilterTabs options={tabOptions} current={currentTab} label="Vue" />
       </div>
       <div className="mb-[var(--space-admin-6)]">
-        <SubmissionFilters
-          initial={searchParams}
-          hideCategory={Boolean(forcedTypes && forcedTypes.length > 0)}
-        />
+        <SubmissionFilters initial={searchParams} hideCategory={categoriesForcees} />
       </div>
       <AdminListScaffold
         title=""
@@ -499,7 +401,7 @@ export async function SubmissionsV2({
         page={result.page}
         totalPages={result.totalPages}
         columnHeaders={[
-          perimetre === "apporteurs" ? "Étape" : "Réponse",
+          "Réponse",
           "Date",
           "Heure",
           "Message",
@@ -507,7 +409,7 @@ export async function SubmissionsV2({
           "Prénom",
           "Email",
           "Téléphone",
-          "Type",
+          ...(categoriesForcees ? [] : ["Type"]),
           "Actions",
         ]}
         rows={rows}
@@ -515,6 +417,7 @@ export async function SubmissionsV2({
         paginationBaseHref={base}
         paginationPreservedParams={{
           type: searchParams["type"],
+          tri: searchParams["tri"],
           // Filtre « Catégorie » (unifiedType) — sinon perdu dès la page 2.
           unifiedType: searchParams["unifiedType"],
           status: searchParams["status"],

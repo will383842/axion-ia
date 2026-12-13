@@ -43,7 +43,7 @@
 // Ireland) et registre art. 30 `_AUDIT/DPA-REGISTER.md`.
 
 import { createHash } from "node:crypto";
-import * as Sentry from "@sentry/nextjs";
+import { capturerException, capturerMessage } from "@/lib/observability/sentry-capture";
 import { env } from "@/env";
 
 /** Version de l'API Graph. À relever avec les dépréciations Meta (~2 ans). */
@@ -295,7 +295,7 @@ export async function envoyerEvenementMeta(
         "[meta-capi] refus",
         JSON.stringify({ status: res.status, detail: detail.slice(0, 300) }),
       );
-      Sentry.captureMessage("meta-capi refus", {
+      capturerMessage("meta-capi refus", {
         level: "warning",
         tags: { service: "meta-capi" },
         extra: { status: res.status },
@@ -305,7 +305,7 @@ export async function envoyerEvenementMeta(
     return { envoye: true };
   } catch (err) {
     console.warn("[meta-capi] réseau", err instanceof Error ? err.message : String(err));
-    Sentry.captureException(err, { tags: { service: "meta-capi" } });
+    capturerException(err, { tags: { service: "meta-capi" } });
     return { envoye: false, motif: "reseau" };
   }
 }

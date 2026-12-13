@@ -28,6 +28,7 @@ import { ListeFaq, faqPrincipale } from "@/components/recrutement/landings/faq";
 import { chiffresApporteurs } from "@/components/recrutement/landings/chiffres";
 import { SectionsPrincipale } from "@/components/recrutement/landings/SectionsPrincipale";
 import { ShellLanding } from "@/components/recrutement/landings/ShellLanding";
+import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
 
 export const revalidate = 3600;
 
@@ -73,6 +74,7 @@ export default async function ApporteurAffairesPage({ params }: Props) {
       <ShellLanding landing={LANDING_MESURE}>
         <SectionsPrincipale p={p} faq={<ListeFaq items={faqPrincipale(p)} />} />
       </ShellLanding>
+      <BlocAvisCollaborateurs />
       <CreditsPhotos />
 
       <StickyMobileCta

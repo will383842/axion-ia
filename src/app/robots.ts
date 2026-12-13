@@ -31,6 +31,9 @@ const COMMON_DISALLOW = [
   // Surfaces privées / utilisateur authentifié : pas d'indexation.
   "/mes-donnees/",
   "/fr/mes-donnees/",
+  // Pages équipe PRIVÉES (lien personnel : questionnaire et retrait), aussi noindex et hors sitemap.
+  "/*/equipe/questionnaire/",
+  "/*/equipe/retrait/",
   "/en/my-data/",
   // Espace admin obfuscé par ADMIN_URL_PREFIX, mais wildcard `/admin*`
   // bloque les conventions usuelles (admin / fr/admin / en/admin) au cas où
@@ -53,6 +56,38 @@ const COMMON_DISALLOW = [
   // Disallow longest-match > Allow `/` : empêche Googlebot-Image de les fetcher.
   // Les logos restent visibles pour les visiteurs (le navigateur ignore robots.txt).
   "/logos/clients/",
+  // PIÈGE À ROBOTS /appel (2026-11-20, Cloudflare AI Crawl Control) : 548 580 des
+  // 628 610 requêtes de robots d'IA en 7 jours visaient `/fr/appel/reserver`.
+  // Chaque créneau du calendrier est un lien unique (`?debut=<instant>&rdv&depuis
+  // &utm_*`), renouvelé tous les quarts d'heure sur un horizon de 32 jours ; un
+  // créneau expiré répond 307 vers `/appel?…`, qui émet une nouvelle fournée de
+  // créneaux. Les variantes à paramètres de `/appel` (UTM libres, `depuis`) la
+  // multiplient encore. Aucune de ces URL n'est un document : ce sont des étapes
+  // de transaction, toutes déjà en `noindex`.
+  //
+  // 🔑 Ne bloque NI `/fr/appel`, NI ses variantes à paramètres SIMPLES
+  // (`/fr/appel?depuis=entete`, `?rdv=diagnostic&depuis=pied` : cibles des CTA
+  // d'en-tête et de pied de page de tout le site, dont le canonical consolide la
+  // page de conversion), NI les pages d'offre nues (`/fr/appel/<type>`). Dans
+  // robots.txt, `?` est littéral. Seuls les paramètres LIBRES (`utm_*`, `ref=`),
+  // qui viennent de liens externes, sont fermés. L'espace infini, ce sont les
+  // créneaux : `/*/appel/reserver` et `/reporter`.
+  // Variante EN (`/*/book-a-call`) : `/en/*` répond 301 vers FR tant que
+  // EN_LOCALE_ENABLED n'est pas rétabli ; à ce moment-là, ajouter
+  // `/*/book-a-call?*utm_` et `/*/book-a-call?*ref=`.
+  "/*/appel/reserver",
+  "/*/appel/reporter",
+  "/*/appel/annuler",
+  "/*/appel/confirme",
+  "/*/appel?*utm_",
+  "/*/appel?*ref=",
+  "/*/appel/*?",
+  // H1 (exploration des robots, 2026-12) : `?_rsc=` / `&_rsc=` sont les requêtes
+  // de données de navigation (React Server Components) émises par le préfetch des
+  // <Link> ; ce ne sont pas des pages. Les variantes `?depuis=` de `/appel` restent
+  // explorables (liens du pied de page et de l'en-tête) : la canonique les consolide.
+  "/*?_rsc=",
+  "/*&_rsc=",
 ];
 
 // Audit GSC 2026-05-18 — "Bloquée par robots.txt" sur `/api/og?title=...`.
@@ -122,10 +157,12 @@ const COMMON_DISALLOW = [
 // ces deux routes, toutes deux publiques — mais le préfixe autoriserait par
 // avance toute route future ajoutée sous ce dossier, y compris une route
 // d'écriture ou d'administration. On n'ouvre que ce qu'on a vérifié.
+// `/api/equipe/photo/` : photos des pages des collaborateurs EN LIGNE (la route rend 404 sinon). À garder après C1b : les fiches hors catégorie « apporteur » et la console servent encore leurs photos ici.
 const COMMON_ALLOW = [
   "/",
   "/api/og",
   "/api/avis/photo",
+  "/api/equipe/photo/",
   "/api/markdown/",
   "/api/observatoire/export-csv",
   "/api/observatoire/export-json",

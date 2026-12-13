@@ -150,6 +150,12 @@ export const EMAILS_AUTOMATIQUES_PAR_DEFAUT: readonly string[] = [
   // et lien console, aucune donnée personnelle), jamais au client. Garée, ce serait une alerte
   // perdue : le devis resterait à contresigner sans que personne le sache.
   "devis-signe-a-contresigner",
+  // Doublon e-mail d'une demande de client (14/11/2026) : notification INTERNE au fondateur. Garée,
+  // ce serait une alerte perdue — c'est tout son objet d'arriver tout de suite.
+  "alerte-demande-client",
+  // Récap quotidien des demandes de clients (7 h 30) : notification INTERNE au fondateur, même
+  // raisonnement. Garé « à valider », il n'arriverait jamais à l'heure et le signal de vie serait mort.
+  "recap-demandes-clients",
   // QNC L03 (2026-10-16) : le recueil du besoin part SEUL, sur décision du
   // brief du lot (« envoi AUTOMATIQUE à l'entreprise dès la demande, avec
   // relance »). Il ne contient ni prix, ni engagement : un questionnaire. Retenu
@@ -163,7 +169,38 @@ export const EMAILS_AUTOMATIQUES_PAR_DEFAUT: readonly string[] = [
   // la demande de l'attestation de vigilance, exigée par la loi au seuil de 5 000 €.
   "apporteur-dossier-a-verifier",
   "apporteur-vigilance",
+  // Changement d'adresse e-mail d'un apporteur (2026-12-12) : e-mails de SÉCURITÉ (lien valable 24 h, alerte
+  // « ce n'est pas moi »). Retenus en corbeille, ils arriveraient trop tard pour servir : ils partent seuls.
+  "apporteur-email-a-confirmer",
+  "apporteur-email-alerte-ancienne",
+  "apporteur-email-deja-utilisee",
+  "apporteur-email-change",
+  "apporteur-email-demande-bloquee",
 ] as const;
+
+/**
+ * Gabarits dont le corps LIT le « message personnalisé » saisi en file « E-mails
+ * à valider » (`payload.messagePersonnalise`).
+ *
+ * Pour tout autre gabarit, le champ était affiché mais le texte saisi était
+ * perdu en silence : l'e-mail partait sans lui. La console n'affiche donc le
+ * champ que pour ces gabarits.
+ *
+ * ⚠️ Source UNIQUE, et gardée : `outbox-policy.messages.spec.ts` lit la source de
+ * chaque gabarit et refuse toute différence avec cette liste, dans les deux sens.
+ */
+export const GABARITS_QUI_LISENT_LE_MESSAGE: readonly string[] = [
+  "devis-envoi",
+  "relance-devis-client",
+  "convention-envoi",
+  "facture-envoi",
+  "qualiopi-relance-impayee",
+] as const;
+
+/** Vrai si le gabarit insère le message personnalisé dans le corps de l'e-mail. */
+export function gabaritLitLeMessage(template: string): boolean {
+  return GABARITS_QUI_LISENT_LE_MESSAGE.includes(template);
+}
 
 /**
  * 🔴 CES IDENTIFIANTS S'AFFICHAIENT TELS QUELS, à trois endroits : le menu
@@ -184,34 +221,76 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   ),
   "apporteur-dossier-lien": "Apporteur : lien de son dossier en ligne",
   "apporteur-dossier-a-completer": "Apporteur : dossier à compléter",
+  "apporteur-pieces-a-renvoyer": "Apporteur : pièces à renvoyer",
   "apporteur-dossier-refuse": "Apporteur : dossier non retenu",
   "apporteur-dossier-a-verifier": "Alerte interne : dossier apporteur à vérifier",
   "apporteur-dossier-recu": "Apporteur : dossier bien reçu (à sa signature)",
+  "apporteur-kbis-a-deposer": "Apporteur : Kbis à déposer",
   "apporteur-non-commissionne": "Apporteur : produit hors grille constaté non commissionné (A1.7)",
   "apporteur-commission-suspension":
     "Apporteur : commission suspendue, puis libérée (contestation du client)",
+  "apporteur-regime-tva": "Apporteur : changement de régime de TVA (art. 4.7 et 6.3)",
+  "apporteur-resiliation-notifiee": "Apporteur : résiliation du contrat notifiée (art. 11 et 12.5)",
+  "apporteur-resiliation-effective": "Apporteur : résiliation du contrat prise d'effet",
+  "apporteur-compte-a-confirmer": "Apporteur : confirmer le changement de compte bancaire",
+  "apporteur-compte-demande-bloquee": "Apporteur : demande de changement de compte bloquée",
+  "apporteur-compte-change": "Apporteur : compte bancaire changé",
+  "apporteur-compte-refuse": "Apporteur : changement de compte refusé",
+  "apporteur-compte-expire": "Apporteur : demande de changement de compte non confirmée",
+  "apporteur-coordonnees-corrigees": "Apporteur : adresse e-mail corrigée par la console",
+  "apporteur-email-a-confirmer": "Apporteur : confirmer sa nouvelle adresse e-mail",
+  "apporteur-email-alerte-ancienne":
+    "Apporteur : alerte sur l'ancienne adresse (changement demandé)",
+  "apporteur-email-deja-utilisee": "Apporteur : adresse e-mail déjà reliée à un autre espace",
+  "apporteur-email-change": "Apporteur : adresse e-mail changée",
+  "apporteur-email-demande-bloquee": "Apporteur : changement d'adresse e-mail annulé",
+  "apporteur-page-invitation": "Apporteur : invitation à créer sa page sur le site (et rappels)",
+  "apporteur-photo-a-refaire": "Apporteur : photo de la page Équipe à refaire",
+  "apporteur-page-precisions": "Apporteur : précisions possibles sur sa page",
+  "apporteur-page-refusee": "Apporteur : sa page n'a pas été retenue en l'état",
+  "apporteur-page-en-ligne": "Apporteur : sa page est en ligne",
+  "apporteur-demande-via-page": "Apporteur : une entreprise a écrit depuis sa page",
+  "entreprise-demande-page-relance": "Entreprise : relance après une demande faite depuis une page",
+  "equipe-questionnaire-invitation": "Équipe : invitation au questionnaire de la page",
+  "equipe-page-en-ligne": "Équipe : page en ligne (lien de retrait)",
   "apporteur-manquement": "Apporteur : manquement ou fraude notifié avec les faits (art. 4.5 bis)",
   "apporteur-commission-avoir-client":
-    "Apporteur : commission facturée annulée par un avoir, après l'avoir du client (art. 4.5)",
+    "Apporteur : commission réduite, annulée, retenue ou reprise après l'avoir du client (art. 4.5)",
   "apporteur-contrat-signe": "Apporteur : contrat contresigné",
   "apporteur-presentation-recue": "Apporteur : entreprise bien reçue",
   "apporteur-presentation-refusee": "Apporteur : entreprise non réservée",
+  "apporteur-presentation-non-retenue": "Apporteur : entreprise non retenue",
   "entreprise-prise-de-contact-apporteur": "Prise de contact avec une entreprise présentée",
+  "apporteur-presentation-recue-rendez-vous": "Apporteur : entreprise bien reçue (rendez-vous)",
   "apporteur-vigilance": "Apporteur : attestation URSSAF demandée",
   "apporteur-commande-signee": "Apporteur : une commande signée",
   "apporteur-commande-non-attribuee":
     "Apporteur : une commande ne lui est pas attribuée (motif, contestation ; art. 3.1)",
   "apporteur-attribution-confirmee": "Apporteur : attribution confirmée ou protection prolongée",
   "apporteur-releve": "Apporteur : commission facturée et autofacture",
+  "apporteur-releve-mensuel": "Apporteur : relevé mensuel de ses commissions (récapitulatif)",
+  "apporteur-file-attente-premier-rang":
+    "Apporteur : une entreprise qu'il avait déclarée est de nouveau disponible (file d'attente, art. 3.5)",
   "apporteur-virement-fait": "Apporteur : virement de commission confirmé",
-  "apporteur-lien-espace": "Apporteur : lien de son espace, à sa demande",
+  "apporteur-avenant-propose":
+    "Apporteur : une mise à jour de son contrat lui est proposée (avenant 2.8)",
+  "apporteur-avenant-relance":
+    "Apporteur : rappel unique de la mise à jour de son contrat (avenant 2.8)",
+  "apporteur-avenant-enregistre": "Apporteur : son acceptation de l'avenant 2.8 est enregistrée",
+  "apporteur-challenge-annonce": "Annonce d'une prime exceptionnelle",
+  "apporteur-declaration-accuse":
+    "Apporteur : accusé de déclaration (entreprise réservée jusqu'au…)",
+  "apporteur-reservation-j10": "Apporteur : point sur la réservation, 10 jours avant le terme",
+  "apporteur-reservation-terminee": "Apporteur : la réservation d'une entreprise est terminée",
+  "apporteur-lien-espace":
+    "Apporteur : lien de son espace, à sa demande ou envoyé depuis la console",
   "devis-envoi": "Envoi d'un devis",
   "relance-devis-client": "Relance d'un devis sans réponse",
   "convention-envoi": "Envoi d'une convention",
   "recueil-besoin": "Recueil du besoin : questionnaire envoyé à l'entreprise (et relances)",
   "facture-envoi": "Envoi d'une facture",
   "facture-pieces-remboursement-opco":
-    "Pièces de remboursement OPCO (facture acquittée, certificat de réalisation)",
+    "Pièces de remboursement (facture acquittée, certificat de réalisation)",
   "autofacture-transmission": "Transmission d'une facture d'honoraires (autofacturation)",
   "qualiopi-convocation": "Convocation à une session",
   "qualiopi-rappel-j7": "Rappel à J-7",
@@ -237,6 +316,8 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "devis-commande-confirmation": "Confirmation de commande (contresignature d'Axion-IA)",
   "devis-code-signature": "Code à usage unique pour signer un devis",
   "devis-signe-a-contresigner": "Devis signé par le client, à contresigner (interne)",
+  "alerte-demande-client": "Alerte : demande d'un client (interne)",
+  "recap-demandes-clients": "Récap quotidien des demandes de clients (interne)",
   "questionnaire-reponses-recues": "Questionnaire en ligne : réponses reçues (interne)",
   "questionnaire-avant-audit": "Questionnaire de pré-audit envoyé par Will",
   "questionnaire-avant-audit-relance": "Relance du questionnaire de pré-audit (J+2, J+5, J+10)",

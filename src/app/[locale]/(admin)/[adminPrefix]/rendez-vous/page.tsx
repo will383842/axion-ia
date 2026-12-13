@@ -27,6 +27,7 @@ import {
 } from "@/components/admin/ui";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { AdresseEnErreurServeur } from "@/components/admin/contacts/AdresseEnErreur";
 import { VueEmailSuivi } from "@/components/admin/visio/VueEmailSuivi";
 import { RejoindreVisioBouton } from "@/components/admin/contacts/RejoindreVisioBouton";
 import { enregistrementPropose } from "@/components/admin/contacts/enregistrement-propose";
@@ -76,6 +77,7 @@ import {
   lireFiltreType,
   ongletAutreVisible,
 } from "@/features/admin-rendezvous/type-rdv";
+import { BoutonTrameEchange } from "@/components/admin/contacts/BoutonTrameEchange";
 import { PastilleTypeRdv } from "@/components/admin/contacts/PastilleTypeRdv";
 import { LIBELLE_CANAL } from "@/server/calendly/canal";
 import { dayKeyInParis, dayKeyOfGridDate, timeInParis } from "@/lib/calendar-grid";
@@ -293,7 +295,8 @@ function CarteRdv({
             <dd className="admin-dd">
               <a href={`mailto:${r.contactEmail}`} className="admin-link">
                 {r.contactEmail}
-              </a>
+              </a>{" "}
+              <AdresseEnErreurServeur adresse={r.contactEmail} />
             </dd>
           </>
         ) : null}
@@ -404,10 +407,15 @@ function CarteRdv({
 
       {dossier !== null && !apporteur ? <DossierSurLaCarte d={dossier} /> : null}
 
-      <p>
+      <p className="flex flex-wrap items-center gap-[var(--space-admin-4)]">
         <Link href={r.detailHref} className="admin-link">
           Ouvrir la fiche ›
         </Link>
+        <BoutonTrameEchange
+          eventTypeName={r.title}
+          typeRendezVous={r.typeRendezVous}
+          contactName={r.contactName}
+        />
       </p>
     </li>
   );
@@ -476,6 +484,11 @@ function CartePoint({
           {quand} · <PastilleTypeRdv type={r.typeRendezVous} /> · {r.titre}
         </p>
       </div>
+      <BoutonTrameEchange
+        eventTypeName={r.titre}
+        typeRendezVous={r.typeRendezVous}
+        contactName={r.contactName}
+      />
       {formulaire === "apporteur" ? (
         <IssueEchangeApporteurForm calendlyEventId={r.id} peutRetenir={peutRetenir} />
       ) : formulaire === "formateur" ? (
@@ -879,6 +892,11 @@ function LignePasse({ r }: { r: RdvPasse }) {
             {formatDateFrShort(r.dayKey)} à {timeInParis(debut)} ·{" "}
             <PastilleTypeRdv type={r.typeRendezVous} besoin={r.besoinChoisi} /> · {r.title}
           </span>
+          {r.contratEnvoyeLe ? (
+            <span className="block text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+              Contrat envoyé le {formatDateFrShort(r.contratEnvoyeLe)}
+            </span>
+          ) : null}
           {r.suivi?.note ? (
             <span className="mt-[var(--space-admin-1)] block text-[length:var(--text-admin-sm)] italic">
               « {r.suivi.note} »

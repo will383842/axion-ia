@@ -14,7 +14,6 @@
 import { getOrganismeIdentite, type OrganismeIdentite } from "./organisme";
 import { getQualiopiConfig } from "@/server/qualiopi/config/site-settings";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
-import { regimeEstimationMutualisee } from "@/server/qualiopi/financements/estimation-certification";
 import {
   ACTIVITE_LABELS,
   normaliserLignesPourActivite,
@@ -24,8 +23,9 @@ import {
   TAUX_TVA_STANDARD,
   type RegimeTva,
 } from "@/server/qualiopi/legal/tva";
+import { phrasePrimauteAImprimer } from "@/server/qualiopi/devis/conditions-particulieres";
 import { offreDevisV1 } from "@/server/qualiopi/devis/offre-devis";
-import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
+import { formulesActives, type CibleFormules } from "@/server/qualiopi/devis/interrupteur-formules";
 import { vueFormules, type VueFormules } from "@/server/qualiopi/devis/vue-formules";
 import type { DevisData } from "./templates/devis";
 import type { LigneFacture } from "./templates/facture";
@@ -74,6 +74,11 @@ export interface DevisPourPdf {
    * tableau vide à 0,00 €. Elle n'est exploitée que si l'interrupteur est allumé.
    */
   offre?: unknown;
+  /**
+   * Conditions particulières (texte simple, devis CLASSIQUE seulement). OBLIGATOIRE : chaque
+   * `select` écrit à la main doit le lire, sinon le texte saisi disparaîtrait du PDF en silence.
+   */
+  conditionsParticulieres: string | null;
   client: {
     type: string;
     raisonSociale: string;
@@ -99,6 +104,7 @@ export const SELECT_DEVIS_POUR_PDF = {
   dateValidite: true,
   // Offre à formules : sans elle, l'aperçu d'un devis à formules rendrait un tableau vide à 0,00 €.
   offre: true,
+  conditionsParticulieres: true,
   client: {
     select: {
       type: true,
@@ -150,8 +156,13 @@ export function formulesDuDevis(
   return vueFormules(parsed.data, regime);
 }
 
-/** Lectures de configuration (aucune écriture). */
-export async function lireContextePdfDevis(): Promise<ContextePdfDevis> {
+/**
+ * Lectures de configuration (aucune écriture). `formules` : le BOOLÉEN déjà calculé par l'appelant
+ * (à l'envoi, l'interrupteur n'est lu qu'UNE fois), ou la cible pour laquelle le lire.
+ */
+export async function lireContextePdfDevis(
+  formules: boolean | CibleFormules,
+): Promise<ContextePdfDevis> {
   const identite = await getOrganismeIdentite();
   const regimeTva: RegimeTva = regimeTvaDepuisConfig(await getQualiopiConfig("regime_tva"));
   const tauxStandard = (await getQualiopiConfig("taux_tva_standard_percent")) || TAUX_TVA_STANDARD;
@@ -160,7 +171,8 @@ export async function lireContextePdfDevis(): Promise<ContextePdfDevis> {
     regimeTva,
     tauxStandard,
     certificationObtenue: isQualiopiCertificationObtenue(),
-    formulesActives: await formulesActives(),
+    formulesActives:
+      typeof formules === "boolean" ? formules : await formulesActives(undefined, formules),
   };
 }
 
@@ -170,7 +182,12 @@ export function donneesPdfDevis(
   contexte: ContextePdfDevis,
   maintenant: Date,
 ): DevisData {
-  const { identite, regimeTva, tauxStandard } = contexte;
+  const { regimeTva, tauxStandard } = contexte;
+  // Fiche A1 — tant que la certification n'est pas obtenue, AUCUNE mention de
+  // certification ni de financement sur la pièce. Le PDF signé est rendu depuis
+  // la photo de ces données : on corrige donc les DONNÉES, pas le gabarit.
+  const certifie = contexte.certificationObtenue === true;
+  const identite = certifie ? contexte.identite : { ...contexte.identite, qualiopi: "" };
 
   const lignesBrutes = (Array.isArray(devis.lignes)
     ? devis.lignes
@@ -187,16 +204,16 @@ export function donneesPdfDevis(
       ? (FINANCEMENT_LABELS[devis.financementSuggere as Financement] ?? devis.financementSuggere)
       : undefined;
 
-  // Sous-lot 8G — décidé UNE fois, ici, avec l'état réel du drapeau, puis
-  // transmis au gabarit. Le gabarit ne lit pas la configuration : un PDF qui
-  // consulterait l'environnement rendrait deux pièces différentes pour le
-  // même devis selon l'endroit d'où on le regénère.
-  const regimeEstimation = regimeEstimationMutualisee(
-    devis.financementSuggere,
-    contexte.certificationObtenue,
-  );
-
+  // Un devis à formules ne se rend JAMAIS en devis classique vide : formules coupées → refus.
+  if (devis.offre != null && contexte.formulesActives !== true) {
+    throw new OffreDevisInvalideError("les devis à formules sont désactivés pour ce client");
+  }
   const formules = formulesDuDevis(devis.offre, contexte.formulesActives, regimeTva);
+  // Conditions particulières : devis CLASSIQUE seulement (une offre, même éteinte, les exclut).
+  const conditionsParticulieres =
+    devis.offre == null && devis.conditionsParticulieres?.trim()
+      ? devis.conditionsParticulieres
+      : undefined;
 
   return {
     numero: devis.numero,
@@ -215,25 +232,25 @@ export function donneesPdfDevis(
     },
     lignes,
     ...(formules !== undefined ? { formules } : {}),
+    // La phrase de primauté est une DONNÉE figée avec la photo ; `null` tant qu'elle n'est pas validée.
+    ...(conditionsParticulieres !== undefined
+      ? { conditionsParticulieres, phrasePrimaute: phrasePrimauteAImprimer() }
+      : {}),
     regimeTva,
     tauxTvaStandardPercent: tauxStandard,
     ...(devis.refClient !== null ? { refClient: devis.refClient } : {}),
     ...(devis.activite !== null ? { activiteLabel: ACTIVITE_LABELS[devis.activite] } : {}),
-    ...(financementLabel !== undefined ? { financementSuggere: financementLabel } : {}),
-    // 🔴 Sous-lot 8G — les montants d'estimation ne partent au PDF que si le
-    // financement mutualisé est réellement accessible. Sinon la pièce porte
-    // la mention à leur place : l'accès aux fonds OPCO/CPF/France Travail est
-    // subordonné à la certification (L.6316-1), et un devis est l'offre que
-    // le client accepte, pas une note de travail.
-    ...(regimeEstimation.presentable
-      ? {
-          ...(devis.montantOpcoEstimeCents !== null
-            ? { montantOpcoEstimeCents: devis.montantOpcoEstimeCents }
-            : {}),
-          ...(devis.resteAChargeCents !== null
-            ? { resteAChargeCents: devis.resteAChargeCents }
-            : {}),
-        }
-      : { mentionEstimationIndisponible: regimeEstimation.mention ?? "" }),
+    ...(certifie && financementLabel !== undefined ? { financementSuggere: financementLabel } : {}),
+    // Sous-lot 8G — les montants d'estimation ne partent au PDF que si la
+    // certification est obtenue (L.6316-1) : alors le financement mutualisé est
+    // toujours présentable (regimeEstimationMutualisee). Sinon la pièce ne porte
+    // AUCUNE mention de financement (fiche A1) : ni montant, ni mention de
+    // remplacement.
+    ...(certifie && devis.montantOpcoEstimeCents !== null
+      ? { montantOpcoEstimeCents: devis.montantOpcoEstimeCents }
+      : {}),
+    ...(certifie && devis.resteAChargeCents !== null
+      ? { resteAChargeCents: devis.resteAChargeCents }
+      : {}),
   };
 }

@@ -51,6 +51,8 @@ import {
   apresSignature,
   PREFIXE_ACTIVATION_REFUSEE,
   reprendreAcceptationDevisFormules,
+  messageConfirmationSelonRaisons,
+  reprendreConfirmationDevisClassiques,
 } from "@/server/qualiopi/documents/signature/apres-signature";
 import { contexteRequete } from "@/server/qualiopi/documents/signature/contexte-requete";
 import {
@@ -69,6 +71,7 @@ import {
   restituerCodeSignature,
   verifierCodeSignature,
 } from "@/server/qualiopi/documents/signature/code-signature";
+import { signeParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
 import { envoyerCodeDevis } from "@/server/qualiopi/devis/code-signature-devis";
 import { reinitialiserEchecsSignature } from "@/server/qualiopi/documents/signature/echecs-cumules";
 import { horodaterSignature } from "@/server/qualiopi/documents/signature/horodatage-signature";
@@ -78,7 +81,15 @@ import {
   CODE_DEVIS_ECHECS_CUMULES_MAX,
   validerDeclaration,
 } from "@/server/qualiopi/devis/signature-renforcee";
-import { CONSENTEMENT_VERSION_DOCUMENT_CODE } from "@/server/qualiopi/documents/signature/mentions-document";
+import {
+  CONSENTEMENT_VERSION_DOCUMENT_CODE,
+  MENTION_VERSION_DOCUMENT,
+} from "@/server/qualiopi/documents/signature/mentions-document";
+import {
+  MENTION_VERSION_DEVIS,
+  consentementVersionDevis,
+  estSignatureClientDevis,
+} from "@/server/qualiopi/documents/signature/mentions-devis";
 import { circuitPour } from "@/server/qualiopi/documents/signature/parties-requises";
 import { envoyerCodeSignature } from "@/server/qualiopi/formateurs-independants/code-signature-envoi";
 import { objectionContresignatureContratCadre } from "@/server/qualiopi/formateurs-independants/garde-contresignature-contrat-cadre";
@@ -134,6 +145,8 @@ export type RefusSignaturePiece =
   | "cgv_non_acceptees"
   /** Devis : la page affichait une autre version des CGV que la version en vigueur. */
   | "cgv_perimees"
+  /** La page affichait une autre version de la mention que la version courante : rien n'est écrit. */
+  | "mention_perimee"
   /** Devis à formules : le choix est absent ou refusé contre l'offre figée (voir `choix-signature`). */
   | RaisonRefusChoix
   | "choix_requis"
@@ -184,6 +197,11 @@ const entreeJetonSchema = z.object({
    */
   cgvAcceptees: z.literal(true).optional(),
   cgvVersionAffichee: z.string().max(40).optional(),
+  /**
+   * Version de la mention telle que la page l'a AFFICHÉE. Ne sert qu'à refuser une page périmée :
+   * la version scellée reste celle du serveur. Absente ou différente = refus, rien n'est écrit.
+   */
+  mentionVersionAffichee: z.string().max(40).optional(),
   /**
    * Signature « simple renforcée » du devis à formules (lot 4 bis) : ce que le signataire SAISIT.
    * `pouvoirEngager` n'est volontairement pas typé ici : `validerDeclaration` exige EXACTEMENT
@@ -282,15 +300,28 @@ const REFUS_JETON: Record<
 async function objectionMetier(
   type: string,
   documentGenereId: string,
+  partie: PartieSignataire,
 ): Promise<{ message: string } | null> {
   if (type !== "devis") return null;
 
   const devis = await prisma.devis.findFirst({
     where: { documentGenereId },
-    select: { statut: true },
+    select: { id: true, statut: true },
   });
   if (devis === null) return { message: "Devis introuvable." };
   if (devis.statut === "envoye") return null;
+
+  // Devis `expire` : le CLIENT ne signe jamais (la date de validité fait foi pour lui). Mais
+  // l'ORGANISME doit pouvoir contresigner ce que le client a signé avant le passage du cron, sauf
+  // si une version plus récente a été émise (le devis est alors remplacé). Même règle que l'écran
+  // (`a-contresigner.ts`) et que l'acceptation (`apres-signature.ts`).
+  if (devis.statut === "expire" && partie === "axionia") {
+    const [signeParClient, successeursEmis] = await Promise.all([
+      prisma.devis.count({ where: { id: devis.id, ...signeParLeClient } }),
+      prisma.devis.count({ where: { replacesDevisId: devis.id, statut: { not: "brouillon" } } }),
+    ]);
+    if (signeParClient > 0 && successeursEmis === 0) return null;
+  }
 
   return {
     message:
@@ -317,6 +348,7 @@ export async function signerPieceParJetonAction(input: {
   code?: string;
   cgvAcceptees?: boolean;
   cgvVersionAffichee?: string;
+  mentionVersionAffichee?: string;
   declaration?: { nom: string; fonction: string; pouvoirEngager: boolean };
   choix?: {
     formule: "achat" | "abonnement";
@@ -425,6 +457,21 @@ export async function signerPieceParJetonAction(input: {
     return { ok: false, raison: "piece_non_signable_maintenant", message: objection.message };
   }
 
+  // 🔴 La mention scellée doit être celle que le signataire a LUE : une page rendue avant une
+  // mise en ligne montre l'ancien texte, alors que le service scelle `MENTION_VERSION_DOCUMENT`.
+  // Absente ou différente : refus, avant toute consommation de code, rien n'est écrit. Vaut pour
+  // toutes les pièces qui passent par ce formulaire.
+  // Signature du CLIENT sur un DEVIS : la version attendue est `devis-v1` (mentions propres au devis).
+  const clientDevis = estSignatureClientDevis(piece.type, verif.partie);
+  const mentionAttendue = clientDevis ? MENTION_VERSION_DEVIS : MENTION_VERSION_DOCUMENT;
+  if (donnees.mentionVersionAffichee !== mentionAttendue) {
+    return {
+      ok: false,
+      raison: "mention_perimee",
+      message: "Cette page a été mise à jour. Rechargez-la, relisez la mention, puis signez.",
+    };
+  }
+
   // CGV avant signature du devis : case obligatoire, sur la version en vigueur. Placé
   // APRÈS l'objection métier (un devis refusé garde son message) et AVANT toute
   // consommation de code. Le service le revérifie (`signerDocument`).
@@ -448,12 +495,12 @@ export async function signerPieceParJetonAction(input: {
   if (piece.type === "devis") {
     const devis = await prisma.devis.findFirst({
       where: { documentGenereId: verif.documentGenereId },
-      select: { numero: true, offre: true, offreSha256: true },
+      select: { numero: true, clientId: true, offre: true, offreSha256: true },
     });
     if (devis !== null && devis.offre != null && devis.offreSha256 != null) {
       // Interrupteur `qualiopi.devis_formules.actif` : éteint, un devis à formules ne se signe pas
       // (échec fermé). Rien n'est lu ni écrit de plus.
-      if (!(await formulesActives())) {
+      if (!(await formulesActives(undefined, { clientId: devis.clientId }))) {
         return {
           ok: false,
           raison: "piece_non_signable_maintenant",
@@ -587,9 +634,14 @@ export async function signerPieceParJetonAction(input: {
       methode: donnees.methode,
       partiesRequises: circuit.parties,
       ...(donnees.imageDataUrl === undefined ? {} : { imageDataUrl: donnees.imageDataUrl }),
-      ...(avecCode || renforcee !== undefined
-        ? { consentementVersion: CONSENTEMENT_VERSION_DOCUMENT_CODE }
-        : {}),
+      ...(clientDevis
+        ? {
+            mentionVersion: MENTION_VERSION_DEVIS,
+            consentementVersion: consentementVersionDevis(avecCode || renforcee !== undefined),
+          }
+        : avecCode || renforcee !== undefined
+          ? { consentementVersion: CONSENTEMENT_VERSION_DOCUMENT_CODE }
+          : {}),
       ...(renforcee === undefined ? {} : { renforcee }),
       // Valeur SERVEUR, jamais celle du navigateur. Vide hors devis.
       ...(piece.type === "devis" ? { cgvVersion: CGV_VERSION } : {}),
@@ -689,7 +741,7 @@ export async function apercuChoixAction(input: {
   }
   const devis = await prisma.devis.findFirst({
     where: { documentGenereId: verif.documentGenereId },
-    select: { numero: true, offre: true, offreSha256: true },
+    select: { numero: true, clientId: true, offre: true, offreSha256: true },
   });
   if (devis === null || devis.offre == null || devis.offreSha256 == null) {
     return {
@@ -698,7 +750,7 @@ export async function apercuChoixAction(input: {
       message: "Ce devis ne propose pas de formule.",
     };
   }
-  if (!(await formulesActives())) {
+  if (!(await formulesActives(undefined, { clientId: devis.clientId }))) {
     return {
       ok: false,
       raison: "piece_non_signable_maintenant",
@@ -934,18 +986,18 @@ export async function demanderCodeDevisAction(input: {
   }
 
   // Devis refusé, retiré, remplacé ou déjà accepté : aucun code ne part.
-  const objection = await objectionMetier(piece.type, verif.documentGenereId);
+  const objection = await objectionMetier(piece.type, verif.documentGenereId, verif.partie);
   if (objection !== null) {
     return { ok: false, raison: "piece_non_signable_maintenant", message: objection.message };
   }
   const devis = await prisma.devis.findFirst({
     where: { documentGenereId: verif.documentGenereId },
-    select: { numero: true, offre: true, offreSha256: true, dateValidite: true },
+    select: { numero: true, clientId: true, offre: true, offreSha256: true, dateValidite: true },
   });
   if (devis === null || devis.offre == null || devis.offreSha256 == null) {
     return { ok: false, raison: "piece_non_signable", message: "Ce devis se signe sans code." };
   }
-  if (!(await formulesActives())) {
+  if (!(await formulesActives(undefined, { clientId: devis.clientId }))) {
     return {
       ok: false,
       raison: "piece_non_signable_maintenant",
@@ -1018,7 +1070,7 @@ async function objectionAvantSignature(input: {
   partie: PartieSignataire;
   adminId?: string;
 }): Promise<{ message: string } | null> {
-  const metier = await objectionMetier(input.type, input.documentGenereId);
+  const metier = await objectionMetier(input.type, input.documentGenereId, input.partie);
   if (metier !== null) return metier;
   // C4 — une lettre de mission périmée ne se signe plus, d'aucun côté.
   const perimee = await objectionLettreMissionPerimee(input);
@@ -1082,7 +1134,9 @@ export async function contresignerPieceAction(input: {
  */
 export async function relancerAcceptationDevisAction(input: {
   documentGenereId: string;
-}): Promise<{ ok: true; devisAcceptes: number } | { ok: false; message: string }> {
+}): Promise<
+  { ok: true; devisAcceptes: number; message?: string } | { ok: false; message: string }
+> {
   const session = await requireAdminWrite();
   if (!peutSignerPourOrganisme(session.role)) {
     return { ok: false, message: REFUS_ROLE_ORGANISME.message };
@@ -1093,10 +1147,14 @@ export async function relancerAcceptationDevisAction(input: {
 
   const piece = await prisma.documentGenere.findUnique({
     where: { id: id.data },
-    select: { type: true, numero: true },
+    select: { type: true, numero: true, annuleeAt: true },
   });
   if (piece === null || piece.type !== "devis") {
     return { ok: false, message: "Cette pièce n'est pas un devis." };
+  }
+  // Annuler une pièce ne révoque pas ses signatures : aucune reprise (formules ni classique).
+  if (piece.annuleeAt !== null) {
+    return { ok: false, message: "Cette pièce est annulée : aucune relance possible." };
   }
   const signatures = await prisma.documentSignature.findMany({
     where: { documentGenereId: id.data, revokedAt: null },
@@ -1112,9 +1170,48 @@ export async function relancerAcceptationDevisAction(input: {
   try {
     const res = await reprendreAcceptationDevisFormules(id.data, { confirmer: true });
     if (!res.traite) {
+      // Devis CLASSIQUE : la reprise des formules ne le voit pas. Même garde (pièce signée des deux
+      // parties, vérifiée plus haut ; la reprise relit la contresignature elle-même).
+      const classique = await reprendreConfirmationDevisClassiques(id.data);
+      if (!classique.traite) {
+        return {
+          ok: false,
+          message: "Aucun devis en attente d'acceptation ou de confirmation pour cette pièce.",
+        };
+      }
+      await logQualiopiActivity({
+        action: "qualiopi.devis.relance_acceptation",
+        targetType: "DocumentGenere",
+        targetId: id.data,
+        changes: {
+          numero: piece.numero,
+          devis: classique.ids,
+          confirmationsEchec: classique.confirmationsEchec,
+          echecs: classique.echecs,
+        },
+        session,
+      });
+      if (classique.confirmationsEchec.length > 0) {
+        const motif =
+          messageConfirmationSelonRaisons(classique.echecs.map((e) => e.raison)) ??
+          "La confirmation de commande n'a pas pu être préparée. Relancez depuis la fiche du devis.";
+        const nb = classique.confirmationsPreparees.length;
+        // Cas mixte : l'échec ne doit pas faire croire que rien n'est parti en corbeille.
+        const reste =
+          nb === 0
+            ? ""
+            : nb === 1
+              ? " 1 confirmation de commande a déjà été préparée sur cette pièce."
+              : ` ${nb} confirmations de commande ont déjà été préparées sur cette pièce.`;
+        return { ok: false, message: `${motif}${reste}` };
+      }
+      const preparee = classique.confirmationsPreparees.length > 0;
       return {
-        ok: false,
-        message: "Aucun devis à formules en attente d'acceptation pour cette pièce.",
+        ok: true,
+        devisAcceptes: classique.confirmationsPreparees.length,
+        message: preparee
+          ? "Confirmation de commande préparée : elle attend votre validation dans les e-mails à valider."
+          : "La confirmation de commande existe déjà.",
       };
     }
     if (res.ids.length === 0) {

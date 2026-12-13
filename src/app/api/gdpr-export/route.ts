@@ -28,21 +28,33 @@ import { NextResponse, type NextRequest } from "next/server";
 import { exporterCandidaturesPour } from "@/server/careers/candidature-rgpd";
 import { trouverDemandesPodcast } from "@/features/podcast-request/rgpd";
 import { exporterDemandesTour } from "@/features/tour-de-france/rgpd";
-import { decryptPii, decryptPiiObject } from "@/lib/pii-crypto";
+import { decryptPiiObject } from "@/lib/pii-crypto";
+import { CLE_IDENTITE, lireIdentiteDetails } from "@/server/contact/identite-contact";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { extractAnswersText } from "@/server/calendly/api";
 import { verifyGdprToken } from "@/lib/gdpr-token";
 import { propagateGdprToCrm } from "@/server/crm-sync/gdpr";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { consommerJtiExport } from "@/lib/gdpr-jti";
 import { exportKbDataForEmail } from "@/lib/knowledge/rgpd-export";
 import { exportChatDataForEmail } from "@/lib/rgpd-export-chat";
-import { exporterDossierClientPour, NOTICE_EXCLUSIONS_DOSSIER } from "@/lib/rgpd-dossier-client";
+import {
+  exporterArriveesRendezVousPour,
+  exporterDossierClientPour,
+  NOTICE_EXCLUSIONS_DOSSIER,
+} from "@/lib/rgpd-dossier-client";
 import { exporterReseauApporteurPour } from "@/lib/rgpd-reseau-apporteur";
 import { exporterGuideReseauPour } from "@/lib/rgpd-guide-reseau";
 import { exporterFormateurIndependantPour } from "@/lib/rgpd-formateur-independant";
+import { exporterAvisPour } from "@/lib/rgpd-avis";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { ipVisiteurOuNull } from "@/lib/client-ip";
+import {
+  AVERTISSEMENT_ENVOIS_AUTRE_DEMANDE,
+  exporterReponsesEnvoyees,
+  exporterReponsesRecues,
+} from "@/lib/rgpd-echanges";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -65,7 +77,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
   const { email, token } = parsed.data;
 
-  // Rate limit 3/jour/email pour empêcher abus token re-use
+  const v = await verifyGdprToken(token);
+  if (!v.ok) {
+    return NextResponse.json({ ok: false, error: v.reason }, { status: 401 });
+  }
+  if (v.email !== email) {
+    return NextResponse.json({ ok: false, error: "email_mismatch" }, { status: 401 });
+  }
+
+  // Rate limit 3/jour/email — APRÈS le contrôle du jeton (comme gdpr-erase) : un faux jeton ne
+  // doit pas consommer les essais de la personne.
   const rl = await checkRateLimit(`gdpr:export:${email}`, {
     limit: 3,
     windowSec: 86_400,
@@ -75,12 +96,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
   }
 
-  const v = await verifyGdprToken(token);
-  if (!v.ok) {
-    return NextResponse.json({ ok: false, error: v.reason }, { status: 401 });
+  // Usage unique : le `jti` est consommé après la vérification et AVANT la collecte.
+  const usage = await consommerJtiExport(v.jti);
+  if (usage === "indisponible") {
+    return NextResponse.json({ ok: false, error: "service_indisponible" }, { status: 503 });
   }
-  if (v.email !== email) {
-    return NextResponse.json({ ok: false, error: "email_mismatch" }, { status: 401 });
+  if (usage === "deja_utilise") {
+    return NextResponse.json({ ok: false, error: "token_already_used" }, { status: 409 });
   }
 
   // 🔴 On interroge l'EMPREINTE, jamais `contactEmail`. Cette colonne est
@@ -148,7 +170,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       orderBy: { createdAt: "desc" },
     }),
     prisma.emailOutbox.findMany({
-      where: { recipient: email },
+      where: { recipient: email, effaceLe: null },
       select: {
         template: true,
         sujet: true,
@@ -260,6 +282,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // dans `src/lib/rgpd-reseau-apporteur.ts`.
   const dossierClient = await exporterDossierClientPour(email);
 
+  // C7a — page et canal d'arrivée de ses rendez-vous (table `rendez_vous_arrivees`, vide tant que
+  // l'interrupteur est éteint). Une lecture impossible est DITE, jamais tue.
+  const arriveesLues = await exporterArriveesRendezVousPour(email);
+  if (arriveesLues === null) {
+    avertissements.push(
+      "arriveesRendezVous : lecture impossible au moment de l'export — cette rubrique peut être incomplète.",
+    );
+  }
+  const arriveesRendezVous = arriveesLues ?? [];
+
   // Page « Recevoir le guide » (lot S2) : le contact laissé depuis un réseau, prénom déchiffré.
   const guideReseau = await exporterGuideReseauPour(email);
   avertissements.push(...guideReseau.avertissements);
@@ -267,9 +299,131 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // Réseau d'apporteurs (2026-10-05) : le dossier de l'apporteur, ou qui a présenté la personne.
   const reseauApporteurs = await exporterReseauApporteurPour(email);
 
+  // Lot 39 — la fiche « Équipe » de l'apporteur (page demandée depuis l'espace) : ce qu'elle dit de la
+  // personne, l'état de sa photo, ses accords et la date d'effacement prévue. Ni le chemin du fichier
+  // photo (privé), ni l'adresse chiffrée, ni l'empreinte : ce ne sont pas des données de la personne.
+  const fichesEquipe = lookupHash
+    ? await ouAvertir(
+        "fichesEquipe",
+        (async () =>
+          // Par l'adresse, ET par le dossier apporteur de cette adresse (`apporteurReseauId`) : une fiche reliée
+          // au dossier doit sortir même si son empreinte d'adresse a changé ou manque.
+          prisma.teamMember.findMany({
+            where: {
+              OR: [
+                { contactEmailHash: lookupHash },
+                {
+                  apporteurReseauId: {
+                    in: (
+                      await prisma.apporteurReseau.findMany({
+                        where: { emailHash: lookupHash },
+                        select: { id: true },
+                      })
+                    ).map((d) => d.id),
+                  },
+                },
+              ],
+            },
+            orderBy: { createdAt: "desc" },
+            select: {
+              category: true,
+              status: true,
+              firstName: true,
+              jobTitle: true,
+              bioMd: true,
+              languages: true,
+              publicationConsentAt: true,
+              publicationConsentVersion: true,
+              pageClauseAccordAt: true,
+              pageClauseAccordVersion: true,
+              photoConsentAt: true,
+              photoConsentVersion: true,
+              photoEtat: true,
+              photoValideeAt: true,
+              photoRefusMotif: true,
+              photoEffaceeAt: true,
+              afficherVille: true,
+              effacementPrevuAt: true,
+              withdrawnAt: true,
+              createdAt: true,
+              // Ce que la fiche dit encore de la personne : lieu, réponses propres à la catégorie, adresse de la page.
+              slug: true,
+              locationLabel: true,
+              citySlug: true,
+              departmentCode: true,
+              categoryAnswers: true,
+              // Les réponses reçues (texte, version, état). Ni l'empreinte d'IP, ni le navigateur, ni le chemin
+              // du fichier photo, ni la note interne de relecture.
+              submissions: {
+                orderBy: { submittedAt: "desc" },
+                select: {
+                  questionnaireVersion: true,
+                  answers: true,
+                  status: true,
+                  submittedAt: true,
+                  reviewedAt: true,
+                },
+              },
+            },
+          }))(),
+      )
+    : [];
+
+  // A0-01 — l'historique des photos de l'apporteur (déposées, refusées, publiées, retirées) : états, motifs, dates,
+  // verdict de l'examen automatique. Ni les octets, ni le chemin de l'original (privé), ni le jeton, ni l'empreinte.
+  const photosEquipe = lookupHash
+    ? await ouAvertir(
+        "photosEquipe",
+        (async () => {
+          const dossiers = (
+            await prisma.apporteurReseau.findMany({
+              where: { emailHash: lookupHash },
+              select: { id: true },
+            })
+          ).map((d) => d.id);
+          const fiches = (
+            await prisma.teamMember.findMany({
+              where: {
+                OR: [{ contactEmailHash: lookupHash }, { apporteurReseauId: { in: dossiers } }],
+              },
+              select: { id: true },
+            })
+          ).map((f) => f.id);
+          return prisma.teamMemberPhoto.findMany({
+            where: { OR: [{ memberId: { in: fiches } }, { apporteurId: { in: dossiers } }] },
+            orderBy: { creeAt: "desc" },
+            select: {
+              etat: true,
+              origine: true,
+              format: true,
+              largeur: true,
+              hauteur: true,
+              examenVerdict: true,
+              examenCodes: true,
+              refusMotif: true,
+              raisonNonPublication: true,
+              examenModele: true,
+              examenAt: true,
+              publieeAt: true,
+              remplaceeAt: true,
+              retireeAt: true,
+              retraitOrigine: true,
+              retraitMotif: true,
+              creeAt: true,
+            },
+          });
+        })(),
+      )
+    : [];
+
   // Lot L16a — formateur indépendant : sa fiche, IBAN MASQUÉ, pièces sans
   // octets. `null` tant que `formateurs.dossier_en_ligne` est éteint.
   const formateurIndependant = await exporterFormateurIndependantPour(email);
+
+  // Chantier « Avis » (L12) — vos avis (clients ET collaborateurs, deux listes distinctes) et les
+  // invitations à en donner un. Jamais l'adresse chiffrée ni l'empreinte d'IP.
+  const avis = await exporterAvisPour(email);
+  avertissements.push(...avis.avertissements);
 
   // Registre de consentements (lot L4) — la PREUVE de ce que la personne a
   // accepté, et quand. Elle fait partie de « toutes les données la concernant ».
@@ -332,8 +486,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       adminUserId: null,
       action: "gdpr.export.delivered",
       targetType: "self_service",
-      targetId: v.jti,
+      // 🔴 L13 : la cible du journal est une colonne UUID, le `jti` du jeton fait 24 caractères
+      // hexadécimaux. L'écrire dans la cible faisait lever Prisma APRÈS la collecte : l'export
+      // rendait un 500 sans corps et la personne n'obtenait rien. Le `jti` va dans `changes`.
       changes: {
+        jti: v.jti,
         // 🔴 `D5-5-05` — même correctif que sur l'effacement : l'adresse en
         // clair a disparu du journal, qui est désormais conservé cinq ans.
         // `lookupHash` est déjà calculé plus haut pour la recherche.
@@ -372,7 +529,26 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // rendue telle quelle. Les enregistrements antérieurs au chiffrement passent
   // donc sans dommage — c'est ce qui permet de brancher la fonction sans
   // migration de données.
-  const submissionsLisibles = submissions.map((s) => decryptPiiObject(s));
+  //
+  // `details.identite` (civilité, prénom, nom de famille) porte des valeurs
+  // chiffrées imbriquées, que `decryptPiiObject` ne parcourt pas : on la
+  // remplace par sa lecture déchiffrée (`lireIdentiteDetails`, tolérante).
+  const submissionsLisibles = submissions.map((s) => {
+    const lisible = decryptPiiObject(s);
+    const details = s.details;
+    if (
+      details &&
+      typeof details === "object" &&
+      !Array.isArray(details) &&
+      CLE_IDENTITE in details
+    ) {
+      return {
+        ...lisible,
+        details: { ...details, [CLE_IDENTITE]: lireIdentiteDetails(details) },
+      };
+    }
+    return lisible;
+  });
 
   // `inviteeEmail` est en `@db.Citext` et indexé : la recherche est directe et
   // insensible à la casse, contrairement aux candidatures dont l'adresse est
@@ -459,16 +635,61 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // invitation d'apporteur, relevées dans la boîte Zoho : ce que NOUS en
   // gardons (date, objet, extrait). Par l'empreinte de l'expéditeur, posée à
   // l'enregistrement : c'est la clé que l'effacement utilise aussi.
-  const reponsesRecues = lookupHash
-    ? await ouAvertir(
-        "reponsesRecues",
-        prisma.submissionInboundReply.findMany({
-          where: { fromEmailHash: lookupHash },
-          orderBy: { receivedAt: "desc" },
-          select: { receivedAt: true, subject: true, excerpt: true, auto: true },
-        }),
-      )
-    : [];
+  // Lot L7 — la personne a droit au texte ENTIER de ses réponses (`corps_chiffre`,
+  // déchiffré) et à celles que nous lui avons envoyées (`submission_replies`).
+  // Lues par l'empreinte de l'expéditeur ET par les fiches de la personne.
+  const idsFiches = submissions.map((s) => s.id);
+  const reponsesRecuesLues = await ouAvertir(
+    "reponsesRecues",
+    prisma.submissionInboundReply.findMany({
+      where: {
+        OR: [
+          ...(lookupHash ? [{ fromEmailHash: lookupHash }] : []),
+          ...(idsFiches.length > 0 ? [{ submissionId: { in: idsFiches } }] : []),
+        ],
+      },
+      orderBy: { receivedAt: "desc" },
+      select: {
+        receivedAt: true,
+        fromEmailHash: true,
+        subject: true,
+        excerpt: true,
+        corpsChiffre: true,
+        auto: true,
+        piecesJointes: true,
+      },
+    }),
+  );
+  const reponsesRecues = exporterReponsesRecues(reponsesRecuesLues, lookupHash);
+  avertissements.push(...reponsesRecues.avertissements);
+  const reponsesEnvoyeesLues =
+    idsFiches.length > 0
+      ? await ouAvertir(
+          "reponsesEnvoyees",
+          prisma.submissionReply.findMany({
+            where: { submissionId: { in: idsFiches } },
+            orderBy: { repliedAt: "desc" },
+            select: {
+              repliedAt: true,
+              sentAt: true,
+              toEmail: true,
+              subject: true,
+              bodyText: true,
+              deliveryStatus: true,
+              failedAt: true,
+              internalNote: true,
+              livraisonEvenement: true,
+              livraisonLe: true,
+              livraisonMotif: true,
+            },
+          }),
+        )
+      : [];
+  const reponsesEnvoyees = exporterReponsesEnvoyees(reponsesEnvoyeesLues, lookupHash);
+  avertissements.push(...reponsesEnvoyees.avertissements);
+  // `toEmail` est chiffré sans empreinte : les envois partis depuis la fiche
+  // d'une autre demande ne sont pas cherchables (les reçus le sont, par empreinte).
+  avertissements.push(AVERTISSEMENT_ENVOIS_AUTRE_DEMANDE);
 
   return NextResponse.json({
     ok: true,
@@ -485,9 +706,21 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
      * paroles, les faits vous concernant, les preuves de votre accord.
      */
     dossierClient,
+    /** Page et canal d'arrivée de vos rendez-vous, si vous avez accepté le cookie de provenance. */
+    arriveesRendezVous,
     guideReseau: { contacts: guideReseau.contacts, origines: guideReseau.origines },
     reseauApporteurs,
+    /** Votre fiche « Équipe » (page demandée depuis l'espace apporteur), si vous en avez une. */
+    fichesEquipe,
+    /** L'historique de vos photos (états, motifs, dates), sans les fichiers. */
+    photosEquipe,
     ...(formateurIndependant ? { formateurIndependant } : {}),
+    /** Vos avis clients, vos avis collaborateurs (séparés) et les invitations à donner un avis. */
+    avis: {
+      avisClients: avis.avisClients,
+      avisCollaborateurs: avis.avisCollaborateurs,
+      invitations: avis.invitations,
+    },
     consentEvents,
     /** Liste d'opposition : l'empreinte de votre adresse, si vous vous êtes opposé(e). */
     oppositions,
@@ -499,16 +732,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     /** Messages vous concernant en attente d'envoi ou de validation interne. */
     emailsEnAttente,
     /**
-     * Vos réponses par e-mail à notre invitation (réseau d'apporteurs) : ce que
-     * nous en conservons — la date, l'objet et un court extrait, jamais le
-     * message entier ni ses pièces jointes.
+     * Vos réponses par e-mail à nos messages : date, objet, extrait et TEXTE
+     * ENTIER déchiffré (pièces jointes : leur nombre seulement, elles ne sont
+     * pas copiées). Conservées tant que votre dossier existe, avec une revue au
+     * plus tard 3 ans après le dernier échange ; jamais supprimées automatiquement.
      */
-    reponsesRecues: reponsesRecues.map((r) => ({
-      recueLe: r.receivedAt,
-      objet: r.subject,
-      extrait: r.excerpt ? decryptPii(r.excerpt) : null,
-      reponseAutomatique: r.auto,
-    })),
+    reponsesRecues: reponsesRecues.reponses,
+    /** Les réponses que nous vous avons envoyées depuis la console : date, objet, texte, état. */
+    reponsesEnvoyees: reponsesEnvoyees.reponses,
     candidatures: candidatures.candidatures,
     /** Demandes de tournage de podcast deposees via le formulaire public. */
     podcast: podcast.demandes,

@@ -28,6 +28,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import sitemap, { BLOG_SITEMAP_MIN_QUALITY_SCORE } from "../sitemap";
+import { BARRIERE_NOTE_DEPUIS } from "@/lib/seo/indexabilite-article";
 import { SitemapDbIndisponibleError } from "@/lib/seo/sitemap-erreur";
 
 beforeEach(() => {
@@ -42,13 +43,18 @@ describe("sitemap blog · filtre de qualité réel", () => {
     expect(BLOG_SITEMAP_MIN_QUALITY_SCORE).toBe(70);
   });
 
-  it("demande tier-1 + publié + hors actualités + qualityScore >= 70", async () => {
+  it("demande tier-1 + publié + hors actualités + qualityScore >= 70 (ou article existant)", async () => {
     await sitemap({ id: Promise.resolve("blog") });
     const where = articleFindMany.mock.calls[0]?.[0]?.where;
     expect(where.status).toBe("published");
     expect(where.indexationTier).toBe("tier_1_indexable");
     expect(where.isNews).toBe(false);
-    expect(where.qualityScore).toEqual({ gte: 70 });
+    // Barrière non rétroactive : note ≥ 70, OU article existant (publié avant la date de décision / sans date).
+    expect(where.OR).toEqual([
+      { qualityScore: { gte: 70 } },
+      { publishedAt: null },
+      { publishedAt: { lt: BARRIERE_NOTE_DEPUIS } },
+    ]);
   });
 
   it("émet l'article renvoyé par la base sous /blog/<slug>", async () => {

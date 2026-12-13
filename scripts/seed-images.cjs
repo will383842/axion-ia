@@ -6,8 +6,8 @@
  */
 "use strict";
 
-const { PrismaClient } = require("/app/prisma/generated/client");
-const prisma = new PrismaClient();
+// Le client Prisma n'est chargé qu'à l'exécution (`main`) : le module peut ainsi
+// être importé par les tests Vitest, sans conteneur ni base.
 
 // ─── GEO-093 — ne jamais déclarer une miniature qui n'existe pas ─────────────
 //
@@ -888,12 +888,210 @@ const IMAGE_ENTRIES = [
   },
 ];
 
+// ─── Lot « Mise en situation » (Williams Jullin, 8 images) ───────────────────
+//
+// Données lues dans `docs/image-bank/williams/fiches.json` (source unique, jamais
+// recopiée ici). ⚠️ `docs` est exclu de l'image Docker (.dockerignore) ET ce script
+// est copié seul dans /tmp du conteneur : le workflow `image-bank-seed.yml` copie
+// donc aussi le fichier à côté du script, sous le nom ci-dessous.
+//
+// Contrat de ce lot (différent des 133 images ci-dessus) :
+//  - création SEULE : un slug déjà en base n'est jamais touché (ni texte, ni
+//    `isPublished`, ni `isActive`) — une image dépubliée le reste ;
+//  - tous les textes de la fiche, dont `metaTitle`, sont posés dès la création,
+//    donc `enrich-images.cjs` (filtre « sans metaTitle ») ne les sélectionne
+//    jamais : aucun appel API payant ;
+//  - dimensions, orientation et ratio viennent du fichier, pas du slug ;
+//  - `isAiGenerated: true` : drapeau interne, que ni la page, ni le JSON-LD, ni
+//    les sitemaps ne lisent (cf. PR) — aucun texte visible « générée par IA ».
+// Garde : `tests/unit/seo/seed-images-fiches-williams.spec.ts`.
+const NOM_FICHIER_FICHES = "fiches-williams-8.json";
+
+function cheminsFiches() {
+  return [
+    process.env.SEED_FICHES_FILE,
+    path.join(__dirname, NOM_FICHIER_FICHES), // conteneur : à côté du script (/tmp)
+    path.join(__dirname, "..", "docs", "image-bank", "williams", "fiches.json"), // dépôt
+  ].filter(Boolean);
+}
+
+function lireFiches() {
+  for (const chemin of cheminsFiches()) {
+    if (fs.existsSync(chemin)) return JSON.parse(fs.readFileSync(chemin, "utf8"));
+  }
+  throw new Error(`fiches introuvables (cherché : ${cheminsFiches().join(", ")})`);
+}
+
+function pgcd(a, b) {
+  return b === 0 ? a : pgcd(b, a % b);
+}
+
+/** Orientation et ratio RÉELS d'après les dimensions du fichier. */
+function geometrie(width, height) {
+  const orientation = width === height ? "square" : width > height ? "landscape" : "portrait";
+  const g = pgcd(width, height);
+  let ratio = `${width / g}:${height / g}`;
+  if (width / g > 20 || height / g > 20) {
+    // Ratio exact illisible (ex. 561:701, termes > 20) : plus proche rapport simple à 1 % près.
+    let meilleur = null;
+    for (let a = 1; a <= 20; a++) {
+      for (let b = 1; b <= 20; b++) {
+        if (pgcd(a, b) !== 1) continue;
+        const ecart = Math.abs(a / b - width / height) / (width / height);
+        if (ecart <= 0.01 && (!meilleur || ecart < meilleur.ecart)) meilleur = { a, b, ecart };
+      }
+    }
+    ratio = meilleur ? `${meilleur.a}:${meilleur.b}` : `${width}:${height}`.slice(0, 10);
+  }
+  return { orientation, aspectRatio: ratio };
+}
+
+/**
+ * Crée (jamais ne modifie) les entrées du lot. Un slug déjà présent est ignoré.
+ * `db` = client Prisma. Rend { crees, ignores, erreurs }.
+ */
+async function semerFiches(db, fiches, journal = console) {
+  const bilan = { crees: 0, ignores: 0, erreurs: 0, attente: 0 };
+  for (const entree of fiches) {
+    const f = entree.fiche;
+    try {
+      const existant = await db.imageAsset.findUnique({
+        where: { slug: entree.slug },
+        select: { id: true },
+      });
+      const traduction = {
+        languageCode: "fr",
+        slug: entree.slug,
+        title: f.title,
+        alt: f.alt,
+        caption: f.caption,
+        description: f.description,
+        aiSummary: f.aiSummary,
+        metaTitle: f.metaTitle,
+        metaDescription: f.metaDescription,
+        ogTitle: f.ogTitle,
+        ogDescription: f.ogDescription,
+        embedTitle: f.embedTitle,
+        faq: f.faq ?? null, // colonnes déclarées (G9-14b) : posées à la création seulement
+        liens: f.liens ?? null,
+        isPublished: true,
+        publishedAt: new Date(),
+      };
+      if (existant) {
+        // Image connue : on ne republie rien. Seul cas comblé : traduction FR
+        // totalement absente (création interrompue) — jamais une ligne existante.
+        const fr = await db.imageAssetTranslation.findUnique({
+          where: { imageId_languageCode: { imageId: existant.id, languageCode: "fr" } },
+          select: { id: true },
+        });
+        if (fr) {
+          bilan.ignores++;
+          continue;
+        }
+        await db.imageAssetTranslation.create({ data: { imageId: existant.id, ...traduction } });
+        bilan.crees++;
+        journal.log(`  ✓ [${entree.module}] ${entree.slug} (traduction FR créée)`);
+        continue;
+      }
+      // Conteneur sans le fichier (semis lancé avant la mise en ligne de l'image) :
+      // ne rien créer — une fiche publiée sans fichier serait en 404, et
+      // thumbnailPath/fileSize resteraient figés (création seule). Au passage suivant.
+      if (
+        fs.existsSync(RACINE_PUBLIC) &&
+        !fs.existsSync(path.join(RACINE_PUBLIC, `images/${entree.slug}.webp`))
+      ) {
+        bilan.attente++;
+        journal.log(`  … [${entree.module}] ${entree.slug} (en attente : fichier absent)`);
+        continue;
+      }
+      const geo = geometrie(entree.width, entree.height);
+      let fileSize = 0;
+      try {
+        fileSize = fs.statSync(path.join(RACINE_PUBLIC, `images/${entree.slug}.webp`)).size;
+      } catch {
+        /* hors conteneur : taille inconnue */
+      }
+      await db.imageAsset.create({
+        data: {
+          slug: entree.slug,
+          filePath: `images/${entree.slug}.webp`,
+          thumbnailPath: cheminSiPresent(`images/${entree.slug}-thumb.webp`),
+          avifPath: `images/${entree.slug}.avif`,
+          fileFormat: "webp",
+          fileSize,
+          width: entree.width,
+          height: entree.height,
+          orientation: geo.orientation,
+          aspectRatio: geo.aspectRatio,
+          keywordsPrimary: f.keywordsPrimary || null,
+          keywordsSecondary: f.keywordsSecondary || null,
+          licenseType: "cc-by-4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+          copyrightHolder: entree.copyright,
+          // Image générée : pas de photographe. Le crédit passe par copyrightHolder.
+          photographerName: null,
+          sourceType: "imported",
+          aiModel: null,
+          isAiGenerated: true,
+          isActive: true,
+          publishedAt: new Date(),
+          isFeatured: false,
+          module: entree.module,
+          targetCity: entree.villeSlug || null,
+          requiresHumanReview: false,
+          watermarkEnabled: false,
+          seoScore: 0,
+          targetCountries: ["FR", "BE", "CH", "LU"],
+          targetLanguages: ["fr"],
+          // Image et fiche dans UNE transaction : jamais d'image sans metaTitle.
+          translations: { create: traduction },
+        },
+      });
+      bilan.crees++;
+      journal.log(`  ✓ [${entree.module}] ${entree.slug} (créée)`);
+    } catch (err) {
+      journal.error(`  ✗ [${entree.module}] ${entree.slug}: ${err.message}`);
+      bilan.erreurs++;
+    }
+  }
+  return bilan;
+}
+
 async function main() {
+  const { PrismaClient } = require("/app/prisma/generated/client");
+  const prisma = new PrismaClient();
+  try {
+    await seed(prisma, lirePortee());
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+/**
+ * Portée du semis : « toutes » (défaut, comportement historique) ou
+ * « nouvelles-seulement » (le lot Williams, en création seule : les 133 anciennes
+ * images ne sont ni lues en écriture, ni upsertées — leur bloc update remettrait
+ * isPublished à true et réécrirait des chemins). Toute autre valeur est refusée.
+ */
+function lirePortee(env = process.env, argv = process.argv) {
+  const arg = argv.find((a) => a.startsWith("--portee="));
+  const valeur = (arg ? arg.slice("--portee=".length) : env.SEED_PORTEE) || "toutes";
+  if (valeur !== "toutes" && valeur !== "nouvelles-seulement") {
+    throw new Error(`portée inconnue : « ${valeur} » (toutes | nouvelles-seulement)`);
+  }
+  return valeur;
+}
+
+async function seed(prisma, portee = "toutes") {
   console.log("🌱 Axion-IA Image Bank — Seeder CJS 133 images\n");
   let upserted = 0,
     errors = 0;
+  const entrees = portee === "nouvelles-seulement" ? [] : IMAGE_ENTRIES;
+  if (portee === "nouvelles-seulement") {
+    console.log("↪ Portée « nouvelles-seulement » : les anciennes images ne sont pas touchées.");
+  }
 
-  for (const entry of IMAGE_ENTRIES) {
+  for (const entry of entrees) {
     const imageType = detectType(entry.slug);
     const dims = DIMENSIONS[imageType];
     const isLogo = entry.module === "logo";
@@ -999,12 +1197,21 @@ async function main() {
   }
 
   console.log(`\n── Récap : ${upserted} upserted, ${errors} erreurs ──`);
+
+  console.log("\n🌱 Lot « Mise en situation » (création seule)");
+  const bilan = await semerFiches(prisma, lireFiches());
+  console.log(
+    `── Lot : ${bilan.crees} créées, ${bilan.ignores} déjà présentes, ${bilan.attente} en attente, ${bilan.erreurs} erreurs ──`,
+  );
+  errors += bilan.erreurs;
   if (errors > 0) process.exit(1);
 }
 
-main()
-  .catch((e) => {
+module.exports = { geometrie, semerFiches, lireFiches, lirePortee, seed };
+
+if (require.main === module) {
+  main().catch((e) => {
     console.error("Erreur fatale :", e);
     process.exit(1);
-  })
-  .finally(() => prisma.$disconnect());
+  });
+}

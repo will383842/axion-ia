@@ -53,10 +53,11 @@
  */
 
 import React from "react";
-import * as Sentry from "@sentry/nextjs";
+import { capturerMessage } from "@/lib/observability/sentry-capture";
 import { prisma } from "@/lib/prisma";
 import { renderPdfToBuffer } from "@/server/qualiopi/documents/render";
 import { getSignedUrlR2 } from "@/lib/r2-storage";
+import { mentionPapierV1 } from "./mentions-papier";
 import type { PreuveSignature, PreuvesParPartie } from "@/server/qualiopi/documents/base-layout";
 import { DevisPdf } from "@/server/qualiopi/documents/templates/devis";
 import { ConventionPdf } from "@/server/qualiopi/documents/templates/convention";
@@ -204,9 +205,26 @@ async function versPreuve(ligne: {
   provider?: string;
   signatureKey: string | null;
   imagePurgeeAt: Date | null;
+  mimeType?: string | null;
+  signatureSha256?: string | null;
+  /** Nom de la personne de l'organisme qui a versé un scan papier (lot I3). */
+  verseParNom?: string | null;
 }): Promise<PreuveSignature> {
   let imageSrc: string | null = null;
-  if (ligne.imagePurgeeAt === null && ligne.signatureKey !== null && ligne.signatureKey !== "") {
+  // Lot I3 : le scan d'un devis signé sur papier est un PDF. `Image` de @react-pdf ne sait pas
+  // l'afficher : on ne télécharge RIEN, et la mention papier dit ce qui a été versé. Un mime
+  // absent (lignes antérieures) reste traité comme une image.
+  const estImage =
+    ligne.mimeType === undefined ||
+    ligne.mimeType === null ||
+    ligne.mimeType === "image/png" ||
+    ligne.mimeType === "image/jpeg";
+  if (
+    estImage &&
+    ligne.imagePurgeeAt === null &&
+    ligne.signatureKey !== null &&
+    ligne.signatureKey !== ""
+  ) {
     try {
       const url = await getSignedUrlR2(ligne.signatureKey, 120);
       const rep = await fetch(url);
@@ -234,49 +252,21 @@ async function versPreuve(ligne: {
       : {}),
     imageSrc,
     imagePurgee: ligne.imagePurgeeAt !== null,
+    // Lot I3 — libellé du scan papier. Absent hors scan PDF : le rendu d'avant est inchangé.
+    ...(!estImage && ligne.methode === "papier_scanne" && ligne.signatureSha256 != null
+      ? {
+          mentionPapier: mentionPapierV1({
+            verseLeLisible: heureParis(ligne.signeAt),
+            verseParNom: ligne.verseParNom ?? "un membre de l'organisme",
+            empreinteScanSha256: ligne.signatureSha256,
+          }),
+        }
+      : {}),
   };
 }
 
-/**
- * Extrait l'instantané de rendu de `metadata`, ou `null`.
- *
- * ⚠️ Il porte `{ data, identite? }` — les formes de props ne sont PAS uniformes
- * d'un template à l'autre (voir `documents-service.ts`). Rendre seulement `data`
- * ferait planter quatre des six pièces sur `identite.raisonSociale`.
- *
- * 🔴 2026-09-05 — `gabaritVersion` DOIT être reconduit. Cette fonction
- * reconstruit un objet neuf champ par champ ; elle en énumérait deux. Le même
- * commit qui a introduit la garde de version (#639, 16/08) a commencé à écrire
- * `gabaritVersion` DANS `renderData` (`documents-service.ts`) sans l'ajouter
- * ici. Le champ était donc écrit à la génération, puis jeté à la relecture :
- * `versionGabaritInstantane()` ne trouvait jamais rien et retombait sur son
- * défaut prudent — 1 — face à `convention: 2`. Résultat, `gabarit_modifie`
- * sur TOUTE convention signée depuis le 16/08, y compris celles produites la
- * veille avec le gabarit courant.
- *
- * Le défaut a survécu trois semaines parce que les cinq autres pièces
- * signables sont restées en version 1 : `1 === 1` les laissait passer, et
- * seules les deux conventions — les seules bumpées à 2 — étaient refusées.
- * Vécu en production sur `AXI-DOC-2026-039` le 2026-09-05.
- *
- * ⚠️ Toute clé ajoutée à `renderData` doit être reconduite ici, sans quoi elle
- * n'existe que du côté de l'écriture.
- */
-export function instantane(
-  metadata: unknown,
-): { data: Record<string, unknown>; identite?: unknown; gabaritVersion?: unknown } | null {
-  if (typeof metadata !== "object" || metadata === null || Array.isArray(metadata)) return null;
-  const rd = (metadata as Record<string, unknown>)["renderData"];
-  if (typeof rd !== "object" || rd === null || Array.isArray(rd)) return null;
-  const bloc = rd as Record<string, unknown>;
-  const data = bloc["data"];
-  if (typeof data !== "object" || data === null || Array.isArray(data)) return null;
-  return {
-    data: data as Record<string, unknown>,
-    ...(bloc["identite"] !== undefined ? { identite: bloc["identite"] } : {}),
-    ...(bloc["gabaritVersion"] !== undefined ? { gabaritVersion: bloc["gabaritVersion"] } : {}),
-  };
-}
+import { instantane } from "./instantane";
+export { instantane } from "./instantane";
 
 /**
  * Rend l'exemplaire signé d'une pièce, quelle qu'elle soit.
@@ -351,6 +341,9 @@ export async function rendreExemplaireSigne(documentGenereId: string): Promise<R
       provider: true,
       signatureKey: true,
       imagePurgeeAt: true,
+      mimeType: true,
+      signatureSha256: true,
+      recueilliParAdminId: true,
       // Sceau V4 du devis à formules : le choix imprimé sur l'exemplaire.
       hashVersion: true,
       choixOffre: true,
@@ -364,9 +357,35 @@ export async function rendreExemplaireSigne(documentGenereId: string): Promise<R
     return { ok: false, raison: "aucune_signature", message: MESSAGES.aucune_signature };
   }
 
+  // Lot I3 : nom de la personne qui a versé un scan papier. Lu seulement s'il y en a un ; une
+  // panne ne bloque pas le rendu (la mention retombe sur un libellé neutre).
+  const verseurs = new Map<string, string>();
+  const idsVerseurs = [
+    ...new Set(
+      lignes
+        .filter((l) => l.methode === "papier_scanne" && l.recueilliParAdminId != null)
+        .map((l) => l.recueilliParAdminId as string),
+    ),
+  ];
+  if (idsVerseurs.length > 0) {
+    try {
+      const admins = await prisma.adminUser.findMany({
+        where: { id: { in: idsVerseurs } },
+        select: { id: true, name: true },
+      });
+      for (const a of admins) verseurs.set(a.id, a.name);
+    } catch {
+      // libellé neutre
+    }
+  }
+
   const signatures: PreuvesParPartie = {};
   for (const l of lignes) {
-    signatures[l.partie] = await versPreuve(l);
+    signatures[l.partie] = await versPreuve({
+      ...l,
+      verseParNom:
+        l.recueilliParAdminId == null ? null : (verseurs.get(l.recueilliParAdminId) ?? null),
+    });
   }
 
   // 🔴 Devis à formules : le choix SCELLÉ du client s'imprime à côté des signatures. Source =
@@ -389,7 +408,7 @@ export async function rendreExemplaireSigne(documentGenereId: string): Promise<R
         if (r.ok) {
           choixRetenu = r.choix;
         } else {
-          Sentry.captureMessage("Choix scellé non imprimé sur l'exemplaire signé", {
+          capturerMessage("Choix scellé non imprimé sur l'exemplaire signé", {
             level: "warning",
             tags: { action: "exemplaireSigne:choix", motif: r.motif },
             extra: { documentGenereId },

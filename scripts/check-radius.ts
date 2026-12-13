@@ -40,7 +40,26 @@ for (const root of ROOTS) {
     // noindex, hors budget Web Vitals). Ces rayons admin (pills 999px, cmdk
     // 12px, cartes 12px…) vivaient dans globals.css (déjà sauté) avant l'Étape 1
     // d'unification (juin 2026) ; on préserve l'exemption après relocalisation.
-    if (file.endsWith("globals.css") || file.endsWith("admin.css")) continue;
+    // fiche-v4-css.ts : feuille de la fiche collaborateur, copie fidèle des maquettes v4 validées
+    // (arches, pilules, ronds, cartes à grands rayons) ; la charte Axion-IA.com (§ formes) et la
+    // décision de Will du 08/12/2026 priment sur le cap de Design.md §5, qui ne vise que le site historique.
+    // fiche-v4-ajouts-css.ts : ajouts à la même feuille (tampon, tuiles, carte du département, barre mobile).
+    // fiche-williams-css.ts : compléments de la même feuille pour la page de Williams (maquette v10b).
+    if (
+      file.endsWith("globals.css") ||
+      file.endsWith("admin.css") ||
+      file.endsWith("fiche-v4-css.ts") ||
+      file.endsWith("fiche-v4-ajouts-css.ts") ||
+      file.endsWith("fiche-williams-css.ts")
+    )
+      continue;
+    // Hub équipe : arches, pilules et grands arrondis de la maquette validée (gabarit/final/maquette-hub.html).
+    // Décision de Will du 08/12/2026 : les maquettes validées font foi, y compris sur les rayons.
+    if (file.endsWith("hub-maquette.css") || file.endsWith("hub-maquette-css.ts")) continue;
+    // Aperçu « Ma page » de l'espace apporteur : cadre de téléphone (coque 44 px, écran 32 px)
+    // dessiné autour de l'iframe mobile. Ce n'est pas un composant du site public mais la
+    // silhouette d'un appareil ; la charte Axion-IA.com (cartes 24 à 56 px) prime sur Design.md §5.
+    if (file.split(path.sep).join("/").endsWith("ma-page/apercu/page.tsx")) continue;
 
     const lines = fs.readFileSync(file, "utf-8").split(/\r?\n/);
     lines.forEach((line, idx) => {

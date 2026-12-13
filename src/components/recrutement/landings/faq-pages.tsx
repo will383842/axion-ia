@@ -15,7 +15,7 @@ export function faqMemoIsere(p: Chiffres): QuestionReponse[] {
   return [
     {
       question: `Je viens de lire l’annonce du Mémo de l’Isère : par où commencer ?`,
-      reponse: `Par le dossier de 3 minutes, sans CV, une question par écran. Vous recevez ensuite un e-mail de confirmation ; si nous poursuivons ensemble, une invitation à un échange de 15 minutes en visio.`,
+      reponse: `Par le dossier de 3 minutes, sans CV, une question par écran. Vous recevez ensuite un e-mail de confirmation, avec un bouton pour réserver vous-même un échange de 15 minutes en visio.`,
     },
     {
       question: `Faut-il habiter en Isère ?`,
@@ -48,7 +48,7 @@ export function faqDossier(p: Chiffres): QuestionReponse[] {
     },
     {
       question: `Que se passe-t-il après l’envoi ?`,
-      reponse: `Vous recevez un e-mail de confirmation avec la Journée IA en une page. Si nous poursuivons ensemble, une invitation à un échange de 15 minutes en visio, puis un contrat écrit à lire avant de signer.`,
+      reponse: `Vous recevez un e-mail de confirmation avec un bouton pour réserver un échange de 15 minutes en visio, et le lien vers nos formations et prestations. Si nous poursuivons ensemble, un contrat écrit est ensuite à lire avant de signer.`,
     },
     {
       question: `Faut-il un SIREN pour remplir le dossier ?`,

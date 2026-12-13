@@ -214,7 +214,7 @@ export const TEXTES_FORMATEUR = {
           "Merci pour le temps que vous nous avez accordé lors de notre échange.",
           "Nous ne donnons pas suite pour le moment. Nos besoins ne correspondent pas à votre profil.",
           "Votre candidature reste chez nous : si nos besoins évoluent, nous pourrons revenir vers vous.",
-          "Vous préférez que nous effacions vos données ? Répondez simplement à ce message : Williams Jullin, responsable d'Axion-IA, traite votre demande. Votre fiche est alors rendue anonyme, et seul ce que la loi impose de conserver est gardé.",
+          "Vous préférez que nous effacions vos données ? Répondez simplement à ce message : Williams Jullin, responsable d'Axion-IA.com, traite votre demande. Votre fiche est alors rendue anonyme, et seul ce que la loi impose de conserver est gardé.",
           "Nous vous souhaitons le meilleur pour la suite de vos projets.",
         ],
         boutons: [],
@@ -441,7 +441,7 @@ export const TEXTES_FORMATEUR = {
         paragraphes: [
           "Votre contrat de sous-traitance est prêt.",
           "Lisez-le, puis signez-le en ligne avec le bouton ci-dessous. Au moment de signer, un code vous est envoyé par e-mail.",
-          "Il prend effet une fois signé à son tour par Axion-IA : votre espace s'ouvre alors.",
+          "Il prend effet une fois signé à son tour par Axion-IA.com : votre espace s'ouvre alors.",
         ],
         boutons: ["Lire et signer mon contrat"],
       },
@@ -458,7 +458,7 @@ export const TEXTES_FORMATEUR = {
     variantes: [
       {
         etape: null,
-        objet: "[code] : votre code de signature Axion-IA",
+        objet: "[code] : votre code de signature Axion-IA.com",
         objetPropose: null,
         // La durée est remplie par l'outil depuis le mécanisme (`CODE_VALIDITE_MS`, 15 minutes
         // depuis S6b, décision 35) : le texte n'annonce jamais une durée fausse.
@@ -626,7 +626,7 @@ export const TEXTES_FORMATEUR = {
     code: "F25",
     titre: "Accord enregistré, la lettre suit",
     quand:
-      "le formateur accepte, mais la lettre ne peut pas partir tout de suite (le client n'a pas encore signé, ou le financeur n'a pas répondu).",
+      "le formateur accepte, mais la lettre ne peut pas partir tout de suite (le client n'a pas encore signé, ou une réponse attendue d'un tiers n'est pas encore arrivée).",
     famille: "B",
     interne: false,
     sollicitation: false,
@@ -737,7 +737,7 @@ export const TEXTES_FORMATEUR = {
     code: "F30",
     titre: "Mission retirée",
     quand:
-      "la mission ne lui est plus confiée (changement de formateur, financement non accordé, retrait). Motif choisi dans une liste fermée.",
+      "la mission ne lui est plus confiée (changement de formateur, retrait). Motif choisi dans une liste fermée.",
     famille: "B",
     interne: false,
     sollicitation: false,
@@ -748,7 +748,7 @@ export const TEXTES_FORMATEUR = {
         objetPropose: "La mission [intitulé] ne vous est plus confiée",
         paragraphes: [
           "La mission [intitulé] du [date] ne vous est plus confiée.",
-          "La raison : [motif : changement d'organisation du client / financement non accordé / autre choix d'Axion].",
+          "La raison : [motif : changement d'organisation du client / autre choix d'Axion].",
           "Comme le prévoit votre lettre de mission, la moitié des honoraires des journées annulées vous sera réglée, hors forfait de déplacement.",
           "Cela ne remet pas en cause notre collaboration : d'autres missions pourront vous être proposées.",
         ],
@@ -1328,7 +1328,7 @@ export const TEXTES_FORMATEUR = {
       {
         etape: null,
         objet: "Un point important sur notre collaboration",
-        objetPropose: "Un point important sur votre collaboration avec Axion-IA",
+        objetPropose: "Un point important sur votre collaboration avec Axion-IA.com",
         paragraphes: [
           "Nous avons constaté ce qui suit : [fait précis, écrit par Will].",
           "Merci de nous répondre ou de régulariser la situation d'ici 8 jours, soit avant le [date].",

@@ -90,15 +90,19 @@ export function InterventionDetailPage({ slug, locale }: Props): ReactNode {
     },
   ];
 
-  const serviceJsonLd = buildServiceJsonLd({
-    locale,
-    path: `/interventions/${slug}`,
-    name: `${isFr ? config.titleFr : config.titleEn} · Axion-IA`,
-    description: isFr ? config.promiseFr : config.promiseEn,
-    serviceType: "AI training & strategy",
-    priceEur: config.priceFlatEur ?? 0,
-    areasServed: buildServiceAreasServed(locale),
-  });
+  // V2-08 : un seul Service de coaching sur le site (celui de /fr/un-a-un).
+  const serviceJsonLd =
+    slug === "dirigeant-vision-strategique"
+      ? null
+      : buildServiceJsonLd({
+          locale,
+          path: `/interventions/${slug}`,
+          name: `${isFr ? config.titleFr : config.titleEn} · Axion-IA.com`,
+          description: isFr ? config.promiseFr : config.promiseEn,
+          serviceType: "AI training & strategy",
+          priceEur: config.priceFlatEur ?? 0,
+          areasServed: buildServiceAreasServed(locale),
+        });
 
   const faqJsonLd =
     config.faq.length > 0
@@ -236,8 +240,8 @@ export function InterventionDetailPage({ slug, locale }: Props): ReactNode {
           titleEm={isFr ? "adapté à votre événement" : "tailored to your event"}
           description={
             isFr
-              ? "Pas de programme fixe : on cadre la durée, le déroulé et les démos avec vous selon votre contexte (soirée, afterwork, séminaire, salon). Réponse sous 48 h ouvrées avec proposition détaillée."
-              : "No fixed programme: we frame duration, flow, and demos with you based on your context (evening, afterwork, seminar, trade show). Response within 48 business hours with detailed proposal."
+              ? "Pas de programme fixe : on cadre la durée, le déroulé et les démos avec vous selon votre contexte (soirée, afterwork, séminaire, salon). Nous revenons vers vous avec une proposition détaillée."
+              : "No fixed programme: we frame duration, flow, and demos with you based on your context (evening, afterwork, seminar, trade show). We come back to you with a detailed proposal."
           }
           contentClassName={TIGHT_X}
         >
@@ -337,8 +341,8 @@ export function InterventionDetailPage({ slug, locale }: Props): ReactNode {
                 ? `${priceFr} pour ${config.groupSizeFr.toLowerCase()}. Réservez directement votre date sur le calendrier. Acompte 50 % à la confirmation du créneau, solde après l'intervention.`
                 : "Sur devis. Réservez un appel : le devis et le planning suivent sous 48 h ouvrées."
               : prixVisible
-                ? `${priceFr} pour ${config.groupSizeFr.toLowerCase()}. Cadrage par appel où l'on prend le temps de tout cadrer à la perfection, devis et planning sous 48 h ouvrées. Aucun engagement avant signature.`
-                : `Sur devis selon votre contexte. Cadrage par appel où l'on prend le temps de tout cadrer à la perfection, devis et planning sous 48 h ouvrées. Aucun engagement avant signature.`
+                ? `${priceFr} pour ${config.groupSizeFr.toLowerCase()}. Diagnostic IA (45 min) où l'on prend le temps de tout cadrer à la perfection, devis et planning sous 48 h ouvrées. Aucun engagement avant signature.`
+                : `Sur devis selon votre contexte. Diagnostic IA (45 min) où l'on prend le temps de tout cadrer à la perfection, devis et planning sous 48 h ouvrées. Aucun engagement avant signature.`
             : isBookable
               ? prixVisible
                 ? `${priceEn} for ${config.groupSizeEn.toLowerCase()}. Book your date directly on the calendar. 50 % deposit on slot confirmation, balance after the session.`
@@ -360,7 +364,7 @@ export function InterventionDetailPage({ slug, locale }: Props): ReactNode {
         tone="dark"
       />
 
-      <JsonLd data={serviceJsonLd} />
+      {serviceJsonLd ? <JsonLd data={serviceJsonLd} /> : null}
       {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
       {howToJsonLd ? <JsonLd data={howToJsonLd} /> : null}
       {/* BreadcrumbList JSON-LD : déjà émis automatiquement par <Breadcrumbs>

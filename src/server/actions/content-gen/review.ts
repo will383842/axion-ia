@@ -9,6 +9,19 @@
 
 "use server";
 
+import {
+  MOTIF_MAX_CARACTERES,
+  demanderDerogation,
+  resumeDerogation,
+} from "@/server/content-gen/fact-check/derogation-reserves";
+import {
+  controlerSurfacePublication,
+  resumerViolations,
+} from "@/server/content-gen/quality/barrieres-publication";
+import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
+import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
+import { relectureExigeeParOrigine } from "@/server/content-gen/quality/relecture-obligatoire";
+import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
 import * as Sentry from "@sentry/nextjs";
 
 import { Queue } from "bullmq";
@@ -43,6 +56,8 @@ const ReviewNotesRequiredSchema = z.string().min(1).max(5000);
 const ReviewPageSchema = z.number().int().min(1).max(100_000);
 const ScoreSchema = z.number().min(0).max(100);
 const LimitSchema = z.number().int().min(1).max(500);
+
+const UUID_JOURNAL = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function adminBase(): string {
   return `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/review-queue`;
@@ -88,11 +103,14 @@ async function enqueuePublish(reviewQueueId: string, promoteToTier1: boolean): P
     );
     return;
   }
-  await queue.add(
-    "publish",
-    { reviewQueueId, promoteToTier1 },
-    { jobId: `publish-${reviewQueueId}` },
-  );
+  // Motif anti-zombie : un job `publish-<id>` terminé (ex. renvoyé en relecture par le filet
+  // Journée IA du worker de publication) squatte la clé et BullMQ ignorerait l'`add`.
+  const bullJobId = `publish-${reviewQueueId}`;
+  const existing = await queue.getJob(bullJobId);
+  const action = resolveReenqueueAction(existing ? await existing.getState() : null);
+  if (action === "remove-then-enqueue" && existing) await existing.remove();
+  if (action === "skip-in-flight") return;
+  await queue.add("publish", { reviewQueueId, promoteToTier1 }, { jobId: bullJobId });
 }
 
 export interface ReviewRow {
@@ -252,6 +270,123 @@ export async function approveReview(id: string, notes?: string): Promise<void> {
 }
 
 /**
+ * « Publier malgré les réserves » (décision de Will, 2026-12-06). Réservé au super_admin, avec un motif
+ * écrit, et SEULEMENT si la vérification des faits a rendu « avec réserve » (0 affirmation contredite,
+ * au moins une non vérifiée). Jamais si une affirmation est contredite, si la vérification n'a pas eu lieu
+ * ou si le texte porte un interdit de publication.
+ *
+ * Le marqueur `derogationReserves` est écrit dans la sortie du job (JSON existant, aucune migration) en
+ * même temps que l'approbation ; la preuve `factCheckClaudePasse` n'est JAMAIS posée. Le worker de
+ * publication rejoue TOUTES les autres gardes (coupe-circuit, fenêtre horaire, plafond du jour, porte
+ * qualité et ses contrôles écrits) : cette action ne publie rien elle-même. La mention IA de l'article
+ * publié n'est pas concernée.
+ */
+export async function approveReviewMalgreReserves(
+  id: string,
+  motif: string,
+  empreinteReservesVue: string,
+): Promise<void> {
+  const session = await requireAdmin();
+  if (session.role !== "super_admin") throw new Error("forbidden : réservé au super_admin");
+  ReviewIdSchema.parse(id);
+  if (typeof empreinteReservesVue !== "string" || !/^[0-9a-f]{64}$/.test(empreinteReservesVue)) {
+    throw new Error("Réserves non confirmées à l'écran : rechargez la page.");
+  }
+  if (typeof motif !== "string" || motif.length > MOTIF_MAX_CARACTERES * 2) {
+    throw new Error("motif invalide");
+  }
+  try {
+    if (!process.env.REDIS_URL) {
+      throw new Error(
+        "File de publication injoignable (REDIS_URL absent) : rien n'est approuvé, la fiche resterait approuvée sans publication.",
+      );
+    }
+    const review = await prisma.reviewQueue.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        status: true,
+        job: { select: { id: true, contentType: true, outputJsonRaw: true } },
+      },
+    });
+    if (!review) throw new Error("review_not_found");
+    if (review.status !== "pending") throw new ReviewAlreadyTransitionedError(review.status);
+    const maintenant = new Date();
+    // Tout est relu et décidé DANS la transaction, sur la sortie fraîche du job : une vérification
+    // terminée entre l'affichage et l'envoi annule la demande, et seule la clé du marqueur est ajoutée.
+    const issue = await prisma.$transaction(async (tx) => {
+      const frais = await tx.contentGenJob.findUnique({
+        where: { id: review.job.id },
+        select: { contentType: true, outputJsonRaw: true },
+      });
+      const sortie = frais?.outputJsonRaw;
+      const d = demanderDerogation({
+        sortie,
+        role: session.role,
+        userId: session.userId,
+        email: session.email,
+        motif,
+        maintenant,
+        empreinteReservesVue,
+      });
+      if (!d.ok) throw new Error(d.raison);
+      // Interdit de publication : refus d'emblée (le worker le rejoue de toute façon).
+      const fautes = controlerSurfacePublication(sortie as Record<string, unknown>, {
+        actualite: (frais?.contentType ?? review.job.contentType) === "blog_from_rss",
+        financementPublicAutorise: financementPublicAutoriseAujourdhui(),
+      });
+      if (fautes.length > 0) {
+        throw new Error(
+          `Interdit de publication dans le texte (${resumerViolations(fautes)}) : la dérogation ne s'applique pas.`,
+        );
+      }
+      const res = await tx.reviewQueue.updateMany({
+        where: { id, status: "pending" },
+        data: {
+          status: "approved",
+          reviewedBy: session.userId,
+          reviewNotes: resumeDerogation(d.derogation).slice(0, 5000),
+          reviewedAt: maintenant,
+        },
+      });
+      if (res.count === 0) return null;
+      await tx.contentGenJob.update({
+        where: { id: review.job.id },
+        data: { outputJsonRaw: d.sortie as never },
+      });
+      return d.derogation;
+    });
+    if (!issue) throw new ReviewAlreadyTransitionedError(await readReviewStatus(id));
+    const derogation = issue;
+    await enqueuePublish(id, true);
+    await logActivity({
+      session,
+      action: "content-gen.review.approve-malgre-reserves",
+      targetType: "ReviewQueue",
+      // `target_id` est un @db.Uuid et la fiche porte un cuid : un cuid ferait lever l'écriture (avalée).
+      targetId: UUID_JOURNAL.test(id) ? id : null,
+      changes: {
+        transition: "pending→approved",
+        reviewId: id,
+        jobId: review.job.id,
+        motif: derogation.motif,
+        phrasesNonVerifiees: derogation.phrases,
+        nonVerifiees: derogation.nonVerifiees,
+        userId: session.userId,
+        email: session.email,
+        le: maintenant.toISOString(),
+      },
+    });
+    revalidatePath(adminBase());
+  } catch (e) {
+    Sentry.captureException(e, {
+      tags: { area: "content-gen", action: "approveReviewMalgreReserves" },
+    });
+    throw e;
+  }
+}
+
+/**
  * Bulk approve reviews (P1-12 fix audit opérationnel 2026-05-14).
  *
  * § 12.1 master prompt v1.8 — "Bulk approve : score >= 75 (modifiable admin)".
@@ -270,14 +405,58 @@ export async function bulkApproveReviews(
     LimitSchema.parse(limit);
     if (minScore < 0 || minScore > 100) throw new Error("score_range");
     if (limit < 1 || limit > 500) throw new Error("limit_range");
-    const candidates = await prisma.reviewQueue.findMany({
-      where: {
-        status: "pending",
-        job: { qualityScore: { gte: minScore } },
-      },
-      include: { job: { select: { id: true } } },
-      take: limit,
-    });
+    // Les contenus écartés (Journée IA, fact-check Claude absent) sont filtrés AVANT la limite :
+    // sinon, au-delà de `limit` revues écartées, chaque lancement relirait les mêmes lignes.
+    const candidates: Array<{
+      id: string;
+      job: { id: string; contentType: string; outputJsonRaw: unknown } | null;
+    }> = [];
+    let ecartees = 0;
+    for (let lot = 0; lot < 10 && candidates.length < limit; lot++) {
+      const page = await prisma.reviewQueue.findMany({
+        where: {
+          status: "pending",
+          job: { qualityScore: { gte: minScore } },
+        },
+        include: {
+          job: {
+            select: {
+              id: true,
+              contentType: true,
+              outputJsonRaw: true,
+              inputPayload: true,
+              campaign: { select: { name: true } },
+            },
+          },
+        },
+        orderBy: { createdAt: "asc" },
+        skip: lot * limit,
+        take: limit,
+      });
+      for (const r of page) {
+        if (candidates.length >= limit) break;
+        // PR 5 : jamais sans preuve de fact-check Claude (drapeau actif pour son type).
+        // Offre « Journée IA » : jamais en groupe, quelle que soit la note.
+        const ecarte =
+          r.job &&
+          (publicationSansPreuveFactCheck({
+            contentType: r.job.contentType,
+            output: r.job.outputJsonRaw,
+            existingArticle: false,
+            reviewedBy: null,
+          }) ||
+            // Plan 365 : jamais en lot, seule l'approbation unitaire lève la relecture (D1).
+            relectureExigeeParOrigine(r.job.inputPayload) ||
+            exigeRelectureHumaine({
+              output: r.job.outputJsonRaw,
+              inputPayload: r.job.inputPayload,
+              campaignName: r.job.campaign?.name ?? null,
+            }));
+        if (ecarte) ecartees++;
+        else candidates.push(r);
+      }
+      if (page.length < limit) break;
+    }
     // Fix 2026-08-15 (audit e2e, E9) — isolation par item (motif déjà appliqué à
     // `retryAllFailed`) : avant, une exception à l'item k laissait la revue k
     // `approved` SANS job publish ET interrompait k+1..N. On isole chaque item,
@@ -319,7 +498,13 @@ export async function bulkApproveReviews(
       session,
       action: "content-gen.review.bulk-approve",
       targetType: "ReviewQueue",
-      changes: { minScore, count: approved, selected: candidates.length, failed: failures.length },
+      changes: {
+        minScore,
+        count: approved,
+        selected: candidates.length,
+        failed: failures.length,
+        skippedForHumanReview: ecartees,
+      },
     });
     revalidatePath(adminBase());
     return { approved };

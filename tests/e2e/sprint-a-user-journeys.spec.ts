@@ -74,7 +74,7 @@ test.describe("Journey 2 — Navigation page ville vers la Journée IA @sprint-a
     await page.goto("/fr/implantations/ile-de-france/paris");
     const hubH1 = page.locator("h1").first();
     await expect(hubH1).toBeVisible();
-    await expect(hubH1).toContainText(/Journée IA à Paris/i);
+    await expect(hubH1).toContainText(/Formation IA en entreprise à Paris/i);
 
     // 2026-11-11 — la page ville ne vend plus « 5 services » : son maillage interne
     // principal mène à la Journée IA. On borne au contenu (`main`) pour ne pas cliquer

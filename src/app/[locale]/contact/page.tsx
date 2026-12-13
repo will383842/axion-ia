@@ -6,6 +6,7 @@ import { Mail, CalendarClock, ArrowUpRight } from "lucide-react";
 import { env } from "@/env";
 import { routing, type Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
+import { prefetchPourHref } from "@/lib/prefetch-appel";
 import { Container } from "@/components/layout/Container";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
@@ -27,12 +28,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // la marque → « … · Axion-IA · Axion-IA », bug audit 2026-07-06).
     title:
       locale === "fr"
-        ? "Contact · réponse sous 48 h ouvrées · Axion-IA"
-        : "Contact · 48 business-hour reply · Axion-IA",
+        ? "Contacter Axion-IA : devis, projet, question · Axion-IA"
+        : "Contact · Axion-IA",
     description:
       locale === "fr"
-        ? "Contactez Axion-IA — un formulaire unique pour devis, audit, implémentation, formation, 1-à-1, partenariat. Réponse sous 48 h ouvrées."
-        : "Contact Axion-IA — a single form for quote, audit, implementation, training, 1-on-1, partnership. Reply within 48 business hours.",
+        ? "Parlez-nous de votre projet IA : un seul formulaire pour un devis, un audit ou une formation. Vous préférez parler ? Réservez un Diagnostic IA gratuit."
+        : "Contact Axion-IA — a single form for quote, audit, implementation, training, 1-on-1, partnership.",
   });
 }
 
@@ -73,10 +74,11 @@ export default async function Contact({ params }: Props) {
 
   const t = isFr
     ? {
-        kicker: "Réponse sous 48 h ouvrées",
+        kicker: "Nous écrire",
         titleLead: "Parlons de ",
-        titleEm: "vous",
-        subtitle: "Audit, intégration, formation, coaching ou partenariat : un seul formulaire.",
+        titleEm: "votre projet IA",
+        subtitle:
+          "Un seul formulaire pour un devis, un audit, une formation, une mise en place de l’IA ou un partenariat : un humain d’Axion-IA lit votre message et vous répond. Vous préférez parler tout de suite ? Réservez un Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone.",
         altLead: "Vous préférez un autre canal ?",
         emailLabel: "Nous écrire",
         callLabel: "Réserver un appel",
@@ -84,19 +86,19 @@ export default async function Contact({ params }: Props) {
         linksTitle: "Aussi utile",
         links: [
           { href: "/appel", label: "Réserver un appel" },
-          { href: "/journee-ia", label: "La Journée IA (audit et formation)" },
+          { href: "/journee-ia", label: "La Journée IA, dans vos locaux" },
           { href: "/tarifs", label: "Tarifs" },
           { href: "/formations", label: "Formations IA" },
           { href: "/audit", label: "Audit IA" },
-          { href: "/implementation", label: "Automatisation et agents IA" },
+          { href: "/implementation", label: "Automatisation de vos tâches" },
           { href: "/faq", label: "Questions fréquentes" },
           { href: "/mentions-legales", label: "Mentions légales" },
         ],
         faq: [
           {
-            question: "Sous combien de temps Axion-IA répond-il ?",
+            question: "Qui lit les messages envoyés à Axion-IA ?",
             answer:
-              "Sous 48 heures ouvrées. Chaque message est lu par un consultant senior — jamais par un robot, jamais par un standard externalisé.",
+              "Chaque message est lu par un consultant senior — jamais par un robot, jamais par un standard externalisé.",
           },
           {
             question: "Le premier échange engage-t-il à quelque chose ?",
@@ -120,7 +122,7 @@ export default async function Contact({ params }: Props) {
         ],
       }
     : {
-        kicker: "Reply within 48 business hours",
+        kicker: "Write to us",
         titleLead: "Let's talk about ",
         titleEm: "you",
         subtitle: "Audit, integration, training, coaching or partnership: one single form.",
@@ -139,9 +141,9 @@ export default async function Contact({ params }: Props) {
         ],
         faq: [
           {
-            question: "How fast does Axion-IA reply?",
+            question: "Who reads the messages sent to Axion-IA?",
             answer:
-              "Within 48 business hours. Every message is read by a senior consultant — never a bot, never an outsourced call centre.",
+              "Every message is read by a senior consultant — never a bot, never an outsourced call centre.",
           },
           {
             question: "Does a first conversation commit me to anything?",
@@ -174,8 +176,8 @@ export default async function Contact({ params }: Props) {
     isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
     name: "Contact Axion-IA",
     description: isFr
-      ? "Formulaire de contact Axion-IA — réponse sous 48 h ouvrées, sans engagement, données stockées en UE."
-      : "Axion-IA contact form — reply within 48 business hours, no commitment, data stored in the EU.",
+      ? "Formulaire de contact Axion-IA — sans engagement, données stockées en UE."
+      : "Axion-IA contact form — no commitment, data stored in the EU.",
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
@@ -290,6 +292,7 @@ export default async function Contact({ params }: Props) {
                 <span className="text-fg-muted font-normal">contact@axion-ia.com</span>
               </a>
               <Link
+                prefetch={false}
                 href="/appel"
                 className="group text-fg hover:text-terracotta-deep inline-flex items-center gap-2 text-[14.5px] font-semibold transition-colors"
               >
@@ -346,6 +349,7 @@ export default async function Contact({ params }: Props) {
                 <li key={link.href}>
                   <Link
                     href={link.href as never}
+                    prefetch={prefetchPourHref(link.href)}
                     className="text-fg-soft hover:text-terracotta-deep text-[13.5px] underline-offset-4 transition-colors hover:underline"
                   >
                     {link.label}

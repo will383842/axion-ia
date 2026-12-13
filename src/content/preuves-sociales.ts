@@ -9,18 +9,18 @@
 // leur accord écrit, déposer leurs SVG dans `public/logos/clients/`, puis passer
 // `LOGOS_CLIENTS_AFFICHES` à `true` — sur décision de Will uniquement.
 //
-// AVIS — règle AUTOMATIQUE, plus d'interrupteur. Les avis s'affichent d'eux-mêmes
-// dès qu'au moins un avis `status = published` existe en base (validé par Will
-// dans la console) : helper unique `avisPublies()` / `statsAvisPublies()`
-// (src/server/reviews/presence.ts, cache 5 min).
-// - 0 avis publié : RIEN. Pages /avis (hub, facettes, détail) et flux RSS en 404,
-//   sitemap-avis absent de sitemap-index, pas de bloc, pas de lien de pied de
-//   page, pas de ligne d'avis dans les e-mails.
-// - 1 à 4 avis : les avis s'affichent, SANS note globale ni AggregateRating.
+// AVIS — BOUTON GÉNÉRAL + seuil (lot L1). Les avis ne s'affichent que si le bouton
+// général (console, Avis > Réglages, super_admin ; éteint par défaut, en cas d'erreur
+// et au build) est allumé ET qu'au moins `BLOC_MIN_COUNT` (3) avis `status = published`
+// existent : helper unique `avisPublies()` / `statsAvisPublies()`
+// (src/server/reviews/presence.ts).
+// - Bouton éteint ou moins de 3 avis : RIEN. Pages /avis (hub, facettes, détail), photos,
+//   flux RSS en 404, sitemap-avis absent de sitemap-index, pas de bloc, pas de lien de
+//   pied de page, pas de ligne d'avis dans les e-mails.
+// - 3 ou 4 avis : les avis s'affichent, SANS note globale ni AggregateRating.
 // - 5 avis ou plus (`AGGREGATE_MIN_COUNT`, src/lib/reviews/config.ts) : note
 //   globale, étoiles et AggregateRating JSON-LD.
-// Tout revient sans redéploiement : les pages sont dynamiques ou en ISR, et un
-// 404 rendu en ISR est régénéré au bout de son `revalidate`.
+// La bascule purge les caches (tag, pages, edge) : effet sous environ 1 minute.
 //
 // DÉPÔT — /avis/deposer reste TOUJOURS ouvert (200), même avec 0 avis publié :
 // c'est par ce formulaire qu'arrivent les nouveaux avis.

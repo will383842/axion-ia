@@ -3,7 +3,7 @@
  * Wrapper around the main /galerie page with module pre-filter.
  */
 
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 interface PageProps {
   params: Promise<{ locale: "fr" | "en" }>;
@@ -13,5 +13,5 @@ export const revalidate = 3600;
 
 export default async function interventionsHubPage({ params }: PageProps) {
   const { locale } = await params;
-  redirect(`/${locale}/galerie?module=interventions`);
+  permanentRedirect(`/${locale}/galerie?module=interventions`);
 }

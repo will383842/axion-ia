@@ -28,6 +28,8 @@ export interface DetailsDemandeClient {
   timingWeeks?: string;
   /** Page d'où la demande est partie. */
   pageUrl?: string;
+  /** Demande venue de la page d'un collaborateur : « Page de {Prénom} ». */
+  pageDe?: string;
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
@@ -159,7 +161,7 @@ export type NotificationEvent =
   | {
       // `VIDEO_EDITOR_APPLICATION_RECEIVED` = même payload, mais catégorie SÉPARÉE
       // (demande Will 2026-08-12) : les candidatures à l'offre monteur vidéo
-      // freelance ont leur propre groupe Telegram + doublon WhatsApp, pour ne pas
+      // freelance ont leur propre groupe Telegram +, pour ne pas
       // être mélangées aux autres candidatures. Le choix de catégorie se fait au
       // call-site sur le slug de l'offre (cf. `videoEditorNotificationCategory`).
       category: "JOB_APPLICATION_RECEIVED" | "VIDEO_EDITOR_APPLICATION_RECEIVED";
@@ -187,7 +189,7 @@ export type NotificationEvent =
   | {
       // Candidature commerciale — tunnel sans CV `/devenir-commercial-ia/candidature`
       // (annonce presse Mémorial de l'Isère, 2026-08-12). Catégorie SÉPARÉE des
-      // autres candidatures : salon Telegram dédié 🧲 + doublon WhatsApp, comme
+      // autres candidatures : salon Telegram dédié 🧲, comme
       // le monteur vidéo. Message volontairement COURT : les 6 champs qui
       // permettent de juger depuis le téléphone, le reste vit en console.
       category: "COMMERCIAL_APPLICATION_RECEIVED";
@@ -265,6 +267,20 @@ export type NotificationEvent =
         /** Début du commentaire (aperçu). */
         excerpt?: string;
         locale: "fr" | "en";
+      };
+    }
+  | {
+      // Avis d'un collaborateur (chantier « Avis », L5). Table et file de modération séparées des
+      // avis clients. Aucune donnée de contact : prénom + initiale seulement.
+      category: "COLLABORATOR_REVIEW_SUBMITTED";
+      payload: {
+        reviewId: string;
+        /** Identité publique : prénom + initiale (ex. "Sami M."). */
+        authorName: string;
+        rating: number;
+        hasPhoto: boolean;
+        /** Début du commentaire (aperçu). */
+        excerpt?: string;
       };
     }
   | {
@@ -524,6 +540,13 @@ export type NotificationEvent =
         canceledBy?: string;
         /** `invitee` ou `host` (`cancellation.canceler_type`). */
         cancelerType?: string;
+        /**
+         * Annulé par la page du site (lien de la personne). Calendly affiche alors
+         * « hôte », car l'appel part avec notre jeton, et refuse tout motif.
+         */
+        annuleDepuisLeSite?: boolean;
+        /** Annulé d'office par le site : adresse interdite de réservation. */
+        annuleCarInterdit?: boolean;
         inviteePhone?: string;
         typeRendezVous?: string;
         // Ajoutés le 2026-08-09 : une annulation qui ne dit ni QUI ni QUAND
@@ -763,7 +786,51 @@ export type NotificationEvent =
         /** Échéance des 72 h (ISO 8601). */
         echeance: string;
       };
+    }
+  // === Réponse écrite à la main qui n'est pas arrivée (lot L4b, 2026-12) ===
+  //
+  // 🔴 AUCUNE DONNÉE PERSONNELLE DANS CE PAYLOAD : ni adresse, ni nom, ni objet, ni extrait.
+  // Seuls un identifiant de demande (pour le lien console), un libellé de catalogue (« Audit IA »),
+  // la nature du problème et deux dates. Le détail se lit dans la console.
+  | {
+      category: "REPONSE_NON_REMISE";
+      payload: {
+        submissionId: string;
+        /** Libellé de catalogue du type de demande (jamais un champ saisi). */
+        typeDemande?: string;
+        nature: NatureReponseNonRemise;
+        /** Date d'envoi de la réponse (ISO 8601). */
+        envoyeeLe?: string;
+        /** Date de réception de la demande (ISO 8601). */
+        recueLe?: string;
+      };
+    }
+  // === Réponse reçue d'une personne qui a écrit par le site (lot L5c, 2026-12) ===
+  //
+  // 🔴 AUCUNE DONNÉE PERSONNELLE DANS CE PAYLOAD : ni nom, ni initiale, ni adresse, ni objet, ni
+  // extrait. Un identifiant de demande (lien console), un libellé de catalogue (« Audit IA »),
+  // l'état commercial (Prospect / Client) et deux dates. Le message se lit dans la console.
+  | {
+      category: "CONTACT_REPLIED";
+      payload: {
+        submissionId: string;
+        /** Libellé de catalogue du type de demande (jamais un champ saisi). */
+        typeDemande?: string;
+        /** Date de réception de la demande (ISO 8601). */
+        recueLe?: string;
+        /** Date de réception de la réponse (ISO 8601). */
+        receivedAt: string;
+        /** Prospect tant qu'aucun devis n'est accepté. */
+        etat: "prospect" | "client";
+      };
     };
+
+/**
+ * Pourquoi une réponse n'est pas arrivée. `retardee` : plusieurs rebonds mous espacés de plus de
+ * 24 h (boîte pleine qui dure).
+ */
+export type NatureReponseNonRemise =
+  "adresse-inexistante" | "refusee" | "indesirable" | "echec" | "incertain" | "retardee";
 
 /**
  * Le moment de l'alerte : la déclaration, puis les rappels tant que la décision
@@ -813,11 +880,19 @@ export type NotifyInput<C extends NotificationCategory = NotificationCategory> =
   sync?: boolean;
 };
 
+/** Le doublon d'une demande de client : conversation privée Telegram et e-mail instantané. */
+export interface DoublonsClient {
+  prive: "sent" | "skipped" | "failed" | "deduped";
+  email: "queued" | "skipped" | "failed" | "deduped";
+}
+
 /** Résultat de `notify()` — soft-fail, jamais de throw. */
 export interface NotifyResult {
   ok: boolean;
   deduped?: boolean;
   rateLimited?: boolean;
+  /** Présent pour une demande de client, en envoi synchrone (14/11/2026). */
+  doublons?: DoublonsClient;
   channels: Partial<Record<NotificationChannel, "sent" | "queued" | "skipped" | "failed">>;
 }
 

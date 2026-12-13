@@ -5,7 +5,6 @@ import {
   estCategorieClient,
   getRouting,
   groupeDeRepliClient,
-  shouldNotifyWhatsApp,
   telegramGroupFor,
   resolveTelegramTarget,
   resolveSalonClients,
@@ -49,7 +48,16 @@ describe("telegramGroupFor", () => {
     const memo = ALL_NOTIFICATION_CATEGORIES.filter(
       (c) => telegramGroupFor(c) === "commercial-memo",
     );
-    expect(memo).toEqual(["COMMERCIAL_APPLICATION_RECEIVED", "APPORTEUR_REPLIED"]);
+    expect(memo).toEqual(["COMMERCIAL_APPLICATION_RECEIVED"]);
+  });
+
+  it("💬 Message apporteur : la réponse e-mail d'un apporteur, salon dédié qui SONNE", () => {
+    const l = ALL_NOTIFICATION_CATEGORIES.filter(
+      (c) => telegramGroupFor(c) === "messages-apporteurs",
+    );
+    expect(l).toEqual(["APPORTEUR_REPLIED"]);
+    // `info` partirait en silencieux : la sévérité doit être `warn`.
+    expect(getRouting("APPORTEUR_REPLIED").severity).toBe("warn");
   });
 
   it("📰 Presse · 💰 Investisseurs : un groupe chacun", () => {
@@ -75,6 +83,10 @@ describe("telegramGroupFor", () => {
         "IMPLEMENTATION_REQUEST_SUBMITTED",
         "INTERVENTION_REQUEST_SUBMITTED",
         "QUOTE_REQUEST_RECEIVED",
+        // L4b : alerte de livraison, SANS donnée personnelle (gabarit allégé, voir plus bas).
+        "REPONSE_NON_REMISE",
+        // L5c : réponse reçue d'une personne, SANS donnée personnelle (même gabarit allégé).
+        "CONTACT_REPLIED",
       ].sort(),
     );
   });
@@ -136,6 +148,7 @@ describe("telegramGroupFor", () => {
       "candidatures",
       "monteur-video",
       "commercial-memo",
+      "messages-apporteurs",
       "presse",
       "investisseurs",
       "interventions",
@@ -162,23 +175,18 @@ describe("telegramGroupFor", () => {
 // pour les deux catégories dont le TITRE a changé : si l'on y touchait en
 // croyant « finir le travail », il rougirait.
 describe("B6 — titres changés, canaux identiques", () => {
-  it("réservation Calendly et candidat apporteur : mêmes canaux, même salon, même WhatsApp", () => {
+  it("réservation Calendly et candidat apporteur : salon inchangé ; la candidature est muette depuis le 14/11", () => {
     expect(getRouting("CALENDLY_INVITEE_CREATED")).toMatchObject({
       channels: ["telegram"],
       severity: "info",
     });
+    // Coupée le 14/11/2026 (décision du fondateur) : `CATEGORIES_SANS_ALERTE`.
     expect(getRouting("COMMERCIAL_APPLICATION_RECEIVED")).toMatchObject({
-      channels: ["telegram"],
+      channels: [],
       severity: "info",
     });
     expect(telegramGroupFor("CALENDLY_INVITEE_CREATED")).toBe("calendly");
     expect(telegramGroupFor("COMMERCIAL_APPLICATION_RECEIVED")).toBe("commercial-memo");
-    // Décision Will 15/10 : WhatsApp ne sonne plus que pour les clients. La
-    // réservation d'un client est `CLIENT_CALL_BOOKED` ; `CALENDLY_INVITEE_*`
-    // ne porte plus que les échanges apporteur et formateur.
-    expect(shouldNotifyWhatsApp("CALENDLY_INVITEE_CREATED")).toBe(false);
-    expect(shouldNotifyWhatsApp("COMMERCIAL_APPLICATION_RECEIVED")).toBe(false);
-    expect(shouldNotifyWhatsApp("CLIENT_CALL_BOOKED")).toBe(true);
   });
 });
 
@@ -248,6 +256,24 @@ describe("resolveTelegramTarget", () => {
     expect(resolveTelegramTarget("investisseurs")?.chatId).toBe("-messages");
     // L'avis tombait dans Système : on y retombe, pas dans Messages.
     expect(resolveTelegramTarget("avis")?.chatId).toBe("-systeme");
+  });
+
+  it("💬 message apporteur : repli sur commercial-memo puis Candidatures, salon dédié dès qu'il existe", () => {
+    process.env.TELEGRAM_BOT_TOKEN = "bot-principal";
+    process.env.TELEGRAM_CHAT_ID_CANDIDATURES = "-candidatures";
+    expect(resolveTelegramTarget("messages-apporteurs")?.chatId).toBe("-candidatures");
+    process.env.TELEGRAM_CHAT_ID_COMMERCIAL_MEMO = "-memo";
+    expect(resolveTelegramTarget("messages-apporteurs")).toEqual({
+      botToken: "bot-principal",
+      chatId: "-memo",
+      dedicated: false,
+    });
+    process.env.TELEGRAM_CHAT_ID_MESSAGES_APPORTEURS = "-msg-apporteurs";
+    expect(resolveTelegramTarget("messages-apporteurs")).toEqual({
+      botToken: "bot-principal",
+      chatId: "-msg-apporteurs",
+      dedicated: true,
+    });
   });
 
   it("🧲 commercial mémo : repli sur Candidatures, salon dédié dès qu'il existe", () => {

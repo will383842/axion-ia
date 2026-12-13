@@ -2,12 +2,14 @@ import { describe, it, expect } from "vitest";
 import {
   unifiedContactSchema,
   UNIFIED_CONTACT_TYPES,
+  TYPE_GROUPS,
   unifiedTypeLabel,
 } from "@/lib/schemas/unified-contact-schema";
 
 const validBase = {
   type: "autre" as const,
-  nom: "Jane Doe",
+  prenom: "Jane",
+  nomFamille: "Doe",
   email: "jane@example.com",
   telephone: "+33 6 12 34 56 78",
   ville: "Paris",
@@ -69,8 +71,8 @@ describe("unifiedContactSchema", () => {
     expect(unifiedContactSchema.safeParse({ ...validBase, message: long }).success).toBe(false);
   });
 
-  it("rejects nom < 2 caractères", () => {
-    expect(unifiedContactSchema.safeParse({ ...validBase, nom: "A" }).success).toBe(false);
+  it("rejects an empty prénom", () => {
+    expect(unifiedContactSchema.safeParse({ ...validBase, prenom: "" }).success).toBe(false);
   });
 
   it("rejects ville < 2 caractères", () => {
@@ -132,19 +134,29 @@ describe("unifiedContactSchema", () => {
     }
   });
 
-  it("trim whitespace on nom/email/ville/message", () => {
+  it("trim whitespace on prénom/nom/email/ville/message", () => {
     const r = unifiedContactSchema.safeParse({
       ...validBase,
-      nom: "  Jane Doe  ",
+      prenom: "  Jane  ",
+      nomFamille: "  Doe  ",
       email: "  jane@example.com  ",
       ville: "  Paris  ",
       message: "  Bonjour, je souhaite un échange à propos de votre offre IA.  ",
     });
     expect(r.success).toBe(true);
     if (r.success) {
-      expect(r.data.nom).toBe("Jane Doe");
+      expect(r.data.prenom).toBe("Jane");
+      expect(r.data.nomFamille).toBe("Doe");
       expect(r.data.ville).toBe("Paris");
     }
+  });
+});
+
+describe("type journee_ia", () => {
+  it("est accepté, et placé en premier des pastilles principales", () => {
+    expect(unifiedContactSchema.safeParse({ ...validBase, type: "journee_ia" }).success).toBe(true);
+    expect(TYPE_GROUPS.projet[0]).toBe("journee_ia");
+    expect(TYPE_GROUPS.autre).not.toContain("journee_ia");
   });
 });
 
@@ -158,6 +170,7 @@ describe("unifiedTypeLabel", () => {
     expect(unifiedTypeLabel("implementation", "fr")).toBe("Intégration sur-mesure");
     expect(unifiedTypeLabel("formation", "fr")).toBe("Formation IA");
     expect(unifiedTypeLabel("un_a_un", "fr")).toBe("Coaching 1 to 1");
+    expect(unifiedTypeLabel("journee_ia", "fr")).toBe("Journée IA (1 journée sur site)");
     expect(unifiedTypeLabel("partenariat", "fr")).toBe("Partenariat");
   });
 

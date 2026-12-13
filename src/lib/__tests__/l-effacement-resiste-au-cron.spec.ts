@@ -45,7 +45,12 @@ const courrierUpdateMany = vi.fn();
 const transaction = vi.fn();
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    calendlyEvent: { updateMany: (...a: unknown[]) => updateMany(...a) },
+    calendlyEvent: {
+      updateMany: (...a: unknown[]) => updateMany(...a),
+      // C7a : les URI des rendez-vous du titulaire, pour supprimer leur arrivée.
+      findMany: async () => [],
+    },
+    rendezVousArrivee: { updateMany: async () => ({ count: 0 }) },
     // Le suivi après l'appel (2026-09-27) : sa note part avec le reste.
     rendezVousSuivi: { updateMany: (...a: unknown[]) => suiviUpdateMany(...a) },
     // Questionnaire de pré-audit (2026-10-24) : réponses effacées avec la personne.
@@ -275,9 +280,12 @@ describe("la personne est informée de ce qui a été effacé", () => {
     expect(s).toContain("appels: number");
     expect(s).toMatch(/rendez-vous anonymisé/);
 
+    // Décision de Williams du 11/11/2026 : la route ne supprime plus et n'envoie plus ce
+    // courriel (il affirmerait un effacement qui n'a pas lieu). Le gabarit reste juste pour
+    // un effacement fait à la main.
     const route = source("src/app/api/gdpr-erase/route.ts");
-    expect(route).toContain("eraseCalendlyEventsForEmail");
-    expect(route).toContain("appels: appelsResult.anonymized");
+    expect(route).not.toContain("eraseCalendlyEventsForEmail");
+    expect(route).not.toContain('enqueueEmail("rgpd-effacement-confirme"');
   });
 
   it("l'export art. 15 rend les rendez-vous", () => {

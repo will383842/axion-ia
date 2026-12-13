@@ -29,6 +29,15 @@
 // tentait de COMPLÉTER un job dont il avait rendu le lock → erreurs « job not
 // in active state » (cf. bullmq/dist/esm/classes/worker.js : DelayedError est
 // intercepté et n'émet PAS l'event `failed`).
+import {
+  doubleConditionPlan365Verifiee,
+  verifierConditionsAvantPorte,
+  verifierPorteSansTolerance,
+} from "@/server/content-gen/plan-365/publication-auto";
+import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
+import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
+import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
+import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
 import { Queue, Worker, DelayedError, type Job } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
@@ -46,6 +55,12 @@ import { buildArticlePath } from "@/server/content-gen/indexing/url-builder";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { logStep, logStepError } from "@/server/content-gen/shared/generation-log";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
+import {
+  relectureExigeeParOrigine,
+  relectureObligatoire,
+  tierNaissancePublication,
+  type PolitiquesRelecture,
+} from "@/server/content-gen/quality/relecture-obligatoire";
 import { sendTelegram } from "@/lib/telegram";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 // B.4 P1.5 — Traçabilite provenance LLM (AI Act art. 50).
@@ -76,7 +91,11 @@ import { injectBodyImages } from "@/server/content-gen/images/inject-body-images
 import { injectDeepArticleLinks } from "@/server/content-gen/links/inject-deep-links";
 // Sprint Final P1-14 — Release global keyword lock Redis (Fl-08 multi-campagnes).
 import { releaseKeywordLock } from "@/server/content-gen/lib/keyword-lock";
-import { resolveNewArticleSlug } from "@/server/content-gen/lib/new-article-slug";
+import {
+  refreshRenommeLeSlug,
+  resolveNewArticleSlug,
+  slugAsciiArticle,
+} from "@/server/content-gen/lib/new-article-slug";
 import { resolveCategoryIdForSector } from "@/server/content-gen/lib/category-mapper";
 // SSOT slug-history 2026-06-25 — toute mutation de slug (publish ET refresh)
 // passe par ce helper idempotent pour garantir le 301 (au lieu d'un 404) sur
@@ -126,7 +145,8 @@ function getQaExtractQueue(): Queue {
 // heures ouvrées → signal humain, réduit risque HCU Google.
 //
 // Rampe progressive si env var non définie. Relevée 2026-07-02 (décision Will —
-// objectif ~100 contenus/jour) : plancher 150/jour dès le départ pour ne PAS
+// ancien objectif de volume, NEUTRALISÉ par la porte qualité Q11 : le plafond de sécurité
+// de la porte prend le minimum de ces limites et ce n'est qu'une LIMITE HAUTE, jamais une cible) : plancher 150/jour dès le départ pour ne PAS
 // bloquer la montée en charge, puis 300 puis 1000. L'ancien plancher à 30/jour
 // bottleneckait la publication (file « À relire » qui s'accumulait).
 // Paliers basés sur le volume d'articles publiés cumulés :
@@ -400,6 +420,175 @@ async function executePublishPipeline(
     actualite: cgJob.contentType === "blog_from_rss",
     financementPublicAutorise: financementPublicAutoriseAujourdhui(),
   });
+  // PR 5 — type soumis au fact-check Claude (drapeau allumé) : sans la preuve écrite par le
+  // worker de génération, l'article n'est PAS publié (relecture). Drapeau éteint : inerte.
+  // Une approbation HUMAINE (`reviewedBy` posé par la console) reste un feu vert délibéré.
+  if (
+    publicationSansPreuveFactCheck({
+      contentType: cgJob.contentType,
+      output,
+      existingArticle: Boolean(existingArticle),
+      reviewedBy: review.reviewedBy,
+    })
+  ) {
+    await logStepError(
+      cgJob.id,
+      "validation",
+      "Publication refusée : fact-check par Claude non passé (article non vérifié)",
+      { fact_check_claude: "absent" },
+    );
+    await prisma.contentGenJob.update({
+      where: { id: cgJob.id },
+      data: { status: "needs_review", errorMessage: "fact_check_claude_non_passe" },
+    });
+    await prisma.reviewQueue.update({
+      where: { id: reviewQueueId },
+      data: {
+        status: "pending",
+        reviewNotes: "[fact-check Claude] non passé : relecture humaine requise",
+      },
+    });
+    return;
+  }
+  // C2 (2026-11, « arrêter la publication faible ») : filet de dernière minute. Sans
+  // approbation HUMAINE (`reviewedBy` posé par la console), un contenu généré retourne en
+  // relecture, sauf si l'autorisation explicite `publicationSansRelectureAutorisee` est posée
+  // (retour arrière depuis la console). Rien n'est supprimé : la fiche repasse « pending ».
+  // Plan 365, publication automatique (CONTENT_PLAN_365_PUBLICATION_AUTO, éteint par défaut) :
+  // origine + réglage + vérification des faits réussie. Ne libère QUE le plan 365 des deux
+  // gardes de relecture ci-dessous ; la porte qualité, rendue plus bas, a le dernier mot.
+  const autoPlan365 =
+    !existingArticle &&
+    !review.reviewedBy &&
+    verifierConditionsAvantPorte({
+      inputPayload: cgJob.inputPayload,
+      contentType: cgJob.contentType,
+      output,
+      env: process.env,
+    }).autorise;
+  if (!existingArticle && !review.reviewedBy && !autoPlan365) {
+    const politiquesPublication = await readContentGenConfig<PolitiquesRelecture>("policies", {});
+    if (relectureObligatoire(politiquesPublication)) {
+      await logStepError(
+        cgJob.id,
+        "validation",
+        "Publication refusée : relecture humaine obligatoire (contenu généré non relu)",
+        { relecture_obligatoire: true },
+      );
+      await prisma.contentGenJob.update({
+        where: { id: cgJob.id },
+        data: { status: "needs_review", errorMessage: "relecture_humaine_obligatoire" },
+      });
+      await prisma.reviewQueue.update({
+        where: { id: reviewQueueId },
+        data: {
+          status: "pending",
+          reviewNotes:
+            "[relecture obligatoire] contenu généré : validation humaine avant publication",
+        },
+      });
+      return;
+    }
+  }
+  // Plan 365 : garde indépendante de la politique (§ 8.3). Un contenu issu du plan sans
+  // approbation HUMAINE retourne en relecture, même si la case « sans relecture » est cochée.
+  if (
+    !existingArticle &&
+    !review.reviewedBy &&
+    !autoPlan365 &&
+    relectureExigeeParOrigine(cgJob.inputPayload)
+  ) {
+    await logStepError(
+      cgJob.id,
+      "validation",
+      "Publication refusée : contenu du plan 365, relecture humaine obligatoire",
+      { plan365: true },
+    );
+    await prisma.contentGenJob.update({
+      where: { id: cgJob.id },
+      data: { status: "needs_review", errorMessage: "relecture_humaine_plan_365" },
+    });
+    await prisma.reviewQueue.update({
+      where: { id: reviewQueueId },
+      data: {
+        status: "pending",
+        reviewNotes: "[plan 365] relecture humaine obligatoire avant publication",
+      },
+    });
+    return;
+  }
+  // Offre « Journée IA » : filet de dernière minute pour tout chemin d'auto-approbation
+  // (génération, boucle qualité, actualités). Sans approbation HUMAINE (`reviewedBy` posé
+  // par la console), le contenu retourne en relecture, quelle que soit sa note.
+  if (!existingArticle && !review.reviewedBy) {
+    const campagne = cgJob.campaignId
+      ? await prisma.coverageCampaign
+          .findUnique({ where: { id: cgJob.campaignId }, select: { name: true } })
+          .catch(() => null)
+      : null;
+    if (
+      exigeRelectureHumaine({
+        output,
+        inputPayload: cgJob.inputPayload,
+        campaignName: campagne?.name ?? null,
+      })
+    ) {
+      await logStepError(
+        cgJob.id,
+        "validation",
+        "Publication refusée : contenu qui parle de la Journée IA, relecture humaine obligatoire",
+        { journee_ia: true },
+      );
+      await prisma.contentGenJob.update({
+        where: { id: cgJob.id },
+        data: { status: "needs_review", errorMessage: "relecture_humaine_journee_ia" },
+      });
+      await prisma.reviewQueue.update({
+        where: { id: reviewQueueId },
+        data: {
+          status: "pending",
+          reviewNotes: "[Journée IA] relecture humaine obligatoire avant publication",
+        },
+      });
+      return;
+    }
+  }
+  // Contrôle d'honnêteté des « études de cas » : faux témoignage, chiffre de résultat sans
+  // source, contradiction avec la fiche « exemple »… Un cas avec problèmes n'est JAMAIS publié
+  // automatiquement : il reste en relecture (puis réécriture). Autres types : jamais touchés.
+  if (!existingArticle && !review.reviewedBy) {
+    const controleCas = analyserArticleCas(
+      typeof output.bodyHtml === "string" ? output.bodyHtml : "",
+      cgJob.contentType,
+    );
+    if (controleCas.problemes.length > 0) {
+      const resumeCas = controleCas.problemes.join(" | ").slice(0, 400);
+      await logStepError(
+        cgJob.id,
+        "quality_check",
+        "Publication refusée : étude de cas qui ne passe pas le contrôle d'honnêteté",
+        { problemes: controleCas.problemes },
+      );
+      await prisma.contentGenJob.update({
+        where: { id: cgJob.id },
+        data: { status: "needs_review", errorMessage: "controle_cas_non_passe" },
+      });
+      await prisma.reviewQueue.update({
+        where: { id: reviewQueueId },
+        data: {
+          status: "pending",
+          reviewNotes: [
+            review.reviewNotes?.slice(0, 500),
+            `[contrôle des cas] réécriture ou relecture humaine requise : ${resumeCas}`,
+          ]
+            .filter(Boolean)
+            .join("\n")
+            .slice(0, 1000),
+        },
+      });
+      return;
+    }
+  }
   // Un article déjà inséré pour ce job (retry après insertion) n'est jamais retenu ici.
   if (!existingArticle && violationsSurface.length > 0) {
     const resume = resumerViolations(violationsSurface);
@@ -441,6 +630,94 @@ async function executePublishPipeline(
       JSON.stringify({ event: "publish_doctrine_hold", jobId: cgJob.id, faults: resume }),
     );
     return;
+  }
+
+  // Porte qualité, POINT FINAL (Q10, conception § 3 P3). Drapeau CONTENT_PORTE_QUALITE éteint
+  // par défaut : `appliquerPointFinalPorte` rend « inerte » sans rien lire ni écrire, donc la
+  // publication est strictement celle d'avant. Allumé : tout ce qui n'est pas « publiable »
+  // est retenu (échec fermé) ; un report B17 (coupe-circuit) laisse le contenu en attente.
+  // Un article déjà inséré pour ce job (retry après insertion) n'est jamais retenu ici.
+  // Preuve de la double condition (Q2) : posée seulement ici, après le verdict de la porte rendu
+  // à l'instant ; décide du tier de naissance. Jamais lue dans l'entrée du job.
+  let doubleConditionVerifiee = false;
+  if (!existingArticle) {
+    const porte = await appliquerPointFinalPorte(
+      cgJob.id,
+      cgJob.contentType,
+      output,
+      review.reviewedBy,
+    );
+    doubleConditionVerifiee =
+      autoPlan365 &&
+      doubleConditionPlan365Verifiee({
+        inputPayload: cgJob.inputPayload,
+        contentType: cgJob.contentType,
+        output,
+        env: process.env,
+        porte,
+      });
+    // Plan 365 sans humain : la porte doit avoir rendu « publier » (mode réel, aucun critère
+    // toléré). Report B17 et retenue : traités juste après (code précis). Tout autre cas : relecture.
+    if (autoPlan365 && porte.action !== "reporter" && porte.action !== "retenir") {
+      const decisionPorte = verifierPorteSansTolerance(porte);
+      if (!decisionPorte.autorise) {
+        await logStepError(
+          cgJob.id,
+          "validation",
+          `Publication automatique du plan 365 refusée (${decisionPorte.refus})`,
+          { plan365_auto: decisionPorte.refus },
+        );
+        await prisma.contentGenJob.update({
+          where: { id: cgJob.id },
+          data: {
+            status: "needs_review",
+            errorMessage: `plan365_auto_${decisionPorte.refus}`.slice(0, 500),
+          },
+        });
+        await prisma.reviewQueue.update({
+          where: { id: reviewQueueId },
+          data: {
+            status: "pending",
+            reviewNotes:
+              "[plan 365] publication automatique refusée : la porte qualité n'a pas tout validé, relecture humaine",
+          },
+        });
+        return;
+      }
+    }
+    if (porte.action === "reporter") {
+      console.log(
+        JSON.stringify({ event: "publish_porte_report", jobId: cgJob.id, raison: porte.raison }),
+      );
+      await job.moveToDelayed(msUntilDripStart(), job.token);
+      throw new DelayedError();
+    }
+    if (porte.action === "retenir") {
+      await logStepError(
+        cgJob.id,
+        "validation",
+        `Publication refusée par la porte qualité (${porte.code})`,
+        { raison: porte.raison },
+      );
+      await prisma.contentGenJob.update({
+        where: { id: cgJob.id },
+        data: { status: "needs_review", errorMessage: porte.code.slice(0, 500) },
+      });
+      await prisma.reviewQueue.update({
+        where: { id: reviewQueueId },
+        data: {
+          status: "pending",
+          reviewNotes: [
+            review.reviewNotes?.slice(0, 500),
+            `Retenu par la porte qualité : ${porte.raison.slice(0, 400)}`,
+          ]
+            .filter(Boolean)
+            .join("\n")
+            .slice(0, 1000),
+        },
+      });
+      return;
+    }
   }
 
   // Troncature défensive aux limites des colonnes DB (article_translations :
@@ -564,10 +841,11 @@ async function executePublishPipeline(
       : null;
   let refreshTranslationId: string | null = null;
   let refreshPreservedSlug: string | null = null;
+  let refreshExcerptExistant = false;
   if (refreshArticleId) {
     const existingTr = await prisma.articleTranslation.findFirst({
       where: { articleId: refreshArticleId, locale: "fr" },
-      select: { id: true, slug: true },
+      select: { id: true, slug: true, excerpt: true, metaDescription: true },
     });
     if (!existingTr) {
       // La cible de régénération n'a plus de traduction FR : on refuse plutôt
@@ -576,6 +854,11 @@ async function executePublishPipeline(
     }
     refreshTranslationId = existingTr.id;
     refreshPreservedSlug = existingTr.slug;
+    // Un chapô écrit à la main n'est jamais écrasé ; celui posé par ce worker (égal à
+    // l'ancienne meta-description) est renouvelé avec elle.
+    const ancienChapo = (existingTr.excerpt ?? "").trim();
+    refreshExcerptExistant =
+      ancienChapo.length > 0 && ancienChapo !== (existingTr.metaDescription ?? "").trim();
   }
 
   // Slug régénéré par le generator (ou dérivé du titre). Sur le chemin REFRESH,
@@ -583,15 +866,13 @@ async function executePublishPipeline(
   // generator propose explicitement un slug différent, on bascule sur un vrai
   // rename historisé (cf. plus bas, dans la transaction) → l'ancien slug part en
   // 301 au lieu de 404.
-  const regeneratedSlug =
-    typeof output.slug === "string" && output.slug.length > 0
-      ? output.slug
-      : slugify(title) || `article-${cgJob.id.slice(0, 8)}`;
+  // Toujours ASCII (V1-2) : un slug accentué proposé par le générateur est normalisé ;
+  // sur un refresh, l'ancien slug accentué part alors en 301 via l'historique.
+  const regeneratedSlug = slugAsciiArticle(output.slug, title, `article-${cgJob.id.slice(0, 8)}`);
   // Rename effectif sur refresh : le generator a proposé un slug différent de
   // celui préservé. Déterministe → calculé hors transaction pour que tout le
   // downstream (revalidate, IndexNow, logs) utilise le NOUVEAU slug.
-  const refreshSlugChanged =
-    refreshPreservedSlug !== null && regeneratedSlug !== refreshPreservedSlug;
+  const refreshSlugChanged = refreshRenommeLeSlug(refreshPreservedSlug, regeneratedSlug);
   const slugCandidate = refreshSlugChanged
     ? regeneratedSlug
     : (refreshPreservedSlug ?? regeneratedSlug);
@@ -794,7 +1075,12 @@ async function executePublishPipeline(
   // mortes côté publication — c'est VOULU (doctrine tout-indexable), mais les
   // LOGS doivent le dire (cf. logStep « Tier amont ignoré » après l'insert) au
   // lieu d'annoncer une publication tier-2/noindex qui n'existe pas.
-  const indexationTier = "tier_1_indexable";
+  // C2 (2026-11) : seul un contenu relu par un humain naît indexable ; un contenu non relu
+  // (possible uniquement en retour arrière explicite) naît `noindex,follow`.
+  const indexationTier = tierNaissancePublication({
+    reviewedBy: review.reviewedBy,
+    doubleConditionPlan365Verifiee: doubleConditionVerifiee,
+  });
 
   // Sprint A-suite P6 — Item 3. Log correlationId pour traçabilité end-to-end.
   if (cgJob.correlationId) {
@@ -828,6 +1114,7 @@ async function executePublishPipeline(
     jobId: cgJob.id,
     contentType: cgJob.contentType,
     topicHint: primaryKeyword ?? title,
+    ...(heroImageFilePathRaw ? { heroImageUrl: heroImageFilePathRaw } : {}),
   });
   // Liens internes profonds vers d'autres articles tier-1 (maillage thématique),
   // après les images. Best-effort, sur la même chaîne persistée. Internal links
@@ -1006,9 +1293,15 @@ async function executePublishPipeline(
           title,
           ...(refreshSlugChanged ? { slug: regeneratedSlug } : {}),
           body: bodyHtmlForPersist,
-          ...(bodyText ? { bodyText } : {}),
+          // Rafraîchissement : un bodyText vide écrase l'ancien (sinon le rattrapage
+          // vectoriserait l'ancien texte alors que la publication a vu le nouveau HTML).
+          bodyText: bodyText || null,
           metaTitle,
           ...(metaDescription ? { metaDescription } : {}),
+          // Chapô : rempli depuis la meta-description si vide (audit B, 2026-11-26).
+          ...(metaDescription && !isNews && !refreshExcerptExistant
+            ? { excerpt: metaDescription }
+            : {}),
         },
       });
     } else {
@@ -1022,6 +1315,10 @@ async function executePublishPipeline(
           ...(bodyText ? { bodyText } : {}),
           metaTitle,
           ...(metaDescription ? { metaDescription } : {}),
+          // Chapô : sans lui la page n'affiche aucun résumé sous le titre. On part de la
+          // meta-description (pas de la réponse directe, déjà dans « Réponse rapide »).
+          // Pas pour une actualité : son TL;DR dérive de l'excerpt (doublon sinon).
+          ...(metaDescription && !isNews ? { excerpt: metaDescription } : {}),
           // wordCount n'est pas persisté : article_translations n'a pas de colonne
           // word_count ; les pages /blog et /actualites le recalculent à la volée
           // depuis le body (et le JSON-LD le reçoit via wordCount ci-dessous).
@@ -1063,7 +1360,7 @@ async function executePublishPipeline(
   // « tout contenu publié = indexable », cf. bloc indexationTier ci-dessus).
   // Sans cette ligne, le GenerationLog laissait croire à une publication
   // noindex alors que l'article entrait dans le sitemap.
-  if (!promoteToTier1) {
+  if (!promoteToTier1 && indexationTier === "tier_1_indexable") {
     await logStep(
       cgJob.id,
       "publish",
@@ -1148,6 +1445,9 @@ async function executePublishPipeline(
       title,
       ...(metaDescription ? { metaDescription } : {}),
       ...(bodyText ? { bodyText } : {}),
+      bodyHtml: bodyHtmlForPersist,
+      // B06 : la porte compare contre `embedding_voyage` ; OpenAI n'est plus utilisé.
+      provider: "voyage",
     });
     await logStep(
       cgJob.id,
@@ -1238,16 +1538,16 @@ async function executePublishPipeline(
   // la découverte des articles concernés. Une incohérence pure : le sitemap
   // disait « indexe-moi », le ping disait « pas la peine ».
   //
-  // Les deux canaux restent gardés en aval par leurs propres verrous : IndexNow
-  // exige `INDEXNOW_KEY`, et l'API Google reste derrière son double opt-in
-  // (`GOOGLE_INDEXING_API_ENABLED` + `GOOGLE_INDEXING_ARTICLES`) avec son quota
-  // de 200/24 h. Aucun risque de dépense ni de dépassement ici.
+  // IndexNow exige `INDEXNOW_KEY`. L'API Indexing de Google n'est JAMAIS appelée pour un
+  // article (réservée à JobPosting / BroadcastEvent ; garde-fou dans `indexing/enqueue.ts`) :
+  // Google passe par le sitemap et `sitemaps.submit` (éteint par défaut).
   //
   // ⚠️ À savoir pour la suite : la protection anti-doorway que `promoteToTier1`
   // était censé porter (soft-404, score < 50, doctrine) n'existe plus depuis
   // juin — ni au tier, ni désormais au ping. Rétablir un vrai tier-2 reste une
   // décision ouverte, à prendre côté doctrine d'indexation, pas ici.
-  {
+  // C2 : pas de ping moteurs pour une page `noindex` (contenu non relu, retour arrière).
+  if (indexationTier === "tier_1_indexable") {
     try {
       // Fix 2026-08-15 (D6 audit e2e) — le helper retourne des booléens
       // (indexnowEnqueued/googleEnqueued) qui étaient IGNORÉS : on logguait

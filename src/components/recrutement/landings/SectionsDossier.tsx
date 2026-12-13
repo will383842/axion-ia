@@ -1,5 +1,7 @@
 // Généré par code/generer.mjs à partir de la maquette validée « dossier » (09/11/2026).
 // Ne pas éditer à la main : modifier la maquette, puis régénérer.
+// 2026-12 : promesses de l’e-mail de confirmation alignées À LA MAIN sur son contenu réel (le générateur
+// n’est pas dans le dépôt) — reporter les mêmes phrases dans la maquette, sinon une régénération les efface.
 import type { ReactNode } from "react";
 import type { Chiffres } from "./chiffres";
 
@@ -71,7 +73,10 @@ export function SectionsDossier({ p, formulaire }: { p: Chiffres; formulaire?: R
               </span>
               <div>
                 <h3>Un e-mail de confirmation</h3>
-                <p>Avec la Journée IA en une page et la phrase à dire.</p>
+                <p>
+                  Avec le bouton pour réserver votre échange de 15 minutes, et nos formations et
+                  prestations.
+                </p>
                 <span className="qui">Tout de suite</span>
               </div>
             </li>
@@ -81,7 +86,10 @@ export function SectionsDossier({ p, formulaire }: { p: Chiffres; formulaire?: R
               </span>
               <div>
                 <h3>Un échange de 15 minutes</h3>
-                <p>En visio, sur invitation, pour répondre à vos questions.</p>
+                <p>
+                  En visio, à réserver depuis l’e-mail de confirmation, pour répondre à vos
+                  questions.
+                </p>
                 <span className="qui">Axion-IA</span>
               </div>
             </li>

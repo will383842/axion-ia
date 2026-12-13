@@ -1,0 +1,7 @@
+-- Retour arrière de 20261204100000_cible_effacement_zoho_envoyes : AUCUNE instruction SQL.
+-- Retirer une valeur d'énumération imposerait de recréer le type (interdit : DROP/RENAME).
+-- La valeur reste en base, inerte tant que rien ne l'écrit. Revenir en arrière = retirer le code
+-- de l'écrivain et du rejeu (rgpd-erase.ts, côté app ET côté worker) ; ne PAS lancer
+-- `prisma migrate resolve --rolled-back`.
+-- Une ligne de journal ne se supprime jamais (journal en ajout seul) : si l'écrivain a déjà journalisé,
+-- la valeur doit rester. Contrôle : SELECT count(*) FROM effacements_journal WHERE table_cible::text = 'emails_zoho_envoyes';

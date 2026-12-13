@@ -76,8 +76,11 @@ describe("verdictAvantEnvoi — rebond dur", () => {
     expect(v).toEqual({ retenu: false });
     expect(console.error).toHaveBeenCalledWith(
       expect.stringContaining("envoi maintenu"),
-      expect.stringContaining("ECONNREFUSED"),
+      // D-STOP-1 : le journal ne porte plus que le nom/code de l'erreur (jamais le message,
+      // qui peut citer l'adresse) et plus l'adresse elle-même.
+      "Error",
     );
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("@");
   });
 });
 
@@ -218,7 +221,9 @@ describe("signalerRetenue", () => {
     expect(creerOuDedup).toHaveBeenCalledTimes(1);
     const alerte = creerOuDedup.mock.calls[0]![0] as Record<string, unknown>;
     expect(alerte["code"]).toBe("email_retenu_rebond_dur");
-    expect(alerte["cibleId"]).toBe("mort@client.fr");
+    expect(alerte["cibleId"]).toEqual(
+      expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/),
+    );
     expect(alerte["niveau"]).toBe("important");
     expect(String(alerte["message"])).toContain("qualiopi-convocation");
     expect(String(alerte["message"])).toContain("2026-09-01");

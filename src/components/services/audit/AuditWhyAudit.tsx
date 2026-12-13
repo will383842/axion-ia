@@ -3,7 +3,7 @@
  *
  * Refonte 2026-05-31 (Will) — message : foncer sans diagnostic coûte cher ;
  * l'audit Axion-IA transforme le flou en plan rentable. Posture assumée de
- * référence française. Rendu très visuel : bande de preuves, opposition
+ * approche rigoureuse. Rendu très visuel : bande de preuves, opposition
  * « foncer tête baissée » ❌ vs « la méthode Axion-IA » ✅ (carte mise en
  * avant), claim de leadership. Écriture propre à Axion-IA (pas de paraphrase
  * du marché).
@@ -115,7 +115,7 @@ export function AuditWhyAudit({ isFr }: AuditWhyAuditProps): ReactNode {
               aria-hidden="true"
               className="bg-terracotta mr-3 inline-block h-1.5 w-1.5 rounded-full align-middle"
             />
-            {isFr ? "Audit IA · la référence française" : "AI audit · the French benchmark"}
+            {isFr ? "Audit IA · partout en France" : "AI audit · across France"}
           </p>
           <h2 className="text-fg mt-5 text-[clamp(2.25rem,4.5vw,4rem)] leading-[1.04] font-semibold tracking-tight">
             {isFr ? "L'IA, tout le monde en parle." : "Everyone talks about AI."}
@@ -236,7 +236,7 @@ export function AuditWhyAudit({ isFr }: AuditWhyAuditProps): ReactNode {
         {/* Colonne CHAUDE — la méthode Axion-IA (mise en avant) */}
         <div className="border-terracotta bg-paper shadow-card relative rounded-3xl border-2 p-5 sm:p-6">
           <span className="bg-terracotta text-mocha-fg absolute -top-3 right-6 rounded-full px-3 py-1 text-[11px] font-bold tracking-[0.14em] uppercase">
-            {isFr ? "La méthode Axion-IA" : "The Axion-IA method"}
+            {isFr ? "La méthode Axion-IA.com" : "The Axion-IA.com method"}
           </span>
           <div className="mb-5 flex items-center gap-3">
             <span className="bg-terracotta-soft text-terracotta-deep flex h-10 w-10 items-center justify-center rounded-2xl">

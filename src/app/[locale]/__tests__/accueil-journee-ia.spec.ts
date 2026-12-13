@@ -20,7 +20,9 @@ import {
   GARANTIE,
   GARANTIE_PHRASE,
   remplacerJetons,
+  seuilGarantieEur,
 } from "@/content/journee-ia-commun";
+import { formatAmount } from "@/content/pricing";
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { META_DESCRIPTION_MAX, SITE_URL } from "@/lib/seo";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
@@ -203,8 +205,10 @@ describe("accueil : la meta description", () => {
 describe("accueil : la garantie et le titre", () => {
   const journee = CONTENU.deuxFacons.blocJournee;
 
-  it("affiche « Garantie écrite « 3 fois le prix ». », la phrase du socle puis la condition", () => {
-    expect(journee.garantieTitre).toBe("Garantie écrite « 3 fois le prix ».");
+  it("affiche le titre du remboursement écrit, la phrase du socle puis la condition", () => {
+    expect(journee.garantieTitre).toBe(
+      `Remboursement écrit : moins de ${formatAmount(seuilGarantieEur(), "fr")} de gains identifiés par an.`,
+    );
     expect(`${journee.garantieDebut}${journee.garantieEngagement}`).toBe(GARANTIE_PHRASE);
     expect(journee.condition).toBe(CONDITION_GARANTIE);
     // La phrase du socle est bien la fin de la garantie complète de la landing.
@@ -285,6 +289,6 @@ describe("accueil : le vocabulaire proscrit", () => {
   });
 
   it("annonce « 2 à 4 h » d'audit le matin", () => {
-    expect(TEXTE_RESOLU).toMatch(/2 à 4 h d’audit/);
+    expect(TEXTE_RESOLU).toMatch(/2 à 4\s?h selon la structuration de l’entreprise/);
   });
 });

@@ -2,14 +2,10 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useReducer } from "react";
 import { describe, expect, it } from "vitest";
 
-import { indemniteSortieMax } from "../../../calculs";
 import { controlerEtape, reducteur } from "../../../etat";
 import { etatT1, etatT2, etatT3, etatT4 } from "../../../fixtures";
 import type { EtatAssistant } from "../../../types";
-import { versSaisie } from "../../../vers-offre";
-import { indemniteSortieAffichee } from "../../../../devis-formules/saisie";
 import { ApercuClientVerra } from "../ApercuClientVerra";
-import { BlocFinancement } from "../BlocFinancement";
 import { EtapePaiement } from "../EtapePaiement";
 import { PaiementA } from "../PaiementA";
 import { PaiementB } from "../PaiementB";
@@ -23,7 +19,7 @@ function Hote({
   montants,
 }: {
   initial: EtatAssistant;
-  vue?: "etape" | "a" | "b" | "financement" | "verra";
+  vue?: "etape" | "a" | "b" | "verra";
   montants?: { A?: Array<number | null>; B?: Array<number | null> };
 }) {
   const [e, dispatch] = useReducer(reducteur, initial);
@@ -33,8 +29,6 @@ function Hote({
         <PaiementA etat={e} dispatch={dispatch} montants={montants?.A} />
       ) : vue === "b" ? (
         <PaiementB etat={e} dispatch={dispatch} montants={montants?.B} />
-      ) : vue === "financement" ? (
-        <BlocFinancement etat={e} dispatch={dispatch} />
       ) : vue === "verra" ? (
         <ApercuClientVerra etat={e} tvaStandardPct={TVA} />
       ) : (
@@ -69,10 +63,28 @@ describe("EtapePaiement : onglets par formule", () => {
     expect(screen.getByRole("tabpanel", { name: /Formule B/ })).toBeTruthy();
   });
 
-  it("prix unique : rappel de l'échéancier puis financement, sans onglet de formule", () => {
+  it("prix unique : rappel de l'échéancier, sans onglet de formule", () => {
     render(<Hote initial={etatT4()} />);
     expect(screen.queryByRole("tab", { name: /Formule/ })).toBeNull();
-    expect(screen.getByLabelText(/Financement suggéré/)).toBeTruthy();
+    expect(screen.queryByLabelText(/Financement suggéré/)).toBeNull();
+  });
+});
+
+describe("EtapePaiement : prix unique", () => {
+  it("les montants du serveur arrivent dans les versements (TTC), plus de tiret", () => {
+    const e = etatT4();
+    const montants = e.achat.phases.map((_, i) => 10000 * (i + 1));
+    render(<Hote initial={e} montants={{ A: montants }} />);
+    const lignes = within(screen.getByRole("list", { name: /Phases et versements/ })).getAllByRole(
+      "listitem",
+    );
+    expect(nettoyer(lignes[0]!.textContent!)).toContain("100,00€");
+    expect(lignes[0]!.textContent).toContain("TTC");
+    expect(screen.queryByText("—")).toBeNull();
+  });
+  it("formules : mention HT", () => {
+    render(<Hote initial={etatT1()} vue="a" montants={{ A: [100000, 100000, 100000] }} />);
+    expect(screen.getAllByText("HT").length).toBeGreaterThan(0);
   });
 });
 
@@ -148,21 +160,12 @@ describe("PaiementB", () => {
     expect(txt).toContain("2279,88€"); // période de 12 mois, 12 × 189,99
   });
 
-  it("l'indemnité de sortie maximale est affichée en euros et égale celle du moteur", () => {
-    const e = etatT2();
-    const moteur = indemniteSortieAffichee(versSaisie(e, TVA).saisie);
-    expect(moteur).toBe(119994);
-    expect(indemniteSortieMax(e)).toBe(moteur);
-    render(<Hote initial={e} vue="b" />);
-    expect(nettoyer(screen.getByTestId("indemnite").textContent!)).toContain("1199,94€");
-  });
-
-  it("sans indemnité (taux 0) : aucun montant d'indemnité affiché", () => {
-    const e = etatT2();
-    render(
-      <Hote initial={{ ...e, abonnement: { ...e.abonnement, indemniteTauxPct: "0" } }} vue="b" />,
+  it("D4 : aucun champ d'indemnité, texte fixe « aucune indemnité de sortie anticipée »", () => {
+    render(<Hote initial={etatT2()} vue="b" />);
+    expect(screen.queryByLabelText(/Indemnité/)).toBeNull();
+    expect(screen.getByTestId("indemnite").textContent!.replace(/\s+/g, " ").trim()).toBe(
+      "Aucune indemnité de sortie anticipée : le client peut arrêter avec le préavis choisi ; les périodes payées d'avance ne sont pas remboursées et le service continue jusqu'à leur terme.",
     );
-    expect(screen.queryByTestId("indemnite")).toBeNull();
   });
 
   it("reconduction et préavis sont des choix exclusifs", () => {
@@ -179,41 +182,11 @@ describe("PaiementB", () => {
   });
 });
 
-describe("BlocFinancement", () => {
-  it("propose direct, OPCO et France Travail, jamais le CPF", () => {
-    render(<Hote initial={etatT4()} vue="financement" />);
-    const options = within(screen.getByLabelText(/Financement suggéré/)).getAllByRole("option");
-    expect(options.map((o) => o.getAttribute("value"))).toEqual([
-      "",
-      "direct",
-      "opco",
-      "france_travail",
-    ]);
-  });
-
-  it("les champs OPCO n'apparaissent que si le financement est OPCO", () => {
-    render(<Hote initial={etatT4()} vue="financement" />);
-    expect(screen.queryByLabelText(/Modalité OPCO/)).toBeNull();
-    fireEvent.change(screen.getByLabelText(/Financement suggéré/), { target: { value: "opco" } });
-    expect(etat().financement.mode).toBe("opco");
-    fireEvent.change(screen.getByLabelText(/Modalité OPCO/), { target: { value: "intra" } });
-    fireEvent.change(screen.getByLabelText(/Nb\. stagiaires/), { target: { value: "8" } });
-    fireEvent.change(screen.getByLabelText(/Durée \(heures\)/), { target: { value: "14" } });
-    fireEvent.change(screen.getByLabelText(/Enveloppe OPCO restante/), {
-      target: { value: "1000" },
-    });
-    fireEvent.change(screen.getByLabelText(/Début prévu de la session/), {
-      target: { value: "2026-12-01" },
-    });
-    expect(etat().financement).toMatchObject({
-      modaliteOpco: "intra",
-      nbParticipants: "8",
-      dureeHeures: "14",
-      enveloppeRestante: "1000",
-      dateDebutSession: "2026-12-01",
-    });
-    fireEvent.change(screen.getByLabelText(/Financement suggéré/), { target: { value: "direct" } });
-    expect(screen.queryByLabelText(/Modalité OPCO/)).toBeNull();
+describe("EtapePaiement : aucun financement proposé", () => {
+  it("prix unique : ni OPCO, ni France Travail, ni « Financement suggéré »", () => {
+    render(<Hote initial={etatT4()} />);
+    const t = document.body.textContent!;
+    expect(t).not.toMatch(/OPCO|France Travail|Financement suggéré/);
   });
 });
 
@@ -308,7 +281,7 @@ describe("E15 : onglets au clavier", () => {
   });
 });
 
-describe("E15 : remise et indemnité hors borne", () => {
+describe("E15 : remise hors borne", () => {
   it("remise 150 : aria-invalid, message relié, étape 3 refusée", () => {
     render(<Hote initial={etatT3()} vue="b" />);
     const champ = screen.getAllByLabelText(/Remise pour/)[0] as HTMLInputElement;
@@ -318,16 +291,5 @@ describe("E15 : remise et indemnité hors borne", () => {
       /entre 0 et 100/,
     );
     expect(controlerEtape(etat(), 3).join(" ")).toMatch(/remise/i);
-  });
-
-  it("indemnité illisible ou > 100 : message visible et étape refusée", () => {
-    render(<Hote initial={etatT3()} vue="b" />);
-    const champ = screen.getByLabelText(/Indemnité de sortie/) as HTMLInputElement;
-    fireEvent.change(champ, { target: { value: "abc" } });
-    expect(champ.getAttribute("aria-invalid")).toBe("true");
-    expect(screen.getAllByRole("alert").length).toBeGreaterThan(0);
-    expect(controlerEtape(etat(), 3).join(" ")).toMatch(/Indemnité/);
-    fireEvent.change(champ, { target: { value: "120" } });
-    expect(controlerEtape(etat(), 3).join(" ")).toMatch(/entre 0 et 100/);
   });
 });

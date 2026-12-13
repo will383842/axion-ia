@@ -341,8 +341,8 @@ export function VilleEcosystemeLocal({ ville, isFr, verticale }: VilleEcosysteme
             </ul>
             <p className="text-fg-muted mt-4 max-w-3xl text-xs leading-relaxed">
               {isFr
-                ? "Mention informative de l'écosystème local. Axion-IA n'a aucune relation commerciale, partenariat ou certification avec ces institutions."
-                : "Informative mention of the local ecosystem. Axion-IA has no commercial relationship, partnership, or certification with these institutions."}
+                ? "Mention informative de l'écosystème local. Axion-IA.com n'a aucune relation commerciale, partenariat ou certification avec ces institutions."
+                : "Informative mention of the local ecosystem. Axion-IA.com has no commercial relationship, partnership, or certification with these institutions."}
             </p>
           </div>
         ) : null}

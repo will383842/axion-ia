@@ -9,7 +9,6 @@
  * - Choisir une offre renseigne l'intitulé ET le PU HT depuis pricing.ts (SSOT),
  *   sauf quand aucun prix FERME n'est dérivable (offre « sur devis », fourchette,
  *   prix « à partir de », paliers d'effectif) : on ne pré-remplit RIEN, jamais 0.
- * - Financement suggéré + options OPCO si sélectionné.
  * - Mention TVA affichée en lecture seule, dérivée de `qualiopi.regime_tva`.
  * - Date de validité auto (+30 j) — affiché en informatif.
  * - Appelle `createDevisAction` puis redirige vers `/[basePath]/[id]`.
@@ -27,6 +26,16 @@ import {
 } from "@/components/admin/qualiopi/devis-formules/saisie";
 import { DevisFormulesPanel } from "./DevisFormulesPanel";
 import { BandeauAttributionPartners } from "./BandeauAttributionPartners";
+import type { LigneFormulaire } from "./devis-edition-lignes";
+import {
+  avecGarantieJourneeIa,
+  CONDITIONS_PARTICULIERES_LIGNES_MAX,
+  CONDITIONS_PARTICULIERES_MAX,
+  MESSAGE_CONDITIONS_PARTICULIERES_LIGNES,
+  motsSensiblesTrouves,
+  nombreDeLignes,
+  normaliserConditionsParticulieres,
+} from "@/server/qualiopi/devis/conditions-particulieres";
 import type { ActiviteFacturation } from "../../../../prisma/generated/client";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -80,6 +89,24 @@ export interface DevisFormProps {
    * `qualiopi.devis_formules.actif` est allumé. Absent = formulaire inchangé.
    */
   formules?: { textes: TexteCopie[]; tvaStandardPct: number };
+  /**
+   * Mode ÉDITION d'un brouillon classique (écran `/corriger`). Absent = écran de création,
+   * inchangé. Présent : client verrouillé, mode formules masqué, l'enregistrement appelle
+   * `modifierDevisClassiqueBrouillonAction` (jamais `createDevisAction`).
+   */
+  edition?: {
+    devisId: string;
+    /** `updatedAt` (ISO) lu au chargement : la version que l'on croit modifier. */
+    attenduMajLe: string;
+    lignes: LigneFormulaire[];
+    activite: ActiviteFacturation | null;
+    /** Référence client : non éditable ici, transmise à l'identique. */
+    refClient: string | null;
+    /** Conditions particulières enregistrées (pré-remplissage) ; `null` = aucune. */
+    conditionsParticulieres: string | null;
+    /** Colonne `Devis.journeeIa` : la case « Journée IA » (source de vérité). */
+    journeeIa?: boolean;
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -111,25 +138,6 @@ interface Ligne {
    */
   designationDepuisOffre: boolean;
 }
-
-type FinancementSuggere = "direct" | "opco" | "cpf" | "france_travail" | "";
-type ModaliteOpco = "intra" | "inter_presentiel" | "inter_distanciel" | "";
-
-const FINANCEMENT_OPTIONS: Array<{ value: FinancementSuggere; label: string }> = [
-  { value: "", label: "— Aucun —" },
-  { value: "direct", label: "Direct (entreprise)" },
-  { value: "opco", label: "OPCO" },
-  // CPF retiré (2026-07-04) — Axion-IA non habilité CPF (sélection interdite).
-  // Enum + labels BPF conservés ailleurs pour l'intégrité des données existantes.
-  { value: "france_travail", label: "France Travail" },
-];
-
-const MODALITE_OPCO_OPTIONS: Array<{ value: ModaliteOpco; label: string }> = [
-  { value: "", label: "— Choisir —" },
-  { value: "intra", label: "Intra" },
-  { value: "inter_presentiel", label: "Inter présentiel" },
-  { value: "inter_distanciel", label: "Inter distanciel" },
-];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -190,6 +198,7 @@ export function DevisForm({
   defaultClientId,
   projetId,
   formules,
+  edition,
 }: DevisFormProps): React.ReactElement {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -215,8 +224,9 @@ export function DevisForm({
     };
   }, [clientId]);
   const bandeauAffiche = bandeau !== null && bandeau.clientId === clientId ? bandeau.texte : null;
-  const [lignes, setLignes] = useState<Ligne[]>([emptyLigne()]);
-  const [financementSuggere, setFinancementSuggere] = useState<FinancementSuggere>("");
+  const [lignes, setLignes] = useState<Ligne[]>(
+    edition !== undefined ? edition.lignes : [emptyLigne()],
+  );
   // 🔴 L'ACTIVITÉ n'était pas demandée, et son absence cassait TROIS choses :
   //   · `genererFactureDepuisDevisAction` REFUSE un devis sans activité — la
   //     chaîne devis → facture était rompue à son maillon central ;
@@ -225,13 +235,17 @@ export function DevisForm({
   //     opposée aux lignes d'un audit ou d'un site web ;
   //   · le PDF n'affichait pas `activiteLabel`.
   // L'action l'acceptait depuis toujours ; seul le formulaire ne la posait pas.
-  const [activite, setActivite] = useState<ActiviteFacturation | "">("");
-  const [nbParticipants, setNbParticipants] = useState<string>("");
-  const [dureeHeures, setDureeHeures] = useState<string>("");
-  const [modaliteOpco, setModaliteOpco] = useState<ModaliteOpco>("");
-  const [enveloppeRestante, setEnveloppeRestante] = useState<string>("");
-  // Lot OPCO A7d : choisit le barème et l'année civile de l'enveloppe.
-  const [dateDebutSession, setDateDebutSession] = useState<string>("");
+  const [activite, setActivite] = useState<ActiviteFacturation | "">(edition?.activite ?? "");
+  // Conditions particulières (devis classique) : texte simple, imprimé tel quel sur le devis.
+  // Journée IA : la colonne fait foi ; le paragraphe imprimé est retiré du champ libre (le
+  // serveur le remet à l'enregistrement), pour qu'il ne s'affiche pas deux fois.
+  const [journeeIa, setJourneeIa] = useState(edition?.journeeIa === true);
+  const [conditionsParticulieres, setConditionsParticulieres] = useState(
+    edition?.journeeIa === true
+      ? (avecGarantieJourneeIa(edition.conditionsParticulieres, false) ?? "")
+      : (edition?.conditionsParticulieres ?? ""),
+  );
+  const motsSensibles = motsSensiblesTrouves(conditionsParticulieres);
 
   // Mode formules (interrupteur allumé seulement) : activité implémentation ou site web.
   const [modeFormules, setModeFormules] = useState(false);
@@ -239,7 +253,6 @@ export function DevisForm({
     saisieVide(formules?.tvaStandardPct),
   );
 
-  const showOpco = financementSuggere === "opco" && !modeFormules;
   const total = totalHtCents(lignes);
 
   // ── Lignes helpers ──
@@ -372,6 +385,53 @@ export function DevisForm({
       return;
     }
 
+    // Même contrôle que le serveur, sur le texte NORMALISÉ (le serveur le refuserait de toute façon).
+    const texteNormalise = normaliserConditionsParticulieres(conditionsParticulieres);
+    // Ce qui sera imprimé : le texte saisi PLUS le paragraphe de la garantie quand la case est cochée.
+    const texteImprime = avecGarantieJourneeIa(texteNormalise, journeeIa);
+    if (
+      texteImprime !== null &&
+      (texteImprime.length > CONDITIONS_PARTICULIERES_MAX ||
+        nombreDeLignes(texteImprime) > CONDITIONS_PARTICULIERES_LIGNES_MAX)
+    ) {
+      setError(
+        texteImprime.length > CONDITIONS_PARTICULIERES_MAX
+          ? "Les conditions particulières sont trop longues pour y ajouter la garantie de remboursement de la Journée IA (4 000 caractères et 80 lignes au plus)."
+          : MESSAGE_CONDITIONS_PARTICULIERES_LIGNES,
+      );
+      return;
+    }
+
+    if (edition !== undefined) {
+      startTransition(async () => {
+        // Import à l'appel : l'écran de création (sans `edition`) ne charge rien de plus.
+        const { modifierDevisClassiqueBrouillonAction } =
+          await import("@/server/actions/qualiopi/devis-classique-modifier");
+        const result = await modifierDevisClassiqueBrouillonAction({
+          id: edition.devisId,
+          attenduMajLe: edition.attenduMajLe,
+          input: {
+            clientId,
+            lignes: parsedLignes,
+            ...(activite !== "" ? { activite } : {}),
+            // Non éditable ici : transmis à l'identique (sinon l'action le remettrait à null).
+            ...(edition.refClient !== null ? { refClient: edition.refClient } : {}),
+            // En édition la clé est TOUJOURS envoyée : `null` efface le texte vidé. Le
+            // financement n'est volontairement PAS envoyé : clé absente = champs intacts.
+            conditionsParticulieres:
+              conditionsParticulieres.trim() === "" ? null : conditionsParticulieres,
+            journeeIa,
+          },
+        });
+        if ("error" in result) {
+          setError(result.error);
+        } else {
+          router.push(`${basePath}/${edition.devisId}`);
+        }
+      });
+      return;
+    }
+
     startTransition(async () => {
       const result = await createDevisAction({
         clientId,
@@ -380,18 +440,8 @@ export function DevisForm({
         // (même garde que VenteWizard ; l'action le revérifie côté serveur).
         ...(projetId !== undefined && clientId === defaultClientId ? { projetId } : {}),
         ...(activite !== "" ? { activite } : {}),
-        ...(financementSuggere !== "" ? { financementSuggere } : {}),
-        ...(showOpco && nbParticipants !== ""
-          ? { nbParticipants: parseInt(nbParticipants, 10) }
-          : {}),
-        ...(showOpco && dureeHeures !== "" ? { dureeHeures: parseFloat(dureeHeures) } : {}),
-        ...(showOpco && modaliteOpco !== "" ? { modaliteOpco } : {}),
-        ...(showOpco && enveloppeRestante !== ""
-          ? { opcoEnveloppeRestanteCents: Math.round(parseFloat(enveloppeRestante) * 100) }
-          : {}),
-        ...(showOpco && dateDebutSession !== ""
-          ? { dateDebutSessionPrevue: dateDebutSession }
-          : {}),
+        ...(conditionsParticulieres.trim() !== "" ? { conditionsParticulieres } : {}),
+        ...(journeeIa ? { journeeIa: true } : {}),
       });
 
       if ("error" in result) {
@@ -423,7 +473,20 @@ export function DevisForm({
           <label className={labelCls} htmlFor="devis-client">
             Client <span className="text-[color:var(--color-admin-error)]">*</span>
           </label>
-          {clients.length === 0 ? (
+          {edition !== undefined ? (
+            <p
+              data-testid="client-verrouille"
+              className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]"
+            >
+              {(() => {
+                const c = clients.find((x) => x.id === clientId);
+                return c !== undefined ? `${c.numero} — ${c.raisonSociale}` : clientId;
+              })()}{" "}
+              <span className="text-[color:var(--color-admin-fg-muted)]">
+                (le client d&apos;un devis ne se change pas)
+              </span>
+            </p>
+          ) : clients.length === 0 ? (
             <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-warning)]">
               Aucun client dans le CRM. Créez un client avant de créer un devis.
             </p>
@@ -448,7 +511,7 @@ export function DevisForm({
         </div>
       </section>
 
-      {formules !== undefined ? (
+      {formules !== undefined && edition === undefined ? (
         <section className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-5)]">
           <label className="flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] font-semibold">
             <input
@@ -557,7 +620,9 @@ export function DevisForm({
                     onChange={(e) => updateLigne(idx, "quantite", e.target.value)}
                     disabled={isPending}
                     min="0.01"
-                    step="0.01"
+                    // Édition : une quantité stockée à plus de deux décimales ne doit pas bloquer
+                    // l'enregistrement côté navigateur. Création : strictement inchangé.
+                    step={edition !== undefined ? "any" : "0.01"}
                     required
                     className={inputCls}
                   />
@@ -625,11 +690,11 @@ export function DevisForm({
         </section>
       ) : null}
 
-      {/* ── Financement ── */}
+      {/* ── Activité ── */}
       {!modeFormules ? (
         <section className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-5)]">
           <h2 className="mb-[var(--space-admin-4)] text-[length:var(--text-admin-base)] font-semibold text-[color:var(--color-admin-fg)]">
-            Financement
+            Activité
           </h2>
 
           <div className="grid grid-cols-1 gap-[var(--space-admin-4)] sm:grid-cols-2">
@@ -656,114 +721,53 @@ export function DevisForm({
                 elle, le devis ne pourra pas être facturé.
               </p>
             </div>
+          </div>
+        </section>
+      ) : null}
 
-            <div className={fieldCls}>
-              <label className={labelCls} htmlFor="devis-financement">
-                Financement suggéré
-              </label>
-              <select
-                id="devis-financement"
-                value={financementSuggere}
-                onChange={(e) => setFinancementSuggere(e.target.value as FinancementSuggere)}
+      {/* ── Conditions particulières (devis classique, pas en mode formules) ── */}
+      {!modeFormules ? (
+        <section className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-5)]">
+          <div className={fieldCls}>
+            <label className={labelCls} htmlFor="devis-conditions-particulieres">
+              Conditions particulières (facultatif)
+            </label>
+            <textarea
+              id="devis-conditions-particulieres"
+              value={conditionsParticulieres}
+              onChange={(e) => setConditionsParticulieres(e.target.value)}
+              maxLength={CONDITIONS_PARTICULIERES_MAX}
+              rows={6}
+              disabled={isPending}
+              className={inputCls}
+            />
+            <p className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
+              Texte simple, imprimé tel quel sur le devis, au-dessus du renvoi aux conditions
+              générales.
+            </p>
+            <p
+              className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)] tabular-nums"
+              aria-live="polite"
+            >
+              {`${(avecGarantieJourneeIa(conditionsParticulieres, journeeIa) ?? "").length} / ${CONDITIONS_PARTICULIERES_MAX}`}
+            </p>
+            <label className="flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
+              <input
+                type="checkbox"
+                checked={journeeIa}
+                onChange={(e) => setJourneeIa(e.target.checked)}
                 disabled={isPending}
-                className={selectCls}
+              />
+              Journée IA : imprimer la garantie de remboursement (CGV art. 47.10)
+            </label>
+            {motsSensibles.map((mot) => (
+              <p
+                key={mot}
+                className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-warning)]"
               >
-                {FINANCEMENT_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* OPCO — champs complémentaires */}
-            {showOpco && (
-              <>
-                <div className={fieldCls}>
-                  <label className={labelCls} htmlFor="devis-opco-modalite">
-                    Modalité OPCO
-                  </label>
-                  <select
-                    id="devis-opco-modalite"
-                    value={modaliteOpco}
-                    onChange={(e) => setModaliteOpco(e.target.value as ModaliteOpco)}
-                    disabled={isPending}
-                    className={selectCls}
-                  >
-                    {MODALITE_OPCO_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className={fieldCls}>
-                  <label className={labelCls} htmlFor="devis-opco-participants">
-                    Nb. stagiaires
-                  </label>
-                  <input
-                    id="devis-opco-participants"
-                    type="number"
-                    value={nbParticipants}
-                    onChange={(e) => setNbParticipants(e.target.value)}
-                    disabled={isPending}
-                    min="1"
-                    step="1"
-                    placeholder="Ex. 8"
-                    className={inputCls}
-                  />
-                </div>
-
-                <div className={fieldCls}>
-                  <label className={labelCls} htmlFor="devis-opco-duree">
-                    Durée (heures)
-                  </label>
-                  <input
-                    id="devis-opco-duree"
-                    type="number"
-                    value={dureeHeures}
-                    onChange={(e) => setDureeHeures(e.target.value)}
-                    disabled={isPending}
-                    min="0.5"
-                    step="0.5"
-                    placeholder="Ex. 14"
-                    className={inputCls}
-                  />
-                </div>
-
-                <div className={fieldCls}>
-                  <label className={labelCls} htmlFor="devis-opco-enveloppe">
-                    Enveloppe OPCO restante (€, optionnel)
-                  </label>
-                  <input
-                    id="devis-opco-enveloppe"
-                    type="number"
-                    value={enveloppeRestante}
-                    onChange={(e) => setEnveloppeRestante(e.target.value)}
-                    disabled={isPending}
-                    min="0"
-                    step="0.01"
-                    placeholder="Défaut : plafond annuel moins ce que l'OPCO a déjà pris en charge"
-                    className={inputCls}
-                  />
-                </div>
-
-                <div className={fieldCls}>
-                  <label className={labelCls} htmlFor="devis-opco-debut-session">
-                    Début prévu de la session (optionnel)
-                  </label>
-                  <input
-                    id="devis-opco-debut-session"
-                    type="date"
-                    value={dateDebutSession}
-                    onChange={(e) => setDateDebutSession(e.target.value)}
-                    disabled={isPending}
-                    className={inputCls}
-                  />
-                </div>
-              </>
-            )}
+                {`Ce texte contient « ${mot} » : ce mot ne doit pas figurer sur un devis pour le moment.`}
+              </p>
+            ))}
           </div>
         </section>
       ) : null}
@@ -772,9 +776,9 @@ export function DevisForm({
       <section className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-surface)] p-[var(--space-admin-4)]">
         <p className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
           <span className="font-semibold tracking-wide uppercase">Mention TVA</span> — appliquée
-          selon le régime configuré (Qualiopi → Configuration → Régime de TVA) ; le devis porte la
-          mention correspondante. La date de validité sera fixée automatiquement à 30 jours à
-          compter de la création du devis.
+          selon le régime configuré (Formations & prestations → Réglages formations → Régime de TVA
+          (facturation)) ; le devis porte la mention correspondante. La date de validité sera fixée
+          automatiquement à 30 jours à compter de la création du devis.
         </p>
       </section>
 
@@ -790,7 +794,13 @@ export function DevisForm({
 
       <div className="flex flex-wrap gap-[var(--space-admin-3)]">
         <button type="submit" disabled={isPending || clients.length === 0} className="admin-button">
-          {isPending ? "Création…" : "Créer le devis"}
+          {edition !== undefined
+            ? isPending
+              ? "Enregistrement…"
+              : "Enregistrer le brouillon"
+            : isPending
+              ? "Création…"
+              : "Créer le devis"}
         </button>
       </div>
     </form>

@@ -26,7 +26,13 @@
  *   1. la personne de la fiche qui a DÉJÀ cette adresse (une DAF connue ne se
  *      duplique pas) ;
  *   2. sinon le contact de facturation actuel, si le nom est le même (ou non
- *      transmis) : on lui ajoute l'adresse ;
+ *      transmis) : on lui ajoute l'adresse. « Le même » = même nom
+ *      normalisé (casse, accents, espaces) ; avec `nomCorrige` SEULEMENT, l'ordre
+ *      des mots est ignoré (« DUPONT Anne » = « Anne Dupont »). Limite : sans
+ *      ce drapeau, « Martin Thomas » et « Thomas Martin » restent deux
+ *      personnes. Avec `nomCorrige` (« Modifier la fiche »), un nom différent SANS adresse
+ *      transmise est lu comme une correction : la personne actuelle est
+ *      renommée, elle garde téléphone et adresses, rien n'est créé ;
  *   3. sinon une nouvelle personne, et l'ancien contact garde sa fiche de
  *      personne (il n'est plus « de facturation », il n'est pas supprimé).
  *
@@ -51,9 +57,22 @@ export interface ContactFacturationEntree {
   readonly email?: string | null;
   readonly telephone?: string | null;
   readonly fonction?: string | null;
+  /** « madame » | « monsieur » (validée par l'appelant) ; jamais déduite du nom. */
+  readonly civilite?: string | null;
+  readonly prenom?: string | null;
+  readonly nomFamille?: string | null;
   /** Origine d'une personne CRÉÉE par cet appel. Défaut : `saisie`. */
   readonly origine?: ContactOrigine;
   readonly parAdminId?: string | null;
+  /**
+   * Le nom transmis CORRIGE celui de la personne actuelle (écran « Modifier la
+   * fiche », qui n'envoie que les champs modifiés, donc pas l'adresse). Sans
+   * adresse transmise, la personne actuelle est renommée au lieu d'être
+   * remplacée. Avec une adresse nouvelle, une nouvelle personne est toujours
+   * créée. Défaut : `false` (porte de création, `creer-prospect`, tour de
+   * France, reprise : inchangés).
+   */
+  readonly nomCorrige?: boolean;
 }
 
 export interface ContactFacturationResultat {
@@ -70,8 +89,22 @@ function texteOuNull(v: string | null | undefined): string | null | undefined {
   return t === "" ? null : t;
 }
 
-/** Même personne ? Comparaison sur le nom normalisé (casse, accents, espaces). */
-function memeNom(a: string, b: string): boolean {
+/** Mots du nom normalisé, triés : « DUPONT Anne » et « Anne Dupont » coïncident. */
+function motsTries(x: string): string {
+  return normaliserNom(x).split(" ").sort().join(" ");
+}
+
+/**
+ * Même personne ? Nom normalisé (casse, accents, espaces). L'ordre des mots
+ * n'est ignoré QUE si `ordreLibre` (drapeau `nomCorrige`, écran « Modifier la
+ * fiche ») : ailleurs, « Martin Thomas » et « Thomas Martin » restent deux
+ * personnes.
+ */
+function memeNom(a: string, b: string, ordreLibre: boolean): boolean {
+  if (ordreLibre) {
+    const na = motsTries(a);
+    return na !== "" && na === motsTries(b);
+  }
   const na = normaliserNom(a);
   return na !== "" && na === normaliserNom(b);
 }
@@ -83,13 +116,24 @@ function memeNom(a: string, b: string): boolean {
 // « Nom à compléter », quel que soit le bouton.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const PERSONNE_CHOISIE = { id: true, nom: true, telephone: true, fonction: true } as const;
+const PERSONNE_CHOISIE = {
+  id: true,
+  nom: true,
+  telephone: true,
+  fonction: true,
+  civilite: true,
+  prenom: true,
+  nomFamille: true,
+} as const;
 
 export interface PersonneTrouvee {
   readonly id: string;
   readonly nom: string;
   readonly telephone: string | null;
   readonly fonction: string | null;
+  readonly civilite?: string | null;
+  readonly prenom?: string | null;
+  readonly nomFamille?: string | null;
 }
 
 export interface PersonneACreer {
@@ -106,7 +150,11 @@ export interface PersonneACreer {
 
 type TxPersonnes = Pick<Prisma.TransactionClient, "clientContact" | "clientContactAdresse">;
 
-/** La personne de CETTE fiche qui porte déjà cette adresse (empreinte), ou `null`. */
+/**
+ * La personne de CETTE fiche qui porte déjà cette adresse (empreinte), ou `null`.
+ * Plan 39-4 : une adresse neutralisée (`effaceLe`) n'identifie plus personne — une personne
+ * effacée qui revient avec le même e-mail est une NOUVELLE personne, jamais « Personne effacée ».
+ */
 async function personneParAdresse(
   tx: TxPersonnes,
   clientId: string,
@@ -114,7 +162,7 @@ async function personneParAdresse(
 ): Promise<PersonneTrouvee | null> {
   if (emailHash === null) return null;
   return tx.clientContact.findFirst({
-    where: { clientId, adresses: { some: { emailHash } } },
+    where: { clientId, adresses: { some: { emailHash, effaceLe: null } } },
     select: PERSONNE_CHOISIE,
   });
 }
@@ -162,6 +210,21 @@ export async function definirContactFacturation(
   const nom = texteOuNull(entree.nom);
   const telephone = texteOuNull(entree.telephone);
   const fonction = texteOuNull(entree.fonction);
+  // Seules « madame » et « monsieur » sont admises : toute autre valeur est écrite null.
+  const civiliteBrute = texteOuNull(entree.civilite);
+  const civilite =
+    civiliteBrute === undefined
+      ? undefined
+      : civiliteBrute === "madame" || civiliteBrute === "monsieur"
+        ? civiliteBrute
+        : null;
+  const prenom = texteOuNull(entree.prenom);
+  const nomFamille = texteOuNull(entree.nomFamille);
+  const identite = {
+    ...(civilite !== undefined ? { civilite } : {}),
+    ...(prenom !== undefined ? { prenom } : {}),
+    ...(nomFamille !== undefined ? { nomFamille } : {}),
+  };
   const emailBrut = texteOuNull(entree.email);
   const email = typeof emailBrut === "string" ? normalizeEmail(emailBrut) : emailBrut;
   const emailHash = typeof email === "string" ? hashEmailForLookup(email) : null;
@@ -173,6 +236,9 @@ export async function definirContactFacturation(
       contactEmail: true,
       contactTelephone: true,
       contactFonction: true,
+      contactCivilite: true,
+      contactPrenom: true,
+      contactNomFamille: true,
     },
   });
   if (fiche === null) throw new Error("contact de facturation : fiche client introuvable");
@@ -185,14 +251,32 @@ export async function definirContactFacturation(
   // 1. La personne qui porte déjà cette adresse sur CETTE fiche.
   const parAdresse = await personneParAdresse(tx, entree.clientId, emailHash);
 
+  // Plan 39-4 : le contact actuel dont l'adresse (même empreinte) est neutralisée est une
+  // personne EFFACÉE : on ne lui repose pas l'adresse, la nouvelle personne est créée (autre
+  // `contactId`, donc aucune collision avec `@@unique([contactId, emailHash])`, rien n'est supprimé).
+  const actuelEfface =
+    actuel !== null &&
+    emailHash !== null &&
+    (await tx.clientContactAdresse.findFirst({
+      where: { contactId: actuel.id, emailHash, effaceLe: { not: null } },
+      select: { id: true },
+    })) !== null;
+
   // 2. Le contact actuel, si c'est la même personne (ou si le nom n'est pas transmis).
   const actuelConvient =
     actuel !== null &&
+    !actuelEfface &&
     (nom === undefined ||
       nom === null ||
       actuel.nom === NOM_A_COMPLETER ||
-      memeNom(nom, actuel.nom));
-  let cible = parAdresse ?? (actuelConvient ? actuel : null);
+      memeNom(nom, actuel.nom, entree.nomCorrige === true));
+  // Correction de nom sans adresse : la même personne, renommée (chemin de mise à jour).
+  const correction =
+    entree.nomCorrige === true &&
+    parAdresse === null &&
+    actuel !== null &&
+    (email === undefined || email === null);
+  let cible = parAdresse ?? (actuelConvient || correction ? actuel : null);
 
   // Rien à écrire : ni personne connue, ni nom, ni adresse.
   const nomACreer = typeof nom === "string" ? nom : (fiche.contactNom ?? null);
@@ -206,6 +290,9 @@ export async function definirContactFacturation(
       ...(nom === null ? { contactNom: null } : {}),
       ...(telephone !== undefined ? { contactTelephone: telephone } : {}),
       ...(fonction !== undefined ? { contactFonction: fonction } : {}),
+      ...(civilite !== undefined ? { contactCivilite: civilite } : {}),
+      ...(prenom !== undefined ? { contactPrenom: prenom } : {}),
+      ...(nomFamille !== undefined ? { contactNomFamille: nomFamille } : {}),
     };
     if (Object.keys(copie).length > 0) {
       await tx.client.update({ where: { id: entree.clientId }, data: copie });
@@ -240,6 +327,29 @@ export async function definirContactFacturation(
       estContactFacturation: true,
       creeParId: entree.parAdminId ?? null,
     }));
+    // La personne créée par le chemin unique : on y pose l'identité de salutation.
+    // Première personne de la fiche : pour chaque champ non transmis, elle reprend
+    // celui de la fiche (comme `fonction` et `telephone`). Une personne qui en
+    // REMPLACE une autre n'hérite jamais de l'identité de l'ancienne.
+    const reprise = actuel === null;
+    const identiteCreation = {
+      civilite:
+        civilite !== undefined ? civilite : reprise ? (fiche.contactCivilite ?? null) : null,
+      prenom: prenom !== undefined ? prenom : reprise ? (fiche.contactPrenom ?? null) : null,
+      nomFamille:
+        nomFamille !== undefined ? nomFamille : reprise ? (fiche.contactNomFamille ?? null) : null,
+    };
+    if (
+      identiteCreation.civilite !== null ||
+      identiteCreation.prenom !== null ||
+      identiteCreation.nomFamille !== null
+    ) {
+      cible = await tx.clientContact.update({
+        where: { id: cible.id },
+        data: identiteCreation,
+        select: PERSONNE_CHOISIE,
+      });
+    }
   } else {
     cible = await tx.clientContact.update({
       where: { id: cible.id },
@@ -248,15 +358,17 @@ export async function definirContactFacturation(
         ...(typeof nom === "string" && nom !== cible.nom ? { nom } : {}),
         ...(telephone !== undefined ? { telephone } : {}),
         ...(fonction !== undefined ? { fonction } : {}),
+        ...identite,
       },
-      select: { id: true, nom: true, telephone: true, fonction: true },
+      select: PERSONNE_CHOISIE,
     });
   }
-
   // L'adresse : ajoutée si elle manque, retirée si on l'efface.
   if (typeof email === "string" && emailHash !== null) {
     const connue = await tx.clientContactAdresse.findFirst({
-      where: { contactId: cible.id, emailHash },
+      // Une ligne neutralisée n'est pas « connue » (plan 39-4). `cible` n'est jamais la personne
+      // effacée de cette empreinte (cf. `actuelEfface`) : pas de collision d'unicité.
+      where: { contactId: cible.id, emailHash, effaceLe: null },
       select: { id: true },
     });
     if (connue === null) {
@@ -280,6 +392,9 @@ export async function definirContactFacturation(
       contactNom: cible.nom === NOM_A_COMPLETER ? null : cible.nom,
       contactTelephone: cible.telephone,
       contactFonction: cible.fonction,
+      contactCivilite: cible.civilite ?? null,
+      contactPrenom: cible.prenom ?? null,
+      contactNomFamille: cible.nomFamille ?? null,
       ...(email !== undefined ? { contactEmail: email } : {}),
     },
   });

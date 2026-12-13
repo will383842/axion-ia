@@ -24,6 +24,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "scripts": {
+    "contenu:plan-365": "node scripts/contenu/plan-365-vers-ts.mjs",
     "dev": "next dev",
     "dev:fresh": "kill-port 3000 3001 && rm -rf .next && next dev",
     "dev:kill": "kill-port 3000 3001 3002",
@@ -63,11 +64,15 @@
     "content-gen:seed-templates": "tsx prisma/seeds/content-gen/seed-campaign-templates-standalone.ts",
     "content-gen:seed-cities": "tsx prisma/seeds/cities/seed-cities.ts",
     "db:seed:cities-order": "tsx scripts/seed-city-generation-order.ts",
+    "galerie:retirer-mise-en-situation": "tsx prisma/seeds/image-bank/retirer-mise-en-situation.run.ts",
     "content-gen:seed-kb": "tsx prisma/seeds/content-gen/seed-kb-facts.run.ts",
+    "photos-fondateur:publier": "tsx prisma/seeds/image-bank/publier-photos-fondateur.run.ts",
     "content-gen:seed-keywords": "tsx prisma/seeds/content-gen/seed-keywords.ts",
     "content-gen:map-intents": "tsx prisma/seeds/content-gen/map-keywords-intents.ts",
     "content-gen:backfill-embeddings": "tsx src/scripts/backfill-embeddings.ts",
     "content-gen:isolation-check": "tsx scripts/content-gen/isolation-check.ts",
+    "villes:rapport": "tsx scripts/content-gen/villes-rapport.ts",
+    "villes:publiables": "tsx scripts/content-gen/gen-villes-publiables.ts",
     "content-gen:check-prod-env": "bash scripts/content-gen/check-prod-env.sh",
     "image-bank:seed": "tsx prisma/seeds/image-bank/index.ts",
     "image-bank:isolation-check": "tsx scripts/image-bank/isolation-check.ts",
@@ -104,6 +109,8 @@
     "contrast:check": "tsx scripts/check-contrast.ts",
     "radius:check": "tsx scripts/check-radius.ts",
     "bundle:check": "node scripts/ci/bundle-check.mjs",
+    "bundle:apporteur": "node scripts/ci/verifie-plafonds-apporteur.mjs",
+    "pre-pr": "bash scripts/ci/pre-pr.sh",
     "mcp:manifeste": "tsx scripts/mcp/ecrire-manifeste.ts",
     "mcp:fixtures": "tsx scripts/mcp/ecrire-fixtures-max.ts",
     "partners:fixtures": "tsx scripts/partners/fixtures.ts",
@@ -169,6 +176,7 @@
     "cronstrue": "^3.24.0",
     "dompurify": "3.4.14",
     "fast-xml-parser": "^5.11.0",
+    "heic-convert": "2.1.0",
     "ioredis": "^5.11.1",
     "jsdom": "^25.0.1",
     "jszip": "^3.10.1",
@@ -185,6 +193,7 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-hook-form": "^7.85.0",
+    "satori": "0.25.0",
     "sharp": "^0.35.0",
     "simple-icons": "^16.28.0",
     "sonner": "^2.0.8",
@@ -245,7 +254,7 @@
       "prettier --write"
     ]
   },
-  "_size_limit_doctrine": "Sprint S6.3 P1-6 (2026-05-15) — refactor multi-bucket aligné AGENTS.md. 75 KB gz/route (cible interne stricte), 110 KB sur /appel (iframe Calendly client-heavy, ADR exception). Per-route strict path-matching n'est pas supporté nativement par size-limit (les page-*.js sont sommés sur tout le glob) ; on contrôle donc le shell partagé + les pages standard via globs séparés, et Lighthouse CI gate-b reste l'autorité finale pour les seuils per-route LCP/INP/CLS. ⚠️ 2026-08-15 (audit GEO/AEO E2E, GEO-025) : les trois globs /reserver étaient MORTS depuis la suppression de la page le 2026-06-26 (Will) — size-limit ne mesurait donc RIEN sur l'exception de budget, et /appel, la vraie page à iframe Calendly, tombait dans le bucket 'Pages standard' à 75 KB au lieu des 110 KB promis par AGENTS.md. Verrou : tests/unit/ci/size-limit-buckets.spec.ts refuse tout glob nommant une route qui n'existe plus. 🟢 2026-08-24 : l'étape « Poids du bundle » N'EST PLUS en continue-on-error — elle BLOQUE. Le bucket « Shell partagé » porte un CLIQUET à 138 KB calé sur la mesure (135,75 kB, run 32701301987) tandis que sa CIBLE de 100 KB reste écrite dans son nom ; les cinq autres buckets étaient déjà verts, l'étape est donc devenue bloquante en passant. Abaisser le cliquet se fait APRÈS le travail de réduction. Verrou : tests/unit/ci/poids-du-bundle-garde-vraiment.spec.ts. 🔴 2026-08-24 — DEUX AFFIRMATIONS DE CE TEXTE ÉTAIENT FAUSSES. (1) « Lighthouse CI gate-b reste l'autorité finale pour les seuils per-route » : Lighthouse ne l'a jamais exercée — il échouait sur 11 URL sur 11 en mesurant le runner, pendant que le lhci post-deploy passait propre sur la prod (run 32666732630 vs 32668725236) — et le step est RETIRÉ de ci.yml depuis. (2) Le bucket qui somme s'appelait « page chunks individuels » et portait 75 KB, soit un budget PAR ROUTE comparé à une SOMME : 654 KB mesurés, impossible à passer, et muet sur chaque route. Il s'appelle désormais « SOMME … cliquet anti-croissance » avec une limite de 700 KB, calée sur la mesure : il attrape une PR qui alourdit, il ne prétend plus rien sur une route. ⛔ CONSÉQUENCE À CONNAÎTRE : le First Load JS PAR ROUTE (≤ 75 KB gz, AGENTS.md) n'est mesuré par AUCUNE gate. Il se mesure à la main, cf. AGENTS.md. ⚠️ Le SHELL PARTAGÉ est réellement dépassé : 135,75 kB mesurés pour une cible de 100 KB — dette assumée, encadrée par le cliquet à 138 KB. 2026-11-11 — cliquet du shell relevé de 138 à 139 KB (accord de Williams du 11/11/2026, mesure 137,9 à 138,1 kB sur main), cf. docs/adr/0075-cliquet-shell-partage-releve-a-139-kb.md ; le cliquet ne doit plus monter sans réduction.",
+  "_size_limit_doctrine": "Sprint S6.3 P1-6 (2026-05-15) — refactor multi-bucket aligné AGENTS.md. 75 KB gz/route (cible interne stricte), 110 KB sur /appel (iframe Calendly client-heavy, ADR exception). Per-route strict path-matching n'est pas supporté nativement par size-limit (les page-*.js sont sommés sur tout le glob) ; on contrôle donc le shell partagé + les pages standard via globs séparés, et Lighthouse CI gate-b reste l'autorité finale pour les seuils per-route LCP/INP/CLS. ⚠️ 2026-08-15 (audit GEO/AEO E2E, GEO-025) : les trois globs /reserver étaient MORTS depuis la suppression de la page le 2026-06-26 (Will) — size-limit ne mesurait donc RIEN sur l'exception de budget, et /appel, la vraie page à iframe Calendly, tombait dans le bucket 'Pages standard' à 75 KB au lieu des 110 KB promis par AGENTS.md. Verrou : tests/unit/ci/size-limit-buckets.spec.ts refuse tout glob nommant une route qui n'existe plus. 🟢 2026-08-24 : l'étape « Poids du bundle » N'EST PLUS en continue-on-error — elle BLOQUE. Le bucket « Shell partagé » porte un CLIQUET à 138 KB calé sur la mesure (135,75 kB, run 32701301987) tandis que sa CIBLE de 100 KB reste écrite dans son nom ; les cinq autres buckets étaient déjà verts, l'étape est donc devenue bloquante en passant. Abaisser le cliquet se fait APRÈS le travail de réduction. Verrou : tests/unit/ci/poids-du-bundle-garde-vraiment.spec.ts. 🔴 2026-08-24 — DEUX AFFIRMATIONS DE CE TEXTE ÉTAIENT FAUSSES. (1) « Lighthouse CI gate-b reste l'autorité finale pour les seuils per-route » : Lighthouse ne l'a jamais exercée — il échouait sur 11 URL sur 11 en mesurant le runner, pendant que le lhci post-deploy passait propre sur la prod (run 32666732630 vs 32668725236) — et le step est RETIRÉ de ci.yml depuis. (2) Le bucket qui somme s'appelait « page chunks individuels » et portait 75 KB, soit un budget PAR ROUTE comparé à une SOMME : 654 KB mesurés, impossible à passer, et muet sur chaque route. Il s'appelle désormais « SOMME … cliquet anti-croissance » avec une limite de 700 KB, calée sur la mesure : il attrape une PR qui alourdit, il ne prétend plus rien sur une route. ⛔ CONSÉQUENCE À CONNAÎTRE : le First Load JS PAR ROUTE (≤ 75 KB gz, AGENTS.md) n'est mesuré par AUCUNE gate. Il se mesure à la main, cf. AGENTS.md. ⚠️ Le SHELL PARTAGÉ est réellement dépassé : 135,75 kB mesurés pour une cible de 100 KB — dette assumée, encadrée par le cliquet à 138 KB. 2026-11-11 — cliquet du shell relevé de 138 à 139 KB (accord de Williams du 11/11/2026, mesure 137,9 à 138,1 kB sur main), cf. docs/adr/0075-cliquet-shell-partage-releve-a-139-kb.md ; le cliquet ne doit plus monter sans réduction. 2026-12-05 — cliquet PUBLIC relevé de 294 à 297 KB (PR #2992, deux pages publiques nouvelles /avis/donner et /avis/collaborateur à jeton : mesuré 295,24 kB, dépassement de 1,24 kB ; composants serveur sans JS client, 0,9 KB gz de page chunk chacune, rien de plus à retirer).",
   "_size_limit_running_note": "running:false sur chaque entrée (2026-05-29) — on ne mesure QUE la taille gz (le seuil du gate), pas le temps d'exécution JS qui exige un Chrome headless. size-limit lançait Chrome en CI et restait bloqué (« Running JS in headless Chrome » → SIGTERM Gate B). Lighthouse CI reste l'autorité perf (LCP/INP/CLS). Cf doctrine ci-dessous.",
   "_size_limit_alias_note": "2026-09-06 — les motifs `gallery/**` et `locations/**` ont ete RETIRES des buckets /galerie et /implantations. Ce sont des alias `pathnames` next-intl, reecrits au runtime : ils n'ont jamais de repertoire propre dans l'App Router, donc jamais de repertoire de chunks. Ils etaient donc incapables PAR CONSTRUCTION de correspondre a un fichier, et verts depuis le jour de leur ecriture, noyes dans un bucket dont l'autre inclusion, elle, correspondait. Detecte par `scripts/ci/bundle-check.mjs`, qui refuse desormais tout motif sans correspondance AU MOMENT DE LA MESURE. Ne pas les remettre a la re-activation du locale EN : le chemin de chunk vient de l'arborescence de fichiers, jamais du pathname localise.",
   "size-limit": [
@@ -268,9 +277,9 @@
       "running": false
     },
     {
-      "name": "Routes /apporteur/dossier (lien secret, noindex — dossier d'apporteur en ligne) — 25 KB cumulé",
+      "name": "Routes /apporteur/dossier (lien secret, noindex, hors budget des 15 pages stratégiques — page Mes commissions 100 % serveur, mesuré 26,41 kB le 26/11 ; + 2 routes serveur challenges (règlement, règlements passés), mesuré 29,03 kB le 27/11/2026) ; + section « Mon compte bancaire » et page des liens de changement de compte, mesuré 33,66 kB en CI le 27/11/2026 ; + page d'acceptation de l'avenant 2.8, mesuré 36,79 kB en CI le 28/11/2026 ; + refonte de l'espace (cadre à menu, accueil, Entreprises, Stats, Factures, Aide, Challenge, 100 % serveur), mesuré 45,69 kB en CI le 30/11/2026 ; + écran « Ma page sur le site » (formulaire client, photo réduite dans le navigateur), mesuré 50,05 kB en CI le 02/12/2026 ; + page de demande de contrat après un échange (bouton à un clic, formulaire partagé), mesuré 51,94 kB en CI le 09/12/2026 ; + questionnaire « Ma page » pas à pas (assistant, parcours, secteurs : 3 petits composants clients), mesuré 58,65 kB en CI le 10/12/2026 — 52 KB cumulé; 61 KB le 10/12/2026 : « Ma page », dates guidées (listes mois/année), aide et exemple repris sous chaque question, mesuré 59,77 kB (+1,18 kB pour ce lot) ; 65 KB le 12/12/2026 : visuels directs, Mon kit, Ma page web guidée, mesuré 63,69 kB en CI ; 77 KB le 12/12/2026 : « voir en tant que » (#3584) retire la copie console de l’espace, le code client de l’accueil (compte bancaire, lien expiré), jusque-là dans un chunk partagé avec elle hors de ce motif (13,61 kB), passe dans page-*.js de l’accueil : mesuré 75,61 kB (main 63,76 kB, même build), l’accueil charge 0,45 kB de moins ; 85 KB le 13/12/2026 : + écran « Mon adresse e-mail » et page des liens signés du changement d'adresse, mesuré 79,08 kB en CI (dépassement de 2,08 kB), marge pour le durcissement",
       "path": ".next/static/chunks/app/apporteur/**/page-*.js",
-      "limit": "25 KB",
+      "limit": "85 KB",
       "running": false
     },
     {
@@ -288,13 +297,13 @@
         "!.next/static/chunks/app/tour-france-ia/**",
         "!.next/static/chunks/app/**/[(]admin[)]/**"
       ],
-      "limit": "294 KB",
+      "limit": "297 KB",
       "running": false
     },
     {
-      "name": "SOMME des page chunks de la CONSOLE ADMIN — cliquet anti-croissance, hors budget Web Vitals (écrans authentifiés)",
+      "name": "SOMME des page chunks de la CONSOLE ADMIN — cliquet anti-croissance, hors budget Web Vitals (écrans authentifiés) — relevé de 600 à 604 KB le 27/11/2026 puis à 608 KB (main a grossi de 200 B) : nouveaux écrans challenges, mesuré 602,9 kB ; 610 KB le 27/11 au soir (PR17 console équipe éditoriale, +424 o) ; 612 KB le 27/11 au soir (écrans relevés mensuels des apporteurs, mesuré 610,19 kB) ; changement de compte bancaire des apporteurs : liste, détail et demande de la console (mesuré 610,17 kB en CI avant fusion avec main); 614 KB le 27/11/2026 (mesuré 612,22 kB en CI sur la PR du changement de compte bancaire, après fusion de main) ; 615 KB le 27/11/2026 au soir (console Collaborateurs : mesuré 614,22 kB en CI après fusion de main) ; 618 KB le 28/11/2026 (invitations au questionnaire des collaborateurs : mesuré 615,77 kB en CI) ; relevé à 619 KB le 28/11/2026 : écran porte qualité (lecture), dépassement de 306 o en CI ; 622 KB le 28/11/2026 (mesuré 619,42 kB après #2500 et #2480) ; #2494 : écran Pilotage SEO & IA (lecture) réuni à l'écran porte qualité; puis à 623 KB le 28/11/2026 (#2504, mesuré 622,02 kB) ; 624 KB le 28/11/2026 (#2479 mesurée 622,97 kB, #2504 +16 o) ; 625 KB le 28/11/2026 (C14 : écran Chaîne éditoriale en lecture seule, dépassement de 324 o en CI) ; 628 KB le 28/11/2026 (page des primes de challenge, mesuré 625,86 kB en CI) ; 629 KB le 28/11/2026 (avenant 2.8 : bloc de la fiche apporteur et envoi groupé, +1,45 kB mesuré seul en CI) ; 630 KB le 28/11/2026 (écran console « file d'attente » des apporteurs, F, mesuré 625,28 kB seul avant l'avenant) ; 631 KB le 02/12/2026 (prise en charge par la Société : écran console, mesuré 630,34 kB en CI) ; 634 KB le 02/12/2026 (page « Modèles d'e-mails » des apporteurs : mesuré 632,33 kB en CI, dépassement de 1,33 kB) ; 636 KB le 02/12/2026 (page équipe des apporteurs, PR 6 : validation de la photo et bloc de la fiche apporteur, +1,3 kB ; 638 KB le 03/12/2026 (S-7 : page de retrait des orphelins des épingles, mesuré 636,55 kB en CI, dépassement de 554 o) ; 639 KB le 03/12/2026 (emplacement photo sur la fiche apporteur : +512 o, fusionné avec main) ; 640 KB le 08/12/2026 (E10b, écran d'affectation forcée : formulaire client sur la fiche apporteur et la fiche d'une demande, mesuré 639,32 kB en CI, dépassement de 316 o) ; 645 KB le 08/12/2026 (interdire de réserver depuis les candidats et les réservations : dialogues de motif et boutons sur deux écrans de la console, mesuré 642,81 kB en CI, dépassement de 2,81 kB) ; 647 KB le 09/12/2026 (onglet « À appeler » de la console des candidats et pages collaborateurs : mesure 645,69 kB sur main, dépassement de 689 o) ; 651 KB le 09/12/2026 : marge fixée à mesure + 5 Ko (décision de Will, ADR-0083), mesure 645,77 kB sur main)",
       "path": ".next/static/chunks/app/**/[(]admin[)]/**/page-*.js",
-      "limit": "600 KB",
+      "limit": "651 KB",
       "running": false
     },
     {

@@ -37,7 +37,10 @@
 //     puis de nouveau au départ, par le filet du worker.
 
 import { prisma } from "@/lib/prisma";
-import { offreDeLaFiche } from "@/lib/commercial-application/demarche-invitation";
+import {
+  offreDeLaFiche,
+  provenanceDeLaFiche,
+} from "@/lib/commercial-application/demarche-invitation";
 import { estLienCalendlyValide } from "@/lib/calendly/lien-valide";
 import { enqueueEmail } from "@/server/queue/queues";
 import { verdictAvantEnvoi } from "@/server/email/verdict-envoi";
@@ -193,8 +196,11 @@ export async function passerRelancesInvitation(
     // `EmailJobName` refuse une faute de frappe. L'égalité avec
     // `GABARIT_RELANCE_INVITATION` (clé de lecture du journal) est vérifiée par
     // `les-rappels-de-l-invitation-partent-a-j3-puis-j7.spec.ts`.
+    // 2026-12-04 : le nom passe par la constante — le gabarit est DORMANT (aucun passage ne programme
+    // ces rappels depuis le 26/10) et le catalogue le déclare tel ; un nom littéral ici le ferait
+    // passer pour son émetteur. Si les rappels sont rallumés, remettre le nom en toutes lettres.
     const res = await enqueueEmail(
-      "apporteur-invitation-relance",
+      GABARIT_RELANCE_INVITATION,
       email,
       p.ligneInvitee.locale === "en" ? "en" : "fr",
       {
@@ -204,6 +210,11 @@ export async function passerRelancesInvitation(
         // 2026-09-28 — fiche née d'une candidature à une offre d'emploi : les
         // rappels ne disent pas « ta candidature apporteur est retenue ».
         ...offreDeLaFiche(p.ligneInvitee.details),
+        // Fiche saisie à la main par Axion : jamais « candidature retenue ».
+        ...provenanceDeLaFiche(
+          p.ligneInvitee.details,
+          p.ligneInvitee.locale === "en" ? "en" : "fr",
+        ),
       },
       {
         entityType: "Submission",

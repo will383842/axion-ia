@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -17,7 +18,8 @@ import { AuditContactBand } from "@/components/services/audit/AuditContactBand";
 import { AuditAudience } from "@/components/services/audit/AuditAudience";
 import { AuditWhyChooseUs } from "@/components/services/audit/AuditWhyChooseUs";
 import { AuditRealisations } from "@/components/services/audit/AuditRealisations";
-import { ServiceReviewsSection } from "@/components/reviews/ServiceReviewsSection";
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 import { AuditBenefits } from "@/components/services/audit/AuditBenefits";
 import { AuditProcessFlow } from "@/components/services/audit/AuditProcessFlow";
 import { ClientLogosMarqueeBand } from "@/components/services/audit/ClientLogosMarqueeBand";
@@ -61,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const loc: "fr" | "en" = locale === "fr" ? "fr" : "en";
   const titleStr =
     loc === "fr"
-      ? "Audit IA en entreprise · cartographie, priorités · Axion-IA"
+      ? "Audit IA PME : où l’IA vous fait gagner du temps · Axion-IA"
       : "Enterprise AI audit · costed action plan · Axion-IA";
   return {
     ...(await buildProductMetadata({
@@ -70,7 +72,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: titleStr,
       description:
         loc === "fr"
-          ? "Audit IA : nous cartographions vos tâches et chiffrons vos priorités. Point de départ recommandé : La Journée IA, rapport complet sous 3 jours ouvrés."
+          ? "Audit IA de votre PME : où l’IA vous fait gagner du temps, par quoi commencer, à quel coût. Le point de départ : la Journée IA, dans vos locaux."
           : "Enterprise AI audit across France: we map where AI saves you time and money, and you leave with a costed, prioritised action plan.",
     })),
     title: { absolute: titleStr },
@@ -93,8 +95,8 @@ export default async function AuditHub({ params }: Props) {
     path: "/audit",
     name: isFr ? "Audit IA en entreprise · Axion-IA" : "Enterprise AI audit · Axion-IA",
     description: isFr
-      ? "Audit IA en entreprise, partout en France. Point de départ recommandé : La Journée IA, dans vos locaux (audit de 2 à 4 h le matin, 4 h de formation l'après-midi, rapport complet sous 3 jours ouvrés). Au-delà, l'audit approfondi est un autre cadrage, sur devis écrit : cartographie détaillée, gains chiffrés, feuille de route."
-      : "The rigorous, complete and meticulous enterprise AI audit — the French benchmark. 4 levels by company size (small business, SME, mid-cap, large enterprise). Detailed mapping, quantified ROI, actionable roadmap. Across France.",
+      ? `Audit IA en entreprise, partout en France. Point de départ recommandé : La Journée IA, dans vos locaux (audit le matin, 4 h de formation l'après-midi, rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés). Au-delà, l'audit approfondi est un autre cadrage, sur devis écrit : cartographie détaillée, gains chiffrés, feuille de route.`
+      : "The rigorous, complete and meticulous enterprise AI audit. 4 levels by company size (small business, SME, mid-cap, large enterprise). Detailed mapping, quantified ROI, actionable roadmap. Across France.",
     serviceType: "AI audit",
   });
 
@@ -119,13 +121,13 @@ export default async function AuditHub({ params }: Props) {
       {
         name: isFr ? "Niveau d'audit calibré" : "Calibrated audit tier",
         text: isFr
-          ? "Pour la plupart des PME et des TPE, nous recommandons La Journée IA : l'audit le matin, la formation de vos équipes l'après-midi, et votre rapport complet sous 3 jours ouvrés. Si votre situation demande un audit approfondi, nous vous remettons un devis écrit sous 48 h ouvrées."
+          ? `Pour la plupart des PME et des TPE, nous recommandons La Journée IA : l'audit le matin, la formation de vos équipes l'après-midi, et votre rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Si votre situation demande un audit approfondi, nous vous remettons un devis écrit sous 48 h ouvrées.`
           : "We recommend the optimal AI audit tier based on your size: On-site audit (small business), Targeted (SME), Strategic SME or Strategic mid-cap. Transparent quote from 24-48 business hours depending on complexity.",
       },
       {
         name: isFr ? "Kick-off et restitution" : "Kick-off and read-out",
         text: isFr
-          ? "La Journée IA se déroule en une journée dans vos locaux, rapport complet sous 3 jours ouvrés. Un audit approfondi, lui, se conduit sur 2 à 6 semaines selon le périmètre, avec une restitution finale : cartographie, gains chiffrés par cas d'usage prioritaire et feuille de route de mise en œuvre."
+          ? `La Journée IA se déroule en une journée dans vos locaux, rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Un audit approfondi, lui, se conduit sur 2 à 6 semaines selon le périmètre, avec une restitution finale : cartographie, gains chiffrés par cas d'usage prioritaire et feuille de route de mise en œuvre.`
           : "Audit conducted over 2 to 6 weeks depending on chosen tier. Final read-out with AI mapping, quantified ROI per priority use case, and 6-12 month implementation roadmap.",
       },
     ],
@@ -235,11 +237,11 @@ export default async function AuditHub({ params }: Props) {
 
       {/* BANDEAU CONTACT — après les réalisations, conversion « Réserver un appel /
           Nous écrire » (calqué bandeau bas de home, Will 2026-05-31). */}
-      <AuditContactBand isFr={isFr} />
+      <AuditContactBand isFr={isFr} finale />
 
       {/* AVIS CLIENTS — preuve sociale (5 étoiles + avatar), réaliste sans
           inventer de marque (prénom + initiale + fonction). (Will 2026-05-31) */}
-      <ServiceReviewsSection serviceLine="audits" />
+      <BlocAvis portee={PORTEES.audit} />
 
       {/* Encart « En vidéo » (lots W3-W4, ADR 0070) : rien tant qu'aucune vidéo du thème n'est publiée. */}
       <EncartEnVideo theme="audit-ia" />

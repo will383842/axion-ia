@@ -35,6 +35,8 @@ import { Button, Link, Section, Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
 import type { Locale } from "../../../../prisma/generated/client";
 import { GUIDE_IA_PAGES } from "@/content/guide-ia";
+import { RE_CODE_GUIDE, titreGuideSur } from "@/server/guides-reseau/guide-a-livrer";
+import { adressePageSuivre, TEXTE_SUIVRE_PAGE } from "@/server/guides-reseau/page-suivre";
 import { CADENCE_LETTRE, TEXTE_REINSCRIPTION } from "@/content/guide-ia-formulaire";
 
 interface Payload {
@@ -56,8 +58,39 @@ interface Payload {
    */
   pageGuide?: boolean;
   oppositionToken?: string;
+  /** Réseau d'origine (page guide) : choisit l'adresse du lien « Suivre la page Axion IA ». */
+  reseauOrigine?: string;
   reprise?: boolean;
+  /**
+   * PR-S2b — guide du CATALOGUE (jamais pour le guide-ia) : code `gde-…` et titre. La branche catalogue
+   * du gabarit ne s'ouvre que si les DEUX sont sûrs (`catalogueDePayload`) ; sinon rendu du guide-ia.
+   */
+  guideCode?: unknown;
+  guideTitre?: unknown;
 }
+
+/** Titre du guide du catalogue si (et seulement si) la charge porte un code ET un titre sûrs. */
+function catalogueDePayload(p: Record<string, unknown>): string | null {
+  const code = p["guideCode"];
+  if (typeof code !== "string" || !RE_CODE_GUIDE.test(code)) return null;
+  const titre = p["guideTitre"];
+  return typeof titre === "string" ? titreGuideSur(titre) : null;
+}
+
+const COPY_CATALOGUE = {
+  fr: {
+    subject: (titre: string) => `Votre guide : ${titre}`,
+    title: "Votre guide",
+    body: (titre: string) => `Voici le guide que vous avez demandé : « ${titre} ».`,
+    cta: "Télécharger le guide (PDF)",
+  },
+  en: {
+    subject: (titre: string) => `Your guide: ${titre}`,
+    title: "Your guide",
+    body: (titre: string) => `Here is the guide you requested: « ${titre} » (in French).`,
+    cta: "Download the guide (PDF)",
+  },
+} as const;
 
 const COPY = {
   fr: {
@@ -69,7 +102,7 @@ const COPY = {
     body: `Voici le guide que vous avez demandé : ${GUIDE_IA_PAGES} pages sur les usages concrets de l'IA en entreprise, les coûts réels, le retour sur investissement, la gouvernance et les écueils à éviter.`,
     astuce: "Commencez par la page 5 : l'essentiel en une page.",
     cta: "Télécharger le guide (PDF)",
-    lettreTitre: "La lettre d'Axion-IA",
+    lettreTitre: "La lettre d'Axion-IA.com",
     lettreInscrite: `Vous recevrez aussi la lettre d'Axion-IA. ${CADENCE_LETTRE.fr} Pour ne pas la recevoir, un clic suffit :`,
     desinscription: "Se désabonner de la lettre",
     reinscription: TEXTE_REINSCRIPTION.fr,
@@ -91,8 +124,8 @@ const COPY = {
     body: `Here is the guide you requested: ${GUIDE_IA_PAGES} pages, in French, on concrete uses of AI in business, real costs, return on investment, governance and pitfalls to avoid.`,
     astuce: "Start with page 5: the essentials on one page.",
     cta: "Download the guide (PDF)",
-    lettreTitre: "Axion-IA's letter",
-    lettreInscrite: `You will also receive Axion-IA's letter. ${CADENCE_LETTRE.en} If you do not want it, one click is enough:`,
+    lettreTitre: "Axion-IA.com's letter",
+    lettreInscrite: `You will also receive Axion-IA.com's letter. ${CADENCE_LETTRE.en} If you do not want it, one click is enough:`,
     desinscription: "Unsubscribe from the letter",
     reinscription: TEXTE_REINSCRIPTION.en,
     reinscriptionCta: "Receive the letter again",
@@ -107,8 +140,10 @@ const COPY = {
   },
 } as const;
 
-export const guideIaEnvoiSubject = (locale: Locale, _p: Record<string, unknown>): string =>
-  COPY[locale].subject;
+export const guideIaEnvoiSubject = (locale: Locale, p: Record<string, unknown>): string => {
+  const titre = catalogueDePayload(p);
+  return titre === null ? COPY[locale].subject : COPY_CATALOGUE[locale].subject(titre);
+};
 
 /** URL du lien personnel — page du site, jamais le PDF direct. */
 export function urlLienGuide(baseUrl: string, downloadToken: string): string {
@@ -161,17 +196,27 @@ export function GuideIaEnvoiEmail({
       ? {
           downloadToken: p0.downloadToken,
           reseau: true,
-          ...(desinscriptionPage ? { pageGuide: true, oppositionToken: p0.oppositionToken! } : {}),
+          ...(desinscriptionPage
+            ? {
+                pageGuide: true,
+                oppositionToken: p0.oppositionToken!,
+                ...(p0.reseauOrigine ? { reseauOrigine: p0.reseauOrigine } : {}),
+              }
+            : {}),
         }
       : p0;
   const t = COPY[locale];
+  const titreCatalogue = catalogueDePayload(payload);
+  const tc = COPY_CATALOGUE[locale];
+  // Simple lien du corps (jamais une condition du guide) ; aucune variable posée → aucun bloc.
+  const adresseSuivre = desinscriptionPage ? adressePageSuivre(p.reseauOrigine) : null;
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
   return (
     <EmailLayout
       famille="B"
       signature="equipe"
       preview={t.preview}
-      title={t.title}
+      title={titreCatalogue === null ? t.title : tc.title}
       // Deux liens d'ACTION dans le corps (le guide, et la lettre) : la rangée
       // de réseaux sociaux (lien de notoriété) cède sa place, comme sur les
       // e-mails du réseau d'apporteurs (§5.4).
@@ -179,8 +224,14 @@ export function GuideIaEnvoiEmail({
       locale={locale}
     >
       {p.reprise === true ? <Text style={emailStyles.paragraphStyle}>{t.reprise}</Text> : null}
-      <Text style={emailStyles.paragraphStyle}>{t.body}</Text>
-      <Text style={emailStyles.paragraphStyle}>{t.astuce}</Text>
+      {titreCatalogue === null ? (
+        <>
+          <Text style={emailStyles.paragraphStyle}>{t.body}</Text>
+          <Text style={emailStyles.paragraphStyle}>{t.astuce}</Text>
+        </>
+      ) : (
+        <Text style={emailStyles.paragraphStyle}>{tc.body(titreCatalogue)}</Text>
+      )}
       {/*
         Le bouton du guide vient JUSTE APRÈS « Commencez par la page 5 », avant
         le bloc « lettre » (décision de Will du 25/09, point 1). Le CTA du
@@ -199,7 +250,7 @@ export function GuideIaEnvoiEmail({
           style={emailStyles.ctaStyle}
           className="ax-cta"
         >
-          {t.cta} &nbsp;→
+          {titreCatalogue === null ? t.cta : tc.cta} &nbsp;→
         </Button>
       </Section>
       {p.unsubscribeToken ? (
@@ -237,6 +288,19 @@ export function GuideIaEnvoiEmail({
               style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
             >
               {t.pageDesinscription}
+            </Link>
+          </Text>
+        </Section>
+      ) : null}
+      {adresseSuivre ? (
+        <Section style={{ margin: "8px 0 4px 0" }}>
+          <Text style={emailStyles.paragraphStyle}>
+            <Link
+              href={adresseSuivre}
+              rel="noopener noreferrer"
+              style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+            >
+              {TEXTE_SUIVRE_PAGE}
             </Link>
           </Text>
         </Section>

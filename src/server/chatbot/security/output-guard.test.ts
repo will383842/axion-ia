@@ -132,4 +132,36 @@ describe("doctrine des interdits en sortie (lot R3)", () => {
   it("laisse passer une réponse propre", () => {
     expect(verifyOutput("Réservons un rendez-vous gratuit de 45 minutes.").ok).toBe(true);
   });
+
+  it("bloque Journée IA à distance, freelance, « métropolitaine »", () => {
+    const codes = (t: string) => verifyOutput(t).violations.map((v) => v.value);
+    expect(codes("La Journée IA se fait en visio.")).toContain("journee-ia-a-distance");
+    expect(codes("Un consultant freelance vous répond.")).toContain("freelance");
+    expect(codes("Nous couvrons la France métropolitaine.")).toContain("france-metropolitaine");
+  });
+
+  it("laisse passer les phrases qui nient le distanciel de la Journée IA", () => {
+    for (const t of [
+      "La Journée IA se déroule toujours dans vos locaux, jamais à distance.",
+      "Non, la Journée IA ne se fait pas en visio : elle a lieu dans vos locaux.",
+      "La Journée IA a lieu chez vous ; le Diagnostic IA se fait en visio.",
+      "La Journée IA se tient toujours dans vos locaux, avec vos équipes, jamais en visioconférence.",
+    ]) {
+      expect(verifyOutput(t).ok, t).toBe(true);
+    }
+  });
+
+  it("bloque toujours la Journée IA annoncée à distance", () => {
+    const codes = (t: string) => verifyOutput(t).violations.map((v) => v.value);
+    expect(codes("La Journée IA peut se faire en visio.")).toContain("journee-ia-a-distance");
+    expect(codes("La Journée IA peut aussi se dérouler à distance.")).toContain(
+      "journee-ia-a-distance",
+    );
+  });
+
+  it("laisse passer le Diagnostic IA en visio", () => {
+    expect(verifyOutput("Le Diagnostic IA gratuit se fait en visio ou par téléphone.").ok).toBe(
+      true,
+    );
+  });
 });

@@ -14,9 +14,12 @@ import { createHash, createHmac } from "node:crypto";
 import * as Sentry from "@sentry/nextjs";
 import type { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
+import { secretEmpreinte } from "@/lib/security/empreinte-secret";
 import type { DemandeGuideReseau } from "./contrat";
 
 export const PLAFOND_ORIGINES = 50;
+/** Plafond d'une charge CRM v3 (`too_many_origines` au-delà) : < PLAFOND_ORIGINES, on prend les plus récentes. */
+export const MAX_ORIGINES_PAR_CHARGE = 20;
 export const SEUIL_ALERTE_ARCHIVE = 200;
 
 const DOMAINE_COMMENTAIRE = "guides-reseau-commentaire-ref-v1";
@@ -26,13 +29,13 @@ const CLE_DEV = "axion-ia-dev-only-do-not-use-in-prod";
 /** Clé HMAC absente en production : erreur typée, que l'appelant doit signaler (jamais avalée). */
 export class CleHmacManquanteError extends Error {
   constructor() {
-    super("PII_ENCRYPTION_KEY manquant en production (origine des guides réseau).");
+    super("Clé de chiffrement PII manquante en production (origine des guides réseau).");
     this.name = "CleHmacManquanteError";
   }
 }
 
 /**
- * HMAC du jeton de commentaire. La clé est `PII_ENCRYPTION_KEY` TELLE QUELLE (aucune dérivation) ;
+ * HMAC du jeton de commentaire. La clé est le secret d'empreinte (`PII_EMPREINTE_SECRET`, repli : la clé de chiffrement PII) TEL QUEL (aucune dérivation) ;
  * la séparation de domaine est portée par le MESSAGE signé (préfixe `DOMAINE_COMMENTAIRE`).
  */
 export function hmacCommentaireRef(ref: string): string {
@@ -45,8 +48,7 @@ export function hmacConversationRef(ref: string): string {
 }
 
 function hmacAvecDomaine(domaine: string, ref: string): string {
-  const configuree = process.env.PII_ENCRYPTION_KEY?.trim();
-  const cle = configuree && configuree.length > 0 ? configuree : CLE_DEV;
+  const cle = secretEmpreinte() ?? CLE_DEV;
   if (cle === CLE_DEV && process.env.NODE_ENV === "production") {
     throw new CleHmacManquanteError();
   }
@@ -171,4 +173,72 @@ export async function enregistrerOrigine(
   const resultat = await prisma.$transaction((tx) => ecrireOrigineDansTransaction(tx, emailKey, o));
   signalerArchiveSiDepassee(resultat.total);
   return { creee: resultat.creee, archivees: resultat.archivees };
+}
+
+/** Une origine active lue en base, avec ce qu'il faut pour la marquer et nommer l'événement. */
+export type OrigineLueActive = Omit<OrigineAEcrire, "cleIdempotence"> & {
+  readonly id: string;
+  readonly cleDedoublonnage: string;
+  readonly crmStatut: string | null;
+  /** Date d'écriture de la ligne en base (≠ `occurredAt`, date de l'origine) : sert à la coupure. */
+  readonly createdAt: Date;
+};
+
+/** Ce que la lecture demande au client (Prisma ou transaction) : méthode bivariante. */
+export interface LecteurOrigines {
+  guideReseauOrigine: {
+    findMany(args: {
+      where: {
+        emailKey: string;
+        guide: string;
+        archiveeLe: null;
+        OR: ({ crmStatut: null } | { crmStatut: string })[];
+      };
+      orderBy: { occurredAt: "desc" };
+      take: number;
+      select: { [K in keyof OrigineLueActive]: true };
+    }): PromiseLike<OrigineLueActive[]>;
+  };
+}
+
+/**
+ * Les origines ACTIVES d'une personne pour un guide : les `MAX_ORIGINES_PAR_CHARGE` plus récentes,
+ * la plus récente d'abord. Jamais une archivée, jamais d'un autre guide. Lecture seule.
+ * Une origine mise à l'écart (`ecartee`) ou sortie de la charge (`hors_charge`) n'y figure plus : seules
+ * les origines en attente (`NULL`) et déjà transmises composent la charge cumulative.
+ */
+export async function lireOriginesActives(
+  db: LecteurOrigines,
+  emailKey: string,
+  guide: string,
+): Promise<OrigineLueActive[]> {
+  return db.guideReseauOrigine.findMany({
+    where: {
+      emailKey,
+      guide,
+      archiveeLe: null,
+      OR: [{ crmStatut: null }, { crmStatut: "transmise" }],
+    },
+    orderBy: { occurredAt: "desc" },
+    take: MAX_ORIGINES_PAR_CHARGE,
+    select: {
+      id: true,
+      cleDedoublonnage: true,
+      crmStatut: true,
+      createdAt: true,
+      mot: true,
+      reseau: true,
+      guide: true,
+      postRef: true,
+      postUrl: true,
+      canal: true,
+      famille: true,
+      detail: true,
+      compte: true,
+      versionTexte: true,
+      utmCampagne: true,
+      commentaireRefHmac: true,
+      occurredAt: true,
+    },
+  });
 }

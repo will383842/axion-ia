@@ -56,8 +56,8 @@ export function CaseStudyMarquee({
       aria-roledescription="carousel"
       aria-label={
         isFr
-          ? "Carousel de réalisations Axion-IA — défile horizontalement"
-          : "Axion-IA case studies carousel — scrolls horizontally"
+          ? "Carousel de réalisations Axion-IA.com — défile horizontalement"
+          : "Axion-IA.com case studies carousel — scrolls horizontally"
       }
     >
       {/* Fade gauche/droite pour effet "continue à scroller" */}

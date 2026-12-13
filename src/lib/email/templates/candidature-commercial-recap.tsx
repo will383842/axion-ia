@@ -106,7 +106,7 @@ export function CandidatureCommercialRecapEmail({
       }
       title={`Candidature commerciale — ${qui}`}
       {...(p.consoleUrl
-        ? { cta: { label: "Ouvrir la fiche en console", href: p.consoleUrl } }
+        ? { cta: { label: "Ouvrir la fiche en console", href: p.consoleUrl }, ctaSecret: true }
         : {})}
       locale={locale}
     >
@@ -130,7 +130,7 @@ export function CandidatureCommercialRecapEmail({
         <>
           <Text style={blockTitleStyle}>Parcours (10 dernières années)</Text>
           {experiences.map((e, i) => (
-            <Text key={i} style={quoteStyle}>
+            <Text key={i} style={quoteStyle} className="ax-recap">
               <strong>{e.titre ?? "—"}</strong>
               {"\n"}
               {[e.lieu, e.periode].filter(Boolean).join(" · ")}
@@ -143,14 +143,18 @@ export function CandidatureCommercialRecapEmail({
       {p.pitch ? (
         <>
           <Text style={blockTitleStyle}>Le candidat en quelques lignes</Text>
-          <Text style={quoteStyle}>{p.pitch}</Text>
+          <Text style={quoteStyle} className="ax-recap">
+            {p.pitch}
+          </Text>
         </>
       ) : null}
 
       {p.messageLibre ? (
         <>
           <Text style={blockTitleStyle}>Message libre</Text>
-          <Text style={quoteStyle}>{p.messageLibre}</Text>
+          <Text style={quoteStyle} className="ax-recap">
+            {p.messageLibre}
+          </Text>
         </>
       ) : null}
 

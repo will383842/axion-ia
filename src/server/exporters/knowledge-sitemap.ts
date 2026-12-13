@@ -45,6 +45,18 @@ import { SitemapDbIndisponibleError } from "@/lib/seo/sitemap-erreur";
 const KB_TYPES_SANS_PAGE_DETAIL: ReadonlySet<string> = new Set(["guide"]);
 
 /**
+ * S2-3 — types dont la page cible (`/blog`, `/faq`, `/glossaire`) applique SA règle
+ * d'indexation (tier-1 + note ≥ 70, `isFaqItemIndexable`, `isGlossaryTermIndexable`)
+ * et dispose déjà de son plan du site (`sitemap-blog`, `faq`, `glossaire`). Les émettre
+ * ici annoncerait des pages en noindex, et doublonnerait les plans des pages cibles.
+ */
+export const KB_TYPES_COUVERTS_PAR_LEUR_PLAN: readonly ("article" | "faq" | "glossary_term")[] = [
+  "article",
+  "faq",
+  "glossary_term",
+];
+
+/**
  * Clause WHERE commune à la liste et au compte : MÊME prédicat que la page
  * publique (`publicEntryFilter` de `lib/knowledge/public-fetch.ts`), pour que le
  * sitemap n'annonce jamais une adresse qui répond 404.
@@ -52,6 +64,7 @@ const KB_TYPES_SANS_PAGE_DETAIL: ReadonlySet<string> = new Set(["guide"]);
 function wherePublic(now: Date): Prisma.KnowledgeEntryWhereInput {
   return {
     audience: "public",
+    type: { notIn: [...KB_TYPES_COUVERTS_PAR_LEUR_PLAN] },
     // P0 audit KB 2026-05-29 — anti-fuite sitemap (confidentialité + futur + embargo).
     confidentiality: "public",
     status: "published",
@@ -106,6 +119,8 @@ export async function listKnowledgeSitemapEntries(
     const out: KnowledgeSitemapEntry[] = [];
     for (const e of entries) {
       if (KB_TYPES_SANS_PAGE_DETAIL.has(String(e.type))) continue;
+      // Filet (le `where` les écarte déjà) : jamais d'URL dont la page peut être noindex.
+      if ((KB_TYPES_COUVERTS_PAR_LEUR_PLAN as readonly string[]).includes(String(e.type))) continue;
       const frT = e.translations.find((t) => t.locale === "fr");
       const enT = e.translations.find((t) => t.locale === "en");
       // V1 KB factory = FR-only ; pas de translation FR → on saute.

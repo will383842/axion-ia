@@ -26,6 +26,7 @@ import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { UnsplashCreditList } from "@/components/media/UnsplashCreditList";
 import { WhyDifferentiators } from "@/components/home/WhyDifferentiators";
 import { AudienceSegments } from "@/components/home/AudienceSegments";
+import { DerniersArticlesBlog } from "@/components/home/DerniersArticlesBlog";
 import { DATE_MISE_A_JOUR_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
 import { getIndexableRegions } from "@/content/regions";
 import { SECTOR_PHOTO_CREDITS } from "@/content/secteurs/sector-photos";
@@ -37,6 +38,8 @@ import { CONTENU, DESCRIPTION_META, OG_EYEBROW, OG_IMAGE_ALT, TITRE } from "./_a
 import { jsonLdAccueil, questionsAccueil } from "./_accueil/jsonld";
 import styles from "./_accueil/accueil.module.css";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 // ISR 1 h. Le contenu de la page vient de fichiers du dépôt (plus d'avis ni de prix lus
 // en base). Seules les surcharges d'aperçu social, lues par `buildProductMetadata`, sont
 // en base : la fenêtre de 3 600 s les repeuple après un déploiement (AGENTS.md, ADR 0026).
@@ -161,8 +164,9 @@ export default async function Home({ params }: HomeProps) {
                   dessous au lieu de couper son libellé (mesuré à 1024 et 1280 px). */}
               <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
-                  href={{ pathname: "/appel", query: { depuis: "accueil-hero" } }}
-                  className={`${BOUTON_PLEIN} sm:whitespace-nowrap`}
+                  prefetch={false}
+                  href="/appel"
+                  className={`plausible-event-name=Appel+clic plausible-event-depuis=accueil-hero ${BOUTON_PLEIN} sm:whitespace-nowrap`}
                 >
                   <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />
                   Je réserve un appel
@@ -181,7 +185,7 @@ export default async function Home({ params }: HomeProps) {
                 aspectRatio="3:2"
                 filenameTarget="public/illustrations/home-hero-equipe.avif"
                 caption="L'équipe Axion-IA — l'IA au service de l'humain"
-                alt="Photo de l'équipe Axion-IA en pulls terracotta sous le logo « Axion-IA.com — L'intelligence artificielle au service de l'humain »."
+                alt="Une douzaine de personnes souriantes en pulls terracotta, réunies sur un canapé sous l'enseigne Axion-IA.com"
                 priority
                 // Audit SEO 2026-11-11 (I5) : seule image LCP de l'accueil (desktop).
                 // `priority` précharge, `fetchPriority` hisse aussi l'`<img>` elle-même.
@@ -313,7 +317,7 @@ export default async function Home({ params }: HomeProps) {
                 </Link>
                 <p className="mt-2.5 text-center text-[15px]">
                   {journee.decideDebut}{" "}
-                  <Link href={{ pathname: "/appel", query: { depuis: "accueil-bloc-journee" } }}>
+                  <Link href={{ pathname: "/contact", query: { depuis: "accueil-bloc-journee" } }}>
                     {journee.decideLien}
                   </Link>
                 </p>
@@ -345,8 +349,9 @@ export default async function Home({ params }: HomeProps) {
               </ul>
               <p className="text-fg-soft text-[15px]">{appel.franchise}</p>
               <Link
-                href={{ pathname: "/appel", query: { depuis: "accueil-bloc-appel" } }}
-                className={BOUTON_PLEIN}
+                prefetch={false}
+                href="/appel"
+                className={`plausible-event-name=Appel+clic plausible-event-depuis=accueil-bloc-appel ${BOUTON_PLEIN}`}
               >
                 <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />
                 Réserver un appel
@@ -380,8 +385,9 @@ export default async function Home({ params }: HomeProps) {
               </Link>
               <span aria-hidden="true">·</span>
               <Link
-                href={{ pathname: "/appel", query: { depuis: "accueil-en-bref" } }}
-                className={`${LIEN} inline-flex min-h-11 items-center`}
+                prefetch={false}
+                href="/appel"
+                className={`plausible-event-name=Appel+clic plausible-event-depuis=accueil-en-bref ${LIEN} inline-flex min-h-11 items-center`}
               >
                 {enBref.lienDiagnostic}
               </Link>
@@ -672,6 +678,11 @@ export default async function Home({ params }: HomeProps) {
                 <span className="sr-only">{faq.source.nouvelOnglet}</span>
               </a>
             </p>
+            <DerniersArticlesBlog
+              titre={faq.liens.derniersArticles}
+              lienBlog={faq.liens.blog}
+              classeLien={LIEN}
+            />
           </div>
         </Container>
       </section>
@@ -695,8 +706,9 @@ export default async function Home({ params }: HomeProps) {
           </p>
           <div className="mt-8">
             <Link
-              href={{ pathname: "/appel", query: { depuis: "accueil-final" } }}
-              className={`${BOUTON} bg-paper text-terracotta hover:bg-mocha-fg focus-visible:ring-paper focus-visible:ring-offset-terracotta`}
+              prefetch={false}
+              href="/appel"
+              className={`plausible-event-name=Appel+clic plausible-event-depuis=accueil-final ${BOUTON} bg-paper text-terracotta hover:bg-mocha-fg focus-visible:ring-paper focus-visible:ring-offset-terracotta`}
             >
               <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />
               Réserver un appel
@@ -727,13 +739,16 @@ export default async function Home({ params }: HomeProps) {
         </Container>
       </section>
 
+      <BlocAvis portee={PORTEES["accueil"]} />
+
       {jsonLdAccueil().map((noeud, i) => (
         <JsonLd key={i} data={noeud} />
       ))}
 
       {/* Barre collante mobile : apparaît après 600 px de défilement, se retire en bas. */}
       <StickyMobileCta
-        href="/appel?depuis=accueil-mobile"
+        href="/appel"
+        evenementDepuis="accueil-mobile"
         label="Échanger 45 min — sans engagement"
         track="home-sticky-mobile"
         threshold={600}

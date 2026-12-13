@@ -10,10 +10,20 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { lienSignatureValide } from "../lien-signature";
+import { salutation, type IdentiteSalutation } from "../salutation";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
+  /** Hérité : sans la clé `salutation`, rendu « Bonjour <clientNom>, » comme avant. */
   clientNom: string;
+  /**
+   * FACULTATIF. Identité structurée du destinataire. Présente (même vide) : le
+   * bonjour suit `salutation()` (« Bonjour Monsieur Dupont, » / prénom seul /
+   * « Bonjour, »), jamais le nom complet. Absente : ancien comportement
+   * (« Bonjour <clientNom>, »).
+   */
+  salutation?: IdentiteSalutation;
   /** N° du devis. Ex. « AXI-DEV-2026-014 ». */
   numero: string;
   /** Montant formaté. Ex. « 2 450,00 € HT ». Optionnel. */
@@ -42,7 +52,7 @@ function field(p: Partial<Payload>, key: keyof Payload, fallback: string): strin
 
 const COPY = {
   fr: {
-    title: "Votre devis Axion-IA",
+    title: "Votre devis Axion-IA.com",
     intro: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
     body: (num: string, montant: string) =>
       `Veuillez trouver ci-joint votre devis ${num}${montant ? ` d'un montant de ${montant}` : ""}, au format PDF.`,
@@ -55,14 +65,14 @@ const COPY = {
     formules: (n: number, l: string) =>
       `Ce devis vous propose ${n} formules au choix${l ? ` : ${l}` : ""}. Elles figurent côte à côte dans le document joint.`,
     sign: (formules: boolean) =>
-      `Pour signer, ouvrez le lien ci-dessous, ${formules ? "choisissez votre formule, " : ""}cochez l'acceptation des conditions générales de vente, puis signez. Le contrat est formé lorsque Axion-IA a contresigné (CGV art. 6.2).`,
+      `Pour signer, ouvrez le lien ci-dessous, ${formules ? "choisissez votre formule, " : ""}cochez l'acceptation des conditions générales de vente, puis signez. Le contrat est formé lorsque Axion-IA.com a contresigné (CGV art. 6.2).`,
     signCta: "Signer le devis en ligne",
     questions:
       "Pour toute question sur le contenu, le périmètre ou les modalités, répondez simplement à cet email : nous sommes à votre écoute.",
     close: "Bien cordialement,\nWilliams",
   },
   en: {
-    title: "Your Axion-IA quote",
+    title: "Your Axion-IA.com quote",
     intro: (n: string) => (n ? `Hello ${n},` : "Hello,"),
     body: (num: string, montant: string) =>
       `Please find attached your quote ${num}${montant ? ` for ${montant}` : ""}, in PDF format.`,
@@ -75,7 +85,7 @@ const COPY = {
     formules: (n: number, l: string) =>
       `This quote offers ${n} options to choose from${l ? `: ${l}` : ""}. They are shown side by side in the attached document.`,
     sign: (formules: boolean) =>
-      `To sign, open the link below, ${formules ? "choose your option, " : ""}tick the acceptance of the general terms of sale, then sign. The contract is formed once Axion-IA has countersigned (T&C art. 6.2).`,
+      `To sign, open the link below, ${formules ? "choose your option, " : ""}tick the acceptance of the general terms of sale, then sign. The contract is formed once Axion-IA.com has countersigned (T&C art. 6.2).`,
     signCta: "Sign the quote online",
     questions:
       "For any question about the content, scope or terms, simply reply to this email: we are here for you.",
@@ -98,11 +108,29 @@ export function DevisEnvoiEmail({
   const p = payload as Partial<Payload>;
   const t = COPY[locale];
   const message = field(p, "messagePersonnalise", "");
-  const signatureUrl = field(p, "signatureUrl", "");
+  // Lien contrôlé : URL normalisée ou null (refus). Jamais journalisé (jeton porteur).
+  const lienSignature = lienSignatureValide(p.signatureUrl);
+  const signatureValide = lienSignature !== null;
+  if (!signatureValide && typeof p.signatureUrl === "string" && p.signatureUrl.trim() !== "") {
+    console.warn("[devis-envoi] lien de signature refusé : bouton masqué");
+  }
   const nbFormules = typeof p.nbFormules === "number" && p.nbFormules >= 2 ? p.nbFormules : 0;
   const libellesFormules = Array.isArray(p.libellesFormules)
     ? p.libellesFormules.filter((x): x is string => typeof x === "string").join(" / ")
     : "";
+
+  // Clé présente (valeur autre que undefined) : jamais clientNom. Valeur non
+  // objet (null, chaîne, tableau…) → « Bonjour, ». Clé absente : ancien rendu.
+  const sal = p.salutation as unknown;
+  const bonjour =
+    Object.prototype.hasOwnProperty.call(payload, "salutation") && sal !== undefined
+      ? salutation(
+          typeof sal === "object" && sal !== null && !Array.isArray(sal)
+            ? (sal as IdentiteSalutation)
+            : {},
+          locale,
+        )
+      : t.intro(field(p, "clientNom", ""));
 
   return (
     <EmailLayout
@@ -112,9 +140,11 @@ export function DevisEnvoiEmail({
       /* Le pré-en-tête reprenait l'objet mot pour mot. Il porte désormais le
          montant et la date de validité — ce qu'on cherche avant d'ouvrir. */
       preview={t.preview(field(p, "montantLabel", ""), field(p, "dateValiditeLabel", ""))}
-      {...(signatureUrl !== "" ? { cta: { label: t.signCta, href: signatureUrl } } : {})}
+      {...(signatureValide
+        ? { cta: { label: t.signCta, href: lienSignature }, ctaSecret: true }
+        : {})}
     >
-      <Text style={emailStyles.paragraphStyle}>{t.intro(field(p, "clientNom", ""))}</Text>
+      <Text style={emailStyles.paragraphStyle}>{bonjour}</Text>
       {message !== "" &&
         message.split("\n").map((line, i) => (
           <Text key={i} style={emailStyles.paragraphStyle}>
@@ -129,9 +159,7 @@ export function DevisEnvoiEmail({
         <Text style={emailStyles.paragraphStyle}>{t.formules(nbFormules, libellesFormules)}</Text>
       )}
       <Text style={emailStyles.paragraphStyle}>{t.attachment}</Text>
-      {signatureUrl !== "" && (
-        <Text style={emailStyles.paragraphStyle}>{t.sign(nbFormules > 0)}</Text>
-      )}
+      {signatureValide && <Text style={emailStyles.paragraphStyle}>{t.sign(nbFormules > 0)}</Text>}
       <Text style={emailStyles.paragraphStyle}>{t.questions}</Text>
       <Text style={emailStyles.paragraphStyle}>
         {t.close.split("\n").map((line, i) => (
@@ -144,3 +172,6 @@ export function DevisEnvoiEmail({
     </EmailLayout>
   );
 }
+
+/** Clôture française du premier envoi, reprise telle quelle par la relance du devis (même signataire). */
+export const CLOTURE_DEVIS_FR: string = COPY.fr.close;

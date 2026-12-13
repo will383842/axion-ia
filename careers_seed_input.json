@@ -1,36 +1,6 @@
 {
   "postes": [
     {
-      "slug": "business-developer-ia",
-      "num": 2,
-      "titre": "Business Developer terrain — solutions IA entreprises",
-      "categorie": "commercial",
-      "emploi": "CONTRACTOR",
-      "commission": true,
-      "contractLabel": "Indépendant · commission",
-      "type_loc": "itinerant",
-      "sal_min": 0,
-      "sal_max": 0,
-      "sal_note": "commission, sans fixe",
-      "missions": [
-        "construire et animer un pipeline de prospects sur la zone",
-        "mener des rendez-vous de découverte auprès de dirigeants",
-        "présenter nos audits, optimisations et interventions IA",
-        "travailler en binôme avec nos consultants pour cadrer les missions"
-      ],
-      "profil": [
-        "goût du terrain, sens de l'écoute et ténacité",
-        "à l'aise avec les outils numériques, curiosité pour l'IA",
-        "permis B requis"
-      ],
-      "tech": false,
-      "skills": ["prospection terrain", "démonstration", "qualification", "négociation", "CRM"],
-      "group": "ville",
-      "workMode": "on_site",
-      "multiCity": true,
-      "city": "Grenoble"
-    },
-    {
       "slug": "formateur-ia-itinerant",
       "num": 4,
       "titre": "Formateur / Intervenant IA en entreprise",

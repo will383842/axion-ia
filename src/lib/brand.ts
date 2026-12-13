@@ -94,6 +94,10 @@ export const CONTACT_PUBLIC = {
  * (qui dérive son identité d'ici). Les copies visibles i18n
  * (`messages/*.json` → `home.founder*`) restent gérées en traduction.
  */
+const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/williamsjullin/";
+const FOUNDER_INSTAGRAM = "https://www.instagram.com/williamsjullin/";
+const FOUNDER_TIKTOK = "https://www.tiktok.com/@williamsjullin";
+
 export const FOUNDER = {
   /** Nom complet canonique — entité Person (JSON-LD, /equipe/williams, sameAs). */
   fullName: "Williams Jullin",
@@ -102,20 +106,29 @@ export const FOUNDER = {
   /** Slug de la page d'autorité d'entité (`/equipe/williams`). */
   slug: "williams",
   /** Fonction FR — jobTitle JSON-LD. */
-  jobTitleFr: "Fondateur & CEO d'Axion-IA",
+  jobTitleFr: "Fondateur & CEO d'Axion-IA.com",
   /** Fonction EN. */
-  jobTitleEn: "Founder & CEO of Axion-IA",
+  jobTitleEn: "Founder & CEO of Axion-IA.com",
   /** Variante courte « · » pour les sous-titres de carte. */
   roleLineFr: "Fondateur & CEO · Axion-IA",
   roleLineEn: "Founder & CEO · Axion-IA",
   /** Profil LinkedIn réel — `sameAs` (vérification d'entité, pas de link juice). */
-  linkedin: "https://www.linkedin.com/in/williamsjullin/",
+  linkedin: FOUNDER_LINKEDIN,
+  /** Profil Instagram réel — `sameAs`. */
+  instagram: FOUNDER_INSTAGRAM,
+  /** Profil TikTok réel — `sameAs`. */
+  tiktok: FOUNDER_TIKTOK,
+  /**
+   * Profils sociaux du fondateur, SOURCE UNIQUE du `sameAs` de tout nœud Person du
+   * fondateur (organisation, page d'autorité, auteur d'article). Ordre stable.
+   */
+  profilsSociaux: [FOUNDER_LINKEDIN, FOUNDER_INSTAGRAM, FOUNDER_TIKTOK] as readonly string[],
   /** Domaines d'expertise — `knowsAbout` JSON-LD (page d'entité). */
   knowsAbout: [
     "Stratégie IA en entreprise",
     "Direction et création d'entreprise",
     "Audit et implémentation IA",
-    "Transformation digitale des TPE et PME",
+    "Mise en place de l’IA dans les TPE et PME",
     "Conduite du changement",
   ] as const,
   /**

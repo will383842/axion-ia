@@ -7,6 +7,7 @@
  * bpf, veille_inactive, factures impayées, OPCO, fail-soft par règle.
  */
 
+import { pasSigneParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 import { readFileSync } from "node:fs";
@@ -86,6 +87,8 @@ vi.mock("@/lib/prisma", () => ({
     // lecture échoue) ; `avis_financeur_manquant` lit les appréciations.
     setting: { findUnique: vi.fn() },
     appreciation: { findMany: vi.fn() },
+    // L5h — `convention_non_validee_avant_session` lit les e-mails garés et leurs pièces.
+    emailOutbox: { findMany: vi.fn() },
   },
 }));
 
@@ -194,6 +197,7 @@ const mp = prisma as unknown as {
   rgpdDemande: { findMany: ReturnType<typeof vi.fn> };
   devis: { findMany: ReturnType<typeof vi.fn> };
   documentGenere: { findMany: ReturnType<typeof vi.fn> };
+  emailOutbox: { findMany: ReturnType<typeof vi.fn> };
   relanceProposee: { findMany: ReturnType<typeof vi.fn> };
   offreSite: { findMany: ReturnType<typeof vi.fn> };
   interventionDocument: { findMany: ReturnType<typeof vi.fn> };
@@ -244,6 +248,7 @@ function setupEmptyMocks() {
   mp.rgpdDemande.findMany.mockResolvedValue([]);
   mp.devis.findMany.mockResolvedValue([]);
   mp.documentGenere.findMany.mockResolvedValue([]);
+  mp.emailOutbox.findMany.mockResolvedValue([]);
   mp.relanceProposee.findMany.mockResolvedValue([]);
   // 🔴 [2026-08-03] Ces deux-là manquaient : `regleVigilanceSousTraitance` lisait
   // un mock non configuré, levait, et le fail-soft par règle avalait l'exception.
@@ -2049,6 +2054,83 @@ describe("evaluerAlertes — devis_sans_reponse", () => {
     };
     expect(arg.where.statut).toBe("envoye");
     expect(arg.where.sentAt["not"]).toBeNull();
+  });
+});
+
+describe("evaluerAlertes — devis signé par le client : pas de relance", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    setupEmptyMocks();
+  });
+
+  it("devis_sans_reponse et devis_expire_j7 posent le filtre « pas signé par le client » dans leur requête", async () => {
+    await evaluerAlertes();
+    type Appel = {
+      where: { statut?: string; sentAt?: unknown; dateValidite?: unknown; OR?: unknown };
+    };
+    const appels = mp.devis.findMany.mock.calls.map((c) => c[0] as Appel);
+    const sansReponse = appels.find((a) => a.where.statut === "envoye" && a.where.sentAt);
+    const expireJ7 = appels.find((a) => a.where.statut === "envoye" && a.where.dateValidite);
+    expect(sansReponse?.where.OR).toEqual(pasSigneParLeClient.OR);
+    expect(expireJ7?.where.OR).toEqual(pasSigneParLeClient.OR);
+  });
+
+  it("devis non signé : les alertes restent émises", async () => {
+    mp.devis.findMany.mockResolvedValue([
+      {
+        id: "d-ns",
+        numero: "AXI-DEV-2026-077",
+        sentAt: new Date(Date.now() - 9 * 86400000),
+        dateValidite: new Date(Date.now() + 3 * 86400000),
+        client: { raisonSociale: "ACME SAS" },
+      },
+    ]);
+    const alertes = await evaluerAlertes();
+    expect(alertes.some((a) => a.code === "devis_sans_reponse" && a.cibleId === "d-ns")).toBe(true);
+    expect(alertes.some((a) => a.code === "devis_expire_j7" && a.cibleId === "d-ns")).toBe(true);
+  });
+});
+
+describe("evaluerAlertes — délai demandé par le client", () => {
+  const JOUR = 24 * 60 * 60 * 1000;
+  const devis = (id: string) => ({
+    id,
+    numero: `AXI-DEV-${id}`,
+    sentAt: new Date(Date.now() - 9 * JOUR),
+    dateValidite: new Date(Date.now() + 3 * JOUR),
+    client: { raisonSociale: "ACME SAS" },
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    setupEmptyMocks();
+    mp.devis.findMany.mockResolvedValue([devis("d-delai"), devis("d-autre")]);
+  });
+
+  it("devis en délai : ni devis_sans_reponse ni devis_expire_j7 pour lui, les autres gardent leurs alertes", async () => {
+    mp.activityLog.findMany.mockResolvedValue([
+      {
+        targetId: "d-delai",
+        action: "qualiopi.devis.delai_client.demande",
+        changes: { finDelai: new Date(Date.now() + 5 * JOUR).toISOString() },
+        createdAt: new Date(),
+        id: "e1",
+      },
+    ]);
+    const alertes = await evaluerAlertes();
+    for (const code of ["devis_sans_reponse", "devis_expire_j7"]) {
+      expect(alertes.some((a) => a.code === code && a.cibleId === "d-delai")).toBe(false);
+      expect(alertes.some((a) => a.code === code && a.cibleId === "d-autre")).toBe(true);
+    }
+  });
+
+  it("lecture du journal qui rejette : alertes émises ET règles absentes des règles en échec", async () => {
+    mp.activityLog.findMany.mockRejectedValue(new Error("journal indisponible"));
+    const { candidates, reglesEnEchec } = await evaluerAlertesDetaille();
+    for (const code of ["devis_sans_reponse", "devis_expire_j7"]) {
+      expect(candidates.some((a) => a.code === code && a.cibleId === "d-delai")).toBe(true);
+      expect(reglesEnEchec).not.toContain(code);
+    }
   });
 });
 

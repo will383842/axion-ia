@@ -146,9 +146,9 @@ export const FAMILIES: ReadonlyArray<FamilyDef> = [
     // comptable, manager, indépendant, designer…). On fait le point sur le
     // métier, on automatise les tâches répétitives, on installe les bons outils.
     taglineFr:
-      "Coaching IA 1-to-1 sur mesure pour n'importe quel poste — secrétaire, comptable, manager, indépendant, designer… On fait le point sur votre métier, on automatise les tâches répétitives, on installe les bons outils. Amorti en quelques jours grâce aux heures gagnées.",
+      "Coaching IA 1-to-1 sur mesure pour n'importe quel poste — secrétaire, comptable, manager, indépendant, designer… On fait le point sur votre métier, on automatise les tâches répétitives, on installe les bons outils.",
     taglineEn:
-      "Bespoke 1-on-1 AI coaching for any role — assistant, accountant, manager, independent, designer… We review your job, automate repetitive tasks, install the right tools. Pays for itself in days thanks to the hours reclaimed.",
+      "Bespoke 1-on-1 AI coaching for any role — assistant, accountant, manager, independent, designer… We review your job, automate repetitive tasks, install the right tools.",
     pathFr: "/interventions/individuel",
     pathEn: "/interventions/individual",
     hasDurations: false,

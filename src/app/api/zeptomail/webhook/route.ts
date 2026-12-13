@@ -26,8 +26,27 @@ import { hashIp } from "@/lib/security/ip-hash";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { notify } from "@/server/notifications";
 import { creerOuDedup } from "@/server/qualiopi/alertes/alertes-service";
+import { cibleIdAlerteDepuisTexte } from "@/lib/alertes/cible-id";
+import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
 import { verifierSignatureZeptomail } from "@/server/email/zeptomail-webhook-signature";
-import { lireRebond, FENETRE_RATTACHEMENT_HEURES } from "@/server/email/bounce-service";
+import {
+  lireRebonds,
+  estEvenementDeRebondIllisible,
+  type RebondZeptomail,
+  lirePlainte,
+  nomEvenementPourJournal,
+  FENETRE_RATTACHEMENT_HEURES,
+} from "@/server/email/bounce-service";
+import { estAdresseDuDomaineDEnvoi } from "@/server/email/domaine-d-envoi";
+import { consignerRebondDur } from "@/server/email/rebond-dur";
+import {
+  demandesDeLAdresse,
+  noterPlainteSurReponses,
+  noterRebondSurReponses,
+} from "@/server/email/livraison-reponse";
+import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
+import { redactEmail } from "@/lib/pii-redaction";
+import { masquerMotifLivraison } from "@/lib/email/etat-livraison";
 import { noterRebondSurAbonne } from "@/server/newsletter/rebonds";
 import { noterAppelRecu, noterAppelWebhook } from "@/server/email/webhook-battement";
 import { ipDepuisEntetes } from "@/lib/client-ip";
@@ -180,13 +199,67 @@ export async function POST(req: NextRequest): Promise<Response> {
     return new Response("invalid_json", { status: 400 });
   }
 
-  const rebond = lireRebond(payload);
+  // 🔴 La charge réelle est faite de TABLEAUX et peut porter plusieurs événements : on les lit tous.
+  const rebonds = lireRebonds(payload);
   // Pas un rebond (l'agent peut être abonné à d'autres événements) : on accuse
   // réception. Répondre en erreur ferait retenter puis désabonner.
-  if (rebond === null) return Response.json({ ok: true, ignored: "not_a_bounce" });
+  if (rebonds.length === 0) {
+    // Plainte pour spam : l'adresse sort des sollicitations (opposition), sans e-mail au plaignant.
+    // L'opposition ne vise que les sollicitations : factures et pièces partent toujours.
+    const plainte = lirePlainte(payload);
+    if (plainte !== null) return traiterPlainte(plainte.destinataire);
+    // Événement inconnu : on garde le seul NOM (borné), pour découvrir le vrai nom de l'événement.
+    console.warn(`[zeptomail-webhook] événement ignoré : ${nomEvenementPourJournal(payload)}`);
+    // 🔴 Message AUTHENTIFIÉ qu'on ne sait pas lire alors qu'il ressemble à un rebond (ou sans nom
+    // d'événement) : trace VISIBLE. Sans elle, une adresse morte restait sollicitée en silence.
+    if (estEvenementDeRebondIllisible(payload)) {
+      void alerterMessageNonReconnu(nomEvenementPourJournal(payload));
+    }
+    return Response.json({ ok: true, ignored: "not_a_bounce" });
+  }
 
+  const resultats: Array<{ type: "hard" | "soft"; rattache: boolean }> = [];
+  for (const rebond of rebonds) resultats.push(await traiterRebond(rebond));
+  const premier = resultats[0]!;
+  return Response.json({
+    ok: true,
+    type: premier.type,
+    rattache: premier.rattache,
+    ...(resultats.length > 1 ? { nombre: resultats.length } : {}),
+  });
+}
+
+/** `alertes_systeme.cible_id` est un UUID : dérivé de l'empreinte de l'adresse (rien en clair). */
+function cibleIdPourAdresse(adresse: string | null | undefined): string {
+  const empreinte = adresse ? hashEmailForLookup(adresse) : null;
+  return empreinte ? cibleIdAlerteDepuisEmpreinte(empreinte) : cibleIdAlerteDepuisTexte("inconnu");
+}
+
+/**
+ * Alerte « webhook reçu mais illisible » — SANS donnée personnelle : seul le nom d'événement, borné
+ * et réduit à des caractères sûrs (cf. `nomEvenementPourJournal`), part dans le message.
+ */
+async function alerterMessageNonReconnu(nom: string): Promise<void> {
+  await creerOuDedup({
+    code: "webhook_zeptomail_non_reconnu",
+    niveau: "important",
+    titre: "Un message ZeptoMail authentifié n'a pas pu être lu",
+    message:
+      `ZeptoMail a envoyé un message signé (événement « ${nom || "sans nom"} ») dont la forme n'est pas reconnue. ` +
+      "Si c'est un rebond, l'adresse n'a pas été bloquée : à vérifier dans ZeptoMail (Webhooks, journal des appels).",
+    cibleType: "ZeptoMailWebhook",
+    cibleId: cibleIdAlerteDepuisTexte(nom || "sans-nom"),
+  }).catch(() => {});
+}
+
+/** Traite UN rebond : rattachement à l'envoi, blocage de l'adresse, alerte. Ne lève jamais. */
+async function traiterRebond(
+  rebond: RebondZeptomail,
+): Promise<{ type: "hard" | "soft"; rattache: boolean }> {
   const survenuLe = rebond.survenuLe ?? new Date();
   let rattache = false;
+  // `true` si l'adresse est bloquée par une ligne consignée faute d'envoi rattaché.
+  let bloquee = false;
   // Lot L2 — `true` si une réponse à un candidat a été marquée « rejetée ».
   // Distinct de `rattache` (qui ne parle que du journal des envois) pour que la
   // réponse rendue à ZeptoMail et le texte de l'alerte restent identiques
@@ -245,14 +318,20 @@ export async function POST(req: NextRequest): Promise<Response> {
           select: { id: true },
         });
         if (demandes.length > 0) {
-          await prisma.submissionReply.updateMany({
-            where: {
-              submissionId: { in: demandes.map((d) => d.id) },
-              sentAt: { gte: depuis, lte: survenuLe },
-              deliveryStatus: "sent",
-            },
-            data: { deliveryStatus: "bounced" },
-          });
+          // Lot L4b — dur : « rejetée » sur la DERNIÈRE réponse partie dans la fenêtre seulement ;
+          // mou : état inchangé, l'événement est noté. Voir `livraison-reponse.ts`. Filet à part :
+          // un échec ici ne retire rien au reste (l'alerte ci-dessous part quand même).
+          try {
+            await noterRebondSurReponses({
+              demandeIds: demandes.map((d) => d.id),
+              type: rebond.type,
+              survenuLe,
+              depuis,
+              motif: rebond.motif ?? rebond.diagnostic,
+            });
+          } catch {
+            // Même doctrine : jamais d'erreur rendue à ZeptoMail.
+          }
         }
       }
     } catch {
@@ -285,6 +364,24 @@ export async function POST(req: NextRequest): Promise<Response> {
     // posé par aucun code. Fail-soft, hors du bloc ci-dessus : un échec du
     // rattachement à l'envoi ne doit pas empêcher celui-ci, ni l'inverse.
     await noterRebondSurAbonne(rebond.destinataire, rebond.type, survenuLe);
+
+    // 🔴 Rebond DUR sans envoi rattaché : l'adresse doit être bloquée quand même. `verdictAvantEnvoi`
+    // ne lit que le journal : sans ligne « bounced / hard », les rappels J-1 / H-1 partaient vers
+    // une adresse morte. On consigne une ligne dédiée (sans migration).
+    if (rebond.type === "hard" && !rattache) {
+      try {
+        bloquee = await consignerRebondDur({
+          destinataire: rebond.destinataire,
+          motif: [rebond.motif, rebond.diagnostic].filter(Boolean).join(" — ") || null,
+          survenuLe,
+        });
+      } catch {
+        // Base muette : l'alerte part quand même.
+      }
+    }
+  } else if (rebond.type === "hard") {
+    // Rebond dur lu mais sans adresse : impossible à bloquer, donc visible.
+    void alerterMessageNonReconnu("hardbounce-sans-adresse");
   }
 
   // ── Alerte ────────────────────────────────────────────────────────────────
@@ -299,10 +396,12 @@ export async function POST(req: NextRequest): Promise<Response> {
       niveau: "important",
       titre: "Un e-mail a définitivement rebondi",
       message:
-        `L'adresse « ${rebond.destinataire ?? "inconnue"} » a refusé définitivement un envoi` +
-        `${rebond.sujet !== null ? ` (« ${rebond.sujet} »)` : ""}. ` +
-        `Motif du serveur : ${rebond.motif ?? rebond.diagnostic ?? "non communiqué"}. ` +
-        `${rattache ? "L'envoi correspondant est marqué « rebond »." : "Aucun envoi n'a pu être rattaché — le rebond est consigné ici."} ` +
+        // 🔴 L4b (critique C14) : adresse MASQUÉE, objet retiré. Si ce niveau part un jour par
+        // e-mail groupé, aucune adresse ne voyage. Le motif du serveur est masqué aussi (un
+        // diagnostic SMTP cite souvent l'adresse).
+        `L'adresse « ${rebond.destinataire !== null ? redactEmail(rebond.destinataire) : "inconnue"} » a refusé définitivement un envoi. ` +
+        `Motif du serveur : ${masquerMotifLivraison(rebond.motif ?? rebond.diagnostic) ?? "non communiqué"}. ` +
+        `${rattache ? "L'envoi correspondant est marqué « rebond »." : bloquee ? "Aucun envoi n'a pu être rattaché — l'adresse est bloquée quand même (plus aucun envoi). Si elle est correcte, lever le blocage depuis « E-mails envoyés »." : estAdresseDuDomaineDEnvoi(rebond.destinataire ?? "") ? "Adresse du domaine d'envoi : jamais bloquée, alerte seule — vérifier la boîte et les MX." : "Aucun envoi n'a pu être rattaché — le rebond est consigné ici."} ` +
         `Tant que l'adresse n'est pas corrigée, cette personne ne recevra ni convocation, ni attestation.` +
         (reponseCandidatRejetee
           ? ` La dernière réponse envoyée à ce candidat est marquée « rejetée » sur sa candidature.`
@@ -311,11 +410,48 @@ export async function POST(req: NextRequest): Promise<Response> {
       // Dédoublonnage par ADRESSE : dix envois à une boîte morte produisent dix
       // rebonds, et une alerte par envoi rendrait la liste illisible pour un
       // seul geste à poser.
-      cibleId: rebond.destinataire ?? "inconnu",
+      cibleId: cibleIdPourAdresse(rebond.destinataire),
     }).catch(() => {});
   }
 
-  return Response.json({ ok: true, type: rebond.type, rattache });
+  return { type: rebond.type, rattache };
+}
+
+/**
+ * Une plainte pour spam, signature déjà vérifiée. Adresse absente : 200, rien. Jamais d'erreur
+ * rendue à ZeptoMail (il retenterait, puis désabonnerait).
+ */
+async function traiterPlainte(destinataire: string | null): Promise<Response> {
+  if (destinataire === null) return Response.json({ ok: true, ignored: "not_a_bounce" });
+  let opposee = false;
+  try {
+    const r = await enregistrerOppositionPourAdresse(destinataire, { origine: "plainte-spam" });
+    opposee = r.ok;
+  } catch {
+    // Même doctrine que le reste de la route.
+  }
+  // Lot L4b — la dernière réponse écrite à la main, partie dans les 30 jours, passe « signalée
+  // comme indésirable ». Filet à part : l'opposition et l'alerte ci-dessous ne dépendent pas de lui.
+  try {
+    await noterPlainteSurReponses({ demandeIds: await demandesDeLAdresse(destinataire) });
+  } catch {
+    // Même doctrine que le reste de la route.
+  }
+  // Une alerte par ADRESSE (dédoublonnée) ; l'adresse y est masquée.
+  void creerOuDedup({
+    code: "email_plainte_spam",
+    niveau: "important",
+    titre: "Une plainte pour spam a été reçue",
+    message:
+      `L'adresse « ${redactEmail(destinataire)} » a signalé un e-mail comme indésirable. ` +
+      (opposee
+        ? "Elle est désormais écartée des sollicitations ; les factures et pièces continuent de partir."
+        : "L'enregistrement de l'opposition a échoué : à faire à la main depuis la console."),
+    cibleType: "EmailOpposition",
+    // Empreinte, pas l'adresse : aucune adresse lisible dans l'alerte.
+    cibleId: cibleIdPourAdresse(destinataire),
+  }).catch(() => {});
+  return Response.json({ ok: true, type: "plainte", opposee });
 }
 
 /** Début de la fenêtre de rattachement — même calcul que le bloc principal. */

@@ -2,7 +2,8 @@
  * Confirmation de commande au client (CGV art. 5.2 et 6.2).
  *
  * ⛔ SEULE porte d'entrée : l'action EXPLICITE de contresignature d'Axion-IA, branchée dans
- * `apres-signature.ts` (devis à formules) et dans la reprise manuelle de l'acceptation.
+ * `apres-signature.ts` (devis à formules ET devis classiques : `accepterDevis`) et dans les
+ * reprises manuelles (`reprendreAcceptationDevisFormules`, `reprendreConfirmationDevisClassiques`).
  * Jamais un cron, jamais un webhook : le contrat est formé à la contresignature (art. 6.2), pas à
  * la signature du client. `declencheur` est un littéral exprès : un appelant qui voudrait
  * l'invoquer d'ailleurs doit mentir dans son propre code, ce que la revue voit.
@@ -34,11 +35,13 @@
  */
 
 import { CGV_VERSION, CGV_VERSION_LIBELLE } from "@/content/cgv-version";
+import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
 import { existsInR2, uploadToR2 } from "@/lib/r2-storage";
 import { enqueueEmail } from "@/server/queue/queues";
 import { jobIdDejaGare } from "@/server/email/outbox-service";
-import { rendreCgvPdf } from "@/server/cgv-pdf";
+import { rendreCgvPdf, rendreCgvPdfArchivee } from "@/server/cgv-pdf";
+import { lirePhotoDevis, totauxDepuisPhoto } from "../documents/signature/photo-devis";
 import { getQualiopiConfig } from "@/server/qualiopi/config/site-settings";
 import {
   computeTotauxFacture,
@@ -69,13 +72,17 @@ export interface DevisConfirmation {
 
 export interface DependancesConfirmation {
   lireDevis(devisId: string): Promise<DevisConfirmation | null>;
-  formulesActives(): Promise<boolean>;
+  formulesActives(clientId: string | null): Promise<boolean>;
   regimeEtTaux(): Promise<{ regime: ReturnType<typeof regimeTvaDepuisConfig>; taux: number }>;
+  /** `DocumentGenere.metadata` de la pièce (porte la PHOTO des montants), `null` si introuvable. */
+  lireMetadataPiece(documentGenereId: string): Promise<unknown>;
   /** `cgvVersion` enregistrée à la signature du client (ligne non révoquée), ou `null`. */
   versionCgvAcceptee(documentGenereId: string): Promise<string | null>;
   /** Le PDF des CGV de cette version existe-t-il déjà dans R2 ? */
   cgvExiste(key: string): Promise<boolean>;
   pdfCgv(): Promise<Buffer>;
+  /** PDF d'une version ARCHIVÉE (texte sorti de vigueur), `null` si non archivée. */
+  pdfCgvArchivee(version: string): Promise<Buffer | null>;
   deposer(key: string, buffer: Buffer): Promise<void>;
   /** `true` : déjà gardé en corbeille ou déjà journalisé. `null` : base muette, état inconnu. */
   dejaEnvoyee(jobId: string): Promise<boolean | null>;
@@ -131,7 +138,7 @@ export const cleCgvAcceptees = (version: string = CGV_VERSION): string =>
 /** « 2026-10-04 » → « 4 octobre 2026 » ; une version non datée est citée telle quelle. */
 function libelleVersionCgv(version: string): string {
   if (version === CGV_VERSION) return CGV_VERSION_LIBELLE;
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(version);
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:-f)?$/.exec(version);
   if (m === null) return version;
   const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
   return new Intl.DateTimeFormat("fr-FR", {
@@ -164,11 +171,18 @@ const dependancesParDefaut: DependancesConfirmation = {
     const { documentGenere, ...reste } = d;
     return { ...reste, exemplaireSigneKey: documentGenere?.exemplaireSigneKey ?? null };
   },
-  formulesActives: () => formulesActives(),
+  formulesActives: (clientId) => formulesActives(undefined, { clientId }),
   regimeEtTaux: async () => ({
     regime: regimeTvaDepuisConfig(await getQualiopiConfig("regime_tva")),
     taux: (await getQualiopiConfig("taux_tva_standard_percent")) || TAUX_TVA_STANDARD,
   }),
+  lireMetadataPiece: async (documentGenereId) =>
+    (
+      await prisma.documentGenere.findUnique({
+        where: { id: documentGenereId },
+        select: { metadata: true },
+      })
+    )?.metadata ?? null,
   versionCgvAcceptee: async (documentGenereId) => {
     const ligne = await prisma.documentSignature.findFirst({
       where: { documentGenereId, partie: "client", revokedAt: null, cgvVersion: { not: null } },
@@ -179,6 +193,7 @@ const dependancesParDefaut: DependancesConfirmation = {
   },
   cgvExiste: (key) => existsInR2(key),
   pdfCgv: () => rendreCgvPdf(),
+  pdfCgvArchivee: (version) => rendreCgvPdfArchivee(version),
   deposer: async (key, buffer) => {
     await uploadToR2(key, buffer, "application/pdf");
   },
@@ -206,6 +221,39 @@ const dependancesParDefaut: DependancesConfirmation = {
     ),
 };
 
+/**
+ * Une confirmation de commande existe-t-elle déjà pour ce devis (gardée en corbeille ou déjà
+ * journalisée) ? Même contrôle, même `jobId` que l'anti-rejeu de l'envoi : lecture seule.
+ * `null` : état inconnu (base muette).
+ */
+export async function confirmationCommandeDejaGaree(devisId: string): Promise<boolean | null> {
+  return dependancesParDefaut.dejaEnvoyee(`devis-commande-confirmation-${devisId}`);
+}
+
+export type EtatConfirmationCommande = "aucune" | "a_valider" | "autre";
+
+/**
+ * État de la confirmation de commande d'un devis, en lecture seule (même `jobId` que l'anti-rejeu) :
+ * « a_valider » : une ligne de la file des e-mails attend validation ; « aucune » : ni file ni
+ * journal ; « autre » : approuvée, envoyée, refusée, ou présente seulement au journal.
+ * Base muette : « aucune » (la reprise reste idempotente, l'anti-rejeu de l'envoi tranche).
+ */
+export async function etatConfirmationCommande(devisId: string): Promise<EtatConfirmationCommande> {
+  const jobId = `devis-commande-confirmation-${devisId}`;
+  try {
+    const lignes = await prisma.emailOutbox.findMany({
+      where: { jobId: jobId.slice(0, 200) },
+      select: { statut: true },
+    });
+    if (lignes.some((l) => l.statut === "a_valider")) return "a_valider";
+    if (lignes.length > 0) return "autre";
+    const journal = await prisma.emailLog.findFirst({ where: { jobId }, select: { id: true } });
+    return journal !== null ? "autre" : "aucune";
+  } catch {
+    return "aucune";
+  }
+}
+
 export async function envoyerConfirmationCommande(
   demande: DemandeConfirmationCommande,
   deps: DependancesConfirmation = dependancesParDefaut,
@@ -214,7 +262,7 @@ export async function envoyerConfirmationCommande(
   if (devis === null) return { envoye: false, raison: "devis_introuvable" };
 
   const aOffre = devis.offre !== null && devis.offre !== undefined;
-  if (aOffre && !(await deps.formulesActives())) {
+  if (aOffre && !(await deps.formulesActives(devis.clientId))) {
     return { envoye: false, raison: "formules_eteintes" };
   }
   // Un devis à formules n'est confirmé qu'une fois ACCEPTÉ, avec son choix recopié.
@@ -249,9 +297,32 @@ export async function envoyerConfirmationCommande(
     automatisationsRetenues = recap.automatisations;
     recurrent = recap.recurrent;
   } else {
-    const { regime, taux } = await deps.regimeEtTaux();
-    const lignes = (Array.isArray(devis.lignes) ? devis.lignes : []) as LigneFacturable[];
-    totaux = computeTotauxFacture(lignes, regime, taux);
+    // 🔴 Montants de la PHOTO de la pièce signée (même chemin que la page de signature), pas de la
+    // configuration du jour. Repli (anciennes pièces) : configuration actuelle + signal Sentry ;
+    // aucune exception ne doit empêcher la confirmation.
+    let snap: ReturnType<typeof lirePhotoDevis> = null;
+    try {
+      if (devis.documentGenereId !== null) {
+        snap = lirePhotoDevis(await deps.lireMetadataPiece(devis.documentGenereId));
+      }
+    } catch {
+      snap = null;
+    }
+    if (snap !== null) {
+      totaux = totauxDepuisPhoto(snap);
+    } else {
+      // Sans donnée de personne ni montant : seulement le module.
+      Sentry.captureMessage(
+        "confirmation-commande: photo absente ou illisible, repli sur la configuration",
+        {
+          level: "warning",
+          tags: { module: "confirmation-commande" },
+        },
+      );
+      const { regime, taux } = await deps.regimeEtTaux();
+      const lignes = (Array.isArray(devis.lignes) ? devis.lignes : []) as LigneFacturable[];
+      totaux = computeTotauxFacture(lignes, regime, taux);
+    }
   }
 
   // CGV de la version ACCEPTÉE par le client. Introuvable → on n'en cite ni n'en joint aucune.
@@ -267,8 +338,15 @@ export async function envoyerConfirmationCommande(
     } else if (versionAcceptee === CGV_VERSION) {
       await deps.deposer(cle, await deps.pdfCgv());
       cleCgv = cle;
+    } else {
+      // Version sortie de vigueur mais archivée : on redépose son texte exact.
+      const archive = await deps.pdfCgvArchivee(versionAcceptee);
+      if (archive !== null) {
+        await deps.deposer(cle, archive);
+        cleCgv = cle;
+      }
     }
-    // Version antérieure sans PDF archivé : le texte d'alors n'est pas reconstituable.
+    // Version antérieure ni en R2 ni archivée : le texte d'alors n'est pas reconstituable.
   }
   const cgvJointes = cleCgv !== null;
 

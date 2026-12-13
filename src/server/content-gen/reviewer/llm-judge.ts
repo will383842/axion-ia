@@ -8,12 +8,17 @@
  *   - Pas de boucle improve avec re-prompt cible
  *
  * Cette implementation livre :
- *   - Reviewer Claude Sonnet 4.6 (distinct du generator pour eviter self-judge bias)
+ *   - Reviewer. Etat reel du code (le biais d'auto-jugement n'est evite que sur la voie Claude) :
+ *     par defaut GPT-4o (JUDGE_MODEL, comme la generation) ; relecture par
+ *     Claude Opus 5.5 ("claude-opus-5-5", role "relecture") quand
+ *     CONTENT_GEN_BLOG_CLAUDE="true" ET le type est autorise (CONTENT_GEN_CLAUDE_TYPES).
+ *     L'ecriture, elle, passe par Claude Sonnet 5.5 sous les memes conditions (+ demande marquee par le generateur, `blogClaudeRole`).
+ *     `options.sansClaude` force la relecture sur OpenAI.
  *   - Rubric 7 dimensions (factual_accuracy, depth, originality, readability,
  *     seo_completeness, value_to_reader, tone_axionia_alignment)
- *   - Verdict : publish (>= 8.5) | improve (7-8.5) | reject (< 7)
+ *   - Verdict : publish (>= 8.5) | improve (6.0-8.5) | reject (< 6.0)
  *   - Issues[] avec severity + section + fix suggestion
- *   - Cost tracking via provider anthropic existing
+ *   - Cost tracking via le provider utilise (OpenAI par defaut, Anthropic sur la voie Claude)
  *
  * Seuils editorial Will (D1 décision 2026-05-21 — aligné P5 D-P5-2 60/100) :
  *   - publish : globalScore >= 8.5 ET 0 P0 issue
@@ -25,6 +30,11 @@
 // génération), plus sur Claude. Il notait CHAQUE article via claude-sonnet-4-6
 // (hardcodé, sans fallback) → poste majeur de consommation Anthropic invisible.
 import { openaiProvider } from "@/server/content-gen/providers/openai";
+import {
+  genererTexteBlogClaude,
+  interrupteurBlogClaude,
+} from "@/server/content-gen/providers/blog-claude";
+import { typeClaudeAutorise } from "@/server/content-gen/providers/types-claude";
 import {
   analyzeDiversity,
   type DiversityScore,
@@ -115,6 +125,12 @@ export interface JudgeResult {
   readonly linguisticDiversity?: LinguisticDiversityDimension;
   readonly issues: ReadonlyArray<JudgeIssue>;
   readonly reasoning: string;
+  /**
+   * Coût de l'appel du juge (USD), tel que rendu par le fournisseur. Absent si inconnu.
+   * Déjà tracé dans CostLedger par le fournisseur : ne pas l'y ajouter une seconde fois ;
+   * sert au plafond par article du circuit de l'équipe éditoriale.
+   */
+  readonly coutUsd?: number;
 }
 
 // ── Prompt (XML tagged for Claude) ───────────────────────────────────────────
@@ -150,7 +166,7 @@ Ton job : noter l'article sur 7 dimensions (0-10 chacune) et donner un verdict f
 3. **originality** (0-10) : Pas du copy-paste ChatGPT generique ? Point de vue cabinet IA distinct ?
 4. **readability** (0-10) : Phrases courtes, structure h2/h3 logique, paragraphes < 4 lignes, jargon explique ?
 5. **seo_completeness** (0-10) : title <= 60 chars optimise ? meta description 140-160 chars ? keyword dans h1 + 2 h2 ? FAQ couvrant longue traine ?
-6. **value_to_reader** (0-10) : Le dirigeant d'une petite entreprise qui ne sait pas par ou commencer avec l'IA repart avec actions concretes ou juste de la theorie creuse ?
+6. **value_to_reader** (0-10) : Le decideur du public vise (son organisation, son secteur) qui ne sait pas par ou commencer avec l'IA repart avec actions concretes ou juste de la theorie creuse ?
 7. **tone_axionia_alignment** (0-10) : Ton consultatif precis sans sur-promesses. Pas de "magique"/"revolutionnaire". Axion-IA = cabinet operationnel, pas usine a contenu.
 </rubric>
 
@@ -378,7 +394,7 @@ export function parseJudgeResponse(
 }
 
 /**
- * Review un article via Claude Sonnet (reviewer LLM).
+ * Review un article (reviewer LLM : GPT-4o par defaut, Claude Opus 5.5 sur la voie Claude).
  *
  * Cost approx : ~$0.03-0.06 par article (input ~3-5k tokens + output ~500-800).
  * Latency : ~5-15s (streaming).
@@ -399,20 +415,48 @@ export function parseJudgeResponse(
 export async function reviewArticle(
   article: ArticleForReview,
   thresholds: JudgeThresholds = JUDGE_THRESHOLDS,
+  /**
+   * `typeBlog` ne sert QU'AU calcul de `viaClaude` : il n'entre jamais dans la
+   * requête OpenAI (qui garde `contentType` de l'article, ou « editorial_review »).
+   */
+  options: { readonly typeBlog?: string; readonly sansClaude?: boolean } = {},
 ): Promise<JudgeResult> {
   const userPrompt = buildUserPrompt(article);
-  const response = await openaiProvider.generate({
-    jobId: article.jobId,
-    contentType: article.contentType ?? "editorial_review",
-    role: "text",
-    model: JUDGE_MODEL,
-    systemPrompt: JUDGE_SYSTEM_PROMPT,
-    userPrompt,
-    maxTokens: 2048,
-    temperature: 0.2,
-  });
+  // Relecture par Claude (Opus, `claude-opus-5-5`) : interrupteur allumé ET type autorisé
+  // par CONTENT_GEN_CLAUDE_TYPES (blog par défaut, tous les types contenu si listés).
+  // Sinon le juge reste sur OpenAI, comme avant.
+  const typeJuge = options.typeBlog ?? article.contentType ?? "";
+  const viaClaude =
+    options.sansClaude !== true && interrupteurBlogClaude() && typeClaudeAutorise(typeJuge);
+  const response = viaClaude
+    ? await genererTexteBlogClaude(
+        {
+          jobId: article.jobId,
+          contentType: options.typeBlog ?? article.contentType ?? "editorial_review",
+          role: "text",
+          systemPrompt: JUDGE_SYSTEM_PROMPT,
+          userPrompt,
+          maxTokens: 2048,
+        },
+        "relecture",
+      )
+    : await openaiProvider.generate({
+        jobId: article.jobId,
+        contentType: article.contentType ?? "editorial_review",
+        role: "text",
+        model: JUDGE_MODEL,
+        systemPrompt: JUDGE_SYSTEM_PROMPT,
+        userPrompt,
+        maxTokens: 2048,
+        temperature: 0.2,
+      });
 
-  const baseResult = parseJudgeResponse(response.output, thresholds);
+  const parsed = parseJudgeResponse(response.output, thresholds);
+  const coutAppel = response.costUsd;
+  const baseResult: JudgeResult =
+    typeof coutAppel === "number" && Number.isFinite(coutAppel)
+      ? { ...parsed, coutUsd: coutAppel }
+      : parsed;
 
   // ── Dimension linguisticDiversity (Phase G) ──────────────────────────────
   const textForAnalysis = article.bodyText ?? article.bodyHtml;
@@ -477,5 +521,6 @@ export async function reviewArticle(
     linguisticDiversity,
     issues: allIssues,
     reasoning: baseResult.reasoning,
+    ...(baseResult.coutUsd !== undefined ? { coutUsd: baseResult.coutUsd } : {}),
   };
 }

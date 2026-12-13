@@ -9,7 +9,7 @@
  *
  * 1. `generateStaticParams` : retourne bien 22 entries (11 outils × 2 locales).
  * 2. La logique `countDetailWords` exposée via `__testing`.
- * 3. La fabrication des JSON-LD Product + BreadcrumbList + FAQ Speakable
+ * 3. La fabrication des JSON-LD WebPage + BreadcrumbList + FAQ Speakable
  *    via les lib factories (cohérence Schema.org).
  * 4. La résolution mesh `getComparableStackTools` (cohérent avec data tests).
  */
@@ -39,6 +39,8 @@ vi.mock("@/i18n/navigation", () => ({
   Link: ({ children }: { children: React.ReactNode }) => children,
 }));
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { generateStaticParams, generateMetadata, __testing } from "../page";
 import {
   STACK_TOOL_DETAILS,
@@ -47,7 +49,7 @@ import {
 } from "@/content/stack-ia-details";
 import { STACK_TOOLS } from "@/content/stack-ia";
 import { STATIC_LOCALES } from "@/i18n/routing";
-import { buildProductJsonLd, buildBreadcrumbJsonLd, buildFaqSpeakableJsonLd } from "@/lib/seo";
+import { buildWebPageJsonLd, buildBreadcrumbJsonLd, buildFaqSpeakableJsonLd } from "@/lib/seo";
 import type { Metadata } from "next";
 
 /**
@@ -167,22 +169,24 @@ describe("/stack-ia/[tool] · generateMetadata", () => {
   });
 });
 
-describe("/stack-ia/[tool] · JSON-LD Product (Schema.org)", () => {
-  it("contient @type Product + brand + offers pour un outil connu", () => {
+describe("/stack-ia/[tool] · JSON-LD WebPage (jamais Product)", () => {
+  it("contient @type WebPage avec le titre de la fiche et le résumé", () => {
     const resolved = getStackToolByDetailSlug("claude")!;
-    const jsonLd = buildProductJsonLd({
+    const jsonLd = buildWebPageJsonLd({
       locale: "fr",
       path: "/stack-ia/claude",
-      name: resolved.tool.name,
+      name: `${resolved.tool.name} — fiche Axion-IA`,
       description: resolved.detail.fr.summary,
-      brand: resolved.tool.vendor,
-      category: "Penser & raisonner",
-      offer: { availability: "InStock", url: resolved.tool.url },
     });
-    expect(jsonLd["@type"]).toBe("Product");
-    expect(jsonLd.name).toBe("Claude");
-    expect(jsonLd.brand).toEqual({ "@type": "Brand", name: "Anthropic" });
-    expect(jsonLd.offers).toBeDefined();
+    expect(jsonLd["@type"]).toBe("WebPage");
+    expect(jsonLd.name).toBe("Claude — fiche Axion-IA");
+    expect(jsonLd.description).toBe(resolved.detail.fr.summary);
+  });
+
+  it("la page n'émet plus de nœud Product (Axion-IA ne vend pas ces outils)", () => {
+    const source = readFileSync(join(__dirname, "..", "page.tsx"), "utf8");
+    expect(source).not.toContain("buildProductJsonLd");
+    expect(source).toContain("buildWebPageJsonLd");
   });
 });
 

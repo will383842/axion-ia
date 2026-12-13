@@ -74,10 +74,10 @@ function fichiers(...segments: string[]): string[] {
  * dire pourquoi une action nouvelle naît déjà sans écran.
  */
 const SANS_SURFACE_CONNUS: ReadonlyArray<string> = [
+  // Lot 1 de l'aperçu de l'e-mail du devis : l'écran reçoit l'aperçu en prop (`apercuEmail`),
+  // le branchement dans AssistantDevisBranche vient au lot 2 — retirer cette ligne alors.
   "server/actions/image-bank/publish.action.ts",
   "server/actions/image-bank/translate.action.ts",
-  // Assistant de devis : encore sans écran (réédition d'un devis classique, E19).
-  "server/actions/qualiopi/devis-classique-modifier.ts",
   "server/actions/knowledge/add-relation.ts",
   "server/actions/knowledge/assign-reviewer.ts",
   "server/actions/knowledge/rollback-version.ts",

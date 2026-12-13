@@ -29,6 +29,7 @@ import { SITE_URL } from "@/lib/site-url";
 import { OG_IMAGE_LARGEUR, OG_IMAGE_HAUTEUR } from "@/lib/og-format";
 import { surchargeOgPour } from "@/server/seo/og-overrides";
 import { PRIX_PUBLICS_AFFICHES } from "@/content/pricing";
+import { buildOffresOrganisation } from "@/lib/seo/organisation-offres";
 export { SITE_URL };
 
 /**
@@ -184,7 +185,16 @@ interface ProductSeoInput {
    * d'article (blog/actualites/guides/connaissances/centre-aide) passent
    * "article" pour un og:type correct (preview sociale + signal éditorial).
    */
-  ogType?: "website" | "article";
+  ogType?: "website" | "article" | "profile";
+  /**
+   * Page d'une personne (`ogType === "profile"`) : émis en `openGraph.firstName`, JAMAIS `lastName`.
+   */
+  profil?: { prenom: string };
+  /**
+   * Page servie en français seulement : n'ajoute jamais `en` aux `languages` des alternates,
+   * même quand l'anglais est rallumé.
+   */
+  seulementFr?: boolean;
   /**
    * SEO news 2026 — métadonnées OpenGraph `article:*` (émises UNIQUEMENT si
    * `ogType==="article"`). Lues par Facebook/LinkedIn/crawlers news pour la
@@ -278,6 +288,14 @@ export function truncateMetaDescription(d: string, max = META_DESCRIPTION_MAX): 
 // artificiellement avec du remplissage creux — on s'appuie sur des données déjà
 // présentes (title de l'article, suffixe de marque, excerpt/directAnswer).
 
+/**
+ * La marque est-elle déjà dans le titre ? Reconnaît « Axion-IA » et « Axion IA » (espace,
+ * espace insécable) : vérification en ligne du 04/12/2026, point 6 (marque doublée).
+ */
+function porteLaMarque(t: string): boolean {
+  return /Axion[-\s\u00a0\u202f]IA/i.test(t);
+}
+
 const TITLE_BRAND_SUFFIX = " · Axion-IA";
 /** En dessous, le metaTitle est considéré absent/cassé → fallback sur le title. */
 const META_TITLE_MISSING_BELOW = 30;
@@ -304,9 +322,19 @@ export function ensureArticleMetaTitle(
   // GEO-057 — `endsWith` laissait passer « … Axion-IA … » et fabriquait un
   // deuxième « · Axion-IA ». La marque ne doit apparaître qu'UNE fois, où
   // qu'elle soit déjà.
-  if (base.includes("Axion-IA")) return base;
+  if (porteLaMarque(base)) return base;
   const suffixed = `${base}${TITLE_BRAND_SUFFIX}`;
   return suffixed.length <= META_TITLE_MAX ? suffixed : base;
+}
+
+/**
+ * Titre d'un guide : « <titre> · Guide Axion-IA » seulement si le total reste ≤ 60
+ * caractères ; sinon le titre seul (`buildProductMetadata` applique ensuite la règle des
+ * articles : marque ajoutée par le gabarit, ou titre seul si elle ferait déborder).
+ */
+export function titreGuideAvecLibelle(titre: string): string {
+  const avecLibelle = `${titre} · Guide Axion-IA`;
+  return avecLibelle.length <= META_TITLE_MAX ? avecLibelle : titre;
 }
 
 /**
@@ -364,6 +392,8 @@ export async function buildProductMetadata({
   ogAccent,
   ogImageAlt,
   ogType = "website",
+  profil,
+  seulementFr,
   article,
   rssFeed,
 }: ProductSeoInput): Promise<Metadata> {
@@ -438,15 +468,17 @@ export async function buildProductMetadata({
   // par ` · Axion-IA` contient « Axion-IA », donc le comportement existant est
   // conservé au bit près. Aucun titre ne perd sa marque : on cesse seulement de
   // l'écrire deux fois.
-  const BRAND = "Axion-IA";
   // P0 qualité 2026-06-25 — filet de sécurité longueur titre pour les ARTICLES
   // uniquement (ogType="article"). Si le titre fourni est court (< 45 car), on le
   // suffixe «  · Axion-IA » sans dépasser 60 car. Déterministe, ne touche que les
   // titres courts ; les pages services (ogType="website") restent inchangées.
   const effectiveTitle = ogType === "article" ? ensureArticleMetaTitle(title, title) : title;
-  const resolvedTitle: NonNullable<Metadata["title"]> = effectiveTitle.includes(BRAND)
-    ? { absolute: effectiveTitle }
-    : effectiveTitle;
+  // Titre affiché des ARTICLES : si le suffixe du gabarit le ferait dépasser
+  // 60 caractères, on rend le titre seul (sans la marque).
+  const suffixeDeborde =
+    ogType === "article" && effectiveTitle.length + TITLE_BRAND_SUFFIX.length > META_TITLE_MAX;
+  const resolvedTitle: NonNullable<Metadata["title"]> =
+    porteLaMarque(effectiveTitle) || suffixeDeborde ? { absolute: effectiveTitle } : effectiveTitle;
   // Sprint Web Vitals fix 2026-05-17 — normalize canonical (strip trailing
   // slash sauf root pour éviter Lighthouse `canonical` audit fail).
   // Next.js 16 defaults trailingSlash=false : `/fr/` doit pointer canonical
@@ -467,7 +499,7 @@ export async function buildProductMetadata({
     fr: `/fr${frNorm}`,
     "x-default": `/fr${frNorm}`,
   };
-  if (!enDisabled) {
+  if (!enDisabled && !seulementFr) {
     languages.en = `/en${enNorm}`;
   }
   // SEO news 2026 — auteurs/keywords Next Metadata (redondance signal) + flux RSS
@@ -484,10 +516,21 @@ export async function buildProductMetadata({
           ...(articleTags.length > 0 ? { tags: articleTags } : {}),
         }
       : {};
+  const ogProfilFields = ogType === "profile" && profil ? { firstName: profil.prenom } : {};
   return {
     title: resolvedTitle,
     description: metaDescription,
-    ...(articleAuthors.length > 0 ? { authors: articleAuthors.map((name) => ({ name })) } : {}),
+    // `<meta name="author">` porte le NOM (jamais une URL) ; l'URL de la page d'auteur
+    // va dans `url`. L'URL seule ne sert qu'à `article:author` (Open Graph, ci-dessus).
+    ...(articleAuthors.length > 0
+      ? {
+          authors: articleAuthors.map((auteur) =>
+            /^https?:\/\//.test(auteur)
+              ? { name: FOUNDER.fullName, url: auteur }
+              : { name: auteur },
+          ),
+        }
+      : {}),
     ...(articleTags.length > 0 ? { keywords: articleTags } : {}),
     alternates: {
       canonical: `/${locale}${pathNorm}`,
@@ -513,6 +556,7 @@ export async function buildProductMetadata({
         },
       ],
       ...ogArticleFields,
+      ...ogProfilFields,
     },
     twitter: {
       card: "summary_large_image",
@@ -705,13 +749,7 @@ export function buildServiceJsonLd({
     // Mieux vaut OMETTRE le champ que mentir : Google tolère l'absence.
     // Cf. `_AUDIT/PLAN-FRESHNESS-EXHAUSTIF-2026-06-08.md`.
     ...(dateModified ? { dateModified } : {}),
-    provider: providerId
-      ? { "@id": providerId }
-      : {
-          "@type": "Organization",
-          name: "Axion-IA",
-          url: SITE_URL,
-        },
+    provider: providerId ? { "@id": providerId } : { "@id": `${SITE_URL}/#organization` },
     ...(audience
       ? {
           audience: {
@@ -828,7 +866,7 @@ export function buildFaqJsonLd({
   items,
   speakable = true,
   dateModified,
-  authorId = `${SITE_URL}/fr/equipe/manon#person`,
+  authorId = FOUNDER_PERSON_ID,
 }: FaqJsonLdInput) {
   // Auto-injection Speakable (audit perfection 2026-05-12) — chaque FAQ est
   // désormais éligible Google Assistant / Alexa quand un utilisateur demande
@@ -1160,6 +1198,37 @@ function describeRegistrationNumber(value: string): string {
   return "immatriculation RCS";
 }
 
+/**
+ * V1-11 — LISTE UNIQUE des profils externes (`sameAs`) de l'entité Axion-IA.
+ *
+ * Tout JSON-LD qui décrit l'`Organization` (`/#organization`) reprend CETTE liste,
+ * jamais une sienne : une entité dont les profils changent d'une page à l'autre
+ * n'est plus une seule entité aux yeux des moteurs. Le Q-number Wikidata
+ * (optionnel, env) s'ajoute devant via `buildOrganizationSameAs()`.
+ *
+ * - LinkedIn : page ENTREPRISE (vanity `company/axion-ia-france`), jamais le profil personnel.
+ * - Facebook : page entreprise `axioniacom`, jamais un profil personnel.
+ * - X : UN seul compte, `AxionIAFrance` (celui du pied de page des e-mails et de /carrieres).
+ * - F6S et Crunchbase : fiches corrigées et relues à la main (arbitrage A4, 2026-08-16) ;
+ *   leur vérification automatique est impossible (mur anti-robot).
+ * - YouTube : chaîne officielle.
+ */
+export const ORGANIZATION_SAME_AS: readonly string[] = [
+  CONTACT_PUBLIC.linkedinEntreprise,
+  "https://www.facebook.com/axioniacom",
+  "https://x.com/AxionIAFrance",
+  "https://about.me/axion-ia",
+  "https://www.indiehackers.com/AxionIA",
+  "https://www.f6s.com/axion-ia1",
+  "https://www.crunchbase.com/organization/axion-ia",
+  "https://www.youtube.com/@Axion-IA-com",
+  // G10 : Instagram et TikTok du fondateur (mêmes URL que `FOUNDER.profilsSociaux`).
+  FOUNDER.instagram,
+  FOUNDER.tiktok,
+  // Profil pro Pinterest, créé le 26/11/2026.
+  "https://www.pinterest.com/axion_ia/",
+];
+
 // Layout-level Organization JSON-LD — single source of truth for AEO/GEO 2026
 // (Claude.ai / Perplexity / SGE / Bing Copilot citations).
 //
@@ -1210,50 +1279,8 @@ export function buildOrganizationJsonLd({
     // + LLMs (sameAs = vérification d'identité, pas de link juice).
     // LinkedIn = vanity public réel `company/axion-ia-france` (confirmé Will 2026-06-05 ;
     // page interne /company/123134154).
-    sameAs: [
-      ...buildOrganizationSameAs(),
-      CONTACT_PUBLIC.linkedinEntreprise,
-      // Page Facebook entreprise — adresse propre fournie par Will le 2026-09-23
-      // (remplace `profile.php?id=61591668644032`). Jamais le profil PERSONNEL.
-      "https://www.facebook.com/axioniacom",
-      "https://about.me/axion-ia",
-      "https://www.indiehackers.com/AxionIA",
-      // GEO-045 / arbitrage A4 — F6S DECLAREE le 2026-08-16, une fois la fiche
-      // CORRIGEE et pas avant.
-      //
-      // Pourquoi cette fiche compte : sur « Qui est Axion-IA ? », le moteur de
-      // reponse teste cite F6S en source n°2 (Crunchbase en n°1) et ZERO fois
-      // axion-ia.com. Ce sont ces pages qui definissent l'entreprise pour les
-      // moteurs de reponse aujourd'hui — les declarer en `sameAs`, c'est dire
-      // explicitement « cette fiche, c'est moi » au lieu de laisser deviner.
-      //
-      // 🔴 L'ORDRE EST LA CONDITION. Avant correction, la fiche annoncait un
-      // siege a PARIS. La declarer alors aurait revenu a SIGNER SOI-MEME
-      // l'erreur que les moteurs arbitrent deja contre nous — c'est exactement
-      // ce que l'arbitrage A4 interdit. Corrigee par Will le 2026-08-16
-      // (localisation Grenoble, fondation 2026, site sans redirection), verifiee
-      // par lui apres rechargement.
-      //
-      // ⚠️ Le suffixe `1` du slug n'est PAS un doublon : F6S a du suffixer parce
-      // que `axion-ia` etait deja pris par le profil MEMBRE. Deux types d'objets
-      // ne partagent pas une URL. C'est bien la fiche SOCIETE.
-      //
-      // ⚠️ Verification automatique IMPOSSIBLE sur ce domaine : F6S sert un mur
-      // anti-bot (`<title>Checking your browser</title>`, 200 trompeur). Un
-      // `curl` de controle ne prouvera jamais rien ici — ne pas conclure d'un
-      // 200 que la page est bonne.
-      "https://www.f6s.com/axion-ia1",
-      // GEO-020 / GEO-045 — Crunchbase DECLAREE le 2026-08-16, meme condition :
-      // apres correction, pas avant. C'est la source n°1 citee par le moteur de
-      // reponse sur « Qui est Axion-IA ? ».
-      //
-      // ⚠️ Meme impossibilite de verification automatique que F6S, sur un autre
-      // mode : Crunchbase repond 403 aux robots (`<title>One moment, please…</title>`,
-      // 8 760 octets de page de controle). L'audit ne l'avait pas vue non plus.
-      // La seule verification possible est humaine, connectee — elle a ete faite
-      // par Will le 2026-08-16.
-      "https://www.crunchbase.com/organization/axion-ia",
-    ],
+    // Liste unique `ORGANIZATION_SAME_AS` (V1-11) : la même sur tout le site.
+    sameAs: [...buildOrganizationSameAs(), ...ORGANIZATION_SAME_AS],
     // Offre phare (audit SEO 2026-11-11, B3) : le catalogue pointe la Journée IA,
     // référencée par l'`@id` de son nœud Service (émis en entier par l'accueil et
     // la landing, `seo/journee-ia-service.ts`) — jamais redéfinie ici, donc
@@ -1269,6 +1296,9 @@ export function buildOrganizationJsonLd({
           position: 1,
           itemOffered: { "@id": JOURNEE_IA_SERVICE_ID },
         },
+        // G10 : une `Offer` par offre réelle, noms et descriptions lus dans `pricing.ts`,
+        // aucun prix (cf. `seo/organisation-offres.ts`).
+        ...buildOffresOrganisation(SITE_URL, `${SITE_URL}/#organization`, 2),
       ],
     },
     foundingDate: "2026",
@@ -1293,7 +1323,7 @@ export function buildOrganizationJsonLd({
       name: FOUNDER.fullName,
       jobTitle: isFr ? FOUNDER.jobTitleFr : FOUNDER.jobTitleEn,
       url: founderUrl(),
-      sameAs: [FOUNDER.linkedin],
+      sameAs: [...FOUNDER.profilsSociaux],
     },
     areaServed: ["FR"],
     knowsLanguage: ["fr"],
@@ -1361,7 +1391,10 @@ export function buildWebsiteJsonLd({ locale }: WebsiteJsonLdInput) {
     "@context": "https://schema.org",
     "@id": `${SITE_URL}/#website`,
     "@type": "WebSite",
-    name: "Axion-IA",
+    name: BRAND.name,
+    // Nom de site Google : « Axion IA », « AxionIA » et le domaine sont reliés au même site
+    // (Search Console 28/11/2026 : « axion-ia.com » en position 32,7).
+    alternateName: [...BRAND.alternateName],
     url: `${SITE_URL}/${locale}`,
     inLanguage: locale,
     description: isFr ? DESCRIPTION_SITE_FR : DESCRIPTION_SITE_EN,
@@ -1423,7 +1456,7 @@ export function buildPersonJsonLd({
   name = FOUNDER.fullName,
   jobTitle,
   image,
-  sameAs = [FOUNDER.linkedin],
+  sameAs,
 }: PersonJsonLdInput) {
   if (PERSONA_SLUGS.has(slug)) {
     throw new Error(
@@ -1442,6 +1475,10 @@ export function buildPersonJsonLd({
    * convergent au lieu de continuer à diverger en silence.
    */
   const estLeFondateur = slug === FOUNDER.slug || slug === "will";
+  // Les profils sociaux du fondateur ne s'appliquent QU'AU fondateur : un autre auteur
+  // (ex. /blog/auteur/[slug]) ne reçoit aucun `sameAs` par défaut — ce serait lui prêter
+  // les comptes de quelqu'un d'autre.
+  const resolvedSameAs = sameAs ?? (estLeFondateur ? [...FOUNDER.profilsSociaux] : []);
   return {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -1452,13 +1489,8 @@ export function buildPersonJsonLd({
       ? founderUrl()
       : `${SITE_URL}/${locale}/${isFr ? "a-propos" : "about"}#${slug}`,
     image: resolvedImage,
-    sameAs,
-    worksFor: {
-      "@type": "Organization",
-      name: BRAND.name,
-      legalName: BRAND.legalName,
-      url: SITE_URL,
-    },
+    ...(resolvedSameAs.length > 0 ? { sameAs: resolvedSameAs } : {}),
+    worksFor: { "@id": `${SITE_URL}/#organization` },
     knowsAbout: [
       isFr ? "Intelligence artificielle opérationnelle" : "Operational AI",
       isFr ? "Audit IA d'entreprise" : "Enterprise AI audits",
@@ -1491,6 +1523,8 @@ interface ArticleJsonLdInput {
   authorSlug?: string;
   /** Author display name — defaults to "Will". */
   authorName?: string;
+  /** Auteur explicite (ex. l'organisation `{ "@id": ".../#organization" }`) : remplace le nœud Person. */
+  author?: { "@id": string };
   /** Image absolute URL. Defaults to OG dynamic. */
   image?: string;
   /** Tags / keywords. */
@@ -1520,7 +1554,7 @@ interface ArticleJsonLdInput {
   isBasedOn?: ReadonlyArray<{
     name: string;
     url: string;
-    type?: "Report" | "Article" | "Dataset" | "ScholarlyArticle";
+    type?: "Report" | "Article" | "Dataset" | "ScholarlyArticle" | "WebPage";
   }>;
   /**
    * Entités/concepts mentionnés (Things, technologies, entreprises). schema.org
@@ -1564,6 +1598,7 @@ export function buildArticleJsonLd({
   // d'autorité le plus large du dépôt, et il se perdait sur deux valeurs par défaut.
   authorSlug = FOUNDER.slug,
   authorName = FOUNDER.fullName,
+  author,
   image,
   keywords,
   articleSection,
@@ -1594,8 +1629,9 @@ export function buildArticleJsonLd({
      * est gérée par leurs propres fabriques, et leur poser cet `@id` fusionnerait deux
      * personnes distinctes.
      */
-    author:
-      authorSlug === FOUNDER.slug || authorSlug === "will"
+    author: author
+      ? author
+      : authorSlug === FOUNDER.slug || authorSlug === "will"
         ? { "@type": "Person", "@id": FOUNDER_PERSON_ID, name: authorName, url: founderUrl() }
         : {
             "@type": "Person",
@@ -2183,7 +2219,7 @@ export function buildCourseJsonLd(input: CourseJsonLdInput) {
         ? {
             location: {
               "@type": "Place",
-              name: "Sur site client (France métropolitaine)",
+              name: "Sur site client, partout en France",
               address: {
                 "@type": "PostalAddress",
                 addressCountry: "FR",
@@ -2228,7 +2264,7 @@ interface ReviewJsonLdInput {
    * comme host d'avis (« Type d'objet non valide pour itemReviewed »). Cf. SSOT
    * `service-lines.ts` (types productisés).
    */
-  itemReviewed: { type: "Product" | "Course" | "Organization"; name: string };
+  itemReviewed: { type: "Organization"; name: string };
   /** Date in ISO format. */
   datePublished?: string;
 }
@@ -2256,6 +2292,7 @@ export function buildReviewJsonLd({
   return {
     "@context": "https://schema.org",
     "@type": itemReviewed.type,
+    "@id": `${SITE_URL}/#organization`,
     name: itemReviewed.name,
     review: {
       "@type": "Review",
@@ -2354,13 +2391,7 @@ export function buildDatasetJsonLd({
     description,
     url,
     inLanguage: locale,
-    creator: {
-      "@type": "Organization",
-      name: BRAND.name,
-      legalName: BRAND.legalName,
-      alternateName: [...BRAND.alternateName],
-      url: SITE_URL,
-    },
+    creator: { "@id": `${SITE_URL}/#organization` },
     ...(keywords && keywords.length ? { keywords: keywords.join(", ") } : {}),
     ...(license ? { license } : {}),
     ...(datePublished ? { datePublished } : {}),

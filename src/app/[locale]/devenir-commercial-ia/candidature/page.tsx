@@ -32,9 +32,9 @@ export const revalidate = 3600;
 const PATH = "/devenir-commercial-ia/candidature";
 const LANDING_MESURE = "apporteur-dossier";
 
-const TITRE = "Dossier apporteur d'affaires : 3 minutes, sans CV · Axion-IA";
+const TITRE = "Dossier apporteur d'affaires : 3 min, sans CV · Axion-IA.com";
 const DESCRIPTION =
-  "Trois minutes, une question par écran, sans CV. Un e-mail de confirmation, puis une invitation à un échange de 15 minutes en visio.";
+  "Trois minutes, une question par écran, sans CV. Un e-mail de confirmation, avec le bouton pour réserver un échange de 15 minutes en visio.";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -83,7 +83,7 @@ export default async function DossierApporteurPage({ params }: Props) {
         data={webPageApporteurs({
           locale: locale as Locale,
           path: PATH,
-          name: "Dossier apporteur d'affaires · Axion-IA",
+          name: "Dossier apporteur d'affaires · Axion-IA.com",
           description: DESCRIPTION,
           speakable: ["h1", ".h-sous"],
           ariane: true,

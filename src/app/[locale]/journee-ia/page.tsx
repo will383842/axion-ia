@@ -16,6 +16,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import {
@@ -52,6 +53,7 @@ import { buildProductMetadata } from "@/lib/seo";
 
 import { CarteDesGains } from "./_composants/CarteDesGains";
 import {
+  altIllustrationSecteur,
   CONTENU,
   DEBUT_PROMESSE,
   DESCRIPTION_META,
@@ -63,6 +65,8 @@ import {
 import { jsonLdJourneeIa } from "./jsonld";
 import s from "./journee-ia.module.css";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 export const revalidate = 3600;
 
 const PATH = "/journee-ia";
@@ -283,6 +287,8 @@ export default async function JourneeIaPage({ params }: Props) {
 
   // `rdv=diagnostic` : le Diagnostic IA gratuit de 45 minutes, seul rendez-vous.
   const lien = (depuis: string) => `/appel?rdv=diagnostic&depuis=${depuis}`;
+  // « Déjà décidé ? » : un message via /contact, jamais le diagnostic ni une réservation en ligne.
+  const lienDirect = (depuis: string) => `/contact?depuis=${depuis}&type=journee_ia`;
 
   const [serviceJsonLd, webPageJsonLd, faqJsonLd] = jsonLdJourneeIa();
 
@@ -345,7 +351,7 @@ export default async function JourneeIaPage({ params }: Props) {
                   {accroche.cta}
                 </Cta>
                 <Link
-                  href={lien("journee-ia-decide") as never}
+                  href={lienDirect("journee-ia-decide") as never}
                   data-cta="journee-ia-decide"
                   className={PORTE}
                 >
@@ -512,7 +518,7 @@ export default async function JourneeIaPage({ params }: Props) {
                 >
                   <Image
                     src={`/illustrations/secteurs/${e.image}.avif`}
-                    alt=""
+                    alt={altIllustrationSecteur(e.secteur)}
                     width={1600}
                     height={1000}
                     loading="lazy"
@@ -582,6 +588,16 @@ export default async function JourneeIaPage({ params }: Props) {
                 );
               })}
             </ol>
+            <p className="text-fg-soft mt-6 text-base">
+              Le détail du matin :{" "}
+              <Link
+                href="/cartographie"
+                className="text-terracotta-deep font-bold underline underline-offset-4"
+              >
+                la cartographie de l’entreprise
+              </Link>
+              .
+            </p>
             <div className="mt-8">
               <Cta
                 href={lien("journee-ia-deroule")}
@@ -753,17 +769,17 @@ export default async function JourneeIaPage({ params }: Props) {
             <p className="border-border-on-mocha text-mocha-fg-muted mt-5 border-t pt-4 text-[15px]">
               {prix.ancre}
             </p>
+            <p className="text-mocha-fg-muted mt-3 text-[15px]">
+              {remplacerJetons(prix.deduction)}
+            </p>
           </div>
 
           <div
             id="garantie"
             className={`border-border-on-mocha border-l-terracotta-on-mocha bg-mocha-soft ${s["ombre-mocha"]} relative scroll-mt-20 overflow-hidden rounded-xl border border-l-4 p-5 sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-7 lg:self-start`}
           >
-            <span aria-hidden="true" className={s.x3}>
-              ×3
-            </span>
             <div className="relative text-base leading-relaxed">
-              <h3 className="text-mocha-fg mb-3 flex items-start gap-2.5 pr-14 text-xl leading-snug font-extrabold sm:pr-0">
+              <h3 className="text-mocha-fg mb-3 flex items-start gap-2.5 text-xl leading-snug font-extrabold">
                 <ShieldCheck
                   className="text-terracotta-on-mocha mt-0.5 size-[30px] flex-none"
                   strokeWidth={1.75}
@@ -796,7 +812,7 @@ export default async function JourneeIaPage({ params }: Props) {
               {accroche.cta}
             </Cta>
             <Link
-              href={lien("journee-ia-prix-decide") as never}
+              href={lienDirect("journee-ia-prix-decide") as never}
               data-cta="journee-ia-prix-decide"
               className={`${PORTE} text-mocha-fg decoration-terracotta-on-mocha hover:text-terracotta-on-mocha`}
             >
@@ -851,6 +867,13 @@ export default async function JourneeIaPage({ params }: Props) {
                 <span className="sr-only">{TEXTES_ANNEXES.nouvelOnglet}</span>
               </a>
             </p>
+            <Link
+              href={{ pathname: "/faq/[slug]", params: { slug: "ai-act-2026" } }}
+              className={LIEN_FLECHE}
+            >
+              {aiAct.lienAiAct.libelle}
+              <ArrowRight className="size-[18px]" strokeWidth={2} aria-hidden="true" />
+            </Link>
           </div>
         </Container>
       </section>
@@ -932,6 +955,9 @@ export default async function JourneeIaPage({ params }: Props) {
         </Container>
       </section>
 
+      {/* Infographies reçues pour cette page — avant l'appel final. */}
+      <InfographiesDeLaPage chemin="/fr/journee-ia" locale="fr" />
+
       {/* 10. APPEL FINAL */}
       <section
         id="rendez-vous"
@@ -983,6 +1009,8 @@ export default async function JourneeIaPage({ params }: Props) {
           </p>
         </Container>
       </section>
+
+      <BlocAvis portee={PORTEES["journee-ia"]} />
 
       <StickyMobileCta
         href={lien("journee-ia-barre")}

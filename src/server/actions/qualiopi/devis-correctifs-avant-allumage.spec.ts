@@ -13,7 +13,20 @@ vi.mock("@/lib/prisma", () => ({
       findMany: vi.fn(async () => []),
     },
     $transaction: async (f: (t: unknown) => unknown) =>
-      f({ devis: { create: (...a: unknown[]) => create(...a), findMany: vi.fn(async () => []) } }),
+      f({
+        // B1 : `sendDevisAction` relit le devis dans la transaction, après le verrou.
+        $queryRaw: async () => [{ locked: true }],
+        // Verrou bloquant de révision (`void` : `$executeRaw`, jamais `$queryRaw`).
+        $executeRaw: async () => 1,
+        devis: {
+          create: (...a: unknown[]) => create(...a),
+          findMany: vi.fn(async () => []),
+          findUnique: (...a: unknown[]) => findUnique(...a),
+          // Révision : verrou, recherche d'une révision existante, garde « client a signé ».
+          findFirst: async () => null,
+          count: async () => 1,
+        },
+      }),
   },
 }));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({

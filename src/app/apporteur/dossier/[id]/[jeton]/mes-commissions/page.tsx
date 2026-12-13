@@ -1,0 +1,74 @@
+// « Mes commissions » : l'état de compte de l'apporteur, en LECTURE SEULE.
+//
+// `/apporteur/dossier/<id>/<jeton>/mes-commissions` : même lien personnel que l'espace. La page
+// ne calcule rien : elle relit les montants et les états déjà écrits en base, SANS total, compteur,
+// objectif ni classement. Composants SERVEUR (aucun JavaScript envoyé au navigateur).
+//
+//   · interrupteur éteint, lien faux ou révoqué, dossier ni signé ni résilié, mode restreint « retiré » → 404 neutre (un résilié lit en lecture seule, PR K) ;
+//   · le lien d'EXEMPLE de l'aperçu de la console → l'écran d'exemple, jamais un 404 ;
+//   · base en panne → `error.tsx` de l'espace, jamais « 0 € » par défaut.
+
+import { peutLireSesPieces } from "@/features/apporteurs-reseau/acces-pieces";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
+import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
+import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
+import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { relevesDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
+
+import { Coquille, EcranEtat } from "../Coquille";
+import { TEXTES } from "../textes";
+import { VueMesCommissions } from "../_vues/VueMesCommissions";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Mes commissions — Axion-IA.com",
+  robots: { index: false, follow: false, nocache: true },
+  referrer: "same-origin",
+};
+
+export default async function MesCommissionsPage({
+  params,
+}: {
+  params: Promise<{ id: string; jeton: string }>;
+}) {
+  const { id, jeton } = await params;
+  if (!mesCommissionsActive()) notFound();
+  if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
+    return (
+      <Coquille>
+        <EcranEtat
+          pastilleTexte={TEXTES.exemplePastille}
+          titre={TEXTES.exempleTitre}
+          ligne={TEXTES.exempleLigne}
+        />
+      </Coquille>
+    );
+  }
+  const dossier = await lireDossierOuAccueil(id, jeton);
+  if (!dossier || !peutLireSesPieces(dossier)) notFound();
+
+  const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  const vue = await lireEspaceCommissions(
+    { id: dossier.id, regimeTva: dossier.regimeTva },
+    new Date(),
+  );
+  // Seuls les relevés ENVOYÉS apparaissent ; la phrase d'annonce attend un premier relevé reçu.
+  const releves = await relevesDeLEspace(dossier.id);
+  // Le CADRE (menu de l'espace) n'ouvre que la branche SIGNÉE hors mode restreint : un résilié
+  // garde la coquille simple, comme les autres branches.
+  const sousContrat = dossier.statut === "signe" && !dossier.restreint;
+
+  return (
+    <VueMesCommissions
+      dossier={dossier}
+      contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
+      vue={vue}
+      releves={releves}
+      sousContrat={sousContrat}
+    />
+  );
+}

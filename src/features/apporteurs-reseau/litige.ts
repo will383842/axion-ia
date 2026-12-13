@@ -11,6 +11,9 @@
 // colonnes est vérifiée, et sans elles le filtre ne s'applique pas (aucune commission ne peut
 // alors être suspendue). Aucun `server-only`.
 
+import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "./challenge-regles";
+import { estPrimeChallenge } from "./prime-challenge";
+import { signalerErreurReseau } from "./signaler";
 import { prisma } from "@/lib/prisma";
 
 /** La colonne est-elle en base ? Relu au plus toutes les dix minutes. */
@@ -48,9 +51,9 @@ async function prevenir(
   etat: "suspendue" | "levee",
 ): Promise<void> {
   try {
-    const [{ decryptPii }, { envoyer }] = await Promise.all([
+    const [{ decryptPii }, { envoyerEmailArgent }] = await Promise.all([
       import("@/lib/pii-crypto"),
-      import("./envois"),
+      import("./envoi-argent"),
     ]);
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: apporteurId },
@@ -58,15 +61,19 @@ async function prevenir(
     });
     const destinataire = a ? (decryptPii(a.email) ?? "") : "";
     if (!destinataire) return;
-    await envoyer({
-      gabarit: "apporteur-commission-suspension",
-      destinataire,
-      payload: { contactName: decryptPii(a!.prenom) ?? "", etat },
-      entityType: "ApporteurReseau",
-      entityId: apporteurId,
-      jobId: `apporteur-commission-suspension-${commissionId}-${etat}-${Date.now()}`,
-    });
-  } catch {
+    await envoyerEmailArgent(
+      {
+        gabarit: "apporteur-commission-suspension",
+        destinataire,
+        payload: { contactName: decryptPii(a!.prenom) ?? "", etat },
+        entityType: "ApporteurReseau",
+        entityId: apporteurId,
+        jobId: `apporteur-commission-suspension-${commissionId}-${etat}-${Date.now()}`,
+      },
+      { libelle: etat === "suspendue" ? "Commission suspendue" : "Suspension de commission levée" },
+    );
+  } catch (err) {
+    signalerErreurReseau("litige : alerte de suspension non envoyée", err);
     // Prévenir ne doit jamais faire échouer le geste.
   }
 }
@@ -91,7 +98,8 @@ async function tracer(
         changes: changes as object,
       },
     });
-  } catch {
+  } catch (err) {
+    signalerErreurReseau("litige : trace non écrite", err);
     // La trace ne doit jamais faire échouer le geste.
   }
 }
@@ -106,13 +114,14 @@ export async function suspendreCommission(
   if (!m) return { ok: false, message: "Indiquez la contestation du client (date, objet)." };
   const ligne = await prisma.commissionApporteur.findUnique({
     where: { id },
-    select: { factureId: true, parrainage: true, apporteurId: true },
+    select: { factureId: true, parrainage: true, apporteurId: true, activite: true },
   });
   const r = await prisma.commissionApporteur.updateMany({
     where: { id, litigeDepuis: null, statut: { in: [...SUSPENDABLES] } },
     data: { litigeDepuis: maintenant, litigeMotif: m },
   });
-  if (r.count === 1 && ligne && !ligne.parrainage) {
+  // Une prime de challenge n'a pas de part de parrain (son `factureId` n'est pas une facture).
+  if (r.count === 1 && ligne && !ligne.parrainage && !estPrimeChallenge(ligne)) {
     // La part du parrain naît de la MÊME facture : elle est suspendue avec elle (art. 4.6), et le
     // parrain est prévenu lui aussi (même e-mail : ni montant ni client).
     const parts = await prisma.commissionApporteur.findMany({
@@ -162,9 +171,17 @@ export async function leverSuspension(
       factureId: true,
       parrainage: true,
       apporteurId: true,
+      activite: true,
     },
   });
   if (!avant?.litigeDepuis) return { ok: false, message: "Cette commission n'est pas suspendue." };
+  // Le gel d'une prime à reprendre ne se lève que par la décision sur la prime (ou le recompte).
+  if ((avant.litigeMotif ?? "").startsWith(PREFIXE_MOTIF_PRIME_A_REPRENDRE))
+    return {
+      ok: false,
+      message:
+        "Cette commission attend la décision sur la reprise de la prime : décidez sur la page des primes du challenge.",
+    };
   const depuis = new Date(avant.litigeDepuis.getTime());
   const motif = avant.litigeMotif;
   const r = await prisma.commissionApporteur.updateMany({
@@ -172,7 +189,7 @@ export async function leverSuspension(
     data: { litigeDepuis: null, litigeMotif: null },
   });
   if (r.count !== 1) return { ok: false, message: "Cette commission n'est pas suspendue." };
-  if (!avant.parrainage) {
+  if (!avant.parrainage && !estPrimeChallenge(avant)) {
     // La part du parrain suspendue avec elle reprend aussi son cours ; le parrain est prévenu.
     const parts = await prisma.commissionApporteur.findMany({
       where: { factureId: avant.factureId, parrainage: true, litigeDepuis: depuis },

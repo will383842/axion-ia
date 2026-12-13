@@ -21,6 +21,10 @@ import { programmerRelaisPartners, startPartnersSyncWorker } from "./workers/par
 import { startVivierCronsWorker } from "./workers/vivier-crons-worker";
 import { startGuideIaCronsWorker } from "./workers/guide-ia-crons-worker";
 import { startApporteurCronsWorker } from "./workers/apporteur-crons-worker";
+import {
+  startAlertesClientsCronsWorker,
+  rattraperRecapSiManque,
+} from "./workers/alertes-clients-crons-worker";
 import { startContentGenWorker } from "./workers/content-gen-worker";
 import { startOrchestratorWorker } from "./workers/content-orchestrator-worker";
 import { startQualityImproverWorker } from "./workers/content-quality-improver-worker";
@@ -29,7 +33,9 @@ import { startSimilarityMonitorWorker } from "./workers/content-similarity-monit
 import { startNewsLifecycleWorker } from "./workers/content-news-lifecycle-worker";
 import { startPublishWorker } from "./workers/content-publish-worker";
 import { startIndexNowWorker } from "./workers/content-indexnow-worker";
+import { startControlePublicationWorker } from "./workers/controle-publication-worker";
 import { startGoogleIndexingWorker } from "./workers/content-google-indexing-worker";
+import { startSitemapSubmitWorker } from "./workers/content-sitemap-submit-worker";
 import { startContentQaExtractWorker } from "./workers/content-qa-extract-worker";
 import { startTierLifecycleWorker } from "./workers/content-tier-lifecycle-worker";
 import { startFactCheckWorker } from "./workers/content-fact-check-worker";
@@ -74,6 +80,16 @@ import { startQualiopiDocumentsWorker } from "./workers/qualiopi-documents-worke
 import { startChatbotIngestWorker } from "./workers/chatbot-ingest-worker";
 // Chantier visio (PR 4) — balayage du dossier client (sous DOSSIER_BALAYAGE_ENABLED) et de l'enregistreur (toujours).
 import { startVisioBalayageWorker } from "./workers/visio-balayage-worker";
+import { startAvisWorker } from "./workers/avis-worker";
+import { startPagesCollaborateursWorker } from "./workers/content-pages-collaborateurs-worker";
+import { startSeoPilotageWorker } from "./workers/seo-pilotage-worker";
+import { startChaineSuiviWorker } from "./workers/content-suivi-worker";
+import { startChaineAnalyseWorker } from "./workers/content-chaine-analyse-worker";
+// Porte qualité — cohortes (Q12) : instantané hebdomadaire, éteint par défaut.
+import { startContentCohortesWorker } from "./workers/content-cohortes-worker";
+// Réécriture des articles « cas » : une tâche répétable par jour, éteinte par défaut.
+import { startFileReecritureCasWorker } from "@/server/content-gen/quality/file-reecriture-cas-worker";
+import { startFileMajArticlesWorker } from "@/server/content-gen/quality/file-maj-articles-worker";
 // Chantier visio (PR 6) — transcription et compte rendu par l'API OpenAI, file `visio`.
 import { startVisioWorker } from "./workers/visio-worker";
 // INT-T60-A — import mensuel de la table IDCC → OPCO (SIRO), le 20 à 06:00 Paris.
@@ -125,6 +141,9 @@ async function main() {
     // l'échange, passage quotidien 08:00 UTC. Sans `CALENDLY_APPORTEUR_URL`
     // dans l'environnement du worker, le passage ne pose rien et le dit.
     startApporteurCronsWorker(),
+    // Alertes clients (2026-11-15) — récap quotidien des demandes de clients, 7 h 30 Paris, même
+    // sans demande (signal de vie). Toujours démarré : sans demande, il envoie « aucune demande ».
+    startAlertesClientsCronsWorker(),
     // Content Generator V1 — 14 workers (§ 13 master prompt v1.7 + Pass B P0-7
     // + Sprints 9-12.5 V2 + Audit final P0-3 + Sprint S6.3 doc-sync P3-15)
     startContentGenWorker(),
@@ -135,7 +154,9 @@ async function main() {
     startNewsLifecycleWorker(),
     startPublishWorker(),
     startIndexNowWorker(),
+    startControlePublicationWorker(), // V5-1 : contrôle ~60 s après chaque publication (éteint par CONTROLE_PUBLICATION_ENABLED)
     startGoogleIndexingWorker(),
+    startSitemapSubmitWorker(), // indexation rapide : sitemaps.submit GSC (éteint par défaut)
     startContentQaExtractWorker(), // Pass B fix P0-7 — Q/R post-process § 29
     startTierLifecycleWorker(), // Sprint 10 V2 — mensuel 15 06:00 UTC
     startFactCheckWorker(), // Sprint 12.5 V2 — post-publish Perplexity claims
@@ -196,6 +217,79 @@ async function main() {
     // `DOSSIER_BALAYAGE_ENABLED` (allumé après la reprise de l'historique
     // Calendly) : le test est dans le worker, pas ici.
     startVisioBalayageWorker(),
+    // Chantier « Avis » (L8) — balayage quotidien des invitations d'avis. TOUJOURS démarré, ÉTEINT par
+    // défaut : sans interrupteur `avis.demandes.*` allumé (et date `depuis`), le passage ne crée ni
+    // n'envoie rien ; table absente (worker plus récent que la migration) ⇒ journal, aucun envoi.
+    startAvisWorker(),
+    // Pages des collaborateurs (RED-1b) — TOUJOURS démarré, ÉTEINT par défaut : sans
+    // `equipe.redaction_auto` la tâche ne lit rien et n'appelle rien.
+    startPagesCollaborateursWorker(),
+    // Pilotage SEO (P4) — TOUJOURS démarré, ÉTEINT par défaut : sans `CONTENT_PILOTAGE_SEO="true"`
+    // chaque tâche sort sans rien lire ni appeler ; une table absente (fenêtre app/worker) fait sauter.
+    // Panel GEO (P11) injecté ici (zone du contenu automatisé) : éteint par défaut, trois verrous.
+    startSeoPilotageWorker(
+      async (d) => (await import("@/server/content-gen/seo/panel-geo/panel")).tachePanelGeo(d),
+      async () => {
+        const l = await (
+          await import("@/server/content-gen/seo/bing-wmt-client")
+        ).bingWmtGetPageStats();
+        return l === null ? null : l.map(({ cle, ...r }) => ({ page: cle, ...r }));
+      },
+      {
+        // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
+        mesureEffets: async (d) =>
+          (await import("@/server/seo-pilotage/actions/mesure-tache")).tacheMesureEffets(d),
+        // Lot 21 : liens branchés. Sources réelles (graphe interne borné, CSV GSC déposé, liens
+        // entrants Bing), importées paresseusement. Éteint par `LIENS_PILOTAGE_ENABLED`.
+        sourcesLiens: {
+          lireGrapheInterne: async () => {
+            const { prisma } = await import("@/lib/prisma");
+            return (await import("@/server/seo-pilotage/liens/sources")).lireGrapheInterneReel({
+              prisma,
+            });
+          },
+          lireCsv: async () => {
+            const { prisma } = await import("@/lib/prisma");
+            return (await import("@/server/seo-pilotage/liens/sources")).lireCsvDepose({ prisma });
+          },
+          lireLiensEntrantsBing: async () =>
+            (await import("@/server/seo-pilotage/liens/sources")).lireLiensEntrantsBingReel({
+              lire: async () =>
+                (await import("@/server/content-gen/seo/bing-wmt-client")).bingWmtGetLinkCounts(),
+            }),
+        },
+        // Lots 2 et 5 SEO-GSC : propositions (P14, Claude par la porte de coût P0) puis mode
+        // automatique borné (P16). Éteint par défaut : mode `observation`, rien n'est lu ni appelé.
+        propositions: async ({ prisma }) =>
+          (await import("@/server/seo-pilotage/actions/proposer-tache")).tachePropositions({
+            prisma,
+          }),
+        // Lot 22 : source « opportunités » de maj-articles. Propositions stockées dans Redis, à
+        // valider à l'écran ; éteinte sans `MAJ_ARTICLES_ACTIVE` ET `MAJ_ARTICLES_OPPORTUNITES`.
+        propositionsMaj: async ({ prisma }) => {
+          const [{ redis }, { tacheProposerMaj }] = await Promise.all([
+            import("@/lib/redis"),
+            import("@/server/seo-pilotage/maj-propositions/tache"),
+          ]);
+          return tacheProposerMaj({ prisma, redis });
+        },
+      },
+    ),
+    // Chaîne éditoriale (C12) — suivi des résultats. TOUJOURS démarré, ÉTEINT par défaut : sans
+    // `CONTENT_CHAINE_SUIVI="true"` la tâche sort sans rien lire ; table absente = tâche sautée.
+    startChaineSuiviWorker(),
+    // Chaîne éditoriale (C15) — analyse hebdomadaire. TOUJOURS démarré, ÉTEINT par défaut : sans
+    // `CONTENT_CHAINE_EDITORIALE="true"` la tâche sort sans lire la base ni appeler de modèle.
+    startChaineAnalyseWorker(),
+    // Porte qualité (Q12) — cohortes. TOUJOURS démarré, ÉTEINT par défaut : sans
+    // `CONTENT_PORTE_COHORTES="true"` la tâche sort sans rien lire ; table absente = saut.
+    startContentCohortesWorker(),
+    // Réécriture des articles « cas » — TOUJOURS démarré, ÉTEINT par défaut : sans
+    // `CAS_REECRITURE_ACTIVE="true"` exact, la tâche sort avant tout accès base, Redis ou Claude.
+    startFileReecritureCasWorker(),
+    // Mise à jour ciblée d'articles publiés — TOUJOURS démarré, ÉTEINT par défaut : sans
+    // `MAJ_ARTICLES_ACTIVE="true"` exact, la tâche sort avant tout accès base, Redis ou Claude.
+    startFileMajArticlesWorker(),
     // Chantier visio (PR 6) — le circuit du compte rendu (concurrence 1). Inerte
     // tant qu'aucun enregistrement n'est déposé : le balayage ne trouve rien et
     // aucun appel à OpenAI n'est émis. Charges de job : identifiants seulement.
@@ -207,6 +301,9 @@ async function main() {
   ];
 
   await bootRepeatableJobs();
+  // Alertes clients — conteneur arrêté à 7 h 30 : on envoie le récap du jour maintenant (le jobId
+  // de l'e-mail interdit tout doublon). En arrière-plan : ne retarde ni ne fait échouer le boot.
+  void rattraperRecapSiManque();
   // INT-T02 — même verrou : drapeau fermé, aucune file `partners-sync` n'est créée.
   if (canalPartnersOuvert()) await programmerRelaisPartners();
 

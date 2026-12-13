@@ -27,20 +27,44 @@
  * console ouvrirait une page reelle au nom de quelqu'un.
  */
 
+import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-regles";
+import { euros } from "@/features/apporteurs-reseau/regles";
 import { SEUIL_VIGILANCE_LIBELLE } from "@/lib/vigilance";
+import { SITE_URL } from "@/lib/site-url";
+
+// `apporteur-challenge-annonce` : un challenge FICTIF de janvier 2027, par la MÊME fonction que l'encart de l'espace
+// (la règle de l'e-mail est celle de l'encart, mot pour mot).
+const ENCART_EXEMPLE = phrasesDeLEncart({
+  produit: "journee-ia",
+  seuil: 10,
+  primeHtCents: 200_000,
+  debutLe: "2027-01-01",
+  finLe: "2027-01-31",
+  paiementJusquAu: "2027-03-31",
+});
 
 export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
+  // `apporteur-page-en-ligne` (F1a) : adresse de la page de démonstration, sur le site (le gabarit refuse un autre hôte).
+  adresse: `${SITE_URL}/fr/equipe/camille-lyon`,
   amountTtc: "1 450,00 €",
   appels: 12,
   auditType: "Audit IA",
+  avecCoordonnees: true,
   bodyMarkdown: "Bonjour, voici le message d'exemple utilisé pour l'aperçu de ce gabarit.",
   bookingId: "demo-0000",
   budget: "10 000 – 25 000 €",
   calendlyUrl: "https://exemple.invalid/lien-de-demonstration",
   cancelUrl: "https://exemple.invalid/lien-de-demonstration",
+  demandeId: "demo-demande-0000",
+  // `apporteur-apres-echange` : le bouton « recevoir mon contrat » et les pièces d'un premier envoi.
+  demandeUrl: "https://exemple.invalid/lien-de-demonstration",
+  piecesJointes: ["rejoindre-le-reseau", "fiche-commissions", "fiche-loi-ia", "affiche-challenge"],
   dossierUrl: "https://exemple.invalid/lien-de-demonstration",
   downloadToken: "jeton-de-demonstration",
   etape: "j2",
+  expireLe: "2026-12-19T10:00:00.000Z",
+  inviteId: "00000000-0000-4000-8000-000000000000",
+  memberId: "00000000-0000-4000-8000-000000000001",
   cancellationWindow: "14 jours",
   candidatures: 3,
   changeNote: "Bonjour, voici le message d'exemple utilisé pour l'aperçu de ce gabarit.",
@@ -53,6 +77,9 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
     "Se présenter à l'accueil du bâtiment B, badge visiteur à retirer. Parking visiteurs au sous-sol -1.",
   consoleUrl: "https://exemple.invalid/lien-de-demonstration",
   contactName: "Camille Dupont",
+  // `apporteur-attribution-confirmee` (variante « confirmée ») : champ facultatif, donné pour que
+  // l'aperçu montre la ligne « Date de la validation ». Date fictive.
+  dateValidation: "8 octobre 2026",
   contactNom: "Camille Dupont",
   contactSurPlace: "Camille Dupont — 06 00 00 00 00",
   contestationAvantLabel: "18 septembre 2026",
@@ -141,9 +168,25 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   montantHtLabel: "1 450,00 €",
   montantTvaLabel: "290,00 €",
   montantTtcLabel: "1 740,00 €",
+  // `apporteur-file-attente-premier-rang` (gabarit livré avant son émetteur) : exemple FICTIF.
+  entreprise: "Société Exemple",
+  jusquAu: "12 décembre 2026",
+  // `apporteur-avenant-*` (lot S4, sans émetteur) : exemple FICTIF.
+  versionSignee: "2.6",
+  dateEffet: "15 décembre 2026",
+  // `apporteur-releve-mensuel` (gabarit dormant) : exemple FICTIF, tout est facultatif.
+  mois: "octobre 2026",
+  totalMois: "1 450,00 €",
+  nombreCommissions: 3,
+  report: "290,00 €",
+  delaiForme: "30 jours",
+  delaiCalcul: "12 mois",
+  delaiReponse: "30 jours",
+  pdfR2Key: "exemple/releve-de-demonstration.pdf",
   cgvVersionLabel: "4 octobre 2026",
   newsletter: 120,
   nom: "Dupont",
+  nomFamille: "Dupont",
   notes: "Bonjour, voici le message d'exemple utilisé pour l'aperçu de ce gabarit.",
   numero: "F-2026-0142",
   numeroFacture: "F-2026-0142",
@@ -166,6 +209,9 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   pitch: "Bonjour, voici le message d'exemple utilisé pour l'aperçu de ce gabarit.",
   portalUrl: "https://exemple.invalid/lien-de-demonstration",
   prenom: "Camille",
+  // `apporteur-challenge-annonce` : la règle et la rassurance de l'encart (le titre : voir `VARIANTES_EXEMPLE`).
+  regle: ENCART_EXEMPLE.principale,
+  rassurance: ENCART_EXEMPLE.rassurance,
   questionnaireEnAttente: true,
   raisonSociale: "Atelier Lumen",
   reasonCode: "INDISPONIBLE",
@@ -183,7 +229,10 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   sectorLabel: "Industrie",
   signataireNom: "Camille Dupont",
   signature: "Williams\nAxion-IA",
-  signatureUrl: "https://exemple.invalid/lien-de-demonstration",
+  signatureUrl: `${SITE_URL}/fr/portail/signer/jeton-de-demonstration`,
+  // Identité structurée : « Bonjour Monsieur Dupont, » (devis-envoi, relance-devis-client).
+  salutation: { civilite: "monsieur", nomFamille: "Dupont" },
+  pieceJointe: true,
   size: "24 salariés",
   slotTitre: "Créneau du 3 septembre à 13:00",
   soldePartiel: false,
@@ -193,7 +242,7 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   subject: "Votre demande",
   submissionId: "demo-0000",
   // Alerte interne : sans ces trois champs, l'apercu affichait
-  // « [INFO] Alerte Qualiopi — undefined ».
+  // « [INFO] Alerte formation — undefined ».
   niveau: "critique",
   code: "FACTURE_IMPAYEE",
   titre: "Facture arrivée à échéance sans règlement",
@@ -213,6 +262,31 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   unsubscribeToken: "jeton-de-demonstration",
   version: "v2",
   ville: "Grenoble",
+  // Lot L1a — résiliation du contrat d'apporteur (gabarits sans émetteur).
+  fondement: "11.2",
+  notifieeLe: "25 novembre 2026",
+  effetLe: "25 décembre 2026",
+  miseEnDemeureLe: "5 novembre 2026",
+  motif: "Motif d'exemple, saisi par l'administrateur.",
+  // `apporteur-non-commissionne` : sans lui l'aperçu montrait « » (guillemets vides).
+  motifNonCommissionne: "Produit d'exemple, créé après la signature du contrat.",
+  argentEnJeu: true,
+  lien: "https://exemple.invalid/lien-de-demonstration",
+  // Lot 2 « changement de compte bancaire » : fins de compte fictives (4 caractères, jamais d'IBAN).
+  nouveauFin: "5678",
+  ancienFin: "1234",
+  // Liens de la forme exigée par le gabarit (https, origine du site, chemin de demande) : sans
+  // eux l'e-mail 1 refuse de se rendre.
+  lienConfirmer: `https://${new URL(SITE_URL).host}/apporteur/dossier/compte/demande-de-demonstration/signature-a`,
+  lienBloquer: `https://${new URL(SITE_URL).host}/apporteur/dossier/compte/demande-de-demonstration/signature-b`,
+  // Changement d'adresse e-mail (plan 2026-12-12, lot 1) : liens de la forme exigée par `apporteur-email.tsx`
+  // (https, origine du site, `/apporteur/dossier/email/<demande>/<signature>`), adresses déjà masquées, et
+  // « ancienne » pour `apporteur-email-change` (sans elle ce gabarit refuse de se rendre).
+  lienConfirmerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande-de-demonstration/signature-a`,
+  lienOpposerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande-de-demonstration/signature-b`,
+  nouveauMasque: "n***@exemple.invalid",
+  ancienMasque: "a***@exemple.invalid",
+  pourAdresse: "ancienne",
   // Chantier QNC, L09 — réclamations (accusé et réponse signée).
   recueLe: "16 octobre 2026",
   reponseAvant: "6 novembre 2026",
@@ -231,6 +305,11 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
 export const VARIANTES_EXEMPLE: Readonly<
   Record<string, Readonly<Record<string, Readonly<Record<string, unknown>>>>>
 > = {
+  // F1a : les deux paragraphes facultatifs de « Votre page est en ligne » sont visibles à l'aperçu.
+  "apporteur-page-en-ligne": {
+    "corrections-de-forme": { modifieeSurLeFond: true },
+    "avec-avenant": { informationDemandes: "avec_avenant" },
+  },
   // Lot L11b-ux — F23 chiffrée : le montant avant « J'accepte ».
   "formateur-mission-proposee": {
     honoraires: {
@@ -253,6 +332,112 @@ export const VARIANTES_EXEMPLE: Readonly<
   "formateur-formation-annulee": {
     "lettre-non-signee": { etape: 2 },
     "sans-lettre": { etape: 3 },
+  },
+  // Annonces de l'avoir client (art. 4.5) : sans pièce jointe, montants en chaînes formatées.
+  // Exemples en centimes passés par euros() : aucun montant écrit en dur.
+  "apporteur-commission-avoir-client": {
+    reduite: {
+      variante: "reduite",
+      avant: euros(60_000),
+      apres: euros(30_000),
+      annulationLe: "12 novembre 2026",
+    },
+    annulee: { variante: "annulee", avant: euros(60_000), annulationLe: "12 novembre 2026" },
+    reprise: { variante: "reprise", repris: euros(30_000), annulationLe: "12 novembre 2026" },
+  },
+  // Variantes de l'issue de l'échange et de la fin de contrat : chacune a son aperçu, pour que
+  // le pré-en-tête et le corps relus soient ceux de la variante, pas ceux de la variante par défaut.
+  "lead-apporteur-recu": {
+    "dossier-commence": { variante: "dossier-commence" },
+    "vsl-abandon": { variante: "vsl-abandon" },
+    "vsl-etape2": { variante: "vsl-etape2" },
+  },
+  "lead-apporteur-relance": {
+    j7: { etape: "j7" },
+    vsl: { variante: "vsl" },
+  },
+  "apporteur-page-invitation": {
+    // Le texte #1 (invitation) est déjà l'aperçu par défaut : une variante identique ferait rougir `famille-apporteur-habillage-commun`.
+    "rappel-1": { variante: "invitation", rappel: 1 },
+    "rappel-2": { variante: "invitation", rappel: 2 },
+    "accord-v2": { variante: "accord_v2" },
+  },
+  "apporteur-apres-echange": {
+    "rappel-1": { rappel: 1 },
+    "rappel-2": { rappel: 2 },
+  },
+  "apporteur-invitation-relance": {
+    j7: { etape: "j7" },
+    offre: { offreEmploi: "Chargé de projet IA" },
+  },
+  "apporteur-page-precisions": {
+    "avec-photo": {
+      motifs: [
+        "Votre présentation pourrait en dire un peu plus sur vous : votre parcours, ce qui vous plaît.",
+      ],
+      photoMotif: "La photo est nette et bien éclairée",
+    },
+  },
+  "apporteur-page-refusee": {
+    "avec-mot": {
+      note: "Votre présentation reste trop courte : dites-nous un peu plus sur votre parcours.",
+    },
+  },
+  "apporteur-invitation-appel": {
+    offre: { offreEmploi: "Chargé de projet IA" },
+  },
+  // Annonce d'un challenge : le titre du challenge fictif de janvier 2027 (la règle est dans le jeu commun).
+  "apporteur-challenge-annonce": {
+    "janvier-2027": { titre: "Prime exceptionnelle de janvier 2027" },
+  },
+  "apporteur-attribution-confirmee": {
+    prolongee: { variante: "prolongee" },
+  },
+  // E4a : #17 (sans coordonnées) ; la variante par défaut est #7 (avec coordonnées, valeurs fictives).
+  "apporteur-demande-via-page": {
+    "avec-coordonnees": {
+      entreprise: "Entreprise Exemple",
+      siret: "000 000 000 00000",
+      contactNom: "Alex Exemple",
+      contactTelephone: "00 00 00 00 00",
+      contactEmail: "contact@exemple.invalid",
+      ville: "Lyon",
+      message: "Bonjour, nous aimerions parler d'un projet.",
+      rappelSouhaite: true,
+      fenetreFin: "15/12",
+    },
+    "sans-coordonnees": { avecCoordonnees: false },
+  },
+  // E7a : la relance J+2 est l'aperçu par défaut (`etape: "j2"`), la dernière a le sien.
+  "entreprise-demande-page-relance": {
+    j7: { etape: "j7" },
+  },
+  // Demande de pièces de vigilance : la relance (« Petit rappel », objet distinct) et le
+  // renouvellement semestriel de l'attestation ont chacun leur texte.
+  "apporteur-vigilance": {
+    relance: { relance: 1 },
+    renouvellement: { variante: "renouvellement" },
+  },
+  "apporteur-kbis-a-deposer": {
+    relance: { relance: 1 },
+  },
+  "apporteur-regime-tva": {
+    annulation: { annule: true, effetAu: "1er janvier 2027" },
+  },
+  "apporteur-issue-retenu": {
+    signe: { dossierSigne: true },
+  },
+  "apporteur-resiliation-notifiee": {
+    "11.1-apporteur": { fondement: "11.1-apporteur" },
+    "12.5": { fondement: "12.5" },
+  },
+  // F3 : la phrase « page retirée » est visible à l'aperçu.
+  "apporteur-resiliation-effective": {
+    "page-retiree": { pageRetiree: true },
+  },
+  "apporteur-manquement": {
+    parrain: { parrain: true },
+    "avoir-seul": { avoirSeul: true },
   },
   // Lot G1 — F40 à l'approche du seuil de vigilance (étape 4), validée à part.
   "formateur-vigilance": {

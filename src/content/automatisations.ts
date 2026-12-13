@@ -185,13 +185,13 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "Automatisations",
       pageTitleEm: "ventes",
       pageDescription:
-        "Vos commerciaux ne perdent plus leur temps. Vos devis partent en 30 secondes. Vos prospects vous trouvent au lieu de l'inverse.",
+        "Vos commerciaux ne perdent plus leur temps. Vos devis partent plus vite. Vos prospects vous trouvent au lieu de l'inverse.",
       intro:
         "La fonction commerciale est celle où l'IA fait gagner le plus d'argent visible : plus de devis envoyés, mieux ciblés, mieux relancés. On installe ces automatisations en forfait fixe, sans commission ni abonnement.",
       itemsTitle: "Ce que l'on installe",
       items: [
         {
-          title: "Génération de devis en 30 secondes",
+          title: "Génération de devis automatique",
           benefit:
             "Vous décrivez le besoin à l'oral ou par mail, le devis sort prêt à envoyer. Vous faites 10 devis par matinée au lieu de 2.",
           audience: "Artisan, BTP, services B2B",
@@ -210,7 +210,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         },
         {
           title: "Relance automatique des devis non signés",
-          benefit: "Plus aucun devis oublié. Le taux de signature passe typiquement de 20 à 35 %.",
+          benefit: "Plus aucun devis oublié.",
           audience: "Tous B2B",
         },
         {
@@ -246,13 +246,13 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "Sales",
       pageTitleEm: "automations",
       pageDescription:
-        "Your salespeople stop wasting time. Your quotes go out in 30 seconds. Your prospects find you instead of the other way around.",
+        "Your salespeople stop wasting time. Your quotes go out faster. Your prospects find you instead of the other way around.",
       intro:
         "Sales is where AI generates the most visible revenue: more quotes sent, better targeted, better followed up. We install these automations on a fixed fee, no commission, no subscription.",
       itemsTitle: "What we install",
       items: [
         {
-          title: "30-second quote generation",
+          title: "Automatic quote generation",
           benefit:
             "You describe the need by voice or email, the quote comes out ready to send. 10 quotes a morning instead of 2.",
           audience: "Trades, construction, B2B services",
@@ -270,7 +270,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         },
         {
           title: "Automatic follow-up on unsigned quotes",
-          benefit: "No quote forgotten. Sign rate typically goes from 20% to 35%.",
+          benefit: "No quote forgotten.",
           audience: "All B2B",
         },
         {
@@ -306,11 +306,11 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
     fr: {
       eyebrow: "Marketing & Communication",
       cardTitle: "Marketing & com'",
-      cardTagline: "Publier, écrire, créer — 10x plus vite, sans agence.",
+      cardTagline: "Publier, écrire, créer, sans agence.",
       pageTitle: "Automatisations",
       pageTitleEm: "marketing",
       pageDescription:
-        "Vos posts partent tous seuls. Votre site remonte sur Google. Vos visuels se créent en 30 secondes. Sans graphiste, sans rédacteur.",
+        "Vos posts partent tous seuls. Votre site remonte sur Google. Sans graphiste, sans rédacteur.",
       intro:
         "Le marketing est l'usage IA où l'on voit le résultat dans les 7 jours : plus de présence en ligne, plus de visibilité, moins de coûts d'agence. Forfait fixe, vous restez propriétaire de tout ce qu'on installe.",
       itemsTitle: "Ce que l'on installe",
@@ -318,7 +318,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Création automatique de posts réseaux sociaux",
           benefit:
-            "Un mois de contenu (LinkedIn, Instagram, Facebook) généré en 1 heure. Vous publiez 3x par semaine sans y penser.",
+            "Un mois de contenu (LinkedIn, Instagram, Facebook) généré à l'avance. Vous publiez régulièrement sans y penser.",
           audience: "Tous secteurs",
         },
         {
@@ -336,7 +336,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Création de visuels produits",
           benefit:
-            "Photos détourées, fonds blancs, bannières, fiches produits — générées en 30 secondes par visuel.",
+            "Photos détourées, fonds blancs, bannières, fiches produits — générées automatiquement.",
           audience: "E-commerce, artisan, commerce",
         },
         {
@@ -367,11 +367,11 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
     en: {
       eyebrow: "Marketing & Communications",
       cardTitle: "Marketing & comms",
-      cardTagline: "Publish, write, create — 10x faster, no agency needed.",
+      cardTagline: "Publish, write, create, no agency needed.",
       pageTitle: "Marketing",
       pageTitleEm: "automations",
       pageDescription:
-        "Your posts go out by themselves. Your site climbs on Google. Your visuals get created in 30 seconds. No designer, no copywriter.",
+        "Your posts go out by themselves. Your site climbs on Google. No designer, no copywriter.",
       intro:
         "Marketing is where AI shows results within 7 days: more online presence, more visibility, fewer agency costs. Fixed fee, you own everything we install.",
       itemsTitle: "What we install",
@@ -379,7 +379,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Automatic social media post creation",
           benefit:
-            "A month of content (LinkedIn, Instagram, Facebook) generated in 1 hour. You post 3x a week without thinking about it.",
+            "A month of content (LinkedIn, Instagram, Facebook) generated in advance. You post regularly without thinking about it.",
           audience: "All sectors",
         },
         {
@@ -397,7 +397,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Product visual creation",
           benefit:
-            "Cropped photos, white backgrounds, banners, product sheets — generated in 30 seconds per visual.",
+            "Cropped photos, white backgrounds, banners, product sheets — generated automatically.",
           audience: "E-commerce, retail, trades",
         },
         {
@@ -436,7 +436,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "Automatisations",
       pageTitleEm: "back-office",
       pageDescription:
-        "Vos équipes administratives gagnent une demi-journée par jour. Les erreurs de saisie disparaissent. Le classement se fait tout seul.",
+        "Vos équipes administratives passent moins de temps sur les tâches répétitives. Les erreurs de saisie disparaissent. Le classement se fait tout seul.",
       intro:
         "Le back-office est l'usage IA le moins glamour mais le plus rentable : c'est là que vos équipes perdent le plus de temps sur des tâches répétitives. On automatise au forfait, sans abonnement.",
       itemsTitle: "Ce que l'on installe",
@@ -497,7 +497,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "Back-office",
       pageTitleEm: "automations",
       pageDescription:
-        "Your admin teams save half a day, every day. Data entry errors disappear. Filing happens by itself.",
+        "Your admin teams spend less time on repetitive tasks. Data entry errors disappear. Filing happens by itself.",
       intro:
         "Back-office is the least glamorous but most profitable AI use: this is where your teams waste the most time on repetitive tasks. Fixed-fee automation, no subscription.",
       itemsTitle: "What we install",
@@ -562,7 +562,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "Automatisations",
       pageTitleEm: "RH",
       pageDescription:
-        "Vous traitez 200 CV en 5 minutes. Vos nouveaux sont opérationnels en 1 semaine. Vos équipes ne posent plus 50 fois la même question.",
+        "Vous triez vos candidatures plus vite. Vos nouveaux arrivants trouvent les réponses sans solliciter vos équipes. Vos équipes ne posent plus 50 fois la même question.",
       intro:
         "L'IA appliquée aux RH fait gagner du temps sur le recrutement, l'onboarding et le quotidien des équipes. Tout au forfait, sans abonnement par utilisateur.",
       itemsTitle: "Ce que l'on installe",
@@ -570,7 +570,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Tri automatique des CV reçus",
           benefit:
-            "200 CV deviennent 10 finalistes en 5 minutes, avec scoring par adéquation au poste et raisons claires.",
+            "Vos CV deviennent une présélection, avec scoring par adéquation au poste et raisons claires.",
           audience: "PME → grand groupe (recrutement actif)",
         },
         {
@@ -587,7 +587,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         },
         {
           title: "Génération automatique de fiches de poste",
-          benefit: "Une fiche pro, conforme et attractive en 2 minutes au lieu de 2 heures.",
+          benefit: "Une fiche pro, conforme et attractive, rédigée pour vous.",
           audience: "RH actifs, cabinets de recrutement",
         },
         {
@@ -623,15 +623,14 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "HR",
       pageTitleEm: "automations",
       pageDescription:
-        "200 CVs in 5 minutes. New hires up to speed in 1 week. Teams stop asking the same question 50 times.",
+        "You sort applications faster. New hires find answers without asking your teams. Teams stop asking the same question 50 times.",
       intro:
         "AI applied to HR saves time on hiring, onboarding and daily team operations. All on fixed fees, no per-seat subscription.",
       itemsTitle: "What we install",
       items: [
         {
           title: "Automatic CV screening",
-          benefit:
-            "200 CVs become 10 finalists in 5 minutes, with role-fit scoring and clear reasons.",
+          benefit: "Your CVs become a shortlist, with role-fit scoring and clear reasons.",
           audience: "SMB → enterprise (active recruiting)",
         },
         {
@@ -648,7 +647,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         },
         {
           title: "Automatic job description generation",
-          benefit: "A professional, compliant, attractive job ad in 2 minutes instead of 2 hours.",
+          benefit: "A professional, compliant, attractive job ad, drafted for you.",
           audience: "Active HR, search firms",
         },
         {
@@ -817,7 +816,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "Automatisations",
       pageTitleEm: "métier",
       pageDescription:
-        "Le BTP chiffre 3x plus vite. Le restaurateur commande sans y penser. Le SAV diagnostique en 30 secondes.",
+        "Le BTP chiffre plus vite. Le restaurateur commande sans y penser. Le SAV diagnostique plus vite.",
       intro:
         "Selon votre secteur, l'IA peut s'installer au cœur même de votre métier — pas seulement en support. Voici les usages les plus rentables, par profession.",
       itemsTitle: "Ce que l'on installe",
@@ -825,7 +824,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Chiffrage automatique de chantier (BTP, rénovation)",
           benefit:
-            "Vous chiffrez un chantier complet (matériaux, main d'œuvre, marges) en 10 minutes au lieu de 2 heures. À partir d'un brief vocal ou de photos.",
+            "Vous chiffrez un chantier complet (matériaux, main d'œuvre, marges) beaucoup plus vite. À partir d'un brief vocal ou de photos.",
           audience: "Artisan, BTP, rénovation",
         },
         {
@@ -837,24 +836,25 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Assistant juridique et conformité",
           benefit:
-            "Contrats vérifiés en 30 secondes. RGPD, CGV, baux, accords de confidentialité — toutes vos pièces juridiques relues par l'IA avant signature.",
+            "Contrats vérifiés avant signature. RGPD, CGV, baux, accords de confidentialité — toutes vos pièces juridiques relues par l'IA avant signature.",
           audience: "PME, cabinets, professions libérales",
         },
         {
           title: "Aide au diagnostic (médical, technique, SAV)",
           benefit:
-            "Vos techniciens trouvent la panne 3x plus vite. Le médecin gagne 10 min par consultation.",
+            "Vos techniciens trouvent la panne plus vite. Le médecin gagne du temps en consultation.",
           audience: "SAV, santé, industrie, automobile",
         },
         {
           title: "Optimisation des tournées",
-          benefit: "20 % de carburant en moins, 1 RDV de plus par jour, par technicien ou livreur.",
+          benefit:
+            "Moins de carburant dépensé, plus de rendez-vous tenus, par technicien ou livreur.",
           audience: "Logistique, plombiers, électriciens, livraison",
         },
         {
           title: "Génération automatique de rapports clients",
           benefit:
-            "Audit, expertise, état des lieux, diagnostic — un rapport pro et illustré en 15 minutes au lieu d'une demi-journée.",
+            "Audit, expertise, état des lieux, diagnostic — un rapport professionnel et illustré, prêt plus vite.",
           audience: "Conseil, immo, expertise, audit",
         },
         {
@@ -878,7 +878,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "Operations",
       pageTitleEm: "automations",
       pageDescription:
-        "Construction quotes 3x faster. Restaurants order without thinking. Service teams diagnose in 30 seconds.",
+        "Construction quotes faster. Restaurants order without thinking. Service teams diagnose faster.",
       intro:
         "Depending on your industry, AI can sit at the heart of your craft — not just on the side. Here are the most profitable uses, by profession.",
       itemsTitle: "What we install",
@@ -886,7 +886,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Automatic construction quoting",
           benefit:
-            "You quote a full project (materials, labor, margin) in 10 minutes instead of 2 hours. From a voice brief or photos.",
+            "You quote a full project (materials, labor, margin) much faster. From a voice brief or photos.",
           audience: "Trades, construction, renovation",
         },
         {
@@ -898,24 +898,23 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Legal & compliance assistant",
           benefit:
-            "Contracts checked in 30 seconds. GDPR, T&Cs, leases, confidentiality agreements — every legal doc reviewed by AI before signing.",
+            "Contracts checked before signing. GDPR, T&Cs, leases, confidentiality agreements — every legal doc reviewed by AI before signing.",
           audience: "SMB, professional services",
         },
         {
           title: "Diagnosis support (medical, technical, service)",
-          benefit:
-            "Your technicians find faults 3x faster. The doctor saves 10 min per consultation.",
+          benefit: "Your technicians find faults faster. The doctor saves time in consultations.",
           audience: "Service, healthcare, manufacturing, automotive",
         },
         {
           title: "Route optimization",
-          benefit: "20% less fuel, 1 extra appointment per day per technician or driver.",
+          benefit: "Less fuel spent, more appointments kept, per technician or driver.",
           audience: "Logistics, plumbers, electricians, delivery",
         },
         {
           title: "Automatic customer report generation",
           benefit:
-            "Audit, expertise, inspection, diagnosis — a professional, illustrated report in 15 minutes instead of half a day.",
+            "Audit, expertise, inspection, diagnosis — a professional, illustrated report, ready faster.",
           audience: "Consulting, real estate, audit",
         },
         {
@@ -970,7 +969,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Recherche intelligente dans la base documentaire",
           benefit:
-            "Vos équipes trouvent en 5 secondes ce qu'elles cherchaient pendant 30 minutes dans Drive ou SharePoint.",
+            "Vos équipes trouvent vite ce qu'elles cherchaient longtemps dans Drive ou SharePoint.",
           audience: "PME → grand groupe",
         },
         {
@@ -1026,7 +1025,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Smart search across your document library",
           benefit:
-            "Your teams find in 5 seconds what they used to look for 30 minutes in Drive or SharePoint.",
+            "Your teams quickly find what they used to spend ages looking for in Drive or SharePoint.",
           audience: "SMB → enterprise",
         },
         {

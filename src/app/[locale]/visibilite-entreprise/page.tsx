@@ -38,7 +38,7 @@ import { UnsplashCredit } from "@/components/media/UnsplashCredit";
 import { VISIBILITE_UNSPLASH } from "@/content/visibilite-entreprise-unsplash";
 import { ServicesGrid } from "@/components/services/ServicesGrid";
 import { CLIENT_SECTORS } from "@/content/sectors";
-import { getVillesCoreIndexableNow } from "@/content/villes/core";
+import { getVillesCitablesMaillage } from "@/content/villes/core";
 import {
   buildProductMetadata,
   buildCollectionPageJsonLd,
@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const isFr = locale === "fr";
   const title = isFr
-    ? "La visibilité de votre entreprise, offerte | Axion-IA"
+    ? "La visibilité de votre entreprise, offerte · Axion-IA"
     : "Your company's visibility, offered | Axion-IA";
   const description = isFr
     ? "Devenez client Axion-IA et gagnez en visibilité : podcast dirigeant, interviews de vos équipes, page dédiée sur axion-ia.com, backlink dofollow (autorité SEO) et relais LinkedIn — offerts avec chaque formation, audit, implémentation ou site web IA."
@@ -82,7 +82,7 @@ export default async function VisibiliteClient({ params }: Props) {
 
   const pageImages = getPageImages(PATH);
   const heroImage = pageImages.find((i) => i.slot === "hero");
-  const villes = getVillesCoreIndexableNow().slice(0, 60);
+  const villes = getVillesCitablesMaillage().slice(0, 60);
   const bannerImage = pageImages.find((i) => i.slot === "banner");
   const roiInfographic = pageImages.find((i) => i.slot === "inline");
   const processImage = VISIBILITE_UNSPLASH.find((i) => i.slot === "hero");

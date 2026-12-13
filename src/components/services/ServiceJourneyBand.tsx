@@ -63,7 +63,7 @@ export function ServiceJourneyBand({
 
   return (
     <section
-      aria-label={isFr ? "Positionnement Axion-IA" : "Axion-IA positioning"}
+      aria-label={isFr ? "Positionnement Axion-IA.com" : "Axion-IA.com positioning"}
       className={cn("bg-sand border-border-strong/30 border-y py-8 sm:py-10", className)}
     >
       <Container>

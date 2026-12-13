@@ -29,7 +29,7 @@ export function AboutHeroSchema({ isFr, ariaLabel, className }: AboutHeroSchemaP
           icon: BarChart3,
           eyebrow: "Pilier 2",
           title: "ROI mesurable",
-          detail: "Plan d'action chiffré priorisé, support post-livraison inclus.",
+          detail: "Plan d'action chiffré et priorisé.",
           lead: false,
         },
         {
@@ -52,7 +52,7 @@ export function AboutHeroSchema({ isFr, ariaLabel, className }: AboutHeroSchemaP
           icon: BarChart3,
           eyebrow: "Pillar 2",
           title: "Measurable ROI",
-          detail: "Costed prioritised action plan, post-delivery support included.",
+          detail: "Costed, prioritised action plan.",
           lead: false,
         },
         {
@@ -71,7 +71,7 @@ export function AboutHeroSchema({ isFr, ariaLabel, className }: AboutHeroSchemaP
           aria-hidden="true"
           className="bg-terracotta mr-2 inline-block h-1.5 w-1.5 rounded-full align-middle"
         />
-        {isFr ? "Doctrine Axion-IA · 3 piliers" : "Axion-IA doctrine · 3 pillars"}
+        {isFr ? "Doctrine Axion-IA.com · 3 piliers" : "Axion-IA.com doctrine · 3 pillars"}
       </p>
 
       <div className="space-y-3.5">

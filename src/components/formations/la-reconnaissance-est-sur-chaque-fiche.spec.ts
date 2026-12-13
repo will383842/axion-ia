@@ -32,8 +32,8 @@ import { isValidElement, type ReactNode } from "react";
 // Composants jamais exécutés ici (on lit l'arbre, on ne rend pas) : remplacés
 // pour ne pas charger la navigation next-intl, Prisma ni les formulaires.
 vi.mock("@/i18n/navigation", () => ({ Link: () => null }));
-vi.mock("@/components/reviews/ServiceReviewsSection", () => ({
-  ServiceReviewsSection: () => null,
+vi.mock("@/components/reviews/BlocAvis", () => ({
+  BlocAvis: () => null,
 }));
 vi.mock("@/components/forms/UnifiedContactForm", () => ({ UnifiedContactForm: () => null }));
 vi.mock("@/components/services/RelatedKnowledge", () => ({ RelatedKnowledge: () => null }));

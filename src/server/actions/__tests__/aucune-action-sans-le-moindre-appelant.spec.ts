@@ -69,14 +69,12 @@ const DOSSIER_ACTIONS = join(SRC, "server", "actions");
  *   L'émargement et l'import de relevé ont leur écran ; la correction ponctuelle
  *   n'en a pas (indicateur 12, suivi de l'assiduité).
  * - `updateEnrollmentPresenceAction` — taux de présence d'une inscription.
- * - `reviseDevisAction` — créer une nouvelle version d'un devis.
  * - `verifierSousTraitantAction` — horodatage de la vérification data.gouv.fr
  *   d'un sous-traitant (indicateur 27).
  */
 const SANS_AUCUN_APPELANT: ReadonlyArray<string> = [
-  "server/actions/editorial/metriques.ts::historiqueRelevesAction",
-  "server/actions/editorial/publications.ts::controlerConformiteAction",
-  "server/actions/editorial/recettes.ts::chargerArbreAction",
+  // Lot 1 de l'aperçu de l'e-mail du devis : l'écran l'attend en prop, le branchement
+  // (AssistantDevisBranche) vient au lot 2 — retirer cette ligne alors.
   "server/actions/image-bank/publish.action.ts::publishTranslationAction",
   "server/actions/intervention-documents/documents.actions.ts::discardDraftAction",
   "server/actions/knowledge/add-relation.ts::addRelationAction",
@@ -87,7 +85,6 @@ const SANS_AUCUN_APPELANT: ReadonlyArray<string> = [
   // Assistant de devis : encore sans écran (liste des brouillons et mise à l'écart, E-lots suivants).
   "server/actions/qualiopi/devis-assistant-brouillon.ts::listerMesBrouillonsAssistantAction",
   "server/actions/qualiopi/devis-assistant-brouillon.ts::mettreAEcartBrouillonAssistantAction",
-  "server/actions/qualiopi/devis.ts::reviseDevisAction",
   "server/actions/qualiopi/engine.ts::getGenerationStatusAction",
   "server/actions/qualiopi/enrollments.ts::updateEnrollmentPresenceAction",
   "server/actions/qualiopi/financements.ts::verifierSousTraitantAction",

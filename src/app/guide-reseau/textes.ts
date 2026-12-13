@@ -1,7 +1,7 @@
 // Textes de la page « Recevoir le guide » (lot S2). Module PUR, sans import de composant.
 // Le texte de la case vient de `content/guides-reseau.ts` (versionné, empreinte sha256) :
 // il n'est JAMAIS recopié ici.
-import { TEXTE_CASE_PAGE_GUIDE } from "@/content/guides-reseau";
+import { TEXTE_CASE_PAGE_GUIDE, TEXTE_CASE_PAGE_GUIDE_INFOS } from "@/content/guides-reseau";
 
 export const TEXTES_PAGE_GUIDE = {
   marque: "Axion-IA",
@@ -11,11 +11,19 @@ export const TEXTES_PAGE_GUIDE = {
   prenom: "Prénom",
   email: "Adresse e-mail",
   case: TEXTE_CASE_PAGE_GUIDE,
+  caseInfos: TEXTE_CASE_PAGE_GUIDE_INFOS,
   // ⛔ Cette ligne ne contient NI le mot « STOP » NI « autres informations » (décision de Williams).
-  information:
-    "Vos données servent à vous envoyer le guide et à vous écrire au nom d'Axion-IA. Comment elles sont traitées :",
+  information: "Vos données servent à vous envoyer le guide. Comment elles sont traitées :",
   lienConfidentialite: "politique de confidentialité",
+  // Mention sur l'origine des demandes (texte fourni, ne pas reformuler). Paragraphe SÉPARÉ de la ligne
+  // `information` ci-dessus : celle-ci ne doit pas contenir « stop » (garde dans page-et-route.spec.tsx).
+  origine:
+    "Nous notons le mot, le réseau et la publication par lesquels vous nous avez contactés, pour savoir d'où viennent les demandes. Ces informations sont gardées aussi longtemps que votre fiche de contact. Vous pouvez vous y opposer à tout moment par le lien « stop » de nos messages.",
   envoyer: "Recevoir le guide",
+  // Chemin sans case (avis RGPD) : texte à valider par Williams avant mise en ligne ; ne pas le reformuler sans lui.
+  sansCaseDebut:
+    "Vous pouvez aussi recevoir le guide sans cocher cette case : écrivez simplement votre adresse e-mail dans la conversation, ou utilisez le",
+  sansCaseLien: "formulaire du guide",
   merciTitre: "Merci, c'est noté",
   merciCorps:
     "Si l'adresse saisie peut recevoir des e-mails, le guide arrive dans quelques minutes. Pensez à regarder vos courriers indésirables.",
@@ -29,6 +37,7 @@ export const TEXTES_PAGE_GUIDE = {
     email: "Cette adresse e-mail semble invalide. Vérifiez-la, puis réessayez.",
     adresse_refusee:
       "Cette adresse ne semble pas pouvoir recevoir d'e-mails. Vérifiez-la, puis réessayez.",
+    corps_trop_gros: "Votre envoi est trop volumineux. Revenez à la page, puis réessayez.",
     trop_de_requetes: "Trop de tentatives. Réessayez dans quelques minutes.",
   },
 } as const;

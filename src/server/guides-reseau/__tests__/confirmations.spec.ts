@@ -19,6 +19,7 @@ const { bd } = vi.hoisted(() => ({
   bd: {
     contacts: [] as Ligne[],
     oppositions: [] as string[],
+    marquesConv: [] as string[],
     suppressions: 0,
     ecritures: [] as string[],
   },
@@ -74,7 +75,9 @@ vi.mock("@/lib/prisma", () => {
             l.merci_statut === ancien &&
             l.email_key !== "-" &&
             l.consenti_le >= debut &&
-            !bd.oppositions.includes(l.email_key),
+            !bd.oppositions.includes(l.email_key) &&
+            // La requête réelle exclut aussi les conversations marquées STOP (`oppositions_conv_ref`).
+            !(sql.sql.includes("oppositions_conv_ref") && bd.marquesConv.includes(l.conv_ref)),
         )
         .sort((a, b) => a.consenti_le.getTime() - b.consenti_le.getTime())
         .slice(0, limite);
@@ -125,6 +128,7 @@ function ajouter(p: Partial<Ligne> & { adresse?: string }): Ligne {
 beforeEach(() => {
   bd.contacts.length = 0;
   bd.oppositions.length = 0;
+  bd.marquesConv.length = 0;
   bd.ecritures.length = 0;
   bd.suppressions = 0;
   n = 0;
@@ -169,6 +173,18 @@ describe("réservation", () => {
     const l = ajouter({ adresse });
     ajouter({});
     bd.oppositions.push(hashEmailForLookup(adresse)!); // même fonction des deux côtés
+    const r = await reserverConfirmations(MAINTENANT);
+    expect(r.map((x) => x.ref)).not.toContain(l.jeton_empreinte);
+    expect(r).toHaveLength(1);
+    expect(l.merci_statut).toBe("a_envoyer");
+    expect(bd.ecritures).not.toContain(l.id);
+    expect(bd.contacts).toContain(l);
+  });
+
+  it("MG-STOP01 · conv_ref marqué STOP : le contact resté a_envoyer n'est PAS réservé, ni supprimé", async () => {
+    const l = ajouter({ conv_ref: "conv-arretee" });
+    ajouter({});
+    bd.marquesConv.push("conv-arretee");
     const r = await reserverConfirmations(MAINTENANT);
     expect(r.map((x) => x.ref)).not.toContain(l.jeton_empreinte);
     expect(r).toHaveLength(1);
@@ -260,6 +276,11 @@ describe("reprise des réservations perdues", () => {
 
 describe("9 · rien de personnel dans la réponse ni le journal", () => {
   it("ni '@', ni email_key, ni conv_ref", async () => {
+    // `recevoirDemandeConfirmations` lit l'horloge (`new Date()`) alors que la ligne est semée par
+    // rapport à MAINTENANT : sans horloge fixée, elle sortait de la fenêtre de FENETRE_MERCI_H le
+    // 13/11/2026 et `reservees` tombait à 0. On fixe donc `Date` sur MAINTENANT.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(MAINTENANT);
     const sorties: string[] = [];
     for (const m of ["log", "info", "warn", "error", "debug"] as const) {
       vi.spyOn(console, m).mockImplementation((...a: unknown[]) => {
@@ -285,6 +306,7 @@ describe("9 · rien de personnel dans la réponse ni le journal", () => {
     expect(tout).not.toContain(l.conv_ref);
     expect(sorties.join("")).toContain('"event":"guides_reseau_confirmations"');
     expect(sorties.join("")).toContain('"reservees":1');
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 });

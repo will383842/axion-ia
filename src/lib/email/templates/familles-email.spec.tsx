@@ -30,11 +30,18 @@
  * reste verte en ne regardant rien.
  */
 
+import { SITE_URL } from "@/lib/site-url";
 import { describe, it, expect } from "vitest";
 import { renderEmailTemplate, EMAIL_TEMPLATE_NAMES, familleDuHtml } from "./index";
 import { REGIME_FAMILLE, type FamilleEmail } from "./_layout";
 import { OBJET_MAX } from "../objet-email";
 import { EMAIL_LEGAL } from "../legal-footer";
+import { GROUPES, PREHEADER_DEPUIS_TEXTE_LIBRE } from "./__tests__/cliquets";
+import {
+  corpsParagraphes,
+  fautePreEnTete,
+  lignesSalutationIsolee,
+} from "./__tests__/regles-chassis";
 
 /**
  * Charge d'essai. L'intitulé de formation est VOLONTAIREMENT long (52
@@ -46,6 +53,14 @@ import { EMAIL_LEGAL } from "../legal-footer";
 const TITRE_LONG = "Intelligence artificielle appliquée aux PME et ETI";
 
 const PAYLOAD: Record<string, unknown> = {
+  // E-mail 1 de changement de compte : exige https, l'hôte du site et le chemin de demande.
+  lienConfirmer: `https://${new URL(SITE_URL).host}/apporteur/dossier/compte/demande/signature-a`,
+  lienBloquer: `https://${new URL(SITE_URL).host}/apporteur/dossier/compte/demande/signature-b`,
+  // Changement d'adresse e-mail (plan 2026-12-12) : liens signés d'un chemin propre, et la boîte qui reçoit.
+  lienConfirmerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande/signature-a`,
+  lienOpposerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande/signature-b`,
+  pourAdresse: "ancienne",
+  nouveauMasque: "n***@exemple.invalid",
   contactName: "Jean Dupont",
   stagiairePrenomNom: "Marie Leroy",
   destinataireNom: "Sophie Martin",
@@ -223,12 +238,32 @@ function liensDistincts(html: string): Set<string> {
  * gabarit ajouté, la tentation sera d'y glisser le nouveau nom plutôt que de
  * raccourcir l'objet.
  */
+const MOTIF_COMPTE =
+  "Objet validé mot pour mot par le dirigeant (plan changement de compte bancaire, " +
+  "section 12.3) : e-mail de sécurité dont l'objet doit dire clairement la situation. " +
+  "Le début (« Votre demande de changement de compte… ») reste lisible une fois tronqué.";
 const OBJETS_HORS_BORNE: Record<string, string> = {
+  "apporteur-page-refusee":
+    "objet imposé par Will (« Votre page : elle n'a pas été retenue en l'état », 47 caractères)",
+  "apporteur-compte-demande-bloquee": MOTIF_COMPTE,
+  "apporteur-compte-refuse": MOTIF_COMPTE,
+  "apporteur-compte-expire": MOTIF_COMPTE,
+  "apporteur-page-invitation":
+    "Objets validés mot pour mot (pages des collaborateurs, e-mails #1, #2 et #5) : ils disent " +
+    "« Votre page sur le site » dès le début, lisible une fois tronqué sur mobile.",
   "vivier-information":
     "Notice juridique dont le texte est validé (doctrine CNIL « CVthèque ») : " +
     "sa reformulation fabriquerait un second texte non validé, sur lequel " +
     "reposerait la licéité d'un traitement. Tronqué sur mobile, l'objet reste " +
     "compréhensible (« Votre candidature chez Axion-IA — conservatio… »).",
+  "equipe-questionnaire-invitation":
+    "Objet repris mot pour mot de l'envoi direct existant (« Votre page sur " +
+    "Axion-IA.com : quelques questions », 48 caractères), avec « Axion-IA.com » exigé " +
+    "partout dans ce chantier : le début (« Votre page sur Axion-IA.com ») reste lisible tronqué.",
+  "apporteur-apres-echange":
+    "Objets validés mot pour mot par le dirigeant (plan e-mail « après notre échange », 08/12/2026, " +
+    "premier envoi et rappels J+3 / J+5) : chacun dit tout de suite de quoi il s'agit, et le début " +
+    "(« Merci pour notre échange », « Rappel : votre contrat », « Dernier rappel ») reste lisible tronqué.",
   "candidature-commercial-recap":
     "E-mail INTERNE à l'équipe. Le préfixe « [CANDIDATURE COMMERCIAL] » est une " +
     "étiquette de filtrage de boîte, pas une accroche : il doit rester entier.",
@@ -433,28 +468,42 @@ describe("Référentiel e-mail — poids du message (§8)", () => {
 });
 
 describe("Référentiel e-mail — première phrase optimisée pour les résumés IA (§3.6)", () => {
-  // Apple Intelligence, Gmail/Gemini et Outlook Copilot résument l'e-mail dans
-  // la LISTE de la boîte de réception, à partir des premiers caractères du
-  // corps. Une salutation en tête consomme ce résumé pour ne rien dire.
-  const SALUTATION_EN_TETE = /^(bonjour|bonsoir|hello|hi)\b[^.!?]{0,40}[,.]?\s*$/i;
+  // Apple Intelligence, Gmail/Gemini et Outlook Copilot résument l'e-mail dans la LISTE de la
+  // boîte de réception, à partir des 100 premiers caractères du corps : la salutation y occupe
+  // au plus 40 caractères, l'information au moins 60. Une salutation seule sur sa ligne est
+  // interdite partout.
+  //
+  // 🔴 2026-11-17 — l'ancienne garde de ce bloc testait la devise du châssis, pas le corps. Elle
+  // cherchait « la première ligne de plus de 12 caractères » du rendu texte ; or le pré-en-tête
+  // est sauté de ce rendu (`data-skip-in-text`) et le logo est une image, si bien que cette ligne
+  // était « Le partenaire IA de bout en bout des PME » (ou l'URL du logo), la même pour tous les
+  // gabarits : verte quoi qu'écrive le corps. Preuve dans la description de la PR du lot S1.
+  // La règle n'est pas affaiblie : elle est mesurée sur le CORPS réel (repères `data-bloc`),
+  // refuse une salutation isolée n'importe où, et le pré-en-tête est gardé à part.
+  //
+  // Les gabarits non encore migrés (`data-destinataire` absent) sont couverts par le cliquet
+  // `salutationHorsOuverture` de `__tests__/cliquets/` ; ils sortent de la liste à leur migration.
+  const enDette = new Set(Object.values(GROUPES).flatMap((g) => g.dettes.salutationHorsOuverture));
 
   for (const name of EMAIL_TEMPLATE_NAMES) {
-    it(`${name} (fr) : le corps n'ouvre pas sur une salutation isolée`, async () => {
-      const { text } = await renderEmailTemplate(name, "fr", PAYLOAD);
-      // Le rendu texte débute par le pré-en-tête puis le titre ; on cherche la
-      // première ligne de CORPS, c'est-à-dire la première phrase substantielle.
-      const lignes = text
-        .split("\n")
-        .map((l) => l.trim())
-        .filter((l) => l.length > 0);
-      const premiere = lignes.find((l) => l.length > 12) ?? "";
-      expect(
-        SALUTATION_EN_TETE.test(premiere),
-        `${name} : le corps ouvre sur « ${premiere} ». Les résumés affichés ` +
-          `dans la boîte de réception se construisent sur les 100 premiers ` +
-          `caractères : mettre l'information d'abord, la politesse ensuite ` +
-          `(« Votre place est réservée. Bonjour Marie — voici les détails. »).`,
-      ).toBe(false);
+    it(`${name} (fr) : aucune salutation isolée dans le corps, pré-en-tête sans salutation`, async () => {
+      const { html } = await renderEmailTemplate(name, "fr", PAYLOAD);
+      const isolees = lignesSalutationIsolee(corpsParagraphes(html));
+      if (!enDette.has(name)) {
+        expect(
+          isolees,
+          `${name} : le corps porte « ${isolees[0] ?? ""} » seul sur sa ligne. Les résumés ` +
+            `affichés dans la boîte de réception se construisent sur les 100 premiers ` +
+            `caractères : la salutation et l'information vont sur la MÊME ligne ` +
+            `(« Bonjour Marie, votre place est réservée… »).`,
+        ).toEqual([]);
+      }
+      if (!PREHEADER_DEPUIS_TEXTE_LIBRE.includes(name)) {
+        expect(
+          fautePreEnTete(html),
+          `${name} : le pré-en-tête commence par une salutation.`,
+        ).toBeNull();
+      }
     });
   }
 });
@@ -480,6 +529,8 @@ const GABARITS_RESEAU_SANS_RANGEE_SOCIALE = [
   "candidature-commercial-confirmee",
   "apporteur-invitation-appel",
   "apporteur-invitation-relance",
+  // 2026-12-08 — « après notre échange » et ses rappels J+3 / J+5.
+  "apporteur-apres-echange",
   // 2026-09-28 — l'issue de l'échange (absent, retenu, non retenu).
   "apporteur-issue-absent",
   "apporteur-issue-retenu",
