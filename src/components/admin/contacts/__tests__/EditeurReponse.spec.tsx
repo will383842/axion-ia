@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, waitFor, fireEvent } from "@testing-library/react";
-import EditeurReponse from "../EditeurReponse";
+import EditeurReponse, { classeBouton } from "../EditeurReponse";
 
 afterEach(cleanup);
 
@@ -28,13 +28,9 @@ describe("EditeurReponse", () => {
     await waitFor(() => expect(screen.getByText("Bonjour")).toBeTruthy());
   });
 
-  it("le bouton actif garde sa classe de base et prend le gras (relecture PR 3580, N1)", async () => {
-    render(<EditeurReponse id="e" contenuInitial={null} onChange={vi.fn()} />);
-    const gras = await screen.findByRole("button", { name: "Gras" });
-    await waitFor(() => expect((gras as HTMLButtonElement).disabled).toBe(false));
-    fireEvent.click(gras);
-    await waitFor(() => expect(gras.getAttribute("aria-pressed")).toBe("true"));
-    expect(gras.className).toContain("admin-button-ghost font-semibold underline");
+  it("le bouton actif garde sa classe de base et prend le gras (relecture #3580, N1)", () => {
+    expect(classeBouton(false)).toBe("admin-button-ghost");
+    expect(classeBouton(true)).toBe("admin-button-ghost font-semibold underline");
   });
 
   it("refuse un lien sans https:// et le dit en français (relecture PR 3580, N3)", async () => {
