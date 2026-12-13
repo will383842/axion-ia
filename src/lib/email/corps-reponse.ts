@@ -84,7 +84,7 @@ export function analyserCorps(entree: unknown): ResultatCorps {
  * aucune puce disparaît. L'aperçu passe par la même fonction : ce qu'il montre est ce qui part.
  */
 function sansPuceVide(corps: CorpsReponse): CorpsReponse {
-  const aDuTexte = (p: z.infer<typeof paragraphe>): boolean => 
+  const aDuTexte = (p: z.infer<typeof paragraphe>): boolean =>
     (p.content ?? []).some((n) => n.type === "text" && n.text.trim() !== "");
   const content = (corps.content ?? []).flatMap((b): BlocCorps[] => {
     if (b.type === "paragraph") return [b];

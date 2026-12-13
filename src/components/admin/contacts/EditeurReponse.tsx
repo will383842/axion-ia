@@ -102,7 +102,7 @@ export default function EditeurReponse({
       onClick={action}
       disabled={disabled || !editor || inactif}
       aria-pressed={actif}
-      className={`admin-button-ghost${actif ? " font-semibold underline" : ""}`}
+      className={`admin-button-ghost${actif ? "font-semibold underline" : ""}`}
     >
       {nom}
     </button>
