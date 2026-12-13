@@ -42,6 +42,11 @@ const EXTENSIONS = [
   }),
 ];
 
+/** Classes d'un bouton de la barre : la classe de base reste, l'état actif s'y ajoute. */
+export function classeBouton(actif: boolean): string {
+  return `admin-button-ghost${actif ? " font-semibold underline" : ""}`;
+}
+
 export default function EditeurReponse({
   id,
   contenuInitial,
