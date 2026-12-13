@@ -885,6 +885,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // il n'importe que ce module du domaine, rien d'autre. Son test fait de même. Nommés seuls.
   "src/server/queue/workers/email-worker.ts",
   "src/server/queue/workers/__tests__/email-worker.sommeil.spec.ts",
+  // ── Fiche personne, lot L6 (13/12/2026) : l'état commercial (« fiche client liée », « à trancher »,
+  //    « aucune ») se lit par `fichesDeLAdresse` et `findClientById`, le même appariement par adresse que la
+  //    fiche message ci-dessus ; le recopier hors domaine créerait une seconde vérité sur « cette personne
+  //    est-elle déjà client ? ». N'importe que ce module du domaine. Nommé seul.
+  "src/app/[locale]/(admin)/[adminPrefix]/contacts/personne/[empreinte]/page.tsx",
 ]);
 
 /**
