@@ -75,7 +75,23 @@ export function analyserCorps(entree: unknown): ResultatCorps {
   if (longueurTexte(r.data) > LIMITE_CARACTERES_CORPS) {
     return { ok: false, raison: "corps trop long" };
   }
-  return { ok: true, corps: r.data };
+  return { ok: true, corps: sansPuceVide(r.data) };
+}
+
+/**
+ * Retire les puces sans aucun texte (ex. le modèle « Suivi intervention » laissé tel quel) :
+ * ni `<li>` vide dans l'e-mail, ni « - » seul dans la partie texte. Une liste qui n'a plus
+ * aucune puce disparaît. L'aperçu passe par la même fonction : ce qu'il montre est ce qui part.
+ */
+function sansPuceVide(corps: CorpsReponse): CorpsReponse {
+  const aDuTexte = (p: z.infer<typeof paragraphe>): boolean => 
+    (p.content ?? []).some((n) => n.type === "text" && n.text.trim() !== "");
+  const content = (corps.content ?? []).flatMap((b): BlocCorps[] => {
+    if (b.type === "paragraph") return [b];
+    const puces = b.content.filter((e) => e.content.some(aDuTexte));
+    return puces.length > 0 ? [{ ...b, content: puces }] : [];
+  });
+  return { ...corps, content };
 }
 
 function enLigneEnTexte(n: EnLigneCorps): string {

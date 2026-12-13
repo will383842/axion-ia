@@ -184,6 +184,29 @@ describe("ReplyComposer — états honnêtes", () => {
     expect(screen.queryByRole("button", { name: "Renvoyer" })).toBeNull();
   });
 
+  it("n'affiche jamais le préfixe technique d'une issue inconnue (relecture #3580, N5)", async () => {
+    statusActionMock.mockResolvedValue({
+      status: "failed",
+      errorMsg: "[issue-inconnue] Envoi interrompu, on ne sait pas si l'e-mail est parti.",
+      retryCount: 0,
+    });
+    const champ = await ouvrir();
+    taper(champ, "Bonjour");
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer" }));
+    const alerte = await screen.findByRole("alert", undefined, { timeout: 6000 });
+    expect(alerte.textContent).not.toContain("[issue-inconnue]");
+    expect(alerte.textContent).toContain("ZeptoMail");
+  });
+
+  it("un aperçu refusé pour mise en forme ne promet pas que l'envoi reste possible (N2)", async () => {
+    apercuActionMock.mockResolvedValue({ ok: false, error: "corps_invalide" });
+    const champ = await ouvrir();
+    taper(champ, "Bonjour");
+    const apercu = await screen.findByLabelText("Aperçu du message", undefined, { timeout: 3000 });
+    await waitFor(() => expect(apercu.textContent).toContain("mise en forme"), { timeout: 3000 });
+    expect(apercu.textContent).not.toContain("L'envoi reste possible");
+  });
+
   it("garde « Réessayer » sur un échec ordinaire", async () => {
     statusActionMock.mockResolvedValue({ status: "failed", errorMsg: "Échec", retryCount: 0 });
     const champ = await ouvrir();

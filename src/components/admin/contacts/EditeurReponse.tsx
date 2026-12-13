@@ -2,9 +2,10 @@
 // use-client: éditeur Tiptap (état de l'éditeur, barre d'outils). Chargé par `next/dynamic`
 // depuis ReplyComposer : il n'entre pas dans le premier chargement de la console.
 
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { EditorContent, useEditor, type JSONContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { hrefEstSur } from "@/lib/email/markdown-leger";
 
 interface Props {
   /** Identifiant du champ éditable (étiquette `htmlFor` du composeur). */
@@ -66,6 +67,8 @@ export default function EditeurReponse({
     },
   });
 
+  const [erreurLien, setErreurLien] = useState<string | null>(null);
+
   const poserLien = useCallback(() => {
     if (!editor) return;
     const actuel = (editor.getAttributes("link").href as string | undefined) ?? "https://";
@@ -73,9 +76,18 @@ export default function EditeurReponse({
     if (saisi === null) return;
     const adresse = saisi.trim();
     if (adresse === "") {
+      setErreurLien(null);
       editor.chain().focus().extendMarkRange("link").unsetLink().run();
       return;
     }
+    // Même règle que l'envoi : sans `https://` (ou `mailto:`, `tel:`), le message serait refusé.
+    if (!hrefEstSur(adresse)) {
+      setErreurLien(
+        "L'adresse du lien doit commencer par https:// (exemple : https://axion-ia.com).",
+      );
+      return;
+    }
+    setErreurLien(null);
     editor.chain().focus().extendMarkRange("link").setLink({ href: adresse }).run();
   }, [editor]);
 
@@ -90,7 +102,7 @@ export default function EditeurReponse({
       onClick={action}
       disabled={disabled || !editor || inactif}
       aria-pressed={actif}
-      className={`admin-button-ghost${actif ? "font-semibold underline" : ""}`}
+      className={`admin-button-ghost${actif ? " font-semibold underline" : ""}`}
     >
       {nom}
     </button>
@@ -120,6 +132,11 @@ export default function EditeurReponse({
           !editor?.can().undo(),
         )}
       </div>
+      {erreurLien !== null && (
+        <p role="alert" className="admin-alert admin-alert-error m-1 text-sm">
+          {erreurLien}
+        </p>
+      )}
       <EditorContent editor={editor} />
     </div>
   );

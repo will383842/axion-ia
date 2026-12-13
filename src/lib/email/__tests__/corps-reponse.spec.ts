@@ -131,3 +131,27 @@ describe("corps-reponse — rendu texte et vide", () => {
     if (r.ok) expect(corpsEstVide(r.corps)).toBe(true);
   });
 });
+
+describe("corps-reponse : puces vides (relecture #3580, N6)", () => {
+  const vide = { type: "listItem", content: [{ type: "paragraph" }] };
+
+  it("retire les puces sans texte et garde les autres", () => {
+    const r = analyserCorps(
+      doc({
+        type: "bulletList",
+        content: [vide, { type: "listItem", content: [para("lundi 9 h")] }, vide],
+      }),
+    );
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(corpsEnTexte(r.corps)).toBe("- lundi 9 h");
+  });
+
+  it("supprime une liste dont toutes les puces sont vides", () => {
+    const r = analyserCorps(doc(para("Bonjour"), { type: "bulletList", content: [vide, vide] }));
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.corps.content).toHaveLength(1);
+      expect(corpsEnTexte(r.corps)).toBe("Bonjour");
+    }
+  });
+});
