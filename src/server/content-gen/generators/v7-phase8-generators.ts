@@ -155,7 +155,9 @@ const CALCULATOR_ROI_CONFIG = buildConfig(
   `## Focus CALCULATOR ROI
 Page explique méthodologie de calcul ROI IA pour un use case (gain temps ×
 salaire moyen × volume mensuel - coût IA). Tableau de 3-5 scenarios. FAQ × 6
-sur l'interprétation. Mention "calculateur interactif arrive Session 12+".`,
+sur l'interprétation. Renvoie le lecteur vers les outils réels du site, avec un lien interne
+vers /fr/simulateur (simulateur) et /fr/roi (page ROI). N'annonce AUCUN outil à venir
+et ne mentionne aucun calendrier ni jargon interne.`,
   "/audit",
   "Demander un audit ROI précis",
 );
@@ -246,6 +248,9 @@ export const glossaryTermGenerator = makeGenerator("glossary_term", GLOSSARY_TER
 export const whatIsXGenerator = makeGenerator("what_is_x", WHAT_IS_X_CONFIG);
 export const faqGeoGenerator = makeGenerator("faq_geo", FAQ_GEO_CONFIG);
 export const caseStudyLocalGenerator = makeGenerator("case_study_local", CASE_STUDY_LOCAL_CONFIG);
+
+/** Exposé pour les tests de garde (consigne calculator_roi). */
+export const calculatorRoiConfigForTest = CALCULATOR_ROI_CONFIG;
 
 export const V7_PHASE8_CONTENT_TYPE_SLUGS = [
   "long_tail_keyword",

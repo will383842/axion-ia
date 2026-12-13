@@ -16,6 +16,7 @@
  * - Un seul LLM call (pas de quality loop multi-pass — économie tokens)
  */
 
+import { UnrecoverableError } from "bullmq";
 import { buildQAPageJsonLd } from "@/lib/seo-content-gen-factories";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { hashPrompt } from "../provenance/provenance-logger";
@@ -119,7 +120,8 @@ export const qaDerivedGenerator: Generator = {
 
   async generate(input: GeneratorBaseInput): Promise<GeneratorOutput> {
     if (!input.primaryKeyword) {
-      throw new Error("qa_derived requires primaryKeyword (= la question principale)");
+      // Échec déterministe : un rejeu BullMQ donnerait le même résultat → non rejouable.
+      throw new UnrecoverableError("qa_derived requires primaryKeyword (= la question principale)");
     }
 
     const question = input.primaryKeyword;
