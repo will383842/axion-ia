@@ -17,7 +17,9 @@
  *  - PHRASE_EN et QUESTION_EN : traduction fidèle des deux constantes FR ; la version EN est désactivée
  *    (301 vers le FR, cf. EN_LOCALE_ENABLED), donc sans effet public tant qu'elle le reste.
  */
-export const PHRASE_FR = "Tarifs : sur devis, établi après un Diagnostic IA gratuit de 45 minutes.";
-export const PHRASE_EN = "Pricing: a fixed quote, set after a free 45-minute AI Diagnostic call.";
+export const PHRASE_FR =
+  "Tarifs : sur devis, établi après un Diagnostic IA gratuit et sans engagement.";
+export const PHRASE_EN =
+  "Pricing: a fixed quote, set after a free, no-obligation AI Diagnostic call.";
 export const QUESTION_FR = "Comment obtenir un devis ?";
 export const QUESTION_EN = "How do I get a quote?";
