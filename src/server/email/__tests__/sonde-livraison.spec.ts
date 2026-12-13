@@ -153,7 +153,11 @@ describe("passerSondeLivraison", () => {
   });
 
   it("envoie vers la sonde seule, puis rend son verdict au passage suivant, puis se tait", async () => {
-    const envoyer = vi.fn(async () => ({ messageId: "<abc@axion-ia.com>" }));
+    const envoyer = vi.fn(
+      async (_p: { to: string; subject: string; html: string; text: string }) => ({
+        messageId: "<abc@axion-ia.com>",
+      }),
+    );
     expect((await passerSondeLivraison({ maintenant: T0, envoyer })).action).toBe("envoyee");
     expect(envoyer).toHaveBeenCalledTimes(1);
     expect(envoyer.mock.calls[0]?.[0].to).toBe(ADRESSE_SONDE);
@@ -189,7 +193,11 @@ describe("passerSondeLivraison", () => {
   });
 
   it("attend, puis conclut « non reçu » après 30 minutes, avec une alerte neutre", async () => {
-    const envoyer = vi.fn(async () => ({ messageId: "<abc@axion-ia.com>" }));
+    const envoyer = vi.fn(
+      async (_p: { to: string; subject: string; html: string; text: string }) => ({
+        messageId: "<abc@axion-ia.com>",
+      }),
+    );
     await passerSondeLivraison({ maintenant: T0, envoyer });
     const client: ClientZohoMail = {
       listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [] })),
@@ -206,7 +214,11 @@ describe("passerSondeLivraison", () => {
   });
 
   it("une boîte illisible après 35 min n'est PAS « non reçu » (pas de fausse alerte)", async () => {
-    const envoyer = vi.fn(async () => ({ messageId: "<abc@axion-ia.com>" }));
+    const envoyer = vi.fn(
+      async (_p: { to: string; subject: string; html: string; text: string }) => ({
+        messageId: "<abc@axion-ia.com>",
+      }),
+    );
     await passerSondeLivraison({ maintenant: T0, envoyer });
     const client: ClientZohoMail = {
       listerMessagesRecus: vi.fn(async () => {
@@ -221,7 +233,11 @@ describe("passerSondeLivraison", () => {
   });
 
   it("un état de la veille est conclu à SA date, puis la sonde du jour part", async () => {
-    const envoyer = vi.fn(async () => ({ messageId: "<n@axion-ia.com>" }));
+    const envoyer = vi.fn(
+      async (_p: { to: string; subject: string; html: string; text: string }) => ({
+        messageId: "<n@axion-ia.com>",
+      }),
+    );
     await passerSondeLivraison({ maintenant: T0, envoyer });
     const client: ClientZohoMail = {
       listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [] })),
@@ -255,7 +271,11 @@ describe("passerSondeLivraison", () => {
 
   it("une erreur d'écriture en base n'est pas un envoi refusé", async () => {
     base.setting.upsert.mockRejectedValueOnce(new Error("base"));
-    const envoyer = vi.fn(async () => ({ messageId: "<abc@axion-ia.com>" }));
+    const envoyer = vi.fn(
+      async (_p: { to: string; subject: string; html: string; text: string }) => ({
+        messageId: "<abc@axion-ia.com>",
+      }),
+    );
     expect((await passerSondeLivraison({ maintenant: T0, envoyer })).action).toBe("erreur");
     expect(base.store.has(CLE_DERNIER)).toBe(false);
   });

@@ -43,7 +43,7 @@ import {
   type VerdictSonde,
 } from "./sonde-livraison-etat";
 
-export { ADRESSE_SONDE, sondeLivraisonAllumee, lireDerniereSonde };
+export { ADRESSE_SONDE, CLE_DERNIER, CLE_ETAT, sondeLivraisonAllumee, lireDerniereSonde };
 export type { DerniereSonde, ResultatAuth, VerdictSonde };
 
 /** Au-delà, le message est déclaré « non reçu ». */
