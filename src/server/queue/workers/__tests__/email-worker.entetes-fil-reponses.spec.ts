@@ -35,7 +35,12 @@ const d = vi.hoisted(() => ({
   redisSetErreurMarqueur: { n: 0 },
   handlers: {} as Record<string, (...a: unknown[]) => unknown>,
   submissionUpdate: vi.fn(),
-  recus: [] as Array<{ internetMessageId: string | null; receivedAt: Date }>,
+  recus: [] as Array<{
+    internetMessageId: string | null;
+    receivedAt: Date;
+    auto?: boolean;
+    fromEmailHash?: string;
+  }>,
   lectureRecus: vi.fn(),
 }));
 
@@ -69,6 +74,9 @@ vi.mock("@/lib/email/client", () => ({
   verifyTransport: vi.fn().mockResolvedValue({ ok: true }),
 }));
 vi.mock("@/lib/email/templates", () => ({ renderEmailTemplate: vi.fn() }));
+vi.mock("@/lib/security/email-hash", () => ({
+  hashEmailForLookup: (e: string | null | undefined) => (e ? `h:${e}` : null),
+}));
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string | null) => (v === null ? null : String(v).replace(/^chiffre\(|\)$/g, "")),
   isDecryptedEmailUsable: () => true,
@@ -180,8 +188,11 @@ vi.mock("@/lib/prisma", () => ({
     submissionInboundReply: {
       findFirst: async (args: unknown) => {
         d.lectureRecus(args);
+        const w = (args as { where?: { auto?: boolean; fromEmailHash?: string } }).where ?? {};
         const c = d.recus
           .filter((r) => r.internetMessageId !== null)
+          .filter((r) => w.auto === undefined || (r.auto ?? false) === w.auto)
+          .filter((r) => w.fromEmailHash === undefined || r.fromEmailHash === w.fromEmailHash)
           .sort((x, y) => y.receivedAt.getTime() - x.receivedAt.getTime());
         return c[0] ?? null;
       },
@@ -290,8 +301,16 @@ describe("L4f : en-têtes de fil", () => {
     process.env["REPONSES_ENTETES_FIL"] = "true";
     poser(SOUMISSION);
     d.recus = [
-      { internetMessageId: "<ancien@x>", receivedAt: new Date("2026-11-10T10:00:00Z") },
-      { internetMessageId: "<recent@x>", receivedAt: new Date("2026-11-16T10:00:00Z") },
+      {
+        internetMessageId: "<ancien@x>",
+        receivedAt: new Date("2026-11-10T10:00:00Z"),
+        fromEmailHash: "h:nadia@exemple.fr",
+      },
+      {
+        internetMessageId: "<recent@x>",
+        receivedAt: new Date("2026-11-16T10:00:00Z"),
+        fromEmailHash: "h:nadia@exemple.fr",
+      },
     ];
     await processeur()(job(SOUMISSION));
     expect(appel()).toMatchObject({
@@ -300,6 +319,41 @@ describe("L4f : en-têtes de fil", () => {
       references: "<recent@x>",
       fromName: "Williams · Axion-IA.com",
     });
+  });
+
+  it("F2 bis : une réponse automatique plus récente ou un autre expéditeur ne sont jamais le parent du fil", async () => {
+    process.env["REPONSES_ENTETES_FIL"] = "true";
+    poser(SOUMISSION);
+    d.recus = [
+      {
+        internetMessageId: "<humain@x>",
+        receivedAt: new Date("2026-11-10T10:00:00Z"),
+        fromEmailHash: "h:nadia@exemple.fr",
+      },
+      {
+        internetMessageId: "<absence@x>",
+        receivedAt: new Date("2026-11-16T10:00:00Z"),
+        auto: true,
+        fromEmailHash: "h:nadia@exemple.fr",
+      },
+      {
+        internetMessageId: "<autre@x>",
+        receivedAt: new Date("2026-11-17T09:00:00Z"),
+        fromEmailHash: "h:apporteur@exemple.fr",
+      },
+    ];
+    await processeur()(job(SOUMISSION));
+    expect(appel()).toMatchObject({ inReplyTo: "<humain@x>", references: "<humain@x>" });
+    const args = d.lectureRecus.mock.calls[0]?.[0] as {
+      where: Record<string, unknown>;
+      orderBy: unknown;
+    };
+    expect(args.where).toMatchObject({
+      submissionId: expect.any(String),
+      auto: false,
+      fromEmailHash: "h:nadia@exemple.fr",
+    });
+    expect(args.orderBy).toEqual({ receivedAt: "desc" });
   });
 
   it("F3 : allumé, rien reçu → Message-ID et nom, pas d'In-Reply-To ni de References", async () => {

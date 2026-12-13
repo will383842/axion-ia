@@ -22,6 +22,7 @@ import { sendEmail, verifyTransport } from "@/lib/email/client";
 import { composerEnTetesFil, reponsesEntetesFilActives } from "@/lib/email/entetes-fil";
 import type { EnTetesFil } from "@/lib/email/entetes-fil";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 import * as gabarits from "@/lib/email/templates";
 import { renderEmailTemplate } from "@/lib/email/templates";
 import {
@@ -1226,7 +1227,9 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
     if (a.enTetesFil && reponsesEntetesFilActives()) {
       try {
         fil = await a.enTetesFil(ligne);
-      } catch {
+      } catch (e) {
+        // Meilleur effort : l'envoi part sans en-têtes de fil, mais l'échec reste visible.
+        captureWorkerError("email", "emails", ctx.job as Job, e);
         fil = null;
       }
     }
@@ -1408,10 +1411,18 @@ function adaptateurSubmissionReply(): AdaptateurReponse<LigneSubmissionReply> {
         where: { id, deliveryStatus: { in: ["pending", "failed"] }, sentAt: { not: null } },
         data: { deliveryStatus: "sent" },
       }),
-    // Lot L4f : dernier `internetMessageId` reçu de la personne (réponses humaines d'abord).
+    // Lot L4f : dernier `internetMessageId` reçu DE LA PERSONNE à qui l'on répond (jamais une
+    // réponse automatique, jamais un message d'un autre expéditeur de la même fiche).
     enTetesFil: async (ligne) => {
+      const empreinte = hashEmailForLookup(decryptPii(ligne.toEmail));
+      if (!empreinte) return composerEnTetesFil(ligne.id, null);
       const recu = await prisma.submissionInboundReply.findFirst({
-        where: { submissionId: ligne.submissionId, internetMessageId: { not: null } },
+        where: {
+          submissionId: ligne.submissionId,
+          auto: false,
+          fromEmailHash: empreinte,
+          internetMessageId: { not: null },
+        },
         orderBy: { receivedAt: "desc" },
         select: { internetMessageId: true },
       });
