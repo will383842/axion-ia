@@ -158,7 +158,7 @@ Source de vérité : `_AUDIT/AUDIT-WEB-VITALS-2026-BUDGETS.md`.
 ## Pré-contrôle avant PR (lot L7, 2026-12-11)
 
 - `pnpm pre-pr` (`scripts/ci/pre-pr.sh`) se lance en **routine cloud**, sur la branche de travail, **avant `gh pr ready`** (jamais sur un PC à court de mémoire : il fait `pnpm install` et peut construire le site). Base : `origin/main` (variable `PRE_PR_BASE`).
-- Il rejoue, sur les fichiers touchés : Prettier, ESLint, types (si 13 Go libres), les gardes statiques de Gate A (liste lue dans `ci.yml`, vide = rouge), Vitest lié aux fichiers (plus les tests qui lisent des fichiers si le diff touche `.github`, `package.json`, `*.md`, `docs`, `prisma`), et `next build` + `bundle:check` + `bundle:apporteur` (si le diff touche le code du site et 14 Go libres).
+- Il rejoue, sur les fichiers touchés : Prettier, ESLint, types (si 13 Go de mémoire disponible), les gardes statiques de Gate A (liste lue dans `ci.yml`, vide = rouge), Vitest lié aux fichiers (plus les tests qui lisent des fichiers si le diff touche `.github`, `package.json`, `*.md`, `docs`, `prisma`), et `next build` + `bundle:check` + `bundle:apporteur` (si le diff touche le code du site et 14 Go libres).
 - Résumé en trois listes OK / ROUGE / NON JOUÉ, code de sortie 1 s'il y a du rouge. **Indicatif : ne remplace aucune gate, la CI fait foi.**
 
 ## Build externalisé GitHub Actions + stubs Prisma/Redis (ADR 0026)
