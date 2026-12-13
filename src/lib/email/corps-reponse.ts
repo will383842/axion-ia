@@ -27,7 +27,7 @@ const marqueLien = z
         target: z.string().nullish(),
         rel: z.string().nullish(),
         class: z.string().nullish(),
-        // `title: null` est sérialisé par l'extension Link de Tiptap (relecture #3580, B1) ; ignoré au rendu.
+        // `title: null` est sérialisé par l'extension Link de Tiptap (relecture PR 3580, B1) ; ignoré au rendu.
         title: z.string().nullish(),
       })
       .strict(),

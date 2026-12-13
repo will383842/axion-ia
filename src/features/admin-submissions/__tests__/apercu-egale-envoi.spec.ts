@@ -134,7 +134,7 @@ describe("apercu = envoi", () => {
   });
 });
 
-describe("aperçu d'un candidat apporteur (relecture #3580, N8)", () => {
+describe("aperçu d'un candidat apporteur (relecture PR 3580, N8)", () => {
   it("le lien d'opposition signé est dans l'envoi, jamais dans l'aperçu du navigateur", async () => {
     submission.details = { unifiedType: "recrutement", subType: "candidature-commerciale" };
     const jeton = jetonOpposition("test@example.invalid");

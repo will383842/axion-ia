@@ -1,6 +1,6 @@
 /**
  * Réponse écrite à la main : deux paragraphes dans une même puce restent séparés dans l'HTML
- * (comme dans la partie texte), et une puce vide ne part pas (relecture #3580, N6 et N7).
+ * (comme dans la partie texte), et une puce vide ne part pas (relecture PR 3580, N6 et N7).
  */
 import { describe, it, expect } from "vitest";
 import { renderEmailTemplate } from "@/lib/email/templates";

@@ -82,7 +82,7 @@ describe("corps-reponse — schéma strict", () => {
 });
 
 describe("corps-reponse — lien tel que l'éditeur le sérialise", () => {
-  it("accepte les cinq attributs de l'extension Link, dont title: null (relecture #3580, B1)", () => {
+  it("accepte les cinq attributs de l'extension Link, dont title: null (relecture PR 3580, B1)", () => {
     const r = analyserCorps(
       doc(
         para("notre site", [
@@ -132,7 +132,7 @@ describe("corps-reponse — rendu texte et vide", () => {
   });
 });
 
-describe("corps-reponse : puces vides (relecture #3580, N6)", () => {
+describe("corps-reponse : puces vides (relecture PR 3580, N6)", () => {
   const vide = { type: "listItem", content: [{ type: "paragraph" }] };
 
   it("retire les puces sans texte et garde les autres", () => {

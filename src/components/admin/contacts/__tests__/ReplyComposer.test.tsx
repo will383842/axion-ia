@@ -184,7 +184,7 @@ describe("ReplyComposer — états honnêtes", () => {
     expect(screen.queryByRole("button", { name: "Renvoyer" })).toBeNull();
   });
 
-  it("n'affiche jamais le préfixe technique d'une issue inconnue (relecture #3580, N5)", async () => {
+  it("n'affiche jamais le préfixe technique d'une issue inconnue (relecture PR 3580, N5)", async () => {
     statusActionMock.mockResolvedValue({
       status: "failed",
       errorMsg: "[issue-inconnue] Envoi interrompu, on ne sait pas si l'e-mail est parti.",

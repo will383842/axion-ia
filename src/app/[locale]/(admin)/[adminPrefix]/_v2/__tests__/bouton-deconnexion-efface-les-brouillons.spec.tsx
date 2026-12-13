@@ -1,6 +1,6 @@
 /**
  * Les deux boutons « Déconnexion » de la console effacent les brouillons de réponse du
- * navigateur (relecture #3580, N4) : celui de la barre latérale et celui du tableau de bord.
+ * navigateur (relecture PR 3580, N4) : celui de la barre latérale et celui du tableau de bord.
  */
 import { describe, it, expect, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";

@@ -28,7 +28,7 @@ describe("EditeurReponse", () => {
     await waitFor(() => expect(screen.getByText("Bonjour")).toBeTruthy());
   });
 
-  it("le bouton actif garde sa classe de base et prend le gras (relecture #3580, N1)", async () => {
+  it("le bouton actif garde sa classe de base et prend le gras (relecture PR 3580, N1)", async () => {
     render(<EditeurReponse id="e" contenuInitial={null} onChange={vi.fn()} />);
     const gras = await screen.findByRole("button", { name: "Gras" });
     await waitFor(() => expect((gras as HTMLButtonElement).disabled).toBe(false));
@@ -37,7 +37,7 @@ describe("EditeurReponse", () => {
     expect(gras.className).toContain("admin-button-ghost font-semibold underline");
   });
 
-  it("refuse un lien sans https:// et le dit en français (relecture #3580, N3)", async () => {
+  it("refuse un lien sans https:// et le dit en français (relecture PR 3580, N3)", async () => {
     const prompt = vi.spyOn(window, "prompt").mockReturnValue("www.exemple.fr");
     render(<EditeurReponse id="e" contenuInitial={null} onChange={vi.fn()} />);
     const lien = await screen.findByRole("button", { name: "Lien" });
