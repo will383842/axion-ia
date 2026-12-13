@@ -135,10 +135,12 @@ describe("une seule règle de remboursement : l'affiche, les CGV et les fiches d
     ].join(" "),
   );
 
-  it("l'affiche porte le seuil, la TVA comprise et le délai de la demande de la constante", () => {
+  it("l'affiche porte le seuil, pas de « TVA comprise » et le délai de la demande de la constante", () => {
     expect(texteAffiche).toContain(`${seuil} HT par an`);
     expect(texteAffiche).toContain("remboursée intégralement");
-    expect(texteAffiche).toContain("TVA comprise");
+    expect(texteAffiche).not.toContain("TVA comprise");
+    expect(REGLE_REMBOURSEMENT.phrase).not.toContain("TVA comprise");
+    expect(REGLE_REMBOURSEMENT.montant).not.toContain("TVA comprise");
     expect(texteAffiche).toContain(`sous ${REGLE_REMBOURSEMENT.delaiDemandeJours} jours`);
   });
 

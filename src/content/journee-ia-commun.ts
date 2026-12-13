@@ -56,14 +56,13 @@ function seuilEcrit(): string {
  */
 export const REGLE_REMBOURSEMENT = {
   seuilGainsEur: SEUIL_REMBOURSEMENT_EUR,
-  /** Ce qui est rendu : le prix de la journée, TVA comprise, dans les limites de l’article 47.10 (f) des CGV. */
-  montant:
-    "intégralement (prix TVA comprise, hors heures de dépassement et hors part payée par un financeur ; CGV art. 47.10 f)",
+  /** Ce qui est rendu : le prix de la journée, dans les limites de l’article 47.10 (f) des CGV (le détail TVA reste aux CGV, pas dans les textes publics). */
+  montant: "intégralement (CGV art. 47.10 f)",
   delaiDemandeJours: DELAI_DEMANDE_REMBOURSEMENT_JOURS,
   delaiReponseJours: DELAI_REPONSE_REMBOURSEMENT_JOURS,
   delaiVirementJours: DELAI_VIREMENT_REMBOURSEMENT_JOURS,
   /** La phrase de remboursement, mot pour mot, telle qu'elle est écrite partout. */
-  phrase: `Si les gains identifiés dans votre rapport n’atteignent pas ${seuilEcrit()} HT par an, la journée vous est remboursée intégralement (prix TVA comprise, hors dépassements ; conditions : CGV art. 47.10), sur demande écrite.`,
+  phrase: `Si les gains identifiés dans votre rapport n’atteignent pas ${seuilEcrit()} HT par an, la journée vous est remboursée intégralement (conditions : CGV art. 47.10), sur demande écrite.`,
   /** La condition, mot pour mot. */
   condition: "Condition : le décideur et les personnes prévues sont présents pendant l’audit.",
 } as const;

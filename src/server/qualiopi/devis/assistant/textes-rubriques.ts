@@ -10,8 +10,9 @@ import {
   CONDITION_GARANTIE,
   DELAI_DEMANDE_REMBOURSEMENT_JOURS,
   DELAI_RAPPORT_JOURS_OUVRES,
-  GARANTIE_PHRASE,
+  SEUIL_REMBOURSEMENT_EUR,
 } from "@/content/journee-ia-commun";
+import { formatAmount } from "@/content/pricing";
 
 export const TEXTE_DELAIS =
   "Les délais indiqués sont des estimations, pas des dates garanties. Ils commencent quand nous avons reçu les éléments prévus au devis (accès, informations, contenus) et, si le devis prévoit un acompte, cet acompte. Ils s'allongent de la durée de tout retard de votre part, d'une suspension prévue aux conditions générales, d'un changement de périmètre, d'un cas de force majeure ou de la défaillance d'un service extérieur.";
@@ -34,7 +35,14 @@ export const TEXTE_PLAFOND_RESPONSABILITE =
  */
 const FIN_GARANTIE_JOURNEE_IA = `La demande se fait par écrit dans les ${DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours suivant la remise du rapport. Le remboursement s’applique une seule fois par entreprise et ne se cumule pas avec la déduction du prix de la journée prévue à l’article 47.7. Il s’applique dans les conditions et limites de l’article 47.10 des conditions générales de vente.`;
 
-export const TEXTE_GARANTIE_JOURNEE_IA = `Remboursement de la Journée IA (article 47.10 des conditions générales). Le rapport vous est remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée. ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} ${FIN_GARANTIE_JOURNEE_IA}`;
+/**
+ * Phrase de remboursement des documents CONTRACTUELS (devis, convention) : figée à l'identique du texte
+ * v13 de la convention (empreinte scellée). Les textes PUBLICS (`GARANTIE_PHRASE`) n'ont plus « TVA comprise »
+ * (13/12/2026) ; ce paragraphe contractuel ne change qu'avec une nouvelle version du gabarit `convention`.
+ */
+export const PHRASE_REMBOURSEMENT_CONTRAT = `Si les gains identifiés dans votre rapport n’atteignent pas ${formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true })} HT par an, la journée vous est remboursée intégralement (prix TVA comprise, hors dépassements ; conditions : CGV art. 47.10), sur demande écrite.`;
+
+export const TEXTE_GARANTIE_JOURNEE_IA = `Remboursement de la Journée IA (article 47.10 des conditions générales). Le rapport vous est remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée. ${PHRASE_REMBOURSEMENT_CONTRAT} ${CONDITION_GARANTIE} ${FIN_GARANTIE_JOURNEE_IA}`;
 
 export const VERSION_TEXTES_RUBRIQUES = "code-2026-12-11";
 
