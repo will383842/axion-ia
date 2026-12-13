@@ -512,6 +512,22 @@ describe("porte de doctrine alignée sur le site (pack du 25/11/2026)", () => {
       expect(accepte(t), t).toBe(false);
     }
   });
+  it("accepte la parenthèse de déduction et micro-forfait, mais refuse hébergement, frais et forfait déplacement", () => {
+    expect(
+      accepte(
+        "Si vous signez, dans les 60 jours, un devis de mise en place d'une automatisation recommandée dans votre rapport, et que son prix atteint au moins 5 000 € HT (hors abonnements, hébergement et maintenance), les 1 490 € HT de la journée sont déduits de ce devis. Une seule fois.",
+      ),
+    ).toBe(true);
+    expect(accepte("Un micro-forfait de crédits d’IA est compris la première année.")).toBe(true);
+    expect(accepte("Un micro-forfait s'ajoute.")).toBe(false);
+    for (const t of [
+      "Hébergement compris.",
+      "Les frais de déplacement sont inclus.",
+      "Un forfait déplacement est ajouté.",
+    ]) {
+      expect(accepte(t), t).toBe(false);
+    }
+  });
   it("refuse frais de déplacement, hébergement, repas, km et Auvergne", () => {
     for (const t of [
       "Les frais de déplacement sont offerts.",
@@ -637,10 +653,10 @@ describe("pack final du 25/11/2026 — tout passe la porte", () => {
   const FINAL = join(process.cwd(), "docs/knowledge/pack-journee-ia-2026-11-25/Base_RAG.jsonl");
   const lignes = lignesDepuisJsonl(readFileSync(FINAL, "utf-8"));
   const rapport = analyserPack(lignes);
-  it("53 fiches, 0 rejet", () => {
-    expect(lignes).toHaveLength(53);
+  it("58 fiches, 0 rejet", () => {
+    expect(lignes).toHaveLength(58);
     expect(rapport.rejets).toEqual([]);
-    expect(rapport.aImporter).toHaveLength(53);
+    expect(rapport.aImporter).toHaveLength(58);
   });
   it("aucune fiche retirée n’est exportée", () => {
     const ids = new Set(lignes.map((l) => l.id));
