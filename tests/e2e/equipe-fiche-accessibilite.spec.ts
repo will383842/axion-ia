@@ -6,7 +6,9 @@
 //   un seul h1, titres sans saut de niveau, alt présent sur toute image non décorative, champs nommés.
 //
 // Pré-requis : serveur sur une base d'essai, `E2E_BASE_URL` posé. La page est en ISR : une fiche neuve
-// est rendue à la première requête. Si la page ne répond pas 200, le test SE SAUTE en le disant.
+// est rendue à la première requête. Si la page ne répond pas 200, le test ÉCHOUE (jamais de saut muet) :
+// un serveur qui lit une autre base que ce test est une faute de réglage, pas un cas à ignorer.
+// Les deux largeurs tournent en série, dans un seul worker : une seule fiche semée, un seul nettoyage.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -25,6 +27,15 @@ const texte = (n: number): string =>
     .slice(0, n);
 
 let villeCreee = false;
+
+/** Lit la fiche semée via le serveur : prouve qu'il lit la même base que ce test (sonde de démarrage). */
+async function sonderServeur(page: Page): Promise<void> {
+  const reponse = await page.request.get(CHEMIN);
+  expect(
+    reponse.status(),
+    `sonde : le serveur (${process.env.E2E_BASE_URL ?? "baseURL"}) ne sert pas la fiche semée ; il lit probablement une autre base`,
+  ).toBe(200);
+}
 
 async function semer(): Promise<void> {
   if (!(await prisma.city.findUnique({ where: { slug: "lyon" }, select: { id: true } }))) {
@@ -66,6 +77,9 @@ async function semer(): Promise<void> {
           chemin_ia: texte(130),
         },
       },
+      photoKind: "avatar",
+      avatarSeed: "odile-a11y",
+      photoAlt: "Portrait illustré d'Odile",
       citySlug: "lyon",
       departmentCode: "69",
       locationLabel: "Lyon (69)",
@@ -84,7 +98,12 @@ async function nettoyer(): Promise<void> {
     .deleteMany({ where: { member: { slug: SLUG } } })
     .catch(() => undefined);
   await prisma.teamMember.deleteMany({ where: { slug: SLUG } });
-  if (villeCreee) await prisma.city.deleteMany({ where: { slug: "lyon" } });
+  // La ville n'est supprimée que si ce worker l'a créée ET qu'aucune autre fiche ne l'utilise.
+  if (villeCreee) {
+    const autres = await prisma.teamMember.count({ where: { citySlug: "lyon" } });
+    if (autres === 0) await prisma.city.deleteMany({ where: { slug: "lyon" } });
+    villeCreee = false;
+  }
 }
 
 /** Contrôles de base faits à la main, en complément d'axe (qui ne teste pas tout). */
@@ -114,6 +133,13 @@ async function controlesDeBase(page: Page): Promise<void> {
         ["presentation", "none"].includes(e.getAttribute("role") ?? ""),
     })),
   );
+  // L'avatar semé doit exercer le chemin <img> ; sinon le contrôle d'alt passerait à vide.
+  if (images.length === 0) {
+    expect(
+      await page.locator("[role=img], svg[aria-label]").count(),
+      "ni <img> ni avatar nommé : le contrôle d'alt ne porte sur rien",
+    ).toBeGreaterThan(0);
+  }
   for (const img of images) {
     expect(img.alt, `alt absent sur ${img.src}`).not.toBeNull();
     if (!img.decorative) expect(img.alt!.trim(), `alt vide sur ${img.src}`).not.toBe("");
@@ -139,7 +165,8 @@ async function controlesDeBase(page: Page): Promise<void> {
 }
 
 test.describe("accessibilité de la fiche apporteur", () => {
-  test.describe.configure({ timeout: 120_000 });
+  // Série : fullyParallel enverrait 390 et 1280 dans deux workers qui sèmeraient et supprimeraient la même fiche.
+  test.describe.configure({ mode: "serial", timeout: 120_000 });
   test.beforeAll(async () => {
     await nettoyer();
     await semer();
@@ -150,13 +177,14 @@ test.describe("accessibilité de la fiche apporteur", () => {
   });
 
   for (const largeur of [390, 1280]) {
-    test(`fiche publiée à ${largeur} px : axe et contrôles de base`, async ({ page }) => {
+    test(`fiche publiée à ${largeur} px : axe et contrôles de base`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width: largeur, height: largeur === 390 ? 844 : 900 });
       const reponse = await page.goto(CHEMIN, { waitUntil: "domcontentloaded" });
-      test.skip(
-        !reponse || reponse.status() !== 200,
-        `fiche d'essai non servie (statut ${reponse?.status() ?? "aucun"}) : base non semée ou page en cache`,
-      );
+      expect(
+        reponse?.status(),
+        "fiche d'essai non servie : base non semée, autre base côté serveur, ou page en cache",
+      ).toBe(200);
+      await sonderServeur(page);
       await expect(page.locator("h1")).toBeVisible();
 
       const resultat = await new AxeBuilder({ page })
@@ -165,6 +193,16 @@ test.describe("accessibilité de la fiche apporteur", () => {
       const bloquantes = resultat.violations.filter(
         (v) => v.impact === "serious" || v.impact === "critical",
       );
+      // Les violations moindres ne bloquent pas, mais elles laissent une trace dans le rapport.
+      const moderees = resultat.violations.filter((v) => v.impact === "moderate");
+      await testInfo.attach(`axe-moderate-${largeur}.json`, {
+        body: JSON.stringify(
+          moderees.map((v) => ({ id: v.id, nodes: v.nodes.length, aide: v.helpUrl })),
+          null,
+          2,
+        ),
+        contentType: "application/json",
+      });
       expect(
         bloquantes.map((v) => `${v.id} (${v.impact}) : ${v.nodes.length} élément(s)`),
         "violations axe serious/critical",
