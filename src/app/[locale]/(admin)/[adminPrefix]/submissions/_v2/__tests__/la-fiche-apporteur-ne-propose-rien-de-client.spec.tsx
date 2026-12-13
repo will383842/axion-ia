@@ -92,6 +92,11 @@ vi.mock("@/components/admin/contacts/GestesApporteur", () => ({
 }));
 vi.mock("@/components/admin/accuse/AccuseReceptionAuto", () => ({ BlocAccuse: () => null }));
 vi.mock("../CandidatureCommercialeDetail", () => ({ CandidatureCommercialeDetail: () => null }));
+// Le fil des échanges (lot L5b) lit la base : ce test ne regarde pas le fil.
+vi.mock("@/features/echanges/fil-conversation", () => ({
+  lireFilConversation: async () => ({ entrees: [], enPanne: [] }),
+  filAReponseRecue: () => false,
+}));
 vi.mock("../../[id]/SubmissionUpdateForm", () => ({ SubmissionUpdateForm: () => null }));
 
 import { SubmissionDetailContent } from "../SubmissionDetailContent";

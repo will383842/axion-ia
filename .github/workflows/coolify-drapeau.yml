@@ -222,6 +222,11 @@ on:
           # réservation d'appel, onglet Prospects). La purge à 13 mois du worker ne lit PAS le drapeau : elle
           # tourne toujours, même éteint. Cible « site ». Valeurs : true | false. ÉTEINT par défaut. Aucun secret.
           - "PROSPECTS_ARRIVEE_ENABLED"
+          # Relevé des réponses des CONTACTS du site dans la boîte Zoho (lot L5b, échanges console) : lu par le
+          # WORKER seulement (job `contacts-reponses-entrantes`). Cible : worker. Valeurs : true | false. ÉTEINT par
+          # défaut. À allumer après les lots L4f et L5a en ligne et `REPONSES_ENTETES_FIL` ; garde le texte entier
+          # des réponses reçues, chiffré (docs/guides-reseau-interrupteurs.md). Aucun secret.
+          - "CONTACTS_REPONSES_RECUES_ENABLED"
       valeur:
         description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS, ORIGINES_SUIVANTES_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
         required: false
@@ -382,6 +387,11 @@ jobs:
           # Poser « les-deux » redéploierait le worker pour rien (fenêtre app ↔ worker rouverte).
           if [ "$CLE" = "PROSPECTS_ARRIVEE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          # Réponses des contacts : relevé du worker seulement (le site ne lit jamais ce drapeau). Poser « les-deux »
+          # redéploierait le site pour rien (fenêtre app ↔ worker rouverte).
+          if [ "$CLE" = "CONTACTS_REPONSES_RECUES_ENABLED" ] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "ORIGINES_SUIVANTES_DEPUIS" ] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1

@@ -41,6 +41,8 @@ import { ReponsesRecuesApporteur } from "@/components/admin/contacts/ReponsesRec
 import { PiecesJointesMessage } from "@/components/admin/contacts/PiecesJointesMessage";
 import { BandeauProchaineEtape } from "@/components/admin/contacts/BandeauProchaineEtape";
 import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesDeLaFiche";
+import { FilConversation } from "@/components/admin/echanges/FilConversation";
+import { filAReponseRecue, lireFilConversation } from "@/features/echanges/fil-conversation";
 import {
   lireEmailsAdressesA,
   peutVoirEmailsDesFiches,
@@ -228,6 +230,25 @@ export async function SubmissionDetailContent({
       Sentry.captureException(err, { tags: { ecran: "fiche-message", etape: "emails-envoyes" } });
     }
   }
+
+  // ── LE FIL DES ÉCHANGES (lot L5b, 2026-12) ───────────────────────────────
+  // Pour une demande ordinaire (pas un dossier apporteur) : le message, l'accusé, nos réponses et
+  // CE QUE LA PERSONNE A RÉPONDU, dans l'ordre. Montré seulement quand une réponse de la personne
+  // est arrivée ; sinon la fiche garde sa présentation d'avant. Information ACCESSOIRE : la lecture
+  // du fil ne lève jamais (une source illisible est annoncée dans le fil lui-même).
+  const fil = estContactApporteur
+    ? null
+    : await lireFilConversation(submission.id, { voitCorps: voitEmails }, (source, err) => {
+        Sentry.captureException(err, {
+          tags: { ecran: "fiche-message", etape: `fil-${source}` },
+        });
+      }).catch((err: unknown) => {
+        Sentry.captureException(err, { tags: { ecran: "fiche-message", etape: "fil" } });
+        return null;
+      });
+  const filVisible = fil !== null && filAReponseRecue(fil);
+  // Une réponse de la console qui n'est pas partie : le détail des envois (renvoyer) s'ouvre tout seul.
+  const envoiEnEchec = !!fil?.entrees.some((e) => e.source === "console" && e.nonPartie);
 
   return (
     <AdminPageShell>
@@ -459,6 +480,18 @@ export async function SubmissionDetailContent({
               </summary>
               {accuse ? <BlocAccuse accuse={accuse} /> : null}
               <ReplyHistory submissionId={submission.id} numeroAppel={numeroAppel} />
+            </details>
+          </>
+        ) : filVisible && fil ? (
+          <>
+            <FilConversation fil={fil} />
+            {/* Le détail des envois (état de livraison, renvoyer) reste là, replié : le fil ne le remplace pas. */}
+            <details className="admin-card admin-card-wide" open={envoiEnEchec}>
+              <summary className="cursor-pointer text-[14px] font-semibold text-[color:var(--color-admin-fg-muted)] select-none">
+                Détail des envois depuis la console (état, renvoyer)
+              </summary>
+              {accuse ? <BlocAccuse accuse={accuse} /> : null}
+              <ReplyHistory submissionId={submission.id} />
             </details>
           </>
         ) : (

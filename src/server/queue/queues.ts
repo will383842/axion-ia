@@ -298,6 +298,11 @@ export const PATTERN_REPONSES_ENTRANTES = "*/15 * * * *";
  * même minute.
  */
 export const PATTERN_EMAILS_ZOHO_ENVOYES = "4,19,34,49 * * * *";
+/**
+ * Relevé des réponses des CONTACTS du site (lot L5b, 2026-12) : toutes les 15 minutes, décalé de :00
+ * (apporteurs), :04 (envoyés) et :07 (candidats) — jamais deux lectures de la même boîte à la même minute.
+ */
+export const PATTERN_CONTACTS_REPONSES_ENTRANTES = "11,26,41,56 * * * *";
 /** DEM-1c : reprise des demandes à l'échéance de la fenêtre de rappel (toutes les 5 minutes). */
 export const PATTERN_DEMANDES_REPRISE = "*/5 * * * *";
 /** E7b : relances de l'entreprise après une demande d'une page (jours ouvrés, 8 h UTC). */
@@ -1950,6 +1955,13 @@ export async function bootRepeatableJobs(): Promise<void> {
         type: "emails-zoho-envoyes" as const,
         pattern: PATTERN_EMAILS_ZOHO_ENVOYES,
         jobId: "apporteur-emails-zoho-envoyes-cron",
+      },
+      // Lot L5b : posée MÊME interrupteur éteint — le passage se tait alors, sans appel réseau ni lecture
+      // de base. La charge reste `{ type, tick }` : aucune donnée d'un e-mail dans Redis.
+      {
+        type: "contacts-reponses-entrantes" as const,
+        pattern: PATTERN_CONTACTS_REPONSES_ENTRANTES,
+        jobId: "apporteur-contacts-reponses-entrantes-cron",
       },
       // DEM-1c : posée MÊME interrupteur éteint — le passage sort alors sans écrire.
       {
