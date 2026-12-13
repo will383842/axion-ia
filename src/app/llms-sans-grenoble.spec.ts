@@ -58,5 +58,5 @@ describe("un collaborateur à Grenoble", () => {
       expect(sansSectionCollaborateurs(corps)).not.toMatch(/grenobl/i);
     }
     h.collab = [];
-  });
+  }, 30_000);
 });

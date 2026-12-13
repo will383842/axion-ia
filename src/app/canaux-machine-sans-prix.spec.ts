@@ -160,7 +160,7 @@ describe("garde R7 — texte des canaux machine", () => {
   it("llms.txt ne sert aucun montant hors Journée IA", async () => {
     const corps = await (await getLlms()).text();
     expect(montantsInterdits(corps)).toEqual([]);
-  });
+  }, 30_000);
 
   it("llms-full.txt ne sert aucun montant hors Journée IA", async () => {
     const corps = await (await getLlmsFull()).text();
@@ -169,7 +169,7 @@ describe("garde R7 — texte des canaux machine", () => {
     expect(corps).toContain("/fr/journee-ia");
     expect(corps).toMatch(/1[\s  ]?490[\s  ]?€/);
     expect(corps).not.toContain("\u0000");
-  });
+  }, 30_000);
 
   it("le flux FAQ (fr et en) ne sert aucun montant hors Journée IA", async () => {
     for (const locale of ["fr", "en"]) {

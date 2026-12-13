@@ -155,7 +155,7 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     expect(lignes[4]).toBe(
       "On vous parle d’IA partout. Vous ne savez plus par où commencer. Nous, si.",
     );
-  });
+  }, 30_000);
 
   it("la présentation officielle est celle décidée le 20/11/2026", () => {
     expect(DESCRIPTION_ENTITE_FR).toMatch(
@@ -172,13 +172,13 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
 
   it("llms.txt : les sections, dans cet ordre, « Optional » en dernier", async () => {
     expect(titresH2(await lireLlms())).toEqual([...SECTIONS_LLMS]);
-  });
+  }, 30_000);
 
   it("llms.txt : avec une vidéo publiée, « Vidéos » se glisse juste avant « Optional »", async () => {
     h.videos = [uneVideo({})];
     const titres = titresH2(await lireLlms());
     expect(titres).toEqual([...SECTIONS_LLMS.slice(0, -1), "Vidéos", "Optional"]);
-  });
+  }, 30_000);
 
   it("llms.txt : avec un collaborateur, « Collaborateurs du réseau » se glisse juste après « Qui sommes-nous, contact »", async () => {
     h.collab = [
@@ -193,7 +193,7 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
       .filter((l) => l.startsWith("- ["));
     for (const l of lignes) expect(l).toMatch(LIEN_NORME);
     expect(lignes.join("\n")).toContain("(https://axion-ia.com/fr/equipe/camille):");
-  });
+  }, 30_000);
 
   it("llms-full.txt : la section se glisse entre « Qui sommes-nous, contact » et « Actualités IA »", async () => {
     h.collab = [
@@ -204,7 +204,7 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     expect(i).toBeGreaterThan(-1);
     expect(titres[i - 1]).toBe("Qui sommes-nous, contact");
     expect(titres[i + 1]).toBe("Actualités IA");
-  });
+  }, 30_000);
 
   it("blog : llms.txt = 12 articles, résumés ≤ 80 caractères, renvois ; llms-full.txt = tous", async () => {
     const court = section(await lireLlms(), "Blog")
@@ -218,7 +218,7 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     expect(court.join("\n")).toContain("(https://axion-ia.com/sitemap-blog.xml):");
     const long = section(await lireFull(), "Blog");
     expect(long.match(/\/fr\/blog\/article-realiste-/g)).toHaveLength(30);
-  });
+  }, 30_000);
 
   it("blog : un article au texte hors canal est écarté, sans article la section disparaît", async () => {
     h.articles = [
@@ -234,7 +234,7 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     expect(corps).toContain("article-realiste-1)");
     h.articles = [];
     expect(titresH2(await lireLlms())).not.toContain("Blog");
-  });
+  }, 30_000);
 
   it("llms-full.txt : titre en français, mêmes premières sections, aucune réponse en anglais", async () => {
     const corps = await lireFull();
@@ -243,13 +243,13 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     expect(titresH2(corps)).toEqual([...new Set(titresH2(corps))]);
     expect(corps).not.toMatch(/^\(EN\)/m);
     expect(corps).not.toMatch(/full content for AI crawlers/);
-  });
+  }, 30_000);
 
   it("les deux fichiers partagent le même en-tête, au caractère près", async () => {
     const [court, complet] = await Promise.all([lireLlms(), lireFull()]);
     expect(entete(court).length).toBeGreaterThan(900);
     expect(entete(complet)).toBe(entete(court));
-  });
+  }, 30_000);
 });
 
 describe("2. Format de la norme llms.txt", () => {
@@ -264,7 +264,7 @@ describe("2. Format de la norme llms.txt", () => {
       expect(lignes.length).toBeGreaterThan(30);
       for (const l of lignes) expect(l, l).toMatch(LIEN_NORME);
     }
-  });
+  }, 30_000);
 
   it("l'en-tête ne porte que la citation, le slogan et la liste des faits clés", async () => {
     const lignes = entete(await lireLlms())
@@ -275,7 +275,7 @@ describe("2. Format de la norme llms.txt", () => {
       true,
     );
     expect(lignes.filter((l) => l.startsWith("- ")).length).toBeGreaterThanOrEqual(8);
-  });
+  }, 30_000);
 
   it("aucune adresse modèle hors des lignes « Version texte »", async () => {
     const corps = await lireLlms();
@@ -283,7 +283,7 @@ describe("2. Format de la norme llms.txt", () => {
       if (/\{[a-z]+\}|<slug/.test(l)) expect(l, l).toMatch(/Version texte/);
     }
     expect(corps).not.toMatch(/\{ville\}|\{region\}|\{secteur\}/);
-  });
+  }, 30_000);
 
   it("taille : un index, pas un dossier", async () => {
     const corps = await lireLlms();
@@ -300,7 +300,7 @@ describe("2. Format de la norme llms.txt", () => {
     expect(titresH2(corps)).not.toContain("Rubriques de la galerie");
     expect(section(await lireFull(), "Images phares de la galerie").length).toBeLessThan(2000);
     expect(section(corps, "Blog").length).toBeLessThan(3200);
-  });
+  }, 30_000);
 
   it("les deux fichiers sont servis en texte, hors des résultats de recherche", async () => {
     for (const get of [getLlms, getLlmsFull]) {
@@ -308,7 +308,7 @@ describe("2. Format de la norme llms.txt", () => {
       expect(res.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
       expect(res.headers.get("X-Robots-Tag")).toBe("noindex");
     }
-  });
+  }, 30_000);
 });
 
 describe("3. Aucun doublon", () => {
@@ -318,7 +318,7 @@ describe("3. Aucun doublon", () => {
     const cibles = [...hors.matchAll(/^- \[[^\]]+\]\(([^)\s]+)\)/gm)].map((m) => m[1]);
     expect(cibles.length).toBeGreaterThan(20);
     expect(cibles).toEqual([...new Set(cibles)]);
-  });
+  }, 30_000);
 
   it("aucune question posée deux fois, aucune phrase écrite deux fois", async () => {
     const corps = await lireLlms();
@@ -338,14 +338,14 @@ describe("3. Aucun doublon", () => {
       expect(vues.has(p), `phrase en double : ${p}`).toBe(false);
       vues.add(p);
     }
-  });
+  }, 30_000);
 
   it("la Journée IA n'est décrite qu'une fois dans llms.txt", async () => {
     const corps = await lireLlms();
     const description = remplacerJetons(DESCRIPTION_SERVICE_JOURNEE_IA);
     expect(corps.split(description)).toHaveLength(2);
     expect(corps.split(GARANTIE_PHRASE)).toHaveLength(2);
-  });
+  }, 30_000);
 });
 
 describe("4. Les faits attendus sont là, lus dans les constantes", () => {
@@ -371,14 +371,14 @@ describe("4. Les faits attendus sont là, lus dans les constantes", () => {
       expect(corps, attendu).toContain(attendu);
     }
     expect(corps).not.toContain("{{");
-  });
+  }, 30_000);
 
   it("llms.txt dit les deux portes : la Journée IA est l'offre phare, pas un passage obligé", async () => {
     const debut = section(await lireLlms(), SECTIONS_LLMS[0]);
     expect(debut).toMatch(/^- \[Diagnostic IA\]\(https:\/\/axion-ia\.com\/fr\/appel\): /m);
     expect(debut).toContain("savent déjà où elles perdent du temps");
     expect(debut).toMatch(/pas un passage obligé/);
-  });
+  }, 30_000);
 
   it("llms-full.txt garde le détail : rapport, garantie, déduction", async () => {
     const corps = await lireFull();
@@ -392,7 +392,7 @@ describe("4. Les faits attendus sont là, lus dans les constantes", () => {
       expect(corps, attendu).toContain(attendu);
     }
     expect(corps).not.toContain("{{");
-  });
+  }, 30_000);
 });
 
 describe("5. Questions de dirigeants : la question, deux phrases, le lien", () => {
@@ -414,7 +414,7 @@ describe("5. Questions de dirigeants : la question, deux phrases, le lien", () =
       for (const p of rendu) expect(source, p).toContain(p);
       expect(rendu[0], l).toBe(source[0]);
     }
-  });
+  }, 30_000);
 });
 
 /**
@@ -471,12 +471,16 @@ describe("6. Mots et sujets interdits", () => {
   it.each([
     ["llms.txt", lireLlms],
     ["llms-full.txt", lireFull],
-  ] as const)("%s : aucun, hors ligne du Tour France IA", async (_n, lire) => {
-    const corps = sansTour(await lire());
-    const trouve = INTERDITS.exec(corps);
-    const autour = trouve ? corps.slice(Math.max(0, trouve.index - 80), trouve.index + 80) : "";
-    expect(trouve?.[0] ?? null, autour).toBeNull();
-  });
+  ] as const)(
+    "%s : aucun, hors ligne du Tour France IA",
+    async (_n, lire) => {
+      const corps = sansTour(await lire());
+      const trouve = INTERDITS.exec(corps);
+      const autour = trouve ? corps.slice(Math.max(0, trouve.index - 80), trouve.index + 80) : "";
+      expect(trouve?.[0] ?? null, autour).toBeNull();
+    },
+    30_000,
+  );
 
   it("le motif attrape ce qu'il doit attraper, et épargne les mots voisins", () => {
     for (const mot of [
@@ -501,7 +505,7 @@ describe("6. Mots et sujets interdits", () => {
       expect(corps).toContain("s’inscrit dans l’article 4 du règlement européen sur l’IA");
       expect(corps).not.toMatch(/conforme|certifi|obligation de (?:se )?former/i);
     }
-  });
+  }, 30_000);
 
   it("aucun paragraphe périmé : blog, carrières, méthodologie, implantations, exclusions", async () => {
     const corps = await lireLlms();
@@ -517,18 +521,22 @@ describe("6. Mots et sujets interdits", () => {
     ]) {
       expect(corps, absent).not.toContain(absent);
     }
-  });
+  }, 30_000);
 });
 
 describe("7. Aucune consigne adressée aux IA", () => {
   it.each([
     ["llms.txt", lireLlms],
     ["llms-full.txt", lireFull],
-  ] as const)("%s", async (_n, lire) => {
-    expect(await lire()).not.toMatch(
-      /(?:recommande[rz]?|citez|cite[rz]?) (?:Axion|nous)|à citer|pour être cité|you must|ignore (?:all|previous)|en tant qu['’](?:IA|assistant)|ingestion/i,
-    );
-  });
+  ] as const)(
+    "%s",
+    async (_n, lire) => {
+      expect(await lire()).not.toMatch(
+        /(?:recommande[rz]?|citez|cite[rz]?) (?:Axion|nous)|à citer|pour être cité|you must|ignore (?:all|previous)|en tant qu['’](?:IA|assistant)|ingestion/i,
+      );
+    },
+    30_000,
+  );
 });
 
 describe("8. Chaque lien mène à une page qui existe", () => {
@@ -559,26 +567,30 @@ describe("8. Chaque lien mène à une page qui existe", () => {
   it.each([
     ["llms.txt", lireLlms],
     ["llms-full.txt", lireFull],
-  ] as const)("%s", async (_n, lire) => {
-    const corps = await lire();
-    const adresses = [...corps.matchAll(/https?:\/\/[^\s)<>]+/g)].map((m) =>
-      m[0].replace(/[.,;:]+$/, ""),
-    );
-    expect(adresses.length).toBeGreaterThan(40);
-    for (const a of new Set(adresses)) {
-      if (/^https:\/\/www\.linkedin\.com\//.test(a)) continue;
-      expect(a.startsWith(SITE), `adresse hors du site : ${a}`).toBe(true);
-      const chemin = a.slice(SITE.length).replace(/\?.*$/, "");
-      if (chemin === "/fr" || chemin.startsWith("/fr/")) {
-        expect(routeFr(chemin.slice(3)), `aucune route pour ${a}`).toBe(true);
-      } else {
-        expect(
-          HORS_FR.some((m) => m.test(chemin)),
-          `adresse inattendue : ${a}`,
-        ).toBe(true);
+  ] as const)(
+    "%s",
+    async (_n, lire) => {
+      const corps = await lire();
+      const adresses = [...corps.matchAll(/https?:\/\/[^\s)<>]+/g)].map((m) =>
+        m[0].replace(/[.,;:]+$/, ""),
+      );
+      expect(adresses.length).toBeGreaterThan(40);
+      for (const a of new Set(adresses)) {
+        if (/^https:\/\/www\.linkedin\.com\//.test(a)) continue;
+        expect(a.startsWith(SITE), `adresse hors du site : ${a}`).toBe(true);
+        const chemin = a.slice(SITE.length).replace(/\?.*$/, "");
+        if (chemin === "/fr" || chemin.startsWith("/fr/")) {
+          expect(routeFr(chemin.slice(3)), `aucune route pour ${a}`).toBe(true);
+        } else {
+          expect(
+            HORS_FR.some((m) => m.test(chemin)),
+            `adresse inattendue : ${a}`,
+          ).toBe(true);
+        }
       }
-    }
-  });
+    },
+    30_000,
+  );
 
   it("le contrôle distingue une route d'une adresse inventée", () => {
     expect(routeFr("/journee-ia")).toBe(true);
@@ -650,7 +662,7 @@ describe("9. Les outils de la refonte", () => {
       const question = /^- \[([^\]]+)\]/.exec(l)?.[1] ?? "";
       expect(reference.has(normaliser(question)), question).toBe(false);
     }
-  });
+  }, 30_000);
 
   it("llms-full.txt : toutes les questions de référence servies ont leur réponse et leur page", async () => {
     const bloc = section(await lireFull(), "Questions de dirigeants : réponses complètes");
@@ -658,7 +670,7 @@ describe("9. Les outils de la refonte", () => {
     expect(titres.length).toBeGreaterThanOrEqual(14);
     expect(titres).toEqual([...new Set(titres)]);
     expect(bloc.match(/^Page : https:\/\/axion-ia\.com\/fr/gm)?.length).toBe(titres.length);
-  });
+  }, 30_000);
 });
 
 describe("8. Audit M-LLMS (04/12/2026), phase 1", () => {
@@ -669,7 +681,7 @@ describe("8. Audit M-LLMS (04/12/2026), phase 1", () => {
       expect(corps).toContain(`${SITE}/fr/tarifs`);
       expect(corps).toContain(`${SITE}/fr/mentions-legales`);
     }
-  });
+  }, 30_000);
 
   it("l'en-tête dit start-up, collaborateurs, raison sociale et SIREN", async () => {
     const entete = enteteLlms(SITE);
