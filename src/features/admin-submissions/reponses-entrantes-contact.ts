@@ -151,10 +151,7 @@ export interface DemandeCandidate {
 }
 
 export type RaisonSansRattachement =
-  | "aucune-demande"
-  | "demande-posterieure"
-  | "apporteur"
-  | "ecartee";
+  "aucune-demande" | "demande-posterieure" | "apporteur" | "ecartee";
 
 export type Rattachement =
   | { readonly mode: "entete"; readonly submissionId: string; readonly reponseAId: string }
