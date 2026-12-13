@@ -104,6 +104,19 @@ export interface ExportReseauApporteur {
       readonly publieeLe: Date | null;
       readonly retireeLe: Date | null;
     }>;
+    /**
+     * Ses changements d'adresse e-mail (plan 2026-12-12) : date, origine, état, adresses MASQUÉES (`n***@domaine`),
+     * appareil. Jamais l'empreinte d'IP. Ligne neutralisée par l'effacement : masques « [effacé] ».
+     */
+    readonly changementsEmail?: ReadonlyArray<{
+      readonly le: Date;
+      readonly origine: string;
+      readonly statut: string;
+      readonly ancienne: string;
+      readonly nouvelle: string;
+      readonly confirmeLe: Date | null;
+      readonly appareil: string | null;
+    }>;
     /** Historique des connexions à son espace (date, événement, appareil…). Jamais l'empreinte d'IP. */
     readonly connexions?: ReadonlyArray<{
       readonly le: Date;
@@ -157,30 +170,55 @@ function preuveDeSignature(json: unknown): PreuveSignatureExport | null {
   };
 }
 
+/** Ce qu'on lit de la fiche, que la personne soit retrouvée par son adresse ou par une ancienne adresse. */
+const SELECTION_FICHE = {
+  id: true,
+  prenom: true,
+  nom: true,
+  email: true,
+  telephone: true,
+  iban: true,
+  noteInterne: true,
+  signatureApporteur: true,
+  siren: true,
+  denomination: true,
+  adresse: true,
+  statut: true,
+  regimeTva: true,
+  signeParApporteurAt: true,
+  signeParSocieteAt: true,
+} as const;
+
+/** Table pas encore migrée (fenêtre app/worker) : pas de repli. */
+async function ficheParAdresseDUnChangement(empreinte: string) {
+  try {
+    const ligne = await prisma.apporteurChangementEmail.findFirst({
+      where: {
+        statut: { in: ["confirmee", "annulee_retour"] },
+        OR: [{ ancienEmailHash: empreinte }, { nouvelEmailHash: empreinte }],
+      },
+      orderBy: { demandeeAt: "desc" },
+      select: { apporteurId: true },
+    });
+    if (!ligne) return null;
+    return await prisma.apporteurReseau.findUnique({
+      where: { id: ligne.apporteurId },
+      select: SELECTION_FICHE,
+    });
+  } catch (err) {
+    if (!estTableAbsente(err)) throw err;
+    return null;
+  }
+}
+
 export async function exporterReseauApporteurPour(email: string): Promise<ExportReseauApporteur> {
   const empreinte = hashEmailForLookup(email);
   if (!empreinte)
     return { apporteur: null, presenteePar: [], pageBrouillon: null, pageRefus: null };
-  const [a, presentee] = await Promise.all([
+  const [aParAdresse, presentee] = await Promise.all([
     prisma.apporteurReseau.findUnique({
       where: { emailHash: empreinte },
-      select: {
-        id: true,
-        prenom: true,
-        nom: true,
-        email: true,
-        telephone: true,
-        iban: true,
-        noteInterne: true,
-        signatureApporteur: true,
-        siren: true,
-        denomination: true,
-        adresse: true,
-        statut: true,
-        regimeTva: true,
-        signeParApporteurAt: true,
-        signeParSocieteAt: true,
-      },
+      select: SELECTION_FICHE,
     }),
     prisma.presentationEntreprise.findMany({
       where: { personneEmailHash: empreinte },
@@ -195,6 +233,10 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       },
     }),
   ]);
+  // Repli (plan 2026-12-12) : une personne qui a CHANGÉ d'adresse écrit encore avec l'ancienne (ou avec la nouvelle,
+  // avant que la fiche ne la porte). Sa fiche est alors retrouvée par l'empreinte de l'une des deux adresses d'une
+  // demande confirmée.
+  const a = aParAdresse ?? (await ficheParAdresseDUnChangement(empreinte));
   // Prénom, nom de famille et adresse des déclarations d'après le 2026-12-10 (table absente : rien).
   const coordonnees = new Map<
     string,
@@ -325,6 +367,27 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Changements d'adresse e-mail (plan 2026-12-12) : lignes MASQUÉES seulement. Table pas encore migrée : liste vide.
+  const changementsEmail = a
+    ? await Promise.resolve(
+        prisma.apporteurChangementEmail.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { demandeeAt: "asc" },
+          select: {
+            demandeeAt: true,
+            origine: true,
+            statut: true,
+            ancienMasque: true,
+            nouveauMasque: true,
+            confirmeeAt: true,
+            demandeNavigateur: true,
+          },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
   // Primes de challenge (lot I, #2464) : table pas encore migrée (fenêtre app/worker) : liste vide.
   const primes = a
     ? await Promise.resolve(
@@ -442,6 +505,15 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             notes: decryptPii(x.notes),
             decision: x.decision,
             revoirLe: x.revoirLe,
+          })),
+          changementsEmail: changementsEmail.map((c) => ({
+            le: c.demandeeAt,
+            origine: c.origine,
+            statut: c.statut,
+            ancienne: c.ancienMasque,
+            nouvelle: c.nouveauMasque,
+            confirmeLe: c.confirmeeAt,
+            appareil: c.demandeNavigateur,
           })),
           connexions: connexions.map((c) => ({
             le: c.debutAt,

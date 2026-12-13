@@ -42,6 +42,12 @@ import {
   quatreDerniersCaracteres,
   seuilExpiration,
 } from "./changement-iban-regles";
+import {
+  BLOCAGE_IBAN_APRES_EMAIL_MS,
+  dateLisible,
+  ibanBloqueApresChangementEmail,
+  ibanPermisA,
+} from "./changement-email-regles";
 import { changementIbanActif, secretEmpreinteDisponible } from "./interrupteur-changement-iban";
 import {
   lienBloquerDemande,
@@ -185,6 +191,33 @@ async function ficheOuverteAuChangement(
   return !(await retraitDe(apporteurId));
 }
 
+/**
+ * Un changement d'adresse e-mail confirmé (ou remis en arrière) depuis moins de 7 jours bloque la demande d'IBAN.
+ * Rend la date à partir de laquelle la demande est permise, ou `null` s'il n'y a pas de blocage. Table absente
+ * (P2021, fenêtre app/worker) : pas de blocage, il n'y a alors aucun changement d'adresse.
+ */
+async function ibanBloqueParChangementEmail(
+  apporteurId: string,
+  maintenant: Date,
+): Promise<Date | null> {
+  try {
+    const l = await prisma.apporteurChangementEmail.findFirst({
+      where: {
+        apporteurId,
+        statut: { in: ["confirmee", "annulee_retour"] },
+        confirmeeAt: { gt: new Date(maintenant.getTime() - BLOCAGE_IBAN_APRES_EMAIL_MS) },
+      },
+      orderBy: { confirmeeAt: "desc" },
+      select: { confirmeeAt: true },
+    });
+    if (!l?.confirmeeAt || !ibanBloqueApresChangementEmail(l.confirmeeAt, maintenant)) return null;
+    return ibanPermisA(l.confirmeeAt);
+  } catch (err) {
+    if (tableAbsente(err)) return null;
+    throw err;
+  }
+}
+
 export async function demanderChangementIban(
   e: EntreeDemande,
 ): Promise<Succes<{ demandeId: string; fin4: string }> | Refus> {
@@ -216,6 +249,15 @@ export async function demanderChangementIban(
   });
   if (!fiche || !(await ficheOuverteAuChangement(fiche, e.apporteurId, origine))) {
     return refus("Cette demande n'est pas possible pour ce dossier.");
+  }
+  // ARGENT : l'adresse e-mail reçoit la confirmation de ce changement. Changée depuis moins de 7 jours
+  // (changement confirmé, ou remis en arrière par « Ce n'est pas moi »), elle ne vaut pas encore preuve :
+  // la demande est refusée jusqu'à la fin du blocage (plan changement d'adresse e-mail, lot 2).
+  const permisA = await ibanBloqueParChangementEmail(e.apporteurId, maintenant);
+  if (permisA) {
+    return refus(
+      `Votre adresse e-mail vient de changer. Par sécurité, le changement de compte bancaire sera possible à partir du ${dateLisible(permisA)}.`,
+    );
   }
   if (!decryptPii(fiche.telephone)?.trim()) {
     return refus("Votre fiche n'a pas de numéro de téléphone. Écrivez-nous.");

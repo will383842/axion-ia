@@ -33,7 +33,9 @@ import { lireDocumentsRemisDeLApporteur } from "@/features/apporteurs-reseau/doc
 import { HistoriqueEmails } from "@/components/admin/apporteurs/fiche/HistoriqueEmails";
 import { RelevesMensuels } from "@/components/admin/apporteurs/fiche/RelevesMensuels";
 import { lireRelevesDeLApporteur } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
+import { BlocChangementsAdresse } from "@/components/admin/apporteurs/fiche/BlocChangementsAdresse";
 import { CorrigerCoordonnees } from "@/components/admin/apporteurs/fiche/CorrigerCoordonnees";
+import { lireChangementsAdresse } from "@/features/apporteurs-reseau/changements-adresse-console";
 import { CorrigerNom } from "@/components/admin/apporteurs/fiche/CorrigerNom";
 import { BlocDecision } from "@/components/admin/apporteurs/fiche/BlocDecision";
 import { DecisionDossier } from "@/components/admin/apporteurs/fiche/DecisionDossier";
@@ -483,6 +485,10 @@ async function OngletDossier({
 }) {
   const { dossier: d } = fiche;
   const aVerifier = d.statut === "a_verifier";
+  // Historique des changements d'adresse e-mail : masqué, jamais d'exception (table absente = vide).
+  const changementsAdresse = voitPii
+    ? await lireChangementsAdresse(d.id)
+    : { lignes: [], enAttente: null, panne: false };
   // « Demander les pièces » : dossier signé à vérifier seulement (liste lue côté serveur).
   const demandePieces: DemandePiecesAffichee | undefined =
     aVerifier && peutAgir
@@ -614,6 +620,8 @@ async function OngletDossier({
                 adresse={d.adresse}
               />
             ) : null}
+            {/* Historique des changements d'adresse e-mail (plan 2026-12-12, lot 4) : adresses masquées. */}
+            {voitPii ? <BlocChangementsAdresse donnees={changementsAdresse} /> : null}
             {CLE_REGISTRE_INDISPONIBLE in d.declarations ? (
               <Ligne
                 libelle="Justificatif d'immatriculation"

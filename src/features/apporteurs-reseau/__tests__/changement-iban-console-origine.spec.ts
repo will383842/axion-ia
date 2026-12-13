@@ -29,6 +29,8 @@ const m = vi.hoisted(() => {
       create: f(),
       updateMany: f(),
     },
+    // Changement d'adresse e-mail (plan 2026-12-12) : la demande d'IBAN lit la dernière confirmation.
+    apporteurChangementEmail: { findFirst: f() },
     apporteurChangementIbanRib: { create: f(), findUnique: f() },
     apporteurIbanHistorique: { findMany: f(), findFirst: f(), create: f(), updateMany: f() },
     pieceApporteur: { findFirst: f(), updateMany: f(), create: f() },
@@ -108,6 +110,7 @@ beforeEach(() => {
   m.envoyer.mockResolvedValue("envoye");
   m.journaliser.mockResolvedValue(true);
   m.prisma.apporteurReseau.findUnique.mockResolvedValue(fiche());
+  m.prisma.apporteurChangementEmail.findFirst.mockResolvedValue(null);
   m.prisma.apporteurChangementIban.findMany.mockResolvedValue([]);
   m.prisma.apporteurChangementIban.updateMany.mockResolvedValue({ count: 1 });
   m.prisma.apporteurChangementIban.create.mockResolvedValue({});

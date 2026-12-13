@@ -9,6 +9,11 @@
 //       `confirmee`) passe à `annulee` DANS LA MÊME TRANSACTION (son lien signé ne vaut plus) ;
 //   (b bis) changement d'e-mail : `versionLien` avance dans la même transaction (les anciens liens
 //       d'accès à l'espace meurent) ; le lien neuf part à la NOUVELLE adresse seulement ;
+//   (b ter) changement d'e-mail (lot 4 du plan 2026-12-12) : l'adresse de la fiche, la copie de la fiche Équipe,
+//       les invitations d'avis non utilisées et la fermeture des demandes d'IBAN passent par
+//       `appliquerNouvelleAdresse` (`changement-email.ts`, le SEUL écrivain de l'adresse) ; une ligne de trace
+//       `apporteur_changements_email` (origine « console », état « confirmee ») est créée dans la MÊME
+//       transaction : l'historique de la fiche et le blocage de l'IBAN pendant 7 jours la lisent ;
 //   (c) l'apporteur est prévenu sur l'ANCIENNE et sur la NOUVELLE adresse (téléphone seul : sur
 //       l'adresse de la fiche) (file d'e-mails
 //       existante, gabarit `apporteur-coordonnees-corrigees`) — jamais par Gmail ;
@@ -21,17 +26,20 @@
 
 import { randomUUID } from "node:crypto";
 
+import { resumerNavigateur } from "@/lib/navigateur";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
+import { hashIp } from "@/lib/security/ip-hash";
 import { masquerAdresse } from "@/lib/email/templates/apporteur-coordonnees";
 
+import { FicheChangee, appliquerNouvelleAdresse } from "./changement-email";
+import { EMAIL_VALIDE } from "./changement-email-regles";
 import { envoyer, type ResultatEnvoi } from "./envois";
 import { urlDossier } from "./jeton";
 import { retraitDe } from "./retrait";
 import { signalerErreurReseau } from "./signaler";
 
-const EMAIL_VALIDE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[A-Za-z]{2,}$/;
 const TELEPHONE_VALIDE = /^[0-9+().\s-]{6,30}$/;
 const ADRESSE_INTERDITE = /[<>]/;
 
@@ -44,6 +52,8 @@ export const REFUS = {
   adresse: "Cette adresse n'est pas valide (5 à 250 caractères, sans < ni >).",
   introuvable: "Apporteur introuvable.",
   retiree: "Cette fiche est retirée du réseau ou refusée : ses coordonnées ne se corrigent plus.",
+  ficheChangee:
+    "La fiche vient d'être modifiée par quelqu'un d'autre : rechargez la page et recommencez.",
 } as const;
 
 export interface CorrectionCoordonnees {
@@ -53,6 +63,9 @@ export interface CorrectionCoordonnees {
   readonly telephone?: string | null;
   readonly adresse?: string | null;
   readonly acteurId: string | null;
+  /** IP et navigateur de l'administrateur : hachés / résumés avant tout stockage (trace du changement d'adresse). */
+  readonly ip?: string | null;
+  readonly userAgent?: string | null;
 }
 
 export type ResultatCorrection =
@@ -92,7 +105,14 @@ export async function corrigerCoordonnees(e: CorrectionCoordonnees): Promise<Res
 
   const fiche = await prisma.apporteurReseau.findUnique({
     where: { id: e.apporteurId },
-    select: { prenom: true, email: true, telephone: true, adresse: true, refuseAt: true },
+    select: {
+      prenom: true,
+      email: true,
+      emailHash: true,
+      telephone: true,
+      adresse: true,
+      refuseAt: true,
+    },
   });
   if (!fiche) return { ok: false, message: REFUS.introuvable };
   if (fiche.refuseAt || (await retraitDe(e.apporteurId)))
@@ -135,29 +155,81 @@ export async function corrigerCoordonnees(e: CorrectionCoordonnees): Promise<Res
     apres.adresse = adrSaisie;
   }
 
-  // (b) + (d) : écriture, fermeture des demandes d'IBAN et trace dans UNE transaction.
+  // L'empreinte que la fiche porte ENCORE : `appliquerNouvelleAdresse` refuse d'écraser une fiche modifiée entre-temps.
+  const ancienHash = fiche.emailHash ?? hashEmailForLookup(normalizeEmail(ancienEmail));
+
+  // (b) + (b ter) + (d) : écriture, fermeture des demandes d'IBAN et trace dans UNE transaction.
   let demandesFermees = 0;
   let versionLien: number | null = null;
   try {
     await prisma.$transaction(async (tx) => {
+      const maintenant = new Date();
+      if (emailChange && emailSaisi !== null && emailHash !== null && ancienHash) {
+        const traceId = randomUUID();
+        // L'adresse de la fiche, ses copies et la fermeture des demandes d'IBAN : un seul écrivain.
+        demandesFermees = await appliquerNouvelleAdresse(tx, {
+          apporteurId: e.apporteurId,
+          ancienHash,
+          nouvelle: emailSaisi,
+          nouvelHash: emailHash,
+          demandeId: traceId,
+          acteurId: e.acteurId,
+          origine: "console",
+          contexte: () => ({
+            ipAddress: hashIp(e.ip ?? null),
+            userAgent: resumerNavigateur(e.userAgent ?? null),
+          }),
+        });
+        // Une demande de l'apporteur encore à confirmer n'a plus d'objet : la fiche a déjà changé.
+        await tx.apporteurChangementEmail.updateMany({
+          where: { apporteurId: e.apporteurId, statut: "a_confirmer" },
+          data: { statut: "remplacee", remplaceeAt: maintenant },
+        });
+        // La trace : une ligne « confirmée » d'origine console (adresses chiffrées en v2 avec donnée liée,
+        // masques seuls affichables). La demande d'IBAN est bloquée 7 jours à partir de `confirmeeAt`.
+        await tx.apporteurChangementEmail.create({
+          data: {
+            id: traceId,
+            apporteurId: e.apporteurId,
+            statut: "confirmee",
+            origine: "console",
+            acteurId: e.acteurId,
+            ancienEmail: encryptPii(ancienEmail, {
+              aad: `changement-email:${traceId}:ancien`,
+              cleExigee: true,
+            }),
+            nouvelEmail: encryptPii(emailSaisi, {
+              aad: `changement-email:${traceId}:nouvel`,
+              cleExigee: true,
+            }),
+            ancienEmailHash: ancienHash,
+            nouvelEmailHash: emailHash,
+            ancienMasque: masquerAdresse(ancienEmail).slice(0, 120),
+            nouveauMasque: masquerAdresse(emailSaisi).slice(0, 120),
+            demandeeAt: maintenant,
+            demandeIpHash: hashIp(e.ip ?? null),
+            demandeNavigateur: resumerNavigateur(e.userAgent ?? null),
+            confirmeeAt: maintenant,
+            confirmationIpHash: hashIp(e.ip ?? null),
+            confirmationNavigateur: resumerNavigateur(e.userAgent ?? null),
+          },
+        });
+      }
       const maj = await tx.apporteurReseau.update({
         where: { id: e.apporteurId },
         select: { versionLien: true },
         data: {
           // (b bis) les anciens liens d'accès à l'espace deviennent invalides.
           ...(emailChange ? { versionLien: { increment: 1 } } : {}),
-          ...(emailChiffre !== null && emailHash !== null
-            ? { email: emailChiffre, emailHash }
-            : {}),
           ...(telChiffre !== null ? { telephone: telChiffre } : {}),
           ...(adrChange ? { adresse: adrSaisie } : {}),
         },
       });
       versionLien = maj?.versionLien ?? null;
-      if (emailChange || telChange) {
+      if (telChange && !emailChange) {
         const r = await tx.apporteurChangementIban.updateMany({
           where: { apporteurId: e.apporteurId, statut: { in: ["a_confirmer", "confirmee"] } },
-          data: { statut: "annulee", annuleeAt: new Date() },
+          data: { statut: "annulee", annuleeAt: maintenant },
         });
         demandesFermees = r.count;
       }
@@ -177,6 +249,7 @@ export async function corrigerCoordonnees(e: CorrectionCoordonnees): Promise<Res
       });
     });
   } catch (err) {
+    if (err instanceof FicheChangee) return { ok: false, message: REFUS.ficheChangee };
     if (estUniciteViolee(err)) return { ok: false, message: REFUS.emailPrise };
     throw err;
   }

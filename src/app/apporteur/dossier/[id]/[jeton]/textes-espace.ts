@@ -48,6 +48,13 @@ export const MENU_COURT = {
 
 export type OngletMenu = keyof typeof MENU_LONG;
 
+/**
+ * Changement d'adresse e-mail allumé : l'entrée « Mon compte » menait à « Mes documents », ce qui trompait. Elle
+ * prend le nom de sa page ; « Mon compte » désigne alors le bloc qui porte l'adresse e-mail et le compte bancaire.
+ * Interrupteur éteint : les libellés d'avant, à l'identique.
+ */
+export const MENU_DOCUMENTS_RENOMME = { long: "Mes documents", court: "Documents" } as const;
+
 /** Les liens sous le titre d'une rubrique : les pages qui n'ont plus d'entrée de menu. */
 export const SOUS_ONGLETS = {
   titre: "Dans cette rubrique",
