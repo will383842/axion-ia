@@ -2603,6 +2603,12 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "compte (empreinte et quatre derniers caractères, jamais l'IBAN) sur lequel chaque virement a été déclaré : preuve du paiement, conservée comme les autofactures (art. L.123-22 du code de commerce), en ajout seul.",
   },
   {
+    // 2026-12-12 — changement d'adresse e-mail d'un apporteur (plan 2026-12-12, lot 1) : table créée vide, aucun écrivain encore.
+    modele: "ApporteurChangementEmail",
+    motif:
+      "preuve de sécurité d'un changement d'adresse e-mail (qui l'a demandé, confirmé ou contesté, depuis quel appareil, et quand) : conservée parce qu'elle protège l'apporteur contre une prise de contrôle de son compte et la société contre une fraude sur les virements (art. 17(3)(e) RGPD). À l'effacement, les adresses chiffrées et masquées sont vidées (neutralisation livrée avec le lot 2 du chantier, avant l'allumage) ; la ligne n'est jamais supprimée.",
+  },
+  {
     // 2026-11-28 — avenant 2.8 (#2512, lot S1) : table créée vide, aucun écrivain encore.
     modele: "ApporteurAvenant",
     motif:

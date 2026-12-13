@@ -96,6 +96,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "le RIB joint à une demande de changement de compte : il peut porter les coordonnées d'un tiers ; sa copie vous est rendue sur demande écrite sous un mois (contact@axion-ia.com), tiers occultés.",
   },
   {
+    modele: "ApporteurChangementEmail",
+    motif:
+      "vos changements d'adresse e-mail (date, origine, état, adresses masquées et appareil utilisé) : ils vous sont rendus sur demande écrite sous un mois (contact@axion-ia.com) ; l'export automatique des adresses elles-mêmes est livré avec le lot 2 du chantier, avant l'allumage.",
+  },
+  {
     modele: "ApporteurAvenant",
     motif:
       "avenant au contrat proposé à l'apporteur (#2512, lot S1) : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec la page d'acceptation et le bloc « Mes documents » (lots S2 et S6).",
