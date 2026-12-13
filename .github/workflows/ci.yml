@@ -1396,6 +1396,8 @@ jobs:
             echo "IBAN_EMPREINTE_SECRET=${iban_secret}"
             echo "PII_ENCRYPTION_KEY=${pii_key}"
             echo "APPORTEUR_CHANGEMENT_IBAN_ENABLED=true"
+            # Changement d'adresse e-mail d'un apporteur : allumé pour le parcours 18 (tests/e2e/apporteurs-ui/18-changement-email.spec.ts).
+            echo "APPORTEUR_CHANGEMENT_EMAIL_ENABLED=true"
           } >> "$GITHUB_ENV"
 
       - name: Migrer et semer la base E2E (runtime uniquement, jamais le build)
