@@ -13,6 +13,7 @@ type Ligne = Record<string, unknown>;
 const h = vi.hoisted(() => ({
   lignes: [] as Array<Record<string, unknown>>,
   erreur: null as unknown,
+  orderBy: undefined as unknown,
 }));
 
 function egal(v: unknown, a: unknown): boolean {
@@ -33,7 +34,8 @@ function correspond(l: Ligne, w: Ligne): boolean {
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurChangementEmail: {
-      findMany: vi.fn(async (a: { where: Ligne; take?: number }) => {
+      findMany: vi.fn(async (a: { where: Ligne; take?: number; orderBy?: unknown }) => {
+        h.orderBy = a.orderBy;
         if (h.erreur) throw h.erreur;
         return h.lignes.filter((l) => correspond(l, a.where)).slice(0, a.take ?? 1000);
       }),
@@ -100,6 +102,15 @@ describe("dernierChangementAdresse", () => {
     );
     h.lignes = [ligne({ origine: "console", confirmeeAt: il(1) })];
     expect(await dernierChangementAdresse(APPORTEUR, il(7), { origines: ["espace"] })).toBeNull();
+  });
+
+  it("M-h : lecture triée par date décroissante (nulls en dernier), plafonnée à 20", async () => {
+    h.lignes.push(ligne({ confirmeeAt: il(3) }));
+    await dernierChangementAdresse(APPORTEUR, il(7));
+    expect(h.orderBy).toEqual([
+      { opposeeAt: { sort: "desc", nulls: "last" } },
+      { confirmeeAt: { sort: "desc", nulls: "last" } },
+    ]);
   });
 
   it("ne lit que les lignes de l'apporteur", async () => {

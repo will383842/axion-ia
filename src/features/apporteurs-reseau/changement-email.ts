@@ -55,7 +55,7 @@ import {
   retourEnArrierePossible,
   seuilExpiration,
 } from "./changement-email-regles";
-import { oppositionSansRetourActive } from "./changement-email-blocages";
+import { dernierChangementAdresse, oppositionSansRetourActive } from "./changement-email-blocages";
 import { changementEmailActif } from "./interrupteur-changement-email";
 import {
   lienConfirmerChangementEmail,
@@ -417,27 +417,18 @@ async function demanderInterne(
     return refus("C'est déjà votre adresse.", "deja");
   }
 
-  // Une adresse qui vient de changer (par l'espace OU par la console) ne se rechange pas avant 7 jours : sinon
-  // A→X confirmé puis X→Y rendrait le lien « Ce n'est pas moi » du premier changement inopérant.
-  try {
-    const recente = await prisma.apporteurChangementEmail.findFirst({
-      where: {
-        apporteurId: e.apporteurId,
-        statut: "confirmee",
-        confirmeeAt: { gt: new Date(maintenant.getTime() - FENETRE_RETOUR_MS) },
-      },
-      orderBy: { confirmeeAt: "desc" },
-      select: { confirmeeAt: true },
-    });
-    if (recente?.confirmeeAt) {
-      return refus(
-        `Votre adresse vient de changer. Un nouveau changement sera possible à partir du ${dateLisible(nouvelleDemandePermiseA(recente.confirmeeAt))}.`,
-        "recent",
-      );
-    }
-  } catch (err) {
-    if (tableAbsente(err)) return FERME;
-    throw err;
+  // Une adresse qui vient de changer (par l'espace OU par la console, retours en arrière compris : datés par
+  // l'opposition) ne se rechange pas avant 7 jours : sinon A→X confirmé puis X→Y rendrait le lien « Ce n'est pas
+  // moi » du premier changement inopérant, et un retour en arrière ne protégerait plus rien.
+  const dernier = await dernierChangementAdresse(
+    e.apporteurId,
+    new Date(maintenant.getTime() - FENETRE_RETOUR_MS),
+  );
+  if (dernier) {
+    return refus(
+      `Votre adresse vient de changer. Un nouveau changement sera possible à partir du ${dateLisible(nouvelleDemandePermiseA(dernier))}.`,
+      "recent",
+    );
   }
   // Une opposition « sans retour » est active : l'adresse de la fiche est douteuse, l'équipe doit d'abord la corriger.
   if (await oppositionSansRetourActive(e.apporteurId)) {
@@ -497,11 +488,14 @@ async function demanderInterne(
   // confort, pas une sécurité : l'index unique partiel et la limite par apporteur restent). Contrepartie acceptée :
   // si la transaction qui suit échoue pour une raison technique, un nouvel essai identique répond « envoyé » à tort
   // pendant 2 minutes au plus.
-  if (!(await sousLaLimite("doublonDemande", `${e.apporteurId}:${nouvelHash}`, "laisser-passer"))) {
-    return { ok: true, message: MESSAGE_ENVOYE };
-  }
+  // La limite par apporteur passe AVANT la clé de doublon : un 1er clic refusé (« trop ») ne pose pas la clé, donc le
+  // 2e clic n'obtient jamais un faux « envoyé ». Redis en panne : la limite par apporteur refuse (fermée), la clé de
+  // doublon laisse passer ; on n'arrive donc jamais ici sans compteur.
   if (!(await sousLaLimite("demandeParApporteur", e.apporteurId))) {
     return refus("Trop de demandes. Réessayez plus tard.", "trop");
+  }
+  if (!(await sousLaLimite("doublonDemande", `${e.apporteurId}:${nouvelHash}`, "laisser-passer"))) {
+    return { ok: true, message: MESSAGE_ENVOYE };
   }
   try {
     await prisma.$transaction(async (tx) => {
@@ -854,7 +848,7 @@ async function opposerUnTour(
       return true;
     });
     if (!faite) return "rejouer";
-    return await apresOpposition(d, empreintes, "demande", e);
+    return await apresOpposition(d, "demande", e);
   }
 
   if (
@@ -899,7 +893,7 @@ async function opposerUnTour(
       }
       throw err;
     }
-    return await apresOpposition(d, empreintes, "retour", e);
+    return await apresOpposition(d, "retour", e);
   }
 
   // Opposition tardive (confirmée depuis 7 à 30 jours, remplacée, annulée, expirée, abandonnée) : recevable 30 jours.
@@ -911,6 +905,16 @@ async function opposerUnTour(
 
 /** Rien n'est écrit à la fiche : l'équipe rappelle l'apporteur. L'accès est déjà coupé. */
 async function sansRetour(d: Demande, e: EntreeOpposition): Promise<ReponseOpposition> {
+  // La marque : elle bloque l'espace (IBAN, adresse) jusqu'à une correction console, et fait rejouer le message de
+  // vérification (écrasement du motif d'origine accepté, il reste au journal).
+  try {
+    await prisma.apporteurChangementEmail.updateMany({
+      where: { id: d.id },
+      data: { motifAbandon: MOTIF_OPPOSITION_SANS_RETOUR },
+    });
+  } catch (err) {
+    signalerErreurReseau("marque d'une opposition sans retour", err);
+  }
   await alerteInterne(
     "critique",
     "apporteur_changement_email_opposition_sans_retour",
@@ -946,23 +950,28 @@ async function coupureSansRetour(
     oppositionNavigateur: resumerNavigateur(e.userAgent),
   };
   const r = await prisma.$transaction(async (tx) => {
+    const m = await tx.apporteurChangementEmail.updateMany({
+      where: { id: d.id, statut: d.statut, opposeeAt: null },
+      data: opposition,
+    });
+    if (m.count !== 1) return "course" as const;
+    // `versionLien` D'ABORD : l'écriture verrouille la ligne de la fiche jusqu'à la fin de la transaction, un
+    // changement d'adresse concurrent passe avant (lu ensuite) ou après (refusé sur l'empreinte), jamais au milieu.
+    await tx.apporteurReseau.update({
+      where: { id: d.apporteurId },
+      data: { versionLien: { increment: 1 } },
+    });
     const f = await tx.apporteurReseau.findUnique({
       where: { id: d.apporteurId },
       select: { emailHash: true },
     });
     const surAncienne = memeEmpreinte(f?.emailHash, d.ancienEmailHash);
-    const m = await tx.apporteurChangementEmail.updateMany({
-      where: { id: d.id, statut: d.statut, opposeeAt: null },
-      data: {
-        ...opposition,
-        ...(surAncienne ? {} : { motifAbandon: MOTIF_OPPOSITION_SANS_RETOUR }),
-      },
-    });
-    if (m.count !== 1) return "course" as const;
-    await tx.apporteurReseau.update({
-      where: { id: d.apporteurId },
-      data: { versionLien: { increment: 1 } },
-    });
+    if (!surAncienne) {
+      await tx.apporteurChangementEmail.updateMany({
+        where: { id: d.id },
+        data: { motifAbandon: MOTIF_OPPOSITION_SANS_RETOUR },
+      });
+    }
     // Les autres demandes d'adresse ouvertes tombent ; les demandes d'IBAN ouvertes aussi.
     await tx.apporteurChangementEmail.updateMany({
       where: { apporteurId: d.apporteurId, statut: "a_confirmer" },
@@ -977,7 +986,8 @@ async function coupureSansRetour(
   if (r === "course") return { ok: true };
   if (r === "autre") return await sansRetour(d, e);
 
-  await ecrireALaFiche(d);
+  // Revérification au moment d'écrire : la fiche peut avoir changé depuis la transaction.
+  if (!(await ecrireALaFiche(d))) return await sansRetour(d, e);
   await alerteInterne(
     "important",
     "apporteur_changement_email_oppose",
@@ -991,9 +1001,10 @@ async function coupureSansRetour(
 }
 
 /** Vers l'adresse ALORS sur la fiche : l'annulation, puis le lien neuf dans un message séparé. */
-async function ecrireALaFiche(d: Demande): Promise<void> {
+async function ecrireALaFiche(d: Demande): Promise<boolean> {
   const f = await coordonneesFiche(d.apporteurId);
-  if (!f) return;
+  // N'écrit QUE si la fiche porte encore l'adresse à laquelle le lien d'opposition a été envoyé.
+  if (!f || !memeEmpreinte(f.emailHash, d.ancienEmailHash)) return false;
   await envoyerSansEchec(
     {
       gabarit: "apporteur-email-demande-bloquee",
@@ -1019,19 +1030,17 @@ async function ecrireALaFiche(d: Demande): Promise<void> {
       "envoi apporteur-lien-espace (opposition changement d'adresse)",
     );
   }
+  return true;
 }
 
 /** Après une opposition réussie (demande ou retour) : les messages, l'alerte, le journal. */
 async function apresOpposition(
   d: Demande,
-  empreintes: EmpreintesDemande,
   cas: "demande" | "retour",
   e: EntreeOpposition,
 ): Promise<ReponseOpposition> {
-  const f = await coordonneesFiche(d.apporteurId);
-  // Défense : on n'écrit à la fiche que si elle porte encore l'adresse du lien d'opposition.
-  if (!f || !memeEmpreinte(f.emailHash, empreintes.ancienEmailHash)) return await sansRetour(d, e);
-  await ecrireALaFiche(d);
+  // On n'écrit à la fiche que si elle porte encore l'adresse du lien d'opposition (sinon : marque, aucun message).
+  if (!(await ecrireALaFiche(d))) return await sansRetour(d, e);
   await alerteInterne(
     "critique",
     "apporteur_changement_email_oppose",

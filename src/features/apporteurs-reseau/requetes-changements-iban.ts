@@ -8,6 +8,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 
+import { oppositionSansRetourActive } from "./changement-email-blocages";
 import { adresseChangeeDepuisMoinsDe30Jours } from "./changements-adresse-console";
 import { apporteursAyantCeCompte } from "./compte-deja-connu";
 import { delaiOppositionEcoule } from "./changement-iban-regles";
@@ -113,6 +114,8 @@ export interface DetailDemande {
    * (alerte orange : la confirmation de cette demande est partie à une adresse récente).
    */
   readonly adresseChangeeLe: Date | null;
+  /** Une opposition « sans retour » est active (même de plus de 30 jours) : accès coupé, à vérifier avant de valider. */
+  readonly accesCoupeApresContestation: boolean;
 }
 
 /** Le détail, avec les alertes « ce compte est déjà connu » (autre fiche, parrain, filleul, demande contestée). */
@@ -148,6 +151,7 @@ export async function lireDetailDemande(id: string): Promise<DetailDemande | nul
     alertes,
     telephoneModifieRecemment: false,
     adresseChangeeLe,
+    accesCoupeApresContestation: await oppositionSansRetourActive(d.apporteurId),
   };
 }
 

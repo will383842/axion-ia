@@ -161,7 +161,9 @@ describe("annulerChangementEmailAction", () => {
   it("succès : code « annule » ; acte d'emprunt « annulation_changement_email »", async () => {
     const u = await url(() => annulerChangementEmailAction(fd({ demandeId: "d1" })));
     expect(u).toBe(`/apporteur/dossier/${ID}/${JETON}?email=annule#email`);
-    expect(h.annuler).toHaveBeenCalledWith(expect.objectContaining({ apporteurId: ID, demandeId: "d1" }));
+    expect(h.annuler).toHaveBeenCalledWith(
+      expect.objectContaining({ apporteurId: ID, demandeId: "d1" }),
+    );
     expect(h.actes).toEqual(["annulation_changement_email"]);
   });
 

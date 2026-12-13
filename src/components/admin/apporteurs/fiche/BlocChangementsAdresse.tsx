@@ -55,7 +55,8 @@ export function BlocChangementsAdresse({ donnees }: { donnees: ChangementsAdress
                 <AdminBadge>{libelleStatutChangementAdresse(l.statut)}</AdminBadge>
                 {l.aVerifier ? (
                   <AdminBadge>
-                    Contesté, accès coupé : à vérifier, puis corriger l&apos;adresse
+                    Contesté, accès coupé : à vérifier. Pour réactiver, saisir de nouveau
+                    l&apos;adresse actuelle depuis la correction de coordonnées.
                   </AdminBadge>
                 ) : null}
                 {l.opposeeAt ? (

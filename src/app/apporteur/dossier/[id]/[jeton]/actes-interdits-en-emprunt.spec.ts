@@ -12,7 +12,7 @@
  *
  * Mutation qui rougit : retirer l'appel `refusActeEnEmprunt` d'une de ces actions → son cas devient rouge.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const ADMIN = "aaaaaaaa-1111-4111-8111-111111111111";
@@ -377,11 +377,15 @@ function refuse(r: { resultat: unknown; url: string | null }): boolean {
 
 const toutesLesEcritures = () => Object.values(h.ecritures);
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 beforeEach(() => {
   process.env["AUTH_SECRET"] = "secret-de-test-de-plus-de-trente-deux-caracteres";
   // Les actions d'adresse e-mail sont fermées interrupteur éteint AVANT toute lecture (paquet B, B2) : on l'allume ici
   // pour tester la garde d'emprunt qui vient après.
-  process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"] = "true";
+  vi.stubEnv("APPORTEUR_CHANGEMENT_EMAIL_ENABLED", "true");
   delete process.env["DATABASE_URL"];
   vi.clearAllMocks();
   h.session = { user: { id: ADMIN, role: "admin" } };

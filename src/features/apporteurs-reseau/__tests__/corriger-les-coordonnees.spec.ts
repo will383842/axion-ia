@@ -17,6 +17,7 @@ const etat = vi.hoisted(() => ({
   ecritures: [] as Array<{ nom: string; args: Record<string, unknown> }>,
   envois: [] as Array<Record<string, unknown>>,
   echecUnicite: false,
+  marque: false,
   ficheChangee: false,
   appliquer: [] as Array<Record<string, unknown>>,
   ip: "203.0.113.9" as string | null,
@@ -26,6 +27,9 @@ const etat = vi.hoisted(() => ({
 // vérifie que la console L'APPELLE, dans la transaction, avec les bons arguments, puis écrit la trace.
 const { FicheChangeeSimulee } = vi.hoisted(() => ({
   FicheChangeeSimulee: class FicheChangee extends Error {},
+}));
+vi.mock("../changement-email-blocages", () => ({
+  oppositionSansRetourActive: vi.fn(async () => etat.marque),
 }));
 vi.mock("../changement-email", () => ({
   FicheChangee: FicheChangeeSimulee,
@@ -154,6 +158,7 @@ beforeEach(() => {
   etat.ecritures = [];
   etat.envois = [];
   etat.echecUnicite = false;
+  etat.marque = false;
   etat.ficheChangee = false;
   etat.appliquer = [];
   etat.ip = "203.0.113.9";
@@ -427,6 +432,43 @@ describe("(b ter) changement d'e-mail : une ligne de trace « console » dans la
     etat.fiche = { ...etat.fiche, email: "" };
     const r = await corriger({ telephone: "06 99 99 99 99" });
     expect(r.ok).toBe(true);
+  });
+
+  it("N1 : adresse IDENTIQUE saisie alors qu'une marque « sans retour » est active : ligne console confirmée (ancien = nouveau), adresse et versionLien intacts, journal « adresse vérifiée »", async () => {
+    etat.marque = true;
+    const r = await corriger({ email: "ancienne@exemple.fr" });
+    expect(r).toEqual({ ok: true, message: REFUS.adresseVerifiee, champs: [] });
+    expect(REFUS.adresseVerifiee).toBe(
+      "Adresse vérifiée : l'accès par l'espace est de nouveau permis.",
+    );
+    const trace = ecriture("trace.create")?.args["data"] as Record<string, unknown>;
+    expect(trace).toMatchObject({
+      statut: "confirmee",
+      origine: "console",
+      acteurId: "admin-1",
+      ancienEmailHash: "H(ancienne@exemple.fr)",
+      nouvelEmailHash: "H(ancienne@exemple.fr)",
+      confirmeeAt: expect.any(Date),
+    });
+    expect(String(trace["ancienEmail"])).toContain("changement-email:");
+    expect(String(trace["nouvelEmail"])).toContain(":nouvel");
+    expect(etat.ecritures.map((x) => x.nom)).toEqual(["trace.create", "journal.create"]);
+    expect(ecriture("journal.create")?.args["data"]).toMatchObject({
+      action: "apporteur_reseau.adresse_verifiee",
+    });
+    // Aucune écriture de la fiche ni de la copie d'adresse, aucun e-mail.
+    expect(ecriture("fiche.update")).toBeUndefined();
+    expect(etat.appliquer).toEqual([]);
+    expect(etat.envois).toEqual([]);
+  });
+
+  it("N1 : adresse identique SANS marque active : toujours refusée (« aucun changement »)", async () => {
+    etat.marque = false;
+    expect(await corriger({ email: "ancienne@exemple.fr" })).toEqual({
+      ok: false,
+      message: REFUS.rien,
+    });
+    expect(etat.ecritures).toEqual([]);
   });
 
   it("l'action serveur transmet l'IP et le navigateur de l'administrateur", async () => {

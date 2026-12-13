@@ -67,7 +67,9 @@ describe("BlocChangementsAdresse", () => {
         donnees={{ ...base, lignes: [{ ...ligne, statut: "confirmee", aVerifier: true }] }}
       />,
     );
-    expect(marque).toContain("Contesté, accès coupé : à vérifier, puis corriger l&#x27;adresse");
+    expect(marque).toContain(
+      "Contesté, accès coupé : à vérifier. Pour réactiver, saisir de nouveau l&#x27;adresse actuelle depuis la correction de coordonnées.",
+    );
   });
 
   it("demande en attente : mention avec l'échéance, adresse masquée seulement", () => {

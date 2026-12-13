@@ -186,7 +186,7 @@ const ECRITURES_ATTENDUES: readonly EcritureCoordonnee[] = [
   },
   // Correction de la PR 3592 (point 7) : le VERROU de ligne de la demande d'IBAN. `emailHash` n'y figure que dans le
   // `where` (la demande se crée seulement si la fiche porte encore l'empreinte lue) ; le `data` ne touche que
-  // `versionLien` avec `increment: 0` (aucune valeur changée). Verrouillé par le test « le verrou n'écrit rien »
+  // `versionLien` avec `increment: 0` (aucune valeur métier changée ; `majAt` avance, voir le commentaire du code). Verrouillé par le test « le verrou n'écrit rien »
   // plus bas et par `changement-iban-coeur.spec.ts`.
   {
     fichier: "src/features/apporteurs-reseau/changement-iban.ts",
@@ -238,13 +238,13 @@ describe("les coordonnées de la fiche (e-mail, téléphone) ne changent que par
     }
   });
 
-  it("le verrou de la demande d'IBAN n'écrit rien : `emailHash` dans le `where`, `data` = `versionLien` avec `increment: 0`", () => {
+  it("le verrou de la demande d'IBAN ne change aucune valeur métier : `emailHash` dans le `where` (quel que soit le client, `tx` ou `prisma`), `data` = `versionLien` avec `increment: 0`", () => {
     const texte = readFileSync(
       path.join(RACINE, "src/features/apporteurs-reseau/changement-iban.ts"),
       "utf8",
     );
     const appels = [
-      ...texte.matchAll(/tx\.apporteurReseau\.updateMany\(\{([\s\S]*?)\}\);/g),
+      ...texte.matchAll(/\b\w+\.apporteurReseau\.updateMany\(\{([\s\S]*?)\}\);/g),
     ].filter((a) => /emailHash/.test(a[1] ?? ""));
     expect(appels).toHaveLength(1);
     const corps = appels[0]![1]!;

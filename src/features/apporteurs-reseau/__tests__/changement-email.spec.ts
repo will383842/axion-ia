@@ -1466,6 +1466,9 @@ describe("aucune adresse, signature ni lien dans un identifiant de tâche, le jo
     // 1. demande, confirmation, puis « Ce n'est pas moi » (retour en arrière).
     const { opposerLien } = await demanderEtConfirmer();
     await opposer(opposerLien.id, opposerLien.signature);
+    // Le retour date de plus de 7 jours : une nouvelle demande est de nouveau permise.
+    ligne()["confirmeeAt"] = new Date(Date.now() - 9 * JOUR);
+    ligne()["opposeeAt"] = new Date(Date.now() - 8 * JOUR);
     // 2. adresse déjà prise, puis annulation par l'apporteur.
     await demander("prise@exemple.invalid");
     await annulerChangementEmail({
@@ -1712,13 +1715,29 @@ describe("double clic, plafond, erreurs techniques", () => {
     expect(s.envois).toHaveLength(2);
   });
 
-  it("la limite anti double clic passe en cas de panne du compteur ; la limite par apporteur passe APRÈS elle", async () => {
+  it("M-c : la limite par apporteur passe AVANT la clé anti double clic", async () => {
     await demander();
     const noms = s.limites.map((l) => l.cle.split(":").slice(0, 4).join(":"));
-    expect(noms.indexOf("apporteur:email:demande:doublon")).toBeGreaterThan(-1);
-    expect(noms.indexOf("apporteur:email:demande:doublon")).toBeLessThan(
-      noms.indexOf("apporteur:email:demande:apporteur"),
+    expect(noms.indexOf("apporteur:email:demande:apporteur")).toBeGreaterThan(-1);
+    expect(noms.indexOf("apporteur:email:demande:apporteur")).toBeLessThan(
+      noms.indexOf("apporteur:email:demande:doublon"),
     );
+  });
+
+  it("M-c : 1er clic refusé (« trop ») puis 2e clic : jamais de faux « envoyé », la clé de doublon n'est pas posée", async () => {
+    s.limiteAtteinte = ["apporteur:email:demande:apporteur:"];
+    expect(await demander()).toMatchObject({ ok: false, code: "trop" });
+    expect(s.limites.some((l) => l.cle.startsWith("apporteur:email:demande:doublon:"))).toBe(false);
+    const r = await demander();
+    expect(r).toMatchObject({ ok: false, code: "trop" });
+    expect(s.bd.changements).toHaveLength(0);
+    expect(s.envois).toEqual([]);
+  });
+
+  it("M-c : compteur Redis en panne : la demande est refusée (limite par apporteur fermée), jamais acceptée à l'aveugle", async () => {
+    s.panneLimiteur = true;
+    expect(await demander()).toMatchObject({ ok: false, code: "trop" });
+    expect(s.bd.changements).toHaveLength(0);
   });
 
   it("M5 : la lecture de la fiche qui lève : refus « technique », sans exception, Sentry sans adresse", async () => {
@@ -1771,5 +1790,69 @@ describe("double clic, plafond, erreurs techniques", () => {
         ip: null,
       }),
     ).toMatchObject({ ok: false, code: "technique" });
+  });
+});
+
+describe("réaudit de la PR 3592 : N2, M-a, M-b", () => {
+  it("N2 : A→B confirmé, retour en arrière à J+2 (annulee_retour), puis demande A→Z : « recent », daté par l'opposition", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-12T10:00:00Z"));
+    const { opposerLien } = await demanderEtConfirmer();
+    vi.setSystemTime(new Date(Date.now() + 2 * JOUR));
+    expect((await opposer(opposerLien.id, opposerLien.signature)).ok).toBe(true);
+    expect(ligne()["statut"]).toBe("annulee_retour");
+    s.envois.length = 0;
+    const lignes = s.bd.changements.length;
+    vi.setSystemTime(new Date(Date.now() + 1 * JOUR));
+    const r = await demander("zed@exemple.invalid");
+    expect(r).toMatchObject({ ok: false, code: "recent" });
+    // 10 + 2 jours d'opposition + 7 jours = 21 décembre 2026.
+    expect((r as { message: string }).message).toContain("21 décembre 2026");
+    expect(s.bd.changements).toHaveLength(lignes);
+    expect(s.envois).toEqual([]);
+    // 7 jours après l'opposition : permis.
+    vi.setSystemTime(new Date("2026-12-21T10:00:01Z"));
+    expect((await demander("zed@exemple.invalid")).ok).toBe(true);
+  });
+
+  it("M-a : la fiche change entre la coupure et l'écriture : aucun e-mail n'est envoyé à la nouvelle adresse, marque posée", async () => {
+    await demander();
+    const { id, signature } = parLien(
+      envoisDe("apporteur-email-alerte-ancienne")[0]!["payload"].lienOpposerEmail,
+    );
+    ligne()["statut"] = "remplacee";
+    s.envois.length = 0;
+    // 1re lecture (dans la transaction de coupure) : la fiche est encore sur l'ancienne adresse ; 2e lecture
+    // (juste avant d'écrire) : la console vient de l'écraser.
+    const reel = prismaFaux["apporteurReseau"].findUnique.getMockImplementation()!;
+    let n = 0;
+    prismaFaux["apporteurReseau"].findUnique.mockImplementation(async (a: Ligne) => {
+      const l = await reel(a);
+      n += 1;
+      return n >= 2 && l ? { ...l, emailHash: hash("console@exemple.invalid") } : l;
+    });
+    expect(await opposer(id, signature)).toEqual(OK_VERIFICATION);
+    expect(s.envois).toEqual([]);
+    expect(ligne()["motifAbandon"]).toBe("opposition_sans_retour");
+    expect(fiche()["versionLien"]).toBe(2);
+    expect((s.enfilages.at(-1)!.args[3] as Ligne)["code"]).toBe(
+      "apporteur_changement_email_opposition_sans_retour",
+    );
+  });
+
+  it("M-b : opposition d'une demande « à confirmer » alors que la fiche a changé (console) : marque, aucun e-mail, rejeu = message de vérification", async () => {
+    await demander();
+    const { id, signature } = parLien(
+      envoisDe("apporteur-email-alerte-ancienne")[0]!["payload"].lienOpposerEmail,
+    );
+    fiche()["emailHash"] = hash("console@exemple.invalid");
+    s.envois.length = 0;
+    expect(await opposer(id, signature)).toEqual(OK_VERIFICATION);
+    expect(ligne()).toMatchObject({ statut: "opposee", motifAbandon: "opposition_sans_retour" });
+    expect(s.envois).toEqual([]);
+    expect(fiche()["versionLien"]).toBe(2);
+    s.ecritures.length = 0;
+    expect(await opposer(id, signature)).toEqual(OK_VERIFICATION);
+    expect(s.ecritures).toEqual([]);
   });
 });

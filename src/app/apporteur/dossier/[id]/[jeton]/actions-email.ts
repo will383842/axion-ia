@@ -73,7 +73,9 @@ function codeDuRefus(code: string | undefined): CodeEmail {
 /** Interrupteur éteint : aucune lecture, aucun appel du cœur ; retour à l'espace avec le code « ferme ». */
 function siEteint(id: string, jeton: string): void {
   if (!changementEmailActif()) {
-    redirect(`/apporteur/dossier/${encodeURIComponent(id)}/${encodeURIComponent(jeton)}?email=ferme#email`);
+    redirect(
+      `/apporteur/dossier/${encodeURIComponent(id)}/${encodeURIComponent(jeton)}?email=ferme#email`,
+    );
   }
 }
 

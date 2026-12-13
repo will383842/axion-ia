@@ -38,6 +38,11 @@ export async function dernierChangementAdresse(
           { statut: "annulee_retour", opposeeAt: null, confirmeeAt: { gt: depuis } },
         ],
       },
+      // Les plus récents d'abord : le plafond de 20 ne peut pas écarter le changement le plus récent.
+      orderBy: [
+        { opposeeAt: { sort: "desc", nulls: "last" } },
+        { confirmeeAt: { sort: "desc", nulls: "last" } },
+      ],
       take: 20,
       select: { statut: true, confirmeeAt: true, opposeeAt: true },
     });

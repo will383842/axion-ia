@@ -27,7 +27,7 @@ export function MonAdresseEmail({
 }) {
   const message = texteDuCode(code);
   return (
-    <section id="email" aria-labelledby="email-titre" className="scroll-mt-20 mt-8">
+    <section id="email" aria-labelledby="email-titre" className="mt-8 scroll-mt-20">
       <h2 id="email-titre" className="font-display text-[24px]">
         {vue.enAttente ? T.attenteTitre : T.titre}
       </h2>

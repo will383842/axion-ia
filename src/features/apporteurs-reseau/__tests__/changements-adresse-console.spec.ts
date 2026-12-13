@@ -118,6 +118,27 @@ describe("lireChangementsAdresse (fiche de l'apporteur)", () => {
     expect(r.lignes[1]!.opposeeAt).toBeNull();
   });
 
+  it("N1 : la marque « à vérifier » est LEVÉE par une correction console postérieure (adresse vérifiée)", async () => {
+    bd.lignes = [
+      ligne({
+        id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        origine: "console",
+        confirmeeAt: il(0.5),
+      }),
+      ligne({ motifAbandon: "opposition_sans_retour", opposeeAt: il(1) }),
+    ];
+    const r = await lireChangementsAdresse(APPORTEUR, MAINTENANT);
+    expect(r.lignes.map((l) => l.aVerifier)).toEqual([false, false]);
+    // Une correction console ANTÉRIEURE à l'opposition ne lève rien.
+    bd.lignes = [
+      ligne({ id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", origine: "console", confirmeeAt: il(3) }),
+      ligne({ motifAbandon: "opposition_sans_retour", opposeeAt: il(1) }),
+    ];
+    expect(
+      (await lireChangementsAdresse(APPORTEUR, MAINTENANT)).lignes.map((l) => l.aVerifier),
+    ).toEqual([false, true]);
+  });
+
   it("rend date, origine, auteur (nom de l'administrateur), masques et état", async () => {
     bd.lignes = [ligne({ origine: "console", acteurId: ADMIN })];
     bd.admins = [{ id: ADMIN, name: "Williams" }];

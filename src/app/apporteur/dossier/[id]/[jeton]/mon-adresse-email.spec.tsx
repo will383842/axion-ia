@@ -20,7 +20,10 @@ const h = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
-vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => null, getClientUserAgent: async () => null }));
+vi.mock("@/lib/client-ip", () => ({
+  getClientIp: async () => null,
+  getClientUserAgent: async () => null,
+}));
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string | null) => v,
   encryptPii: (v: string | null) => v,
@@ -146,7 +149,9 @@ describe("rendu de MonAdresseEmail", () => {
         }}
       />,
     );
-    expect(html).toContain("Lien envoyé à n***@exemple.invalid. Valable jusqu&#x27;à 14 h 05.".replace("&#x27;", "'"));
+    expect(html).toContain(
+      "Lien envoyé à n***@exemple.invalid. Valable jusqu&#x27;à 14 h 05.".replace("&#x27;", "'"),
+    );
     expect(html).toContain("Annuler");
     expect(html).toContain('name="demandeId" value="d1"');
     expect(html).not.toContain('type="email"');
@@ -181,7 +186,9 @@ describe("rendu de MonAdresseEmail", () => {
   it("code de retour : message annoncé en role=status ; code inconnu : rien", () => {
     const ok = rendre(<MonAdresseEmail id={ID} jeton={JETON} vue={vue} code="trop" />);
     for (const c of ["recent", "plafond", "technique", "confirmee"]) {
-      expect(rendre(<MonAdresseEmail id={ID} jeton={JETON} vue={vue} code={c} />)).toContain('role="status"');
+      expect(rendre(<MonAdresseEmail id={ID} jeton={JETON} vue={vue} code={c} />)).toContain(
+        'role="status"',
+      );
     }
     expect(ok).toContain('role="status"');
     expect(ok).toContain("Trop de demandes. Réessayez plus tard.");

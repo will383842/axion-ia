@@ -122,7 +122,9 @@ export function cheminDepuisReferent(referent: string | null, apporteurId: strin
 }
 
 export type EtatEmprunt =
-  "invalide" | { ok: true; statut: string; versionLien: number } | { refuse: "consultation" };
+  | "invalide"
+  | { ok: true; statut: string; versionLien: number }
+  | { refuse: "consultation" };
 
 /**
  * L'état du lien emprunté pour la requête courante. `refuse: "consultation"` : écriture sur un

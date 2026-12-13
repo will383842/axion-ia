@@ -323,9 +323,12 @@ export async function demanderChangementIban(
 
   try {
     await prisma.$transaction(async (tx) => {
-      // Verrou de ligne sur la fiche, SANS rien changer (`increment: 0`) et conditionné à l'empreinte lue plus haut :
+      // Verrou de ligne sur la fiche, SANS changer de valeur métier (`increment: 0`) et conditionné à l'empreinte lue plus haut :
       // un changement d'adresse qui se confirme en même temps passe avant ou après, jamais au milieu (aucun
       // `SELECT … FOR UPDATE` brut : la garde statique l'interdit). Fiche déjà changée : `count` vaut 0.
+      // Effet connu : Prisma avance `majAt` (@updatedAt) même pour un incrément nul ; le seul lecteur qui s'en sert,
+      // `kbis-auto.ts` (verrou optimiste `majAt` du marqueur « registre indisponible »), voit alors son écriture
+      // ignorée (`count` 0) et la rejoue au passage suivant : inoffensif.
       const verrou = await tx.apporteurReseau.updateMany({
         where: { id: e.apporteurId, emailHash: fiche.emailHash },
         data: { versionLien: { increment: 0 } },

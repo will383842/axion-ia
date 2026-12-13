@@ -84,12 +84,18 @@ export async function lireChangementsAdresse(
         })
       : [];
     const noms = new Map(admins.map((a) => [a.id, a.name]));
+    // La marque « à vérifier » ne vaut que tant qu'aucune correction console postérieure ne l'a levée.
+    const derniereConsole = rows
+      .filter((r) => r.origine === "console" && r.statut === "confirmee" && r.confirmeeAt)
+      .reduce((max, r) => Math.max(max, r.confirmeeAt!.getTime()), Number.NEGATIVE_INFINITY);
     const lignes = rows.map((r) => ({
       id: r.id,
       demandeeAt: r.demandeeAt,
       confirmeeAt: r.confirmeeAt,
       opposeeAt: r.opposeeAt,
-      aVerifier: r.motifAbandon === MOTIF_OPPOSITION_SANS_RETOUR,
+      aVerifier:
+        r.motifAbandon === MOTIF_OPPOSITION_SANS_RETOUR &&
+        (r.opposeeAt?.getTime() ?? Number.NEGATIVE_INFINITY) > derniereConsole,
       origine: r.origine,
       nomAdmin: r.acteurId ? (noms.get(r.acteurId) ?? null) : null,
       ancienMasque: r.ancienMasque,

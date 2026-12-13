@@ -3,12 +3,18 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/features/apporteurs-reseau/interrupteur-mes-commissions", () => ({ mesCommissionsActive: () => true }));
+vi.mock("@/features/apporteurs-reseau/interrupteur-mes-commissions", () => ({
+  mesCommissionsActive: () => true,
+}));
 vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-espace", () => ({
   challengesEspaceActifs: () => false,
 }));
-vi.mock("@/features/apporteurs-reseau/interrupteur-carte-visite", () => ({ carteVisiteActive: () => false }));
-vi.mock("@/features/apporteurs-reseau/supports/interrupteur", () => ({ supportsFichesActifs: () => true }));
+vi.mock("@/features/apporteurs-reseau/interrupteur-carte-visite", () => ({
+  carteVisiteActive: () => false,
+}));
+vi.mock("@/features/apporteurs-reseau/supports/interrupteur", () => ({
+  supportsFichesActifs: () => true,
+}));
 vi.mock("../../actions-deconnexion", () => ({
   seDeconnecterAction: Object.assign(
     vi.fn(async () => {}),
@@ -23,7 +29,14 @@ import { CadreV10 } from "../CadreV10";
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const JETON = "jeton-valide";
 const BASE = `/apporteur/dossier/${ID}/${JETON}`;
-const props = { actif: "accueil" as const, base: BASE, id: ID, jeton: JETON, prenom: "Camille", titre: "T" };
+const props = {
+  actif: "accueil" as const,
+  base: BASE,
+  id: ID,
+  jeton: JETON,
+  prenom: "Camille",
+  titre: "T",
+};
 
 const ancien = () =>
   renderToStaticMarkup(
@@ -45,7 +58,9 @@ describe("libellé du menu « documents » selon l'interrupteur du changement d'
   it("allumé, cadre V10 : libellé long dans la colonne, aria-label de l'en-tête", () => {
     vi.stubEnv("APPORTEUR_CHANGEMENT_EMAIL_ENABLED", "true");
     const html = v10();
-    expect(texte(/<aside[\s\S]*?<\/aside>/.exec(html)?.[0] ?? "")).toContain(MENU_DOCUMENTS_RENOMME.long);
+    expect(texte(/<aside[\s\S]*?<\/aside>/.exec(html)?.[0] ?? "")).toContain(
+      MENU_DOCUMENTS_RENOMME.long,
+    );
     expect(html).toContain(`aria-label="${MENU_DOCUMENTS_RENOMME.long}"`);
     expect(html).not.toContain(">Mon compte<");
   });

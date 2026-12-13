@@ -81,6 +81,7 @@ function demande(statut = "confirmee") {
     },
     alertes: [],
     adresseChangeeLe: null as Date | null,
+    accesCoupeApresContestation: false,
   };
 }
 const params = { adminPrefix: "x", demandeId: ID };
@@ -128,6 +129,27 @@ describe("Détail d'une demande de changement de compte", () => {
       })) as ReactElement,
     );
     expect(sans).not.toContain("Adresse e-mail changée");
+  });
+
+  it("M-f : marque « sans retour » active (même de plus de 30 jours) : alerte « accès coupé après contestation » ; sinon rien", async () => {
+    h.detail = { ...demande(), accesCoupeApresContestation: true };
+    const avec = renderToStaticMarkup(
+      (await DetailChangementPage({
+        params: Promise.resolve(params),
+        searchParams: Promise.resolve({}),
+      })) as ReactElement,
+    ).replace(/&#x27;/g, "'");
+    expect(avec).toContain(
+      "Accès à l'espace coupé après contestation : à vérifier avant de valider.",
+    );
+    h.detail = demande();
+    const sans = renderToStaticMarkup(
+      (await DetailChangementPage({
+        params: Promise.resolve(params),
+        searchParams: Promise.resolve({}),
+      })) as ReactElement,
+    );
+    expect(sans).not.toContain("coupé après contestation");
   });
 
   it("« Valider » est plein, « Refuser » est en danger", async () => {

@@ -34,6 +34,7 @@ import { hashIp } from "@/lib/security/ip-hash";
 import { masquerAdresse } from "@/lib/email/templates/apporteur-coordonnees";
 
 import { FicheChangee, appliquerNouvelleAdresse } from "./changement-email";
+import { oppositionSansRetourActive } from "./changement-email-blocages";
 import { EMAIL_VALIDE } from "./changement-email-regles";
 import { envoyer, type ResultatEnvoi } from "./envois";
 import { urlDossier } from "./jeton";
@@ -52,6 +53,7 @@ export const REFUS = {
   adresse: "Cette adresse n'est pas valide (5 à 250 caractères, sans < ni >).",
   introuvable: "Apporteur introuvable.",
   retiree: "Cette fiche est retirée du réseau ou refusée : ses coordonnées ne se corrigent plus.",
+  adresseVerifiee: "Adresse vérifiée : l'accès par l'espace est de nouveau permis.",
   adresseIllisible: "L'adresse actuelle est illisible : passez par l'équipe technique.",
   ficheChangee:
     "La fiche vient d'être modifiée par quelqu'un d'autre : rechargez la page et recommencez.",
@@ -129,6 +131,60 @@ export async function corrigerCoordonnees(e: CorrectionCoordonnees): Promise<Res
   const emailChange = emailSaisi !== null && emailSaisi !== normalizeEmail(ancienEmail);
   const telChange = telSaisi !== null && telSaisi !== ancienTel;
   const adrChange = adrSaisie !== null && adrSaisie !== ancienneAdr;
+  // Adresse IDENTIQUE à l'actuelle alors qu'une opposition « sans retour » est active : l'équipe a vérifié l'adresse
+  // (appel à l'apporteur). On enregistre une ligne console « confirmée » (ancien = nouveau, chiffrée v2) qui lève la
+  // marque, sans toucher à l'adresse ni à `versionLien`. Sans marque active, une adresse identique reste refusée.
+  if (
+    emailSaisi !== null &&
+    !emailChange &&
+    !telChange &&
+    !adrChange &&
+    ancienEmail &&
+    ancienHash &&
+    (await oppositionSansRetourActive(e.apporteurId))
+  ) {
+    const traceId = randomUUID();
+    const maintenant = new Date();
+    await prisma.$transaction(async (tx) => {
+      await tx.apporteurChangementEmail.create({
+        data: {
+          id: traceId,
+          apporteurId: e.apporteurId,
+          statut: "confirmee",
+          origine: "console",
+          acteurId: e.acteurId,
+          ancienEmail: encryptPii(ancienEmail, {
+            aad: `changement-email:${traceId}:ancien`,
+            cleExigee: true,
+          }),
+          nouvelEmail: encryptPii(ancienEmail, {
+            aad: `changement-email:${traceId}:nouvel`,
+            cleExigee: true,
+          }),
+          ancienEmailHash: ancienHash,
+          nouvelEmailHash: ancienHash,
+          ancienMasque: masquerAdresse(ancienEmail).slice(0, 120),
+          nouveauMasque: masquerAdresse(ancienEmail).slice(0, 120),
+          demandeeAt: maintenant,
+          demandeIpHash: hashIp(e.ip ?? null),
+          demandeNavigateur: resumerNavigateur(e.userAgent ?? null),
+          confirmeeAt: maintenant,
+          confirmationIpHash: hashIp(e.ip ?? null),
+          confirmationNavigateur: resumerNavigateur(e.userAgent ?? null),
+        },
+      });
+      await tx.activityLog.create({
+        data: {
+          adminUserId: e.acteurId,
+          action: "apporteur_reseau.adresse_verifiee",
+          targetType: "apporteur_reseau",
+          targetId: e.apporteurId,
+          changes: { demandeId: traceId },
+        },
+      });
+    });
+    return { ok: true, message: REFUS.adresseVerifiee, champs: [] };
+  }
   if (!emailChange && !telChange && !adrChange) return { ok: false, message: REFUS.rien };
   // Adresse actuelle illisible (clé de chiffrement absente, valeur vide) : on ne change RIEN, y compris le téléphone
   // et l'adresse postale. Sinon la trace de l'historique et le blocage de l'IBAN seraient sautés sans le dire.
