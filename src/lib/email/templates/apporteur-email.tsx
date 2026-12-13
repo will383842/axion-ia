@@ -94,7 +94,8 @@ export const COPY_EMAIL = {
     nouvelle: {
       preview: "Cette adresse ne sera pas utilisée.",
       dit: "Une demande de changement d'adresse e-mail pour un espace apporteur d'Axion-IA.com, qui visait cette adresse, a été annulée.",
-      suite: "Cette adresse ne recevra plus de messages de cet espace. Si c'est vous, répondez à ce message, nous regarderons ensemble.",
+      suite:
+        "Cette adresse ne recevra plus de messages de cet espace. Si c'est vous, répondez à ce message, nous regarderons ensemble.",
     },
   },
 } as const;
