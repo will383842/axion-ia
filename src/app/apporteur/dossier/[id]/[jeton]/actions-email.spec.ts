@@ -19,6 +19,7 @@ const h = vi.hoisted(() => ({
   actes: [] as string[],
   demander: vi.fn(),
   annuler: vi.fn(),
+  lire: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -32,8 +33,10 @@ vi.mock("@/lib/client-ip", () => ({
   getClientUserAgent: async () => "ua",
 }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
-  lireDossierParLien: async () =>
-    h.dossierNul ? null : { id: ID, statut: h.statut, restreint: h.restreint },
+  lireDossierParLien: async () => {
+    h.lire();
+    return h.dossierNul ? null : { id: ID, statut: h.statut, restreint: h.restreint };
+  },
 }));
 vi.mock("@/features/apporteurs-reseau/emprunt/garde-acte", () => ({
   refusActeEnEmprunt: vi.fn(async (_i: string, _j: string, acte: string) => {
@@ -72,6 +75,7 @@ beforeEach(() => {
   h.dossierNul = false;
   h.refusEmprunt = null;
   h.actes = [];
+  process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"] = "true";
   h.demander.mockResolvedValue({ ok: true, message: "x" });
   h.annuler.mockResolvedValue({ ok: true });
 });
@@ -94,12 +98,23 @@ describe("demanderChangementEmailAction", () => {
     ["iban-en-cours", "iban-en-cours"],
     ["deja", "deja"],
     ["impossible", "impossible"],
+    ["recent", "recent"],
+    ["plafond", "plafond"],
+    ["technique", "technique"],
+    ["confirmee", "confirmee"],
     [undefined, "impossible"],
     ["code-inconnu", "impossible"],
   ])("refus du cœur %s : code fermé %s", async (codeCoeur, attendu) => {
     h.demander.mockResolvedValue({ ok: false, message: "m", code: codeCoeur });
     const u = await url(() => demanderChangementEmailAction(fd({ email: ADRESSE })));
     expect(u).toBe(`/apporteur/dossier/${ID}/${JETON}?email=${attendu}#email`);
+  });
+
+  it("l'adresse saisie n'est jamais dans l'URL de retour, quel que soit le code", async () => {
+    h.demander.mockResolvedValue({ ok: false, message: ADRESSE, code: ADRESSE });
+    const u = await url(() => demanderChangementEmailAction(fd({ email: ADRESSE })));
+    expect(u).toBe(`/apporteur/dossier/${ID}/${JETON}?email=impossible#email`);
+    expect(u).not.toContain("exemple");
   });
 
   it("l'adresse est coupée à 255 caractères avant d'arriver au cœur", async () => {
@@ -124,6 +139,21 @@ describe("demanderChangementEmailAction", () => {
     const u = await url(() => demanderChangementEmailAction(fd({ email: ADRESSE })));
     expect(u).toBe("/apporteur/dossier/retrouver");
     expect(h.demander).not.toHaveBeenCalled();
+  });
+});
+
+describe("interrupteur éteint : aucune lecture, aucun appel", () => {
+  it.each([
+    ["demande", () => demanderChangementEmailAction(fd({ email: ADRESSE }))],
+    ["annulation", () => annulerChangementEmailAction(fd({ demandeId: "d1" }))],
+  ])("%s : retour ?email=ferme, rien d'appelé", async (_n, appel) => {
+    delete process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"];
+    const u = await url(appel);
+    expect(u).toBe(`/apporteur/dossier/${ID}/${JETON}?email=ferme#email`);
+    expect(h.lire).not.toHaveBeenCalled();
+    expect(h.actes).toEqual([]);
+    expect(h.demander).not.toHaveBeenCalled();
+    expect(h.annuler).not.toHaveBeenCalled();
   });
 });
 

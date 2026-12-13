@@ -38,9 +38,17 @@ export function MonAdresseEmail({
         </p>
       ) : null}
       {estConsole || jeton === null ? (
-        <p className="mt-3 text-[17px] font-bold">
-          <LienInerte texte={T.consoleEtat} />
-        </p>
+        <>
+          {/* Console : une demande en attente reste visible (texte seul, aucun bouton). */}
+          {vue.enAttente ? (
+            <p className="mt-3 text-[17px]">
+              {T.attenteLigne(vue.enAttente.nouveauMasque, vue.enAttente.jusqua)}
+            </p>
+          ) : null}
+          <p className="mt-3 text-[17px] font-bold">
+            <LienInerte texte={T.consoleEtat} />
+          </p>
+        </>
       ) : vue.enAttente ? (
         <>
           <p className="mt-3 text-[17px]">

@@ -14,6 +14,8 @@ const h = vi.hoisted(() => ({
   touche: [] as string[],
   fiche: { email: "jeanne@exemple.invalid" } as { email: string } | null,
   demande: null as null | { id: string; nouveauMasque: string; demandeeAt: Date },
+  erreur: null as unknown,
+  signaler: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -34,11 +36,13 @@ vi.mock("@/lib/prisma", () => ({
     apporteurChangementEmail: {
       findFirst: async () => {
         h.touche.push("demande");
+        if (h.erreur) throw h.erreur;
         return h.demande;
       },
     },
   },
 }));
+vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: h.signaler }));
 vi.mock("@/features/apporteurs-reseau/changement-email", () => ({
   demanderChangementEmail: vi.fn(),
   annulerChangementEmail: vi.fn(),
@@ -55,6 +59,8 @@ beforeEach(() => {
   h.touche = [];
   h.fiche = { email: "jeanne@exemple.invalid" };
   h.demande = null;
+  h.erreur = null;
+  h.signaler.mockClear();
   delete process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"];
 });
 
@@ -96,6 +102,18 @@ describe("lecture, interrupteur allumé", () => {
   it("table absente ou erreur : l'écran disparaît, l'espace reste entier", async () => {
     h.fiche = null;
     expect(await lireVueEmail(ID)).toBeNull();
+  });
+
+  it("table absente (P2021) : null, rien de signalé", async () => {
+    h.erreur = Object.assign(new Error("table absente"), { code: "P2021" });
+    expect(await lireVueEmail(ID)).toBeNull();
+    expect(h.signaler).not.toHaveBeenCalled();
+  });
+
+  it("autre erreur : null et signalée une seule fois", async () => {
+    h.erreur = new Error("panne");
+    expect(await lireVueEmail(ID)).toBeNull();
+    expect(h.signaler).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -142,8 +160,29 @@ describe("rendu de MonAdresseEmail", () => {
     expect(html).not.toContain(JETON);
   });
 
+  it("console avec une demande en attente : ligne visible, texte seul, aucun formulaire", () => {
+    const html = rendre(
+      <MonAdresseEmail
+        id={ID}
+        jeton={null}
+        console
+        vue={{
+          adresseMasquee: "j***@exemple.invalid",
+          enAttente: { demandeId: "d1", nouveauMasque: "n***@exemple.invalid", jusqua: "14 h 05" },
+        }}
+      />,
+    );
+    expect(html).toContain("Lien envoyé à n***@exemple.invalid. Valable jusqu'à 14 h 05.");
+    expect(html).not.toContain("<form");
+    expect(html).not.toContain("<button");
+    expect(html).not.toContain("d1");
+  });
+
   it("code de retour : message annoncé en role=status ; code inconnu : rien", () => {
     const ok = rendre(<MonAdresseEmail id={ID} jeton={JETON} vue={vue} code="trop" />);
+    for (const c of ["recent", "plafond", "technique", "confirmee"]) {
+      expect(rendre(<MonAdresseEmail id={ID} jeton={JETON} vue={vue} code={c} />)).toContain('role="status"');
+    }
     expect(ok).toContain('role="status"');
     expect(ok).toContain("Trop de demandes. Réessayez plus tard.");
     const inconnu = rendre(
