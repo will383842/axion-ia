@@ -8,6 +8,14 @@ import type { EtatActionCommission } from "@/features/apporteurs-reseau/actions-
 
 const INITIAL: EtatActionCommission = { etat: "initial" };
 
+// Montant d'essai fixe (outil de test), pas un tarif : chaque ligne porte l'exemption du garde-fou SSOT.
+const TITRE = "Commission de test 1 €"; // price-exempt: montant d'essai fixe
+const BOUTON = "Créer la commission de test 1 €"; // price-exempt: montant d'essai fixe
+const CONFIRMATION = "{CONFIRMATION}"; // price-exempt: montant d'essai fixe
+const EXPLICATION_1 =
+  "Crée UNE commission de 1,00 € HT pour un apporteur signé, afin d'essayer le circuit complet d'Axion-IA.com : autofacture, alerte Telegram, bouton « Payé », relevé."; // price-exempt: montant d'essai fixe
+const EXPLICATION_2 = "Une seule par apporteur. Le virement de 1 € reste à faire à la main."; // price-exempt: montant d'essai fixe
+
 export function BlocCommissionTest({
   apporteurs,
 }: {
@@ -20,12 +28,10 @@ export function BlocCommissionTest({
       className="admin-alert flex flex-col gap-[var(--space-admin-2)]"
     >
       <h2 id="commission-test-titre" className="font-semibold">
-        Commission de test 1 €
+        {TITRE}
       </h2>
       <p className="text-[length:var(--text-admin-sm)]">
-        Crée UNE commission de 1,00 € HT pour un apporteur signé, afin d&apos;essayer le circuit
-        complet d&apos;Axion-IA.com : autofacture, alerte Telegram, bouton « Payé », relevé. Une
-        seule par apporteur. Le virement de 1 € reste à faire à la main.
+        {EXPLICATION_1} {EXPLICATION_2}
       </p>
       {apporteurs.length === 0 ? (
         <p className="text-[color:var(--color-admin-fg-muted)]">Aucun apporteur signé.</p>
@@ -49,10 +55,10 @@ export function BlocCommissionTest({
           </select>
           <label className="inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
             <input type="checkbox" name="confirmer" value="oui" required />
-            Je confirme : créer 1,00 € HT de test
+            {CONFIRMATION}
           </label>
           <button type="submit" className="admin-button" disabled={enCours}>
-            {enCours ? "…" : "Créer la commission de test 1 €"}
+            {enCours ? "…" : BOUTON}
           </button>
           {etat.etat !== "initial" ? (
             <span
