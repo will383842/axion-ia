@@ -165,6 +165,9 @@ describe("export RGPD — réponses reçues d'une autre adresse", () => {
     expect(corps).not.toContain("au tiers");
     expect(corps).not.toContain("enc:");
     expect(JSON.stringify(json.avertissements)).toContain("reponsesEnvoyees");
+    expect(JSON.stringify(json.avertissements)).toContain(
+      "d'une autre demande ne peuvent pas être retrouvés automatiquement",
+    );
   });
 
   it("lit les champs de livraison des réponses envoyées", async () => {

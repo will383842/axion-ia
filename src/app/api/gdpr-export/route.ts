@@ -50,7 +50,11 @@ import { exporterFormateurIndependantPour } from "@/lib/rgpd-formateur-independa
 import { exporterAvisPour } from "@/lib/rgpd-avis";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { ipVisiteurOuNull } from "@/lib/client-ip";
-import { exporterReponsesEnvoyees, exporterReponsesRecues } from "@/lib/rgpd-echanges";
+import {
+  AVERTISSEMENT_ENVOIS_AUTRE_DEMANDE,
+  exporterReponsesEnvoyees,
+  exporterReponsesRecues,
+} from "@/lib/rgpd-echanges";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -683,6 +687,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       : [];
   const reponsesEnvoyees = exporterReponsesEnvoyees(reponsesEnvoyeesLues, lookupHash);
   avertissements.push(...reponsesEnvoyees.avertissements);
+  // `toEmail` est chiffré sans empreinte : les envois partis depuis la fiche
+  // d'une autre demande ne sont pas cherchables (les reçus le sont, par empreinte).
+  avertissements.push(AVERTISSEMENT_ENVOIS_AUTRE_DEMANDE);
 
   return NextResponse.json({
     ok: true,

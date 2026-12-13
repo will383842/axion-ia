@@ -75,9 +75,23 @@ export const MENTION_AUTRE_ADRESSE = "réponse d'une autre adresse rattachée à
 export const MENTION_ENVOI_AUTRE_ADRESSE =
   "message envoyé à une autre adresse rattachée à votre demande";
 
+export const MENTION_ENVOI_DESTINATAIRE_ILLISIBLE =
+  "destinataire illisible, vérification manuelle nécessaire";
+
+export const AVERTISSEMENT_ENVOIS_AUTRE_DEMANDE =
+  "reponsesEnvoyees : les messages envoyés depuis la fiche d'une autre demande ne peuvent pas être retrouvés automatiquement ; " +
+  "écrivez à contact@axion-ia.com pour une vérification manuelle.";
+
+const AVERTISSEMENT_NOTES_INTERNES =
+  "reponsesEnvoyees : les notes internes de notre équipe ne sont pas incluses ; pour les obtenir, écrivez à contact@axion-ia.com.";
+
+const AVERTISSEMENT_ENVOI_ILLISIBLE =
+  "reponsesEnvoyees : le destinataire d'un ou plusieurs messages est illisible au moment de l'export ; " +
+  "cette rubrique est incomplète. Écrivez à contact@axion-ia.com pour une vérification manuelle.";
+
 const AVERTISSEMENT_ENVOI_AUTRE_ADRESSE =
-  "reponsesEnvoyees : un ou plusieurs messages sont partis à une autre adresse que la vôtre, rattachée à votre demande, " +
-  "ou leur destinataire est illisible ; leur contenu n'est pas rendu ici. Écrivez à contact@axion-ia.com pour une vérification manuelle.";
+  "reponsesEnvoyees : un ou plusieurs messages sont partis à une autre adresse que la vôtre, rattachée à votre demande ; " +
+  "leur contenu n'est pas rendu ici. Écrivez à contact@axion-ia.com pour une vérification manuelle.";
 
 const AVERTISSEMENT_AUTRE_ADRESSE =
   "reponsesRecues : une ou plusieurs réponses viennent d'une autre adresse que la vôtre, rattachées à votre demande ; " +
@@ -103,13 +117,16 @@ export function exporterReponsesEnvoyees(
   lookupHash: string | null,
 ): { reponses: ReponseEnvoyeeExportee[]; avertissements: string[] } {
   let autreAdresse = false;
+  let destinataireIllisible = false;
   const reponses = lignes.map((r): ReponseEnvoyeeExportee => {
     // `toEmail` est chiffré au repos. Si l'adresse n'est pas celle de la
     // personne (renvoi à une autre adresse), indéchiffrable ou si l'empreinte
     // de la personne manque : on ne rend ni adresse, ni objet, ni texte.
     const adresse = lireTexte(r.toEmail).texte;
-    if (lookupHash == null || adresse == null || hashEmailForLookup(adresse) !== lookupHash) {
-      autreAdresse = true;
+    const illisible = lookupHash == null || adresse == null;
+    if (illisible || hashEmailForLookup(adresse) !== lookupHash) {
+      if (illisible) destinataireIllisible = true;
+      else autreAdresse = true;
       return {
         ecritLe: r.repliedAt,
         envoyeLe: r.sentAt,
@@ -122,7 +139,7 @@ export function exporterReponsesEnvoyees(
         livraisonLe: null,
         livraisonMotif: null,
         noteInterne: null,
-        mention: MENTION_ENVOI_AUTRE_ADRESSE,
+        mention: illisible ? MENTION_ENVOI_DESTINATAIRE_ILLISIBLE : MENTION_ENVOI_AUTRE_ADRESSE,
       };
     }
     return {
@@ -136,13 +153,18 @@ export function exporterReponsesEnvoyees(
       livraisonEvenement: r.livraisonEvenement,
       livraisonLe: r.livraisonLe,
       livraisonMotif: r.livraisonMotif,
-      noteInterne:
-        r.internalNote != null && /autre adresse/i.test(r.internalNote)
-          ? MENTION_ENVOI_AUTRE_ADRESSE
-          : r.internalNote,
+      // La note interne est libre : elle peut citer un tiers. Jamais exportée.
+      noteInterne: null,
     };
   });
-  return { reponses, avertissements: autreAdresse ? [AVERTISSEMENT_ENVOI_AUTRE_ADRESSE] : [] };
+  return {
+    reponses,
+    avertissements: [
+      ...(autreAdresse ? [AVERTISSEMENT_ENVOI_AUTRE_ADRESSE] : []),
+      ...(destinataireIllisible ? [AVERTISSEMENT_ENVOI_ILLISIBLE] : []),
+      ...(lignes.length > 0 ? [AVERTISSEMENT_NOTES_INTERNES] : []),
+    ],
+  };
 }
 
 export function exporterReponsesRecues(

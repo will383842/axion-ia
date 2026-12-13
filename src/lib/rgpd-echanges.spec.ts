@@ -13,6 +13,7 @@ import {
   exporterReponsesRecues,
   MENTION_AUTRE_ADRESSE,
   MENTION_ENVOI_AUTRE_ADRESSE,
+  MENTION_ENVOI_DESTINATAIRE_ILLISIBLE,
 } from "./rgpd-echanges";
 
 const CLE = "b".repeat(64);
@@ -125,7 +126,8 @@ describe("export RGPD — réponses envoyées", () => {
       [envoyee(encryptPii("a@exemple.fr"))],
       h,
     );
-    expect(avertissements).toEqual([]);
+    expect(avertissements).toHaveLength(1);
+    expect(avertissements[0]).toContain("notes internes");
     expect(reponses[0]).toEqual({
       ecritLe: date,
       envoyeLe: date,
@@ -142,9 +144,24 @@ describe("export RGPD — réponses envoyées", () => {
     expect(JSON.stringify(reponses)).not.toContain("enc:");
   });
 
-  it("autre adresse, illisible ou empreinte absente : ni adresse, ni objet, ni texte", () => {
+  it("autre adresse : ni adresse, ni objet, ni texte, mention « autre adresse »", () => {
+    const { reponses, avertissements } = exporterReponsesEnvoyees(
+      [envoyee(encryptPii("tiers@exemple.fr"))],
+      h,
+    );
+    expect(reponses[0]).toMatchObject({
+      adresseDestinataire: null,
+      objet: null,
+      texte: null,
+      noteInterne: null,
+      mention: MENTION_ENVOI_AUTRE_ADRESSE,
+    });
+    expect(JSON.stringify(reponses)).not.toContain("tiers@");
+    expect(avertissements.join()).toContain("contact@axion-ia.com");
+  });
+
+  it("destinataire illisible ou empreinte absente : mention distincte, jamais « autre adresse »", () => {
     for (const [ligne, hash] of [
-      [envoyee(encryptPii("tiers@exemple.fr")), h],
       [envoyee("enc:v1:abime"), h],
       [envoyee(null), h],
       [envoyee(encryptPii("a@exemple.fr")), null],
@@ -155,23 +172,20 @@ describe("export RGPD — réponses envoyées", () => {
         objet: null,
         texte: null,
         noteInterne: null,
-        mention: MENTION_ENVOI_AUTRE_ADRESSE,
+        mention: MENTION_ENVOI_DESTINATAIRE_ILLISIBLE,
       });
-      expect(JSON.stringify(reponses)).not.toContain("tiers@");
+      expect(avertissements.join()).toContain("illisible");
       expect(avertissements.join()).toContain("contact@axion-ia.com");
     }
   });
 
-  it("n'exporte pas la note « Renvoi … à une autre adresse »", () => {
-    const { reponses } = exporterReponsesEnvoyees(
-      [
-        envoyee(
-          encryptPii("a@exemple.fr"),
-          "Renvoi d'une réponse précédente, à une autre adresse.",
-        ),
-      ],
+  it("n'exporte jamais la note interne, même vers la bonne adresse", () => {
+    const { reponses, avertissements } = exporterReponsesEnvoyees(
+      [envoyee(encryptPii("a@exemple.fr"), "Son associé Dupont a appelé.")],
       h,
     );
-    expect(reponses[0]?.noteInterne).toBe(MENTION_ENVOI_AUTRE_ADRESSE);
+    expect(reponses[0]?.noteInterne).toBeNull();
+    expect(JSON.stringify(reponses)).not.toContain("Dupont");
+    expect(avertissements.join()).toContain("notes internes de notre équipe ne sont pas incluses");
   });
 });
