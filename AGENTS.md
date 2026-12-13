@@ -277,7 +277,7 @@ curl -sI https://axion-ia.com/fr | grep -i x-axion-build-sha
 La cause est structurelle (SSG de 17 629 routes), pas imputable à une PR : #947 était du
 code serveur, 29 fichiers, aucune route nouvelle.
 
-### 🕛 Depuis le 2026-12-13 : mise en ligne TOUTES LES 10 MINUTES (cron `*/10 * * * *` UTC ; avant : horaire `7 * * * *` depuis le 2026-12-10, saut si rien de neuf ; `workflow_dispatch` conservé pour l'urgence) — ex-« heures fixes » du 2026-10-08 (décision de Will)
+### 🕛 Depuis le 2026-12-13 : mise en ligne TOUTES LES 10 MINUTES (cron `3-59/10 * * * *` UTC ; avant : horaire `7 * * * *` depuis le 2026-12-10, saut si rien de neuf ; `workflow_dispatch` conservé pour l'urgence) — ex-« heures fixes » du 2026-10-08 (décision de Will)
 
 **Une fusion sur `main` ne déclenche plus de déploiement.** Le workflow tourne à
 **12 h, 17 h et 22 h, heure de Paris** (⚠️ remplacé le 2026-12-10 par décision de Will : un train horaire, cron `7 * * * *` UTC, `precheck` sautant si la prod sert déjà `main` ou si un autre run est en cours ; les créneaux cités ici sont l'historique) — plus, depuis le 2026-10-18 (décision de Will), trois

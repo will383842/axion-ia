@@ -3,11 +3,11 @@
  *
  * Avant : chaque fusion sur `main` lançait un build de ~50 min, et une fusion
  * pendant un build en vol l'annulait. Les fusions se faisaient au compte-gouttes.
- * 2026-12-10 (Will, « Oui, toutes les heures ») : train horaire, un seul cron
- * `7 * * * *` (UTC), plus un lancement manuel. Les anciens créneaux sont retirés.
+ * 2026-12-10 (Will, « Oui, toutes les heures ») : train horaire (puis, le 2026-12-13, toutes les 10 min :
+ * `3-59/10 * * * *`), un seul cron (UTC), plus un lancement manuel. Les anciens créneaux sont retirés.
  *
  * Ce test verrouille :
- *   · le cron horaire unique ;
+ *   · le cron unique (toutes les 10 min) ;
  *   · le job `precheck`, qui saute si la prod sert déjà le dernier commit
  *     ou si un autre run du workflow est en cours ;
  *   · le build, qui dépend de `precheck` ;
@@ -43,7 +43,7 @@ describe("🕛 mise en ligne à heures fixes", () => {
     const crons = [...on.matchAll(/cron:\s*"([^"]+)"/g)].map((m) => m[1]);
     // 2026-12-13 (Will) : un seul cron, toutes les 10 minutes (avant : toutes
     // les heures à la minute 07 UTC, 2026-12-10). `precheck` saute les passages inutiles.
-    expect(crons).toEqual(["*/10 * * * *"]);
+    expect(crons).toEqual(["3-59/10 * * * *"]);
   });
 
   it("precheck : rien de nouveau ou un autre run en cours = rien à faire", () => {
