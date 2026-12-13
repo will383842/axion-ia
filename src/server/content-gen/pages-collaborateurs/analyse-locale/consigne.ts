@@ -40,6 +40,23 @@ FORMAT DE TA RÉPONSE
 Uniquement un objet JSON valide, sans texte avant ou après :
 {"motsCles": ["...", "..."], "angle": "...", "villes": ["..."]}`;
 
+export const VERSION_CONSIGNE_ANALYSE_V2 = "pc-analyse-locale-v2";
+
+/**
+ * V2 (13/12/2026, décision de Will) : l'exemple n'est plus « formation ia pme » et un ordre de priorité
+ * des sujets est posé. La v1 ci-dessus reste figée, intacte.
+ */
+export const CONSIGNE_ANALYSE_V2 = CONSIGNE_ANALYSE.replace(
+  "« intelligence artificielle pour artisans » ou « formation ia pme »",
+  "« intelligence artificielle pour artisans » ou « journee ia entreprise »",
+).replace(
+  "\n- Appuie-toi d'abord",
+  `
+- ORDRE DE PRIORITÉ DES SUJETS, du plus important au moins important : 1. la Journée IA ; 2. l'intégration de l'IA dans l'entreprise ; 3. la transformation des entreprises (rentabilité, productivité, chiffre d'affaires) ; 4. la formation, en dernier, une brique parmi d'autres. Le premier mot-clé suit cet ordre.
+- Le premier mot-clé ne contient JAMAIS le mot « formation » (ni « former »), sauf si la personne l'a écrit elle-même dans ses réponses.
+- Appuie-toi d'abord`,
+);
+
 /** Schéma JSON fermé de la réponse (`output_config.format`). */
 export const SCHEMA_ANALYSE: Record<string, unknown> = {
   type: "object",
