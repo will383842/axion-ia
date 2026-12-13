@@ -69,7 +69,8 @@ describe("🕛 mise en ligne à heures fixes", () => {
     expect(p).toMatch(/in_progress.*queued/);
     expect(p).toContain("event=push&status=completed&head_sha=${SHA}");
     // Seuls les runs plus anciens comptent : deux runs simultanés ne se sautent pas mutuellement.
-    expect(p).toContain(".id < ${RUN_ID}");
+    // Les DEUX requêtes (liste des runs, et détail des runs en cours) filtrent sur l'id.
+    expect(p.split(".id < ${RUN_ID}").length - 1).toBe(2);
     // Un lancement manuel (hors relance automatique) passe toujours.
     expect(p).toMatch(
       /if \[ "\$\{EVENT\}" = "workflow_dispatch" \] && \[ "\$\{RELANCE\}" != "true" \]; then\s*\n\s*echo "go=true"/,
@@ -82,13 +83,16 @@ describe("🕛 mise en ligne à heures fixes", () => {
     expect(p).toContain("git/trees/${prod_complet}:prisma/migrations");
     expect(p).toMatch(/\[ "\$\{nb:-0\}" -gt 1 \]/);
     expect(p).toMatch(/nouvelles migrations[\s\S]*exit 1/);
+    // Alerte Telegram avant l'échec (sinon silencieux), et prod illisible laisse passer push/relance.
+    expect(p).toContain("/api/internal/deploy-notify");
+    expect(p).toMatch(/if \[ "\$\{EVENT\}" = "schedule" \]; then\s*\n\s*echo "::notice::Empreinte/);
   });
 
-  it("relance : après site ET worker en ligne, relance un passage si main a avancé, jamais sur échec", () => {
+  it("relance : après un vrai passage (même échoué), relance si main a avancé", () => {
     const r = job("relance");
-    expect(r).toMatch(/needs: \[deploy, deploy_worker\]/);
-    expect(r).toContain("needs.deploy.result == 'success'");
-    expect(r).toContain("needs.deploy_worker.result == 'success'");
+    expect(r).toMatch(/needs: \[precheck, deploy, deploy_worker\]/);
+    expect(r).toContain("if: ${{ always() && needs.precheck.outputs.go == 'true' }}");
+    expect(r).toContain('[ "${tete}" = "${SHA}" ]');
     expect(r).toContain("actions: write");
     expect(r).toContain("gh workflow run deploy-coolify.yml");
     expect(r).toContain("-f relance=true");

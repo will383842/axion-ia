@@ -284,6 +284,7 @@ code serveur, 29 fichiers, aucune route nouvelle.
 **Durée** : ~23 min entre le lancement et le site en ligne ; ~45 min pour le workflow entier (Lighthouse, préchauffage et IndexNow suivent, sans rien bloquer depuis le commit 01eb748).
 
 **Règles de Will, tenues par le job `precheck`** (verrouillées par `tests/unit/ci/deploiement-a-heures-fixes.spec.ts`) :
+
 - **Pas une mise en ligne par fusion** : un seul déploiement à la fois. Si un run PLUS ANCIEN est en cours ou en file (hors queue Lighthouse une fois site + worker en ligne), le run de la fusion est SAUTÉ en quelques secondes. Un build en cours n'est **jamais tué** (le groupe `build-*` annule, mais `precheck` empêche tout chevauchement ; pas de `concurrency` au niveau du workflow, qui tiendrait le groupe pendant Lighthouse).
 - **Aucune fusion perdue** : le job `relance` (après site ET worker réussis) relance un passage (`gh workflow run`, `relance=true`, mêmes contrôles) si `main` a avancé depuis le commit déployé. Un seul passage en attente, toujours le plus récent : `main` est linéaire, il emporte tout le lot.
 - Sauté aussi si la prod sert déjà `main`, ou si un passage (planifié ou à la fusion) a déjà échoué sur ce SHA.

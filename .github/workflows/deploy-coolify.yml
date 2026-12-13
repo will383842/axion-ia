@@ -90,14 +90,16 @@ permissions:
 #
 # 2026-06-10 (Will) — concurrence SCINDÉE au niveau JOB pour regrouper les
 # pushes rapprochés en un seul deploy SANS rouvrir le P0-01 :
-#   - job `build`  → groupe `build-*`, cancel-in-progress: TRUE. Un push plus
-#     récent annule le build obsolète en cours. AUCUN effet de bord (le build
-#     ne touche jamais Coolify) → économise les builds redondants de 25-90 min.
+#   - job `build`  → groupe `build-*`, cancel-in-progress: TRUE (filet seulement).
+#     Depuis le 2026-12-13, `precheck` saute tout run quand un run plus ancien
+#     est en cours : un build en cours n'est JAMAIS annulé par un push (décision de
+#     Will) ; la fusion sautée part via le job `relance`. L'annulation de groupe ne
+#     sert plus que de dernier filet. Le build ne touche jamais Coolify.
 #   - job `deploy` → groupe `deploy-coolify`, cancel-in-progress: FALSE.
 #     L'étape qui POST Coolify reste SÉRIALISÉE (un POST à la fois, jamais
 #     annulée) → P0-01 toujours prévenu.
-# Net : N pushes rapprochés ⇒ au plus 1 build complet + 1 deploy (le plus
-# récent, qui contient tout — `main` est linéaire). ⚠️ NE PAS remettre une
+# Net : N pushes rapprochés ⇒ 1 build + 1 deploy à la fois, puis UNE relance qui
+# emporte tout le reste (le plus récent ; `main` est linéaire). ⚠️ NE PAS remettre une
 # `concurrency` au niveau workflow ni passer le job `deploy` à `true` (= P0-01).
 
 jobs:
@@ -126,6 +128,7 @@ jobs:
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
           RELANCE: ${{ inputs.relance }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
         run: |
           set -u
           # Lancement manuel (hors relance automatique) : passe toujours, sans contrôle.
@@ -182,10 +185,15 @@ jobs:
                 echo "go=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
             esac
           else
-            # En-tête absent (curl en échec ou trop lent) : on ne reconstruit pas le même
-            # commit à chaque passage (toutes les 10 min). Urgence : lancement manuel.
-            echo "::notice::Empreinte de la prod illisible : passage sauté (lancement manuel possible)."
-            echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+            # En-tête absent (curl en échec ou trop lent) : pour le filet planifié (toutes les
+            # 10 min), on ne reconstruit pas le même commit à chaque passage. Pour `push` et
+            # `relance`, on laisse passer : une fusion ne doit pas être perdue (le job `build`
+            # est de toute façon serialisé par les contrôles ci-dessus).
+            if [ "${EVENT}" = "schedule" ]; then
+              echo "::notice::Empreinte de la prod illisible : passage planifié sauté (lancement manuel possible)."
+              echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            echo "::notice::Empreinte de la prod illisible : on continue (${EVENT}), garde migrations non évaluée."
           fi
           # UNE SEULE migration par mise en ligne (décision de Will, 2026-12-13). On compare les
           # dossiers prisma/migrations/* de la prod et de ce commit. Plus d'une nouvelle migration
@@ -193,8 +201,13 @@ jobs:
           # applique tout d'un coup et le worker atterrit ~50 min avant l'app (AGENTS.md, « DEUX
           # conteneurs »). Déblocage : fusionner les changements par lots d'une migration, ou
           # lancement manuel `gh workflow run deploy-coolify.yml` (sur demande de Will).
-          # Illisible (API) = on laisse passer : la garde ne bloque jamais sur une panne d'API.
-          prod_complet=$(gh api "repos/${REPO}/commits/${prod}" --jq .sha 2>/dev/null || true)
+          # CHOIX : API illisible (ou prod illisible) = on LAISSE PASSER ; la garde ne bloque
+          # jamais sur une panne d'API. L'échec envoie aussi une alerte Telegram (même route que
+          # `notify`), sinon il resterait silencieux (build et notify sautés).
+          prod_complet=""
+          if [ -n "${prod}" ]; then
+            prod_complet=$(gh api "repos/${REPO}/commits/${prod}" --jq .sha 2>/dev/null || true)
+          fi
           if [ -n "${prod_complet}" ]; then
             avant=$(gh api "repos/${REPO}/git/trees/${prod_complet}:prisma/migrations" --jq '.tree[] | select(.type=="tree") | .path' 2>/dev/null) || avant="illisible"
             apres=$(gh api "repos/${REPO}/git/trees/${SHA}:prisma/migrations" --jq '.tree[] | select(.type=="tree") | .path' 2>/dev/null) || apres="illisible"
@@ -204,6 +217,15 @@ jobs:
               if [ "${nb:-0}" -gt 1 ]; then
                 echo "::error::${nb} nouvelles migrations entre la prod (${prod}) et ${SHA} : une seule par mise en ligne. Migrations : $(printf '%s' "${nouvelles}" | tr '\n' ' ')"
                 echo "::error::Fusionner par lots d'une migration, ou lancement manuel : gh workflow run deploy-coolify.yml (sur demande de Will)."
+                # Alerte Telegram (jamais bloquante) : le secret ne s'écrit nulle part.
+                if [ -n "${REVALIDATE_SECRET:-}" ]; then
+                  payload=$(jq -nc --arg sha "${SHA:0:8}" --arg nb "${nb}" \
+                    --arg runUrl "${GITHUB_SERVER_URL}/${REPO}/actions/runs/${RUN_ID}" \
+                    '{success:false,sha:$sha,branch:"main",actor:"precheck",subject:("Mise en ligne BLOQUEE : " + $nb + " nouvelles migrations (une seule par mise en ligne)"),buildResult:"skipped",deployResult:"plusieurs migrations",runUrl:$runUrl}')
+                  curl -sS -o /dev/null -m 20 -X POST "https://axion-ia.com/api/internal/deploy-notify" \
+                    -H "Content-Type: application/json" -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
+                    --data "${payload}" || echo "::warning::Alerte migrations non délivrée."
+                fi
                 echo "go=false" >> "$GITHUB_OUTPUT"; exit 1
               fi
             fi
@@ -1026,12 +1048,16 @@ jobs:
   # worker sont en ligne, si `main` a avancé depuis le commit déployé, on relance UN passage
   # (`workflow_dispatch`, relance=true, soumis aux mêmes contrôles). Il emporte tout ce qui est
   # arrivé entre-temps (`main` est linéaire) : une seule file d'attente, toujours le plus récent.
-  # Ne part QUE si site et worker ont réussi : jamais de boucle sur un échec.
+  # Part aussi après un échec ou une annulation du run, mais seulement si `main` a avancé :
+  # jamais de boucle (un run déjà sur le SHA de main ne relance rien).
   # ───────────────────────────────────────────────────────────────────────
   relance:
     name: Relance si main a avancé
-    needs: [deploy, deploy_worker]
-    if: ${{ !cancelled() && needs.deploy.result == 'success' && needs.deploy_worker.result == 'success' }}
+    needs: [precheck, deploy, deploy_worker]
+    # Part même si le run a échoué ou été annulé (une fusion sautée par `precheck` pendant ce run
+    # ne doit pas rester sans mise en ligne) ; seulement si ce run était un VRAI passage (go) et si
+    # `main` a avancé : pas de boucle (un run sur le SHA de main ne relance rien).
+    if: ${{ always() && needs.precheck.outputs.go == 'true' }}
     permissions:
       actions: write
       contents: read
