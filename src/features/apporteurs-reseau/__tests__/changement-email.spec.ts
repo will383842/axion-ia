@@ -1258,7 +1258,7 @@ describe("retour en arrière après la confirmation (7 jours)", () => {
     return r;
   }
 
-  it("à J+6 : l'ancienne adresse est REMISE partout, le lien d'accès coupé, 2 messages vers l'ancienne adresse et 1 alerte", async () => {
+  it("à J+6 : l'ancienne adresse est REMISE partout, le lien d'accès coupé, AUCUN message vers elle, la nouvelle prévenue, marque posée, 1 alerte critique", async () => {
     const { opposerLien, id } = await confirmeeIlYA(6);
     expect(fiche()["emailHash"]).toBe(hash(ADRESSE_NOUVELLE));
     const r = await opposer(opposerLien.id, opposerLien.signature);
@@ -1272,11 +1272,20 @@ describe("retour en arrière après la confirmation (7 jours)", () => {
     expect(s.bd.equipe[0]!["contactEmailHash"]).toBe(hash(ADRESSE_ANCIENNE));
     expect(s.bd.invitations[0]!["emailHash"]).toBe(hash(ADRESSE_ANCIENNE));
     expect(fiche()["versionLien"]).toBe(2);
+    // Retour en arrière : AUCUN message ni lien d'espace vers l'ancienne adresse ; la nouvelle est prévenue, sans lien.
     expect(s.envois.map((e) => [e["gabarit"], e["destinataire"]])).toEqual([
-      ["apporteur-email-demande-bloquee", ADRESSE_ANCIENNE],
-      ["apporteur-lien-espace", ADRESSE_ANCIENNE],
+      ["apporteur-email-demande-bloquee", ADRESSE_NOUVELLE],
     ]);
+    expect(s.envois[0]!["payload"]).toEqual({ cas: "nouvelle-adresse" });
+    expect(JSON.stringify(s.envois)).not.toContain("/apporteur/dossier");
+    expect(s.bd.changements.find((c) => c["id"] === id)).toMatchObject({
+      motifAbandon: "opposition_sans_retour",
+    });
     expect(s.enfilages).toHaveLength(1);
+    expect((s.enfilages[0]!.args[3] as Record<string, unknown>)["code"]).toBe(
+      "apporteur_changement_email_oppose",
+    );
+    expect(JSON.stringify(s.enfilages[0]!.args[3])).not.toMatch(/exemple\.invalid/);
     expect(
       s.journal.some(
         (j) =>
@@ -1551,6 +1560,7 @@ describe("aucune adresse, signature ni lien dans un identifiant de tâche, le jo
     // Le retour date de plus de 7 jours : une nouvelle demande est de nouveau permise.
     ligne()["confirmeeAt"] = new Date(Date.now() - 9 * JOUR);
     ligne()["opposeeAt"] = new Date(Date.now() - 8 * JOUR);
+    ligne()["motifAbandon"] = null; // marque levée par une correction console
     // 2. adresse déjà prise, puis annulation par l'apporteur.
     await demander("prise@exemple.invalid");
     await annulerChangementEmail({
@@ -1876,7 +1886,7 @@ describe("double clic, plafond, erreurs techniques", () => {
 });
 
 describe("réaudit de la PR 3592 : N2, M-a, M-b", () => {
-  it("N2 : A→B confirmé, retour en arrière à J+2 (annulee_retour), puis demande A→Z : « recent », daté par l'opposition", async () => {
+  it("N2 : A→B confirmé, retour en arrière à J+2 (annulee_retour), puis demande A→Z : « impossible » (marque), levée par la console", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-12T10:00:00Z"));
     const { opposerLien } = await demanderEtConfirmer();
@@ -1887,13 +1897,14 @@ describe("réaudit de la PR 3592 : N2, M-a, M-b", () => {
     const lignes = s.bd.changements.length;
     vi.setSystemTime(new Date(Date.now() + 1 * JOUR));
     const r = await demander("zed@exemple.invalid");
-    expect(r).toMatchObject({ ok: false, code: "recent" });
-    // 10 + 2 jours d'opposition + 7 jours = 21 décembre 2026.
-    expect((r as { message: string }).message).toContain("21 décembre 2026");
+    // Le retour pose la marque « sans retour » : bloqué jusqu'à une correction console (vérification par appel).
+    expect(r).toMatchObject({ ok: false, code: "impossible" });
     expect(s.bd.changements).toHaveLength(lignes);
     expect(s.envois).toEqual([]);
-    // 7 jours après l'opposition : permis.
+    // Même 7 jours après : toujours bloqué ; la marque levée (correction console), le délai de 7 jours s'applique.
     vi.setSystemTime(new Date("2026-12-21T10:00:01Z"));
+    expect(await demander("zed@exemple.invalid")).toMatchObject({ ok: false, code: "impossible" });
+    ligne()["motifAbandon"] = null;
     expect((await demander("zed@exemple.invalid")).ok).toBe(true);
   });
 
