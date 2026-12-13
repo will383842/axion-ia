@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { COUT_PAGE_MAX_USD, CYCLES_CHEF_MAX } from "@/server/equipe/examen/bornes";
+import {
+  COUT_ETAPE_ESTIME_USD,
+  COUT_PAGE_MAX_USD,
+  CYCLES_CHEF_MAX,
+} from "@/server/equipe/examen/bornes";
 
 import {
   causeDe,
@@ -31,9 +35,9 @@ describe("blocage du chef (lot 6)", () => {
   });
 
   it("plafond de coût d'une page : l'estimation de la prochaine étape compte", () => {
-    expect(coutPageAcceptable(0.4, 0.25, COUT_PAGE_MAX_USD)).toBe(true);
-    expect(coutPageAcceptable(4.75, 0.25, COUT_PAGE_MAX_USD)).toBe(true);
-    expect(coutPageAcceptable(4.8, 0.25, COUT_PAGE_MAX_USD)).toBe(false);
+    expect(coutPageAcceptable(0.4, COUT_ETAPE_ESTIME_USD, COUT_PAGE_MAX_USD)).toBe(true);
+    expect(coutPageAcceptable(4, COUT_ETAPE_ESTIME_USD, COUT_PAGE_MAX_USD)).toBe(true);
+    expect(coutPageAcceptable(4.1, COUT_ETAPE_ESTIME_USD, COUT_PAGE_MAX_USD)).toBe(false);
   });
 
   it("constats : valeurs abîmées ramenées à zéro, cycles bornés", () => {

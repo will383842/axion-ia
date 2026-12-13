@@ -56,13 +56,12 @@ describe("reprise d'une tâche chef perdue (lot 6)", () => {
     expect(cree.constats).toMatchObject({
       depuis: "a_valider",
       cyclesDejaFaits: 1,
-      coutDejaUsd: 0.5,
+      coutDejaUsd: 0.3,
       reprises: 1,
       repris: true,
     });
-    expect(db.teamPageExamen.aggregate).toHaveBeenCalledWith(
-      expect.objectContaining({ _sum: { coutUsd: true } }),
-    );
+    // Le coût des examens est déjà dans teamPageAmelioration : on ne relit pas teamPageExamen (double comptage).
+    expect(db.teamPageExamen.aggregate).not.toHaveBeenCalled();
     expect(queue.add).toHaveBeenCalledTimes(1);
     expect(alerter).not.toHaveBeenCalled();
   });

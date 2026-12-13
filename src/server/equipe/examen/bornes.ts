@@ -29,8 +29,12 @@ export const REPONSE_COURTE_MAX_MOTS = 60;
 export const CYCLES_CHEF_MAX = 2;
 /** Coût maximal d'une page préparée par le chef (dollars), toutes étapes confondues. */
 export const COUT_PAGE_MAX_USD = 5;
-/** Estimation haute du coût d'une étape (rédaction, reprise ou examen), pour décider AVANT d'appeler le modèle. */
-export const COUT_ETAPE_ESTIME_USD = 0.25;
+/**
+ * ESTIMATION prudente (pas un maximum garanti) du coût d'une étape (rédaction, reprise ou examen avec ses reprises
+ * internes), pour décider AVANT d'appeler le modèle. Le vrai garde-fou de dépense reste le coût RÉEL cumulé, relu avant
+ * chaque étape, et `verifierPlafonds` (plafond par page et par mois, plafond du mois).
+ */
+export const COUT_ETAPE_ESTIME_USD = 1.0;
 /** Une préparation « en cours » plus vieille que cela est tenue pour perdue (même ordre que `EXAMEN_PERIME_APRES_MIN`). */
 export const CHEF_PERIME_APRES_MIN = 30;
 /** Après ce délai sans publication, l'apporteur lit « un dernier regard de l'équipe d'Axion-IA.com ». */
