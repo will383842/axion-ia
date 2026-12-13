@@ -374,7 +374,7 @@ Rapport structuré en trois niveaux de priorité :
     bodyMarkdownFr: `
 ## Q : Combien coûte un audit IA ?
 
-**R :** Un audit IA Axion-IA est **sur devis** : l'effort dépend de la taille de l'entreprise auditée, du nombre de directions couvertes, de la complexité des systèmes IA en place et des exigences de conformité réglementaire (AI Act, DORA pour le secteur financier). Parlons-en lors du rendez-vous gratuit de 45 minutes : il sert précisément à cadrer ce périmètre.
+**R :** Un audit IA Axion-IA est **sur devis** : l'effort dépend de la taille de l'entreprise auditée, du nombre de directions couvertes, de la complexité des systèmes IA en place et des exigences de conformité réglementaire (AI Act, DORA pour le secteur financier). Parlons-en lors d'un premier échange gratuit et sans engagement : il sert précisément à cadrer ce périmètre.
 
 ---
 

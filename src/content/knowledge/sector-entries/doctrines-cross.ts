@@ -382,7 +382,7 @@ Ce template permet d'estimer le ROI d'un audit IA avant de prendre la décision 
 | Poste | Valeur à renseigner | Exemple ETI 200 sal. |
 |---|---|---|
 | Durée de l'audit (jours) | [ ] jours | 5 jours |
-| **Coût de l'audit Axion-IA** | sur devis | sur devis (parlons-en lors du rendez-vous gratuit de 45 minutes) |
+| **Coût de l'audit Axion-IA** | sur devis | sur devis (parlons-en lors d'un premier échange gratuit et sans engagement) |
 | Coût interne (temps équipe client) | [ ] jours × salaire chargé | 3 j × 500 € = 1 500 € |
 | **Investissement total** | **[ ]** | **[coût de l'audit] + 1 500 €** |
 
