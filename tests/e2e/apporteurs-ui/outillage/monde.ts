@@ -99,6 +99,10 @@ async function apporteur(): Promise<unknown> {
       iban: encryptPii(String(a["iban"] ?? "FR7630006000011234567890189"))!,
       // Sans téléphone, « Mon compte bancaire » se présente en « Changer de compte » (rappel impossible).
       ...(a["telephone"] ? { telephone: encryptPii(String(a["telephone"]))! } : {}),
+      // Dossier d'ESSAI posé par l'équipe : note interne commençant par « ESSAI recette » (« voir en tant que »).
+      ...(a["essai"] === true
+        ? { noteInterne: "ESSAI recette 12/12/2026 : dossier fictif du bac à sable" }
+        : {}),
       ...(statutDemande === "dossier_en_cours"
         ? {}
         : {
@@ -564,6 +568,100 @@ async function main(): Promise<void> {
         select: { id: true },
       });
       sortie = { id: p.id };
+      break;
+    }
+    case "email-demande": {
+      // Une demande de changement d'adresse e-mail FICTIVE, posée directement en base locale, avec ses vrais
+      // liens signés (chemins seulement : `SITE_URL` vise la production, jamais ouvert). `statut` :
+      // « a_confirmer » (défaut) ou « confirmee » (la fiche porte alors DÉJÀ la nouvelle adresse).
+      // `ageMs` : âge de la demande (a_confirmer) ou de la confirmation (confirmee).
+      const { lienConfirmerChangementEmail, lienOpposerChangementEmail } =
+        await import("@/features/apporteurs-reseau/jeton-changement-email");
+      const apporteurId = String(a["apporteurId"]);
+      const statut = a["statut"] === "confirmee" ? "confirmee" : "a_confirmer";
+      const age = Number(a["ageMs"] ?? 0);
+      const nouvelle = String(a["nouvelle"]).trim().toLowerCase();
+      if (!nouvelle.endsWith("@exemple.invalid"))
+        throw new Error("adresse hors @exemple.invalid : refus");
+      const fiche = await prisma.apporteurReseau.findUniqueOrThrow({
+        where: { id: apporteurId },
+        select: { email: true, emailHash: true },
+      });
+      const ancienne = decryptPii(fiche.email)!;
+      const ancienHash = fiche.emailHash!;
+      const nouvelHash = hashEmailForLookup(nouvelle)!;
+      const id = randomUUID();
+      const maintenant = Date.now();
+      const demandeeAt = new Date(
+        statut === "confirmee" ? maintenant - age - 60_000 : maintenant - age,
+      );
+      const masque = (x: string): string => `${x.slice(0, 1)}***@${x.split("@")[1]}`;
+      await prisma.apporteurChangementEmail.create({
+        data: {
+          id,
+          apporteurId,
+          statut,
+          origine: "espace",
+          ancienEmail: encryptPii(ancienne, {
+            aad: `changement-email:${id}:ancien`,
+            cleExigee: true,
+          })!,
+          nouvelEmail: encryptPii(nouvelle, {
+            aad: `changement-email:${id}:nouvel`,
+            cleExigee: true,
+          })!,
+          ancienEmailHash: ancienHash,
+          nouvelEmailHash: nouvelHash,
+          ancienMasque: masque(ancienne),
+          nouveauMasque: masque(nouvelle),
+          demandeeAt,
+          ...(statut === "confirmee" ? { confirmeeAt: new Date(maintenant - age) } : {}),
+        },
+      });
+      if (statut === "confirmee") {
+        await prisma.apporteurReseau.update({
+          where: { id: apporteurId },
+          data: { email: encryptPii(nouvelle)!, emailHash: nouvelHash },
+        });
+      }
+      const empreintes = {
+        demandeId: id,
+        apporteurId,
+        ancienEmailHash: ancienHash,
+        nouvelEmailHash: nouvelHash,
+      };
+      const chemin = (u: string | null): string | null => (u === null ? null : new URL(u).pathname);
+      sortie = {
+        id,
+        lienConfirmer: chemin(lienConfirmerChangementEmail(empreintes, demandeeAt)),
+        lienOpposer: chemin(lienOpposerChangementEmail(empreintes)),
+      };
+      break;
+    }
+    case "email-etat": {
+      // Adresse déchiffrée de la fiche, `versionLien` et toutes les demandes de changement d'adresse.
+      const apporteurId = String(a["apporteurId"]);
+      const f = await prisma.apporteurReseau.findUniqueOrThrow({
+        where: { id: apporteurId },
+        select: { email: true, versionLien: true },
+      });
+      const lignes = await prisma.apporteurChangementEmail.findMany({
+        where: { apporteurId },
+        orderBy: { demandeeAt: "asc" },
+        select: {
+          id: true,
+          statut: true,
+          origine: true,
+          adresseDejaPrise: true,
+          nouveauMasque: true,
+          confirmeeAt: true,
+        },
+      });
+      sortie = {
+        email: decryptPii(f.email),
+        versionLien: f.versionLien,
+        demandes: lignes.map((l) => ({ ...l, confirmeeAt: l.confirmeeAt?.toISOString() ?? null })),
+      };
       break;
     }
     case "etat": {
