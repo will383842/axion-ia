@@ -28,7 +28,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { exporterCandidaturesPour } from "@/server/careers/candidature-rgpd";
 import { trouverDemandesPodcast } from "@/features/podcast-request/rgpd";
 import { exporterDemandesTour } from "@/features/tour-de-france/rgpd";
-import { decryptPii, decryptPiiObject } from "@/lib/pii-crypto";
+import { decryptPiiObject } from "@/lib/pii-crypto";
 import { CLE_IDENTITE, lireIdentiteDetails } from "@/server/contact/identite-contact";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -50,6 +50,7 @@ import { exporterFormateurIndependantPour } from "@/lib/rgpd-formateur-independa
 import { exporterAvisPour } from "@/lib/rgpd-avis";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { ipVisiteurOuNull } from "@/lib/client-ip";
+import { exporterReponsesEnvoyees, exporterReponsesRecues } from "@/lib/rgpd-echanges";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -630,16 +631,51 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // invitation d'apporteur, relevées dans la boîte Zoho : ce que NOUS en
   // gardons (date, objet, extrait). Par l'empreinte de l'expéditeur, posée à
   // l'enregistrement : c'est la clé que l'effacement utilise aussi.
-  const reponsesRecues = lookupHash
-    ? await ouAvertir(
-        "reponsesRecues",
-        prisma.submissionInboundReply.findMany({
-          where: { fromEmailHash: lookupHash },
-          orderBy: { receivedAt: "desc" },
-          select: { receivedAt: true, subject: true, excerpt: true, auto: true },
-        }),
-      )
-    : [];
+  // Lot L7 — la personne a droit au texte ENTIER de ses réponses (`corps_chiffre`,
+  // déchiffré) et à celles que nous lui avons envoyées (`submission_replies`).
+  // Lues par l'empreinte de l'expéditeur ET par les fiches de la personne.
+  const idsFiches = submissions.map((s) => s.id);
+  const reponsesRecuesLues = await ouAvertir(
+    "reponsesRecues",
+    prisma.submissionInboundReply.findMany({
+      where: {
+        OR: [
+          ...(lookupHash ? [{ fromEmailHash: lookupHash }] : []),
+          ...(idsFiches.length > 0 ? [{ submissionId: { in: idsFiches } }] : []),
+        ],
+      },
+      orderBy: { receivedAt: "desc" },
+      select: {
+        receivedAt: true,
+        subject: true,
+        excerpt: true,
+        corpsChiffre: true,
+        auto: true,
+        piecesJointes: true,
+      },
+    }),
+  );
+  const reponsesRecues = exporterReponsesRecues(reponsesRecuesLues);
+  avertissements.push(...reponsesRecues.avertissements);
+  const reponsesEnvoyees = exporterReponsesEnvoyees(
+    idsFiches.length > 0
+      ? await ouAvertir(
+          "reponsesEnvoyees",
+          prisma.submissionReply.findMany({
+            where: { submissionId: { in: idsFiches } },
+            orderBy: { repliedAt: "desc" },
+            select: {
+              repliedAt: true,
+              sentAt: true,
+              subject: true,
+              bodyText: true,
+              deliveryStatus: true,
+              internalNote: true,
+            },
+          }),
+        )
+      : [],
+  );
 
   return NextResponse.json({
     ok: true,
@@ -682,16 +718,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     /** Messages vous concernant en attente d'envoi ou de validation interne. */
     emailsEnAttente,
     /**
-     * Vos réponses par e-mail à notre invitation (réseau d'apporteurs) : ce que
-     * nous en conservons — la date, l'objet et un court extrait, jamais le
-     * message entier ni ses pièces jointes.
+     * Vos réponses par e-mail à nos messages : date, objet, extrait et TEXTE
+     * ENTIER déchiffré (pièces jointes : leur nombre seulement, elles ne sont
+     * pas copiées). Conservées tant que votre dossier existe, avec une revue au
+     * plus tard 3 ans après le dernier échange ; jamais supprimées automatiquement.
      */
-    reponsesRecues: reponsesRecues.map((r) => ({
-      recueLe: r.receivedAt,
-      objet: r.subject,
-      extrait: r.excerpt ? decryptPii(r.excerpt) : null,
-      reponseAutomatique: r.auto,
-    })),
+    reponsesRecues: reponsesRecues.reponses,
+    /** Les réponses que nous vous avons envoyées depuis la console : date, objet, texte, état. */
+    reponsesEnvoyees,
     candidatures: candidatures.candidatures,
     /** Demandes de tournage de podcast deposees via le formulaire public. */
     podcast: podcast.demandes,
