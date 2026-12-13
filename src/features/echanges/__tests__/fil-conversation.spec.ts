@@ -228,15 +228,31 @@ function creerPrisma(f: Faux) {
     },
     emailZohoEnvoye: { findMany: vi.fn(async () => f.zoho ?? []) },
     submissionInboundReply: {
-      findMany: vi.fn(async (a: { select: Record<string, boolean> }) => {
-        if (f.erreurRecues) throw f.erreurRecues;
-        if (f.ancienneSeulement && a.select["corpsChiffre"]) {
-          throw Object.assign(new Error("colonne"), { code: "P2022" });
-        }
-        return f.recues.map((l) =>
-          a.select["corpsChiffre"] ? l : { ...l, corpsChiffre: undefined, rattachement: undefined },
-        );
-      }),
+      findMany: vi.fn(
+        async (a: {
+          select: Record<string, boolean>;
+          orderBy?: { receivedAt: "asc" | "desc" };
+          take?: number;
+        }) => {
+          if (f.erreurRecues) throw f.erreurRecues;
+          if (f.ancienneSeulement && a.select["corpsChiffre"]) {
+            throw Object.assign(new Error("colonne"), { code: "P2022" });
+          }
+          // Comme la base : tri demandé, puis plafond.
+          const sens = a.orderBy?.receivedAt === "desc" ? -1 : 1;
+          const triees = [...f.recues].sort(
+            (x, y) =>
+              sens * ((x["receivedAt"] as Date).getTime() - (y["receivedAt"] as Date).getTime()),
+          );
+          return triees
+            .slice(0, a.take ?? triees.length)
+            .map((l) =>
+              a.select["corpsChiffre"]
+                ? l
+                : { ...l, corpsChiffre: undefined, rattachement: undefined },
+            );
+        },
+      ),
     },
   };
 }
@@ -278,6 +294,25 @@ describe("lireFilConversation", () => {
     expect(recue.lienZoho).toMatch(/^https:\/\/mail\.zoho\./);
     expect(fil.entrees.find((e) => e.source === "console")!.recue).toBe(true);
     expect(filAReponseRecue(fil)).toBe(true);
+  });
+
+  it("🔴 plus de 200 réponses reçues : le plafond coupe les plus anciennes, jamais la dernière (L5b2)", async () => {
+    const recues = Array.from({ length: 205 }, (_, i) =>
+      ligneRecue({
+        id: `ir${i}`,
+        zohoMessageId: `zm${i}`,
+        receivedAt: new Date(Date.parse("2026-12-03T00:00:00Z") + i * 60_000),
+      }),
+    );
+    h.prisma = creerPrisma({ recues });
+    const fil = await lireFilConversation("s1", { voitCorps: true });
+    const recuesDuFil = fil.entrees.filter((e) => e.source === "recues");
+    expect(recuesDuFil).toHaveLength(200);
+    // La plus récente est là, la plus ancienne est partie, et l'ordre reste du plus ancien au plus récent.
+    expect(recuesDuFil.some((e) => e.cle === "recue:ir204")).toBe(true);
+    expect(recuesDuFil.some((e) => e.cle === "recue:ir0")).toBe(false);
+    expect(recuesDuFil[0]!.cle).toBe("recue:ir5");
+    expect(recuesDuFil[199]!.cle).toBe("recue:ir204");
   });
 
   it("une réponse venue d'une autre adresse est marquée « autre expéditeur »", async () => {

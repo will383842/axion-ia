@@ -85,6 +85,8 @@ describe("telegramGroupFor", () => {
         "QUOTE_REQUEST_RECEIVED",
         // L4b : alerte de livraison, SANS donnée personnelle (gabarit allégé, voir plus bas).
         "REPONSE_NON_REMISE",
+        // L5c : réponse reçue d'une personne, SANS donnée personnelle (même gabarit allégé).
+        "CONTACT_REPLIED",
       ].sort(),
     );
   });

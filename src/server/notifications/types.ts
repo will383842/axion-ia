@@ -804,6 +804,25 @@ export type NotificationEvent =
         /** Date de réception de la demande (ISO 8601). */
         recueLe?: string;
       };
+    }
+  // === Réponse reçue d'une personne qui a écrit par le site (lot L5c, 2026-12) ===
+  //
+  // 🔴 AUCUNE DONNÉE PERSONNELLE DANS CE PAYLOAD : ni nom, ni initiale, ni adresse, ni objet, ni
+  // extrait. Un identifiant de demande (lien console), un libellé de catalogue (« Audit IA »),
+  // l'état commercial (Prospect / Client) et deux dates. Le message se lit dans la console.
+  | {
+      category: "CONTACT_REPLIED";
+      payload: {
+        submissionId: string;
+        /** Libellé de catalogue du type de demande (jamais un champ saisi). */
+        typeDemande?: string;
+        /** Date de réception de la demande (ISO 8601). */
+        recueLe?: string;
+        /** Date de réception de la réponse (ISO 8601). */
+        receivedAt: string;
+        /** Prospect tant qu'aucun devis n'est accepté. */
+        etat: "prospect" | "client";
+      };
     };
 
 /**

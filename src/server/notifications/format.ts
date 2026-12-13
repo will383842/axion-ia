@@ -139,6 +139,7 @@ const TITLES: Record<NotificationCategory, string> = {
   CRM_SYNC_ALERT: "Synchro CRM — anomalie",
   DATA_INCIDENT_ALERT: "Délai CNIL de 72 h",
   REPONSE_NON_REMISE: "Une réponse n'est pas arrivée",
+  CONTACT_REPLIED: "Nouvelle réponse d'une personne",
 };
 
 /**
@@ -1005,6 +1006,10 @@ function formatBody(event: NotificationEvent): string {
       return lignesReponseNonRemise(event.payload)
         .map((l) => escapeMarkdownV2(l))
         .join("\n");
+    case "CONTACT_REPLIED":
+      return lignesContactReplied(event.payload)
+        .map((l) => escapeMarkdownV2(l))
+        .join("\n");
   }
 }
 
@@ -1058,6 +1063,27 @@ export function lignesReponseNonRemise(
     envoyee
       ? `Réponse partie le ${jourMoisParis(envoyee)} à ${heureParis(envoyee)} : ${phrase}`
       : `Réponse : ${phrase}`,
+    `Ouvrir : ${lienConsole(`contacts/messages/${p.submissionId}`)}#echanges`,
+  ];
+}
+
+/**
+ * Les lignes (texte brut) de l'alerte « réponse reçue d'une personne » (lot L5c) : type de demande
+ * de catalogue, état commercial, date et heure de la réponse, lien console. Le titre (« Nouvelle
+ * réponse d'une personne ») vient de l'en-tête du message.
+ * 🔴 Jamais de nom, d'initiale, d'adresse, d'objet ni d'extrait.
+ */
+export function lignesContactReplied(
+  p: Extract<NotificationEvent, { category: "CONTACT_REPLIED" }>["payload"],
+): string[] {
+  const recue = dateValide(p.recueLe);
+  const reponse = dateValide(p.receivedAt);
+  return [
+    `Demande : ${p.typeDemande ?? "non précisée"}${recue ? `, reçue le ${jourMoisParis(recue)}` : ""}`,
+    p.etat === "client" ? "Client" : "Prospect",
+    reponse
+      ? `Réponse reçue le ${jourMoisParis(reponse)} à ${heureParis(reponse)}`
+      : "Réponse reçue",
     `Ouvrir : ${lienConsole(`contacts/messages/${p.submissionId}`)}#echanges`,
   ];
 }
