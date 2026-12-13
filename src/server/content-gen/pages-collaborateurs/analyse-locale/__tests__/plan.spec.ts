@@ -125,6 +125,14 @@ describe("validerPlan : formation en dernier", () => {
     });
     expect(avec("formation ia pme")).toEqual({ ok: false, code: "formation_non_justifiee" });
   });
+  it("rejette « former des equipes ia » et les formes conjuguées", () => {
+    for (const k of ["former des equipes ia", "formez vos equipes ia", "equipes formees ia"]) {
+      expect(avec(k, [])).toEqual({ ok: false, code: "formation_non_justifiee" });
+    }
+  });
+  it("accepte « transformation ia pme » (mot entier seulement)", () => {
+    expect(avec("transformation ia pme", []).ok).toBe(true);
+  });
   it("accepte « journee ia entreprise »", () => {
     expect(avec("journee ia entreprise", []).ok).toBe(true);
   });

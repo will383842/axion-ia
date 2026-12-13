@@ -50,6 +50,9 @@ describe("consigne de l'analyste local", () => {
     expect(CONSIGNE_ANALYSE_V2).not.toContain("formation ia pme");
     expect(CONSIGNE_ANALYSE_V2).toContain("journee ia entreprise");
     expect(CONSIGNE_ANALYSE_V2).toContain("ORDRE DE PRIORITÉ DES SUJETS");
+    expect(createHash("sha256").update(CONSIGNE_ANALYSE_V2).digest("hex")).toBe(
+      "5e644c5a7ca1300a3dfda973433c4dda68f383dcce8cdab38a59d7a37aa2e757",
+    );
     expect(CONSIGNE_ANALYSE_V2).toContain("JAMAIS le mot « formation »");
     expect(CONSIGNE_ANALYSE_V2.indexOf("la Journée IA")).toBeLessThan(
       CONSIGNE_ANALYSE_V2.indexOf("la formation, en dernier"),

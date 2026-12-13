@@ -339,7 +339,13 @@ export async function executerAnalyseLocale(
       prisDepartement: memoire.departement.map((p) => p.motsCles.slice(0, 1)),
       grenobleAutorise: /^grenoble$/i.test(ville ?? ""),
       nomsConnus,
-      textesPersonne: [...Object.values(brutes), ...secteurs, ...typesEntreprises],
+      textesPersonne: [
+        ...Object.values(brutes),
+        ...secteurs,
+        ...typesEntreprises,
+        m.jobTitle ?? "",
+        m.bioMd ?? "",
+      ],
     };
 
     // 4. appels au modèle : ESSAIS_MAX au plus (garde-fou anti-boucle), coût relevé à chaque appel

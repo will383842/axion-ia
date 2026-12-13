@@ -99,7 +99,12 @@ export interface ContexteValidation {
   textesPersonne?: ReadonlyArray<string>;
 }
 
-const FORMATION = /\bform(?:ation|ations|er|ateur|atrice)s?\b/;
+/**
+ * Mots entiers de la famille « formation » (texte normalisé, sans accent) : formation(s), formateur(s),
+ * formatrice(s), former, formez, formons, forment, formant, forme(s) / formé(e)(s). `\b` laisse passer
+ * « transformation ». Seul le PREMIER mot-clé est contrôlé, volontairement : les suivants peuvent parler de formation.
+ */
+const FORMATION = /\b(?:form(?:ations?|ateurs?|atrices?|er|ez|ons|ent|ant|ees?|es?)|former)\b/;
 const aFormation = (s: string): boolean => FORMATION.test(normaliser(s));
 
 /** Vrai si tous les mots d'un nom connu (3 lettres au moins au total) figurent dans le texte. */

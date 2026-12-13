@@ -5,6 +5,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/server/equipe/textes/plafonds", () => ({ enregistrerCout }));
 vi.mock("@/server/equipe/interrupteurs", () => ({ interrupteurEquipeActif: vi.fn() }));
 
+import { CONSIGNE_ANALYSE_V2 } from "../consigne";
 import { ErreurModele } from "../../appel-modele";
 import {
   executerAnalyseLocale,
@@ -138,6 +139,14 @@ describe("executerAnalyseLocale", () => {
       essais: 1,
     });
     expect(enregistrerCout).toHaveBeenCalledTimes(1);
+    // v2 : consigne envoyée en `systeme`, version enregistrée
+    expect((f.appeler.mock.calls[0] as unknown as [{ systeme: string }])[0].systeme).toBe(
+      CONSIGNE_ANALYSE_V2,
+    );
+    expect(
+      (f.tx.teamPageAmelioration.update.mock.calls[0]![0] as { data: { versionConsigne: string } })
+        .data.versionConsigne,
+    ).toBe("pc-analyse-locale-v2");
     expect(JSON.stringify(f.tx.teamMemberEvent.create.mock.calls)).not.toMatch(
       /commerces|artisans/,
     );
@@ -189,6 +198,28 @@ describe("executerAnalyseLocale", () => {
     f.db.teamPageAmelioration.updateMany.mockResolvedValue({ count: 0 });
     expect(await executerAnalyseLocale("a1", f.deps)).toBe("ignoree");
     expect(f.appeler).not.toHaveBeenCalled();
+  });
+});
+
+describe("textesPersonne (intitulé et présentation)", () => {
+  it("un intitulé « Formatrice IA » autorise « formation » en premier mot-clé ; sans lui, refus", async () => {
+    const plan = JSON.stringify({
+      ...PLAN,
+      motsCles: ["formation ia commerces", PLAN.motsCles[1]],
+    });
+    const sans = fabrique({ reponses: [plan, plan] });
+    expect(await executerAnalyseLocale("a1", sans.deps)).toBe("repli");
+    const avec = fabrique({ reponses: [plan] });
+    (avec.db.teamMember.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      id: "m1",
+      citySlug: null,
+      departmentCode: "69",
+      afficherVille: false,
+      jobTitle: "Formatrice IA",
+      bioMd: "",
+      categoryAnswers: { categorie: { secteur_1_nom: "Commerce" } },
+    });
+    expect(await executerAnalyseLocale("a1", avec.deps)).toBe("terminee");
   });
 });
 
