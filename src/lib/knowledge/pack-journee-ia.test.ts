@@ -515,6 +515,7 @@ describe("porte de doctrine alignée sur le site (pack du 25/11/2026)", () => {
   it("accepte la parenthèse de déduction et micro-forfait, mais refuse hébergement, frais et forfait déplacement", () => {
     expect(accepte("Si vous signez, dans les 60 jours, un devis de mise en place d'une automatisation recommandée dans votre rapport, et que son prix atteint au moins 5 000 € HT (hors abonnements, hébergement et maintenance), les 1 490 € HT de la journée sont déduits de ce devis. Une seule fois.")).toBe(true);
     expect(accepte("Un micro-forfait de crédits d’IA est compris la première année.")).toBe(true);
+    expect(accepte("Un micro-forfait s'ajoute.")).toBe(false);
     for (const t of ["Hébergement compris.", "Les frais de déplacement sont inclus.", "Un forfait déplacement est ajouté."]) {
       expect(accepte(t), t).toBe(false);
     }

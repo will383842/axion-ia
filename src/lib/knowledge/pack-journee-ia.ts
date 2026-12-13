@@ -236,7 +236,7 @@ function reglesDuPack(texte: string): string[] {
   // Exemption étroite : la parenthèse exacte de la règle de déduction et « micro-forfait » (Bras droit IA).
   const texteLieu = texte
     .replace(/\(hors abonnements, h[ée]bergement et maintenance\)/giu, " ")
-    .replace(/micro-forfait/giu, " ");
+    .replace(/micro-forfait de crédits d[’']IA/giu, " ");
   if (DEPLACEMENT_ET_ANNEXES.test(texteLieu) || presenceLocale(texte) || REGION_AURA.test(texte))
     raisons.push(
       "lieu : seule formule admise « dans vos locaux, partout en France » (frais, distance, hébergement, repas, région : CGV)",
