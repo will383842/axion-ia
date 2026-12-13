@@ -17,7 +17,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("@/server/notifications", () => ({ notify: h.notify }));
 
-import { passerReponsesContacts } from "../reponses-entrantes-contact";
+import { ALERTES_MAX_PAR_PASSAGE, passerReponsesContacts } from "../reponses-entrantes-contact";
 
 const CLE_PII = "ab".repeat(32);
 const ALLUME = { CONTACTS_REPONSES_RECUES_ENABLED: "true" };
@@ -361,5 +361,26 @@ describe("rattrapage et pannes", () => {
     const second = await passer(c);
     expect(second.alertes).toBe(1);
     expect(etat.lignes[0]!["notifieLe"]).toEqual(MAINTENANT);
+  });
+
+  it("plafond horaire du hub (rateLimited) : alerte non partie, réservation levée, renvoyée ensuite", async () => {
+    etat.demandes.push(demande());
+    h.notify.mockResolvedValueOnce({ ok: true, rateLimited: true, channels: {} });
+    const c = client({ inbox: [message({ messageId: "m1" })] });
+    const premier = await passer(c);
+    expect(premier.alertes).toBeUndefined();
+    expect(etat.lignes[0]!["notifieLe"]).toBeNull();
+    const second = await passer(c);
+    expect(second.alertes).toBe(1);
+    expect(etat.lignes[0]!["notifieLe"]).toEqual(MAINTENANT);
+  });
+
+  it("au plus ALERTES_MAX_PAR_PASSAGE alertes lues par passage (plafond horaire du hub)", async () => {
+    etat.demandes.push(demande());
+    await passer(client({ inbox: [message({ messageId: "m1" })] }));
+    const appels = (h.prisma as ReturnType<typeof creerPrisma>).submissionInboundReply.findMany.mock
+      .calls as unknown as Array<[{ take?: number }]>;
+    expect(appels.some((x) => x[0].take === ALERTES_MAX_PAR_PASSAGE)).toBe(true);
+    expect(ALERTES_MAX_PAR_PASSAGE).toBeLessThanOrEqual(15);
   });
 });

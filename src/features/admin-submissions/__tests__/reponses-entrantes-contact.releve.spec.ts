@@ -20,6 +20,7 @@ vi.mock("@/lib/prisma", () => ({
 import {
   CLE_CURSEUR,
   CLE_ECHECS,
+  ECHECS_DUREE_MIN_MS,
   ECHECS_MAX_PAR_MESSAGE,
   LECTURES_ENTETES_INCONNUS_MAX,
   passerReponsesContacts,
@@ -728,7 +729,7 @@ describe("🔴 L5b2 : curseur et fenêtre tronquée", () => {
 describe("🔴 L5b2 : un message qui échoue toujours ne bloque pas le curseur", () => {
   const panne = () => new ErreurZohoMail("panne", 500);
 
-  it("(b) les premiers échecs retiennent le curseur et sont comptés ; au plafond, le curseur avance", async () => {
+  it("(b) les premiers échecs retiennent le curseur et sont comptés ; au plafond ET après 24 h, le curseur avance", async () => {
     etat.demandes.push(demandeContact("s1"));
     const { c } = client({
       inbox: [message({ messageId: "m1" })],
@@ -740,14 +741,50 @@ describe("🔴 L5b2 : un message qui échoue toujours ne bloque pas le curseur",
       expect(etat.curseur).toBeNull();
       expect(etat.echecs?.messages["m1"]?.n).toBe(i);
     }
-    const dernier = await passerReponsesContacts({
-      client: c,
-      maintenant: MAINTENANT,
-      env: ALLUME,
-    });
+    const plusTard = new Date(MAINTENANT.getTime() + ECHECS_DUREE_MIN_MS + 1000);
+    const dernier = await passerReponsesContacts({ client: c, maintenant: plusTard, env: ALLUME });
     expect(dernier.erreurs).toBe(0);
     expect(dernier.abandonnes).toBe(1);
     expect(etat.lignes).toHaveLength(0);
+    expect(etat.curseur?.depuis).toBe(plusTard.toISOString());
+  });
+
+  it("(b) 5 passages (et plus) en panne de Zoho en moins de 24 h : rien n'est abandonné", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    const { c } = client({
+      inbox: [message({ messageId: "m1" })],
+      contenu: () => panne(),
+    });
+    for (let i = 1; i <= ECHECS_MAX_PAR_MESSAGE + 3; i++) {
+      const r = await passerReponsesContacts({
+        client: c,
+        maintenant: new Date(MAINTENANT.getTime() + i * 15 * 60 * 1000),
+        env: ALLUME,
+      });
+      expect(r.erreurs).toBe(1);
+      expect(r.abandonnes).toBeUndefined();
+      expect(etat.curseur).toBeNull();
+    }
+    expect(etat.echecs?.messages["m1"]?.n).toBe(ECHECS_MAX_PAR_MESSAGE + 3);
+  });
+
+  it("(b) même message en échec depuis plus de 24 h : abandonné et compté", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    etat.echecs = {
+      messages: {
+        m1: {
+          n: ECHECS_MAX_PAR_MESSAGE + 2,
+          a: new Date(MAINTENANT.getTime() - ECHECS_DUREE_MIN_MS - 1000).toISOString(),
+        },
+      },
+    };
+    const { c } = client({
+      inbox: [message({ messageId: "m1" })],
+      contenu: () => panne(),
+    });
+    const r = await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(r.abandonnes).toBe(1);
+    expect(r.erreurs).toBe(0);
     expect(etat.curseur?.depuis).toBe(MAINTENANT.toISOString());
   });
 
@@ -769,7 +806,12 @@ describe("🔴 L5b2 : un message qui échoue toujours ne bloque pas le curseur",
   it("(b) un message qui échoue ne retient pas un autre : seul LUI compte ses échecs", async () => {
     etat.demandes.push(demandeContact("s1"));
     etat.echecs = {
-      messages: { m1: { n: ECHECS_MAX_PAR_MESSAGE - 1, a: MAINTENANT.toISOString() } },
+      messages: {
+        m1: {
+          n: ECHECS_MAX_PAR_MESSAGE - 1,
+          a: new Date(MAINTENANT.getTime() - ECHECS_DUREE_MIN_MS - 1000).toISOString(),
+        },
+      },
     };
     const { c } = client({
       inbox: [message({ messageId: "m1" }), message({ messageId: "m2" })],

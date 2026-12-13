@@ -135,10 +135,12 @@ export const CLE_ECHECS = "contacts.reponses-entrantes.echecs";
  * indéfiniment. Il reste dans Zoho et il est dit dans le compte rendu (`abandonnes`).
  */
 export const ECHECS_MAX_PAR_MESSAGE = 5;
+/** Un message n'est abandonné que s'il échoue depuis au moins cette durée (une panne passagère de Zoho ne suffit pas). */
+export const ECHECS_DUREE_MIN_MS = 24 * 60 * 60 * 1000;
 /** Une alerte Telegram n'est faite que pour une réponse reçue il y a moins de 24 h. */
 export const ALERTE_FENETRE_MS = 24 * 60 * 60 * 1000;
 /** Alertes envoyées par passage au plus (ceinture contre un rattrapage massif). */
-export const ALERTES_MAX_PAR_PASSAGE = 50;
+export const ALERTES_MAX_PAR_PASSAGE = 15;
 
 // ── Rattachement : fonction PURE ─────────────────────────────────────────────
 
@@ -151,7 +153,10 @@ export interface DemandeCandidate {
 }
 
 export type RaisonSansRattachement =
-  "aucune-demande" | "demande-posterieure" | "apporteur" | "ecartee";
+  | "aucune-demande"
+  | "demande-posterieure"
+  | "apporteur"
+  | "ecartee";
 
 export type Rattachement =
   | { readonly mode: "entete"; readonly submissionId: string; readonly reponseAId: string }
@@ -395,6 +400,10 @@ function echecAbandonne(ctx: ContextePassage, messageId: string, maintenant: Dat
   ctx.echecs.set(messageId, { n, a: avant?.a ?? maintenant.toISOString() });
   ctx.modifie = true;
   if (n < ECHECS_MAX_PAR_MESSAGE) return false;
+  const premier = Date.parse(avant?.a ?? "");
+  // Moins de 24 h depuis le premier échec : probablement une panne passagère, on continue de retenir.
+  if (Number.isFinite(premier) && maintenant.getTime() - premier < ECHECS_DUREE_MIN_MS)
+    return false;
   ctx.abandonnes += 1;
   console.warn(
     `[reponses-contacts] un message échoue depuis ${n} passages : il ne retient plus le curseur (laissé dans Zoho).`,
@@ -938,7 +947,8 @@ export async function alerterReponsesRecues(maintenant: Date): Promise<number> {
           dedupKey: `contact-replied:${l.id}`,
           dedupTtlSec: 24 * 60 * 60,
         });
-        ok = resultat.ok !== false;
+        // Plafond horaire du hub atteint : l'alerte n'est PAS partie, on la reprendra au passage suivant.
+        ok = resultat.ok !== false && resultat.rateLimited !== true;
       } catch (e) {
         console.warn(`[reponses-contacts] alerte non envoyée (${nomErreurNeutre(e)}).`);
       }
@@ -946,16 +956,29 @@ export async function alerterReponsesRecues(maintenant: Date): Promise<number> {
         envoyees += 1;
       } else {
         // Non envoyée : la réservation est levée, le prochain passage réessaie (dans les 24 h).
-        await prisma.submissionInboundReply.updateMany({
-          where: { id: l.id },
-          data: { notifieLe: null },
-        });
+        await leverReservation(l.id);
       }
     } catch (e) {
       console.warn(`[reponses-contacts] alerte impossible (${nomErreurNeutre(e)}).`);
     }
   }
   return envoyees;
+}
+
+/** Lève la réservation d'une alerte non partie ; un nouvel essai, puis un journal neutre (sans identifiant). */
+async function leverReservation(id: string): Promise<void> {
+  for (let essai = 1; essai <= 2; essai++) {
+    try {
+      await prisma.submissionInboundReply.updateMany({ where: { id }, data: { notifieLe: null } });
+      return;
+    } catch (e) {
+      if (essai === 2) {
+        console.warn(
+          `[reponses-contacts] réservation d'une alerte non levée après 2 essais (${nomErreurNeutre(e)}) : cette alerte ne sera pas renvoyée.`,
+        );
+      }
+    }
+  }
 }
 
 /** « client » seulement si la fiche prospect est devenue cliente (devis accepté) ; sinon « prospect ». */
