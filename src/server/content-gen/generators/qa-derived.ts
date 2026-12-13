@@ -121,9 +121,7 @@ export const qaDerivedGenerator: Generator = {
   async generate(input: GeneratorBaseInput): Promise<GeneratorOutput> {
     if (!input.primaryKeyword) {
       // Échec déterministe : un rejeu BullMQ donnerait le même résultat → non rejouable.
-      throw new UnrecoverableError(
-        "qa_derived requires primaryKeyword (= la question principale)",
-      );
+      throw new UnrecoverableError("qa_derived requires primaryKeyword (= la question principale)");
     }
 
     const question = input.primaryKeyword;

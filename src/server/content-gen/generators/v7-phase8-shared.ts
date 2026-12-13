@@ -113,8 +113,7 @@ export function composerSystemPromptPhase8(
  * Jargon interne / promesse d'un outil inexistant (ex. « calculateur interactif
  * arrive Session 12+ ») : interdit sur une page publique.
  */
-const PROMESSE_OUTIL_FUTUR_RE =
-  /Session\s*\d+|arrive\s+Session|calculateur\s+interactif\s+arrive/i;
+const PROMESSE_OUTIL_FUTUR_RE = /Session\s*\d+|arrive\s+Session|calculateur\s+interactif\s+arrive/i;
 
 export function contientPromesseOutilFutur(texte: string): boolean {
   return PROMESSE_OUTIL_FUTUR_RE.test(texte);
@@ -123,8 +122,14 @@ export function contientPromesseOutilFutur(texte: string): boolean {
 /** Retire les phrases / paragraphes porteurs de la promesse (filet de sécurité). */
 export function retirerPromesseOutilFutur(html: string): string {
   return html
-    .replace(/<(p|li)[^>]*>[^<]*(?:Session\s*\d+|arrive\s+Session|calculateur\s+interactif\s+arrive)[^<]*<\/\1>/gi, "")
-    .replace(/[^.<>]*(?:Session\s*\d+|arrive\s+Session|calculateur\s+interactif\s+arrive)[^.<>]*\.?/gi, "");
+    .replace(
+      /<(p|li)[^>]*>[^<]*(?:Session\s*\d+|arrive\s+Session|calculateur\s+interactif\s+arrive)[^<]*<\/\1>/gi,
+      "",
+    )
+    .replace(
+      /[^.<>]*(?:Session\s*\d+|arrive\s+Session|calculateur\s+interactif\s+arrive)[^.<>]*\.?/gi,
+      "",
+    );
 }
 
 export interface V7Phase8GeneratorConfig {
