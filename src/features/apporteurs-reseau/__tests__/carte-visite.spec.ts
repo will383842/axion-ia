@@ -76,8 +76,8 @@ describe("textes", () => {
   const m = modeleCarte(identiteCarteDe(dossier()), ctx);
   const f = modeleCarte(identiteCarteDe(dossier()), { ...ctx, accord: "f" });
   it("mention m / f", () => {
-    expect(m.mention).toBe("Apporteur d'affaires indépendant");
-    expect(f.mention).toBe("Apporteuse d'affaires indépendante");
+    expect(m.mention).toBe("Collaborateur Axion-IA.com");
+    expect(f.mention).toBe("Collaboratrice Axion-IA.com");
   });
   it("« Axion-IA.com » en entier, jamais « Axion-IA » seul ; ni « ! », ni formule, ni lieu, ni somme", () => {
     const textes = Object.values(LIBELLES_CARTE).join(" ") + tout(m);
@@ -87,7 +87,7 @@ describe("textes", () => {
   });
   it("pastille du QR : « Ma page » si la page est en ligne, sinon « Axion-IA.com »", () => {
     expect(modeleCarte(identiteCarteDe(dossier()), { ...ctx, pageEnLigne: true }).libelleQr).toBe(
-      "Ma page",
+      "Ma page web",
     );
     expect(m.libelleQr).toBe("Axion-IA.com");
   });
@@ -139,4 +139,14 @@ describe("formaterTelephone", () => {
     ["+32 470 12 34 56", "+32 470 12 34 56"],
     ["", null],
   ])("%j → %j", (a, b) => expect(formaterTelephone(a)).toBe(b));
+});
+
+describe("monogramme de l'arche", () => {
+  it("l'initiale du prénom, en capitale ; jamais de photo", () => {
+    const m = modeleCarte(
+      { prenom: "élodie", nom: "Durand", telephone: null, email: "e@x.test" },
+      { palette: "neutre", accord: "f", pageEnLigne: false, urlQr: "https://axion-ia.com/c/x" },
+    );
+    expect(m.initiale).toBe("É");
+  });
 });

@@ -56,6 +56,11 @@ const PAYLOAD: Record<string, unknown> = {
   // E-mail 1 de changement de compte : exige https, l'hôte du site et le chemin de demande.
   lienConfirmer: `https://${new URL(SITE_URL).host}/apporteur/dossier/compte/demande/signature-a`,
   lienBloquer: `https://${new URL(SITE_URL).host}/apporteur/dossier/compte/demande/signature-b`,
+  // Changement d'adresse e-mail (plan 2026-12-12) : liens signés d'un chemin propre, et la boîte qui reçoit.
+  lienConfirmerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande/signature-a`,
+  lienOpposerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande/signature-b`,
+  pourAdresse: "ancienne",
+  nouveauMasque: "n***@exemple.invalid",
   contactName: "Jean Dupont",
   stagiairePrenomNom: "Marie Leroy",
   destinataireNom: "Sophie Martin",
@@ -238,6 +243,8 @@ const MOTIF_COMPTE =
   "section 12.3) : e-mail de sécurité dont l'objet doit dire clairement la situation. " +
   "Le début (« Votre demande de changement de compte… ») reste lisible une fois tronqué.";
 const OBJETS_HORS_BORNE: Record<string, string> = {
+  "apporteur-page-refusee":
+    "objet imposé par Will (« Votre page : elle n'a pas été retenue en l'état », 47 caractères)",
   "apporteur-compte-demande-bloquee": MOTIF_COMPTE,
   "apporteur-compte-refuse": MOTIF_COMPTE,
   "apporteur-compte-expire": MOTIF_COMPTE,

@@ -42,8 +42,8 @@ describe("mentionneJourneeIA", () => {
     "1&nbsp;490&nbsp;€ HT",
     "1 490 &euro;",
     "soit 1 788 € TTC",
-    "garantie de 4 470 €",
-    "Si les gains n’atteignent pas 3 fois le prix HT de la journée, vous êtes remboursé",
+    "remboursement sous 10 000 € de gains",
+    "Si les gains n’atteignent pas 10 000 € HT par an, la journée est remboursée",
     "journée d'intelligence artificielle",
     "Journée intelligence artificielle",
   ])("détecte aussi « %s »", (t) => {

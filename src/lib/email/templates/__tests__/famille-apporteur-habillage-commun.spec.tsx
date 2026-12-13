@@ -245,13 +245,14 @@ describe("réponse écrite à la main : candidat apporteur ou client", () => {
     expect(salutations).toEqual(["Bonjour Camille,"]);
   });
 
-  it("client : réponse inchangée (bouton d'appel, signature de cabinet, aucune opposition posée ici)", async () => {
+  it("client : lettre personnelle (bouton d'appel, signature de la charte, aucune opposition posée ici)", async () => {
     const r = await renderEmailTemplate("submission-reply", "fr", {
       subject: "Votre demande",
       bodyMarkdown: corps,
     });
     expect(r.text).toContain("Réserver un appel");
-    expect(r.text).toContain("cabinet IA opérationnel");
+    expect(r.text).toContain("Axion-IA.com, start-up française");
+    expect(r.text).not.toContain("cabinet IA opérationnel");
     expect(r.text).not.toContain("Fondateur");
   });
 });

@@ -29,6 +29,14 @@ import {
   type RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
 import {
+  lireIaGenerative,
+  type IaGenerative,
+} from "@/server/seo-pilotage/lecture-unique/ia-generative";
+import {
+  lireCalendrierGoogle,
+  type CalendrierGoogle,
+} from "@/server/seo-pilotage/lecture-unique/calendrier-google";
+import {
   lireRequeteProspect,
   type EstimationRequeteProspect,
 } from "@/server/seo-pilotage/lecture-unique/requete-prospect";
@@ -144,9 +152,17 @@ export async function chargerAujourdhui(
 
 /** Onglet « IA et Bing » : chaque source est lue séparément (`null` = illisible). Lecture seule. */
 export interface DonneesIaBing {
+  /** G7 : imports « IA générative » (Google) et « AI Performance » (Bing). */
+  readonly iaGenerative?: IaGenerative;
   readonly robots: RobotsIa | null;
   readonly bing: BingSemaines | null;
   readonly indexNow: IndexNowJours | null;
+}
+
+/** Onglet « Google » : calendrier des mises à jour et baisses expliquées. */
+export async function chargerCalendrierGoogle(): Promise<CalendrierGoogle> {
+  await requireAdmin();
+  return lireCalendrierGoogle(prisma, new Date());
 }
 
 /** Onglet « Google » : estimation requête → prospect (toujours « estimé », aucune donnée personnelle). */
@@ -173,10 +189,11 @@ export async function chargerObjectifs(): Promise<VueObjectifs> {
 export async function chargerIaBing(): Promise<DonneesIaBing> {
   await requireAdmin();
   const maintenant = new Date();
-  const [robots, bing, indexNow] = await Promise.all([
+  const [robots, bing, indexNow, iaGenerative] = await Promise.all([
     lireRobotsIa(prisma, maintenant),
     lireBingSemaines(prisma, maintenant),
     lireIndexNowJours(prisma, maintenant),
+    lireIaGenerative(prisma, maintenant),
   ]);
-  return { robots, bing, indexNow };
+  return { robots, bing, indexNow, iaGenerative };
 }

@@ -1,7 +1,7 @@
 // MISE EN LIGNE D'UNE PAGE DE COLLABORATEUR (PUB-1a), COMME UN VRAI UTILISATEUR DANS UN NAVIGATEUR.
 // DONNÉES ENTIÈREMENT FICTIVES — aucune requête vers la production, aucun envoi réel.
 //
-//   graine : fiche « à valider » (Camille, Lyon, 69), liée à un dossier fictif, photo validée, accord v2 ;
+//   graine : fiche « à valider » (Ombeline, Lyon, 69), liée à un dossier fictif, photo validée, accord v2 ;
 //   console : « Valider et mettre en ligne » ;
 //   public : la page répond 200, robots `index` (pas `noindex`), plan du site, liste et carte la montrent.
 //
@@ -18,7 +18,10 @@ import { ADMIN_PREFIX, baseSemeeAttendue, loginAsAdmin } from "./fixtures/admin-
 
 const prisma = new PrismaClient();
 
-const SLUG = "camille-lyon";
+// Prénom propre à ce spec : « Camille » est aussi semé par 16.7 (apporteurs-ui) et equipe-examen, dans la même
+// tranche ; la liste « À valider » (updatedAt croissant) mettait leur fiche avant celle-ci.
+const PRENOM = "Ombeline";
+const SLUG = "ombeline-lyon";
 /** 32 caractères hexadécimaux : la route photo refuse tout autre jeton (404). */
 const JETON = randomUUID().replaceAll("-", "");
 const ACCORD_V2 = "team-publication-apporteur-v2";
@@ -81,9 +84,9 @@ async function semer(): Promise<void> {
   }
   const dossier = await prisma.apporteurReseau.create({
     data: {
-      prenom: "Camille",
+      prenom: PRENOM,
       nom: "Exemplaire",
-      email: `camille.pub1a.${Date.now()}@exemple.invalid`,
+      email: `ombeline.pub1a.${Date.now()}@exemple.invalid`,
       emailHash: randomUUID().replaceAll("-", "").padEnd(64, "0"),
     },
     select: { id: true },
@@ -111,7 +114,7 @@ async function semer(): Promise<void> {
       slug: SLUG,
       category: "apporteur",
       status: "a_valider",
-      firstName: "Camille",
+      firstName: PRENOM,
       jobTitle: "Je fais connaître Axion-IA.com aux dirigeants de PME",
       bioMd: texte(320),
       languages: ["français"],
@@ -214,7 +217,7 @@ test.describe("mise en ligne d'une page de collaborateur", () => {
     await page.goto(`/fr/${ADMIN_PREFIX}/collaborateurs/a-valider`, {
       waitUntil: "domcontentloaded",
     });
-    const fiche = page.locator("article").filter({ hasText: "Camille" }).first();
+    const fiche = page.locator("article").filter({ hasText: PRENOM });
     await expect(fiche).toBeVisible();
     await fiche.getByRole("button", { name: "Valider et mettre en ligne" }).click();
     // Le message de succès disparaît quand la liste « À valider » se recharge (la fiche en sort) : la preuve

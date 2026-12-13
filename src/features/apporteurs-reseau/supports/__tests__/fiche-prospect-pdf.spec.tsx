@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
@@ -10,7 +10,9 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { PALETTES_CARTE } from "../../carte-visite-palettes";
-import { ficheJourneeIa } from "../fiches/journee-ia";
+import { ficheAudit } from "../fiches/audit";
+import { ficheFormation } from "../fiches/formation";
+import { ficheLoiIa } from "../fiches/loi-ia";
 import { ficheServices } from "../fiches/services";
 import {
   IDENTITE_FICHE,
@@ -53,7 +55,13 @@ const PALETTES = [
   ["collaboratrice", "f"],
   ["collaborateur", "m"],
 ] as const;
-const textes = () => [ficheJourneeIa("09/12/2026"), ficheServices()];
+const textes = () => [
+  ficheServices(),
+  ficheServices(),
+  ficheFormation(),
+  ficheAudit(),
+  ficheLoiIa(),
+];
 const nbPages = (b: Buffer) => b.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length ?? 0;
 const PT = 72 / 25.4;
 const SORTIES = ["imprimeur", "bureau"] as const;
@@ -75,7 +83,17 @@ const boite = (b: Buffer): [number, number] => {
   const m = /\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(b.toString("latin1"));
   return [Number(m?.[1]), Number(m?.[2])];
 };
-const SRC = readFileSync(join(__dirname, "../fiche-prospect-pdf.tsx"), "utf8");
+// Le gabarit est réparti en plusieurs fichiers (assemblage, briques, pages sur mesure) : les règles d'impression
+// valent pour tout le code de rendu.
+const FICHIERS_RENDU = [
+  "../fiche-prospect-pdf.tsx",
+  "../fiche-pdf-primitives.tsx",
+  "../aide-memoire-pdf.tsx",
+  ...readdirSync(join(__dirname, "../rendu"))
+    .filter((f) => f.endsWith(".tsx"))
+    .map((f) => `../rendu/${f}`),
+];
+const SRC = FICHIERS_RENDU.map((f) => readFileSync(join(__dirname, f), "utf8")).join("\n");
 
 describe("la fiche : une page, deux sorties, quelle que soit la personne", () => {
   it("constantes : fond perdu 3 mm, sécurité 5 mm, bord de contenu 8 mm", () => {
@@ -126,7 +144,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
   it("QR : le générateur reçoit l'adresse du modèle, en correction M (aucune adresse en dur)", async () => {
     const espion = vi.spyOn(QRCode, "create");
     try {
-      const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+      const m = modeleFiche(ficheServices(), IDENTITES.court, {
         palette: "neutre",
         accord: "m",
         urlQr: URL_QR,
@@ -154,7 +172,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
       }
   });
   it("sur fond foncé : mention, statut et libellé du QR à 9 pt gras au moins", () => {
-    expect(SRC).toMatch(/fontSize: 9,\s*color: C\.papier,\s*marginTop: mm\(2\)/);
+    expect(SRC).toMatch(/fontSize: 9,\s*color: C\.papier,\s*marginTop: mm\(/);
     expect(SRC).toMatch(
       /const style = \{ fontFamily: F\.sans, fontWeight: GRAS, fontSize: 9, color: C\.papier \}/,
     );
@@ -174,7 +192,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
     expect(IDENTITE_FICHE.braise).toBe("#ff5a1f"); // l'écran garde son code
     const en255 = (hex: string) =>
       [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",");
-    const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+    const m = modeleFiche(ficheServices(), IDENTITES.court, {
       palette: "neutre",
       accord: "m",
       urlQr: URL_QR,
@@ -250,7 +268,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
       for (const sortie of ["bureau", "imprimeur"] as const) {
         const dossier = mkdtempSync(join(tmpdir(), "fiche-"));
         try {
-          const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+          const m = modeleFiche(ficheServices(), IDENTITES.court, {
             palette: "neutre",
             accord: "m",
             urlQr: URL_QR,
@@ -316,7 +334,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
 
 describe("qualité d'impression : tout est vectoriel", () => {
   it("aucune image matricielle ; polices incorporées", async () => {
-    const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+    const m = modeleFiche(ficheServices(), IDENTITES.court, {
       palette: "neutre",
       accord: "m",
       urlQr: URL_QR,
@@ -327,7 +345,7 @@ describe("qualité d'impression : tout est vectoriel", () => {
     expect(tout).not.toMatch(/\/BaseFont\s*\/(?:Helvetica|Times|Courier)\b/);
   });
   it("le QR est dessiné en rectangles ; il encode urlCarte", async () => {
-    const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+    const m = modeleFiche(ficheServices(), IDENTITES.court, {
       palette: "neutre",
       accord: "m",
       urlQr: URL_QR,

@@ -45,7 +45,8 @@ describe("aucune adresse de console en clair", () => {
       if (sansHref(html).includes(TEMOIN)) fautifs.push(name);
     }
     expect(fautifs).toEqual([]);
-  });
+    // Tous les gabarits sont rendus à la suite : 5 s par défaut ne suffisent plus sous quatre forks.
+  }, 60_000);
 
   it.each(["candidature-commercial-recap", "apporteur-dossier-a-verifier"] as const)(
     "🔴 %s : le bouton porte l'adresse, le corps ne la recopie pas",
@@ -54,6 +55,8 @@ describe("aucune adresse de console en clair", () => {
       const { html } = await renderEmailTemplate(name as never, "fr", payloadTemoin);
       expect(html).toContain(URL_TEMOIN); // le bouton existe
       expect(sansHref(html)).not.toContain(TEMOIN);
+      // Premier rendu d'un gabarit lourd : 5 s par défaut expirent sur une CI chargée.
     },
+    60_000,
   );
 });

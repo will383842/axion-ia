@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
   revalider: vi.fn(),
   actif: vi.fn(),
   ping: vi.fn(),
+  signaler: vi.fn(),
   ordre: [] as string[],
   examenAllume: false,
 }));
@@ -36,7 +37,7 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
     cle === "equipe.examen_pages" ? Promise.resolve(m.examenAllume) : m.actif(cle),
   lireAutorisesForcage: async () => [],
 }));
-vi.mock("@/lib/indexnow", () => ({ pingIndexNow: m.ping }));
+vi.mock("@/lib/indexnow", () => ({ pingIndexNow: m.ping, signalerAuxMoteurs: m.signaler }));
 vi.mock("@/lib/site-url", () => ({ SITE_URL: "https://axion-ia.com" }));
 
 import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
@@ -51,6 +52,7 @@ const MAINTENANT = new Date("2026-12-06T10:00:00Z");
 const fiche = (over: Record<string, unknown> = {}) => ({
   id: ID,
   slug: "camille-lyon",
+  firstName: "Camille",
   status: "a_valider",
   apporteurReseauId: "dossier-1",
   departmentCode: "69",
@@ -91,6 +93,13 @@ beforeEach(() => {
   m.ping.mockImplementation(() => {
     m.ordre.push("ping");
   });
+  m.signaler.mockImplementation(async () => {
+    m.ordre.push("ping");
+    return {
+      indexnow: { accepted: "https://api.indexnow.org", attempts: [], echecs: [] },
+      bing: null,
+    };
+  });
 });
 
 describe("publierFicheEquipe", () => {
@@ -106,12 +115,110 @@ describe("publierFicheEquipe", () => {
     expect(m.revalider).not.toHaveBeenCalled();
   });
 
+  describe("B1 : garde slug_ville_non_consentie", () => {
+    it("apporteur, ville masquée, ville dans l'adresse : refus, aucune écriture", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({ category: "apporteur", afficherVille: false, slug: "camille-lyon" }),
+      );
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(r.ok).toBe(false);
+      expect(!r.ok && r.erreur).toContain("slug_ville_non_consentie");
+      expect(m.tm.updateMany).not.toHaveBeenCalled();
+      expect(m.revalider).not.toHaveBeenCalled();
+    });
+
+    it("ville composée (saint-etienne) dans l'adresse : refus aussi", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({
+          category: "apporteur",
+          afficherVille: false,
+          citySlug: "saint-etienne",
+          slug: "camille-saint-etienne-2",
+        }),
+      );
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(!r.ok && r.erreur).toContain("slug_ville_non_consentie");
+    });
+
+    it("ville supprimée (citySlug nul), slug figé avec l'ancienne ville : refus", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({
+          category: "apporteur",
+          afficherVille: false,
+          citySlug: null,
+          firstName: "Marie",
+          departmentCode: "38",
+          slug: "marie-grenoble",
+        }),
+      );
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(!r.ok && r.erreur).toContain("slug_ville_non_consentie");
+      expect(m.tm.updateMany).not.toHaveBeenCalled();
+    });
+
+    it("prénom égal au nom de la ville (nancy à Nancy) : adresse par département acceptée", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({
+          category: "apporteur",
+          afficherVille: false,
+          citySlug: "nancy",
+          firstName: "Nancy",
+          departmentCode: "54",
+          slug: "nancy-meurthe-et-moselle",
+        }),
+      );
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+    });
+
+    it("suffixe d'unicité accepté, autre suffixe refusé", async () => {
+      const base = { category: "apporteur", afficherVille: false, citySlug: "lyon" };
+      m.tm.findUnique.mockResolvedValue(fiche({ ...base, slug: "camille-rhone-2" }));
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+      m.tm.findUnique.mockResolvedValue(fiche({ ...base, slug: "camille-rhone-lyon" }));
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(false);
+    });
+
+    it("ville masquée et adresse par département : publication normale", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({ category: "apporteur", afficherVille: false, slug: "camille-rhone" }),
+      );
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+    });
+
+    it("ville affichée avec son consentement : publication normale", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche({ category: "apporteur", afficherVille: true }));
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+    });
+
+    it("hors catégorie apporteur : la garde ne s'applique pas", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({
+          category: "developpeur",
+          apporteurReseauId: null,
+          afficherVille: false,
+          slug: "julie-lyon",
+        }),
+      );
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+    });
+  });
+
   it("fiche en_apercu : refus, aucune écriture", async () => {
     m.tm.findUnique.mockResolvedValue(fiche({ status: "en_apercu" }));
     const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
     expect(r).toEqual({
       ok: false,
       erreur: "Mise en ligne impossible : la personne relit encore l'aperçu de sa page.",
+    });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("fiche en_preparation (agents au travail) : refus, aucune écriture", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche({ status: "en_preparation" }));
+    const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+    expect(r).toEqual({
+      ok: false,
+      erreur: "Les agents préparent encore cette page : attendez qu'elle soit à valider.",
     });
     expect(m.tm.updateMany).not.toHaveBeenCalled();
   });
@@ -219,14 +326,29 @@ describe("publierFicheEquipe", () => {
     const signal = m.ev.create.mock.calls.find(
       (c) => c[0].data.action === "mise_en_ligne_signalee",
     )!;
-    expect(signal[0].data.details).toEqual({ urlsPurgees: 2, edge: true, moteurs: true });
+    expect(signal[0].data.details).toEqual({
+      urlsPurgees: 2,
+      edge: true,
+      moteurs: true,
+      indexnow: "accepte",
+      bing: "non_tente",
+    });
+    // Le plan des images des collaborateurs fait partie des URL signalées.
+    expect(m.signaler.mock.calls[0]![2]).toContain(
+      "https://axion-ia.com/sitemaps/images-equipe.xml",
+    );
   });
 
   it("interrupteur éteint : pingIndexNow jamais appelé", async () => {
     m.tm.findUnique.mockResolvedValue(fiche());
     const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
     expect(m.ping).not.toHaveBeenCalled();
+    expect(m.signaler).not.toHaveBeenCalled();
     expect(r).toMatchObject({ ok: true, moteursPrevenus: false });
+    const signal = m.ev.create.mock.calls.find(
+      (c) => c[0].data.action === "mise_en_ligne_signalee",
+    )!;
+    expect(signal[0].data.details).toMatchObject({ indexnow: "non_tente", bing: "non_tente" });
   });
 });
 
@@ -238,6 +360,7 @@ describe("signalerFicheAuxMoteurs", () => {
       [
         "https://axion-ia.com/fr/equipe/camille-lyon",
         "https://axion-ia.com/fr/equipe",
+        "https://axion-ia.com/sitemaps/images-equipe.xml",
         "https://axion-ia.com/fr/equipe/region/aura",
       ],
       "equipe",

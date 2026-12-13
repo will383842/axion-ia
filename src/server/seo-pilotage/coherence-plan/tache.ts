@@ -17,12 +17,13 @@ import { createHash } from "node:crypto";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { SITE_URL } from "@/lib/seo";
 import { analyserRobots, estAutorise, type GroupeRobots } from "../hote/robots-txt";
+import { appliquerReleves, empreinteTexte, empreintesActif, type Releve } from "../empreintes";
 import {
   ECARTS_MAX,
   classer,
   cleEcart,
   extraireLiensInternes,
-  extraireLocs,
+  extraireLocsDates,
   extraireSousPlans,
   nouveauxEcarts,
   normaliserUrl,
@@ -92,7 +93,9 @@ export type IssueCoherence =
     };
 
 export interface DepsCoherence {
-  readonly prisma: Pick<PrismaClient, "contentGenConfig">;
+  /** `seoPageEmpreinte` n'est lu que si `SEO_EMPREINTES_ENABLED="true"` (V2-6). */
+  readonly prisma: Pick<PrismaClient, "contentGenConfig"> &
+    Partial<Pick<PrismaClient, "seoPageEmpreinte">>;
   /** Envoie l'alerte ; true si un canal a confirmé. Absent : aucune alerte. */
   readonly alerter?: (a: { titre: string; detail: string; cle: string }) => Promise<boolean>;
   readonly env?: Readonly<Record<string, string | undefined>>;
@@ -189,11 +192,11 @@ async function lireTexte(f: typeof fetch, url: string): Promise<string | null> {
 async function listerPlan(
   f: typeof fetch,
   base: string,
-): Promise<ReadonlyArray<{ url: string; sousPlan: string }> | null> {
+): Promise<ReadonlyArray<{ url: string; sousPlan: string; lastmod: string | null }> | null> {
   const index = await lireTexte(f, `${base}/sitemap-index.xml`);
   if (index === null) return null;
   const sousPlans = extraireSousPlans(index).slice(0, SOUS_PLANS_MAX);
-  const out: Array<{ url: string; sousPlan: string }> = [];
+  const out: Array<{ url: string; sousPlan: string; lastmod: string | null }> = [];
   const vus = new Set<string>();
   for (const sp of sousPlans) {
     const xml = await lireTexte(f, sp);
@@ -204,11 +207,11 @@ async function listerPlan(
     } catch {
       /* garde l'adresse brute */
     }
-    for (const u of extraireLocs(xml)) {
+    for (const { loc: u, lastmod } of extraireLocsDates(xml)) {
       const n = normaliserUrl(u);
       if (!n || vus.has(n)) continue;
       vus.add(n);
-      out.push({ url: u, sousPlan: nom });
+      out.push({ url: u, sousPlan: nom, lastmod });
     }
   }
   return out;
@@ -298,7 +301,14 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
     parMotif[m] = (parMotif[m] ?? 0) + 1;
   };
 
-  const verifierUne = async (item: { url: string; sousPlan: string }): Promise<void> => {
+  // V2-6 : empreintes du texte principal, relevées sur les pages DÉJÀ lues (aucune requête de plus).
+  const suivreEmpreintes = empreintesActif(env) && deps.prisma.seoPageEmpreinte !== undefined;
+  const releves: Releve[] = [];
+  const verifierUne = async (item: {
+    url: string;
+    sousPlan: string;
+    lastmod: string | null;
+  }): Promise<void> => {
     let o = await obtenir(f, item.url, "GET");
     let motif = classer(item.url, o, autorisee(item.url));
     if (motif !== "ok") {
@@ -313,6 +323,19 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
     if (cle) cibles.set(cle, { statut: o.statut, location: o.location });
     if (motif === "ok") {
       ok += 1;
+      if (suivreEmpreintes && o.html) {
+        try {
+          const u = new URL(item.url);
+          releves.push({
+            chemin: `${u.pathname}${u.search}`.slice(0, 1000),
+            sousPlan: item.sousPlan.slice(0, 200),
+            empreinte: empreinteTexte(o.html),
+            lastmodAnnonce: item.lastmod,
+          });
+        } catch {
+          /* adresse illisible : pas d'empreinte */
+        }
+      }
       if (o.html) {
         const sources = extraireLiensInternes(o.html, item.url, LIENS_MAX_PAR_PAGE);
         for (const c of sources) if (!ciblesAFaire.has(c)) ciblesAFaire.set(c, item.url);
@@ -381,6 +404,34 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
     else liensRediriges += 1;
     nombre(motif);
     if (ecarts.length < ECARTS_MAX) ecarts.push(ecart);
+  }
+
+  // V2-6 : application des empreintes relevées pendant ce passage. Une panne ici ne fait pas échouer le contrôle.
+  if (suivreEmpreintes && releves.length > 0) {
+    try {
+      const b = await appliquerReleves(
+        {
+          seoPageEmpreinte: deps.prisma.seoPageEmpreinte!,
+          contentGenConfig: deps.prisma.contentGenConfig,
+        },
+        releves,
+        {
+          jour: new Date(`${jour}T00:00:00.000Z`),
+          maintenant: maintenant(),
+        },
+      );
+      if (b.issue === "fait" && b.gabarit && deps.alerter) {
+        await deps.alerter({
+          titre: `Dates des pages : changement de gabarit ignoré (${b.gabarit.pages} pages)`,
+          detail: `${b.gabarit.pages} page(s) ont changé de texte principal le même jour (sous-plans : ${b.gabarit.sousPlans.join(", ")}). Leurs empreintes sont remplacées SANS changer leur date de modification : un changement de gabarit n'est pas une modification de contenu.`,
+          cle: `seo-empreintes-gabarit:${jour}`,
+        });
+      }
+    } catch (e) {
+      console.error(
+        `[seo-pilotage] empreintes en échec : ${e instanceof Error ? e.name : "erreur"}`,
+      );
+    }
   }
 
   const termine = curseur >= fin;

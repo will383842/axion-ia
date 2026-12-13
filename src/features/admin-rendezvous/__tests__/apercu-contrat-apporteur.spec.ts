@@ -24,7 +24,11 @@ const ecritures = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     calendlyEvent: { findUnique: vi.fn(async () => db.evt), ...ecritures },
-    apporteurReseau: { findUnique: vi.fn(async () => db.relie), ...ecritures },
+    apporteurReseau: {
+      findUnique: vi.fn(async () => db.relie),
+      findMany: vi.fn(async () => (db.relie ? [db.relie] : [])),
+      ...ecritures,
+    },
     submission: {
       findUnique: vi.fn(async () => ({ contactName: "Léa Martin", contactEmail: "lea@x.fr" })),
       ...ecritures,

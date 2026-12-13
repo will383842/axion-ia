@@ -87,7 +87,7 @@ describe("GAB-2 : haut de page v2", () => {
     expect(h1).toHaveLength(1);
     expect(h1[0]?.textContent).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
     expect(h1[0]?.querySelector('[data-origine="personne"]')?.textContent).toBe("Camille");
-    const img = container.querySelector("img");
+    const img = container.querySelector(".arche img");
     expect(img?.getAttribute("alt")).toBe(h1[0]?.textContent);
     expect(container.querySelector("figcaption")?.textContent).toBe(h1[0]?.textContent);
     expect(img?.getAttribute("alt")).not.toBe("x");
@@ -95,7 +95,7 @@ describe("GAB-2 : haut de page v2", () => {
 
   it("photo : 1024 × 1280, priorité haute, tailles exactes, jamais décorative", () => {
     const { container } = rendre(membre(CAMILLE_V2));
-    const img = container.querySelector("img");
+    const img = container.querySelector(".arche img");
     expect(img?.getAttribute("width")).toBe("1024");
     expect(img?.getAttribute("height")).toBe("1280");
     expect(img?.getAttribute("fetchpriority")).toBe("high");
@@ -140,14 +140,36 @@ describe("GAB-2 : haut de page v2", () => {
 
   it("héros de la maquette v4 : tampon rond, tuile du département, années de métier, note sous les boutons", () => {
     const { container } = rendre(membre(CAMILLE_V2));
-    expect(container.querySelector("svg.tampon")).not.toBeNull();
-    expect(container.querySelector(".tu1 .cdep-forme")).not.toBeNull();
-    expect(container.querySelector(".tu1 .tu-nom")?.textContent).toContain("69");
-    expect(container.querySelector(".tu2")?.textContent).toMatch(/\d+\s*ans de métier/);
-    expect(container.querySelector(".note-hero")?.textContent).toContain(
+    expect(container.querySelector("svg.stamp")).not.toBeNull();
+    expect(container.querySelector("svg.stamp textPath")?.textContent).toBe(
+      "Axion-IA.com · Lyon · ",
+    );
+    expect(container.querySelector(".tl.t1 svg path.fs")).not.toBeNull();
+    expect(container.querySelector(".tl.t1 svg circle.ft")).not.toBeNull();
+    expect(container.querySelector(".tl.t1 span")?.textContent).toContain("69");
+    expect(container.querySelector(".stk.s1")?.textContent).toContain("69");
+    expect(container.querySelector(".tl.t2")?.textContent).toMatch(/\d+\s*ans de métier/);
+    expect(container.querySelector(".ras")?.textContent).toContain(
       "Votre message arrive à Camille et à Axion-IA.com.",
     );
     expect(container.textContent).not.toMatch(/r[ée]seau/i);
+  });
+
+  it("fil d'Ariane dans le héros (maquettes) seulement quand la route le demande", () => {
+    const sans = rendre(membre(CAMILLE_V2));
+    expect(sans.container.querySelector("nav.ar")).toBeNull();
+    const { fiche, contenu } = ficheDepuisMembre(membre(CAMILLE_V2), { anneeArrivee: 2026 });
+    const avec = render(
+      <HeroCollaborateur fiche={fichePublique(fiche)!} contenu={contenu} filAriane />,
+    );
+    const nav = avec.container.querySelector("nav.ar");
+    expect(nav?.getAttribute("aria-label")).toBe("Fil d'Ariane");
+    expect(Array.from(nav?.querySelectorAll("li") ?? []).map((li) => li.textContent)).toEqual([
+      "Accueil",
+      "Équipe",
+      "Camille",
+    ]);
+    expect(nav?.querySelector("li[aria-current='page']")?.textContent).toBe("Camille");
   });
 
   it("collaborateur (thomas-v2) : pastille et titre au masculin", () => {
@@ -207,6 +229,23 @@ describe("GAB-2 : haut de page v2", () => {
     );
     const a = avec.container.querySelector("a");
     expect(a?.textContent).toBe("Écrire à Camille");
+    // Boutons pilules (v4), page de contact allumée : la petite photo de la personne dans le bouton
+    // (maquettes), décorative.
+    const v4 = render(
+      <ActionsFiche
+        fiche={publique}
+        contenu={contenu}
+        emplacement="hero"
+        v4
+        contact={{ href: `/equipe/${publique.slug}/contact`, libelle: "Écrire à Camille" }}
+      />,
+    );
+    expect(v4.container.querySelector("a.b1 .mini img")?.getAttribute("alt")).toBe("");
+    expect(v4.container.querySelector("a.b1")?.textContent).toBe("Écrire à Camille");
+    const sansContact = render(
+      <ActionsFiche fiche={publique} contenu={contenu} emplacement="hero" v4 />,
+    );
+    expect(sansContact.container.querySelector(".mini")).toBeNull();
     expect(a?.getAttribute("href")).toBe(`/equipe/${publique.slug}/contact`);
   });
 });

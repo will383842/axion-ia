@@ -615,6 +615,8 @@ model Submission {
 // (relance, complément d'info). Historique propre + multi-réponses +
 // tracking delivery par message. Cf. ADR 0031 reply-system.
 
+// Effacement par cascade depuis Submission ; export art. 15 de ces colonnes : à faire (lot L7).
+/// rgpd: dossier-client — réponse écrite à la main à une personne ; les colonnes de livraison (L4a) ne portent aucune adresse en clair (motif masqué par redactEmail)
 model SubmissionReply {
   id                String                @id @default(cuid())
   submissionId      String                @map("submission_id") @db.Uuid
@@ -641,6 +643,13 @@ model SubmissionReply {
   templateUsed      String?               @map("template_used") @db.VarChar(40)
   /// Note privée admin sur cette réponse (jamais envoyée au user).
   internalNote      String?               @map("internal_note") @db.Text
+  /// Dernier événement de livraison reçu du relais : 'rebond-dur' | 'rebond-mou' | 'plainte'. Texte libre, pas d'énumération Postgres (L4a).
+  livraisonEvenement String?              @map("livraison_evenement") @db.VarChar(20)
+  livraisonLe       DateTime?             @map("livraison_le") @db.Timestamptz(3)
+  /// Motif donné par le serveur distant, adresses masquées (redactEmail) avant écriture.
+  livraisonMotif    String?               @map("livraison_motif") @db.Text
+  /// Alerte Telegram partie (idempotence, au-delà du verrou de 300 s du hub).
+  alerteLivraisonLe DateTime?             @map("alerte_livraison_le") @db.Timestamptz(3)
 
   submission    Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
   repliedByUser AdminUser? @relation(fields: [repliedByUserId], references: [id], onDelete: SetNull)
@@ -708,11 +717,18 @@ model EmailZohoEnvoye {
 // J+3 / J+7 ; une réponse automatique (absence, accusé) est gardée, marquée
 // `auto`, et n'arrête rien.
 //
-// Minimisation : ni le corps complet, ni les pièces jointes, ni l'adresse en
-// clair — l'empreinte de l'expéditeur, l'objet, un extrait court CHIFFRÉ.
-// Rétention : suit la fiche (suppression en cascade avec elle, purgée 24 mois
-// après classement par `retention-purge-worker.ts`) ; effacée par l'art. 17
-// (`eraseReponsesEntrantesForEmail`), restituée par l'art. 15.
+// Minimisation : ni les pièces jointes (leur nombre seulement), ni l'adresse
+// en clair — l'empreinte de l'expéditeur, l'objet, un extrait court CHIFFRÉ.
+// Décision de Will (2026-12) : le texte ENTIER d'une réponse reçue d'un
+// contact est gardé, CHIFFRÉ (`encryptPii`, colonne `corps_chiffre`), avec
+// revue à 3 ans et AUCUNE suppression automatique. Les colonnes `corps_chiffre`
+// à `notifie_le` (lot L5a) sont nullables et sans lecteur ni écrivain tant que
+// le lot L5b n'est pas en ligne.
+// Rétention : suit la fiche (suppression en cascade avec elle). Mise à l'écart
+// (demande d'effacement) : le relevé ne garde plus rien de l'adresse ; seule
+// suppression réelle : « Supprimer définitivement » (cascade depuis Submission) ;
+// art. 15 : extrait aujourd'hui, `corps_chiffre` déchiffré au lot L7.
+/// rgpd: dossier-client
 model SubmissionInboundReply {
   id                String   @id @default(cuid())
   submissionId      String   @map("submission_id") @db.Uuid
@@ -731,6 +747,20 @@ model SubmissionInboundReply {
   /// Réponse automatique (absence, accusé) : gardée, n'arrête pas les rappels.
   auto              Boolean  @default(false)
   createdAt         DateTime @default(now()) @map("created_at")
+  /// Texte entier de la réponse, chiffré par `encryptPii` (≤ 20 000 caractères avant chiffrement).
+  corpsChiffre      String?   @map("corps_chiffre") @db.Text
+  /// 'apporteur' | 'contact' ; NULL = ancienne ligne (apporteur).
+  origine           String?   @db.VarChar(12)
+  /// 'entete' | 'adresse' : comment la réponse a été rattachée à la demande.
+  rattachement      String?   @db.VarChar(12)
+  /// `SubmissionReply.id` reconnue par en-tête ; volontairement sans clé étrangère.
+  reponseAId        String?   @map("reponse_a_id")
+  /// En-tête `In-Reply-To` du courriel.
+  inReplyTo         String?   @map("in_reply_to") @db.VarChar(500)
+  /// Nombre de pièces jointes (le nombre seulement, jamais leur contenu).
+  piecesJointes     Int?      @map("pieces_jointes")
+  /// Date de l'alerte Telegram envoyée pour cette réponse.
+  notifieLe         DateTime? @map("notifie_le") @db.Timestamptz(3)
 
   submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
 
@@ -16859,6 +16889,24 @@ model PresentationEtablissement {
   @@map("presentation_etablissement")
 }
 
+/// Déclaration d'entreprise (2026-12-10) : prénom et nom de famille SÉPARÉS de la personne rencontrée, et
+/// adresse de l'établissement. Table séparée sans clé étrangère (fenêtre app/worker) : `presentations_entreprise`
+/// reste intacte, et son `personne_nom` garde « Prénom Nom ». Absente = déclaration d'avant, jamais découpée.
+/// Prénom, nom de famille et adresse sont chiffrés (`encryptPii`). Effacement RGPD : la ligne est ANONYMISÉE, jamais supprimée.
+/// rgpd: dossier-client
+model PresentationCoordonnees {
+  presentationId     String   @id @map("presentation_id") @db.Uuid
+  personnePrenom     String?  @map("personne_prenom") @db.Text
+  personneNomFamille String?  @map("personne_nom_famille") @db.Text
+  adresse            String?  @db.Text
+  /// registre | modifiee | saisie (texte, pas d'énumération : fenêtre app/worker).
+  adresseOrigine     String?  @map("adresse_origine") @db.VarChar(10)
+  creeAt             DateTime @default(now()) @map("cree_at") @db.Timestamptz(3)
+  majAt              DateTime @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+
+  @@map("presentation_coordonnees")
+}
+
 /// Règle « validation au premier rendez-vous tenu » (lot 1, 2026-11-25) : la RÉSERVATION d'une
 /// présentation. L'entreprise présentée est réservée à l'apporteur jusqu'à `reserveeJusquAt` ; elle
 /// est validée par le premier rendez-vous tenu. Table séparée sans clé étrangère (fenêtre
@@ -16897,7 +16945,7 @@ model PropositionRendezVousPresentation {
   id                String    @id @default(uuid()) @db.Uuid
   presentationId    String    @map("presentation_id") @db.Uuid
   rendezVousCle     String    @map("rendez_vous_cle") @db.VarChar(80)
-  /// email_exact | meme_entreprise | meme_siren (texte, pas d'énumération).
+  /// email_exact | meme_entreprise | meme_siren | lien_declaration (texte, pas d'énumération).
   motif             String    @db.VarChar(30)
   apporteurCite     Boolean   @default(false) @map("apporteur_cite")
   prisAt            DateTime  @map("pris_at") @db.Timestamptz(3)
@@ -17097,6 +17145,56 @@ model ApporteurVirementCompte {
   @@unique([autofactureNumero, verseAt], map: "apporteur_virements_compte_numero_verse_key")
   @@index([apporteurId, declareAt], map: "apporteur_virements_compte_apporteur_idx")
   @@map("apporteur_virements_compte")
+}
+
+/// Changement d'adresse e-mail d'un apporteur (plan `PLAN-CHANGEMENT-EMAIL-APPORTEUR-2026-12-12`, lot 1 : socle SANS émetteur).
+/// Une ligne par demande ou par changement fait depuis la console, jamais supprimée (déclencheurs SQL DELETE et TRUNCATE).
+/// Table SÉPARÉE, sans clé étrangère ni énumération Postgres, à dessein : `apporteurs_reseau` ne change pas pendant la
+/// fenêtre app/worker, et tout lecteur tolère la table absente (P2021). `statut` est un texte contraint par CHECK.
+/// Les adresses ne sont JAMAIS en clair (CHECK sur le format complet `enc:v2:`, NULL seulement après l'effacement RGPD).
+/// Index UNIQUE partiel `apporteur_changements_email_une_ouverte` (une seule demande `a_confirmer` par apporteur) : SQL seul, Prisma ne l'exprime pas.
+/// rgpd: dossier-client
+model ApporteurChangementEmail {
+  id                     String    @id @default(uuid()) @db.Uuid
+  apporteurId            String    @map("apporteur_id") @db.Uuid
+  /// a_confirmer | confirmee | opposee | annulee | remplacee | expiree | abandonnee | annulee_retour (CHECK `apporteur_changements_email_statut`).
+  statut                 String    @default("a_confirmer") @db.VarChar(16)
+  /// espace | console
+  origine                String    @db.VarChar(8)
+  acteurId               String?   @map("acteur_id") @db.Uuid
+  /// Adresse quittée, chiffrée `enc:v2:` (donnée liée `changement-email:<id>:ancien`). NULL seulement après l'effacement.
+  ancienEmail            String?   @map("ancien_email") @db.Text
+  /// Adresse demandée, chiffrée `enc:v2:` (donnée liée `changement-email:<id>:nouvel`). NULL seulement après l'effacement.
+  nouvelEmail            String?   @map("nouvel_email") @db.Text
+  ancienEmailHash        String?   @map("ancien_email_hash") @db.VarChar(64)
+  nouvelEmailHash        String?   @map("nouvel_email_hash") @db.VarChar(64)
+  /// `n***@domaine`, affichable.
+  ancienMasque           String    @map("ancien_masque") @db.VarChar(120)
+  nouveauMasque          String    @map("nouveau_masque") @db.VarChar(120)
+  adresseDejaPrise       Boolean   @default(false) @map("adresse_deja_prise")
+  demandeeAt             DateTime  @default(now()) @map("demandee_at") @db.Timestamptz(3)
+  demandeIpHash          String?   @map("demande_ip_hash") @db.VarChar(64)
+  /// Sortie de `resumerNavigateur` (« Chrome · Windows »), jamais le `User-Agent` entier.
+  demandeNavigateur      String?   @map("demande_navigateur") @db.VarChar(80)
+  confirmeeAt            DateTime? @map("confirmee_at") @db.Timestamptz(3)
+  confirmationIpHash     String?   @map("confirmation_ip_hash") @db.VarChar(64)
+  confirmationNavigateur String?   @map("confirmation_navigateur") @db.VarChar(80)
+  opposeeAt              DateTime? @map("opposee_at") @db.Timestamptz(3)
+  oppositionIpHash       String?   @map("opposition_ip_hash") @db.VarChar(64)
+  oppositionNavigateur   String?   @map("opposition_navigateur") @db.VarChar(80)
+  annuleeAt              DateTime? @map("annulee_at") @db.Timestamptz(3)
+  remplaceeAt            DateTime? @map("remplacee_at") @db.Timestamptz(3)
+  expireeAt              DateTime? @map("expiree_at") @db.Timestamptz(3)
+  abandonneeAt           DateTime? @map("abandonnee_at") @db.Timestamptz(3)
+  /// adresse_prise | fiche_changee
+  motifAbandon           String?   @map("motif_abandon") @db.VarChar(40)
+  /// Posée par la neutralisation RGPD (adresses vidées, masques « [effacé] ») ; la ligne reste.
+  effaceAt               DateTime? @map("efface_at") @db.Timestamptz(3)
+
+  @@index([apporteurId, demandeeAt], map: "apporteur_changements_email_apporteur_idx")
+  @@index([ancienEmailHash], map: "apporteur_changements_email_ancien_hash_idx")
+  @@index([nouvelEmailHash], map: "apporteur_changements_email_nouvel_hash_idx")
+  @@map("apporteur_changements_email")
 }
 
 /// Réservation d'un numéro d'autofacture ou d'avoir : un numéro n'appartient qu'à UN apporteur, y compris en
@@ -17318,6 +17416,9 @@ model PresentationEntreprise {
   prolongeeAt        DateTime?          @map("prolongee_at") @db.Timestamptz(3)
   motifProlongation  String?            @map("motif_prolongation") @db.VarChar(40)
   note               String?            @db.Text
+  /// Code court (Crockford, 8 signes) du lien personnel de réservation `/rdv/<code>`. Nullable : posé seulement
+  /// quand APPORTEURS_LIEN_RESERVATION_ENABLED est allumé. Jamais lu sans `select` côté code neuf (P2022 toléré).
+  codeReservation    String?            @unique @map("code_reservation") @db.VarChar(12)
   creeAt             DateTime           @default(now()) @map("cree_at") @db.Timestamptz(3)
   majAt              DateTime           @updatedAt @map("maj_at") @db.Timestamptz(3)
 
@@ -20064,6 +20165,57 @@ model TeamMemberEvent {
   @@map("team_member_events")
 }
 
+/// Historique des photos d'un apporteur (A0-01). JAMAIS supprimé : une photo refusée ou retirée est mise à l'écart.
+/// `team_members` reste le pointeur UNIQUE de la photo publiée (photoUrl256/1024). Sans clé étrangère.
+/// rgpd: dossier-client
+model TeamMemberPhoto {
+  id                   String    @id @default(uuid()) @db.Uuid
+  memberId             String    @map("member_id") @db.Uuid
+  apporteurId          String?   @map("apporteur_id") @db.Uuid
+  /// en_examen | refusee | non_publiee | publiee | precedente | retiree (TypeScript + CHECK)
+  etat                 String    @default("en_examen") @db.VarChar(20)
+  /// espace | ma_page | reprise (photo d'avant A0-01)
+  origine              String    @default("espace") @db.VarChar(12)
+  /// Jeton des variantes publiques (32 hex). Nul tant que la photo n'a jamais été publiée.
+  jeton                String?   @unique @db.VarChar(32)
+  /// Original ré-encodé SANS métadonnées, dossier privé, jamais servi.
+  originalPath         String?   @map("original_path") @db.VarChar(512)
+  format               String?   @db.VarChar(8)
+  largeur              Int?
+  hauteur              Int?
+  octets               Int?
+  nettete              Float?    @db.Real
+  /// SHA-256 de l'original ré-encodé (doublon d'envoi, preuve).
+  empreinte            String?   @db.VarChar(64)
+  /// ok | refus | indisponible | humain (reprise d'une photo validée par un administrateur)
+  examenVerdict        String?   @map("examen_verdict") @db.VarChar(16)
+  examenCodes          String[]  @default([]) @map("examen_codes")
+  /// plusieurs_visages | aucun_visage | texte | contenu | floue
+  refusMotif           String?   @map("refus_motif") @db.VarChar(40)
+  /// vision_eteinte | delai | erreur | budget | limite | abandon
+  raisonNonPublication String?   @map("raison_non_publication") @db.VarChar(20)
+  examenModele         String?   @map("examen_modele") @db.VarChar(64)
+  examenVersion        String?   @map("examen_version") @db.VarChar(40)
+  examenDureeMs        Int?      @map("examen_duree_ms")
+  examenAt             DateTime? @map("examen_at") @db.Timestamptz(3)
+  publieeAt            DateTime? @map("publiee_at") @db.Timestamptz(3)
+  remplaceeAt          DateTime? @map("remplacee_at") @db.Timestamptz(3)
+  retireeAt            DateTime? @map("retiree_at") @db.Timestamptz(3)
+  /// personne | console
+  retraitOrigine       String?   @map("retrait_origine") @db.VarChar(12)
+  /// « personne » ou identifiant d'administrateur : jamais un nom.
+  retireePar           String?   @map("retiree_par") @db.VarChar(64)
+  /// Motif FERMÉ du retrait console.
+  retraitMotif         String?   @map("retrait_motif") @db.VarChar(40)
+  creeAt               DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+  majAt                DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+
+  @@index([memberId, creeAt])
+  @@index([apporteurId, creeAt])
+  @@index([etat, creeAt])
+  @@map("team_member_photos")
+}
+
 /// Réponses en cours de « Ma page » d'un apporteur, jamais publiées. Vidées (update) quand la page est préparée, jamais supprimées. Sans clé étrangère.
 /// rgpd: dossier-client
 model TeamPageBrouillon {
@@ -20170,7 +20322,7 @@ model TeamPageAmelioration {
   id                 String     @id @default(uuid()) @db.Uuid
   memberId           String     @map("member_id") @db.Uuid
   member             TeamMember @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  /// `amelioration` | `similarite`
+  /// `amelioration` | `similarite` | `analyse_locale`
   nature             String     @db.VarChar(16)
   /// `en_attente` | `en_cours` | `terminee` | `terminee_partielle` | `repli` | `eteinte`
   etat               String     @db.VarChar(20)
@@ -20182,7 +20334,7 @@ model TeamPageAmelioration {
   jetonsEntree       Int        @default(0) @map("jetons_entree")
   jetonsSortie       Int        @default(0) @map("jetons_sortie")
   coutUsd            Decimal    @default(0) @map("cout_usd") @db.Decimal(10, 4)
-  /// Codes seulement.
+  /// Codes seulement, sauf `analyse_locale` : plan en texte non personnel (mots-clés, angle, villes).
   constats           Json?
   similariteMax      Decimal?   @map("similarite_max") @db.Decimal(4, 3)
   similariteVoisinId String?    @map("similarite_voisin_id") @db.Uuid
@@ -21039,4 +21191,64 @@ model SeoPageEmpreinte {
 
   @@index([modifieeLe], map: "seo_pages_empreintes_modifiee_le_idx")
   @@map("seo_pages_empreintes")
+}
+
+/// Appels de relance d'un candidat apporteur au dossier non signé (2026-12-09). Sans clé étrangère (fenêtre app/worker),
+/// lecture tolérante (P2021). `notes` chiffrées (`encryptPii`). « Clore » = `apporteur_reseau_retrait` (motif là-bas).
+/// rgpd: dossier-client
+model ApporteurAppel {
+  id          String    @id @default(uuid()) @db.Uuid
+  apporteurId String    @map("apporteur_id") @db.Uuid
+  appeleAt    DateTime  @default(now()) @map("appele_at") @db.Timestamptz(3)
+  joint       Boolean
+  /// Notes de l'appel, chiffrées par `encryptPii`.
+  notes       String?   @db.Text
+  /// `va_signer`, `rappeler` ou `clore` (CHECK en base, pas d'enum PG).
+  decision    String    @db.VarChar(16)
+  revoirLe    DateTime? @map("revoir_le") @db.Date
+  lienRenvoye Boolean   @default(false) @map("lien_renvoye")
+  parAdminId  String?   @map("par_admin_id") @db.VarChar(64)
+  parNom      String?   @map("par_nom") @db.VarChar(255)
+
+  @@index([apporteurId, appeleAt(sort: Desc)])
+  @@map("apporteur_appels")
+}
+
+/// Suivi de l'annonce Telegram d'une autofacture à virer : message posté, rappels envoyés, paiement noté. Sans clé étrangère
+/// (fenêtre app/worker) ; `paye_via` est un texte (« telegram » | « console »), pas une énumération.
+/// rgpd: technique — numéro de pièce, identifiants d'apporteur et d'administrateur, horodatages ; aucun nom, e-mail ni IBAN
+model ApporteurPaiementTelegram {
+  id                String    @id @default(uuid()) @db.Uuid
+  autofactureNumero String    @unique @map("autofacture_numero") @db.VarChar(40)
+  apporteurId       String    @map("apporteur_id") @db.Uuid
+  chatId            String    @map("chat_id") @db.VarChar(64)
+  messageId         Int?      @map("message_id")
+  annonceAt         DateTime? @map("annonce_at") @db.Timestamptz(3)
+  rappelJ3At        DateTime? @map("rappel_j3_at") @db.Timestamptz(3)
+  rappelJ5At        DateTime? @map("rappel_j5_at") @db.Timestamptz(3)
+  rappelJ0At        DateTime? @map("rappel_j0_at") @db.Timestamptz(3)
+  payeAt            DateTime? @map("paye_at") @db.Timestamptz(3)
+  payeVia           String?   @map("paye_via") @db.VarChar(16)
+  payeParAdminId    String?   @map("paye_par_admin_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([apporteurId], map: "apporteur_paiement_telegram_apporteur_idx")
+  @@map("apporteur_paiement_telegram")
+}
+
+/// Jeton à usage unique d'un bouton Telegram : seule l'empreinte sha256 du jeton est gardée, jamais le jeton. Sans clé étrangère.
+/// rgpd: technique — empreinte de jeton, numéro de pièce et identifiant Telegram de l'administrateur ; aucune donnée d'apporteur
+model ApporteurPaiementTelegramJeton {
+  empreinte         String    @id @db.Char(64)
+  action            String    @db.VarChar(32)
+  autofactureNumero String    @map("autofacture_numero") @db.VarChar(40)
+  telegramUserId    String?   @map("telegram_user_id") @db.VarChar(32)
+  montantCents      Int       @map("montant_cents")
+  expireAt          DateTime  @map("expire_at") @db.Timestamptz(3)
+  consommeAt        DateTime? @map("consomme_at") @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([expireAt], map: "apporteur_paiement_telegram_jeton_expire_idx")
+  @@map("apporteur_paiement_telegram_jeton")
 }

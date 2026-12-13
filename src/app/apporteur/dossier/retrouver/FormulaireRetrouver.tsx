@@ -5,6 +5,6 @@ import { FormulaireRetrouver as FormulaireCommun } from "@/components/dossier-en
 
 import { demanderLienEspace } from "./actions";
 
-export function FormulaireRetrouver() {
-  return <FormulaireCommun demanderLienAction={demanderLienEspace} />;
+export function FormulaireRetrouver({ apresEnvoi }: { apresEnvoi?: React.ReactNode }) {
+  return <FormulaireCommun demanderLienAction={demanderLienEspace} apresEnvoi={apresEnvoi} />;
 }

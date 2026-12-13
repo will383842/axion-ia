@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { avecMarque, avecSoulignement } from "./marque";
 
 /** Fonds de section de la fiche (gabarit v4) : une classe de `fiche-v4-css.ts` par fond. */
 export type FondPersonne = "fond" | "tendre" | "nuit" | "noir" | "sol" | "pq" | "vif";
@@ -24,6 +25,7 @@ export function SectionPersonne({
   grille,
   classe,
   enTete,
+  surligne,
   children,
 }: {
   id: string;
@@ -31,11 +33,21 @@ export function SectionPersonne({
   fond: FondPersonne;
   grille?: string;
   classe?: string;
+  /** Mot du titre souligné au feutre (maquettes). */
+  surligne?: string;
   /** Contenu ajouté sous le titre dans la même colonne (chapeau). */
   enTete?: ReactNode;
   children: ReactNode;
 }) {
-  const titreEl = <h2 id={`${id}-titre`}>{titre}</h2>;
+  const titreEl = (
+    <h2 id={`${id}-titre`}>
+      {typeof titre === "string"
+        ? surligne
+          ? avecSoulignement(titre, surligne)
+          : avecMarque(titre)
+        : titre}
+    </h2>
+  );
   return (
     <section
       id={id}

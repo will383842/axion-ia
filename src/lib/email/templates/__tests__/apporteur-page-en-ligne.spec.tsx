@@ -1,4 +1,4 @@
-// « Votre page est en ligne » (#6), fiche F1a : le worker connaît le gabarit, rien ne l'envoie encore.
+// « Votre page web est en ligne » (#6), fiche F1a : le worker connaît le gabarit, rien ne l'envoie encore.
 import { describe, expect, it } from "vitest";
 
 import { formulesInterdites } from "../../../../features/apporteurs-reseau/challenge-textes-interdits";
@@ -18,21 +18,28 @@ describe(NOM, () => {
     expect(estGabaritConnu(NOM)).toBe(true);
   });
 
-  it("(a) affiche l'adresse en clair et en lien, avec le bouton « Voir ma page »", async () => {
+  it("(a) affiche l'adresse en clair et en lien, avec le bouton « Voir ma page web »", async () => {
     const r = await rendre({ prenom: "Camille", adresse: ADRESSE, lienEspace: ESPACE });
-    expect(r.subject).toBe("Votre page est en ligne sur axion-ia.com");
-    expect(plat(r.text)).toContain("Votre page est en ligne. La voici : " + ADRESSE);
+    expect(r.subject).toBe("Votre page web est en ligne sur Axion-IA.com");
+    expect(plat(r.text)).toContain("Votre page web est en ligne. La voici : " + ADRESSE);
     expect(r.html).toContain(`href="${ADRESSE}"`);
-    expect(r.html).toContain("Voir ma page");
-    expect(plat(r.text)).toContain("Merci de votre confiance.");
+    expect(r.html).toContain("Voir ma page web");
+    expect(plat(r.text)).toContain("Merci de votre confiance, et bienvenue parmi nous.");
   });
 
-  it("liens « Signaler une correction » et « Retirer ma page » vers l'espace", async () => {
+  it("2a : QR code et lien utilisables auprès des dirigeants (texte validé)", async () => {
+    const t = plat((await rendre({ adresse: ADRESSE, lienEspace: ESPACE })).text);
+    expect(t).toContain(
+      "Vous pouvez les utiliser si vous le souhaitez, sur votre carte de visite, dans votre signature d'e-mail ou auprès des dirigeants que vous rencontrez.",
+    );
+  });
+
+  it("liens « Signaler une correction » et « Retirer ma page web » vers l'espace", async () => {
     const r = await rendre({ adresse: ADRESSE, lienEspace: `${ESPACE}/` });
     expect(r.html).toContain(`href="${ESPACE}/aide?sujet=page"`);
     expect(r.html).toContain(`href="${ESPACE}/ma-page/retirer"`);
     expect(r.html).toContain("Signaler une correction");
-    expect(r.html).toContain("Retirer ma page");
+    expect(r.html).toContain("Retirer ma page web");
   });
 
   it("sans lienEspace : aucun lien vers l'espace, « depuis votre espace » sans lien", async () => {
@@ -40,7 +47,7 @@ describe(NOM, () => {
     expect(r.html).not.toContain("/aide?sujet=page");
     expect(r.html).not.toContain("/ma-page/retirer");
     expect(r.html).not.toContain("/apporteur/");
-    expect(plat(r.text)).toContain("depuis votre espace, rubrique « Ma page »");
+    expect(plat(r.text)).toContain("depuis votre espace, rubrique « Ma page web »");
   });
 
   it("(b) paragraphe « corrections de forme » seulement si modifieeSurLeFond === true", async () => {
@@ -92,7 +99,7 @@ describe(NOM, () => {
     ]) {
       const r = await rendre({ adresse: mauvaise, lienEspace: ESPACE });
       expect(r.html).not.toContain(`href="${mauvaise}"`);
-      expect(r.html).not.toContain("Voir ma page");
+      expect(r.html).not.toContain("Voir ma page web");
       expect(plat(r.text)).toContain("depuis votre espace");
     }
   });

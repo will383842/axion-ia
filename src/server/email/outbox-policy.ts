@@ -169,6 +169,13 @@ export const EMAILS_AUTOMATIQUES_PAR_DEFAUT: readonly string[] = [
   // la demande de l'attestation de vigilance, exigée par la loi au seuil de 5 000 €.
   "apporteur-dossier-a-verifier",
   "apporteur-vigilance",
+  // Changement d'adresse e-mail d'un apporteur (2026-12-12) : e-mails de SÉCURITÉ (lien valable 24 h, alerte
+  // « ce n'est pas moi »). Retenus en corbeille, ils arriveraient trop tard pour servir : ils partent seuls.
+  "apporteur-email-a-confirmer",
+  "apporteur-email-alerte-ancienne",
+  "apporteur-email-deja-utilisee",
+  "apporteur-email-change",
+  "apporteur-email-demande-bloquee",
 ] as const;
 
 /**
@@ -231,9 +238,16 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-compte-refuse": "Apporteur : changement de compte refusé",
   "apporteur-compte-expire": "Apporteur : demande de changement de compte non confirmée",
   "apporteur-coordonnees-corrigees": "Apporteur : adresse e-mail corrigée par la console",
+  "apporteur-email-a-confirmer": "Apporteur : confirmer sa nouvelle adresse e-mail",
+  "apporteur-email-alerte-ancienne":
+    "Apporteur : alerte sur l'ancienne adresse (changement demandé)",
+  "apporteur-email-deja-utilisee": "Apporteur : adresse e-mail déjà reliée à un autre espace",
+  "apporteur-email-change": "Apporteur : adresse e-mail changée",
+  "apporteur-email-demande-bloquee": "Apporteur : changement d'adresse e-mail annulé",
   "apporteur-page-invitation": "Apporteur : invitation à créer sa page sur le site (et rappels)",
   "apporteur-photo-a-refaire": "Apporteur : photo de la page Équipe à refaire",
   "apporteur-page-precisions": "Apporteur : précisions possibles sur sa page",
+  "apporteur-page-refusee": "Apporteur : sa page n'a pas été retenue en l'état",
   "apporteur-page-en-ligne": "Apporteur : sa page est en ligne",
   "apporteur-demande-via-page": "Apporteur : une entreprise a écrit depuis sa page",
   "entreprise-demande-page-relance": "Entreprise : relance après une demande faite depuis une page",
@@ -264,6 +278,10 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
     "Apporteur : rappel unique de la mise à jour de son contrat (avenant 2.8)",
   "apporteur-avenant-enregistre": "Apporteur : son acceptation de l'avenant 2.8 est enregistrée",
   "apporteur-challenge-annonce": "Annonce d'une prime exceptionnelle",
+  "apporteur-declaration-accuse":
+    "Apporteur : accusé de déclaration (entreprise réservée jusqu'au…)",
+  "apporteur-reservation-j10": "Apporteur : point sur la réservation, 10 jours avant le terme",
+  "apporteur-reservation-terminee": "Apporteur : la réservation d'une entreprise est terminée",
   "apporteur-lien-espace":
     "Apporteur : lien de son espace, à sa demande ou envoyé depuis la console",
   "devis-envoi": "Envoi d'un devis",

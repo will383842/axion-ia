@@ -3,15 +3,32 @@
 
 export const MES_SUPPORTS = {
   titre: "Mes supports",
-  intro: "Ce que vous remettez, ce qui vous aide, ce que vous imprimez.",
-  pastilles: { remettre: "À remettre", pourMoi: "Pour moi", imprimer: "À imprimer" },
+  intro: "Vos fiches, votre carte et vos images, à votre nom, prêtes à télécharger.",
+  /** Les familles de fiches, dans l'ordre : une ancre, un titre, un sous-titre d'une ligne. */
+  familles: {
+    "Me présenter": {
+      ancre: "me-presenter",
+      sousTitre: "Pour faire connaître Axion-IA.com dès le premier contact.",
+    },
+    "Parler d'un sujet": {
+      ancre: "parler-d-un-sujet",
+      sousTitre: "Une fiche par thème, à remettre quand la conversation y vient.",
+    },
+    "Après un échange": {
+      ancre: "apres-un-echange",
+      sousTitre: "Un petit mot à laisser derrière vous.",
+    },
+    "Pour moi": {
+      ancre: "pour-moi",
+      sousTitre: "À garder pour vous, jamais à remettre à un client.",
+    },
+  },
+  pastilles: { imprimer: "À imprimer" },
   rechercheLibelle: "Chercher une fiche",
   rechercheExemple: "journée, formation, audit…",
   rechercheBouton: "OK",
-  remettreTitre: "À remettre à un client",
+  /** Sous le titre du hub : ce que portent les fiches à remettre. */
   remettreAide: "Votre nom, votre téléphone et votre QR code sont déjà sur chaque fiche.",
-  pourMoiTitre: "Pour moi",
-  pourMoiAide: "À garder pour vous, à ne pas remettre aux clients.",
   pourVousSeul: "Pour vous seul",
   imprimerTitre: "À imprimer",
   imprimerAide:
@@ -20,18 +37,20 @@ export const MES_SUPPORTS = {
   pourQui: "Pour qui :",
   telecharger: "Télécharger le PDF",
   ouvrir: "Ouvrir",
-  guide: {
-    titre: "Guide de démarrage",
-    quand: "Une fois, pour tout comprendre.",
-    format: "PDF",
-  },
+  /**
+   * « Mes outils en ligne » : gardé. Signature d'e-mail, visuels de publication, textes à publier et logo n'existent
+   * ni dans « Mon kit réseaux » (images par réseau, descriptif) ni dans « Ma page web ». Même format que les fiches.
+   */
   outils: {
     titre: "Mes outils en ligne",
-    quand: "Pour parler d'Axion-IA.com sur vos réseaux.",
+    pourQui: "Vous seul",
+    quand: "Pour publier, ou signer vos e-mails, aux couleurs d'Axion-IA.com.",
     format: "Page de votre espace",
   },
   carteResume: "Ma carte de visite",
-  carteAide: "À commander une fois, à donner partout.",
+  carteAide: "Recto et verso, prêts pour l'imprimeur.",
+  /** Le bloc replié en bas de page : remise, impression. */
+  conseilsTitre: "Conseils",
   imprimerChezMoiTitre: "Imprimer chez moi",
   imprimerChezMoi:
     "Papier A4 blanc de 90 g ou plus, impression couleur, « taille réelle » (pas « ajuster à la page »).",

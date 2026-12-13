@@ -2,6 +2,7 @@
  * Contrôle de fidélité par Claude (K5) : éteint par défaut, fail-closed.
  * Dépendances simulées : aucun appel réseau, aucune base.
  */
+import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
@@ -24,7 +25,7 @@ const FICHE: FicheReference = {
   id: "fiche-ji",
   titre: "Journée IA : l'offre",
   texte:
-    "La Journée IA coûte 1 490 € HT, seul prix public. Garantie : si les gains identifiés n'atteignent pas 3 fois le prix HT, remboursement. Présence du dirigeant exigée. Présentiel, partout en France. Acompte non remboursable.",
+    "La Journée IA coûte 1 490 € HT, seul prix public. Garantie : si les gains identifiés n'atteignent pas 10 000 € HT par an, remboursement. Présence du dirigeant exigée. Présentiel, partout en France. Acompte non remboursable.",
 };
 
 function deps(sortie: string | Error, fiches: ReadonlyArray<FicheReference> | Error = [FICHE]) {
@@ -126,7 +127,10 @@ describe("decisionFideliteLlm", () => {
   });
 
   it("article contradictoire (990 €, 2 fois, Grenoble, déplacement) sans fiche en base : le juge reçoit les faits et la contradiction ressort", async () => {
-    const d = deps(contradiction("990 € HT, garantie 2 fois, Grenoble, frais de déplacement"), []);
+    const d = deps(
+      contradiction("990 € HT, remboursement 2 fois le prix, Grenoble, frais de déplacement"),
+      [],
+    );
     const r = await decisionFideliteLlm(
       { ...BASE, output: { title: "t", bodyText: "990 € HT, garantie 2 fois, Grenoble" } },
       d,
@@ -134,7 +138,8 @@ describe("decisionFideliteLlm", () => {
     const prompt = (d.juger.mock.calls[0] as unknown as [{ userPrompt: string }])[0].userPrompt;
     const faits = faitsReferenceOffre().texte;
     expect(prompt).toContain(faits);
-    expect(faits).toMatch(/3 fois/);
+    expect(faits).toContain(GARANTIE_PHRASE);
+    expect(faits).not.toMatch(/\d fois le prix/);
     expect(faits).toMatch(/partout en France/);
     expect(faits).toMatch(/Déplacement : sujet interdit/);
     expect(r.barriere?.code).toBe("fidelite-llm");

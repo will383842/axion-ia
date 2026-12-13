@@ -16,6 +16,10 @@ const h = vi.hoisted(() => ({
   sorties: [] as unknown[],
   permis: true,
   debits: [] as string[],
+  /** Simule la validation par Will des fiches encore éteintes (S04, S17). */
+  toutValide: false,
+  /** Session d'emprunt valide (« voir en tant que »). */
+  emprunt: false,
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash" }));
@@ -27,8 +31,24 @@ vi.mock("@/lib/rate-limit", () => ({
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
-  lireDossierParLien: vi.fn(async () => h.dossier),
+  lireDossierParLien: vi.fn(async (_id: string, jeton: string) =>
+    // « Voir en tant que » : la session d'emprunt est vérifiée par `lireDossierParLien` (donnees.ts,
+    // couvert par `emprunt/__tests__/verification.spec.ts`) ; ici, sans session, rien.
+    jeton === "voir-en-tant-que" && !h.emprunt ? null : h.dossier,
+  ),
 }));
+vi.mock("@/features/apporteurs-reseau/supports/catalogue", async () => {
+  const reel = await vi.importActual<
+    typeof import("@/features/apporteurs-reseau/supports/catalogue")
+  >("@/features/apporteurs-reseau/supports/catalogue");
+  return {
+    ...reel,
+    ficheServie: (cle: string) => {
+      const f = reel.CATALOGUE_FICHES.find((x) => x.cle === cle);
+      return f && (f.valideeParWill || h.toutValide) ? f : null;
+    },
+  };
+});
 vi.mock("@/features/apporteurs-reseau/supports/interrupteur", () => ({
   supportsFichesActifs: () => h.actif,
 }));
@@ -56,10 +76,12 @@ vi.mock("@/features/apporteurs-reseau/supports/fiche-prospect-pdf", async () => 
 import { ENREGISTREMENT } from "@/lib/content-disposition";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
+import { assurerCodeCarte } from "@/features/apporteurs-reseau/carte-code";
+
 import { GET } from "./route";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
-const appel = (cle = "journee-ia", q = "", id = ID) =>
+const appel = (cle = "services", q = "", id = ID) =>
   GET(new Request(`https://axion-ia.com/x?${q}`), {
     params: Promise.resolve({ id, jeton: "jeton-valide", cle }),
   });
@@ -82,10 +104,13 @@ beforeEach(() => {
   h.sorties.length = 0;
   h.debits.length = 0;
   h.permis = true;
+  h.toutValide = false;
+  h.emprunt = false;
+  vi.mocked(assurerCodeCarte).mockClear();
 });
 
 describe("les fiches de support en PDF", () => {
-  it.each(["journee-ia", "services"])(
+  it.each(["services"])(
     "apporteur signé, fiche %s : PDF privé, non indexé, nom neutre",
     async (cle) => {
       const r = await appel(cle);
@@ -115,22 +140,22 @@ describe("les fiches de support en PDF", () => {
       );
       return [Number(m?.[1]), Number(m?.[2])];
     };
-    const imp = await appel("journee-ia", "sortie=imprimeur&dl=1");
+    const imp = await appel("services", "sortie=imprimeur&dl=1");
     expect(imp.headers.get("content-disposition")).toBe(
-      `${ENREGISTREMENT}; filename="fiche-journee-ia-axion-ia-com-A4-imprimeur.pdf"`,
+      `${ENREGISTREMENT}; filename="fiche-services-axion-ia-com-A4-imprimeur.pdf"`,
     );
     const [wi, hi] = await mediabox(imp);
     expect(wi).toBeCloseTo((216 * 72) / 25.4, 1);
     expect(hi).toBeCloseTo((303 * 72) / 25.4, 1);
     for (const q of ["sortie=bureau", "sortie=zz", ""]) {
-      const [w, hh] = await mediabox(await appel("journee-ia", q));
+      const [w, hh] = await mediabox(await appel("services", q));
       expect(w).toBeCloseTo(595.28, 1);
       expect(hh).toBeCloseTo(841.89, 1);
     }
     expect(h.sorties).toEqual(["imprimeur", "bureau", "bureau", "bureau"]);
   });
   it("dl=1 : téléchargement", async () => {
-    expect((await appel("journee-ia", "dl=1")).headers.get("content-disposition")).toMatch(
+    expect((await appel("services", "dl=1")).headers.get("content-disposition")).toMatch(
       /^attachment/,
     );
   });
@@ -156,7 +181,7 @@ describe("les fiches de support en PDF", () => {
     expect(r.headers.get("cache-control")).toBe("private, no-store");
     expect(r.headers.get("x-robots-tag")).toContain("noindex");
   });
-  it.each(["autre", "loi-ia", "../carte", "", "S03", "__proto__"])(
+  it.each(["autre", "../carte", "", "S03", "__proto__"])(
     "404 neutre : clé « %s » hors liste blanche, sans même compter le débit",
     async (cle) => {
       expect((await appel(cle)).status).toBe(404);
@@ -164,15 +189,15 @@ describe("les fiches de support en PDF", () => {
     },
   );
   it("404 neutre : dossier d'exemple", async () => {
-    expect((await appel("journee-ia", "", ID_DOSSIER_EXEMPLE)).status).toBe(404);
+    expect((await appel("services", "", ID_DOSSIER_EXEMPLE)).status).toBe(404);
   });
   it("accord : choisi dans l'onglet si la page ne dit rien ; « m » de la page verrouille", async () => {
-    await appel("journee-ia", "accord=f");
+    await appel("services", "accord=f");
     expect((h.modeles[0] as { mention: string }).mention).toBe("Collaboratrice Axion-IA.com");
-    await appel("journee-ia", "accord=zz");
+    await appel("services", "accord=zz");
     expect((h.modeles[1] as { mention: string }).mention).toBe("Collaborateur Axion-IA.com");
     h.contexte.accordPage = "m";
-    await appel("journee-ia", "accord=f");
+    await appel("services", "accord=f");
     expect((h.modeles[2] as { mention: string }).mention).toBe("Collaborateur Axion-IA.com");
   });
   it("QR : l'adresse stable /c/<code> ; palette neutre si la page est hors ligne", async () => {
@@ -186,5 +211,87 @@ describe("les fiches de support en PDF", () => {
     h.contexte = { pageEnLigne: true, palette: "collaborateur", accordPage: "m" };
     await appel("services");
     expect((h.modeles[0] as { cle: string }).cle).toBe("collaborateur");
+  });
+});
+
+describe("S04 « loi-ia » et S17 « paiement » : enregistrées, servies seulement une fois validées", () => {
+  const mediabox = async (r: Response) => {
+    const m = /\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(
+      Buffer.from(await r.arrayBuffer()).toString("latin1"),
+    );
+    return [Number(m?.[1]), Number(m?.[2])];
+  };
+  it("S04 validée : PDF client, A4 bureau ou 216 × 303 mm imprimeur, QR /c/<code>", async () => {
+    h.toutValide = true;
+    const b = await appel("loi-ia");
+    expect(b.status).toBe(200);
+    expect(b.headers.get("content-disposition")).toBe(
+      'inline; filename="fiche-loi-ia-axion-ia-com-A4-bureau.pdf"',
+    );
+    const [bw, bh] = await mediabox(b);
+    expect(bw).toBeCloseTo(595.28, 1);
+    expect(bh).toBeCloseTo(841.89, 1);
+    const i = await appel("loi-ia", "sortie=imprimeur");
+    expect(i.status).toBe(200);
+    const [w, hh] = await mediabox(i);
+    expect(w).toBeCloseTo((216 * 72) / 25.4, 1);
+    expect(hh).toBeCloseTo((303 * 72) / 25.4, 1);
+    expect(h.modeles.length).toBe(2);
+    expect((h.modeles[0] as { urlQr: string }).urlQr).toBe("https://axion-ia.com/c/abcdefghjk");
+  });
+  it("S17 validée : PDF A4 bureau, nom neutre, ni code de carte créé, ni QR", async () => {
+    h.toutValide = true;
+    const r = await appel("paiement", "dl=1");
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-disposition")).toBe(
+      `${ENREGISTREMENT}; filename="fiche-paiement-axion-ia-com-A4-bureau.pdf"`,
+    );
+    expect(r.headers.get("cache-control")).toBe("private, no-store");
+    expect(r.headers.get("x-robots-tag")).toContain("noindex");
+    const [rw, rh] = await mediabox(r);
+    expect(rw).toBeCloseTo(595.28, 1);
+    expect(rh).toBeCloseTo(841.89, 1);
+    expect(assurerCodeCarte).not.toHaveBeenCalled();
+    expect((h.modeles[0] as { urlQr: string }).urlQr).toBe("");
+    expect(h.sorties).toEqual(["bureau"]);
+  });
+  it("S17 : jamais chez l'imprimeur (?sortie=imprimeur : 404, rien n'est rendu)", async () => {
+    h.toutValide = true;
+    const r = await appel("paiement", "sortie=imprimeur");
+    expect(r.status).toBe(404);
+    expect(h.modeles).toEqual([]);
+  });
+  it("S17 : même garde que les autres fiches (dossier non signé, restreint, exemple, interrupteur éteint)", async () => {
+    h.toutValide = true;
+    h.dossier = { ...signe, statut: "en_attente" };
+    expect((await appel("paiement")).status).toBe(404);
+    h.dossier = { ...signe, restreint: true };
+    expect((await appel("paiement")).status).toBe(404);
+    h.dossier = { ...signe };
+    expect((await appel("paiement", "", ID_DOSSIER_EXEMPLE)).status).toBe(404);
+    h.actif = false;
+    expect((await appel("paiement")).status).toBe(404);
+  });
+});
+
+describe("« voir en tant que » : le téléchargement est ACTIF pour l'administrateur", () => {
+  const emprunte = (dl = "") =>
+    GET(new Request(`https://axion-ia.com/x?${dl}`), {
+      params: Promise.resolve({ id: ID, jeton: "voir-en-tant-que", cle: "services" }),
+    });
+  it("session d'emprunt valide : le vrai PDF, même en-têtes privés", async () => {
+    h.emprunt = true;
+    const r = await emprunte("dl=1");
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toBe("application/pdf");
+    expect(r.headers.get("cache-control")).toBe("private, no-store");
+    expect(
+      Buffer.from(await r.arrayBuffer())
+        .subarray(0, 5)
+        .toString(),
+    ).toBe("%PDF-");
+  });
+  it("sans session d'emprunt : 404 neutre", async () => {
+    expect((await emprunte()).status).toBe(404);
   });
 });

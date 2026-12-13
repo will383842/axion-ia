@@ -67,8 +67,9 @@ export const COPY_PRESENTATION_RECUE_RENDEZ_VOUS = {
   validation: (date: string | null, jours: number, mois: number) =>
     `Elle sera validée à votre nom dès qu'un premier rendez-vous avec Axion-IA.com aura eu lieu, s'il a été pris ${date ? "jusqu'à cette date incluse" : `pendant ces ${jours} jours`}. Les ${mois} mois pendant lesquels elle vous est rattachée partent alors du jour de ce rendez-vous.`,
   devis: (jours: number) => `Une commande signée pendant ces ${jours} jours compte aussi.`,
-  sansRendezVous:
-    "Sans rendez-vous pris d'ici là, la réservation prend fin automatiquement ; vous pourrez nous présenter de nouveau cette entreprise après un nouveau contact avec elle.",
+  // Art. 3.4 bis : avec la date de fin sous les yeux, « cette date » est celle du dernier jour.
+  sansRendezVous: (date: string | null) =>
+    `Sans rendez-vous pris d'ici là, la réservation prend fin automatiquement ; vous pourrez nous présenter de nouveau cette entreprise après un nouveau contact avec elle${date ? ", daté après cette date" : ""}.`,
   rendezVousAnnule: (jours: number) =>
     `Si nous annulons un rendez-vous pris pendant ces ${jours} jours, il compte comme tenu.`,
   commission: "Une commission n'est due que sur une commande payée.",
@@ -111,7 +112,7 @@ export function ApporteurPresentationRecueRendezVousEmail({ locale, payload }: P
       <Text style={emailStyles.paragraphStyle}>
         {t.rendezVousAnnule(RESERVATION_RENDEZ_VOUS_JOURS)}
       </Text>
-      <Text style={emailStyles.paragraphStyle}>{t.sansRendezVous}</Text>
+      <Text style={emailStyles.paragraphStyle}>{t.sansRendezVous(date)}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.commission}</Text>
     </EmailLayout>
   );

@@ -43,6 +43,7 @@ export async function lireDossiersApporteurListe(
       id: true,
       statut: true,
       signeParSocieteAt: true,
+      signeParApporteurAt: true,
       submissionId: true,
       emailHash: true,
     },
@@ -59,6 +60,18 @@ export async function lireDossiersApporteurListe(
     })),
   );
 
+  // Les dossiers classés (« retirés du réseau », non remis) : table absente → personne n'est classé.
+  const classes = new Set<string>();
+  try {
+    const lignes = await prisma.apporteurReseauRetrait.findMany({
+      where: { remisLe: null, apporteurId: { in: dossiers.map((d) => d.id) } },
+      select: { apporteurId: true },
+    });
+    for (const l of lignes) classes.add(l.apporteurId);
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+
   for (const l of affichees) {
     const d =
       dossiers.find((x) => x.submissionId === l.id) ??
@@ -69,6 +82,8 @@ export async function lireDossiersApporteurListe(
       statut: d.statut,
       signeParSocieteAt: d.signeParSocieteAt,
       contratEnvoyeLe: contratEnvoyeLe.get(d.id) ?? null,
+      classe: classes.has(d.id),
+      signeParApporteurAt: d.signeParApporteurAt,
     });
   }
   return resultat;

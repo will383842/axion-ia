@@ -163,7 +163,7 @@ export function SectionsPub({
               </p>
               <p>
                 <b>La Journée IA</b>&nbsp;: audit le matin, formation de l’équipe l’après-midi, dans
-                les locaux de l’entreprise, partout en France. {p.prix} HT, garantie écrite sous
+                les locaux de l’entreprise, partout en France. {p.prix} HT, remboursement écrit sous
                 condition.
               </p>
               {p.commissionPublique ? (
@@ -303,9 +303,9 @@ export function SectionsPub({
                       </svg>
                     </span>
                     <span className="t">
-                      <b>Le risque est chez nous</b>&nbsp;: si le rapport n’identifie pas au moins 3
-                      fois le prix de la journée en gains, l’entreprise peut demander à être
-                      remboursée (conditions dans nos CGV).
+                      <b>Le risque est chez nous</b>&nbsp;: si les gains identifiés dans le rapport
+                      n’atteignent pas le seuil fixé par nos CGV, l’entreprise peut demander à être
+                      remboursée de sa journée (conditions dans nos CGV).
                     </span>
                   </li>
                   <li>

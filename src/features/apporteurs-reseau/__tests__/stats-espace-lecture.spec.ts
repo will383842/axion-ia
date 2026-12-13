@@ -47,7 +47,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { BORNE_STATS, lireProchainRendezVous, lireStatsEspace } from "../stats-espace-lecture";
+import { BORNE_STATS, lireStatsEspace } from "../stats-espace-lecture";
 
 const A = "aaaaaaaa-0000-4000-8000-000000000001";
 const NOW = new Date("2026-11-15T12:00:00Z");
@@ -137,47 +137,5 @@ describe("lireStatsEspace — borne de lecture", () => {
     await lireStatsEspace(A, NOW, 3);
     expect(appel("presentation").args.take).toBe(BORNE_STATS + 1);
     expect(appel("commission").args.take).toBe(BORNE_STATS + 1);
-  });
-});
-
-describe("lireProchainRendezVous", () => {
-  it("cas nominal : le prochain rendez-vous futur d'une présentation à lui", async () => {
-    const le = new Date("2026-12-01T09:00:00Z");
-    h.pres = [{ id: "p1", denomination: "Alpha" }];
-    h.prochain = { presentationId: "p1", rendezVousAt: le };
-
-    await expect(lireProchainRendezVous(A, NOW)).resolves.toEqual({
-      denomination: "Alpha",
-      le,
-    });
-
-    expect(ouDe("presentation")).toMatchObject({ apporteurId: A });
-    expect(appel("presentation").args.orderBy).toEqual({ recueAt: "desc" });
-    // Liste complète : pas de sous-ensemble arbitraire.
-    expect(appel("presentation").args.take).toBeUndefined();
-    expect(ouDe("reservation", "findFirst")).toMatchObject({
-      presentationId: { in: ["p1"] },
-      rendezVousAt: { gt: NOW },
-      valideeAt: null,
-      echueAt: null,
-    });
-    expect(appel("reservation", "findFirst").args.orderBy).toEqual({ rendezVousAt: "asc" });
-  });
-
-  it("aucune réservation future : null", async () => {
-    h.pres = [{ id: "p1", denomination: "Alpha" }];
-    h.prochain = null;
-    await expect(lireProchainRendezVous(A, NOW)).resolves.toBeNull();
-  });
-
-  it("P2021 : null, la page reste lisible", async () => {
-    h.pres = [{ id: "p1", denomination: "Alpha" }];
-    h.resaErreur = p2021();
-    await expect(lireProchainRendezVous(A, NOW)).resolves.toBeNull();
-  });
-
-  it("aucune présentation : null sans requête de réservation", async () => {
-    await expect(lireProchainRendezVous(A, NOW)).resolves.toBeNull();
-    expect(h.appels.some((c) => c.modele === "reservation")).toBe(false);
   });
 });

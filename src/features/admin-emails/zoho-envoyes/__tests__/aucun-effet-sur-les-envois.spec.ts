@@ -89,6 +89,9 @@ describe("garde statique", () => {
     const BLANCHE = [
       "src/features/admin-emails/zoho-envoyes/passage.ts",
       "src/features/admin-emails/emails-de-la-personne.ts",
+      // Fil de la conversation (L5b) : lecture seule, pour l'AFFICHAGE sur la fiche d'une demande ;
+      // aucun effet sur les envois, les plafonds ni les statistiques.
+      "src/features/echanges/fil-conversation.ts",
       "src/lib/rgpd-dossier-client.ts",
       "src/lib/rgpd-erase.ts",
     ];

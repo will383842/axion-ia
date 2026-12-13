@@ -29,7 +29,8 @@ function propre(sur: Partial<EtatGardes> = {}): EtatGardes {
 const DECLENCHEURS: Record<CodeGarde, Partial<EtatGardes>> = {
   accord_publication: { publicationConsentVersion: "team-publication-apporteur-v1" },
   apercu_en_cours: { status: "en_apercu" },
-  consentement_image: { photoValideeAt: null },
+  consentement_image: { photoConsentAt: null },
+  photo_a_valider: { photoValideeAt: null },
   refus_page: { refusActif: true },
   retrait_effacement: { erasureRequestedAt: D },
   siren: { textesPersonne: ["Mon entreprise : SIRET 123 456 789 00012."] },
@@ -62,6 +63,16 @@ describe("étage 0 · les interdits", () => {
   it("consentement_image : photo réelle sans consentement daté", () => {
     const r = gardesLegales(propre({ photoConsentAt: null, apporteurReseauId: null }));
     expect(r).toEqual({ ok: false, codes: ["consentement_image"] });
+  });
+
+  it("photo_a_valider : consentement donné, photo pas encore validée ⇒ pas « consentement à l'image »", () => {
+    const r = gardesLegales(propre({ photoValideeAt: null }));
+    expect(r).toEqual({ ok: false, codes: ["photo_a_valider"] });
+  });
+
+  it("les deux cas ensemble donnent les deux codes", () => {
+    const r = gardesLegales(propre({ photoValideeAt: null, photoConsentAt: null }));
+    expect(r).toEqual({ ok: false, codes: ["consentement_image", "photo_a_valider"] });
   });
 
   it("retrait_effacement : fiche retirée dont l'accord n'est pas plus récent que le retrait", () => {

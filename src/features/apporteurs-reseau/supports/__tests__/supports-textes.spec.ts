@@ -4,13 +4,27 @@ import {
   CONDITION_GARANTIE,
   DEDUCTION_JOURNEE_IA,
   GARANTIE_PHRASE,
+  prixJourneeTtcEur,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
-import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
+import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
 
 import { CATALOGUE_FICHES, ficheServie } from "../catalogue";
-import { ficheJourneeIa } from "../fiches/journee-ia";
-import { dateDeLaFiche, textesDeLaFiche } from "../fiches";
+import { DONNEES_AUDIT, ficheAudit } from "../fiches/audit";
+import { DONNEES_FORMATION, ficheFormation } from "../fiches/formation";
+import { textesDeLaFiche } from "../fiches";
+import {
+  CACHET_S07,
+  ETAPES_S07,
+  FORMATS_S07,
+  PASTILLE_S07,
+  TITRE_ETAPES_S07,
+  TITRE_FORMATS_S07,
+  TITRE_TUILES_S07,
+  ficheMiseEnPlace,
+} from "../fiches/mise-en-place";
+import { COUPES_S07 } from "../rendu/s07-mise-en-place";
+import { ficheProchaineEtape } from "../fiches/prochaine-etape";
 import { ficheServices } from "../fiches/services";
 import { PHRASE_MISSION, PHRASE_STATUT, mentionApporteur } from "../mention";
 import type { FicheTextes } from "../types";
@@ -24,21 +38,40 @@ const chaines = (o: object): string[] =>
 function tout(f: FicheTextes): string {
   return [
     f.titreDocument,
+    // S05 et S06 : ce que la maquette imprime en plus de `FicheTextes` (cachet, titres de blocs, pastilles, étapes…)
+    ...(f.cle === "formation" ? chaines(DONNEES_FORMATION) : []),
+    ...(f.cle === "audit" ? chaines(DONNEES_AUDIT) : []),
     ...chaines(f.hero),
     ...f.cartes.flatMap((c) => chaines(c)),
     ...f.avant.flatMap((b) => chaines(b)),
     ...f.apres.flatMap((b) => chaines(b)),
-    ...chaines(f.appel),
+    ...(f.appel ? chaines(f.appel) : []),
     f.bonus ?? "",
     ...(f.mise ? chaines(f.mise) : []),
   ]
-    .filter((x) => x !== "mise-en-avant" && x !== "vedette" && x !== "garantie")
+    .filter(
+      (x) =>
+        ![
+          "mise-en-avant",
+          "vedette",
+          "garantie",
+          "note",
+          "lignes",
+          "test",
+          "vrai-faux",
+          "pas",
+          "duo",
+        ].includes(x),
+    )
     .join("\n");
 }
 
 const FICHES = [
-  ["journee-ia", ficheJourneeIa("09/12/2026")],
   ["services", ficheServices()],
+  ["formation", ficheFormation()],
+  ["audit", ficheAudit()],
+  ["mise-en-place", ficheMiseEnPlace()],
+  ["prochaine-etape", ficheProchaineEtape()],
 ] as const;
 
 describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
@@ -61,19 +94,31 @@ describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
   it("le seul prix est celui de la Journée IA (jamais en dur) ; le seuil de la déduction vient du code", () => {
     const sansDeduction = texte.replace(remplacerJetons(DEDUCTION_JOURNEE_IA), "");
     const montants = sansDeduction.match(/\d[\d\s  ]*\s?€/g) ?? [];
-    const attendu = formatTierPrice(JOURNEE_IA_TIER, "fr", { compact: true });
-    for (const mt of montants) expect(attendu.replace(/\s/g, "")).toContain(mt.replace(/\s/g, ""));
+    // Le prix HT, et son TTC calculé (fiche Services seulement) : jamais un autre montant.
+    const attendu = [
+      formatTierPrice(JOURNEE_IA_TIER, "fr", { compact: true }),
+      formatAmount(prixJourneeTtcEur(), "fr", { compact: true }),
+    ].map((x) => x.replace(/\s/g, ""));
+    for (const mt of montants)
+      expect(
+        attendu.some((a) => a.includes(mt.replace(/\s/g, ""))),
+        mt,
+      ).toBe(true);
     expect(formatTierPrice(JOURNEE_IA_TIER)).toMatch(/€/);
   });
-  it("l'appel à l'action est le Diagnostic IA gratuit de 45 minutes, sans engagement", () => {
+  it("l'appel à l'action est le Diagnostic IA gratuit de 45 minutes, sans engagement (hors S05, dont la maquette n'en porte pas)", () => {
+    if (f.cle === "formation") return;
     expect(texte).toContain("Diagnostic IA");
     expect(texte).toContain("gratuit");
-    expect(texte).toContain("45 minutes");
-    expect(texte).toContain("sans engagement");
+    // « 45 minutes » (gabarit) ou « 45 min » (S02, mot pour mot de sa maquette)
+    expect(texte).toMatch(/45 min/);
+    expect(texte).toMatch(/sans engagement/i);
   });
-  it("la garantie est citée mot pour mot (apostrophes ’ comprises)", () => {
-    expect(texte).toContain(GARANTIE_PHRASE);
-    expect(texte).toContain(CONDITION_GARANTIE);
+  it("la garantie est citée mot pour mot (apostrophes ’ comprises) là où la fiche la porte", () => {
+    // Aucune des cinq fiches ne cite la garantie : elle est à la Journée IA seule (S03, affiche).
+    expect(texte).not.toMatch(/garantie|rembours/i);
+    void GARANTIE_PHRASE;
+    void CONDITION_GARANTIE;
   });
   it("chaque paragraphe tient en 40 mots au plus, hors la déduction (phrase juridique du code)", () => {
     for (const ligne of texte.split("\n")) {
@@ -83,48 +128,14 @@ describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
   });
 });
 
-describe("la Journée IA", () => {
-  const f = ficheJourneeIa("09/12/2026");
-  it("titre bénéfice d'abord, offre en sous-titre ; prix via formatTierPrice", () => {
-    expect(f.hero.avant + f.hero.accent).toBe(
-      "En une journée, vous savez où l’IA vous fait gagner du temps",
-    );
-    expect(f.hero.surtitre).toBe("La Journée IA, dans vos locaux, partout en France");
-    expect(f.hero.pastilles[0]).toBe(`${formatTierPrice(JOURNEE_IA_TIER)} par journée`);
-    expect(f.hero.pastilles).toContain("4 h de formation");
-    expect(f.hero.pastilles[2]).toBe("rapport sous 10 jours ouvrés");
-  });
-  it("trois blocs : le matin, l'après-midi, ensuite", () => {
-    expect(f.cartes.map((c) => c.etiquette)).toEqual(["Le matin", "L’après-midi", "Ensuite"]);
-    expect(f.cartes[2]?.texte).toMatch(/^Vos gains chiffrés, .* plan d’action sur 90 jours\.$/);
-  });
-  it("cite la garantie et sa condition mot pour mot", () => {
-    const g = f.apres.find((b) => b.type === "garantie");
-    expect(g).toMatchObject({ phrase: `« ${GARANTIE_PHRASE} »`, condition: CONDITION_GARANTIE });
-  });
-  it("la déduction est la phrase intégrale du code, sans jeton résiduel", () => {
-    expect(f.bonus).toBe(remplacerJetons(DEDUCTION_JOURNEE_IA));
-    expect(f.bonus).not.toContain("{{");
-  });
-  it("date de la fiche et renvoi vers le tarif à jour", () => {
-    expect(f.mise).toEqual({
-      gauche: `${formatTierPrice(JOURNEE_IA_TIER)} par journée · tarif à jour : axion-ia.com/fr/journee-ia`,
-      droite: "Fiche du 09/12/2026",
-    });
-    expect(dateDeLaFiche(new Date("2026-12-09T10:00:00Z"))).toBe("09/12/2026");
-  });
-});
-
 describe("les services", () => {
   const f = ficheServices();
   it("aucune déduction sur la fiche des services (S02)", () => {
     expect(f.bonus).toBeUndefined();
   });
   it("titres bénéfice d'abord ; quatre tuiles « Sur devis » ; seule la vedette porte un prix", () => {
-    expect(f.hero.avant + f.hero.accent + f.hero.apres).toBe(
-      "L’IA qui fait gagner du temps à vos équipes",
-    );
-    expect(f.cartes.map((c) => c.etiquette)).toEqual([
+    expect(f.hero.avant + f.hero.accent + f.hero.apres).toBe("Tous nos services, en une page");
+    expect(f.cartes.map((c) => c.titre)).toEqual([
       "Audit",
       "Formation",
       "Mise en place",
@@ -133,10 +144,170 @@ describe("les services", () => {
     expect(f.cartes.every((c) => c.pastille === "Sur devis")).toBe(true);
     expect(f.avant[0]).toMatchObject({ type: "vedette", prix: formatTierPrice(JOURNEE_IA_TIER) });
   });
-  it("la garantie de la Journée IA est dans la vedette, mot pour mot", () => {
-    expect(f.avant[0]).toMatchObject({
-      garantie: { phrase: `« ${GARANTIE_PHRASE} »`, condition: CONDITION_GARANTIE },
+  it("la maquette validée de S02 ne porte pas la garantie : elle reste à la Journée IA (S03)", () => {
+    expect(f.avant[0]).not.toHaveProperty("garantie");
+    expect(f.avant[0]).toMatchObject({ titre: "La Journée IA ", accent: "chez vous" });
+  });
+  it("le Diagnostic IA de la maquette : 45 min, visio ou téléphone, sans engagement", () => {
+    expect(f.appel).toMatchObject({ grand: "45 min", sous: "visio ou téléphone" });
+  });
+});
+
+describe("S05 formation et S06 audit (mot pour mot comme les maquettes validées)", () => {
+  const form = ficheFormation();
+  const audit = ficheAudit();
+  it("S05 : « Former vos équipes à l'IA », trois niveaux, cachet 4 h à 2 jours, durées, métiers et secteurs, aucun montant", () => {
+    expect(form.hero.avant + form.hero.accent).toBe("Former vos équipes à l’IA");
+    expect(form.hero.chapo).toBe("Sur site, avec vos vrais dossiers. Partout en France.");
+    expect(form.cartes.map((c) => c.titre)).toEqual(["Générale", "Par métier", "Par secteur"]);
+    expect(DONNEES_FORMATION.cachet).toEqual({ grand: "4 h", petit: "à 2 jours" });
+    expect(DONNEES_FORMATION.titreCartes).toEqual({
+      avant: "Trois ",
+      accent: "niveaux",
+      apres: ", un seul interlocuteur",
     });
+    expect(DONNEES_FORMATION.durees.map((d) => `${d.nombre} ${d.unite}`)).toEqual([
+      "4 h",
+      "1 jour",
+      "2 jours",
+    ]);
+    expect(DONNEES_FORMATION.encadres[0].pastilles).toHaveLength(9);
+    expect(DONNEES_FORMATION.encadres[1].pastilles).toHaveLength(8);
+    expect(DONNEES_FORMATION.devis).toBe("Sur devis");
+    expect(tout(form)).not.toMatch(/€|déduit/i);
+    expect(form.bonus).toBeUndefined();
+  });
+  it("S06 : « L'audit IA de votre entreprise », quatre formules, 45 min / 1 contact / Sur devis, aucun montant", () => {
+    const t = tout(audit);
+    expect(audit.hero.avant + audit.hero.accent + audit.hero.apres).toBe(
+      "L’audit IA de votre entreprise",
+    );
+    expect(audit.hero.chapo).toBe("Voir où l’IA fait gagner du temps, avant d’investir.");
+    expect(audit.cartes.map((c) => c.titre)).toEqual([
+      "Audit sur place · 1 journée",
+      "Audit ciblé",
+      "Stratégique PME",
+      "Stratégique ETI",
+    ]);
+    expect(DONNEES_AUDIT.cachet).toEqual({ grand: "1 jour", petit: "sur place" });
+    expect(DONNEES_AUDIT.titreCartes.accent).toBe("quatre");
+    expect(DONNEES_AUDIT.bande.map((b) => b.grand + (b.petit ?? ""))).toEqual([
+      "45 min",
+      "1 contact",
+      "Sur devis",
+    ]);
+    expect(t).toContain("Solo : à distance");
+    expect(t).not.toMatch(/€|\d\s?euros/i);
+    expect(audit.bonus).toBeUndefined();
+  });
+  it("jamais de point d'exclamation, de « garanti » ni de mention de lieu ou d'ancienneté dans les deux fiches", () => {
+    for (const f of [form, audit]) {
+      const t = tout(f);
+      expect(t).not.toContain("!");
+      expect(t).not.toMatch(/garanti|garantir|Grenoble|depuis 20\d{2}|indépendan|Google/i);
+    }
+  });
+});
+
+describe("la mise en place (S07)", () => {
+  const f = ficheMiseEnPlace();
+  const extras = [
+    CACHET_S07.grand,
+    CACHET_S07.petit,
+    TITRE_TUILES_S07.avant + TITRE_TUILES_S07.accent,
+    TITRE_FORMATS_S07.avant + TITRE_FORMATS_S07.accent + TITRE_FORMATS_S07.apres,
+    ...FORMATS_S07.flatMap((x) => [x.format, x.texte]),
+    TITRE_ETAPES_S07.avant + TITRE_ETAPES_S07.accent,
+    ...ETAPES_S07,
+    PASTILLE_S07,
+  ];
+  it("titre et sous-titre de la maquette validée (S07-mise-en-place.html)", () => {
+    expect(f.hero.avant + f.hero.accent + f.hero.apres).toBe("Mettre l’IA au travail");
+    expect(f.hero.chapo).toBe("Un pilote d’abord, pour essayer avant de généraliser.");
+    expect(CACHET_S07).toEqual({ grand: "Pilote", petit: "d’abord" });
+    expect(PASTILLE_S07).toBe("Sur devis");
+  });
+  it("six tuiles A à F, dans l'ordre de la maquette", () => {
+    expect(f.cartes.map((c) => [c.numero, c.titre])).toEqual([
+      ["A", "Assistants et agents"],
+      ["B", "Chatbot"],
+      ["C", "CRM et ERP"],
+      ["D", "Documents"],
+      ["E", "Intégrations"],
+      ["F", "Sans code"],
+    ]);
+    expect(f.cartes.map((c) => c.texte)).toEqual([
+      "Des assistants qui prennent en charge des tâches répétitives.",
+      "Un assistant sur votre site, jour et nuit, sans refaire le site.",
+      "L’IA reliée aux outils que vous utilisez déjà.",
+      "Lecture, tri et rédaction de vos documents courants.",
+      "Vos logiciels reliés entre eux, sans ressaisie.",
+      "Des automatisations simples, sans développement lourd.",
+    ]);
+  });
+  it("quatre formats de mission et trois étapes, mot pour mot", () => {
+    expect(TITRE_TUILES_S07).toEqual({ avant: "Ce que nous ", accent: "mettons en place" });
+    expect(TITRE_FORMATS_S07).toEqual({
+      avant: "Quatre ",
+      accent: "formats",
+      apres: " de mission",
+    });
+    expect(FORMATS_S07).toEqual([
+      { format: "Pilote IA", texte: "Un cas d’usage prioritaire" },
+      { format: "PME", texte: "Plusieurs cas, équipes formées" },
+      { format: "ETI", texte: "Déploiement transverse" },
+      { format: "Grand programme", texte: "Programme annuel" },
+    ]);
+    expect(TITRE_ETAPES_S07).toEqual({ avant: "Comment ", accent: "ça se passe" });
+    expect(ETAPES_S07).toEqual([
+      "Nous choisissons un cas d’usage prioritaire avec vous.",
+      "Nous réalisons un pilote, que vous testez en conditions réelles.",
+      "Nous étendons ce qui fonctionne, puis nous en assurons la maintenance.",
+    ]);
+  });
+  it("les coupes de ligne de la page recollent exactement le texte, et aucun texte n'est oublié", () => {
+    for (const [texte, lignes] of Object.entries(COUPES_S07)) expect(lignes.join(" ")).toBe(texte);
+    const longs = [
+      ...f.cartes.map((c) => c.texte),
+      ...FORMATS_S07.map((x) => x.texte),
+      ...ETAPES_S07,
+    ];
+    for (const texte of longs.filter((x) => x !== "Programme annuel"))
+      expect(COUPES_S07[texte]).toBeDefined();
+  });
+  it("aucun « ! », aucun mot interdit, aucun montant : tout est sur devis ; format A4", () => {
+    const tous = [tout(f), ...extras].join("\n");
+    expect(tous).not.toContain("!");
+    expect(tous).not.toMatch(
+      /apporteu|indépendan|garanti|Grenoble|depuis 20\d{2}|Google Business/i,
+    );
+    expect(tous).not.toMatch(/€|\d\s?euros?/i);
+    expect(f.format ?? "A4").toBe("A4");
+  });
+});
+
+describe("la prochaine étape (S10, A5)", () => {
+  const f = ficheProchaineEtape();
+  it("format A5 ; textes de la maquette validée par Will (S10-prochaine-etape)", () => {
+    expect(f.format).toBe("A5");
+    expect(f.hero.avant + f.hero.accent).toBe("Merci pour notre échange");
+    expect(f.hero.chapo).toBe("La suite, si vous le souhaitez : un Diagnostic IA gratuit.");
+    expect(f.appel).toMatchObject({
+      grand: "45",
+      titre: "Diagnostic IA gratuit",
+      texte: "45 minutes, en visio ou au téléphone. Sans engagement.",
+    });
+    expect(f.phraseQr).toBe(
+      "Scannez le code : vous arrivez sur ma page web, d’où vous réservez votre Diagnostic IA.",
+    );
+  });
+  it("trois lignes à remplir à la main sous « Ce dont nous avons parlé »", () => {
+    expect(f.apres).toEqual([
+      { type: "lignes", titre: "Ce dont nous avons ", accent: "parlé", nombre: 3 },
+    ]);
+  });
+  it("aucun prix", () => {
+    expect(tout(f)).not.toMatch(/€|euro/i);
   });
 });
 
@@ -156,17 +327,36 @@ describe("la mention contractuelle", () => {
 });
 
 describe("le catalogue", () => {
-  it("liste blanche : S02 et S03 validées par Will, toute autre clé refusée", () => {
-    expect(CATALOGUE_FICHES.map((c) => [c.id, c.cle, c.valideeParWill])).toEqual([
-      ["S03", "journee-ia", true],
-      ["S02", "services", true],
+  it("liste blanche : les 10 fiches validées par Will (S09 fusionnée dans S07, décision du 11/12/2026)", () => {
+    expect(CATALOGUE_FICHES.map((c) => [c.id, c.cle, c.format, c.valideeParWill])).toEqual([
+      ["S03", "journee-ia", "A4", true],
+      ["S02", "services", "A4", true],
+      ["S05", "formation", "A4", true],
+      ["S06", "audit", "A4", true],
+      ["S08", "dirigeants", "A4", true],
+      ["S11", "aide-memoire", "A4", true],
+      ["S07", "mise-en-place", "A4", true],
+      ["S10", "prochaine-etape", "A5", true],
+      ["S04", "loi-ia", "A4", true],
+      ["S17", "paiement", "A4", true],
     ]);
     expect(ficheServie("journee-ia")?.id).toBe("S03");
-    for (const cle of ["", "autre", "../carte", "S03", "loi-ia", "constructor", "__proto__"])
+    for (const cle of ["", "autre", "../carte", "S03", "S10", "S17", "constructor", "__proto__"])
       expect(ficheServie(cle)).toBeNull();
   });
   it("chaque entrée du catalogue a ses textes ; une clé inconnue n'en a pas", () => {
-    for (const c of CATALOGUE_FICHES) expect(textesDeLaFiche(c.cle)?.cle).toBe(c.cle);
-    expect(textesDeLaFiche("loi-ia")).toBeNull();
+    // S11 (aide-mémoire de l'apporteur) a son propre gabarit : `textesDeLaFiche` ne le sert jamais.
+    for (const c of CATALOGUE_FICHES.filter(
+      (x) => x.cle !== "aide-memoire" && x.cle !== "journee-ia",
+    ))
+      expect(textesDeLaFiche(c.cle)?.cle).toBe(c.cle);
+    // S03 : l'affiche Journée IA a son propre rendu (affiche-journee-ia-pdf), pas de gabarit de fiche.
+    expect(textesDeLaFiche("journee-ia")).toBeNull();
+    expect(textesDeLaFiche("aide-memoire")).toBeNull();
+    expect(textesDeLaFiche("inconnue")).toBeNull();
+    for (const c of CATALOGUE_FICHES.filter(
+      (x) => x.cle !== "aide-memoire" && x.cle !== "journee-ia",
+    ))
+      expect(textesDeLaFiche(c.cle)?.format ?? "A4").toBe(c.format);
   });
 });

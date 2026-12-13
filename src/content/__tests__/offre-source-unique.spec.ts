@@ -73,7 +73,8 @@ describe("offre.ts — les faits de la source", () => {
     expect(OFFRE_JOURNEE_IA.garantie.phrase).toBe(GARANTIE_PHRASE);
     expect(OFFRE_JOURNEE_IA.garantie.condition).toBe(CONDITION_GARANTIE);
     expect(OFFRE_JOURNEE_IA.garantie).not.toHaveProperty("brouillon");
-    expect(OFFRE_JOURNEE_IA.garantie.multiplePrixHt).toBe(3);
+    expect(OFFRE_JOURNEE_IA.garantie.seuilGainsEur).toBe(10000);
+    expect(OFFRE_JOURNEE_IA.garantie).not.toHaveProperty("multiplePrixHt");
     expect(OFFRE_JOURNEE_IA.garantie.delaiDemandeJours).toBe(30);
     expect(OFFRE_JOURNEE_IA.garantie.delaiReponseJours).toBe(15);
     expect(OFFRE_JOURNEE_IA.garantie.delaiVirementJours).toBe(30);

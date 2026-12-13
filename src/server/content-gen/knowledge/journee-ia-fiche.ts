@@ -3,7 +3,7 @@
  *
  * Source unique des faits que les consignes de génération donnent au modèle quand le sujet
  * touche la Journée IA. Le texte est CONSTRUIT à partir de `src/content/journee-ia-commun.ts`
- * (délai, multiple de la garantie, phrases de garantie) et de `pricing.ts` (prix) : aucun
+ * (délai, règle unique de remboursement) et de `pricing.ts` (prix) : aucun
  * chiffre n'est écrit ici, donc la fiche suit les constantes.
  *
  * Deux blocs : les FAITS (`construireFicheJourneeIA`) et les INTERDITS (`INTERDITS_JOURNEE_IA`).
@@ -16,7 +16,7 @@ import {
   DELAI_RAPPORT_JOURS_OUVRES,
   GARANTIE_PHRASE,
   JETON_PRIX,
-  MULTIPLE_GARANTIE,
+  REGLE_REMBOURSEMENT,
   remplacerJetons,
   seuilGarantieEur,
 } from "@/content/journee-ia-commun";
@@ -36,8 +36,10 @@ export interface InterditJourneeIA {
   readonly partage?: RegExp;
 }
 
-const SEUIL_GARANTIE_CHIFFRES = String(seuilGarantieEur());
-const SEUIL_GARANTIE_TEXTE = SEUIL_GARANTIE_CHIFFRES.replace(/\B(?=(\d{3})+$)/g, "\u202f");
+/** L'ancien seuil (3 fois le prix HT, abandonné le 11/12/2026) : il ne doit plus jamais être écrit. */
+const ANCIEN_SEUIL_CHIFFRES = String(3 * (JOURNEE_IA_TIER.priceFlat ?? 0));
+const ANCIEN_SEUIL_TEXTE = ANCIEN_SEUIL_CHIFFRES.replace(/\B(?=(\d{3})+$)/g, "\u202f");
+const SEUIL_TEXTE = String(seuilGarantieEur()).replace(/\B(?=(\d{3})+$)/g, "\u202f");
 
 /** Ce que le modèle ne doit jamais écrire à propos de la Journée IA. */
 export const INTERDITS_JOURNEE_IA: readonly InterditJourneeIA[] = [
@@ -59,15 +61,15 @@ export const INTERDITS_JOURNEE_IA: readonly InterditJourneeIA[] = [
     partage: motifInterdit("prix-barre"),
   },
   {
-    libelle: "« 5 fois » (et tout multiple de garantie autre que le multiple du site)",
-    motif: /\b5 ?fois\b|\bcinq fois\b|\b5 ?x\b|\bx ?5\b|\b5 ?×|quintuple/,
+    libelle: "tout multiple du prix comme règle de remboursement (« 3 fois », « 5 fois », « x5 »…)",
+    motif: /\b[35] ?fois\b|\b(?:trois|cinq) fois\b|\b[35] ?x\b|\bx ?[35]\b|\b[35] ?×|quintuple/,
     partage: motifInterdit("multiple-garantie"),
   },
   {
-    // Le seuil de la garantie en euros (multiple × prix) : jamais cité, seulement « N fois ».
-    libelle: `« ${SEUIL_GARANTIE_TEXTE} € » (seuil de la garantie en euros)`,
+    // L'ancien seuil (3 × le prix) : abandonné, la règle unique est le seuil fixe de `REGLE_REMBOURSEMENT`.
+    libelle: `« ${ANCIEN_SEUIL_TEXTE} € » (ancien seuil de remboursement, abandonné)`,
     motif: new RegExp(
-      `(?<!\\d)${SEUIL_GARANTIE_CHIFFRES.replace(/(\d)(?=(\d{3})+$)/g, "$1[ .,]?")}(?!\\d)`,
+      `(?<!\\d)${ANCIEN_SEUIL_CHIFFRES.replace(/(\d)(?=(\d{3})+$)/g, "$1[ .,]?")}(?!\\d)`,
     ),
   },
   { libelle: "« aucun gain garanti »", motif: /aucun gain (?:n est |est )?(?:jamais )?garanti/ },
@@ -115,8 +117,8 @@ export function construireFicheJourneeIA(): string {
     "- Audience : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État) qui partent de zéro, sans prérequis.",
     `- Prix : prix unique, un seul montant jamais comparé à un autre. À écrire par le jeton \`${JETON_PRIX_JOURNEE_IA}\` (résolu au rendu en « ${prix} »), jamais recopié en chiffres.`,
     `- Rapport : remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée.`,
-    `- Garantie : si les gains identifiés dans le rapport n'atteignent pas ${MULTIPLE_GARANTIE} fois le prix HT de la journée, le client est remboursé sur demande écrite. Les gains identifiés sont une estimation du rapport, jamais une promesse. À citer en « ${MULTIPLE_GARANTIE} fois le prix HT », sans montant en euros.`,
-    `- ${CONDITION_GARANTIE} Citer cette condition chaque fois que la garantie est citée.`,
+    `- Remboursement : ${GARANTIE_PHRASE} Les gains identifiés sont une estimation du rapport, jamais une promesse. Le seuil est un montant fixe (${SEUIL_TEXTE} € HT par an), jamais un multiple du prix.`,
+    `- ${CONDITION_GARANTIE} Citer cette condition chaque fois que le remboursement est cité.`,
     "- Pour le paiement, la réservation et les modalités contractuelles : renvoyer aux CGV et au rendez-vous avec l'équipe.",
   ].join("\n");
 }
@@ -135,16 +137,24 @@ export function faitsJourneeIAPourRelecture(): string {
   seuilGarantieEur();
   const prix = remplacerJetons(JETON_PRIX);
   if (!/\d/.test(prix)) throw new Error("prix de la Journée IA non affichable");
-  if (!Number.isInteger(MULTIPLE_GARANTIE) || MULTIPLE_GARANTIE <= 0) {
-    throw new Error("multiple de la garantie illisible");
+  if (
+    !Number.isInteger(REGLE_REMBOURSEMENT.seuilGainsEur) ||
+    REGLE_REMBOURSEMENT.seuilGainsEur <= 0
+  ) {
+    throw new Error("seuil de remboursement illisible");
   }
-  if (!GARANTIE_PHRASE.includes(`${MULTIPLE_GARANTIE} fois`)) {
-    throw new Error("phrase de garantie incohérente avec le multiple");
+  if (
+    !GARANTIE_PHRASE.includes(SEUIL_TEXTE.replace("\u202f", " ")) &&
+    !GARANTIE_PHRASE.replace(/[\s\u00a0\u202f]/g, "").includes(
+      String(REGLE_REMBOURSEMENT.seuilGainsEur),
+    )
+  ) {
+    throw new Error("phrase de remboursement incohérente avec le seuil");
   }
   const texte = [
     "FAITS DU SITE SUR LA JOURNÉE IA (source unique ; ne s'appliquent qu'aux passages de l'article qui parlent de la Journée IA, pas aux autres offres, formations ou au diagnostic en visio) :",
     `- Prix : ${prix}. Prix unique et SEUL prix public : tout autre montant, remise, prix barré ou « à partir de » est une contradiction.`,
-    `- Garantie : ${GARANTIE_PHRASE} Elle porte sur les gains IDENTIFIÉS dans le rapport, jamais sur des gains obtenus. Aucun autre multiple que ${MULTIPLE_GARANTIE} fois le prix HT.`,
+    `- Remboursement : ${GARANTIE_PHRASE} Il porte sur les gains IDENTIFIÉS dans le rapport, jamais sur des gains obtenus. Aucun autre seuil, aucun multiple du prix.`,
     `- ${CONDITION_GARANTIE} La présence du décideur est exigée pendant l'audit.`,
     `- Rapport remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée.`,
     "- Format : une seule journée en présentiel, dans les locaux de l'entreprise (audit le matin, formation l'après-midi). La Journée IA elle-même n'est jamais à distance.",

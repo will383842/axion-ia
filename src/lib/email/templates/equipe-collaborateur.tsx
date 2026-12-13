@@ -14,8 +14,8 @@ import type { Locale } from "../../../../prisma/generated/client";
 
 export const COPY_EQUIPE = {
   invitation: {
-    subject: "Votre page sur Axion-IA.com : quelques questions",
-    title: "Quelques questions pour votre page",
+    subject: "Votre page web sur Axion-IA.com : quelques questions",
+    title: "Quelques questions pour votre page web",
     preview: "Une dizaine de minutes, avec votre accord, pour préparer votre page.",
     intro:
       "Nous préparons la page qui vous présentera sur le site d'Axion-IA.com, avec votre accord. Pour cela, nous avons besoin de quelques réponses simples, qui prennent une dizaine de minutes.",
@@ -31,15 +31,15 @@ export const COPY_EQUIPE = {
     signature: "L'équipe Axion-IA.com",
   },
   enLigne: {
-    subject: "Votre page sur Axion-IA.com est en ligne",
-    title: "Votre page est en ligne",
+    subject: "Votre page web sur Axion-IA.com est en ligne",
+    title: "Votre page web est en ligne",
     preview: "Vous pouvez la retirer, en tout ou en partie, quand vous voulez.",
     avecLien:
       "Votre page est maintenant en ligne sur le site d'Axion-IA.com. Vous pouvez la retirer, ou ne retirer que votre photo ou votre lien LinkedIn, quand vous voulez, en un clic. Ce lien est personnel : ne le partagez pas.",
     sansLien: "Votre page est maintenant en ligne sur le site d'Axion-IA.com.",
     sansLienRetrait:
       "Pour la retirer, ou pour toute question, répondez à cet e-mail ou écrivez-nous depuis le site.",
-    bouton: "Retirer ma page ou une partie",
+    bouton: "Retirer ma page web ou une partie",
     signature: "L'équipe Axion-IA.com",
   },
 } as const;

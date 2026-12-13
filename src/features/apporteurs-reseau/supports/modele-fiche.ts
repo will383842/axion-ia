@@ -52,9 +52,9 @@ export function versImpression(hex: string): string {
 }
 
 export interface CouleursFiche {
-  /** Mots d'accent en italique des titres de bloc, liseré, étiquette de la garantie. */
+  /** Mots d'accent en italique des titres de bloc, liseré, étiquette de la pastille. */
   accent: string;
-  /** Texte sur l'étiquette de la garantie. */
+  /** Texte sur l'étiquette de la pastille. */
   surAccent: string;
   /** Carte douce (étape 1 de la bande, tuiles claires). */
   carteDouce: string;
@@ -148,7 +148,8 @@ export function modeleFiche(
     email: emailAffiche(identite.email),
     mention: mentionApporteur(ctx.accord),
     libelleQr: "Scannez pour me joindre",
-    phraseQr: ctx.pageEnLigne === false ? PHRASE_QR_HORS_LIGNE : PHRASE_QR_EN_LIGNE,
+    phraseQr:
+      ctx.pageEnLigne === false ? PHRASE_QR_HORS_LIGNE : (textes.phraseQr ?? PHRASE_QR_EN_LIGNE),
     urlQr: ctx.urlQr,
     cle: ctx.palette,
     couleurs: couleursFiche(ctx.palette),

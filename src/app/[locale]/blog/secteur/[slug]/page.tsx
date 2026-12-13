@@ -18,12 +18,7 @@ import {
   resolveTier,
   type BlogSector,
 } from "@/content/blog";
-import {
-  buildProductMetadata,
-  buildBreadcrumbJsonLd,
-  buildCollectionPageJsonLd,
-  SITE_URL,
-} from "@/lib/seo";
+import { buildProductMetadata, buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -147,16 +142,6 @@ export default async function BlogSectorPage({ params }: Props) {
           )}
         </Container>
       </Section>
-      <JsonLd
-        data={buildBreadcrumbJsonLd({
-          locale: loc,
-          items: [
-            { name: "Blog", href: "/blog" },
-            { name: label, href: `/blog/secteur/${slug}` },
-          ],
-        })}
-        scriptId="jsonld-breadcrumb-blog-secteur"
-      />
       <JsonLd data={collectionJsonLd} />
     </>
   );

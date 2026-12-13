@@ -51,7 +51,7 @@ function cleSignature(): Buffer {
   if (!secret) {
     // `env.ts` exige AUTH_SECRET en production : on n'arrive ici qu'en dev ou
     // en test. On le dit une fois, et on signe avec une clé de développement
-    // pour que le lien existe quand même dans Mailhog.
+    // pour que le lien existe quand même dans Mailpit.
     if (!avertiSansSecret) {
       avertiSansSecret = true;
       console.warn(

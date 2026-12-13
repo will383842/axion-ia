@@ -148,7 +148,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       alternates: { fr: `/equipe/williams` },
       ogEyebrow: WILLIAMS_FONCTION,
     });
-    // 🔑 Titre ABSOLU : le titre SEO est écrit tel quel, sans le suffixe « · Axion-IA » du
+    // 🔑 Titre ABSOLU : le titre SEO est écrit tel quel, sans le suffixe « · Axion-IA.com » du
     // gabarit racine. Image de partage : le portrait (`/api/og/equipe-williams`), pour ce
     // slug seulement ; les autres fiches gardent la carte générique `/api/og`.
     const imageWilliams = {
@@ -252,10 +252,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/equipe/${slug}`,
-    title: `${profile.displayName} · ${libelleAuteur} · Axion-IA`,
+    title: `${profile.displayName} · ${libelleAuteur} · Axion-IA.com`,
     description:
       profile.personaDisclaimer ??
-      `${profile.displayName}, ${libelleAuteur}. ${profile.displayName} est un personnage éditorial fictif d'Axion-IA.`,
+      `${profile.displayName}, ${libelleAuteur}. ${profile.displayName} est un personnage éditorial fictif d'Axion-IA.com.`,
     alternates: { fr: `/equipe/${slug}` },
   });
 }
@@ -365,8 +365,9 @@ export default async function PublicAuthorPage({ params }: Props) {
 
   const resolu = await resoudreFicheEquipe(slug);
   if (resolu?.type === "deplace") permanentRedirect(`/fr/equipe/${resolu.slug}`);
-  if (resolu?.type === "retire") permanentRedirect("/fr/equipe");
-  if (!resolu) notFound();
+  // B3 : une page retirée répond 404 (noindex dans `generateMetadata`), plus un 308 vers la liste : la
+  // désindexation est plus rapide qu'avec une redirection (« soft 404 »).
+  if (!resolu || resolu.type === "retire") notFound();
 
   // ── Collaborateur publié en base ───────────────────────────────────────
   if (resolu.type === "membre") {
@@ -375,20 +376,14 @@ export default async function PublicAuthorPage({ params }: Props) {
     if (!publique || publique.slug !== fiche.slug) notFound();
     const { indexable } = evaluerIndexabilite(resolu.membre);
     const carteFrance = await carteDesMembres();
+    const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
     return (
       <>
         <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu, { indexable })} />
-        <Container className="border-border border-b py-3">
-          <Breadcrumbs
-            emitJsonLd={false}
-            items={[
-              { href: "/equipe", label: "Équipe" },
-              { href: `/equipe/${publique.slug}`, label: publique.nom },
-            ]}
-          />
-        </Container>
         <FicheAvecPalette palette={paletteDe(resolu.membre.categoryAnswers)}>
           <ProfilCollaborateur
+            filAriane
+            contactPage={contactPage}
             fiche={publique}
             contenu={contenu}
             indexable={indexable}
@@ -410,10 +405,15 @@ export default async function PublicAuthorPage({ params }: Props) {
       {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
       {personJsonLd ? <JsonLd data={buildProfilePageAuteurJsonLd(profile)} /> : null}
       {/* VIS / E-E-A-T — fil d'ariane (+ BreadcrumbList JSON-LD) : la fiche
-          auteur était la seule page détail sans breadcrumb. Niveau unique
-          (Accueil > Auteur) car il n'existe pas d'index /equipe. */}
+          auteur était la seule page détail sans breadcrumb. Accueil > Équipe >
+          Auteur, comme les trois autres branches (l'index /equipe existe). */}
       <Container className="border-border border-b py-3">
-        <Breadcrumbs items={[{ href: `/equipe/${slug}`, label: profile.displayName }]} />
+        <Breadcrumbs
+          items={[
+            { href: "/equipe", label: "Équipe" },
+            { href: `/equipe/${slug}`, label: profile.displayName },
+          ]}
+        />
       </Container>
       <Section>
         <Container>
@@ -441,7 +441,7 @@ export default async function PublicAuthorPage({ params }: Props) {
                     relecture humaine. Même correction que sur le bandeau IA,
                     /fr/transparence et la charte éditoriale. */}
                 {profile.personaDisclaimer ??
-                  `${profile.displayName} est un personnage éditorial fictif d'Axion-IA. Les contenus signés sont rédigés avec l'aide de l'IA et contrôlés automatiquement avant publication.`}
+                  `${profile.displayName} est un personnage éditorial fictif d'Axion-IA.com. Les contenus signés sont rédigés avec l'aide de l'IA et contrôlés automatiquement avant publication.`}
               </p>
             ) : null}
           </header>
@@ -451,7 +451,7 @@ export default async function PublicAuthorPage({ params }: Props) {
                 = LCP candidate, priority + fetchpriority=high obligatoires. */}
             <Image
               src={profile.photoUrl1024}
-              alt={profile.photoAlt ?? `${profile.displayName} — portrait éditorial Axion-IA`}
+              alt={profile.photoAlt ?? `${profile.displayName} — portrait éditorial Axion-IA.com`}
               width={420}
               height={420}
               sizes="(max-width: 640px) 100vw, 420px"

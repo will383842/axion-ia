@@ -21,3 +21,7 @@ Un plafond ne monte que par un ADR. Une nouvelle page sous l'un des trois préfi
 ## Limite
 
 Même limite que l'ADR 0079 : la mesure vient d'un build `compile`, la gate lit le build complet de Gate B ; les 5 Ko absorbent l'écart, sinon recaler par ADR après mesure. Les temps (LCP, INP, TBT) ne se lisent pas ici : ils se lisent sur le `lhci` post-déploiement, en médiane.
+
+## Avenant ZA-W2 (2026-12-09) — le hub `/[locale]/equipe` a son plafond par page
+
+L'audit ZA du 09/12/2026 (W2) a relevé que le hub `/[locale]/equipe` n'avait aucun plafond par page : seule la somme publique (cliquet anti-croissance) le regardait. `scripts/ci/verifie-plafonds-apporteur.mjs` contrôle désormais cette route en **correspondance exacte** (liste `EXACTES`), sans élargir le préfixe `/equipe` : les sous-routes `/equipe/retrait/…` restent hors périmètre. Plafond = mesure + 5 Ko, ligne `/[locale]/equipe` de `scripts/ci/plafonds-poids-apporteur.json`. Même cliquet que ci-dessus : le plafond ne monte que par un ADR, et la ligne rougit si la page n'est plus mesurée.

@@ -107,6 +107,20 @@ function workLocationV2(fiche: FichePublique): Noeud | null {
 }
 
 /**
+ * Zone servie (fiche v2, lot 11) : le département de la personne puis « France » (la personne intervient
+ * partout en France). La ville n'y figure que si elle est affichée (`fiche.ville` est vide sinon : règle RGPD
+ * B1). Jamais de `LocalBusiness` ni d'adresse : la personne n'est pas une entreprise distincte.
+ */
+function areaServedV2(fiche: FichePublique): Noeud[] {
+  const zones: Noeud[] = [];
+  const dep = departementSansArticle(fiche.departement);
+  if (dep) zones.push({ "@type": "AdministrativeArea", name: dep });
+  if (fiche.ville) zones.push({ "@type": "City", name: fiche.ville });
+  zones.push({ "@type": "Country", name: "France" });
+  return zones;
+}
+
+/**
  * `ImageObject` complet du portrait (C3) : adresse 1024 WebP de la photo publique, toujours absolue.
  * Ni `license`, ni `acquireLicensePage`, ni `creator` : un portrait de personne n'est pas mis sous licence
  * et l'auteur de la photo n'est pas connu.
@@ -138,7 +152,7 @@ function imagePortraitV2(
 
 /**
  * Nœud Person d'une fiche v2 : prénom seul, rattachement par `affiliation`, aucune donnée de contact,
- * aucun `sameAs`, `worksFor`, `areaServed`, `disambiguatingDescription`, `address`, `email`, `telephone`.
+ * aucun `sameAs`, `worksFor`, `disambiguatingDescription`, `address`, `email`, `telephone`.
  */
 function buildPersonV2(fiche: FichePublique, contenu: ContenuFiche, v2: ContenuV2): Noeud {
   const url = urlFiche(fiche.slug);
@@ -166,6 +180,7 @@ function buildPersonV2(fiche: FichePublique, contenu: ContenuFiche, v2: ContenuV
     ...(langues.length > 0 ? { knowsLanguage: langues } : {}),
     affiliation: ORGANISATION,
     ...(lieu ? { workLocation: lieu } : {}),
+    areaServed: areaServedV2(fiche),
   };
 }
 

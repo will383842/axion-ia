@@ -1,5 +1,6 @@
 // Challenges d'apporteurs : les écritures de la console exigent l'habilitation `facturer`
-// (admin, super_admin), l'interrupteur allumé, les trois cases de publication. Données FICTIVES.
+// (admin, super_admin) pour les brouillons ; publier et archiver exigent `publier_challenge`
+// (super_admin seul), l'interrupteur allumé, les trois cases de publication. Données FICTIVES.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
@@ -60,7 +61,7 @@ const lancer = async (p: Promise<unknown>) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  h.role = "admin";
+  h.role = "super_admin";
   h.user = true;
   process.env.APPORTEUR_CHALLENGES_CONSOLE_ENABLED = "true";
 });
@@ -100,6 +101,40 @@ describe("rôles", () => {
   it.each(["TRUE", "1", " true "])("interrupteur « %s » : éteint", async (v) => {
     process.env.APPORTEUR_CHALLENGES_CONSOLE_ENABLED = v;
     expect((await enregistrerBrouillonAction({ etat: "initial" }, fd(SAISIE))).etat).toBe("erreur");
+  });
+});
+
+describe("publier et archiver : super administrateur seul", () => {
+  const PUB = { id: ID, case1: "oui", case2: "oui", case3: "oui", version: "v1" };
+  it("admin : publication directe avec identifiant valide refusée, rien d'écrit, aucune trace", async () => {
+    h.role = "admin";
+    expect(await lancer(publierChallengeAction(fd(PUB)))).toContain(`${ID}?erreur=role`);
+    expect(h.publier).not.toHaveBeenCalled();
+    expect(h.journal).not.toHaveBeenCalled();
+  });
+  it("admin : archivage direct refusé, rien d'écrit, aucune trace", async () => {
+    h.role = "admin";
+    expect(await lancer(archiverChallengeAction(fd({ id: ID, confirmer: "oui" })))).toContain(
+      "erreur=role",
+    );
+    expect(h.archiver).not.toHaveBeenCalled();
+    expect(h.journal).not.toHaveBeenCalled();
+  });
+  it("admin : le brouillon reste permis", async () => {
+    h.role = "admin";
+    expect(await lancer(enregistrerBrouillonAction({ etat: "initial" }, fd(SAISIE)))).toContain(
+      "REDIRECT:",
+    );
+    expect(h.creer).toHaveBeenCalledTimes(1);
+  });
+  it("super_admin : publication et archivage permis", async () => {
+    h.role = "super_admin";
+    expect(await lancer(publierChallengeAction(fd(PUB)))).toContain("retour=publie");
+    expect(await lancer(archiverChallengeAction(fd({ id: ID, confirmer: "oui" })))).toContain(
+      "retour=archive",
+    );
+    expect(h.publier).toHaveBeenCalledTimes(1);
+    expect(h.archiver).toHaveBeenCalledTimes(1);
   });
 });
 

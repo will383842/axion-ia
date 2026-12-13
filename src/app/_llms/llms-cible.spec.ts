@@ -664,7 +664,7 @@ describe("9. Les outils de la refonte", () => {
 describe("8. Audit M-LLMS (04/12/2026), phase 1", () => {
   it("la garantie renvoie à ses conditions dans les deux fichiers", async () => {
     for (const corps of [await lireLlms(), await lireFull()]) {
-      expect(corps).toContain(`Garantie, sous conditions : ${GARANTIE_PHRASE}`);
+      expect(corps).toContain(`Remboursement, sous conditions : ${GARANTIE_PHRASE}`);
       expect(corps).toContain(`${SITE}/fr/conditions-generales`);
       expect(corps).toContain(`${SITE}/fr/tarifs`);
       expect(corps).toContain(`${SITE}/fr/mentions-legales`);
