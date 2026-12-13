@@ -32,6 +32,8 @@ const h = vi.hoisted(() => {
       enregistrerCoordonnees: ecriture("enregistrerCoordonnees"),
       demanderChangementIban: ecriture("demanderChangementIban"),
       annulerDemande: ecriture("annulerDemande"),
+      demanderChangementEmail: ecriture("demanderChangementEmail"),
+      annulerChangementEmail: ecriture("annulerChangementEmail"),
       demanderMaPage: vi.fn(async (..._a: unknown[]) => ({
         ok: true,
         appliquee: false,
@@ -142,6 +144,10 @@ vi.mock("@/features/apporteurs-reseau/changement-iban", () => ({
   demanderChangementIban: (...a: unknown[]) => h.ecritures.demanderChangementIban(...a),
   annulerDemande: (...a: unknown[]) => h.ecritures.annulerDemande(...a),
 }));
+vi.mock("@/features/apporteurs-reseau/changement-email", () => ({
+  demanderChangementEmail: (...a: unknown[]) => h.ecritures.demanderChangementEmail(...a),
+  annulerChangementEmail: (...a: unknown[]) => h.ecritures.annulerChangementEmail(...a),
+}));
 vi.mock("@/features/apporteurs-reseau/page-equipe", () => ({
   demanderMaPage: (...a: unknown[]) => h.ecritures.demanderMaPage(...a),
 }));
@@ -187,6 +193,7 @@ import { MESSAGE_ACTE_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/messa
 
 import { enregistrerActiviteAction } from "./actions";
 import { annulerChangementCompteAction, demanderChangementCompteAction } from "./actions-compte";
+import { annulerChangementEmailAction, demanderChangementEmailAction } from "./actions-email";
 import { demanderMaPageAction } from "./ma-page/actions";
 import {
   annulerRefusAction,
@@ -292,6 +299,20 @@ const CAS: ReadonlyArray<Cas> = [
     premiereEcriture: () => h.ecritures.annulerDemande,
   },
   {
+    nom: "demanderChangementEmailAction (changement d'adresse e-mail)",
+    acte: "changement_email",
+    statut: "signe",
+    appeler: () => demanderChangementEmailAction(formulaire({ email: "nouvelle@exemple.invalid" })),
+    premiereEcriture: () => h.ecritures.demanderChangementEmail,
+  },
+  {
+    nom: "annulerChangementEmailAction",
+    acte: "annulation_changement_email",
+    statut: "signe",
+    appeler: () => annulerChangementEmailAction(formulaire({ demandeId: "d1" })),
+    premiereEcriture: () => h.ecritures.annulerChangementEmail,
+  },
+  {
     nom: "preparerMaPageAction (pose l'accord de publication)",
     acte: "consentement_publication",
     statut: "signe",
@@ -345,7 +366,7 @@ function poser(mode: "consultation" | "action"): void {
 }
 
 function refuse(r: { resultat: unknown; url: string | null }): boolean {
-  if (r.url !== null) return /[?&]e=emprunt\b/.test(r.url);
+  if (r.url !== null) return /[?&](?:e|email)=emprunt\b/.test(r.url);
   return (
     typeof r.resultat === "object" &&
     r.resultat !== null &&
@@ -417,6 +438,19 @@ describe("compte ESSAI (note interne posée par l'équipe) : tout reste actif", 
     expect(h.traces.some((t) => t["action"] === "apporteur_reseau.emprunt_acte_refuse")).toBe(
       false,
     );
+  });
+
+  it("les actes d'adresse e-mail permis sont nommés au journal comme actes d'argent", async () => {
+    h.fiche = { ...h.fiche, noteInterne: `${PREFIXE_NOTE_ESSAI}12/12/2026 : essai` };
+    h.statut = "signe";
+    poser("action");
+    await lancer(() => annulerChangementEmailAction(formulaire({ demandeId: "d1" })));
+    expect(h.traces).toEqual([
+      expect.objectContaining({
+        action: "apporteur_reseau.emprunt_acte_argent",
+        changes: { mode: "action", acte: "annulation_changement_email" },
+      }),
+    ]);
   });
 
   it("les actes d'argent permis sont nommés au journal", async () => {

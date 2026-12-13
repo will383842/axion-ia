@@ -52,6 +52,8 @@ import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
 import { texteEtatAvecReste } from "../textes-declaration";
 import { TEXTES_ESPACE } from "../textes-espace";
+import { lireVueEmail } from "../changement-email-lecture";
+import { MonAdresseEmail } from "../MonAdresseEmail";
 import { MonCompteBancaire, type VueCompte } from "../MonCompteBancaire";
 import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
 import { dateReponseAuPlusTot } from "@/features/apporteurs-reseau/changement-iban-espace";
@@ -375,9 +377,12 @@ function AccueilSimple({
 export async function VueAccueil({
   dossier,
   contexte,
+  codeEmail,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
+  /** La valeur de `?email=` (retour de « Mon adresse e-mail ») : un code fermé, jamais une adresse. */
+  codeEmail?: string;
 }): Promise<React.JSX.Element | null> {
   // MODE RESTREINT (2026-10-07) : retiré du réseau ou contrat résilié, avec de l'argent
   // encore en jeu. Seul le dépôt des attestations de vigilance reste ouvert — ni signature,
@@ -488,6 +493,7 @@ export async function VueAccueil({
       stats,
       pagePossible,
       demandesAccueil,
+      vueEmail,
     ] = await Promise.all([
       // Les attestations ne sont « demandées » qu'à l'approche du seuil : avant, pas de dépôt proposé.
       vigilanceDemandeeA(dossier.id),
@@ -509,7 +515,18 @@ export async function VueAccueil({
       contexte.mode === "apporteur"
         ? lireAccueilDemandes(dossier.id, maintenant)
         : Promise.resolve(null),
+      // « Mon adresse e-mail » : interrupteur éteint, `null` sans rien lire (l'écran n'apparaît pas).
+      lireVueEmail(dossier.id),
     ]);
+    const blocEmail = vueEmail ? (
+      <MonAdresseEmail
+        id={dossier.id}
+        jeton={contexte.mode === "apporteur" ? contexte.jeton : null}
+        vue={vueEmail}
+        {...(codeEmail !== undefined ? { code: codeEmail } : {})}
+        console={estConsole(contexte)}
+      />
+    ) : null;
 
     // Le virement annoncé le plus proche : celui dont l'échéance vient en premier.
     const virements = espaceCommissions
@@ -616,6 +633,7 @@ export async function VueAccueil({
                 <CompteEtat vue={sectionCompte} />
               )
             ) : null}
+            {blocEmail}
           </div>
           {dossier.aContratSigne ? (
             estConsole(contexte) ? (
@@ -840,6 +858,7 @@ export async function VueAccueil({
             <CompteEtat vue={sectionCompte} />
           )
         ) : null}
+        {blocEmail}
         {dossier.aContratSigne ? (
           estConsole(contexte) ? (
             <p className="mt-5 text-[17px] font-bold">
