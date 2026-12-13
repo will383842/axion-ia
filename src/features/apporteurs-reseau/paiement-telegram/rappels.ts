@@ -66,6 +66,9 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
       try {
         const echeance = echeancePaiement(v.emissionAt, v.paiementIntegralAt);
         const prenomInitiale = prenomEtInitialeDepuisNomComplet(v.apporteur);
+        // Rien à virer (total nul ou négatif) : ni annonce, ni rappel, et une ligne déjà payée garde sa trace
+        // (pas de réouverture).
+        if (v.totalCents <= 0) continue;
         let ligne = suivis.get(v.numero);
         let rouvert = false;
         // Un numéro encore dans `lireVirementsAFaire` alors que `payeAt` est posé : suspension levée après un
@@ -79,8 +82,6 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
         }
         if (!ligne?.annonceAt) {
           // Rattrapage : jamais annoncée (envoi raté, interrupteur allumé après coup).
-          // Rien à virer (total nul ou négatif) : pas d'annonce, et la tentative n'est pas comptée.
-          if (v.totalCents <= 0) continue;
           if (bilan.annonces >= MAX_RATTRAPAGES || tentatives >= MAX_TENTATIVES) continue;
           tentatives += 1;
           // Après une réouverture, le montant lu avant est peut-être périmé : sans `montantCents`, l'annonce

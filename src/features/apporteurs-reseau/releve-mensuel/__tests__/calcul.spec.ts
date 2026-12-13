@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { PALIER_COMMISSION_TEST } from "../../commission-test";
 import { LIBELLE_PARRAINAGE } from "../../autofacture-donnees";
 import { arrondiAuCentime, calculerReleve, totauxDenormalises } from "../calcul";
 import { empreinteContenu, empreinteControle } from "../empreinte";
@@ -20,6 +21,25 @@ function calcul(
 describe("période non close : refusée", () => {
   it("le mois en cours ne se calcule pas", () => {
     expect(() => calcul([], [], "2026-11", new Date("2026-11-20T10:00:00Z"))).toThrow(/pas close/i);
+  });
+});
+
+describe("prime_challenge : libellé de la commission de test", () => {
+  const libelle = (palier: string) => {
+    const r = calcul(
+      [commission({ regleAppliquee: "prime_challenge", palier } as Partial<CommissionLue>)],
+      [],
+    );
+    return r.contenu.facturees.lignes[0]!.regle?.libelle;
+  };
+  it("le littéral du calcul suit la constante de commission-test.ts", () => {
+    expect(PALIER_COMMISSION_TEST).toBe("TEST 1 €");
+  });
+  it("palier « TEST 1 € » : Prime exceptionnelle", () => {
+    expect(libelle("TEST 1 €")).toBe("Prime exceptionnelle");
+  });
+  it("autre palier : Prime exceptionnelle d'un challenge", () => {
+    expect(libelle("Palier or")).toBe("Prime exceptionnelle d'un challenge");
   });
 });
 
