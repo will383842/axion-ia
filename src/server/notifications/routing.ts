@@ -151,6 +151,13 @@ const ROUTING: Record<NotificationCategory, RoutingEntry> = {
   // silencieux (`info` seul l'est) : un délai légal de 72 h court.
   // Pas de `rateLimitPerHour` : un message par incident et par palier, au plus.
   DATA_INCIDENT_ALERT: { channels: ["telegram"], severity: "warn" },
+
+  // --- Réponse écrite à la main qui n'est pas arrivée (lot L4b, 2026-12) ---
+  //
+  // `warn` : jamais silencieux (`info` seul l'est). Le dédoublonnage vient de l'appelant (clé
+  // `reponse-non-remise:<id>:<nature>`) ; le plafond horaire n'est qu'une seconde ceinture contre
+  // une campagne qui rebondirait en masse.
+  REPONSE_NON_REMISE: { channels: ["telegram"], severity: "warn", rateLimitPerHour: 30 },
 };
 
 /**
@@ -259,6 +266,10 @@ const CATEGORY_GROUP: Record<NotificationCategory, TelegramGroup> = {
   CLIENT_CALL_BOOKED: "clients",
   CLIENT_CALL_CANCELED: "clients",
   CLIENT_CALL_RESCHEDULED: "clients",
+  // Réponse manuelle non arrivée (L4b) : salon « Clients » MAIS gabarit allégé, sans aucune donnée
+  // personnelle. Ce n'est PAS une `CategorieClient` : jamais le message complet ni le doublon privé
+  // (voir `REPLI_REPONSE_NON_REMISE`).
+  REPONSE_NON_REMISE: "clients",
 
   // 📅 Calendly — les rendez-vous qui ne sont PAS des clients : candidats
   // apporteurs et formateurs (décision Will 15/10).
@@ -401,6 +412,13 @@ const REPLI_CLIENTS: Record<CategorieClient, Exclude<TelegramGroup, "clients">> 
   CLIENT_CALL_CANCELED: "calendly",
   CLIENT_CALL_RESCHEDULED: "calendly",
 };
+
+/**
+ * Route de la « réponse non arrivée » AVANT le salon « Clients » (L4b) : celle qu'elle reprend tant
+ * que `TELEGRAM_CHAT_ID_CLIENTS` n'est pas posé, pour ne rien perdre. Les réponses manuelles
+ * partent depuis l'écran des messages : même repli que le formulaire de contact.
+ */
+const REPLI_REPONSE_NON_REMISE: Exclude<TelegramGroup, "clients"> = "messages";
 
 /** Vrai si la catégorie est une demande de CLIENT (salon « Clients »). */
 export function estCategorieClient(category: NotificationCategory): category is CategorieClient {
@@ -673,6 +691,9 @@ export function resolveTelegramTargetPourCategorie(
 ): TelegramTarget | undefined {
   if (estCategorieClient(category)) {
     return resolveSalonClients() ?? resolveTelegramTarget(groupeDeRepliClient(category));
+  }
+  if (category === "REPONSE_NON_REMISE") {
+    return resolveSalonClients() ?? resolveTelegramTarget(REPLI_REPONSE_NON_REMISE);
   }
   return resolveTelegramTarget(telegramGroupFor(category));
 }
