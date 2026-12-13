@@ -260,8 +260,15 @@ test.describe("@apporteur parcours 16 — « Ma page web » (390 px)", () => {
     await capturer(page, "16-ma-page-refus");
   });
 
+  // Fiche d'équipe « Camille » créée par le test 16.7 : supprimée ensuite (événements, puis fiche).
+  let apporteurPageOk: string | null = null;
+  test.afterAll(() => {
+    if (apporteurPageOk) monde("supprimer-fiche-equipe", { apporteurId: apporteurPageOk });
+  });
+
   test("16.7 parcours complet : la page part en relecture et l'écran le dit", async ({ page }) => {
     const b = apporteurMonde("page-ok");
+    apporteurPageOk = b.id;
     await refuserCookies(page);
     await page.goto(`${b.lien}/ma-page`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("Votre photo (nécessaire pour publier la page)")).toBeVisible({

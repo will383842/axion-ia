@@ -670,21 +670,20 @@ jobs:
   #
   # Chaque tranche refait EXACTEMENT le même job qu'avant (mêmes services,
   # même build, même semis, mêmes gardes, même `bundle:check`) et ne joue
-  # que la moitié des tests (`--shard=i/2`). Aucun test n'est retiré : les
-  # deux tranches forment une partition de la même sélection
+  # que le tiers des tests (`--shard=i/3`). Aucun test n'est retiré : les
+  # trois tranches forment une partition de la même sélection
   # (`--project=chromium --grep-invert "@baseline|@formateurs"`).
   #
-  # 🔴 POURQUOI DEUX ET PAS TROIS — mesuré sur le run 41994729311 (+ sa relance).
+  # 🔴 POURQUOI TROIS TRANCHES SANS RISQUE — mesuré sur le run 41994729311 (+ sa relance).
   # `--shard` découpe dans l'ORDRE des fichiers. En 3, la tranche 3 recevait
   # les 131 audits `qualiopi/public-routes` SANS les specs `flows/` qui, dans
   # la suite entière, visitent `/fr/formations` avant eux. Sur un serveur
   # froid, ces pages (dont les fiches `[slug]` rendues à la demande, ISR
   # `dynamicParams`) dépassaient le `networkidle` de 45 s : 6 puis 3 échecs,
-  # toujours `/fr/formations*`, `/fr/catalogue`, `/fr/audit`. En 2, la
-  # tranche 2 garde `flows/` AVANT `qualiopi/`, comme la suite entière.
-  # ⚠️ Cette dépendance d'ordre (serveur « chauffé » par d'autres specs) est
-  # PRÉEXISTANTE ; le découpage l'a seulement révélée. Ne pas passer à 3+
-  # tranches sans la traiter d'abord.
+  # toujours `/fr/formations*`, `/fr/catalogue`, `/fr/audit`.
+  # ✅ Cette dépendance d'ordre (serveur « chauffé » par d'autres specs) est
+  # désormais TRAITÉE par `tests/e2e/chauffe-serveur.ts` (globalSetup de CI,
+  # chaque tranche charge ces pages et leurs images avant son premier test).
   #
   # 🔑 Le contexte EXIGÉ par la protection de `main` reste « Gate B · per-PR » :
   # c'est le job `gate-b-verdict` ci-dessous, qui ne peut être vert que si les
@@ -1601,7 +1600,7 @@ jobs:
         # SMTP). Elle tourne dans son job, `banc-formateurs.yml`. Une spec
         # d'ÉCRAN ou de GARDE du chantier reste ici : elle ne porte pas le tag.
         # Garde : `tests/unit/ci/le-banc-formateurs-a-son-job.spec.ts`.
-        # `--shard` : chaque tranche joue la moitié de la MÊME sélection. Les
+        # `--shard` : chaque tranche joue le tiers de la MÊME sélection. Les
         # groupes `describe.serial` restent entiers dans une seule tranche.
         run: pnpm test:e2e --project=chromium --grep-invert "@baseline|@formateurs" --shard=${{ matrix.tranche }}/3
         # 🔴 15 → 30 (2026-08-21). Les DEUX premiers runs où la suite a réellement
@@ -1626,7 +1625,7 @@ jobs:
       # un SECOND serveur (port 3001, même build, même base) porte APPORTEUR_SUPPORTS_FICHES_ENABLED, et
       # `E2E_SUPPORTS_FICHES=1` ne se pose que pour ce spec, qui sinon se saute (serveur sans l'interrupteur).
       - name: Parcours 19 — espace apporteur, interrupteur des supports allumé (second serveur)
-        # Une seule tranche (la 2, la moins chargée) : joué dans les deux, il coûtait un second serveur
+        # Une seule tranche (la 2, choix historique, à remesurer avec rapports-e2e/resultats.json) : joué dans toutes, il coûtait un second serveur
         # et ~2 à 4 min de plus au chemin critique (analyse goulots du 11/12/2026).
         if: ${{ !cancelled() && matrix.tranche == 2 }}
         env:
@@ -1644,6 +1643,8 @@ jobs:
           E2E_SUPPORTS_FICHES: "1"
           E2E_KIT_RESEAUX: "1"
           E2E_BASE_URL: "http://localhost:3001"
+          # Rapport JSON à part : sinon il écraserait `rapports-e2e/resultats.json` de la suite.
+          PLAYWRIGHT_JSON_OUTPUT_FILE: "rapports-e2e/parcours-19.json"
         run: |
           set -e
           PORT=3001 pnpm start > "$RUNNER_TEMP/serveur-parcours-19.log" 2>&1 &
@@ -1743,6 +1744,7 @@ jobs:
           name: gate-b-${{ github.run_id }}-${{ matrix.tranche }}
           path: |
             playwright-report/
+            rapports-e2e/
             test-results/
             lhci/
           retention-days: 7

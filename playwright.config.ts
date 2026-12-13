@@ -16,8 +16,9 @@ export default defineConfig({
     ? [
         ["github"],
         ["html", { open: "never" }],
-        // Durées par fichier, pour équilibrer les tranches (accélération CI, L2b).
-        ["json", { outputFile: "playwright-report/resultats.json" }],
+        // Durées par fichier, pour équilibrer les tranches (accélération CI, L2b). Hors de
+        // `playwright-report/` (vidé par le reporter HTML) et de `test-results/`.
+        ["json", { outputFile: "rapports-e2e/resultats.json" }],
       ]
     : "list",
   // Serveur chauffé avant le premier test (CI seulement, serveur local seulement : jamais sur
