@@ -19,6 +19,8 @@ vi.mock("@/lib/prisma", () => ({
 
 import {
   CLE_CURSEUR,
+  CLE_ECHECS,
+  ECHECS_MAX_PAR_MESSAGE,
   LECTURES_ENTETES_INCONNUS_MAX,
   passerReponsesContacts,
   reinitialiserJournalConfig,
@@ -43,6 +45,8 @@ interface Etat {
   invitations: Array<{ entityId: string; createdAt: Date; sentAt: Date | null }>;
   lignes: Array<Record<string, unknown>>;
   curseur: { depuis: string } | null;
+  /** Compteurs d'échecs par message (L5b2), autre clé de `settings` que le curseur. */
+  echecs: { messages: Record<string, { n: number; a: string }> } | null;
   majDemandes: Array<Record<string, unknown>>;
   erreurCreation: unknown;
   erreurLecture: unknown;
@@ -56,6 +60,7 @@ function etatVierge(): Etat {
     invitations: [],
     lignes: [],
     curseur: null,
+    echecs: null,
     majDemandes: [],
     erreurCreation: null,
     erreurLecture: null,
@@ -65,11 +70,17 @@ function etatVierge(): Etat {
 function creerPrisma(e: Etat) {
   return {
     setting: {
-      findUnique: vi.fn(async () => (e.curseur ? { value: e.curseur } : null)),
-      upsert: vi.fn(async (a: { update: { value: { depuis: string } } }) => {
-        e.curseur = a.update.value;
-        return {};
+      findUnique: vi.fn(async (a: { where: { key: string } }) => {
+        if (a.where.key === CLE_ECHECS) return e.echecs ? { value: e.echecs } : null;
+        return e.curseur ? { value: e.curseur } : null;
       }),
+      upsert: vi.fn(
+        async (a: { where: { key: string }; update: { value: Record<string, unknown> } }) => {
+          if (a.where.key === CLE_ECHECS) e.echecs = a.update.value as Etat["echecs"];
+          else e.curseur = a.update.value as { depuis: string };
+          return {};
+        },
+      ),
     },
     submission: {
       findMany: vi.fn(
@@ -687,5 +698,120 @@ describe("curseur et erreurs (relecture)", () => {
     expect(etat.lignes[0]!["rattachement"]).toBe("adresse+spam");
     expect(String(etat.lignes[0]!["rattachement"]).length).toBeLessThanOrEqual(12);
     expect(etat.majDemandes).toHaveLength(0);
+  });
+});
+
+describe("🔴 L5b2 : curseur et fenêtre tronquée", () => {
+  it("(a) fenêtre Zoho tronquée : le curseur n'avance PAS, même sans erreur", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    const { c } = client({ inbox: [message({ messageId: "m1" })], complet: false });
+    const r = await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(r.tronque).toBe(true);
+    expect(r.enregistrees.humaines).toBe(1); // les messages lus sont rangés
+    expect(etat.curseur).toBeNull();
+  });
+
+  it("(a) fenêtre tronquée sans aucun candidat : le curseur n'avance pas non plus", async () => {
+    const { c } = client({ inbox: [], complet: false });
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(etat.curseur).toBeNull();
+  });
+
+  it("(a) fenêtre complète : le curseur avance comme avant", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    const { c } = client({ inbox: [message({ messageId: "m1" })] });
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(etat.curseur?.depuis).toBe(MAINTENANT.toISOString());
+  });
+});
+
+describe("🔴 L5b2 : un message qui échoue toujours ne bloque pas le curseur", () => {
+  const panne = () => new ErreurZohoMail("panne", 500);
+
+  it("(b) les premiers échecs retiennent le curseur et sont comptés ; au plafond, le curseur avance", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    const { c } = client({
+      inbox: [message({ messageId: "m1" })],
+      contenu: () => panne(),
+    });
+    for (let i = 1; i < ECHECS_MAX_PAR_MESSAGE; i++) {
+      const r = await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+      expect(r.erreurs).toBe(1);
+      expect(etat.curseur).toBeNull();
+      expect(etat.echecs?.messages["m1"]?.n).toBe(i);
+    }
+    const dernier = await passerReponsesContacts({
+      client: c,
+      maintenant: MAINTENANT,
+      env: ALLUME,
+    });
+    expect(dernier.erreurs).toBe(0);
+    expect(dernier.abandonnes).toBe(1);
+    expect(etat.lignes).toHaveLength(0);
+    expect(etat.curseur?.depuis).toBe(MAINTENANT.toISOString());
+  });
+
+  it("(b) un message qui finit par réussir : son compteur est effacé", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    let panneEncore = true;
+    const { c } = client({
+      inbox: [message({ messageId: "m1" })],
+      contenu: () => (panneEncore ? panne() : "<p>Oui.</p>"),
+    });
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(etat.echecs?.messages["m1"]?.n).toBe(1);
+    panneEncore = false;
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(etat.lignes).toHaveLength(1);
+    expect(etat.echecs?.messages["m1"]).toBeUndefined();
+  });
+
+  it("(b) un message qui échoue ne retient pas un autre : seul LUI compte ses échecs", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    etat.echecs = {
+      messages: { m1: { n: ECHECS_MAX_PAR_MESSAGE - 1, a: MAINTENANT.toISOString() } },
+    };
+    const { c } = client({
+      inbox: [message({ messageId: "m1" }), message({ messageId: "m2" })],
+      contenu: (id) => (id === "m1" ? panne() : "<p>Oui.</p>"),
+    });
+    const r = await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(r.abandonnes).toBe(1);
+    expect(r.erreurs).toBe(0);
+    expect(etat.lignes.map((l) => l["zohoMessageId"])).toEqual(["m2"]);
+    expect(etat.curseur?.depuis).toBe(MAINTENANT.toISOString());
+  });
+
+  it("(b) les compteurs plus vieux que la fenêtre de rattrapage sont oubliés", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    etat.echecs = { messages: { vieux: { n: 4, a: "2026-01-01T00:00:00.000Z" } } };
+    const { c } = client({ inbox: [message({ messageId: "m1" })] });
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(etat.echecs?.messages["vieux"]).toBeUndefined();
+  });
+});
+
+describe("🔴 L5b2 : la garde de chiffrement vaut aussi pour l'extrait", () => {
+  it("(c) sans clé de chiffrement : ni le corps NI l'extrait ne sont gardés en clair", async () => {
+    delete process.env["PII_ENCRYPTION_KEY"];
+    process.env["PII_EMPREINTE_SECRET"] = "secret-d-essai";
+    try {
+      etat.demandes.push(demandeContact("s1"));
+      const { c } = client({ inbox: [message({ messageId: "m1" })] });
+      const r = await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+      expect(r.enregistrees.humaines).toBe(1);
+      expect(etat.lignes[0]!["corpsChiffre"]).toBeNull();
+      expect(etat.lignes[0]!["excerpt"]).toBeNull();
+      expect(JSON.stringify(etat.lignes)).not.toContain("jeudi");
+    } finally {
+      delete process.env["PII_EMPREINTE_SECRET"];
+    }
+  });
+
+  it("(c) avec la clé : l'extrait est chiffré", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    const { c } = client({ inbox: [message({ messageId: "m1" })] });
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(String(etat.lignes[0]!["excerpt"]).startsWith("enc:")).toBe(true);
   });
 });

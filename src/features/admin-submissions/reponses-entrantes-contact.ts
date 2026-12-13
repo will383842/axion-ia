@@ -31,7 +31,12 @@
 //   5. avance le curseur, seulement si tout s'est bien passé.
 //
 // ── Ce que le relevé NE fait PAS ──────────────────────────────────────────
-//   · pas de notification Telegram (lot L5c) : `notifie_le` reste NULL ;
+//   · la notification Telegram (lot L5c) n'est pas faite dans la boucle d'écriture : un second temps,
+//     après le passage, alerte chaque réponse HUMAINE enregistrée (`notifie_le` NULL, origine
+//     « contact », reçue il y a moins de 24 h, hors dossier « Spam ») puis pose `notifie_le`. Une
+//     alerte manquée (passage interrompu) est donc rattrapée au passage suivant, une seule fois ;
+//     une réponse automatique, un message de plus de 24 h ou un message déjà rangé par le relevé
+//     des apporteurs (autre `origine`) n'alerte jamais. Texte SANS donnée personnelle ;
 //   · aucune suppression, aucun effacement automatique : « Supprimer définitivement » (cascade)
 //     reste le seul geste, humain ;
 //   · aucun texte, nom, adresse ni objet dans les journaux : des nombres et des noms d'erreurs ;
@@ -71,6 +76,8 @@
 import { prisma } from "@/lib/prisma";
 import { encryptPii, isEncryptedPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { resolveSubmissionLabel } from "@/features/admin-submissions/type-labels";
+import { ETAT_COMMERCIAL } from "@/features/dossier-client/etat-commercial";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 import {
   ADRESSE_SONDE_LIVRAISON,
@@ -120,6 +127,18 @@ export const RATTRAPAGE_INITIAL_MS = 30 * 24 * 60 * 60 * 1000;
 export const LECTURES_ENTETES_INCONNUS_MAX = 50;
 /** Lectures de contenu par passage : le reste est repris au passage suivant (curseur retenu). */
 export const LECTURES_CONTENU_MAX = 100;
+/** Clé du compteur d'échecs par message (table `settings`). */
+export const CLE_ECHECS = "contacts.reponses-entrantes.echecs";
+/**
+ * Échecs d'un MÊME message avant de ne plus retenir le curseur pour lui (L5b2) : un message qui
+ * échoue toujours (en-têtes ou contenu illisibles, écriture refusée) ne bloque pas les suivants
+ * indéfiniment. Il reste dans Zoho et il est dit dans le compte rendu (`abandonnes`).
+ */
+export const ECHECS_MAX_PAR_MESSAGE = 5;
+/** Une alerte Telegram n'est faite que pour une réponse reçue il y a moins de 24 h. */
+export const ALERTE_FENETRE_MS = 24 * 60 * 60 * 1000;
+/** Alertes envoyées par passage au plus (ceinture contre un rattrapage massif). */
+export const ALERTES_MAX_PAR_PASSAGE = 50;
 
 // ── Rattachement : fonction PURE ─────────────────────────────────────────────
 
@@ -214,6 +233,10 @@ export interface CompteRenduContacts {
   readonly reportes: number;
   readonly erreurs: number;
   readonly tronque?: true;
+  /** Messages qui ont échoué ECHECS_MAX_PAR_MESSAGE fois : plus retenus (L5b2). Absent si zéro. */
+  readonly abandonnes?: number;
+  /** Alertes Telegram envoyées par ce passage (L5c). Absent si zéro. */
+  readonly alertes?: number;
 }
 
 let configAbsenteDite = false;
@@ -304,12 +327,111 @@ function contenuRefuse(e: unknown): boolean {
   return e instanceof ErreurZohoMail && (e.statut === 401 || e.statut === 403 || e.statut === 404);
 }
 
+/** Les échecs connus par message (identifiant Zoho → nombre et première date). */
+type TableEchecs = Map<string, { n: number; a: string }>;
+
+/** L'état d'un passage qui survit au passage : compteurs d'échecs par message (L5b2). */
+interface ContextePassage {
+  echecs: TableEchecs;
+  /** Vrai si `echecs` a changé : à enregistrer en fin de passage. */
+  modifie: boolean;
+  abandonnes: number;
+}
+
+async function lireEchecs(maintenant: Date): Promise<{ table: TableEchecs; modifie: boolean }> {
+  const table: TableEchecs = new Map();
+  let modifie = false;
+  try {
+    const ligne = await prisma.setting.findUnique({
+      where: { key: CLE_ECHECS },
+      select: { value: true },
+    });
+    const brut = (ligne?.value as { messages?: unknown } | null)?.messages;
+    if (brut && typeof brut === "object") {
+      for (const [id, v] of Object.entries(brut as Record<string, unknown>)) {
+        const e = v as { n?: unknown; a?: unknown } | null;
+        const n = typeof e?.n === "number" ? e.n : 0;
+        const a = typeof e?.a === "string" ? e.a : "";
+        const t = Date.parse(a);
+        // Un message plus vieux que la fenêtre de rattrapage ne sera plus relu : on l'oublie.
+        if (n > 0 && Number.isFinite(t) && maintenant.getTime() - t < RATTRAPAGE_INITIAL_MS) {
+          table.set(id, { n, a });
+        } else {
+          modifie = true;
+        }
+      }
+    }
+  } catch {
+    // Compteurs illisibles : on repart de zéro (le curseur reste prudent, jamais plus laxiste).
+  }
+  return { table, modifie };
+}
+
+async function ecrireEchecs(table: TableEchecs): Promise<void> {
+  const value = { messages: Object.fromEntries(table) };
+  try {
+    await prisma.setting.upsert({
+      where: { key: CLE_ECHECS },
+      create: {
+        key: CLE_ECHECS,
+        value,
+        description:
+          "Relevé des réponses des contacts : échecs par message (un message qui échoue toujours ne retient pas le curseur).",
+      },
+      update: { value },
+    });
+  } catch (e) {
+    console.warn(`[reponses-contacts] compteurs d'échecs non enregistrés (${nomErreurNeutre(e)}).`);
+  }
+}
+
+/**
+ * Note un échec sur CE message. Renvoie vrai quand il a atteint le plafond : l'appelant ne compte
+ * alors PAS d'erreur (le curseur n'est plus retenu par lui). Sinon l'erreur retient le curseur.
+ */
+function echecAbandonne(ctx: ContextePassage, messageId: string, maintenant: Date): boolean {
+  const avant = ctx.echecs.get(messageId);
+  const n = (avant?.n ?? 0) + 1;
+  ctx.echecs.set(messageId, { n, a: avant?.a ?? maintenant.toISOString() });
+  ctx.modifie = true;
+  if (n < ECHECS_MAX_PAR_MESSAGE) return false;
+  ctx.abandonnes += 1;
+  console.warn(
+    `[reponses-contacts] un message échoue depuis ${n} passages : il ne retient plus le curseur (laissé dans Zoho).`,
+  );
+  return true;
+}
+
+/** Ce message est passé (enregistré ou déjà connu) : son compteur d'échecs est effacé. */
+function echecEfface(ctx: ContextePassage, messageId: string): void {
+  if (ctx.echecs.delete(messageId)) ctx.modifie = true;
+}
+
 export async function passerReponsesContacts(
   opts: {
     maintenant?: Date;
     client?: ClientZohoMailContact;
     env?: Readonly<Record<string, string | undefined>>;
   } = {},
+): Promise<CompteRenduContacts> {
+  const maintenant = opts.maintenant ?? new Date();
+  const ctx: ContextePassage = { echecs: new Map(), modifie: false, abandonnes: 0 };
+  const compte = await releverContacts({ ...opts, maintenant }, ctx);
+  // Un passage suspendu (éteint, build, config, table ou colonnes absentes, Zoho injoignable) ne
+  // touche ni à la base ni à Telegram : rien à enregistrer, rien à alerter.
+  if (compte.suspendu) return compte;
+  if (ctx.modifie) await ecrireEchecs(ctx.echecs);
+  const alertes = await alerterReponsesRecues(maintenant);
+  return alertes > 0 ? { ...compte, alertes } : compte;
+}
+
+async function releverContacts(
+  opts: {
+    maintenant: Date;
+    client?: ClientZohoMailContact;
+    env?: Readonly<Record<string, string | undefined>>;
+  },
+  ctx: ContextePassage,
 ): Promise<CompteRenduContacts> {
   // 🔑 Éteint : AUCUN appel, ni réseau ni base.
   if (!releveAllume(opts.env)) return vide("eteint");
@@ -332,7 +454,12 @@ export async function passerReponsesContacts(
     client = creerClientZohoMail(config);
   }
 
-  const debut = opts.maintenant ?? new Date();
+  const debut = opts.maintenant;
+  {
+    const lus = await lireEchecs(debut);
+    ctx.echecs = lus.table;
+    ctx.modifie = lus.modifie;
+  }
   const curseur = await lireCurseur();
   const depuis = new Date(
     curseur ? curseur.getTime() - CHEVAUCHEMENT_MS : debut.getTime() - RATTRAPAGE_INITIAL_MS,
@@ -359,6 +486,12 @@ export async function passerReponsesContacts(
       `[reponses-contacts] dossier Spam illisible (${nomErreurNeutre(e)}) — ignoré pour ce passage.`,
     );
   }
+
+  // L5b2 : une fenêtre TRONQUÉE (les messages les plus anciens n'ont pas été lus) n'avance JAMAIS le
+  // curseur : il sauterait des messages jamais lus. Les messages lus sont idempotents (relus sans
+  // dommage au passage suivant) ; la troncature est dite dans le compte rendu et le journal.
+  const avancer = (a: Date): Promise<void> =>
+    reception.complet ? avancerCurseur(a, erreurs) : Promise.resolve();
 
   const ecartes: Record<string, number> = {};
   const vus = new Set<string>();
@@ -400,11 +533,12 @@ export async function passerReponsesContacts(
     ecartes,
     erreurs,
     ...(reception.complet ? {} : { tronque: true as const }),
+    ...(ctx.abandonnes > 0 ? { abandonnes: ctx.abandonnes } : {}),
     ...partiel,
   });
 
   if (candidats.length === 0) {
-    await avancerCurseur(debut, erreurs);
+    await avancer(debut);
     return compteRendu({});
   }
 
@@ -463,7 +597,7 @@ export async function passerReponsesContacts(
     } catch (e) {
       // En-têtes illisibles : on ne devine pas (réponse automatique ? en-tête vers nous ?). Rien n'est
       // écrit pour ce message, le curseur est retenu, il est relu au passage suivant.
-      erreurs += 1;
+      if (!echecAbandonne(ctx, c.message.messageId, debut)) erreurs += 1;
       console.warn(`[reponses-contacts] en-têtes illisibles (${nomErreurNeutre(e)}).`);
     }
   }
@@ -543,14 +677,14 @@ export async function passerReponsesContacts(
       }
     } catch (e) {
       // Doute : on ne garde rien, le curseur est retenu, le message est relu au passage suivant.
-      erreurs += 1;
+      if (!echecAbandonne(ctx, c.message.messageId, debut)) erreurs += 1;
       console.warn(`[reponses-contacts] vérification impossible (${nomErreurNeutre(e)}).`);
       continue;
     }
     retenus.push({ c, entetes, rattachement: r });
   }
   if (retenus.length === 0) {
-    await avancerCurseur(curseurMax, erreurs);
+    await avancer(curseurMax);
     return compteRendu({});
   }
 
@@ -585,6 +719,7 @@ export async function passerReponsesContacts(
     const m = r.c.message;
     if (dejaVus.has(m.messageId)) {
       dejaConnues += 1;
+      echecEfface(ctx, m.messageId);
       continue;
     }
     if (lecturesContenu >= LECTURES_CONTENU_MAX) {
@@ -605,7 +740,7 @@ export async function passerReponsesContacts(
       texte = texteDepuisHtml(await client.lireContenu(m.folderId, m.messageId)) || null;
     } catch (e) {
       if (!contenuRefuse(e)) {
-        erreurs += 1;
+        if (!echecAbandonne(ctx, m.messageId, debut)) erreurs += 1;
         console.warn(
           `[reponses-contacts] contenu illisible (${nomErreurNeutre(e)}) — repris au suivant.`,
         );
@@ -624,6 +759,12 @@ export async function passerReponsesContacts(
       ? (extraitCourt(separerCitation(texte).reponse) ?? extraitCourt(m.summary))
       : extraitCourt(m.summary);
     const extraitTaille = extrait ? extrait.slice(0, LONGUEUR_EXTRAIT_MAX) : null;
+    // 🔑 Même garde que le corps (L5b2) : sans clé, `encryptPii` rend le texte EN CLAIR, jamais gardé.
+    let extraitChiffre: string | null = null;
+    if (extraitTaille) {
+      const chiffre = encryptPii(extraitTaille);
+      extraitChiffre = isEncryptedPii(chiffre) ? chiffre : null;
+    }
 
     try {
       await prisma.submissionInboundReply.create({
@@ -632,7 +773,7 @@ export async function passerReponsesContacts(
           receivedAt: m.receivedAt,
           fromEmailHash: r.c.empreinte,
           subject: objet,
-          excerpt: extraitTaille ? encryptPii(extraitTaille) : null,
+          excerpt: extraitChiffre,
           zohoMessageId: m.messageId,
           zohoFolderId: m.folderId || null,
           internetMessageId,
@@ -644,13 +785,14 @@ export async function passerReponsesContacts(
           reponseAId: r.rattachement.mode === "entete" ? r.rattachement.reponseAId : null,
           inReplyTo,
           piecesJointes: m.aPieceJointe ? 1 : null,
-          notifieLe: null, // l'alerte Telegram est le lot L5c
+          notifieLe: null, // posé par `alerterReponsesRecues` (lot L5c), une fois l'alerte faite
         },
       });
     } catch (e) {
       const code = (e as { code?: unknown } | null)?.code;
       if (code === "P2002") {
         dejaConnues += 1; // un autre passage, ou l'autre relevé, l'a écrit entre-temps
+        echecEfface(ctx, m.messageId);
         continue;
       }
       if (estTableOuColonneAbsente(e)) {
@@ -666,10 +808,11 @@ export async function passerReponsesContacts(
           dejaConnues,
         };
       }
-      erreurs += 1;
+      if (!echecAbandonne(ctx, m.messageId, debut)) erreurs += 1;
       console.error(`[reponses-contacts] réponse non enregistrée (${nomErreurNeutre(e)}).`);
       continue;
     }
+    echecEfface(ctx, m.messageId);
     if (auto) {
       enregistrees.automatiques += 1;
       continue;
@@ -680,7 +823,7 @@ export async function passerReponsesContacts(
     if (!r.c.indesirable) await remettreAtraiter(r.rattachement.submissionId);
   }
 
-  if (reportes === 0) await avancerCurseur(curseurMax, erreurs);
+  if (reportes === 0) await avancer(curseurMax);
   if (!reception.complet) {
     console.warn(
       `[reponses-contacts] fenêtre tronquée : plus de ${reception.messages.length} messages depuis ` +
@@ -695,6 +838,136 @@ export async function passerReponsesContacts(
     reportes,
     erreurs,
   });
+}
+
+// ── L5c : l'alerte Telegram ──────────────────────────────────────────────────
+
+/**
+ * Alerte Telegram pour chaque réponse HUMAINE enregistrée et pas encore signalée (`notifie_le`
+ * NULL), reçue il y a moins de 24 h. Sert aussi de RATTRAPAGE : une alerte manquée (passage
+ * interrompu, Telegram en panne) est refaite au passage suivant, tant que la réponse a moins de
+ * 24 h. Jamais pour : une réponse automatique, un message du dossier « Spam », un message de plus
+ * de 24 h, une ligne d'une autre origine (relevé des apporteurs, qui alerte lui-même).
+ *
+ * La ligne est RÉSERVÉE avant l'envoi (`notifie_le` posé seulement si encore NULL) : deux passages
+ * qui se chevauchent n'envoient qu'une alerte. Si l'envoi échoue, la réservation est levée.
+ * Le texte ne porte aucune donnée personnelle (voir `lignesContactReplied`). Ne lève jamais ;
+ * renvoie le nombre d'alertes envoyées.
+ */
+export async function alerterReponsesRecues(maintenant: Date): Promise<number> {
+  let lignes: Array<{
+    id: string;
+    submissionId: string;
+    receivedAt: Date;
+    submission: {
+      type: string;
+      details: unknown;
+      submittedAt: Date;
+      ficheClientId: string | null;
+    };
+  }>;
+  try {
+    const lues = await prisma.submissionInboundReply.findMany({
+      where: {
+        origine: "contact",
+        auto: false,
+        notifieLe: null,
+        receivedAt: { gte: new Date(maintenant.getTime() - ALERTE_FENETRE_MS) },
+        NOT: { rattachement: { endsWith: "+spam" } },
+        submission: { deletedAt: null },
+      },
+      orderBy: { receivedAt: "asc" },
+      take: ALERTES_MAX_PAR_PASSAGE,
+      select: {
+        id: true,
+        submissionId: true,
+        receivedAt: true,
+        submission: {
+          select: { type: true, details: true, submittedAt: true, ficheClientId: true },
+        },
+      },
+    });
+    if (!Array.isArray(lues)) return 0;
+    lignes = lues as typeof lignes;
+  } catch (e) {
+    // Colonne absente (« DEUX conteneurs ») ou panne : rien, repris au passage suivant.
+    if (!estTableOuColonneAbsente(e)) {
+      console.warn(`[reponses-contacts] alertes : lecture impossible (${nomErreurNeutre(e)}).`);
+    }
+    return 0;
+  }
+  if (lignes.length === 0) return 0;
+
+  let envoyees = 0;
+  let notify: typeof import("@/server/notifications").notify;
+  try {
+    // Import PARESSEUX : le hub tire ses canaux ; seul un passage qui a quelque chose à dire le charge.
+    ({ notify } = await import("@/server/notifications"));
+  } catch (e) {
+    console.warn(`[reponses-contacts] alertes : hub indisponible (${nomErreurNeutre(e)}).`);
+    return 0;
+  }
+  for (const l of lignes) {
+    try {
+      const reserve = await prisma.submissionInboundReply.updateMany({
+        where: { id: l.id, notifieLe: null },
+        data: { notifieLe: maintenant },
+      });
+      if (reserve.count !== 1) continue; // un autre passage l'a déjà signalée
+      let ok = false;
+      try {
+        const d = l.submission.details;
+        const unifie =
+          typeof d === "object" && d !== null && !Array.isArray(d)
+            ? (d as Record<string, unknown>)["unifiedType"]
+            : undefined;
+        const resultat = await notify({
+          category: "CONTACT_REPLIED",
+          payload: {
+            submissionId: l.submissionId,
+            typeDemande: resolveSubmissionLabel(
+              l.submission.type,
+              typeof unifie === "string" ? unifie : null,
+            ),
+            recueLe: l.submission.submittedAt.toISOString(),
+            receivedAt: l.receivedAt.toISOString(),
+            etat: await etatDeLaFiche(l.submission.ficheClientId),
+          },
+          dedupKey: `contact-replied:${l.id}`,
+          dedupTtlSec: 24 * 60 * 60,
+        });
+        ok = resultat.ok !== false;
+      } catch (e) {
+        console.warn(`[reponses-contacts] alerte non envoyée (${nomErreurNeutre(e)}).`);
+      }
+      if (ok) {
+        envoyees += 1;
+      } else {
+        // Non envoyée : la réservation est levée, le prochain passage réessaie (dans les 24 h).
+        await prisma.submissionInboundReply.updateMany({
+          where: { id: l.id },
+          data: { notifieLe: null },
+        });
+      }
+    } catch (e) {
+      console.warn(`[reponses-contacts] alerte impossible (${nomErreurNeutre(e)}).`);
+    }
+  }
+  return envoyees;
+}
+
+/** « client » seulement si la fiche prospect est devenue cliente (devis accepté) ; sinon « prospect ». */
+async function etatDeLaFiche(ficheClientId: string | null): Promise<"prospect" | "client"> {
+  if (!ficheClientId) return "prospect";
+  try {
+    const fiche = await prisma.client.findUnique({
+      where: { id: ficheClientId },
+      select: { statut: true },
+    });
+    return fiche && ETAT_COMMERCIAL[fiche.statut].estClient ? "client" : "prospect";
+  } catch {
+    return "prospect";
+  }
 }
 
 /** Le curseur n'avance que sur un passage SANS erreur : un message raté est relu au passage suivant. */

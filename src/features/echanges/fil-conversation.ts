@@ -380,11 +380,13 @@ interface LigneRecue {
 async function lireRecues(submissionId: string): Promise<LigneRecue[]> {
   const base = {
     where: { submissionId },
-    orderBy: { receivedAt: "asc" as const },
+    // Les PLUS RÉCENTES d'abord, puis on remet dans l'ordre : quand le plafond coupe, ce sont les
+    // plus anciennes qui disparaissent du fil, jamais la dernière réponse reçue (L5b2).
+    orderBy: { receivedAt: "desc" as const },
     take: LIMITE_RECUES,
   };
   try {
-    return await prisma.submissionInboundReply.findMany({
+    const recentes = await prisma.submissionInboundReply.findMany({
       ...base,
       select: {
         id: true,
@@ -400,6 +402,7 @@ async function lireRecues(submissionId: string): Promise<LigneRecue[]> {
         piecesJointes: true,
       },
     });
+    return recentes.reverse();
   } catch (e) {
     if (!estTableOuColonneAbsente(e)) throw e;
     const anciennes = await prisma.submissionInboundReply.findMany({
@@ -414,7 +417,7 @@ async function lireRecues(submissionId: string): Promise<LigneRecue[]> {
         auto: true,
       },
     });
-    return anciennes.map((l) => ({
+    return anciennes.reverse().map((l) => ({
       ...l,
       corpsChiffre: null,
       rattachement: null,
