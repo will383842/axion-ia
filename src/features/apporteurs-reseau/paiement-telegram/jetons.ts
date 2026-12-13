@@ -130,3 +130,21 @@ export async function lireSuivi(
     throw err;
   }
 }
+
+/**
+ * Une saisie des 4 caractères est-elle EN ATTENTE de cette personne (jeton « fin4 » ni consommé ni expiré) ?
+ * Sert à supprimer tout autre message qu'elle poste pendant ce temps (il pourrait porter les caractères).
+ * Table absente (P2021) → `false`.
+ */
+export async function saisieEnAttentePour(telegramUserId: string, now: Date): Promise<boolean> {
+  try {
+    const l = await prisma.apporteurPaiementTelegramJeton.findFirst({
+      where: { action: "fin4", telegramUserId, consommeAt: null, expireAt: { gt: now } },
+      select: { empreinte: true },
+    });
+    return l !== null;
+  } catch (err) {
+    if (absente(err)) return false;
+    throw err;
+  }
+}

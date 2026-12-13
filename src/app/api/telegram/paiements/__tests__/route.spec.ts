@@ -6,6 +6,9 @@ const h = vi.hoisted(() => ({
   traiterClic: vi.fn(),
   traiterReponse: vi.fn(),
   sentry: vi.fn(),
+  lireJeton: vi.fn(),
+  saisieEnAttentePour: vi.fn(),
+  supprimerMessage: vi.fn(),
 }));
 
 vi.mock("@/lib/redis", () => ({ redis: { set: h.redisSet } }));
@@ -14,6 +17,15 @@ vi.mock("@sentry/nextjs", () => ({ captureException: h.sentry }));
 vi.mock("@/features/apporteurs-reseau/paiement-telegram/payer", () => ({
   traiterClic: h.traiterClic,
   traiterReponse: h.traiterReponse,
+}));
+
+vi.mock("@/features/apporteurs-reseau/paiement-telegram/jetons", () => ({
+  jetonDeSaisie: (chat: string, id: number) => `fin4:${chat}:${id}`,
+  lireJeton: h.lireJeton,
+  saisieEnAttentePour: h.saisieEnAttentePour,
+}));
+vi.mock("@/server/notifications/channels/telegram-reponse", () => ({
+  supprimerMessage: h.supprimerMessage,
 }));
 
 import { POST } from "../route";
@@ -52,6 +64,9 @@ beforeEach(() => {
   vi.stubEnv("APPORTEUR_PAIEMENT_TELEGRAM_ADMINS", `111:${ADMIN_UUID}`);
   h.redisSet.mockResolvedValue("OK");
   h.adminUser.mockResolvedValue({ status: "active", role: "admin", name: "Will Jullin" });
+  h.lireJeton.mockResolvedValue(null);
+  h.saisieEnAttentePour.mockResolvedValue(false);
+  h.supprimerMessage.mockResolvedValue({ ok: true });
 });
 
 describe("webhook Telegram des paiements", () => {
@@ -114,7 +129,7 @@ describe("webhook Telegram des paiements", () => {
     expect(h.traiterClic).not.toHaveBeenCalled();
   });
 
-  it("un message libre (sans réponse) est ignoré ; une réponse part à traiterReponse", async () => {
+  it("un message libre (sans réponse) n'atteint pas traiterReponse ; une réponse y part", async () => {
     await appeler(
       requete({
         update_id: 5,
@@ -172,5 +187,111 @@ describe("webhook Telegram des paiements", () => {
     h.redisSet.mockRejectedValue(new Error("redis down"));
     await appeler(requete(clic()));
     expect(h.traiterClic).toHaveBeenCalledTimes(1);
+  });
+});
+
+const reponse = (over: { from?: number; chat?: number; update?: number } = {}) => ({
+  update_id: over.update ?? 20,
+  message: {
+    message_id: 77,
+    from: { id: over.from ?? 111 },
+    chat: { id: over.chat ?? Number(SALON) },
+    text: "ab12",
+    reply_to_message: { message_id: 5, from: { id: 9, is_bot: true } },
+  },
+});
+
+describe("les 4 caractères tapés sont toujours supprimés", () => {
+  it("réponse à une demande fin4 : supprimée AVANT la liste blanche et l'administrateur", async () => {
+    h.lireJeton.mockResolvedValue({ action: "fin4" });
+    await appeler(requete(reponse({ from: 222 }))); // hors liste
+    expect(h.lireJeton).toHaveBeenCalledWith(`fin4:${SALON}:5`);
+    expect(h.supprimerMessage).toHaveBeenCalledWith(77);
+    expect(h.adminUser).not.toHaveBeenCalled();
+    expect(h.traiterReponse).not.toHaveBeenCalled();
+  });
+
+  it("administrateur inactif : la réponse fin4 est quand même supprimée", async () => {
+    h.lireJeton.mockResolvedValue({ action: "fin4" });
+    h.adminUser.mockResolvedValue({ status: "disabled", role: "admin", name: "W" });
+    await appeler(requete(reponse({ update: 21 })));
+    expect(h.supprimerMessage).toHaveBeenCalledWith(77);
+    expect(h.traiterReponse).not.toHaveBeenCalled();
+  });
+
+  it("autre salon : rien n'est lu ni supprimé", async () => {
+    h.lireJeton.mockResolvedValue({ action: "fin4" });
+    await appeler(requete(reponse({ chat: -999, update: 22 })));
+    expect(h.lireJeton).not.toHaveBeenCalled();
+    expect(h.supprimerMessage).not.toHaveBeenCalled();
+  });
+
+  it("réponse valide : traiterReponse reçoit le résultat de la suppression déjà faite", async () => {
+    h.lireJeton.mockResolvedValue({ action: "fin4" });
+    await appeler(requete(reponse({ update: 23 })));
+    expect(h.traiterReponse).toHaveBeenCalledTimes(1);
+    expect(h.traiterReponse.mock.calls[0]![0]).toMatchObject({ dejaSupprime: true });
+    h.supprimerMessage.mockResolvedValue({ ok: false });
+    await appeler(requete(reponse({ update: 24 })));
+    expect(h.traiterReponse.mock.calls[1]![0]).toMatchObject({ dejaSupprime: false });
+  });
+
+  it("réponse sans jeton fin4 : rien supprimé, traiterReponse l'ignore", async () => {
+    await appeler(requete(reponse({ update: 25 })));
+    expect(h.supprimerMessage).not.toHaveBeenCalled();
+    expect(h.traiterReponse.mock.calls[0]![0]).not.toHaveProperty("dejaSupprime");
+  });
+
+  it("message simple d'un administrateur listé pendant une saisie en attente : supprimé, refusé", async () => {
+    h.saisieEnAttentePour.mockResolvedValue(true);
+    const r = await appeler(
+      requete({
+        update_id: 26,
+        message: { message_id: 31, from: { id: 111 }, chat: { id: Number(SALON) }, text: "ab12" },
+      }),
+    );
+    expect(r.status).toBe(200);
+    expect(h.saisieEnAttentePour.mock.calls[0]![0]).toBe("111");
+    expect(h.supprimerMessage).toHaveBeenCalledWith(31);
+    expect(h.traiterReponse).not.toHaveBeenCalled();
+    expect(h.traiterClic).not.toHaveBeenCalled();
+  });
+
+  it("message simple sans saisie en attente : rien", async () => {
+    await appeler(
+      requete({
+        update_id: 27,
+        message: { message_id: 32, from: { id: 111 }, chat: { id: Number(SALON) }, text: "salut" },
+      }),
+    );
+    expect(h.supprimerMessage).not.toHaveBeenCalled();
+  });
+
+  it("message MODIFIÉ pendant une saisie : supprimé, jamais enregistré", async () => {
+    h.saisieEnAttentePour.mockResolvedValue(true);
+    await appeler(
+      requete({
+        update_id: 28,
+        edited_message: {
+          message_id: 77,
+          from: { id: 111 },
+          chat: { id: Number(SALON) },
+          text: "ab12",
+          reply_to_message: { message_id: 5, from: { id: 9, is_bot: true } },
+        },
+      }),
+    );
+    expect(h.supprimerMessage).toHaveBeenCalledWith(77);
+    expect(h.traiterReponse).not.toHaveBeenCalled();
+  });
+
+  it("message simple d'un identifiant hors liste : jamais de lecture de saisie", async () => {
+    await appeler(
+      requete({
+        update_id: 29,
+        message: { message_id: 33, from: { id: 222 }, chat: { id: Number(SALON) }, text: "x" },
+      }),
+    );
+    expect(h.saisieEnAttentePour).not.toHaveBeenCalled();
   });
 });

@@ -142,18 +142,52 @@ export async function libererRappel(numero: string, palier: PalierRappel): Promi
   }, undefined);
 }
 
-/** Note le paiement, une seule fois : `false` s'il était déjà noté (ou table absente). */
+/**
+ * Note le paiement, une seule fois : `false` s'il était déjà noté (ou table absente).
+ *
+ * `payeAt` n'est posé que si le numéro n'est PLUS dans `lireVirementsAFaire`. Versement partiel (ligne
+ * suspendue qui reste à virer) : le numéro y est encore ; le suivi est alors remis à vide (annonce, rappels,
+ * paiement) pour que le reste soit réannoncé, et `false` est rendu (rien n'est « payé »).
+ */
 export async function noterPaye(
   numero: string,
   e: { via: CanalPaiement; adminId: string | null; now: Date },
 ): Promise<boolean> {
   return tolerant(async () => {
+    // Import dynamique : `facturation` importe ce module (annonce, console) ; un import statique ferait un cycle.
+    const { lireVirementsAFaire } = await import("../facturation");
+    const encore = (await lireVirementsAFaire()).some((v) => v.numero === numero);
+    if (encore) {
+      await prisma.apporteurPaiementTelegram.updateMany({
+        where: { autofactureNumero: numero },
+        data: {
+          annonceAt: null,
+          rappelJ3At: null,
+          rappelJ5At: null,
+          rappelJ0At: null,
+          payeAt: null,
+          payeVia: null,
+          payeParAdminId: null,
+        },
+      });
+      return false;
+    }
     const r = await prisma.apporteurPaiementTelegram.updateMany({
       where: { autofactureNumero: numero, payeAt: null },
       data: { payeAt: e.now, payeVia: e.via, payeParAdminId: e.adminId },
     });
     return r.count === 1;
   }, false);
+}
+
+/** Purge des jetons expirés depuis plus de 30 jours ; table absente (P2021) → 0 ; autre erreur relancée. */
+export async function purgerJetonsExpires(now: Date): Promise<number> {
+  return tolerant(async () => {
+    const r = await prisma.apporteurPaiementTelegramJeton.deleteMany({
+      where: { expireAt: { lt: new Date(now.getTime() - 30 * 24 * 3600 * 1000) } },
+    });
+    return r.count;
+  }, 0);
 }
 
 /** Enregistre un jeton (par son empreinte). Un doublon d'empreinte est ignoré. */

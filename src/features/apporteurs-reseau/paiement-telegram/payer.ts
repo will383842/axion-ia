@@ -15,6 +15,7 @@
  * Les fonctions de ce module lèvent en cas de panne (la route répond alors 200 neutre + Sentry).
  */
 
+import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
 
 import { adminPath } from "@/lib/admin-path";
@@ -33,6 +34,7 @@ import { lienConsole, prenomEtInitiale } from "@/server/notifications/personne";
 
 import { lireVirementsAFaire, marquerVerse } from "../facturation";
 import { changementIbanActif } from "../interrupteur-changement-iban";
+import { erreurNeutre } from "../nom-erreur-neutre";
 import { euros } from "../regles";
 import { demandesQuiGelent, lireComptesVirement } from "../virement-compte";
 import {
@@ -103,10 +105,17 @@ type Verdict =
  * AVANT de demander une confirmation. `marquerVerse` refait lui-même tous ses contrôles.
  */
 async function verifier(numero: string, montantCents: number, now: Date): Promise<Verdict> {
-  const suivi = await lireSuivi(numero);
-  if (suivi?.payeAt) return { ok: false, motif: "deja", texte: "Déjà traité" };
+  // La source de vérité est `lireVirementsAFaire`, pas `payeAt` : après un versement partiel (ligne suspendue
+  // puis levée), le numéro reste à virer même si le suivi porte un `payeAt` plus ancien.
   const aFaire = (await lireVirementsAFaire()).find((v) => v.numero === numero);
   if (!aFaire) return { ok: false, motif: "deja", texte: "Déjà traité" };
+  if ((await lireSuivi(numero))?.payeAt) {
+    return {
+      ok: false,
+      motif: "console",
+      texte: texteConsole("Reste à virer sur cette autofacture (versement partiel)."),
+    };
+  }
   if (aFaire.totalCents !== montantCents) {
     return {
       ok: false,
@@ -155,20 +164,36 @@ async function enregistrer(e: {
   const v = await verifier(e.numero, e.montantCents, ctx.now);
   if (!v.ok) return fini(v.texte);
 
-  const r = await marquerVerse(v.apporteurId, ctx.now, e.numero, {
-    acteurId: ctx.adminId,
-    montantAttenduCents: e.montantCents,
-    ...(e.fin4 !== undefined ? { fin4Lue: e.fin4 } : {}),
-  });
-  if (!r.ok) return fini(texteConsole(`Refusé : ${r.message}`));
-
-  await noterPaye(e.numero, { via: "telegram", adminId: ctx.adminId, now: ctx.now });
+  let r: Awaited<ReturnType<typeof marquerVerse>>;
+  try {
+    r = await marquerVerse(v.apporteurId, ctx.now, e.numero, {
+      acteurId: ctx.adminId,
+      montantAttenduCents: e.montantCents,
+      ...(e.fin4 !== undefined ? { fin4Lue: e.fin4 } : {}),
+    });
+    if (!r.ok) return fini(texteConsole(`Refusé : ${r.message}`));
+    await noterPaye(e.numero, { via: "telegram", adminId: ctx.adminId, now: ctx.now });
+  } catch (err) {
+    // Le virement a pu être enregistré ou non : on fige le message, on ne rejoue rien, Sentry sans donnée.
+    try {
+      Sentry.captureException(erreurNeutre(err, "telegram-paiements-enregistrer"), {
+        tags: { route: "telegram-paiements" },
+      });
+    } catch {
+      // jamais bloquant
+    }
+    return fini("Erreur : vérifie l'état dans la console avant de recommencer.");
+  }
   try {
     revalidatePath(adminPath("fr", CHEMIN_CONSOLE));
   } catch {
     // best effort : la page se rafraîchit de toute façon à la prochaine visite
   }
   const suivi = await lireSuivi(e.numero);
+  if (suivi && !suivi.payeAt) {
+    // Versement partiel : il reste à virer, le suivi est remis à vide et sera réannoncé.
+    return fini(`Virement enregistré : ${euros(r.totalCents)}. Il reste un montant à virer.`);
+  }
   await editerSansBoutons(
     suivi?.messageId ?? null,
     `✅ Payé le ${jourMois(ctx.now)} par ${ctx.prenom}`,
@@ -284,21 +309,38 @@ export async function traiterClic(
  * qu'il arrive ; le texte ne sort jamais de cette fonction, sauf vers `marquerVerse`.
  */
 export async function traiterReponse(
-  rep: { messageId: number; repondAMessageId: number; texte: string; chatId: string },
+  rep: {
+    messageId: number;
+    repondAMessageId: number;
+    texte: string;
+    chatId: string;
+    /** Résultat de la suppression déjà faite par la route ; absent : supprimé ici. */
+    dejaSupprime?: boolean;
+  },
   ctx: ContexteAdmin,
 ): Promise<void> {
   const cle = jetonDeSaisie(rep.chatId, rep.repondAMessageId);
   const jeton = await lireJeton(cle);
   // Ce n'est pas une réponse à notre demande : rien à faire (et on ne touche pas au message).
   if (!jeton || jeton.action !== "fin4") return;
-  try {
-    await supprimerMessage(rep.messageId);
-  } catch {
-    // supprimerMessage ne lève pas ; garde-fou
+  let supprime = rep.dejaSupprime;
+  if (supprime === undefined) {
+    try {
+      supprime = (await supprimerMessage(rep.messageId)).ok;
+    } catch {
+      supprime = false; // supprimerMessage ne lève pas ; garde-fou
+    }
   }
   if (!jetonUtilisable(jeton, "fin4", ctx.now) || jeton.telegramUserId !== ctx.fromId) return;
   if (!(await consommerJeton(empreinteDuJeton(cle), ctx.now))) return;
   await supprimerMessage(rep.repondAMessageId);
+  // Les 4 caractères restent lisibles dans le salon : on n'enregistre RIEN, ni ne les valide.
+  if (!supprime) {
+    await envoyerAvecBoutons({
+      texte: `Supprime ton message : contrôle impossible, à faire dans la console : ${lienConsole(CHEMIN_CONSOLE)}`,
+    });
+    return;
+  }
 
   const fin4 = rep.texte.replace(/\s+/g, "").toUpperCase();
   if (!/^[A-Z0-9]{4}$/.test(fin4)) {

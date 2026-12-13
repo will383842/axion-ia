@@ -16,12 +16,15 @@ import { annoncerAVirer, paiementTelegramActif, posterAvecBoutons } from "./anno
 import {
   libererRappel,
   lireSuivis,
+  purgerJetonsExpires,
   reserverRappel,
   type LigneSuivi,
   type PalierRappel,
 } from "./suivi";
 
 const JOUR_MS = 24 * 3600 * 1000;
+/** Annonces de rattrapage par passage : le reste attend le passage suivant (pas de rafale vers Telegram). */
+export const MAX_RATTRAPAGES = 20;
 
 /** Du plus grave au moins grave. */
 const GRAVITE: PalierRappel[] = ["j0", "j5", "j3"];
@@ -53,6 +56,11 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
   const bilan: BilanRappels = { annonces: 0, rappels: 0 };
   try {
     if (!paiementTelegramActif()) return bilan;
+    try {
+      await purgerJetonsExpires(now);
+    } catch (err) {
+      signalerErreurReseau("paiement Telegram : purge des jetons", err);
+    }
     const virements = await lireVirementsAFaire();
     const suivis = new Map(
       (await lireSuivis(virements.map((v) => v.numero))).map((s) => [s.autofactureNumero, s]),
@@ -62,10 +70,13 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
         const echeance = echeancePaiement(v.emissionAt, v.paiementIntegralAt);
         const prenomInitiale = prenomEtInitialeDepuisNomComplet(v.apporteur);
         const ligne = suivis.get(v.numero);
-        if (ligne?.payeAt) continue;
+        // Un numéro encore dans `lireVirementsAFaire` (versement partiel) n'est pas soldé : jamais sauté ici
+        // sur la foi de `payeAt` seul ; `reserverRappel` refuse de toute façon une ligne `payeAt` posée.
         if (!ligne?.annonceAt) {
           // Rattrapage : jamais annoncée (envoi raté, interrupteur allumé après coup).
+          if (bilan.annonces >= MAX_RATTRAPAGES) continue;
           await annoncerAVirer({
+            montantCents: v.totalCents,
             apporteurId: v.apporteurId,
             numero: v.numero,
             echeance,
@@ -78,8 +89,10 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
         const choisi = GRAVITE.find((p) => echus.includes(p));
         if (!choisi) continue;
         if (!(await reserverRappel(v.numero, choisi, now))) continue;
-        // Les paliers moins graves, échus en même temps, sont marqués faits sans envoi.
-        for (const p of echus) if (p !== choisi) await reserverRappel(v.numero, p, now);
+        // TOUS les paliers moins graves sont marqués faits sans envoi, échus ou non : après un rappel 🔴,
+        // un J+3 ou un J-5 tardif ne doit jamais repartir.
+        const moinsGraves = GRAVITE.slice(GRAVITE.indexOf(choisi) + 1);
+        for (const p of moinsGraves) await reserverRappel(v.numero, p, now);
         const id = await posterAvecBoutons({
           entete: entete(choisi, echeance, now),
           apporteurId: v.apporteurId,

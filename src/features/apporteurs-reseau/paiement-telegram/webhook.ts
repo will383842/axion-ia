@@ -45,6 +45,15 @@ export type EvenementPaiement =
       messageId: number;
       repondAMessageId: number;
       texte: string;
+    }
+  | {
+      /** Message simple (ni clic ni réponse à un bot), ou message MODIFIÉ : le texte n'est jamais lu. */
+      type: "message";
+      updateId: number;
+      chatId: string;
+      fromId: string;
+      messageId: number;
+      modifie: boolean;
     };
 
 const entier = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v);
@@ -52,7 +61,8 @@ const objet = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
 /**
- * Ne garde que les clics de bouton et les messages qui RÉPONDENT à un message ; tout le reste → null.
+ * Clics de bouton, réponses à un message du bot et — pour pouvoir effacer une saisie égarée — messages
+ * simples ou modifiés d'une personne (type « message », sans texte) ; tout le reste → null.
  * Le texte d'une réponse n'est jamais journalisé par l'appelant.
  */
 export function extraireEvenement(update: unknown): EvenementPaiement | null {
@@ -75,15 +85,54 @@ export function extraireEvenement(update: unknown): EvenementPaiement | null {
       messageId: entier(msg.message_id) ? msg.message_id : null,
     };
   }
+  // Message MODIFIÉ : jamais traité comme une réponse (il pourrait porter les 4 caractères) ; seulement
+  // signalé pour être supprimé si une saisie est en attente de cette personne.
+  const mod = update.edited_message;
+  if (objet(mod)) {
+    const from = mod.from;
+    if (!objet(from) || !entier(from.id) || from.is_bot === true) return null;
+    if (!objet(mod.chat) || !entier(mod.chat.id) || !entier(mod.message_id)) return null;
+    return {
+      type: "message",
+      updateId,
+      chatId: String(mod.chat.id),
+      fromId: String(from.id),
+      messageId: mod.message_id,
+      modifie: true,
+    };
+  }
   const m = update.message;
+  if (objet(m) && !objet(m.reply_to_message)) {
+    const from = m.from;
+    if (!objet(from) || !entier(from.id) || from.is_bot === true) return null;
+    if (!objet(m.chat) || !entier(m.chat.id) || !entier(m.message_id)) return null;
+    return {
+      type: "message",
+      updateId,
+      chatId: String(m.chat.id),
+      fromId: String(from.id),
+      messageId: m.message_id,
+      modifie: false,
+    };
+  }
   if (objet(m) && objet(m.reply_to_message)) {
     const from = m.from;
     if (!objet(from) || !entier(from.id) || from.is_bot === true) return null;
     if (!objet(m.chat) || !entier(m.chat.id) || !entier(m.message_id)) return null;
-    if (!entier(m.reply_to_message.message_id) || typeof m.text !== "string") return null;
-    // Seulement une réponse à un message d'un BOT (le nôtre : le jeton de saisie le confirme ensuite).
+    // Seulement une réponse à un message d'un BOT (le nôtre : le jeton de saisie le confirme ensuite) ;
+    // toute autre réponse est un message simple.
     const cible = m.reply_to_message.from;
-    if (!objet(cible) || cible.is_bot !== true) return null;
+    if (!entier(m.reply_to_message.message_id) || typeof m.text !== "string") return null;
+    if (!objet(cible) || cible.is_bot !== true) {
+      return {
+        type: "message",
+        updateId,
+        chatId: String(m.chat.id),
+        fromId: String(from.id),
+        messageId: m.message_id,
+        modifie: false,
+      };
+    }
     return {
       type: "reponse",
       updateId,

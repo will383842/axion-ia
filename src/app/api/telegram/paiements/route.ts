@@ -9,6 +9,7 @@
  *  2. interrupteur `APPORTEUR_PAIEMENT_TELEGRAM_BOUTON_ENABLED === "true"` → sinon 200 sans rien ;
  *  3. `update_id` dédupliqué (Redis SET NX 24 h) ;
  *  4. seulement un clic de bouton ou une réponse à un message, dans le salon attendu ;
+ *     (une réponse à une demande des 4 caractères est SUPPRIMÉE dès ici, avant les contrôles 5 et 6) ;
  *  5. identifiant Telegram présent dans `APPORTEUR_PAIEMENT_TELEGRAM_ADMINS` ;
  *  6. administrateur actif, habilité `facturer`.
  * Toute erreur → 200 neutre (un 500 ferait rejouer Telegram) + Sentry SANS donnée personnelle.
@@ -18,6 +19,11 @@ import * as Sentry from "@sentry/nextjs";
 import type { NextRequest } from "next/server";
 
 import { erreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
+import {
+  jetonDeSaisie,
+  lireJeton,
+  saisieEnAttentePour,
+} from "@/features/apporteurs-reseau/paiement-telegram/jetons";
 import { traiterClic, traiterReponse } from "@/features/apporteurs-reseau/paiement-telegram/payer";
 import {
   extraireEvenement,
@@ -27,6 +33,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { peutEngager } from "@/server/auth/habilitations";
+import { supprimerMessage } from "@/server/notifications/channels/telegram-reponse";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -70,6 +77,13 @@ export async function POST(req: NextRequest): Promise<Response> {
     const salon = process.env.TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS?.trim();
     if (!salon || evt.chatId !== salon) return neutre();
 
+    // Réponse à une demande des 4 caractères : supprimée tout de suite, quel que soit l'auteur et son droit.
+    let dejaSupprime: boolean | undefined;
+    if (evt.type === "reponse") {
+      const jeton = await lireJeton(jetonDeSaisie(evt.chatId, evt.repondAMessageId));
+      if (jeton?.action === "fin4") dejaSupprime = (await supprimerMessage(evt.messageId)).ok;
+    }
+
     // 5. Liste blanche des identifiants Telegram.
     const adminId = lireAdmins(process.env.APPORTEUR_PAIEMENT_TELEGRAM_ADMINS).get(evt.fromId);
     if (!adminId) return neutre();
@@ -81,6 +95,13 @@ export async function POST(req: NextRequest): Promise<Response> {
     });
     if (!admin || admin.status !== "active" || !peutEngager(admin.role, "facturer"))
       return neutre();
+
+    // Message simple ou modifié pendant qu'une saisie des 4 caractères attend cette personne : supprimé et
+    // refusé (il pourrait porter les caractères). Le texte n'est jamais lu.
+    if (evt.type === "message") {
+      if (await saisieEnAttentePour(evt.fromId, new Date())) await supprimerMessage(evt.messageId);
+      return neutre();
+    }
 
     const ctx = {
       fromId: evt.fromId,
@@ -97,6 +118,7 @@ export async function POST(req: NextRequest): Promise<Response> {
           repondAMessageId: evt.repondAMessageId,
           texte: evt.texte,
           chatId: evt.chatId,
+          ...(dejaSupprime !== undefined ? { dejaSupprime } : {}),
         },
         ctx,
       );

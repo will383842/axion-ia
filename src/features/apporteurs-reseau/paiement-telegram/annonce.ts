@@ -94,7 +94,10 @@ export async function posterAvecBoutons(e: {
  * unique de l'annonce, des rappels, du jeton `p:` et du texte affiché. `null` : rien à virer (réglée,
  * suspendue ou nulle) → rien à annoncer.
  */
-export async function montantAVirer(numero: string): Promise<number | null> {
+export async function montantAVirer(numero: string, montantCents?: number): Promise<number | null> {
+  // Montant déjà lu à la source par l'appelant (un passage de rattrapage lit `lireVirementsAFaire` UNE fois) :
+  // inutile de relancer cette lecture lourde pour chaque numéro.
+  if (montantCents !== undefined) return montantCents > 0 ? montantCents : null;
   const v = (await lireVirementsAFaire()).find((x) => x.numero === numero);
   return v ? v.totalCents : null;
 }
@@ -109,12 +112,14 @@ export async function annoncerAVirer(e: {
   numero: string;
   echeance: Date;
   prenomInitiale: string;
+  /** Total déjà lu à la source (`v.totalCents`) ; absent : relu par `montantAVirer`. */
+  montantCents?: number;
 }): Promise<void> {
   try {
     if (!paiementTelegramActif()) return;
     const chatId = salonPaiements();
     if (!chatId) return;
-    const montantCents = await montantAVirer(e.numero);
+    const montantCents = await montantAVirer(e.numero, e.montantCents);
     if (montantCents === null) return;
     const now = new Date();
     const suivi = await creerSuiviSiAbsent({

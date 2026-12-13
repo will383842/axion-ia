@@ -8,6 +8,7 @@ const h = vi.hoisted(() => {
     jetons: [] as Record<string, unknown>[],
     absente: false,
     panne: false,
+    aFaire: [] as { numero: string }[],
   };
   const sonde = () => {
     if (etat.absente) throw Object.assign(new Error("table absente"), { code: "P2021" });
@@ -25,6 +26,12 @@ const h = vi.hoisted(() => {
       if (lignes.some((l) => l[cle] === data[cle])) return { count: 0 };
       lignes.push({ consommeAt: null, ...data });
       return { count: 1 };
+    },
+    deleteMany: async ({ where }: { where: { expireAt: { lt: Date } } }) => {
+      sonde();
+      const sortis = lignes.filter((l) => (l.expireAt as Date) < where.expireAt.lt);
+      for (const l of sortis) lignes.splice(lignes.indexOf(l), 1);
+      return { count: sortis.length };
     },
     updateMany: async ({
       where,
@@ -49,6 +56,8 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+vi.mock("../../facturation", () => ({ lireVirementsAFaire: async () => h.aFaire }));
+
 import {
   consommerJeton,
   creerJeton,
@@ -57,6 +66,7 @@ import {
   libererRappel,
   noterAnnonce,
   noterPaye,
+  purgerJetonsExpires,
   reserverRappel,
 } from "../suivi";
 
@@ -77,6 +87,7 @@ beforeEach(() => {
   h.jetons.length = 0;
   h.absente = false;
   h.panne = false;
+  h.aFaire.length = 0;
 });
 
 describe("suivi des paiements Telegram", () => {
@@ -146,5 +157,47 @@ describe("suivi des paiements Telegram", () => {
     h.panne = true;
     await expect(reserverRappel(NUM, "j3", MAINTENANT)).rejects.toThrow("panne");
     await expect(consommerJeton("x".repeat(64), MAINTENANT)).rejects.toThrow("panne");
+  });
+});
+
+describe("noterPaye et versement partiel", () => {
+  it("numéro encore à virer : payeAt jamais posé, annonce et rappels remis à vide, rendu false", async () => {
+    await creerSuiviSiAbsent({ numero: NUM, apporteurId: "a1", chatId: "-100" });
+    await noterAnnonce(NUM, 42, MAINTENANT);
+    await reserverRappel(NUM, "j3", MAINTENANT);
+    await reserverRappel(NUM, "j5", MAINTENANT);
+    h.aFaire.push({ numero: NUM });
+    expect(await noterPaye(NUM, { via: "telegram", adminId: "ad1", now: APRES })).toBe(false);
+    expect(h.suivis[0]).toMatchObject({
+      annonceAt: null,
+      rappelJ3At: null,
+      rappelJ5At: null,
+      rappelJ0At: null,
+      payeAt: null,
+    });
+    // Plus à virer : le suivi est enfin noté payé.
+    h.aFaire.length = 0;
+    expect(await noterPaye(NUM, { via: "telegram", adminId: "ad1", now: APRES })).toBe(true);
+    expect(h.suivis[0]).toMatchObject({ payeAt: APRES, payeVia: "telegram" });
+  });
+});
+
+describe("purgerJetonsExpires", () => {
+  it("supprime les jetons expirés depuis plus de 30 jours, garde les autres", async () => {
+    const maintenant = new Date("2026-12-13T09:00:00Z");
+    const jour = 24 * 3600 * 1000;
+    await creerJeton(jeton("a".repeat(64), new Date(maintenant.getTime() - 31 * jour)));
+    await creerJeton(jeton("b".repeat(64), new Date(maintenant.getTime() - 10 * jour)));
+    await creerJeton(jeton("c".repeat(64), new Date(maintenant.getTime() + jour)));
+    expect(await purgerJetonsExpires(maintenant)).toBe(1);
+    expect(h.jetons.map((j) => j.empreinte)).toEqual(["b".repeat(64), "c".repeat(64)]);
+  });
+
+  it("table absente → 0 sans lever ; autre erreur relancée", async () => {
+    h.absente = true;
+    expect(await purgerJetonsExpires(new Date())).toBe(0);
+    h.absente = false;
+    h.panne = true;
+    await expect(purgerJetonsExpires(new Date())).rejects.toThrow("panne");
   });
 });

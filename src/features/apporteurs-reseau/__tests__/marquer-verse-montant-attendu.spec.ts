@@ -78,7 +78,6 @@ function await_etat() {
 
 const { etat, ligne } = h;
 const MARDI = new Date("2026-10-06T09:00:00Z");
-const ASSUJETTI = { regimeTva: "assujetti", numeroTva: "FR00123456782" };
 const FRANCHISE = { regimeTva: "franchise_293b", numeroTva: null };
 
 beforeEach(() => {

@@ -20,6 +20,11 @@ function lire(nom: string): string | undefined {
   return v ? v : undefined;
 }
 
+/** Garde : le jeton des paiements ne doit JAMAIS être celui du bot principal (aucun repli entre les deux). */
+function jetonDuBotPrincipal(jeton: string): boolean {
+  return jeton === lire("TELEGRAM_BOT_TOKEN");
+}
+
 async function signaler(methode: string, detail: string): Promise<void> {
   try {
     const sentry = (await import("@sentry/nextjs")) as unknown as {
@@ -70,7 +75,7 @@ export async function envoyerMessageForceReply(opts: {
 }): Promise<ResultatReponseForcee> {
   const jeton = lire("TELEGRAM_PAIEMENTS_BOT_TOKEN");
   const salon = lire("TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS");
-  if (!jeton || !salon) return { ok: false, raison: "non_configure" };
+  if (!jeton || !salon || jetonDuBotPrincipal(jeton)) return { ok: false, raison: "non_configure" };
   const corps: Record<string, unknown> = {
     chat_id: salon,
     text: opts.texte.slice(0, TEXTE_MAX),
@@ -90,6 +95,6 @@ export async function envoyerMessageForceReply(opts: {
 export async function supprimerMessage(messageId: number): Promise<ResultatReponseForcee> {
   const jeton = lire("TELEGRAM_PAIEMENTS_BOT_TOKEN");
   const salon = lire("TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS");
-  if (!jeton || !salon) return { ok: false, raison: "non_configure" };
+  if (!jeton || !salon || jetonDuBotPrincipal(jeton)) return { ok: false, raison: "non_configure" };
   return appeler("deleteMessage", jeton, { chat_id: salon, message_id: messageId });
 }

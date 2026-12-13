@@ -10,6 +10,7 @@ const h = vi.hoisted(() => {
       repondreA?: number;
     }[],
     echecEnvoi: false,
+    lectures: 0,
     virements: [] as Record<string, unknown>[],
     prochainId: 100,
   };
@@ -34,6 +35,11 @@ const h = vi.hoisted(() => {
         ...data,
       });
       return { count: 1 };
+    },
+    deleteMany: async ({ where }: { where: { expireAt: { lt: Date } } }) => {
+      const sortis = lignes.filter((l) => (l.expireAt as Date) < where.expireAt.lt);
+      for (const l of sortis) lignes.splice(lignes.indexOf(l), 1);
+      return { count: sortis.length };
     },
     findMany: async ({ where }: { where: Record<string, unknown> }) =>
       lignes.filter((l) => correspond(l, where)),
@@ -65,7 +71,12 @@ vi.mock("@/server/notifications/channels/telegram-interactif", () => ({
     return { ok: true, messageId: h.prochainId++ };
   },
 }));
-vi.mock("../../facturation", () => ({ lireVirementsAFaire: async () => h.virements }));
+vi.mock("../../facturation", () => ({
+  lireVirementsAFaire: async () => {
+    h.lectures += 1;
+    return h.virements;
+  },
+}));
 vi.mock("../../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("@/server/notifications/personne", async (orig) => ({
   ...(await orig<typeof import("@/server/notifications/personne")>()),
@@ -102,6 +113,7 @@ beforeEach(() => {
   h.envois.length = 0;
   h.virements.length = 0;
   h.echecEnvoi = false;
+  h.lectures = 0;
   process.env.APPORTEUR_PAIEMENT_TELEGRAM_ENABLED = "true";
   process.env.TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS = "-100";
 });
@@ -302,6 +314,54 @@ describe("passerRappelsPaiements", () => {
     });
     await passerRappelsPaiements(new Date("2026-12-27T07:00:00Z"));
     expect(h.envois).toHaveLength(1);
+  });
+
+  it("palier grave seul échu : TOUS les paliers moins graves sont marqués faits, même non échus", async () => {
+    h.virements.push(virement());
+    // Annoncée le 24/12 : J+3 pas échu ; le jour J (24/12) J-5 et J0 le sont. J0 part, J3 est marqué aussi.
+    annoncee("2026-12-24T06:00:00Z");
+    await passerRappelsPaiements(new Date("2026-12-24T07:00:00Z"));
+    expect(h.envois).toHaveLength(1);
+    expect(h.envois[0]!.texte).toMatch(/^🔴/);
+    expect(h.suivis[0]).toMatchObject({
+      rappelJ0At: expect.any(Date),
+      rappelJ5At: expect.any(Date),
+      rappelJ3At: expect.any(Date),
+    });
+    await passerRappelsPaiements(new Date("2026-12-28T07:00:00Z"));
+    expect(h.envois).toHaveLength(1);
+  });
+
+  it("rattrapages : une seule lecture de la source, montant passé tel quel, plafond de 20 par passage", async () => {
+    for (let i = 1; i <= 25; i++) {
+      h.virements.push(
+        virement({ numero: `AXI-APP-2026-${String(i).padStart(4, "0")}`, apporteurId: `a${i}` }),
+      );
+    }
+    const bilan = await passerRappelsPaiements(new Date("2026-12-01T07:00:00Z"));
+    expect(bilan.annonces).toBe(20);
+    expect(h.envois).toHaveLength(20);
+    expect(h.lectures).toBe(1);
+    // Le passage suivant reprend les 5 restantes.
+    const suite = await passerRappelsPaiements(new Date("2026-12-01T07:10:00Z"));
+    expect(suite.annonces).toBe(5);
+    expect(h.envois).toHaveLength(25);
+  });
+
+  it("purge : les jetons expirés depuis plus de 30 jours disparaissent au début du passage", async () => {
+    h.jetons.push(
+      { empreinte: "vieux", expireAt: new Date("2026-10-01T00:00:00Z") },
+      { empreinte: "recent", expireAt: new Date("2026-12-10T00:00:00Z") },
+    );
+    await passerRappelsPaiements(new Date("2026-12-13T07:00:00Z"));
+    expect(h.jetons.map((j) => j.empreinte)).toEqual(["recent"]);
+  });
+
+  it("versement partiel (payeAt ancien, numéro encore à virer) : jamais d'envoi sur ce suivi, sans lever", async () => {
+    h.virements.push(virement());
+    annoncee("2026-11-24T10:00:00Z", { payeAt: new Date("2026-11-26T10:00:00Z") });
+    await expect(passerRappelsPaiements(new Date("2026-12-26T07:00:00Z"))).resolves.toBeDefined();
+    expect(h.envois).toHaveLength(0);
   });
 
   it("autofacture versée : rien", async () => {

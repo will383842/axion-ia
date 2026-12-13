@@ -112,13 +112,47 @@ async function main(): Promise<void> {
   await appeler("setWebhook", {
     url,
     secret_token: secret,
-    allowed_updates: ["callback_query", "message"],
+    allowed_updates: ["callback_query", "message", "edited_message"],
     drop_pending_updates: purger,
     max_connections: 5,
   });
   console.log(`✔ Webhook posé sur ${url}`);
   console.log("Nouvel état :");
   afficher(((await appeler("getWebhookInfo")) ?? {}) as Info);
+  await verifierSuppression();
+}
+
+/**
+ * Les 4 caractères tapés sont toujours SUPPRIMÉS par le bot : il doit pouvoir le faire (droit « supprimer des
+ * messages » dans le salon). Avertissement seulement : le webhook est déjà posé, le code refuse de lui-même
+ * d'enregistrer un virement si la suppression échoue.
+ */
+async function verifierSuppression(): Promise<void> {
+  const salon = process.env.TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS?.trim();
+  if (!salon) {
+    console.warn(
+      "⚠ TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS absent : droit de suppression non vérifié.",
+    );
+    return;
+  }
+  const moi = (await appeler("getMe")) as { id?: number } | undefined;
+  if (typeof moi?.id !== "number") {
+    console.warn("⚠ getMe sans identifiant : droit de suppression non vérifié.");
+    return;
+  }
+  const m = (await appeler("getChatMember", { chat_id: salon, user_id: moi.id })) as
+    { status?: string; can_delete_messages?: boolean } | undefined;
+  if (
+    m?.status === "creator" ||
+    (m?.status === "administrator" && m.can_delete_messages === true)
+  ) {
+    console.log("✔ Le bot peut supprimer des messages dans le salon.");
+    return;
+  }
+  console.warn(
+    "⚠ Le bot N'A PAS le droit de supprimer des messages dans le salon : l'étape des 4 caractères refusera " +
+      "tout virement (« Supprime ton message »). Le passer administrateur avec « Supprimer des messages ».",
+  );
 }
 
 void main();

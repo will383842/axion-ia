@@ -71,13 +71,42 @@ describe("extraireEvenement", () => {
     });
     expect(e).toMatchObject({ type: "reponse", repondAMessageId: 4, texte: "ab12" });
   });
-  it("message libre, bot, charge invalide : ignorés", () => {
-    expect(
-      extraireEvenement({
-        update_id: 1,
-        message: { message_id: 1, from: { id: 1 }, chat: { id: 1 }, text: "x" },
-      }),
-    ).toBeNull();
+  it("message libre : type « message », sans le texte", () => {
+    const e = extraireEvenement({
+      update_id: 1,
+      message: { message_id: 1, from: { id: 1 }, chat: { id: 1 }, text: "ab12" },
+    });
+    expect(e).toMatchObject({ type: "message", messageId: 1, fromId: "1", modifie: false });
+    expect(JSON.stringify(e)).not.toMatch(/ab12/);
+  });
+  it("réponse à un humain : message simple, pas une réponse au bot", () => {
+    const e = extraireEvenement({
+      update_id: 2,
+      message: {
+        message_id: 3,
+        from: { id: 1 },
+        chat: { id: 1 },
+        text: "ab12",
+        reply_to_message: { message_id: 2, from: { id: 5 } },
+      },
+    });
+    expect(e).toMatchObject({ type: "message", messageId: 3 });
+  });
+  it("message MODIFIÉ (même une réponse au bot) : type « message » modifié, jamais « reponse »", () => {
+    const e = extraireEvenement({
+      update_id: 3,
+      edited_message: {
+        message_id: 9,
+        from: { id: 111 },
+        chat: { id: -100 },
+        text: "ab12",
+        reply_to_message: { message_id: 4, from: { id: 9, is_bot: true } },
+      },
+    });
+    expect(e).toMatchObject({ type: "message", messageId: 9, modifie: true });
+    expect(JSON.stringify(e)).not.toMatch(/ab12/);
+  });
+  it("bot, charge invalide : ignorés", () => {
     expect(
       extraireEvenement({
         update_id: 1,

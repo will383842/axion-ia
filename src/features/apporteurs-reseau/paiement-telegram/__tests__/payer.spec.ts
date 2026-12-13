@@ -16,6 +16,8 @@ const h = vi.hoisted(() => {
     choixExige: false,
     aFaire: [] as { apporteurId: string; numero: string; totalCents: number }[],
     marquerVerseRefus: null as string | null,
+    marquerVerseLeve: false,
+    suppressionEchoue: false,
   };
   const correspond = (l: Record<string, unknown>, where: Record<string, unknown>) =>
     Object.entries(where).every(([k, v]) => {
@@ -113,7 +115,7 @@ vi.mock("@/server/notifications/channels/telegram-reponse", () => ({
   },
   supprimerMessage: async (id: number) => {
     h.etat.suppressions.push(id);
-    return { ok: true };
+    return { ok: !h.etat.suppressionEchoue };
   },
 }));
 
@@ -172,11 +174,15 @@ beforeEach(() => {
     aFaire: [{ apporteurId: "APP1", numero: NUMERO, totalCents: 75_000 }],
   });
   h.marquerVerse.mockImplementation(async (_a: string, _n: Date, numero: string) => {
+    if (h.etat.marquerVerseLeve)
+      throw Object.assign(new Error("secret AB12 IBAN"), { name: "PanneBase" });
     if (h.etat.marquerVerseRefus) return { ok: false, message: h.etat.marquerVerseRefus };
     h.etat.aFaire = [];
     return { ok: true, numeros: [numero], totalCents: 75_000 };
   });
   h.etat.marquerVerseRefus = null;
+  h.etat.marquerVerseLeve = false;
+  h.etat.suppressionEchoue = false;
 });
 
 describe("Payé → confirmation", () => {
@@ -231,10 +237,69 @@ describe("Payé → confirmation", () => {
 
   it("déjà payé depuis la console → « Déjà traité »", async () => {
     h.etat.suivis[0]!.payeAt = NOW;
+    h.etat.aFaire = []; // la source de vérité : plus rien à virer
     const j = await annonce();
     await traiterClic({ clicId: "c1", data: `p:${j}`, messageId: 10 }, ctx());
     expect(h.etat.reponses[0]).toBe("Déjà traité");
     expect(h.etat.envoyes).toHaveLength(0);
+  });
+});
+
+describe("versement partiel puis suspension levée", () => {
+  it("payeAt ancien mais numéro encore à virer : console « Reste à virer », jamais « Déjà traité »", async () => {
+    h.etat.suivis[0]!.payeAt = NOW; // ligne héritée d'un versement partiel
+    const j = await annonce();
+    await traiterClic({ clicId: "c1", data: `p:${j}`, messageId: 10 }, ctx());
+    expect(h.etat.reponses[0]).toBe("À faire dans la console");
+    expect(h.etat.reponses).not.toContain("Déjà traité");
+    expect(h.etat.envoyes[0]!.texte).toMatch(/Reste à virer/);
+    expect(h.etat.envoyes[0]!.boutons).toBeUndefined();
+  });
+
+  it("Oui alors qu'il reste à virer : suivi remis à vide (réannonce), annonce NON figée en « Payé »", async () => {
+    const o = await cliquerPaye();
+    Object.assign(h.etat.suivis[0]!, { annonceAt: NOW, rappelJ3At: NOW });
+    h.marquerVerse.mockImplementation(async (_a: string, _n: Date, numero: string) => ({
+      ok: true,
+      numeros: [numero],
+      totalCents: 75_000,
+    })); // aFaire reste rempli : une ligne suspendue levée
+    await traiterClic({ clicId: "c2", data: `o:${o}`, messageId: 501 }, ctx());
+    expect(h.etat.suivis[0]).toMatchObject({ payeAt: null, annonceAt: null, rappelJ3At: null });
+    expect(h.etat.editions.some((e) => /Payé le/.test(e.texte))).toBe(false);
+    expect(h.etat.editions.at(-1)!.texte).toMatch(/Il reste un montant à virer/);
+  });
+});
+
+describe("panne pendant l'enregistrement", () => {
+  it("marquerVerse lève : message d'erreur, clic répondu, message figé, Sentry neutre", async () => {
+    const o = await cliquerPaye();
+    h.etat.marquerVerseLeve = true;
+    await traiterClic({ clicId: "c2", data: `o:${o}`, messageId: 501 }, ctx());
+    const msg = "Erreur : vérifie l'état dans la console avant de recommencer.";
+    expect(h.etat.editions.at(-1)).toMatchObject({ messageId: 501, texte: msg });
+    expect(h.etat.reponses.at(-1)).toBe(msg);
+    expect(h.etat.suivis[0]!.payeAt).toBeNull();
+    expect(h.etat.sentry).toHaveLength(1);
+    const e = h.etat.sentry[0] as Error;
+    expect(e.name).toBe("PanneBase");
+    expect(JSON.stringify([e.message, e.stack])).not.toMatch(/AB12|IBAN|secret/);
+  });
+
+  it("panne après la saisie des 4 caractères : message neuf, valeur jamais renvoyée", async () => {
+    h.etat.ibanActif = true;
+    const o = await cliquerPaye();
+    await traiterClic({ clicId: "c2", data: `o:${o}`, messageId: 501 }, ctx());
+    const demande = h.etat.prochainMessage - 1;
+    h.etat.marquerVerseLeve = true;
+    await traiterReponse(
+      { messageId: 900, repondAMessageId: demande, texte: "ZQ47", chatId: SALON },
+      ctx(),
+    );
+    expect(h.etat.envoyes.at(-1)!.texte).toBe(
+      "Erreur : vérifie l'état dans la console avant de recommencer.",
+    );
+    expect(JSON.stringify([h.etat.envoyes, h.etat.sentry])).not.toMatch(/ZQ47/i);
   });
 });
 
@@ -287,6 +352,7 @@ describe("Oui / Non", () => {
   it("déjà payé entre-temps (console) → « Déjà traité », pas de marquerVerse", async () => {
     const o = await cliquerPaye();
     h.etat.suivis[0]!.payeAt = NOW;
+    h.etat.aFaire = [];
     await traiterClic({ clicId: "c2", data: `o:${o}`, messageId: 501 }, ctx());
     expect(h.marquerVerse).not.toHaveBeenCalled();
     expect(h.etat.editions.at(-1)!.texte).toBe("Déjà traité");
@@ -370,6 +436,31 @@ describe("étape des 4 caractères", () => {
     await traiterReponse(rep("AB12", demande), ctx());
     await traiterReponse(rep("AB12", demande), ctx());
     expect(h.marquerVerse).toHaveBeenCalledTimes(1);
+  });
+
+  it("suppression impossible : rien n'est enregistré, message « Supprime ton message »", async () => {
+    const demande = await jusquALaDemande();
+    h.etat.suppressionEchoue = true;
+    await traiterReponse(rep("AB12", demande), ctx());
+    expect(h.marquerVerse).not.toHaveBeenCalled();
+    expect(h.etat.envoyes.at(-1)!.texte).toMatch(
+      /^Supprime ton message : contrôle impossible, à faire dans la console/,
+    );
+    expect(JSON.stringify([h.etat.envoyes, h.etat.sentry])).not.toMatch(/AB12/i);
+    expect(h.etat.suivis[0]!.payeAt).toBeNull();
+  });
+
+  it("déjà supprimée par la route : la suppression n'est pas refaite et la saisie est traitée", async () => {
+    const demande = await jusquALaDemande();
+    await traiterReponse({ ...rep("ab12", demande), dejaSupprime: true }, ctx());
+    expect(h.etat.suppressions).not.toContain(900);
+    expect(h.marquerVerse).toHaveBeenCalledTimes(1);
+  });
+
+  it("déjà supprimée par la route mais échec : rien enregistré", async () => {
+    const demande = await jusquALaDemande();
+    await traiterReponse({ ...rep("ab12", demande), dejaSupprime: false }, ctx());
+    expect(h.marquerVerse).not.toHaveBeenCalled();
   });
 
   it("réponse d'une autre personne : message supprimé, rien enregistré", async () => {

@@ -35,6 +35,26 @@ describe("migration des tables de paiement Telegram", () => {
     expect(retour.split("\n").filter((l) => /^\s*DROP/i.test(l))).toEqual([]);
   });
 
+  it("le repli du rollback renomme tables, clés ET index secondaires, avec le bon suffixe", () => {
+    expect(retour).not.toContain("_20261210");
+    const renommes = [...retour.matchAll(/ALTER INDEX "([a-z_]+)" RENAME TO "([a-z_0-9]+)"/g)];
+    const noms = renommes.map((m) => m[1]);
+    for (const idx of [
+      "apporteur_paiement_telegram_pkey",
+      "apporteur_paiement_telegram_autofacture_numero_key",
+      "apporteur_paiement_telegram_apporteur_idx",
+      "apporteur_paiement_telegram_jeton_pkey",
+      "apporteur_paiement_telegram_jeton_expire_idx",
+    ]) {
+      expect(noms).toContain(idx);
+    }
+    for (const m of renommes) expect(m[2]).toBe(`${m[1]}_retire_20261213`);
+    // Tout index créé par la migration est renommé par le repli.
+    for (const c of sql.matchAll(/CREATE (?:UNIQUE )?INDEX IF NOT EXISTS "([a-z_]+)"/g)) {
+      expect(noms).toContain(c[1]);
+    }
+  });
+
   it("le modèle du suivi suit la migration", () => {
     const m = modele("ApporteurPaiementTelegram");
     expect(m).toContain('@@map("apporteur_paiement_telegram")');
