@@ -40,12 +40,7 @@ import {
 } from "@/lib/email/templates/formateur-independant-textes";
 
 export type CategorieEmail =
-  | "rendez-vous"
-  | "formation"
-  | "commerce"
-  | "recrutement"
-  | "rgpd"
-  | "divers";
+  "rendez-vous" | "formation" | "commerce" | "recrutement" | "rgpd" | "divers";
 
 export const LIBELLE_CATEGORIE: Readonly<Record<CategorieEmail, string>> = {
   "rendez-vous": "Rendez-vous & Calendly",

@@ -710,7 +710,7 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
     // fiche ABSORBÉE. On y ajoute donc les fiches absorbées (fusion non défaite) dans une de SES
     // fiches, transitivement (A dans B puis B dans C). Lecture seule, rien n'est modifié.
     const clientIds = [...new Set(contacts.map((c) => c.clientId))];
-    for (let frontiere = [...clientIds]; frontiere.length > 0; ) {
+    for (let frontiere = [...clientIds]; frontiere.length > 0;) {
       const fusions = await prisma.clientFusion.findMany({
         where: { absorbantId: { in: frontiere }, defaiteLe: null },
         select: { absorbeId: true },
