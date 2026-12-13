@@ -174,6 +174,8 @@ export type ActionSonde =
   | "verdict-ok"
   | "verdict-a-corriger"
   | "non-recu"
+  | "trop-tard"
+  | "erreur"
   | "table-absente";
 
 export interface CompteRenduSonde {
@@ -193,10 +195,15 @@ export interface OptionsSonde {
 }
 
 let eteintDit = false;
-/** Pour les tests : le journal « dit une fois » redevient disponible. */
+let configAbsenteDite = false;
+/** Pour les tests : les journaux « dits une fois » redeviennent disponibles. */
 export function reinitialiserJournauxSonde(): void {
   eteintDit = false;
+  configAbsenteDite = false;
 }
+
+/** Au-delà de 06:40 UTC, un envoi ne pourrait plus être relu le jour même (dernière lecture 06:52). */
+const MINUTE_LIMITE_ENVOI = 6 * 60 + 40;
 
 function alerter(texte: string): void {
   captureWorkerError(
@@ -219,10 +226,30 @@ export async function passerSondeLivraison(opts: OptionsSonde = {}): Promise<Com
   }
   if (process.env.DATABASE_URL?.includes("stub.invalid")) return { action: "build" };
 
+  // Sans configuration Zoho, la sonde ne pourrait jamais relire son message : on n'envoie rien.
+  let client = opts.client;
+  if (!client) {
+    const config = lireConfigZohoMail();
+    if (!config) {
+      if (!configAbsenteDite) {
+        configAbsenteDite = true;
+        console.warn("[sonde-livraison] variables ZOHO_MAIL_* absentes du worker : aucune sonde.");
+      }
+      return { action: "config-absente" };
+    }
+    // `inclureSonde` : seule la sonde retrouve son propre message ; les relevés l'écartent.
+    client = creerClientZohoMail(config, fetch, { inclureSonde: true });
+  }
+
   const maintenant = opts.maintenant ?? new Date();
   try {
     const enAttente = lireEtat(await lireValeur(CLE_ETAT));
-    if (enAttente) return await chercher(enAttente, maintenant, opts);
+    if (enAttente) {
+      const perimee = enAttente.jour !== jourUtc(maintenant);
+      const r = await chercher(enAttente, maintenant, client, perimee);
+      // Un état de la veille est conclu (à sa date), puis la sonde du jour part dans le même passage.
+      if (!perimee) return r;
+    }
 
     const dernier = await lireDerniereSonde();
     if (dernier?.jour === jourUtc(maintenant)) return { action: "rien" };
@@ -237,11 +264,14 @@ export async function passerSondeLivraison(opts: OptionsSonde = {}): Promise<Com
       undefined,
       erreurNeutre(e, "sonde-livraison"),
     );
-    return { action: "envoi-echec" };
+    return { action: "erreur" };
   }
 }
 
 async function envoyer(maintenant: Date, opts: OptionsSonde): Promise<CompteRenduSonde> {
+  if (maintenant.getUTCHours() * 60 + maintenant.getUTCMinutes() > MINUTE_LIMITE_ENVOI) {
+    return { action: "trop-tard" };
+  }
   const jeton = `${jourUtc(maintenant).replaceAll("-", "")}-${Math.random().toString(36).slice(2, 8)}`;
   const envoi =
     opts.envoyer ??
@@ -249,35 +279,39 @@ async function envoyer(maintenant: Date, opts: OptionsSonde): Promise<CompteRend
       const { sendEmail } = await import("@/lib/email/client");
       return sendEmail(p);
     });
+  let messageId: string;
   try {
-    const { messageId } = await envoi({
+    ({ messageId } = await envoi({
       to: ADRESSE_SONDE,
       subject: `Sonde de livraison Axion-IA.com ${jeton}`,
       text: "Message de contrôle automatique de la chaîne d'envoi. Aucune action n'est attendue.",
       html: "<p>Message de contrôle automatique de la chaîne d'envoi. Aucune action n'est attendue.</p>",
-    });
-    await ecrireValeur(
-      CLE_ETAT,
-      { jour: jourUtc(maintenant), envoyeLe: maintenant.toISOString(), messageId, jeton },
-      "Sonde de livraison : message de contrôle envoyé, en attente de lecture.",
-    );
-    return { action: "envoyee" };
+    }));
   } catch (e) {
     console.error(`[sonde-livraison] envoi impossible : ${nomErreurNeutre(e)}`);
-    await conclure(maintenant, "envoi-echec", null);
+    await conclure(jourUtc(maintenant), maintenant, "envoi-echec", null);
     alerter(`envoi impossible (${nomErreurNeutre(e)})`);
     return { action: "envoi-echec" };
   }
+  // Une erreur d'écriture ici n'est PAS un envoi refusé : elle remonte au passage (action « erreur »).
+  await ecrireValeur(
+    CLE_ETAT,
+    { jour: jourUtc(maintenant), envoyeLe: maintenant.toISOString(), messageId, jeton },
+    "Sonde de livraison : message de contrôle envoyé, en attente de lecture.",
+  );
+  return { action: "envoyee" };
 }
 
+/** `jour` : le jour de l'ENVOI (pas celui de la conclusion). */
 async function conclure(
+  jour: string,
   maintenant: Date,
   etat: DerniereSonde["etat"],
   verdict: VerdictSonde | null,
 ): Promise<void> {
   await ecrireValeur(
     CLE_DERNIER,
-    { jour: jourUtc(maintenant), finLe: maintenant.toISOString(), etat, verdict },
+    { jour, finLe: maintenant.toISOString(), etat, verdict },
     "Sonde de livraison : dernier résultat (affiché sur l'écran des e-mails envoyés).",
   );
   await prisma.setting.deleteMany({ where: { key: CLE_ETAT } });
@@ -286,22 +320,18 @@ async function conclure(
 async function chercher(
   attente: EtatEnAttente,
   maintenant: Date,
-  opts: OptionsSonde,
+  client: ClientZohoMail,
+  perimee: boolean,
 ): Promise<CompteRenduSonde> {
   const envoyeLe = new Date(attente.envoyeLe);
-  let client = opts.client;
-  if (!client) {
-    const config = lireConfigZohoMail();
-    if (!config) return { action: "config-absente" };
-    // `inclureSonde` : seule la sonde retrouve son propre message ; les relevés l'écartent.
-    client = creerClientZohoMail(config, fetch, { inclureSonde: true });
-  }
 
   let trouve: MessageZoho | undefined;
+  let lectureComplete = false;
   try {
     const depuis = new Date(envoyeLe.getTime() - MARGE_RECHERCHE_MS);
     const liste = await client.listerMessagesRecus(depuis);
     trouve = liste.messages.find((m) => m.subject.includes(attente.jeton));
+    lectureComplete = liste.complet;
   } catch (e) {
     console.warn(`[sonde-livraison] boîte illisible (${nomErreurNeutre(e)}) — repris au suivant.`);
   }
@@ -313,7 +343,7 @@ async function chercher(
       envoyeLe,
       recuLe: trouve.receivedAt,
     });
-    await conclure(maintenant, "recu", verdict);
+    await conclure(attente.jour, maintenant, "recu", verdict);
     if (!verdict.ok) {
       alerter(`verdict à corriger : ${verdict.problemes.join(" ; ")}`);
       return { action: "verdict-a-corriger" };
@@ -321,10 +351,17 @@ async function chercher(
     return { action: "verdict-ok" };
   }
 
-  if (maintenant.getTime() - envoyeLe.getTime() > DELAI_MAX_MS) {
-    await conclure(maintenant, "non-recu", null);
+  const tropAttendu = maintenant.getTime() - envoyeLe.getTime() > DELAI_MAX_MS || perimee;
+  // « Non reçu » ne se dit que sur une lecture réussie ET complète : une boîte illisible n'est pas une preuve.
+  if (tropAttendu && lectureComplete) {
+    await conclure(attente.jour, maintenant, "non-recu", null);
     alerter("message de contrôle non reçu dans les 30 minutes");
     return { action: "non-recu" };
+  }
+  if (perimee) {
+    // État de la veille et boîte illisible : on l'abandonne sans verdict pour ne pas bloquer le jour.
+    await prisma.setting.deleteMany({ where: { key: CLE_ETAT } });
+    console.warn("[sonde-livraison] sonde de la veille abandonnée (boîte illisible).");
   }
   return { action: "en-attente" };
 }

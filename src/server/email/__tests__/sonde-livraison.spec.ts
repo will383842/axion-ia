@@ -123,12 +123,18 @@ describe("passerSondeLivraison", () => {
     h.alertes.length = 0;
     process.env["DATABASE_URL"] = "postgresql://u:p@db.local/x";
     process.env["SONDE_LIVRAISON_ENABLED"] = "true";
+    process.env["ZOHO_MAIL_CLIENT_ID"] = "i";
+    process.env["ZOHO_MAIL_CLIENT_SECRET"] = "s";
+    process.env["ZOHO_MAIL_REFRESH_TOKEN"] = "r";
     reinitialiserJournauxSonde();
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
   afterEach(() => {
     delete process.env["SONDE_LIVRAISON_ENABLED"];
+    for (const k of ["ZOHO_MAIL_CLIENT_ID", "ZOHO_MAIL_CLIENT_SECRET", "ZOHO_MAIL_REFRESH_TOKEN"]) {
+      delete process.env[k];
+    }
     vi.restoreAllMocks();
   });
 
@@ -197,6 +203,61 @@ describe("passerSondeLivraison", () => {
     expect((base.store.get(CLE_DERNIER) as { etat: string }).etat).toBe("non-recu");
     expect(h.alertes).toHaveLength(1);
     expect(h.alertes[0]).not.toContain("@");
+  });
+
+  it("une boîte illisible après 35 min n'est PAS « non reçu » (pas de fausse alerte)", async () => {
+    const envoyer = vi.fn(async () => ({ messageId: "<abc@axion-ia.com>" }));
+    await passerSondeLivraison({ maintenant: T0, envoyer });
+    const client: ClientZohoMail = {
+      listerMessagesRecus: vi.fn(async () => {
+        throw new Error("zoho 500");
+      }),
+      lireEntetes: vi.fn(),
+    };
+    const t2 = new Date(T0.getTime() + 35 * 60_000);
+    expect((await passerSondeLivraison({ maintenant: t2, client })).action).toBe("en-attente");
+    expect(h.alertes).toEqual([]);
+    expect(base.store.has(CLE_DERNIER)).toBe(false);
+  });
+
+  it("un état de la veille est conclu à SA date, puis la sonde du jour part", async () => {
+    const envoyer = vi.fn(async () => ({ messageId: "<n@axion-ia.com>" }));
+    await passerSondeLivraison({ maintenant: T0, envoyer });
+    const client: ClientZohoMail = {
+      listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [] })),
+      lireEntetes: vi.fn(),
+    };
+    const lendemain = new Date(T0.getTime() + 24 * 3600_000);
+    expect((await passerSondeLivraison({ maintenant: lendemain, envoyer, client })).action).toBe(
+      "envoyee",
+    );
+    expect(base.store.get(CLE_DERNIER) as { jour: string; etat: string }).toMatchObject({
+      jour: "2026-12-14",
+      etat: "non-recu",
+    });
+    expect((base.store.get(CLE_ETAT) as { jour: string }).jour).toBe("2026-12-15");
+    expect(envoyer).toHaveBeenCalledTimes(2);
+  });
+
+  it("trop tard dans la matinée pour être relue le jour même : aucun envoi", async () => {
+    const envoyer = vi.fn();
+    const tard = new Date("2026-12-14T06:50:00Z");
+    expect((await passerSondeLivraison({ maintenant: tard, envoyer })).action).toBe("trop-tard");
+    expect(envoyer).not.toHaveBeenCalled();
+  });
+
+  it("sans configuration Zoho : aucun envoi", async () => {
+    delete process.env["ZOHO_MAIL_CLIENT_ID"];
+    const envoyer = vi.fn();
+    expect((await passerSondeLivraison({ maintenant: T0, envoyer })).action).toBe("config-absente");
+    expect(envoyer).not.toHaveBeenCalled();
+  });
+
+  it("une erreur d'écriture en base n'est pas un envoi refusé", async () => {
+    base.setting.upsert.mockRejectedValueOnce(new Error("base"));
+    const envoyer = vi.fn(async () => ({ messageId: "<abc@axion-ia.com>" }));
+    expect((await passerSondeLivraison({ maintenant: T0, envoyer })).action).toBe("erreur");
+    expect(base.store.has(CLE_DERNIER)).toBe(false);
   });
 
   it("un envoi refusé est consigné et alerté, sans réessai le même jour", async () => {
