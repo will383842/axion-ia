@@ -22,6 +22,8 @@ import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   prenom?: string;
+  /** `apporteur-email-demande-bloquee` : « nouvelle-adresse » = message neutre vers la nouvelle adresse (retour en arrière). */
+  cas?: string;
   /** `apporteur-email-change` seulement : « ancienne » (adresse quittée) ou « nouvelle » (adresse désormais enregistrée). */
   pourAdresse?: string;
   /** La NOUVELLE adresse, déjà masquée (`n***@exemple.fr`). */
@@ -88,6 +90,13 @@ export const COPY_EMAIL = {
     dit: "C'est noté : votre adresse reste celle-ci.",
     lien: "Par sécurité, votre ancien lien d'accès ne marche plus. Un nouveau lien vous arrive dans un message séparé.",
     appel: "Nous allons vous appeler pour vérifier.",
+    // Vers la NOUVELLE adresse, après un retour en arrière : neutre, sans prénom, sans lien.
+    nouvelle: {
+      preview: "Cette adresse ne sera pas utilisée.",
+      dit: "Une demande de changement d'adresse e-mail pour un espace apporteur d'Axion-IA.com, qui visait cette adresse, a été annulée.",
+      suite:
+        "Cette adresse ne recevra plus de messages de cet espace. Si c'est vous, répondez à ce message, nous regarderons ensemble.",
+    },
   },
 } as const;
 
@@ -260,6 +269,22 @@ export function ApporteurEmailChangeEmail({ locale, payload }: Props) {
 export function ApporteurEmailDemandeBloqueeEmail({ locale, payload }: Props) {
   const p = payload as Payload;
   const c = COPY_EMAIL.bloquee;
+  if (p.cas === "nouvelle-adresse") {
+    // Vers la nouvelle adresse après un retour en arrière : jamais de prénom, jamais de lien.
+    return (
+      <EmailLayout
+        famille="B"
+        preview={c.nouvelle.preview}
+        title={c.title}
+        locale={locale === "fr" ? "fr" : "en"}
+        sansReseauxSociaux
+        signature="fondateur-court"
+      >
+        <Text style={para}>{c.nouvelle.dit}</Text>
+        <Text style={para}>{c.nouvelle.suite}</Text>
+      </EmailLayout>
+    );
+  }
   return (
     <EmailLayout
       famille="B"

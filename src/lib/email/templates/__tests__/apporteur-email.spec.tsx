@@ -119,6 +119,21 @@ describe("gabarits de changement d'adresse e-mail (lot 1)", () => {
     expect(r.html).not.toContain("/apporteur/dossier/email/");
   });
 
+  it("demande-bloquee, cas « nouvelle-adresse » : neutre, sans prénom, sans lien", async () => {
+    const r = await rendu("apporteur-email-demande-bloquee", {
+      cas: "nouvelle-adresse",
+      prenom: "Marie",
+    });
+    expect(r.t).toContain("a été annulée");
+    expect(r.t).toContain("Cette adresse ne recevra plus de messages de cet espace.");
+    expect(r.t).not.toContain("Marie");
+    expect(r.t).not.toContain("votre adresse reste celle-ci");
+    expect(r.t).not.toContain("nouveau lien");
+    expect(r.html).not.toContain("/apporteur/");
+    // Le pied de page commun porte le libellé « Axion-IA LinkedIn » : seul le texte propre à l'e-mail est contrôlé.
+    expect(r.t).not.toMatch(/Axion-IA(?!\.com| LinkedIn)/);
+  });
+
   it.each(NOMS)(
     "%s : « Axion-IA.com » jamais « Axion-IA » seul, vouvoiement, aucun point d'exclamation",
     async (nom) => {
