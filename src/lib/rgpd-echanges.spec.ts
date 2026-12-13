@@ -114,7 +114,11 @@ const envoyee = (toEmail: string | null, internalNote: string | null = null) => 
 });
 
 describe("export RGPD — réponses envoyées", () => {
-  const h = hashEmailForLookup("a@exemple.fr");
+  // L'empreinte dépend de la clé PII : à calculer après le `beforeEach`.
+  let h = "";
+  beforeEach(() => {
+    h = hashEmailForLookup("a@exemple.fr");
+  });
 
   it("déchiffre l'adresse et rend objet, texte, dates, état et note, sans le HTML", () => {
     const { reponses, avertissements } = exporterReponsesEnvoyees(
