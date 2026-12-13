@@ -74,4 +74,13 @@ describe("coupe-circuit", () => {
       expect(bloc, id).toMatch(/!= "success"/);
     }
   });
+
+  it("les gardes disque et apt de ci.yml restent en place", () => {
+    // Seuil de 40 Go : au-dessus, le nettoyage est sauté mais le marqueur est posé.
+    expect(yaml).toMatch(/\[ "\$libre" -ge 40 \]/);
+    expect(yaml).toContain("touch /tmp/liberation-disque.fini; exit 0");
+    // Poppler / zbar : la ligne finale vérifie que les binaires sont bien installés.
+    expect(yaml).toContain("command -v pdftoppm && command -v zbarimg");
+    expect(yaml).toMatch(/^\s+command -v pdftotext$/m);
+  });
 });

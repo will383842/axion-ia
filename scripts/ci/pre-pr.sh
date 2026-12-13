@@ -121,13 +121,17 @@ else
   etape "5a. Vitest related (${N5} fichiers)" par_lots "$F5" pnpm exec vitest related --run
 fi
 
-if grep -qE '^\.github/|^package\.json$|\.md$|^docs/|^prisma/' "$LISTE"; then
+if grep -qE '^\.github/|^package\.json$|\.md$|^docs/|^prisma/|^scripts/' "$LISTE"; then
   if ! command -v pdftoppm >/dev/null || ! command -v zbarimg >/dev/null; then
     sudo -n apt-get install -y --no-install-recommends poppler-utils zbar-tools >/dev/null 2>&1 \
       || echo "tests PDF sautés (skipIf)"
   fi
   F5B="$(mktemp)"
-  grep -rlE 'readFileSync|readdirSync|lire-un-workflow' --include='*.spec.ts' --include='*.spec.tsx' --include='*.test.ts' tests src 2>/dev/null | head -400 > "$F5B" || true
+  grep -rlE 'readFileSync|readdirSync|lire-un-workflow' --include='*.spec.ts' --include='*.spec.tsx' --include='*.test.ts' tests src 2>/dev/null > "$F5B.tout" || true
+  if [ "$(wc -l < "$F5B.tout" | tr -d ' ')" -gt 400 ]; then
+    echo "ATTENTION : plus de 400 gardes de lecture de fichiers, seules les 400 premières sont jouées"
+  fi
+  head -400 "$F5B.tout" > "$F5B"
   if [ -s "$F5B" ]; then
     etape "5b. Vitest des gardes de lecture de fichiers ($(wc -l < "$F5B" | tr -d ' ') fichiers)" \
       par_lots "$F5B" pnpm exec vitest run
@@ -144,7 +148,7 @@ case "$BUNDLE_MODE" in
   oui) LANCER=oui ;;
   non) LANCER=non ;;
   *)
-    if grep -qE '^(src/app|src/components|src/lib)/|^package\.json$|^pnpm-lock\.yaml$|^next\.config' "$LISTE" && [ "$MEM" -ge 14 ]; then
+    if grep -qE '^src/|^messages/|^package\.json$|^pnpm-lock\.yaml$|^next\.config' "$LISTE" && [ "$MEM" -ge 14 ]; then
       LANCER=oui
     fi
     ;;
