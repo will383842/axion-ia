@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
+import { urlLicenceDesImages } from "@/lib/licence-images";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
@@ -211,7 +212,7 @@ describe("purges", () => {
 
 describe("XMP des variantes publiques", () => {
   it("relu dans le WebP et l'AVIF produits, avec et sans logo", async () => {
-    const t = await traiterPhoto(await source(), "https://www.axion-ia.com/fr/equipe/julie");
+    const t = await traiterPhoto(await source());
     if (!t.ok) throw new Error("photo refusée");
     expect(t.variantes.length).toBe(12);
     for (const v of t.variantes) {
@@ -223,15 +224,10 @@ describe("XMP des variantes publiques", () => {
       expect(xmp, nom).toContain("© Axion-IA.com");
       expect(xmp, nom).toContain("réutilisation sur demande");
       expect(xmp, nom).toContain(
-        "<xmpRights:WebStatement>https://www.axion-ia.com/fr/equipe/julie</xmpRights:WebStatement>",
+        `<xmpRights:WebStatement>${urlLicenceDesImages()}</xmpRights:WebStatement>`,
       );
+      expect(xmp, nom).toContain("<plus:LicensorURL>");
+      expect(xmp, nom).toContain("/fr/contact</plus:LicensorURL>");
     }
-  }, 120_000);
-
-  it("sans adresse de page : repli sur /fr/equipe", async () => {
-    const t = await traiterPhoto(await source());
-    if (!t.ok) throw new Error("photo refusée");
-    const xmp = (await sharp(t.variantes[0]!.octets).metadata()).xmp!.toString("utf8");
-    expect(xmp).toMatch(/<xmpRights:WebStatement>[^<]*\/fr\/equipe<\/xmpRights:WebStatement>/);
   }, 120_000);
 });

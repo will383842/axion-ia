@@ -14,6 +14,7 @@
  */
 
 import { BRAND } from "@/lib/brand";
+import { urlLicenceDesImages } from "@/lib/licence-images";
 import { SITE_URL, buildBreadcrumbJsonLd, buildFaqJsonLd } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import {
@@ -145,7 +146,7 @@ function imagePortraitV2(
     name: legende,
     creditText: "Axion-IA.com",
     copyrightNotice: "© Axion-IA.com, réutilisation sur demande",
-    license: `${SITE_URL}/fr/mentions-legales`,
+    license: urlLicenceDesImages(),
     acquireLicensePage: `${SITE_URL}/fr/contact`,
     representativeOfPage: true,
     ...(lieu ? { contentLocation: lieu } : {}),
@@ -224,7 +225,7 @@ export function buildPersonCollaborateurJsonLd(fiche: FichePublique, contenu: Co
             caption: fiche.photo.alt || titreFiche(fiche),
             creditText: "Axion-IA.com",
             copyrightNotice: "© Axion-IA.com, réutilisation sur demande",
-            license: `${SITE_URL}/fr/mentions-legales`,
+            license: urlLicenceDesImages(),
             acquireLicensePage: `${SITE_URL}/fr/contact`,
           },
         }
