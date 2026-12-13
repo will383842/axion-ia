@@ -30,6 +30,7 @@ import {
   creerClientZohoMail,
   lireConfigZohoMail,
   type ClientZohoMail,
+  type ClientZohoMailContact,
   type MessageZoho,
 } from "@/server/zoho-mail/client";
 import { ADRESSE_SONDE, sondeLivraisonAllumee } from "./sonde-livraison-adresse";
@@ -182,9 +183,13 @@ export interface CompteRenduSonde {
   readonly action: ActionSonde;
 }
 
+/** Ce que la sonde appelle : la réception et les indésirables (pas la lecture du contenu). */
+export type ClientSonde = ClientZohoMail &
+  Pick<ClientZohoMailContact, "listerMessagesIndesirables">;
+
 export interface OptionsSonde {
   readonly maintenant?: Date;
-  readonly client?: ClientZohoMail;
+  readonly client?: ClientSonde;
   /** Envoi du message de contrôle (doublure des tests). */
   readonly envoyer?: (p: {
     to: string;
@@ -332,7 +337,7 @@ async function viderEtat(): Promise<void> {
 async function chercher(
   attente: EtatEnAttente,
   maintenant: Date,
-  client: ClientZohoMail,
+  client: ClientSonde,
   perimee: boolean,
 ): Promise<CompteRenduSonde> {
   const envoyeLe = new Date(attente.envoyeLe);

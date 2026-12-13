@@ -13,11 +13,12 @@ vi.mock("@/server/queue/lib/sentry-worker", () => ({
 }));
 
 import { normaliserEntetes } from "@/lib/commercial-application/reponse-entrante";
-import { creerClientZohoMail, type ClientZohoMail } from "@/server/zoho-mail/client";
+import { creerClientZohoMail } from "@/server/zoho-mail/client";
 import {
   ADRESSE_SONDE,
   CLE_DERNIER,
   CLE_ETAT,
+  type ClientSonde,
   passerSondeLivraison,
   reinitialiserJournauxSonde,
   verdictSonde,
@@ -163,7 +164,7 @@ describe("passerSondeLivraison", () => {
     expect(envoyer.mock.calls[0]?.[0].to).toBe(ADRESSE_SONDE);
     const jeton = (base.store.get(CLE_ETAT) as { jeton: string }).jeton;
 
-    const client: ClientZohoMail = {
+    const client: ClientSonde = {
       listerMessagesRecus: vi.fn(async () => ({
         complet: true,
         messages: [
@@ -200,7 +201,7 @@ describe("passerSondeLivraison", () => {
       }),
     );
     await passerSondeLivraison({ maintenant: T0, envoyer });
-    const client: ClientZohoMail = {
+    const client: ClientSonde = {
       listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [] })),
       listerMessagesIndesirables: vi.fn(async () => ({ complet: true, messages: [] })),
       lireEntetes: vi.fn(),
@@ -222,7 +223,7 @@ describe("passerSondeLivraison", () => {
       }),
     );
     await passerSondeLivraison({ maintenant: T0, envoyer });
-    const client: ClientZohoMail = {
+    const client: ClientSonde = {
       listerMessagesRecus: vi.fn(async () => {
         throw new Error("zoho 500");
       }),
@@ -242,7 +243,7 @@ describe("passerSondeLivraison", () => {
       }),
     );
     await passerSondeLivraison({ maintenant: T0, envoyer });
-    const client: ClientZohoMail = {
+    const client: ClientSonde = {
       listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [] })),
       listerMessagesIndesirables: vi.fn(async () => ({ complet: true, messages: [] })),
       lireEntetes: vi.fn(),
@@ -275,7 +276,7 @@ describe("passerSondeLivraison", () => {
   it("lireEntetes qui échoue : sonde du jour reprise au suivant, jamais « erreur »", async () => {
     await passerSondeLivraison({ maintenant: T0, envoyer: doublure });
     const jeton = (base.store.get(CLE_ETAT) as { jeton: string }).jeton;
-    const client: ClientZohoMail = {
+    const client: ClientSonde = {
       listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [messageSonde(jeton)] })),
       listerMessagesIndesirables: vi.fn(),
       lireEntetes: vi.fn(async () => {
@@ -291,7 +292,7 @@ describe("passerSondeLivraison", () => {
   it("lireEntetes qui échoue sur un état de la veille : état vidé, sonde du jour envoyée", async () => {
     await passerSondeLivraison({ maintenant: T0, envoyer: doublure });
     const jeton = (base.store.get(CLE_ETAT) as { jeton: string }).jeton;
-    const client: ClientZohoMail = {
+    const client: ClientSonde = {
       listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [messageSonde(jeton)] })),
       listerMessagesIndesirables: vi.fn(),
       lireEntetes: vi.fn(async () => {
@@ -327,7 +328,7 @@ describe("passerSondeLivraison", () => {
     expect(provisoire.jeton).toBeTruthy();
 
     // Le passage suivant cherche le message (jeton) : aucun nouvel envoi.
-    const client: ClientZohoMail = {
+    const client: ClientSonde = {
       listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [] })),
       listerMessagesIndesirables: vi.fn(async () => ({ complet: true, messages: [] })),
       lireEntetes: vi.fn(),
@@ -342,7 +343,7 @@ describe("passerSondeLivraison", () => {
   it("arrivé en indésirables : verdict à corriger nommant les indésirables, pas « non reçu »", async () => {
     await passerSondeLivraison({ maintenant: T0, envoyer: doublure });
     const jeton = (base.store.get(CLE_ETAT) as { jeton: string }).jeton;
-    const client: ClientZohoMail = {
+    const client: ClientSonde = {
       listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [] })),
       listerMessagesIndesirables: vi.fn(async () => ({
         complet: true,
@@ -363,7 +364,7 @@ describe("passerSondeLivraison", () => {
 
   it("indésirables illisibles : pas de « non reçu » sur une preuve incomplète", async () => {
     await passerSondeLivraison({ maintenant: T0, envoyer: doublure });
-    const client: ClientZohoMail = {
+    const client: ClientSonde = {
       listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [] })),
       listerMessagesIndesirables: vi.fn(async () => {
         throw new Error("zoho 500");
