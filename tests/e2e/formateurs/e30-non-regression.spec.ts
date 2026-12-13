@@ -55,6 +55,7 @@ interface Observations {
 const ATTENTE = { timeout: 30_000, intervals: [500, 1_000] };
 
 const AUTOFACTURE_FIGEE = {
+  presentation: "apporteur",
   numero: "AXI-APP-2026-0007",
   dateEmission: "6 octobre 2026",
   datePrestation: "6 octobre 2026",
