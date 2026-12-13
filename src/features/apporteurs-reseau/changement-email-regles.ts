@@ -34,6 +34,18 @@ export const BLOCAGE_IBAN_APRES_EMAIL_MS = 7 * JOUR_MS;
 /** Fenêtre du plafond « trois demandes au plus » : 30 jours glissants. */
 export const FENETRE_LIMITE_DEMANDES_MS = 30 * JOUR_MS;
 export const MAX_DEMANDES_PAR_FENETRE = 3;
+/** Fenêtre de l'alerte « adresse changée récemment » sur l'écran de validation d'un IBAN : 30 jours. */
+export const FENETRE_ALERTE_IBAN_MS = 30 * JOUR_MS;
+/** Une opposition tardive (confirmée depuis 7 à 30 jours, remplacée, annulée…) reste recevable 30 jours. */
+export const FENETRE_OPPOSITION_TARDIVE_MS = 30 * JOUR_MS;
+/** Double clic : une même demande (apporteur + nouvelle adresse) n'est traitée qu'une fois par 120 s. */
+export const DOUBLON_DEMANDE_SECONDES = 120;
+/**
+ * Marque posée dans `motifAbandon` d'une ligne dont l'opposition n'a pu ni remettre l'ancienne adresse ni écrire à
+ * la fiche (adresse de la fiche peut-être aux mains d'un tiers). Aucune colonne ni migration : `motif_abandon` est
+ * libre (varchar 40, sans CHECK).
+ */
+export const MOTIF_OPPOSITION_SANS_RETOUR = "opposition_sans_retour";
 
 /** Longueur maximale d'une adresse (RFC 5321). */
 export const LONGUEUR_MAX_ADRESSE = 254;
@@ -60,6 +72,11 @@ export const LIMITES_DE_DEBIT = {
   },
   confirmerParIp: { cle: "apporteur:email:confirmer:ip:<ip>", essais: 10, fenetreSecondes: 900 },
   opposerParIp: { cle: "apporteur:email:opposer:ip:<ip>", essais: 10, fenetreSecondes: 900 },
+  doublonDemande: {
+    cle: "apporteur:email:demande:doublon:<id>",
+    essais: 1,
+    fenetreSecondes: DOUBLON_DEMANDE_SECONDES,
+  },
   opposerParDemande: {
     cle: "apporteur:email:opposer:demande:<id>",
     essais: 5,
@@ -118,6 +135,36 @@ export function ibanPermisA(confirmeeAt: Date): Date {
 /** L'IBAN est bloqué tant que le changement d'adresse date de MOINS de 7 jours. */
 export function ibanBloqueApresChangementEmail(confirmeeAt: Date, maintenant: Date): boolean {
   return maintenant.getTime() < ibanPermisA(confirmeeAt).getTime();
+}
+
+/**
+ * Instant d'un changement d'adresse « effectif » : la confirmation, ou, pour un retour en arrière, l'opposition
+ * (l'adresse a alors bougé une seconde fois). Null si la ligne n'a rien changé.
+ */
+export function dateDuChangement(l: {
+  statut: StatutChangementEmail | string;
+  confirmeeAt: Date | null;
+  opposeeAt: Date | null;
+}): Date | null {
+  if (l.statut === "annulee_retour") return l.opposeeAt ?? l.confirmeeAt;
+  return l.confirmeeAt;
+}
+
+/**
+ * Une opposition arrivée après la fenêtre de retour reste RECEVABLE 30 jours : on coupe l'accès, sans remettre
+ * l'ancienne adresse. Départ : la confirmation si elle a eu lieu, sinon la demande.
+ */
+export function oppositionTardiveRecevable(
+  d: { statut: StatutChangementEmail | string; demandeeAt: Date; confirmeeAt: Date | null },
+  maintenant: Date,
+): boolean {
+  const depart = d.statut === "confirmee" && d.confirmeeAt ? d.confirmeeAt : d.demandeeAt;
+  return maintenant.getTime() - depart.getTime() < FENETRE_OPPOSITION_TARDIVE_MS;
+}
+
+/** Premier instant où une NOUVELLE demande d'adresse est de nouveau permise après un changement. */
+export function nouvelleDemandePermiseA(confirmeeAt: Date): Date {
+  return new Date(confirmeeAt.getTime() + FENETRE_RETOUR_MS);
 }
 
 /** Date lisible (fuseau de Paris) pour le message de blocage : « 19 décembre 2026 ». */

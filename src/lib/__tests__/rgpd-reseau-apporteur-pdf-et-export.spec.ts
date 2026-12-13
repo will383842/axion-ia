@@ -373,33 +373,39 @@ describe("export art. 15 : l'apporteur retrouve tout ce qui le concerne", () => 
     expect(r.apporteur!.changementsEmail).toEqual([]);
   });
 
-  it("repli : une personne qui écrit avec son ANCIENNE adresse retrouve sa fiche par l'empreinte d'une demande confirmée", async () => {
+  it("JAMAIS de repli par une adresse d'historique : l'ANCIENNE adresse d'une ligne confirmée ne livre rien (aucun IBAN, téléphone ni note interne)", async () => {
     const fiche = await h.appFindUnique({ where: { id: ID } });
     // La fiche ne porte plus l'ancienne empreinte : la recherche directe ne trouve rien.
     h.appFindUnique.mockImplementation(async (a: { where: { emailHash?: string; id?: string } }) =>
       a.where.emailHash ? null : a.where.id === ID ? fiche : null,
     );
     h.changementFindFirst.mockResolvedValue({ apporteurId: ID });
+    h.changementFindMany.mockResolvedValue([{ apporteurId: ID }]);
     const r = await exporterReseauApporteurPour("ancienne@exemple.invalid");
-    expect(r.apporteur).not.toBeNull();
-    expect(r.apporteur!.nom).toBe("Durand");
-    const w = h.changementFindFirst.mock.calls[0]![0].where;
-    expect(w.statut).toEqual({ in: ["confirmee", "annulee_retour"] });
-    expect(w.OR).toEqual([{ ancienEmailHash: "empreinte" }, { nouvelEmailHash: "empreinte" }]);
-  });
-
-  it("repli : aucune demande confirmée pour cette empreinte : aucun dossier (on ne devine pas)", async () => {
-    h.appFindUnique.mockImplementation(async () => null);
-    h.changementFindFirst.mockResolvedValue(null);
-    const r = await exporterReseauApporteurPour("inconnue@exemple.invalid");
     expect(r.apporteur).toBeNull();
+    expect(JSON.stringify(r)).not.toMatch(
+      /FR7630006000011234567890189|0612345678|Rappeler en novembre/,
+    );
+    expect(h.changementFindFirst).not.toHaveBeenCalled();
   });
 
-  it("repli : table des changements absente (P2021) : aucun dossier, l'export aboutit", async () => {
+  it("idem pour la NOUVELLE adresse d'une ligne remise en arrière (peut être celle d'un pirate) : apporteur null", async () => {
+    const fiche = await h.appFindUnique({ where: { id: ID } });
+    h.appFindUnique.mockImplementation(async (a: { where: { emailHash?: string; id?: string } }) =>
+      a.where.emailHash ? null : a.where.id === ID ? fiche : null,
+    );
+    h.changementFindFirst.mockResolvedValue({ apporteurId: ID, statut: "annulee_retour" });
+    const r = await exporterReseauApporteurPour("pirate@exemple.invalid");
+    expect(r.apporteur).toBeNull();
+    expect(h.changementFindFirst).not.toHaveBeenCalled();
+  });
+
+  it("aucune fiche à cette adresse : aucun dossier (on ne devine pas), table absente ou non", async () => {
     h.appFindUnique.mockImplementation(async () => null);
+    expect((await exporterReseauApporteurPour("inconnue@exemple.invalid")).apporteur).toBeNull();
     h.changementFindFirst.mockRejectedValue(Object.assign(new Error("absente"), { code: "P2021" }));
-    const r = await exporterReseauApporteurPour("inconnue@exemple.invalid");
-    expect(r.apporteur).toBeNull();
+    expect((await exporterReseauApporteurPour("inconnue@exemple.invalid")).apporteur).toBeNull();
+    expect(h.changementFindFirst).not.toHaveBeenCalled();
   });
 
   it("annonces de challenge : filtrées sur l'apporteur, restituées avec issue et date", async () => {

@@ -23,27 +23,38 @@ vi.hoisted(() => {
 
 // ── La base en mémoire ─────────────────────────────────────────────────────────────────────────────────────────
 
-type Ligne = Record<string, any>;
+type Ligne = Record<string, unknown>;
+type Mock = ReturnType<typeof vi.fn>;
+
+/** Un envoi simulé : seules les clés lues par les tests sont typées. */
+type Envoi = {
+  gabarit: string;
+  destinataire: string;
+  jobId: string;
+  payload: Record<string, string>;
+  [k: string]: unknown;
+};
+type OptionsJournal = { exiger?: boolean; contexte?: () => unknown };
 
 const s = vi.hoisted(() => {
   const bd = {
-    apporteurs: [] as Array<Record<string, any>>,
-    changements: [] as Array<Record<string, any>>,
-    iban: [] as Array<Record<string, any>>,
-    equipe: [] as Array<Record<string, any>>,
-    invitations: [] as Array<Record<string, any>>,
+    apporteurs: [] as Ligne[],
+    changements: [] as Ligne[],
+    iban: [] as Ligne[],
+    equipe: [] as Ligne[],
+    invitations: [] as Ligne[],
   };
   return {
     bd,
     /** Chaque écriture, dans l'ordre : `dansTx` dit si elle a eu lieu dans une transaction. */
-    ecritures: [] as Array<{ nom: string; dansTx: boolean; args: Record<string, any> }>,
+    ecritures: [] as Array<{ nom: string; dansTx: boolean; args: Ligne }>,
     lectures: [] as string[],
     dansTx: false,
-    envois: [] as Array<Record<string, any>>,
+    envois: [] as Array<Envoi>,
     enfilages: [] as Array<{ nom: string; args: unknown[] }>,
-    journal: [] as Array<{ client: unknown; entree: Record<string, any>; options: any }>,
+    journal: [] as Array<{ client: unknown; entree: Ligne; options: OptionsJournal | undefined }>,
     signalements: [] as Array<{ contexte: string; err: unknown }>,
-    limites: [] as Array<{ cle: string; cfg: Record<string, any> }>,
+    limites: [] as Array<{ cle: string; cfg: Ligne }>,
     panneLimiteur: false,
     limiteAtteinte: [] as string[],
     retire: null as Date | null,
@@ -53,10 +64,10 @@ const s = vi.hoisted(() => {
 
 function egal(valeur: unknown, attendu: unknown): boolean {
   if (attendu !== null && typeof attendu === "object" && !(attendu instanceof Date)) {
-    const op = attendu as Record<string, any>;
-    if ("in" in op) return (op.in as unknown[]).includes(valeur);
-    if ("lt" in op) return valeur instanceof Date && valeur < op.lt;
-    if ("gt" in op) return valeur instanceof Date && valeur > op.gt;
+    const op = attendu as Ligne;
+    if ("in" in op) return (op["in"] as unknown[]).includes(valeur);
+    if ("lt" in op) return valeur instanceof Date && valeur < (op["lt"] as Date);
+    if ("gt" in op) return valeur instanceof Date && valeur > (op["gt"] as Date);
     return false;
   }
   if (attendu instanceof Date)
@@ -64,21 +75,34 @@ function egal(valeur: unknown, attendu: unknown): boolean {
   return (valeur ?? null) === attendu;
 }
 
-function correspond(ligne: Ligne, where: Record<string, any>): boolean {
-  return Object.entries(where).every(([k, v]) => egal(ligne[k], v));
+function correspond(ligne: Ligne, where: Ligne): boolean {
+  return Object.entries(where).every(([k, v]) =>
+    k === "OR" ? (v as Ligne[]).some((w) => correspond(ligne, w)) : egal(ligne[k], v),
+  );
 }
 
-function appliquer(ligne: Ligne, data: Record<string, any>) {
+/** Tri minimal `orderBy: { champ: "desc" | "asc" }` des doubles (une seule clé suffit aux tests). */
+function trier(lignes: Ligne[], orderBy?: Record<string, "asc" | "desc">): Ligne[] {
+  if (!orderBy) return lignes;
+  const [[champ, sens]] = Object.entries(orderBy) as [[string, "asc" | "desc"]];
+  const val = (l: Ligne): number => {
+    const v = l[champ];
+    return v instanceof Date ? v.getTime() : ((v as number | undefined) ?? 0);
+  };
+  return [...lignes].sort((a, b) => (sens === "desc" ? val(b) - val(a) : val(a) - val(b)));
+}
+
+function appliquer(ligne: Ligne, data: Ligne) {
   for (const [k, v] of Object.entries(data)) {
     if (v !== null && typeof v === "object" && !(v instanceof Date) && "increment" in v) {
-      ligne[k] = (ligne[k] ?? 0) + v.increment;
+      ligne[k] = ((ligne[k] as number | undefined) ?? 0) + (v as { increment: number }).increment;
     } else ligne[k] = v;
   }
 }
 
 const unicite = () => Object.assign(new Error("unique"), { code: "P2002" });
 
-function enregistrer(nom: string, args: Record<string, any>) {
+function enregistrer(nom: string, args: Ligne) {
   s.ecritures.push({ nom, dansTx: s.dansTx, args });
 }
 
@@ -89,9 +113,12 @@ function table(nom: keyof typeof s.bd, etiquette: string, extra: Record<string, 
       const l = s.bd[nom].find((x) => correspond(x, a.where));
       return l ? { ...l } : null;
     }),
-    findFirst: vi.fn(async (a: { where: Ligne }) => {
+    findFirst: vi.fn(async (a: { where: Ligne; orderBy?: Record<string, "asc" | "desc"> }) => {
       s.lectures.push(`${etiquette}.findFirst`);
-      const l = s.bd[nom].find((x) => correspond(x, a.where));
+      const l = trier(
+        s.bd[nom].filter((x) => correspond(x, a.where)),
+        a.orderBy,
+      )[0];
       return l ? { ...l } : null;
     }),
     findMany: vi.fn(async (a: { where: Ligne }) => {
@@ -108,7 +135,19 @@ function table(nom: keyof typeof s.bd, etiquette: string, extra: Record<string, 
   };
 }
 
-const prismaFaux = vi.hoisted(() => ({}) as Record<string, any>);
+type Table = Record<
+  "findUnique" | "findFirst" | "findMany" | "updateMany" | "update" | "create",
+  Mock
+>;
+type PrismaFaux = Record<
+  | "apporteurReseau"
+  | "apporteurChangementEmail"
+  | "apporteurChangementIban"
+  | "teamMember"
+  | "reviewInvitation",
+  Table
+> & { $transaction: Mock };
+const prismaFaux = vi.hoisted(() => ({}) as PrismaFaux);
 
 vi.mock("@/lib/prisma", () => {
   const p = prismaFaux;
@@ -142,7 +181,7 @@ function monterPrisma() {
       appliquer(c, a.data);
       return { ...c };
     }),
-  };
+  } as unknown as Table;
   prismaFaux["apporteurChangementEmail"] = {
     ...table("changements", "changementEmail"),
     create: vi.fn(async (a: { data: Ligne }) => {
@@ -171,10 +210,10 @@ function monterPrisma() {
       });
       return { ...a.data };
     }),
-  };
-  prismaFaux["apporteurChangementIban"] = table("iban", "iban");
-  prismaFaux["teamMember"] = table("equipe", "teamMember");
-  prismaFaux["reviewInvitation"] = table("invitations", "reviewInvitation");
+  } as unknown as Table;
+  prismaFaux["apporteurChangementIban"] = table("iban", "iban") as unknown as Table;
+  prismaFaux["teamMember"] = table("equipe", "teamMember") as unknown as Table;
+  prismaFaux["reviewInvitation"] = table("invitations", "reviewInvitation") as unknown as Table;
   // Les transactions sont SÉRIALISÉES (comme le verrou de ligne de la vraie base) : la seconde voit le résultat de la 1re.
   let file: Promise<unknown> = Promise.resolve();
   const executer = async (fn: (tx: unknown) => Promise<unknown>) => {
@@ -223,7 +262,7 @@ vi.mock("@/lib/email/templates/apporteur-coordonnees", () => ({
   },
 }));
 vi.mock("@/lib/rate-limit", () => ({
-  checkRateLimit: vi.fn(async (cle: string, cfg: Record<string, any>) => {
+  checkRateLimit: vi.fn(async (cle: string, cfg: Ligne) => {
     s.limites.push({ cle, cfg });
     // Fermée en cas de panne : le compteur est muet, l'action est refusée (`surPanne: "refuser"`).
     if (s.panneLimiteur) return { allowed: cfg["surPanne"] === "laisser-passer" };
@@ -231,7 +270,7 @@ vi.mock("@/lib/rate-limit", () => ({
   }),
 }));
 vi.mock("@/server/journal/journaliser", () => ({
-  journaliser: vi.fn(async (client: unknown, entree: Record<string, any>, options: any) => {
+  journaliser: vi.fn(async (client: unknown, entree: Ligne, options?: OptionsJournal) => {
     s.journal.push({ client, entree, options });
     return true;
   }),
@@ -246,7 +285,7 @@ vi.mock("@/lib/destinataires-internes", () => ({
   destinataireAlertesInternes: () => "alertes@exemple.invalid",
 }));
 vi.mock("../envois", () => ({
-  envoyer: vi.fn(async (e: Record<string, any>) => {
+  envoyer: vi.fn(async (e: Envoi) => {
     if (s.envoiEchoue) throw new Error(`file en panne pour ${e["destinataire"]}`);
     s.envois.push(e);
     return "envoye";
@@ -277,6 +316,11 @@ import { lienConfirmerChangementEmail } from "../jeton-changement-email";
 // ── Aides ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const hash = (a: string) => `H(${a})`;
+const OK_VERIFICATION = {
+  ok: true,
+  message:
+    "C'est noté. Par sécurité, l'accès à votre espace est coupé. Nous allons vous appeler pour vérifier.",
+};
 
 function semer(over: Record<string, unknown> = {}) {
   s.bd.apporteurs.push({
@@ -393,17 +437,36 @@ describe("interrupteur éteint : rien n'est lu, écrit ni émis", () => {
     const r = [
       await demander(),
       await confirmer(id, "x"),
-      await opposer(id, "x"),
       await annulerChangementEmail({ apporteurId: APPORTEUR, demandeId: id, ip: null }),
     ];
     expect(r.every((x) => x.ok === false)).toBe(true);
-    expect(await lireLienEmail(id, "x")).toBeNull();
     expect(s.lectures).toEqual([]);
     expect(s.ecritures).toEqual([]);
     expect(s.envois).toEqual([]);
     expect(s.enfilages).toEqual([]);
     expect(s.journal).toEqual([]);
     expect(s.limites).toEqual([]);
+  });
+
+  it("M3 : interrupteur éteint, l'opposition (« Ce n'est pas moi ») reste OUVERTE, la confirmation reste fermée", async () => {
+    process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"] = "true";
+    expect((await demander()).ok).toBe(true);
+    const conf = parLien(envoisDe("apporteur-email-a-confirmer")[0]!["payload"].lienConfirmerEmail);
+    const opp = parLien(
+      envoisDe("apporteur-email-alerte-ancienne")[0]!["payload"].lienOpposerEmail,
+    );
+    process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"] = "false";
+    // Confirmation : fermée, rien ne bouge.
+    expect(await confirmer(conf.id, conf.signature)).toMatchObject({ ok: false, code: "ferme" });
+    expect(ligne()["statut"]).toBe("a_confirmer");
+    // Lecture : « opposer » seulement ; le lien de confirmation ne se lit plus.
+    expect(await lireLienEmail(conf.id, conf.signature)).toBeNull();
+    expect(await lireLienEmail(opp.id, opp.signature)).toEqual({ action: "opposer" });
+    // Opposition : passe, accès coupé.
+    const versionAvant = fiche()["versionLien"] as number;
+    expect((await opposer(opp.id, opp.signature)).ok).toBe(true);
+    expect(ligne()["statut"]).toBe("opposee");
+    expect(fiche()["versionLien"]).toBe(versionAvant + 1);
   });
 
   it("table absente (P2021) : demande refusée comme service fermé, sans erreur", async () => {
@@ -460,10 +523,10 @@ describe("demande puis confirmation", () => {
     const l = ligne();
     expect(l["ancienEmail"]).toBe(`enc:v2:[changement-email:${l["id"]}:ancien]${ADRESSE_ANCIENNE}`);
     expect(l["nouvelEmail"]).toBe(`enc:v2:[changement-email:${l["id"]}:nouvel]${ADRESSE_NOUVELLE}`);
-    expect(decryptPii(l["nouvelEmail"], { aad: `changement-email:${l["id"]}:nouvel` })).toBe(
-      ADRESSE_NOUVELLE,
-    );
-    expect(() => decryptPii(l["nouvelEmail"], { aad: "autre" })).toThrow();
+    expect(
+      decryptPii(l["nouvelEmail"] as string, { aad: `changement-email:${l["id"]}:nouvel` }),
+    ).toBe(ADRESSE_NOUVELLE);
+    expect(() => decryptPii(l["nouvelEmail"] as string, { aad: "autre" })).toThrow();
     expect(l["ancienEmailHash"]).toBe(hash(ADRESSE_ANCIENNE));
     expect(l["nouvelEmailHash"]).toBe(hash(ADRESSE_NOUVELLE));
     expect(l["ancienMasque"]).toBe("a***@exemple.invalid");
@@ -531,8 +594,11 @@ describe("demande puis confirmation", () => {
       (j) => j.entree["action"] === "apporteur.changement_email.applique",
     )!;
     expect(applique.client).toBe(prismaFaux); // le `tx`, pas un autre client
-    expect(applique.options.exiger).toBe(true);
-    expect(applique.entree["changes"]).toEqual({ demandeId: ligne()["id"], origine: "espace" });
+    expect(applique.options?.exiger).toBe(true);
+    expect(applique.entree["changes"]).toEqual({
+      demandeId: ligne()["id"] as string,
+      origine: "espace",
+    });
   });
 
   it("à la confirmation, deux messages : l'ancienne adresse (avec « Ce n'est pas moi »), la nouvelle", async () => {
@@ -629,7 +695,7 @@ describe("demande : refus", () => {
       demandeeAt: new Date(Date.now() - j * JOUR),
     });
     s.bd.changements.push(il(1, "opposee"), il(5, "expiree"), il(29, "annulee"));
-    expect(await demander()).toMatchObject({ ok: false, code: "trop" });
+    expect(await demander()).toMatchObject({ ok: false, code: "plafond" });
     s.bd.changements.length = 0;
     s.bd.changements.push(il(1, "opposee"), il(5, "expiree"), il(31, "annulee"));
     expect((await demander()).ok).toBe(true);
@@ -655,7 +721,12 @@ describe("demande : refus", () => {
     });
     // La clé d'IP porte l'IP HACHÉE, jamais l'IP.
     expect(par("apporteur:email:demande:ip:").cle).not.toContain("203.0.113.9");
-    expect(s.limites.every((l) => l.cfg["surPanne"] === "refuser")).toBe(true);
+    // Seule la clé anti double clic laisse passer en cas de panne (confort, pas sécurité).
+    const doublon = par(`apporteur:email:demande:doublon:${APPORTEUR}:${hash(ADRESSE_NOUVELLE)}`);
+    expect(doublon.cfg).toMatchObject({ limit: 1, windowSec: 120, surPanne: "laisser-passer" });
+    expect(
+      s.limites.filter((l) => l !== doublon).every((l) => l.cfg["surPanne"] === "refuser"),
+    ).toBe(true);
   });
 
   it.each([
@@ -713,12 +784,12 @@ describe("adresse déjà reliée à un autre espace", () => {
     // Un lien de confirmation correctement signé (forgé par un test, jamais envoyé) ne passe pas.
     const forge = lienConfirmerChangementEmail(
       {
-        demandeId: l["id"],
+        demandeId: l["id"] as string,
         apporteurId: APPORTEUR,
-        ancienEmailHash: l["ancienEmailHash"],
-        nouvelEmailHash: l["nouvelEmailHash"],
+        ancienEmailHash: l["ancienEmailHash"] as string,
+        nouvelEmailHash: l["nouvelEmailHash"] as string,
       },
-      l["demandeeAt"],
+      l["demandeeAt"] as Date,
     );
     const { id, signature } = parLien(forge);
     expect(await confirmer(id, signature)).toMatchObject({
@@ -755,14 +826,48 @@ describe("liens : remplacement, expiration, rejeu, signature altérée = répons
     expect(s.bd.changements[0]!["remplaceeAt"]).toBeInstanceOf(Date);
     expect(await confirmer(premier.id, premier.signature)).toEqual(NEUTRE);
     expect(fiche()["emailHash"]).toBe(hash(ADRESSE_ANCIENNE));
-    // Le lien « Ce n'est pas moi » de la 1re est mort aussi.
+    expect((await confirmer(deuxieme.id, deuxieme.signature)).ok).toBe(true);
+    expect(fiche()["emailHash"]).toBe(hash("autre@exemple.invalid"));
+  });
+
+  it("I2 : le lien « Ce n'est pas moi » d'une demande REMPLACÉE reste recevable 30 jours : accès coupé, lien neuf, pas de marque", async () => {
+    await demander();
+    await demander("autre@exemple.invalid");
     const opposerPremier = parLien(
       envoisDe("apporteur-email-alerte-ancienne")[0]!["payload"].lienOpposerEmail,
     );
-    expect(await opposer(opposerPremier.id, opposerPremier.signature)).toEqual(NEUTRE);
+    const deuxieme = parLien(
+      envoisDe("apporteur-email-a-confirmer")[1]!["payload"].lienConfirmerEmail,
+    );
+    s.envois.length = 0;
+    expect((await opposer(opposerPremier.id, opposerPremier.signature)).ok).toBe(true);
+    expect(fiche()["versionLien"]).toBe(2);
+    // La fiche portait encore l'ancienne adresse : on lui écrit (annulation puis lien neuf), aucune marque.
+    expect(s.envois.map((x) => x["gabarit"])).toEqual([
+      "apporteur-email-demande-bloquee",
+      "apporteur-lien-espace",
+    ]);
+    expect(s.bd.changements[0]!["motifAbandon"]).toBeNull();
+    expect(s.bd.changements[0]!["opposeeAt"]).toBeInstanceOf(Date);
+    // L'autre demande ouverte est fermée : son lien de confirmation ne vaut plus.
+    expect(s.bd.changements[1]!["statut"]).toBe("annulee");
+    expect(await confirmer(deuxieme.id, deuxieme.signature)).toEqual(NEUTRE);
+    // Rejeu : aucune seconde coupure.
+    s.envois.length = 0;
+    expect((await opposer(opposerPremier.id, opposerPremier.signature)).ok).toBe(true);
+    expect(fiche()["versionLien"]).toBe(2);
+    expect(s.envois).toEqual([]);
+  });
+
+  it("une demande remplacée depuis plus de 30 jours : lien mort (NEUTRE)", async () => {
+    await demander();
+    const opp = parLien(
+      envoisDe("apporteur-email-alerte-ancienne")[0]!["payload"].lienOpposerEmail,
+    );
+    ligne()["statut"] = "remplacee";
+    ligne()["demandeeAt"] = new Date(Date.now() - 31 * JOUR);
+    expect(await opposer(opp.id, opp.signature)).toEqual(NEUTRE);
     expect(fiche()["versionLien"]).toBe(1);
-    expect((await confirmer(deuxieme.id, deuxieme.signature)).ok).toBe(true);
-    expect(fiche()["emailHash"]).toBe(hash("autre@exemple.invalid"));
   });
 
   it("une demande à confirmer de plus de 24 h est EXPIRÉE par la demande suivante (avant l'insertion)", async () => {
@@ -992,8 +1097,8 @@ describe("« Ce n'est pas moi » avant la confirmation", () => {
       string,
       string,
       string,
-      Record<string, any>,
-      Record<string, any>,
+      Ligne,
+      Ligne,
     ];
     expect(nom).toBe("qualiopi-alerte-interne");
     expect(charge).toMatchObject({ niveau: "critique", code: "apporteur_changement_email_oppose" });
@@ -1015,13 +1120,14 @@ describe("« Ce n'est pas moi » avant la confirmation", () => {
     expect(s.enfilages.length).toBe(enfilages);
   });
 
-  it("opposition sur une demande annulée par l'apporteur, expirée ou abandonnée : lien mort (NEUTRE)", async () => {
+  it("opposition sur une demande annulée, remplacée, expirée ou abandonnée depuis plus de 30 jours : lien mort (NEUTRE)", async () => {
     await demander();
     const { id, signature } = parLien(
       envoisDe("apporteur-email-alerte-ancienne")[0]!["payload"].lienOpposerEmail,
     );
     for (const statut of ["annulee", "remplacee", "expiree", "abandonnee"]) {
       ligne()["statut"] = statut;
+      ligne()["demandeeAt"] = new Date(Date.now() - 31 * JOUR);
       expect(await opposer(id, signature)).toEqual({
         ok: false,
         message: "Ce lien n'est plus valable.",
@@ -1029,6 +1135,25 @@ describe("« Ce n'est pas moi » avant la confirmation", () => {
     }
     expect(fiche()["versionLien"]).toBe(1);
   });
+
+  it.each(["annulee", "expiree", "abandonnee"])(
+    "I2 : demande %s depuis peu, fiche encore sur l'ancienne adresse : accès coupé + lien neuf, pas de marque",
+    async (statut) => {
+      await demander();
+      const { id, signature } = parLien(
+        envoisDe("apporteur-email-alerte-ancienne")[0]!["payload"].lienOpposerEmail,
+      );
+      ligne()["statut"] = statut;
+      s.envois.length = 0;
+      expect((await opposer(id, signature)).ok).toBe(true);
+      expect(fiche()["versionLien"]).toBe(2);
+      expect(s.envois.map((e) => e["gabarit"])).toEqual([
+        "apporteur-email-demande-bloquee",
+        "apporteur-lien-espace",
+      ]);
+      expect(ligne()["motifAbandon"]).toBeNull();
+    },
+  );
 
   it("limites : 10 par quart d'heure par IP ; 5 par heure par demande, décomptées APRÈS une signature valide ; fermées en cas de panne", async () => {
     await demander();
@@ -1098,7 +1223,7 @@ describe("retour en arrière après la confirmation (7 jours)", () => {
       s.journal.some(
         (j) =>
           j.entree["action"] === "apporteur.changement_email.applique" &&
-          j.entree["changes"].origine === "retour",
+          (j.entree["changes"] as { origine?: string }).origine === "retour",
       ),
     ).toBe(true);
   });
@@ -1112,8 +1237,35 @@ describe("retour en arrière après la confirmation (7 jours)", () => {
     expect(fiche()["versionLien"]).toBe(2);
   });
 
-  it("à J+8 : lien NEUTRE, la fiche ne bouge pas", async () => {
+  it("à J+8 (opposition tardive) : l'adresse de la fiche (la nouvelle) ne bouge pas, accès coupé, AUCUN e-mail, marque posée, alerte critique", async () => {
     const { opposerLien, id } = await confirmeeIlYA(8);
+    expect(await lireLienEmail(opposerLien.id, opposerLien.signature)).toEqual({
+      action: "opposer",
+    });
+    expect(await opposer(opposerLien.id, opposerLien.signature)).toEqual(OK_VERIFICATION);
+    expect(fiche()["emailHash"]).toBe(hash(ADRESSE_NOUVELLE));
+    expect(fiche()["versionLien"]).toBe(2);
+    expect(s.bd.changements.find((c) => c["id"] === id)).toMatchObject({
+      statut: "confirmee",
+      motifAbandon: "opposition_sans_retour",
+      opposeeAt: expect.any(Date),
+    });
+    expect(s.envois).toEqual([]);
+    expect(s.enfilages).toHaveLength(1);
+    expect((s.enfilages[0]!.args[3] as Record<string, unknown>)["code"]).toBe(
+      "apporteur_changement_email_opposition_sans_retour",
+    );
+    expect(JSON.stringify(s.enfilages[0]!.args[3])).not.toMatch(/exemple\.invalid/);
+    // Rejeu : même message, aucune écriture, aucun envoi.
+    s.ecritures.length = 0;
+    expect(await opposer(opposerLien.id, opposerLien.signature)).toEqual(OK_VERIFICATION);
+    expect(s.ecritures).toEqual([]);
+    expect(fiche()["versionLien"]).toBe(2);
+    expect(s.envois).toEqual([]);
+  });
+
+  it("à J+31 : lien NEUTRE, la fiche ne bouge pas", async () => {
+    const { opposerLien, id } = await confirmeeIlYA(31);
     expect(await lireLienEmail(opposerLien.id, opposerLien.signature)).toBeNull();
     expect(await opposer(opposerLien.id, opposerLien.signature)).toEqual({
       ok: false,
@@ -1126,7 +1278,7 @@ describe("retour en arrière après la confirmation (7 jours)", () => {
     expect(s.enfilages).toEqual([]);
   });
 
-  it("l'ancienne adresse reprise entre-temps (P2002) : AUCUN changement, alerte interne critique seulement", async () => {
+  it("l'ancienne adresse reprise entre-temps (P2002) : adresse inchangée, accès COUPÉ, aucun e-mail, marque, alerte critique", async () => {
     const { opposerLien, id } = await confirmeeIlYA(3);
     s.bd.apporteurs.push({
       id: AUTRE_APPORTEUR,
@@ -1136,25 +1288,82 @@ describe("retour en arrière après la confirmation (7 jours)", () => {
       emailHash: hash(ADRESSE_ANCIENNE),
       versionLien: 1,
     });
-    expect(await opposer(opposerLien.id, opposerLien.signature)).toEqual({ ok: true });
+    expect(await opposer(opposerLien.id, opposerLien.signature)).toEqual(OK_VERIFICATION);
     expect(fiche()["emailHash"]).toBe(hash(ADRESSE_NOUVELLE));
-    expect(fiche()["versionLien"]).toBe(1);
-    expect(s.bd.changements.find((c) => c["id"] === id)!["statut"]).toBe("confirmee");
+    expect(fiche()["versionLien"]).toBe(2);
+    expect(s.bd.changements.find((c) => c["id"] === id)).toMatchObject({
+      statut: "confirmee",
+      motifAbandon: "opposition_sans_retour",
+    });
     expect(s.envois).toEqual([]);
     expect(s.enfilages).toHaveLength(1);
     expect((s.enfilages[0]!.args[3] as Record<string, unknown>)["code"]).toBe(
-      "apporteur_changement_email_retour_impossible",
+      "apporteur_changement_email_opposition_sans_retour",
     );
     expect(JSON.stringify(s.enfilages[0]!.args[3])).not.toMatch(/@/);
   });
 
-  it("fiche changée entre-temps (console) : aucun retour, alerte critique seulement", async () => {
-    const { opposerLien } = await confirmeeIlYA(1);
+  it("B1 : changement par l'espace A→X puis correction console X→Y : l'opposition du 1er lien coupe l'accès SANS écrire à Y", async () => {
+    const { opposerLien, id } = await confirmeeIlYA(1);
+    // La console corrige l'adresse (ligne 2, origine console) : la fiche est sur Y.
     fiche()["emailHash"] = hash("console@exemple.invalid");
-    expect(await opposer(opposerLien.id, opposerLien.signature)).toEqual({ ok: true });
+    fiche()["email"] = encryptPii("console@exemple.invalid");
+    s.bd.changements.push({
+      id: "77777777-7777-4777-8777-777777777777",
+      apporteurId: APPORTEUR,
+      statut: "confirmee",
+      origine: "console",
+      demandeeAt: new Date(),
+      confirmeeAt: new Date(),
+      opposeeAt: null,
+      motifAbandon: null,
+    });
+    const r = await opposer(opposerLien.id, opposerLien.signature);
+    expect(r).toEqual(OK_VERIFICATION);
     expect(fiche()["emailHash"]).toBe(hash("console@exemple.invalid"));
+    expect(fiche()["versionLien"]).toBe(2);
+    const l1 = s.bd.changements.find((c) => c["id"] === id)!;
+    expect(l1["opposeeAt"]).toBeInstanceOf(Date);
+    expect(l1["motifAbandon"]).toBe("opposition_sans_retour");
     expect(s.envois).toEqual([]);
     expect(s.enfilages).toHaveLength(1);
+    expect((s.enfilages[0]!.args[3] as Record<string, unknown>)["niveau"]).toBe("critique");
+    // Rejeu : même message, aucune écriture.
+    s.ecritures.length = 0;
+    expect(await opposer(opposerLien.id, opposerLien.signature)).toEqual(OK_VERIFICATION);
+    expect(s.ecritures).toEqual([]);
+    expect(s.envois).toEqual([]);
+  });
+
+  it("I4 : la 1re écriture ne passe pas (ligne changée entre-temps) : relecture puis chemin « retour en arrière »", async () => {
+    const { opposerLien, id } = await confirmeeIlYA(2);
+    // La ligne est lue « a_confirmer » (périmée) alors qu'elle est déjà « confirmee » en base.
+    const reel = prismaFaux["apporteurChangementEmail"].findUnique.getMockImplementation()!;
+    let appels = 0;
+    prismaFaux["apporteurChangementEmail"].findUnique.mockImplementation(async (a: Ligne) => {
+      const l = await reel(a);
+      appels += 1;
+      return appels === 1 && l ? { ...l, statut: "a_confirmer", confirmeeAt: null } : l;
+    });
+    expect(await opposer(opposerLien.id, opposerLien.signature)).toEqual({ ok: true });
+    expect(appels).toBe(2);
+    expect(s.bd.changements.find((c) => c["id"] === id)!["statut"]).toBe("annulee_retour");
+    expect(fiche()["emailHash"]).toBe(hash(ADRESSE_ANCIENNE));
+  });
+
+  it("M5 : erreur inattendue pendant l'opposition : réponse NEUTRE, Sentry sans adresse, alerte d'échec", async () => {
+    const { opposerLien } = await confirmeeIlYA(2);
+    s.enfilages.length = 0;
+    prismaFaux["$transaction"].mockRejectedValueOnce(new Error("base indisponible"));
+    expect(await opposer(opposerLien.id, opposerLien.signature)).toEqual({
+      ok: false,
+      message: "Ce lien n'est plus valable.",
+    });
+    expect(s.signalements).toHaveLength(1);
+    expect(s.enfilages).toHaveLength(1);
+    expect((s.enfilages[0]!.args[3] as Record<string, unknown>)["code"]).toBe(
+      "apporteur_changement_email_opposition_echec",
+    );
   });
 
   it("le lien « Ce n'est pas moi » de l'e-mail de confirmation est celui de l'alerte initiale, et sert pendant 7 jours", async () => {
@@ -1176,9 +1385,10 @@ describe("annulation par l'apporteur", () => {
     await demander();
     const id = ligne()["id"] as string;
     const NEUTRE = { ok: false, message: "Ce lien n'est plus valable." };
+    // Demande d'un autre apporteur : « impossible », sans rien révéler.
     expect(
       await annulerChangementEmail({ apporteurId: AUTRE_APPORTEUR, demandeId: id, ip: "1.2.3.4" }),
-    ).toEqual(NEUTRE);
+    ).toMatchObject({ ok: false, code: "impossible" });
     expect(
       await annulerChangementEmail({ apporteurId: APPORTEUR, demandeId: "pas-un-uuid", ip: null }),
     ).toEqual(NEUTRE);
@@ -1186,9 +1396,10 @@ describe("annulation par l'apporteur", () => {
       await annulerChangementEmail({ apporteurId: APPORTEUR, demandeId: id, ip: "1.2.3.4" }),
     ).toEqual({ ok: true });
     expect(ligne()).toMatchObject({ statut: "annulee", annuleeAt: expect.any(Date) });
+    // Déjà annulée : rien à défaire, réponse inoffensive.
     expect(
       await annulerChangementEmail({ apporteurId: APPORTEUR, demandeId: id, ip: "1.2.3.4" }),
-    ).toEqual(NEUTRE);
+    ).toEqual({ ok: true });
     // Le lien de confirmation est mort.
     const l = parLien(envoisDe("apporteur-email-a-confirmer")[0]!["payload"].lienConfirmerEmail);
     expect(await confirmer(l.id, l.signature)).toEqual(NEUTRE);
@@ -1196,7 +1407,7 @@ describe("annulation par l'apporteur", () => {
     ligne()["statut"] = "confirmee";
     expect(
       await annulerChangementEmail({ apporteurId: APPORTEUR, demandeId: id, ip: "1.2.3.4" }),
-    ).toEqual(NEUTRE);
+    ).toMatchObject({ ok: false, code: "confirmee" });
   });
 
   it("limite de débit fermée en cas de panne", async () => {
@@ -1204,7 +1415,7 @@ describe("annulation par l'apporteur", () => {
     s.panneLimiteur = true;
     const r = await annulerChangementEmail({
       apporteurId: APPORTEUR,
-      demandeId: ligne()["id"],
+      demandeId: ligne()["id"] as string,
       ip: null,
     });
     expect(r.ok).toBe(false);
@@ -1259,7 +1470,7 @@ describe("aucune adresse, signature ni lien dans un identifiant de tâche, le jo
     await demander("prise@exemple.invalid");
     await annulerChangementEmail({
       apporteurId: APPORTEUR,
-      demandeId: ligne()["id"],
+      demandeId: ligne()["id"] as string,
       ip: "203.0.113.9",
     });
     // 3. opposition avant la confirmation (alerte et messages de coupure).
@@ -1433,5 +1644,132 @@ describe("garde de source : aucun .delete(, aucun SQL brut, aucune adresse dans 
     for (const m of src.matchAll(/jobId:\s*`([^`]*)`/g)) {
       expect(m[1], m[1]).toMatch(/^[a-z-]+\$\{(id|d\.id)\}$/);
     }
+  });
+});
+
+// ── Correction de la PR 3592 : paquet A ────────────────────────────────────────────────────────────────────────
+
+describe("B1 : pas de nouveau changement d'adresse dans les 7 jours qui suivent un changement", () => {
+  it("A→X confirmé (espace) puis X→Y : refus « recent », aucune ligne, aucun envoi", async () => {
+    await demanderEtConfirmer();
+    const lignes = s.bd.changements.length;
+    s.envois.length = 0;
+    const r = await demander("troisieme@exemple.invalid");
+    expect(r).toMatchObject({ ok: false, code: "recent" });
+    expect((r as { message: string }).message).toMatch(/à partir du \d{1,2}(er)? \S+ 20\d\d/);
+    expect(s.bd.changements).toHaveLength(lignes);
+    expect(s.envois).toEqual([]);
+  });
+
+  it("idem après une ligne CONSOLE confirmée il y a 3 jours ; permis après 8 jours", async () => {
+    s.bd.changements.push({
+      id: "88888888-8888-4888-8888-888888888888",
+      apporteurId: APPORTEUR,
+      statut: "confirmee",
+      origine: "console",
+      demandeeAt: new Date(Date.now() - 3 * JOUR),
+      confirmeeAt: new Date(Date.now() - 3 * JOUR),
+    });
+    expect(await demander()).toMatchObject({ ok: false, code: "recent" });
+    s.bd.changements[0]!["confirmeeAt"] = new Date(Date.now() - 8 * JOUR);
+    s.bd.changements[0]!["demandeeAt"] = new Date(Date.now() - 8 * JOUR);
+    expect((await demander()).ok).toBe(true);
+  });
+
+  it("opposition « sans retour » active : demande refusée « impossible » ; levée par une correction console postérieure", async () => {
+    s.bd.changements.push({
+      id: "99999999-9999-4999-8999-999999999999",
+      apporteurId: APPORTEUR,
+      statut: "confirmee",
+      origine: "espace",
+      demandeeAt: new Date(Date.now() - 20 * JOUR),
+      confirmeeAt: new Date(Date.now() - 20 * JOUR),
+      opposeeAt: new Date(Date.now() - 2 * JOUR),
+      motifAbandon: "opposition_sans_retour",
+    });
+    expect(await demander()).toMatchObject({ ok: false, code: "impossible" });
+    expect(s.envois).toEqual([]);
+    s.bd.changements.push({
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      apporteurId: APPORTEUR,
+      statut: "confirmee",
+      origine: "console",
+      demandeeAt: new Date(Date.now() - 1 * JOUR),
+      confirmeeAt: new Date(Date.now() - 1 * JOUR),
+    });
+    // Console il y a 1 jour : « recent » (7 jours), mais plus « impossible » : la marque est levée.
+    expect(await demander()).toMatchObject({ ok: false, code: "recent" });
+  });
+});
+
+describe("double clic, plafond, erreurs techniques", () => {
+  it("deux demandes identiques : une seule ligne, 2 envois, la seconde répond « envoyé » sans rien faire", async () => {
+    expect((await demander()).ok).toBe(true);
+    s.limiteAtteinte = ["apporteur:email:demande:doublon:"];
+    const r = await demander();
+    expect(r).toMatchObject({ ok: true, message: expect.stringContaining("C'est envoyé") });
+    expect(s.bd.changements).toHaveLength(1);
+    expect(s.envois).toHaveLength(2);
+  });
+
+  it("la limite anti double clic passe en cas de panne du compteur ; la limite par apporteur passe APRÈS elle", async () => {
+    await demander();
+    const noms = s.limites.map((l) => l.cle.split(":").slice(0, 4).join(":"));
+    expect(noms.indexOf("apporteur:email:demande:doublon")).toBeGreaterThan(-1);
+    expect(noms.indexOf("apporteur:email:demande:doublon")).toBeLessThan(
+      noms.indexOf("apporteur:email:demande:apporteur"),
+    );
+  });
+
+  it("M5 : la lecture de la fiche qui lève : refus « technique », sans exception, Sentry sans adresse", async () => {
+    prismaFaux["apporteurReseau"].findUnique.mockRejectedValueOnce(new Error("base en panne"));
+    expect(await demander()).toMatchObject({ ok: false, code: "technique" });
+    expect(s.signalements).toHaveLength(1);
+    expect(s.envois).toEqual([]);
+  });
+
+  it("M5 : la confirmation qui rencontre une erreur inattendue : NEUTRE sans exception", async () => {
+    await demander();
+    const c = parLien(envoisDe("apporteur-email-a-confirmer")[0]!["payload"].lienConfirmerEmail);
+    prismaFaux["apporteurReseau"].findUnique.mockRejectedValueOnce(new Error("base en panne"));
+    expect(await confirmer(c.id, c.signature)).toEqual({
+      ok: false,
+      message: "Ce lien n'est plus valable.",
+    });
+    expect(s.signalements.length).toBeGreaterThan(0);
+  });
+
+  it("opposition « sans retour » active : la confirmation d'une demande ouverte est NEUTRE, sans écriture", async () => {
+    await demander();
+    const c = parLien(envoisDe("apporteur-email-a-confirmer")[0]!["payload"].lienConfirmerEmail);
+    s.bd.changements.push({
+      id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      apporteurId: APPORTEUR,
+      statut: "confirmee",
+      origine: "espace",
+      demandeeAt: new Date(Date.now() - 20 * JOUR),
+      confirmeeAt: new Date(Date.now() - 20 * JOUR),
+      opposeeAt: new Date(Date.now() - 1 * JOUR),
+      motifAbandon: "opposition_sans_retour",
+    });
+    s.ecritures.length = 0;
+    expect(await confirmer(c.id, c.signature)).toEqual({
+      ok: false,
+      message: "Ce lien n'est plus valable.",
+    });
+    expect(s.ecritures).toEqual([]);
+    expect(fiche()["emailHash"]).toBe(hash(ADRESSE_ANCIENNE));
+  });
+
+  it("annulation : une erreur de base inattendue donne « technique »", async () => {
+    await demander();
+    prismaFaux["apporteurChangementEmail"].updateMany.mockRejectedValueOnce(new Error("panne"));
+    expect(
+      await annulerChangementEmail({
+        apporteurId: APPORTEUR,
+        demandeId: ligne()["id"] as string,
+        ip: null,
+      }),
+    ).toMatchObject({ ok: false, code: "technique" });
   });
 });

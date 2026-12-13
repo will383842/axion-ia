@@ -184,6 +184,15 @@ const ECRITURES_ATTENDUES: readonly EcritureCoordonnee[] = [
     appel: "updateMany",
     cles: ["email", "emailHash"],
   },
+  // Correction de la PR 3592 (point 7) : le VERROU de ligne de la demande d'IBAN. `emailHash` n'y figure que dans le
+  // `where` (la demande se crée seulement si la fiche porte encore l'empreinte lue) ; le `data` ne touche que
+  // `versionLien` avec `increment: 0` (aucune valeur changée). Verrouillé par le test « le verrou n'écrit rien »
+  // plus bas et par `changement-iban-coeur.spec.ts`.
+  {
+    fichier: "src/features/apporteurs-reseau/changement-iban.ts",
+    appel: "updateMany",
+    cles: ["emailHash"],
+  },
 ];
 
 const cle = (e: EcritureCoordonnee) => `${e.fichier} · ${e.appel} · ${e.cles.join("+")}`;
@@ -220,9 +229,30 @@ describe("les coordonnées de la fiche (e-mail, téléphone) ne changent que par
         (e.appel === "updateMany" && e.fichier === "src/features/apporteurs-reseau/retrait.ts") ||
         (e.appel === "update" && e.fichier === "src/lib/rgpd-erase.ts") ||
         (e.appel === "updateMany" &&
-          e.fichier === "src/features/apporteurs-reseau/changement-email.ts");
+          e.fichier === "src/features/apporteurs-reseau/changement-email.ts") ||
+        // Le verrou de la demande d'IBAN : `emailHash` dans le `where` seulement (test suivant).
+        (e.appel === "updateMany" &&
+          e.fichier === "src/features/apporteurs-reseau/changement-iban.ts" &&
+          e.cles.join("+") === "emailHash");
       expect(permis, cle(e)).toBe(true);
     }
+  });
+
+  it("le verrou de la demande d'IBAN n'écrit rien : `emailHash` dans le `where`, `data` = `versionLien` avec `increment: 0`", () => {
+    const texte = readFileSync(
+      path.join(RACINE, "src/features/apporteurs-reseau/changement-iban.ts"),
+      "utf8",
+    );
+    const appels = [
+      ...texte.matchAll(/tx\.apporteurReseau\.updateMany\(\{([\s\S]*?)\}\);/g),
+    ].filter((a) => /emailHash/.test(a[1] ?? ""));
+    expect(appels).toHaveLength(1);
+    const corps = appels[0]![1]!;
+    expect(corps).toMatch(
+      /where:\s*\{\s*id:\s*e\.apporteurId,\s*emailHash:\s*fiche\.emailHash\s*\}/,
+    );
+    expect(corps).toMatch(/data:\s*\{\s*versionLien:\s*\{\s*increment:\s*0\s*\}\s*\}/);
+    expect(/data:[^]*\b(email|emailHash)\s*:/.test(corps.split("data:")[1] ?? "")).toBe(false);
   });
 
   it("contre-témoins : une écriture fictive fait rougir l'analyse", () => {

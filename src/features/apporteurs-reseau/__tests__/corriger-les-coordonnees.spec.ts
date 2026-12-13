@@ -409,6 +409,26 @@ describe("(b ter) changement d'e-mail : une ligne de trace « console » dans la
     expect(etat.envois).toEqual([]);
   });
 
+  it("adresse actuelle illisible (déchiffrement vide) : refus explicite, aucune transaction, rien d'écrit ni d'envoyé, même avec un téléphone", async () => {
+    etat.fiche = { ...etat.fiche, email: "" };
+    expect(await corriger({ email: "nouvelle@exemple.fr", telephone: "06 99 99 99 99" })).toEqual({
+      ok: false,
+      message: REFUS.adresseIllisible,
+    });
+    expect(REFUS.adresseIllisible).toBe(
+      "L'adresse actuelle est illisible : passez par l'équipe technique.",
+    );
+    expect(etat.ecritures).toEqual([]);
+    expect(etat.appliquer).toEqual([]);
+    expect(etat.envois).toEqual([]);
+  });
+
+  it("adresse actuelle illisible mais SEUL le téléphone change : la correction du téléphone reste permise", async () => {
+    etat.fiche = { ...etat.fiche, email: "" };
+    const r = await corriger({ telephone: "06 99 99 99 99" });
+    expect(r.ok).toBe(true);
+  });
+
   it("l'action serveur transmet l'IP et le navigateur de l'administrateur", async () => {
     await corrigerCoordonneesAction({ apporteurId: ID, email: "nouvelle@exemple.fr" });
     const data = ecriture("trace.create")?.args["data"] as Record<string, unknown>;

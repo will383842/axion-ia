@@ -189,28 +189,6 @@ const SELECTION_FICHE = {
   signeParSocieteAt: true,
 } as const;
 
-/** Table pas encore migrée (fenêtre app/worker) : pas de repli. */
-async function ficheParAdresseDUnChangement(empreinte: string) {
-  try {
-    const ligne = await prisma.apporteurChangementEmail.findFirst({
-      where: {
-        statut: { in: ["confirmee", "annulee_retour"] },
-        OR: [{ ancienEmailHash: empreinte }, { nouvelEmailHash: empreinte }],
-      },
-      orderBy: { demandeeAt: "desc" },
-      select: { apporteurId: true },
-    });
-    if (!ligne) return null;
-    return await prisma.apporteurReseau.findUnique({
-      where: { id: ligne.apporteurId },
-      select: SELECTION_FICHE,
-    });
-  } catch (err) {
-    if (!estTableAbsente(err)) throw err;
-    return null;
-  }
-}
-
 export async function exporterReseauApporteurPour(email: string): Promise<ExportReseauApporteur> {
   const empreinte = hashEmailForLookup(email);
   if (!empreinte)
@@ -233,10 +211,12 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       },
     }),
   ]);
-  // Repli (plan 2026-12-12) : une personne qui a CHANGÉ d'adresse écrit encore avec l'ancienne (ou avec la nouvelle,
-  // avant que la fiche ne la porte). Sa fiche est alors retrouvée par l'empreinte de l'une des deux adresses d'une
-  // demande confirmée.
-  const a = aParAdresse ?? (await ficheParAdresseDUnChangement(empreinte));
+  // Jamais de repli par une adresse d'HISTORIQUE (correction de la PR 3592) : l'ancienne adresse d'un apporteur, ou
+  // la nouvelle d'un changement remis en arrière, peut être celle d'un TIERS (pirate) ; un export en libre-service
+  // lui livrerait l'IBAN, le téléphone et la note interne de l'apporteur. Seule l'adresse que la fiche porte
+  // ACTUELLEMENT ouvre l'export ; pour une adresse d'historique, la voie est manuelle (script d'administration, avec
+  // vérification d'identité).
+  const a = aParAdresse;
   // Prénom, nom de famille et adresse des déclarations d'après le 2026-12-10 (table absente : rien).
   const coordonnees = new Map<
     string,

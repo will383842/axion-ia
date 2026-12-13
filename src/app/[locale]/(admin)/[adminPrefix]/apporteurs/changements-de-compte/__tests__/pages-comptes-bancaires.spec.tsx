@@ -109,7 +109,7 @@ describe("Détail d'une demande de changement de compte", () => {
     expect(html).not.toMatch(/FR\d{2}\s?\d{4}/);
   });
 
-  it("adresse e-mail changée depuis moins de 7 jours : alerte orange avec la date ; sinon rien", async () => {
+  it("adresse e-mail changée depuis moins de 30 jours : alerte orange avec la date ; sinon rien", async () => {
     h.detail = { ...demande(), adresseChangeeLe: new Date("2026-12-10T09:00:00Z") };
     const avec = renderToStaticMarkup(
       (await DetailChangementPage({
@@ -119,6 +119,7 @@ describe("Détail d'une demande de changement de compte", () => {
     );
     expect(avec).toContain("admin-alert-warning");
     expect(avec).toContain("Adresse e-mail changée le 10 décembre 2026");
+    expect(avec).toContain("il y a moins de 30 jours");
     h.detail = demande();
     const sans = renderToStaticMarkup(
       (await DetailChangementPage({

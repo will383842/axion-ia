@@ -69,22 +69,21 @@ export async function adressesConnuesDeLApporteur(
 }
 
 /**
- * Les adresses déchiffrées des changements d'adresse e-mail confirmés : l'ancienne adresse de chaque ligne
- * `confirmee`, et les DEUX adresses d'une ligne remise en arrière (`annulee_retour`, la nouvelle a été celle de la
- * fiche pendant un temps). Chiffrées en `enc:v2` avec donnée liée : on déchiffre avec la même. Jamais d'erreur.
+ * Les ANCIENNES adresses des changements d'adresse e-mail confirmés (ligne `confirmee`), déchiffrées : ce sont les
+ * adresses que la personne a QUITTÉES. On ne lit ni les lignes remises en arrière (`annulee_retour`), ni la
+ * nouvelle adresse : celles-ci peuvent être l'adresse d'un tiers (un pirate qui a demandé le changement) et
+ * rattacheraient à la fiche une boîte qui n'est pas la sienne (correction de la PR 3592). Chiffrées en `enc:v2`
+ * avec donnée liée : on déchiffre avec la même. Jamais d'erreur.
  */
 async function adressesQuitteesParChangement(apporteurId: string): Promise<string[]> {
   try {
     const lignes = await prisma.apporteurChangementEmail.findMany({
-      where: { apporteurId, statut: { in: ["confirmee", "annulee_retour"] } },
-      select: { id: true, statut: true, ancienEmail: true, nouvelEmail: true },
+      where: { apporteurId, statut: "confirmee" },
+      select: { id: true, ancienEmail: true },
     });
     const adresses: Array<string | null> = [];
     for (const l of lignes) {
       adresses.push(dechiffrerAvecDonneeLiee(l.ancienEmail, `changement-email:${l.id}:ancien`));
-      if (l.statut === "annulee_retour") {
-        adresses.push(dechiffrerAvecDonneeLiee(l.nouvelEmail, `changement-email:${l.id}:nouvel`));
-      }
     }
     return adresses.filter((x): x is string => x !== null);
   } catch {

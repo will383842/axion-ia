@@ -33,7 +33,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import {
-  adresseChangeeDepuisMoinsDe7Jours,
+  adresseChangeeDepuisMoinsDe30Jours,
   lireChangementsAdresse,
 } from "../changements-adresse-console";
 import {
@@ -56,6 +56,8 @@ function ligne(sur: Record<string, unknown>) {
     nouveauMasque: "n***@exemple.invalid",
     demandeeAt: il(2),
     confirmeeAt: il(2),
+    opposeeAt: null,
+    motifAbandon: null,
     ...sur,
   };
 }
@@ -83,12 +85,13 @@ describe("libellés et règle de l'alerte (purs)", () => {
     expect(libelleAuteurChangementAdresse("console", null)).toBe("Console : un administrateur");
   });
 
-  it("l'alerte vaut STRICTEMENT moins de 7 jours", () => {
-    expect(adresseChangeeRecemment(il(6.99), MAINTENANT)).toBe(true);
-    expect(adresseChangeeRecemment(il(7), MAINTENANT)).toBe(false);
+  it("l'alerte vaut STRICTEMENT moins de 30 jours", () => {
+    expect(adresseChangeeRecemment(il(10), MAINTENANT)).toBe(true);
+    expect(adresseChangeeRecemment(il(29.99), MAINTENANT)).toBe(true);
     expect(adresseChangeeRecemment(il(30), MAINTENANT)).toBe(false);
+    expect(adresseChangeeRecemment(il(60), MAINTENANT)).toBe(false);
     expect(adresseChangeeRecemment(null, MAINTENANT)).toBe(false);
-    // une date dans le futur (horloge décalée) ne déclenche rien
+    // Une date future n'est pas un changement passé.
     expect(adresseChangeeRecemment(new Date(MAINTENANT.getTime() + JOUR), MAINTENANT)).toBe(false);
   });
 });
@@ -102,6 +105,17 @@ describe("lireChangementsAdresse (fiche de l'apporteur)", () => {
     for (const interdit of ["ancienEmail", "nouvelEmail", "ancienEmailHash", "nouvelEmailHash"]) {
       expect(demande).not.toContain(interdit);
     }
+  });
+
+  it("opposition « sans retour » : `aVerifier` vrai et date d'opposition rendue ; ligne ordinaire : faux", async () => {
+    bd.lignes = [
+      ligne({ motifAbandon: "opposition_sans_retour", opposeeAt: il(1) }),
+      ligne({ id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" }),
+    ];
+    const r = await lireChangementsAdresse(APPORTEUR, MAINTENANT);
+    expect(r.lignes.map((l) => l.aVerifier)).toEqual([true, false]);
+    expect(r.lignes[0]!.opposeeAt).toEqual(il(1));
+    expect(r.lignes[1]!.opposeeAt).toBeNull();
   });
 
   it("rend date, origine, auteur (nom de l'administrateur), masques et état", async () => {
@@ -152,25 +166,34 @@ describe("lireChangementsAdresse (fiche de l'apporteur)", () => {
   });
 });
 
-describe("adresseChangeeDepuisMoinsDe7Jours (alerte orange de la validation d'IBAN)", () => {
-  it("changement confirmé il y a 3 jours : la date est rendue", async () => {
-    bd.lignes = [ligne({ confirmeeAt: il(3) })];
-    expect(await adresseChangeeDepuisMoinsDe7Jours(APPORTEUR, MAINTENANT)).toEqual(il(3));
+describe("adresseChangeeDepuisMoinsDe30Jours (alerte orange de la validation d'IBAN)", () => {
+  it("changement confirmé il y a 10 jours : la date est rendue", async () => {
+    bd.lignes = [ligne({ confirmeeAt: il(10) })];
+    expect(await adresseChangeeDepuisMoinsDe30Jours(APPORTEUR, MAINTENANT)).toEqual(il(10));
   });
 
-  it("changement confirmé il y a 8 jours : pas d'alerte", async () => {
-    bd.lignes = [ligne({ confirmeeAt: il(8) })];
-    expect(await adresseChangeeDepuisMoinsDe7Jours(APPORTEUR, MAINTENANT)).toBeNull();
+  it("29,99 jours : alerte ; 30 jours pile ou plus : pas d'alerte", async () => {
+    bd.lignes = [ligne({ confirmeeAt: il(29.99) })];
+    expect(await adresseChangeeDepuisMoinsDe30Jours(APPORTEUR, MAINTENANT)).toEqual(il(29.99));
+    bd.lignes = [ligne({ confirmeeAt: il(30) })];
+    expect(await adresseChangeeDepuisMoinsDe30Jours(APPORTEUR, MAINTENANT)).toBeNull();
+    bd.lignes = [ligne({ confirmeeAt: il(45) })];
+    expect(await adresseChangeeDepuisMoinsDe30Jours(APPORTEUR, MAINTENANT)).toBeNull();
+  });
+
+  it("retour en arrière : daté par l'opposition (confirmé il y a 40 jours, remis en arrière il y a 5 jours)", async () => {
+    bd.lignes = [ligne({ statut: "annulee_retour", confirmeeAt: il(40), opposeeAt: il(5) })];
+    expect(await adresseChangeeDepuisMoinsDe30Jours(APPORTEUR, MAINTENANT)).toEqual(il(5));
   });
 
   it("aucun changement : pas d'alerte ; table absente : pas d'alerte", async () => {
-    expect(await adresseChangeeDepuisMoinsDe7Jours(APPORTEUR, MAINTENANT)).toBeNull();
+    expect(await adresseChangeeDepuisMoinsDe30Jours(APPORTEUR, MAINTENANT)).toBeNull();
     bd.erreur = { code: "P2021" };
-    expect(await adresseChangeeDepuisMoinsDe7Jours(APPORTEUR, MAINTENANT)).toBeNull();
+    expect(await adresseChangeeDepuisMoinsDe30Jours(APPORTEUR, MAINTENANT)).toBeNull();
   });
 
   it("une autre panne remonte (l'écran ne masque pas une alerte de sécurité par erreur)", async () => {
     bd.erreur = { code: "P1001" };
-    await expect(adresseChangeeDepuisMoinsDe7Jours(APPORTEUR, MAINTENANT)).rejects.toBeTruthy();
+    await expect(adresseChangeeDepuisMoinsDe30Jours(APPORTEUR, MAINTENANT)).rejects.toBeTruthy();
   });
 });

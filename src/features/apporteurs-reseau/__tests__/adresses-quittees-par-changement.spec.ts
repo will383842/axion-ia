@@ -39,7 +39,9 @@ vi.mock("@/lib/prisma", () => ({
       findMany: async (a: Record<string, unknown>) => {
         bd.demandesChangements.push(a);
         if (bd.panneChangements) throw new Error("base muette");
-        return bd.lignes;
+        // La base simulée applique le filtre d'état demandé par le code.
+        const statut = (a["where"] as { statut?: string }).statut;
+        return bd.lignes.filter((l) => !statut || l["statut"] === statut);
       },
     },
   },
@@ -74,7 +76,7 @@ describe("adresses quittées par un changement d'adresse", () => {
     ]);
   });
 
-  it("une demande remise en arrière : les DEUX adresses (la nouvelle a été celle de la fiche un temps)", async () => {
+  it("une demande remise en arrière : la NOUVELLE adresse n'est PAS rattachée (peut être celle d'un tiers), l'ancienne non plus", async () => {
     bd.lignes = [
       {
         id: "d2",
@@ -85,14 +87,13 @@ describe("adresses quittées par un changement d'adresse", () => {
     ];
     expect(await adressesConnuesDeLApporteur("app-1", "ancienne@exemple.invalid")).toEqual([
       "ancienne@exemple.invalid",
-      "nouvelle@exemple.invalid",
     ]);
   });
 
-  it("ne lit que les demandes confirmées ou remises en arrière de CET apporteur", async () => {
+  it("ne lit que les demandes CONFIRMÉES de CET apporteur (jamais les retours en arrière)", async () => {
     await adressesConnuesDeLApporteur("app-1", "x@exemple.invalid");
     expect(bd.demandesChangements[0]).toMatchObject({
-      where: { apporteurId: "app-1", statut: { in: ["confirmee", "annulee_retour"] } },
+      where: { apporteurId: "app-1", statut: "confirmee" },
     });
   });
 

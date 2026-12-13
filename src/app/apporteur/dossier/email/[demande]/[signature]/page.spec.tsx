@@ -43,7 +43,10 @@ vi.mock("@/lib/prisma", () => {
     },
   };
 });
-vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => null, getClientUserAgent: async () => null }));
+vi.mock("@/lib/client-ip", () => ({
+  getClientIp: async () => null,
+  getClientUserAgent: async () => null,
+}));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 vi.mock("@/server/journal/journaliser", () => ({ journaliser: vi.fn() }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: vi.fn() }));
@@ -134,9 +137,28 @@ describe("page des liens de changement d'e-mail", () => {
     expect(await rendre(sigOpposer())).toContain("Ce n'est pas moi");
   });
 
-  it("retour en arrière : confirmée il y a 8 jours → neutre", async () => {
+  it("opposition tardive : confirmée il y a 8 jours → bouton encore proposé (30 jours) ; 31 jours → neutre", async () => {
     poser({ statut: "confirmee", confirmeeAt: new Date(Date.now() - 8 * JOUR) });
+    expect(await rendre(sigOpposer())).toContain("Ce n'est pas moi");
+    poser({ statut: "confirmee", confirmeeAt: new Date(Date.now() - 31 * JOUR) });
     neutre(await rendre(sigOpposer()));
+  });
+
+  it.each(["remplacee", "annulee", "expiree", "abandonnee"])(
+    "demande %s depuis peu : le bouton « Ce n'est pas moi » reste affiché (30 jours)",
+    async (statut) => {
+      poser({ statut, demandeeAt: new Date(Date.now() - 3 * JOUR) });
+      expect(await rendre(sigOpposer())).toContain("Ce n'est pas moi");
+    },
+  );
+
+  it("opposition déjà faite : rejeu, bouton affiché (réponse inoffensive)", async () => {
+    poser({
+      statut: "opposee",
+      opposeeAt: new Date(Date.now() - 40 * JOUR),
+      demandeeAt: new Date(Date.now() - 60 * JOUR),
+    });
+    expect(await rendre(sigOpposer())).toContain("Ce n'est pas moi");
   });
 
   it("lien rejoué (demande déjà confirmée) : le lien « confirmer » est neutre", async () => {
@@ -174,12 +196,13 @@ describe("page des liens de changement d'e-mail", () => {
     neutre(await rendre(sigOpposer()));
   });
 
-  it("interrupteur éteint : neutre, la base n'est même pas lue", async () => {
+  it("interrupteur éteint : « confirmer » neutre, « Ce n'est pas moi » reste ouvert, rien n'est écrit", async () => {
     const quand = poser();
     const sig = sigConfirmer(quand);
     process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"] = "false";
     neutre(await rendre(sig));
-    expect(h.lectures).toBe(0);
+    expect(await rendre(sigOpposer())).toContain("Ce n'est pas moi");
+    expect(h.ecritures).toEqual([]);
   });
 
   it("la page est dynamique, non indexée, référent limité", async () => {

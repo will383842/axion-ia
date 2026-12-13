@@ -4,7 +4,7 @@
  * et pour les partager entre le bloc de la fiche et l'alerte de l'écran de validation d'IBAN.
  */
 
-import { FENETRE_RETOUR_MS } from "./changement-email-regles";
+import { FENETRE_ALERTE_IBAN_MS } from "./changement-email-regles";
 
 /** Libellé de l'état d'une demande, en français simple (jamais le code interne). */
 const LIBELLE_STATUT: Readonly<Record<string, string>> = {
@@ -33,12 +33,14 @@ export function libelleAuteurChangementAdresse(
 }
 
 /**
- * L'alerte orange de l'écran de validation d'IBAN : l'adresse a changé il y a MOINS de 7 jours (la demande
- * d'IBAN est refusée pendant ce délai, mais une demande déjà ouverte avant, ou créée par la console, doit être
- * regardée avec méfiance). Strict : à 7 jours pile, plus d'alerte.
+ * L'alerte orange de l'écran de validation d'IBAN : l'adresse a changé il y a MOINS de 30 jours (la demande
+ * d'IBAN est refusée pendant 7 jours, mais une demande déjà ouverte avant, ou créée par la console, doit être
+ * regardée avec méfiance bien plus longtemps : l'administrateur peut valider jusqu'à 72 h après, et un pirate
+ * patient attend). `date` est celle du changement effectif (la confirmation, ou l'opposition d'un retour en
+ * arrière). Strict : à 30 jours pile, plus d'alerte.
  */
-export function adresseChangeeRecemment(confirmeeAt: Date | null, maintenant: Date): boolean {
-  if (!confirmeeAt) return false;
-  const ecart = maintenant.getTime() - confirmeeAt.getTime();
-  return ecart >= 0 && ecart < FENETRE_RETOUR_MS;
+export function adresseChangeeRecemment(date: Date | null, maintenant: Date): boolean {
+  if (!date) return false;
+  const ecart = maintenant.getTime() - date.getTime();
+  return ecart >= 0 && ecart < FENETRE_ALERTE_IBAN_MS;
 }

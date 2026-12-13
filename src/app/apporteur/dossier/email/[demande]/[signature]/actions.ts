@@ -14,7 +14,7 @@ import {
   opposerChangementEmail,
 } from "@/features/apporteurs-reseau/changement-email";
 
-export type ResultatLienEmail = { ok: true } | { ok: false };
+export type ResultatLienEmail = { ok: true; message?: string } | { ok: false };
 
 const v = (x: FormDataEntryValue | null) => (typeof x === "string" ? x.slice(0, 200) : "");
 
@@ -51,5 +51,6 @@ export async function opposerLienEmailAction(fd: FormData): Promise<ResultatLien
     ip: await ip(),
     userAgent: await ua(),
   });
-  return { ok: r.ok };
+  if (!r.ok) return { ok: false };
+  return "message" in r && r.message ? { ok: true, message: r.message } : { ok: true };
 }

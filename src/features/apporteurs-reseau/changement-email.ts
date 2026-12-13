@@ -43,13 +43,19 @@ import type { Prisma } from "../../../prisma/generated/client";
 import {
   EMAIL_VALIDE,
   FENETRE_LIMITE_DEMANDES_MS,
+  FENETRE_RETOUR_MS,
   LIMITES_DE_DEBIT,
   LONGUEUR_MAX_ADRESSE,
+  MOTIF_OPPOSITION_SANS_RETOUR,
   confirmationExpiree,
+  dateLisible,
   demandePermiseSurLaFenetre,
+  nouvelleDemandePermiseA,
+  oppositionTardiveRecevable,
   retourEnArrierePossible,
   seuilExpiration,
 } from "./changement-email-regles";
+import { oppositionSansRetourActive } from "./changement-email-blocages";
 import { changementEmailActif } from "./interrupteur-changement-email";
 import {
   lienConfirmerChangementEmail,
@@ -69,7 +75,11 @@ export type CodeRefusEmail =
   | "trop"
   | "iban-en-cours"
   | "deja"
-  | "impossible";
+  | "impossible"
+  | "recent"
+  | "plafond"
+  | "technique"
+  | "confirmee";
 export type Refus = {
   readonly ok: false;
   readonly message: string;
@@ -104,13 +114,17 @@ function ouvert(): boolean {
 type LimiteNom = keyof typeof LIMITES_DE_DEBIT;
 
 /** Une limite de débit, FERMÉE en cas de panne : pas de compteur, pas d'action. */
-async function sousLaLimite(nom: LimiteNom, variable: string): Promise<boolean> {
+async function sousLaLimite(
+  nom: LimiteNom,
+  variable: string,
+  surPanne: "refuser" | "laisser-passer" = "refuser",
+): Promise<boolean> {
   const l = LIMITES_DE_DEBIT[nom];
   const cle = l.cle.replace("<ip>", variable).replace("<id>", variable).replace("<hash>", variable);
   const r = await checkRateLimit(cle, {
     limit: l.essais,
     windowSec: l.fenetreSecondes,
-    surPanne: "refuser",
+    surPanne,
   });
   return r.allowed;
 }
@@ -165,12 +179,17 @@ function empreintesDe(d: Demande): EmpreintesDemande | null {
 async function coordonneesFiche(apporteurId: string) {
   const f = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
-    select: { prenom: true, email: true, versionLien: true },
+    select: { prenom: true, email: true, emailHash: true, versionLien: true },
   });
   if (!f) return null;
   const email = decryptPii(f.email);
   if (!email) return null;
-  return { email, prenom: decryptPii(f.prenom) ?? "", versionLien: f.versionLien };
+  return {
+    email,
+    emailHash: f.emailHash,
+    prenom: decryptPii(f.prenom) ?? "",
+    versionLien: f.versionLien,
+  };
 }
 
 /** Un envoi qui échoue ne défait jamais l'acte : seul le nom de l'erreur part à Sentry, sans adresse. */
@@ -317,16 +336,30 @@ export interface EntreeDemandeEmail {
   readonly origine: "espace";
 }
 
+const REFUS_TECHNIQUE = "Un souci technique. Réessayez dans un instant.";
+
+/**
+ * Une erreur inattendue (lecture de la fiche, de la base…) ne remonte jamais en erreur 500 : seul le nom de
+ * l'erreur part à Sentry (jamais d'adresse), l'apporteur lit un refus « technique ».
+ */
 export async function demanderChangementEmail(
+  e: EntreeDemandeEmail,
+): Promise<Succes<{ message: string }> | Refus> {
+  try {
+    return await demanderInterne(e);
+  } catch (err) {
+    signalerErreurReseau("demande de changement d'adresse e-mail", err);
+    return refus(REFUS_TECHNIQUE, "technique");
+  }
+}
+
+async function demanderInterne(
   e: EntreeDemandeEmail,
 ): Promise<Succes<{ message: string }> | Refus> {
   if (!ouvert()) return FERME;
   const maintenant = new Date();
   const ipH = empreinteIp(e.ip);
-  if (
-    !(await sousLaLimite("demandeParIp", ipH)) ||
-    !(await sousLaLimite("demandeParApporteur", e.apporteurId))
-  ) {
+  if (!(await sousLaLimite("demandeParIp", ipH))) {
     return refus("Trop de demandes. Réessayez plus tard.", "trop");
   }
 
@@ -384,6 +417,33 @@ export async function demanderChangementEmail(
     return refus("C'est déjà votre adresse.", "deja");
   }
 
+  // Une adresse qui vient de changer (par l'espace OU par la console) ne se rechange pas avant 7 jours : sinon
+  // A→X confirmé puis X→Y rendrait le lien « Ce n'est pas moi » du premier changement inopérant.
+  try {
+    const recente = await prisma.apporteurChangementEmail.findFirst({
+      where: {
+        apporteurId: e.apporteurId,
+        statut: "confirmee",
+        confirmeeAt: { gt: new Date(maintenant.getTime() - FENETRE_RETOUR_MS) },
+      },
+      orderBy: { confirmeeAt: "desc" },
+      select: { confirmeeAt: true },
+    });
+    if (recente?.confirmeeAt) {
+      return refus(
+        `Votre adresse vient de changer. Un nouveau changement sera possible à partir du ${dateLisible(nouvelleDemandePermiseA(recente.confirmeeAt))}.`,
+        "recent",
+      );
+    }
+  } catch (err) {
+    if (tableAbsente(err)) return FERME;
+    throw err;
+  }
+  // Une opposition « sans retour » est active : l'adresse de la fiche est douteuse, l'équipe doit d'abord la corriger.
+  if (await oppositionSansRetourActive(e.apporteurId)) {
+    return refus("Cette demande n'est pas possible pour ce dossier.", "impossible");
+  }
+
   let passees: Array<{ demandeeAt: Date }> = [];
   try {
     passees = await prisma.apporteurChangementEmail.findMany({
@@ -403,7 +463,7 @@ export async function demanderChangementEmail(
       maintenant,
     )
   ) {
-    return refus("Vous avez déjà fait trois demandes ce mois-ci. Écrivez-nous.", "trop");
+    return refus("Vous avez déjà fait trois demandes ce mois-ci. Écrivez-nous.", "plafond");
   }
 
   // Limite par adresse visée : on n'inonde pas une boîte tierce (message « déjà utilisée » compris).
@@ -431,6 +491,18 @@ export async function demanderChangementEmail(
 
   const ancienMasque = masque(ancienne);
   const nouveauMasque = masque(nouvelle);
+
+  // Double clic : la MÊME demande (même apporteur, même nouvelle adresse) n'est traitée qu'une fois par 120 s ; la
+  // seconde répond « envoyé » sans rien écrire ni envoyer. Passe en cas de panne du compteur (le double clic est un
+  // confort, pas une sécurité : l'index unique partiel et la limite par apporteur restent). Contrepartie acceptée :
+  // si la transaction qui suit échoue pour une raison technique, un nouvel essai identique répond « envoyé » à tort
+  // pendant 2 minutes au plus.
+  if (!(await sousLaLimite("doublonDemande", `${e.apporteurId}:${nouvelHash}`, "laisser-passer"))) {
+    return { ok: true, message: MESSAGE_ENVOYE };
+  }
+  if (!(await sousLaLimite("demandeParApporteur", e.apporteurId))) {
+    return refus("Trop de demandes. Réessayez plus tard.", "trop");
+  }
   try {
     await prisma.$transaction(async (tx) => {
       // « Expirer avant d'insérer » : une demande jamais confirmée ne bloque pas l'apporteur.
@@ -473,7 +545,7 @@ export async function demanderChangementEmail(
       return refus("Une demande vient d'être faite. Réessayez dans un instant.", "trop");
     }
     signalerErreurReseau("demande de changement d'adresse e-mail", err);
-    return refus("La demande n'a pas pu être enregistrée. Réessayez.");
+    return refus("La demande n'a pas pu être enregistrée. Réessayez.", "technique");
   }
 
   const prenom = decryptPii(fiche.prenom) ?? "";
@@ -532,6 +604,21 @@ export async function confirmerChangementEmail(e: {
   userAgent: string | null;
 }): Promise<Succes | Refus> {
   if (!ouvert()) return FERME;
+  try {
+    return await confirmerInterne(e);
+  } catch (err) {
+    // Erreur inattendue : jamais d'erreur 500 sur un lien, la même réponse neutre ; Sentry sans adresse.
+    signalerErreurReseau("confirmation de changement d'adresse e-mail", err);
+    return NEUTRE;
+  }
+}
+
+async function confirmerInterne(e: {
+  demandeId: string;
+  signature: string;
+  ip: string | null;
+  userAgent: string | null;
+}): Promise<Succes | Refus> {
   if (!(await sousLaLimite("confirmerParIp", empreinteIp(e.ip)))) return NEUTRE;
   const d = await lireDemande(e.demandeId);
   if (!d) return NEUTRE;
@@ -563,6 +650,8 @@ export async function confirmerChangementEmail(e: {
   ) {
     return NEUTRE;
   }
+  // Une opposition « sans retour » est active : l'adresse de la fiche est douteuse, rien ne se confirme.
+  if (await oppositionSansRetourActive(d.apporteurId)) return NEUTRE;
 
   let abandon: "fiche_changee" | "adresse_prise" | null = null;
   try {
@@ -658,25 +747,87 @@ async function prenomDe(apporteurId: string): Promise<string> {
 
 // ─────────────────────────────────────────────── opposition (« Ce n'est pas moi »)
 
-export async function opposerChangementEmail(e: {
+/** Réponse d'une opposition qui a coupé l'accès SANS écrire à la fiche : l'équipe rappelle l'apporteur. */
+const OK_VERIFICATION = {
+  ok: true,
+  message:
+    "C'est noté. Par sécurité, l'accès à votre espace est coupé. Nous allons vous appeler pour vérifier.",
+} as const;
+
+type EntreeOpposition = {
   demandeId: string;
   signature: string;
   ip: string | null;
   userAgent: string | null;
-}): Promise<Succes | Refus> {
-  if (!ouvert()) return FERME;
+};
+type ReponseOpposition = Succes<{ message?: string }> | Refus;
+
+export async function opposerChangementEmail(e: EntreeOpposition): Promise<ReponseOpposition> {
+  const ctx: { apporteurId: string | null; demandeId: string | null } = {
+    apporteurId: null,
+    demandeId: null,
+  };
+  try {
+    return await opposerInterne(e, ctx);
+  } catch (err) {
+    // Erreur inattendue : jamais d'erreur 500 sur un lien ; l'équipe est prévenue (une signature valide a été lue).
+    signalerErreurReseau("opposition à un changement d'adresse e-mail", err);
+    if (ctx.apporteurId && ctx.demandeId) {
+      await alerteInterne(
+        "critique",
+        "apporteur_changement_email_opposition_echec",
+        "Opposition à un changement d'adresse e-mail : échec technique",
+        "Un apporteur a cliqué « Ce n'est pas moi » sur un message de changement d'adresse e-mail, mais l'opération a échoué (erreur technique). Rien n'est garanti : le rappeler au numéro de sa fiche et couper son lien d'espace si besoin.",
+        ctx.apporteurId,
+        `apporteur-email-opposition-echec-${ctx.demandeId}`,
+      );
+    }
+    return NEUTRE;
+  }
+}
+
+async function opposerInterne(
+  e: EntreeOpposition,
+  ctx: { apporteurId: string | null; demandeId: string | null },
+): Promise<ReponseOpposition> {
+  // L'opposition reste OUVERTE interrupteur éteint : c'est la protection de l'apporteur (la confirmation, elle, se ferme).
   if (!(await sousLaLimite("opposerParIp", empreinteIp(e.ip)))) return NEUTRE;
-  const d = await lireDemande(e.demandeId);
+  let d = await lireDemande(e.demandeId);
   if (!d) return NEUTRE;
-  const empreintes = empreintesDe(d);
+  let empreintes = empreintesDe(d);
   if (!empreintes || !signatureOpposerEmailValide(empreintes, e.signature)) return NEUTRE;
+  ctx.apporteurId = d.apporteurId;
+  ctx.demandeId = d.id;
   // Le plafond par demande ne se décompte QU'APRÈS une signature valide : un tiers qui connaît l'identifiant
   // (visible dans le chemin) ne peut pas épuiser le budget de l'apporteur légitime.
   if (!(await sousLaLimite("opposerParDemande", d.id))) return NEUTRE;
 
   const maintenant = new Date();
-  // Opposition déjà faite (ou retour déjà fait) : rejeu inoffensif, on ne recoupe rien.
-  if (d.statut === "opposee" || d.statut === "annulee_retour") return { ok: true };
+  // Deux tours au plus : une transition concurrente (count !== 1) est relue puis rejouée une fois.
+  for (let essai = 0; essai < 2; essai++) {
+    if (essai > 0) {
+      d = await lireDemande(e.demandeId);
+      if (!d) return NEUTRE;
+      empreintes = empreintesDe(d);
+      if (!empreintes) return NEUTRE;
+    }
+    const r = await opposerUnTour(d, empreintes!, e, maintenant);
+    if (r !== "rejouer") return r;
+  }
+  return { ok: true };
+}
+
+/** Un tour d'opposition. `"rejouer"` : la ligne a bougé entre la lecture et l'écriture, on la relit. */
+async function opposerUnTour(
+  d: Demande,
+  empreintes: EmpreintesDemande,
+  e: EntreeOpposition,
+  maintenant: Date,
+): Promise<ReponseOpposition | "rejouer"> {
+  // Opposition déjà faite (ou retour déjà fait) : rejeu SANS effet. La marque « sans retour » rejoue le message.
+  if (d.statut === "opposee" || d.statut === "annulee_retour" || d.opposeeAt) {
+    return d.motifAbandon === MOTIF_OPPOSITION_SANS_RETOUR ? OK_VERIFICATION : { ok: true };
+  }
 
   const opposition = {
     opposeeAt: maintenant,
@@ -684,11 +835,9 @@ export async function opposerChangementEmail(e: {
     oppositionNavigateur: resumerNavigateur(e.userAgent),
   };
 
-  let coupee = false;
-  let retour = false;
   if (d.statut === "a_confirmer") {
-    // Avant la confirmation : la demande tombe, le lien d'accès est coupé.
-    coupee = await prisma.$transaction(async (tx) => {
+    // Avant la confirmation : la demande tombe, le lien d'accès est coupé, les demandes d'IBAN s'arrêtent.
+    const faite = await prisma.$transaction(async (tx) => {
       const r = await tx.apporteurChangementEmail.updateMany({
         where: { id: d.id, statut: "a_confirmer" },
         data: { statut: "opposee", ...opposition },
@@ -698,9 +847,17 @@ export async function opposerChangementEmail(e: {
         where: { id: d.apporteurId },
         data: { versionLien: { increment: 1 } },
       });
+      await tx.apporteurChangementIban.updateMany({
+        where: { apporteurId: d.apporteurId, statut: { in: ["a_confirmer", "confirmee"] } },
+        data: { statut: "annulee", annuleeAt: maintenant },
+      });
       return true;
     });
-  } else if (
+    if (!faite) return "rejouer";
+    return await apresOpposition(d, empreintes, "demande", e);
+  }
+
+  if (
     d.statut === "confirmee" &&
     d.confirmeeAt &&
     retourEnArrierePossible(d.confirmeeAt, maintenant)
@@ -710,7 +867,7 @@ export async function opposerChangementEmail(e: {
     const ancienne = decryptPii(d.ancienEmail, { aad: aadAncien(d.id), cleExigee: true });
     if (!ancienne) return NEUTRE;
     try {
-      coupee = await prisma.$transaction(async (tx) => {
+      const faite = await prisma.$transaction(async (tx) => {
         const r = await tx.apporteurChangementEmail.updateMany({
           where: { id: d.id, statut: "confirmee" },
           data: { statut: "annulee_retour", ...opposition },
@@ -733,71 +890,160 @@ export async function opposerChangementEmail(e: {
         });
         return true;
       });
-      retour = coupee;
+      if (!faite) return "rejouer";
     } catch (err) {
       if (err instanceof FicheChangee || uniciteViolee(err)) {
-        // L'ancienne adresse a été reprise entre-temps (ou la fiche a changé) : AUCUN changement, la transaction
-        // est annulée ; seule une alerte interne critique part.
-        await alerteInterne(
-          "critique",
-          "apporteur_changement_email_retour_impossible",
-          "Retour en arrière d'un changement d'adresse e-mail impossible",
-          "Un apporteur dit ne pas être à l'origine d'un changement d'adresse e-mail, mais l'ancienne adresse ne peut pas être remise (reprise entre-temps ou fiche modifiée). Rien n'a été changé. Le rappeler au numéro de sa fiche et vérifier son dossier.",
-          d.apporteurId,
-          `apporteur-email-retour-impossible-${d.id}`,
-        );
-        return { ok: true };
+        // L'adresse de la fiche n'est plus celle qu'on peut remettre (correction faite depuis, ancienne adresse
+        // reprise) : le retour est impossible, mais l'accès est COUPÉ quand même.
+        return await coupureSansRetour(d, e, maintenant);
       }
       throw err;
     }
-  } else {
-    // Remplacée, expirée, annulée, abandonnée, ou confirmée depuis plus de 7 jours : lien mort.
-    return NEUTRE;
+    return await apresOpposition(d, empreintes, "retour", e);
   }
-  // Déjà décidée entre la lecture et l'écriture (count !== 1) : réponse inoffensive, rien n'est recoupé.
-  if (!coupee) return { ok: true };
 
-  // Vers l'adresse ALORS sur la fiche : l'annulation, puis le lien neuf dans un message séparé.
+  // Opposition tardive (confirmée depuis 7 à 30 jours, remplacée, annulée, expirée, abandonnée) : recevable 30 jours.
+  if (oppositionTardiveRecevable(d, maintenant)) return await coupureSansRetour(d, e, maintenant);
+
+  // Au-delà : lien mort.
+  return NEUTRE;
+}
+
+/** Rien n'est écrit à la fiche : l'équipe rappelle l'apporteur. L'accès est déjà coupé. */
+async function sansRetour(d: Demande, e: EntreeOpposition): Promise<ReponseOpposition> {
+  await alerteInterne(
+    "critique",
+    "apporteur_changement_email_opposition_sans_retour",
+    "Changement d'adresse e-mail contesté : accès coupé, adresse de la fiche douteuse",
+    "Un apporteur conteste un changement d'adresse e-mail. Son accès à l'espace est coupé. L'adresse de la fiche n'est plus celle qui a contesté et peut être aux mains d'un tiers : aucun message ne lui est envoyé. Le changement de compte bancaire depuis l'espace est bloqué jusqu'à une correction d'adresse par la console. Rappeler l'apporteur au numéro de sa fiche.",
+    d.apporteurId,
+    `apporteur-email-opposition-sans-retour-${d.id}`,
+  );
+  await journalChangement(
+    "opposee_sans_retour",
+    d.apporteurId,
+    { demandeId: d.id },
+    e.ip,
+    e.userAgent,
+  );
+  return OK_VERIFICATION;
+}
+
+/**
+ * Coupure de l'accès SANS remise de l'ancienne adresse : une seule fois par ligne (`opposeeAt: null` dans le
+ * `where`). On n'écrit à la fiche QUE si elle porte encore l'adresse à laquelle le lien d'opposition a été envoyé ;
+ * sinon (adresse corrigée depuis, peut-être aux mains d'un tiers) : aucun e-mail, marque `opposition_sans_retour`,
+ * alerte critique.
+ */
+async function coupureSansRetour(
+  d: Demande,
+  e: EntreeOpposition,
+  maintenant: Date,
+): Promise<ReponseOpposition> {
+  const opposition = {
+    opposeeAt: maintenant,
+    oppositionIpHash: hashIp(e.ip),
+    oppositionNavigateur: resumerNavigateur(e.userAgent),
+  };
+  const r = await prisma.$transaction(async (tx) => {
+    const f = await tx.apporteurReseau.findUnique({
+      where: { id: d.apporteurId },
+      select: { emailHash: true },
+    });
+    const surAncienne = memeEmpreinte(f?.emailHash, d.ancienEmailHash);
+    const m = await tx.apporteurChangementEmail.updateMany({
+      where: { id: d.id, statut: d.statut, opposeeAt: null },
+      data: {
+        ...opposition,
+        ...(surAncienne ? {} : { motifAbandon: MOTIF_OPPOSITION_SANS_RETOUR }),
+      },
+    });
+    if (m.count !== 1) return "course" as const;
+    await tx.apporteurReseau.update({
+      where: { id: d.apporteurId },
+      data: { versionLien: { increment: 1 } },
+    });
+    // Les autres demandes d'adresse ouvertes tombent ; les demandes d'IBAN ouvertes aussi.
+    await tx.apporteurChangementEmail.updateMany({
+      where: { apporteurId: d.apporteurId, statut: "a_confirmer" },
+      data: { statut: "annulee", annuleeAt: maintenant },
+    });
+    await tx.apporteurChangementIban.updateMany({
+      where: { apporteurId: d.apporteurId, statut: { in: ["a_confirmer", "confirmee"] } },
+      data: { statut: "annulee", annuleeAt: maintenant },
+    });
+    return surAncienne ? ("ancienne" as const) : ("autre" as const);
+  });
+  if (r === "course") return { ok: true };
+  if (r === "autre") return await sansRetour(d, e);
+
+  await ecrireALaFiche(d);
+  await alerteInterne(
+    "important",
+    "apporteur_changement_email_oppose",
+    "Changement d'adresse e-mail contesté par l'apporteur",
+    "Un apporteur conteste un changement d'adresse e-mail (opposition tardive). Son lien d'espace est coupé et un lien neuf lui est envoyé. Le rappeler au numéro de sa fiche.",
+    d.apporteurId,
+    `apporteur-email-opposition-alerte-${d.id}`,
+  );
+  await journalChangement("opposee", d.apporteurId, { demandeId: d.id }, e.ip, e.userAgent);
+  return { ok: true };
+}
+
+/** Vers l'adresse ALORS sur la fiche : l'annulation, puis le lien neuf dans un message séparé. */
+async function ecrireALaFiche(d: Demande): Promise<void> {
   const f = await coordonneesFiche(d.apporteurId);
-  if (f) {
+  if (!f) return;
+  await envoyerSansEchec(
+    {
+      gabarit: "apporteur-email-demande-bloquee",
+      destinataire: f.email,
+      payload: { prenom: f.prenom },
+      entityType: "ApporteurReseau",
+      entityId: d.apporteurId,
+      jobId: `apporteur-email-demande-bloquee-${d.id}`,
+    },
+    "envoi apporteur-email-demande-bloquee",
+  );
+  const lien = urlDossier(d.apporteurId, f.versionLien);
+  if (lien) {
     await envoyerSansEchec(
       {
-        gabarit: "apporteur-email-demande-bloquee",
+        gabarit: "apporteur-lien-espace",
         destinataire: f.email,
-        payload: { prenom: f.prenom },
+        payload: { prenom: f.prenom, lien },
         entityType: "ApporteurReseau",
         entityId: d.apporteurId,
-        jobId: `apporteur-email-demande-bloquee-${d.id}`,
+        jobId: `apporteur-email-lien-opposition-${d.id}`,
       },
-      "envoi apporteur-email-demande-bloquee",
+      "envoi apporteur-lien-espace (opposition changement d'adresse)",
     );
-    const lien = urlDossier(d.apporteurId, f.versionLien);
-    if (lien) {
-      await envoyerSansEchec(
-        {
-          gabarit: "apporteur-lien-espace",
-          destinataire: f.email,
-          payload: { prenom: f.prenom, lien },
-          entityType: "ApporteurReseau",
-          entityId: d.apporteurId,
-          jobId: `apporteur-email-lien-opposition-${d.id}`,
-        },
-        "envoi apporteur-lien-espace (opposition changement d'adresse)",
-      );
-    }
   }
+}
+
+/** Après une opposition réussie (demande ou retour) : les messages, l'alerte, le journal. */
+async function apresOpposition(
+  d: Demande,
+  empreintes: EmpreintesDemande,
+  cas: "demande" | "retour",
+  e: EntreeOpposition,
+): Promise<ReponseOpposition> {
+  const f = await coordonneesFiche(d.apporteurId);
+  // Défense : on n'écrit à la fiche que si elle porte encore l'adresse du lien d'opposition.
+  if (!f || !memeEmpreinte(f.emailHash, empreintes.ancienEmailHash)) return await sansRetour(d, e);
+  await ecrireALaFiche(d);
   await alerteInterne(
     "critique",
     "apporteur_changement_email_oppose",
     "Changement d'adresse e-mail contesté par l'apporteur",
-    retour
+    cas === "retour"
       ? "Un apporteur dit ne pas être à l'origine d'un changement d'adresse e-mail déjà confirmé. L'ancienne adresse est remise et son lien d'espace est coupé. Le rappeler au numéro de sa fiche."
       : "Un apporteur dit ne pas être à l'origine d'une demande de changement d'adresse e-mail. La demande est annulée et son lien d'espace est coupé. Le rappeler au numéro de sa fiche.",
     d.apporteurId,
     `apporteur-email-opposition-alerte-${d.id}`,
   );
   await journalChangement(
-    retour ? "retour_en_arriere" : "opposee",
+    cas === "retour" ? "retour_en_arriere" : "opposee",
     d.apporteurId,
     { demandeId: d.id },
     e.ip,
@@ -814,6 +1060,19 @@ export async function annulerChangementEmail(e: {
   ip: string | null;
 }): Promise<Succes | Refus> {
   if (!ouvert()) return FERME;
+  try {
+    return await annulerInterne(e);
+  } catch (err) {
+    signalerErreurReseau("annulation de changement d'adresse e-mail", err);
+    return refus(REFUS_TECHNIQUE, "technique");
+  }
+}
+
+async function annulerInterne(e: {
+  apporteurId: string;
+  demandeId: string;
+  ip: string | null;
+}): Promise<Succes | Refus> {
   if (!(await sousLaLimite("annulerParIp", empreinteIp(e.ip)))) {
     return refus("Trop d'essais. Réessayez dans un instant.", "trop");
   }
@@ -824,11 +1083,23 @@ export async function annulerChangementEmail(e: {
       where: { id: e.demandeId, apporteurId: e.apporteurId, statut: "a_confirmer" },
       data: { statut: "annulee", annuleeAt: new Date() },
     });
+    if (r.count !== 1) {
+      // Pas de transition : dire pourquoi (sans révéler une demande d'un autre apporteur).
+      const l = await prisma.apporteurChangementEmail.findFirst({
+        where: { id: e.demandeId, apporteurId: e.apporteurId },
+        select: { statut: true },
+      });
+      if (!l) return refus("Cette demande n'est pas possible.", "impossible");
+      if (l.statut === "confirmee") {
+        return refus("Trop tard : la nouvelle adresse est déjà confirmée.", "confirmee");
+      }
+      // Déjà annulée, remplacée, expirée…: rien à défaire, réponse inoffensive.
+      return { ok: true };
+    }
   } catch (err) {
     if (tableAbsente(err)) return FERME;
     throw err;
   }
-  if (r.count !== 1) return NEUTRE;
   await journalChangement("annulee", e.apporteurId, { demandeId: e.demandeId }, e.ip, null);
   return { ok: true };
 }
@@ -846,27 +1117,38 @@ export async function lireLienEmail(
   demandeId: string,
   signature: string,
 ): Promise<LienEmail | null> {
-  if (!ouvert() || !UUID.test(demandeId)) return null;
-  const d = await lireDemande(demandeId);
-  if (!d) return null;
-  const empreintes = empreintesDe(d);
-  if (!empreintes) return null;
-  const maintenant = new Date();
-  if (
-    d.statut === "a_confirmer" &&
-    !d.adresseDejaPrise &&
-    !confirmationExpiree({ statut: "a_confirmer", demandeeAt: d.demandeeAt }, maintenant) &&
-    signatureConfirmerEmailValide(empreintes, signature)
-  ) {
-    return { action: "confirmer", nouveauMasque: d.nouveauMasque };
+  if (!UUID.test(demandeId)) return null;
+  try {
+    const d = await lireDemande(demandeId);
+    if (!d) return null;
+    const empreintes = empreintesDe(d);
+    if (!empreintes) return null;
+    const maintenant = new Date();
+    // « Confirmer » exige le service ouvert ; « Ce n'est pas moi » reste lisible interrupteur éteint.
+    if (
+      ouvert() &&
+      d.statut === "a_confirmer" &&
+      !d.adresseDejaPrise &&
+      !confirmationExpiree({ statut: "a_confirmer", demandeeAt: d.demandeeAt }, maintenant) &&
+      signatureConfirmerEmailValide(empreintes, signature)
+    ) {
+      return { action: "confirmer", nouveauMasque: d.nouveauMasque };
+    }
+    const dejaOpposee = d.statut === "opposee" || d.statut === "annulee_retour" || !!d.opposeeAt;
+    const opposable =
+      dejaOpposee ||
+      d.statut === "a_confirmer" ||
+      (d.statut === "confirmee" &&
+        d.confirmeeAt !== null &&
+        retourEnArrierePossible(d.confirmeeAt, maintenant)) ||
+      oppositionTardiveRecevable(d, maintenant);
+    if (opposable && signatureOpposerEmailValide(empreintes, signature)) {
+      return { action: "opposer" };
+    }
+    return null;
+  } catch (err) {
+    if (!tableAbsente(err))
+      signalerErreurReseau("lecture d'un lien de changement d'adresse e-mail", err);
+    return null;
   }
-  const opposable =
-    d.statut === "a_confirmer" ||
-    (d.statut === "confirmee" &&
-      d.confirmeeAt !== null &&
-      retourEnArrierePossible(d.confirmeeAt, maintenant));
-  if (opposable && signatureOpposerEmailValide(empreintes, signature)) {
-    return { action: "opposer" };
-  }
-  return null;
 }

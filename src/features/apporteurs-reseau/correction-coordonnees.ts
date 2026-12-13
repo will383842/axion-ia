@@ -52,6 +52,7 @@ export const REFUS = {
   adresse: "Cette adresse n'est pas valide (5 à 250 caractères, sans < ni >).",
   introuvable: "Apporteur introuvable.",
   retiree: "Cette fiche est retirée du réseau ou refusée : ses coordonnées ne se corrigent plus.",
+  adresseIllisible: "L'adresse actuelle est illisible : passez par l'équipe technique.",
   ficheChangee:
     "La fiche vient d'être modifiée par quelqu'un d'autre : rechargez la page et recommencez.",
 } as const;
@@ -122,10 +123,19 @@ export async function corrigerCoordonnees(e: CorrectionCoordonnees): Promise<Res
   const ancienTel = fiche.telephone ? (decryptPii(fiche.telephone) ?? "") : "";
   const ancienneAdr = fiche.adresse ?? "";
 
+  // L'empreinte que la fiche porte ENCORE : `appliquerNouvelleAdresse` refuse d'écraser une fiche modifiée entre-temps.
+  const ancienHash = fiche.emailHash ?? hashEmailForLookup(normalizeEmail(ancienEmail));
+
   const emailChange = emailSaisi !== null && emailSaisi !== normalizeEmail(ancienEmail);
   const telChange = telSaisi !== null && telSaisi !== ancienTel;
   const adrChange = adrSaisie !== null && adrSaisie !== ancienneAdr;
   if (!emailChange && !telChange && !adrChange) return { ok: false, message: REFUS.rien };
+  // Adresse actuelle illisible (clé de chiffrement absente, valeur vide) : on ne change RIEN, y compris le téléphone
+  // et l'adresse postale. Sinon la trace de l'historique et le blocage de l'IBAN seraient sautés sans le dire.
+  if (emailChange && (!ancienEmail || !ancienHash)) {
+    return { ok: false, message: REFUS.adresseIllisible };
+  }
+  const ancienHashFiable: string = ancienHash ?? "";
 
   // (e) adresse déjà prise par UN AUTRE apporteur.
   const emailHash = emailChange ? hashEmailForLookup(emailSaisi) : null;
@@ -155,21 +165,18 @@ export async function corrigerCoordonnees(e: CorrectionCoordonnees): Promise<Res
     apres.adresse = adrSaisie;
   }
 
-  // L'empreinte que la fiche porte ENCORE : `appliquerNouvelleAdresse` refuse d'écraser une fiche modifiée entre-temps.
-  const ancienHash = fiche.emailHash ?? hashEmailForLookup(normalizeEmail(ancienEmail));
-
   // (b) + (b ter) + (d) : écriture, fermeture des demandes d'IBAN et trace dans UNE transaction.
   let demandesFermees = 0;
   let versionLien: number | null = null;
   try {
     await prisma.$transaction(async (tx) => {
       const maintenant = new Date();
-      if (emailChange && emailSaisi !== null && emailHash !== null && ancienHash) {
+      if (emailChange && emailSaisi !== null && emailHash !== null) {
         const traceId = randomUUID();
         // L'adresse de la fiche, ses copies et la fermeture des demandes d'IBAN : un seul écrivain.
         demandesFermees = await appliquerNouvelleAdresse(tx, {
           apporteurId: e.apporteurId,
-          ancienHash,
+          ancienHash: ancienHashFiable,
           nouvelle: emailSaisi,
           nouvelHash: emailHash,
           demandeId: traceId,
@@ -185,6 +192,9 @@ export async function corrigerCoordonnees(e: CorrectionCoordonnees): Promise<Res
           where: { apporteurId: e.apporteurId, statut: "a_confirmer" },
           data: { statut: "remplacee", remplaceeAt: maintenant },
         });
+        // I3 (assumé) : la trace console et le blocage d'IBAN qui en découle fonctionnent MÊME interrupteur du
+        // changement d'adresse éteint : la correction de la console est antérieure à l'interrupteur, et sa trace
+        // protège l'argent (alerte de validation, blocage 7 jours des demandes d'IBAN venues de l'espace).
         // La trace : une ligne « confirmée » d'origine console (adresses chiffrées en v2 avec donnée liée,
         // masques seuls affichables). La demande d'IBAN est bloquée 7 jours à partir de `confirmeeAt`.
         await tx.apporteurChangementEmail.create({
@@ -202,7 +212,7 @@ export async function corrigerCoordonnees(e: CorrectionCoordonnees): Promise<Res
               aad: `changement-email:${traceId}:nouvel`,
               cleExigee: true,
             }),
-            ancienEmailHash: ancienHash,
+            ancienEmailHash: ancienHashFiable,
             nouvelEmailHash: emailHash,
             ancienMasque: masquerAdresse(ancienEmail).slice(0, 120),
             nouveauMasque: masquerAdresse(emailSaisi).slice(0, 120),

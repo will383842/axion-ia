@@ -97,7 +97,7 @@ export default async function DetailChangementPage({
       {adresseChangeeLe ? (
         <p role="alert" className="admin-alert admin-alert-warning">
           <strong>Adresse e-mail changée le {dateLisible(adresseChangeeLe)}</strong> (il y a moins
-          de 7 jours). La confirmation de cette demande est partie à une adresse très récente :
+          de 30 jours). La confirmation de cette demande est partie à une adresse récente :
           rappelez l&apos;apporteur au numéro de sa fiche, et pas à celui d&apos;un message reçu,
           avant de valider.
         </p>

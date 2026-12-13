@@ -43,9 +43,22 @@ describe("actions des liens de l'e-mail d'adresse", () => {
   it.each([
     ["confirmer", confirmerLienEmailAction, () => h.confirmer],
     ["opposer", opposerLienEmailAction, () => h.opposer],
-  ])("%s : tout refus du cœur (rejoué, expiré, mal signé) = { ok: false } seul", async (_n, action, mock) => {
-    mock().mockResolvedValue({ ok: false, message: "Ce lien n'est plus valable." });
-    expect(await action(fd("d", "s"))).toEqual({ ok: false });
+  ])(
+    "%s : tout refus du cœur (rejoué, expiré, mal signé) = { ok: false } seul",
+    async (_n, action, mock) => {
+      mock().mockResolvedValue({ ok: false, message: "Ce lien n'est plus valable." });
+      expect(await action(fd("d", "s"))).toEqual({ ok: false });
+    },
+  );
+
+  it("opposer : le message de vérification du cœur est transmis tel quel ; sans message, { ok: true } seul", async () => {
+    h.opposer.mockResolvedValue({ ok: true, message: "C'est noté. Nous allons vous appeler." });
+    expect(await opposerLienEmailAction(fd("d", "s"))).toEqual({
+      ok: true,
+      message: "C'est noté. Nous allons vous appeler.",
+    });
+    h.opposer.mockResolvedValue({ ok: true });
+    expect(await opposerLienEmailAction(fd("d", "s"))).toEqual({ ok: true });
   });
 
   it("valeurs démesurées coupées à 200 caractères", async () => {

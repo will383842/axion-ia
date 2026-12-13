@@ -24,6 +24,8 @@ describe("BlocChangementsAdresse", () => {
               id: "1",
               demandeeAt: new Date("2026-12-18T09:00:00Z"),
               confirmeeAt: new Date("2026-12-18T09:30:00Z"),
+              opposeeAt: null,
+              aVerifier: false,
               origine: "console",
               nomAdmin: "Williams",
               ancienMasque: "a***@exemple.invalid",
@@ -39,6 +41,33 @@ describe("BlocChangementsAdresse", () => {
     expect(html).toContain("Changée");
     expect(html).toContain("Console : Williams");
     expect(html).not.toMatch(/<form|<button|<input/);
+  });
+
+  it("retour en arrière : daté par l'opposition ; opposition « sans retour » : badge « à vérifier »", () => {
+    const ligne = {
+      id: "2",
+      demandeeAt: new Date("2026-12-01T09:00:00Z"),
+      confirmeeAt: new Date("2026-12-02T09:00:00Z"),
+      opposeeAt: new Date("2026-12-08T09:00:00Z"),
+      aVerifier: false,
+      origine: "espace",
+      nomAdmin: null,
+      ancienMasque: "a***@exemple.invalid",
+      nouveauMasque: "n***@exemple.invalid",
+      statut: "annulee_retour",
+    };
+    const retour = renderToStaticMarkup(
+      <BlocChangementsAdresse donnees={{ ...base, lignes: [ligne] }} />,
+    );
+    expect(retour).toContain("8 décembre 2026");
+    expect(retour).toContain("Contesté le 8 décembre 2026");
+    expect(retour).not.toContain("à vérifier");
+    const marque = renderToStaticMarkup(
+      <BlocChangementsAdresse
+        donnees={{ ...base, lignes: [{ ...ligne, statut: "confirmee", aVerifier: true }] }}
+      />,
+    );
+    expect(marque).toContain("Contesté, accès coupé : à vérifier, puis corriger l&#x27;adresse");
   });
 
   it("demande en attente : mention avec l'échéance, adresse masquée seulement", () => {

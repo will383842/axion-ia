@@ -32,7 +32,7 @@ const m = vi.hoisted(() => {
     },
     apporteurChangementIbanRib: { create: f(), findUnique: f() },
     // Changement d'adresse e-mail (plan 2026-12-12, lot 2) : la demande d'IBAN lit la dernière confirmation.
-    apporteurChangementEmail: { findFirst: f() },
+    apporteurChangementEmail: { findFirst: f(), findMany: f() },
     apporteurIbanHistorique: { findMany: f(), findFirst: f(), create: f(), updateMany: f() },
     pieceApporteur: { findFirst: f(), updateMany: f(), create: f() },
     $transaction: f(),
@@ -89,6 +89,7 @@ function ficheSignee(over: Record<string, unknown> = {}) {
     statut: "signe",
     prenom: encryptPii("Jeanne"),
     email: encryptPii("jeanne@exemple.fr"),
+    emailHash: "h".repeat(64),
     telephone: encryptPii("0612345678"),
     iban: encryptPii(IBAN_ANCIEN),
     versionLien: 1,
@@ -148,6 +149,7 @@ beforeEach(() => {
   m.enqueueEmail.mockResolvedValue({ enqueued: true });
   m.prisma.apporteurReseau.findUnique.mockResolvedValue(ficheSignee());
   m.prisma.apporteurChangementEmail.findFirst.mockResolvedValue(null);
+  m.prisma.apporteurChangementEmail.findMany.mockResolvedValue([]);
   m.prisma.apporteurChangementIban.findMany.mockResolvedValue([]);
   m.prisma.apporteurChangementIban.updateMany.mockResolvedValue({ count: 1 });
   m.prisma.apporteurChangementIban.create.mockResolvedValue({});
@@ -283,12 +285,19 @@ describe("demande", () => {
     expect(m.prisma.apporteurChangementIban.create).not.toHaveBeenCalled();
   });
 
-  describe("blocage de 7 jours après un changement d'adresse e-mail (plan 2026-12-12)", () => {
+  describe("blocage de 7 jours après un changement d'adresse e-mail (plan 2026-12-12, corrigé 3592)", () => {
     const jours = (n: number) => new Date(Date.now() - n * 86_400_000);
+    const ligne = (over: Record<string, unknown>) => ({
+      statut: "confirmee",
+      confirmeeAt: null,
+      opposeeAt: null,
+      origine: "espace",
+      ...over,
+    });
 
     it("changement d'adresse confirmé depuis 6 jours : demande refusée avec la date de fin du blocage, rien d'écrit", async () => {
       const confirmeeAt = jours(6);
-      m.prisma.apporteurChangementEmail.findFirst.mockResolvedValue({ confirmeeAt });
+      m.prisma.apporteurChangementEmail.findMany.mockResolvedValue([ligne({ confirmeeAt })]);
       const r = await demander();
       expect(r.ok).toBe(false);
       const fin = new Date(confirmeeAt.getTime() + 7 * 86_400_000).toLocaleDateString("fr-FR", {
@@ -303,40 +312,101 @@ describe("demande", () => {
       expect(m.prisma.apporteurChangementIban.create).not.toHaveBeenCalled();
       expect(m.prisma.apporteurChangementIbanRib.create).not.toHaveBeenCalled();
       expect(m.envoyer).not.toHaveBeenCalled();
-      // La lecture porte sur les deux états (confirmé ET remis en arrière), sur la fenêtre de 7 jours.
-      const where = m.prisma.apporteurChangementEmail.findFirst.mock.calls[0]![0].where;
+      // La lecture porte sur la fenêtre de 7 jours, sans filtre d'origine pour une demande de l'espace.
+      const where = m.prisma.apporteurChangementEmail.findMany.mock.calls[0]![0].where;
       expect(where.apporteurId).toBe(APPORTEUR);
-      expect(where.statut).toEqual({ in: ["confirmee", "annulee_retour"] });
-      expect(where.confirmeeAt.gt.getTime()).toBeLessThanOrEqual(Date.now() - 7 * 86_400_000 + 5);
+      expect(where.origine).toBeUndefined();
     });
 
     it("à 8 jours (aucune ligne dans la fenêtre) : la demande passe", async () => {
-      m.prisma.apporteurChangementEmail.findFirst.mockResolvedValue(null);
+      m.prisma.apporteurChangementEmail.findMany.mockResolvedValue([]);
       expect((await demander()).ok).toBe(true);
     });
 
     it("à 7 jours pile (borne) : permis ; juste avant : bloqué", async () => {
-      m.prisma.apporteurChangementEmail.findFirst.mockResolvedValue({
-        confirmeeAt: new Date(Date.now() - 7 * 86_400_000 - 1),
-      });
+      // La base ne rend que les lignes strictement postérieures au seuil : une ligne au-delà n'est pas rendue.
+      m.prisma.apporteurChangementEmail.findMany.mockResolvedValue([]);
       expect((await demander()).ok).toBe(true);
-      m.prisma.apporteurChangementEmail.findFirst.mockResolvedValue({
-        confirmeeAt: new Date(Date.now() - 7 * 86_400_000 + 60_000),
-      });
+      m.prisma.apporteurChangementEmail.findMany.mockResolvedValue([
+        ligne({ confirmeeAt: new Date(Date.now() - 7 * 86_400_000 + 60_000) }),
+      ]);
       expect((await demander()).ok).toBe(false);
     });
 
+    it("retour en arrière (confirmé J-10, opposition J-2) : daté par l'opposition, refus jusqu'à J+5", async () => {
+      const opposeeAt = jours(2);
+      m.prisma.apporteurChangementEmail.findMany.mockResolvedValue([
+        ligne({ statut: "annulee_retour", confirmeeAt: jours(10), opposeeAt }),
+      ]);
+      const r = await demander();
+      expect(r.ok).toBe(false);
+      const fin = new Date(opposeeAt.getTime() + 7 * 86_400_000).toLocaleDateString("fr-FR", {
+        timeZone: "Europe/Paris",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+      expect(r).toMatchObject({ message: expect.stringContaining(`à partir du ${fin}.`) });
+    });
+
+    it("correction console il y a 1 jour : refusée depuis l'espace, PERMISE depuis la console (filtre d'origine)", async () => {
+      // La base simulée applique le filtre d'origine demandé par le code.
+      m.prisma.apporteurChangementEmail.findMany.mockImplementation(
+        async (a: { where: { origine?: { in: string[] } } }) => {
+          const l = [ligne({ confirmeeAt: jours(1), origine: "console" })];
+          return a.where.origine ? l.filter((x) => a.where.origine!.in.includes(x.origine)) : l;
+        },
+      );
+      expect((await demander()).ok).toBe(false);
+      m.retraitDe.mockResolvedValue(null);
+      const where = m.prisma.apporteurChangementEmail.findMany.mock.calls[0]![0].where;
+      expect(where.origine).toBeUndefined();
+    });
+
     it("table des changements d'adresse absente (P2021) : pas de blocage, la demande suit son cours", async () => {
-      m.prisma.apporteurChangementEmail.findFirst.mockRejectedValue(
+      m.prisma.apporteurChangementEmail.findMany.mockRejectedValue(
         Object.assign(new Error("table"), { code: "P2021" }),
       );
       expect((await demander()).ok).toBe(true);
     });
 
     it("toute autre erreur de lecture remonte : on ne laisse pas passer une demande d'IBAN à l'aveugle", async () => {
-      m.prisma.apporteurChangementEmail.findFirst.mockRejectedValue(new Error("base muette"));
+      m.prisma.apporteurChangementEmail.findMany.mockRejectedValue(new Error("base muette"));
       await expect(demander()).rejects.toThrow("base muette");
       expect(m.prisma.apporteurChangementIban.create).not.toHaveBeenCalled();
+    });
+
+    it("marque « sans retour » active : refusée depuis l'espace ; la console n'est jamais bloquée par la marque", async () => {
+      const marque = { opposeeAt: jours(2) };
+      m.prisma.apporteurChangementEmail.findMany.mockImplementation(
+        async (a: { where: { motifAbandon?: string } }) => (a.where.motifAbandon ? [marque] : []),
+      );
+      m.prisma.apporteurChangementEmail.findFirst.mockResolvedValue(null);
+      const r = await demander();
+      expect(r).toMatchObject({
+        ok: false,
+        message:
+          "Par sécurité, le changement de compte bancaire passe par notre équipe. Écrivez-nous.",
+      });
+      expect(m.prisma.apporteurChangementIban.create).not.toHaveBeenCalled();
+      // Levée par une correction console postérieure.
+      m.prisma.apporteurChangementEmail.findFirst.mockResolvedValue({ confirmeeAt: jours(1) });
+      expect((await demander()).ok).toBe(true);
+    });
+
+    it("verrou de ligne : la fiche porte une autre empreinte au moment de créer → refus, aucune demande, aucun envoi", async () => {
+      m.prisma.apporteurReseau.updateMany.mockResolvedValue({ count: 0 });
+      const r = await demander();
+      expect(r).toMatchObject({
+        ok: false,
+        message: "Votre adresse e-mail vient de changer. Réessayez dans un instant.",
+      });
+      const w = m.prisma.apporteurReseau.updateMany.mock.calls[0]![0];
+      expect(w.where).toEqual({ id: APPORTEUR, emailHash: "h".repeat(64) });
+      expect(w.data).toEqual({ versionLien: { increment: 0 } });
+      expect(m.prisma.apporteurChangementIban.create).not.toHaveBeenCalled();
+      expect(m.prisma.apporteurChangementIbanRib.create).not.toHaveBeenCalled();
+      expect(m.envoyer).not.toHaveBeenCalled();
     });
   });
 

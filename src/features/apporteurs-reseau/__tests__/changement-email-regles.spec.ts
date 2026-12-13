@@ -19,6 +19,13 @@ import {
   ibanBloqueApresChangementEmail,
   ibanPermisA,
   retourEnArrierePossible,
+  dateDuChangement,
+  oppositionTardiveRecevable,
+  nouvelleDemandePermiseA,
+  FENETRE_ALERTE_IBAN_MS,
+  FENETRE_OPPOSITION_TARDIVE_MS,
+  DOUBLON_DEMANDE_SECONDES,
+  MOTIF_OPPOSITION_SANS_RETOUR,
   seuilExpiration,
 } from "../changement-email-regles";
 
@@ -152,5 +159,50 @@ describe("EMAIL_VALIDE (partagée avec la correction de la console)", () => {
     "a@@exemple.fr",
   ])("refuse « %s »", (a) => {
     expect(EMAIL_VALIDE.test(a)).toBe(false);
+  });
+});
+
+describe("règles de la correction 3592", () => {
+  it("valeurs : 30 j, 30 j, 120 s, marque, limite doublon", () => {
+    expect(FENETRE_ALERTE_IBAN_MS).toBe(30 * J);
+    expect(FENETRE_OPPOSITION_TARDIVE_MS).toBe(30 * J);
+    expect(DOUBLON_DEMANDE_SECONDES).toBe(120);
+    expect(MOTIF_OPPOSITION_SANS_RETOUR).toBe("opposition_sans_retour");
+    expect(LIMITES_DE_DEBIT.doublonDemande).toEqual({
+      cle: "apporteur:email:demande:doublon:<id>",
+      essais: 1,
+      fenetreSecondes: 120,
+    });
+  });
+
+  it("dateDuChangement : retour daté par l'opposition, confirmée par la confirmation, sinon null", () => {
+    const c = apres(-10 * J);
+    const o = apres(-2 * J);
+    expect(dateDuChangement({ statut: "annulee_retour", confirmeeAt: c, opposeeAt: o })).toEqual(o);
+    expect(dateDuChangement({ statut: "annulee_retour", confirmeeAt: c, opposeeAt: null })).toEqual(
+      c,
+    );
+    expect(dateDuChangement({ statut: "confirmee", confirmeeAt: c, opposeeAt: null })).toEqual(c);
+    expect(dateDuChangement({ statut: "opposee", confirmeeAt: null, opposeeAt: o })).toBeNull();
+  });
+
+  it("opposition tardive : bornes 29,99 j / 30 j, départ confirmeeAt si confirmée, demandeeAt sinon", () => {
+    const il = (ms: number) => apres(-ms);
+    const conf = (ms: number) => ({
+      statut: "confirmee",
+      demandeeAt: il(60 * J),
+      confirmeeAt: il(ms),
+    });
+    expect(oppositionTardiveRecevable(conf(30 * J - 1000), T0)).toBe(true);
+    expect(oppositionTardiveRecevable(conf(30 * J), T0)).toBe(false);
+    const rempl = (ms: number) => ({ statut: "remplacee", demandeeAt: il(ms), confirmeeAt: null });
+    expect(oppositionTardiveRecevable(rempl(29.99 * J), T0)).toBe(true);
+    expect(oppositionTardiveRecevable(rempl(31 * J), T0)).toBe(false);
+  });
+
+  it("nouvelle demande permise 7 jours après la confirmation : bornes 6,99 j / 7 j", () => {
+    const c = apres(-6.99 * J);
+    expect(nouvelleDemandePermiseA(c).getTime() > T0.getTime()).toBe(true);
+    expect(nouvelleDemandePermiseA(apres(-7 * J)).getTime()).toBe(T0.getTime());
   });
 });

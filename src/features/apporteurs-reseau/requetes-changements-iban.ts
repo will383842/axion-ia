@@ -8,7 +8,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 
-import { adresseChangeeDepuisMoinsDe7Jours } from "./changements-adresse-console";
+import { adresseChangeeDepuisMoinsDe30Jours } from "./changements-adresse-console";
 import { apporteursAyantCeCompte } from "./compte-deja-connu";
 import { delaiOppositionEcoule } from "./changement-iban-regles";
 import { changementIbanActif, secretEmpreinteDisponible } from "./interrupteur-changement-iban";
@@ -109,8 +109,8 @@ export interface DetailDemande {
   readonly alertes: AlerteCompte[];
   readonly telephoneModifieRecemment: boolean;
   /**
-   * Date du changement d'adresse e-mail de l'apporteur s'il a eu lieu il y a MOINS de 7 jours, sinon `null`
-   * (alerte orange : la confirmation de cette demande est partie à une adresse toute récente).
+   * Date du changement d'adresse e-mail de l'apporteur s'il a eu lieu il y a MOINS de 30 jours, sinon `null`
+   * (alerte orange : la confirmation de cette demande est partie à une adresse récente).
    */
   readonly adresseChangeeLe: Date | null;
 }
@@ -142,7 +142,7 @@ export async function lireDetailDemande(id: string): Promise<DetailDemande | nul
     alertes.push({ code: "deja-connu", apporteurId });
   }
   const maintenant = new Date();
-  const adresseChangeeLe = await adresseChangeeDepuisMoinsDe7Jours(d.apporteurId, maintenant);
+  const adresseChangeeLe = await adresseChangeeDepuisMoinsDe30Jours(d.apporteurId, maintenant);
   return {
     demande: vue(d, maintenant),
     alertes,

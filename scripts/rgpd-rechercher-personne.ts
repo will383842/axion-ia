@@ -130,9 +130,11 @@ async function main(): Promise<void> {
   const empreinte = hashEmailForLookup(recherche);
   let photosCompte = 0;
   if (empreinte) {
-    // Repli (changement d'adresse e-mail, plan 2026-12-12) : une adresse QUITTÉE ou récemment prise ne figure plus
-    // sur la fiche ; les lignes de `apporteur_changements_email` la retrouvent par l'empreinte, ancienne ou nouvelle.
-    // Table pas encore migrée : pas de repli.
+    // Changements d'adresse e-mail (plan 2026-12-12) : une adresse QUITTÉE ou récemment prise ne figure plus sur la
+    // fiche ; les lignes de `apporteur_changements_email` la retrouvent par l'empreinte, ancienne ou nouvelle. On les
+    // LISTE seulement : le dossier n'est JAMAIS rattaché à la recherche par cette voie (l'adresse d'historique peut
+    // être celle d'un tiers) ; l'opérateur vérifie l'identité avant de rattacher le dossier (correction PR 3592).
+    // Table pas encore migrée : rien.
     let changements: Array<{ id: string; apporteurId: string; demandeeAt: Date }> = [];
     try {
       changements = await prisma.apporteurChangementEmail.findMany({
@@ -142,14 +144,8 @@ async function main(): Promise<void> {
     } catch (err) {
       if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
     }
-    const idsParChangement = [...new Set(changements.map((c) => c.apporteurId))];
     const apporteurs = await prisma.apporteurReseau.findMany({
-      where: {
-        OR: [
-          { emailHash: empreinte },
-          ...(idsParChangement.length > 0 ? [{ id: { in: idsParChangement } }] : []),
-        ],
-      },
+      where: { emailHash: empreinte },
       select: { id: true, creeAt: true },
     });
     for (const c of changements) {
@@ -157,7 +153,7 @@ async function main(): Promise<void> {
         table: "apporteur_changements_email",
         id: c.id,
         cree: c.demandeeAt.toISOString().slice(0, 10),
-        apercu: "changement d'adresse e-mail (adresses chiffrées, masquées)",
+        apercu: `changement d'adresse e-mail du dossier ${c.apporteurId} (adresse ancienne ou nouvelle) : vérifier l'identité avant de rattacher ce dossier`,
       });
     }
     const fiches = await prisma.teamMember.findMany({

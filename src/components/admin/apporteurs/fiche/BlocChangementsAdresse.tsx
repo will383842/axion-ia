@@ -4,7 +4,10 @@
 // (« Corriger les coordonnées ») reste à part, réservé au super administrateur.
 
 import { AdminBadge } from "@/components/admin/ui";
-import { dateLisible } from "@/features/apporteurs-reseau/changement-email-regles";
+import {
+  dateDuChangement,
+  dateLisible,
+} from "@/features/apporteurs-reseau/changement-email-regles";
 import {
   libelleAuteurChangementAdresse,
   libelleStatutChangementAdresse,
@@ -44,12 +47,22 @@ export function BlocChangementsAdresse({ donnees }: { donnees: ChangementsAdress
               className="flex flex-col gap-[var(--space-admin-1)] text-[length:var(--text-admin-sm)]"
             >
               <span>
-                <strong>{dateLisible(l.confirmeeAt ?? l.demandeeAt)}</strong>
+                <strong>{dateLisible(dateDuChangement(l) ?? l.demandeeAt)}</strong>
                 {" — "}
                 {l.ancienMasque} → {l.nouveauMasque}
               </span>
               <span className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
                 <AdminBadge>{libelleStatutChangementAdresse(l.statut)}</AdminBadge>
+                {l.aVerifier ? (
+                  <AdminBadge>
+                    Contesté, accès coupé : à vérifier, puis corriger l&apos;adresse
+                  </AdminBadge>
+                ) : null}
+                {l.opposeeAt ? (
+                  <span className="text-[color:var(--color-admin-fg-muted)]">
+                    Contesté le {dateLisible(l.opposeeAt)}
+                  </span>
+                ) : null}
                 <span className="text-[color:var(--color-admin-fg-muted)]">
                   {libelleAuteurChangementAdresse(l.origine, l.nomAdmin)}
                 </span>

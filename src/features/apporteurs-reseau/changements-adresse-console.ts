@@ -13,8 +13,13 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 
-import { adresseChangeeRecemment } from "./changements-adresse-libelles";
-import { confirmationExpiree, echeanceConfirmation } from "./changement-email-regles";
+import { dernierChangementAdresse } from "./changement-email-blocages";
+import {
+  FENETRE_ALERTE_IBAN_MS,
+  MOTIF_OPPOSITION_SANS_RETOUR,
+  confirmationExpiree,
+  echeanceConfirmation,
+} from "./changement-email-regles";
 
 const LIGNES_MAX = 20;
 
@@ -23,6 +28,10 @@ export interface LigneChangementAdresse {
   /** Date de la demande. */
   readonly demandeeAt: Date;
   readonly confirmeeAt: Date | null;
+  /** Date de l'opposition (« Ce n'est pas moi ») si elle a eu lieu. */
+  readonly opposeeAt: Date | null;
+  /** Opposition « sans retour » : accès coupé, adresse de la fiche douteuse, à vérifier puis corriger. */
+  readonly aVerifier: boolean;
   readonly origine: string;
   /** Nom de l'administrateur (origine console), sinon `null`. */
   readonly nomAdmin: string | null;
@@ -62,6 +71,8 @@ export async function lireChangementsAdresse(
         nouveauMasque: true,
         demandeeAt: true,
         confirmeeAt: true,
+        opposeeAt: true,
+        motifAbandon: true,
       },
     });
     if (rows.length === 0) return VIDE;
@@ -77,6 +88,8 @@ export async function lireChangementsAdresse(
       id: r.id,
       demandeeAt: r.demandeeAt,
       confirmeeAt: r.confirmeeAt,
+      opposeeAt: r.opposeeAt,
+      aVerifier: r.motifAbandon === MOTIF_OPPOSITION_SANS_RETOUR,
       origine: r.origine,
       nomAdmin: r.acteurId ? (noms.get(r.acteurId) ?? null) : null,
       ancienMasque: r.ancienMasque,
@@ -106,26 +119,16 @@ export async function lireChangementsAdresse(
 }
 
 /**
- * La date du dernier changement d'adresse CONFIRMÉ (ou remis en arrière) de moins de 7 jours, pour l'alerte de
- * l'écran de validation d'IBAN ; `null` sinon, ou si la table n'existe pas encore. Ne rend que la date.
+ * La date du dernier changement d'adresse EFFECTIF (confirmé, ou remis en arrière : daté par l'opposition) de moins
+ * de 30 jours, pour l'alerte de l'écran de validation d'IBAN ; `null` sinon, ou si la table n'existe pas encore.
+ * Ne rend que la date.
  */
-export async function adresseChangeeDepuisMoinsDe7Jours(
+export async function adresseChangeeDepuisMoinsDe30Jours(
   apporteurId: string,
   maintenant: Date = new Date(),
 ): Promise<Date | null> {
-  try {
-    const l = await prisma.apporteurChangementEmail.findFirst({
-      where: {
-        apporteurId,
-        statut: { in: ["confirmee", "annulee_retour"] },
-        confirmeeAt: { not: null },
-      },
-      orderBy: { confirmeeAt: "desc" },
-      select: { confirmeeAt: true },
-    });
-    return l && adresseChangeeRecemment(l.confirmeeAt, maintenant) ? l.confirmeeAt : null;
-  } catch (err) {
-    if (tableAbsente(err)) return null;
-    throw err;
-  }
+  return dernierChangementAdresse(
+    apporteurId,
+    new Date(maintenant.getTime() - FENETRE_ALERTE_IBAN_MS),
+  );
 }
