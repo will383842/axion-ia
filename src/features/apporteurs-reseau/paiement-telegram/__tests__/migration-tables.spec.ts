@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-const NOM = "20261210130000_paiement_telegram_tables";
+const NOM = "20261213100000_paiement_telegram_tables";
 const DOSSIER = join(process.cwd(), "prisma/migrations", NOM);
 const sql = readFileSync(join(DOSSIER, "migration.sql"), "utf8")
   .split("\n")
