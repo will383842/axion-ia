@@ -476,7 +476,7 @@ async function releverContacts(
   // ── 1. Les messages ────────────────────────────────────────────────────────
   let reception: Awaited<ReturnType<ClientZohoMailContact["listerMessagesRecus"]>>;
   try {
-    reception = await client.listerMessagesRecus(depuis);
+    reception = await client.listerMessagesRecus(depuis, { plusAnciensDabord: true });
   } catch (e) {
     console.warn(
       `[reponses-contacts] boîte Zoho illisible (${nomErreurNeutre(e)}) — passage abandonné, repris au suivant.`,
@@ -495,11 +495,19 @@ async function releverContacts(
     );
   }
 
-  // L5b2 : une fenêtre TRONQUÉE (les messages les plus anciens n'ont pas été lus) n'avance JAMAIS le
-  // curseur : il sauterait des messages jamais lus. Les messages lus sont idempotents (relus sans
-  // dommage au passage suivant) ; la troncature est dite dans le compte rendu et le journal.
-  const avancer = (a: Date): Promise<void> =>
-    reception.complet ? avancerCurseur(a, erreurs) : Promise.resolve();
+  // L5b3 : la boîte est lue du plus ANCIEN au plus récent. Une fenêtre TRONQUÉE (trop dense) a donc
+  // lu les plus anciens messages : le curseur avance jusqu'au plus récent message réellement lu (et
+  // jamais en arrière), le passage suivant reprend de là (recouvrement de 2 h, messages déjà vus
+  // ignorés : aucun doublon, aucune perte). Une boîte durablement dense progresse ainsi toujours.
+  const dernierLu = reception.messages.reduce<Date | null>(
+    (max, m) => (max === null || m.receivedAt > max ? m.receivedAt : max),
+    null,
+  );
+  const avancer = (a: Date): Promise<void> => {
+    if (reception.complet) return avancerCurseur(a, erreurs);
+    if (dernierLu === null || (curseur && dernierLu <= curseur)) return Promise.resolve();
+    return avancerCurseur(dernierLu < a ? dernierLu : a, erreurs);
+  };
 
   const ecartes: Record<string, number> = {};
   const vus = new Set<string>();
@@ -835,7 +843,7 @@ async function releverContacts(
   if (!reception.complet) {
     console.warn(
       `[reponses-contacts] fenêtre tronquée : plus de ${reception.messages.length} messages depuis ` +
-        `${depuis.toISOString()} — les plus anciens n'ont pas été lus.`,
+        `${depuis.toISOString()} — les plus récents seront lus au passage suivant.`,
     );
   }
   return compteRendu({

@@ -703,19 +703,67 @@ describe("curseur et erreurs (relecture)", () => {
 });
 
 describe("🔴 L5b2 : curseur et fenêtre tronquée", () => {
-  it("(a) fenêtre Zoho tronquée : le curseur n'avance PAS, même sans erreur", async () => {
+  it("(a) fenêtre Zoho tronquée : le curseur avance jusqu'au plus récent message LU, pas au-delà", async () => {
     etat.demandes.push(demandeContact("s1"));
-    const { c } = client({ inbox: [message({ messageId: "m1" })], complet: false });
+    const { c, listerMessagesRecus } = client({
+      inbox: [message({ messageId: "m1" })],
+      complet: false,
+    });
     const r = await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
     expect(r.tronque).toBe(true);
     expect(r.enregistrees.humaines).toBe(1); // les messages lus sont rangés
-    expect(etat.curseur).toBeNull();
+    expect(etat.curseur?.depuis).toBe("2026-12-10T09:00:00.000Z");
+    // La boîte est demandée du plus ancien au plus récent.
+    expect(listerMessagesRecus).toHaveBeenCalledWith(expect.any(Date), { plusAnciensDabord: true });
   });
 
-  it("(a) fenêtre tronquée sans aucun candidat : le curseur n'avance pas non plus", async () => {
+  it("(a) fenêtre tronquée sans aucun message lu : le curseur n'avance pas", async () => {
     const { c } = client({ inbox: [], complet: false });
     await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
     expect(etat.curseur).toBeNull();
+  });
+
+  it("(a) fenêtre tronquée : le curseur ne recule jamais", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    etat.curseur = { depuis: "2026-12-12T00:00:00.000Z" };
+    const { c } = client({ inbox: [message({ messageId: "m1" })], complet: false });
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(etat.curseur?.depuis).toBe("2026-12-12T00:00:00.000Z");
+  });
+
+  it("🔴 L5b3 : boîte dense sur plusieurs passages — le relevé progresse, aucune perte, aucun doublon", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    const HEURE = 3_600_000;
+    const debutBoite = t("2026-12-10T00:00:00Z").getTime();
+    // 5 messages espacés de 5 h ; la boîte n'en rend que 2 à la fois (les plus anciens).
+    const boite = [1, 2, 3, 4, 5].map((n) =>
+      message({ messageId: `m${n}`, receivedAt: new Date(debutBoite + n * 5 * HEURE) }),
+    );
+    const { c, listerMessagesRecus } = client();
+    listerMessagesRecus.mockImplementation((async (depuis: Date) => {
+      const dedans = boite.filter((m) => m.receivedAt >= depuis);
+      return { messages: dedans.slice(0, 2), complet: dedans.length <= 2 };
+    }) as never);
+    const curseurs: Array<string | undefined> = [];
+    for (let i = 0; i < 4; i++) {
+      await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+      curseurs.push(etat.curseur?.depuis);
+    }
+    expect(etat.lignes.map((l) => l["zohoMessageId"]).sort()).toEqual([
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m5",
+    ]);
+    // Le curseur monte à chaque passage tronqué, puis rejoint « maintenant » quand la boîte est lue.
+    expect(curseurs[0]).toBe(boite[1]!.receivedAt.toISOString());
+    expect(curseurs[1]).toBe(boite[2]!.receivedAt.toISOString());
+    expect(curseurs[2]).toBe(boite[3]!.receivedAt.toISOString());
+    expect(curseurs[3]).toBe(MAINTENANT.toISOString());
+    // Un cinquième passage ne ré-enregistre rien (idempotence).
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(etat.lignes).toHaveLength(5);
   });
 
   it("(a) fenêtre complète : le curseur avance comme avant", async () => {
