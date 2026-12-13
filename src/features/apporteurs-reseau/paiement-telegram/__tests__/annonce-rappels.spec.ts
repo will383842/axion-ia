@@ -370,6 +370,67 @@ describe("passerRappelsPaiements", () => {
     expect(h.envois).toHaveLength(1);
   });
 
+  it("rouvrir le suivi passe AVANT le plafond de rattrapages : la ligne payée est rouverte même au plafond", async () => {
+    for (let i = 0; i < 20; i++)
+      h.virements.push(virement({ numero: `AXI-APP-2026-01${String(i).padStart(2, "0")}` }));
+    h.virements.push(virement({ totalCents: 30000 }));
+    annoncee("2026-11-24T10:00:00Z", {
+      payeAt: new Date("2026-11-26T10:00:00Z"),
+      payeVia: "telegram",
+    });
+    const bilan = await passerRappelsPaiements(new Date("2026-12-01T07:00:00Z"));
+    expect(bilan.annonces).toBe(20);
+    expect(h.suivis.find((s) => s.autofactureNumero === NUM)).toMatchObject({
+      payeAt: null,
+      annonceAt: null,
+    });
+  });
+
+  it("total nul ou négatif : sauté sans consommer de tentative (40 lignes vides n'empêchent pas la suivante)", async () => {
+    for (let i = 0; i < 45; i++)
+      h.virements.push(
+        virement({
+          numero: `AXI-APP-2026-02${String(i).padStart(2, "0")}`,
+          totalCents: i % 2 ? 0 : -500,
+        }),
+      );
+    h.virements.push(virement());
+    const bilan = await passerRappelsPaiements(new Date("2026-12-01T07:00:00Z"));
+    expect(bilan.annonces).toBe(1);
+    expect(h.envois).toHaveLength(1);
+    expect(h.envois[0]!.texte).toContain(NUM);
+  });
+
+  it("après réouverture, l'annonce relit la source SANS montantCents : le montant réel, pas celui du passage", async () => {
+    h.virements.push(virement({ totalCents: 30000 }));
+    annoncee("2026-11-24T10:00:00Z", {
+      payeAt: new Date("2026-11-26T10:00:00Z"),
+      payeVia: "telegram",
+    });
+    // Entre la première lecture (passage) et la relecture (annonce), le reste à virer a changé.
+    h.apresLecture = async () => {
+      h.virements[0]!.totalCents = 20000;
+    };
+    await passerRappelsPaiements(new Date("2026-12-01T07:00:00Z"));
+    expect(h.lectures).toBe(2);
+    expect(h.envois).toHaveLength(1);
+    expect(h.envois[0]!.texte).toContain("200,00");
+    expect(h.envois[0]!.texte).not.toContain("300,00");
+  });
+
+  it("après réouverture, source vidée entre les deux lectures : aucune annonce", async () => {
+    h.virements.push(virement({ totalCents: 30000 }));
+    annoncee("2026-11-24T10:00:00Z", {
+      payeAt: new Date("2026-11-26T10:00:00Z"),
+      payeVia: "telegram",
+    });
+    h.apresLecture = async () => {
+      h.virements.length = 0;
+    };
+    await passerRappelsPaiements(new Date("2026-12-01T07:00:00Z"));
+    expect(h.envois).toHaveLength(0);
+  });
+
   it("autofacture versée (sortie des virements à faire) : rien", async () => {
     annoncee("2026-11-24T10:00:00Z", { payeAt: new Date("2026-11-26T10:00:00Z") });
     await passerRappelsPaiements(new Date("2026-12-26T07:00:00Z"));
@@ -397,7 +458,8 @@ describe("passerRappelsPaiements", () => {
     expect(h.envois).toHaveLength(0);
     // payeAt réécrit : une réouverture sur l'ancien T ne touche plus rien.
     expect(h.suivis[0]!.payeAt).toEqual(new Date("2026-12-01T06:59:00Z"));
-    expect(h.suivis[0]!.payeVia).toBe("console");
+    // Seul `payeAt` est réécrit : la trace du premier payeur reste.
+    expect(h.suivis[0]!.payeVia).toBe("telegram");
   });
 
   it("le plafond de tentatives (40) borne les essais quand Telegram est en panne", async () => {
