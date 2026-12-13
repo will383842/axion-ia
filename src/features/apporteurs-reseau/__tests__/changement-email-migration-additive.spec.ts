@@ -110,6 +110,10 @@ describe("la migration du changement d'adresse e-mail est additive", () => {
     )?.[1];
     expect(chiffre, "CHECK de chiffrement absent").toBeDefined();
     expect(chiffre).toContain('"efface_at" IS NOT NULL');
+    // Ligne effacée : les deux adresses ET leurs deux empreintes à NULL.
+    for (const col of ["ancien_email", "nouvel_email", "ancien_email_hash", "nouvel_email_hash"]) {
+      expect(chiffre, col).toContain(`"${col}" IS NULL`);
+    }
     expect(chiffre).toContain('"ancien_email" ~');
     expect(chiffre).toContain('"nouvel_email" ~');
     // Le même motif que le CHECK de l'IBAN : le FORMAT complet d'`encryptPii` v2, pas un simple préfixe.

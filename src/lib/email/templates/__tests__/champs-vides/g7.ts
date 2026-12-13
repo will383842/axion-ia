@@ -23,6 +23,6 @@ export const CHAMPS_VIDES_G7: readonly string[] = [
   // sans leur lien signé (ou, pour `change`, sans savoir quelle boîte les reçoit) plutôt que de partir sans bouton
   // ou de dire faux. Ne pas « corriger » : le gabarit doit lever.
   "apporteur-email-a-confirmer|vide|rendu-leve", // champ : lienConfirmerEmail
-  "apporteur-email-alerte-ancienne|vide|rendu-leve", // champ : lienOpposerEmail
-  "apporteur-email-change|vide|rendu-leve", // champs : pourAdresse, lienOpposerEmail
+  "apporteur-email-alerte-ancienne|vide|rendu-leve", // champs : lienOpposerEmail, nouveauMasque
+  "apporteur-email-change|vide|rendu-leve", // champs : pourAdresse, lienOpposerEmail, nouveauMasque
 ];

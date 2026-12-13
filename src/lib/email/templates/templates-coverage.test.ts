@@ -19,6 +19,7 @@ const PAYLOAD: Record<string, unknown> = {
   lienConfirmerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande/signature-a`,
   lienOpposerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande/signature-b`,
   pourAdresse: "ancienne",
+  nouveauMasque: "n***@exemple.invalid",
   contactName: "Jean Dupont",
   invoiceNumber: "F-2026-0001",
   amountTtc: "1 200,00 €",

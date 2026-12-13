@@ -60,6 +60,7 @@ const PAYLOAD: Record<string, unknown> = {
   lienConfirmerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande/signature-a`,
   lienOpposerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande/signature-b`,
   pourAdresse: "ancienne",
+  nouveauMasque: "n***@exemple.invalid",
   contactName: "Jean Dupont",
   stagiairePrenomNom: "Marie Leroy",
   destinataireNom: "Sophie Martin",

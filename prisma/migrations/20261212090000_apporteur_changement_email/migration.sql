@@ -57,14 +57,18 @@ ALTER TABLE "apporteur_changements_email" ADD CONSTRAINT "apporteur_changements_
 -- Une adresse n'est JAMAIS en clair : le FORMAT complet de `encryptPii` v2 (`iv:chiffré:tag` en hexadécimal) est exigé,
 -- un simple préfixe laisserait passer « enc:v2:jean@exemple.fr ». ⚠️ L'adresse de la fiche est en `enc:v1` : la
 -- copier telle quelle dans l'historique est REFUSÉ ; le code déchiffre puis rechiffre en v2 avec la donnée liée.
--- Seule exception : une ligne effacée (`efface_at` posé, adresses vidées par la neutralisation RGPD).
+-- Une ligne effacée (`efface_at` posé, neutralisation RGPD) a ses deux adresses ET leurs deux empreintes à NULL ;
+-- toute autre ligne porte les deux adresses au format v2.
 -- `COALESCE(..., false)` : une adresse NULL sans effacement ne passe pas (NULL ~ motif vaut NULL, pas faux).
 ALTER TABLE "apporteur_changements_email" ADD CONSTRAINT "apporteur_changements_email_chiffre" CHECK (
-  "efface_at" IS NOT NULL
-  OR (
-    COALESCE("ancien_email" ~ '^enc:v2:[0-9a-f]{24}:[0-9a-f]+:[0-9a-f]{32}$', false)
-    AND COALESCE("nouvel_email" ~ '^enc:v2:[0-9a-f]{24}:[0-9a-f]+:[0-9a-f]{32}$', false)
-  )
+  CASE
+    WHEN "efface_at" IS NOT NULL THEN
+      "ancien_email" IS NULL AND "nouvel_email" IS NULL
+      AND "ancien_email_hash" IS NULL AND "nouvel_email_hash" IS NULL
+    ELSE
+      COALESCE("ancien_email" ~ '^enc:v2:[0-9a-f]{24}:[0-9a-f]+:[0-9a-f]{32}$', false)
+      AND COALESCE("nouvel_email" ~ '^enc:v2:[0-9a-f]{24}:[0-9a-f]+:[0-9a-f]{32}$', false)
+  END
 );
 
 -- Une demande n'est jamais supprimée ni vidée d'un coup : preuve du changement (copie du modèle de l'IBAN).

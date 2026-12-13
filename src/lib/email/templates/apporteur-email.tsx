@@ -124,8 +124,12 @@ function prenomDe(p: Payload): string {
 }
 
 /** L'autre adresse, TOUJOURS masquée (même si une adresse entière arrive par erreur dans la charge). */
-function masque(v: unknown): string {
-  return masquerAdresse(typeof v === "string" ? v : "");
+function masque(v: unknown, gabarit: string): string {
+  // Pas de repli « *** » : un message qui dit « remplacer cette adresse par *** » dirait faux et ne servirait à rien.
+  if (typeof v !== "string" || !v.includes("@")) {
+    throw new Error(`${gabarit} : nouveauMasque (adresse masquée) requis`);
+  }
+  return masquerAdresse(v);
 }
 
 interface Props {
@@ -182,7 +186,7 @@ export function ApporteurEmailAlerteAncienneEmail({ locale, payload }: Props) {
     >
       <Text
         style={para}
-      >{`${salutation({ prenom: prenomDe(p) }, locale)} ${c.demande(masque(p.nouveauMasque))}`}</Text>
+      >{`${salutation({ prenom: prenomDe(p) }, locale)} ${c.demande(masque(p.nouveauMasque, "apporteur-email-alerte-ancienne"))}`}</Text>
       <Text style={para}>{c.cestVous}</Text>
     </EmailLayout>
   );
@@ -227,7 +231,9 @@ export function ApporteurEmailChangeEmail({ locale, payload }: Props) {
         sansReseauxSociaux
         signature="fondateur-court"
       >
-        <Text style={para}>{`${bonjour} ${c.ancienne(masque(p.nouveauMasque))}`}</Text>
+        <Text
+          style={para}
+        >{`${bonjour} ${c.ancienne(masque(p.nouveauMasque, "apporteur-email-change (ancienne)"))}`}</Text>
         <Text style={para}>{c.pasVousAncienne}</Text>
       </EmailLayout>
     );

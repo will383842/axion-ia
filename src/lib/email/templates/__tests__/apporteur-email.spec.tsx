@@ -183,6 +183,22 @@ describe("liens exigés et liste blanche", () => {
     ).rejects.toThrow(/pourAdresse/);
   });
 
+  it("alerte-ancienne et change (ancienne) : sans adresse masquée (avec « @ »), le rendu échoue, sans repli « *** »", async () => {
+    for (const nom of ["apporteur-email-alerte-ancienne", "apporteur-email-change"]) {
+      for (const v of [undefined, null, "", "***", 42]) {
+        await expect(rendu(nom, { ...CHARGE, nouveauMasque: v })).rejects.toThrow(/nouveauMasque/);
+      }
+    }
+    // la version « nouvelle » ne cite aucune adresse : elle n'en exige pas.
+    await expect(
+      rendu("apporteur-email-change", {
+        ...CHARGE,
+        pourAdresse: "nouvelle",
+        nouveauMasque: undefined,
+      }),
+    ).resolves.toBeDefined();
+  });
+
   it("les deux gabarits sans lien rendent même avec une charge vide", async () => {
     for (const nom of ["apporteur-email-deja-utilisee", "apporteur-email-demande-bloquee"]) {
       const r = await rendu(nom, {});
