@@ -8,6 +8,7 @@
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { fichesSitemapEquipe } from "@/lib/equipe/hub";
+import { precisionLieu } from "@/lib/equipe/departements";
 import { titreFiche } from "@/lib/equipe/reponse-courte";
 import { fichePublique } from "@/lib/equipe";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -47,6 +48,13 @@ export interface CollaborateurLlms {
 /** Nombre de personnes listées dans `llms.txt` (`llms-full.txt` les liste toutes). */
 export const MAX_COLLABORATEURS_LLMS_COURT = 30;
 
+/** « Camille, collaboratrice Axion-IA.com à Nantes (Loire-Atlantique, Pays de la Loire) » ; ville masquée : le département seul. */
+export function titreLlms(f: Parameters<typeof titreFiche>[0]): string {
+  const base = titreFiche(f);
+  const precision = f.ville ? precisionLieu(f.departement) : null;
+  return precision ? `${base} ${precision}` : base;
+}
+
 export async function collaborateursPourLlms(): Promise<CollaborateurLlms[]> {
   try {
     if (!(await interrupteurEquipeActif("equipe.llms_collaborateurs"))) return [];
@@ -60,7 +68,7 @@ export async function collaborateursPourLlms(): Promise<CollaborateurLlms[]> {
       lignes.push({
         slug: m.slug,
         prenom: publique.nom,
-        titre: titreFiche(publique),
+        titre: titreLlms(publique),
         genre:
           publique.accord === "f"
             ? "collaboratrice"

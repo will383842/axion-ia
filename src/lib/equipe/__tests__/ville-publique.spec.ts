@@ -72,12 +72,12 @@ describe("LIEU-1 : la ville n'apparaît que si la personne l'a choisie", () => {
     expect(JSON.stringify({ contenu, g })).not.toContain("Lyon");
   });
 
-  it("(2) apporteur avec choix et ville reconnue : « Lyon » sans « (69) »", () => {
+  it("(2) apporteur avec choix et ville reconnue : « Lyon » sans l'étiquette brute « Lyon (69) » (le département s'écrit en toutes lettres)", () => {
     const { fiche } = ficheDepuisMembre(membre({ afficherVille: true, citySlug: "lyon" }));
     expect(fiche.ville).toBe("Lyon");
     expect(
       JSON.stringify(ficheDepuisMembre(membre({ afficherVille: true, citySlug: "lyon" }))),
-    ).not.toContain("(69)");
+    ).not.toContain("Lyon (69)");
   });
 
   it("(3) partenaire sans choix : ville gardée, sans parenthèse", () => {

@@ -4,7 +4,12 @@
  * lien de `llms.txt` et `ogImageAlt`.
  */
 import type { ContenuV2 } from "./contenu";
-import { duDepartement, localiserDansDepartement } from "./departements";
+import {
+  duDepartement,
+  libelleLieuComplet,
+  localiserDansDepartement,
+  nomDepartementSansArticle,
+} from "./departements";
 import type { FichePublique } from "./types";
 
 type Lieu = Pick<FichePublique, "nom" | "accord" | "ville" | "departement">;
@@ -15,6 +20,27 @@ const PLAFOND_DEPUIS = 60;
 /** « à Lyon », « dans le Rhône », ou `null` si ni ville ni département connus. */
 export function lieuApres(f: Pick<Lieu, "ville" | "departement">): string | null {
   if (f.ville) return `à ${f.ville}`;
+  return localiserDansDepartement(f.departement);
+}
+
+/**
+ * Lieu enrichi, pour le `<title>` : « à Nantes, Loire-Atlantique » (ville affichée + département connu) ;
+ * sinon le lieu simple. Jamais la rue.
+ */
+export function lieuApresAvecDepartement(f: Pick<Lieu, "ville" | "departement">): string | null {
+  const dep = nomDepartementSansArticle(f.departement);
+  if (f.ville && dep && dep.toLowerCase() !== f.ville.trim().toLowerCase()) {
+    return `à ${f.ville}, ${dep}`;
+  }
+  return lieuApres(f);
+}
+
+/**
+ * Lieu complet, pour la méta description : « à Nantes, Loire-Atlantique (44), Pays de la Loire ».
+ * Ville masquée : le département seul (« dans la Loire-Atlantique »).
+ */
+export function lieuApresComplet(f: Pick<Lieu, "ville" | "departement">): string | null {
+  if (f.ville) return `à ${libelleLieuComplet(f.ville, f.departement)}`;
   return localiserDansDepartement(f.departement);
 }
 

@@ -1,0 +1,14 @@
+import { describe, expect, it } from "vitest";
+import { precisionLieu } from "@/lib/equipe/departements";
+import { titreLlms } from "../collaborateurs";
+
+const nantes = { nom: "Camille", accord: "f" as const, ville: "Nantes", departement: "44" };
+const masquee = { nom: "Camille", accord: "f" as const, departement: "44" };
+
+describe("llms.txt : lieu des collaborateurs", () => {
+  it("llms.txt : « (Loire-Atlantique, Pays de la Loire) » ; masquée : rien en plus", () => {
+    expect(titreLlms(nantes)).toMatch(/Nantes \(Loire-Atlantique, Pays de la Loire\)$/);
+    expect(titreLlms(masquee)).not.toContain("Pays de la Loire");
+    expect(precisionLieu("zz")).toBeNull();
+  });
+});

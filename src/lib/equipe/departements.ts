@@ -1,3 +1,5 @@
+import { REGIONS } from "@/content/regions";
+
 /**
  * Noms des départements français (module PUR), pour écrire « l'Isère » et jamais « département 38 ».
  * 101 entrées : métropole (Corse comprise) et outre-mer (971, 972, 973, 974, 976), les mêmes codes
@@ -137,4 +139,41 @@ export function duDepartement(code: string | null | undefined): string | null {
   if (/^le /.test(nom)) return `du ${nom.slice(3)}`;
   if (/^les /.test(nom)) return `des ${nom.slice(4)}`;
   return `de ${nom}`;
+}
+
+/** Nom d'un département sans article (« la Loire-Atlantique » → « Loire-Atlantique ») ; code inconnu : `null`. */
+export function nomDepartementSansArticle(code: string | null | undefined): string | null {
+  const nom = nomDepartement(code);
+  return nom ? nom.replace(/^(le |la |les |l')/, "") : null;
+}
+
+/** Nom de la région d'un code de département (« Pays de la Loire »), sinon `null` : jamais deviné. */
+export function nomRegionDuDepartement(code: string | null | undefined): string | null {
+  const c = (code ?? "").trim().toUpperCase();
+  if (nomDepartement(c) === null) return null;
+  const normal = /^\d$/.test(c) ? `0${c}` : c;
+  return REGIONS.find((r) => r.departements.includes(normal))?.nameFr ?? null;
+}
+
+/**
+ * Libellé visible d'un lieu : « Nantes, Loire-Atlantique (44), Pays de la Loire ». Département ou
+ * région inconnus : ils sont omis, jamais inventés. Jamais de rue. Ville égale au département
+ * (Paris) : « Paris (75), Île-de-France ».
+ */
+export function libelleLieuComplet(ville: string, departement: string | null | undefined): string {
+  const nom = nomDepartementSansArticle(departement);
+  if (!nom) return ville;
+  const code = (departement ?? "").trim().toUpperCase();
+  const region = nomRegionDuDepartement(departement);
+  const memeNom = nom.toLowerCase() === ville.trim().toLowerCase();
+  const tete = memeNom ? `${ville} (${code})` : `${ville}, ${nom} (${code})`;
+  return region ? `${tete}, ${region}` : tete;
+}
+
+/** « (Loire-Atlantique, Pays de la Loire) » pour `llms.txt` ; `null` si le département est inconnu. */
+export function precisionLieu(departement: string | null | undefined): string | null {
+  const nom = nomDepartementSansArticle(departement);
+  if (!nom) return null;
+  const region = nomRegionDuDepartement(departement);
+  return region ? `(${nom}, ${region})` : `(${nom})`;
 }

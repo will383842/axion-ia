@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   ev: { create: vi.fn() },
   ce: { createMany: vi.fn() },
   city: { findMany: vi.fn() },
+  geo: { findMany: vi.fn() },
   ap: { findUnique: vi.fn() },
   rate: vi.fn(),
   turnstile: vi.fn(),
@@ -28,6 +29,7 @@ vi.mock("@/lib/prisma", () => {
     teamMemberEvent: m.ev,
     consentEvent: m.ce,
     city: m.city,
+    communeGeo: m.geo,
     authorProfile: m.ap,
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
@@ -123,6 +125,7 @@ beforeEach(() => {
   m.ce.createMany.mockResolvedValue({ count: 3 });
   m.ap.findUnique.mockResolvedValue(null);
   m.city.findMany.mockResolvedValue([]);
+  m.geo.findMany.mockResolvedValue([]);
   m.traiter.mockResolvedValue({ ok: true });
   m.photo.mockResolvedValue({ ok: true, slug: "julie-annecy" });
   m.retirer.mockResolvedValue({ ok: true, slug: "julie" });
@@ -257,6 +260,39 @@ describe("soumettreQuestionnaire", () => {
       entree({ reponse: reponse({ commun: { ...reponse().commun, lieu: "Rhône" } }) }),
     );
     expect(m.tm.create.mock.calls[0]![0].data.slug).toBe("julie-rhone");
+  });
+  it("commune de moins de 5 000 habitants : retrouvée dans CommuneGeo (département, sans slug de ville)", async () => {
+    m.geo.findMany.mockResolvedValueOnce([
+      { nom: "Le Pin", departement: "44", latitude: 47.5123, longitude: -1.1987 },
+    ]);
+    const lieu = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "Le Pin");
+    expect(lieu).toMatchObject({
+      citySlug: null,
+      departmentCode: "44",
+      locationLabel: "Le Pin (44)",
+      latitude: 47.51,
+      longitude: -1.2,
+    });
+  });
+  it("homonymes (City ou CommuneGeo) : texte libre, département à préciser, rien d'inventé", async () => {
+    m.geo.findMany.mockResolvedValueOnce([
+      { nom: "Saint-Pierre", departement: "15", latitude: 1, longitude: 1 },
+      { nom: "Saint-Pierre", departement: "67", latitude: 2, longitude: 2 },
+    ]);
+    const a = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "Saint-Pierre");
+    expect(a).toMatchObject({
+      citySlug: null,
+      departmentCode: null,
+      locationLabel: "Saint-Pierre",
+      departementAPreciser: true,
+    });
+    m.city.findMany.mockResolvedValueOnce([
+      { slug: "a", name: "Aigues", departmentCode: "30", latitude: 1, longitude: 1 },
+      { slug: "b", name: "Aigues", departmentCode: "11", latitude: 1, longitude: 1 },
+    ]);
+    const b = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "Aigues");
+    expect(b.departmentCode).toBeNull();
+    expect(b.departementAPreciser).toBe(true);
   });
   it("trace un consentement par case cochée (photo, LinkedIn)", async () => {
     await soumettreQuestionnaire(

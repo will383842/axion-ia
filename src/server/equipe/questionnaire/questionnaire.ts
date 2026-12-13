@@ -127,6 +127,7 @@ export type Tx = Pick<
   | "teamQuestionnaireSubmission"
   | "consentEvent"
   | "city"
+  | "communeGeo"
   | "authorProfile"
 >;
 
@@ -140,10 +141,22 @@ export interface Lieu {
   locationLabel: string;
   latitude: number | null;
   longitude: number | null;
+  /** Nom de la commune reconnue (table `City` ou `CommuneGeo`) ; jamais écrit en base. */
+  communeNom?: string;
+  /** Plusieurs communes portent ce nom : texte libre gardé, département à préciser, rien d'inventé. Jamais écrit en base. */
+  departementAPreciser?: boolean;
 }
 
-/** Ville ou département reconnus par leur nom ; sinon libellé seul, sans coordonnées (jamais d'adresse). */
-export async function resoudreLieu(tx: Tx, saisie: string, masquerVille = false): Promise<Lieu> {
+/**
+ * Ville ou département reconnus par leur nom ; sinon libellé seul, sans coordonnées (jamais d'adresse).
+ * Ordre : `City` (communes de 5 000 habitants et plus), puis `CommuneGeo` (toutes les communes), puis
+ * les départements. Homonymes : texte libre et `departementAPreciser`, jamais un département choisi au hasard.
+ */
+export async function resoudreLieu(
+  tx: Tx,
+  saisie: string,
+  masquerVille = false,
+): Promise<Lieu> {
   const libre: Lieu = {
     citySlug: null,
     departmentCode: null,
@@ -181,9 +194,27 @@ export async function resoudreLieu(tx: Tx, saisie: string, masquerVille = false)
       locationLabel: `${v.name} (${v.departmentCode})`,
       latitude: arrondi2(v.latitude),
       longitude: arrondi2(v.longitude),
+      communeNom: v.name,
     };
   }
-  if (villes.length > 1) return libre;
+  if (villes.length > 1) return { ...libre, departementAPreciser: true };
+  const communes = await tx.communeGeo.findMany({
+    where: { nom: { equals: saisie, mode: "insensitive" } },
+    select: { nom: true, departement: true, latitude: true, longitude: true },
+    take: 2,
+  });
+  if (communes.length === 1) {
+    const c = communes[0]!;
+    return {
+      citySlug: null,
+      departmentCode: c.departement,
+      locationLabel: `${c.nom} (${c.departement})`,
+      latitude: arrondi2(c.latitude),
+      longitude: arrondi2(c.longitude),
+      communeNom: c.nom,
+    };
+  }
+  if (communes.length > 1) return { ...libre, departementAPreciser: true };
   const dep = await tx.city.findMany({
     where: { departmentName: { equals: saisie, mode: "insensitive" } },
     select: { departmentName: true, departmentCode: true, latitude: true, longitude: true },
@@ -328,7 +359,11 @@ export async function soumettreQuestionnaire(
       let slug = existant?.slug ?? "";
       if (!existant || !publiee) {
         // G7 : une fiche d'apporteur dont la ville n'est pas affichée n'enregistre que le centre du département.
-        const lieu = await resoudreLieu(
+        const {
+          communeNom,
+          departementAPreciser: _aPreciser,
+          ...lieu
+        } = await resoudreLieu(
           tx,
           v.commun.lieu,
           (existant?.category ?? invite.category) === "apporteur" && !existant?.afficherVille,
@@ -364,7 +399,7 @@ export async function soumettreQuestionnaire(
           });
           if (r.count !== 1) throw new Abandon("neutre");
         } else {
-          const villeDuLieu = lieu.citySlug ? lieu.locationLabel.replace(/\s*\(.*\)$/, "") : null;
+          const villeDuLieu = communeNom ?? null;
           const nouveauSlug = await premierSlugLibre(
             tx,
             racineSlugPage(v.commun.prenom, {

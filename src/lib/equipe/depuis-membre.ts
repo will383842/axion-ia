@@ -21,7 +21,14 @@ import type {
 import { MODELE_NEUTRE, remplirPrenom, type ModeleCategorie } from "./modeles-categorie";
 import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
-import { altPortrait, lieuApres, reponseCourte, titreFiche } from "./reponse-courte";
+import {
+  altPortrait,
+  lieuApres,
+  lieuApresAvecDepartement,
+  lieuApresComplet,
+  reponseCourte,
+  titreFiche,
+} from "./reponse-courte";
 import { jetonDeUrl } from "@/server/equipe/photo-variantes";
 import { categorieAUnModele, categoriePublique } from "./depuis-membre-categorie";
 import { estLieuPropre, estTextePropre, fichePublique } from "./regles";
@@ -62,32 +69,53 @@ const MARQUE = "Axion-IA.com";
  * (« {Prénom}, collaboratrice à {Ville} »). Titre absolu : la route n'ajoute aucun suffixe.
  */
 export function titreFicheV2(f: Parameters<typeof titreFiche>[0]): string {
-  const h1 = titreFiche(f);
-  if (h1.length <= TITRE_MAX) return h1;
-  return h1.replace(` ${MARQUE}`, "");
+  const sansMarque = (t: string) => t.replace(` ${MARQUE}`, "");
+  const simple = titreFiche(f);
+  // Avec le département quand il tient (« … à Nantes, Loire-Atlantique »), jamais coupé au milieu d'un mot.
+  const enrichi = (() => {
+    const lieu = lieuApresAvecDepartement(f);
+    const base = lieuApres(f);
+    return lieu && base && lieu !== base ? simple.replace(base, lieu) : simple;
+  })();
+  for (const t of [enrichi, sansMarque(enrichi)]) if (t.length <= TITRE_MAX) return t;
+  if (simple.length <= TITRE_MAX) return simple;
+  return sansMarque(simple);
 }
 
 /**
- * Méta description d'une fiche v2 (155 caractères au plus) ; au-delà, sans « et comment joindre
- * Axion-IA.com ». Accord neutre : « du réseau des collaborateurs d'Axion-IA.com ».
+ * Méta description d'une fiche v2 (155 caractères au plus, jamais coupée au milieu d'un mot) : le lieu
+ * y est complet (« à Nantes, Loire-Atlantique (44), Pays de la Loire ») ; trop long, on retire d'abord
+ * la région, puis le département, puis « et comment joindre Axion-IA.com ». Accord neutre :
+ * « du réseau des collaborateurs d'Axion-IA.com ».
  */
 export function metaFicheV2(f: Parameters<typeof titreFiche>[0]): string {
-  const lieu = lieuApres(f);
-  const pos = lieu ? ` ${lieu}` : "";
-  const tete =
-    f.accord === "f"
-      ? `${f.nom}, collaboratrice du réseau ${MARQUE}${pos}`
-      : f.accord === "m"
-        ? `${f.nom}, collaborateur du réseau ${MARQUE}${pos}`
-        : `${f.nom}, du réseau des collaborateurs d'${MARQUE}${pos}`;
   const secteurs =
     f.accord === "f"
       ? "les secteurs qu'elle connaît"
       : f.accord === "m"
         ? "les secteurs qu'il connaît"
         : "ses secteurs";
-  const complet = `${tete} : son parcours, ${secteurs} et comment joindre ${MARQUE}.`;
-  return complet.length <= META_MAX ? complet : `${tete} : son parcours, ${secteurs}.`;
+  const construire = (lieu: string | null) => {
+    const pos = lieu ? ` ${lieu}` : "";
+    const tete =
+      f.accord === "f"
+        ? `${f.nom}, collaboratrice du réseau ${MARQUE}${pos}`
+        : f.accord === "m"
+          ? `${f.nom}, collaborateur du réseau ${MARQUE}${pos}`
+          : `${f.nom}, du réseau des collaborateurs d'${MARQUE}${pos}`;
+    return [
+      `${tete} : son parcours, ${secteurs} et comment joindre ${MARQUE}.`,
+      `${tete} : son parcours, ${secteurs}.`,
+    ];
+  };
+  const niveaux = [lieuApresComplet(f), lieuApresAvecDepartement(f), lieuApres(f)].filter(
+    (l, i, tous) => tous.indexOf(l) === i,
+  );
+  for (const lieu of niveaux) {
+    const ok = construire(lieu).find((t) => t.length <= META_MAX);
+    if (ok) return ok;
+  }
+  return construire(lieuApres(f))[1]!;
 }
 
 function nombreDeMots(t: string): number {
