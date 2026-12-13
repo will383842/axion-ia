@@ -360,6 +360,39 @@ jamais un `DELETE`. Les colonnes ne se suppriment pas (elles portent des dates d
 - **Allumé** : le corps v2 `{ schema: 2, code, version, sha256Texte, contenu }` est validé (schéma strict de `contenu-livre.ts`, total ≤ 60 000 caractères sinon 400, empreinte, mots interdits sur tous les textes sauf `chiffres[].valeur`) puis rendu par `guide-livre-pdf`. Corps limité à 160 Ko.
 - **Retour arrière** : éteindre l'interrupteur. À déclarer dans `coolify-drapeau.yml` avant l'allumage (fichier hors périmètre du lot L2).
 
+## `CONTACTS_REPONSES_RECUES_ENABLED` — réponses des contacts du site (lot L5b, échanges console)
+
+Lu par le **worker** seulement (cible `worker` dans `coolify-drapeau.yml`, scope RUN), **éteint par défaut** :
+valeur exactement `true` pour allumer. Absent ou autre valeur : le job `contacts-reponses-entrantes`
+(file `apporteur-crons`, minutes 11/26/41/56) se tait, **sans appel Zoho ni lecture de base**.
+
+**Ce qu'il fait.** Relève la boîte Zoho `contact@axion-ia.com` (et le dossier « Spam », pour les seuls
+expéditeurs reconnus) et range chaque réponse d'une personne sur la fiche de SA demande : par l'en-tête
+`In-Reply-To` / `References` = `<reponse-<id>@axion-ia.com>` (lot L4f), sinon par adresse exacte (la demande
+la plus récente, non apporteur, antérieure au message). Le **texte entier** est gardé, chiffré
+(`encryptPii`), 20 000 caractères au plus, jamais le HTML, pièces jointes non copiées. La fiche montre le fil.
+Aucune alerte Telegram (lot L5c). Aucune suppression automatique : revue à 3 ans, par Will.
+
+**Avant d'allumer.**
+
+1. Les lots L5a (colonnes de `submission_inbound_replies`) et L5b en ligne **sur l'app ET le worker** ;
+   `prisma migrate status` dans le conteneur app doit dire que la migration L5a est passée.
+2. Idéalement `REPONSES_ENTETES_FIL=true` (lot L4f) allumé avant, pour que les réponses futures portent leur
+   en-tête ; sans lui, seul le rattachement par adresse exacte fonctionne.
+3. Le jeton Zoho doit avoir la portée `ZohoMail.messages.READ` sur la route « contenu » (non vérifiée en
+   production au moment de la livraison). Sinon le relevé garde l'**extrait seul** et le compte rendu le compte
+   (`sansCorps`).
+4. La clé `PII_ENCRYPTION_KEY` doit être posée sur le worker : sans elle le relevé **refuse** de garder le texte.
+5. Rattrapage : le premier passage remonte **30 jours** (la réponse du 11/12 y est comprise si le relevé est
+   allumé avant le 10/01/2027).
+
+**Si une migration n'est pas passée** (worker arrivé avant l'app) : le relevé s'arrête, curseur intact, et
+reprend tout seul (`P2021` / `P2022`).
+
+**Retour arrière.** Retirer la variable ou la passer à autre chose que `true` ; ce qui a été rangé reste (suit la
+fiche, `Supprimer définitivement` l'emporte par cascade). À noter dans le registre des interrupteurs de Will
+(`_INTERRUPTEURS-2026-12-05/REGISTRE-INTERRUPTEURS.md`, hors dépôt) : `CONTACTS_REPONSES_RECUES_ENABLED`, worker, éteint.
+
 ## `APPORTEURS_KBIS_AUTO` — demande de Kbis automatique + relance J+7 (chantier #39, PR 4)
 
 ⚠️ Contrairement aux interrupteurs ci-dessus, celui-ci se lit dans le **worker** (conteneur worker,

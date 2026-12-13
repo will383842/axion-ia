@@ -26,6 +26,10 @@
  *   · `emails-zoho-envoyes` (toutes les 15 minutes, décalé, 2026-12) — relève le dossier « Envoyés »
  *     de Zoho : un e-mail écrit à la main à une personne connue apparaît dans l'historique de sa
  *     fiche (`features/admin-emails/zoho-envoyes/passage.ts`). ÉTEINT par défaut (`ZOHO_ENVOYES_SYNC`).
+ *   · `contacts-reponses-entrantes` (toutes les 15 minutes, :11/:26/:41/:56, lot L5b, 2026-12) — relève dans la
+ *     boîte Zoho les réponses des CONTACTS du site à nos e-mails, rangées dans le fil de leur demande
+ *     (`features/admin-submissions/reponses-entrantes-contact.ts`). ÉTEINT par défaut
+ *     (`CONTACTS_REPONSES_RECUES_ENABLED`).
  *   · `reseau-quotidien` (07:00 UTC, 2026-10-05) — démarrage manuel du réseau :
  *     confirmations réputées acquises, fins de protection, commissions,
  *     vigilance, « commande signée » (`features/apporteurs-reseau/passage-quotidien.ts`).
@@ -59,6 +63,7 @@ const NOMS_PAR_TYPE: Record<ApporteurCronJobType, true> = {
   "reseau-facturation": true,
   "releve-mensuel": true,
   "emails-zoho-envoyes": true,
+  "contacts-reponses-entrantes": true,
   "demandes-reprise": true,
   "demandes-pages": true,
   "contact-auto": true,
@@ -85,6 +90,10 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
   }
   if (est("emails-zoho-envoyes")) {
     await passerEnvoyes();
+    return;
+  }
+  if (est("contacts-reponses-entrantes")) {
+    await passerContacts();
     return;
   }
   if (est("demandes-reprise")) {
@@ -389,6 +398,25 @@ async function passerEnvoyes(): Promise<void> {
   if (r.enregistres > 0 || r.erreurs > 0) {
     console.warn(
       `[zoho-envoyes] ${r.enregistres} e-mail(s) manuel(s) rattaché(s) sur ${r.lus} lu(s)` +
+        (r.erreurs > 0 ? ` — ${r.erreurs} erreur(s), reprises au passage suivant` : ""),
+    );
+  }
+}
+
+/**
+ * Réponses des contacts du site (lot L5b, 2026-12) : relevé de la boîte Zoho, rangé dans le fil de la
+ * demande. Éteint par `CONTACTS_REPONSES_RECUES_ENABLED` (le passage se tait alors, sans appel réseau).
+ * Le compte rendu ne porte ni adresse, ni objet, ni texte : des nombres seulement.
+ */
+async function passerContacts(): Promise<void> {
+  const { passerReponsesContacts } =
+    await import("@/features/admin-submissions/reponses-entrantes-contact");
+  const r = await passerReponsesContacts();
+  if (r.suspendu) return; // déjà dit par le passage lui-même
+  const { humaines, automatiques } = r.enregistrees;
+  if (humaines + automatiques > 0 || r.erreurs > 0) {
+    console.warn(
+      `[contacts-reponses] ${humaines} réponse(s), ${automatiques} réponse(s) automatique(s), sur ${r.lus} message(s) lu(s)` +
         (r.erreurs > 0 ? ` — ${r.erreurs} erreur(s), reprises au passage suivant` : ""),
     );
   }

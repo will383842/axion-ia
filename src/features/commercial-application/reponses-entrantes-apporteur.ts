@@ -67,6 +67,7 @@ import {
   type MessageZoho,
 } from "@/server/zoho-mail/client";
 import { enregistrerMessagesApporteurs } from "@/features/apporteurs-reseau/messages-recus";
+import { reponseRevientAuxContacts } from "./reponse-laissee-aux-contacts";
 import { GABARIT_INVITATION } from "./relance-invitation-etat";
 
 /** Retire les relances d'attente d'une adresse (`annulerRelancesLeadApporteur`). */
@@ -367,6 +368,11 @@ export async function passerReponsesEntrantes(
       } catch {
         entetes = null; // l'objet seul décidera
       }
+      // Lot L5b (critique C18) : le message répond à une de NOS réponses « contact » (en-tête
+      // `<reponse-<id>@axion-ia.com>` d'une demande qui n'est pas celle d'un apporteur) : il revient
+      // au relevé des contacts, qui le range sur la bonne fiche. Sans effet tant que
+      // `CONTACTS_REPONSES_RECUES_ENABLED` n'est pas « true » (aucune lecture de base).
+      if (await reponseRevientAuxContacts(entetes)) continue;
       const objet = objetEnregistre(m.subject);
       const auto = estReponseAutomatique({ entetes, objet });
       const internetMessageId = entetes?.["message-id"]?.[0]?.trim().slice(0, 500) || null;
