@@ -67,6 +67,7 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
         const echeance = echeancePaiement(v.emissionAt, v.paiementIntegralAt);
         const prenomInitiale = prenomEtInitialeDepuisNomComplet(v.apporteur);
         let ligne = suivis.get(v.numero);
+        let rouvert = false;
         // Un numéro encore dans `lireVirementsAFaire` alors que `payeAt` est posé : suspension levée après un
         // versement partiel. Le suivi est rouvert et le rattrapage réannonce le complément.
         if (ligne?.payeAt) {
@@ -74,13 +75,16 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
           // annoncé ici (pas d'annonce pour une autofacture soldée, pas de doublon entre deux passages).
           if (!(await rouvrirSuivi(v.numero, ligne.payeAt))) continue;
           ligne = undefined;
+          rouvert = true;
         }
         if (!ligne?.annonceAt) {
           // Rattrapage : jamais annoncée (envoi raté, interrupteur allumé après coup).
           if (bilan.annonces >= MAX_RATTRAPAGES || tentatives >= MAX_TENTATIVES) continue;
           tentatives += 1;
+          // Après une réouverture, le montant lu avant est peut-être périmé : sans `montantCents`, l'annonce
+          // relit la source (`montantAVirer`) et ne part pas si le numéro n'est plus à virer.
           const poste = await annoncerAVirer({
-            montantCents: v.totalCents,
+            ...(rouvert ? {} : { montantCents: v.totalCents }),
             apporteurId: v.apporteurId,
             numero: v.numero,
             echeance,

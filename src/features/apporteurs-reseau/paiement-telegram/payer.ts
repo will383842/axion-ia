@@ -331,8 +331,24 @@ export async function traiterReponse(
       supprime = false; // supprimerMessage ne lève pas ; garde-fou
     }
   }
-  if (!jetonUtilisable(jeton, "fin4", ctx.now) || jeton.telegramUserId !== ctx.fromId) return;
-  if (!(await consommerJeton(empreinteDuJeton(cle), ctx.now))) return;
+  const refuserSiVisible = async () => {
+    if (supprime) return;
+    try {
+      await envoyerAvecBoutons({
+        texte: "Supprime ton message : il peut contenir les 4 caractères du compte.",
+      });
+    } catch {
+      // best effort
+    }
+  };
+  if (!jetonUtilisable(jeton, "fin4", ctx.now) || jeton.telegramUserId !== ctx.fromId) {
+    await refuserSiVisible();
+    return;
+  }
+  if (!(await consommerJeton(empreinteDuJeton(cle), ctx.now))) {
+    await refuserSiVisible();
+    return;
+  }
   await supprimerMessage(rep.repondAMessageId);
   // Les 4 caractères restent lisibles dans le salon : on n'enregistre RIEN, ni ne les valide.
   if (!supprime) {

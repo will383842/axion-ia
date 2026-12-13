@@ -217,6 +217,14 @@ describe("les 4 caractères tapés sont toujours supprimés", () => {
     expect(h.traiterReponse).not.toHaveBeenCalled();
   });
 
+  it("suppression impossible + auteur hors liste : « Supprime ton message » est envoyé", async () => {
+    h.lireJeton.mockResolvedValue({ action: "fin4" });
+    h.supprimerMessage.mockResolvedValue({ ok: false });
+    await appeler(requete(reponse({ from: 222, update: 61 })));
+    expect(h.traiterReponse).not.toHaveBeenCalled();
+    expect(JSON.stringify(h.envoyerAvecBoutons.mock.calls)).toContain("Supprime ton message");
+  });
+
   it("administrateur inactif : la réponse fin4 est quand même supprimée", async () => {
     h.lireJeton.mockResolvedValue({ action: "fin4" });
     h.adminUser.mockResolvedValue({ status: "disabled", role: "admin", name: "W" });

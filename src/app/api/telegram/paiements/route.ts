@@ -96,6 +96,8 @@ export async function POST(req: NextRequest): Promise<Response> {
   ) {
     return new Response("unauthorized", { status: 401 });
   }
+  // Message à refuser si la suppression a échoué et que le traitement s'arrête en erreur.
+  let aRefuser: number | null = null;
   // 2. Interrupteur.
   if (process.env.APPORTEUR_PAIEMENT_TELEGRAM_BOUTON_ENABLED !== "true") return neutre();
 
@@ -136,6 +138,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       }
       if (lectureEnPanne || jeton?.action === "fin4") {
         dejaSupprime = (await supprimerMessage(evt.messageId)).ok;
+        if (!dejaSupprime) aRefuser = evt.messageId;
       } else {
         autreReponse = true;
       }
@@ -143,7 +146,11 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     // 5. Liste blanche des identifiants Telegram.
     const adminId = lireAdmins(process.env.APPORTEUR_PAIEMENT_TELEGRAM_ADMINS).get(evt.fromId);
-    if (!adminId) return neutre();
+    if (!adminId) {
+      aRefuser = null;
+      if (dejaSupprime === false) await refuserLeMessage(evt.messageId);
+      return neutre();
+    }
 
     // Réponse à un AUTRE message du bot pendant une saisie en attente : elle pourrait porter les 4 caractères.
     if (autreReponse && evt.type === "reponse" && (await saisieAttend(evt.fromId))) {
@@ -163,8 +170,11 @@ export async function POST(req: NextRequest): Promise<Response> {
       where: { id: adminId },
       select: { status: true, role: true, name: true },
     });
-    if (!admin || admin.status !== "active" || !peutEngager(admin.role, "facturer"))
+    if (!admin || admin.status !== "active" || !peutEngager(admin.role, "facturer")) {
+      aRefuser = null;
+      if (dejaSupprime === false) await refuserLeMessage(evt.messageId);
       return neutre();
+    }
 
     const ctx = {
       fromId: evt.fromId,
@@ -190,6 +200,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     Sentry.captureException(erreurNeutre(err, "telegram-paiements"), {
       tags: { route: "telegram-paiements" },
     });
+    // Le message des 4 caractères n'a pas pu être supprimé et le traitement s'est arrêté (base en panne…).
+    if (aRefuser !== null) await refuserLeMessage(aRefuser);
   }
   return neutre();
 }
