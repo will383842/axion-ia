@@ -5,7 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => {
   const s = {
@@ -128,6 +128,7 @@ vi.mock("@/server/notifications/channels/telegram-reponse", () => ({
   },
 }));
 
+import { prisma } from "@/lib/prisma";
 import { POST } from "../../../../app/api/telegram/paiements/route";
 import { annoncerAVirer } from "../annonce";
 import { lirePayesViaTelegram } from "../suivi";
@@ -281,20 +282,58 @@ describe("paiement Telegram : bout en bout", () => {
     expect(h.s.suivis.find((l) => l.autofactureNumero === NUM)!.payeVia).toBeNull();
   });
 
-  it("double clic sur « Oui » : un seul marquerVerse", async () => {
+  it("double clic sur « Oui » avant la saisie : une seule demande, puis un seul marquerVerse", async () => {
     const payer = await annoncer();
-    const demande = await jusqueALaSaisie(payer);
+    await clic(payer);
+    const oui = h.s.envoyes.at(-1)!.boutons![0]![0]!.callbackData!;
+    expect(oui).toMatch(/^o:/);
+    await clic(oui);
+    await clic(oui);
+    expect(h.s.forceReply).toHaveLength(1);
+    const demande = h.s.forceReply[0]!.messageId;
     await reponse("ab12", demande, 901);
     // Même réponse rejouée (autre update_id) : le jeton de saisie est consommé.
     await reponse("ab12", demande, 902);
+    expect(h.s.forceReply).toHaveLength(1);
     expect(h.marquerVerse).toHaveBeenCalledTimes(1);
-    // Double clic sur « Oui » (même jeton) : pas de seconde demande.
-    const oui = h.s.envoyes.find((e) => e.boutons?.[0]?.[0]?.callbackData?.startsWith("o:"))!
-      .boutons![0]![0]!.callbackData!;
-    const avant = h.s.forceReply.length;
-    await clic(oui);
-    expect(h.s.forceReply.length).toBe(avant);
-    expect(h.marquerVerse).toHaveBeenCalledTimes(1);
+  });
+
+  describe("pastille : lirePayesViaTelegram", () => {
+    const AUTRE = "AXI-APP-2026-0050";
+    afterEach(() => vi.restoreAllMocks());
+
+    it("table absente (P2021) : ensemble vide, sans exception", async () => {
+      vi.spyOn(prisma.apporteurPaiementTelegram, "findMany").mockRejectedValueOnce({
+        code: "P2021",
+      } as never);
+      const r = await lirePayesViaTelegram([NUM]);
+      expect(r.size).toBe(0);
+    });
+
+    it("autre erreur : relancée, jamais avalée", async () => {
+      vi.spyOn(prisma.apporteurPaiementTelegram, "findMany").mockRejectedValueOnce({
+        code: "P1001",
+      } as never);
+      await expect(lirePayesViaTelegram([NUM])).rejects.toMatchObject({ code: "P1001" });
+    });
+
+    it("une ligne payeVia « console » reste SANS pastille", async () => {
+      h.s.suivis.push({
+        autofactureNumero: AUTRE,
+        payeVia: "console",
+        payeAt: new Date("2026-12-01T10:00:00Z"),
+      });
+      expect((await lirePayesViaTelegram([AUTRE])).size).toBe(0);
+    });
+
+    it("une seule requête pour plusieurs numéros, doublon compris", async () => {
+      const espion = vi.spyOn(prisma.apporteurPaiementTelegram, "findMany");
+      await lirePayesViaTelegram([NUM, AUTRE, NUM]);
+      expect(espion).toHaveBeenCalledTimes(1);
+      const where = (espion.mock.calls[0]![0] as { where: { autofactureNumero: { in: string[] } } })
+        .where;
+      expect(where.autofactureNumero.in).toEqual([NUM, AUTRE]);
+    });
   });
 
   it("jeton expiré : refusé, aucun virement enregistré", async () => {

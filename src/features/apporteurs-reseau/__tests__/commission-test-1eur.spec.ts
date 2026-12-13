@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({
   activityCreate: vi.fn(),
   demanderVigilance: vi.fn(),
   statutVigilance: { statut: "due" as "due" | "en_attente_vigilance", demander: false },
+  findMany: vi.fn(async (..._a: unknown[]) => [] as unknown[]),
   del: vi.fn(),
   delMany: vi.fn(),
 }));
@@ -21,7 +22,10 @@ vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    apporteurReseau: { findUnique: async () => h.apporteur, findMany: async () => [] },
+    apporteurReseau: {
+      findUnique: async () => h.apporteur,
+      findMany: (a: unknown) => h.findMany(a),
+    },
     commissionApporteur: {
       findFirst: async () => h.existante,
       create: async (a: unknown) => {
@@ -41,7 +45,7 @@ vi.mock("../commissions", () => ({
 }));
 
 import { creerCommissionTestAction } from "../actions-commission-test";
-import { factureIdDeTest } from "../commission-test";
+import { factureIdDeTest, lireApporteursSignes } from "../commission-test";
 
 const APP = "11111111-1111-4111-8111-111111111111";
 const fd = (o: Record<string, string> = { apporteurId: APP, confirmer: "oui" }) => {
@@ -120,6 +124,17 @@ describe("commission de test 1 €", () => {
     });
   });
 
+  it("la liste déroulante ne propose que les contrats signés des DEUX côtés", async () => {
+    await lireApporteursSignes();
+    const where = (h.findMany.mock.calls[0]![0] as { where: Record<string, unknown> }).where;
+    expect(where).toMatchObject({
+      statut: "signe",
+      resilieAt: null,
+      signeParApporteurAt: { not: null },
+      signeParSocieteAt: { not: null },
+    });
+  });
+
   it("apporteur qui n'a pas signé lui-même (signeParApporteurAt absent) : refusé", async () => {
     h.apporteur = { ...h.apporteur, signeParApporteurAt: null };
     const r = await creerCommissionTestAction(INIT, fd());
@@ -135,7 +150,8 @@ describe("commission de test 1 €", () => {
     expect(h.create).toHaveBeenCalledTimes(1);
     const Sentry = await import("@sentry/nextjs");
     expect(Sentry.captureException).toHaveBeenCalledTimes(1);
-    expect(JSON.stringify(vi.mocked(Sentry.captureException).mock.calls)).not.toMatch(/Dupont/);
+    const e = vi.mocked(Sentry.captureException).mock.calls[0]![0] as Error;
+    expect(`${e.message} ${e.stack}`).not.toMatch(/Dupont/);
   });
 
   it("vigilance : statut rendu par statutApresVigilance, demande de pièces après l'écriture", async () => {

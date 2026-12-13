@@ -58,7 +58,12 @@ export function factureIdDeTest(apporteurId: string): string {
 /** Les apporteurs au contrat signé en cours, pour la liste déroulante. */
 export async function lireApporteursSignes(): Promise<Array<{ id: string; libelle: string }>> {
   const lus = await prisma.apporteurReseau.findMany({
-    where: { statut: "signe", resilieAt: null },
+    where: {
+      statut: "signe",
+      resilieAt: null,
+      signeParApporteurAt: { not: null },
+      signeParSocieteAt: { not: null },
+    },
     select: { id: true, prenom: true, nom: true, denomination: true },
     orderBy: { creeAt: "asc" },
     take: 300,

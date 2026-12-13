@@ -90,7 +90,7 @@ Absent = éteint pour chaque interrupteur : seule la valeur exacte `true` allume
 node scripts/telegram-paiements-webhook.ts            # pose le webhook
 node scripts/telegram-paiements-webhook.ts --info     # état du webhook
 node scripts/telegram-paiements-webhook.ts --retirer  # retire le webhook
-node scripts/telegram-paiements-webhook.ts --purger   # purge les mises à jour en attente
+node scripts/telegram-paiements-webhook.ts --purger   # s'ajoute à la pose du webhook ou à --retirer ; jette aussi les mises à jour en attente ; employé seul il repose le webhook
 ```
 
 **Supergroupe.** Quand le bot est promu administrateur du groupe, Telegram convertit le groupe en supergroupe et son identifiant change : relever le nouvel identifiant, mettre à jour `TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS`, redémarrer, puis vérifier avec `--info`. Tant que l'identifiant est ancien, le webhook ignore le salon.
