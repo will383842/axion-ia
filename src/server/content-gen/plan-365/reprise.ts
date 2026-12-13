@@ -225,10 +225,13 @@ export interface ResumeEtatPlan {
   readonly bloques: number;
   /** Jobs en attente de reprise automatique. */
   readonly enReprise: number;
+  /** Présent seulement si la file de relecture globale a atteint le plafond (alerte, sans arrêt). */
+  readonly fileRelectureTotale?: number;
 }
 
 export function resumeVide(r: ResumeEtatPlan): boolean {
-  return r.reportes === 0 && r.perimes === 0 && r.bloques === 0 && r.enReprise === 0;
+  return r.reportes === 0 && r.perimes === 0 && r.bloques === 0 && r.enReprise === 0 &&
+    r.fileRelectureTotale === undefined;
 }
 
 /**
@@ -237,5 +240,5 @@ export function resumeVide(r: ResumeEtatPlan): boolean {
  * Reportés et en reprise bougent à chaque tick : ils ne relancent jamais l'alerte.
  */
 export function signatureEtat(jour: string, r: ResumeEtatPlan): string {
-  return `${jour}|${r.perimes}|${r.bloques}`;
+  return `${jour}|${r.perimes}|${r.bloques}|${r.fileRelectureTotale === undefined ? "" : "file"}`;
 }

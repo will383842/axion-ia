@@ -44,6 +44,7 @@ function ports(over: Partial<PortsPlan365> & { now?: string; faits?: string[] } 
     env: { CONTENT_PLAN_365: "true" },
     maintenant: () => new Date(over.now ?? "2026-12-10T10:00:00Z"),
     compterEnAttenteRelecture: async () => 0,
+    compterFileRelectureTotale: async () => 0,
     compterPlanCreesDepuis: async () => enfiles.length,
     identifiantsDejaEnfiles: async () => new Set([...faits, ...enfiles]),
     prendreVerrouJour: async () => true,
@@ -121,6 +122,25 @@ describe("tickPlan365", () => {
     const { p } = ports({ compterEnAttenteRelecture: async () => 10, enfiler });
     expect((await tickPlan365(p, PLAN, 3)).issue).toBe("file_relecture_pleine");
     expect(enfiler).not.toHaveBeenCalled();
+  });
+
+  it("10 jobs hors plan en attente : le tick enfile et une seule alerte « file » part", async () => {
+    const alertes: Array<{ signature: string; fileRelectureTotale?: number }> = [];
+    let derniere: string | null = null;
+    const enfiler = vi.fn(async () => "enfile" as const);
+    const { p } = ports({
+      compterFileRelectureTotale: async () => 10,
+      derniereSignatureAlerte: async () => derniere,
+      alerter: async (signature, resume) => {
+        derniere = signature;
+        alertes.push({ signature, fileRelectureTotale: resume.fileRelectureTotale });
+      },
+      enfiler,
+    });
+    expect((await tickPlan365(p, [PLAN[0]!], 3)).issue).toBe("enfile");
+    expect((await tickPlan365(p, [PLAN[0]!], 3)).issue).not.toBe("file_relecture_pleine");
+    expect(alertes).toHaveLength(1);
+    expect(alertes[0]!.fileRelectureTotale).toBe(10);
   });
 
   it("déjà cinq sujets aujourd'hui → deja_fait_aujourdhui malgré dix sujets dus", async () => {
