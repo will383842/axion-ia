@@ -199,16 +199,6 @@ export async function noterPaye(
   }, false);
 }
 
-/** Purge des jetons expirés depuis plus de 30 jours ; table absente (P2021) → 0 ; autre erreur relancée. */
-export async function purgerJetonsExpires(now: Date): Promise<number> {
-  return tolerant(async () => {
-    const r = await prisma.apporteurPaiementTelegramJeton.deleteMany({
-      where: { expireAt: { lt: new Date(now.getTime() - 30 * 24 * 3600 * 1000) } },
-    });
-    return r.count;
-  }, 0);
-}
-
 /** Enregistre un jeton (par son empreinte). Un doublon d'empreinte est ignoré. */
 export async function creerJeton(e: {
   empreinte: string;

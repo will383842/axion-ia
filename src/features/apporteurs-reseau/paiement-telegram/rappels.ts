@@ -16,7 +16,6 @@ import { annoncerAVirer, paiementTelegramActif, posterAvecBoutons } from "./anno
 import {
   libererRappel,
   lireSuivis,
-  purgerJetonsExpires,
   reserverRappel,
   rouvrirSuivi,
   type LigneSuivi,
@@ -57,11 +56,6 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
   const bilan: BilanRappels = { annonces: 0, rappels: 0 };
   try {
     if (!paiementTelegramActif()) return bilan;
-    try {
-      await purgerJetonsExpires(now);
-    } catch (err) {
-      signalerErreurReseau("paiement Telegram : purge des jetons", err);
-    }
     // Les suivis sont lus AVANT la source : un paiement noté entre les deux lectures ne rouvre pas à tort.
     const suivis = new Map((await lireSuivis()).map((s) => [s.autofactureNumero, s]));
     const virements = await lireVirementsAFaire();

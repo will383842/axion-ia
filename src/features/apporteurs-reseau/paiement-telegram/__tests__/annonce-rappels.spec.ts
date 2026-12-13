@@ -36,11 +36,6 @@ const h = vi.hoisted(() => {
       });
       return { count: 1 };
     },
-    deleteMany: async ({ where }: { where: { expireAt: { lt: Date } } }) => {
-      const sortis = lignes.filter((l) => (l.expireAt as Date) < where.expireAt.lt);
-      for (const l of sortis) lignes.splice(lignes.indexOf(l), 1);
-      return { count: sortis.length };
-    },
     findMany: async ({ where }: { where: Record<string, unknown> }) =>
       lignes.filter((l) => correspond(l, where)),
     updateMany: async ({
@@ -346,15 +341,6 @@ describe("passerRappelsPaiements", () => {
     const suite = await passerRappelsPaiements(new Date("2026-12-01T07:10:00Z"));
     expect(suite.annonces).toBe(5);
     expect(h.envois).toHaveLength(25);
-  });
-
-  it("purge : les jetons expirés depuis plus de 30 jours disparaissent au début du passage", async () => {
-    h.jetons.push(
-      { empreinte: "vieux", expireAt: new Date("2026-10-01T00:00:00Z") },
-      { empreinte: "recent", expireAt: new Date("2026-12-10T00:00:00Z") },
-    );
-    await passerRappelsPaiements(new Date("2026-12-13T07:00:00Z"));
-    expect(h.jetons.map((j) => j.empreinte)).toEqual(["recent"]);
   });
 
   it("versement partiel (payeAt posé, numéro de nouveau à virer) : suivi rouvert, complément réannoncé UNE fois", async () => {

@@ -27,12 +27,6 @@ const h = vi.hoisted(() => {
       lignes.push({ consommeAt: null, ...data });
       return { count: 1 };
     },
-    deleteMany: async ({ where }: { where: { expireAt: { lt: Date } } }) => {
-      sonde();
-      const sortis = lignes.filter((l) => (l.expireAt as Date) < where.expireAt.lt);
-      for (const l of sortis) lignes.splice(lignes.indexOf(l), 1);
-      return { count: sortis.length };
-    },
     updateMany: async ({
       where,
       data,
@@ -66,7 +60,6 @@ import {
   libererRappel,
   noterAnnonce,
   noterPaye,
-  purgerJetonsExpires,
   reserverRappel,
 } from "../suivi";
 
@@ -197,25 +190,5 @@ describe("noterPaye avec la liste déjà lue", () => {
       payeParAdminId: null,
     });
     expect(await noterPaye(NUM, { ...base, aVirer: [] })).toBe(true);
-  });
-});
-
-describe("purgerJetonsExpires", () => {
-  it("supprime les jetons expirés depuis plus de 30 jours, garde les autres", async () => {
-    const maintenant = new Date("2026-12-13T09:00:00Z");
-    const jour = 24 * 3600 * 1000;
-    await creerJeton(jeton("a".repeat(64), new Date(maintenant.getTime() - 31 * jour)));
-    await creerJeton(jeton("b".repeat(64), new Date(maintenant.getTime() - 10 * jour)));
-    await creerJeton(jeton("c".repeat(64), new Date(maintenant.getTime() + jour)));
-    expect(await purgerJetonsExpires(maintenant)).toBe(1);
-    expect(h.jetons.map((j) => j.empreinte)).toEqual(["b".repeat(64), "c".repeat(64)]);
-  });
-
-  it("table absente → 0 sans lever ; autre erreur relancée", async () => {
-    h.absente = true;
-    expect(await purgerJetonsExpires(new Date())).toBe(0);
-    h.absente = false;
-    h.panne = true;
-    await expect(purgerJetonsExpires(new Date())).rejects.toThrow("panne");
   });
 });
