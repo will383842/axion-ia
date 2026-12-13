@@ -84,7 +84,8 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
     const q = (Array.isArray(brut) ? brut[0] : brut) ?? "";
     const contexteCarte = code ? await lireContexteCarte(dossier.id) : null;
     const demande = (await searchParams).accord;
-    const choisi = (Array.isArray(demande) ? demande[0] : demande) === "f" ? "f" : "m";
+    const brutChoix = Array.isArray(demande) ? demande[0] : demande;
+    const choisi = brutChoix === "f" || brutChoix === "m" ? brutChoix : null;
     const ctx = { mode: "apporteur", id: dossier.id, jeton, base } as const;
     const carte =
       code && contexteCarte
@@ -93,7 +94,7 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
             identite: identiteCarteDe(dossier),
             code,
             contexteCarte,
-            accord: contexteCarte.accordPage === "n" ? choisi : contexteCarte.accordPage,
+            accord: choisi,
           })
         : null;
     return cadre(
@@ -117,8 +118,8 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
   }
   const contexteCarte = await lireContexteCarte(dossier.id);
   const demande = (await searchParams).accord;
-  const choisi = (Array.isArray(demande) ? demande[0] : demande) === "f" ? "f" : "m";
-  const accord = contexteCarte.accordPage === "n" ? choisi : contexteCarte.accordPage;
+  const brutChoix = Array.isArray(demande) ? demande[0] : demande;
+  const accord = brutChoix === "f" || brutChoix === "m" ? brutChoix : null;
   return cadre(
     "Ma carte de visite",
     await VueSupports({

@@ -124,7 +124,7 @@ function Logo({ variante, largeur }: { variante: "blanc" | "couleur"; largeur: n
   );
 }
 
-/** QR vectoriel : modules sombres fusionnés par plages d'une ligne ; `calme` modules de silence + le liseré blanc de la boîte. */
+/** QR vectoriel : modules sombres fusionnés par plages d'une ligne ; `calme` = 2 modules de silence + le liseré blanc de la boîte. */
 function CodeQr({ url, cote, couleur }: { url: string; cote: number; couleur: string }) {
   const qr = QRCode.create(url, { errorCorrectionLevel: "M" });
   const n = qr.modules.size;
@@ -386,7 +386,7 @@ function Recto({ m }: { m: ModeleCarte }) {
         </Text>
       </View>
       {/* Identité : prénom 22 pt et trait ondulé, nom 13 pt (9,5 pt si long). */}
-      <View style={{ ...pos, left: cx(4.95), bottom: cx(13), width: mm(52) }}>
+      <View style={{ ...pos, left: cx(4.95), bottom: cx(12.2), width: mm(52) }}>
         <View style={{ position: "relative", alignSelf: "flex-start" }}>
           {m.prenomLignes.map((l, i) => (
             <Text
@@ -480,7 +480,7 @@ const LARGEUR_MOT_MM = 24.6;
 function Verso({ m }: { m: ModeleCarte }) {
   const p = m.palette;
   const pos = { position: "absolute" as const };
-  const cote = 21.6; // QR dans sa boîte blanche de 26 mm (liseré 2,2 mm)
+  const cote = 26; // QR (zone de silence de 2 modules comprise) dans sa boîte blanche de 28 mm (liseré 1 mm)
   const [premier = "", ...reste] = m.phrase.split(" ");
   // « Transformez votre / entreprise / par l'IA » : coupes fixes, comme la maquette.
   const fin = reste.join(" ");
@@ -498,7 +498,7 @@ function Verso({ m }: { m: ModeleCarte }) {
     <View style={{ width: W, height: H }}>
       <FondVerso m={m} />
       {/* Phrase : « Transformez » en Fraunces italique 12,5 pt + trait orange. */}
-      <View style={{ ...pos, left: cx(4.8), top: cx(4.8), width: mm(47) }}>
+      <View style={{ ...pos, left: cx(4.8), top: cx(4.5), width: mm(47) }}>
         <Text style={{ fontSize: 10.5, lineHeight: 1.1 }}>
           <Text style={{ fontFamily: F.serif, fontStyle: "italic", fontSize: 12.5, color: p.vif }}>
             {txt(premier)}
@@ -519,7 +519,7 @@ function Verso({ m }: { m: ModeleCarte }) {
         style={{ left: cx(4.5), top: cx(9.6) }}
       />
       {/* Coordonnées : ronds de 4,4 mm, téléphone 9 pt (si renseigné), e-mail 8 pt. */}
-      <View style={{ ...pos, left: cx(4.5), bottom: cx(11), width: mm(46) }}>
+      <View style={{ ...pos, left: cx(4.5), bottom: cx(10.5), width: mm(46) }}>
         {m.telephone ? (
           <View style={{ flexDirection: "row", alignItems: "center", marginBottom: mm(1.5) }}>
             <PictoRond d={PICTO_TELEPHONE} couleur={p.vif} />
@@ -558,7 +558,7 @@ function Verso({ m }: { m: ModeleCarte }) {
         </View>
       </View>
       {/* Adresse du site, toujours en brique de la marque. */}
-      <View style={{ ...pos, left: cx(4.5), bottom: cx(4.8) }}>
+      <View style={{ ...pos, left: cx(4.5), bottom: cx(4.3) }}>
         <Text
           style={{
             fontFamily: F.sans,
@@ -572,7 +572,7 @@ function Verso({ m }: { m: ModeleCarte }) {
           {m.marque}
         </Text>
       </View>
-      {/* QR : boîte blanche de 26 mm, angles de 2,5 mm, ombre teintée ; pastille inclinée de 3° dessous. */}
+      {/* QR : boîte blanche de 28 mm, angles de 2,5 mm, ombre teintée ; pastille inclinée de 3° dessous. */}
       <Svg viewBox={`0 0 ${W} ${H}`} style={{ ...pos, left: 0, top: 0, width: W, height: H }}>
         <Ombre
           couleur={p.vif}
@@ -583,18 +583,18 @@ function Verso({ m }: { m: ModeleCarte }) {
           dessin={(g, fill, o) => (
             <Rect
               x={cx(52.5) - mm(g)}
-              y={cx(8) - mm(g)}
-              width={mm(26 + 2 * g)}
-              height={mm(26 + 2 * g)}
+              y={cx(6) - mm(g)}
+              width={mm(28 + 2 * g)}
+              height={mm(28 + 2 * g)}
               rx={mm(2.5 + g)}
               fill={fill}
               fillOpacity={o}
             />
           )}
         />
-        <Rect x={cx(52.5)} y={cx(8)} width={mm(26)} height={mm(26)} rx={mm(2.5)} fill="#ffffff" />
+        <Rect x={cx(52.5)} y={cx(6)} width={mm(28)} height={mm(28)} rx={mm(2.5)} fill="#ffffff" />
       </Svg>
-      <View style={{ ...pos, left: cx(52.5) + mm(2.2), top: cx(8) + mm(2.2) }}>
+      <View style={{ ...pos, left: cx(52.5) + mm(1), top: cx(6) + mm(1) }}>
         <CodeQr url={m.urlQr} cote={cote} couleur="#14100e" />
       </View>
       <View

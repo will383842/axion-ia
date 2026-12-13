@@ -200,8 +200,8 @@ describe("les fiches de support en PDF", () => {
     await appel("services", "accord=f");
     expect((h.modeles[2] as { mention: string }).mention).toBe("Collaborateur Axion-IA.com");
   });
-  it("QR : l'adresse stable /c/<code> ; palette neutre si la page est hors ligne", async () => {
-    h.contexte = { pageEnLigne: false, palette: "collaboratrice", accordPage: "n" };
+  it("QR : l'adresse stable /c/<code> ; palette neutre sans fiche ni choix", async () => {
+    h.contexte = { pageEnLigne: false, palette: null, accordPage: "n" };
     await appel();
     const mod = h.modeles[0] as { urlQr: string; cle: string };
     expect(mod.urlQr).toBe("https://axion-ia.com/c/abcdefghjk");

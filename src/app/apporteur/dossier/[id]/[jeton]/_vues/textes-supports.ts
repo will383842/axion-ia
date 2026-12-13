@@ -17,9 +17,11 @@ export const SUPPORTS_TEXTES = {
   intro: "Son QR code mène à votre page, ou à l'accueil si elle n'est pas en ligne.",
   recto: "Recto",
   verso: "Verso",
-  accordTitre: "Votre mention",
+  accordTitre: "Vous êtes…",
   accordAide:
-    "La mention s'accorde. Choisissez celle qui vous convient, puis mettez l'aperçu à jour.",
+    "Touchez votre choix : la carte prend ses couleurs (prune et or, ou vert et anis) et sa mention. Tant que vous n'avez pas choisi, elle reste neutre.",
+  choixF: "Collaboratrice",
+  choixM: "Collaborateur",
   accordM: "Collaborateur Axion-IA.com",
   accordF: "Collaboratrice Axion-IA.com",
   accordVerrouille: "Votre mention suit celle de votre page.",

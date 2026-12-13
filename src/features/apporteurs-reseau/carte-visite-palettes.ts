@@ -52,9 +52,42 @@ export const PALETTES_CARTE: Readonly<Record<ClePalette, PaletteCarte>> = {
   neutre: NEUTRE,
 };
 
-/** Palette de la personne SEULEMENT si sa page est en ligne ; sinon le neutre, quoi que dise la fiche. */
-export function clePalette(pageEnLigne: boolean, palette: PaletteFiche | null): ClePalette {
-  return pageEnLigne && palette ? palette : "neutre";
+/** Ce que la carte (recto, verso, aperçu, PDF) retient : couleur, accord de la mention, et si l'accord est connu. */
+export interface ApparenceCarte {
+  cle: ClePalette;
+  accord: "f" | "m";
+  /** `false` : ni la page ni l'apporteur n'ont tranché (carte neutre, accord « m » par défaut pour la mention). */
+  connu: boolean;
+}
+
+/**
+ * Priorité (décision de Will du 13/12/2026) : 1. `presenteeComme` de la fiche (même hors ligne) ; 2. l'accord choisi
+ * par l'apporteur dans l'onglet Supports (`choix`, EXPLICITE : « f » ou « m », sinon ignoré) ; 3. neutre.
+ * Jamais de déduction par le prénom (prénoms épicènes).
+ */
+export function apparenceCarte(
+  fiche: { palette: PaletteFiche | null; accordPage: "f" | "m" | "n" },
+  choix: string | null | undefined,
+): ApparenceCarte {
+  if (fiche.palette)
+    return {
+      cle: fiche.palette,
+      accord: fiche.palette === "collaboratrice" ? "f" : "m",
+      connu: true,
+    };
+  if (fiche.accordPage === "f" || fiche.accordPage === "m")
+    return {
+      cle: fiche.accordPage === "f" ? "collaboratrice" : "collaborateur",
+      accord: fiche.accordPage,
+      connu: true,
+    };
+  if (choix === "f" || choix === "m")
+    return {
+      cle: choix === "f" ? "collaboratrice" : "collaborateur",
+      accord: choix,
+      connu: true,
+    };
+  return { cle: "neutre", accord: "m", connu: false };
 }
 
 /** Couleurs fixes de la carte (celles de la maquette, communes aux trois palettes) : aperçu HTML et PDF. */
