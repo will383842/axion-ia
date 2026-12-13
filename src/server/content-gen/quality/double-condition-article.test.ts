@@ -51,15 +51,24 @@ describe("doubleConditionArticleVerifiee : table de vérité", () => {
   });
   it("marqueur absent ou non strictement true → faux", () => {
     expect(
-      doubleConditionArticleVerifiee({ ...base, output: { ...SORTIE, factCheckClaudePasse: undefined } }),
+      doubleConditionArticleVerifiee({
+        ...base,
+        output: { ...SORTIE, factCheckClaudePasse: undefined },
+      }),
     ).toBe(false);
     expect(
-      doubleConditionArticleVerifiee({ ...base, output: { ...SORTIE, factCheckClaudePasse: "true" } }),
+      doubleConditionArticleVerifiee({
+        ...base,
+        output: { ...SORTIE, factCheckClaudePasse: "true" },
+      }),
     ).toBe(false);
   });
   it("aucune affirmation vérifiée → faux", () => {
     expect(
-      doubleConditionArticleVerifiee({ ...base, output: { ...SORTIE, bodyHtml: "<p>Bonjour.</p>" } }),
+      doubleConditionArticleVerifiee({
+        ...base,
+        output: { ...SORTIE, bodyHtml: "<p>Bonjour.</p>" },
+      }),
     ).toBe(false);
   });
   it("trop d'affirmations (tronqué) → faux", () => {
@@ -88,7 +97,11 @@ describe("doubleConditionArticleVerifiee : table de vérité", () => {
     const sortieSansMarqueur = { ...SORTIE, factCheckClaudePasse: undefined };
     const inputPayload = { factCheckClaudePasse: true };
     expect(
-      doubleConditionArticleVerifiee({ ...base, output: sortieSansMarqueur, ...({ inputPayload } as object) }),
+      doubleConditionArticleVerifiee({
+        ...base,
+        output: sortieSansMarqueur,
+        ...({ inputPayload } as object),
+      }),
     ).toBe(false);
   });
 });
