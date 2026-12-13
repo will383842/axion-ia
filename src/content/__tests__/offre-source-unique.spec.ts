@@ -28,12 +28,12 @@ import { join } from "node:path";
 import {
   DUREE_RDV,
   DUREE_RDV_COURTE,
-  EFFECTIF_CIBLE,
   MICRO_TEXTE_RDV,
   OFFRE_JOURNEE_IA,
+  PREMIER_CONTACT,
   prixJourneeIa,
 } from "@/content/offre";
-import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
+import { CIBLE_PUBLIQUE, CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER } from "@/content/pricing";
 import { TYPES_RESERVABLES } from "@/server/calendly/types-reservables";
 import { REGLES_FIXES } from "@/server/chatbot/generation/system-prompt";
@@ -45,8 +45,8 @@ describe("offre.ts — les faits de la source", () => {
     expect(prixJourneeIa("fr").replace(/\s/g, " ")).toBe("1 490 € HT");
   });
 
-  it("porte un rendez-vous gratuit UNIQUE de 45 minutes", () => {
-    expect(OFFRE_JOURNEE_IA.rendezVous.dureeMinutes).toBe(45);
+  it("porte un rendez-vous gratuit UNIQUE, sans durée dans la source (constantes de durée dépréciées)", () => {
+    expect(OFFRE_JOURNEE_IA.rendezVous).not.toHaveProperty("dureeMinutes");
     expect(OFFRE_JOURNEE_IA.rendezVous.gratuit).toBe(true);
     expect(DUREE_RDV).toBe("45 minutes");
     expect(DUREE_RDV_COURTE).toBe("45 min");
@@ -55,8 +55,17 @@ describe("offre.ts — les faits de la source", () => {
     );
   });
 
-  it("cible les PME et TPE de 2 à 250 salariés", () => {
-    expect(EFFECTIF_CIBLE).toBe("de 2 à 250 salariés");
+  it("cible toute organisation, sans borne d'effectif ni « PME et TPE »", () => {
+    expect(OFFRE_JOURNEE_IA.cible).toEqual({ libelle: CIBLE_PUBLIQUE });
+    expect(OFFRE_JOURNEE_IA.cible).not.toHaveProperty("effectifMin");
+    expect(OFFRE_JOURNEE_IA.cible).not.toHaveProperty("effectifMax");
+    expect(JSON.stringify(OFFRE_JOURNEE_IA.cible)).not.toMatch(/PME et TPE|250/);
+  });
+
+  it("le premier contact public n'a aucune durée", () => {
+    expect(PREMIER_CONTACT).toBe("un échange, en visio ou par téléphone, gratuit, sans engagement");
+    expect(PREMIER_CONTACT).not.toMatch(/\d/);
+    expect(MICRO_TEXTE_RDV).not.toMatch(/\d/);
   });
 
   it("matin audit, après-midi formation", () => {
@@ -138,8 +147,12 @@ function lister(dossier: string, sortie: string[]): void {
 }
 
 const PRIX_ATTENDU = OFFRE_JOURNEE_IA.prixHtEur;
-const DUREE_ATTENDUE = OFFRE_JOURNEE_IA.rendezVous.dureeMinutes;
-const { effectifMin, effectifMax } = OFFRE_JOURNEE_IA.cible;
+// Durée RÉELLE du créneau (anciens textes hors lot 1, encore à corriger : lots 2 à 9). Les
+// constantes dépréciées sont les seules à la porter ; la règle de zéro durée est dans
+// `premier-contact-et-cible-sans-motif-retire.spec.ts` (fichiers du lot 1).
+const DUREE_ATTENDUE = Number.parseInt(DUREE_RDV, 10);
+const effectifMin = 2;
+const effectifMax = 250;
 
 const REGLES: ReadonlyArray<{
   nom: string;

@@ -1,6 +1,6 @@
 // L'offre d'Axion-IA.com, en source unique : La Journée IA et le rendez-vous gratuit qui y mène.
 //
-// Ce fichier rassemble les FAITS de l'offre (prix, déroulé, cible, durée du rendez-vous,
+// Ce fichier rassemble les FAITS de l'offre (prix, déroulé, cible, rendez-vous gratuit sans durée,
 // mention de l'article 4, garantie) pour que les textes publics, les prompts de génération,
 // le chatbot et les e-mails les IMPORTENT au lieu de les recopier. Le test
 // `src/content/__tests__/offre-source-unique.spec.ts` rougit si un texte diverge.
@@ -14,6 +14,7 @@
 // ⚠️ `journee-ia-commun.ts` ne doit jamais importer ce fichier (sens unique, pas de cycle).
 
 import {
+  CIBLE_PUBLIQUE,
   CONDITION_GARANTIE,
   DELAI_DEMANDE_REMBOURSEMENT_JOURS,
   DELAI_RAPPORT_JOURS_OUVRES,
@@ -25,20 +26,24 @@ import {
 } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
-/** Le rendez-vous gratuit, UNIQUE, qui ouvre toute relation (décision de Williams, 08/11/2026). */
+/**
+ * Le rendez-vous gratuit, UNIQUE, qui ouvre toute relation (décision de Williams, 08/11/2026).
+ * « Diagnostic IA » est le nom INTERNE ; le public lit `PREMIER_CONTACT`. Aucune durée ici :
+ * décision du 10/12/2026 (mémo n° 7), jamais de durée du premier échange dans un texte public.
+ */
 export interface RendezVousGratuit {
   readonly nom: "Diagnostic IA";
-  readonly dureeMinutes: 45;
   readonly gratuit: true;
   readonly sansEngagement: true;
   readonly formats: readonly ["visio", "téléphone"];
 }
 
-/** La cible : les PME et TPE, bornes d'effectif incluses. */
+/**
+ * La cible : toute organisation (décisions du 09-13/12/2026). Aucune borne d'effectif, aucun
+ * « PME et TPE » : le libellé est LU de `CIBLE_PUBLIQUE` (`journee-ia-commun.ts`).
+ */
 export interface CibleOffre {
-  readonly libelle: "PME et TPE";
-  readonly effectifMin: 2;
-  readonly effectifMax: 250;
+  readonly libelle: string;
 }
 
 /** Le déroulé de la journée, dans les locaux de l'entreprise. */
@@ -96,10 +101,9 @@ export const OFFRE_JOURNEE_IA: OffreJourneeIa = {
     rapportJoursOuvres: DELAI_RAPPORT_JOURS_OUVRES,
     planActionJours: 90,
   },
-  cible: { libelle: "PME et TPE", effectifMin: 2, effectifMax: 250 },
+  cible: { libelle: CIBLE_PUBLIQUE },
   rendezVous: {
     nom: "Diagnostic IA",
-    dureeMinutes: 45,
     gratuit: true,
     sansEngagement: true,
     formats: ["visio", "téléphone"],
@@ -126,14 +130,24 @@ export function prixJourneeIa(locale: "fr" | "en" = "fr"): string {
   return formatTierPrice(JOURNEE_IA_TIER, locale);
 }
 
-/** « 45 minutes » */
-export const DUREE_RDV = `${OFFRE_JOURNEE_IA.rendezVous.dureeMinutes} minutes`;
+/**
+ * @deprecated Ne plus écrire dans un texte public (décision du 10/12/2026 : jamais de durée du
+ * premier échange) : lire `PREMIER_CONTACT`. Gardée, en littéral, tant que des fichiers HORS du
+ * lot 1 l'importent (voir `RAPPORT-DONNEES-LOT1.md`) : `features/apporteurs-reseau/supports/fiches/commun.ts`
+ * (ad6fed), `server/chatbot/generation/system-prompt.ts` (chatbot), `server/calendly/types-reservables.ts`.
+ * À supprimer avec le dernier de ces consommateurs.
+ */
+export const DUREE_RDV = "45 minutes";
 
-/** « 45 min » */
-export const DUREE_RDV_COURTE = `${OFFRE_JOURNEE_IA.rendezVous.dureeMinutes} min`;
+/** @deprecated Même consigne et mêmes consommateurs que `DUREE_RDV`. */
+export const DUREE_RDV_COURTE = "45 min";
 
-/** « de 2 à 250 salariés » */
-export const EFFECTIF_CIBLE = `de ${OFFRE_JOURNEE_IA.cible.effectifMin} à ${OFFRE_JOURNEE_IA.cible.effectifMax} salariés`;
+/**
+ * @deprecated La cible n'a plus de borne d'effectif (décision du 13/12/2026) : lire
+ * `CIBLE_PUBLIQUE`. Gardée tant que `src/app/[locale]/_accueil/contenu.ts` (lot 2) l'importe ;
+ * à supprimer avec lui.
+ */
+export const EFFECTIF_CIBLE = "de 2 à 250 salariés";
 
 /**
  * Le premier contact, dit au public : « un échange, en visio ou par téléphone, gratuit, sans engagement ».

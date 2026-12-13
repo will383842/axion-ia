@@ -4265,18 +4265,18 @@ L'offre principale d'Axion-IA.com. Source de vérité des décisions : décision
 
 - **Nom** : « La Journée IA ». Le prix (1 490 € HT, dans vos locaux, partout en France, outre-mer compris, et pour les entreprises françaises à l'étranger ; la journée se fait en français ou en anglais) est lu dans `pricing.ts`.
 - **Ce que le client obtient** (les 6 gains, concrets, zéro terme technique) :
-  1. au moins 10 000 € de gains trouvés par an, sinon la journée est remboursée ;
-  2. des heures gagnées dès le lendemain : formation des équipes l'après-midi, jusqu'à 15 personnes, attestation par personne ;
+  1. au moins 10 000 € de gains identifiés par an, sinon la journée est remboursée intégralement (sur demande écrite, conditions : CGV art. 47.10) ;
+  2. la formation de vos équipes l'après-midi, jusqu'à 15 personnes, avec une attestation par personne ;
   3. Le Bras droit IA, « votre assistant intelligent » : l'outil qu'Axion-IA.com met à la disposition de ses clients, gratuit pour eux (phrase de `src/content/bras-droit-ia.ts`) ;
   4. son entreprise mise en avant : une page sur Axion-IA.com avec un lien vers son site (jamais « backlink », « dofollow » ni « SEO » côté client) ;
   5. le rapport : tout ce que l'entreprise peut gagner, en heures et en euros, avec le plan ;
-  6. la journée offerte pour la suite : 1 490 € déduits si l'entreprise confie à Axion-IA l'automatisation de ses tâches et l'intégration de l'IA dans les 60 jours (pas les formations).
-- **Le Bras droit IA** : nom choisi par Williams le 10/12 (il remplace « L'Établi IA »). Sous-titre « votre assistant intelligent ». Il fait gagner des heures, tous les jours. « Gratuit » toujours avec ses bénéficiaires (les clients), **jamais de durée ni de date** (ni « 1 an », ni « bientôt », ni lancement) : décision de la direction du 13/12/2026.
+  6. la déduction : « Vos 1 490 € HT sont déduits » si l'entreprise confie à Axion-IA une automatisation ou une intégration dans les 60 jours (conditions : CGV art. 47.7 ; pas les formations ni les audits). Jamais sur l'accueil ; jamais « journée offerte ».
+- **Le Bras droit IA** : nom choisi par Williams le 10/12 (il remplace « L'Établi IA »). Sous-titre « votre assistant intelligent ». Il sert tous les jours. « Gratuit » toujours avec ses bénéficiaires (les clients), **jamais de durée ni de date** (ni « 1 an », ni « bientôt », ni lancement) : décision de la direction du 13/12/2026.
 - **Règle de remboursement, mot pour mot** (`REGLE_REMBOURSEMENT.phrase`) : « Si les gains identifiés dans votre rapport n’atteignent pas 10 000 € HT par an, la journée vous est remboursée intégralement (prix TVA comprise, hors dépassements ; conditions : CGV art. 47.10), sur demande écrite. » 10 000 € est le plancher, pas le plafond.
-- **Premier contact** : « un échange, en visio ou par téléphone, gratuit, sans engagement ». Le nom « Diagnostic IA gratuit » reste. **Jamais de durée.**
+- **Premier contact** : « un échange, en visio ou par téléphone, gratuit, sans engagement ». « Diagnostic IA » est le nom interne : le public lit « un échange » (`PREMIER_CONTACT` dans `src/content/offre.ts`). **Jamais de durée.**
 - **Bouton** : « Réserver un appel » (vers `/appel`), un seul bouton principal par écran (V12).
 - **Version apporteur** : jamais de lien ni de bouton qui contourne l'apporteur (pas de « Réserver un appel », pas d'`axion-ia.com/appel`). L'appel à l'action est l'apporteur : prénom, téléphone en grand, QR de sa page. La version générique garde `/appel`.
-- **Interdits** : jamais « prix ferme » ; jamais « 45 minutes » ni aucune durée pour le premier contact ; jamais « TPE et PME » seuls (entreprises, associations, collectivités, organisations) ; jamais « partout en France » seul quand la place le permet ; jamais « Grenoble » ; jamais de fausse urgence, faux témoignage ni fausse rareté.
+- **Interdits** : jamais « prix ferme » ; jamais « 45 minutes » ni aucune durée pour le premier contact ; jamais « garanti », « offert », « GRATUIT 1 AN », « chiffre d'affaires » comme résultat promis ; jamais « TPE et PME » seuls (entreprises, associations, collectivités, organisations) ; jamais « partout en France » seul quand la place le permet ; jamais « Grenoble » ; jamais de fausse urgence, faux témoignage ni fausse rareté.
 - **Avant toute mise en ligne ou impression** des 6 gains : Le Bras droit IA ouvert chez un vrai client et son nom vérifié (INPI, EUIPO) ; la page entreprise réellement livrée ; les CGV (art. 47.7 et 47.10) publiées avec la déduction. Tant que ce n'est pas fait, le public garde la garantie actuelle des CGV. La règle des 10 000 € est déjà en vigueur.
 
 ## 14. Accessibilité
