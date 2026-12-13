@@ -9,9 +9,9 @@ import { prisma } from "@/lib/prisma";
 
 export const CLE_PLAFONDS = "equipe.redaction_auto.plafonds";
 export const PLAFOND_PAGE_MOIS_DEFAUT_USD = 1;
-export const PLAFOND_MOIS_DEFAUT_USD = 15;
+export const PLAFOND_MOIS_DEFAUT_USD = 450;
 export const BORNE_PAGE_MOIS_USD = 3;
-export const BORNE_MOIS_USD = 50;
+export const BORNE_MOIS_USD = 1000;
 /** Lues par RED-3 (« Redemander » dans « Ma page ») ; déclarées ici seulement. */
 export const REDEMANDES_MA_PAGE_PAR_MOIS = 3;
 export const ATTENTE_ENTRE_DEMANDES_MIN = 10;

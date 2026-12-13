@@ -12,9 +12,9 @@ import {
 import { reprisDeConstats } from "../executer";
 
 describe("blocage du chef (lot 6)", () => {
-  it("bornes figées : décision de Will (2 cycles, 1,5 $ par page)", () => {
+  it("bornes figées : décision de Will (2 cycles, 5 $ par page)", () => {
     expect(CYCLES_CHEF_MAX).toBe(2);
-    expect(COUT_PAGE_MAX_USD).toBe(1.5);
+    expect(COUT_PAGE_MAX_USD).toBe(5);
   });
 
   it("le motif se relit en cause ; une cause inconnue de l'application devient « examen »", () => {
@@ -32,8 +32,8 @@ describe("blocage du chef (lot 6)", () => {
 
   it("plafond de coût d'une page : l'estimation de la prochaine étape compte", () => {
     expect(coutPageAcceptable(0.4, 0.25, COUT_PAGE_MAX_USD)).toBe(true);
-    expect(coutPageAcceptable(1.25, 0.25, COUT_PAGE_MAX_USD)).toBe(true);
-    expect(coutPageAcceptable(1.3, 0.25, COUT_PAGE_MAX_USD)).toBe(false);
+    expect(coutPageAcceptable(4.75, 0.25, COUT_PAGE_MAX_USD)).toBe(true);
+    expect(coutPageAcceptable(4.8, 0.25, COUT_PAGE_MAX_USD)).toBe(false);
   });
 
   it("constats : valeurs abîmées ramenées à zéro, cycles bornés", () => {

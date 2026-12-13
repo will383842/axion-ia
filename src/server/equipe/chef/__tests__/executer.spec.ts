@@ -382,8 +382,8 @@ describe("garderCoutReel (fonction réelle)", () => {
   });
   const moisOk = async () => true;
 
-  it("le coût des examens compte : 1,4 $ d'examens + 0,25 $ d'étape dépasse 1,5 $", async () => {
-    const db = montrer(0, 1.4);
+  it("le coût des examens compte : 4,8 $ d'examens + 0,25 $ d'étape dépasse 5 $", async () => {
+    const db = montrer(0, 4.8);
     expect(
       await garderCoutReel(
         { memberId: "m1", depuis, dejaUsd: 0 },
@@ -394,10 +394,10 @@ describe("garderCoutReel (fonction réelle)", () => {
   });
 
   it("rédaction + examens + coût déjà dépensé s'additionnent", async () => {
-    const db = montrer(0.5, 0.5);
+    const db = montrer(2, 2);
     expect(
       await garderCoutReel(
-        { memberId: "m1", depuis, dejaUsd: 0.4 },
+        { memberId: "m1", depuis, dejaUsd: 0.8 },
         { db: db as never, plafondMois: moisOk },
       ),
     ).toBe("cout");

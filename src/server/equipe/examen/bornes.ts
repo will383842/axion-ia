@@ -28,7 +28,7 @@ export const REPONSE_COURTE_MAX_MOTS = 60;
 /** Nouveaux cycles complets du chef (reprise + examen), en plus des `REPRISES_MAX` internes de l'examen. */
 export const CYCLES_CHEF_MAX = 2;
 /** Coût maximal d'une page préparée par le chef (dollars), toutes étapes confondues. */
-export const COUT_PAGE_MAX_USD = 1.5;
+export const COUT_PAGE_MAX_USD = 5;
 /** Estimation haute du coût d'une étape (rédaction, reprise ou examen), pour décider AVANT d'appeler le modèle. */
 export const COUT_ETAPE_ESTIME_USD = 0.25;
 /** Une préparation « en cours » plus vieille que cela est tenue pour perdue (même ordre que `EXAMEN_PERIME_APRES_MIN`). */
