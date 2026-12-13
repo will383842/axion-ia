@@ -126,7 +126,7 @@ docs/adr/                  # Architecture Decision Records (0001 → 0004)
 
 ## Liens
 
-- [`SESSION_LOG.md`](./SESSION_LOG.md) — journal de session
+- `SESSION_LOG.md` — journal de session : déplacé dans le dépôt privé `axion-plans-prive` (`archives-depot-public-axion-ia/`)
 - [`docs/adr/`](./docs/adr/) — décisions structurelles
 - [`_AUDIT/02-PLAN.md`](./_AUDIT/02-PLAN.md) — jalons M1-M11
 - `../Axion-IA_Dossier_FINAL_ABSOLU_v10.1/CLAUDE.md` — référence projet
