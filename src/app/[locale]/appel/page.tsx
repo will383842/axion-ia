@@ -15,7 +15,12 @@ import { Link } from "@/i18n/navigation";
 import { ROUTES } from "@/lib/routes";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import { buildProductMetadata, buildServiceJsonLd, SITE_URL } from "@/lib/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildProductMetadata,
+  buildServiceJsonLd,
+  SITE_URL,
+} from "@/lib/seo";
 import { CalendlyInlineWidget } from "@/components/booking/CalendlyInlineWidget";
 import { reservationDirecteActive } from "@/server/calendly/formulaire-reservation";
 import { CalendlyEventCapture } from "@/components/booking/CalendlyEventCapture";
@@ -247,24 +252,13 @@ export default async function AppelPage({ params, searchParams }: Props) {
       : "Diagnostic IA de 45 minutes, en visioconférence Google Meet ou par téléphone, avec l’équipe d’Axion-IA : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement.",
   });
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: isFr ? "Accueil" : "Home",
-        item: `${SITE_URL}/${locale}`,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: isFr ? "Réserver un appel" : "Réserver un appel",
-        item: `${SITE_URL}/${locale}/appel`,
-      },
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd({
+    locale: locale as "fr" | "en",
+    items: [
+      { name: isFr ? "Accueil" : "Home", href: "/" },
+      { name: "Réserver un appel", href: "/appel" },
     ],
-  } as const;
+  });
 
   return (
     <>
