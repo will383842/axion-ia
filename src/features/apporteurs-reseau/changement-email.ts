@@ -1150,14 +1150,12 @@ async function apresOpposition(
     "critique",
     "apporteur_changement_email_oppose",
     "Changement d'adresse e-mail contesté par l'apporteur",
-    cas === "retour"
-      ? "Un apporteur dit ne pas être à l'origine d'un changement d'adresse e-mail déjà confirmé. L'ancienne adresse est remise et son lien d'espace est coupé. Le rappeler au numéro de sa fiche."
-      : "Un apporteur dit ne pas être à l'origine d'une demande de changement d'adresse e-mail. La demande est annulée et son lien d'espace est coupé. Le rappeler au numéro de sa fiche.",
+    "Un apporteur dit ne pas être à l'origine d'une demande de changement d'adresse e-mail. La demande est annulée et son lien d'espace est coupé. Le rappeler au numéro de sa fiche.",
     d.apporteurId,
     `apporteur-email-opposition-alerte-${d.id}`,
   );
   await journalChangement(
-    cas === "retour" ? "retour_en_arriere" : "opposee",
+    "opposee",
     d.apporteurId,
     { demandeId: d.id },
     e.ip,
