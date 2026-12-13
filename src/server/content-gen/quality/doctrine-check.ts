@@ -282,7 +282,7 @@ export async function checkDoctrine(
     blocking.push({
       pattern: `prix-non-SSOT:${pv.amount}`,
       severity: "block",
-      reason: `Montant « ${pv.amount} » non affichable au public (seule la Journée IA l'est). Écrire « sur devis, parlons-en lors du rendez-vous gratuit de 45 minutes ».`,
+      reason: `Montant « ${pv.amount} » non affichable au public (seule la Journée IA l'est). Écrire « sur devis, parlons-en lors d'un premier échange gratuit et sans engagement ».`,
       occurrences: 1,
     });
   }

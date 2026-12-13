@@ -234,7 +234,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   },
   {
     id: "form-032",
-    text: "Axion-IA intervient partout en France, outre-mer compris. La Journée IA se déroule toujours dans vos locaux, partout en France, outre-mer compris, et pour les entreprises françaises à l'étranger, en français ou en anglais ; le Diagnostic IA, un échange gratuit et sans engagement, se fait en visio ou par téléphone.",
+    text: "Axion-IA intervient partout en France, outre-mer compris, et pour les entreprises françaises à l'étranger, en français ou en anglais. La Journée IA se déroule toujours dans vos locaux ; le Diagnostic IA, un échange gratuit et sans engagement, se fait en visio ou par téléphone.",
     source: "Axion-IA — Zones d'intervention 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-10-24",
