@@ -1501,6 +1501,7 @@ jobs:
             echo "IBAN_EMPREINTE_SECRET=${iban_secret}"
             echo "PII_ENCRYPTION_KEY=${pii_key}"
             echo "APPORTEUR_CHANGEMENT_IBAN_ENABLED=true"
+            echo "APPORTEUR_CHANGEMENT_EMAIL_ENABLED=true"
           } >> "$GITHUB_ENV"
 
       - name: Migrer et semer la base E2E (runtime uniquement, jamais le build)
