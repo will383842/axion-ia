@@ -199,11 +199,12 @@ export async function noterPaye(
       data: { payeAt: e.now, payeVia: e.via, payeParAdminId: e.adminId },
     });
     if (r.count === 1) return true;
-    // Déjà `payeAt` posé (ex. : rouvert à tort par un passage de rappels concurrent) : le paiement le plus
-    // récent est réécrit, pour qu'une réouverture conditionnelle sur l'ancien `payeAt` échoue.
+    // Déjà `payeAt` posé (ex. : rouvert à tort par un passage de rappels concurrent) : seul `payeAt` est
+    // réécrit (le plus récent), pour qu'une réouverture conditionnelle sur l'ancien `payeAt` échoue. La
+    // trace du premier payeur (canal, administrateur) n'est jamais écrasée par un second paiement noté.
     await prisma.apporteurPaiementTelegram.updateMany({
       where: { autofactureNumero: numero, payeAt: { not: null } },
-      data: { payeAt: e.now, payeVia: e.via, payeParAdminId: e.adminId },
+      data: { payeAt: e.now },
     });
     return false;
   }, false);

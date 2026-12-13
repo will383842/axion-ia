@@ -79,6 +79,8 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
         }
         if (!ligne?.annonceAt) {
           // Rattrapage : jamais annoncée (envoi raté, interrupteur allumé après coup).
+          // Rien à virer (total nul ou négatif) : pas d'annonce, et la tentative n'est pas comptée.
+          if (v.totalCents <= 0) continue;
           if (bilan.annonces >= MAX_RATTRAPAGES || tentatives >= MAX_TENTATIVES) continue;
           tentatives += 1;
           // Après une réouverture, le montant lu avant est peut-être périmé : sans `montantCents`, l'annonce
