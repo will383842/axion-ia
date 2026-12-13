@@ -15,7 +15,7 @@ import {
 } from "../analyser";
 
 const PLAN = {
-  motsCles: ["formation ia commerces de proximité", "assistant ia pour boutiques"],
+  motsCles: ["journee ia commerces de proximité", "assistant ia pour boutiques"],
   angle: "Une page pour les commerces de proximité du Rhône qui veulent gagner du temps.",
   villes: [] as string[],
 };

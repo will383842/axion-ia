@@ -21,8 +21,8 @@ import {
   MAX_TOKENS_ANALYSE,
   MODELE_ANALYSE,
   SCHEMA_ANALYSE,
-  CONSIGNE_ANALYSE,
-  VERSION_CONSIGNE_ANALYSE,
+  CONSIGNE_ANALYSE_V2,
+  VERSION_CONSIGNE_ANALYSE_V2,
   construireMessageAnalyse,
   type EntreesAnalyse,
 } from "./consigne";
@@ -339,6 +339,7 @@ export async function executerAnalyseLocale(
       prisDepartement: memoire.departement.map((p) => p.motsCles.slice(0, 1)),
       grenobleAutorise: /^grenoble$/i.test(ville ?? ""),
       nomsConnus,
+      textesPersonne: [...Object.values(brutes), ...secteurs, ...typesEntreprises],
     };
 
     // 4. appels au modèle : ESSAIS_MAX au plus (garde-fou anti-boucle), coût relevé à chaque appel
@@ -349,7 +350,7 @@ export async function executerAnalyseLocale(
       essais++;
       const rep = await deps.appelerModele({
         modele: MODELE_ANALYSE,
-        systeme: CONSIGNE_ANALYSE,
+        systeme: CONSIGNE_ANALYSE_V2,
         message: construireMessageAnalyse(
           entrees,
           i === 0 ? undefined : `essai précédent refusé : ${dernierCode}`,
@@ -387,7 +388,7 @@ export async function executerAnalyseLocale(
         data: {
           etat: "terminee",
           modeleRedaction: MODELE_ANALYSE,
-          versionConsigne: VERSION_CONSIGNE_ANALYSE,
+          versionConsigne: VERSION_CONSIGNE_ANALYSE_V2,
           constats: { ...plan, departement: m.departmentCode, essais } as object,
           termineLe: new Date(),
         },

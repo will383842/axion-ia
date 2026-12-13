@@ -14,6 +14,7 @@ export type CodePlan =
   | "forme"
   | "mots_cles"
   | "mot_pris"
+  | "formation_non_justifiee"
   | "interdit"
   | "angle"
   | "villes"
@@ -94,7 +95,12 @@ export interface ContexteValidation {
   grenobleAutorise?: boolean;
   /** Noms (prénoms, structures) de toutes les fiches : aucun ne doit figurer dans le plan. */
   nomsConnus?: ReadonlyArray<string>;
+  /** Textes écrits par la personne (intitulé, présentation, réponses). Sans « formation » dedans, le premier mot-clé ne peut pas l'employer. */
+  textesPersonne?: ReadonlyArray<string>;
 }
+
+const FORMATION = /\bform(?:ation|ations|er|ateur|atrice)s?\b/;
+const aFormation = (s: string): boolean => FORMATION.test(normaliser(s));
 
 /** Vrai si tous les mots d'un nom connu (3 lettres au moins au total) figurent dans le texte. */
 export function contientNomConnu(texte: string, noms: ReadonlyArray<string>): boolean {
@@ -173,6 +179,9 @@ export function validerPlan(brut: unknown, ctx: ContexteValidation): ResultatPla
     return { ok: false, code: "ville_masquee" };
   }
   const principal = motsCles[0] as string;
+  if (aFormation(principal) && !(ctx.textesPersonne ?? []).some(aFormation)) {
+    return { ok: false, code: "formation_non_justifiee" };
+  }
   if (ctx.prisDepartement.some((p) => p.some((m) => memeMotCle(principal, m)))) {
     return { ok: false, code: "mot_pris" };
   }
