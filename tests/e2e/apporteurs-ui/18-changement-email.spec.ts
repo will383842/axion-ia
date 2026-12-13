@@ -12,9 +12,9 @@
 //   18.3  adresse mal écrite : refus, rien en base, rien en file
 //   18.4  lien expiré, lien mal signé (signature, identifiant d'une autre demande) : même page neutre
 //   18.5  « Ce n'est pas moi » depuis l'ANCIENNE adresse avant la confirmation : demande coupée, lien
-//         d'accès coupé, lien neuf envoyé dans un message séparé
+//         d'accès coupé, lien d'opposition rejoué lisible mais sans effet, lien neuf envoyé séparément
 //   18.6  annulation par l'apporteur depuis son espace
-//   18.7  retour en arrière sous 7 jours (adresse remise, lien coupé) ; au-delà de 7 jours : lien mort
+//   18.7  retour en arrière sous 7 jours (adresse remise, lien coupé) ; au-delà de 30 jours : lien mort
 //   18.8  demande d'IBAN refusée pendant 7 jours après un changement d'adresse
 //   18.9  « voir en tant que » : apporteur RÉEL = changement interdit (même en « Agir comme lui »),
 //         dossier d'ESSAI = permis
@@ -25,7 +25,7 @@
 //   du Redis LOCAL, que les specs lisent (`emailsCaptures`) : gabarit, destinataire et charge de chaque
 //   message. Un worker branché sur Mailpit (`00-mailpit.spec.ts`) vide cette file : alors cette spec se
 //   saute (`fileEmailsDisponible`), faute de pouvoir lire les liens dans les messages.
-// · Les états de départ qui ne se jouent pas dans le navigateur (demande déjà confirmée il y a 8 jours,
+// · Les états de départ qui ne se jouent pas dans le navigateur (demande déjà confirmée il y a 31 jours,
 //   demande de 25 h, etc.) sont posés en base locale par `outillage/monde.ts` (`email-demande`), avec de
 //   VRAIS liens signés.
 // · La limite de débit « 5 demandes par heure et par IP » du cœur s'applique : la spec ne fait que QUATRE
@@ -61,6 +61,8 @@ const MESSAGE_EMPRUNT = "Cette action doit être faite par l'apporteur lui-même
 const LIEN_MORT = "Ce lien n'est plus valable.";
 const CONFIRME = "C'est fait. Votre lien d'accès ne change pas.";
 const OPPOSE = "C'est noté. Nous vous écrivons dans un message séparé.";
+const VERIFICATION =
+  "C'est noté. Par sécurité, l'accès à votre espace est coupé. Nous allons vous appeler pour vérifier.";
 
 // ── Données de départ ─────────────────────────────────────────────────────────────────────────────────────
 /** Adresse fictive unique, jamais une vraie boîte. */
@@ -439,7 +441,13 @@ test.describe("@apporteur parcours 18 — changement d'adresse e-mail (interrupt
     // L'ancien lien d'accès est coupé ; le lien de confirmation et le lien d'opposition ne valent plus.
     expect((await page.goto(a.lien, { waitUntil: "domcontentloaded" }))?.status()).toBe(404);
     await verifierLienMort(page, d.lienConfirmer);
-    await verifierLienMort(page, d.lienOpposer);
+    // Le lien d'opposition rejoué reste lisible (même réponse) mais sans effet : rien ne bouge.
+    await page.goto(d.lienOpposer, { waitUntil: "domcontentloaded" });
+    await cliquerJusquauResultat(
+      page.getByRole("button", { name: "Ce n'est pas moi" }),
+      page.getByText(OPPOSE),
+    );
+    expect(etatEmail(a.id)).toEqual(apres);
 
     // Deux messages SÉPARÉS à l'adresse de la fiche : l'annulation, puis le lien d'accès neuf.
     await attendre(a.email, "apporteur-email-demande-bloquee");
@@ -480,7 +488,7 @@ test.describe("@apporteur parcours 18 — changement d'adresse e-mail (interrupt
     await capturer(page, "p18-09-annulation");
   });
 
-  test("18.7 retour en arrière sous 7 jours : ancienne adresse remise, lien d'accès coupé ; au-delà de 7 jours, le lien est mort", async ({
+  test("18.7 retour en arrière sous 7 jours : ancienne adresse remise, lien d'accès coupé ; au-delà de 30 jours, le lien est mort", async ({
     page,
   }) => {
     // Changement confirmé il y a 2 jours : « Ce n'est pas moi » remet l'ancienne adresse.
@@ -496,27 +504,34 @@ test.describe("@apporteur parcours 18 — changement d'adresse e-mail (interrupt
     expect(etatEmail(a.id)).toEqual(depart);
     await cliquerJusquauResultat(
       page.getByRole("button", { name: "Ce n'est pas moi" }),
-      page.getByText(OPPOSE),
+      page.getByText(VERIFICATION),
     );
     const apres = etatEmail(a.id);
     expect(apres.email, "l'ancienne adresse est remise").toBe(a.email);
     expect(apres.versionLien).toBe(depart.versionLien + 1);
     expect(apres.demandes.map((x) => x.statut)).toEqual(["annulee_retour"]);
     expect((await page.goto(a.lien, { waitUntil: "domcontentloaded" }))?.status()).toBe(404);
-    // Messages séparés à l'adresse remise (celle de la fiche), jamais à la nouvelle.
-    await attendre(a.email, "apporteur-email-demande-bloquee");
-    const neuf = await attendre(a.email, "apporteur-lien-espace");
-    expect(await ouvrirEspace(page, cheminDe(neuf, "lien"))).toBe(200);
-    expect(await gabarits(nouvelle)).toEqual([]);
-    // Rejoué : le lien ne vaut plus, rien ne bouge.
-    await verifierLienMort(page, d.lienOpposer);
-    expect(etatEmail(a.id).versionLien).toBe(depart.versionLien + 1);
+    // Message neutre vers la NOUVELLE adresse (sans lien) ; rien vers l'ancienne : l'accès reste coupé,
+    // l'équipe appelle pour vérifier.
+    const neutre = await attendre(nouvelle, "apporteur-email-demande-bloquee");
+    expect(neutre.payload["cas"]).toBe("nouvelle-adresse");
+    expect(JSON.stringify(neutre.payload)).not.toMatch(/\/apporteur\/|https?:/);
+    expect(await gabarits(nouvelle)).toEqual(["apporteur-email-demande-bloquee"]);
+    expect(await gabarits(a.email)).toEqual([]);
+    // Rejoué : même réponse à l'écran, rien ne bouge, rien n'est envoyé à l'ancienne adresse.
+    await page.goto(d.lienOpposer, { waitUntil: "domcontentloaded" });
+    await cliquerJusquauResultat(
+      page.getByRole("button", { name: "Ce n'est pas moi" }),
+      page.getByText(VERIFICATION),
+    );
+    expect(etatEmail(a.id)).toEqual(apres);
+    expect(await gabarits(a.email)).toEqual([]);
     await capturer(page, "p18-10-retour-en-arriere");
 
-    // Changement confirmé il y a 8 jours : le lien est mort, l'adresse reste la nouvelle.
+    // Changement confirmé il y a 31 jours : opposition tardive recevable 30 jours, le lien est mort.
     const t = apporteurMonde("em-tard");
     const nouvelleT = adresseFictive("em-tard-neuf");
-    const dt = demandeFictive(t.id, nouvelleT, { statut: "confirmee", ageMs: 8 * JOUR });
+    const dt = demandeFictive(t.id, nouvelleT, { statut: "confirmee", ageMs: 31 * JOUR });
     const departT = etatEmail(t.id);
     await verifierLienMort(page, dt.lienOpposer);
     expect(etatEmail(t.id)).toEqual(departT);
