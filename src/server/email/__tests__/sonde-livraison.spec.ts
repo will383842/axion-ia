@@ -1,0 +1,258 @@
+// Lot L4e : la sonde de livraison. Verdict pur, interrupteur éteint = rien, machine à états
+// (envoi puis lecture), et sonde écartée de tous les relevés Zoho.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({ prisma: null as unknown, alertes: [] as string[] }));
+vi.mock("@/lib/prisma", () => ({
+  get prisma() {
+    return h.prisma;
+  },
+}));
+vi.mock("@/server/queue/lib/sentry-worker", () => ({
+  captureWorkerError: (_a: string, _b: string, _c: unknown, e: Error) => h.alertes.push(e.message),
+}));
+
+import { normaliserEntetes } from "@/lib/commercial-application/reponse-entrante";
+import { creerClientZohoMail, type ClientZohoMail } from "@/server/zoho-mail/client";
+import {
+  ADRESSE_SONDE,
+  CLE_DERNIER,
+  CLE_ETAT,
+  passerSondeLivraison,
+  reinitialiserJournauxSonde,
+  verdictSonde,
+  lireDerniereSonde,
+} from "../sonde-livraison";
+import { mentionneLaSonde, sondeLivraisonAllumee } from "../sonde-livraison-adresse";
+
+const BONS = normaliserEntetes({
+  "Message-ID": "<abc@axion-ia.com>",
+  "Authentication-Results":
+    "mx.zohomail.eu; spf=pass smtp.mailfrom=axion-ia.com; dkim=pass header.i=@axion-ia.com; dmarc=pass header.from=axion-ia.com",
+});
+const T0 = new Date("2026-12-14T06:17:00Z");
+
+describe("verdictSonde (pur)", () => {
+  it("spf, dkim, dmarc pass + Message-ID intact + délai court = ok", () => {
+    const v = verdictSonde(BONS, {
+      messageIdEnvoye: "abc@axion-ia.com",
+      envoyeLe: T0,
+      recuLe: new Date(T0.getTime() + 20_000),
+    });
+    expect(v).toMatchObject({ ok: true, spf: "pass", dkim: "pass", dmarc: "pass" });
+    expect(v.messageIdIntact).toBe(true);
+    expect(v.delaiMs).toBe(20_000);
+    expect(v.problemes).toEqual([]);
+  });
+
+  it("un échec DKIM, un DMARC absent et un Message-ID réécrit sont chacun nommés", () => {
+    const v = verdictSonde(
+      normaliserEntetes({
+        "Message-ID": "<autre@zeptomail.eu>",
+        "Authentication-Results": "mx; spf=pass; dkim=fail",
+      }),
+      { messageIdEnvoye: "<abc@axion-ia.com>" },
+    );
+    expect(v.ok).toBe(false);
+    expect(v.dkim).toBe("fail");
+    expect(v.dmarc).toBe("absent");
+    expect(v.messageIdIntact).toBe(false);
+    expect(v.problemes.join(" | ")).toMatch(/DKIM.*DMARC.*Message-ID/);
+  });
+
+  it("repli sur Received-SPF ; sans contexte le Message-ID n'est pas vérifiable (ni bon ni mauvais)", () => {
+    const v = verdictSonde(
+      normaliserEntetes({
+        "Received-SPF": "pass (zoho: domain of axion-ia.com designates ...)",
+        "Authentication-Results": "mx; dkim=pass; dmarc=pass",
+      }),
+    );
+    expect(v.spf).toBe("pass");
+    expect(v.messageIdIntact).toBeNull();
+    expect(v.ok).toBe(true);
+  });
+
+  it("un délai de plus de 10 minutes n'est pas un bon verdict", () => {
+    const v = verdictSonde(BONS, {
+      envoyeLe: T0,
+      recuLe: new Date(T0.getTime() + 11 * 60_000),
+    });
+    expect(v.ok).toBe(false);
+    expect(v.problemes[0]).toMatch(/lent/);
+  });
+});
+
+describe("l'adresse de la sonde", () => {
+  it("est reconnue sous toutes ses écritures, jamais confondue", () => {
+    expect(mentionneLaSonde(`Sonde <${ADRESSE_SONDE.toUpperCase()}>`)).toBe(true);
+    expect(mentionneLaSonde("a@b.fr", ADRESSE_SONDE)).toBe(true);
+    expect(mentionneLaSonde("contact@axion-ia.com", undefined, "")).toBe(false);
+  });
+  it("l'interrupteur ne s'allume que sur « true »", () => {
+    expect(sondeLivraisonAllumee({})).toBe(false);
+    expect(sondeLivraisonAllumee({ SONDE_LIVRAISON_ENABLED: "1" })).toBe(false);
+    expect(sondeLivraisonAllumee({ SONDE_LIVRAISON_ENABLED: " true " })).toBe(true);
+  });
+});
+
+function prismaMemoire() {
+  const m = new Map<string, unknown>();
+  return {
+    store: m,
+    setting: {
+      findUnique: vi.fn(async (a: { where: { key: string } }) =>
+        m.has(a.where.key) ? { value: m.get(a.where.key) } : null,
+      ),
+      upsert: vi.fn(async (a: { where: { key: string }; update: { value: unknown } }) => {
+        m.set(a.where.key, a.update.value);
+        return {};
+      }),
+      deleteMany: vi.fn(async (a: { where: { key: string } }) => {
+        m.delete(a.where.key);
+        return { count: 1 };
+      }),
+    },
+  };
+}
+
+describe("passerSondeLivraison", () => {
+  let base: ReturnType<typeof prismaMemoire>;
+  beforeEach(() => {
+    base = prismaMemoire();
+    h.prisma = base;
+    h.alertes.length = 0;
+    process.env["DATABASE_URL"] = "postgresql://u:p@db.local/x";
+    process.env["SONDE_LIVRAISON_ENABLED"] = "true";
+    reinitialiserJournauxSonde();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    delete process.env["SONDE_LIVRAISON_ENABLED"];
+    vi.restoreAllMocks();
+  });
+
+  it("éteint : aucune lecture de base, aucun envoi, aucun appel Zoho", async () => {
+    for (const v of [undefined, "false"]) {
+      if (v === undefined) delete process.env["SONDE_LIVRAISON_ENABLED"];
+      else process.env["SONDE_LIVRAISON_ENABLED"] = v;
+      const envoyer = vi.fn();
+      const client = { listerMessagesRecus: vi.fn(), lireEntetes: vi.fn() };
+      const r = await passerSondeLivraison({ maintenant: T0, envoyer, client });
+      expect(r.action).toBe("eteint");
+      expect(envoyer).not.toHaveBeenCalled();
+      expect(client.listerMessagesRecus).not.toHaveBeenCalled();
+      expect(base.setting.findUnique).not.toHaveBeenCalled();
+    }
+  });
+
+  it("envoie vers la sonde seule, puis rend son verdict au passage suivant, puis se tait", async () => {
+    const envoyer = vi.fn(async () => ({ messageId: "<abc@axion-ia.com>" }));
+    expect((await passerSondeLivraison({ maintenant: T0, envoyer })).action).toBe("envoyee");
+    expect(envoyer).toHaveBeenCalledTimes(1);
+    expect(envoyer.mock.calls[0]?.[0].to).toBe(ADRESSE_SONDE);
+    const jeton = (base.store.get(CLE_ETAT) as { jeton: string }).jeton;
+
+    const client: ClientZohoMail = {
+      listerMessagesRecus: vi.fn(async () => ({
+        complet: true,
+        messages: [
+          {
+            messageId: "z1",
+            folderId: "f1",
+            fromAddress: "contact@axion-ia.com",
+            subject: `Sonde de livraison Axion-IA.com ${jeton}`,
+            summary: "",
+            receivedAt: new Date(T0.getTime() + 15_000),
+          },
+        ],
+      })),
+      lireEntetes: vi.fn(async () => BONS),
+    };
+    const t1 = new Date(T0.getTime() + 10 * 60_000);
+    expect((await passerSondeLivraison({ maintenant: t1, client })).action).toBe("verdict-ok");
+    const dernier = await lireDerniereSonde();
+    expect(dernier?.etat).toBe("recu");
+    expect(dernier?.verdict?.ok).toBe(true);
+    expect(base.store.has(CLE_ETAT)).toBe(false);
+    expect(h.alertes).toEqual([]);
+
+    const t2 = new Date(T0.getTime() + 20 * 60_000);
+    expect((await passerSondeLivraison({ maintenant: t2, envoyer, client })).action).toBe("rien");
+    expect(envoyer).toHaveBeenCalledTimes(1);
+  });
+
+  it("attend, puis conclut « non reçu » après 30 minutes, avec une alerte neutre", async () => {
+    const envoyer = vi.fn(async () => ({ messageId: "<abc@axion-ia.com>" }));
+    await passerSondeLivraison({ maintenant: T0, envoyer });
+    const client: ClientZohoMail = {
+      listerMessagesRecus: vi.fn(async () => ({ complet: true, messages: [] })),
+      lireEntetes: vi.fn(),
+    };
+    const t1 = new Date(T0.getTime() + 10 * 60_000);
+    expect((await passerSondeLivraison({ maintenant: t1, client })).action).toBe("en-attente");
+    expect(h.alertes).toEqual([]);
+    const t2 = new Date(T0.getTime() + 35 * 60_000);
+    expect((await passerSondeLivraison({ maintenant: t2, client })).action).toBe("non-recu");
+    expect((base.store.get(CLE_DERNIER) as { etat: string }).etat).toBe("non-recu");
+    expect(h.alertes).toHaveLength(1);
+    expect(h.alertes[0]).not.toContain("@");
+  });
+
+  it("un envoi refusé est consigné et alerté, sans réessai le même jour", async () => {
+    const envoyer = vi.fn(async () => {
+      throw new Error("refus pour quelquun@exemple.fr");
+    });
+    expect((await passerSondeLivraison({ maintenant: T0, envoyer })).action).toBe("envoi-echec");
+    expect((base.store.get(CLE_DERNIER) as { etat: string }).etat).toBe("envoi-echec");
+    expect(h.alertes.join(" ")).not.toContain("quelquun@exemple.fr");
+    expect((await passerSondeLivraison({ maintenant: T0, envoyer })).action).toBe("rien");
+    expect(envoyer).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("la sonde est écartée de TOUS les relevés du client Zoho", () => {
+  function fetchZoho(): typeof fetch {
+    const ligne = (id: string, de: string, a: string) => ({
+      messageId: id,
+      folderId: "f1",
+      fromAddress: de,
+      toAddress: a,
+      subject: "s",
+      summary: "",
+      receivedTime: String(Date.now()),
+    });
+    return (async (url: string | URL) => {
+      const u = String(url);
+      const rep = (data: unknown) => new Response(JSON.stringify({ data }), { status: 200 });
+      if (u.includes("/oauth/v2/token")) {
+        return new Response(JSON.stringify({ access_token: "t", expires_in: 3600 }));
+      }
+      if (u.endsWith("/folders")) return rep([{ folderType: "Inbox", folderId: "f1" }]);
+      return rep([
+        ligne("1", "client@exemple.fr", "contact@axion-ia.com"),
+        ligne("2", "contact@axion-ia.com", ADRESSE_SONDE),
+        ligne("3", "Sonde <" + ADRESSE_SONDE + ">", "contact@axion-ia.com"),
+      ]);
+    }) as typeof fetch;
+  }
+  const config = {
+    clientId: "i",
+    clientSecret: "s",
+    refreshToken: "r",
+    accountId: "acc",
+    dc: "eu",
+  };
+
+  it("par défaut : seul le message du client est rendu", async () => {
+    const c = creerClientZohoMail(config, fetchZoho());
+    const r = await c.listerMessagesRecus(new Date(Date.now() - 3600_000));
+    expect(r.messages.map((m) => m.messageId)).toEqual(["1"]);
+  });
+
+  it("la sonde elle-même, avec inclureSonde, retrouve son message", async () => {
+    const c = creerClientZohoMail(config, fetchZoho(), { inclureSonde: true });
+    const r = await c.listerMessagesRecus(new Date(Date.now() - 3600_000));
+    expect(r.messages.map((m) => m.messageId)).toEqual(["1", "2", "3"]);
+  });
+});

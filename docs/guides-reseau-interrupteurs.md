@@ -432,3 +432,17 @@ jeton). Aucune migration. Chaque e-mail apparaît dans « Historique des e-mails
 Lu par le **worker** d'e-mails seulement (cible `worker` dans `coolify-drapeau.yml`), **éteint par défaut** : valeur exactement `true` pour allumer. Allumé, une réponse écrite à la main (`submission-reply` uniquement) part avec un `Message-ID` calculé `<reponse-<id>@axion-ia.com>`, `In-Reply-To` / `References` = dernier `Message-ID` reçu de la personne (s'il existe) et le nom d'expéditeur « Williams · Axion-IA.com ». Éteint : envoi identique à avant.
 
 À vérifier avant d'allumer : une sonde manuelle doit prouver que le relais (ZeptoMail, par SMTP) garde notre `Message-ID` (lot L4e). À noter aussi dans le registre des interrupteurs de Will (`_INTERRUPTEURS-2026-12-05/REGISTRE-INTERRUPTEURS.md`, hors dépôt).
+
+## Interrupteur `SONDE_LIVRAISON_ENABLED` (lot L4e, échanges console)
+
+Lu par le **worker** seulement (cible `worker` dans `coolify-drapeau.yml`), **éteint par défaut** : valeur exactement `true` pour allumer. Pose : `gh workflow run coolify-drapeau.yml -f cle=SONDE_LIVRAISON_ENABLED -f valeur=true -f cible=worker -f redeploy=true`.
+
+Allumé, un passage quotidien (06:17 UTC, lecture à 06:27, 06:37 et 06:52) envoie un message de contrôle de notre chaîne d'envoi vers `sonde-livraison@axion-ia.com`, lit ses en-têtes dans Zoho et affiche le verdict (SPF, DKIM, DMARC, `Message-ID` intact, délai) sur l'écran « E-mails envoyés ». Un verdict à corriger ou un message non reçu lève une alerte Sentry neutre. Éteint : aucune lecture de base, aucun envoi, aucun appel Zoho. La sonde est écartée de **tous** les relevés Zoho (réponses des candidats, e-mails envoyés, et ceux à venir) par le client Zoho, qu'elle soit allumée ou non.
+
+À faire avant d'allumer (action de Will, **à vérifier / à créer**, rien n'est supposé exister) :
+
+1. Alias `sonde-livraison@axion-ia.com` dans Zoho Mail, qui aboutit dans la boîte relevée (`contact@`).
+2. Règle de rangement Zoho facultative pour cette adresse : marquer comme lu ou poser une étiquette, mais **ne pas** déplacer le message hors de la boîte de réception ni le supprimer (la sonde le cherche dans la boîte de réception ; sinon elle conclut « non reçu »).
+3. Variables `ZOHO_MAIL_*` déjà posées sur le worker (les mêmes que les relevés).
+
+À noter dans le registre des interrupteurs de Will (`_INTERRUPTEURS-2026-12-05/REGISTRE-INTERRUPTEURS.md`, hors dépôt) : `SONDE_LIVRAISON_ENABLED`, worker, éteint.
