@@ -122,3 +122,13 @@ describe("fidélité (lot 10) : fait daté, chiffré ou nommé absent des répon
     }
   });
 });
+
+describe("marque corrigée automatiquement", () => {
+  it("« Axion-IA » seul n'est pas bloquant et devient « Axion-IA.com »", () => {
+    const o = "J'accompagne les artisans de ma région dans leurs projets d'outils numériques.";
+    const a = "Avec Axion-IA, j'accompagne les artisans de ma région dans leurs projets d'outils numériques.";
+    const { retenues, constats } = retenirSections({ pourquoi_axion: o }, { pourquoi_axion: a }, { villePropre: null });
+    expect(constats.pourquoi_axion ?? []).not.toContain("mot_interdit");
+    expect(retenues.pourquoi_axion).toContain("Avec Axion-IA.com, j'accompagne");
+  });
+});

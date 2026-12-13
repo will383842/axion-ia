@@ -5,6 +5,7 @@
  * L'original n'est jamais écrasé : chaque version est une ligne nouvelle, écrite par le module unique
  * des textes (`ecrireTexte`), jamais directement dans la table.
  */
+import { corrigerMarque } from "@/lib/equipe/corriger-marque";
 import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
 
 import { prisma } from "@/lib/prisma";
@@ -87,7 +88,7 @@ export async function enregistrerTexteDeWill(
     return { ok: false, erreur: "Section inconnue." };
   }
   if (typeof texte !== "string") return { ok: false, erreur: "Texte invalide." };
-  const propre = normaliser(texte);
+  const propre = corrigerMarque(normaliser(texte));
   if (propre === "") return { ok: false, erreur: "Le texte est vide." };
   if (!SANS_HTML.test(propre) || !SANS_CONTROLE.test(propre.replace(/\n/g, ""))) {
     return { ok: false, erreur: "Ce texte contient des balises ou des caractères non autorisés." };

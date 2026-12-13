@@ -33,9 +33,11 @@ describe("garde-independance : interdits du lot 10", () => {
     ["Ce texte est généré par une IA.", "« généré / rédigé par une IA »"],
     ["Page rédigée par IA.", "« généré / rédigé par une IA »"],
     ["Texte généré par l'IA.", "« généré / rédigé par une IA »"],
-    ["Je suis chez axion-ia depuis peu.", "« Axion-IA » sans « .com »"],
   ])("trouve : %s", (texte, libelle) => {
     expect(motsInterdits(texte, "public")).toContain(libelle);
+  });
+  it("ne bloque plus « Axion-IA » seul (corrigé automatiquement)", () => {
+    expect(motsInterdits("Avec Axion-IA, j'accompagne.", "public")).toEqual([]);
   });
   it("laisse passer « Axion-IA.com » et un texte propre", () => {
     expect(motsInterdits("Je présente Axion-IA.com à Lyon.", "public")).toEqual([]);
