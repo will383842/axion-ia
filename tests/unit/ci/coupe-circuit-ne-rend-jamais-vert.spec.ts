@@ -72,7 +72,9 @@ describe("coupe-circuit", () => {
       const bloc = job(id);
       const porte = PORTES_0[id as keyof typeof PORTES_0];
       expect(bloc, id).toMatch(new RegExp(`^ {4}needs: ${porte}\\s*$`, "m"));
-      expect(bloc, id).toMatch(/^ {4}if: >-\s*\n\s+failure\(\) && needs\.gate-0\.outputs\.rouge == 'true' && github\.event_name == 'pull_request'/m);
+      expect(bloc, id).toMatch(
+        /^ {4}if: >-\s*\n\s+failure\(\) && needs\.gate-0\.outputs\.rouge == 'true' && github\.event_name == 'pull_request'/m,
+      );
       expect(bloc, id).toContain("github.event.pull_request.draft == false");
       expect(/^ {4}if: >-\s*\n(.+\n)/m.exec(bloc)?.[1] ?? "", id).not.toContain("schedule");
       expect(bloc, id).not.toMatch(/uses:/);
@@ -83,7 +85,15 @@ describe("coupe-circuit", () => {
   });
 
   it("porte 0 : aucun job lourd n'attend gate-0 (une PR verte ne perd aucune minute)", () => {
-    for (const lourd of ["gate-a", "gate-a-couverture-morceau", "gate-a-couverture", "gate-b-build", "gate-b", "gate-b-verdict", "gate-d-migration"]) {
+    for (const lourd of [
+      "gate-a",
+      "gate-a-couverture-morceau",
+      "gate-a-couverture",
+      "gate-b-build",
+      "gate-b",
+      "gate-b-verdict",
+      "gate-d-migration",
+    ]) {
       expect(job(lourd), lourd).not.toMatch(/gate-0/);
     }
     expect(yaml).not.toMatch(/needs:\s*\n(\s+- .+\n)*\s+- coupe-circuit-0/);
@@ -91,7 +101,9 @@ describe("coupe-circuit", () => {
 
   it("porte 0 : ne tourne que sur une PR prête (jamais sur push, schedule, brouillon)", () => {
     for (const id of ["gate-0"]) {
-      expect(job(id), id).toMatch(/^ {4}if: >-\s*\n\s+github\.event_name == 'pull_request' && github\.event\.pull_request\.draft == false/m);
+      expect(job(id), id).toMatch(
+        /^ {4}if: >-\s*\n\s+github\.event_name == 'pull_request' && github\.event\.pull_request\.draft == false/m,
+      );
       expect(job(id), id).not.toMatch(/needs:/);
     }
   });
