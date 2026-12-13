@@ -130,6 +130,8 @@ on:
           # Changement de RIB par l'apporteur (gel des virements tant qu'une demande est ouverte, #2453).
           # Cible : site seulement (cf. `src/env.ts`). Valeurs : true | false. ÉTEINT par défaut.
           - "APPORTEUR_CHANGEMENT_IBAN_ENABLED"
+          # Changement d'adresse e-mail par l'apporteur (PR #3592 et #3634). Cible : site seulement. Valeurs : true | false. ÉTEINT par défaut.
+          - "APPORTEUR_CHANGEMENT_EMAIL_ENABLED"
           # Cartes de visite des apporteurs (onglet « Supports » et trois PDF) et fiches de supports.
           # Cible : site seulement. Valeurs : true | false. ÉTEINTS par défaut.
           - "APPORTEUR_CARTE_VISITE_ENABLED"
@@ -316,7 +318,7 @@ jobs:
           if [[ "$CLE" =~ ^(GUIDES|OPPOSITIONS|PAGE_GUIDE)_RESEAU_ENABLED$ ]] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
-          if [[ "$CLE" =~ ^APPORTEUR_(CHALLENGES_(CONSOLE|ESPACE)|CHANGEMENT_IBAN|CARTE_VISITE|SUPPORTS_FICHES)_ENABLED$ ]] && [ "$CIBLE" != "site" ]; then
+          if [[ "$CLE" =~ ^APPORTEUR_(CHALLENGES_(CONSOLE|ESPACE)|CHANGEMENT_IBAN|CHANGEMENT_EMAIL|CARTE_VISITE|SUPPORTS_FICHES)_ENABLED$ ]] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "REPONSES_ENTETES_FIL" ] && [ "$CIBLE" != "worker" ]; then
