@@ -10,6 +10,7 @@ import { revalidatePath } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
 
 import { auth } from "@/auth";
+import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
 import { peutEngager } from "@/server/auth/habilitations";
 
 import { corrigerCoordonnees } from "./correction-coordonnees";
@@ -69,12 +70,16 @@ export async function corrigerCoordonneesAction(input: {
     return { ok: false, message: "Apporteur inconnu." };
   const texte = (v: unknown) => (typeof v === "string" ? v : null);
   try {
+    // Le contexte de la requête (IP, navigateur) part dans la trace du changement d'adresse, haché / résumé là-bas.
+    const [ip, userAgent] = await Promise.all([getClientIp(), getClientUserAgent()]);
     const r = await corrigerCoordonnees({
       apporteurId: input.apporteurId,
       email: texte(input.email),
       telephone: texte(input.telephone),
       adresse: texte(input.adresse),
       acteurId: session.user.id,
+      ip,
+      userAgent,
     });
     if (r.ok) {
       revalidatePath("/[locale]/[adminPrefix]/apporteurs", "page");
