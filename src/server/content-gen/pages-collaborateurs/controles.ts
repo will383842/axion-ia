@@ -124,7 +124,7 @@ export function retenirSections(
         : ["vide" as const];
     if (c.length > 0) {
       constats[id] = c;
-      retenues[id] = o;
+      retenues[id] = corrigerMarque(o);
     } else {
       retenues[id] = corrigerMarque(a as string);
     }

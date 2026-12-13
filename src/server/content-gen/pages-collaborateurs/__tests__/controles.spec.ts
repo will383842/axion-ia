@@ -136,4 +136,22 @@ describe("marque corrigée automatiquement", () => {
     expect(constats.pourquoi_axion ?? []).not.toContain("mot_interdit");
     expect(retenues.pourquoi_axion).toContain("Avec Axion-IA.com, j'accompagne");
   });
+
+  it("l'original retenu quand la section est rejetée est corrigé aussi", () => {
+    const o = "Je travaille avec axion-ia depuis peu et j'aime ce que je fais ici chaque jour.";
+    const { retenues, constats } = retenirSections(
+      { pourquoi_axion: o },
+      { pourquoi_axion: "x" },
+      { villePropre: null },
+    );
+    expect(constats.pourquoi_axion?.length).toBeGreaterThan(0);
+    expect(retenues.pourquoi_axion).toBe(
+      "Je travaille avec Axion-IA.com depuis peu et j'aime ce que je fais ici chaque jour.",
+    );
+  });
+  it("minuscules et Axion-IA-xxx : pas de mot_interdit", () => {
+    const o = "J'accompagne les artisans de ma région dans leurs projets d'outils numériques.";
+    const a = "Avec axion-ia et AXION-IA-xxx, " + o;
+    expect(c("pourquoi_axion", a, o)).not.toContain("mot_interdit");
+  });
 });

@@ -1,3 +1,4 @@
+import { corrigerMarque } from "@/lib/equipe/corriger-marque";
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
 
 /**
@@ -63,8 +64,13 @@ export function motsInterdits(
   if (profil === "public") {
     const propre = normaliser(texte);
     for (const v of VOCABULAIRE_PUBLIC_INTERDIT) {
-      if (options?.marqueCorrigee && v.libelle === MARQUE_LIBELLE) continue;
-      if (v.motif.test(propre)) trouves.push(v.libelle);
+      // Texte de personne : seules les occurrences que corrigerMarque répare sont neutralisées ;
+      // ce qu'elle laisse en place (et que la règle reconnaît encore) reste bloquant.
+      const cible =
+        options?.marqueCorrigee && v.libelle === MARQUE_LIBELLE
+          ? normaliser(corrigerMarque(texte))
+          : propre;
+      if (v.motif.test(cible)) trouves.push(v.libelle);
     }
   }
   return trouves;

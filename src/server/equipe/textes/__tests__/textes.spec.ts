@@ -279,3 +279,33 @@ describe("(9) lecture de la source", () => {
     expect(ecrire).not.toMatch(/bioMd|categoryAnswers/);
   });
 });
+
+describe("la marque « Axion-IA » n'est jamais publiée nue (écriture et lecture)", () => {
+  it("ecrireTexte écrit « Axion-IA.com » et l'empreinte du texte corrigé", async () => {
+    await ecrireTexte({
+      memberId: M,
+      section: "presentation",
+      version: "origine",
+      texte: "Je présente axion-ia.\nAxion-IA aussi.",
+      auteur: "personne",
+    } as never);
+    const data = h.create.mock.calls[0]![0].data;
+    expect(data.texte).toBe("Je présente Axion-IA.com.\nAxion-IA.com aussi.");
+  });
+  it("lecture : ligne en vigueur ou réponse brute, jamais nue", () => {
+    expect(texteAffiche({ presentation: { texte: "chez Axion-IA" } }, {}, "presentation")).toBe(
+      "chez Axion-IA.com",
+    );
+    expect(texteAffiche({}, { presentation: "chez AXION-IA" }, "presentation")).toBe(
+      "chez Axion-IA.com",
+    );
+  });
+  it("de bout en bout : réponse brute → publication corrigée, garde statique encore rouge sur le brut", async () => {
+    const brut = "Avec axion-ia, j'accompagne les dirigeants.";
+    const { motsInterdits } = await import("@/lib/equipe/garde-independance");
+    expect(motsInterdits(brut, "public", { marqueCorrigee: true })).toEqual([]);
+    const publie = texteAffiche({}, { presentation: brut }, "presentation")!;
+    expect(publie).toBe("Avec Axion-IA.com, j'accompagne les dirigeants.");
+    expect(motsInterdits(publie, "public")).toEqual([]);
+  });
+});

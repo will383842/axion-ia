@@ -43,6 +43,16 @@ describe("garde-independance : interdits du lot 10", () => {
     ).toEqual([]);
     expect(motsInterdits("Avec Axion-IA, j'accompagne.", "public")).not.toEqual([]);
   });
+  it("rougit pour « axion-ia » en minuscules (texte statique)", () => {
+    expect(motsInterdits("Chez axion-ia à Lyon.", "public")).toContain(
+      "« Axion-IA » sans « .com »",
+    );
+  });
+  it("texte de personne : « axion-ia » / « AXION-IA » ne bloque pas, un fichier non réparable bloque", () => {
+    const o = { marqueCorrigee: true };
+    expect(motsInterdits("Chez axion-ia et AXION-IA-xxx.", "public", o)).toEqual([]);
+    expect(motsInterdits("Voir axion-ia.png", "public", o)).toContain("« Axion-IA » sans « .com »");
+  });
   it("laisse passer « Axion-IA.com » et un texte propre", () => {
     expect(motsInterdits("Je présente Axion-IA.com à Lyon.", "public")).toEqual([]);
   });
