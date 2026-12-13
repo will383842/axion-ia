@@ -68,6 +68,7 @@ const fiche = (over: Record<string, unknown> = {}) => ({
   publishedAt: null,
   updatedAt: new Date("2026-12-05T10:00:00Z"),
   photoKind: "reelle",
+  photoUrl256: "https://x/256.avif",
   photoEtat: "validee",
   photoConsentAt: new Date("2026-12-01T10:00:00Z"),
   photoValideeAt: new Date("2026-12-02T10:00:00Z"),
@@ -113,6 +114,22 @@ describe("publierFicheEquipe", () => {
     });
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.revalider).not.toHaveBeenCalled();
+  });
+
+  describe("photo obligatoire (13/12/2026)", () => {
+    it.each([
+      ["photo non validée", { photoValideeAt: null }],
+      ["avatar", { photoKind: "avatar" }],
+      ["aucune variante publique", { photoUrl256: null }],
+    ])("%s : refus clair, aucune écriture", async (_nom, surcharge) => {
+      m.tm.findUnique.mockResolvedValue(fiche({ apporteurReseauId: null, ...surcharge }));
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(r.ok).toBe(false);
+      expect(!r.ok && r.erreur).toBe(
+        "La photo est obligatoire : ajoutez ou validez une vraie photo avant la mise en ligne.",
+      );
+      expect(m.tm.updateMany).not.toHaveBeenCalled();
+    });
   });
 
   describe("B1 : garde slug_ville_non_consentie", () => {

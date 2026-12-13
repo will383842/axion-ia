@@ -122,9 +122,9 @@ describe("FAQ v2 (GAB-8)", () => {
     expect(f!.mainEntity.map((e) => e.name)).not.toContain("Comment joindre Camille ?");
   });
 
-  it("2 réponses → pas de FAQPage ; non indexable → pas de FAQPage", () => {
+  it("2 réponses → pas de FAQPage ; l'ancienne option « indexable » est ignorée", () => {
     expect(faqPage(graphe(membre(CAMILLE_V2, ["chemin_ia"]), true))).toBeUndefined();
-    expect(faqPage(graphe(membre(CAMILLE_V2), false))).toBeUndefined();
+    expect(faqPage(graphe(membre(CAMILLE_V2), false))).toBeDefined();
   });
 
   it("H2 « Questions fréquentes sur {Prénom} » par défaut (aucun en-tête propre)", () => {

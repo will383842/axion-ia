@@ -319,13 +319,14 @@ export function buildBreadcrumbCollaborateurJsonLd(fiche: Pick<FichePublique, "s
 }
 
 /**
- * Le `@graph` complet d'une fiche : Person, ProfilePage, BreadcrumbList et,
- * seulement si la fiche est indexable, FAQPage (auteur = la personne de la fiche).
+ * Le `@graph` complet d'une fiche : Person, ProfilePage, BreadcrumbList et
+ * FAQPage seulement s'il y a des réponses réelles (auteur = la personne de la fiche).
  */
 export function buildGrapheCollaborateur(
   fiche: FichePublique,
   contenu: ContenuFiche,
-  { indexable }: { indexable: boolean },
+  /** @deprecated Ignoré depuis le 13/12/2026 : la FAQ ne dépend plus de l'ancienne indexabilité. */
+  _ancienneOption?: { readonly indexable?: boolean },
 ): ReadonlyArray<Noeud> {
   // Fiche v2 : seules les réponses de la personne sont balisées, et seulement s'il y en a au moins 3.
   const faq = contenu.v2 ? contenu.faq.filter((q) => q.origine === "personne") : contenu.faq;
@@ -334,7 +335,7 @@ export function buildGrapheCollaborateur(
     buildPersonCollaborateurJsonLd(fiche, contenu),
     buildProfilePageCollaborateurJsonLd(fiche, contenu),
     buildBreadcrumbCollaborateurJsonLd(fiche),
-    ...(indexable && faq.length >= seuilFaq
+    ...(faq.length >= seuilFaq
       ? [
           {
             ...(buildFaqJsonLd({

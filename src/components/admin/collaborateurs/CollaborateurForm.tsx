@@ -9,7 +9,7 @@ import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { TextesDeLaPage } from "./TextesDeLaPage";
 import type { TextesConsole } from "./textes-de-la-page-donnees";
-import { TEAM_CATEGORIES, evaluerIndexabilite } from "@/lib/equipe/donnees";
+import { TEAM_CATEGORIES, evaluerCompletude } from "@/lib/equipe/donnees";
 import {
   creerCollaborateur,
   depublierCollaborateur,
@@ -160,7 +160,7 @@ export function CollaborateurForm({
   const maj = <K extends keyof FicheInitiale>(cle: K, valeur: FicheInitiale[K]) =>
     setF((p) => ({ ...p, [cle]: valeur }));
 
-  const indexabilite = evaluerIndexabilite({
+  const indexabilite = evaluerCompletude({
     category: f.category,
     questionnaireVersion: f.questionnaireVersion,
     photoKind: f.photoKind,
@@ -850,8 +850,8 @@ export function CollaborateurForm({
         </section>
         <section aria-label="Indexation" className="rounded border p-4">
           <h2 className="text-lg font-semibold">Indexation</h2>
-          <AdminBadge tone={indexabilite.indexable ? "success" : "warning"}>
-            {indexabilite.indexable ? "Indexable" : "noindex"}
+          <AdminBadge tone={indexabilite.complete ? "success" : "warning"}>
+            {indexabilite.complete ? "Complète" : "À compléter"}
           </AdminBadge>
           <p className="mt-2">Éléments propres à la personne : {indexabilite.elementsPropres}</p>
           {indexabilite.manque.length > 0 ? (

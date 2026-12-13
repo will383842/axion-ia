@@ -260,7 +260,7 @@ export async function enumAuthors(): Promise<EnumeratedRoute[]> {
 /**
  * Fiches `TeamMember` au statut PUBLIÉ seulement (jamais brouillon, à valider, aperçu ni retrait,
  * ni demande d'effacement) → `/fr/equipe/<slug>`. Données personnelles : on ne copie QUE l'id et
- * le slug. Une fiche publiée mais non indexable (`evaluerIndexabilite`, via le filtre unique
+ * le slug. Une fiche publiée mais non indexable (`evaluerCompletude`, via le filtre unique
  * `membresIndexablesEquipe`) est recensée avec le palier `tier_2_noindex_follow` : elle reste noindex.
  * Williams et Manon ont une fiche d'éditorial toujours indexée : jamais marquées noindex ici.
  */

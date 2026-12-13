@@ -59,7 +59,6 @@ import {
 } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
-import { evaluerIndexabilite } from "@/lib/equipe/donnees/indexabilite";
 import { resoudreHubType as resoudreHubSansCache } from "@/lib/equipe/hubs-type-lecture";
 import { PageHubType } from "@/components/equipe/hub-type/PageHubType";
 import { buildHubTypeJsonLd } from "@/lib/seo/hub-type-jsonld";
@@ -238,7 +237,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       height: 630,
       alt: altPortrait(publique),
     };
-    // Indexée seulement si la règle d'indexation est satisfaite ; sinon visible mais `noindex, follow`.
     return {
       ...meta,
       // Titre ABSOLU (≤ 60 caractères, suffixe de marque déjà dans `titreSeo`).
@@ -259,9 +257,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         description: meta.description ?? contenu.metaDescription,
         images: [imagePartage],
       } as Metadata["twitter"],
-      robots: evaluerIndexabilite(resolu.membre).indexable
-        ? meta.robots
-        : { index: false, follow: true },
+      // Décision de Will (13/12/2026) : une fiche publiée d'apporteur est toujours `index, follow`.
+      robots: meta.robots ?? { index: true, follow: true },
     };
   }
 
@@ -362,9 +359,7 @@ export default async function PublicAuthorPage({ params }: Props) {
           `emitJsonLd={false}`. Rendu `inline` : les crawlers de LLM
           n'exécutent pas tous le JS, et c'est eux qu'on vise.
         */}
-        <JsonLdGraph
-          schemas={buildGrapheCollaborateur(publique, contenu, { indexable: estIndexable(fiche) })}
-        />
+        <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu)} />
         <Container className="border-border border-b py-3">
           <Breadcrumbs
             emitJsonLd={false}
@@ -408,19 +403,18 @@ export default async function PublicAuthorPage({ params }: Props) {
     const { fiche, contenu } = await ficheDuMembre(slug, resolu.membre);
     const publique = fichePublique(fiche);
     if (!publique || publique.slug !== fiche.slug) notFound();
-    const { indexable } = evaluerIndexabilite(resolu.membre);
     const carteFrance = await carteDesMembres();
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
     return (
       <>
-        <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu, { indexable })} />
+        <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu)} />
         <FicheAvecPalette palette={paletteDe(resolu.membre.categoryAnswers)}>
           <ProfilCollaborateur
             filAriane
             contactPage={contactPage}
             fiche={publique}
             contenu={contenu}
-            indexable={indexable}
+            indexable
             {...(carteFrance ? { carteFrance } : {})}
           />
         </FicheAvecPalette>

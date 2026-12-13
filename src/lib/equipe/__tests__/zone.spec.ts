@@ -46,17 +46,17 @@ const membre = (p: Partial<MembrePublic> & { slug: string }): MembrePublic => ({
 });
 
 describe("membresIndexablesEquipe", () => {
-  it("garde les fiches indexables, écarte celle sans vraie photo", () => {
+  it("garde toutes les fiches publiées, même sans vraie photo (jamais cachées des moteurs)", () => {
     const r = membresIndexablesEquipe([
       membre({ slug: "alice" }),
       membre({ slug: "bob", photoKind: "avatar", photoConsentAt: null }),
     ]);
-    expect(r.map((m) => m.slug)).toEqual(["alice"]);
+    expect(r.map((m) => m.slug)).toEqual(["alice", "bob"]);
   });
 });
 
 describe("collaborateursDeLaZone", () => {
-  it("région : trie par prénom, écarte la fiche non indexable", () => {
+  it("région : trie par prénom, garde la fiche sans vraie photo", () => {
     const r = collaborateursDeLaZone(
       [
         membre({ slug: "zoe" }),
@@ -66,7 +66,7 @@ describe("collaborateursDeLaZone", () => {
       ],
       { regionSlug: "bretagne" },
     );
-    expect(r.map((c) => c.slug)).toEqual(["alice", "zoe"]);
+    expect(r.map((c) => c.slug)).toEqual(["alice", "bob", "zoe"]);
   });
 
   it("ville masquée : absente de la page de ville, présente sur la région", () => {

@@ -410,8 +410,9 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       const entrees = (faq?.["mainEntity"] as unknown[] | undefined) ?? [];
       expect(entrees).toHaveLength(3);
     }
-    const nonIndexable = rendre(membre(fixtureAvec(CAMILLE_V2)), { indexable: false });
-    expect(nonIndexable.graphe.some((n) => n["@type"] === "FAQPage")).toBe(false);
+    // La FAQ ne dépend plus de l'ancienne indexabilité (13/12/2026) : l'option est ignorée.
+    const ancienneOption = rendre(membre(fixtureAvec(CAMILLE_V2)), { indexable: false });
+    expect(ancienneOption.graphe.some((n) => n["@type"] === "FAQPage")).toBe(true);
   });
 
   it("11 · photo : <picture> AVIF + WebP ; img 1024 × 1280 ; alt = légende", () => {

@@ -5,7 +5,7 @@
 // celle que la page publique accepte répond 404. Le « non » n'empêche pas la mise en ligne : il se lit, il ne bloque pas.
 
 import { photoEnAttenteDeValidation } from "../photo-publique";
-import { evaluerIndexabilite, type MembreIndexable } from "./indexabilite";
+import { evaluerCompletude, type MembreIndexable } from "./indexabilite";
 
 export interface VisibiliteGoogle {
   readonly visible: boolean;
@@ -14,7 +14,7 @@ export interface VisibiliteGoogle {
 
 const RAISON_PHOTO = "la photo n'est pas encore validée : la page sortirait sans photo";
 const RAISON_ADRESSE = "l'adresse de la page n'est pas valide : la page serait en erreur";
-/** Phrase de `evaluerIndexabilite` que la raison de la photo remplace quand la photo est en attente. */
+/** Phrase de `evaluerCompletude` que la raison de la photo remplace quand la photo est en attente. */
 const MANQUE_PHOTO = "une vraie photo avec l'accord de la personne";
 
 export function visibiliteGoogle(
@@ -23,6 +23,9 @@ export function visibiliteGoogle(
   options: { adresseValide: boolean; scoreDoublon?: number | null },
 ): VisibiliteGoogle {
   const raisons: string[] = [];
+  // Décision de Will (13/12/2026) : seuls la photo et l'adresse empêchent la page d'être vue. Le reste de la
+  // complétude (éléments propres, ressemblance) est dit dans `raisons` mais ne rend jamais la page invisible.
+  let bloquante = false;
   const enAttente = photoEnAttenteDeValidation({
     apporteurReseauId: m.apporteurReseauId,
     photoValideeAt: m.photoValideeAt,
@@ -32,10 +35,12 @@ export function visibiliteGoogle(
     ? { ...m, photoKind: "avatar", photoUrl256: null, photoConsentAt: null }
     : m;
   if (enAttente) raisons.push(RAISON_PHOTO);
+  if (enAttente || !options.adresseValide) bloquante = true;
   if (!options.adresseValide) raisons.push(RAISON_ADRESSE);
-  for (const manque of evaluerIndexabilite(vu).manque) {
+  for (const manque of evaluerCompletude(vu).manque) {
     if (enAttente && manque === MANQUE_PHOTO) continue;
+    if (manque === MANQUE_PHOTO) bloquante = true;
     raisons.push(`il manque ${manque}`);
   }
-  return { visible: raisons.length === 0, raisons };
+  return { visible: !bloquante, raisons };
 }

@@ -12,7 +12,6 @@ import { titreFiche } from "@/lib/equipe/reponse-courte";
 import { SECTIONS_PAGE, SECTIONS_SANS_TITRE_SUR_LA_PAGE } from "@/lib/equipe/sections-page";
 import { visibiliteGoogle } from "@/lib/equipe/donnees/visibilite-google";
 import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
-import { evaluerIndexabilite } from "@/lib/equipe/donnees/indexabilite";
 import { prisma } from "@/lib/prisma";
 import { lireTextesEnVigueur, texteAffiche } from "@/server/equipe/textes/lecture";
 import type { EtatGardes } from "./gardes";
@@ -197,9 +196,9 @@ export async function construireDossierPage(
   const visibilite = visibiliteGoogle(m as unknown as Parameters<typeof visibiliteGoogle>[0], {
     adresseValide,
   });
-  const graphe = buildGrapheCollaborateur(publique, contenu, {
-    indexable: evaluerIndexabilite(membre).indexable,
-  }) as unknown as Array<Record<string, unknown>>;
+  const graphe = buildGrapheCollaborateur(publique, contenu) as unknown as Array<
+    Record<string, unknown>
+  >;
   const typeDe = (n: Record<string, unknown>): string[] => {
     const t = n["@type"];
     return Array.isArray(t) ? (t as string[]) : typeof t === "string" ? [t] : [];

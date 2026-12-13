@@ -22,6 +22,7 @@ import {
   type ResultatDossier,
 } from "@/server/equipe/examen/dossier";
 import { gardesLegales } from "@/server/equipe/examen/gardes";
+import { controlerRendu } from "@/server/equipe/examen/controle-rendu";
 import { constatsDeMesures } from "@/server/equipe/examen/mesures";
 import { constatsMaillageZone, constatsSeoLocal } from "@/server/equipe/examen/seo-local";
 import { lirePlanLocal } from "../analyse-locale/analyser";
@@ -97,6 +98,11 @@ export interface DepsExamen {
   construireDossier?: typeof construireDossierPage;
   /** Plan de l'analyste local (lot 8) ; `null` ou absent = pas de contrôle SEO local (lot 11). */
   planLocal?: (memberId: string, db: typeof prisma) => Promise<PlanLocal | null>;
+  /**
+   * HTML RENDU de l'aperçu de la page et son adresse (lot G3). Absent ou `null` : pas de contrôle du rendu.
+   * Les défauts sont des constats journalisés ; ils ne changent ni le verdict ni la publication.
+   */
+  htmlRendu?: (memberId: string) => Promise<{ html: string; url: string } | null>;
   maintenant?: () => Date;
 }
 
@@ -640,6 +646,22 @@ export async function executerExamen(
           ajouter(c);
         }
         for (const c of constatsMaillageZone({ departmentCode: m.departmentCode })) ajouter(c);
+      }
+      // Lot G3 : contrôle du HTML rendu. Constats informatifs : journalisés, jamais bloquants.
+      try {
+        const rendu = (await deps.htmlRendu?.(memberId)) ?? null;
+        if (rendu) {
+          const defauts = controlerRendu(rendu.html, { url: rendu.url });
+          if (defauts.length > 0) {
+            console.warn(
+              `[pages-collaborateurs] examen : ${defauts.length} défaut(s) du rendu (${defauts
+                .map((x) => x.code)
+                .join(", ")})`,
+            );
+          }
+        }
+      } catch {
+        // Le contrôle du rendu n'a jamais le pouvoir de faire échouer l'examen.
       }
       if (!dossier.indexation.visible) ajouter({ code: "seo_non_indexable", section: null });
       if (!dossier.photo.presente) ajouter({ code: "img_absente", section: null });

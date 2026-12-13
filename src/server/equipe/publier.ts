@@ -95,6 +95,26 @@ export function refusMiseEnLigne(m: {
   return null;
 }
 
+export const MESSAGE_PHOTO_OBLIGATOIRE =
+  "La photo est obligatoire : ajoutez ou validez une vraie photo avant la mise en ligne.";
+
+/**
+ * Décision de Will (13/12/2026) : la photo est le SEUL blocage de publication. Une vraie photo validée =
+ * `photoValideeAt` non nul, `photoKind = "reelle"` et une variante publique affichable. Le forçage de l'examen
+ * ne la contourne jamais (elle est vérifiée dans la transaction, après lui).
+ */
+export function photoObligatoireManque(m: {
+  photoValideeAt: Date | null;
+  photoKind: string;
+  photoUrl256: string | null;
+}): boolean {
+  return !(
+    m.photoValideeAt !== null &&
+    m.photoKind === "reelle" &&
+    (m.photoUrl256 ?? "").trim() !== ""
+  );
+}
+
 export async function publierFicheEquipe(
   memberId: string,
   acteur: ActeurPublication,
@@ -151,6 +171,9 @@ export async function publierFicheEquipe(
     // trouver dans l'adresse de sa page (URL, canonique, plan du site, JSON-LD, noms de fichiers).
     if (adresseContientLaVilleNonConsentie(m)) {
       return { ok: false as const, erreur: MESSAGE_SLUG_VILLE_NON_CONSENTIE };
+    }
+    if (photoObligatoireManque(m)) {
+      return { ok: false as const, erreur: MESSAGE_PHOTO_OBLIGATOIRE };
     }
     // Lot 39 : une fiche liée à un apporteur ne se publie qu'avec une photo validée par un administrateur.
     if (photoBloquePublication(m)) {
