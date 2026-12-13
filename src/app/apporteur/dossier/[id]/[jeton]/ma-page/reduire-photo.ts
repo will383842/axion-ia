@@ -25,39 +25,56 @@ export function dimensionsSortie(largeurZone: number): {
   return { largeur, hauteur: (largeur * 5) / 4, agrandi: brute < PHOTO_COTE_MIN };
 }
 
-/** Réduit la photo (côté long 2048 px, JPEG) ; en cas d'échec, garde l'original s'il passe la limite.
- *  Avec `cadre`, ne garde que cette zone et sort en 4:5 exact. */
-export async function reduire(f: File, cadre?: Cadre): Promise<File | null> {
+/** Réduit la photo (côté long 2048 px, JPEG) ; sans `cadre`, en cas d'échec, garde l'original s'il passe la limite.
+ *  Avec `cadre`, ne garde que cette zone et sort en 4:5 exact ; en cas d'échec, rend `null` (jamais l'original :
+ *  il garde l'EXIF, GPS compris). Rend aussi les dimensions décodées (un seul décodage). */
+export async function reduireAvecDimensions(
+  f: File,
+  cadre?: Cadre,
+): Promise<{ fichier: File | null; l: number; h: number }> {
+  let dims = { l: 0, h: 0 };
   try {
     const img = await createImageBitmap(f, { imageOrientation: "from-image" });
-    const c = document.createElement("canvas");
-    let zone = { sx: 0, sy: 0, sw: img.width, sh: img.height };
-    if (cadre) {
-      const d = dimensionsSortie(cadre.l * img.width);
-      c.width = d.largeur;
-      c.height = d.hauteur;
-      zone = {
-        sx: cadre.x * img.width,
-        sy: cadre.y * img.height,
-        sw: cadre.l * img.width,
-        sh: cadre.h * img.height,
-      };
-    } else {
-      const k = Math.min(1, COTE_MAX / Math.max(img.width, img.height));
-      c.width = Math.round(img.width * k);
-      c.height = Math.round(img.height * k);
+    try {
+      dims = { l: img.width, h: img.height };
+      const c = document.createElement("canvas");
+      let zone = { sx: 0, sy: 0, sw: img.width, sh: img.height };
+      if (cadre) {
+        const d = dimensionsSortie(cadre.l * img.width);
+        c.width = d.largeur;
+        c.height = d.hauteur;
+        zone = {
+          sx: cadre.x * img.width,
+          sy: cadre.y * img.height,
+          sw: cadre.l * img.width,
+          sh: cadre.h * img.height,
+        };
+      } else {
+        const k = Math.min(1, COTE_MAX / Math.max(img.width, img.height));
+        c.width = Math.round(img.width * k);
+        c.height = Math.round(img.height * k);
+      }
+      const ctx = c.getContext("2d");
+      if (ctx) {
+        // Fond blanc : un PNG transparent deviendrait noir en JPEG.
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, zone.sx, zone.sy, zone.sw, zone.sh, 0, 0, c.width, c.height);
+      }
+      const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/jpeg", 0.88));
+      if (blob && blob.size > 0)
+        return { fichier: new File([blob], "photo.jpg", { type: "image/jpeg" }), ...dims };
+    } finally {
+      img.close?.();
     }
-    const ctx = c.getContext("2d");
-    if (ctx) {
-      // Fond blanc : un PNG transparent deviendrait noir en JPEG.
-      ctx.fillStyle = "white";
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(img, zone.sx, zone.sy, zone.sw, zone.sh, 0, 0, c.width, c.height);
-    }
-    const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/jpeg", 0.88));
-    if (blob && blob.size > 0) return new File([blob], "photo.jpg", { type: "image/jpeg" });
   } catch {
-    /* navigateur sans réduction : l'original part tel quel s'il est assez léger */
+    /* navigateur sans réduction */
   }
-  return f.size <= OCTETS_MAX ? f : null;
+  if (cadre) return { fichier: null, ...dims };
+  // L'original part tel quel s'il est assez léger.
+  return { fichier: f.size <= OCTETS_MAX ? f : null, ...dims };
+}
+
+export async function reduire(f: File, cadre?: Cadre): Promise<File | null> {
+  return (await reduireAvecDimensions(f, cadre)).fichier;
 }

@@ -47,6 +47,13 @@ export function cadreParDefaut(
   return { x: borner((1 - l) / 2, 1 - l), y: borner(0.04, 1 - h), l, h };
 }
 
+/** Phrase annoncée aux lecteurs d'écran après chaque déplacement ou zoom. */
+export function libelleCadrage(cadre: Cadre, zoom: number): string {
+  const cx = Math.round((cadre.x + cadre.l / 2) * 100);
+  const cy = Math.round((cadre.y + cadre.h / 2) * 100);
+  return `Zoom ${Math.round(zoom * 100)} %. Centre du cadre à ${cx} % depuis la gauche et ${cy} % depuis le haut de la photo.`;
+}
+
 export function RecadragePhoto({
   src,
   largeur,
@@ -65,6 +72,9 @@ export function RecadragePhoto({
     const c = cadreParDefaut(largeur, hauteur);
     return { x: c.x, y: c.y };
   });
+  // L'apporteuse a déjà bougé ou zoomé : une détection de visage tardive ne doit plus rien écraser.
+  const touche = useRef(false);
+  const [bouge, setBouge] = useState(false);
   const cadreRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const prise = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
@@ -92,7 +102,7 @@ export function RecadragePhoto({
         .detect(img)
         .then((v) => {
           const b = v[0]?.boundingBox;
-          if (!vivant || !b || !img.naturalWidth) return;
+          if (!vivant || touche.current || !b || !img.naturalWidth) return;
           const c = cadreParDefaut(largeur, hauteur, {
             cx: (b.x + b.width / 2) / img.naturalWidth,
             cy: (b.y + b.height / 2) / img.naturalHeight,
@@ -109,9 +119,13 @@ export function RecadragePhoto({
   }, [largeur, hauteur]);
 
   function deplacer(dx: number, dy: number) {
+    touche.current = true;
+    setBouge(true);
     setPos({ x: borner(cadre.x + dx, 1 - l), y: borner(cadre.y + dy, 1 - h) });
   }
   function changerZoom(z: number) {
+    touche.current = true;
+    setBouge(true);
     const nz = Math.min(ZOOM_MAX, Math.max(1, z));
     const n = { l: max.l / nz, h: max.h / nz };
     setPos({
@@ -141,6 +155,8 @@ export function RecadragePhoto({
     const p = prise.current;
     const r = cadreRef.current?.getBoundingClientRect();
     if (!p || !r || !r.width || !r.height) return;
+    touche.current = true;
+    setBouge(true);
     setPos({
       x: borner(p.x - ((e.clientX - p.px) / r.width) * l, 1 - l),
       y: borner(p.y - ((e.clientY - p.py) / r.height) * h, 1 - h),
@@ -196,7 +212,7 @@ export function RecadragePhoto({
               className="pointer-events-none absolute max-w-none"
               style={{
                 width: `${100 / l}%`,
-                height: `${(largeur * 100) / (l * hauteur)}%`,
+                height: `${(hauteur * 100) / (l * largeur)}%`,
                 left: `${(-cadre.x / l) * 100}%`,
                 top: `${-((cadre.y * hauteur) / (l * largeur) + 0.125) * 100}%`,
               }}
@@ -205,6 +221,9 @@ export function RecadragePhoto({
           <p className="mt-1 text-[14px]">{textes.rond}</p>
         </div>
       </div>
+      <p role="status" aria-live="polite" className="sr-only" data-testid="annonce-cadre">
+        {bouge ? libelleCadrage(cadre, zoom) : ""}
+      </p>
       <div className="mt-4 flex items-center gap-2">
         <button
           type="button"

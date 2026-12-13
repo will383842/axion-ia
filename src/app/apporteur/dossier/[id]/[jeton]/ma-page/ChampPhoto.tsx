@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { RecadragePhoto } from "./RecadragePhoto";
-import { reduire, type Cadre } from "./reduire-photo";
+import { reduireAvecDimensions, type Cadre } from "./reduire-photo";
 
 export function ChampPhoto({
   choisir,
@@ -16,12 +16,16 @@ export function ChampPhoto({
   alt,
   preparation,
   tropLourde,
+  cadrageRequis = "Cadrez votre photo, puis cliquez sur Valider le cadrage",
+  recadrageImpossible = "Cette photo ne peut pas être recadrée ici, essayez une autre photo",
 }: {
   choisir: string;
   changer: string;
   alt: string;
   preparation: string;
   tropLourde: string;
+  cadrageRequis?: string;
+  recadrageImpossible?: string;
 }) {
   const [apercu, setApercu] = useState<string | null>(null);
   const [prepare, setPrepare] = useState(false);
@@ -30,6 +34,10 @@ export function ChampPhoto({
   const [source, setSource] = useState<{ f: File; url: string; l: number; h: number } | null>(null);
   const inputPhoto = useRef<HTMLInputElement | null>(null);
   useEffect(() => () => (source ? URL.revokeObjectURL(source.url) : undefined), [source]);
+  // Tant que le cadrage n'est pas validé, le formulaire natif refuse de partir (message du navigateur).
+  useEffect(() => {
+    inputPhoto.current?.setCustomValidity(source ? cadrageRequis : "");
+  }, [source, cadrageRequis]);
   useEffect(() => () => (apercu ? URL.revokeObjectURL(apercu) : undefined), [apercu]);
 
   async function auChangement(e: React.ChangeEvent<HTMLInputElement>) {
@@ -37,8 +45,9 @@ export function ChampPhoto({
     const f = input.files?.[0];
     if (!f) return;
     setErreur(null);
+    setSource(null);
     setPrepare(true);
-    const pret = await reduire(f);
+    const { fichier: pret, l, h } = await reduireAvecDimensions(f);
     setPrepare(false);
     if (!pret) {
       input.value = "";
@@ -53,22 +62,19 @@ export function ChampPhoto({
       /* navigateur sans DataTransfer : l'original part tel quel */
     }
     setApercu(URL.createObjectURL(pret));
-    // La photo entière est déjà en place ; le recadrage la remplace si on le valide.
-    try {
-      const b = await createImageBitmap(f, { imageOrientation: "from-image" });
-      setSource({ f, url: URL.createObjectURL(f), l: b.width, h: b.height });
-    } catch {
-      setSource(null);
-    }
+    // La photo entière est en place ; le cadrage est exigé, sauf si elle est déjà en 4:5 (ou illisible ici).
+    if (l > 0 && h > 0 && Math.abs((l * 5) / (h * 4) - 1) > 0.01)
+      setSource({ f, url: URL.createObjectURL(f), l, h });
   }
 
   async function valider(cadre: Cadre) {
     const input = inputPhoto.current;
     if (!source || !input) return;
     setPrepare(true);
-    const pret = await reduire(source.f, cadre);
+    const { fichier: pret } = await reduireAvecDimensions(source.f, cadre);
     setPrepare(false);
-    if (!pret) return setErreur(tropLourde);
+    if (!pret) return setErreur(recadrageImpossible);
+    setErreur(null);
     try {
       const dt = new DataTransfer();
       dt.items.add(pret);
@@ -101,6 +107,7 @@ export function ChampPhoto({
             void auChangement(e);
           }}
           aria-label={choisir}
+          onInvalid={() => setErreur(cadrageRequis)}
         />
         {prepare ? preparation : apercu ? changer : choisir}
       </label>
