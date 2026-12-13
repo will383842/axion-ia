@@ -14,6 +14,7 @@ const m = vi.hoisted(() => ({
   ev: { create: vi.fn() },
   ce: { createMany: vi.fn(), create: vi.fn() },
   city: { findMany: vi.fn() },
+  geo: { findMany: vi.fn().mockResolvedValue([]) },
   ap: { findUnique: vi.fn() },
   app: { findUnique: vi.fn() },
   avenant: { findFirst: vi.fn() },
@@ -34,6 +35,7 @@ vi.mock("@/lib/prisma", () => {
     teamMemberEvent: m.ev,
     consentEvent: m.ce,
     city: m.city,
+    communeGeo: m.geo,
     authorProfile: m.ap,
     apporteurReseau: m.app,
     apporteurAvenant: m.avenant,
@@ -124,6 +126,7 @@ beforeEach(() => {
   m.inv.create.mockResolvedValue({ id: "trace-1" });
   m.inv.updateMany.mockResolvedValue({ count: 0 });
   m.city.findMany.mockResolvedValue([]);
+  m.geo.findMany.mockResolvedValue([]);
   m.ap.findUnique.mockResolvedValue(null);
   m.traiter.mockResolvedValue({ ok: true, avertissements: [] });
   m.depot.mockResolvedValue({ ok: true, slug: "julie" });

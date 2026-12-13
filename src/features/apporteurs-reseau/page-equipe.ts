@@ -299,7 +299,11 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
         if (lien.count !== 1) throw new Abandon("indisponible");
       }
       if (!existant || !publiee) {
-        const lieu = await resoudreLieu(t, v.commun.lieu);
+        const {
+          communeNom,
+          departementAPreciser: _aPreciser,
+          ...lieu
+        } = await resoudreLieu(t, v.commun.lieu);
         const donnees = {
           status: statutApresEnvoi,
           firstName: prenom.prenom,
@@ -346,7 +350,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           if (existant.publishedAt === null) {
             const racine =
               racineSlugPage(prenom.prenom, {
-                ville: lieu.citySlug ? lieu.locationLabel.replace(/\s*\(.*\)$/, "") : null,
+                ville: communeNom ?? null,
                 codeDepartement: lieu.departmentCode,
                 afficherVille: entree.afficherVille === true,
               }) ?? "collaborateur";
@@ -368,7 +372,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           });
           if (r.count !== 1) throw new Abandon("indisponible");
         } else {
-          const villeDuLieu = lieu.citySlug ? lieu.locationLabel.replace(/\s*\(.*\)$/, "") : null;
+          const villeDuLieu = communeNom ?? null;
           const nouveauSlug = await premierSlugLibre(
             t,
             racineSlugPage(prenom.prenom, {
