@@ -1,4 +1,4 @@
-# Import du pack RAG Journée IA (manuel) — 58 fiches en BROUILLON, en PRODUCTION.
+# Import du pack RAG Journée IA (manuel) — fiches du pack du 25/11 en BROUILLON, en PRODUCTION.
 #
 # CONTEXTE : même mécanisme que seed-kb-manual.yml (checkout complet, tunnel SSH vers la
 #   base prod via le VPS, DATABASE_URL récupérée dynamiquement et jamais affichée).
@@ -86,16 +86,17 @@ jobs:
 
           # IP du conteneur Postgres sur le réseau docker interne (joignable depuis le VPS)
           PGIP=$($SSH "root@${VPS_HOST}" "docker inspect ${PG_CONTAINER} -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'")
-          echo "Postgres container IP: ${PGIP}"
 
           # Détection robuste du conteneur app (celui qui contient le package.json axion-ia)
           APP=$($SSH "root@${VPS_HOST}" "for C in \$(docker ps --format '{{.Names}}'); do docker exec \$C sh -lc 'test -f package.json && grep -q axion-ia package.json' 2>/dev/null && echo \$C && break; done")
-          echo "App container: ${APP}"
 
           # DATABASE_URL prod (non loggée) — récupérée depuis le conteneur app
           DBURL=$($SSH "root@${VPS_HOST}" "docker exec ${APP} printenv DATABASE_URL")
           # Réécrit l'hôte interne -> tunnel local 127.0.0.1:15432 (préserve les query params)
           LOCAL_DBURL=$(printf '%s' "$DBURL" | sed -E 's#@[^/]+/#@127.0.0.1:15432/#')
+          # Dépôt public : masque les adresses de connexion si un outil les recopiait dans le journal
+          echo "::add-mask::${DBURL}"
+          echo "::add-mask::${LOCAL_DBURL}"
 
           # Ouvre le tunnel en arrière-plan
           $SSH -f -N -L 15432:"${PGIP}":5432 "root@${VPS_HOST}"
@@ -107,10 +108,17 @@ jobs:
           echo "::endgroup::"
 
           # Passage 2 : écriture (brouillons uniquement), sauf dry_run
-          if [ "${DRY_RUN}" = "true" ]; then
-            echo "dry_run=true : aucune écriture. Relancer avec dry_run=false pour importer."
-          else
+          # Écriture seulement si dry_run vaut exactement « false » ; toute autre valeur reste en lecture seule
+          if [ "${DRY_RUN}" = "false" ]; then
             echo "::group::Import --commit (crees, misAJour, rejets)"
             DATABASE_URL="$LOCAL_DBURL" pnpm exec tsx scripts/import-knowledge-pack-journee-ia.ts --commit --confirmer-prod
             echo "::endgroup::"
+          else
+            echo "dry_run=${DRY_RUN} : aucune écriture. Relancer avec dry_run=false pour importer."
           fi
+
+      - name: Ménage (tunnel et clé), même en cas d'échec
+        if: always()
+        run: |
+          pkill -f 'ssh .*-L 15432' || true
+          rm -f ~/.ssh/id_vps
