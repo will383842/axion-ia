@@ -76,7 +76,8 @@ export async function validesSurJustificatif(ids: string[]): Promise<Map<string,
       where: { apporteurId: { in: [...valides.keys()] } },
       select: { apporteurId: true, siret: true },
     });
-    for (const s of avecSiret) if (s.siret.trim()) valides.delete(s.apporteurId);
+    const aSiret = new Set(avecSiret.filter((s) => s.siret.trim()).map((s) => s.apporteurId));
+    return new Map([...valides].filter(([id]) => !aSiret.has(id)));
   } catch (err) {
     signalerErreurReseau("contrôle registre : lecture des SIRET", err);
     return new Map();
