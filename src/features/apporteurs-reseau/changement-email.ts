@@ -457,6 +457,11 @@ async function demanderInterne(
     return refus("C'est déjà votre adresse.", "deja");
   }
 
+  // Une opposition « sans retour » est active (contrôlée AVANT « recent », sinon un retour en arrière, daté par l'opposition, afficherait une date fausse) : l'adresse de la fiche est douteuse, l'équipe doit d'abord la corriger.
+  if (await oppositionSansRetourActive(e.apporteurId)) {
+    return refus("Cette demande n'est pas possible pour ce dossier.", "impossible");
+  }
+
   // Une adresse qui vient de changer (par l'espace OU par la console, retours en arrière compris : datés par
   // l'opposition) ne se rechange pas avant 7 jours : sinon A→X confirmé puis X→Y rendrait le lien « Ce n'est pas
   // moi » du premier changement inopérant, et un retour en arrière ne protégerait plus rien.
@@ -469,10 +474,6 @@ async function demanderInterne(
       `Votre adresse vient de changer. Un nouveau changement sera possible à partir du ${dateLisible(nouvelleDemandePermiseA(dernier))}.`,
       "recent",
     );
-  }
-  // Une opposition « sans retour » est active : l'adresse de la fiche est douteuse, l'équipe doit d'abord la corriger.
-  if (await oppositionSansRetourActive(e.apporteurId)) {
-    return refus("Cette demande n'est pas possible pour ce dossier.", "impossible");
   }
 
   let passees: Array<{ demandeeAt: Date }> = [];
@@ -1142,7 +1143,7 @@ async function apresOpposition(
       e.ip,
       e.userAgent,
     );
-    return { ok: true };
+    return OK_VERIFICATION;
   }
   // On n'écrit à la fiche que si elle porte encore l'adresse du lien d'opposition (sinon : marque, aucun message).
   if (!(await ecrireALaFiche(d))) return await sansRetour(d, e);

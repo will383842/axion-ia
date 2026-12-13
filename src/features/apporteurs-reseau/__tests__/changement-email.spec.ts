@@ -1262,7 +1262,7 @@ describe("retour en arrière après la confirmation (7 jours)", () => {
     const { opposerLien, id } = await confirmeeIlYA(6);
     expect(fiche()["emailHash"]).toBe(hash(ADRESSE_NOUVELLE));
     const r = await opposer(opposerLien.id, opposerLien.signature);
-    expect(r).toEqual({ ok: true });
+    expect(r).toEqual(OK_VERIFICATION);
     expect(s.bd.changements.find((c) => c["id"] === id)).toMatchObject({
       statut: "annulee_retour",
     });
@@ -1295,11 +1295,11 @@ describe("retour en arrière après la confirmation (7 jours)", () => {
     ).toBe(true);
   });
 
-  it("le retour en arrière rejoué : {ok:true}, rien de plus", async () => {
+  it("le retour en arrière rejoué : même réponse de vérification, rien de plus", async () => {
     const { opposerLien } = await confirmeeIlYA(2);
     await opposer(opposerLien.id, opposerLien.signature);
     const envois = s.envois.length;
-    expect(await opposer(opposerLien.id, opposerLien.signature)).toEqual({ ok: true });
+    expect(await opposer(opposerLien.id, opposerLien.signature)).toEqual(OK_VERIFICATION);
     expect(s.envois.length).toBe(envois);
     expect(fiche()["versionLien"]).toBe(2);
   });
@@ -1436,7 +1436,7 @@ describe("retour en arrière après la confirmation (7 jours)", () => {
       appels += 1;
       return appels === 1 && l ? { ...l, statut: "a_confirmer", confirmeeAt: null } : l;
     });
-    expect(await opposer(opposerLien.id, opposerLien.signature)).toEqual({ ok: true });
+    expect(await opposer(opposerLien.id, opposerLien.signature)).toEqual(OK_VERIFICATION);
     expect(appels).toBe(2);
     expect(s.bd.changements.find((c) => c["id"] === id)!["statut"]).toBe("annulee_retour");
     expect(fiche()["emailHash"]).toBe(hash(ADRESSE_ANCIENNE));
