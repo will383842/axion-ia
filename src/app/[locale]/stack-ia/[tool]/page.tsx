@@ -410,7 +410,7 @@ export default async function StackToolPage({ params }: Props) {
         tone="sand"
         eyebrow={isFr ? "Cas d'usage" : "Use cases"}
         title={isFr ? "Là où on" : "Where we"}
-        titleEm={isFr ? "le sort chez nos clients" : "reach for it at clients"}
+        titleEm={isFr ? "le sort en entreprise" : "reach for it in companies"}
         description={
           isFr
             ? "Sélection de scénarios concrets observés en mission. Les verbatims clients (à venir) compléteront chaque cas."
@@ -522,8 +522,8 @@ export default async function StackToolPage({ params }: Props) {
         titleEm={isFr ? ` ${tool.name} dans votre contexte ?` : ` ${tool.name} in your context?`}
         description={
           isFr
-            ? "45 minutes en visio ou par téléphone, gratuit. On regarde ensemble si l'outil mérite sa place dans votre stack — et avec quoi on le pairerait."
-            : "45 minutes by video or phone, free. Together we look at whether the tool earns its slot in your stack — and what we'd pair it with."
+            ? "Un échange en visio ou par téléphone, gratuit. On regarde ensemble si l'outil mérite sa place dans votre stack — et avec quoi on le pairerait."
+            : "A conversation by video or phone, free. Together we look at whether the tool earns its slot in your stack — and what we'd pair it with."
         }
         cta={
           <>

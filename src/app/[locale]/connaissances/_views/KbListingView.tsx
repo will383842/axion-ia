@@ -259,7 +259,7 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
       <CtaBlock
         title="Besoin d'aller plus loin"
         titleEm="qu'un article"
-        description="Commencez par un Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone."
+        description="Commencez par un échange, en visio ou par téléphone, gratuit et sans engagement."
         cta={
           <Cta href="/appel" size="lg">
             Réserver un appel →

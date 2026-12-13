@@ -65,7 +65,9 @@ describe("contenu /cartographie", () => {
   it("renvoie vers la Journée IA et le diagnostic gratuit", () => {
     expect(page).toContain('href="/journee-ia"');
     expect(page).toContain("lienDiagnostic(");
-    expect(JSON.stringify(FAQ)).toContain("diagnostic IA gratuit de 45 minutes");
+    expect(JSON.stringify(FAQ)).toContain(
+      "un échange, en visio ou par téléphone, gratuit et sans engagement",
+    );
   });
 });
 

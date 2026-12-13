@@ -117,11 +117,11 @@ const FAQS_BY_SERVICE: Record<
       id: "interventions-international",
       fr: {
         q: "Intervenez-vous à l'international ou seulement en France ?",
-        a: "Pour les sièges français de groupes internationaux, oui, sur devis. Pour les filiales hors France (Belgique, Suisse, Luxembourg, Allemagne, etc.), c'est possible au cas par cas avec un devis sur mesure. Anglais possible.",
+        a: "Oui, partout en France, outre-mer compris, et pour les entreprises françaises à l'étranger.",
       },
       en: {
         q: "Do you intervene internationally or only in France?",
-        a: "For French headquarters of international groups, yes, on quote. For non-French subsidiaries (Belgium, Switzerland, Luxembourg, Germany, etc.), it's possible case-by-case with a custom quote. English is possible.",
+        a: "Yes, across France, overseas territories included, and for French companies abroad.",
       },
     },
   ],

@@ -495,8 +495,8 @@ export default async function PricingPage({ params }: Props) {
         titleTail="."
         description={
           isFr
-            ? `Les ${faqItems.length} questions que nos clients posent le plus souvent sur nos tarifs.`
-            : `The ${faqItems.length} questions our customers ask most often about our pricing.`
+            ? `Les ${faqItems.length} questions les plus fréquentes sur nos tarifs.`
+            : `The ${faqItems.length} most frequently asked questions about our pricing.`
         }
         tone="sand"
       >
