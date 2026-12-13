@@ -146,7 +146,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     if (!adminId) return neutre();
 
     // Réponse à un AUTRE message du bot pendant une saisie en attente : elle pourrait porter les 4 caractères.
-    if (autreReponse && (await saisieAttend(evt.fromId))) {
+    if (autreReponse && evt.type === "reponse" && (await saisieAttend(evt.fromId))) {
       await refuserLeMessage(evt.messageId);
       return neutre();
     }
