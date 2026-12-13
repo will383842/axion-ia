@@ -40,6 +40,10 @@ import { avecUtmContent, lireSuiviArrivee } from "@/server/calendly/choix-rendez
 
 // Le compteur de villes lit la base : ici, aucune ville n'atteint le seuil, il ne rend rien
 // (son propre test : `compteur-villes.spec.tsx`).
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  connection: async () => undefined,
+}));
 vi.mock("@/features/tour-de-france/lectures", () => ({
   lireCompteursPublics: vi.fn(async () => []),
 }));

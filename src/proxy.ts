@@ -54,7 +54,6 @@ import { TOUR_PUBLIC } from "./features/tour-de-france/visibilite";
 import {
   COOKIE_APERCU,
   ENTETES_TOUR_FERME,
-  reponseTourIntrouvable,
   verdictDeLaPorte,
 } from "./features/tour-de-france/porte";
 
@@ -239,7 +238,10 @@ const authPipeline = auth(async (req) => {
       cookie: req.cookies.get(COOKIE_APERCU)?.value,
       jeton: process.env.TOUR_APERCU_JETON,
     });
-    if (verdict === "refuser") return reponseTourIntrouvable();
+    // Page éteinte : 301 vers la Journée IA (réversible : `TOUR_PUBLIC = true`).
+    if (verdict === "refuser") {
+      return NextResponse.redirect(new URL("/fr/journee-ia", req.url), 301);
+    }
     if (verdict !== "hors-tour") {
       const nonce = generateNonce();
       req.headers.set("x-nonce", nonce);
