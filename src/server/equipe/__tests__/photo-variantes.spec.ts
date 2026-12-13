@@ -208,3 +208,30 @@ describe("purges", () => {
     expect(readdirSync(pub)).toHaveLength(avant);
   }, 60_000);
 });
+
+describe("XMP des variantes publiques", () => {
+  it("relu dans le WebP et l'AVIF produits, avec et sans logo", async () => {
+    const t = await traiterPhoto(await source(), "https://www.axion-ia.com/fr/equipe/julie");
+    if (!t.ok) throw new Error("photo refusée");
+    expect(t.variantes.length).toBe(12);
+    for (const v of t.variantes) {
+      const nom = v.nom("a".repeat(32));
+      const meta = await sharp(v.octets).metadata();
+      expect(meta.xmp, nom).toBeDefined();
+      const xmp = meta.xmp!.toString("utf8");
+      expect(xmp, nom).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
+      expect(xmp, nom).toContain("© Axion-IA.com");
+      expect(xmp, nom).toContain("réutilisation sur demande");
+      expect(xmp, nom).toContain(
+        "<xmpRights:WebStatement>https://www.axion-ia.com/fr/equipe/julie</xmpRights:WebStatement>",
+      );
+    }
+  }, 120_000);
+
+  it("sans adresse de page : repli sur /fr/equipe", async () => {
+    const t = await traiterPhoto(await source());
+    if (!t.ok) throw new Error("photo refusée");
+    const xmp = (await sharp(t.variantes[0]!.octets).metadata()).xmp!.toString("utf8");
+    expect(xmp).toMatch(/<xmpRights:WebStatement>[^<]*\/fr\/equipe<\/xmpRights:WebStatement>/);
+  }, 120_000);
+});

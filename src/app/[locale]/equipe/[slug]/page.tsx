@@ -129,6 +129,19 @@ interface Props {
   params: Promise<{ locale: string; slug: string }>;
 }
 
+/**
+ * Adresse de l'image de partage d'une fiche. `?v=` = version de la photo (8 premiers caractères du jeton,
+ * lus dans l'adresse lisible de la photo) : elle change à chaque nouvelle photo. `photoValideeAt` n'est pas
+ * exposé à cet endroit (retiré par `sansChampsDeValidation`) ; sans photo lisible, pas de `?v=`.
+ */
+function urlImagePartageEquipe(slug: string, srcPhoto: string | undefined): string {
+  const base = `${SITE_URL}/api/og/equipe/${slug}`;
+  const version = srcPhoto
+    ? /-([a-f0-9]{8})-(?:1024|640|256)\.(?:webp|avif)$/.exec(srcPhoto)?.[1]
+    : null;
+  return version ? `${base}?v=${version}` : base;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
@@ -208,25 +221,45 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: contenu.titreSeo,
       description: contenu.metaDescription,
       alternates: { fr: `/equipe/${publique.slug}` },
-      // GAB-10a (fiche v2) : page de personne, FR seulement. GAB-10b : image de partage dédiée
-      // (`/api/og/equipe/<slug>`, 1200 × 630, relue à chaque appel).
-      ...(contenu.v2
-        ? {
-            ogType: "profile" as const,
-            profil: { prenom: publique.nom },
-            seulementFr: true,
-            ogImageAlt: titreFiche(publique),
-            ogImage: `${SITE_URL}/api/og/equipe/${publique.slug}`,
-            ogImageWidth: 1200,
-            ogImageHeight: 630,
-          }
-        : {}),
+      // Page de personne, FR seulement. Image de partage dédiée (`/api/og/equipe/<slug>`, 1200 × 630,
+      // relue à chaque appel), versionnée par `?v=` pour que LinkedIn et Facebook la rafraîchissent
+      // quand la photo change (voir `urlImagePartageEquipe`).
+      ogType: "profile" as const,
+      profil: { prenom: publique.nom },
+      seulementFr: true,
+      ogImageAlt: titreFiche(publique),
+      ogImage: urlImagePartageEquipe(publique.slug, publique.photo?.src),
+      ogImageWidth: 1200,
+      ogImageHeight: 630,
     });
+    // Next 16.3 remplace l'`openGraph` parent EN ENTIER : on le déclare complet, jamais partiel.
+    const imagePartage = {
+      url: urlImagePartageEquipe(publique.slug, publique.photo?.src),
+      width: 1200,
+      height: 630,
+      alt: titreFiche(publique),
+    };
     // Indexée seulement si la règle d'indexation est satisfaite ; sinon visible mais `noindex, follow`.
     return {
       ...meta,
       // Titre ABSOLU (≤ 60 caractères, suffixe de marque déjà dans `titreSeo`).
       title: { absolute: contenu.titreSeo },
+      openGraph: {
+        type: "profile",
+        firstName: publique.nom,
+        title: contenu.titreSeo,
+        description: meta.description ?? contenu.metaDescription,
+        url: `${SITE_URL}/fr/equipe/${publique.slug}`,
+        locale: "fr_FR",
+        siteName: "Axion-IA.com",
+        images: [imagePartage],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: contenu.titreSeo,
+        description: meta.description ?? contenu.metaDescription,
+        images: [imagePartage],
+      } as Metadata["twitter"],
       robots: evaluerIndexabilite(resolu.membre).indexable
         ? meta.robots
         : { index: false, follow: true },

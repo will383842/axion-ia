@@ -159,11 +159,39 @@ describe("generateMetadata fiche v2", () => {
     expect(texte).not.toMatch(/indépendant|freelance|apporteur d'affaires/i);
   });
 
-  it("fiche non v2 : page « website », sans firstName", async () => {
+  it("photo à jeton valide : l'image de partage porte ?v=<version de la photo>", async () => {
+    const J = "1a2b3c4d" + "e".repeat(24);
+    const m = await meta(
+      membre({
+        photoUrl256: `/api/equipe/photo/${J}/256`,
+        photoUrl1024: `/api/equipe/photo/${J}/1024`,
+      }),
+    );
+    const images = (m.openGraph as { images: Array<{ url: string }> }).images;
+    expect(images[0]!.url).toMatch(/\/api\/og\/equipe\/camille\?v=1a2b3c4d$/);
+  });
+
+  it("openGraph COMPLET et twitter.images alignée (Next remplace l'openGraph parent en entier)", async () => {
+    const m = await meta();
+    const og = m.openGraph as Record<string, unknown> & {
+      images: Array<{ url: string; width: number; height: number }>;
+    };
+    expect(og.type).toBe("profile");
+    expect(og.title).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
+    expect(typeof og.description).toBe("string");
+    expect(og.url).toMatch(/\/fr\/equipe\/camille$/);
+    expect(og.locale).toBe("fr_FR");
+    expect(og.siteName).toBe("Axion-IA.com");
+    expect(og.images[0]).toMatchObject({ width: 1200, height: 630 });
+    const tw = m.twitter as { images: Array<{ url: string }> };
+    expect(tw.images[0]!.url).toBe(og.images[0]!.url);
+  });
+
+  it("fiche non v2 : page « profile » complète aussi", async () => {
     const m = await meta(
       membre({ category: "developpeur", questionnaireVersion: null, categoryAnswers: null }),
     );
-    expect((m.openGraph as Record<string, unknown>).type).toBe("website");
-    expect(m.openGraph as Record<string, unknown>).not.toHaveProperty("firstName");
+    expect((m.openGraph as Record<string, unknown>).type).toBe("profile");
+    expect((m.openGraph as Record<string, unknown>).siteName).toBe("Axion-IA.com");
   });
 });

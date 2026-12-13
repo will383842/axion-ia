@@ -21,6 +21,7 @@ import { revalidatePath } from "next/cache";
 import sharp from "sharp";
 
 import { prisma } from "@/lib/prisma";
+import { SITE_URL } from "@/lib/seo";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
 import { NOTE_PREUVE_MIN, idSchema } from "@/lib/equipe/console/schemas";
 import { getCvStorageBasePath } from "@/server/careers/cv-storage";
@@ -33,6 +34,7 @@ import {
   jetonDeUrl,
   nomDisque,
   purgerVariantesDuJeton,
+  xmpPhotoEquipe,
 } from "./photo-variantes";
 
 export const PHOTO_MAX_OCTETS = 8 * 1024 * 1024;
@@ -124,6 +126,7 @@ export async function mesurerNettete(octets: Buffer): Promise<number> {
 /** Valide les octets et produit les deux variantes WebP. Aucun accès disque ni base. */
 export async function traiterPhoto(
   octets: Buffer,
+  urlPage: string = `${SITE_URL}/fr/equipe`,
 ): Promise<PhotoTraitee | { ok: false; erreur: string }> {
   if (octets.length > PHOTO_MAX_OCTETS) {
     return { ok: false, erreur: "La photo dépasse 8 Mo." };
@@ -171,7 +174,7 @@ export async function traiterPhoto(
       ] as const) {
         if (!source) continue;
         for (const f of FORMATS_PHOTO) {
-          const img = sharp(source);
+          const img = sharp(source).withXmp(xmpPhotoEquipe(urlPage));
           const octetsF = await (
             f === "webp" ? img.webp({ quality: 80 }) : img.avif({ quality: 55, effort: 2 })
           ).toBuffer();

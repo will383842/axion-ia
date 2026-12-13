@@ -122,8 +122,8 @@ function areaServedV2(fiche: FichePublique): Noeud[] {
 
 /**
  * `ImageObject` complet du portrait (C3) : adresse 1024 WebP de la photo publique, toujours absolue.
- * Ni `license`, ni `acquireLicensePage`, ni `creator` : un portrait de personne n'est pas mis sous licence
- * et l'auteur de la photo n'est pas connu.
+ * Licence (décision de Will, 13/12/2026) : « © Axion-IA.com, réutilisation sur demande » ; `license` renvoie
+ * aux mentions légales, `acquireLicensePage` au contact. Aucun `creator` : l'auteur de la photo n'est pas connu.
  */
 function imagePortraitV2(
   fiche: FichePublique,
@@ -141,10 +141,12 @@ function imagePortraitV2(
     width: photo.largeur,
     height: photo.hauteur,
     ...(photo.src.endsWith(".webp") ? { encodingFormat: "image/webp" } : {}),
-    caption: legende,
+    caption: photo.alt || legende,
     name: legende,
-    creditText: `${fiche.nom} / Axion-IA.com`,
-    copyrightNotice: `© ${fiche.nom}. Photo publiée par Axion-IA.com avec son accord.`,
+    creditText: "Axion-IA.com",
+    copyrightNotice: "© Axion-IA.com, réutilisation sur demande",
+    license: `${SITE_URL}/fr/mentions-legales`,
+    acquireLicensePage: `${SITE_URL}/fr/contact`,
     representativeOfPage: true,
     ...(lieu ? { contentLocation: lieu } : {}),
   };
@@ -219,6 +221,11 @@ export function buildPersonCollaborateurJsonLd(fiche: FichePublique, contenu: Co
             contentUrl: `${SITE_URL}${fiche.photo.src}`,
             width: fiche.photo.largeur,
             height: fiche.photo.hauteur,
+            caption: fiche.photo.alt || titreFiche(fiche),
+            creditText: "Axion-IA.com",
+            copyrightNotice: "© Axion-IA.com, réutilisation sur demande",
+            license: `${SITE_URL}/fr/mentions-legales`,
+            acquireLicensePage: `${SITE_URL}/fr/contact`,
           },
         }
       : {}),
