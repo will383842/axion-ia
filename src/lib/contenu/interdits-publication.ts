@@ -28,7 +28,6 @@ export type CodeInterdit =
   | "mention-ia"
   | "depuis-2023"
   | "siren-espace"
-  | "axion-ia-sans-com"
   | "qualiopi"
   | "cpf"
   | "financement-100"

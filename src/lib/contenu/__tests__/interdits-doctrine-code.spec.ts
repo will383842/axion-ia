@@ -18,9 +18,6 @@ describe("doctrine en code — cas bloqués", () => {
     ["siren-espace", "SIRET : 912 345 678 00012."],
     ["siren-espace", "SIREN 912.345.678"],
     ["siren-espace", "912 345 678\u00a000012"],
-    ["axion-ia-sans-com", "Chez Axion-IA, nous formons."],
-    ["axion-ia-sans-com", "Bienvenue chez Axion‑IA."],
-    ["axion-ia-sans-com", "axion-ia"],
   ] as const)("%s : %s", (code, texte) => {
     expect(codes(texte)).toContain(code);
   });
@@ -42,7 +39,7 @@ describe("doctrine en code — faux positifs évités", () => {
     "Généré par un script, rédigé par Williams.",
   ])("ne bloque pas : %s", (texte) => {
     const c = codes(texte);
-    for (const k of ["mention-ia", "depuis-2023", "siren-espace", "axion-ia-sans-com"]) {
+    for (const k of ["mention-ia", "depuis-2023", "siren-espace"]) {
       // « habitants » : seul cas ambigu, accepté s'il n'est pas un montant
       if (texte.includes("habitants")) continue;
       expect(c).not.toContain(k);

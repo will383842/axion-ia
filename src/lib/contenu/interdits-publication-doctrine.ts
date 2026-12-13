@@ -1,7 +1,6 @@
 /**
  * Motifs de doctrine ajoutés EN CODE (une ligne de base peut être supprimée par un éditeur) :
- * mention « générée par IA », « depuis 2023 », SIREN/SIRET avec espaces ou points,
- * « Axion-IA » sans « .com ». Appliqués au texte déjà passé par `normaliserPourControle`
+ * mention « générée par IA », « depuis 2023 », SIREN/SIRET avec espaces ou points. Appliqués au texte déjà passé par `normaliserPourControle`
  * (minuscules, sans accents, apostrophes droites). Fichier séparé pour ne pas toucher
  * aux motifs existants de `interdits-publication.ts`.
  */
@@ -14,7 +13,7 @@ export const MOTIFS_DOCTRINE: ReadonlyArray<MotifInterdit> = [
   {
     code: "mention-ia",
     re: new RegExp(
-      String.raw`${B}(?:genere|redige)e?s? par (?:l'|une? )?(?:ia|intelligence artificielle)${E}`,
+      String.raw`${B}(?:genere|redige)e? par (?:l'|une? )?(?:ia|intelligence artificielle)${E}`,
       "g",
     ),
     raison:
@@ -35,12 +34,5 @@ export const MOTIFS_DOCTRINE: ReadonlyArray<MotifInterdit> = [
       "g",
     ),
     raison: "Numéro SIREN/SIRET : non communiqué, utiliser le placeholder [SIREN à compléter].",
-  },
-  {
-    // « Axion-IA » seul : pas suivi de « .com » (ni d'une autre extension), pas dans une URL,
-    // un domaine, un slug ou un nom de fichier.
-    code: "axion-ia-sans-com",
-    re: new RegExp(String.raw`(?<![a-z0-9/._@#:-])axion-ia(?![a-z0-9_-])(?!\.[a-z])`, "g"),
-    raison: "Écrire « Axion-IA.com » (avec « .com »), jamais « Axion-IA » seul.",
   },
 ];

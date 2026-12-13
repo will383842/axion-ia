@@ -53,7 +53,6 @@ const PATTERN_PAR_CODE: Readonly<Record<CodeInterdit, string>> = {
   "mention-ia": "mention-ia",
   "depuis-2023": "depuis-2023",
   "siren-espace": "SIREN/SIRET/RCS",
-  "axion-ia-sans-com": "axion-ia-sans-com",
   qualiopi: "financement-interdit",
   cpf: "financement-interdit",
   "financement-100": "financement-interdit",

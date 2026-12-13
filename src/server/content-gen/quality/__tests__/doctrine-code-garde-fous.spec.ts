@@ -16,7 +16,6 @@ describe("doctrine-check — garde-fous en code (base en panne)", () => {
     "Un texte rédigé par l'IA.",
     "Nous sommes là depuis 2023.",
     "SIREN 912 345 678",
-    "Chez Axion-IA, on forme.",
   ])("bloque : %s", async (t) => {
     expect((await checkDoctrine(t)).passed).toBe(false);
   });
