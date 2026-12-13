@@ -233,7 +233,11 @@ function reglesDuPack(texte: string): string[] {
     )
   )
     raisons.push("formule « Aucun gain garanti » interdite");
-  if (DEPLACEMENT_ET_ANNEXES.test(texte) || presenceLocale(texte) || REGION_AURA.test(texte))
+  // Exemption étroite : la parenthèse exacte de la règle de déduction et « micro-forfait » (Bras droit IA).
+  const texteLieu = texte
+    .replace(/\(hors abonnements, h[ée]bergement et maintenance\)/giu, " ")
+    .replace(/micro-forfait/giu, " ");
+  if (DEPLACEMENT_ET_ANNEXES.test(texteLieu) || presenceLocale(texte) || REGION_AURA.test(texte))
     raisons.push(
       "lieu : seule formule admise « dans vos locaux, partout en France » (frais, distance, hébergement, repas, région : CGV)",
     );
