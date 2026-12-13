@@ -30,7 +30,7 @@ const chaines = (o: object): string[] =>
   Object.values(o).flatMap((v) =>
     typeof v === "string" ? [v] : v && typeof v === "object" ? chaines(v) : [],
   );
-const TYPES = ["mise-en-avant", "vedette", "garantie", "test", "vrai-faux", "pas", "duo"];
+const TYPES = ["mise-en-avant", "vedette", "test", "vrai-faux", "pas", "duo"];
 /** Tout le texte imprimé d'une fiche, à plat (une chaîne par ligne), espaces insécables normalisés. */
 function tout(f: FicheTextes): string {
   return [
@@ -68,10 +68,14 @@ function contenu(b: Buffer): string {
   const brut = b.toString("latin1");
   const flux: string[] = [brut];
   for (const f of brut.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
-    try {
-      flux.push(inflateSync(Buffer.from(f[1] ?? "", "latin1")).toString("latin1"));
-    } catch {
-      /* flux binaire : ignoré */
+    // Le motif `\r?\nendstream` peut manger un octet 0x0D qui termine les données compressées : on réessaie avec lui.
+    for (const suffixe of ["", "\r"]) {
+      try {
+        flux.push(inflateSync(Buffer.from(`${f[1] ?? ""}${suffixe}`, "latin1")).toString("latin1"));
+        break;
+      } catch {
+        /* flux binaire ou tronqué : on essaie l'autre forme, puis on l'ignore */
+      }
     }
   }
   return flux.join("\n");
@@ -88,14 +92,14 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
   const texte = tout(f);
   it("titre, accroche et pastilles de TEXTES-CLIENTS-CLARTE.md, mot pour mot", () => {
     expect(f.hero.avant + f.hero.accent + f.hero.apres).toBe(
-      "Vos équipes utilisent ChatGPT ? La loi européenne vous concerne déjà",
+      "La loi européenne sur l’IA, ce qu’elle vous demande",
     );
     expect(f.hero.chapo).toBe(
-      "Depuis le 2 février 2025, toute entreprise dont les salariés utilisent l’IA au travail doit agir pour qu’ils sachent s’en servir. Quelle que soit sa taille.",
+      "Vos équipes se servent de l’IA au travail ? Votre entreprise est concernée, quelle que soit sa taille.",
     );
     expect(f.hero.pastilles).toEqual([
       "Déjà en vigueur",
-      "Toutes les tailles",
+      "Toutes les entreprises",
       "Aucun certificat imposé",
     ]);
   });
@@ -107,8 +111,8 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
       sous: "Une seule case suffit.",
       items: [
         "Vos salariés utilisent ChatGPT ou Copilot",
-        "Un assistant automatique répond à vos clients",
-        "Un logiciel trie vos CV",
+        "Un chatbot répond à vos clients",
+        "Un logiciel d’IA trie vos CV",
       ],
     });
   });
@@ -122,14 +126,14 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
     expect(f.cartes.map((c) => c.titre)).toEqual([
       "Former vos équipes",
       "Dire quand c’est une IA",
-      "Décisions sur des personnes",
-      "Pour les fabricants",
+      "Usages sensibles",
+      "Produits réglementés",
     ]);
     expect(f.cartes[1]?.texte).toBe(
-      "Vous diffusez une image, une vidéo ou un son truqués par IA : signalez-le. Pour un assistant qui répond à vos clients, l’obligation pèse d’abord sur l’éditeur ; l’afficher reste le plus sûr.",
+      "Signaler image, vidéo ou son truqués par IA. Chatbot : l’obligation pèse d’abord sur l’éditeur ; l’afficher reste le plus sûr.",
     );
     expect(f.cartes[2]?.texte).toBe(
-      "Tri de CV, évaluation des salariés, crédit aux particuliers : un humain contrôle, les personnes sont informées.",
+      "Tri de CV, évaluation des salariés, crédit aux particuliers : contrôle humain, personnes informées.",
     );
   });
   it("vrai / faux : trois réponses, ni certificat ni organisme, PME sans dispense, règle réécrite", () => {
@@ -142,9 +146,9 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
       "« La règle a été supprimée. »",
     ]);
     expect(vf.items.map((i) => i.reponse)).toEqual([
-      "Faux : ni certificat, ni organisme agréé, ni durée imposée. Garder une trace interne est conseillé.",
+      "Faux : ni certificat, ni organisme agréé, ni durée imposée.",
       "Faux : la règle vaut pour toutes. Les PME ont des allègements, pas une dispense.",
-      "Faux : elle a été réécrite en 2026. Vous devez agir, sans avoir à garantir le niveau de chaque salarié.",
+      "Faux : réécrite en 2026. Il faut agir, sans répondre du niveau de chacun.",
     ]);
   });
   it("sanctions : 35 M€ ou 7 % / 15 M€ ou 3 %, le plus faible des deux pour une PME ; par où commencer", () => {
@@ -160,7 +164,7 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
       sombre: {
         titre: "Par où commencer",
         texte:
-          "Lister vos outils, fixer les règles, former, garder une trace. La Journée IA lance ces quatre gestes dans vos locaux : vos équipes sont formées l’après-midi, chaque participant reçoit une attestation. Ce n’est ni une obligation ni une certification.",
+          "Lister vos outils, fixer les règles, former, garder une trace. La Journée IA lance ces quatre gestes dans vos locaux, sans être une obligation ni une certification.",
       },
     });
   });
@@ -179,14 +183,14 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
   it("vocabulaire client : ni « apporteur », ni « indépendant », ni « freelance », ni mise en relation", () => {
     expect(texte).not.toMatch(/apporteu|indépendan|freelance|mise en relation/i);
   });
-  it("aucun « ! », aucun prix, aucune garantie (elle reste dans S03), aucun mot interdit", () => {
+  it("aucun « ! », aucun prix, aucun remboursement (la règle reste dans S03), aucun mot interdit", () => {
     expect(texte).not.toContain("!");
     // (« Commission européenne » est une source officielle, pas une commission d'apporteur.)
     expect(texte.replace(/Commission européenne/g, "")).not.toMatch(
       /prix ferme|devis ferme|commission|marge|agent commercial|représentant/i,
     );
     expect(texte).not.toMatch(/générée par IA|aucun gain garanti|Grenoble/i);
-    // La Journée IA n'est qu'un moyen : ni tarif, ni garantie « 3 fois le prix » (VERIFICATION-LOI-IA.md n° 24).
+    // La Journée IA n'est qu'un moyen : ni tarif, ni règle de remboursement (VERIFICATION-LOI-IA.md n° 24).
     expect(texte).not.toMatch(/garantie|rembours|1\s?490|€ HT/i);
     // Les seuls montants sont les plafonds de sanction du règlement.
     expect((texte.match(/\d[\d\s]*\s?M€/g) ?? []).map((x) => x.trim())).toEqual(["35 M€", "15 M€"]);
@@ -221,7 +225,7 @@ describe("S17 · comment je suis payé (apporteur seul)", () => {
   });
   it("les délais (échéance, contestation) viennent de l'autofacture, pas d'un « 30 » en dur", () => {
     expect(texte).toContain(`${ECHEANCE_JOURS} jours après l’encaissement`);
-    expect(texte).toContain(`${DELAI_CONTESTATION_APPORTEUR_JOURS} jours à compter`);
+    expect(texte).toContain(`${DELAI_CONTESTATION_APPORTEUR_JOURS} jours pour la contester`);
     expect(f.hero.arche).toBe(`${ECHEANCE_JOURS} j`);
   });
   it("catalogue : catégorie « Pour moi », bureau seulement, jamais chez l'imprimeur", () => {
@@ -234,7 +238,7 @@ describe("S17 · comment je suis payé (apporteur seul)", () => {
     });
   });
   it("la commission est acquise à l'encaissement INTÉGRAL, même si le travail n'est pas terminé (art. 4.2, 4.3)", () => {
-    expect(texte).toContain("La commission est acquise quand le client a payé la totalité.");
+    expect(texte).toContain("La commission naît quand le client a payé la totalité.");
     expect(texte).toContain(
       "Un paiement partiel ne donne rien tant que le solde n’est pas encaissé.",
     );
@@ -246,10 +250,9 @@ describe("S17 · comment je suis payé (apporteur seul)", () => {
   });
   it("autofacture émise le jour de l'encaissement et envoyée par e-mail, avec son décompte (art. 5.1, 5.2)", () => {
     expect(texte).toContain(
-      "Le jour de l’encaissement, nous établissons votre facture à votre place.",
+      "Le jour de l’encaissement, nous établissons votre facture à votre place",
     );
-    expect(texte).toContain("« Autofacturation »");
-    expect(texte).toContain("envoyée par e-mail");
+    expect(texte).toContain("(autofacturation) et vous l’envoyons par e-mail avec son décompte");
     expect(contrat).toContain("Le jour de l'encaissement intégral qui rend une commission acquise");
     expect(contrat).toContain("par courrier électronique");
     expect(contrat).toContain("Chaque facture porte la mention « Autofacturation »");
@@ -257,9 +260,7 @@ describe("S17 · comment je suis payé (apporteur seul)", () => {
   });
   it("virement au plus tard 30 jours après l'encaissement ; contestation de la facture sous 30 jours (art. 4.2, 5.2, 5.3)", () => {
     expect(texte).toContain("Le virement arrive au plus tard 30 jours après cet encaissement.");
-    expect(texte).toContain(
-      "Vous avez 30 jours à compter de l’envoi de l’e-mail pour la contester",
-    );
+    expect(texte).toContain("Vous avez 30 jours pour la contester");
     expect(contrat).toContain("au plus tard 30 jours après cet encaissement");
     expect(contrat).toContain(
       "L'Apporteur peut contester une facture ou un avoir dans un délai de trente jours",
@@ -276,16 +277,12 @@ describe("S17 · comment je suis payé (apporteur seul)", () => {
     expect(contrat).toContain("le régime que l'Apporteur a déclaré");
   });
   it("suspension : contestation ÉCRITE du client, ni facturée ni versée, versée ou reprise à l'issue (art. 4.2 bis)", () => {
-    expect(texte).toContain(
-      "Une contestation écrite du client sur la prestation ou sur sa facture.",
-    );
-    expect(texte).toContain("n’est ni facturée ni versée");
+    expect(texte).toContain("Une contestation écrite du client sur la prestation ou sa facture.");
     expect(contrat).toContain("Tant qu'une contestation **écrite** du client");
     expect(contrat).toContain("elle n'est ni facturée ni versée");
     expect(contrat).toContain("elle est versée, ou fait l'objet d'une reprise");
   });
-  it("remboursement du client : commission recalculée, différence reprise (art. 4.5)", () => {
-    expect(texte).toContain("Un avoir ou un remboursement diminue la commission");
+  it("la reprise après remboursement (art. 4.5) reste au contrat ; la maquette S17 ne la dit pas", () => {
     expect(contrat).toContain("Un avoir ou un remboursement partiel diminue le prix facturé");
   });
   it("aucun montant ni pourcentage (le barème est dans « Mes commissions »), aucun « ! »", () => {
@@ -377,18 +374,20 @@ describe("S04 et S17 : un PDF d'une page, géométrie", () => {
         const texteRendu = execFileSync("pdftotext", [join(dossier, "f.pdf"), "-"]).toString();
         for (const mot of [
           "Êtes-vous",
-          "Un logiciel trie vos CV",
-          "Pour les fabri",
-          "Faux : elle a été réécrite en 2026",
+          "Un logiciel d’IA trie vos CV",
+          "Produits",
+          "Réécrite en 2026",
           "Les sanctions",
           "ni une certification",
-          "Diagnostic IA",
           "Information générale, à jour au 09/12/2026",
           "Scannez pour me joindre",
           "Collaboratrice Axion-IA.com",
           "AXION IA SAS",
         ])
           expect(texteRendu.replace(/\s+/g, " ")).toContain(mot);
+        // La page sur mesure (maquette) : l'arche « UE » est dessinée ; ni « apporteur » ni « indépendant » côté client.
+        expect(texteRendu).toMatch(/\bUE\b/);
+        expect(texteRendu).not.toMatch(/indépendan|apporteu/i);
         // Géométrie : deux mots ne se superposent jamais (pas de texte écrasé).
         const bbox = execFileSync("pdftotext", ["-bbox", join(dossier, "f.pdf"), "-"]).toString();
         const lignes = [
@@ -442,11 +441,12 @@ describe("S04 et S17 : un PDF d'une page, géométrie", () => {
           ...bbox.matchAll(/xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)"/g),
         ];
         expect(mots.length).toBeGreaterThan(100);
-        const bord = 8 * PT - 0.5;
+        // Bureau seul : le pied est collé au bas de la page, comme sur la maquette (2 mm de bord au moins).
+        const bord = 2 * PT - 0.5;
         for (const [, x0, , x1, y1] of mots) {
           expect(Number(x0)).toBeGreaterThanOrEqual(bord);
           expect(Number(x1)).toBeLessThanOrEqual(W - bord);
-          expect(Number(y1)).toBeLessThanOrEqual(H - 5 * PT + 0.5);
+          expect(Number(y1)).toBeLessThanOrEqual(H - bord);
         }
       } finally {
         rmSync(dossier, { recursive: true, force: true });

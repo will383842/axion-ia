@@ -41,11 +41,11 @@ export const OG_EYEBROW = "Partenaire IA des PME et TPE";
 /** Texte alternatif de la carte d'aperçu : ce qu'elle montre réellement. */
 export const OG_IMAGE_ALT = `${TITRE} · ${OG_EYEBROW}`;
 
-/** Coupure de la garantie : ce qui précède reste en texte courant, ce qui suit passe en gras. */
-const COUPURE_GARANTIE = "vous êtes remboursé sur demande écrite";
+/** Coupure de la règle de remboursement : ce qui précède reste en texte courant, ce qui suit passe en gras. */
+const COUPURE_GARANTIE = "la journée vous est remboursée";
 const POINT_DE_COUPURE = GARANTIE_PHRASE.indexOf(COUPURE_GARANTIE);
 if (POINT_DE_COUPURE < 0) {
-  throw new Error("GARANTIE_PHRASE ne contient plus « vous êtes remboursé sur demande écrite ».");
+  throw new Error("La règle de remboursement ne contient plus « la journée vous est remboursée ».");
 }
 
 export const CONTENU = {
@@ -97,7 +97,7 @@ export const CONTENU = {
       prix: "{{PRIX}}",
       prixUnite: "la journée",
       prixCadre: "Sans remise. Devis écrit, rien à payer en ligne.",
-      garantieTitre: `Garantie écrite « 3 fois le prix », soit ${formatAmount(seuilGarantieEur(), "fr")} de gains identifiés.`,
+      garantieTitre: `Remboursement écrit : moins de ${formatAmount(seuilGarantieEur(), "fr")} de gains identifiés par an.`,
       garantieDebut: GARANTIE_PHRASE.slice(0, POINT_DE_COUPURE),
       garantieEngagement: GARANTIE_PHRASE.slice(POINT_DE_COUPURE),
       condition: CONDITION_GARANTIE,

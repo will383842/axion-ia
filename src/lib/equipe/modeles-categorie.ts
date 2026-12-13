@@ -4,7 +4,7 @@
  * Ajouter une catégorie = une entrée dans `MODELES` + ses textes ; aucun composant à toucher.
  * `{prenom}` est remplacé par le PRÉNOM SEUL du collaborateur (jamais un nom de famille).
  *
- * Règles de contenu : aucun montant, taux ou commission ; aucune promesse sur ce qu'Axion-IA
+ * Règles de contenu : aucun montant, taux ou commission ; aucune promesse sur ce qu'Axion-IA.com
  * contrôle chez une personne ; les réponses propres à la personne passent avant ces réponses modèles.
  */
 import type { Categorie } from "./types";
@@ -43,7 +43,7 @@ export interface QuestionModele {
 
 export type { CarteVousEtes };
 
-/** « Axion-IA et {prenom} interviennent-ils près de chez moi ? » : réponse directe de 40 à 60 mots. */
+/** « Axion-IA.com et {prenom} interviennent-ils près de chez moi ? » : réponse directe de 40 à 60 mots. */
 export interface PresenceModele {
   question: string;
   reponse: string;
@@ -73,9 +73,9 @@ export interface ModeleCategorie {
 }
 
 const PRESENCE_DIRECTION: PresenceModele = {
-  question: "{prenom} et l'équipe d'Axion-IA interviennent-ils près de chez moi ?",
+  question: "{prenom} et l'équipe d'Axion-IA.com interviennent-ils près de chez moi ?",
   reponse:
-    "Oui. L'équipe d'Axion-IA, dont {prenom} fait partie, intervient sur place partout en France, outre-mer compris, et à distance. Le lieu de votre entreprise ne change rien à la méthode : un premier échange permet de choisir ensemble ce qui se fait chez vous et ce qui se fait par visioconférence.",
+    "Oui. L'équipe d'Axion-IA.com, dont {prenom} fait partie, intervient sur place partout en France, outre-mer compris, et à distance. Le lieu de votre entreprise ne change rien à la méthode : un premier échange permet de choisir ensemble ce qui se fait chez vous et ce qui se fait par visioconférence.",
 };
 
 const VIDE: ModeleCategorie = {
@@ -98,9 +98,9 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         surTitre: "Formations",
         question: "Quelles formations anime {prenom} ?",
         reponse:
-          "{prenom} est spécialiste IA dans l'équipe Axion-IA : formation et accompagnement d'équipes d'entreprise à l'usage concret de l'IA dans leur métier.",
+          "{prenom} est spécialiste IA dans l'équipe Axion-IA.com : formation et accompagnement d'équipes d'entreprise à l'usage concret de l'IA dans leur métier.",
         paragraphes: [
-          "{prenom} intervient au sein de l'équipe Axion-IA pour former et accompagner des équipes d'entreprise à l'usage concret de l'IA.",
+          "{prenom} intervient au sein de l'équipe Axion-IA.com pour former et accompagner des équipes d'entreprise à l'usage concret de l'IA.",
           "Le contenu et le format se décident ensemble, à partir de votre activité et de vos usages réels, après un premier échange.",
         ],
       },
@@ -140,9 +140,9 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
       },
     ],
     presence: {
-      question: "{prenom} et l'équipe d'Axion-IA interviennent-ils près de chez moi ?",
+      question: "{prenom} et l'équipe d'Axion-IA.com interviennent-ils près de chez moi ?",
       reponse:
-        "Oui, dans toute la France, outre-mer compris. Les formations et accompagnements se tiennent dans vos locaux, ou à distance lorsque le sujet s'y prête. Le lieu, le format et les dates se décident ensemble lors d'un premier échange avec l'équipe d'Axion-IA, quelle que soit la région de votre entreprise.",
+        "Oui, dans toute la France, outre-mer compris. Les formations et accompagnements se tiennent dans vos locaux, ou à distance lorsque le sujet s'y prête. Le lieu, le format et les dates se décident ensemble lors d'un premier échange avec l'équipe d'Axion-IA.com, quelle que soit la région de votre entreprise.",
     },
     chiffresAutorises: ["langues", "annee-arrivee", "publications"],
     actions: [
@@ -152,15 +152,15 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
     faq: [
       {
         id: "role",
-        question: "Que fait {prenom} au sein d'Axion-IA ?",
+        question: "Que fait {prenom} au sein d'Axion-IA.com ?",
         answer:
-          "{prenom} est spécialiste IA dans l'équipe Axion-IA : formations et accompagnements d'équipes d'entreprise à l'IA appliquée à leur métier.",
+          "{prenom} est spécialiste IA dans l'équipe Axion-IA.com : formations et accompagnements d'équipes d'entreprise à l'IA appliquée à leur métier.",
       },
       {
         id: "demander",
         question: "Comment demander une formation animée par {prenom} ?",
         answer:
-          "Utilisez le bouton « Demander une formation » : Axion-IA reprend votre demande, en précise le besoin avec vous et organise l'intervention avec l'équipe.",
+          "Utilisez le bouton « Demander une formation » : Axion-IA.com reprend votre demande, en précise le besoin avec vous et organise l'intervention avec l'équipe.",
       },
       {
         id: "diagnostic",
@@ -179,9 +179,9 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         surTitre: "Réalisations",
         question: "Que construit {prenom} pour les entreprises ?",
         reponse:
-          "{prenom} conçoit, avec l'équipe Axion-IA, des outils et automatisations sur mesure, à partir d'un besoin métier précis de l'entreprise.",
+          "{prenom} conçoit, avec l'équipe Axion-IA.com, des outils et automatisations sur mesure, à partir d'un besoin métier précis de l'entreprise.",
         paragraphes: [
-          "{prenom} conçoit et met en place, avec l'équipe Axion-IA, des outils et des automatisations sur mesure pour des entreprises, à partir d'un besoin métier précis.",
+          "{prenom} conçoit et met en place, avec l'équipe Axion-IA.com, des outils et des automatisations sur mesure pour des entreprises, à partir d'un besoin métier précis.",
           "Chaque projet commence par comprendre votre fonctionnement actuel, pour ne construire que ce qui sert vraiment à vos équipes.",
         ],
       },
@@ -234,9 +234,9 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
       },
     ],
     presence: {
-      question: "{prenom} et l'équipe d'Axion-IA interviennent-ils près de chez moi ?",
+      question: "{prenom} et l'équipe d'Axion-IA.com interviennent-ils près de chez moi ?",
       reponse:
-        "Oui. Les projets se conduisent à distance, avec des points réguliers par visioconférence, et sur place partout en France, outre-mer compris, lorsque la situation l'exige : installation, formation des utilisateurs, atelier avec les équipes. Un premier échange avec Axion-IA permet de choisir ce qui convient à votre entreprise.",
+        "Oui. Les projets se conduisent à distance, avec des points réguliers par visioconférence, et sur place partout en France, outre-mer compris, lorsque la situation l'exige : installation, formation des utilisateurs, atelier avec les équipes. Un premier échange avec Axion-IA.com permet de choisir ce qui convient à votre entreprise.",
     },
     chiffresAutorises: ["langues", "annee-arrivee", "publications"],
     actions: [{ libelle: "Parler d'un projet", href: "/contact", variante: "primaire" }],
@@ -257,7 +257,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         id: "demarrer",
         question: "Comment démarrer un projet avec {prenom} ?",
         answer:
-          "Décrivez votre besoin via « Parler d'un projet » : Axion-IA vous répond et organise la suite avec l'équipe.",
+          "Décrivez votre besoin via « Parler d'un projet » : Axion-IA.com vous répond et organise la suite avec l'équipe.",
       },
     ],
   },
@@ -282,12 +282,12 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         surTitre: "Un message reçu",
         question: "Que faire après un message de {prenom} ?",
         reponse:
-          "{prenom} fait partie du réseau d'Axion-IA et vous présente Axion-IA ; le devis est toujours établi par Axion-IA, que vous pouvez joindre directement.",
+          "{prenom} fait partie du réseau d'Axion-IA.com et vous présente Axion-IA.com ; le devis est toujours établi par Axion-IA.com, que vous pouvez joindre directement.",
         paragraphes: [
-          "{prenom} fait partie du réseau d'Axion-IA et vous présente Axion-IA. Vous n'avez rien à régler à {prenom} : le devis est toujours établi par Axion-IA.",
-          "En cas de doute, contactez Axion-IA directement : nous vous répondons.",
+          "{prenom} fait partie du réseau d'Axion-IA.com et vous présente Axion-IA.com. Vous n'avez rien à régler à {prenom} : le devis est toujours établi par Axion-IA.com.",
+          "En cas de doute, contactez Axion-IA.com directement : nous vous répondons.",
         ],
-        lien: { href: "/contact", libelle: "Contacter Axion-IA" },
+        lien: { href: "/contact", libelle: "Contacter Axion-IA.com" },
       },
       {
         id: "devenir",
@@ -310,7 +310,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         cle: "dirigeant-curieux",
         titre: "Vous dirigez une entreprise et l'IA vous intrigue",
         cout: "Le sujet reste en attente, faute de temps pour s'y pencher.",
-        action: "Échanger avec Axion-IA lors d'un Diagnostic IA.",
+        action: "Échanger avec Axion-IA.com lors d'un Diagnostic IA.",
         gain: "Une vision concrète de ce que l'IA peut faire dans votre entreprise.",
         icone: "temps",
       },
@@ -319,7 +319,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         titre: "Vous avez reçu un message de {prenom}",
         cout: "Un doute sur la personne qui écrit et sur ce qui vous est proposé.",
         action:
-          "Écrire directement à Axion-IA pour poser la question, avec un interlocuteur unique.",
+          "Écrire directement à Axion-IA.com pour poser la question, avec un interlocuteur unique.",
         gain: "Une réponse claire de l'équipe, et la liberté de décider.",
         icone: "lien",
       },
@@ -327,18 +327,18 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         cle: "dirigeants-connus",
         titre: "Vous connaissez des dirigeants que l'IA pourrait aider",
         cout: "Vous n'avez pas toujours les mots pour leur en parler.",
-        action: "Les présenter à Axion-IA, qui prend ensuite la suite.",
+        action: "Les présenter à Axion-IA.com, qui prend ensuite la suite.",
         gain: "Un service rendu à votre entourage professionnel.",
         icone: "reseau",
       },
     ],
     presence: {
-      question: "{prenom} et l'équipe d'Axion-IA interviennent-ils près de chez moi ?",
+      question: "{prenom} et l'équipe d'Axion-IA.com interviennent-ils près de chez moi ?",
       reponse:
-        "Axion-IA intervient sur place partout en France, outre-mer compris, et à distance. {prenom} vous fait connaître Axion-IA.com, dont l'équipe réalise elle-même les interventions : il suffit d'indiquer votre région lors du premier échange pour convenir du lieu et du format qui conviennent à votre entreprise.",
+        "Axion-IA.com intervient sur place partout en France, outre-mer compris, et à distance. {prenom} vous fait connaître Axion-IA.com, dont l'équipe réalise elle-même les interventions : il suffit d'indiquer votre région lors du premier échange pour convenir du lieu et du format qui conviennent à votre entreprise.",
     },
     pourQui: {
-      question: "Quelles entreprises peuvent être présentées à Axion-IA par {prenom} ?",
+      question: "Quelles entreprises peuvent être présentées à Axion-IA.com par {prenom} ?",
       secteurs: [
         { libelle: "BTP et artisanat", icone: "HardHat" },
         { libelle: "Commerce et distribution", icone: "Store" },
@@ -347,12 +347,12 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         { libelle: "Services aux entreprises", icone: "Handshake" },
       ],
       phrase:
-        "Toute TPE ou PME peut être présentée, quel que soit son secteur : Axion-IA part de ses tâches réelles.",
+        "Toute TPE ou PME peut être présentée, quel que soit son secteur : Axion-IA.com part de ses tâches réelles.",
     },
     chiffresAutorises: ["langues"],
     actions: [
       {
-        libelle: "Réserver un Diagnostic IA avec Axion-IA",
+        libelle: "Réserver un Diagnostic IA avec Axion-IA.com",
         href: "/appel",
         variante: "primaire",
       },
@@ -361,7 +361,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
     faq: [
       {
         id: "salarie",
-        question: "Quel est le lien entre {prenom} et Axion-IA ?",
+        question: "Quel est le lien entre {prenom} et Axion-IA.com ?",
         answer:
           "{prenom} fait connaître Axion-IA.com sans vendre : {prenom} fait partie du réseau de collaborateurs d'Axion-IA.com. Le devis est établi par Axion-IA.com.",
       },
@@ -373,14 +373,14 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
       },
       {
         id: "direct",
-        question: "Puis-je contacter Axion-IA sans passer par {prenom} ?",
+        question: "Puis-je contacter Axion-IA.com sans passer par {prenom} ?",
         answer:
           "Oui, à tout moment : réservez un Diagnostic IA ou écrivez-nous directement, avec un interlocuteur unique.",
       },
       {
         id: "doute",
         question: "Un doute sur un message reçu : que faire ?",
-        answer: "Contactez Axion-IA directement par la page contact : nous vous répondons.",
+        answer: "Contactez Axion-IA.com directement par la page contact : nous vous répondons.",
       },
     ],
   },
@@ -389,24 +389,24 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
     sections: [
       {
         id: "apporte",
-        titre: "Ce que {prenom} apporte aux missions Axion-IA",
+        titre: "Ce que {prenom} apporte aux missions Axion-IA.com",
         surTitre: "Apport",
-        question: "Que propose {prenom} avec Axion-IA ?",
+        question: "Que propose {prenom} avec Axion-IA.com ?",
         reponse:
-          "{prenom} est partenaire d'Axion-IA : une expertise complémentaire que l'équipe mobilise lorsqu'une mission la demande.",
+          "{prenom} est partenaire d'Axion-IA.com : une expertise complémentaire que l'équipe mobilise lorsqu'une mission la demande.",
         paragraphes: [
-          "{prenom} est partenaire d'Axion-IA : une expertise complémentaire que l'équipe mobilise lorsqu'une mission la demande.",
+          "{prenom} est partenaire d'Axion-IA.com : une expertise complémentaire que l'équipe mobilise lorsqu'une mission la demande.",
         ],
       },
       {
         id: "travail",
         titre: "Comment {prenom} travaille avec l'équipe",
         surTitre: "Collaboration",
-        question: "Comment travailler avec {prenom} et l'équipe d'Axion-IA ?",
+        question: "Comment travailler avec {prenom} et l'équipe d'Axion-IA.com ?",
         reponse:
-          "{prenom} intervient en lien avec l'équipe Axion-IA, qui reste votre interlocuteur et coordonne la mission du début à la fin.",
+          "{prenom} intervient en lien avec l'équipe Axion-IA.com, qui reste votre interlocuteur et coordonne la mission du début à la fin.",
         paragraphes: [
-          "{prenom} intervient en lien avec l'équipe Axion-IA, qui reste votre interlocuteur et coordonne la mission du début à la fin.",
+          "{prenom} intervient en lien avec l'équipe Axion-IA.com, qui reste votre interlocuteur et coordonne la mission du début à la fin.",
         ],
       },
     ],
@@ -414,8 +414,8 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
       {
         cle: "expertise-complementaire",
         titre: "Votre projet demande une expertise complémentaire",
-        cout: "Un seul profil ne couvre pas tout le besoin, et la mission traîne.",
-        action: "Décrire la mission : Axion-IA mobilise le bon partenaire.",
+        cout: "Un seul profil ne suffit pas pour tout le besoin, et la mission traîne.",
+        action: "Décrire la mission : Axion-IA.com mobilise le bon partenaire.",
         gain: "Une expertise adaptée, sans multiplier vos interlocuteurs.",
         icone: "equipe",
       },
@@ -423,7 +423,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         cle: "interlocuteur-unique",
         titre: "Vous voulez un seul interlocuteur du début à la fin",
         cout: "Coordonner plusieurs intervenants vous prend du temps.",
-        action: "Passer par Axion-IA, qui coordonne et reste votre contact.",
+        action: "Passer par Axion-IA.com, qui coordonne et reste votre contact.",
         gain: "Une mission suivie de bout en bout, sans relais à gérer.",
         icone: "lien",
       },
@@ -431,34 +431,34 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         cle: "premier-echange",
         titre: "Vous ne savez pas à qui vous adresser",
         cout: "Le besoin reste flou et la décision se repousse.",
-        action: "Écrire à Axion-IA pour cadrer la demande lors d'un premier échange.",
+        action: "Écrire à Axion-IA.com pour cadrer la demande lors d'un premier échange.",
         gain: "Un besoin clarifié et la bonne personne pour y répondre.",
         icone: "projet",
       },
     ],
     presence: {
-      question: "{prenom} et l'équipe d'Axion-IA interviennent-ils près de chez moi ?",
+      question: "{prenom} et l'équipe d'Axion-IA.com interviennent-ils près de chez moi ?",
       reponse:
-        "Les missions se coordonnent depuis Axion-IA, qui intervient partout en France, outre-mer compris, sur place et à distance. Selon la mission, {prenom} participe en visioconférence ou sur place. Le premier échange permet de préciser la région de votre entreprise et de choisir le format qui convient.",
+        "Les missions se coordonnent depuis Axion-IA.com, qui intervient partout en France, outre-mer compris, sur place et à distance. Selon la mission, {prenom} participe en visioconférence ou sur place. Le premier échange permet de préciser la région de votre entreprise et de choisir le format qui convient.",
     },
     chiffresAutorises: ["langues"],
     actions: [{ libelle: "Contact", href: "/contact", variante: "primaire" }],
     faq: [
       {
         id: "role",
-        question: "Qui est {prenom} pour Axion-IA ?",
+        question: "Qui est {prenom} pour Axion-IA.com ?",
         answer:
-          "{prenom} est partenaire d'Axion-IA : une expertise complémentaire mobilisée sur certaines missions.",
+          "{prenom} est partenaire d'Axion-IA.com : une expertise complémentaire mobilisée sur certaines missions.",
       },
       {
         id: "interlocuteur",
         question: "Qui est mon interlocuteur sur une mission ?",
-        answer: "Axion-IA : l'équipe coordonne la mission et reste votre contact.",
+        answer: "Axion-IA.com : l'équipe coordonne la mission et reste votre contact.",
       },
       {
         id: "contacter",
         question: "Comment contacter {prenom} ?",
-        answer: "Par la page contact d'Axion-IA, qui transmet et coordonne.",
+        answer: "Par la page contact d'Axion-IA.com, qui transmet et coordonne.",
       },
     ],
   },

@@ -158,6 +158,60 @@ describe("contrat signé 2.8 : la case de « Ma page » suffit (aucun avenant)",
     await demanderMaPage(demande({ afficherVille: false }) as never);
     expect(m.tm.create.mock.calls[0]![0].data.slug).toBe("julie-rhone");
   });
+  describe("B1 : la ville ne reste jamais dans l'adresse quand « Afficher ma ville » est décochée", () => {
+    const lyon = {
+      slug: "lyon",
+      name: "Lyon",
+      departmentCode: "69",
+      latitude: 45.76,
+      longitude: 4.83,
+    };
+    const brouillon = (over: Record<string, unknown> = {}) => ({
+      id: "fiche-1",
+      slug: "julie-lyon",
+      status: "a_valider",
+      category: "apporteur",
+      erasureRequestedAt: null,
+      publishedAt: null,
+      apporteurReseauId: ID,
+      ...over,
+    });
+    it("1er envoi coché (julie-lyon), renvoi décoché, jamais publiée : le slug est recalculé (julie-rhone)", async () => {
+      m.city.findMany.mockResolvedValue([lyon]);
+      m.tm.findUnique.mockResolvedValue(brouillon());
+      await demanderMaPage(demande({ afficherVille: false }) as never);
+      expect(m.tm.updateMany.mock.calls[0]![0].data).toMatchObject({
+        slug: "julie-rhone",
+        afficherVille: false,
+      });
+    });
+    it("page redemandée après un retrait, jamais publiée, case décochée : slug sans ville", async () => {
+      m.city.findMany.mockResolvedValue([lyon]);
+      m.tm.findUnique.mockResolvedValue(brouillon({ status: "retire" }));
+      await demanderMaPage(demande({ afficherVille: false }) as never);
+      expect(m.tm.updateMany.mock.calls[0]![0].data.slug).toBe("julie-rhone");
+    });
+    it("case cochée : le slug avec la ville est conservé tel quel (pas de changement inutile)", async () => {
+      m.city.findMany.mockResolvedValue([lyon]);
+      m.tm.findUnique.mockResolvedValue(brouillon());
+      await demanderMaPage(demande({ afficherVille: true }) as never);
+      expect(m.tm.updateMany.mock.calls[0]![0].data).not.toHaveProperty("slug");
+    });
+    it("décochée et déjà sans ville (julie-rhone-2) : slug conservé", async () => {
+      m.city.findMany.mockResolvedValue([lyon]);
+      m.tm.findUnique.mockResolvedValue(brouillon({ slug: "julie-rhone-2" }));
+      await demanderMaPage(demande({ afficherVille: false }) as never);
+      expect(m.tm.updateMany.mock.calls[0]![0].data).not.toHaveProperty("slug");
+    });
+    it("déjà publiée une fois (retirée) : l'adresse est figée, jamais recalculée", async () => {
+      m.city.findMany.mockResolvedValue([lyon]);
+      m.tm.findUnique.mockResolvedValue(
+        brouillon({ status: "retire", publishedAt: new Date("2026-12-01") }),
+      );
+      await demanderMaPage(demande({ afficherVille: false }) as never);
+      expect(m.tm.updateMany.mock.calls[0]![0].data).not.toHaveProperty("slug");
+    });
+  });
   it("sans case cochée : refus, rien n'est écrit", async () => {
     const r = await demanderMaPage(demande({ accord: false }) as never);
     expect(r).toMatchObject({ ok: false, motif: "accord" });

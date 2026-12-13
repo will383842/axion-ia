@@ -41,6 +41,7 @@ import {
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
+import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 import { decryptPii, encryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
@@ -2445,6 +2446,12 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   readonly motif: string;
 }> = [
   {
+    // Photos d'équipe (A0-01) : une photo est une donnée sur une personne ; décision de Will : aucune purge.
+    modele: "TeamMemberPhoto",
+    motif:
+      "photo mise à l'écart, jamais effacée (décision du 03/12/2026, aucune purge) ; la photo publique est retirée de la page Équipe par le circuit A0-01 ; une demande d'effacement alerte Will, qui décide ; l'export art. 15 la restitue (`photos`, métadonnées seulement).",
+  },
+  {
     // Annonces de challenge (fiche A1) : une ligne = « cet apporteur est traité pour ce challenge ». Aucune donnée
     // personnelle (un identifiant et l'issue d'un envoi), gardée comme les primes : c'est aussi la barrière « une seule
     // fois » — la supprimer ne retirerait rien à la personne et rouvrirait un envoi. Lue par l'export art. 15.
@@ -2595,6 +2602,12 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     modele: "ApporteurVirementCompte",
     motif:
       "compte (empreinte et quatre derniers caractères, jamais l'IBAN) sur lequel chaque virement a été déclaré : preuve du paiement, conservée comme les autofactures (art. L.123-22 du code de commerce), en ajout seul.",
+  },
+  {
+    // 2026-12-12 — changement d'adresse e-mail d'un apporteur (plan 2026-12-12, lots 1 et 2) : neutralisation par `neutraliserChangementsEmail` (retrait.ts, effacement RGPD).
+    modele: "ApporteurChangementEmail",
+    motif:
+      "preuve de sécurité d'un changement d'adresse e-mail (qui l'a demandé, confirmé ou contesté, depuis quel appareil, et quand) : conservée parce qu'elle protège l'apporteur contre une prise de contrôle de son compte et la société contre une fraude sur les virements (art. 17(3)(e) RGPD). À l'effacement, les adresses chiffrées, leurs empreintes et les masques sont vidées (`efface_at` posé) ; la ligne n'est jamais supprimée.",
   },
   {
     // 2026-11-28 — avenant 2.8 (#2512, lot S1) : table créée vide, aucun écrivain encore.
@@ -3491,17 +3504,46 @@ export async function eraseReseauApporteurForEmail(
 ): Promise<EraseReseauApporteurResult> {
   const empreinte = hashEmailForLookup(email);
   if (!empreinte) return { apporteur: "aucun", presentationsAnonymisees: 0 };
-  const presentations = await prisma.presentationEntreprise.updateMany({
+  // Coordonnées séparées (prénom, nom de famille, adresse) : la ligne est ANONYMISÉE, jamais supprimée.
+  // Les identifiants se lisent AVANT l'effacement de l'empreinte d'e-mail qui les désigne.
+  const aAnonymiser = await prisma.presentationEntreprise.findMany({
     where: { personneEmailHash: empreinte },
-    data: {
-      personneNom: ERASED_PLACEHOLDER,
-      personneEmail: ERASED_PLACEHOLDER,
-      personneTelephone: null,
-      personneFonction: null,
-      personneEmailHash: null,
-      besoin: null,
-    },
+    select: { id: true },
   });
+  if (aAnonymiser.length > 0) {
+    try {
+      await prisma.presentationCoordonnees.updateMany({
+        where: { presentationId: { in: aAnonymiser.map((l) => l.id) } },
+        data: { personnePrenom: null, personneNomFamille: null, adresse: null },
+      });
+    } catch (err) {
+      // Table pas encore migrée (fenêtre app/worker) : rien à anonymiser.
+      if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+    }
+  }
+  const donneesPresentation = {
+    personneNom: ERASED_PLACEHOLDER,
+    personneEmail: ERASED_PLACEHOLDER,
+    personneTelephone: null,
+    personneFonction: null,
+    personneEmailHash: null,
+    besoin: null,
+  };
+  let presentations: { count: number };
+  try {
+    // Le code de réservation (lien de rendez-vous) désigne la déclaration : il est effacé avec elle.
+    presentations = await prisma.presentationEntreprise.updateMany({
+      where: { personneEmailHash: empreinte },
+      data: { ...donneesPresentation, codeReservation: null },
+    });
+  } catch (err) {
+    // Colonne pas encore migrée (fenêtre app/worker) : on anonymise sans elle.
+    if ((err as { code?: unknown } | null)?.code !== "P2022") throw err;
+    presentations = await prisma.presentationEntreprise.updateMany({
+      where: { personneEmailHash: empreinte },
+      data: donneesPresentation,
+    });
+  }
   const a = await prisma.apporteurReseau.findUnique({
     where: { emailHash: empreinte },
     select: {
@@ -3596,6 +3638,14 @@ export async function eraseReseauApporteurForEmail(
   // après contresignature reste conservé (obligation légale), d'où le PDF et non le statut.
   const conserver =
     (a.signeParSocieteAt !== null && a.contratSigneCle !== null) || a._count.commissions > 0;
+  // Changements d'adresse e-mail (plan 2026-12-12) : « on ne purge pas les personnes ». Les adresses (ancienne et
+  // nouvelle, chiffrées et masquées) sont vidées, la ligne est GARDÉE comme preuve de sécurité (ni suppression ni
+  // retrait de la ligne), que le dossier soit conservé ou non. Table pas encore migrée (fenêtre app/worker) : rien.
+  try {
+    await neutraliserChangementsEmail(prisma, a.id, new Date());
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
   if (conserver) {
     await prisma.apporteurReseau.update({
       where: { id: a.id },

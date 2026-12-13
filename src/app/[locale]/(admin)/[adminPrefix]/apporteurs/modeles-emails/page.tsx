@@ -17,6 +17,8 @@ import {
   lireModele,
   objetParDefaut,
 } from "@/features/apporteurs-reseau/modeles-emails";
+import { ModelesChangementAdresse } from "@/components/admin/apporteurs/modeles/ModelesChangementAdresse";
+import { lireApercusChangementAdresse } from "@/features/apporteurs-reseau/modeles-changement-adresse";
 import { libelleTemplateEmail } from "@/server/email/outbox-policy";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
@@ -50,6 +52,8 @@ export default async function ModelesEmailsPage({
       };
     }),
   );
+  // Les cinq e-mails du changement d'adresse : lisibles, jamais modifiables (aperçu sur charge d'exemple).
+  const apercusChangementAdresse = await lireApercusChangementAdresse();
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
@@ -57,6 +61,7 @@ export default async function ModelesEmailsPage({
         description="Réécrivez l'objet et le texte des e-mails envoyés aux apporteurs. Variables selon l'e-mail : {prenom}, {entreprise}, {date}, {motif}, {personne}, {apporteur}, et {lien} (le bouton, Kbis seulement). Elles sont remplacées à l'envoi par les vraies valeurs ; les relances (rappels du dossier, relance Kbis) gardent leur texte d'origine, et le mot personnel saisi à l'envoi s'ajoute après le texte. Le « Bonjour », la signature et le pied de page restent en place."
       />
       <ModelesEmails modeles={modeles} />
+      <ModelesChangementAdresse apercus={apercusChangementAdresse} />
     </AdminPageShell>
   );
 }

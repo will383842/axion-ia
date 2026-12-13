@@ -71,7 +71,7 @@ function rendre() {
 const LEGALE = "Les collaborateurs d'Axion-IA.com exercent sous leur propre statut professionnel.";
 
 describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => {
-  it("trois paires de boutons (haut, bas, barre) aux mêmes href", () => {
+  it("deux paires de boutons (haut, bas) aux mêmes href ; la barre fixe du téléphone est celle du haut", () => {
     const { container } = rendre();
     const paire = (zone: string) => [
       container.querySelector(`a[data-cta$="${zone}-contact"]`)?.getAttribute("href"),
@@ -81,10 +81,12 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
     expect(haut[0]).toBeTruthy();
     expect(haut[1]).toBeTruthy();
     expect(paire("cta")).toEqual(haut);
-    expect(paire("barre")).toEqual(haut);
-    expect(container.querySelector('a[data-cta*="-barre-"]')?.getAttribute("data-cta")).toMatch(
-      /^equipe-[a-z0-9-]+-barre-/,
-    );
+    // Maquettes : sous 600 px, les boutons du héros deviennent la barre fixe en bas de l'écran (CSS seul) ;
+    // il n'y a plus de troisième paire de boutons.
+    expect(container.querySelector('a[data-cta*="-barre-"]')).toBeNull();
+    expect(container.querySelector('nav[aria-label="Contacter Axion-IA.com"]')).toBeNull();
+    const css = container.querySelector("style")?.textContent ?? "";
+    expect(css).toMatch(/@media\(max-width:599px\)\{\.fv4 \.hero \.actions\{position:fixed;/);
   });
 
   it("bandeau final : « Écrire à X ou réserver une visio », encart citation de la fiche", () => {
@@ -93,7 +95,7 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
     expect(h2?.tagName).toBe("H2");
     expect(h2?.textContent).toBe("Écrire à Camille ou réserver une visio");
     expect(container.querySelector("#appel .ch")?.textContent).toBe("Sans engagement.");
-    expect(container.querySelector("#appel .note-hero")?.textContent).toContain(
+    expect(container.querySelector("#appel .ras")?.textContent).toContain(
       "Votre message arrive à Camille et à Axion-IA.com.",
     );
     // L'encart reprend un texte de la fiche (sa région) ; sans texte, pas d'encart.
@@ -102,51 +104,34 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
     expect(container.textContent).not.toContain("Parler de votre projet");
   });
 
-  it("barre : nav au libellé exact, fixe, sous 768 px seulement, boutons habillés, sans JS", () => {
-    const { container } = rendre();
-    const nav = container.querySelector('nav[aria-label="Contacter Axion-IA.com"]');
-    expect(nav).not.toBeNull();
-    const c = nav?.className ?? "";
-    expect(c).toContain("barre-fiche");
-    expect(c).toContain("fixed");
-    expect(c).toContain("bottom-0");
-    expect(c).toContain("md:hidden");
-    const liens = nav?.querySelectorAll("a") ?? [];
-    expect(liens).toHaveLength(2);
-    liens.forEach((a) => expect(a.className).toMatch(/\bbtn\b/));
-    expect(container.querySelectorAll("button, script")).toHaveLength(0);
-    // espace réservé : aucun contenu caché derrière la barre
-    expect(container.querySelector("[data-barre-espace]")?.className).toContain("md:hidden");
-    // la feuille masque la barre dès 768 px et la style en dessous
-    const css = container.querySelector("style")?.textContent ?? "";
-    expect(css).toMatch(/\.fv4 \.barre-fiche\{display:none\}/);
-    expect(css).toMatch(
-      /@media\(max-width:767px\)\{[^@]*\.barre-fiche\{display:block;position:fixed/,
-    );
-  });
-
-  it("bandeau « Devenir collaborateur d'Axion-IA.com » : fond clair, seul lien « Rejoindre le réseau »", () => {
+  it("bandeau « Devenir collaborateur d'Axion-IA.com » : fond mocha, seul lien « Rejoindre le réseau »", () => {
     const { container } = rendre();
     const bandeau = container.querySelector("#devenir-collaborateur") as HTMLElement;
     expect(bandeau.querySelector("h2")?.textContent).toBe("Devenir collaborateur d'Axion-IA.com");
-    expect(bandeau.getAttribute("data-fond")).toBe("clair");
+    expect(bandeau.getAttribute("data-fond")).toBe("fonce");
+    expect(bandeau.className).toMatch(/\bnoir\b.*\brej\b/);
     expect(bandeau.querySelector("a")?.textContent).toBe("Rejoindre le réseau Axion-IA.com");
     expect(container.innerHTML.match(/devenir-commercial-ia/g) ?? []).toHaveLength(1);
     expect(bandeau.querySelector('a[href="/devenir-commercial-ia"]')?.className).toContain("lt");
-    // il vient avant les liens du pied
-    const suivants = bandeau.compareDocumentPosition(
-      container.querySelector('nav[aria-label="Pour aller plus loin"]') as HTMLElement,
-    );
-    expect(suivants & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("pied : trois liens, puis la ligne légale (le lien de recrutement est dans le bandeau)", () => {
+  it("liens voisins : trois liens dans le bandeau, puis le bandeau de fin avec la ligne légale", () => {
     const { container } = rendre();
-    const pied = container.querySelector('nav[aria-label="Pour aller plus loin"]') as HTMLElement;
-    const liens = Array.from(pied.querySelectorAll("a")).map((a) => a.textContent);
-    expect(liens.slice(0, 2)).toEqual(["Toute l'équipe", "La Journée IA"]);
+    const nav = container.querySelector(
+      '#devenir-collaborateur nav[aria-label="Pour aller plus loin"]',
+    ) as HTMLElement;
+    const liens = Array.from(nav.querySelectorAll("a")).map((a) => a.textContent);
+    expect(liens[0]).toBe("Tous les collaborateurs");
+    expect(liens.at(-1)).toBe("La Journée IA");
     expect(liens).toHaveLength(3);
-    expect(pied.querySelector('a[href="/devenir-commercial-ia"]')).toBeNull();
+    expect(nav.querySelector('a[href="/devenir-commercial-ia"]')).toBeNull();
+    const pied = container.querySelector("footer.ps") as HTMLElement;
+    expect(pied.textContent).toContain(LEGALE);
+    // le pied vient après le bandeau
+    const suivants = (
+      container.querySelector("#devenir-collaborateur") as HTMLElement
+    ).compareDocumentPosition(pied);
+    expect(suivants & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("aucun « apporteur » dans <main>, ligne légale une fois, aucun « indépendant » ni « freelance »", () => {

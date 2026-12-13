@@ -1,9 +1,10 @@
-// Le bouton « Voir son espace » de la fiche d'un apporteur (plan ACCES-ESPACE-APPORTEUR, lot 6).
-// Composant SERVEUR. Rend RIEN pour les rôles qui ne voient pas les données personnelles
-// (`peutVoirEspaceApporteur`). Pas encore branché dans la fiche : c'est le lot 11.
+// Le bouton « Voir son espace » de la fiche d'un apporteur (plan ACCES-ESPACE-APPORTEUR, lot 6 ;
+// « voir en tant que » depuis le 2026-12-11). Composant SERVEUR. Ne rend RIEN pour un rôle qui
+// n'est pas administrateur (`peutEmprunterEspace` : `super_admin`, `admin`). L'adresse est gardée :
+// elle mène à l'écran qui ouvre la session d'emprunt.
 
 import { AdminButton } from "@/components/admin/ui";
-import { peutVoirEspaceApporteur } from "@/server/auth/habilitations";
+import { peutEmprunterEspace } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
 
 export function LienVoirEspace({
   role,
@@ -14,7 +15,7 @@ export function LienVoirEspace({
   adminPrefix: string;
   apporteurId: string;
 }): React.JSX.Element | null {
-  if (!peutVoirEspaceApporteur(role)) return null;
+  if (!peutEmprunterEspace(role)) return null;
   return (
     <AdminButton variant="secondary" href={`/fr/${adminPrefix}/apporteurs/${apporteurId}/espace`}>
       Voir son espace

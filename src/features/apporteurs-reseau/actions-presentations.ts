@@ -23,6 +23,7 @@ import { prisma } from "@/lib/prisma";
 import { lireEtablissementParSiret } from "./annuaire";
 import { siretValide } from "./etablissement-presentation";
 import { ATTENTE_MAX_PAR_ENTREPRISE } from "./file-attente-regles";
+import { rendreDisponible } from "./contact-auto";
 import { constaterManquement } from "./manquement";
 import type { ApercuRendu } from "./apercu-envoi";
 import type { GabaritApporteur } from "./envois";
@@ -292,6 +293,40 @@ export async function constaterManquementAction(
       tags: { action: "apporteurs-manquement" },
     });
     return { etat: "erreur", message: "Le manquement n'a pas pu être enregistré. Réessayez." };
+  }
+}
+
+/**
+ * « Rendre disponible » : une déclaration passée « Déjà connue » à tort (envoi automatique)
+ * redevient « à traiter ». Réservé aux administrateurs ; tracé au journal (identifiants seulement).
+ */
+export async function rendreDisponibleAction(_prev: EtatAction, fd: FormData): Promise<EtatAction> {
+  const session = await auth();
+  if (!session?.user?.id) return { etat: "erreur", message: "Session expirée : reconnectez-vous." };
+  const role = (session.user as { role?: string }).role;
+  if (!peutEngager(role, "facturer"))
+    return { etat: "erreur", message: "Réservé aux administrateurs." };
+  const id = texte(fd, "id");
+  if (!UUID.test(id)) return { etat: "erreur", message: "Présentation inconnue." };
+  try {
+    if (!(await rendreDisponible(id)))
+      return { etat: "erreur", message: "Cette déclaration n'est plus « Déjà connue »." };
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: session.user.id,
+        action: "apporteur_reseau.rendue_disponible",
+        targetType: "presentation_entreprise",
+        targetId: id,
+        changes: { de: "deja_connue", vers: "reservee" },
+      },
+    });
+    rafraichir();
+    return { etat: "ok", message: "Rendue disponible : elle est dans « À traiter »." };
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-rendre-disponible" },
+    });
+    return { etat: "erreur", message: "Opération impossible. Réessayez." };
   }
 }
 

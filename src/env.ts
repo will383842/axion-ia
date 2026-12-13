@@ -40,6 +40,10 @@ export const env = createEnv({
     // ⚠️ Si tu poses `ADMIN_URL_PREFIX=admin-dev-x7k2n9` (valeur publique du repo),
     // l'URL de login est connue de tous → repose uniquement sur le mot de passe.
     ADMIN_URL_PREFIX: z.string().min(1).optional(),
+    // Kit réseaux : liens de la fiche Google OFFICIELLE d'Axion-IA.com. Vides par défaut : tant que
+    // `equipe.kit_google_fiche_officielle` est éteint OU le lien de la fiche vide, l'apporteur ne voit rien de Google.
+    GOOGLE_FICHE_OFFICIELLE_URL: z.string().optional(),
+    GOOGLE_FICHE_AVIS_URL: z.string().optional(),
     ADMIN_EMAIL: z.string().email().optional(),
 
     SMTP_HOST: z.string().default("localhost"),
@@ -155,6 +159,9 @@ export const env = createEnv({
     // ÉTEINT ; seule « true » allume. Texte libre : une valeur mal saisie ne fait jamais planter
     // l'application. Lot 2 (2026-11-25) : rien ne le lit encore.
     APPORTEURS_VALIDATION_RDV: z.string().optional(),
+    // Lien de réservation personnel d'une déclaration (`/rdv/<code>`). ABSENT = ÉTEINT ; seule « true » allume.
+    // Lu par le SITE et le WORKER (`apporteurs-reseau/interrupteur-lien-reservation.ts`).
+    APPORTEURS_LIEN_RESERVATION_ENABLED: z.string().optional(),
     // Espace apporteur : page « Mes commissions » (lecture seule) et route de téléchargement des
     // factures. Lu par le SITE (`apporteurs-reseau/interrupteur-mes-commissions.ts`). ABSENT =
     // ÉTEINT ; seule « true » allume. Texte libre : une valeur mal saisie ne fait jamais planter.
@@ -166,10 +173,15 @@ export const env = createEnv({
     APPORTEUR_CHALLENGES_PRIMES_ENABLED: z.string().optional(),
     // Annonce d'un challenge par e-mail (worker, étape « annonce-challenge ») : absent = éteint, valeur exacte "true".
     APPORTEUR_CHALLENGES_ANNONCE_ENABLED: z.string().optional(),
+    // E-mails de réservation à l'apporteur (accusé de déclaration, rappel des 10 jours, fin de réservation) : absent = éteint, valeur exacte "true". À poser sur le site ET le worker.
+    APPORTEURS_DECLARATION_EMAILS_ENABLED: z.string().optional(),
     // Déclarés pour être documentés (#2464, point 26) ; leur COMPORTEMENT n'est pas changé : ils
     // restent lus par `process.env`, absents = éteints, seule « true » allume. Texte libre.
     // APPORTEURS_EMAIL_REFUS : site (à allumer APRÈS le worker, cf. `refus-annonce.ts`).
     APPORTEURS_EMAIL_REFUS: z.string().optional(),
+    // APPORTEURS_CONTACT_AUTO : site ET worker, éteinte par défaut, seule la valeur exacte « true »
+    // allume l'envoi automatique « m'a parlé de vous » (`apporteurs-reseau/contact-auto.ts`).
+    APPORTEURS_CONTACT_AUTO: z.string().optional(),
     // APPORTEURS_PURGE_RGPD : worker (`apporteurs-reseau/purge-rgpd.ts`).
     // décision de Will du 03/12/2026 : ne jamais poser APPORTEURS_PURGE_RGPD, ni "essai" ni "appliquer" (aucun effacement automatique des pièces ; une demande d'effacement alerte Will, qui décide).
     APPORTEURS_PURGE_RGPD: z.string().optional(),
@@ -178,6 +190,8 @@ export const env = createEnv({
     // APPORTEUR_CARTE_VISITE_ENABLED et APPORTEUR_SUPPORTS_FICHES_ENABLED : site, éteints par défaut.
     APPORTEUR_CARTE_VISITE_ENABLED: z.string().optional(),
     APPORTEUR_SUPPORTS_FICHES_ENABLED: z.string().optional(),
+    // APPORTEUR_KIT_RESEAUX_ENABLED : site, éteint par défaut (4e famille « Mon kit réseaux » de « Mes supports »).
+    APPORTEUR_KIT_RESEAUX_ENABLED: z.string().optional(),
     // RESERVATION_DIRECTE_ACTIVE : site.
     RESERVATION_DIRECTE_ACTIVE: z.string().optional(),
     // Boîte d'Axion IA qui reçoit les essais de la console (jamais le prospect). Lue par le WORKER.
@@ -249,7 +263,7 @@ export const env = createEnv({
     // (`TELEGRAM_CHAT_ID_RDV`) — jamais dans le salon Calendly, où ce bot-là
     // n'est pas membre. Cf. `resolveTelegramTarget()` dans notifications/routing.ts.
     //
-    // Les `TELEGRAM_CHAT_ID_<GROUPE>` (dont `TELEGRAM_CHAT_ID_APPORTEURS`, 2026-11-27) ne sont volontairement PAS déclarés ici :
+    // Les `TELEGRAM_CHAT_ID_<GROUPE>` (dont `TELEGRAM_CHAT_ID_APPORTEURS`, 2026-11-27, et `TELEGRAM_CHAT_ID_MESSAGES_APPORTEURS`, 2026-12-09, salon « Message apporteur » ; à poser sur l'app ET le worker) ne sont volontairement PAS déclarés ici :
     // ils sont lus par `process.env` direct dans `routing.ts`, comme les 3
     // existants depuis 2026-07-09. Les déclarer ici obligerait à toucher deux
     // fichiers pour ajouter un groupe.
@@ -861,6 +875,8 @@ export const env = createEnv({
     AUTH_SECRET: process.env.AUTH_SECRET,
     AUTH_URL: process.env.AUTH_URL,
     ADMIN_URL_PREFIX: process.env.ADMIN_URL_PREFIX,
+    GOOGLE_FICHE_OFFICIELLE_URL: process.env.GOOGLE_FICHE_OFFICIELLE_URL,
+    GOOGLE_FICHE_AVIS_URL: process.env.GOOGLE_FICHE_AVIS_URL,
     ADMIN_EMAIL: process.env.ADMIN_EMAIL,
     SMTP_HOST: process.env.SMTP_HOST,
     SMTP_PORT: process.env.SMTP_PORT,
@@ -901,16 +917,20 @@ export const env = createEnv({
     QUESTIONNAIRE_EXPORT_COMPLET_ENABLED: process.env.QUESTIONNAIRE_EXPORT_COMPLET_ENABLED,
     TOUR_TELEGRAM_ENABLED: process.env.TOUR_TELEGRAM_ENABLED,
     APPORTEURS_VALIDATION_RDV: process.env.APPORTEURS_VALIDATION_RDV,
+    APPORTEURS_LIEN_RESERVATION_ENABLED: process.env.APPORTEURS_LIEN_RESERVATION_ENABLED,
     APPORTEUR_MES_COMMISSIONS_ENABLED: process.env.APPORTEUR_MES_COMMISSIONS_ENABLED,
     APPORTEUR_CHALLENGES_CONSOLE_ENABLED: process.env.APPORTEUR_CHALLENGES_CONSOLE_ENABLED,
     APPORTEUR_CHALLENGES_ESPACE_ENABLED: process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED,
     APPORTEUR_CHALLENGES_PRIMES_ENABLED: process.env.APPORTEUR_CHALLENGES_PRIMES_ENABLED,
     APPORTEUR_CHALLENGES_ANNONCE_ENABLED: process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED,
+    APPORTEURS_DECLARATION_EMAILS_ENABLED: process.env.APPORTEURS_DECLARATION_EMAILS_ENABLED,
     APPORTEURS_EMAIL_REFUS: process.env.APPORTEURS_EMAIL_REFUS,
+    APPORTEURS_CONTACT_AUTO: process.env.APPORTEURS_CONTACT_AUTO,
     APPORTEURS_PURGE_RGPD: process.env.APPORTEURS_PURGE_RGPD,
     APPORTEUR_CHANGEMENT_IBAN_ENABLED: process.env.APPORTEUR_CHANGEMENT_IBAN_ENABLED,
     APPORTEUR_CARTE_VISITE_ENABLED: process.env.APPORTEUR_CARTE_VISITE_ENABLED,
     APPORTEUR_SUPPORTS_FICHES_ENABLED: process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED,
+    APPORTEUR_KIT_RESEAUX_ENABLED: process.env.APPORTEUR_KIT_RESEAUX_ENABLED,
     RESERVATION_DIRECTE_ACTIVE: process.env.RESERVATION_DIRECTE_ACTIVE,
     QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI: process.env.QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI,
     IDCC_OPCO_IMPORT_ENABLED: process.env.IDCC_OPCO_IMPORT_ENABLED,

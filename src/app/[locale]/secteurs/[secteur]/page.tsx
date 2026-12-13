@@ -35,7 +35,6 @@ import {
   buildProductMetadata,
   buildServiceJsonLd,
   buildItemListJsonLd,
-  buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildPageImageGraphJsonLd,
   SITE_URL,
@@ -148,15 +147,6 @@ export default async function SecteurPilier({ params }: Props) {
     { href: "/secteurs", label: isFr ? "Secteurs" : "Sectors" },
     { href: `/secteurs/${sector.slug}`, label: sector.labelFr },
   ];
-
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd({
-    locale: loc,
-    items: [
-      { name: isFr ? "Accueil" : "Home", href: "/" },
-      { name: isFr ? "Secteurs" : "Sectors", href: "/secteurs" },
-      { name: sector.labelFr, href: `/secteurs/${sector.slug}` },
-    ],
-  });
 
   const serviceJsonLd = buildServiceJsonLd({
     locale: loc,
@@ -539,7 +529,6 @@ export default async function SecteurPilier({ params }: Props) {
         threshold={500}
       />
 
-      <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={serviceJsonLd} />
       {sectorImagesJsonLd ? <JsonLd data={sectorImagesJsonLd} /> : null}
       <JsonLd data={itemListJsonLd} scriptId="jsonld-secteur-itemlist" />

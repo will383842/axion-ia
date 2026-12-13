@@ -44,7 +44,9 @@ for (const largeur of [320, 1280] as const) {
       // Les entrées du menu visible (ordinateur : la colonne ; téléphone : barre du bas + « Compte »).
       const menu = largeur === 1280 ? page.locator("aside nav a") : page.locator("nav a.flex-col");
       const libelles = (await menu.allInnerTexts()).map((t) => t.trim());
-      expect(libelles.length, "entrées du menu").toBeLessThanOrEqual(5);
+      // DS-27 (décision du fondateur, 10/12) : « Ma page web » est une entrée à part, donc SIX au plus dans la
+      // colonne d'ordinateur ; la barre du bas du téléphone garde quatre cases (cinq au plus).
+      expect(libelles.length, "entrées du menu").toBeLessThanOrEqual(largeur === 1280 ? 6 : 5);
       expect(libelles.join("|")).not.toMatch(/Stats|Challenge|Documents|Factures/);
       if (largeur === 320) {
         const tailles = await menu.evaluateAll((els) =>
@@ -71,11 +73,30 @@ for (const largeur of [320, 1280] as const) {
       await expect(page.getByRole("heading", { name: "Mes supports", level: 1 })).toBeVisible({
         timeout: 120_000,
       });
-      await expect(page.getByRole("heading", { name: "À remettre à un client" })).toBeVisible();
+      // Les familles du hub (plan « fiches unifiées ») : une fiche à remettre vit dans l'une des trois premières.
+      await expect(page.getByRole("heading", { name: "Me présenter" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Parler d'un sujet" })).toBeVisible();
       await expect(page.getByRole("heading", { name: "Pour moi" })).toBeVisible();
       const cartes = page.locator("[data-carte-support]");
       expect(await cartes.count()).toBeGreaterThanOrEqual(2);
       await expect(page.getByRole("link", { name: "Télécharger le PDF" }).first()).toBeVisible();
+      // Visuels d'abord : la miniature de la première fiche se voit tout de suite (chargée sans attendre), les
+      // autres à la demande ; la carte recto/verso est affichée sans rien déplier ; rien ne dépasse l'écran.
+      const premiere = page.locator("[data-miniature]").first();
+      await expect(premiere).toBeVisible();
+      await expect(premiere).toHaveAttribute("loading", "eager");
+      expect(
+        await premiere.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0),
+      ).toBe(true);
+      await expect(page.locator('[data-ma-carte] [data-carte="recto"]')).toBeVisible();
+      await expect(page.locator('[data-ma-carte] [data-carte="verso"]')).toBeVisible();
+      const tropLarges = await page
+        .locator("main img")
+        .evaluateAll(
+          (imgs) =>
+            imgs.filter((i) => i.getBoundingClientRect().right > window.innerWidth + 1).length,
+        );
+      expect(tropLarges, "image plus large que l'écran").toBe(0);
       // La recherche : un formulaire natif ; une requête sans réponse montre la phrase prévue.
       await page.getByRole("searchbox").fill("zzzz");
       await page.getByRole("button", { name: "OK" }).click();

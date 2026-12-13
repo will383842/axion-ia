@@ -142,6 +142,22 @@ export async function verifierPlafonds(
   return { ok: true };
 }
 
+/**
+ * Plafond GLOBAL du mois seulement (le chef de l'équipe n'applique aucun plafond par page : décision de Will, il a
+ * `COUT_PAGE_MAX_USD` comme anti-boucle).
+ */
+export async function verifierPlafondMois(
+  coutMaxUsd: number,
+  maintenant: Date = new Date(),
+  db: Db = prisma,
+): Promise<{ ok: true } | { ok: false; motif: "plafond_mois" }> {
+  const plafonds = await lirePlafonds(db);
+  if ((await coutDuMois(null, maintenant, db)) + coutMaxUsd > plafonds.moisUsd) {
+    return { ok: false, motif: "plafond_mois" };
+  }
+  return { ok: true };
+}
+
 export interface CoutEnregistre {
   memberId: string;
   ameliorationId: string;

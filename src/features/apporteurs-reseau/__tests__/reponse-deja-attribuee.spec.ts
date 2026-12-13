@@ -9,6 +9,7 @@ const etat = vi.hoisted(() => ({
 }));
 
 // Contrat 2.6 : présentations existantes d'avant la 2.6 (toute l'entreprise) ; écriture du SIRET simulée.
+vi.mock("../opposition-adresse", () => ({ adresseEnOpposition: async () => false }));
 vi.mock("../etablissement-presentation", async (orig) => {
   const vrai = await orig<typeof import("../etablissement-presentation")>();
   return {

@@ -22,7 +22,7 @@ export const commentRendezVous = (jours: number, mois: number) =>
     `Elle est validée à votre nom dès qu'un premier rendez-vous avec Axion-IA.com a eu lieu, s'il a été pris pendant ces ${jours} jours. Les ${mois} mois pendant lesquels elle vous est rattachée partent alors du jour de ce rendez-vous.`,
     `Une commande signée pendant ces ${jours} jours compte aussi.`,
     "Un rendez-vous annulé par Axion-IA.com compte comme tenu.",
-    "Si elle n'est pas validée, elle reste ensuite trente jours au repos : personne d'autre ne peut la déclarer, et vous pouvez la déclarer à nouveau.",
+    "Si elle n'est pas validée, elle reste ensuite trente jours au repos : personne d'autre ne peut la déclarer, et vous pouvez la déclarer à nouveau après un nouveau contact avec elle, daté après la fin de la réservation.",
     "Si elle a déjà été présentée ou nous est déjà connue, nous vous le disons.",
     "Une commission est due quand le client a payé la totalité de sa commande.",
   ] as const;

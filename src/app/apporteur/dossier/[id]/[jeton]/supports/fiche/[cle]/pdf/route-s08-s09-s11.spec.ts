@@ -1,4 +1,4 @@
-// S08, S09 (fiches client) et S11 (aide-mémoire de l'apporteur seul) par la route PDF. Le catalogue est ici
+// S08 (fiche client) et S11 (aide-mémoire de l'apporteur seul) par la route PDF. Le catalogue est ici
 // rendu « validé par Will » pour tester la route : en vrai, ces trois fiches restent en 404 tant que Will ne
 // les a pas validées une à une (`valideeParWill`, voir `supports-textes.spec.ts`).
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -88,26 +88,34 @@ beforeEach(() => {
   h.sorties.length = 0;
 });
 
-describe("S08 et S09 par la route : fiches client, deux sorties", () => {
-  it.each(["dirigeants", "sites-web"])(
-    "%s : PDF privé, nom neutre ; imprimeur = 216 × 303 mm",
-    async (cle) => {
-      const bureau = await appel(cle);
-      expect(bureau.status).toBe(200);
-      expect(bureau.headers.get("content-disposition")).toBe(
-        `inline; filename="fiche-${cle}-axion-ia-com-A4-bureau.pdf"`,
-      );
-      expect(bureau.headers.get("cache-control")).toBe("private, no-store");
-      expect(bureau.headers.get("x-robots-tag")).toContain("noindex");
-      const imp = await appel(cle, "sortie=imprimeur");
-      expect(imp.headers.get("content-disposition")).toContain("-A4-imprimeur.pdf");
-      const [w, hh] = await mediabox(imp);
-      expect(w).toBeCloseTo((216 * 72) / 25.4, 1);
-      expect(hh).toBeCloseTo((303 * 72) / 25.4, 1);
-      expect(h.sorties).toEqual(["bureau", "imprimeur"]);
-      expect(h.codeAppels).toBe(2); // le QR vient du code de carte de la personne
-    },
-  );
+describe("S08 par la route : fiche client, deux sorties", () => {
+  it.each(["dirigeants"])("%s : PDF privé, nom neutre ; imprimeur = 216 × 303 mm", async (cle) => {
+    const bureau = await appel(cle);
+    expect(bureau.status).toBe(200);
+    expect(bureau.headers.get("content-disposition")).toBe(
+      `inline; filename="fiche-${cle}-axion-ia-com-A4-bureau.pdf"`,
+    );
+    expect(bureau.headers.get("cache-control")).toBe("private, no-store");
+    expect(bureau.headers.get("x-robots-tag")).toContain("noindex");
+    const imp = await appel(cle, "sortie=imprimeur");
+    expect(imp.headers.get("content-disposition")).toContain("-A4-imprimeur.pdf");
+    const [w, hh] = await mediabox(imp);
+    expect(w).toBeCloseTo((216 * 72) / 25.4, 1);
+    expect(hh).toBeCloseTo((303 * 72) / 25.4, 1);
+    expect(h.sorties).toEqual(["bureau", "imprimeur"]);
+    expect(h.codeAppels).toBe(2); // le QR vient du code de carte de la personne
+  });
+});
+
+describe("S09 fusionnée dans S07 : l'ancien lien suit, sans 404 brut", () => {
+  it("sites-web renvoie (308) vers mise-en-place, avec la même sortie demandée", async () => {
+    const r = await appel("sites-web", "sortie=imprimeur&dl=1");
+    expect(r.status).toBe(308);
+    expect(r.headers.get("location")).toBe(
+      `/apporteur/dossier/${ID}/jeton-valide/supports/fiche/mise-en-place/pdf?sortie=imprimeur&dl=1`,
+    );
+    expect(r.headers.get("cache-control")).toBe("private, no-store");
+  });
 });
 
 describe("S11 par la route : l'aide-mémoire reste en bureau, quoi que demande l'URL", () => {

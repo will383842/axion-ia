@@ -7,6 +7,7 @@
  * (passage quotidien) importe ce module.
  */
 
+import type { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 
 export const LIEN_DOSSIER_VALIDITE_JOURS = 30;
@@ -74,15 +75,32 @@ export function jjmmParis(d: Date): string {
 
 // ── Base de données ──────────────────────────────────────────────────────
 
-/** Origine lue au journal : lien manuel (fiche) + e-mail « Retenu » (candidature). */
-export async function origineEnBase(id: string, submissionId: string | null): Promise<Date | null> {
+/**
+ * Origine lue au journal : lien manuel (fiche) + e-mail « Retenu » (candidature).
+ *
+ * Deux définitions, nommées (2026-12-09) :
+ *   · par défaut, TOUT envoi engagé (en attente compris) : le lien expire 30 jours après un envoi
+ *     que la personne va recevoir, et l'anti-double-envoi doit voir les envois en cours ;
+ *   · `partisSeulement` : seulement ce qui est PARTI (`status = 'sent'` ET `sent_at` posé) — la
+ *     définition de « Contrat envoyé le JJ/MM » (`contrat-envoye-le.ts`). C'est celle de « À appeler » :
+ *     le délai de 10 jours ne court pas depuis un e-mail encore dans la file. La liste et le passage
+ *     quotidien comptent donc la même chose.
+ */
+export async function origineEnBase(
+  id: string,
+  submissionId: string | null,
+  options: { readonly partisSeulement?: boolean } = {},
+): Promise<Date | null> {
+  const statut: Pick<Prisma.EmailLogWhereInput, "status" | "sentAt"> = options.partisSeulement
+    ? { status: "sent", sentAt: { not: null } }
+    : { status: { not: "failed" } };
   const select = { status: true, sentAt: true, createdAt: true, jobId: true } as const;
   const lien = await prisma.emailLog.findMany({
     where: {
       template: "apporteur-dossier-lien",
       entityType: "ApporteurReseau",
       entityId: id,
-      status: { not: "failed" },
+      ...statut,
     },
     orderBy: { createdAt: "desc" },
     take: 20,
@@ -94,7 +112,7 @@ export async function origineEnBase(id: string, submissionId: string | null): Pr
           template: "apporteur-issue-retenu",
           entityType: "Submission",
           entityId: submissionId,
-          status: { not: "failed" },
+          ...statut,
         },
         orderBy: { createdAt: "desc" },
         take: 5,

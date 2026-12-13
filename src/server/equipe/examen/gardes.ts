@@ -42,7 +42,7 @@ const RESEAU = /linkedin|instagram|facebook/i;
 const PRIX =
   /(\d[\d\s.,]*\s?(€|euros?|EUR)|\b(HT|TTC)\b|\bgratuit|\btarif|\bprix\b|\bcommission|\bremise)/i;
 const MENTION_IA =
-  /(g[ée]n[ée]r[ée]e?s? par (une |l')?(ia|intelligence artificielle)|r[ée]dig[ée]e?s? par (une |l')?(ia|intelligence artificielle)|texte g[ée]n[ée]r[ée])/i;
+  /(?:g[ée]n[ée]r[ée]|r[ée]dig[ée]|[ée]crit|cr[ée][ée]|produit)e?s? par (?:l'|l’|une? |des )?(?:ia|intelligence artificielle)|texte g[ée]n[ée]r[ée]/i;
 const INDEPENDANCE = /\bind[ée]pendant(?:e)?s?\b|\bfreelances?\b/i;
 const MOT_SIREN = /\b(?:siren|siret|rcs)\b[\s:.n°o-]*\d/i;
 /** Suite de chiffres, avec espaces, points ou espaces insécables entre eux. */
@@ -84,7 +84,7 @@ export function codesDeTextes(
   return CODES_GARDE.filter((c) => codes.has(c));
 }
 
-/** Étage 0 : les dix codes, rendus dans l'ordre de la liste fermée. Un seul « non » bloque la page. */
+/** Étage 0 : les onze codes, rendus dans l'ordre de la liste fermée. Un seul « non » bloque la page. */
 export function gardesLegales(etat: EtatGardes): ResultatGardes {
   const codes = new Set<CodeGarde>();
   // Même règle que `refusMiseEnLigne` (PUB-1a). Elle n'est pas importée : ce module est atteint par le worker,
@@ -97,12 +97,9 @@ export function gardesLegales(etat: EtatGardes): ResultatGardes {
   }
   if (etat.status === "en_apercu") codes.add("apercu_en_cours");
 
-  if (
-    photoBloquePublication(etat) ||
-    (etat.photoKind === "reelle" && etat.photoConsentAt === null)
-  ) {
-    codes.add("consentement_image");
-  }
+  // Deux interdits distincts, tous deux bloquants : le consentement manque, ou la photo attend sa validation.
+  if (etat.photoKind === "reelle" && etat.photoConsentAt === null) codes.add("consentement_image");
+  if (photoBloquePublication(etat)) codes.add("photo_a_valider");
   if (etat.refusActif) codes.add("refus_page");
   if (
     etat.erasureRequestedAt !== null ||

@@ -26,6 +26,10 @@
  *   · `emails-zoho-envoyes` (toutes les 15 minutes, décalé, 2026-12) — relève le dossier « Envoyés »
  *     de Zoho : un e-mail écrit à la main à une personne connue apparaît dans l'historique de sa
  *     fiche (`features/admin-emails/zoho-envoyes/passage.ts`). ÉTEINT par défaut (`ZOHO_ENVOYES_SYNC`).
+ *   · `contacts-reponses-entrantes` (toutes les 15 minutes, :11/:26/:41/:56, lot L5b, 2026-12) — relève dans la
+ *     boîte Zoho les réponses des CONTACTS du site à nos e-mails, rangées dans le fil de leur demande
+ *     (`features/admin-submissions/reponses-entrantes-contact.ts`). ÉTEINT par défaut
+ *     (`CONTACTS_REPONSES_RECUES_ENABLED`).
  *   · `reseau-quotidien` (07:00 UTC, 2026-10-05) — démarrage manuel du réseau :
  *     confirmations réputées acquises, fins de protection, commissions,
  *     vigilance, « commande signée » (`features/apporteurs-reseau/passage-quotidien.ts`).
@@ -59,8 +63,11 @@ const NOMS_PAR_TYPE: Record<ApporteurCronJobType, true> = {
   "reseau-facturation": true,
   "releve-mensuel": true,
   "emails-zoho-envoyes": true,
+  "contacts-reponses-entrantes": true,
   "demandes-reprise": true,
   "demandes-pages": true,
+  "contact-auto": true,
+  "sonde-livraison": true,
 };
 export const NOMS_CONNUS = Object.keys(NOMS_PAR_TYPE) as readonly ApporteurCronJobType[];
 
@@ -78,8 +85,20 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
   }
   // 🔑 AVANT le calcul de `type` : sinon un nom connu mais non traité retombe sur
   // `relance-invitation` (repli du ternaire ci-dessous).
+  if (est("contact-auto")) {
+    await passerContactAutoDuJob(job);
+    return;
+  }
   if (est("emails-zoho-envoyes")) {
     await passerEnvoyes();
+    return;
+  }
+  if (est("contacts-reponses-entrantes")) {
+    await passerContacts();
+    return;
+  }
+  if (est("sonde-livraison")) {
+    await passerSonde();
     return;
   }
   if (est("demandes-reprise")) {
@@ -307,6 +326,14 @@ async function passerReseau(): Promise<void> {
   if (Object.values(faits).some((n) => n > 0) || erreurs > 0) {
     console.warn(`[apporteur-crons] réseau quotidien : ${JSON.stringify(r)}`);
   }
+  // Rappels Telegram des autofactures à virer : isolés, ils ne font jamais échouer le passage.
+  try {
+    const { passerRappelsPaiements } =
+      await import("@/features/apporteurs-reseau/paiement-telegram/rappels");
+    await passerRappelsPaiements();
+  } catch (err) {
+    console.warn(`[apporteur-crons] rappels paiements Telegram : ${nomErreurNeutre(err)}`);
+  }
 }
 
 async function passerFacturation(): Promise<void> {
@@ -349,6 +376,19 @@ async function passerKbisAutomatique(): Promise<void> {
   }
 }
 
+/**
+ * Envoi automatique « m'a parlé de vous » (lot 4) : la charge ne porte que l'identifiant de la
+ * déclaration. Éteint (`APPORTEURS_CONTACT_AUTO`) : le passage se tait. Seule l'issue est journalisée.
+ */
+async function passerContactAutoDuJob(job: Job<ApporteurCronJobData>): Promise<void> {
+  const id = job.data?.presentationId;
+  if (typeof id !== "string" || id.length === 0) return;
+  const { passerContactAuto, lienConsoleContactAuto } =
+    await import("@/features/apporteurs-reseau/contact-auto");
+  const issue = await passerContactAuto(id, new Date(), lienConsoleContactAuto());
+  if (issue !== "eteint") console.warn(`[apporteur-crons] envoi automatique : ${issue}`);
+}
+
 /** Relevé mensuel : PRÉPARE les relevés du mois précédent et alerte en interne ; n'envoie rien. */
 async function passerReleves(): Promise<void> {
   const { passerReleveMensuel } =
@@ -373,6 +413,38 @@ async function passerEnvoyes(): Promise<void> {
       `[zoho-envoyes] ${r.enregistres} e-mail(s) manuel(s) rattaché(s) sur ${r.lus} lu(s)` +
         (r.erreurs > 0 ? ` — ${r.erreurs} erreur(s), reprises au passage suivant` : ""),
     );
+  }
+}
+
+/**
+ * Réponses des contacts du site (lot L5b, 2026-12) : relevé de la boîte Zoho, rangé dans le fil de la
+ * demande. Éteint par `CONTACTS_REPONSES_RECUES_ENABLED` (le passage se tait alors, sans appel réseau).
+ * Le compte rendu ne porte ni adresse, ni objet, ni texte : des nombres seulement.
+ */
+async function passerContacts(): Promise<void> {
+  const { passerReponsesContacts } =
+    await import("@/features/admin-submissions/reponses-entrantes-contact");
+  const r = await passerReponsesContacts();
+  if (r.suspendu) return; // déjà dit par le passage lui-même
+  const { humaines, automatiques } = r.enregistrees;
+  if (humaines + automatiques > 0 || r.erreurs > 0) {
+    console.warn(
+      `[contacts-reponses] ${humaines} réponse(s), ${automatiques} réponse(s) automatique(s), sur ${r.lus} message(s) lu(s)` +
+        (r.erreurs > 0 ? ` — ${r.erreurs} erreur(s), reprises au passage suivant` : ""),
+    );
+  }
+}
+
+/**
+ * Lot L4e : sonde de livraison quotidienne (envoi d'un message de contrôle, puis lecture de ses
+ * en-têtes). Éteinte par `SONDE_LIVRAISON_ENABLED` : le passage sort alors sans rien lire ni envoyer.
+ * Le compte rendu ne porte ni adresse ni objet.
+ */
+async function passerSonde(): Promise<void> {
+  const { passerSondeLivraison } = await import("@/server/email/sonde-livraison");
+  const r = await passerSondeLivraison();
+  if (r.action !== "rien" && r.action !== "eteint") {
+    console.warn(`[sonde-livraison] ${r.action}`);
   }
 }
 

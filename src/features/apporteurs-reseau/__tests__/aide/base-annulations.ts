@@ -67,6 +67,10 @@ function table(lignes: Ligne[]) {
       const l = lignes.find((x) => !a.where || ok(x, a.where));
       return l ? copie(l) : null;
     },
+    findUnique: async (a: { where: Ligne }) => {
+      const l = lignes.find((x) => ok(x, a.where));
+      return l ? copie(l) : null;
+    },
     updateMany: async (a: { where: Ligne; data: Ligne }) => {
       const l = lignes.filter((x) => ok(x, a.where));
       for (const x of l) Object.assign(x, a.data);

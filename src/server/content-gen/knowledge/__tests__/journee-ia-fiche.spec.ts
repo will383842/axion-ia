@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DELAI_RAPPORT_JOURS_OUVRES,
-  MULTIPLE_GARANTIE,
+  REGLE_REMBOURSEMENT,
   seuilGarantieEur,
 } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
@@ -29,9 +29,10 @@ describe("fiche Journée IA", () => {
     expect(fiche).not.toContain("{{PRIX}}");
   });
 
-  it("porte le délai et le multiple de la garantie, issus du fichier commun", () => {
+  it("porte le délai et la règle de remboursement, issus du fichier commun", () => {
     expect(fiche).toContain(`${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
-    expect(fiche).toContain(`${MULTIPLE_GARANTIE} fois`);
+    expect(fiche).toContain(REGLE_REMBOURSEMENT.phrase);
+    expect(fiche).not.toMatch(/\d fois le prix/);
     expect(fiche).toContain("gains identifiés");
     expect(fiche).toMatch(/dirigeant|décideur/);
     expect(fiche).toContain("partout en France");
@@ -41,9 +42,12 @@ describe("fiche Journée IA", () => {
     expect(trouveInterdits(fiche)).toEqual([]);
   });
 
-  it("ne cite pas le seuil de la garantie en euros", () => {
+  it("cite le seuil de remboursement fixe, jamais l'ancien seuil (3 fois le prix)", () => {
+    const blanc = /[\s\u202f\u00a0]/g;
     const seuil = seuilGarantieEur().toLocaleString("fr-FR");
-    expect(fiche.replace(/[  ]/g, " ")).not.toContain(seuil.replace(/[  ]/g, " "));
+    expect(fiche.replace(blanc, " ")).toContain(seuil.replace(blanc, " "));
+    const ancien = (3 * JOURNEE_IA_TIER.priceFlat!).toLocaleString("fr-FR");
+    expect(fiche.replace(blanc, " ")).not.toContain(ancien.replace(blanc, " "));
   });
 
   it("détecte chaque interdit dans un texte fautif", () => {
@@ -53,6 +57,7 @@ describe("fiche Journée IA", () => {
       "déplacement inclus",
       "au lieu de 2 000 € prix barré",
       "5 fois le prix",
+      "3 fois le prix",
       "soit 4 470 €",
       "aucun gain garanti",
       "des gains garantis",
@@ -94,13 +99,11 @@ describe("fiche Journée IA", () => {
     vi.doMock("@/content/journee-ia-commun", async (orig) => ({
       ...(await orig<typeof import("@/content/journee-ia-commun")>()),
       DELAI_RAPPORT_JOURS_OUVRES: 7,
-      MULTIPLE_GARANTIE: 2,
+      DELAI_DEMANDE_REMBOURSEMENT_JOURS: 31,
     }));
     const mod = await import("../journee-ia-fiche");
     const autre = mod.construireFicheJourneeIA();
     expect(autre).toContain("7 jours ouvrés");
-    expect(autre).toContain("2 fois");
-    expect(autre).not.toContain(`${MULTIPLE_GARANTIE} fois`);
     expect(autre).not.toBe(fiche);
   });
 

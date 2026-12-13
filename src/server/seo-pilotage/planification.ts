@@ -72,3 +72,5 @@ export const PATTERN_SEO_COHERENCE_PLAN = "12 2,3,4,5,6 * * *";
 export const PATTERN_SEO_BATTEMENT = "23 * * * *";
 /** Inventaire des adresses connues de Google (V2-4) : tous les jours à 06 h 52 à Paris, après l'ingestion de 06 h 37 ; jamais sur la minute 0. Éteint par `SEO_INVENTAIRE_ENABLED`. */
 export const PATTERN_SEO_INVENTAIRE = "52 6 * * *";
+/** Inspection hors liste (V2-4 b) : tous les jours à 07 h 52 à Paris, derrière l'`inspection` de 07 h 00 dans la même voie ; jamais sur la minute 0. Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`. */
+export const PATTERN_SEO_INSPECTION_HORS_LISTE = "52 7 * * *";

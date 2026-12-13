@@ -85,7 +85,7 @@ describe("la page d'aide", () => {
     expect(h.lireDossierParLien).not.toHaveBeenCalled();
   });
 
-  it("?sujet=page présélectionne « Ma page sur le site » ; une valeur inconnue est ignorée", async () => {
+  it("?sujet=page présélectionne « Ma page web » ; une valeur inconnue est ignorée", async () => {
     expect(await page(ID, JETON, "page")).toMatch(/<option value="page" selected/);
     const inconnu = await page(ID, JETON, "n-importe-quoi");
     expect(inconnu).not.toMatch(/<option value="[^"]*" selected/);
@@ -124,7 +124,7 @@ describe("le formulaire", () => {
       "Mon contrat",
       "Une entreprise présentée",
       "Mes commissions",
-      "Ma page sur le site",
+      "Ma page web",
       "Autre",
     ]);
   });

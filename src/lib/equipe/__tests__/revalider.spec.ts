@@ -78,3 +78,14 @@ describe("cheminsPublicsFiche", () => {
     expect(cheminsPublicsFiche("camille")).not.toContain("/sitemap.xml");
   });
 });
+
+describe("cheminsMediasFiche (audit ZA D2)", () => {
+  it("image de partage + six adresses de photo ; sans photo, l'image de partage seule", async () => {
+    const { cheminsMediasFiche } = await import("../chemins-publics");
+    expect(cheminsMediasFiche("camille", null)).toEqual(["/api/og/equipe/camille"]);
+    const l = cheminsMediasFiche("camille", { jeton: "abcdef0123456789", accord: "f" });
+    expect(l).toHaveLength(7);
+    expect(l[1]).toBe("/equipe/photo/camille-collaboratrice-axion-ia-abcdef01-1024.avif");
+    expect(l[6]).toBe("/equipe/photo/camille-collaboratrice-axion-ia-abcdef01-256.webp");
+  });
+});

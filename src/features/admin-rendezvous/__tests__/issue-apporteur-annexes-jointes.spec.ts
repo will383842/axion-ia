@@ -41,7 +41,7 @@ vi.mock("@/lib/prisma", () => ({
     rendezVousSuivi: { count: async () => 0 },
     emailLog: { findFirst: async () => null },
     emailOutbox: { findFirst: async () => null },
-    apporteurReseau: { findUnique: async () => null },
+    apporteurReseau: { findUnique: async () => null, findMany: async () => [] },
   },
 }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: (...a: unknown[]) => h.enqueue(...a) }));
@@ -77,6 +77,7 @@ function dossierOuvert(statut: string) {
     ok: true,
     apporteurId: "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b",
     versionLien: 1,
+    email: "camille@exemple.fr",
     statut,
   });
 }

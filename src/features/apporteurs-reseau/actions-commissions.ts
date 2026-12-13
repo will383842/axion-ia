@@ -18,6 +18,7 @@ import { annulerCommission, reduireCommission } from "./ajustement";
 import { constaterNonCommissionne, marquerHorsGrille } from "./hors-grille";
 import { classerActiviteCommission, qualifierCommission } from "./commissions";
 import { marquerVerse } from "./facturation";
+import { signalerPayeDepuisConsole } from "./paiement-telegram/console";
 import { ouvrirRibAVirer } from "./rib-a-virer";
 import { leverSuspension, suspendreCommission } from "./litige";
 import { annulerRealisation, marquerPrestationRealisee } from "./realisation";
@@ -87,12 +88,19 @@ export async function marquerVerseAction(
     return { etat: "erreur", message: "Numéro d'autofacture inconnu." };
   const compte = texte(fd, "compte");
   try {
+    const acteurId = (await auth())?.user?.id;
     const r = await marquerVerse(apporteurId, new Date(), numero || undefined, {
       fin4Lue: texte(fd, "fin4"),
       compte: compte === "actuel" || compte === "precedent" ? compte : null,
-      acteurId: (await auth())?.user?.id,
+      acteurId,
     });
     if (!r.ok) return { etat: "erreur", message: r.message };
+    // Suivi Telegram (best effort) : « payé via la console » et message d'annonce mis à jour.
+    try {
+      await signalerPayeDepuisConsole(r.numeros, acteurId);
+    } catch {
+      // ne casse jamais l'action
+    }
     revalidatePath(adminPath("fr", "apporteurs/commissions"));
     return {
       etat: "ok",

@@ -101,9 +101,13 @@ describe("questionnaire v2 « Ma page »", () => {
     expect(controlerGroupesV2({ ...minimale.categorie, etape_2_periode: "2025" })).toEqual([
       "etape",
     ]);
-    expect(controlerGroupesV2({ ...minimale.categorie, secteur_2_nom: "Santé" })).toEqual([
+    expect(controlerGroupesV2({ ...minimale.categorie, secteur_2_nom: "Santé" })).toEqual([]);
+    expect(controlerGroupesV2({ ...minimale.categorie, secteur_1_phrase: "" })).toEqual([
       "secteur",
     ]);
+    expect(
+      controlerGroupesV2({ ...minimale.categorie, secteurs_choix: "Autre ; Commerce de détail" }),
+    ).toContain("secteur_autre");
     expect(controlerGroupesV2(minimale.categorie)).toEqual([]);
     expect(controlerGroupesV2({})).toEqual(["etape", "secteur"]);
     expect(controlerGroupesV2({ ...minimale.categorie, etape_3_texte: " " })).toEqual([]);

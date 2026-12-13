@@ -205,9 +205,9 @@ describe("accueil : la meta description", () => {
 describe("accueil : la garantie et le titre", () => {
   const journee = CONTENU.deuxFacons.blocJournee;
 
-  it("affiche « Garantie écrite « 3 fois le prix ». », la phrase du socle puis la condition", () => {
+  it("affiche le titre du remboursement écrit, la phrase du socle puis la condition", () => {
     expect(journee.garantieTitre).toBe(
-      `Garantie écrite « 3 fois le prix », soit ${formatAmount(seuilGarantieEur(), "fr")} de gains identifiés.`,
+      `Remboursement écrit : moins de ${formatAmount(seuilGarantieEur(), "fr")} de gains identifiés par an.`,
     );
     expect(`${journee.garantieDebut}${journee.garantieEngagement}`).toBe(GARANTIE_PHRASE);
     expect(journee.condition).toBe(CONDITION_GARANTIE);

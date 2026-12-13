@@ -437,13 +437,13 @@ export const PRESS_SPOKESPERSONS: ReadonlyArray<PressSpokesperson> = [
       // promet plus que Williams intervient lui-même sur chaque mission.
       role: FOUNDER.roleLineFr,
       // Biographie courte du kit média.
-      bio: "Williams Jullin est le fondateur et dirigeant d'Axion-IA, start-up française. Après plus de trente ans de direction d'entreprises, il se consacre depuis 2023 à l'intelligence artificielle appliquée à l'entreprise.",
+      bio: "Williams Jullin est le fondateur et dirigeant d'Axion-IA, start-up française. Après plus de trente ans de direction d'entreprises, il se consacre à l'intelligence artificielle appliquée à l'entreprise.",
       quote: CITATION_PRINCIPALE,
     },
     en: {
       name: FOUNDER.fullName,
       role: FOUNDER.roleLineEn,
-      bio: "Williams Jullin is the founder and CEO of Axion-IA, a French start-up. After more than thirty years running companies, he has focused since 2023 on artificial intelligence applied to business.",
+      bio: "Williams Jullin is the founder and CEO of Axion-IA, a French start-up. After more than thirty years running companies, he has focused on artificial intelligence applied to business.",
       // EN = miroir FR (locale EN désactivée, aucun travail de traduction — Will).
       quote: CITATION_PRINCIPALE,
     },
@@ -460,7 +460,7 @@ export const PRESS_KIT_MEDIA = {
   biographieLongue: [
     "Williams Jullin est le fondateur et dirigeant d'Axion-IA, start-up française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place dans leur entreprise.",
     "Il dirige des entreprises depuis plus de trente ans. Il a dirigé plusieurs entités et de grandes équipes, en France et à l'international. Il connaît de l'intérieur les contraintes d'un dirigeant : la rentabilité à protéger, le temps qui manque, les équipes à embarquer sans les brusquer.",
-    "Depuis 2023, il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise : assistants, agents, automatisation, intégration de l'IA dans les outils existants.",
+    "Il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise : assistants, agents, automatisation, intégration de l'IA dans les outils existants.",
     "Il a fondé Axion-IA pour donner aux TPE et PME ce qu'il aurait voulu avoir comme dirigeant : des collaborateurs qui disent où l'IA est utile, puis s'occupent de la mettre en place. La méthode tient en trois temps : Chiffrer, Essayer, Trancher.",
   ],
   citations: WILLIAMS_CITATIONS.items.filter((c) => c !== CITATION_PRINCIPALE),
