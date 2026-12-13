@@ -135,5 +135,13 @@ export const DUREE_RDV_COURTE = `${OFFRE_JOURNEE_IA.rendezVous.dureeMinutes} min
 /** « de 2 à 250 salariés » */
 export const EFFECTIF_CIBLE = `de ${OFFRE_JOURNEE_IA.cible.effectifMin} à ${OFFRE_JOURNEE_IA.cible.effectifMax} salariés`;
 
-/** « Diagnostic IA · 45 minutes · gratuit et facultatif · en visio ou par téléphone · sans engagement » */
-export const MICRO_TEXTE_RDV = `${OFFRE_JOURNEE_IA.rendezVous.nom} · ${DUREE_RDV} · gratuit et facultatif · en visio ou par téléphone · sans engagement`;
+/**
+ * Le premier contact, dit au public : « un échange, en visio ou par téléphone, gratuit, sans engagement ».
+ * Décision de Williams (10/12/2026, mémo Journée IA n° 7) : JAMAIS de durée dans un texte public.
+ * `dureeMinutes` / `DUREE_RDV` restent la durée réelle du créneau (Calendly), pour la logique de
+ * réservation ; ils ne s'écrivent plus dans une phrase lue par le public.
+ */
+export const PREMIER_CONTACT = "un échange, en visio ou par téléphone, gratuit, sans engagement";
+
+/** « Diagnostic IA · un échange gratuit et facultatif · en visio ou par téléphone · sans engagement » (aucune durée) */
+export const MICRO_TEXTE_RDV = `${OFFRE_JOURNEE_IA.rendezVous.nom} · un échange gratuit et facultatif · en visio ou par téléphone · sans engagement`;

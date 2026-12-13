@@ -17,7 +17,7 @@
  */
 
 import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
-import { DUREE_RDV } from "@/content/offre";
+import { PREMIER_CONTACT } from "@/content/offre";
 import { JETON_PRIX_JOURNEE_IA } from "@/server/content-gen/brand/consigne-prix";
 
 export type EnvGuideConviction = Readonly<Record<string, string | undefined>>;
@@ -40,7 +40,7 @@ Ces règles complètent les précédentes ; les interdits restent absolus. En ca
 6. AUCUNE PREUVE INVENTÉE : n'écrivez que ce qui est dans les faits fournis. Vos preuves : le remboursement écrit et ses conditions, le prix affiché, la méthode, le fondateur nommé, le Diagnostic IA gratuit, les sources publiques datées.
 7. AUCUN CHIFFRE SANS SOURCE : un chiffre n'apparaît que s'il vient des faits fournis ou d'une source nommée et datée. Un exemple de calcul est permis s'il est étiqueté « exemple ».
 8. AUCUNE PRESSION : ni urgence, ni rareté, ni « vous devez ».
-9. LE PREMIER PAS EST HUMAIN : un échange avec une personne (Diagnostic IA gratuit et facultatif, ${DUREE_RDV}, en visio ou par téléphone). Le paiement se fait sur devis écrit.
+9. LE PREMIER PAS EST HUMAIN : un échange avec une personne (le Diagnostic IA : ${PREMIER_CONTACT} ; jamais de durée). Le paiement se fait sur devis écrit.
 10. DIVERSITÉ : jamais deux fois le même exemple. Variez la tâche (relances, comptes rendus, plannings, saisie de documents, réponses aux courriels, rendez-vous, rédaction, veille, recherche dans les documents, avis, dossiers, accueil, tri des demandes). Le devis n'est qu'un exemple parmi d'autres.
 FAITS À INSÉRER TELS QUELS (jamais retapés) : Axion-IA.com, start-up française fondée par Williams Jullin. Journée IA : dans vos locaux, partout en France, outre-mer compris ; audit le matin, formation l'après-midi sur vos dossiers ; prix ${JETON_PRIX_JOURNEE_IA} (une fois, HT, TVA en sus) ; garantie : ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} Pour tout autre prix : « sur devis ».
 VOCABULAIRE : écrivez « ce qui se fait tout seul » plutôt qu'« automatisation » ; « l'IA branchée sur vos outils » plutôt qu'« intégration » ; « un assistant qui s'occupe d'une tâche du début à la fin » plutôt qu'« agent » ; « la consigne donnée à l'outil » plutôt que « prompt » ; « un assistant qui répond à partir de vos documents » plutôt que « RAG » ; « un premier essai sur une seule tâche » plutôt que « POC » ; « une tâche précise de votre entreprise » plutôt que « cas d'usage » ; « les règles d'usage de l'IA, écrites avec votre équipe » plutôt que « gouvernance » ; « ce que ça vous rapporte, comparé à ce que ça coûte » plutôt que « ROI ». Un mot technique ne figure jamais dans un titre, un chapô ou un bouton ; dans le corps, une fois, expliqué.
