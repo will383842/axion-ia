@@ -82,11 +82,37 @@ const SANS_LIEU: Lieu = {
   longitude: null,
 };
 
-/** Ville (table City) ou département (moyenne de ses villes), arrondi à 2 décimales. */
+/** Centre d'un département : moyenne de ses villes, arrondie à 2 décimales ; `null` si aucune ville. */
+async function centreDuDepartement(
+  tx: Tx,
+  departmentCode: string,
+): Promise<{ departmentName: string; latitude: number; longitude: number } | null> {
+  const villes = await tx.city.findMany({
+    where: { departmentCode },
+    select: { departmentName: true, latitude: true, longitude: true },
+    take: 500,
+  });
+  if (villes.length === 0) return null;
+  const moy = (cle: "latitude" | "longitude") =>
+    arrondi2(villes.reduce((somme, v) => somme + v[cle], 0) / villes.length);
+  return {
+    departmentName: villes[0]!.departmentName,
+    latitude: moy("latitude"),
+    longitude: moy("longitude"),
+  };
+}
+
+/**
+ * Ville (table City) ou département (moyenne de ses villes), arrondi à 2 décimales.
+ * `masquerVille` (G7) : la ville est connue mais la personne ne l'affiche pas (apporteur sans « Afficher ma
+ * ville ») : la position enregistrée est le CENTRE DU DÉPARTEMENT, jamais celle de la ville, pour qu'elle ne
+ * puisse pas être devinée depuis la base ni depuis une carte.
+ */
 async function resoudreLieu(
   tx: Tx,
   citySlug: string | null,
   departmentCode: string | null,
+  masquerVille = false,
 ): Promise<Lieu | "inconnu"> {
   if (citySlug !== null) {
     const ville = await tx.city.findUnique({
@@ -94,29 +120,24 @@ async function resoudreLieu(
       select: { slug: true, name: true, departmentCode: true, latitude: true, longitude: true },
     });
     if (!ville) return "inconnu";
+    const centre = masquerVille ? await centreDuDepartement(tx, ville.departmentCode) : null;
     return {
       citySlug: ville.slug,
       departmentCode: ville.departmentCode,
       locationLabel: `${ville.name} (${ville.departmentCode})`,
-      latitude: arrondi2(ville.latitude),
-      longitude: arrondi2(ville.longitude),
+      latitude: centre ? centre.latitude : masquerVille ? null : arrondi2(ville.latitude),
+      longitude: centre ? centre.longitude : masquerVille ? null : arrondi2(ville.longitude),
     };
   }
   if (departmentCode !== null) {
-    const villes = await tx.city.findMany({
-      where: { departmentCode },
-      select: { departmentName: true, latitude: true, longitude: true },
-      take: 500,
-    });
-    if (villes.length === 0) return "inconnu";
-    const moy = (cle: "latitude" | "longitude") =>
-      arrondi2(villes.reduce((somme, v) => somme + v[cle], 0) / villes.length);
+    const centre = await centreDuDepartement(tx, departmentCode);
+    if (!centre) return "inconnu";
     return {
       citySlug: null,
       departmentCode,
-      locationLabel: `${villes[0]!.departmentName} (${departmentCode})`,
-      latitude: moy("latitude"),
-      longitude: moy("longitude"),
+      locationLabel: `${centre.departmentName} (${departmentCode})`,
+      latitude: centre.latitude,
+      longitude: centre.longitude,
     };
   }
   return SANS_LIEU;
@@ -347,7 +368,8 @@ export async function creerCollaborateur(
   const maintenant = new Date();
   try {
     return await prisma.$transaction(async (tx) => {
-      const lieu = await resoudreLieu(tx, v.citySlug, v.departmentCode);
+      // G7 : une fiche d'apporteur est créée sans « Afficher ma ville » : position = centre du département.
+      const lieu = await resoudreLieu(tx, v.citySlug, v.departmentCode, v.category === "apporteur");
       if (lieu === "inconnu")
         return {
           ok: false as const,
@@ -471,7 +493,13 @@ export async function modifierCollaborateur(
         };
       }
 
-      const lieu = await resoudreLieu(tx, v.citySlug, v.departmentCode);
+      // G7 : ville masquée (apporteur sans « Afficher ma ville ») : position = centre du département.
+      const lieu = await resoudreLieu(
+        tx,
+        v.citySlug,
+        v.departmentCode,
+        v.category === "apporteur" && !actuel.afficherVille,
+      );
       if (lieu === "inconnu")
         return {
           ok: false as const,

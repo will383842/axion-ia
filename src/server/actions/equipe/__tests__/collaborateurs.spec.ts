@@ -321,11 +321,30 @@ describe("B1 : l'adresse d'un apporteur suit la vraie case « Afficher ma ville 
     latitude: 45.89923,
     longitude: 6.12944,
   };
+  const villesDuDepartement = [
+    { departmentName: "Haute-Savoie", latitude: 46.0, longitude: 6.0 },
+    { departmentName: "Haute-Savoie", latitude: 46.2, longitude: 6.4 },
+  ];
   it("création console d'un apporteur (case jamais cochée) : prénom-département, jamais la ville", async () => {
     m.city.findUnique.mockResolvedValue(annecy);
+    m.city.findMany.mockResolvedValue(villesDuDepartement);
     const r = await creerCollaborateur(fiche({ category: "apporteur", citySlug: "annecy" }));
     expect(r).toMatchObject({ ok: true, slug: "julie-haute-savoie" });
     expect(m.tm.create.mock.calls[0]![0].data.slug).not.toContain("annecy");
+  });
+  it("G7 : ville masquée (apporteur, case décochée) : position enregistrée = centre du DÉPARTEMENT", async () => {
+    m.city.findUnique.mockResolvedValue(annecy);
+    m.city.findMany.mockResolvedValue(villesDuDepartement);
+    await creerCollaborateur(fiche({ category: "apporteur", citySlug: "annecy" }));
+    const data = m.tm.create.mock.calls[0]![0].data;
+    expect(data.latitude).toBe(46.1);
+    expect(data.longitude).toBe(6.2);
+    expect(data.latitude).not.toBe(45.9); // jamais la ville (Annecy : 45.89923)
+  });
+  it("G7 : une catégorie qui affiche sa ville garde la position de la ville", async () => {
+    m.city.findUnique.mockResolvedValue(annecy);
+    await creerCollaborateur(fiche({ category: "developpeur", citySlug: "annecy" }));
+    expect(m.tm.create.mock.calls[0]![0].data.latitude).toBe(45.9);
   });
   it("proposition d'adresse pour un apporteur sans fiche : sans ville", async () => {
     m.city.findUnique.mockResolvedValue(annecy);
