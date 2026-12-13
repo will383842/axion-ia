@@ -44,6 +44,9 @@ const ATTRIBUTION: Record<string, readonly string[]> = {
   "/changement-email.ts:emailEnc": ["reviewInvitation"],
   "/changement-email.ts:ancienEmail": ["apporteurChangementEmail"],
   "/changement-email.ts:nouvelEmail": ["apporteurChangementEmail"],
+  // Correction de coordonnées par la console : lignes de trace du changement d'adresse (et « adresse vérifiée par appel »).
+  "/correction-coordonnees.ts:ancienEmail": ["apporteurChangementEmail"],
+  "/correction-coordonnees.ts:nouvelEmail": ["apporteurChangementEmail"],
   "/affectation-forcee.ts:personneNom": ["presentationEntreprise"],
   "/affectation-forcee.ts:personneEmail": ["presentationEntreprise"],
   "/affectation-forcee.ts:personneTelephone": ["presentationEntreprise"],
