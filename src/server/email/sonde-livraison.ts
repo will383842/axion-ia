@@ -273,6 +273,13 @@ async function envoyer(maintenant: Date, opts: OptionsSonde): Promise<CompteRend
     return { action: "trop-tard" };
   }
   const jeton = `${jourUtc(maintenant).replaceAll("-", "")}-${Math.random().toString(36).slice(2, 8)}`;
+  // État PROVISOIRE avant l'envoi : si l'envoi réussit mais que l'écriture suivante échoue, le passage
+  // suivant retrouve le jeton et cherche le message au lieu d'en renvoyer un autre.
+  await ecrireValeur(
+    CLE_ETAT,
+    { jour: jourUtc(maintenant), envoyeLe: maintenant.toISOString(), messageId: "", jeton },
+    "Sonde de livraison : envoi en cours, en attente de lecture.",
+  );
   const envoi =
     opts.envoyer ??
     (async (p) => {
@@ -331,23 +338,50 @@ async function chercher(
   const envoyeLe = new Date(attente.envoyeLe);
 
   let trouve: MessageZoho | undefined;
+  let enIndesirables = false;
   let lectureComplete = false;
   try {
     const depuis = new Date(envoyeLe.getTime() - MARGE_RECHERCHE_MS);
     const liste = await client.listerMessagesRecus(depuis);
     trouve = liste.messages.find((m) => m.subject.includes(attente.jeton));
     lectureComplete = liste.complet;
+    // Pas dans la boîte de réception : il a peut-être été classé en indésirables.
+    if (!trouve) {
+      const spam = await client.listerMessagesIndesirables(depuis);
+      trouve = spam.messages.find((m) => m.subject.includes(attente.jeton));
+      enIndesirables = trouve !== undefined;
+      lectureComplete = liste.complet && spam.complet;
+    }
   } catch (e) {
+    lectureComplete = false;
     console.warn(`[sonde-livraison] boîte illisible (${nomErreurNeutre(e)}) — repris au suivant.`);
   }
 
   if (trouve) {
-    const entetes = await client.lireEntetes(trouve.folderId, trouve.messageId);
-    const verdict = verdictSonde(entetes, {
+    let entetes: Entetes | null = null;
+    try {
+      entetes = await client.lireEntetes(trouve.folderId, trouve.messageId);
+    } catch (e) {
+      console.warn(
+        `[sonde-livraison] en-têtes illisibles (${nomErreurNeutre(e)}) — repris au suivant.`,
+      );
+    }
+    if (!entetes) {
+      if (perimee) {
+        // État de la veille dont la lecture échoue : on l'abandonne pour ne pas bloquer la sonde du jour.
+        await viderEtat();
+        console.warn("[sonde-livraison] sonde de la veille abandonnée (en-têtes illisibles).");
+      }
+      return { action: "en-attente" };
+    }
+    const brut = verdictSonde(entetes, {
       messageIdEnvoye: attente.messageId,
       envoyeLe,
       recuLe: trouve.receivedAt,
     });
+    const verdict: VerdictSonde = enIndesirables
+      ? { ...brut, ok: false, problemes: [...brut.problemes, "arrivé en indésirables"] }
+      : brut;
     await conclure(attente.jour, maintenant, "recu", verdict);
     if (!verdict.ok) {
       alerter(`verdict à corriger : ${verdict.problemes.join(" ; ")}`);
