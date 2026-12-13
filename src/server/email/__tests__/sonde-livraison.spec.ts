@@ -411,6 +411,27 @@ describe("passerSondeLivraison", () => {
     expect((await passerSondeLivraison({ maintenant: T0, envoyer })).action).toBe("rien");
     expect(envoyer).toHaveBeenCalledTimes(1);
   });
+
+  it("un envoi refusé vide l'état (CLE_ETAT) : la sonde du lendemain n'est pas bloquée", async () => {
+    const refus = vi.fn(async (_p: { to: string; subject: string; html: string; text: string }) => {
+      throw new Error("smtp refuse");
+    });
+    expect((await passerSondeLivraison({ maintenant: T0, envoyer: refus })).action).toBe(
+      "envoi-echec",
+    );
+    expect(base.store.get(CLE_ETAT)).toEqual({ vide: true });
+    expect((base.store.get(CLE_DERNIER) as { etat: string }).etat).toBe("envoi-echec");
+    expect(h.alertes).toHaveLength(1);
+
+    const bon = vi.fn(async (_p: { to: string; subject: string; html: string; text: string }) => ({
+      messageId: "<abc@axion-ia.com>",
+    }));
+    const lendemain = new Date(T0.getTime() + 24 * 3600_000);
+    expect((await passerSondeLivraison({ maintenant: lendemain, envoyer: bon })).action).toBe(
+      "envoyee",
+    );
+    expect(bon).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("la sonde est écartée de TOUS les relevés du client Zoho", () => {
