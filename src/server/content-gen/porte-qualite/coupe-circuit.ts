@@ -782,7 +782,8 @@ export async function executerVerificationCoupeCircuit(
     const indicateurs: IndicateursPilotage = {
       ...indicateursDepuisCohortes(cohortes, maintenant),
       actionManuelleSignalee: action.etat === "ok" ? action.valeur.signalee : null,
-      fauteDoctrinePubliee: fauteLue.status === "fulfilled" ? lireFauteDoctrinePubliee(fauteBrut) : null,
+      fauteDoctrinePubliee:
+        fauteLue.status === "fulfilled" ? lireFauteDoctrinePubliee(fauteBrut) : null,
     };
     const resultat = evaluerCoupeCircuit(indicateurs);
     const fusionne = fusionnerEvaluation(etatLu.valeur, resultat, maintenant);

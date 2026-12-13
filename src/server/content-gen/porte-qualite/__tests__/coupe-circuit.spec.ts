@@ -829,7 +829,9 @@ describe("exécution : interrupteur éteint, déclenchement et anti-rafale", () 
     });
     const r = await executerVerificationCoupeCircuit(deps);
     expect(r.issue).toBe("sans_declenchement");
-    expect(ecritures[0]?.valeur).toMatchObject({ derniereVerificationOk: MAINTENANT.toISOString() });
+    expect(ecritures[0]?.valeur).toMatchObject({
+      derniereVerificationOk: MAINTENANT.toISOString(),
+    });
   });
 
   it("un état du coupe-circuit illisible rend l'évaluation indisponible sans écrire", async () => {
