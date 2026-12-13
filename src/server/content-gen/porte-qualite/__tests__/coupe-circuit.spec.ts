@@ -757,16 +757,79 @@ describe("exécution : interrupteur éteint, déclenchement et anti-rafale", () 
     const r = await executerVerificationCoupeCircuit(deps);
     expect(r.issue).toBe("sans_declenchement");
     expect(r.etat?.actif).toBe(true);
+    // Seule la date de dernière vérification réussie est écrite ; l'état reste actif.
+    expect(ecritures).toHaveLength(1);
+    expect(ecritures[0]?.valeur).toMatchObject({
+      actif: true,
+      derniereVerificationOk: MAINTENANT.toISOString(),
+    });
+  });
+
+  it("cohortes en erreur : indisponible, journal et UNE alerte « vérification impossible »", async () => {
+    const notifierIndisponible = vi.fn(async () => true);
+    const { deps, notifier, ecritures } = preparer({
+      lireCohortes: vi.fn(async () => Promise.reject(new Error("db"))),
+      notifierIndisponible,
+    });
+    const r = await executerVerificationCoupeCircuit(deps);
+    expect(r.issue).toBe("indisponible");
+    expect(deps.journal).toHaveBeenCalledWith("porte_coupe_circuit_cohortes_indisponibles");
+    expect(notifierIndisponible).toHaveBeenCalledTimes(1);
+    expect(notifierIndisponible).toHaveBeenCalledWith(["cohortes"], "2026-11-28");
+    expect(notifier).not.toHaveBeenCalled();
     expect(ecritures).toEqual([]);
   });
 
-  it("une source de cohortes en panne ne déclenche pas à tort", async () => {
-    const { deps, notifier } = preparer({
-      lireCohortes: vi.fn(async () => Promise.reject(new Error("db"))),
+  it("lecture de la faute de doctrine en erreur : indisponible + une seule alerte", async () => {
+    const notifierIndisponible = vi.fn(async () => true);
+    const { deps, ecritures } = preparer({
+      lireConfig: vi.fn(async (cle: string) => {
+        if (cle === CLE_FAUTE_DOCTRINE_PUBLIEE) throw new Error("db");
+        return null;
+      }),
+      lireCohortes: vi.fn(async () => [{ ...cohorteBasse, indexes28j: 95 }]),
+      notifierIndisponible,
+    });
+    const r = await executerVerificationCoupeCircuit(deps);
+    expect(r.issue).toBe("indisponible");
+    expect(notifierIndisponible).toHaveBeenCalledTimes(1);
+    expect(notifierIndisponible).toHaveBeenCalledWith(["faute_doctrine"], "2026-11-28");
+    expect(ecritures).toEqual([]);
+  });
+
+  it("faute de doctrine ABSENTE (clé vide) : comportement actuel, sans alerte d'indisponibilité", async () => {
+    const notifierIndisponible = vi.fn(async () => true);
+    const { deps } = preparer({
+      lireCohortes: vi.fn(async () => [{ ...cohorteBasse, indexes28j: 95 }]),
+      notifierIndisponible,
     });
     const r = await executerVerificationCoupeCircuit(deps);
     expect(r.issue).toBe("sans_declenchement");
-    expect(notifier).not.toHaveBeenCalled();
+    expect(notifierIndisponible).not.toHaveBeenCalled();
+  });
+
+  it("source en erreur mais motif déjà constaté : le déclenchement garde la priorité", async () => {
+    const notifierIndisponible = vi.fn(async () => true);
+    const { deps, notifier } = preparer({
+      lireConfig: vi.fn(async (cle: string) => {
+        if (cle === CLE_ACTIONS_MANUELLES) throw new Error("db");
+        return null;
+      }),
+      notifierIndisponible,
+    });
+    const r = await executerVerificationCoupeCircuit(deps);
+    expect(r.issue).toBe("declenche");
+    expect(notifier).toHaveBeenCalledTimes(1);
+    expect(r.etat?.derniereVerificationOk).toBeUndefined();
+  });
+
+  it("enregistre derniereVerificationOk quand toutes les sources sont lues", async () => {
+    const { deps, ecritures } = preparer({
+      lireCohortes: vi.fn(async () => [{ ...cohorteBasse, indexes28j: 95 }]),
+    });
+    const r = await executerVerificationCoupeCircuit(deps);
+    expect(r.issue).toBe("sans_declenchement");
+    expect(ecritures[0]?.valeur).toMatchObject({ derniereVerificationOk: MAINTENANT.toISOString() });
   });
 
   it("un état du coupe-circuit illisible rend l'évaluation indisponible sans écrire", async () => {
