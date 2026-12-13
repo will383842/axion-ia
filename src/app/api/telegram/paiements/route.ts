@@ -10,8 +10,8 @@
  *  3. `update_id` dédupliqué (Redis SET NX 24 h) ;
  *  4. seulement un clic de bouton ou une réponse à un message, dans le salon attendu ;
  *     (une réponse à une demande des 4 caractères est SUPPRIMÉE dès ici, avant les contrôles 5 et 6) ;
- *  5. identifiant Telegram présent dans `APPORTEUR_PAIEMENT_TELEGRAM_ADMINS` (juste après : une réponse à un
- *     autre message du bot pendant une saisie en attente est supprimée) ;
+ *  5. identifiant Telegram présent dans `APPORTEUR_PAIEMENT_TELEGRAM_ADMINS` (juste après, avant le contrôle 6 :
+ *     un message libre ou une réponse à un autre message du bot pendant une saisie en attente est supprimé) ;
  *  6. administrateur actif, habilité `facturer`.
  * Toute erreur → 200 neutre (un 500 ferait rejouer Telegram) + Sentry SANS donnée personnelle.
  */
@@ -52,6 +52,37 @@ async function rappelerLaConsigne(): Promise<void> {
     await envoyerAvecBoutons({ texte: CONSIGNE });
   } catch {
     // best effort
+  }
+}
+
+/** Supprime le message ; s'il reste lisible dans le salon, demande de le supprimer à la main, sinon consigne. */
+async function refuserLeMessage(messageId: number): Promise<void> {
+  let supprime = false;
+  try {
+    supprime = (await supprimerMessage(messageId)).ok;
+  } catch {
+    supprime = false; // supprimerMessage ne lève pas ; garde-fou
+  }
+  if (supprime) {
+    await rappelerLaConsigne();
+    return;
+  }
+  try {
+    await envoyerAvecBoutons({
+      texte: "Supprime ton message : il peut contenir les 4 caractères du compte.",
+    });
+  } catch {
+    // best effort
+  }
+}
+
+/** Une saisie des 4 caractères attend-elle cette personne ? Base en panne : on suppose que oui (prudence). */
+async function saisieAttend(fromId: string): Promise<boolean> {
+  try {
+    return await saisieEnAttentePour(fromId, new Date());
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "telegram-paiements-saisie"));
+    return true;
   }
 }
 
@@ -115,9 +146,15 @@ export async function POST(req: NextRequest): Promise<Response> {
     if (!adminId) return neutre();
 
     // Réponse à un AUTRE message du bot pendant une saisie en attente : elle pourrait porter les 4 caractères.
-    if (autreReponse && (await saisieEnAttentePour(evt.fromId, new Date()))) {
-      await supprimerMessage(evt.messageId);
-      await rappelerLaConsigne();
+    if (autreReponse && (await saisieAttend(evt.fromId))) {
+      await refuserLeMessage(evt.messageId);
+      return neutre();
+    }
+
+    // Message simple ou modifié pendant qu'une saisie des 4 caractères attend cette personne : supprimé et
+    // refusé (il pourrait porter les caractères), AVANT le contrôle de l'administrateur. Texte jamais lu.
+    if (evt.type === "message") {
+      if (await saisieAttend(evt.fromId)) await refuserLeMessage(evt.messageId);
       return neutre();
     }
 
@@ -128,16 +165,6 @@ export async function POST(req: NextRequest): Promise<Response> {
     });
     if (!admin || admin.status !== "active" || !peutEngager(admin.role, "facturer"))
       return neutre();
-
-    // Message simple ou modifié pendant qu'une saisie des 4 caractères attend cette personne : supprimé et
-    // refusé (il pourrait porter les caractères). Le texte n'est jamais lu.
-    if (evt.type === "message") {
-      if (await saisieEnAttentePour(evt.fromId, new Date())) {
-        await supprimerMessage(evt.messageId);
-        await rappelerLaConsigne();
-      }
-      return neutre();
-    }
 
     const ctx = {
       fromId: evt.fromId,
