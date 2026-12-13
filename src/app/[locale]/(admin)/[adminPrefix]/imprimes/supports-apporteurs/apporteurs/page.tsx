@@ -2,7 +2,8 @@
 //
 // 🔒 Interne. Mêmes gardes que la route `kit-apercu` : chemin de la console (`refuserSiHorsConsole`),
 // session, rôle `peutVoirEspaceApporteur` ; sans session, connexion ; rôle refusé, 404. `noindex`.
-// Aucune image, aucun rendu de support, aucune génération. Le nom complet exige `peutOuvrirDossierApporteur`.
+// Aucune image, aucun rendu de support, aucune génération. Le nom complet exige `peutOuvrirDossierApporteur` : avec les rôles actuels
+// (super_admin, admin) `voitPii` vaut toujours vrai, le masquage protège si les droits changent.
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 

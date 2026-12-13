@@ -71,7 +71,7 @@ describe("page /imprimes/supports-apporteurs/apporteurs", () => {
 
   it("affiche états en texte, lien espace, bandeau honnête, aucune image", async () => {
     const html = renderToStaticMarkup(await Page(props()));
-    expect(html).toContain("Quelle fiche a été téléchargée n&#x27;est pas encore suivi.");
+    expect(html).toContain("On ne suit pas encore quelle fiche a été téléchargée.");
     expect(html).toContain("Photo à valider");
     expect(html).toContain(`/fr/admin-x/apporteurs/${ID}/espace`);
     expect(html).toContain("Voir son espace");
@@ -104,6 +104,20 @@ describe("page /imprimes/supports-apporteurs/apporteurs", () => {
     expect(html).toContain("Aucun apporteur signé pour le moment.");
     expect(html).not.toContain("<table");
     expect(codes).not.toHaveBeenCalled();
+  });
+
+  it("page au-delà de la dernière : « Cette page est vide » + lien page 1", async () => {
+    apporteurs.mockResolvedValue([]);
+    const html = renderToStaticMarkup(await Page(props("5")));
+    expect(html).toContain("Cette page est vide.");
+    expect(html).toContain("?page=1");
+    expect(html).not.toContain("Aucun apporteur signé");
+  });
+
+  it("colonne QR : « Code du QR créé le »", async () => {
+    const html = renderToStaticMarkup(await Page(props()));
+    expect(html).toContain("Code du QR créé le");
+    expect(html).not.toContain("Premier support");
   });
 
   it("table principale absente (P2021) : message, pas d'erreur", async () => {

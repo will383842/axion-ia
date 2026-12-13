@@ -15,7 +15,7 @@ export interface LigneApporteur {
   id: string;
   prenom: string;
   nom: string;
-  /** Premier support à QR produit le (création du code de la carte). */
+  /** Date de création du code du QR (posé par le passage quotidien : ce n'est PAS la date d'un support produit). */
   premierQrLe: Date | null;
   /** QR désactivé le (le QR imprimé mène alors à l'accueil). */
   qrDesactiveLe: Date | null;

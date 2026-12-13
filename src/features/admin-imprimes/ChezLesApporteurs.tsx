@@ -1,5 +1,6 @@
 // Vue B « Chez les apporteurs » : composant SERVEUR, lecture seule, AUCUNE image (la photo n'est
-// jamais rendue, seulement son état en texte). Le nom complet n'apparaît que si `voitPii`.
+// jamais rendue, seulement son état en texte). Le nom complet n'apparaît que si `voitPii`. Avec les rôles actuels (super_admin, admin) il vaut toujours
+// vrai : le masquage est une protection si les droits changent.
 
 import Link from "next/link";
 
@@ -37,7 +38,7 @@ export function ChezLesApporteurs({
       </Link>
       <h1 className="admin-h1">Chez les apporteurs</h1>
       <p className="admin-alert admin-alert-info" role="note">
-        Quelle fiche a été téléchargée n&apos;est pas encore suivi.
+        On ne suit pas encore quelle fiche a été téléchargée.
       </p>
 
       {lecture.etat === "indisponible" ? (
@@ -45,7 +46,13 @@ export function ChezLesApporteurs({
           La liste des apporteurs n&apos;est pas disponible pour le moment.
         </p>
       ) : lecture.lignes.length === 0 ? (
-        <p className="admin-muted">Aucun apporteur signé pour le moment.</p>
+        lecture.page > 1 ? (
+          <p className="admin-muted">
+            Cette page est vide. <Link href={`${base}/apporteurs?page=1`}>Revenir à la première page</Link>
+          </p>
+        ) : (
+          <p className="admin-muted">Aucun apporteur signé pour le moment.</p>
+        )
       ) : (
         <>
           {lecture.absents.length > 0 ? (
@@ -58,7 +65,7 @@ export function ChezLesApporteurs({
             <thead>
               <tr>
                 <th scope="col">Apporteur</th>
-                <th scope="col">Premier support à QR produit le</th>
+                <th scope="col">Code du QR créé le</th>
                 <th scope="col">QR désactivé le</th>
                 <th scope="col">Photo de profil</th>
                 <th scope="col">Dernière visite de l&apos;espace</th>
