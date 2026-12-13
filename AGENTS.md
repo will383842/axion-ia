@@ -277,27 +277,24 @@ curl -sI https://axion-ia.com/fr | grep -i x-axion-build-sha
 La cause est structurelle (SSG de 17 629 routes), pas imputable à une PR : #947 était du
 code serveur, 29 fichiers, aucune route nouvelle.
 
-### 🕛 Depuis le 2026-12-13 : mise en ligne TOUTES LES 10 MINUTES (cron `3-59/10 * * * *` UTC ; avant : horaire `7 * * * *` depuis le 2026-12-10, saut si rien de neuf ; `workflow_dispatch` conservé pour l'urgence) — ex-« heures fixes » du 2026-10-08 (décision de Will)
+### 🕛 Depuis le 2026-12-13 : mise en ligne À LA FUSION, PAR LOTS (`push` sur `main`, cron `3-59/10 * * * *` UTC en filet de secours, `workflow_dispatch` pour l'urgence) — décision de Will
 
-**Une fusion sur `main` ne déclenche plus de déploiement.** Le workflow tourne à
-**12 h, 17 h et 22 h, heure de Paris** (⚠️ remplacé le 2026-12-10 par décision de Will : un train horaire, cron `7 * * * *` UTC, `precheck` sautant si la prod sert déjà `main` ou si un autre run est en cours ; les créneaux cités ici sont l'historique) — plus, depuis le 2026-10-18 (décision de Will), trois
-créneaux de nuit à **1 h 07, 3 h 07 et 5 h 07** (crons UTC doublés été/hiver ; le cron de
-23:07 UTC, 1 h 07 d'été, appartient à la veille : `precheck` gère le passage de minuit), filtrés par le job
-`precheck`, qui saute aussi le créneau si la prod sert déjà le dernier commit), ou à la
-demande : `gh workflow run deploy-coolify.yml` (seulement quand Will le demande ; conservé pour l'urgence). Depuis le 2026-12-10, `precheck` saute aussi le passage planifié si le dernier passage planifié a échoué sur ce même SHA.
+**Pourquoi** : GitHub ne déclenche presque plus les `schedule` du dépôt (4 passages planifiés constatés sur ~490 attendus en une journée) ; le cron seul ne mettait plus rien en ligne. Le déclencheur `push` sur `main` est donc le déclencheur principal ; le cron reste un filet.
 
-Conséquences : **on fusionne à toute heure, sans réserver de créneau** — plus aucune
-fusion ne tue un build. Tout ce qui précède sur la famine et les créneaux de fusion
-décrit l'ancien régime (déclencheur `push`) ; la durée du build (47-56 min
-mesurés en septembre, 17-24 min mesurés le 2026-10-17, voir plus haut) et la
-fenêtre app/worker restent vraies **à partir du lancement du créneau**. Pour savoir
-quand un code atterrit : au prochain créneau, + la durée du build + celle du job `deploy`
-(non remesuré en octobre ; ~55 min au total en septembre). Verrouillé par
-`tests/unit/ci/deploiement-a-heures-fixes.spec.ts`.
+**Durée** : ~23 min entre le lancement et le site en ligne ; ~45 min pour le workflow entier (Lighthouse, préchauffage et IndexNow suivent, sans rien bloquer depuis le commit 01eb748).
+
+**Règles de Will, tenues par le job `precheck`** (verrouillées par `tests/unit/ci/deploiement-a-heures-fixes.spec.ts`) :
+
+- **Pas une mise en ligne par fusion** : un seul déploiement à la fois. Si un run PLUS ANCIEN est en cours ou en file (hors queue Lighthouse une fois site + worker en ligne), le run de la fusion est SAUTÉ en quelques secondes. Un build en cours n'est **jamais tué** (le groupe `build-*` annule, mais `precheck` empêche tout chevauchement ; pas de `concurrency` au niveau du workflow, qui tiendrait le groupe pendant Lighthouse).
+- **Aucune fusion perdue** : le job `relance` (après site ET worker réussis) relance un passage (`gh workflow run`, `relance=true`, mêmes contrôles) si `main` a avancé depuis le commit déployé. Un seul passage en attente, toujours le plus récent : `main` est linéaire, il emporte tout le lot.
+- Sauté aussi si la prod sert déjà `main`, ou si un passage (planifié ou à la fusion) a déjà échoué sur ce SHA.
+- **Une seule migration par mise en ligne** : si plus d'un dossier `prisma/migrations/*` est nouveau entre la prod et le commit, `precheck` ÉCHOUE avec un message (run rouge, build sauté). Choix : échec net plutôt que « déployer jusqu'à la première migration », qui exigerait de construire un commit intermédiaire. Déblocage : fusionner par lots d'une migration, ou lancement manuel `gh workflow run deploy-coolify.yml` (sur demande de Will ; il ne passe par aucun contrôle).
+
+Conséquences : fusionner à toute heure ; la mise en ligne part dès que la précédente est finie. Tout ce qui précède sur la famine et les créneaux fixes décrit les anciens régimes ; la durée du build (47-56 min en septembre, 17-24 min le 2026-10-17) et la fenêtre app/worker restent vraies à partir du lancement.
 
 ### Pipeline complet
 
-1. Créneau (12 h / 17 h / 22 h, + 1 h 07 / 3 h 07 / 5 h 07) ou `gh workflow run deploy-coolify.yml` → workflow `.github/workflows/deploy-coolify.yml` (avant le 2026-10-08 : `git push main`)
+1. Fusion sur `main` (filtrée par `precheck`), filet planifié ou `gh workflow run deploy-coolify.yml` → workflow `.github/workflows/deploy-coolify.yml`
 2. **Job `build`** (⚠️ **17-24 min mesurés le 2026-10-17** ; 47-56 min en septembre — voir ci-dessus) :
    - Free disk space agressif (~75 GB free)
    - `docker build axionia/Dockerfile` avec build-args stubs
