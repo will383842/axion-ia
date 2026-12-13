@@ -6,10 +6,15 @@ import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-texte
  */
 export type ProfilTexte = "public" | "prive";
 
+const MARQUE_SEULE = /\bAxion-IA(?!\.com)/i;
+const MARQUE_LIBELLE = "« Axion-IA » sans « .com »";
+
 export const VOCABULAIRE_PUBLIC_INTERDIT: ReadonlyArray<{ motif: RegExp; libelle: string }> = [
   // Décision n° 63 : « indépendant » n'est permis que sur la page de recrutement (jamais sous cette garde).
   { motif: /\bind[ée]pendante?s?\b/i, libelle: "« indépendant »" },
-  // « Axion-IA » sans « .com » n'est plus interdit : corrigé automatiquement (corrigerMarque, 13/12/2026).
+  // Décision n° 57 : la marque s'écrit « Axion-IA.com », jamais « Axion-IA » seul (textes statiques).
+  // Les textes de personnes passent `marqueCorrigee: true` : corrigerMarque les répare (13/12/2026).
+  { motif: MARQUE_SEULE, libelle: MARQUE_LIBELLE },
   { motif: /\bapporteurs?\s+d'affaires\b/i, libelle: "« apporteur d'affaires »" },
   { motif: /\bcommerciale?s?\b|\bcommerciaux\b/i, libelle: "« commercial »" },
   { motif: /\bsalari[ée](?:e)?s?\b/i, libelle: "« salarié »" },
@@ -51,13 +56,14 @@ function normaliser(brut: string): string {
 export function motsInterdits(
   texte: string,
   profil: ProfilTexte,
-  options?: { villePropre?: string | null },
+  options?: { villePropre?: string | null; marqueCorrigee?: boolean },
 ): string[] {
   const villePropreGrenoble = /grenoble/i.test(options?.villePropre ?? "");
   const trouves = formulesInterdites(texte).filter((f) => !(villePropreGrenoble && f === GRENOBLE));
   if (profil === "public") {
     const propre = normaliser(texte);
     for (const v of VOCABULAIRE_PUBLIC_INTERDIT) {
+      if (options?.marqueCorrigee && v.libelle === MARQUE_LIBELLE) continue;
       if (v.motif.test(propre)) trouves.push(v.libelle);
     }
   }

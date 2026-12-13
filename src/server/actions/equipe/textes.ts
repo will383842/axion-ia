@@ -146,7 +146,7 @@ export async function enregistrerTexteDeWill(
     fiche.citySlug !== null && fiche.locationLabel
       ? fiche.locationLabel.replace(/\s*\(\d{2,3}[AB]?\)\s*$/, "")
       : null;
-  const interdits = motsInterdits(propre, "public", { villePropre });
+  const interdits = motsInterdits(propre, "public", { villePropre, marqueCorrigee: true });
   if (interdits.length > 0) {
     return {
       ok: false,

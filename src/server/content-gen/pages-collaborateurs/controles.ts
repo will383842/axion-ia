@@ -80,7 +80,10 @@ export function controlerSection(
   ) {
     c.push("coordonnee");
   }
-  if (motsInterdits(amelioree, "public", { villePropre: opts.villePropre }).length > 0) {
+  if (
+    motsInterdits(amelioree, "public", { villePropre: opts.villePropre, marqueCorrigee: true })
+      .length > 0
+  ) {
     c.push("mot_interdit");
   }
   if (/grenoble/i.test(amelioree) && !/grenoble/i.test(opts.villePropre ?? "")) c.push("grenoble");

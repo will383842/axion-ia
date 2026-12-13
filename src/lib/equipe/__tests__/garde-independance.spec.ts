@@ -27,6 +27,7 @@ describe("garde-independance", () => {
 
 describe("garde-independance : interdits du lot 10", () => {
   it.each([
+    ["Je suis chez axion-ia depuis peu.", "« Axion-IA » sans « .com »"],
     ["Je travaille ici depuis 2023.", "« depuis 2023 »"],
     ["Aucun gain garanti.", "« Aucun gain garanti »"],
     ["aucun gain garanti pour vous", "« Aucun gain garanti »"],
@@ -36,8 +37,11 @@ describe("garde-independance : interdits du lot 10", () => {
   ])("trouve : %s", (texte, libelle) => {
     expect(motsInterdits(texte, "public")).toContain(libelle);
   });
-  it("ne bloque plus « Axion-IA » seul (corrigé automatiquement)", () => {
-    expect(motsInterdits("Avec Axion-IA, j'accompagne.", "public")).toEqual([]);
+  it("ne bloque pas « Axion-IA » seul dans un texte de personne (corrigé automatiquement)", () => {
+    expect(
+      motsInterdits("Avec Axion-IA, j'accompagne.", "public", { marqueCorrigee: true }),
+    ).toEqual([]);
+    expect(motsInterdits("Avec Axion-IA, j'accompagne.", "public")).not.toEqual([]);
   });
   it("laisse passer « Axion-IA.com » et un texte propre", () => {
     expect(motsInterdits("Je présente Axion-IA.com à Lyon.", "public")).toEqual([]);
