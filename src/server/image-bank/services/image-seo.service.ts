@@ -453,7 +453,7 @@ export function buildImageObjectJsonLd(args: {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
   const service = new ImageSeoService({
     siteUrl,
-    siteName: "Axion-IA",
+    siteName: "Axion-IA.com",
     organizationId: `${siteUrl}/#organization`,
   });
   return service.generateImageObjectJsonLd(args.image, args.translation, args.locale);

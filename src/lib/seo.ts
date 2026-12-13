@@ -547,7 +547,7 @@ export async function buildProductMetadata({
       url: `${SITE_URL}/${locale}${pathNorm}`,
       title: ogTitreEffectif,
       description: ogDescriptionEffective,
-      siteName: "Axion-IA",
+      siteName: "Axion-IA.com",
       images: [
         {
           url: resolvedOgImage,
