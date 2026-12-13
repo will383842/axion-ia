@@ -184,6 +184,8 @@ export type ActeInterditEnEmprunt =
   | "siren_societe"
   | "changement_compte"
   | "annulation_changement_compte"
+  | "changement_email"
+  | "annulation_changement_email"
   | "consentement_publication"
   | "retrait_ma_page"
   | "validation_apercu"
@@ -200,6 +202,8 @@ const ACTES_ARGENT: ReadonlySet<string> = new Set([
   "iban_saisie",
   "changement_compte",
   "annulation_changement_compte",
+  "changement_email",
+  "annulation_changement_email",
 ]);
 
 /**

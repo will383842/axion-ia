@@ -217,3 +217,19 @@ describe("changement d'IBAN d'un apporteur (plan apporteurs-changement-iban, lot
     }
   });
 });
+
+describe("changement d'adresse e-mail d'un apporteur (lot 3)", () => {
+  const DEMANDE = "9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b";
+  const SIGNATURE = "Zm9vYmFyYmF6cXV4MTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3A";
+  const LIEN = `/apporteur/dossier/email/${DEMANDE}/${SIGNATURE}`;
+
+  it("🔴 masque la signature du lien dans l'URL et supprime la requête secrète", () => {
+    const nettoye = piiScrubBeforeSend({
+      request: { url: `https://axion-ia.com${LIEN}`, data: { signature: SIGNATURE } },
+    } as never);
+    expect(nettoye?.request?.url).not.toContain(SIGNATURE);
+    expect(nettoye?.request?.url).toContain(`/apporteur/dossier/email/${DEMANDE}/[TOKEN]`);
+    expect(nettoye?.request?.data).toBeUndefined();
+    expect(estRouteARequeteSecrete(LIEN)).toBe(true);
+  });
+});
