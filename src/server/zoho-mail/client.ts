@@ -289,6 +289,8 @@ export function creerClientZohoMail(
     plusAnciensDabord = false,
   ): Promise<ResultatListe> {
     // Lecture « fenêtre entière puis coupe aux plus anciens » : Envoyés toujours, Réception à la demande.
+    // LIMITE : au-delà de PAGES_MAX_ENVOYES pages (~95 000 messages dans la fenêtre), l'appel LÈVE « trop
+    // dense » ; l'appelant doit s'abandonner (curseur figé) plutôt que sauter des messages.
     const fenetreEntiere = type === "sent" || (type === "inbox" && plusAnciensDabord);
     const acc = await idCompte();
     const folderId = await idDossier(type);

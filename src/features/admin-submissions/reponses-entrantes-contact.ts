@@ -496,16 +496,23 @@ async function releverContacts(
   }
 
   // L5b3 : la boîte est lue du plus ANCIEN au plus récent. Une fenêtre TRONQUÉE (trop dense) a donc
-  // lu les plus anciens messages : le curseur avance jusqu'au plus récent message réellement lu (et
-  // jamais en arrière), le passage suivant reprend de là (recouvrement de 2 h, messages déjà vus
-  // ignorés : aucun doublon, aucune perte). Une boîte durablement dense progresse ainsi toujours.
+  // lu les plus anciens messages : le curseur avance jusqu'au plus récent message réellement lu (au
+  // plus tard à `a`, le `curseurMax` du passage : si le plafond des en-têtes s'applique, `a` peut être
+  // PLUS ANCIEN que le curseur courant, donc le curseur peut reculer ; il reprend alors de là). Le
+  // passage suivant relit avec 2 h de recouvrement, messages déjà vus ignorés : aucun doublon.
+  // LIMITE : si plus de MESSAGES_MAX_ENVOYES (2 000) messages tombent dans ces 2 h de recouvrement
+  // (`dernierLu <= curseur`), le curseur ne peut plus avancer : le passage le dit dans le journal
+  // (ci-dessous) et reste bloqué jusqu'à intervention. Une fenêtre de plus de ~95 000 messages fait
+  // lever « trop dense » au client : le passage s'abandonne en `zoho-injoignable`, curseur figé.
   const dernierLu = reception.messages.reduce<Date | null>(
     (max, m) => (max === null || m.receivedAt > max ? m.receivedAt : max),
     null,
   );
+  const curseurBloque =
+    !reception.complet && (dernierLu === null || (curseur !== null && dernierLu <= curseur));
   const avancer = (a: Date): Promise<void> => {
     if (reception.complet) return avancerCurseur(a, erreurs);
-    if (dernierLu === null || (curseur && dernierLu <= curseur)) return Promise.resolve();
+    if (dernierLu === null || curseurBloque) return Promise.resolve();
     return avancerCurseur(dernierLu < a ? dernierLu : a, erreurs);
   };
 
@@ -840,6 +847,12 @@ async function releverContacts(
   }
 
   if (reportes === 0) await avancer(curseurMax);
+  if (curseurBloque) {
+    console.warn(
+      "[reponses-contacts] fenêtre tronquée sans progrès possible : plus de 2 000 messages dans le " +
+        "recouvrement du curseur — le curseur ne peut pas avancer, intervention nécessaire.",
+    );
+  }
   if (!reception.complet) {
     console.warn(
       `[reponses-contacts] fenêtre tronquée : plus de ${reception.messages.length} messages depuis ` +
