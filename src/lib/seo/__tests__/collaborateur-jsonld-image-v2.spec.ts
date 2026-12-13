@@ -3,6 +3,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { BRAND } from "@/lib/brand";
+import { urlLicenceDesImages } from "@/lib/licence-images";
 import { fichePublique } from "@/lib/equipe";
 import { CAMILLE_V2 } from "@/lib/equipe/__fixtures__/camille-v2";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
@@ -65,8 +66,10 @@ describe("ImageObject du portrait (fiche v2)", () => {
       encodingFormat: "image/webp",
       caption: "Camille, collaboratrice Axion-IA.com à Lyon",
       name: "Camille, collaboratrice Axion-IA.com à Lyon",
-      creditText: "Camille / Axion-IA.com",
-      copyrightNotice: "© Camille. Photo publiée par Axion-IA.com avec son accord.",
+      creditText: "Axion-IA.com",
+      copyrightNotice: "© Axion-IA.com, réutilisation sur demande",
+      license: urlLicenceDesImages(),
+      acquireLicensePage: `${BRAND.url}/fr/contact`,
       representativeOfPage: true,
       contentLocation: { "@type": "City", name: "Lyon", containedInPlace: expect.any(Object) },
     });
@@ -76,11 +79,12 @@ describe("ImageObject du portrait (fiche v2)", () => {
     expect(personne(membre()).image).not.toHaveProperty("dateCreated");
   });
 
-  it("ni license, ni acquireLicensePage, ni creator", () => {
+  it("licence « © Axion-IA.com, réutilisation sur demande », jamais de creator", () => {
     const image = personne(membre()).image as Record<string, unknown>;
-    for (const cle of ["license", "acquireLicensePage", "creator"]) {
-      expect(image).not.toHaveProperty(cle);
-    }
+    expect(image["license"]).toBe(urlLicenceDesImages());
+    expect(String(image["license"])).toContain("#licence-des-images");
+    expect(image["acquireLicensePage"]).toBe(`${BRAND.url}/fr/contact`);
+    expect(image).not.toHaveProperty("creator");
   });
 
   it("ville masquée : contentLocation = département, jamais la ville", () => {

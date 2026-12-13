@@ -80,10 +80,13 @@ describe("GET /sitemaps/images-equipe.xml", () => {
     expect(xml).toContain(`<image:loc>${SITE_URL}/equipe/photo/`);
   });
 
-  it("aucune balise title, caption ni license (dépréciées)", async () => {
+  it("image:caption et image:title « Prénom, collaboratrice Axion-IA.com » ; jamais license ni « membre »", async () => {
     base.findMany.mockResolvedValue([indexable]);
     const xml = await (await GET()).text();
-    expect(xml).not.toMatch(/<image:(title|caption|license|geo_location)/);
+    expect(xml).toContain("<image:caption>Camille, collaboratrice Axion-IA.com</image:caption>");
+    expect(xml).toContain("<image:title>Camille, collaboratrice Axion-IA.com</image:title>");
+    expect(xml).not.toMatch(/<image:(license|geo_location)/);
+    expect(xml).not.toMatch(/membre/i);
   });
 
   it("une fiche non indexable est absente", async () => {
