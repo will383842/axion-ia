@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("./actions-v2", () => ({
   enregistrerBrouillonAction: vi.fn(),
+  enregistrerBrouillonAutoAction: vi.fn(),
   preparerMaPageAction: vi.fn(),
 }));
 

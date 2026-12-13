@@ -183,6 +183,21 @@ export function MaPageV2({
     );
   }
 
+  // A3 : le brouillon est VIDÉ à chaque envoi ; s'il existe encore ici, il date d'après la fiche (modifications
+  // enregistrées, pas encore envoyées). Jamais perdues, jamais confondues avec l'aperçu affiché.
+  const encadreBrouillon = vue.brouillon ? (
+    <section
+      className="bg-terracotta-soft mt-5 rounded-2xl p-4"
+      aria-live="polite"
+      data-modifications-en-attente=""
+    >
+      <p className="text-[18px] leading-relaxed font-bold">{T.modificationsEnAttente}</p>
+      <a href={`${base}/ma-page?modifier=1`} className={`${BOUTON_PLEIN} mt-3`}>
+        {T.reprendreModifications}
+      </a>
+    </section>
+  ) : null;
+
   // B2c1 : attente, aperçu prêt ou de repli, en relecture.
   if (
     vue.etat === "preparation" ||
@@ -223,6 +238,7 @@ export function MaPageV2({
             aria-live="polite"
             data-page-envoyee=""
           >
+            {encadreBrouillon}
             <h2 className="text-[20px] font-bold">{T.envoyeeTitre}</h2>
             <p className="mt-1 text-[18px] leading-relaxed">
               {vue.dernierRegard ? T.dernierRegard : T.enRelecture}
@@ -239,6 +255,7 @@ export function MaPageV2({
         ) : (
           <>
             <BlocPrecisions vue={vue} />
+            {encadreBrouillon}
             <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
               <p className="text-[18px] leading-relaxed font-bold">
                 {vue.etat === "apercu_repli" ? T.apercuRepli : T.apercuPret}
@@ -412,6 +429,7 @@ export function MaPageV2({
         reprisePhoto={reprisePhoto && !erreurs.includes("photo_espace")}
         erreurs={erreurs}
         choixRedaction={choixRedaction}
+        modeModifier={recherche["modifier"] === "1"}
       />
       <a
         href={base}

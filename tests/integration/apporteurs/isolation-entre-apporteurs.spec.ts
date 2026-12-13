@@ -1860,6 +1860,24 @@ const ACTIONS: Action[] = [
     ecrit: true,
   },
   {
+    nom: "enregistrerBrouillonAutoAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { enregistrerBrouillonAutoAction } = await import(`${D}/ma-page/actions-v2`);
+      return enregistrerBrouillonAutoAction(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          q_prenom: "Test",
+          q_presentation: "Bonjour, je recommande.",
+        }),
+      );
+    },
+    // Sans redirection : renvoie un objet. L'heure (Paris) varie, d'où le motif.
+    attendu: (i) => expect(i).toMatch(/^OK:\{"ok":true,"heure":"\d{1,2} h \d{2}"\}$/),
+    ecrit: true,
+  },
+  {
     nom: "preparerMaPageAction",
     famille: "signe",
     appel: async (c) => {

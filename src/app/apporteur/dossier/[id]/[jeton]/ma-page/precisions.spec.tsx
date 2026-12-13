@@ -14,6 +14,7 @@ vi.mock("./actions-v2", () => ({
   refuserMaPageAction: vi.fn(),
   validerApercuAction: vi.fn(),
   enregistrerBrouillonAction: vi.fn(),
+  enregistrerBrouillonAutoAction: vi.fn(),
   preparerMaPageAction: vi.fn(),
 }));
 
