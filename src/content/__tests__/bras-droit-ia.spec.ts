@@ -32,7 +32,12 @@ describe("Bras droit IA : source unique", () => {
 
   it("tout « gratuit » est accolé à ses bénéficiaires", () => {
     for (const t of TEXTES) {
-      expect(/(?<!Avec la Journée IA, l'accès )gratuit(?![^.]{0,40}(?:client|pour eux|compris avec))/i.test(t), t).toBe(false);
+      expect(
+        /(?<!Avec la Journée IA, l'accès )gratuit(?![^.]{0,40}(?:client|pour eux|compris avec))/i.test(
+          t,
+        ),
+        t,
+      ).toBe(false);
     }
   });
 

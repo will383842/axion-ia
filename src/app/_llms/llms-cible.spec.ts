@@ -240,7 +240,10 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
   it("llms-full.txt : titre en français, mêmes premières sections, aucune réponse en anglais", async () => {
     const corps = await lireFull();
     expect(corps.split("\n")[0]).toBe("# Axion-IA.com");
-    expect(titresH2(corps).slice(0, 3)).toEqual([...SECTIONS_LLMS.slice(0, 2), NOM_COMPLET_BRAS_DROIT_IA]);
+    expect(titresH2(corps).slice(0, 3)).toEqual([
+      ...SECTIONS_LLMS.slice(0, 2),
+      NOM_COMPLET_BRAS_DROIT_IA,
+    ]);
     expect(titresH2(corps)).toEqual([...new Set(titresH2(corps))]);
     expect(corps).not.toMatch(/^\(EN\)/m);
     expect(corps).not.toMatch(/full content for AI crawlers/);

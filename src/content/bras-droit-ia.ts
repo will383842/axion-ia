@@ -27,22 +27,40 @@ export const BRAS_DROIT_IA = {
 
 /** Exemples d'usage par métier. */
 export const EXEMPLES_METIERS_BRAS_DROIT_IA = [
-  { metier: "Dirigeant", exemples: ["e-mail client délicat", "devis relu avant envoi", "liste du jour dictée"] },
-  { metier: "Assistante de direction", exemples: ["courrier depuis consigne orale", "compte rendu de réunion"] },
+  {
+    metier: "Dirigeant",
+    exemples: ["e-mail client délicat", "devis relu avant envoi", "liste du jour dictée"],
+  },
+  {
+    metier: "Assistante de direction",
+    exemples: ["courrier depuis consigne orale", "compte rendu de réunion"],
+  },
   { metier: "Commercial", exemples: ["compte rendu dicté + e-mail de suivi", "relances"] },
   { metier: "RH/DRH", exemples: ["offre d'emploi en trois formats", "note de service"] },
   { metier: "DSI", exemples: ["documenter un script hérité", "demande métier → spécification"] },
-  { metier: "Comptable/DAF", exemples: ["formule de tableur", "commentaire de gestion du mois", "relances de paiement"] },
+  {
+    metier: "Comptable/DAF",
+    exemples: ["formule de tableur", "commentaire de gestion du mois", "relances de paiement"],
+  },
   { metier: "Artisan", exemples: ["compte rendu dicté au téléphone", "courrier de retard"] },
-  { metier: "Avocat", exemples: ["grille des clauses d'un contrat", "questionnaire client depuis vos documents"] },
+  {
+    metier: "Avocat",
+    exemples: ["grille des clauses d'un contrat", "questionnaire client depuis vos documents"],
+  },
   { metier: "Accueil", exemples: ["réponse depuis vos réponses types"] },
   { metier: "Marketing", exemples: ["une idée en 4 publications"] },
 ] as const;
 
 /** Exemples d'usage par type d'organisation (pas de données sensibles par défaut). */
 export const EXEMPLES_ORGANISATIONS_BRAS_DROIT_IA = [
-  { organisation: "Collectivité", exemples: ["réponse à un usager", "procès-verbal", "résumé de circulaire"] },
-  { organisation: "Association", exemples: ["dossier de subvention", "bilan au financeur", "message aux bénévoles"] },
+  {
+    organisation: "Collectivité",
+    exemples: ["réponse à un usager", "procès-verbal", "résumé de circulaire"],
+  },
+  {
+    organisation: "Association",
+    exemples: ["dossier de subvention", "bilan au financeur", "message aux bénévoles"],
+  },
   { organisation: "Santé", exemples: ["réponses types pratiques, sans données de patients"] },
   { organisation: "Industrie", exemples: ["passation de poste"] },
   { organisation: "Transport", exemples: ["courrier d'avarie"] },
