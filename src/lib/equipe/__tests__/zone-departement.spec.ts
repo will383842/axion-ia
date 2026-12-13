@@ -73,6 +73,15 @@ describe("départements limitrophes", () => {
     expect(departementsLimitrophes("75")).toEqual(["92", "93", "94"]);
   });
 
+  it("cas connus : 73↔74, Ardèche sans Vaucluse, Corse fermée sur elle-même", () => {
+    expect(departementsLimitrophes("73")).toContain("74");
+    expect(departementsLimitrophes("74")).toEqual(["01", "73"]);
+    expect(departementsLimitrophes("07")).not.toContain("84");
+    expect(departementsLimitrophes("84")).not.toContain("07");
+    expect(departementsLimitrophes("2A")).toEqual(["2B"]);
+    expect(departementsLimitrophes("2B")).toEqual(["2A"]);
+  });
+
   it("normalise les codes", () => {
     expect(codeDepartementNormal("2a")).toBe("2A");
     expect(codeDepartementNormal("5")).toBe("05");

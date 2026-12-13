@@ -1743,8 +1743,11 @@ function buildImplantationsHubSitemap(now: Date): MetadataRoute.Sitemap {
     if (!region) continue;
     const frUrl = `${SITE_URL}/fr/implantations/${region.slug}/departement/${code.toLowerCase()}`;
     const enUrl = `${SITE_URL}/en/locations/${region.slug}/department/${code.toLowerCase()}`;
-    const langs = { fr: frUrl, en: enUrl, "x-default": frUrl };
-    for (const url of [frUrl, enUrl]) {
+    // EN désactivé : /en/ redirige en 301, donc ni URL ni hreflang EN (cf. AGENTS.md).
+    const langs = EN_LOCALE_DISABLED
+      ? { fr: frUrl, "x-default": frUrl }
+      : { fr: frUrl, en: enUrl, "x-default": frUrl };
+    for (const url of EN_LOCALE_DISABLED ? [frUrl] : [frUrl, enUrl]) {
       entries.push({
         url,
         lastModified: now,

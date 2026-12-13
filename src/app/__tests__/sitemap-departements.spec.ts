@@ -18,5 +18,7 @@ describe("sitemap implantations : départements", () => {
     expect(urls.has("/fr/implantations/bretagne/departement/35")).toBe(true);
     expect(urls.has("/fr/implantations/corse/departement/2a")).toBe(true);
     expect(urls.has("/fr/implantations/la-reunion/departement/974")).toBe(true);
+    // EN désactivé (EN_LOCALE_ENABLED ≠ "true") : aucune URL /en/ ni hreflang EN pour ces pages.
+    expect([...urls].some((u) => u.startsWith("/en/") && u.includes("/department/"))).toBe(false);
   });
 });

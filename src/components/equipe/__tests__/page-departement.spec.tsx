@@ -48,20 +48,6 @@ vi.mock("@/i18n/navigation", () => ({
     );
   },
 }));
-vi.mock("@/lib/seo", async (orig) => {
-  const reel = await orig<typeof import("@/lib/seo")>();
-  return {
-    ...reel,
-    buildProductMetadata: (o: { path: string; title: string; description: string }) =>
-      Promise.resolve({
-        title: o.title,
-        description: o.description,
-        alternates: { canonical: `/fr${o.path}` },
-        openGraph: { title: o.title, description: o.description, url: `/fr${o.path}` },
-      }),
-  };
-});
-
 import DepartementPage, {
   generateMetadata,
   generateStaticParams,
@@ -130,6 +116,15 @@ describe("page département", () => {
     expect(r.texte).not.toMatch(/membre|Grenoble/i);
   });
 
+  it("38 : Grenoble absent hors ville propre, présent si c'est la ville d'un collaborateur", async () => {
+    lecture.membres = [];
+    const sans = await rendre("auvergne-rhone-alpes", "38");
+    expect(sans.texte).not.toMatch(/Grenoble/i);
+    lecture.membres = [membre("gaia", "38", { citySlug: "grenoble" })];
+    const avec = await rendre("auvergne-rhone-alpes", "38");
+    expect(avec.texte).toMatch(/Grenoble/);
+  });
+
   it("aucun apporteur nulle part : la page se rend quand même", async () => {
     const r = await rendre("bretagne", "35");
     expect(r.c.querySelector("h1")).not.toBeNull();
@@ -181,7 +176,9 @@ describe("page département", () => {
       params: Promise.resolve({ locale: "fr", region: "bretagne", code: "35" }),
     });
     expect(m.robots).toEqual({ index: true, follow: true });
-    expect(m.alternates?.canonical).toBe("/fr/implantations/bretagne/departement/35");
+    expect(String(m.alternates?.canonical)).toMatch(
+      /\/fr\/implantations\/bretagne\/departement\/35$/,
+    );
     expect(m.openGraph?.title).toBeTruthy();
     expect(String(m.title).length).toBeLessThanOrEqual(60);
   });

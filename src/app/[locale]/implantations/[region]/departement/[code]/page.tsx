@@ -83,10 +83,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 async function lireMembres(): Promise<MembrePublic[]> {
+  // Une panne de base n'est jamais figée en cache comme « aucun collaborateur » : l'erreur
+  // remonte, la page n'est pas régénérée et l'ancienne version reste servie.
   try {
     return await listPublishedMembers();
-  } catch {
-    return [];
+  } catch (e) {
+    console.error("[departement] lecture des collaborateurs impossible", e);
+    throw e;
   }
 }
 
@@ -99,7 +102,7 @@ export default async function DepartementPage({ params }: Props) {
 
   const { code, region } = r;
   const zone = collaborateursDuDepartement(await lireMembres(), code);
-  if (!zone) notFound();
+  // `zone` est toujours rendue pour un code validé par `resoudre` (pas de 404 possible ici).
   const nom = nomDepartementAffiche(code);
   const path = `/implantations/${region.slug}/departement/${code.toLowerCase()}`;
   const url = `${SITE_URL}/fr${path}`;
@@ -107,6 +110,8 @@ export default async function DepartementPage({ params }: Props) {
 
   const villes = getVillesCoreByDepartement(code)
     .filter((v) => isVilleIndexable(v.slug))
+    // Pas de Grenoble hors ville propre : la ville n'est listée que si c'est celle d'un collaborateur.
+    .filter((v) => !/grenobl/i.test(v.nameFr) || zone.liste.some((c) => c.lieu === v.nameFr))
     .sort((a, b) => b.population - a.population)
     .slice(0, 12);
   const limitrophes = departementsLimitrophes(code)
