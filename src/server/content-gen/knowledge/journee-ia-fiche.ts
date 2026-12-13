@@ -20,7 +20,7 @@ import {
   remplacerJetons,
   seuilGarantieEur,
 } from "@/content/journee-ia-commun";
-import { JOURNEE_IA_TIER } from "@/content/pricing";
+import { JOURNEE_IA_TIER, PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT } from "@/content/pricing";
 import { motifInterdit, normaliserPourControle } from "@/lib/contenu/interdits-publication";
 import { JETON_PRIX_JOURNEE_IA } from "../brand/consigne-prix";
 
@@ -39,6 +39,10 @@ export interface InterditJourneeIA {
 /** L'ancien seuil (3 fois le prix HT, abandonné le 11/12/2026) : il ne doit plus jamais être écrit. */
 const ANCIEN_SEUIL_CHIFFRES = String(3 * (JOURNEE_IA_TIER.priceFlat ?? 0));
 const ANCIEN_SEUIL_TEXTE = ANCIEN_SEUIL_CHIFFRES.replace(/\B(?=(\d{3})+$)/g, "\u202f");
+const TEXTE_PRIX_OUTRE_MER = String(PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT).replace(
+  /\B(?=(\d{3})+$)/g,
+  " ",
+);
 const SEUIL_TEXTE = String(seuilGarantieEur()).replace(/\B(?=(\d{3})+$)/g, "\u202f");
 
 /** Ce que le modèle ne doit jamais écrire à propos de la Journée IA. */
@@ -70,6 +74,13 @@ export const INTERDITS_JOURNEE_IA: readonly InterditJourneeIA[] = [
     libelle: `« ${ANCIEN_SEUIL_TEXTE} € » (ancien seuil de remboursement, abandonné)`,
     motif: new RegExp(
       `(?<!\\d)${ANCIEN_SEUIL_CHIFFRES.replace(/(\d)(?=(\d{3})+$)/g, "$1[ .,]?")}(?!\\d)`,
+    ),
+  },
+  {
+    // Décision du 13/12/2026 : le prix outre-mer / étranger vit dans les CGV (art. 47.5), jamais dans un contenu.
+    libelle: `« ${TEXTE_PRIX_OUTRE_MER} € » (prix outre-mer et étranger : CGV seulement, jamais dans un contenu)`,
+    motif: new RegExp(
+      `(?<!\\d)${String(PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT).replace(/(\d)(?=(\d{3})+$)/g, "$1[ .,]?")}(?!\\d)`,
     ),
   },
   { libelle: "« aucun gain garanti »", motif: /aucun gain (?:n est |est )?(?:jamais )?garanti/ },
@@ -182,8 +193,17 @@ export function consigneJourneeIA(...sujets: ReadonlyArray<string | null | undef
   return consigneJourneeIAForcee();
 }
 
+/**
+ * À savoir (interne, hors fiche) : prix selon le lieu (décision du 13/12/2026, CGV art. 47.5).
+ * Le prix outre-mer / étranger n'est JAMAIS repris dans un contenu (voir `INTERDITS_JOURNEE_IA`).
+ */
+function savoirInternePrix(): string {
+  const prix = remplacerJetons(JETON_PRIX);
+  return `À SAVOIR (interne, ne pas recopier) : Prix : ${prix} en métropole ; ${TEXTE_PRIX_OUTRE_MER} € HT en outre-mer et à l'étranger (CGV art. 47.5). Règle d'écriture : ne JAMAIS écrire le prix outre-mer ou étranger dans un contenu ; écrire seulement « ${prix} » et, si la question se pose, « le prix applicable figure au devis ».`;
+}
+
 /** Même bloc, sans test du sujet : pour les générateurs dont la consigne cite toujours la Journée IA. */
 export function consigneJourneeIAForcee(): string {
   const interdits = INTERDITS_JOURNEE_IA.map((i) => `  • ${i.libelle}`).join("\n");
-  return `\n\n${construireFicheJourneeIA()}\nINTERDITS sur la Journée IA — ne jamais écrire :\n${interdits}\n(Conditions d'annulation, acompte et paiement : renvoyer aux CGV, sans les détailler.)`;
+  return `\n\n${construireFicheJourneeIA()}\n${savoirInternePrix()}\nINTERDITS sur la Journée IA — ne jamais écrire :\n${interdits}\n(Conditions d'annulation, acompte et paiement : renvoyer aux CGV, sans les détailler.)`;
 }

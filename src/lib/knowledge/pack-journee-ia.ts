@@ -103,6 +103,11 @@ const TOUR_FRANCE_IA = /tour\s+(?:de\s+)?france\s+ia/i;
 const MONTANT_SEUIL_DEDUCTION = /^5[\s\u00a0\u202f]?000(?:[.,]00)?$/;
 /** Le seuil de la règle unique de remboursement : 10 000 (jamais un multiple du prix). */
 const SEUIL_REMBOURSEMENT_RE = /(?<![\d])10[\s\u00a0\u202f.]?000(?![\d])/;
+/**
+ * Prix outre-mer / étranger (décision du 13/12/2026) : admis seulement dans une phrase qui le
+ * rattache aux CGV, article 47.5 (fiche interne GEO-075), jamais ailleurs.
+ */
+const MONTANT_OUTRE_MER = /^1[\s\u00a0\u202f]?690(?:[.,]00)?$/;
 const MONTANT_SEUIL_REMBOURSEMENT = /^10[\s\u00a0\u202f]?000(?:[.,]00)?$/;
 const SEUIL_EUROS_RE = /10[\s\u00a0\u202f.]?000(?:[.,]00)?\s?(?:€|euros?|eur)(?![\p{L}\d])/giu;
 const GAINS_IDENTIFIES = /gains?\s+identifi[ée]s?/i;
@@ -193,7 +198,11 @@ function reglesDuPack(texte: string): string[] {
         MONTANT_SEUIL_REMBOURSEMENT.test(nombre) &&
         GAINS_IDENTIFIES.test(phrase) &&
         /rembours/i.test(phrase);
-      if (!deduction && !remboursement) {
+      const outreMer =
+        MONTANT_OUTRE_MER.test(nombre) &&
+        /outre-mer/i.test(phrase) &&
+        /article 47\.5/i.test(phrase);
+      if (!deduction && !remboursement && !outreMer) {
         raisons.push(`prix non autorisé : « ${m[0]} »`);
         continue;
       }

@@ -653,10 +653,10 @@ describe("pack final du 25/11/2026 — tout passe la porte", () => {
   const FINAL = join(process.cwd(), "docs/knowledge/pack-journee-ia-2026-11-25/Base_RAG.jsonl");
   const lignes = lignesDepuisJsonl(readFileSync(FINAL, "utf-8"));
   const rapport = analyserPack(lignes);
-  it("58 fiches, 0 rejet", () => {
-    expect(lignes).toHaveLength(58);
+  it("59 fiches, 0 rejet", () => {
+    expect(lignes).toHaveLength(59);
     expect(rapport.rejets).toEqual([]);
-    expect(rapport.aImporter).toHaveLength(58);
+    expect(rapport.aImporter).toHaveLength(59);
   });
   it("aucune fiche retirée n’est exportée", () => {
     const ids = new Set(lignes.map((l) => l.id));
