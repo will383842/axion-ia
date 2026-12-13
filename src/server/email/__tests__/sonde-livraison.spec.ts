@@ -107,10 +107,6 @@ function prismaMemoire() {
         m.set(a.where.key, a.update.value);
         return {};
       }),
-      deleteMany: vi.fn(async (a: { where: { key: string } }) => {
-        m.delete(a.where.key);
-        return { count: 1 };
-      }),
     },
   };
 }
@@ -184,7 +180,7 @@ describe("passerSondeLivraison", () => {
     const dernier = await lireDerniereSonde();
     expect(dernier?.etat).toBe("recu");
     expect(dernier?.verdict?.ok).toBe(true);
-    expect(base.store.has(CLE_ETAT)).toBe(false);
+    expect(base.store.get(CLE_ETAT)).toEqual({ vide: true });
     expect(h.alertes).toEqual([]);
 
     const t2 = new Date(T0.getTime() + 20 * 60_000);

@@ -314,7 +314,12 @@ async function conclure(
     { jour, finLe: maintenant.toISOString(), etat, verdict },
     "Sonde de livraison : dernier résultat (affiché sur l'écran des e-mails envoyés).",
   );
-  await prisma.setting.deleteMany({ where: { key: CLE_ETAT } });
+  await viderEtat();
+}
+
+/** Neutralise l'état « en attente » (valeur vide, ligne gardée) : `lireEtat` la lit comme « rien en cours ». */
+async function viderEtat(): Promise<void> {
+  await ecrireValeur(CLE_ETAT, { vide: true }, "Sonde de livraison : aucun message en attente.");
 }
 
 async function chercher(
@@ -360,7 +365,7 @@ async function chercher(
   }
   if (perimee) {
     // État de la veille et boîte illisible : on l'abandonne sans verdict pour ne pas bloquer le jour.
-    await prisma.setting.deleteMany({ where: { key: CLE_ETAT } });
+    await viderEtat();
     console.warn("[sonde-livraison] sonde de la veille abandonnée (boîte illisible).");
   }
   return { action: "en-attente" };
