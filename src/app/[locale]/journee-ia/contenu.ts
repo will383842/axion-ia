@@ -60,7 +60,7 @@ export const CONTENU = {
       "La Journée IA, dans vos locaux : nous regardons comment vous travaillez, puis nous chiffrons vos gains.",
     // Mots mis en terracotta dans le titre.
     titreAccent: "puis nous chiffrons vos gains.",
-    phrase: `La Journée IA est une journée sur place, dans vos locaux, partout en France, outre-mer compris, et pour les entreprises françaises à l’étranger, en français ou en anglais. Le matin, nous regardons comment votre entreprise tourne vraiment et repérons vos plus gros gains. L’après-midi, nous formons vos équipes sur leurs vraies tâches. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`,
+    phrase: `La Journée IA est une journée sur place, dans vos locaux, partout en France, en français ou en anglais. Le matin, nous regardons comment votre entreprise tourne vraiment et repérons vos plus gros gains. L’après-midi, nous formons vos équipes sur leurs vraies tâches. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`,
     cta: LIBELLE_CTA,
     lienDecide: "Déjà décidé\u202f? Fixons la date ensemble",
     microTexte: "Diagnostic IA gratuit et facultatif · en visio ou par téléphone · sans engagement",
@@ -378,7 +378,7 @@ export const CONTENU = {
       liens: [{ href: "/implantations", libelle: "Voir où nous intervenons" }],
       question: "Où intervenez-vous\u202f?",
       reponse:
-        "Oui. La Journée IA se déroule dans vos locaux, partout en France, outre-mer compris, et pour les entreprises françaises à l’étranger, en français ou en anglais\u202f: l’audit du matin, service par service, puis la formation de l’après-midi sur vos propres tâches. La date est fixée avec vous pendant l’appel. Voir où nous intervenons.",
+        "Oui. La Journée IA se déroule dans vos locaux, partout en France, en français ou en anglais\u202f: l’audit du matin, service par service, puis la formation de l’après-midi sur vos propres tâches. La date est fixée avec vous pendant l’appel. Voir où nous intervenons.",
     },
   ],
   rendezVous: {

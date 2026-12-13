@@ -129,7 +129,7 @@ describe("buildJourneeIaServiceJsonLd : le nœud partagé", () => {
     expect(noeud.availableChannel).toStrictEqual([
       {
         "@type": "ServiceChannel",
-        name: "Dans les locaux du client, partout en France, outre-mer compris, et pour les entreprises françaises à l’étranger",
+        name: "Dans les locaux du client, partout en France",
       },
     ]);
     expect(noeud.areaServed).toStrictEqual([{ "@type": "Country", name: "France" }]);

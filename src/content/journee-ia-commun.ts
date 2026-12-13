@@ -13,16 +13,14 @@
 import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
 
 /** Zone d'intervention et langues, écrites partout de la même façon (décision du 13/12/2026). */
-export const ZONE_LANGUES_JOURNEE_IA =
-  "partout en France, outre-mer compris, et pour les entreprises françaises à l’étranger ; en français ou en anglais";
+export const ZONE_LANGUES_JOURNEE_IA = "partout en France ; en français ou en anglais";
 
 /** Le public visé, écrit partout de la même façon (décision du 13/12/2026). */
 export const CIBLE_PUBLIQUE = "entreprises, associations et collectivités";
 
 /** Pendant anglais de `CIBLE_PUBLIQUE` et de la zone (descriptions anglaises). */
 const CIBLE_PUBLIC_EN = "businesses, non-profits and public bodies";
-const ZONE_EN =
-  "across France, overseas territories included, and for French companies abroad; in French or English";
+const ZONE_EN = "across France; in French or English";
 
 /** Le jeton que les textes portent à la place du prix de la journée. */
 export const JETON_PRIX = "{{PRIX}}";
