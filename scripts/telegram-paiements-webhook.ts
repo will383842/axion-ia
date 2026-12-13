@@ -7,7 +7,9 @@
  *     ... --purger  # avec la pose ou avec --retirer : jette aussi les mises à jour en attente
  *                   # (par défaut, drop_pending_updates vaut false : rien n'est perdu)
  *
- * À lancer À LA MAIN. Variables lues :
+ * À lancer À LA MAIN, et SEULEMENT APRÈS la mise en ligne de la route /api/telegram/paiements :
+ * poser le webhook avant, c'est faire répondre 404 à Telegram, qui réessaie puis abandonne.
+ * Variables lues :
  *   - TELEGRAM_PAIEMENTS_BOT_TOKEN (obligatoire, la seule variable de jeton lue : jamais le bot principal) ;
  *   - TELEGRAM_PAIEMENTS_WEBHOOK_SECRET (obligatoire pour poser le webhook) ;
  *   - SITE_URL, sinon NEXT_PUBLIC_SITE_URL (https obligatoire pour poser le webhook).
@@ -38,6 +40,9 @@ function echec(message: string): never {
 if (modeInfo && modeRetirer) echec("--info et --retirer s'excluent.");
 if (modeInfo && purger) echec("--info et --purger s'excluent.");
 if (!jeton) echec("TELEGRAM_PAIEMENTS_BOT_TOKEN est absent : rien n'est fait.");
+if (jeton === process.env.TELEGRAM_BOT_TOKEN?.trim()) {
+  echec("TELEGRAM_PAIEMENTS_BOT_TOKEN est identique au jeton du bot principal : rien n'est fait.");
+}
 
 async function appeler(methode: string, corps?: Record<string, unknown>): Promise<unknown> {
   try {
