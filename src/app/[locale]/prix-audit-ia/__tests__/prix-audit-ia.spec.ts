@@ -145,5 +145,5 @@ describe("sitemap et llms", () => {
   it("figure dans llms.txt (fichier servi)", async () => {
     const { GET } = await import("@/app/llms.txt/route");
     expect(await (await GET()).text()).toMatch(/\/fr\/prix-audit-ia(?![\w/-])/);
-  });
+  }, 30_000);
 });

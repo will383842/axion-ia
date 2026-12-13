@@ -11,6 +11,7 @@ vi.mock("@/server/actions/content-gen/pilotage", () => ({
   chargerIndexationSeo: async () => null,
   chargerSitemapsSeo: async () => null,
   chargerAujourdhui: async () => null,
+  chargerProspectsObjectifs: async () => null,
 }));
 
 vi.mock("@/server/actions/content-gen/prospects", () => ({
@@ -21,6 +22,9 @@ vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   validerPropositionSeo: async () => {},
   refuserPropositionSeo: async () => {},
   annulerEnMesureSeo: async () => {},
+}));
+vi.mock("@/server/actions/content-gen/pilotage-ia-generative", () => ({
+  deposerIaGenerative: async () => {},
 }));
 vi.mock("@/server/actions/content-gen/pilotage-lecture-mensuelle", () => ({
   deposerLectureMensuelleSeo: async () => {},

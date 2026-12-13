@@ -12,7 +12,9 @@
  *    gain garanti, pas de Grenoble, « Williams » et jamais « Will ».
  *
  * Doctrine du site au 25/11/2026 (`journee-ia-commun.ts`, CGV art. 47.7 et 47.10), seule
- * exception à « aucun montant autre que 1 490 € HT » et à « aucun remboursement » :
+ * exception à « aucun montant autre que 1 490 € HT » et à « aucun remboursement » (la fiche
+ * interne GEO-075 est la seule autorisée à citer le prix outre-mer / étranger, 1 690 € HT,
+ * avec « outre-mer » et « article 47.5 » dans la même phrase) :
  *  - le remboursement : si les GAINS IDENTIFIÉS n'atteignent pas 10 000 € HT par an (règle unique,
  *    `REGLE_REMBOURSEMENT`), journée remboursée sur demande écrite ; aucun autre montant (4 470 € est rejeté) ; jamais une promesse de gain obtenu.
  *    D03 révisée le 26/11/2026 : UNE fiche « garantie » conforme au texte encadré ci-dessous est
@@ -103,6 +105,11 @@ const TOUR_FRANCE_IA = /tour\s+(?:de\s+)?france\s+ia/i;
 const MONTANT_SEUIL_DEDUCTION = /^5[\s\u00a0\u202f]?000(?:[.,]00)?$/;
 /** Le seuil de la règle unique de remboursement : 10 000 (jamais un multiple du prix). */
 const SEUIL_REMBOURSEMENT_RE = /(?<![\d])10[\s\u00a0\u202f.]?000(?![\d])/;
+/**
+ * Prix outre-mer / étranger (décision du 13/12/2026) : admis seulement dans une phrase qui le
+ * rattache aux CGV, article 47.5 (fiche interne GEO-075), jamais ailleurs.
+ */
+const MONTANT_OUTRE_MER = /^1[\s\u00a0\u202f]?690(?:[.,]00)?$/;
 const MONTANT_SEUIL_REMBOURSEMENT = /^10[\s\u00a0\u202f]?000(?:[.,]00)?$/;
 const SEUIL_EUROS_RE = /10[\s\u00a0\u202f.]?000(?:[.,]00)?\s?(?:€|euros?|eur)(?![\p{L}\d])/giu;
 const GAINS_IDENTIFIES = /gains?\s+identifi[ée]s?/i;
@@ -193,7 +200,11 @@ function reglesDuPack(texte: string): string[] {
         MONTANT_SEUIL_REMBOURSEMENT.test(nombre) &&
         GAINS_IDENTIFIES.test(phrase) &&
         /rembours/i.test(phrase);
-      if (!deduction && !remboursement) {
+      const outreMer =
+        MONTANT_OUTRE_MER.test(nombre) &&
+        /outre-mer/i.test(phrase) &&
+        /article 47\.5/i.test(phrase);
+      if (!deduction && !remboursement && !outreMer) {
         raisons.push(`prix non autorisé : « ${m[0]} »`);
         continue;
       }
@@ -233,7 +244,11 @@ function reglesDuPack(texte: string): string[] {
     )
   )
     raisons.push("formule « Aucun gain garanti » interdite");
-  if (DEPLACEMENT_ET_ANNEXES.test(texte) || presenceLocale(texte) || REGION_AURA.test(texte))
+  // Exemption étroite : la parenthèse exacte de la règle de déduction et « micro-forfait » (Bras droit IA).
+  const texteLieu = texte
+    .replace(/\(hors abonnements, h[ée]bergement et maintenance\)/giu, " ")
+    .replace(/micro-forfait de crédits d[’']IA/giu, " ");
+  if (DEPLACEMENT_ET_ANNEXES.test(texteLieu) || presenceLocale(texte) || REGION_AURA.test(texte))
     raisons.push(
       "lieu : seule formule admise « dans vos locaux, partout en France » (frais, distance, hébergement, repas, région : CGV)",
     );

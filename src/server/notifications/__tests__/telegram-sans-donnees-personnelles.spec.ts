@@ -28,7 +28,7 @@
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { describe, it, expect } from "vitest";
-import { formatNotificationPlain } from "../format";
+import { formatNotificationPlain, lignesContactReplied } from "../format";
 import { formatNotificationClient, type EvenementClient } from "../format-clients";
 import {
   aDetailComplet,
@@ -380,6 +380,51 @@ describe("Telegram (hub) — aucune coordonnée ni texte saisi, quelle que soit 
     for (const category of AVEC_FICHE) {
       expect(rendu(category), category).toMatch(/https?:\/\/\S+\/fr\/[^/\s]+\//);
     }
+  });
+});
+
+describe("🔴 CONTACT_REPLIED — une entrée PIÈGE ne ressort ni dans le texte ni dans le payload", () => {
+  const PIEGES = [
+    "Dupont Jeanne",
+    "jeanne.dupont@exemple.fr",
+    "06 98 76 54 32",
+    "Objet piège : devis confidentiel",
+    "Extrait piège : appelez-moi demain",
+  ];
+  const piege = {
+    ...(PAYLOADS.CONTACT_REPLIED as Record<string, unknown>),
+    contactName: "Dupont Jeanne",
+    contactEmail: "jeanne.dupont@exemple.fr",
+    contactPhone: "06 98 76 54 32",
+    subject: "Objet piège : devis confidentiel",
+    excerpt: "Extrait piège : appelez-moi demain",
+  };
+
+  it("le texte (brut et MarkdownV2) ne contient aucune de ces chaînes", () => {
+    const evenement = {
+      category: "CONTACT_REPLIED",
+      payload: piege,
+    } as unknown as NotificationEvent;
+    const { text } = formatNotificationPlain(evenement, "info");
+    const brut = [text, ...lignesContactReplied(piege as never)].join("\n");
+    for (const interdit of PIEGES) {
+      expect(brut, `« ${interdit} »`).not.toContain(interdit);
+    }
+    for (const fragment of ["Dupont", "Jeanne", "jeanne.", "exemple.fr", "98 76", "confidentiel"]) {
+      expect(brut, `« ${fragment} »`).not.toContain(fragment);
+    }
+  });
+
+  it("le payload généré (hors entrée piège) ne porte aucune de ces chaînes", () => {
+    const propre = JSON.stringify(PAYLOADS.CONTACT_REPLIED);
+    for (const interdit of PIEGES) expect(propre).not.toContain(interdit);
+    expect(Object.keys(PAYLOADS.CONTACT_REPLIED).sort()).toEqual([
+      "etat",
+      "receivedAt",
+      "recueLe",
+      "submissionId",
+      "typeDemande",
+    ]);
   });
 });
 

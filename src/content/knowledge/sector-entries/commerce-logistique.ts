@@ -235,7 +235,7 @@ Axion-IA intervient typiquement sur : (1) audit de la maturité data de la maiso
 - **POC et implémentation** : un POC de prévision de la demande sur des données structurées propres se réalise en 4 à 6 semaines ; un déploiement de computer vision qualité sur une ligne de production inclut l'intégration SCADA/MES.
 - **Run et maintenance** : selon le niveau de supervision requis (monitoring des modèles, réentraînement périodique, support tier 2).
 
-Chez Axion-IA, chaque phase est **sur devis** : parlons-en lors du rendez-vous gratuit de 45 minutes, qui sert à cadrer le périmètre et la mesure du ROI attendu. Des dispositifs de financement public (France 2030 via Bpifrance, crédit d'impôt innovation CII, aides régionales) peuvent couvrir 30 à 50 % de l'investissement initial.
+Chez Axion-IA, chaque phase est **sur devis** : parlons-en lors d'un premier échange gratuit et sans engagement, qui sert à cadrer le périmètre et la mesure du ROI attendu. Des dispositifs de financement public (France 2030 via Bpifrance, crédit d'impôt innovation CII, aides régionales) peuvent couvrir 30 à 50 % de l'investissement initial.
 
 ---
 

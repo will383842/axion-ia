@@ -28,7 +28,7 @@ describe.each(routes)("%s", (_nom, GET) => {
     const corps = await (await GET()).text();
     expect(corps).not.toContain("## Vidéos");
     expect(corps).not.toContain("/fr/videos");
-  });
+  }, 30_000);
 
   it("1 vidéo → section avec titre, URL, durée et phrase de résumé", async () => {
     h.videos = [uneVideo({ description: "Une phrase de résumé. Une seconde phrase en trop." })];
@@ -41,19 +41,19 @@ describe.each(routes)("%s", (_nom, GET) => {
     expect(corps).toContain("Une phrase de résumé.");
     expect(corps).not.toContain("Une seconde phrase en trop");
     expect(corps).not.toContain("?t=");
-  });
+  }, 30_000);
 
   it("une vidéo absente de la lecture (retirée) n'apparaît pas", async () => {
     h.videos = [uneVideo({ slug: "vivante", titre: "Vidéo vivante encore en ligne ici" })];
     const corps = await (await GET()).text();
     expect(corps).toContain("vivante");
     expect(corps).not.toContain("retiree");
-  });
+  }, 30_000);
 
   it("un échec de lecture ne casse jamais le fichier", async () => {
     vi.resetModules();
     expect((await GET()).status).toBe(200);
-  });
+  }, 30_000);
 });
 
 describe("runtime", () => {

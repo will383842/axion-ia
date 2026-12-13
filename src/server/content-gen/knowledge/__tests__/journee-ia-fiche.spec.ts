@@ -77,9 +77,10 @@ describe("fiche Journée IA", () => {
       "le déplacement est inclus",
       "journée annulée",
       "Frais kilométriques.",
+      "1 690 € HT en outre-mer",
     ];
     for (const t of fautifs) expect(trouveInterdits(t).length, t).toBeGreaterThan(0);
-    expect(INTERDITS_JOURNEE_IA).toHaveLength(10);
+    expect(INTERDITS_JOURNEE_IA).toHaveLength(11);
   });
 
   it("la consigne ne s'active que si le sujet touche la Journée IA", () => {

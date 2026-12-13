@@ -53,6 +53,12 @@ describe("cgv-archives", () => {
     expect(sha).toBe("f4d393741b5bb673caf5efabcfa1dca604ac3f1d6e6b00a27d9bb0cfbb614412");
     expect(texteArchiveCgv("2026-12-05")?.libelle).toBe("5 décembre 2026");
   });
+  it("la version 2026-12-11 est archivée à l'identique (texte avant le prix outre-mer)", () => {
+    const fr = CGV_ARCHIVES["2026-12-11"].fr;
+    const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
+    expect(sha).toBe("53479e76d1b4c79299f047bbaab1ade8b7531369cc43a7f92cb20a4a2aabc8d4");
+    expect(texteArchiveCgv("2026-12-11")?.libelle).toBe("11 décembre 2026");
+  });
   it("texteArchiveCgv rend le libellé de la version 2026-11-19", () => {
     expect(texteArchiveCgv("2026-11-19")?.libelle).toBe("19 novembre 2026");
   });

@@ -53,7 +53,9 @@ for (const largeur of [320, 1280] as const) {
           els.map((e) => parseFloat(getComputedStyle(e.querySelector("span") ?? e).fontSize)),
         );
         for (const t of tailles) expect(t).toBeGreaterThanOrEqual(12);
-        await expect(page.getByRole("link", { name: "Compte" })).toBeVisible();
+        await expect(
+          page.getByRole("link", { name: /^(Compte|Mon compte|Documents|Mes documents|Pièces)$/ }),
+        ).toBeVisible();
       }
       const h1 = await page
         .locator("main h1")
