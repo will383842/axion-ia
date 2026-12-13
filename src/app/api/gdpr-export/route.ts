@@ -658,7 +658,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   );
   const reponsesRecues = exporterReponsesRecues(reponsesRecuesLues, lookupHash);
   avertissements.push(...reponsesRecues.avertissements);
-  const reponsesEnvoyees = exporterReponsesEnvoyees(
+  const reponsesEnvoyeesLues =
     idsFiches.length > 0
       ? await ouAvertir(
           "reponsesEnvoyees",
@@ -680,8 +680,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             },
           }),
         )
-      : [],
-  );
+      : [];
+  const reponsesEnvoyees = exporterReponsesEnvoyees(reponsesEnvoyeesLues, lookupHash);
+  avertissements.push(...reponsesEnvoyees.avertissements);
 
   return NextResponse.json({
     ok: true,
@@ -731,7 +732,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
      */
     reponsesRecues: reponsesRecues.reponses,
     /** Les réponses que nous vous avons envoyées depuis la console : date, objet, texte, état. */
-    reponsesEnvoyees,
+    reponsesEnvoyees: reponsesEnvoyees.reponses,
     candidatures: candidatures.candidatures,
     /** Demandes de tournage de podcast deposees via le formulaire public. */
     podcast: podcast.demandes,

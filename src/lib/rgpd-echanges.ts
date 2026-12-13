@@ -11,6 +11,7 @@
 // l'export : le corps est rendu `null` et un avertissement l'explique, sans
 // jamais citer le message d'erreur technique.
 import { decryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 export type ReponseEnvoyeeLue = {
   repliedAt: Date;
@@ -40,15 +41,18 @@ export type ReponseRecueLue = {
 export type ReponseEnvoyeeExportee = {
   ecritLe: Date;
   envoyeLe: Date | null;
-  adresseDestinataire: string;
-  objet: string;
-  texte: string;
+  /** `null` si le message est parti à une autre adresse que la vôtre, ou si elle est illisible. */
+  adresseDestinataire: string | null;
+  objet: string | null;
+  texte: string | null;
   etat: string;
   echecLe: Date | null;
   livraisonEvenement: string | null;
   livraisonLe: Date | null;
   livraisonMotif: string | null;
   noteInterne: string | null;
+  /** Présente seulement si le message est parti à une autre adresse que la vôtre. */
+  mention?: string;
 };
 
 export type ReponseRecueExportee = {
@@ -67,6 +71,13 @@ export type ReponseRecueExportee = {
 };
 
 export const MENTION_AUTRE_ADRESSE = "réponse d'une autre adresse rattachée à votre demande";
+
+export const MENTION_ENVOI_AUTRE_ADRESSE =
+  "message envoyé à une autre adresse rattachée à votre demande";
+
+const AVERTISSEMENT_ENVOI_AUTRE_ADRESSE =
+  "reponsesEnvoyees : un ou plusieurs messages sont partis à une autre adresse que la vôtre, rattachée à votre demande, " +
+  "ou leur destinataire est illisible ; leur contenu n'est pas rendu ici. Écrivez à contact@axion-ia.com pour une vérification manuelle.";
 
 const AVERTISSEMENT_AUTRE_ADRESSE =
   "reponsesRecues : une ou plusieurs réponses viennent d'une autre adresse que la vôtre, rattachées à votre demande ; " +
@@ -89,20 +100,49 @@ function lireTexte(chiffre: string | null): { texte: string | null; illisible: b
 
 export function exporterReponsesEnvoyees(
   lignes: readonly ReponseEnvoyeeLue[],
-): ReponseEnvoyeeExportee[] {
-  return lignes.map((r) => ({
-    ecritLe: r.repliedAt,
-    envoyeLe: r.sentAt,
-    adresseDestinataire: r.toEmail,
-    objet: r.subject,
-    texte: r.bodyText,
-    etat: r.deliveryStatus,
-    echecLe: r.failedAt,
-    livraisonEvenement: r.livraisonEvenement,
-    livraisonLe: r.livraisonLe,
-    livraisonMotif: r.livraisonMotif,
-    noteInterne: r.internalNote,
-  }));
+  lookupHash: string | null,
+): { reponses: ReponseEnvoyeeExportee[]; avertissements: string[] } {
+  let autreAdresse = false;
+  const reponses = lignes.map((r): ReponseEnvoyeeExportee => {
+    // `toEmail` est chiffré au repos. Si l'adresse n'est pas celle de la
+    // personne (renvoi à une autre adresse), indéchiffrable ou si l'empreinte
+    // de la personne manque : on ne rend ni adresse, ni objet, ni texte.
+    const adresse = lireTexte(r.toEmail).texte;
+    if (lookupHash == null || adresse == null || hashEmailForLookup(adresse) !== lookupHash) {
+      autreAdresse = true;
+      return {
+        ecritLe: r.repliedAt,
+        envoyeLe: r.sentAt,
+        adresseDestinataire: null,
+        objet: null,
+        texte: null,
+        etat: r.deliveryStatus,
+        echecLe: r.failedAt,
+        livraisonEvenement: null,
+        livraisonLe: null,
+        livraisonMotif: null,
+        noteInterne: null,
+        mention: MENTION_ENVOI_AUTRE_ADRESSE,
+      };
+    }
+    return {
+      ecritLe: r.repliedAt,
+      envoyeLe: r.sentAt,
+      adresseDestinataire: adresse,
+      objet: r.subject,
+      texte: r.bodyText,
+      etat: r.deliveryStatus,
+      echecLe: r.failedAt,
+      livraisonEvenement: r.livraisonEvenement,
+      livraisonLe: r.livraisonLe,
+      livraisonMotif: r.livraisonMotif,
+      noteInterne:
+        r.internalNote != null && /autre adresse/i.test(r.internalNote)
+          ? MENTION_ENVOI_AUTRE_ADRESSE
+          : r.internalNote,
+    };
+  });
+  return { reponses, avertissements: autreAdresse ? [AVERTISSEMENT_ENVOI_AUTRE_ADRESSE] : [] };
 }
 
 export function exporterReponsesRecues(

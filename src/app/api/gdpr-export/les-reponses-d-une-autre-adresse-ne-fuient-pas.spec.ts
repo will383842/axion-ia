@@ -8,6 +8,19 @@ import { encryptPii } from "@/lib/pii-crypto";
 
 const date = new Date("2026-01-02T10:00:00.000Z");
 const lectures: { reponsesRecuesWhere?: unknown; envoyeesSelect?: Record<string, boolean> } = {};
+const ligneEnvoyee = (toEmail: string, subject: string, bodyText: string) => ({
+  repliedAt: date,
+  sentAt: date,
+  toEmail,
+  subject,
+  bodyText,
+  deliveryStatus: "sent",
+  failedAt: null,
+  internalNote: null,
+  livraisonEvenement: null,
+  livraisonLe: null,
+  livraisonMotif: null,
+});
 
 vi.mock("@/lib/redis", () => ({ redis: { set: async () => "OK" } }));
 vi.mock("@/lib/gdpr-token", () => ({
@@ -51,7 +64,21 @@ const parModele: Record<string, Record<string, (a: never) => unknown>> = {
   submissionReply: {
     findMany: async (a: never) => {
       lectures.envoyeesSelect = (a as { select: Record<string, boolean> }).select;
-      return [];
+      return [
+        ligneEnvoyee(
+          encryptPii("a@b.fr"),
+          "Objet envoyé à la personne",
+          "texte envoyé à la personne",
+        ),
+        {
+          ...ligneEnvoyee(
+            encryptPii("tiers@b.fr"),
+            "Objet envoyé au tiers",
+            "texte envoyé au tiers",
+          ),
+          internalNote: "Renvoi d'une réponse précédente, à une autre adresse.",
+        },
+      ];
     },
   },
 };
@@ -85,15 +112,19 @@ afterEach(() => {
   else process.env["PII_ENCRYPTION_KEY"] = ORIGINE;
 });
 
+async function exporter() {
+  const res = await POST(
+    new Request("http://x/api/gdpr-export", {
+      method: "POST",
+      body: JSON.stringify({ email: "a@b.fr", token: "t".repeat(30) }),
+    }) as never,
+  );
+  return res.json();
+}
+
 describe("export RGPD — réponses reçues d'une autre adresse", () => {
   it("ne rend le contenu que de la réponse venue de l'adresse de la personne", async () => {
-    const res = await POST(
-      new Request("http://x/api/gdpr-export", {
-        method: "POST",
-        body: JSON.stringify({ email: "a@b.fr", token: "t".repeat(30) }),
-      }) as never,
-    );
-    const json = await res.json();
+    const json = await exporter();
     const corps = JSON.stringify(json);
     expect(json.reponsesRecues).toHaveLength(2);
     expect(json.reponsesRecues[0]).toMatchObject({
@@ -114,8 +145,30 @@ describe("export RGPD — réponses reçues d'une autre adresse", () => {
     expect(JSON.stringify(lectures.reponsesRecuesWhere)).toContain("hash:a@b.fr");
   });
 
-  it("lit les champs de livraison des réponses envoyées", () => {
-    // Appelé par la requête ci-dessus : le select de la route est enregistré.
+  it("réponses envoyées : rien ne part vers un message adressé à un tiers", async () => {
+    const json = await exporter();
+    const corps = JSON.stringify(json);
+    expect(json.reponsesEnvoyees).toHaveLength(2);
+    expect(json.reponsesEnvoyees[0]).toMatchObject({
+      adresseDestinataire: "a@b.fr",
+      objet: "Objet envoyé à la personne",
+      texte: "texte envoyé à la personne",
+    });
+    expect(json.reponsesEnvoyees[1]).toMatchObject({
+      adresseDestinataire: null,
+      objet: null,
+      texte: null,
+      noteInterne: null,
+      mention: "message envoyé à une autre adresse rattachée à votre demande",
+    });
+    expect(corps).not.toContain("tiers@b.fr");
+    expect(corps).not.toContain("au tiers");
+    expect(corps).not.toContain("enc:");
+    expect(JSON.stringify(json.avertissements)).toContain("reponsesEnvoyees");
+  });
+
+  it("lit les champs de livraison des réponses envoyées", async () => {
+    await exporter();
     expect(lectures.envoyeesSelect).toMatchObject({
       toEmail: true,
       livraisonEvenement: true,

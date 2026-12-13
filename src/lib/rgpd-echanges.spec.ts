@@ -7,10 +7,12 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { encryptPii } from "@/lib/pii-crypto";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 import {
   exporterReponsesEnvoyees,
   exporterReponsesRecues,
   MENTION_AUTRE_ADRESSE,
+  MENTION_ENVOI_AUTRE_ADRESSE,
 } from "./rgpd-echanges";
 
 const CLE = "b".repeat(64);
@@ -97,24 +99,30 @@ describe("export RGPD — réponses reçues", () => {
   });
 });
 
+const envoyee = (toEmail: string | null, internalNote: string | null = null) => ({
+  repliedAt: date,
+  sentAt: date,
+  toEmail: toEmail as string,
+  subject: "Objet",
+  bodyText: "Texte envoyé",
+  deliveryStatus: "sent",
+  failedAt: null,
+  internalNote,
+  livraisonEvenement: "rebond-mou",
+  livraisonLe: date,
+  livraisonMotif: "boîte pleine",
+});
+
 describe("export RGPD — réponses envoyées", () => {
-  it("rend objet, texte, dates, état et note, sans le HTML", () => {
-    const sorties = exporterReponsesEnvoyees([
-      {
-        repliedAt: date,
-        sentAt: date,
-        toEmail: "a@exemple.fr",
-        subject: "Objet",
-        bodyText: "Texte envoyé",
-        deliveryStatus: "sent",
-        failedAt: null,
-        internalNote: null,
-        livraisonEvenement: "rebond-mou",
-        livraisonLe: date,
-        livraisonMotif: "boîte pleine",
-      },
-    ]);
-    expect(sorties[0]).toEqual({
+  const h = hashEmailForLookup("a@exemple.fr");
+
+  it("déchiffre l'adresse et rend objet, texte, dates, état et note, sans le HTML", () => {
+    const { reponses, avertissements } = exporterReponsesEnvoyees(
+      [envoyee(encryptPii("a@exemple.fr"))],
+      h,
+    );
+    expect(avertissements).toEqual([]);
+    expect(reponses[0]).toEqual({
       ecritLe: date,
       envoyeLe: date,
       adresseDestinataire: "a@exemple.fr",
@@ -127,5 +135,39 @@ describe("export RGPD — réponses envoyées", () => {
       livraisonMotif: "boîte pleine",
       noteInterne: null,
     });
+    expect(JSON.stringify(reponses)).not.toContain("enc:");
+  });
+
+  it("autre adresse, illisible ou empreinte absente : ni adresse, ni objet, ni texte", () => {
+    for (const [ligne, hash] of [
+      [envoyee(encryptPii("tiers@exemple.fr")), h],
+      [envoyee("enc:v1:abime"), h],
+      [envoyee(null), h],
+      [envoyee(encryptPii("a@exemple.fr")), null],
+    ] as const) {
+      const { reponses, avertissements } = exporterReponsesEnvoyees([ligne], hash);
+      expect(reponses[0]).toMatchObject({
+        adresseDestinataire: null,
+        objet: null,
+        texte: null,
+        noteInterne: null,
+        mention: MENTION_ENVOI_AUTRE_ADRESSE,
+      });
+      expect(JSON.stringify(reponses)).not.toContain("tiers@");
+      expect(avertissements.join()).toContain("contact@axion-ia.com");
+    }
+  });
+
+  it("n'exporte pas la note « Renvoi … à une autre adresse »", () => {
+    const { reponses } = exporterReponsesEnvoyees(
+      [
+        envoyee(
+          encryptPii("a@exemple.fr"),
+          "Renvoi d'une réponse précédente, à une autre adresse.",
+        ),
+      ],
+      h,
+    );
+    expect(reponses[0]?.noteInterne).toBe(MENTION_ENVOI_AUTRE_ADRESSE);
   });
 });
