@@ -25,9 +25,11 @@ import {
   CONDITION_GARANTIE,
   DESCRIPTION_ENTITE_FR,
   GARANTIE_PHRASE,
+  ZONE_LANGUES_JOURNEE_IA,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
-import { EFFECTIF_CIBLE, OFFRE_JOURNEE_IA } from "@/content/offre";
+import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
+import { OFFRE_JOURNEE_IA } from "@/content/offre";
 import { FOUNDER } from "@/lib/brand";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { COORDONNEES_PUBLIQUES, IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
@@ -37,7 +39,7 @@ import { COORDONNEES_PUBLIQUES, IDENTITE_LEGALE } from "@/lib/identite-legale-ss
  * toute PR qui change un texte servi par `llms.txt` ou `llms-full.txt`. Volontairement sans
  * test « moins de N jours » : il rougirait tout seul un jour, sans faute de personne.
  */
-export const DATE_MISE_A_JOUR_LLMS = "2026-12-04";
+export const DATE_MISE_A_JOUR_LLMS = "2026-12-13";
 
 /** « 20/11/2026 » */
 export function dateFr(iso: string): string {
@@ -126,10 +128,9 @@ export function anglaisServi(): boolean {
 /** Accessibilité : l'objectif, et le fait qu'aucun audit n'a encore eu lieu. */
 export const ACCESSIBILITE_LLMS = "objectif WCAG 2.2 AA, pas encore audité.";
 
-/** Le rendez-vous gratuit, en une ligne : « gratuit, 45 minutes, en visio ou par téléphone, sans engagement ». */
+/** Le rendez-vous gratuit, en une ligne : « gratuit, en visio ou par téléphone, sans engagement ». */
 export function rendezVousLlms(): string {
-  const rdv = OFFRE_JOURNEE_IA.rendezVous;
-  return `gratuit, ${rdv.dureeMinutes} minutes, en visio ou par téléphone, sans engagement`;
+  return "gratuit, en visio ou par téléphone, sans engagement";
 }
 
 /** L'adresse absolue de la fiche du fondateur, sur le domaine servi. */
@@ -143,10 +144,11 @@ export function faitsClesLlms(siteUrl: string): string[] {
   return [
     `Nom : Axion-IA.com (${RAISON_SOCIALE_LLMS}). Site officiel : ${siteUrl}. À ne pas confondre avec axionai.fr, site distinct, sans lien avec Axion-IA.com.`,
     `Qui : une start-up française, société par actions simplifiée fondée en 2026 par ${FOUNDER.fullName}, son dirigeant. Ses collaborateurs interviennent dans les locaux des entreprises.`,
-    `Pour qui : les TPE et les PME. L’audit vaut pour les entreprises ${EFFECTIF_CIBLE} ; seule la formation de l’après-midi de la Journée IA est limitée : jusqu’à 15 personnes.`,
-    "Où : partout en France, outre-mer compris, dans les locaux de l’entreprise.",
+    "Pour qui : les entreprises, associations et collectivités, de toute taille et de tous les secteurs. Seule la formation de l’après-midi de la Journée IA est limitée : jusqu’à 15 personnes.",
+    `Où : dans les locaux de l’organisation, ${ZONE_LANGUES_JOURNEE_IA}.`,
     `${ceQuiChangeLlms()}`,
     "Prestations : audit, formation, implémentation, intégration aux logiciels existants, automatisation.",
+    `Outil pour nos clients : ${BRAS_DROIT_IA.ligne}`,
     `Premier pas : le ${rdv.nom}, ${rendezVousLlms()}.`,
     `Prix : la Journée IA coûte ${remplacerJetons("{{PRIX}}")}, prix unique. C’est le seul prix publié ; les autres prestations sont sur devis écrit, fixé avant de commencer.`,
     `Langue : ${languesLlms()}. Site hébergé chez ${HEBERGEMENT_LLMS}.`,
@@ -222,7 +224,7 @@ export const HORS_CANAL_LLMS = new RegExp(
     "Francfort",
     "Frankfurt",
     "Nuremberg",
-    "maintenance",
+    "(?<!hébergement et )maintenance",
     "(?:échange|appel) de cadrage",
     "\\d\\s?(?:-|à)\\s?\\d+ semaines",
     "25-40 pages",
