@@ -30,6 +30,10 @@ export const TEXTES_MA_PAGE_V2 = {
   pourquoiPage: "Pourquoi une page ?",
   reprise: (date: Date) =>
     `Vous aviez commencé le ${JOUR_PARIS.format(date)} : vos réponses sont gardées.`,
+  autoEnregistre: "Enregistré à {heure}",
+  autoEchec: "Pas encore enregistré, nouvel essai…",
+  modificationsEnAttente: "Vous avez des modifications enregistrées, pas encore envoyées.",
+  reprendreModifications: "Reprendre mes modifications",
   brouillonOk: "Vos réponses sont enregistrées. Vous pouvez revenir quand vous voulez.",
   necessaire: "nécessaire pour publier",
   necessaireLigne: "* nécessaire pour publier",

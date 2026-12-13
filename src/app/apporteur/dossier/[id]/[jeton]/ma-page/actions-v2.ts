@@ -185,13 +185,45 @@ async function photoAEnregistrer(
   return { photo: espace, reprise: espace !== null };
 }
 
-async function limiteBrouillonAtteinte(dossierId: string): Promise<boolean> {
+/**
+ * Brouillon manuel : une panne du limiteur laisse passer (jamais de réponses perdues). La préparation de la page,
+ * elle, garde « refuser » (elle écrit une fiche).
+ */
+async function limiteBrouillonAtteinte(
+  dossierId: string,
+  surPanne: "laisser-passer" | "refuser" = "laisser-passer",
+): Promise<boolean> {
   const r = await checkRateLimit(`apporteur-page-brouillon:id:${dossierId}`, {
     limit: 30,
     windowSec: 3600,
-    surPanne: "refuser",
+    surPanne,
   });
   return !r.allowed;
+}
+
+/** Limiteur propre à l'enregistrement automatique (une frappe arrêtée = un envoi) : 240 par heure. */
+async function limiteAutoAtteinte(dossierId: string): Promise<boolean> {
+  const r = await checkRateLimit(`apporteur-page-auto:${dossierId}`, {
+    limit: 240,
+    windowSec: 3600,
+    surPanne: "laisser-passer",
+  });
+  return !r.allowed;
+}
+
+const HEURE_PARIS = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  hour: "numeric",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** « 14 h 32 », heure de Paris. */
+function heureAffichee(d: Date): string {
+  const p = HEURE_PARIS.formatToParts(d);
+  const h = p.find((x) => x.type === "hour")?.value ?? "0";
+  const mn = p.find((x) => x.type === "minute")?.value ?? "00";
+  return `${h} h ${mn}`;
 }
 
 function signalerErreur(): void {
@@ -214,7 +246,8 @@ async function traiterBrouillon(fd: FormData): Promise<string> {
       photo,
     });
     if (!r.ok) return `${ctx.base}/ma-page?e=${reprise ? "photo_espace" : r.code}#groupe-photo`;
-    return `${ctx.base}/ma-page?ok=brouillon`;
+    // « Modifier mes réponses » : on reste dans le formulaire (sinon l'ancien aperçu réapparaît).
+    return `${ctx.base}/ma-page?ok=brouillon${fd.get("modifier") === "1" ? "&modifier=1" : ""}`;
   } catch {
     signalerErreur();
     return `${ctx.base}/ma-page?e=erreur`;
@@ -223,6 +256,31 @@ async function traiterBrouillon(fd: FormData): Promise<string> {
 
 export async function enregistrerBrouillonAction(fd: FormData): Promise<void> {
   redirect(await traiterBrouillon(fd));
+}
+
+/**
+ * Enregistrement AUTOMATIQUE (composant `EnregistrementAuto`) : mêmes réponses que « Enregistrer et revenir plus tard »,
+ * sans redirection. Ne lit JAMAIS la photo (ni celle du formulaire, ni celle de l'espace), ni l'accord, ni le
+ * consentement, ni l'IP : le texte seul est écrit, la photo du brouillon reste celle qui y est.
+ */
+export async function enregistrerBrouillonAutoAction(
+  fd: FormData,
+): Promise<{ ok: true; heure: string } | { ok: false }> {
+  try {
+    const { ctx } = await contexte(fd);
+    if (!ctx) return { ok: false };
+    if (await limiteAutoAtteinte(ctx.dossier.id)) return { ok: false };
+    const ancien = await lireBrouillon(ctx.dossier.id);
+    const r = await enregistrerBrouillon(ctx.dossier.id, {
+      reponses: reponsesDuFormulaire(fd, ancien?.reponses ?? {}),
+      afficherVille: fd.get("afficherVille") === "oui",
+      photo: null,
+    });
+    return r.ok ? { ok: true, heure: heureAffichee(new Date()) } : { ok: false };
+  } catch {
+    signalerErreur();
+    return { ok: false };
+  }
 }
 
 /** Codes d'erreur d'un champ refusé par le schéma v2 (jamais de contenu). */
@@ -329,7 +387,7 @@ async function traiterPreparation(fd: FormData): Promise<string> {
   const interdit = await refusEmprunt(ctx, fd, "consentement_publication");
   if (interdit) return interdit;
   try {
-    if (await limiteBrouillonAtteinte(dossier.id)) return `${base}/ma-page?e=limite`;
+    if (await limiteBrouillonAtteinte(dossier.id, "refuser")) return `${base}/ma-page?e=limite`;
     const ancien = await lireBrouillon(dossier.id);
     const reponses = reponsesDuFormulaire(fd, ancien?.reponses ?? {});
     const afficherVille = fd.get("afficherVille") === "oui";

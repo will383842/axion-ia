@@ -25,7 +25,11 @@ import {
   type Question,
 } from "@/lib/equipe/donnees/questionnaires";
 
-import { enregistrerBrouillonAction, preparerMaPageAction } from "./actions-v2";
+import {
+  enregistrerBrouillonAction,
+  enregistrerBrouillonAutoAction,
+  preparerMaPageAction,
+} from "./actions-v2";
 import { AssistantEtapes, type EtapeAssistant } from "./AssistantEtapes";
 import { BoutonCopier } from "./BoutonCopier";
 import { BoutonExemple } from "./BoutonExemple";
@@ -33,6 +37,7 @@ import { ChampPeriode } from "./ChampPeriode";
 import { ChampPhoto } from "./ChampPhoto";
 import { ChampsChoixRedaction } from "./ChampsChoixRedaction";
 import { ChampsSecteurs } from "./ChampsSecteurs";
+import { EnregistrementAuto } from "./EnregistrementAuto";
 import { ParcoursEtapes } from "./ParcoursEtapes";
 import { Picto } from "./Pictos";
 import { ReprisePhotoEspace } from "./ReprisePhotoEspace";
@@ -272,9 +277,12 @@ export function FormulaireMaPageV2({
   reprisePhoto = false,
   erreurs = [],
   choixRedaction = false,
+  modeModifier = false,
 }: {
   id: string;
   jeton: string;
+  /** « Modifier mes réponses » (`?modifier=1`) : l'enregistrement revient dans le formulaire, pas à l'ancien aperçu. */
+  modeModifier?: boolean;
   brouillon: BrouillonLu | null;
   lienExemple: string;
   /** La photo déjà déposée dans l'espace est proposée (décidé par la page, côté serveur). */
@@ -580,6 +588,7 @@ export function FormulaireMaPageV2({
     <form noValidate action={preparerMaPageAction} encType="multipart/form-data" className="mt-6">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="jeton" value={jeton} />
+      {modeModifier ? <input type="hidden" name="modifier" value="1" /> : null}
 
       <p>
         <a
@@ -607,14 +616,21 @@ export function FormulaireMaPageV2({
           faite={T.etapeFaite}
           libelleNav="Les groupes de questions"
           brouillon={
-            <button
-              type="submit"
-              formAction={enregistrerBrouillonAction}
-              formNoValidate
-              className="border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 px-6 text-[18px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid"
-            >
-              {T.boutonBrouillon}
-            </button>
+            <>
+              <button
+                type="submit"
+                formAction={enregistrerBrouillonAction}
+                formNoValidate
+                className="border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 px-6 text-[18px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid"
+              >
+                {T.boutonBrouillon}
+              </button>
+              <EnregistrementAuto
+                enregistrer={enregistrerBrouillonAutoAction}
+                enregistre={T.autoEnregistre}
+                echec={T.autoEchec}
+              />
+            </>
           }
           final={
             <>

@@ -39,6 +39,7 @@ vi.mock("@/server/equipe/page-exemple-serveur", () => ({
 vi.mock("./actions", () => ({ demanderMaPageAction: vi.fn() }));
 vi.mock("./actions-v2", () => ({
   enregistrerBrouillonAction: vi.fn(),
+  enregistrerBrouillonAutoAction: vi.fn(),
   preparerMaPageAction: vi.fn(),
   refuserMaPageAction: vi.fn(),
   annulerRefusAction: vi.fn(),
