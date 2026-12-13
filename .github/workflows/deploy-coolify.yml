@@ -44,9 +44,9 @@ name: Build & Deploy · GHCR + Coolify (axion-ia.com)
 
 on:
   # 2026-12-10 (décision de Will, « Oui, toutes les heures » ; R3 de
-  # coordination/AUDIT-DEBIT-LIVRAISON-2026-12-10.md) — TRAIN DE MISE EN LIGNE
-  # HORAIRE : un cron unique, chaque heure à la minute 07 (UTC, valable été
-  # comme hiver : plus aucun calcul d'heure de Paris). Il REMPLACE les anciens
+  # coordination/AUDIT-DEBIT-LIVRAISON-2026-12-10.md) — TRAIN DE MISE EN LIGNE :
+  # un cron unique (UTC, valable été comme hiver : plus aucun calcul d'heure de
+  # Paris), horaire à l'origine, toutes les 10 minutes depuis le 2026-12-13. Il REMPLACE les anciens
   # créneaux 12 h / 17 h / 22 h et 1 h 07 / 3 h 07 / 5 h 07 (2026-10-08 et
   # 2026-10-18) Une fusion sur `main` ne
   # déclenche toujours RIEN : chaque passage emporte tout ce qui est sur `main`.
@@ -56,8 +56,16 @@ on:
   # Lancement à la demande, sans aucun contrôle (comme avant) :
   #   gh workflow run deploy-coolify.yml
   # ⛔ NE PAS remettre `push: branches: [main]` sans l'accord de Will.
+  # 2026-12-13 (Will : « mise en ligne plus rapide », feu vert donné) : le
+  # passage est ramené d'une heure à 10 minutes. Mesuré : 64 min en moyenne entre
+  # la fusion et la mise en ligne, dont ~30 min d'attente du prochain passage.
+  # Un passage de plus ne coûte presque rien : `precheck` le saute en quelques
+  # secondes si la prod sert déjà `main` ou si un autre run est en cours (un
+  # déploiement en vol n'est jamais annulé, `deploy` reste sérialisé). Minutes
+  # 3, 13, 23… : GitHub retarde ou perd davantage de passages aux minutes rondes.
+  # Le lhci d'un passage peut chevaucher le suivant : il ne fait qu'alerter.
   schedule:
-    - cron: "7 * * * *"
+    - cron: "3-59/10 * * * *"
   workflow_dispatch:
     inputs:
       skip_deploy:
@@ -89,7 +97,7 @@ permissions:
 
 jobs:
   # ───────────────────────────────────────────────────────────────────────
-  # Train horaire (2026-12-10) : un run planifié ne passe que si la prod ne sert
+  # Train de mise en ligne (2026-12-10, toutes les 10 min depuis 2026-12-13) : un run planifié ne passe que si la prod ne sert
   # pas déjà le dernier commit de `main` ET si aucun autre run de ce workflow
   # n'est en cours (ni en file). Toute heure est valable. Un lancement manuel
   # (workflow_dispatch) passe toujours.
@@ -143,10 +151,10 @@ jobs:
               echo "go=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
           esac
           # Le dernier passage PLANIFIÉ a échoué sur ce même commit : on ne le rejoue pas
-          # (sinon jusqu'à 24 échecs et notifications par jour si `main` ne compile plus).
+          # (sinon jusqu'à 144 échecs et notifications par jour si `main` ne compile plus).
           # Un nouveau commit, ou un lancement manuel, relance. Illisible = on continue.
           echecs=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?event=schedule&status=completed&head_sha=${SHA}&per_page=100" \
-            --jq '[.workflow_runs[] | select(.conclusion=="failure")] | length' 2>/dev/null || echo "0")
+            --jq '[.workflow_runs[] | select(.conclusion=="failure"), select(.conclusion=="timed_out"), select(.conclusion=="startup_failure")] | length' 2>/dev/null || echo "0")
           case "${echecs}" in
             0|"") ;;
             *)
@@ -161,6 +169,11 @@ jobs:
                 echo "::notice::La prod sert déjà ${prod} : rien de nouveau à mettre en ligne."
                 echo "go=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
             esac
+          else
+            # En-tête absent (curl en échec ou trop lent) : on ne reconstruit pas le même
+            # commit à chaque passage (toutes les 10 min). Urgence : lancement manuel.
+            echo "::notice::Empreinte de la prod illisible : passage sauté (lancement manuel possible)."
+            echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           echo "go=true" >> "$GITHUB_OUTPUT"
 

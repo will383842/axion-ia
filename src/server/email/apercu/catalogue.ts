@@ -616,6 +616,42 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur, sur son ancienne ET sur sa nouvelle adresse",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  // Changement d'adresse e-mail d'un apporteur (plan 2026-12-12, lot 1) : DORMANTS jusqu'au lot 2 (l'émetteur).
+  "apporteur-email-a-confirmer": {
+    categorie: "recrutement",
+    quand:
+      "DORMANT jusqu'au lot 2 du changement d'adresse e-mail (interrupteur éteint) : à la demande faite depuis l'espace de l'apporteur, sur la NOUVELLE adresse, avec le lien « Je confirme cette adresse » (24 heures)",
+    destinataire: "l'apporteur, sur la nouvelle adresse demandée",
+    source: null,
+  },
+  "apporteur-email-alerte-ancienne": {
+    categorie: "recrutement",
+    quand:
+      "DORMANT jusqu'au lot 2 du changement d'adresse e-mail (interrupteur éteint) : à la demande, sur l'ANCIENNE adresse, avec le lien « Ce n'est pas moi : annuler »",
+    destinataire: "l'apporteur, sur son adresse actuelle",
+    source: null,
+  },
+  "apporteur-email-deja-utilisee": {
+    categorie: "recrutement",
+    quand:
+      "DORMANT jusqu'au lot 2 du changement d'adresse e-mail (interrupteur éteint) : quand l'adresse demandée est déjà reliée à un autre espace (envoyé à cette boîte, sans prénom ni lien)",
+    destinataire: "le titulaire de l'adresse demandée",
+    source: null,
+  },
+  "apporteur-email-change": {
+    categorie: "recrutement",
+    quand:
+      "DORMANT jusqu'au lot 2 du changement d'adresse e-mail (interrupteur éteint) : à la confirmation, deux envois (l'ancienne adresse avec « Ce n'est pas moi » pendant 7 jours, et la nouvelle)",
+    destinataire: "l'apporteur, sur son ancienne ET sur sa nouvelle adresse",
+    source: null,
+  },
+  "apporteur-email-demande-bloquee": {
+    categorie: "recrutement",
+    quand:
+      "DORMANT jusqu'au lot 2 du changement d'adresse e-mail (interrupteur éteint) : après « Ce n'est pas moi » (le lien d'accès est coupé, un nouveau part dans un message séparé)",
+    destinataire: "l'apporteur, sur l'adresse alors enregistrée",
+    source: null,
+  },
   "apporteur-page-invitation": {
     categorie: "recrutement",
     quand:

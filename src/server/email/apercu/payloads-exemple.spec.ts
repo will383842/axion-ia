@@ -212,7 +212,9 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // (exemple déclaré), les autres (`piecesJointes`, `rappel`, `motPersonnel`, `contactName`) étant facultatifs.
     // RELEVÉ À 113 : `apporteur-page-refusee` (refus d'une page d'apporteur depuis la console) ; champs tous facultatifs.
     // RELEVÉ À 114 : `apporteur-reservation` (lot 2 de la déclaration, trois gabarits dans un fichier) ; champs tous facultatifs.
-    expect(tous.length).toBe(114);
+    // RELEVÉ À 115 : `apporteur-email` (changement d'adresse e-mail, lot 1 du plan 2026-12-12, un fichier, cinq
+    // gabarits, sans émetteur avant le lot 2). Champs tous facultatifs ; leurs valeurs d'exemple sont déclarées.
+    expect(tous.length).toBe(115);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {

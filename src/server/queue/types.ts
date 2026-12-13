@@ -212,6 +212,12 @@ export type EmailJobName =
   | "apporteur-compte-refuse"
   | "apporteur-compte-expire"
   | "apporteur-coordonnees-corrigees"
+  // Changement d'adresse e-mail d'un apporteur (plan 2026-12-12, lot 1) : livrés au worker AVANT leur émetteur (lot 2).
+  | "apporteur-email-a-confirmer"
+  | "apporteur-email-alerte-ancienne"
+  | "apporteur-email-deja-utilisee"
+  | "apporteur-email-change"
+  | "apporteur-email-demande-bloquee"
   // Lot 39, PR 6 : la photo de la page « Équipe » est à refaire (refus d'un administrateur).
   | "apporteur-photo-a-refaire"
   // Pages collaborateurs, B6a : livré au worker AVANT son émetteur (B6b).

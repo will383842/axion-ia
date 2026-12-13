@@ -2150,6 +2150,12 @@ jobs:
         run: |
           PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
             -v ON_ERROR_STOP=1 -f tests/sql/apporteur-changement-iban-comportement.sql
+      # Changement d'adresse e-mail des apporteurs (2026-12-12) : adresses chiffrées v2 seulement (ou ligne effacée
+      # entièrement vidée), une demande à confirmer par apporteur, ni DELETE ni TRUNCATE. Cas ANNULÉS.
+      - name: Changement d'adresse e-mail des apporteurs — comportement SQL
+        run: |
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+            -v ON_ERROR_STOP=1 -f tests/sql/apporteur-changement-email-comportement.sql
       # Numéros de pièces d'autofacture des apporteurs (#2464 pt 13) : un numéro ne sert qu'à UN apporteur, y compris
       # en concurrence (table de réservation à clé primaire) ; doublon historique accepté ; rejeu. Cas ANNULÉS.
       - name: Numéros de pièces des apporteurs — comportement SQL
