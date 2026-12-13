@@ -39,6 +39,11 @@ import { resolveReenqueueAction } from "@/server/content-gen/queue/reenqueue-pol
 // Audit UX 2026-08-01 — colonne « Titre » sur la file de relecture (même
 // source que la liste des jobs, cf. docblock `extractJobTitle`).
 import { extractJobTitle } from "@/server/content-gen/shared/admin-labels";
+import {
+  annulerApprobationNonEnfilee,
+  enqueuePublish,
+  ERREUR_PUBLICATION_NON_ENFILEE,
+} from "@/server/content-gen/publication/enfiler-publication";
 import { requireAdmin } from "./_auth";
 import { ReviewAlreadyTransitionedError } from "./review-errors";
 
@@ -63,20 +68,6 @@ function adminBase(): string {
   return `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/review-queue`;
 }
 
-let publishQueue: Queue | null = null;
-function getPublishQueue(): Queue | null {
-  if (publishQueue) return publishQueue;
-  const redisUrl = process.env.REDIS_URL;
-  if (!redisUrl) return null;
-  // Fix 2026-08-15 (audit e2e) — `defaultJobOptions` partagées (retries + backoff),
-  // sinon défaut BullMQ = 1 tentative et un kill switch fait échouer définitivement.
-  publishQueue = new Queue("content-publish", {
-    connection: { url: redisUrl },
-    defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
-  });
-  return publishQueue;
-}
-
 // Fix 2026-08-15 (audit e2e, E4) — file de la boucle qualité. `requestEdits`
 // posait le statut `quality_improving` sans JAMAIS rien enfiler ici (le seul
 // producteur était le gen-worker) : chaque « Demander des modifications »
@@ -91,26 +82,6 @@ function getImproverQueue(): Queue | null {
     defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
   });
   return improverQueue;
-}
-
-async function enqueuePublish(reviewQueueId: string, promoteToTier1: boolean): Promise<void> {
-  const queue = getPublishQueue();
-  if (!queue) {
-    // Dev sans Redis : on log et on continue (l'opération admin reste atomique
-    // côté DB ; le worker pickera quand Redis sera up).
-    console.warn(
-      `[review] publish queue indisponible (REDIS_URL absent) — review ${reviewQueueId} promote=${promoteToTier1} non enqueued.`,
-    );
-    return;
-  }
-  // Motif anti-zombie : un job `publish-<id>` terminé (ex. renvoyé en relecture par le filet
-  // Journée IA du worker de publication) squatte la clé et BullMQ ignorerait l'`add`.
-  const bullJobId = `publish-${reviewQueueId}`;
-  const existing = await queue.getJob(bullJobId);
-  const action = resolveReenqueueAction(existing ? await existing.getState() : null);
-  if (action === "remove-then-enqueue" && existing) await existing.remove();
-  if (action === "skip-in-flight") return;
-  await queue.add("publish", { reviewQueueId, promoteToTier1 }, { jobId: bullJobId });
 }
 
 export interface ReviewRow {
@@ -239,13 +210,14 @@ export async function approveReview(id: string, notes?: string): Promise<void> {
   // P1-C fix audit 2026-05-15 — `updateMany` atomique avec status='pending'
   // évite l'override d'une review déjà-approuvée par un autre admin (race).
   try {
+    const reviewedAt = new Date();
     const result = await prisma.reviewQueue.updateMany({
       where: { id, status: "pending" },
       data: {
         status: "approved",
         reviewedBy: session.userId,
         reviewNotes: notes ?? null,
-        reviewedAt: new Date(),
+        reviewedAt,
       },
     });
     if (result.count === 0) {
@@ -254,7 +226,14 @@ export async function approveReview(id: string, notes?: string): Promise<void> {
     // 2026-06-16 (décision Will « tout contenu publié doit être indexé ») —
     // l'approbation manuelle publie en tier-1 INDEXABLE (sitemap + IndexNow),
     // pas en tier-2 noindex. L'approbation humaine vaut feu vert d'indexation.
-    await enqueuePublish(id, true);
+    try {
+      await enqueuePublish(id, true);
+    } catch (e) {
+      // Pas de fiche « approuvée » sans publication : on la remet en attente (si intacte).
+      await annulerApprobationNonEnfilee(prisma, { id, userId: session.userId, reviewedAt });
+      Sentry.captureException(e, { tags: { area: "content-gen", action: "approveReview.enqueue" } });
+      throw new Error(ERREUR_PUBLICATION_NON_ENFILEE, { cause: e });
+    }
     await logActivity({
       session,
       action: "content-gen.review.approve",
