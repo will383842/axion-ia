@@ -57,4 +57,21 @@ describe("BoutonsRenvoiReponse", () => {
       autreAdresse: "autre@exemple.invalid",
     });
   });
+
+  it("🔴 une ligne restée en échec : le geste suivant prend un NOUVEAU jeton", async () => {
+    renvoyer.mockResolvedValue({ ok: false, error: "enqueue_failed", replyId: "n1" });
+    render(<BoutonsRenvoiReponse replyId="r1" />);
+    fireEvent.click(screen.getByRole("button", { name: "Renvoyer" }));
+    await screen.findByRole("alert");
+    fireEvent.click(screen.getByRole("button", { name: "Renvoyer" }));
+    await waitFor(() => expect(renvoyer).toHaveBeenCalledTimes(2));
+    const jetons = renvoyer.mock.calls.map((c) => (c[0] as { jeton: string }).jeton);
+    expect(jetons[0]).not.toBe(jetons[1]);
+  });
+
+  it("adresse inexistante : seule « autre adresse » est proposée", () => {
+    render(<BoutonsRenvoiReponse replyId="r1" memeAdresse={false} />);
+    expect(screen.queryByRole("button", { name: "Renvoyer" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Renvoyer à une autre adresse" })).toBeTruthy();
+  });
 });

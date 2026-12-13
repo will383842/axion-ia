@@ -8,7 +8,7 @@
 /** Une réponse « retardée » (boîte pleine) ne se renvoie qu'après ce délai (24 h). */
 export const DELAI_RENVOI_RETARDEE_MS = 24 * 3600_000;
 
-/** Le délai de 24 h est-il passé depuis `depuis` ? Sans date connue : non (on ne devine pas). */
+/** Le délai de 24 h est-il passé depuis `depuis` (le premier envoi) ? Sans date connue : non (on ne devine pas). */
 export function delaiRenvoiAtteint(depuis: Date | null | undefined, maintenant: Date): boolean {
   if (!depuis) return false;
   return maintenant.getTime() - depuis.getTime() >= DELAI_RENVOI_RETARDEE_MS;

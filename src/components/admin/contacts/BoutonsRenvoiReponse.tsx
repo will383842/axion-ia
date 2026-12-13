@@ -7,14 +7,16 @@ import { libelleRefusEnvoi } from "@/features/admin-submissions/libelles-renvoi"
 
 interface Props {
   readonly replyId: string;
+  /** Faux quand l'adresse n'existe pas : seule « autre adresse » a un sens. */
+  readonly memeAdresse?: boolean;
 }
 
 /**
  * Le renvoi écrit une NOUVELLE réponse ; l'ancienne reste telle quelle dans le fil. Le jeton du
  * formulaire est tiré une fois à l'affichage : deux clics sur le même geste ne font qu'une réponse.
  */
-export function BoutonsRenvoiReponse({ replyId }: Props): React.ReactElement {
-  const [jeton] = useState(() => crypto.randomUUID());
+export function BoutonsRenvoiReponse({ replyId, memeAdresse = true }: Props): React.ReactElement {
+  const [jeton, setJeton] = useState(() => crypto.randomUUID());
   const [enCours, startTransition] = useTransition();
   const [fait, setFait] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -30,7 +32,11 @@ export function BoutonsRenvoiReponse({ replyId }: Props): React.ReactElement {
         ...(autreAdresse ? { autreAdresse } : {}),
       });
       if (r.ok) setFait(true);
-      else setErreur(libelleRefusEnvoi(r.error));
+      else {
+        // Une ligne créée mais restée en échec : le geste suivant est un NOUVEAU geste.
+        if (r.replyId) setJeton(crypto.randomUUID());
+        setErreur(libelleRefusEnvoi(r.error));
+      }
     });
   }
 
@@ -45,14 +51,16 @@ export function BoutonsRenvoiReponse({ replyId }: Props): React.ReactElement {
   return (
     <div className="mt-3 space-y-2">
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={enCours}
-          className="admin-button-ghost"
-          onClick={() => renvoyer()}
-        >
-          {enCours ? "Renvoi en cours…" : "Renvoyer"}
-        </button>
+        {memeAdresse && (
+          <button
+            type="button"
+            disabled={enCours}
+            className="admin-button-ghost"
+            onClick={() => renvoyer()}
+          >
+            {enCours ? "Renvoi en cours…" : "Renvoyer"}
+          </button>
+        )}
         <button
           type="button"
           disabled={enCours}

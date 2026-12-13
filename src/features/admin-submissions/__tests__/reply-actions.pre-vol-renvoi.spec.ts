@@ -16,6 +16,7 @@ const replyUpdate = vi.fn();
 const replyUpdateMany = vi.fn();
 const submissionFind = vi.fn();
 const submissionUpdate = vi.fn();
+const journalCreate = vi.fn();
 
 vi.mock("@/auth", () => ({ auth: () => authMock() }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: (...a: unknown[]) => enqueue(...a) }));
@@ -35,6 +36,7 @@ vi.mock("@/lib/prisma", () => {
   const tx = {
     submissionReply: { create: (...a: unknown[]) => replyCreate(...a) },
     submission: { update: (...a: unknown[]) => submissionUpdate(...a) },
+    activityLog: { create: (...a: unknown[]) => journalCreate(...a) },
   };
   return {
     prisma: {
@@ -49,6 +51,13 @@ vi.mock("@/lib/prisma", () => {
     },
   };
 });
+// Jeton simulé : l'adresse y est lisible en base64url, comme dans un jeton « op1 ».
+vi.mock("@/server/email/opposition-jeton", () => ({
+  jetonOpposition: (a: string) => `op1.${Buffer.from(a).toString("base64url")}.sig`,
+}));
+vi.mock("@/features/admin-emails/emails-de-la-personne", () => ({
+  peutVoirEmailsDesFiches: (r: string) => r === "admin" || r === "super_admin",
+}));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
 vi.mock("@/features/commercial-application/relances-lead-apporteur", () => ({
@@ -99,6 +108,7 @@ beforeEach(() => {
     replyUpdateMany,
     submissionFind,
     submissionUpdate,
+    journalCreate,
   ])
     m.mockReset();
   authMock.mockResolvedValue({ user: { id: "u1", role: "admin", name: "Fondateur" } });
@@ -334,6 +344,88 @@ describe("renvoyerReponseAction", () => {
     authMock.mockResolvedValue({ user: { id: "u2", role: "viewer", name: "X" } });
     expect(await renvoyerReponseAction(entree)).toEqual({ ok: false, error: "forbidden" });
     expect(replyFind).not.toHaveBeenCalled();
+  });
+
+  it("🔴 autre adresse : le jeton d'opposition de la personne d'origine disparaît du HTML et du texte", async () => {
+    const jetonA = `op1.${Buffer.from(ADRESSE_DEMANDE).toString("base64url")}.sig`;
+    const lien = `https://x.invalid/api/unsubscribe?token=${jetonA}`;
+    replyFind.mockResolvedValue(
+      ligne("bounced", {
+        bodyHtml: `<p>Bonjour</p><a href="${lien}">Se désinscrire</a>`,
+        bodyText: `Bonjour\nSe désinscrire : ${lien}`,
+      }),
+    );
+    await renvoyerReponseAction({ ...entree, autreAdresse: AUTRE_ADRESSE });
+    const data = (replyCreate.mock.calls[0]?.[0] as { data: Record<string, string> }).data;
+    const a = Buffer.from(ADRESSE_DEMANDE).toString("base64url");
+    const b = Buffer.from(AUTRE_ADRESSE).toString("base64url");
+    expect(data["bodyHtml"]).not.toContain(a);
+    expect(data["bodyText"]).not.toContain(a);
+    expect(data["bodyHtml"]).toContain(`token=op1.${b}.sig`);
+    expect(data["bodyText"]).toContain(`token=op1.${b}.sig`);
+  });
+
+  it("même adresse : le HTML est copié tel quel", async () => {
+    const jetonA = `op1.${Buffer.from(ADRESSE_DEMANDE).toString("base64url")}.sig`;
+    const html = `<a href="https://x.invalid/api/unsubscribe?token=${jetonA}">x</a>`;
+    replyFind.mockResolvedValue(ligne("bounced", { bodyHtml: html }));
+    await renvoyerReponseAction(entree);
+    expect((replyCreate.mock.calls[0]?.[0] as { data: { bodyHtml: string } }).data.bodyHtml).toBe(
+      html,
+    );
+  });
+
+  it("🔴 file en panne puis même jeton : jamais un faux succès", async () => {
+    replyFind.mockImplementation(async (a: { where: { id: string } }) =>
+      a.where.id.startsWith("rnv") ? { deliveryStatus: "failed" } : ligne("bounced"),
+    );
+    enqueue.mockResolvedValueOnce({ enqueued: false });
+    const premier = await renvoyerReponseAction(entree);
+    expect(premier).toMatchObject({ ok: false, error: "enqueue_failed" });
+    replyCreate.mockRejectedValueOnce(Object.assign(new Error("doublon"), { code: "P2002" }));
+    const second = await renvoyerReponseAction(entree);
+    expect(second).toMatchObject({ ok: false, error: "enqueue_failed" });
+    expect(second.ok).toBe(false);
+  });
+
+  it("🔴 même jeton mais autre adresse : une autre ligne", async () => {
+    replyFind.mockResolvedValue(ligne("bounced"));
+    await renvoyerReponseAction(entree);
+    await renvoyerReponseAction({ ...entree, autreAdresse: AUTRE_ADRESSE });
+    const ids = replyCreate.mock.calls.map((c) => (c[0] as { data: { id: string } }).data.id);
+    expect(new Set(ids).size).toBe(2);
+  });
+
+  it("autre adresse : réservée aux rôles qui voient les coordonnées", async () => {
+    authMock.mockResolvedValue({ user: { id: "u3", role: "editor", name: "Éditeur" } });
+    expect(await renvoyerReponseAction({ ...entree, autreAdresse: AUTRE_ADRESSE })).toEqual({
+      ok: false,
+      error: "forbidden",
+    });
+    expect(replyCreate).not.toHaveBeenCalled();
+  });
+
+  it.each(["x@axion-ia.com", "x@erased.local"])("autre adresse %s refusée", async (a) => {
+    replyFind.mockResolvedValue(ligne("bounced"));
+    expect(await renvoyerReponseAction({ ...entree, autreAdresse: a })).toEqual({
+      ok: false,
+      error: "adresse_invalide",
+    });
+    expect(replyCreate).not.toHaveBeenCalled();
+  });
+
+  it("une ligne au journal d'activité, sans adresse", async () => {
+    replyFind.mockResolvedValue(ligne("bounced"));
+    await renvoyerReponseAction({ ...entree, autreAdresse: AUTRE_ADRESSE });
+    expect(journalCreate).toHaveBeenCalledTimes(1);
+    const json = JSON.stringify(journalCreate.mock.calls[0]?.[0]);
+    expect(json).toContain("submission.reply_resent");
+    expect(json).not.toContain("@");
+  });
+
+  it("lecture de la réponse en échec de base : db_failed", async () => {
+    replyFind.mockRejectedValue(Object.assign(new Error("colonne"), { code: "P2022" }));
+    expect(await renvoyerReponseAction(entree)).toEqual({ ok: false, error: "db_failed" });
   });
 
   it("file d'envoi en panne : la nouvelle ligne passe `failed`, jamais `pending` pour toujours", async () => {

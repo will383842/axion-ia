@@ -1,11 +1,11 @@
 /**
  * Pré-vol d'une réponse écrite à la main (lot L4c).
  *
- * Avant d'enregistrer une réponse, on relit ce que le worker relira au départ : l'adresse a-t-elle
+ * Avant d'enregistrer une réponse, on relit le verdict d'envoi (`verdictAvantEnvoi`) : l'adresse a-t-elle
  * déjà donné un rebond DUR (adresse inexistante) ? la personne est-elle mise à l'écart après une
- * demande d'effacement ? Même lecture que le worker (`verdictAvantEnvoi`), donc mêmes lignes
- * retenues. Le worker reste le dernier filet : une panne de lecture ici n'interdit rien (repli
- * ouvert) mais n'est jamais silencieuse pour le worker.
+ * demande d'effacement ? Le worker relit la mise à l'écart au départ, mais PAS le rebond dur d'une
+ * réponse : sur ce point, ce pré-vol est le seul garde. Une panne de lecture n'interdit rien (repli
+ * ouvert, comme pour les autres envois).
  *
  * L'OPPOSITION ne retient pas une réponse (elle ne retient que les sollicitations) : elle ne donne
  * qu'un avertissement affiché, jamais un refus.

@@ -208,8 +208,7 @@ export async function ReplyHistory({
           // « Renvoyer » : une réponse non remise, ou « retardée » depuis plus de 24 h. Jamais sur
           // une plainte (la personne a demandé qu'on n'écrive plus) ni sur une réponse en cours.
           const retardeeAssezLongtemps =
-            etat.code === "retardee" &&
-            delaiRenvoiAtteint(r.livraisonLe ?? r.sentAt, contexte.maintenant);
+            etat.code === "retardee" && delaiRenvoiAtteint(r.sentAt, contexte.maintenant);
           const peutRenvoyer =
             etat.code === "non-remise-adresse" ||
             etat.code === "non-remise-refusee" ||
@@ -304,7 +303,12 @@ export async function ReplyHistory({
               )}
 
               {isRetryable && <RetryFailedReplyButton replyId={r.id} incertain={incertain} />}
-              {peutRenvoyer && <BoutonsRenvoiReponse replyId={r.id} />}
+              {peutRenvoyer && (
+                <BoutonsRenvoiReponse
+                  replyId={r.id}
+                  memeAdresse={etat.code !== "non-remise-adresse"}
+                />
+              )}
               {peutAppeler && lienTel && (
                 <p className="mt-3">
                   <a href={lienTel} className="admin-button-ghost">

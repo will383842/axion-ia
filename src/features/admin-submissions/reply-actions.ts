@@ -29,6 +29,7 @@ import { enqueueEmail } from "@/server/queue/queues";
 import { createHash } from "node:crypto";
 import { decryptPii, encryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
+import { jetonOpposition } from "@/server/email/opposition-jeton";
 import { refusPreVol } from "./pre-vol-reponse";
 import { delaiRenvoiAtteint } from "./libelles-renvoi";
 import { appliquerTransition, marquerPretASigner, type ResultatPretASigner } from "./transitions";
@@ -158,7 +159,8 @@ export async function replyToSubmissionAction(
   }
   // 0 bis. Pré-vol L4c : une adresse déjà en rebond dur ou une personne mise à l'écart ne reçoit
   //    rien (chaque rebond de plus abîme la réputation du domaine pour tous les envois). Le worker
-  //    relit les mêmes contrôles au départ : ici on refuse AVANT de créer une ligne.
+  //    relit la mise à l'écart au départ, mais PAS le rebond dur d'une réponse : ce pré-vol est le
+  //    seul garde sur ce point. On refuse AVANT de créer une ligne.
   const refus = await refusPreVol(adresseDeLaDemande);
   if (refus !== null) return { ok: false, error: refus };
 
@@ -890,19 +892,50 @@ export async function renvoyerReponseAction(
   }
   const data = parsed.data;
 
-  const source = await prisma.submissionReply.findUnique({
-    where: { id: data.replyId },
-    include: { submission: { select: { id: true, locale: true } } },
-  });
+  // Autre adresse : réservée au rôle qui voit les coordonnées des fiches, jamais une adresse de
+  // la maison ni une adresse d'effacement.
+  if (data.autreAdresse) {
+    const { peutVoirEmailsDesFiches } =
+      await import("@/features/admin-emails/emails-de-la-personne");
+    if (!peutVoirEmailsDesFiches(session.role)) return { ok: false, error: "forbidden" };
+    const domaine = data.autreAdresse.toLowerCase().split("@").pop() ?? "";
+    if (domaine === "axion-ia.com" || domaine === "erased.local") {
+      return { ok: false, error: "adresse_invalide" };
+    }
+  }
+
+  let source;
+  try {
+    source = await prisma.submissionReply.findUnique({
+      where: { id: data.replyId },
+      select: {
+        id: true,
+        submissionId: true,
+        toEmail: true,
+        subject: true,
+        bodyHtml: true,
+        bodyText: true,
+        templateUsed: true,
+        deliveryStatus: true,
+        errorMsg: true,
+        sentAt: true,
+        livraisonEvenement: true,
+        submission: { select: { id: true, locale: true } },
+      },
+    });
+  } catch (e) {
+    Sentry.captureException(e);
+    return { ok: false, error: "db_failed" };
+  }
   if (!source) return { ok: false, error: "not_found" };
 
   // Ce qui se renvoie : un rebond, un échec, ou une réponse « retardée » (boîte pleine) depuis plus
-  // de 24 h. Une réponse en cours, remise ou signalée comme indésirable ne se renvoie pas.
+  // de 24 h après le premier envoi. Une réponse en cours, remise ou signalée comme indésirable ne se renvoie pas.
   if (source.deliveryStatus === "complained") return { ok: false, error: "plainte_indesirable" };
   const retardeeAssezLongtemps =
     source.deliveryStatus === "sent" &&
     source.livraisonEvenement === "rebond-mou" &&
-    delaiRenvoiAtteint(source.livraisonLe ?? source.sentAt, new Date());
+    delaiRenvoiAtteint(source.sentAt, new Date());
   if (
     source.deliveryStatus !== "bounced" &&
     source.deliveryStatus !== "failed" &&
@@ -923,7 +956,19 @@ export async function renvoyerReponseAction(
 
   // Identifiant calculé depuis la réponse d'origine et le jeton : le même geste donne toujours le
   // même identifiant, donc une seule ligne (la clé primaire refuse la seconde).
-  const nouvelId = `rnv${createHash("sha256").update(`${source.id}:${data.jeton}`).digest("hex").slice(0, 32)}`;
+  // L'adresse visée entre dans le calcul : le même jeton avec une autre adresse est un autre geste.
+  const nouvelId = `rnv${createHash("sha256").update(`${source.id}:${data.jeton}:${adresse.toLowerCase()}`).digest("hex").slice(0, 32)}`;
+
+  // Autre adresse : le lien d'opposition de l'HTML copié porte l'adresse d'origine (lisible dans
+  // un jeton « op1 ») et inscrirait une opposition au nom de l'autre personne. On le remplace par
+  // le jeton de la bonne adresse, dans l'HTML comme dans le texte.
+  const remplacerJeton = (texte: string): string =>
+    autre
+      ? texte.replace(
+          /(\/api\/unsubscribe\?token=)op[12]\.[A-Za-z0-9_.-]+/g,
+          (_m, debut: string) => `${debut}${jetonOpposition(autre)}`,
+        )
+      : texte;
 
   const creee = await prisma
     .$transaction(async (tx) => {
@@ -935,8 +980,8 @@ export async function renvoyerReponseAction(
           repliedByName: session.name,
           toEmail: autre ? encryptPii(autre) : source.toEmail,
           subject: source.subject,
-          bodyHtml: source.bodyHtml,
-          bodyText: source.bodyText,
+          bodyHtml: remplacerJeton(source.bodyHtml),
+          bodyText: remplacerJeton(source.bodyText),
           deliveryStatus: "pending",
           internalNote: autre
             ? "Renvoi d'une réponse précédente, à une autre adresse."
@@ -949,6 +994,16 @@ export async function renvoyerReponseAction(
         where: { id: source.submissionId },
         data: { replyCount: { increment: 1 } },
       });
+      await tx.activityLog.create({
+        data: {
+          adminUserId: session.userId,
+          action: "submission.reply_resent",
+          targetType: "submission",
+          targetId: source.submissionId,
+          // Aucune adresse : seulement si l'autre adresse a servi.
+          changes: { autreAdresse: autre !== null },
+        },
+      });
       return true as const;
     })
     .catch((e: unknown) => {
@@ -957,7 +1012,17 @@ export async function renvoyerReponseAction(
       return null;
     });
 
-  if (creee === "deja") return { ok: true, replyId: nouvelId, dejaFait: true };
+  if (creee === "deja") {
+    // Le même geste a déjà créé la ligne. Si elle est restée en échec (file en panne au premier
+    // clic), ce n'est PAS un succès : rien n'est parti.
+    const existante = await prisma.submissionReply
+      .findUnique({ where: { id: nouvelId }, select: { deliveryStatus: true } })
+      .catch(() => null);
+    if (existante?.deliveryStatus === "failed") {
+      return { ok: false, error: "enqueue_failed", replyId: nouvelId };
+    }
+    return { ok: true, replyId: nouvelId, dejaFait: true };
+  }
   if (creee === null) return { ok: false, error: "db_failed" };
 
   let enqueued = false;
