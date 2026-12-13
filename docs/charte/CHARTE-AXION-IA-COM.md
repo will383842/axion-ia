@@ -4267,11 +4267,11 @@ L'offre principale d'Axion-IA.com. Source de vérité des décisions : décision
 - **Ce que le client obtient** (les 6 gains, concrets, zéro terme technique) :
   1. au moins 10 000 € de gains trouvés par an, sinon la journée est remboursée ;
   2. des heures gagnées dès le lendemain : formation des équipes l'après-midi, jusqu'à 15 personnes, attestation par personne ;
-  3. Le Bras droit IA, « votre assistant intelligent », gratuit pendant 1 an ;
+  3. Le Bras droit IA, « votre assistant intelligent » : l'outil qu'Axion-IA.com met à la disposition de ses clients, gratuit pour eux (phrase de `src/content/bras-droit-ia.ts`) ;
   4. son entreprise mise en avant : une page sur Axion-IA.com avec un lien vers son site (jamais « backlink », « dofollow » ni « SEO » côté client) ;
   5. le rapport : tout ce que l'entreprise peut gagner, en heures et en euros, avec le plan ;
   6. la journée offerte pour la suite : 1 490 € déduits si l'entreprise confie à Axion-IA l'automatisation de ses tâches et l'intégration de l'IA dans les 60 jours (pas les formations).
-- **Le Bras droit IA** : nom choisi par Williams le 10/12 (il remplace « L'Établi IA »). Sous-titre « votre assistant intelligent ». Il fait gagner des heures, tous les jours.
+- **Le Bras droit IA** : nom choisi par Williams le 10/12 (il remplace « L'Établi IA »). Sous-titre « votre assistant intelligent ». Il fait gagner des heures, tous les jours. « Gratuit » toujours avec ses bénéficiaires (les clients), **jamais de durée ni de date** (ni « 1 an », ni « bientôt », ni lancement) : décision de la direction du 13/12/2026.
 - **Règle de remboursement, mot pour mot** (`REGLE_REMBOURSEMENT.phrase`) : « Si les gains identifiés dans votre rapport n’atteignent pas 10 000 € HT par an, la journée vous est remboursée intégralement (prix TVA comprise, hors dépassements ; conditions : CGV art. 47.10), sur demande écrite. » 10 000 € est le plancher, pas le plafond.
 - **Premier contact** : « un échange, en visio ou par téléphone, gratuit, sans engagement ». Le nom « Diagnostic IA gratuit » reste. **Jamais de durée.**
 - **Bouton** : « Réserver un appel » (vers `/appel`), un seul bouton principal par écran (V12).
