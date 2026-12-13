@@ -151,7 +151,10 @@ export interface DemandeCandidate {
 }
 
 export type RaisonSansRattachement =
-  "aucune-demande" | "demande-posterieure" | "apporteur" | "ecartee";
+  | "aucune-demande"
+  | "demande-posterieure"
+  | "apporteur"
+  | "ecartee";
 
 export type Rattachement =
   | { readonly mode: "entete"; readonly submissionId: string; readonly reponseAId: string }
@@ -404,7 +407,9 @@ function echecAbandonne(ctx: ContextePassage, messageId: string, maintenant: Dat
 
 /** Ce message est passé (enregistré ou déjà connu) : son compteur d'échecs est effacé. */
 function echecEfface(ctx: ContextePassage, messageId: string): void {
-  if (ctx.echecs.delete(messageId)) ctx.modifie = true;
+  if (!ctx.echecs.has(messageId)) return;
+  ctx.echecs = new Map([...ctx.echecs].filter(([id]) => id !== messageId));
+  ctx.modifie = true;
 }
 
 export async function passerReponsesContacts(
