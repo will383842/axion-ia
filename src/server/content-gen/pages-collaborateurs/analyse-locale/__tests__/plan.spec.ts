@@ -116,7 +116,7 @@ describe("validerPlan : formation en dernier", () => {
   const avec = (premier: string, textesPersonne?: string[]) =>
     validerPlan(
       { ...bon, motsCles: [premier, "assistant ia pour boutiques"] },
-      { ...ctx, textesPersonne },
+      textesPersonne === undefined ? ctx : { ...ctx, textesPersonne },
     );
   it("rejette « formation ia pme » sans justification", () => {
     expect(avec("formation ia pme", ["Je conseille les artisans"])).toEqual({
