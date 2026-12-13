@@ -40,7 +40,7 @@ if ! git rev-parse --verify --quiet "$BASE" >/dev/null; then
 fi
 
 LISTE="$(mktemp)"
-trap 'rm -f "$LISTE"' EXIT
+trap 'rm -f "$LISTE" "${F1:-}" "${F2:-}" "${F5:-}" "${F5B:-}" "${F5B:-}.tout"' EXIT
 git diff --name-only --diff-filter=ACMR "${BASE}...HEAD" > "$LISTE"
 echo "Fichiers modifiés depuis ${BASE} : $(wc -l < "$LISTE" | tr -d ' ') ; mémoire disponible : ${MEM} Go"
 
@@ -121,7 +121,7 @@ else
   etape "5a. Vitest related (${N5} fichiers)" par_lots "$F5" pnpm exec vitest related --run
 fi
 
-if grep -qE '^\.github/|^package\.json$|\.md$|^docs/|^prisma/|^scripts/' "$LISTE"; then
+if grep -qE '^\.github/|^package\.json$|\.md$|^docs/|^prisma/|^scripts/|^messages/|^Dockerfile|\.css$|\.json$' "$LISTE"; then
   if ! command -v pdftoppm >/dev/null || ! command -v zbarimg >/dev/null; then
     sudo -n apt-get install -y --no-install-recommends poppler-utils zbar-tools >/dev/null 2>&1 \
       || echo "tests PDF sautés (skipIf)"
