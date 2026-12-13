@@ -953,20 +953,25 @@ async function opposerUnTour(
   return NEUTRE;
 }
 
-/** Rien n'est écrit à la fiche : l'équipe rappelle l'apporteur. L'accès est déjà coupé. */
-async function sansRetour(d: Demande, e: EntreeOpposition): Promise<ReponseOpposition> {
-  // La marque : elle bloque l'espace (IBAN, adresse) jusqu'à une correction console, et fait rejouer le message de
-  // vérification (écrasement du motif d'origine accepté, il reste au journal).
-  let marqueEcrite = true;
+/** Pose la marque « opposition sans retour » (blocage jusqu'à une correction console). `false` si l'écriture échoue. */
+async function poserMarqueSansRetour(d: Demande): Promise<boolean> {
   try {
     await prisma.apporteurChangementEmail.updateMany({
       where: { id: d.id },
       data: { motifAbandon: MOTIF_OPPOSITION_SANS_RETOUR },
     });
+    return true;
   } catch (err) {
-    marqueEcrite = false;
     signalerErreurReseau("marque d'une opposition sans retour", err);
+    return false;
   }
+}
+
+/** Rien n'est écrit à la fiche : l'équipe rappelle l'apporteur. L'accès est déjà coupé. */
+async function sansRetour(d: Demande, e: EntreeOpposition): Promise<ReponseOpposition> {
+  // La marque : elle bloque l'espace (IBAN, adresse) jusqu'à une correction console, et fait rejouer le message de
+  // vérification (écrasement du motif d'origine accepté, il reste au journal).
+  const marqueEcrite = await poserMarqueSansRetour(d);
   await alerteInterne(
     "critique",
     "apporteur_changement_email_opposition_sans_retour",
@@ -1090,26 +1095,67 @@ async function ecrireALaFiche(d: Demande): Promise<boolean> {
   return true;
 }
 
+/** Après un retour en arrière : un message neutre, SANS lien, vers la nouvelle adresse (qui n'est plus sur la fiche). */
+async function prevenirNouvelleAdresse(d: Demande): Promise<void> {
+  if (!d.nouvelEmail) return;
+  const nouvelle = decryptPii(d.nouvelEmail, { aad: aadNouvel(d.id), cleExigee: true });
+  if (!nouvelle) return;
+  await envoyerSansEchec(
+    {
+      gabarit: "apporteur-email-demande-bloquee",
+      destinataire: nouvelle,
+      payload: { cas: "nouvelle-adresse" },
+      entityType: "ApporteurReseau",
+      entityId: d.apporteurId,
+      jobId: `apporteur-email-retour-nouvelle-${d.id}`,
+    },
+    "envoi apporteur-email-demande-bloquee (nouvelle adresse)",
+  );
+}
+
 /** Après une opposition réussie (demande ou retour) : les messages, l'alerte, le journal. */
 async function apresOpposition(
   d: Demande,
   cas: "demande" | "retour",
   e: EntreeOpposition,
 ): Promise<ReponseOpposition> {
+  if (cas === "retour") {
+    // L'ancienne adresse (peut-être compromise) vient d'être remise : AUCUN message ni lien d'espace vers elle,
+    // vérification par appel d'abord (même marque que l'opposition sans retour). La nouvelle adresse est prévenue.
+    const marqueEcrite = await poserMarqueSansRetour(d);
+    await prevenirNouvelleAdresse(d);
+    await alerteInterne(
+      "critique",
+      "apporteur_changement_email_oppose",
+      "Changement d'adresse e-mail contesté par l'apporteur",
+      "Un apporteur dit ne pas être à l'origine d'un changement d'adresse e-mail déjà confirmé. L'ancienne adresse est remise sur sa fiche et son lien d'espace est coupé. Aucun message ni lien neuf ne lui est envoyé (cette adresse est peut-être aux mains d'un tiers) : le changement de compte bancaire et d'adresse depuis l'espace est bloqué jusqu'à « Adresse vérifiée par appel » (ou une correction d'adresse) dans la console. Rappeler l'apporteur au numéro de sa fiche." +
+        (marqueEcrite
+          ? ""
+          : " ⚠️ La marque de blocage n'a PAS pu être écrite (erreur technique) : le blocage depuis l'espace n'est pas actif ; refaire l'opposition ou bloquer à la main."),
+      d.apporteurId,
+      `apporteur-email-opposition-alerte-${d.id}`,
+    );
+    await journalChangement(
+      "retour_en_arriere",
+      d.apporteurId,
+      { demandeId: d.id },
+      e.ip,
+      e.userAgent,
+    );
+    return { ok: true };
+  }
   // On n'écrit à la fiche que si elle porte encore l'adresse du lien d'opposition (sinon : marque, aucun message).
   if (!(await ecrireALaFiche(d))) return await sansRetour(d, e);
   await alerteInterne(
     "critique",
     "apporteur_changement_email_oppose",
     "Changement d'adresse e-mail contesté par l'apporteur",
-    cas === "retour"
-      ? "Un apporteur dit ne pas être à l'origine d'un changement d'adresse e-mail déjà confirmé. L'ancienne adresse est remise et son lien d'espace est coupé. Le rappeler au numéro de sa fiche."
-      : "Un apporteur dit ne pas être à l'origine d'une demande de changement d'adresse e-mail. La demande est annulée et son lien d'espace est coupé. Le rappeler au numéro de sa fiche.",
+    "Un apporteur dit ne pas être à l'origine d'une demande de changement d'adresse e-mail. La demande est annulée et son lien d'espace est coupé. Le rappeler au numéro de sa fiche.",
     d.apporteurId,
     `apporteur-email-opposition-alerte-${d.id}`,
   );
   await journalChangement(
-    cas === "retour" ? "retour_en_arriere" : "opposee",
+    "opposee",
     d.apporteurId,
     { demandeId: d.id },
     e.ip,
