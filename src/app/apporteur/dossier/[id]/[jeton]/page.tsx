@@ -43,10 +43,13 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ id: string; jeton: string }>;
+  searchParams?: Promise<{ email?: string | string[] }>;
 }
 
-export default async function DossierApporteurPage({ params }: PageProps) {
+export default async function DossierApporteurPage({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
+  const brut = (await searchParams)?.email;
+  const codeEmail = typeof brut === "string" ? brut.slice(0, 20) : undefined;
   // Le lien d'EXEMPLE de l'aperçu de la console : un écran qui le dit, jamais un 404.
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
     return (
@@ -77,6 +80,7 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   // Appelée comme une fonction (et non montée en JSX) : la page rend l'arbre déjà résolu.
   return await VueAccueil({
     dossier,
+    ...(codeEmail !== undefined ? { codeEmail } : {}),
     contexte: {
       mode: "apporteur",
       id: dossier.id,

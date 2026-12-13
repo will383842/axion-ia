@@ -103,4 +103,7 @@ export const COLONNES_CHIFFREES: readonly ColonneChiffree[] = [
     format: "v2",
     aad: (l) => `changement-email:${l.id}:nouvel`,
   },
+  // Invitation d'avis (2026-12-12, lot 2) : le changement d'adresse e-mail réécrit `emailEnc` des invitations non
+  // utilisées ; la colonne est chiffrée en v1 depuis toujours mais n'était pas au registre (la rotation l'oubliait).
+  { modele: "reviewInvitation", cle: "id", champ: "emailEnc", format: "v1" },
 ];

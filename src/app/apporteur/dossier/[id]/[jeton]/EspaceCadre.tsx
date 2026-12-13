@@ -6,6 +6,7 @@
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
+import { changementEmailActif } from "@/features/apporteurs-reseau/interrupteur-changement-email";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 
@@ -15,6 +16,7 @@ import { icone } from "./Coquille";
 import { estConsole, lienOnglet, type ContexteEspace } from "./_vues/contexte";
 import {
   MENU_COURT,
+  MENU_DOCUMENTS_RENOMME,
   MENU_LONG,
   ONGLETS,
   SOUS_ONGLETS,
@@ -107,6 +109,9 @@ export function entreeDuMenu(actif: Onglet): OngletMenu {
 
 function libelleMenu(o: Onglet, court: boolean): string {
   if (!menuSimplifie()) return ONGLETS[o];
+  if (o === "documents" && changementEmailActif()) {
+    return court ? MENU_DOCUMENTS_RENOMME.court : MENU_DOCUMENTS_RENOMME.long;
+  }
   return (court ? MENU_COURT : MENU_LONG)[o as OngletMenu] ?? ONGLETS[o];
 }
 
@@ -393,7 +398,7 @@ export function EspaceCadre(p: {
                 avecMapageEnTete && "max-[399px]:px-1",
               )}
             >
-              {MENU_COURT.documents}
+              {changementEmailActif() ? MENU_DOCUMENTS_RENOMME.court : MENU_COURT.documents}
             </a>
           ) : null}
           {simplifie ? null : visibles.includes("factures") && lien("factures") !== null ? (

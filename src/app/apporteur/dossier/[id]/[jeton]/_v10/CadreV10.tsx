@@ -3,6 +3,7 @@
 // (ongletsVisibles : les entrées actuelles, plus « Ma page web » après « Accueil », lot DS-27).
 // Affiché seulement quand `espaceV10Pour(id)` est vrai (aiguillage d'une ligne dans EspaceCadre).
 
+import { changementEmailActif } from "@/features/apporteurs-reseau/interrupteur-changement-email";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 
 import { seDeconnecterAction } from "../actions-deconnexion";
@@ -10,6 +11,7 @@ import { entreeDuMenu, menuSimplifie, ongletsVisibles, type EspaceCadre } from "
 import { estConsole, lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import {
   MENU_COURT,
+  MENU_DOCUMENTS_RENOMME,
   MENU_LONG,
   ONGLETS,
   SOUS_ONGLETS,
@@ -61,6 +63,9 @@ const TEXTE_BARRE = "text-[0.875rem]";
 
 function libelle(o: Onglet, court: boolean): string {
   if (!menuSimplifie()) return ONGLETS[o];
+  if (o === "documents" && changementEmailActif()) {
+    return court ? MENU_DOCUMENTS_RENOMME.court : MENU_DOCUMENTS_RENOMME.long;
+  }
   return (court ? MENU_COURT : MENU_LONG)[o as OngletMenu] ?? ONGLETS[o];
 }
 
@@ -301,7 +306,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
           {aMonCompte && lien("documents") !== null ? (
             <a
               href={lien("documents") ?? undefined}
-              aria-label={T.monCompte}
+              aria-label={changementEmailActif() ? MENU_DOCUMENTS_RENOMME.long : T.monCompte}
               aria-current={actifMenu === "documents" ? "page" : undefined}
               className="flex size-12 items-center justify-center"
             >

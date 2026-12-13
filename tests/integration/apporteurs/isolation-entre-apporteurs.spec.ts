@@ -1670,6 +1670,48 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
     ecrit: true,
   },
+  // ── actions-email.ts (changement d'adresse e-mail ; interrupteur allumé le temps de l'appel) ──
+  {
+    nom: "demanderChangementEmailAction",
+    famille: "signe-sans-changement",
+    appel: async (c) => {
+      const { demanderChangementEmailAction } = await import(`${D}/actions-email`);
+      const ancien = process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"];
+      process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"] = "true";
+      try {
+        return await demanderChangementEmailAction(
+          formulaire({ id: c.id, jeton: c.jeton, email: "nouvelle-isolation@exemple.test" }),
+        );
+      } finally {
+        if (ancien === undefined) delete process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"];
+        else process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"] = ancien;
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>?email=envoye#email"),
+    ecrit: true,
+  },
+  {
+    nom: "annulerChangementEmailAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { annulerChangementEmailAction } = await import(`${D}/actions-email`);
+      const ancien = process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"];
+      process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"] = "true";
+      try {
+        // Aucune demande d'adresse n'est semée : le témoin atteint le cœur (lien franchi) et reçoit « impossible ».
+        return await annulerChangementEmailAction(
+          formulaire({ id: c.id, jeton: c.jeton, demandeId: randomUUID() }),
+        );
+      } finally {
+        if (ancien === undefined) delete process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"];
+        else process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"] = ancien;
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>?email=impossible#email"),
+    ecrit: false,
+  },
   // ── actions-deconnexion.ts ─────────────────────────────────────────────────
   {
     nom: "seDeconnecterAction",

@@ -98,7 +98,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ApporteurChangementEmail",
     motif:
-      "vos changements d'adresse e-mail (date, origine, état, adresses masquées et appareil utilisé) : ils vous sont rendus sur demande écrite sous un mois (contact@axion-ia.com) ; l'export automatique des adresses elles-mêmes est livré avec le lot 2 du chantier, avant l'allumage.",
+      "vos changements d'adresse e-mail (date, origine, état, adresses masquées et appareil utilisé) : ils sont exportés avec votre dossier d'apporteur (`reseauApporteurs.apporteur.changementsEmail`), adresses masquées ; les adresses en clair ne sont pas rendues car elles peuvent être celles d'un tiers (copie sur demande écrite sous un mois, contact@axion-ia.com).",
   },
   {
     modele: "ApporteurAvenant",

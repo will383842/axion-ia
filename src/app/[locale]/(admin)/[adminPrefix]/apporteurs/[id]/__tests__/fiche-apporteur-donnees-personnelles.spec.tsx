@@ -174,6 +174,26 @@ vi.mock("@/features/apporteurs-reseau/suivi-envoi-contrat", () => ({
   lireSuiviEnvoiContrat: async () => ({ envoiDossier: null, envoiEspace: null, relances: [] }),
 }));
 
+// Historique des changements d'adresse e-mail (lot 4) : lu en base, hors du sujet ; masques seulement.
+vi.mock("@/features/apporteurs-reseau/changements-adresse-console", () => ({
+  lireChangementsAdresse: async () => ({
+    lignes: [
+      {
+        id: "c1",
+        demandeeAt: new Date("2026-12-10T09:00:00Z"),
+        confirmeeAt: new Date("2026-12-10T09:05:00Z"),
+        origine: "espace",
+        nomAdmin: null,
+        ancienMasque: "c***@exemple.test",
+        nouveauMasque: "d***@exemple.test",
+        statut: "confirmee",
+      },
+    ],
+    enAttente: null,
+    panne: false,
+  }),
+}));
+
 import Page from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page";
 
 beforeEach(() => vi.clearAllMocks());
@@ -205,6 +225,19 @@ describe("fiche apporteur : données personnelles selon le rôle", () => {
     expect(html).toContain("FR76 •••• •••• 1234");
     expect(html).toContain("rib.pdf");
     expect(html).toContain("Contrat signé par l&#x27;apporteur");
+  });
+
+  it("un administrateur voit le bloc « Changements d'adresse » avec des adresses MASQUÉES", async () => {
+    const html = await rendre("admin");
+    expect(html).toContain("Changements d&#x27;adresse");
+    expect(html).toContain("c***@exemple.test → d***@exemple.test");
+    expect(html).toContain("10 décembre 2026");
+  });
+
+  it("un compte lecteur ne voit pas le bloc « Changements d'adresse »", async () => {
+    const html = await rendre("reader");
+    expect(html).not.toContain("Changements d&#x27;adresse");
+    expect(html).not.toContain("c***@exemple.test");
   });
 
   it("un compte lecteur ne voit ni e-mail, ni téléphone, ni adresse, ni IBAN, ni pièces, ni contrat", async () => {
