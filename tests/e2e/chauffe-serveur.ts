@@ -68,7 +68,8 @@ export default async function chauffeServeur(config: FullConfig): Promise<void> 
       return;
     }
     const urls = new Set<string>(PAGES_DE_BASE);
-    for (const r of routesQuiCommencentPar(["/fr/formations", "/fr/catalogue", "/fr/audit"])) urls.add(r);
+    for (const r of routesQuiCommencentPar(["/fr/formations", "/fr/catalogue", "/fr/audit"]))
+      urls.add(r);
     // Les fiches `[slug]` : liens trouvés sur la page des formations.
     const html = (await charger(base, "/fr/formations")) ?? "";
     for (const m of html.matchAll(/href="(\/fr\/formations\/[a-z0-9-]+)"/g)) {
@@ -89,6 +90,8 @@ export default async function chauffeServeur(config: FullConfig): Promise<void> 
       `[chauffe-serveur] ${liste.length} pages chargées en ${Math.round((Date.now() - debut) / 1000)} s.`,
     );
   } catch (erreur) {
-    console.log(`[chauffe-serveur] ignoré : ${erreur instanceof Error ? erreur.message : String(erreur)}`);
+    console.log(
+      `[chauffe-serveur] ignoré : ${erreur instanceof Error ? erreur.message : String(erreur)}`,
+    );
   }
 }

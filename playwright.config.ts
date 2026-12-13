@@ -22,7 +22,9 @@ export default defineConfig({
     : "list",
   // Serveur chauffé avant le premier test (CI seulement, serveur local seulement : jamais sur
   // une URL externe imposée par E2E_BASE_URL). Voir tests/e2e/chauffe-serveur.ts.
-  ...(isCI && !process.env["E2E_BASE_URL"] ? { globalSetup: "./tests/e2e/chauffe-serveur.ts" } : {}),
+  ...(isCI && !process.env["E2E_BASE_URL"]
+    ? { globalSetup: "./tests/e2e/chauffe-serveur.ts" }
+    : {}),
   use: {
     baseURL: process.env["E2E_BASE_URL"] ?? "http://localhost:3000",
     // 🔴 2026-08-22 — CAUSE RACINE : SANS CES DEUX LIGNES, LA VALEUR EST « AUCUNE
