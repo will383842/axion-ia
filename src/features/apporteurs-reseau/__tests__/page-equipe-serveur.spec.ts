@@ -155,10 +155,14 @@ describe("contrat signé 2.8 : la case de « Ma page » suffit (aucun avenant)",
     m.city.findMany.mockResolvedValue([
       { slug: "lyon", name: "Lyon", departmentCode: "69", latitude: 45.76, longitude: 4.83 },
     ]);
-    await demanderMaPage(demande({ afficherVille: true }) as never);
+    await demanderMaPage(
+      demande({ afficherVille: true, reponse: reponse({ lieu: "Lyon" }) }) as never,
+    );
     expect(m.tm.create.mock.calls[0]![0].data.slug).toBe("julie-lyon");
     m.tm.create.mockClear();
-    await demanderMaPage(demande({ afficherVille: false }) as never);
+    await demanderMaPage(
+      demande({ afficherVille: false, reponse: reponse({ lieu: "Lyon" }) }) as never,
+    );
     expect(m.tm.create.mock.calls[0]![0].data.slug).toBe("julie-rhone");
   });
   describe("B1 : la ville ne reste jamais dans l'adresse quand « Afficher ma ville » est décochée", () => {
@@ -197,7 +201,9 @@ describe("contrat signé 2.8 : la case de « Ma page » suffit (aucun avenant)",
     it("case cochée : le slug avec la ville est conservé tel quel (pas de changement inutile)", async () => {
       m.city.findMany.mockResolvedValue([lyon]);
       m.tm.findUnique.mockResolvedValue(brouillon());
-      await demanderMaPage(demande({ afficherVille: true }) as never);
+      await demanderMaPage(
+        demande({ afficherVille: true, reponse: reponse({ lieu: "Lyon" }) }) as never,
+      );
       expect(m.tm.updateMany.mock.calls[0]![0].data).not.toHaveProperty("slug");
     });
     it("décochée et déjà sans ville (julie-rhone-2) : slug conservé", async () => {

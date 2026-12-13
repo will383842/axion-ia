@@ -239,11 +239,16 @@ export function villePublique(
   if (apporteur && !m.afficherVille) return null;
   const nom = m.citySlug ? getVilleCore(m.citySlug)?.nameFr : undefined;
   if (nom) return nom;
-  const libelle = (m.locationLabel ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+  const brut = m.locationLabel ?? "";
+  const libelle = brut.replace(/\s*\([^)]*\)\s*$/, "").trim();
   if (libelle === "") return null;
   // Commune de moins de 5 000 habitants (`CommuneGeo`, sans `citySlug`) : sa ville s'affiche quand la personne
   // l'a choisi. Un libellé qui n'est que le NOM du département n'est pas une ville.
   if (apporteur) {
+    // Seul un libellé résolu (« Commune (NN) », département de la fiche) est une ville : une saisie libre
+    // (« 12 rue des Lilas ») n'est jamais publiée.
+    const code = /\(([0-9AB]{2,3})\)\s*$/i.exec(brut)?.[1];
+    if (!code || code !== (m.departmentCode ?? null)) return null;
     const dep = nomDepartementSansArticle(m.departmentCode ?? null);
     const norm = (t: string) =>
       t
