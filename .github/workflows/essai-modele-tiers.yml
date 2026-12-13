@@ -1216,7 +1216,7 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -1507,7 +1507,7 @@ jobs:
           [[ "$PR" =~ ^[1-9][0-9]{0,6}$ ]] || { echo "::error::Entree pr invalide."; exit 1; }
           [[ "$NOM" =~ ^[a-z0-9][a-z0-9-]{0,39}$ ]] || { echo "::error::Entree nom invalide."; exit 1; }
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
