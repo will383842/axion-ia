@@ -1,4 +1,4 @@
-// Plan du site des images de l'équipe : la photo de chaque collaborateur publié ET indexable, rattachée à
+// Plan du site des images de l'équipe : la photo de chaque collaborateur publié , rattachée à
 // l'adresse de sa page. Même filtre que le plan des pages (`membresIndexablesEquipe`). Williams (statique) y figure toujours,
 // même sans base. Balises image:title et image:caption : posées (décision de Will, 13/12/2026 ; Bing et les IA les lisent, Google les ignore sans dommage).
 // `image:license` : absente (la licence est dans le JSON-LD et le XMP). Pas d'entrée dans `images-fr.xml` (banque d'images).
