@@ -12,14 +12,18 @@ const h = vi.hoisted(() => {
     echecEnvoi: false,
     lectures: 0,
     virements: [] as Record<string, unknown>[],
+    apresLecture: null as null | (() => Promise<void>),
     prochainId: 100,
   };
   const correspond = (l: Record<string, unknown>, where: Record<string, unknown>) =>
     Object.entries(where).every(([k, v]) => {
       if (v !== null && typeof v === "object" && "in" in (v as object))
         return (v as { in: unknown[] }).in.includes(l[k]);
+      if (v !== null && typeof v === "object" && "not" in (v as object))
+        return (l[k] ?? null) !== (v as { not: unknown }).not;
       if (v !== null && typeof v === "object" && "gt" in (v as object))
         return (l[k] as Date) > (v as { gt: Date }).gt;
+      if (v instanceof Date) return (l[k] as Date | null)?.getTime() === v.getTime();
       return (l[k] ?? null) === v;
     });
   const modele = (lignes: Record<string, unknown>[], cle: string) => ({
@@ -37,7 +41,7 @@ const h = vi.hoisted(() => {
       return { count: 1 };
     },
     findMany: async ({ where }: { where: Record<string, unknown> }) =>
-      lignes.filter((l) => correspond(l, where)),
+      lignes.filter((l) => correspond(l, where)).map((l) => ({ ...l })), // copies : lecture d'un instant
     updateMany: async ({
       where,
       data,
@@ -69,7 +73,11 @@ vi.mock("@/server/notifications/channels/telegram-interactif", () => ({
 vi.mock("../../facturation", () => ({
   lireVirementsAFaire: async () => {
     h.lectures += 1;
-    return h.virements;
+    const copie = [...h.virements];
+    const apres = h.apresLecture;
+    h.apresLecture = null; // une seule fois : la relecture voit l'état réel
+    if (apres) await apres();
+    return copie;
   },
 }));
 vi.mock("../../signaler", () => ({ signalerErreurReseau: vi.fn() }));
@@ -109,6 +117,7 @@ beforeEach(() => {
   h.virements.length = 0;
   h.echecEnvoi = false;
   h.lectures = 0;
+  h.apresLecture = null;
   process.env.APPORTEUR_PAIEMENT_TELEGRAM_ENABLED = "true";
   process.env.TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS = "-100";
 });
@@ -365,6 +374,42 @@ describe("passerRappelsPaiements", () => {
     annoncee("2026-11-24T10:00:00Z", { payeAt: new Date("2026-11-26T10:00:00Z") });
     await passerRappelsPaiements(new Date("2026-12-26T07:00:00Z"));
     expect(h.envois).toHaveLength(0);
+    expect(h.suivis[0]!.payeAt).not.toBeNull(); // jamais remis à null
+  });
+
+  it("complément viré depuis la console pendant le passage (payeAt = T, numéro retiré après la lecture) : aucune annonce", async () => {
+    h.virements.push(virement());
+    const T = new Date("2026-11-26T10:00:00Z");
+    annoncee("2026-11-24T10:00:00Z", { payeAt: T, payeVia: "telegram" });
+    const { noterPaye } = await import("../suivi");
+    // Après la lecture de la source par le passage, l'admin solde : le numéro sort des virements à faire.
+    h.apresLecture = async () => {
+      h.virements.length = 0;
+      await noterPaye(NUM, {
+        via: "console",
+        adminId: "adm1",
+        now: new Date("2026-12-01T06:59:00Z"),
+        aVirer: [],
+      });
+    };
+    const bilan = await passerRappelsPaiements(new Date("2026-12-01T07:00:00Z"));
+    expect(bilan.annonces).toBe(0);
+    expect(h.envois).toHaveLength(0);
+    // payeAt réécrit : une réouverture sur l'ancien T ne touche plus rien.
+    expect(h.suivis[0]!.payeAt).toEqual(new Date("2026-12-01T06:59:00Z"));
+    expect(h.suivis[0]!.payeVia).toBe("console");
+  });
+
+  it("le plafond de tentatives (40) borne les essais quand Telegram est en panne", async () => {
+    for (let i = 1; i <= 60; i++) {
+      h.virements.push(
+        virement({ numero: `AXI-APP-2026-${String(i).padStart(4, "0")}`, apporteurId: `a${i}` }),
+      );
+    }
+    h.echecEnvoi = true;
+    await passerRappelsPaiements(new Date("2026-12-01T07:00:00Z"));
+    // Seules 40 lignes ont été créées (une par tentative), pas 60.
+    expect(h.suivis).toHaveLength(40);
   });
 
   it("le plafond de 20 ne compte que les annonces réussies", async () => {

@@ -463,6 +463,13 @@ describe("étape des 4 caractères", () => {
     expect(h.marquerVerse).not.toHaveBeenCalled();
   });
 
+  it("déjà supprimée par la route en échec, réponse d'une autre personne : « Supprime ton message »", async () => {
+    const demande = await jusquALaDemande();
+    await traiterReponse({ ...rep("AB12", demande), dejaSupprime: false }, ctx({ fromId: "222" }));
+    expect(h.marquerVerse).not.toHaveBeenCalled();
+    expect(h.etat.envoyes.at(-1)!.texte).toMatch(/^Supprime ton message/);
+  });
+
   it("réponse d'une autre personne : message supprimé, rien enregistré", async () => {
     const demande = await jusquALaDemande();
     await traiterReponse(rep("AB12", demande), ctx({ fromId: "222" }));

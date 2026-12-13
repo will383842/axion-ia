@@ -25,6 +25,8 @@ import {
 const JOUR_MS = 24 * 3600 * 1000;
 /** Annonces de rattrapage par passage : le reste attend le passage suivant (pas de rafale vers Telegram). */
 export const MAX_RATTRAPAGES = 20;
+/** Tentatives d'annonce par passage (réussies ou non) : une panne Telegram ne fait pas tout tenter. */
+export const MAX_TENTATIVES = 2 * MAX_RATTRAPAGES;
 
 /** Du plus grave au moins grave. */
 const GRAVITE: PalierRappel[] = ["j0", "j5", "j3"];
@@ -54,6 +56,7 @@ function entete(p: PalierRappel, echeance: Date, now: Date): string {
 
 export async function passerRappelsPaiements(now: Date = new Date()): Promise<BilanRappels> {
   const bilan: BilanRappels = { annonces: 0, rappels: 0 };
+  let tentatives = 0;
   try {
     if (!paiementTelegramActif()) return bilan;
     // Les suivis sont lus AVANT la source : un paiement noté entre les deux lectures ne rouvre pas à tort.
@@ -64,17 +67,24 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
         const echeance = echeancePaiement(v.emissionAt, v.paiementIntegralAt);
         const prenomInitiale = prenomEtInitialeDepuisNomComplet(v.apporteur);
         let ligne = suivis.get(v.numero);
+        let rouvert = false;
         // Un numéro encore dans `lireVirementsAFaire` alors que `payeAt` est posé : suspension levée après un
         // versement partiel. Le suivi est rouvert et le rattrapage réannonce le complément.
         if (ligne?.payeAt) {
-          await rouvrirSuivi(v.numero);
+          // Conditionnel au `payeAt` lu : si la ligne a changé entre-temps (soldée, déjà rouverte), rien n'est
+          // annoncé ici (pas d'annonce pour une autofacture soldée, pas de doublon entre deux passages).
+          if (!(await rouvrirSuivi(v.numero, ligne.payeAt))) continue;
           ligne = undefined;
+          rouvert = true;
         }
         if (!ligne?.annonceAt) {
           // Rattrapage : jamais annoncée (envoi raté, interrupteur allumé après coup).
-          if (bilan.annonces >= MAX_RATTRAPAGES) continue;
+          if (bilan.annonces >= MAX_RATTRAPAGES || tentatives >= MAX_TENTATIVES) continue;
+          tentatives += 1;
+          // Après une réouverture, le montant lu avant est peut-être périmé : sans `montantCents`, l'annonce
+          // relit la source (`montantAVirer`) et ne part pas si le numéro n'est plus à virer.
           const poste = await annoncerAVirer({
-            montantCents: v.totalCents,
+            ...(rouvert ? {} : { montantCents: v.totalCents }),
             apporteurId: v.apporteurId,
             numero: v.numero,
             echeance,

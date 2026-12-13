@@ -145,11 +145,13 @@ export async function libererRappel(numero: string, palier: PalierRappel): Promi
 /**
  * Rouvre le suivi d'un numéro : paiement, annonce et trois rappels remis à vide, pour que le rattrapage
  * réannonce le complément restant à virer (versement partiel, suspension levée). Table absente : sans effet.
+ * Avec `payeAtLu`, la réouverture est conditionnelle à ce `payeAt` exact (lu par l'appelant) : `false` si la
+ * ligne a changé entre-temps (soldée, déjà rouverte) ou si rien n'a été touché.
  */
-export async function rouvrirSuivi(numero: string): Promise<void> {
-  await tolerant(async () => {
-    await prisma.apporteurPaiementTelegram.updateMany({
-      where: { autofactureNumero: numero },
+export async function rouvrirSuivi(numero: string, payeAtLu?: Date | null): Promise<boolean> {
+  return tolerant(async () => {
+    const r = await prisma.apporteurPaiementTelegram.updateMany({
+      where: { autofactureNumero: numero, ...(payeAtLu ? { payeAt: payeAtLu } : {}) },
       data: {
         annonceAt: null,
         rappelJ3At: null,
@@ -160,7 +162,8 @@ export async function rouvrirSuivi(numero: string): Promise<void> {
         payeParAdminId: null,
       },
     });
-  }, undefined);
+    return r.count > 0;
+  }, false);
 }
 
 /**
@@ -195,7 +198,14 @@ export async function noterPaye(
       where: { autofactureNumero: numero, payeAt: null },
       data: { payeAt: e.now, payeVia: e.via, payeParAdminId: e.adminId },
     });
-    return r.count === 1;
+    if (r.count === 1) return true;
+    // Déjà `payeAt` posé (ex. : rouvert à tort par un passage de rappels concurrent) : le paiement le plus
+    // récent est réécrit, pour qu'une réouverture conditionnelle sur l'ancien `payeAt` échoue.
+    await prisma.apporteurPaiementTelegram.updateMany({
+      where: { autofactureNumero: numero, payeAt: { not: null } },
+      data: { payeAt: e.now, payeVia: e.via, payeParAdminId: e.adminId },
+    });
+    return false;
   }, false);
 }
 
