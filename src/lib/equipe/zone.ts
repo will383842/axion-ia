@@ -7,6 +7,7 @@ import { getRegion } from "@/content/regions";
 
 import { ficheDepuisMembre, villePublique, type MembrePublic } from "./depuis-membre";
 import { nomDepartement } from "./departements";
+import { codeDepartementNormal } from "./departements-limitrophes";
 import { membresIndexablesEquipe } from "./hub";
 import { fichePublique } from "./regles";
 import type { Accord, FichePublique } from "./types";
@@ -24,9 +25,26 @@ export interface CollaborateurZone {
   lieu: string;
 }
 
+/** Chemin (avec la locale) de la page publique d'un département. Le code y est en minuscules (« 2a »). */
+export function cheminDepartement(regionSlug: string, code: string): string {
+  return `/fr/implantations/${regionSlug}/departement/${code.toLowerCase()}`;
+}
+
 export interface ZoneDemandee {
   regionSlug: string;
   citySlug?: string;
+}
+
+/** Ligne d'une carte-personne ; la ville n'y est jamais celle d'un apporteur qui l'a masquée. */
+export function versCollaborateurZone(m: MembrePublic): CollaborateurZone {
+  const publique = fichePublique(ficheDepuisMembre(m).fiche) as FichePublique;
+  return {
+    slug: m.slug,
+    fiche: publique,
+    accord: publique.accord,
+    intitule: publique.fonction.trim(),
+    lieu: villePublique(m) ?? nomDepartement(m.departmentCode) ?? "",
+  };
 }
 
 function regionDuMembre(m: Pick<MembrePublic, "departmentCode">): string | null {
@@ -60,16 +78,7 @@ export function collaborateursDeLaZone(
   });
   const tries = [...dansLaZone].sort((a, b) => a.firstName.localeCompare(b.firstName, "fr"));
   const plafond = zone.citySlug === undefined ? PLAFOND_REGION : PLAFOND_VILLE;
-  const liste = tries.slice(0, plafond).map((m): CollaborateurZone => {
-    const publique = fichePublique(ficheDepuisMembre(m).fiche) as FichePublique;
-    return {
-      slug: m.slug,
-      fiche: publique,
-      accord: publique.accord,
-      intitule: publique.fonction.trim(),
-      lieu: villePublique(m) ?? nomDepartement(m.departmentCode) ?? "",
-    };
-  });
+  const liste = tries.slice(0, plafond).map(versCollaborateurZone);
   return options?.avecTotal ? { liste, total: tries.length } : liste;
 }
 
@@ -104,6 +113,8 @@ export function cheminsZoneCollaborateur(z: {
   const region = z.departmentCode ? getRegionByDepartement(z.departmentCode) : undefined;
   if (!region) return [];
   const chemins = [`/fr/implantations/${region.slug}`];
+  const dep = codeDepartementNormal(z.departmentCode);
+  if (dep) chemins.push(cheminDepartement(region.slug, dep));
   if (z.afficherVille && z.citySlug && isVilleIndexable(z.citySlug)) {
     chemins.push(`/fr/implantations/${region.slug}/${z.citySlug}`);
   }

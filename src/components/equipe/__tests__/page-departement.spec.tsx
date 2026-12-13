@@ -1,0 +1,194 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render } from "@testing-library/react";
+
+import type { MembrePublic } from "@/lib/equipe/depuis-membre";
+
+const lecture = vi.hoisted(() => ({ membres: [] as unknown[] }));
+
+vi.mock("@/lib/equipe/collaborateurs", () => ({
+  listPublishedMembers: () => Promise.resolve(lecture.membres),
+}));
+vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("NOT_FOUND");
+  },
+}));
+vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => <nav data-fil /> }));
+vi.mock("@/components/equipe/PortraitCollaborateur", () => ({
+  PortraitCollaborateur: () => <span data-portrait />,
+}));
+vi.mock("@/components/marketing/JsonLdGraph", () => ({
+  JsonLdGraph: ({ schemas }: { schemas: unknown[] }) => (
+    <script type="application/ld+json" data-ld>
+      {JSON.stringify({ "@context": "https://schema.org", "@graph": schemas })}
+    </script>
+  ),
+}));
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({
+    href,
+    children,
+    ...props
+  }: {
+    href: string | { pathname: string; params: Record<string, string> };
+    children?: unknown;
+  }) => {
+    const h =
+      typeof href === "string"
+        ? href
+        : Object.entries(href.params).reduce(
+            (acc, [k, v]) => acc.replace(`[${k}]`, v),
+            href.pathname,
+          );
+    return (
+      <a href={h} {...(props as object)}>
+        {children as never}
+      </a>
+    );
+  },
+}));
+vi.mock("@/lib/seo", async (orig) => {
+  const reel = await orig<typeof import("@/lib/seo")>();
+  return {
+    ...reel,
+    buildProductMetadata: (o: { path: string; title: string; description: string }) =>
+      Promise.resolve({
+        title: o.title,
+        description: o.description,
+        alternates: { canonical: `/fr${o.path}` },
+        openGraph: { title: o.title, description: o.description, url: `/fr${o.path}` },
+      }),
+  };
+});
+
+import DepartementPage, {
+  generateMetadata,
+  generateStaticParams,
+} from "../../../app/[locale]/implantations/[region]/departement/[code]/page";
+
+const LONG = "x".repeat(320);
+const membre = (slug: string, dep: string, sur: Partial<MembrePublic> = {}): MembrePublic => ({
+  slug,
+  category: "apporteur",
+  firstName: slug.charAt(0).toUpperCase() + slug.slice(1),
+  organizationName: null,
+  jobTitle: "Collaboratrice",
+  headline: "Elle présente Axion-IA.com aux dirigeants.",
+  bioMd: LONG,
+  skills: ["a", "b", "c"],
+  languages: [],
+  categoryAnswers: null,
+  questionnaireVersion: null,
+  linkedinUrl: null,
+  websiteUrl: "https://exemple.fr",
+  citySlug: null,
+  afficherVille: true,
+  departmentCode: dep,
+  locationLabel: null,
+  latitude: null,
+  longitude: null,
+  showOnMap: false,
+  photoKind: "reelle",
+  photoUrl256: "/p/a-256.webp",
+  photoUrl1024: "/p/a-1024.webp",
+  photoAlt: null,
+  photoConsentAt: new Date("2026-11-01"),
+  linkedinConsentAt: null,
+  publishedAt: new Date("2026-11-01"),
+  updatedAt: new Date("2026-11-02"),
+  ...sur,
+});
+
+async function rendre(region: string, code: string) {
+  const ui = await DepartementPage({ params: Promise.resolve({ locale: "fr", region, code }) });
+  const v = render(ui);
+  const ld = JSON.parse(v.container.querySelector("[data-ld]")?.textContent ?? "{}") as {
+    "@graph": Array<Record<string, unknown>>;
+  };
+  return { c: v.container, texte: v.container.textContent ?? "", ld: ld["@graph"] ?? [] };
+}
+
+afterEach(() => {
+  lecture.membres = [];
+});
+
+describe("page département", () => {
+  it("0 apporteur : la page existe, phrase de la zone voisine, proches, liens", async () => {
+    lecture.membres = [membre("anna", "56")];
+    const r = await rendre("bretagne", "35");
+    expect(r.c.querySelector("h1")?.textContent).toBe(
+      "Collaborateurs Axion-IA.com dans l'Ille-et-Vilaine",
+    );
+    expect(r.texte).toContain(
+      "Un collaborateur ou une collaboratrice Axion-IA.com de la zone voisine vous répond",
+    );
+    expect(r.c.querySelectorAll("li [data-portrait]")).toHaveLength(1);
+    expect(r.c.querySelector('a[href="/equipe/anna"]')).not.toBeNull();
+    expect(r.c.querySelector('a[href="/implantations/bretagne"]')).not.toBeNull();
+    expect(r.c.querySelector('a[href="/implantations/bretagne/departement/56"]')).not.toBeNull();
+    expect(r.texte).not.toMatch(/membre|Grenoble/i);
+  });
+
+  it("aucun apporteur nulle part : la page se rend quand même", async () => {
+    const r = await rendre("bretagne", "35");
+    expect(r.c.querySelector("h1")).not.toBeNull();
+    expect(r.c.querySelector('a[href="/equipe"]')).not.toBeNull();
+  });
+
+  it("1 apporteur : listé, et un voisin complète", async () => {
+    lecture.membres = [membre("alice", "35"), membre("bob", "22")];
+    const r = await rendre("bretagne", "35");
+    expect(r.c.querySelector('a[href="/equipe/alice"]')).not.toBeNull();
+    expect(r.c.querySelector('a[href="/equipe/bob"]')).not.toBeNull();
+  });
+
+  it("3 apporteurs : tous listés, aucun voisin, ItemList et fil d'Ariane valides", async () => {
+    lecture.membres = [
+      membre("alice", "35"),
+      membre("bea", "35"),
+      membre("cecile", "35"),
+      membre("bob", "22"),
+    ];
+    const r = await rendre("bretagne", "35");
+    expect(r.c.querySelector('a[href="/equipe/bob"]')).toBeNull();
+    const liste = r.ld.find((n) => n["@type"] === "ItemList") as {
+      numberOfItems: number;
+      itemListElement: Array<{ position: number; url: string }>;
+    };
+    expect(liste.numberOfItems).toBe(3);
+    expect(liste.itemListElement.map((e) => e.position)).toEqual([1, 2, 3]);
+    expect(liste.itemListElement[0]?.url).toMatch(/\/fr\/equipe\/alice$/);
+    const fil = r.ld.find((n) => n["@type"] === "BreadcrumbList") as {
+      itemListElement: Array<{ name: string; item: string }>;
+    };
+    expect(fil.itemListElement.map((e) => e.name)).toEqual([
+      "Accueil",
+      "Implantations",
+      "Bretagne",
+      "Ille-et-Vilaine",
+    ]);
+    expect(fil.itemListElement[3]?.item).toMatch(/\/fr\/implantations\/bretagne\/departement\/35$/);
+  });
+
+  it("département inconnu ou mauvaise région : 404", async () => {
+    await expect(rendre("bretagne", "69")).rejects.toThrow("NOT_FOUND");
+    await expect(rendre("bretagne", "99")).rejects.toThrow("NOT_FOUND");
+  });
+
+  it("métadonnées : indexable, canonique, openGraph", async () => {
+    const m = await generateMetadata({
+      params: Promise.resolve({ locale: "fr", region: "bretagne", code: "35" }),
+    });
+    expect(m.robots).toEqual({ index: true, follow: true });
+    expect(m.alternates?.canonical).toBe("/fr/implantations/bretagne/departement/35");
+    expect(m.openGraph?.title).toBeTruthy();
+    expect(String(m.title).length).toBeLessThanOrEqual(60);
+  });
+
+  it("generateStaticParams : 101 départements, tous dans leur région", () => {
+    const p = generateStaticParams();
+    expect(p).toHaveLength(101);
+    expect(p).toContainEqual({ region: "corse", code: "2a" });
+  });
+});

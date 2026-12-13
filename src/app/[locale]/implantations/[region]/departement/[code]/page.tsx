@@ -1,0 +1,245 @@
+/**
+ * Page département : « Collaborateurs Axion-IA.com dans l'Isère » (G5).
+ *
+ * Chaque département a TOUJOURS sa page (jamais 404, jamais noindex) : tous les collaborateurs
+ * publiés du département, sans plafond ; s'il y en a moins de trois, les plus proches (départements
+ * limitrophes, puis région) avec la phrase de la zone voisine. Rendu serveur, aucun JavaScript client.
+ * Segment littéral `departement` : aucun conflit avec `[ville]`.
+ */
+import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
+import { setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+
+import { CartesCollaborateurs } from "@/components/equipe/CartesCollaborateurs";
+import { CarteDepartement, aUnContour } from "@/components/equipe/CarteDepartement";
+import { Container } from "@/components/layout/Container";
+import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
+import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { getRegion } from "@/content/regions";
+import {
+  getRegionByDepartement,
+  getVillesCoreByDepartement,
+  isVilleIndexable,
+} from "@/content/villes/core";
+import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import {
+  codeDepartementNormal,
+  departementsLimitrophes,
+  tousLesCodesDepartement,
+} from "@/lib/equipe/departements-limitrophes";
+import type { MembrePublic } from "@/lib/equipe/depuis-membre";
+import {
+  collaborateursDuDepartement,
+  descriptionDepartement,
+  nomDepartementAffiche,
+  phraseReponseDepartement,
+  titreDepartement,
+} from "@/lib/equipe/zone-departement";
+import { SITE_URL, buildBreadcrumbJsonLd, buildProductMetadata } from "@/lib/seo";
+
+interface Props {
+  params: Promise<{ locale: string; region: string; code: string }>;
+}
+
+export const revalidate = 3600;
+export const dynamicParams = true;
+
+export function generateStaticParams(): Array<{ region: string; code: string }> {
+  const out: Array<{ region: string; code: string }> = [];
+  for (const code of tousLesCodesDepartement()) {
+    const region = getRegionByDepartement(code);
+    if (region) out.push({ region: region.slug, code: code.toLowerCase() });
+  }
+  return out;
+}
+
+/** Département et région cohérents avec l'adresse, sinon `null` (404). */
+function resoudre(regionSlug: string, codeBrut: string) {
+  const code = codeDepartementNormal(codeBrut);
+  const region = code ? getRegionByDepartement(code) : undefined;
+  if (!code || !region || region.slug !== regionSlug || !getRegion(regionSlug)) return null;
+  return { code, region };
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, region: regionSlug, code: codeBrut } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const r = resoudre(regionSlug, codeBrut);
+  if (!r) return {};
+  const meta = await buildProductMetadata({
+    locale,
+    path: `/implantations/${r.region.slug}/departement/${r.code.toLowerCase()}`,
+    title: titreDepartement(r.code),
+    description: descriptionDepartement(r.code),
+    alternates: {
+      fr: `/implantations/${r.region.slug}/departement/${r.code.toLowerCase()}`,
+      en: `/locations/${r.region.slug}/department/${r.code.toLowerCase()}`,
+    },
+  });
+  return { ...meta, robots: { index: true, follow: true } };
+}
+
+async function lireMembres(): Promise<MembrePublic[]> {
+  try {
+    return await listPublishedMembers();
+  } catch {
+    return [];
+  }
+}
+
+export default async function DepartementPage({ params }: Props) {
+  const { locale, region: regionSlug, code: codeBrut } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const r = resoudre(regionSlug, codeBrut);
+  if (!r) notFound();
+  setRequestLocale(locale);
+
+  const { code, region } = r;
+  const zone = collaborateursDuDepartement(await lireMembres(), code);
+  if (!zone) notFound();
+  const nom = nomDepartementAffiche(code);
+  const path = `/implantations/${region.slug}/departement/${code.toLowerCase()}`;
+  const url = `${SITE_URL}/fr${path}`;
+  const phrase = phraseReponseDepartement(code, zone.liste.length);
+
+  const villes = getVillesCoreByDepartement(code)
+    .filter((v) => isVilleIndexable(v.slug))
+    .sort((a, b) => b.population - a.population)
+    .slice(0, 12);
+  const limitrophes = departementsLimitrophes(code)
+    .map((c) => ({ code: c, region: getRegionByDepartement(c) }))
+    .filter((d): d is { code: string; region: NonNullable<typeof d.region> } => !!d.region);
+
+  const filAriane = [
+    { href: "/implantations", label: "Implantations" },
+    { href: `/implantations/${region.slug}`, label: region.nameFr },
+    { href: path, label: nom },
+  ];
+  const jsonLd = [
+    {
+      "@type": "ItemList",
+      "@id": `${url}#liste`,
+      name: titreDepartement(code),
+      numberOfItems: zone.liste.length,
+      itemListElement: zone.liste.map((c, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: `${SITE_URL}/fr/equipe/${c.slug}`,
+        name: c.fiche.nom,
+      })),
+    },
+    buildBreadcrumbJsonLd({
+      locale: "fr",
+      items: [
+        { name: "Accueil", href: "/" },
+        ...filAriane.map((f) => ({ name: f.label, href: f.href })),
+      ],
+    }),
+  ];
+
+  const sansPersonne = zone.liste.length === 0;
+  return (
+    <>
+      <JsonLdGraph schemas={jsonLd} />
+      <section aria-labelledby="dep-titre" className="bg-halo-warm py-12 sm:py-16">
+        <Container>
+          <div className="mb-6">
+            <Breadcrumbs items={filAriane} emitJsonLd={false} />
+          </div>
+          <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
+            <div className="max-w-3xl">
+              <h1
+                id="dep-titre"
+                className="text-fg text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] font-semibold tracking-tight"
+              >
+                {titreDepartement(code)}
+              </h1>
+              <p data-reponse className="text-fg-soft mt-5 text-lg leading-relaxed">
+                {phrase}
+              </p>
+            </div>
+            {aUnContour(code) ? (
+              <CarteDepartement
+                departement={code}
+                etiquettes={false}
+                classe="relative mx-auto h-56 w-56 [&_.cdep-forme]:fill-[var(--color-sand)] [&_.cdep-forme]:stroke-[var(--color-terracotta)] [&_.cdep-svg]:h-full [&_.cdep-svg]:w-full"
+              />
+            ) : null}
+          </div>
+        </Container>
+      </section>
+
+      <section aria-labelledby="dep-liste" className="py-10 sm:py-12">
+        <Container>
+          <h2 id="dep-liste" className="text-fg text-2xl font-semibold">
+            {sansPersonne ? "Les plus proches de vous" : "Les collaborateurs du département"}
+          </h2>
+          {zone.liste.length > 0 ? (
+            <div className="mt-6">
+              <CartesCollaborateurs liste={zone.liste} />
+            </div>
+          ) : null}
+          {zone.proches.length > 0 ? (
+            <div className="mt-8">
+              <p className="text-fg-soft mb-4 text-base">
+                Un collaborateur ou une collaboratrice Axion-IA.com de la zone voisine vous répond.
+              </p>
+              <CartesCollaborateurs liste={zone.proches} />
+            </div>
+          ) : null}
+          {sansPersonne && zone.proches.length === 0 ? (
+            <p className="text-fg-soft mt-4 text-base">
+              <Link href="/equipe" className="text-terracotta font-semibold underline">
+                Voir tous les collaborateurs Axion-IA.com
+              </Link>
+            </p>
+          ) : null}
+        </Container>
+      </section>
+
+      <nav aria-label="Autour de ce département" className="bg-sand py-10">
+        <Container>
+          <ul className="flex flex-wrap gap-2">
+            <li>
+              <Link
+                href={{ pathname: "/implantations/[region]", params: { region: region.slug } }}
+                className="bg-paper text-fg hover:text-terracotta inline-flex rounded-full px-4 py-2 text-sm font-semibold"
+              >
+                {`Région ${region.nameFr}`}
+              </Link>
+            </li>
+            {limitrophes.map((d) => (
+              <li key={d.code}>
+                <Link
+                  href={{
+                    pathname: "/implantations/[region]/departement/[code]",
+                    params: { region: d.region.slug, code: d.code.toLowerCase() },
+                  }}
+                  className="bg-paper text-fg hover:text-terracotta inline-flex rounded-full px-4 py-2 text-sm font-semibold"
+                >
+                  {nomDepartementAffiche(d.code)}
+                </Link>
+              </li>
+            ))}
+            {villes.map((v) => (
+              <li key={v.slug}>
+                <Link
+                  href={{
+                    pathname: "/implantations/[region]/[ville]",
+                    params: { region: v.region, ville: v.slug },
+                  }}
+                  className="bg-paper text-fg hover:text-terracotta inline-flex rounded-full px-4 py-2 text-sm font-semibold"
+                >
+                  {v.nameFr}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </nav>
+    </>
+  );
+}

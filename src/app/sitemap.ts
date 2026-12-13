@@ -32,6 +32,8 @@ import {
 } from "@/lib/seo/indexabilite-plan";
 import { AUTOMATISATION_SLUGS_FR, AUTOMATISATION_SLUGS_EN } from "@/content/automatisations";
 import { getIndexableRegions } from "@/content/regions";
+import { getRegionByDepartement } from "@/content/villes/core";
+import { tousLesCodesDepartement } from "@/lib/equipe/departements-limitrophes";
 import { VILLES, getIndexableVilles, isVilleIndexable } from "@/content/villes";
 import {
   getIndexableBlogPosts,
@@ -1733,6 +1735,24 @@ function buildImplantationsHubSitemap(now: Date): MetadataRoute.Sitemap {
       priority: 0.7,
       alternates: { languages: langs },
     });
+  }
+
+  // G5 : une page par département (tous, même sans collaborateur), toujours indexable.
+  for (const code of tousLesCodesDepartement()) {
+    const region = getRegionByDepartement(code);
+    if (!region) continue;
+    const frUrl = `${SITE_URL}/fr/implantations/${region.slug}/departement/${code.toLowerCase()}`;
+    const enUrl = `${SITE_URL}/en/locations/${region.slug}/department/${code.toLowerCase()}`;
+    const langs = { fr: frUrl, en: enUrl, "x-default": frUrl };
+    for (const url of [frUrl, enUrl]) {
+      entries.push({
+        url,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.5,
+        alternates: { languages: langs },
+      });
+    }
   }
 
   return entries;

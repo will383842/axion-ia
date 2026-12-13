@@ -2,7 +2,9 @@ import type * as React from "react";
 import { Link } from "@/i18n/navigation";
 import { aVille, enRegion } from "@/content/villes/journee-ia-locale";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
+import { getRegionByDepartement } from "@/content/villes/core";
 import { localiserDansDepartement, nomDepartement } from "@/lib/equipe/departements";
+import { codeDepartementNormal } from "@/lib/equipe/departements-limitrophes";
 import { titreDeSection } from "@/lib/equipe/sections-page";
 import type { Accord } from "@/lib/equipe/types";
 import { aUnContour, villesDuDepartement, type VilleDeCarte } from "./CarteDepartement";
@@ -41,6 +43,10 @@ export function ZoneCollaborateur({
   const lienVille = villeChoisie && v2.villeIndexee ? v2.villeIndexee : null;
   const lienRegion =
     v2.regionSlug && v2.regionNom ? { slug: v2.regionSlug, nom: v2.regionNom } : null;
+  const codeDep = codeDepartementNormal(departement);
+  const regionDep = codeDep ? getRegionByDepartement(codeDep) : undefined;
+  const lienDepartement =
+    codeDep && regionDep ? { region: regionDep.slug, code: codeDep.toLowerCase() } : null;
   const lieuCarte = villeChoisie ?? nomDepartement(departement) ?? null;
   const region = lienRegion?.nom ?? null;
   const nomDep = nomDepartement(departement) ?? null;
@@ -92,6 +98,21 @@ export function ZoneCollaborateur({
                 }}
               >
                 <span>{avecMarque(`Axion-IA.com ${aVille(villeChoisie)}`)}</span>
+                <Fleche taille={26} />
+              </Link>
+            </li>
+          ) : null}
+          {lienDepartement ? (
+            <li>
+              <Link
+                href={{
+                  pathname: "/implantations/[region]/departement/[code]",
+                  params: lienDepartement,
+                }}
+              >
+                <span>
+                  {avecMarque(`Axion-IA.com ${localiserDansDepartement(codeDep) ?? ""}`.trim())}
+                </span>
                 <Fleche taille={26} />
               </Link>
             </li>
