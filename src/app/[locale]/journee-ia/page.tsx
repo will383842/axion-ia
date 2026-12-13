@@ -3,7 +3,7 @@
 //
 // Page statique, serveur seulement (aucun « use client » ici, aucune base) : tout le texte vient de
 // `contenu.ts`, le prix et le gain de l'exemple de `pricing.ts` (JOURNEE_IA_TIER) via les jetons de
-// `remplacerJetons()`. Prochaine étape unique : le rendez-vous gratuit de 45 minutes (/appel).
+// `remplacerJetons()`. Prochaine étape unique : le rendez-vous gratuit (/appel).
 // Aucune modalité d'argent hors le prix de la journée, aucun prix de formation.
 //
 // Un seul bloc sombre : la section « prix ». Mobile d'abord (390 px), cibles de 44 px au moins.
@@ -285,7 +285,7 @@ export default async function JourneeIaPage({ params }: Props) {
   const { accroche, pourQui, deroule, recevez, calcul, prix, aiAct, qui, faq, rendezVous } =
     CONTENU;
 
-  // `rdv=diagnostic` : le Diagnostic IA gratuit de 45 minutes, seul rendez-vous.
+  // `rdv=diagnostic` : le Diagnostic IA gratuit, seul rendez-vous.
   const lien = (depuis: string) => `/appel?rdv=diagnostic&depuis=${depuis}`;
   // « Déjà décidé ? » : un message via /contact, jamais le diagnostic ni une réservation en ligne.
   const lienDirect = (depuis: string) => `/contact?depuis=${depuis}&type=journee_ia`;
@@ -932,6 +932,10 @@ export default async function JourneeIaPage({ params }: Props) {
             </h2>
             <Link href={TEXTES_ANNEXES.faqEntete.lienTousHref as never} className={LIEN_FLECHE}>
               {TEXTES_ANNEXES.faqEntete.lienTous}
+              <ArrowRight className="size-[18px]" strokeWidth={2} aria-hidden="true" />
+            </Link>
+            <Link href={"/conditions-generales#article-47" as never} className={LIEN_FLECHE}>
+              Conditions générales, article 47
               <ArrowRight className="size-[18px]" strokeWidth={2} aria-hidden="true" />
             </Link>
             <div className="mt-2">

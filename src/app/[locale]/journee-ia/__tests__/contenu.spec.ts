@@ -255,12 +255,12 @@ describe("Journée IA — contenu.ts", () => {
     expect(JSON.stringify(CONTENU)).not.toMatch(/calculés sur un an/);
   });
 
-  it("a quatorze questions, aux identifiants uniques", () => {
-    expect(faq).toHaveLength(14);
+  it("a quinze questions, aux identifiants uniques", () => {
+    expect(faq).toHaveLength(15);
     const ids = faq.map((f) => f.id);
-    expect(new Set(ids).size).toBe(14);
+    expect(new Set(ids).size).toBe(15);
     for (const id of ids) expect(id).toMatch(/^faq-[a-z-]+$/);
-    expect(new Set(faq.map((f) => f.question)).size).toBe(14);
+    expect(new Set(faq.map((f) => f.question)).size).toBe(15);
     for (const f of faq) expect(f.question.endsWith("?"), f.id).toBe(true);
   });
 
