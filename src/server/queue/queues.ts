@@ -303,6 +303,13 @@ export const PATTERN_EMAILS_ZOHO_ENVOYES = "4,19,34,49 * * * *";
  * (apporteurs), :04 (envoyés) et :07 (candidats) — jamais deux lectures de la même boîte à la même minute.
  */
 export const PATTERN_CONTACTS_REPONSES_ENTRANTES = "11,26,41,56 * * * *";
+/**
+ * Lot L4e : sonde de livraison, une fois par jour. 06:17 UTC envoie le message de contrôle ; 06:27,
+ * 06:37 et 06:52 le cherchent dans la boîte (le dernier passage conclut « non reçu »). Hors des
+ * minutes des autres relevés Zoho (:00, :04, :07 et leurs pas de 15 minutes). Posée MÊME
+ * interrupteur éteint : le passage sort alors sans appel réseau.
+ */
+export const PATTERN_SONDE_LIVRAISON = "17,27,37,52 6 * * *";
 /** DEM-1c : reprise des demandes à l'échéance de la fenêtre de rappel (toutes les 5 minutes). */
 export const PATTERN_DEMANDES_REPRISE = "*/5 * * * *";
 /** E7b : relances de l'entreprise après une demande d'une page (jours ouvrés, 8 h UTC). */
@@ -1962,6 +1969,12 @@ export async function bootRepeatableJobs(): Promise<void> {
         type: "contacts-reponses-entrantes" as const,
         pattern: PATTERN_CONTACTS_REPONSES_ENTRANTES,
         jobId: "apporteur-contacts-reponses-entrantes-cron",
+      },
+      // L4e : posée MÊME interrupteur éteint (`SONDE_LIVRAISON_ENABLED`) — rien n'est envoyé ni lu.
+      {
+        type: "sonde-livraison" as const,
+        pattern: PATTERN_SONDE_LIVRAISON,
+        jobId: "apporteur-sonde-livraison-cron",
       },
       // DEM-1c : posée MÊME interrupteur éteint — le passage sort alors sans écrire.
       {

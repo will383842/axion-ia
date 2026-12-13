@@ -371,7 +371,10 @@ export type ApporteurCronJobType =
   | "demandes-pages"
   // 2026-12 (lot 4) — envoi automatique « m'a parlé de vous », 2 h après la déclaration.
   // Éteint par `APPORTEURS_CONTACT_AUTO`. Un ancien worker ignore ce nom (journalisé).
-  | "contact-auto";
+  | "contact-auto"
+  // 2026-12 (lot L4e) — sonde de livraison quotidienne (envoi puis lecture). Planifiée ET consommée
+  // par le worker ; éteinte par `SONDE_LIVRAISON_ENABLED`. Un ancien worker ignore ce nom (journalisé).
+  | "sonde-livraison";
 
 export interface ApporteurCronJobData {
   readonly type?: ApporteurCronJobType;

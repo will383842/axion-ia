@@ -26,6 +26,8 @@ import {
 import { adressesEnRebondDur } from "@/server/email/rebond-dur";
 import { VueEmails } from "./_components/VueEmails";
 import { EtatWebhookRebonds } from "./_components/EtatWebhookRebonds";
+import { EtatSondeLivraison } from "./_components/EtatSondeLivraison";
+import { lireDerniereSonde } from "@/server/email/sonde-livraison-etat";
 import { lireDernierAppelRecu, lireDernierAppelWebhook } from "@/server/email/webhook-battement";
 import { EMAIL_TEMPLATE_NAMES } from "@/lib/email/templates";
 
@@ -78,12 +80,16 @@ export default async function EmailsEnvoyesPage({
     lireDernierAppelWebhook(),
   ]);
 
+  // Dernier verdict de la sonde de livraison (lecture seule, fail-soft : `null` si illisible).
+  const derniereSonde = await lireDerniereSonde();
+
   // Adresses du lot affiché déjà revenues en erreur définitive (une seule lecture, fail-soft).
   const adressesEnErreur = await adressesEnRebondDur(donnees.lignes.map((l) => l.recipient));
 
   return (
     <AdminPageShell width="wide">
       <EtatWebhookRebonds recu={appelRecu} authentifie={appelAuthentifie} />
+      <EtatSondeLivraison dernier={derniereSonde} />
       <VueEmails
         donnees={donnees}
         echecs={echecs}

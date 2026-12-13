@@ -77,6 +77,7 @@ describe("🔴 apporteur-crons : la liste des noms connus est liée au type", ()
         "reponses-entrantes",
         "reseau-facturation",
         "reseau-quotidien",
+        "sonde-livraison",
       ].sort(),
     );
   });
