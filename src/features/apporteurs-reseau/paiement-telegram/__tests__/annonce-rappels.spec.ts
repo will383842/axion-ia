@@ -365,6 +365,33 @@ describe("passerRappelsPaiements", () => {
     annoncee("2026-11-24T10:00:00Z", { payeAt: new Date("2026-11-26T10:00:00Z") });
     await passerRappelsPaiements(new Date("2026-12-26T07:00:00Z"));
     expect(h.envois).toHaveLength(0);
+    expect(h.suivis[0]!.payeAt).not.toBeNull(); // jamais remis à null
+  });
+
+  it("autofacture soldée entre la lecture des suivis et la réouverture : rien n'est annoncé", async () => {
+    h.virements.push(virement());
+    annoncee("2026-11-24T10:00:00Z", { payeAt: new Date("2026-11-26T10:00:00Z") });
+    // Le `payeAt` en base change après la lecture : la réouverture conditionnelle ne touche rien.
+    const lu = h.suivis[0]!.payeAt;
+    h.suivis[0]!.payeAt = new Date("2026-12-02T10:00:00Z");
+    expect(lu).not.toBe(h.suivis[0]!.payeAt);
+    const { rouvrirSuivi } = await import("../suivi");
+    expect(await rouvrirSuivi(NUM, lu as Date)).toBe(false);
+    expect(h.suivis[0]!.payeAt).not.toBeNull();
+    expect(await rouvrirSuivi(NUM, h.suivis[0]!.payeAt as Date)).toBe(true);
+    expect(h.suivis[0]!.payeAt).toBeNull();
+  });
+
+  it("le plafond de tentatives (40) borne les essais quand Telegram est en panne", async () => {
+    for (let i = 1; i <= 60; i++) {
+      h.virements.push(
+        virement({ numero: `AXI-APP-2026-${String(i).padStart(4, "0")}`, apporteurId: `a${i}` }),
+      );
+    }
+    h.echecEnvoi = true;
+    await passerRappelsPaiements(new Date("2026-12-01T07:00:00Z"));
+    // Seules 40 lignes ont été créées (une par tentative), pas 60.
+    expect(h.suivis).toHaveLength(40);
   });
 
   it("le plafond de 20 ne compte que les annonces réussies", async () => {

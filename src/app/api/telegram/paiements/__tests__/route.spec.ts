@@ -329,4 +329,57 @@ describe("les 4 caractères tapés sont toujours supprimés", () => {
     );
     expect(h.saisieEnAttentePour).not.toHaveBeenCalled();
   });
+
+  it("saisieEnAttentePour lève (réponse à un autre message) : supprimé quand même, consigne envoyée", async () => {
+    h.lireJeton.mockResolvedValue({ action: "payer" });
+    h.saisieEnAttentePour.mockRejectedValue(new Error("base down AB12"));
+    await appeler(requete(reponse({ update: 50 })));
+    expect(h.supprimerMessage).toHaveBeenCalledWith(77);
+    expect(h.envoyerAvecBoutons).toHaveBeenCalledTimes(1);
+    expect(h.traiterReponse).not.toHaveBeenCalled();
+    expect(h.sentry).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(h.sentry.mock.calls)).not.toMatch(/AB12|base down/);
+  });
+
+  it("saisieEnAttentePour lève (message libre) : supprimé quand même, consigne envoyée", async () => {
+    h.saisieEnAttentePour.mockRejectedValue(new Error("base down"));
+    await appeler(
+      requete({
+        update_id: 51,
+        message: { message_id: 34, from: { id: 111 }, chat: { id: Number(SALON) }, text: "ab12" },
+      }),
+    );
+    expect(h.supprimerMessage).toHaveBeenCalledWith(34);
+    expect(h.envoyerAvecBoutons).toHaveBeenCalledTimes(1);
+    expect(h.sentry).toHaveBeenCalledTimes(1);
+  });
+
+  it("suppression impossible : « Supprime ton message » au lieu de la consigne neutre", async () => {
+    h.saisieEnAttentePour.mockResolvedValue(true);
+    h.supprimerMessage.mockResolvedValue({ ok: false });
+    await appeler(
+      requete({
+        update_id: 52,
+        message: { message_id: 35, from: { id: 111 }, chat: { id: Number(SALON) }, text: "ab12" },
+      }),
+    );
+    expect(h.envoyerAvecBoutons).toHaveBeenCalledTimes(1);
+    const texte = JSON.stringify(h.envoyerAvecBoutons.mock.calls[0]![0]);
+    expect(texte).toContain("Supprime ton message");
+    expect(texte).not.toContain("Réponds au message de demande");
+    expect(texte).not.toContain("ab12");
+  });
+
+  it("message libre pendant une saisie, administrateur désactivé : supprimé quand même", async () => {
+    h.saisieEnAttentePour.mockResolvedValue(true);
+    h.adminUser.mockResolvedValue({ status: "disabled", role: "admin", name: "W" });
+    await appeler(
+      requete({
+        update_id: 53,
+        message: { message_id: 36, from: { id: 111 }, chat: { id: Number(SALON) }, text: "ab12" },
+      }),
+    );
+    expect(h.supprimerMessage).toHaveBeenCalledWith(36);
+    expect(h.adminUser).not.toHaveBeenCalled();
+  });
 });

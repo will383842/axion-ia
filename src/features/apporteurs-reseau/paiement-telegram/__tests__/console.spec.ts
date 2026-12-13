@@ -46,6 +46,14 @@ describe("signalerPayeDepuisConsole", () => {
     });
   });
 
+  it("noterPaye rend false (versement partiel, déjà noté) : l'annonce n'est pas figée", async () => {
+    h.noterPaye.mockResolvedValue(false);
+    await signalerPayeDepuisConsole(["AXI-1"], "adm1", NOW);
+    expect(h.noterPaye).toHaveBeenCalledTimes(1);
+    expect(h.lireSuivi).not.toHaveBeenCalled();
+    expect(h.editerMessage).not.toHaveBeenCalled();
+  });
+
   it("sans administrateur : pas de prénom", async () => {
     await signalerPayeDepuisConsole(["AXI-1"], null, NOW);
     expect(h.adminFind).not.toHaveBeenCalled();
