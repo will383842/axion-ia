@@ -173,7 +173,8 @@ describe("oppositionSansRetourActive", () => {
       }),
     );
     expect(await oppositionSansRetourActive(APPORTEUR)).toBe(false);
-    expect(await dernierChangementAdresse(APPORTEUR, il(30))).toEqual(il(5));
+    // Opposition « sans retour » : la ligne reste « confirmee » (l'adresse n'a pas rebougé), donc date = confirmation.
+    expect(await dernierChangementAdresse(APPORTEUR, il(30))).toEqual(il(20));
   });
 
   it("une correction faite par l'espace ne lève rien", async () => {
