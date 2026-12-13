@@ -20,7 +20,7 @@ import {
   remplacerJetons,
   seuilGarantieEur,
 } from "@/content/journee-ia-commun";
-import { JOURNEE_IA_TIER } from "@/content/pricing";
+import { JOURNEE_IA_TIER, PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT } from "@/content/pricing";
 import { motifInterdit, normaliserPourControle } from "@/lib/contenu/interdits-publication";
 import { JETON_PRIX_JOURNEE_IA } from "../brand/consigne-prix";
 
@@ -70,6 +70,13 @@ export const INTERDITS_JOURNEE_IA: readonly InterditJourneeIA[] = [
     libelle: `« ${ANCIEN_SEUIL_TEXTE} € » (ancien seuil de remboursement, abandonné)`,
     motif: new RegExp(
       `(?<!\\d)${ANCIEN_SEUIL_CHIFFRES.replace(/(\d)(?=(\d{3})+$)/g, "$1[ .,]?")}(?!\\d)`,
+    ),
+  },
+  {
+    // Décision du 13/12/2026 : le prix outre-mer / étranger vit dans les CGV (art. 47.5), jamais dans un contenu.
+    libelle: `tout autre prix que ${remplacerJetons(JETON_PRIX)} pour la Journée IA`,
+    motif: new RegExp(
+      `(?<!\\d)${String(PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT).replace(/(\d)(?=(\d{3})+$)/g, "$1[ .,]?")}(?!\\d)`,
     ),
   },
   { libelle: "« aucun gain garanti »", motif: /aucun gain (?:n est |est )?(?:jamais )?garanti/ },
@@ -182,8 +189,17 @@ export function consigneJourneeIA(...sujets: ReadonlyArray<string | null | undef
   return consigneJourneeIAForcee();
 }
 
+/**
+ * À savoir (interne, hors fiche) : prix selon le lieu (décision du 13/12/2026, CGV art. 47.5).
+ * Aucun autre prix n'est repris dans un contenu (voir `INTERDITS_JOURNEE_IA`).
+ */
+function savoirInternePrix(): string {
+  const prix = remplacerJetons(JETON_PRIX);
+  return `À SAVOIR (interne, ne pas recopier) : Prix : ${prix}. N'écris jamais d'autre prix pour la Journée IA ; si la question du lieu ou du prix hors métropole se pose, écris : « le prix applicable figure au devis ».`;
+}
+
 /** Même bloc, sans test du sujet : pour les générateurs dont la consigne cite toujours la Journée IA. */
 export function consigneJourneeIAForcee(): string {
   const interdits = INTERDITS_JOURNEE_IA.map((i) => `  • ${i.libelle}`).join("\n");
-  return `\n\n${construireFicheJourneeIA()}\nINTERDITS sur la Journée IA — ne jamais écrire :\n${interdits}\n(Conditions d'annulation, acompte et paiement : renvoyer aux CGV, sans les détailler.)`;
+  return `\n\n${construireFicheJourneeIA()}\n${savoirInternePrix()}\nINTERDITS sur la Journée IA — ne jamais écrire :\n${interdits}\n(Conditions d'annulation, acompte et paiement : renvoyer aux CGV, sans les détailler.)`;
 }
