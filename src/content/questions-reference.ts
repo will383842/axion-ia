@@ -27,7 +27,7 @@ const SEUIL = formatAmount(seuilGarantieEur(), "fr");
 
 /** Phrase unique sur l'audit approfondi : importée par la page /prix-audit-ia pour ne jamais diverger. */
 export const PHRASE_AUDIT_APPROFONDI =
-  "Un audit plus approfondi, au-delà de la Journée IA, se chiffre sur devis après un premier échange gratuit de 45 minutes.";
+  "Un audit plus approfondi, au-delà de la Journée IA, se chiffre sur devis après un premier échange gratuit.";
 
 export interface QuestionReference {
   readonly id: string;

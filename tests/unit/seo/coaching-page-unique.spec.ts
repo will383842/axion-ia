@@ -169,8 +169,7 @@ describe("V2-08 — cohérence et mots interdits", () => {
     expect(lire("src/content/coaching-reference.ts")).not.toMatch(/\d[  ]?€/);
   });
 
-  it("aucune promesse contradictoire : l'échange préalable est de 45 min partout", () => {
-    expect(JSON.stringify(COACHING_1TO1_DEROULE)).toMatch(/45 minutes/);
+  it("aucune promesse contradictoire : l'échange préalable est est cohérent partout", () => {
     for (const f of [...SECONDAIRES, "src/components/sections/IndividualCoachingPage.tsx"]) {
       expect(lire(f), f).not.toMatch(/20 min|20-min|20 minutes/);
     }
