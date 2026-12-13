@@ -19,6 +19,7 @@ import {
 } from "@/features/apporteurs-reseau/changement-email";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
+import { changementEmailActif } from "@/features/apporteurs-reseau/interrupteur-changement-email";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
 import type { CodeEmail } from "./textes-email";
@@ -52,15 +53,34 @@ function retour(id: string, jeton: string, code: CodeEmail): never {
   redirect(`/apporteur/dossier/${id}/${jeton}?email=${code}#email`);
 }
 
-const CODES_CONNUS = new Set(["ferme", "invalide", "trop", "iban-en-cours", "deja", "impossible"]);
+const CODES_CONNUS = new Set([
+  "ferme",
+  "invalide",
+  "trop",
+  "iban-en-cours",
+  "deja",
+  "impossible",
+  "recent",
+  "plafond",
+  "technique",
+  "confirmee",
+]);
 
 function codeDuRefus(code: string | undefined): CodeEmail {
   return code && CODES_CONNUS.has(code) ? (code as CodeEmail) : "impossible";
 }
 
+/** Interrupteur éteint : aucune lecture, aucun appel du cœur ; retour à l'espace avec le code « ferme ». */
+function siEteint(id: string, jeton: string): void {
+  if (!changementEmailActif()) {
+    redirect(`/apporteur/dossier/${encodeURIComponent(id)}/${encodeURIComponent(jeton)}?email=ferme#email`);
+  }
+}
+
 export async function demanderChangementEmailAction(fd: FormData): Promise<void> {
   const id = lien(fd.get("id"));
   const jeton = lien(fd.get("jeton"));
+  siEteint(id, jeton);
   const dossier = await dossierSigne(id, jeton);
   if (!dossier) redirect("/apporteur/dossier/retrouver");
   // Emprunt d'un apporteur RÉEL : jamais de changement d'adresse (aucun e-mail ne part).
@@ -82,6 +102,7 @@ export async function demanderChangementEmailAction(fd: FormData): Promise<void>
 export async function annulerChangementEmailAction(fd: FormData): Promise<void> {
   const id = lien(fd.get("id"));
   const jeton = lien(fd.get("jeton"));
+  siEteint(id, jeton);
   const dossier = await dossierSigne(id, jeton);
   if (!dossier) redirect("/apporteur/dossier/retrouver");
   if (await refusActeEnEmprunt(dossier.id, jeton, "annulation_changement_email")) {

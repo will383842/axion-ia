@@ -8,6 +8,7 @@
 import { masquerAdresse } from "@/lib/email/templates/apporteur-coordonnees";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { changementEmailActif } from "@/features/apporteurs-reseau/interrupteur-changement-email";
 import {
   confirmationExpiree,
@@ -34,6 +35,10 @@ function heureLisible(d: Date, maintenant: Date): string {
     : `${d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long" })}, ${h}`;
 }
 
+function tableAbsente(err: unknown): boolean {
+  return typeof err === "object" && err !== null && (err as { code?: unknown }).code === "P2021";
+}
+
 export async function lireVueEmail(apporteurId: string): Promise<VueEmail | null> {
   if (!changementEmailActif()) return null;
   try {
@@ -58,7 +63,9 @@ export async function lireVueEmail(apporteurId: string): Promise<VueEmail | null
           }
         : null;
     return { adresseMasquee: masquerAdresse(adresse), enAttente };
-  } catch {
+  } catch (err) {
+    // Table absente (P2021, avant la migration) : l'écran disparaît sans bruit ; toute autre erreur est signalée.
+    if (!tableAbsente(err)) signalerErreurReseau("lecture de Mon adresse e-mail", err);
     return null;
   }
 }

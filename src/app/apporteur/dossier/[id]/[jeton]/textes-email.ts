@@ -22,6 +22,10 @@ export const TEXTES_EMAIL = {
     impossible: "Cette demande n'est pas possible pour ce dossier.",
     emprunt: "Cette action doit être faite par l'apporteur lui-même.",
     annule: "C'est annulé. Votre adresse ne change pas.",
+    recent: "Votre adresse vient de changer. Un nouveau changement sera possible 7 jours après.",
+    plafond: "Vous avez déjà fait trois demandes ce mois-ci. Écrivez-nous.",
+    technique: "Un souci technique. Réessayez dans un instant.",
+    confirmee: "Trop tard : la nouvelle adresse est déjà confirmée.",
   },
   // Page des liens de l'e-mail.
   lienMort: "Ce lien n'est plus valable.",
