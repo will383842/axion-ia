@@ -5,6 +5,7 @@
 import { AdminBadge } from "@/components/admin/ui";
 import { etatCommercial, PHRASE_DEVIENT_CLIENT } from "@/features/dossier-client/etat-commercial";
 import type { ClientStatut } from "../../../../prisma/generated/client";
+import { BoutonCreerFicheProspect } from "./BoutonCreerFicheProspect";
 
 export type FicheEtat =
   | { type: "aucune" }
@@ -14,9 +15,12 @@ export type FicheEtat =
 export function EtatCommercialFiche({
   etat,
   adminPrefix,
+  submissionId,
 }: {
   etat: FicheEtat;
   adminPrefix: string;
+  /** Le message : sans lui, pas de bouton « Créer la fiche prospect » (lot L1b). */
+  submissionId?: string;
 }): React.ReactElement {
   return (
     <div className="admin-card p-[var(--space-admin-4)]" data-testid="etat-commercial">
@@ -44,9 +48,12 @@ export function EtatCommercialFiche({
           devis.
         </p>
       ) : (
-        <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-          Pas encore de fiche pour cette personne.
-        </p>
+        <>
+          <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+            Pas encore de fiche pour cette personne.
+          </p>
+          {submissionId ? <BoutonCreerFicheProspect submissionId={submissionId} /> : null}
+        </>
       )}
     </div>
   );
