@@ -130,6 +130,9 @@ const existant = (over: Record<string, unknown> = {}) => ({
   latitude: null,
   longitude: null,
   erasureRequestedAt: null,
+  photoKind: "reelle",
+  photoUrl256: "https://x/256.avif",
+  photoValideeAt: new Date("2026-10-30T00:00:00Z"),
   updatedAt: new Date("2026-11-01T00:00:00Z"),
   ...over,
 });

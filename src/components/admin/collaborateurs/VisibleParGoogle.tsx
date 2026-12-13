@@ -6,7 +6,19 @@ export function VisibleParGoogle({ visibilite }: { visibilite: VisibiliteGoogle 
     <section aria-label="Visible par Google" className="space-y-1">
       <h3 className="font-semibold">Visible par Google ?</h3>
       {visibilite.visible ? (
-        <p>Cette page sera visible par Google : oui.</p>
+        <>
+          <p>Cette page sera visible par Google : oui.</p>
+          {visibilite.raisons.length > 0 ? (
+            <>
+              <p>À compléter (sans effet sur la visibilité) :</p>
+              <ul className="list-disc pl-5">
+                {visibilite.raisons.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </>
       ) : (
         <>
           <p>Cette page sera visible par Google : non. Pourquoi :</p>
@@ -15,10 +27,6 @@ export function VisibleParGoogle({ visibilite }: { visibilite: VisibiliteGoogle 
               <li key={r}>{r}</li>
             ))}
           </ul>
-          <p>
-            Vous pouvez quand même la mettre en ligne : elle sera visible sur le site, mais pas dans
-            Google.
-          </p>
         </>
       )}
     </section>
