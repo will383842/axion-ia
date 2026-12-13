@@ -14,7 +14,7 @@ const db = vi.hoisted(() => ({ rdv: null as Record<string, unknown> | null }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     calendlyEvent: { findUnique: vi.fn(async () => db.rdv) },
-    apporteurReseau: { findUnique: vi.fn(async () => null) },
+    apporteurReseau: { findUnique: vi.fn(async () => null), findMany: vi.fn(async () => []) },
     activityLog: { create: vi.fn(async () => ({})) },
   },
 }));
