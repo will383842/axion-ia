@@ -83,3 +83,23 @@ reste celui des fichiers et de l'environnement du lanceur ; une vraie protection
 
 Exhaustivité : `tests/unit/ci/bac-a-sable-n-envoie-rien.spec.ts` lit `src/env.ts` et échoue si une variable dont le nom contient
 `TOKEN`, `KEY`, `SECRET`, `API_URL`, `WEBHOOK` ou `SMTP` n'est ni dans `SECRETS_REELS` ni dans la liste « sans envoi » (raison écrite par variable).
+
+## Recette V10 (parcours 29 à 42) : préparée avant la mise en ligne
+
+Un fichier par parcours, chacun à 390 et 1280 px : 29 dossier pilote seul · 30 accueil du premier jour · 31 accueil aguerri ·
+32 Pour démarrer et menu · 33 Mes entreprises et déclaration · 34 commissions et factures · 35 statistiques · 36 kit et carte ·
+37 Ma page web · 38 Mon compte · 39 console, liste · 40 console, fiche · 41 console, argent · 42 console, « Valider et publier ».
+Contrôles automatiques à chaque page (`outillage/recette-v10.ts`) : aucun débordement, aucun texte interdit (liste de Will),
+taille de texte ≥ 18 px côté espace et ≥ 15 px côté console.
+
+    export APPORTEUR_BAC_A_SABLE=1 E2E_RECETTE_V10=1
+    export BASE_URL=http://localhost:3000        # l'adresse visée (repli : E2E_BASE_URL)
+    export E2E_ID_PILOTE=<UUID>                  # ou E2E_LIEN_PILOTE=/apporteur/dossier/<id>/<jeton>
+    # serveur : APPORTEUR_ESPACE_V10_PILOTES=<le même UUID>, SANS APPORTEUR_ESPACE_V10_ENABLED ;
+    #           APPORTEUR_CONSOLE_V10_ENABLED=true pour les parcours 39 à 42
+    npx playwright test -c tests/e2e/apporteurs-ui/outillage/playwright.config.ts 29- 3 4
+
+Un seul dossier d'essai : le 30 (premier jour) se joue avant le 31, qui lui ajoute une entreprise payée. Les parcours 37 (état
+« en cours de validation ») et 42 (« Valider et publier ») demandent `E2E_LIEN_PAGE_EN_VALIDATION` et
+`E2E_URL_CONSOLE_PAGE_A_VALIDER` ; sans eux ces tests se sautent avec leur motif. Le bouton « Valider et publier » n'est jamais cliqué.
+Exemptions de taille de texte : la barre du bas de l'espace (14 px, charte § 14) et les légendes SVG.

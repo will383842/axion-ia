@@ -57,3 +57,34 @@ describe("pastilles du menu « Apporteurs d'affaires »", () => {
     }
   });
 });
+
+describe("DS-20 : pastille « À appeler » sur Candidats (console V10 seulement)", () => {
+  const base = { presentations: 0, pieces: 0, virements: 0 };
+  it("allumé : le nombre de candidats à appeler sur l'entrée Candidats", () => {
+    expect(badgeApporteurs(`${BASE}/contacts/commercial`, BASE, { ...base, aAppeler: 4 })).toEqual({
+      count: 4,
+      tone: "warn",
+      label: "candidats à appeler",
+    });
+  });
+  it("éteint : le compteur n'est pas lu (clé absente), aucune pastille sur Candidats", () => {
+    expect(badgeApporteurs(`${BASE}/contacts/commercial`, BASE, base)).toBeNull();
+  });
+  it("à zéro ou absent : rien", () => {
+    expect(badgeApporteurs(`${BASE}/contacts/commercial`, BASE, base)).toBeNull();
+    expect(
+      badgeApporteurs(`${BASE}/contacts/commercial`, BASE, { ...base, aAppeler: 0 }),
+    ).toBeNull();
+  });
+  it("Argent (adresse des commissions) garde « virements à faire » = à verser", () => {
+    expect(
+      badgeApporteurs(`${BASE}/apporteurs/commissions`, BASE, { ...base, virements: 2 }),
+    ).toMatchObject({ count: 2, label: "virements à faire" });
+  });
+  it("les autres pastilles sont inchangées allumé", () => {
+    expect(badgeApporteurs(`${BASE}/apporteurs`, BASE, { ...base, pieces: 3 })).toMatchObject({
+      count: 3,
+      label: "pièces de vigilance déposées",
+    });
+  });
+});

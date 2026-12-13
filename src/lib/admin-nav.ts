@@ -488,9 +488,19 @@ export function buildAdminNav(
     };
     /** Lot D (M9) — « Virements à faire », derrière `formateurs.virements_a_faire`. */
     readonly virementsAFaire?: boolean;
+    /**
+     * Lot DS-20 — groupe « Apporteurs d'affaires » en sept entrées. Absent = la barre d'avant,
+     * caractère pour caractère. Posé par le layout seulement quand `APPORTEUR_CONSOLE_V10_ENABLED`
+     * est allumé (cf. `entreesApporteursV10`) ; la palette ⌘K ne le passe jamais et trouve donc
+     * toutes les anciennes pages.
+     */
+    readonly apporteursV10?: EntreesApporteursNav | undefined;
   } = {},
 ): ReadonlyArray<AdminNavItem> {
-  const items = buildAdminNavSocle(adminPrefix);
+  const socle = buildAdminNavSocle(adminPrefix);
+  const items = options.apporteursV10
+    ? apporteursEnSeptEntrees(socle, adminPrefix, options.apporteursV10)
+    : socle;
   if (!options.formateursFreelance) return items;
   const plus = options.entreesFormateurs ?? {};
   const entree = (chemin: string, label: string, icon: string): AdminNavItem => ({
@@ -523,6 +533,66 @@ export function buildAdminNav(
       ? [entree("qualiopi/remuneration/virements", "Virements à faire", "Banknote")]
       : []),
   ];
+}
+
+/** Les trois entrées du groupe qui suivent chacune leur interrupteur (lot DS-20). */
+export interface EntreesApporteursNav {
+  readonly pilotage: boolean;
+  readonly retours: boolean;
+  readonly challenges: boolean;
+}
+
+/**
+ * Lot DS-20 — le groupe « Apporteurs d'affaires » en sept entrées, dans l'ordre : Pilotage,
+ * Candidats, Apporteurs, Entreprises présentées, Argent, Retours, Challenges et primes.
+ *
+ * Aucune adresse ne change. Les écrans qui ne sont plus une entrée du rail (Relevés mensuels,
+ * Provenance des annonces, Liens de campagne, Trame d'échange) gardent leur ligne, rattachée par
+ * `parent` : absente du rail, présente dans ⌘K et le fil d'Ariane (comme les autres écrans masqués).
+ * « Challenges et primes » n'a AUCUNE ligne tant que son interrupteur est éteint.
+ */
+function apporteursEnSeptEntrees(
+  socle: ReadonlyArray<AdminNavItem>,
+  adminPrefix: string,
+  o: EntreesApporteursNav,
+): ReadonlyArray<AdminNavItem> {
+  const base = `/fr/${adminPrefix}`;
+  const H = {
+    pilotage: `${base}/apporteurs/pilotage`,
+    candidats: `${base}/contacts/commercial`,
+    apporteurs: `${base}/apporteurs`,
+    entreprises: `${base}/apporteurs/entreprises`,
+    argent: `${base}/apporteurs/commissions`,
+    releves: `${base}/apporteurs/releves`,
+    retours: `${base}/apporteurs/retours`,
+    challenges: `${base}/apporteurs/challenges`,
+  } as const;
+  const ancien = (href: string) => socle.find((i) => i.group === "apporteurs" && i.href === href);
+  const entree = (href: string, label: string, icon: string): AdminNavItem => ({
+    href,
+    label,
+    icon,
+    group: "apporteurs",
+    navLevel: 0,
+  });
+  const nouveau: AdminNavItem[] = [];
+  if (o.pilotage) nouveau.push(entree(H.pilotage, "Pilotage", "Gauge"));
+  nouveau.push(
+    { ...(ancien(H.candidats) ?? entree(H.candidats, "", "UserSearch")), label: "Candidats" },
+    ancien(H.apporteurs) ?? entree(H.apporteurs, "Apporteurs", "Handshake"),
+    ancien(H.entreprises) ?? entree(H.entreprises, "Entreprises présentées", "Building2"),
+    { ...(ancien(H.argent) ?? entree(H.argent, "", "Coins")), label: "Argent" },
+  );
+  if (o.retours) nouveau.push(entree(H.retours, "Retours", "Inbox"));
+  if (o.challenges) nouveau.push(entree(H.challenges, "Challenges et primes", "Trophy"));
+  const dansLeRail = new Set(nouveau.map((i) => i.href));
+  // Ce qui sort du rail : rattaché à l'entrée qui le contient (Relevés → Argent, le reste → Candidats).
+  const rattaches = socle
+    .filter((i) => i.group === "apporteurs" && !dansLeRail.has(i.href) && i.href !== H.challenges)
+    .map((i) => ({ ...i, parent: i.href === H.releves ? H.argent : H.candidats }));
+  const premier = socle.findIndex((i) => i.group === "apporteurs");
+  const sans = socle.filter((i) => i.group !== "apporteurs");
+  return [...sans.slice(0, premier), ...nouveau, ...rattaches, ...sans.slice(premier)];
 }
 
 /**

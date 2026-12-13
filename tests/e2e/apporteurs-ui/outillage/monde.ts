@@ -76,6 +76,22 @@ function siretDe(siren: string): string {
 async function apporteur(): Promise<unknown> {
   const court = String(a["court"] ?? "demo");
   const version = String(a["version"] ?? "2.8");
+  // Identifiant imposé (recette V10 : le dossier d'essai est listé dans APPORTEUR_ESPACE_V10_PILOTES, donc
+  // connu avant le semis). S'il existe déjà, on le rend tel quel : le semis est rejouable.
+  const idImpose = a["id"] ? String(a["id"]) : null;
+  if (idImpose) {
+    const deja = await prisma.apporteurReseau.findUnique({
+      where: { id: idImpose },
+      select: { id: true, versionLien: true },
+    });
+    if (deja) {
+      return {
+        id: deja.id,
+        email: "",
+        lien: `/apporteur/dossier/${deja.id}/${jetonDossier(deja.id, deja.versionLien)}`,
+      };
+    }
+  }
   const email = `${court}.${uniq()}@exemple.invalid`;
   const maintenant = new Date();
   const statutDemande =
@@ -84,6 +100,7 @@ async function apporteur(): Promise<unknown> {
     ) ?? "signe";
   const r = await prisma.apporteurReseau.create({
     data: {
+      ...(idImpose ? { id: idImpose } : {}),
       prenom: encryptPii("Test")!,
       nom: encryptPii(court)!,
       email: encryptPii(email)!,

@@ -1,0 +1,76 @@
+// DS-23 — liste « Comptes bancaires » : éteint = rendu inchangé (instantané posé AVANT le code) ; allumé = V10.
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({ role: "super_admin" as string }));
+
+vi.mock("@/server/auth/garde-page", () => ({
+  gardePage: async () => ({ autorise: true, role: h.role }),
+}));
+vi.mock("next/link", () => ({
+  default: ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
+vi.mock("@/features/apporteurs-reseau/requetes-changements-iban", () => ({
+  etatConsole: () => ({ secretAbsent: false, interrupteurAllume: true }),
+  listerDemandesConsole: async () => [
+    {
+      id: "d1",
+      apporteurId: "a1",
+      statut: "a_confirmer",
+      fin4: "1234",
+      ancienFin4: null,
+      origine: "apporteur",
+      demandeeAt: new Date("2026-12-03T10:00:00Z"),
+      confirmeeAt: null,
+      decidable: true,
+      motifRefus: null,
+    },
+    {
+      id: "d2",
+      apporteurId: "a2",
+      statut: "validee",
+      fin4: "9876",
+      ancienFin4: "1111",
+      origine: "apporteur",
+      demandeeAt: new Date("2026-11-20T10:00:00Z"),
+      confirmeeAt: null,
+      decidable: false,
+      motifRefus: null,
+    },
+  ],
+}));
+
+import Page from "../page";
+
+const ENV = "APPORTEUR_CONSOLE_V10_ENABLED";
+afterEach(() => {
+  delete process.env[ENV];
+});
+async function rendre(v10: boolean) {
+  if (v10) process.env[ENV] = "true";
+  else delete process.env[ENV];
+  return renderToStaticMarkup(await Page({ params: Promise.resolve({ adminPrefix: "gestion" }) }));
+}
+
+describe("comptes bancaires, interrupteur console éteint", () => {
+  it("rendu identique à l'ancien (instantané)", async () => {
+    expect(await rendre(false)).toMatchSnapshot();
+  });
+});
+
+describe("comptes bancaires, interrupteur console allumé", () => {
+  it("mêmes demandes, mêmes liens, mêmes états", async () => {
+    const eteint = await rendre(false);
+    const allume = await rendre(true);
+    for (const id of ["d1", "d2"]) {
+      expect(allume).toContain(`/changements-de-compte/${id}`);
+      expect(eteint).toContain(`/changements-de-compte/${id}`);
+    }
+    expect(allume).toContain("Validée");
+    expect(allume).toContain("À décider");
+    expect(allume).toContain("Reprise des empreintes");
+    expect(allume).not.toMatch(/FR\d{2}\s?\d/);
+  });
+});
