@@ -200,6 +200,8 @@ export async function SubmissionDetailContent({
   // est ACCESSOIRE : si le journal ne répond pas, on l'écrit (« illisible ») et
   // la fiche s'affiche quand même — elle ne tombe jamais pour lui.
   const voitEmails = peutVoirEmailsDesFiches(role);
+  // Le numéro n'est donné au fil (lien « Appeler ») qu'au rôle qui voit les coordonnées des fiches.
+  const numeroAppel = voitEmails ? (submission.contactPhone ?? null) : null;
   // Faits de la fiche rangés dans la chronologie des e-mails : le clic du bouton de l'e-mail « après
   // l'échange » (jamais un e-mail lui-même, donc absent du journal des envois).
   const contratDemandeLe = contratDemandeLeDe(details);
@@ -450,13 +452,13 @@ export async function SubmissionDetailContent({
                 Historique des réponses envoyées
               </summary>
               {accuse ? <BlocAccuse accuse={accuse} /> : null}
-              <ReplyHistory submissionId={submission.id} />
+              <ReplyHistory submissionId={submission.id} numeroAppel={numeroAppel} />
             </details>
           </>
         ) : (
           <>
             {accuse ? <BlocAccuse accuse={accuse} /> : null}
-            <ReplyHistory submissionId={submission.id} />
+            <ReplyHistory submissionId={submission.id} numeroAppel={numeroAppel} />
           </>
         )}
         {/* Le tableau est large (sept colonnes) : il occupe toute la grille.
