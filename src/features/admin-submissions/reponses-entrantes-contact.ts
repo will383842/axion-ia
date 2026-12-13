@@ -431,8 +431,12 @@ export async function passerReponsesContacts(
   );
 
   // ── 4. Les en-têtes : expéditeur connu (toujours), « Re : » inconnu (plafonné) ──
+  // Du plus ancien au plus récent : quand le plafond coupe, le curseur n'avance que jusqu'au premier
+  // message non lu (`curseurMax`), jamais au-delà — le passage suivant reprend de là.
   const entetesParMessage = new Map<string, Entetes | null>();
   let lecturesInconnus = 0;
+  let curseurMax = debut;
+  candidats.sort((a, b) => a.message.receivedAt.getTime() - b.message.receivedAt.getTime());
   for (const c of candidats) {
     const connu = connus.has(c.empreinte);
     if (c.indesirable && !connu) {
@@ -446,6 +450,7 @@ export async function passerReponsesContacts(
       }
       if (lecturesInconnus >= LECTURES_ENTETES_INCONNUS_MAX) {
         compter(ecartes, "plafond-entetes");
+        if (c.message.receivedAt < curseurMax) curseurMax = c.message.receivedAt;
         continue;
       }
       lecturesInconnus += 1;
@@ -455,8 +460,11 @@ export async function passerReponsesContacts(
         c.message.messageId,
         await client.lireEntetes(c.message.folderId, c.message.messageId),
       );
-    } catch {
-      entetesParMessage.set(c.message.messageId, null); // l'adresse et l'objet décideront
+    } catch (e) {
+      // En-têtes illisibles : on ne devine pas (réponse automatique ? en-tête vers nous ?). Rien n'est
+      // écrit pour ce message, le curseur est retenu, il est relu au passage suivant.
+      erreurs += 1;
+      console.warn(`[reponses-contacts] en-têtes illisibles (${nomErreurNeutre(e)}).`);
     }
   }
 
@@ -518,24 +526,31 @@ export async function passerReponsesContacts(
     }
     // La demande visée appartient-elle à une adresse mise à l'écart ? Rien n'en est gardé.
     const empreinteDemande = empreinteDeDemande.get(r.submissionId) ?? null;
-    if (
-      empreinteDemande &&
-      empreinteDemande !== c.empreinte &&
-      (await adresseEcartee(empreinteDemande, ecartees))
-    ) {
-      compter(ecartes, "ecartee");
-      continue;
-    }
-    // Une personne invitée COMME apporteur avant ce message, sans en-tête vers nous : c'est au
-    // relevé des apporteurs de le ranger (même règle que le relevé des candidats, [I13]).
-    if (r.mode === "adresse" && (await invitationApporteurAvant(c, demandes))) {
-      compter(ecartes, "laisse-aux-apporteurs");
+    try {
+      if (
+        empreinteDemande &&
+        empreinteDemande !== c.empreinte &&
+        (await adresseEcartee(empreinteDemande, ecartees))
+      ) {
+        compter(ecartes, "ecartee");
+        continue;
+      }
+      // Une personne invitée COMME apporteur avant ce message, sans en-tête vers nous : c'est au
+      // relevé des apporteurs de le ranger (même règle que le relevé des candidats, [I13]).
+      if (r.mode === "adresse" && (await invitationApporteurAvant(c, demandes))) {
+        compter(ecartes, "laisse-aux-apporteurs");
+        continue;
+      }
+    } catch (e) {
+      // Doute : on ne garde rien, le curseur est retenu, le message est relu au passage suivant.
+      erreurs += 1;
+      console.warn(`[reponses-contacts] vérification impossible (${nomErreurNeutre(e)}).`);
       continue;
     }
     retenus.push({ c, entetes, rattachement: r });
   }
   if (retenus.length === 0) {
-    await avancerCurseur(debut, erreurs);
+    await avancerCurseur(curseurMax, erreurs);
     return compteRendu({});
   }
 
@@ -624,7 +639,8 @@ export async function passerReponsesContacts(
           auto,
           corpsChiffre,
           origine: "contact",
-          rattachement: r.rattachement.mode,
+          // « +spam » : le message était dans le dossier « Spam » de Zoho (colonne de 12 caractères).
+          rattachement: `${r.rattachement.mode}${r.c.indesirable ? "+spam" : ""}`,
           reponseAId: r.rattachement.mode === "entete" ? r.rattachement.reponseAId : null,
           inReplyTo,
           piecesJointes: m.aPieceJointe ? 1 : null,
@@ -659,10 +675,12 @@ export async function passerReponsesContacts(
       continue;
     }
     enregistrees.humaines += 1;
-    await remettreAtraiter(r.rattachement.submissionId);
+    // Un message classé indésirable par Zoho n'a pas été vu par un humain : il s'ajoute au fil mais
+    // ne remet pas la demande « à traiter » (le fil le dit).
+    if (!r.c.indesirable) await remettreAtraiter(r.rattachement.submissionId);
   }
 
-  if (reportes === 0) await avancerCurseur(debut, erreurs);
+  if (reportes === 0) await avancerCurseur(curseurMax, erreurs);
   if (!reception.complet) {
     console.warn(
       `[reponses-contacts] fenêtre tronquée : plus de ${reception.messages.length} messages depuis ` +
@@ -721,16 +739,13 @@ async function invitationApporteurAvant(
 /** L'empreinte de la demande est-elle celle d'une adresse mise à l'écart ? (lit la base si inconnue). */
 async function adresseEcartee(empreinte: string, deja: Set<string>): Promise<boolean> {
   if (deja.has(empreinte)) return true;
-  try {
-    const ligne = await prisma.emailOpposition.findFirst({
-      where: { emailHash: empreinte, effacementDemandeLe: { not: null } },
-      select: { id: true },
-    });
-    if (ligne) deja.add(empreinte);
-    return ligne !== null;
-  } catch {
-    return true; // doute : on ne garde rien (le message est relu au passage suivant)
-  }
+  // Une panne de lecture LÈVE : l'appelant ne garde rien et retient le curseur.
+  const ligne = await prisma.emailOpposition.findFirst({
+    where: { emailHash: empreinte, effacementDemandeLe: { not: null } },
+    select: { id: true },
+  });
+  if (ligne) deja.add(empreinte);
+  return ligne !== null;
 }
 
 /**

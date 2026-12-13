@@ -73,6 +73,10 @@ export interface EntreeFil {
   readonly reponseAId?: string | null;
   /** 'entete' | 'adresse' : seulement pour une réponse reçue. */
   readonly rattachement?: string | null;
+  /** Réponse de la console qui n'est PAS partie (en attente, échec, refusée) : jamais « Reçue ». */
+  readonly nonPartie?: boolean;
+  /** Réponse reçue venue du dossier « Spam » de Zoho (jamais lue par un humain avant le relevé). */
+  readonly indesirable?: boolean;
   /** Posé par `fusionnerFil` : la personne a répondu, ce message est donc arrivé. */
   readonly recue?: boolean;
 }
@@ -117,9 +121,9 @@ export function fusionnerFil(groupes: readonly GroupeFil[]): Fil {
   }
   const recues = toutes.filter((e) => e.source === "recues" && !e.automatique);
   const designees = new Set(recues.map((e) => e.reponseAId).filter((x): x is string => !!x));
-  const parAdresse = recues.filter((e) => e.rattachement !== "entete");
+  const parAdresse = recues.filter((e) => !e.rattachement?.startsWith("entete"));
   const marquees = toutes.map((e): EntreeFil => {
-    if (e.source !== "console" || !e.idReponse) return e;
+    if (e.source !== "console" || !e.idReponse || e.nonPartie) return e;
     const parEntete = designees.has(e.idReponse);
     const parDate = parAdresse.some((r) => e.date.getTime() < r.date.getTime());
     return parEntete || parDate ? { ...e, recue: true } : e;
@@ -257,7 +261,15 @@ export async function lireFilConversation(
         where: { submissionId },
         orderBy: { repliedAt: "asc" },
         take: LIMITE_ENVOYES,
-        select: { id: true, repliedAt: true, sentAt: true, subject: true, bodyText: true },
+        select: {
+          id: true,
+          repliedAt: true,
+          sentAt: true,
+          subject: true,
+          bodyText: true,
+          deliveryStatus: true,
+          failedAt: true,
+        },
       });
       return lignes.map((l): EntreeFil => ({
         cle: `console:${l.id}`,
@@ -273,11 +285,13 @@ export async function lireFilConversation(
         pieceJointe: false,
         lienZoho: null,
         idReponse: l.id,
+        nonPartie: !["sent", "delivered"].includes(String(l.deliveryStatus)),
       }));
     }),
 
     garde("zoho", async () => {
-      if (!contactEmailHash) return [];
+      // Sans le droit de lire les e-mails des fiches : ni objet ni lien, la source n'est pas lue.
+      if (!options.voitCorps || !contactEmailHash) return [];
       const lignes = await prisma.emailZohoEnvoye.findMany({
         where: {
           destinataireHash: contactEmailHash,
@@ -323,9 +337,12 @@ export async function lireFilConversation(
           source: "recues",
           sens: "recu",
           date: l.receivedAt,
-          titre: objetOuDefaut(l.subject, "(sans objet)"),
+          titre: options.voitCorps
+            ? objetOuDefaut(l.subject, "(sans objet)")
+            : "Réponse de la personne",
           texte,
           citation: coupe?.citation ?? null,
+          indesirable: !!l.rattachement?.endsWith("+spam"),
           texteReserve: !options.voitCorps,
           extraitSeul: !entier && !!extrait,
           automatique: l.auto,

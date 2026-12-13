@@ -38,7 +38,17 @@ Retirer la variable (ou la passer à autre chose que `true`). Ce qui a été ran
 - Tests ajoutés : rattachement (en-tête d'abord, adresse ensuite, antérieur ignoré, apporteur laissé, notre domaine et sonde exclus, mise à l'écart exclue), interrupteur éteint = aucun appel, `P2021`/`P2022` = curseur intact, `P2002` = silence, idempotence, troncature à 20 000, pas de corps en clair sans clé, contenu refusé (403) = extrait, panne passagère = curseur retenu, plafonds, journaux sans donnée personnelle, `fusionnerFil`, fil rendu (texte seul, repères ≥ 14 px, lecture seule), aiguillage du job, déclaration de l'interrupteur, garde C18.
 - Vitest sur les fichiers touchés et les tests voisins du relevé apporteur et de la fiche : verts. `tsc` sur les fichiers touchés : sans erreur. Prettier : conforme. Je n'ai pas touché `pnpm-lock.yaml`.
 
+## Après relecture Opus
+
+- Le fil lit l'état d'envoi des réponses de la console : une réponse en attente, en échec ou rejetée n'est jamais « Reçue », est dite « Non partie ou refusée », et le détail des envois (renvoyer) s'ouvre tout seul.
+- Sans le droit de lire les e-mails des fiches : la source « envoyés depuis Zoho » n'est pas lue (ni objet ni lien) et les réponses reçues s'intitulent « Réponse de la personne ».
+- Curseur : au plafond d'en-têtes il n'avance que jusqu'au premier message non lu ; en-têtes illisibles, mise à l'écart ou invitations illisibles = erreur, rien d'écrit, curseur retenu.
+- Dossier Spam : la ligne est rangée `+spam`, marquée « classé indésirable par Zoho » dans le fil, et ne remet pas la demande « à traiter ».
+- Relevé apporteurs : un message laissé aux contacts arrête quand même les relances d'attente (réponse humaine).
+
 ## Hors périmètre
+
+- « Silence prolongé » (plan, ligne 237 : « Pas de réponse : l'appeler ? » après 5 jours ouvrés) : reporté au lot L6.
 
 Alerte Telegram (L5c), fiche personne (L6), export art. 15 et revue à 3 ans (L7), marquage « autre expéditeur » exclu de l'export (L7 : la ligne porte déjà l'empreinte de l'expéditeur réel).
 

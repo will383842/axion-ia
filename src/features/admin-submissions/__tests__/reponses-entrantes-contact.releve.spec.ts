@@ -620,3 +620,72 @@ describe("🔴 aucune donnée personnelle dans les journaux", () => {
     expect(sortie).not.toMatch(/camille|martin|exemple\.fr|ZORGLUB|jeudi/i);
   });
 });
+
+describe("curseur et erreurs (relecture)", () => {
+  it("🔴 plafond d'en-têtes : le curseur n'avance que jusqu'au premier message non lu", async () => {
+    const inbox = Array.from({ length: LECTURES_ENTETES_INCONNUS_MAX + 2 }, (_, i) =>
+      message({
+        messageId: `u${i}`,
+        fromAddress: `inconnu${i}@exemple.fr`,
+        receivedAt: new Date(Date.parse("2026-12-10T00:00:00Z") + i * 60_000),
+      }),
+    );
+    const { c } = client({ inbox });
+    await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    const premierNonLu = new Date(
+      Date.parse("2026-12-10T00:00:00Z") + LECTURES_ENTETES_INCONNUS_MAX * 60_000,
+    );
+    expect(etat.curseur?.depuis).toBe(premierNonLu.toISOString());
+  });
+
+  it("🔴 en-têtes illisibles pour un expéditeur connu : rien d'écrit, une erreur, curseur retenu", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    const { c, lireEntetes } = client({ inbox: [message({ messageId: "m1" })] });
+    lireEntetes.mockRejectedValueOnce(new ErreurZohoMail("panne", 503));
+    const r = await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(r.erreurs).toBe(1);
+    expect(etat.lignes).toHaveLength(0);
+    expect(etat.curseur).toBeNull();
+  });
+
+  it("🔴 vérification de la mise à l'écart impossible : rien d'écrit, une erreur, curseur retenu", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    etat.reponses.push({ id: "clxreponse0001", submissionId: "s1" });
+    (prismaDouble().emailOpposition.findFirst as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error("panne"),
+    );
+    const { c } = client({
+      inbox: [message({ messageId: "m1", fromAddress: "collegue@autre.fr" })],
+      entetes: { m1: { "in-reply-to": ["<reponse-clxreponse0001@axion-ia.com>"] } },
+    });
+    const r = await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(r.erreurs).toBe(1);
+    expect(etat.lignes).toHaveLength(0);
+    expect(etat.curseur).toBeNull();
+  });
+
+  it("🔴 lecture des invitations impossible : rien d'écrit, une erreur, curseur retenu", async () => {
+    etat.demandes.push(demandeContact("s1"), {
+      ...demandeContact("sa", undefined, "2026-12-02T10:00:00Z"),
+      details: { unifiedType: "recrutement", subType: "candidature-commerciale" },
+    });
+    (prismaDouble().emailLog.findMany as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error("panne"),
+    );
+    const { c } = client({ inbox: [message({ messageId: "m1" })] });
+    const r = await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(r.erreurs).toBe(1);
+    expect(etat.lignes).toHaveLength(0);
+    expect(etat.curseur).toBeNull();
+  });
+
+  it("dossier Spam : la réponse est rangée « +spam » et la demande n'est PAS remise « à traiter »", async () => {
+    etat.demandes.push(demandeContact("s1"));
+    const { c } = client({ spam: [message({ messageId: "sp1" })] });
+    const r = await passerReponsesContacts({ client: c, maintenant: MAINTENANT, env: ALLUME });
+    expect(r.enregistrees.humaines).toBe(1);
+    expect(etat.lignes[0]!["rattachement"]).toBe("adresse+spam");
+    expect(String(etat.lignes[0]!["rattachement"]).length).toBeLessThanOrEqual(12);
+    expect(etat.majDemandes).toHaveLength(0);
+  });
+});

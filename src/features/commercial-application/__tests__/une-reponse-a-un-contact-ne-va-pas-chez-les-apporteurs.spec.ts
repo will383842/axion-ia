@@ -1,7 +1,5 @@
 // Lot L5b (critiques C18, C28, C47, C48) : le relevé des apporteurs LAISSE PASSER un message qui
 // répond à une de nos réponses « contact » ; il ne change rien d'autre.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { normaliserEntetes } from "@/lib/commercial-application/reponse-entrante";
@@ -68,34 +66,113 @@ describe("reponseRevientAuxContacts", () => {
   });
 });
 
-describe("le relevé des apporteurs", () => {
-  const source = readFileSync(
-    join(process.cwd(), "src/features/commercial-application/reponses-entrantes-apporteur.ts"),
-    "utf8",
-  );
+describe("le relevé des apporteurs, interrupteur allumé : comportement", () => {
+  const ADRESSE = "camille.martin@exemple.fr";
+  const APPORTEUR_FICHE = { unifiedType: "recrutement", subType: "candidature-commerciale" };
 
-  it("appelle la garde après la lecture des en-têtes, AVANT d'écrire la ligne", () => {
-    const iEntetes = source.indexOf("entetes = await client.lireEntetes(m.folderId, m.messageId)");
-    const iGarde = source.indexOf("await reponseRevientAuxContacts(entetes)");
-    const iCreation = source.indexOf("prisma.submissionInboundReply.create");
-    expect(iEntetes).toBeGreaterThan(0);
-    expect(iGarde).toBeGreaterThan(iEntetes);
-    expect(iCreation).toBeGreaterThan(iGarde);
+  async function jouer(env: string | undefined, detailsReponse: unknown) {
+    vi.resetModules();
+    if (env === undefined) delete process.env["CONTACTS_REPONSES_RECUES_ENABLED"];
+    else process.env["CONTACTS_REPONSES_RECUES_ENABLED"] = env;
+    process.env["PII_ENCRYPTION_KEY"] = "ab".repeat(32);
+    process.env["DATABASE_URL"] = "postgresql://u:p@db.local/x";
+    const { hashEmailForLookup } = await import("@/lib/security/email-hash");
+    const empreinte = hashEmailForLookup(ADRESSE)!;
+    const create = vi.fn(async (a: { data: unknown }) => a.data);
+    vi.doMock("@/lib/prisma", () => ({
+      prisma: {
+        setting: { findUnique: async () => null, upsert: async () => ({}) },
+        submission: {
+          findMany: async () => [
+            {
+              id: "sa",
+              contactEmailHash: empreinte,
+              contactName: "x",
+              details: APPORTEUR_FICHE,
+              submittedAt: new Date("2026-12-01T10:00:00Z"),
+            },
+          ],
+          updateMany: async () => ({ count: 0 }),
+        },
+        emailLog: {
+          findMany: async () => [
+            { entityId: "sa", createdAt: new Date("2026-12-02T10:00:00Z"), sentAt: null },
+          ],
+        },
+        submissionReply: {
+          findMany: async () => [{ submission: { details: detailsReponse, deletedAt: null } }],
+        },
+        submissionInboundReply: { findMany: async () => [], create },
+        apporteurReseau: { findMany: async () => [] },
+      },
+    }));
+    const { passerReponsesEntrantes } = await import("../reponses-entrantes-apporteur");
+    const annuler = vi.fn(async () => ({}));
+    const client = {
+      listerMessagesRecus: async () => ({
+        complet: true,
+        messages: [
+          {
+            messageId: "m1",
+            folderId: "8",
+            fromAddress: ADRESSE,
+            subject: "Re: bonjour",
+            summary: "ok",
+            receivedAt: new Date("2026-12-10T10:00:00Z"),
+          },
+        ],
+      }),
+      lireEntetes: async () =>
+        normaliserEntetes({ "in-reply-to": "<reponse-clxreponse0001@axion-ia.com>" }),
+    };
+    await passerReponsesEntrantes({
+      client,
+      annulerRelances: annuler,
+      maintenant: new Date("2026-12-13T12:00:00Z"),
+    });
+    return { create, annuler };
+  }
+
+  it("allumé, réponse d'une demande non apporteur : message sauté, aucune ligne créée, relances d'attente arrêtées", async () => {
+    const { create, annuler } = await jouer("true", { unifiedType: "audit" });
+    expect(create).not.toHaveBeenCalled();
+    expect(annuler).toHaveBeenCalledTimes(1);
   });
 
-  it("🔴 C28 / C48 : les lecteurs par empreinte comptent TOUTE réponse, « contact » comprise (décision écrite)", () => {
-    // Une réponse d'une personne est un signe de vie : pas d'archivage « sans nouvelles », pas de
-    // rappel. `lireReponsesRecues` lit par `submissionId` OU par empreinte de l'expéditeur.
-    const lecture = readFileSync(
-      join(process.cwd(), "src/features/commercial-application/reponses-recues.ts"),
-      "utf8",
-    );
-    expect(lecture).toMatch(/OR: \[\{ submissionId \}, \{ fromEmailHash: empreinte \}\]/);
-    const relevecontacts = readFileSync(
-      join(process.cwd(), "src/features/admin-submissions/reponses-entrantes-contact.ts"),
-      "utf8",
-    );
-    expect(relevecontacts).toContain("C28");
-    expect(relevecontacts).toContain("signe de vie");
+  it("éteint : le relevé écrit la ligne comme avant", async () => {
+    const { create } = await jouer(undefined, { unifiedType: "audit" });
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it("allumé, réponse envoyée à un apporteur : le relevé écrit la ligne", async () => {
+    const { create } = await jouer("true", APPORTEUR_FICHE);
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("🔴 C28 / C48 : les lecteurs par empreinte comptent TOUTE réponse, « contact » comprise", () => {
+  it("`lireReponsesRecues` rend aussi une ligne d'une autre demande de la même empreinte", async () => {
+    vi.resetModules();
+    const lignes = [
+      {
+        id: "x",
+        receivedAt: new Date(),
+        subject: "Re: x",
+        excerpt: null,
+        auto: false,
+        zohoMessageId: "z",
+      },
+    ];
+    const findMany = vi.fn(async () => lignes);
+    vi.doMock("@/lib/prisma", () => ({
+      prisma: {
+        submission: { findUnique: async () => ({ contactEmailHash: "h".repeat(64) }) },
+        submissionInboundReply: { findMany },
+      },
+    }));
+    const { lireReponsesRecues } = await import("../reponses-recues");
+    expect(await lireReponsesRecues("s-apporteur")).toHaveLength(1);
+    const where = (findMany.mock.calls[0] as unknown as [{ where: { OR: unknown[] } }])[0].where;
+    expect(where.OR).toContainEqual({ fromEmailHash: "h".repeat(64) });
   });
 });

@@ -59,6 +59,17 @@ function Entree({ e }: { e: EntreeFil }): React.ReactElement {
         </p>
       ) : null}
       {e.recue ? <p className={REPERE}>✓ Reçue : la personne a répondu.</p> : null}
+      {e.nonPartie ? (
+        <p className={`${TEXTE} font-semibold text-[color:var(--color-admin-fg)]`}>
+          Non partie ou refusée : voir le détail des envois sous le fil.
+        </p>
+      ) : null}
+      {e.indesirable ? (
+        <p className={REPERE}>
+          Classé indésirable par Zoho : à lire avec prudence. La demande n&apos;a pas été remise « à
+          traiter ».
+        </p>
+      ) : null}
       {e.texteReserve ? (
         <p className={REPERE}>Le texte est réservé aux administrateurs.</p>
       ) : e.texte ? (

@@ -245,6 +245,8 @@ export async function SubmissionDetailContent({
         return null;
       });
   const filVisible = fil !== null && filAReponseRecue(fil);
+  // Une réponse de la console qui n'est pas partie : le détail des envois (renvoyer) s'ouvre tout seul.
+  const envoiEnEchec = !!fil?.entrees.some((e) => e.source === "console" && e.nonPartie);
 
   return (
     <AdminPageShell>
@@ -476,8 +478,8 @@ export async function SubmissionDetailContent({
           <>
             <FilConversation fil={fil} />
             {/* Le détail des envois (état de livraison, renvoyer) reste là, replié : le fil ne le remplace pas. */}
-            <details className="admin-card admin-card-wide">
-              <summary className="cursor-pointer text-[length:var(--text-admin-sm)] font-semibold text-[color:var(--color-admin-fg-muted)] select-none">
+            <details className="admin-card admin-card-wide" open={envoiEnEchec}>
+              <summary className="cursor-pointer text-[14px] font-semibold text-[color:var(--color-admin-fg-muted)] select-none">
                 Détail des envois depuis la console (état, renvoyer)
               </summary>
               {accuse ? <BlocAccuse accuse={accuse} /> : null}

@@ -187,6 +187,8 @@ interface Faux {
   erreurRecues?: unknown;
   erreurAccuse?: unknown;
   ancienneSeulement?: boolean;
+  statutReponse?: string;
+  zoho?: Array<Record<string, unknown>>;
 }
 
 function creerPrisma(f: Faux) {
@@ -219,10 +221,12 @@ function creerPrisma(f: Faux) {
           sentAt: t("2026-12-02T10:00:03Z"),
           subject: "Re: votre demande",
           bodyText: "Bonjour, voici ma réponse.",
+          deliveryStatus: f.statutReponse ?? "sent",
+          failedAt: null,
         },
       ]),
     },
-    emailZohoEnvoye: { findMany: vi.fn(async () => []) },
+    emailZohoEnvoye: { findMany: vi.fn(async () => f.zoho ?? []) },
     submissionInboundReply: {
       findMany: vi.fn(async (a: { select: Record<string, boolean> }) => {
         if (f.erreurRecues) throw f.erreurRecues;
@@ -322,5 +326,71 @@ describe("lireFilConversation", () => {
     const fil = await lireFilConversation("s1", { voitCorps: true });
     expect(fil.enPanne).toEqual(["demande"]);
     expect(fil.entrees).toEqual([]);
+  });
+});
+
+describe("🔴 état d'envoi : « Reçue » seulement pour une réponse PARTIE", () => {
+  it("réponse en échec + réponse reçue rattachée par adresse après elle : pas « Reçue », et dite non partie", async () => {
+    h.prisma = creerPrisma({
+      recues: [ligneRecue({ rattachement: "adresse", reponseAId: null })],
+      statutReponse: "failed",
+    });
+    const fil = await lireFilConversation("s1", { voitCorps: true });
+    const c = fil.entrees.find((e) => e.source === "console")!;
+    expect(c.nonPartie).toBe(true);
+    expect(c.recue).toBeUndefined();
+  });
+
+  it("réponse en attente ou rejetée : jamais « Reçue » non plus, même désignée par en-tête", async () => {
+    for (const statut of ["pending", "bounced", "complained"]) {
+      h.prisma = creerPrisma({ recues: [ligneRecue()], statutReponse: statut });
+      const c = (await lireFilConversation("s1", { voitCorps: true })).entrees.find(
+        (e) => e.source === "console",
+      )!;
+      expect(c.nonPartie).toBe(true);
+      expect(c.recue).toBeUndefined();
+    }
+  });
+
+  it("réponse partie : « Reçue » comme avant", async () => {
+    h.prisma = creerPrisma({ recues: [ligneRecue()] });
+    const c = (await lireFilConversation("s1", { voitCorps: true })).entrees.find(
+      (e) => e.source === "console",
+    )!;
+    expect(c.nonPartie).toBe(false);
+    expect(c.recue).toBe(true);
+  });
+});
+
+describe("🔴 aucun objet ni lien rendu sans le droit de lire les e-mails", () => {
+  it("source Zoho non lue, objets des réponses reçues neutres", async () => {
+    const p = creerPrisma({
+      recues: [ligneRecue({ subject: "Re: SECRET-OBJET" })],
+      zoho: [
+        {
+          id: "z1",
+          zohoMessageId: "zm9",
+          envoyeLe: t("2026-12-02T12:00:00Z"),
+          objet: "SECRET-ZOHO",
+          extraitChiffre: null,
+        },
+      ],
+    });
+    h.prisma = p;
+    const fil = await lireFilConversation("s1", { voitCorps: false });
+    expect(p.emailZohoEnvoye.findMany).not.toHaveBeenCalled();
+    const sortie = JSON.stringify(
+      fil.entrees.filter((e) => e.source === "zoho" || e.source === "recues"),
+    );
+    expect(sortie).not.toMatch(/SECRET/);
+    expect(fil.entrees.find((e) => e.source === "recues")!.titre).toBe("Réponse de la personne");
+  });
+});
+
+describe("dossier Spam", () => {
+  it("une réponse rangée « +spam » est marquée indésirable", async () => {
+    h.prisma = creerPrisma({ recues: [ligneRecue({ rattachement: "adresse+spam" })] });
+    const fil = await lireFilConversation("s1", { voitCorps: true });
+    expect(fil.entrees.find((e) => e.source === "recues")!.indesirable).toBe(true);
   });
 });
