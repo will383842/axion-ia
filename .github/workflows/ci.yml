@@ -714,7 +714,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Download blob reports
         if: needs.portee.outputs.lourd != 'false'
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: rapport-blob-${{ github.run_id }}-*
           path: rapports-blob/
@@ -1472,7 +1472,7 @@ jobs:
       # (toujours bloquants). Ici on restaure le `.next` construit, puis la garde BUILD_ID
       # ci-dessous (inchangée) prouve qu'il est entier avant tout démarrage de serveur.
       - name: Récupérer le build de « Gate B · build »
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: gate-b-next-${{ github.run_id }}
       - name: Restaurer .next (zstd) — et refuser un build absent
