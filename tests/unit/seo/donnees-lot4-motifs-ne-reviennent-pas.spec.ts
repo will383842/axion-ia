@@ -80,6 +80,10 @@ const MOTIFS: ReadonlyArray<readonly [string, RegExp]> = [
   ["zone « France métropolitaine » seule (E1, E4)", /France métropolitaine|metropolitan France/i],
   ["zone « Belgique, Suisse, Luxembourg » (E1, E4)", /Belgique,\s*Suisse|Belgium,\s*Switzerland/i],
   [
+    "mention de l'étranger sur une page publique (prix et offre à l'étranger : CGV seulement)",
+    /[àa]\s+l['’]étranger|\babroad\b|purely abroad|based abroad/i,
+  ],
+  [
     "« Île-de-France en priorité » (E1)",
     /Île-de-France en priorité|Paris and Greater Paris first|premier terrain/i,
   ],

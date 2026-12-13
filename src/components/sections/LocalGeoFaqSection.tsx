@@ -117,11 +117,11 @@ const FAQS_BY_SERVICE: Record<
       id: "interventions-international",
       fr: {
         q: "Intervenez-vous à l'international ou seulement en France ?",
-        a: "Oui, partout en France, outre-mer compris, et pour les entreprises françaises à l'étranger.",
+        a: "Oui, partout en France, outre-mer compris.",
       },
       en: {
         q: "Do you intervene internationally or only in France?",
-        a: "Yes, across France, overseas territories included, and for French companies abroad.",
+        a: "Yes, anywhere in France, overseas territories included.",
       },
     },
   ],
@@ -157,17 +157,6 @@ const FAQS_BY_SERVICE: Record<
       en: {
         q: "Which regions are most active in AI implementation?",
         a: "Île-de-France (large-enterprise HQs, scale-ups), Auvergne-Rhône-Alpes (Lyon industry), Hauts-de-France (Lille logistics), Pays de la Loire (Nantes-Cholet family mid-caps), Occitanie (Toulouse aerospace). We work in every region, on quote.",
-      },
-    },
-    {
-      id: "implementation-international",
-      fr: {
-        q: "Implémentez-vous chez des filiales internationales ?",
-        a: "Pour les sièges français de groupes pilotant leurs filiales depuis Paris, oui, sur devis. Pour des déploiements purement à l'étranger, c'est étudié au cas par cas, sur devis.",
-      },
-      en: {
-        q: "Do you deploy at international subsidiaries?",
-        a: "For French headquarters of groups steering their subsidiaries from Paris, yes, on quote. For purely abroad deployments, it is studied case by case, on quote.",
       },
     },
   ],
@@ -249,17 +238,6 @@ const FAQS_BY_SERVICE: Record<
       en: {
         q: "Can sessions be conducted entirely remotely?",
         a: "Yes. 1-to-1 coaching can be conducted by video. This allows maximum flexibility for busy executives.",
-      },
-    },
-    {
-      id: "unauun-international",
-      fr: {
-        q: "Accompagnez-vous des dirigeants basés à l'étranger ?",
-        a: "Oui, pour des dirigeants de filiales françaises basés hors de France ou des entrepreneurs francophones en Europe. Les séances à distance effacent les frontières géographiques.",
-      },
-      en: {
-        q: "Do you coach executives based abroad?",
-        a: "Yes, for directors of French subsidiaries based outside France or francophone entrepreneurs in Europe. Remote sessions erase geographic boundaries.",
       },
     },
   ],

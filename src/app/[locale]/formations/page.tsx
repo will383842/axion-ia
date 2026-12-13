@@ -1188,8 +1188,8 @@ export default async function FormationsHub({ params }: Props) {
               [
                 {
                   number: isFr ? "Toute la France" : "All France",
-                  labelFr: "outre-mer compris, et entreprises françaises à l'étranger",
-                  labelEn: "overseas territories included, and French companies abroad",
+                  labelFr: "partout en France, outre-mer compris",
+                  labelEn: "anywhere in France, overseas territories included",
                 },
                 {
                   number: isFr ? "4 h à 2 jours" : "4 h to 2 days",
@@ -1439,8 +1439,7 @@ export default async function FormationsHub({ params }: Props) {
                     {
                       id: "couverture-france",
                       question: "Intervenez-vous partout en France ?",
-                      answer:
-                        "Oui, partout en France, outre-mer compris, et pour les entreprises françaises à l'étranger.",
+                      answer: "Oui, partout en France, outre-mer compris.",
                     },
                     {
                       id: "couverture-formation-vs-organisme",
@@ -1452,8 +1451,7 @@ export default async function FormationsHub({ params }: Props) {
                     {
                       id: "couverture-international",
                       question: "Intervenez-vous à l'international ou seulement en France ?",
-                      answer:
-                        "Oui, partout en France, outre-mer compris, et pour les entreprises françaises à l'étranger.",
+                      answer: "Oui, partout en France, outre-mer compris.",
                     },
                     {
                       // ⚠️ Cette réponse promettait « on rembourse intégralement » si
@@ -1519,8 +1517,7 @@ export default async function FormationsHub({ params }: Props) {
                     {
                       id: "coverage-france",
                       question: "Do you work anywhere in France?",
-                      answer:
-                        "Yes, across France, overseas territories included, and for French companies abroad.",
+                      answer: "Yes, anywhere in France, overseas territories included.",
                     },
                     {
                       id: "coverage-formation-vs-organisme",
@@ -1532,8 +1529,7 @@ export default async function FormationsHub({ params }: Props) {
                     {
                       id: "coverage-international",
                       question: "Do you intervene internationally or only in France?",
-                      answer:
-                        "Yes, across France, overseas territories included, and for French companies abroad.",
+                      answer: "Yes, anywhere in France, overseas territories included.",
                     },
                     {
                       // Miroir EN de la correction du 2026-08-12 — voir le commentaire
