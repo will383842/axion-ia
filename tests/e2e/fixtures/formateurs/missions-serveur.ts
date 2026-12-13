@@ -71,6 +71,9 @@ function raviver(x: unknown): unknown {
     if (typeof o["$date"] === "string" && Object.keys(o).length === 1) {
       return new Date(o["$date"]);
     }
+    if (typeof o["$base64"] === "string" && Object.keys(o).length === 1) {
+      return Buffer.from(o["$base64"], "base64");
+    }
     if (o["$formData"] !== undefined && Object.keys(o).length === 1) {
       const fd = new FormData();
       for (const [k, v] of Object.entries(o["$formData"] as Record<string, unknown>)) {
