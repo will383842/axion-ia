@@ -52,6 +52,8 @@ function lire(nom: string): string | undefined {
 function config(avecSalon: boolean): Config | undefined {
   const jeton = lire("TELEGRAM_PAIEMENTS_BOT_TOKEN");
   if (!jeton) return undefined;
+  // Un bot à webhook ne doit jamais être le bot principal : jeton identique = rien d'envoyé.
+  if (jeton === lire("TELEGRAM_BOT_TOKEN")) return undefined;
   if (!avecSalon) return { jeton };
   const salon = lire("TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS");
   if (!salon) return undefined;
@@ -121,6 +123,15 @@ async function appeler(
         json.description.includes("message is not modified")
       ) {
         return { ok: true };
+      }
+      // Clic périmé (Telegram n'accepte la réponse que ~15 min) : sans effet, bénin, hors Sentry.
+      if (
+        res.status === 400 &&
+        methode === "answerCallbackQuery" &&
+        typeof json?.description === "string" &&
+        json.description.includes("query is too old")
+      ) {
+        return { ok: false, raison: "clic_trop_ancien" };
       }
       if (res.status === 429) {
         const ra = json?.parameters?.retry_after;

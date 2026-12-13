@@ -295,7 +295,12 @@ describe("telegram-interactif : garde du fichier source", () => {
     .join("\n");
 
   it("ne lit jamais le bot principal ni un autre salon", () => {
-    expect(code).not.toMatch(/TELEGRAM_BOT_TOKEN/);
+    // Seul usage permis du bot principal : le REFUSER (jeton identique), jamais s'en servir.
+    const sansRefus = code.replace(
+      /if \(jeton === lire\("TELEGRAM_BOT_TOKEN"\)\) return undefined;/,
+      "",
+    );
+    expect(sansRefus).not.toMatch(/TELEGRAM_BOT_TOKEN/);
     expect(code).not.toMatch(/TELEGRAM_CHAT_ID\b(?!_PAIEMENTS)/);
     expect(code).not.toMatch(/resolveTelegramTarget|sendTelegram/);
   });
@@ -319,5 +324,46 @@ describe("telegram-interactif : garde du fichier source", () => {
       expect(m![1]).toMatch(/^(HTTP \d{3}|réponse ok=false|erreur \w+)$/);
       expect(String(msg)).not.toMatch(/Dupont|1234|JETON/);
     }
+  });
+});
+
+describe("correctifs F4 (jeton distinct, clic périmé)", () => {
+  it("refuse un jeton identique à celui du bot principal : aucun appel", async () => {
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", JETON);
+    expect(await envoyerAvecBoutons({ texte: "x" })).toEqual({
+      ok: false,
+      raison: "non_configure",
+    });
+    expect(await repondreAuClic({ callbackQueryId: "a" })).toMatchObject({ ok: false });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("answerCallbackQuery 400 « query is too old » : pas de Sentry", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          ok: false,
+          description: "Bad Request: query is too old and response timeout expired",
+        }),
+        { status: 400 },
+      ),
+    );
+    const r = await repondreAuClic({ callbackQueryId: "a" });
+    expect(r).toEqual({ ok: false, raison: "clic_trop_ancien" });
+    expect(captureMessage).not.toHaveBeenCalled();
+  });
+
+  it("answerCallbackQuery 400 autre : Sentry comme avant", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ ok: false, description: "autre" }), { status: 400 }),
+    );
+    await repondreAuClic({ callbackQueryId: "a" });
+    expect(captureMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("le script refuse un jeton identique et se lance après la route", () => {
+    const src = readFileSync("scripts/telegram-paiements-webhook.ts", "utf8");
+    expect(src).toContain("identique au jeton du bot principal");
+    expect(src).toContain("APRÈS la mise en ligne de la route /api/telegram/paiements");
   });
 });
