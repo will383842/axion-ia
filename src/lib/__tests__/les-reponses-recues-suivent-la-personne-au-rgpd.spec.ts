@@ -35,11 +35,20 @@ describe("🔴 art. 17 — l'effacement", () => {
 describe("🔴 art. 15 — l'export", () => {
   it("restitue date, objet, extrait déchiffré et nature, par la même empreinte", () => {
     const route = lire("src/app/api/gdpr-export/route.ts");
+    // Même empreinte (L7 : plus, les fiches de la personne), jamais l'adresse en clair.
+    expect(route).toMatch(/submissionInboundReply\.findMany\(\{[\s\S]*?fromEmailHash: lookupHash/);
+    // Date, objet, extrait, texte entier : lus, puis rendus par l'aide qui déchiffre.
     expect(route).toMatch(
-      /submissionInboundReply\.findMany\(\{\s*where: \{ fromEmailHash: lookupHash \}/,
+      /receivedAt: true,\s*subject: true,\s*excerpt: true,\s*corpsChiffre: true/,
     );
-    expect(route).toMatch(/reponsesRecues: reponsesRecues\.map/);
-    expect(route).toMatch(/extrait: r\.excerpt \? decryptPii\(r\.excerpt\) : null/);
+    expect(route).toMatch(/reponsesRecues: reponsesRecues\.reponses/);
+    const aide = lire("src/lib/rgpd-echanges.ts");
+    expect(aide).toMatch(/recueLe: r\.receivedAt/);
+    expect(aide).toMatch(/objet: r\.subject/);
+    expect(aide).toMatch(/extrait: extrait\.texte/);
+    expect(aide).toMatch(/texte: lu\.texte/);
+    expect(aide).toMatch(/reponseAutomatique: r\.auto/);
+    expect(aide).toMatch(/decryptPii\(/);
   });
 });
 
