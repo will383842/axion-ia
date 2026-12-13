@@ -420,7 +420,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     const img = picture?.querySelector("img");
     expect(img?.getAttribute("width")).toBe("1024");
     expect(img?.getAttribute("height")).toBe("1280");
-    expect(img?.getAttribute("alt")).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
+    expect(img?.getAttribute("alt")).toBe("Portrait de Camille, collaboratrice Axion-IA.com à Lyon");
   });
 
   it("12 · couleurs : aucune classe primary, info, blue ; data-palette selon presenteeComme", () => {

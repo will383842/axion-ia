@@ -50,7 +50,7 @@ import { listMapPoints, listPublishedMembers } from "@/lib/equipe/collaborateurs
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
 import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
-import { titreFiche } from "@/lib/equipe/reponse-courte";
+import { altPortrait } from "@/lib/equipe/reponse-courte";
 import { TransparenceIaAuteur } from "@/components/equipe/TransparenceIaAuteur";
 import { LIBELLE_PLUME_IA, SLUG_PLUME_IA } from "@/lib/seo/plume-ia";
 import { cache } from "react";
@@ -227,7 +227,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ogType: "profile" as const,
       profil: { prenom: publique.nom },
       seulementFr: true,
-      ogImageAlt: titreFiche(publique),
+      ogImageAlt: altPortrait(publique),
       ogImage: urlImagePartageEquipe(publique.slug, publique.photo?.src),
       ogImageWidth: 1200,
       ogImageHeight: 630,
@@ -237,7 +237,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: urlImagePartageEquipe(publique.slug, publique.photo?.src),
       width: 1200,
       height: 630,
-      alt: titreFiche(publique),
+      alt: altPortrait(publique),
     };
     // Indexée seulement si la règle d'indexation est satisfaite ; sinon visible mais `noindex, follow`.
     return {

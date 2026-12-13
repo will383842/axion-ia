@@ -33,6 +33,14 @@ export function titreFiche(f: Lieu): string {
   return lieu ? `${base} ${lieu}` : base;
 }
 
+/**
+ * Alt de la photo : « Portrait de Camille, collaboratrice Axion-IA.com à Lyon » (accord neutre :
+ * « de l'équipe »). Décrit la photo ; ne reprend pas le H1.
+ */
+export function altPortrait(f: Lieu): string {
+  return `Portrait de ${titreFiche(f)}`;
+}
+
 /** Libellé de la pastille au-dessus du H1. */
 export function libellePastille(accord: Lieu["accord"]): string {
   return accord === "f"

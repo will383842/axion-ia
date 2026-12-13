@@ -252,9 +252,11 @@ export function HeroCollaborateur({
             )}
             <figcaption className="cap">
               <span>
-                {avecMarque(
-                  v2 ? titre : `${fiche.nom}${fiche.fonction ? `, ${fiche.fonction}` : ""}`,
-                )}
+                {fiche.photo?.src && !fiche.estDirigeantPrincipal
+                  ? fiche.photo.alt
+                  : avecMarque(
+                      v2 ? titre : `${fiche.nom}${fiche.fonction ? `, ${fiche.fonction}` : ""}`,
+                    )}
               </span>
             </figcaption>
           </figure>
