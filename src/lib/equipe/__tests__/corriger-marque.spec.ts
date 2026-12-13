@@ -56,4 +56,22 @@ describe("corrigerMarque", () => {
   it("ne touche pas un fragment d'un autre mot", () => {
     expect(corrigerMarque("Axion-IAble")).toBe("Axion-IAble");
   });
+
+  it("reste rapide sur un jeton hostile sans blanc", () => {
+    const t0 = performance.now();
+    corrigerMarque("axion-ia-".repeat(2000));
+    expect(performance.now() - t0).toBeLessThan(200);
+  });
+  it("est linéaire (n=2000 < 4 × n=1000 + marge)", () => {
+    const mesure = (n: number) => {
+      const t = "axion-ia-".repeat(n);
+      corrigerMarque(t);
+      const d = performance.now();
+      corrigerMarque(t);
+      return performance.now() - d;
+    };
+    const t1 = mesure(1000);
+    const t2 = mesure(2000);
+    expect(t2).toBeLessThan(4 * t1 + 50);
+  });
 });
