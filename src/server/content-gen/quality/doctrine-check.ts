@@ -43,13 +43,17 @@ export interface DoctrineViolation {
 }
 
 const SIREN_REGEX = /\b\d{9}\b|\b\d{14}\b|RCS\s+[A-Z]/i;
-const NAMING_INCORRECT_REGEX = /\b(AxionIA|Axion\s+IA)\b/g; // doit être Axion-IA
+const NAMING_INCORRECT_REGEX = /\b(AxionIA|Axion\s+IA)\b/g; // doit être Axion-IA.com
 
 // Les motifs « stat fabriquée », financement, CPF, partenariat, etc. vivent
 // désormais dans `@/lib/contenu/interdits-publication` (module pur, texte
 // normalisé, bornes de mot explicites). Ici on ne garde que les NOMS de motif
 // historiques, utilisés par les journaux et les tests.
 const PATTERN_PAR_CODE: Readonly<Record<CodeInterdit, string>> = {
+  "mention-ia": "mention-ia",
+  "depuis-2023": "depuis-2023",
+  "siren-espace": "SIREN/SIRET/RCS",
+  "axion-ia-sans-com": "axion-ia-sans-com",
   qualiopi: "financement-interdit",
   cpf: "financement-interdit",
   "financement-100": "financement-interdit",
@@ -151,7 +155,7 @@ export async function checkDoctrine(
     blocking.push({
       pattern: "AxionIA / Axion IA",
       severity: "block",
-      reason: "Naming brand : utiliser 'Axion-IA' exactement (avec tiret)",
+      reason: "Naming brand : utiliser 'Axion-IA.com' exactement (avec tiret et « .com »)",
       occurrences: namingMatches.length,
     });
   }
@@ -206,6 +210,13 @@ export async function checkDoctrine(
         // navigation et indexe `/formations/*`. Le générateur signalait donc
         // comme suspect le vocabulaire officiel de l'offre.
         // Ne pas les réintroduire.
+        { pattern: "généré par IA", reason: "Mention IA interdite", severity: "block" },
+        { pattern: "générée par IA", reason: "Mention IA interdite", severity: "block" },
+        { pattern: "généré par l'IA", reason: "Mention IA interdite", severity: "block" },
+        { pattern: "générée par l'IA", reason: "Mention IA interdite", severity: "block" },
+        { pattern: "rédigé par une IA", reason: "Mention IA interdite", severity: "block" },
+        { pattern: "rédigé par l'IA", reason: "Mention IA interdite", severity: "block" },
+        { pattern: "depuis 2023", reason: "Ancienneté chiffrée interdite", severity: "block" },
         // Marketing-hype §21 (warn)
         { pattern: "le meilleur", reason: "Marketing-hype", severity: "warn" },
         { pattern: "la meilleure", reason: "Marketing-hype", severity: "warn" },
