@@ -76,7 +76,7 @@ async function meta(m = membre()) {
 }
 
 describe("generateMetadata fiche v2", () => {
-  it("titre absolu = H1 avec « .com », ≤ 60", async () => {
+  it("titre absolu : H1 avec le département (« à Lyon, Rhône »), « .com », ≤ 60", async () => {
     const m = await meta();
     expect(m.title).toEqual({ absolute: "Camille, collaboratrice Axion-IA.com à Lyon, Rhône" });
     expect((m.title as { absolute: string }).absolute.length).toBeLessThanOrEqual(60);
@@ -114,8 +114,8 @@ describe("generateMetadata fiche v2", () => {
     const m = await meta(
       membre({ categoryAnswers: { commun: { presenteeComme: "autre" }, categorie: {} } }),
     );
-    expect(m.description).toMatch(
-      /^Camille, du réseau des collaborateurs d'Axion-IA\.com à Lyon, Rhône (?:\(69\), Auvergne-Rhône-Alpes )?: /,
+    expect(m.description).toBe(
+      "Camille, du réseau des collaborateurs d'Axion-IA.com à Lyon, Rhône (69), Auvergne-Rhône-Alpes : son parcours, ses secteurs et comment joindre Axion-IA.com.",
     );
     expect(m.description!.length).toBeLessThanOrEqual(155);
   });
@@ -177,7 +177,7 @@ describe("generateMetadata fiche v2", () => {
       images: Array<{ url: string; width: number; height: number }>;
     };
     expect(og.type).toBe("profile");
-    expect(og.title).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
+    expect(og.title).toBe("Camille, collaboratrice Axion-IA.com à Lyon, Rhône");
     expect(typeof og.description).toBe("string");
     expect(og.url).toMatch(/\/fr\/equipe\/camille$/);
     expect(og.locale).toBe("fr_FR");

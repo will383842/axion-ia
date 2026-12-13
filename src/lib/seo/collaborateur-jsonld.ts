@@ -123,7 +123,10 @@ function areaServedV2(fiche: FichePublique): Noeud[] {
   const zones: Noeud[] = [];
   const dep = departementSansArticle(fiche.departement);
   if (fiche.ville) zones.push({ "@type": "City", name: fiche.ville });
-  if (dep) zones.push({ "@type": "AdministrativeArea", name: dep });
+  // Ville = département (Paris) : une seule entrée, la ville.
+  if (dep && dep.trim().toLowerCase() !== (fiche.ville ?? "").trim().toLowerCase()) {
+    zones.push({ "@type": "AdministrativeArea", name: dep });
+  }
   const region = fiche.ville ? nomRegionDuDepartement(fiche.departement) : null;
   if (region) zones.push({ "@type": "AdministrativeArea", name: region });
   zones.push({ "@type": "Country", name: "France" });

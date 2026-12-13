@@ -127,14 +127,14 @@ describe("L4 : lieu complet (ville, département, région)", () => {
       "Nantes et intervient",
     );
   });
-  it("méta : le dernier repli est borné à ~158 signes, sans mot coupé", () => {
+  it("méta : le dernier repli est borné à 155 signes, sans mot coupé", () => {
     const m = metaFicheV2({
       nom: "Marie-Charlotte-Anne-Sophie",
       accord: "f",
       ville: "Saint-Germain-en-Laye-sur-Seine-et-Marne-la-Vallée-des-Hauts",
       departement: "78",
     });
-    expect(m.length).toBeLessThanOrEqual(158);
+    expect(m.length).toBeLessThanOrEqual(155);
     expect(m.endsWith(".")).toBe(true);
     expect(m).toContain("Saint-Germain-en-Laye-sur-Seine-et-Marne-la-Vallée-des-Hauts");
     expect(m.endsWith(" : son parcours.")).toBe(true);

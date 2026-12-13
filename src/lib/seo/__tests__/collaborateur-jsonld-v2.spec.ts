@@ -153,6 +153,17 @@ describe("Person v2 : zone servie (lot 11)", () => {
     expect(JSON.stringify(person)).not.toContain("LocalBusiness");
   });
 
+  it("Paris (75) : la ville et le département portent le même nom, une seule entrée « Paris »", () => {
+    const { person } = noeuds(
+      membre({ citySlug: "paris", departmentCode: "75", locationLabel: "Paris" }),
+    );
+    expect(person.areaServed).toEqual([
+      { "@type": "City", name: "Paris" },
+      { "@type": "AdministrativeArea", name: "Île-de-France" },
+      { "@type": "Country", name: "France" },
+    ]);
+  });
+
   it("ville masquée : le nom de la ville n'apparaît nulle part dans la zone servie", () => {
     const { person } = noeuds(membre({ afficherVille: false }));
     expect(person.areaServed).toEqual([

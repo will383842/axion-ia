@@ -51,7 +51,7 @@ export const MAX_COLLABORATEURS_LLMS_COURT = 30;
 /** « Camille, collaboratrice Axion-IA.com à Nantes (Loire-Atlantique, Pays de la Loire) » ; ville masquée : le département seul. */
 export function titreLlms(f: Parameters<typeof titreFiche>[0]): string {
   const base = titreFiche(f);
-  const precision = f.ville ? precisionLieu(f.departement) : null;
+  const precision = f.ville ? precisionLieu(f.departement, f.ville) : null;
   return precision ? `${base} ${precision}` : base;
 }
 

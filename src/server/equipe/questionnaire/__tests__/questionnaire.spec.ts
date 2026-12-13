@@ -334,10 +334,7 @@ describe("soumettreQuestionnaire", () => {
     ]);
     const a = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "Saint-Etienne");
     expect(a).toMatchObject({ citySlug: "saint-etienne", departmentCode: "42" });
-    const demande = m.city.findMany.mock.calls.at(-1)![0].where.OR as Array<{
-      name: { equals: string };
-    }>;
-    expect(demande.map((c) => c.name.equals)).toContain("Saint-Étienne");
+    expect(retenu(m.city.findMany.mock.calls.at(-1)![0].where, "name", "Saint-Étienne")).toBe(true);
     m.city.findMany.mockResolvedValueOnce([
       { slug: "ajaccio", name: "Ajaccio", departmentCode: "2A", latitude: 41.9, longitude: 8.7 },
     ]);
@@ -351,6 +348,35 @@ describe("soumettreQuestionnaire", () => {
     expect(
       await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "Cilaos"),
     ).toMatchObject({ departmentCode: "974", citySlug: null });
+  });
+  /** Évalue le `where` Prisma (OR / AND / equals / contains insensibles à la casse) sur un nom de la base. */
+  const retenu = (where: unknown, champ: string, valeur: string): boolean => {
+    const v = valeur.toLowerCase();
+    const w = where as Record<string, unknown>;
+    if (Array.isArray(w.OR)) return (w.OR as unknown[]).some((c) => retenu(c, champ, valeur));
+    if (Array.isArray(w.AND)) return (w.AND as unknown[]).every((c) => retenu(c, champ, valeur));
+    const c = w[champ] as { equals?: string; contains?: string };
+    if (c.equals !== undefined) return v === c.equals.toLowerCase();
+    return v.includes(c.contains!.toLowerCase());
+  };
+  it("accents multiples, majuscules accentuées, apostrophes : le préfiltre SQL retient la ligne, la clé JS tranche", async () => {
+    const cas: Array<[string, string, string]> = [
+      ["Saint-Remy-les-Chevreuse", "Saint-Rémy-lès-Chevreuse", "78"],
+      ["Evian-les-Bains", "Évian-les-Bains", "74"],
+      ["Ile-de-Re", "Île-de-Ré", "17"],
+      ["Ile de Ré", "Île-de-Ré", "17"],
+      ["L'Hay-les-Roses", "L’Haÿ-les-Roses", "94"],
+      ["Chateau-Thierry", "Château-Thierry", "02"],
+      ["Francheville", "Francheville", "69"],
+    ];
+    for (const [saisie, nom, dep] of cas) {
+      m.city.findMany.mockResolvedValueOnce([]);
+      m.geo.findMany.mockResolvedValueOnce([{ nom, departement: dep, latitude: 1, longitude: 1 }]);
+      const r = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, saisie);
+      expect(r).toMatchObject({ departmentCode: dep, locationLabel: `${nom} (${dep})` });
+      expect(r.departementAPreciser).toBeUndefined();
+      expect(retenu(m.geo.findMany.mock.calls.at(-1)![0].where, "nom", nom)).toBe(true);
+    }
   });
   it("arrondissements : « Lyon 3e », « Paris 15 », « Marseille 8ème arrondissement » → la commune", async () => {
     for (const [saisie, nom, dep] of [

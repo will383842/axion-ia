@@ -169,39 +169,24 @@ function communeDeLaSaisie(saisie: string): string {
 }
 
 /**
- * Écritures à essayer côté base (la comparaison `insensitive` de Postgres ne gomme pas les accents) :
- * la saisie, sans accent, avec les accents les plus courants, tirets ou espaces. On refiltre ensuite sur `cleCommune`.
+ * Préfiltre SQL large (la comparaison `insensitive` de Postgres ne gomme pas les accents, et `unaccent`
+ * n'est pas posée sur ces tables) : les groupes de consonnes (2 lettres et plus, à défaut isolées) de la saisie, sans accent.
+ * Les voyelles et le « c » (ç) sont exclus des fragments, donc quelle que soit la place des accents
+ * (« Saint-Remy-les-Chevreuse » → « Saint-Rémy-lès-Chevreuse », « Evian » → « Évian », « Ile-de… » → « Île-de… »,
+ * apostrophes et tirets inclus), la ligne est retenue. La décision se prend ensuite en JS sur `cleCommune`
+ * des deux côtés. Saisie sans fragment (« Eu », « Aÿ ») : égalité sur la saisie et sa forme sans accent.
  */
-function variantesNom(nom: string): string[] {
-  const bases = new Set([nom, sansAccent(nom)]);
-  const sortie = new Set<string>(bases);
-  const accenter = (t: string, lettre: string, min: string, maj: string, parPosition: boolean) => {
-    const re = new RegExp(lettre, "gi");
-    const remplacer = (c: string) => (c === c.toUpperCase() ? maj : min);
-    sortie.add(t.replace(re, remplacer));
-    if (!parPosition) return;
-    // Une seule lettre accentuée à la fois (« Saint-Etienne » → « Saint-Étienne »), huit positions au plus.
-    let n = 0;
-    for (const m of t.matchAll(re)) {
-      if (n++ >= 8) break;
-      const i = m.index ?? 0;
-      sortie.add(t.slice(0, i) + remplacer(m[0]) + t.slice(i + 1));
-    }
-  };
-  for (const b of bases) {
-    accenter(b, "e", "é", "É", true);
-    accenter(b, "e", "è", "È", true);
-    accenter(b, "e", "ê", "Ê", false);
-    accenter(b, "i", "î", "Î", false);
-    accenter(b, "o", "ô", "Ô", false);
-    accenter(b, "a", "â", "Â", false);
-    accenter(b, "c", "ç", "Ç", false);
+function prefiltreNom(commune: string): Array<{ equals: string } | { contains: string }[]> {
+  const tous = new Set<string>();
+  for (const mot of cleCommune(commune).split(" ")) {
+    for (const f of mot.split(/[aeiouyc]+/)) if (f) tous.add(f);
   }
-  for (const v of [...sortie]) {
-    sortie.add(v.replace(/ /g, "-"));
-    sortie.add(v.replace(/-/g, " "));
-  }
-  return [...sortie];
+  // Groupes de 2 lettres et plus ; à défaut (« L'Haÿ-les-Roses »), les consonnes isolées.
+  const longs = [...tous].filter((f) => f.length >= 2);
+  const fragments = new Set(longs.length > 0 ? longs : tous);
+  const egalites = [...new Set([commune, sansAccent(commune)])].map((n) => ({ equals: n }));
+  const retenus = [...fragments].sort((x, y) => y.length - x.length).slice(0, 4);
+  return retenus.length > 0 ? [...egalites, retenus.map((contains) => ({ contains }))] : egalites;
 }
 
 /**
@@ -226,22 +211,30 @@ export async function resoudreLieu(
   };
   const commune = communeDeLaSaisie(saisie);
   const cle = cleCommune(commune);
-  const noms = variantesNom(commune).map((n) => ({ equals: n, mode: "insensitive" as const }));
+  const prefiltre = prefiltreNom(commune);
+  // OU : égalité (insensible à la casse) ou ET de tous les fragments ; le tri final se fait sur `cleCommune`.
+  const filtreNom = <C extends string>(champ: C) => ({
+    OR: prefiltre.map((c) =>
+      Array.isArray(c)
+        ? { AND: c.map((f) => ({ [champ]: { ...f, mode: "insensitive" as const } })) }
+        : { [champ]: { ...c, mode: "insensitive" as const } },
+    ),
+  });
   const memeNom = <T extends { name?: string; nom?: string }>(rows: T[] | undefined): T[] =>
     (rows ?? []).filter((r) => cleCommune(r.name ?? r.nom ?? "") === cle);
 
   const villes = memeNom(
     await tx.city.findMany({
-      where: { OR: noms.map((name) => ({ name })) },
+      where: filtreNom("name"),
       select: { slug: true, name: true, departmentCode: true, latitude: true, longitude: true },
-      take: 10,
+      take: 60,
     }),
   );
   const communes = memeNom(
     await tx.communeGeo.findMany({
-      where: { OR: noms.map((nom) => ({ nom })) },
+      where: filtreNom("nom"),
       select: { nom: true, departement: true, latitude: true, longitude: true },
-      take: 10,
+      take: 60,
     }),
   );
   if (villes.length > 1) return { ...libre, departementAPreciser: true };
@@ -435,11 +428,7 @@ export async function soumettreQuestionnaire(
       let slug = existant?.slug ?? "";
       if (!existant || !publiee) {
         // G7 : une fiche d'apporteur dont la ville n'est pas affichée n'enregistre que le centre du département.
-        const {
-          communeNom,
-          departementAPreciser: _aPreciser, // remonté par la console « À valider » (lieu sans département)
-          ...lieu
-        } = await resoudreLieu(
+        const { communeNom, departementAPreciser, ...lieu } = await resoudreLieu(
           tx,
           v.commun.lieu,
           (existant?.category ?? invite.category) === "apporteur" && !existant?.afficherVille,
@@ -450,7 +439,12 @@ export async function soumettreQuestionnaire(
           jobTitle: v.commun.intitule,
           bioMd: v.commun.presentation,
           languages: v.commun.langues,
-          categoryAnswers: { commun: { apport: v.commun.apport }, categorie: v.categorie },
+          categoryAnswers: {
+            commun: { apport: v.commun.apport },
+            categorie: v.categorie,
+            // Remonté à la console « À valider » (bandeau « Département à préciser »), sans colonne nouvelle.
+            ...(departementAPreciser ? { lieu: { departementAPreciser: true } } : {}),
+          },
           questionnaireVersion: invite.questionnaireVersion,
           ...lieu,
           publicationConsentAt: maintenant,

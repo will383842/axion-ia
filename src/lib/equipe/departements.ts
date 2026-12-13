@@ -171,9 +171,15 @@ export function libelleLieuComplet(ville: string, departement: string | null | u
 }
 
 /** « (Loire-Atlantique, Pays de la Loire) » pour `llms.txt` ; `null` si le département est inconnu. */
-export function precisionLieu(departement: string | null | undefined): string | null {
+export function precisionLieu(
+  departement: string | null | undefined,
+  ville?: string | null,
+): string | null {
   const nom = nomDepartementSansArticle(departement);
   if (!nom) return null;
   const region = nomRegionDuDepartement(departement);
+  // Ville = nom du département (Paris) : « (Île-de-France) », jamais « Paris (Paris, Île-de-France) ».
+  const memeNom = !!ville && nom.toLowerCase() === ville.trim().toLowerCase();
+  if (memeNom) return region ? `(${region})` : null;
   return region ? `(${nom}, ${region})` : `(${nom})`;
 }

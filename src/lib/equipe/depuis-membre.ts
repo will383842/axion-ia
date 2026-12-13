@@ -123,13 +123,13 @@ export function metaFicheV2(f: Parameters<typeof titreFiche>[0]): string {
     const ok = construire(lieu)[1]!;
     if (ok.length <= META_MAX) return ok;
   }
-  // 3. Dernier repli : la phrase courte, bornée à ~158 signes, jamais coupée au milieu d'un mot.
+  // 3. Dernier repli : la phrase courte, bornée à 155 signes, jamais coupée au milieu d'un mot.
   const tete = construire(lieuApres(f))[1]!.split(" : ")[0]!;
   const court = `${tete} : son parcours.`;
   return borneSansCouperUnMot(court, META_REPLI_MAX);
 }
 
-const META_REPLI_MAX = 158;
+const META_REPLI_MAX = META_MAX;
 
 /** Coupe au dernier espace avant `max` (jamais au milieu d'un mot) et termine par un point. */
 function borneSansCouperUnMot(texte: string, max: number): string {

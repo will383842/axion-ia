@@ -11,4 +11,11 @@ describe("llms.txt : lieu des collaborateurs", () => {
     expect(titreLlms(masquee)).not.toContain("Pays de la Loire");
     expect(precisionLieu("zz")).toBeNull();
   });
+  it("Paris (75) : jamais « Paris (Paris, Île-de-France) »", () => {
+    const paris = { nom: "Camille", accord: "f" as const, ville: "Paris", departement: "75" };
+    expect(titreLlms(paris)).toMatch(/à Paris \(Île-de-France\)$/);
+    expect(titreLlms(paris)).not.toContain("Paris, Île-de-France");
+    expect(precisionLieu("75", "Paris")).toBe("(Île-de-France)");
+    expect(precisionLieu("44", "Nantes")).toBe("(Loire-Atlantique, Pays de la Loire)");
+  });
 });
