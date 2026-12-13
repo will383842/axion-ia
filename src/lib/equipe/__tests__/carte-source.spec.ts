@@ -24,7 +24,7 @@ const point = (p: Partial<PointCarteMembre> & { slug: string }): PointCarteMembr
   category: "apporteur",
   citySlug: null,
   afficherVille: true,
-  locationLabel: "Grenoble (38)",
+  locationLabel: "Villetest (38)",
   departmentCode: "38",
   latitude: 45.19,
   longitude: 5.72,
@@ -37,8 +37,8 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
       point({
         slug: "alice",
         departmentCode: "38",
-        locationLabel: "Grenoble (38)",
-        citySlug: "grenoble",
+        locationLabel: "Villetest (38)",
+        citySlug: "villetest",
       }),
       point({ slug: "bruno", departmentCode: "69", locationLabel: "Lyon (69)", citySlug: "lyon" }),
       point({
@@ -72,7 +72,7 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
 
   it("ville masquée : aucune ville dans la fiche, le point est au centre du département", async () => {
     lecture.points = [
-      point({ slug: "masquee", afficherVille: false, citySlug: "grenoble", departmentCode: "38" }),
+      point({ slug: "masquee", afficherVille: false, citySlug: "villetest", departmentCode: "38" }),
       point({
         slug: "cachee-aussi",
         afficherVille: false,

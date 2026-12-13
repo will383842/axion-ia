@@ -45,7 +45,12 @@ vi.mock("../../photo-collaborateur", () => ({
 }));
 
 import { genererJetonQuestionnaire, hacherJetonQuestionnaire } from "../jeton";
-import { lireInvitation, premierSlugLibre, soumettreQuestionnaire } from "../questionnaire";
+import {
+  lireInvitation,
+  premierSlugLibre,
+  resoudreLieu,
+  soumettreQuestionnaire,
+} from "../questionnaire";
 
 const JETON = genererJetonQuestionnaire();
 const HASH = hacherJetonQuestionnaire(JETON);
@@ -453,5 +458,46 @@ describe("soumettreQuestionnaire", () => {
       erasureRequestedAt: null,
     });
     expect(await soumettreQuestionnaire(entree())).toMatchObject({ ok: false, motif: "neutre" });
+  });
+});
+
+describe("G7 : ville masquée = centre du département", () => {
+  const annecy = {
+    slug: "annecy",
+    name: "Annecy",
+    departmentCode: "74",
+    latitude: 45.89923,
+    longitude: 6.12944,
+  };
+  const villesDuDepartement = [
+    { latitude: 46.0, longitude: 6.0 },
+    { latitude: 46.2, longitude: 6.4 },
+  ];
+
+  it("resoudreLieu(…, true) : coordonnées du centre du département, jamais celles de la ville", async () => {
+    m.city.findMany.mockResolvedValueOnce([annecy]).mockResolvedValueOnce(villesDuDepartement);
+    const lieu = await resoudreLieu(m as never, "Annecy", true);
+    expect(lieu).toMatchObject({
+      citySlug: "annecy",
+      departmentCode: "74",
+      locationLabel: "Annecy (74)",
+      latitude: 46.1,
+      longitude: 6.2,
+    });
+  });
+
+  it("resoudreLieu(…, false) : la position de la ville est gardée", async () => {
+    m.city.findMany.mockResolvedValueOnce([annecy]);
+    const lieu = await resoudreLieu(m as never, "Annecy", false);
+    expect(lieu).toMatchObject({ latitude: 45.9, longitude: 6.13 });
+  });
+
+  it("soumettreQuestionnaire : un apporteur sans « Afficher ma ville » n'enregistre que le centre du département", async () => {
+    m.city.findMany.mockResolvedValueOnce([annecy]).mockResolvedValueOnce(villesDuDepartement);
+    const r = await soumettreQuestionnaire(entree());
+    expect(r.ok).toBe(true);
+    const data = m.tm.create.mock.calls[0]![0].data;
+    expect(data.latitude).toBe(46.1);
+    expect(data.longitude).toBe(6.2);
   });
 });

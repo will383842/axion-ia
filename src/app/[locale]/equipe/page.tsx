@@ -142,6 +142,8 @@ export default async function HubEquipePage({ params }: Props) {
             hrefFiche={(slug) => `/${locale}/equipe/${slug}`}
             taille="grande"
             avecListe
+            // Cette page émet déjà son propre ItemList : jamais deux sur la même page.
+            jsonLd={false}
           />
         </SectionCarte>
       ) : null}

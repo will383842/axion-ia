@@ -38,11 +38,5 @@ describe("revaliderFicheEquipe : étiquette de la carte (G7)", () => {
   });
 });
 
-describe("publication ET retrait passent par revaliderFicheEquipe", () => {
-  it("publier.ts et retrait.ts l'appellent", async () => {
-    const { readFileSync } = await import("node:fs");
-    for (const f of ["src/server/equipe/publier.ts", "src/server/equipe/retrait/retrait.ts"]) {
-      expect(readFileSync(f, "utf8")).toMatch(/revaliderFicheEquipe\(/);
-    }
-  });
-});
+// Publication et retrait appellent `revaliderFicheEquipe` : comportement vérifié par publier.spec.ts et retrait.spec.ts
+// (appel réel simulé, arguments contrôlés), pas par une lecture du source.

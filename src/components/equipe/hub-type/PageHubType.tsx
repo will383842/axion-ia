@@ -99,6 +99,8 @@ export function PageHubType({
             taille="grande"
             avecListe
             idListe="carte-hub-type"
+            // Cette page émet déjà son propre ItemList : jamais deux sur la même page.
+            jsonLd={false}
           />
         </SectionCarte>
       ) : null}

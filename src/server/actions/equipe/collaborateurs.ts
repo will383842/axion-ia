@@ -493,7 +493,9 @@ export async function modifierCollaborateur(
         };
       }
 
-      // G7 : ville masquée (apporteur sans « Afficher ma ville ») : position = centre du département.
+      // G7 : même règle que `creerCollaborateur` (qui part de `afficherVille = false`) : un apporteur sans
+      // « Afficher ma ville » est au centre de son département ; dès que la case est cochée (colonne), la
+      // position réelle de la ville est rétablie à l'enregistrement suivant.
       const lieu = await resoudreLieu(
         tx,
         v.citySlug,

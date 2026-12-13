@@ -1181,3 +1181,68 @@ describe("F2 : double contrôle des adresses de hub et purge du hub de l'ancien 
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe/developpeurs");
   });
 });
+
+describe("G7 : modifierCollaborateur suit la case « Afficher ma ville »", () => {
+  const annecy = {
+    slug: "annecy",
+    name: "Annecy",
+    departmentCode: "74",
+    departmentName: "Haute-Savoie",
+    latitude: 45.89923,
+    longitude: 6.12944,
+  };
+  const apporteur = (afficherVille: boolean) =>
+    existant({
+      category: "apporteur",
+      afficherVille,
+      firstName: "Julie",
+      slug: "julie-haute-savoie",
+      citySlug: "annecy",
+      departmentCode: "74",
+      locationLabel: "Annecy (74)",
+      publicationConsentAt: new Date(),
+    });
+  beforeEach(() => {
+    m.city.findUnique.mockResolvedValue(annecy);
+    m.city.findMany.mockResolvedValue([
+      { departmentName: "Haute-Savoie", latitude: 46.0, longitude: 6.0 },
+      { departmentName: "Haute-Savoie", latitude: 46.2, longitude: 6.4 },
+    ]);
+  });
+
+  it("apporteur sans la case : position enregistrée = centre du département, jamais la ville", async () => {
+    m.tm.findUnique.mockResolvedValue(apporteur(false));
+    const r = await modifierCollaborateur(
+      ID,
+      fiche({
+        category: "apporteur",
+        firstName: "Julie",
+        citySlug: "annecy",
+        consentPublication: true,
+      }),
+      VERSION,
+    );
+    expect(r.ok).toBe(true);
+    const data = m.tm.updateMany.mock.calls[0]![0].data;
+    expect(data.latitude).toBe(46.1);
+    expect(data.longitude).toBe(6.2);
+  });
+
+  it("apporteur qui a coché la case : la position réelle de la ville est rétablie", async () => {
+    m.tm.findUnique.mockResolvedValue(apporteur(true));
+    const r = await modifierCollaborateur(
+      ID,
+      fiche({
+        category: "apporteur",
+        firstName: "Julie",
+        citySlug: "annecy",
+        consentPublication: true,
+      }),
+      VERSION,
+    );
+    expect(r.ok).toBe(true);
+    const data = m.tm.updateMany.mock.calls[0]![0].data;
+    expect(data.latitude).toBe(45.9);
+    expect(data.longitude).toBe(6.13);
+  });
+});

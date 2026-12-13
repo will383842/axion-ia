@@ -10,7 +10,7 @@
 import { CATEGORIES, HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe";
 import type { FichePublique, VilleConnue } from "@/lib/equipe";
 import { FOND_FRANCE_PATH } from "../fond-france";
-import { RAYON_COURONNE, preparerCarte, type Amas } from "../carte-donnees";
+import { RAYON_COURONNE, preparerCarte, type Amas, type DonneesCarte } from "../carte-donnees";
 import { libelleRole } from "../libelle-role";
 import { Fleche, Marque, ROLE_DE, ROLES_ORDRE, Visage, type RoleCle } from "./roles";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
@@ -149,7 +149,10 @@ const LARGEUR_MAX: Readonly<Record<TailleCarte, string | undefined>> = {
  * - `miniFiches` : petite fiche au survol (interrupteur `equipe.mini_fiche_carte`) ;
  * - `avecListe` : liste par région visible ; à `false` la liste texte reste rendue, masquée à l'œil
  *   (`sr-only`) : la carte a TOUJOURS son équivalent en vrais liens ;
- * - un `ItemList` JSON-LD est émis sur les MÊMES fiches que la carte (`jsonLd={false}` pour le couper).
+ * - un `ItemList` JSON-LD est émis sur les MÊMES fiches que la carte, son `@id` pointant vers `urlPage` (la page
+ *   courante). Une page qui porte déjà son propre `ItemList` (hub, hub par type) passe `jsonLd={false}` : jamais
+ *   deux `ItemList` sur une même page ;
+ * - `idListe` préfixe les identifiants et le nom des boutons radio : deux cartes sur une page ne se mélangent pas.
  */
 export function CarteHub({
   fiches: toutes,
@@ -158,6 +161,7 @@ export function CarteHub({
   avecListe = true,
   jsonLd = true,
   idListe = "carte",
+  urlPage,
   ...reste
 }: {
   fiches: ReadonlyArray<FichePublique>;
@@ -173,53 +177,58 @@ export function CarteHub({
   avecListe?: boolean;
   jsonLd?: boolean;
   idListe?: string;
+  /** URL absolue de la page courante : `@id` de l'`ItemList`. Défaut : le hub (`/fr/equipe`). */
+  urlPage?: string;
 }) {
   const fiches = filtre ? filtrerFichesCarte(toutes, filtre) : toutes;
   const hrefFiche = reste.hrefFiche ?? ((slug: string) => `/fr/equipe/${slug}`);
-  const d = preparerCarte(fiches, reste.villes ?? [], { avecDirigeant: false });
+  const villes = reste.villes ?? [];
+  // Calculée UNE fois par rendu, puis passée à la carte et à la liste.
+  const d = preparerCarte(fiches, villes, { avecDirigeant: false });
   if (d.total === 0) return null;
   const placees = d.amas.flatMap((a) => a.personnes);
   return (
     <div style={LARGEUR_MAX[taille] ? { maxWidth: LARGEUR_MAX[taille] } : undefined}>
-      {jsonLd ? <JsonLdGraph schemas={[buildCarteItemListJsonLd(placees, { idListe })]} /> : null}
+      {jsonLd ? (
+        <JsonLdGraph
+          schemas={[
+            buildCarteItemListJsonLd(placees, { idListe, ...(urlPage ? { url: urlPage } : {}) }),
+          ]}
+        />
+      ) : null}
       <CarteTracee
-        fiches={fiches}
-        villes={reste.villes ?? []}
+        donnees={d}
+        idListe={idListe}
         hrefFiche={hrefFiche}
         miniFiches={reste.miniFiches ?? false}
         filtreInitial={reste.filtreInitial ?? "tous"}
         appelHref={reste.appelHref ?? "/fr/appel"}
         taille={taille}
       />
-      <ListeParRegion
-        fiches={fiches}
-        villes={reste.villes ?? []}
-        hrefFiche={hrefFiche}
-        visible={avecListe}
-      />
+      <ListeParRegion fiches={fiches} donnees={d} hrefFiche={hrefFiche} visible={avecListe} />
     </div>
   );
 }
 
 function CarteTracee({
-  fiches,
-  villes,
+  donnees: d,
+  idListe,
   hrefFiche,
   miniFiches,
   filtreInitial,
   appelHref,
   taille,
 }: {
-  fiches: ReadonlyArray<FichePublique>;
-  villes: ReadonlyArray<VilleConnue>;
+  donnees: DonneesCarte;
+  idListe: string;
   hrefFiche: (slug: string) => string;
   miniFiches: boolean;
   filtreInitial: RoleCle | "tous";
   appelHref: string;
   taille: TailleCarte;
 }) {
-  const d = preparerCarte(fiches, villes, { avecDirigeant: false });
-  if (d.total === 0) return null;
+  const nomRadio = `${idListe}-role`;
+  const idLegende = `${idListe}-leg`;
   const rolesPresents = ROLES_ORDRE.filter((r) =>
     d.parCategorie.some((c) => ROLE_DE[c.categorie] === r),
   );
@@ -237,12 +246,24 @@ function CarteTracee({
         <fieldset className="flt">
           <legend>Filtrer la carte par rôle</legend>
           <div className="flt-in">
-            <input type="radio" name="role" id="f-tous" defaultChecked={initial === "tous"} />
-            <label htmlFor="f-tous">Tous</label>
+            <input
+              type="radio"
+              name={nomRadio}
+              id={`${idListe}-f-tous`}
+              data-f="tous"
+              defaultChecked={initial === "tous"}
+            />
+            <label htmlFor={`${idListe}-f-tous`}>Tous</label>
             {rolesPresents.map((r) => (
               <span key={r} style={{ display: "contents" }}>
-                <input type="radio" name="role" id={`f-${r}`} defaultChecked={initial === r} />
-                <label className={`r-${r}`} htmlFor={`f-${r}`}>
+                <input
+                  type="radio"
+                  name={nomRadio}
+                  id={`${idListe}-f-${r}`}
+                  data-f={r}
+                  defaultChecked={initial === r}
+                />
+                <label className={`r-${r}`} htmlFor={`${idListe}-f-${r}`}>
                   <Marque role={r} />
                   {LIBELLE_ROLE_PLURIEL[r]}
                 </label>
@@ -377,8 +398,8 @@ function CarteTracee({
         </div>
 
         {taille === "vignette" ? null : (
-          <aside className="leg" aria-labelledby="t-leg">
-            <h3 id="t-leg">Lire la carte</h3>
+          <aside className="leg" aria-labelledby={idLegende}>
+            <h3 id={idLegende}>Lire la carte</h3>
             <ul aria-label="Légende de la carte">
               {rolesPresents.map((r) => (
                 <li key={r} className={`r-${r}`}>
@@ -411,17 +432,21 @@ export function ListeParRegion({
   villes = [],
   hrefFiche = (slug) => `/fr/equipe/${slug}`,
   visible = true,
+  donnees,
 }: {
   fiches: ReadonlyArray<FichePublique>;
   villes?: ReadonlyArray<VilleConnue>;
+  /** Résultat de `preparerCarte` déjà calculé par l'appelant (évite de refaire le calcul). */
+  donnees?: DonneesCarte;
   hrefFiche?: (slug: string) => string;
   /** `false` : la liste reste dans le HTML (vrais liens) mais n'est pas montrée à l'œil. */
   visible?: boolean;
 }) {
-  const d = preparerCarte(fiches, villes, { avecDirigeant: false });
+  const d = donnees ?? preparerCarte(fiches, villes, { avecDirigeant: false });
   if (d.total === 0) return null;
   return (
-    <div className={visible ? "liste" : "liste sr-only"}>
+    // Masquée à l'œil, la liste réapparaît dès qu'un de ses liens prend le focus clavier (WCAG 2.4.7).
+    <div className={visible ? "liste" : "liste sr-only focus-within:not-sr-only"}>
       <div className="w">
         <h3>La même carte, en liste par région</h3>
         <p>Chaque nom mène à la page de la personne.</p>
