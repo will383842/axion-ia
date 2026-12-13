@@ -136,6 +136,13 @@ describe("ReplyHistory — rebond", () => {
     expect(screen.getByText(/Signalée comme indésirable par la personne/)).toBeTruthy();
   });
 
+  it("🔴 `complained` : jamais « Vérifiez l'adresse », mais « ne lui écrivez plus »", async () => {
+    findMany.mockResolvedValue([reponse("complained")]);
+    const { container } = render(await ReplyHistory({ submissionId: "s1" }));
+    expect(container.textContent).not.toContain("Vérifiez l'adresse");
+    expect(container.textContent).toContain("ne lui écrivez plus sans son accord");
+  });
+
   it("suivi des refus muet : avertissement, jamais « Aucun refus signalé »", async () => {
     dernierAppel.mockResolvedValue(null);
     findMany.mockResolvedValue([reponse("sent", { sentAt: new Date(Date.now() - 5 * 86400_000) })]);

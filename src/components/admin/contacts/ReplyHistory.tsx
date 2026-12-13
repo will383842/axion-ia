@@ -33,6 +33,8 @@ const CLASSE_PASTILLE: Record<TonEtatLivraison, string> = {
 
 /** Ce qu'on conseille quand la réponse n'est pas arrivée : « Réessayer » n'y sert à rien. */
 const CONSIGNE_NON_REMISE = "Vérifiez l'adresse avant d'écrire de nouveau.";
+const CONSIGNE_INDESIRABLE =
+  "La personne a classé ce message en indésirable : ne lui écrivez plus sans son accord.";
 
 function formatDateTime(d: Date): string {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -144,6 +146,8 @@ export async function ReplyHistory({ submissionId }: Props): Promise<React.React
           // Seul un échec d'envoi se rejoue ; un rebond demande d'écrire de nouveau.
           const isRetryable = r.deliveryStatus === "failed";
           const nonRemise = r.deliveryStatus === "bounced" || r.deliveryStatus === "complained";
+          const consigne =
+            r.deliveryStatus === "complained" ? CONSIGNE_INDESIRABLE : CONSIGNE_NON_REMISE;
           const masque = masquerSecretsEmail({
             subject: r.subject,
             html: r.bodyHtml,
@@ -198,7 +202,7 @@ export async function ReplyHistory({ submissionId }: Props): Promise<React.React
                   role="status"
                   className="mt-2 rounded bg-[color:var(--color-admin-warning-bg)] p-2 text-sm text-[color:var(--color-admin-warning-fg)]"
                 >
-                  {CONSIGNE_NON_REMISE}
+                  {consigne}
                 </p>
               )}
 
