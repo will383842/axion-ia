@@ -7,7 +7,7 @@ import { AdminBadge, AdminCard, AdminPageHeader, AdminPageShell } from "@/compon
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import {
-  justificatifImmatriculationConforme,
+  validesSurJustificatif,
   libelleValideSurJustificatif,
   listerRegistreEnDefaut,
 } from "@/features/apporteurs-reseau/controle-registre";
@@ -30,12 +30,9 @@ export default async function RegistreApporteursPage({
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const lignes = await listerRegistreEnDefaut();
   // Justificatif conforme = SIREN validé : « introuvable » ne s'affiche plus (l'état reste en base).
-  const valides = new Map<string, Date>();
-  for (const l of lignes) {
-    if (l.etat !== "introuvable") continue;
-    const d = await justificatifImmatriculationConforme(l.apporteurId);
-    if (d) valides.set(l.apporteurId, d);
-  }
+  const valides = await validesSurJustificatif(
+    lignes.filter((l) => l.etat === "introuvable").map((l) => l.apporteurId),
+  );
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
@@ -66,7 +63,13 @@ export default async function RegistreApporteursPage({
                   </span>
                 </>
               )}
-              {l.alerteeAt ? <AdminBadge>Alerte envoyée</AdminBadge> : null}
+              {l.alerteeAt ? (
+                <AdminBadge>
+                  {valides.has(l.apporteurId)
+                    ? "Alerte envoyée avant validation"
+                    : "Alerte envoyée"}
+                </AdminBadge>
+              ) : null}
             </li>
           ))}
         </ul>

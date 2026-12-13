@@ -37,7 +37,7 @@ import { visibiliteDe } from "@/components/admin/collaborateurs/visibilite-de";
 import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale";
 import { chargerTextesConsole } from "@/components/admin/collaborateurs/textes-de-la-page-donnees";
 import {
-  justificatifImmatriculationConforme,
+  validesSurJustificatif,
   libelleValideSurJustificatif,
 } from "@/features/apporteurs-reseau/controle-registre";
 import { lireReponseQuestionnaire } from "@/lib/equipe/console/reponse-questionnaire";
@@ -386,12 +386,9 @@ async function lire() {
       : await prisma.apporteurControleRegistre.findMany({
           where: { apporteurId: { in: dossiers } },
         });
-  const valides = new Map<string, Date>();
-  for (const c of controles) {
-    if (c.etat !== "introuvable") continue;
-    const d = await justificatifImmatriculationConforme(c.apporteurId);
-    if (d) valides.set(c.apporteurId, d);
-  }
+  const valides = await validesSurJustificatif(
+    controles.filter((c) => c.etat === "introuvable").map((c) => c.apporteurId),
+  );
   // [DUP-1b] Une requête de plus pour toute la liste ; carte vide si `equipe.anti_doublon` est éteint.
   const similarites = await lireSimilarites(membres.map((m) => m.id));
   return membres.map((m) => ({

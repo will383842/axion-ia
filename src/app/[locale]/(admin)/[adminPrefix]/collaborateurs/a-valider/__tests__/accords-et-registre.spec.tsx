@@ -5,7 +5,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ membres: vi.fn(), controles: vi.fn(), piece: vi.fn() }));
+const m = vi.hoisted(() => ({
+  membres: vi.fn(),
+  controles: vi.fn(),
+  piece: vi.fn(),
+  siret: vi.fn(),
+}));
 
 vi.mock("@/components/admin/collaborateurs/forcage-autorise", () => ({
   peutForcerPublication: async () => false,
@@ -33,7 +38,8 @@ vi.mock("@/lib/prisma", () => ({
     teamMember: { findMany: m.membres },
     teamQuestionnaireSubmission: { findMany: async () => [] },
     apporteurControleRegistre: { findMany: m.controles },
-    pieceApporteur: { findFirst: m.piece },
+    pieceApporteur: { findMany: m.piece },
+    apporteurReseauSiret: { findMany: m.siret },
   },
 }));
 vi.mock("@/components/admin/collaborateurs/PhotoApporteurDecision", () => ({
@@ -89,7 +95,8 @@ async function rendre(over: Record<string, unknown>) {
 beforeEach(() => {
   vi.clearAllMocks();
   m.controles.mockResolvedValue([]);
-  m.piece.mockResolvedValue(null);
+  m.piece.mockResolvedValue([]);
+  m.siret.mockResolvedValue([]);
 });
 
 describe("accord de publication", () => {
@@ -171,10 +178,9 @@ describe("registre (SIREN)", () => {
         etatDepuis: new Date("2026-12-02T07:00:00Z"),
       },
     ]);
-    m.piece.mockResolvedValue({
-      verifieeAt: new Date("2026-12-05T10:00:00Z"),
-      deposeeAt: new Date("2026-12-01T10:00:00Z"),
-    });
+    m.piece.mockResolvedValue([
+      { apporteurId: DOSSIER, verifieeAt: new Date("2026-12-04T23:30:00Z") },
+    ]);
     const html = await rendre(lie);
     expect(html).toContain("Validé sur justificatif (05/12/2026)");
     expect(html).not.toContain("entreprise introuvable");
@@ -185,5 +191,44 @@ describe("état « en_apercu »", () => {
   it("la requête de l'écran ne demande que « a_valider » : une fiche en aperçu n'apparaît pas", async () => {
     await rendre({});
     expect(m.membres.mock.calls[0]![0].where).toEqual({ status: "a_valider" });
+  });
+});
+
+describe("registre : justificatif groupé", () => {
+  const ctl = (apporteurId: string, etat = "introuvable") => ({
+    apporteurId,
+    dernierControleAt: new Date("2026-12-02T07:00:00Z"),
+    etat,
+    etatDepuis: new Date("2026-12-02T07:00:00Z"),
+  });
+  const AUTRE = "66666666-6666-4666-8666-666666666666";
+
+  it("deux dossiers introuvables, une seule pièce : un seul « Validé », une seule requête", async () => {
+    m.membres.mockResolvedValue([
+      membre({ apporteurReseauId: DOSSIER }),
+      membre({ id: "22222222-2222-4222-8222-222222222222", apporteurReseauId: AUTRE }),
+    ]);
+    m.controles.mockResolvedValue([ctl(DOSSIER), ctl(AUTRE)]);
+    m.piece.mockResolvedValue([
+      { apporteurId: DOSSIER, verifieeAt: new Date("2026-12-04T23:30:00Z") },
+    ]);
+    const el = await AValiderPage({
+      params: Promise.resolve({ locale: "fr", adminPrefix: "admin" }),
+    });
+    const html = renderToStaticMarkup(el);
+    expect(html.match(/Validé sur justificatif \(05\/12\/2026\)/g)).toHaveLength(1);
+    expect(html.match(/entreprise introuvable/g)).toHaveLength(1);
+    expect(m.piece).toHaveBeenCalledTimes(1);
+  });
+
+  it("SIRET présent : pas de « Validé », l'état introuvable reste", async () => {
+    m.controles.mockResolvedValue([ctl(DOSSIER)]);
+    m.piece.mockResolvedValue([
+      { apporteurId: DOSSIER, verifieeAt: new Date("2026-12-05T10:00:00Z") },
+    ]);
+    m.siret.mockResolvedValue([{ apporteurId: DOSSIER, siret: "12345678900012" }]);
+    const html = await rendre({ apporteurReseauId: DOSSIER });
+    expect(html).not.toContain("Validé sur justificatif");
+    expect(html).toContain("entreprise introuvable");
   });
 });

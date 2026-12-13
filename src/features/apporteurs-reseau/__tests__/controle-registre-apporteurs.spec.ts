@@ -11,6 +11,15 @@ type Ligne = {
   alerteeAt: Date | null;
 };
 
+type Piece = {
+  apporteurId: string;
+  type: string;
+  statut: string;
+  remplaceeAt: Date | null;
+  verifieeAt: Date | null;
+  purgeeAt: Date | null;
+};
+
 const etat = vi.hoisted(() => ({
   erreurFindMany: null as unknown,
   apporteurs: [] as Array<Record<string, unknown>>,
@@ -20,7 +29,8 @@ const etat = vi.hoisted(() => ({
   lectures: [] as string[],
   alertes: [] as Array<Record<string, unknown>>,
   argent: new Set<string>(),
-  pieces: new Set<string>(),
+  pieces: [] as Piece[],
+  erreurPieces: null as unknown,
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -31,18 +41,37 @@ vi.mock("@/lib/prisma", () => ({
       ),
     },
     pieceApporteur: {
-      findFirst: vi.fn(async (a: { where: { apporteurId: string } }) =>
-        etat.pieces.has(a.where.apporteurId)
-          ? {
-              verifieeAt: new Date("2026-12-05T10:00:00Z"),
-              deposeeAt: new Date("2026-12-01T10:00:00Z"),
-            }
-          : null,
+      // Doublure qui filtre VRAIMENT : retirer un filtre du code fait rougir les tests.
+      findMany: vi.fn(
+        async (a: {
+          where: {
+            apporteurId: { in: string[] };
+            type: string;
+            statut: string;
+            remplaceeAt: null;
+            purgeeAt: null;
+            verifieeAt: { not: null };
+          };
+        }) => {
+          if (etat.erreurPieces) throw etat.erreurPieces;
+          const w = a.where;
+          return etat.pieces.filter(
+            (p) =>
+              w.apporteurId.in.includes(p.apporteurId) &&
+              p.type === w.type &&
+              p.statut === w.statut &&
+              p.remplaceeAt === w.remplaceeAt &&
+              p.purgeeAt === w.purgeeAt &&
+              (w.verifieeAt.not === null ? p.verifieeAt !== null : true),
+          );
+        },
       ),
     },
     apporteurReseauSiret: {
-      findMany: vi.fn(async () =>
-        [...etat.sirets].map(([apporteurId, siret]) => ({ apporteurId, siret })),
+      findMany: vi.fn(async (a?: { where?: { apporteurId?: { in: string[] } } }) =>
+        [...etat.sirets]
+          .filter(([id]) => !a?.where?.apporteurId?.in || a.where.apporteurId.in.includes(id))
+          .map(([apporteurId, siret]) => ({ apporteurId, siret })),
       ),
     },
     apporteurControleRegistre: {
@@ -82,9 +111,14 @@ vi.mock("../alerte-interne", () => ({
   }),
 }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
+import { prisma } from "@/lib/prisma";
+import { signalerErreurReseau } from "../signaler";
 
 import {
   controlerRegistreApporteurs,
+  justificatifsImmatriculationConformes,
+  libelleValideSurJustificatif,
+  validesSurJustificatif,
   listerRegistreEnDefaut,
   PLAFOND_CONTROLES,
 } from "../controle-registre";
@@ -94,6 +128,17 @@ const jours = (n: number) => new Date(MAINT.getTime() - n * 86_400_000);
 const ACTIVE = { ok: true, entreprise: { active: true } };
 const FERMEE = { ok: true, entreprise: { active: false } };
 const INTROUVABLE = { ok: false, raison: "introuvable" };
+
+const VERIFIEE = new Date("2026-12-05T10:00:00Z");
+const conforme = (apporteurId: string, over: Partial<Piece> = {}): Piece => ({
+  apporteurId,
+  type: "immatriculation",
+  statut: "conforme",
+  remplaceeAt: null,
+  verifieeAt: VERIFIEE,
+  purgeeAt: null,
+  ...over,
+});
 
 function ajouter(id: string, statut = "signe", siren = "123456789") {
   etat.apporteurs.push({ id, statut, siren });
@@ -118,7 +163,9 @@ beforeEach(() => {
   etat.lectures = [];
   etat.alertes = [];
   etat.argent.clear();
-  etat.pieces.clear();
+  etat.pieces = [];
+  etat.erreurPieces = null;
+  vi.clearAllMocks();
   etat.erreurFindMany = null;
 });
 
@@ -163,7 +210,7 @@ describe("controle du registre des apporteurs", () => {
 
   it("introuvable + justificatif conforme : ligne écrite, aucune alerte", async () => {
     ajouter("a1");
-    etat.pieces.add("a1");
+    etat.pieces.push(conforme("a1"));
     ligne("a1", { etat: "introuvable", consecutifs: 1, dernierControleAt: jours(8) });
     etat.registre.set("123456789", INTROUVABLE);
     await controlerRegistreApporteurs(MAINT);
@@ -173,7 +220,7 @@ describe("controle du registre des apporteurs", () => {
 
   it("fermée malgré un justificatif conforme : l'alerte reste", async () => {
     ajouter("a1");
-    etat.pieces.add("a1");
+    etat.pieces.push(conforme("a1"));
     ligne("a1", { etat: "fermee", consecutifs: 1, dernierControleAt: jours(8) });
     etat.registre.set("123456789", FERMEE);
     await controlerRegistreApporteurs(MAINT);
@@ -289,5 +336,88 @@ describe("controle du registre des apporteurs", () => {
     etat.erreurFindMany = { code: "P1001" };
     await expect(controlerRegistreApporteurs(MAINT)).rejects.toMatchObject({ code: "P1001" });
     await expect(listerRegistreEnDefaut()).rejects.toMatchObject({ code: "P1001" });
+  });
+});
+
+describe("justificatif d'immatriculation conforme : le critère", () => {
+  it("interroge avec le where exact de la preuve d'immatriculation", async () => {
+    etat.pieces.push(conforme("a1"));
+    await justificatifsImmatriculationConformes(["a1", "a2"]);
+    expect(prisma.pieceApporteur.findMany).toHaveBeenCalledTimes(1);
+    expect(prisma.pieceApporteur.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          apporteurId: { in: ["a1", "a2"] },
+          type: "immatriculation",
+          statut: "conforme",
+          remplaceeAt: null,
+          verifieeAt: { not: null },
+          purgeeAt: null,
+        },
+      }),
+    );
+  });
+
+  it.each([
+    ["rib conforme", { type: "rib" }],
+    ["immatriculation déposée", { statut: "deposee" }],
+    ["à retransmettre", { statut: "a_retransmettre" }],
+    ["non vérifiée", { verifieeAt: null }],
+    ["purgée", { purgeeAt: new Date("2026-12-02T10:00:00Z") }],
+    ["remplacée", { remplaceeAt: new Date("2026-12-02T10:00:00Z") }],
+  ])("%s : pas de validation", async (_n, over) => {
+    etat.pieces.push(conforme("a1", over as Partial<Piece>));
+    expect((await justificatifsImmatriculationConformes(["a1"])).size).toBe(0);
+  });
+
+  it("pièce conforme : date de vérification, sans repli sur le dépôt", async () => {
+    etat.pieces.push(conforme("a1"));
+    expect((await justificatifsImmatriculationConformes(["a1"])).get("a1")).toEqual(VERIFIEE);
+  });
+
+  it("lecture en erreur : signalée, aucune validation", async () => {
+    etat.erreurPieces = new Error("boom");
+    expect((await justificatifsImmatriculationConformes(["a1"])).size).toBe(0);
+    expect(signalerErreurReseau).toHaveBeenCalledWith(
+      "contrôle registre : lecture du justificatif",
+      etat.erreurPieces,
+    );
+  });
+
+  it("fuseau : 2026-12-04T23:30:00Z s'affiche 05/12/2026", () => {
+    expect(libelleValideSurJustificatif(new Date("2026-12-04T23:30:00Z"))).toBe(
+      "Validé sur justificatif (05/12/2026)",
+    );
+  });
+
+  it("deux introuvables dont un seul a la pièce : un seul validé", async () => {
+    etat.pieces.push(conforme("a1"));
+    const v = await validesSurJustificatif(["a1", "a2"]);
+    expect([...v.keys()]).toEqual(["a1"]);
+  });
+
+  it("SIRET présent : pas de validation sur pièce", async () => {
+    etat.pieces.push(conforme("a1"));
+    etat.sirets.set("a1", "12345678900012");
+    expect((await validesSurJustificatif(["a1"])).size).toBe(0);
+  });
+
+  it("SIRET présent + introuvable + pièce conforme : l'alerte est conservée", async () => {
+    ajouter("a1");
+    etat.pieces.push(conforme("a1"));
+    etat.sirets.set("a1", "12345678900012");
+    ligne("a1", { etat: "introuvable", consecutifs: 1, dernierControleAt: jours(8) });
+    etat.registre.set("12345678900012", INTROUVABLE);
+    await controlerRegistreApporteurs(MAINT);
+    expect(etat.alertes).toHaveLength(1);
+  });
+
+  it("pièce non vérifiée + introuvable : l'alerte part", async () => {
+    ajouter("a1");
+    etat.pieces.push(conforme("a1", { verifieeAt: null }));
+    ligne("a1", { etat: "introuvable", consecutifs: 1, dernierControleAt: jours(8) });
+    etat.registre.set("123456789", INTROUVABLE);
+    await controlerRegistreApporteurs(MAINT);
+    expect(etat.alertes).toHaveLength(1);
   });
 });
