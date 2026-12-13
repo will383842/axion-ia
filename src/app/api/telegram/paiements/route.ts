@@ -148,7 +148,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     const adminId = lireAdmins(process.env.APPORTEUR_PAIEMENT_TELEGRAM_ADMINS).get(evt.fromId);
     if (!adminId) {
       aRefuser = null;
-      if (dejaSupprime === false) await refuserLeMessage(evt.messageId);
+      if (dejaSupprime === false && evt.type === "reponse") await refuserLeMessage(evt.messageId);
       return neutre();
     }
 
@@ -172,7 +172,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     });
     if (!admin || admin.status !== "active" || !peutEngager(admin.role, "facturer")) {
       aRefuser = null;
-      if (dejaSupprime === false) await refuserLeMessage(evt.messageId);
+      if (dejaSupprime === false && evt.type === "reponse") await refuserLeMessage(evt.messageId);
       return neutre();
     }
 
