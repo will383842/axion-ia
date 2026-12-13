@@ -29,6 +29,7 @@ import {
   sectionPrestationsCompleteLlms,
   sectionQuestionsCompletesLlms,
 } from "@/app/_llms/reference";
+import { BRAS_DROIT_IA, NOM_COMPLET_BRAS_DROIT_IA } from "@/content/bras-droit-ia";
 import { CASE_STUDIES } from "@/content/case-studies";
 import {
   DEDUCTION_JOURNEE_IA,
@@ -178,6 +179,12 @@ export async function GET() {
       "",
       `Page : ${o.url}`,
     ]),
+    "",
+    `## ${NOM_COMPLET_BRAS_DROIT_IA}`,
+    "",
+    BRAS_DROIT_IA.paragraphe,
+    "",
+    BRAS_DROIT_IA.limite,
   ].join("\n");
 
   const body = `${enteteLlms(SITE_URL)}

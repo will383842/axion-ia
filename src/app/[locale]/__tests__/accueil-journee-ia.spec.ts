@@ -121,7 +121,7 @@ describe("accueil : le JSON-LD", () => {
     expect(page).not.toHaveProperty("mainEntity");
     expect(page["name"]).toBe(TITRE);
     expect(page["description"]).toBe(remplacerJetons(DESCRIPTION_META));
-    expect(page["dateModified"]).toBe("2026-11-09");
+    expect(page["dateModified"]).toBe("2026-12-13");
   });
 
   it("l'image principale est la carte d'aperçu : eyebrow, 1200 × 675, @id /fr#primaryimage", () => {
@@ -146,7 +146,7 @@ describe("accueil : le JSON-LD", () => {
   it("le FAQPage est signé du fondateur, sans speakable propre", () => {
     const faq = noeuds[2] as { author: { "@id": string }; dateModified: string };
     expect(faq.author["@id"]).toBe(FOUNDER_PERSON_ID);
-    expect(faq.dateModified).toBe("2026-11-09");
+    expect(faq.dateModified).toBe("2026-12-13");
     expect(faq).not.toHaveProperty("speakable");
   });
 

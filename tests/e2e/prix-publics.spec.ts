@@ -97,7 +97,8 @@ const EXEMPLE_DE_CALCUL = [
 const SEUIL_GARANTIE_LITTERAL = /(?<![\d.,])10 000 €/g;
 const MOTS_GARANTIE =
   /gains identifi|n(?:’|'|&#x27;|&#39;)atteign\w* pas|n(?:’|'|&#x27;|&#39;)atteint pas/;
-const CONDITION_DEDUCTION = /intégration d(?:’|'|&#x27;|&#39;|\\+u2019)au moins 5 000 € HT/g;
+const CONDITION_DEDUCTION =
+  /(?:intégration d(?:’|'|&#x27;|&#39;|\\+u2019)au moins|mise en place atteint au moins) 5 000 € HT/g;
 const FENETRE_GARANTIE = 200;
 // Clé React de la tuile « 10 000 € / de gains identifiés » dans le flux RSC : `"li","10 000 €"`.
 // La légende vient après les classes Tailwind, au-delà de la fenêtre ; seule cette clé est tolérée.

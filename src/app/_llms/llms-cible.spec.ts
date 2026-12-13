@@ -8,6 +8,7 @@
  * que chaque lien mène à une page qui existe. Les deux routes sont appelées pour de vrai :
  * seules les deux lectures de base (vidéos, avis) sont simulées.
  */
+import { NOM_COMPLET_BRAS_DROIT_IA } from "@/content/bras-droit-ia";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -159,9 +160,11 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
 
   it("la présentation officielle est celle décidée le 20/11/2026", () => {
     expect(DESCRIPTION_ENTITE_FR).toMatch(
-      /^Axion-IA est une entreprise française qui aide les TPE et PME à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard\./,
+      /^Axion-IA est une entreprise française qui aide les entreprises, associations et collectivités à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard\./,
     );
-    expect(DESCRIPTION_ENTITE_FR).toContain("Partout en France, outre-mer compris,");
+    expect(DESCRIPTION_ENTITE_FR).toContain(
+      "Elle intervient partout en France, outre-mer compris,",
+    );
     expect(DESCRIPTION_ENTITE_FR).toContain(
       "Chaque prestation peut être prise seule ou s’inscrire dans un plan d’ensemble.",
     );
@@ -239,7 +242,10 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
   it("llms-full.txt : titre en français, mêmes premières sections, aucune réponse en anglais", async () => {
     const corps = await lireFull();
     expect(corps.split("\n")[0]).toBe("# Axion-IA.com");
-    expect(titresH2(corps).slice(0, 3)).toEqual(SECTIONS_LLMS.slice(0, 3));
+    expect(titresH2(corps).slice(0, 3)).toEqual([
+      ...SECTIONS_LLMS.slice(0, 2),
+      NOM_COMPLET_BRAS_DROIT_IA,
+    ]);
     expect(titresH2(corps)).toEqual([...new Set(titresH2(corps))]);
     expect(corps).not.toMatch(/^\(EN\)/m);
     expect(corps).not.toMatch(/full content for AI crawlers/);
@@ -355,7 +361,7 @@ describe("4. Les faits attendus sont là, lus dans les constantes", () => {
     for (const attendu of [
       "Diagnostic IA",
       `${SITE}/fr/appel`,
-      "gratuit, 45 minutes, en visio ou par téléphone, sans engagement",
+      "gratuit, en visio ou par téléphone, sans engagement",
       prix,
       remplacerJetons(DESCRIPTION_SERVICE_JOURNEE_IA),
       GARANTIE_PHRASE,
@@ -435,7 +441,7 @@ const INTERDITS = new RegExp(
     "Francfort",
     "Frankfurt",
     "Nuremberg",
-    "maintenance",
+    "(?<!hébergement et )maintenance",
     "(?:échange|appel) de cadrage",
     "6-8 semaines",
     "25-40 pages",
@@ -497,6 +503,17 @@ describe("6. Mots et sujets interdits", () => {
     }
     for (const mot of ["suivies de 4 h de formation", "formation suivie", "un gain financier"]) {
       expect(mot, mot).not.toMatch(INTERDITS);
+    }
+  });
+
+  it("Journée IA à jour : pas de durée du premier échange, pas de « TPE et PME », zone et Bras droit IA", async () => {
+    for (const corps of [await lireLlms(), await lireFull()]) {
+      // En-tête et « Par où commencer » seulement : les réponses des questions de référence relèvent du lot D.
+      expect(corps.split("\n## ").slice(0, 2).join("\n")).not.toMatch(/45 ?min/);
+      expect(corps).not.toContain("TPE et les PME");
+      expect(corps).not.toContain("Tour France IA");
+      expect(corps).toContain("pour les entreprises françaises à l’étranger");
+      expect(corps).toContain(NOM_COMPLET_BRAS_DROIT_IA);
     }
   });
 

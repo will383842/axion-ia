@@ -40,9 +40,13 @@ export function buildJourneeIaServiceJsonLd() {
     alternateName: ["Journée d’audit et de formation IA", "Audit IA et formation IA pour PME"],
     category: "Formation et conseil en intelligence artificielle",
     areasServed: [{ type: "Country", name: "France" }],
-    availableChannels: [{ name: "Dans les locaux du client, partout en France" }],
+    availableChannels: [
+      {
+        name: "Dans les locaux du client, partout en France, outre-mer compris, et pour les entreprises françaises à l’étranger",
+      },
+    ],
     providerId: ORGANIZATION_ID,
-    audience: { audienceType: "PME et TPE", minEmployees: 2, maxEmployees: 250 },
+    audience: { audienceType: "Entreprises, associations et collectivités" },
     offer: {
       unitText: "journée",
       unitCode: "DAY",
