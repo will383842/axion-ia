@@ -3,6 +3,14 @@
 // Branded Axion-IA. Template appelé par l'email-worker via le job
 // `"submission-reply"`. Le body est un markdown léger fourni par Will dans
 // l'admin, rendu en HTML (paragraphes + bold + italic + liens simples).
+//
+// Lot L3b : pour un CLIENT, la réponse est une LETTRE PERSONNELLE. Ni bandeau d'avis, ni réseaux
+// sociaux, ni lien de suivi : un seul lien d'action (le bouton vers /appel, sans paramètre), et la
+// signature de la charte (« Axion-IA.com, start-up française »). Famille « C » : c'est elle qui ne
+// rend pas le logo cliquable, donc le bouton reste le seul lien hors pied légal. Seuls les NOUVEAUX
+// envois changent (le HTML des anciens est figé en base). Le gabarit est déjà connu du worker
+// (registre `index.tsx`) : aucun nouveau gabarit, aucune charge nouvelle. L'habillage apporteur
+// reste celui d'avant (famille « B »).
 
 import { Hr, Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
@@ -98,7 +106,7 @@ export function SubmissionReplyEmail({
 }) {
   const p = payload as unknown as Payload;
   // Signature : « Williams » (JAMAIS « Williams Jullin » — règle de marque).
-  const signature = p.signature ?? "Williams\nAxion-IA.com · cabinet IA opérationnel";
+  const signature = p.signature ?? "Williams\nAxion-IA.com, start-up française";
   const [sigName, ...sigRest] = signature.split("\n");
   const paragraphs = p.corps ? [] : paragraphes(p.bodyMarkdown ?? "");
   const isEn = locale === "en";
@@ -120,19 +128,20 @@ export function SubmissionReplyEmail({
 
   return (
     <EmailLayout
-      famille="B"
+      famille={apporteur ? "B" : "C"}
       preview={preEnTete}
       title={p.subject}
       locale={locale}
       eyebrow={isEn ? "A note from Williams" : "Un mot de Williams"}
+      sansReseauxSociaux
       {...(apporteur
-        ? { sansReseauxSociaux: true }
+        ? {}
         : {
             cta: {
               label: isEn ? "Book a call" : "Réserver un appel",
+              // Sans paramètre de suivi (ni `depuis`, ni `utm_`) : c'est une lettre.
               href: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com"}/fr/appel`,
             },
-            trust: true,
           })}
     >
       {p.corps ? <CorpsDocument corps={p.corps} /> : null}
