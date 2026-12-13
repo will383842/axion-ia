@@ -379,6 +379,9 @@ const toutesLesEcritures = () => Object.values(h.ecritures);
 
 beforeEach(() => {
   process.env["AUTH_SECRET"] = "secret-de-test-de-plus-de-trente-deux-caracteres";
+  // Les actions d'adresse e-mail sont fermées interrupteur éteint AVANT toute lecture (paquet B, B2) : on l'allume ici
+  // pour tester la garde d'emprunt qui vient après.
+  process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"] = "true";
   delete process.env["DATABASE_URL"];
   vi.clearAllMocks();
   h.session = { user: { id: ADMIN, role: "admin" } };
