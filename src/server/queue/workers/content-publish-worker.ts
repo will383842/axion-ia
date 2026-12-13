@@ -34,6 +34,7 @@ import {
   verifierConditionsAvantPorte,
   verifierPorteSansTolerance,
 } from "@/server/content-gen/plan-365/publication-auto";
+import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
 import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
@@ -648,13 +649,21 @@ async function executePublishPipeline(
       review.reviewedBy,
     );
     doubleConditionVerifiee =
-      autoPlan365 &&
-      doubleConditionPlan365Verifiee({
-        inputPayload: cgJob.inputPayload,
+      (autoPlan365 &&
+        doubleConditionPlan365Verifiee({
+          inputPayload: cgJob.inputPayload,
+          contentType: cgJob.contentType,
+          output,
+          env: process.env,
+          porte,
+        })) ||
+      doubleConditionArticleVerifiee({
         contentType: cgJob.contentType,
         output,
         env: process.env,
         porte,
+        reviewedBy: review.reviewedBy,
+        existingArticle: false,
       });
     // Plan 365 sans humain : la porte doit avoir rendu « publier » (mode réel, aucun critère
     // toléré). Report B17 et retenue : traités juste après (code précis). Tout autre cas : relecture.
