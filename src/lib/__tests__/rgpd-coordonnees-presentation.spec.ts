@@ -39,6 +39,7 @@ vi.mock("@/lib/prisma", () => ({
     teamMemberPhoto: { findMany: async () => [] },
     apporteurMessageRecu: { findMany: async () => [], deleteMany: async () => ({ count: 0 }) },
     apporteurAppel: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    apporteurChangementEmail: { updateMany: async () => ({ count: 0 }) },
     declarationEnAttente: { updateMany: async () => ({ count: 0 }) },
     apporteurReseau: { findUnique: async () => apporteur, update: async () => ({}) },
     // Aucune `deleteMany` ici : supprimer la ligne ferait échouer le test.

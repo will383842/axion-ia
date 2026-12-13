@@ -393,6 +393,37 @@ describe("étape des 4 caractères", () => {
     chatId: SALON,
   });
 
+  it("réponse hors demande, suppression ratée par la route : « Supprime ton message », rien d'enregistré", async () => {
+    await traiterReponse(
+      {
+        messageId: 901,
+        repondAMessageId: 424242,
+        texte: "AB12",
+        chatId: SALON,
+        dejaSupprime: false,
+      },
+      ctx(),
+    );
+    expect(h.etat.envoyes.at(-1)!.texte).toMatch(/^Supprime ton message/);
+    expect(h.marquerVerse).not.toHaveBeenCalled();
+    expect(JSON.stringify(h.etat.envoyes)).not.toMatch(/AB12/);
+  });
+
+  it("réponse hors demande, message supprimé par la route : rien à dire", async () => {
+    const avant = h.etat.envoyes.length;
+    await traiterReponse(
+      {
+        messageId: 902,
+        repondAMessageId: 424242,
+        texte: "AB12",
+        chatId: SALON,
+        dejaSupprime: true,
+      },
+      ctx(),
+    );
+    expect(h.etat.envoyes).toHaveLength(avant);
+  });
+
   it("bonne saisie : marquerVerse reçoit fin4Lue, message supprimé, jamais renvoyé en texte", async () => {
     const demande = await jusquALaDemande();
     await traiterReponse(rep("ab12", demande), ctx());

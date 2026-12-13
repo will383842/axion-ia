@@ -19,8 +19,10 @@ import {
   lienExpire,
   origineEnBase,
 } from "@/features/apporteurs-reseau/expiration-lien";
+import { oppositionSansRetourActive } from "@/features/apporteurs-reseau/changement-email-blocages";
 import {
   alerterDemandeLienRefusee,
+  alerterLienBloqueParContestation,
   renouvelerLienExpire,
 } from "@/features/apporteurs-reseau/renouvellement-lien";
 import { noterConnexionDeLaRequete } from "@/features/apporteurs-reseau/journal-connexions-requete";
@@ -95,6 +97,13 @@ export async function demanderLienEspace(
     (etatDeLaPage(fiche.statut) !== "neutre" ||
       (fiche.statut === "resilie" && (await argentEnJeu(fiche.id))))
   ) {
+    // Contestation « sans retour » active : l'adresse de la fiche peut être aux mains d'un tiers. Aucun lien ne part
+    // (ni lien d'accès, ni renouvellement d'un lien expiré) tant que la console n'a pas vérifié l'adresse. La
+    // réponse reste la même (anti-énumération) ; seule l'équipe est prévenue.
+    if (await oppositionSansRetourActive(fiche.id)) {
+      await alerterLienBloqueParContestation(fiche.id);
+      return { envoye: true, message: MESSAGE_RETROUVER };
+    }
     // Lien du dossier EXPIRÉ (30 jours, contrat non signé) : un lien mort ne servirait à rien, on
     // en renouvelle un (mêmes limites par dossier que la page « lien expiré »). Réponse inchangée.
     if (lienConcerne(fiche)) {

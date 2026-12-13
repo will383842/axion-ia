@@ -33,9 +33,9 @@ describe("BoutonsRenvoiReponse", () => {
     renvoyer.mockResolvedValue({ ok: false, error: "adresse_en_rebond_dur" });
     render(<BoutonsRenvoiReponse replyId="r1" />);
     fireEvent.click(screen.getByRole("button", { name: "Renvoyer" }));
-    expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(screen.getByRole("alert").textContent).toContain("a déjà refusé un message");
-    fireEvent.click(screen.getByRole("button", { name: "Renvoyer" }));
+    const alerte = await screen.findByRole("alert");
+    expect(alerte.textContent).toContain("a déjà refusé un message");
+    fireEvent.click(await screen.findByRole("button", { name: "Renvoyer" }));
     await waitFor(() => expect(renvoyer).toHaveBeenCalledTimes(2));
     const jetons = renvoyer.mock.calls.map((c) => (c[0] as { jeton: string }).jeton);
     expect(jetons[0]).toBe(jetons[1]);
@@ -63,7 +63,7 @@ describe("BoutonsRenvoiReponse", () => {
     render(<BoutonsRenvoiReponse replyId="r1" />);
     fireEvent.click(screen.getByRole("button", { name: "Renvoyer" }));
     await screen.findByRole("alert");
-    fireEvent.click(screen.getByRole("button", { name: "Renvoyer" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Renvoyer" }));
     await waitFor(() => expect(renvoyer).toHaveBeenCalledTimes(2));
     const jetons = renvoyer.mock.calls.map((c) => (c[0] as { jeton: string }).jeton);
     expect(jetons[0]).not.toBe(jetons[1]);

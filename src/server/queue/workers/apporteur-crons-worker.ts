@@ -67,6 +67,7 @@ const NOMS_PAR_TYPE: Record<ApporteurCronJobType, true> = {
   "demandes-reprise": true,
   "demandes-pages": true,
   "contact-auto": true,
+  "sonde-livraison": true,
 };
 export const NOMS_CONNUS = Object.keys(NOMS_PAR_TYPE) as readonly ApporteurCronJobType[];
 
@@ -94,6 +95,10 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
   }
   if (est("contacts-reponses-entrantes")) {
     await passerContacts();
+    return;
+  }
+  if (est("sonde-livraison")) {
+    await passerSonde();
     return;
   }
   if (est("demandes-reprise")) {
@@ -427,6 +432,19 @@ async function passerContacts(): Promise<void> {
       `[contacts-reponses] ${humaines} réponse(s), ${automatiques} réponse(s) automatique(s), sur ${r.lus} message(s) lu(s)` +
         (r.erreurs > 0 ? ` — ${r.erreurs} erreur(s), reprises au passage suivant` : ""),
     );
+  }
+}
+
+/**
+ * Lot L4e : sonde de livraison quotidienne (envoi d'un message de contrôle, puis lecture de ses
+ * en-têtes). Éteinte par `SONDE_LIVRAISON_ENABLED` : le passage sort alors sans rien lire ni envoyer.
+ * Le compte rendu ne porte ni adresse ni objet.
+ */
+async function passerSonde(): Promise<void> {
+  const { passerSondeLivraison } = await import("@/server/email/sonde-livraison");
+  const r = await passerSondeLivraison();
+  if (r.action !== "rien" && r.action !== "eteint") {
+    console.warn(`[sonde-livraison] ${r.action}`);
   }
 }
 

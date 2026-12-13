@@ -16,6 +16,8 @@ const h = vi.hoisted(() => {
   };
   const correspond = (l: Record<string, unknown>, where: Record<string, unknown>) =>
     Object.entries(where).every(([k, v]) => {
+      if (v !== null && typeof v === "object" && "not" in (v as object))
+        return (l[k] ?? null) !== (v as { not: unknown }).not;
       if (v !== null && typeof v === "object" && "gt" in (v as object))
         return (l[k] as Date) > (v as { gt: Date }).gt;
       return (l[k] ?? null) === v;
@@ -172,6 +174,19 @@ describe("noterPaye et versement partiel", () => {
     h.aFaire.length = 0;
     expect(await noterPaye(NUM, { via: "telegram", adminId: "ad1", now: APRES })).toBe(true);
     expect(h.suivis[0]).toMatchObject({ payeAt: APRES, payeVia: "telegram" });
+  });
+});
+
+describe("noterPaye : second paiement noté", () => {
+  it("n'écrase que payeAt : la trace du premier payeur (canal, administrateur) reste", async () => {
+    await creerSuiviSiAbsent({ numero: NUM, apporteurId: "a1", chatId: "-100" });
+    expect(await noterPaye(NUM, { via: "telegram", adminId: "ad1", now: MAINTENANT })).toBe(true);
+    expect(await noterPaye(NUM, { via: "console", adminId: "ad2", now: APRES })).toBe(false);
+    expect(h.suivis[0]).toMatchObject({
+      payeAt: APRES,
+      payeVia: "telegram",
+      payeParAdminId: "ad1",
+    });
   });
 });
 

@@ -484,12 +484,12 @@ jobs:
   # 2026-10-10 — LA SUITE EST DÉCOUPÉE EN 3 MORCEAUX PARALLÈLES. Le job unique
   # prenait 22 à 38 min et était le chemin critique de chaque PR (la suite
   # instrumentée sur un seul runner, `maxForks: 3`). Désormais :
-  #   1. `gate-a-couverture-morceau` (matrice 1/3, 2/3, 3/3) lance CHACUN un
-  #      tiers des FICHIERS de test (`--shard`, découpage déterministe de
+  #   1. `gate-a-couverture-morceau` (matrice 1/4 à 4/4) lance CHACUN un
+  #      quart des FICHIERS de test (`--shard`, découpage déterministe de
   #      Vitest), avec couverture, et téléverse son rapport `blob` (résultats
   #      des tests + carte de couverture brute) ;
   #   2. `gate-a-couverture` (« Gate A · couverture », le contexte EXIGÉ par la
-  #      protection de `main`, nom inchangé) fusionne les trois blobs
+  #      protection de `main`, nom inchangé) fusionne les quatre blobs
   #      (`vitest run --merge-reports --coverage`) : il rejoue le verdict des
   #      tests ET applique les seuils de vitest.config.ts à la couverture
   #      FUSIONNÉE de toute la suite.
@@ -513,11 +513,11 @@ jobs:
   # (≥ v4.4), et le mot « vitest » dans un chemin ferait compter la ligne comme
   # un lancement de la suite par tests/unit/ci/la-suite-vitest-tourne-une-fois.
   #
-  # ⚠️ Les trois morceaux s'affichent comme trois contrôles DE PLUS sur chaque
+  # ⚠️ Les quatre morceaux s'affichent comme quatre contrôles DE PLUS sur chaque
   # PR (verts quand tout va bien). Le seul contexte exigé reste « Gate A ·
-  # couverture », qui ne peut être vert que si les trois morceaux le sont.
+  # couverture », qui ne peut être vert que si les quatre morceaux le sont.
   gate-a-couverture-morceau:
-    name: Gate A · couverture (morceau ${{ matrix.shard }}/3)
+    name: Gate A · couverture (morceau ${{ matrix.shard }}/4)
     needs: portee
     runs-on: ubuntu-latest
     # Un tiers de la suite : ~10-15 min attendues. 30 min laisse une marge
@@ -538,7 +538,7 @@ jobs:
       # tests rouges en une seule passe (même doctrine que B/C/D sans `needs`).
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v5
@@ -563,7 +563,7 @@ jobs:
           done
           command -v pdftoppm && command -v zbarimg
       - name: Vitest (with coverage) — morceau
-        run: pnpm test:coverage --shard=${{ matrix.shard }}/3 --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-3.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary
+        run: pnpm test:coverage --shard=${{ matrix.shard }}/4 --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-4.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary
       # Téléversé même si un test a échoué : le blob porte l'échec, et le job
       # de fusion l'affiche avec le reste de la suite.
       - name: Upload blob report
@@ -597,7 +597,7 @@ jobs:
       - name: Documents de suivi seulement — couverture non requise
         if: needs.portee.outputs.lourd == 'false'
         run: 'echo "Portée = documents de suivi seulement (job portee), couverture non requise."'
-      - name: Les trois morceaux ont réussi
+      - name: Les quatre morceaux ont réussi
         if: needs.portee.outputs.lourd != 'false'
         env:
           RESULTAT: ${{ needs.gate-a-couverture-morceau.result }}
@@ -626,19 +626,19 @@ jobs:
           pattern: rapport-blob-${{ github.run_id }}-*
           path: rapports-blob/
           merge-multiple: true
-      - name: Exactement trois rapports, un par morceau
+      - name: Exactement quatre rapports, un par morceau
         if: needs.portee.outputs.lourd != 'false'
         run: |
           ls -la rapports-blob/
-          for s in 1 2 3; do
-            if [ ! -s "rapports-blob/blob-${s}-3.json" ]; then
-              echo "::error::Rapport du morceau ${s}/3 absent ou vide."
+          for s in 1 2 3 4; do
+            if [ ! -s "rapports-blob/blob-${s}-4.json" ]; then
+              echo "::error::Rapport du morceau ${s}/4 absent ou vide."
               exit 1
             fi
           done
           n=$(find rapports-blob -type f | wc -l)
-          if [ "${n}" -ne 3 ]; then
-            echo "::error::${n} fichiers dans rapports-blob (attendu : 3)."
+          if [ "${n}" -ne 4 ]; then
+            echo "::error::${n} fichiers dans rapports-blob (attendu : 4)."
             exit 1
           fi
       # Rejoue le verdict des tests (un test rouge dans un blob ⇒ code 1) et
@@ -657,7 +657,7 @@ jobs:
 
   # ═══════════════════════════════════════════════════════════════════
   # 🔵 2026-11-05 — GATE B EST DÉCOUPÉE EN TRANCHES PARALLÈLES (deux, puis TROIS depuis le 2026-12-13).
-  # 2026-12-13 (accélération CI, L2) : TROIS tranches. Ce qui l'empêchait (serveur froid sur
+  # 2026-12-13 (accélération CI, L2 puis L2b : 3 -> 4 tranches, la tranche 2/3 portait seule le bloc apporteurs-ui, 938 s contre 478 et 549 s) : QUATRE tranches. Ce qui l'empêchait (serveur froid sur
   # /fr/formations*, /fr/catalogue, /fr/audit) est traité par `tests/e2e/chauffe-serveur.ts`
   # (globalSetup, CI seulement) : il charge ces pages avant le premier test. Les paragraphes
   # ci-dessous qui disent « deux » décrivent l'historique.
@@ -670,8 +670,8 @@ jobs:
   #
   # Chaque tranche refait EXACTEMENT le même job qu'avant (mêmes services,
   # même build, même semis, mêmes gardes, même `bundle:check`) et ne joue
-  # que le tiers des tests (`--shard=i/3`). Aucun test n'est retiré : les
-  # trois tranches forment une partition de la même sélection
+  # que le tiers des tests (découpage par chemin, voir la matrice). Aucun test n'est retiré : les
+  # quatre tranches forment une partition de la même sélection
   # (`--project=chromium --grep-invert "@baseline|@formateurs"`).
   #
   # 🔴 POURQUOI TROIS TRANCHES SANS RISQUE — mesuré sur le run 41994729311 (+ sa relance).
@@ -687,7 +687,7 @@ jobs:
   #
   # 🔑 Le contexte EXIGÉ par la protection de `main` reste « Gate B · per-PR » :
   # c'est le job `gate-b-verdict` ci-dessous, qui ne peut être vert que si les
-  # TROIS tranches le sont (même patron que « Gate A · couverture »).
+  # QUATRE tranches le sont (même patron que « Gate A · couverture »).
   # ═══════════════════════════════════════════════════════════════════
   # ═══════════════════════════════════════════════════════════════════
   # 🔵 2026-12-10 (audit débit C1) — LE BUILD DE GATE B N'EST FAIT QU'UNE FOIS.
@@ -1049,7 +1049,7 @@ jobs:
           retention-days: 3
 
   gate-b:
-    name: Gate B · tranche ${{ matrix.tranche }}/3
+    name: Gate B · tranche ${{ matrix.tranche }}/4
     # `merge_group` doit figurer ici : en file de fusion, un job SKIPPÉ sur un
     # contexte EXIGÉ n'est pas un job vert — la file resterait bloquée dessus.
     # 🔴 2026-09-12 — `workflow_dispatch` AJOUTÉ, ET C'EST UN DÉFAUT MESURÉ.
@@ -1095,7 +1095,16 @@ jobs:
       # tests E2E rouges en une seule passe (même doctrine que Gate A).
       fail-fast: false
       matrix:
-        tranche: [1, 2, 3]
+        # L2b (13/12, mesuré) : `--shard` découpe par groupes de tests et ne coupe pas les gros blocs
+        # séquentiels du dossier apporteurs-ui/ (spec 17 : 560 s, spec 15 : 417 s) : même à 4 tranches,
+        # la tranche 2 durait 1056 s contre 380-690 s. On découpe donc par chemin : 1 et 2 = tout SAUF
+        # apporteurs-ui/ (moitié chacune), 3 = le spec 17 seul, 4 = le reste d'apporteurs-ui/.
+        # Les quatre filtres forment une partition de la même sélection : aucun test n'est retiré.
+        include:
+          - { tranche: 1, filtre: '^(?!.*apporteurs-ui/)', shard: '1/2' }
+          - { tranche: 2, filtre: '^(?!.*apporteurs-ui/)', shard: '2/2' }
+          - { tranche: 3, filtre: 'apporteurs-ui/17-', shard: '' }
+          - { tranche: 4, filtre: 'apporteurs-ui/(?!17-)', shard: '' }
     # 🔴 BASE DE DONNÉES E2E (2026-08-21) — LE HARNAIS DOIT AVOIR UNE BASE.
     #
     # Quatre specs Playwright (`a11y-admin`, `admin-nav-clic`, `admin-booking-flow`,
@@ -1496,6 +1505,8 @@ jobs:
         # fixture — `admin@axion-ia.local` / `ChangeMe!2026Axion` — ne
         # correspondaient à AUCUN compte semé : les recopier n'aurait pas suffi.
         env:
+          FILTRE_TRANCHE: ${{ matrix.filtre }}
+          SHARD_TRANCHE: ${{ matrix.shard }}
           DATABASE_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
           DIRECT_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
           ADMIN_SEED_EMAIL: "admin@axion-ia.com"
@@ -1600,9 +1611,9 @@ jobs:
         # SMTP). Elle tourne dans son job, `banc-formateurs.yml`. Une spec
         # d'ÉCRAN ou de GARDE du chantier reste ici : elle ne porte pas le tag.
         # Garde : `tests/unit/ci/le-banc-formateurs-a-son-job.spec.ts`.
-        # `--shard` : chaque tranche joue le tiers de la MÊME sélection. Les
-        # groupes `describe.serial` restent entiers dans une seule tranche.
-        run: pnpm test:e2e --project=chromium --grep-invert "@baseline|@formateurs" --shard=${{ matrix.tranche }}/3
+        # Chaque tranche joue son sous-ensemble de la MÊME sélection (filtre de chemin, plus
+        # `--shard` pour 1 et 2). Les groupes `describe.serial` restent entiers dans une seule tranche.
+        run: pnpm test:e2e --project=chromium --grep-invert "@baseline|@formateurs" "$FILTRE_TRANCHE" ${SHARD_TRANCHE:+--shard=$SHARD_TRANCHE}
         # 🔴 15 → 30 (2026-08-21). Les DEUX premiers runs où la suite a réellement
         # tourné ont été COUPÉS par ce plafond, pas terminés :
         #   run 32447074166 — 04:39:06 → 04:54:30 = 15 min 24 s
@@ -1777,7 +1788,7 @@ jobs:
       - name: Gate B non requise (portée de la PR)
         if: github.event_name == 'pull_request' && needs.portee.outputs.e2e == 'false'
         run: 'echo "Portée = pas d E2E requis (job portee), Gate B non requise."'
-      - name: Le build et les trois tranches ont réussi
+      - name: Le build et les quatre tranches ont réussi
         if: github.event_name != 'pull_request' || needs.portee.outputs.e2e != 'false'
         env:
           RESULTAT_BUILD: ${{ needs.gate-b-build.result }}
@@ -1791,7 +1802,7 @@ jobs:
             echo "::error::Tranches de Gate B : « ${RESULTAT} » (attendu : success). Gate B · per-PR ne peut pas être verte."
             exit 1
           fi
-          echo "Le build et les trois tranches de Gate B sont verts."
+          echo "Le build et les quatre tranches de Gate B sont verts."
 
   gate-c-docker:
     # Boots the production Dockerfile end-to-end against ephemeral Redis +

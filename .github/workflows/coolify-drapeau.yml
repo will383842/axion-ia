@@ -227,6 +227,10 @@ on:
           # défaut. À allumer après les lots L4f et L5a en ligne et `REPONSES_ENTETES_FIL` ; garde le texte entier
           # des réponses reçues, chiffré (docs/guides-reseau-interrupteurs.md). Aucun secret.
           - "CONTACTS_REPONSES_RECUES_ENABLED"
+          # Sonde de livraison quotidienne (lot L4e) : envoie un message de contrôle à la boîte de la sonde et lit
+          # ses en-têtes (SPF, DKIM, DMARC, Message-ID, délai). Lu par le WORKER seulement : cible « worker ».
+          # Valeurs : true | false. ÉTEINT par défaut. Exige l'alias Zoho de la sonde (docs/guides-reseau-interrupteurs.md).
+          - "SONDE_LIVRAISON_ENABLED"
       valeur:
         description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS, ORIGINES_SUIVANTES_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
         required: false
@@ -326,6 +330,9 @@ jobs:
           fi
           if [ "$CLE" = "CONFIRMATIONS_PAGE_GUIDE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "SONDE_LIVRAISON_ENABLED" ] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           # Guides réseaux : le catalogue est lu par le site seulement ; la livraison et les adresses d'essai
           # par le site ET le worker (le rattrapage du worker appelle resoudreGuide).

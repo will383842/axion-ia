@@ -69,7 +69,10 @@ const boutonSecondaire: React.CSSProperties = {
   padding: "14px 28px",
 };
 
-const lienTexte: React.CSSProperties = { color: emailStyles.COLORS.accent };
+const lienTexte: React.CSSProperties = {
+  color: emailStyles.COLORS.accent,
+  textDecoration: "underline",
+};
 const discret: React.CSSProperties = {
   ...emailStyles.paragraphStyle,
   color: emailStyles.COLORS.textMuted,

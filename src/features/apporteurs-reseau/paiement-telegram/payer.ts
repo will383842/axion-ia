@@ -322,7 +322,19 @@ export async function traiterReponse(
   const cle = jetonDeSaisie(rep.chatId, rep.repondAMessageId);
   const jeton = await lireJeton(cle);
   // Ce n'est pas une réponse à notre demande : rien à faire (et on ne touche pas au message).
-  if (!jeton || jeton.action !== "fin4") return;
+  if (!jeton || jeton.action !== "fin4") {
+    // Pas notre demande, mais la route n'a PAS pu supprimer le message (il peut porter les 4 caractères).
+    if (rep.dejaSupprime === false) {
+      try {
+        await envoyerAvecBoutons({
+          texte: "Supprime ton message : il peut contenir les 4 caractères du compte.",
+        });
+      } catch {
+        // best effort
+      }
+    }
+    return;
+  }
   let supprime = rep.dejaSupprime;
   if (supprime === undefined) {
     try {

@@ -32,6 +32,7 @@
 // `relances-invitation-apporteur.ts` pour `CALENDLY_APPORTEUR_URL`.
 
 import { normaliserEntetes, type Entetes } from "@/lib/commercial-application/reponse-entrante";
+import { mentionneLaSonde } from "@/server/email/sonde-livraison-adresse";
 
 /** Centres de données Zoho acceptés — `accounts.zoho.<dc>` / `mail.zoho.<dc>`. */
 const DC_ACCEPTES = new Set(["eu", "com", "in", "com.au", "jp", "ca", "sa", "uk", "com.cn"]);
@@ -180,6 +181,11 @@ function chaine(v: unknown): string {
 export function creerClientZohoMail(
   config: ConfigZohoMail,
   fetchImpl: Fetch = fetch,
+  /**
+   * Lot L4e : la sonde de livraison (`sonde-livraison@`) est ÉCARTÉE de toutes les listes, donc de
+   * tous les relevés. Seule la sonde elle-même demande `inclureSonde: true`, pour retrouver son message.
+   */
+  options: { readonly inclureSonde?: boolean } = {},
 ): ClientZohoMailEnvoyes & ClientZohoMailContact {
   const baseComptes = `https://accounts.zoho.${config.dc}`;
   const baseMail = `https://mail.zoho.${config.dc}`;
@@ -308,6 +314,12 @@ export function creerClientZohoMail(
         if (recu < depuis.getTime()) return fin(true);
         const messageId = chaine(l["messageId"]);
         if (!messageId || vus.has(messageId)) continue;
+        if (
+          !options.inclureSonde &&
+          mentionneLaSonde(chaine(l["fromAddress"]), chaine(l["toAddress"]), chaine(l["ccAddress"]))
+        ) {
+          continue;
+        }
         vus.add(messageId);
         messages.push({
           messageId,
