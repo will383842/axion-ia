@@ -435,7 +435,7 @@ export function assertPreEnTeteDistinct(preview: string, title: string, ou: stri
 }
 
 // Palette — charte Axion-IA.com § 13.2 (texte, ivoire, terracotta `#b23f16`, plus aucun lien bleu).
-// Valeurs gardées par `couleurs-charte.spec.ts` contre `COULEURS_MARQUE` (miroir de globals.css).
+// Valeurs gardées par `couleurs-charte.spec.tsx` contre `COULEURS_MARQUE` (miroir de globals.css).
 const C = {
   text: "#1a1815", // charte § 13.2 : texte
   muted: "#524b41", // charte § 13.2 : texte secondaire (≥ 4,5:1 sur ivoire, pied de page compris)

@@ -786,7 +786,10 @@ function lignesRecap(
           // du texte, que beaucoup de clients ne transforment pas. Un prospect
           // qui devrait recopier un lien Meet à la main, à l'heure du
           // rendez-vous, ne le fait pas — il ne vient pas.
-          <Link href={lieu} style={{ color: emailStyles.COLORS.accent }}>
+          <Link
+            href={lieu}
+            style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+          >
             {lieu}
           </Link>
         ) : (
@@ -1021,7 +1024,10 @@ function GuideAvantLAppel({ locale }: { locale: Locale }) {
   return (
     <Text style={{ ...emailStyles.paragraphStyle, margin: "22px 0 0 0" }}>
       {g.avant}
-      <Link href={urlGuideIa()} style={{ color: emailStyles.COLORS.accent }}>
+      <Link
+        href={urlGuideIa()}
+        style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+      >
         {g.lien}
       </Link>
       {g.apres}

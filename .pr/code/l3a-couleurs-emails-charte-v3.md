@@ -10,7 +10,7 @@ Un changement centralisé dans le châssis `src/lib/email/templates/_layout.tsx`
 - texte `#241d15` → `#1a1815`, secondaire `#6b6153` → `#524b41`, titres `#1c150e` → `#1a1815` ;
 - dégradés du bouton et du filet supérieur : `#cf5527` et `#d1561f` retirés (bouton à plat, filet `#b23f16` → `#8c3010`).
 
-Test neuf `couleurs-charte.spec.tsx` : aucune couleur retirée dans le code des gabarits, et le rendu du châssis égale `COULEURS_MARQUE`. Mis à jour : deux instantanés (`l-invitation-dit-d-ou-vient-l-adresse`, `guide-ia-octet-pour-octet`, valeurs de couleur seulement) et le test du lien « Supprimer ma candidature » (attend `#b23f16`).
+Test neuf `couleurs-charte.spec.tsx` : aucune couleur retirée dans le code des gabarits, et le rendu du châssis égale `COULEURS_MARQUE`. Liens des gabarits `appel-rappel`, `rencontre-invitation`, `opco-suivi-entreprise`, `preavis-sous-traitants` : soulignés (plus de bleu, donc le souligne signale le lien). Mis à jour : deux instantanés (`l-invitation-dit-d-ou-vient-l-adresse`, `guide-ia-octet-pour-octet`, valeurs de couleur seulement) et le test du lien « Supprimer ma candidature » (attend `#b23f16`).
 
 ## Risque
 
