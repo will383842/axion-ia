@@ -109,6 +109,24 @@ export function composerSystemPromptPhase8(
   );
 }
 
+/**
+ * Jargon interne / promesse d'un outil inexistant (ex. « calculateur interactif
+ * arrive Session 12+ ») : interdit sur une page publique.
+ */
+const PROMESSE_OUTIL_FUTUR_RE =
+  /Session\s*\d+|arrive\s+Session|calculateur\s+interactif\s+arrive/i;
+
+export function contientPromesseOutilFutur(texte: string): boolean {
+  return PROMESSE_OUTIL_FUTUR_RE.test(texte);
+}
+
+/** Retire les phrases / paragraphes porteurs de la promesse (filet de sécurité). */
+export function retirerPromesseOutilFutur(html: string): string {
+  return html
+    .replace(/<(p|li)[^>]*>[^<]*(?:Session\s*\d+|arrive\s+Session|calculateur\s+interactif\s+arrive)[^<]*<\/\1>/gi, "")
+    .replace(/[^.<>]*(?:Session\s*\d+|arrive\s+Session|calculateur\s+interactif\s+arrive)[^.<>]*\.?/gi, "");
+}
+
 export interface V7Phase8GeneratorConfig {
   /** Slug enum ContentType (string cast côté local en attendant regen client). */
   readonly contentTypeSlug: string;
@@ -314,6 +332,14 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
     parsed.bodyHtml = typeof parsed.bodyHtml === "string" ? parsed.bodyHtml : "";
     parsed.faq = Array.isArray(parsed.faq) ? parsed.faq : [];
     parsed.tags = Array.isArray(parsed.tags) ? parsed.tags : [];
+
+    // Garde : jamais de jargon interne ni de promesse d'outil inexistant en public.
+    if (contientPromesseOutilFutur(parsed.bodyHtml)) {
+      parsed.bodyHtml = retirerPromesseOutilFutur(parsed.bodyHtml);
+    }
+    parsed.faq = parsed.faq.filter(
+      (f) => !contientPromesseOutilFutur(`${f?.q ?? ""} ${f?.a ?? ""}`),
+    );
 
     // keyword-in-H1 hard-gate (parité blog_from_keywords, 2026-06-22) — le H1
     // rendu de la page = `parsed.title` (le sanitizer interdit un <h1> dans le
