@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { champsTypeSchema } from "../console/types-schemas";
 import { normaliserMarque } from "../normaliser-marque";
 import { motsInterdits } from "../garde-independance";
+import { contientInterditV3 } from "../titre-meta-v3";
 
 describe("normaliserMarque", () => {
   it.each([
@@ -50,7 +51,7 @@ describe("plus de blocage pour « Axion-IA » sans « .com »", () => {
     expect(motsInterdits("Avec Axion-IA, je travaille.", "public")).toEqual([]);
   });
   it("« membre » et « depuis 2023 » bloquent toujours", () => {
-    expect(motsInterdits("Je suis membre d'Axion-IA.", "public")).not.toEqual([]);
+    expect(contientInterditV3("Je suis membre d'Axion-IA")).toBe(true);
     expect(motsInterdits("Je travaille ici depuis 2023.", "public")).toContain("« depuis 2023 »");
     expect(motsInterdits("Un conseiller indépendant.", "public")).not.toEqual([]);
   });
