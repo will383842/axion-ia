@@ -914,7 +914,7 @@ describe("publier / dépublier", () => {
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe");
   });
 
-  it("L-REG : la dépublication purge aussi la région et la ville, pas la ville masquée", async () => {
+  it("L-REG : la dépublication purge aussi la région et la ville, la ville masquée seulement comme grande ville de la région (G9)", async () => {
     m.tm.findUnique.mockResolvedValue({
       id: ID,
       slug: "julie",
@@ -937,7 +937,10 @@ describe("publier / dépublier", () => {
     });
     await depublierCollaborateur(ID);
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/implantations/bretagne");
-    expect(m.revalidatePath).not.toHaveBeenCalledWith("/fr/implantations/bretagne/rennes");
+    // G9 : Rennes est une grande ville de Bretagne, donc purgée ; une petite ville masquée ne l'est jamais.
+    expect(m.revalidatePath).toHaveBeenCalledWith("/fr/implantations/bretagne/rennes");
+    expect(m.revalidatePath).toHaveBeenCalledWith("/fr/implantations/bretagne/brest");
+    expect(m.revalidatePath).not.toHaveBeenCalledWith("/fr/implantations/bretagne/vannes");
   });
 
   it("D9 : la dépublication note l'empreinte de l'adresse dans la transaction, puis prévient les moteurs", async () => {
