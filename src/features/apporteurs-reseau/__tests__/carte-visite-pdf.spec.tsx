@@ -1,7 +1,11 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
+import jsQR from "jsqr";
+import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 
 const qr = vi.hoisted(() => ({ urls: [] as string[], opts: [] as unknown[] }));
@@ -52,15 +56,15 @@ describe("rendreCartePdf : une seule carte, trois formats", () => {
     expect(b.subarray(0, 4).toString()).toBe("%PDF");
     expect(pages(b)).toBe(NB_PAGES[format]);
   });
-  it("page 91 × 61 mm (85 × 55 + fond perdu 3 mm) = 257,95 × 172,91 pt", async () => {
-    expect(TAILLE_PAGE[0]).toBeCloseTo(257.95, 1);
-    expect(TAILLE_PAGE[1]).toBeCloseTo(172.91, 1);
+  it("page 88 × 58 mm (85 × 55 + fond perdu 1,5 mm par côté) = 249,45 × 164,41 pt", async () => {
+    expect(TAILLE_PAGE[0]).toBeCloseTo(249.45, 1);
+    expect(TAILLE_PAGE[1]).toBeCloseTo(164.41, 1);
     const b = (await rendreCartePdf(m(), "complet")).toString("latin1");
     const boites = [...b.matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/g)];
     expect(boites.length).toBe(2);
     for (const x of boites) {
-      expect(Number(x[1])).toBeCloseTo(257.95, 1);
-      expect(Number(x[2])).toBeCloseTo(172.91, 1);
+      expect(Number(x[1])).toBeCloseTo(249.45, 1);
+      expect(Number(x[2])).toBeCloseTo(164.41, 1);
     }
   });
   it("le QR reçoit l'URL exacte, correction M ou Q", async () => {
@@ -154,6 +158,43 @@ describe("qualité d'impression : tout est vectoriel", () => {
     const tailleModule = cote / (n + 2 * calme);
     expect(tailleModule).toBeGreaterThanOrEqual(0.4);
     expect(calme + 2.2 / tailleModule).toBeGreaterThanOrEqual(4);
+  });
+  it("fond perdu de 1,5 mm en une seule constante ; contenu hors du fond perdu et dans la zone de sécurité 82 × 52", () => {
+    const src = readFileSync(
+      join(process.cwd(), "src/features/apporteurs-reseau/carte-visite-pdf.tsx"),
+      "utf8",
+    );
+    expect(src).toMatch(/fp: 1\.5 \}/);
+    expect(src.match(/fp: /g)?.length).toBe(1);
+    // zone de sécurité Vistaprint : 3 mm du bord de la page = 1,5 mm du bord de la carte ; on garde 4,5 mm
+    const marges = [...src.matchAll(/(?:left|top): cx\((\d+(?:\.\d+)?)\)/g)]
+      .map((x) => Number(x[1]))
+      .filter((v) => v <= 10);
+    expect(marges.length).toBeGreaterThan(4);
+    for (const v of marges) expect(v + 1.5).toBeGreaterThanOrEqual(3);
+    expect(Math.min(...marges)).toBeGreaterThanOrEqual(4);
+  });
+  it("le QR du verso est décodable et renvoie l'URL /c/code", async () => {
+    const dossier = mkdtempSync(join(tmpdir(), "carte-qr-"));
+    const pdf = join(dossier, "verso.pdf");
+    writeFileSync(pdf, await rendreCartePdf(m(), "verso"));
+    try {
+      execFileSync("pdftoppm", ["-png", "-r", "300", "-singlefile", pdf, join(dossier, "v")]);
+    } catch {
+      rmSync(dossier, { recursive: true, force: true });
+      return; // pdftoppm absent : le décodage n'est pas rejoué ici
+    }
+    const { data, info } = await sharp(join(dossier, "v.png"))
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    rmSync(dossier, { recursive: true, force: true });
+    // 300 dpi : 88 × 58 mm = 1039 × 685 px
+    expect(info.width).toBeGreaterThan(1030);
+    expect(info.width).toBeLessThan(1045);
+    const lu = jsQR(new Uint8ClampedArray(data), info.width, info.height);
+    expect(lu?.data).toBe(URL_QR);
+    expect(lu?.data).toMatch(/\/c\/[a-z0-9]+$/);
   });
   it("le fond déborde jusqu'au bord de la page ; aucun trait de coupe", () => {
     const src = readFileSync(
