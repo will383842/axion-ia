@@ -136,7 +136,7 @@ describe("intitulé du rôle", () => {
       schemaCommunApporteurV2.safeParse({ ...base, intitule: "Développeur freelance" }).success,
     ).toBe(false);
   });
-  it("schemaCommunV1 (autre catégorie) : un intitulé légitime passe, « poste » reste refusé", async () => {
+  it("schemaCommunV1 (autre catégorie) : aucun filtre d'intitulé (réservé à la catégorie apporteur)", async () => {
     const { schemaCommunV1 } = await import("../donnees/questionnaires");
     const base = {
       prenom: "Lea",
@@ -147,6 +147,7 @@ describe("intitulé du rôle", () => {
     const ok = (intitule: string) => schemaCommunV1.safeParse({ ...base, intitule }).success;
     expect(ok("Développeur full-stack")).toBe(true);
     expect(ok("Ancienne commerciale, je couvre le bâtiment")).toBe(true);
-    expect(ok("Un poste de manager")).toBe(false);
+    expect(ok("Développeur freelance")).toBe(true);
+    expect(ok("Un poste de manager")).toBe(true);
   });
 });

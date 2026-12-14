@@ -131,7 +131,7 @@ describe("page d'un hub par type", () => {
     expect(html).not.toContain("data-bandeau-recrutement");
   });
 
-  it("vocabulaire : jamais « réseau »,  apporteur, indépendant, prix, Grenoble", async () => {
+  it("vocabulaire : jamais « réseau », apporteur, indépendant, prix, Grenoble", async () => {
     m.hub.mockResolvedValue(hubDe(DEUX));
     const html = renderToStaticMarkup(await Page({ params: params("mise-en-relation") }));
     expect(html).toContain('href="/fr/devenir-commercial-ia"');

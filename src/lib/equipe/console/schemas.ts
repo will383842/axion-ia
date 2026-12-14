@@ -7,11 +7,7 @@
 import { z } from "zod";
 
 import { estSlugReserve } from "../donnees";
-import {
-  MESSAGE_INTITULE_INTERDIT,
-  intituleAdmis,
-  intituleApporteurAdmis,
-} from "../garde-independance";
+import { MESSAGE_INTITULE_INTERDIT, intituleApporteurAdmis } from "../garde-independance";
 
 /**
  * F2 : catégorie OUVERTE (types créés en console). Ici la FORME seulement ; l'appartenance (liste figée ∪
@@ -120,8 +116,7 @@ export const champsFicheSchema = ficheBaseSchema.superRefine((v, ctx) => {
       ctx.addIssue({ code: "custom", path: [cle], message: "Pas de HTML" });
     }
   }
-  const admis = v.category === "apporteur" ? intituleApporteurAdmis : intituleAdmis;
-  if (!admis(v.jobTitle)) {
+  if (v.category === "apporteur" && !intituleApporteurAdmis(v.jobTitle)) {
     ctx.addIssue({ code: "custom", path: ["jobTitle"], message: MESSAGE_INTITULE_INTERDIT });
   }
   if (v.citySlug !== null && v.departmentCode !== null) {

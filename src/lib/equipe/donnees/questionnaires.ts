@@ -8,11 +8,7 @@
  */
 import { z } from "zod";
 import type { TeamCategory } from "./categories";
-import {
-  MESSAGE_INTITULE_INTERDIT,
-  intituleAdmis,
-  intituleApporteurAdmis,
-} from "../garde-independance";
+import { MESSAGE_INTITULE_INTERDIT, intituleApporteurAdmis } from "../garde-independance";
 import { IDS_CHOIX_REDACTION, choixValides } from "./choix-redaction";
 
 export const QUESTIONNAIRE_VERSION_COURANTE = "v1";
@@ -799,7 +795,7 @@ export const schemaCommunV1 = z
   .object({
     prenom: texte(1, 80).regex(PRENOM, "Prénom seul : un mot, sans chiffre"),
     lieu: texte(1, 120).regex(SANS_CHIFFRE, "Ville ou département, jamais d'adresse"),
-    intitule: texte(1, 120).refine(intituleAdmis, MESSAGE_INTITULE_INTERDIT),
+    intitule: texte(1, 120),
     presentation: texte(
       QUESTIONS_COMMUNES_V1.presentationMin,
       QUESTIONS_COMMUNES_V1.presentationMax,

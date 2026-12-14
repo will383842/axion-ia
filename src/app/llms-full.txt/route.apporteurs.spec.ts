@@ -25,6 +25,10 @@ describe("llms-full.txt — apporteurs d'affaires", () => {
     expect(SECTION).not.toMatch(/\d[\d\s\u00a0\u202f]*\s?(€|euros?)/i);
   });
 
+  it("ne dit ni apporteur ni indépendant (collaboratrice ou collaborateur)", () => {
+    expect(SECTION).not.toMatch(/apporteu|ind[ée]pendan/i);
+  });
+
   it("n'emploie pas le vocabulaire interdit (poste, recrutement, candidature, Qualiopi)", () => {
     // Les adresses (URL) gardent leur ancien nom : on ne lit que le texte.
     const texte = SECTION.replace(/https?:\/\/\S+/g, "");

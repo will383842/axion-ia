@@ -32,6 +32,10 @@ describe("llms.txt — apporteurs d'affaires", () => {
     expect(SECTION).not.toMatch(/\d[\d\s  ]*\s?(€|euros?)/i);
   });
 
+  it("ne dit ni apporteur ni indépendant (collaboratrice ou collaborateur)", () => {
+    expect(SECTION).not.toMatch(/apporteu|ind[ée]pendan/i);
+  });
+
   it("n'emploie pas le vocabulaire interdit", () => {
     const texte = SECTION.replace(/https?:\/\/\S+/g, "");
     expect(texte).not.toMatch(
