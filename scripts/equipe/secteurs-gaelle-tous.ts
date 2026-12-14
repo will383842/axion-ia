@@ -7,6 +7,9 @@
  *   pnpm tsx scripts/equipe/secteurs-gaelle-tous.ts
  *   pnpm tsx scripts/equipe/secteurs-gaelle-tous.ts --appliquer
  *
+ * Après un nouvel envoi du questionnaire par la personne, relancer le script
+ * (le formulaire reste plafonné à 5 cases).
+ *
  * Aucune donnée personnelle dans les journaux : seulement des libellés de secteurs et des comptes.
  */
 import { joindreSecteurs, SECTEURS_CHOIX_V2 } from "@/lib/equipe/donnees/questionnaires";
@@ -77,7 +80,9 @@ async function main(): Promise<void> {
 
 if (process.argv[1]?.endsWith("secteurs-gaelle-tous.ts")) {
   main().catch((e: unknown) => {
-    console.error(e instanceof Error ? e.message : "erreur");
+    // Jamais e.message : une erreur Prisma contient les données de la fiche.
+    const code = (e as { code?: unknown } | null)?.code;
+    console.error(e instanceof Error ? e.name : "erreur", typeof code === "string" ? code : "");
     process.exit(1);
   });
 }
