@@ -127,6 +127,13 @@ describe("ficheDepuisMembre : identité", () => {
     expect(person.familyName).toBeUndefined();
   });
 
+  it("un jobTitle contenant « Axion-IA » est normalisé à la source (sous-titre, JSON-LD, titre)", () => {
+    const { fiche, contenu } = ficheDepuisMembre(membre({ jobTitle: "Formatrice chez Axion-IA" }));
+    const tout = JSON.stringify({ fiche, contenu });
+    expect(tout).toContain("Axion-IA.com");
+    expect(tout).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+
   it("catégorie « specialiste_ia » et « autres » reconnues", () => {
     expect(ficheDepuisMembre(membre()).fiche.categorie).toBe("specialiste-ia");
     expect(() => ficheDepuisMembre(membre({ category: "autres" }))).not.toThrow();

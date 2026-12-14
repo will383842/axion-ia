@@ -479,7 +479,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     prenom: m.firstName,
     estDirigeantPrincipal: false,
     accord: v2 ? accordDe(m) : "n",
-    fonction: m.jobTitle,
+    fonction: normaliserMarque(m.jobTitle),
     reponseQui: reponse,
     afficherSurCarte: m.showOnMap,
     ...(ville ? { ville } : {}),
