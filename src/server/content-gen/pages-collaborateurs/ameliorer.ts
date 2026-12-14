@@ -391,7 +391,12 @@ export async function executerAmelioration(
     if (v3 && exemples.length > 0 && deps.tirerExemples && m.departmentCode) {
       try {
         const voisins = await db.teamMember.findMany({
-          where: { departmentCode: m.departmentCode, id: { not: m.id } },
+          where: {
+            departmentCode: m.departmentCode,
+            id: { not: m.id },
+            erasureRequestedAt: null,
+            status: { in: ["publie", "a_valider"] },
+          },
           select: { id: true, slug: true },
           take: 200,
         });

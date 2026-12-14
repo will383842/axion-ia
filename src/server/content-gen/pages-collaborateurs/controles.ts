@@ -4,7 +4,7 @@
 import { faitsAbsentsDesReponses } from "@/lib/equipe/fidelite-faits";
 import { corrigerMarque } from "@/lib/equipe/corriger-marque";
 import { motsInterdits } from "@/lib/equipe/garde-independance";
-import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
+import { GARANTIE_V3 } from "./consigne";
 import { detecterTutoiement } from "../quality/vouvoiement";
 import {
   estJamaisAuModele,
@@ -43,11 +43,11 @@ const MENTION_IA =
 const BALISE = /[<>#*`]|^\s*[-•]/m;
 
 /**
- * La règle de remboursement de la Journée IA (source unique `journee-ia-commun`), seule mention de montant permise dans le
+ * La règle de remboursement de la Journée IA (formule unique `GARANTIE_V3`), seule mention de montant permise dans le
  * texte v3 : on ne retire QUE la phrase entière (espaces et apostrophes tolérés), jamais un « 10 000 euros HT » isolé.
  */
 const GARANTIE_EXACTE = new RegExp(
-  GARANTIE_PHRASE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  GARANTIE_V3.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
     .replace(/[’']/g, "['’]")
     .replace(/[\s\u00a0\u202f]+/g, "[\\s\\u00a0\\u202f]+"),
   "giu",
@@ -57,7 +57,7 @@ const INTERDITS_V3 =
 
 /** Mots entiers : « transformation » et « informations » ne sont PAS de la formation (\b ne sait pas lire les lettres accentuées). */
 const FORMATION =
-  /(?<![\p{L}\p{N}])(?:formations?|format(?:eur|rice)s?|former|formons|stages?)(?![\p{L}\p{N}])/giu;
+  /(?<![\p{L}\p{N}])(?:formations?|format(?:eur|rice)s?|former|formons|formez|form[ée]e?s?|stages?)(?![\p{L}\p{N}])/giu;
 const JOURNEE_IA = /journ[ée]e\s+IA/i;
 const SOLUTIONS =
   /chatbot|service client|veille|appels? d['’]offres?|tableaux? (?:Excel|de bord)|\bExcel\b|source de v[ée]rit[ée]|bases? de connaissances?|automatis/gi;

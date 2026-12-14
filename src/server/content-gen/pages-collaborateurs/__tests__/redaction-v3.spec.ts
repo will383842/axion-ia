@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
+import { GARANTIE_V3 as GARANTIE_PHRASE } from "../consigne";
 import { describe, expect, it } from "vitest";
 import { VERSION_CONSIGNE_V2, VERSION_CONSIGNE_V3, construireConsigneRedaction } from "../consigne";
 import {
@@ -49,7 +49,7 @@ describe("consigne v3", () => {
     expect(v3.split(GARANTIE_PHRASE).length - 1).toBe(2);
   });
   it("empreinte figée", () => {
-    expect(sha(v3)).toBe("014ff0773ddfdee153796bc8dae2ad4caabb2637e506a62dd82822ae68d32ec3");
+    expect(sha(v3)).toBe("dd53f5f2171b91d7cd3aa411feda26b05c2b07686f1c9e3c366c89f7dc3262b9");
   });
 });
 
@@ -96,6 +96,12 @@ describe("contrôles de formation (bloquants)", () => {
     expect(controlerPositionnement("Je suis consultante.", "Une formation utile.")).toContain(
       "formation_seule",
     );
+  });
+  it("formez / formés / formes (participe) comptent, transformation jamais", () => {
+    for (const t of ["Vous formez vos équipes.", "Des équipes formés.", "Des équipes formées."]) {
+      expect(controlerPositionnement("Je suis consultante.", t)).toContain("formation_seule");
+    }
+    expect(controlerPositionnement("Je suis consultante.", "Une transformation réussie.")).toEqual([]);
   });
   it("page signalée sans hausse de décompte : constat rattaché à la 1re section avec formation", () => {
     const origine = { presentation: "Je donne une formation.", zone: "J'interviens à Lyon." };
