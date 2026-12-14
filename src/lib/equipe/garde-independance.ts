@@ -47,6 +47,9 @@ export const VOCABULAIRE_PUBLIC_INTERDIT: ReadonlyArray<{ motif: RegExp; libelle
   { motif: /\baucun gain garanti\b/i, libelle: "« Aucun gain garanti »" },
 ];
 
+/** Décision de Will (14/12/2026) : permis dans les textes de la personne, jamais dans ceux d'Axion-IA.com. */
+const LIBELLES_TOLERES_PERSONNE: ReadonlySet<string> = new Set(["« commercial »", "« couvre »"]);
+
 const GRENOBLE = "« Grenoble »";
 
 function normaliser(brut: string): string {
@@ -57,13 +60,19 @@ function normaliser(brut: string): string {
 export function motsInterdits(
   texte: string,
   profil: ProfilTexte,
-  options?: { villePropre?: string | null; marqueCorrigee?: boolean },
+  options?: {
+    villePropre?: string | null;
+    marqueCorrigee?: boolean;
+    /** Texte écrit par la personne : « commercial » et « couvre » (son passé) ne bloquent pas. */
+    texteDePersonne?: boolean;
+  },
 ): string[] {
   const villePropreGrenoble = /grenoble/i.test(options?.villePropre ?? "");
   const trouves = formulesInterdites(texte).filter((f) => !(villePropreGrenoble && f === GRENOBLE));
   if (profil === "public") {
     const propre = normaliser(texte);
     for (const v of VOCABULAIRE_PUBLIC_INTERDIT) {
+      if (options?.texteDePersonne && LIBELLES_TOLERES_PERSONNE.has(v.libelle)) continue;
       // Texte de personne : seules les occurrences que corrigerMarque répare sont neutralisées ;
       // ce qu'elle laisse en place (et que la règle reconnaît encore) reste bloquant.
       const cible =

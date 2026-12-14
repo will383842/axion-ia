@@ -111,6 +111,8 @@ export function alerteDiversite(
   return { alerte: similarite >= seuil, similarite };
 }
 
+const LIBELLES_PERSONNE: ReadonlySet<string> = new Set(["« commercial »", "« couvre »"]);
+
 export function controlerSection(
   id: IdQuestion,
   origine: string,
@@ -157,10 +159,16 @@ export function controlerSection(
   ) {
     c.push("coordonnee");
   }
-  if (
-    motsInterdits(amelioree, "public", { villePropre: opts.villePropre, marqueCorrigee: true })
-      .length > 0
-  ) {
+  // « commercial » / « couvre » ne bloquent que s'ils ne figurent pas déjà dans le texte de la personne
+  // (reprise fidèle de son passé) ; un agent ne peut pas les introduire.
+  const dansOrigine = new Set(
+    motsInterdits(origine, "public", { villePropre: opts.villePropre, marqueCorrigee: true }),
+  );
+  const interditsAmeliore = motsInterdits(amelioree, "public", {
+    villePropre: opts.villePropre,
+    marqueCorrigee: true,
+  }).filter((m) => !(LIBELLES_PERSONNE.has(m) && dansOrigine.has(m)));
+  if (interditsAmeliore.length > 0) {
     c.push("mot_interdit");
   }
   if (/grenoble/i.test(amelioree) && !/grenoble/i.test(opts.villePropre ?? "")) c.push("grenoble");

@@ -68,6 +68,7 @@ export function codesDeTextes(
 ): CodeGarde[] {
   const codes = new Set<CodeGarde>();
   const tous = [...textesPersonne, ...textesPage];
+  const dePersonne = new Set<string>(textesPersonne);
   if (tous.some(contientNumeroEntreprise)) codes.add("siren");
   if (
     textesPersonne.some((t) => EMAIL.test(t) || TELEPHONE.test(t) || LIEN.test(t) || RESEAU.test(t))
@@ -77,8 +78,11 @@ export function codesDeTextes(
   if (
     tous.some(
       (t) =>
-        motsInterdits(t, "public", { villePropre, marqueCorrigee: true }).length > 0 ||
-        INDEPENDANCE.test(t),
+        motsInterdits(t, "public", {
+          villePropre,
+          marqueCorrigee: true,
+          texteDePersonne: dePersonne.has(t),
+        }).length > 0 || INDEPENDANCE.test(t),
     )
   ) {
     codes.add("mot_interdit");

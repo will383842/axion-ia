@@ -71,10 +71,8 @@ describe("demanderCorrectionAuxAgents (lot 5)", () => {
     expect(await demanderCorrectionAuxAgents(ID, VERSION)).toBe("deja_en_cours");
   });
 
-  it("interrupteur éteint ou accord absent : dit tel quel", async () => {
+  it("interrupteur éteint : dit tel quel", async () => {
     h.demander.mockResolvedValueOnce({ ok: false, motif: "eteint" });
     expect(await demanderCorrectionAuxAgents(ID, VERSION)).toBe("eteint");
-    h.demander.mockResolvedValueOnce({ ok: false, motif: "accord_v3_absent" });
-    expect(await demanderCorrectionAuxAgents(ID, VERSION)).toBe("accord");
   });
 });

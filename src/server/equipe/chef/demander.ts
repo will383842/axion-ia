@@ -10,18 +10,12 @@ import { prisma } from "@/lib/prisma";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { equipeTextesQueue } from "@/server/queue/queues";
 
-import { aAccordV3 } from "./accord";
 import { STATUT_EN_PREPARATION } from "./etat-page-web";
 
 export type OrigineChef = "preparation_apporteur" | "correction_console";
 
 export type MotifRefusChef =
-  | "eteint"
-  | "accord_v3_absent"
-  | "fiche_absente"
-  | "statut_inattendu"
-  | "deja_en_cours"
-  | "indisponible";
+  "eteint" | "fiche_absente" | "statut_inattendu" | "deja_en_cours" | "indisponible";
 
 export type ResultatDemandeChef = { ok: true; id: string } | { ok: false; motif: MotifRefusChef };
 
@@ -76,8 +70,8 @@ export async function demanderPreparation(
     if (!m || m.apporteurReseauId === null || m.erasureRequestedAt) {
       return { ok: false, motif: "fiche_absente" };
     }
-    // Consentement v3 OBLIGATOIRE avant toute préparation : lu en base, jamais dans un formulaire.
-    if (!aAccordV3(m)) return { ok: false, motif: "accord_v3_absent" };
+    // Décision de Will (14/12/2026) : la réécriture par les agents est obligatoire ; l'accord v3
+    // (lu en base, jamais fabriqué) reste une information, plus un refus.
 
     // Double clic, double tâche : une préparation déjà posée depuis peu bloque la suivante.
     const recente = await db.teamPageAmelioration.findFirst({
