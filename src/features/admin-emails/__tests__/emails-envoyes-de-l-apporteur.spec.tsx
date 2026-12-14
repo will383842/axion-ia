@@ -11,6 +11,7 @@ const bd = vi.hoisted(() => ({
   lignes: [] as any[],
   membre: null as string | null,
   dernier: null as any,
+  wheres: [] as any[],
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -19,13 +20,23 @@ vi.mock("@/lib/prisma", () => ({
     emailLog: {
       findMany: async (arg: any) => {
         bd.dernier = arg;
+        bd.wheres.push(arg.where);
         return bd.lignes.slice(0, arg.take);
+      },
+      count: async (arg: any) => {
+        bd.wheres.push(arg.where);
+        return 0;
+      },
+      groupBy: async (arg: any) => {
+        bd.wheres.push(arg.where);
+        return [];
       },
     },
   },
 }));
 
 import { EmailsEnvoyesApporteur } from "@/components/admin/apporteurs/fiche/EmailsEnvoyesApporteur";
+import { chargerEmails } from "../query";
 import { clauseEmailsApporteur, lireEmailsEnvoyesDeLApporteur } from "../emails-de-l-apporteur";
 
 const rendre = (p: Partial<React.ComponentProps<typeof EmailsEnvoyesApporteur>>) =>
@@ -121,7 +132,35 @@ describe("lecture par rattachement", () => {
     expect(r.emails).toHaveLength(20);
     expect(r.tronque).toBe(true);
     expect(bd.dernier.take).toBe(21);
+    expect(bd.dernier.where.OR).toContainEqual({ entityType: "ApporteurReseau", entityId: "a1" });
     expect(bd.dernier.where.OR).toContainEqual({ entityType: "TeamMember", entityId: "t1" });
     expect(bd.dernier.where.template).toBeUndefined();
+  });
+});
+
+describe("filtre `apporteur` du journal (chargerEmails)", () => {
+  const filtres = (o: Record<string, unknown> = {}) =>
+    ({ jours: 0, page: 1, statut: null, gabarit: null, sessionId: null, ...o }) as any;
+
+  beforeEach(() => {
+    bd.lignes = [];
+    bd.membre = null;
+    bd.wheres = [];
+  });
+
+  it("apporteurId fourni : chaque lecture porte la clause OR du rattachement", async () => {
+    bd.membre = "t1";
+    await chargerEmails(filtres({ apporteurId: "a1" }));
+    expect(bd.wheres.length).toBeGreaterThan(0);
+    for (const w of bd.wheres) {
+      expect(w.OR).toContainEqual({ entityType: "ApporteurReseau", entityId: "a1" });
+      expect(w.OR).toContainEqual({ entityType: "TeamMember", entityId: "t1" });
+    }
+  });
+
+  it("sans apporteurId : aucune clause OR (sinon « Voir tout » ne filtrerait rien sans que rien ne rougisse)", async () => {
+    await chargerEmails(filtres());
+    expect(bd.wheres.length).toBeGreaterThan(0);
+    for (const w of bd.wheres) expect(w.OR).toBeUndefined();
   });
 });
