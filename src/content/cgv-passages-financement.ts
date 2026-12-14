@@ -29,9 +29,10 @@ const PASSAGES: Readonly<Record<IdentifiantPassageCgv, { normale: string; certif
     certifiee: "à ses conseils, à son expert-comptable, à ses financeurs ou à un acquéreur",
   },
   "49.2": {
-    normale: "la formation est commandée et payée par une entreprise. Si une telle",
+    normale:
+      "la formation est commandée et payée par une entreprise, une association ou une organisation.",
     certifiee:
-      "la formation est commandée et payée par une entreprise, ou financée par un tiers. Si une telle",
+      "la formation est commandée et payée par une entreprise, une association ou une organisation, ou financée par un tiers.",
   },
   "49.5": {
     normale: "",

@@ -63,7 +63,7 @@ describe("CGV : l'acompte versé reste acquis, sans condition de délai", () => 
       expect(art(6)).toContain("l'acompte n'est acquis qu'à l'expiration du délai de rétractation");
       expect(art(6)).toContain("ne les en exonère pas");
       expect(art(6)).toContain("article 1231-5 du Code civil");
-      expect(art(49)).toContain("l'acompte acquis de l'article 6.5 ne s'applique pas");
+      expect(art(49)).not.toContain("l'acompte acquis de l'article 6.5 ne s'applique pas");
       expect(art(53)).toContain(
         "n'est acquis à Axion-IA qu'à l'expiration du délai de rétractation",
       );
@@ -75,15 +75,14 @@ describe("CGV : l'acompte versé reste acquis, sans condition de délai", () => 
     });
   }
 
-  it("personne morale non professionnelle : perd aussi l'acompte, avec clause réciproque (6.5, 46.4, 53.3) ; personne physique 49.2 inchangée", async () => {
+  it("personne morale non professionnelle : perd aussi l'acompte, avec clause réciproque (6.5, 46.4, 53.3) ; plus d'exception pour une personne physique", async () => {
     for (const certifiee of [false, true]) {
       const { art } = await charger(certifiee);
       expect(art(6)).toContain(
         "Cette règle vise les Clients professionnels et la personne morale non professionnelle de l'article 53.3",
       );
-      expect(art(6)).toContain(
-        "elle ne s'applique pas à la personne physique de l'article 49.2, pour laquelle l'acompte est remboursé en totalité en cas d'annulation avant le début",
-      );
+      expect(art(6)).not.toContain("49.2");
+      expect(art(6)).not.toContain("remboursé en totalité en cas d'annulation avant le début");
       expect(art(6)).not.toContain("ni à la personne morale non professionnelle");
       expect(art(6)).not.toContain("sous réserve de la part réalisée");
       expect(art(53)).toContain("s'applique à elle comme au Client professionnel");
@@ -92,7 +91,7 @@ describe("CGV : l'acompte versé reste acquis, sans condition de délai", () => 
       );
       expect(art(53)).not.toContain("lui est restitué en totalité");
       expect(art(46)).toContain("Pour la seule personne morale non professionnelle (article 53.3)");
-      expect(art(49)).toContain("l'acompte acquis de l'article 6.5 ne s'applique pas");
+      expect(art(49)).not.toContain("l'acompte acquis de l'article 6.5 ne s'applique pas");
     }
   });
 

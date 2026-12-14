@@ -49,9 +49,7 @@ describe("CGV : report à l'initiative d'Axion-IA, sans frais", () => {
         "bon d'achat (avoir) du montant des sommes qu'il a lui-même versées, valable 12 mois et utilisable sur toute prestation d'Axion-IA",
       );
       expect(a).toContain("sans prolonger le délai de 6 mois");
-      expect(a).toContain(
-        "Pour la personne physique de l'article 49.2, le report n'a lieu qu'avec son accord exprès",
-      );
+      expect(a).not.toContain("49.2");
       expect(a).toContain(
         "la part non utilisée à l'expiration du bon lui est remboursée dans les 30 jours",
       );

@@ -217,7 +217,19 @@ describe("CGV v3 — produits numériques", () => {
       /la convention l'emporte sur les présentes conditions, et l'article 6\.5 \(sauf son alinéa « Acompte acquis »\), les articles 14, 15 et 42 ne s'appliquent pas/,
     );
     expect(b).toMatch(/Axion-IA ne conclut pas de contrat de formation avec une personne physique/);
-    expect(b).toMatch(/aucune somme n'est exigible pendant ce délai/);
+    expect(b).toContain(
+      "49.2 Personne physique qui paie elle-même. Axion-IA ne conclut pas de contrat de formation avec une personne physique qui suit la formation pour elle-même et la paie sur ses propres fonds : la formation est commandée et payée par une entreprise, une association ou une organisation",
+    );
+    expect(b).not.toMatch(/aucune somme n'est exigible pendant ce délai/);
+    expect(b).not.toMatch(/se rétracter par lettre recommandée/);
+    expect(b).not.toMatch(/\b4 heures|3 heures/);
+    expect(article(47)).toContain(
+      "une session de formation de (durée : valeur fixée au devis ; à défaut : 4 heures)",
+    );
+    expect(article(47)).toContain(
+      "un audit sur place de (durée : valeur fixée au devis ; à défaut : 3 heures)",
+    );
+    expect(article(2)).not.toContain("49.2");
   });
 });
 
