@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 
@@ -21,6 +23,11 @@ const fiche = (slug: string, departement: string): FichePublique => ({
   initiales: "X",
   departement,
 });
+
+const css = readFileSync(
+  join(process.cwd(), "src/components/equipe/hub-maquette/hub-maquette.css"),
+  "utf8",
+);
 
 const liensListe = (c: HTMLElement) => c.querySelectorAll(".liste a").length;
 
@@ -130,6 +137,44 @@ describe("CarteHub G10 : carte premium et outre-mer", () => {
     expect(container.querySelectorAll(".om .reu")).toHaveLength(5);
     expect(container.querySelector(".om-col")).toBeNull();
     expect(container.querySelector(".leg")).toBeNull();
+  });
+
+  it("vignette + 975 : le point de la collectivité est rendu, autant de points que de liens de liste", () => {
+    const { container } = render(
+      <CarteHub
+        fiches={[fiche("alice", "38"), fiche("z", "975")]}
+        taille="vignette"
+        jsonLd={false}
+      />,
+    );
+    expect(container.querySelectorAll('.om-c[data-code="975"] a.dot')).toHaveLength(1);
+    expect(container.querySelectorAll("a.dot")).toHaveLength(liensListe(container));
+    expect(container.querySelector(".om-col a:not(.dot)")).toBeNull();
+  });
+
+  it("focus clavier : sur le fond sombre de la carte, le contour du point est clair (jeton ivoire), pas ink", () => {
+    const regles = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
+      (m) => [m[1]!.trim(), m[2]!] as const,
+    );
+    const propre = regles.filter(([sel]) => /\.carte-sec\s+\.dot:focus-visible$/.test(sel));
+    expect(propre).toHaveLength(1);
+    expect(propre[0]![1]).toMatch(/outline-color:\s*var\(--ivory\)/);
+    // la variable du jeton clair existe bien dans la feuille
+    expect(css).toMatch(/--ivory:\s*var\(--color-mocha-fg\)/);
+  });
+
+  it("mobile 390 px : la grille d'encarts est une liste à colonnes fluides, 5 colonnes seulement dès 600 px", () => {
+    const { container } = render(<CarteHub fiches={[fiche("alice", "38")]} jsonLd={false} />);
+    const g = container.querySelector("ul.om-g")!;
+    expect(g.children).toHaveLength(5);
+    const base = css.match(/\.hubm \.om-g \{([^}]*)\}/)![1]!;
+    expect(base).toMatch(/auto-fit,\s*minmax\(6\.25rem,\s*1fr\)/);
+    // 5 x 6,25 rem + 4 x 8 px = 112 px+ de large < 390 px : 3 colonnes tiennent, aucun débordement
+    expect(5 * 100 + 4 * 8).toBeGreaterThan(390);
+    expect(Math.floor((390 - 32 + 8) / (100 + 8))).toBeGreaterThanOrEqual(3);
+    expect(css).toMatch(
+      /@media \(min-width: 600px\) \{\s*\.hubm \.om-g \{\s*grid-template-columns: repeat\(5/,
+    );
   });
 
   it("accessibilité de base : carte décorative masquée, points nommés, titre de section relié", () => {

@@ -502,15 +502,22 @@ function EncartsOutreMer({
           );
         })}
       </ul>
-      {avecCollectivites ? (
-        <p className="om-col">
-          <span className="om-col-t">Autres territoires&nbsp;:</span>{" "}
+      {avecCollectivites ||
+      COLLECTIVITES_OUTRE_MER.some((c) => outreMer.some((a) => a.outreMer === c.code)) ? (
+        <p className={avecCollectivites ? "om-col" : "om-col om-col-pts"}>
+          {avecCollectivites ? <span className="om-col-t">Autres territoires&nbsp;:</span> : null}
+          {avecCollectivites ? " " : null}
           {COLLECTIVITES_OUTRE_MER.map((c, i) => {
             const amas = outreMer.find((a) => a.outreMer === c.code);
+            if (!avecCollectivites && !amas) return null;
             return (
               <span key={c.code} className="om-c" data-code={c.code}>
-                {i > 0 ? ", " : ""}
-                <a href={cheminCollectivite()}>{c.nom}</a>
+                {avecCollectivites ? (
+                  <>
+                    {i > 0 ? ", " : ""}
+                    <a href={cheminCollectivite()}>{c.nom}</a>
+                  </>
+                ) : null}
                 {amas
                   ? amas.personnes.map((f) => (
                       <Point

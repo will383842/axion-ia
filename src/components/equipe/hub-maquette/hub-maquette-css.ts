@@ -863,6 +863,9 @@ export const CSS_HUB = `.hubm {
   outline-offset: -2px;
   background: rgba(255, 255, 255, 0.8);
 }
+.hubm .carte-sec .dot:focus-visible {
+  outline-color: var(--ivory);
+}
 .hubm .pt:hover,
 .hubm .pt:focus-within {
   z-index: 30;
