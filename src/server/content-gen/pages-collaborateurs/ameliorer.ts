@@ -21,6 +21,7 @@ import {
   VERSION_CONSIGNE,
   VERSION_CONSIGNE_V2,
   VERSION_CONSIGNE_V3,
+  avertirRoleApporteur,
   VERSION_CONTROLE_V2,
   construireConsigneControle,
   construireConsigneRedaction,
@@ -388,6 +389,22 @@ export async function executerAmelioration(
         },
       });
     });
+    // 9 ter. rôle de l'apporteur (décision de Will, 14/12) : avertissement NON bloquant, jamais un refus.
+    try {
+      const fautives = modifiees.filter((id) => avertirRoleApporteur(finales[id] ?? ""));
+      if (fautives.length > 0) {
+        await db.teamMemberEvent.create({
+          data: {
+            memberId: m.id,
+            action: "alerte_role_apporteur",
+            actor: "systeme",
+            details: { amelioration: ameliorationId, sections: fautives },
+          },
+        });
+      }
+    } catch {
+      console.warn("[pages-collaborateurs] rôle de l'apporteur non vérifié");
+    }
     // 9 bis. diversité des exemples (lot D) : constat non bloquant, comparé aux pages du même département.
     if (v3 && exemples.length > 0 && deps.tirerExemples && m.departmentCode) {
       try {

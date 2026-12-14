@@ -187,6 +187,23 @@ const CONSIGNE_CONTROLE_V2 = [
   ],
 ].reduce((t, [a, b]) => remplacerExact(t, a!, b!), CONSIGNE_CONTROLE);
 
+/**
+ * Décision de Will (14/12/2026), valable pour TOUS les apporteurs : l'apporteur présente Axion-IA.com et met en relation ;
+ * il ne réalise ni la Journée IA ni la formation (c'est l'équipe d'Axion-IA.com, chez le client).
+ * Ajoutée en fin de consigne, pour toutes les versions de rédaction, de reprise et de relecture.
+ */
+export const REGLE_APPORTEUR = `RÔLE DE LA PERSONNE (règle absolue, valable pour le titre, la meta, l'accroche et toutes les sections)
+L'apporteur présente Axion-IA.com et met l'entreprise en relation avec l'équipe ; il ne réalise ni la Journée IA ni aucune formation : ne jamais écrire qu'il anime, forme, déploie ou met en place l'IA chez le client. Verbes à privilégier : présenter, faire connaître, mettre en relation, orienter, introduire. Éviter « j'accompagne ... dans la découverte / la mise en place de l'IA ».`;
+
+/** Avertissement NON bloquant (jamais un refus) : le texte fait de la personne celle qui anime ou forme. */
+export function avertirRoleApporteur(texte: string): boolean {
+  return (
+    /j['’]accompagne\b[^.!?\n]{0,160}\bd[ée]couverte\s+de\s+l['’]\s?intelligence\s+artificielle/i.test(
+      texte,
+    ) || /\bje\s+forme\b/i.test(texte)
+  );
+}
+
 const GRENOBLE_PERMIS = "Le mot « Grenoble » est permis : c'est le lieu de la personne.";
 const GRENOBLE_INTERDIT = "Tu n'écris jamais le mot « Grenoble ».";
 
@@ -215,7 +232,7 @@ export function construireConsigneRedaction(
       : version === VERSION_CONSIGNE_V2
         ? CONSIGNE_REDACTION_V2
         : CONSIGNE_REDACTION;
-  return base
+  return `${base}\n\n${REGLE_APPORTEUR}`
     .replaceAll("{genre_accords}", f.genre === "collaboratrice" ? "féminin" : "masculin")
     .replaceAll("{formule_statut}", formuleStatut(f.genre, lieu))
     .replaceAll("{regle_grenoble}", grenoble ? GRENOBLE_PERMIS : GRENOBLE_INTERDIT)

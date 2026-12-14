@@ -2,7 +2,12 @@
  * Consignes (prompts système) des agents de l'examen d'une page de collaborateur. Code pur : aucun appel réseau.
  * Quatre chaînes FIGÉES (versions `pc-examen-*-v1`) plus la consigne de reprise `pc-reprise-v1` : un test les compare.
  */
-import { construireConsigneRedaction, lieuAvecPreposition, type FicheConsigne } from "../consigne";
+import {
+  construireConsigneRedaction,
+  lieuAvecPreposition,
+  REGLE_APPORTEUR,
+  type FicheConsigne,
+} from "../consigne";
 import {
   CODES_ARBITRE,
   CODES_GEO_MODELE,
@@ -114,16 +119,16 @@ export interface EntreeConsigneTexte {
 }
 
 export function construireConsigneSeo(e: EntreeConsigneTexte): string {
-  return CONSIGNE_SEO.replaceAll("{lieu}", e.lieu)
+  return `${CONSIGNE_SEO}\n\n${REGLE_APPORTEUR}`
+    .replaceAll("{lieu}", e.lieu)
     .replaceAll("{secteurs}", e.secteurs.join(", "))
     .replaceAll("{codes}", listeCodes(CODES_SEO_MODELE));
 }
 
 export function construireConsigneGeo(prenom: string): string {
-  return CONSIGNE_GEO.replaceAll("{prenom}", prenom).replaceAll(
-    "{codes}",
-    listeCodes(CODES_GEO_MODELE),
-  );
+  return `${CONSIGNE_GEO}\n\n${REGLE_APPORTEUR}`
+    .replaceAll("{prenom}", prenom)
+    .replaceAll("{codes}", listeCodes(CODES_GEO_MODELE));
 }
 
 export function construireConsigneImage(): string {
@@ -131,7 +136,7 @@ export function construireConsigneImage(): string {
 }
 
 export function construireConsigneArbitre(): string {
-  return CONSIGNE_ARBITRE;
+  return `${CONSIGNE_ARBITRE}\n\n${REGLE_APPORTEUR}`;
 }
 
 /** Liste des codes de l'arbitre (jugement), à joindre au message. */
