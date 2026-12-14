@@ -11,6 +11,12 @@ import { CATEGORIES, HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe";
 import type { FichePublique, VilleConnue } from "@/lib/equipe";
 import { FOND_FRANCE_PATH } from "../fond-france";
 import { RAYON_COURONNE, preparerCarte, type Amas, type DonneesCarte } from "../carte-donnees";
+import {
+  COLLECTIVITES_OUTRE_MER,
+  TERRITOIRES_DROM,
+  cheminCollectivite,
+  cheminRegionDrom,
+} from "../outre-mer-donnees";
 import { libelleRole } from "../libelle-role";
 import { Fleche, Marque, ROLE_DE, ROLES_ORDRE, Visage, type RoleCle } from "./roles";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
@@ -75,7 +81,9 @@ function Point({
   href,
   miniFiches,
   dansEncart,
+  coteEncart = "d",
 }: {
+  coteEncart?: "g" | "d";
   f: FichePublique;
   amas: Amas;
   x: number;
@@ -94,7 +102,7 @@ function Point({
   const cote = px > 50 ? "g" : "d";
   const sens = py > 55 ? "up" : "dn";
   const etiquette = px > 75 ? "vl-l" : py > 75 ? "vl-t" : "";
-  const classe = ["pt", dansEncart ? "omr" : `${sens} ${cote}`, multi ? "ly" : ""]
+  const classe = ["pt", dansEncart ? `omr up ${coteEncart}` : `${sens} ${cote}`, multi ? "ly" : ""]
     .filter(Boolean)
     .join(" ");
   return (
@@ -173,6 +181,8 @@ export function CarteHub({
   filtreInitial?: RoleCle | "tous";
   appelHref?: string;
   filtre?: FiltreCarte;
+  /** Encarts d'outre-mer : par défaut sur la France entière et sur une zone d'outre-mer, jamais sur une zone métropolitaine. */
+  outreMer?: boolean;
   taille?: TailleCarte;
   avecListe?: boolean;
   jsonLd?: boolean;
@@ -187,6 +197,7 @@ export function CarteHub({
   const d = preparerCarte(fiches, villes, { avecDirigeant: false });
   if (d.total === 0) return null;
   const placees = d.amas.flatMap((a) => a.personnes);
+  const afficherOutreMer = reste.outreMer ?? zoneAvecOutreMer(filtre);
   return (
     <div style={LARGEUR_MAX[taille] ? { maxWidth: LARGEUR_MAX[taille] } : undefined}>
       {jsonLd ? (
@@ -204,10 +215,18 @@ export function CarteHub({
         filtreInitial={reste.filtreInitial ?? "tous"}
         appelHref={reste.appelHref ?? "/fr/appel"}
         taille={taille}
+        afficherOutreMer={afficherOutreMer}
       />
       <ListeParRegion fiches={fiches} donnees={d} hrefFiche={hrefFiche} visible={avecListe} />
     </div>
   );
+}
+
+/** Vrai sans filtre, ou si le filtre vise une région ou un département d'outre-mer. */
+export function zoneAvecOutreMer(filtre?: FiltreCarte): boolean {
+  if (!filtre || (!filtre.region && !filtre.departement)) return true;
+  if (filtre.region) return TERRITOIRES_DROM.some((t) => t.region === filtre.region);
+  return TERRITOIRES_DROM.some((t) => t.code === (filtre.departement ?? "").trim());
 }
 
 function CarteTracee({
@@ -218,8 +237,10 @@ function CarteTracee({
   filtreInitial,
   appelHref,
   taille,
+  afficherOutreMer,
 }: {
   donnees: DonneesCarte;
+  afficherOutreMer: boolean;
   idListe: string;
   hrefFiche: (slug: string) => string;
   miniFiches: boolean;
@@ -365,34 +386,15 @@ function CarteTracee({
                 );
               })}
             </div>
-            {outreMer.length > 0 ? (
-              <div className="reu-rang" style={{ ["--n" as string]: outreMer.length }}>
-                {outreMer.map((a) => (
-                  <div key={a.ancre} className="reu">
-                    <svg viewBox="0 0 100 80" aria-hidden="true" focusable="false">
-                      <path d="M12 44C14 24 34 10 56 12c22 2 34 18 32 34-2 14-18 24-40 22C28 66 10 60 12 44Z" />
-                    </svg>
-                    <span className="nom">{a.libelle}</span>
-                    {a.personnes.map((f) => {
-                      const p = (
-                        <Point
-                          key={f.slug}
-                          f={f}
-                          amas={a}
-                          x={0}
-                          y={0}
-                          rang={rangDe.get(f.slug) ?? 0}
-                          multi={false}
-                          href={hrefFiche}
-                          miniFiches={miniFiches}
-                          dansEncart
-                        />
-                      );
-                      return p;
-                    })}
-                  </div>
-                ))}
-              </div>
+            {afficherOutreMer ? (
+              <EncartsOutreMer
+                outreMer={outreMer}
+                rangDe={rangDe}
+                hrefFiche={hrefFiche}
+                miniFiches={miniFiches}
+                idListe={idListe}
+                avecCollectivites={taille !== "vignette"}
+              />
             ) : null}
           </div>
         </div>
@@ -423,6 +425,128 @@ function CarteTracee({
         )}
       </div>
     </>
+  );
+}
+
+/**
+ * Encarts d'outre-mer (G10) : les cinq départements d'outre-mer sont TOUJOURS montrés, alignés sous la carte,
+ * avec leur silhouette, un lien vers la page de leur région et leurs points s'il y en a. Les collectivités sans
+ * contour (Saint-Pierre-et-Miquelon, Saint-Martin, Polynésie…) suivent en liste. Rendu serveur, aucun script.
+ */
+function EncartsOutreMer({
+  outreMer,
+  rangDe,
+  hrefFiche,
+  miniFiches,
+  idListe,
+  avecCollectivites,
+}: {
+  outreMer: ReadonlyArray<Amas>;
+  rangDe: ReadonlyMap<string, number>;
+  hrefFiche: (slug: string) => string;
+  miniFiches: boolean;
+  idListe: string;
+  avecCollectivites: boolean;
+}) {
+  const idTitre = `${idListe}-om`;
+  return (
+    <section className="om" aria-labelledby={idTitre}>
+      <h3 id={idTitre} className="om-t">
+        Outre-mer
+      </h3>
+      <ul className="om-g">
+        {TERRITOIRES_DROM.map((t, i) => {
+          const amas = outreMer.find((a) => a.outreMer === t.code);
+          const personnes = amas?.personnes ?? [];
+          const droite = i >= TERRITOIRES_DROM.length / 2;
+          return (
+            <li
+              key={t.code}
+              className={personnes.length > 0 ? "reu avec" : "reu"}
+              data-code={t.code}
+            >
+              <svg viewBox="0 0 100 80" aria-hidden="true" focusable="false">
+                <path d={t.silhouette} />
+              </svg>
+              <a className="nom" href={cheminRegionDrom(t)}>
+                {t.nom}
+                <span className="sr-only">
+                  {personnes.length > 0
+                    ? ` : ${personnes.length} collaborateur${personnes.length > 1 ? "s" : ""}, voir la page de la région`
+                    : " : voir la page de la région"}
+                </span>
+              </a>
+              <span className="om-n" aria-hidden="true">
+                {personnes.length > 0 ? personnes.length : "·"}
+              </span>
+              {amas ? (
+                <div className="om-pts">
+                  {personnes.map((f) => (
+                    <Point
+                      key={f.slug}
+                      f={f}
+                      amas={amas}
+                      x={0}
+                      y={0}
+                      rang={rangDe.get(f.slug) ?? 0}
+                      multi={false}
+                      href={hrefFiche}
+                      miniFiches={miniFiches}
+                      dansEncart
+                      coteEncart={droite ? "g" : "d"}
+                    />
+                  ))}
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+      {avecCollectivites ||
+      COLLECTIVITES_OUTRE_MER.some((c) => outreMer.some((a) => a.outreMer === c.code)) ? (
+        <p className={avecCollectivites ? "om-col" : "om-col om-col-pts"}>
+          {avecCollectivites ? <span className="om-col-t">Autres territoires&nbsp;:</span> : null}
+          {avecCollectivites ? " " : null}
+          {COLLECTIVITES_OUTRE_MER.map((c, i) => {
+            const amas = outreMer.find((a) => a.outreMer === c.code);
+            if (!avecCollectivites && !amas) return null;
+            return (
+              <span key={c.code} className="om-c" data-code={c.code}>
+                {avecCollectivites ? (
+                  <>
+                    {i > 0 ? ", " : ""}
+                    <a
+                      href={cheminCollectivite()}
+                      aria-label={`${c.nom} : voir les implantations`}
+                      title={`${c.nom} : voir les implantations`}
+                    >
+                      {c.nom}
+                    </a>
+                  </>
+                ) : null}
+                {amas
+                  ? amas.personnes.map((f) => (
+                      <Point
+                        key={f.slug}
+                        f={f}
+                        amas={amas}
+                        x={0}
+                        y={0}
+                        rang={rangDe.get(f.slug) ?? 0}
+                        multi={false}
+                        href={hrefFiche}
+                        miniFiches={miniFiches}
+                        dansEncart
+                        coteEncart="d"
+                      />
+                    ))
+                  : null}
+              </span>
+            );
+          })}
+        </p>
+      ) : null}
+    </section>
   );
 }
 
