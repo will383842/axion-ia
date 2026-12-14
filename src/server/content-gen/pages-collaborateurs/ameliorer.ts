@@ -7,7 +7,8 @@
 import { getVilleCore } from "@/content/villes/core";
 import { computeClaudeCost } from "@/server/clients/claude-search";
 import { prisma } from "@/lib/prisma";
-import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { createHash } from "node:crypto";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { enregistrerCout, verifierPlafonds } from "@/server/equipe/textes/plafonds";
 import { ecrireTexte } from "@/server/equipe/textes/ecrire";
 import { lireTextesEnVigueur, texteAffiche } from "@/server/equipe/textes/lecture";
@@ -18,6 +19,7 @@ import {
   MODELE_REDACTION,
   VERSION_CONSIGNE,
   VERSION_CONSIGNE_V2,
+  VERSION_CONSIGNE_V3,
   VERSION_CONTROLE_V2,
   construireConsigneControle,
   construireConsigneRedaction,
@@ -28,7 +30,7 @@ import {
   type Genre,
   type SectionMessage,
 } from "./consigne";
-import { retenirSections, type CodeConstat } from "./controles";
+import { alerteDiversite, retenirSections, type CodeConstat } from "./controles";
 import { choixEnvoyesAuModele, questionsEnvoyeesAuModele } from "./questions-envoyees";
 import { calculerSimilarite, reponsesBrutes } from "./similarite";
 
@@ -44,6 +46,12 @@ export interface DepsAmelioration {
   interrupteurRedactionChoix?: () => Promise<boolean>;
   /** Calcul de similarité ; absent = `calculerSimilarite`. */
   calculerSimilarite?: typeof calculerSimilarite;
+  /**
+   * Exemples concrets du lot C (`tirerExemples` de `src/lib/equipe/exemples-concrets.ts`, PR #3682) : un tirage par slug,
+   * rendu en libellés. TODO(#3682) : une fois ce fichier dans `main`, brancher `tirerExemples` ici par défaut
+   * (`(slug) => tirerExemples(slug).map((x) => x.libelle)`). Absent = aucun exemple, la consigne v3 reste valable.
+   */
+  tirerExemples?: (slug: string) => ReadonlyArray<string>;
 }
 
 const defaut = (): DepsAmelioration => ({
@@ -155,6 +163,7 @@ export async function executerAmelioration(
         departmentCode: true,
         locationLabel: true,
         afficherVille: true,
+        slug: true,
         status: true,
         jobTitle: true,
         bioMd: true,
@@ -192,11 +201,13 @@ export async function executerAmelioration(
         : "collaborateur";
     const nomVille = m.citySlug ? (getVilleCore(m.citySlug)?.nameFr ?? null) : null;
     const ville = m.afficherVille ? nomVille : null;
+    const exemples = deps.tirerExemples && m.slug ? [...deps.tirerExemples(m.slug)] : [];
     const fiche = {
       genre,
       ville,
       departementCode: m.departmentCode ?? "",
       afficherVille: m.afficherVille,
+      ...(exemples.length > 0 ? { exemples } : {}),
     };
     // Lot 2b : consigne v2 (réponses courtes ou dictées, choix cliqués) seulement si l'interrupteur est allumé.
     // Une lecture en échec = éteint : on retombe sur la consigne v1, inchangée.
@@ -208,8 +219,16 @@ export async function executerAmelioration(
     } catch {
       v2 = false;
     }
+    // Lot D : consigne v3 (Journée IA d'abord) sous `equipe.redaction_v3` ; elle inclut tout ce que fait la v2.
+    let v3 = false;
+    try {
+      v3 = await interrupteurEquipeActif(CLES_EQUIPE.redactionV3);
+    } catch {
+      v3 = false;
+    }
+    if (v3) v2 = true;
     const choix = v2 ? choixEnvoyesAuModele(brutes) : [];
-    const versionConsigne = v2 ? VERSION_CONSIGNE_V2 : VERSION_CONSIGNE;
+    const versionConsigne = v3 ? VERSION_CONSIGNE_V3 : v2 ? VERSION_CONSIGNE_V2 : VERSION_CONSIGNE;
     const totalCaracteres = sections.reduce((n, s) => n + s.texte.length, 0);
 
     // 5. plafonds, puis 6. rédaction
@@ -220,9 +239,12 @@ export async function executerAmelioration(
     );
     const p1 = await verifierPlafonds(m.id, coutRedaction, new Date(), db);
     if (!p1.ok) return await terminerEnRepli(p1.motif);
+    const consigneEnvoyee = construireConsigneRedaction(fiche, versionConsigne);
+    // Empreinte de la consigne réellement envoyée (trace avec la version).
+    const empreinteConsigne = createHash("sha256").update(consigneEnvoyee).digest("hex");
     const rep1 = await deps.appelerModele({
       modele: MODELE_REDACTION,
-      systeme: construireConsigneRedaction(fiche, versionConsigne),
+      systeme: consigneEnvoyee,
       message: construireMessageRedaction(sections, choix),
       maxTokens: MAX_TOKENS_REDACTION,
     });
@@ -247,6 +269,7 @@ export async function executerAmelioration(
     const { retenues, constats } = retenirSections(origine, amelioree, {
       villePropre: ville,
       ...(v2 ? { developpement: true } : {}),
+      ...(v3 ? { v3: true } : {}),
     });
     const aControler = Object.keys(retenues).filter((id) => retenues[id] !== origine[id]);
 
@@ -357,11 +380,54 @@ export async function executerAmelioration(
             amelioration: ameliorationId,
             etat,
             sections_retenues: modifiees.length,
+            version_consigne: versionConsigne,
+            empreinte_consigne: empreinteConsigne,
             ...(etat === "repli" ? { motif: "aucune_section_retenue" } : {}),
           },
         },
       });
     });
+    // 9 bis. diversité des exemples (lot D) : constat non bloquant, comparé aux pages du même département.
+    if (v3 && exemples.length > 0 && deps.tirerExemples && m.departmentCode) {
+      try {
+        const voisins = await db.teamMember.findMany({
+          where: {
+            departmentCode: m.departmentCode,
+            id: { not: m.id },
+            erasureRequestedAt: null,
+            status: { in: ["publie", "a_valider"] },
+          },
+          select: { id: true, slug: true },
+          take: 200,
+        });
+        let pire = { similarite: 0, alerte: false };
+        let voisinId: string | null = null;
+        for (const v of voisins) {
+          if (!v.slug) continue;
+          const r = alerteDiversite(exemples, deps.tirerExemples(v.slug));
+          if (r.similarite > pire.similarite) {
+            pire = r;
+            voisinId = v.id;
+          }
+        }
+        if (voisinId && pire.alerte) {
+          await db.teamMemberEvent.create({
+            data: {
+              memberId: m.id,
+              action: "alerte_diversite_exemples",
+              actor: "systeme",
+              details: {
+                amelioration: ameliorationId,
+                voisin: voisinId,
+                similarite: Math.round(pire.similarite * 100) / 100,
+              },
+            },
+          });
+        }
+      } catch {
+        console.warn("[pages-collaborateurs] diversité non calculée");
+      }
+    }
     // 12. similarité (DUP-1a) : sur la même ligne, jamais bloquant
     if (etat === "terminee" || etat === "terminee_partielle") {
       try {
