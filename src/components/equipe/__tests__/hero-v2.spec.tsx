@@ -81,15 +81,17 @@ describe("GAB-2 : haut de page v2", () => {
     expect(container.querySelector("header")?.className).toContain("overflow-x-clip");
   });
 
-  it("un seul h1 au texte exact ; alt === h1 === figcaption ; photoAlt ignoré", () => {
+  it("un seul h1 au texte exact ; alt === figcaption = « Portrait de » + h1 ; photoAlt ignoré", () => {
     const { container } = rendre(membre(CAMILLE_V2));
     const h1 = container.querySelectorAll("h1");
     expect(h1).toHaveLength(1);
     expect(h1[0]?.textContent).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
     expect(h1[0]?.querySelector('[data-origine="personne"]')?.textContent).toBe("Camille");
     const img = container.querySelector(".arche img");
-    expect(img?.getAttribute("alt")).toBe(h1[0]?.textContent);
-    expect(container.querySelector("figcaption")?.textContent).toBe(h1[0]?.textContent);
+    expect(img?.getAttribute("alt")).toBe(`Portrait de ${h1[0]?.textContent}`);
+    expect(container.querySelector("figcaption")?.textContent).toBe(
+      `Portrait de ${h1[0]?.textContent}`,
+    );
     expect(img?.getAttribute("alt")).not.toBe("x");
   });
 

@@ -21,7 +21,7 @@ import type {
 import { MODELE_NEUTRE, remplirPrenom, type ModeleCategorie } from "./modeles-categorie";
 import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
-import { lieuApres, reponseCourte, titreFiche } from "./reponse-courte";
+import { altPortrait, lieuApres, reponseCourte, titreFiche } from "./reponse-courte";
 import { jetonDeUrl } from "@/server/equipe/photo-variantes";
 import { categorieAUnModele, categoriePublique } from "./depuis-membre-categorie";
 import { estLieuPropre, estTextePropre, fichePublique } from "./regles";
@@ -131,7 +131,13 @@ export interface MembrePublic {
 function estHttps(valeur: string | null): valeur is string {
   if (valeur === null) return false;
   try {
-    return new URL(valeur.trim()).protocol === "https:";
+    const u = new URL(valeur.trim());
+    // sameAs : uniquement un profil personnel linkedin.com/in/<identifiant> (jamais une page, société ou autre réseau).
+    return (
+      u.protocol === "https:" &&
+      /^(?:[a-z]{2,3}\.|www\.)?linkedin\.com$/i.test(u.hostname) &&
+      /^\/in\/[^/]+\/?$/.test(u.pathname)
+    );
   } catch {
     return false;
   }
@@ -394,12 +400,12 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
   const pubBase = fichePublique(fiche);
   const villePropre = villeAffichable(pubBase?.ville) ?? "";
   const v2Contenu = v2 ? contenuV2(m, villePropre, options) : undefined;
-  // GAB-2 : la réponse courte et le titre sont assemblés UNE fois, ici ; `photo.alt` reprend le titre
+  // GAB-2 : la réponse courte et le titre sont assemblés UNE fois, ici ; `photo.alt` est « Portrait de … »
   // (jamais `photoAlt`) ; la fiche publique, la méta description et le JSON-LD héritent de cette phrase.
   let pub = pubBase;
   if (v2Contenu && pubBase) {
     fiche.reponseQui = reponseCourte(pubBase, v2Contenu);
-    if (fiche.photo) fiche.photo = { ...fiche.photo, alt: titreFiche(pubBase) };
+    if (fiche.photo) fiche.photo = { ...fiche.photo, alt: altPortrait(pubBase) };
     pub = fichePublique(fiche);
   }
   const fonctionPropre = pub?.fonction ?? "";

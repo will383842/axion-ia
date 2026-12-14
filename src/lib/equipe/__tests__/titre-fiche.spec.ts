@@ -49,11 +49,11 @@ function membre(sur: Partial<MembrePublic> = {}): MembrePublic {
 }
 
 describe("titreFiche dans ficheDepuisMembre (v2)", () => {
-  it("photo.alt = titreFiche (photoAlt ignoré), reponseQui = réponse courte", () => {
+  it("photo.alt = « Portrait de » + titreFiche (photoAlt ignoré), reponseQui = réponse courte", () => {
     const { fiche, contenu } = ficheDepuisMembre(membre());
     const pub = fichePublique(fiche)!;
     expect(titreFiche(pub)).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
-    expect(pub.photo?.alt).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
+    expect(pub.photo?.alt).toBe("Portrait de Camille, collaboratrice Axion-IA.com à Lyon");
     expect(pub.reponseQui).toBe(fiche.reponseQui);
     expect(pub.reponseQui.startsWith("Camille est une collaboratrice d'Axion-IA.com à Lyon.")).toBe(
       true,
@@ -64,7 +64,7 @@ describe("titreFiche dans ficheDepuisMembre (v2)", () => {
   it("ville masquée : l'alt dit le département", () => {
     const { fiche } = ficheDepuisMembre(membre({ afficherVille: false }));
     expect(fichePublique(fiche)!.photo?.alt).toBe(
-      "Camille, collaboratrice Axion-IA.com dans le Rhône",
+      "Portrait de Camille, collaboratrice Axion-IA.com dans le Rhône",
     );
   });
   it("fiche v1 : alt et réponse inchangés", () => {

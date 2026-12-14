@@ -64,7 +64,7 @@ describe("ImageObject du portrait (fiche v2)", () => {
       width: 1024,
       height: 1280,
       encodingFormat: "image/webp",
-      caption: "Camille, collaboratrice Axion-IA.com à Lyon",
+      caption: "Portrait de Camille, collaboratrice Axion-IA.com à Lyon",
       name: "Camille, collaboratrice Axion-IA.com à Lyon",
       creditText: "Axion-IA.com",
       copyrightNotice: "© Axion-IA.com, réutilisation sur demande",
