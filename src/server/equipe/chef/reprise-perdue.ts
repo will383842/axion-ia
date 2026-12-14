@@ -89,18 +89,16 @@ export async function reprendreChefsPerimes(deps: DepsReprise = {}): Promise<num
       },
     });
     const whereCout = { memberId: l.memberId, creeLe: { gte: l.creeLe } };
-    const [cout, coutExamens] = await Promise.all([
-      db.teamPageAmelioration.aggregate({ where: whereCout, _sum: { coutUsd: true } }),
-      db.teamPageExamen.aggregate({ where: whereCout, _sum: { coutUsd: true } }),
-    ]);
+    // Les lignes `teamPageAmelioration` portent déjà le coût des examens : ne pas ajouter `teamPageExamen` (double comptage).
+    const cout = await db.teamPageAmelioration.aggregate({
+      where: whereCout,
+      _sum: { coutUsd: true },
+    });
     const cyclesDejaFaits = Math.min(
       CYCLES_CHEF_MAX,
       Math.floor(num(c["cyclesDejaFaits"])) + Math.max(evenements - 1, 0),
     );
-    const coutDejaUsd =
-      num(c["coutDejaUsd"]) +
-      Number(cout._sum.coutUsd ?? 0) +
-      Number(coutExamens._sum.coutUsd ?? 0);
+    const coutDejaUsd = num(c["coutDejaUsd"]) + Number(cout._sum.coutUsd ?? 0);
     const nouvelle = await db.teamPageAmelioration.create({
       data: {
         memberId: l.memberId,
