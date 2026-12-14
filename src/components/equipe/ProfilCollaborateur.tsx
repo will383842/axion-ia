@@ -423,7 +423,12 @@ export function ProfilCollaborateur({
                 ),
               }
             : {})}
-          suite={<QuiDirigeFiche surPageFondateur={fiche.estDirigeantPrincipal} />}
+          suite={
+            <QuiDirigeFiche
+              surPageFondateur={fiche.estDirigeantPrincipal}
+              {...(fiche.estDirigeantPrincipal ? {} : { cle: fiche.slug })}
+            />
+          }
         >
           <ActionsFiche
             fiche={fiche}

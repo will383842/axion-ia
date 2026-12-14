@@ -3,7 +3,7 @@ import { ExternalLink, UserRound } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { FOUNDER } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
-import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
+import { photoFondateurPour } from "@/lib/equipe/photo-fondateur";
 import { WILLIAMS_PARCOURS } from "@/content/equipe/williams";
 
 /** Phrase de confiance commune (texte fixe, montré à Will avant allumage). */
@@ -19,7 +19,11 @@ const BOUTON =
  * Composant serveur, sans prop : réutilisé tel quel par le hub. Aucun JSON-LD (le lien
  * `Organization.founder` est posé par le layout).
  */
-export function BlocQuiDirige({ surPageFondateur = false }: { surPageFondateur?: boolean } = {}) {
+export function BlocQuiDirige({
+  surPageFondateur = false,
+  cle,
+}: { surPageFondateur?: boolean; cle?: string } = {}) {
+  const photo = photoFondateurPour(cle);
   return (
     <article
       aria-labelledby="qui-dirige-titre"
@@ -27,11 +31,11 @@ export function BlocQuiDirige({ surPageFondateur = false }: { surPageFondateur?:
     >
       <div className="aspect-square h-28 w-28 shrink-0 overflow-hidden rounded-full md:h-40 md:w-40">
         <Image
-          src={WILLIAMS_PHOTO}
-          width={2048}
-          height={2048}
+          src={photo.src800}
+          width={800}
+          height={800}
           sizes="(min-width: 768px) 160px, 112px"
-          alt={`Portrait de ${FOUNDER.fullName}, fondateur et dirigeant d'Axion-IA.com`}
+          alt={photo.alt}
           loading="lazy"
           className="h-full w-full object-cover"
         />
