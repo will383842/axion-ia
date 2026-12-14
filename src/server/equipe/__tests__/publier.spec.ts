@@ -117,18 +117,43 @@ describe("publierFicheEquipe", () => {
   });
 
   describe("photo obligatoire (13/12/2026)", () => {
+    const MSG =
+      "La photo est obligatoire : ajoutez ou validez une vraie photo avant la mise en ligne.";
     it.each([
-      ["photo non validée", { photoValideeAt: null }],
       ["avatar", { photoKind: "avatar" }],
       ["aucune variante publique", { photoUrl256: null }],
-    ])("%s : refus clair, aucune écriture", async (_nom, surcharge) => {
+      ["accord photo manquant", { photoConsentAt: null }],
+    ])("fiche manuelle, %s : refus clair, aucune écriture", async (_nom, surcharge) => {
       m.tm.findUnique.mockResolvedValue(fiche({ apporteurReseauId: null, ...surcharge }));
       const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
-      expect(r.ok).toBe(false);
-      expect(!r.ok && r.erreur).toBe(
-        "La photo est obligatoire : ajoutez ou validez une vraie photo avant la mise en ligne.",
-      );
+      expect(!r.ok && r.erreur).toBe(MSG);
       expect(m.tm.updateMany).not.toHaveBeenCalled();
+    });
+
+    it("fiche manuelle (hors apporteur), vraie photo et accord : publiée sans photoValideeAt", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche({ apporteurReseauId: null, photoValideeAt: null }));
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(r.ok).toBe(true);
+      expect(m.tm.updateMany).toHaveBeenCalled();
+    });
+
+    it("fiche d'apporteur, accord photo manquant : refus", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche({ photoConsentAt: null }));
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(!r.ok && r.erreur).toBe(MSG);
+    });
+
+    it("fiche d'apporteur, photo non validée : refus (validation exigée)", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche({ photoValideeAt: null }));
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(r.ok).toBe(false);
+      expect(m.tm.updateMany).not.toHaveBeenCalled();
+    });
+
+    it("fiche d'apporteur validée, vraie photo et accord : publiée", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche());
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(r.ok).toBe(true);
     });
   });
 

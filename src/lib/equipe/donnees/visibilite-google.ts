@@ -10,6 +10,8 @@ import { evaluerCompletude, type MembreIndexable } from "./indexabilite";
 export interface VisibiliteGoogle {
   readonly visible: boolean;
   readonly raisons: string[];
+  /** Vrai quand la photo manque : la console dit alors « publication impossible sans photo », pas « visible : non ». */
+  readonly sansPhoto?: boolean;
 }
 
 const RAISON_PHOTO = "la photo n'est pas encore validée : la page sortirait sans photo";
@@ -26,6 +28,7 @@ export function visibiliteGoogle(
   // Décision de Will (13/12/2026) : seuls la photo et l'adresse empêchent la page d'être vue. Le reste de la
   // complétude (éléments propres, ressemblance) est dit dans `raisons` mais ne rend jamais la page invisible.
   let bloquante = false;
+  let sansPhoto = false;
   const enAttente = photoEnAttenteDeValidation({
     apporteurReseauId: m.apporteurReseauId,
     photoValideeAt: m.photoValideeAt,
@@ -34,13 +37,19 @@ export function visibiliteGoogle(
   const vu: MembreIndexable = enAttente
     ? { ...m, photoKind: "avatar", photoUrl256: null, photoConsentAt: null }
     : m;
-  if (enAttente) raisons.push(RAISON_PHOTO);
+  if (enAttente) {
+    raisons.push(RAISON_PHOTO);
+    sansPhoto = true;
+  }
   if (enAttente || !options.adresseValide) bloquante = true;
   if (!options.adresseValide) raisons.push(RAISON_ADRESSE);
   for (const manque of evaluerCompletude(vu).manque) {
     if (enAttente && manque === MANQUE_PHOTO) continue;
-    if (manque === MANQUE_PHOTO) bloquante = true;
+    if (manque === MANQUE_PHOTO) {
+      bloquante = true;
+      sansPhoto = true;
+    }
     raisons.push(`il manque ${manque}`);
   }
-  return { visible: !bloquante, raisons };
+  return { visible: !bloquante, raisons, ...(sansPhoto ? { sansPhoto: true } : {}) };
 }

@@ -81,6 +81,7 @@ import {
   schemaEcriture,
   type VerdictEcriture,
 } from "./relecture-ecriture";
+import { rendrePagePublique } from "./rendu-page";
 import { lirePhotoP640, type ImagePourModele } from "./photo-vision";
 import { MAX_TOKENS_FIDELITE, MAX_TOKENS_REPRISE, reprendreSections } from "./reprendre";
 
@@ -106,7 +107,7 @@ export interface DepsExamen {
   maintenant?: () => Date;
 }
 
-const defaut = (): DepsExamen => ({
+export const depsExamenParDefaut = (): DepsExamen => ({
   db: prisma,
   appelerModele,
   interrupteurActif: () => interrupteurEquipeActif(CLES_EQUIPE.examenPages),
@@ -114,6 +115,7 @@ const defaut = (): DepsExamen => ({
   relectureEcritureActive: () => relectureEcritureActive(),
   lirePhoto: (memberId, db) => lirePhotoP640(memberId, db),
   planLocal: (memberId, db) => lirePlanLocal(memberId, db),
+  htmlRendu: (memberId) => rendrePagePublique(memberId),
 });
 
 const MAX_TOKENS_SPECIALISTE = 3000;
@@ -154,7 +156,7 @@ function classer(c: ConstatClasse): Constat | null {
 
 export async function executerExamen(
   examenId: string,
-  deps: DepsExamen = defaut(),
+  deps: DepsExamen = depsExamenParDefaut(),
 ): Promise<IssueExamen> {
   const { db } = deps;
   const maintenant = deps.maintenant ?? (() => new Date());
@@ -660,8 +662,9 @@ export async function executerExamen(
             );
           }
         }
-      } catch {
-        // Le contrôle du rendu n'a jamais le pouvoir de faire échouer l'examen.
+      } catch (e) {
+        // Le contrôle du rendu n'a jamais le pouvoir de faire échouer l'examen, mais il ne se tait pas.
+        console.error("[pages-collaborateurs] examen : contrôle du rendu en erreur", e);
       }
       if (!dossier.indexation.visible) ajouter({ code: "seo_non_indexable", section: null });
       if (!dossier.photo.presente) ajouter({ code: "img_absente", section: null });

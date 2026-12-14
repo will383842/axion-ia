@@ -21,7 +21,11 @@ export function VisibleParGoogle({ visibilite }: { visibilite: VisibiliteGoogle 
         </>
       ) : (
         <>
-          <p>Cette page sera visible par Google : non. Pourquoi :</p>
+          <p>
+            {visibilite.sansPhoto
+              ? "Publication impossible sans photo. Pourquoi :"
+              : "Cette page sera visible par Google : non. Pourquoi :"}
+          </p>
           <ul className="list-disc pl-5">
             {visibilite.raisons.map((r) => (
               <li key={r}>{r}</li>

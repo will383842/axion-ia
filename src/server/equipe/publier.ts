@@ -99,17 +99,19 @@ export const MESSAGE_PHOTO_OBLIGATOIRE =
   "La photo est obligatoire : ajoutez ou validez une vraie photo avant la mise en ligne.";
 
 /**
- * Décision de Will (13/12/2026) : la photo est le SEUL blocage de publication. Une vraie photo validée =
- * `photoValideeAt` non nul, `photoKind = "reelle"` et une variante publique affichable. Le forçage de l'examen
- * ne la contourne jamais (elle est vérifiée dans la transaction, après lui).
+ * Décision de Will (13/12/2026) : la photo est le SEUL blocage de publication. Condition, pour TOUTE fiche :
+ * `photoKind = "reelle"`, une variante publique affichable (`photoUrl256`) et l'accord photo (`photoConsentAt`).
+ * Une fiche d'apporteur exige en plus `photoValideeAt` (posée par `validerPhoto`, qui refuse les fiches non liées
+ * à un apporteur) : c'est `photoBloquePublication`, vérifiée juste après. Le forçage de l'examen ne la contourne
+ * jamais (elle est vérifiée dans la transaction, après lui).
  */
 export function photoObligatoireManque(m: {
-  photoValideeAt: Date | null;
+  photoConsentAt: Date | null;
   photoKind: string;
   photoUrl256: string | null;
 }): boolean {
   return !(
-    m.photoValideeAt !== null &&
+    m.photoConsentAt !== null &&
     m.photoKind === "reelle" &&
     (m.photoUrl256 ?? "").trim() !== ""
   );
