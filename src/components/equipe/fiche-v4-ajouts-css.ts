@@ -100,6 +100,7 @@ export const CSS_FICHE_V4_AJOUTS =
   ".fv4 .barre-fiche .btn{flex:1;min-height:48px;padding:8px 10px;font-size:.9375rem;white-space:normal}" +
   ".fv4 .barre-fiche .b2{background:var(--d);box-shadow:none}.fv4 .barre-fiche .b1{box-shadow:none}}" +
   // Page des collaborateurs seulement : la feuille partagée (`fiche-v4-css.ts`) reste celle de la page de Williams, reprise de main.
+  ".fv4 .nav a,.fv4 .cap,.fv4 .nums dt,.fv4 .nums .nl,.fv4 .note,.fv4 .au,.fv4 .pav,.fv4 .rn dt,.fv4 .lg li,.fv4 .pil,.fv4 .sc p,.fv4 .c2 p,.fv4 .c3 p,.fv4 .rs p,.fv4 .ps,.fv4 .ps small,.fv4 .maj,.fv4 .pied-fiche .legal,.fv4 .av-t,.fv4 .stk,.fv4 .qui,.fv4 .bdg,.fv4 .ll small,.fv4 .fiche i,.fv4 .fiche u,.fv4 .fiche s,.fv4 .pos footer{font-size:.9375rem}" +
   "@media(max-width:599px){.fv4 .nav a,.fv4 .cap,.fv4 .nums dt,.fv4 .nums .nl,.fv4 .note,.fv4 .au,.fv4 .pav,.fv4 .rn dt,.fv4 .lg li,.fv4 .pil,.fv4 .sc p,.fv4 .c2 p,.fv4 .c3 p,.fv4 .rs p,.fv4 .ps,.fv4 .ps small,.fv4 .maj,.fv4 .pied-fiche .legal,.fv4 .av-t,.fv4 .stk,.fv4 .qui,.fv4 .bdg,.fv4 .ll small,.fv4 .fiche i,.fv4 .fiche u,.fv4 .fiche s,.fv4 .pos footer{font-size:1rem}}" +
   ".fv4 .hero:has(.ar){padding-top:clamp(16px,2vw,24px)}" +
   ".fv4 .arche.plein{aspect-ratio:auto}@media(max-width:599px){.fv4 .arche.plein{height:auto;aspect-ratio:4/5;width:min(100%,240px);margin-inline:auto}}@media(min-width:600px){.fv4 .arche.plein{height:auto;aspect-ratio:9/10}.fv4 .arche.plein img{object-position:50% 0}}" +

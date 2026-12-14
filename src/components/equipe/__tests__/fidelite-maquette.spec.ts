@@ -90,6 +90,7 @@ describe("feuille de la fiche : valeurs des maquettes", () => {
   it("fiche mobile : arche 4:5, un seul bouton dans la barre, espace réservé", () => {
     const A = CSS_FICHE_V4_AJOUTS;
     expect(A).not.toMatch(/\.arche(\.plein)?\{[^}]*height:146px/);
+    expect(A).toMatch(/\}\.fv4 \.nav a,[^@{]*\.fv4 \.pos footer\{font-size:\.9375rem\}/);
     expect(A).toMatch(
       /@media\(max-width:599px\)\{\.fv4 \.nav a,[^@]*\.fv4 \.pos footer\{font-size:1rem\}\}/,
     );
