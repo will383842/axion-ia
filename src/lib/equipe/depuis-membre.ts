@@ -604,9 +604,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     ...(v2Contenu ? { v2: v2Contenu } : {}),
     // P0-2 (G2) : titre et méta d'une fiche publique viennent de `titre-meta-v3` (une seule source, lue
     // aussi par le contrôle seo-local via le dossier d'examen).
-    titreSeo: pub
-      ? titreSeoV3(pub)
-      : titreCollaborateur(pub?.nom ?? m.firstName.trim(), fonctionPropre),
+    titreSeo: pub ? titreSeoV3(pub) : titreCollaborateur(m.firstName.trim(), fonctionPropre),
     metaDescription:
       (pub ? metaSeoV3(pub) : "") ||
       reponsePropre ||
