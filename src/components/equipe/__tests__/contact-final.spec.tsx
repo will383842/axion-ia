@@ -96,7 +96,7 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
     expect(h2?.textContent).toBe("Écrire à Camille ou réserver une visio");
     expect(container.querySelector("#appel .ch")?.textContent).toBe("Sans engagement.");
     expect(container.querySelector("#appel .ras")?.textContent).toContain(
-      "Votre message arrive chez Axion-IA.com, qui vous répond et vous rappelle. Camille peut en être informée.",
+      "Votre message arrive chez Axion-IA.com, qui vous répond. Camille peut en être informée.",
     );
     // L'encart reprend un texte de la fiche (sa région) ; sans texte, pas d'encart.
     const encart = container.querySelector("#appel blockquote.enc");

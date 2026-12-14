@@ -7,5 +7,5 @@ export type AccordPersonne = "f" | "m" | "n";
 
 export function phraseMessageArrive(prenom: string, accord: AccordPersonne = "n"): string {
   const informe = accord === "f" ? "informée" : accord === "m" ? "informé" : "informé(e)";
-  return `Votre message arrive chez Axion-IA.com, qui vous répond et vous rappelle. ${prenom} peut en être ${informe}.`;
+  return `Votre message arrive chez Axion-IA.com, qui vous répond. ${prenom} peut en être ${informe}.`;
 }

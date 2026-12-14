@@ -23,6 +23,7 @@ import { depuisDeLaFiche } from "@/lib/equipe/contact-fiche";
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { fichePublique } from "@/lib/equipe/regles";
 import { titreFiche } from "@/lib/equipe/reponse-courte";
+import { phraseMessageArrive } from "@/lib/equipe/phrase-message-arrive";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { submitContactEquipeAction } from "@/features/unified-contact/actions-equipe";
 
@@ -128,13 +129,6 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
   if (!c) notFound();
   setRequestLocale(locale as Locale);
 
-  const informe =
-    c.accord === "f"
-      ? `${c.prenom}, collaboratrice du réseau Axion-IA.com, peut en être informée.`
-      : c.accord === "m"
-        ? `${c.prenom}, collaborateur du réseau Axion-IA.com, peut en être informé.`
-        : `${c.prenom}, du réseau des collaborateurs d'Axion-IA.com, peut en être informé(e).`;
-
   return (
     <>
       <JsonLd
@@ -172,7 +166,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
           Écrire à {c.prenom}
         </h1>
         <p className="text-fg-soft mt-3 mb-8 text-base leading-relaxed">
-          Votre message arrive chez Axion-IA.com, qui vous répond et vous rappelle. {informe}
+          {phraseMessageArrive(c.prenom, c.accord)}
         </p>
         <UnifiedContactForm
           action={submitContactEquipeAction.bind(null, slug)}

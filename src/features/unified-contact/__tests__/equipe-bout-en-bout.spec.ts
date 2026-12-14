@@ -98,6 +98,7 @@ vi.mock("@/server/contact/accuse-contact", async (orig) => ({
 }));
 
 import * as Sentry from "@sentry/nextjs";
+import { notifyApresReponse } from "@/server/notifications/apres-reponse";
 import { destinataireAlertesClients } from "@/lib/destinataires-internes";
 import { alerteDemandeClientSubject } from "@/lib/email/templates/alerte-demande-client";
 import { sanitizeJobData } from "@/server/queue/lib/sanitize-job-data";
@@ -113,6 +114,7 @@ function formulaire(): FormData {
   fd.set("email", "camille@example.invalid");
   fd.set("telephone", "+33 6 39 98 12 34");
   fd.set("ville", "Lyon");
+  fd.set("companyName", "Société Exemple");
   fd.set("message", "Bonjour, une question complète.");
   fd.set("locale", "fr");
   fd.set("consent", "true");
@@ -137,6 +139,7 @@ beforeEach(() => {
     apporteurReseauId: "app-1",
     firstName: "Gaëlle",
     publicationConsentVersion: null,
+    locationLabel: "Nantes",
   });
 });
 
@@ -161,13 +164,20 @@ describe("message écrit depuis la page d'un collaborateur : de bout en bout", (
     expect(payload.canal).toBe("message");
     expect(payload.collaborateur).toBe("Gaëlle Martin");
     const lignes = (payload.lignes as string[]).join("\n");
+    expect(lignes).toContain("Nom : Camille Exemple");
+    expect(lignes).toContain("Entreprise : Société Exemple");
+    expect(lignes).toContain("Ville du collaborateur : Nantes");
     expect(lignes).toContain("E-mail : camille@example.invalid");
-    expect(lignes).toContain("Téléphone : ");
+    expect(lignes).toContain("Téléphone : +33639981234");
     expect(lignes).toContain("Ville du client : Lyon");
     expect(lignes).toContain("Collaborateur : Gaëlle Martin (gaelle-nantes)");
     expect(lignes).toContain("apporteurId : app-1");
     expect(lignes).toContain("Message :\nBonjour, une question complète.");
     expect(String(payload.consoleUrl)).toContain("apporteurs/app-1");
+    expect(vi.mocked(notifyApresReponse).mock.calls[0]![0].payload).toMatchObject({
+      pageDe: "Gaëlle Martin · apporteur app-1",
+      copieInterneMise: true,
+    });
     // Objet : le collaborateur en tête, 45 caractères au plus.
     const objet = alerteDemandeClientSubject("fr", payload);
     expect(objet).toBe("Gaëlle Martin : message client");
@@ -184,18 +194,40 @@ describe("message écrit depuis la page d'un collaborateur : de bout en bout", (
     expect(objet.length).toBeLessThanOrEqual(45);
   });
 
-  it("un seul e-mail interne : le doublon générique ne double pas un message qui porte pageDe", async () => {
+  it("copie non partie => le doublon générique part ; copie partie => un seul e-mail", async () => {
     const { doublerAlerteClient } = await import("@/server/notifications/doublon-client");
-    h.enqueueEmail.mockClear();
-    const r = await doublerAlerteClient(
-      {
+    const evenement = (extra: object) =>
+      ({
         category: "CONTACT_FORM_SUBMITTED",
-        payload: { pageDe: "Gaëlle Martin · apporteur app-1", contactName: "X", message: "m" },
-      } as never,
-      "sub-1",
-    );
-    expect(r.email).toBe("skipped");
+        payload: {
+          pageDe: "Gaëlle Martin · apporteur app-1",
+          contactName: "X",
+          contactEmail: "x@example.invalid",
+          message: "m",
+          ...extra,
+        },
+      }) as never;
+    h.enqueueEmail.mockClear();
+    const parti = await doublerAlerteClient(evenement({ copieInterneMise: true }), "sub-2");
+    expect(parti.email).toBe("skipped");
     expect(h.enqueueEmail).not.toHaveBeenCalled();
+    const secours = await doublerAlerteClient(evenement({}), "sub-3");
+    expect(secours.email).not.toBe("skipped");
+  });
+
+  it("copie non mise en file (Redis passager) : pageDe posé, copieInterneMise absent", async () => {
+    h.enqueueEmail.mockImplementation(async (tpl: string) =>
+      tpl === "alerte-demande-client" ? { enqueued: false } : { enqueued: true },
+    );
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await submitContactEquipeAction("gaelle-nantes", ETAT, formulaire());
+    warn.mockRestore();
+    const payload = vi.mocked(notifyApresReponse).mock.calls[0]![0].payload as Record<
+      string,
+      unknown
+    >;
+    expect(payload["pageDe"]).toContain("apporteur app-1");
+    expect(payload["copieInterneMise"]).toBeUndefined();
   });
 
   it("repli /contact?depuis=equipe-<slug> : même copie interne, sans plantage si le membre est introuvable", async () => {
@@ -209,6 +241,10 @@ describe("message écrit depuis la page d'un collaborateur : de bout en bout", (
     expect(copie).toBeDefined();
     expect(copie![4].jobId).toBe("equipe-copie-interne-sub-1");
     expect((copie![3].lignes as string[]).join("\n")).toContain("apporteurId : app-1");
+    expect(vi.mocked(notifyApresReponse).mock.calls[0]![0].payload).toMatchObject({
+      pageDe: "Gaëlle Martin · apporteur app-1",
+      copieInterneMise: true,
+    });
     // CRM : jamais la source (le slug contient le prénom), une origine.
     const crm = h.crm.mock.calls[0]![0];
     expect(crm.payload.origine).toBe("page-collaborateur");

@@ -126,7 +126,7 @@ describe("sous-page de contact [E1b]", () => {
     expect(html).toContain("Je souhaite, si possible, être rappelé par Marie");
     expect(html).toContain("SIRET de votre entreprise (facultatif)");
     expect(html).toContain(
-      "Votre message arrive chez Axion-IA.com, qui vous répond et vous rappelle. Marie, collaboratrice du réseau Axion-IA.com, peut en être informée.",
+      "Votre message arrive chez Axion-IA.com, qui vous répond. Marie peut en être informée.",
     );
     const ligne =
       "Les collaborateurs d&#x27;Axion-IA.com exercent sous leur propre statut professionnel.";
@@ -142,11 +142,11 @@ describe("sous-page de contact [E1b]", () => {
       membre: membre({ categoryAnswers: { commun: { presenteeComme: "collaborateur" } } }),
     });
     expect(renderToStaticMarkup(await SousPage({ params: params() }))).toContain(
-      "Marie, collaborateur du réseau Axion-IA.com, peut en être informé.",
+      "Votre message arrive chez Axion-IA.com, qui vous répond. Marie peut en être informé.",
     );
     resoudre.mockResolvedValue({ type: "membre", membre: membre({ categoryAnswers: null }) });
     expect(renderToStaticMarkup(await SousPage({ params: params() }))).toContain(
-      "Marie, du réseau des collaborateurs d&#x27;Axion-IA.com, peut en être informé(e).",
+      "Votre message arrive chez Axion-IA.com, qui vous répond. Marie peut en être informé(e).",
     );
   });
 });

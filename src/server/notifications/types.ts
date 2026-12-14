@@ -30,6 +30,8 @@ export interface DetailsDemandeClient {
   pageUrl?: string;
   /** Demande venue de la page d'un collaborateur : « Page de {Prénom} ». */
   pageDe?: string;
+  /** Vrai seulement si la copie interne complète a été mise en file : le doublon générique se tait. */
+  copieInterneMise?: boolean;
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;

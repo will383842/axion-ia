@@ -371,6 +371,7 @@ export async function traiterContactUnifie(
     let issueEquipe: IssueEquipe | null = null;
     let rappelLe: string | undefined;
     let nomCollaborateur = "";
+    let copieInterneMise = false;
     // Repli `/contact?depuis=equipe-<slug>` : pas de rattachement serveur, mais la source
     // `equipe-page:<slug>` retrouve le membre ; même copie interne (fail-soft).
     let pageRepli: { slug: string; apporteurId: string } | null = null;
@@ -389,6 +390,7 @@ export async function traiterContactUnifie(
           telephone,
         });
         nomCollaborateur = copie.nom;
+        copieInterneMise = copie.mis;
       }
     }
     if (equipe) {
@@ -438,6 +440,7 @@ export async function traiterContactUnifie(
         telephone,
       });
       nomCollaborateur = copie.nom;
+      copieInterneMise = copie.mis;
       issueEquipe = { prenom: equipe.prenom, informe, avecCoordonnees: false, rappelSouhaite };
       // [DEM-1h] Interrupteur éteint (ou illisible) : textes actuels, aucun jour promis.
       if (rappelSouhaite && (await fenetreRappelAllumee())) {
@@ -545,6 +548,8 @@ export async function traiterContactUnifie(
         : pageRepli
           ? { pageDe: `${nomCollaborateur || pageRepli.slug} · apporteur ${pageRepli.apporteurId}` }
           : {}),
+      // Copie interne réellement mise en file : seul cas où le doublon générique se tait.
+      ...(copieInterneMise ? { copieInterneMise: true } : {}),
       // Le type de demande en clair, pour toutes les catégories (« Formation
       // IA » et « Coaching 1 to 1 » partagent INTERVENTION_REQUEST_SUBMITTED).
       formType: data.type,

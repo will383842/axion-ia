@@ -185,7 +185,7 @@ describe("GAB-4b : sections de la personne (2)", () => {
     const r = rendre(membre(THOMAS_V2));
     const t = r.c.textContent ?? "";
     expect(t).toContain(
-      "Votre message arrive chez Axion-IA.com, qui vous répond et vous rappelle. Thomas peut en être informé.",
+      "Votre message arrive chez Axion-IA.com, qui vous répond. Thomas peut en être informé.",
     );
     expect(t).toContain("Ou réservez-la directement, si vous préférez.");
     expect(t).toContain("Thomas reste un visage connu, près de chez vous.");
@@ -196,7 +196,7 @@ describe("GAB-4b : sections de la personne (2)", () => {
     const ordre = Array.from(r.c.querySelectorAll("section[id]")).map((s) => s.id);
     expect(ordre.indexOf("mise-en-relation")).toBeLessThan(ordre.indexOf("presentation"));
     const sansPhrase = t.replaceAll(
-      "Votre message arrive chez Axion-IA.com, qui vous répond et vous rappelle. Thomas peut en être informé.",
+      "Votre message arrive chez Axion-IA.com, qui vous répond. Thomas peut en être informé.",
       "",
     );
     for (const mot of ["recommande", "informé", "transmis", "sous 24"]) {

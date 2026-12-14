@@ -32,6 +32,8 @@ export interface ArgsCopieInterne {
   ville?: string | null;
   email?: string | null;
   telephone?: string | null;
+  /** Ville du collaborateur (`TeamMember.locationLabel`) ; à défaut, lue avec son nom. */
+  villeCollaborateur?: string | null;
 }
 
 /** Caractères de contrôle, retours à la ligne et séparateurs Unicode : jamais dans un objet d'e-mail. */
@@ -79,12 +81,28 @@ async function nomApporteur(apporteurId: string): Promise<string> {
   }
 }
 
+async function villeDuCollaborateur(slug: string): Promise<string> {
+  try {
+    const m = await prisma.teamMember.findFirst({
+      where: { slug },
+      select: { locationLabel: true },
+    });
+    return nettoyerNom(m?.locationLabel ?? "");
+  } catch {
+    return "";
+  }
+}
+
 export async function envoyerCopieInterne(
   args: ArgsCopieInterne,
 ): Promise<{ mis: boolean; nom: string }> {
   let nom = "";
   try {
     nom = nettoyerNom(await nomApporteur(args.apporteurId));
+    const villeCollab =
+      args.villeCollaborateur !== undefined
+        ? nettoyerNom(args.villeCollaborateur ?? "")
+        : await villeDuCollaborateur(args.slug);
     const champ = (libelle: string, v: string | null | undefined): string | null =>
       v && v.trim() ? `${libelle} : ${v.trim()}` : null;
     const lignes = [
@@ -94,6 +112,7 @@ export async function envoyerCopieInterne(
       champ("Ville du client", args.ville),
       champ("Entreprise", args.entreprise),
       `Collaborateur : ${nom || "non lisible"} (${args.slug})`,
+      champ("Ville du collaborateur", villeCollab),
       `apporteurId : ${args.apporteurId}`,
       `Message :\n${args.message}`,
     ].filter((l): l is string => l !== null);
@@ -139,9 +158,13 @@ export async function envoyerCopieInterne(
       "[equipe-copie-interne] non mise en file :",
       err instanceof Error ? err.name : "erreur",
     );
-    Sentry.captureException(err, {
-      tags: { action: "traiterContactUnifie", step: "copie-interne" },
-    });
+    Sentry.captureMessage(
+      `equipe-copie-interne non mise en file : ${err instanceof Error ? err.name : "erreur"}`,
+      {
+        level: "error",
+        tags: { action: "traiterContactUnifie", step: "copie-interne" },
+      },
+    );
     return { mis: false, nom };
   }
 }
