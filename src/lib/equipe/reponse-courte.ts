@@ -4,6 +4,7 @@
  * lien de `llms.txt` et `ogImageAlt`.
  */
 import type { ContenuV2 } from "./contenu";
+import { listeExemples } from "./exemples-concrets";
 import {
   duDepartement,
   libelleLieuComplet,
@@ -12,9 +13,10 @@ import {
 } from "./departements";
 import type { FichePublique } from "./types";
 
-type Lieu = Pick<FichePublique, "nom" | "accord" | "ville" | "departement">;
+type Lieu = Pick<FichePublique, "nom" | "accord" | "ville" | "departement"> & { slug?: string };
 
-const MOTS_MAX = 60;
+/** `reponseQui` doit tenir en 280 à 450 caractères (regles.ts) : marge de sécurité. */
+const CARACTERES_MAX = 440;
 const PLAFOND_DEPUIS = 60;
 
 /** « à Lyon », « dans le Rhône », ou `null` si ni ville ni département connus. */
@@ -100,41 +102,64 @@ function liste(noms: ReadonlyArray<string>): string {
   return `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}`;
 }
 
-function nombreDeMots(t: string): number {
-  return t.trim().split(/\s+/).filter(Boolean).length;
-}
-
-function assembler(f: Lieu, secteurs: ReadonlyArray<string>): string {
+function assembler(
+  f: Lieu,
+  secteurs: ReadonlyArray<string>,
+  nbExemples = 3,
+  serre = false,
+): string {
   const lieu = lieuApres(f);
   const dep = duDepartement(f.departement);
   const pronom = f.accord === "f" ? "Elle" : f.accord === "m" ? "Il" : f.nom;
-  const premiere =
-    f.accord === "n"
-      ? `${f.nom}, de l'équipe Axion-IA.com${lieu ? ` ${lieu}` : ""}.`
-      : `${f.nom} est ${f.accord === "f" ? "une collaboratrice" : "un collaborateur"} d'Axion-IA.com${lieu ? ` ${lieu}` : ""}.`;
+  const collab = f.accord === "f" ? "une collaboratrice" : "un collaborateur";
   const zones: string[] = [];
   if (f.ville) zones.push(deVille(f.ville));
-  if (dep && dep !== (f.ville ? deVille(f.ville) : "")) zones.push(dep);
+  if (dep && dep !== (f.ville ? deVille(f.ville) : "") && !serre) zones.push(dep);
   const zone = zones.length > 0 ? ` ${zones.join(" et ")}` : "";
-  const deuxieme = `${pronom} fait connaître Axion-IA.com aux dirigeants de TPE et de PME${zone}. Axion-IA.com est une start-up française qui forme les équipes à l'IA et l'intègre dans leurs outils.`;
+  const exemples = listeExemples(f.slug ?? f.nom, nbExemples);
+  // Ordre du discours : la Journée IA d'abord, les solutions concrètes ensuite, la formation en dernier.
+  const premiere = `${f.nom} accompagne les dirigeants de TPE et de PME${zone} : tout commence par la Journée IA, qui analyse l'entreprise et en tire des solutions concrètes : ${exemples}.`;
+  const identite =
+    f.accord === "n"
+      ? `${f.nom} fait partie de l'équipe Axion-IA.com${lieu ? ` ${lieu}` : ""}.`
+      : `${pronom} est ${collab} d'Axion-IA.com${lieu ? ` ${lieu}` : ""}.`;
   const troisieme = secteurs.length > 0 ? `${pronom} connaît bien ${liste(secteurs)}.` : "";
-  const derniere = "Pour en parler, écrivez à Axion-IA.com depuis cette page.";
-  return [premiere, deuxieme, troisieme, derniere].filter((p) => p !== "").join(" ");
-}
-
-/** Secteurs cités, dans l'ordre : 3 au plus, réduits un par un (jamais un nom coupé) au-delà de 60 mots. */
-function secteursCites(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string[] {
-  const noms = contenu.secteurs.slice(0, 3).map((s) => formeSecteur(s.nom));
-  while (noms.length > 1 && nombreDeMots(assembler(f, noms)) > MOTS_MAX) noms.pop();
-  return noms;
+  const formation = "La Journée IA se prolonge par la formation de l'équipe.";
+  const derniere = "Écrivez à Axion-IA.com depuis cette page.";
+  return [premiere, identite, troisieme, formation, derniere].filter((p) => p !== "").join(" ");
 }
 
 /**
- * Réponse courte (40 à 60 mots) de la page : une phrase qui dit qui, où, ce qu'Axion-IA.com fait,
+ * Secteurs cités (3 au plus), puis exemples : réduits un par un jusqu'à tenir dans la limite. Au moins un
+ * secteur de la personne est gardé (la personnalisation tombe en dernier, après les exemples génériques) ;
+ * en dernier recours, le département sort de la phrase d'ouverture (formule serrée).
+ */
+function composer(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string {
+  const noms = contenu.secteurs.slice(0, 3).map((s) => formeSecteur(s.nom));
+  let fiche = f;
+  let nb = 3;
+  let serre = false;
+  while (assembler(fiche, noms, nb, serre).length > CARACTERES_MAX) {
+    if (nb > 2) nb--;
+    else if (noms.length > 1) noms.pop();
+    else if (nb > 1) nb--;
+    else if (!serre) serre = true;
+    else if (fiche.ville) {
+      // nom de ville démesuré : la clé sort de la fiche (exactOptionalPropertyTypes), le département reste
+      const { ville: _ville, ...sansVille } = fiche;
+      fiche = sansVille;
+    } else if (noms.length > 0) noms.pop();
+    else break;
+  }
+  return assembler(fiche, noms, nb, serre);
+}
+
+/**
+ * Réponse courte (280 à 450 caractères) de la page : une phrase qui dit qui, où, ce qu'Axion-IA.com fait,
  * et comment en parler. Fonction pure, appelée une fois par `ficheDepuisMembre`.
  */
 export function reponseCourte(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string {
-  return assembler(f, secteursCites(f, contenu));
+  return composer(f, contenu);
 }
 
 /**

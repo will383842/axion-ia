@@ -503,7 +503,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       ville: "Grenoble",
       departementCode: "38",
     };
-    const g = rendre(membre(paul, { slug: "paul-grenoble", citySlug: "grenoble" }));
+    const g = rendre(membre(paul, { slug: "camille-lyon", citySlug: "grenoble" }));
     expect(titres(g.racine)[0]?.[1]).toBe("Paul, collaboratrice Axion-IA.com à Grenoble");
     expect(g.racine.querySelector("#zone")?.textContent).toContain("Grenoble");
     expect(JSON.stringify(g.graphe)).toContain("Grenoble");

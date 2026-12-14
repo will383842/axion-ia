@@ -9,6 +9,7 @@
  *  - aucun e-mail : la ligne publique n'en porte pas.
  */
 import { getRegionByDepartement, getVilleCore, isVilleIndexable } from "@/content/villes/core";
+import { reponseFaqExemples } from "./exemples-concrets";
 import { CATEGORIES } from "./categories";
 import type {
   CleIcone,
@@ -385,7 +386,12 @@ function avecPoint(t: string): string {
  * une question sans réponse est retirée. La 4e (« Comment joindre ») est un texte commun.
  * Accord « n » : le prénom remplace le pronom (jamais d'accord deviné).
  */
-export function faqV2(prenom: string, accord: Accord, v2: ContenuV2): QuestionFiche[] {
+export function faqV2(
+  prenom: string,
+  accord: Accord,
+  v2: ContenuV2,
+  slug?: string,
+): QuestionFiche[] {
   const pronom = accord === "f" ? "elle" : accord === "m" ? "il" : null;
   const venu = accord === "f" ? "venue" : "venu";
   const faq: QuestionFiche[] = [];
@@ -417,6 +423,14 @@ export function faqV2(prenom: string, accord: Accord, v2: ContenuV2): QuestionFi
         : `Quels sont les secteurs que connaît ${prenom} ?`,
       answer: v2.secteurs.map((s) => avecPoint(`${s.nom} : ${s.phrase}`)).join(" "),
       origine: "personne",
+    });
+  }
+  if (slug) {
+    faq.push({
+      id: "faq-exemples",
+      question: `Que peut changer concrètement Axion-IA.com dans mon entreprise avec ${prenom} ?`,
+      answer: reponseFaqExemples(slug),
+      origine: "commun",
     });
   }
   faq.push({
@@ -505,7 +519,18 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
   const sectionsCategorie = sectionsDeCategorie(prenomPublic, competences, modele);
   // Réponses propres à la personne d'abord (aucune à ce jour), puis les réponses modèles.
   const faqPersonne: ContenuFiche["faq"] = [];
-  const faqModele: ContenuFiche["faq"] = modele.faq.map((q) => ({
+  // La direction n'a pas de FAQ modèle : la question d'exemples n'y est pas ajoutée.
+  const faqExemples =
+    m.category === "direction"
+      ? []
+      : [
+          {
+            id: "exemples",
+            question: `Que peut changer concrètement Axion-IA.com dans mon entreprise avec ${prenomPublic} ?`,
+            answer: reponseFaqExemples(m.slug),
+          },
+        ];
+  const faqModele: ContenuFiche["faq"] = [...faqExemples, ...modele.faq].map((q) => ({
     id: `modele-${q.id}`,
     question: remplirPrenom(q.question, prenomPublic),
     answer: remplirPrenom(q.answer, prenomPublic),
@@ -593,7 +618,9 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     identite,
     ...(competences.length > 0 ? { competences } : {}),
     ...(sectionsCategorie.length > 0 ? { sectionsCategorie } : {}),
-    faq: v2Contenu ? faqV2(prenomPublic, fiche.accord, v2Contenu) : [...faqPersonne, ...faqModele],
+    faq: v2Contenu
+      ? faqV2(prenomPublic, fiche.accord, v2Contenu, m.slug)
+      : [...faqPersonne, ...faqModele],
     appelFinal: {
       titre: "Parlons de votre projet",
       texte:

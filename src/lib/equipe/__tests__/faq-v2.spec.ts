@@ -74,6 +74,7 @@ describe("FAQ v2 (GAB-8)", () => {
       "Pourquoi Camille a-t-elle choisi de travailler avec Axion-IA.com ?",
       "Comment Camille est-elle venue à l'IA ?",
       "Quels secteurs Camille connaît-elle ?",
+      "Que peut changer concrètement Axion-IA.com dans mon entreprise avec Camille ?",
       "Comment joindre Camille ?",
     ]);
     expect(contenu.faq.map((q) => q.origine)).toEqual([
@@ -81,8 +82,9 @@ describe("FAQ v2 (GAB-8)", () => {
       "personne",
       "personne",
       "commun",
+      "commun",
     ]);
-    expect(contenu.faq[3]!.answer).toBe(
+    expect(contenu.faq[4]!.answer).toBe(
       "Écrivez à Axion-IA.com depuis cette page ou réservez un appel avec Axion-IA.com. Axion-IA.com vous répond et organise la suite.",
     );
   });
@@ -106,7 +108,7 @@ describe("FAQ v2 (GAB-8)", () => {
     expect(r.contenu.faq[0]!.answer).toBe(r.contenu.v2!.pourquoiAxion);
     expect(r.contenu.faq[2]!.answer).toContain(`${brut["secteur_1_nom"]} : `);
     const sans = ficheDepuisMembre(membre(CAMILLE_V2, ["chemin_ia", ...SECTEURS])).contenu.faq;
-    expect(sans.map((q) => q.id)).toEqual(["faq-pourquoi-axion", "faq-joindre"]);
+    expect(sans.map((q) => q.id)).toEqual(["faq-pourquoi-axion", "faq-exemples", "faq-joindre"]);
   });
 
   it("les ancres des questions ne doublent aucun id de section de la page (id DOM unique)", () => {

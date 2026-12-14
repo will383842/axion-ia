@@ -71,8 +71,6 @@ function rendre(m: MembrePublic) {
   return { ...r, publique, contenu };
 }
 
-const mots = (t: string) => t.trim().split(/\s+/).length;
-
 describe("GAB-2 : haut de page v2", () => {
   it("le cadre décoratif de la photo ne fait pas défiler la page à 320 px (essai S-P10)", () => {
     // Le cadre déborde de 20 px de chaque côté de la photo ; sans `overflow-x-clip` sur l'en-tête, la page
@@ -108,16 +106,21 @@ describe("GAB-2 : haut de page v2", () => {
     expect(container.querySelector(".aspect-\\[4\\/5\\]")).not.toBeNull();
   });
 
-  it("réponse courte : 40 à 60 mots, origines, précède la photo dans le HTML", () => {
+  it("réponse courte : 280 à 450 caractères, origines, précède la photo dans le HTML", () => {
     const { container, publique } = rendre(membre(CAMILLE_V2));
     const p = container.querySelector("[data-answer]") as HTMLElement;
     expect(p.textContent).toBe(publique.reponseQui);
-    expect(mots(p.textContent ?? "")).toBeGreaterThanOrEqual(40);
-    expect(mots(p.textContent ?? "")).toBeLessThanOrEqual(60);
+    expect((p.textContent ?? "").length).toBeGreaterThanOrEqual(280);
+    expect((p.textContent ?? "").length).toBeLessThanOrEqual(450);
     expect(p.getAttribute("data-origine")).toBe("commun");
-    expect(
-      Array.from(p.querySelectorAll('[data-origine="personne"]')).map((e) => e.textContent),
-    ).toEqual(["artisans du bâtiment", "négoce de matériaux"]);
+    // Les secteurs de la personne cèdent la place si la phrase dépasse 450 caractères.
+    const secteurs = Array.from(p.querySelectorAll('[data-origine="personne"]')).map(
+      (e) => e.textContent,
+    );
+    expect(secteurs.length).toBeGreaterThanOrEqual(1);
+    expect(["artisans du bâtiment", "négoce de matériaux"]).toEqual(
+      expect.arrayContaining(secteurs),
+    );
     const figure = container.querySelector("figure") as HTMLElement;
     expect(p.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

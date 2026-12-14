@@ -55,7 +55,7 @@ describe("titreFiche dans ficheDepuisMembre (v2)", () => {
     expect(titreFiche(pub)).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
     expect(pub.photo?.alt).toBe("Portrait de Camille, collaboratrice Axion-IA.com à Lyon");
     expect(pub.reponseQui).toBe(fiche.reponseQui);
-    expect(pub.reponseQui.startsWith("Camille est une collaboratrice d'Axion-IA.com à Lyon.")).toBe(
+    expect(pub.reponseQui.startsWith("Camille accompagne les dirigeants de TPE et de PME")).toBe(
       true,
     );
     // GAB-10a : la méta est propre à la page (≤ 155), plus la réponse courte.

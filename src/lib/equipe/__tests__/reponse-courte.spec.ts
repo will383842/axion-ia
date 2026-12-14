@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { duDepartement } from "../departements";
 import { depuisEquipe, reponseCourte, segmenterReponse } from "../reponse-courte";
 
-const mots = (t: string) => t.trim().split(/\s+/).length;
 const f = (accord: "f" | "m" | "n", ville?: string, departement?: string) => ({
   nom: "Camille",
   accord,
@@ -25,52 +24,65 @@ describe("duDepartement", () => {
 });
 
 describe("reponseCourte", () => {
-  it("accord f, ville + deux secteurs : texte exact", () => {
-    expect(reponseCourte(f("f", "Lyon", "69"), sect("Artisans du bâtiment", "Négoce"))).toBe(
-      "Camille est une collaboratrice d'Axion-IA.com à Lyon. Elle fait connaître Axion-IA.com aux dirigeants de TPE et de PME de Lyon et du Rhône. Axion-IA.com est une start-up française qui forme les équipes à l'IA et l'intègre dans leurs outils. Elle connaît bien artisans du bâtiment et négoce. Pour en parler, écrivez à Axion-IA.com depuis cette page.",
-    );
+  const long = (t: string) => t.length >= 280 && t.length <= 450;
+  it("commence par ce que la personne apporte, avec ville et département", () => {
+    const t = reponseCourte(f("f", "Lyon", "69"), sect("Artisans du bâtiment", "Négoce"));
+    expect(
+      t.startsWith(
+        "Camille accompagne les dirigeants de TPE et de PME de Lyon et du Rhône : tout commence par la Journée IA, qui analyse l'entreprise et en tire des solutions concrètes : ",
+      ),
+    ).toBe(true);
+    expect(t).toContain("Elle est une collaboratrice d'Axion-IA.com à Lyon.");
+    expect(t).toContain("Journée IA");
+    expect(t).toContain("Écrivez à Axion-IA.com depuis cette page.");
+    expect(long(t)).toBe(true);
   });
   it("accord m, ville masquée : département", () => {
     const t = reponseCourte(f("m", undefined, "69"), sect("Santé"));
-    expect(t).toContain("Camille est un collaborateur d'Axion-IA.com dans le Rhône.");
-    expect(t).toContain("Il fait connaître Axion-IA.com aux dirigeants de TPE et de PME du Rhône.");
+    expect(t).toContain("Il est un collaborateur d'Axion-IA.com dans le Rhône.");
+    expect(t).toContain("de TPE et de PME du Rhône : tout commence");
     expect(t).toContain("Il connaît bien santé.");
   });
   it("accord n : prénom à la place du pronom", () => {
-    const t = reponseCourte(f("n", "Lyon", "69"), sect("Santé", "Droit", "Industrie"));
-    expect(t.startsWith("Camille, de l'équipe Axion-IA.com à Lyon. Camille fait connaître")).toBe(
-      true,
-    );
-    expect(t).toContain("Camille connaît bien santé, droit et industrie.");
+    const t = reponseCourte(f("n", "Lyon", "69"), sect("Santé"));
+    expect(t).toContain("Camille fait partie de l'équipe Axion-IA.com à Lyon.");
+    expect(t).toContain("Camille connaît bien santé.");
   });
-  it("sans secteur : 3e phrase omise, 40 mots au moins", () => {
+  it("toujours entre 280 et 450 caractères, avec ou sans secteurs", () => {
     for (const a of ["f", "m", "n"] as const) {
-      const t = reponseCourte(f(a, "Lyon", "69"), sect());
-      expect(t).not.toContain("connaît bien");
-      expect(mots(t)).toBeGreaterThanOrEqual(40);
-      expect(mots(t)).toBeLessThanOrEqual(60);
+      for (const slug of ["a", "camille-lyon", "x-y-z", "thomas-annecy", "zoe-le-mans"]) {
+        const base = { ...f(a, "Le Mans", "72"), slug };
+        expect(long(reponseCourte(base, sect()))).toBe(true);
+        expect(
+          long(
+            reponseCourte(
+              base,
+              sect(
+                "secteur un deux trois quatre",
+                "secteur cinq six sept huit",
+                "neuf dix onze douze",
+              ),
+            ),
+          ),
+        ).toBe(true);
+      }
     }
-  });
-  it("trois secteurs longs : réduits un à un jusqu'à 60 mots, jamais un nom coupé", () => {
-    const court = (n: number) => `secteur ${n} un`;
-    const t = reponseCourte(f("f", "Lyon", "69"), sect(court(1), court(2), court(3)));
-    expect(mots(t)).toBeLessThanOrEqual(60);
-    expect(t).toContain(`${court(1)} et ${court(2)}`);
-    expect(t).not.toContain(court(3));
-    const dix = (n: number) => `secteur ${n} un deux trois quatre cinq six sept huit`;
-    const u = reponseCourte(f("f", "Lyon", "69"), sect(dix(1), dix(2), dix(3)));
-    expect(u).toContain(dix(1));
-    expect(u).not.toContain(dix(2));
   });
   it("département inconnu et ville masquée : le groupe de lieu est omis", () => {
     const t = reponseCourte(f("f"), sect());
-    expect(t.startsWith("Camille est une collaboratrice d'Axion-IA.com. Elle fait")).toBe(true);
-    expect(t).toContain("aux dirigeants de TPE et de PME. Axion-IA.com");
+    expect(
+      t.startsWith(
+        "Camille accompagne les dirigeants de TPE et de PME : tout commence par la Journée IA",
+      ),
+    ).toBe(true);
+    expect(t).toContain("Elle est une collaboratrice d'Axion-IA.com.");
   });
-  it("Paris : pas de « de Paris et de Paris » ; 6 départements spéciaux sans erreur", () => {
-    expect(reponseCourte(f("f", "Paris", "75"), sect())).toContain("de PME de Paris. Axion-IA.com");
+  it("Paris : pas de « de Paris et de Paris » ; départements spéciaux sans erreur", () => {
+    expect(reponseCourte(f("f", "Paris", "75"), sect())).toContain(
+      "de PME de Paris : tout commence",
+    );
     for (const d of ["69", "38", "73", "06", "75", "974", "973"]) {
-      expect(mots(reponseCourte(f("f", undefined, d), sect()))).toBeGreaterThanOrEqual(40);
+      expect(long(reponseCourte(f("f", undefined, d), sect()))).toBe(true);
     }
     expect(reponseCourte(f("f", undefined, "973"), sect())).toContain("en Guyane.");
     expect(reponseCourte(f("f", undefined, "75"), sect())).toContain("à Paris.");
@@ -83,14 +95,11 @@ describe("reponseCourte", () => {
       "de PME d'Annecy et de la Haute-Savoie",
     );
   });
-  it("segmenterReponse isole les secteurs", () => {
-    const c = sect("Artisans du bâtiment", "Négoce");
+  it("segmenterReponse isole les secteurs et redonne le texte", () => {
+    const c = sect("Artisans");
     const t = reponseCourte(f("f", "Lyon", "69"), c);
     const p = segmenterReponse(t, c);
-    expect(p.filter((x) => x.personne).map((x) => x.texte)).toEqual([
-      "artisans du bâtiment",
-      "négoce",
-    ]);
+    expect(p.filter((x) => x.personne).map((x) => x.texte)).toEqual(["artisans"]);
     expect(p.map((x) => x.texte).join("")).toBe(t);
   });
 });
