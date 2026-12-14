@@ -21,6 +21,10 @@ vi.mock("qrcode", async () => {
 
 import { FORMATS_CARTE, modeleCarte } from "../carte-visite";
 import { NOMS_FICHIERS_CARTE } from "../carte-visite-libelles";
+import {
+  exigerPagesMm,
+  exigerPolicesIncorporees,
+} from "../supports/__tests__/pdf-imprimeur-controles";
 import { DocumentCarte, TAILLE_PAGE, rendreCartePdf, reponseCartePdf } from "../carte-visite-pdf";
 
 const URL_QR = "https://axion-ia.com/c/abcdefghjk";
@@ -135,8 +139,12 @@ describe("qualité d'impression : tout est vectoriel", () => {
     // image en ligne : BI /W … ID <octets> EI (les opérateurs entourés d'espaces, pas deux octets au hasard d'une police)
     expect(tout).not.toMatch(/\sBI\s+\/[A-Za-z]+[\s\S]{0,120}?\sID\s/);
     // polices : sous-ensembles incorporés (FontFile2 = TrueType, FontFile3 = CFF/OpenType)
-    expect(tout).toMatch(/\/FontFile[23]?\s/);
-    expect(tout).not.toMatch(/\/BaseFont\s*\/(?:Helvetica|Times|Courier)\b/);
+    exigerPolicesIncorporees(b);
+  });
+  it.each(FORMATS_CARTE)("%s : polices incorporées, pages de 88 × 58 mm", async (format) => {
+    const b = await rendreCartePdf(m(), format);
+    exigerPolicesIncorporees(b);
+    exigerPagesMm(b, [88, 58], NB_PAGES[format]);
   });
   it("le QR du verso est dessiné en rectangles vectoriels", async () => {
     const recto = contenu(await rendreCartePdf(m(), "recto"));

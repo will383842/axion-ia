@@ -22,6 +22,7 @@ import {
   nomAffiche,
   versImpression,
 } from "../modele-fiche";
+import { exigerPolicesIncorporees } from "./pdf-imprimeur-controles";
 import {
   BORD_IMPRIMEUR,
   ENCRE_QR,
@@ -339,10 +340,10 @@ describe("qualité d'impression : tout est vectoriel", () => {
       accord: "m",
       urlQr: URL_QR,
     });
-    const tout = contenu(await rendreFichePdf(m, "imprimeur"));
+    const b = await rendreFichePdf(m, "imprimeur");
+    const tout = contenu(b);
     expect(tout).not.toMatch(/\/Subtype\s*\/Image|\/DCTDecode|\/JPXDecode/);
-    expect(tout).toMatch(/\/FontFile[23]?\s/);
-    expect(tout).not.toMatch(/\/BaseFont\s*\/(?:Helvetica|Times|Courier)\b/);
+    exigerPolicesIncorporees(b);
   });
   it("le QR est dessiné en rectangles ; il encode urlCarte", async () => {
     const m = modeleFiche(ficheServices(), IDENTITES.court, {
