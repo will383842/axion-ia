@@ -114,3 +114,20 @@ describe("pied de page — l'apporteur retrouve son espace (2026-10-10)", () => 
     expect(hrefs(await Footer())).not.toContain(RETROUVER);
   });
 });
+
+/** Tous les textes (chaînes) de l'arbre rendu. */
+function textes(noeud: unknown, out: string[] = []): string[] {
+  if (typeof noeud === "string") out.push(noeud);
+  else if (Array.isArray(noeud)) for (const n of noeud) textes(n, out);
+  else if (isValidElement(noeud)) textes((noeud.props as { children?: unknown }).children, out);
+  return out;
+}
+
+describe("pied de page — vocabulaire du bloc espace (2026-12-14)", () => {
+  it("le texte public ne dit plus « apporteur d'affaires »", async () => {
+    langue = "fr";
+    const texte = textes(await Footer()).join(" ");
+    expect(texte).toContain("collaboratrice ou collaborateur d'Axion-IA.com");
+    expect(texte).not.toContain("apporteur d'affaires");
+  });
+});

@@ -250,13 +250,13 @@ export async function Footer() {
               </Link>
             </div>
             {/*
-              Espace apporteur — ajouté 2026-10-10, même raison. Français seulement
-              (l'espace n'existe pas en anglais). `NextLink` et NON le `Link` de
+              Lien pour les collaboratrices et collaborateurs — ajouté 2026-10-10, même raison. Français
+              seulement (la page d'arrivée n'existe pas en anglais ; c'est un texte adressé aux collaborateurs). `NextLink` et NON le `Link` de
               `@/i18n/navigation` : `/apporteur/*` est HORS du routage localisé.
             */}
             {isFr && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                <span>Vous êtes apporteur d&apos;affaires ?</span>
+                <span>Vous êtes collaboratrice ou collaborateur d&apos;Axion-IA.com ?</span>
                 <NextLink
                   href="/apporteur/dossier/retrouver"
                   prefetch={false}
