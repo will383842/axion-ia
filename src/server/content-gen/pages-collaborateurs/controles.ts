@@ -162,11 +162,10 @@ export function controlerSection(
   // « commercial » / « couvre » ne bloquent que s'ils ne figurent pas déjà dans le texte de la personne
   // (reprise fidèle de son passé) ; un agent ne peut pas les introduire.
   const dansOrigine = new Set(
-    motsInterdits(origine, "public", { villePropre: opts.villePropre, marqueCorrigee: true }),
+    motsInterdits(origine, "public", { villePropre: opts.villePropre }),
   );
   const interditsAmeliore = motsInterdits(amelioree, "public", {
     villePropre: opts.villePropre,
-    marqueCorrigee: true,
   }).filter((m) => !(LIBELLES_PERSONNE.has(m) && dansOrigine.has(m)));
   if (interditsAmeliore.length > 0) {
     c.push("mot_interdit");

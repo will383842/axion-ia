@@ -37,12 +37,12 @@ const textePublic = (min: number, max: number) =>
   z
     .string()
     .trim()
+    .max(max)
     .transform(normaliserMarque)
     .pipe(
       z
         .string()
         .min(min)
-        .max(max)
         .regex(SANS_HTML, "Pas de HTML")
         .superRefine((v, ctx) => {
           const m = motInterditPublic(v);

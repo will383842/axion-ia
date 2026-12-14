@@ -9,6 +9,7 @@
  * contacter. Ville masquée : la région seule. Aucune formule interdite (prix, durée, « gratuit », etc.).
  */
 import { nomRegionDuDepartement } from "./departements";
+import { normaliserMarque } from "./normaliser-marque";
 
 export const TITRE_V3_MAX = 60;
 export const META_V3_MIN = 140;
@@ -133,7 +134,7 @@ function lieuDe(e: EntreeTitreMetaV3): { ville: string; region: string } {
 
 /** Métier utilisable : non vide et sans formule interdite. */
 function metierDe(e: EntreeTitreMetaV3): string {
-  const m = (e.fonction ?? "").trim().replace(/\s+/g, " ");
+  const m = normaliserMarque((e.fonction ?? "").trim().replace(/\s+/g, " "));
   return m !== "" && !contientInterditV3(m) ? m : "";
 }
 

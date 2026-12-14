@@ -511,7 +511,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     if (fiche.photo) fiche.photo = { ...fiche.photo, alt: altPortrait(pubBase) };
     pub = fichePublique(fiche);
   }
-  const fonctionPropre = pub?.fonction ?? "";
+  const fonctionPropre = normaliserMarque(pub?.fonction ?? "");
   const reponsePropre = pub?.reponseQui ?? "";
   const propre = (t: string): boolean => estTextePropre(t);
 

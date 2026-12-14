@@ -7,6 +7,7 @@
 import { z } from "zod";
 
 import { estSlugReserve } from "../donnees";
+import { normaliserMarque } from "../normaliser-marque";
 
 /**
  * F2 : catégorie OUVERTE (types créés en console). Ici la FORME seulement ; l'appartenance (liste figée ∪
@@ -88,7 +89,13 @@ const ficheBaseSchema = z
     category: z.string().trim().regex(SLUG_CATEGORIE, "Catégorie invalide"),
     firstName: z.string().trim().min(1).max(80).regex(PRENOM, "Prénom seul : un mot, sans chiffre"),
     organizationName: optionnel(160),
-    jobTitle: z.string().trim().min(1).max(120).refine(sansHtml, "Pas de HTML"),
+    jobTitle: z
+      .string()
+      .trim()
+      .min(1)
+      .max(120)
+      .refine(sansHtml, "Pas de HTML")
+      .transform(normaliserMarque),
     headline: optionnel(200),
     bioMd: optionnel(2000),
     skills: liste(20, 60),

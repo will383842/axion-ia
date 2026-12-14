@@ -80,7 +80,6 @@ export function codesDeTextes(
       (t) =>
         motsInterdits(t, "public", {
           villePropre,
-          marqueCorrigee: true,
           texteDePersonne: dePersonne.has(t),
         }).length > 0 || INDEPENDANCE.test(t),
     )

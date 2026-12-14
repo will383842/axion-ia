@@ -303,7 +303,7 @@ describe("la marque « Axion-IA » n'est jamais publiée nue (écriture et lectu
   it("de bout en bout : réponse brute → publication corrigée, garde statique encore rouge sur le brut", async () => {
     const brut = "Avec axion-ia, j'accompagne les dirigeants.";
     const { motsInterdits } = await import("@/lib/equipe/garde-independance");
-    expect(motsInterdits(brut, "public", { marqueCorrigee: true })).toEqual([]);
+    expect(motsInterdits(brut, "public", {})).toEqual([]);
     const publie = texteAffiche({}, { presentation: brut }, "presentation")!;
     expect(publie).toBe("Avec Axion-IA.com, j'accompagne les dirigeants.");
     expect(motsInterdits(publie, "public")).toEqual([]);

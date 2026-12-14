@@ -69,9 +69,9 @@ describe("relecture d'écriture (2e modèle)", () => {
 });
 
 describe("consigne d'écriture v2 (lot 10)", () => {
-  it("est figée en v2 et cite les nouveaux interdits et la charte", async () => {
+  it("est figée en v3 et cite les nouveaux interdits et la charte", async () => {
     const m = await import("../relecture-ecriture");
-    expect(m.VERSION_CONSIGNE_ECRITURE).toBe("pc-relecture-ecriture-v2");
+    expect(m.VERSION_CONSIGNE_ECRITURE).toBe("pc-relecture-ecriture-v3");
     for (const t of [
       "depuis 2023",
       "Aucun gain garanti",

@@ -27,12 +27,12 @@ const texte = (max: number) =>
   z
     .string()
     .trim()
+    .max(max)
     .transform(normaliserMarque)
     .pipe(
       z
         .string()
         .min(1)
-        .max(max)
         .superRefine((s, ctx) => {
           for (const [re, nom] of INTERDITS) {
             if (re.test(s)) ctx.addIssue({ code: "custom", message: `Texte refusé : ${nom}.` });

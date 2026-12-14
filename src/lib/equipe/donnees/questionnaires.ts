@@ -7,6 +7,7 @@
  * Aucune question ne demande de montant, de commission, de prix, de nom de famille ni d'adresse.
  */
 import { z } from "zod";
+import { normaliserMarque } from "../normaliser-marque";
 import type { TeamCategory } from "./categories";
 import { IDS_CHOIX_REDACTION, choixValides } from "./choix-redaction";
 
@@ -794,7 +795,7 @@ export const schemaCommunV1 = z
   .object({
     prenom: texte(1, 80).regex(PRENOM, "Prénom seul : un mot, sans chiffre"),
     lieu: texte(1, 120).regex(SANS_CHIFFRE, "Ville ou département, jamais d'adresse"),
-    intitule: texte(1, 120),
+    intitule: texte(1, 120).transform(normaliserMarque),
     presentation: texte(
       QUESTIONS_COMMUNES_V1.presentationMin,
       QUESTIONS_COMMUNES_V1.presentationMax,
@@ -822,7 +823,7 @@ export const schemaCommunApporteurV2 = z
     prenom: texte(1, 80).regex(PRENOM, "Prénom seul : un mot, sans chiffre"),
     presenteeComme: z.enum(["collaboratrice", "collaborateur"]),
     lieu: texte(1, 120).regex(SANS_CHIFFRE, "Ville ou département, jamais d'adresse"),
-    intitule: texte(1, 120),
+    intitule: texte(1, 120).transform(normaliserMarque),
     presentation: texte(300, 800),
     langues: z.array(texte(1, 40)).max(8).default([]),
   })
